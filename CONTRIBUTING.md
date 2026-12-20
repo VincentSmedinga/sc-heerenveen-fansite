@@ -67,9 +67,12 @@ Er is hoogstens één databasemigratie tegelijk onderweg, ook over deze twee sam
    Zo zien CI en de reviewer alleen je eigen werk.
 3. Verandert de eerste branch, ook tijdens je review, voeg die dan samen met de jouwe.
    Doe dat voordat je je eigen pull request klaar noemt.
+   Moet je daarna eigen code aanpassen, doe dat dan in een aparte commit, niet in de merge-commit.
 4. Is de eerste samengevoegd, zet dan je eigen commits op `main`.
    De laatste head van de eerste vind je met `gh pr view <eerste> --json headRefOid`.
-   Noteer ook je eigen head vóór de rebase.
+   De rebase laat merge-commits weg.
+   Bekijk daarom eerst elke merge-commit uit `git log --merges <laatste head van de eerste>..HEAD` met `git show --remerge-diff <sha>`.
+   Wat die toont, gaat verloren: zet het na de rebase terug in een eigen commit.
 
    ```sh
    git fetch origin main refs/pull/<eerste>/head
@@ -81,15 +84,18 @@ Er is hoogstens één databasemigratie tegelijk onderweg, ook over deze twee sam
    Zet de basis op `main` vóór de push, dan toetst CI de nieuwe head tegen `main`.
    Hiervoor is geen nieuw akkoord nodig.
 
-5. Vergelijk je eigen commits van voor en na de rebase, en zet de uitkomst in een reactie:
+5. Vergelijk wat de reviewer beoordeelde met je nieuwe commits, en zet de uitkomst in een reactie:
 
    ```sh
-   git range-diff <laatste head van de eerste>..<je oude head> origin/main..HEAD
+   git range-diff <laatste head van de eerste>..<beoordeelde commit> origin/main..HEAD
    ```
 
+   De beoordeelde commit staat in het verslag van de reviewer.
    Laat elke controle opnieuw slagen.
-   Is er geen verschil, dan geldt het verslag van de reviewer ook voor de nieuwe head-commit.
-   Is er wel een verschil, dan komt er een nieuwe ronde, binnen de grens van twee (zie _Reviews_).
+   Is er geen verschil, dan geldt het verslag ook voor de nieuwe head-commit.
+   Een commit die als nieuw verschijnt, kwam na het verslag.
+   Herstelt die alleen bevindingen, dan is geen nieuwe ronde nodig (zie _Reviews_).
+   Bij elk ander verschil komt er een nieuwe ronde, binnen de grens van twee.
 
 Een pull request wordt pas samengevoegd als zijn basis `main` is en de rebase is gedaan.
 

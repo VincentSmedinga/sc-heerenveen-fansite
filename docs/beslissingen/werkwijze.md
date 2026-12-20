@@ -1346,8 +1346,9 @@
   - De tweede pull request heeft die branch als basis, zodat CI en de reviewer alleen het eigen werk zien.
   - Verandert de eerste branch, dan neemt de tweede Builder dat over.
   - Na het samenvoegen van de eerste gaan de eigen commits met `git rebase --onto` op `main`, zonder nieuw akkoord.
-  - Toont `git range-diff` geen verschil, dan geldt het verslag van de reviewer ook voor de nieuwe head-commit, als elke controle opnieuw slaagt.
-    Toont het wel een verschil, dan komt er een nieuwe ronde, binnen de grens van twee.
+  - Toont `git range-diff`, vanaf de beoordeelde commit, geen verschil, dan geldt het verslag van de reviewer ook voor de nieuwe head-commit, als elke controle opnieuw slaagt.
+    Zo niet, dan komt er een nieuwe ronde, binnen de grens van twee.
+    Commits die alleen bevindingen herstellen, vallen onder de regel voor herstelcommits.
   - De staande goedkeuring dekt nooit een pull request met een andere basis dan `main`, of vóór de rebase.
     GitHub zet de basis zelf op `main` als het de branch van de eerste verwijdert, en dan is de rebase nog niet gedaan.
   - Er is hoogstens één migratie tegelijk onderweg.

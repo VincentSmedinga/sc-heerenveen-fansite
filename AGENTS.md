@@ -62,12 +62,13 @@ The plugin is private; without it, _Without the plugin_ below holds.
   - that also holds when commits after the reviewed one only fix findings of that report.
     The Coordinator reads those commits first, and passes the head commit it read to `--match-head-commit`.
     When they do more, a new round comes first;
+  - after a rebase onto `main` (_Dependent issues_ below) it may also merge the new head commit, when every check has passed again and `git range-diff` from the reviewed commit shows no difference in the pull request's own commits.
+    A commit it shows as added after the review falls under the rule above.
+    The Coordinator passes the new head commit to `--match-head-commit`;
   - that also holds for a pull request with differences from the issue, without waiting for the owner's answer about them.
     After the merge the Coordinator puts them to the owner in one message.
     On a yes, the Coordinator adds the "Aangevuld" line to the issue; a difference the owner turns down gets a new issue;
   - a pull request without a Reviewer under _Reviews_ in `CONTRIBUTING.md` may merge after the Coordinator has checked its changed files, when the checks are green;
-  - that also holds for a new head commit after a rebase onto `main` (_Dependent issues_ below), when `git range-diff` shows no difference in the pull request's own commits and every check has passed again.
-    The Coordinator passes that commit to `--match-head-commit`;
   - it never covers a pull request whose base isn't `main`, nor one that hasn't had that rebase yet;
   - not covered: pull requests from outside the project, from Renovate or Dependabot, and the release pull request.
     The Coordinator delegates Dependabot's to the Operator (see _Dependabot updates_).
