@@ -381,6 +381,24 @@
     }
   }
 
+  /*
+   * With six or more in a row, seven players on a phone stand so close that the marks of two
+   * neighbours would touch. On a narrow pitch they stick out less.
+   */
+  @container hf-match-pitch-field (max-width: 24rem) {
+    .hf-match-pitch > .hf-match-pitch-field.hf-match-pitch-packed .hf-pitch-player-disc {
+      > .hf-pitch-player-mark-goal,
+      > .hf-pitch-player-mark-out {
+        inset-inline-end: -0.2rem;
+      }
+
+      > .hf-pitch-player-mark-card,
+      > .hf-pitch-player-mark-captain {
+        inset-inline-start: -0.2rem;
+      }
+    }
+  }
+
   .hf-match-pitch-note {
     margin: 0;
   }
