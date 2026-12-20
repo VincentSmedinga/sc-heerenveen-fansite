@@ -13,6 +13,12 @@ vi.mock('next/navigation', () => ({
 afterEach(() => vi.unstubAllEnvs())
 
 describe('the page Account maken', () => {
+  it('says what we keep, also what a fan writes', async () => {
+    const html = renderToStaticMarkup(await SignUpPage({ searchParams: Promise.resolve({}) }))
+
+    expect(html).toContain('We bewaren je schermnaam, je e-mailadres, wat je speelt en wat je schrijft.')
+  })
+
   it('links "Wat we bewaren" to the part about accounts on the page Privacy', async () => {
     const html = renderToStaticMarkup(await SignUpPage({ searchParams: Promise.resolve({}) }))
 
