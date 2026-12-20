@@ -1376,6 +1376,7 @@
   Alle tests van de site draait hij niet.
   Na een herstel draait hij alleen de testbestanden die faalden en de tests van wat het herstel raakt.
   Voor de andere pakketten blijft het bij de tests die de gewijzigde code toetsen (#2249).
+  De tests van `scripts/`, `apps/site/scripts/` en de hoofdmap draait hij met `node --test`, ook bij een wijziging in de site.
   - `test:rules` draait de tests in `apps/site/src` die bestanden van het project van schijf lezen.
     Ze staan in `apps/site/rules-tests.ts`.
     `src/rules-tests.test.ts` faalt als een test die `node:fs`, `import.meta.glob` of `?raw` gebruikt daar niet in staat.

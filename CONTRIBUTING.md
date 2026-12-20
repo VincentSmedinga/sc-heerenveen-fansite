@@ -77,7 +77,8 @@ Draai niet wat de commit-hook en CI al doen.
 
   `test:rules` draait de tests die bestanden van het project van schijf lezen, zoals die van de sitemap, het beheer, de routes en de bezoekcijfers.
   `--changed` ziet die niet, omdat ze het bestand niet importeren.
-  De lijst staat in `apps/site/rules-tests.ts`, en een test faalt als een test die bestanden leest er niet in staat.
+  De lijst staat in `apps/site/rules-tests.ts`, en een test faalt als een test die `node:fs`, `import.meta.glob` of `?raw` gebruikt er niet in staat.
+  Een test die een bestand leest via een hulpbestand, ziet die controle niet: zet hem zelf in de lijst.
   Alle tests van de site draai je niet: dat doet CI.
 
 - **Tests van de andere pakketten:** draai de tests die je gewijzigde code toetsen, ook de nieuwe:
@@ -88,9 +89,10 @@ Draai niet wat de commit-hook en CI al doen.
 
   `<pakket>` is de naam uit de `package.json`, zoals `@fansite/importer`, en `<testbestand>` het pad vanaf de map van dat pakket.
   In het designsysteem zet je `--project unit` achter `vitest run`.
-  De tests in `scripts/`, `apps/site/scripts/` en de hoofdmap draai je met `node --test <testbestand>`.
   De hele `pnpm test` en alle tests van een pakket hoeven niet.
 
+- **Tests van de scripts:** wijzig je iets in `scripts/`, `apps/site/scripts/` of de hoofdmap, draai dan ook de tests die dat toetsen, met `node --test <testbestand>`.
+  Ook bij een wijziging in `apps/site/scripts/`: `test:rules` en `--changed` draaien alleen tests in `src`.
 - **Na een herstel:** draai alleen de testbestanden die faalden en de tests van wat het herstel raakt.
 
 Veel tests van `packages/db`, de site en de importer draaien op een echte MariaDB.

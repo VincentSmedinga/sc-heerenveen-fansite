@@ -53,6 +53,7 @@ The plugin is private; without it, _Without the plugin_ below holds.
   `pnpm typecheck` once, just before the first push, and again only after a fix in TypeScript;
   for a change in `apps/site`, `pnpm --filter site test:rules` and `pnpm --filter site exec node ../../scripts/worktree-env.js run -- vitest run --changed origin/main` after the last commit, each once, and never all tests of the site;
   for the other packages, the tests of the changed code;
+  for a change in `scripts/`, `apps/site/scripts/` or the root, also its tests with `node --test <test file>` (`test:rules` and `--changed` only run tests in `src`);
   after a fix, only the test files that failed and the tests of what the fix touches.
   CI runs the jobs listed there.
   Slow ones: _Heavy checks_ below, only when they test your own work.
