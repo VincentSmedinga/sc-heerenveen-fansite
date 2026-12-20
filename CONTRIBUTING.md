@@ -221,11 +221,11 @@ De toon van de site zelf, van fan tot fan, en de schrijfwijze van spelers, datum
 
 - Een pull request krijgt hoogstens twee reviewrondes.
   Een ronde is een verslag van de reviewer en de verbeteringen die daarop volgen.
-  Een tweede ronde komt er alleen als het eerste verslag "niet klaar" zegt.
+  Een tweede ronde komt er als het eerste verslag "niet klaar" zegt.
+  Na "klaar" komt er alleen een als latere commits meer doen dan bevindingen uit het verslag herstellen.
   Zegt het tweede verslag nog dat de pull request niet klaar is, dan beslist een mens: samenvoegen zoals hij is, met de hand verbeteren, of de rest in een nieuw issue zetten.
   Zegt het verslag "klaar" en herstelt de maker toch een kleine bevinding, dan komt er geen tweede ronde.
   De maker noemt in een reactie welke commit welke bevinding herstelt.
-  Doen die commits meer dan bevindingen herstellen, dan komt er eerst een nieuwe ronde.
 - De reviewer draait lint, typecheck, de tests en de zware controles niet zelf als CI dat doet.
   Hij neemt de uitkomst uit CI over, vlak voordat hij zijn verslag schrijft.
   Een job die nog draait, staat onder Open punten, en een gefaalde job is blokkerend.

@@ -151,8 +151,9 @@ It takes its rules from this file on `main`, next to the three checklists; which
 - **The look:** the Reviewer never sees a design, so it judges the look against the words of the issue.
   It checks the code of the pages that use a component, and doesn't go through every story by eye: `pnpm test:stories` checks every story with axe, in light and dark.
 - **The Builder** posts the report unchanged and ticks the three review boxes in the description; a section the report marks "niet van toepassing" is ticked too, with those words added to its line.
-  If the Builder changes the layout of the code or the text after the first report, and not only to fix a finding, the second round covers that change too, also after a "klaar" verdict: push it with the fixes.
-- **After a "klaar" verdict** there is no second round for a fix of a small finding.
+  If the Builder changes the layout of the code or the text after the first report, and not only to fix a finding, the second round covers that change too: push it with the fixes.
+  After a "klaar" verdict such a change, or any other commit that does more than fix a finding, is what calls for a second round.
+- **After a "klaar" verdict** there is no second round for commits that only fix a small finding.
   The Builder says in a comment which commit fixes which finding.
 
 ## Planning
