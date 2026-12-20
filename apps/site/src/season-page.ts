@@ -32,9 +32,9 @@ export const goalsPath = '/wedstrijden/doelpunten'
 /** The same for the theme page Rondom: the crowds, the referees and the formations. */
 export const aroundPath = '/wedstrijden/rondom'
 
-/** The address of the list page of the referees of all seasons, under Rondom. */
-export const allRefereesPath = `${aroundPath}/scheidsrechters`
-export const europeRefereesPath = `${allRefereesPath}/europa`
+/** The addresses of the list pages of the referees of all seasons, under Rondom. */
+export const dutchRefereesPath = `${aroundPath}/scheidsrechters/nederland`
+export const europeRefereesPath = `${aroundPath}/scheidsrechters/europa`
 
 /**
  * The base address of the theme page Seizoen, one season from start to end, which is the

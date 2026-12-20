@@ -124,6 +124,20 @@ describe('DataTable.More', () => {
     expect(screen.getByRole('button', { name: 'Meer' })).toBeTruthy()
   })
 
+  it('has no button with button={false}, and hides the columns without JavaScript too', () => {
+    const without = (
+      <DataTable.More button={false}>
+        <DataTable caption="De tegenstanders" columns={columns} rows={rows} />
+      </DataTable.More>
+    )
+    const html = renderToStaticMarkup(without)
+
+    expect(html).toContain('data-ready=""')
+    expect(html).not.toContain('<button')
+    render(without)
+    expect(screen.queryByRole('button', { name: /Toon meer/u })).toBeNull()
+  })
+
   it('puts two tables and their legend in one block beside each other, under the button', () => {
     const { container } = render(
       <DataTable.More beside>

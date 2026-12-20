@@ -20,6 +20,7 @@ import {
   keyColumnOf,
   needsFoldContainer,
   numberColumnClass,
+  PlaceHeader,
   sortableColumnsOf,
   TableContainer,
   TableRows,
@@ -42,24 +43,7 @@ export type {
 } from './dataTableTypes'
 
 export type DataTableProps =
-  | (DataTableBaseProps & {
-      /**
-       * `text` is a table with text in it, such as a list of matches: the columns start at the
-       * start, a row header can have a second line, and a cell can hold any content.
-       */
-      appearance: 'text'
-      /**
-       * The column headers, in order, as plain text. The first holds the row headers. A column
-       * given as `{ fold: true, name }` folds under the name of the row where the table is too
-       * narrow for it, such as the date of a match on a phone.
-       */
-      columns: readonly (DataTableTextColumn | string)[]
-      /** The rows of the table, from the first down. */
-      rows: readonly DataTableTextRow[]
-      /** Only a table of numbers has columns that stay. */
-      stickyColumns?: never
-    })
-  | (DataTableBaseProps & {
+  | ({
       /** `numbers` is the table of numbers, which is the default. */
       appearance?: 'numbers'
       /**
@@ -77,6 +61,14 @@ export type DataTableProps =
       /** The rows of the table, from the first down. */
       rows: readonly DataTableRow[]
       /**
+       * Lets a table with places sort. Every row keeps the `position` it was given, so the `#`
+       * says where it stands in the ranking and not in the order on the screen. A shared place
+       * then shows its number in every row while the table is sorted, because the ⋮ means "as
+       * the row above". The `#` itself does not sort. Without it a table with a `position`
+       * cannot sort.
+       */
+      sortablePlaces?: boolean
+      /**
        * Keeps the columns before the figures in view while the figures scroll sideways: the `#`
        * of the places, if the table has them, and the row header. For a ranking that needs all
        * its columns, where a figure means nothing without its name. Where too little room is
@@ -84,6 +76,23 @@ export type DataTableProps =
        * whole table scrolls.
        */
       stickyColumns?: boolean
+    } & DataTableBaseProps)
+  | (DataTableBaseProps & {
+      /**
+       * `text` is a table with text in it, such as a list of matches: the columns start at the
+       * start, a row header can have a second line, and a cell can hold any content.
+       */
+      appearance: 'text'
+      /**
+       * The column headers, in order, as plain text. The first holds the row headers. A column
+       * given as `{ fold: true, name }` folds under the name of the row where the table is too
+       * narrow for it, such as the date of a match on a phone.
+       */
+      columns: readonly (DataTableTextColumn | string)[]
+      /** The rows of the table, from the first down. */
+      rows: readonly DataTableTextRow[]
+      /** Only a table of numbers has columns that stay. */
+      stickyColumns?: never
     })
 
 /** What a table of numbers and a table with text have in common. */
@@ -106,8 +115,9 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
    * Whether the visitor can sort the table on its columns, which is the default for a list of
    * things that can be compared. Give `false`, with the reason in a comment, for a table that
    * is in its order for a reason: a ranking, a short series in its own order, one half of a
-   * list in two tables. A table with a `position`, a `total` row or a `gap` row, and a table
-   * in a `DataTable.Group`, cannot sort and throws when it is not `false`.
+   * list in two tables. A table with a `position` (unless it has `sortablePlaces`), a `total`
+   * row or a `gap` row, and a table in a `DataTable.Group`, cannot sort and throws when it is
+   * not `false`.
    */
   sortable?: boolean
 }
@@ -125,7 +135,8 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
  * `wholeSeasons`). base/table.css gives it its look.
  *
  * A row can have a `position`, its place in a ranking: the table then has a column `#` before
- * the row headers. That is for a table in the order of the ranking, so not a sortable one.
+ * the row headers. That is for a table in the order of the ranking, so not a sortable one,
+ * unless it has `sortablePlaces`: then the places travel with their rows.
  *
  * A row or a cell can have a `footnote`, an explanation of that one row or value: an asterisk
  * in the table and the text in a line of its own under the legend, in the same style.
@@ -177,15 +188,16 @@ const DataTableWithoutLegend = ({
   rows,
   scrolls = true,
   sortable = true,
+  sortablePlaces = false,
   stickyColumns = false,
   style,
   ...props
-}: DataTableProps & { scrolls?: boolean }) => {
+}: DataTableProps & { scrolls?: boolean; sortablePlaces?: boolean }) => {
   const label = scrolls ? caption : undefined
 
   if (sortable) {
     const clash = (rows as readonly DataTableRow[]).some(
-      (row) => row.position !== undefined || row.total === true || row.gap === true,
+      (row) => (row.position !== undefined && !sortablePlaces) || row.total === true || row.gap === true,
     )
 
     if (clash) {
@@ -274,6 +286,7 @@ const DataTableWithoutLegend = ({
         className={tableClassName}
         columns={all}
         label={label}
+        places={places.length > 0}
         rows={numberRows}
         sortableColumns={sortableColumns}
         style={tableStyle}
@@ -287,14 +300,7 @@ const DataTableWithoutLegend = ({
         <caption className="hf-visually-hidden">{caption}</caption>
         <thead>
           <tr>
-            {places.length > 0 && (
-              <th className="hf-numeric" scope="col">
-                <abbr title="Plaats">
-                  <span aria-hidden="true">#</span>
-                  <span className="hf-visually-hidden">plaats</span>
-                </abbr>
-              </th>
-            )}
+            {places.length > 0 && <PlaceHeader />}
             {all.map((column, index) => (
               <th className={numberColumnClass(column, index)} key={column.name} scope="col">
                 {column.hidden === true ? (

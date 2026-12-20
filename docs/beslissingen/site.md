@@ -6069,6 +6069,7 @@
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (1 december 2026, #1815): op de themapagina Rondom staat de kaart op het witte vlak.
 - **Later:** zie _De site neemt de naam van een scheidsrechter uit zijn eigen gegeven_ (20 december 2026, #2241).
   De naam komt uit `referees`, dus twee schrijfwijzen van één man tellen samen, en de volgorde op achternaam is zonder tussenvoegsel.
+- **Later:** zie _De scheidsrechters in Nederland staan op aantal wedstrijden, op een eigen kaart en pagina_ (20 december 2026, #2244): de kaart heet "Scheidsrechters in Nederland", telt geen Europese wedstrijden en heeft bij alle seizoenen de eerste 20 plaatsen.
 
 ## De kaart Scheidsrechters rangschikt op punten per wedstrijd
 
@@ -6088,6 +6089,7 @@
   Op de pagina van een seizoen tot en met 1994/95 telt een winst 2 punten.
   Bij alle seizoenen blijft het 3, ook voor zo'n seizoen.
   In beide gevallen zegt een regel onder de tabel dat.
+- **Later:** zie _De scheidsrechters in Nederland staan op aantal wedstrijden, op een eigen kaart en pagina_ (20 december 2026, #2244): de volgorde is weer het aantal wedstrijden, en de kolom P en de regel over de punten voor winst zijn weg.
 
 ## Spelers · Cijfers heeft de kaarten Doelpunten per linie en Doelpunten per land
 
@@ -6197,6 +6199,7 @@
 - **Alternatieven:** schrijfwijzen eerst samenvoegen met een lijst die iemand moet bijhouden; een naam die niet bestaat laten eindigen in "niet gevonden"; een eigen kolom met een link naast de cijfers (de tabel met getallen kent geen cel met een link, en een kolom breder maken is slecht op een telefoon).
 - **Later:** zie _De site neemt de naam van een scheidsrechter uit zijn eigen gegeven_ (20 december 2026, #2241).
   Het adres houdt de naam, nu die uit `referees`, en twee schrijfwijzen van één man zijn één keuze.
+- **Later:** zie _De scheidsrechters in Nederland staan op aantal wedstrijden, op een eigen kaart en pagina_ (20 december 2026, #2244): de links staan op de kaart "Scheidsrechters in Nederland" en op `/wedstrijden/rondom/scheidsrechters/nederland`, en Europese wedstrijden tellen daar niet mee.
 
 ## Overal een `Match`, en `ShortMatch` vervalt
 
@@ -9270,6 +9273,7 @@
   - **Niemand:** haalt niemand de 5, dan staat er een zin in plaats van de tabel.
 - **Waarom:** na één gewonnen wedstrijd stond iemand bovenaan, en dat zegt niets.
 - **Alternatieven:** minstens 3 wedstrijden (dan komt iemand met 3 wedstrijden in de top 5); geen minimum.
+- **Later:** zie _De scheidsrechters in Nederland staan op aantal wedstrijden, op een eigen kaart en pagina_ (20 december 2026, #2244): er is geen minimum meer, want de kaart en de pagina staan op aantal wedstrijden.
 
 ## Seizoen voor seizoen zegt wat de cijfers tellen
 
@@ -11366,6 +11370,7 @@
     Dat is een uitzondering op de ene zin zonder beperking onder een kop (_Inleidingen en toelichtingen_ in het hoofdstuk Redactie): zonder de grens lijkt de tabel elke scheidsrechter te tonen.
   - De verzonnen gegevens van de controles geven de oudere wedstrijden tegen Testdorp FC een scheidsrechter, zodat drie scheidsrechters de 5 halen en de pagina een tabel heeft.
 - **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/wedstrijden/rondom/scheidsrechters`.
+- **Later:** zie _De scheidsrechters in Nederland staan op aantal wedstrijden, op een eigen kaart en pagina_ (20 december 2026, #2244): de pagina is vervangen door `/wedstrijden/rondom/scheidsrechters/nederland`, zonder grens en zonder keuze van competitie.
 
 ## De lijst met de clubtopscorers heeft geen keuze van competitie
 
@@ -11461,6 +11466,7 @@
   Onder de regel blijven de vijf keuzes op één rij.
 - **Alternatieven:** de kolom ook op de kaart; het jaar van de eerste en de laatste wedstrijd; op een telefoon een kolom waarop je kunt sorteren; de keuze rechts van de kop, waar ze in de smalle zijkolom onder elkaar komt.
 - **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/wedstrijden/rondom/scheidsrechters`.
+- **Later:** zie _De scheidsrechters in Nederland staan op aantal wedstrijden, op een eigen kaart en pagina_ (20 december 2026, #2244): ook de kaart heeft de kolom Jaren, en op een telefoon staat die in een eigen kolom in plaats van onder de naam.
 
 ## Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt
 
@@ -12351,3 +12357,26 @@
     Het huidige seizoen kan zonder Europese wedstrijd zijn, dus daar belooft de lijst het anker niet.
 - **Waarom:** de meeste Europese scheidsrechters floten ons één keer, en dan zegt een tabel met punten weinig.
 - **Alternatieven:** dezelfde tabel als voor Nederland; de 5 met de meeste wedstrijden (bijna allemaal gedeelde plaatsen); een keuze van competitie op de pagina.
+- **Later:** zie _De scheidsrechters in Nederland staan op aantal wedstrijden, op een eigen kaart en pagina_ (20 december 2026, #2244): de bestaande kaart heet "Scheidsrechters in Nederland".
+
+## De scheidsrechters in Nederland staan op aantal wedstrijden, op een eigen kaart en pagina
+
+- **Datum:** 20 december 2026
+- **Besluit:** de kaart Scheidsrechters wordt "Scheidsrechters in Nederland" en telt alleen wedstrijden die niet Europees zijn (#2244).
+  - **Volgorde:** het aantal wedstrijden, bij een gelijk aantal de achternaam zonder tussenvoegsel.
+    Wie evenveel wedstrijden heeft, deelt een plaats.
+    De punten per wedstrijd en het minimum van 5 wedstrijden vervallen.
+  - **Alle seizoenen:** de eerste 20 plaatsen, met iedereen die de laatste deelt.
+    De tabel sorteert niet en heeft geen knop "Toon meer"; op een smalle kaart ontbreken winst, gelijk en verlies.
+  - **Een seizoen:** iedereen, sorteerbaar, met "Toon meer" op een smalle kaart.
+  - **Pagina:** `/wedstrijden/rondom/scheidsrechters/nederland` heeft iedereen en alle kolommen, zonder keuze van competitie.
+    `/wedstrijden/rondom/scheidsrechters` vervalt zonder doorverwijzing.
+  - **De link** onder de kaart noemt het aantal van de pagina, welke competitie ook gekozen is.
+  - **Sorteren en plaatsen:** een gesorteerde tabel toont bij elke rij haar plaats, zonder ⋮, en de plaats blijft die op aantal wedstrijden.
+  - **Anker:** `scheidsrechters-in-nederland`, zonder het oude anker te houden.
+  - **Kerngetallen op Rondom:** scheidsrechters, toeschouwers, het meest thuis.
+    Het aantal scheidsrechters telt elke competitie van de keuze, ook Europa.
+- **Waarom:** het vaakst fluiten is wat een supporter herkent, en zonder punten is geen minimum nodig.
+  Europese scheidsrechters hebben hun eigen kaart.
+  Na sorteren staan gelijke plaatsen niet meer onder elkaar, dus ⋮ zegt dan niets.
+- **Alternatieven:** de punten per wedstrijd houden; het oude adres laten doorverwijzen; winst, gelijk en verlies op een telefoon achter "Toon meer" op de kaart van alle seizoenen.

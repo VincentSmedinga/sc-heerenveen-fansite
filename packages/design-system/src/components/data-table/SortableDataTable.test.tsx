@@ -477,6 +477,60 @@ describe('data-table.css for a sortable column', () => {
   })
 })
 
+describe('a table with places that sorts (sortablePlaces)', () => {
+  const ranked = {
+    ...props,
+    rows: props.rows.map((row, index) => ({ ...row, position: index < 2 ? 1 : 3 })),
+    sortablePlaces: true,
+  }
+  const places = () =>
+    screen
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => row.querySelector('td.hf-rank')?.textContent)
+
+  it('keeps the # column, which does not sort, and lets every place travel with its row', () => {
+    render(<DataTable {...ranked} />)
+
+    expect(screen.getAllByRole('columnheader')[0]?.textContent).toBe('#plaats')
+    expect(screen.getAllByRole('columnheader')[0]?.querySelector('button')).toBeNull()
+    expect(places()).toEqual(['1', '⋮gedeeld 1', '3', '⋮gedeeld 3'])
+
+    fireEvent.click(screen.getByRole('button', { name: /gespeeld/u }))
+
+    expect(order()).toEqual(['Breda', 'Cambuur', 'Alkmaar', 'Dalen'])
+    expect(places()).toEqual(['1', '3', '1', '3'])
+  })
+
+  it('shows the ⋮ again in the order of the page', () => {
+    render(<DataTable {...ranked} />)
+
+    for (let click = 0; click < 3; click += 1) {
+      fireEvent.click(screen.getByRole('button', { name: /gespeeld/u }))
+    }
+
+    expect(places()).toEqual(['1', '⋮gedeeld 1', '3', '⋮gedeeld 3'])
+  })
+})
+
+describe('a column of text in a table of numbers (text)', () => {
+  it('starts at the start, in the header and the cells, and does not fold', () => {
+    render(
+      <DataTable
+        caption="De jaren"
+        columns={['Naam', { name: 'Jaren', text: true }]}
+        rows={[{ cells: ['2001–2019'], header: 'Alkmaar' }]}
+      />,
+    )
+
+    const cells = [screen.getByRole('columnheader', { name: 'Jaren' }), screen.getByText('2001–2019').closest('td')!]
+
+    for (const cell of cells) {
+      expect(cell.className).toBe('hf-data-table-text-column')
+    }
+  })
+})
+
 describe('the three clicks on a header', () => {
   it('sort, turn round and give the order of the page back, with no arrow and aria-sort none everywhere', () => {
     render(<DataTable {...props} />)

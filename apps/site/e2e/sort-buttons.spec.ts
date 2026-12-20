@@ -10,7 +10,7 @@ import { textSpacing } from './check-page'
 // and every season with the columns that stay (`stickyColumns`).
 
 const pages = [
-  { name: 'the referees', path: '/wedstrijden/rondom/scheidsrechters' },
+  { name: 'the referees', path: '/wedstrijden/rondom/scheidsrechters/nederland' },
   { name: 'every season', path: '/wedstrijden/historie/seizoenen' },
 ]
 

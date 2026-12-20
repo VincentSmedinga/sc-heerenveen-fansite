@@ -389,6 +389,11 @@
     display: none;
   }
 
+  /* A column of text that never folds (`text`), such as the years of a referee. */
+  .hf-data-table:not(.hf-data-table-text) .hf-data-table-text-column {
+    white-space: nowrap;
+  }
+
   @container hf-table (inline-size < 27.5rem) {
     .hf-data-table:not(.hf-data-table-text) .hf-data-table-fold-column {
       display: none;
@@ -468,8 +473,10 @@
    * columns, such as the crowds against a club with the competition (the
    * card of a phone is about 20rem, the card beside the sidebar of a desktop about 28rem), the
    * columns are hidden and the button is there, but only once the script has run
-   * (`data-ready`): without it every column stays and the button does not exist. A hidden
-   * column is gone for a screen reader as well (`display: none`), so the table reads as shown.
+   * (`data-ready`): without it every column stays and the button does not exist. With
+   * `button={false}` there is no button at all, and the server sends `data-ready` itself, so the
+   * columns are hidden without the script too. A hidden column is gone for a screen reader as
+   * well (`display: none`), so the table reads as shown.
    */
   .hf-data-table-more {
     container: hf-data-table-more / inline-size;

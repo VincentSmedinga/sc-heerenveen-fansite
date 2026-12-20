@@ -522,7 +522,7 @@ describe('currentOf', () => {
     ['/spelers/doelpunten/alle', { item: '/spelers', subitem: '/spelers/doelpunten' }],
     ['/spelers/doelpunten/kies', { item: '/spelers', subitem: '/spelers/doelpunten' }],
     ['/spelers/doelpunten/doelpuntenmakers', { item: '/spelers', subitem: '/spelers/doelpunten' }],
-    ['/wedstrijden/rondom/scheidsrechters', { item: '/wedstrijden', subitem: '/wedstrijden/rondom' }],
+    ['/wedstrijden/rondom/scheidsrechters/nederland', { item: '/wedstrijden', subitem: '/wedstrijden/rondom' }],
     ['/wedstrijden/rondom/scheidsrechters/europa', { item: '/wedstrijden', subitem: '/wedstrijden/rondom' }],
     ['/spelers/speeltijd', { item: '/spelers', subitem: '/spelers/speeltijd' }],
     ['/spelers/speeltijd/2025-26', { item: '/spelers', subitem: '/spelers/speeltijd' }],

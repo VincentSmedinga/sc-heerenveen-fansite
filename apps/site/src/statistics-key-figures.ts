@@ -65,10 +65,10 @@ export function allSeasonsKeyFigures(
 }
 
 /**
- * The key figures of the theme page Rondom, of the matches of the choice: the average number of
- * visitors at home, the home match with the most visitors, with its opponent, and the number of
- * different referees. A figure we have no data for is left out. `since` is the first season,
- * for the page with all seasons.
+ * The key figures of the theme page Rondom, of the matches of the choice, in the order of its
+ * cards: the number of different referees, the average number of visitors at home and the home
+ * match with the most visitors, with its opponent. A figure we have no data for is left out.
+ * `since` is the first season, for the page with all seasons.
  */
 export function aroundKeyFigures(
   {
@@ -87,6 +87,11 @@ export function aroundKeyFigures(
   const scope = `${scopeOf(choice, competitions)}${since === undefined ? '' : ` sinds ${since}`}`
 
   return [
+    ...(referees === 0
+      ? []
+      : [
+          { figure: formatNumber(referees), label: referees === 1 ? 'scheidsrechter' : 'scheidsrechters', note: scope },
+        ]),
     ...(average === undefined
       ? []
       : [{ figure: formatNumber(average), label: 'toeschouwers', note: `gemiddeld thuis ${scope}` }]),
@@ -94,11 +99,6 @@ export function aroundKeyFigures(
       ? []
       : [
           { figure: formatNumber(most.attendance), label: 'het meest thuis', note: `tegen ${most.opponent}, ${scope}` },
-        ]),
-    ...(referees === 0
-      ? []
-      : [
-          { figure: formatNumber(referees), label: referees === 1 ? 'scheidsrechter' : 'scheidsrechters', note: scope },
         ]),
   ]
 }

@@ -177,10 +177,8 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/doelpunten/1992-93', status: 200 },
   { path: '/spelers/doelpunten/alle', status: 200 },
   { path: '/spelers/doelpunten/alle?competitie=eredivisie', status: 200 },
-  // The list page of the referees (#2058), a list over all seasons, with its choice.
-  { path: '/wedstrijden/rondom/scheidsrechters', status: 200 },
-  { path: '/wedstrijden/rondom/scheidsrechters?competitie=eredivisie', status: 200 },
-  { path: '/wedstrijden/rondom/scheidsrechters?competitie=onzin', status: 404 },
+  // The list pages of the referees in the Netherlands (#2244) and in Europa (#2243).
+  { path: '/wedstrijden/rondom/scheidsrechters/nederland', status: 200 },
   { path: '/wedstrijden/rondom/scheidsrechters/europa', status: 200 },
   // The list page of every goal scorer (#2056), a list over all seasons, with its choice.
   { path: '/spelers/doelpunten/doelpuntenmakers', status: 200 },
@@ -195,6 +193,8 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/doelpunten/matchwinnaars', status: 200 },
   { path: '/spelers/doelpunten/matchwinnaars?competitie=eredivisie', status: 200 },
   { path: '/spelers/doelpunten/matchwinnaars?competitie=onzin', status: 404 },
+  // The list of every referee is gone (#2244), without a redirect.
+  { path: '/wedstrijden/rondom/scheidsrechters', status: 404 },
   // The addresses those four lists had before #2076 are gone, without a redirect.
   { path: '/wedstrijden/rondom/alle/scheidsrechters', status: 404 },
   { path: '/spelers/doelpunten/alle/doelpuntenmakers', status: 404 },

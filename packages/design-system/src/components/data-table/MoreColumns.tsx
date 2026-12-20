@@ -17,7 +17,8 @@ import { classNames } from '../classNames'
  * the block itself, not of the screen, as with the columns that fold (see data-table.css), so
  * it is right in a narrow column on a wide screen too. Without JavaScript every column is there
  * and so is no button: the server sends none, because a button that does nothing is worse than
- * a table that scrolls sideways, and the CSS only hides columns once the script has run.
+ * a table that scrolls sideways, and the CSS only hides columns once the script has run. The
+ * exception is `button={false}`, which hides them on the server too.
  * With all columns, opened, without JavaScript or where the room is, a name in the first column
  * breaks only between words or at a hyphen, unless a word is wider than the block of the table.
  * A table that does not fit then scrolls in that block. The image of a card can't scroll, so
@@ -37,6 +38,7 @@ import { classNames } from '../classNames'
 export const MoreColumns = ({
   about,
   beside = false,
+  button = true,
   children,
   className,
   less = 'Toon minder',
@@ -51,6 +53,11 @@ export const MoreColumns = ({
   about?: string
   /** Puts two tables side by side where there is room, with their legend under both. */
   beside?: boolean
+  /**
+   * Without it there is no button, and the `more` columns are just gone where the block is
+   * narrow, also without JavaScript: for a card whose full table is on a page of its own.
+   */
+  button?: boolean
   /** The table, and the legend under it. */
   children: ReactNode
   /** The text of the button while the columns are shown. */
@@ -72,9 +79,9 @@ export const MoreColumns = ({
       {...props}
       className={classNames('hf-data-table-more', 'hf-flow', className)}
       data-open={open ? '' : undefined}
-      data-ready={ready ? '' : undefined}
+      data-ready={ready || !button ? '' : undefined}
     >
-      {ready && (
+      {ready && button && (
         <Button
           appearance="soft"
           aria-expanded={open}
