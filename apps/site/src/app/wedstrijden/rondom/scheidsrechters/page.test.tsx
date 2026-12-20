@@ -7,6 +7,7 @@ import type { AllMatch } from '#src/matches'
 
 import { getAllMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
+import { textSortName } from '#src/player-name'
 import { legendsOf } from '#src/test-legend'
 import { themeMatches } from '#src/test-theme-matches'
 import { withoutIcons } from '#src/without-icons'
@@ -31,6 +32,7 @@ const under = (referee: null | string, count: number, options: Partial<AllMatch>
     goalsFor: 1,
     matchDate: `2001-09-${String(index + 1).padStart(2, '0')}`,
     referee,
+    refereeFamilyName: referee === null ? null : textSortName(referee),
     season: '2001/02',
     status: 'played',
     ...options,

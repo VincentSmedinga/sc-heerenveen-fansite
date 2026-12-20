@@ -39,6 +39,7 @@ const unknown = {
     matchDate: '1992-03-08',
     opponent: 'Testdorp FC',
     referee: null,
+    refereeFamilyName: null,
     round: 'Speelronde 27',
     season: '1991/92',
     status: 'result_unknown' as const,

@@ -83,6 +83,7 @@ const many: SearchableMatch[] = Array.from({ length: 1001 }, (_, index) => ({
   penaltiesAgainst: null,
   penaltiesFor: null,
   referee: null,
+  refereeFamilyName: null,
   round: `Speelronde ${index + 1}`,
   season: '2001/02',
   stadium: null,
@@ -440,7 +441,7 @@ describe('more places that write a count', () => {
   })
 
   it('writes the number of referees', () => {
-    const rows = [{ drawn: 1, lost: 1, name: 'Proef Fluiter', played: 3, won: 1 }]
+    const rows = [{ drawn: 1, lost: 1, name: 'Proef Fluiter', played: 3, sortName: 'Fluiter', won: 1 }]
     const html = textOf(<RefereesCard known={3} played={3} referees={1200} rows={rows} surface="soft" top />)
 
     expect(html).toContain('1.200 scheidsrechters')

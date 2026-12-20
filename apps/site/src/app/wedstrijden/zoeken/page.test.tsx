@@ -43,6 +43,7 @@ function made(values: Partial<SearchableMatch>): SearchableMatch {
     penaltiesAgainst: null,
     penaltiesFor: null,
     referee: null,
+    refereeFamilyName: null,
     round: `Speelronde ${id}`,
     season: '2001/02',
     stadium: null,
@@ -186,7 +187,7 @@ describe('the page Zoeken in wedstrijden', () => {
       made({ goalsAgainst: 1, goalsFor: 2, matchDate: '2001-09-01', referee: 'Karin Proefstad' }),
       made({ matchDate: '2001-09-07', referee: 'Karin Proefstad' }),
       made({ matchDate: '2001-09-14', referee: 'Pieter Maquette' }),
-      made({ matchDate: '2001-09-21', referee: null }),
+      made({ matchDate: '2001-09-21', referee: null, refereeFamilyName: null }),
     ]
 
     vi.mocked(getSearchWorld).mockResolvedValue(world(refereed))

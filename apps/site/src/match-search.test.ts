@@ -57,6 +57,7 @@ function made(values: Partial<SearchableMatch>): SearchableMatch {
     penaltiesAgainst: null,
     penaltiesFor: null,
     referee: null,
+    refereeFamilyName: null,
     round: `Speelronde ${id}`,
     season: '2001/02',
     stadium: null,
@@ -659,12 +660,13 @@ describe('the country of the opponent (#1267)', () => {
 })
 
 describe('the referee (#1227)', () => {
+  const proef = { referee: 'Piet van der Proef', refereeFamilyName: 'Proef' }
   const refereed = [
-    made({ goalsAgainst: 1, goalsFor: 2, referee: 'Piet van der Proef' }),
-    made({ home: false, referee: 'Piet van der Proef' }),
-    made({ goalsAgainst: 0, goalsFor: 0, referee: 'Karin Proefstad' }),
-    made({ goalsAgainst: 0, goalsFor: 1, referee: 'Adriaan Aap (Zwe)' }),
-    made({ referee: null }),
+    made({ goalsAgainst: 1, goalsFor: 2, ...proef }),
+    made({ home: false, ...proef }),
+    made({ goalsAgainst: 0, goalsFor: 0, referee: 'Karin Proefstad', refereeFamilyName: 'Proefstad' }),
+    made({ goalsAgainst: 0, goalsFor: 1, referee: 'Adriaan Aap', refereeFamilyName: 'Aap' }),
+    made({ referee: null, refereeFamilyName: null }),
   ]
   const refereedWorld = {
     clubs: clubsOf(refereed),
@@ -675,11 +677,11 @@ describe('the referee (#1227)', () => {
   const parseReferee = (raw: Parameters<typeof parseFilters>[0]) => parseFilters(raw, refereedWorld)
   const view = (filters: Partial<Filters>) => viewOf(refereed, { ...none, ...filters }, undefined, refereedWorld)
 
-  it('lists the names as they are stored, on last name, with the country behind a foreign name as it is', () => {
-    // `van der` is no part of the last name for the order, so Proef comes before Proefstad.
-    expect(refereedWorld.referees).toEqual(['Adriaan Aap (Zwe)', 'Piet van der Proef', 'Karin Proefstad'])
+  it('lists the names by family name without the prefix', () => {
+    // `van der` is no part of the family name for the order, so Proef comes before Proefstad.
+    expect(refereedWorld.referees).toEqual(['Adriaan Aap', 'Piet van der Proef', 'Karin Proefstad'])
     expect(view({}).referees).toEqual([
-      { count: 1, name: 'Adriaan Aap (Zwe)' },
+      { count: 1, name: 'Adriaan Aap' },
       { count: 2, name: 'Piet van der Proef' },
       { count: 1, name: 'Karin Proefstad' },
     ])
@@ -688,7 +690,7 @@ describe('the referee (#1227)', () => {
   it('reads the choice from the address, drops a name that does not occur and writes it back', () => {
     expect(parseReferee({ scheidsrechter: 'Karin Proefstad' }).referee).toBe('Karin Proefstad')
     expect(parseReferee({ scheidsrechter: 'Bestaat Niet' }).referee).toBeUndefined()
-    // The name is the stored name: another spelling is another referee.
+    // The name is matched exactly.
     expect(parseReferee({ scheidsrechter: 'karin proefstad' }).referee).toBeUndefined()
     expect(parseReferee({ scheidsrechter: 'Karin Proefstad' })).not.toEqual(parseReferee({}))
     expect(hasChoice(parseReferee({ scheidsrechter: 'Karin Proefstad' }))).toBe(true)
@@ -698,9 +700,9 @@ describe('the referee (#1227)', () => {
     )
     expect(
       parseReferee(
-        Object.fromEntries(new URLSearchParams(searchHref({ ...none, referee: 'Adriaan Aap (Zwe)' }).split('?')[1])),
+        Object.fromEntries(new URLSearchParams(searchHref({ ...none, referee: 'Adriaan Aap' }).split('?')[1])),
       ).referee,
-    ).toBe('Adriaan Aap (Zwe)')
+    ).toBe('Adriaan Aap')
   })
 
   it('finds the matches under that referee, next to the other choices, and none without a known referee', () => {

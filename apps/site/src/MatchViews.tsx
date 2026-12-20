@@ -1772,7 +1772,7 @@ export const metaSeparator = (
  * club: the number of spectators and the referee are the only fields that a line leaves out,
  * and a list with detail passes them as props.
  */
-export type MatchLineMatch = Omit<PublicMatch, 'attendance' | 'referee'>
+export type MatchLineMatch = Omit<PublicMatch, 'attendance' | 'referee' | 'refereeFamilyName'>
 
 /**
  * A match as the design system shows it (`Match`), with the time in Dutch time. This is the one

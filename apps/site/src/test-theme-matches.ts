@@ -39,6 +39,7 @@ export const themeMatches: AllMatch[] = [
     matchDate: '2025-09-20',
     opponent: 'Vorig Seizoen FC',
     referee: 'Jan Voorbeeld',
+    refereeFamilyName: 'Voorbeeld',
   }),
   themed({
     attendance: 15000,
@@ -49,6 +50,7 @@ export const themeMatches: AllMatch[] = [
     matchDate: '2025-10-04',
     opponent: 'Testdorp FC',
     referee: 'Karin Proefstad',
+    refereeFamilyName: 'Proefstad',
   }),
   themed({
     attendance: 25000,
@@ -59,6 +61,7 @@ export const themeMatches: AllMatch[] = [
     matchDate: '2025-10-28',
     opponent: 'Voorbeeld United',
     referee: 'Jan Voorbeeld',
+    refereeFamilyName: 'Voorbeeld',
     round: 'Tweede ronde',
   }),
 ]
@@ -80,4 +83,9 @@ const formation = (
 export const themeFormations = [formation('4-3-3', 'Eredivisie', 3, 0), formation('4-3-3', 'Eredivisie', 2, 2)]
 
 /** The same matches without anything the cards of Rondom count. */
-export const bareMatches: AllMatch[] = themeMatches.map((match) => ({ ...match, attendance: null, referee: null }))
+export const bareMatches: AllMatch[] = themeMatches.map((match) => ({
+  ...match,
+  attendance: null,
+  referee: null,
+  refereeFamilyName: null,
+}))

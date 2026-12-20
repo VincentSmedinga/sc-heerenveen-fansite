@@ -6067,6 +6067,8 @@
 - **Alternatieven:** één kolom W–G–V; de namen samenvoegen bij twee schrijfwijzen (dat is een keuze van de importer, #417); de top 10 bij alle seizoenen.
 - **Later:** zie _De kaart Scheidsrechters rangschikt op punten per wedstrijd_ (14 november 2026): de volgorde is niet meer op aantal wedstrijden, de tabel heeft de kolom P, en de regel onder de kaart zegt "de top 5 op punten per wedstrijd".
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (1 december 2026, #1815): op de themapagina Rondom staat de kaart op het witte vlak.
+- **Later:** zie _De site neemt de naam van een scheidsrechter uit zijn eigen gegeven_ (20 december 2026, #2241).
+  De naam komt uit `referees`, dus twee schrijfwijzen van één man tellen samen, en de volgorde op achternaam is zonder tussenvoegsel.
 
 ## De kaart Scheidsrechters rangschikt op punten per wedstrijd
 
@@ -6193,6 +6195,8 @@
   Op de naam zoals hij is opgeslagen tellen de kaart, de lijstpagina en het filter allemaal hetzelfde, dus het aantal in een link klopt altijd.
   Een oude link blijft werken als een naam later verdwijnt.
 - **Alternatieven:** schrijfwijzen eerst samenvoegen met een lijst die iemand moet bijhouden; een naam die niet bestaat laten eindigen in "niet gevonden"; een eigen kolom met een link naast de cijfers (de tabel met getallen kent geen cel met een link, en een kolom breder maken is slecht op een telefoon).
+- **Later:** zie _De site neemt de naam van een scheidsrechter uit zijn eigen gegeven_ (20 december 2026, #2241).
+  Het adres houdt de naam, nu die uit `referees`, en twee schrijfwijzen van één man zijn één keuze.
 
 ## Overal een `Match`, en `ShortMatch` vervalt
 
@@ -12300,3 +12304,18 @@
 - **Waarom:** de regels voor de tekst, de grens per dag, het beoordelen en het opheffen van een account gelden zo vanzelf voor beide.
   Een persoon blijft dezelfde over seizoenen heen en na een nieuwe naam.
 - **Alternatieven:** een eigen tabel voor spelers (alles twee keer: opslaan, beoordelen, gegevens en opheffen); het verhaal aan de naam in het adres hangen (raakt los bij een nieuwe naam); bij samenvoegen allebei houden (kan niet met één verhaal per speler).
+
+## De site neemt de naam van een scheidsrechter uit zijn eigen gegeven
+
+- **Datum:** 20 december 2026
+- **Besluit:** overal waar de site een scheidsrechter toont of telt, komt de naam uit `referees` en niet uit de tekst van de bron (#2241).
+  - **De naam** is voornaam, tussenvoegsel en achternaam, met een hoofdletter vooraan.
+    Sorteren op naam gaat op de achternaam zonder tussenvoegsel.
+  - **Onbekend:** een wedstrijd zonder `referee_id` telt als een wedstrijd zonder bekende scheidsrechter.
+  - **Zoeken** houdt het adres `?scheidsrechter=<naam>`.
+    Een naam die niet in `referees` staat, zoals een schrijfwijze met een land erachter, valt weg uit het adres.
+  - **Dezelfde volle naam** is voor de site één scheidsrechter, op de kaart, de lijstpagina en in Zoeken.
+  - **Beheer** toont en bewerkt de tekst van de bron, zoals eerst.
+- **Waarom:** zo heeft één man overal één naam, en klopt het aantal in een link met wat Zoeken toont.
+  De database maakt een volle naam niet uniek, en het adres kent alleen de naam.
+- **Alternatieven:** het nummer in het adres (niet leesbaar, en oude links breken); twee scheidsrechters met dezelfde naam apart tellen (dan klopt het aantal in een link niet met Zoeken).

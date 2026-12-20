@@ -75,6 +75,7 @@ const preview = (values = {}) => ({
     kickoffAt,
     matchDate: '2026-11-21',
     referee: null,
+    refereeFamilyName: null,
     round: 'Speelronde 13',
     stadiumId: 7,
     status: 'scheduled' as const,

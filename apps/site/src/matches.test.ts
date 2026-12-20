@@ -59,6 +59,7 @@ const match = (round: string, status: PublicMatch['status'], matchDate: string):
   penaltiesAgainst: null,
   penaltiesFor: null,
   referee: null,
+  refereeFamilyName: null,
   round,
   stadium: null,
   status,
