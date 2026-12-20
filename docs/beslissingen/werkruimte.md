@@ -71,6 +71,7 @@
 - **Later:** de controles van de site worden sinds 26 oktober 2026 bij sommige pull requests overgeslagen; zie _CI slaat de controles van de site over bij wijzigingen die ze niet raken_.
 - **Later:** sinds 31 oktober 2026 is het niet meer een stap in één job maar een eigen job in drie delen; zie _CI draait in parallelle jobs, met één afsluitende controle_.
   De controle die de regels voor `main` eisen is dezelfde gebleven.
+- **Later:** sinds 20 december 2026 heeft die job vijf delen voor de tests van `chromium`; zie _CI draait de tests in vier delen en de e2e-tests in vijf_ in `werkwijze.md`.
 
 ## CI gebruikt de Chrome van de runner
 
