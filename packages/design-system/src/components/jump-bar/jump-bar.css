@@ -32,7 +32,7 @@
   /*
    * It sticks on a screen that is wide and high enough, the same numbers as the two columns of
    * a page. On a phone, and with large text, it scrolls away: it would take too much of the
-   * window. The page keeps the height of the bar free at the top when it scrolls something into
+   * window. The page keeps the height of a bar of two lines free at the top when it scrolls something into
    * view, also a control that is partly behind the bar, which a margin of its own doesn't move.
    * What follows the bar keeps a little more room above itself, such as for the label of a
    * field. So the bar never covers the field with the focus or the target of a link
@@ -46,7 +46,7 @@
     }
 
     :root:has(.hf-jump-bar) {
-      scroll-padding-block-start: calc(var(--hf-top-edge, env(safe-area-inset-top, 0px)) + 3.5rem);
+      scroll-padding-block-start: calc(var(--hf-top-edge, env(safe-area-inset-top, 0px)) + 5rem);
     }
 
     .hf-jump-bar ~ * :is(a, button, input, select, textarea, summary, [tabindex]) {

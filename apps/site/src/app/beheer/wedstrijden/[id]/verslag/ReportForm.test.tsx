@@ -1494,8 +1494,7 @@ describe('the report form on one page (#2218)', () => {
     for (const link of links) {
       const target = document.getElementById(link.getAttribute('href')!.slice(1))
 
-      expect(target?.getAttribute('tabindex') ?? target?.tagName).toBeDefined()
-      expect(target).not.toBeNull()
+      expect(target?.getAttribute('tabindex')).toBe('-1')
     }
   })
 
