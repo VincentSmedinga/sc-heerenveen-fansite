@@ -23,6 +23,7 @@ import { readStartWork } from '#src/beheer/up-next'
 import { getDatabase } from '#src/database'
 
 import { quizzesPath } from './fantest/paths'
+import { refereesPath } from './scheidsrechters/paths'
 import { tribunePath } from './tribune/paths'
 import { listPath, matchesPath } from './wedstrijden/paths'
 
@@ -219,6 +220,9 @@ export default async function AdminPage() {
               </Tile>
               <Tile href="/beheer/clubs" icon="ball" level={2} title="Clubs">
                 Houd bij welke namen een club droeg, sinds wanneer, en in welk land hij speelt.
+              </Tile>
+              <Tile href={refereesPath} icon="ball" level={2} title="Scheidsrechters">
+                Verbeter de naam en het land van een scheidsrechter, en voeg twee dezelfde samen.
               </Tile>
               <Tile href="/beheer/bezoek" icon="chart" level={2} title="Bezoek">
                 Bekijk hoeveel mensen de site bezoeken.

@@ -225,6 +225,29 @@ describe('the names of the opponent in the form of a match (#1542)', () => {
   })
 })
 
+describe('the referee of the form of a match', () => {
+  it('offers the known names, and keeps a field that takes a new one', () => {
+    render(
+      <MatchFormProvider
+        action={() => Promise.resolve({ errors: {}, values: initial('0', '1') })}
+        choices={{ ...choices, referees: ['Jan Voorbeeld', 'Karin Proefstad'] }}
+        initial={initial('0', '1')}
+      >
+        <MatchFields />
+      </MatchFormProvider>,
+    )
+
+    const field = document.querySelector<HTMLInputElement>('input[name="scheidsrechter"]')
+
+    expect(field?.getAttribute('list')).toBe('namen-scheidsrechter')
+    expect(
+      [...document.querySelectorAll('datalist#namen-scheidsrechter option')].map((option) =>
+        option.getAttribute('value'),
+      ),
+    ).toEqual(['Jan Voorbeeld', 'Karin Proefstad'])
+  })
+})
+
 describe('the goals of the form of a match', () => {
   it('has as many goals as the end result adds up to, and adds or removes them when it changes', () => {
     show(initial('1', '1', [{ ...emptyGoal, minuut: '12' }]))
