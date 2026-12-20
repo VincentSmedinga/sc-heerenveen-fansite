@@ -1,7 +1,6 @@
 import type { Database } from '@fansite/db/client'
 
 import {
-  coachRatings,
   matchAppearances,
   matchCoachRatings,
   matches,
@@ -121,29 +120,6 @@ export async function loadMatchRatings(
     supporters: Math.max(...rated.map((player) => player.count)),
     ...(winner === undefined ? {} : { winner }),
   }
-}
-
-/**
- * The ratings of the head coach that are coming in while a window is open, as
- * `loadRunningRatings` does for the players: ratings of a blocked account do not count.
- */
-export async function loadRunningCoachRating(db: Database, matchId: number): Promise<RatedCoach | undefined> {
-  const [row] = await db
-    .select({
-      average: sql<string>`avg(${coachRatings.grade})`,
-      count: sql<number>`count(*)`,
-      name: staff.name,
-    })
-    .from(coachRatings)
-    .innerJoin(staff, eq(staff.id, coachRatings.staffId))
-    .leftJoin(supporters, eq(supporters.id, coachRatings.supporterId))
-    .where(and(eq(coachRatings.matchId, matchId), eq(coachRatings.blocked, false), isNull(supporters.disabledAt)))
-    .groupBy(coachRatings.staffId, staff.name)
-    .limit(1)
-
-  return row === undefined || Number(row.count) === 0
-    ? undefined
-    : { average: Number(row.average), count: Number(row.count), name: row.name }
 }
 
 /**

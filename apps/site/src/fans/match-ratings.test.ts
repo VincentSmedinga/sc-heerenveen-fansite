@@ -21,7 +21,6 @@ import {
   loadLatestResult,
   loadMatchRatings,
   loadOldMatchRatings,
-  loadRunningCoachRating,
   loadRunningRatings,
   loadSeasonWinners,
   orderRatings,
@@ -477,33 +476,5 @@ describe('the head coach in the ratings of a match (issue 1479)', () => {
     await rate(await addPlayer('Zeno Keeper', { inLineUp: true }), '6.00', 8)
 
     expect((await loadOldMatchRatings(database.db, matchId))?.coach).toBeUndefined()
-  })
-
-  it('has a running average that leaves out blocked and marked grades', async () => {
-    const staffId = await addCoach()
-    const supporter = (name: string, disabledAt: Date | null) =>
-      database.db
-        .insert(supporters)
-        .values({
-          createdAt: new Date('2026-01-01T10:00:00Z'),
-          disabledAt,
-          email: `${name}@example.test`,
-          screenName: name,
-          screenNameKey: name.toLowerCase(),
-        })
-        .then(([result]) => result.insertId)
-    const fine = await supporter('Netjes', null)
-    const blocked = await supporter('Rotzak99', new Date())
-
-    await database.db.insert(coachRatings).values([
-      { grade: 8, matchId, staffId, supporterId: fine },
-      { grade: 3, matchId, staffId, supporterId: blocked },
-      { blocked: true, grade: 3, matchId, staffId, supporterId: null },
-      { grade: 6, matchId, staffId, supporterId: null },
-    ])
-
-    expect(await loadRunningCoachRating(database.db, matchId)).toEqual({ average: 7, count: 2, name: 'Robin Veldman' })
-    await database.db.delete(coachRatings)
-    expect(await loadRunningCoachRating(database.db, matchId)).toBeUndefined()
   })
 })

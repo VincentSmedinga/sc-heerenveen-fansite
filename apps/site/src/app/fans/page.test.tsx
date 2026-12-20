@@ -197,7 +197,7 @@ describe('FansPage, the cards of the games', () => {
     expect(html).toContain('<strong>Log in om mee te doen.</strong> We mailen je een link en een code.')
     expect(html).toMatch(/name="terug"[^>]*value="\/fans"/)
     expect(html).not.toContain('action="/fans/inloggen"')
-    expect(html).toContain('<a href="/fans/spelregels">Spelregels van alle spellen</a>')
+    expect(html).not.toContain('href="/fans/spelregels"')
     expect(html).toContain('<a href="/privacy#account">Wat we bewaren als je een account hebt</a>')
   })
 
@@ -268,7 +268,7 @@ describe('FansPage, the cards of the games', () => {
       ['card-4'],
       ['links'],
     ])
-    expect(html.indexOf('Spelregels van alle spellen')).toBeGreaterThan(order[6] ?? 0)
+    expect(html.indexOf('Wat we bewaren als je een account hebt')).toBeGreaterThan(order[6] ?? 0)
     // Each card stands in a cell of the grid itself: no column around it and no new landmarks.
     expect(html).not.toContain('hf-page-section')
     expect(html).not.toContain('hf-card-columns')

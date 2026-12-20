@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { Heading, Link, Notice, Page, Text } from '@fansite/design-system'
 
-import { fansPath, rulesPath } from '#src/fans-paths'
+import { fansPath } from '#src/fans-paths'
 import { logInPaths } from '#src/fans/log-in'
 import { currentSupporter } from '#src/fans/require-supporter'
 import { pageMetadata } from '#src/metadata'
@@ -117,7 +117,6 @@ export default async function FansPage({
       ))}
       <Page.Cell area="links">
         <Text appearance="meta">
-          <Link href={rulesPath}>Spelregels van alle spellen</Link> ·{' '}
           <Link href="/privacy#account">Wat we bewaren als je een account hebt</Link>
         </Text>
       </Page.Cell>

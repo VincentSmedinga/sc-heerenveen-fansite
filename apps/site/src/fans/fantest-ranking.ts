@@ -35,9 +35,6 @@ export type RankedQuiz = {
   total: number
 }
 
-/** How many rows a table shows before the row of the supporter. */
-export const shownRows = 50
-
 const fiveMinutes = 5 * 60 * 1000
 
 /**

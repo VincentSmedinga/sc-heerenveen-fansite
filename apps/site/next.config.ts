@@ -36,10 +36,14 @@ const config: NextConfig = {
   // the old path keeps its anchors in src/anchors.ts: the smoke test follows the redirect to
   // find them.
   //
+  // The Fantest ranking per year is gone, so its address forwards to the page of the game for
+  // good (#2267).
+  //
   // The page Updates used to be called Wat is er nieuw, at /wat-is-er-nieuw. Links and feed
   // readers may still use the old addresses, so they forward to the new ones for good (308).
   redirects: () =>
     Promise.resolve([
+      { destination: '/fans/fantest', permanent: true, source: '/fans/fantest/ranglijst' },
       { destination: '/updates', permanent: true, source: '/wat-is-er-nieuw' },
       { destination: '/updates/feed.xml', permanent: true, source: '/wat-is-er-nieuw/feed.xml' },
     ]),

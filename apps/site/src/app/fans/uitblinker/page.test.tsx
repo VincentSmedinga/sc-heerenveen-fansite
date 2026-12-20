@@ -13,7 +13,6 @@ const {
   findOwnCoachRating,
   findOwnRatings,
   findRatingWindow,
-  loadRunningCoachRating,
   loadRunningRatings,
   seasonWinners,
   useActionState,
@@ -23,7 +22,6 @@ const {
   findOwnCoachRating: vi.fn(),
   findOwnRatings: vi.fn(),
   findRatingWindow: vi.fn(),
-  loadRunningCoachRating: vi.fn(),
   loadRunningRatings: vi.fn(),
   seasonWinners: vi.fn(),
   useActionState: vi.fn(),
@@ -35,7 +33,6 @@ vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/fans/match-ratings', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   fansMatchRatings,
-  loadRunningCoachRating,
   loadRunningRatings,
   seasonWinners,
 }))
@@ -106,7 +103,6 @@ beforeEach(() => {
   findOwnCoachRating.mockResolvedValue(undefined)
   findRatingWindow.mockResolvedValue(open)
   loadRunningRatings.mockResolvedValue([])
-  loadRunningCoachRating.mockResolvedValue(undefined)
   seasonWinners.mockResolvedValue([])
   useActionState.mockImplementation((_action: unknown, state: unknown) => [state, vi.fn()])
 })
@@ -276,52 +272,22 @@ const running = (appearanceId: number, name: string, average: number, count: num
   playerId: appearanceId,
 })
 
-describe('the standing so far', () => {
+describe('the saved grades before the window is closed', () => {
   const grades = new Map([
     [11, 6],
     [12, 8],
   ])
 
-  beforeEach(() => {
-    loadRunningRatings.mockResolvedValue([running(11, 'Luca Oyen', 7.3, 12), running(12, 'Pim Spits', 8.5, 3)])
-  })
-
-  it('shows a supporter who gave every grade the column Gem, with the Uitblinker marked', async () => {
+  it('shows a supporter who gave every grade only the own grades, with no average', async () => {
     currentSupporter.mockResolvedValue(supporter)
     findOwnRatings.mockResolvedValue(grades)
 
     const html = await render()
 
-    expect(html).toContain('Jouw cijfers en de tussenstand')
-    expect(html).toContain('7,3')
-    expect(html).toContain('nog te weinig cijfers')
-    expect((html.match(/<table[\s\S]*?<\/table>/)?.[0] ?? '').match(/>Uitblinker</g)).toHaveLength(1)
-    expect(loadRunningRatings).toHaveBeenCalledOnce()
-  })
-
-  it('shows nothing of it to a supporter who has not given every grade, or to a visitor', async () => {
-    currentSupporter.mockResolvedValue(supporter)
-    findOwnRatings.mockResolvedValue(new Map([[11, 6]]))
-
-    const partly = await render()
-
-    currentSupporter.mockResolvedValue(undefined)
-
-    const visitor = await render()
-
-    for (const html of [partly, visitor]) {
-      expect(html).not.toContain('7,3')
-      expect(html).not.toContain('nog te weinig cijfers')
-    }
-
-    expect(loadRunningRatings).not.toHaveBeenCalled()
-  })
-
-  it('shows nothing of it while the supporter changes the grades', async () => {
-    currentSupporter.mockResolvedValue(supporter)
-    findOwnRatings.mockResolvedValue(grades)
-
-    expect(await render({ wijzigen: '1' })).not.toContain('7,3')
+    expect(html).toContain('Jouw cijfers')
+    expect(html).not.toContain('tussenstand')
+    expect(html).not.toContain('nog te weinig cijfers')
+    expect(html).not.toContain('>Gem<')
   })
 })
 

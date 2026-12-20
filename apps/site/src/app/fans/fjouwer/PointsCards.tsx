@@ -168,7 +168,7 @@ export function ScoringCard() {
         sortable={false}
       />
       <Text>Het verslag van de redactie beslist wat een speler deed.</Text>
-      <CardLink href={fjouwerRulesAddress}>Spelregels</CardLink>
+      <CardLink href={fjouwerRulesAddress}>Alle spelregels</CardLink>
     </GameScoringCard>
   )
 }
