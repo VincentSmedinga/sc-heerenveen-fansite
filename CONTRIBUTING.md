@@ -110,19 +110,40 @@ CI draait op elke pull request lint, typecheck, `pnpm test` en de build, ook die
 De controles van de site en de stories slaat CI alleen over bij wijzigingen die ze niet raken (zie hieronder).
 Zo blijft geen wijziging ongetoetst, en lokaal draai je alleen wat je eigen werk toetst.
 
-Draai dit voordat je een pull request opent:
+Draai niet wat de commit-hook en CI al doen.
 
-```sh
-pnpm lint
-pnpm typecheck
-pnpm --filter <pakket> exec node ../../scripts/worktree-env.js run -- vitest run <testbestand>
-```
+- **Lint:** `pnpm lint` draai je lokaal niet.
+  De commit-hook draait ESLint, Stylelint en Prettier op de bestanden die je commit, en CI draait de volledige controle.
+  Uitzondering: je wijzigt de regels of de configuratie van ESLint, Stylelint of Prettier.
+- **Typecheck:** draai `pnpm typecheck` één keer, vlak voor de eerste push.
+  Daarna draai je hem alleen weer na een herstel in TypeScript.
+- **Tests van de site:** raakt je wijziging `apps/site`, draai dan na de laatste commit deze twee opdrachten, elk één keer:
 
-De laatste opdracht draait de tests die je gewijzigde code toetsen, ook de nieuwe.
-`<pakket>` is de naam uit de `package.json`, zoals `@fansite/importer`, en `<testbestand>` het pad vanaf de map van dat pakket.
-In het designsysteem zet je `--project unit` achter `vitest run`.
-De tests in `scripts/`, `apps/site/scripts/` en de hoofdmap draai je met `node --test <testbestand>`.
-De hele `pnpm test` en alle tests van een pakket hoeven niet.
+  ```sh
+  pnpm --filter site test:rules
+  pnpm --filter site exec node ../../scripts/worktree-env.js run -- vitest run --changed origin/main
+  ```
+
+  `test:rules` draait de tests die bestanden van het project van schijf lezen, zoals die van de sitemap, het beheer, de routes en de bezoekcijfers.
+  `--changed` ziet die niet, omdat ze het bestand niet importeren.
+  De lijst staat in `apps/site/rules-tests.ts`, en een test faalt als een test die `node:fs`, `import.meta.glob` of `?raw` gebruikt er niet in staat.
+  Een test die een bestand leest via een hulpbestand, ziet die controle niet: zet hem zelf in de lijst.
+  Alle tests van de site draai je niet: dat doet CI.
+
+- **Tests van de andere pakketten:** draai de tests die je gewijzigde code toetsen, ook de nieuwe:
+
+  ```sh
+  pnpm --filter <pakket> exec node ../../scripts/worktree-env.js run -- vitest run <testbestand>
+  ```
+
+  `<pakket>` is de naam uit de `package.json`, zoals `@fansite/importer`, en `<testbestand>` het pad vanaf de map van dat pakket.
+  In het designsysteem zet je `--project unit` achter `vitest run`.
+  De hele `pnpm test` en alle tests van een pakket hoeven niet.
+
+- **Tests van de scripts:** wijzig je iets in `scripts/`, `apps/site/scripts/` of de hoofdmap, draai dan ook de tests die dat toetsen, met `node --test <testbestand>`.
+  Ook bij een wijziging in `apps/site/scripts/`: `test:rules` en `--changed` draaien alleen tests in `src`.
+- **Na een herstel:** draai alleen de testbestanden die faalden en de tests van wat het herstel raakt.
+
 Veel tests van `packages/db`, de site en de importer draaien op een echte MariaDB.
 Start die eerst met `docker compose up -d --wait` (zie de [README van het package](packages/db/README.md)).
 

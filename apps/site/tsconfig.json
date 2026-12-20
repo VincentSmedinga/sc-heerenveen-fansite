@@ -6,7 +6,16 @@
     // `.ts` only resolves through this.
     "paths": { "#src/*": ["./src/*"] }
   },
-  "include": ["e2e", "src", "src/name-widths.json", "next.config.ts", "playwright.config.ts", "vitest.config.ts"],
+  "include": [
+    "e2e",
+    "src",
+    "src/name-widths.json",
+    "next.config.ts",
+    "playwright.config.ts",
+    "vitest.config.ts",
+    "vitest.rules.config.ts",
+    "rules-tests.ts"
+  ],
   "references": [
     { "path": "../../packages/db" },
     { "path": "../../packages/design-system" },
