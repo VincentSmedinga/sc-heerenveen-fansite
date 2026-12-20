@@ -389,7 +389,7 @@
     display: none;
   }
 
-  /* A column of text that never folds (`text`), such as the years of a referee on their card. */
+  /* A column of text that never folds (`text`), such as the years of a referee. */
   .hf-data-table:not(.hf-data-table-text) .hf-data-table-text-column {
     white-space: nowrap;
   }
