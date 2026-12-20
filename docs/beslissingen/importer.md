@@ -5710,6 +5710,8 @@
   Een wijziging die al wachtte op een besluit om de wedstrijd weg te halen, kan een mens in het beheer nog wel overnemen (`decideChange`); dan gaan de citaten mee, zoals bij het overnemen van elke andere wijziging.
 - **Waarom:** de wedstrijd heeft anders geen rij meer, en met haar verdwijnen de citaten die een redacteur koos (`onDelete: cascade`).
 - **Alternatieven:** een wedstrijd die Wikipedia laat vallen altijd weghalen en de citaten laten verdwijnen (een redacteur verliest werk zonder het te merken); de wedstrijd zeven dagen laten staan (de citaten verdwijnen dan alsnog).
+- **Later:** sinds 20 december 2026 geldt hetzelfde voor een wedstrijd met een verhaal van een fan (#2230, zie _Een verhaal bij een wedstrijd heeft een eigen pagina onder `/fans/tribune`_ in `site.md`).
+  Verwijdert een redacteur de wedstrijd zelf, dan gaan de verhalen mee.
 
 ## De gemiste strafschoppen van Wikipedia komen in een eigen tabel, naast `match_incidents`
 

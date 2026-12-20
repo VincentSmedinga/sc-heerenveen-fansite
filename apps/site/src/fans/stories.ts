@@ -1,0 +1,173 @@
+import type { Database } from '@fansite/db/client'
+
+import { withSeasonNames } from '@fansite/db/club-name-periods'
+import { phaseOf } from '@fansite/db/match-reports'
+import { clubs, type Match, matches, type StoryStatus, supporters, supporterStories } from '@fansite/db/schema'
+import { utcToAmsterdam } from '@fansite/db/season'
+import { and, desc, eq } from 'drizzle-orm'
+
+import { getPreviewMatch, getPublicReport, getUnknownResultMatch, parseReportSlug } from '../report-data'
+import { seasonSlug } from '../seasons'
+import { storyPath, storySendsPerDay } from './stories-form'
+import { mayTakePart } from './take-part'
+
+// The stories of fans at a match (Van de tribune, #2230). A fan has at most one story for a
+// match. The writes of one fan go one after the other, because each locks the row of the
+// account first: so two sends at once make one story and count one limit.
+
+/** A story of a fan, with the match it is about. */
+export type OwnStory = {
+  match: Match
+  path: string
+  status: StoryStatus
+  submittedAt: Date
+  text: string
+}
+
+export type SaveResult = 'blocked' | 'exists' | 'limited' | 'saved' | 'unchanged'
+
+/** Deletes the story of a fan at a match, also for a blocked account. */
+export async function deleteStory(db: Database, supporterId: number, matchId: number) {
+  await db
+    .delete(supporterStories)
+    .where(and(eq(supporterStories.supporterId, supporterId), eq(supporterStories.matchId, matchId)))
+}
+
+/**
+ * The story of a fan at the match of the address, or undefined. It doesn't ask whether the
+ * match still has a page, so a fan can always see and delete what they wrote.
+ */
+export async function findOwnStory(db: Database, supporterId: number, season: string, slug: string) {
+  const address = parseReportSlug(slug)
+
+  if (address === undefined) {
+    return undefined
+  }
+
+  const path = storyPath(seasonSlug(season), slug)
+
+  return (await listStories(db, supporterId)).find((story) => story.path === path)
+}
+
+/**
+ * The match of the address when a fan can write a story at it: it has a page on the site (a
+ * report, a Voorbeschouwing or "Uitslag onbekend") and it has begun.
+ */
+export async function findStoryMatch(season: string, slug: string, now = new Date()): Promise<Match | undefined> {
+  const found =
+    (await getPublicReport(season, slug)) ??
+    (await getUnknownResultMatch(season, slug)) ??
+    (await getPreviewMatch(season, slug))
+
+  return found !== undefined && hasBegun(found.match, now) ? found.match : undefined
+}
+
+/** Whether the match has begun: it has a result, or it is past its kick-off. */
+export function hasBegun(match: Pick<Match, 'kickoffAt' | 'matchDate' | 'status'>, now: Date) {
+  return match.status === 'played' || match.status === 'result_unknown' || phaseOf(match, now) === 'live'
+}
+
+/** Whether the fan has no send left today. */
+export async function isAtLimit(db: Database, supporterId: number, now = new Date()) {
+  const [account] = await db
+    .select({ sends: supporters.storySends, sendsOn: supporters.storySendsOn })
+    .from(supporters)
+    .where(eq(supporters.id, supporterId))
+
+  return account !== undefined && account.sendsOn === utcToAmsterdam(now).day && account.sends >= storySendsPerDay
+}
+
+/** The stories of a fan, the newest first. */
+export async function listStories(db: Database, supporterId: number): Promise<OwnStory[]> {
+  const rows = await db
+    .select({
+      clubSlug: clubs.slug,
+      match: matches,
+      status: supporterStories.status,
+      submittedAt: supporterStories.submittedAt,
+      text: supporterStories.text,
+    })
+    .from(supporterStories)
+    .innerJoin(matches, eq(matches.id, supporterStories.matchId))
+    .innerJoin(clubs, eq(clubs.id, matches.clubId))
+    .where(eq(supporterStories.supporterId, supporterId))
+    .orderBy(desc(supporterStories.submittedAt), desc(supporterStories.id))
+  // The name of the opponent as it was in that season, like the page of the match.
+  const named = await withSeasonNames(
+    db,
+    rows.map((row) => ({ ...row.match, clubSlug: row.clubSlug })),
+  )
+
+  return rows.map(({ clubSlug, match, status, submittedAt, text }, index) => {
+    return {
+      match: { ...match, opponent: named[index]?.opponent ?? match.opponent },
+      path: storyPath(seasonSlug(match.season), `${match.matchDate}-${clubSlug}`),
+      status,
+      submittedAt,
+      text,
+    }
+  })
+}
+
+/**
+ * Stores a story that passed `storyError`, and it waits for the editors again. `create` is a
+ * send of the form for a fan without a story: when there is one with another text by now, it
+ * stays as it is (`exists`). `change` changes the story, or makes it anew when it is gone.
+ * Nothing is counted when the text is what is stored already.
+ */
+export async function saveStory(
+  db: Database,
+  {
+    matchId,
+    mode,
+    now = new Date(),
+    supporterId,
+    text,
+  }: { matchId: number; mode: 'change' | 'create'; now?: Date; supporterId: number; text: string },
+): Promise<SaveResult> {
+  return db.transaction(async (tx) => {
+    const [account] = await tx
+      .select({ disabledAt: supporters.disabledAt, sends: supporters.storySends, sendsOn: supporters.storySendsOn })
+      .from(supporters)
+      .where(eq(supporters.id, supporterId))
+      .for('update')
+
+    if (account === undefined || !mayTakePart(account)) {
+      return 'blocked'
+    }
+
+    const own = and(eq(supporterStories.supporterId, supporterId), eq(supporterStories.matchId, matchId))
+    const [stored] = await tx.select({ text: supporterStories.text }).from(supporterStories).where(own)
+
+    if (stored?.text === text) {
+      // A second click on the send button finds the story of the first.
+      return mode === 'create' ? 'saved' : 'unchanged'
+    }
+
+    if (stored !== undefined && mode === 'create') {
+      return 'exists'
+    }
+
+    const day = utcToAmsterdam(now).day
+    const sends = account.sendsOn === day ? account.sends : 0
+
+    if (sends >= storySendsPerDay) {
+      return 'limited'
+    }
+
+    const story = { status: 'waiting' as const, submittedAt: now, text }
+
+    if (stored === undefined) {
+      await tx.insert(supporterStories).values({ ...story, matchId, supporterId })
+    } else {
+      await tx.update(supporterStories).set(story).where(own)
+    }
+
+    await tx
+      .update(supporters)
+      .set({ storySends: sends + 1, storySendsOn: day })
+      .where(eq(supporters.id, supporterId))
+
+    return 'saved'
+  })
+}

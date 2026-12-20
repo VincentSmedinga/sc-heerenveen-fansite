@@ -2180,7 +2180,7 @@ Daarboven staat de uitslag van de laatste gesloten maand van de redactie, en `/f
 
 ## De spelregels
 
-`/fans/spelregels` heeft de regels van alle spellen op één pagina, een kaart per spel en een kaart Account (`app/fans/spelregels`).
+`/fans/spelregels` heeft de regels van alle spellen op één pagina, een kaart per spel, een kaart Van de tribune en een kaart Account (`app/fans/spelregels`).
 De balk "Op deze pagina" (`app/@shortcuts/fans/spelregels`, de links in `src/fans/rules-shortcuts.ts`) heeft een link per kaart.
 De pagina is openbaar, indexeerbaar en staat in de sitemap, maar niet in de balk met de spellen.
 De telling en het voorbeeld van de Prognose komen uit `pointsPerPart` en `predictionPoints`, via `src/fans/prediction-rules.ts`, zodat de pagina niet anders kan zeggen dan het spel.
@@ -2203,6 +2203,14 @@ Van een geblokkeerd account dat verdwijnt, bewaart `supporter_blocked_addresses`
 De tabellen zijn `supporters`, `supporter_login_links`, `supporter_email_changes`, `supporter_sessions`, `supporter_login_attempts`, `supporter_blocked_addresses` en `supporter_reminders`, los van die van het beheer.
 Het cookie heet `fans-sessie` en gaat alleen mee naar de pagina's onder `/fans`.
 De proxy geeft Mijn account en zijn pagina's de header `X-Robots-Tag: noindex, nofollow`, op elke omgeving.
+
+## Van de tribune
+
+Een fan schrijft op `/fans/tribune/wedstrijden/<seizoen>/<wedstrijd>` een verhaal bij een wedstrijd die een pagina heeft en is begonnen (`app/fans/tribune`).
+Daar leest, wijzigt en verwijdert hij het ook; wie niet is ingelogd, vraagt er een inloglink.
+Geen pagina linkt er nog naar (#2232), en de redactie keurt nog niets (#2231).
+De regels voor de tekst staan in `src/fans/story-text.ts`, het opslaan en de grens van 10 keer per dag in `stories.ts`.
+De verhalen staan in de tabel `supporter_stories`, op Mijn account (`StoryBits.tsx`) en bij "Jouw gegevens".
 
 ## Icoon en manifest
 

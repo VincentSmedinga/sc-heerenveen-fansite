@@ -12,6 +12,7 @@ import {
   supporterLoginLinks,
   supporters,
   supporterSessions,
+  supporterStories,
 } from './schema.ts'
 
 /** The hash that is kept for a normalised address of a blocked account (issue 1458). */
@@ -21,10 +22,11 @@ export function blockedAddressHash(email: string) {
 
 /**
  * Removes the account of a supporter, in one transaction: the row with the screen name and the
- * address, every session, every link and code that is still open, and every request for a new
- * address. What the supporter filled in for the games stays, without a link to a person: the
- * tables of the games refer to the account with `ON DELETE SET NULL` (see my-data.ts). The
- * requests of the limits hold only a hash, and go after 15 minutes by themselves.
+ * address, every session, every link and code that is still open, every request for a new
+ * address and every story of the supporter (#2230). What the supporter filled in for the games
+ * stays, without a link to a person: the tables of the games refer to the account with
+ * `ON DELETE SET NULL` (see my-data.ts). The requests of the limits hold only a hash, and go
+ * after 15 minutes by themselves.
  *
  * It keeps nothing of the account, with one exception (issue 1458): of a blocked account it
  * keeps the SHA-256 of the address and the moment, in the same transaction, so the supporter
@@ -53,6 +55,8 @@ export async function closeAccount(db: Database, supporterId: number, now = new 
       await tx.update(quizEntries).set({ blocked: true }).where(eq(quizEntries.supporterId, supporterId))
     }
 
+    // The stories are free text that can show who wrote it, so they go too (#2230).
+    await tx.delete(supporterStories).where(eq(supporterStories.supporterId, supporterId))
     await tx.delete(supporterEmailChanges).where(eq(supporterEmailChanges.supporterId, supporterId))
     await tx.delete(supporterLoginLinks).where(eq(supporterLoginLinks.userId, supporterId))
     await tx.delete(supporterSessions).where(eq(supporterSessions.userId, supporterId))

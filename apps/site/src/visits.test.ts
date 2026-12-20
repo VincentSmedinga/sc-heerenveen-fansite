@@ -422,6 +422,7 @@ describe('visitOf', () => {
       '/fans/mijn-account/schermnaam',
       '/fans/prognose',
       '/fans/prognose/stand',
+      '/fans/tribune/wedstrijden/[seizoen]/[wedstrijd]',
       '/fans/uitblinker',
       '/fans/uitblinker/van-het-jaar',
       '/redactie/[slug]',

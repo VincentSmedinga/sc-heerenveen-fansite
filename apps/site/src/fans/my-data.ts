@@ -20,14 +20,16 @@ export const myDataPath = '/fans/mijn-account/gegevens'
 /**
  * The tables that belong to the account itself and go with it when it is closed
  * (`ON DELETE CASCADE`): the sessions, the links and codes, the requests for a new address and
- * the record of the reminders that were sent. The page shows only the last one, as a count of
- * matches; the others are there for a few minutes or are the session itself.
+ * the record of the reminders that were sent, and the stories of the supporter. The page shows
+ * the stories in full (`fans/stories.ts`) and the reminders as a count of matches; the others
+ * are there for a few minutes or are the session itself.
  */
 export const accountTables = [
   'supporter_reminders',
   'supporter_email_changes',
   'supporter_login_links',
   'supporter_sessions',
+  'supporter_stories',
 ] as const
 
 /** What a game shows of a supporter: a summary for Mijn account and a table for the page. */
@@ -87,6 +89,9 @@ export type AccountData = {
   remindersSent: number
   screenName: string
   screenNameChangedAt: Date | null
+  /** How often a story was sent or changed on the last day that happened, and that day. */
+  storySends: number
+  storySendsOn: null | string
 }
 
 /** A game, with what the supporter filled in there, or `undefined` for nothing. */
@@ -105,6 +110,8 @@ export async function accountData(db: Database, supporterId: number): Promise<Ac
       remindByEmail: supporters.remindByEmail,
       screenName: supporters.screenName,
       screenNameChangedAt: supporters.screenNameChangedAt,
+      storySends: supporters.storySends,
+      storySendsOn: supporters.storySendsOn,
     })
     .from(supporters)
     .where(eq(supporters.id, supporterId))

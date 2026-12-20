@@ -23,6 +23,8 @@ import {
   squadImports,
   stadiums,
   standings,
+  supporters,
+  supporterStories,
   wikipediaPages,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
@@ -700,6 +702,24 @@ describe('a match with a quote of a forum member or a link to a thread (#2187)',
     await importAt(server, first)
 
     expect(await database.db.select().from(matches).where(eq(matches.id, id))).toMatchObject([{ forumThread: thread }])
+  })
+
+  it('is not removed either with a story of a fan (#2230)', async () => {
+    const { server } = await serve({ cup: 'Het schema volgt na de loting.' })
+    const id = await addCupTie({})
+    const [fan] = await database.db
+      .insert(supporters)
+      .values({ email: 'fan@example.test', screenName: 'Testfan', screenNameKey: 'testfan' })
+      .$returningId()
+
+    await database.db
+      .insert(supporterStories)
+      .values({ matchId: id, submittedAt: first, supporterId: fan!.id, text: 'Een verzonnen verhaal.' })
+
+    await importAt(server, first)
+
+    expect(await database.db.select().from(matches).where(eq(matches.id, id))).toHaveLength(1)
+    expect(await database.db.select().from(supporterStories)).toHaveLength(1)
   })
 
   it('is removed when it has neither', async () => {

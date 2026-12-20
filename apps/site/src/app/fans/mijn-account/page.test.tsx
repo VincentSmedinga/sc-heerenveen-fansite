@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { OwnStory } from '#src/fans/stories'
+
 import ChangeEmailPage from './e-mailadres/page'
 import MyDataPage from './gegevens/page'
 import ClosedPage from './opgeheven/page'
@@ -21,6 +23,7 @@ const { changedAt, requireSupporter } = vi.hoisted(() => ({
 const blocked = { value: false }
 const edited = { value: false }
 const sent = { value: 0 }
+const stories: { value: OwnStory[] } = { value: [] }
 const updates: unknown[] = []
 const query = {
   from: () => query,
@@ -42,6 +45,8 @@ const query = {
           remindByEmail: false,
           screenName: 'Tjalle99',
           screenNameChangedAt: null,
+          storySends: stories.value.length,
+          storySendsOn: stories.value.length === 0 ? null : '2026-12-20',
         },
       ]),
       { orderBy: () => Promise.resolve([]) },
@@ -56,6 +61,7 @@ vi.mock('#src/fans/fjouwer', async (importOriginal) => ({
   fjouwerData: () => Promise.resolve(undefined),
 }))
 vi.mock('#src/app/fans/mijn-account/actions', () => ({ closeMyAccount: vi.fn() }))
+vi.mock('#src/fans/stories', () => ({ listStories: () => Promise.resolve(stories.value) }))
 vi.mock('#src/database', () => ({
   getDatabase: () => ({
     db: {
@@ -87,6 +93,7 @@ beforeEach(() => {
   blocked.value = false
   edited.value = false
   updates.length = 0
+  stories.value = []
   vi.useFakeTimers({ now: new Date('2026-12-20T12:00:00Z'), toFake: ['Date'] })
 })
 
@@ -186,7 +193,9 @@ describe('Mijn account, with the cards of #1454', () => {
       /href="\/fans\/mijn-account\/gegevens">Alles wat we van je <span class="hf-icon-word">beware<span class="hf-icon-tail">n</,
     )
     expect(html).toMatch(/<h2[^>]*>Account opheffen<\/h2>/)
-    expect(html).toContain('Je naam en je e-mailadres gaan weg. Wat je speelde, blijft zonder naam in de cijfers.')
+    expect(html).toContain(
+      'Je naam, je e-mailadres en je verhalen gaan weg. Wat je speelde, blijft zonder naam in de cijfers.',
+    )
     expect(html).toMatch(
       /href="\/fans\/mijn-account\/opheffen">Account <span class="hf-icon-word">opheffe<span class="hf-icon-tail">n</,
     )
@@ -352,5 +361,53 @@ describe('closing the account', () => {
     )
     expect(html).toContain('href="/">Naar de voorpagina')
     expect(html).toContain('href="/fans/aanmelden">Opnieuw een account maken')
+  })
+})
+
+describe('the stories on Mijn account and with the data (issue 2230)', () => {
+  const story: OwnStory = {
+    match: {
+      competition: 'Eredivisie',
+      goalsAgainst: 1,
+      goalsFor: 2,
+      home: true,
+      matchDate: '2026-12-19',
+      opponent: 'Testclub',
+      status: 'played',
+    } as OwnStory['match'],
+    path: '/fans/tribune/wedstrijden/2026-27/2026-12-19-testclub',
+    status: 'waiting',
+    submittedAt: new Date('2026-12-20T10:00:00Z'),
+    text: 'Een verzonnen verhaal.',
+  }
+
+  const pages = [
+    ['Mijn account', () => render()],
+    ['the page with the data', async () => renderToStaticMarkup(await MyDataPage())],
+  ] as const
+
+  it.each(pages)('shows each story on %s, with its state, the way to its form and the day', async (_, show) => {
+    stories.value = [story]
+
+    const html = await show()
+
+    expect(html).toMatch(/<h2[^>]*>Je verhalen<\/h2>/)
+    expect(html).toContain('Wacht op de redactie')
+    expect(html).toContain(`href="${story.path}">sc Heerenveen – Testclub<span`)
+    expect(html).toContain(', 19 december 2026 · Eredivisie</span>')
+    expect(html).toMatch(/<blockquote[^>]*>[\s\S]*Een verzonnen verhaal\.[\s\S]*20 december 2026[\s\S]*<\/blockquote>/)
+  })
+
+  it('says on Mijn account that there is no story yet, and leaves the card off the page with the data', async () => {
+    expect(await render()).toContain('Je hebt nog geen verhaal geschreven. Dat kan bij een wedstrijd.')
+    expect(renderToStaticMarkup(await MyDataPage())).not.toContain('Je verhalen</h2>')
+  })
+
+  it('shows with the data how often a story was sent on the last day', async () => {
+    stories.value = [story]
+
+    expect(renderToStaticMarkup(await MyDataPage())).toContain(
+      '<dt class="hf-meta">Verhalen ingestuurd of gewijzigd</dt><dd>1 keer op 20 december 2026</dd>',
+    )
   })
 })

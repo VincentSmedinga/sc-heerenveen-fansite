@@ -414,6 +414,12 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/fans/mijn-account/opheffen/zeker', status: 200 },
   { path: '/fans/mijn-account/opgeheven', status: 200 },
   { path: '/fans/geblokkeerd', status: 200 },
+  // The story of a fan at a match (#2230), as a visitor sees it: the match and the card to log
+  // in. A match that does not exist is "niet gevonden".
+  { path: '/fans/tribune{report}', status: 200 },
+  // A match that has not begun takes no story yet.
+  { path: '/fans/tribune{preview}', status: 404 },
+  { path: '/fans/tribune/wedstrijden/2099-00/2099-01-01-testdorp-fc', status: 404 },
   // The way in to the admin. The admin itself is no page for a visitor without a session: it
   // goes to the login page.
   { path: '/beheer/inloggen', status: 200 },

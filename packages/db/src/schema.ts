@@ -542,6 +542,10 @@ export const supporters = mysqlTable('supporters', {
   disabledAt: datetime('disabled_at'),
   disabledReason: varchar('disabled_reason', { length: blockReasonMaxLength }),
   screenNameEditedByEditors: boolean('screen_name_edited_by_editors').notNull().default(false),
+  // How often the supporter sent or changed a story on `storySendsOn`, the day in Dutch time
+  // (#2230). It is apart from the stories, so deleting one gives no new room.
+  storySendsOn: date('story_sends_on', { mode: 'string' }),
+  storySends: int('story_sends', { unsigned: true }).notNull().default(0),
 })
 
 export type Supporter = typeof supporters.$inferSelect
@@ -1980,6 +1984,40 @@ export const supporterReminders = mysqlTable(
   (table) => [
     unique('supporter_reminders_supporter_id_match_id_unique').on(table.supporterId, table.matchId),
     index('supporter_reminders_match_id_idx').on(table.matchId),
+  ],
+)
+
+/** The most characters of a story of a fan (#2230). */
+export const storyMaxLength = 320
+
+/** How a story of a fan stands: with the editors, on the site, or not placed. */
+export const storyStatuses = ['waiting', 'approved', 'rejected'] as const
+
+export type StoryStatus = (typeof storyStatuses)[number]
+
+/**
+ * The stories of fans at a match (Van de tribune, #2230): at most one for each supporter and
+ * match, plain text of one paragraph. Only the supporter writes the text; the editors approve
+ * or refuse it (#2231), and a change makes it wait again. `submitted_at` is when the supporter
+ * last sent or changed it. It goes with the account and with the match. Times are UTC.
+ */
+export const supporterStories = mysqlTable(
+  'supporter_stories',
+  {
+    id: int('id', { unsigned: true }).autoincrement().primaryKey(),
+    supporterId: int('supporter_id', { unsigned: true })
+      .notNull()
+      .references(() => supporters.id, { onDelete: 'cascade' }),
+    matchId: int('match_id', { unsigned: true })
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    text: varchar('text', { length: storyMaxLength }).notNull(),
+    status: mysqlEnum('status', storyStatuses).notNull().default('waiting'),
+    submittedAt: datetime('submitted_at').notNull(),
+  },
+  (table) => [
+    unique('supporter_stories_supporter_id_match_id_unique').on(table.supporterId, table.matchId),
+    index('supporter_stories_match_id_status_idx').on(table.matchId, table.status),
   ],
 )
 

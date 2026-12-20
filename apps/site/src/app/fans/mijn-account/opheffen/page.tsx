@@ -46,6 +46,7 @@ export default async function CloseAccountPage({
           </Heading>
           <List>
             <List.Item>Je schermnaam en je e-mailadres</List.Item>
+            <List.Item>Je verhalen</List.Item>
             <List.Item>Je naam in alle standen</List.Item>
             <List.Item>Je sessies, op alle apparaten</List.Item>
           </List>

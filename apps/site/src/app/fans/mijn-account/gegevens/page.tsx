@@ -6,6 +6,8 @@ import { notFound } from 'next/navigation'
 import { getDatabase } from '#src/database'
 import { accountData, myDataPath, playedGames, slugOf } from '#src/fans/my-data'
 import { requireSupporter } from '#src/fans/require-supporter'
+import { listStories } from '#src/fans/stories'
+import { StoriesCard } from '#src/fans/StoryBits'
 
 import { BackToAccount } from '../BackToAccount'
 
@@ -32,6 +34,7 @@ export default async function MyDataPage() {
   }
 
   const games = await playedGames(db, supporterId)
+  const stories = await listStories(db, supporterId)
   const first = games[0]
   const played = games.filter((game) => game.data !== undefined)
 
@@ -66,6 +69,11 @@ export default async function MyDataPage() {
             <DescriptionList.Item term="Naam gewijzigd">
               {account.screenNameChangedAt === null ? 'Nooit' : dateFormat.format(account.screenNameChangedAt)}
             </DescriptionList.Item>
+            {account.storySendsOn === null ? null : (
+              <DescriptionList.Item term="Verhalen ingestuurd of gewijzigd">
+                {`${account.storySends} keer op ${dayFormat.format(new Date(account.storySendsOn))}`}
+              </DescriptionList.Item>
+            )}
             {account.blockedAt === null ? null : (
               <DescriptionList.Item term="Geblokkeerd">
                 {`Sinds ${dateFormat.format(account.blockedAt)}`}
@@ -74,6 +82,7 @@ export default async function MyDataPage() {
             )}
           </DescriptionList>
         </Card>
+        {stories.length === 0 ? null : <StoriesCard stories={stories} />}
         {played.length === 0 ? (
           <Card aria-labelledby="gespeeld-kop">
             <Heading id="gespeeld-kop" level={2}>

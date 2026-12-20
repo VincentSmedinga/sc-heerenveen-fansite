@@ -187,7 +187,7 @@ describe('the page Privacy', () => {
     const paragraphs = [...withoutIcons(plain).matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(([, paragraph]) => paragraph)
 
     expect(html).not.toMatch(/<(ul|ol|li)[ >]/)
-    expect(paragraphs).toHaveLength(21)
+    expect(paragraphs).toHaveLength(22)
     expect(paragraphs[1]).toContain('We tellen per dag')
     expect(paragraphs[2]).toContain('Van je IP-adres')
     expect(paragraphs[3]).toContain('Tot het einde van de dag')
@@ -197,13 +197,14 @@ describe('the page Privacy', () => {
     expect(paragraphs[7]).toContain('Een redacteur die inlogt')
     expect(paragraphs[8]).toContain('Een fan die inlogt')
     expect(paragraphs[9]).toContain('Met een account bewaren we')
-    expect(paragraphs[17]).toContain('herinnering voor de Prognose')
-    expect(paragraphs[18]).toContain('dan komt het in de mailbox van de redactie')
-    expect(paragraphs[18]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
-    expect(paragraphs[18]).toContain('Het formulier slaat niets op de site zelf op.')
-    expect(paragraphs[19]).toContain('Klik je door naar een medium of naar ons forum, dan verlaat je deze site.')
-    expect(paragraphs[20]).toContain('Vragen over je gegevens stel je aan de redactie')
-    expect(paragraphs[20]).toContain('Autoriteit Persoonsgegevens')
+    expect(paragraphs[11]).toContain('Schrijf je een verhaal voor Van de tribune')
+    expect(paragraphs[18]).toContain('herinnering voor de Prognose')
+    expect(paragraphs[19]).toContain('dan komt het in de mailbox van de redactie')
+    expect(paragraphs[19]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
+    expect(paragraphs[19]).toContain('Het formulier slaat niets op de site zelf op.')
+    expect(paragraphs[20]).toContain('Klik je door naar een medium of naar ons forum, dan verlaat je deze site.')
+    expect(paragraphs[21]).toContain('Vragen over je gegevens stel je aan de redactie')
+    expect(paragraphs[21]).toContain('Autoriteit Persoonsgegevens')
   })
 
   it('no longer says that we have no data of the visitor', () => {
@@ -230,6 +231,9 @@ describe('the page Privacy', () => {
 
   it('links to the contact form, the editors by email and the Autoriteit Persoonsgegevens, and to nothing else', () => {
     expect(links).toEqual([
+      // To delete your own story, and to ask for one you can't delete yourself (#2230).
+      ['/fans/mijn-account', 'Mijn account'],
+      ['/contact?onderwerp=verwijderen', 'het contactformulier'],
       ['/fans/mijn-account', 'Mijn account'],
       ['/contact', 'Contact'],
       ['mailto:fansite@heerenveen.org', 'fansite@heerenveen.org'],
@@ -288,7 +292,7 @@ describe('the part of the page Privacy about accounts', () => {
     expect(text).toContain('We bewaren geen IP-adres, geen gegevens over je browser, geen echte naam')
     expect(text).toContain('Andere fans zien je schermnaam en je punten in de standen, tenzij je dat uitzet.')
     expect(text).toContain('Een account is een profiel dat je zelf maakt.')
-    expect(text).toContain('Dan verdwijnen je schermnaam en je e-mailadres')
+    expect(text).toContain('Dan verdwijnen je schermnaam, je e-mailadres en je verhalen')
     expect(text).toContain('vraag het dan de redactie voordat je opheft')
     expect(text).toContain('Het adres zelf bewaren we niet.')
     expect(text).toContain('één keer als je account twee jaar niet is gebruikt')

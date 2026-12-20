@@ -1997,6 +1997,7 @@ Voor de import is zo'n wedstrijd eigen invoer, ook voor `pnpm run import:season`
 - Een wijziging die voor de wedstrijd wachtte in `match_changes`, vervalt bij een invoer.
 - De import schrijft `matches.forum_thread` en `match_quotes` nooit (#2187).
   Een wedstrijd met een link naar de draad of met een citaat blijft staan als hij van de pagina verdwijnt (`readQuoted` in `src/edited-matches.ts`), omdat de citaten met de wedstrijd zouden verdwijnen.
+- De import haalt een wedstrijd met een verhaal van een fan niet weg, net als een wedstrijd met een citaat (#2230).
 - De doelpunten van een wedstrijd met een verslag (een rij in `match_reports`, bezig of klaar) zijn van het verslag, met of zonder markering (#1077).
   Een verslag koppelt elk doelpunt aan de opstelling en aan een assist, en Wikipedia heeft die niet.
   De import schrijft die doelpunten daarom nooit.

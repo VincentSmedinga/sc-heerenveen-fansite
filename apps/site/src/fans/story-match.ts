@@ -1,0 +1,50 @@
+import type { Match } from '@fansite/db/schema'
+
+import { utcToAmsterdam } from '@fansite/db/season'
+
+// The words about the match of a story (#2230): the same on the form, Mijn account and the page
+// with the data.
+
+const format = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone: 'UTC', ...options })
+
+const playedDate = format({ year: 'numeric' })
+const comingDate = format({ weekday: 'long' })
+const otherYearDate = format({ weekday: 'long', year: 'numeric' })
+
+/**
+ * The day and the competition. A match that has been played, also one without a known result,
+ * has its year and no day of the week: "19 december 2026 · Eredivisie". A match that is being
+ * played or still has to come keeps the day of the week, and has a year only when it is not
+ * this year: "Zaterdag 19 december · Eredivisie".
+ */
+export function storyMatchMoment(match: Pick<Match, 'competition' | 'matchDate' | 'status'>, now = new Date()) {
+  const date = new Date(`${match.matchDate}T00:00:00Z`)
+
+  if (match.status === 'played' || match.status === 'result_unknown') {
+    return `${playedDate.format(date)} · ${match.competition}`
+  }
+
+  const thisYear = match.matchDate.startsWith(utcToAmsterdam(now).day.slice(0, 4))
+  const day = (thisYear ? comingDate : otherYearDate).format(date)
+
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)} · ${match.competition}`
+}
+
+/** The two clubs, the home club first: "sc Heerenveen – FC Twente". */
+export function storyMatchName(match: Pick<Match, 'home' | 'opponent'>) {
+  return match.home ? `sc Heerenveen – ${match.opponent}` : `${match.opponent} – sc Heerenveen`
+}
+
+/** The clubs with the result between them, or the two clubs for a match without one. */
+export function storyMatchResult(match: Pick<Match, 'goalsAgainst' | 'goalsFor' | 'home' | 'opponent'>) {
+  const { goalsAgainst, goalsFor, home, opponent } = match
+
+  if (goalsFor === null || goalsAgainst === null) {
+    return storyMatchName(match)
+  }
+
+  return home
+    ? `sc Heerenveen ${goalsFor}–${goalsAgainst} ${opponent}`
+    : `${opponent} ${goalsAgainst}–${goalsFor} sc Heerenveen`
+}

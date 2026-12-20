@@ -22,6 +22,8 @@ import { closePaths } from '#src/fans/close-account'
 import { myDataPath, playedGames, slugOf } from '#src/fans/my-data'
 import { requireSupporter } from '#src/fans/require-supporter'
 import { signUpPaths } from '#src/fans/sign-up'
+import { listStories } from '#src/fans/stories'
+import { StoriesCard } from '#src/fans/StoryBits'
 import { supporterKind } from '#src/fans/supporter-login'
 import { FocusOnLoad } from '#src/FocusOnLoad'
 import { pageAreas } from '#src/page-areas'
@@ -38,7 +40,7 @@ const noticeId = 'melding'
 
 // The cards with the data stand in the wide column, the soft cards in the narrow one; on a
 // phone the narrow column comes after the wide one.
-const areas = pageAreas({ after: ['side'], main: ['main', 'played'] })
+const areas = pageAreas({ after: ['side'], main: ['main', 'stories', 'played'] })
 
 // The account of the supporter who is logged in: the screen name, the address and the choice
 // for the rankings, each with the way to change it, what the supporter played, and the cards to
@@ -69,6 +71,7 @@ export default async function MyAccountPage({
   }
 
   const games = await playedGames(getDatabase().db, supporter.supporterId)
+  const stories = await listStories(getDatabase().db, supporter.supporterId)
   const { melding } = await searchParams
   const message = accountMessageOf(melding)
   // The switch of the reminder saves as soon as it changes: the focus stays on it, and the
@@ -121,6 +124,9 @@ export default async function MyAccountPage({
           {supporter.blocked ? null : <ReminderSwitch on={account?.remindByEmail ?? false} />}
         </Card>
       </Page.Cell>
+      <Page.Cell area="stories">
+        <StoriesCard stories={stories} />
+      </Page.Cell>
       <Page.Cell area="played">
         <Card aria-labelledby="gespeeld-kop">
           <Heading id="gespeeld-kop" level={2}>
@@ -164,7 +170,9 @@ export default async function MyAccountPage({
           <Heading id="opheffen-kop" level={2}>
             Account opheffen
           </Heading>
-          <Text>Je naam en je e-mailadres gaan weg. Wat je speelde, blijft zonder naam in de cijfers.</Text>
+          <Text>
+            Je naam, je e-mailadres en je verhalen gaan weg. Wat je speelde, blijft zonder naam in de cijfers.
+          </Text>
           <CardLink href={closePaths.form}>Account opheffen</CardLink>
         </Card>
       </Page.Section>

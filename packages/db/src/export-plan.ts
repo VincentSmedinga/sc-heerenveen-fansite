@@ -42,6 +42,7 @@ export const supporterTables = [
   'supporter_login_attempts',
   'supporter_login_links',
   'supporter_sessions',
+  'supporter_stories',
   'supporters',
 ] as const
 
@@ -198,6 +199,8 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
   supporter_login_links: 'structure',
   supporter_reminders: 'structure',
   supporter_sessions: 'structure',
+  // The stories of fans (issue 2230) are free text of one account: the copy gets none.
+  supporter_stories: 'structure',
   supporters: 'structure',
   unavailable_marks: 'copy',
   visit_exclusions: 'copy',
