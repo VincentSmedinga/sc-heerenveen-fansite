@@ -3,7 +3,14 @@
 import { editorRoles } from '@fansite/db/schema'
 import { redirect } from 'next/navigation'
 
-import { decideStory, type StoryDecision, type StoryView, storyViewOf, viewOfStatus } from '#src/beheer/fan-stories'
+import {
+  decideStory,
+  type StoryDecision,
+  type StoryView,
+  storyViewOf,
+  storyViews,
+  viewOfStatus,
+} from '#src/beheer/fan-stories'
 import { parseItemId } from '#src/beheer/items'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
@@ -43,7 +50,12 @@ async function decide(
     redirect(tribuneViewPath(back, { melding: 'weg' }))
   }
 
-  const result = await decideStory(getDatabase().db, userId, { decision, id, version: String(version) })
+  const result = await decideStory(getDatabase().db, userId, {
+    decision,
+    id,
+    seen: storyViews[back],
+    version: String(version),
+  })
 
   if (result.answer === 'changed') {
     redirect(tribuneViewPath(viewOfStatus[result.status], { gewijzigd: id }))

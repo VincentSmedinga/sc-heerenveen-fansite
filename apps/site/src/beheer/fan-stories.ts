@@ -86,14 +86,15 @@ export async function countFanStories(db: Database): Promise<Record<StoryView, n
 
 /**
  * Takes a decision on a story. `version` stands for the text the editor saw: when the fan has
- * changed it since, nothing happens (`changed`, with the status it has now). A story that is
- * gone, or that the decision no longer fits, such as after another editor, is `gone`. The same
- * decision twice is done once.
+ * changed it since, nothing happens (`changed`, with the status it has now). `seen` is the
+ * status of the view the editor was on: a story that another editor moved since is `gone`, as
+ * is one that no longer exists or that the decision doesn't fit. The same decision twice is
+ * done once.
  */
 export async function decideStory(
   db: Database,
   userId: number,
-  { decision, id, version }: { decision: StoryDecision; id: number; version: string },
+  { decision, id, seen, version }: { decision: StoryDecision; id: number; seen: StoryStatus; version: string },
   now = new Date(),
 ): Promise<DecideResult> {
   const { action, from, to } = storyDecisions[decision]
@@ -121,7 +122,7 @@ export async function decideStory(
       return { answer: 'done' }
     }
 
-    if (!(from as readonly StoryStatus[]).includes(story.status)) {
+    if (story.status !== seen || !(from as readonly StoryStatus[]).includes(story.status)) {
       return { answer: 'gone' }
     }
 

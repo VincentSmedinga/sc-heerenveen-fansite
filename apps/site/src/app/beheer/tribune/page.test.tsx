@@ -194,6 +194,16 @@ describe('the screen of the stories of fans', () => {
     expect(await log()).toHaveLength(1)
   })
 
+  it('does not put a story on the site from a queue that another editor already emptied', async () => {
+    const now = await version(newer)
+
+    await expect(rejectStory('wachtend', newer, now)).rejects.toThrow('melding=afgewezen')
+    await expect(approveStory('wachtend', newer, now)).rejects.toThrow('melding=weg')
+
+    expect(await statusOf(newer)).toBe('rejected')
+    expect(await log()).toHaveLength(1)
+  })
+
   it('keeps the story of a blocked account out of the queue', async () => {
     await block(fan)
 
@@ -201,7 +211,12 @@ describe('the screen of the stories of fans', () => {
     expect((await listFanStories(database.db, 'wachtend')).map((story) => story.id)).toEqual([older])
     expect(await page()).not.toContain('Testfan')
     expect(
-      await decideStory(database.db, editor, { decision: 'approve', id: newer, version: await version(newer) }),
+      await decideStory(database.db, editor, {
+        decision: 'approve',
+        id: newer,
+        seen: 'waiting',
+        version: await version(newer),
+      }),
     ).toEqual({ answer: 'gone' })
     expect(await statusOf(newer)).toBe('waiting')
   })
