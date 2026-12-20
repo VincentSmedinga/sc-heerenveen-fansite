@@ -40,6 +40,12 @@ const emptyTexts: Readonly<Record<StoryView, string>> = {
 
 const noticeId = 'melding'
 
+/** The order of the views on the screen. */
+const views: readonly StoryView[] = ['wachtend', 'op-de-site', 'niet-geplaatst']
+
+/** Space between the lines, the story and the buttons of a row. */
+const rowSpace = { display: 'grid', gap: 'var(--hf-space-s)' } as const
+
 // The stories of fans for the editors (issue 2231): three views with their number, and a row
 // for each story. The text is the fan's and is shown as text, never as HTML, and there is no
 // way to change it.
@@ -58,7 +64,7 @@ export default async function TribunePage({ searchParams }: { searchParams: Prom
   // The number of the story makes the notice a new one, so it gets the focus again after the
   // next decision.
   const id = `${noticeId}-${typeof verhaal === 'string' ? verhaal : ''}`
-  const options = (Object.keys(viewLabels) as StoryView[]).map((value) => ({
+  const options = views.map((value) => ({
     href: tribuneViewPath(value),
     label: `${viewLabels[value]} (${formatNumber(totals[value])})`,
     value,
@@ -85,7 +91,7 @@ export default async function TribunePage({ searchParams }: { searchParams: Prom
           ) : (
             <List lines loose role="list">
               {stories.map((story) => (
-                <List.Item key={story.id}>
+                <List.Item key={story.id} style={rowSpace}>
                   <StoryRow changed={story.id === changed} story={story} view={view} />
                 </List.Item>
               ))}

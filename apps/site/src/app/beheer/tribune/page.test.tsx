@@ -113,6 +113,8 @@ describe('the screen of the stories of fans', () => {
     expect(html).toContain('Wachtend (2)')
     expect(html).toContain('Op de site (0)')
     expect(html).toContain('Niet geplaatst (0)')
+    expect(html.indexOf('Wachtend (2)')).toBeLessThan(html.indexOf('Op de site (0)'))
+    expect(html.indexOf('Op de site (0)')).toBeLessThan(html.indexOf('Niet geplaatst (0)'))
     expect(html.indexOf('De tweede helft')).toBeLessThan(html.indexOf('Wat &lt;b&gt;een'))
     expect(html).toContain('href="/wedstrijden/2026-27/2026-11-01-fc-twente"')
     expect(html).toMatch(/Goedkeuren<span class="[^"]*hf-visually-hidden[^"]*">, Testfan bij sc Heerenveen – FC Twente/)

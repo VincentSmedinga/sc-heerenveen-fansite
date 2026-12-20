@@ -125,7 +125,7 @@ export default async function SupporterPage({ params, searchParams }: Props) {
             </Heading>
             <List lines loose role="list">
               {stories.map((story) => (
-                <List.Item key={story.id}>
+                <List.Item key={story.id} style={{ display: 'grid', gap: 'var(--hf-space-s)' }}>
                   <Text>
                     <Tag tone={storyStates[story.status].tone}>{storyStates[story.status].label}</Tag>
                   </Text>
