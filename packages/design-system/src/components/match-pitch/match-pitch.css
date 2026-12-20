@@ -390,7 +390,7 @@
     .hf-match-pitch > .hf-match-pitch-field.hf-match-pitch-packed .hf-pitch-player-disc {
       > .hf-pitch-player-mark-goal,
       > .hf-pitch-player-mark-card {
-        inset-block-start: -0.45rem;
+        inset-block-start: -0.35rem;
       }
 
       > .hf-pitch-player-mark-out,
