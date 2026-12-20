@@ -155,6 +155,23 @@ describe('the screen of the stories of fans', () => {
     expect((await listFanStories(database.db, 'niet-geplaatst'))[0]?.decided?.by).toBe('Ruben')
   })
 
+  it.each([
+    ['op-de-site', 'approve'],
+    ['niet-geplaatst', 'reject'],
+  ] as const)('shows the latest decision first under %s', async (view, decision) => {
+    // Decided in the order in which they are not listed by the moment they were sent.
+    for (const [id, moment] of [
+      [newer, '2026-11-03T10:00:00Z'],
+      [older, '2026-11-03T11:00:00Z'],
+    ] as const) {
+      const input = { decision, id, seen: 'waiting', version: await version(id) } as const
+
+      await decideStory(database.db, editor, input, new Date(moment))
+    }
+
+    expect((await listFanStories(database.db, view)).map((story) => story.id)).toEqual([older, newer])
+  })
+
   it('does not approve a text the editor did not see, and says so at that story', async () => {
     const seen = await version(newer)
 
