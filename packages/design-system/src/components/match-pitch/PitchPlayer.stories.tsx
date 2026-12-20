@@ -8,7 +8,10 @@ const meta = preview.meta({
     captain: { description: 'Of de speler de aanvoerder is: een "A" linksonder en het woord in de zin.' },
     card: { description: 'De zwaarste kaart die hij kreeg, met de minuut.' },
     extraTime: { description: 'Of de wedstrijd in verlenging ging. De ring loopt dan tot 120 minuten.' },
-    goals: { description: 'Zijn doelpunten. Het merk is rood als ze allemaal eigen doelpunten zijn.' },
+    goals: {
+      description:
+        'Zijn doelpunten. Vanaf twee staat het aantal bij de bal. Eigen doelpunten hebben een rode bal en een eigen merk.',
+    },
     lead: { description: 'Wat vóór de naam onder het vlak staat bij een naamgenoot: een beginletter of de voornaam.' },
     minutesFrom: { description: 'De minuut waarop hij inviel. Een basisspeler laat het weg.' },
     minutesPlayed: { description: 'De minuten die hij speelde. De ring toont ze als een boog.' },
@@ -43,7 +46,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Eén speler op het veld: een rond vlak met het rugnummer, een ring met de minuten die hij speelde, merken voor een doelpunt, een kaart, een wissel en de aanvoerder, en de achternaam eronder.',
+          'Eén speler op het veld: een rond vlak met het rugnummer, een ring met de minuten die hij speelde, merken voor zijn doelpunten (vanaf twee met het aantal), een kaart, een wissel en de aanvoerder, en de achternaam eronder.',
           'Het veld (`MatchPitch`) zet de spelers op hun plek. Een schermlezer hoort één zin per speler en slaat de tekening over.',
           'Hij is gebouwd uit `PlayerDisc`, `MatchIcon` en `PlayerName`.',
         ].join('\n'),
@@ -123,6 +126,76 @@ export const OwnGoal = meta.story({
     shirtNumber: 10,
   },
   name: 'Eigen doelpunt',
+})
+
+export const TwoGoals = meta.story({
+  args: {
+    goals: [{ minute: 18 }, { minute: 29 }],
+    minutesPlayed: 90,
+    name: { givenName: 'Bram', surname: 'Visser' },
+    ours: true,
+    shirtNumber: 7,
+  },
+  name: 'Twee doelpunten',
+})
+
+export const ThreeGoals = meta.story({
+  args: {
+    goals: [{ minute: 18 }, { minute: 29 }, { minute: 34 }],
+    minutesPlayed: 90,
+    name: { givenName: 'Okke', surname: 'Sjabloon' },
+    ours: true,
+    shirtNumber: 9,
+  },
+  name: 'Drie doelpunten',
+})
+
+export const FiveGoals = meta.story({
+  args: {
+    goals: [{ minute: 18 }, { minute: 29 }, { minute: 34 }, { minute: 51 }, { minute: 66 }],
+    minutesPlayed: 90,
+    name: { givenName: 'Jelle', surname: 'Voorbeeld' },
+    ours: true,
+    shirtNumber: 10,
+  },
+  name: 'Vijf doelpunten',
+})
+
+export const SevenGoals = meta.story({
+  args: {
+    goals: [
+      { minute: 18 },
+      { minute: 29 },
+      { minute: 34 },
+      { minute: 51 },
+      { minute: 66 },
+      { minute: 78 },
+      { minute: 88 },
+    ],
+    minutesPlayed: 90,
+    name: { givenName: 'Sander', surname: 'Proef' },
+    ours: true,
+    shirtNumber: 11,
+  },
+  name: 'Zeven doelpunten',
+})
+
+export const BothKinds = meta.story({
+  args: {
+    card: { kind: 'yellow-card', minute: 27 },
+    goals: [
+      { minute: 18 },
+      { minute: 29 },
+      { minute: 34 },
+      { minute: 51, ownGoal: true },
+      { minute: null, ownGoal: true },
+    ],
+    minutesPlayed: 90,
+    name: { givenName: 'Teun', surname: 'Consectetur' },
+    ours: true,
+    shirtNumber: 5,
+  },
+  name: 'Doelpunten en eigen doelpunten: twee merken boven het vlak',
 })
 
 export const WithoutShirtNumber = meta.story({

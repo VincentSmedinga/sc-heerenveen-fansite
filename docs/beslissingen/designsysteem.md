@@ -2967,6 +2967,12 @@
 - **Later:** zie _Het rondje van de tegenstander is gevuld met de clubkleur_ (26 november 2026): een tegenstander met een kleur heeft geen open rondje meer.
 - **Later:** zie _De opstelling als lijst staat er alleen voor een team dat niet op het veld staat_ (30 november 2026): de lijst onder het veld noemt alleen nog de spelers van een team dat niet op het veld staat.
 - **Later:** sinds 13 december 2026 staat een rij niet meer overal op één lijn: zie _Op een te smal veld breken de rijen in regels van twee_.
+- **Later:** 20 december 2026 (#2223): bij twee of meer doelpunten van een speler staat het aantal bij de bal op het veld.
+  Eigen doelpunten tellen apart en hebben een eigen merk.
+  Heeft een speler beide, dan staan de twee merken naast elkaar boven het rondje, omdat ze niet tussen de kaart en de speler ernaast passen.
+  Alle spelers van zijn ploeg krijgen die ruimte, zodat de rondjes van een rij op één lijn blijven.
+  Waarom: meer ballen passen niet bij de merken in de hoeken van een klein rondje, en overlappende ballen zijn niet te tellen.
+  Alternatieven: een bal per doelpunt in rijen onder het rondje (de naam zakt en de rijen worden onrustig); overlappende ballen boven of onder het rondje (vanaf drie moeilijk te tellen); altijd één bal (zegt niet hoe vaak); de twee merken rechtsboven (ze bedekken dan de kaart).
 
 ## Het veld staat rechtop op een telefoon en ligt vanaf een breedte van 40 rem
 

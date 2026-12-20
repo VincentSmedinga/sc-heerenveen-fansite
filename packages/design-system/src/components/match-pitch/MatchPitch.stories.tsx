@@ -271,23 +271,27 @@ export const HeaviestCases = meta.story({
   ),
 })
 
-// Every player with all four marks, and a long made-up name: the most there is to draw.
+// Every player with all the marks, and a long made-up name: the most there is to draw.
+// Every other player has seven goals, the others goals and own goals, so two marks.
 const allMarks = (): PitchPlayerData[] =>
-  longPlayers().map((one) => ({
+  longPlayers().map((one, index) => ({
     ...one,
     captain: true,
     card: { kind: 'yellow-card', minute: 27 },
-    goals: [{ minute: 12 }],
+    goals: [12, 18, 29, 34, 51, 66, 78].map((minute, goal) => ({ minute, ownGoal: index % 2 === 1 && goal > 4 })),
     minutesPlayed: 62,
     substitutedOffAt: 62,
   }))
 
-/** A part of the drawing of a player: the disc and a mark are round, the name is a box. */
+/** A part of the drawing of a player: the disc and a mark of one sign are round. */
 type Shape = { box: DOMRect; round: boolean }
 
 const shapesOf = (player: Element): Shape[] =>
   [...player.querySelectorAll('.hf-pitch-player-disc, .hf-pitch-player-mark, .hf-pitch-player-surname')].map(
-    (part) => ({ box: part.getBoundingClientRect(), round: !part.classList.contains('hf-pitch-player-surname') }),
+    (part) => ({
+      box: part.getBoundingClientRect(),
+      round: !part.matches('.hf-pitch-player-surname, .hf-pitch-player-mark-count'),
+    }),
   )
 
 /** How many pixels two shapes reach into each other: nothing or less when they are apart. */
@@ -341,6 +345,16 @@ const expectPlayersApart = async (box: Element) => {
     const dividers = dividersIn(field).map((box) => ({ box, round: false }))
 
     players.forEach((player, index) => {
+      const marks = [...field.querySelectorAll('.hf-pitch-player')[index]!.querySelectorAll('.hf-pitch-player-mark')]
+      const signs = marks.map((mark) => ({
+        box: mark.getBoundingClientRect(),
+        round: !mark.classList.contains('hf-pitch-player-mark-count'),
+      }))
+
+      if (signs.some((sign, one) => signs.slice(one + 1).some((next) => reach(sign, next) > 0.5))) {
+        faults.push(`${player.name} has marks over each other`)
+      }
+
       if (player.shapes.some((shape) => dividers.some((divider) => reach(shape, divider) > 0.5))) {
         faults.push(`${player.name} touches a separator`)
       }
@@ -471,13 +485,18 @@ export const LargeText = meta.story({
       document.documentElement.style.fontSize = ''
     }
 
-    // On a pitch that is wide enough the rows stay whole, without separators.
+    // On a pitch that is wide enough the rows stay whole, without separators. With normal text
+    // no mark touches another one, on a phone of 390 pixels and on a lying pitch.
     const narrow = room.style.inlineSize
 
-    room.style.inlineSize = '24rem'
-
     try {
+      room.style.inlineSize = '24rem'
       await expect(dividersIn(room)).toEqual([])
+
+      for (const width of ['22.375rem', '24rem', '42rem', '60rem']) {
+        room.style.inlineSize = width
+        await expectPlayersApart(room)
+      }
     } finally {
       room.style.inlineSize = narrow
     }
