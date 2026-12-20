@@ -103,7 +103,7 @@ export default async function MyAccountPage({
         </Notice>
         {message === undefined || moved ? null : <FocusOnLoad id={noticeId} key={message} />}
       </Page.Cell>
-      <Page.Cell area="main">
+      <Page.Section area="main" aria-label="Jouw gegevens en verhalen">
         <Card aria-labelledby="gegevens-kop">
           <Heading id="gegevens-kop" level={2}>
             Jouw gegevens
@@ -124,7 +124,7 @@ export default async function MyAccountPage({
           {supporter.blocked ? null : <ReminderSwitch on={account?.remindByEmail ?? false} />}
         </Card>
         <StoriesCard stories={stories} />
-      </Page.Cell>
+      </Page.Section>
       <Page.Cell area="played">
         <Card aria-labelledby="gespeeld-kop">
           <Heading id="gespeeld-kop" level={2}>

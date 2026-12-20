@@ -118,15 +118,17 @@ export default async function StoryPage({
             <Story screenName={supporter.screenName} submittedAt={story.submittedAt} text={story.text} />
             {/* A form that only goes to the next step: the design system has no link as a
                 button. */}
-            <Form action={path} className="hf-form-actions">
-              {mayWrite ? (
-                <Button appearance="soft" name={stepParameter} type="submit" value={changeStep}>
-                  Wijzigen
+            <Form action={path}>
+              <Form.Actions>
+                {mayWrite ? (
+                  <Button appearance="soft" name={stepParameter} type="submit" value={changeStep}>
+                    Wijzigen
+                  </Button>
+                ) : null}
+                <Button appearance="soft" name={stepParameter} type="submit" value={deleteStep}>
+                  Verwijderen
                 </Button>
-              ) : null}
-              <Button appearance="soft" name={stepParameter} type="submit" value={deleteStep}>
-                Verwijderen
-              </Button>
+              </Form.Actions>
             </Form>
           </>
         )}
@@ -179,13 +181,15 @@ function ConfirmDelete({
       </Heading>
       <Story screenName={screenName} submittedAt={story.submittedAt} text={story.text} />
       <Text>Je verhaal gaat meteen van de site. Daarna kun je een nieuw verhaal schrijven.</Text>
-      <Form action={action} className="hf-form-actions">
-        <Button appearance="danger" type="submit">
-          Verwijderen
-        </Button>
-        <Text>
-          <Link href={path}>Annuleren</Link>
-        </Text>
+      <Form action={action}>
+        <Form.Actions>
+          <Button appearance="danger" type="submit">
+            Verwijderen
+          </Button>
+          <Text>
+            <Link href={path}>Annuleren</Link>
+          </Text>
+        </Form.Actions>
       </Form>
     </Card>
   )
