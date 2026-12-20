@@ -168,7 +168,7 @@ describe('the card Punten', () => {
   it('links to the rules of Fjouwer with the name Alle spelregels', () => {
     const html = renderToStaticMarkup(<ScoringCard />)
 
-    expect(html).toMatch(/href="\/fans\/spelregels#fjouwer"><span[^>]*>Alle <span[^>]*>spelregel<span[^>]*>s/)
+    expect(html).toMatch(/href="\/fans\/spelregels#fjouwer">Alle <span[^>]*>spelregel<span[^>]*>s/)
   })
 
   it('writes a real minus sign', () => {

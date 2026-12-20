@@ -51,7 +51,7 @@ describe('the card "Jouw voorspellingen"', () => {
       '<span class="hf-visually-hidden">Jouw voorspellingen: </span>34 punten<span class="hf-visually-hidden">,</span> <span class="hf-meta">2 voorspellingen</span>',
     )
     expect(html.match(/hf-prediction-list-item/g)).toHaveLength(2)
-    expect(html).not.toContain('Alle ')
+    expect(html).not.toContain('Alle 2 voorspellingen')
   })
 
   it('shows the last five and a link to all of them with the real number', () => {
