@@ -42,6 +42,7 @@ The plugin is private; without it, _Without the plugin_ below holds.
 - **Languages:** _Taal_ under _Afspraken_ in `CONTRIBUTING.md`.
   Code, comments, commits, pull request titles, `AGENTS.md` and `.claude/` in British English; issues, pull request bodies, review reports, documentation and everything visitors see in Dutch, written as _Nederlands schrijven_ says (skill `write-dutch`).
 - **Conventions:** _Afspraken_ in `CONTRIBUTING.md`.
+- **Differences from the issue:** a difference named in the description of the pull request passes the review, and the owner judges it after the merge (_The final check_ below).
 - **Ready and done:** _Definition of Ready_ and _Definition of Done_ below.
   Approval line of an issue: "Goedgekeurd door de projecteigenaar op `<dag> <maand> <jaar>`.", such as "op 3 november 2026".
   A change to an approved issue gets a line under it: "Aangevuld op verzoek van de projecteigenaar: …; goedgekeurd door de projecteigenaar op `<datum>`."
@@ -58,6 +59,12 @@ The plugin is private; without it, _Without the plugin_ below holds.
 - **Merge:** the owner, with squash.
   Standing approval for the Coordinator:
   - it may squash-merge a pull request when the Reviewer's report says it is ready, every check has passed, none is still running and the head commit is the one reviewed (`gh pr merge --squash --match-head-commit <sha>`);
+  - that also holds when commits after the reviewed one only fix findings of that report.
+    The Coordinator reads those commits first, and passes the head commit it read to `--match-head-commit`.
+    When they do more, a new round comes first;
+  - that also holds for a pull request with differences from the issue, without waiting for the owner's answer about them.
+    After the merge the Coordinator puts them to the owner in one message.
+    On a yes, the Coordinator adds the "Aangevuld" line to the issue; a difference the owner turns down gets a new issue;
   - a pull request without a Reviewer under _Reviews_ in `CONTRIBUTING.md` may merge after the Coordinator has checked its changed files, when the checks are green;
   - not covered: pull requests from outside the project, from Renovate or Dependabot, and the release pull request.
     The Coordinator delegates Dependabot's to the Operator (see _Dependabot updates_).
@@ -128,6 +135,10 @@ It takes its rules from this file on `main`, next to the three checklists; which
   - the checklist lines are named exactly "Code en beveiliging", "Toegankelijkheid" and "Redactie en bronbeleid", each "gecontroleerd" or "niet van toepassing, <reden>", followed by "Checks: CI slaagt op `<korte sha>`." (or which checks fail, or "CI liep nog; …").
 - **Severity:** a failure of WCAG 2.2 AA and a breach of an editorial principle are Blokkerend.
   A broken convention, a missing test or story and a decision missing from `docs/beslissingen/` are Belangrijk.
+- **Differences from the issue:** a difference that the description names, under _Verschil met het issue_, is an open point, also for the acceptance criterion it leaves unmet.
+  It is no finding and doesn't make the verdict "niet klaar".
+  A difference the description doesn't name is a finding.
+  A failure of accessibility, a breach of an editorial principle and a fault in code or security stay findings, also when the description names the difference.
 - **Screenshots:** a change that alters what visitors see needs screenshots in the description, or the line that nobody sees it (see _Screenshots_).
   The Reviewer can't look at an image, so it checks that they are there, that each has Dutch alt text that says what it shows, and that the file names and the alt text give no sign of real data, such as a member's screen name.
   Missing screenshots are a Klein finding, under code and security; the looking is the owner's own check, not an open point.
@@ -136,11 +147,13 @@ It takes its rules from this file on `main`, next to the three checklists; which
   It runs a command from `.claude/reviewer-commands.json` only to confirm a suspected finding, with at most the tests of the one package, or when CI skipped a check that the change can still affect (_De controles_ in `CONTRIBUTING.md` says what CI skips).
   A check that fails because the database or a browser is missing is an open point, not a failed check.
 - **Findings:** each has a path from the root of the repository, never an absolute path, and a line number taken from the file in the working copy, not from the diff.
-- **Open points:** only what the owner must act on: what couldn't be run, manual checks in a browser (there is no preview per pull request), and risks that nobody can test before the merge.
+- **Open points:** only what the owner must act on: what couldn't be run, manual checks in a browser (there is no preview per pull request), risks that nobody can test before the merge, and each named difference from the issue.
 - **The look:** the Reviewer never sees a design, so it judges the look against the words of the issue.
   It checks the code of the pages that use a component, and doesn't go through every story by eye: `pnpm test:stories` checks every story with axe, in light and dark.
 - **The Builder** posts the report unchanged and ticks the three review boxes in the description; a section the report marks "niet van toepassing" is ticked too, with those words added to its line.
-  If the Builder changes the layout of the code or the text after the first report, and not only to fix a finding, the second round covers that change too: push it with the fixes.
+  If the Builder changes the layout of the code or the text after the first report, and not only to fix a finding, the second round covers that change too, also after a "klaar" verdict: push it with the fixes.
+- **After a "klaar" verdict** there is no second round for a fix of a small finding.
+  The Builder says in a comment which commit fixes which finding.
 
 ## Planning
 
@@ -188,7 +201,8 @@ A pull request is done when:
 
 - CI passes;
 - the Reviewer has checked all three checklists, with evidence, and its report says so (or the pull request has no Reviewer, see _Reviews_ in `CONTRIBUTING.md`);
-- the decisions it makes are in the file of their section in `docs/beslissingen/`.
+- the decisions it makes are in the file of their section in `docs/beslissingen/`;
+- it meets the acceptance criteria, or its description names each difference under _Verschil met het issue_ (_The final check_).
 
 ## Heavy checks
 
@@ -378,11 +392,11 @@ Each point is an action, not a reminder.
   ```
 
 - **Differences from the issue:** a difference is anything that goes another way than the issue says, such as a size, a name, an extra change nobody asked for, or a criterion or check you didn't meet.
-  Write each one in the description of the pull request, under _Verschil met het issue_.
-  Send the Coordinator one message with all of them, each with your advice; without a Coordinator, ask the owner.
-  Push and open the pull request, so CI runs, but start the Reviewer only when the issue has an "Aangevuld" line for each difference (_Ready and done_ under _Roles_).
-  Without that line the report says "niet klaar".
-  When the owner wants it as the issue says, change the code first.
+  Write each one, with its reason, in the description of the pull request, under _Verschil met het issue_, and tick only the boxes that are true.
+  Send the Coordinator one message with all of them, each with your advice; without a Coordinator, tell the owner.
+  Start the Reviewer without waiting for an answer or an "Aangevuld" line.
+  A difference the owner asked for is the exception: the issue gets its "Aangevuld" line before the review (_Ready and done_ under _Roles_).
+  When the owner wants it as the issue says after all, change the code.
 - **What you replaced:** search the whole repository for the text, name, number or log line that your change removed or renamed (`git grep`).
   Look in `docs/`, the READMEs, MDX files and stories, comments, tests, `.env.example` and the page texts in `apps/site/scripts/smoke.js`.
   Update every hit, or know why it stays.
