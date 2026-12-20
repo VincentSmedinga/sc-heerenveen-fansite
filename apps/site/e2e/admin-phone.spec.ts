@@ -63,6 +63,7 @@ const screens = [
   '/beheer/bezoek',
   '/beheer/supporters',
   '/beheer/supporters/{supporter}',
+  '/beheer/tribune',
   '/beheer/accounts',
   '/beheer/accounts/nieuw',
   '/beheer/mijn-account',

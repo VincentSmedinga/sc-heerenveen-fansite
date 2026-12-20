@@ -1,14 +1,30 @@
 import type { Metadata } from 'next'
 
-import { Button, Card, DescriptionList, Form, Heading, Link, Notice, Page, Tag, Text } from '@fansite/design-system'
+import {
+  Button,
+  Card,
+  DescriptionList,
+  Form,
+  Heading,
+  Link,
+  List,
+  Notice,
+  Page,
+  StoryQuote,
+  Tag,
+  Text,
+} from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
+import { listStoriesOfSupporter } from '#src/beheer/fan-stories'
 import { parseItemId } from '#src/beheer/items'
 import { requireRole } from '#src/beheer/require-role'
 import { findSupporter } from '#src/beheer/supporter-management'
 import { getDatabase } from '#src/database'
+import { storyDay, storyStates } from '#src/fans/stories-form'
+import { storyMatchMoment, storyMatchName } from '#src/fans/story-match'
 import { FocusOnLoad } from '#src/FocusOnLoad'
 
 import { blockAccount, renameAccount, unblockAccount } from '../actions'
@@ -53,6 +69,7 @@ export default async function SupporterPage({ params, searchParams }: Props) {
     notFound()
   }
 
+  const stories = await listStoriesOfSupporter(getDatabase().db, supporter.id)
   const { gedaan } = await searchParams
   const notice = typeof gedaan === 'string' && Object.hasOwn(notices, gedaan) ? notices[gedaan] : undefined
 
@@ -101,6 +118,30 @@ export default async function SupporterPage({ params, searchParams }: Props) {
             </DescriptionList.Item>
           </DescriptionList>
         </Card>
+        {stories.length === 0 ? null : (
+          <Card aria-labelledby="tribune-kop">
+            <Heading id="tribune-kop" level={2}>
+              Van de tribune
+            </Heading>
+            <List lines loose role="list">
+              {stories.map((story) => (
+                <List.Item key={story.id}>
+                  <Text>
+                    <Tag tone={storyStates[story.status].tone}>{storyStates[story.status].label}</Tag>
+                  </Text>
+                  <Text appearance="meta">
+                    <Link href={story.matchPath}>
+                      {storyMatchName(story.match)}
+                      <Text as="span" className="hf-visually-hidden">{`, ${storyMatchMoment(story.match)}`}</Text>
+                    </Link>
+                    {` · ${storyDay(story.submittedAt)}`}
+                  </Text>
+                  <StoryQuote>{story.text}</StoryQuote>
+                </List.Item>
+              ))}
+            </List>
+          </Card>
+        )}
         <Card aria-labelledby="naam-kop">
           <Heading id="naam-kop" level={2}>
             Schermnaam aanpassen

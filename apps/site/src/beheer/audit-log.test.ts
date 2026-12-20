@@ -170,6 +170,9 @@ describe('recordAction', () => {
       'quote.add',
       'quote.remove',
       'forum-thread.set',
+      'story.approve',
+      'story.reject',
+      'story.remove',
     ])
   })
 

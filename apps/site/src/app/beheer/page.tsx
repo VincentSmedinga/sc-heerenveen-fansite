@@ -10,6 +10,7 @@ import { roleLabels } from '#src/beheer/account-fields'
 import { adminAreas, todoAreas } from '#src/beheer/areas'
 import { clubCountryListPath, countClubsWithoutCountry } from '#src/beheer/club-country'
 import { compact } from '#src/beheer/density'
+import { countFanStories } from '#src/beheer/fan-stories'
 import { countHeldChanges, countWaitingDifferences } from '#src/beheer/match-entries'
 import { countReportsToCheck } from '#src/beheer/match-reports'
 import { personQualityPath, readPersonGaps } from '#src/beheer/person-table'
@@ -22,6 +23,7 @@ import { readStartWork } from '#src/beheer/up-next'
 import { getDatabase } from '#src/database'
 
 import { quizzesPath } from './fantest/paths'
+import { tribunePath } from './tribune/paths'
 import { listPath, matchesPath } from './wedstrijden/paths'
 
 // Render on each request: who is logged in is not known when the site is built.
@@ -77,8 +79,16 @@ export default async function AdminPage() {
   const stadiumGaps = editor ? await readStadiumGaps(db) : undefined
   // What the list of the clubs without a country counts (#1306).
   const withoutCountry = editor ? (await countClubsWithoutCountry(db)).total : 0
+  // The stories of fans that wait for a decision (issue 2231).
+  const waitingStories = editor ? (await countFanStories(db)).wachtend : 0
   const todo: TodoItem[] = step === undefined ? [] : [{ href: step.href, strong: true, text: step.label }]
 
+  if (waitingStories > 0) {
+    todo.push({
+      href: tribunePath,
+      text: plural(waitingStories, 'verhaal van de tribune wacht', 'verhalen van de tribune wachten'),
+    })
+  }
   if (waiting > 0) {
     todo.push({
       href: season === undefined ? matchesPath : listPath(season, { todo: true }),
@@ -217,6 +227,11 @@ export default async function AdminPage() {
                 Zoek een fan, pas een schermnaam aan of blokkeer een account.
               </Tile>
             </>
+          ) : null}
+          {editor ? (
+            <Tile href={tribunePath} icon="speech" level={2} title="Van de tribune">
+              Keur de verhalen van fans goed of wijs ze af.
+            </Tile>
           ) : null}
           {role === 'owner' ? (
             <Tile href="/beheer/accounts" icon="document" level={2} title="Accounts">

@@ -1,9 +1,9 @@
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, asc, eq, inArray } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
 import type { AuditAction } from './schema.ts'
 
-import { auditDetailMaxLength, auditLog } from './schema.ts'
+import { adminUsers, auditDetailMaxLength, auditLog } from './schema.ts'
 
 /**
  * What a row of the log says: who did what to which item, article or match, and why. Nothing
@@ -24,21 +24,33 @@ export type AuditEntry = {
 }
 
 /**
- * Whether the log has a row for this item with one of these actions. It is the one read of
- * the log, for a step that must leave alone what an editor did, as `migrateClubNamePeriods`.
+ * Whether the log has a row for this item with one of these actions, for a step that must
+ * leave alone what an editor did, as `migrateClubNamePeriods`.
  */
 export async function hasLoggedAction(
   db: Pick<Database, 'select'>,
   itemId: number,
   actions: readonly AuditAction[],
 ): Promise<boolean> {
-  const [row] = await db
-    .select({ id: auditLog.id })
-    .from(auditLog)
-    .where(and(eq(auditLog.itemId, itemId), inArray(auditLog.action, [...actions])))
-    .limit(1)
+  return (await listLoggedActions(db, [itemId], actions)).length > 0
+}
 
-  return row !== undefined
+/**
+ * The rows of the log with one of these actions for these items, the oldest first, with the
+ * first name of the account that did each, or `null` for a row of the importer, which has no
+ * account. It is the one read of the log.
+ */
+export async function listLoggedActions(
+  db: Pick<Database, 'select'>,
+  itemIds: readonly number[],
+  actions: readonly AuditAction[],
+) {
+  return db
+    .select({ at: auditLog.createdAt, firstName: adminUsers.firstName, itemId: auditLog.itemId })
+    .from(auditLog)
+    .leftJoin(adminUsers, eq(adminUsers.id, auditLog.userId))
+    .where(and(inArray(auditLog.itemId, [...itemIds]), inArray(auditLog.action, [...actions])))
+    .orderBy(asc(auditLog.id))
 }
 
 /**
@@ -47,8 +59,8 @@ export async function hasLoggedAction(
  * itself, so there is no change without a row and no row without a change. The importer calls
  * it too, for what it does to a match an editor filled in, and when it hides a new version of
  * a story that an editor hid. It only adds. Nothing in the site or the importer changes or
- * removes a row, and a test of the site keeps it that way. The one thing that reads the log is
- * `hasLoggedAction` below.
+ * removes a row, and a test of the site keeps it that way. The one read of the log is
+ * `listLoggedActions` above.
  *
  * It copies the five fields it knows and nothing else, so a request body or a token can't end
  * up in the log by accident. A `detail` that is too long is cut off with an ellipsis.

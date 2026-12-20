@@ -37,3 +37,9 @@ export const Default = meta.story({
     </div>
   ),
 })
+
+export const WithoutSource = meta.story({
+  args: { children: 'Die goal vlak voor tijd stonden we op de terugweg nog na te zingen.' },
+  name: 'Zonder regel eronder',
+  render: Default.input.render,
+})
