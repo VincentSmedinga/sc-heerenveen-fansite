@@ -977,6 +977,7 @@
 - **Let op:** de grens van vier is voorlopig, want vier tegelijk is maar twee minuten gemeten.
   Na de volgende mijlpaal kijken we opnieuw, met metingen die Vitest, de build en de browser apart tellen.
 - **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): de paragraaf in `AGENTS.md` heet nu _Builders on the load_; de regel blijft.
+- **Later:** zie _Een afhankelijk issue start op de branch van het eerste_ (20 december 2026): een issue dat op een ander wacht, kan al starten zodra de eerste pull request open is.
 
 ## De antwoordtijd van de host meten we met een script van buiten, en we veranderen niets aan de site
 
@@ -1153,6 +1154,7 @@
 - **Later:** zie _Na een verslag met "klaar" leest de Coordinator de herstelcommits, zonder tweede ronde_ en _De staande goedkeuring wacht niet op een ja over de verschillen_ (20 december 2026).
   De laatste commit hoeft niet meer de beoordeelde te zijn als de commits erna alleen bevindingen herstellen.
   De andere voorwaarden blijven.
+- **Later:** zie _Een afhankelijk issue start op de branch van het eerste_ (20 december 2026): na een rebase zonder verschil in de eigen commits geldt het verslag ook voor de nieuwe head-commit.
 
 ## De reviewer komt uit de plugin
 
@@ -1365,3 +1367,22 @@
   - De grens van twee rondes blijft.
 - **Waarom:** de goedkeuring geldt voor de beoordeelde commit, en zo ziet toch iemand wat daarna kwam.
 - **Alternatieven:** kleine bevindingen niet meer herstellen; na elke push opnieuw beoordelen.
+
+## Een afhankelijk issue start op de branch van het eerste
+
+- **Datum:** 20 december 2026
+- **Besluit:** de Builder van een afhankelijk issue start op de branch van de eerste pull request, zodra die open is (#2250).
+  - De tweede pull request heeft die branch als basis, zodat CI en de reviewer alleen het eigen werk zien.
+  - Verandert de eerste branch, dan neemt de tweede Builder dat over.
+  - Na het samenvoegen van de eerste gaan de eigen commits met `git rebase --onto` op `main`, zonder nieuw akkoord.
+  - Toont `git range-diff`, vanaf de beoordeelde commit, geen verschil, dan geldt het verslag van de reviewer ook voor de nieuwe head-commit, als elke controle opnieuw slaagt.
+    Zo niet, dan komt er een nieuwe ronde, binnen de grens van twee.
+    Commits die alleen bevindingen herstellen, vallen onder de regel voor herstelcommits.
+  - De staande goedkeuring dekt nooit een pull request met een andere basis dan `main`, of vóór de rebase.
+    GitHub zet de basis zelf op `main` als het de branch van de eerste verwijdert, en dan is de rebase nog niet gedaan.
+  - Er is hoogstens één migratie tegelijk onderweg.
+  - Het profiel in `AGENTS.md` heeft de regel `Dependent issues`, zodat de plugin `roles` hetzelfde doet.
+- **Waarom:** het wachten op het samenvoegen is het grootste deel van de doorlooptijd.
+  Op 20 december 2026 kostte het bij #2231 78 minuten.
+- **Nadeel:** herstel in de eerste pull request kan werk in de tweede geven.
+- **Alternatieven:** wachten met de tweede Builder tot de eerste is samengevoegd; beide issues in één pull request (te groot voor één review).

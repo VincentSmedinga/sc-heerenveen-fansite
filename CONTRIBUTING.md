@@ -46,6 +46,7 @@ Een voorstel verandert daar niets aan.
 
 1. Kies een issue dat klaar is om te bouwen, of vraag in een nieuw issue of je idee past.
 2. Maak een branch vanaf een actuele `main`, met een naam zoals onder _Branches_ staat.
+   Noemt je opdracht de branch van een open pull request, begin dan daar (zie _Een issue dat op een ander wacht_).
 3. Bouw de kleinste wijziging die aan de acceptatiecriteria voldoet.
    Doe niets wat het issue niet vraagt; noteer wat je verder opvalt in een nieuw issue.
 4. Draai de controles (zie hieronder).
@@ -54,6 +55,54 @@ Een voorstel verandert daar niets aan.
 6. Open een pull request met het sjabloon in [`.github/pull_request_template.md`](.github/pull_request_template.md) en vink in het issue af wat de pull request levert.
 7. De reviewer controleert de pull request (zie _Reviews_).
    De projecteigenaar voegt hem samen, met squash, of de Coordinator onder de staande goedkeuring.
+
+### Een issue dat op een ander wacht
+
+Bouwt je issue voort op een ander issue, dan kun je beginnen zodra de eerste pull request open is.
+Je opdracht noemt dan de branch van die pull request.
+Er is hoogstens één databasemigratie tegelijk onderweg, ook over deze twee samen.
+
+1. Maak je branch vanaf de branch van de eerste, niet vanaf `main`.
+2. Open je pull request met die branch als basis (`gh pr create --base <branch>`).
+   Zo zien CI en de reviewer alleen je eigen werk.
+3. Verandert de eerste branch, ook tijdens je review, voeg die dan samen met de jouwe.
+   Doe dat voordat je je eigen pull request klaar noemt.
+   Moet je daarna eigen code aanpassen, doe dat dan in een aparte commit, niet in de merge-commit.
+4. Is de eerste samengevoegd, zet dan je eigen commits op `main`.
+   De laatste head van de eerste vind je met `gh pr view <eerste> --json headRefOid`.
+   Haal die head eerst op:
+
+   ```sh
+   git fetch origin main refs/pull/<eerste>/head
+   ```
+
+   De rebase laat merge-commits weg.
+   Bekijk daarom eerst elke merge-commit uit `git log --merges <laatste head van de eerste>..HEAD` met `git show --remerge-diff <sha>`.
+   Wat die toont, gaat verloren: zet het na de rebase terug in een eigen commit.
+
+   ```sh
+   git rebase --onto origin/main <laatste head van de eerste>
+   gh pr edit <jouw nummer> --base main
+   git push --force-with-lease origin <jouw branch>
+   ```
+
+   Zet de basis op `main` vóór de push, dan toetst CI de nieuwe head tegen `main`.
+   Hiervoor is geen nieuw akkoord nodig.
+
+5. Vergelijk wat de reviewer beoordeelde met je nieuwe commits, en zet de uitkomst in een reactie:
+
+   ```sh
+   git range-diff <laatste head van de eerste>..<beoordeelde commit> origin/main..HEAD
+   ```
+
+   De beoordeelde commit staat in het verslag van de reviewer.
+   Laat elke controle opnieuw slagen.
+   Is er geen verschil, dan geldt het verslag ook voor de nieuwe head-commit.
+   Een commit die als nieuw verschijnt, kwam na het verslag.
+   Herstelt die alleen bevindingen, dan is geen nieuwe ronde nodig (zie _Reviews_).
+   Bij elk ander verschil komt er een nieuwe ronde, binnen de grens van twee.
+
+Een pull request wordt pas samengevoegd als zijn basis `main` is en de rebase is gedaan.
 
 ### De controles
 

@@ -62,12 +62,19 @@ The plugin is private; without it, _Without the plugin_ below holds.
   - that also holds when commits after the reviewed one only fix findings of that report.
     The Coordinator reads those commits first, and passes the head commit it read to `--match-head-commit`.
     When they do more, a new round comes first;
+  - after a rebase onto `main` (_Dependent issues_ below) it may also merge the new head commit, when every check has passed again and `git range-diff` from the reviewed commit shows no difference in the pull request's own commits.
+    A commit it shows as added after the review falls under the rule above.
+    The Coordinator passes the new head commit to `--match-head-commit`;
   - that also holds for a pull request with differences from the issue, without waiting for the owner's answer about them.
     After the merge the Coordinator puts them to the owner in one message.
     On a yes, the Coordinator adds the "Aangevuld" line to the issue; a difference the owner turns down gets a new issue;
   - a pull request without a Reviewer under _Reviews_ in `CONTRIBUTING.md` may merge after the Coordinator has checked its changed files, when the checks are green;
+  - it never covers a pull request whose base isn't `main`, nor one that hasn't had that rebase yet;
   - not covered: pull requests from outside the project, from Renovate or Dependabot, and the release pull request.
     The Coordinator delegates Dependabot's to the Operator (see _Dependabot updates_).
+- **Dependent issues:** once the parent's pull request is open, the Coordinator starts the Builder of the issue that builds on it and names that branch and pull request in the brief.
+  The Builder works on the parent's branch, as _Een issue dat op een ander wacht_ in `CONTRIBUTING.md` says.
+  At most one database migration is in flight at a time, also over these two.
 - **Planning:** _Planning_ below.
 - **Builders at once:** at most four at work, planned on the load of the computer (_Builders on the load_ below).
 - **Designer:** private canvases (Claude artifacts of the Design type); handover notes in `design-notes/` in this project's Claude Code memory folder, outside the repository.
@@ -359,7 +366,9 @@ Agents don't use that command and don't work in the review folder.
 ## A worktree for an issue
 
 Read the issue with `gh issue view <number>`; where GraphQL isn't available, use `gh api repos/VincentSmedinga/sc-heerenveen-fansite/issues/<number>`.
-Make a worktree with a new branch from an up-to-date `main`, named as `CONTRIBUTING.md` says (never starting with `claude/`), and install the dependencies there:
+Make a worktree with a new branch from an up-to-date `main`, named as `CONTRIBUTING.md` says (never starting with `claude/`), and install the dependencies there.
+When the brief names the branch of an open pull request, start there instead: use that branch for `main` in both commands below, and add `--no-track` to `git worktree add`.
+_Een issue dat op een ander wacht_ in `CONTRIBUTING.md` says the rest.
 
 ```sh
 git fetch origin main
@@ -371,12 +380,13 @@ If the code reads environment variables, copy `.env.example` to `.env` in the wo
 Leave `DATABASE_URL` at `fansite`: the scripts turn it into the database of your worktree (see _Database and ports per worktree_).
 For components and stories, read the design system with `storybook tools` first (see _Reading the design system_).
 Write the body of a pull request or a comment to a file outside the repository.
-After the merge, `pnpm clean-up` removes your worktree, branch and database once nothing is lost; rebase a branch that builds on the merged one onto `main`.
+After the merge, `pnpm clean-up` removes your worktree, branch and database once nothing is lost.
 
 ## The final check
 
 Do this after the last commit and before you push.
 It takes a few minutes.
+On a parent's branch, read `origin/<parent's branch>` where this section says `origin/main`, so you check only your own work.
 The Reviewer's reports on pull requests #103 to #241 kept finding these things, and those on #1970 to #2115 still did.
 Most are cheaper to find yourself, and a fix that changes no code still costs a run of CI and often a second round.
 Each point is an action, not a reminder.
