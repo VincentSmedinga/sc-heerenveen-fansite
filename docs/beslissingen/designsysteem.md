@@ -3142,6 +3142,7 @@
   De site heeft geen eigen CSS, dus de indeling hoort in het ontwerpsysteem.
   Het kader laat de beheerder zien welke regel van het verloop bij het veld hoort dat hij net veranderde.
 - **Alternatieven:** de indeling in de site (die heeft geen eigen stijlen, en elke pagina zou het opnieuw uitzoeken); de breedte van het scherm in plaats van van de plek (het formulier staat naast een zijbalk, dus het scherm zegt niet hoeveel plek het heeft); tabs met `role="tab"` (de pagina wisselt geen paneel van één taak maar kiest wat je ziet, en `SegmentedControl` doet dat al met `aria-pressed`).
+- **Later:** zie _`JumpBar` brengt je naar de delen van een lange pagina, en `SideBySide` is weg_ (20 december 2026): `SideBySide` is verwijderd; `highlighted` van `MatchTimeline` blijft.
 
 ## Het veld is zo groot als er teams op staan
 
@@ -4675,6 +4676,7 @@
   `SideBySide` blijft zoals het is: het zet twee delen van één taak naast elkaar en is geen raster van kaarten.
 - **Waarom:** de kaarten zien er zo uit als de andere kaarten die naast elkaar staan.
 - **Alternatieven:** een rij kleine kaarten dichter bij elkaar houden, met 0,5 of 1 rem.
+- **Later:** zie _`JumpBar` brengt je naar de delen van een lange pagina, en `SideBySide` is weg_ (20 december 2026): `SideBySide` bestaat niet meer.
 
 ## `CardColumns` geeft met `lead` één kaart een eigen kolom
 
@@ -7767,3 +7769,17 @@
 - **Nadeel:** in een smalle kolom worden lange namen op één regel afgebroken met een beletselteken.
   De twee grenzen hebben dezelfde regels in `input-table.css`, omdat een container query geen eigen eigenschap aanneemt; een test houdt ze gelijk.
 - **Alternatieven:** de vorm voor elke tabel veranderen (raakt formulieren waar niets mis is); een nieuw onderdeel (twee tabellen om bij te houden); de foutmelding twee keer in de pagina zetten, zichtbaar boven de rij en verborgen bij het veld.
+
+## `JumpBar` brengt je naar de delen van een lange pagina, en `SideBySide` is weg
+
+- **Datum:** 20 december 2026
+- **Besluit:** het ontwerpsysteem krijgt `JumpBar`: een `nav` met een eigen naam en links naar de delen van één pagina, met per deel het aantal fouten (#2218).
+  - **Vast in beeld** alleen vanaf 52 rem breed en 32 rem hoog.
+    De pagina houdt dan bij het scrollen de hoogte van de balk vrij (`scroll-padding`), en wat na de balk komt krijgt een `scroll-margin`, zodat de balk niets met de focus bedekt (WCAG 2.4.11).
+  - **`Form.Row`** zet korte velden naast elkaar zolang ze passen.
+  - **`CardColumns` met `wide`** zet twee brede kaarten pas vanaf 60 rem naast elkaar.
+  - **`FieldGroup` en `RadioGroup`** nemen een eigen `aria-describedby` aan, voor uitleg die ergens anders staat.
+  - **`SideBySide` is verwijderd**: niets gebruikt het nog.
+- **Waarom:** het formulier van een verslag is lang, en je wilt naar een deel kunnen en zien waar de fouten zitten.
+  De site heeft geen eigen CSS.
+- **Alternatieven:** `Page.Shortcuts` gebruiken (die staat buiten `main`, verdwijnt op een breed scherm en telt niets); alleen de lijst met fouten (die staat boven aan de pagina en scrolt weg); de balk op een telefoon ook vast (te veel van het scherm).

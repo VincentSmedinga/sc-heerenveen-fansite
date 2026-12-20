@@ -136,6 +136,8 @@ export { Input, inputTypes, inputWidths } from './components/input/Input'
 export type { InputProps, InputType, InputWidth } from './components/input/Input'
 export { InputSuggestions } from './components/input/InputSuggestions'
 export type { InputSuggestionsProps } from './components/input/InputSuggestions'
+export { JumpBar } from './components/jump-bar/JumpBar'
+export type { JumpBarItem, JumpBarProps } from './components/jump-bar/JumpBar'
 export { KeyFigures } from './components/key-figures/KeyFigures'
 export type { KeyFigure, KeyFiguresProps } from './components/key-figures/KeyFigures'
 export { Link, linkIcons } from './components/link/Link'
@@ -304,13 +306,6 @@ export { ShortStaff } from './components/short-staff/ShortStaff'
 export type { ShortStaffProps } from './components/short-staff/ShortStaff'
 export { ShowAll } from './components/show-all/ShowAll'
 export type { ShowAllProps } from './components/show-all/ShowAll'
-export { SideBySide } from './components/side-by-side/SideBySide'
-export type {
-  SideBySideAsideProps,
-  SideBySideMainProps,
-  SideBySideProps,
-  SideBySideTabsProps,
-} from './components/side-by-side/SideBySide'
 export { sizes } from './components/size'
 export type { Size } from './components/size'
 export { SourcesDisclosure } from './components/sources-disclosure/SourcesDisclosure'

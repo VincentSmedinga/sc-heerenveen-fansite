@@ -67,6 +67,7 @@
 @import url('./components/switch/switch.css');
 @import url('./components/radio-group/radio-group.css');
 @import url('./components/pagination/pagination.css');
+@import url('./components/jump-bar/jump-bar.css');
 @import url('./components/pull-to-refresh/pull-to-refresh.css');
 @import url('./components/segmented-control/segmented-control.css');
 @import url('./components/season-picker/season-picker.css');
@@ -139,7 +140,6 @@
 @import url('./components/input/input.css');
 @import url('./components/textarea/textarea.css');
 @import url('./components/select/select.css');
-@import url('./components/side-by-side/side-by-side.css');
 @import url('./components/card-columns/card-columns.css');
 @import url('./components/card-group/card-group.css');
 @import url('./components/rich-text-editor/rich-text-editor.css');

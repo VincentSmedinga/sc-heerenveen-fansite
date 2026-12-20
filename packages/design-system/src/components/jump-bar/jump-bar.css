@@ -1,0 +1,65 @@
+/* A row of links to the parts of one long page (JumpBar). */
+
+@layer hf.components {
+  .hf-jump-bar {
+    background-color: var(--hf-colour-background-page);
+    border-block: 1px solid var(--hf-colour-border-default);
+    padding-block: var(--hf-space-s);
+  }
+
+  .hf-jump-bar-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hf-space-s) var(--hf-space-l);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* A target of at least 24px (WCAG 2.5.8). */
+  .hf-jump-bar-link {
+    display: inline-block;
+    min-block-size: 1.5rem;
+  }
+
+  /* A box of its own, so the underline of the link doesn't run under the count. */
+  .hf-jump-bar-errors {
+    color: var(--hf-colour-text-accent);
+    display: inline-block;
+    font-weight: var(--hf-strong-font-weight);
+  }
+
+  /*
+   * It sticks on a screen that is wide and high enough, the same numbers as the two columns of
+   * a page. On a phone, and with large text, it scrolls away: it would take too much of the
+   * window. The page keeps the height of a bar of two lines free at the top when it scrolls something into
+   * view, also a control that is partly behind the bar, which a margin of its own doesn't move.
+   * What follows the bar keeps a little more room above itself, such as for the label of a
+   * field. So the bar never covers the field with the focus or the target of a link
+   * (WCAG 2.4.11).
+   */
+  @media (width >= 52rem) and (height >= 32rem) {
+    .hf-jump-bar {
+      inset-block-start: var(--hf-top-edge, env(safe-area-inset-top, 0));
+      position: sticky;
+      z-index: 1;
+    }
+
+    :root:has(.hf-jump-bar) {
+      scroll-padding-block-start: calc(var(--hf-top-edge, env(safe-area-inset-top, 0px)) + 5rem);
+    }
+
+    .hf-jump-bar ~ * :is(a, button, input, select, textarea, summary, [tabindex]) {
+      scroll-margin-block-start: var(--hf-space-l);
+    }
+  }
+}
+
+@layer hf.print {
+  /* Links to parts of the page are no use on paper. */
+  @media print {
+    .hf-jump-bar {
+      display: none;
+    }
+  }
+}

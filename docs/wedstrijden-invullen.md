@@ -214,6 +214,11 @@ Of open de wedstrijd en kies "Verslag" bij "Delen van de wedstrijd".
 De kolom Verslag zegt in één woord hoe het ervoor staat: "Geen", "Niet af", "Klaar" of "Live".
 Het verslag heeft een eigen scherm, `/beheer/wedstrijden/<nummer>/verslag`.
 
+Het formulier is één pagina.
+Onder de titel kies je Formulier of Voorbeeld: het voorbeeld is de pagina van de wedstrijd zoals die wordt.
+De balk met Gegevens, Opstellingen, Doelpunten, Wissels, Kaarten en Strafschoppen brengt je naar dat deel en telt de fouten erin.
+De uitleg bij een kaart staat onder "Uitleg".
+
 1. Schrijf bij Bron de naam van wat je overtypt, zoals "wedstrijdformulier" of "uitzending".
    Schrijf nooit een tekst van een verslag, en neem geen hele tabellen over van een site met statistieken.
 2. Kies voor sc Heerenveen de spelers uit de selectie, of kies "Andere speler" en schrijf zijn naam.

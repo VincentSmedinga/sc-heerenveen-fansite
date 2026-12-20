@@ -123,3 +123,18 @@ describe('card-columns.css on paper', () => {
     expect(paper).toMatch(/> :not\(:last-child\) \{\s*margin-block: 0 var\(--hf-space-xl\);/u)
   })
 })
+
+describe('CardColumns with wide', () => {
+  const css = readFileSync(join(import.meta.dirname, 'card-columns.css'), 'utf8')
+
+  it('marks the grid only when asked', () => {
+    expect(renderToStaticMarkup(<CardColumns />)).not.toContain('hf-card-columns-wide')
+    expect(renderToStaticMarkup(<CardColumns wide />)).toContain('class="hf-card-columns hf-card-columns-wide"')
+  })
+
+  it('keeps wide cards under each other where the place is narrow', () => {
+    expect(css).toMatch(
+      /@container hf-card-columns \(width < 60rem\) \{\s*\.hf-card-columns-wide > \.hf-card-columns-grid \{\s*grid-template-columns: minmax\(0, 1fr\);/u,
+    )
+  })
+})

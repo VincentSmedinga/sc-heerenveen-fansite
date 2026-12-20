@@ -66,3 +66,15 @@ describe('Form.Actions', () => {
     expect([...(row?.children ?? [])].map((child) => child.textContent)).toEqual(['Verstuur', 'Hulp'])
   })
 })
+
+describe('Form.Row', () => {
+  it('is a div with its class around the fields', () => {
+    const { container } = render(
+      <Form.Row>
+        <p>veld</p>
+      </Form.Row>,
+    )
+
+    expect(container.innerHTML).toBe('<div class="hf-form-row"><p>veld</p></div>')
+  })
+})

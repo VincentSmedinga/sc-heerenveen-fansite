@@ -15,10 +15,7 @@ export type RadioGroupOption = {
   value: string
 }
 
-export type RadioGroupProps = Omit<
-  ComponentPropsWithoutRef<'fieldset'>,
-  'aria-describedby' | 'children' | 'id' | 'name'
-> & {
+export type RadioGroupProps = Omit<ComponentPropsWithoutRef<'fieldset'>, 'children' | 'id' | 'name'> & {
   /**
    * What is wrong with the answer, and how to put it right. Without it, the group has no error.
    */
@@ -65,6 +62,7 @@ export type RadioGroupProps = Omit<
  * legend are tied together as in a Field. radio-group.css gives it its look.
  */
 export const RadioGroup = ({
+  'aria-describedby': own,
   className,
   error,
   errorId: errorElsewhere,
@@ -80,7 +78,7 @@ export const RadioGroup = ({
 }: RadioGroupProps) => {
   const hintId = `${id}-hint`
   const errorId = error ? `${id}-error` : errorElsewhere
-  const describedBy = [hint ? hintId : undefined, errorId].filter(Boolean).join(' ')
+  const describedBy = [own, hint ? hintId : undefined, errorId].filter(Boolean).join(' ')
 
   return (
     <fieldset

@@ -21,7 +21,7 @@ export const toolbarAreas = {
 
 /**
  * The areas of a page with a row of cards under the content, across the whole width, such as
- * the actions of a report under the form and the preview.
+ * the actions of a report under its form.
  */
 export const rowAreas = {
   narrow: ['head', 'toolbar', 'main', 'row'],

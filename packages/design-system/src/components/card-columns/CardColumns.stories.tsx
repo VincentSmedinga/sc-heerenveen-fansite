@@ -169,3 +169,26 @@ export const SmalleDelen = meta.story({
     </div>
   ),
 })
+
+export const Breed = meta.story({
+  args: { wide: true },
+  name: 'Twee brede kaarten',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `wide` staan twee kaarten met een tabel om in te vullen pas naast elkaar waar elk een rij op één regel houdt.',
+      },
+    },
+  },
+  render: (args) => (
+    <CardColumns {...args}>
+      {['Thuisclub', 'Uitclub'].map((club) => (
+        <Card key={club}>
+          <Heading level={2}>Wissels {club}</Heading>
+          <Text>Geen wissels.</Text>
+        </Card>
+      ))}
+    </CardColumns>
+  ),
+})

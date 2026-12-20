@@ -116,3 +116,26 @@ export const OneLine = meta.story({
     </Form>
   ),
 })
+
+export const Row = meta.story({
+  name: 'Velden naast elkaar',
+  parameters: {
+    docs: {
+      description: {
+        story: '`Form.Row` zet korte velden van één onderwerp naast elkaar, zolang ze passen.',
+      },
+    },
+  },
+  render: () => (
+    <Form onSubmit={(event) => event.preventDefault()}>
+      <Form.Row>
+        <Field id="rij-bron" label="Bron">
+          <Input name="bron" />
+        </Field>
+        <Field id="rij-minuut" label="Minuut">
+          <Input inputMode="numeric" name="minuut" width="narrow" />
+        </Field>
+      </Form.Row>
+    </Form>
+  ),
+})

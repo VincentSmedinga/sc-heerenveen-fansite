@@ -31,7 +31,6 @@ import {
   rowFieldId,
   rowFields,
   type RowKind,
-  rowKinds,
   rowNames,
   shootoutOutcomeChoices,
   showsShirtNumber,
@@ -759,6 +758,9 @@ export function checkReportForm(values: ReportValues, context: ReportContext): C
   return { errors, plan: blocked ? undefined : plan, warnings }
 }
 
+/** The order of the parts of the form on the page. */
+export const cardOrder = ['speler', 'doelpunt', 'wissel', 'kaart', 'strafschop', 'serie'] as const satisfies RowKind[]
+
 /** The order of the fields and lists on the page, for the list of errors. */
 export function errorOrder(values: ReportValues, home = true): string[] {
   return [
@@ -768,16 +770,16 @@ export function errorOrder(values: ReportValues, home = true): string[] {
     // The fields of the score at half-time are in the order of the match, home first.
     ...(home ? sides : [...sides].reverse()).map(halfTimeId),
     'tegenstander',
-    ...sides.flatMap((side) => [
-      formationId(side),
-      formationOwnId(side),
-      ...rowKinds.flatMap((kind) => [
+    // Then the cards of the page: a part for both teams, ours first, then the next part.
+    ...cardOrder.flatMap((kind) =>
+      sides.flatMap((side) => [
+        ...(kind === 'speler' ? [formationId(side), formationOwnId(side)] : []),
         listId(kind, side),
         ...values[side][kind].flatMap((_row, index) =>
           rowFields[kind].map((field) => rowFieldId(kind, side, index + 1, field)),
         ),
       ]),
-    ]),
+    ),
   ]
 }
 

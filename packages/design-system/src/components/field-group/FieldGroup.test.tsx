@@ -82,3 +82,17 @@ describe('field-group.css', () => {
     expect(css).toContain('grid-template-columns: fit-content(16rem) auto fit-content(16rem);')
   })
 })
+
+describe('FieldGroup with a description of its own', () => {
+  it('is described by that text and by its hint', () => {
+    const { container } = render(
+      <FieldGroup aria-describedby="elders" hint="Uitleg" legend="Stand">
+        <p>veld</p>
+      </FieldGroup>,
+    )
+    const described = container.querySelector('fieldset')?.getAttribute('aria-describedby')?.split(' ')
+
+    expect(described?.[0]).toBe('elders')
+    expect(described).toHaveLength(2)
+  })
+})
