@@ -22,6 +22,8 @@ import { closePaths } from '#src/fans/close-account'
 import { myDataPath, playedGames, slugOf } from '#src/fans/my-data'
 import { requireSupporter } from '#src/fans/require-supporter'
 import { signUpPaths } from '#src/fans/sign-up'
+import { listStories } from '#src/fans/stories'
+import { StoriesCard } from '#src/fans/StoryBits'
 import { supporterKind } from '#src/fans/supporter-login'
 import { FocusOnLoad } from '#src/FocusOnLoad'
 import { pageAreas } from '#src/page-areas'
@@ -69,6 +71,7 @@ export default async function MyAccountPage({
   }
 
   const games = await playedGames(getDatabase().db, supporter.supporterId)
+  const stories = await listStories(getDatabase().db, supporter.supporterId)
   const { melding } = await searchParams
   const message = accountMessageOf(melding)
   // The switch of the reminder saves as soon as it changes: the focus stays on it, and the
@@ -120,6 +123,7 @@ export default async function MyAccountPage({
           {supporter.blocked ? null : <RankingsSwitch on={account?.inRankings ?? true} />}
           {supporter.blocked ? null : <ReminderSwitch on={account?.remindByEmail ?? false} />}
         </Card>
+        <StoriesCard stories={stories} />
       </Page.Cell>
       <Page.Cell area="played">
         <Card aria-labelledby="gespeeld-kop">
@@ -164,7 +168,9 @@ export default async function MyAccountPage({
           <Heading id="opheffen-kop" level={2}>
             Account opheffen
           </Heading>
-          <Text>Je naam en je e-mailadres gaan weg. Wat je speelde, blijft zonder naam in de cijfers.</Text>
+          <Text>
+            Je naam, je e-mailadres en je verhalen gaan weg. Wat je speelde, blijft zonder naam in de cijfers.
+          </Text>
           <CardLink href={closePaths.form}>Account opheffen</CardLink>
         </Card>
       </Page.Section>

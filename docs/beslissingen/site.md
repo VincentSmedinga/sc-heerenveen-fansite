@@ -7355,6 +7355,7 @@
 - **Waarom:** deze pagina's zijn één smalle kolom met één taak, zoals de inlogpagina van het beheer, en een balk met spellen leidt daar van de taak af.
 - **Alternatieven:** de balk laten staan (het ontwerp wil hem weg); alleen het aanmelden (het inloggen is dezelfde soort pagina en zou er anders naast afwijken).
 - **Later:** sinds 21 november 2026 hoort Mijn account met zijn pagina's er ook bij (#1452).
+- **Later:** sinds 20 december 2026 hebben ook de pagina's van een verhaal onder `/fans/tribune` geen balk met de spellen (#2230).
 
 ## Een supporter wijzigt zijn schermnaam en zijn e-mailadres
 
@@ -7424,6 +7425,7 @@
 - **Alternatieven:** het verwijderen per aanroeper schrijven (drie kopieën die uit elkaar lopen).
 - **Later:** sinds _De import ruimt ongebruikte accounts van supporters op_ (21 november 2026, `docs/beslissingen/importer.md`) staat `closeAccount` in `packages/db/src/close-account.ts`, zodat de importer hem kan aanroepen; `apps/site/src/fans/close-account.ts` geeft hem door.
 - **Later:** sinds _De redactie beheert de accounts van supporters_ (21 november 2026) bewaart `closeAccount` zelf de hash van het adres van een geblokkeerd account, in dezelfde transactie; een aanroeper hoeft er niets voor te doen.
+- **Later:** sinds 20 december 2026 verwijdert `closeAccount` ook de verhalen van het account (`supporter_stories`, #2230).
 
 - **Datum:** 21 november 2026
 - **Besluit:** de knop "Ja, hef mijn account op" werkt alleen met een bewijs van de pagina "Weet je het zeker?" uit dezelfde sessie, hoogstens 10 minuten oud.
@@ -7840,6 +7842,7 @@
 - **Waarom:** een supporter zoekt de regels op één plek, en een onderdeel dat uit staat, hoort er niet te staan.
 - **Alternatieven:** een regelpagina per spel.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): elke kaart staat er altijd, met zijn link in de balk "Op deze pagina".
+- **Later:** zie _Een verhaal bij een wedstrijd heeft een eigen pagina onder `/fans/tribune`_ (20 december 2026): de pagina heeft ook de kaart "Van de tribune" (`#tribune`), voor de kaart Account.
 
 - **Datum:** 22 november 2026
 - **Besluit:** de telling en het voorbeeld op de pagina komen uit dezelfde getallen als de punten zelf: de tabel uit `pointsPerPart` en de vijf voorbeeldvoorspellingen uit `predictionPoints` (`apps/site/src/fans/prediction-rules.ts`).
@@ -12211,3 +12214,27 @@
 - **Waarom:** zo zie je beide ploegen tegelijk.
   De prijs is dat een lange naam niet helemaal in het veld past.
 - **Alternatieven:** de clubs onder elkaar (elke naam past, maar de pagina wordt langer); naast elkaar met twee regels per speler (elke naam past, maar de pagina wordt langer en drukker).
+
+## Een verhaal bij een wedstrijd heeft een eigen pagina onder `/fans/tribune`
+
+- **Datum:** 20 december 2026
+- **Besluit:** een fan schrijft, wijzigt en verwijdert het verhaal bij een wedstrijd op `/fans/tribune/wedstrijden/<seizoen>/<wedstrijd>` (#2230).
+  De pagina is `noindex` en heeft geen balk met de spellen.
+  - **Een verhaal** is platte tekst van hoogstens 320 tekens in één alinea.
+    Regeleinden en stuurtekens worden een spatie.
+    Links worden geen link.
+  - **Eén verhaal per wedstrijd:** de tabel `supporter_stories` heeft een unieke sleutel op account en wedstrijd.
+    Twee keer dezelfde tekst versturen geeft één verhaal en telt één keer.
+    Is er al een ander verhaal, dan zegt de pagina dat en toont het dat.
+  - **Hoogstens 10 keer per dag** insturen of wijzigen, geteld per account op de dag in Nederland.
+    Verwijderen geeft geen nieuwe ruimte.
+    Opslaan zonder iets te veranderen telt niet en zet het verhaal niet opnieuw in de wacht.
+  - **Een wedstrijd zonder pagina** (bijvoorbeeld na een wijziging in het programma) houdt de fan's verhaal leesbaar en verwijderbaar.
+  - **Een geblokkeerd account** kan niet insturen of wijzigen, wel lezen en verwijderen.
+  - **Niet ingelogd** staat op de pagina zelf de kaart om in te loggen, die dezelfde velden gebruikt als `/fans/inloggen`, en na de link kom je terug bij dezelfde wedstrijd.
+  - **De status** is de enige kolom voor het oordeel van de redactie.
+    Wie besliste en wanneer, hoort bij het scherm in Beheer (#2231).
+- **Waarom:** het formulier staat los van de wedstrijdpagina, zodat de cookie van de fan alleen onder `/fans` reist.
+  De teller staat op de rij van het account en wordt in dezelfde transactie bijgewerkt als het verhaal.
+  Zo kan een dubbele klik de grens niet omzeilen.
+- **Alternatieven:** het formulier op de wedstrijdpagina (dan moet de cookie van de fan ook daar reizen en kan de pagina niet voor iedereen hetzelfde zijn); een eigen tabel voor de teller (meer opslag voor twee kolommen); de grens per 24 uur (een fan ziet dan niet wanneer het weer kan).

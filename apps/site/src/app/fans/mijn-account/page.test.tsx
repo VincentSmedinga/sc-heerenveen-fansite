@@ -186,7 +186,9 @@ describe('Mijn account, with the cards of #1454', () => {
       /href="\/fans\/mijn-account\/gegevens">Alles wat we van je <span class="hf-icon-word">beware<span class="hf-icon-tail">n</,
     )
     expect(html).toMatch(/<h2[^>]*>Account opheffen<\/h2>/)
-    expect(html).toContain('Je naam en je e-mailadres gaan weg. Wat je speelde, blijft zonder naam in de cijfers.')
+    expect(html).toContain(
+      'Je naam, je e-mailadres en je verhalen gaan weg. Wat je speelde, blijft zonder naam in de cijfers.',
+    )
     expect(html).toMatch(
       /href="\/fans\/mijn-account\/opheffen">Account <span class="hf-icon-word">opheffe<span class="hf-icon-tail">n</,
     )

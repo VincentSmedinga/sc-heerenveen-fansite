@@ -1605,8 +1605,8 @@ async function storeMatches(
     }
 
     if (edits.has(row.id) || reported.has(row.id) || quoted.has(row.id)) {
-      // A match the editors filled in, wrote a report of or gave a quote of the forum stays,
-      // whether the page still has it or not.
+      // A match the editors filled in, wrote a report of or gave a quote of the forum, or a fan
+      // wrote a story at, stays, whether the page still has it or not.
       counts.unchanged++
       continue
     }

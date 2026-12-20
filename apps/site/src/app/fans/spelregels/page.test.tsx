@@ -39,6 +39,7 @@ describe('the page with the rules', () => {
       'prognose',
       'uitblinker',
       'fjouwer',
+      'tribune',
       'account',
     ])
   })
@@ -46,11 +47,12 @@ describe('the page with the rules', () => {
   it('has a watermark on the cards of the games and none on the card Account', () => {
     const cards = render().split('<section').slice(1)
 
-    expect(cards).toHaveLength(4)
+    expect(cards).toHaveLength(5)
     expect(cards[0]).toContain('hf-card-game-prognose')
     expect(cards[1]).toContain('hf-card-game-uitblinker')
     expect(cards[2]).toContain('hf-card-game-fjouwer')
     expect(cards[3]).not.toContain('hf-card-game')
+    expect(cards[4]).not.toContain('hf-card-game')
   })
 
   it('shows the rules of the Prognose: three matches, 90 minutes, no prizes, the editors decide, the tie rule', () => {
@@ -114,6 +116,7 @@ describe('the part Fjouwer', () => {
       'prognose',
       'uitblinker',
       'fjouwer',
+      'tribune',
       'account',
     ])
     expect(html.split('<section').find((card) => card.includes('id="fjouwer"'))).toContain('hf-card-game-fjouwer')
@@ -205,5 +208,15 @@ describe('the part Fjouwer', () => {
         expect(cells.at(-1)).toBe(String(extra))
       }
     }
+  })
+})
+
+describe('the part Van de tribune', () => {
+  it('says what may be written', () => {
+    const html = render()
+
+    expect(html).toContain('Schrijf over het voetbal, niet over iemands privéleven of gezondheid.')
+    expect(html).toContain('Geen beschuldigingen, beledigingen of gegevens van anderen.')
+    expect(html).toContain('hoogstens 320 tekens')
   })
 })

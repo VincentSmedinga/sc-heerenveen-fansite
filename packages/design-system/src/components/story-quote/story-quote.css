@@ -1,0 +1,12 @@
+/*
+ * A story of a fan. The bar at the side, the space between the text and the source and the small
+ * type of the source come from the base styles of a blockquote. This lets a long word or name
+ * break, so a story never makes the page scroll sideways.
+ */
+
+@layer hf.components {
+  .hf-story-quote {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}

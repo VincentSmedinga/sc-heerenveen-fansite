@@ -320,6 +320,8 @@ export type {
   StandoutResultsTableProps,
   StandoutResultsTableRow,
 } from './components/standout-results-table/StandoutResultsTable'
+export { StoryQuote } from './components/story-quote/StoryQuote'
+export type { StoryQuoteProps } from './components/story-quote/StoryQuote'
 export { StreakTable } from './components/streak-table/StreakTable'
 export type { StreakTableProps, StreakTableRow } from './components/streak-table/StreakTable'
 export { Strong } from './components/strong/Strong'

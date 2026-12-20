@@ -28,6 +28,8 @@ vi.mock('../player-page', () => ({ getPlayerSlugs, playerAddress: (slug: string)
 // that isn't in the list of pages in pages.ts must be named here, so a new page doesn't forget
 // the sitemap.
 const notInSitemap: string[] = [
+  // The form of a fan's story at a match (#2230): personal and never indexed.
+  '/fans/tribune/wedstrijden/[seizoen]/[wedstrijd]',
   '/beheer',
   '/beheer/accounts',
   '/beheer/accounts/[id]',

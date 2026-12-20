@@ -50,7 +50,7 @@ import {
   type MatchPart,
   type ResultFields,
 } from '@fansite/db/match-edits'
-import { matchChanges, matchEdits, matches, matchQuotes, matchReports } from '@fansite/db/schema'
+import { matchChanges, matchEdits, matches, matchQuotes, matchReports, supporterStories } from '@fansite/db/schema'
 import { and, eq, inArray, isNotNull, notInArray } from 'drizzle-orm'
 
 import type { LinkedGoal } from './match-changes.ts'
@@ -459,8 +459,8 @@ export async function readEdits(db: Pick<Database, 'select'>, season: string): P
 
 /**
  * The matches of this season that an editor gave a link to the thread of the forum or a quote
- * of a forum member (#2187). The import never removes such a match, because the quotes go with
- * it.
+ * of a forum member (#2187), and those with a story of a fan (#2230). The import never removes
+ * such a match, because the quotes and the stories go with it.
  */
 export async function readQuoted(db: Pick<Database, 'select'>, season: string): Promise<Set<number>> {
   const withQuotes = await db
@@ -468,12 +468,17 @@ export async function readQuoted(db: Pick<Database, 'select'>, season: string): 
     .from(matchQuotes)
     .innerJoin(matches, eq(matchQuotes.matchId, matches.id))
     .where(eq(matches.season, season))
+  const withStories = await db
+    .select({ id: supporterStories.matchId })
+    .from(supporterStories)
+    .innerJoin(matches, eq(supporterStories.matchId, matches.id))
+    .where(eq(matches.season, season))
   const withThread = await db
     .select({ id: matches.id })
     .from(matches)
     .where(and(eq(matches.season, season), isNotNull(matches.forumThread)))
 
-  return new Set([...withQuotes, ...withThread].map((row) => row.id))
+  return new Set([...withQuotes, ...withStories, ...withThread].map((row) => row.id))
 }
 
 /** The matches of this season that have a report, bezig or klaar. */

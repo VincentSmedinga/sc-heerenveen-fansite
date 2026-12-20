@@ -14,13 +14,15 @@ import { pointsText } from '#src/fans/fjouwer-form'
 import { maxPerLine, maxUsesPerSeason, picksPerMatch } from '#src/fans/fjouwer-rules'
 import { examplePoints, exampleResult } from '#src/fans/prediction-rules'
 import { scoreText } from '#src/fans/prediction-words'
+import { storyMaxLength, storySendsPerDay } from '#src/fans/stories-form'
 
 import { scoringRows } from '../fjouwer/PointsCards'
 import { ScoringTable } from '../prognose/PointsCards'
 
-// The cards of the page with the rules of the games (issue 1455), one for each game and one
-// for the account. Each takes its words from the code of the game where it can: the scoring
-// table and the example come from the same numbers as the points themselves.
+// The cards of the page with the rules of the games (issue 1455), one for each game, one for
+// the stories of Van de tribune (#2230) and one for the account. Each takes its words from the
+// code of the game where it can: the scoring table and the example come from the same numbers
+// as the points themselves.
 
 /** The tie rule of the ranking, in the words of the legend of the table of the ranking. */
 export const tieRule =
@@ -33,7 +35,9 @@ export function AccountRulesCard() {
       <Heading anchor id="account" level={2}>
         Account
       </Heading>
-      <Text>Voor de spellen heb je een account nodig. Een account is een schermnaam en een e-mailadres.</Text>
+      <Text>
+        Voor de spellen en Van de tribune heb je een account nodig. Een account is een schermnaam en een e-mailadres.
+      </Text>
       <List role="list">
         <List.Item>Je hebt geen wachtwoord. Je logt in met een link en een code die we je mailen.</List.Item>
         <List.Item>
@@ -194,6 +198,25 @@ export function RatingRulesCard() {
           nooit de uitblinker.
         </List.Item>
       </List>
+    </Card>
+  )
+}
+
+/** The card with what may be written in Van de tribune, without a watermark: it is no game. */
+export function StoryRulesCard() {
+  return (
+    <Card aria-labelledby="tribune">
+      <Heading anchor id="tribune" level={2}>
+        Van de tribune
+      </Heading>
+      <Text>
+        {`Met een account schrijf je bij een wedstrijd één verhaal, van hoogstens ${storyMaxLength} tekens. De redactie leest het eerst. Je schermnaam staat erbij.`}
+      </Text>
+      <List role="list">
+        <List.Item>Schrijf over het voetbal, niet over iemands privéleven of gezondheid.</List.Item>
+        <List.Item>Geen beschuldigingen, beledigingen of gegevens van anderen.</List.Item>
+      </List>
+      <Text>{`Je kunt je verhaal wijzigen en verwijderen. Insturen en wijzigen kan ${storySendsPerDay} keer per dag.`}</Text>
     </Card>
   )
 }

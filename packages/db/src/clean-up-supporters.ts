@@ -163,7 +163,7 @@ export function unusedMailText(origin: string) {
     '',
     'Dan blijft je account en begint er een nieuwe termijn van twee jaar.',
     '',
-    'Wat er verdwijnt: je schermnaam, je e-mailadres en je sessies.',
+    'Wat er verdwijnt: je schermnaam, je e-mailadres, je verhalen en je sessies.',
     'Wat je in de spellen hebt ingevuld, blijft staan zonder je naam of je adres erbij.',
     '',
     'Dit is het enige bericht hierover.',

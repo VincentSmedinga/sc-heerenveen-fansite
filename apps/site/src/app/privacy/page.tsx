@@ -24,9 +24,9 @@ const AccountSection = () => (
       Als je een account maakt
     </Heading>
     <Text>
-      Met een account bewaren we je schermnaam, je e-mailadres en wat je in de spellen invult. Ook bewaren we de dag
-      waarop je het account maakte en de dag van je laatste bezoek. Je keuzes staan erbij: of je naam in de standen
-      staat, of je een herinnering per e-mail wilt, en wanneer je je schermnaam voor het laatst veranderde. Je
+      Met een account bewaren we je schermnaam, je e-mailadres, wat je in de spellen invult en je verhalen. Ook bewaren
+      we de dag waarop je het account maakte en de dag van je laatste bezoek. Je keuzes staan erbij: of je naam in de
+      standen staat, of je een herinnering per e-mail wilt, en wanneer je je schermnaam voor het laatst veranderde. Je
       schermnaam is voor de standen. Je e-mailadres is om in te loggen. Alleen de eigenaar van de site kan het zien, en
       we gebruiken het nergens anders voor dan voor de berichten hieronder. De dag van je laatste bezoek gebruiken we om
       accounts te vinden die niemand meer gebruikt.
@@ -34,6 +34,13 @@ const AccountSection = () => (
     <Text>
       Doe je mee aan de Fantest, dan bewaren we je antwoorden, je score en het moment waarop je ze verstuurde. Speel je
       een maand na die voorbij is, dan bewaren we niets.
+    </Text>
+    <Text>
+      Schrijf je een verhaal voor Van de tribune, dan bewaren we de tekst, bij welke wedstrijd het hoort, hoe het ervoor
+      staat en wanneer je het instuurde. Ook tellen we hoe vaak je die dag instuurde. Keurt de redactie je verhaal goed,
+      dan kan het op de site staan, met je schermnaam erbij. Je haalt je eigen verhaal zelf weg bij{' '}
+      <Link href="/fans/mijn-account">Mijn account</Link>. Moet er een verhaal weg en kun je dat niet zelf, vraag het
+      dan met <Link href="/contact?onderwerp=verwijderen">het contactformulier</Link>.
     </Text>
     <Text>
       We bewaren geen IP-adres, geen gegevens over je browser, geen echte naam, geboortedatum of woonplaats, en geen
@@ -53,9 +60,9 @@ const AccountSection = () => (
     </Text>
     <Text>
       Op <Link href="/fans/mijn-account">Mijn account</Link> zie je alles wat we van je bewaren, en kun je het account
-      opheffen. Dan verdwijnen je schermnaam en je e-mailadres, en je sessies en links. Wat je in de spellen invulde,
-      blijft zonder naam meetellen in de cijfers van alle fans. Wil je ook dat niet, vraag het dan de redactie voordat
-      je opheft.
+      opheffen. Dan verdwijnen je schermnaam, je e-mailadres en je verhalen, en je sessies en links. Wat je in de
+      spellen invulde, blijft zonder naam meetellen in de cijfers van alle fans. Wil je ook dat niet, vraag het dan de
+      redactie voordat je opheft.
     </Text>
     <Text>
       Blokkeert de redactie een account, dan zie je dat op Mijn account, met de reden. Verdwijnt zo'n account, dan

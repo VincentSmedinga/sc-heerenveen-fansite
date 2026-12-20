@@ -1,0 +1,182 @@
+import type { TestDatabase } from '@fansite/db/test-database'
+
+import { clubs, matches, supporters, supporterStories } from '@fansite/db/schema'
+import { createTestDatabase } from '@fansite/db/test-database'
+import { eq } from 'drizzle-orm'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { getPreviewMatch, getPublicReport, getUnknownResultMatch } from '../report-data'
+import { closeAccount } from './close-account'
+import { deleteStory, findOwnStory, findStoryMatch, isAtLimit, listStories, saveStory } from './stories'
+
+vi.mock('../report-data', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getPreviewMatch: vi.fn(),
+  getPublicReport: vi.fn(),
+  getUnknownResultMatch: vi.fn(),
+}))
+
+const now = new Date('2026-12-20T12:00:00Z')
+
+let database: TestDatabase
+let fan: number
+let matchIds: number[]
+
+beforeAll(async () => {
+  database = await createTestDatabase()
+})
+
+afterAll(async () => {
+  await database?.drop()
+})
+
+beforeEach(async () => {
+  vi.spyOn(console, 'info').mockImplementation(() => undefined)
+  await database.db.delete(supporters)
+  await database.db.delete(matches)
+  await database.db.delete(clubs)
+
+  const [club] = await database.db.insert(clubs).values({ name: 'FC Twente', slug: 'fc-twente' })
+  const [account] = await database.db
+    .insert(supporters)
+    .values({ email: 'fan@example.test', screenName: 'Testfan', screenNameKey: 'testfan' })
+
+  fan = account.insertId
+  matchIds = []
+
+  for (let day = 1; day <= 12; day++) {
+    const date = `2026-11-${String(day).padStart(2, '0')}`
+    const [match] = await database.db.insert(matches).values({
+      clubId: club.insertId,
+      competition: 'Eredivisie',
+      goalsAgainst: 1,
+      goalsFor: 2,
+      home: true,
+      kickoffAt: new Date(`${date}T14:30:00Z`),
+      matchDate: date,
+      opponent: 'FC Twente',
+      round: `Speelronde ${day}`,
+      season: '2026/27',
+      status: 'played',
+    })
+
+    matchIds.push(match.insertId)
+  }
+})
+
+const send = (text: string, match = 0, at = now, mode: 'change' | 'create' = 'create') =>
+  saveStory(database.db, { matchId: matchIds[match]!, mode, now: at, supporterId: fan, text })
+
+const stories = () => database.db.select().from(supporterStories)
+
+describe('a story of a fan', () => {
+  it('waits for the editors, and is listed with its match and the address of its form', async () => {
+    expect(await send('Wat een middag.')).toBe('saved')
+
+    const [story] = await listStories(database.db, fan)
+
+    expect(story).toMatchObject({ status: 'waiting', submittedAt: now, text: 'Wat een middag.' })
+    expect(story?.path).toBe('/fans/tribune/wedstrijden/2026-27/2026-11-01-fc-twente')
+    expect(await findOwnStory(database.db, fan, '2026/27', '2026-11-01-fc-twente')).toMatchObject({
+      text: 'Wat een middag.',
+    })
+    expect(await findOwnStory(database.db, fan, '2026/27', '2026-11-02-fc-twente')).toBeUndefined()
+  })
+
+  it('is one for a match, also when the form is sent twice at once, and counts once', async () => {
+    const results = await Promise.all([send('Twee keer.'), send('Twee keer.')])
+
+    expect(results).toEqual(['saved', 'saved'])
+    expect(await stories()).toHaveLength(1)
+    expect((await database.db.select().from(supporters))[0]?.storySends).toBe(1)
+  })
+
+  it('stays as it is when a second form for a new story has another text', async () => {
+    await send('De eerste.')
+
+    expect(await send('De tweede.')).toBe('exists')
+    expect((await stories()).map((story) => story.text)).toEqual(['De eerste.'])
+  })
+
+  it('waits again after a change, and not after saving the same text', async () => {
+    await send('Voor.')
+    await database.db.update(supporterStories).set({ status: 'approved' })
+
+    expect(await send('Voor.', 0, now, 'change')).toBe('unchanged')
+    expect((await stories())[0]?.status).toBe('approved')
+    expect(await send('Na.', 0, now, 'change')).toBe('saved')
+    expect((await stories())[0]).toMatchObject({ status: 'waiting', text: 'Na.' })
+  })
+
+  it('can be sent or changed 10 times a day in Dutch time, also after deleting', async () => {
+    for (let match = 0; match < 9; match++) {
+      expect(await send('Nog een.', match)).toBe('saved')
+    }
+
+    expect(await isAtLimit(database.db, fan, now)).toBe(false)
+    expect(await send('Anders.', 0, now, 'change')).toBe('saved')
+    expect(await isAtLimit(database.db, fan, now)).toBe(true)
+    expect(await send('Elf.', 9)).toBe('limited')
+    await deleteStory(database.db, fan, matchIds[1]!)
+    expect(await send('Elf.', 1)).toBe('limited')
+    // Half an hour before midnight in UTC is the next day in the Netherlands.
+    expect(await send('Elf.', 9, new Date('2026-12-20T23:30:00Z'))).toBe('saved')
+  })
+
+  it('cannot be sent or changed by a blocked account, which can delete it', async () => {
+    await send('Voor de blokkade.')
+    await database.db.update(supporters).set({ disabledAt: now }).where(eq(supporters.id, fan))
+
+    expect(await send('Nieuw.', 1)).toBe('blocked')
+    expect(await send('Anders.', 0, now, 'change')).toBe('blocked')
+    await deleteStory(database.db, fan, matchIds[0]!)
+    expect(await stories()).toEqual([])
+  })
+
+  it('goes with the account and with the match', async () => {
+    await send('Een.')
+    await send('Twee.', 1)
+    await database.db.delete(matches).where(eq(matches.id, matchIds[1]!))
+
+    expect(await stories()).toHaveLength(1)
+    await closeAccount(database.db, fan, now)
+    expect(await stories()).toEqual([])
+  })
+})
+
+describe('findStoryMatch', () => {
+  const match = (status: 'played' | 'postponed' | 'result_unknown' | 'scheduled', kickoffAt: Date) => ({
+    match: { id: 1, kickoffAt, matchDate: kickoffAt.toISOString().slice(0, 10), status },
+  })
+  const before = new Date('2026-12-19T14:30:00Z')
+  const after = new Date('2026-12-21T14:30:00Z')
+
+  beforeEach(() => {
+    vi.mocked(getPublicReport).mockResolvedValue(undefined)
+    vi.mocked(getUnknownResultMatch).mockResolvedValue(undefined)
+    vi.mocked(getPreviewMatch).mockResolvedValue(undefined)
+  })
+
+  it.each([
+    [getPublicReport, 'played', before],
+    [getUnknownResultMatch, 'result_unknown', before],
+    [getPreviewMatch, 'scheduled', before],
+  ] as const)('gives a match with a page that has begun (%#)', async (reader, status, kickoffAt) => {
+    vi.mocked(reader).mockResolvedValue(match(status, kickoffAt) as never)
+
+    expect(await findStoryMatch('2026/27', 'slug', now)).toMatchObject({ id: 1 })
+  })
+
+  it.each([
+    ['scheduled', after],
+    ['postponed', before],
+  ] as const)('gives no %s match that has not begun', async (status, kickoffAt) => {
+    vi.mocked(getPreviewMatch).mockResolvedValue(match(status, kickoffAt) as never)
+
+    expect(await findStoryMatch('2026/27', 'slug', now)).toBeUndefined()
+  })
+
+  it('gives nothing for a match without a page', async () => {
+    expect(await findStoryMatch('2026/27', 'slug', now)).toBeUndefined()
+  })
+})

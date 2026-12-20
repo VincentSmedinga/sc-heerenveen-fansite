@@ -939,6 +939,13 @@
       "when": 1797712286556,
       "tag": "0133_add_appearance_place",
       "breakpoints": true
+    },
+    {
+      "idx": 134,
+      "version": "5",
+      "when": 1797766889960,
+      "tag": "0134_add_supporter_stories",
+      "breakpoints": true
     }
   ]
 }
