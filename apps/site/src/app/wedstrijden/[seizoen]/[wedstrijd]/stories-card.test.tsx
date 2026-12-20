@@ -61,7 +61,9 @@ const scheduled = (kickoff: string) => ({
     kickoffAt: new Date(kickoff),
     matchDate: kickoff.slice(0, 10),
     referee: null,
+    refereeCountry: null,
     refereeFamilyName: null,
+    refereeGivenName: null,
     status: 'scheduled' as const,
   },
 })

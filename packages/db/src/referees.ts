@@ -14,6 +14,7 @@ import { matches, referees, refereeSpellings } from './schema.ts'
  * `referees` on `matches.referee_id`. `withRefereeName` makes the name of them.
  */
 export const refereeNameColumns = {
+  refereeCountry: referees.country,
   refereeFamilyName: referees.familyName,
   refereeFamilyNamePrefix: referees.familyNamePrefix,
   refereeGivenName: referees.givenName,
@@ -30,6 +31,7 @@ export type ParsedReferee = {
 }
 
 type RefereeNameColumns = {
+  refereeCountry: null | string
   refereeFamilyName: null | string
   refereeFamilyNamePrefix: null | string
   refereeGivenName: null | string
@@ -37,8 +39,10 @@ type RefereeNameColumns = {
 
 /**
  * The row with `referee`, the name of the referee as the site shows it, in place of its parts
- * (#2241). `refereeFamilyName` stays, without the prefix, to put names in order. Both are null
- * for a match without a referee, whatever text its source has.
+ * (#2241). `refereeFamilyName` stays, without the prefix, to put names in order, and
+ * `refereeGivenName` is the part of `referee` that is the given name, so a page can write the
+ * surname after it in another weight (#2243). `refereeCountry` is the code of their country.
+ * All are null for a match without a referee, whatever text its source has.
  */
 export function withRefereeName<T extends RefereeNameColumns>({
   refereeFamilyName,
@@ -46,12 +50,19 @@ export function withRefereeName<T extends RefereeNameColumns>({
   refereeGivenName,
   ...row
 }: T) {
-  const name = [refereeGivenName, refereeFamilyNamePrefix, refereeFamilyName]
+  const given = refereeGivenName?.trim() ?? ''
+  const name = [given, refereeFamilyNamePrefix, refereeFamilyName]
     .map((part) => part?.trim() ?? '')
     .filter((part) => part !== '')
     .join(' ')
+  const referee = name === '' ? null : capitaliseName(name)
 
-  return { ...row, referee: name === '' ? null : capitaliseName(name), refereeFamilyName }
+  return {
+    ...row,
+    referee,
+    refereeFamilyName,
+    refereeGivenName: referee === null || given === '' ? null : referee.slice(0, given.length),
+  }
 }
 
 /**

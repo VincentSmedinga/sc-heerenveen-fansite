@@ -13,7 +13,9 @@ const match = (referee: null | string, goalsFor: number, goalsAgainst: number, e
     penaltiesAgainst: null,
     penaltiesFor: null,
     referee,
+    refereeCountry: null,
     refereeFamilyName: referee === null ? null : textSortName(referee),
+    refereeGivenName: null,
     status: 'played',
     ...extra,
   }) as unknown as PublicMatch

@@ -180,6 +180,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/wedstrijden/rondom/scheidsrechters', status: 200 },
   { path: '/wedstrijden/rondom/scheidsrechters?competitie=eredivisie', status: 200 },
   { path: '/wedstrijden/rondom/scheidsrechters?competitie=onzin', status: 404 },
+  { path: '/wedstrijden/rondom/scheidsrechters/europa', status: 200 },
   // The list page of every goal scorer (#2056), a list over all seasons, with its choice.
   { path: '/spelers/doelpunten/doelpuntenmakers', status: 200 },
   { path: '/spelers/doelpunten/doelpuntenmakers?competitie=eredivisie', status: 200 },

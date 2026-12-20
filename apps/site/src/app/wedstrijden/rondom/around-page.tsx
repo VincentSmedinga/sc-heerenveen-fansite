@@ -5,12 +5,15 @@ import { notFound } from 'next/navigation'
 
 import { competitionQuery, parseCompetition } from '#src/competition'
 import { reasonOf } from '#src/errors'
+import { europeanRefereesOf } from '#src/european-referees'
+import { EuropeanRefereesCard } from '#src/EuropeanRefereesCard'
 import { formationsOf } from '#src/formations'
 import { FormationsCard } from '#src/FormationsCard'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { attendanceOf, choiceFor, getSeasonFormations, homeAwayOf } from '#src/matches'
 import { AttendanceCard, SourceCredit } from '#src/MatchViews'
+import { keyedBySeason, readSeasonReportHrefs } from '#src/player-goal-data'
 import { pointsOfSeason } from '#src/points'
 import { refereesOf } from '#src/referees'
 import { RefereesCard } from '#src/RefereesCard'
@@ -37,7 +40,8 @@ export const aroundMetadata = (season: string): Promise<Metadata> =>
  * `/wedstrijden/rondom/2025-26` for another, which is what the two routes render. It is a
  * theme page (see ThemePage) with two columns of the same width: the choices are the season
  * and the competition, the key figures are the crowds and the number of referees, the first
- * column has Toeschouwers and the second Scheidsrechters and Formaties. The line under the
+ * column has Toeschouwers and the second Scheidsrechters, Scheidsrechters in Europa (#2243,
+ * in a season with a European match) and Formaties. The line under the
  * key figures has the average crowd of all seasons and links to them (see `sinceLine`). The
  * figures and the cards count all the matches, or those of one choice of competition; a
  * choice without a match in the season counts them all. A card without data is left out or
@@ -124,6 +128,14 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
   const points = pointsOfSeason(season)
   const referees = refereesOf(data.matches, competition, { pointsPerWin: points.perWin })
   const formations = formationsOf(data.matches, seasonFormations, competition)
+  const europe = europeanRefereesOf(
+    data.matches.map((match) => ({ ...match, season })),
+    competition,
+  )
+  const reportHrefs =
+    europe.referees.length === 0
+      ? new Map<string, string>()
+      : keyedBySeason(season, await readSeasonReportHrefs(aroundPath, season))
   // The name of the second column says which of its cards are there.
   const sideCards = [
     ...(referees.known === 0 ? [] : ['de scheidsrechters']),
@@ -161,6 +173,7 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
               cards: (
                 <>
                   <RefereesCard {...referees} points={points} refereeLink={search.referee} surface="default" />
+                  <EuropeanRefereesCard {...europe} reportHrefs={reportHrefs} />
                   <FormationsCard {...formations} />
                 </>
               ),

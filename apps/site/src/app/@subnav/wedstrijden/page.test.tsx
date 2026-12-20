@@ -22,6 +22,7 @@ import ResultsSubnav from './resultaten/page'
 import SeasonAroundSubnav from './rondom/[seizoen]/page'
 import AllAroundSubnav from './rondom/alle/page'
 import AroundSubnav from './rondom/page'
+import EuropeanRefereesSubnav from './rondom/scheidsrechters/europa/page'
 import AllRefereesSubnav from './rondom/scheidsrechters/page'
 import OtherSeasonThemeSubnav from './seizoen/[seizoen]/page'
 import SeasonThemeSubnav from './seizoen/page'
@@ -123,6 +124,18 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
     'has on the list of the referees the links of Rondom of all seasons, with %o',
     async (query) => {
       const html = await draw(AllRefereesSubnav(search(query)))
+      const choice = query.competitie === 'beker' ? '?competitie=beker' : ''
+
+      expect(linkTo(html, 'Rondom')).toBe(`/wedstrijden/rondom/alle${choice}`)
+      expect(linkTo(html, 'Resultaten')).toBe(`/wedstrijden/resultaten/alle${choice}`)
+      expect(links(html)).toEqual(links(await draw(AllAroundSubnav(search(query)))))
+    },
+  )
+
+  it.each([{}, { competitie: 'beker' }])(
+    'has on the list of the referees in Europa the links of Rondom of all seasons, with %o',
+    async (query) => {
+      const html = await draw(EuropeanRefereesSubnav(search(query)))
       const choice = query.competitie === 'beker' ? '?competitie=beker' : ''
 
       expect(linkTo(html, 'Rondom')).toBe(`/wedstrijden/rondom/alle${choice}`)

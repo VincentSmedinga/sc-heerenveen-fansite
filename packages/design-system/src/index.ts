@@ -278,6 +278,8 @@ export { ratingGrades, RatingScale } from './components/rating-scale/RatingScale
 export type { RatingScaleProps } from './components/rating-scale/RatingScale'
 export { RecordTable } from './components/record-table/RecordTable'
 export type { RecordTableProps, RecordTableRow } from './components/record-table/RecordTable'
+export { RefereeList } from './components/referee-list/RefereeList'
+export type { RefereeListMatch, RefereeListProps, RefereeListReferee } from './components/referee-list/RefereeList'
 export { Root } from './components/root/Root'
 export type { RootProps } from './components/root/Root'
 export { RoundButton, roundButtonSurfaces } from './components/round-button/RoundButton'

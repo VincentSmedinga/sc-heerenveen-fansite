@@ -38,7 +38,9 @@ const away: AllMatch = {
   matchDate: '2001-10-01',
   opponent: 'Uit Testclub',
   referee: null,
+  refereeCountry: null,
   refereeFamilyName: null,
+  refereeGivenName: null,
 }
 const matches: AllMatch[] = [...older, away, ...themeMatches]
 
@@ -82,13 +84,43 @@ describe('the page /wedstrijden/rondom/alle', () => {
     )
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
-    expect(headings).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters'])
-    expect(sections.map(([, label]) => label)).toEqual(['De toeschouwers', 'De scheidsrechters'])
+    expect(headings).toEqual(['1 ', '2 scheidsrechters', '2 toeschouwers'])
+    expect(sections.map(([, label]) => label)).toEqual(['De scheidsrechters', 'De toeschouwers'])
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
     expect(html).toContain('<h1 class="hf-heading-1">Rondom</h1>')
     expect(html).toMatch(/<option value="alle" selected="">Alle seizoenen<\/option>/)
     expect(html).toContain('action="/wedstrijden/rondom/kies"')
     expect(html).not.toContain('Op deze dag')
+  })
+
+  const european: AllMatch = {
+    ...older[0]!,
+    competition: 'UEFA Cup',
+    matchDate: '2004-09-16',
+    referee: 'Test Fluiter',
+    refereeCountry: 'AT',
+    refereeFamilyName: 'Fluiter',
+    refereeGivenName: 'Test',
+    season: '2004/05',
+  }
+
+  it.each([{}, { competitie: 'europa' }] as Record<string, string>[])(
+    'has Scheidsrechters in Europa above Toeschouwers, beside the referees, with %o',
+    async (query) => {
+      vi.mocked(getAllMatches).mockResolvedValue([...matches, european])
+
+      const html = await render(query)
+      const ids = [...html.matchAll(/<h2[^>]*? id="([^"]+)"/g)].map(([, id]) => id)
+
+      expect(ids).toEqual(['scheidsrechters', 'scheidsrechters-in-europa', 'toeschouwers'])
+      expect(cardOf(html, 'scheidsrechters-in-europa')).toContain('Oostenrijk, ')
+    },
+  )
+
+  it('has no card of Europe with a choice without European matches', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([...matches, european])
+
+    expect(await render({ competitie: 'beker' })).not.toContain('scheidsrechters-in-europa')
   })
 
   it('counts every season in the key figures, since the first season, with every referee', async () => {
