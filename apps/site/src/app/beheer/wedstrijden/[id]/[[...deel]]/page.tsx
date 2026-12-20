@@ -174,7 +174,8 @@ export default async function MatchPage({ params, searchParams }: Props) {
     notFound()
   }
 
-  const { differences, edit, goals, hasReport, held, match, pages, squad, stadiumBesideText, stadiums } = found
+  const { differences, edit, goals, hasReport, held, match, pages, referees, squad, stadiumBesideText, stadiums } =
+    found
   const waiting = differences.length + held.length > 0
 
   if (part === 'wijzigingen' && !waiting) {
@@ -248,6 +249,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
         knockout: isKnockout(match.competition),
         opponent: match.opponent,
         opponentNames: await readOpponentNames(getDatabase().db, match.clubId),
+        referees,
         report: hasReport
           ? {
               goals: goals.map((goal) => describeEntryGoals([{ ...goal, player: goal.name }])),

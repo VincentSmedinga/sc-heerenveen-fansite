@@ -1493,6 +1493,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
 - `/beheer/personen/<nummer>` is alleen voor de eigenaar en de redacteuren: wat voor een persoon in elk seizoen geldt, zoals de naam en de geboortedatum (zie _De spelers van een seizoen_).
 - `/beheer/stadions` is alleen voor de eigenaar en de redacteuren: de stadions beheren, hun namen, plaats en adres, en de thuisvelden van een club (zie _De stadions_ en _De stadions van een club_).
 - `/beheer/clubs` is alleen voor de eigenaar en de redacteuren: bijhouden welke namen een club droeg en sinds wanneer, met een toelichting, en het land en de kleur van een club (zie _De namen van een club_).
+- `/beheer/scheidsrechters` is alleen voor de eigenaar en de redacteuren: de naam en het land van een scheidsrechter verbeteren en twee dezelfde samenvoegen (zie _De scheidsrechters_).
 - `/beheer/wedstrijden/kwaliteit` is alleen voor de eigenaar en de redacteuren: wat er van elk seizoen ontbreekt, in een tabel met een kolom per deel van een wedstrijd (zie _De kwaliteit van de gegevens_).
 - `/beheer/spelers/kwaliteit/personen` is alleen voor de eigenaar en de redacteuren: wat we van personen missen, per letter, met de snelle lijst, de namen, de vaste plaatsen en de verschillen in spelerscijfers en spelersgegevens eronder (zie _De kwaliteit van de gegevens_).
 - `/beheer/stadions/kwaliteit` is alleen voor de eigenaar en de redacteuren: wat de stadions en de clubs nog missen, met de wedstrijden zonder stadion in de tabel bij Wedstrijden (zie _De kwaliteit van de gegevens_).
@@ -1803,6 +1804,21 @@ De namen en perioden van een stadion zelf staan bij het stadion (zie _De stadion
 - sc Heerenveen is geen club in `clubs`, dus zijn thuisvelden staan er niet in dit scherm.
   Ze staan in `club_home_grounds` met een leeg `club_id` (gezaaid door `seedStadiums`), en alleen een stadion van sc Heerenveen kiezen voor een wedstrijd kan al in het formulier van de wedstrijd.
 - `e2e/stadiums.ts` geeft SV Proefdorp verzonnen thuisvelden met een toelichting, voor `pnpm test:a11y` en `pnpm --filter site test-data`.
+
+### De scheidsrechters
+
+`/beheer/scheidsrechters` (`src/app/beheer/scheidsrechters`, #2242) is alleen voor de eigenaar en de redacteuren.
+
+- De lijst staat op achternaam, met het land en het aantal wedstrijden.
+  Je zoekt op een deel van de naam, zonder verschil in hoofdletters en accenten, en het filter "Zonder land" toont de rest van het werk.
+- `/beheer/scheidsrechters/<nummer>` heeft het formulier voor voornaam, tussenvoegsel, achternaam en land, met de schrijfwijzen ernaast.
+  Een nieuwe naam komt bij de schrijfwijzen en de oude blijven, zodat de import hem blijft vinden.
+  Een naam die al bij een ander hoort, geeft een fout bij het veld: voeg die twee samen.
+- `/beheer/scheidsrechters/samenvoegen?scheidsrechter=<nummer>&met=<nummer>&blijft=<nummer>` toont de twee naast elkaar en vraagt een bevestiging.
+  De wedstrijden en schrijfwijzen van de ander gaan naar die blijft, en die krijgt zijn land als hij er zelf geen had.
+  Splitsen, verwijderen en terugdraaien kan niet.
+- `saveReferee` en `mergeReferees` (`src/beheer/referees.ts`) schrijven `referee.edit` en `referee.merge` in het logboek, in dezelfde transactie als de wijziging.
+- Het veld Scheidsrechter in het formulier van een wedstrijd stelt de bekende namen voor; een nieuwe naam typen kan ook.
 
 ### De namen van een club
 

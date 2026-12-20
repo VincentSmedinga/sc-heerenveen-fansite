@@ -8,6 +8,7 @@ import { heldMatchId, statSeasonSlug } from './held-changes'
 import { cupReportMatchId, matchId, playedMatchId, quotedMatchId } from './matches'
 import { mergePair } from './persons'
 import { squadPlayerId } from './players'
+import { refereePair } from './referee-pair'
 
 // Every screen of the admin on a phone (#618): 390 pixels wide, with touch. The pages are
 // those of pages.spec.ts, which checks them with axe and for sideways scrolling at 320
@@ -48,6 +49,9 @@ const screens = [
   '/beheer/clubs/sv-proefdorp',
   '/beheer/clubs/samenvoegen?club={club}&met={otherClub}',
   '/beheer/clubs/kwaliteit',
+  '/beheer/scheidsrechters',
+  '/beheer/scheidsrechters/{referee}',
+  '/beheer/scheidsrechters/samenvoegen?scheidsrechter={referee}&met={otherReferee}',
   '/beheer/wedstrijden/kwaliteit',
   `/beheer/wedstrijden/kwaliteit/${earlierSeasonSlug()}`,
   '/beheer/wedstrijden/kwaliteit/formaties',
@@ -82,6 +86,8 @@ async function withNumbers(path: string) {
     .replace('{player}', path.includes('{player}') ? String(await squadPlayerId()) : '')
     .replace('{person}', path.includes('{person}') ? String((await mergePair()).person) : '')
     .replace('{otherPerson}', path.includes('{otherPerson}') ? String((await mergePair()).other) : '')
+    .replace('{referee}', path.includes('{referee}') ? String((await refereePair()).referee) : '')
+    .replace('{otherReferee}', path.includes('{otherReferee}') ? String((await refereePair()).other) : '')
     .replace('{club}', path.includes('{club}') ? String((await clubPair()).club) : '')
     .replace('{supporter}', path.includes('{supporter}') ? String(await madeUpSupporterId()) : '')
     .replace('{mail}', path.includes('{mail}') ? String(await doubtfulMailId()) : '')

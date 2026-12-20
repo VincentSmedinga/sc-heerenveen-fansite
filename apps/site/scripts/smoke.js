@@ -354,6 +354,9 @@ async function checkAdmin() {
     '/beheer/clubs',
     '/beheer/clubs?tonen=eigen-lijst&q=proef',
     '/beheer/clubs/voorbeeld-united',
+    '/beheer/scheidsrechters',
+    '/beheer/scheidsrechters/1',
+    '/beheer/scheidsrechters/samenvoegen',
   ]) {
     const response = await fetch(origin + path, { redirect: 'manual' })
     assert.equal(response.status, 307, path)

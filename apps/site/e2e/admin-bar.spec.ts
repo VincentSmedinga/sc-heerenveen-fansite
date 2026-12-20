@@ -40,6 +40,7 @@ test('gives the owner every screen and marks the one below which the page is', a
     'Spelers',
     'Stadions',
     'Clubs',
+    'Scheidsrechters',
     'Bezoek',
     'Fans',
     'Van de tribune',

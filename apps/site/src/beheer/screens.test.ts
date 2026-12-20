@@ -13,7 +13,18 @@ describe('the screens of the admin', () => {
     expect(screensFor('author').map(({ label }) => label)).toEqual(['Beheer', 'Artikelen', 'Fantest', 'Mijn account'])
   })
 
-  const work = ['Beheer', 'Berichten', 'Artikelen', 'Fantest', 'Wedstrijden', 'Spelers', 'Stadions', 'Clubs', 'Bezoek']
+  const work = [
+    'Beheer',
+    'Berichten',
+    'Artikelen',
+    'Fantest',
+    'Wedstrijden',
+    'Spelers',
+    'Stadions',
+    'Clubs',
+    'Scheidsrechters',
+    'Bezoek',
+  ]
   const withSupporters = [...work, 'Fans', 'Van de tribune']
 
   it('shows an editor every screen but the accounts', () => {
