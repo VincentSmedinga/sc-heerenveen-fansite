@@ -572,10 +572,10 @@ export function roleChoicesForRow(values: ReportValues, side: Side, index: numbe
 }
 
 /**
- * Whether a row has the field Nr.. Every row of the opponent has it, and a row of ours
- * only with Andere speler or with a player of the squad who has no number on the day of the
- * match. A player of the squad with a number gets that number, which the list Speler already
- * shows, and a row without a player has nothing to number yet (issue 1996).
+ * Whether a row has the field Nr. for the shirt number. Every row of the opponent has it, and
+ * a row of ours only with Andere speler or with a player of the squad who has no number on the
+ * day of the match. A player of the squad with a number gets that number, which the list
+ * Speler already shows, and a row without a player has nothing to number yet (issue 1996).
  */
 export function showsShirtNumber(row: Row, side: Side, squad: readonly ReportSquadPlayer[]): boolean {
   if (side === 'zij' || row.keuze === otherPlayer) {

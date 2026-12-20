@@ -838,8 +838,8 @@ export function ReportFields() {
         side,
         <>
           <Text appearance="meta">
-            Bij 45+1 vul je 45 in als minuut en 1 bij blessuretijd. Wie erin komt, zit op de bank: zet hem eerst bij
-            Opstelling en bank met de rol Bank. Wie eruit gaat, staat op het veld.
+            Bij 45+1 vul je 45 in als minuut en 1 bij Extra (blessuretijd). Wie erin komt, zit op de bank: zet hem eerst
+            bij Opstelling en bank met de rol Bank. Wie eruit gaat, staat op het veld.
           </Text>
           <Text appearance="meta" id={outHintId(side)}>
             {live

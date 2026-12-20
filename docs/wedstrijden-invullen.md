@@ -232,7 +232,7 @@ De uitleg bij een kaart staat onder "Uitleg".
    Een speler staat in het verslag één keer, in de basis of op de bank (de rol).
    De lijst van een plek op de bank toont de spelers die niet in de basis staan, en kies je een speler van de bank voor de basis, dan wordt zijn plek op de bank leeg.
 3. Vul de wissels, de doelpunten, de kaarten en de gemiste strafschoppen in.
-   Bij 45+1 schrijf je 45 als minuut en 1 bij blessuretijd.
+   Bij 45+1 schrijf je 45 als minuut en 1 bij Extra, voor de blessuretijd.
    De minuut van een doelpunt en van een gele kaart mag leeg blijven als niemand hem weet.
    Dat staat dan onder de andere gebeurtenissen, zonder minuut.
    Een rode of geel-rode kaart, een wissel en een gemiste strafschop hebben wel een minuut nodig.
