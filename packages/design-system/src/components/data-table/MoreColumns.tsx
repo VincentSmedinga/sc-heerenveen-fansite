@@ -17,7 +17,8 @@ import { classNames } from '../classNames'
  * the block itself, not of the screen, as with the columns that fold (see data-table.css), so
  * it is right in a narrow column on a wide screen too. Without JavaScript every column is there
  * and so is no button: the server sends none, because a button that does nothing is worse than
- * a table that scrolls sideways, and the CSS only hides columns once the script has run.
+ * a table that scrolls sideways, and the CSS only hides columns once the script has run. The
+ * exception is `button={false}`, which hides them on the server too.
  * With all columns, opened, without JavaScript or where the room is, a name in the first column
  * breaks only between words or at a hyphen, unless a word is wider than the block of the table.
  * A table that does not fit then scrolls in that block. The image of a card can't scroll, so
