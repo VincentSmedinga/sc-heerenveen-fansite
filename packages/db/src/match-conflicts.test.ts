@@ -14,7 +14,8 @@ import {
   takenOverAt,
 } from './match-conflicts.ts'
 import { encodeGoals, encodeMatch } from './match-edits.ts'
-import { adminUsers, auditLog, matchChanges, matchEdits, matches, matchGoals, stadiums } from './schema.ts'
+import { linkMatchToReferee } from './referees.ts'
+import { adminUsers, auditLog, matchChanges, matchEdits, matches, matchGoals, referees, stadiums } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
 
 let database: TestDatabase
@@ -181,6 +182,35 @@ describe('decideConflict', () => {
         reason: 'Wikipedia heeft gelijk',
         userId: adminId,
       },
+    ])
+  })
+
+  it('links the match to the referee of the facts that are taken over (#2240)', async () => {
+    const id = await difference()
+
+    await database.db.update(matches).set({ referee: 'Jan Voorbeeld' }).where(eq(matches.id, id))
+    await linkMatchToReferee(database.db, id)
+
+    const before = (await database.db.select().from(matches).where(eq(matches.id, id)))[0]!
+
+    await database.db.update(matchEdits).set({ factsEdited: true }).where(eq(matchEdits.matchId, id))
+    await database.db
+      .update(matchChanges)
+      .set({
+        changed: 'gegevens',
+        part: 'facts',
+        proposal: encodePartProposal('facts', { goals: [], match: { ...wikipedia, referee: 'Piet Maquette' } }),
+      })
+      .where(eq(matchChanges.id, (await changeOf('result')).id))
+
+    expect(await decideConflict(database.db, (await changeOf('facts')).id, takeOver(), now)).toBe('done')
+
+    const after = (await database.db.select().from(matches).where(eq(matches.id, id)))[0]!
+
+    expect(after.referee).toBe('Piet Maquette')
+    expect(after.refereeId).not.toBe(before.refereeId)
+    expect(await database.db.select().from(referees).where(eq(referees.id, after.refereeId!))).toMatchObject([
+      { familyName: 'Maquette' },
     ])
   })
 

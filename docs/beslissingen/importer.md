@@ -1598,7 +1598,7 @@
   De regels van een wedstrijd (`Match` en `ShortMatch`) tonen het nog steeds niet; de scheidsrechter volgt in #417.
 - **Later (30 november 2026):** de pagina zegt niet meer dat het aantal een schatting is (#1744), zie _De zin over de schatting van het aantal toeschouwers gaat overal weg_ in `site.md`.
 - **Later (9 november 2026):** de kaart Wedstrijden op home toont de scheidsrechter van een gespeelde wedstrijd; zie _De kaart Wedstrijden op home toont de vorige ontmoeting, de vorm van de tegenstander en de scheidsrechter_ in `site.md`.
-- **Later:** zie _Een scheidsrechter is een eigen gegeven, met schrijfwijzen in een eigen tabel_ in `hosting-en-data.md` (20 december 2026).
+- **Later (20 december 2026):** zie _Een scheidsrechter is een eigen gegeven, met schrijfwijzen in een eigen tabel_ in `hosting-en-data.md`.
   `matches.referee` blijft de tekst van de bron, en `matches.referee_id` verwijst daarnaast naar de scheidsrechter.
 
 ## Van een bericht met meerdere versies toont de site alleen de laatste kop

@@ -194,6 +194,14 @@ describe('linkMatchToReferee', () => {
     expect((await matchRow(emptied)).note).toBeNull()
   })
 
+  it.each(['constructor', '__proto__'])('reads %s as a name like any other', async (name) => {
+    const id = await addMatch(name)
+
+    await linkMatchToReferee(database.db, id)
+
+    expect(await refereeOf(id)).toMatchObject({ country: null, familyName: name })
+  })
+
   it('empties the link when the text is gone', async () => {
     const id = await addMatch('Jan Voorbeeld')
 

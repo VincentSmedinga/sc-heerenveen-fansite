@@ -226,15 +226,19 @@ async function addSpelling(db: Writer, spelling: string, refereeId: number): Pro
     .onDuplicateKeyUpdate({ set: { spelling: sql`${refereeSpellings.spelling}` } })
 }
 
+/** The entry of a list above, not what every object has, such as `constructor`. */
+const entryOf = (list: Readonly<Record<string, string>>, name: string): string | undefined =>
+  Object.hasOwn(list, name) ? list[name] : undefined
+
 /** The referee a text means, made when no spelling of it is known yet. */
 async function findOrMakeReferee(db: Writer, { country, name }: ParsedReferee): Promise<number> {
-  const fullName = fullNames[name] ?? name
+  const fullName = entryOf(fullNames, name) ?? name
   let id = (await refereeOfSpelling(db, name)) ?? (await refereeOfSpelling(db, fullName))
 
   if (id === undefined) {
     const [{ insertId }] = await db
       .insert(referees)
-      .values({ ...splitRefereeName(fullName), country: country ?? knownCountries[fullName] ?? null })
+      .values({ ...splitRefereeName(fullName), country: country ?? entryOf(knownCountries, fullName) ?? null })
 
     await addSpelling(db, fullName, insertId)
     id = (await refereeOfSpelling(db, fullName, true)) ?? insertId
