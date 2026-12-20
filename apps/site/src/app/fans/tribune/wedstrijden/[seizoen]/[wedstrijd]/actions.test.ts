@@ -77,4 +77,14 @@ describe('deleteStoryAction', () => {
     expect(requireSupporter).toHaveBeenCalledWith({ blocked: 'allow', from: path })
     expect(deleteStory).toHaveBeenCalledWith({}, 3, 7)
   })
+
+  it('goes to Mijn account with a notice when the match has no page any more', async () => {
+    vi.mocked(findOwnStory).mockResolvedValue({ match: { id: 7 } } as never)
+    vi.mocked(findStoryMatch).mockResolvedValue(undefined)
+
+    await expect(deleteStoryAction('2026-27', '2026-12-19-fc-twente')).rejects.toThrow(
+      'redirect /fans/mijn-account?melding=verhaal-verwijderd',
+    )
+    expect(deleteStory).toHaveBeenCalledWith({}, 3, 7)
+  })
 })

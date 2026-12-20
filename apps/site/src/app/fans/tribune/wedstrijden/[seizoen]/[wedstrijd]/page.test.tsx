@@ -29,6 +29,7 @@ const match = {
   id: 7,
   matchDate: '2026-12-19',
   opponent: 'FC Twente',
+  status: 'played',
 } as Match
 
 const story: OwnStory = {

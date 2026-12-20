@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
 import { requireSupporter } from '#src/fans/require-supporter'
+import { signUpPaths } from '#src/fans/sign-up-form'
 import { deleteStory, findOwnStory, findStoryMatch, saveStory } from '#src/fans/stories'
 import { storyFieldId, type StoryFormState, type StoryNotice, storyPath } from '#src/fans/stories-form'
 import { cleanStory, storyError } from '#src/fans/story-text'
@@ -15,7 +16,8 @@ import { seasonFromSlug } from '#src/seasons'
 
 /**
  * Deletes the story of the fan, from the page "Verhaal verwijderen?". A blocked account can do
- * it too, and it works when the match has no page any more.
+ * it too, and it works when the match has no page any more. The page of the story is gone then
+ * too, so the fan goes to Mijn account.
  */
 export async function deleteStoryAction(seasonSlug: string, matchSlug: string) {
   const path = storyPath(seasonSlug, matchSlug)
@@ -26,6 +28,10 @@ export async function deleteStoryAction(seasonSlug: string, matchSlug: string) {
 
   if (story !== undefined) {
     await deleteStory(db, supporterId, story.match.id)
+  }
+
+  if (season === undefined || (await findStoryMatch(season, matchSlug)) === undefined) {
+    redirect(`${signUpPaths.account}?melding=verhaal-verwijderd`)
   }
 
   redirect(`${path}?melding=verwijderd`)

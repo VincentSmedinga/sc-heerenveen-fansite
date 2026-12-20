@@ -373,6 +373,7 @@ describe('the stories on Mijn account and with the data (issue 2230)', () => {
       home: true,
       matchDate: '2026-12-19',
       opponent: 'Testclub',
+      status: 'played',
     } as OwnStory['match'],
     path: '/fans/tribune/wedstrijden/2026-27/2026-12-19-testclub',
     status: 'waiting',

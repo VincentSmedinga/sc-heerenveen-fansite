@@ -2,6 +2,7 @@ import type { NameWait } from './change-name'
 
 import { logInErrorMessages } from './log-in-form'
 import { screenNameMaxLength, screenNameMinLength } from './screen-name'
+import { storyNotices } from './stories-form'
 
 // What the pages of Mijn account show: the state of their forms and the words of their
 // messages (issue 1452). The design of the chapter Fans gives the words.
@@ -44,6 +45,8 @@ export const accountMessages = {
   'herinnering-aan': 'De herinnering staat aan.',
   'herinnering-uit': 'De herinnering staat uit.',
   schermnaam: 'Je schermnaam is gewijzigd.',
+  // After deleting the story of a match that has no page to come back to (#2230).
+  'verhaal-verwijderd': storyNotices.verwijderd,
 } as const
 
 /** The message of a notice on Mijn account, or `undefined` for any other value. */
