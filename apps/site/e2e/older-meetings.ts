@@ -1,6 +1,7 @@
 import { connect } from '@fansite/db/client'
 import { withClubs } from '@fansite/db/clubs'
 import { readDatabaseEnv } from '@fansite/db/env'
+import { linkMatchesToReferees } from '@fansite/db/referees'
 import { matches, matchGoals } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { and, eq, inArray } from 'drizzle-orm'
@@ -110,6 +111,9 @@ export async function addOlderMeetings() {
         )
       }
     }
+
+    // The site reads the referee from his own record (#2241).
+    await linkMatchesToReferees(db)
   } finally {
     await close()
   }

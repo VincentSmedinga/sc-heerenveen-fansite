@@ -128,7 +128,14 @@ describe('withRefereeName', () => {
   ])('makes a name of %j', ([refereeGivenName, refereeFamilyNamePrefix, refereeFamilyName], referee) => {
     const parts = { refereeFamilyName, refereeFamilyNamePrefix, refereeGivenName }
 
-    expect(withRefereeName({ id: 1, ...parts })).toEqual({ id: 1, referee, refereeFamilyName })
+    const row = {
+      id: 1,
+      refereeFamilyName: parts.refereeFamilyName ?? null,
+      refereeFamilyNamePrefix: parts.refereeFamilyNamePrefix ?? null,
+      refereeGivenName: parts.refereeGivenName ?? null,
+    }
+
+    expect(withRefereeName(row)).toEqual({ id: 1, referee, refereeFamilyName })
   })
 })
 

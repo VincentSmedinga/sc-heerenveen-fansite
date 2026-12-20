@@ -2,6 +2,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 
 import { describe, expect, it } from 'vitest'
 
+import { textSortName } from './player-name'
 import { comparedRefereesOf, refereesOf } from './referees'
 
 const match = (referee: null | string, goalsFor: number, goalsAgainst: number, extra = {}) =>
@@ -12,6 +13,7 @@ const match = (referee: null | string, goalsFor: number, goalsAgainst: number, e
     penaltiesAgainst: null,
     penaltiesFor: null,
     referee,
+    refereeFamilyName: referee === null ? null : textSortName(referee),
     status: 'played',
     ...extra,
   }) as unknown as PublicMatch
@@ -33,10 +35,10 @@ const matches = [
 describe('refereesOf', () => {
   it('counts the matches, wins, draws and losses under each referee, the most points per match first', () => {
     expect(refereesOf(matches, 'all').rows).toEqual([
-      { drawn: 0, lost: 0, name: 'Pol van Boekel', played: 1, won: 1 },
-      { drawn: 0, lost: 0, name: 'Ruud Bossen', played: 1, won: 1 },
-      { drawn: 1, lost: 0, name: 'Bas Nijhuis', played: 2, won: 1 },
-      { drawn: 0, lost: 1, name: 'Danny Makkelie', played: 2, won: 1 },
+      { drawn: 0, lost: 0, name: 'Pol van Boekel', played: 1, sortName: 'Boekel', won: 1 },
+      { drawn: 0, lost: 0, name: 'Ruud Bossen', played: 1, sortName: 'Bossen', won: 1 },
+      { drawn: 1, lost: 0, name: 'Bas Nijhuis', played: 2, sortName: 'Nijhuis', won: 1 },
+      { drawn: 0, lost: 1, name: 'Danny Makkelie', played: 2, sortName: 'Makkelie', won: 1 },
     ])
   })
 
@@ -64,7 +66,7 @@ describe('refereesOf', () => {
   it('counts a shoot-out as the table does, a win or a loss for the one who took it', () => {
     const { rows } = refereesOf([match('A Een', 1, 1, { penaltiesAgainst: 3, penaltiesFor: 4 })], 'all')
 
-    expect(rows).toEqual([{ drawn: 0, lost: 0, name: 'A Een', played: 1, won: 1 }])
+    expect(rows).toEqual([{ drawn: 0, lost: 0, name: 'A Een', played: 1, sortName: 'Een', won: 1 }])
   })
 
   it('says how many played matches have a referee, and leaves the matches still to play out', () => {
