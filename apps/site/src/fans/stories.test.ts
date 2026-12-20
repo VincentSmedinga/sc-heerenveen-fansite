@@ -7,7 +7,15 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { getPreviewMatch, getPublicReport, getUnknownResultMatch } from '../report-data'
 import { closeAccount } from './close-account'
-import { deleteStory, findOwnStory, findStoryMatch, isAtLimit, listStories, saveStory } from './stories'
+import {
+  deleteStory,
+  findOwnStory,
+  findStoryMatch,
+  isAtLimit,
+  listPublicStories,
+  listStories,
+  saveStory,
+} from './stories'
 
 vi.mock('../report-data', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -178,5 +186,58 @@ describe('findStoryMatch', () => {
 
   it('gives nothing for a match without a page', async () => {
     expect(await findStoryMatch('2026/27', 'slug', now)).toBeUndefined()
+  })
+})
+
+describe('the stories the public pages show at a match (#2232)', () => {
+  /** An approved story of a made-up fan at the first match, unless `values` says another. */
+  const add = async (name: string, values: Partial<typeof supporterStories.$inferInsert> = {}) => {
+    const [account] = await database.db
+      .insert(supporters)
+      .values({ email: `${name}@example.test`, screenName: name, screenNameKey: name.toLowerCase() })
+
+    await database.db.insert(supporterStories).values({
+      matchId: matchIds[0]!,
+      status: 'approved',
+      submittedAt: now,
+      supporterId: account.insertId,
+      text: `Het verhaal van ${name}.`,
+      ...values,
+    })
+
+    return account.insertId
+  }
+
+  const shown = async () => (await listPublicStories(database.db, matchIds[0]!)).map((story) => story.screenName)
+
+  it('has the newest first, and the last one added first of two of the same moment', async () => {
+    await add('Oud', { submittedAt: new Date('2026-12-18T10:00:00Z') })
+    await add('Nieuw', { submittedAt: new Date('2026-12-20T10:00:00Z') })
+    await add('Midden', { submittedAt: new Date('2026-12-19T10:00:00Z') })
+    await add('Gelijk', { submittedAt: new Date('2026-12-19T10:00:00Z') })
+
+    expect(await shown()).toEqual(['Nieuw', 'Gelijk', 'Midden', 'Oud'])
+  })
+
+  it('leaves out a story that waits, one that was refused and one at another match', async () => {
+    await add('Goed')
+    await add('Wacht', { status: 'waiting' })
+    await add('Afgewezen', { status: 'rejected' })
+    await add('Elders', { matchId: matchIds[1]! })
+
+    expect(await shown()).toEqual(['Goed'])
+  })
+
+  it('leaves out the story of a blocked account, until the block is gone', async () => {
+    await add('Goed')
+    const blocked = await add('Geblokkeerd')
+    const block = (disabledAt: Date | null) =>
+      database.db.update(supporters).set({ disabledAt }).where(eq(supporters.id, blocked))
+
+    await block(now)
+    expect(await shown()).toEqual(['Goed'])
+
+    await block(null)
+    expect(await shown()).toEqual(['Geblokkeerd', 'Goed'])
   })
 })

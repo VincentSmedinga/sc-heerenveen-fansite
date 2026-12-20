@@ -14,6 +14,10 @@ export const storiesPath = '/fans/tribune/wedstrijden'
 /** The form of the story at one match, such as `/fans/tribune/wedstrijden/2026-27/<match>`. */
 export const storyPath = (seasonSlug: string, matchSlug: string) => `${storiesPath}/${seasonSlug}/${matchSlug}`
 
+/** The page with every story at one match, under the page of that match (#2232). */
+export const allStoriesPath = (seasonSlug: string, matchSlug: string) =>
+  `/wedstrijden/${seasonSlug}/${matchSlug}/tribune`
+
 /** The parameter of the step on the form page: to change or to delete the story. */
 export const stepParameter = 'stap'
 export const changeStep = 'wijzigen'

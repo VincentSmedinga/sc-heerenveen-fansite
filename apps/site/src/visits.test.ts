@@ -437,6 +437,7 @@ describe('visitOf', () => {
       '/tegenstanders/[club]/doelpuntenmakers',
       '/wedstrijden/[seizoen]',
       '/wedstrijden/[seizoen]/[wedstrijd]',
+      '/wedstrijden/[seizoen]/[wedstrijd]/tribune',
     ]
     const paths = readdirSync(`${import.meta.dirname}/app`, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile() && entry.name === 'page.tsx')

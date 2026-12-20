@@ -21,12 +21,14 @@ import { cache, type ComponentProps } from 'react'
 
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { hasBegun } from '#src/fans/stories'
 import { FjouwerCrowdCard, readFjouwerCard } from '#src/FjouwerCrowdCard'
 import { LiveRefresh, LiveState } from '#src/LiveRefresh'
 import { matchMoment } from '#src/match-format'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { sourceOf } from '#src/match-sources'
+import { readMatchStories } from '#src/match-stories-read'
 import { getEditorSources, getLeagueResults, getMatchData, type MatchData } from '#src/matches'
 import { MatchCourseCards, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
 import { MatchQuotesCard } from '#src/MatchQuotesCard'
@@ -36,6 +38,7 @@ import {
   readNewMatchRatings,
   readOldMatchRatings,
 } from '#src/MatchRatingsCard'
+import { MatchStoriesCard } from '#src/MatchStoriesCard'
 import { EditorSources, SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import {
@@ -187,6 +190,10 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   // entered a quote (#2188). It is read on every request, so a quote that is taken away is gone
   // at once, and it is outside the live region: it changes when the page is loaded again.
   const quotes = await readMatchQuotes(reported.match.id)
+  // The stories of fans (#2232), from the kick-off on: only then can a fan write one. Like the
+  // quotes they are read on every request, so what the editors approve or block shows at once.
+  const stories = hasBegun(reported.match, now) ? await readMatchStories(reported.match.id) : undefined
+  const storiesCard = stories === undefined ? null : <MatchStoriesCard season={seizoen} slug={slug} stories={stories} />
   const page = matchPageDataOf(reported, factsOf(reported, now, phase), isCompleteReport(reported), phase)
   const live = phase === 'live'
   // The other results of the round, from the kick-off on: the Voorbeschouwing has none.
@@ -261,20 +268,24 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
             <MatchQuotesCard data={quotes} />
           </Page.Cell>
         )}
-        {round === undefined ? (
+        {round === undefined && storiesCard === null ? (
           <Page.Cell area="course" data-live-region="course">
             <MatchCourseCards data={page} />
           </Page.Cell>
         ) : (
           // The card Speelronde stands under the course in its column, so it fills the place
-          // beside the tall line-up. It is outside the live region: it changes when the page
-          // is loaded again. The inner cell is a block with a flow of its own, so the outer
-          // cell spaces the course and the card as it spaces two cards.
+          // beside the tall line-up, and the stories of fans close that column. Both are
+          // outside the live region: they change when the page is loaded again. The inner cell
+          // is a block with a flow of its own, so the outer cell spaces the course and the
+          // cards as it spaces two cards.
           <Page.Cell area="course">
             <Page.Cell data-live-region="course">
               <MatchCourseCards data={page} />
             </Page.Cell>
-            <RoundResults matches={round.matches} note={round.note} title={`Speelronde ${round.round}`} />
+            {round === undefined ? null : (
+              <RoundResults matches={round.matches} note={round.note} title={`Speelronde ${round.round}`} />
+            )}
+            {storiesCard}
           </Page.Cell>
         )}
         <Page.Cell area="neighbours">

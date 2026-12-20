@@ -1,0 +1,58 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+
+import { MatchStoriesCard } from './MatchStoriesCard'
+import { withoutIcons } from './without-icons'
+
+// The card "Van de tribune" on the page of a match (#2232).
+
+const stories = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: index + 1,
+    screenName: `Testfan ${index + 1}`,
+    submittedAt: new Date('2026-12-20T10:00:00Z'),
+    text: `Verhaal ${index + 1}.`,
+  }))
+
+const show = (count: number) =>
+  withoutIcons(
+    renderToStaticMarkup(<MatchStoriesCard season="2026-27" slug="2026-12-19-fc-twente" stories={stories(count)} />),
+  )
+
+const all = 'href="/wedstrijden/2026-27/2026-12-19-fc-twente/tribune"'
+const write = 'href="/fans/tribune/wedstrijden/2026-27/2026-12-19-fc-twente"'
+
+describe('the card Van de tribune', () => {
+  it('says there are no stories and invites to write the first, without the removal line', () => {
+    const html = show(0)
+
+    expect(html).toContain('Van de tribune')
+    expect(html).toContain('Nog geen verhalen bij deze wedstrijd.')
+    expect(html).toContain('Schrijf het')
+    expect(html).toContain(write)
+    expect(html).not.toContain(all)
+    expect(html).not.toContain('weghalen')
+  })
+
+  it('shows three or fewer as quotes, with the name as plain text and no link to all', () => {
+    const html = show(3)
+
+    expect(html.match(/<blockquote/g)).toHaveLength(3)
+    expect(html).toContain('Testfan 1 · 20 december 2026')
+    expect(html).not.toMatch(/<a[^>]*>[^<]*Testfan/)
+    expect(html).not.toContain(all)
+    expect(html).toContain('Schrijf zelf een')
+    expect(html).toContain(write)
+    expect(html).toContain('href="/contact?onderwerp=verwijderen"')
+  })
+
+  it('shows the first three of more, and a link to all with their number', () => {
+    const html = show(7)
+
+    expect(html.match(/<blockquote/g)).toHaveLength(3)
+    expect(html).toContain('Verhaal 3.')
+    expect(html).not.toContain('Verhaal 4.')
+    expect(html).toContain('Alle 7')
+    expect(html).toContain(all)
+  })
+})
