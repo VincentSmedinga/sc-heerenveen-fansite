@@ -23,6 +23,9 @@
     /* The height of a field, which the number of the row and the button are as high as. */
     --hf-input-table-control: var(--hf-size-control);
 
+    /* The room of the number of a row on one line, where the second line starts after it. */
+    --hf-input-table-number: 1.5rem;
+
     container: hf-input-table / inline-size;
     display: grid;
     gap: var(--hf-space-m);
@@ -259,7 +262,7 @@
 
   .hf-input-table-one-line-short tbody th {
     align-self: flex-end;
-    flex: 0 0 1.5rem;
+    flex: 0 0 var(--hf-input-table-number);
   }
 
   .hf-input-table-one-line-short .hf-input-table-narrow {
@@ -311,7 +314,7 @@
     /* The number, the columns and the buttons are as wide in every row as above the rows. */
     .hf-input-table-one-line-short :is(tbody th, .hf-input-table-names-number) {
       align-self: flex-end;
-      flex: 0 0 1.5rem;
+      flex: 0 0 var(--hf-input-table-number);
     }
 
     .hf-input-table-one-line-short :is(td.hf-input-table-action, .hf-input-table-names-action) {
@@ -372,7 +375,7 @@
       flex-wrap: wrap;
       gap: var(--hf-space-s);
       order: 1;
-      padding-inline-start: calc(1.5rem + var(--hf-space-s));
+      padding-inline-start: calc(var(--hf-input-table-number) + var(--hf-space-s));
     }
 
     .hf-input-table-one-line-short .hf-input-table-shared-line:not(:has(> :not([hidden]))) {
@@ -451,7 +454,7 @@
     /* The number, the columns and the buttons are as wide in every row as above the rows. */
     .hf-input-table-one-line-long :is(tbody th, .hf-input-table-names-number) {
       align-self: flex-end;
-      flex: 0 0 1.5rem;
+      flex: 0 0 var(--hf-input-table-number);
     }
 
     .hf-input-table-one-line-long :is(td.hf-input-table-action, .hf-input-table-names-action) {
@@ -512,7 +515,7 @@
       flex-wrap: wrap;
       gap: var(--hf-space-s);
       order: 1;
-      padding-inline-start: calc(1.5rem + var(--hf-space-s));
+      padding-inline-start: calc(var(--hf-input-table-number) + var(--hf-space-s));
     }
 
     .hf-input-table-one-line-long .hf-input-table-shared-line:not(:has(> :not([hidden]))) {
