@@ -12196,3 +12196,5 @@
     Staat er nog een formulier van die wedstrijd open, dan volgt het venster dat weer.
   - **De koppen:** het venster heeft de kop "Voorbeeld — Zo ziet de pagina eruit" als `h1`, met daaronder een verborgen kop met de clubs.
     Zo volgen de koppen van de kaarten in het voorbeeld zonder een niveau over te slaan.
+  - **De kop en de menu's:** het venster houdt de kop, het menu en de voet van de site en de balk van Beheer, net als de andere voorbeeldpagina's in Beheer.
+    Het formulier en de regel met Opslaan staan er niet in.
