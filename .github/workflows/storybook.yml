@@ -1,8 +1,9 @@
 # Builds Storybook and the MCP server of the design system on every pull request, and puts both on
 # https://ds.heerenveen.org from main, over SSH like acceptance.yml does: the static files in the document root, and the
 # server as a small Node.js app next to it that answers https://ds.heerenveen.org/mcp/. A push to main only starts this
-# workflow when it changes something they are made of (the paths below), so a merge that only touches apps/site or docs/
-# deploys nothing. docs/designsysteem-publiceren.md says what the owner sets up on the host and in GitHub. Until the
+# workflow when it changes something they are made of or scripts/retry.sh, which the copies use (the paths below), so a
+# merge that only touches apps/site or docs/ deploys nothing.
+# docs/designsysteem-publiceren.md says what the owner sets up on the host and in GitHub. Until the
 # secrets are there, the build still runs and the copy is skipped with a notice.
 
 name: Storybook
