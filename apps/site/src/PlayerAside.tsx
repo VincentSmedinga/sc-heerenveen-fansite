@@ -43,7 +43,10 @@ export function PlayerAside({
   const facts = [firstGoal, assistGiver, europe].some((fact) => fact !== undefined)
 
   return (
-    <Page.Section area="side" aria-label="Meer cijfers over deze speler">
+    <Page.Section
+      area="side"
+      aria-label={stories ? 'Meer cijfers en verhalen over deze speler' : 'Meer cijfers over deze speler'}
+    >
       {competitions === undefined ? null : (
         <Card aria-labelledby={playerAsideIds.competitions} surface="soft">
           <Heading id={playerAsideIds.competitions} level={2}>
