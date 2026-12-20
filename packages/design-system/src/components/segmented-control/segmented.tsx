@@ -15,6 +15,9 @@ import { type ReactNode, type RefObject, useLayoutEffect } from 'react'
  * and on a page that was rendered on the server, the chosen option draws the thumb itself, in
  * the same place, so nothing is wrong before the script runs. A value that is none of the
  * options leaves the thumb out.
+ *
+ * A new choice slides. A new width of the place, as after turning a phone, makes the thumb jump
+ * (`data-jump`): on its way from the old place it would stick out and make the page scroll.
  */
 export const useSegmentedThumb = (group: RefObject<HTMLDivElement | null>, value: string) => {
   useLayoutEffect(() => {
@@ -24,7 +27,14 @@ export const useSegmentedThumb = (group: RefObject<HTMLDivElement | null>, value
       return
     }
 
+    let width: number | undefined
+
     const place = () => {
+      const next = element.parentElement?.clientWidth
+
+      element.toggleAttribute('data-jump', width !== undefined && width !== next)
+      width = next
+
       // Side by side first, and under each other only when an option went onto a new line.
       element.removeAttribute('data-stacked')
 

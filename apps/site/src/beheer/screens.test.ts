@@ -14,7 +14,7 @@ describe('the screens of the admin', () => {
   })
 
   const work = ['Beheer', 'Berichten', 'Artikelen', 'Fantest', 'Wedstrijden', 'Spelers', 'Stadions', 'Clubs', 'Bezoek']
-  const withSupporters = [...work, 'Fans']
+  const withSupporters = [...work, 'Fans', 'Van de tribune']
 
   it('shows an editor every screen but the accounts', () => {
     expect(screensFor('editor').map(({ label }) => label)).toEqual([...withSupporters, 'Mijn account'])

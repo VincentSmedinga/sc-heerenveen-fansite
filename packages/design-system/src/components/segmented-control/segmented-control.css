@@ -75,6 +75,10 @@
       display: block;
     }
 
+    &[data-jump]::before {
+      transition: none;
+    }
+
     &::before,
     > :is(button, a)::before {
       background-color: var(--hf-colour-background-thumb);

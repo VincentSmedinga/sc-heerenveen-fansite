@@ -496,6 +496,11 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/supporters/{supporter}', status: 200 },
   { admin: 'author', path: '/beheer/supporters', status: 404 },
   { admin: 'author', path: '/beheer/supporters/{supporter}', status: 404 },
+  // The stories of fans (issue 2231) are for the owner and the editors.
+  { admin: 'owner', path: '/beheer/tribune', status: 200 },
+  { admin: 'editor', path: '/beheer/tribune?toon=op-de-site', status: 200 },
+  { admin: 'editor', path: '/beheer/tribune?toon=niet-geplaatst&melding=weg', status: 200 },
+  { admin: 'author', path: '/beheer/tribune', status: 404 },
   // The accounts are for the owner (issue 1156): the list, the form for a new one and the form
   // of an account. An editor and an author get "niet gevonden". Mijn account is for every role.
   { admin: 'owner', path: '/beheer/accounts', status: 200 },

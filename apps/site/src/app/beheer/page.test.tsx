@@ -9,6 +9,7 @@ import AdminPage, { metadata as adminMetadata } from './page'
 
 const {
   countClubsWithoutCountry,
+  countFanStories,
   countHeldChanges,
   countReportsToCheck,
   countWaitingDifferences,
@@ -24,6 +25,7 @@ const {
   sessionToken,
 } = vi.hoisted(() => ({
   countClubsWithoutCountry: vi.fn(),
+  countFanStories: vi.fn(),
   countHeldChanges: vi.fn(),
   countReportsToCheck: vi.fn(),
   countWaitingDifferences: vi.fn(),
@@ -44,6 +46,7 @@ vi.mock('#src/beheer/club-country', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   countClubsWithoutCountry,
 }))
+vi.mock('#src/beheer/fan-stories', () => ({ countFanStories }))
 vi.mock('#src/beheer/match-entries', () => ({
   countHeldChanges,
   countWaitingDifferences,
@@ -69,6 +72,8 @@ vi.mock('next/navigation', () => ({
 beforeEach(() => {
   countClubsWithoutCountry.mockReset()
   countClubsWithoutCountry.mockResolvedValue({ europe: 0, total: 0 })
+  countFanStories.mockReset()
+  countFanStories.mockResolvedValue({ wachtend: 0 })
   countHeldChanges.mockReset()
   countHeldChanges.mockResolvedValue({ seasons: [], total: 0 })
   countReportsToCheck.mockReset()
@@ -151,6 +156,7 @@ describe('the admin', () => {
       '<a class="hf-tile-link" href="/beheer/clubs">Clubs</a>',
       '<a class="hf-tile-link" href="/beheer/bezoek">Bezoek</a>',
       '<a class="hf-tile-link" href="/beheer/supporters">Fans</a>',
+      '<a class="hf-tile-link" href="/beheer/tribune">Van de tribune</a>',
       '<a class="hf-tile-link" href="/beheer/mijn-account">Mijn account</a>',
     ])
     expect(html).toContain('Vul wedstrijden in of verbeter ze.')
@@ -213,6 +219,20 @@ describe('the admin', () => {
     expect(html).not.toContain('<aside')
     expect(html.indexOf('Te doen')).toBeLessThan(html.indexOf('Schermen van het beheer'))
     expect(html).toContain('&quot;main todo&quot;')
+  })
+
+  it('tells an editor how many stories of fans wait, and nobody else', async () => {
+    requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
+    countFanStories.mockResolvedValue({ wachtend: 1 })
+    expect(renderToStaticMarkup(await AdminPage())).toContain('1 verhaal van de tribune wacht')
+
+    countFanStories.mockResolvedValue({ wachtend: 3 })
+    expect(renderToStaticMarkup(await AdminPage())).toContain(
+      '<a href="/beheer/tribune">3 verhalen van de tribune wachten</a>',
+    )
+
+    requireRole.mockResolvedValue({ email: 'sanne@example.org', role: 'author', userId: 2 })
+    expect(renderToStaticMarkup(await AdminPage())).not.toContain('tribune')
   })
 
   it('tells an editor how many differences with Wikipedia wait for a decision, and nobody else', async () => {

@@ -45,6 +45,7 @@ describe('the bar of the admin', () => {
       ['/beheer/clubs', 'Clubs'],
       ['/beheer/bezoek', 'Bezoek'],
       ['/beheer/supporters', 'Fans'],
+      ['/beheer/tribune', 'Van de tribune'],
       ['/beheer/accounts', 'Accounts'],
       ['/beheer/mijn-account', 'Mijn account (Sanne)'],
     ])

@@ -1594,6 +1594,19 @@ Een bericht staat op de site als het niet verborgen is en `relevant` of goedgeke
 
 Lokaal zie je de pagina na `pnpm run import` (of met `pnpm --filter site test-data`) en een login, zoals hierboven.
 
+### Van de tribune
+
+`/beheer/tribune` (`src/app/beheer/tribune`) is voor de eigenaar en de redacteur: daar beoordelen ze de verhalen van fans (#2231).
+De drie delen staan in het adres (`?toon=op-de-site` en `?toon=niet-geplaatst`, zonder `toon` wat wacht).
+
+- `src/beheer/fan-stories.ts` leest en beslist: `approveStory`, `rejectStory` en `removeStory` in `actions.ts` roepen `decideStory` aan.
+- De redactie kan de tekst niet wijzigen.
+- Elke knop krijgt een hash van de tekst mee.
+  Heeft de fan de tekst intussen gewijzigd, dan gebeurt er niets en zegt de rij dat.
+- Elk besluit schrijft in dezelfde transactie `story.approve`, `story.reject` of `story.remove` in het logboek, met het nummer van het verhaal en niets van de tekst of de fan.
+  Uit die regels leest het scherm ook wie het wanneer besliste.
+- Verhalen van een geblokkeerd account staan niet in de wachtrij en tellen niet mee in Te doen.
+
 ### De Fantest van de redactie
 
 `/beheer/fantest` (`src/app/beheer/fantest`) is voor elke rol: de redactie schrijft er de quiz van een maand (#1481).

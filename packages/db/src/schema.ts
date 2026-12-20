@@ -713,6 +713,9 @@ export const auditActions = [
   'quote.add',
   'quote.remove',
   'forum-thread.set',
+  'story.approve',
+  'story.reject',
+  'story.remove',
 ] as const
 
 export type AuditAction = (typeof auditActions)[number]
@@ -729,7 +732,8 @@ export const auditDetailMaxLength = 1000
  * keeps it so. It keeps who (the id of the account, not the address), when (UTC), what, which
  * item, article, match or club and the reason. `item_id` is the number of an item for an
  * `item.` action, of an article for an `article.` action, of a match for a `match.` action and
- * of a club for a `stadium.` or `club-name.` action: the action says which. It has no foreign
+ * of a club for a `stadium.` or `club-name.` action, of a fan's story for a `story.` action:
+ * the action says which. It has no foreign
  * key, so the row stays when an item is deleted. `reason` is empty for an action that has
  * none, such as showing an item again. `detail` says what changed, for the actions that change
  * values: the part of a match and the values before and after, or for a `stadium.` or
