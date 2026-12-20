@@ -3,7 +3,6 @@ import type { SearchableMatch } from '@fansite/db/match-search'
 import { countryName as nameOfCountry } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
-import { textSortName } from './player-name'
 import { parseSearch } from './search'
 
 /**
@@ -132,7 +131,7 @@ export type Filters = {
   page: number
   /** Only the matches that a shoot-out decided. */
   penalties: boolean
-  /** The referee, as the name is stored (`?scheidsrechter=`), or none. */
+  /** The referee, by the name from `referees` (`?scheidsrechter=`), or none. */
   referee?: string | undefined
   /** What was written for a goalscorer, when it meets the limits. */
   scorer?: undefined | { text: string; words: string[] }
@@ -157,7 +156,7 @@ export type SearchWorld = {
   clubs: readonly { name: string; slug: string }[]
   /** The countries of the clubs we played, as codes. */
   countries: readonly string[]
-  /** The referees we know, as their names are stored, by last name. */
+  /** The referees we know, by the name from `referees`, by family name. */
   referees: readonly string[]
   /** Every season with a match, oldest first. */
   seasons: readonly string[]
@@ -417,13 +416,21 @@ export const countriesOf = (all: readonly SearchableMatch[]): string[] => [
   ...new Set(all.flatMap((match) => (match.clubCountry === null ? [] : [match.clubCountry]))),
 ]
 
-/** The referees as they are stored, by last name as on the card Scheidsrechters. */
-export const refereeNamesOf = (all: readonly SearchableMatch[]): string[] =>
-  [...new Set(all.flatMap((match) => (match.referee === null ? [] : [match.referee])))].toSorted(byLastName)
+/**
+ * What puts the referees of these matches in order: the family name without its prefix, then
+ * the whole name, as on the card Scheidsrechters.
+ */
+function byRefereeName(all: readonly SearchableMatch[]) {
+  const families = new Map(all.map((match) => [match.referee, match.refereeFamilyName]))
+  const family = (name: string) => families.get(name) ?? name
 
-/** Names by their last word, then by the whole name, as `textSortName` puts a referee. */
-const byLastName = (first: string, second: string) =>
-  textSortName(first).localeCompare(textSortName(second), 'nl') || first.localeCompare(second, 'nl')
+  return (first: string, second: string) =>
+    family(first).localeCompare(family(second), 'nl') || first.localeCompare(second, 'nl')
+}
+
+/** The referees we know, by family name. */
+export const refereeNamesOf = (all: readonly SearchableMatch[]): string[] =>
+  [...new Set(all.flatMap((match) => (match.referee === null ? [] : [match.referee])))].toSorted(byRefereeName(all))
 
 /** The clubs with the count of the matches against each, other choices as they are. */
 export function countClubs(all: readonly SearchableMatch[], filters: Filters, scorer: ScorerMatches) {
@@ -481,12 +488,13 @@ export function countGroup<T extends CountedGroup>(
 }
 
 /**
- * The referees with the count of the matches under each, other choices as they are, by last
- * name. A match without a known referee is in no count. Two spellings of one name are two
- * referees, as the card Scheidsrechters counts them.
+ * The referees with the count of the matches under each, other choices as they are, by family
+ * name. A match without a known referee is in no count. Referees are told apart by their full
+ * name, as the card Scheidsrechters counts them.
  */
 export function countReferees(all: readonly SearchableMatch[], filters: Filters, scorer: ScorerMatches) {
   const counts = new Map<string, number>()
+  const order = byRefereeName(all)
 
   for (const match of findMatches(all, { ...filters, referee: undefined }, scorer)) {
     if (match.referee !== null) {
@@ -496,7 +504,7 @@ export function countReferees(all: readonly SearchableMatch[], filters: Filters,
 
   return [...counts]
     .map(([name, count]) => ({ count, name }))
-    .toSorted((first, second) => byLastName(first.name, second.name))
+    .toSorted((first, second) => order(first.name, second.name))
 }
 
 /** The seasons of the matches, oldest first. */
@@ -858,7 +866,7 @@ export function viewOf(
       filters.referee === undefined || referees.some((referee) => referee.name === filters.referee)
         ? referees
         : [...referees, { count: 0, name: filters.referee }].toSorted((first, second) =>
-            byLastName(first.name, second.name),
+            byRefereeName(all)(first.name, second.name),
           ),
     relaxed: chosen && found.length === 0 ? relaxedChoices(all, filters, scorer, world) : [],
     result,

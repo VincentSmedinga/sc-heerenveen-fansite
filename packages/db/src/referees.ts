@@ -2,12 +2,22 @@
 // and points with `referee_id` to the referee that text means. Every write that can change the
 // text links the match again, and a step after the migrations links the matches that were
 // already there.
-import { isNamePrefix, splitStoredName } from '@fansite/shared/player-name'
+import { capitaliseName, isNamePrefix, splitStoredName } from '@fansite/shared/player-name'
 import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
 
 import { matches, referees, refereeSpellings } from './schema.ts'
+
+/**
+ * The columns a list of matches selects for the referee of a match, with a left join of
+ * `referees` on `matches.referee_id`. `withRefereeName` makes the name of them.
+ */
+export const refereeNameColumns = {
+  refereeFamilyName: referees.familyName,
+  refereeFamilyNamePrefix: referees.familyNamePrefix,
+  refereeGivenName: referees.givenName,
+}
 
 /** What a text of a source says about a referee. */
 export type ParsedReferee = {
@@ -17,6 +27,31 @@ export type ParsedReferee = {
   name: string
   /** Who took over, when the text says so in brackets. */
   substitute: null | { minute: string; name: string }
+}
+
+type RefereeNameColumns = {
+  refereeFamilyName: null | string
+  refereeFamilyNamePrefix: null | string
+  refereeGivenName: null | string
+}
+
+/**
+ * The row with `referee`, the name of the referee as the site shows it, in place of its parts
+ * (#2241). `refereeFamilyName` stays, without the prefix, to put names in order. Both are null
+ * for a match without a referee, whatever text its source has.
+ */
+export function withRefereeName<T extends RefereeNameColumns>({
+  refereeFamilyName,
+  refereeFamilyNamePrefix,
+  refereeGivenName,
+  ...row
+}: T) {
+  const name = [refereeGivenName, refereeFamilyNamePrefix, refereeFamilyName]
+    .map((part) => part?.trim() ?? '')
+    .filter((part) => part !== '')
+    .join(' ')
+
+  return { ...row, referee: name === '' ? null : capitaliseName(name), refereeFamilyName }
 }
 
 /**

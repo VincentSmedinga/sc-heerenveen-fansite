@@ -14,6 +14,7 @@ import {
   parseReferee,
   splitRefereeName,
   substituteNote,
+  withRefereeName,
 } from './referees.ts'
 import { adminUsers, matchEdits, matches, referees, refereeSpellings } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
@@ -116,6 +117,18 @@ describe('splitRefereeName', () => {
     ['Proefman', null, null, 'Proefman'],
   ])('splits %s as the site splits a name', (name, givenName, familyNamePrefix, familyName) => {
     expect(splitRefereeName(name)).toEqual({ familyName, familyNamePrefix, givenName })
+  })
+})
+
+describe('withRefereeName', () => {
+  it.each([
+    [['Jan', 'van der', 'Proef'], 'Jan van der Proef'],
+    [[null, 'van', 'Proef'], 'Van Proef'],
+    [[null, null, null], null],
+  ])('makes a name of %j', ([refereeGivenName, refereeFamilyNamePrefix, refereeFamilyName], referee) => {
+    const parts = { refereeFamilyName, refereeFamilyNamePrefix, refereeGivenName }
+
+    expect(withRefereeName({ id: 1, ...parts })).toEqual({ id: 1, referee, refereeFamilyName })
   })
 })
 

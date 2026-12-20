@@ -23,7 +23,7 @@ export type MatchLink = { count: number; href: string }
 export type MatchLinks = {
   /** The matches without a goal against. */
   cleanSheets: () => MatchLink | undefined
-  /** The matches under a referee, as his name is stored. */
+  /** The matches under a referee, by the name the site shows. */
   referee: (name: string) => MatchLink | undefined
   /** The matches that ended with exactly this score, our goals first. */
   score: (ours: number, theirs: number) => MatchLink | undefined

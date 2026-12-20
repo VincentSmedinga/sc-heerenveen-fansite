@@ -53,6 +53,7 @@ const played = (goals: Goal[], options: Partial<PublicMatch> = {}): PublicMatch 
   penaltiesAgainst: null,
   penaltiesFor: null,
   referee: null,
+  refereeFamilyName: null,
   round: 'Speelronde 1',
   stadium: null,
   status: 'played',
