@@ -108,6 +108,35 @@ export const pitchShownName = (name: MatchPlayerName, lead: string | undefined, 
 }
 
 /**
+ * His goals by kind, his own goals apart from the others, in the order in which each kind came
+ * first.
+ */
+const goalGroups = (goals: readonly PitchPlayerGoal[]) =>
+  [false, true]
+    .map((own) => goals.filter((goal) => (goal.ownGoal === true) === own))
+    .filter((group) => group.length > 0)
+    .sort((first, second) => goals.indexOf(first[0]!) - goals.indexOf(second[0]!))
+
+/** One goal as `doelpunt 12’`, more as `3 doelpunten: 18’, 29’ en 34’`. */
+const goalWords = (group: readonly PitchPlayerGoal[]) => {
+  const word = group[0]?.ownGoal === true ? 'eigen doelpunt' : 'doelpunt'
+
+  if (group.length === 1) {
+    return withMinute(word, group[0]!.minute, group[0]!.stoppageMinutes)
+  }
+
+  const count = `${group.length} ${word}en`
+  const minutes = group.map((goal) => pitchMinute(goal.minute, goal.stoppageMinutes)).filter((minute) => minute !== '')
+  const last = minutes.pop()
+
+  if (last === undefined) {
+    return count
+  }
+
+  return `${count}: ${minutes.length === 0 ? last : `${minutes.join(', ')} en ${last}`}`
+}
+
+/**
  * The sentence a screen reader hears for a player, such as "Bram Visser, rugnummer 1,
  * aanvoerder, doelpunt 12', gele kaart 27', eruit 62', 90 minuten". Every mark on the pitch has
  * a word in it, so no mark is the only sign. A player without a shirt number has his name and
@@ -124,9 +153,7 @@ export function pitchPlayerSentence(player: PitchPlayerData): string {
     parts.push('aanvoerder')
   }
 
-  for (const goal of player.goals ?? []) {
-    parts.push(withMinute(goal.ownGoal === true ? 'eigen doelpunt' : 'doelpunt', goal.minute, goal.stoppageMinutes))
-  }
+  parts.push(...goalGroups(player.goals ?? []).map(goalWords))
 
   if (player.card !== undefined) {
     parts.push(withMinute(cardWords[player.card.kind], player.card.minute, player.card.stoppageMinutes))
@@ -153,14 +180,25 @@ export function pitchRingArc(player: PitchPlayerData, extraTime: boolean) {
   return { length: (played / length) * 360, start: (from / length) * 360 }
 }
 
-/** The kind of the mark for his goals: red only when every goal was against his own team. */
-const goalKind = (goals: readonly PitchPlayerGoal[]): MatchIconName =>
-  goals.every((goal) => goal.ownGoal === true) ? 'ownGoal' : 'goal'
+/** The mark for one kind of goals: the ball, with the number beside it from two goals on. */
+const GoalMark = ({ group }: { group: readonly PitchPlayerGoal[] }) => (
+  <span
+    className={classNames(
+      'hf-pitch-player-mark hf-pitch-player-mark-goal',
+      group.length > 1 && 'hf-pitch-player-mark-count',
+    )}
+  >
+    <MatchIcon name={group[0]?.ownGoal === true ? 'ownGoal' : 'goal'} />
+    {group.length > 1 ? group.length : null}
+  </span>
+)
 
 /**
  * A player on the pitch: a round disc with the shirt number, a ring round it that shows the
  * minutes he played (an arc that starts at the minute he came on, with a gap between disc and
- * ring), marks for a goal (top right, red when every goal was an own goal), the heaviest card
+ * ring), a mark for his goals (top right, with their number from two on; own goals have a red
+ * ball and their own mark, and a player with both kinds has the two marks side by side above
+ * the disc), the heaviest card
  * (top left), being substituted (bottom right) and the captain (an "A", bottom left), and his
  * surname in small letters under it. A long surname runs over as many lines as it needs, with
  * hyphens, and is never cut off. It is a list item with one sentence for a screen reader
@@ -197,21 +235,31 @@ export const PitchPlayer = ({
   }
   const arc = pitchRingArc(player, extraTime)
   const shownName = pitchShownName(name, lead, shortName)
+  const marks = goalGroups(goals ?? [])
 
   return (
     <li
       {...props}
-      className={classNames('hf-pitch-player', ours ? 'hf-pitch-player-ours' : 'hf-pitch-player-theirs', className)}
+      className={classNames(
+        'hf-pitch-player',
+        ours ? 'hf-pitch-player-ours' : 'hf-pitch-player-theirs',
+        marks.length > 1 && 'hf-pitch-player-both-goals',
+        className,
+      )}
       style={style}
     >
       <span className="hf-visually-hidden">{pitchPlayerSentence(player)}</span>
       <span aria-hidden="true" className="hf-pitch-player-drawing">
         <PlayerDisc arc={arc} colour={colour} ours={ours} shirtNumber={shirtNumber}>
-          {goals !== undefined && goals.length > 0 ? (
-            <span className="hf-pitch-player-mark hf-pitch-player-mark-goal">
-              <MatchIcon name={goalKind(goals)} />
+          {marks.length > 1 ? (
+            <span className="hf-pitch-player-goals">
+              {marks.map((group) => (
+                <GoalMark group={group} key={String(group[0]?.ownGoal === true)} />
+              ))}
             </span>
-          ) : null}
+          ) : (
+            marks.map((group) => <GoalMark group={group} key="goals" />)
+          )}
           {card === undefined ? null : (
             <span className="hf-pitch-player-mark hf-pitch-player-mark-card">
               <MatchIcon name={cardIcons[card.kind]} />

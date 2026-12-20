@@ -23,6 +23,25 @@ const arcOf = (container: HTMLElement) => {
 }
 
 describe('pitchPlayerSentence', () => {
+  it('counts the goals from two on, with the known minutes', () => {
+    const say = (goals: PitchPlayerData['goals']) => pitchPlayerSentence({ ...visser, goals })
+
+    expect(say([{ minute: 18 }, { minute: 29 }, { minute: 34 }])).toContain(
+      'aanvoerder, 3 doelpunten: 18’, 29’ en 34’, gele kaart',
+    )
+    expect(
+      say([
+        { minute: 18, ownGoal: true },
+        { minute: 29, ownGoal: true },
+      ]),
+    ).toContain('2 eigen doelpunten: 18’ en 29’,')
+    expect(say([{ minute: null }, { minute: 90, stoppageMinutes: 2 }])).toContain('2 doelpunten: 90+2’,')
+    expect(say([{ minute: null }, { minute: null }])).toContain('aanvoerder, 2 doelpunten, gele kaart')
+    expect(say([{ minute: 5, ownGoal: true }, { minute: 50 }, { minute: 60 }])).toContain(
+      'eigen doelpunt 5’, 2 doelpunten: 50’ en 60’,',
+    )
+  })
+
   it('says every mark in words, in the order of the match', () => {
     expect(pitchPlayerSentence(visser)).toBe(
       'Bram Visser, rugnummer 1, aanvoerder, doelpunt 12’, gele kaart 27’, eruit 62’, 62 minuten',
@@ -180,20 +199,59 @@ describe('PitchPlayer', () => {
     expect(container.querySelector('.hf-pitch-player-off')).toBeNull()
   })
 
-  it('makes the goal mark red only when every goal was an own goal', () => {
-    const own = render(
+  it('shows the number beside the ball from two goals on, and none for one', () => {
+    const one = render(
       <ol>
-        <PitchPlayer {...visser} goals={[{ minute: 5, ownGoal: true }]} ours />
+        <PitchPlayer {...visser} ours />
       </ol>,
     )
-    const mixed = render(
+    const three = render(
       <ol>
-        <PitchPlayer {...visser} goals={[{ minute: 5, ownGoal: true }, { minute: 50 }]} ours />
+        <PitchPlayer {...visser} goals={[{ minute: 18 }, { minute: null }, { minute: 34 }]} ours />
       </ol>,
     )
+    const single = one.container.querySelector('.hf-pitch-player-mark-goal')
 
-    expect(own.container.querySelector('.hf-pitch-player-mark-goal .hf-match-icon-own')).not.toBeNull()
-    expect(mixed.container.querySelector('.hf-pitch-player-mark-goal .hf-match-icon-own')).toBeNull()
+    expect(single?.textContent).toBe('')
+    expect(single?.classList.contains('hf-pitch-player-mark-count')).toBe(false)
+    expect(three.container.querySelectorAll('.hf-pitch-player-mark-goal')).toHaveLength(1)
+    expect(three.container.querySelector('.hf-pitch-player-mark-count')?.textContent).toBe('3')
+    expect(three.container.querySelector('.hf-pitch-player-goals')).toBeNull()
+  })
+
+  it('gives goals and own goals each a mark with a ball and a number of their own', () => {
+    const { container } = render(
+      <ol>
+        <PitchPlayer {...visser} goals={[{ minute: 5, ownGoal: true }, { minute: 50 }, { minute: 60 }]} ours />
+      </ol>,
+    )
+    const marks = container.querySelectorAll('.hf-pitch-player-goals > .hf-pitch-player-mark-goal')
+
+    expect(marks).toHaveLength(2)
+    expect(marks[0]?.textContent).toBe('')
+    expect(marks[0]?.querySelector('.hf-match-icon-own')).not.toBeNull()
+    expect(marks[1]?.textContent).toBe('2')
+    expect(marks[1]?.querySelector('.hf-match-icon-own')).toBeNull()
+    expect(container.querySelector('li')?.classList.contains('hf-pitch-player-both-goals')).toBe(true)
+  })
+
+  it('keeps the ball of an own goal for a player with only own goals', () => {
+    const { container } = render(
+      <ol>
+        <PitchPlayer
+          {...visser}
+          goals={[
+            { minute: 5, ownGoal: true },
+            { minute: 50, ownGoal: true },
+          ]}
+          ours
+        />
+      </ol>,
+    )
+    const mark = container.querySelector('.hf-pitch-player-mark-goal')
+
+    expect(mark?.querySelector('.hf-match-icon-own')).not.toBeNull()
+    expect(mark?.textContent).toBe('2')
   })
 
   it('shows the heaviest card he got', () => {

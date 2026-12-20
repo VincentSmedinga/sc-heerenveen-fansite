@@ -1,8 +1,9 @@
 /*
  * A player on the pitch: a round disc with the shirt number, a ring round it for the minutes he
- * played, marks in the corners of the disc and the surname under it. All of it is drawing,
- * hidden from a screen reader (aria-hidden), which hears one sentence instead. The size of the
- * disc (--hf-pitch-dot) is set by the pitch; alone, a player has a size of its own.
+ * played, marks in the corners of the disc and the surname under it. With goals and own goals
+ * their two marks stand above the disc instead. All of it is drawing, hidden from a screen
+ * reader (aria-hidden), which hears one sentence instead. The size of the disc (--hf-pitch-dot)
+ * is set by the pitch; alone, a player has a size of its own.
  */
 
 @layer hf.components {
@@ -25,7 +26,10 @@
     max-inline-size: 100%;
   }
 
-  /* The disc and its ring are one square; the marks sit on its corners. */
+  /*
+   * The disc and its ring are one square; the marks sit on its corners, or above it for goals
+   * and own goals together.
+   */
   .hf-pitch-player-disc {
     --hf-pitch-gap: 0.125rem;
     --hf-pitch-ring: 0.1875rem;
@@ -139,6 +143,43 @@
   .hf-pitch-player-mark-goal {
     inset-block-start: -0.3rem;
     inset-inline-end: -0.4rem;
+  }
+
+  /*
+   * From two goals on the number stands beside the ball, and the mark is a lying, rounded
+   * field. It keeps the right edge of the single ball and grows towards the middle of the disc,
+   * short of the card on the other corner.
+   */
+  .hf-pitch-player-mark-count {
+    border-radius: 0.5rem;
+    color: var(--hf-colour-text-default);
+    display: flex;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-strong-font-weight);
+    inline-size: auto;
+    padding-inline-end: 0.125rem;
+  }
+
+  /*
+   * With goals and own goals the two marks don't fit between the card and the player beside
+   * him, so they stand side by side above the disc. Every player of the team gets the same room,
+   * so the discs of a row stay on one line.
+   */
+  .hf-pitch-player-goals {
+    display: flex;
+    gap: 0.125rem;
+    inset-block-end: calc(100% + 0.375rem);
+    inset-inline: -100%;
+    justify-content: center;
+    position: absolute;
+  }
+
+  .hf-pitch-player-goals > .hf-pitch-player-mark {
+    position: static;
+  }
+
+  :has(> .hf-pitch-player-both-goals) > .hf-pitch-player > .hf-pitch-player-drawing {
+    padding-block-start: calc(var(--hf-space-m) + 0.125rem);
   }
 
   .hf-pitch-player-mark-card {
