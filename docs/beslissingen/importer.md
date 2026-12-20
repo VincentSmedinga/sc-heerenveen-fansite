@@ -1434,6 +1434,7 @@
 - **Later:** zie _De doelpunten van een wedstrijd met een verslag bewerk je alleen in het verslag_ in `site.md` (7 november 2026): een verslag van #829 zet ook `goals_edited`, en de import houdt dan de doelpunten met hun spelers (`appearance_id`) vast.
 - **Later:** zie _Een vierde deel in `match_edits` voor de gegevens van een wedstrijd_ (9 november 2026): de tabel markeert sinds #969 ook de toeschouwers, de scheidsrechter, het stadion en de opmerking.
 - **Later:** zie _Een naam die Wikipedia alleen korter of voller schrijft, is geen afwijking_: een doelpunt met zo'n naam is geen ander doelpunt, en ook niet "hetzelfde".
+- **Later:** zie _Een doelpunt houdt de gegevens van zijn scorer als alleen de tijd of de strafschop verandert_ in `site.md` (20 december 2026, #2236).
 
 ## Bij een verschil blijft de invoer staan en schrijft de import het op
 
@@ -2312,6 +2313,7 @@
   De eerste import vraagt ongeveer 680 titels op, eenmalig.
 - **Alternatieven:** de run laten vallen bij een mislukt verzoek (zoals bij clubs; één storing in Wikipedia stopt dan de import van een seizoen).
   Elke titel elke run opnieuw vragen (kost 680 verzoeken per run).
+- **Later:** zie _Een doelpunt houdt de gegevens van zijn scorer als alleen de tijd of de strafschop verandert_ in `site.md` (20 december 2026, #2236).
 
 ## Twee personen die op elkaar lijken waarschuwen, en voegen we niet zelf samen
 

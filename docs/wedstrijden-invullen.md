@@ -216,7 +216,7 @@ Het verslag heeft een eigen scherm, `/beheer/wedstrijden/<nummer>/verslag`.
 
 Het formulier is één pagina.
 Onder de titel kies je Formulier of Voorbeeld: het voorbeeld is de pagina van de wedstrijd zoals die wordt.
-Met "Voorbeeld in eigen venster (nieuw venster)" zet je het voorbeeld naast het formulier, bijvoorbeeld op een tweede scherm.
+Met "Voorbeeld in nieuw venster" zet je het voorbeeld naast het formulier, bijvoorbeeld op een tweede scherm.
 Dat venster loopt mee terwijl je typt, ook zonder op te slaan.
 Sluit je het formulier, dan toont het venster het opgeslagen verslag.
 De balk met Gegevens, Opstellingen, Doelpunten, Wissels, Kaarten en Strafschoppen brengt je naar dat deel en telt de fouten erin.

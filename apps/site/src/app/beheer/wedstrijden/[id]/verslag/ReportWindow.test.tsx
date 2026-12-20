@@ -102,17 +102,19 @@ const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve
 describe('the link to the preview in a window of its own', () => {
   it('is a real link that opens a new window, and says so', () => {
     const view = render(form())
-    const link = view.getByRole('link', { name: 'Voorbeeld in eigen venster (nieuw venster)' })
+    const link = view.getByRole('link', { name: 'Voorbeeld in nieuw venster' })
 
     expect(link.getAttribute('href')).toBe('/beheer/wedstrijden/7/verslag/voorbeeld')
     expect(link.getAttribute('target')).toBe('_blank')
+    // The icon is decoration: the name says the new window, and says it once.
+    expect(link.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
   })
 
   it('opens a window of its own on a plain click, and leaves the link to do it when that is blocked', () => {
     const own = { focus: vi.fn() } as unknown as Window
     const open = vi.spyOn(window, 'open').mockReturnValueOnce(own).mockReturnValueOnce(null)
     const view = render(form())
-    const link = view.getByRole('link', { name: 'Voorbeeld in eigen venster (nieuw venster)' })
+    const link = view.getByRole('link', { name: 'Voorbeeld in nieuw venster' })
 
     // `fireEvent` says false when the default, following the link, was prevented.
     expect(fireEvent.click(link)).toBe(false)
@@ -129,7 +131,7 @@ describe('the link to the preview in a window of its own', () => {
   })
 
   it('is not there without JavaScript', () => {
-    expect(renderToStaticMarkup(form())).not.toContain('Voorbeeld in eigen venster')
+    expect(renderToStaticMarkup(form())).not.toContain('Voorbeeld in nieuw venster')
   })
 })
 

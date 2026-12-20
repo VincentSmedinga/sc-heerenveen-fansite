@@ -17,8 +17,10 @@
     font-weight: var(--hf-name-font-weight);
   }
 
+  /* The signs wrap too: five of them don't fit on a phone with text at 200%. */
   .hf-mark-row-marks {
     display: inline-flex;
+    flex-wrap: wrap;
     gap: var(--hf-space-s);
   }
 

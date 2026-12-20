@@ -44,8 +44,8 @@ export function ReportWindowLink({ href }: { href: string }) {
 
   return live && choices.preview !== undefined ? (
     <Text style={{ marginInlineStart: 'auto' }}>
-      <Link href={href} onClick={openWindow} rel="noopener" target="_blank">
-        Voorbeeld in eigen venster (nieuw venster)
+      <Link href={href} icon="external-link" onClick={openWindow} rel="noopener" target="_blank">
+        Voorbeeld in nieuw venster
       </Link>
     </Text>
   ) : null

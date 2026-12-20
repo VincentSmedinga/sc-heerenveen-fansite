@@ -422,7 +422,7 @@ export const PhoneAllMarks = meta.story({
     docs: {
       description: {
         story:
-          'Bij elke speler alle merken en hoogstens vijf spelers in een linie: eerst met doelpunten en eigen doelpunten, dan alleen met doelpunten.',
+          'Bij elke speler alle merken. Eerst hoogstens vijf spelers in een linie, met doelpunten en eigen doelpunten en dan alleen met doelpunten; daarna zes en zeven in een linie, voor beide ploegen.',
       },
     },
   },
@@ -439,6 +439,9 @@ export const PhoneAllMarks = meta.story({
         opponent={opponent('4-3-3', allWithGoals(false))}
         ours={ours('5-3-2', allWithGoals(false))}
       />
+      <MatchPitch {...args} opponent={opponent('3-7', allMarks())} ours={ours('6-3-1', allMarks())} />
+      <MatchPitch {...args} opponent={opponent('6-3-1', allMarks())} ours={ours('3-7', allMarks())} />
+      <MatchPitch {...args} opponent={opponent('3-7', allWithGoals(false))} ours={ours('6-3-1', allWithGoals(false))} />
     </div>
   ),
 })

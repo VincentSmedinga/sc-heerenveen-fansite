@@ -662,12 +662,7 @@ function describeChanges(
   return lines.join('; ')
 }
 
-/**
- * Whether a stored goal is the goal of the entry. The form can not give back what the import
- * keeps of a goal: the link of the scorer to his page on Wikipedia, and his name as Wikipedia
- * writes it. So a scorer of ours is the same by his player, and any other scorer by his name in
- * any case.
- */
+/** Whether a stored goal is the goal of the entry: its scorer, its time and its kind. */
 function isSameGoal(
   stored: Pick<
     ReportGoal,
@@ -676,11 +671,26 @@ function isSameGoal(
   entry: EntryGoal,
 ) {
   return (
-    stored.ours === entry.ours &&
+    isSameScorer(stored, entry) &&
     stored.minute === entry.minute &&
     (stored.stoppageMinutes ?? null) === (entry.stoppageMinutes ?? null) &&
+    stored.penalty === entry.penalty
+  )
+}
+
+/**
+ * Whether a stored goal and a goal of the entry have the same scorer, for the same team. The
+ * form can not give back what the import keeps of a goal: the link of the scorer to his page on
+ * Wikipedia, and his name as Wikipedia writes it. So a scorer of ours is the same by his
+ * player, and any other scorer by his name in any case.
+ */
+function isSameScorer(
+  stored: Pick<ReportGoal, 'name' | 'ours' | 'ownGoal' | 'playerId' | 'sourceName'>,
+  entry: EntryGoal,
+) {
+  return (
+    stored.ours === entry.ours &&
     stored.ownGoal === entry.ownGoal &&
-    stored.penalty === entry.penalty &&
     (stored.playerId === null || entry.playerId === null
       ? stored.playerId === entry.playerId &&
         // The form shows the name of the person, so that name is the same scorer too.
@@ -692,27 +702,39 @@ function isSameGoal(
 }
 
 /**
- * The goals of the entry, where a goal that did not change keeps what the import stored of it:
- * the link to the page of its scorer, his person and his name as Wikipedia writes it, and the
- * players of its match report (`appearance_id` and `assist_appearance_id`).
+ * The goals of the entry, where a goal keeps what the import stored of it while its scorer, its
+ * team and whether it is an own goal stay: the link to the page of its scorer, his person and
+ * his name as Wikipedia writes it, and the players of its match report (`appearance_id` and
+ * `assist_appearance_id`). The minute, the added time and a penalty may change. A goal that did
+ * not change at all gets its own data first, so two goals of one scorer don't swap.
  */
 function keepStoredLinks(stored: ReportGoal[], entry: EntryGoal[]): EntryGoal[] {
   const left = [...stored]
+  const found = new Map<EntryGoal, ReportGoal>()
+
+  for (const isMatch of [isSameGoal, isSameScorer]) {
+    for (const goal of entry) {
+      const at = found.has(goal) ? -1 : left.findIndex((candidate) => isMatch(candidate, goal))
+
+      if (at !== -1) {
+        found.set(goal, left.splice(at, 1)[0]!)
+      }
+    }
+  }
 
   return entry.map((goal) => {
-    const at = left.findIndex((candidate) => isSameGoal(candidate, goal))
-    const [found] = at === -1 ? [] : left.splice(at, 1)
+    const kept = found.get(goal)
 
-    return found === undefined
+    return kept === undefined
       ? goal
       : {
           ...goal,
-          appearanceId: found.appearanceId,
-          assistAppearanceId: found.assistAppearanceId,
+          appearanceId: kept.appearanceId,
+          assistAppearanceId: kept.assistAppearanceId,
           // The person the import stored, or else the person of the player the editor chose.
-          personId: found.personId ?? goal.personId ?? null,
-          player: found.sourceName,
-          wikipediaPage: found.wikipediaPage,
+          personId: kept.personId ?? goal.personId ?? null,
+          player: kept.sourceName,
+          wikipediaPage: kept.wikipediaPage,
         }
   })
 }

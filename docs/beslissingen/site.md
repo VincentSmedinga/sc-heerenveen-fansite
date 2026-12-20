@@ -12216,6 +12216,7 @@
     Zo volgen de koppen van de kaarten in het voorbeeld zonder een niveau over te slaan.
   - **De kop en de menu's:** het venster houdt de kop, het menu en de voet van de site en de balk van Beheer, net als de andere voorbeeldpagina's in Beheer.
     Het formulier en de regel met Opslaan staan er niet in.
+- **Later:** zie _De link naar het voorbeeld in een eigen venster is kort en heeft een pictogram_ (20 december 2026, #2236).
 
 ## De velden in het verslagformulier hebben korte namen
 
@@ -12380,3 +12381,23 @@
   Europese scheidsrechters hebben hun eigen kaart.
   Na sorteren staan gelijke plaatsen niet meer onder elkaar, dus ⋮ zegt dan niets.
 - **Alternatieven:** de punten per wedstrijd houden; het oude adres laten doorverwijzen; winst, gelijk en verlies op een telefoon achter "Toon meer" op de kaart van alle seizoenen.
+
+## Een doelpunt houdt de gegevens van zijn scorer als alleen de tijd of de strafschop verandert
+
+- **Datum:** 20 december 2026
+- **Besluit:** bewaart de redacteur de doelpunten van een wedstrijd, dan houdt een doelpunt de link naar Wikipedia, de persoon, de naam zoals Wikipedia die schrijft en de spelers van zijn verslag zolang de scorer, de ploeg en "eigen doelpunt" blijven (#2236).
+  De minuut, de blessuretijd en "strafschop" mogen veranderen.
+  Een doelpunt dat niet veranderde, krijgt eerst zijn eigen gegevens.
+- **Waarom:** een andere minuut maakt het geen ander doelpunt van een andere speler.
+  Zonder persoon telde een doelpunt van de tegenstander niet meer mee op de kaart "Tegen ons" van die speler.
+- **Alternatieven:** het formulier een verborgen nummer per doelpunt laten meesturen (meer in het formulier voor hetzelfde resultaat); alleen de persoon bewaren (dan verdwijnen de link en de naam).
+
+## De link naar het voorbeeld in een eigen venster is kort en heeft een pictogram
+
+- **Datum:** 20 december 2026
+- **Besluit:** de zichtbare tekst is "Voorbeeld in nieuw venster", met het pictogram `external-link` erachter (#2236).
+  Het pictogram is versiering; de naam van de link zegt één keer dat er een nieuw venster opent.
+  `external-link` staat daarmee ook bij een link die een nieuw venster opent binnen de site.
+- **Waarom:** de link staat op de regel met Opslaan, en daar telt elk woord.
+  Een bestaand pictogram kost niets nieuws.
+- **Alternatieven:** een eigen pictogram voor een nieuw venster; de projecteigenaar kiest tussen de twee in de pull request.

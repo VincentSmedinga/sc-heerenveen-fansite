@@ -335,7 +335,104 @@ describe('saveEntry', () => {
       ])
       expect(
         (await database.db.select().from(matchGoals).orderBy(asc(matchGoals.id))).map((row) => row.wikipediaPage),
-      ).toEqual(['Luca Oyen', null])
+      ).toEqual(['Luca Oyen', 'Sven Sibbing'])
+    })
+
+    /** The match of `importedMatch`, with a person at the goal of the opponent. */
+    async function importedMatchWithScorer() {
+      const match = await importedMatch()
+      const [{ id: theirs }] = await database.db
+        .insert(persons)
+        .values({ wikipediaPage: 'Sven Sibbing' })
+        .$returningId()
+        .then((rows) => rows as [{ id: number }])
+      await database.db.update(matchGoals).set({ personId: theirs }).where(eq(matchGoals.sourceName, 'Sibbing'))
+
+      return { ...match, theirs }
+    }
+
+    const theirGoal = async (id: number) => (await goalsOf(id)).find((row) => !row.ours)
+
+    it.each([
+      ['minute', { minute: 41 }],
+      ['added time', { stoppageMinutes: 2 }],
+      ['penalty', { penalty: true }],
+    ])('keeps the link, person and name of a goal when its %s changes', async (_, change) => {
+      const { asEntered, id, theirs } = await importedMatchWithScorer()
+
+      await saveEntry(
+        database.db,
+        userId,
+        id,
+        entry({
+          goals: [asEntered[0]!, goal({ minute: 40, ours: false, player: 'sibbing', ...change })],
+          result: sameResult,
+        }),
+        'Anders',
+        t0,
+      )
+
+      expect(await theirGoal(id)).toMatchObject({
+        ...change,
+        personId: theirs,
+        sourceName: 'Sibbing',
+        wikipediaPage: 'Sven Sibbing',
+      })
+    })
+
+    it.each([
+      ['scorer', { player: 'Jansen' }],
+      ['team', { ours: true }],
+      ['own goal', { ownGoal: true }],
+    ])('drops the link and the person of a goal when its %s changes', async (_, change) => {
+      const { asEntered, id } = await importedMatchWithScorer()
+
+      await saveEntry(
+        database.db,
+        userId,
+        id,
+        entry({
+          goals: [asEntered[0]!, goal({ minute: 40, ours: false, player: 'Sibbing', ...change })],
+          result: sameResult,
+        }),
+        'Een ander doelpunt',
+        t0,
+      )
+
+      expect((await goalsOf(id)).find((row) => row.minute === 40)).toMatchObject({
+        personId: null,
+        wikipediaPage: null,
+      })
+    })
+
+    it('gives an unchanged goal its own data first, with two goals of one scorer', async () => {
+      const { asEntered, id, theirs } = await importedMatchWithScorer()
+      await database.db
+        .insert(matchGoals)
+        .values({ matchId: id, minute: 70, ours: false, sourceName: 'Sibbing', wikipediaPage: 'Sibbing (2)' })
+
+      await saveEntry(
+        database.db,
+        userId,
+        id,
+        entry({
+          // The changed goal comes first, and could take the data of the goal of minute 70.
+          goals: [
+            asEntered[0]!,
+            goal({ minute: 71, ours: false, player: 'Sibbing' }),
+            goal({ minute: 40, ours: false, player: 'Sibbing' }),
+          ],
+          result: { ...sameResult, goalsAgainst: 2 },
+        }),
+        'Later gescoord',
+        t0,
+      )
+
+      expect((await goalsOf(id)).map((row) => [row.minute, row.personId, row.wikipediaPage])).toEqual([
+        [12, expect.any(Number), 'Luca Oyen'],
+        [71, null, 'Sibbing (2)'],
+        [40, theirs, 'Sven Sibbing'],
+      ])
     })
 
     it('keeps the person of a goal that did not change, and puts it back with an undo', async () => {

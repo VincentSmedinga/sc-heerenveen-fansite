@@ -6855,6 +6855,7 @@
   Onder 18 rem steken de grotere rondjes uit het veld, en op de pagina van een wedstrijd is het veld in twee kolommen nooit zo smal.
   Nagekeken in Storybook op vensters van 832 en 1280 pixels, met 4-2-3-1, 5-3-2 en 4-1-2-1-2: geen rondje of merk raakt een ander, ook niet met alle merken bij elke speler.
 - **Alternatieven:** 44 pixels; een regel op de breedte van het veld (een container query); bij een drukke formatie 32 pixels houden, of ook 48; 40 pixels ook bij 6 of meer in een rij en de uitzondering noemen.
+- **Later:** zie _Met 6 of meer spelers in een rij steken de merken op een smal veld minder uit_ (20 december 2026, #2236): merken van buren raken elkaar niet meer met 7 in een rij op een telefoon van 390 pixels.
 
 ## Een rustige rijkop houdt geen ruimte voor zeven tekens
 
@@ -7837,3 +7838,12 @@
 - **Waarom:** de tabel van de pagina sorteert en houdt de plaats op aantal wedstrijden.
   De kaart op een telefoon toont de jaren en het aantal, en de pagina heeft de rest.
 - **Alternatieven:** een eigen tabel in de site; de plaats als gewone kolom (dan verliest een schermlezer "gedeeld"); de knop houden op de kaart.
+
+## Met 6 of meer spelers in een rij steken de merken op een smal veld minder uit
+
+- **Datum:** 20 december 2026
+- **Besluit:** op een veld van `MatchPitch` van hoogstens 24 rem met 6 of meer spelers in een rij steken de merken op de hoeken 0,2 rem buiten het rondje, in plaats van 0,4 rem, en iets verder naar boven (0,05 rem) en naar onder (0,15 rem) (#2236).
+- **Waarom:** met 7 in een rij is er op een telefoon van 390 pixels ongeveer 41 pixels per speler, en raakten de merken van buren elkaar.
+  Door die verschuiving naar boven en onder blijft het rugnummer leesbaar.
+  De rondjes, de merken zelf, de namen en de zin voor een schermlezer veranderen niet.
+- **Alternatieven:** kleinere merken of rondjes (dan zijn het rugnummer en de pictogrammen slechter te lezen); de rij in twee regels breken (dan is de formatie niet meer te zien).
