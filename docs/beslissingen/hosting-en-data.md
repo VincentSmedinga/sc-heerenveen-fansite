@@ -260,6 +260,7 @@
   Op de hele workflow zou het ook de build bij een pull request stoppen, en een regel voor `main` eist de taak `Build Storybook` bij elke pull request.
   Een push naar `main` die geen van de bestanden raakt, start de workflow niet.
 - **Alternatieven:** na elke samenvoeging deployen (simpeler, maar elke run zet dezelfde bestanden neer).
+- **Later:** 20 december 2026 (#2263): ook een wijziging aan `scripts/retry.sh` zet Storybook neer, omdat de kopieën en de herstart dat script gebruiken (_Een deploy probeert een verbinding met de host zelf opnieuw_ in `werkwijze.md`).
 
 ## De deploy van Storybook kopieert de geteste build en weigert een verkeerd pad
 

@@ -50,7 +50,7 @@ Start de run dan met de hand opnieuw met _Re-run failed jobs_.
 De pogingen staan in `scripts/retry.sh`, dat ook `acceptance.yml` gebruikt.
 De taak haalt dat bestand samen met de controles op, vóór de eerste kopie.
 
-Een push naar `main` start de workflow alleen als hij iets wijzigt waar Storybook of de MCP-server uit bestaat, of dat de deploy ervan verandert: iets in `packages/design-system/` of `apps/design-system-mcp/`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.github/workflows/storybook.yml` of `scripts/retry.sh`.
+Een push naar `main` start de workflow alleen als hij iets wijzigt waar Storybook of de MCP-server uit bestaat, of aan een script waarmee ze op de host komen: iets in `packages/design-system/` of `apps/design-system-mcp/`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.github/workflows/storybook.yml` of `scripts/retry.sh`.
 Een samenvoeging die alleen `apps/site` of `docs/` raakt, zet niets neer.
 Een wijziging aan alleen de MCP-server zet ook Storybook opnieuw neer; die kopie verandert niets, want rsync neemt over wat gelijk is.
 Met de hand starten kan altijd: _Actions → Storybook → Run workflow_, op `main`.
