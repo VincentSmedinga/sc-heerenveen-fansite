@@ -221,7 +221,11 @@ De toon van de site zelf, van fan tot fan, en de schrijfwijze van spelers, datum
 
 - Een pull request krijgt hoogstens twee reviewrondes.
   Een ronde is een verslag van de reviewer en de verbeteringen die daarop volgen.
+  Een tweede ronde komt er als het eerste verslag "niet klaar" zegt.
+  Na "klaar" komt er alleen een als latere commits meer doen dan bevindingen uit het verslag herstellen.
   Zegt het tweede verslag nog dat de pull request niet klaar is, dan beslist een mens: samenvoegen zoals hij is, met de hand verbeteren, of de rest in een nieuw issue zetten.
+  Zegt het verslag "klaar" en herstelt de maker toch een kleine bevinding, dan komt er geen tweede ronde.
+  De maker noemt in een reactie welke commit welke bevinding herstelt.
 - De reviewer draait lint, typecheck, de tests en de zware controles niet zelf als CI dat doet.
   Hij neemt de uitkomst uit CI over, vlak voordat hij zijn verslag schrijft.
   Een job die nog draait, staat onder Open punten, en een gefaalde job is blokkerend.
@@ -252,6 +256,8 @@ De reviewer loopt deze checklist door.
 Wie een pull request maakt, doet dat zelf al voordat hij hem opent.
 
 - De wijziging voldoet aan elk acceptatiecriterium en doet niets wat het issue niet vroeg.
+  Een verschil dat in de beschrijving staat, onder _Verschil met het issue_, breekt deze regel niet.
+  Een fout in toegankelijkheid, in code of beveiliging, of een breuk met de redactieregels blijft een bevinding.
 - Nieuw gedrag heeft tests.
   Elk visueel component heeft een story, en de reviewer kijkt naar de pagina's.
   Een nieuwe pagina staat in de lijst van `apps/site/e2e/pages.spec.ts`.

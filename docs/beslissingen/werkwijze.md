@@ -187,6 +187,7 @@
 - **Later:** zie _Agents openen pull requests vanaf het account van de projecteigenaar_ (29 november 2026): de Builder zet Auto-fix weer aan, want de pull requests komen nu van het account van de projecteigenaar.
 - **Later:** zie _De reviewer wacht tot elk verschil met het issue in het issue staat_ (14 december 2026): met een verschil zonder regel "Aangevuld" start de Builder de reviewer nog niet.
   Op CI wacht hij nog steeds niet.
+- **Later:** zie _De reviewer start zonder te wachten op een regel "Aangevuld"_ (20 december 2026): ook met een verschil start de Builder de reviewer weer direct.
 
 ## Een agent start Storybook zelf, en werkt ook zonder
 
@@ -370,6 +371,7 @@
 - **Later:** sinds 24 november 2026 loopt de Builder de laatste controle door vlak voordat hij zelf pusht, niet voordat hij om de go-ahead vraagt (zie _Een Builder pusht en opent de pull request zonder akkoord_).
 - **Later:** sinds 25 november 2026 is de rooktest geen punt van de laatste controle meer; de Builder draait hem alleen na een wijziging in `smoke.js` (zie _Een Builder test lokaal alleen het eigen werk_).
 - **Later:** zie _De reviewer wacht tot elk verschil met het issue in het issue staat_ (14 december 2026): de sectie heeft opdrachten voor open vakjes, oudere beslissingen en woorden als "every", en de reviewer wacht op de regel "Aangevuld".
+- **Later:** zie _De reviewer start zonder te wachten op een regel "Aangevuld"_ (20 december 2026): de opdrachten blijven, en de reviewer wacht niet meer op de regel "Aangevuld".
 
 ## Skills voor de stappen van de rollen, regels blijven in AGENTS.md
 
@@ -1119,6 +1121,9 @@
 - **Waarom:** werk dat klaar is, wacht niet op de projecteigenaar.
   Wat van buiten komt of nieuwe code van anderen binnenhaalt, bekijkt de projecteigenaar zelf.
 - **Alternatieven:** alleen pull requests zonder reviewer, of geen staande goedkeuring (beide laten klaar werk wachten).
+- **Later:** zie _Na een verslag met "klaar" leest de Coordinator de herstelcommits, zonder tweede ronde_ en _De staande goedkeuring wacht niet op een ja over de verschillen_ (20 december 2026).
+  De laatste commit hoeft niet meer de beoordeelde te zijn als de commits erna alleen bevindingen herstellen.
+  De andere voorwaarden blijven.
 
 ## De reviewer komt uit de plugin
 
@@ -1273,6 +1278,8 @@
   CI loopt intussen door, dus het wachten kost geen machinetijd.
 - **Alternatieven:** een korte eigen stap vlak voor het openen van de pull request; een tweede lijst zegt hetzelfde en wordt ook overgeslagen.
   Alleen een kopje in het sjabloon, zonder te wachten; dan zegt het verslag nog steeds "niet klaar".
+- **Later:** zie _De reviewer start zonder te wachten op een regel "Aangevuld"_ (20 december 2026): de Builder wacht niet meer op de regel "Aangevuld", behalve bij een verschil dat de projecteigenaar zelf vraagt.
+  De rest van het besluit blijft gelden.
 
 ## De grenzen op grootte gaan naar de maten van nu, met dezelfde marge van 5%
 
@@ -1291,3 +1298,41 @@
   In de pull request die verhoogt, staat wat groter werd.
 - **Waarom:** zo blijft de controle niet weer weken rood.
 - **Alternatieven:** alleen nieuwe getallen, zonder regel.
+
+## De reviewer start zonder te wachten op een regel "Aangevuld"
+
+- **Datum:** 20 december 2026
+- **Besluit:** de Builder noemt elk verschil met het issue in de pull request en start de reviewer direct (#2247).
+  - Elk verschil staat met de reden onder _Verschil met het issue_, en de Builder stuurt de Coordinator de lijst in één bericht.
+  - De reviewer noemt zo'n verschil onder _Open punten_; het is geen bevinding.
+    Een verschil dat er niet staat, blijft een bevinding.
+  - Een fout in toegankelijkheid, redactie, code of beveiliging blijft een bevinding, ook als de beschrijving het verschil noemt.
+  - Een verschil dat de projecteigenaar zelf vraagt, krijgt nog wel vóór de review een regel "Aangevuld".
+  - Het profiel in `AGENTS.md` heeft de regel `Differences from the issue`, zodat de plugin `roles` hetzelfde doet.
+- **Waarom:** het wachten kostte op 20 december 2026 bij twee pull requests 39 en 7 minuten.
+  De projecteigenaar keurt zo'n verschil bijna altijd goed.
+- **Alternatieven:** de regel "Aangevuld" zo vroeg mogelijk vragen; dan wacht de Builder nog steeds.
+
+## De staande goedkeuring wacht niet op een ja over de verschillen
+
+- **Datum:** 20 december 2026
+- **Besluit:** de Coordinator mag een pull request met verschillen samenvoegen onder de staande goedkeuring (#2247).
+  Na het samenvoegen legt de Coordinator de verschillen in één bericht aan de projecteigenaar voor.
+  Bij een ja zet de Coordinator de regel "Aangevuld" in het issue.
+  Een verschil dat de projecteigenaar afkeurt, krijgt een nieuw issue.
+- **Waarom:** de projecteigenaar oordeelt achteraf en kijkt op acceptatie voordat iets live gaat.
+- **Nadeel:** iets wat de projecteigenaar nog niet zag, staat al op `main` en op acceptatie.
+- **Alternatieven:** met samenvoegen wachten op een ja.
+
+## Na een verslag met "klaar" leest de Coordinator de herstelcommits, zonder tweede ronde
+
+- **Datum:** 20 december 2026
+- **Besluit:** een tweede ronde komt er als het eerste verslag "niet klaar" zegt (#2247).
+  Na "klaar" komt er alleen een als latere commits meer doen dan bevindingen uit het verslag herstellen.
+  - Zegt het verslag "klaar" en herstelt de Builder toch een kleine bevinding, dan noemt de Builder in een reactie welke commit welke bevinding herstelt.
+  - De Coordinator leest de commits na de beoordeelde commit.
+    Herstellen ze alleen bevindingen uit het verslag en is elke controle geslaagd, dan voegt de Coordinator samen, met `--match-head-commit` op de commit die de Coordinator las.
+  - Doen de commits meer, zoals een andere opmaak, dan komt er eerst een nieuwe ronde.
+  - De grens van twee rondes blijft.
+- **Waarom:** de goedkeuring geldt voor de beoordeelde commit, en zo ziet toch iemand wat daarna kwam.
+- **Alternatieven:** kleine bevindingen niet meer herstellen; na elke push opnieuw beoordelen.
