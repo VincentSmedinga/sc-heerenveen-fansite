@@ -12177,6 +12177,7 @@
   - **De koppen van de kaarten** noemen de club zonder "van", zoals "Wissels sc Heerenveen"; de namen van de tabellen houden "van".
   - **Een fout kiezen** terwijl het voorbeeld openstaat, toont eerst het formulier.
   - **Zonder JavaScript** is er geen schakelaar en geen voorbeeld; de balk, "Uitleg", opslaan en de knoppen werken.
+- **Later:** zie _Het voorbeeld kan in een eigen venster, dat de waarden van het formulier in de browser krijgt_ (19 december 2026): wie beide tegelijk wil zien, opent het voorbeeld in een eigen venster.
 
 ## Het voorbeeld kan in een eigen venster, dat de waarden van het formulier in de browser krijgt
 
