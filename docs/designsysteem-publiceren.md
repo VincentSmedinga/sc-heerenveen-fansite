@@ -18,7 +18,8 @@ De workflow [`storybook.yml`](../.github/workflows/storybook.yml) heeft twee tak
 2. **Deploy to ds.heerenveen.org** draait alleen op `main`.
    Hij haalt de artifacts van de taak ervoor op en kopieert ze met rsync over SSH, op poort 26: Storybook naar de map van het subdomein, de MCP-server naar een eigen map ernaast.
    Na de kopie van de MCP-server raakt hij diens `tmp/restart.txt` aan.
-   Mislukt een kopie, dan stopt de run daar.
+   De twee kopieën en deze herstart krijgen elk hoogstens drie pogingen (zie _Opnieuw proberen bij een haperende verbinding_).
+   Mislukt een kopie of de herstart ook de derde keer, dan stopt de run daar.
    Pas als beide kopieën gelukt zijn, volgen de twee controles.
    Faalt de ene, dan draait de andere toch, en de run is rood als een van beide faalt.
    - _Check ds.heerenveen.org_: het script `check-storybook.js` vraagt `https://ds.heerenveen.org/index.json` en `https://ds.heerenveen.org/manifests/components.json` op, elk tot een minuut lang.
@@ -35,7 +36,21 @@ De workflow [`storybook.yml`](../.github/workflows/storybook.yml) heeft twee tak
    Is de controle van `/mcp` rood, dan laat een laatste stap, _Show what is on the host_, zien wat er op de host staat (zie _Als het niet werkt_).
    Slaagt die controle, dan slaat de workflow die stap over.
 
-Een push naar `main` start de workflow alleen als hij iets wijzigt waar Storybook of de MCP-server uit bestaat: iets in `packages/design-system/` of `apps/design-system-mcp/`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` of `.github/workflows/storybook.yml`.
+### Opnieuw proberen bij een haperende verbinding
+
+De runner van GitHub bereikt de host soms niet.
+Daarom krijgen de kopie van Storybook, de kopie van de MCP-server en de herstart daarvan elk hoogstens drie pogingen, met 60 seconden ertussen.
+Een poging om te verbinden stopt na 30 seconden (`ConnectTimeout=30`).
+Ook een andere fout van `rsync` of `ssh` leidt tot een nieuwe poging, want deze opdrachten mogen zonder schade twee keer draaien.
+
+Het log zegt na elke mislukte poging welke het was, bijvoorbeeld "Attempt 1 of 3 failed with exit code 255", en de run toont dat als waarschuwing.
+Mislukt de derde poging, dan is de stap rood en draaien de stappen erna niet.
+Start de run dan met de hand opnieuw met _Re-run failed jobs_.
+
+De pogingen staan in `scripts/retry.sh`, dat ook `acceptance.yml` gebruikt.
+De taak haalt dat bestand samen met de controles op, vóór de eerste kopie.
+
+Een push naar `main` start de workflow alleen als hij iets wijzigt waar Storybook of de MCP-server uit bestaat, of dat de deploy ervan verandert: iets in `packages/design-system/` of `apps/design-system-mcp/`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.github/workflows/storybook.yml` of `scripts/retry.sh`.
 Een samenvoeging die alleen `apps/site` of `docs/` raakt, zet niets neer.
 Een wijziging aan alleen de MCP-server zet ook Storybook opnieuw neer; die kopie verandert niets, want rsync neemt over wat gelijk is.
 Met de hand starten kan altijd: _Actions → Storybook → Run workflow_, op `main`.

@@ -20,6 +20,7 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - .github/workflows/storybook.yml
+      - scripts/retry.sh
   workflow_dispatch:
 
 permissions:
@@ -166,8 +167,9 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/designsystem_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-      # The two checks after the copies are scripts of the repository, with no dependency. They come before the copies,
-      # so a run that can't get them copies nothing.
+      # The two checks after the copies, and scripts/retry.sh that the copies and the restart
+      # use, are scripts of the repository, with no dependency. They come before the copies, so
+      # a run that can't get them copies nothing.
       - name: Get the checks
         if: steps.secrets.outputs.ready == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -176,12 +178,17 @@ jobs:
           sparse-checkout: |
             .nvmrc
             apps/design-system-mcp/scripts
+            scripts
 
       - if: steps.secrets.outputs.ready == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
 
+      # Both copies and the restart try at most three times, 60 seconds apart, with
+      # scripts/retry.sh, and an attempt to connect stops after 30 seconds: the runner sometimes
+      # can't reach the host.
+      #
       # --delete removes files that are gone from the build. .well-known/ holds the files that renew the certificate, and
       # .htaccess and cgi-bin/ are the host's own, so they stay. So does /mcp/, in case the host makes a folder in the
       # document root for the app that answers that address: Storybook has no file there, and the app's own folder is not
@@ -194,8 +201,8 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
         run: |
-          rsync -rltz --delete --chmod=D755,F644 --exclude=/.well-known/ --exclude=/.htaccess --exclude=/cgi-bin/ --exclude=/mcp/ \
-            -e "ssh -p 26 -i $HOME/.ssh/designsystem_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+          bash scripts/retry.sh rsync -rltz --delete --chmod=D755,F644 --exclude=/.well-known/ --exclude=/.htaccess --exclude=/cgi-bin/ --exclude=/mcp/ \
+            -e "ssh -p 26 -i $HOME/.ssh/designsystem_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
             "$BUILD/" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
 
       # The app lives in domains/ds.heerenveen.org/mcp, next to the document root and not in it, so this copy and the one
@@ -217,11 +224,11 @@ jobs:
             echo "::error title=Deploy stopped::The folder of the MCP server is not domains/ds.heerenveen.org/mcp. See docs/designsysteem-publiceren.md."
             exit 1
           fi
-          rsync -rltz --delete --chmod=D755,F644 --exclude=/tmp/ --exclude=/stderr.log --exclude=/.htaccess --exclude=/node_modules \
-            -e "ssh -p 26 -i $HOME/.ssh/designsystem_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+          bash scripts/retry.sh rsync -rltz --delete --chmod=D755,F644 --exclude=/tmp/ --exclude=/stderr.log --exclude=/.htaccess --exclude=/node_modules \
+            -e "ssh -p 26 -i $HOME/.ssh/designsystem_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
             "$RUNNER_TEMP/design-system-mcp/" "$SSH_USER@$SSH_HOST:$app_path/"
           # The host starts the app again when tmp/restart.txt changes.
-          ssh -p 26 -i "$HOME/.ssh/designsystem_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+          bash scripts/retry.sh ssh -p 26 -i "$HOME/.ssh/designsystem_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
             "$SSH_USER@$SSH_HOST" "mkdir -p $(printf '%q' "$app_path")/tmp && touch $(printf '%q' "$app_path")/tmp/restart.txt"
 
       # Both copies come first, so a check that fails keeps nothing back from the host. If a copy fails, the run stops

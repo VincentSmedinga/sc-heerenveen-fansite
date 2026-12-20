@@ -1408,3 +1408,17 @@
   Een test die bestanden leest via een hulpbestand, ziet de controle van de lijst niet.
   Bij een brede wijziging scheelt `--changed` weinig: 398 van de 487 testbestanden in 170 seconden.
 - **Alternatieven:** lint één keer voor de push; alleen `test:rules` en de eigen tests (sneller, maar meer rode runs in CI); alle tests één keer.
+
+## Een deploy probeert een verbinding met de host zelf opnieuw
+
+- **Datum:** 20 december 2026
+- **Besluit:** elke stap in `acceptance.yml` en `storybook.yml` die iets op de host zet, krijgt hoogstens drie pogingen met 60 seconden ertussen, en een poging om te verbinden stopt na 30 seconden (`ConnectTimeout`, #2263).
+  De pogingen staan op één plek, `scripts/retry.sh`.
+  Het script probeert na elke fout opnieuw, niet alleen na een fout van het netwerk.
+  Het mag alleen om een opdracht staan die zonder schade twee keer kan draaien, zoals `rsync` en `touch tmp/restart.txt`.
+- **Waarom:** van 4 tot en met 20 december 2026 mislukte de kopie van de site tien keer op het netwerk, en iemand startte de run met de hand opnieuw.
+  Een nieuwe run bouwt alles opnieuw, terwijl alleen de verbinding mislukte.
+  De foutcodes van `rsync` en `ssh` zeggen niet betrouwbaar of het netwerk de oorzaak was, en een andere fout kost zo alleen twee minuten extra.
+- **Nadeel:** niet bewezen is dat een nieuwe poging vanaf dezelfde runner slaagt.
+  Blijkt dezelfde runner de host niet te bereiken, dan kijken we opnieuw.
+- **Alternatieven:** alleen de optie `ConnectionAttempts` van `ssh` (de pogingen volgen elkaar na een seconde op, en een verbroken verbinding valt erbuiten); de hele run automatisch opnieuw starten (een andere runner, maar een extra workflow met meer rechten); een actie van derden (een dependency voor een paar regels shell).

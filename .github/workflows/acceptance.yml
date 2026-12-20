@@ -123,6 +123,11 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/acceptance_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
+      # The three steps that put something on the host try at most three times, 60 seconds
+      # apart, with scripts/retry.sh, and an attempt to connect stops after 30 seconds: the
+      # runner sometimes can't reach the host. The step is red after the third failure, and the
+      # steps after it don't run.
+      #
       # --delete removes files that are gone from the build. tmp/ holds the restart file of the host, and stderr.log the
       # log of the app, so they stay. The file with DATABASE_URL for cron and the log of the import are in the home folder,
       # outside this folder, so the copy doesn't touch them.
@@ -133,8 +138,8 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
         run: |
-          rsync -az --delete --exclude=/tmp/ --exclude=/.htaccess --exclude=/stderr.log \
-            -e "ssh -p 26 -i $HOME/.ssh/acceptance_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+          bash scripts/retry.sh rsync -az --delete --exclude=/tmp/ --exclude=/.htaccess --exclude=/stderr.log \
+            -e "ssh -p 26 -i $HOME/.ssh/acceptance_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
             "$RUNNER_TEMP/site/" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
 
       # The page that the web server shows when the app doesn't answer, through the ErrorDocument lines that the owner put
@@ -158,8 +163,8 @@ jobs:
             echo "::error title=Error page stopped::apps/site/public/storing.html is missing or empty, so nothing is copied."
             exit 1
           fi
-          rsync -tz --chmod=F644 \
-            -e "ssh -p 26 -i $HOME/.ssh/acceptance_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+          bash scripts/retry.sh rsync -tz --chmod=F644 \
+            -e "ssh -p 26 -i $HOME/.ssh/acceptance_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
             apps/site/public/storing.html "$SSH_USER@$SSH_HOST:$DOCUMENT_ROOT/storing.html"
 
       # The host starts the app again when tmp/restart.txt changes.
@@ -170,7 +175,7 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
         run: |
-          ssh -p 26 -i "$HOME/.ssh/acceptance_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+          bash scripts/retry.sh ssh -p 26 -i "$HOME/.ssh/acceptance_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
             "$SSH_USER@$SSH_HOST" "mkdir -p $(printf '%q' "$DEPLOY_PATH")/tmp && touch $(printf '%q' "$DEPLOY_PATH")/tmp/restart.txt"
 
       # The site migrates the database and puts the real sources in it when the host starts the app, and takes out the test
