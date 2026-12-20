@@ -486,7 +486,7 @@ export const LargeText = meta.story({
     }
 
     // On a pitch that is wide enough the rows stay whole, without separators. With normal text
-    // no mark touches another one, on a phone of 390 pixels and on a lying pitch.
+    // no mark touches another one either, at these widths, upright and lying down.
     const narrow = room.style.inlineSize
 
     try {
