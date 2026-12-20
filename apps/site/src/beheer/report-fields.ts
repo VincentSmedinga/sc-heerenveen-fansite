@@ -125,7 +125,7 @@ export function dayInWords(day: string) {
 /** The choices of a field, as the form words them and the database has them. */
 export const roleChoices = [
   { label: 'Basis', value: 'basis' },
-  { label: 'Basis en aanvoerder', value: 'aanvoerder' },
+  { label: 'Aanvoerder', value: 'aanvoerder' },
   { label: 'Bank', value: 'bank' },
 ] as const
 
@@ -562,7 +562,7 @@ export function readReportValues(formData: FormData): ReportValues {
 
 /**
  * The roles a row of the players can choose. A team has one captain: once another row of the
- * side has "Basis en aanvoerder", that choice is left out for this row. The row that has it
+ * side has "Aanvoerder", that choice is left out for this row. The row that has it
  * keeps it, and is given it back to the others when he gives it up.
  */
 export function roleChoicesForRow(values: ReportValues, side: Side, index: number) {
@@ -572,7 +572,7 @@ export function roleChoicesForRow(values: ReportValues, side: Side, index: numbe
 }
 
 /**
- * Whether a row has the field Rugnummer. Every row of the opponent has it, and a row of ours
+ * Whether a row has the field Nr.. Every row of the opponent has it, and a row of ours
  * only with Andere speler or with a player of the squad who has no number on the day of the
  * match. A player of the squad with a number gets that number, which the list Speler already
  * shows, and a row without a player has nothing to number yet (issue 1996).
@@ -679,7 +679,7 @@ function clockOfRow(row: Row) {
 /**
  * The field that gets the focus when a row is added or takes the place of a removed one: the
  * first field of the row, and for a row of our players the list Speler, which every row of
- * ours has. Its field Rugnummer is only there for some players (`showsShirtNumber`).
+ * ours has. Its field Nr. is only there for some players (`showsShirtNumber`).
  */
 function firstFieldOf(row: RowKind, side: Side): FieldName {
   return row === 'speler' && side === 'wij' ? 'keuze' : rowFields[row][0]

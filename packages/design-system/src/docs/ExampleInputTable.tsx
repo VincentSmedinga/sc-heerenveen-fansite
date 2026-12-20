@@ -92,12 +92,12 @@ export const ExampleInputTable = ({ rows = exampleGoals(), ...props }: Partial<I
   />
 )
 
-/** The columns of a line-up: the number and the other name share the room of the player. */
+/** The columns of a line-up: the number and the other name stand under the list of players. */
 export const exampleLineUpColumns: InputTableColumn[] = [
-  { hideOptional: true, name: 'Rugnummer', required: false, shared: true, width: 'narrow' },
   { name: 'Speler' },
-  { hideOptional: true, name: 'Naam van de andere speler', required: false, shared: true },
-  { name: 'Rol', width: 'natural' },
+  { hideOptional: true, name: 'Nr.', required: false, shared: true, spoken: '(rugnummer)', width: 'digits' },
+  { hideOptional: true, name: 'Naam', required: false, shared: true, spoken: 'van de andere speler' },
+  { name: 'Rol', width: 'compact' },
 ]
 
 // Made-up players; the last one is not in the list.
@@ -117,11 +117,6 @@ export const exampleLineUp = (): InputTableRow[] =>
     return {
       fields: [
         {
-          control: <Input defaultValue={other ? '99' : ''} inputMode="numeric" name={`rugnummer-${number}`} />,
-          hidden: !other,
-          id: `rugnummer-${number}`,
-        },
-        {
           control: (
             <Select defaultValue={player.name} name={`speler-${number}`}>
               <Select.Option value="">Kies een speler</Select.Option>
@@ -132,6 +127,11 @@ export const exampleLineUp = (): InputTableRow[] =>
           ),
           error: player.name === '' ? 'Kies een speler.' : undefined,
           id: `speler-${number}`,
+        },
+        {
+          control: <Input defaultValue={other ? '99' : ''} inputMode="numeric" name={`rugnummer-${number}`} />,
+          hidden: !other,
+          id: `rugnummer-${number}`,
         },
         {
           control: (
@@ -147,7 +147,7 @@ export const exampleLineUp = (): InputTableRow[] =>
           control: (
             <Select defaultValue={player.role} name={`rol-${number}`} width="natural">
               <Select.Option value="basis">Basis</Select.Option>
-              <Select.Option value="aanvoerder">Basis (aanvoerder)</Select.Option>
+              <Select.Option value="aanvoerder">Aanvoerder</Select.Option>
               <Select.Option value="bank">Bank</Select.Option>
             </Select>
           ),

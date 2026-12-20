@@ -7769,6 +7769,7 @@
 - **Nadeel:** in een smalle kolom worden lange namen op één regel afgebroken met een beletselteken.
   De twee grenzen hebben dezelfde regels in `input-table.css`, omdat een container query geen eigen eigenschap aanneemt; een test houdt ze gelijk.
 - **Alternatieven:** de vorm voor elke tabel veranderen (raakt formulieren waar niets mis is); een nieuw onderdeel (twee tabellen om bij te houden); de foutmelding twee keer in de pagina zetten, zichtbaar boven de rij en verborgen bij het veld.
+- **Later:** zie _De velden van een gedeelde kolom staan op een tweede regel_.
 
 ## `JumpBar` brengt je naar de delen van een lange pagina, en `SideBySide` is weg
 
@@ -7783,3 +7784,14 @@
 - **Waarom:** het formulier van een verslag is lang, en je wilt naar een deel kunnen en zien waar de fouten zitten.
   De site heeft geen eigen CSS.
 - **Alternatieven:** `Page.Shortcuts` gebruiken (die staat buiten `main`, verdwijnt op een breed scherm en telt niets); alleen de lijst met fouten (die staat boven aan de pagina en scrolt weg); de balk op een telefoon ook vast (te veel van het scherm).
+
+## De velden van een gedeelde kolom staan op een tweede regel
+
+- **Datum:** 20 december 2026
+- **Besluit:** staat een rij van een `InputTable` met `oneLine` op één regel, dan komen de velden van `shared` kolommen op een tweede regel eronder (#2227).
+  De andere velden en de knoppen staan op dezelfde plek als in de andere rijen.
+  - **Een korte naam met meer voor een schermlezer:** een kolom kan `spoken` krijgen, woorden na de zichtbare naam, zoals "Nr." met "(rugnummer)".
+  - **Smallere kolommen:** `width: 'digits'` is er voor twee cijfers en `width: 'compact'` voor een keuze van één kort woord.
+    Andere formulieren veranderen niet.
+- **Waarom:** op dezelfde regel bleef voor de naam ongeveer 9 tekens over.
+- **Alternatieven:** alle velden op één regel houden.

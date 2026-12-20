@@ -959,7 +959,7 @@ export function valuesOfReport(
         keuze: side === 'wij' ? (inSquad ? String(appearance.playerId) : otherPlayer) : '',
         naam: inSquad ? '' : appearance.name,
         rol: appearance.captain ? 'aanvoerder' : appearance.starter ? 'basis' : 'bank',
-        // A player of the squad with a number on the day has no field Rugnummer, so the form
+        // A player of the squad with a number on the day has no field Nr., so the form
         // sends none: the value is empty, as the form has it, and a save gives him that number
         // (issue 1996).
         rugnummer:

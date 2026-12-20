@@ -472,6 +472,42 @@ describe('input-table.css', () => {
     expect(field.getAttribute('aria-describedby')).toBe(error?.id)
   })
 
+  it('adds what a screen reader hears after a short name, in the label and in a shared error', () => {
+    const { container } = render(
+      <InputTable
+        {...props}
+        columns={[{ name: 'Min.', shared: true, spoken: '(minuut)' }, ...props.columns.slice(1)]}
+        oneLine="short"
+      />,
+    )
+    const field = screen.getByRole('textbox', { name: 'Min. (minuut), doelpunt 2' })
+
+    expect(container.querySelector(`label[for="${field.id}"]`)?.firstChild?.textContent).toBe('Min.')
+    expect(container.querySelector('.hf-input-table-errors p')?.textContent).toBe(
+      'Fout: Min. (minuut): Vul een minuut in.',
+    )
+  })
+
+  it('puts the fields of shared columns on a line of their own only in a table of rows on one line', () => {
+    const columns = [{ name: 'Minuut', shared: true }, ...props.columns.slice(1)]
+    const { container, rerender } = render(<InputTable {...props} columns={columns} oneLine="short" />)
+    const shared = container.querySelector('.hf-input-table-shared-line')
+
+    expect(shared?.querySelectorAll('.hf-input-table-item')).toHaveLength(1)
+    expect(shared?.querySelector('input')?.id).toBe('minuut-1')
+
+    rerender(<InputTable {...props} columns={columns} />)
+    expect(container.querySelector('.hf-input-table-shared-line')).toBeNull()
+  })
+
+  it('gives a narrow column of digits and a compact choice their own class as well', () => {
+    const { container } = render(
+      <InputTable {...props} columns={[{ name: 'Minuut', width: 'digits' }, ...props.columns.slice(1)]} />,
+    )
+
+    expect(container.querySelector('.hf-input-table-digits')?.classList).toContain('hf-input-table-narrow')
+  })
+
   it('puts the error of a group above its row too, and describes the group with it', () => {
     const rows = props.rows.map((row, index) => ({
       ...row,

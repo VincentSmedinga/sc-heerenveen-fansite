@@ -817,8 +817,36 @@ describe('the field Rugnummer in the form of a report (#1996)', () => {
     expect(select('speler-wij-1-keuze').selectedOptions[0]?.text).toBe('1 Speler 1')
     // A screen reader meets the field of the opponent's first row only.
     expect(
-      screen.queryAllByRole('textbox', { name: 'Rugnummer, speler 1' }).map((field) => field.getAttribute('name')),
+      screen
+        .queryAllByRole('textbox', { name: 'Nr. (rugnummer), speler 1' })
+        .map((field) => field.getAttribute('name')),
     ).toEqual(['speler-zij-1-rugnummer'])
+  })
+
+  it('shows short names, and a screen reader hears the whole word after each (#2227)', () => {
+    render(form)
+
+    const label = (id: string) => document.querySelector(`label[for="${id}"]`)!
+    // The visible name starts the accessible name (WCAG 2.5.3).
+    expect(label('speler-wij-2-rugnummer').firstChild?.textContent).toBe('Nr.')
+    expect(label('speler-wij-2-naam').firstChild?.textContent).toBe('Naam')
+    expect(screen.getByRole('textbox', { name: 'Nr. (rugnummer), speler 2' })).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'Naam van de andere speler, speler 2' })).toBeTruthy()
+  })
+
+  it('goes with Tab from the list to the number, the name and the role, under one row (#2227)', () => {
+    render(form)
+
+    const row = document.getElementById('speler-wij-2-rol')!.closest('tr')!
+    const fields = [...row.querySelectorAll('select, input')].map((field) => field.getAttribute('name'))
+
+    expect(fields).toEqual(['speler-wij-2-keuze', 'speler-wij-2-rugnummer', 'speler-wij-2-naam', 'speler-wij-2-rol'])
+    const second = row.querySelector('.hf-input-table-shared-line')!
+    expect(second.querySelectorAll('input')).toHaveLength(2)
+    // The opponent has its number beside its name, without a second line.
+    expect(
+      document.getElementById('speler-zij-1-rol')!.closest('tr')!.querySelector('.hf-input-table-shared-line'),
+    ).toBeNull()
   })
 
   it('has the field for Andere speler and for a player without a number, with what was typed', () => {
@@ -860,7 +888,7 @@ describe('the field Rugnummer in the form of a report (#1996)', () => {
     render(form)
 
     expect(document.body.textContent).toContain(
-      'Een speler uit de selectie krijgt het rugnummer van de selectie. Het veld Rugnummer staat alleen bij Andere speler en bij een speler zonder nummer, en mag leeg blijven.',
+      'Een speler uit de selectie krijgt het rugnummer van de selectie. Het veld Nr. staat alleen bij Andere speler en bij een speler zonder nummer, en mag leeg blijven.',
     )
     expect(document.body.textContent).not.toContain('Laat het rugnummer leeg')
   })
