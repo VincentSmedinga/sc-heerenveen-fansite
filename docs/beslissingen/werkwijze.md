@@ -632,6 +632,7 @@
 - **Later:** sinds 9 november 2026 draait een Builder bij een wijziging die alleen CSS of tokens raakt `pnpm build`, `pnpm test:a11y` en `pnpm test:stories` niet meer zelf (zie _Een wijziging die alleen CSS of tokens raakt, draait lokaal minder_).
 - **Later:** sinds 25 november 2026 draait een Builder een zware controle alleen als die het eigen werk toetst of de screenshots levert, en de reviewer draait ook lint, typecheck en tests niet meer zelf (zie _Een Builder test lokaal alleen het eigen werk_ en _De Reviewer neemt de controles uit CI over_).
   Het slot en de grenzen op het aantal processen gelden nog.
+- **Later:** sinds 20 december 2026 draait CI `pnpm test` niet meer maar de delen van `scripts/ci-test.js`, dus de grens van twee pakketten tegelijk geldt daar alleen nog voor `pnpm build`; zie _CI draait de tests in vier delen en de e2e-tests in vijf_.
 
 ## Issue-formulieren in YAML, met drie soorten en zonder lege issues
 

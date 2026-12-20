@@ -201,7 +201,7 @@ The other checks are capped too, so they can run next to a heavy one: `pnpm test
 The decision is in `docs/beslissingen/werkwijze.md`, under _De zware controles delen de machine_.
 
 CI skips the slot and keeps the default number of test processes of Vitest and Playwright, because a runner has one job (`CI` is set).
-The limit of two packages at a time in `pnpm build` and `pnpm test`, and the time-out of 30 seconds for the database tests, apply in CI too.
+The limit of two packages at a time in `pnpm build`, and the time-out of 30 seconds for the database tests, apply in CI too.
 
 ## Screenshots
 
