@@ -533,6 +533,34 @@
   Dat zijn nu jobs; de keuzes zelf, wat CI draait en wat het overslaat, zijn gelijk gebleven.
 - **Later:** sinds 22 november 2026 draait `main` niet altijd alles: bij een push naar `main` mogen ook lint, typecheck, de tests en de build zijn overgeslagen, als de code al is getoetst door zijn pull request (uitvoer `tested`).
   De afsluitende controle accepteert dat alleen als die uitvoer het zegt; zie _CI op `main` slaat controles over die de pull request al deed_.
+- **Later:** sinds 20 december 2026 draaien de tests in vier delen en de e2e-tests van `chromium` in vijf; zie _CI draait de tests in vier delen en de e2e-tests in vijf_.
+
+## CI draait de tests in vier delen en de e2e-tests in vijf
+
+- **Datum:** 20 december 2026
+- **Besluit:** _Migrate, seed and test_ is vier delen naast elkaar, elk met een eigen MariaDB: de site, `@fansite/db`, de importer en de rest.
+  De rest is elk ander pakket met een script `test` en de tests in de hoofdmap, dus een nieuw pakket valt niet buiten CI.
+  De migraties en de seed op een lege database draaien in het deel van `@fansite/db`.
+  De e2e-tests van `chromium` gaan van drie naar vijf delen; het deel dat artikelen schrijft, houdt zijn eigen database en de rooktest.
+  `pnpm test` op je eigen computer draait nog alles.
+- **Een deel zonder tests faalt:** `scripts/ci-test.js` start elk pakket en telt de geslaagde tests in de uitvoer van Vitest en `node --test`.
+  Een opdracht zonder geslaagde test faalt, want `pnpm --filter` zonder treffer en `node --test` zonder bestand eindigen met exitcode 0.
+- **Gemeten (20 december 2026, volledige runs, in seconden):** de klok van de eerste tot de laatste job, en de som van de seconden van alle jobs.
+
+  | Indeling                                              | Klok, mediaan     | Som, mediaan         |
+  | ----------------------------------------------------- | ----------------- | -------------------- |
+  | Eén testjob, e2e in drie delen (7 runs van PR's)      | 791 (614 tot 949) | 2470 (2171 tot 2578) |
+  | Vier testdelen, e2e in vijf delen (3 handmatige runs) | 409 (399 tot 418) | 2573 (2394 tot 2741) |
+
+  Dezelfde tests draaien: 1585 e2e-tests voor en na, en 18.398 tests in de testdelen tegen 18.392 ervoor.
+  Die zes erbij zijn de tests van `scripts/ci-test.js`.
+  De klok is 48% korter en de som 4% hoger.
+  Het deel van de site is nu het langste testdeel (254 tot 371 seconden); het verder splitsen viel buiten dit issue.
+  De runs: voor [50637333382](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50637333382), [50632584977](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50632584977), [50627088130](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50627088130), [50614903306](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50614903306), [50559930944](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50559930944), [50559478545](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50559478545) en [50555490559](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50555490559); na [50645423117](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50645423117), [50645425701](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50645425701) en [50645428297](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50645428297).
+
+- **Waarom:** de projecteigenaar wacht op de klok, niet op de minuten.
+  Beide ketens moeten korter, want de langste bepaalt de run.
+- **Alternatieven:** alleen de tests of alleen de e2e-tests splitsen (dan bepaalt de andere keten de tijd); meer processen per runner (hielp in een eerdere meting weinig).
 
 ## Elke werkmap heeft een eigen database en eigen poorten
 
@@ -606,6 +634,7 @@
 - **Later:** sinds 9 november 2026 draait een Builder bij een wijziging die alleen CSS of tokens raakt `pnpm build`, `pnpm test:a11y` en `pnpm test:stories` niet meer zelf (zie _Een wijziging die alleen CSS of tokens raakt, draait lokaal minder_).
 - **Later:** sinds 25 november 2026 draait een Builder een zware controle alleen als die het eigen werk toetst of de screenshots levert, en de reviewer draait ook lint, typecheck en tests niet meer zelf (zie _Een Builder test lokaal alleen het eigen werk_ en _De Reviewer neemt de controles uit CI over_).
   Het slot en de grenzen op het aantal processen gelden nog.
+- **Later:** sinds 20 december 2026 draait CI `pnpm test` niet meer maar de delen van `scripts/ci-test.js`, dus de grens van twee pakketten tegelijk geldt daar alleen nog voor `pnpm build`; zie _CI draait de tests in vier delen en de e2e-tests in vijf_.
 
 ## Issue-formulieren in YAML, met drie soorten en zonder lege issues
 

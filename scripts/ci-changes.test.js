@@ -250,6 +250,8 @@ test('the e2e tests run in parts that together hold every test, and each part is
   const shards = parts.filter(({ args }) => args.includes('--shard='))
   const total = Number(/--shard=1\/(\d+)/.exec(shards[0]?.args ?? '')?.[1])
 
+  // Five parts: the number is a decision (docs/beslissingen/werkwijze.md).
+  assert.equal(total, 5)
   // The parts 1/n to n/n of the project chromium, each once, and the writing project alone.
   // A project with `dependencies` can't be sharded: Playwright keeps all its tests in part 1.
   assert.deepEqual(

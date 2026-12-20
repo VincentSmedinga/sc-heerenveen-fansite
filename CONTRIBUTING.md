@@ -155,7 +155,7 @@ Wacht dan, en stop dat proces niet.
 Een slot dat langer dan 30 minuten vastzit, of waarvan het proces weg is, neemt de volgende over.
 De andere controles zijn begrensd: `pnpm test` draait hoogstens twee pakketten tegelijk, met elk hoogstens twee testprocessen, Playwright gebruikt er twee, en de commit-hook draait hoogstens twee taken tegelijk.
 In CI telt het slot niet, en de testprocessen van Vitest en Playwright houden hun standaard: daar staat `CI` aan, en een runner heeft één taak.
-De grens van twee pakketten tegelijk bij `pnpm build` en `pnpm test`, en de time-out van 30 seconden bij de tests van de database, gelden ook in CI.
+De grens van twee pakketten tegelijk bij `pnpm build`, en de time-out van 30 seconden bij de tests van de database, gelden ook in CI.
 Werk je in een worktree, dan krijg je een eigen database en eigen poorten, zodat twee sessies naast elkaar kunnen werken.
 `scripts/worktree-env.js` leidt ze af van de naam van de map, en de opdrachten hierboven gebruiken ze zonder dat je iets doet.
 Een gewone checkout en CI houden de poorten 3000, 6006, 3123, 3124, 3125 en 2525 en de database `fansite`.
@@ -167,19 +167,23 @@ CI draait die controles in jobs naast elkaar, zodat een run niet langer duurt da
 - _Decide which checks to run_ beslist wat de jobs van de site en van de stories doen (zie hieronder);
 - _Lint_ draait `pnpm lint`;
 - _Typecheck and build_ draait `pnpm typecheck` en `pnpm build`, en zet de map voor de host klaar die de twee jobs van de site gebruiken;
-- _Migrate, seed and test_ draait de migraties en de seed op een lege database, en `pnpm test`;
+- _Migrate, seed and test_ draait de tests van `pnpm test`.
+  Het zijn vier delen, elk op een eigen runner met een eigen database: de site, `@fansite/db`, de importer en de rest.
+  De rest is elk ander pakket met een script `test` en de tests in de hoofdmap, dus een nieuw pakket komt daar vanzelf bij.
+  Het deel van `@fansite/db` draait ook de migraties en de seed op een lege database.
+  `scripts/ci-test.js` verdeelt ze en laat een deel falen dat geen test draaide;
 - _Check the stories with axe_ draait `pnpm test:stories`;
 - _Check the site_ draait de rooktest en `pnpm test:a11y` op die map.
-  Het zijn vier delen, elk op een eigen runner met een eigen database.
-  Drie delen draaien de tests van het project `chromium`.
-  Het vierde draait de tests die een artikel schrijven, samen met de rooktest;
+  Het zijn zes delen, elk op een eigen runner met een eigen database.
+  Vijf delen draaien de tests van het project `chromium`.
+  Het zesde draait de tests die een artikel schrijven, samen met de rooktest;
 - _Lint, typecheck, test and build_ wacht op alle andere en is de controle die de regels voor `main` eisen.
   Hij slaagt alleen als elke job is geslaagd.
   Alleen de jobs van de site en van de stories mogen zijn overgeslagen, en op `main` ook lint, typecheck en build en de tests.
   Dat mag alleen als _Decide which checks to run_ dat zei.
   Hij wordt rood door drie dingen:
   een job die niet draaide terwijl hij had moeten draaien, een deel dat geen test draaide en een run die is afgebroken.
-  De regels staan in `scripts/ci-gate.js` en `scripts/ci-e2e-report.js`.
+  De regels staan in `scripts/ci-gate.js`, `scripts/ci-test.js` en `scripts/ci-e2e-report.js`.
   De beslissing _CI draait in parallelle jobs, met één afsluitende controle_ in `docs/beslissingen/werkwijze.md` zegt waarom.
 
 Hernoem je een job, dan hoeft alleen de naam van de laatste te blijven kloppen met de regels voor `main`.
