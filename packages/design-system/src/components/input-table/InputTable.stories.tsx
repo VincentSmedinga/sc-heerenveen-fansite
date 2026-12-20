@@ -162,7 +162,7 @@ export const OneLine = meta.story({
     docs: {
       description: {
         story:
-          'Een opstelling met een fout, een lange naam en velden die alleen bij een andere speler horen. Die velden houden hun label. De fout staat boven haar rij.',
+          'Een opstelling met een fout, een lange naam en velden die alleen bij een andere speler horen. Die velden houden hun label en staan op een tweede regel onder hun rij. De fout staat boven haar rij.',
       },
     },
     layout: 'padded',

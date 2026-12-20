@@ -32,17 +32,29 @@ export type InputTableColumn = {
   required?: boolean
   /**
    * For a table with `oneLine`: the column has no room and no name of its own above the rows.
-   * Where its field is shown, it shares the room of the column next to it and keeps its label
-   * in view, such as a shirt number that only some rows need. Its error starts with the name of
-   * the column. Where the table is narrow, it is a column like any other.
+   * Where its field is shown, it stands on a second line under its row and keeps its label in
+   * view, such as a shirt number that only some rows need. The fields of shared columns next to
+   * each other share that line, and the other fields stay where they are in the other rows. Its
+   * error starts with the name of the column. Where the table is narrow, it is a column like
+   * any other.
    */
   shared?: boolean
+  /**
+   * What a screen reader hears after the name, for a short name that says too little on its
+   * own: `(rugnummer)` after `Nr.`, or `van de andere speler` after `Naam`. The visible name
+   * stays the start of the accessible name. An error of a `shared` column starts with both.
+   */
+  spoken?: string
   /**
    * How much room the fields of the column take on their line. `default` shares what is left,
    * `narrow` is for a short answer, such as a minute, and `natural` is as wide as the answer,
    * such as a choice of a few words. Give a `natural` Select the same `width`.
+   *
+   * `digits` and `compact` are `narrow` and `natural` that take less room in a row on one line,
+   * so that another field gets more: `digits` for two digits, such as a shirt number, and
+   * `compact` for a choice of one short word.
    */
-  width?: 'default' | 'narrow' | 'natural'
+  width?: 'compact' | 'default' | 'digits' | 'narrow' | 'natural'
 }
 
 /**
@@ -163,7 +175,8 @@ const lowerFirst = (name: string) => name.charAt(0).toLowerCase() + name.slice(1
  *
  * With `oneLine`, a wide table has each row on one line under the names of the columns, and
  * the error of a field stands above its row. The names above are for the eye only: every field
- * keeps its full label for a screen reader, and a field of a `shared` column shows it too.
+ * keeps its full label for a screen reader, and a field of a `shared` column shows it too, on a
+ * second line under its row.
  */
 export const InputTable = ({
   add,
@@ -206,10 +219,8 @@ export const InputTable = ({
                   </th>
                   {lines.map((line) => (
                     <td className={`hf-input-table-line-${line}`} key={line}>
-                      {row.fields.map((field, index) => {
-                        const column = columns[index]
-
-                        return column === undefined || (column.line ?? 1) !== line ? null : (
+                      {runs(columns, row.fields, line, oneLine !== undefined).map((run) => {
+                        const items = run.items.map(({ column, field }) => (
                           <Item
                             column={column}
                             errorAbove={oneLine !== undefined}
@@ -217,6 +228,14 @@ export const InputTable = ({
                             key={field.id}
                             row={row}
                           />
+                        ))
+
+                        return run.shared ? (
+                          <div className="hf-input-table-shared-line" key={run.items[0]!.field.id}>
+                            {items}
+                          </div>
+                        ) : (
+                          items
                         )
                       })}
                     </td>
@@ -267,10 +286,41 @@ export const InputTable = ({
   )
 }
 
+type Run = { items: { column: InputTableColumn; field: InputTableField }[]; shared: boolean }
+
+// The fields of one line of a row. In a table with `oneLine`, the fields of shared columns that
+// stand next to each other are one run, which can take a line of its own.
+const runs = (
+  columns: readonly InputTableColumn[],
+  fields: readonly InputTableField[],
+  line: 1 | 2,
+  oneLine: boolean,
+) =>
+  fields.reduce<Run[]>((list, field, index) => {
+    const column = columns[index]
+
+    if (column === undefined || (column.line ?? 1) !== line) {
+      return list
+    }
+
+    const shared = oneLine && column.shared === true
+    const last = list.at(-1)
+
+    if (last !== undefined && last.shared === shared) {
+      last.items.push({ column, field })
+    } else {
+      list.push({ items: [{ column, field }], shared })
+    }
+
+    return list
+  }, [])
+
 // The room of a column, the same for its fields and for its name above them.
 const itemClassName = (column: InputTableColumn) =>
   classNames(
     'hf-input-table-item',
+    column.width === 'digits' && 'hf-input-table-narrow',
+    column.width === 'compact' && 'hf-input-table-natural',
     column.width !== undefined && `hf-input-table-${column.width}`,
     column.shared === true && 'hf-input-table-shared',
   )
@@ -318,7 +368,15 @@ const Errors = ({ columns, fields }: { columns: readonly InputTableColumn[]; fie
 
     return column === undefined || field.hidden === true || !field.error
       ? []
-      : [{ error: column.shared === true ? `${column.name}: ${field.error}` : field.error, id: field.id }]
+      : [
+          {
+            error:
+              column.shared === true
+                ? `${[column.name, column.spoken].filter(Boolean).join(' ')}: ${field.error}`
+                : field.error,
+            id: field.id,
+          },
+        ]
   })
 
   return errors.length === 0 ? null : (
@@ -350,7 +408,10 @@ const Item = ({
   const label = (
     <>
       {column.name}
-      <span className="hf-visually-hidden">, {lowerFirst(row.header)}</span>
+      {column.spoken === undefined ? null : ' '}
+      <span className="hf-visually-hidden">
+        {column.spoken}, {lowerFirst(row.header)}
+      </span>
     </>
   )
   const hidden = field.hidden === true

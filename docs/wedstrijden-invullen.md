@@ -224,15 +224,15 @@ De uitleg bij een kaart staat onder "Uitleg".
 2. Kies voor sc Heerenveen de spelers uit de selectie, of kies "Andere speler" en schrijf zijn naam.
    Een speler die de selectie heeft verlaten, staat niet meer in de lijst.
    Speelde hij in een oudere wedstrijd, kies dan "Andere speler" en schrijf zijn naam: het verslag koppelt hem bij het opslaan aan zijn eigen rij.
-   Een speler uit de selectie krijgt het rugnummer van de selectie: de lijst toont het voor zijn naam, en er staat geen veld Rugnummer bij.
-   Alleen bij "Andere speler" en bij een speler zonder nummer staat het veld Rugnummer.
+   Een speler uit de selectie krijgt het rugnummer van de selectie: de lijst toont het voor zijn naam, en er staat geen veld Nr. bij.
+   Alleen bij "Andere speler" en bij een speler zonder nummer staat het veld Nr., voor het rugnummer.
    Laat het leeg als de speler geen rugnummer had.
    Voor de tegenstander schrijf je de naam, en de velden bieden de selectie van de club en de namen uit eerdere verslagen aan: begin te typen en kies een naam, of schrijf zelf een naam.
    Een naam uit de selectie krijgt bij het opslaan zijn persoon.
    Een speler staat in het verslag één keer, in de basis of op de bank (de rol).
    De lijst van een plek op de bank toont de spelers die niet in de basis staan, en kies je een speler van de bank voor de basis, dan wordt zijn plek op de bank leeg.
 3. Vul de wissels, de doelpunten, de kaarten en de gemiste strafschoppen in.
-   Bij 45+1 schrijf je 45 als minuut en 1 bij blessuretijd.
+   Bij 45+1 schrijf je 45 als minuut en 1 bij Extra, voor de blessuretijd.
    De minuut van een doelpunt en van een gele kaart mag leeg blijven als niemand hem weet.
    Dat staat dan onder de andere gebeurtenissen, zonder minuut.
    Een rode of geel-rode kaart, een wissel en een gemiste strafschop hebben wel een minuut nodig.

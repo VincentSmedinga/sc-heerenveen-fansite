@@ -739,7 +739,7 @@ export function checkReportForm(values: ReportValues, context: ReportContext): C
     }
 
     const [id, message] = placeIssue(issue, placesOf, where)
-    // The row of a player of the squad with a number has no field Rugnummer (issue 1996): a
+    // The row of a player of the squad with a number has no field Nr. (issue 1996): a
     // number twice is told at his list Speler, where the number shows.
     const row = /^speler-wij-(\d+)-rugnummer$/u.exec(id)
     const shown = row === null || showsShirtNumber(values.wij.speler[Number(row[1]) - 1] ?? {}, 'wij', context.squad)

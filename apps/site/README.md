@@ -1854,7 +1854,7 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
   Was het vanaf het begin fout, dan krijgen de opgeslagen opstellingen van dat seizoen met het oude nummer ook het nieuwe nummer, behalve bij een botsing met een andere speler.
   `readSquad` (`src/beheer/match-reports.ts`) geeft de selectie met het nummer van de dag van de wedstrijd, voor het formulier van het verslag, het plakken en het live verslag; een opgeslagen verslag houdt zijn nummers tot het weer wordt opgeslagen.
   De knop die de vorige opstelling overneemt, geeft elke speler uit de selectie het nummer van de dag van deze wedstrijd (#1122).
-  In het formulier van het verslag heeft een speler uit de selectie met een nummer op die dag geen veld Rugnummer: de keuzelijst Speler toont het nummer, en `checkReportForm` slaat altijd dat nummer op, ook als het verzoek een ander meestuurt (`squadShirtNumberOf` en `showsShirtNumber` in `src/beheer/report-fields.ts`; #1996).
+  In het formulier van het verslag heeft een speler uit de selectie met een nummer op die dag geen veld Nr.: de keuzelijst Speler toont het nummer, en `checkReportForm` slaat altijd dat nummer op, ook als het verzoek een ander meestuurt (`squadShirtNumberOf` en `showsShirtNumber` in `src/beheer/report-fields.ts`; #1996).
   Het veld staat alleen bij Andere speler, bij een speler zonder nummer en bij de tegenstander.
 - Onder het formulier staat "Dezelfde persoon als", voor een speler die er als twee personen in staat, zoals na een naamswijziging (#977).
   De redactie zoekt de andere persoon (`?zoek=`, een formulier met GET) en kiest hem uit een lijst met de seizoenen en de Wikipedia-pagina erbij.

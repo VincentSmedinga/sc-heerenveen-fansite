@@ -448,7 +448,7 @@ for (const [name, javaScriptEnabled] of [
 
       // A number without a name: the error is in the summary and at the field, the summary has
       // the focus, and what was typed is still there.
-      await page.getByLabel('Rugnummer, speler 1', { exact: true }).last().fill('5')
+      await page.getByLabel('Nr. (rugnummer), speler 1', { exact: true }).last().fill('5')
       await page.getByRole('button', { exact: true, name: 'Opslaan' }).first().click()
       await expect(page.locator('#fouten')).toBeVisible()
       await expect(page.locator('#speler-zij-1-naam-error')).toBeVisible()

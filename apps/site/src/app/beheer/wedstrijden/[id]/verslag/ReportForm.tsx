@@ -405,8 +405,13 @@ export function ReportFields() {
       </Select.Option>
     ))
   const minutes: InputTableColumn[] = [
-    { name: 'Minuut', width: 'narrow' },
-    { hideOptional: true, name: 'Blessuretijd', required: false, width: 'narrow' },
+    { name: 'Min.', spoken: '(minuut)', width: 'digits' },
+    { hideOptional: true, name: 'Extra', required: false, spoken: '(blessuretijd)', width: 'digits' },
+  ]
+  // Erin and Eruit stand on a second line under their row, so a name has the room to be read.
+  const substitutionPlayers: InputTableColumn[] = [
+    { line: 2, name: 'Erin', shared: true },
+    { line: 2, name: 'Eruit', shared: true },
   ]
   const clock = (kind: RowKind, side: Side, number: number, row: Row) => [
     text(kind, side, number, 'minuut', row, true),
@@ -693,7 +698,7 @@ export function ReportFields() {
         <>
           <Text appearance="meta">
             {own
-              ? 'Kies een speler uit de selectie, of Andere speler als hij er niet in staat of de selectie heeft verlaten, en typ dan zijn naam. Een speler uit de selectie krijgt het rugnummer van de selectie. Het veld Rugnummer staat alleen bij Andere speler en bij een speler zonder nummer, en mag leeg blijven.'
+              ? 'Kies een speler uit de selectie, of Andere speler als hij er niet in staat of de selectie heeft verlaten, en typ dan zijn naam. Een speler uit de selectie krijgt het rugnummer van de selectie. Het veld Nr. staat alleen bij Andere speler en bij een speler zonder nummer, en mag leeg blijven.'
               : 'Schrijf de naam van de speler zoals de bron hem schrijft. Het rugnummer mag leeg blijven. Een kant die niet af is, mag leeg blijven.'}
           </Text>
           <Text appearance="meta" id={explanationId(formationId(side))}>
@@ -701,8 +706,8 @@ export function ReportFields() {
             formatie mag ontbreken.
           </Text>
           <Text appearance="meta" id={roleHintId(side)}>
-            Een team heeft één aanvoerder. Zodra een speler Basis en aanvoerder heeft, staat die keuze niet meer bij de
-            anderen van {club(side)}.
+            Een team heeft één aanvoerder. Zodra een speler Aanvoerder heeft, staat die keuze niet meer bij de anderen
+            van {club(side)}.
           </Text>
           {!own && offered ? (
             <Text appearance="meta" id={goalNamesHintId}>
@@ -751,24 +756,24 @@ export function ReportFields() {
             'speler',
             side,
             [
-              // Ours only have a number and a name for "Andere speler": they share the place of
-              // the list Speler, without a column of their own.
-              { hideOptional: true, name: 'Rugnummer', required: false, shared: own, width: 'narrow' },
-              ...(own
-                ? [
-                    { name: 'Speler' },
-                    { hideOptional: true, name: 'Naam van de andere speler', required: false, shared: true },
-                  ]
-                : [{ name: 'Naam' }]),
-              { name: 'Rol', width: 'natural' as const },
+              // Ours only have a number and a name for "Andere speler": they stand on a second
+              // line under the list Speler, without a column of their own. The list comes first
+              // for them, and the number for the opponent.
+              ...(own ? [{ name: 'Speler' }] : []),
+              {
+                hideOptional: true,
+                name: 'Nr.',
+                required: false,
+                shared: own,
+                spoken: '(rugnummer)',
+                width: 'digits' as const,
+              },
+              own
+                ? { hideOptional: true, name: 'Naam', required: false, shared: true, spoken: 'van de andere speler' }
+                : { name: 'Naam' },
+              { name: 'Rol', width: 'compact' as const },
             ],
             (row, number) => [
-              // A player of the squad with a number has no field: the list Speler shows his
-              // number, and the report gives him that one (issue 1996).
-              {
-                ...text('speler', side, number, 'rugnummer', row, true),
-                hidden: !showsShirtNumber(row, side, choices.squad),
-              },
               ...(own
                 ? [
                     choice(
@@ -787,9 +792,17 @@ export function ReportFields() {
                         <Select.Option value={otherPlayer}>Andere speler</Select.Option>
                       </>,
                     ),
-                    { ...text('speler', side, number, 'naam', row), hidden: row.keuze !== otherPlayer },
                   ]
-                : [text('speler', side, number, 'naam', row, false, true)]),
+                : []),
+              // A player of the squad with a number has no field: the list Speler shows his
+              // number, and the report gives him that one (issue 1996).
+              {
+                ...text('speler', side, number, 'rugnummer', row, true),
+                hidden: !showsShirtNumber(row, side, choices.squad),
+              },
+              own
+                ? { ...text('speler', side, number, 'naam', row), hidden: row.keuze !== otherPlayer }
+                : text('speler', side, number, 'naam', row, false, true),
               choice(
                 'speler',
                 side,
@@ -825,8 +838,8 @@ export function ReportFields() {
         side,
         <>
           <Text appearance="meta">
-            Bij 45+1 vul je 45 in als minuut en 1 bij blessuretijd. Wie erin komt, zit op de bank: zet hem eerst bij
-            Opstelling en bank met de rol Bank. Wie eruit gaat, staat op het veld.
+            Bij 45+1 vul je 45 in als minuut en 1 bij Extra (blessuretijd). Wie erin komt, zit op de bank: zet hem eerst
+            bij Opstelling en bank met de rol Bank. Wie eruit gaat, staat op het veld.
           </Text>
           <Text appearance="meta" id={outHintId(side)}>
             {live
@@ -841,7 +854,7 @@ export function ReportFields() {
               <Link href={`#${listId('speler', side)}`}>Zet eerst een speler op de bank</Link>, bij Opstelling en bank.
             </Text>
           ) : null}
-          {table('wissel', side, [...minutes, { line: 2, name: 'Erin' }, { line: 2, name: 'Eruit' }], (row, number) => {
+          {table('wissel', side, [...minutes, ...substitutionPlayers], (row, number) => {
             // With JavaScript the list holds who is on the pitch at the moment of this row. The
             // player the row has now stays, with a note, so nothing disappears quietly.
             const squad = live ? squadOnRows(current, side, number - 1) : undefined
