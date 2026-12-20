@@ -21,10 +21,10 @@ import { compact } from '#src/beheer/density'
 import { listStoriesOfSupporter } from '#src/beheer/fan-stories'
 import { parseItemId } from '#src/beheer/items'
 import { requireRole } from '#src/beheer/require-role'
+import { AboutPersonLine, StorySubjectLink } from '#src/beheer/StorySubjectLink'
 import { findSupporter } from '#src/beheer/supporter-management'
 import { getDatabase } from '#src/database'
 import { storyDay, storyStates } from '#src/fans/stories-form'
-import { storyMatchMoment, storyMatchName } from '#src/fans/story-match'
 import { FocusOnLoad } from '#src/FocusOnLoad'
 
 import { blockAccount, renameAccount, unblockAccount } from '../actions'
@@ -130,13 +130,11 @@ export default async function SupporterPage({ params, searchParams }: Props) {
                     <Tag tone={storyStates[story.status].tone}>{storyStates[story.status].label}</Tag>
                   </Text>
                   <Text appearance="meta">
-                    <Link href={story.matchPath}>
-                      {storyMatchName(story.match)}
-                      <Text as="span" className="hf-visually-hidden">{`, ${storyMatchMoment(story.match)}`}</Text>
-                    </Link>
+                    <StorySubjectLink subject={story.subject} />
                     {` · ${storyDay(story.submittedAt)}`}
                   </Text>
                   <StoryQuote>{story.text}</StoryQuote>
+                  <AboutPersonLine subject={story.subject} />
                 </List.Item>
               ))}
             </List>

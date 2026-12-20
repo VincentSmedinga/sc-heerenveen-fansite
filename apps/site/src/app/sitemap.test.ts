@@ -31,6 +31,9 @@ const notInSitemap: string[] = [
   // The form of a fan's story at a match (#2230): personal and never indexed.
   '/fans/tribune/wedstrijden/[seizoen]/[wedstrijd]',
   // The stories of fans at a match (#2232): never indexed.
+  // The form of a fan's story at a player and the stories at a player (#2233): as above.
+  '/fans/tribune/spelers/[speler]',
+  '/spelers/[seizoen]/tribune',
   '/wedstrijden/[seizoen]/[wedstrijd]/tribune',
   '/beheer',
   '/beheer/accounts',

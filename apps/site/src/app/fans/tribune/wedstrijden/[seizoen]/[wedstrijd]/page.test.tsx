@@ -32,10 +32,12 @@ const match = {
   status: 'played',
 } as Match
 
+const path = '/fans/tribune/wedstrijden/2026-27/2026-12-19-fc-twente'
+
 const story: OwnStory = {
-  match,
-  path: '/fans/tribune/wedstrijden/2026-27/2026-12-19-fc-twente',
+  path,
   status: 'approved',
+  subject: { formPath: path, kind: 'match', match, publicPath: '/wedstrijden/2026-27/2026-12-19-fc-twente' },
   submittedAt: new Date('2026-12-20T10:00:00Z'),
   text: 'Wat een middag.',
 }

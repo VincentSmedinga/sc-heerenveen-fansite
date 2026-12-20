@@ -19,7 +19,13 @@ import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 import { lineUpSeasonSlug, seedSeasonLineUps } from '../e2e/season-line-ups.ts'
-import { anchorProblems, matchPageAnchors, publishedAnchors, seasonPitchAnchors } from '../src/anchors.ts'
+import {
+  anchorProblems,
+  matchPageAnchors,
+  playerPageAnchors,
+  publishedAnchors,
+  seasonPitchAnchors,
+} from '../src/anchors.ts'
 import { iconCache, themeScriptCache } from '../src/cache-headers.ts'
 import { pages, shareImage } from '../src/pages.ts'
 import { releaseNotes } from '../src/release-notes.ts'
@@ -397,6 +403,18 @@ async function checkAnchors() {
 
   if (matchPage !== undefined) {
     published[matchPage] = [...matchPageAnchors]
+  }
+
+  // The same for the page of a player: the first name in the sitemap that is no page Spelers.
+  const playerPage = [...sitemap.matchAll(/<loc>[^<]*?(\/spelers\/[^</]+)<\/loc>/g)]
+    .map(([, path]) => path)
+    .find(
+      (path) =>
+        !(path in publishedAnchors) && !/\/(\d{4}-\d{2}|doelpunten|historie|overzicht|speeltijd|zoeken)$/.test(path),
+    )
+
+  if (playerPage !== undefined) {
+    published[playerPage] = [...playerPageAnchors]
   }
 
   const problems = []

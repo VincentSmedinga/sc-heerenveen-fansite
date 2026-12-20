@@ -1,6 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { adminUsers, auditLog, clubs, matches, supporters, supporterStories } from '@fansite/db/schema'
+import { adminUsers, auditLog, clubs, matches, persons, supporters, supporterStories } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -253,5 +253,39 @@ describe('the screen of the stories of fans', () => {
     expect(html).toContain('Wacht op de redactie')
     expect(html).toContain('Wat &lt;b&gt;een&lt;/b&gt; middag.')
     expect(html).not.toContain('De tweede helft')
+  })
+})
+
+describe('a story about a player (#2233)', () => {
+  beforeEach(async () => {
+    await database.db.delete(supporterStories)
+    await database.db.delete(persons)
+    const [person] = await database.db.insert(persons).values({ name: 'Jan de Vries', slug: 'jan-de-vries' })
+
+    await database.db.insert(supporterStories).values({
+      personId: person.insertId,
+      submittedAt: new Date('2026-11-02T10:00:00Z'),
+      supporterId: fan,
+      text: 'Top.',
+    })
+  })
+
+  it('says it is about a person, names him with a link to his page and names him on the buttons', async () => {
+    const html = await page()
+
+    expect(html).toMatch(
+      /<strong[^>]*>Over een persoon\.<\/strong> Let extra op privéleven, gezondheid en beschuldigingen\./,
+    )
+    expect(html).toContain('href="/spelers/jan-de-vries">Jan de Vries</a>')
+    expect(html).toContain(', Testfan bij Jan de Vries</span>')
+  })
+
+  it('says it on the screen of the account too', async () => {
+    const html = renderToStaticMarkup(
+      await SupporterPage({ params: Promise.resolve({ id: String(fan) }), searchParams: Promise.resolve({}) }),
+    )
+
+    expect(html).toContain('Over een persoon.')
+    expect(html).toContain('href="/spelers/jan-de-vries"')
   })
 })

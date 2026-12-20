@@ -210,7 +210,7 @@ export function StoryRulesCard() {
         Van de tribune
       </Heading>
       <Text>
-        {`Met een account schrijf je bij een wedstrijd één verhaal, van hoogstens ${storyMaxLength} tekens. De redactie leest het eerst. Je schermnaam staat erbij.`}
+        {`Met een account schrijf je bij elke wedstrijd en elke speler één verhaal, van hoogstens ${storyMaxLength} tekens. De redactie leest het eerst. Je schermnaam staat erbij.`}
       </Text>
       <List role="list">
         <List.Item>Schrijf over het voetbal, niet over iemands privéleven of gezondheid.</List.Item>

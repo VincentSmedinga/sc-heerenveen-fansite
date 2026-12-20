@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 import { editorRoles } from '@fansite/db/schema'
-import { Button, Card, Form, Heading, Link, List, Notice, Page, StoryQuote, Strong, Text } from '@fansite/design-system'
+import { Button, Card, Form, Heading, List, Notice, Page, StoryQuote, Strong, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import { adminAreas } from '#src/beheer/areas'
@@ -9,9 +9,11 @@ import { compact } from '#src/beheer/density'
 import { countFanStories, type FanStory, listFanStories, type StoryView, storyViewOf } from '#src/beheer/fan-stories'
 import { parseItemId } from '#src/beheer/items'
 import { requireRole } from '#src/beheer/require-role'
+import { AboutPersonLine, StorySubjectLink } from '#src/beheer/StorySubjectLink'
 import { getDatabase } from '#src/database'
 import { storyDay } from '#src/fans/stories-form'
-import { storyMatchMoment, storyMatchName } from '#src/fans/story-match'
+import { storyMatchMoment } from '#src/fans/story-match'
+import { storySubjectName } from '#src/fans/story-name'
 import { FocusOnLoad } from '#src/FocusOnLoad'
 import { SwitchLinks } from '#src/SwitchLinks'
 
@@ -103,13 +105,13 @@ export default async function TribunePage({ searchParams }: { searchParams: Prom
   )
 }
 
-/** One story: who and at which match, the text, who judged it, and the buttons. */
+/** One story: who and at which match or player, the text, who judged it, and the buttons. */
 function StoryRow({ changed, story, view }: { changed: boolean; story: FanStory; view: StoryView }) {
-  const { decided, id, match, screenName, status, version } = story
+  const { decided, id, screenName, status, subject, version } = story
   // The same clubs meet more often: a screen reader hears which match.
-  const moment = storyMatchMoment(match)
+  const moment = subject.kind === 'match' ? `, ${storyMatchMoment(subject.match)}` : ''
   const named = (
-    <Text as="span" className="hf-visually-hidden">{`, ${screenName} bij ${storyMatchName(match)}, ${moment}`}</Text>
+    <Text as="span" className="hf-visually-hidden">{`, ${screenName} bij ${storySubjectName(subject)}${moment}`}</Text>
   )
 
   return (
@@ -125,13 +127,11 @@ function StoryRow({ changed, story, view }: { changed: boolean; story: FanStory;
       <Text appearance="meta">
         <Strong>{screenName}</Strong>
         {' · '}
-        <Link href={story.matchPath}>
-          {storyMatchName(match)}
-          <Text as="span" className="hf-visually-hidden">{`, ${moment}`}</Text>
-        </Link>
+        <StorySubjectLink subject={subject} />
         {` · ${storyDay(story.submittedAt)}`}
       </Text>
       <StoryQuote>{story.text}</StoryQuote>
+      <AboutPersonLine subject={subject} />
       {decided === null ? null : (
         <Text appearance="meta">
           {`${status === 'approved' ? 'Goedgekeurd' : 'Afgewezen'} op ${storyDay(decided.at)} door ${decided.by}.`}

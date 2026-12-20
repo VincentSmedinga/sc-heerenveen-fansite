@@ -24,6 +24,12 @@
 export const matchPageAnchors: readonly string[] = ['verloop', 'opstelling', 'tribune']
 
 /**
+ * The anchors of the page of a player (`/spelers/jan-de-vries`), which every such page has: the
+ * card Van de tribune (#2233). The smoke test takes the address from the sitemap.
+ */
+export const playerPageAnchors: readonly string[] = ['tribune']
+
+/**
  * The anchors of Speeltijd of Spelers for a season with at least five line-ups, besides those
  * of `/spelers/speeltijd` below: the card "Wie stond waar?" (#2074). The made-up data of the
  * current season has too few line-ups for it, so the smoke test checks these on a season of its

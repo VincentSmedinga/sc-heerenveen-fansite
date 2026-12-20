@@ -2050,10 +2050,12 @@ export const storyStatuses = ['waiting', 'approved', 'rejected'] as const
 export type StoryStatus = (typeof storyStatuses)[number]
 
 /**
- * The stories of fans at a match (Van de tribune, #2230): at most one for each supporter and
- * match, plain text of one paragraph. Only the supporter writes the text; the editors approve
- * or refuse it (#2231), and a change makes it wait again. `submitted_at` is when the supporter
- * last sent or changed it. It goes with the account and with the match. Times are UTC.
+ * The stories of fans at a match or a player (Van de tribune, #2230, #2233): at most one for
+ * each supporter and match, and one for each supporter and person, plain text of one paragraph.
+ * A story is about exactly one of the two. Only the supporter writes the text; the editors
+ * approve or refuse it (#2231), and a change makes it wait again. `submitted_at` is when the
+ * supporter last sent or changed it. It goes with the account and with the match or the person;
+ * a merge of two persons moves it first (`mergePersonInto`). Times are UTC.
  */
 export const supporterStories = mysqlTable(
   'supporter_stories',
@@ -2062,9 +2064,8 @@ export const supporterStories = mysqlTable(
     supporterId: int('supporter_id', { unsigned: true })
       .notNull()
       .references(() => supporters.id, { onDelete: 'cascade' }),
-    matchId: int('match_id', { unsigned: true })
-      .notNull()
-      .references(() => matches.id, { onDelete: 'cascade' }),
+    matchId: int('match_id', { unsigned: true }).references(() => matches.id, { onDelete: 'cascade' }),
+    personId: int('person_id', { unsigned: true }).references(() => persons.id, { onDelete: 'cascade' }),
     text: varchar('text', { length: storyMaxLength }).notNull(),
     status: mysqlEnum('status', storyStatuses).notNull().default('waiting'),
     submittedAt: datetime('submitted_at').notNull(),
@@ -2072,6 +2073,9 @@ export const supporterStories = mysqlTable(
   (table) => [
     unique('supporter_stories_supporter_id_match_id_unique').on(table.supporterId, table.matchId),
     index('supporter_stories_match_id_status_idx').on(table.matchId, table.status),
+    unique('supporter_stories_supporter_id_person_id_unique').on(table.supporterId, table.personId),
+    index('supporter_stories_person_id_status_idx').on(table.personId, table.status),
+    check('supporter_stories_match_or_person', sql`(${table.matchId} IS NULL) <> (${table.personId} IS NULL)`),
   ],
 )
 

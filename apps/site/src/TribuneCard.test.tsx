@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { MatchStoriesCard } from './MatchStoriesCard'
+import { TribuneCard, type TribunePlace } from './TribuneCard'
 import { withoutIcons } from './without-icons'
 
 // The card "Van de tribune" on the page of a match (#2232).
@@ -14,10 +14,10 @@ const stories = (count: number) =>
     text: `Verhaal ${index + 1}.`,
   }))
 
-const show = (count: number) =>
-  withoutIcons(
-    renderToStaticMarkup(<MatchStoriesCard season="2026-27" slug="2026-12-19-fc-twente" stories={stories(count)} />),
-  )
+const match = { season: '2026-27', slug: '2026-12-19-fc-twente' }
+
+const show = (count: number, place: TribunePlace = match) =>
+  withoutIcons(renderToStaticMarkup(<TribuneCard place={place} stories={stories(count)} />))
 
 const all = 'href="/wedstrijden/2026-27/2026-12-19-fc-twente/tribune"'
 const write = 'href="/fans/tribune/wedstrijden/2026-27/2026-12-19-fc-twente"'
@@ -54,5 +54,13 @@ describe('the card Van de tribune', () => {
     expect(html).not.toContain('Verhaal 4.')
     expect(html).toContain('Alle 7')
     expect(html).toContain(all)
+  })
+
+  it('speaks of the player on the page of a player, and leads to his pages (#2233)', () => {
+    const none = show(0, { player: 'jan-de-vries' })
+
+    expect(none).toContain('Nog geen verhalen bij deze speler.')
+    expect(none).toContain('href="/fans/tribune/spelers/jan-de-vries"')
+    expect(show(4, { player: 'jan-de-vries' })).toContain('href="/spelers/jan-de-vries/tribune"')
   })
 })

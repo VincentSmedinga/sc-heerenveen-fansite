@@ -36,9 +36,9 @@ const AccountSection = () => (
       een maand na die voorbij is, dan bewaren we niets.
     </Text>
     <Text>
-      Schrijf je een verhaal voor Van de tribune, dan bewaren we de tekst, bij welke wedstrijd het hoort, hoe het ervoor
-      staat en wanneer je het instuurde. Ook tellen we hoe vaak je die dag instuurde. Keurt de redactie je verhaal goed,
-      dan kan het op de site staan, met je schermnaam erbij. Je haalt je eigen verhaal zelf weg bij{' '}
+      Schrijf je een verhaal voor Van de tribune, dan bewaren we de tekst, bij welke wedstrijd of speler het hoort, hoe
+      het ervoor staat en wanneer je het instuurde. Ook tellen we hoe vaak je die dag instuurde. Keurt de redactie je
+      verhaal goed, dan kan het op de site staan, met je schermnaam erbij. Je haalt je eigen verhaal zelf weg bij{' '}
       <Link href="/fans/mijn-account">Mijn account</Link>. Moet er een verhaal weg en kun je dat niet zelf, vraag het
       dan met <Link href="/contact?onderwerp=verwijderen">het contactformulier</Link>.
     </Text>
@@ -49,8 +49,9 @@ const AccountSection = () => (
     </Text>
     <Text>
       Andere fans zien je schermnaam en je punten in de standen, tenzij je dat uitzet. Een goedgekeurd verhaal staat met
-      je schermnaam bij de wedstrijd, voor iedereen te zien. Verder tonen we alleen cijfers van alle fans samen, zonder
-      namen. Een account is een profiel dat je zelf maakt. Wij bouwen er geen over je en voegen het met niets samen.
+      je schermnaam bij de wedstrijd of de speler, voor iedereen te zien. Verder tonen we alleen cijfers van alle fans
+      samen, zonder namen. Een account is een profiel dat je zelf maakt. Wij bouwen er geen over je en voegen het met
+      niets samen.
     </Text>
     <Text>
       We bewaren je account tot je het opheft. Gebruik je het twee jaar niet, dan sturen we één bericht, en het account

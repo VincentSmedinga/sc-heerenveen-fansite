@@ -7,14 +7,14 @@ import { cache } from 'react'
 
 import { matchMoment } from '#src/match-format'
 import { getMatchNeighbours } from '#src/match-neighbours'
-import { readMatchStories } from '#src/match-stories-read'
 import { PreviewHeader } from '#src/MatchPreviewViews'
-import { MatchStoriesCard } from '#src/MatchStoriesCard'
 import { seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import { getUnknownResultMatch, reportAddress } from '#src/report-data'
 import { matchesPath } from '#src/season-page'
 import { seasonAddress, seasonFromSlug } from '#src/seasons'
+import { readStories } from '#src/stories-read'
+import { TribuneCard } from '#src/TribuneCard'
 
 // The page of a match that was played and has no known result (`result_unknown`, #1622): the
 // clubs, the day and the words "Uitslag onbekend", with the match before and after it. It has
@@ -74,7 +74,7 @@ export async function UnknownResultPage({ season: seizoen, slug }: { season: str
   const now = new Date()
   const neighbours = await getMatchNeighbours(match.id, now)
   // This match has been played, so a fan can write a story at it (#2232).
-  const stories = await readMatchStories(match.id)
+  const stories = await readStories({ matchId: match.id })
   const [first, second] = clubsOf(match)
 
   return (
@@ -100,7 +100,7 @@ export async function UnknownResultPage({ season: seizoen, slug }: { season: str
       </Page.Cell>
       {stories === undefined ? null : (
         <Page.Cell area="tribune">
-          <MatchStoriesCard season={seizoen} slug={slug} stories={stories} />
+          <TribuneCard place={{ season: seizoen, slug }} stories={stories} />
         </Page.Cell>
       )}
       <Page.Cell area="neighbours">

@@ -61,6 +61,7 @@ const open = [
   'app/fans/inloggen/actions.ts',
   'app/fans/mijn-account/actions.ts',
   'app/fans/prognose/actions.ts',
+  'app/fans/tribune/spelers/[speler]/actions.ts',
   'app/fans/tribune/wedstrijden/[seizoen]/[wedstrijd]/actions.ts',
   'app/fans/uitblinker/actions.ts',
 ]
@@ -147,6 +148,7 @@ describe('the admin', () => {
       'app/fans/inloggen/actions.ts',
       'app/fans/mijn-account/actions.ts',
       'app/fans/prognose/actions.ts',
+      'app/fans/tribune/spelers/[speler]/actions.ts',
       'app/fans/tribune/wedstrijden/[seizoen]/[wedstrijd]/actions.ts',
       'app/fans/uitblinker/actions.ts',
     ])
