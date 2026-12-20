@@ -12229,12 +12229,12 @@
   - **Hoogstens 10 keer per dag** insturen of wijzigen, geteld per account op de dag in Nederland.
     Verwijderen geeft geen nieuwe ruimte.
     Opslaan zonder iets te veranderen telt niet en zet het verhaal niet opnieuw in de wacht.
-  - **Een wedstrijd zonder pagina** (bijvoorbeeld na een wijziging in het programma) houdt de fan's verhaal leesbaar en verwijderbaar.
+  - **Een wedstrijd zonder pagina** (bijvoorbeeld na een wijziging in het programma) houdt het verhaal van de fan leesbaar en verwijderbaar.
   - **Een geblokkeerd account** kan niet insturen of wijzigen, wel lezen en verwijderen.
   - **Niet ingelogd** staat op de pagina zelf de kaart om in te loggen, die dezelfde velden gebruikt als `/fans/inloggen`, en na de link kom je terug bij dezelfde wedstrijd.
   - **De status** is de enige kolom voor het oordeel van de redactie.
     Wie besliste en wanneer, hoort bij het scherm in Beheer (#2231).
-- **Waarom:** het formulier staat los van de wedstrijdpagina, zodat de cookie van de fan alleen onder `/fans` reist.
+- **Waarom:** het formulier staat los van de wedstrijdpagina, zodat het cookie van de fan alleen onder `/fans` meegaat.
   De teller staat op de rij van het account en wordt in dezelfde transactie bijgewerkt als het verhaal.
   Zo kan een dubbele klik de grens niet omzeilen.
-- **Alternatieven:** het formulier op de wedstrijdpagina (dan moet de cookie van de fan ook daar reizen en kan de pagina niet voor iedereen hetzelfde zijn); een eigen tabel voor de teller (meer opslag voor twee kolommen); de grens per 24 uur (een fan ziet dan niet wanneer het weer kan).
+- **Alternatieven:** het formulier op de wedstrijdpagina (dan moet het cookie van de fan ook daar meegaan en kan de pagina niet voor iedereen hetzelfde zijn); een eigen tabel voor de teller (meer opslag voor twee kolommen); de grens per 24 uur (een fan ziet dan niet wanneer het weer kan).

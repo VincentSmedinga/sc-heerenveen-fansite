@@ -89,6 +89,9 @@ export type AccountData = {
   remindersSent: number
   screenName: string
   screenNameChangedAt: Date | null
+  /** How often a story was sent or changed on the last day that happened, and that day. */
+  storySends: number
+  storySendsOn: null | string
 }
 
 /** A game, with what the supporter filled in there, or `undefined` for nothing. */
@@ -107,6 +110,8 @@ export async function accountData(db: Database, supporterId: number): Promise<Ac
       remindByEmail: supporters.remindByEmail,
       screenName: supporters.screenName,
       screenNameChangedAt: supporters.screenNameChangedAt,
+      storySends: supporters.storySends,
+      storySendsOn: supporters.storySendsOn,
     })
     .from(supporters)
     .where(eq(supporters.id, supporterId))

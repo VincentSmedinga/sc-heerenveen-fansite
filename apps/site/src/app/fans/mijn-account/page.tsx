@@ -40,7 +40,7 @@ const noticeId = 'melding'
 
 // The cards with the data stand in the wide column, the soft cards in the narrow one; on a
 // phone the narrow column comes after the wide one.
-const areas = pageAreas({ after: ['side'], main: ['main', 'played'] })
+const areas = pageAreas({ after: ['side'], main: ['main', 'stories', 'played'] })
 
 // The account of the supporter who is logged in: the screen name, the address and the choice
 // for the rankings, each with the way to change it, what the supporter played, and the cards to
@@ -103,7 +103,7 @@ export default async function MyAccountPage({
         </Notice>
         {message === undefined || moved ? null : <FocusOnLoad id={noticeId} key={message} />}
       </Page.Cell>
-      <Page.Section area="main" aria-label="Jouw gegevens en verhalen">
+      <Page.Cell area="main">
         <Card aria-labelledby="gegevens-kop">
           <Heading id="gegevens-kop" level={2}>
             Jouw gegevens
@@ -123,8 +123,10 @@ export default async function MyAccountPage({
           {supporter.blocked ? null : <RankingsSwitch on={account?.inRankings ?? true} />}
           {supporter.blocked ? null : <ReminderSwitch on={account?.remindByEmail ?? false} />}
         </Card>
+      </Page.Cell>
+      <Page.Cell area="stories">
         <StoriesCard stories={stories} />
-      </Page.Section>
+      </Page.Cell>
       <Page.Cell area="played">
         <Card aria-labelledby="gespeeld-kop">
           <Heading id="gespeeld-kop" level={2}>

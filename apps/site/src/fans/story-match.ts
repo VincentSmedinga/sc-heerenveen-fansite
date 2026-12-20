@@ -7,15 +7,12 @@ const longDate = new Intl.DateTimeFormat('nl-NL', {
   day: 'numeric',
   month: 'long',
   timeZone: 'UTC',
-  weekday: 'long',
   year: 'numeric',
 })
 
-/** "Zaterdag 19 december 2026 · Eredivisie". */
+/** "19 december 2026 · Eredivisie": a match that has begun has no day of the week. */
 export function storyMatchMoment(match: Pick<Match, 'competition' | 'matchDate'>) {
-  const day = longDate.format(new Date(`${match.matchDate}T00:00:00Z`))
-
-  return `${day.charAt(0).toUpperCase()}${day.slice(1)} · ${match.competition}`
+  return `${longDate.format(new Date(`${match.matchDate}T00:00:00Z`))} · ${match.competition}`
 }
 
 /** The two clubs, the home club first: "sc Heerenveen – FC Twente". */

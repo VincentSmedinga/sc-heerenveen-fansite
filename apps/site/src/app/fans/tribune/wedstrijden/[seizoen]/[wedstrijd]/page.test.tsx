@@ -70,7 +70,7 @@ describe('the page of a story at a match', () => {
   it('has the form for a fan without a story, with no maximum that cuts text', async () => {
     const page = await show()
 
-    expect(page).toContain('Zaterdag 19 december 2026 · Eredivisie')
+    expect(page).toContain('19 december 2026 · Eredivisie')
     expect(page).toContain('sc Heerenveen 2–1 FC Twente')
     expect(page).toContain('Je schermnaam Testfan staat erbij.')
     expect(page).toContain('Insturen')

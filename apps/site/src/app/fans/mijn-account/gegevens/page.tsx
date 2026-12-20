@@ -69,6 +69,11 @@ export default async function MyDataPage() {
             <DescriptionList.Item term="Naam gewijzigd">
               {account.screenNameChangedAt === null ? 'Nooit' : dateFormat.format(account.screenNameChangedAt)}
             </DescriptionList.Item>
+            {account.storySendsOn === null ? null : (
+              <DescriptionList.Item term="Verhalen ingestuurd of gewijzigd">
+                {`${account.storySends} keer op ${dayFormat.format(new Date(account.storySendsOn))}`}
+              </DescriptionList.Item>
+            )}
             {account.blockedAt === null ? null : (
               <DescriptionList.Item term="Geblokkeerd">
                 {`Sinds ${dateFormat.format(account.blockedAt)}`}
