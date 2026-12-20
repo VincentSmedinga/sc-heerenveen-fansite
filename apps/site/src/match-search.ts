@@ -838,6 +838,7 @@ export function viewOf(
   const chosen = hasChoice(filters)
   const clubs = countClubs(all, filters, scorer)
   const countries = countCountries(all, filters, scorer)
+  const byReferee = byRefereeName(all)
   const referees = countReferees(all, filters, scorer)
 
   return {
@@ -866,7 +867,7 @@ export function viewOf(
       filters.referee === undefined || referees.some((referee) => referee.name === filters.referee)
         ? referees
         : [...referees, { count: 0, name: filters.referee }].toSorted((first, second) =>
-            byRefereeName(all)(first.name, second.name),
+            byReferee(first.name, second.name),
           ),
     relaxed: chosen && found.length === 0 ? relaxedChoices(all, filters, scorer, world) : [],
     result,
