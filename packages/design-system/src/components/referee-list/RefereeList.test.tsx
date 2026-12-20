@@ -34,6 +34,36 @@ const referees: RefereeListReferee[] = [
 const rows = () => screen.getAllByRole('list')[0]!.querySelectorAll(':scope > li')
 
 describe('RefereeList', () => {
+  it('shows a shoot-out in the order of the clubs, at home and away', () => {
+    const shootOut = { ...match, goalsAgainst: 1, goalsFor: 1, penaltiesAgainst: 3, penaltiesFor: 5 }
+    const [first] = referees
+    render(
+      <RefereeList
+        referees={[
+          {
+            ...first!,
+            matches: [
+              { ...shootOut, home: true, id: 4 },
+              { ...shootOut, home: false, id: 5 },
+            ],
+          },
+        ]}
+      />,
+    )
+
+    const scores = [...document.querySelectorAll('.hf-referee-list-score')]
+    const seen = scores.map((score) => [...score.querySelectorAll('[aria-hidden]')].map((part) => part.textContent))
+    const heard = scores.map((score) =>
+      [...score.querySelectorAll('.hf-visually-hidden')].map((part) => part.textContent).join(''),
+    )
+
+    expect(seen).toEqual([
+      ['1–1', '(5–3 n.s.)'],
+      ['1–1', '(3–5 n.s.)'],
+    ])
+    expect(heard).toEqual(['1 tegen 1, na strafschoppen 5 tegen 3', '1 tegen 1, na strafschoppen 3 tegen 5'])
+  })
+
   it('reads the country before the name and shows the flag as decoration', () => {
     render(<RefereeList referees={referees} />)
 

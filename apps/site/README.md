@@ -699,12 +699,12 @@ Op beide is de naam in elke rij een link naar Zoeken in wedstrijden, met die sch
 De link houdt het seizoen en de keuze van competitie van de pagina vast.
 Een schermlezer hoort er "toon de 31 wedstrijden onder …" achter.
 De naam komt uit `referees`, en twee schrijfwijzen van één man tellen als één (#2241).
+Het aantal in de link is dat van Zoeken, en een scheidsrechter zonder wedstrijd in de keuze heeft geen link.
 
 Scheidsrechters in Europa (`EuropeanRefereesCard`, #2243) telt de gespeelde Europese wedstrijden per scheidsrechter (`europeanRefereesOf` in `src/european-referees.ts`), wie ons het laatst floot bovenaan.
 De kaart staat er bij de keuze Alles en Europa, en alleen met een Europese wedstrijd met een scheidsrechter.
 Bij alle seizoenen toont ze 5 scheidsrechters, en met meer dan 5 een link naar `app/wedstrijden/rondom/scheidsrechters/europa`; een seizoen toont iedereen.
 De lijst is `RefereeList` uit het designsysteem.
-Het aantal in de link is dat van Zoeken, en een scheidsrechter zonder wedstrijd in de keuze heeft geen link.
 De nul gehouden heeft bij alle seizoenen geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
 In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.
 
