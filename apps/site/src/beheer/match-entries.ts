@@ -44,6 +44,7 @@ import { accountName } from './account-name'
 import { recordAction } from './audit-log'
 import { lacksOf } from './match-lacks'
 import { listReportsToCheck } from './match-reports'
+import { listAdminReferees } from './referees'
 import { stadiumChoices } from './stadiums'
 
 // Writing the matches in the admin: the list, the one match an editor fills in, and the two
@@ -215,6 +216,7 @@ export async function findMatch(db: Pick<Database, 'select'>, id: number) {
     held: await waitingHeldChanges(db, id),
     match,
     pages: await listWikipediaPages(db, match.season),
+    referees: (await listAdminReferees(db)).map((referee) => referee.name),
     squad,
     stadiumBesideText: await hasStadiumBesideText(db, id),
     stadiums: stadiumChoices(await listAdminStadiums(db)),

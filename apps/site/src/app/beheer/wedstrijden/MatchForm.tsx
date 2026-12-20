@@ -60,6 +60,7 @@ const ours = 'sc Heerenveen'
 
 /** The `id` of the list of names of the opponent, and of the hint that says it is there. */
 const opponentNamesId = 'namen-tegenstander'
+const refereeNamesId = 'namen-scheidsrechter'
 const opponentNamesHintId = 'namen-tegenstander-hint'
 
 /** The statuses, the kinds of goal and the squad, as the form words them. */
@@ -85,6 +86,8 @@ export type MatchFormChoices = {
    * the club, then the names from earlier reports.
    */
   opponentNames?: readonly string[] | undefined
+  /** The names of the known referees, offered at the referee; a new name can be typed. */
+  referees?: readonly string[] | undefined
   /**
    * The match has a report, and the goals are the report's: the form shows them in words with a
    * link to the report, and has no fields for them.
@@ -455,8 +458,13 @@ export function MatchFields({ part }: { part?: FormPart | undefined }) {
             <Input {...field('toeschouwers')} autoComplete="off" inputMode="numeric" width="narrow" />
           </Field>
           <Field error={errors.scheidsrechter} hideOptional id="scheidsrechter" label="Scheidsrechter" required={false}>
-            <Input {...field('scheidsrechter')} autoComplete="off" />
+            <Input
+              {...field('scheidsrechter')}
+              autoComplete="off"
+              list={choices.referees?.length ? refereeNamesId : undefined}
+            />
           </Field>
+          {choices.referees?.length ? <InputSuggestions id={refereeNamesId} suggestions={choices.referees} /> : null}
           <Field error={errors.stadion} hideOptional id="stadion" label="Stadion" required={false}>
             <Input {...field('stadion')} autoComplete="off" autoCorrect="off" />
           </Field>

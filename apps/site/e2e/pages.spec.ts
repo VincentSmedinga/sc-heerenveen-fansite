@@ -21,6 +21,7 @@ import {
 } from './matches'
 import { mergePair, playerPages } from './persons'
 import { squadPlayerId } from './players'
+import { refereePair } from './referee-pair'
 import { lineUpSeasonSlug } from './season-line-ups'
 
 // Every page of the site, one line each, and the status code it must answer. A new page is one
@@ -651,6 +652,21 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/clubs/bestaat-niet', status: 404 },
   { admin: 'author', path: '/beheer/clubs', status: 404 },
   { admin: 'author', path: '/beheer/clubs/sv-proefdorp', status: 404 },
+  // The referees (#2242): the list with its filter and search, the form of a made-up referee,
+  // and the page that merges two of them.
+  { admin: 'editor', path: '/beheer/scheidsrechters', status: 200 },
+  { admin: 'editor', path: '/beheer/scheidsrechters?tonen=zonder-land&q=voorbeeld', status: 200 },
+  { admin: 'editor', path: '/beheer/scheidsrechters?fout=weg', status: 200 },
+  { admin: 'editor', path: '/beheer/scheidsrechters/{referee}', status: 200 },
+  { admin: 'editor', path: '/beheer/scheidsrechters/999999', status: 404 },
+  {
+    admin: 'editor',
+    path: '/beheer/scheidsrechters/samenvoegen?scheidsrechter={referee}&met={otherReferee}',
+    status: 200,
+  },
+  { admin: 'editor', path: '/beheer/scheidsrechters/samenvoegen', status: 200 },
+  { admin: 'author', path: '/beheer/scheidsrechters', status: 404 },
+  { admin: 'author', path: '/beheer/scheidsrechters/{referee}', status: 404 },
   { admin: 'author', path: '/beheer/wedstrijden/{match}', status: 404 },
   { admin: 'author', path: '/beheer/wedstrijden/{held}', status: 404 },
   // The quality of the data (#1163): the table of the seasons, the table of a season with a gap
@@ -770,6 +786,11 @@ async function withNumbers(path: string) {
         .replace('{player}', path.includes('{player}') ? String(await squadPlayerId()) : '{player}')
         .replaceAll('{person}', path.includes('{person}') ? String((await mergePair()).person) : '{person}')
         .replace('{otherPerson}', path.includes('{otherPerson}') ? String((await mergePair()).other) : '{otherPerson}')
+        .replaceAll('{referee}', path.includes('{referee}') ? String((await refereePair()).referee) : '{referee}')
+        .replace(
+          '{otherReferee}',
+          path.includes('{otherReferee}') ? String((await refereePair()).other) : '{otherReferee}',
+        )
         .replaceAll('{club}', path.includes('{club}') ? String((await clubPair()).club) : '{club}')
         .replace('{otherClub}', path.includes('{otherClub}') ? String((await clubPair()).other) : '{otherClub}')
     : path
