@@ -357,7 +357,7 @@
     }
 
     .hf-input-table-one-line-short .hf-input-table-compact {
-      flex-basis: 7rem;
+      flex-basis: 7.25rem;
     }
 
     /*
@@ -492,7 +492,7 @@
     }
 
     .hf-input-table-one-line-long .hf-input-table-compact {
-      flex-basis: 7rem;
+      flex-basis: 7.25rem;
     }
 
     /*
