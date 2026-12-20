@@ -7,7 +7,7 @@ import { reportFormationDerived, reportPlacesUnknown } from '@fansite/db/schema'
 import { Button, Card, Form, Heading, Link, Notice, Page, Strong, Tag, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
-import { finishPath, livePath, matchPath, pastePath } from '#src/app/beheer/wedstrijden/paths'
+import { finishPath, livePath, matchPath, pastePath, reportPreviewPath } from '#src/app/beheer/wedstrijden/paths'
 import { rowAreas, rowStyle } from '#src/beheer/areas'
 import { findClubColour } from '#src/beheer/club-colour'
 import { compact } from '#src/beheer/density'
@@ -34,6 +34,7 @@ import { submitRemoveReport, submitReport } from './actions'
 import { RemoveReportForm } from './RemoveReportForm'
 import { ReportDraftNotice, ReportErrorSummary, ReportFormProvider, ReportSavePanel } from './ReportForm'
 import { ReportViewSwitch, ReportWorkspace } from './ReportPreview'
+import { ReportWindowLink } from './ReportWindow'
 
 // Render on each request: the report changes with every entry and every import.
 export const dynamic = 'force-dynamic'
@@ -163,6 +164,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
             formId={reportFormId}
           />
           <ReportViewSwitch />
+          <ReportWindowLink href={reportPreviewPath(match.id)} />
         </Page.Toolbar>
         <Page.Cell area="main">
           <ReportErrorSummary />

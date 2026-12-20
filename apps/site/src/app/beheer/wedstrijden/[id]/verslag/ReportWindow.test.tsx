@@ -1,0 +1,230 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import type { ReportPreviewMatch } from '#src/beheer/report-preview'
+
+import { draftKey } from '#src/beheer/report-draft'
+import {
+  emptyRow,
+  emptySide,
+  noFormation,
+  type ReportFormState,
+  type ReportValues,
+  type Row,
+} from '#src/beheer/report-fields'
+import { reportChannelName } from '#src/beheer/report-window'
+
+import { ReportDraftNotice, ReportFormProvider } from './ReportForm'
+import { ReportWorkspace } from './ReportPreview'
+import { ReportWindowLink, ReportWindowPreview } from './ReportWindow'
+
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+})
+
+const squad = Array.from({ length: 13 }, (_, index) => ({
+  id: index + 1,
+  name: `Speler ${index + 1}`,
+  searchTerm: `Speler ${index + 1}`,
+  shirtNumber: index + 1,
+}))
+const player = (keuze: string): Row => ({ ...emptyRow('speler'), keuze, rol: 'basis' })
+const values: ReportValues = {
+  bron: '',
+  formatie: { wij: { eigen: '', keuze: '4-3-3' }, zij: noFormation() },
+  ruststand: { wij: '', zij: '' },
+  status: 'bezig',
+  tegenstander: 'nee',
+  wij: {
+    ...emptySide(),
+    doelpunt: [{ ...emptyRow('doelpunt'), minuut: '12', speler: 'wij-9' }],
+    speler: squad.slice(0, 11).map((one) => player(String(one.id))),
+  },
+  zij: emptySide(),
+}
+/** The same report with the goal in another minute. */
+const goalAt = (minute: string): ReportValues => ({
+  ...values,
+  wij: { ...values.wij, doelpunt: [{ ...values.wij.doelpunt[0]!, minuut: minute }] },
+})
+const preview: ReportPreviewMatch = {
+  afterNinety: null,
+  extraTime: false,
+  facts: [{ label: 'Competitie', value: 'Eredivisie' }],
+  home: true,
+  opponent: 'Testclub',
+  penalties: null,
+}
+const state = (of: ReportValues, version = 0): ReportFormState => ({ errors: {}, values: of, version, warnings: {} })
+
+const form = ({ answer = values, matchId = 7, saved = values } = {}) => (
+  <ReportFormProvider
+    action={() => Promise.resolve(state(answer, 1))}
+    choices={{
+      home: true,
+      matchHref: '/beheer/wedstrijden/7',
+      matchId,
+      opponent: 'Testclub',
+      preview,
+      series: null,
+      showDelay: 'binnen vijf minuten',
+      squad,
+    }}
+    initial={state(saved)}
+    title="Dit is nog niet af"
+  >
+    <ReportWindowLink href={`/beheer/wedstrijden/${matchId}/verslag/voorbeeld`} />
+    <ReportDraftNotice />
+    <ReportWorkspace />
+  </ReportFormProvider>
+)
+
+const own = (matchId = 7) => (
+  <ReportWindowPreview
+    formHref={`/beheer/wedstrijden/${matchId}/verslag`}
+    match={preview}
+    matchId={matchId}
+    saved={values}
+    squad={squad}
+  />
+)
+
+const follows = 'Loopt mee met het formulier in je andere venster. Nog niet opgeslagen.'
+const closed = 'Het formulier is niet open. Dit is het opgeslagen verslag.'
+const field = (container: HTMLElement, name: string) => container.querySelector(`[name="${name}"]`) as HTMLInputElement
+const text = (view: { container: HTMLElement }) => view.container.textContent ?? ''
+/** Lets the messages that are under way arrive. */
+const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 50)))
+
+describe('the link to the preview in a window of its own', () => {
+  it('is a real link that opens a new window, and says so', () => {
+    const view = render(form())
+    const link = view.getByRole('link', { name: 'Voorbeeld in eigen venster (nieuw venster)' })
+
+    expect(link.getAttribute('href')).toBe('/beheer/wedstrijden/7/verslag/voorbeeld')
+    expect(link.getAttribute('target')).toBe('_blank')
+  })
+
+  it('is not there without JavaScript', () => {
+    expect(renderToStaticMarkup(form())).not.toContain('Voorbeeld in eigen venster')
+  })
+})
+
+describe('the preview in a window of its own', () => {
+  it('shows the saved report and a link to the form without JavaScript, with one h1', () => {
+    const html = renderToStaticMarkup(own())
+
+    expect(html).toContain(closed)
+    expect(html).toContain('href="/beheer/wedstrijden/7/verslag"')
+    expect(html.match(/<h1/gu)).toHaveLength(1)
+    expect(html).toContain('minuut 12')
+  })
+
+  it('follows a change in the form, and says so', async () => {
+    const opened = render(own())
+    const editor = render(form())
+
+    await waitFor(() => expect(text(opened)).toContain(follows))
+    fireEvent.change(field(editor.container, 'doelpunt-wij-1-minuut'), { target: { value: '33' } })
+
+    await waitFor(() => expect(text(opened)).toContain('minuut 33'))
+    expect(opened.queryByRole('link', { name: 'Verslag invullen' })).toBeNull()
+  })
+
+  it('gets the values of an open form when it opens later', async () => {
+    const editor = render(form())
+
+    fireEvent.change(field(editor.container, 'doelpunt-wij-1-minuut'), { target: { value: '44' } })
+    const opened = render(own())
+
+    await waitFor(() => expect(text(opened)).toContain('minuut 44'))
+    expect(text(opened)).toContain(follows)
+  })
+
+  it('follows input that Herstel puts back, and the answer of the server after a button', async () => {
+    localStorage.setItem(draftKey(7), JSON.stringify({ savedAt: Date.now(), values: goalAt('55') }))
+    const opened = render(own())
+    const editor = render(form({ answer: goalAt('66') }))
+
+    fireEvent.click(editor.getByRole('button', { name: 'Herstel' }))
+    await waitFor(() => expect(text(opened)).toContain('minuut 55'))
+
+    fireEvent.click(editor.getAllByRole('button', { name: 'Wissel toevoegen' })[0]!)
+    await waitFor(() => expect(text(opened)).toContain('minuut 66'))
+  })
+
+  it('shows the saved report of the form that closed, with the link to the form again', async () => {
+    const opened = render(own())
+    const editor = render(form({ saved: goalAt('77') }))
+
+    await waitFor(() => expect(text(opened)).toContain('minuut 77'))
+    fireEvent.change(field(editor.container, 'doelpunt-wij-1-minuut'), { target: { value: '88' } })
+    await waitFor(() => expect(text(opened)).toContain('minuut 88'))
+    editor.unmount()
+
+    await waitFor(() => expect(text(opened)).toContain(closed))
+    expect(text(opened)).toContain('minuut 77')
+    expect(opened.getByRole('link', { name: 'Verslag invullen' })).not.toBeNull()
+  })
+
+  it('knows that a form goes away with its page, and that it is back with the page', async () => {
+    const opened = render(own())
+
+    render(form())
+    await waitFor(() => expect(text(opened)).toContain(follows))
+
+    fireEvent(window, new Event('pagehide'))
+    await waitFor(() => expect(text(opened)).toContain(closed))
+
+    fireEvent(window, new Event('pageshow'))
+    await waitFor(() => expect(text(opened)).toContain(follows))
+  })
+
+  it('keeps following when one of two forms of the match closes', async () => {
+    const opened = render(own())
+    const first = render(form())
+
+    render(form())
+    await settle()
+    first.unmount()
+    await settle()
+
+    expect(text(opened)).toContain(follows)
+  })
+
+  it('never follows the form of another match', async () => {
+    const opened = render(own(8))
+    const editor = render(form({ matchId: 7 }))
+
+    fireEvent.change(field(editor.container, 'doelpunt-wij-1-minuut'), { target: { value: '33' } })
+    await settle()
+
+    expect(text(opened)).toContain(closed)
+    expect(text(opened)).not.toContain('minuut 33')
+  })
+
+  it('has no live region, stores nothing and asks the server nothing, and closing it leaves the form', async () => {
+    const stored = vi.spyOn(Storage.prototype, 'setItem')
+    const fetched = vi.spyOn(globalThis, 'fetch')
+    const opened = render(own())
+    const editor = render(form())
+
+    await waitFor(() => expect(text(opened)).toContain(follows))
+    expect(opened.container.querySelector('[aria-live], [role="status"], [role="alert"]')).toBeNull()
+    opened.unmount()
+    await settle()
+
+    expect(field(editor.container, 'doelpunt-wij-1-minuut').value).toBe('12')
+    expect(stored).not.toHaveBeenCalled()
+    expect(fetched).not.toHaveBeenCalled()
+    stored.mockRestore()
+    fetched.mockRestore()
+  })
+
+  it('takes a channel with the number of the match in its name', () => {
+    expect(reportChannelName(7)).not.toBe(reportChannelName(8))
+  })
+})

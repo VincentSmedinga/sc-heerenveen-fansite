@@ -12177,3 +12177,20 @@
   - **De koppen van de kaarten** noemen de club zonder "van", zoals "Wissels sc Heerenveen"; de namen van de tabellen houden "van".
   - **Een fout kiezen** terwijl het voorbeeld openstaat, toont eerst het formulier.
   - **Zonder JavaScript** is er geen schakelaar en geen voorbeeld; de balk, "Uitleg", opslaan en de knoppen werken.
+
+## Het voorbeeld kan in een eigen venster, dat de waarden van het formulier in de browser krijgt
+
+- **Datum:** 19 december 2026
+- **Besluit:** onder het verslag staat de pagina `/beheer/wedstrijden/<nummer>/verslag/voorbeeld` met alleen het voorbeeld, voor dezelfde rollen als het formulier (#2219).
+  Een link aan het eind van de regel met Opslaan opent hem in een nieuw venster.
+  Het formulier stuurt zijn waarden over een `BroadcastChannel` met het nummer van de wedstrijd in de naam.
+- **Waarom:** zo zet je het voorbeeld naast het formulier zonder het formulier smaller te maken, en wordt er niets bewaard.
+- **Alternatieven:** het voorbeeld alleen achter de schakelaar (dan zie je nooit beide); de waarden via `localStorage` of de server (bewaart invoer of kost een verzoek per wijziging).
+- **Keuzes bij het bouwen** (20 december 2026):
+  - **De link** is een gewone link met `target="_blank"`, zonder `window.open`.
+    Een browser kan hem als tabblad openen, dat je naar een ander scherm sleept, maar een pop-upblokkade houdt hem niet tegen.
+  - **Een venster dat opent,** vraagt de open formulieren om hun waarden.
+  - **Gaat een formulier dicht,** dan stuurt het mee wat de server had, zodat het venster zonder nieuw verzoek het opgeslagen verslag toont.
+    Staat er nog een formulier van die wedstrijd open, dan volgt het venster dat weer.
+  - **De koppen:** het venster heeft de kop "Voorbeeld — Zo ziet de pagina eruit" als `h1`, met daaronder een verborgen kop met de clubs.
+    Zo volgen de koppen van de kaarten in het voorbeeld zonder een niveau over te slaan.
