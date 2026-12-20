@@ -25,6 +25,7 @@ Next.js leest alleen een `.env` in deze map, dus `next.config.ts` laadt de `.env
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | `pnpm --filter site dev`                   | De site met live herladen                                                                                              |
 | `pnpm --filter site build`                 | De build, als standalone map in `.next/standalone`                                                                     |
+| `pnpm --filter site test:rules`            | De tests die bestanden van het project lezen, na de laatste commit (zie _De controles_ in `CONTRIBUTING.md`)           |
 | `pnpm --filter site assemble <nieuwe map>` | Zet de standalone build en de statische bestanden in één map, zonder symbolische links                                 |
 | `pnpm --filter site smoke <map>`           | Start die map en controleert wat een bezoeker en een zoekmachine krijgen                                               |
 | `pnpm --filter site share-image`           | Maakt `public/share-image.png` opnieuw, de afbeelding bij het delen van links                                          |
@@ -117,7 +118,7 @@ Hij start de site een tweede keer, zonder bereikbare database, voor de foutpagin
 Eerst start hij `scripts/fake-smtp.js`, een nepmailserver voor `e2e/contact.spec.ts`.
 Die zet elke mail in `.next/fake-smtp`, en maakt zijn certificaat met `openssl`, dat dus op je computer moet staan (op macOS en op de runner van CI staat het er al).
 CI geeft de map die de job _Typecheck and build_ maakte mee in `SITE_FOLDER`, zodat dezelfde map wordt getoetst als bij de rooktest.
-CI draait de tests in vier delen, elk op een eigen runner met een eigen database: `--project=chromium --shard=1/3` tot `3/3`, en `--project=chromium-writing --no-deps` voor de tests die een artikel schrijven, samen met de rooktest.
+CI draait de tests in zes delen, elk op een eigen runner met een eigen database: `--project=chromium --shard=1/5` tot `5/5`, en `--project=chromium-writing --no-deps` voor de tests die een artikel schrijven, samen met de rooktest.
 Een gewone `--shard` over alle projecten werkt niet: het project `chromium-writing` hangt af van `chromium`, en Playwright zet dan alle tests in het eerste deel en meldt voor de andere een groene run zonder tests.
 `scripts/ci-e2e-report.js` laat zo'n deel falen.
 Faalt een pagina, dan noemt de log de pagina en het thema (in de naam van de test), de regel van axe en het element.

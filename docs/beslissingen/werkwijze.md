@@ -533,6 +533,34 @@
   Dat zijn nu jobs; de keuzes zelf, wat CI draait en wat het overslaat, zijn gelijk gebleven.
 - **Later:** sinds 22 november 2026 draait `main` niet altijd alles: bij een push naar `main` mogen ook lint, typecheck, de tests en de build zijn overgeslagen, als de code al is getoetst door zijn pull request (uitvoer `tested`).
   De afsluitende controle accepteert dat alleen als die uitvoer het zegt; zie _CI op `main` slaat controles over die de pull request al deed_.
+- **Later:** sinds 20 december 2026 draaien de tests in vier delen en de e2e-tests van `chromium` in vijf; zie _CI draait de tests in vier delen en de e2e-tests in vijf_.
+
+## CI draait de tests in vier delen en de e2e-tests in vijf
+
+- **Datum:** 20 december 2026
+- **Besluit:** _Migrate, seed and test_ is vier delen naast elkaar, elk met een eigen MariaDB: de site, `@fansite/db`, de importer en de rest.
+  De rest is elk ander pakket met een script `test` en de tests in de hoofdmap, dus een nieuw pakket valt niet buiten CI.
+  De migraties en de seed op een lege database draaien in het deel van `@fansite/db`.
+  De e2e-tests van `chromium` gaan van drie naar vijf delen; het deel dat artikelen schrijft, houdt zijn eigen database en de rooktest.
+  `pnpm test` op je eigen computer draait nog alles.
+- **Een deel zonder tests faalt:** `scripts/ci-test.js` start elk pakket en telt de geslaagde tests in de uitvoer van Vitest en `node --test`.
+  Een opdracht zonder geslaagde test faalt, want `pnpm --filter` zonder treffer en `node --test` zonder bestand eindigen met exitcode 0.
+- **Gemeten (20 december 2026, volledige runs, in seconden):** de klok van de eerste tot de laatste job, en de som van de seconden van alle jobs.
+
+  | Indeling                                              | Klok, mediaan     | Som, mediaan         |
+  | ----------------------------------------------------- | ----------------- | -------------------- |
+  | Eén testjob, e2e in drie delen (7 runs van PR's)      | 791 (614 tot 949) | 2470 (2171 tot 2578) |
+  | Vier testdelen, e2e in vijf delen (3 handmatige runs) | 409 (399 tot 418) | 2573 (2394 tot 2741) |
+
+  Dezelfde tests draaien: 1585 e2e-tests voor en na, en 18.398 tests in de testdelen tegen 18.392 ervoor.
+  Die zes erbij zijn de tests van `scripts/ci-test.js`.
+  De klok is 48% korter en de som 4% hoger.
+  Het deel van de site is nu het langste testdeel (254 tot 371 seconden); het verder splitsen viel buiten dit issue.
+  De runs: voor [50637333382](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50637333382), [50632584977](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50632584977), [50627088130](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50627088130), [50614903306](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50614903306), [50559930944](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50559930944), [50559478545](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50559478545) en [50555490559](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50555490559); na [50645423117](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50645423117), [50645425701](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50645425701) en [50645428297](https://github.com/VincentSmedinga/sc-heerenveen-fansite/actions/runs/50645428297).
+
+- **Waarom:** de projecteigenaar wacht op de klok, niet op de minuten.
+  Beide ketens moeten korter, want de langste bepaalt de run.
+- **Alternatieven:** alleen de tests of alleen de e2e-tests splitsen (dan bepaalt de andere keten de tijd); meer processen per runner (hielp in een eerdere meting weinig).
 
 ## Elke werkmap heeft een eigen database en eigen poorten
 
@@ -606,6 +634,7 @@
 - **Later:** sinds 9 november 2026 draait een Builder bij een wijziging die alleen CSS of tokens raakt `pnpm build`, `pnpm test:a11y` en `pnpm test:stories` niet meer zelf (zie _Een wijziging die alleen CSS of tokens raakt, draait lokaal minder_).
 - **Later:** sinds 25 november 2026 draait een Builder een zware controle alleen als die het eigen werk toetst of de screenshots levert, en de reviewer draait ook lint, typecheck en tests niet meer zelf (zie _Een Builder test lokaal alleen het eigen werk_ en _De Reviewer neemt de controles uit CI over_).
   Het slot en de grenzen op het aantal processen gelden nog.
+- **Later:** sinds 20 december 2026 draait CI `pnpm test` niet meer maar de delen van `scripts/ci-test.js`, dus de grens van twee pakketten tegelijk geldt daar alleen nog voor `pnpm build`; zie _CI draait de tests in vier delen en de e2e-tests in vijf_.
 
 ## Issue-formulieren in YAML, met drie soorten en zonder lege issues
 
@@ -948,6 +977,7 @@
 - **Let op:** de grens van vier is voorlopig, want vier tegelijk is maar twee minuten gemeten.
   Na de volgende mijlpaal kijken we opnieuw, met metingen die Vitest, de build en de browser apart tellen.
 - **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): de paragraaf in `AGENTS.md` heet nu _Builders on the load_; de regel blijft.
+- **Later:** zie _Een afhankelijk issue start op de branch van het eerste_ (20 december 2026): een issue dat op een ander wacht, kan al starten zodra de eerste pull request open is.
 
 ## De antwoordtijd van de host meten we met een script van buiten, en we veranderen niets aan de site
 
@@ -1040,6 +1070,7 @@
   Ook de pakketten die ervan afhangen; dan draait een wijziging in `db` of `shared` bijna alles.
   Een tabel met zware controles per soort wijziging; dat is trager en een lijst om bij te houden.
   Ook lint en typecheck aan CI laten; dat bespaart weinig en geeft meer rode runs.
+- **Later:** zie _Een Builder draait lokaal niet wat de commit-hook en CI al doen_ (20 december 2026): `pnpm lint` is geen lokale stap meer, en voor de site draait de Builder `test:rules` en `vitest run --changed`.
 
 ## De Builder wacht niet op CI
 
@@ -1124,6 +1155,7 @@
 - **Later:** zie _Na een verslag met "klaar" leest de Coordinator de herstelcommits, zonder tweede ronde_ en _De staande goedkeuring wacht niet op een ja over de verschillen_ (20 december 2026).
   De laatste commit hoeft niet meer de beoordeelde te zijn als de commits erna alleen bevindingen herstellen.
   De andere voorwaarden blijven.
+- **Later:** zie _Een afhankelijk issue start op de branch van het eerste_ (20 december 2026): na een rebase zonder verschil in de eigen commits geldt het verslag ook voor de nieuwe head-commit.
 
 ## De reviewer komt uit de plugin
 
@@ -1336,3 +1368,43 @@
   - De grens van twee rondes blijft.
 - **Waarom:** de goedkeuring geldt voor de beoordeelde commit, en zo ziet toch iemand wat daarna kwam.
 - **Alternatieven:** kleine bevindingen niet meer herstellen; na elke push opnieuw beoordelen.
+
+## Een afhankelijk issue start op de branch van het eerste
+
+- **Datum:** 20 december 2026
+- **Besluit:** de Builder van een afhankelijk issue start op de branch van de eerste pull request, zodra die open is (#2250).
+  - De tweede pull request heeft die branch als basis, zodat CI en de reviewer alleen het eigen werk zien.
+  - Verandert de eerste branch, dan neemt de tweede Builder dat over.
+  - Na het samenvoegen van de eerste gaan de eigen commits met `git rebase --onto` op `main`, zonder nieuw akkoord.
+  - Toont `git range-diff`, vanaf de beoordeelde commit, geen verschil, dan geldt het verslag van de reviewer ook voor de nieuwe head-commit, als elke controle opnieuw slaagt.
+    Zo niet, dan komt er een nieuwe ronde, binnen de grens van twee.
+    Commits die alleen bevindingen herstellen, vallen onder de regel voor herstelcommits.
+  - De staande goedkeuring dekt nooit een pull request met een andere basis dan `main`, of vóór de rebase.
+    GitHub zet de basis zelf op `main` als het de branch van de eerste verwijdert, en dan is de rebase nog niet gedaan.
+  - Er is hoogstens één migratie tegelijk onderweg.
+  - Het profiel in `AGENTS.md` heeft de regel `Dependent issues`, zodat de plugin `roles` hetzelfde doet.
+- **Waarom:** het wachten op het samenvoegen is het grootste deel van de doorlooptijd.
+  Op 20 december 2026 kostte het bij #2231 78 minuten.
+- **Nadeel:** herstel in de eerste pull request kan werk in de tweede geven.
+- **Alternatieven:** wachten met de tweede Builder tot de eerste is samengevoegd; beide issues in één pull request (te groot voor één review).
+
+## Een Builder draait lokaal niet wat de commit-hook en CI al doen
+
+- **Datum:** 20 december 2026
+- **Besluit:** een Builder draait `pnpm lint` niet meer lokaal, behalve na een wijziging aan de regels of de configuratie van ESLint, Stylelint of Prettier.
+  `pnpm typecheck` draait één keer, vlak voor de eerste push, en daarna alleen na een herstel in TypeScript.
+  Bij een wijziging in `apps/site` draait hij na de laatste commit `pnpm --filter site test:rules` en `vitest run --changed origin/main`, elk één keer.
+  Alle tests van de site draait hij niet.
+  Na een herstel draait hij alleen de testbestanden die faalden en de tests van wat het herstel raakt.
+  Voor de andere pakketten blijft het bij de tests die de gewijzigde code toetsen (#2249).
+  De tests van `scripts/`, `apps/site/scripts/` en de hoofdmap draait hij met `node --test`, ook bij een wijziging in de site.
+  - `test:rules` draait de tests in `apps/site/src` die bestanden van het project van schijf lezen.
+    Ze staan in `apps/site/rules-tests.ts`.
+    `src/rules-tests.test.ts` faalt als een test die `node:fs`, `import.meta.glob` of `?raw` gebruikt daar niet in staat.
+- **Waarom:** de commit-hook en CI doen lint al, en op 20 december 2026 ging 63% van de actieve tijd van twee Builders naar controles.
+  `vitest --changed` volgt imports en ziet een test die een bestand leest dus niet; samen met `test:rules` dekt het wat de wijziging kan raken.
+  Gemeten op die dag: de tests die bestanden lezen duurden 4,4 seconden, en bij een smalle wijziging kost dit veel minder dan alle tests.
+- **Nadeel:** een fout die alleen de volledige controle van lint ziet, komt pas in CI boven.
+  Een test die bestanden leest via een hulpbestand, ziet de controle van de lijst niet.
+  Bij een brede wijziging scheelt `--changed` weinig: 398 van de 487 testbestanden in 170 seconden.
+- **Alternatieven:** lint één keer voor de push; alleen `test:rules` en de eigen tests (sneller, maar meer rode runs in CI); alle tests één keer.

@@ -29,6 +29,7 @@
     "test": "node ../../scripts/worktree-env.js run -- vitest run && node --test 'scripts/*.test.js'",
     "test-data": "node ../../scripts/worktree-env.js guard -- node scripts/test-data.js",
     "test:a11y": "node ../../scripts/heavy-lock.js -- node ../../scripts/worktree-env.js run --database --ports e2e,e2e-without-database,mail -- playwright test",
+    "test:rules": "node ../../scripts/worktree-env.js run -- vitest run --config vitest.rules.config.ts",
     "typecheck": "tsc -b"
   },
   "dependencies": {

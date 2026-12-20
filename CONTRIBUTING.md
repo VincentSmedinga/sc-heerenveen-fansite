@@ -46,6 +46,7 @@ Een voorstel verandert daar niets aan.
 
 1. Kies een issue dat klaar is om te bouwen, of vraag in een nieuw issue of je idee past.
 2. Maak een branch vanaf een actuele `main`, met een naam zoals onder _Branches_ staat.
+   Noemt je opdracht de branch van een open pull request, begin dan daar (zie _Een issue dat op een ander wacht_).
 3. Bouw de kleinste wijziging die aan de acceptatiecriteria voldoet.
    Doe niets wat het issue niet vraagt; noteer wat je verder opvalt in een nieuw issue.
 4. Draai de controles (zie hieronder).
@@ -55,25 +56,94 @@ Een voorstel verandert daar niets aan.
 7. De reviewer controleert de pull request (zie _Reviews_).
    De projecteigenaar voegt hem samen, met squash, of de Coordinator onder de staande goedkeuring.
 
+### Een issue dat op een ander wacht
+
+Bouwt je issue voort op een ander issue, dan kun je beginnen zodra de eerste pull request open is.
+Je opdracht noemt dan de branch van die pull request.
+Er is hoogstens één databasemigratie tegelijk onderweg, ook over deze twee samen.
+
+1. Maak je branch vanaf de branch van de eerste, niet vanaf `main`.
+2. Open je pull request met die branch als basis (`gh pr create --base <branch>`).
+   Zo zien CI en de reviewer alleen je eigen werk.
+3. Verandert de eerste branch, ook tijdens je review, voeg die dan samen met de jouwe.
+   Doe dat voordat je je eigen pull request klaar noemt.
+   Moet je daarna eigen code aanpassen, doe dat dan in een aparte commit, niet in de merge-commit.
+4. Is de eerste samengevoegd, zet dan je eigen commits op `main`.
+   De laatste head van de eerste vind je met `gh pr view <eerste> --json headRefOid`.
+   Haal die head eerst op:
+
+   ```sh
+   git fetch origin main refs/pull/<eerste>/head
+   ```
+
+   De rebase laat merge-commits weg.
+   Bekijk daarom eerst elke merge-commit uit `git log --merges <laatste head van de eerste>..HEAD` met `git show --remerge-diff <sha>`.
+   Wat die toont, gaat verloren: zet het na de rebase terug in een eigen commit.
+
+   ```sh
+   git rebase --onto origin/main <laatste head van de eerste>
+   gh pr edit <jouw nummer> --base main
+   git push --force-with-lease origin <jouw branch>
+   ```
+
+   Zet de basis op `main` vóór de push, dan toetst CI de nieuwe head tegen `main`.
+   Hiervoor is geen nieuw akkoord nodig.
+
+5. Vergelijk wat de reviewer beoordeelde met je nieuwe commits, en zet de uitkomst in een reactie:
+
+   ```sh
+   git range-diff <laatste head van de eerste>..<beoordeelde commit> origin/main..HEAD
+   ```
+
+   De beoordeelde commit staat in het verslag van de reviewer.
+   Laat elke controle opnieuw slagen.
+   Is er geen verschil, dan geldt het verslag ook voor de nieuwe head-commit.
+   Een commit die als nieuw verschijnt, kwam na het verslag.
+   Herstelt die alleen bevindingen, dan is geen nieuwe ronde nodig (zie _Reviews_).
+   Bij elk ander verschil komt er een nieuwe ronde, binnen de grens van twee.
+
+Een pull request wordt pas samengevoegd als zijn basis `main` is en de rebase is gedaan.
+
 ### De controles
 
 CI draait op elke pull request lint, typecheck, `pnpm test` en de build, ook die van Storybook.
 De controles van de site en de stories slaat CI alleen over bij wijzigingen die ze niet raken (zie hieronder).
 Zo blijft geen wijziging ongetoetst, en lokaal draai je alleen wat je eigen werk toetst.
 
-Draai dit voordat je een pull request opent:
+Draai niet wat de commit-hook en CI al doen.
 
-```sh
-pnpm lint
-pnpm typecheck
-pnpm --filter <pakket> exec node ../../scripts/worktree-env.js run -- vitest run <testbestand>
-```
+- **Lint:** `pnpm lint` draai je lokaal niet.
+  De commit-hook draait ESLint, Stylelint en Prettier op de bestanden die je commit, en CI draait de volledige controle.
+  Uitzondering: je wijzigt de regels of de configuratie van ESLint, Stylelint of Prettier.
+- **Typecheck:** draai `pnpm typecheck` één keer, vlak voor de eerste push.
+  Daarna draai je hem alleen weer na een herstel in TypeScript.
+- **Tests van de site:** raakt je wijziging `apps/site`, draai dan na de laatste commit deze twee opdrachten, elk één keer:
 
-De laatste opdracht draait de tests die je gewijzigde code toetsen, ook de nieuwe.
-`<pakket>` is de naam uit de `package.json`, zoals `@fansite/importer`, en `<testbestand>` het pad vanaf de map van dat pakket.
-In het designsysteem zet je `--project unit` achter `vitest run`.
-De tests in `scripts/`, `apps/site/scripts/` en de hoofdmap draai je met `node --test <testbestand>`.
-De hele `pnpm test` en alle tests van een pakket hoeven niet.
+  ```sh
+  pnpm --filter site test:rules
+  pnpm --filter site exec node ../../scripts/worktree-env.js run -- vitest run --changed origin/main
+  ```
+
+  `test:rules` draait de tests die bestanden van het project van schijf lezen, zoals die van de sitemap, het beheer, de routes en de bezoekcijfers.
+  `--changed` ziet die niet, omdat ze het bestand niet importeren.
+  De lijst staat in `apps/site/rules-tests.ts`, en een test faalt als een test die `node:fs`, `import.meta.glob` of `?raw` gebruikt er niet in staat.
+  Een test die een bestand leest via een hulpbestand, ziet die controle niet: zet hem zelf in de lijst.
+  Alle tests van de site draai je niet: dat doet CI.
+
+- **Tests van de andere pakketten:** draai de tests die je gewijzigde code toetsen, ook de nieuwe:
+
+  ```sh
+  pnpm --filter <pakket> exec node ../../scripts/worktree-env.js run -- vitest run <testbestand>
+  ```
+
+  `<pakket>` is de naam uit de `package.json`, zoals `@fansite/importer`, en `<testbestand>` het pad vanaf de map van dat pakket.
+  In het designsysteem zet je `--project unit` achter `vitest run`.
+  De hele `pnpm test` en alle tests van een pakket hoeven niet.
+
+- **Tests van de scripts:** wijzig je iets in `scripts/`, `apps/site/scripts/` of de hoofdmap, draai dan ook de tests die dat toetsen, met `node --test <testbestand>`.
+  Ook bij een wijziging in `apps/site/scripts/`: `test:rules` en `--changed` draaien alleen tests in `src`.
+- **Na een herstel:** draai alleen de testbestanden die faalden en de tests van wat het herstel raakt.
+
 Veel tests van `packages/db`, de site en de importer draaien op een echte MariaDB.
 Start die eerst met `docker compose up -d --wait` (zie de [README van het package](packages/db/README.md)).
 
@@ -106,7 +176,7 @@ Wacht dan, en stop dat proces niet.
 Een slot dat langer dan 30 minuten vastzit, of waarvan het proces weg is, neemt de volgende over.
 De andere controles zijn begrensd: `pnpm test` draait hoogstens twee pakketten tegelijk, met elk hoogstens twee testprocessen, Playwright gebruikt er twee, en de commit-hook draait hoogstens twee taken tegelijk.
 In CI telt het slot niet, en de testprocessen van Vitest en Playwright houden hun standaard: daar staat `CI` aan, en een runner heeft één taak.
-De grens van twee pakketten tegelijk bij `pnpm build` en `pnpm test`, en de time-out van 30 seconden bij de tests van de database, gelden ook in CI.
+De grens van twee pakketten tegelijk bij `pnpm build`, en de time-out van 30 seconden bij de tests van de database, gelden ook in CI.
 Werk je in een worktree, dan krijg je een eigen database en eigen poorten, zodat twee sessies naast elkaar kunnen werken.
 `scripts/worktree-env.js` leidt ze af van de naam van de map, en de opdrachten hierboven gebruiken ze zonder dat je iets doet.
 Een gewone checkout en CI houden de poorten 3000, 6006, 3123, 3124, 3125 en 2525 en de database `fansite`.
@@ -118,19 +188,23 @@ CI draait die controles in jobs naast elkaar, zodat een run niet langer duurt da
 - _Decide which checks to run_ beslist wat de jobs van de site en van de stories doen (zie hieronder);
 - _Lint_ draait `pnpm lint`;
 - _Typecheck and build_ draait `pnpm typecheck` en `pnpm build`, en zet de map voor de host klaar die de twee jobs van de site gebruiken;
-- _Migrate, seed and test_ draait de migraties en de seed op een lege database, en `pnpm test`;
+- _Migrate, seed and test_ draait de tests van `pnpm test`.
+  Het zijn vier delen, elk op een eigen runner met een eigen database: de site, `@fansite/db`, de importer en de rest.
+  De rest is elk ander pakket met een script `test` en de tests in de hoofdmap, dus een nieuw pakket komt daar vanzelf bij.
+  Het deel van `@fansite/db` draait ook de migraties en de seed op een lege database.
+  `scripts/ci-test.js` verdeelt ze en laat een deel falen dat geen test draaide;
 - _Check the stories with axe_ draait `pnpm test:stories`;
 - _Check the site_ draait de rooktest en `pnpm test:a11y` op die map.
-  Het zijn vier delen, elk op een eigen runner met een eigen database.
-  Drie delen draaien de tests van het project `chromium`.
-  Het vierde draait de tests die een artikel schrijven, samen met de rooktest;
+  Het zijn zes delen, elk op een eigen runner met een eigen database.
+  Vijf delen draaien de tests van het project `chromium`.
+  Het zesde draait de tests die een artikel schrijven, samen met de rooktest;
 - _Lint, typecheck, test and build_ wacht op alle andere en is de controle die de regels voor `main` eisen.
   Hij slaagt alleen als elke job is geslaagd.
   Alleen de jobs van de site en van de stories mogen zijn overgeslagen, en op `main` ook lint, typecheck en build en de tests.
   Dat mag alleen als _Decide which checks to run_ dat zei.
   Hij wordt rood door drie dingen:
   een job die niet draaide terwijl hij had moeten draaien, een deel dat geen test draaide en een run die is afgebroken.
-  De regels staan in `scripts/ci-gate.js` en `scripts/ci-e2e-report.js`.
+  De regels staan in `scripts/ci-gate.js`, `scripts/ci-test.js` en `scripts/ci-e2e-report.js`.
   De beslissing _CI draait in parallelle jobs, met één afsluitende controle_ in `docs/beslissingen/werkwijze.md` zegt waarom.
 
 Hernoem je een job, dan hoeft alleen de naam van de laatste te blijven kloppen met de regels voor `main`.
