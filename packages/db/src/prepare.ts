@@ -5,6 +5,7 @@ import { connect } from './client.ts'
 import { migrateClubNamePeriods } from './club-name-history.ts'
 import { lockNameFor, withLock } from './lock.ts'
 import { updatePlayerAddresses } from './person-slugs.ts'
+import { migrateReferees } from './referees.ts'
 import { removeTestSources, seedMatches, seedRealSources, seedSquad } from './seed.ts'
 import { migrateStadiums } from './stadiums.ts'
 import { seedStaff } from './staff-seed.ts'
@@ -80,6 +81,7 @@ export async function prepareDatabase({
       }
 
       await migrateStadiums(db)
+      await migrateReferees(db)
       await migrateClubNamePeriods(db)
     })
 

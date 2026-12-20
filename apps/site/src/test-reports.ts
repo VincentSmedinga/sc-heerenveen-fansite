@@ -35,6 +35,7 @@ const match: Match = {
   penaltiesAgainst: null,
   penaltiesFor: null,
   referee: 'Pieter Maquette',
+  refereeId: null,
   resultSetAt: null,
   round: 'Speelronde 1',
   season: '2026/27',

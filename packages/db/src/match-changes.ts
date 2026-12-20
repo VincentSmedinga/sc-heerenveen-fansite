@@ -11,6 +11,7 @@ import type { Competition, Match, MatchChange, MatchStatus, NewMatchGoal } from 
 
 import { recordAction } from './audit-log.ts'
 import { dropHalfTimeThatNoLongerFits } from './match-edits.ts'
+import { linkMatchToReferee } from './referees.ts'
 import { matchChanges, matches, matchGoals } from './schema.ts'
 import { linkMatchToStadium } from './stadiums.ts'
 import { storeCompleteness } from './store-completeness.ts'
@@ -303,6 +304,7 @@ export async function updateMatch(
     | 'halfTimeFor'
     | 'home'
     | 'id'
+    | 'referee'
     | 'resultSetAt'
     | 'stadium'
     | 'status'
@@ -325,6 +327,7 @@ export async function updateMatch(
     })
     .where(eq(matches.id, before.id))
   await linkMatchToStadium(db, before.id, before)
+  await linkMatchToReferee(db, before.id, before)
 
   if (goalsChanged) {
     await db.delete(matchGoals).where(eq(matchGoals.matchId, before.id))

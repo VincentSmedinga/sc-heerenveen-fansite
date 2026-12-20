@@ -4,10 +4,11 @@ import type { PredictionMatch } from '@fansite/db/prediction-matches'
 import { clubs, fantasyPicks, fantasyPlayerLines, matches, persons, players } from '@fansite/db/schema'
 import { utcToAmsterdam } from '@fansite/db/season'
 import { nameInFront, shownPlayerName } from '@fansite/db/shown-name'
+import { splitStoredName } from '@fansite/shared/player-name'
 import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm'
 
 import { shirtNumberOn } from '../beheer/match-reports'
-import { personNameParts, personSortName, shortNameWith, splitStoredName, withLeads } from '../player-name'
+import { personNameParts, personSortName, shortNameWith, withLeads } from '../player-name'
 import {
   checkPicks,
   closesAt,

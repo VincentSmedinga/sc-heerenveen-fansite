@@ -5,6 +5,7 @@ import { createClubBook, repairClubs } from '@fansite/db/clubs'
 import { goalFieldsOf, lockedFields, type MatchPart } from '@fansite/db/match-edits'
 import { compareClaim, findMatchByDate } from '@fansite/db/match-lookup'
 import { createPersonBook, storePersonNames } from '@fansite/db/persons'
+import { linkMatchToReferee } from '@fansite/db/referees'
 import {
   matchAnnouncements,
   matches,
@@ -1465,6 +1466,7 @@ async function storeMatches(
           counts.updated++
           await db.update(matches).set(compared.fill).where(eq(matches.id, lookup.match.id))
           await linkMatchToStadium(db, lookup.match.id, lookup.match)
+          await linkMatchToReferee(db, lookup.match.id, lookup.match)
         } else {
           counts.unchanged++
         }
@@ -1676,6 +1678,7 @@ async function storeMatches(
       })
 
       await linkMatchToStadium(db, insertId)
+      await linkMatchToReferee(db, insertId)
       await storeGoals(db, insertId, entry.proposal.goals)
       continue
     }

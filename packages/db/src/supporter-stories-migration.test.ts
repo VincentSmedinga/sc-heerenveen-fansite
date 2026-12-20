@@ -65,7 +65,7 @@ describe('the migration of the stories at a player (#2233)', () => {
   })
 
   it('can run again after it stopped halfway', async () => {
-    const statements = readFileSync(path.join(import.meta.dirname, '../drizzle/0136_add_player_stories.sql'), 'utf8')
+    const statements = readFileSync(path.join(import.meta.dirname, '../drizzle/0137_add_player_stories.sql'), 'utf8')
       .split('--> statement-breakpoint')
       .filter((statement) => statement.trim() !== '')
 

@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "b142362b-8b64-4b27-ac50-01139915d32f",
+  "id": "35b901d0-9233-445d-a23a-a259a73218f0",
   "prevId": "1e69e5e9-72cd-47b3-8946-de4cda98290a",
   "tables": {
     "admin_login_attempts": {
@@ -600,7 +600,7 @@
         },
         "action": {
           "name": "action",
-          "type": "enum('item.hide','item.show','item.approve','item.unapprove','article.create','article.update','article.publish','article.unpublish','match.edit','match.undo','match.caught-up','match.differs','match.take-over','match.keep','match.add','match.delete','stadium.save','stadium.reset','club-name.save','club-name.reset','player.stats-differ','player.stats-take-over','player.stats-keep','player.add','player.edit','player.remove','player.field-take-over','player.field-keep','person.edit','person.merge','account.create','account.edit','account.disable','account.enable','club.edit','ground.create','ground.edit','ground-name.save','home-ground.save','gap.mark','gap.renew','gap.unmark','club.merge','supporter.rename','supporter.block','supporter.unblock','supporter.forget-address','quiz.create','quiz.edit','quiz.publish','squad.mark-complete','squad.unmark-complete','quote.add','quote.remove','forum-thread.set','story.approve','story.reject','story.remove')",
+          "type": "enum('item.hide','item.show','item.approve','item.unapprove','article.create','article.update','article.publish','article.unpublish','match.edit','match.undo','match.caught-up','match.differs','match.take-over','match.keep','match.add','match.delete','stadium.save','stadium.reset','club-name.save','club-name.reset','player.stats-differ','player.stats-take-over','player.stats-keep','player.add','player.edit','player.remove','player.field-take-over','player.field-keep','person.edit','person.merge','account.create','account.edit','account.disable','account.enable','club.edit','ground.create','ground.edit','ground-name.save','home-ground.save','gap.mark','gap.renew','gap.unmark','club.merge','supporter.rename','supporter.block','supporter.unblock','supporter.forget-address','quiz.create','quiz.edit','quiz.publish','squad.mark-complete','squad.unmark-complete','quote.add','quote.remove','forum-thread.set','story.approve','story.reject','story.remove','referee.edit','referee.merge')",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -5292,6 +5292,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "referee_id": {
+          "name": "referee_id",
+          "type": "int unsigned",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "result_set_at": {
           "name": "result_set_at",
           "type": "datetime",
@@ -5352,6 +5359,19 @@
           "tableTo": "stadiums",
           "columnsFrom": [
             "stadium_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "matches_referee_id_referees_id_fk": {
+          "name": "matches_referee_id_referees_id_fk",
+          "tableFrom": "matches",
+          "tableTo": "referees",
+          "columnsFrom": [
+            "referee_id"
           ],
           "columnsTo": [
             "id"
@@ -7372,6 +7392,130 @@
         }
       }
     },
+    "referee_spellings": {
+      "name": "referee_spellings",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int unsigned",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "spelling": {
+          "name": "spelling",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "referee_id": {
+          "name": "referee_id",
+          "type": "int unsigned",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "referee_spellings_referee_id_idx": {
+          "name": "referee_spellings_referee_id_idx",
+          "columns": [
+            "referee_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "referee_spellings_referee_id_referees_id_fk": {
+          "name": "referee_spellings_referee_id_referees_id_fk",
+          "tableFrom": "referee_spellings",
+          "tableTo": "referees",
+          "columnsFrom": [
+            "referee_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "referee_spellings_id": {
+          "name": "referee_spellings_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "referee_spellings_spelling_unique": {
+          "name": "referee_spellings_spelling_unique",
+          "columns": [
+            "spelling"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "referees": {
+      "name": "referees",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int unsigned",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "given_name": {
+          "name": "given_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "family_name_prefix": {
+          "name": "family_name_prefix",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "family_name": {
+          "name": "family_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "country": {
+          "name": "country",
+          "type": "varchar(6)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "referees_id": {
+          "name": "referees_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {
+        "referees_family_name_not_empty": {
+          "name": "referees_family_name_not_empty",
+          "value": "char_length(`referees`.`family_name`) > 0"
+        }
+      }
+    },
     "robots_txt": {
       "name": "robots_txt",
       "columns": {
@@ -8811,14 +8955,7 @@
           "name": "match_id",
           "type": "int unsigned",
           "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "person_id": {
-          "name": "person_id",
-          "type": "int unsigned",
-          "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         },
         "text": {
@@ -8852,14 +8989,6 @@
             "status"
           ],
           "isUnique": false
-        },
-        "supporter_stories_person_id_status_idx": {
-          "name": "supporter_stories_person_id_status_idx",
-          "columns": [
-            "person_id",
-            "status"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -8888,19 +9017,6 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "supporter_stories_person_id_persons_id_fk": {
-          "name": "supporter_stories_person_id_persons_id_fk",
-          "tableFrom": "supporter_stories",
-          "tableTo": "persons",
-          "columnsFrom": [
-            "person_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -8918,21 +9034,9 @@
             "supporter_id",
             "match_id"
           ]
-        },
-        "supporter_stories_supporter_id_person_id_unique": {
-          "name": "supporter_stories_supporter_id_person_id_unique",
-          "columns": [
-            "supporter_id",
-            "person_id"
-          ]
         }
       },
-      "checkConstraint": {
-        "supporter_stories_match_or_person": {
-          "name": "supporter_stories_match_or_person",
-          "value": "(`supporter_stories`.`match_id` IS NULL) <> (`supporter_stories`.`person_id` IS NULL)"
-        }
-      }
+      "checkConstraint": {}
     },
     "supporters": {
       "name": "supporters",

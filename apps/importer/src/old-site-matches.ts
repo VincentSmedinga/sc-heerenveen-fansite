@@ -2,6 +2,7 @@ import type { Competition, Match, MatchEdit, NewMatchStatistics } from '@fansite
 
 import { dropHalfTimeThatNoLongerFits, lockedFields } from '@fansite/db/match-edits'
 import { compareClaim, findMatchByDate } from '@fansite/db/match-lookup'
+import { linkMatchToReferee, substituteNote } from '@fansite/db/referees'
 import { matchEdits, matches, matchLimits, matchStatistics } from '@fansite/db/schema'
 import { keepSourceDifferences, readTakenOverParts } from '@fansite/db/source-differences'
 import { isNeutralMatch } from '@fansite/db/stadiums'
@@ -85,9 +86,9 @@ const withoutUnknownInitial = (name: string) => name.trim().replace(/^X\.(\s+|$)
 
 /**
  * The fields of a match that this step writes, apart from the club and its name. The link to
- * the thread of the forum is the editors' alone (#2187).
+ * the thread of the forum is the editors' alone (#2187). The linking sets the referee (#2240).
  */
-export type OldSiteMatchValues = Omit<Match, 'clubId' | 'forumThread' | 'id' | 'opponent'>
+export type OldSiteMatchValues = Omit<Match, 'clubId' | 'forumThread' | 'id' | 'opponent' | 'refereeId'>
 
 /** What the old database said about the way a match ended, in `wedstrijd_res.opmerking`. */
 type ResultNote =
@@ -362,7 +363,9 @@ function deriveOne(match: OldSiteMatch, number: number, groupSize: number, round
       kickoffAt: unknownTime ? null : amsterdamToUtc({ day, month, year }, { hours, minutes }),
       matchDate: date,
       neutral: isNeutralMatch({ competition, round: roundName }),
-      note: match.note === null ? null : (publicNotes.get(match.note.trim()) ?? null),
+      // The sentence of a substitute in the referee comes here too, or a later run would
+      // empty the note that the linking wrote (#2240).
+      note: (match.note === null ? undefined : publicNotes.get(match.note.trim())) ?? substituteNote(referee),
       penaltiesAgainst: penalties?.against ?? null,
       penaltiesFor: penalties?.for ?? null,
       referee,
@@ -511,7 +514,7 @@ const parkedRound = (id: number) => `Verplaatst ${id}`
  * never removes a row. Needs the clubs of the step before it (`clubIds`, by club code).
  */
 export async function importOldSiteMatches(
-  db: Pick<OldSiteDatabase, 'insert' | 'select' | 'update'>,
+  db: Pick<OldSiteDatabase, 'delete' | 'insert' | 'select' | 'update'>,
   oldMatches: readonly OldSiteMatch[],
   oldClubs: readonly OldSiteClub[],
   clubIds: ReadonlyMap<string, number>,
@@ -739,6 +742,7 @@ export async function importOldSiteMatches(
 
         if (Object.keys(fill).length > 0) {
           await db.update(matches).set(fill).where(eq(matches.id, lookup.match.id))
+          await linkMatchToReferee(db, lookup.match.id, lookup.match)
           report.changed += 1
         } else {
           report.unchanged += 1
@@ -748,6 +752,8 @@ export async function importOldSiteMatches(
       }
 
       const [{ insertId }] = await db.insert(matches).values(values)
+
+      await linkMatchToReferee(db, insertId)
 
       if (one.statistics !== null) {
         await db.insert(matchStatistics).values({ ...one.statistics, matchId: insertId })
@@ -836,6 +842,7 @@ export async function importOldSiteMatches(
     }
     if (Object.keys(change).length > 0) {
       await db.update(matches).set(change).where(eq(matches.id, before.id))
+      await linkMatchToReferee(db, before.id, before)
     }
     if (statisticsDiffer && one.statistics !== null) {
       await db
