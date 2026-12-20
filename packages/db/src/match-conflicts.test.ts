@@ -148,7 +148,7 @@ async function difference() {
   return id
 }
 
-const changeOf = async (part: 'goals' | 'result') =>
+const changeOf = async (part: 'facts' | 'goals' | 'result') =>
   (await database.db.select().from(matchChanges).where(eq(matchChanges.part, part)))[0]!
 
 const takeOver = () =>
