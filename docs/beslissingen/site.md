@@ -6608,6 +6608,7 @@
 - **Nadeel:** een gekozen stadion en de tekst van de bron kunnen elkaar tegenspreken; het formulier laat ze naast elkaar staan en de redactie ziet het verschil.
   Een naam die de redactie vroeger in een eigen lijst zette, moet nu bij het stadion staan.
 - **Alternatieven:** de tekst van de wedstrijd laten bepalen wat de site toont (een oude wedstrijd toont dan de naam van nu, of een spelling van Wikipedia); een vlag "neutraal" op de wedstrijd (zegt minder dan het stadion zelf); de koppeling bij elke opslag opnieuw uit de tekst halen (een gekozen stadion zou verdwijnen).
+- **Later:** zie _Opslaan in Beheer verandert het stadion alleen als de redacteur dat doet_ in `hosting-en-data.md` (20 december 2026): ook een stadion dat de import invulde en dat de tekst niet geeft, staat als keuze in het formulier.
 
 ## De Voorbeschouwing blijft op de pagina tot er uitslaggegevens zijn
 
@@ -12178,6 +12179,7 @@
   - **Een fout kiezen** terwijl het voorbeeld openstaat, toont eerst het formulier.
   - **Zonder JavaScript** is er geen schakelaar en geen voorbeeld; de balk, "Uitleg", opslaan en de knoppen werken.
 - **Later:** zie _Het voorbeeld kan in een eigen venster, dat de waarden van het formulier in de browser krijgt_ (19 december 2026): wie beide tegelijk wil zien, opent het voorbeeld in een eigen venster.
+- **Later:** zie _De velden in het verslagformulier hebben korte namen_.
 
 ## Het voorbeeld kan in een eigen venster, dat de waarden van het formulier in de browser krijgt
 
@@ -12198,3 +12200,14 @@
     Zo volgen de koppen van de kaarten in het voorbeeld zonder een niveau over te slaan.
   - **De kop en de menu's:** het venster houdt de kop, het menu en de voet van de site en de balk van Beheer, net als de andere voorbeeldpagina's in Beheer.
     Het formulier en de regel met Opslaan staan er niet in.
+
+## De velden in het verslagformulier hebben korte namen
+
+- **Datum:** 20 december 2026
+- **Besluit:** de twee clubs blijven naast elkaar, met kortere namen bij de velden: "Nr.", "Min.", "Extra", "Aanvoerder" en bij "Andere speler" het veld "Naam" (#2227).
+  Een schermlezer hoort er het hele woord achter.
+  Erin en Eruit van een wissel staan op een tweede regel onder hun rij.
+  De lijst Speler en de naam van de tegenstander blijven zoals ze zijn: een heel lange naam is daar niet helemaal te zien.
+- **Waarom:** zo zie je beide ploegen tegelijk.
+  De prijs is dat een lange naam niet helemaal in het veld past.
+- **Alternatieven:** de clubs onder elkaar (elke naam past, maar de pagina wordt langer); naast elkaar met twee regels per speler (elke naam past, maar de pagina wordt langer en drukker).

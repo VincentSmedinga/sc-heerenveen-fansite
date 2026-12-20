@@ -473,7 +473,7 @@ export function validate(
  * with more goals than are stored gets empty goals for the rest, so the editor sees what is
  * missing.
  */
-export function valuesOf(match: Match, goals: ReportGoal[], stadiumChosen = false): MatchValues {
+export function valuesOf(match: Match, goals: ReportGoal[], stadiumBesideText = false): MatchValues {
   const local = match.kickoffAt === null ? undefined : utcToAmsterdam(match.kickoffAt)
   const number = (value: null | number) => (value === null ? '' : String(value))
   const played = match.status === 'played'
@@ -499,9 +499,9 @@ export function valuesOf(match: Match, goals: ReportGoal[], stadiumChosen = fals
       opmerking: match.note ?? '',
       scheidsrechter: match.referee ?? '',
       stadion: match.stadium ?? '',
-      // Only a stadium the editors chose is a choice (`stadiumChosen`); a link the import made
-      // follows the text, so the form shows "Uit de tekst" for it.
-      'stadion-id': stadiumChosen && match.stadiumId !== null ? String(match.stadiumId) : '',
+      // A stadium that the text does not give (`stadiumBesideText`) shows as the choice, so a
+      // save keeps it. One that follows the text shows as "Uit de tekst".
+      'stadion-id': stadiumBesideText && match.stadiumId !== null ? String(match.stadiumId) : '',
       status: match.status,
       'strafschoppen-wij': number(match.penaltiesFor),
       'strafschoppen-zij': number(match.penaltiesAgainst),

@@ -10,7 +10,8 @@
  *
  * A table with `oneLine` (hf-input-table-one-line) has no boxes: lines separate its rows, and
  * from 28rem (`short`) or 48rem (`long`) every row is one line under the names of the columns,
- * with its labels for a screen reader only, but for the fields of a shared column.
+ * with its labels for a screen reader only, but for the fields of a shared column, which stand
+ * on a second line under their row.
  *
  * The table elements get another `display`. Some screen readers then drop the table from the
  * page. That costs nothing here, because every field has a full label of its own, with the name
@@ -21,6 +22,9 @@
   .hf-input-table {
     /* The height of a field, which the number of the row and the button are as high as. */
     --hf-input-table-control: var(--hf-size-control);
+
+    /* The room of the number of a row on one line, where the second line starts after it. */
+    --hf-input-table-number: 1.5rem;
 
     container: hf-input-table / inline-size;
     display: grid;
@@ -139,6 +143,23 @@
     min-inline-size: 0;
   }
 
+  /*
+   * Where a row is not one line, a long answer of a shared column that follows a short one,
+   * such as a name after a shirt number, has a line of its own, so it isn't squeezed. One
+   * class counts, so the rules of a row on one line win.
+   */
+  :where(.hf-input-table-narrow) + .hf-input-table-shared {
+    flex-basis: 100%;
+  }
+
+  /*
+   * The fields of shared columns are fields of their line like any other, until a row is one
+   * line.
+   */
+  .hf-input-table-shared-line {
+    display: contents;
+  }
+
   @container hf-input-table (inline-size >= 40rem) {
     .hf-input-table tbody {
       gap: 0;
@@ -241,7 +262,7 @@
 
   .hf-input-table-one-line-short tbody th {
     align-self: flex-end;
-    flex: 0 0 1.5rem;
+    flex: 0 0 var(--hf-input-table-number);
   }
 
   .hf-input-table-one-line-short .hf-input-table-narrow {
@@ -293,7 +314,7 @@
     /* The number, the columns and the buttons are as wide in every row as above the rows. */
     .hf-input-table-one-line-short :is(tbody th, .hf-input-table-names-number) {
       align-self: flex-end;
-      flex: 0 0 1.5rem;
+      flex: 0 0 var(--hf-input-table-number);
     }
 
     .hf-input-table-one-line-short :is(td.hf-input-table-action, .hf-input-table-names-action) {
@@ -323,10 +344,47 @@
       min-inline-size: 3.75rem;
     }
 
+    .hf-input-table-one-line-short .hf-input-table-digits {
+      flex-basis: 3rem;
+    }
+
+    .hf-input-table-one-line-short .hf-input-table-digits.hf-input-table-shared {
+      flex-basis: auto;
+      min-inline-size: 3rem;
+    }
+
     /* Of the width of the table, so it is the same in every row, whatever its choices are. */
     .hf-input-table-one-line-short .hf-input-table-natural {
       flex: 0 0 clamp(7rem, 26cqi, 11rem);
       min-inline-size: 0;
+    }
+
+    .hf-input-table-one-line-short .hf-input-table-compact {
+      flex-basis: 7.25rem;
+    }
+
+    /*
+     * The fields of shared columns take a second line, after the buttons and from under the
+     * first column, so the other fields and the buttons stand as in the other rows.
+     */
+    .hf-input-table-one-line-short .hf-input-table-shared-line {
+      align-items: flex-end;
+      box-sizing: border-box;
+      display: flex;
+      flex: 0 0 100%;
+      flex-wrap: wrap;
+      gap: var(--hf-space-s);
+      order: 1;
+      padding-inline-start: calc(var(--hf-input-table-number) + var(--hf-space-s));
+    }
+
+    .hf-input-table-one-line-short .hf-input-table-shared-line:not(:has(> :not([hidden]))) {
+      display: none;
+    }
+
+    /* The buttons stay at the end of the row when its other fields don't fill it. */
+    .hf-input-table-one-line-short tr:has(.hf-input-table-shared-line) td.hf-input-table-action {
+      margin-inline-start: auto;
     }
 
     /* A field that does not apply keeps its place, so the columns stay under their names. */
@@ -396,7 +454,7 @@
     /* The number, the columns and the buttons are as wide in every row as above the rows. */
     .hf-input-table-one-line-long :is(tbody th, .hf-input-table-names-number) {
       align-self: flex-end;
-      flex: 0 0 1.5rem;
+      flex: 0 0 var(--hf-input-table-number);
     }
 
     .hf-input-table-one-line-long :is(td.hf-input-table-action, .hf-input-table-names-action) {
@@ -426,10 +484,47 @@
       min-inline-size: 3.75rem;
     }
 
+    .hf-input-table-one-line-long .hf-input-table-digits {
+      flex-basis: 3rem;
+    }
+
+    .hf-input-table-one-line-long .hf-input-table-digits.hf-input-table-shared {
+      flex-basis: auto;
+      min-inline-size: 3rem;
+    }
+
     /* Of the width of the table, so it is the same in every row, whatever its choices are. */
     .hf-input-table-one-line-long .hf-input-table-natural {
       flex: 0 0 clamp(7rem, 26cqi, 11rem);
       min-inline-size: 0;
+    }
+
+    .hf-input-table-one-line-long .hf-input-table-compact {
+      flex-basis: 7.25rem;
+    }
+
+    /*
+     * The fields of shared columns take a second line, after the buttons and from under the
+     * first column, so the other fields and the buttons stand as in the other rows.
+     */
+    .hf-input-table-one-line-long .hf-input-table-shared-line {
+      align-items: flex-end;
+      box-sizing: border-box;
+      display: flex;
+      flex: 0 0 100%;
+      flex-wrap: wrap;
+      gap: var(--hf-space-s);
+      order: 1;
+      padding-inline-start: calc(var(--hf-input-table-number) + var(--hf-space-s));
+    }
+
+    .hf-input-table-one-line-long .hf-input-table-shared-line:not(:has(> :not([hidden]))) {
+      display: none;
+    }
+
+    /* The buttons stay at the end of the row when its other fields don't fill it. */
+    .hf-input-table-one-line-long tr:has(.hf-input-table-shared-line) td.hf-input-table-action {
+      margin-inline-start: auto;
     }
 
     /* A field that does not apply keeps its place, so the columns stay under their names. */

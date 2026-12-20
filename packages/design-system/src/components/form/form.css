@@ -49,8 +49,8 @@
   }
 
   /*
-   * The button of a form with something beside it, such as a link: on one line, in the middle
-   * of each other, and what is beside the button goes under it where there is no room.
+   * Short fields of one subject side by side (Form.Row), as long as they fit: what does not
+   * fit goes to the next line.
    */
   .hf-form-row {
     align-items: flex-start;
@@ -65,6 +65,10 @@
     }
   }
 
+  /*
+   * The button of a form with something beside it, such as a link: on one line, in the middle
+   * of each other, and what is beside the button goes under it where there is no room.
+   */
   .hf-form-actions {
     align-items: center;
     display: flex;

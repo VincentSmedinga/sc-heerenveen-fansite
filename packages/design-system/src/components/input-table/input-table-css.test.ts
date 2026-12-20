@@ -33,6 +33,12 @@ describe('input-table.css', () => {
     ])
   })
 
+  it('gives the fields of shared columns a second line, which is gone when none is shown (#2227)', () => {
+    expect(css).toMatch(/\.hf-input-table-shared-line \{\s*display: contents;/u)
+    expect(css).toMatch(/\.hf-input-table-shared-line \{[^}]*flex: 0 0 100%;[^}]*order: 1;/u)
+    expect(css).toMatch(/\.hf-input-table-shared-line:not\(:has\(> :not\(\[hidden\]\)\)\) \{\s*display: none;/u)
+  })
+
   it('keeps the label of a field of a shared column in view', () => {
     const hiding = [...css.matchAll(/([^{}]+)\{[^{}]*clip-path[^{}]*\}/gu)].map((rule) => rule[1]?.trim() ?? '')
 

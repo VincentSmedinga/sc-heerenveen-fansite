@@ -231,7 +231,7 @@ describe('the report screen', () => {
 
     expect(first).toContain('value="opslaan"')
     expect(first).toContain('hf-visually-hidden')
-    expect(html).toContain('Minuut<span class="hf-visually-hidden">, doelpunt 1</span>')
+    expect(html).toContain('Min. <span class="hf-visually-hidden">(minuut), doelpunt 1</span>')
     expect(html).toContain('aria-label="Doelpunt 2 weghalen"')
     for (const kind of ['speler', 'wissel', 'doelpunt', 'kaart', 'strafschop']) {
       expect(html).toContain(`value="${kind}-wij-toevoegen"`)

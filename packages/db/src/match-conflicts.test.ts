@@ -14,7 +14,7 @@ import {
   takenOverAt,
 } from './match-conflicts.ts'
 import { encodeGoals, encodeMatch } from './match-edits.ts'
-import { adminUsers, auditLog, matchChanges, matchEdits, matches, matchGoals } from './schema.ts'
+import { adminUsers, auditLog, matchChanges, matchEdits, matches, matchGoals, stadiums } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
 
 let database: TestDatabase
@@ -182,6 +182,16 @@ describe('decideConflict', () => {
         userId: adminId,
       },
     ])
+  })
+
+  it('keeps the stadium of a match without a stadium text when a part is taken over', async () => {
+    const id = await difference()
+    const [{ insertId: stadiumId }] = await database.db.insert(stadiums).values({})
+
+    await database.db.update(matches).set({ stadiumId }).where(eq(matches.id, id))
+    await decideConflict(database.db, (await changeOf('result')).id, takeOver(), now)
+
+    expect((await database.db.select().from(matches).where(eq(matches.id, id)))[0]?.stadiumId).toBe(stadiumId)
   })
 
   it('empties a score at half-time that does not fit the result Wikipedia gives', async () => {
