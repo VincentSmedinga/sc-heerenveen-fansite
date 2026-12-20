@@ -86,13 +86,16 @@
     }
   }
 
-  /* The matches start where the name starts. */
+  /* The matches start where the name starts: after a column as wide as the flag. */
   .hf-referee-list-panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--hf-space-xs);
+    display: grid;
+    gap: var(--hf-space-xs) var(--hf-space-s);
+    grid-template-columns: 1.25rem minmax(0, 1fr);
     padding-block-end: var(--hf-space-s);
-    padding-inline-start: calc(1.25rem + var(--hf-space-s));
+  }
+
+  .hf-referee-list-panel > li {
+    grid-column: 2;
   }
 
   .hf-referee-list-panel[hidden] {
@@ -164,7 +167,11 @@
     }
 
     .hf-referee-list-panel {
-      padding-inline-start: 0;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hf-referee-list-panel > li {
+      grid-column: 1;
     }
 
     .hf-referee-list-match {
