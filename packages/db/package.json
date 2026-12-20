@@ -44,6 +44,7 @@
     "./opponent-persons": "./src/opponent-persons.ts",
     "./persons": "./src/persons.ts",
     "./queries": "./src/queries.ts",
+    "./referees": "./src/referees.ts",
     "./schema": "./src/schema.ts",
     "./season": "./src/season.ts",
     "./season-coverage": "./src/season-coverage.ts",

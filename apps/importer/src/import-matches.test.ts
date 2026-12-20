@@ -2581,7 +2581,11 @@ describe('the spectators and the referee', () => {
     const { server } = await serve({ programme: withFacts(original.programme, filled) })
 
     expect(await importAt(server, roundOne)).toMatchObject({ kind: 'imported', warnings: [] })
-    expect(await roundOneRow()).toMatchObject({ attendance: 21022, referee: 'Sander van der Eijk' })
+    expect(await roundOneRow()).toMatchObject({
+      attendance: 21022,
+      referee: 'Sander van der Eijk',
+      refereeId: expect.any(Number),
+    })
 
     const others = (await database.db.select().from(matches)).filter((match) => match.round !== 'Speelronde 1')
 

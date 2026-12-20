@@ -3,6 +3,7 @@ import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
 import { clearParts, markedParts } from '@fansite/db/match-edits'
+import { removeEntry } from '@fansite/db/match-edits'
 import {
   adminUsers,
   auditLog,
@@ -196,6 +197,21 @@ describe('saveEntry', () => {
       status: 'scheduled',
     })
     expect(JSON.parse(marker?.beforeGoals ?? '')).toEqual([])
+  })
+
+  it('links the match to the referee the editor enters, and back again when the entry goes', async () => {
+    const id = await addMatch()
+    const withReferee = entry({
+      facts: { attendance: null, neutral: false, note: null, referee: 'Proef Persoon', stadium: null },
+    })
+
+    await saveEntry(database.db, userId, id, withReferee, 'Wikipedia is achter', t0)
+
+    expect((await stored(id))?.refereeId).toEqual(expect.any(Number))
+
+    await removeEntry(database.db, (await edit(id))!)
+
+    expect(await stored(id)).toMatchObject({ referee: null, refereeId: null })
   })
 
   it('writes match.edit in the log with who, why and the values before and after, and nothing else', async () => {
@@ -561,7 +577,8 @@ describe('the facts of a match', () => {
     await saveEntry(database.db, userId, id, entry({ facts }), 'Uit het archief', t0)
 
     expect(await undoEntry(database.db, userId, id, 'Vergissing', t1)).toBe('done')
-    expect(await stored(id)).toEqual(before)
+    // The match was never linked; taking the entry away links it to the referee of its text.
+    expect(await stored(id)).toEqual({ ...before, refereeId: expect.any(Number) })
     expect(await edit(id)).toBeUndefined()
     expect((await log())[1]?.detail).toBe('Teruggezet: gegevens')
   })

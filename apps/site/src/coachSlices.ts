@@ -2,8 +2,7 @@ import type { PublicStaff } from '@fansite/db/queries'
 
 import { rangeOf } from '@fansite/db/staff'
 import { capitaliseName } from '@fansite/shared/player-name'
-
-import { splitStoredName } from './player-name'
+import { splitStoredName } from '@fansite/shared/player-name'
 
 /**
  * One head coach as a stretch of the chart Seizoen voor seizoen, before it has a row for its

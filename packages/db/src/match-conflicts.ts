@@ -12,6 +12,7 @@ import type { Match, MatchChange, MatchDataSource, MatchPart } from './schema.ts
 
 import { recordAction } from './audit-log.ts'
 import { clearParts, dropHalfTimeThatNoLongerFits, insertGoals } from './match-edits.ts'
+import { linkMatchToReferee } from './referees.ts'
 import { matchChanges, matchEdits, matches, matchGoals, matchReports } from './schema.ts'
 import { seasonOf } from './season.ts'
 import { linkMatchToStadium } from './stadiums.ts'
@@ -313,12 +314,13 @@ export function encodePartProposal(
 /** Writes the part of a match as the proposal has it. */
 async function applyPart(db: Writer, matchId: number, proposal: PartProposal, now: Date) {
   const [before] = await db
-    .select({ home: matches.home, stadium: matches.stadium })
+    .select({ home: matches.home, referee: matches.referee, stadium: matches.stadium })
     .from(matches)
     .where(eq(matches.id, matchId))
 
   await writePart(db, matchId, proposal, now)
   await linkMatchToStadium(db, matchId, before)
+  await linkMatchToReferee(db, matchId, before)
 }
 
 /** Whether the match has a report, bezig or klaar. */

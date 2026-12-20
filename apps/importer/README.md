@@ -1077,6 +1077,7 @@ In de transfers is een rij zonder naam (het sjabloon dat niemand invulde, zoals 
   De scheidsrechter is de volledige naam uit het doel van de link (`[[Sander van der Eijk|Van der Eijk]]` geeft "Sander van der Eijk"), of de tekst als er geen link is.
   Een vervanger achter de naam telt niet mee.
   We bewaren geen link, pagina of foto van de scheidsrechter.
+  Na elke schrijfactie koppelt de import de wedstrijd aan een scheidsrechter (`linkMatchToReferee`, zie het README van `packages/db`).
   Een leeg veld, een streepje of "n.b." is "niet bekend".
   Een getal boven 150.000, tekst die geen getal is en een naam met opmaak die we niet lezen geven ook "niet bekend", met een waarschuwing in het logboek: de wedstrijd blijft bewaard, en het is geen fout.
   Bij een gestaakte wedstrijd zijn het de gegevens van het gestaakte blok, want dat is de wedstrijd (19.241 en Van der Eijk voor NAC Breda – sc Heerenveen).
@@ -2938,6 +2939,7 @@ Hij doet dit:
 - `dt` is Amsterdamse tijd.
   Bij `00:00` blijft `kickoff_at` leeg en is het een datum zonder tijd.
 - `note` krijgt alleen de opmerkingen van de oude redactie die een feit zijn voor een bezoeker; de rest staat in de beslissing en wordt niet gekopieerd.
+  Zonder zo'n opmerking geeft een vervanger achter de naam van de scheidsrechter de zin "In minuut 37 verving … de scheidsrechter." (`substituteNote`).
 - Kende het archief van de Fansite de voornaam van een scheidsrechter niet, dan staat er "X." voor de naam.
   De import bewaart dan alleen de achternaam, ook bij een volgende import van een rij die de "X." nog heeft.
 - Een wedstrijd waarvan de oude fansite niets vastlegde (0 – 0 bij uitslag en rust, geen doelpunten, kaarten, opstelling, scheidsrechter, toeschouwers, cijfers of opmerking bij de uitslag), krijgt `status = 'result_unknown'` en geen uitslag, geen ruststand en geen toeschouwers (#1622).

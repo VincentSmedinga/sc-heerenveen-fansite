@@ -1,13 +1,7 @@
 import { foldLetters } from '@fansite/db/slug-letters'
-import { capitaliseName } from '@fansite/shared/player-name'
+import { capitaliseName, isNamePrefix, type NameParts, splitStoredName } from '@fansite/shared/player-name'
 
-/** A player's name in the two parts `PlayerName` shows: the given name and the surname. */
-export type NameParts = {
-  /** The given name; absent for a player with one name. */
-  givenName?: string | undefined
-  /** The surname, in the stronger weight. Empty when the name cannot be split. */
-  surname: string
-}
+export type { NameParts }
 
 /** The name the importer kept of a person (#715), as the queries give it. */
 export type PersonName = {
@@ -51,6 +45,9 @@ const collator = new Intl.Collator('nl')
 /** What puts a name in a list by name: the family name without prefix, and the given name. */
 export type NameOrder = { givenName: string; sortName: string }
 
+/** A player of the opponent in a report: the name as text, and the person if he is linked. */
+export type OpponentPlayer = { name: string; person?: PersonName | undefined }
+
 /** The order of a list by name: family name without prefix, then given name. */
 export function compareByName(a: NameOrder, b: NameOrder): number {
   return (
@@ -58,28 +55,6 @@ export function compareByName(a: NameOrder, b: NameOrder): number {
     collator.compare(foldLetters(a.givenName), foldLetters(b.givenName))
   )
 }
-
-/**
- * What puts a player in a list by name: the name the importer kept of the person, or without
- * one the name as text. A person without a family name is put in order by the given name.
- */
-export function nameOrderOf(name: PersonName, text: string): NameOrder {
-  if (personNameParts(name) === undefined) {
-    return { givenName: splitPersonName(text).givenName ?? '', sortName: textSortName(text) }
-  }
-
-  const family = (name.personFamilyName ?? '').trim()
-
-  return { givenName: family === '' ? '' : (name.personGivenName ?? '').trim(), sortName: personSortName(name) }
-}
-
-/** The words that start a surname after the first word, as in `Jan Willem van Hanegem`. */
-const surnamePrefixes = new Set(["'t", '’t', 'da', 'de', 'den', 'der', 'di', 'het', 'te', 'ten', 'ter', 'van', 'von'])
-
-const isPrefix = (word: string) => surnamePrefixes.has(word.toLowerCase())
-
-/** A player of the opponent in a report: the name as text, and the person if he is linked. */
-export type OpponentPlayer = { name: string; person?: PersonName | undefined }
 
 /**
  * What stands before the surname of a player to tell him from someone with the same surname:
@@ -101,6 +76,20 @@ export function leadOfName(
   const shared = others.some((other) => (other ?? '').trim().charAt(0).toUpperCase() === initial)
 
   return shared ? given : `${initial}.`
+}
+
+/**
+ * What puts a player in a list by name: the name the importer kept of the person, or without
+ * one the name as text. A person without a family name is put in order by the given name.
+ */
+export function nameOrderOf(name: PersonName, text: string): NameOrder {
+  if (personNameParts(name) === undefined) {
+    return { givenName: splitPersonName(text).givenName ?? '', sortName: textSortName(text) }
+  }
+
+  const family = (name.personFamilyName ?? '').trim()
+
+  return { givenName: family === '' ? '' : (name.personGivenName ?? '').trim(), sortName: personSortName(name) }
 }
 
 /**
@@ -137,30 +126,12 @@ export function splitPersonName(name: string): NameParts {
 }
 
 /**
- * `splitPersonName` with the name as it is stored, without the capital: for the admin, and for
- * a list on the surname, where something stands before the prefix.
- */
-export function splitStoredName(name: string): NameParts {
-  const words = name.trim().split(/\s+/)
-  const [first = ''] = words
-
-  if (words.length < 2 || isPrefix(first)) {
-    return { surname: words.join(' ') }
-  }
-
-  const start = words.findIndex((word, index) => index > 0 && isPrefix(word))
-  const at = start === -1 ? 1 : start
-
-  return { givenName: words.slice(0, at).join(' '), surname: words.slice(at).join(' ') }
-}
-
-/**
  * What a list is put in order by for a name given as text: the surname of `splitPersonName`
  * without its prefix, so `Joost van Aken` stands under the A, like a person with a family name.
  */
 export function textSortName(name: string): string {
   const words = splitStoredName(name).surname.split(' ')
-  const at = words.findIndex((word) => !isPrefix(word))
+  const at = words.findIndex((word) => !isNamePrefix(word))
 
   return (at === -1 ? words : words.slice(at)).join(' ')
 }
@@ -208,7 +179,7 @@ function withoutGivenName({ name, person }: OpponentPlayer): { givenName: string
   const words = name.trim().split(/\s+/)
   const [first = ''] = words
 
-  return words.length < 2 || isPrefix(first)
+  return words.length < 2 || isNamePrefix(first)
     ? { givenName: '', shortName: words.join(' ') }
     : { givenName: first, shortName: words.slice(1).join(' ') }
 }

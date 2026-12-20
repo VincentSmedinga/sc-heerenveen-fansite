@@ -173,6 +173,8 @@ describe('recordAction', () => {
       'story.approve',
       'story.reject',
       'story.remove',
+      'referee.edit',
+      'referee.merge',
     ])
   })
 

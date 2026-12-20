@@ -19,6 +19,7 @@ import {
 } from '@fansite/db/match-edits'
 import { mayHaveReport, phaseOf, type ReportGoal, selectReportGoals } from '@fansite/db/match-reports'
 import { listWikipediaPages } from '@fansite/db/queries'
+import { linkMatchToReferee } from '@fansite/db/referees'
 import {
   adminUsers,
   matchChanges,
@@ -358,6 +359,9 @@ export async function saveEntry(
 
       if (followsText) {
         await linkMatchToStadium(transaction, id)
+      }
+      if (parts.includes('facts') && facts.referee !== match.referee) {
+        await linkMatchToReferee(transaction, id, match)
       }
     }
 

@@ -553,6 +553,28 @@ describe('the step matches', () => {
 
   const rows = () => database.db.select().from(matches).orderBy(asc(matches.matchDate))
 
+  it('links the referee, and keeps the note of a substitute when it runs again', async () => {
+    const list = [oldMatch({ referee: "Proef Persoon (Sch) (37' Piet Maquette)" })]
+
+    await run(list)
+
+    const [first] = await rows()
+
+    expect(first).toMatchObject({
+      note: 'In minuut 37 verving Piet Maquette de scheidsrechter.',
+      refereeId: expect.any(Number),
+    })
+
+    const again = await run(list)
+
+    expect(again).toMatchObject({ changed: 0, unchanged: 1 })
+    expect((await rows())[0]).toEqual(first)
+
+    await run([oldMatch({ referee: 'Jan Voorbeeld' })])
+
+    expect((await rows())[0]?.refereeId).not.toBe(first?.refereeId)
+  })
+
   it('makes the rows of a played match with its club, its source and its statistics', async () => {
     const report = await run([
       oldMatch({
@@ -1568,6 +1590,7 @@ describe('the files of the old fansite', () => {
       'UEFA Cup': 23,
     })
     expect(before.every((row) => row.dataSource === 'oude-fansite')).toBe(true)
+    expect(before.every((row) => (row.referee === null) === (row.refereeId === null))).toBe(true)
     // Without Wikipedia only a match outside the leagues is known to have no result (#1622).
     expect(
       before
@@ -1585,6 +1608,10 @@ describe('the files of the old fansite', () => {
         '28 januari afgelast wegens sneeuw',
         'Begon later door file',
         'Debuut in Eredivisie',
+        // The three matches with a substitute in the text of the referee (#2240).
+        'In minuut 37 verving Richard Liesveld de scheidsrechter.',
+        'In minuut 49 verving Michel Winter de scheidsrechter.',
+        'In minuut 59 verving Jack van Hulten de scheidsrechter.',
         'Kwartfinale',
         null,
       ]),

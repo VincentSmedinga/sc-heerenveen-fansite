@@ -183,6 +183,8 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
   quiz_entries: 'structure',
   quiz_questions: 'copy',
   quizzes: 'copy',
+  referee_spellings: 'copy',
+  referees: 'copy',
   robots_txt: 'copy',
   source_clubs: 'copy',
   sources: 'copy',

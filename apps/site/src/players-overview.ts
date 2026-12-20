@@ -1,11 +1,12 @@
 import { persons, players } from '@fansite/db/schema'
 import { foldLetters } from '@fansite/db/slug-letters'
 import { countryName } from '@fansite/design-system'
+import { splitStoredName } from '@fansite/shared/player-name'
 import { eq, isNotNull } from 'drizzle-orm'
 
 import { cacheFor } from './cache'
 import { getDatabase } from './database'
-import { compareByName, nameOrderOf, personNameParts, splitStoredName } from './player-name'
+import { compareByName, nameOrderOf, personNameParts } from './player-name'
 import { periodsOf } from './player-page'
 
 /** The address of the overview of all players, by name, and by country. */
