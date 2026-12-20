@@ -1598,7 +1598,8 @@ Lokaal zie je de pagina na `pnpm run import` (of met `pnpm --filter site test-da
 
 Vanaf de aftrap staat onder aan de pagina van een wedstrijd de kaart "Van de tribune" (`src/MatchStoriesCard.tsx`), met de drie nieuwste goedgekeurde verhalen (#2232).
 Op het verslag staat ze onder in de kolom van het verloop, op de voorbeschouwing onder in de smalle kolom, en bij "Uitslag onbekend" onder de tekst.
-`/wedstrijden/<seizoen>/<wedstrijd>/tribune` toont alle verhalen, heeft `noindex` en staat niet in de sitemap.
+`/wedstrijden/<seizoen>/<wedstrijd>/tribune` toont alle verhalen, elk op een eigen kaart, in twee even brede kolommen over de hele pagina (`CardColumns`).
+De pagina heeft `noindex` en staat niet in de sitemap.
 Beide lezen bij elk verzoek uit de database (`listPublicStories` in `src/fans/stories.ts`), zonder bewaren.
 Een goedkeuring of een blokkade geldt daardoor meteen.
 Lukt het lezen niet, dan laat de pagina van de wedstrijd de kaart weg, en zegt de pagina met alle verhalen dat ze ze niet kan laten zien.

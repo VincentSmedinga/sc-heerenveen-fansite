@@ -59,6 +59,14 @@ describe('the page with all stories at a match', () => {
     expect(html).toContain('href="/contact?onderwerp=verwijderen"')
   })
 
+  it('stands the cards in two columns across the page, in the order given', async () => {
+    const html = await show()
+
+    expect(html).toContain('hf-page-main-grid')
+    expect(html.match(/class="hf-card-columns"/g)).toHaveLength(1)
+    expect(html.indexOf('hf-card-columns-grid')).toBeLessThan(html.indexOf('Verhaal 1.'))
+  })
+
   it('names the home club first in an away match, and no result when there is none', async () => {
     vi.mocked(findStoryMatch).mockResolvedValue({ ...match, home: false })
     expect(await show()).toContain('FC Twente – sc Heerenveen 1–2, zaterdag 19 december 2026')

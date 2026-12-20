@@ -1,7 +1,7 @@
 import type { Match } from '@fansite/db/schema'
 import type { Metadata } from 'next'
 
-import { Card, CardLink, Heading, Link, Page, Text } from '@fansite/design-system'
+import { Card, CardColumns, CardLink, Heading, Link, Page, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
@@ -12,6 +12,7 @@ import { storyMatchName } from '#src/fans/story-match'
 import { Story } from '#src/fans/StoryBits'
 import { readMatchStories } from '#src/match-stories-read'
 import { RemoveStoryLine } from '#src/MatchStoriesCard'
+import { pageAreas } from '#src/page-areas'
 import { reportAddress } from '#src/report-data'
 import { seasonFromSlug } from '#src/seasons'
 
@@ -86,8 +87,8 @@ export default async function MatchStoriesPage({ params }: { params: Promise<Par
   const write = storyPath(seizoen, wedstrijd)
 
   return (
-    <Page.Main>
-      <Page.Cell>
+    <Page.Main areas={pageAreas({ main: stories === undefined ? ['stories'] : ['stories', 'write'] })}>
+      <Page.Cell area="head">
         {loaded.kind === 'found' ? (
           <Text>
             <Link href={reportAddress(loaded.season, loaded.match.matchDate, clubSlug)} icon="arrow-left">
@@ -99,29 +100,31 @@ export default async function MatchStoriesPage({ params }: { params: Promise<Par
         {loaded.kind === 'found' ? <Text>{matchLine(loaded.match)}</Text> : null}
       </Page.Cell>
       {stories === undefined ? (
-        <Page.Cell>
+        <Page.Cell area="stories">
           <Card as="div">
             <Text>De verhalen kunnen we nu niet laten zien. Probeer het later nog eens.</Text>
           </Card>
         </Page.Cell>
       ) : (
         <>
-          {stories.length === 0 ? (
-            <Page.Cell>
+          <Page.Cell area="stories">
+            {stories.length === 0 ? (
               <Card as="div">
                 <Text>Nog geen verhalen bij deze wedstrijd.</Text>
               </Card>
-            </Page.Cell>
-          ) : (
-            stories.map((story) => (
-              <Page.Cell key={story.id}>
-                <Card as="div">
-                  <Story screenName={story.screenName} submittedAt={story.submittedAt} text={story.text} />
-                </Card>
-              </Page.Cell>
-            ))
-          )}
-          <Page.Cell>
+            ) : (
+              // Two columns of cards where there is room, with grid lanes where the browser
+              // knows them. The order in the code, the newest first, is the order of reading.
+              <CardColumns>
+                {stories.map((story) => (
+                  <Card as="div" key={story.id}>
+                    <Story screenName={story.screenName} submittedAt={story.submittedAt} text={story.text} />
+                  </Card>
+                ))}
+              </CardColumns>
+            )}
+          </Page.Cell>
+          <Page.Cell area="write">
             <CardLink href={write}>{stories.length === 0 ? 'Schrijf het eerste' : 'Schrijf zelf een verhaal'}</CardLink>
             {stories.length === 0 ? null : <RemoveStoryLine />}
           </Page.Cell>
