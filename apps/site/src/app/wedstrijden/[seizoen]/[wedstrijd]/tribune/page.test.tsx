@@ -52,7 +52,7 @@ describe('the page with all stories at a match', () => {
     expect(html.match(/<blockquote/g)).toHaveLength(4)
     expect(html.indexOf('Verhaal 1.')).toBeLessThan(html.indexOf('Verhaal 4.'))
     expect(html).toContain('Testfan 1 · 20 december 2026')
-    expect(html).toContain('sc Heerenveen – FC Twente 2–1, zaterdag 19 december 2026')
+    expect(html).toContain('sc Heerenveen – FC Twente 2–1, 19 december 2026')
     expect(html).toContain('href="/wedstrijden/2026-27/2026-12-19-fc-twente"')
     expect(html).toContain('href="/fans/tribune/wedstrijden/2026-27/2026-12-19-fc-twente"')
     expect(html).toContain('Schrijf zelf een')
@@ -69,10 +69,10 @@ describe('the page with all stories at a match', () => {
 
   it('names the home club first in an away match, and no result when there is none', async () => {
     vi.mocked(findStoryMatch).mockResolvedValue({ ...match, home: false })
-    expect(await show()).toContain('FC Twente – sc Heerenveen 1–2, zaterdag 19 december 2026')
+    expect(await show()).toContain('FC Twente – sc Heerenveen 1–2, 19 december 2026')
 
     vi.mocked(findStoryMatch).mockResolvedValue({ ...match, goalsAgainst: null, goalsFor: null })
-    expect(await show()).toContain('sc Heerenveen – FC Twente, zaterdag 19 december 2026')
+    expect(await show()).toContain('sc Heerenveen – FC Twente, 19 december 2026')
   })
 
   it('is not indexed, and has no story in its title or description', async () => {

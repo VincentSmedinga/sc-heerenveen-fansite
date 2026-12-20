@@ -23,16 +23,6 @@ export const dynamic = 'force-dynamic'
 
 type Params = { seizoen: string; wedstrijd: string }
 
-const longDay = new Intl.DateTimeFormat('nl-NL', {
-  day: 'numeric',
-  month: 'long',
-  timeZone: 'UTC',
-  weekday: 'long',
-  year: 'numeric',
-})
-
-const dayOf = ({ matchDate }: Match) => longDay.format(new Date(`${matchDate}T00:00:00Z`))
-
 /** The clubs, the result with the home club first when there is one, and the day. */
 function matchLine(match: Match) {
   const { goalsAgainst, goalsFor, home } = match
@@ -41,7 +31,7 @@ function matchLine(match: Match) {
       ? ''
       : ` ${home ? `${goalsFor}–${goalsAgainst}` : `${goalsAgainst}–${goalsFor}`}`
 
-  return `${storyMatchName(match)}${score}, ${dayOf(match)}`
+  return `${storyMatchName(match)}${score}, ${storyMatchDay(match)}`
 }
 
 /** The match of the address, undefined when it has no stories page, or that it failed. */
