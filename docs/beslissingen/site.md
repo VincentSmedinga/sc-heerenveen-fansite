@@ -9020,6 +9020,7 @@
 - **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ en _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ (30 november 2026): op de pagina van een wedstrijd is er geen smalle kolom meer.
   De sectie heet daar "Van de fans" en heeft alleen de kaarten van de fans; de bronvermelding sluit de pagina af.
   Voor de Voorbeschouwing blijft deze beslissing gelden.
+- **Later:** met de kaart "Van de tribune" erin heet die sectie "Stand, vorm, prognose en verhalen" (#2232).
 
 ## De kaarten Het makkelijkst en Het moeilijkst tonen een vaste top 5
 
