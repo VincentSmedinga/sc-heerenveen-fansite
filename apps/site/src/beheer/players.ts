@@ -41,9 +41,9 @@ import {
   shownSearchTerm,
 } from '@fansite/db/shown-name'
 import { storeCompleteness } from '@fansite/db/store-completeness'
+import { splitStoredName } from '@fansite/shared/player-name'
 import { and, asc, count, eq, getTableColumns, gt, inArray, isNull, max, min, ne, or, sql } from 'drizzle-orm'
 
-import { splitStoredName } from '../player-name'
 import { adminFailure } from './failure'
 import { checkCountry, checkDeathYear, checkLine, checkName, checkPage } from './person-checks'
 import { personLabels } from './person-labels'

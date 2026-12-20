@@ -716,6 +716,8 @@ export const auditActions = [
   'story.approve',
   'story.reject',
   'story.remove',
+  'referee.edit',
+  'referee.merge',
 ] as const
 
 export type AuditAction = (typeof auditActions)[number]
@@ -1483,6 +1485,51 @@ export const stadiumPlaceSources = ['manual', 'wikidata'] as const
 
 export type StadiumPlaceSource = (typeof stadiumPlaceSources)[number]
 
+/** The most characters a column of the referee tables holds; a spelling is a match's text. */
+export const refereeLimits = { name: 100 }
+
+/**
+ * A referee is a person of its own (#2240): a name in three parts and a country, a code of
+ * `@fansite/shared/countries`, empty while we don't know it. The family name is never empty.
+ * How a source writes the name is in `referee_spellings`.
+ */
+export const referees = mysqlTable(
+  'referees',
+  {
+    id: int('id', { unsigned: true }).autoincrement().primaryKey(),
+    givenName: varchar('given_name', { length: refereeLimits.name }),
+    familyNamePrefix: varchar('family_name_prefix', { length: refereeLimits.name }),
+    familyName: varchar('family_name', { length: refereeLimits.name }).notNull(),
+    country: varchar('country', { length: 6 }),
+  },
+  (table) => [check('referees_family_name_not_empty', sql`char_length(${table.familyName}) > 0`)],
+)
+
+export type NewReferee = typeof referees.$inferInsert
+
+export type Referee = typeof referees.$inferSelect
+
+/**
+ * Every spelling we know of the name of a referee, each pointing to one referee. The collation
+ * ignores capitals and accents, so two spellings that differ only there are one. The rows go
+ * with their referee.
+ */
+export const refereeSpellings = mysqlTable(
+  'referee_spellings',
+  {
+    id: int('id', { unsigned: true }).autoincrement().primaryKey(),
+    spelling: varchar('spelling', { length: refereeLimits.name }).notNull().unique(),
+    refereeId: int('referee_id', { unsigned: true })
+      .notNull()
+      .references(() => referees.id, { onDelete: 'cascade' }),
+  },
+  (table) => [index('referee_spellings_referee_id_idx').on(table.refereeId)],
+)
+
+export type NewRefereeSpelling = typeof refereeSpellings.$inferInsert
+
+export type RefereeSpelling = typeof refereeSpellings.$inferSelect
+
 /**
  * A stadium is the ground itself and nothing else (#1297): a club that moves plays in another
  * stadium, and a stadium that is renamed gets another name in `stadium_names`. A name is not
@@ -1734,6 +1781,9 @@ export const matches = mysqlTable(
     note: varchar('note', { length: matchLimits.note }),
     attendance: int('attendance', { unsigned: true }),
     referee: varchar('referee', { length: matchLimits.referee }),
+    // The referee as a thing of its own (#2240), found from `referee`, which stays the text of
+    // the source (see `linkMatchToReferee`).
+    refereeId: int('referee_id', { unsigned: true }).references(() => referees.id, { onDelete: 'set null' }),
     resultSetAt: datetime('result_set_at'),
     dataSource: mysqlEnum('data_source', matchDataSources).notNull().default('wikipedia'),
     sourceLine: varchar('source_line', { length: matchLimits.sourceLine }),

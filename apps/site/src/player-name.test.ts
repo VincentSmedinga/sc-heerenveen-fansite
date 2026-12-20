@@ -1,3 +1,4 @@
+import { splitStoredName } from '@fansite/shared/player-name'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -8,7 +9,6 @@ import {
   shortNameWith,
   shortOpponentNames,
   splitPersonName,
-  splitStoredName,
   textSortName,
 } from './player-name'
 

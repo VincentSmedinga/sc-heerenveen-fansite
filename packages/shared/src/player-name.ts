@@ -6,3 +6,38 @@
  * the stored name never changes.
  */
 export const capitaliseName = (name: string): string => `${name.charAt(0).toLocaleUpperCase('nl')}${name.slice(1)}`
+
+/** A player's name in the two parts `PlayerName` shows: the given name and the surname. */
+export type NameParts = {
+  /** The given name; absent for a player with one name. */
+  givenName?: string | undefined
+  /** The surname, in the stronger weight. Empty when the name cannot be split. */
+  surname: string
+}
+
+/** The words that start a surname after the first word, as in `Jan Willem van Hanegem`. */
+const surnamePrefixes = new Set(["'t", '’t', 'da', 'de', 'den', 'der', 'di', 'het', 'te', 'ten', 'ter', 'van', 'von'])
+
+/** Whether the word is a prefix of a surname, such as `van` or `de`. */
+export const isNamePrefix = (word: string): boolean => surnamePrefixes.has(word.toLowerCase())
+
+/**
+ * A name as text in a given name and a surname, as it is stored, without a capital. The first
+ * word is the given name and the rest the surname. When a word after the first is a prefix
+ * (`van`, `de`, ...), the surname starts there, so a second given name stays with the first:
+ * `Jan Willem van Hanegem` is `Jan Willem` and `van Hanegem`. A name that starts with a prefix,
+ * or of one word, is all surname. Nothing else is guessed.
+ */
+export function splitStoredName(name: string): NameParts {
+  const words = name.trim().split(/\s+/)
+  const [first = ''] = words
+
+  if (words.length < 2 || isNamePrefix(first)) {
+    return { surname: words.join(' ') }
+  }
+
+  const start = words.findIndex((word, index) => index > 0 && isNamePrefix(word))
+  const at = start === -1 ? 1 : start
+
+  return { givenName: words.slice(0, at).join(' '), surname: words.slice(at).join(' ') }
+}

@@ -9,6 +9,7 @@ import { eq, inArray } from 'drizzle-orm'
 import type { Database } from './client.ts'
 import type { Match, MatchEdit, MatchGoal, MatchPart, NewMatchGoal } from './schema.ts'
 
+import { linkMatchToReferee } from './referees.ts'
 import { matchEdits, matches, matchGoals, matchParts, players } from './schema.ts'
 import { isNeutralMatch, linkMatchToStadium } from './stadiums.ts'
 
@@ -396,7 +397,7 @@ export async function removeEntry(db: Writer, edit: MatchEdit) {
   const before = JSON.parse(edit.beforeMatch) as MatchSnapshot
   const parts = markedParts(edit)
   const [stored] = await db
-    .select({ home: matches.home, stadium: matches.stadium })
+    .select({ home: matches.home, referee: matches.referee, stadium: matches.stadium })
     .from(matches)
     .where(eq(matches.id, edit.matchId))
   const kickoff = {
@@ -458,6 +459,7 @@ export async function removeEntry(db: Writer, edit: MatchEdit) {
   }
   if (parts.includes('kickoff') || parts.includes('result') || parts.includes('facts')) {
     await linkMatchToStadium(db, edit.matchId, stored)
+    await linkMatchToReferee(db, edit.matchId, stored)
   }
   if (parts.includes('goals')) {
     await db.delete(matchGoals).where(eq(matchGoals.matchId, edit.matchId))

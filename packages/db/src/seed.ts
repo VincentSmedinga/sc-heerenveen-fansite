@@ -22,6 +22,7 @@ import type {
 import { connect } from './client.ts'
 import { withClubs } from './clubs.ts'
 import { readDatabaseEnv } from './env.ts'
+import { linkMatchesToReferees } from './referees.ts'
 import {
   everyStory,
   feeds,
@@ -1194,6 +1195,8 @@ export function madeUpOldMatches(): MadeUpMatch[] {
       kickoffAt: new Date('2004-09-16T17:00:00Z'),
       matchDate: '2004-09-16',
       opponent: 'Zomerstad United',
+      // A European referee with a country in brackets, as the old fansite wrote it (#2240).
+      referee: 'Douglas Proefveld (Sch)',
       round: 'Eerste ronde',
       season: '2004/05',
     },
@@ -1286,7 +1289,7 @@ export function madeUpWikipediaPages(now: Date): NewWikipediaPage[] {
 export async function seedMatches(db: Database, now: Date = new Date()): Promise<boolean> {
   const season = seasonOf(now)
 
-  return db.transaction(async (transaction) => {
+  const seeded = await db.transaction(async (transaction) => {
     const [anyMatch] = await transaction
       .select({ id: matches.id })
       .from(matches)
@@ -1337,6 +1340,13 @@ export async function seedMatches(db: Database, now: Date = new Date()): Promise
 
     return true
   })
+
+  // The referees of the made-up matches (#2240), after the transaction that wrote them.
+  if (seeded) {
+    await linkMatchesToReferees(db)
+  }
+
+  return seeded
 }
 
 /**
