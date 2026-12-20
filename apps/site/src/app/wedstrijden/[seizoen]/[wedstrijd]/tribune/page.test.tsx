@@ -80,8 +80,19 @@ describe('the page with all stories at a match', () => {
 
     expect(metadata).toEqual({
       robots: { index: false },
-      title: 'Van de tribune: sc Heerenveen – FC Twente, zaterdag 19 december 2026',
+      title: 'Van de tribune: sc Heerenveen – FC Twente, 19 december 2026',
     })
+  })
+
+  it('keeps the weekday in the title while the match is being played', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-19T19:00:00Z'))
+    vi.mocked(findStoryMatch).mockResolvedValue({ ...match, status: 'scheduled' })
+
+    const { title } = await generateMetadata({ params: params() })
+
+    vi.useRealTimers()
+    expect(title).toBe('Van de tribune: sc Heerenveen – FC Twente, zaterdag 19 december')
   })
 
   it('invites to write the first story without any, and says nothing about removing', async () => {

@@ -8,7 +8,7 @@ import { cache } from 'react'
 import { reasonOf } from '#src/errors'
 import { findStoryMatch } from '#src/fans/stories'
 import { storyPath } from '#src/fans/stories-form'
-import { storyMatchName } from '#src/fans/story-match'
+import { storyMatchDay, storyMatchName } from '#src/fans/story-match'
 import { Story } from '#src/fans/StoryBits'
 import { readMatchStories } from '#src/match-stories-read'
 import { RemoveStoryLine } from '#src/MatchStoriesCard'
@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const loaded = await loadMatch(seizoen, wedstrijd)
   const title =
     loaded.kind === 'found'
-      ? `Van de tribune: ${storyMatchName(loaded.match)}, ${dayOf(loaded.match)}`
+      ? `Van de tribune: ${storyMatchName(loaded.match)}, ${storyMatchDay(loaded.match)}`
       : 'Van de tribune'
 
   return { robots: { index: false }, title }
