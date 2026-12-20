@@ -7,7 +7,9 @@ import { cache } from 'react'
 
 import { matchMoment } from '#src/match-format'
 import { getMatchNeighbours } from '#src/match-neighbours'
+import { readMatchStories } from '#src/match-stories-read'
 import { PreviewHeader } from '#src/MatchPreviewViews'
+import { MatchStoriesCard } from '#src/MatchStoriesCard'
 import { seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import { getUnknownResultMatch, reportAddress } from '#src/report-data'
@@ -71,10 +73,12 @@ export async function UnknownResultPage({ season: seizoen, slug }: { season: str
   const { match } = loaded.found
   const now = new Date()
   const neighbours = await getMatchNeighbours(match.id, now)
+  // This match has been played, so a fan can write a story at it (#2232).
+  const stories = await readMatchStories(match.id)
   const [first, second] = clubsOf(match)
 
   return (
-    <Page.Main areas={pageAreas({ main: ['text', 'neighbours'] })}>
+    <Page.Main areas={pageAreas({ main: ['text', ...(stories === undefined ? [] : ['tribune']), 'neighbours'] })}>
       <Page.Cell area="head">
         <Text>
           <Link href={seasonAddress(matchesPath, loaded.season, seasonOf(now))} icon="arrow-left">
@@ -94,6 +98,11 @@ export async function UnknownResultPage({ season: seizoen, slug }: { season: str
           <Text>Van deze wedstrijd kennen we de datum en de tegenstander, maar niet de uitslag.</Text>
         </Card>
       </Page.Cell>
+      {stories === undefined ? null : (
+        <Page.Cell area="tribune">
+          <MatchStoriesCard season={seizoen} slug={slug} stories={stories} />
+        </Page.Cell>
+      )}
       <Page.Cell area="neighbours">
         <MatchNeighbours next={neighbours.next} previous={neighbours.previous} />
       </Page.Cell>

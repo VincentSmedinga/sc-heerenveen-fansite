@@ -83,6 +83,8 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // with extra time and a shoot-out (#844), and the addresses that say "niet gevonden": another
   // day, a part that is no match, and a season without matches.
   { path: '{report}', status: 200 },
+  // All stories of fans at that match (#2232), here without any.
+  { path: '{report}/tribune', status: 200 },
   { path: '{cupReport}', status: 200 },
   // The made-up match with a report and two quotes of forum members: the card "Wat supporters
   // ervan vonden" under the line-up (#2188).

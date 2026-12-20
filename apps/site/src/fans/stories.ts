@@ -9,7 +9,7 @@ import { and, desc, eq } from 'drizzle-orm'
 import { getPreviewMatch, getPublicReport, getUnknownResultMatch, parseReportSlug } from '../report-data'
 import { seasonSlug } from '../seasons'
 import { storyPath, storySendsPerDay } from './stories-form'
-import { mayTakePart } from './take-part'
+import { mayTakePart, mayTakePartCondition } from './take-part'
 
 // The stories of fans at a match (Van de tribune, #2230). A fan has at most one story for a
 // match. The writes of one fan go one after the other, because each locks the row of the
@@ -23,6 +23,9 @@ export type OwnStory = {
   submittedAt: Date
   text: string
 }
+
+/** A story as the public pages show it: of the account, only the screen name. */
+export type PublicStory = { id: number; screenName: string; submittedAt: Date; text: string }
 
 export type SaveResult = 'blocked' | 'exists' | 'limited' | 'saved' | 'unchanged'
 
@@ -75,6 +78,24 @@ export async function isAtLimit(db: Database, supporterId: number, now = new Dat
     .where(eq(supporters.id, supporterId))
 
   return account !== undefined && account.sendsOn === utcToAmsterdam(now).day && account.sends >= storySendsPerDay
+}
+
+/**
+ * The stories the public pages show at a match: what the editors approved, of an account that
+ * is not blocked, the newest first (#2232).
+ */
+export async function listPublicStories(db: Database, matchId: number): Promise<PublicStory[]> {
+  return db
+    .select({
+      id: supporterStories.id,
+      screenName: supporters.screenName,
+      submittedAt: supporterStories.submittedAt,
+      text: supporterStories.text,
+    })
+    .from(supporterStories)
+    .innerJoin(supporters, eq(supporters.id, supporterStories.supporterId))
+    .where(and(eq(supporterStories.matchId, matchId), eq(supporterStories.status, 'approved'), mayTakePartCondition))
+    .orderBy(desc(supporterStories.submittedAt), desc(supporterStories.id))
 }
 
 /** The stories of a fan, the newest first. */

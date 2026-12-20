@@ -8,8 +8,10 @@ import { cache } from 'react'
 
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { hasBegun } from '#src/fans/stories'
 import { leagueResultsOfAllClubs } from '#src/last-five'
 import { matchMoment } from '#src/match-format'
+import { readMatchStories } from '#src/match-stories-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import {
   PreviewFormCard,
@@ -19,6 +21,7 @@ import {
   PreviewScorersCard,
   PreviewStandingCard,
 } from '#src/MatchPreviewViews'
+import { MatchStoriesCard } from '#src/MatchStoriesCard'
 import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
@@ -157,6 +160,8 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
   const { match } = found
   const now = new Date()
   const prediction = await readPredictionCrowd(match)
+  // The stories of fans (#2232) are there from the kick-off on: only then can a fan write one.
+  const stories = hasBegun(match, now) ? await readMatchStories(match.id) : undefined
   const [first, second] = clubsOf(match)
   const news = headlines.length > 0
   const standing = slice !== undefined && standingSentenceOf(data.standings, match.opponent) !== undefined
@@ -165,7 +170,7 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
   const shooters = scorers !== undefined
   // The cards of the narrow column are one section, so they stack by their own height. The
   // source order is the order on a phone: that section, Onderling, Nieuws and the credit.
-  const side = standing || form || shooters || prediction !== undefined
+  const side = standing || form || shooters || prediction !== undefined || stories !== undefined
   const areas = pageAreas({
     before: side ? ['side'] : [],
     main: [...(together ? ['headToHead'] : []), ...(news ? ['news'] : []), 'source'],
@@ -187,13 +192,17 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
         />
       </Page.Cell>
       {side && (
-        <Page.Section area="side" aria-label="Stand, vorm en prognose">
+        <Page.Section
+          area="side"
+          aria-label={stories === undefined ? 'Stand, vorm en prognose' : 'Stand, vorm, prognose en verhalen'}
+        >
           {standing && <PreviewStandingCard opponent={match.opponent} slice={slice} standings={data.standings} />}
           {form && <PreviewFormCard forms={forms} />}
           {shooters && <PreviewScorersCard home={match.home} name={match.opponent} place={place} scorers={scorers} />}
           {prediction === undefined ? null : (
             <PredictionCrowdCard data={prediction} matchId={match.id} played={false} />
           )}
+          {stories === undefined ? null : <MatchStoriesCard season={seizoen} slug={slug} stories={stories} />}
         </Page.Section>
       )}
       {together && (

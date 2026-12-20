@@ -12256,3 +12256,15 @@
 - **Waarom:** het logboek bewaart al wie iets deed en wanneer, dus er komt geen tweede plek voor en de privacyverklaring verandert niet.
   De hash kost geen kolom en werkt ook als een fan twee keer in dezelfde seconde iets verandert.
 - **Alternatieven:** kolommen `decided_at` en `decided_by` (een tweede kopie van het logboek); het tijdstip van insturen vergelijken (dat heeft hele seconden).
+
+## De verhalen van fans staan vanaf de aftrap bij de wedstrijd, en worden niet bewaard
+
+- **Datum:** 20 december 2026
+- **Besluit:** de kaart "Van de tribune" en de pagina met alle verhalen (#2232) lezen bij elk verzoek uit de database.
+  - De kaart staat er vanaf de aftrap, op het verslag, de voorbeschouwing en de pagina zonder uitslag.
+    Vóór de aftrap kan een fan nog niets schrijven.
+  - "Nieuwste" gaat naar het moment van insturen, het moment dat ook onder het verhaal staat.
+  - Lukt het lezen niet, dan blijft de kaart weg en werkt de pagina van de wedstrijd verder.
+- **Waarom:** een goedkeuring en een blokkade gelden zo meteen, zonder dat het beheer iets hoeft te legen.
+  Het is één kleine vraag per pagina.
+- **Alternatieven:** vijf minuten bewaren (een geblokkeerd account blijft dan nog even staan); de kaart ook vóór de aftrap (de link om te schrijven loopt dan dood).
