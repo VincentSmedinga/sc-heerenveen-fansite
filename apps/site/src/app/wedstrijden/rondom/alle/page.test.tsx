@@ -38,6 +38,7 @@ const away: AllMatch = {
   matchDate: '2001-10-01',
   opponent: 'Uit Testclub',
   referee: null,
+  refereeFamilyName: null,
 }
 const matches: AllMatch[] = [...older, away, ...themeMatches]
 
@@ -363,7 +364,9 @@ describe('the page /wedstrijden/rondom/alle', () => {
   })
 
   it('has no second column without a referee', async () => {
-    vi.mocked(getAllMatches).mockResolvedValue(matches.map((match) => ({ ...match, referee: null })))
+    vi.mocked(getAllMatches).mockResolvedValue(
+      matches.map((match) => ({ ...match, referee: null, refereeFamilyName: null })),
+    )
 
     const html = await render()
 

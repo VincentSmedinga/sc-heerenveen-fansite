@@ -2610,6 +2610,7 @@ describe('the matches and the table of a season', () => {
         'penaltiesAgainst',
         'penaltiesFor',
         'referee',
+        'refereeFamilyName',
         'round',
         'stadium',
         'status',

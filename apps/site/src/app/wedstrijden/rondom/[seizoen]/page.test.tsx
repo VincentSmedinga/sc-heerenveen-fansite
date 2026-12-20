@@ -127,7 +127,7 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
   it('names the second column after the formations when there is no referee', async () => {
     vi.mocked(getMatchData).mockResolvedValue({
       ...earlier,
-      matches: themeMatches.map((match) => ({ ...match, referee: null })),
+      matches: themeMatches.map((match) => ({ ...match, referee: null, refereeFamilyName: null })),
     })
 
     const html = await render()
@@ -141,7 +141,9 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
     vi.mocked(getMatchData).mockResolvedValue({
       ...earlier,
       matches: themeMatches.map((match) =>
-        match.competition === 'KNVB Beker' ? { ...match, attendance: null, referee: null } : match,
+        match.competition === 'KNVB Beker'
+          ? { ...match, attendance: null, referee: null, refereeFamilyName: null }
+          : match,
       ),
     })
 
@@ -174,7 +176,7 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
   it('has no second column without a referee and without a formation', async () => {
     vi.mocked(getMatchData).mockResolvedValue({
       ...earlier,
-      matches: themeMatches.map((match) => ({ ...match, referee: null })),
+      matches: themeMatches.map((match) => ({ ...match, referee: null, refereeFamilyName: null })),
     })
     vi.mocked(getSeasonFormations).mockResolvedValue([])
 

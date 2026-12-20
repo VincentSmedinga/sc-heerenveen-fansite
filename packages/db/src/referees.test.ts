@@ -7,6 +7,7 @@ import type { TestDatabase } from './test-database.ts'
 import { withClubs } from './clubs.ts'
 import { updateMatch } from './match-changes.ts'
 import { removeEntry } from './match-edits.ts'
+import { listReportedMatches, listScheduledMatches } from './match-reports.ts'
 import {
   linkMatchesToReferees,
   linkMatchToReferee,
@@ -14,8 +15,9 @@ import {
   parseReferee,
   splitRefereeName,
   substituteNote,
+  withRefereeName,
 } from './referees.ts'
-import { adminUsers, matchEdits, matches, referees, refereeSpellings } from './schema.ts'
+import { adminUsers, matchEdits, matches, matchReports, referees, refereeSpellings } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
 
 let database: TestDatabase
@@ -119,6 +121,25 @@ describe('splitRefereeName', () => {
   })
 })
 
+describe('withRefereeName', () => {
+  it.each([
+    [['Jan', 'van der', 'Proef'], 'Jan van der Proef'],
+    [[null, 'van', 'Proef'], 'Van Proef'],
+    [[null, null, null], null],
+  ])('makes a name of %j', ([refereeGivenName, refereeFamilyNamePrefix, refereeFamilyName], referee) => {
+    const parts = { refereeFamilyName, refereeFamilyNamePrefix, refereeGivenName }
+
+    const row = {
+      id: 1,
+      refereeFamilyName: parts.refereeFamilyName ?? null,
+      refereeFamilyNamePrefix: parts.refereeFamilyNamePrefix ?? null,
+      refereeGivenName: parts.refereeGivenName ?? null,
+    }
+
+    expect(withRefereeName(row)).toEqual({ id: 1, referee, refereeFamilyName })
+  })
+})
+
 describe('linkMatchToReferee', () => {
   it('makes a referee with the country of the brackets, once for both spellings', async () => {
     const first = await addMatch('Proef Persoon (Sch)')
@@ -210,6 +231,22 @@ describe('linkMatchToReferee', () => {
 
     expect(await linkMatchToReferee(database.db, id)).toBeNull()
     expect(await refereeOf(id)).toBeNull()
+  })
+})
+
+describe('the pages of a match', () => {
+  it('give the name of the referee, not the text of the source', async () => {
+    const coming = await addMatch('Proef Persoon (Oos)', { goalsAgainst: null, goalsFor: null, status: 'scheduled' })
+    const played = await addMatch('Proef Persoon (Sch)')
+
+    await database.db.insert(matchReports).values({ matchId: played, status: 'klaar' })
+    await linkMatchesToReferees(database.db)
+
+    const [preview] = await listScheduledMatches(database.db, '2001/02')
+    const [report] = await listReportedMatches(database.db, '2001/02')
+
+    expect(preview?.match).toMatchObject({ id: coming, referee: 'Proef Persoon' })
+    expect(report?.match).toMatchObject({ id: played, referee: 'Proef Persoon' })
   })
 })
 

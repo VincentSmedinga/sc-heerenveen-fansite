@@ -65,6 +65,7 @@ const scheduled = (values: Partial<ReturnType<typeof reportedMatch>['match']> = 
     kickoffAt: new Date('2026-11-21T19:00:00Z'),
     matchDate: '2026-11-21',
     referee: null,
+    refereeFamilyName: null,
     round: 'Speelronde 13',
     stadiumId: 7,
     status: 'scheduled' as const,

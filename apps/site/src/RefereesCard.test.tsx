@@ -8,8 +8,8 @@ import { RefereesCard, RefereesListTable } from './RefereesCard'
 import { legendsOf } from './test-legend'
 
 const rows = [
-  { drawn: 12, lost: 20, name: 'Bas Nijhuis', played: 44, won: 12 },
-  { drawn: 9, lost: 14, name: 'Danny Makkelie', played: 41, won: 18 },
+  { drawn: 12, lost: 20, name: 'Bas Nijhuis', played: 44, sortName: 'Nijhuis', won: 12 },
+  { drawn: 9, lost: 14, name: 'Danny Makkelie', played: 41, sortName: 'Makkelie', won: 18 },
 ]
 
 afterEach(cleanup)

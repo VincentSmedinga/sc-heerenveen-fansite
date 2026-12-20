@@ -25,6 +25,7 @@ const base = {
   penaltiesAgainst: null,
   penaltiesFor: null,
   referee: null,
+  refereeFamilyName: null,
   stadium: null,
 } as const
 

@@ -6,7 +6,6 @@ import { DataLine, missingData } from './DataLine'
 import { ListLink } from './ListPage'
 import { type MatchLink, showWords } from './match-links'
 import { refereesCard } from './matchShortcuts'
-import { textSortName } from './player-name'
 import { type PointsCount, threePoints } from './points'
 import { PointsLine } from './PointsLine'
 import { type ListedReferee, pointsPerMatchOf, type RefereeRow, topRefereeCount, topRefereeMinimum } from './referees'
@@ -82,7 +81,7 @@ const tableRows = (rows: readonly RefereeRow[], points: PointsCount, refereeLink
       ],
       ...(link === undefined ? {} : { display: linkedName(row.name, link), href: link.href }),
       header: row.name,
-      sortHeader: textSortName(row.name),
+      sortHeader: row.sortName,
     }
   })
 

@@ -41,6 +41,7 @@ function made(values: Partial<SearchableMatch>): SearchableMatch {
     penaltiesAgainst: null,
     penaltiesFor: null,
     referee: null,
+    refereeFamilyName: null,
     round: `Speelronde ${id}`,
     season: '2001/02',
     stadium: null,
@@ -218,7 +219,7 @@ describe('the link of a referee to his matches (#1227)', () => {
     made({ goalsAgainst: 1, goalsFor: 1, home: false, referee: 'Karin Proefstad', season: '2002/03' }),
     made({ competition: 'KNVB Beker', goalsAgainst: 2, goalsFor: 1, referee: 'Karin Proefstad', season: '2002/03' }),
     made({ competition: 'UEFA Cup', goalsAgainst: 0, goalsFor: 1, home: false, referee: 'Pieter Maquette' }),
-    made({ goalsAgainst: 3, goalsFor: 0, referee: null }),
+    made({ goalsAgainst: 3, goalsFor: 0, referee: null, refereeFamilyName: null }),
   ]
   const refereeWorld = { ...world, referees: refereeNamesOf(refereed) }
 

@@ -66,6 +66,7 @@ const played = (
   penaltiesAgainst: null,
   penaltiesFor: null,
   referee: null,
+  refereeFamilyName: null,
   round,
   stadium: null,
   status: 'played',

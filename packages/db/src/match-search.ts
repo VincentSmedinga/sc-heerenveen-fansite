@@ -4,7 +4,8 @@ import type { Database } from './client.ts'
 
 import { withSeasonNames } from './club-name-periods.ts'
 import { searchPlayers } from './person-slugs.ts'
-import { clubs, matches, matchGoals, players } from './schema.ts'
+import { refereeNameColumns, withRefereeName } from './referees.ts'
+import { clubs, matches, matchGoals, players, referees } from './schema.ts'
 import { stadiumOnTheDay } from './stadiums.ts'
 
 /**
@@ -13,17 +14,10 @@ import { stadiumOnTheDay } from './stadiums.ts'
  * extra time, the shoot-out not included. `opponent` is the name the club had on the day of the
  * match when it has a list of names (`withSeasonNames`), and otherwise the name as Wikipedia
  * wrote it in this match. `clubName` is the name of now, which the filter on a club keeps.
- * `referee` is the referee as the database has the name, trimmed, or null when we don't know
- * him.
+ * `referee` is the name of the referee of the match from `referees`, or null when we don't
+ * know the referee.
  */
 export type SearchableMatch = Awaited<ReturnType<typeof listSearchableMatches>>[number]
-
-/** A name without spaces at the edges, or null when nothing is left. */
-const trimmedName = (name: null | string) => {
-  const trimmed = name?.trim() ?? ''
-
-  return trimmed === '' ? null : trimmed
-}
 
 /** The most players a search for a goalscorer takes into account. */
 const maxScorers = 500
@@ -87,30 +81,21 @@ export async function listSearchableMatches(db: Pick<Database, 'select'>) {
       opponent: matches.opponent,
       penaltiesAgainst: matches.penaltiesAgainst,
       penaltiesFor: matches.penaltiesFor,
-      referee: matches.referee,
+      ...refereeNameColumns,
       round: matches.round,
       season: matches.season,
       stadium: stadiumOnTheDay,
     })
     .from(matches)
     .innerJoin(clubs, eq(clubs.id, matches.clubId))
+    .leftJoin(referees, eq(referees.id, matches.refereeId))
     .where(eq(matches.status, 'played'))
     .orderBy(asc(matches.season), asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id))
 
-  // The referee is the name as it is stored, without spaces at the edges (the card
-  // Scheidsrechters counts that way), or null when we don't know him.
-  const played = rows.flatMap(({ goalsAgainst, goalsFor, referee, ...row }) =>
+  const played = rows.flatMap(({ goalsAgainst, goalsFor, ...row }) =>
     goalsAgainst === null || goalsFor === null
       ? []
-      : [
-          {
-            ...row,
-            goalsAgainst,
-            goalsFor,
-            referee: trimmedName(referee),
-            status: 'played' as const,
-          },
-        ],
+      : [{ ...withRefereeName(row), goalsAgainst, goalsFor, status: 'played' as const }],
   )
 
   return withSeasonNames(db, played)
