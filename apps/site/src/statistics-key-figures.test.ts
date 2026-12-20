@@ -143,9 +143,9 @@ describe('aroundKeyFigures', () => {
 
   it('has the average at home, the home match with the most and the number of referees', () => {
     expect(text(aroundKeyFigures({ average: 22000, most, referees: 19 }, 'all', league))).toEqual([
+      '19 scheidsrechters, in alle competities',
       '22.000 toeschouwers, gemiddeld thuis in alle competities',
       '25.000 het meest thuis, tegen Testdorp FC, in alle competities',
-      '19 scheidsrechters, in alle competities',
     ])
   })
 

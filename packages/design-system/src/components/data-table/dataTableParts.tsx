@@ -138,7 +138,14 @@ const marked = (row: DataTableRow, label: ReactNode) =>
 export const numberColumnClass = (column: DataTableColumn | undefined, index: number) =>
   index === 0
     ? undefined
-    : classNames(column?.fold === true ? 'hf-data-table-fold-column' : 'hf-numeric', moreColumnClass(column?.more))
+    : classNames(
+        column?.fold === true
+          ? 'hf-data-table-fold-column'
+          : column?.text === true
+            ? 'hf-data-table-text-column'
+            : 'hf-numeric',
+        moreColumnClass(column?.more),
+      )
 
 /** What a cell of a table of numbers shows, with what a screen reader hears and its mark. */
 const CellText = ({ cell, footnotes }: { cell: DataTableCell; footnotes: readonly string[] }) => (
@@ -174,11 +181,22 @@ const Folded = ({ cells }: { cells: readonly ReactNode[] }) =>
     </span>
   )
 
+/** The header of the column with the places: `#`, which a screen reader says as `plaats`. */
+export const PlaceHeader = () => (
+  <th className="hf-numeric" scope="col">
+    <abbr title="Plaats">
+      <span aria-hidden="true">#</span>
+      <span className="hf-visually-hidden">plaats</span>
+    </abbr>
+  </th>
+)
+
 /** The rows of the table: a row header, a link when the row has an `href`, and its cells. */
 export const TableRows = ({
   columns,
   footnotes,
   keyColumn,
+  markShared = true,
   rows,
   withPosition = true,
 }: {
@@ -187,8 +205,10 @@ export const TableRows = ({
   footnotes: readonly string[]
   /** The index of the column that is the key figure, in the heaviest weight. -1 is none. */
   keyColumn: number
+  /** Whether a row that shares its place shows ⋮: not while the table is sorted. */
+  markShared?: boolean
   rows: readonly DataTableRow[]
-  /** Whether a row shows its `position`: not in a table that sorts, which has no `#` header. */
+  /** Whether a row shows its `position`. */
   withPosition?: boolean
 }) => {
   // A gap row, or a row without a place, ends the places before it: the row after it starts
@@ -236,7 +256,7 @@ export const TableRows = ({
             key={row.header}
           >
             {!withPosition || row.position === undefined ? null : (
-              <PlaceCell position={row.position} shared={sharedRows[rowIndex] === true} />
+              <PlaceCell position={row.position} shared={markShared && sharedRows[rowIndex] === true} />
             )}
             <th scope="row">
               {row.marker}

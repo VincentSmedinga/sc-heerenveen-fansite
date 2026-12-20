@@ -7,9 +7,9 @@ import { allSeasonsSlug } from '#src/seasons'
 export const dynamic = 'force-dynamic'
 
 /**
- * The bar of the list of the referees, a list over all seasons under Rondom, which stays
- * current and links where Rondom of all seasons links.
+ * The bar of the list of the referees in the Netherlands, a list over all seasons under
+ * Rondom, which stays current and links where Rondom of all seasons links.
  */
-export default function AllRefereesSubnav({ searchParams }: { searchParams: Promise<SearchParams> }) {
+export default function DutchRefereesSubnav({ searchParams }: { searchParams: Promise<SearchParams> }) {
   return MatchesBar({ current: 'around', searchParams, seasonSlug: allSeasonsSlug })
 }

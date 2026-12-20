@@ -84,8 +84,8 @@ export const pages = [
   },
   {
     description:
-      'De scheidsrechters van sc Heerenveen 1 sinds 1990/91, op punten per wedstrijd. Bron: Wikipedia en het archief van de Fansite.',
-    path: '/wedstrijden/rondom/scheidsrechters',
+      'De scheidsrechters van de wedstrijden van sc Heerenveen 1 in Nederland sinds 1990/91. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/wedstrijden/rondom/scheidsrechters/nederland',
   },
   {
     description:

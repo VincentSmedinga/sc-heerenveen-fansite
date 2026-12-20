@@ -84,8 +84,8 @@ describe('the page /wedstrijden/rondom/alle', () => {
     )
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
-    expect(headings).toEqual(['1 ', '2 scheidsrechters', '2 toeschouwers'])
-    expect(sections.map(([, label]) => label)).toEqual(['De scheidsrechters', 'De toeschouwers'])
+    expect(headings).toEqual(['1 ', '2 scheidsrechters-in-nederland', '2 toeschouwers'])
+    expect(sections.map(([, label]) => label)).toEqual(['De scheidsrechters in Nederland', 'De toeschouwers'])
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
     expect(html).toContain('<h1 class="hf-heading-1">Rondom</h1>')
     expect(html).toMatch(/<option value="alle" selected="">Alle seizoenen<\/option>/)
@@ -104,18 +104,24 @@ describe('the page /wedstrijden/rondom/alle', () => {
     season: '2004/05',
   }
 
-  it.each([{}, { competitie: 'europa' }] as Record<string, string>[])(
-    'has Scheidsrechters in Europa above Toeschouwers, beside the referees, with %o',
-    async (query) => {
-      vi.mocked(getAllMatches).mockResolvedValue([...matches, european])
+  it('has Scheidsrechters in Europa above Toeschouwers, beside those of the Netherlands', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([...matches, european])
 
-      const html = await render(query)
-      const ids = [...html.matchAll(/<h2[^>]*? id="([^"]+)"/g)].map(([, id]) => id)
+    const html = await render()
+    const ids = [...html.matchAll(/<h2[^>]*? id="([^"]+)"/g)].map(([, id]) => id)
 
-      expect(ids).toEqual(['scheidsrechters', 'scheidsrechters-in-europa', 'toeschouwers'])
-      expect(cardOf(html, 'scheidsrechters-in-europa')).toContain('Oostenrijk, ')
-    },
-  )
+    expect(ids).toEqual(['scheidsrechters-in-nederland', 'scheidsrechters-in-europa', 'toeschouwers'])
+    expect(cardOf(html, 'scheidsrechters-in-europa')).toContain('Oostenrijk, ')
+  })
+
+  it('has only the referees in Europe with the choice Europa', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([...matches, european])
+
+    const html = await render({ competitie: 'europa' })
+    const ids = [...html.matchAll(/<h2[^>]*? id="([^"]+)"/g)].map(([, id]) => id)
+
+    expect(ids).toEqual(['scheidsrechters-in-europa', 'toeschouwers'])
+  })
 
   it('has no card of Europe with a choice without European matches', async () => {
     vi.mocked(getAllMatches).mockResolvedValue([...matches, european])
@@ -125,9 +131,9 @@ describe('the page /wedstrijden/rondom/alle', () => {
 
   it('counts every season in the key figures, since the first season, with every referee', async () => {
     expect(keyFiguresOf(await render())).toEqual([
+      '2 scheidsrechters, in alle competities sinds 2001/02',
       '35.001 toeschouwers, gemiddeld thuis in alle competities sinds 2001/02',
       '40.004 het meest thuis, tegen Ouwe Bekende 5, in alle competities sinds 2001/02',
-      '2 scheidsrechters, in alle competities sinds 2001/02',
     ])
   })
 
@@ -334,9 +340,9 @@ describe('the page /wedstrijden/rondom/alle', () => {
     // The card names the match with the most visitors, home or away; the key figure above it
     // is the home match with the most.
     expect(cardOf(html, 'toeschouwers')).toMatch(/Het meest ooit: <strong[^>]*>50\.000<\/strong>, bij Uit Testclub/)
-    expect(cardOf(html, 'scheidsrechters')).toContain('Jan Voorbeeld')
-    expect(cardOf(html, 'scheidsrechters')).not.toContain('Karin Proefstad')
-    expect(html).toContain('<section class="hf-card" aria-labelledby="scheidsrechters">')
+    expect(cardOf(html, 'scheidsrechters-in-nederland')).toContain('Jan Voorbeeld')
+    expect(cardOf(html, 'scheidsrechters-in-nederland')).toContain('Proefstad')
+    expect(html).toContain('<section class="hf-card" aria-labelledby="scheidsrechters-in-nederland">')
   })
 
   it('says of how many matches it misses the visitors, and counts a match without an audience as known', async () => {
@@ -363,36 +369,41 @@ describe('the page /wedstrijden/rondom/alle', () => {
     const html = await render({ competitie: 'beker' })
 
     expect(keyFiguresOf(html)).toEqual([
+      '1 scheidsrechter, in de Beker sinds 2001/02',
       '25.000 toeschouwers, gemiddeld thuis in de Beker sinds 2001/02',
       '25.000 het meest thuis, tegen Voorbeeld United, in de Beker sinds 2001/02',
-      '1 scheidsrechter, in de Beker sinds 2001/02',
     ])
     expect(html).toMatch(/<input[^>]*name="competitie"[^>]*value="beker"/)
     expect(html).toContain('href="/wedstrijden/rondom/alle?competitie=eredivisie"')
   })
 
-  it('shows the top 5 of the referees, with a link to all of them only when it leaves some out', async () => {
-    const link = 'href="/wedstrijden/rondom/scheidsrechters'
-    // Each referee has 5 matches and loses one more than the one before, so the places differ.
+  it('shows the first 20 places of the referees, with the number of the page whatever the choice', async () => {
+    const link = 'href="/wedstrijden/rondom/scheidsrechters/nederland"'
+    // Each referee has one match less than the one before, so the places differ.
     const under = (count: number) =>
       Array.from({ length: count }, (_, place) =>
-        older.map((match, index) => ({
-          ...match,
-          goalsAgainst: index < place ? 9 : 0,
+        Array.from({ length: count - place }, (_, index) => ({
+          ...older[0]!,
+          matchDate: `2001-09-${String(index + 1).padStart(2, '0')}`,
           referee: `Fluiter ${place + 1}`,
         })),
       ).flat()
 
-    vi.mocked(getAllMatches).mockResolvedValue(under(5))
+    vi.mocked(getAllMatches).mockResolvedValue(under(20))
 
-    expect(cardOf(await render(), 'scheidsrechters')).not.toContain(link)
+    expect(cardOf(await render(), 'scheidsrechters-in-nederland')).not.toContain(link)
 
-    vi.mocked(getAllMatches).mockResolvedValue(under(7))
+    const cup = { ...older[0]!, competition: 'KNVB Beker' as const, referee: 'Beker Fluit' }
+    vi.mocked(getAllMatches).mockResolvedValue([...under(25), cup])
 
-    const card = cardOf(await render({ competitie: 'eredivisie' }), 'scheidsrechters')
+    for (const query of [{}, { competitie: 'eredivisie' }, { competitie: 'beker' }] as Record<string, string>[]) {
+      const card = cardOf(await render(query), 'scheidsrechters-in-nederland')
 
-    expect(card).toContain(`${link}?competitie=eredivisie"`)
-    expect(textOf(card)).toContain('Alle 7 scheidsrechters')
+      expect(card).toContain(link)
+      expect(textOf(card)).toContain('Alle 26 scheidsrechters in Nederland')
+    }
+
+    expect(cardOf(await render(), 'scheidsrechters-in-nederland').match(/<th scope="row">/g)).toHaveLength(20)
   })
 
   it('has no second column without a referee', async () => {
@@ -402,8 +413,8 @@ describe('the page /wedstrijden/rondom/alle', () => {
 
     const html = await render()
 
-    expect(html).not.toContain('id="scheidsrechters"')
-    expect(html).not.toContain('aria-label="De scheidsrechters"')
+    expect(html).not.toContain('id="scheidsrechters-in-nederland"')
+    expect(html).not.toContain('aria-label="De scheidsrechters in Nederland"')
     expect(keyFiguresOf(html)).toHaveLength(2)
   })
 

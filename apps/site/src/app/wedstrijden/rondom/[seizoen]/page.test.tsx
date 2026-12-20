@@ -97,7 +97,7 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
   it('has the theme as its only h1, then the three cards as h2, in the order of a phone, and no groups', async () => {
     const html = await render()
 
-    expect(headingsOf(html)).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters', '2 formaties'])
+    expect(headingsOf(html)).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters-in-nederland', '2 formaties'])
     expect(html).toContain('<h1 class="hf-heading-1">Rondom</h1>')
     expect(html).not.toContain('hf-card-group')
     expect(html).not.toContain('Op deze pagina')
@@ -110,16 +110,16 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
 
     expect(sections.map(([, label]) => label)).toEqual(['De toeschouwers', 'De scheidsrechters en de formaties'])
     expect(html.indexOf('id="toeschouwers"')).toBeLessThan(sections[1]!.index)
-    expect(html.indexOf('id="scheidsrechters"')).toBeGreaterThan(sections[1]!.index)
+    expect(html.indexOf('id="scheidsrechters-in-nederland"')).toBeGreaterThan(sections[1]!.index)
     expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(sections[0]!.index)
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
   })
 
   it('has the crowds and the number of referees as its key figures', async () => {
     expect(keyFiguresOf(await render())).toEqual([
+      '2 scheidsrechters, in alle competities',
       '22.500 toeschouwers, gemiddeld thuis in alle competities',
       '25.000 het meest thuis, tegen Voorbeeld United, in alle competities',
-      '2 scheidsrechters, in alle competities',
     ])
   })
 
@@ -127,9 +127,9 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
     const html = await render({ competitie: 'eredivisie' })
 
     expect(keyFiguresOf(html)).toEqual([
+      '2 scheidsrechters, in de Eredivisie',
       '20.000 toeschouwers, gemiddeld thuis in de Eredivisie',
       '20.000 het meest thuis, tegen Vorig Seizoen FC, in de Eredivisie',
-      '2 scheidsrechters, in de Eredivisie',
     ])
     expect(cardOf(html, 'toeschouwers')).not.toContain('Voorbeeld United')
     expect(cardOf(html, 'formaties')).toContain('4-3-3')
@@ -138,7 +138,7 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
 
     expect(keyFiguresOf(cup)).toContain('1 scheidsrechter, in de Beker')
     // No formation in the cup, so the card is left out, and the name of its column with it.
-    expect(headingsOf(cup)).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters'])
+    expect(headingsOf(cup)).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters-in-nederland'])
     expect(sectionsOf(cup).map(([, label]) => label)).toEqual(['De toeschouwers', 'De scheidsrechters'])
   })
 
@@ -178,7 +178,7 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
 
     expect(cardOf(html, 'toeschouwers')).toContain('Per thuiswedstrijd')
     expect(html).toContain('<section class="hf-card hf-card-shareable" aria-labelledby="toeschouwers">')
-    expect(html).toContain('<section class="hf-card" aria-labelledby="scheidsrechters">')
+    expect(html).toContain('<section class="hf-card" aria-labelledby="scheidsrechters-in-nederland">')
     expect(html).toContain('<section class="hf-card hf-card-soft" aria-labelledby="formaties">')
   })
 
@@ -257,7 +257,7 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
 
     const html = await render()
 
-    expect(headingsOf(html)).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters'])
+    expect(headingsOf(html)).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters-in-nederland'])
     expect(error).toHaveBeenCalledWith('Could not read the formations for /wedstrijden/rondom: down')
   })
 

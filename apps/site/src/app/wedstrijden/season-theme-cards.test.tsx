@@ -1856,7 +1856,7 @@ describe('the card Scheidsrechters', () => {
   it('is not on the page of a season where we know no referee', async () => {
     const html = await render()
 
-    expect(html).not.toContain('Scheidsrechters')
+    expect(html).not.toContain('Scheidsrechters in Nederland')
   })
 
   it('is a level 2 heading on Rondom, after Toeschouwers, with a row for each referee', async () => {
@@ -1865,17 +1865,17 @@ describe('the card Scheidsrechters', () => {
     const html = await render()
     const headings = [...html.matchAll(/<h([1-6])[^>]*?(?: id="([^"]+)")?>/g)].map(([, level, id]) => `${level} ${id}`)
 
-    expect(headings.slice(-2)).toEqual(['2 toeschouwers', '2 scheidsrechters'])
-    expect(section(html, 'scheidsrechters')).toContain('>Jan Voorbeeld<')
-    expect(section(html, 'scheidsrechters')).toContain('>Karin Proefstad<')
+    expect(headings.slice(-2)).toEqual(['2 toeschouwers', '2 scheidsrechters-in-nederland'])
+    expect(section(html, 'scheidsrechters-in-nederland')).toContain('>Jan Voorbeeld<')
+    expect(section(html, 'scheidsrechters-in-nederland')).toContain('>Karin Proefstad<')
     // A season shows everyone, without the minimum of all seasons.
-    expect(section(html, 'scheidsrechters')).not.toContain('minstens 5 wedstrijden')
+    expect(section(html, 'scheidsrechters-in-nederland')).not.toContain('minstens 5 wedstrijden')
   })
 
   it('says how many of the played matches it counts', async () => {
     withReferees(['Jan Voorbeeld'])
 
-    expect(section(await render(), 'scheidsrechters')).toContain(
+    expect(section(await render(), 'scheidsrechters-in-nederland')).toContain(
       `Van ${played.length - 1} van de ${played.length} wedstrijden kennen we de scheidsrechter niet.`,
     )
   })

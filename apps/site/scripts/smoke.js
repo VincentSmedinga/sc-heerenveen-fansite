@@ -1386,8 +1386,8 @@ await withEmptyDatabase((database) =>
         title: 'Doelpunten',
       },
       {
-        cards: ['toeschouwers', 'scheidsrechters', 'formaties'],
-        figures: ['toeschouwers', 'het meest thuis', 'scheidsrechters'],
+        cards: ['toeschouwers', 'scheidsrechters-in-nederland', 'formaties'],
+        figures: ['scheidsrechters', 'toeschouwers', 'het meest thuis'],
         theme: 'rondom',
         title: 'Rondom',
       },
@@ -1472,18 +1472,19 @@ await withEmptyDatabase((database) =>
     assert.match(allAroundHtml, /<summary>Per seizoen/)
     assert.match(allAroundHtml, /Het meest ooit: /)
     assert.doesNotMatch(allAroundHtml, /id="formaties"/)
-    // The list page of the referees (#2058): over all seasons, with a way back to the card
-    // and the bar of the page of all seasons.
-    const allRefereesPage = await fetch(`${origin}/wedstrijden/rondom/scheidsrechters`)
-    const allRefereesHtml = await allRefereesPage.text()
-    assert.equal(allRefereesPage.status, 200)
-    assert.deepEqual(allRefereesHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
-      '<h1 class="hf-heading-1">Scheidsrechters sinds 1990/91</h1>',
+    // The list page of the referees in the Netherlands (#2244): over all seasons, with a way
+    // back to the card and the bar of the page of all seasons, without a choice of competition.
+    const dutchRefereesPage = await fetch(`${origin}/wedstrijden/rondom/scheidsrechters/nederland`)
+    const dutchRefereesHtml = await dutchRefereesPage.text()
+    assert.equal(dutchRefereesPage.status, 200)
+    assert.deepEqual(dutchRefereesHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
+      '<h1 class="hf-heading-1">Scheidsrechters in Nederland sinds 1990/91</h1>',
     ])
-    assert.match(allRefereesHtml, /href="\/wedstrijden\/rondom\/alle#scheidsrechters"/)
-    assert.deepEqual(barOf(allRefereesHtml), barOf(allAroundHtml))
-    assert.doesNotMatch(allRefereesHtml, /<h2/)
-    assert.equal((await fetch(`${origin}/wedstrijden/rondom/scheidsrechters?competitie=onzin`)).status, 404)
+    assert.match(dutchRefereesHtml, /href="\/wedstrijden\/rondom\/alle#scheidsrechters-in-nederland"/)
+    assert.deepEqual(barOf(dutchRefereesHtml), barOf(allAroundHtml))
+    assert.doesNotMatch(dutchRefereesHtml, /<h2/)
+    // The address of the list of every referee is gone, without a redirect.
+    assert.equal((await fetch(`${origin}/wedstrijden/rondom/scheidsrechters`, { redirect: 'manual' })).status, 404)
     // The list page of the referees in Europa (#2243): the seed has a UEFA Cup match with one.
     const europeRefereesPage = await fetch(`${origin}/wedstrijden/rondom/scheidsrechters/europa`)
     const europeRefereesHtml = await europeRefereesPage.text()

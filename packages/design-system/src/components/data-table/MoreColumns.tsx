@@ -37,6 +37,7 @@ import { classNames } from '../classNames'
 export const MoreColumns = ({
   about,
   beside = false,
+  button = true,
   children,
   className,
   less = 'Toon minder',
@@ -51,6 +52,11 @@ export const MoreColumns = ({
   about?: string
   /** Puts two tables side by side where there is room, with their legend under both. */
   beside?: boolean
+  /**
+   * Without it there is no button, and the `more` columns are just gone where the block is
+   * narrow, also without JavaScript: for a card whose full table is on a page of its own.
+   */
+  button?: boolean
   /** The table, and the legend under it. */
   children: ReactNode
   /** The text of the button while the columns are shown. */
@@ -72,9 +78,9 @@ export const MoreColumns = ({
       {...props}
       className={classNames('hf-data-table-more', 'hf-flow', className)}
       data-open={open ? '' : undefined}
-      data-ready={ready ? '' : undefined}
+      data-ready={ready || !button ? '' : undefined}
     >
-      {ready && (
+      {ready && button && (
         <Button
           appearance="soft"
           aria-expanded={open}

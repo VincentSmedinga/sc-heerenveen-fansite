@@ -12,6 +12,7 @@ import {
   keyColumnOf,
   needsFoldContainer,
   numberColumnClass,
+  PlaceHeader,
   TableContainer,
   TableRows,
   textColumnClass,
@@ -25,11 +26,14 @@ export type SortableDataTableProps =
   | (SortableDataTableBase & {
       appearance: 'numbers'
       columns: readonly DataTableColumn[]
+      /** Whether the rows have a `position`, which travels with them (`sortablePlaces`). */
+      places?: boolean
       rows: readonly DataTableRow[]
     })
   | (SortableDataTableBase & {
       appearance: 'text'
       columns: readonly DataTableTextColumn[]
+      places?: never
       rows: readonly DataTableTextRow[]
     })
 
@@ -65,6 +69,7 @@ export const SortableDataTable = ({
   className,
   columns,
   label: blockLabel,
+  places = false,
   rows,
   sortableColumns,
   ...props
@@ -117,7 +122,8 @@ export const SortableDataTable = ({
       <ColumnText column={column as DataTableColumn} named={sortable} />
     )
     // A column of figures ends where its figures end; a column that folds holds text.
-    const atEnd = !text && index > 0 && (column as DataTableColumn).fold !== true
+    const atEnd =
+      !text && index > 0 && (column as DataTableColumn).fold !== true && (column as DataTableColumn).text !== true
 
     return (
       <th
@@ -154,7 +160,10 @@ export const SortableDataTable = ({
     >
       <caption className="hf-visually-hidden">{caption}</caption>
       <thead>
-        <tr>{columns.map(header)}</tr>
+        <tr>
+          {places && <PlaceHeader />}
+          {columns.map(header)}
+        </tr>
       </thead>
       {text ? (
         <TextTableRows
@@ -167,8 +176,9 @@ export const SortableDataTable = ({
           columns={columns as readonly DataTableColumn[]}
           footnotes={footnotesOf(rows as readonly DataTableRow[])}
           keyColumn={keyColumn}
+          markShared={sorting === undefined}
           rows={sorted as unknown as readonly DataTableRow[]}
-          withPosition={false}
+          withPosition={places}
         />
       )}
     </table>

@@ -389,6 +389,11 @@
     display: none;
   }
 
+  /* A column of text that never folds (`text`), such as the years of a referee on their card. */
+  .hf-data-table:not(.hf-data-table-text) .hf-data-table-text-column {
+    white-space: nowrap;
+  }
+
   @container hf-table (inline-size < 27.5rem) {
     .hf-data-table:not(.hf-data-table-text) .hf-data-table-fold-column {
       display: none;

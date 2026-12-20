@@ -76,13 +76,22 @@ const cards = [
     />,
   ],
   [
-    'Scheidsrechters',
+    'Scheidsrechters in Nederland',
     <RefereesCard
       key="referees"
       known={3}
       played={3}
-      referees={1}
-      rows={[{ ...figures, name: 'Fluiter Proef', sortName: 'Proef' }]}
+      rows={[
+        {
+          ...figures,
+          givenName: 'Fluiter',
+          name: 'Fluiter Proef',
+          position: 1,
+          sortName: 'Proef',
+          surname: 'Proef',
+          years: '2001',
+        },
+      ]}
       surface="soft"
     />,
   ],

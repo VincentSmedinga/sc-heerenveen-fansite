@@ -17,8 +17,8 @@ import path from 'node:path'
  * home, so they have none. Each has no stadium, so the card Stadion stays away. The matches at
  * home have a number of visitors, an unknown one and one without an audience, so the chart of
  * the card Toeschouwers tegen Testdorp FC has a bar, an empty place and a stub next to the one
- * of the seed. With their referees and those of the seed, three made-up referees have at least
- * five matches, so the page /wedstrijden/rondom/scheidsrechters has a table.
+ * of the seed. With their referees and those of the seed, the page
+ * /wedstrijden/rondom/scheidsrechters/nederland has made-up referees with several matches.
  *
  * The matches that were won or drawn have scorers, made-up players of their own. With the
  * scorers of the seed (the same match in this season and in the season before, see

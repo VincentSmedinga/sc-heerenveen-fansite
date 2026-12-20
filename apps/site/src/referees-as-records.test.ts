@@ -1,5 +1,6 @@
 // The site counts and shows a referee from his own record (#2241), so two spellings of one man
-// are one: on the card Scheidsrechters, on the list page and in the search of matches.
+// are one: on the card Scheidsrechters in Nederland, on the list page and in the search of
+// matches.
 import type { NewMatch } from '@fansite/db/schema'
 import type { TestDatabase } from '@fansite/db/test-database'
 
@@ -12,7 +13,7 @@ import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { countReferees, findMatches, parseFilters, refereeNamesOf } from './match-search'
-import { comparedRefereesOf, refereesOf } from './referees'
+import { dutchRefereesOf } from './referees'
 
 let database: TestDatabase
 
@@ -57,16 +58,15 @@ describe('a referee with two spellings', () => {
   it('is one man on the card and the list page, and a match without a referee is unknown', async () => {
     const all = await listAllMatches(database.db)
 
-    expect(refereesOf(all, 'all')).toMatchObject({
+    expect(dutchRefereesOf(all, 'all')).toMatchObject({
       known: 6,
       played: 7,
       referees: 2,
       rows: [
-        { name: 'Jan van der Proef', played: 5, sortName: 'Proef' },
+        { name: 'Jan van der Proef', played: 5, sortName: 'Proef', surname: 'van der Proef' },
         { name: 'Karel Bos', played: 1, sortName: 'Bos' },
       ],
     })
-    expect(comparedRefereesOf(all, 'all').rows).toMatchObject([{ name: 'Jan van der Proef', played: 5 }])
   })
 
   it('is one choice in the search, with the number the link shows', async () => {

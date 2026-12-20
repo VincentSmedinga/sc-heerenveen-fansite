@@ -94,6 +94,12 @@ export type DataTableColumn = {
    * unless it says `sortable: true`.
    */
   sortable?: boolean
+  /**
+   * Makes a column of a table of numbers one of text that never folds, such as the years of a
+   * referee where they have a column of their own at every width: it starts at the start and
+   * never wraps, so keep it short. It is not for the first column.
+   */
+  text?: boolean
 }
 
 export type DataTableRow = {

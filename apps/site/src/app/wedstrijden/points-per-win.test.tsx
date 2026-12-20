@@ -25,7 +25,6 @@ import HistoryRoute from './historie/page'
 import SeasonResultsRoute from './resultaten/[seizoen]/page'
 import AllResultsRoute from './resultaten/alle/page'
 import SeasonAroundRoute from './rondom/[seizoen]/page'
-import AllAroundRoute from './rondom/alle/page'
 import SeasonThemeRoute from './seizoen/[seizoen]/page'
 
 /**
@@ -222,16 +221,6 @@ describe('the pages of a season until 1994/95', () => {
   it('has no line about points on Thuis en uit when the cup is counted, which gives none', async () => {
     expect(cardOf(await seasonPage.results('1994/95'), 'thuis-en-uit')).not.toContain('Punten')
   })
-
-  it('counts two for a win in the points per match of Scheidsrechters, and says so', async () => {
-    const card = cardOf(await seasonPage.around('1994/95'), 'scheidsrechters')
-
-    expect(rowsOf(card).map((row) => [row[0], row.at(-1)])).toEqual([
-      ['Jan Voorbeeld', '1,00'],
-      ['Karin Proefstad', '1,00'],
-    ])
-    expect(textOf(card)).toContain('Punten: 2 voor winst en 1 voor gelijk.')
-  })
 })
 
 describe('the pages of a season from 1995/96 on', () => {
@@ -258,7 +247,6 @@ describe('the pages of a season from 1995/96 on', () => {
       '2,00 punten per wedstrijd, 3 voor winst en 1 voor gelijk, in de Eredivisie',
     )
     expect(rowsOf(cardOf(results, 'thuis-en-uit'))).toContainEqual(['Punten', '3', '1'])
-    expect(rowsOf(cardOf(around, 'scheidsrechters'))[0]?.at(-1)).toBe('1,50')
 
     for (const html of [season, results, around]) {
       expect(html).not.toContain('2 voor winst')
@@ -276,7 +264,6 @@ describe('the pages of all seasons', () => {
   const daysOf = (season: string) => coachResultData.matchDays.map((day) => ({ ...day, season }))
 
   const pages = async () => ({
-    around: await markup(AllAroundRoute(searchParams())),
     history: await markup(HistoryRoute(searchParams())),
     results: await markup(AllResultsRoute(searchParams('eredivisie'))),
   })
@@ -285,13 +272,11 @@ describe('the pages of all seasons', () => {
     vi.mocked(getAllMatches).mockResolvedValue([...fiveOf('1993/94'), ...fiveOf('1995/96')])
     vi.mocked(getCoachResultData).mockResolvedValue({ ...coachResultData, matchDays: daysOf('1993/94') })
 
-    const { around, history, results } = await pages()
+    const { history, results } = await pages()
 
     expect(keyFiguresOf(results)).toContain(`2,00 punten per wedstrijd, ${rule}, in de Eredivisie sinds 1993/94`)
     expect(rowsOf(cardOf(results, 'thuis-en-uit'))).toContainEqual(['Punten', '30', '10'])
     expect(textOf(cardOf(results, 'thuis-en-uit'))).toContain(`Punten: ${rule}.`)
-    expect(rowsOf(cardOf(around, 'scheidsrechters'))[0]?.at(-1)).toBe('1,50')
-    expect(textOf(cardOf(around, 'scheidsrechters'))).toContain(`Punten: ${rule}.`)
     expect(textOf(cardOf(history, 'resultaten-per-hoofdtrainer'))).toContain(`Punten: ${rule}.`)
   })
 
@@ -302,18 +287,6 @@ describe('the pages of all seasons', () => {
     for (const html of Object.values(await pages())) {
       expect(textOf(html)).not.toContain('ook tot en met')
     }
-  })
-
-  it('leaves a referee with too few matches for the top of Scheidsrechters out of it', async () => {
-    // One match of such a season, under a referee who has no other.
-    const once = { ...matchesOf('1993/94')[0]!, referee: 'Piet Eenmaal' }
-
-    vi.mocked(getAllMatches).mockResolvedValue([once, ...fiveOf('1995/96')])
-
-    const card = textOf(cardOf(await markup(AllAroundRoute(searchParams())), 'scheidsrechters'))
-
-    expect(card).toContain('Jan Voorbeeld')
-    expect(card).not.toContain('ook tot en met')
   })
 
   it('looks at the matches of the choice only: a cup tie of such a season says nothing for the league', async () => {

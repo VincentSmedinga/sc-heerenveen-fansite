@@ -11,7 +11,7 @@ import { sourceOf } from '#src/match-sources'
 import { attendanceRecordsOf, choiceFor } from '#src/matches'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { readReportHrefs } from '#src/player-goal-data'
-import { comparedRefereesOf, refereesOf, topRefereeCount } from '#src/referees'
+import { dutchRefereesOf, refereeCountOf, topRefereeCount } from '#src/referees'
 import { RefereesCard } from '#src/RefereesCard'
 import { aroundPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
@@ -29,9 +29,11 @@ export const allAroundMetadata = (): Promise<Metadata> => themeAllSeasonsMetadat
 /**
  * Rondom of all seasons since 1990/91, `/wedstrijden/rondom/alle`: the theme page of a season
  * (see AroundPage) with every card counting every match. Toeschouwers has a line with the
- * average of each season in place of the bar for each match, Scheidsrechters shows its top,
- * and there is no Formaties. The referees stand in the first column; the second has
- * Scheidsrechters in Europa (#2243) and under it Toeschouwers. A value of `?competitie=` that
+ * average of each season in place of the bar for each match, Scheidsrechters in
+ * Nederland shows its top (#2244), and there is no Formaties. The referees of the Netherlands
+ * stand in the first column; the second has Scheidsrechters in Europa (#2243) and under it
+ * Toeschouwers. With a choice without Dutch referees, such as Europe, the card of Europe
+ * stands in the first column. A value of `?competitie=` that
  * is not known, or given twice, is the page "niet gevonden".
  */
 export async function AllAroundPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -52,7 +54,7 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
   const competition = choiceFor(matches, chosen)
   const choices = <ThemeChoices competition={competition} matches={matches} path={aroundPath} seasons={seasons} />
 
-  if (attendanceRecordsOf(matches).known === 0 && refereesOf(matches, 'all').known === 0) {
+  if (attendanceRecordsOf(matches).known === 0 && refereeCountOf(matches, 'all').known === 0) {
     return (
       <ThemePage
         choices={choices}
@@ -64,9 +66,8 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
 
   const since = seasons.at(-1) ?? '1990/91'
   const attendance = attendanceRecordsOf(matches, competition)
-  const referees = refereesOf(matches, competition, { top: topRefereeCount })
+  const referees = dutchRefereesOf(matches, competition, { top: topRefereeCount })
   const search = matchLinksOf(await readSearchableMatches(allAroundPath), { competition })
-  const { points } = comparedRefereesOf(matches, competition)
   const europe = europeanRefereesOf(matches, competition)
   const reportHrefs = await readReportHrefs(
     allAroundPath,
@@ -74,6 +75,7 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
     europe.referees.slice(0, recentRefereeCount).flatMap((referee) => referee.matches.map((match) => ({ match }))),
   )
   const crowds = <AttendanceRecordsCard competition={competition} matches={matches} since={since} />
+  const europeCard = <EuropeanRefereesCard {...europe} reportHrefs={reportHrefs} top />
 
   return (
     <ThemePage
@@ -84,42 +86,44 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
         {
           average: attendance.average,
           most: attendance.mostHome,
-          // Every referee, and not only those with enough matches for the top of the card.
-          referees: refereesOf(matches, competition).referees,
+          referees: refereeCountOf(matches, competition).referees,
         },
         competition,
         matches.map((match) => match.competition),
         since,
       )}
       main={
-        referees.known === 0
-          ? { cards: crowds, label: 'De toeschouwers' }
-          : {
+        referees.known > 0
+          ? {
               cards: (
                 <RefereesCard
                   {...referees}
-                  competition={competition}
-                  points={points}
                   refereeLink={search.referee}
                   surface="default"
                   top
+                  total={dutchRefereesOf(matches, 'all').referees}
                 />
               ),
-              label: 'De scheidsrechters',
+              label: 'De scheidsrechters in Nederland',
             }
+          : europe.referees.length > 0
+            ? { cards: europeCard, label: 'De scheidsrechters in Europa' }
+            : { cards: crowds, label: 'De toeschouwers' }
       }
       side={
-        referees.known === 0
-          ? undefined
-          : {
+        referees.known > 0
+          ? {
               cards: (
                 <>
-                  <EuropeanRefereesCard {...europe} reportHrefs={reportHrefs} top />
+                  {europeCard}
                   {crowds}
                 </>
               ),
               label: europe.referees.length === 0 ? 'De toeschouwers' : 'Europa en de toeschouwers',
             }
+          : europe.referees.length > 0
+            ? { cards: crowds, label: 'De toeschouwers' }
+            : undefined
       }
       theme="Rondom"
     />

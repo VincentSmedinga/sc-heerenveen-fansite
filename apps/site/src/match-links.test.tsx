@@ -9,7 +9,7 @@ import { matchLinksOf, showWords } from './match-links'
 import { cardLinkWords, type Filters, findMatches, parseFilters, refereeNamesOf } from './match-search'
 import { cleanSheetsOf, homeAwayOf, scoreCountsOf } from './matches'
 import { CleanSheetsCard, HomeAwayCard, ScoreCountsView } from './MatchViews'
-import { refereesOf } from './referees'
+import { dutchRefereesOf } from './referees'
 import { withoutIcons } from './without-icons'
 
 // Every match is made up. The same list is a list of the search and a list of a theme page.
@@ -239,10 +239,10 @@ describe('the link of a referee to his matches (#1227)', () => {
   it.each(scopes)('counts what the row says and what the search shows: %o', ({ choice, season }) => {
     const search = matchLinksOf(refereed, { competition: choice, season })
     const inScope = (season === undefined ? refereed : refereed.filter((match) => match.season === season)).map(
-      (match) => ({ ...match, goals: [] }) as unknown as PublicMatch,
+      (match) => ({ ...match, goals: [] }) as unknown as PublicMatch & { season: string },
     )
 
-    for (const { name, played } of refereesOf(inScope, choice).rows) {
+    for (const { name, played } of dutchRefereesOf(inScope, choice).rows) {
       const link = search.referee(name)
 
       expect(link?.count).toBe(played)

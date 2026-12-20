@@ -443,10 +443,23 @@ describe('more places that write a count', () => {
   })
 
   it('writes the number of referees', () => {
-    const rows = [{ drawn: 1, lost: 1, name: 'Proef Fluiter', played: 3, sortName: 'Fluiter', won: 1 }]
-    const html = textOf(<RefereesCard known={3} played={3} referees={1200} rows={rows} surface="soft" top />)
+    const rows = [
+      {
+        drawn: 1,
+        givenName: 'Proef',
+        lost: 1,
+        name: 'Proef Fluiter',
+        played: 3,
+        position: 1,
+        sortName: 'Fluiter',
+        surname: 'Fluiter',
+        won: 1,
+        years: '2001',
+      },
+    ]
+    const html = textOf(<RefereesCard known={3} played={3} rows={rows} surface="soft" top total={1200} />)
 
-    expect(html).toContain('1.200 scheidsrechters')
+    expect(html).toContain('Alle 1.200 scheidsrechters in')
   })
 
   it('writes a line about the matches that we know', () => {

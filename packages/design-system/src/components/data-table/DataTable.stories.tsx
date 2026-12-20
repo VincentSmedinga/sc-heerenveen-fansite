@@ -89,7 +89,7 @@ const meta = preview.meta({
           'Past een tabel met veel kolommen niet met hele woorden, geef een kolom dan uit `tableColumns`: de kop toont het pictogram, een schermlezer hoort het hele woord, en de pagina zet een legenda onder de tabel (`tableLegend`) met het pictogram en het woord. Een kolom die niet in `tableColumns` staat, kan een `abbreviation` hebben.',
           'Hoort een kolom bij de staafjes van een grafiek ernaast, geef haar kop dan een `marker`: het vierkantje van `BarChart.Swatch` dat voor de woorden staat, zoals in de legenda. Het is een versiering, dus de kop blijft de woorden zeggen.',
           'Elke tabel sorteert op zijn kolommen: de bezoeker zoekt een uiterste, zoals de meeste toeschouwers. Een klik sorteert, een tweede klik keert om en een derde zet de tabel terug in de volgorde van de pagina. Sorteren werkt met JavaScript; zonder blijft de tabel in de volgorde van `rows`.',
-          'Een tabel gaat er alleen met een reden uit, met `sortable={false}`: een ranglijst, een lijst in twee tabellen, een tabel met een totaalrij of een gaprij, of een korte reeks in een eigen volgorde. Een tabel met een rangorde (`position`), een totaalrij of een gaprij, of in een `DataTable.Group`, geeft een fout als hij niet `sortable={false}` zegt. Een kolom die geen volgorde heeft, zoals een kolom met alleen een koppeling, gaat er uit met `sortable: false`.',
+          'Een tabel gaat er alleen met een reden uit, met `sortable={false}`: een ranglijst, een lijst in twee tabellen, een tabel met een totaalrij of een gaprij, of een korte reeks in een eigen volgorde. Een tabel met een rangorde (`position`) zonder `sortablePlaces`, een totaalrij of een gaprij, of in een `DataTable.Group`, geeft een fout als hij niet `sortable={false}` zegt. Een kolom die geen volgorde heeft, zoals een kolom met alleen een koppeling, gaat er uit met `sortable: false`.',
           'Tekst sorteert met de Nederlandse regels en een lege cel staat achteraan. Geef een cel met een datum of een stand een `sortValue`, en een rij met een voorvoegsel een `sortHeader`, zodat "van Basten" onder de B staat.',
           'Sorteert een kolom op datum, zet dan `date` op de kolom en geef elke rij de datum als `2026-11-01`: als `sortValue` van de cel, of als `sortHeader` voor de eerste kolom. De eerste klik zet de oudste bovenaan, en de schermlezer hoort "van oud naar nieuw" of "van nieuw naar oud" in plaats van "van A tot Z".',
           'Hoort er uitleg bij één rij of waarde, zoals "Eerste divisie" bij een plek, geef de rij of de cel dan een `footnote` (in een tabel met tekst alleen de cel): in de tabel staat een sterretje, onder de legenda de uitleg, en een schermlezer hoort de uitleg bij de rij of de cel. Zo blijft de tabel smal.',
@@ -587,6 +587,69 @@ const moreLegend = tableLegend(
     more: column.icon === 'won' || column.icon === 'drawn' || column.icon === 'lost',
   })),
 )
+
+export const RankedSortable = meta.story({
+  name: 'Met plaatsen die mee sorteren',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `sortablePlaces` sorteert een ranglijst wel. Elke rij houdt haar plaats, dus `#` zegt waar ze in de ranglijst staat. Zolang de tabel gesorteerd is, staat er bij een gedeelde plaats het nummer en geen ⋮.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('gedeeld 2')).toBeInTheDocument()
+    await userEvent.click(canvas.getByRole('button', { name: 'Jaren' }))
+    await expect(canvas.queryByText('gedeeld 2')).not.toBeInTheDocument()
+  },
+  render: () => (
+    <Card aria-label="Scheidsrechters">
+      <DataTable
+        caption="Scheidsrechters op aantal wedstrijden"
+        columns={['Scheidsrechter', { date: true, name: 'Jaren', text: true }, { ...tableColumns.played, key: true }]}
+        legend={tableLegend([tableColumns.played])}
+        rows={[
+          { cells: ['2001–2019', 41], header: 'Test Fluiter', position: 1 },
+          { cells: ['2010–2015', 12], header: 'Proef Arbiter', position: 2 },
+          { cells: ['1993–1999', 12], header: 'Demo Vlag', position: 2 },
+        ]}
+        sortablePlaces
+      />
+    </Card>
+  ),
+})
+
+export const WithoutButton = meta.story({
+  name: 'Kolommen weg zonder knop',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `button={false}` op `DataTable.More` zijn de kolommen op een smal blok gewoon weg, ook zonder JavaScript. Kies dit alleen als een eigen pagina de hele tabel heeft.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('button', { name: 'Toon meer' })).not.toBeInTheDocument()
+    await expect(canvas.getAllByRole('columnheader')).toHaveLength(4)
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '21rem' }}>
+      <Card aria-label="Tegenstanders">
+        <DataTable.More button={false}>
+          <DataTable
+            caption="De tegenstanders van sc Heerenveen"
+            columns={moreColumns}
+            legend={moreLegend}
+            rows={manyClubs}
+            sortable={false}
+          />
+        </DataTable.More>
+      </Card>
+    </div>
+  ),
+})
 
 const renderMore = (maxInlineSize: string, id: string, title: string) => (
   <div style={{ maxInlineSize }}>
