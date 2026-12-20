@@ -29,6 +29,7 @@ describe('mark-row.css', () => {
 
   it('lets the row wrap, so a narrow place does not get wider', () => {
     expect(declarationsOf('.hf-mark-row')).toMatch(/flex-wrap: wrap/u)
+    expect(declarationsOf('.hf-mark-row-marks')).toMatch(/flex-wrap: wrap/u)
   })
 
   it('shows the marks in a system colour in forced colours', () => {
