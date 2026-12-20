@@ -1484,6 +1484,17 @@ await withEmptyDatabase((database) =>
     assert.deepEqual(barOf(allRefereesHtml), barOf(allAroundHtml))
     assert.doesNotMatch(allRefereesHtml, /<h2/)
     assert.equal((await fetch(`${origin}/wedstrijden/rondom/scheidsrechters?competitie=onzin`)).status, 404)
+    // The list page of the referees in Europa (#2243): the seed has a UEFA Cup match with one.
+    const europeRefereesPage = await fetch(`${origin}/wedstrijden/rondom/scheidsrechters/europa`)
+    const europeRefereesHtml = await europeRefereesPage.text()
+    assert.equal(europeRefereesPage.status, 200)
+    assert.deepEqual(europeRefereesHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
+      '<h1 class="hf-heading-1">Scheidsrechters in Europa sinds 1990/91</h1>',
+    ])
+    assert.match(europeRefereesHtml, /href="\/wedstrijden\/rondom\/alle#scheidsrechters-in-europa"/)
+    assert.match(europeRefereesHtml, /Schotland, /)
+    assert.match(europeRefereesHtml, /class="hf-referee-list-match[ "]/)
+    assert.deepEqual(barOf(europeRefereesHtml), barOf(allAroundHtml))
     // The theme page Seizoen (#1816): the season picker as its one choice, without "Alle
     // seizoenen", four key figures of the league and the cards of level 2, the two tables of
     // how the matches go side by side. The made-up results of the current season are of six

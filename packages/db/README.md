@@ -1045,6 +1045,7 @@ De rijen gaan weg met hun club.
 `listSearchableMatches` geeft elke gespeelde wedstrijd met de naam en de adresnaam van zijn club, van oud naar nieuw, en met de naam die de club op de dag van de wedstrijd had in `opponent` (zie _De tabel `club_name_periods`_); de pagina filtert en telt ze in het geheugen.
 `referee` is de naam van de scheidsrechter uit `referees`, met `refereeFamilyName` om op te sorteren, en allebei `null` als de wedstrijd geen scheidsrechter heeft (#1227, #2241).
 `listSeasonMatches` en `listAllMatches` geven dezelfde twee velden (`withRefereeName` in `@fansite/db/referees`).
+De drie geven ook `refereeGivenName`, het deel van `referee` dat de voornaam is, en `refereeCountry`, de landcode (#2243).
 `listScorerMatchIds` geeft de wedstrijden waarin een speler van ons scoorde, met de woorden gezocht zoals `searchPlayers` doet (dus ook onder een oude naam).
 Een eigen doelpunt telt niet voor de speler, en een doelpunt dat niet aan een speler is gekoppeld vindt niemand.
 

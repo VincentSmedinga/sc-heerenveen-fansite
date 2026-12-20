@@ -76,6 +76,24 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/rondom/2025-26', () => {
+  it('has Scheidsrechters in Europa under the referees in a season with a European match', async () => {
+    const european = {
+      ...earlier.matches[0]!,
+      competition: 'UEFA Cup' as const,
+      referee: 'Test Fluiter',
+      refereeCountry: 'AT',
+      refereeFamilyName: 'Fluiter',
+      refereeGivenName: 'Test',
+    }
+    vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: [...earlier.matches, european] })
+
+    const html = await render()
+
+    expect(headingsOf(html)).toContain('2 scheidsrechters-in-europa')
+    expect(html).toContain('Oostenrijk, ')
+    expect(html).not.toContain('scheidsrechters/europa')
+  })
+
   it('has the theme as its only h1, then the three cards as h2, in the order of a phone, and no groups', async () => {
     const html = await render()
 

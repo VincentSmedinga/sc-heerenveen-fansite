@@ -39,7 +39,9 @@ export const themeMatches: AllMatch[] = [
     matchDate: '2025-09-20',
     opponent: 'Vorig Seizoen FC',
     referee: 'Jan Voorbeeld',
+    refereeCountry: null,
     refereeFamilyName: 'Voorbeeld',
+    refereeGivenName: null,
   }),
   themed({
     attendance: 15000,
@@ -50,7 +52,9 @@ export const themeMatches: AllMatch[] = [
     matchDate: '2025-10-04',
     opponent: 'Testdorp FC',
     referee: 'Karin Proefstad',
+    refereeCountry: null,
     refereeFamilyName: 'Proefstad',
+    refereeGivenName: null,
   }),
   themed({
     attendance: 25000,
@@ -61,7 +65,9 @@ export const themeMatches: AllMatch[] = [
     matchDate: '2025-10-28',
     opponent: 'Voorbeeld United',
     referee: 'Jan Voorbeeld',
+    refereeCountry: null,
     refereeFamilyName: 'Voorbeeld',
+    refereeGivenName: null,
     round: 'Tweede ronde',
   }),
 ]
@@ -87,5 +93,7 @@ export const bareMatches: AllMatch[] = themeMatches.map((match) => ({
   ...match,
   attendance: null,
   referee: null,
+  refereeCountry: null,
   refereeFamilyName: null,
+  refereeGivenName: null,
 }))

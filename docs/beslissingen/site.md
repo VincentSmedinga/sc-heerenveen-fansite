@@ -9376,6 +9376,7 @@
 - **Later:** zie _Beker en Europa zijn twee themapagina's onder Wedstrijden_ (4 december 2026, #1938): de pagina Beker en Europa is nu de twee pagina's Beker en Europa, en de balk heeft zeven themapagina's.
   De keuzes bij het bouwen van #1817 gelden nu voor die twee pagina's, behalve dat Per competitie op Historie staat.
 - **Later:** zie _De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet_ (13 december 2026, #2057): onder de grafiek van Historie linkt "De seizoenen" nu naar de pagina met alle seizoenen, en de zin zegt dat de cijfers van alle seizoenen daar staan.
+- **Later:** zie _Europese scheidsrechters hebben op Rondom een eigen kaart en pagina_ (20 december 2026, #2243): op Rondom van alle seizoenen staat de kaart Scheidsrechters in de eerste kolom, en Scheidsrechters in Europa boven Toeschouwers in de tweede.
 
 ## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa
 
@@ -12333,3 +12334,20 @@
 - **Waarom:** twee mannen kunnen dezelfde achternaam hebben, dus samenvoegen is een keuze van de redactie.
   Door de schrijfwijzen te bewaren vindt een latere import dezelfde man terug.
 - **Alternatieven:** namen die op elkaar lijken vanzelf samenvoegen; de oude schrijfwijze laten vervallen (dan maakt de import een nieuwe scheidsrechter).
+
+## Europese scheidsrechters hebben op Rondom een eigen kaart en pagina
+
+- **Datum:** 20 december 2026
+- **Besluit:** Rondom heeft de kaart "Scheidsrechters in Europa" en de pagina `/wedstrijden/rondom/scheidsrechters/europa` (#2243).
+  - **Wedstrijden, geen balans:** per scheidsrechter het aantal wedstrijden en de wedstrijden zelf, zonder winst, gelijk en verlies.
+  - **Volgorde:** wie ons het laatst floot staat bovenaan.
+    De kaart van alle seizoenen toont de eerste 5, een seizoen toont iedereen.
+  - **Keuze van competitie:** de kaart staat er bij Alles en Europa.
+    De pagina heeft geen keuze.
+  - **Plek:** bij alle seizoenen staat de bestaande kaart Scheidsrechters in de eerste kolom, en staan de Europese kaart en Toeschouwers in de tweede.
+    Op een telefoon is de volgorde dus Scheidsrechters, Europa, Toeschouwers.
+  - **Jaren:** de kalenderjaren van de wedstrijden, zoals "2012", en niet de jaren van de seizoenen.
+  - **Anker:** `scheidsrechters-in-europa` staat in `anchors.ts` bij Rondom van alle seizoenen.
+    Het huidige seizoen kan zonder Europese wedstrijd zijn, dus daar belooft de lijst het anker niet.
+- **Waarom:** de meeste Europese scheidsrechters floten ons één keer, en dan zegt een tabel met punten weinig.
+- **Alternatieven:** dezelfde tabel als voor Nederland; de 5 met de meeste wedstrijden (bijna allemaal gedeelde plaatsen); een keuze van competitie op de pagina.

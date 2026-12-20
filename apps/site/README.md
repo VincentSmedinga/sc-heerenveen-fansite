@@ -513,9 +513,10 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
 - **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabel waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
   De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in de lijsten Thuis en Uit (`CleanSheetLists`, zie _De spelers_).
-- **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen met links Toeschouwers en rechts Scheidsrechters en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het gemiddelde thuis, de drukste thuiswedstrijd en het aantal scheidsrechters.
+- **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen, bij een seizoen met links Toeschouwers en rechts Scheidsrechters, Scheidsrechters in Europa en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het gemiddelde thuis, de drukste thuiswedstrijd en het aantal scheidsrechters.
   Een kerngetal zonder gegevens ontbreekt.
-  Bij alle seizoenen is Toeschouwers `AttendanceRecordsCard`, met een lijn van het gemiddelde thuis per seizoen, toont Scheidsrechters de top 5, met een link naar de lijstpagina met alle scheidsrechters, en zijn er geen Formaties.
+  Bij alle seizoenen staat Scheidsrechters links, en staan rechts Scheidsrechters in Europa en daaronder Toeschouwers.
+  Toeschouwers is daar `AttendanceRecordsCard`, met een lijn van het gemiddelde thuis per seizoen, toont Scheidsrechters de top 5, met een link naar de lijstpagina met alle scheidsrechters, en zijn er geen Formaties.
   Zonder kaart voor de tweede kolom heeft de pagina er geen.
   Een seizoen zonder aantal toeschouwers, scheidsrechter en formatie zegt dat in een zin, met een link naar alle seizoenen.
   Het lopende seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`.
@@ -699,6 +700,11 @@ De link houdt het seizoen en de keuze van competitie van de pagina vast.
 Een schermlezer hoort er "toon de 31 wedstrijden onder …" achter.
 De naam komt uit `referees`, en twee schrijfwijzen van één man tellen als één (#2241).
 Het aantal in de link is dat van Zoeken, en een scheidsrechter zonder wedstrijd in de keuze heeft geen link.
+
+Scheidsrechters in Europa (`EuropeanRefereesCard`, #2243) telt de gespeelde Europese wedstrijden per scheidsrechter (`europeanRefereesOf` in `src/european-referees.ts`), wie ons het laatst floot bovenaan.
+De kaart staat er bij de keuze Alles en Europa, en alleen met een Europese wedstrijd met een scheidsrechter.
+Bij alle seizoenen toont ze 5 scheidsrechters, en met meer dan 5 een link naar `app/wedstrijden/rondom/scheidsrechters/europa`; een seizoen toont iedereen.
+De lijst is `RefereeList` uit het designsysteem.
 De nul gehouden heeft bij alle seizoenen geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
 In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.
 

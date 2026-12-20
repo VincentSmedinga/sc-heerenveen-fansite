@@ -88,6 +88,11 @@ export const pages = [
     path: '/wedstrijden/rondom/scheidsrechters',
   },
   {
+    description:
+      'De scheidsrechters van de Europese wedstrijden van sc Heerenveen 1 sinds 1990/91. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/wedstrijden/rondom/scheidsrechters/europa',
+  },
+  {
     description: 'De selectie van sc Heerenveen 1 dit seizoen, met de spelers per positie en de bron erbij: Wikipedia.',
     path: '/spelers',
   },

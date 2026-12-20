@@ -123,20 +123,26 @@ describe('splitRefereeName', () => {
 
 describe('withRefereeName', () => {
   it.each([
-    [['Jan', 'van der', 'Proef'], 'Jan van der Proef'],
-    [[null, 'van', 'Proef'], 'Van Proef'],
-    [[null, null, null], null],
-  ])('makes a name of %j', ([refereeGivenName, refereeFamilyNamePrefix, refereeFamilyName], referee) => {
-    const parts = { refereeFamilyName, refereeFamilyNamePrefix, refereeGivenName }
-
+    [['Jan', 'van der', 'Proef'], 'Jan van der Proef', 'Jan'],
+    [[null, 'van', 'Proef'], 'Van Proef', null],
+    [['jan', null, 'Proef'], 'Jan Proef', 'Jan'],
+    [[null, null, null], null, null],
+  ])('makes a name of %j', ([given, refereeFamilyNamePrefix, familyName], referee, shownGiven) => {
     const row = {
       id: 1,
-      refereeFamilyName: parts.refereeFamilyName ?? null,
-      refereeFamilyNamePrefix: parts.refereeFamilyNamePrefix ?? null,
-      refereeGivenName: parts.refereeGivenName ?? null,
+      refereeCountry: 'AT',
+      refereeFamilyName: familyName ?? null,
+      refereeFamilyNamePrefix: refereeFamilyNamePrefix ?? null,
+      refereeGivenName: given ?? null,
     }
 
-    expect(withRefereeName(row)).toEqual({ id: 1, referee, refereeFamilyName })
+    expect(withRefereeName(row)).toEqual({
+      id: 1,
+      referee,
+      refereeCountry: 'AT',
+      refereeFamilyName: familyName,
+      refereeGivenName: shownGiven,
+    })
   })
 })
 

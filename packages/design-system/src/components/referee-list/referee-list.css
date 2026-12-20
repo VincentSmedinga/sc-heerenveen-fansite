@@ -1,0 +1,197 @@
+/*
+ * A list of referees: a flag, the name with the years behind it, the number of matches and an
+ * arrow that opens the matches. The head and the rows share their columns, so the names and the
+ * figures line up, also beside an unknown country.
+ */
+
+@layer hf.components {
+  .hf-referee-list {
+    container: hf-referee-list / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--hf-space-s);
+  }
+
+  .hf-referee-list-head,
+  .hf-referee-list-row {
+    column-gap: var(--hf-space-s);
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr) 2.25rem var(--hf-size-control);
+  }
+
+  .hf-referee-list-head {
+    color: var(--hf-colour-text-secondary);
+    font-size: var(--hf-meta-font-size);
+  }
+
+  .hf-referee-list-rows,
+  .hf-referee-list-panel {
+    list-style: none;
+    padding-inline-start: 0;
+  }
+
+  .hf-referee-list-item {
+    border-block-start: 1px solid var(--hf-card-line, var(--hf-colour-border-surface));
+  }
+
+  .hf-referee-list-row {
+    align-items: start;
+    padding-block: var(--hf-space-s);
+  }
+
+  .hf-referee-list-count {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  /* The text stands level with the middle of the arrow. */
+  .hf-referee-list-name,
+  .hf-referee-list-row > .hf-referee-list-count {
+    padding-block-start: calc((var(--hf-size-control) - 1lh) / 2);
+  }
+
+  .hf-referee-list-row > .hf-flag {
+    /* As much lower as the text, and the little that every flag stands low (flag.css). */
+    inset-block-start: calc((var(--hf-size-control) - 1lh) / 2 + 0.3em);
+  }
+
+  .hf-referee-list-name {
+    overflow-wrap: anywhere;
+  }
+
+  .hf-referee-list-row > .hf-referee-list-count {
+    font-weight: var(--hf-figure-font-weight);
+  }
+
+  .hf-referee-list-toggle-button {
+    align-items: center;
+    appearance: none;
+    background: none;
+    block-size: var(--hf-size-control);
+    border: 0;
+    border-radius: 0.5rem;
+    color: var(--hf-colour-text-link);
+    cursor: pointer;
+    display: inline-flex;
+    inline-size: var(--hf-size-control);
+    justify-content: center;
+    padding: 0;
+
+    .hf-icon {
+      transition: transform var(--hf-motion-duration-short) var(--hf-motion-ease-change);
+    }
+
+    &[aria-expanded='true'] .hf-icon {
+      transform: rotate(180deg);
+    }
+  }
+
+  /* The matches start where the name starts: after a column as wide as the flag. */
+  .hf-referee-list-panel {
+    display: grid;
+    gap: var(--hf-space-xs) var(--hf-space-s);
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    padding-block-end: var(--hf-space-s);
+  }
+
+  .hf-referee-list-panel > li {
+    grid-column: 2;
+  }
+
+  .hf-referee-list-panel[hidden] {
+    display: none;
+  }
+
+  .hf-referee-list-match {
+    align-items: center;
+    display: flex;
+    gap: var(--hf-space-m);
+    justify-content: space-between;
+    min-block-size: var(--hf-size-control);
+  }
+
+  .hf-referee-list-match-text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hf-referee-list-score {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-figure-font-weight);
+    text-align: end;
+  }
+
+  /* A result does not break; a shoot-out behind it may go to the next line. */
+  .hf-referee-list-score > [aria-hidden] {
+    white-space: nowrap;
+  }
+
+  .hf-referee-list-match-link {
+    color: var(--hf-colour-text-default);
+    text-decoration: none;
+
+    .hf-referee-list-clubs {
+      color: var(--hf-colour-text-link);
+      text-decoration-line: underline;
+      text-decoration-thickness: var(--hf-link-underline-thickness);
+      text-underline-offset: var(--hf-link-underline-offset);
+    }
+
+    &:hover .hf-referee-list-clubs,
+    &:focus-visible .hf-referee-list-clubs {
+      color: var(--hf-colour-text-link-hover);
+      text-decoration-thickness: var(--hf-link-underline-thickness-hover);
+    }
+  }
+
+  /* With very large text the figure and the arrow go under the name, which keeps the width. */
+  @container hf-referee-list (inline-size < 14rem) {
+    .hf-referee-list-head,
+    .hf-referee-list-row {
+      grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+    }
+
+    .hf-referee-list-head > :last-child {
+      display: none;
+    }
+
+    .hf-referee-list-name {
+      grid-column: 2 / -1;
+    }
+
+    .hf-referee-list-row > .hf-referee-list-count {
+      grid-column: 2;
+      text-align: start;
+    }
+
+    .hf-referee-list-panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hf-referee-list-panel > li {
+      grid-column: 1;
+    }
+
+    .hf-referee-list-match {
+      flex-wrap: wrap;
+    }
+  }
+
+  /* With JavaScript the matches are hidden before React has run, so the page does not jump. */
+  @media (scripting: enabled) {
+    .hf-referee-list-panel:not([data-ready]) {
+      display: none;
+    }
+  }
+}
+
+@layer hf.print {
+  /* The arrow opens nothing on paper. A list that the reader opened keeps its matches. */
+  @media print {
+    .hf-referee-list-toggle-button {
+      display: none;
+    }
+  }
+}

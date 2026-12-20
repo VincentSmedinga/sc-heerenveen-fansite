@@ -79,6 +79,9 @@ export const cupEndingsCard = { id: 'verlenging-en-strafschoppen', name: 'Verlen
 /** The name and the anchor of the card with our results per referee, on Rondom. */
 export const refereesCard = { id: 'scheidsrechters', name: 'Scheidsrechters' } as const
 
+/** The same for the card with the referees of our European matches, on Rondom. */
+export const europeanRefereesCard = { id: 'scheidsrechters-in-europa', name: 'Scheidsrechters in Europa' } as const
+
 /** The name and the anchor of the card with our penalties for and against, on Doelpunten. */
 export const penaltiesCard = { id: 'strafschoppen', name: 'Strafschoppen' } as const
 

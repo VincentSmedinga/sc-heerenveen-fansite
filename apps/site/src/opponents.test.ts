@@ -586,7 +586,9 @@ describe('upcomingOf', () => {
     )
     const seasonMatches = season.map((item) => ({
       referee: null,
+      refereeCountry: null,
       refereeFamilyName: null,
+      refereeGivenName: null,
       ...item,
     })) satisfies PublicMatch[]
 
