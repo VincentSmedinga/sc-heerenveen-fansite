@@ -5,9 +5,9 @@ import { notFound, redirect } from 'next/navigation'
 import { getDatabase } from '#src/database'
 import { requireSupporter } from '#src/fans/require-supporter'
 import { signUpPaths } from '#src/fans/sign-up-form'
-import { deleteStory, findOwnStory, findStoryMatch, saveStory } from '#src/fans/stories'
-import { storyFieldId, type StoryFormState, type StoryNotice, storyPath } from '#src/fans/stories-form'
-import { cleanStory, storyError } from '#src/fans/story-text'
+import { deleteStory, findOwnStory, findStoryMatch } from '#src/fans/stories'
+import { type StoryFormState, storyPath } from '#src/fans/stories-form'
+import { sendStory } from '#src/fans/story-send'
 import { seasonFromSlug } from '#src/seasons'
 
 // The actions of the story at a match (#2230). Each checks the session first. The season and
@@ -26,8 +26,8 @@ export async function deleteStoryAction(seasonSlug: string, matchSlug: string) {
   const season = seasonFromSlug(seasonSlug)
   const story = season === undefined ? undefined : await findOwnStory(db, supporterId, season, matchSlug)
 
-  if (story !== undefined) {
-    await deleteStory(db, supporterId, story.match.id)
+  if (story?.subject.kind === 'match') {
+    await deleteStory(db, supporterId, { matchId: story.subject.match.id })
   }
 
   if (season === undefined || (await findStoryMatch(season, matchSlug)) === undefined) {
@@ -58,36 +58,5 @@ export async function saveStoryAction(
     notFound()
   }
 
-  const sent = formData.get(storyFieldId)
-  const value = typeof sent === 'string' ? sent : ''
-  const text = cleanStory(value)
-  const error = storyError(text)
-
-  if (error !== undefined) {
-    return { error, value }
-  }
-
-  const result = await saveStory(getDatabase().db, {
-    matchId: match.id,
-    mode: mode === 'change' ? 'change' : 'create',
-    supporterId,
-    text,
-  })
-
-  if (result === 'limited') {
-    return { failure: 'limited', value }
-  }
-
-  if (result === 'blocked') {
-    // Blocked between the check above and the write: the page says so.
-    redirect(path)
-  }
-
-  const notices: Record<typeof result, StoryNotice> = {
-    exists: 'bestond',
-    saved: 'ingestuurd',
-    unchanged: 'gelijk',
-  }
-
-  redirect(`${path}?melding=${notices[result]}`)
+  return sendStory(path, supporterId, { matchId: match.id }, mode === 'change' ? 'change' : 'create', formData)
 }

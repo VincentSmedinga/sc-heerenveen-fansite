@@ -4878,6 +4878,7 @@
 - **Later:** sinds 30 november 2026 zegt die zin "tegen ons" (#1766); zie _Op een kaart heet onze club "we"_ in `redactie.md`.
 - **Later:** de kaart Tegen ons toont sinds 14 december 2026 geen aparte lijst met doelpunten meer (#2099); de zin staat boven de lijst met wedstrijden.
   `againstUs` is uit `readPlayerSeasonFacts`: de kaart leest haar doelpunten in `player-against.ts`.
+- **Later:** sinds 20 december 2026 heet de zijkolom "Meer cijfers en verhalen over deze speler" als de kaart Van de tribune erin staat (#2233).
 
 ## De regel onder de naam is plaats, jaar en leeftijd, en de kerngetallen beginnen met seizoenen en wedstrijden
 
@@ -12244,6 +12245,7 @@
   De teller staat op de rij van het account en wordt in dezelfde transactie bijgewerkt als het verhaal.
   Zo kan een dubbele klik de grens niet omzeilen.
 - **Alternatieven:** het formulier op de wedstrijdpagina (dan moet het cookie van de fan ook daar meegaan en kan de pagina niet voor iedereen hetzelfde zijn); een eigen tabel voor de teller (meer opslag voor twee kolommen); de grens per 24 uur (een fan ziet dan niet wanneer het weer kan).
+- **Later:** zie _Een fan schrijft ook bij een speler, in dezelfde tabel en op dezelfde pagina's_ (20 december 2026): een verhaal kan ook bij een speler horen.
 
 ## De redactie beoordeelt de verhalen van fans op `/beheer/tribune`
 
@@ -12262,6 +12264,7 @@
 - **Waarom:** het logboek bewaart al wie iets deed en wanneer, dus er komt geen tweede plek voor en de privacyverklaring verandert niet.
   De hash kost geen kolom en werkt ook als een fan twee keer in dezelfde seconde iets verandert.
 - **Alternatieven:** kolommen `decided_at` en `decided_by` (een tweede kopie van het logboek); het tijdstip van insturen vergelijken (dat heeft hele seconden).
+- **Later:** een verhaal over een speler heeft de regel "Over een persoon"; zie _Een fan schrijft ook bij een speler, in dezelfde tabel en op dezelfde pagina's_ (20 december 2026).
 
 ## De verhalen van fans staan vanaf de aftrap bij de wedstrijd, en worden niet bewaard
 
@@ -12274,6 +12277,7 @@
 - **Waarom:** een goedkeuring en een blokkade gelden zo meteen, zonder dat het beheer iets hoeft te legen.
   Het is één kleine vraag per pagina.
 - **Alternatieven:** vijf minuten bewaren (een geblokkeerd account blijft dan nog even staan); de kaart ook vóór de aftrap (de link om te schrijven loopt dan dood).
+- **Later:** de kaart staat ook op de pagina van een speler, ook zonder bewaren; zie _Een fan schrijft ook bij een speler, in dezelfde tabel en op dezelfde pagina's_ (20 december 2026).
 
 ## Alle verhalen bij een wedstrijd staan in twee kolommen
 
@@ -12284,6 +12288,23 @@
 - **Waarom:** in één smalle kolom blijft op een breed scherm de helft van de pagina leeg.
   `CardColumns` gebruikt al grid lanes waar de browser dat kan.
 - **Alternatieven:** één smalle kolom, zoals in het issue stond.
+- **Later:** de pagina met alle verhalen bij een speler (#2233) is hetzelfde.
+
+## Een fan schrijft ook bij een speler, in dezelfde tabel en op dezelfde pagina's
+
+- **Datum:** 20 december 2026
+- **Besluit:** wat bij een wedstrijd werkt, werkt ook bij een speler van ons (#2233).
+  - **De opslag:** `supporter_stories` krijgt `person_id` naast `match_id`.
+    Een `CHECK` eist precies een van de twee, en een unieke sleutel houdt het op één verhaal per fan en speler.
+  - **De persoon:** het verhaal hoort bij de persoon, niet bij het adres of bij de rij van een seizoen.
+    Een oude naam in het adres leidt daarom door.
+  - **Samenvoegen:** voegt de redactie twee personen samen, dan gaan de verhalen mee.
+    Had een fan er bij allebei een, dan blijft het nieuwst ingestuurde, wat de status ook is.
+  - **De kaart** staat onder in de zijkolom van de speler, boven de bronregel.
+  - **In het beheer** staat bij zo'n verhaal "**Over een persoon.** Let extra op privéleven, gezondheid en beschuldigingen.", ook op de pagina van het account.
+- **Waarom:** de regels voor de tekst, de grens per dag, het beoordelen en het opheffen van een account gelden zo vanzelf voor beide.
+  Een persoon blijft dezelfde over seizoenen heen en na een nieuwe naam.
+- **Alternatieven:** een eigen tabel voor spelers (alles twee keer: opslaan, beoordelen, gegevens en opheffen); het verhaal aan de naam in het adres hangen (raakt los bij een nieuwe naam); bij samenvoegen allebei houden (kan niet met één verhaal per speler).
 
 ## De site neemt de naam van een scheidsrechter uit zijn eigen gegeven
 

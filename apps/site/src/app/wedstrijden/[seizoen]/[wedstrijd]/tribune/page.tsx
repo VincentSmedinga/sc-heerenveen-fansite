@@ -1,20 +1,17 @@
 import type { Match } from '@fansite/db/schema'
 import type { Metadata } from 'next'
 
-import { Card, CardColumns, CardLink, Heading, Link, Page, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
+import { AllStoriesPage } from '#src/AllStories'
 import { reasonOf } from '#src/errors'
 import { findStoryMatch } from '#src/fans/stories'
 import { storyPath } from '#src/fans/stories-form'
 import { storyMatchDay, storyMatchName } from '#src/fans/story-match'
-import { Story } from '#src/fans/StoryBits'
-import { readMatchStories } from '#src/match-stories-read'
-import { RemoveStoryLine } from '#src/MatchStoriesCard'
-import { pageAreas } from '#src/page-areas'
 import { reportAddress } from '#src/report-data'
 import { seasonFromSlug } from '#src/seasons'
+import { readStories } from '#src/stories-read'
 
 // The page with every story of fans at one match (#2232), newest first, without pages. It is
 // never indexed, and no story is in its title or description.
@@ -72,54 +69,20 @@ export default async function MatchStoriesPage({ params }: { params: Promise<Par
     notFound()
   }
 
-  const stories = loaded.kind === 'found' ? await readMatchStories(loaded.match.id) : undefined
+  const found = loaded.kind === 'found' ? loaded : undefined
   const clubSlug = wedstrijd.slice('yyyy-mm-dd-'.length)
-  const write = storyPath(seizoen, wedstrijd)
 
   return (
-    <Page.Main areas={pageAreas({ main: stories === undefined ? ['stories'] : ['stories', 'write'] })}>
-      <Page.Cell area="head">
-        {loaded.kind === 'found' ? (
-          <Text>
-            <Link href={reportAddress(loaded.season, loaded.match.matchDate, clubSlug)} icon="arrow-left">
-              Terug naar de wedstrijd
-            </Link>
-          </Text>
-        ) : null}
-        <Heading level={1}>Van de tribune</Heading>
-        {loaded.kind === 'found' ? <Text>{matchLine(loaded.match)}</Text> : null}
-      </Page.Cell>
-      {stories === undefined ? (
-        <Page.Cell area="stories">
-          <Card as="div">
-            <Text>De verhalen kunnen we nu niet laten zien. Probeer het later nog eens.</Text>
-          </Card>
-        </Page.Cell>
-      ) : (
-        <>
-          <Page.Cell area="stories">
-            {stories.length === 0 ? (
-              <Card as="div">
-                <Text>Nog geen verhalen bij deze wedstrijd.</Text>
-              </Card>
-            ) : (
-              // Two columns of cards where there is room, with grid lanes where the browser
-              // knows them. The order in the code, the newest first, is the order of reading.
-              <CardColumns>
-                {stories.map((story) => (
-                  <Card as="div" key={story.id}>
-                    <Story screenName={story.screenName} submittedAt={story.submittedAt} text={story.text} />
-                  </Card>
-                ))}
-              </CardColumns>
-            )}
-          </Page.Cell>
-          <Page.Cell area="write">
-            <CardLink href={write}>{stories.length === 0 ? 'Schrijf het eerste' : 'Schrijf zelf een verhaal'}</CardLink>
-            {stories.length === 0 ? null : <RemoveStoryLine />}
-          </Page.Cell>
-        </>
-      )}
-    </Page.Main>
+    <AllStoriesPage
+      back={
+        found === undefined
+          ? undefined
+          : { href: reportAddress(found.season, found.match.matchDate, clubSlug), label: 'Terug naar de wedstrijd' }
+      }
+      line={found === undefined ? undefined : matchLine(found.match)}
+      nothing="Nog geen verhalen bij deze wedstrijd."
+      stories={found === undefined ? undefined : await readStories({ matchId: found.match.id })}
+      write={storyPath(seizoen, wedstrijd)}
+    />
   )
 }

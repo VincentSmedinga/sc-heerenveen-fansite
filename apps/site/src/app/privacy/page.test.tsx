@@ -291,7 +291,9 @@ describe('the part of the page Privacy about accounts', () => {
     expect(text).toContain('Met een account bewaren we je schermnaam, je e-mailadres')
     expect(text).toContain('We bewaren geen IP-adres, geen gegevens over je browser, geen echte naam')
     expect(text).toContain('Andere fans zien je schermnaam en je punten in de standen, tenzij je dat uitzet.')
-    expect(text).toContain('Een goedgekeurd verhaal staat met je schermnaam bij de wedstrijd, voor iedereen te zien.')
+    expect(text).toContain(
+      'Een goedgekeurd verhaal staat met je schermnaam bij de wedstrijd of de speler, voor iedereen te zien.',
+    )
     expect(text).toContain('Een account is een profiel dat je zelf maakt.')
     expect(text).toContain('Dan verdwijnen je schermnaam, je e-mailadres en je verhalen')
     expect(text).toContain('vraag het dan de redactie voordat je opheft')

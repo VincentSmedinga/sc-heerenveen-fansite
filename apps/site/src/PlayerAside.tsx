@@ -17,22 +17,25 @@ export const playerAsideIds = {
 
 /**
  * The side column of the page of a player (#1086): the goals or matches by competition, the
- * three charts (#1117), the clubs he scored against most, more figures and the credit at the
- * bottom. The goals against us are in the card Tegen ons of the main column (#1545). A card
- * with nothing to show is left out. `matchHref` gives the page of a match, or `undefined` for a
- * match that has none, which is then plain text.
+ * three charts (#1117), the clubs he scored against most, more figures, the stories of fans
+ * (#2233) and the credit at the bottom. The goals against us are in the card Tegen ons of the
+ * main column (#1545). A card with nothing to show is left out. `matchHref` gives the page of a
+ * match, or `undefined` for a match that has none, which is then plain text.
  */
 export function PlayerAside({
   aside,
   charts,
   credit,
   matchHref,
+  stories,
 }: {
   aside: PlayerAsideData
   /** The cards with charts (`PlayerChartsCards`), which come after the competitions. */
   charts?: ReactNode
   credit: ReactNode
   matchHref: (match: CareerMatch) => string | undefined
+  /** The card Van de tribune (#2233), after the other cards and above the credit. */
+  stories?: ReactNode
 }) {
   const { assistGiver, competitions, europe, firstGoal, opponents } = aside
   const assistGiverHref = playerHref(assistGiver?.slug)
@@ -40,7 +43,10 @@ export function PlayerAside({
   const facts = [firstGoal, assistGiver, europe].some((fact) => fact !== undefined)
 
   return (
-    <Page.Section area="side" aria-label="Meer cijfers over deze speler">
+    <Page.Section
+      area="side"
+      aria-label={stories ? 'Meer cijfers en verhalen over deze speler' : 'Meer cijfers over deze speler'}
+    >
       {competitions === undefined ? null : (
         <Card aria-labelledby={playerAsideIds.competitions} surface="soft">
           <Heading id={playerAsideIds.competitions} level={2}>
@@ -129,6 +135,7 @@ export function PlayerAside({
           </DescriptionList>
         </Card>
       )}
+      {stories}
       {credit}
     </Page.Section>
   )

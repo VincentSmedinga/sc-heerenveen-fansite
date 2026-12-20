@@ -56,6 +56,14 @@ const render = (aside: PlayerAsideData, hrefs = true) =>
   )
 
 describe('the side column of a player', () => {
+  it('names the stories too when the card Van de tribune is in it (#2233)', () => {
+    const html = renderToStaticMarkup(
+      <PlayerAside aside={full} credit={null} matchHref={() => undefined} stories={<p>Verhalen</p>} />,
+    )
+
+    expect(html).toMatch(/^<section[^>]*aria-label="Meer cijfers en verhalen over deze speler"/)
+  })
+
   it('is a named section with every card, and the credit last', () => {
     const html = render(full)
 

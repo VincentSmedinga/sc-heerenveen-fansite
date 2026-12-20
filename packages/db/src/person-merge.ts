@@ -20,6 +20,7 @@ import {
   playerSeasonStats,
   playerSources,
   playerStatDifferences,
+  supporterStories,
   unavailableMarks,
 } from './schema.ts'
 import { shownPlayerName } from './shown-name.ts'
@@ -211,10 +212,10 @@ export async function mergeEditorsPersonInto(db: MergeDatabase, fromId: number, 
 
 /**
  * Moves everything of `other` to `kept` and removes `other`: whatever points to the other
- * person points to the one that stays, his title is remembered in `person_pages`, his slugs go
- * to the person that stays in `person_slugs`, the person
- * that stays gets `mergedPersonValues`, and two rows of one season become one. Returns the
- * warnings. Use the transaction of the step.
+ * person points to the one that stays (the stories of fans too, see `moveStories`), his title
+ * is remembered in `person_pages`, his slugs go to the person that stays in `person_slugs`, the
+ * person that stays gets `mergedPersonValues`, and two rows of one season become one. Returns
+ * the warnings. Use the transaction of the step.
  */
 export async function mergePersonInto(tx: MergeDatabase, other: Person, kept: Person): Promise<string[]> {
   const warnings = differences(other, kept)
@@ -240,6 +241,8 @@ export async function mergePersonInto(tx: MergeDatabase, other: Person, kept: Pe
         .values(extra.map((itemId, index) => ({ itemId, personId: kept.id, position: next + index })))
     }
   }
+
+  await moveStories(tx, other.id, kept.id)
 
   // The other person goes first: the Q-number and the title are unique, so two persons cannot
   // have them at once.
@@ -508,6 +511,33 @@ function doubleRows<Row extends Player>(rows: readonly Row[], title: null | stri
 
     return stays === undefined || doubles.length === 0 ? [] : [{ doubles, season, stays }]
   })
+}
+
+/**
+ * Moves the stories of fans (#2233) at the person that goes to the one that stays, before he is
+ * removed, which would take them with him. A fan has one story for a person: when there is one
+ * at both, the one sent or changed last stays, and at the same moment that of the person that
+ * stays.
+ */
+async function moveStories(tx: MergeDatabase, fromId: number, intoId: number) {
+  const stories = await tx
+    .select()
+    .from(supporterStories)
+    .where(inArray(supporterStories.personId, [fromId, intoId]))
+  const held = new Map(stories.filter((story) => story.personId === intoId).map((story) => [story.supporterId, story]))
+  const older = stories
+    .filter((story) => story.personId === fromId)
+    .flatMap((story) => {
+      const other = held.get(story.supporterId)
+
+      return other === undefined ? [] : [story.submittedAt > other.submittedAt ? other.id : story.id]
+    })
+
+  if (older.length > 0) {
+    await tx.delete(supporterStories).where(inArray(supporterStories.id, older))
+  }
+
+  await tx.update(supporterStories).set({ personId: intoId }).where(eq(supporterStories.personId, fromId))
 }
 
 /**

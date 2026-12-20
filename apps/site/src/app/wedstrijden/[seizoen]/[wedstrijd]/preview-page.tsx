@@ -11,7 +11,6 @@ import { reasonOf } from '#src/errors'
 import { hasBegun } from '#src/fans/stories'
 import { leagueResultsOfAllClubs } from '#src/last-five'
 import { matchMoment } from '#src/match-format'
-import { readMatchStories } from '#src/match-stories-read'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import {
   PreviewFormCard,
@@ -21,7 +20,6 @@ import {
   PreviewScorersCard,
   PreviewStandingCard,
 } from '#src/MatchPreviewViews'
-import { MatchStoriesCard } from '#src/MatchStoriesCard'
 import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
@@ -34,7 +32,9 @@ import { getMatchPages, getPreviewMatch, reportAddress } from '#src/report-data'
 import { matchesPath } from '#src/season-page'
 import { seasonAddress, seasonFromSlug } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
+import { readStories } from '#src/stories-read'
 import { withBranch } from '#src/title'
+import { TribuneCard } from '#src/TribuneCard'
 
 // The page of a match that is still `scheduled` and has no report: the Voorbeschouwing. It has
 // the address of the match, so once there is a report it is the page of the match (see
@@ -161,7 +161,7 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
   const now = new Date()
   const prediction = await readPredictionCrowd(match)
   // The stories of fans (#2232) are there from the kick-off on: only then can a fan write one.
-  const stories = hasBegun(match, now) ? await readMatchStories(match.id) : undefined
+  const stories = hasBegun(match, now) ? await readStories({ matchId: match.id }) : undefined
   const [first, second] = clubsOf(match)
   const news = headlines.length > 0
   const standing = slice !== undefined && standingSentenceOf(data.standings, match.opponent) !== undefined
@@ -202,7 +202,7 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
           {prediction === undefined ? null : (
             <PredictionCrowdCard data={prediction} matchId={match.id} played={false} />
           )}
-          {stories === undefined ? null : <MatchStoriesCard season={seizoen} slug={slug} stories={stories} />}
+          {stories === undefined ? null : <TribuneCard place={{ season: seizoen, slug }} stories={stories} />}
         </Page.Section>
       )}
       {together && (

@@ -266,6 +266,12 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: playerPages.player, status: 200 },
   { path: `${playerPages.player}?competitie=eredivisie`, status: 200 },
   { path: `${playerPages.player}?competitie=onzin`, status: 404 },
+  // All stories of fans at that player and the form of a story at him (#2233), here without
+  // any.
+  { path: `${playerPages.player}/tribune`, status: 200 },
+  { path: `/fans/tribune${playerPages.player}`, status: 200 },
+  { path: `${playerPages.opponent}/tribune`, status: 404 },
+  { path: `/fans/tribune${playerPages.opponent}`, status: 404 },
   { path: playerPages.opponent, status: 404 },
   // A made-up goalkeeper and a made-up forward, with the table Per seizoen (#1082).
   { path: playerPages.goalkeeper, status: 200 },

@@ -31,7 +31,7 @@ export function StoryForm({
   action: (previous: StoryFormState, formData: FormData) => Promise<StoryFormState>
   /** The address "Annuleren" goes to, when a story is changed. */
   cancelHref?: string
-  /** The match and the link to the rules: what stands in the card around the form. */
+  /** The match or player and the link to the rules: what stands in the card around the form. */
   children: { after: ReactNode; before: ReactNode }
   limitReached: boolean
   screenName: string

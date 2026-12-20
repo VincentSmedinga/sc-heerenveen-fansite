@@ -28,7 +28,6 @@ import { matchMoment } from '#src/match-format'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { sourceOf } from '#src/match-sources'
-import { readMatchStories } from '#src/match-stories-read'
 import { getEditorSources, getLeagueResults, getMatchData, type MatchData } from '#src/matches'
 import { MatchCourseCards, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
 import { MatchQuotesCard } from '#src/MatchQuotesCard'
@@ -38,7 +37,6 @@ import {
   readNewMatchRatings,
   readOldMatchRatings,
 } from '#src/MatchRatingsCard'
-import { MatchStoriesCard } from '#src/MatchStoriesCard'
 import { EditorSources, SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import {
@@ -54,7 +52,9 @@ import { matchesPath } from '#src/season-page'
 import { seasonAddress, seasonFromSlug } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { statsApiMatchCreditProps } from '#src/stats-api-credit'
+import { readStories } from '#src/stories-read'
 import { withBranch } from '#src/title'
+import { TribuneCard } from '#src/TribuneCard'
 
 import { previewMetadata, PreviewPage } from './preview-page'
 import { unknownResultMetadata, UnknownResultPage } from './unknown-result-page'
@@ -192,8 +192,8 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   const quotes = await readMatchQuotes(reported.match.id)
   // The stories of fans (#2232), from the kick-off on: only then can a fan write one. Like the
   // quotes they are read on every request, so what the editors approve or block shows at once.
-  const stories = hasBegun(reported.match, now) ? await readMatchStories(reported.match.id) : undefined
-  const storiesCard = stories === undefined ? null : <MatchStoriesCard season={seizoen} slug={slug} stories={stories} />
+  const stories = hasBegun(reported.match, now) ? await readStories({ matchId: reported.match.id }) : undefined
+  const storiesCard = stories === undefined ? null : <TribuneCard place={{ season: seizoen, slug }} stories={stories} />
   const page = matchPageDataOf(reported, factsOf(reported, now, phase), isCompleteReport(reported), phase)
   const live = phase === 'live'
   // The other results of the round, from the kick-off on: the Voorbeschouwing has none.

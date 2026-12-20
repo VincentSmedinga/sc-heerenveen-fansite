@@ -8,7 +8,7 @@ import { LogInFields, useLogIn } from '#src/app/fans/inloggen/LogInForm'
 import { signUpPaths } from '#src/fans/sign-up-form'
 
 // What a visitor who is not logged in sees instead of the form: the form of the link to log in,
-// which comes back to this match.
+// which comes back to this story.
 export function LogInCard({ children, returnTo }: { children: ReactNode; returnTo: string }) {
   const logIn = useLogIn()
 

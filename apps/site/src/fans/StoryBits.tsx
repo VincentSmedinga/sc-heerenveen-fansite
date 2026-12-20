@@ -3,14 +3,15 @@ import { Card, Heading, Link, List, StoryQuote, Tag, Text } from '@fansite/desig
 import type { OwnStory } from './stories'
 
 import { storyDay, storyStates } from './stories-form'
-import { storyMatchMoment, storyMatchName } from './story-match'
+import { storyMatchMoment } from './story-match'
+import { storySubjectName } from './story-name'
 
 // The parts of a story of a fan that the form, Mijn account and the page with the data share.
 
 /**
  * The card "Je verhalen" on Mijn account and on the page with the data: each story with the way
- * it stands, the match as a link to its form, where the fan changes or deletes it, and the
- * quote.
+ * it stands, the match or the player as a link to its form, where the fan changes or deletes
+ * it, and the quote.
  */
 export function StoriesCard({ stories }: { stories: readonly OwnStory[] }) {
   return (
@@ -19,7 +20,7 @@ export function StoriesCard({ stories }: { stories: readonly OwnStory[] }) {
         Je verhalen
       </Heading>
       {stories.length === 0 ? (
-        <Text>Je hebt nog geen verhaal geschreven. Dat kan bij een wedstrijd.</Text>
+        <Text>Je hebt nog geen verhaal geschreven. Dat kan bij een wedstrijd of een speler.</Text>
       ) : (
         <List loose plain role="list">
           {stories.map((story) => (
@@ -27,9 +28,13 @@ export function StoriesCard({ stories }: { stories: readonly OwnStory[] }) {
               <StoryState status={story.status} />
               <Text>
                 <Link href={story.path}>
-                  {storyMatchName(story.match)}
-                  {/* The same clubs meet more often: the name says which match. */}
-                  <Text as="span" className="hf-visually-hidden">{`, ${storyMatchMoment(story.match)}`}</Text>
+                  {storySubjectName(story.subject)}
+                  {story.subject.kind === 'player' ? (
+                    ' (speler)'
+                  ) : (
+                    // The same clubs meet more often: the name says which match.
+                    <Text as="span" className="hf-visually-hidden">{`, ${storyMatchMoment(story.subject.match)}`}</Text>
+                  )}
                 </Link>
               </Text>
               <Story submittedAt={story.submittedAt} text={story.text} />

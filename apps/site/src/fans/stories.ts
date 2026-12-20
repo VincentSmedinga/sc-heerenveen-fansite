@@ -1,25 +1,27 @@
 import type { Database } from '@fansite/db/client'
 
-import { withSeasonNames } from '@fansite/db/club-name-periods'
 import { phaseOf } from '@fansite/db/match-reports'
-import { clubs, type Match, matches, type StoryStatus, supporters, supporterStories } from '@fansite/db/schema'
+import { type Match, type StoryStatus, supporters, supporterStories } from '@fansite/db/schema'
 import { utcToAmsterdam } from '@fansite/db/season'
 import { and, desc, eq } from 'drizzle-orm'
 
 import { getPreviewMatch, getPublicReport, getUnknownResultMatch, parseReportSlug } from '../report-data'
 import { seasonSlug } from '../seasons'
-import { storyPath, storySendsPerDay } from './stories-form'
+import { playerStoryPath, storyPath, storySendsPerDay } from './stories-form'
+import { readStorySubjects, type StoryAbout, type StorySubject } from './story-subject'
 import { mayTakePart, mayTakePartCondition } from './take-part'
 
-// The stories of fans at a match (Van de tribune, #2230). A fan has at most one story for a
-// match. The writes of one fan go one after the other, because each locks the row of the
-// account first: so two sends at once make one story and count one limit.
+// The stories of fans at a match or a player (Van de tribune, #2230, #2233). A fan has at most
+// one story for a match and one for a player. The writes of one fan go one after the other,
+// because each locks the row of the account first: so two sends at once make one story and
+// count one limit.
 
-/** A story of a fan, with the match it is about. */
+/** A story of a fan, with what it is about. */
 export type OwnStory = {
-  match: Match
+  /** The address of the form of the story. */
   path: string
   status: StoryStatus
+  subject: StorySubject
   submittedAt: Date
   text: string
 }
@@ -29,11 +31,25 @@ export type PublicStory = { id: number; screenName: string; submittedAt: Date; t
 
 export type SaveResult = 'blocked' | 'exists' | 'limited' | 'saved' | 'unchanged'
 
-/** Deletes the story of a fan at a match, also for a blocked account. */
-export async function deleteStory(db: Database, supporterId: number, matchId: number) {
-  await db
-    .delete(supporterStories)
-    .where(and(eq(supporterStories.supporterId, supporterId), eq(supporterStories.matchId, matchId)))
+/** The stories about one match or one person. */
+const isAbout = (about: StoryAbout) =>
+  about.matchId === undefined
+    ? eq(supporterStories.personId, about.personId)
+    : eq(supporterStories.matchId, about.matchId)
+
+/** Deletes the story of a fan at a match or a player, also for a blocked account. */
+export async function deleteStory(db: Database, supporterId: number, about: StoryAbout) {
+  await db.delete(supporterStories).where(and(eq(supporterStories.supporterId, supporterId), isAbout(about)))
+}
+
+/**
+ * The story of a fan at the player of the address, or undefined. Like `findOwnStory`, it
+ * doesn't ask whether the player still has a page.
+ */
+export async function findOwnPlayerStory(db: Database, supporterId: number, slug: string) {
+  const path = playerStoryPath(slug)
+
+  return (await listStories(db, supporterId)).find((story) => story.path === path)
 }
 
 /**
@@ -81,10 +97,10 @@ export async function isAtLimit(db: Database, supporterId: number, now = new Dat
 }
 
 /**
- * The stories the public pages show at a match: what the editors approved, of an account that
- * is not blocked, the newest first (#2232).
+ * The stories the public pages show at a match or a player: what the editors approved, of an
+ * account that is not blocked, the newest first (#2232).
  */
-export async function listPublicStories(db: Database, matchId: number): Promise<PublicStory[]> {
+export async function listPublicStories(db: Database, about: StoryAbout): Promise<PublicStory[]> {
   return db
     .select({
       id: supporterStories.id,
@@ -94,7 +110,7 @@ export async function listPublicStories(db: Database, matchId: number): Promise<
     })
     .from(supporterStories)
     .innerJoin(supporters, eq(supporters.id, supporterStories.supporterId))
-    .where(and(eq(supporterStories.matchId, matchId), eq(supporterStories.status, 'approved'), mayTakePartCondition))
+    .where(and(isAbout(about), eq(supporterStories.status, 'approved'), mayTakePartCondition))
     .orderBy(desc(supporterStories.submittedAt), desc(supporterStories.id))
 }
 
@@ -102,31 +118,21 @@ export async function listPublicStories(db: Database, matchId: number): Promise<
 export async function listStories(db: Database, supporterId: number): Promise<OwnStory[]> {
   const rows = await db
     .select({
-      clubSlug: clubs.slug,
-      match: matches,
+      matchId: supporterStories.matchId,
+      personId: supporterStories.personId,
       status: supporterStories.status,
       submittedAt: supporterStories.submittedAt,
       text: supporterStories.text,
     })
     .from(supporterStories)
-    .innerJoin(matches, eq(matches.id, supporterStories.matchId))
-    .innerJoin(clubs, eq(clubs.id, matches.clubId))
     .where(eq(supporterStories.supporterId, supporterId))
     .orderBy(desc(supporterStories.submittedAt), desc(supporterStories.id))
-  // The name of the opponent as it was in that season, like the page of the match.
-  const named = await withSeasonNames(
-    db,
-    rows.map((row) => ({ ...row.match, clubSlug: row.clubSlug })),
-  )
+  const subjects = await readStorySubjects(db, rows)
 
-  return rows.map(({ clubSlug, match, status, submittedAt, text }, index) => {
-    return {
-      match: { ...match, opponent: named[index]?.opponent ?? match.opponent },
-      path: storyPath(seasonSlug(match.season), `${match.matchDate}-${clubSlug}`),
-      status,
-      submittedAt,
-      text,
-    }
+  return rows.map(({ status, submittedAt, text }, index) => {
+    const subject = subjects[index]!
+
+    return { path: subject.formPath, status, subject, submittedAt, text }
   })
 }
 
@@ -139,12 +145,12 @@ export async function listStories(db: Database, supporterId: number): Promise<Ow
 export async function saveStory(
   db: Database,
   {
-    matchId,
     mode,
     now = new Date(),
     supporterId,
     text,
-  }: { matchId: number; mode: 'change' | 'create'; now?: Date; supporterId: number; text: string },
+    ...about
+  }: StoryAbout & { mode: 'change' | 'create'; now?: Date; supporterId: number; text: string },
 ): Promise<SaveResult> {
   return db.transaction(async (tx) => {
     const [account] = await tx
@@ -157,7 +163,7 @@ export async function saveStory(
       return 'blocked'
     }
 
-    const own = and(eq(supporterStories.supporterId, supporterId), eq(supporterStories.matchId, matchId))
+    const own = and(eq(supporterStories.supporterId, supporterId), isAbout(about as StoryAbout))
     const [stored] = await tx.select({ text: supporterStories.text }).from(supporterStories).where(own)
 
     if (stored?.text === text) {
@@ -179,7 +185,7 @@ export async function saveStory(
     const story = { status: 'waiting' as const, submittedAt: now, text }
 
     if (stored === undefined) {
-      await tx.insert(supporterStories).values({ ...story, matchId, supporterId })
+      await tx.insert(supporterStories).values({ ...story, ...about, supporterId })
     } else {
       await tx.update(supporterStories).set(story).where(own)
     }
