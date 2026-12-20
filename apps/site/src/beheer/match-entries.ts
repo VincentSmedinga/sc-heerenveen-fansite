@@ -32,7 +32,7 @@ import {
 import { seasonOf } from '@fansite/db/season'
 import { shownPlayerName } from '@fansite/db/shown-name'
 import { listAdminStadiums } from '@fansite/db/stadium-admin'
-import { hasChosenStadium, linkMatchToStadium } from '@fansite/db/stadiums'
+import { hasStadiumBesideText, linkMatchToStadium } from '@fansite/db/stadiums'
 import { storeCompleteness } from '@fansite/db/store-completeness'
 import { and, asc, count, desc, eq, inArray, isNotNull, isNull, or } from 'drizzle-orm'
 
@@ -215,7 +215,7 @@ export async function findMatch(db: Pick<Database, 'select'>, id: number) {
     match,
     pages: await listWikipediaPages(db, match.season),
     squad,
-    stadiumChosen: await hasChosenStadium(db, id),
+    stadiumBesideText: await hasStadiumBesideText(db, id),
     stadiums: stadiumChoices(await listAdminStadiums(db)),
   }
 }
@@ -321,13 +321,19 @@ export async function saveEntry(
 
     const goals = await selectReportGoals(transaction).where(eq(matchGoals.matchId, id)).orderBy(asc(matchGoals.id))
     const [edit] = await transaction.select().from(matchEdits).where(eq(matchEdits.matchId, id)).for('update')
-    const parts = changedParts(match, goals, entry, await hasChosenStadium(transaction, id))
+    const stadiumBesideText = await hasStadiumBesideText(transaction, id)
+    const parts = changedParts(match, goals, entry, stadiumBesideText)
 
     if (parts.length === 0) {
       return { status: 'unchanged' } as const
     }
 
     const { facts, kickoff, result } = entry
+    // The stadium changes only when the editor changes it: another stadium from the list, or a
+    // new text or "Uit de tekst" with none chosen, which both make it follow the text.
+    const followsText =
+      (facts.stadiumId ?? null) === null &&
+      (facts.stadium !== match.stadium || stadiumChanged(match, entry, stadiumBesideText))
 
     if (parts.includes('kickoff') || parts.includes('result') || parts.includes('facts')) {
       await transaction
@@ -344,12 +350,13 @@ export async function saveEntry(
               }
             : {}),
           // The facts come last: the form has checked that only a played match has spectators.
-          ...(parts.includes('facts') ? facts : {}),
+          ...(parts.includes('facts')
+            ? { ...facts, stadiumId: followsText ? null : (facts.stadiumId ?? match.stadiumId) }
+            : {}),
         })
         .where(eq(matches.id, id))
 
-      // A stadium the editor chose stays; with none chosen it follows from the text.
-      if (!(parts.includes('facts') && (facts.stadiumId ?? null) !== null)) {
+      if (followsText) {
         await linkMatchToStadium(transaction, id)
       }
     }
@@ -569,7 +576,7 @@ export async function waitingHeldChanges(db: Pick<Database, 'select'>, matchId: 
 const minuteOf = (moment: Date | null) => (moment === null ? null : Math.floor(moment.getTime() / 60_000))
 
 /** The parts of the entry that differ from what is stored. */
-function changedParts(match: Match, goals: ReportGoal[], entry: MatchEntry, stadiumChosen: boolean): MatchPart[] {
+function changedParts(match: Match, goals: ReportGoal[], entry: MatchEntry, stadiumBesideText: boolean): MatchPart[] {
   const parts: MatchPart[] = []
   const { kickoff, result } = entry
 
@@ -601,7 +608,7 @@ function changedParts(match: Match, goals: ReportGoal[], entry: MatchEntry, stad
     match.neutral !== entry.facts.neutral ||
     match.referee !== entry.facts.referee ||
     match.stadium !== entry.facts.stadium ||
-    stadiumChanged(match, entry, stadiumChosen) ||
+    stadiumChanged(match, entry, stadiumBesideText) ||
     match.note !== entry.facts.note
   ) {
     parts.push('facts')
@@ -711,12 +718,13 @@ function sameGoals(stored: ReportGoal[], entry: EntryGoal[]) {
 
 /**
  * Whether the entry changes the stadium. No choice follows the text, so it changes nothing
- * by itself, unless the editors had chosen the stadium: then clearing the choice is a change.
+ * by itself, unless the form showed the stadium as a choice (`hasStadiumBesideText`): then
+ * clearing the choice is a change.
  */
-function stadiumChanged(match: Match, entry: MatchEntry, stadiumChosen: boolean): boolean {
+function stadiumChanged(match: Match, entry: MatchEntry, stadiumBesideText: boolean): boolean {
   const chosen = entry.facts.stadiumId ?? null
 
-  return chosen === null ? stadiumChosen : chosen !== match.stadiumId
+  return chosen === null ? stadiumBesideText : chosen !== match.stadiumId
 }
 
 /** The name of the stadium linked to the match before and after the entry, for the log. */

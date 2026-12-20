@@ -141,11 +141,12 @@ export async function findStadium(db: Pick<Database, 'select'>, query: StadiumQu
 }
 
 /**
- * Whether the editors chose the stadium of a match: they entered its facts, and the stadium is
- * not the one the text, the day and the home club give. A link the import made, which follows
- * the text, is no choice, so it is not kept when the text changes.
+ * Whether the stadium linked to a match is not the one the text, the day and the home club
+ * give, such as a stadium the editors chose, or one the import filled in from the home grounds
+ * for a match without a text. The form of the match shows such a stadium as its choice, so a
+ * save keeps it. A link that follows the text is no choice, so it follows a new text.
  */
-export async function hasChosenStadium(db: Pick<Database, 'select'>, matchId: number): Promise<boolean> {
+export async function hasStadiumBesideText(db: Pick<Database, 'select'>, matchId: number): Promise<boolean> {
   const [match] = await db
     .select({
       clubId: matches.clubId,
@@ -157,7 +158,7 @@ export async function hasChosenStadium(db: Pick<Database, 'select'>, matchId: nu
     .from(matches)
     .where(eq(matches.id, matchId))
 
-  if (match?.stadiumId === null || match === undefined || !(await factsAreEdited(db, matchId))) {
+  if (match === undefined || match.stadiumId === null) {
     return false
   }
 
@@ -271,11 +272,14 @@ export async function linkMatchesToStadiums(db: Database): Promise<LinkResult> {
 /**
  * Sets the stadium of a match from its text, the day and the home club as they are now, for
  * the import and the form: call it after a write that can change one of them. It empties the
- * link when no stadium is certain, so the match keeps only its text. Returns the stadium.
+ * link when no stadium is certain, so the match keeps only its text. Give `before`, the text
+ * and the side of the match before the write: when both are still the same, a link is never
+ * emptied, since nothing says the match was played elsewhere. Returns the stadium.
  */
 export async function linkMatchToStadium(
   db: Pick<Database, 'select' | 'update'>,
   matchId: number,
+  before?: { home: boolean; stadium: null | string },
 ): Promise<null | number> {
   const [match] = await db
     .select({
@@ -296,6 +300,10 @@ export async function linkMatchToStadium(
     match.stadium === null
       ? null
       : await findStadium(db, { homeClubId: homeClubOf(match), matchDate: match.matchDate, name: match.stadium })
+
+  if (stadiumId === null && before !== undefined && before.stadium === match.stadium && before.home === match.home) {
+    return match.stadiumId
+  }
 
   if (match.stadiumId !== null && stadiumId !== match.stadiumId && (await factsAreEdited(db, matchId))) {
     // The editors entered the facts of this match, and the stadium differs from what the text

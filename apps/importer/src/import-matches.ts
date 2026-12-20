@@ -1464,7 +1464,7 @@ async function storeMatches(
         if (Object.keys(compared.fill).length > 0) {
           counts.updated++
           await db.update(matches).set(compared.fill).where(eq(matches.id, lookup.match.id))
-          await linkMatchToStadium(db, lookup.match.id)
+          await linkMatchToStadium(db, lookup.match.id, lookup.match)
         } else {
           counts.unchanged++
         }

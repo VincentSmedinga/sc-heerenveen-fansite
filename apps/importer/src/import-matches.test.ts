@@ -21,6 +21,7 @@ import {
   sources,
   squadCompleteness,
   squadImports,
+  stadiums,
   standings,
   wikipediaPages,
 } from '@fansite/db/schema'
@@ -523,6 +524,13 @@ describe('the same match from another source under another round', () => {
       .update(matches)
       .set({ dataSource: 'oude-fansite', kickoffAt: null, round: 'Wedstrijd 11' })
       .where(eq(matches.round, 'Speelronde 11'))
+    // It has a linked stadium and a stadium text that no stadium has (#2226).
+    const [{ insertId: stadiumId }] = await database.db.insert(stadiums).values({})
+
+    await database.db
+      .update(matches)
+      .set({ stadium: 'Onbekend Veld', stadiumId })
+      .where(eq(matches.round, 'Wedstrijd 11'))
 
     const count = (await database.db.select().from(matches)).length
     const report = await importAt(server, new Date(first.getTime() + hours(1)))
@@ -532,6 +540,7 @@ describe('the same match from another source under another round', () => {
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ round: 'Wedstrijd 11' })
     expect(rows[0]?.kickoffAt).not.toBeNull()
+    expect(rows[0]).toMatchObject({ stadium: 'Onbekend Veld', stadiumId })
     expect(report).toMatchObject({ kind: 'imported', matches: { added: 0 } })
   })
 })

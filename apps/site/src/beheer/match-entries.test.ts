@@ -38,7 +38,7 @@ import {
   saveEntry,
   undoEntry,
 } from './match-entries'
-import { valuesOf } from './match-form'
+import { validate, valuesOf } from './match-form'
 import { readStartWork, readUpNext } from './up-next'
 
 let database: TestDatabase
@@ -734,7 +734,7 @@ describe('the stadium an editor chooses', () => {
     await database.db.update(matches).set({ stadiumId: first }).where(eq(matches.id, id))
     // Only the spectators change; the form gives no choice, because the link follows the text.
     await saveEntry(database.db, userId, id, entry({ facts: { ...text, attendance: 500 } }), '', t0)
-    expect((await findMatch(database.db, id))?.stadiumChosen).toBe(false)
+    expect((await findMatch(database.db, id))?.stadiumBesideText).toBe(false)
     await saveEntry(
       database.db,
       userId,
@@ -746,7 +746,77 @@ describe('the stadium an editor chooses', () => {
     expect((await stored(id))?.stadiumId).toBe(second)
   })
 
-  it('shows a link the import made as no choice, and a chosen stadium as the choice', () => {
+  // Saves the form of the match as it shows, with only the fields given changed.
+  async function saveForm(id: number, changes: Partial<ReturnType<typeof valuesOf>['velden']>, at = t0) {
+    const found = (await findMatch(database.db, id))!
+    const values = valuesOf(found.match, found.goals, found.stadiumBesideText)
+    const checked = validate(
+      { ...values, doelpunten: [], velden: { ...values.velden, ...changes } },
+      {
+        competition: found.match.competition,
+        dataSource: found.match.dataSource,
+        opponent: found.match.opponent,
+        squad: found.squad,
+        stadiumIds: found.stadiums.map((stadium) => stadium.id),
+      },
+    )
+
+    expect(checked.errors).toBeUndefined()
+
+    return saveEntry(database.db, userId, id, { ...checked.entry!, goals: [] }, '', at)
+  }
+
+  // A match with a linked stadium that its text does not give: without a text, or with one
+  // that no stadium has.
+  async function addLinkedMatch(stadium: null | string) {
+    const stadiumId = await makeStadium('De Kuip')
+    const id = await addMatch({ goalsAgainst: 0, goalsFor: 0, referee: 'Piet Fluit', stadium, status: 'played' })
+
+    await database.db.update(matches).set({ stadiumId }).where(eq(matches.id, id))
+
+    return { id, stadiumId }
+  }
+
+  it.each([null, 'Onbekend Veld'])(
+    'changes nothing but the note when only the note changes, with the text %s',
+    async (text) => {
+      const { id, stadiumId } = await addLinkedMatch(text)
+      const before = await stored(id)
+
+      expect(before?.stadiumId).toBe(stadiumId)
+      expect(await saveForm(id, { opmerking: 'Eerste' })).toEqual({ parts: ['facts'], status: 'saved' })
+      expect(await stored(id)).toEqual({ ...before, note: 'Eerste' })
+      expect(await saveForm(id, { opmerking: 'Tweede' }, t1)).toEqual({ parts: ['facts'], status: 'saved' })
+      expect(await stored(id)).toEqual({ ...before, note: 'Tweede' })
+    },
+  )
+
+  it.each([
+    ['result', { 'uitslag-wij': '2' }],
+    ['kickoff', { 'aftrap-tijd': '20:00' }],
+  ] as const)('keeps the stadium when only the %s changes', async (part, changes) => {
+    for (const text of [null, 'Onbekend Veld']) {
+      const { id, stadiumId } = await addLinkedMatch(text)
+
+      expect(await saveForm(id, changes)).toEqual({ parts: [part], status: 'saved' })
+      expect((await stored(id))?.stadiumId).toBe(stadiumId)
+      // Taking the entry away keeps it too.
+      expect(await undoEntry(database.db, userId, id, 'Vergissing', t1)).toBe('done')
+      expect((await stored(id))?.stadiumId).toBe(stadiumId)
+      await database.db.delete(matches).where(eq(matches.id, id))
+      await database.db.delete(stadiumNames)
+      await database.db.delete(stadiums)
+    }
+  })
+
+  it('empties the stadium when "Uit de tekst" is chosen for a match without a text', async () => {
+    const { id } = await addLinkedMatch(null)
+
+    expect(await saveForm(id, { 'stadion-id': '' })).toEqual({ parts: ['facts'], status: 'saved' })
+    expect((await stored(id))?.stadiumId).toBeNull()
+  })
+
+  it('shows a link that follows the text as no choice, and another stadium as the choice', () => {
     const match = { ...({} as Match), kickoffAt: null, stadiumId: 7 }
 
     expect(valuesOf(match, []).velden['stadion-id']).toBe('')

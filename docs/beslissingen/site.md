@@ -6608,6 +6608,7 @@
 - **Nadeel:** een gekozen stadion en de tekst van de bron kunnen elkaar tegenspreken; het formulier laat ze naast elkaar staan en de redactie ziet het verschil.
   Een naam die de redactie vroeger in een eigen lijst zette, moet nu bij het stadion staan.
 - **Alternatieven:** de tekst van de wedstrijd laten bepalen wat de site toont (een oude wedstrijd toont dan de naam van nu, of een spelling van Wikipedia); een vlag "neutraal" op de wedstrijd (zegt minder dan het stadion zelf); de koppeling bij elke opslag opnieuw uit de tekst halen (een gekozen stadion zou verdwijnen).
+- **Later:** zie _Opslaan in Beheer verandert het stadion alleen als de redacteur dat doet_ in `hosting-en-data.md` (20 december 2026): ook een stadion dat de import invulde en dat de tekst niet geeft, staat als keuze in het formulier.
 
 ## De Voorbeschouwing blijft op de pagina tot er uitslaggegevens zijn
 
