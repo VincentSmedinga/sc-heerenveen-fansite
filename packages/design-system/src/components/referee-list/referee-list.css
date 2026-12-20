@@ -6,6 +6,7 @@
 
 @layer hf.components {
   .hf-referee-list {
+    container: hf-referee-list / inline-size;
     display: flex;
     flex-direction: column;
     gap: var(--hf-space-s);
@@ -119,6 +120,11 @@
     text-align: end;
   }
 
+  /* A result does not break; a shoot-out behind it may go to the next line. */
+  .hf-referee-list-score > [aria-hidden] {
+    white-space: nowrap;
+  }
+
   .hf-referee-list-match-link {
     color: var(--hf-colour-text-default);
     text-decoration: none;
@@ -134,6 +140,35 @@
     &:focus-visible .hf-referee-list-clubs {
       color: var(--hf-colour-text-link-hover);
       text-decoration-thickness: var(--hf-link-underline-thickness-hover);
+    }
+  }
+
+  /* With very large text the figure and the arrow go under the name, which keeps the width. */
+  @container hf-referee-list (inline-size < 14rem) {
+    .hf-referee-list-head,
+    .hf-referee-list-row {
+      grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+    }
+
+    .hf-referee-list-head > :last-child {
+      display: none;
+    }
+
+    .hf-referee-list-name {
+      grid-column: 2 / -1;
+    }
+
+    .hf-referee-list-row > .hf-referee-list-count {
+      grid-column: 2;
+      text-align: start;
+    }
+
+    .hf-referee-list-panel {
+      padding-inline-start: 0;
+    }
+
+    .hf-referee-list-match {
+      flex-wrap: wrap;
     }
   }
 
