@@ -105,4 +105,14 @@ export const releaseNotes: ReleaseNotes = {
     "Beker en Europa zijn nu twee pagina's. Op Beker: hoe ver we elk seizoen kwamen en wie ons uitschakelde.",
     'Op Wedstrijden: onze uitslagen in de competitie tegen elke club. Op de pagina van een gespeelde Eredivisiewedstrijd de rest van de speelronde.',
   ],
+  '0.11.0': [
+    'Op Rondom: wie ons het vaakst floot, in Nederland en in Europa, elk met een eigen pagina.',
+    'Op Zoeken: ook alle wedstrijden onder één scheidsrechter.',
+    'Op de pagina van een wedstrijd: wie op de bank bleef, hoe vaak iemand scoorde en soms wat supporters op het forum zeiden.',
+    'Meer wedstrijdverslagen met opstellingen: van 2014/15 tot en met 2016/17 en van 2025/26.',
+    'Op Doelpunten: ook de gemiste strafschoppen die we kennen. Bij een tegenstander: iedereen die tegen die club scoorde.',
+    'Op Resultaten: de uitslagen per uur van de aftrap.',
+    'Nieuws: nieuwe podcasts De Bestuurskamer en de Sportcast van Omrop Fryslân.',
+    'Bekerfinale of Johan Cruijff Schaal? Die telt niet meer als thuis- of uitwedstrijd.',
+  ],
 }
