@@ -535,6 +535,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/wedstrijden/{played}', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/verslag', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/verslag?gedaan=opgeslagen', status: 200 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{played}/verslag/voorbeeld', status: 200 },
   // The cup tie with a shoot-out has the lists of the kicks, and the series in the preview.
   { admin: 'editor', path: '/beheer/wedstrijden/{cupMatch}/verslag', status: 200 },
   // The match that is being played: its report with the button "Wedstrijd afgelopen", and the
@@ -563,6 +564,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/wedstrijden/{match}/verslag', status: 404 },
   { admin: 'editor', path: '/beheer/wedstrijden/999999/verslag', status: 404 },
   { admin: 'author', path: '/beheer/wedstrijden/{played}/verslag', status: 404 },
+  { admin: 'author', path: '/beheer/wedstrijden/{played}/verslag/voorbeeld', status: 404 },
   { admin: 'author', path: '/beheer/wedstrijden', status: 404 },
   // The players of a season (#1020): the list with its notices, the form that adds one with the
   // search for a person we know, and the form of a player of the made-up squad (`{player}`).

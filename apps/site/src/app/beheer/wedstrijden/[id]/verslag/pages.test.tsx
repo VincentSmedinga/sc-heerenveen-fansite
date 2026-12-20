@@ -28,6 +28,7 @@ import { checkReportForm } from '#src/beheer/report-form'
 import { previewMatchOf } from '#src/beheer/report-preview-match'
 
 import ReportPage, { metadata } from './page'
+import ReportPreviewPage, { metadata as previewMetadata } from './voorbeeld/page'
 
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
 
@@ -341,6 +342,42 @@ describe('the report screen', () => {
     // The row of a new empty speler is the default.
     expect(emptyRow('speler').rol).toBe('basis')
     expect(await database.db.select().from(matchGoals).where(eq(matchGoals.matchId, matchId))).toHaveLength(3)
+  })
+})
+
+describe('the preview of the report in a window of its own', () => {
+  const window_ = async (id: number | string) =>
+    renderToStaticMarkup(await ReportPreviewPage({ params: Promise.resolve({ id: String(id) }) }))
+
+  it('has the same login and roles as the form, and tells search engines to stay away', async () => {
+    expect(previewMetadata.robots).toEqual({ follow: false, index: false })
+
+    await window_(matchId)
+
+    expect(requireRole).toHaveBeenCalledWith('owner', 'editor')
+
+    requireRole.mockRejectedValue(new Error('not found'))
+    await expect(window_(matchId)).rejects.toThrow('not found')
+  })
+
+  it('is "not found" for a match that does not exist, was not played, or is no number', async () => {
+    await database.db.update(matches).set({ goalsAgainst: null, goalsFor: null, status: 'postponed' })
+
+    await expect(window_(matchId)).rejects.toThrow('not found')
+    await expect(window_(999_999)).rejects.toThrow('not found')
+    await expect(window_('x')).rejects.toThrow('not found')
+  })
+
+  it('shows the saved report under one heading, with a link to the form and no form of its own', async () => {
+    await store()
+
+    const html = await window_(matchId)
+
+    expect(headings(html, 1)).toEqual(['Voorbeeld — Zo ziet de pagina eruit'])
+    expect(html).toContain('Het formulier is niet open. Dit is het opgeslagen verslag.')
+    expect(html).toContain(`href="/beheer/wedstrijden/${matchId}/verslag"`)
+    expect(html).not.toContain('<form')
+    expect(html).toContain('Speler 9')
   })
 })
 

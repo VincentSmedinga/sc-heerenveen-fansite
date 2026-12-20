@@ -86,3 +86,8 @@ export function quotesPath(id: number, done?: string) {
 export function reportPath(id: number, done?: string) {
   return done === undefined ? `${matchesPath}/${id}/verslag` : `${matchesPath}/${id}/verslag?gedaan=${done}`
 }
+
+/** The address of the preview of the report of a match in a window of its own. */
+export function reportPreviewPath(id: number) {
+  return `${matchesPath}/${id}/verslag/voorbeeld`
+}
