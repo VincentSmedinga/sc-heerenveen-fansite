@@ -1,8 +1,9 @@
 /*
  * A player on the pitch: a round disc with the shirt number, a ring round it for the minutes he
- * played, marks in the corners of the disc and the surname under it. All of it is drawing,
- * hidden from a screen reader (aria-hidden), which hears one sentence instead. The size of the
- * disc (--hf-pitch-dot) is set by the pitch; alone, a player has a size of its own.
+ * played, marks in the corners of the disc and the surname under it. With goals and own goals
+ * their two marks stand above the disc instead. All of it is drawing, hidden from a screen
+ * reader (aria-hidden), which hears one sentence instead. The size of the disc (--hf-pitch-dot)
+ * is set by the pitch; alone, a player has a size of its own.
  */
 
 @layer hf.components {
@@ -25,7 +26,10 @@
     max-inline-size: 100%;
   }
 
-  /* The disc and its ring are one square; the marks sit on its corners. */
+  /*
+   * The disc and its ring are one square; the marks sit on its corners, or above it for goals
+   * and own goals together.
+   */
   .hf-pitch-player-disc {
     --hf-pitch-gap: 0.125rem;
     --hf-pitch-ring: 0.1875rem;

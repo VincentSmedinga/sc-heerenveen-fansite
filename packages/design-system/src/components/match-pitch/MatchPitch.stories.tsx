@@ -408,6 +408,41 @@ const linesAboveDividers = (box: Element) =>
       .toSorted((a, b) => a - b)
   })
 
+// Every player with all the marks and two numbers, so that neighbours in a line all have two.
+const allWithGoals = (own: boolean): PitchPlayerData[] =>
+  allMarks().map((one) => ({
+    ...one,
+    goals: [12, 18, 29, 34].map((minute, goal) => ({ minute, ownGoal: own && goal > 1 })),
+  }))
+
+export const PhoneAllMarks = meta.story({
+  args: { headingLevel: 3, opponent: opponent('4-3-3', allWithGoals(true)), ours: ours('5-3-2', allWithGoals(true)) },
+  name: 'Alle merken op een telefoon',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Bij elke speler alle merken en hoogstens vijf spelers in een linie: eerst met doelpunten en eigen doelpunten, dan alleen met doelpunten.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+    await expectPlayersApart(canvasElement.querySelector('[data-room]')!)
+  },
+  // As wide as the pitch in the card of a match on a phone of 390 pixels.
+  render: (args) => (
+    <div className="hf-flow" data-room style={{ inlineSize: '20.25rem' }}>
+      <MatchPitch {...args} />
+      <MatchPitch
+        {...args}
+        opponent={opponent('4-3-3', allWithGoals(false))}
+        ours={ours('5-3-2', allWithGoals(false))}
+      />
+    </div>
+  ),
+})
+
 export const HalfPitch = meta.story({
   args: {
     headingLevel: 3,
