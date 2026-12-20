@@ -3319,6 +3319,7 @@
     Het wacht even op de laatste toets (`useDeferredValue`), zodat typen nooit trager wordt.
     Het vak is geen `aria-live`: een schermlezer zou de hele pagina bij elke toets opnieuw lezen.
     Het is een gebied met een naam (de kop "Voorbeeld — Zo ziet de pagina eruit") dat met het toetsenbord te bereiken is.
+- **Later:** zie _Het formulier van het verslag is één compacte pagina, en het voorbeeld zit achter een schakelaar_ (19 december 2026): het voorbeeld staat niet meer naast het formulier, `SideBySide` is weg, en de schakelaar Formulier en Voorbeeld staat er op elke breedte.
 
 ## Het verslag is een eigen scherm bij de wedstrijd: `/beheer/wedstrijden/<nummer>/verslag`
 
@@ -4550,6 +4551,7 @@
 - **Waarom:** de eigenaar vult het verslag in zoals de wedstrijd verliep, en een lijst met wie niet kan, kost tijd en geeft fouten pas na het opslaan.
   Op rugnummer zoeken sluit aan bij de selectie.
 - **Alternatieven:** sorteren op alleen naam (past niet bij hoe de selectie bekend is); kaarten niet meetellen bij Eruit (kleiner, maar dan blijft een speler in de lijst die niet meer op het veld kan staan); de keuze verbergen zonder de server te laten weigeren (zonder JavaScript zou dan niets meer worden gecontroleerd).
+- **Later:** zie _Het formulier van het verslag is één compacte pagina, en het voorbeeld zit achter een schakelaar_ (19 december 2026): de teksten over Eruit en Rol staan niet meer boven de tabel maar onder "Uitleg" van de kaart, en beschrijven het veld nog steeds.
 
 ## De invoer van het verslag staat in `localStorage`, met een knop om te herstellen
 
@@ -5588,6 +5590,7 @@
   Op de pagina's van een wedstrijd en een persoon die van Kwaliteit komen, is de eerste knop in het document nu "Opslaan en volgende", dus de Enter-toets in een veld doet dat.
 - **Later:** de pagina's met `wide` zijn gemeten in #1182: geen enkele scrolt opzij, bij 320 pixels en bij 400% zoom ook niet (zie _De oude opbouw van een pagina is weg_ in `designsysteem.md`).
 - **Alternatieven:** een plakkende rij onderaan het scherm; de knoppen alleen in de werkbalk (dan is het einde van een lang formulier leeg); "Live" en "Plakken" als links in de werkbalk.
+- **Later:** zie _Het formulier van het verslag is één compacte pagina, en het voorbeeld zit achter een schakelaar_ (19 december 2026): het scherm van het verslag heeft het voorbeeld niet meer naast het formulier.
 
 ## De melding bij een andere Wikipedia-pagina van een persoon zegt wat je dan doet
 
@@ -12154,3 +12157,23 @@
 - **Waarom:** de tekst van de opstelling blijft van die pagina (CC BY-SA 4.0), ook na het opslaan.
   Een rij in `wikipedia_pages` met een eigen soort vraagt een migratie, en die soort noemt de pagina dan op elke pagina van het seizoen.
 - **Alternatieven:** een nieuwe soort in `wikipedia_pages` met een migratie; de pagina als gewone regel "Bron:" noemen.
+
+## Het formulier van het verslag is één compacte pagina, en het voorbeeld zit achter een schakelaar
+
+- **Datum:** 19 december 2026
+- **Besluit:** het formulier van het verslag, ook op het plakscherm, is één pagina over de volle breedte (#2218).
+  Het voorbeeld staat er niet naast: met de schakelaar Formulier en Voorbeeld, die op elke breedte onder de titel staat, zie je het een of het ander.
+- **Waarom:** niets is verstopt en de doelpunten, wissels en kaarten van een wedstrijd blijven bij elkaar, terwijl de pagina veel korter wordt.
+- **Alternatieven:** tabbladen per onderdeel (nog korter, maar je ziet nooit alles); tabbladen per club (splitst de gebeurtenissen van een wedstrijd); het voorbeeld ernaast houden (te weinig breedte voor regels).
+- **Keuzes bij het bouwen** (20 december 2026):
+  - **De volgorde:** eerst per onderdeel, dan per club, met onze club links.
+    De doelpunten van de twee clubs staan onder elkaar over de volle breedte, omdat een rij van een doelpunt veel velden heeft.
+    De lijst met fouten volgt dezelfde volgorde (`cardOrder`), en de formatie komt voor de spelers van die kant.
+  - **De balk:** een `JumpBar` met een link per onderdeel en het aantal fouten erin.
+  - **Uitleg:** een vaste uitleg staat per kaart onder "Uitleg", met de naam van het veld ervoor waar dat nodig is.
+    Het veld houdt zijn `aria-describedby`, zodat een schermlezer de tekst ook dichtgeklapt voorleest.
+    Zichtbaar blijven de waarschuwingen, de fouten, de meldingen na een knop, de volgorde van de opstelling en bij de tegenstander hoe je een naam kiest.
+    De knop heet voor een schermlezer "Uitleg bij" en de kop van de kaart, zodat elke knop een eigen naam heeft.
+  - **De koppen van de kaarten** noemen de club zonder "van", zoals "Wissels sc Heerenveen"; de namen van de tabellen houden "van".
+  - **Een fout kiezen** terwijl het voorbeeld openstaat, toont eerst het formulier.
+  - **Zonder JavaScript** is er geen schakelaar en geen voorbeeld; de balk, "Uitleg", opslaan en de knoppen werken.

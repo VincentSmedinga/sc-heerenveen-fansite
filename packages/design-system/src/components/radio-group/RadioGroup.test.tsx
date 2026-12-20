@@ -187,3 +187,20 @@ describe('radio-group.css', () => {
     expect(css).toMatch(/\.hf-radio-group-hint \{[^}]*grid-column: 2;/u)
   })
 })
+
+describe('RadioGroup with a description of its own', () => {
+  it('is described by that text and by its hint', () => {
+    const { container } = render(
+      <RadioGroup
+        aria-describedby="elders"
+        hint="Uitleg"
+        id="keuze"
+        legend="Keuze"
+        name="keuze"
+        options={[{ label: 'Ja', value: 'ja' }]}
+      />,
+    )
+
+    expect(container.querySelector('fieldset')?.getAttribute('aria-describedby')).toBe('elders keuze-hint')
+  })
+})

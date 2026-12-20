@@ -14,6 +14,8 @@ export type FormProps = ComponentPropsWithoutRef<'form'> & {
   inline?: boolean
 }
 
+export type FormRowProps = ComponentPropsWithoutRef<'div'>
+
 /**
  * The buttons of a form that has more than one: columns of the same width with space between
  * them, as many as fit, so each button is a large target on a phone. It only works inside a
@@ -25,6 +27,16 @@ const Buttons = ({ className, ...props }: FormButtonsProps) => (
 
 // The name in React's developer tools and in the code examples in Storybook.
 Buttons.displayName = 'Form.Buttons'
+
+/**
+ * Short fields of one subject side by side, as long as they fit, such as the source, the status
+ * and the score of a report. What does not fit goes to the next line.
+ */
+const Row = ({ className, ...props }: FormRowProps) => (
+  <div className={classNames('hf-form-row', className)} {...props} />
+)
+
+Row.displayName = 'Form.Row'
 
 /**
  * The button that sends a form with something beside it, such as a link to another way in. They
@@ -51,3 +63,4 @@ export const Form = ({ className, inline = false, noValidate = true, ...props }:
 
 Form.Actions = Actions
 Form.Buttons = Buttons
+Form.Row = Row

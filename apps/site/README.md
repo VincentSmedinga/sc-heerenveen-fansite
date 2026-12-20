@@ -365,7 +365,7 @@ Een wedstrijd met een verslag toont altijd het verslag, ook de geplande wedstrij
 Een doelpunt van een tegenstander zonder opstelling heeft alleen de naam van zijn scorer: het staat in de kop, in het Verloop en op de balk, met die naam zonder link (`scorerName`, #1934).
 De kleur van de tegenstander (`opponentColour`, uit `clubColourOf` in `@fansite/db/club-colours`: de keuze van de redactie, anders de lijst) vult zijn rondjes op het veld, bij zijn naam en bij de wisselspelers (#1677).
 `MatchPageView` (`src/MatchPageView.tsx`) zet die onderdelen op de pagina, uit die gegevens en uit niets anders.
-Het voorbeeld naast het formulier van het verslag (`ReportPreview`, `src/beheer/report-preview.ts`) maakt die gegevens uit de waarden van het formulier en gebruikt datzelfde onderdeel, met `preview` aan.
+Het voorbeeld bij het formulier van het verslag (`ReportPreview`, `src/beheer/report-preview.ts`) maakt die gegevens uit de waarden van het formulier en gebruikt datzelfde onderdeel, met `preview` aan.
 In de lijst is de regel met de twee clubs en de uitslag de link naar die pagina (`Match` met `reportHref`); er is geen aparte regel meer met "Het verslag", "Voorbeschouwing" of "Live".
 Een schermlezer hoort waar de link heen gaat aan het einde van zijn naam: "verslag", "voorbeschouwing" of "live verslag" (`Match` met `preview` en `live`, de sleutels uit `getLiveReports`).
 Ook de lijst met wedstrijden op de pagina van een club en de eerdere ontmoetingen op de pagina van een Voorbeschouwing linken zo, met de adressen uit `getMatchPages`.

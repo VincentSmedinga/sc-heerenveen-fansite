@@ -14,8 +14,8 @@ import {
   type Row,
 } from '#src/beheer/report-fields'
 
-import { ReportFormProvider } from './ReportForm'
-import { ReportWorkspace } from './ReportPreview'
+import { ReportErrorSummary, ReportFormProvider } from './ReportForm'
+import { ReportViewSwitch, ReportWorkspace } from './ReportPreview'
 
 afterEach(() => {
   // Vitest has no globals here, so Testing Library doesn't clean up by itself.
@@ -69,24 +69,26 @@ const provider = (withPreview = true, match: ReportPreviewMatch = preview) => (
     initial={initial}
     title="Dit is nog niet af"
   >
+    <ReportViewSwitch />
     <ReportWorkspace />
   </ReportFormProvider>
 )
 
-const aside = () => document.querySelector('.hf-side-by-side-aside') as HTMLElement
-const main = () => document.querySelector('.hf-side-by-side-main') as HTMLElement
+const aside = () => document.querySelector('[aria-labelledby="voorbeeld-kop"]') as HTMLElement
+const main = () => document.querySelector('form')?.parentElement as HTMLElement
 const field = (name: string) => document.querySelector(`[name="${name}"]`) as HTMLInputElement
 const course = () => aside().textContent
 
 describe('the preview next to the form of a report', () => {
-  it('is a region with a name, titled "Voorbeeld — Zo ziet de pagina eruit", that a keyboard can reach', () => {
+  it('is a region with a name, titled "Voorbeeld — Zo ziet de pagina eruit", hidden until the switch says so', () => {
     render(provider())
 
     expect(
       within(aside()).getByRole('heading', { hidden: true, name: 'Voorbeeld — Zo ziet de pagina eruit' }),
     ).not.toBeNull()
     expect(aside().getAttribute('aria-labelledby')).toBe('voorbeeld-kop')
-    expect(aside().tabIndex).toBe(0)
+    expect(aside().hasAttribute('hidden')).toBe(true)
+    expect(main().hasAttribute('hidden')).toBe(false)
   })
 
   it('says Live and the stand so far for a match that is being played, as the page does', () => {
@@ -201,7 +203,7 @@ describe('the preview next to the form of a report', () => {
   })
 })
 
-describe('the tabs on a phone', () => {
+describe('the switch Formulier/Voorbeeld', () => {
   it('are two buttons, Formulier and Voorbeeld, in a group with a name, and Formulier is pressed first', () => {
     const { getByRole } = render(provider())
     const group = getByRole('group', { name: 'Formulier of voorbeeld' })
@@ -229,7 +231,7 @@ describe('the tabs on a phone', () => {
   })
 })
 
-describe('the tabs after an answer of the server', () => {
+describe('the switch after an answer of the server', () => {
   it('show the form again after a save with errors, so the focus can reach a field or the list of errors', async () => {
     const answered: ReportFormState = {
       ...initial,
@@ -252,6 +254,7 @@ describe('the tabs after an answer of the server', () => {
         initial={initial}
         title="Dit is nog niet af"
       >
+        <ReportViewSwitch />
         <ReportWorkspace />
       </ReportFormProvider>,
     )
@@ -277,15 +280,48 @@ describe('the page without a preview', () => {
 
     expect(html).toContain('name="doelpunt-wij-1-minuut"')
     expect(html).not.toContain('Voorbeeld')
-    expect(html).not.toContain('hf-side-by-side-tabs')
-    expect(html).not.toContain('hf-side-by-side-aside')
+    expect(html).not.toContain('hf-segmented-control')
+    expect(html).not.toContain('voorbeeld-kop')
   })
 
-  it('has no preview and no tabs for a screen that gives no match to preview', () => {
+  it('has no preview and no switch for a screen that gives no match to preview', () => {
     const { container } = render(provider(false))
 
-    expect(container.querySelector('.hf-side-by-side-aside')).toBeNull()
-    expect(container.querySelector('.hf-side-by-side-tabs')).toBeNull()
+    expect(container.querySelector('[aria-labelledby="voorbeeld-kop"]')).toBeNull()
+    expect(container.querySelector('.hf-segmented-control')).toBeNull()
     expect(field('doelpunt-wij-1-minuut')).not.toBeNull()
+  })
+})
+
+describe('a link of the list of errors while the preview is shown', () => {
+  it('shows the form again, so there is a field to go to', () => {
+    const wrong: ReportFormState = { ...initial, errors: { 'doelpunt-wij-1-minuut': 'Vul de minuut in.' } }
+    const { getByRole } = render(
+      <ReportFormProvider
+        action={() => Promise.resolve(wrong)}
+        choices={{
+          home: true,
+          matchHref: '/beheer/wedstrijden/7',
+          opponent: 'Testclub',
+          preview,
+          series: null,
+          showDelay: 'binnen vijf minuten',
+          squad,
+        }}
+        initial={wrong}
+        title="Dit is nog niet af"
+      >
+        <ReportErrorSummary />
+        <ReportViewSwitch />
+        <ReportWorkspace />
+      </ReportFormProvider>,
+    )
+
+    fireEvent.click(getByRole('button', { name: 'Voorbeeld' }))
+    expect(main().hasAttribute('hidden')).toBe(true)
+
+    fireEvent.click(getByRole('link', { name: 'Vul de minuut in.' }))
+
+    expect(main().hasAttribute('hidden')).toBe(false)
   })
 })

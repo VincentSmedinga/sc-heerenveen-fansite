@@ -52,6 +52,19 @@
    * The button of a form with something beside it, such as a link: on one line, in the middle
    * of each other, and what is beside the button goes under it where there is no room.
    */
+  .hf-form-row {
+    align-items: flex-start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hf-space-m) var(--hf-space-l);
+
+    > * {
+      margin: 0;
+      max-inline-size: 100%;
+      min-inline-size: 0;
+    }
+  }
+
   .hf-form-actions {
     align-items: center;
     display: flex;

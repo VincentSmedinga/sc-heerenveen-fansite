@@ -877,7 +877,9 @@ describe('checkReportForm for the formations', () => {
 
     expect(order.indexOf('formatie-wij')).toBeLessThan(order.indexOf('formatie-wij-eigen'))
     expect(order.indexOf('formatie-wij-eigen')).toBeLessThan(order.indexOf('speler-wij'))
-    expect(order.indexOf('formatie-zij')).toBeGreaterThan(order.indexOf('kaart-wij'))
+    // Both line-ups stand before the goals, ours first.
+    expect(order.indexOf('formatie-zij')).toBeGreaterThan(order.indexOf('speler-wij-1-rol'))
+    expect(order.indexOf('speler-zij')).toBeLessThan(order.indexOf('doelpunt-wij'))
   })
 })
 
@@ -1054,6 +1056,6 @@ describe('checkReportForm for the shoot-out', () => {
 
     expect(order.indexOf('serie-wij')).toBeGreaterThan(order.indexOf('strafschop-wij'))
     expect(order.indexOf('serie-wij-1-uitkomst')).toBeGreaterThan(order.indexOf('serie-wij-1-speler'))
-    expect(order.indexOf('serie-wij')).toBeLessThan(order.indexOf('speler-zij'))
+    expect(order.indexOf('serie-wij')).toBeGreaterThan(order.indexOf('strafschop-zij'))
   })
 })

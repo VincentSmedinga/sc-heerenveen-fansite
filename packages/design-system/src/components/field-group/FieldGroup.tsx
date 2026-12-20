@@ -3,7 +3,7 @@ import { Children, type ComponentPropsWithoutRef, type ReactNode, useId } from '
 import { classNames } from '../classNames'
 import { Text } from '../text/Text'
 
-export type FieldGroupProps = Omit<ComponentPropsWithoutRef<'fieldset'>, 'aria-describedby' | 'children'> & {
+export type FieldGroupProps = Omit<ComponentPropsWithoutRef<'fieldset'>, 'children'> & {
   /** The Fields of the group, two to four. Each has its own label. */
   children: ReactNode
   /**
@@ -30,7 +30,15 @@ export type FieldGroupProps = Omit<ComponentPropsWithoutRef<'fieldset'>, 'aria-d
  * they fit, and under each other where they do not. A screen reader reads the legend before the
  * label of each field, so the labels can be short. field-group.css gives it its look.
  */
-export const FieldGroup = ({ children, className, hint, legend, separator, ...props }: FieldGroupProps) => {
+export const FieldGroup = ({
+  'aria-describedby': own,
+  children,
+  className,
+  hint,
+  legend,
+  separator,
+  ...props
+}: FieldGroupProps) => {
   const hintId = useId()
   const fields = Children.toArray(children)
   const [first, second, ...rest] = fields
@@ -38,7 +46,7 @@ export const FieldGroup = ({ children, className, hint, legend, separator, ...pr
   return (
     <fieldset
       {...props}
-      aria-describedby={hint === undefined ? undefined : hintId}
+      aria-describedby={[own, hint === undefined ? undefined : hintId].filter(Boolean).join(' ') || undefined}
       className={classNames('hf-field-group', className)}
     >
       <legend>{legend}</legend>

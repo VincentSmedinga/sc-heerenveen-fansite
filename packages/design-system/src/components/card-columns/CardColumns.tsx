@@ -19,6 +19,11 @@ export type CardColumnsProps = ComponentPropsWithoutRef<'div'> & {
   equal?: boolean
   /** A card that gets the first column to itself, with the other cards beside it. */
   lead?: ReactNode
+  /**
+   * Two columns only where each has the room of a wide card, such as a card with a table to
+   * fill in. Narrower, the cards stand under each other.
+   */
+  wide?: boolean
 }
 
 /**
@@ -35,7 +40,16 @@ export type CardColumnsProps = ComponentPropsWithoutRef<'div'> & {
  * columns beside it, and under it in a narrow place.
  * card-columns.css gives it its look.
  */
-export const CardColumns = ({ children, className, columns = 2, compact, equal, lead, ...props }: CardColumnsProps) => {
+export const CardColumns = ({
+  children,
+  className,
+  columns = 2,
+  compact,
+  equal,
+  lead,
+  wide,
+  ...props
+}: CardColumnsProps) => {
   const grid = <div className="hf-card-columns-grid">{children}</div>
 
   return (
@@ -46,6 +60,7 @@ export const CardColumns = ({ children, className, columns = 2, compact, equal, 
         columns === 3 && 'hf-card-columns-three',
         compact && 'hf-card-columns-compact',
         equal && 'hf-card-columns-equal',
+        wide && 'hf-card-columns-wide',
         className,
       )}
     >

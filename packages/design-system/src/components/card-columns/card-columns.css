@@ -68,6 +68,16 @@
     align-items: stretch;
   }
 
+  /*
+   * Two wide cards, such as two tables to fill in, stand side by side only from the width at
+   * which each column holds a row of such a table on one line.
+   */
+  @container hf-card-columns (width < 60rem) {
+    .hf-card-columns-wide > .hf-card-columns-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   /* Three columns from 52rem, two from 28rem, as for two columns. */
   @container hf-card-columns (width >= 52rem) {
     .hf-card-columns-three > .hf-card-columns-grid,

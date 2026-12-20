@@ -3,6 +3,9 @@
 import {
   Button,
   Card,
+  CardColumns,
+  Contents,
+  Disclosure,
   ErrorSummary,
   Field,
   FieldGroup,
@@ -13,10 +16,13 @@ import {
   InputTable,
   type InputTableColumn,
   type InputTableRow,
+  JumpBar,
   Link,
   Notice,
+  Page,
   RadioGroup,
   Select,
+  Strong,
   Text,
 } from '@fansite/design-system'
 import { formationChoices } from '@fansite/shared/match-report'
@@ -31,6 +37,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
+import { flushSync } from 'react-dom'
 
 import { reportFormId } from '#src/beheer/form-ids'
 import {
@@ -82,7 +89,7 @@ import {
   squadOnRows,
   statusChoices,
 } from '#src/beheer/report-fields'
-import { errorOrder } from '#src/beheer/report-form'
+import { cardOrder, errorOrder } from '#src/beheer/report-form'
 import { type ChangedRow, changedRowOf, type ReportPreviewMatch } from '#src/beheer/report-preview'
 
 const summaryId = 'fouten'
@@ -96,9 +103,13 @@ const savedMoment = (savedAt: number) => `${savedDayFormat.format(savedAt)} om $
 const roleHintId = (side: Side) => `rol-hint-${side}`
 const outHintId = (side: Side) => `eruit-hint-${side}`
 
-/** The `id` of the list of names of the opponent, and of the hint that says it is there. */
+/** The `id` of the list of names of the opponent, and of the hints that say it is there. */
 const opponentNamesId = 'namen-tegenstander'
 const opponentNamesHintId = 'namen-tegenstander-hint'
+const goalNamesHintId = 'namen-tegenstander-doelpunt-hint'
+
+/** The `id` of an explanation behind "Uitleg", which its field is described by. */
+const explanationId = (field: string) => `uitleg-${field}`
 
 /** The `id` of the form, which the buttons in the toolbar name in their `form`. */
 const formId = reportFormId
@@ -147,6 +158,8 @@ export type ReportChoices = {
   squad: readonly ReportSquadPlayer[]
 }
 
+export type ReportView = 'formulier' | 'voorbeeld'
+
 type ReportFormContext = {
   /**
    * The values the page opened with, which is what the server has. The input the browser keeps
@@ -167,22 +180,48 @@ type ReportFormContext = {
   restore: (values: ReportValues) => void
   /** How often values were put in the form, so it is made anew with them. */
   restored: number
+  /** Shows the form or the preview (`ReportViewSwitch`). */
+  show: (view: ReportView) => void
   state: ReportFormState
   title: string
+  /** Which of the two is shown. An answer of the server shows the form again. */
+  view: ReportView
 }
 
 const ReportFormContext = createContext<ReportFormContext | undefined>(undefined)
 
 /** The list of the errors of the last save, which gets the focus when there are any. */
 export function ReportErrorSummary() {
-  const { choices, current, state, title } = useReportForm()
-  const summary = errorOrder(current, choices.home).flatMap((id) => {
+  const { show, title } = useReportForm()
+  const summary = useErrorList()
+
+  return (
+    <ErrorSummary
+      errors={summary}
+      id={summaryId}
+      level={2}
+      // A link of the list goes to a field, which is not there to go to while the preview is
+      // shown: the form comes back before the browser follows the link.
+      onClick={(event) => {
+        if (event.target instanceof HTMLAnchorElement) {
+          flushSync(() => show('formulier'))
+        }
+      }}
+      tabIndex={-1}
+      title={title}
+    />
+  )
+}
+
+/** The errors of the last save, in the order of the page. */
+function useErrorList() {
+  const { choices, current, state } = useReportForm()
+
+  return errorOrder(current, choices.home).flatMap((id) => {
     const message = state.errors[id]
 
     return message === undefined ? [] : [{ id, message }]
   })
-
-  return <ErrorSummary errors={summary} id={summaryId} level={2} tabIndex={-1} title={title} />
 }
 
 const draftNoticeId = 'bewaarde-invoer'
@@ -266,8 +305,10 @@ export function ReportDraftNotice({ savedAt }: { savedAt?: number | undefined })
 }
 
 /**
- * The cards of the form: the data of the report, and for each team the line-up and the bench,
- * the substitutions, the goals, the cards, the missed penalties and the shoot-out. The first
+ * The cards of the form, with the bar that jumps to their parts above it: the data of the
+ * report, and for both teams the line-up and the bench, the goals, the substitutions, the
+ * cards, the missed penalties and the shoot-out, our team first. The explanation of a card is
+ * behind "Uitleg" beside its heading, and the fields it explains are described by it. The first
  * button in the form is a hidden "Opslaan", so the Enter key in a field saves, and never
  * removes the first row. Every list is a table of fields, and every field and button of it
  * names the row it belongs to.
@@ -279,6 +320,7 @@ export function ReportDraftNotice({ savedAt }: { savedAt?: number | undefined })
 export function ReportFields() {
   const { baseline, choices, current, formAction, notice, onChange, restored, state } = useReportForm()
   const { errors, warnings } = state
+  const summary = useErrorList()
   // Whether the page is live in the browser: the server and a page without JavaScript say no.
   const live = useSyncExternalStore(
     () => () => undefined,
@@ -320,7 +362,7 @@ export function ReportFields() {
   ) => ({
     control: (
       <Input
-        aria-describedby={opponent && offered ? opponentNamesHintId : undefined}
+        aria-describedby={opponent && offered ? `${opponentNamesHintId} ${goalNamesHintId}` : undefined}
         autoComplete="off"
         // A player's name is no word for the browser to correct.
         {...(narrow ? {} : { autoCorrect: 'off', spellCheck: false })}
@@ -420,6 +462,8 @@ export function ReportFields() {
         columns={columns}
         empty={<Text>{emptyTexts[kind]}</Text>}
         moveLabels={{ down: 'Omlaag', up: 'Omhoog' }}
+        // A goal has six fields, so it needs more room to stand on one line.
+        oneLine={kind === 'doelpunt' ? 'long' : 'short'}
         removeLabel="Weghalen"
         rows={rows}
       />
@@ -433,12 +477,16 @@ export function ReportFields() {
       <Field
         error={errors[formationId(side)]}
         hideOptional
-        hint="Kies een van de gebruikelijke formaties, of Anders voor een eigen formatie. Een formatie mag ontbreken."
         id={formationId(side)}
         label={`Formatie van ${club(side)}`}
         required={false}
       >
-        <Select defaultValue={current.formatie[side].keuze} name={formationId(side)} width="natural">
+        <Select
+          aria-describedby={explanationId(formationId(side))}
+          defaultValue={current.formatie[side].keuze}
+          name={formationId(side)}
+          width="natural"
+        >
           <Select.Option value="">Geen formatie</Select.Option>
           {formationChoices.map((formation) => (
             <Select.Option key={formation} value={formation}>
@@ -461,12 +509,31 @@ export function ReportFields() {
       </Field>
     </>
   )
-  const card = (kind: RowKind, side: Side, hint: string, body: ReactNode) => (
-    <Card aria-labelledby={listId(kind, side)} key={listId(kind, side)}>
-      <Heading id={listId(kind, side)} level={2} tabIndex={-1}>
-        {listTitles[kind]} van {club(side)}
+  // The heading of a card with its explanation beside it.
+  const cardHead = (id: string, title: string, explanation: ReactNode) => (
+    <Page.Title>
+      <Heading id={id} level={2} tabIndex={-1}>
+        {title}
       </Heading>
-      <Text appearance="meta">{hint}</Text>
+      <Disclosure
+        appearance="plain"
+        summary={
+          <>
+            Uitleg
+            <Text as="span" className="hf-visually-hidden">
+              {' '}
+              bij {title}
+            </Text>
+          </>
+        }
+      >
+        {explanation}
+      </Disclosure>
+    </Page.Title>
+  )
+  const card = (kind: RowKind, side: Side, explanation: ReactNode, body: ReactNode) => (
+    <Card aria-labelledby={listId(kind, side)} key={listId(kind, side)}>
+      {cardHead(listId(kind, side), `${listTitles[kind]} ${club(side)}`, explanation)}
       {(warnings[listId(kind, side)] ?? []).map((warning) => (
         <Text key={warning}>
           <Text as="span" className="hf-visually-hidden">
@@ -478,7 +545,6 @@ export function ReportFields() {
       {errors[listId(kind, side)] === undefined ? null : (
         <Text className="hf-field-error">{`Fout: ${errors[listId(kind, side)]}`}</Text>
       )}
-      {kind === 'speler' ? formationFields(side) : null}
       {body}
     </Card>
   )
@@ -499,170 +565,15 @@ export function ReportFields() {
     // A substitute comes from the bench.
     const bench = players(side, false, true)
 
-    return [
-      card(
-        'speler',
-        side,
-        own
-          ? 'Kies een speler uit de selectie, of Andere speler als hij er niet in staat of de selectie heeft verlaten, en typ dan zijn naam. Een speler uit de selectie krijgt het rugnummer van de selectie. Het veld Rugnummer staat alleen bij Andere speler en bij een speler zonder nummer, en mag leeg blijven. Zet de spelers van de opstelling in deze volgorde: de keeper, dan elke rij van achter naar voren, en elke rij van links naar rechts gezien in de richting van de aanval. Die volgorde bepaalt waar een speler op het veld staat.'
-          : 'Schrijf de naam van de speler zoals de bron hem schrijft. Het rugnummer mag leeg blijven. Een kant die niet af is, mag leeg blijven. Zet de spelers van de opstelling in deze volgorde: de keeper, dan elke rij van achter naar voren, en elke rij van links naar rechts gezien in de richting van de aanval. Die volgorde bepaalt waar een speler op het veld staat.',
-        <>
-          {own ? (
-            <>
-              {/* Empty until the line-up was taken over, then it names the match. */}
-              <Notice>{state.takenFrom === undefined ? '' : `Opstelling overgenomen van ${state.takenFrom}.`}</Notice>
-              {choices.previousLineUp !== undefined && isEmptyLineUp(current) ? (
-                <Button appearance="soft" name="knop" type="submit" value={previousLineUpButtonValue}>
-                  Opstelling van de vorige wedstrijd overnemen
-                </Button>
-              ) : null}
-            </>
-          ) : null}
-          {!own ? (
-            <>
-              {/* Empty until the line-up was taken over, then it names the match. */}
-              <Notice>
-                {state.takenFromOpponent === undefined ? '' : `Opstelling overgenomen van ${state.takenFromOpponent}.`}
-              </Notice>
-              {choices.previousOpponentLineUp !== undefined && isEmptyLineUp(current, 'zij') ? (
-                <Button appearance="soft" name="knop" type="submit" value={previousOpponentLineUpButtonValue}>
-                  Opstelling van de vorige ontmoeting overnemen
-                </Button>
-              ) : null}
-            </>
-          ) : null}
-          {/* Empty until a player was moved, then it says where he stands now. */}
-          <Notice>{state.moved?.side === side ? state.moved.text : ''}</Notice>
-          {!own && offered ? (
-            <Text appearance="meta" id={opponentNamesHintId}>
-              Begin te typen voor een naam van {choices.opponent}, of schrijf zelf een naam. Dat geldt ook voor de naam
-              bij een doelpunt van deze club.
-            </Text>
-          ) : null}
-          <Text appearance="meta" id={roleHintId(side)}>
-            Een team heeft één aanvoerder. Zodra een speler Basis en aanvoerder heeft, staat die keuze niet meer bij de
-            anderen van {club(side)}.
-          </Text>
-          {table(
-            'speler',
-            side,
-            [
-              { hideOptional: true, name: 'Rugnummer', required: false, width: 'narrow' },
-              ...(own
-                ? [{ name: 'Speler' }, { hideOptional: true, name: 'Naam van de andere speler', required: false }]
-                : [{ name: 'Naam' }]),
-              { name: 'Rol', width: 'natural' as const },
-            ],
-            (row, number) => [
-              // A player of the squad with a number has no field: the list Speler shows his
-              // number, and the report gives him that one (issue 1996).
-              {
-                ...text('speler', side, number, 'rugnummer', row, true),
-                hidden: !showsShirtNumber(row, side, choices.squad),
-              },
-              ...(own
-                ? [
-                    choice(
-                      'speler',
-                      side,
-                      number,
-                      'keuze',
-                      row,
-                      <>
-                        <Select.Option value="">Kies een speler</Select.Option>
-                        {squadChoicesForRow(current, number - 1, choices.squad).map((player) => (
-                          <Select.Option key={player.id} value={String(player.id)}>
-                            {playerLabel(player)}
-                          </Select.Option>
-                        ))}
-                        <Select.Option value={otherPlayer}>Andere speler</Select.Option>
-                      </>,
-                    ),
-                    { ...text('speler', side, number, 'naam', row), hidden: row.keuze !== otherPlayer },
-                  ]
-                : [text('speler', side, number, 'naam', row, false, true)]),
-              choice(
-                'speler',
-                side,
-                number,
-                'rol',
-                row,
-                // Without JavaScript every role is there: the server refuses a second captain.
-                fixed(live ? roleChoicesForRow(current, side, number - 1) : roleChoices),
-                'natural',
-                roleHintId(side),
-              ),
-            ],
-          )}
-        </>,
-      ),
-      card(
-        'wissel',
-        side,
-        'Bij 45+1 vul je 45 in als minuut en 1 bij blessuretijd. Wie erin komt, zit op de bank: zet hem eerst bij Opstelling en bank met de rol Bank. Wie eruit gaat, staat op het veld.',
-        <>
-          {bench.length === 0 && current[side].wissel.length > 0 ? (
-            <Text>
-              Bij {club(side)} staat niemand met de rol Bank, dus de lijst Erin is leeg.{' '}
-              <Link href={`#${listId('speler', side)}`}>Zet eerst een speler op de bank</Link>, bij Opstelling en bank.
-            </Text>
-          ) : null}
-          <Text appearance="meta" id={outHintId(side)}>
-            {live
-              ? 'Erin: alleen spelers van de bank die niet al in een andere wissel erin komen. Eruit: alleen spelers die op dat moment op het veld staan.'
-              : 'Eruit: alle spelers staan in de lijst. Bij het opslaan controleert de site of de speler op het veld stond.'}
-          </Text>
-          {table('wissel', side, [...minutes, { line: 2, name: 'Erin' }, { line: 2, name: 'Eruit' }], (row, number) => {
-            // With JavaScript the list holds who is on the pitch at the moment of this row. The
-            // player the row has now stays, with a note, so nothing disappears quietly.
-            const squad = live ? squadOnRows(current, side, number - 1) : undefined
-            const leaving = squad === undefined ? mine : mine.filter((player) => squad.onPitch.has(player.value))
-            // Erin: who is on the bench, comes on nowhere else and was not sent off by then.
-            const entering = squad === undefined ? bench : bench.filter((player) => squad.bench.has(player.value))
-            const benched = mine.find((player) => player.value === row.erin)
-            const chosen = mine.find((player) => player.value === row.eruit)
-
-            return [
-              ...clock('wissel', side, number, row),
-              choice(
-                'wissel',
-                side,
-                number,
-                'erin',
-                row,
-                playerOptions(
-                  entering,
-                  row.erin,
-                  benched === undefined ? undefined : `${benched.label} (zit dan niet op de bank)`,
-                  bench.length === 0 ? 'Niemand op de bank' : undefined,
-                ),
-                'default',
-                outHintId(side),
-              ),
-              choice(
-                'wissel',
-                side,
-                number,
-                'eruit',
-                row,
-                playerOptions(
-                  leaving,
-                  row.eruit,
-                  chosen === undefined ? undefined : `${chosen.label} (staat dan niet op het veld)`,
-                ),
-                'default',
-                outHintId(side),
-              ),
-            ]
-          })}
-        </>,
-      ),
-      card(
+    return {
+      doelpunt: card(
         'doelpunt',
         side,
-        own
-          ? 'Het team dat het doelpunt krijgt. Een eigen doelpunt van de tegenstander kies je bij de speler van de tegenstander. Staat de scorer niet in de lijst, schrijf dan zijn naam.'
-          : 'Het team dat het doelpunt krijgt. Een eigen doelpunt van sc Heerenveen kies je bij de speler van sc Heerenveen. Staat de scorer niet in de lijst, schrijf dan zijn naam.',
+        <Text appearance="meta">
+          {own
+            ? 'Het team dat het doelpunt krijgt. Een eigen doelpunt van de tegenstander kies je bij de speler van de tegenstander. Staat de scorer niet in de lijst, schrijf dan zijn naam.'
+            : 'Het team dat het doelpunt krijgt. Een eigen doelpunt van sc Heerenveen kies je bij de speler van sc Heerenveen. Staat de scorer niet in de lijst, schrijf dan zijn naam.'}
+        </Text>,
         table(
           'doelpunt',
           side,
@@ -715,10 +626,12 @@ export function ReportFields() {
           },
         ),
       ),
-      card(
+      kaart: card(
         'kaart',
         side,
-        'Een tweede gele kaart is een geel-rode kaart. Die komt na precies één gele kaart van dezelfde speler.',
+        <Text appearance="meta">
+          Een tweede gele kaart is een geel-rode kaart. Die komt na precies één gele kaart van dezelfde speler.
+        </Text>,
         table(
           'kaart',
           side,
@@ -730,10 +643,172 @@ export function ReportFields() {
           ],
         ),
       ),
-      card(
+      // Only a match with a result of the shoot-out has the list, or a report that already
+      // holds kicks, so they can be taken away. The other match says where to fill it in.
+      serie: seriesShown ? (
+        card(
+          'serie',
+          side,
+          <Text appearance="meta">{`${seriesHint(own)} De eerste rij is ronde 1.`}</Text>,
+          table(
+            'serie',
+            side,
+            [
+              { hideOptional: true, name: 'Speler', required: own || current.tegenstander === 'ja' },
+              { name: 'Uitkomst', width: 'natural' },
+            ],
+            (row, number) => [
+              choice(
+                'serie',
+                side,
+                number,
+                'speler',
+                row,
+                playerOptions(
+                  mine,
+                  '',
+                  undefined,
+                  own || current.tegenstander === 'ja' ? 'Kies een speler' : 'Onbekende speler',
+                ),
+              ),
+              choice('serie', side, number, 'uitkomst', row, kickOutcomes, 'natural'),
+            ],
+          ),
+        )
+      ) : own ? (
+        <Card aria-labelledby="serie-uitleg" key="serie-uitleg">
+          <Heading id="serie-uitleg" level={2} tabIndex={-1}>
+            {listTitles.serie}
+          </Heading>
+          <Text>
+            Deze wedstrijd heeft geen uitslag van een strafschoppenserie.{' '}
+            <Link href={choices.matchHref}>Vul die uitslag in bij de wedstrijd</Link>, dan kun je hier de schoten
+            invullen.
+          </Text>
+        </Card>
+      ) : null,
+      speler: card(
+        'speler',
+        side,
+        <>
+          <Text appearance="meta">
+            {own
+              ? 'Kies een speler uit de selectie, of Andere speler als hij er niet in staat of de selectie heeft verlaten, en typ dan zijn naam. Een speler uit de selectie krijgt het rugnummer van de selectie. Het veld Rugnummer staat alleen bij Andere speler en bij een speler zonder nummer, en mag leeg blijven.'
+              : 'Schrijf de naam van de speler zoals de bron hem schrijft. Het rugnummer mag leeg blijven. Een kant die niet af is, mag leeg blijven.'}
+          </Text>
+          <Text appearance="meta" id={explanationId(formationId(side))}>
+            <Strong>Formatie:</Strong> Kies een van de gebruikelijke formaties, of Anders voor een eigen formatie. Een
+            formatie mag ontbreken.
+          </Text>
+          <Text appearance="meta" id={roleHintId(side)}>
+            Een team heeft één aanvoerder. Zodra een speler Basis en aanvoerder heeft, staat die keuze niet meer bij de
+            anderen van {club(side)}.
+          </Text>
+          {!own && offered ? (
+            <Text appearance="meta" id={goalNamesHintId}>
+              Dat geldt ook voor de naam bij een doelpunt van deze club.
+            </Text>
+          ) : null}
+        </>,
+        <>
+          {formationFields(side)}
+          <Text appearance="meta">
+            De volgorde is de plek op het veld: eerst de keeper, dan van achter naar voren, per rij van links naar
+            rechts, gezien in de richting van de aanval.
+          </Text>
+          {own ? (
+            <>
+              {/* Empty until the line-up was taken over, then it names the match. */}
+              <Notice>{state.takenFrom === undefined ? '' : `Opstelling overgenomen van ${state.takenFrom}.`}</Notice>
+              {choices.previousLineUp !== undefined && isEmptyLineUp(current) ? (
+                <Button appearance="soft" name="knop" type="submit" value={previousLineUpButtonValue}>
+                  Opstelling van de vorige wedstrijd overnemen
+                </Button>
+              ) : null}
+            </>
+          ) : null}
+          {!own ? (
+            <>
+              {/* Empty until the line-up was taken over, then it names the match. */}
+              <Notice>
+                {state.takenFromOpponent === undefined ? '' : `Opstelling overgenomen van ${state.takenFromOpponent}.`}
+              </Notice>
+              {choices.previousOpponentLineUp !== undefined && isEmptyLineUp(current, 'zij') ? (
+                <Button appearance="soft" name="knop" type="submit" value={previousOpponentLineUpButtonValue}>
+                  Opstelling van de vorige ontmoeting overnemen
+                </Button>
+              ) : null}
+            </>
+          ) : null}
+          {/* Empty until a player was moved, then it says where he stands now. */}
+          <Notice>{state.moved?.side === side ? state.moved.text : ''}</Notice>
+          {!own && offered ? (
+            <Text appearance="meta" id={opponentNamesHintId}>
+              Begin te typen voor een naam van {choices.opponent}, of schrijf zelf een naam.
+            </Text>
+          ) : null}
+          {table(
+            'speler',
+            side,
+            [
+              // Ours only have a number and a name for "Andere speler": they share the place of
+              // the list Speler, without a column of their own.
+              { hideOptional: true, name: 'Rugnummer', required: false, shared: own, width: 'narrow' },
+              ...(own
+                ? [
+                    { name: 'Speler' },
+                    { hideOptional: true, name: 'Naam van de andere speler', required: false, shared: true },
+                  ]
+                : [{ name: 'Naam' }]),
+              { name: 'Rol', width: 'natural' as const },
+            ],
+            (row, number) => [
+              // A player of the squad with a number has no field: the list Speler shows his
+              // number, and the report gives him that one (issue 1996).
+              {
+                ...text('speler', side, number, 'rugnummer', row, true),
+                hidden: !showsShirtNumber(row, side, choices.squad),
+              },
+              ...(own
+                ? [
+                    choice(
+                      'speler',
+                      side,
+                      number,
+                      'keuze',
+                      row,
+                      <>
+                        <Select.Option value="">Kies een speler</Select.Option>
+                        {squadChoicesForRow(current, number - 1, choices.squad).map((player) => (
+                          <Select.Option key={player.id} value={String(player.id)}>
+                            {playerLabel(player)}
+                          </Select.Option>
+                        ))}
+                        <Select.Option value={otherPlayer}>Andere speler</Select.Option>
+                      </>,
+                    ),
+                    { ...text('speler', side, number, 'naam', row), hidden: row.keuze !== otherPlayer },
+                  ]
+                : [text('speler', side, number, 'naam', row, false, true)]),
+              choice(
+                'speler',
+                side,
+                number,
+                'rol',
+                row,
+                // Without JavaScript every role is there: the server refuses a second captain.
+                fixed(live ? roleChoicesForRow(current, side, number - 1) : roleChoices),
+                'natural',
+                roleHintId(side),
+              ),
+            ],
+          )}
+        </>,
+      ),
+      strafschop: card(
         'strafschop',
         side,
-        'Een strafschop die niet is gescoord. De speler is degene die hem nam.',
+        <Text appearance="meta">Een strafschop die niet is gescoord. De speler is degene die hem nam.</Text>,
         table(
           'strafschop',
           side,
@@ -745,145 +820,214 @@ export function ReportFields() {
           ],
         ),
       ),
-      // Only a match with a result of the shoot-out has the list, or a report that already
-      // holds kicks, so they can be taken away. The other match says where to fill it in.
-      ...(seriesShown
-        ? [
-            card(
-              'serie',
-              side,
-              `${seriesHint(own)} De eerste rij is ronde 1.`,
-              table(
-                'serie',
+      wissel: card(
+        'wissel',
+        side,
+        <>
+          <Text appearance="meta">
+            Bij 45+1 vul je 45 in als minuut en 1 bij blessuretijd. Wie erin komt, zit op de bank: zet hem eerst bij
+            Opstelling en bank met de rol Bank. Wie eruit gaat, staat op het veld.
+          </Text>
+          <Text appearance="meta" id={outHintId(side)}>
+            {live
+              ? 'Erin: alleen spelers van de bank die niet al in een andere wissel erin komen. Eruit: alleen spelers die op dat moment op het veld staan.'
+              : 'Eruit: alle spelers staan in de lijst. Bij het opslaan controleert de site of de speler op het veld stond.'}
+          </Text>
+        </>,
+        <>
+          {bench.length === 0 && current[side].wissel.length > 0 ? (
+            <Text>
+              Bij {club(side)} staat niemand met de rol Bank, dus de lijst Erin is leeg.{' '}
+              <Link href={`#${listId('speler', side)}`}>Zet eerst een speler op de bank</Link>, bij Opstelling en bank.
+            </Text>
+          ) : null}
+          {table('wissel', side, [...minutes, { line: 2, name: 'Erin' }, { line: 2, name: 'Eruit' }], (row, number) => {
+            // With JavaScript the list holds who is on the pitch at the moment of this row. The
+            // player the row has now stays, with a note, so nothing disappears quietly.
+            const squad = live ? squadOnRows(current, side, number - 1) : undefined
+            const leaving = squad === undefined ? mine : mine.filter((player) => squad.onPitch.has(player.value))
+            // Erin: who is on the bench, comes on nowhere else and was not sent off by then.
+            const entering = squad === undefined ? bench : bench.filter((player) => squad.bench.has(player.value))
+            const benched = mine.find((player) => player.value === row.erin)
+            const chosen = mine.find((player) => player.value === row.eruit)
+
+            return [
+              ...clock('wissel', side, number, row),
+              choice(
+                'wissel',
                 side,
-                [
-                  { hideOptional: true, name: 'Speler', required: own || current.tegenstander === 'ja' },
-                  { name: 'Uitkomst', width: 'natural' },
-                ],
-                (row, number) => [
-                  choice(
-                    'serie',
-                    side,
-                    number,
-                    'speler',
-                    row,
-                    playerOptions(
-                      mine,
-                      '',
-                      undefined,
-                      own || current.tegenstander === 'ja' ? 'Kies een speler' : 'Onbekende speler',
-                    ),
-                  ),
-                  choice('serie', side, number, 'uitkomst', row, kickOutcomes, 'natural'),
-                ],
+                number,
+                'erin',
+                row,
+                playerOptions(
+                  entering,
+                  row.erin,
+                  benched === undefined ? undefined : `${benched.label} (zit dan niet op de bank)`,
+                  bench.length === 0 ? 'Niemand op de bank' : undefined,
+                ),
+                'default',
+                outHintId(side),
               ),
-            ),
-          ]
-        : own
-          ? [
-              <Card aria-labelledby="serie-uitleg" key="serie-uitleg">
-                <Heading id="serie-uitleg" level={2} tabIndex={-1}>
-                  {listTitles.serie}
-                </Heading>
-                <Text>
-                  Deze wedstrijd heeft geen uitslag van een strafschoppenserie.{' '}
-                  <Link href={choices.matchHref}>Vul die uitslag in bij de wedstrijd</Link>, dan kun je hier de schoten
-                  invullen.
-                </Text>
-              </Card>,
+              choice(
+                'wissel',
+                side,
+                number,
+                'eruit',
+                row,
+                playerOptions(
+                  leaving,
+                  row.eruit,
+                  chosen === undefined ? undefined : `${chosen.label} (staat dan niet op het veld)`,
+                ),
+                'default',
+                outHintId(side),
+              ),
             ]
-          : []),
-    ]
+          })}
+        </>,
+      ),
+    }
   }
 
+  const ours = cardsOf('wij')
+  const theirs = cardsOf('zij')
+  // How many errors each part of the page has, for the bar that jumps to them.
+  const errorsIn = (...starts: string[]) =>
+    summary.filter((error) => starts.some((start) => error.id.startsWith(start))).length
+  const parts = [
+    { errors: errorsIn('bron', 'status', 'ruststand-', 'tegenstander'), href: '#gegevens-kop', label: 'Gegevens' },
+    { errors: errorsIn('formatie-', 'speler-'), href: `#${listId('speler', 'wij')}`, label: 'Opstellingen' },
+    { errors: errorsIn('doelpunt-'), href: `#${listId('doelpunt', 'wij')}`, label: 'Doelpunten' },
+    { errors: errorsIn('wissel-'), href: `#${listId('wissel', 'wij')}`, label: 'Wissels' },
+    { errors: errorsIn('kaart-'), href: `#${listId('kaart', 'wij')}`, label: 'Kaarten' },
+    { errors: errorsIn('strafschop-', 'serie-'), href: `#${listId('strafschop', 'wij')}`, label: 'Strafschoppen' },
+  ]
+
   return (
-    <Form
-      action={formAction}
-      // Safari offered the names in the contacts of the editor to a field of a name, also with
-      // `off` on the field itself, so the form says it too.
-      autoComplete="off"
-      id={formId}
-      key={`${state.version}-${restored}`}
-      onBlur={(event) => {
-        // Leaving a field keeps the input in the browser, so a save that fails costs nothing.
-        if (choices.matchId !== undefined) {
-          saveDraft(choices.matchId, readReportValues(new FormData(event.currentTarget)), baseline)
-        }
-      }}
-      onChange={(event) => onChange(event.currentTarget, event.target)}
-    >
-      {/* The first button decides what Enter does: it saves. It is not on the screen. */}
-      <Button aria-hidden="true" className="hf-visually-hidden" name="knop" tabIndex={-1} type="submit" value="opslaan">
-        Opslaan
-      </Button>
-      {offered ? <InputSuggestions id={opponentNamesId} suggestions={choices.opponentNames ?? []} /> : null}
-      {/* A player chosen in a place leaves his other place: a screen reader is told. */}
-      <Text className="hf-visually-hidden" role="status">
-        {notice}
-      </Text>
-      <Card aria-labelledby="gegevens-kop">
-        <Heading id="gegevens-kop" level={2}>
-          Gegevens
-        </Heading>
-        <Field
-          error={errors.bron}
-          hideOptional
-          hint="Schrijf de naam van wat je overtypt, zoals wedstrijdformulier of uitzending: nooit tekst van een verslag en geen hele tabellen van een site met statistieken."
-          id="bron"
-          label="Bron"
-          required={false}
+    <>
+      <JumpBar items={parts} label="Onderdelen van het verslag" />
+      <Form
+        action={formAction}
+        // Safari offered the names in the contacts of the editor to a field of a name, also
+        // with `off` on the field itself, so the form says it too.
+        autoComplete="off"
+        id={formId}
+        key={`${state.version}-${restored}`}
+        onBlur={(event) => {
+          // Leaving a field keeps the input in the browser, so a save that fails costs nothing.
+          if (choices.matchId !== undefined) {
+            saveDraft(choices.matchId, readReportValues(new FormData(event.currentTarget)), baseline)
+          }
+        }}
+        onChange={(event) => onChange(event.currentTarget, event.target)}
+      >
+        {/* The first button decides what Enter does: it saves. It is not on the screen. */}
+        <Button
+          aria-hidden="true"
+          className="hf-visually-hidden"
+          name="knop"
+          tabIndex={-1}
+          type="submit"
+          value="opslaan"
         >
-          <Input autoComplete="off" defaultValue={current.bron} name="bron" />
-        </Field>
-        <Field
-          error={errors.status}
-          hint="Klaar kan alleen als de regels geen fout vinden. Anders blijft het verslag bezig."
-          id="status"
-          label="Status"
-        >
-          <Select defaultValue={current.status} name="status" width="natural">
-            {fixed(statusChoices)}
-          </Select>
-        </Field>
-        <FieldGroup
-          hint="Voor allebei de teams of voor geen van beide. De stand na de eerste helft van de reguliere speeltijd; zonder ruststand volgt hij uit de doelpunten van een afgerond verslag."
-          legend="Ruststand"
-          separator="-"
-        >
-          {(choices.home ? sides : [...sides].reverse()).map((side) => (
-            <Field
-              error={errors[halfTimeId(side)]}
-              hideOptional
-              id={halfTimeId(side)}
-              key={side}
-              label={club(side)}
-              required={false}
-            >
+          Opslaan
+        </Button>
+        {offered ? <InputSuggestions id={opponentNamesId} suggestions={choices.opponentNames ?? []} /> : null}
+        {/* A player chosen in a place leaves his other place: a screen reader is told. */}
+        <Text className="hf-visually-hidden" role="status">
+          {notice}
+        </Text>
+        <Card aria-labelledby="gegevens-kop">
+          {cardHead(
+            'gegevens-kop',
+            'Gegevens',
+            <>
+              <Text appearance="meta" id={explanationId('bron')}>
+                <Strong>Bron:</Strong> Schrijf de naam van wat je overtypt, zoals wedstrijdformulier of uitzending:
+                nooit tekst van een verslag en geen hele tabellen van een site met statistieken.
+              </Text>
+              <Text appearance="meta" id={explanationId('status')}>
+                <Strong>Status:</Strong> Klaar kan alleen als de regels geen fout vinden. Anders blijft het verslag
+                bezig.
+              </Text>
+              <Text appearance="meta" id={explanationId('ruststand')}>
+                <Strong>Ruststand:</Strong> Voor allebei de teams of voor geen van beide. De stand na de eerste helft
+                van de reguliere speeltijd; zonder ruststand volgt hij uit de doelpunten van een afgerond verslag.
+              </Text>
+              <Text appearance="meta" id={explanationId('tegenstander')}>
+                <Strong>Is de kant van de tegenstander ook af?</Strong> Dan telt alles van {choices.opponent} mee: elf
+                spelers, de bank en wie scoorde.
+              </Text>
+            </>,
+          )}
+          <Form.Row>
+            <Field error={errors.bron} hideOptional id="bron" label="Bron" required={false}>
               <Input
+                aria-describedby={explanationId('bron')}
                 autoComplete="off"
-                defaultValue={current.ruststand[side]}
-                inputMode="numeric"
-                name={halfTimeId(side)}
-                width="narrow"
+                defaultValue={current.bron}
+                name="bron"
               />
             </Field>
-          ))}
-        </FieldGroup>
-        <RadioGroup
-          error={errors.tegenstander}
-          hint={`Dan telt alles van ${choices.opponent} mee: elf spelers, de bank en wie scoorde.`}
-          id="tegenstander"
-          legend="Is de kant van de tegenstander ook af?"
-          name="tegenstander"
-          options={[
-            { label: 'Nee', value: 'nee' },
-            { label: 'Ja', value: 'ja' },
-          ]}
-          value={current.tegenstander}
-        />
-      </Card>
-      {sides.flatMap((side) => cardsOf(side))}
-    </Form>
+            <Field error={errors.status} id="status" label="Status">
+              <Select
+                aria-describedby={explanationId('status')}
+                defaultValue={current.status}
+                name="status"
+                width="natural"
+              >
+                {fixed(statusChoices)}
+              </Select>
+            </Field>
+            <FieldGroup aria-describedby={explanationId('ruststand')} legend="Ruststand" separator="-">
+              {(choices.home ? sides : [...sides].reverse()).map((side) => (
+                <Field
+                  error={errors[halfTimeId(side)]}
+                  hideOptional
+                  id={halfTimeId(side)}
+                  key={side}
+                  label={club(side)}
+                  required={false}
+                >
+                  <Input
+                    autoComplete="off"
+                    defaultValue={current.ruststand[side]}
+                    inputMode="numeric"
+                    name={halfTimeId(side)}
+                    width="narrow"
+                  />
+                </Field>
+              ))}
+            </FieldGroup>
+            <RadioGroup
+              aria-describedby={explanationId('tegenstander')}
+              error={errors.tegenstander}
+              id="tegenstander"
+              legend="Is de kant van de tegenstander ook af?"
+              name="tegenstander"
+              options={[
+                { label: 'Nee', value: 'nee' },
+                { label: 'Ja', value: 'ja' },
+              ]}
+              value={current.tegenstander}
+            />
+          </Form.Row>
+        </Card>
+        {cardOrder.map((kind) => {
+          // The two teams side by side where there is room, ours first. The goals stay under
+          // each other: a row of them has six fields.
+          const pair = [ours[kind], theirs[kind]]
+
+          return kind === 'doelpunt' || pair[1] === null ? (
+            <Contents key={kind}>{pair}</Contents>
+          ) : (
+            <CardColumns key={kind} wide>
+              {pair}
+            </CardColumns>
+          )
+        })}
+      </Form>
+    </>
   )
 }
 
@@ -940,6 +1084,11 @@ export function ReportFormShell({
   title: string
 }) {
   const [restored, setRestored] = useState(0)
+  const [chosen, setChosen] = useState<{ state: ReportFormState; view: ReportView }>()
+  // What the server answers (a save with errors, a row added or removed) shows the form again,
+  // in the same render: the focus goes to a field or to the list of errors, and a part that is
+  // not shown cannot take it.
+  const view = chosen?.state === state ? chosen.view : 'formulier'
   const [baseline] = useState(state.values)
   const [live, setLive] = useState<{
     changed: ChangedRow | undefined
@@ -1031,9 +1180,11 @@ export function ReportFormShell({
           setRestored((count) => count + 1)
         },
         restored,
+        show: (next) => setChosen({ state, view: next }),
         // The headline of the errors is the one of the page as it opens, the plain one after.
         state,
         title: state.version === 0 ? title : 'Er is iets mis',
+        view,
       }}
     >
       {children}

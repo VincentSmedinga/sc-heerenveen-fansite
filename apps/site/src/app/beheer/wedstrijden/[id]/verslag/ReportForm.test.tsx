@@ -57,6 +57,13 @@ const show = (players: readonly ReportSquadPlayer[] = squad) =>
     </ReportFormProvider>,
   )
 
+/** What a screen reader hears as the description of a field: every text it is described by. */
+const describedBy = (field: Element | null) =>
+  (field?.getAttribute('aria-describedby') ?? '')
+    .split(' ')
+    .map((id) => document.getElementById(id)?.textContent ?? '')
+    .join(' ')
+
 const select = (id: string) => document.getElementById(id) as HTMLSelectElement
 const optionsOf = (id: string) => [...select(id).options].map((option) => option.value)
 const choose = (id: string, value: string) => fireEvent.change(select(id), { target: { value } })
@@ -101,9 +108,8 @@ describe('the names of the opponent in the form of a report (#1542)', () => {
         option.getAttribute('value'),
       ),
     ).toEqual(['Jan Jansen', 'Piet Bakker'])
-    expect(document.getElementById(field?.getAttribute('aria-describedby') ?? '')?.textContent).toContain(
-      'Begin te typen voor een naam van Testclub',
-    )
+    expect(describedBy(field)).toContain('Begin te typen voor een naam van Testclub')
+    expect(describedBy(field)).toContain('Dat geldt ook voor de naam bij een doelpunt van deze club.')
     expect(document.querySelector('input[name="speler-wij-1-rugnummer"]')?.hasAttribute('list')).toBe(false)
   })
 
@@ -660,11 +666,12 @@ describe('the shoot-out in the form of a report', () => {
     withSeries({ against: 3, for: 4 })
 
     expect(headings().filter((heading) => heading?.startsWith('Strafschoppenserie'))).toEqual([
-      'Strafschoppenserie van sc Heerenveen',
-      'Strafschoppenserie van Testclub',
+      'Strafschoppenserie sc Heerenveen',
+      'Strafschoppenserie Testclub',
     ])
-    expect(headings().indexOf('Strafschoppenserie van sc Heerenveen')).toBe(
-      headings().indexOf('Gemiste strafschoppen van sc Heerenveen') + 1,
+    // The kicks of both teams stand after the missed penalties of both.
+    expect(headings().indexOf('Strafschoppenserie sc Heerenveen')).toBe(
+      headings().indexOf('Gemiste strafschoppen Testclub') + 1,
     )
     expect(document.body.textContent).toContain('moet de uitslag van de serie geven: 4–3')
     expect(document.querySelector('button[value="serie-wij-toevoegen"]')?.textContent).toContain('Schot toevoegen')
@@ -751,7 +758,7 @@ describe('the shoot-out in the form of a report', () => {
       },
     )
 
-    expect(document.getElementById('serie-wij')?.parentElement?.textContent).toContain('geven 1 raak')
+    expect(document.getElementById('serie-wij')?.closest('.hf-card')?.textContent).toContain('geven 1 raak')
     expect(document.getElementById('serie-wij-1-speler-error')?.textContent ?? document.body.textContent).toContain(
       'schiet twee keer',
     )
@@ -1435,5 +1442,100 @@ describe('the button for the line-up of the previous match in the form of a repo
     openWith(empty)
 
     expect(document.getElementById('bewaarde-invoer')?.textContent).toContain('bewaarde invoer')
+  })
+})
+
+describe('the report form on one page (#2218)', () => {
+  const answered: ReportFormState = {
+    errors: {
+      'doelpunt-wij': 'Er staan meer doelpunten dan de uitslag.',
+      'speler-wij-1-rol': 'Speler 1: kies een rol.',
+      'speler-zij-1-naam': 'Speler 1: vul de naam in.',
+      status: 'Kies een status.',
+    },
+    values: { ...values, zij: { ...emptySide(), speler: [emptyRow('speler')] } },
+    version: 0,
+    warnings: {},
+  }
+  const showErrors = () =>
+    render(
+      <ReportFormProvider
+        action={() => Promise.resolve(answered)}
+        choices={{
+          home: true,
+          matchHref: '/beheer/wedstrijden/7',
+          opponent: 'Testclub',
+          series: null,
+          showDelay: 'binnen vijf minuten',
+          squad,
+        }}
+        initial={answered}
+        title="Dit is nog niet af"
+      >
+        <ReportFields />
+      </ReportFormProvider>,
+    )
+
+  it('has a bar with a link to each part, with the number of errors of the part', () => {
+    showErrors()
+
+    const links = [...screen.getByRole('navigation', { name: 'Onderdelen van het verslag' }).querySelectorAll('a')]
+
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Gegevens (1 fout)', '#gegevens-kop'],
+      ['Opstellingen (2 fouten)', '#speler-wij'],
+      ['Doelpunten (1 fout)', '#doelpunt-wij'],
+      ['Wissels', '#wissel-wij'],
+      ['Kaarten', '#kaart-wij'],
+      ['Strafschoppen', '#strafschop-wij'],
+    ])
+
+    // Every link of the bar goes to a heading that can take the focus.
+    for (const link of links) {
+      const target = document.getElementById(link.getAttribute('href')!.slice(1))
+
+      expect(target?.getAttribute('tabindex') ?? target?.tagName).toBeDefined()
+      expect(target).not.toBeNull()
+    }
+  })
+
+  it('has the explanation of each card behind "Uitleg", named after the card', () => {
+    show()
+
+    const summaries = [...document.querySelectorAll('summary')].map((summary) => summary.textContent)
+
+    expect(summaries).toContain('Uitleg bij Gegevens')
+    expect(summaries).toContain('Uitleg bij Wissels Testclub')
+    expect(document.querySelectorAll('details').length).toBe(summaries.length)
+  })
+
+  it.each([
+    ['bron', 'Schrijf de naam van wat je overtypt'],
+    ['status', 'Klaar kan alleen als de regels geen fout vinden'],
+    ['tegenstander', 'elf spelers, de bank en wie scoorde'],
+    ['formatie-wij', 'Kies een van de gebruikelijke formaties'],
+    ['speler-wij-1-rol', 'Een team heeft één aanvoerder'],
+  ])('describes the field %s with its explanation behind "Uitleg"', (id, words) => {
+    show()
+
+    const field = document.getElementById(id)!
+    const described = field.getAttribute('type') === 'radio' ? field.closest('fieldset') : field
+
+    expect(describedBy(described)).toContain(words)
+  })
+
+  it('describes the score at half-time with its explanation', () => {
+    show()
+
+    expect(describedBy(document.getElementById('ruststand-wij')!.closest('fieldset'))).toContain(
+      'Voor allebei de teams of voor geen van beide',
+    )
+  })
+
+  it('says once, with every line-up, that the order is the place on the pitch', () => {
+    show()
+
+    expect(document.body.textContent?.match(/De volgorde is de plek op het veld:/gu)).toHaveLength(2)
+    expect(document.body.textContent).not.toContain('Zet de spelers van de opstelling in deze volgorde')
   })
 })

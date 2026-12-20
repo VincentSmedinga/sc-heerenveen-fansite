@@ -190,17 +190,17 @@ describe('the report screen', () => {
     expect(headings(html, 1)).toEqual(['Verslag: sc Heerenveen - N.E.C.'])
     expect(headings(html, 2)).toEqual([
       'Gegevens',
-      'Opstelling en bank van sc Heerenveen',
-      'Wissels van sc Heerenveen',
-      'Doelpunten van sc Heerenveen',
-      'Kaarten van sc Heerenveen',
-      'Gemiste strafschoppen van sc Heerenveen',
+      'Opstelling en bank sc Heerenveen',
+      'Opstelling en bank N.E.C.',
+      'Doelpunten sc Heerenveen',
+      'Doelpunten N.E.C.',
+      'Wissels sc Heerenveen',
+      'Wissels N.E.C.',
+      'Kaarten sc Heerenveen',
+      'Kaarten N.E.C.',
+      'Gemiste strafschoppen sc Heerenveen',
+      'Gemiste strafschoppen N.E.C.',
       'Strafschoppenserie',
-      'Opstelling en bank van N.E.C.',
-      'Wissels van N.E.C.',
-      'Doelpunten van N.E.C.',
-      'Kaarten van N.E.C.',
-      'Gemiste strafschoppen van N.E.C.',
       'Opslaan',
       'Tekst plakken',
     ])
@@ -477,7 +477,7 @@ describe('the report screen of a match decided on penalties', () => {
     const html = await page(matchId)
 
     expect(headings(html, 2)).toEqual(
-      expect.arrayContaining(['Strafschoppenserie van sc Heerenveen', 'Strafschoppenserie van N.E.C.']),
+      expect.arrayContaining(['Strafschoppenserie sc Heerenveen', 'Strafschoppenserie N.E.C.']),
     )
     expect(html).toContain('moet de uitslag van de serie geven: 4–3')
     expect(html).toContain('value="serie-wij-toevoegen"')

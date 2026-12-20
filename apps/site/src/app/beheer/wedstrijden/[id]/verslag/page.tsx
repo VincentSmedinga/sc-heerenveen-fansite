@@ -33,7 +33,7 @@ import { describeShowDelay } from '#src/matches'
 import { submitRemoveReport, submitReport } from './actions'
 import { RemoveReportForm } from './RemoveReportForm'
 import { ReportDraftNotice, ReportErrorSummary, ReportFormProvider, ReportSavePanel } from './ReportForm'
-import { ReportWorkspace } from './ReportPreview'
+import { ReportViewSwitch, ReportWorkspace } from './ReportPreview'
 
 // Render on each request: the report changes with every entry and every import.
 export const dynamic = 'force-dynamic'
@@ -162,6 +162,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
             cancelHref={matchPath(match.id)}
             formId={reportFormId}
           />
+          <ReportViewSwitch />
         </Page.Toolbar>
         <Page.Cell area="main">
           <ReportErrorSummary />

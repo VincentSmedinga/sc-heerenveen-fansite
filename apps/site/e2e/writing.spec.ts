@@ -435,7 +435,7 @@ for (const [name, javaScriptEnabled] of [
       await expect(page.locator('summary', { hasText: 'Verslag weghalen' })).toHaveCount(0)
 
       // The source says in one sentence what belongs in it.
-      await expect(page.getByText('nooit tekst van een verslag', { exact: false })).toBeVisible()
+      await expect(page.getByLabel('Bron', { exact: true })).toHaveAccessibleDescription(/nooit tekst van een verslag/u)
       await page.getByLabel('Bron', { exact: true }).fill('wedstrijdformulier')
 
       // A player of the opponent: the button adds a row, with the focus on its first field.
