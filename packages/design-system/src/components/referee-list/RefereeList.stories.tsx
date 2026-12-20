@@ -68,7 +68,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'De lijst toont scheidsrechters die ons zelden meer dan een paar keer floten. Elke rij heeft de vlag, de naam met de jaren en het aantal wedstrijden, en een pijl die die wedstrijden opent. Kies deze lijst als er per naam maar één cijfer is; met meer cijfers past een tabel beter.',
+          'Een lijst van scheidsrechters met per naam de wedstrijden die erbij horen. Elke rij heeft de vlag, de naam met de jaren en het aantal wedstrijden, en een pijl die die wedstrijden opent. Kies deze lijst als er per naam maar één cijfer is; met meer cijfers past een tabel beter.',
       },
       page: ControlsDocsPage,
     },
