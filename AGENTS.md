@@ -48,7 +48,12 @@ The plugin is private; without it, _Without the plugin_ below holds.
   A change to an approved issue gets a line under it: "Aangevuld op verzoek van de projecteigenaar: …; goedgekeurd door de projecteigenaar op `<datum>`."
   The last paragraph of an issue starts with "Klaar als".
   The owner approves the specification, the pull request (by merging it, or by the standing approval below), and the result on acceptance before it goes live.
-- **Checks:** before a pull request, the ones in _De controles_ in `CONTRIBUTING.md`: `pnpm lint`, `pnpm typecheck` and the tests of the changed code.
+- **Checks:** those in _De controles_ in `CONTRIBUTING.md`, and no others locally:
+  no `pnpm lint` (only after a change to the rules or the configuration of ESLint, Stylelint or Prettier);
+  `pnpm typecheck` once, just before the first push, and again only after a fix in TypeScript;
+  for a change in `apps/site`, `pnpm --filter site test:rules` and `pnpm --filter site exec node ../../scripts/worktree-env.js run -- vitest run --changed origin/main` after the last commit, each once, and never all tests of the site;
+  for the other packages, the tests of the changed code;
+  after a fix, only the test files that failed and the tests of what the fix touches.
   CI runs the jobs listed there.
   Slow ones: _Heavy checks_ below, only when they test your own work.
 - **Review checklists:** _Checklist voor code en beveiliging_ in `CONTRIBUTING.md`, [`docs/toegankelijkheid.md`](docs/toegankelijkheid.md), and the checklist at the end of [`packages/design-system/src/docs/editorial.mdx`](packages/design-system/src/docs/editorial.mdx); and the rules in _Reviews_ below.
