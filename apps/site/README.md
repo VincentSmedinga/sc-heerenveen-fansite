@@ -25,6 +25,7 @@ Next.js leest alleen een `.env` in deze map, dus `next.config.ts` laadt de `.env
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | `pnpm --filter site dev`                   | De site met live herladen                                                                                              |
 | `pnpm --filter site build`                 | De build, als standalone map in `.next/standalone`                                                                     |
+| `pnpm --filter site test:rules`            | De tests die bestanden van het project lezen, na de laatste commit (zie _De controles_ in `CONTRIBUTING.md`)           |
 | `pnpm --filter site assemble <nieuwe map>` | Zet de standalone build en de statische bestanden in één map, zonder symbolische links                                 |
 | `pnpm --filter site smoke <map>`           | Start die map en controleert wat een bezoeker en een zoekmachine krijgen                                               |
 | `pnpm --filter site share-image`           | Maakt `public/share-image.png` opnieuw, de afbeelding bij het delen van links                                          |
