@@ -25,6 +25,7 @@ De workflow [`acceptance.yml`](../.github/workflows/acceptance.yml) doet bij elk
 4. Hij kopieert de map met rsync over SSH, op poort 26, naar de map van de app op de host.
    Daarna kopieert hij de storingspagina `storing.html` naar de documentroot (zie _De storingspagina_).
 5. Hij raakt `tmp/restart.txt` aan, zodat de host de app opnieuw start.
+   De twee kopieën van stap 4 en deze herstart probeert hij zo nodig nog eens (zie _Opnieuw proberen bij een haperende verbinding_).
 6. Hij vraagt <https://acc.sc.heerenveen.org/bronnen> op, tot een minuut lang.
    Hij faalt als de pagina niet met 200 antwoordt, geen echte bron toont (de link naar de site van de Leeuwarder Courant, `https://www.lc.nl`) of nog een testbron toont (Testkrant).
    Zo geeft een migratie die op de host mislukt, een rode run.
@@ -32,6 +33,22 @@ De workflow [`acceptance.yml`](../.github/workflows/acceptance.yml) doet bij elk
    Na een mislukte aanvraag wacht hij 5 seconden (`apps/site/scripts/check-sources.js`).
    Krijgt de runner de wachtpagina van de host tegen bots, dan controleert hij vanaf de host (zie _Een waarschuwing bij `/bronnen`_).
    _Een rode controle van `/bronnen`_ zegt wat een rode run toont.
+
+### Opnieuw proberen bij een haperende verbinding
+
+De runner van GitHub bereikt de host soms niet.
+Daarom krijgt elk van de drie stappen die iets op de host zetten hoogstens drie pogingen, met 60 seconden ertussen: _Copy the folder to the host_, _Copy the error page to the document root_ en _Restart the app_.
+Een poging om te verbinden stopt na 30 seconden (`ConnectTimeout=30`).
+Ook een andere fout van `rsync` of `ssh` leidt tot een nieuwe poging, want beide opdrachten mogen zonder schade twee keer draaien.
+
+Het log zegt na elke mislukte poging welke het was, bijvoorbeeld "Attempt 1 of 3 failed with exit code 255", en de run toont dat als waarschuwing.
+Mislukt de derde poging, dan is de stap rood en draaien de stappen erna niet.
+Start de run dan met de hand opnieuw met _Re-run failed jobs_.
+Valt een kopie halverwege uit en lukt geen enkele poging, dan staat er een mix van oude en nieuwe bestanden op de host tot een volgende deploy slaagt.
+
+De pogingen staan in `scripts/retry.sh`, dat ook `storybook.yml` gebruikt.
+De controles van de pagina's na de deploy proberen op hun eigen manier opnieuw.
+De workflows die met de hand gegevens importeren, proberen niet opnieuw.
 
 Op de server bouwen we niets.
 De map bevat de standalone build van Next.js met zijn eigen `node_modules`, zonder symbolische links.
