@@ -1104,8 +1104,12 @@ De stadions zelf komen uit een stap erna, `migrateStadiums`, die `prepareDatabas
   `homeClubId` is leeg als sc Heerenveen thuis speelde.
 - `fillStadiumsFromHomeGrounds(db)` geeft de gespeelde wedstrijden zonder stadion en zonder tekst het thuisveld van de thuisclub op de dag (#1293); `isOnNeutralGround` is de ene plek van de regel voor neutraal terrein bij het stadion, en `isNeutralMatch` de ene plek van de strengere regel voor het kenmerk `matches.neutral` (#1855).
   Wat het niet zeker weet, laat het staan en telt het per reden.
-- `linkMatchToStadium(db, matchId)` zet het stadion van één wedstrijd opnieuw uit zijn tekst; de import en het beheer roepen het aan na elke schrijfactie die de tekst, de dag of de thuisclub kan veranderen.
-  Hebben de redacteuren de gegevens van de wedstrijd ingevoerd (`facts_edited`) en wijkt het stadion af van wat de tekst geeft, dan blijft dat het stadion dat ze kozen (`hasChosenStadium`).
+- `linkMatchToStadium(db, matchId, before?)` zet het stadion van één wedstrijd opnieuw uit zijn tekst.
+  De import roept het aan na elke schrijfactie die de tekst, de dag of de thuisclub kan veranderen, en het beheer alleen als de redacteur het stadion verandert.
+  Met `before` (de tekst en thuis of uit van vóór de schrijfactie) haalt het de koppeling niet weg als die twee hetzelfde zijn gebleven.
+  Hebben de redacteuren de gegevens van de wedstrijd ingevoerd (`facts_edited`) en wijkt het stadion af van wat de tekst geeft, dan blijft het staan.
+- `hasStadiumBesideText(db, matchId)` zegt of het gekoppelde stadion een ander is dan wat de tekst, de dag en de thuisclub geven.
+  Het formulier van een wedstrijd laat zo'n stadion zien in "Stadion uit de lijst".
 - `stadiumOnTheDay` is een stuk SQL voor de `select` van een lijst wedstrijden (#1301): de laatste naam van het gekoppelde stadion die op de dag van de wedstrijd al begonnen was, of de tekst van de bron zonder stadion.
   `listClubMatches`, `listSeasonMatches` en `listSearchableMatches` geven hem als `stadium`, zodat elke pagina de naam van die dag toont.
   De schermen van het beheer lezen `matches.stadium` zelf, de tekst van de bron.

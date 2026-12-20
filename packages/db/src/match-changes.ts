@@ -297,7 +297,15 @@ export async function updateMatch(
   db: Pick<Database, 'delete' | 'insert' | 'select' | 'update'>,
   before: Pick<
     Match,
-    'goalsAgainst' | 'goalsFor' | 'halfTimeAgainst' | 'halfTimeFor' | 'id' | 'resultSetAt' | 'status'
+    | 'goalsAgainst'
+    | 'goalsFor'
+    | 'halfTimeAgainst'
+    | 'halfTimeFor'
+    | 'home'
+    | 'id'
+    | 'resultSetAt'
+    | 'stadium'
+    | 'status'
   >,
   proposal: Proposal,
   goalsChanged: boolean,
@@ -316,7 +324,7 @@ export async function updateMatch(
       resultSetAt: sameResult ? before.resultSetAt : match.status === 'played' ? now : null,
     })
     .where(eq(matches.id, before.id))
-  await linkMatchToStadium(db, before.id)
+  await linkMatchToStadium(db, before.id, before)
 
   if (goalsChanged) {
     await db.delete(matchGoals).where(eq(matchGoals.matchId, before.id))

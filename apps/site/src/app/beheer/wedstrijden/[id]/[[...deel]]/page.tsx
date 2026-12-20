@@ -174,7 +174,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
     notFound()
   }
 
-  const { differences, edit, goals, hasReport, held, match, pages, squad, stadiumChosen, stadiums } = found
+  const { differences, edit, goals, hasReport, held, match, pages, squad, stadiumBesideText, stadiums } = found
   const waiting = differences.length + held.length > 0
 
   if (part === 'wijzigingen' && !waiting) {
@@ -261,7 +261,9 @@ export default async function MatchPage({ params, searchParams }: Props) {
         timeOptional: match.dataSource === 'oude-fansite',
       }}
       initial={
-        hasReport ? { ...valuesOf(match, [], stadiumChosen), doelpunten: [] } : valuesOf(match, goals, stadiumChosen)
+        hasReport
+          ? { ...valuesOf(match, [], stadiumBesideText), doelpunten: [] }
+          : valuesOf(match, goals, stadiumBesideText)
       }
       key={`${match.id}-${edit?.editedAt.getTime() ?? 0}-${gedaan ?? ''}`}
     >

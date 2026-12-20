@@ -395,6 +395,10 @@ export function refreshSnapshot(edit: MatchEdit, match: Match, goals: MatchGoal[
 export async function removeEntry(db: Writer, edit: MatchEdit) {
   const before = JSON.parse(edit.beforeMatch) as MatchSnapshot
   const parts = markedParts(edit)
+  const [stored] = await db
+    .select({ home: matches.home, stadium: matches.stadium })
+    .from(matches)
+    .where(eq(matches.id, edit.matchId))
   const kickoff = {
     dateText: before.dateText,
     kickoffAt: before.kickoffAt === null ? null : new Date(before.kickoffAt),
@@ -453,7 +457,7 @@ export async function removeEntry(db: Writer, edit: MatchEdit) {
       .where(eq(matches.id, edit.matchId))
   }
   if (parts.includes('kickoff') || parts.includes('result') || parts.includes('facts')) {
-    await linkMatchToStadium(db, edit.matchId)
+    await linkMatchToStadium(db, edit.matchId, stored)
   }
   if (parts.includes('goals')) {
     await db.delete(matchGoals).where(eq(matchGoals.matchId, edit.matchId))

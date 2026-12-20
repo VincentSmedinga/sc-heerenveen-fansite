@@ -12,7 +12,7 @@ import { adminUsers, clubHomeGrounds, clubs, matchEdits, matches, stadiumNames, 
 import {
   fillStadiumsFromHomeGrounds,
   findStadium,
-  hasChosenStadium,
+  hasStadiumBesideText,
   isNeutralMatch,
   isOnNeutralGround,
   linkMatchesToStadiums,
@@ -381,32 +381,52 @@ describe('linkMatchToStadium and a stadium the editors chose', () => {
   })
 })
 
-describe('hasChosenStadium', () => {
-  it('is true only for a stadium that differs from the text, in a match whose facts the editors entered', async () => {
+describe('linkMatchToStadium with the text and side from before the write', () => {
+  async function linked(stadium: null | string) {
+    const home = await makeStadium(['Thuisveld', null])
+    const id = await played('Oefenstad', { matchDate: '2020-01-01', stadium })
+
+    await database.db.update(matches).set({ stadiumId: home }).where(eq(matches.id, id))
+
+    return { home, id }
+  }
+
+  it('keeps a link while the text and the side are the same, without a text and with an unknown one', async () => {
+    for (const stadium of [null, 'Onbekend Veld']) {
+      const { home, id } = await linked(stadium)
+
+      expect(await linkMatchToStadium(database.db, id, { home: false, stadium })).toBe(home)
+      expect(await stadiumOf(id)).toBe(home)
+    }
+  })
+
+  it('empties the link when the text or the side changed', async () => {
+    for (const before of [
+      { home: false, stadium: 'Oud Veld' },
+      { home: true, stadium: null },
+    ]) {
+      const { id } = await linked(null)
+
+      expect(await linkMatchToStadium(database.db, id, before)).toBeNull()
+      expect(await stadiumOf(id)).toBeNull()
+    }
+  })
+})
+
+describe('hasStadiumBesideText', () => {
+  it('is true for a linked stadium that the text does not give', async () => {
     const own = await makeStadium(['Oefenstadion', null])
     const other = await makeStadium(['Neutraal Veld', null])
     const id = await played('Oefenstad', { matchDate: '2020-01-01', stadium: 'Oefenstadion' })
-    const [user] = await database.db
-      .insert(adminUsers)
-      .values({ email: 'keuze@example.test', role: 'editor' })
-      .$returningId()
 
+    // A match without a stadium has none beside the text.
+    expect(await hasStadiumBesideText(database.db, id)).toBe(false)
     await database.db.update(matches).set({ stadiumId: other }).where(eq(matches.id, id))
-    expect(await hasChosenStadium(database.db, id)).toBe(false)
-    await database.db.insert(matchEdits).values({
-      beforeGoals: '[]',
-      beforeMatch: '{}',
-      editedAt: new Date(),
-      editedBy: user?.id ?? 0,
-      factsEdited: true,
-      matchId: id,
-    })
-    expect(await hasChosenStadium(database.db, id)).toBe(true)
+    expect(await hasStadiumBesideText(database.db, id)).toBe(true)
     await database.db.update(matches).set({ stadiumId: own }).where(eq(matches.id, id))
-    expect(await hasChosenStadium(database.db, id)).toBe(false)
-    // A match without a stadium has no choice.
-    await database.db.update(matches).set({ stadiumId: null }).where(eq(matches.id, id))
-    expect(await hasChosenStadium(database.db, id)).toBe(false)
+    expect(await hasStadiumBesideText(database.db, id)).toBe(false)
+    await database.db.update(matches).set({ stadium: null }).where(eq(matches.id, id))
+    expect(await hasStadiumBesideText(database.db, id)).toBe(true)
   })
 })
 

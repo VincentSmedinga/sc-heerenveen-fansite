@@ -312,8 +312,13 @@ export function encodePartProposal(
 
 /** Writes the part of a match as the proposal has it. */
 async function applyPart(db: Writer, matchId: number, proposal: PartProposal, now: Date) {
+  const [before] = await db
+    .select({ home: matches.home, stadium: matches.stadium })
+    .from(matches)
+    .where(eq(matches.id, matchId))
+
   await writePart(db, matchId, proposal, now)
-  await linkMatchToStadium(db, matchId)
+  await linkMatchToStadium(db, matchId, before)
 }
 
 /** Whether the match has a report, bezig or klaar. */
