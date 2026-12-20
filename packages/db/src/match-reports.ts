@@ -22,6 +22,7 @@ import type {
 
 import { clubColourOf } from './club-colours.ts'
 import { withSeasonNames } from './club-name-periods.ts'
+import { refereeNameColumns, withRefereeName } from './referees.ts'
 import {
   clubs,
   matchAppearances,
@@ -35,6 +36,7 @@ import {
   persons,
   players,
   playerSeasonStats,
+  referees,
   reportPlacesUnknown,
   statsCompetitions,
 } from './schema.ts'
@@ -373,15 +375,16 @@ export function listReportedMatches(db: ReportDatabase, season: string): Promise
  */
 export async function listScheduledMatches(db: ReportDatabase, season: string): Promise<ScheduledMatch[]> {
   const rows = await db
-    .select({ clubSlug: clubs.slug, match: matches })
+    .select({ clubSlug: clubs.slug, match: matches, ...refereeNameColumns })
     .from(matches)
     .innerJoin(clubs, eq(clubs.id, matches.clubId))
+    .leftJoin(referees, eq(referees.id, matches.refereeId))
     .leftJoin(matchReports, eq(matchReports.matchId, matches.id))
     .where(and(eq(matches.season, season), eq(matches.status, 'scheduled'), isNull(matchReports.matchId)))
     .orderBy(asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id))
   const named = await withSeasonNames(
     db,
-    rows.map((row) => ({ ...row.match, clubSlug: row.clubSlug })),
+    rows.map((row) => ({ ...withShownReferee(row), clubSlug: row.clubSlug })),
   )
 
   return named.map(({ clubSlug, ...match }) => ({ clubSlug, match }))
@@ -986,6 +989,11 @@ function reportedNameOf(
   }
 }
 
+/** The match of a public page, with the name of its referee from `referees` (#2241). */
+function withShownReferee({ match, ...parts }: Parameters<typeof withRefereeName>[0] & { match: Match }): Match {
+  return { ...match, referee: withRefereeName(parts).referee }
+}
+
 const surnameKey = (prefix: null | string, familyName: string) => `${prefix ?? ''} ${familyName}`.trim().toLowerCase()
 
 /** The other persons with the surname of this one, with a family name of their own. */
@@ -1124,15 +1132,16 @@ async function reportedMatchesOf(db: ReportDatabase, where: ReturnType<typeof an
 /** The matches that have a report, whichever its status, with the opponent's name and slug. */
 async function reportedMatchRows(db: ReportDatabase, where: ReturnType<typeof and>) {
   const rows = await db
-    .select({ clubSlug: clubs.slug, colourChoice: clubs.colourChoice, match: matches })
+    .select({ clubSlug: clubs.slug, colourChoice: clubs.colourChoice, match: matches, ...refereeNameColumns })
     .from(matches)
     .innerJoin(matchReports, eq(matchReports.matchId, matches.id))
     .innerJoin(clubs, eq(clubs.id, matches.clubId))
+    .leftJoin(referees, eq(referees.id, matches.refereeId))
     .where(and(or(eq(matches.status, 'played'), eq(matches.status, 'scheduled')), where))
     .orderBy(asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id))
   const named = await withSeasonNames(
     db,
-    rows.map((row) => ({ ...row.match, clubSlug: row.clubSlug })),
+    rows.map((row) => ({ ...withShownReferee(row), clubSlug: row.clubSlug })),
   )
 
   const colours = new Map(rows.map((row) => [row.match.id, clubColourOf(row.clubSlug, row.colourChoice)]))

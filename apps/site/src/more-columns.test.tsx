@@ -82,7 +82,7 @@ const cards = [
       known={3}
       played={3}
       referees={1}
-      rows={[{ ...figures, name: 'Fluiter Proef' }]}
+      rows={[{ ...figures, name: 'Fluiter Proef', sortName: 'Proef' }]}
       surface="soft"
     />,
   ],

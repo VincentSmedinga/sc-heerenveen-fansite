@@ -5,6 +5,7 @@ import type { TestDatabase } from './test-database.ts'
 
 import { withClubs } from './clubs.ts'
 import { listScorerMatchIds, listSearchableMatches } from './match-search.ts'
+import { linkMatchesToReferees } from './referees.ts'
 import { clubNamePeriods, matches, matchGoals, persons, personSlugs, players } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
 
@@ -107,15 +108,22 @@ describe('listSearchableMatches', () => {
     expect((await listSearchableMatches(database.db))[0]).toMatchObject({ opponent: 'Testdorp FC' })
   })
 
-  it('gives the referee without spaces at the edges, and null when we do not know him (#1227)', async () => {
-    await addMatch({ matchDate: '2001-09-01', referee: 'Proef Scheids' })
+  it('gives the name of the referee of the match, not the text of the source (#2241)', async () => {
+    await addMatch({ matchDate: '2001-09-01', referee: 'Proef Scheids (Sch)' })
     await addMatch({ matchDate: '2001-09-08', referee: '  Proef Scheids ', round: 'Wedstrijd 2' })
-    await addMatch({ matchDate: '2001-09-15', referee: '   ', round: 'Wedstrijd 3' })
-    await addMatch({ matchDate: '2001-09-22', referee: null, round: 'Wedstrijd 4' })
+    await addMatch({ matchDate: '2001-09-15', referee: null, round: 'Wedstrijd 3' })
+    await linkMatchesToReferees(database.db)
+    // A match with a text and no referee counts as one whose referee we don't know.
+    await addMatch({ matchDate: '2001-09-22', referee: 'Proef Scheids', round: 'Wedstrijd 4' })
 
     const found = await listSearchableMatches(database.db)
 
-    expect(found.map((match) => match.referee)).toEqual(['Proef Scheids', 'Proef Scheids', null, null])
+    expect(found.map(({ referee, refereeFamilyName }) => [referee, refereeFamilyName])).toEqual([
+      ['Proef Scheids', 'Scheids'],
+      ['Proef Scheids', 'Scheids'],
+      [null, null],
+      [null, null],
+    ])
   })
 })
 

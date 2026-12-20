@@ -33,6 +33,7 @@ function made(values: Partial<SearchableMatch>): SearchableMatch {
     penaltiesAgainst: null,
     penaltiesFor: null,
     referee: null,
+    refereeFamilyName: null,
     round: `Speelronde ${id}`,
     season: '2001/02',
     stadium: null,

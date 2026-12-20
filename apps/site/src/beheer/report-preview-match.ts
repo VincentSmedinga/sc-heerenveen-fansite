@@ -13,7 +13,8 @@ import type { ReportPreviewMatch } from './report-preview'
  * What the preview next to the form needs of the match, written out as the public page writes
  * it: the facts under the result, whether there was extra time, the score after 90 minutes and
  * the result of the shoot-out, and the quotes of forum members the match has. They come from
- * the match, not from the form.
+ * the match, not from the form. The one difference with the public page: the referee is the
+ * text of the source, which the admin keeps (#2241), not the name from `referees`.
  */
 export function previewMatchOf(
   match: Match,

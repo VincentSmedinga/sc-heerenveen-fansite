@@ -11,7 +11,15 @@ import { pointsOverSeasons } from './points'
 export type ListedReferee = RefereeRow & { years: string }
 
 /** One referee of the card Scheidsrechters: our matches under him and how they ended. */
-export type RefereeRow = { drawn: number; lost: number; name: string; played: number; won: number }
+export type RefereeRow = {
+  drawn: number
+  lost: number
+  name: string
+  played: number
+  /** The family name without its prefix, to put names in order. */
+  sortName: string
+  won: number
+}
 
 /** How many places the card shows for all seasons, with every name that shares the last one. */
 export const topRefereeCount = 5
@@ -22,9 +30,6 @@ export const topRefereeMinimum = 5
 /** The points per match of a referee: `pointsPerWin` for a win and 1 for a draw. */
 export const pointsPerMatchOf = ({ drawn, played, won }: RefereeRow, pointsPerWin: PointsPerWin = 3) =>
   (pointsPerWin * won + drawn) / played
-
-/** The last word of a name, by which referees with as many points and matches are ordered. */
-const lastName = (name: string) => name.split(/\s+/u).at(-1) ?? name
 
 /**
  * Every referee of all seasons with at least `topRefereeMinimum` matches, in the order of the
@@ -39,7 +44,7 @@ export function comparedRefereesOf(matches: readonly (PublicMatch & { season: st
   const compared = refereesOf(matches, choice, { top: Number.POSITIVE_INFINITY })
   const seasonsOfName = new Map(compared.rows.map(({ name }) => [name, [] as string[]]))
   const counted = playedMatchesOf(matches, choice).filter((match) => {
-    const seasons = seasonsOfName.get(match.referee?.trim() ?? '')
+    const seasons = seasonsOfName.get(match.referee ?? '')
 
     seasons?.push(match.season)
 
@@ -55,9 +60,9 @@ export function comparedRefereesOf(matches: readonly (PublicMatch & { season: st
 
 /**
  * What the card Scheidsrechters counts (#1214): our played matches of one choice of competition
- * by the referee the database has for them, as it has the name (two spellings of one name are
- * two referees), the one with the most points per match first (#1251), with as many the one
- * with the most matches, then by last name. `played`
+ * by referee (#2241), so every spelling of one referee counts together, as do two referees
+ * with the same full name. The one with the most points per match comes first (#1251), with as
+ * many the one with the most matches, then by family name without its prefix. `played`
  * is the number of played matches of the choice, `known` how many of them have a referee.
  * `referees` is the number of different names. With `top` only the referees with at least
  * `topRefereeMinimum` matches count, in `referees` too, and only the first `top` places are in
@@ -75,13 +80,20 @@ export function refereesOf(
   let known = 0
 
   for (const match of played) {
-    const name = match.referee?.trim() ?? ''
+    const name = match.referee
 
-    if (name === '') {
+    if (name === null) {
       continue
     }
 
-    const row = tallies.get(name) ?? { drawn: 0, lost: 0, name, played: 0, won: 0 }
+    const row = tallies.get(name) ?? {
+      drawn: 0,
+      lost: 0,
+      name,
+      played: 0,
+      sortName: match.refereeFamilyName ?? name,
+      won: 0,
+    }
     const result = resultOf(match)
 
     row.played += 1
@@ -98,7 +110,7 @@ export function refereesOf(
     (a, b) =>
       average(b) - average(a) ||
       b.played - a.played ||
-      lastName(a.name).localeCompare(lastName(b.name), 'nl') ||
+      a.sortName.localeCompare(b.sortName, 'nl') ||
       a.name.localeCompare(b.name, 'nl'),
   )
   const edgeRow = top === undefined ? undefined : sorted[top - 1]

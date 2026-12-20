@@ -33,6 +33,7 @@ const ours = (overrides: Partial<PublicMatch>): PublicMatch => ({
   penaltiesAgainst: null,
   penaltiesFor: null,
   referee: null,
+  refereeFamilyName: null,
   round: 'Speelronde 7',
   stadium: null,
   status: 'played',

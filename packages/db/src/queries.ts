@@ -8,6 +8,7 @@ import type { Database } from './client.ts'
 import type { Competition, MatchPageKind, PlayerPosition, StaffRole } from './schema.ts'
 
 import { listClubNamePeriods, nameOnDay, withSeasonNames } from './club-name-periods.ts'
+import { refereeNameColumns, withRefereeName } from './referees.ts'
 import {
   articles,
   clubNames,
@@ -30,6 +31,7 @@ import {
   persons,
   players,
   playerSeasonStats,
+  referees,
   sources,
   squadCompleteMarks,
   squadCompleteness,
@@ -1566,7 +1568,7 @@ async function matchesWithClub(db: Database, where: SQL | undefined) {
       opponentCountry: clubs.country,
       penaltiesAgainst: matches.penaltiesAgainst,
       penaltiesFor: matches.penaltiesFor,
-      referee: matches.referee,
+      ...refereeNameColumns,
       round: matches.round,
       season: matches.season,
       stadium: stadiumOnTheDay,
@@ -1574,10 +1576,11 @@ async function matchesWithClub(db: Database, where: SQL | undefined) {
     })
     .from(matches)
     .leftJoin(clubs, eq(clubs.id, matches.clubId))
+    .leftJoin(referees, eq(referees.id, matches.refereeId))
     .where(where)
     .orderBy(asc(matches.season), asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id))
 
-  const named = await withSeasonNames(db, rows)
+  const named = await withSeasonNames(db, rows.map(withRefereeName))
 
   return withMissedPenalties(db, await withGoals(db, named, where), where)
 }

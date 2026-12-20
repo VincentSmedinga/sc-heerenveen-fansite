@@ -6,6 +6,7 @@ import type { TestDatabase } from './test-database.ts'
 
 import { withClubs } from './clubs.ts'
 import { listSeasonMatches } from './queries.ts'
+import { linkMatchesToReferees } from './referees.ts'
 import { matchChanges, matches, matchGoals, matchLimits } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
 
@@ -346,6 +347,7 @@ describe('the spectators and the referee of a match', () => {
     await database.db
       .insert(matches)
       .values(await clubbed({ ...cupMatch, attendance: 21022, referee: 'Sander van der Eijk' }))
+    await linkMatchesToReferees(database.db)
 
     expect((await listSeasonMatches(database.db, '2026/27'))[0]).toMatchObject({
       attendance: 21022,
