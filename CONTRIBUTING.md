@@ -70,12 +70,17 @@ Er is hoogstens één databasemigratie tegelijk onderweg, ook over deze twee sam
    Moet je daarna eigen code aanpassen, doe dat dan in een aparte commit, niet in de merge-commit.
 4. Is de eerste samengevoegd, zet dan je eigen commits op `main`.
    De laatste head van de eerste vind je met `gh pr view <eerste> --json headRefOid`.
+   Haal die head eerst op:
+
+   ```sh
+   git fetch origin main refs/pull/<eerste>/head
+   ```
+
    De rebase laat merge-commits weg.
    Bekijk daarom eerst elke merge-commit uit `git log --merges <laatste head van de eerste>..HEAD` met `git show --remerge-diff <sha>`.
    Wat die toont, gaat verloren: zet het na de rebase terug in een eigen commit.
 
    ```sh
-   git fetch origin main refs/pull/<eerste>/head
    git rebase --onto origin/main <laatste head van de eerste>
    gh pr edit <jouw nummer> --base main
    git push --force-with-lease origin <jouw branch>
