@@ -108,6 +108,26 @@ describe('the link to the preview in a window of its own', () => {
     expect(link.getAttribute('target')).toBe('_blank')
   })
 
+  it('opens a window of its own on a plain click, and leaves the link to do it when that is blocked', () => {
+    const own = { focus: vi.fn() } as unknown as Window
+    const open = vi.spyOn(window, 'open').mockReturnValueOnce(own).mockReturnValueOnce(null)
+    const view = render(form())
+    const link = view.getByRole('link', { name: 'Voorbeeld in eigen venster (nieuw venster)' })
+
+    // `fireEvent` says false when the default, following the link, was prevented.
+    expect(fireEvent.click(link)).toBe(false)
+    expect(open).toHaveBeenCalledWith(
+      '/beheer/wedstrijden/7/verslag/voorbeeld',
+      'fansite-voorbeeld-7',
+      expect.stringContaining('popup'),
+    )
+    expect(own.focus).toHaveBeenCalled()
+    expect(fireEvent.click(link)).toBe(true)
+    expect(fireEvent.click(link, { metaKey: true })).toBe(true)
+    expect(open).toHaveBeenCalledTimes(2)
+    open.mockRestore()
+  })
+
   it('is not there without JavaScript', () => {
     expect(renderToStaticMarkup(form())).not.toContain('Voorbeeld in eigen venster')
   })

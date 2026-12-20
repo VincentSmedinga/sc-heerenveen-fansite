@@ -12188,8 +12188,9 @@
 - **Waarom:** zo zet je het voorbeeld naast het formulier zonder het formulier smaller te maken, en wordt er niets bewaard.
 - **Alternatieven:** het voorbeeld alleen achter de schakelaar (dan zie je nooit beide); de waarden via `localStorage` of de server (bewaart invoer of kost een verzoek per wijziging).
 - **Keuzes bij het bouwen** (20 december 2026):
-  - **De link** is een gewone link met `target="_blank"`, zonder `window.open`.
-    Een browser kan hem als tabblad openen, dat je naar een ander scherm sleept, maar een pop-upblokkade houdt hem niet tegen.
+  - **De link** is een echte link met `target="_blank"`.
+    Een gewone klik opent met `window.open` een los venster in plaats van een tabblad, en een tweede klik gaat naar datzelfde venster.
+    Houdt een pop-upblokkade dat tegen, of klik je met Ctrl, Cmd of Shift, dan doet de link zijn gewone werk.
   - **Een venster dat opent,** vraagt de open formulieren om hun waarden.
   - **Gaat een formulier dicht,** dan stuurt het mee wat de server had, zodat het venster zonder nieuw verzoek het opgeslagen verslag toont.
     Staat er nog een formulier van die wedstrijd open, dan volgt het venster dat weer.

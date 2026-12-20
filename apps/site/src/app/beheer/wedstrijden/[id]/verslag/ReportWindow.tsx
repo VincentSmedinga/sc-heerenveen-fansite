@@ -1,7 +1,7 @@
 'use client'
 
 import { Heading, Link, Page, Text } from '@fansite/design-system'
-import { useDeferredValue, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { type MouseEvent, useDeferredValue, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import type { ReportSquadPlayer, ReportValues } from '#src/beheer/report-fields'
 
@@ -13,7 +13,8 @@ import { useReportForm } from './ReportForm'
 
 /**
  * The link at the end of the toolbar to the preview in a window of its own, which follows the
- * form. Without JavaScript the link is not there, since nothing would follow.
+ * form. Without JavaScript the link is not there, since nothing would follow. A plain click
+ * opens a window rather than a tab; where the browser blocks that, the link itself opens.
  */
 export function ReportWindowLink({ href }: { href: string }) {
   const { choices } = useReportForm()
@@ -25,9 +26,25 @@ export function ReportWindowLink({ href }: { href: string }) {
 
   useReportWindowFeed()
 
+  const openWindow = (event: MouseEvent<HTMLAnchorElement>) => {
+    // A click with a modifier says where the reader wants the page.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return
+    }
+
+    // A second click goes to the window of this match that is open already.
+    // eslint-disable-next-line baseline-js/use-baseline -- where it fails, the link opens it
+    const opened = window.open(href, `fansite-voorbeeld-${choices.matchId}`, 'popup,width=960,height=900')
+
+    if (opened !== null) {
+      event.preventDefault()
+      opened.focus()
+    }
+  }
+
   return live && choices.preview !== undefined ? (
     <Text style={{ marginInlineStart: 'auto' }}>
-      <Link href={href} rel="noopener" target="_blank">
+      <Link href={href} onClick={openWindow} rel="noopener" target="_blank">
         Voorbeeld in eigen venster (nieuw venster)
       </Link>
     </Text>
