@@ -7805,3 +7805,11 @@
   Een verhaal van een fan is geen citaat van elders.
 - **Alternatieven:** `ForumQuote` met een optionele bron (dan kan een citaat zonder bron op de site, tegen principe 4).
 - **Later:** sinds 20 december 2026 mag `source` ontbreken, en dan is er geen `footer`: in Beheer staan schermnaam, wedstrijd en datum boven het verhaal (#2231).
+
+## De duim van een segmented control springt als de ruimte verandert
+
+- **Datum:** 20 december 2026
+- **Besluit:** bij een nieuwe keuze schuift de duim, en bij een nieuwe breedte van de plek springt hij (`data-jump`, #2231).
+- **Waarom:** na het versmallen schoof de duim van zijn oude plek, stak buiten het scherm en liet de pagina opzij schuiven.
+  Dat bleek bij drie opties op 320 pixels.
+- **Alternatieven:** `overflow: clip` op de groep (knipt de focusrand van de opties af).

@@ -158,6 +158,37 @@ describe('SegmentedControl', () => {
     expect(callbacks).toHaveLength(1)
   })
 
+  it('lets the thumb jump when the width of the place changes, and slide otherwise', () => {
+    let place = () => {}
+    let width = 600
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          place = callback
+        }
+
+        disconnect() {}
+
+        observe() {}
+      },
+    )
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => width)
+    render(<SegmentedControl label="Thema" onChange={vi.fn()} options={options} value="dark" />)
+    const group = screen.getByRole('group', { name: 'Thema' })
+
+    place()
+    expect(group.hasAttribute('data-jump')).toBe(false)
+
+    width = 320
+    place()
+    expect(group.hasAttribute('data-jump')).toBe(true)
+
+    place()
+    expect(group.hasAttribute('data-jump')).toBe(false)
+  })
+
   it('leaves the thumb out when the value is none of the options', () => {
     render(<SegmentedControl label="Thema" onChange={vi.fn()} options={options} value={'other' as 'light'} />)
 
