@@ -45,12 +45,12 @@ test('shows how each part of a played match went, and corrects it when the resul
 
     // Rust: one number right. Eind: the outcome right, with a number as well. Each says it in
     // words, with its points, and the match has the total.
-    const list = page.getByRole('region', { name: 'Per wedstrijd' })
+    const list = page.getByRole('list', { name: 'Per wedstrijd' })
 
     await expect(list.getByText('Eén getal goed')).toBeVisible()
     await expect(list.getByText('Uitslag goed')).toBeVisible()
     await expect(list.getByText('+17', { exact: true })).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Zo lees je het' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'Zo lees je het' })).toBeVisible()
     await checkPage(page)
 
     // A corrected score corrects the points at once: 3–1 against 2–2 gives nothing.
