@@ -109,6 +109,7 @@
   .hf-pitch-sketch-name {
     background-color: color-mix(in srgb, var(--hf-colour-background-pitch) 82%, transparent);
     border-radius: 0.25rem;
+    color: var(--hf-colour-text-default);
     font-size: 0.75em;
     font-weight: var(--hf-name-font-weight);
     inline-size: max-content;
