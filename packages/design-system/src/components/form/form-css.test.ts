@@ -14,6 +14,10 @@ describe('form.css', () => {
     expect(css).not.toMatch(/(^|\n)\s*\.hf-form \{[^}]*display: grid/)
   })
 
+  it('keeps a narrow form to the width of an address', () => {
+    expect(css).toMatch(/\.hf-form-narrow \{\s*max-inline-size: 24rem;/)
+  })
+
   it('puts the fields of an inline form on one line that breaks where there is no room', () => {
     const rule = css.match(/\.hf-form-inline \{([^}]*)\}/)?.[1] ?? ''
 

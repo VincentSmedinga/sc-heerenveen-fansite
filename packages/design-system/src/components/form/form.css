@@ -14,6 +14,11 @@
     max-inline-size: none;
   }
 
+  /* A form of short answers (Form `narrow`): the fields are no wider than an address needs. */
+  .hf-form-narrow {
+    max-inline-size: 24rem;
+  }
+
   /*
    * A form of cards, such as the match of the admin: the cards have no margin, so the form puts
    * the space of the page between them. A form of fields is as it was.

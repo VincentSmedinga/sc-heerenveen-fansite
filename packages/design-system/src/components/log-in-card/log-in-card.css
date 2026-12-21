@@ -1,0 +1,29 @@
+/*
+ * The card to log in. The card is a container, so the button follows the width of the card and
+ * not of the window: the same card stands in a narrow column and on a wide page.
+ * The Sand surface is the warm one of Card. Inside another card it has less padding, so it does
+ * not crowd the card around it; the extra space above it comes from the flow (flow.css).
+ */
+
+@layer hf.components {
+  .hf-log-in-card {
+    container: hf-log-in-card / inline-size;
+
+    /* The field is no wider than an address needs. */
+    .hf-field {
+      max-inline-size: 24rem;
+    }
+
+    @container hf-log-in-card (inline-size < 30rem) {
+      /* On a narrow place the button is as wide as the card, and the link goes under it. */
+      .hf-form-actions > button {
+        inline-size: 100%;
+      }
+    }
+  }
+
+  .hf-card .hf-log-in-card {
+    --hf-card-padding-block: var(--hf-space-m);
+    --hf-card-padding-inline: var(--hf-space-m);
+  }
+}

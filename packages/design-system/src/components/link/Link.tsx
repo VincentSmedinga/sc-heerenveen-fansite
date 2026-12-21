@@ -14,6 +14,7 @@ export const linkIcons = {
   'arrow-right': 'after',
   envelope: 'before',
   'external-link': 'after',
+  'person-plus': 'after',
 } as const
 
 export type LinkIcon = keyof typeof linkIcons
@@ -24,9 +25,9 @@ export type LinkProps = ComponentPropsWithoutRef<'a'> & {
   /**
    * An icon beside the text. `arrow-right` is for a link to more or to all of something,
    * `external-link` for a link that leaves the site or opens a new window, `arrow-left` for the
-   * way back and `envelope` for a link that opens a mail (`mailto:`). The link is named by its
-   * text alone: the icon is hidden from assistive technology. End the content of the link with
-   * text, so the icon can stay with its last word.
+   * way back, `person-plus` for the way to make an account and `envelope` for a link that opens
+   * a mail (`mailto:`). The link is named by its text alone: the icon is hidden from assistive
+   * technology. End the content of the link with text, so the icon can stay with its last word.
    */
   icon?: LinkIcon
 }

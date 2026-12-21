@@ -38,6 +38,7 @@ const labels: Record<IconName, string> = {
   house: 'Huis',
   link: 'Schakel',
   moon: 'Maan',
+  'person-plus': 'Persoon met plus',
   plus: 'Plus',
   save: 'Diskette',
   search: 'Vergrootglas',
