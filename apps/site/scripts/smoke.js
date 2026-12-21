@@ -2822,36 +2822,41 @@ await withEmptyDatabase((database) =>
     assert.equal(prediction.status, 200, '/fans/prognose must be there')
     assert.match(predictionHtml, /<h1[^>]*>Prognose<\/h1>/)
     assert.match(predictionHtml, /Voorspel de rust- en eindstand van de komende wedstrijden van sc Heerenveen\./)
-    // A card for each of the three matches to come, with an anchor of its own (#1907): the
-    // first with the way in in the card, the cup match with it behind the button Voorspellen,
-    // and the match without a kick-off without it.
+    // A visitor sees one full card, the first match to come, with the way in in the card and an
+    // anchor of its own (#1907, #2272): the cards of the other matches are for a supporter.
     assert.deepEqual(
       [...predictionHtml.matchAll(/<h2[^>]*id="wedstrijd-\d+"[^>]*>(.*?)<\/h2>/g)].map(([, heading]) =>
         heading.replaceAll(/<[^>]+>/g, ''),
       ),
-      ['Volgende wedstrijd: Proefstad SV', 'Daarna: SV Proefdorp', 'Daarna: Nepstad Rangers'],
+      ['Voorspel de volgende wedstrijd: Proefstad SV'],
     )
-    assert.match(predictionHtml, /<summary>Voorspellen<span class="hf-visually-hidden">, SV Proefdorp<\/span>/)
+    assert.doesNotMatch(predictionHtml, /<summary>Voorspellen/)
     // The words are in the payload of React too, so count them in the HTML: after a tag.
-    assert.equal(predictionHtml.match(/>Log in om te voorspellen\.</g)?.length, 2)
-    assert.match(predictionHtml, /Zodra de aftrap bekend is, kun je hier voorspellen\./)
+    assert.equal(predictionHtml.match(/>Log in om te voorspellen\.</g)?.length, 1)
     assert.doesNotMatch(predictionHtml, /id="e-mail"/, 'each way in must have ids of its own card')
 
-    // The cup match is the second to come with a kick-off, so its form is open too, and the
-    // card on its page links to its own card on the page of the game. Its page is read here,
+    // The cup match is the second to come with a kick-off, and the card on its page links to
+    // its own card on the page of the game, which a supporter sees. Its page is read here,
     // after the club got its grounds (`addProefdorpStadiums`), so no cache holds the club
     // without them.
     const cupAddress = /<a class="hf-match-link" href="(\/wedstrijden\/[^"]+-sv-proefdorp)">/.exec(
       await (await fetch(`${origin}/tegenstanders/sv-proefdorp`)).text(),
     )?.[1]
-    const cupAnchor = /<h2[^>]*id="(wedstrijd-\d+)"[^>]*>Daarna: SV Proefdorp<\/h2>/.exec(predictionHtml)?.[1]
 
-    assert.ok(cupAddress && cupAnchor, 'the cup match must have a page and a card of its own')
+    assert.ok(cupAddress, 'the cup match must have a page of its own')
     assert.match(
       await (await fetch(origin + cupAddress)).text(),
-      new RegExp(
-        `<a [^>]*href="/fans/prognose#${cupAnchor}"[^>]*>Voorspel als (?:<span class="hf-icon-word">eerst<span class="hf-icon-tail">e|eerste)`,
-      ),
+      /<a [^>]*href="\/fans\/prognose#wedstrijd-\d+"[^>]*>Voorspel als (?:<span class="hf-icon-word">eerst<span class="hf-icon-tail">e|eerste)/,
+    )
+    // A visitor has no list of predictions and no key to the outcomes.
+    assert.doesNotMatch(predictionHtml, /Jouw voorspellingen|Je voorspellingen|Zo lees je het/)
+    // The page with the predictions is for a supporter: a visitor logs in and comes back.
+    const predictions = await fetch(`${origin}/fans/prognose/je-voorspellingen`, { redirect: 'manual' })
+
+    assert.equal(predictions.status, 307, '/fans/prognose/je-voorspellingen must ask a visitor to log in')
+    assert.match(
+      predictions.headers.get('location') ?? '',
+      /\/fans\/inloggen\?terug=%2Ffans%2Fprognose%2Fje-voorspellingen$/,
     )
     // Beside the game a visitor sees the figures and the rules, with the way to the page of the
     // rules, and has no list of predictions, no points and no ranking (#2269).

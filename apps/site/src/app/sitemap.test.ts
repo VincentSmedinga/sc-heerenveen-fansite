@@ -118,6 +118,7 @@ const notInSitemap: string[] = [
   '/fans/fjouwer/eerdere-wedstrijden',
   '/fans/fjouwer/stand',
   '/fans/prognose',
+  '/fans/prognose/je-voorspellingen',
   '/fans/prognose/stand',
   '/fans/uitblinker',
   '/fans/uitblinker/van-het-jaar',

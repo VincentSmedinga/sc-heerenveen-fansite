@@ -59,12 +59,16 @@
     text-align: center;
   }
 
-  /* One digit, big enough for a thumb: a square a little more than the height of a control. */
+  /*
+   * One digit, big enough for a thumb: a square a little more than the height of a control. The
+   * digit is small and light: the card is calm, and the field is what you tap, not what you
+   * read.
+   */
   .hf-score-grid-field.hf-score-grid-field {
     block-size: 3.5rem;
-    font-size: var(--hf-figure-large-font-size);
+    font-size: var(--hf-figure-font-size);
     font-variant-numeric: tabular-nums;
-    font-weight: var(--hf-figure-font-weight);
+    font-weight: var(--hf-body-font-weight);
     inline-size: 3.5rem;
     justify-self: center;
     padding-inline: 0;
@@ -72,9 +76,9 @@
   }
 
   .hf-score-grid-value {
-    font-size: var(--hf-figure-large-font-size);
+    font-size: var(--hf-figure-font-size);
     font-variant-numeric: tabular-nums;
-    font-weight: var(--hf-figure-font-weight);
+    font-weight: var(--hf-body-font-weight);
     justify-self: center;
   }
 

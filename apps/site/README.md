@@ -2158,8 +2158,11 @@ De pagina komt nooit in een cache.
 Fans, Prognose, Fjouwer, Uitblinker en Fantest hebben voor een bezoeker het formulier om in te loggen (`app/fans/inloggen/PageLogIn.tsx`, #1660), alleen waar je ook mee kunt doen.
 In de kaart van een spel staat het onder een lijn; op Fans en de Fantest is het een witte kaart met de kop "Inloggen".
 Het formulier is dat van de pagina Inloggen, met dezelfde actie (`LogInForm.tsx`, `actions.ts`), en na het inloggen kom je terug op de pagina waar het formulier stond.
-De Prognose heeft een kaart voor elk van de drie komende wedstrijden, dus een formulier per kaart: `idPrefix` geeft elk formulier de ids van zijn kaart, zoals `wedstrijd-12-e-mail`.
+De Prognose heeft een kaart voor elk van de drie komende wedstrijden, dus een formulier per kaart voor een fan; een bezoeker ziet alleen de eerste kaart.
+`idPrefix` geeft elk formulier de ids van zijn kaart, zoals `wedstrijd-12-e-mail`.
 Wat de spellen verder delen, staat in `src/fans/GameCards.tsx`: de wedstrijdregel, de kaart "Stand" met haar tabel, de kaart zonder wedstrijd, en voor de zijkolom `GameLayout.tsx` en de kaarten "Spelregels", "Vorige ronde", "Je punten" en "In cijfers".
+Wat een fan voorspelde, staat op `/fans/prognose/je-voorspellingen` (#2272): een blok per wedstrijd met een uitslag, met Rust en Eind als twee regels en de uitkomst van `outcomeOf` (`src/fans/prediction-words.ts`) als teken en woord (`PredictionOutcomes` in het designsysteem).
+De pagina toont dit seizoen en met `?alle=ja` alle seizoenen, en stuurt een bezoeker naar het inloggen.
 
 ### De Uitblinker
 
@@ -2238,7 +2241,7 @@ Er is geen overzichtspagina en de Fantest heeft geen spelregels.
 Een spel zonder punten of voorbeelden, zoals de Uitblinker, geeft `side` niet mee en heeft één kolom.
 De pagina's zijn openbaar, indexeerbaar en staan in de sitemap, maar niet in de balk met de spellen.
 De telling en het voorbeeld van de Prognose komen uit `pointsPerPart` en `predictionPoints`, via `src/fans/prediction-rules.ts`, zodat de pagina niet anders kan zeggen dan het spel.
-De link "Alle spelregels" naar de pagina van het spel staat onder het formulier, op de kaarten met de punten en de voorspellingen en onder de stand (`RulesLink` voor de Prognose).
+De link "Alle spelregels" naar de pagina van het spel staat op de kaart "Spelregels" in de zijkolom en onder de stand (`RulesLink` voor de Prognose).
 De adressen staan in `src/fans-paths.ts`.
 Een nieuw spel krijgt zijn eigen pagina onder `app/fans/<spel>/spelregels`, een regel in `src/pages.ts`, de lijsten van de tests van de pagina's en de rooktest.
 

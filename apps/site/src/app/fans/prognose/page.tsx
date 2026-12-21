@@ -9,20 +9,21 @@ import { predictionFigures } from '#src/fans/game-figures'
 import { GameStatisticsCard, SeasonPointsCard } from '#src/fans/GameCards'
 import { gameAreas, GameHead, GameSide } from '#src/fans/GameLayout'
 import { logInPaths } from '#src/fans/log-in'
-import { findPrediction, matchAnchor, predictionMatches } from '#src/fans/prediction'
-import { matchRanking, placeFigure, placeText, rankedMatches, rowOf, seasonRanking } from '#src/fans/prediction-ranking'
+import { findPrediction, matchAnchor, predictionMatches, predictionsListPath } from '#src/fans/prediction'
+import { matchRanking, placeText, rankedMatches, rowOf, seasonRanking } from '#src/fans/prediction-ranking'
 import { crowdFigures, scoredPredictions, totalsOf } from '#src/fans/prediction-results'
+import { outcomeBlockOf } from '#src/fans/prediction-words'
 import { currentSupporter } from '#src/fans/require-supporter'
 import { readPredictionCrowd } from '#src/PredictionCrowdCard'
 
-import { allPredictionsAddress, PointsCard, RulesCard, YourPredictionsCard } from './PointsCards'
+import { RulesCard } from './PointsCards'
 import { ClosedCard, NoMatchCard, OpenCard } from './PredictionCards'
 import { LastRound, roundPointsOf } from './SideCards'
 import { StandCard } from './StandCards'
 
-// The cards with the match and the points stand in the wide column, the cards beside the game
-// in the narrow one (`GameSide`); on a phone the narrow column comes last.
-const areas = gameAreas(['next', 'mine', 'points'])
+// The cards with the matches stand in the wide column, the cards beside the game in the narrow
+// one (`GameSide`); on a phone the narrow column comes last.
+const areas = gameAreas(['next'])
 
 // Render on each request: what is open, the deadline and the session are not known at build
 // time, and the page must never be cached or indexed.
@@ -31,25 +32,21 @@ export const dynamic = 'force-dynamic'
 export const generateMetadata = (): Metadata => ({ robots: { follow: false, index: false }, title: 'Prognose' })
 
 /**
- * The page of the game Prognose: the matches to come that can be predicted now, each with its
- * own card and its own form for a supporter who is logged in, and the way in for a visitor who
- * is not. From the kick-off the card shows the match as closed above them, and the next match
- * moves in. The page is the same for a visitor, so it names no personal data; the personal part
- * (the predictions) is read only with a session. A blocked account goes to the page that says
- * so.
+ * The page of the game Prognose: the matches to come that can be predicted now, each a full
+ * card with its own form for a supporter who is logged in, and the first match with the way in
+ * for a visitor who is not. From the kick-off the card shows the match as closed above them,
+ * and the next match moves in. The page is the same for a visitor, so it names no personal
+ * data; the personal part (the predictions) is read only with a session. What a supporter
+ * predicted and how it went is on its own page (#2272). A blocked account goes to the page
+ * that says so.
  */
-export default async function PredictionPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-}) {
+export default async function PredictionPage() {
   const supporter = await currentSupporter()
 
   if (supporter?.disabledAt !== null && supporter !== undefined) {
     redirect(logInPaths.blocked)
   }
 
-  const { alle } = await searchParams
   const now = new Date()
   const { db } = getDatabase()
   const { started, upcoming } = await predictionMatches(db, now)
@@ -57,18 +54,13 @@ export default async function PredictionPage({
   const savedOf = async (match: undefined | { id: number }) =>
     supporterId === undefined || match === undefined ? undefined : findPrediction(db, supporterId, match.id)
   const loggedIn = supporterId !== undefined
-  const remindByEmail = supporter?.remindByEmail ?? false
   const mine = supporterId === undefined ? [] : await scoredPredictions(db, supporterId, now)
-  // The card of the last match that has a result, with the points and how everybody did.
-  const lastPlayed = mine.find((item) => item.match.state === 'played')
-  // Your place at that match and in the ranking of its season, by the rules of the ranking.
-  const places =
-    lastPlayed === undefined || supporterId === undefined
-      ? undefined
-      : [
-          placeFigure(await matchRanking(lastPlayed.match.id), supporterId, 'bij deze wedstrijd'),
-          placeFigure(await seasonRanking(lastPlayed.match.season), supporterId, 'in de stand'),
-        ]
+  // The link to the page with the predictions is there once one of them has a result.
+  const allPredictions = mine.some((item) => outcomeBlockOf(item) !== undefined) ? (
+    <CardLink href={predictionsListPath}>Al je voorspellingen</CardLink>
+  ) : null
+  // A visitor sees the first match only, with the way in; a supporter sees all of them.
+  const shown = loggedIn ? upcoming : upcoming.slice(0, 1)
   const season = seasonOf(now)
   const ranking = await seasonRanking(season)
   // The last match with a result and predictions: the round of the card "Vorige ronde" and the
@@ -98,7 +90,7 @@ export default async function PredictionPage({
           <NoMatchCard heading="Volgende wedstrijd" id="geen-wedstrijd" />
         ) : (
           await Promise.all(
-            upcoming.map(async (match, index) => (
+            shown.map(async (match, index) => (
               <OpenCard
                 first={index === 0}
                 id={matchAnchor(match.id)}
@@ -106,19 +98,10 @@ export default async function PredictionPage({
                 loggedIn={loggedIn}
                 match={match}
                 now={now}
-                remindByEmail={remindByEmail}
                 saved={await savedOf(match)}
               />
             )),
           )
-        )}
-      </Page.Cell>
-      <Page.Cell area="mine">
-        {loggedIn ? <YourPredictionsCard all={alle === 'ja'} items={mine} now={now} /> : null}
-      </Page.Cell>
-      <Page.Cell area="points">
-        {lastPlayed === undefined ? null : (
-          <PointsCard item={lastPlayed} now={now} {...(places === undefined ? {} : { places })} />
         )}
       </Page.Cell>
       <GameSide
@@ -128,10 +111,10 @@ export default async function PredictionPage({
               <LastRound
                 crowd={crowd}
                 match={lastRound}
+                more={allPredictions}
                 ownPoints={roundRanking === undefined ? undefined : rowOf(roundRanking, supporterId)?.total}
                 ranking={roundRanking}
                 supporterId={supporterId}
-                {...(mine.length === 0 ? {} : { allHref: allPredictionsAddress })}
               />
             ),
           points: (
@@ -140,7 +123,7 @@ export default async function PredictionPage({
               place={ownRow === undefined ? undefined : placeText(ownRow.place)}
               points={ownRow?.total ?? totalsOf(mine).points}
             >
-              {mine.length === 0 ? null : <CardLink href={allPredictionsAddress}>Al je voorspellingen</CardLink>}
+              {allPredictions}
             </SeasonPointsCard>
           ),
           rules: <RulesCard />,

@@ -2,10 +2,9 @@
 
 import type { ScoreField } from '@fansite/design-system'
 
-import { Button, Disclosure, ErrorSummary, Form, Link, Notice, ScoreGrid, Text } from '@fansite/design-system'
+import { Button, ErrorSummary, Form, Notice, ScoreGrid } from '@fansite/design-system'
 import { useActionState, useEffect } from 'react'
 
-import { accountPath } from '#src/fans/account-form'
 import { ForScreenReaders } from '#src/fans/ForScreenReaders'
 import {
   closedMessage,
@@ -16,7 +15,6 @@ import {
   type PredictionValues,
   savedMessage,
 } from '#src/fans/prediction'
-import { RulesLink } from '#src/fans/RulesLink'
 
 import { savePredictionAction } from './actions'
 
@@ -28,25 +26,16 @@ import { savePredictionAction } from './actions'
 // has a form for each match to come, so the buttons name the opponent for a screen reader.
 export function PredictionForm({
   awayName,
-  behindButton = false,
   homeName,
   matchId,
   opponent,
-  remindByEmail,
   saved,
 }: {
   awayName: string
-  /**
-   * Puts the form behind the button Voorspellen, for the match under one that has begun.
-   * After a submit the answer must show, also without JavaScript, so the fold is open then.
-   */
-  behindButton?: boolean
   homeName: string
   matchId: number
   /** The club we play, which the buttons name for a screen reader. */
   opponent: string
-  /** Whether the supporter has the reminder by e-mail on. */
-  remindByEmail: boolean
   /** What the supporter predicted before, or nothing. */
   saved: PredictionValues | undefined
 }) {
@@ -80,49 +69,27 @@ export function PredictionForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
 
-  const answered = summary.length > 0 || state.saved !== undefined || state.failure !== undefined
-  const form = (
+  return (
     <>
       <ErrorSummary errors={summary} id={summaryId} level={3} tabIndex={-1} title="Er ontbreekt nog iets" />
       <Notice id={noticeId} tabIndex={-1}>
         {notice}
       </Notice>
-      {state.saved !== undefined && !remindByEmail ? (
-        <Text>
-          Een herinnering per e-mail? <Link href={`${accountPath}#herinnering`}>Instellen</Link>
-        </Text>
-      ) : null}
       <Form action={action}>
         <ScoreGrid
           awayName={awayName}
           defaultValues={state.values}
           errors={state.errors as Partial<Record<ScoreField, string>>}
+          hideLegend
           homeName={homeName}
           ids={ids}
           legend="Jouw voorspelling"
         />
-        <Text>Na 90 minuten plus blessuretijd, ook in de beker.</Text>
-        <RulesLink />
         <Button name={matchField} type="submit" value={matchId}>
           {hasPrediction ? 'Wijziging opslaan' : 'Voorspelling opslaan'}
           <ForScreenReaders>{`, ${opponent}`}</ForScreenReaders>
         </Button>
       </Form>
     </>
-  )
-
-  return behindButton ? (
-    <Disclosure
-      open={answered || undefined}
-      summary={
-        <>
-          Voorspellen<ForScreenReaders>{`, ${opponent}`}</ForScreenReaders>
-        </>
-      }
-    >
-      {form}
-    </Disclosure>
-  ) : (
-    form
   )
 }
