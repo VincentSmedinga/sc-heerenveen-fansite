@@ -88,12 +88,13 @@ test.describe('without JavaScript', () => {
       await give(page, ratingPlayers[1], 9)
       await page.getByRole('button', { name: 'Cijfers opslaan' }).click()
 
-      // After the save the supporter sees the own grades and the standing so far, not the form.
+      // After the save the supporter sees only the own grades, with no average before the
+      // window closes, not the form.
       await expect(page.getByRole('status').filter({ hasText: 'Je kunt ze wijzigen tot' })).toBeVisible()
       await expect(page.getByRole('table', { name: 'Jouw cijfers' })).toBeVisible()
       await expect(page.getByRole('columnheader', { name: 'Jij' })).toBeVisible()
-      await expect(page.getByRole('columnheader', { name: 'Gem' })).toBeVisible()
-      await expect(page.getByText('nog te weinig cijfers').first()).toBeVisible()
+      await expect(page.getByRole('columnheader', { name: 'Gem' })).toHaveCount(0)
+      await expect(page.getByText('nog te weinig cijfers')).toHaveCount(0)
       await expect(page.getByRole('radio')).toHaveCount(0)
       await expect(
         page.getByRole('table', { name: 'Jouw cijfers' }).getByRole('row', { name: /Keeper/ }),
