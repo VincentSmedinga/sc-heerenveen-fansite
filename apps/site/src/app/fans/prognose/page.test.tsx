@@ -102,6 +102,8 @@ describe('the cards beside Prognose', () => {
       'Stand',
       'Spelregels',
     ])
+    // Each card beside the game keeps the colour and the drawing of the game.
+    expect(html.match(/hf-card-game-prognose/gu)?.length).toBeGreaterThanOrEqual(4)
     // The season points and the place come from the ranking of the season.
     expect(html).toContain('165')
     expect(html).toContain('2e')
@@ -109,6 +111,10 @@ describe('the cards beside Prognose', () => {
     expect(html).toContain('sc Heerenveen 3–0 Fortuna Sittard')
     expect(html).toContain('2 fans hadden de eindstand precies goed.')
     expect(html).toContain('Jij kreeg +25 punten.')
+    // The best of the match, as a table.
+    expect(html).toContain('Beste voorspellers bij sc Heerenveen tegen Fortuna Sittard')
+    // Without predictions of their own there is no link to them.
+    expect(html).not.toContain('Al je ')
     // The column "Ronde" of the ranking has the points of the same round.
     expect(html).toContain('+30')
   })

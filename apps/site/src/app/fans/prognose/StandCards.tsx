@@ -39,6 +39,7 @@ export function StandCard({
 }) {
   return (
     <GameStandCard
+      game="prognose"
       href={standPath}
       rows={rankingRows({
         figures: (row) => [roundText(round.get(row.supporterId)), row.total],

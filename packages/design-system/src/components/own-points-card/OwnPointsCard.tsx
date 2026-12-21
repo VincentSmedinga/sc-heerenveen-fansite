@@ -1,6 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
-import { Card } from '../card/Card'
+import { Card, type CardGame } from '../card/Card'
 import { classNames } from '../classNames'
 
 export type OwnPointsCardProps = Omit<ComponentPropsWithoutRef<'section'>, 'aria-labelledby' | 'children'> & {
@@ -8,6 +8,8 @@ export type OwnPointsCardProps = Omit<ComponentPropsWithoutRef<'section'>, 'aria
   children?: ReactNode
   /** The figures: the points of the season first, large, then smaller ones like the place. */
   figures: readonly OwnPointsFigure[]
+  /** The game the card belongs to: its heading and drawing get the colour of the game. */
+  game?: CardGame
   /** The id of the heading. */
   id?: string
 }

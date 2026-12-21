@@ -251,44 +251,56 @@ describe('the result of a closed window', () => {
   })
 })
 
-describe('the card Eerdere winnaars', () => {
+describe('the card Uitblinkers', () => {
   const winners: SeasonWinner[] = [
     {
       average: 7.8,
+      clubSlug: 'sparta-rotterdam',
       goalsAgainst: 1,
       goalsFor: 3,
       home: true,
+      matchDate: '2026-11-21',
       matchId: 2,
       name: 'Dylan Vente',
       opponent: 'Sparta Rotterdam',
+      season: '2026/27',
     },
-    { average: 7.4, goalsAgainst: 2, goalsFor: 2, home: false, matchId: 1, name: 'Andries Noppert', opponent: 'Ajax' },
+    {
+      average: 7.4,
+      clubSlug: 'ajax',
+      goalsAgainst: 2,
+      goalsFor: 2,
+      home: false,
+      matchDate: '2026-11-14',
+      matchId: 1,
+      name: 'Andries Noppert',
+      opponent: 'Ajax',
+      season: '2026/27',
+    },
   ]
 
-  it('is a soft card with a name, an average and the match for each Uitblinker, and both links', () => {
+  it('is a soft card with the opponent, the name and the average of each Uitblinker in a table, and the link to the year', () => {
     const html = renderToStaticMarkup(<EarlierWinnersCard season="2026/27" winners={winners} />)
 
     expect(html).toContain('hf-card-soft')
-    expect(html).toMatch(/<h2[^>]*>Eerdere winnaars<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*>Uitblinkers<\/h2>/)
     expect(html).not.toContain('nog geen Uitblinker')
     expect(html).toContain('Dylan Vente')
     expect(html).toContain('7,8')
-    expect(html).toContain('Thuis tegen Sparta Rotterdam, 3–1')
-    expect(html).toContain('Uit tegen Ajax, 2–2')
-    expect(html).toContain('>Alle <span class="hf-icon-word">wedstrijde<span class="hf-icon-tail">n<svg')
+    expect(html).toContain('Sparta Rotterdam')
+    expect(html).toContain('Ajax')
+    expect(html).toContain('<abbr title="Gemiddeld cijfer">')
     expect(html).toContain(
       'href="/fans/uitblinker/van-het-jaar">Uitblinker van het <span class="hf-icon-word">jaa<span class="hf-icon-tail">r<svg',
     )
     expect(html.indexOf('Dylan Vente')).toBeLessThan(html.indexOf('Andries Noppert'))
   })
 
-  it('says that the season has no Uitblinker yet instead of the list, and keeps both links', () => {
+  it('says that the season has no Uitblinker yet instead of the list, and keeps the link', () => {
     const html = renderToStaticMarkup(<EarlierWinnersCard season="2026/27" winners={[]} />)
 
-    expect(html).toMatch(/<h2[^>]*>Eerdere winnaars<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*>Uitblinkers<\/h2>/)
     expect(html).toContain('Dit seizoen is er nog geen Uitblinker.')
-    expect(html).not.toContain('hf-winner-list')
-    expect(html).toContain('>Alle <span class="hf-icon-word">wedstrijde<span class="hf-icon-tail">n<svg')
     expect(html).toContain('href="/fans/uitblinker/van-het-jaar"')
   })
 })

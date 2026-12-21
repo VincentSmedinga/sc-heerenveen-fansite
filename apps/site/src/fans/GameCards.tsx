@@ -67,9 +67,11 @@ export type GameFigures = {
 export function GameStatisticsCard({
   extra = [],
   figures,
+  game,
 }: {
   extra?: readonly StatisticsFigure[]
   figures: GameFigures
+  game: CardGame
 }) {
   const list: StatisticsFigure[] = [
     ...(figures.season === undefined
@@ -81,16 +83,24 @@ export function GameStatisticsCard({
     ...extra,
   ]
 
-  return <StatisticsCard figures={list} />
+  return <StatisticsCard figures={list} game={game} />
 }
 
 /**
  * The card "Vorige ronde" beside a game (#2269): what the last round brought. A game gives the
  * match or the quiz and the figures as children, and the link to more.
  */
-export function LastRoundCard({ children, id = 'vorige-ronde' }: { children: ReactNode; id?: string }) {
+export function LastRoundCard({
+  children,
+  game,
+  id = 'vorige-ronde',
+}: {
+  children: ReactNode
+  game: CardGame
+  id?: string
+}) {
   return (
-    <Card aria-labelledby={id} surface="soft">
+    <Card aria-labelledby={id} game={game} surface="soft">
       <Heading id={id} level={2}>
         Vorige ronde
       </Heading>
@@ -181,9 +191,9 @@ export function rankingRows<Row extends StandRow>({
  * game has one, and the link to the whole rules (#2269). The same card for every game. A game
  * without a page of rules has no link.
  */
-export function RulesCard({ children, href }: { children: ReactNode; href?: string }) {
+export function RulesCard({ children, game, href }: { children: ReactNode; game: CardGame; href?: string }) {
   return (
-    <Card aria-labelledby="spelregels-kop" surface="soft">
+    <Card aria-labelledby="spelregels-kop" game={game} surface="soft">
       <Heading id="spelregels-kop" level={2}>
         Spelregels
       </Heading>
@@ -196,10 +206,12 @@ export function RulesCard({ children, href }: { children: ReactNode; href?: stri
 /** The card "Je punten" beside a game: the points of the season and, with one, the place. */
 export function SeasonPointsCard({
   children,
+  game,
   place,
   points,
 }: {
   children?: ReactNode
+  game: CardGame
   place?: string | undefined
   points: number
 }) {
@@ -209,6 +221,7 @@ export function SeasonPointsCard({
         { figure: formatNumber(points), label: 'dit seizoen' },
         ...(place === undefined ? [] : [{ figure: place, label: 'in de stand' }]),
       ]}
+      game={game}
     >
       {children}
     </OwnPointsCard>
@@ -225,18 +238,20 @@ const roundLegend = <>Ronde: de punten van de vorige ronde · {tableLegend([tabl
  * `[total]` for a game that has no round yet.
  */
 export function StandCard({
+  game,
   href,
   rows,
   season,
   withRound = true,
 }: {
+  game: CardGame
   href: string
   rows: readonly DataTableRow[]
   season: string
   withRound?: boolean
 }) {
   return (
-    <Card aria-labelledby="stand-kop" surface="soft">
+    <Card aria-labelledby="stand-kop" game={game} surface="soft">
       <Heading id="stand-kop" level={2}>
         Stand
       </Heading>

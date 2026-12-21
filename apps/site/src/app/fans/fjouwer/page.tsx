@@ -105,7 +105,11 @@ export default async function FjouwerPage() {
         cards={{
           lastRound: last === undefined ? null : <LastRound item={last} now={now} />,
           points: (
-            <SeasonPointsCard place={own === undefined ? undefined : placeText(own.place)} points={own?.total ?? 0} />
+            <SeasonPointsCard
+              game="fjouwer"
+              place={own === undefined ? undefined : placeText(own.place)}
+              points={own?.total ?? 0}
+            />
           ),
           rules: <RulesCard />,
           standing: (
@@ -121,6 +125,7 @@ export default async function FjouwerPage() {
               <GameStatisticsCard
                 extra={[{ figure: 'Nieuw', label: 'dit seizoen: de eerste stand is van jou en de anderen' }]}
                 figures={{ season: { count: figures.season, label: 'fans kozen dit seizoen hun vier' } }}
+                game="fjouwer"
               />
             ),
         }}

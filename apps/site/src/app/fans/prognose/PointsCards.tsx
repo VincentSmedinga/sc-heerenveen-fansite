@@ -128,7 +128,7 @@ export function PointsCard({
 /** The card "Spelregels" beside the game: the short rules, the points and the link to more. */
 export function RulesCard() {
   return (
-    <GameRulesCard href={predictionRulesPath}>
+    <GameRulesCard game="prognose" href={predictionRulesPath}>
       <Text>
         Voorspel de rust- en de eindstand van de volgende drie wedstrijden. Je kunt wijzigen tot de aftrap. De eindstand
         telt na 90 minuten plus blessuretijd. Een goede uitslag of één goed getal levert ook punten op. Er zijn geen

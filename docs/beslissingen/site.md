@@ -8733,7 +8733,7 @@
 - **Waarom:** de link naar Uitblinker van het jaar staat zo altijd op dezelfde plek, bij de andere winnaars, en komt maar één keer voor.
   De sterke kaart valt op.
 - **Alternatieven:** de zachte kaart met het seizoen in de kop houden; de link in de kaart "Zo werkt het" zetten (die gaat over de regels, en met een Uitblinker staat de link er dan twee keer of verhuist hij); een losse kaart met alleen de link.
-- **Later:** zie _Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling_ (21 december 2026, #2269): de kaart is zacht, en staat alleen als een fan is ingelogd.
+- **Later:** zie _Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling_ (21 december 2026, #2269): de kaart heet "Uitblinkers", is zacht, toont een tabel en staat alleen als een fan is ingelogd.
 
 ## Een fan vraagt de inloglink op de pagina van het spel zelf
 
@@ -11259,7 +11259,10 @@
 - **Besluit:** "Je punten" is de sterke kaart met je punten dit seizoen en je plaats; de punten bij één wedstrijd staan in de kaart van die wedstrijd, "Je punten bij deze wedstrijd".
   De kolom "Ronde" in de stand toont de punten van de vorige ronde als tekst (`+3` of `–`), niet als label.
   "Vorige ronde" vervangt de kaarten "Zo deed iedereen het" bij de Prognose en "Uitslag van …" bij de Fantest.
-- **Besluit:** de kaart "Eerdere winnaars" is zacht en staat alleen ingelogd in de zijkolom van de Uitblinker.
+- **Besluit:** de kaart "Eerdere winnaars" heet nu "Uitblinkers", is zacht en toont een tabel (wedstrijd, Uitblinker, gemiddeld cijfer).
+  Hij staat alleen ingelogd in de zijkolom van de Uitblinker.
+  "Vorige ronde" van de Uitblinker toont ook wat de fan zelf gaf, en de link "Alle cijfers bij de wedstrijd".
+  "Vorige ronde" van de Prognose toont de vijf beste voorspellers van die wedstrijd, met de punten.
   De kaart "Punten" is vervangen door "Spelregels", die korter is en linkt naar de pagina met de regels van het spel.
   De Fantest heeft geen pagina met regels, dus geen link.
 - **Waarom:** wie van het ene spel naar het andere gaat, vindt dezelfde dingen op dezelfde plek.

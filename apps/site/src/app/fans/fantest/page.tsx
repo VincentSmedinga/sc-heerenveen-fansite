@@ -171,6 +171,7 @@ export default async function FantestPage({
                     label: 'Fantesten in het archief van de Fansite, 2001 tot 2005',
                   },
                 }}
+                game="fantest"
               />
             ),
         }}
@@ -239,7 +240,7 @@ function cardOf(
 /** The card "Spelregels" beside the game. The Fantest has no page of rules, so no link. */
 function FantestRulesCard() {
   return (
-    <RulesCard>
+    <RulesCard game="fantest">
       <Text>
         Elke maand beantwoord je tien vragen over sc Heerenveen. Je kunt de Fantest van de lopende maand één keer doen.
         Oude Fantesten speel je na, zonder dat we je score bewaren.
@@ -268,7 +269,7 @@ function LastRound({
   const participants = figures?.participants ?? 0
 
   return (
-    <LastRoundCard>
+    <LastRoundCard game="fantest">
       <Text>
         {`Fantest ${name}: `}
         {entry === undefined ? (
