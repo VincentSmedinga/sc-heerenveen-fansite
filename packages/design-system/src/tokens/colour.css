@@ -368,18 +368,18 @@
     --hf-colour-icon-boot: light-dark(var(--hf-colour-grey-400), var(--hf-colour-grey-300));
 
     /*
-     * The grass of the pitch in the line-up of a match (MatchPitch): pale blue in light, and
-     * the deepest blue of the page in dark, so the pitch stands out from a card in both themes.
-     * The stripe is the second colour of the mowing pattern, half a step towards the
-     * neighbouring blue. In dark that is the colour of the soft surface, so on a soft card one
+     * The grass of the pitch in the line-up of a match (MatchPitch): pale green in light, and
+     * the deepest green in dark, so the pitch stands out from a card in both themes. The
+     * stripe is the second colour of the mowing pattern, half a step towards the neighbouring
+     * green. In dark that is close to the colour of the soft surface, so on a soft card one
      * of the two stripes runs into the card: the outline of the pitch (the darker line of the
      * soft surface), its lines and its numbers carry the pitch there. The lines and the shirt
      * numbers on the grass reach their contrast on both colours.
      */
-    --hf-colour-background-pitch: light-dark(var(--hf-colour-blue-50), var(--hf-colour-blue-950));
+    --hf-colour-background-pitch: light-dark(var(--hf-colour-green-100), var(--hf-colour-green-950));
     --hf-colour-background-pitch-stripe: light-dark(
-      color-mix(in srgb, var(--hf-colour-blue-50) 50%, var(--hf-colour-blue-100)),
-      color-mix(in srgb, var(--hf-colour-blue-950) 50%, var(--hf-colour-blue-900))
+      color-mix(in srgb, var(--hf-colour-green-100) 50%, var(--hf-colour-green-200)),
+      color-mix(in srgb, var(--hf-colour-green-950) 50%, var(--hf-colour-green-900))
     );
 
     /*
@@ -688,8 +688,12 @@
       --hf-colour-icon-shirt: var(--hf-colour-blue-100);
       --hf-colour-icon-shirt-number: var(--hf-colour-blue-950);
       --hf-colour-icon-boot: var(--hf-colour-grey-400);
-      --hf-colour-background-pitch: var(--hf-colour-blue-50);
-      --hf-colour-background-pitch-stripe: color-mix(in srgb, var(--hf-colour-blue-50) 50%, var(--hf-colour-blue-100));
+      --hf-colour-background-pitch: var(--hf-colour-green-100);
+      --hf-colour-background-pitch-stripe: color-mix(
+        in srgb,
+        var(--hf-colour-green-100) 50%,
+        var(--hf-colour-green-200)
+      );
       --hf-colour-background-shortcuts: var(--hf-colour-sand-100);
       --hf-colour-border-shortcuts: var(--hf-colour-sand-300);
       --hf-colour-border-group: var(--hf-colour-sand-700);
