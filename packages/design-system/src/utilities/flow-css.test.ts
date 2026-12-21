@@ -101,6 +101,14 @@ describe('the flow', () => {
     expect(last?.selectors).toContain('> :has(+ .hf-visually-hidden:last-child)')
   })
 
+  it('gives a notice without text no space, and the child above it none when it is the last child', () => {
+    const empty = containerRules.find((rule) => rule.selectors.includes('> .hf-notice:empty'))
+
+    expect(empty?.body).toBe('margin-block-end: 0;')
+    expect(empty?.selectors).toContain('> :has(+ .hf-notice:empty:last-child)')
+    expect(containerRules.indexOf(empty!)).toBeGreaterThan(containerRules.indexOf(last!))
+  })
+
   it('puts the rule for the last child after the others, so it wins at the same specificity', () => {
     expect(containerRules.indexOf(last!)).toBeGreaterThan(containerRules.indexOf(large!))
     expect(containerRules.indexOf(last!)).toBeGreaterThan(containerRules.indexOf(everyChild!))

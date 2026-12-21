@@ -31,6 +31,7 @@ export type ScreenNameCheck = ScreenNameProblem | { key: string; name: string; p
 /** Why a screen name is refused, with the character that can't be used for `character`. */
 export type ScreenNameProblem =
   | { character: string; problem: 'character' }
+  | { problem: 'dot-edge' }
   | { problem: 'empty' }
   | { problem: 'length' }
   | { problem: 'no-letter' }
@@ -44,13 +45,13 @@ export type ScreenNameProblem =
  * after composing are not in it.
  */
 const letter = /[A-Za-zÀ-ÖØ-öø-ſȘ-ț]/u
-const allowed = new RegExp(`^(?:${letter.source}|[0-9 _-])$`, 'u')
+const allowed = new RegExp(`^(?:${letter.source}|[0-9 _.-])$`, 'u')
 
 /**
  * Checks a screen name as it was typed: the spaces around it go, and then it must have 3 to 20
- * characters of the Latin alphabet, digits, single spaces, `-` and `_`, and not pass for the
- * club, the editors or the site. Gives the name to keep and its normalised form, or the
- * problem.
+ * characters of the Latin alphabet, digits, single spaces, `-`, `_` and `.` (not at the start
+ * or the end), and not pass for the club, the editors or the site. Gives the name to keep and
+ * its normalised form, or the problem.
  */
 export function checkScreenName(value: string): ScreenNameCheck {
   const name = value.normalize('NFC').trim()
@@ -75,9 +76,14 @@ export function checkScreenName(value: string): ScreenNameCheck {
     return { problem: 'spaces' }
   }
 
+  // A dot may stand inside a name, such as "Wietske.F", but not at its start or its end.
+  if (name.startsWith('.') || name.endsWith('.')) {
+    return { problem: 'dot-edge' }
+  }
+
   const key = screenNameKey(name)
 
-  // A name of only spaces, - and _ has an empty normalised form, which every such name shares.
+  // A name of only spaces, -, _ and . has an empty normalised form, which all such names share.
   if (key === '') {
     return { problem: 'no-letter' }
   }
@@ -125,7 +131,7 @@ const lookAlikes: Readonly<Record<string, string>> = {
 
 /**
  * The normalised form of a screen name, which must be unique: in lowercase, without accents,
- * without spaces, `-` and `_`, and with characters that look alike made the same, so
+ * without spaces, `-`, `_` and `.`, and with characters that look alike made the same, so
  * "Tjalle99", "tjálle 99" and "TJALLE_99" are one name, and so are "Sjoerd" and "SJ0ERD". Two
  * letters that read as one (rn as m, vv as w) are one too.
  */
@@ -133,7 +139,7 @@ export function screenNameKey(name: string) {
   return [...name.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase()]
     .map((character) => foldedLetters[character] ?? character)
     .join('')
-    .replaceAll(/[ _-]/g, '')
+    .replaceAll(/[ _.-]/g, '')
     .replaceAll(/[013457i]/g, (character) => lookAlikes[character] ?? character)
     .replaceAll('rn', 'm')
     .replaceAll('vv', 'w')

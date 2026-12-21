@@ -22,27 +22,33 @@ describe('the page Account maken', () => {
   it('links "Wat we bewaren" to the part about accounts on the page Privacy', async () => {
     const html = renderToStaticMarkup(await SignUpPage({ searchParams: Promise.resolve({}) }))
 
-    expect(html).toContain('<a href="/privacy#account">Wat we bewaren</a>')
+    expect(html).toContain('<a href="/privacy#account">')
   })
 })
 
-describe('the card "Je account" beside the form (#2268)', () => {
-  it('says what an account is, how you log in, who sees what, and where the rest is', async () => {
+describe('the cards beside the form (#2276)', () => {
+  it('has the cards "Wat we bewaren" and "Heb je al een account?", each with its link', async () => {
     const html = renderToStaticMarkup(await SignUpPage({ searchParams: Promise.resolve({}) }))
-    const card = html.split('<section').find((part) => part.includes('id="je-account"')) ?? ''
+    const keep = html.split('<section').find((part) => part.includes('id="bewaren-kop"')) ?? ''
+    const has = html.split('<section').find((part) => part.includes('id="al-account-kop"')) ?? ''
 
-    expect(card).toMatch(/<h2[^>]*>Je account<\/h2>/)
-    expect(card).toContain('Een account is een schermnaam en een e-mailadres.')
-    expect(card).toContain('Je logt in met een link en een code die we je mailen.')
-    expect(card).toContain('Anderen zien je schermnaam en je punten in de standen.')
-    expect(card).toContain('<a href="/fans/mijn-account">Mijn account</a>')
-    expect(card).toContain('<a href="/privacy#account">Privacy</a>')
+    expect(keep).toMatch(/<h2[^>]*>Wat we bewaren<\/h2>/)
+    expect(keep).toContain('<a href="/privacy#account">')
+    expect(has).toMatch(/<h2[^>]*>Heb je al een account\?<\/h2>/)
+    expect(has).toContain('<a href="/fans/inloggen">')
   })
 
-  it('stands after the form in the source, so under it on a phone', async () => {
+  it('stand after the form in the source, so under it on a phone', async () => {
     const html = renderToStaticMarkup(await SignUpPage({ searchParams: Promise.resolve({}) }))
 
-    expect(html.indexOf('<form')).toBeLessThan(html.indexOf('id="je-account"'))
+    expect(html.indexOf('<form')).toBeLessThan(html.indexOf('id="bewaren-kop"'))
+    expect(html.indexOf('id="bewaren-kop"')).toBeLessThan(html.indexOf('id="al-account-kop"'))
+  })
+
+  it('has no second sentence about what we keep under the form', async () => {
+    const html = renderToStaticMarkup(await SignUpPage({ searchParams: Promise.resolve({}) }))
+
+    expect(html.split('We bewaren je schermnaam').length - 1).toBe(1)
   })
 })
 

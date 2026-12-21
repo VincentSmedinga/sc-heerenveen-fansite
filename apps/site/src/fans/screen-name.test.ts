@@ -24,7 +24,6 @@ describe('a screen name', () => {
 
   it.each([
     ['Tjalle@99', '@'],
-    ['Tjalle.99', '.'],
     // A Cyrillic а, that looks like a Latin a.
     ['Tjаlle', 'а'],
     ['Γιάννης', 'Γ'],
@@ -34,6 +33,14 @@ describe('a screen name', () => {
     ['Tjalle​99', '​'],
   ])('refuses %s for the character %s', (name, character) => {
     expect(checkScreenName(name)).toEqual({ character, problem: 'character' })
+  })
+
+  it('may have a dot inside, but not at the start or the end', () => {
+    expect(checkScreenName('Wietske.F')).toMatchObject({ name: 'Wietske.F' })
+    expect(checkScreenName('.Wietske')).toEqual({ problem: 'dot-edge' })
+    expect(checkScreenName('Wietske.')).toEqual({ problem: 'dot-edge' })
+    expect(checkScreenName('  Wietske. ')).toEqual({ problem: 'dot-edge' })
+    expect(checkScreenName('...')).toEqual({ problem: 'dot-edge' })
   })
 
   it('has no two spaces in a row', () => {
@@ -52,6 +59,7 @@ describe('the normalised form of a screen name', () => {
     ['Tjalle99', 'tjálle 99'],
     ['Tjalle99', 'Tjalle_99'],
     ['Tjalle99', 'Tja-lle99'],
+    ['Tjalle99', 'Tjalle.99'],
     ['Sjoerd', 'SJ0ERD'],
     ['Hilde', 'H1lde'],
     ['Hilde', 'HiIde'],
@@ -91,6 +99,7 @@ describe('the refused names', () => {
     'Adm1n',
     'xxAdminxx',
     'Moderator',
+    'Ad.min',
     'Webmaster',
   ])('refuse %s', (name) => {
     expect(checkScreenName(name)).toEqual({ problem: 'refused' })

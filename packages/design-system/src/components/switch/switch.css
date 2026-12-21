@@ -21,4 +21,18 @@
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
+
+  /*
+   * A switch with a description: the description stands under the label, in line with it, so
+   * under the text and not under the box. The room of the box is its size in base/forms.css,
+   * and the space between the box and the label, twice (the margin of the box and the gap).
+   */
+  .hf-switch-with-description {
+    --hf-switch-box: 1.5rem;
+  }
+
+  .hf-switch-description {
+    margin-block: 0;
+    padding-inline-start: calc(var(--hf-switch-box) + 2 * var(--hf-space-s));
+  }
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { Heading, Notice, Page, Text } from '@fansite/design-system'
+import { Heading, Notice, Page } from '@fansite/design-system'
 import { eq } from 'drizzle-orm'
 
 import { getDatabase } from '#src/database'
@@ -11,14 +11,15 @@ import { supporterKind } from '#src/fans/supporter-login'
 
 import { AccountForm } from '../AccountForm'
 import { changeName } from '../actions'
+import { oneColumnAreas } from '../areas'
 import { BackToAccount } from '../BackToAccount'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Schermnaam wijzigen' }
 
-// The page to change the screen name: one narrow column with the field, or, within 30 days of
-// the last change, a notice that says from when it can be changed again.
+// The page to change the screen name: a card with the field, no wider than a column, or, within
+// 30 days of the last change, a notice that says from when it can be changed again.
 export default async function ChangeNamePage() {
   const { supporterId } = await requireSupporter({ from: changeNamePath })
   const { users } = supporterKind.tables
@@ -29,20 +30,18 @@ export default async function ChangeNamePage() {
   const wait = nameWait(account?.changedAt ?? null)
 
   return (
-    <Page.Main>
-      <Page.Cell>
+    <Page.Main areas={oneColumnAreas}>
+      <Page.Cell area="main">
         <BackToAccount />
         <Heading level={1}>Schermnaam wijzigen</Heading>
         {wait === undefined ? (
-          <>
-            <Text appearance="intro">Je nieuwe naam staat meteen in alle standen, ook bij wat je eerder speelde.</Text>
-            <AccountForm
-              action={changeName}
-              field={{ hint: changeNameHint, id: accountFields.screenName, label: 'Nieuwe schermnaam' }}
-              input={{ autoComplete: 'nickname' }}
-              submit="Opslaan"
-            />
-          </>
+          <AccountForm
+            action={changeName}
+            field={{ hint: changeNameHint, id: accountFields.screenName, label: 'Schermnaam' }}
+            heading="Nieuwe schermnaam"
+            input={{ autoComplete: 'nickname' }}
+            submit="Opslaan"
+          />
         ) : (
           <Notice>{nameWaitMessage(wait)}</Notice>
         )}

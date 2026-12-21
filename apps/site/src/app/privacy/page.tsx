@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 
-import { Heading, Link, Page, Text } from '@fansite/design-system'
+import { Card, Heading, Link, Page, Text } from '@fansite/design-system'
 
 import { email } from '#src/contact'
 import { pageMetadata } from '#src/metadata'
+import { pageAreas } from '#src/page-areas'
 
 // Render on each request: the canonical URL and the Open Graph address come from SITE_ENV,
 // which the build doesn't know.
@@ -11,18 +12,20 @@ export const dynamic = 'force-dynamic'
 
 export const generateMetadata = (): Metadata => pageMetadata('/privacy', 'Privacy')
 
+// Each part is a white card in the wide column. The last two stand in the narrow one, beside
+// the others on a wide screen and after them on a phone, so the order on a phone is that of the
+// parts.
+const areas = pageAreas({ after: ['side'], main: ['tellen', 'hosting', 'browser', 'account', 'bericht'] })
+
 const EmailLink = () => (
   <Link href={`mailto:${email}`} icon="envelope">
     {email}
   </Link>
 )
 
-/** The part about accounts of supporters (#1456). */
-const AccountSection = () => (
+/** The text of the part about accounts of supporters (#1456), under its heading. */
+const AccountText = () => (
   <>
-    <Heading anchor id="account" level={2}>
-      Als je een account maakt
-    </Heading>
     <Text>
       Met een account bewaren we je schermnaam, je e-mailadres, wat je in de spellen invult en je verhalen. Ook bewaren
       we de dag waarop je het account maakte en de dag van je laatste bezoek. Je keuzes staan erbij: of je naam in de
@@ -86,100 +89,129 @@ const AccountSection = () => (
 // What we do with data, in a few sentences. The footer and Over ons link here.
 export default function PrivacyPage() {
   return (
-    <Page.Main>
-      <Page.Cell>
+    <Page.Main areas={areas}>
+      <Page.Cell area="head">
         <Heading level={1}>Privacy</Heading>
         <Text appearance="intro">
           Je bent welkom en we willen zo weinig mogelijk van je weten. De site zet geen cookies, tenzij je inlogt, volgt
           niemand en laadt niets van een ander domein.
         </Text>
-        <Heading anchor id="tellen" level={2}>
-          Wat we tellen
-        </Heading>
-        <Text>
-          We tellen per dag hoe vaak elke pagina is bekeken en hoeveel verschillende bezoekers er ongeveer waren. We
-          tellen ook van welke pagina je naar welke pagina gaat, en waar je vandaan kwam: rechtstreeks, van het forum,
-          van een zoekmachine, van sociale media of van een andere site. Van een andere site bewaren we alleen de soort,
-          nooit het adres. En we tellen welke soort browser en welk besturingssysteem bezoekers gebruiken, en of dat een
-          telefoon, een tablet of een computer is. Dat doen we zelf, op onze eigen server.
-        </Text>
-        <Text>
-          Van je IP-adres en je browser maakt de server een code, met een willekeurig getal dat alleen voor die dag
-          bestaat. Zo tellen we jou maar één keer per dag. Je IP-adres, de volledige naam van je browser en de pagina’s
-          die jij bekijkt schrijven we nergens op, ook niet in het logboek. We bewaren alleen totalen van alle bezoekers
-          samen, zoals hoeveel bezoekers Safari op een iPhone gebruikten.
-        </Text>
-        <Text>
-          Tot het einde van de dag staan het getal en de codes in onze database. Daarna gooien we ze weg. We bewaren
-          alleen de totalen, zolang de site bestaat. De volgende dag krijg je een andere code, dus we herkennen je niet
-          van dag tot dag. Het tellen zet niets op je apparaat.
-        </Text>
-        <Text>
-          Bots, de controles van onze hosting en ons eigen programma dat de koppen ophaalt tellen niet mee. Jij ook
-          niet, als je hebt ingesteld dat je niet gevolgd wilt worden (de instelling Do Not Track of Global Privacy
-          Control), en ook niet als je browser geen taalinstelling meestuurt of een pagina alleen vooraf laadt. Per dag
-          tellen we hoeveel verzoeken we zo overslaan en waarom, zonder iets over wie ze deed.
-        </Text>
-        <Heading anchor id="hosting" level={2}>
-          Wat de hosting bewaart
-        </Heading>
-        <Text>
-          Onze hosting houdt logbestanden bij, met onder meer je IP-adres en de naam van je browser. Dat doet de host
-          voor de beveiliging en om de site draaiende te houden. De redactie kan ze zien in het beheerpaneel van de
-          host. We gebruiken ze alleen om te controleren of de site en onze cijfers kloppen, en we bewaren er zelf niets
-          van.
-        </Text>
-        <Heading anchor id="cookies" level={2}>
-          Wat je browser bewaart
-        </Heading>
-        <Text>
-          Kies je met de knop bovenaan een licht of donker thema, dan bewaart je browser die keuze, alleen op dit
-          apparaat. Wij zien dat niet. Je browser bewaart ook één pagina van de site, zonder gegevens over jou, voor als
-          je geen verbinding hebt. Wis de gegevens van de site in je browser om ze weg te halen.
-        </Text>
-        <Text>
-          Een redacteur die inlogt in het beheer krijgt een cookie. Het bevat een nummer voor die sessie, niets over
-          jou, en het werkt hooguit 14 dagen, en 9 dagen zonder gebruik. Daarnaast bewaart de browser van die redacteur
-          een teken dat zegt: hier is iemand ingelogd. Het hoofdmenu toont dan een koppeling naar het beheer. Het teken
-          bevat geen gegevens, gaat nergens heen en verandert alleen dat menu, net als de themakeuze. Wie een verslag
-          invult, bewaart ook de invoer van dat formulier op dit apparaat, tot het verslag is opgeslagen, hij uitlogt of
-          er dertig dagen voorbij zijn. Die invoer gaat nergens heen.
-        </Text>
-        <Text>
-          Een fan die inlogt, krijgt ook een cookie. Het bevat een nummer voor die sessie, niets over jou. Je browser
-          stuurt het alleen naar pagina&apos;s onder /fans. Het werkt tot 90 dagen na je laatste bezoek, en hoogstens
-          een jaar na het inloggen. Daarnaast bewaart je browser een teken met je schermnaam, zodat de kop op elke
-          pagina je initialen toont. Dat teken gaat nergens heen. Een cookiemelding vragen we niet: dit cookie is nodig
-          voor iets waar je zelf om vraagt, en het volgt niemand.
-        </Text>
-        <AccountSection />
-        <Heading anchor id="berichten" level={2}>
-          Als je ons een bericht stuurt
-        </Heading>
-        <Text>
-          Stuur je ons een bericht, met het formulier bij <Link href="/contact">Contact</Link> of per mail, dan komt het
-          in de mailbox van de redactie. We gebruiken het om te antwoorden en bewaren het tot de zaak is afgehandeld,
-          hoogstens een jaar. Het formulier slaat niets op de site zelf op.
-        </Text>
-        <Heading anchor id="andere-sites" level={2}>
-          Andere sites
-        </Heading>
-        <Text>
-          Klik je door naar een medium of naar ons forum, dan verlaat je deze site. Voor wat die sites met je gegevens
-          doen, gelden hun eigen regels.
-        </Text>
-        <Heading anchor id="vragen" level={2}>
-          Vragen en klachten
-        </Heading>
-        <Text>
-          Vragen over je gegevens stel je aan de redactie, via het formulier of op <EmailLink />. Voor een klacht kun je
-          terecht bij de{' '}
-          <Link href="https://www.autoriteitpersoonsgegevens.nl" icon="external-link">
-            Autoriteit Persoonsgegevens
-          </Link>
-          .
-        </Text>
       </Page.Cell>
+      <Page.Cell area="tellen">
+        <Card aria-labelledby="tellen">
+          <Heading anchor id="tellen" level={2}>
+            Wat we tellen
+          </Heading>
+          <Text>
+            We tellen per dag hoe vaak elke pagina is bekeken en hoeveel verschillende bezoekers er ongeveer waren. We
+            tellen ook van welke pagina je naar welke pagina gaat, en waar je vandaan kwam: rechtstreeks, van het forum,
+            van een zoekmachine, van sociale media of van een andere site. Van een andere site bewaren we alleen de
+            soort, nooit het adres. En we tellen welke soort browser en welk besturingssysteem bezoekers gebruiken, en
+            of dat een telefoon, een tablet of een computer is. Dat doen we zelf, op onze eigen server.
+          </Text>
+          <Text>
+            Van je IP-adres en je browser maakt de server een code, met een willekeurig getal dat alleen voor die dag
+            bestaat. Zo tellen we jou maar één keer per dag. Je IP-adres, de volledige naam van je browser en de
+            pagina’s die jij bekijkt schrijven we nergens op, ook niet in het logboek. We bewaren alleen totalen van
+            alle bezoekers samen, zoals hoeveel bezoekers Safari op een iPhone gebruikten.
+          </Text>
+          <Text>
+            Tot het einde van de dag staan het getal en de codes in onze database. Daarna gooien we ze weg. We bewaren
+            alleen de totalen, zolang de site bestaat. De volgende dag krijg je een andere code, dus we herkennen je
+            niet van dag tot dag. Het tellen zet niets op je apparaat.
+          </Text>
+          <Text>
+            Bots, de controles van onze hosting en ons eigen programma dat de koppen ophaalt tellen niet mee. Jij ook
+            niet, als je hebt ingesteld dat je niet gevolgd wilt worden (de instelling Do Not Track of Global Privacy
+            Control), en ook niet als je browser geen taalinstelling meestuurt of een pagina alleen vooraf laadt. Per
+            dag tellen we hoeveel verzoeken we zo overslaan en waarom, zonder iets over wie ze deed.
+          </Text>
+        </Card>
+      </Page.Cell>
+      <Page.Cell area="hosting">
+        <Card aria-labelledby="hosting">
+          <Heading anchor id="hosting" level={2}>
+            Wat de hosting bewaart
+          </Heading>
+          <Text>
+            Onze hosting houdt logbestanden bij, met onder meer je IP-adres en de naam van je browser. Dat doet de host
+            voor de beveiliging en om de site draaiende te houden. De redactie kan ze zien in het beheerpaneel van de
+            host. We gebruiken ze alleen om te controleren of de site en onze cijfers kloppen, en we bewaren er zelf
+            niets van.
+          </Text>
+        </Card>
+      </Page.Cell>
+      <Page.Cell area="browser">
+        <Card aria-labelledby="cookies">
+          <Heading anchor id="cookies" level={2}>
+            Wat je browser bewaart
+          </Heading>
+          <Text>
+            Kies je met de knop bovenaan een licht of donker thema, dan bewaart je browser die keuze, alleen op dit
+            apparaat. Wij zien dat niet. Je browser bewaart ook één pagina van de site, zonder gegevens over jou, voor
+            als je geen verbinding hebt. Wis de gegevens van de site in je browser om ze weg te halen.
+          </Text>
+          <Text>
+            Een redacteur die inlogt in het beheer krijgt een cookie. Het bevat een nummer voor die sessie, niets over
+            jou, en het werkt hooguit 14 dagen, en 9 dagen zonder gebruik. Daarnaast bewaart de browser van die
+            redacteur een teken dat zegt: hier is iemand ingelogd. Het hoofdmenu toont dan een koppeling naar het
+            beheer. Het teken bevat geen gegevens, gaat nergens heen en verandert alleen dat menu, net als de
+            themakeuze. Wie een verslag invult, bewaart ook de invoer van dat formulier op dit apparaat, tot het verslag
+            is opgeslagen, hij uitlogt of er dertig dagen voorbij zijn. Die invoer gaat nergens heen.
+          </Text>
+          <Text>
+            Een fan die inlogt, krijgt ook een cookie. Het bevat een nummer voor die sessie, niets over jou. Je browser
+            stuurt het alleen naar pagina&apos;s onder /fans. Het werkt tot 90 dagen na je laatste bezoek, en hoogstens
+            een jaar na het inloggen. Daarnaast bewaart je browser een teken met je schermnaam, zodat de kop op elke
+            pagina je initialen toont. Dat teken gaat nergens heen. Een cookiemelding vragen we niet: dit cookie is
+            nodig voor iets waar je zelf om vraagt, en het volgt niemand.
+          </Text>
+        </Card>
+      </Page.Cell>
+      <Page.Cell area="account">
+        <Card aria-labelledby="account">
+          <Heading anchor id="account" level={2}>
+            Als je een account maakt
+          </Heading>
+          <AccountText />
+        </Card>
+      </Page.Cell>
+      <Page.Cell area="bericht">
+        <Card aria-labelledby="berichten">
+          <Heading anchor id="berichten" level={2}>
+            Als je ons een bericht stuurt
+          </Heading>
+          <Text>
+            Stuur je ons een bericht, met het formulier bij <Link href="/contact">Contact</Link> of per mail, dan komt
+            het in de mailbox van de redactie. We gebruiken het om te antwoorden en bewaren het tot de zaak is
+            afgehandeld, hoogstens een jaar. Het formulier slaat niets op de site zelf op.
+          </Text>
+        </Card>
+      </Page.Cell>
+      <Page.Section area="side" aria-label="Andere sites en vragen">
+        <Card aria-labelledby="andere-sites" surface="soft">
+          <Heading anchor id="andere-sites" level={2}>
+            Andere sites
+          </Heading>
+          <Text>
+            Klik je door naar een medium of naar ons forum, dan verlaat je deze site. Voor wat die sites met je gegevens
+            doen, gelden hun eigen regels.
+          </Text>
+        </Card>
+        <Card aria-labelledby="vragen" surface="warm">
+          <Heading anchor id="vragen" level={2}>
+            Vragen en klachten
+          </Heading>
+          <Text>
+            Vragen over je gegevens stel je aan de redactie, via het formulier of op <EmailLink />. Voor een klacht kun
+            je terecht bij de{' '}
+            <Link href="https://www.autoriteitpersoonsgegevens.nl" icon="external-link">
+              Autoriteit Persoonsgegevens
+            </Link>
+            .
+          </Text>
+        </Card>
+      </Page.Section>
     </Page.Main>
   )
 }

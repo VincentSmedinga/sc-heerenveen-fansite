@@ -119,7 +119,8 @@ describe('Mijn account', () => {
     // The choice of the account, off here, and a button to save without JavaScript.
     expect(html).toMatch(/<input[^>]*role="switch"/)
     expect(html).not.toMatch(/<input[^>]*role="switch"[^>]*checked/)
-    expect(html).toContain('Uit: je speelt mee, maar je naam staat niet in de standen.')
+    expect(html).toContain('Andere fans zien dan je schermnaam en je punten.')
+    expect(html).toMatch(/<h2[^>]*>Instellingen<\/h2>/)
     expect(html).toContain('>Opslaan<span class="hf-visually-hidden"> naam in de standen</span></button>')
     expect(html).toMatch(/<section[^>]*aria-label="Uitloggen en je account"[\s\S]*hf-card-soft/)
   })
@@ -154,11 +155,24 @@ describe('the page to change the name', () => {
       /^<main[^>]*><div[^>]*><p><a href="\/fans\/mijn-account">[\s\S]*?M<\/span>ijn<\/span> account<\/a>/,
     )
     expect(html).toMatch(/<h1[^>]*>Schermnaam wijzigen<\/h1>/)
-    expect(html).toContain('Je nieuwe naam staat meteen in alle standen, ook bij wat je eerder speelde.')
-    expect(html).toContain('Nieuwe schermnaam')
+    expect(html).toContain('Hij staat meteen in alle standen, ook bij wat je eerder speelde.')
     expect(html).toContain('Daarna kun je hem 30 dagen niet wijzigen.')
     expect(html).toContain('>Opslaan</button>')
     expect(html).toMatch(/<a[^>]*href="\/fans\/mijn-account"[^>]*>Annuleren<\/a>/)
+  })
+
+  it('has the field in a white card with the heading Nieuwe schermnaam, and the buttons in it', async () => {
+    const html = renderToStaticMarkup(await ChangeNamePage())
+    const card = html.split('<section').find((part) => part.includes('id="wijzigen-kop"')) ?? ''
+
+    expect(card).toMatch(/<h2[^>]*>Nieuwe schermnaam<\/h2>/)
+    expect(card).toContain('hf-form-narrow')
+    expect(card).toMatch(/<label[^>]*>Schermnaam<\/label>/)
+    expect(card).toContain('>Opslaan</button>')
+    expect(card).toContain('>Annuleren</a>')
+    expect(card).not.toContain('hf-card-soft')
+    // The link back and the heading of the page are outside the card.
+    expect(html.indexOf('<h1')).toBeLessThan(html.indexOf('<section'))
   })
 
   it('says from when the name can be changed again, without the form, within 30 days', async () => {
@@ -178,7 +192,7 @@ describe('the page to change the address', () => {
     expect(html).toMatch(/<h1[^>]*>E-mailadres wijzigen<\/h1>/)
     expect(html).toContain('Je oude adres krijgt daarna een bericht.')
     expect(html).toMatch(/<input[^>]*autoComplete="email"|<input[^>]*autocomplete="email"/)
-    expect(html).toContain('Nieuw e-mailadres')
+    expect(html).toMatch(/<h2[^>]*>Nieuw e-mailadres<\/h2>/)
     expect(html).toContain('>Stuur de link</button>')
     expect(html).toContain('>Annuleren</a>')
   })
@@ -262,9 +276,7 @@ describe('the reminder by e-mail on Mijn account', () => {
     expect(html).toMatch(/<input[^>]*id="herinnering"[^>]*role="switch"/)
     expect(html).not.toMatch(/<input[^>]*id="herinnering"[^>]*checked/)
     expect(html).toContain('Herinnering per e-mail')
-    expect(html).toContain(
-      'Eén bericht de dag voor een wedstrijd, alleen als je dan nog niet hebt voorspeld. In het bericht staat een link om het uit te zetten.',
-    )
+    expect(html).toContain('De dag voor een wedstrijd, als je nog niet voorspelde.')
     expect(html).toContain('De herinnering staat aan.')
     expect(await render('herinnering-uit')).toContain('De herinnering staat uit.')
   })
@@ -319,13 +331,14 @@ describe('closing the account', () => {
 
     expect(html).toMatch(/<h1[^>]*>Account opheffen<\/h1>/)
     expect(html).not.toContain('Dat duurde te lang')
-    expect(html).toMatch(/<h2[^>]*>Dit gaat weg<\/h2>/)
-    expect(html).toMatch(/<h2[^>]*>Dit blijft, zonder naam<\/h2>/)
+    expect(html).toMatch(/<h3[^>]*>Dit gaat weg<\/h3>/)
+    expect(html).toMatch(/<h3[^>]*>Dit blijft, zonder naam<\/h3>/)
     expect(html).toContain('Mail de redactie</a> voordat je opheft.')
     expect(html).toMatch(
-      /<form[^>]*action="\/fans\/mijn-account\/opheffen\/zeker"[^>]*><button class="hf-button-danger"[^>]*>Account opheffen<\/button>/,
+      /<form[^>]*action="\/fans\/mijn-account\/opheffen\/zeker"[^>]*><div[^>]*><button class="hf-button-danger"[^>]*>Account opheffen<\/button>/,
     )
-    expect(html).toContain('>Annuleren</a>')
+    expect(html).toContain('>Toch maar niet</a>')
+    expect(html).not.toContain('>Annuleren</a>')
     // The consequences stand before the button.
     expect(html.indexOf('Dit gaat weg')).toBeLessThan(html.indexOf('hf-button-danger'))
   })
@@ -438,5 +451,55 @@ describe('the stories with the data, and no longer on Mijn account (issues 2230 
     expect(renderToStaticMarkup(await MyDataPage())).toContain(
       '<dt class="hf-meta">Verhalen ingestuurd of gewijzigd</dt><dd>1 keer op 20 december 2026</dd>',
     )
+  })
+})
+
+describe('Mijn account, with cards and short texts (#2276)', () => {
+  const section = (html: string, id: string) => html.split('<section').find((part) => part.includes(`id="${id}"`)) ?? ''
+
+  it('has "Jouw gegevens" with the way to all the data in it, and no link in "Wat je speelde"', async () => {
+    const html = await render()
+
+    expect(section(html, 'gegevens-kop')).toContain('href="/fans/mijn-account/gegevens"')
+    expect(section(html, 'gespeeld-kop')).not.toContain('<a ')
+  })
+
+  it('has the settings in a card of their own, each with what ticking does under its label', async () => {
+    const html = await render()
+    const card = section(html, 'instellingen-kop')
+
+    expect(card).toContain('Mijn naam in de standen')
+    expect(card).toContain('Herinnering per e-mail')
+    expect(card.match(/role="switch"/g)).toHaveLength(2)
+    expect(card).toContain('Andere fans zien dan je schermnaam en je punten.')
+    expect(card).toContain('De dag voor een wedstrijd, als je nog niet voorspelde.')
+    expect(card).not.toContain('<a ')
+  })
+
+  it('has the cards in the order of the design: data, settings, played, then log out and close', async () => {
+    const html = await render()
+    const places = ['gegevens-kop', 'instellingen-kop', 'gespeeld-kop', 'uitloggen-kop', 'opheffen-kop'].map((id) =>
+      html.indexOf(`id="${id}"`),
+    )
+
+    expect(places).toEqual([...places].sort((a, b) => a - b))
+    expect(places.every((place) => place > 0)).toBe(true)
+  })
+
+  it('says in the card to log out how long you stay logged in', async () => {
+    expect(section(await render(), 'uitloggen-kop')).toContain(
+      'Je blijft 90 dagen ingelogd. Uitloggen gaat met één klik.',
+    )
+  })
+
+  it('leaves the card with the settings out for a blocked supporter', async () => {
+    requireSupporter.mockResolvedValueOnce({
+      blocked: true,
+      email: 'tjalle@example.org',
+      screenName: 'Tjalle99',
+      supporterId: 1,
+    })
+
+    expect(await render()).not.toContain('id="instellingen-kop"')
   })
 })

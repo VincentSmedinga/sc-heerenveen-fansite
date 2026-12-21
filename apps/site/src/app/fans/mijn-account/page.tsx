@@ -19,7 +19,7 @@ import { accountMessageOf } from '#src/fans/account-form'
 import { changeEmailPaths } from '#src/fans/change-email'
 import { changeNamePath } from '#src/fans/change-name'
 import { closePaths } from '#src/fans/close-account'
-import { myDataPath, playedGames, slugOf } from '#src/fans/my-data'
+import { myDataPath, playedGames } from '#src/fans/my-data'
 import { requireSupporter } from '#src/fans/require-supporter'
 import { signUpPaths } from '#src/fans/sign-up'
 import { supporterKind } from '#src/fans/supporter-login'
@@ -36,13 +36,16 @@ export const metadata: Metadata = { robots: { follow: false, index: false }, tit
 
 const noticeId = 'melding'
 
-// The cards with the data stand in the wide column, the soft cards in the narrow one; on a
-// phone the narrow column comes after the wide one.
-const areas = pageAreas({ after: ['side'], main: ['main', 'played'] })
+// The white cards stand in the wide column, the soft cards to log out and to close the account
+// in the narrow one; on a phone the narrow column comes after the wide one.
+// A blocked supporter changes nothing, so it has no card with settings and no empty row.
+const areas = (blocked: boolean) =>
+  pageAreas({ after: ['side'], main: blocked ? ['main', 'played'] : ['main', 'settings', 'played'] })
 
-// The account of the supporter who is logged in: the screen name, the address and the choice
-// for the rankings, each with the way to change it, what the supporter played, and the cards to
-// log out and to close the account. A blocked supporter sees it too, but changes nothing: it
+// The account of the supporter who is logged in: a card with the screen name and the address,
+// each with the way to change it, and the way to all the data; a card with the settings (the
+// rankings and the reminder); what the supporter played; and the cards to log out and to close
+// the account. A blocked supporter sees it too, but changes nothing: it
 // can only see its data, log out and close the account.
 export default async function MyAccountPage({
   searchParams,
@@ -84,7 +87,7 @@ export default async function MyAccountPage({
     )
 
   return (
-    <Page.Main areas={areas}>
+    <Page.Main areas={areas(supporter.blocked)}>
       <Page.Cell area="head">
         <Heading level={1}>Mijn account</Heading>
         {supporter.blocked ? (
@@ -117,10 +120,20 @@ export default async function MyAccountPage({
               {change(changeEmailPaths.form, 'e-mailadres')}
             </DescriptionList.Item>
           </DescriptionList>
-          {supporter.blocked ? null : <RankingsSwitch on={account?.inRankings ?? true} />}
-          {supporter.blocked ? null : <ReminderSwitch on={account?.remindByEmail ?? false} />}
+          <CardLink href={myDataPath}>Alles wat we van je bewaren</CardLink>
         </Card>
       </Page.Cell>
+      {supporter.blocked ? null : (
+        <Page.Cell area="settings">
+          <Card aria-labelledby="instellingen-kop">
+            <Heading id="instellingen-kop" level={2}>
+              Instellingen
+            </Heading>
+            <RankingsSwitch on={account?.inRankings ?? true} />
+            <ReminderSwitch on={account?.remindByEmail ?? false} />
+          </Card>
+        </Page.Cell>
+      )}
       <Page.Cell area="played">
         <Card aria-labelledby="gespeeld-kop">
           <Heading id="gespeeld-kop" level={2}>
@@ -130,17 +143,9 @@ export default async function MyAccountPage({
             {games.map((game) => (
               <DescriptionList.Item key={game.label} term={game.label}>
                 <Text>{game.data?.summary ?? 'Nog niets.'}</Text>
-                {game.data === undefined ? null : (
-                  <Text>
-                    <Link href={`${myDataPath}#${slugOf(game.label)}`}>
-                      Bekijken<Text as="span" className="hf-visually-hidden">{` ${game.label}`}</Text>
-                    </Link>
-                  </Text>
-                )}
               </DescriptionList.Item>
             ))}
           </DescriptionList>
-          <CardLink href={myDataPath}>Alles wat we van je bewaren</CardLink>
         </Card>
       </Page.Cell>
       <Page.Section area="side" aria-label="Uitloggen en je account">
@@ -148,13 +153,13 @@ export default async function MyAccountPage({
           <Heading id="uitloggen-kop" level={2}>
             Uitloggen
           </Heading>
-          <Text>Je blijft 90 dagen ingelogd na je laatste bezoek.</Text>
-          <Form action={logOut}>
+          <Text>Je blijft 90 dagen ingelogd. Uitloggen gaat met één klik.</Text>
+          <Form action={logOut} narrow>
             <Button appearance="soft" type="submit">
               Uitloggen
             </Button>
           </Form>
-          <Form action={logOutEverywhere}>
+          <Form action={logOutEverywhere} narrow>
             <Button appearance="soft" type="submit">
               Uitloggen op alle apparaten
             </Button>

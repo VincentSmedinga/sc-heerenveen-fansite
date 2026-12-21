@@ -15,7 +15,8 @@
  * - a rule: the same space as above it;
  * - anything else: the medium step;
  * - the last child: none, also when only a hidden line for the screen reader
- *   (hf-visually-hidden) follows it.
+ *   (hf-visually-hidden) or a notice without text follows it;
+ * - a notice without text: none.
  * Text just above a large block keeps the medium step, and between two large blocks is the
  * large step. The extra large step is otherwise only between cells, in Page.Body.
  *
@@ -84,6 +85,17 @@
 
     > :last-child,
     > :has(+ .hf-visually-hidden:last-child) {
+      margin-block-end: 0;
+    }
+
+    /*
+     * A notice without text is only there for the screen reader (see notice.css) and shows
+     * nothing, so it takes no space either: none under it, and none under the child above it
+     * when it is the last child. This comes after the rule for the last child and has more
+     * specificity than the large step, so it wins over both.
+     */
+    > .hf-notice:empty,
+    > :has(+ .hf-notice:empty:last-child) {
       margin-block-end: 0;
     }
   }
