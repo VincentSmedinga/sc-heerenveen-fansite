@@ -2139,7 +2139,8 @@ De stap maakt de rij vlak voor het bericht uitgaat en haalt hem weg als het vers
 De pagina is om in één oogopslag te zien of je bij bent met alle spellen (#2271).
 Een bezoeker krijgt eerst de kaart om in te loggen, over de hele breedte, en daaronder per spel een rij: links de kaart van het spel en rechts de kaart "In cijfers" met de cijfers van het spel (`logged-out-games.tsx`, met de cijfers uit `src/fans/game-figures.ts`).
 Een fan die is ingelogd, krijgt één raster van even hoge statuskaarten (`GameStatusCard` uit het designsysteem), in de volgorde Prognose, Uitblinker, Fjouwer, Fantest en, als halve kaart, Van de tribune (`app/fans/tribune-card.ts`, #2275).
-Elke kaart van een spel heeft rechtsboven een Tag met de stand van het spel, en zegt wat je moet doen of wat je deed.
+Elke kaart heeft rechtsboven een Tag met de stand van het spel, en zegt wat je moet doen of wat je deed.
+Alleen Van de tribune heeft geen Tag.
 Prognose en Fjouwer zeggen er ook de punten van de vorige ronde bij.
 Er staat geen stand op de pagina.
 Vanaf 52 rem staat de pagina in twee gelijke kolommen, zoals Wedstrijden (#1948), en op een telefoon in één kolom, in dezelfde volgorde.

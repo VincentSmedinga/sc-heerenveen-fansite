@@ -33,12 +33,12 @@ export type CardProps = ComponentPropsWithoutRef<'section'> & {
    * The game this card belongs to. The card then carries a large, very light drawing of
    * that game in its bottom right corner, cut off by the edges: a crystal ball for `prognose`,
    * a star for `uitblinker`, a tactics board for `fjouwer`, a list of checkboxes for
-   * `fantest` and a stepped terrace with three heads for `tribune`. The drawing and the
-   * headings
-   * have the colour of the game. The drawing is only
-   * decoration and sits under the content. A game card is on the white surface; a page gives it
-   * another surface only to make one card stand out among the others of its game. A card that
-   * doesn't belong to a game leaves it out and is as it was.
+   * `fantest` and a stepped terrace with three heads for `tribune`.
+   * The drawing and the headings have the colour of the game.
+   * The drawing is only decoration and sits under the content.
+   * A game card is on the white surface; a page gives it another surface only to make one card
+   * stand out among the others of its game.
+   * A card that doesn't belong to a game leaves it out and is as it was.
    */
   game?: CardGame
   /**
