@@ -16,7 +16,63 @@ import { crowdProps, type PredictionCrowdData } from '#src/PredictionCrowdCard'
 import { reportAddress } from '#src/report-data'
 
 import { PageLogIn } from '../inloggen/PageLogIn'
+import { AheadForm, type AheadItem } from './AheadForm'
 import { PredictionForm } from './PredictionForm'
+
+/**
+ * The card of the matches after the next, for a supporter who is logged in: one heading, a line
+ * that says why to predict ahead, and one form for all the matches. Each match shows its Tag,
+ * its line and its fields, or the line that its kick-off is not known. A visitor does not see
+ * the card: the page shows the first match only.
+ */
+export function AheadCard({
+  id,
+  matches,
+  now,
+  saved,
+}: {
+  id: string
+  matches: readonly PredictionMatch[]
+  now: Date
+  /** What the supporter predicted, by number of the match. */
+  saved: Readonly<Record<number, PredictionValues | undefined>>
+}) {
+  const items: AheadItem[] = matches.map((match) => {
+    const open = isOpen(match, now) && match.kickoffAt !== null
+    const clubs = clubsOf(match)
+
+    return {
+      awayName: clubs.away,
+      homeName: clubs.home,
+      info: (
+        <>
+          <Text>
+            {open && match.kickoffAt !== null ? (
+              <Tag tone="open">{deadlineText(match.kickoffAt, now)}</Tag>
+            ) : (
+              <Tag>Aftrap nog niet bekend</Tag>
+            )}
+          </Text>
+          <MatchLine match={match} now={now} />
+        </>
+      ),
+      matchId: match.id,
+      open,
+      opponent: match.opponent,
+      saved: saved[match.id],
+    }
+  })
+
+  return (
+    <Card aria-labelledby={id} game="prognose">
+      <Heading id={id} level={2}>
+        {matches.length === 1 ? 'Voorspel alvast de wedstrijd daarna' : 'Voorspel alvast de wedstrijden daarna'}
+      </Heading>
+      <Text>Ga je op vakantie? Zo mis je geen ronde.</Text>
+      <AheadForm items={items} />
+    </Card>
+  )
+}
 
 /**
  * The card of a match that has begun: the Tag Gesloten, what that means, the prediction of the
@@ -73,20 +129,17 @@ export function NoMatchCard({ heading, id }: { heading: string; id: string }) {
 }
 
 /**
- * The card of a match to come: the heading with the Tag and the deadline, the match, and then
- * the form for a supporter who is logged in, or the way in for a visitor. With no known
- * kick-off the form stays closed and a line says why. The `first` card asks to predict the next
- * match and the ones after it ask for the match after that; every card has its form open.
+ * The card of the next match to come: the heading with the Tag and the deadline, the match, and
+ * then the form for a supporter who is logged in, or the way in for a visitor. With no known
+ * kick-off the form stays closed and a line says why.
  */
 export function OpenCard({
-  first,
   id,
   loggedIn,
   match,
   now,
   saved,
 }: {
-  first: boolean
   id: string
   loggedIn: boolean
   match: PredictionMatch
@@ -117,7 +170,7 @@ export function OpenCard({
   return (
     <Card aria-labelledby={id} game="prognose">
       <Heading id={id} level={2}>
-        {first ? 'Voorspel de volgende wedstrijd' : 'Voorspel ook de wedstrijd daarna'}
+        Voorspel de volgende wedstrijd
         <ForScreenReaders>{`: ${match.opponent}`}</ForScreenReaders>
       </Heading>
       <Text>

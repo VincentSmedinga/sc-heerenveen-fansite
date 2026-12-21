@@ -155,14 +155,17 @@ describe('the cards with the matches', () => {
     })
   })
 
-  it('has three full cards for a supporter, without a fold', async () => {
+  it('has a card for the next match and one card with one form for the two after it', async () => {
     currentSupporter.mockResolvedValue({ disabledAt: null, id: 7 })
 
     const html = await render()
 
     expect(html).toContain('>Voorspel de volgende wedstrijd<')
-    expect(html.match(/>Voorspel ook de wedstrijd daarna</g)).toHaveLength(2)
-    expect(html.match(/Voorspelling opslaan/g)).toHaveLength(3)
+    expect(html).not.toContain('Voorspel ook de wedstrijd daarna')
+    expect(html.match(/>Voorspel alvast de wedstrijden daarna</g)).toHaveLength(1)
+    expect(html.match(/Voorspelling opslaan/g)).toHaveLength(1)
+    expect(html.match(/Voorspellingen opslaan/g)).toHaveLength(1)
+    expect(html.match(/<form/g)).toHaveLength(2)
     expect(html).not.toContain('<details')
   })
 
@@ -170,7 +173,7 @@ describe('the cards with the matches', () => {
     const html = await render()
 
     expect(html).toContain('>Voorspel de volgende wedstrijd<')
-    expect(html).not.toContain('Voorspel ook de wedstrijd daarna')
+    expect(html).not.toContain('Voorspel alvast')
     expect(html).not.toContain('FC Utrecht')
     expect(html).not.toContain('Ajax')
   })

@@ -23,6 +23,18 @@ describe('ScoreGrid', () => {
     expect(screen.getByRole('group', { name: 'Jouw voorspelling' })).toBeTruthy()
   })
 
+  it('adds the text of another element to the name of every field', () => {
+    render(
+      <form aria-label="Voorspelling">
+        <span id="wie">tegen FC Twente</span>
+        <ScoreGrid {...props} labelledBy="wie" />
+      </form>,
+    )
+
+    expect(screen.getByRole('textbox', { name: 'Ruststand sc Heerenveen tegen FC Twente' })).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'Eindstand FC Twente tegen FC Twente' })).toBeTruthy()
+  })
+
   it('keeps the legend for a screen reader when the page hides it', () => {
     render(<ScoreGrid {...props} hideLegend />)
 
