@@ -10,6 +10,7 @@ const none = {
   goals: 0,
   matches: 0,
   minutes: 0,
+  penalties: 0,
   personFamilyName: null,
   personFamilyNamePrefix: null,
   personGivenName: null,

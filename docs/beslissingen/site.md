@@ -12799,6 +12799,7 @@
   De titel zegt wat de kaart telt: "MVP" of "speler van het seizoen" belooft een oordeel dat we niet geven.
   De kaart staat op Speeltijd omdat de gegevens uit de verslagen komen, zoals bij de kaarten daar.
 - **Alternatieven:** de kaart ook bij onvolledige seizoenen tonen met de regel over de gegevens; 80% als grens (te streng); de grens per gekozen competitie bepalen (de kaart verdwijnt dan als je de schakelaar omzet); "Doelpunten en assists" als titel; de kaart op Doelpunten of Spelers.
+- **Later:** zie _Het aandeel assists dat de kaart Betrokken bij doelpunten nodig heeft telt geen strafschoppen_ (21 december 2026): het aandeel van 70% telt alleen de doelpunten die een assist kunnen hebben, dus zonder strafschoppen.
 
 ## De minuten staan direct na gespeeld in elke tabel met cijfers van spelers
 
@@ -12811,6 +12812,23 @@
   - **De regel** staat bij `tableColumns`.
 - **Waarom:** gespeeld en minuten horen bij elkaar, en een lezer vindt de minuten in elke tabel op dezelfde plek.
 - **Alternatieven:** de minuten vóór gespeeld in elke tabel (gespeeld komt dan op de tweede plek, en dat verstoort de doelmannen die nu al goed staan); de minuten overal op de eerste plaats van de cijfers, ook vóór de wedstrijden.
+
+## Het aandeel assists dat de kaart Betrokken bij doelpunten nodig heeft telt geen strafschoppen
+
+- **Datum:** 21 december 2026
+- **Besluit:** of de kaart Betrokken bij doelpunten er is, hangt af van het aandeel doelpunten met een assist, en dat telt alleen doelpunten die een assist kunnen hebben: de doelpunten van onze spelers zonder strafschoppen (#2299).
+  - **Wat verandert:** de noemer van het aandeel en het minimum van 10 doelpunten tellen zonder strafschoppen.
+    `PlayerReportStats` krijgt `penalties`, de strafschoppen die een speler scoorde (ze zitten ook in `goals`), en `hasGoalInvolvement` trekt ze af.
+    Een eigen doelpunt telde al voor geen speler.
+  - **Wat gelijk blijft:** de grens van 70%, de drie regels van de aanwezigheid, en de cijfers op de kaart zelf: een strafschop telt nog als doelpunt voor wie hem nam.
+    De kaart toont het aandeel niet en krijgt er geen regel over.
+    Onder de lijst staat wel één zin dat een strafschop en een eigen doelpunt niet meetellen bij de vraag of we de assists genoeg kennen.
+  - **Gegevens:** geen migratie.
+  - **Uitkomst:** in de kopie van acceptatie van 20 december 2026 hebben 2026/27, 2003/04, 1999/00 en 1995/96 de kaart.
+    Daarvoor waren dat 2026/27 en 1999/00.
+- **Waarom:** een strafschop heeft nooit een assist, dus hij zegt niets over hoe volledig de assists zijn.
+  Met alle doelpunten in de noemer kan een seizoen met veel strafschoppen de grens niet halen terwijl de assists bijna compleet zijn.
+- **Alternatieven:** alle doelpunten in de noemer houden (zoals in #2289); 80% als grens zonder strafschoppen (houdt alleen 2026/27, dat met 29 van 36 doelpunten één doelpunt marge heeft); een zin onder de tabel met de cijfers van het seizoen (de kaart toont het aandeel niet).
 
 ## Speeltijd heeft de kaart Minuten per doelpunt, per seizoen, met minstens 3 doelpunten
 

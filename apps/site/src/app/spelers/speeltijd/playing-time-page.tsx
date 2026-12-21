@@ -51,13 +51,13 @@ export const playerPlayingTimeMetadata = (season: string): Promise<Metadata> =>
  * the running one, Cijfers van de fans, which count all matches and say so. The side
  * column has Minuten, Minuten per doelpunt (#2292, only where the reports cover half of the
  * matches of the choice), Assists, Betrokken bij doelpunten (#2289, only for a season whose
- * reports have at least 10 goals of ours, 70% of them with an assist), Invallers die scoorden,
- * Kaarten, Doelmannen, Negentig minuten, Starters and Finishers. A season that has some reports
- * shows what they count, and every card says of how many matches it misses the report. A season
- * without a report has a sentence and two ways on in place of the figures and the cards. A
- * season without a played match has the sentence of the theme pages. A season that we have no
- * matches of, and a `?competitie=` that is not known or is given twice, are the page "niet
- * gevonden".
+ * reports have at least 10 goals of ours without penalties, 70% of them with an assist),
+ * Invallers die scoorden, Kaarten, Doelmannen, Negentig minuten, Starters and Finishers. A
+ * season that has some reports shows what they count, and every card says of how many matches
+ * it misses the report. A season without a report has a sentence and two ways on in place of
+ * the figures and the cards. A season without a played match has the sentence of the theme
+ * pages. A season that we have no matches of, and a `?competitie=` that is not known or is
+ * given twice, are the page "niet gevonden".
  */
 export async function PlayerPlayingTimePage({
   searchParams,

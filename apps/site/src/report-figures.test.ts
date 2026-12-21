@@ -119,8 +119,8 @@ describe('the minutes per goal', () => {
 })
 
 describe('the goals and the assists together', () => {
-  const player = (id: number, family: string, goals: number, assists: number) =>
-    reportPlayer(id, `Jan ${family}`, { assists, goals, personFamilyName: family, personGivenName: 'Jan' })
+  const player = (id: number, family: string, goals: number, assists: number, penalties = 0) =>
+    reportPlayer(id, `Jan ${family}`, { assists, goals, penalties, personFamilyName: family, personGivenName: 'Jan' })
   const rows = (players: Parameters<typeof rankedPlaces>[0]) =>
     rankedPlaces(players, 'goalInvolvement', false).rows.map((row) => ({
       goals: row.goals,
@@ -181,6 +181,35 @@ describe('the goals and the assists together', () => {
       expect(hasGoalInvolvement(season(30, 20))).toBe(false)
       expect(hasGoalInvolvement(season(30, 21))).toBe(true)
       expect(hasGoalInvolvement(season(30, 30))).toBe(true)
+    })
+
+    it('leaves the penalties out of the goals, since a penalty never has an assist (#2299)', () => {
+      /** A season with `goals` goals of our players, `penalties` of them penalties. */
+      const withPenalties = (goals: number, penalties: number, assists: number) => ({
+        known: 20,
+        played: 38,
+        players: [player(1, 'Aal', goals, 0, penalties), player(2, 'Bok', 0, assists)],
+      })
+
+      // 30 goals with 6 penalties leave 24 that can have an assist: 17 is 70.8%, 16 is 66.7%.
+      expect(hasGoalInvolvement(withPenalties(30, 6, 16))).toBe(false)
+      expect(hasGoalInvolvement(withPenalties(30, 6, 17))).toBe(true)
+      // The same 17 assists with the penalties in the base are 56.7% and do not pass.
+      expect(hasGoalInvolvement(withPenalties(30, 0, 17))).toBe(false)
+      // Exactly 70%: 14 of 20.
+      expect(hasGoalInvolvement(withPenalties(24, 4, 14))).toBe(true)
+      expect(hasGoalInvolvement(withPenalties(24, 4, 13))).toBe(false)
+    })
+
+    it('needs at least ten goals without penalties: nine does not, ten does (#2299)', () => {
+      const withPenalties = (goals: number, penalties: number) => ({
+        known: 20,
+        played: 38,
+        players: [player(1, 'Aal', goals, 0, penalties), player(2, 'Bok', 0, goals)],
+      })
+
+      expect(hasGoalInvolvement(withPenalties(12, 3))).toBe(false)
+      expect(hasGoalInvolvement(withPenalties(13, 3))).toBe(true)
     })
 
     it('needs at least ten goals of our players: just under does not, exactly ten does', () => {

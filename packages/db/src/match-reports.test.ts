@@ -746,6 +746,7 @@ describe('the numbers of the players from the reports', () => {
     goals: 0,
     matches: 0,
     minutes: 0,
+    penalties: 0,
     personFamilyName: null,
     personFamilyNamePrefix: null,
     personGivenName: null,
@@ -774,6 +775,8 @@ describe('the numbers of the players from the reports', () => {
         matches: 2,
         minutes: 160,
         name: 'Luca Oyen',
+        // One of his two goals was the penalty of the cup match.
+        penalties: 1,
         playerId: oyen,
         starts: 2,
         // He played all of the first match, which ended 1-0, and left the cup match with a red
@@ -1028,6 +1031,7 @@ describe('the numbers of the players from the reports', () => {
         matches: 1,
         minutes: 70,
         name: 'Luca Oyen',
+        penalties: 1,
         playerId: oyen,
         starts: 1,
         yellowCards: 1,
