@@ -390,10 +390,10 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // The ranking is public; without predictions it says so in one line.
   { path: '/fans/foarsizzing/stand', status: 200 },
   { path: '/fans/foarsizzing/stand?wedstrijd=1', status: 200 },
-  // The game Uitblinker is open to a visitor, with the way in; fans-rating.spec.ts checks
+  // The game Útblinker is open to a visitor, with the way in; fans-rating.spec.ts checks
   // the rest.
   { path: '/fans/utblinker', status: 200 },
-  // The Uitblinkers of the year: a card with the running season, whatever the database holds.
+  // The Útblinker of the year: a card with the running season, whatever the database holds.
   { path: '/fans/utblinker/van-het-jaar', status: 200 },
   // The Fankwis as a visitor sees it, with the quiz of the month (#1482) and the archive
   // (#1480), and its months: the made-up quizzes of June 2003 (with
