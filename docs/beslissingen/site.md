@@ -13023,3 +13023,12 @@
   Samenvoegen van de drie kaarten over wissels bespaarde ongeveer 800 pixels, en dat woog niet op tegen een kaart die de drie lijsten stapelt.
   "Keer de nul gehouden" is een uitslag, een getal dat fans herkennen; op de kopie van acceptatie (20 december 2026) heeft elke gespeelde wedstrijd met een verslag dat `klaar` is en zonder tegendoelpunt precies één doelman met een nul, dus de som is gelijk aan het aantal wedstrijden zonder tegendoelpunt.
 - **Alternatieven:** de drie kaarten samenvoegen als één kaart met gestapelde lijsten, met tabbladen of als één tabel; "wissels" of "volle wedstrijden" als kerngetal (een tel van gebeurtenissen); het label "keer de nul gehouden door een doelman" (niet nodig zolang elk team-nul één doelman heeft).
+
+## Stand Foarsizzing, Stand Fjouwer en Útblinker van het jaar hebben een link terug naar hun spel
+
+- **Datum:** 21 december 2026
+- **Besluit:** de drie pagina's krijgen bovenaan, voor de kop, een link met de pijl naar links en alleen de naam van het spel: Foarsizzing, Fjouwer en Útblinker (#2298).
+  - **Hoe:** `Page.Back` met een `Link` in een `Text`, zoals Eerdere wedstrijden en Fankwis per maand die al hebben; `pageAreas` krijgt `back: true`.
+  - **De rest van Fans:** de pagina's van de spellen, Aanmelden, Inloggen en hun vervolgpagina's krijgen hem in #2328, met één gedeeld onderdeel.
+- **Waarom:** wie via de stand komt, kan nergens terug.
+- **Alternatieven:** niets doen en het menu laten volstaan; een knop in plaats van een link (een link die navigeert is nooit een knop).
