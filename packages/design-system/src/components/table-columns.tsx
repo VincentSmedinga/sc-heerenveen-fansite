@@ -64,6 +64,7 @@ export type TableColumn = {
  */
 export const tableColumns = {
   assists: { icon: 'assists', name: 'assists' },
+  average: { icon: 'average', name: 'gemiddelde score' },
   away: { icon: 'away', name: 'uit' },
   cleanSheets: { icon: 'cleanSheets', name: 'nul' },
   conceded: { icon: 'conceded', name: 'tegendoelpunten' },

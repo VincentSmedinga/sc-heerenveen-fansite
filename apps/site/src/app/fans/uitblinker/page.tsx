@@ -11,6 +11,7 @@ import { GameStatisticsCard } from '#src/fans/GameCards'
 import { gameAreas, GameHead, GameSide } from '#src/fans/GameLayout'
 import { logInPaths } from '#src/fans/log-in'
 import { fansMatchRatings, loadOwnGrades, seasonWinners } from '#src/fans/match-ratings'
+import { readPlayerNames } from '#src/fans/player-names'
 import { chosenOf, findOwnCoachRating, findOwnRatings, findRatingWindow, ratingPath } from '#src/fans/rating'
 import { currentSupporter } from '#src/fans/require-supporter'
 
@@ -99,21 +100,19 @@ export default async function RatingPage({
       (window.coach === null || coachGrade !== undefined)
 
     const saved = complete && wijzigen !== '1'
+    // The parts of the names are only needed for the table of what was saved.
+    const names = saved
+      ? await readPlayerNames(db, new Map(window.players.map((player) => [player.playerId, player.name])))
+      : new Map()
 
     card = (
-      <OpenCard
-        closesAt={window.closesAt}
-        heading={saved ? 'Je cijfers staan' : 'Geef je cijfers'}
-        match={window.match}
-        now={now}
-        withCoach={window.coach !== null}
-      >
+      <OpenCard closesAt={window.closesAt} match={window.match} now={now} withCoach={window.coach !== null}>
         {saved ? (
           <SavedView
-            closesAt={window.closesAt}
             coach={window.coach}
             {...(coachGrade === undefined ? {} : { coachGrade })}
             grades={grades}
+            names={names}
             players={window.players}
           />
         ) : (

@@ -21,6 +21,7 @@ export const matchIconNames = [
   'out',
   'penaltyMissed',
   'assists',
+  'average',
   'away',
   'cleanSheets',
   'conceded',
@@ -173,6 +174,14 @@ const drawings: Record<MatchIconName, () => ReactNode> = {
     <>
       <path className={`${p}-boot ${p}-rim`} d="M2.4 4.6h4.4v2.4c2.4.3 4.9 1.2 6.4 2.3 1 .7 1.4 1.7 1.4 2.9H2.4z" />
       <path className={`${p}-line`} d="M4 12.9v1.1M7.2 12.9v1.1M10.4 12.9v1.1M13.3 12.9v1" />
+    </>
+  ),
+  // The sign for an average, a circle with a stroke through it (Ø), for the column of a mean
+  // score. Its line stands clear of the ring's ends, so it also reads at the size of text.
+  average: () => (
+    <>
+      <circle className={`${p}-line`} cx="8" cy="8" r="5.4" />
+      <path className={`${p}-line`} d="M3.2 12.8L12.8 3.2" />
     </>
   ),
   // A bus from the front, for a match away: the window, two lights, two mirrors and two wheels,

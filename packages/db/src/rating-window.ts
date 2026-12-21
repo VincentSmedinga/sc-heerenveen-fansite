@@ -64,6 +64,8 @@ export type RatingPlayer = {
   goal: boolean
   minutes: number
   name: string
+  /** The player's row in `players`, for the parts of his name. */
+  playerId: number
   position: null | PlayerPosition
 }
 
@@ -314,6 +316,7 @@ export async function ratingWindowOf(db: Database, match: RatingMatch, now = new
               goal: stored.goals.some((goal) => goal.ours && !goal.ownGoal && goal.appearanceId === appearance.id),
               minutes,
               name: capitaliseName(appearance.name),
+              playerId: appearance.playerId,
               position: positions.get(appearance.playerId) ?? null,
             },
           ]

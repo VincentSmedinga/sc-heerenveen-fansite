@@ -39,6 +39,7 @@ vi.mock('#src/fans/match-ratings', async (importOriginal) => ({
   loadRunningRatings,
   seasonWinners,
 }))
+vi.mock('#src/fans/player-names', () => ({ readPlayerNames: vi.fn(async () => new Map()) }))
 vi.mock('#src/fans/require-supporter', () => ({ currentSupporter }))
 vi.mock('#src/fans/game-figures', () => ({
   ratingFigures: () => Promise.resolve({ archive: 53_331, season: 5 }),
@@ -85,8 +86,8 @@ const next: RatingMatch = {
   status: 'scheduled',
 }
 const players: RatingPlayer[] = [
-  { appearanceId: 11, assist: false, goal: false, minutes: 90, name: 'Luca Oyen', position: 'doelman' },
-  { appearanceId: 12, assist: false, goal: true, minutes: 75, name: 'Pim Spits', position: 'aanvaller' },
+  { appearanceId: 11, assist: false, goal: false, minutes: 90, name: 'Luca Oyen', playerId: 111, position: 'doelman' },
+  { appearanceId: 12, assist: false, goal: true, minutes: 75, name: 'Pim Spits', playerId: 112, position: 'aanvaller' },
 ]
 const base = {
   closesAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
@@ -169,7 +170,7 @@ describe('the page of the Uitblinker', () => {
     const html = await render({ opgeslagen: '1' })
 
     expect(html).toContain('Wijzigen</button>')
-    expect(html).toMatch(/<h2[^>]*>Je cijfers staan<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*>Geef je cijfers<\/h2>/)
     expect(html).toContain('Jouw cijfers')
     expect(html).not.toContain('type="radio"')
   })
@@ -225,8 +226,9 @@ describe('the page of the Uitblinker', () => {
 
     const saved = await render()
 
-    expect(saved).toContain('Robin Veldman (trainer)')
-    expect(saved).toContain('Je cijfers staan')
+    expect(saved).toContain('Robin Veldman')
+    expect(saved).toContain('Wijzigen')
+    expect(saved).not.toContain('Je cijfers staan')
     expect(saved).not.toContain('type="radio"')
   })
 

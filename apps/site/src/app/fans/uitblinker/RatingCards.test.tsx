@@ -44,8 +44,8 @@ const next: RatingMatch = {
   status: 'scheduled',
 }
 const players: RatingPlayer[] = [
-  { appearanceId: 11, assist: false, goal: false, minutes: 90, name: 'Luca Oyen', position: 'doelman' },
-  { appearanceId: 12, assist: false, goal: true, minutes: 75, name: 'Pim Spits', position: 'aanvaller' },
+  { appearanceId: 11, assist: false, goal: false, minutes: 90, name: 'Luca Oyen', playerId: 111, position: 'doelman' },
+  { appearanceId: 12, assist: false, goal: true, minutes: 75, name: 'Pim Spits', playerId: 112, position: 'aanvaller' },
 ]
 
 describe('the card with the form', () => {
@@ -145,7 +145,6 @@ const running = (appearanceId: number, name: string, average: number, count: num
 describe('what is shown after saving', () => {
   const html = renderToStaticMarkup(
     <SavedView
-      closesAt={closesAt}
       coach={null}
       grades={
         new Map([
@@ -153,6 +152,7 @@ describe('what is shown after saving', () => {
           [12, 9],
         ])
       }
+      names={new Map([[111, { givenName: 'Luca', surname: 'Oyen' }]])}
       players={players}
     />,
   )
@@ -163,10 +163,32 @@ describe('what is shown after saving', () => {
       .replaceAll(/\s+/g, ' ')
       .trim()
 
-  it('has the notice with the moment, and the button Wijzigen that goes to the form', () => {
-    expect(html).toMatch(/<p[^>]*role="status"[^>]*>Je kunt ze wijzigen tot donderdag 26 november om 20:00.<\/p>/)
+  it('has the button Wijzigen under the table, a soft button that goes to the form', () => {
     expect(html).toMatch(/<form[^>]*action="\/fans\/uitblinker"[^>]*method="get"/)
     expect(html).toMatch(/<button[^>]*value="1" name="wijzigen">Wijzigen<\/button>/)
+    expect(html).toContain('hf-button-soft')
+    expect(html.indexOf('</table>')).toBeLessThan(html.indexOf('Wijzigen'))
+  })
+
+  it('has no notice of its own: the card above already says until when the grades can change', () => {
+    expect(html).not.toContain('role="status"')
+    expect(html).not.toContain('Je kunt ze wijzigen')
+  })
+
+  it('has a table as wide as its content, in a group', () => {
+    expect(html).toMatch(/^<div class="hf-data-table-group"[^>]*><div class="hf-table-container">/)
+  })
+
+  it('shows the names in PlayerName, with the surname in the stronger weight and nothing bold of its own', () => {
+    const [header] = rows[1]?.match(/<th[\s\S]*?<\/th>/) ?? []
+
+    expect(header).toMatch(/Luca[\s\S]*Oyen/)
+    expect(header).toContain('hf-player-name')
+    expect(header).not.toContain('<strong')
+  })
+
+  it('has no marks after the names: no (t), (u) or (trainer)', () => {
+    expect(html).not.toMatch(/\((?:t|u|trainer)\)/)
   })
 
   it('has no sentence about the standing so far', () => {
@@ -194,27 +216,26 @@ describe('the order of the table after saving', () => {
     goal: false,
     minutes: 90,
     name,
+    playerId: 200 + index,
     position: 'middenvelder',
   }))
   const order = (coach = false) => {
     const html = renderToStaticMarkup(
       <SavedView
-        closesAt={closesAt}
         coach={coach ? { name: 'Robin Veldman', staffId: 3 } : null}
         grades={new Map(four.map((player) => [player.appearanceId, 7]))}
         // The form lists the players by name, and the table must not follow that order.
+        names={new Map()}
         players={four.toSorted((a, b) => a.name.localeCompare(b.name))}
       />,
     )
 
-    return [...html.matchAll(/(Dirk Proper|Anton Beets|Mark Visser|Piet Dijk|Robin Veldman \(trainer\))/g)].map(
-      (found) => found[0],
-    )
+    return [...html.matchAll(/(Dirk Proper|Anton Beets|Mark Visser|Piet Dijk|Robin Veldman)/g)].map((found) => found[0])
   }
 
   it('follows the line-up, and puts the coach last', () => {
     expect(order()).toEqual(['Dirk Proper', 'Anton Beets', 'Mark Visser', 'Piet Dijk'])
-    expect(order(true)).toEqual(['Dirk Proper', 'Anton Beets', 'Mark Visser', 'Piet Dijk', 'Robin Veldman (trainer)'])
+    expect(order(true)).toEqual(['Dirk Proper', 'Anton Beets', 'Mark Visser', 'Piet Dijk', 'Robin Veldman'])
   })
 })
 
@@ -308,7 +329,6 @@ describe('the card Uitblinkers', () => {
 describe('the head coach in what is shown after saving', () => {
   const withCoach = renderToStaticMarkup(
     <SavedView
-      closesAt={closesAt}
       coach={{ name: 'Robin Veldman', staffId: 3 }}
       coachGrade={6.5}
       grades={
@@ -317,14 +337,16 @@ describe('the head coach in what is shown after saving', () => {
           [12, 9],
         ])
       }
+      names={new Map()}
       players={players}
     />,
   )
 
-  it('puts the head coach last, after a heavier line, as "Naam (trainer)", with his own grade', () => {
-    expect(withCoach).toContain('Robin Veldman (trainer)')
-    expect(withCoach.indexOf('Pim Spits')).toBeLessThan(withCoach.indexOf('Robin Veldman (trainer)'))
-    expect(withCoach).toContain('hf-data-table-total')
+  it('puts the head coach last, with his own grade and the word trainer for a screen reader only', () => {
+    expect(withCoach).toContain('Robin Veldman')
+    expect(withCoach).not.toContain('(trainer)')
+    expect(withCoach).toMatch(/Robin Veldman[\s\S]*hf-visually-hidden[^>]*>[^<]*trainer/)
+    expect(withCoach.indexOf('Pim Spits')).toBeLessThan(withCoach.indexOf('Robin Veldman'))
     expect(withCoach).toContain('>6½<')
   })
 
@@ -352,7 +374,7 @@ describe('the head coach in the table of a closed match', () => {
       />,
     )
 
-    expect(html.indexOf('Teun Kuil')).toBeLessThan(html.indexOf('Robin Veldman (trainer)'))
+    expect(html.indexOf('Teun Kuil')).toBeLessThan(html.indexOf('Robin Veldman'))
     expect(html).toContain('hf-data-table-total')
     expect(html.match(/>Uitblinker</g)).toHaveLength(1)
   })
