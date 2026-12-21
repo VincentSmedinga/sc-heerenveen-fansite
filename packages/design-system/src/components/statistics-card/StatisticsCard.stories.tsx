@@ -52,7 +52,8 @@ export const SeasonOnly = meta.story({
   parameters: {
     docs: {
       description: {
-        story: 'Een spel dat de oude Fansite niet had, laat het archief weg en zegt in plaats daarvan wat er nieuw is.',
+        story:
+          'Een spel dat de Fansite van toen niet had, laat het archief weg en zegt in plaats daarvan wat er nieuw is.',
       },
     },
   },
