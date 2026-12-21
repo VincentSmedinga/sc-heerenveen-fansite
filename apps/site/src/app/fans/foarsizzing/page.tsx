@@ -17,7 +17,7 @@ import { currentSupporter } from '#src/fans/require-supporter'
 import { readPredictionCrowd } from '#src/PredictionCrowdCard'
 
 import { RulesCard } from './PointsCards'
-import { ClosedCard, NoMatchCard, OpenCard } from './PredictionCards'
+import { AheadCard, ClosedCard, NoMatchCard, OpenCard } from './PredictionCards'
 import { LastRound, roundPointsOf } from './SideCards'
 import { StandCard } from './StandCards'
 
@@ -32,13 +32,13 @@ export const dynamic = 'force-dynamic'
 export const generateMetadata = (): Metadata => ({ robots: { follow: false, index: false }, title: 'Foarsizzing' })
 
 /**
- * The page of the game Foarsizzing: the matches to come that can be predicted now, each a full
- * card with its own form for a supporter who is logged in, and the first match with the way in
- * for a visitor who is not. From the kick-off the card shows the match as closed above them,
- * and the next match moves in. The page is the same for a visitor, so it names no personal
- * data; the personal part (the predictions) is read only with a session. What a supporter
- * predicted and how it went is on its own page (#2272). A blocked account goes to the page
- * that says so.
+ * The page of the game Foarsizzing: the next match to come with a card of its own, and for a
+ * supporter who is logged in one card with one form for the matches after it; a visitor who is
+ * not logged in sees the first match with the way in. From the kick-off the card shows the
+ * match as closed above them, and the next match moves in. The page is the same for a visitor,
+ * so it names no personal data; the personal part (the predictions) is read only with a
+ * session. What a supporter predicted and how it went is on its own page (#2272). A blocked
+ * account goes to the page that says so.
  */
 export default async function PredictionPage() {
   const supporter = await currentSupporter()
@@ -59,8 +59,6 @@ export default async function PredictionPage() {
   const allPredictions = mine.some((item) => outcomeBlockOf(item) !== undefined) ? (
     <CardLink href={predictionsListPath}>Al je voorspellingen</CardLink>
   ) : null
-  // A visitor sees the first match only, with the way in; a supporter sees all of them.
-  const shown = loggedIn ? upcoming : upcoming.slice(0, 1)
   const season = seasonOf(now)
   const ranking = await seasonRanking(season)
   // The last match with a result and predictions: the round of the card "Vorige ronde" and the
@@ -92,19 +90,25 @@ export default async function PredictionPage() {
         {upcoming.length === 0 ? (
           <NoMatchCard heading="Volgende wedstrijd" id="geen-wedstrijd" />
         ) : (
-          await Promise.all(
-            shown.map(async (match, index) => (
-              <OpenCard
-                first={index === 0}
-                id={matchAnchor(match.id)}
-                key={match.id}
-                loggedIn={loggedIn}
-                match={match}
+          <>
+            <OpenCard
+              id={matchAnchor(upcoming[0]!.id)}
+              loggedIn={loggedIn}
+              match={upcoming[0]!}
+              now={now}
+              saved={await savedOf(upcoming[0])}
+            />
+            {loggedIn && upcoming.length > 1 ? (
+              <AheadCard
+                id="wedstrijden-daarna"
+                matches={upcoming.slice(1)}
                 now={now}
-                saved={await savedOf(match)}
+                saved={Object.fromEntries(
+                  await Promise.all(upcoming.slice(1).map(async (match) => [match.id, await savedOf(match)] as const)),
+                )}
               />
-            )),
-          )
+            ) : null}
+          </>
         )}
       </Page.Cell>
       <GameSide

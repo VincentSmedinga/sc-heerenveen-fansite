@@ -7,10 +7,10 @@ import { sentMails } from './fake-mail'
 // A supporter predicts the half-time and the full-time score of the matches to come (#1447,
 // #1907, #2272). The made-up data has a match that began an hour ago (the live report, Testdorp
 // FC), and then three to come: Proefstad SV in three days, SV Proefdorp in five, and Nepstad
-// Rangers without a known kick-off. The page shows the first as closed, and under it a full
-// card for each of the three: the forms of Proefstad SV and SV Proefdorp, both open, and none
-// for Nepstad Rangers yet. A visitor sees only the card of Proefstad SV. Each test makes an
-// account of its own, so a second run finds no prediction that is there already.
+// Rangers without a known kick-off. The page shows the first as closed, and under it a card for
+// the first, Proefstad SV, and one card for the other two, with the form of SV Proefdorp open
+// and none for Nepstad Rangers yet (#2326). A visitor sees only the card of Proefstad SV. Each
+// test makes an account of its own, so a second run finds no prediction that is there already.
 
 const unique = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`
 
@@ -30,9 +30,8 @@ async function codeTo(address: string, count: number) {
 /** The card of the first match to come. */
 const nextCard = (page: Page) => page.getByRole('region', { name: /^Voorspel de volgende wedstrijd ?: Proefstad SV$/ })
 
-/** The card of the second match to come, which only a supporter sees. */
-const secondCard = (page: Page) =>
-  page.getByRole('region', { name: /^Voorspel ook de wedstrijd daarna ?: SV Proefdorp$/ })
+/** The card of the matches after the next, which only a supporter sees. */
+const aheadCard = (page: Page) => page.getByRole('region', { name: 'Voorspel alvast de wedstrijden daarna' })
 
 /** Opens the page with the form of the first match to come. */
 async function openForm(page: Page) {
@@ -62,8 +61,11 @@ async function signUp(page: Page) {
   return address
 }
 
-const field = (card: Locator, row: 'Eindstand' | 'Ruststand', club: string) =>
-  card.getByRole('textbox', { name: `${row} ${club}` })
+const field = (card: Locator, row: 'Eindstand' | 'Ruststand', club: string, match = '') =>
+  card.getByRole('textbox', {
+    exact: match !== '',
+    name: `${row} ${club}${match === '' ? '' : ` wedstrijd tegen ${match}`}`,
+  })
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
@@ -91,13 +93,13 @@ test.describe('without JavaScript', () => {
     // The second match has a form of its own, away from home.
     await openForm(page)
 
-    const second = secondCard(page)
+    const second = aheadCard(page)
 
-    await field(second, 'Ruststand', 'SV Proefdorp').fill('0')
-    await field(second, 'Ruststand', 'sc Heerenveen').fill('2')
-    await field(second, 'Eindstand', 'SV Proefdorp').fill('1')
-    await field(second, 'Eindstand', 'sc Heerenveen').fill('3')
-    await second.getByRole('button', { name: 'Voorspelling opslaan' }).click()
+    await field(second, 'Ruststand', 'SV Proefdorp', 'SV Proefdorp').fill('0')
+    await field(second, 'Ruststand', 'sc Heerenveen', 'SV Proefdorp').fill('2')
+    await field(second, 'Eindstand', 'SV Proefdorp', 'SV Proefdorp').fill('1')
+    await field(second, 'Eindstand', 'sc Heerenveen', 'SV Proefdorp').fill('3')
+    await second.getByRole('button', { name: /^Voorspelling opslaan ?, SV Proefdorp$/ }).click()
 
     // The page came back with the notice in the card of the second match.
     await expect(second.getByText('Je voorspelling staat. Rust 0–2, eind 1–3.')).toBeVisible()
@@ -106,7 +108,7 @@ test.describe('without JavaScript', () => {
     // Each form keeps what was predicted, also on a new visit.
     await openForm(page)
     await expect(field(next, 'Eindstand', 'sc Heerenveen')).toHaveValue('2')
-    await expect(field(second, 'Eindstand', 'sc Heerenveen')).toHaveValue('3')
+    await expect(field(second, 'Eindstand', 'sc Heerenveen', 'SV Proefdorp')).toHaveValue('3')
     await field(next, 'Eindstand', 'sc Heerenveen').fill('3')
     await next.getByRole('button', { name: 'Wijziging opslaan' }).click()
 
@@ -216,17 +218,52 @@ test('predicts two matches with the forms of the page, with the focus on the sum
   await expect(notice).toBeFocused()
 
   // The second match, open under the first, with a notice of its own.
-  const second = secondCard(page)
+  const second = aheadCard(page)
 
-  await field(second, 'Ruststand', 'SV Proefdorp').fill('1')
-  await field(second, 'Ruststand', 'sc Heerenveen').fill('1')
-  await field(second, 'Eindstand', 'SV Proefdorp').fill('1')
-  await field(second, 'Eindstand', 'sc Heerenveen').fill('2')
+  await field(second, 'Ruststand', 'SV Proefdorp', 'SV Proefdorp').fill('1')
+  await field(second, 'Ruststand', 'sc Heerenveen', 'SV Proefdorp').fill('1')
+  await field(second, 'Eindstand', 'SV Proefdorp', 'SV Proefdorp').fill('1')
+  await field(second, 'Eindstand', 'sc Heerenveen', 'SV Proefdorp').fill('2')
   await second.getByRole('button', { name: /^Voorspelling opslaan ?, SV Proefdorp$/ }).click()
 
   const secondNotice = second.getByText('Je voorspelling staat. Rust 1–1, eind 1–2.')
 
   await expect(secondNotice).toBeFocused()
   await expect(next.getByText('Je voorspelling staat. Rust 0–0, eind 1–1.')).toBeVisible()
+  await checkPage(page)
+})
+
+test('saves the matches after the next with one button: empty is no error, half is an error at the field', async ({
+  page,
+}) => {
+  await signUp(page)
+  await page.goto('/fans/foarsizzing')
+
+  const ahead = aheadCard(page)
+  const save = ahead.getByRole('button', { name: /^Voorspelling opslaan ?, SV Proefdorp$/ })
+
+  // Nepstad Rangers has no known kick-off: the card says so and has no fields for it.
+  await expect(ahead.getByText('Zodra de aftrap bekend is, kun je hier voorspellen.')).toBeVisible()
+  await expect(ahead.getByRole('textbox')).toHaveCount(4)
+
+  // Nothing filled in: nothing is stored and it is no error.
+  await save.click()
+
+  const empty = ahead.getByText('Je hebt niets ingevuld, dus er is niets opgeslagen.')
+
+  await expect(empty).toBeFocused()
+  await expect(ahead.getByRole('region', { name: 'Er ontbreekt nog iets' })).toHaveCount(0)
+
+  // Half filled in: the summary names the match, links to the field and takes the focus.
+  await field(ahead, 'Ruststand', 'SV Proefdorp', 'SV Proefdorp').fill('1')
+  await save.click()
+
+  const summary = ahead.getByRole('region', { name: 'Er ontbreekt nog iets' })
+
+  await expect(summary).toBeFocused()
+  await expect(summary.getByRole('link').first()).toContainText('SV Proefdorp: Vul de goals van sc Heerenveen')
+  await summary.getByRole('link').first().click()
+  await expect(field(ahead, 'Ruststand', 'sc Heerenveen', 'SV Proefdorp')).toBeFocused()
+  await expect(field(ahead, 'Ruststand', 'SV Proefdorp', 'SV Proefdorp')).toHaveValue('1')
   await checkPage(page)
 })

@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { PredictionMatch } from '#src/fans/prediction'
 
-import { ClosedCard, NoMatchCard, OpenCard } from './PredictionCards'
+import { AheadCard, ClosedCard, NoMatchCard, OpenCard } from './PredictionCards'
 
-vi.mock('./actions', () => ({ savePredictionAction: vi.fn() }))
+vi.mock('./actions', () => ({ savePredictionAction: vi.fn(), savePredictionsAction: vi.fn() }))
 
 // Read with the morning of Friday 20 November 2026 (Dutch time) as now.
 const now = new Date('2026-11-20T10:00:00Z')
@@ -27,7 +27,7 @@ const match: PredictionMatch = {
 const saved = { fullTimeAway: '1', fullTimeHome: '2', halftimeAway: '0', halftimeHome: '1' }
 
 const open = (props: Partial<Parameters<typeof OpenCard>[0]> = {}) =>
-  renderToStaticMarkup(<OpenCard first id="kop" loggedIn match={match} now={now} saved={undefined} {...props} />)
+  renderToStaticMarkup(<OpenCard id="kop" loggedIn match={match} now={now} saved={undefined} {...props} />)
 
 describe('the card of the match to predict', () => {
   it('has the heading, the Tag with the deadline and the match', () => {
@@ -93,29 +93,83 @@ describe('the card of the match to predict', () => {
     expect(html).not.toContain('hf-tag-open')
   })
 
-  it('asks for the match after that on the cards after the first, each with its form open', () => {
-    const html = open({ first: false })
-
-    expect(html).toMatch(
-      /<h2[^>]*id="kop"[^>]*>Voorspel ook de wedstrijd daarna<span class="hf-visually-hidden">: FC Twente<\/span><\/h2>/,
-    )
-    expect(html).not.toContain('<details')
-    expect(html).toContain('Ruststand')
-  })
-
-  it('gives each way in for a visitor ids of its own', () => {
-    const html = open({ first: false, loggedIn: false })
-
-    expect(html).not.toContain('<details')
-    expect(html).toContain('Log in om te voorspellen')
-    expect(html).toContain('id="kop-e-mail"')
-    expect(html).toContain('for="kop-e-mail"')
-    expect(html).toContain('name="e-mail"')
-    expect(html).not.toContain('id="e-mail"')
-  })
-
   it('has no way in without a known kick-off', () => {
     expect(open({ loggedIn: false, match: { ...match, kickoffAt: null } })).not.toContain('name="e-mail"')
+  })
+})
+
+const second: PredictionMatch = {
+  ...match,
+  home: false,
+  id: 8,
+  kickoffAt: new Date('2026-11-28T19:00:00Z'),
+  matchDate: '2026-11-28',
+  opponent: 'SV Proefdorp',
+}
+const ahead = (props: Partial<Parameters<typeof AheadCard>[0]> = {}) =>
+  renderToStaticMarkup(<AheadCard id="daarna" matches={[match, second]} now={now} saved={{}} {...props} />)
+
+describe('the card of the matches after the next', () => {
+  it('has one heading, the intro, one form and one button for two matches', () => {
+    const html = ahead()
+
+    expect(html).toMatch(/<h2[^>]*id="daarna"[^>]*>Voorspel alvast de wedstrijden daarna<\/h2>/)
+    expect(html).toContain('Ga je op vakantie? Zo mis je geen ronde.')
+    expect(html.match(/<form/g)).toHaveLength(1)
+    expect(html.match(/<button/g)).toHaveLength(1)
+    expect(html).toMatch(
+      /<button[^>]*>Voorspellingen opslaan<span class="hf-visually-hidden">, FC Twente en SV Proefdorp<\/span><\/button>/,
+    )
+    expect(html).toMatch(/<h3[^>]*>FC Twente<\/h3>/)
+    expect(html).toMatch(/<h3[^>]*>SV Proefdorp<\/h3>/)
+    expect(html).toContain('Open tot zaterdag 16:45')
+    expect(html).toContain('id="wedstrijd-7"')
+    expect(html).toContain('id="wedstrijd-8"')
+  })
+
+  it('names each field after its match and keeps the numbers of two matches apart', () => {
+    const html = ahead()
+
+    expect(html).toContain('name="7-halftimeHome"')
+    expect(html).toContain('name="8-fullTimeAway"')
+    expect(html).toContain('id="voorspelling-7-halftimeHome"')
+    expect(html).toContain('id="voorspelling-8-halftimeHome"')
+    expect(html).toContain('>wedstrijd tegen FC Twente<')
+    expect(html).toContain('>wedstrijd tegen SV Proefdorp<')
+    expect(html).toMatch(/aria-labelledby="\S*-Ruststand \S*-home voorspelling-7-wie"/)
+    expect(html).toContain('<input type="hidden" name="wedstrijd" value="7"/>')
+    expect(html).toContain('<input type="hidden" name="wedstrijd" value="8"/>')
+  })
+
+  it('has the singular for one match, and no plural on the button', () => {
+    const html = ahead({ matches: [second] })
+
+    expect(html).toContain('>Voorspel alvast de wedstrijd daarna<')
+    expect(html).toMatch(/<button[^>]*>Voorspelling opslaan<span[^>]*>, SV Proefdorp<\/span><\/button>/)
+    expect(html.match(/name="wedstrijd"/g)).toHaveLength(1)
+  })
+
+  it('offers the change and fills the fields where a prediction was stored', () => {
+    const html = ahead({ saved: { 8: saved } })
+
+    expect(html).toContain('>Wijzigingen opslaan<')
+    expect(html).toMatch(/name="8-fullTimeHome"[^>]*value="2"|value="2"[^>]*name="8-fullTimeHome"/)
+  })
+
+  it('shows no fields for a match without a known kick-off, and no field when none is open', () => {
+    const html = ahead({ matches: [match, { ...second, kickoffAt: null }] })
+
+    expect(html).toContain('Zodra de aftrap bekend is, kun je hier voorspellen.')
+    expect(html).toContain('Aftrap nog niet bekend')
+    expect(html).not.toContain('name="8-halftimeHome"')
+    expect(html).toContain('name="7-halftimeHome"')
+    expect(ahead({ matches: [{ ...second, kickoffAt: null }] })).not.toContain('<button')
+  })
+
+  it('shows no fields for a match that has begun', () => {
+    const html = ahead({ matches: [{ ...second, kickoffAt: new Date('2026-11-20T09:00:00Z') }] })
+
+    expect(html).not.toContain('<input')
   })
 })
 

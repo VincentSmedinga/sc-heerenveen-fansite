@@ -31,6 +31,12 @@ export type ScoreGridProps = {
    */
   ids?: ScoreGridValues
   /**
+   * The `id` of an element whose text is added to the name of every field, for a page with
+   * more than one grid, where the labels of two grids would otherwise be the same. The element
+   * may be hidden from the eye, such as "tegen FC Twente".
+   */
+  labelledBy?: string
+  /**
    * The text of the legend of the fieldset, such as "Jouw voorspelling". The page gives it, so
    * it says what the grid is for.
    */
@@ -74,6 +80,7 @@ export const ScoreGrid = ({
   hideLegend = false,
   homeName,
   ids = {},
+  labelledBy,
   legend,
   names = {},
   onValueChange,
@@ -142,7 +149,7 @@ export const ScoreGrid = ({
                       .join(' ') || undefined
                   }
                   aria-invalid={fieldError ? true : undefined}
-                  aria-labelledby={`${labelOf(row)} ${clubId}`}
+                  aria-labelledby={[labelOf(row), clubId, labelledBy].filter(Boolean).join(' ')}
                   autoComplete="off"
                   className="hf-score-grid-field"
                   defaultValue={values ? undefined : defaultValues?.[field]}

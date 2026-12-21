@@ -72,7 +72,22 @@ const valuesOf = (row: Record<ScoreField, number>): PredictionValues => ({
 /** The id of the field of a match, which the summary of the errors links to. */
 export const fieldId = (matchId: number, field: ScoreField) => `voorspelling-${matchId}-${field}`
 
+/**
+ * The name of a field in the form of the matches after the next, which has the fields of
+ * several matches: `7-halftimeHome`. The form of one match keeps the plain name of the field.
+ */
+export const aheadFieldName = (matchId: number, field: ScoreField) => `${matchId}-${field}`
+
 const standOf = (field: ScoreField) => (field.startsWith('halftime') ? 'rust' : 'eind')
+
+/** What the form of the matches after the next shows for one of them after a submit. */
+export type AheadResult = PredictionState & {
+  /** Set when nothing was filled in for the match: nothing was stored and nothing is wrong. */
+  empty?: true
+}
+
+/** What the form of the matches after the next shows after a submit, by number of the match. */
+export type AheadState = { results: Record<number, AheadResult> }
 
 /** What the form shows after a submit: the values, the errors, and what came of it. */
 export type PredictionState = {
@@ -89,6 +104,8 @@ export function errorMessage(field: ScoreField, club: string, problem: 'invalid'
     ? `Vul de goals van ${club} bij de ${standOf(field)}stand in.`
     : `Vul bij de ${standOf(field)}stand van ${club} één cijfer van 0 tot ${predictionMaxGoals} in.`
 }
+
+export const emptyAheadState: AheadState = { results: {} }
 
 export const emptyPredictionState: PredictionState = { errors: {}, values: {} }
 
@@ -213,6 +230,9 @@ export const deadlineText = (kickoffAt: Date, now = new Date()) => `Open tot ${k
 /** The two scores of the notice, in the order of the clubs on the line: "Rust 1–0, eind 2–1" */
 export const standsText = (values: PredictionValues) =>
   `Rust ${values.halftimeHome}–${values.halftimeAway}, eind ${values.fullTimeHome}–${values.fullTimeAway}`
+
+/** The words of the notice of the form that has no prediction filled in at all. */
+export const nothingFilledInMessage = 'Je hebt niets ingevuld, dus er is niets opgeslagen.'
 
 /** The words of the notice above a form that was stored. */
 export const savedMessage = (values: PredictionValues, changed: boolean) =>
