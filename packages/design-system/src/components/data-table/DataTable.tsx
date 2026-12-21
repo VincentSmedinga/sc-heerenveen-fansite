@@ -8,7 +8,14 @@ import {
   useId,
 } from 'react'
 
-import type { DataTableColumn, DataTableRow, DataTableTextColumn, DataTableTextRow } from './dataTableTypes'
+import type {
+  DataTableColumn,
+  DataTableColumnGroup,
+  DataTableDefaultSort,
+  DataTableRow,
+  DataTableTextColumn,
+  DataTableTextRow,
+} from './dataTableTypes'
 
 import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
@@ -21,6 +28,7 @@ import {
   needsFoldContainer,
   numberColumnClass,
   PlaceHeader,
+  RowNumberHeader,
   sortableColumnsOf,
   TableContainer,
   TableRows,
@@ -35,6 +43,8 @@ import { SortableDataTable } from './SortableDataTable'
 export type {
   DataTableCell,
   DataTableColumn,
+  DataTableColumnGroup,
+  DataTableDefaultSort,
   DataTableRow,
   DataTableSortValue,
   DataTableTextColumn,
@@ -43,7 +53,28 @@ export type {
 } from './dataTableTypes'
 
 export type DataTableProps =
-  | ({
+  | (DataTableBaseProps & {
+      /**
+       * `text` is a table with text in it, such as a list of matches: the columns start at the
+       * start, a row header can have a second line, and a cell can hold any content.
+       */
+      appearance: 'text'
+      /**
+       * The column headers, in order, as plain text. The first holds the row headers. A column
+       * given as `{ fold: true, name }` folds under the name of the row where the table is too
+       * narrow for it, such as the date of a match on a phone.
+       */
+      columns: readonly (DataTableTextColumn | string)[]
+      /** Only a table of numbers has a starting order, groups of columns and row numbers. */
+      defaultSort?: never
+      groups?: never
+      rowNumbers?: never
+      /** The rows of the table, from the first down. */
+      rows: readonly DataTableTextRow[]
+      /** Only a table of numbers has columns that stay. */
+      stickyColumns?: never
+    })
+  | (DataTableBaseProps & {
       /** `numbers` is the table of numbers, which is the default. */
       appearance?: 'numbers'
       /**
@@ -58,6 +89,36 @@ export type DataTableProps =
        * one with only a link.
        */
       columns: readonly (DataTableColumn | string)[]
+      /**
+       * The order a sortable table starts in: the column (its `name`) and the direction. The
+       * server draws the rows in that order, with the arrow and `aria-sort` on the header and
+       * the column as the key figure, so it works without JavaScript. The third click on any
+       * header gives that order back, not an unsorted table, and the first click on another
+       * header sorts on that one as ever. Equal values stand in the order of the row headers.
+       */
+      defaultSort?: DataTableDefaultSort
+      /**
+       * Divides the columns into groups, for a table with so many columns that a phone shows
+       * only a few at a time. Where the block of the table is too narrow for all its columns,
+       * a row of buttons named `Kolommen` shows above it, a button for each group, and the
+       * chosen group shows its columns, so the row numbers and the first column stay. The
+       * table opens on the group with the column it is sorted on, and a line above it says
+       * what it is sorted on when that column is in another group. The legend under the table
+       * then holds only the columns of the chosen group, and only those that have an `icon`,
+       * and the text of `legend` shows where all columns do. The choice is not kept. The room
+       * is that of the block, not of the screen (see data-table.css). Without JavaScript there
+       * is no row of buttons and every column is there, and so on paper. A column that is in no
+       * group always shows. The table must sort.
+       */
+      groups?: readonly DataTableColumnGroup[]
+      /**
+       * Starts every row with its number on the screen, from 1: the header is `#`, which a
+       * screen reader says as `nummer`, and it has no item in the legend. The number stays with
+       * the row on the screen, so the row at the top is always 1, whatever the table is sorted
+       * on, and rows with equal values have a number each. It is not a place in a ranking, so
+       * it cannot go with a `position` or `sortablePlaces`, and the table throws when it does.
+       */
+      rowNumbers?: boolean
       /** The rows of the table, from the first down. */
       rows: readonly DataTableRow[]
       /**
@@ -76,23 +137,6 @@ export type DataTableProps =
        * whole table scrolls.
        */
       stickyColumns?: boolean
-    } & DataTableBaseProps)
-  | (DataTableBaseProps & {
-      /**
-       * `text` is a table with text in it, such as a list of matches: the columns start at the
-       * start, a row header can have a second line, and a cell can hold any content.
-       */
-      appearance: 'text'
-      /**
-       * The column headers, in order, as plain text. The first holds the row headers. A column
-       * given as `{ fold: true, name }` folds under the name of the row where the table is too
-       * narrow for it, such as the date of a match on a phone.
-       */
-      columns: readonly (DataTableTextColumn | string)[]
-      /** The rows of the table, from the first down. */
-      rows: readonly DataTableTextRow[]
-      /** Only a table of numbers has columns that stay. */
-      stickyColumns?: never
     })
 
 /** What a table of numbers and a table with text have in common. */
@@ -165,16 +209,29 @@ export const DataTable = ({ legend, ...props }: DataTableProps) => {
     return <DataTableWithoutLegend {...props} />
   }
 
+  const footnoteNodes = footnotes.map((footnote, index) => (
+    <span className="hf-table-footnote" key={footnote}>
+      <span aria-hidden="true">{footnoteSign(index)}</span> {footnote}
+    </span>
+  ))
+
+  // A table with groups holds its legend itself, because the legend follows the chosen group.
+  if (props.appearance !== 'text' && props.groups !== undefined) {
+    return (
+      <DataTableWithoutLegend
+        {...props}
+        aria-describedby={legendId}
+        legendParts={{ footnotes: footnoteNodes, id: legendId, text: legend }}
+      />
+    )
+  }
+
   return (
     <>
       <DataTableWithoutLegend {...props} aria-describedby={legendId} />
       <p className="hf-meta hf-bar-legend" id={legendId}>
         {legend}
-        {footnotes.map((footnote, index) => (
-          <span className="hf-table-footnote" key={footnote}>
-            <span aria-hidden="true">{footnoteSign(index)}</span> {footnote}
-          </span>
-        ))}
+        {footnoteNodes}
       </p>
     </>
   )
@@ -185,6 +242,10 @@ const DataTableWithoutLegend = ({
   caption,
   className,
   columns,
+  defaultSort,
+  groups,
+  legendParts,
+  rowNumbers = false,
   rows,
   scrolls = true,
   sortable = true,
@@ -192,7 +253,11 @@ const DataTableWithoutLegend = ({
   stickyColumns = false,
   style,
   ...props
-}: DataTableProps & { scrolls?: boolean; sortablePlaces?: boolean }) => {
+}: DataTableProps & {
+  legendParts?: { footnotes: ReactNode; id: string; text: ReactNode }
+  scrolls?: boolean
+  sortablePlaces?: boolean
+}) => {
   const label = scrolls ? caption : undefined
 
   if (sortable) {
@@ -205,6 +270,14 @@ const DataTableWithoutLegend = ({
         `A table with a position, a total row or a gap row cannot sort, so give it sortable={false}: ${caption}`,
       )
     }
+  }
+
+  if (rowNumbers && (sortablePlaces || (rows as readonly DataTableRow[]).some((row) => row.position !== undefined))) {
+    throw new Error(`A table with rowNumbers cannot have a position or sortablePlaces: ${caption}`)
+  }
+
+  if ((defaultSort !== undefined || groups !== undefined) && !sortable) {
+    throw new Error(`A table with a defaultSort or groups must sort, so it cannot have sortable={false}: ${caption}`)
   }
 
   // The union of the props is lost by taking them apart, so the two kinds are told apart here.
@@ -262,6 +335,26 @@ const DataTableWithoutLegend = ({
   const keyColumn = keyColumnOf(all)
 
   const sortableColumns = sortable ? sortableColumnsOf(all, numberRows) : []
+  const names = all.map((column) => column.name)
+  const defaultColumn = defaultSort === undefined ? -1 : names.indexOf(defaultSort.column)
+
+  if (defaultSort !== undefined && sortableColumns[defaultColumn] !== true) {
+    throw new Error(`The defaultSort of a table must name a column that sorts, not ${defaultSort.column}: ${caption}`)
+  }
+
+  const columnGroups = groups?.map((group) => ({
+    columns: group.columns.map((name) => {
+      const index = names.indexOf(name)
+
+      if (index < 1) {
+        throw new Error(`A group of columns of a table must name a column after the first, not ${name}: ${caption}`)
+      }
+
+      return index
+    }),
+    name: group.name,
+  }))
+
   // The headers key a chart: the table keeps them whole and scrolls where it must.
   const keyed = all.some((column) => column.marker !== undefined)
   const places = numberRows.flatMap((row) => (row.position === undefined ? [] : [row.position]))
@@ -285,8 +378,14 @@ const DataTableWithoutLegend = ({
         caption={caption}
         className={tableClassName}
         columns={all}
+        defaultSorting={
+          defaultSort === undefined ? undefined : { column: defaultColumn, direction: defaultSort.direction }
+        }
+        groups={columnGroups}
         label={label}
+        legendParts={legendParts}
         places={places.length > 0}
+        rowNumbers={rowNumbers}
         rows={numberRows}
         sortableColumns={sortableColumns}
         style={tableStyle}
@@ -300,6 +399,7 @@ const DataTableWithoutLegend = ({
         <caption className="hf-visually-hidden">{caption}</caption>
         <thead>
           <tr>
+            {rowNumbers && <RowNumberHeader />}
             {places.length > 0 && <PlaceHeader />}
             {all.map((column, index) => (
               <th className={numberColumnClass(column, index)} key={column.name} scope="col">
@@ -314,7 +414,13 @@ const DataTableWithoutLegend = ({
             ))}
           </tr>
         </thead>
-        <TableRows columns={all} footnotes={footnotesOf(numberRows)} keyColumn={keyColumn} rows={numberRows} />
+        <TableRows
+          columns={all}
+          footnotes={footnotesOf(numberRows)}
+          keyColumn={keyColumn}
+          rowNumbers={rowNumbers}
+          rows={numberRows}
+        />
       </table>
     </TableContainer>
   )
