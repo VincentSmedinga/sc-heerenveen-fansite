@@ -12894,8 +12894,6 @@
 - **Alternatieven:** de kolom altijd tonen en vol streepjes laten staan, zonder reden.
   Of een kolom "doelman" in plaats van "geen keeper" bij Nul; de keeperskaart blijft ook bestaan.
 
-<<<<<<< HEAD
-
 ## Alle spelers, alle cijfers is een pagina per seizoen onder Speeltijd, zonder eigen item in de balk
 
 - **Datum:** 21 december 2026
@@ -12912,7 +12910,6 @@
   - **Sorteren:** de tabel begint op minuten (zie _`?sorteer=<kolom>` mag in het adres als ingang vanaf een link_ in `designsysteem.md`).
 - **Waarom:** de kaarten van Speeltijd horen bij één tabel met alle cijfers, en de pagina voor alle seizoenen heeft de cijfers uit de verslagen niet.
 - **Alternatieven:** de tabel op Speeltijd laten groeien (de pagina is al lang genoeg); een eigen item in de balk (de balk heeft al vijf); een pagina voor alle seizoenen (de verslagen dekken niet elk seizoen).
-  \=======
 
 ## Een knop in Beheer die alleen naar een pagina gaat, is een link
 
