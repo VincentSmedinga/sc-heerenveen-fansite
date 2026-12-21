@@ -45,7 +45,7 @@ export const matchWinnerExplanation =
  * the wins are only there.
  *
  * A season without a win has no card. A season without a match winner of ours says so in one
- * sentence (`noMatchWinnerSentence`). The card is white, in the wide column.
+ * sentence (`noMatchWinnerSentence`). The card is white, unless `surface` says otherwise.
  */
 export function MatchWinnersCard({
   allSeasons = false,
@@ -53,6 +53,7 @@ export function MatchWinnersCard({
   matches,
   reportHrefs,
   seasonOnImage,
+  surface = 'default',
   winners,
 }: {
   /** The card of all seasons, which leads to the list page. */
@@ -62,6 +63,8 @@ export function MatchWinnersCard({
   reportHrefs: ReadonlyMap<string, string>
   /** The season that the image of a season that is over says it is about. */
   seasonOnImage?: string | undefined
+  /** The surface of the card: white, unless it stands among white cards and is not. */
+  surface?: 'default' | 'soft'
   winners: ReturnType<typeof matchWinnersOf>
 }) {
   if (winners.wins === 0) {
@@ -71,7 +74,7 @@ export function MatchWinnersCard({
   const { all, list, top } = winners
 
   return (
-    <Card aria-labelledby="matchwinnaars" shareable={imageCredit(true, seasonOnImage, matches)} surface="default">
+    <Card aria-labelledby="matchwinnaars" shareable={imageCredit(true, seasonOnImage, matches)} surface={surface}>
       <Heading anchor id="matchwinnaars" level={2}>
         Matchwinnaars
       </Heading>

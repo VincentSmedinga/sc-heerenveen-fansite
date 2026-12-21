@@ -3,15 +3,13 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ReportFigures } from '#src/report-figures'
-
 import { ratingFigures, type RatingFigures } from '#src/fans/season-ratings'
 import { getMatchData, getMatchSeasons, getReportSeasons } from '#src/matches'
 import { getReportAddresses } from '#src/report-data'
 import { getSeasonLineUps } from '#src/season-pitch-data'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
-import { figuresData, noReports, reportPlayer } from '#src/test-report-figures'
+import { figuresData, noReports } from '#src/test-report-figures'
 import { lineUps } from '#src/test-season-line-ups'
 import { withoutIcons } from '#src/without-icons'
 
@@ -117,15 +115,13 @@ describe('the page /spelers/speeltijd', () => {
 
     expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Speeltijd</h1>'])
     // The wide column has Alle spelers and Cijfers van de fans, the side column the lists, with
-    // Kaarten and Doelmannen after Invallers die scoorden and then the three cards of the whole
-    // matches and the substitutions.
+    // Kaarten and Doelmannen after Minuten, then the three cards of the whole matches and the
+    // substitutions. Assists, Betrokken bij doelpunten, Invallers die scoorden and Minuten per
+    // doelpunt are on Doelpunten (#2311).
     expect(cardsOf(html)).toEqual([
       'alle-spelers',
       'cijfers-van-supporters',
       'minuten',
-      'minuten-per-doelpunt',
-      'assists',
-      'invallers-die-scoorden',
       'kaarten',
       'doelmannen',
       'negentig-minuten',
@@ -134,6 +130,17 @@ describe('the page /spelers/speeltijd', () => {
     ])
     expect(html).not.toContain('Op deze pagina')
     expect(html).not.toContain('hf-page-shortcuts-link')
+  })
+
+  it('has none of the four cards of the goals, in any season: they are on Doelpunten, and the page reads the reports of the choice only', async () => {
+    const html = await render({ competitie: 'eredivisie' })
+
+    for (const id of ['assists', 'betrokken', 'invallers-die-scoorden', 'minuten-per-doelpunt']) {
+      expect(html).not.toContain(`aria-labelledby="${id}"`)
+    }
+    expect(getSeasonReportFigures).toHaveBeenCalledOnce()
+    expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'league')
+    expect(html).toContain('aria-label="De minuten, kaarten, doelmannen en wissels"')
   })
 
   it('has Wie stond waar? above Alle spelers, with the pitch, the legend and the table behind a fold', async () => {
@@ -189,75 +196,6 @@ describe('the page /spelers/speeltijd', () => {
     expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the line-ups'))
   })
 
-  describe('the card Invallers die scoorden', () => {
-    const scored = (minute: number) => ({ minute, ours: true, penalty: false, scored: true, stoppageMinutes: null })
-    const inMatch = (round: string, cameOn: number, ...minutes: number[]) => ({
-      cameOn: { minute: cameOn, stoppageMinutes: null },
-      competition: 'Eredivisie' as const,
-      goals: minutes.map(scored),
-      round,
-    })
-    // Bank and Vos each scored twice after coming on: they share the first place.
-    const figures = {
-      ...figuresData,
-      players: figuresData.players.map((player) =>
-        player.name === 'Jan Bank'
-          ? { ...player, substituteMatches: [inMatch('Speelronde 7', 46, 60), inMatch('Speelronde 8', 70, 78)] }
-          : player.name === 'Sander Vos'
-            ? { ...player, substituteGoals: 2, substituteMatches: [inMatch('Speelronde 7', 80, 85, 88)] }
-            : player,
-      ),
-    }
-    const card = (html: string) =>
-      html.slice(html.indexOf('aria-labelledby="invallers-die-scoorden"'), html.indexOf('aria-labelledby="kaarten"'))
-    const panels = (html: string) =>
-      [...card(html).matchAll(/<tr class="hf-top-scorers-panel"[^>]*>(.*?)<\/div><\/td><\/tr>/gs)].map(
-        ([, panel]) => panel!,
-      )
-    const words = (html: string) => html.replaceAll(/<[^>]+>|<!-- -->/g, ' ').replaceAll(/\s+/g, ' ')
-
-    beforeEach(() => {
-      vi.mocked(getSeasonReportFigures).mockResolvedValue(figures)
-      vi.mocked(getReportAddresses).mockResolvedValue(
-        new Map([['Eredivisie|Speelronde 7', '/wedstrijden/2026-27/2026-09-20-oud-resultaat']]),
-      )
-    })
-
-    it('counts the goals of the substitutes under the heading', async () => {
-      expect(cardText(await render(), 'invallers-die-scoorden')).toContain('Invallers maakten 4 van de 21 doelpunten.')
-    })
-
-    it('gives every player a row of their own on a shared place, without an arrow before JavaScript runs', async () => {
-      const html = card(await render())
-      const rows = [...html.matchAll(/<th scope="row">(.*?)<\/th>/gs)].map(([, name]) => words(name!).trim())
-
-      expect(rows).toEqual(['Jan Bank', 'Sander Vos'])
-      expect(html).toContain('gedeeld 1')
-      expect(html).not.toContain('<button')
-      expect(panels(await render())).toHaveLength(2)
-    })
-
-    it('lists under a player only the matches in which the player scored after coming on, the newest first', async () => {
-      const [bank, vos] = panels(await render())
-
-      expect(bank).toContain('aria-label="De wedstrijden waarin Jan Bank als invaller scoorde"')
-      expect(bank).toContain('role="list"')
-      expect(words(bank!)).toMatch(/Testdorp FC.*Oud Resultaat/u)
-      expect(words(vos!)).not.toContain('Testdorp FC')
-      expect(bank).toContain('href="/wedstrijden/2026-27/2026-09-20-oud-resultaat"')
-    })
-
-    it('says when the player came on, and each goal of the player', async () => {
-      const [, vos] = panels(await render())
-
-      expect(words(vos!)).toContain('20 sep 2026')
-      expect(words(vos!)).toContain('erin 80’')
-      expect(words(vos!)).toContain('ingevallen in minuut 80')
-      expect(words(vos!)).toContain('85’')
-      expect(words(vos!)).toContain('88’')
-    })
-  })
-
   it('has Alle spelers and Cijfers van de fans white in the wide column and the lists soft in the side column', async () => {
     const html = await render()
     const main = html.slice(html.indexOf('style="grid-area:main"'), html.indexOf('style="grid-area:side"'))
@@ -266,141 +204,9 @@ describe('the page /spelers/speeltijd', () => {
     expect(main).toContain('aria-labelledby="alle-spelers"')
     expect(main).toContain('aria-labelledby="cijfers-van-supporters"')
     expect(side).not.toContain('aria-labelledby="alle-spelers"')
-    for (const id of [
-      'minuten',
-      'assists',
-      'invallers-die-scoorden',
-      'kaarten',
-      'doelmannen',
-      'negentig-minuten',
-      'starters',
-      'finishers',
-    ]) {
+    for (const id of ['minuten', 'kaarten', 'doelmannen', 'negentig-minuten', 'starters', 'finishers']) {
       expect(side).toMatch(new RegExp(`class="hf-card hf-card-soft[^"]*" aria-labelledby="${id}"`))
     }
-  })
-
-  describe('the card Betrokken bij doelpunten (#2289)', () => {
-    const scorer = (id: number, family: string, goals: number, assists: number) =>
-      reportPlayer(id, `Jan ${family}`, {
-        assists,
-        goals,
-        matches: 10,
-        minutes: 900,
-        personFamilyName: family,
-        personGivenName: 'Jan',
-      })
-    // 12 goals, 9 of them with an assist: 75%, and 12 of the 14 matches have a report.
-    const withAssists: ReportFigures = {
-      ...figuresData,
-      players: [scorer(1, 'Aal', 6, 0), scorer(2, 'Bok', 3, 3), scorer(3, 'Cel', 3, 6)],
-    }
-    // 12 goals, 6 with an assist: 50%.
-    const fewAssists: ReportFigures = {
-      ...figuresData,
-      players: [scorer(1, 'Aal', 6, 0), scorer(2, 'Bok', 3, 3), scorer(3, 'Cel', 3, 0)],
-    }
-
-    it('is there after Assists, with the goals, the assists and the bold total, when the season has the assists', async () => {
-      vi.mocked(getSeasonReportFigures).mockResolvedValue(withAssists)
-
-      const html = await render()
-      const card = cardText(html, 'betrokken')
-
-      expect(cardsOf(html).slice(2, 6)).toEqual(['minuten', 'minuten-per-doelpunt', 'assists', 'betrokken'])
-      expect(card).toContain('Betrokken bij doelpunten')
-      expect(card).toContain('3 spelers waren bij een doelpunt betrokken')
-      expect(card).toContain('Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf')
-      expect(html).toMatch(/aria-labelledby="betrokken"[^]*?>doelpunten<[^]*?>assists<[^]*?>totaal</)
-      // Cel has 9 in all, then Bok and Aal with 6 each, Aal first with the most goals.
-      expect(card.indexOf('Cel')).toBeLessThan(card.indexOf('Aal'))
-      expect(card.indexOf('Aal')).toBeLessThan(card.indexOf('Bok'))
-    })
-
-    it('is not there when the season has too few assists', async () => {
-      vi.mocked(getSeasonReportFigures).mockResolvedValue(fewAssists)
-
-      expect(cardsOf(await render())).not.toContain('betrokken')
-    })
-
-    it('is not there in the made-up season, which has only eight goals', async () => {
-      expect(cardsOf(await render())).not.toContain('betrokken')
-    })
-
-    it('follows the choice of competition and not the other way round: the season decides', async () => {
-      // The whole season has the assists, the league alone has none and no goal.
-      vi.mocked(getSeasonReportFigures).mockImplementation((_season, competition) =>
-        Promise.resolve(competition === 'all' ? withAssists : { ...withAssists, players: [] }),
-      )
-
-      const html = await render({ competitie: 'eredivisie' })
-
-      expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'all')
-      expect(cardText(html, 'betrokken')).toContain('Er is nog geen doelpunt of assist in de verslagen.')
-    })
-
-    it('is not there for a league choice when the whole season has too few assists', async () => {
-      vi.mocked(getSeasonReportFigures).mockImplementation((_season, competition) =>
-        Promise.resolve(competition === 'all' ? fewAssists : withAssists),
-      )
-
-      expect(cardsOf(await render({ competitie: 'eredivisie' }))).not.toContain('betrokken')
-    })
-  })
-
-  describe('the card Minuten per doelpunt (#2292)', () => {
-    const scorer = (id: number, family: string, goals: number, minutes: number) =>
-      reportPlayer(id, `Jan ${family}`, {
-        goals,
-        matches: 10,
-        minutes,
-        personFamilyName: family,
-        personGivenName: 'Jan',
-      })
-    // 4 goals in all, as many as the made-up matches have; only Aal has the 3 the card needs.
-    const players = [scorer(1, 'Aal', 3, 260), scorer(3, 'Cel', 1, 90)]
-
-    it('is there after Minuten and before Assists, with one column, the lowest first, and what it counts', async () => {
-      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, goalsFor: 4, players })
-
-      const html = await render()
-      const card = cardText(html, 'minuten-per-doelpunt')
-
-      expect(cardsOf(html).slice(2, 5)).toEqual(['minuten', 'minuten-per-doelpunt', 'assists'])
-      expect(card).toContain('Minuten per doelpunt')
-      expect(card).toContain('1 speler maakte minstens 3 doelpunten')
-      expect(card).not.toContain('Cel')
-      expect(card).toMatch(/Aal 87/)
-      expect(card).toContain('Telt 4 van de 4 doelpunten, uit 12 van de 14 wedstrijden.')
-      expect(html).toMatch(/aria-labelledby="minuten-per-doelpunt"[^]*?>minuten per doelpunt</)
-      expect(
-        html.slice(html.indexOf('aria-labelledby="minuten-per-doelpunt"'), html.indexOf('aria-labelledby="assists"')),
-      ).not.toContain('hf-bar"')
-    })
-
-    it('reads the reports of the choice of competition, for the goals, the matches and the threshold', async () => {
-      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, players })
-
-      await render({ competitie: 'eredivisie' })
-
-      expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'league')
-    })
-
-    it('has its sentence when nobody has 3 goals, and no card when the reports cover less than half', async () => {
-      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, players: [scorer(3, 'Cel', 2, 90)] })
-
-      expect(cardText(await render(), 'minuten-per-doelpunt')).toContain(
-        'Nog niemand maakte 3 doelpunten in de verslagen.',
-      )
-
-      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, known: 6, played: 14, players })
-
-      expect(cardsOf(await render())).not.toContain('minuten-per-doelpunt')
-
-      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, known: 7, played: 14, players })
-
-      expect(cardsOf(await render())).toContain('minuten-per-doelpunt')
-    })
   })
 
   it('has the four key figures of the reports of the choice, and says how many of the played matches have one', async () => {
@@ -440,15 +246,7 @@ describe('the page /spelers/speeltijd', () => {
   it('says on every card of a season that is partly covered from how many matches it comes', async () => {
     const html = await render()
 
-    for (const id of [
-      'alle-spelers',
-      'minuten',
-      'assists',
-      'invallers-die-scoorden',
-      'kaarten',
-      'doelmannen',
-      'negentig-minuten',
-    ]) {
+    for (const id of ['alle-spelers', 'minuten', 'kaarten', 'doelmannen', 'negentig-minuten']) {
       expect(cardText(html, id)).toContain('Van 2 van de 14 wedstrijden kennen we')
     }
     expect(cardText(html, 'kaarten')).toContain('Van 2 van de 14 wedstrijden kennen we de kaarten niet.')
@@ -567,7 +365,7 @@ describe('the page /spelers/speeltijd', () => {
 
     const html = await render({ competitie: 'beker' })
 
-    expect(html).toContain('Van 2026/27 hebben we geen opstellingen, minuten of assists.')
+    expect(html).toContain('Van 2026/27 hebben we geen opstellingen of minuten.')
     expect(html).toContain('<a href="/spelers/doelpunten?competitie=beker">Doelpunten van 2026/27</a>')
     expect(html).toContain('href="/spelers/speeltijd/2005-06?competitie=beker"')
     expect(html).toContain('Speeltijd van 2005/06')
@@ -608,6 +406,7 @@ describe('the page /spelers/speeltijd', () => {
     expect(metadata.title).toBe('Speeltijd 2026/27')
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/speeltijd')
     expect(metadata.description).toContain('minuten')
+    expect(metadata.description).not.toContain('assists')
     expect(metadata.description!.length).toBeLessThanOrEqual(160)
   })
 

@@ -15,7 +15,9 @@ import {
 } from '#src/matches'
 import { getReportAddresses } from '#src/report-data'
 import { getSeasonPlayerStats } from '#src/season-player-stats'
+import { getSeasonReportFigures } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
+import { figuresData, noReports } from '#src/test-report-figures'
 import { withoutIcons } from '#src/without-icons'
 
 import SeasonPlayerGoalsPage, { generateMetadata } from './page'
@@ -32,6 +34,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
 }))
 vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
 vi.mock('#src/season-player-stats', () => ({ getSeasonPlayerStats: vi.fn() }))
+vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
 const now = new Date('2026-10-23T13:40:00Z')
@@ -157,6 +160,8 @@ beforeEach(() => {
   vi.mocked(getReportSeasons).mockResolvedValue([])
   vi.mocked(getReportAddresses).mockResolvedValue(new Map())
   vi.mocked(getSeasonPlayerStats).mockResolvedValue([])
+  vi.mocked(getSeasonReportFigures).mockReset()
+  vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
 })
 
 afterEach(() => {
@@ -166,6 +171,28 @@ afterEach(() => {
 })
 
 describe('the page /spelers/doelpunten/2025-26', () => {
+  it('has the line about the missing line-ups of a season without a report, and links to the latest season with them', async () => {
+    vi.mocked(getReportSeasons).mockResolvedValue(['2005/06', '2026/27'])
+
+    const html = await render({ competitie: 'eredivisie' })
+
+    expect(html).toContain('Van 2025/26 hebben we geen opstellingen, dus er staan geen assists en invallers. ')
+    expect(html).toContain('<a href="/spelers/speeltijd?competitie=eredivisie">Bekijk Speeltijd van 2026/27</a>')
+    expect(getSeasonReportFigures).toHaveBeenCalledWith('2025/26', 'league')
+  })
+
+  it('has the assists and the substitutes, and no line, for an earlier season with a report', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+
+    const html = await render()
+
+    expect(html).toContain('aria-labelledby="assists"')
+    expect(html).toContain('aria-labelledby="invallers-die-scoorden"')
+    expect(html).not.toContain('hebben we geen opstellingen')
+    expect(html).toContain('Alle spelers op assists')
+    expect(html).toContain('href="/spelers/speeltijd/2025-26/alle-spelers?sorteer=assists"')
+  })
+
   it('has under the key figures the line "Sinds …", with the goals of every season and a link to all seasons that keeps the choice', async () => {
     const all = sinceOf(await render())
     const league = sinceOf(await render({ competitie: 'eredivisie' }))

@@ -284,9 +284,9 @@ export function AllPlayersCard({
  * line that says which goals and matches it counts. The cards have two columns, the yellow and
  * the red, and a sentence under the table that says how a yellow-red card counts. Betrokken bij
  * doelpunten (#2289) has three: the goals, the assists and their total, which the places
- * follow. The card is soft and in the sidebar, and has the button for an image. The card
- * Invallers die scoorden differs (#2098): its line counts goals, and each player has a row of
- * their own, that opens to the matches in which the player scored after coming on.
+ * follow. The card is soft, unless `surface` says otherwise, and has the button for an image.
+ * The card Invallers die scoorden differs (#2098): its line counts goals, and each player has a
+ * row of their own, that opens to the matches in which the player scored after coming on.
  */
 export function RankingCard({
   allGoals = 0,
@@ -297,6 +297,7 @@ export function RankingCard({
   season,
   seasonOnImage,
   substituteMatches,
+  surface = 'soft',
 }: {
   /**
    * The goals the list of scorers counts for the choice, in all the played matches: what the
@@ -312,6 +313,8 @@ export function RankingCard({
   seasonOnImage?: string | undefined
   /** What the rows of Invallers die scoorden open to; the other cards have no use for it. */
   substituteMatches?: undefined | { matches: readonly ScorerMatch[]; reportHrefs: ReadonlyMap<string, string> }
+  /** The surface of the card: soft, unless the cards around it are soft and this one is not. */
+  surface?: 'default' | 'soft'
 }) {
   const words: Ranking = rankings[figure]
   const ranked = rankedPlaces(figures.players, figure, true)
@@ -330,7 +333,11 @@ export function RankingCard({
   const everybody = rankedPlaces(figures.players, figure, false).rows.length
 
   return (
-    <Card aria-labelledby={words.anchor} shareable={total > 0 ? { season: seasonOnImage } : undefined} surface="soft">
+    <Card
+      aria-labelledby={words.anchor}
+      shareable={total > 0 ? { season: seasonOnImage } : undefined}
+      surface={surface}
+    >
       <Heading anchor id={words.anchor} level={2}>
         {words.heading}
       </Heading>

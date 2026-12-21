@@ -177,7 +177,7 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
     expect(more).toContain('Doelpunten 3 spelers scoorden, Proefman 2 keer.')
     expect(more).not.toContain('Speeltijd')
     expect(html).not.toContain('Naar Speeltijd')
-    expect(time).toContain('Van 2024/25 hebben we geen opstellingen, minuten of assists.')
+    expect(time).toContain('Van 2024/25 hebben we geen opstellingen of minuten.')
     expect(time).not.toContain('aria-labelledby="minuten"')
   })
 })

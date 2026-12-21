@@ -126,7 +126,7 @@ export async function PlayersPage({ season }: { season: string }) {
         <PlayersMoreCard current={current} figures={figures} matches={data.matches} season={season} squad={squad} />
         {uitblinker === undefined ? null : <SeasonUitblinkerCard uitblinker={uitblinker} />}
         <TopScorersShortCard href={`${playerGoals}#doelpuntenmakers`} matches={data.matches} />
-        {showsReports && <ReportShortCard figure="assists" figures={figures} href={`${playingTime}#assists`} />}
+        {showsReports && <ReportShortCard figure="assists" figures={figures} href={`${playerGoals}#assists`} />}
         {showsReports && <ReportShortCard figure="minutes" figures={figures} href={`${playingTime}#minuten`} />}
         <CleanSheetsShortCard matches={data.matches} over={over} reportAddresses={reportAddresses} />
         {(data.matches.length > 0 || data.standings.length > 0 || squad.pages.length > 0) && (

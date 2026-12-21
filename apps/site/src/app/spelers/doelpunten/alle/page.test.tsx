@@ -15,6 +15,7 @@ import {
 } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
 import { getReportAddresses } from '#src/report-data'
+import { getSeasonReportFigures } from '#src/season-report-figures'
 import { matchSeasons, sourcePages } from '#src/test-opponents'
 import { withoutIcons } from '#src/without-icons'
 
@@ -33,6 +34,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getReportSeasons: vi.fn(),
 }))
 vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
 
 type Goal = AllTimeMatch['goals'][number]
@@ -173,6 +175,16 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(html).toContain('De top 10 van 14 spelers die scoorden sinds 1998/99')
     expect(html).not.toContain('doelpunten-per-linie')
     expect(html).not.toContain('Op deze pagina')
+  })
+
+  it('reads no match reports and has none of the cards or lines that come from them, and keeps its own columns (#2311)', async () => {
+    const html = await render()
+
+    expect(getSeasonReportFigures).not.toHaveBeenCalled()
+    expect(html).not.toMatch(/aria-labelledby="(?:assists|betrokken|minuten-per-doelpunt|invallers-die-scoorden)"/)
+    expect(html).not.toContain('hebben we geen opstellingen')
+    expect(html).toContain('--hf-page-columns:var(--hf-page-columns-side)')
+    expect(html).toContain('benut')
   })
 
   it('ends the card Doelpuntenmakers with a link to the page of all scorers, with their number and the choice', async () => {
