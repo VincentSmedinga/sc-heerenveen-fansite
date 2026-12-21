@@ -62,6 +62,10 @@ describe('log-in-card.css', () => {
     expect(css.match(/inline-size: 100%/g)).toHaveLength(1)
   })
 
+  it('keeps its heading in the ordinary colour inside the card of a game', () => {
+    expect(css).toMatch(/--hf-card-heading-colour: var\(--hf-colour-text-heading\);/)
+  })
+
   it('keeps the field no wider than an address needs', () => {
     expect(css).toMatch(/\.hf-field \{\s*max-inline-size: 24rem;/)
   })

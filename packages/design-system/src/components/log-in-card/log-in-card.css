@@ -9,6 +9,9 @@
   .hf-log-in-card {
     container: hf-log-in-card / inline-size;
 
+    /* Its headings keep the ordinary colour inside the card of a game (card-watermark.css). */
+    --hf-card-heading-colour: var(--hf-colour-text-heading);
+
     /* The field is no wider than an address needs. */
     .hf-field {
       max-inline-size: 24rem;
