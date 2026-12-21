@@ -1422,3 +1422,9 @@
 - **Nadeel:** niet bewezen is dat een nieuwe poging vanaf dezelfde runner slaagt.
   Blijkt dezelfde runner de host niet te bereiken, dan kijken we opnieuw.
 - **Alternatieven:** alleen de optie `ConnectionAttempts` van `ssh` (de pogingen volgen elkaar na een seconde op, en een verbroken verbinding valt erbuiten); de hele run automatisch opnieuw starten (een andere runner, maar een extra workflow met meer rechten); een actie van derden (een dependency voor een paar regels shell).
+- **Later:** 21 december 2026 (#2287): drie pogingen in drie minuten haalden een storing van de host van ongeveer vijf minuten niet, en twee deploys mislukten daardoor.
+  `scripts/retry.sh` probeert nu om de 30 seconden opnieuw tot 15 minuten na de eerste poging, per stap, en de deploy-taken van `acceptance.yml` en `storybook.yml` stoppen na 60 minuten (`timeout-minutes`).
+  Waarom 15 minuten: drie keer de langste storing die we zagen; een tijdsgrens blijft kloppen als een poging zelf lang duurt.
+  Waarom 60 minuten: drie stappen van hoogstens 15 minuten en ongeveer tien minuten gewoon werk is 55, dus de grens van het script komt altijd vóór de time-out van de taak, en een vastgelopen taak houdt de wachtrij niet urenlang vast.
+  De pauze en de duur staan in `RETRY_PAUSE` en `RETRY_DEADLINE`, die alleen de tests zetten.
+  Alternatieven: 10 minuten (minder ruimte bij een langere storing); één tijdsgrens voor de hele taak (een lange storing bij de kopie laat dan geen tijd voor de herstart).

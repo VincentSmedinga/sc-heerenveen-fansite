@@ -10,20 +10,29 @@ import { test } from 'node:test'
 
 const script = path.join(import.meta.dirname, 'retry.sh')
 
-/** Runs retry.sh as a step does, under `bash -e`, for a command that fails `failures` times. */
-function run(failures) {
+/**
+ * Runs retry.sh as a step does, under `bash -e`, for a command that fails `failures` times and
+ * takes `seconds` for each attempt. The clock is a file that `date`, `sleep` and the command
+ * move, so a test takes no minute.
+ */
+function run(failures, { env = {}, seconds = 0 } = {}) {
   const folder = mkdtempSync(path.join(tmpdir(), 'retry-'))
   const stub = (name, body) => {
     writeFileSync(path.join(folder, name), `#!/bin/sh\n${body}\n`)
     chmodSync(path.join(folder, name), 0o755)
   }
 
-  stub('sleep', `echo "$@" >> '${folder}/waits'`)
-  stub('connect', `echo "$@" >> '${folder}/calls'\n[ "$(wc -l < '${folder}/calls')" -gt ${failures} ] || exit 255`)
+  writeFileSync(path.join(folder, 'now'), '1000')
+  stub('date', `cat '${folder}/now'`)
+  stub('sleep', `echo "$@" >> '${folder}/waits'\necho $(( $(cat '${folder}/now') + $1 )) > '${folder}/now'`)
+  stub(
+    'connect',
+    `echo "$@" >> '${folder}/calls'\necho $(( $(cat '${folder}/now') + ${seconds} )) > '${folder}/now'\n[ "$(wc -l < '${folder}/calls')" -gt ${failures} ] || exit 255`,
+  )
 
   const result = spawnSync('bash', ['-e', '-c', `bash '${script}' connect 'two words' secret\necho next step`], {
     encoding: 'utf8',
-    env: { ...process.env, PATH: `${folder}:${process.env.PATH}` },
+    env: { ...process.env, ...env, PATH: `${folder}:${process.env.PATH}` },
   })
   const lines = (name) => {
     try {
@@ -48,28 +57,46 @@ test('a command that works runs once, without a wait or a line in the log', () =
   assert.equal(result.stdout, 'next step\n')
 })
 
-test('a command that fails once succeeds on the second attempt, after 60 seconds', () => {
+test('a command that fails once succeeds on the second attempt, after 30 seconds', () => {
   const result = run(1)
 
   assert.equal(result.status, 0)
   assert.equal(result.calls.length, 2)
-  assert.deepEqual(result.waits, ['60'])
-  assert.match(result.stdout, /Attempt 1 of 3 failed with exit code 255/u)
+  assert.deepEqual(result.waits, ['30'])
+  assert.match(result.stdout, /Attempt 1 failed with exit code 255\. Trying again in 30 seconds; 900 seconds left/u)
   assert.match(result.stdout, /^next step$/mu)
 })
 
-test('a command that fails three times fails with its own exit code, and nothing after it runs', () => {
-  const result = run(3)
+test('a command that fails for five minutes succeeds, where three attempts would have given up', () => {
+  const result = run(10, { seconds: 1 })
+
+  assert.equal(result.status, 0)
+  assert.equal(result.calls.length, 11)
+  assert.equal(result.waits.length, 10)
+})
+
+test('a command that keeps failing is tried until 15 minutes are over, then fails with its own exit code', () => {
+  const result = run(1000, { seconds: 30 })
+
+  // Each round takes 30 seconds for the attempt and 30 for the pause.
+  assert.equal(result.status, 255)
+  assert.equal(result.calls.length, 15)
+  assert.equal(result.waits.length, 14)
+  assert.match(result.stdout, /Attempt 14 failed with exit code 255\. Trying again in 30 seconds; 90 seconds left/u)
+  assert.match(
+    result.stdout,
+    /::error title=Attempts used up::Attempt 15 failed with exit code 255, and the 900 seconds are over\./u,
+  )
+  assert.doesNotMatch(result.stdout, /next step/u)
+})
+
+test('the pause and the deadline come from the environment, and the log never names the command or its arguments', () => {
+  const result = run(1000, { env: { RETRY_DEADLINE: '100', RETRY_PAUSE: '40' } })
 
   assert.equal(result.status, 255)
+  assert.deepEqual(result.waits, ['40', '40'])
   assert.equal(result.calls.length, 3)
-  assert.deepEqual(result.waits, ['60', '60'])
-
-  for (const attempt of [1, 2, 3]) {
-    assert.match(result.stdout, new RegExp(`Attempt ${attempt} of 3 failed`, 'u'))
-  }
-
-  assert.doesNotMatch(result.stdout, /next step|secret/u)
+  assert.doesNotMatch(result.stdout, /secret|two words|connect/u)
 })
 
 test('the deploy workflows put everything on the host through retry.sh, with a connect time-out of 30 seconds', () => {
@@ -93,6 +120,18 @@ test('the deploy workflows put everything on the host through retry.sh, with a c
     for (const line of copies) {
       assert.match(line, / -o ConnectTimeout=30\b/u, name)
     }
+  }
+})
+
+test('the deploy jobs stop after 60 minutes, so they outlast three retries of 15 minutes and a hung job lets go of the queue', () => {
+  for (const [name, job] of [
+    ['acceptance.yml', 'deploy'],
+    ['storybook.yml', 'deploy'],
+  ]) {
+    const workflow = readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8')
+    const section = workflow.split(new RegExp(`^  ${job}:\\n`, 'mu'))[1]
+
+    assert.match(section.split(/^ {2}\S/mu)[0], /^ {4}timeout-minutes: 60$/mu, name)
   }
 })
 

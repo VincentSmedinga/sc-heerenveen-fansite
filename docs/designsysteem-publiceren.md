@@ -18,8 +18,8 @@ De workflow [`storybook.yml`](../.github/workflows/storybook.yml) heeft twee tak
 2. **Deploy to ds.heerenveen.org** draait alleen op `main`.
    Hij haalt de artifacts van de taak ervoor op en kopieert ze met rsync over SSH, op poort 26: Storybook naar de map van het subdomein, de MCP-server naar een eigen map ernaast.
    Na de kopie van de MCP-server raakt hij diens `tmp/restart.txt` aan.
-   De twee kopieën en deze herstart krijgen elk hoogstens drie pogingen (zie _Opnieuw proberen bij een haperende verbinding_).
-   Mislukt een kopie of de herstart ook de derde keer, dan stopt de run daar.
+   De twee kopieën en deze herstart proberen het elk tot 15 minuten lang opnieuw (zie _Opnieuw proberen bij een haperende verbinding_).
+   Zijn de 15 minuten om, dan stopt de run daar.
    Pas als beide kopieën gelukt zijn, volgen de twee controles.
    Faalt de ene, dan draait de andere toch, en de run is rood als een van beide faalt.
    - _Check ds.heerenveen.org_: het script `check-storybook.js` vraagt `https://ds.heerenveen.org/index.json` en `https://ds.heerenveen.org/manifests/components.json` op, elk tot een minuut lang.
@@ -39,15 +39,16 @@ De workflow [`storybook.yml`](../.github/workflows/storybook.yml) heeft twee tak
 ### Opnieuw proberen bij een haperende verbinding
 
 De runner van GitHub bereikt de host soms niet.
-Daarom krijgen de kopie van Storybook, de kopie van de MCP-server en de herstart daarvan elk hoogstens drie pogingen, met 60 seconden ertussen.
+Daarom proberen de kopie van Storybook, de kopie van de MCP-server en de herstart daarvan het elk om de 30 seconden opnieuw, tot 15 minuten na de eerste poging.
 Een poging om te verbinden stopt na 30 seconden (`ConnectTimeout=30`).
 Ook een andere fout van `rsync` of `ssh` leidt tot een nieuwe poging, want deze opdrachten mogen zonder schade twee keer draaien.
 
-Het log zegt na elke mislukte poging welke het was, bijvoorbeeld "Attempt 1 of 3 failed with exit code 255", en de run toont dat als waarschuwing.
-Mislukt de derde poging, dan is de stap rood en draaien de stappen erna niet.
+Het log zegt na elke mislukte poging welke het was en hoeveel seconden er nog zijn, bijvoorbeeld "Attempt 1 failed with exit code 255. Trying again in 30 seconds; 870 seconds left", en de run toont dat als waarschuwing.
+Zijn de 15 minuten om, dan is de stap rood en draaien de stappen erna niet.
 Start de run dan met de hand opnieuw met _Re-run failed jobs_.
 
 De pogingen staan in `scripts/retry.sh`, dat ook `acceptance.yml` gebruikt.
+De taak _Deploy to ds.heerenveen.org_ stopt na 60 minuten (`timeout-minutes`).
 De taak haalt dat bestand samen met de controles op, vóór de eerste kopie.
 
 Een push naar `main` start de workflow alleen als hij iets wijzigt waar Storybook of de MCP-server uit bestaat, of aan een script waarmee ze op de host komen: iets in `packages/design-system/` of `apps/design-system-mcp/`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.github/workflows/storybook.yml` of `scripts/retry.sh`.

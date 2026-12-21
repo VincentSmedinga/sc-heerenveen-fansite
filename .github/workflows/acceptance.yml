@@ -24,6 +24,8 @@ jobs:
   deploy:
     name: Deploy to acceptance
     runs-on: ubuntu-latest
+    # Three steps try for 15 minutes each at most (scripts/retry.sh), and the rest takes about ten.
+    timeout-minutes: 60
     environment:
       name: acceptatie
       url: https://acc.sc.heerenveen.org
@@ -123,10 +125,10 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/acceptance_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-      # The three steps that put something on the host try at most three times, 60 seconds
-      # apart, with scripts/retry.sh, and an attempt to connect stops after 30 seconds: the
-      # runner sometimes can't reach the host. The step is red after the third failure, and the
-      # steps after it don't run.
+      # The three steps that put something on the host try again every 30 seconds for 15
+      # minutes at most, with scripts/retry.sh, and an attempt to connect stops after 30
+      # seconds: the runner sometimes can't reach the host for about five minutes. The step is
+      # red after the last attempt, and the steps after it don't run.
       #
       # --delete removes files that are gone from the build. tmp/ holds the restart file of the host, and stderr.log the
       # log of the app, so they stay. The file with DATABASE_URL for cron and the log of the import are in the home folder,
