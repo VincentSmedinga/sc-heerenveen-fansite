@@ -2167,7 +2167,7 @@ Wat de spellen verder delen, staat in `src/fans/GameCards.tsx`: de wedstrijdrege
 Een cijfer is een heel cijfer van 3 tot 9, met of zonder +½: het formulier stuurt twee velden, `cijfer-<id>` en `half-<id>`, en voor de trainer `cijfer-trainer` en `half-trainer` (#1956).
 De regels van het venster staan op één plek, `packages/db/src/rating-window.ts`: welke wedstrijd, wie in de lijst staat (minstens 30 minuten volgens het verslag, `ratingMinimumMinutes`), wanneer het venster sluit en het opslaan, dat het sluitmoment in de `INSERT` nog eens met de klok van de database controleert.
 De pagina en de actie roepen alleen `src/fans/rating.ts` aan, en het formulier (`RatingForm.tsx`) is een gewone `POST` die zonder JavaScript werkt.
-Wie is ingelogd, ziet in de zijkolom de kaart "Eerdere winnaars" (`EarlierWinnersCard`), met de uitblinker van elke wedstrijd van het seizoen en de link "Uitblinker van het jaar" (#1661).
+Wie is ingelogd, ziet in de zijkolom de kaart "Uitblinkers" (`EarlierWinnersCard`), een tabel met de uitblinker van elke wedstrijd van het seizoen en de link "Uitblinker van het jaar" (#1661).
 Zonder wedstrijd om cijfers over te geven gaat de kaart over het lopende seizoen.
 De cijfers staan in `player_ratings`, per fan en verschijning in het verslag.
 De hoofdtrainer van de wedstrijd (`findRatingCoach`, uit `staff`) krijgt als laatste groep ook een cijfer, in `coach_ratings`, en alleen als één persoon de dag zeker had.

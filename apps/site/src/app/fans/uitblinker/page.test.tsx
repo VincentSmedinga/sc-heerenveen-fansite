@@ -13,6 +13,7 @@ const {
   findOwnCoachRating,
   findOwnRatings,
   findRatingWindow,
+  loadOwnGrades,
   loadRunningRatings,
   seasonWinners,
   useActionState,
@@ -22,6 +23,7 @@ const {
   findOwnCoachRating: vi.fn(),
   findOwnRatings: vi.fn(),
   findRatingWindow: vi.fn(),
+  loadOwnGrades: vi.fn(),
   loadRunningRatings: vi.fn(),
   seasonWinners: vi.fn(),
   useActionState: vi.fn(),
@@ -33,6 +35,7 @@ vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/fans/match-ratings', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   fansMatchRatings,
+  loadOwnGrades,
   loadRunningRatings,
   seasonWinners,
 }))
@@ -344,12 +347,15 @@ describe('the cards beside the game', () => {
   const winners = [
     {
       average: 7.8,
+      clubSlug: 'sparta-rotterdam',
       goalsAgainst: 1,
       goalsFor: 3,
       home: true,
+      matchDate: '2026-11-21',
       matchId: 1,
       name: 'Dylan Vente',
       opponent: 'Sparta Rotterdam',
+      season: '2026/27',
     },
   ]
   const closed: RatingWindow = { ...base, coach: null, players, state: 'closed' }
@@ -378,23 +384,29 @@ describe('the cards beside the game', () => {
     expect(html).toContain('cijfers in het archief van de Fansite, 2001 tot 2007')
     expect(html).toContain('fans gaven dit seizoen cijfers')
     expect(html).not.toContain('Vorige ronde')
-    expect(html).not.toContain('Eerdere winnaars')
+    expect(html).not.toContain('Uitblinkers')
     expect(html).not.toContain('Je punten')
   })
 
   it.each(states)('has "Vorige ronde", the winners and "Spelregels" for a supporter: %s', async (_name, window) => {
     findRatingWindow.mockResolvedValue(window)
     seasonWinners.mockResolvedValue(winners)
+    loadOwnGrades.mockResolvedValue([
+      { grade: 9.5, name: 'Dylan Vente' },
+      { grade: 7, name: 'Sven van Beek' },
+    ])
     currentSupporter.mockResolvedValue(supporter)
 
     const html = await render()
 
-    expect(order(html, ['Vorige ronde', 'Eerdere winnaars', 'Spelregels'])).toEqual([
+    expect(order(html, ['Vorige ronde', 'Uitblinkers', 'Spelregels'])).toEqual([
       'Vorige ronde',
-      'Eerdere winnaars',
+      'Uitblinkers',
       'Spelregels',
     ])
-    expect(html).toContain('Uitblinker: <strong>Dylan Vente</strong>, gemiddeld 7,8')
+    expect(html).toContain('Uitblinker: <strong>Dylan Vente</strong>, gemiddeld <span')
+    expect(html).toContain('Jij gaf hem 9½. Jouw hoogste: Dylan Vente.')
+    expect(html).toContain('href="/wedstrijden/2026-27/2026-11-21-sparta-rotterdam"')
     expect(html).toContain('href="/fans/uitblinker/van-het-jaar"')
     expect(html).not.toContain('In cijfers')
     // Uitblinker has no points and no ranking.
@@ -421,10 +433,9 @@ describe('the cards beside the game', () => {
     findRatingWindow.mockResolvedValue({ state: 'none' })
     currentSupporter.mockResolvedValue(supporter)
 
-    const html = await render()
+    await render()
 
     expect(seasonWinners).toHaveBeenLastCalledWith('2027/28')
-    expect(html).toContain('href="/wedstrijden"')
 
     vi.useRealTimers()
   })

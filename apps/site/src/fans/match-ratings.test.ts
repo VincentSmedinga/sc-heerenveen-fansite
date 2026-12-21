@@ -21,6 +21,7 @@ import {
   loadLatestResult,
   loadMatchRatings,
   loadOldMatchRatings,
+  loadOwnGrades,
   loadRunningRatings,
   loadSeasonWinners,
   orderRatings,
@@ -335,6 +336,25 @@ describe('the ratings that come in while a window is open', () => {
     expect(supportersIn(running)).toBe(2)
   })
 
+  it('gives the grades one supporter gave, the highest first, and no one else', async () => {
+    await addPlayer('Ruben Zwart', { inLineUp: true, place: 1 })
+    await addPlayer('Dirk Proper', { inLineUp: true, place: 2 })
+
+    const appearances = await database.db.select().from(matchAppearances).where(eq(matchAppearances.matchId, matchId))
+    const mine = await account()
+    const other = await account()
+
+    await give(mine, appearances[0]!.id, 6)
+    await give(mine, appearances[1]!.id, 9)
+    await give(other, appearances[0]!.id, 8)
+
+    expect(await loadOwnGrades(database.db, mine, matchId)).toEqual([
+      { grade: 9, name: 'Dirk Proper' },
+      { grade: 6, name: 'Ruben Zwart' },
+    ])
+    expect(await loadOwnGrades(database.db, mine, matchId + 1000)).toEqual([])
+  })
+
   it('leaves out the grades of a blocked account, and counts those of a closed account', async () => {
     await addPlayer('Ruben Zwart', { inLineUp: true })
 
@@ -397,6 +417,7 @@ describe('the Uitblinkers of a season', () => {
 
     const winners = await loadSeasonWinners(database.db, '2026/27')
 
+    expect(winners.map((winner) => winner.clubSlug)).toEqual(['fc-twente', 'fc-twente'])
     expect(winners.map((winner) => [winner.name, winner.average])).toEqual([
       ['Dylan Vente', 7.8],
       ['Dirk Proper', 7.1],

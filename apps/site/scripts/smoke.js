@@ -2880,7 +2880,7 @@ await withEmptyDatabase((database) =>
     // A visitor sees the figures and the rules; the winners are for fans who are in.
     assert.match(ratingHtml, /<h2[^>]*>In cijfers<\/h2>/)
     assert.match(ratingHtml, /<h2[^>]*>Spelregels<\/h2>/)
-    assert.doesNotMatch(ratingHtml, /<h2[^>]*>Eerdere winnaars<\/h2>/)
+    assert.doesNotMatch(ratingHtml, /<h2[^>]*>Uitblinkers<\/h2>/)
     assert.doesNotMatch(ratingHtml, /type="radio"/)
     assert.equal(rating.headers.get('cache-control'), 'no-store')
     assert.equal(rating.headers.get('x-robots-tag'), 'noindex, nofollow')

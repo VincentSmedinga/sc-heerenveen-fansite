@@ -10,7 +10,7 @@ import { ratingFigures } from '#src/fans/game-figures'
 import { GameStatisticsCard } from '#src/fans/GameCards'
 import { gameAreas, GameHead, GameSide } from '#src/fans/GameLayout'
 import { logInPaths } from '#src/fans/log-in'
-import { fansMatchRatings, seasonWinners } from '#src/fans/match-ratings'
+import { fansMatchRatings, loadOwnGrades, seasonWinners } from '#src/fans/match-ratings'
 import { chosenOf, findOwnCoachRating, findOwnRatings, findRatingWindow, ratingPath } from '#src/fans/rating'
 import { currentSupporter } from '#src/fans/require-supporter'
 
@@ -134,6 +134,10 @@ export default async function RatingPage({
   const season = window.state === 'none' ? seasonOf(now) : window.match.season
   const winners = await seasonWinners(season)
   const [lastWinner] = winners
+  const own =
+    supporter === undefined || lastWinner === undefined
+      ? undefined
+      : await loadOwnGrades(db, supporter.id, lastWinner.matchId)
   const figures = supporter === undefined ? await ratingFigures(season) : undefined
 
   return (
@@ -145,7 +149,7 @@ export default async function RatingPage({
       <Page.Cell area="rate">{card}</Page.Cell>
       <GameSide
         cards={{
-          lastRound: lastWinner === undefined ? null : <LastRound winner={lastWinner} />,
+          lastRound: lastWinner === undefined ? null : <LastRound own={own} winner={lastWinner} />,
           more: <EarlierWinnersCard season={season} winners={winners} />,
           rules: <RulesCard />,
           statistics:

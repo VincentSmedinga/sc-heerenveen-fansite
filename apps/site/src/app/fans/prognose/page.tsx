@@ -129,6 +129,9 @@ export default async function PredictionPage({
                 crowd={crowd}
                 match={lastRound}
                 ownPoints={roundRanking === undefined ? undefined : rowOf(roundRanking, supporterId)?.total}
+                ranking={roundRanking}
+                supporterId={supporterId}
+                {...(mine.length === 0 ? {} : { allHref: allPredictionsAddress })}
               />
             ),
           points: (
