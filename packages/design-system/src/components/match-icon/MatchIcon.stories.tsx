@@ -131,3 +131,95 @@ export const MinutesPerGoalDark = meta.story({
     </p>
   ),
 })
+
+export const PlayingTimeShare = meta.story({
+  name: 'Aandeel speeltijd, van groot naar 16 pixels',
+  render: () => (
+    <p style={{ alignItems: 'baseline', display: 'flex', gap: '1.5rem' }}>
+      {['5.5rem', '2rem', '1.5rem', '1rem'].map((size) => (
+        <span key={size} style={{ fontSize: size }}>
+          <MatchIcon name="playingTimeShare" />
+        </span>
+      ))}
+    </p>
+  ),
+})
+
+export const PlayingTimeShareDark = meta.story({
+  globals: { theme: 'dark' },
+  name: 'Aandeel speeltijd, donker',
+  render: () => (
+    <p style={{ alignItems: 'baseline', display: 'flex', gap: '1.5rem' }}>
+      {['5.5rem', '2rem', '1.5rem', '1rem'].map((size) => (
+        <span key={size} style={{ fontSize: size }}>
+          <MatchIcon name="playingTimeShare" />
+        </span>
+      ))}
+    </p>
+  ),
+})
+
+export const WholeMatches = meta.story({
+  name: 'Volle wedstrijden, van groot naar 16 pixels',
+  render: () => (
+    <p style={{ alignItems: 'baseline', display: 'flex', gap: '1.5rem' }}>
+      {['5.5rem', '2rem', '1.5rem', '1rem'].map((size) => (
+        <span key={size} style={{ fontSize: size }}>
+          <MatchIcon name="wholeMatches" />
+        </span>
+      ))}
+    </p>
+  ),
+})
+
+export const WholeMatchesDark = meta.story({
+  globals: { theme: 'dark' },
+  name: 'Volle wedstrijden, donker',
+  render: () => (
+    <p style={{ alignItems: 'baseline', display: 'flex', gap: '1.5rem' }}>
+      {['5.5rem', '2rem', '1.5rem', '1rem'].map((size) => (
+        <span key={size} style={{ fontSize: size }}>
+          <MatchIcon name="wholeMatches" />
+        </span>
+      ))}
+    </p>
+  ),
+})
+
+export const SubstituteGoals = meta.story({
+  name: 'Doelpunten als invaller, van groot naar 16 pixels',
+  render: () => (
+    <p style={{ alignItems: 'baseline', display: 'flex', gap: '1.5rem' }}>
+      {['5.5rem', '2rem', '1.5rem', '1rem'].map((size) => (
+        <span key={size} style={{ fontSize: size }}>
+          <MatchIcon name="substituteGoals" />
+        </span>
+      ))}
+    </p>
+  ),
+})
+
+export const SubstituteGoalsDark = meta.story({
+  globals: { theme: 'dark' },
+  name: 'Doelpunten als invaller, donker',
+  render: () => (
+    <p style={{ alignItems: 'baseline', display: 'flex', gap: '1.5rem' }}>
+      {['5.5rem', '2rem', '1.5rem', '1rem'].map((size) => (
+        <span key={size} style={{ fontSize: size }}>
+          <MatchIcon name="substituteGoals" />
+        </span>
+      ))}
+    </p>
+  ),
+})
+
+// The goals of a substitute and the goals for side by side: they differ by an arrow and a plus.
+export const SubstituteGoalsNextToGoalsFor = meta.story({
+  name: 'Doelpunten als invaller naast doelpunten, 16 pixels',
+  render: () => (
+    <p style={{ alignItems: 'baseline', display: 'flex', fontSize: '1rem', gap: '1.5rem' }}>
+      <MatchIcon name="goalsFor" />
+      <MatchIcon name="substituteGoals" />
+    </p>
+  ),
+})

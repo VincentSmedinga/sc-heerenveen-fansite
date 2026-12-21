@@ -62,6 +62,11 @@
     stroke-width: 0.8;
   }
 
+  /* The "90" in a ring: its digits are a little thinner than the ring. */
+  .hf-match-icon-digits .hf-match-icon-line {
+    stroke-width: 1.1;
+  }
+
   .hf-match-icon-net {
     fill: none;
     opacity: 0.55;
