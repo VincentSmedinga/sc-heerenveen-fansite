@@ -62,7 +62,7 @@ export async function StoryPageView({
   const notice = storyNoticeOf(melding)
   const rules = (
     <Text>
-      <Link href={`${rulesPath}#tribune`}>Wat mag? Spelregels</Link>
+      <Link href={`${rulesPath}#tribune`}>Alle spelregels</Link>
     </Text>
   )
 

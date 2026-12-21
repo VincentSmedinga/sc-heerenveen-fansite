@@ -7,5 +7,5 @@ import { predictionRulesAddress } from '#src/fans-paths'
  * list of predictions and the ranking all show (issue 1455).
  */
 export function RulesLink() {
-  return <CardLink href={predictionRulesAddress}>Spelregels</CardLink>
+  return <CardLink href={predictionRulesAddress}>Alle spelregels</CardLink>
 }

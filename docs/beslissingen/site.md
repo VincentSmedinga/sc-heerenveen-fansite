@@ -7851,6 +7851,7 @@
 - **Alternatieven:** een regelpagina per spel.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): elke kaart staat er altijd, met zijn link in de balk "Op deze pagina".
 - **Later:** zie _Een verhaal bij een wedstrijd heeft een eigen pagina onder `/fans/tribune`_ (20 december 2026): de pagina heeft ook de kaart "Van de tribune" (`#tribune`), voor de kaart Account.
+- **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): de link "Spelregels van alle spellen" op `/fans` is weg, en elke link naar de regels heet "Alle spelregels".
 
 - **Datum:** 22 november 2026
 - **Besluit:** de telling en het voorbeeld op de pagina komen uit dezelfde getallen als de punten zelf: de tabel uit `pointsPerPart` en de vijf voorbeeldvoorspellingen uit `predictionPoints` (`apps/site/src/fans/prediction-rules.ts`).
@@ -8003,6 +8004,7 @@
 - **Waarom:** zo werkt alles zonder JavaScript, en blijven de gemiddelden en de cijfers van anderen uit beeld tot het venster dicht is (de tussenstand komt met #1472).
 - **Alternatieven:** een cijfer direct bij het kiezen opslaan (halve formulieren, ongelijke aantallen cijfers); de ingevulde cijfers na een fout wissen.
 - **Later:** sinds _De wedstrijdpagina toont de nieuwe cijfers pas als het venster sluit_ (22 november 2026) toont de tabel na het opslaan ook de kolom Gem met de tussenstand, en heet het bijschrift "Jouw cijfers en de tussenstand".
+- **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): de kolom Gem en het bijschrift "Jouw cijfers en de tussenstand" zijn weer weg.
 
 ## De wedstrijdpagina toont de nieuwe cijfers pas als het venster sluit
 
@@ -8028,6 +8030,7 @@
 - **Later:** zie _Op de pagina Uitblinker staat altijd de kaart Eerdere winnaars_ (25 november 2026): de sterke kaart "Eerdere winnaars" vervangt de zachte kaart en staat er altijd, ook zonder uitblinker.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de schakelaar is weg: de kaart staat bij nieuwe en bij oude wedstrijden.
 - **Later:** zie _Een tijd is overal "20:00", zonder "uur", uit één functie_ in `redactie.md` (16 december 2026, #2169): de kaart zegt "De uitslag staat hier vanaf donderdag 26 november om 20:00".
+- **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): voor het sluiten ziet een supporter op `/fans/uitblinker` alleen de eigen cijfers, zonder kolom Gem, zonder "nog te weinig cijfers" en zonder uitblinker in tekst.
 
 ## Spelers › Cijfers rangschikt de seizoencijfers, en de Uitblinker van het jaar heeft een eigen pagina
 
@@ -8155,6 +8158,7 @@
   Een gelijk gemiddelde met een gelijk aantal cijfers beslist de volgorde van de opstelling, en op de pagina van een speler dezelfde volgorde.
   Het formulier blijft alfabetisch, en de ranglijst van het seizoen en de uitblinker van het jaar houden hun eigen regel.
   De gemiddelden in de database veranderen niet, alleen de uitblinker bij een gelijk gemiddelde met een verschillend aantal cijfers.
+- **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): er is geen tussenstand meer op `/fans/uitblinker`; de tabel na het opslaan volgt de opstelling.
 
 ## De Fantest van toen is een archief dat niets bewaart, en zijn pagina's staan open voor iedereen
 
@@ -8557,6 +8561,26 @@
 - **Waarom:** met de lopende maand erbij is de stand te sturen met antwoorden die al rondgaan.
   "Alles goed" annuleert een slechte vraag, en dat hoort voor iedereen te gelden, ook voor wie eerder verstuurde.
 - **Alternatieven:** ook de lopende maand tellen; de bewaarde score optellen (dan helpt het annuleren van een vraag alleen wie later verstuurt); een opgeheven account als "Voormalige fan" laten staan, zoals bij Fjouwer (het issue wil er niets van terugzien); de supporter zonder naam in de standen zijn eigen plaats tonen, zoals bij Fjouwer (het issue vraagt geen regel); een stand over de laatste vijf quizzen (kan later).
+- **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): de pagina `/fans/fantest/ranglijst` bestaat niet meer en stuurt door naar `/fans/fantest`.
+
+## Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker
+
+- **Datum:** 21 december 2026
+- **Besluit:** de pagina Fans en de pagina's van de spellen verliezen tekst en links die dubbel zijn of niets toevoegen (#2267).
+  - De ranglijst per jaar van de Fantest gaat weg, met kaart, link en pagina.
+    `/fans/fantest/ranglijst` stuurt blijvend (308) door naar `/fans/fantest`, in `redirects` van `next.config.ts`.
+    De pagina staat niet meer in de sitemap, de rooktest en de lijst van de e2e-tests.
+  - De pagina Fans heeft onderaan geen link "Spelregels van alle spellen" meer.
+    De link naar wat we bewaren (Privacy) blijft.
+  - Elke link naar de spelregels heet "Alle spelregels", ook onder de verhalen van Van de tribune.
+    De adressen blijven.
+  - Op `/fans/uitblinker` toont de tabel na het opslaan alleen de eigen cijfers, met de trainer als laatste regel.
+    De kolom Gem, "nog te weinig cijfers", de zin over de tussenstand en de uitblinker in tekst zijn weg, en `loadRunningCoachRating` is verwijderd omdat geen pagina hem nog leest.
+    Na het sluiten verandert er niets.
+- **Waarom:** een lijst van dezelfde mensen hoort niet twee keer op de site te staan.
+  De tussenstand voor wie zelf cijfers gaf, is tekst die de pagina niet nodig heeft, en de cijfers van anderen blijven zo uit beeld tot het venster sluit.
+  Het adres van de regels verandert pas bij het issue over de spelregels per spel.
+- **Alternatieven:** de ranglijstpagina houden en alleen de link weghalen (de pagina blijft dan verweesd achter); de omleiding in de stap van de Fantest zetten (de pagina is dan een stap lang zonder link).
 
 ## Een gesloten maand van de Fantest opent met de uitslag, en is daarna na te spelen
 

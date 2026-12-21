@@ -54,7 +54,7 @@ export function StandTable({ ranking, supporterId }: { ranking: FourRanking; sup
       legend={standLegend}
       rows={visibleRows(ranking, supporterId, shownRows, true)}
     >
-      <CardLink href={fjouwerRulesAddress}>Spelregels</CardLink>
+      <CardLink href={fjouwerRulesAddress}>Alle spelregels</CardLink>
     </GameStandTable>
   )
 }

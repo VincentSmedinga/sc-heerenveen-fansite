@@ -10,7 +10,6 @@ import {
   averageText,
   capital,
   fantestPath,
-  fantestRankingPath,
   mixedArchiveCredit,
   monthPath,
   monthSlug,
@@ -113,9 +112,6 @@ export default async function FantestPage({
             {cardOf(quiz, supporter, entry, monthSlug(year, month))}
           </>
         )}
-        <Text>
-          <Link href={fantestRankingPath}>Ranglijst per jaar</Link>
-        </Text>
       </Page.Cell>
       {latest === undefined ? null : (
         <Page.Cell area="latest">

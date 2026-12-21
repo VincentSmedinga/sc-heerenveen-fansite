@@ -2911,14 +2911,13 @@ await withEmptyDatabase((database) =>
       404,
       'a month without a quiz must be "not found"',
     )
-    // The ranking of the Fantest: a visitor reads it, and the empty database has no score.
-    assert.match(fantestHtml, /<a [^>]*href="\/fans\/fantest\/ranglijst"/)
+    // The ranking per year is gone: the old address forwards for good, and no link leads there.
+    assert.doesNotMatch(fantestHtml, /href="\/fans\/fantest\/ranglijst"/)
 
-    const fantestRanking = await fetch(`${origin}/fans/fantest/ranglijst`)
+    const fantestRanking = await fetch(`${origin}/fans/fantest/ranglijst`, { redirect: 'manual' })
 
-    assert.equal(fantestRanking.status, 200, '/fans/fantest/ranglijst must be there')
-    assert.match(await fantestRanking.text(), /<h1[^>]*>Ranglijst Fantest<\/h1>/)
-    assert.equal(fantestRanking.headers.get('x-robots-tag'), 'noindex, nofollow')
+    assert.equal(fantestRanking.status, 308, '/fans/fantest/ranglijst must forward for good')
+    assert.equal(new URL(fantestRanking.headers.get('location') ?? '', origin).pathname, '/fans/fantest')
     // The card of the game on Fans, with its way to the page.
     assert.match(html, /<h2[^>]*>Uitblinker<\/h2>/)
     assert.match(
@@ -2963,7 +2962,7 @@ await withEmptyDatabase((database) =>
     assert.match(rulesHtml, /<h2[^>]*id="account"/)
     assert.match(
       predictionHtml,
-      /<a [^>]*href="\/fans\/spelregels#prognose"[^>]*><span class="hf-icon-word">Spelregel<span class="hf-icon-tail">s</,
+      /<a [^>]*href="\/fans\/spelregels#prognose"[^>]*>Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s</,
     )
   }),
 )

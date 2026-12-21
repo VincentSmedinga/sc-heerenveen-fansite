@@ -17,16 +17,7 @@ import {
 
 import { rulesPath, yearWinnersPath } from '#src/fans-paths'
 import { MatchLine } from '#src/fans/GameCards'
-import {
-  type MatchRatings,
-  orderRatings,
-  type RatedCoach,
-  type RatedPlayer,
-  ratingMinimum,
-  resultLine,
-  type SeasonWinner,
-  uitblinkerOf,
-} from '#src/fans/match-ratings'
+import { type MatchRatings, ratingMinimum, resultLine, type SeasonWinner } from '#src/fans/match-ratings'
 import { clubsOf } from '#src/fans/prediction'
 import {
   closingText,
@@ -110,7 +101,7 @@ export function HowItWorksCard() {
         <List.Item>Tot dan kun je je cijfers wijzigen.</List.Item>
         <List.Item>Als het venster dicht is, zien alle fans de uitslag.</List.Item>
       </List>
-      <CardLink href={ratingRulesPath}>Spelregels</CardLink>
+      <CardLink href={ratingRulesPath}>Alle spelregels</CardLink>
     </Card>
   )
 }
@@ -182,9 +173,8 @@ export function OpenCard({
 
 /**
  * What a supporter sees after giving the grades: a notice with the moment the window closes and
- * the button to change them, and the table with their own grades and the standing so far. The
- * standing is for this supporter only, as a reward: the page of the match stays the same for
- * everyone until the window is closed.
+ * the button to change them, and the table with their own grades. There is no average before
+ * the window closes: the page of the match stays the same for everyone until then.
  */
 export function SavedView({
   closesAt,
@@ -192,8 +182,6 @@ export function SavedView({
   coachGrade,
   grades,
   players,
-  running,
-  runningCoach,
 }: {
   closesAt: Date
   /** The head coach of the match, or `null` for a match without one. */
@@ -203,24 +191,9 @@ export function SavedView({
   /** The grades of the supporter, by the number of the appearance. */
   grades: ReadonlyMap<number, number>
   players: readonly RatingPlayer[]
-  /** The averages so far, for each player with ratings. */
-  running: readonly RatedPlayer[]
-  /** The average so far of the head coach, when he has ratings. */
-  runningCoach?: RatedCoach | undefined
 }) {
-  const byAppearance = new Map(running.map((player) => [player.appearanceId, player]))
-  // The same order as the table of a closed match (`orderRatings`): the form lists the players
-  // by name, and the line-up is the order of their appearances, so equal players keep that.
-  const ordered = orderRatings(
-    players
-      .toSorted((a, b) => a.appearanceId - b.appearanceId)
-      .map((player) => {
-        const found = byAppearance.get(player.appearanceId)
-
-        return { average: found?.average ?? 0, count: found?.count ?? 0, player }
-      }),
-  )
-  const winner = uitblinkerOf(ordered)
+  // The line-up is the order of the appearances, as in the table of a closed match.
+  const ordered = players.toSorted((a, b) => a.appearanceId - b.appearanceId)
 
   return (
     <>
@@ -230,43 +203,18 @@ export function SavedView({
           Wijzigen
         </Button>
       </Form>
-      <Text>Omdat je zelf cijfers gaf, zie je de tussenstand al. De rest ziet hem als het venster dicht is.</Text>
       <DataTable
-        caption="Jouw cijfers en de tussenstand"
-        columns={['Speler', 'Jij', { key: true, name: 'Gem' }]}
+        caption="Jouw cijfers"
+        columns={['Speler', 'Jij']}
         rows={[
-          ...ordered.map(({ player }) => {
-            const found = byAppearance.get(player.appearanceId)
-
-            return {
-              cells: [
-                ownGradeText(grades.get(player.appearanceId) ?? 0),
-                found !== undefined && found.count >= ratingMinimum
-                  ? gradeText(found.average)
-                  : 'nog te weinig cijfers',
-              ],
-              header: player.name,
-              // In words, on a line of its own: a label in the cell is too wide for the column.
-              ...(winner !== undefined && winner.player.appearanceId === player.appearanceId
-                ? { secondary: 'Uitblinker' }
-                : {}),
-            }
-          }),
-          // The coach is the last row, after a heavier line, on the same threshold as players.
+          ...ordered.map((player) => ({
+            cells: [ownGradeText(grades.get(player.appearanceId) ?? 0)],
+            header: player.name,
+          })),
+          // The coach is the last row, after a heavier line.
           ...(coach === null
             ? []
-            : [
-                {
-                  cells: [
-                    ownGradeText(coachGrade ?? 0),
-                    runningCoach !== undefined && runningCoach.count >= ratingMinimum
-                      ? gradeText(runningCoach.average)
-                      : 'nog te weinig cijfers',
-                  ],
-                  header: coachRow(coach.name),
-                  total: true,
-                },
-              ]),
+            : [{ cells: [ownGradeText(coachGrade ?? 0)], header: coachRow(coach.name), total: true }]),
         ]}
         sortable={false}
       />

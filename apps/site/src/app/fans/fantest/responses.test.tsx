@@ -17,7 +17,6 @@ import { checkQuizAction } from './[maand]/actions'
 import FantestMonthPage, { generateMetadata as monthMetadata } from './[maand]/page'
 import { submitQuizAction } from './actions'
 import FantestPage, { generateMetadata } from './page'
-import RankingPage from './ranglijst/page'
 
 const { context, currentSupporter } = vi.hoisted(() => ({
   context: { db: undefined as unknown },
@@ -118,7 +117,7 @@ async function responses() {
   const after = await page()
   const data = await fantestData(database.db, supporterId)
   // Every other page of the Fantest that could show the running month (issue 1484): its own
-  // page, also to play it, the action of that page, the ranking and the sitemap.
+  // page, also to play it, the action of that page and the sitemap.
   const params = Promise.resolve({ maand: quiz.month })
   const refusal = (promise: Promise<unknown>) =>
     promise.then(
@@ -134,10 +133,9 @@ async function responses() {
     page: await refusal(FantestMonthPage({ params, searchParams: Promise.resolve({}) })),
     play: await refusal(FantestMonthPage({ params, searchParams: Promise.resolve({ spelen: '1' }) })),
   }
-  const ranking = renderToStaticMarkup(await RankingPage({ searchParams: Promise.resolve({}) }))
   const addresses = (await sitemap()).map((entry) => entry.url).filter((url) => url.includes('/fans/'))
 
-  return { addresses, after, data, formProps: [...formProps], gap, metadata, month, open, ranking, sent, visitor }
+  return { addresses, after, data, formProps: [...formProps], gap, metadata, month, open, sent, visitor }
 }
 
 describe('the responses of the quiz while the month runs', () => {

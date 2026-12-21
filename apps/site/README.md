@@ -2197,16 +2197,15 @@ Een bezoeker ziet de inleiding en het formulier om in te loggen (zie _Inloggen o
   Bij het opheffen van het account wordt `supporter_id` leeg; van een geblokkeerd account wordt de rij ook als `blocked` gemarkeerd.
 - De kopie van acceptatie krijgt `quiz_entries` zonder rijen.
 
-### De ranglijst van de Fantest
+### De stand van de Fantest op Fans
 
-`/fans/fantest/ranglijst` (`app/fans/fantest/ranglijst`) telt per kalenderjaar de punten van de gesloten maanden op, en toont daaronder de scores van één maand (#1483).
-Het jaar en de maand komen uit het adres (`?jaar=2027&maand=2027-03`), met een gewoon formulier dat zonder JavaScript werkt.
+`/fans/fantest/ranglijst` bestaat niet meer en stuurt blijvend door naar `/fans/fantest` (`redirects` in `next.config.ts`, #2267).
+De kaart van de Fantest op `/fans` toont nog wel de stand van het lopende jaar, uit dezelfde gegevens.
 
 - `loadMonthScores` in `src/fans/fantest-ranking.ts` leest alles in één query, en `monthScores` onthoudt die vijf minuten.
 - De score komt uit de bewaarde antwoorden en niet uit `quiz_entries.score`, zodat "alles goed" ook na het versturen telt.
 - De query neemt alleen gepubliceerde quizzen van de redactie van een maand voor de lopende, en alleen supporters met een regel in een ranglijst (`inRankings`).
 - `rankingOf` deelt plaatsen bij gelijke totalen en zet de namen binnen een plaats op alfabet.
-- De pagina is voor iedereen te lezen, is noindex, staat niet in de sitemap en telt niet mee in de bezoekcijfers.
 - `e2e/fantest.ts` zet drie gesloten maanden van 2025 met verzonnen supporters in de database.
 
 ### De Fantest van toen en de gesloten maanden
@@ -2236,7 +2235,7 @@ Daarboven staat de uitslag van de laatste gesloten maand van de redactie, en `/f
 De balk "Op deze pagina" (`app/@shortcuts/fans/spelregels`, de links in `src/fans/rules-shortcuts.ts`) heeft een link per kaart.
 De pagina is openbaar, indexeerbaar en staat in de sitemap, maar niet in de balk met de spellen.
 De telling en het voorbeeld van de Prognose komen uit `pointsPerPart` en `predictionPoints`, via `src/fans/prediction-rules.ts`, zodat de pagina niet anders kan zeggen dan het spel.
-De link "Spelregels" naar `#prognose` staat onder het formulier, op de kaarten met de punten en de voorspellingen, onder de stand en op `/fans` als "Spelregels van alle spellen" (`RulesLink`).
+De link "Alle spelregels" naar `#prognose` staat onder het formulier, op de kaarten met de punten en de voorspellingen en onder de stand (`RulesLink`).
 Een nieuw spel voegt zijn eigen kaart toe in `RulesCards.tsx`, een regel in `rulesShortcuts` en zijn anker in `src/anchors.ts`.
 
 ## Een account voor fans

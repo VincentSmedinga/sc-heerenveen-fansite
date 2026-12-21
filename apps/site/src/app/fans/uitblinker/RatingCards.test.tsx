@@ -129,7 +129,7 @@ describe('the other cards', () => {
     expect(html).toContain('wijzigen')
     expect(html).toContain('zien alle fans de uitslag')
     expect(html).toContain(
-      '<a href="/fans/spelregels#uitblinker"><span class="hf-icon-word">Spelregel<span class="hf-icon-tail">s<svg',
+      '<a href="/fans/spelregels#uitblinker">Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s<svg',
     )
   })
 })
@@ -154,7 +154,6 @@ describe('what is shown after saving', () => {
         ])
       }
       players={players}
-      running={[running(11, 'Luca Oyen', 7.24, 12), running(12, 'Pim Spits', 8.5, 3)]}
     />,
   )
   const rows = html.match(/<tr[\s\S]*?<\/tr>/g) ?? []
@@ -170,28 +169,21 @@ describe('what is shown after saving', () => {
     expect(html).toMatch(/<button[^>]*value="1" name="wijzigen">Wijzigen<\/button>/)
   })
 
-  it('says why the supporter sees the standing so far', () => {
-    expect(html).toContain(
-      'Omdat je zelf cijfers gaf, zie je de tussenstand al. De rest ziet hem als het venster dicht is.',
-    )
+  it('has no sentence about the standing so far', () => {
+    expect(html).not.toContain('tussenstand')
   })
 
-  it('has the columns Speler, Jij and Gem, with the own grade and the average of everyone', () => {
-    expect(text(rows[0] ?? '')).toBe('Speler Jij Gem')
+  it('has the columns Speler and Jij, with the own grade and no average', () => {
+    expect(text(rows[0] ?? '')).toBe('Speler Jij')
     expect(text(rows[1] ?? '')).toContain('Luca Oyen')
-    // The own grade with the sign ½ (issue 1956), the average with a decimal comma.
-    expect(text(rows[1] ?? '')).toContain('7½ 7,2')
+    // The own grade with the sign ½ (issue 1956).
+    expect(text(rows[1] ?? '')).toContain('7½')
+    expect(html).not.toContain('Gem')
+    expect(html).not.toContain('nog te weinig cijfers')
   })
 
-  it('marks the Uitblinker in words in his row, and only his', () => {
-    expect(html.match(/>Uitblinker</g)).toHaveLength(1)
-    expect(text(rows[1] ?? '')).toContain('Uitblinker')
-    expect(text(rows[2] ?? '')).not.toContain('Uitblinker')
-  })
-
-  it('says "nog te weinig cijfers" for a player under five ratings, without an average', () => {
-    expect(text(rows[2] ?? '')).toContain('9 nog te weinig cijfers')
-    expect(html).not.toContain('8,5')
+  it('marks no Uitblinker before the window is closed', () => {
+    expect(html).not.toContain('>Uitblinker<')
   })
 })
 
@@ -204,7 +196,7 @@ describe('the order of the table after saving', () => {
     name,
     position: 'middenvelder',
   }))
-  const order = (running: RatedPlayer[], coach = false) => {
+  const order = (coach = false) => {
     const html = renderToStaticMarkup(
       <SavedView
         closesAt={closesAt}
@@ -212,8 +204,6 @@ describe('the order of the table after saving', () => {
         grades={new Map(four.map((player) => [player.appearanceId, 7]))}
         // The form lists the players by name, and the table must not follow that order.
         players={four.toSorted((a, b) => a.name.localeCompare(b.name))}
-        running={running}
-        runningCoach={coach ? { average: 9.9, count: 30, name: 'Robin Veldman' } : undefined}
       />,
     )
 
@@ -222,41 +212,9 @@ describe('the order of the table after saving', () => {
     )
   }
 
-  it('has the highest average first, with more ratings first when equal, then the line-up', () => {
-    expect(
-      order([
-        running(21, 'Dirk Proper', 6.5, 12),
-        running(22, 'Anton Beets', 8, 12),
-        running(23, 'Mark Visser', 8, 30),
-        running(24, 'Piet Dijk', 9.5, 2),
-      ]),
-    ).toEqual(['Mark Visser', 'Anton Beets', 'Dirk Proper', 'Piet Dijk'])
-  })
-
-  it('puts players without ratings under the others in the order of the line-up, and the coach last', () => {
-    expect(order([running(24, 'Piet Dijk', 7, 9)], true)).toEqual([
-      'Piet Dijk',
-      'Dirk Proper',
-      'Anton Beets',
-      'Mark Visser',
-      'Robin Veldman (trainer)',
-    ])
-  })
-
-  it('has the Uitblinker in the first row', () => {
-    const html = renderToStaticMarkup(
-      <SavedView
-        closesAt={closesAt}
-        coach={null}
-        grades={new Map(four.map((player) => [player.appearanceId, 7]))}
-        players={four}
-        running={[running(21, 'Dirk Proper', 6.5, 12), running(23, 'Mark Visser', 8, 30)]}
-      />,
-    )
-    const rows = html.match(/<tr[\s\S]*?<\/tr>/g) ?? []
-
-    expect(rows[1]).toContain('Mark Visser')
-    expect(rows[1]).toContain('Uitblinker')
+  it('follows the line-up, and puts the coach last', () => {
+    expect(order()).toEqual(['Dirk Proper', 'Anton Beets', 'Mark Visser', 'Piet Dijk'])
+    expect(order(true)).toEqual(['Dirk Proper', 'Anton Beets', 'Mark Visser', 'Piet Dijk', 'Robin Veldman (trainer)'])
   })
 })
 
@@ -348,7 +306,6 @@ describe('the head coach in what is shown after saving', () => {
         ])
       }
       players={players}
-      running={[]}
     />,
   )
 
@@ -359,28 +316,9 @@ describe('the head coach in what is shown after saving', () => {
     expect(withCoach).toContain('>6½<')
   })
 
-  it('shows the running average of the coach in the last row, and says "nog te weinig cijfers" under five', () => {
-    const render = (count: number) =>
-      renderToStaticMarkup(
-        <SavedView
-          closesAt={closesAt}
-          coach={{ name: 'Robin Veldman', staffId: 3 }}
-          coachGrade={6}
-          grades={
-            new Map([
-              [11, 7],
-              [12, 9],
-            ])
-          }
-          players={players}
-          running={[]}
-          runningCoach={{ average: 6.5, count, name: 'Robin Veldman' }}
-        />,
-      )
-
-    expect(render(12)).toContain('6,5')
-    expect(render(4)).not.toContain('6,5')
-    expect(render(4).slice(render(4).indexOf('Robin Veldman'))).toContain('nog te weinig cijfers')
+  it('shows only the own grade of the coach, with no average', () => {
+    expect(withCoach).not.toContain('nog te weinig cijfers')
+    expect(withCoach).not.toContain('Gem')
   })
 })
 

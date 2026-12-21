@@ -51,7 +51,7 @@ describe('the card "Jouw voorspellingen"', () => {
       '<span class="hf-visually-hidden">Jouw voorspellingen: </span>34 punten<span class="hf-visually-hidden">,</span> <span class="hf-meta">2 voorspellingen</span>',
     )
     expect(html.match(/hf-prediction-list-item/g)).toHaveLength(2)
-    expect(html).not.toContain('Alle ')
+    expect(html).not.toContain('Alle 2 voorspellingen')
   })
 
   it('shows the last five and a link to all of them with the real number', () => {
@@ -185,7 +185,7 @@ describe('the places on the card "Je punten"', () => {
 
 describe('the link "Spelregels" (issue 1455)', () => {
   const link =
-    '<a href="/fans/spelregels#prognose"><span class="hf-icon-word">Spelregel<span class="hf-icon-tail">s<svg'
+    '<a href="/fans/spelregels#prognose">Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s<svg'
 
   it('is on the card "Punten", the card with the points and the list of predictions', () => {
     expect(renderToStaticMarkup(<ScoringCard />)).toContain(link)
