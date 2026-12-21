@@ -8759,6 +8759,25 @@
 - **Waarom:** controles, grenzen en antwoorden blijven zo op één plek, en de pagina werkt ook zonder JavaScript.
 - **Alternatieven:** een eigen actie per spel; een formulier dat naar de pagina Inloggen gaat en daar de fouten toont.
 
+- **Later:** zie _De kaart om in te loggen is één onderdeel, overal Sand_ (21 december 2026, #2270): ook in de kaart van een spel is het een kaart, zonder lijn, en de witte kaart op Fans en de Fantest is Sand.
+
+## De kaart om in te loggen is één onderdeel, overal Sand
+
+- **Datum:** 21 december 2026
+- **Besluit:** `PageLogIn` toont overal dezelfde kaart, `LogInCard` uit het designsysteem: los op een pagina en in de kaart van een spel.
+  Dat geldt voor Fans, Prognose, Uitblinker, Fjouwer, Fantest en `/fans/inloggen`, dat het formulier van de pagina Inloggen nu uit dit onderdeel haalt: de pagina heeft geen eigen formulier meer.
+  De kaart heeft de kop "Inloggen", één alinea (waarvoor je inlogt, "We mailen je een link en een code." en "Je hebt geen wachtwoord nodig."), het veld voor het e-mailadres, de knop "Stuur me een link" met een envelop en de link "Maak een account" met een omcirkeld pictogram van een persoon met een plus erachter.
+  Het onderdeel `LogInForm` en de eigen tekst "Nog geen account?" op `/fans/inloggen` vervallen; de velden blijven in `LogInFields`.
+- **Waarom:** er waren drie vormen van dezelfde kaart: een lijn met een formulier, een witte kaart en een formulier op een eigen pagina.
+  Eén onderdeel houdt de tekst, het pictogram en de breedte van de knop overal gelijk.
+- **Alternatieven:** twee varianten, één voor los en één voor in een kaart.
+
+- **Datum:** 21 december 2026
+- **Besluit:** de pagina Account maken zet het formulier in een kaart met de kop "Account maken", met smalle velden (`Form narrow`) en op de knop het pictogram van een persoon met een plus.
+  De werking van aanmelden en bevestigen blijft zoals ze was.
+- **Waarom:** dezelfde pictogrammen voor dezelfde stap, op de kaart om in te loggen en op de pagina om een account te maken.
+- **Alternatieven:** de knop zonder pictogram; het formulier zonder kaart.
+
 ## De spellen van Fans delen hun kaarten
 
 - **Datum:** 25 november 2026
@@ -12053,6 +12072,8 @@
   Het formulier op `/fans/inloggen` zelf blijft staan.
 - **Waarom:** op papier kun je ze niet versturen.
 - **Alternatieven:** de lege velden laten staan.
+- **Later:** zie _De kaart om in te loggen is één onderdeel, overal Sand_ (21 december 2026, #2270): het hele blok is nu de kaart, ook in de kaart van een spel, en valt in zijn geheel weg op papier.
+  Dat geldt nu ook voor `/fans/inloggen`, dat dezelfde kaart gebruikt: op papier blijft van die pagina de kop over.
 
 ## Een verslag van TheStatsAPI toont de opstelling als lijst, zonder veld
 
