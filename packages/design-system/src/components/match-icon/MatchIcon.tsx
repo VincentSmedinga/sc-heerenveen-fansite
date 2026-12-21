@@ -27,6 +27,7 @@ export const matchIconNames = [
   'conceded',
   'drawn',
   'goalDifference',
+  'goalInvolvement',
   'goalsFor',
   'goalsPerMatch',
   'hattricks',
@@ -216,6 +217,17 @@ const drawings: Record<MatchIconName, () => ReactNode> = {
     <Badged colour="draw" sign="plusMinus">
       <Football />
     </Badged>
+  ),
+  // The boot of the assists at full size, with a small ball above its toe, cut free from the
+  // boot by a ring: a kick that becomes a goal, for the total of goals and assists. The ball is
+  // too small for seams, so it has only its rim and its pentagon.
+  goalInvolvement: () => (
+    <>
+      <Cut hole={<circle cx="11.8" cy="4.2" fill="#000" r="5.5" />}>{drawings.assists()}</Cut>
+      <g className={`${p}-ball`}>
+        <Football cx={11.8} cy={4.2} detail={false} r={4.2} />
+      </g>
+    </>
   ),
   goalsFor: () => (
     <Badged colour="win" sign="plus">

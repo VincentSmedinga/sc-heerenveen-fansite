@@ -15,6 +15,7 @@ describe('tableColumns', () => {
       conceded: 'conceded tegendoelpunten',
       drawn: 'drawn gelijk',
       goalDifference: 'goalDifference doelsaldo',
+      goalInvolvement: 'goalInvolvement totaal',
       goals: 'goal doelpunten',
       goalsFor: 'goalsFor doelpunten',
       goalsPerMatch: 'goalsPerMatch doelpunten per wedstrijd',

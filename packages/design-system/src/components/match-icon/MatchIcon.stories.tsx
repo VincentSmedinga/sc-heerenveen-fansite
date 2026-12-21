@@ -73,3 +73,32 @@ export const AllIcons = meta.story({
     </ul>
   ),
 })
+
+// The icon for the total of the goals and the assists, at the sizes of a table header and a
+// legend: it has to read at 16 pixels, where only its rim and its pentagon show on the ball.
+export const GoalInvolvement = meta.story({
+  name: 'Totaal van doelpunten en assists, van groot naar 16 pixels',
+  render: () => (
+    <p style={{ alignItems: 'baseline', display: 'flex', gap: '1.5rem' }}>
+      {['5.5rem', '2rem', '1.5rem', '1rem'].map((size) => (
+        <span key={size} style={{ fontSize: size }}>
+          <MatchIcon name="goalInvolvement" />
+        </span>
+      ))}
+    </p>
+  ),
+})
+
+export const GoalInvolvementDark = meta.story({
+  globals: { theme: 'dark' },
+  name: 'Totaal van doelpunten en assists, donker',
+  render: () => (
+    <p style={{ alignItems: 'baseline', display: 'flex', gap: '1.5rem' }}>
+      {['5.5rem', '2rem', '1.5rem', '1rem'].map((size) => (
+        <span key={size} style={{ fontSize: size }}>
+          <MatchIcon name="goalInvolvement" />
+        </span>
+      ))}
+    </p>
+  ),
+})
