@@ -205,6 +205,17 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     expect(await render()).toContain('Van 2026/27 is nog geen wedstrijd gespeeld.')
   })
 
+  it('shows the table of a single player without sorting, a starting order or groups', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, players: [figuresData.players[0]!] })
+
+    const html = await render()
+
+    expect(html).toContain('1 speler staat in de verslagen')
+    expect(html).toContain('Luca')
+    expect(html).not.toContain('aria-sort')
+    expect(html).not.toContain('Kolommen')
+  })
+
   it('says that there are no players when the reports have none', async () => {
     vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, players: [] })
 
