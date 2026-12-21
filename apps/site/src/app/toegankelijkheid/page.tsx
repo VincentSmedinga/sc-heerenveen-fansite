@@ -15,7 +15,7 @@ export const generateMetadata = (): Metadata => pageMetadata('/toegankelijkheid'
 
 // The day the statement was drawn up or last updated, as YYYY-MM-DD. Change it here whenever
 // the text changes.
-const statementDate = '2026-12-14'
+const statementDate = '2026-12-21'
 
 // The statement stands in the wide column. The card with what we do in practice stands in the
 // narrow one, beside it on a wide screen and after it on a phone.
