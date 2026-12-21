@@ -77,6 +77,7 @@ export default async function PredictionsPage({
           more: <ReadingCard />,
           points: (
             <SeasonPointsCard
+              game="prognose"
               place={ownRow === undefined ? undefined : placeText(ownRow.place)}
               points={ownRow?.total ?? totalsOf(inSeason).points}
             />
