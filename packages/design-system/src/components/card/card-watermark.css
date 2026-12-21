@@ -3,8 +3,8 @@
  * corner, cut off by the edges of the card. It is at the top because the strip at the foot of
  * the card (card-strip.css) would cover it. Only a card on the white surface has it: on any
  * other surface the card keeps the colour of its headings and has no drawing.
- * It is a pseudo-element, so it is not in the accessibility tree, takes no focus and no clicks, and
- * sits under the content of the card. The drawings are masks in SVG in this file, painted in
+ * It is a pseudo-element, so it is not in the accessibility tree, takes no focus and no clicks,
+ * and sits under the content of the card. The drawings are masks in SVG in this file, painted in
  * the colour of the game (--hf-colour-watermark-*), so no request to another address is needed.
  * The headings of the card have the colour of the game too (--hf-colour-text-heading-*); all
  * other text keeps its own colour.
