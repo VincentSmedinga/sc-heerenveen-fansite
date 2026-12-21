@@ -90,7 +90,7 @@ describe('the link "Spelregels" under the table of the ranking (issue 1455)', ()
     const html = renderToStaticMarkup(<StandTable caption="Stand" ranking={ranking} supporterId={undefined} />)
 
     expect(html).toContain(
-      '<a href="/fans/spelregels#prognose">Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s<svg',
+      '<a href="/fans/prognose/spelregels">Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s<svg',
     )
   })
 })

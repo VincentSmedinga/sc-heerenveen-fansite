@@ -7852,6 +7852,7 @@
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): elke kaart staat er altijd, met zijn link in de balk "Op deze pagina".
 - **Later:** zie _Een verhaal bij een wedstrijd heeft een eigen pagina onder `/fans/tribune`_ (20 december 2026): de pagina heeft ook de kaart "Van de tribune" (`#tribune`), voor de kaart Account.
 - **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): de link "Spelregels van alle spellen" op `/fans` is weg, en elke link naar de regels heet "Alle spelregels".
+- **Later:** zie _Elk spel heeft een eigen pagina met spelregels, zonder overzichtspagina_ (21 december 2026, #2268): de pagina met alle regels is er niet meer, en elk spel heeft zijn eigen pagina. De ankers en de balk "Op deze pagina" zijn weg.
 
 - **Datum:** 22 november 2026
 - **Besluit:** de telling en het voorbeeld op de pagina komen uit dezelfde getallen als de punten zelf: de tabel uit `pointsPerPart` en de vijf voorbeeldvoorspellingen uit `predictionPoints` (`apps/site/src/fans/prediction-rules.ts`).
@@ -8339,6 +8340,7 @@
 - **Alternatieven:** de voorbeelden in de testbestanden laten en de pagina met de hand overtypen (loopt uiteen); een eigen pagina per spel (meer plekken om bij te houden).
 - **Let op:** de kaart linkt naar de stand (#1473), en de pagina van de stand linkt terug met "Spelregels".
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart en zijn link staan er altijd.
+- **Later:** zie _Elk spel heeft een eigen pagina met spelregels, zonder overzichtspagina_ (21 december 2026, #2268): de regels van Fjouwer staan op `/fans/fjouwer/spelregels`, de punten en de voorbeelden in kaarten in de zijkolom.
 
 ## De spelerspagina toont wat een speler deed tegen ons, uit onze eigen verslagen
 
@@ -11196,6 +11198,25 @@
   Dan komen beide cellen op dezelfde plek, en lag de kop achter de eerste kaart.
   De pagina heeft geen zijkolom, dus één kolom is genoeg, net als bij Contact en Privacy.
 - **Alternatieven:** de `Page.Main` de gebieden `head` en `main` geven; dat geeft dezelfde kolom met meer code.
+- **Later:** zie _Elk spel heeft een eigen pagina met spelregels, zonder overzichtspagina_ (21 december 2026, #2268): de pagina's met spelregels hebben een zijkolom en gebieden, en de pagina met alle regels is weg.
+
+## Elk spel heeft een eigen pagina met spelregels, zonder overzichtspagina
+
+- **Datum:** 21 december 2026
+- **Besluit:** de spelregels staan op vier pagina's: `/fans/prognose/spelregels`, `/fans/uitblinker/spelregels`, `/fans/fjouwer/spelregels` en `/fans/tribune/spelregels` (wat mag in Van de tribune).
+  Er is geen overzichtspagina en de Fantest heeft geen spelregels.
+  Elke pagina heeft een link terug naar het spel, een kop met de naam van het spel, een intro, de uitleg in de brede kolom en de punten, de voorbeelden en de stand in kaarten in de zijkolom (`RulesPage`).
+  De pagina's van Uitblinker en Van de tribune hebben geen punten of voorbeelden en dus één kolom.
+  De pagina's hebben geen ankers en geen balk "Op deze pagina".
+- **Besluit:** `/fans/spelregels` stuurt blijvend (308) door naar `/fans/prognose/spelregels`, in `next.config.ts`.
+  Een oud adres met `#uitblinker`, `#fjouwer` of `#tribune` komt daardoor op de pagina van Prognose: de browser houdt het anker vast, maar de server kan er niet op sturen.
+  Alle verwijzingen binnen de site gaan direct naar de nieuwe pagina's (`predictionRulesPath`, `ratingRulesPath`, `fjouwerRulesPath` en `storyRulesPath` in `fans-paths.ts`).
+- **Besluit:** de kaart Account van de oude pagina is geen spelregel.
+  Hij is een korte kaart "Je account" geworden in de zijkolom van Account maken, onder het formulier op een telefoon.
+- **Waarom:** een supporter die bij een spel de regels opent, wil die van dat spel en niet die van alle spellen.
+  Een kaart per spel op één pagina maakt die pagina lang, en een overzichtspagina is er één stap tussen.
+- **Alternatieven:** de regels op de spelpagina zelf, wat die pagina's lang maakt; een overzichtspagina met links naar de vier.
+- **Keuze bij het bouwen:** de link terug op de pagina van Van de tribune gaat naar Fans, tot de pagina van Van de tribune zelf er is.
 
 ## De kaart Doelpuntenmakers van een seizoen toont de wedstrijden onder de rij van elke speler
 

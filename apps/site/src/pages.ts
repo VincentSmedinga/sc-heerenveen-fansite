@@ -182,8 +182,21 @@ export const pages = [
   },
   {
     description:
-      'De regels van de spellen voor fans, met voorbeelden: hoe de punten van de Prognose tellen en wie de uitblinker is.',
-    path: '/fans/spelregels',
+      'De spelregels van de Prognose: wat je voorspelt, tot wanneer en hoe de punten tellen, met een voorbeeld.',
+    path: '/fans/prognose/spelregels',
+  },
+  {
+    description: 'De spelregels van de Uitblinker: wie een cijfer geeft, tot wanneer en wie de uitblinker is.',
+    path: '/fans/uitblinker/spelregels',
+  },
+  {
+    description:
+      'De spelregels van Fjouwer: hoe je vier spelers kiest, wat de punten zijn en wat niet telt, met voorbeelden.',
+    path: '/fans/fjouwer/spelregels',
+  },
+  {
+    description: 'De spelregels van Van de tribune: wat je mag schrijven en hoe vaak.',
+    path: '/fans/tribune/spelregels',
   },
   {
     description:

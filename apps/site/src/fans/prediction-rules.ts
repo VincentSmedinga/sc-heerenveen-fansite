@@ -38,3 +38,7 @@ export const examplePoints = exampleGuesses.map((item) => {
     total: points.total,
   }
 })
+
+/** The tie rule of the ranking, in the words of the legend of the table of the ranking. */
+export const tieRule =
+  'Gelijk? Meer precieze eindstanden eerst, dan meer precieze ruststanden, anders delen jullie een plaats.'

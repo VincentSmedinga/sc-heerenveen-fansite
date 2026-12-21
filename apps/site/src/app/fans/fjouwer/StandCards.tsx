@@ -1,6 +1,6 @@
 import { CardLink, tableColumns, tableLegend } from '@fansite/design-system'
 
-import { fjouwerRulesAddress } from '#src/fans-paths'
+import { fjouwerRulesPath } from '#src/fans-paths'
 import { type FourRanking, rowOf, shownRows, topRows } from '#src/fans/fjouwer-ranking'
 import { StandCard as GameStandCard, StandTable as GameStandTable, rankingRows } from '#src/fans/GameCards'
 
@@ -54,7 +54,7 @@ export function StandTable({ ranking, supporterId }: { ranking: FourRanking; sup
       legend={standLegend}
       rows={visibleRows(ranking, supporterId, shownRows, true)}
     >
-      <CardLink href={fjouwerRulesAddress}>Alle spelregels</CardLink>
+      <CardLink href={fjouwerRulesPath}>Alle spelregels</CardLink>
     </GameStandTable>
   )
 }

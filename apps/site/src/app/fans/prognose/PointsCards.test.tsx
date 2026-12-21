@@ -185,7 +185,7 @@ describe('the places on the card "Je punten"', () => {
 
 describe('the link "Spelregels" (issue 1455)', () => {
   const link =
-    '<a href="/fans/spelregels#prognose">Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s<svg'
+    '<a href="/fans/prognose/spelregels">Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s<svg'
 
   it('is on the card "Punten", the card with the points and the list of predictions', () => {
     expect(renderToStaticMarkup(<ScoringCard />)).toContain(link)
