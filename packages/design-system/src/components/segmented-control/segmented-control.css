@@ -52,7 +52,7 @@
     max-inline-size: 100%;
     min-inline-size: 0;
     overflow-x: auto;
-    /* stylelint-disable-next-line plugin/use-baseline -- the cut-off option shows there is more; ::-webkit-scrollbar below covers Safari before 18.2 */
+    /* stylelint-disable-next-line plugin/use-baseline -- ::-webkit-scrollbar below covers Safari */
     scrollbar-width: none;
     min-block-size: var(--hf-segmented-size);
     padding-inline: var(--hf-segmented-edge);

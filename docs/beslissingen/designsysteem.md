@@ -6260,7 +6260,8 @@
   In Op deze dag liepen de namen over de uitslag, en Alle, Thuis en Uit braken met tekst op 150 procent in losse letters.
   Na de wijziging maken deze onderdelen geen pagina breder, gemeten met de tekstgrootte van de browser op 150 en 200 procent en met de tekstafstand, op 320 en 360 pixels, met de verzonnen gegevens.
 - **Alternatieven:** de legenda en de tabel samen laten schuiven (de legenda hoort bij de pagina, niet bij de tabel); de uitslag inkorten of de namen afkappen (dan valt er iets weg); keuzes over twee regels laten doorlopen, ook met script (een rij van twee en een van één leest niet als één keuze); een keuzelijst in plaats van de schakelaar op een smalle plek (een tweede bediening voor dezelfde keuze).
-- **Later:** zie _De keuzes van SegmentedControl en SegmentedLinks blijven één rij en schuiven zijwaarts_ (21 december 2026): bij **Keuzes** staan de keuzes niet meer onder elkaar en `data-stacked` bestaat niet meer; de rij blijft één regel en schuift. De rest van dit besluit blijft.
+- **Later:** zie _De keuzes van SegmentedControl en SegmentedLinks blijven één rij en schuiven zijwaarts_ (21 december 2026): bij **Keuzes** staan de keuzes niet meer onder elkaar en `data-stacked` bestaat niet meer; de rij blijft één regel en schuift.
+  De rest van dit besluit blijft.
 
 ## Met grote tekst past de pagina van een wedstrijd op een telefoon
 
