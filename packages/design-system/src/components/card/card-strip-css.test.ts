@@ -76,12 +76,14 @@ describe('the strip in card-strip.css', () => {
   it('has a line of 1 pixel above it and a space of 40px between two links that wrap with 6px between the rows', () => {
     expect(css).toContain('border-block-start: 1px solid var(--hf-strip-line);')
     // The gap between the rows (6px) comes first, then the one between the links (40px).
-    expect(css).toContain('gap: 0.375rem 2.5rem;')
+    expect(css).toContain('gap: var(--hf-space-s) calc(var(--hf-space-xl) + var(--hf-space-s));')
     expect(css).toContain('flex-wrap: wrap;')
   })
 
   it('makes only the text a link: regular, underlined, 24 pixels high, the colour of the strip', () => {
-    expect(css).toMatch(/a \{[^}]*color: var\(--hf-strip-text\);[^}]*font-weight: 400;[^}]*min-block-size: 1\.5rem;/s)
+    expect(css).toMatch(
+      /a \{[^}]*color: var\(--hf-strip-text\);[^}]*font-weight: var\(--hf-body-font-weight\);[^}]*min-block-size: 1\.5rem;/s,
+    )
     expect(css).toContain('text-decoration-line: underline;')
     expect(css).not.toMatch(/(^|[^-])padding[^;]*;[^}]*\ba \{/s)
   })

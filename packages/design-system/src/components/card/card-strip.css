@@ -34,13 +34,13 @@
     border-end-end-radius: calc(0.5rem - 1px);
     border-end-start-radius: calc(0.5rem - 1px);
     box-sizing: border-box;
-    gap: 0.375rem 2.5rem;
+    gap: var(--hf-space-s) calc(var(--hf-space-xl) + var(--hf-space-s));
     display: flex;
     flex-wrap: wrap;
 
     /* The strip runs under the padding of the card, to its edges. */
     margin-inline: calc(var(--hf-card-padding-inline) * -1);
-    padding-block: 0.625rem;
+    padding-block: var(--hf-space-s);
     padding-inline: var(--hf-card-padding-inline);
 
     /* A link of the strip: regular, underlined, in the colour of the strip. */
@@ -51,7 +51,7 @@
     a {
       color: var(--hf-strip-text);
       display: inline-block;
-      font-weight: 400;
+      font-weight: var(--hf-body-font-weight);
       line-height: 1.5rem;
       min-block-size: 1.5rem;
       text-decoration-line: underline;
