@@ -464,6 +464,7 @@ describe('Fans in the menu', () => {
     ['/fans/uitblinker', 'Uitblinker'],
     ['/fans/fjouwer', 'Fjouwer'],
     ['/fans/fantest', 'Fantest'],
+    ['/fans/tribune', 'Tribune'],
   ]
 
   it('puts Fans between Spelers and Forum', () => {
@@ -487,6 +488,17 @@ describe('Fans in the menu', () => {
     }
 
     expect(barLinks(render('/fans/aanmelden-nu'))).toEqual(games)
+  })
+
+  it('has no bar on the forms of the stories, and a bar on Van de tribune and its rules (#2275)', () => {
+    for (const path of ['/fans/tribune/wedstrijden/2026-27/een-wedstrijd', '/fans/tribune/spelers/een-speler']) {
+      expect(barLinks(render(path))).toEqual([])
+    }
+
+    for (const path of ['/fans/tribune', '/fans/tribune/spelregels']) {
+      expect(barLinks(render(path))).toEqual(games)
+      expect(currentLinks(render(path))).toEqual(['Tribune'])
+    }
   })
 
   it('has a bar with the games, without the page Fans itself, and marks the game', () => {

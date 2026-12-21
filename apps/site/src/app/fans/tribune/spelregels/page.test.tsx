@@ -18,7 +18,7 @@ describe('the page with what may be written in Van de tribune (#2268)', () => {
     expect(storyRulesPath).toBe('/fans/tribune/spelregels')
     expect(html.match(/<h1/g)).toHaveLength(1)
     expect(html).toMatch(/<h1[^>]*>Spelregels Van de tribune<\/h1>/)
-    expect(linkText(html, '/fans')).toBe('Fans')
+    expect(linkText(html, '/fans/tribune')).toBe('Tribune')
   })
 
   it('says what may be written and how often, and has no watermark: it is no game', () => {

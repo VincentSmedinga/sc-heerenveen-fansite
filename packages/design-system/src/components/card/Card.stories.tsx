@@ -366,6 +366,7 @@ const games: { game: CardGame; label: string }[] = [
   { game: 'uitblinker', label: 'Uitblinker' },
   { game: 'fjouwer', label: 'Fjouwer' },
   { game: 'fantest', label: 'Fantest' },
+  { game: 'tribune', label: 'Van de tribune' },
 ]
 
 // A game card with content that runs over the drawing, and one with only a heading, where the
@@ -407,6 +408,11 @@ export const WatermarkFjouwer = meta.story({
 export const WatermarkFantest = meta.story({
   name: 'Watermerk van Fantest',
   render: () => renderGame(games[3] as { game: CardGame; label: string }),
+})
+
+export const WatermarkTribune = meta.story({
+  name: 'Watermerk van Van de tribune',
+  render: () => renderGame(games[4] as { game: CardGame; label: string }),
 })
 
 export const WatermarksDark = meta.story({

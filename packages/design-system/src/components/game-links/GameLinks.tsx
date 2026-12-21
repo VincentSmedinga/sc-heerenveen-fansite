@@ -9,7 +9,7 @@ import { Icon, type IconName } from '../icon/Icon'
 /** A link to a game that is open for a match. */
 export type GameLinkItem = {
   /** The game, which gives the link its icon. The Fantest is about no match, so it has none. */
-  game: Exclude<CardGame, 'fantest'>
+  game: Exclude<CardGame, 'fantest' | 'tribune'>
   /** Where the game is. */
   href: string
   /** The match the link is about, which a screen reader hears after the text. */

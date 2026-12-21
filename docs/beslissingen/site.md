@@ -7364,6 +7364,7 @@
 - **Alternatieven:** de balk laten staan (het ontwerp wil hem weg); alleen het aanmelden (het inloggen is dezelfde soort pagina en zou er anders naast afwijken).
 - **Later:** sinds 21 november 2026 hoort Mijn account met zijn pagina's er ook bij (#1452).
 - **Later:** sinds 20 december 2026 hebben ook de pagina's van een verhaal onder `/fans/tribune` geen balk met de spellen (#2230).
+- **Later:** sinds 21 december 2026 hebben de pagina Tribune zelf en de spelregels ervan wel de balk, met Tribune als vijfde onderdeel (#2275).
 
 ## Een supporter wijzigt zijn schermnaam en zijn e-mailadres
 
@@ -8748,6 +8749,7 @@
   Een stand hoort bij de pagina van het spel, en de tekst en tabellen van de vorige opzet maakten de pagina lang.
   De cijfers voor een bezoeker laten zien wat er te doen valt zonder iets te vragen.
 - **Alternatieven:** de bovenste drie van de stand op de kaart houden (dat maakte de pagina te lang); de Tag onder de kop laten staan (het ontwerp zet hem rechtsboven); "Klaar" ook voor een opgeslagen Prognose (dan zegt de Tag dat er niets meer te doen is, terwijl je nog kunt wijzigen).
+- **Later:** de kaart van Tribune staat er sinds 21 december 2026, na de vier spellen, halfbreed en zonder Tag (#2275).
 
 ## `/fans` blijft vindbaar voor zoekmachines, ook met de korte standen
 
@@ -11342,6 +11344,7 @@
   Een kaart per spel op één pagina maakt die pagina lang, en een overzichtspagina is er één stap tussen.
 - **Alternatieven:** de regels op de spelpagina zelf, wat die pagina's lang maakt; een overzichtspagina met links naar de vier.
 - **Keuze bij het bouwen:** de link terug op de pagina van Van de tribune gaat naar Fans, tot de pagina van Van de tribune zelf er is.
+- **Later:** de pagina van Van de tribune is er sinds 21 december 2026 (#2275), en de link terug gaat nu naar die pagina.
 
 ## Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling
 
@@ -12508,6 +12511,28 @@
 - **Waarom:** de regels voor de tekst, de grens per dag, het beoordelen en het opheffen van een account gelden zo vanzelf voor beide.
   Een persoon blijft dezelfde over seizoenen heen en na een nieuwe naam.
 - **Alternatieven:** een eigen tabel voor spelers (alles twee keer: opslaan, beoordelen, gegevens en opheffen); het verhaal aan de naam in het adres hangen (raakt los bij een nieuwe naam); bij samenvoegen allebei houden (kan niet met één verhaal per speler).
+
+## Van de tribune heeft een eigen pagina, `/fans/tribune`, en een plek in de balk van Fans
+
+- **Datum:** 21 december 2026
+- **Besluit:** Tribune is het vijfde onderdeel in de balk van Fans en heeft een eigen pagina, `/fans/tribune` (#2275).
+  - **Zonder login** staat er wat Van de tribune is, met de kaart om in te loggen erin, en daaronder "Nieuwste verhalen".
+    In de zijkolom staan "In cijfers" (het aantal verhalen en waar ze over gaan) en de spelregels.
+  - **Met login** staat er een kaart om een verhaal te schrijven (over de laatste wedstrijd of over een speler), dan "Je verhalen" met een kaart per verhaal, dan "Nieuwste verhalen".
+    In de zijkolom staan alleen de spelregels.
+    Een geblokkeerd account heeft de kaart om te schrijven niet, maar kan zijn verhalen wel lezen en verwijderen.
+  - **De nieuwste verhalen** zijn de drie nieuwste goedgekeurde verhalen van iedereen, bij elke wedstrijd en elke speler, met alleen de schermnaam van de schrijver, zoals op de pagina's van wedstrijden en spelers.
+  - **"Je verhalen" verhuist** van Mijn account naar deze pagina.
+    De pagina "Alles wat we van je bewaren" houdt de kaart, omdat die toont wat we van je bewaren.
+  - **De balk met spellen** staat op de pagina Tribune en op de spelregels ervan, en niet op de formulieren van een verhaal eronder (`isAccountPath`).
+  - **De kaart op Fans** is een halve kaart in het raster, na de vier spellen, voor een fan die is ingelogd.
+    Ze zegt hoeveel verhalen de fan op de site heeft en hoeveel er wachten, en heeft geen Tag en geen punten.
+  - **Zoekmachines:** de pagina staat in de sitemap en `robots.txt` staat `/fans/tribune` toe, net als bij de Fantest.
+    Is een fan ingelogd, dan zegt de pagina `noindex`, want dan staan zijn eigen verhalen erop.
+- **Waarom:** Van de tribune is een onderdeel van Fans met een eigen plek nodig, en de verhalen van een fan horen bij de plek waar hij ze schrijft.
+  Mijn account gaat dan alleen nog over het account.
+- **Alternatieven:** "Je verhalen" op Mijn account laten staan (dan zoekt een fan zijn verhalen op een andere plek dan waar hij ze schrijft); de pagina uit de sitemap laten (de pagina is voor iedereen gelijk en heeft een eigen beschrijving).
+- **Keuze bij het bouwen:** "Over een speler" gaat naar de lijst met spelers, want een verhaal over een speler begint op de pagina van die speler.
 
 ## De site neemt de naam van een scheidsrechter uit zijn eigen gegeven
 

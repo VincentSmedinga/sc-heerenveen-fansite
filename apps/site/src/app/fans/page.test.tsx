@@ -9,16 +9,18 @@ const { currentSupporter } = vi.hoisted(() => ({
   ),
 }))
 
-const { readFantestCard, readFjouwerCard, readPrognoseCard, readUitblinkerCard } = vi.hoisted(() => ({
+const { readFantestCard, readFjouwerCard, readPrognoseCard, readTribuneCard, readUitblinkerCard } = vi.hoisted(() => ({
   readFantestCard: vi.fn(),
   readFjouwerCard: vi.fn(),
   readPrognoseCard: vi.fn(),
+  readTribuneCard: vi.fn(),
   readUitblinkerCard: vi.fn(),
 }))
 
 // What a card says is tested with its reader; here the page shows the cards it gets.
 vi.mock('./read-game-cards', () => ({ readFantestCard, readFjouwerCard, readPrognoseCard }))
 vi.mock('./uitblinker-card', () => ({ readUitblinkerCard }))
+vi.mock('./tribune-card', () => ({ readTribuneCard }))
 vi.mock('#src/fans/require-supporter', () => ({ currentSupporter }))
 vi.mock('#src/fans/game-figures', () => ({
   fourFigures: vi.fn(() => Promise.resolve({ season: 3 })),
@@ -47,6 +49,7 @@ function mockCards() {
   readUitblinkerCard.mockResolvedValue(cardOf('uitblinker', 'Uitblinker'))
   readFjouwerCard.mockResolvedValue(cardOf('fjouwer', 'Fjouwer'))
   readFantestCard.mockResolvedValue(cardOf('fantest', 'Fantest'))
+  readTribuneCard.mockResolvedValue(cardOf('tribune', 'Van de tribune'))
 }
 
 beforeEach(mockCards)
@@ -228,7 +231,7 @@ describe('FansPage, for a visitor who is not logged in', () => {
   it('does not read the cards of the games, which are for a supporter', async () => {
     await render()
 
-    for (const read of [readPrognoseCard, readUitblinkerCard, readFjouwerCard, readFantestCard]) {
+    for (const read of [readPrognoseCard, readUitblinkerCard, readFjouwerCard, readFantestCard, readTribuneCard]) {
       expect(read).not.toHaveBeenCalled()
     }
   })
@@ -283,7 +286,7 @@ describe('FansPage, the cards of a supporter', () => {
   it('shows a card for each game in the order of the bar, and gives the session to the readers', async () => {
     const html = await render()
 
-    expect(headings(html)).toEqual(['Prognose', 'Uitblinker', 'Fjouwer', 'Fantest'])
+    expect(headings(html)).toEqual(['Prognose', 'Uitblinker', 'Fjouwer', 'Fantest', 'Van de tribune'])
     expect(html).not.toContain('In cijfers')
     expect(html).not.toContain('name="e-mail"')
 
@@ -298,8 +301,9 @@ describe('FansPage, the cards of a supporter', () => {
     expect(rows(html)).toEqual([
       ['Prognose', 'Uitblinker'],
       ['Fjouwer', 'Fantest'],
+      ['Van de tribune', null],
     ])
-    expect(html.match(/hf-game-status-card/g)).toHaveLength(4)
+    expect(html.match(/hf-game-status-card/g)).toHaveLength(5)
   })
 
   it('leaves the right half of an odd last row empty, and no card of a game that could not be read', async () => {
@@ -307,13 +311,13 @@ describe('FansPage, the cards of a supporter', () => {
 
     expect(rows(await render())).toEqual([
       ['Prognose', 'Uitblinker'],
-      ['Fantest', null],
+      ['Fantest', 'Van de tribune'],
     ])
   })
 
   it('has the heading on top, a cell for each card and the links under them, in that order', async () => {
     const html = await render()
-    const order = ['head', 'prognose', 'uitblinker', 'fjouwer', 'fantest', 'links'].map((area) =>
+    const order = ['head', 'prognose', 'uitblinker', 'fjouwer', 'fantest', 'tribune', 'links'].map((area) =>
       html.indexOf(`grid-area:${area}"`),
     )
 
@@ -326,6 +330,7 @@ describe('FansPage, the cards of a supporter', () => {
       ['uitblinker'],
       ['fjouwer'],
       ['fantest'],
+      ['tribune'],
       ['links'],
     ])
     // Each card stands in a cell of the grid itself: no column around it and no new landmarks.

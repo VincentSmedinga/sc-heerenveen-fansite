@@ -2914,6 +2914,18 @@ await withEmptyDatabase((database) =>
       404,
       'a month without a quiz must be "not found"',
     )
+    // The page of Van de tribune: the heading, what it is, the way in for a visitor, the newest
+    // stories and the rules card beside it (#2275).
+    const tribune = await fetch(`${origin}/fans/tribune`)
+
+    assert.equal(tribune.status, 200, '/fans/tribune must be there')
+    const tribuneHtml = await tribune.text()
+
+    assert.match(tribuneHtml, /<h1[^>]*>Tribune<\/h1>/)
+    assert.match(tribuneHtml, /<h2[^>]*>Van de tribune<\/h2>/)
+    assert.match(tribuneHtml, /<h2[^>]*>Nieuwste verhalen<\/h2>/)
+    assert.match(tribuneHtml, /href="\/fans\/tribune\/spelregels"/)
+    assert.equal(tribune.headers.get('cache-control'), 'no-store')
     // The ranking per year is gone: the old address forwards for good, and no link leads there.
     assert.doesNotMatch(fantestHtml, /href="\/fans\/fantest\/ranglijst"/)
 

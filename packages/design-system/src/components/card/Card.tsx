@@ -15,10 +15,11 @@ export type CardElement = (typeof cardElements)[number]
 export const cardSurfaces = ['default', 'strong', 'soft', 'warm', 'transparent'] as const
 
 /**
- * The games a card can carry the watermark of: Prognose, Uitblinker, Fjouwer and Fantest.
- * Only a card that belongs to a game gets one.
+ * The games a card can carry the watermark of: Prognose, Uitblinker, Fjouwer and Fantest, and
+ * Tribune (Van de tribune), which is no game but has a colour of its own (#2275). Only a card
+ * that belongs to one of them gets a watermark.
  */
-export const cardGames = ['prognose', 'uitblinker', 'fjouwer', 'fantest'] as const
+export const cardGames = ['prognose', 'uitblinker', 'fjouwer', 'fantest', 'tribune'] as const
 
 export type CardGame = (typeof cardGames)[number]
 
@@ -31,11 +32,13 @@ export type CardProps = ComponentPropsWithoutRef<'section'> & {
   /**
    * The game this card belongs to. The card then carries a large, very light drawing of
    * that game in its bottom right corner, cut off by the edges: a crystal ball for `prognose`,
-   * a star for `uitblinker`, a tactics board for `fjouwer` and a list of checkboxes for
-   * `fantest`. The drawing and the headings have the colour of the game. The drawing is only
-   * decoration and sits under the content. A game card is on the white surface; a page gives it
-   * another surface only to make one card stand out among the others of its game. A card that
-   * doesn't belong to a game leaves it out and is as it was.
+   * a star for `uitblinker`, a tactics board for `fjouwer`, a list of checkboxes for
+   * `fantest` and a stepped terrace with three heads for `tribune`.
+   * The drawing and the headings have the colour of the game.
+   * The drawing is only decoration and sits under the content.
+   * A game card is on the white surface; a page gives it another surface only to make one card
+   * stand out among the others of its game.
+   * A card that doesn't belong to a game leaves it out and is as it was.
    */
   game?: CardGame
   /**

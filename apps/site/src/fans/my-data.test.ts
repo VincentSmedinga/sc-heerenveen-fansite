@@ -65,8 +65,10 @@ describe('the tables that refer to a supporter', () => {
 })
 
 describe('the places of the games', () => {
-  it('are there for every game', () => {
-    expect(gamePlaces.map(({ part }) => part)).toEqual(fansGames.map(({ part }) => part))
+  it('are there for every game, and not for Van de tribune, which is in the bar but is no game', () => {
+    expect(gamePlaces.map(({ part }) => part)).toEqual(
+      fansGames.filter(({ part }) => part !== 'tribune').map(({ part }) => part),
+    )
   })
 
   it('list every game, with nothing for a supporter who played nothing', async () => {

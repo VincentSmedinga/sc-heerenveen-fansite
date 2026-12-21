@@ -1,9 +1,9 @@
 import type { Database } from '@fansite/db/client'
 
 import { phaseOf } from '@fansite/db/match-reports'
-import { type Match, type StoryStatus, supporters, supporterStories } from '@fansite/db/schema'
+import { clubs, type Match, matches, type StoryStatus, supporters, supporterStories } from '@fansite/db/schema'
 import { utcToAmsterdam } from '@fansite/db/season'
-import { and, desc, eq } from 'drizzle-orm'
+import { and, count, countDistinct, desc, eq, inArray } from 'drizzle-orm'
 
 import { getPreviewMatch, getPublicReport, getUnknownResultMatch, parseReportSlug } from '../report-data'
 import { seasonSlug } from '../seasons'
@@ -15,6 +15,9 @@ import { mayTakePart, mayTakePartCondition } from './take-part'
 // one story for a match and one for a player. The writes of one fan go one after the other,
 // because each locks the row of the account first: so two sends at once make one story and
 // count one limit.
+
+/** A public story with what it is about, for the page of Van de tribune (#2275). */
+export type LatestStory = PublicStory & { subject: StorySubject }
 
 /** A story of a fan, with what it is about. */
 export type OwnStory = {
@@ -94,6 +97,61 @@ export async function isAtLimit(db: Database, supporterId: number, now = new Dat
     .where(eq(supporters.id, supporterId))
 
   return account !== undefined && account.sendsOn === utcToAmsterdam(now).day && account.sends >= storySendsPerDay
+}
+
+/**
+ * The address of the form for the newest match a fan can write about (#2275), or undefined when
+ * there is none. It looks at the newest few played matches, because a match without a page of
+ * its own has no form.
+ */
+export async function latestStoryMatchPath(db: Database, now = new Date()) {
+  const rows = await db
+    .select({ clubSlug: clubs.slug, matchDate: matches.matchDate, season: matches.season })
+    .from(matches)
+    .innerJoin(clubs, eq(clubs.id, matches.clubId))
+    .where(inArray(matches.status, ['played', 'result_unknown']))
+    .orderBy(desc(matches.matchDate))
+    .limit(5)
+
+  for (const { clubSlug, matchDate, season } of rows) {
+    const slug = `${matchDate}-${clubSlug}`
+
+    if ((await findStoryMatch(season, slug, now)) !== undefined) {
+      return storyPath(seasonSlug(season), slug)
+    }
+  }
+
+  return undefined
+}
+
+/**
+ * The newest stories the public may read, of every match and every player: what the editors
+ * approved, of an account that is not blocked, the newest first (#2275).
+ */
+export async function listLatestStories(db: Database, limit: number): Promise<LatestStory[]> {
+  const rows = await db
+    .select({
+      id: supporterStories.id,
+      matchId: supporterStories.matchId,
+      personId: supporterStories.personId,
+      screenName: supporters.screenName,
+      submittedAt: supporterStories.submittedAt,
+      text: supporterStories.text,
+    })
+    .from(supporterStories)
+    .innerJoin(supporters, eq(supporters.id, supporterStories.supporterId))
+    .where(and(eq(supporterStories.status, 'approved'), mayTakePartCondition))
+    .orderBy(desc(supporterStories.submittedAt), desc(supporterStories.id))
+    .limit(limit)
+  const subjects = await readStorySubjects(db, rows)
+
+  return rows.map(({ id, screenName, submittedAt, text }, index) => ({
+    id,
+    screenName,
+    subject: subjects[index]!,
+    submittedAt,
+    text,
+  }))
 }
 
 /**
@@ -197,4 +255,19 @@ export async function saveStory(
 
     return 'saved'
   })
+}
+
+/** What "In cijfers" of Van de tribune counts: the stories and what they are about. */
+export async function storyFigures(db: Database) {
+  const [row] = await db
+    .select({
+      matches: countDistinct(supporterStories.matchId),
+      players: countDistinct(supporterStories.personId),
+      stories: count(),
+    })
+    .from(supporterStories)
+    .innerJoin(supporters, eq(supporters.id, supporterStories.supporterId))
+    .where(and(eq(supporterStories.status, 'approved'), mayTakePartCondition))
+
+  return { matches: row?.matches ?? 0, players: row?.players ?? 0, stories: row?.stories ?? 0 }
 }

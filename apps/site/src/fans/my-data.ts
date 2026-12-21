@@ -66,14 +66,19 @@ const kept: Partial<Record<GamePlace['part'], Pick<GamePlace, 'load' | 'tables'>
   vier: { load: fjouwerData, tables: ['fantasy_picks'] },
 }
 
-/** The places of the games, in the order of the bar of games. */
-export const gamePlaces: readonly GamePlace[] = fansGames.map(({ label, part }) => ({
-  label,
-  load: () => Promise.resolve(undefined),
-  part,
-  tables: [],
-  ...kept[part],
-}))
+/**
+ * The places of the games, in the order of the bar of games. Van de tribune is in the bar but
+ * is no game: its stories have their own card (#2275).
+ */
+export const gamePlaces: readonly GamePlace[] = fansGames
+  .filter(({ part }) => part !== 'tribune')
+  .map(({ label, part }) => ({
+    label,
+    load: () => Promise.resolve(undefined),
+    part,
+    tables: [],
+    ...kept[part],
+  }))
 
 /** What the account itself holds, for the first card of the page. */
 export type AccountData = {

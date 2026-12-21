@@ -4856,6 +4856,23 @@
   De naam, de tekening en de linktekst zeggen ook zonder kleur welk spel het is.
 - **Alternatieven:** gekleurde vlakken; witte kaarten met een watermerk in de stap 100 (meer kleur in het watermerk); alleen de eerste kop kleuren (een kaart met tussenkoppen heeft dan twee kleuren koppen); `Card` bij `game` elk ander vlak laten negeren (dan kan geen kaart van een spel opvallen); ook de kaart van het beste seizoen wit (dan markeert alleen het label haar).
 - **Later:** zie _Op papier staat geen tekening op de achtergrond van een kaart van een spel_ (14 december 2026, #2127).
+- **Later:** zie _Van de tribune heeft een eigen spelkleur, blauwgroen_ (21 december 2026, #2275): `game` kent ook `tribune`.
+
+## Van de tribune heeft een eigen spelkleur, blauwgroen
+
+- **Datum:** 21 december 2026
+- **Besluit:** `Card` kent `game="tribune"`: de kaarten van de pagina Tribune hebben een eigen kleur, blauwgroen, met als watermerk een getrapte tribune met drie hoofden (#2275).
+  - **De tokens** staan naast die van de vier spellen: `--hf-colour-watermark-tribune` en `--hf-colour-text-heading-tribune`, uit de nieuwe reeks `game-teal` met de stappen 50, 200, 700 en 800 (`colour.css`).
+    In licht is het watermerk `#e6f4f6` en de kop `#0b5667`.
+    In donker is het watermerk `#083f4d` en de kop `#a6d8e2`.
+  - **Het contrast** is hetzelfde als bij de andere spellen: alle tekst in de kaart (gewone tekst, secundaire tekst, een link en de kop) haalt 4,5:1 op de kaart, op het zachte vlak en op het watermerk, in licht en in donker.
+    `card-watermark-css.test.ts` loopt de spellen langs en controleert het ook voor Tribune.
+  - **`GameStatusCard`** kan een zachte knop (`action.appearance`) en een tweede link onder de actie (`more`), voor de kaart van Tribune op Fans.
+    Die kaart heeft geen Tag.
+  - **`GameLinks`** blijft voor de spellen met een wedstrijd: Tribune en Fantest hebben er geen.
+- **Waarom:** Van de tribune is geen spel, maar een eigen plek in het hoofdstuk Fans, en de kleur laat dat zien in de balk, op de kaarten en in de watermerken.
+  Een eigen token houdt het contrast per kleur te controleren.
+- **Alternatieven:** een bestaande spelkleur hergebruiken (dan lijkt Tribune een vijfde spel van dezelfde familie, of de kaart valt weg tegen een ander spel); de kleur alleen in de site zetten (dan controleert geen test het contrast).
 
 ## Een rij van vier staat breder op het veld
 

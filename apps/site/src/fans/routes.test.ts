@@ -84,6 +84,9 @@ const open = [
   // The ranking of the game is public: it shows screen names that chose to be in the standings,
   // and the row of the supporter is marked only when there is a session (issue 1451).
   'app/fans/prognose/stand/page.tsx',
+  // The page of Van de tribune: a visitor sees what it is, the way in and the newest stories,
+  // and the stories of a fan are read only with a session (#2275).
+  'app/fans/tribune/page.tsx',
   // The form of a story at a match: a visitor sees the match and the form to log in, and a
   // fan's story is read only with a session. Its actions call requireSupporter (issue 2230).
   // The same at a player (issue 2233).

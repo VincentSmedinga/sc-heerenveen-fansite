@@ -88,3 +88,19 @@ export const Visitor = meta.story({
   },
   name: 'Bezoeker zonder login',
 })
+
+export const Tribune = meta.story({
+  args: {
+    action: {
+      appearance: 'soft' as const,
+      href: '/fans/tribune',
+      label: 'Schrijf een verhaal',
+      type: 'button' as const,
+    },
+    children: <Text>Je hebt 2 verhalen op de site. 1 wacht op de redactie.</Text>,
+    game: 'tribune' as const,
+    heading: 'Van de tribune',
+    more: { href: '/fans/tribune', label: 'Je verhalen' },
+  },
+  name: 'Van de tribune, met een tweede link',
+})

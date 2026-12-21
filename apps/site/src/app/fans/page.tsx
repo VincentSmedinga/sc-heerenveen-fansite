@@ -11,6 +11,7 @@ import { GameCard, GameIntroCard } from './GameCard'
 import { PageLogIn } from './inloggen/PageLogIn'
 import { invitations, readStatisticsCard } from './logged-out-games'
 import { readFantestCard, readFjouwerCard, readPrognoseCard } from './read-game-cards'
+import { readTribuneCard } from './tribune-card'
 import { readUitblinkerCard } from './uitblinker-card'
 
 // Render on each request: the canonical URL comes from SITE_ENV, which the build doesn't know,
@@ -109,7 +110,10 @@ export default async function FansPage({
       }
     }
   } else {
-    const cards = (await Promise.all(games.map(({ read }) => read(supporter)))).filter((card) => card !== undefined)
+    // Van de tribune is no game: its card comes last in the grid, and it is not in the intro.
+    const cards = (await Promise.all([...games.map(({ read }) => read(supporter)), readTribuneCard(supporter)])).filter(
+      (card) => card !== undefined,
+    )
 
     for (let index = 0; index < cards.length; index += 2) {
       const pair = cards.slice(index, index + 2)

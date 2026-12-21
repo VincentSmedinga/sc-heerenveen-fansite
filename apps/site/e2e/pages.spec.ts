@@ -362,6 +362,9 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/fans/uitblinker/spelregels', status: 200 },
   { path: '/fans/fjouwer/spelregels', status: 200 },
   { path: '/fans/tribune/spelregels', status: 200 },
+  // The page of Van de tribune, with the made-up stories of the seed: the same for a visitor
+  // with the way in, and with the stories of a fan in fans-tribune.spec.ts (#2275).
+  { path: '/fans/tribune', status: 200 },
   { path: '/toegankelijkheid', status: 200 },
   { path: '/updates', status: 200 },
   // Signing up and logging in as a supporter, with a name taken in the meantime, with a code
