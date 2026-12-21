@@ -2287,6 +2287,57 @@ await withEmptyDatabase((database) =>
     assert.equal((await fetch(`${origin}/spelers/speeltijd/2099-00`)).status, 404)
     assert.equal((await fetch(`${origin}/spelers/speeltijd/onzin`)).status, 404)
 
+    // All players, all figures (#2309), a child of Speeltijd: the heading is the only h1,
+    // Speeltijd stays the current item of the bar, the table has the number, the name and
+    // fifteen columns, and starts on the minutes, the most first. `?sorteer=assists` starts on
+    // the assists, drawn by the server. A season without a report says what Speeltijd says, and
+    // the fixed address
+    // goes before the season: `/spelers/speeltijd/alle` is still "niet gevonden".
+    const allPlayersPage = await fetch(`${origin}/spelers/speeltijd/alle-spelers`)
+    const allPlayersHtml = await allPlayersPage.text()
+    assert.equal(allPlayersPage.status, 200)
+    assert.deepEqual(allPlayersHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
+      '<h1 class="hf-heading-1">Alle spelers, alle cijfers</h1>',
+    ])
+    assert.match(allPlayersHtml, /<title>Alle spelers, alle cijfers \d{4}\/\d{2}[^<]*<\/title>/)
+    assert.match(allPlayersHtml, /<a [^>]*aria-current="page"[^>]*href="\/spelers\/speeltijd"[^>]*>Speeltijd<\/a>/)
+    // The link back has the icon of a link inside it, so match on the text without the markup.
+    assert.ok(
+      [...allPlayersHtml.matchAll(/<a [^>]*href="\/spelers\/speeltijd"[^>]*>(.*?)<\/a>/gs)].some((link) =>
+        /^Speeltijd \d{4}\/\d{2}$/.test(link[1].replaceAll(/<[^>]*>/g, '')),
+      ),
+    )
+    assert.match(allPlayersHtml, /<form [^>]*action="\/spelers\/speeltijd\/alle-spelers\/kies"/)
+    assert.equal(allPlayersHtml.match(/<th [^>]*scope="col"/g)?.length, 17)
+    // The header the table is sorted on has the arrow of the order, as the only `aria-sort`.
+    const sortedHeads = (html) =>
+      [...html.matchAll(/<th [^>]*aria-sort="(ascending|descending)"[^>]*>(.*?)<\/th>/gs)].map(
+        ([, direction, cell]) => `${cell.replaceAll(/<[^>]*>/g, '')} ${direction}`,
+      )
+    assert.deepEqual(sortedHeads(allPlayersHtml), ['minuten descending'])
+    assert.equal(allPlayersHtml.match(/aria-sort=/g)?.length, 1)
+    const allPlayersByAssists = await (await fetch(`${origin}/spelers/speeltijd/alle-spelers?sorteer=assists`)).text()
+    assert.deepEqual(sortedHeads(allPlayersByAssists), ['assists descending'])
+    assert.equal(allPlayersByAssists.match(/aria-sort=/g)?.length, 1)
+    const allPlayersUnknownSort = await (await fetch(`${origin}/spelers/speeltijd/alle-spelers?sorteer=onzin`)).text()
+    assert.deepEqual(sortedHeads(allPlayersUnknownSort), ['minuten descending'])
+    const noReportAllPlayers = await (await fetch(`${origin}/spelers/speeltijd/${noReportSlug}/alle-spelers`)).text()
+    assert.ok(noReportAllPlayers.includes(`Van ${noReportSeason} hebben we geen opstellingen, minuten of assists.`))
+    assert.doesNotMatch(noReportAllPlayers, /<table/)
+    const pickedAllPlayers = await fetch(
+      `${origin}/spelers/speeltijd/alle-spelers/kies?seizoen=${noReportSlug}&competitie=eredivisie`,
+      { redirect: 'manual' },
+    )
+    assert.equal(pickedAllPlayers.status, 303)
+    assert.equal(
+      pickedAllPlayers.headers.get('location'),
+      `/spelers/speeltijd/${noReportSlug}/alle-spelers?competitie=eredivisie`,
+    )
+    assert.equal((await fetch(`${origin}/spelers/speeltijd/alle`)).status, 404)
+    assert.equal((await fetch(`${origin}/spelers/speeltijd/alle-spelers?competitie=onzin`)).status, 404)
+    assert.equal((await fetch(`${origin}/spelers/speeltijd/2099-00/alle-spelers`)).status, 404)
+    assert.equal((await fetch(`${origin}/spelers/speeltijd/onzin/alle-spelers`)).status, 404)
+
     // The theme page Historie of Spelers (#1889), the third one. It has no choice: no season
     // picker, no switch and no `?competitie=`. The heading is the only h1, there is no bar "Op
     // deze pagina", and the four key figures count over all seasons. The two cards are

@@ -1,0 +1,121 @@
+import { type DataTableCell, type DataTableColumn, type DataTableRow, tableColumns } from '@fansite/design-system'
+
+import {
+  type SeasonFigure,
+  type SeasonFigureColumn,
+  type SeasonFigureRow,
+  type SeasonFigureTable,
+} from './player-season-figures'
+
+/**
+ * The table of the page Alle spelers, alle cijfers (#2309): the fifteen figures of #2308 as the
+ * columns of a `DataTable`, their groups on a phone, the order the table starts in and the
+ * sentences under it. The page only lays them out.
+ */
+
+type AllPlayersColumn = {
+  column: (typeof tableColumns)[keyof typeof tableColumns]
+  /** What the table adds to the column: the key figure, or the lowest figure first. */
+  extra?: { key: true } | { startLow: true }
+  figure: SeasonFigureColumn
+  /** The sentence under the table when the whole column is missing. */
+  missing?: string
+  /** The part of `?sorteer=` that names the column. */
+  slug: string
+}
+
+/** The columns in the order of the table. A column is the figure of the same name in #2308. */
+export const allPlayersColumns: readonly AllPlayersColumn[] = [
+  { column: tableColumns.played, figure: 'matches', slug: 'gespeeld' },
+  { column: tableColumns.minutes, extra: { key: true }, figure: 'minutes', slug: 'minuten' },
+  { column: tableColumns.playingTimeShare, figure: 'playingTimeShare', slug: 'aandeel' },
+  { column: tableColumns.wholeMatches, figure: 'wholeMatches', slug: 'volle-wedstrijden' },
+  { column: tableColumns.started, figure: 'starts', slug: 'basis' },
+  { column: tableColumns.substitutedOff, figure: 'substitutedOff', slug: 'gewisseld' },
+  { column: tableColumns.substituted, figure: 'substitutions', slug: 'ingevallen' },
+  { column: tableColumns.substituteGoals, figure: 'substituteGoals', slug: 'doelpunten-als-invaller' },
+  { column: tableColumns.goals, figure: 'goals', slug: 'doelpunten' },
+  { column: tableColumns.assists, figure: 'assists', slug: 'assists' },
+  {
+    column: tableColumns.goalInvolvement,
+    figure: 'goalInvolvement',
+    missing: 'Het totaal van doelpunten en assists staat er niet: van dit seizoen kennen we de assists niet allemaal.',
+    slug: 'totaal',
+  },
+  {
+    column: tableColumns.minutesPerGoal,
+    extra: { startLow: true },
+    figure: 'minutesPerGoal',
+    missing: 'Minuten per doelpunt staat er niet: de verslagen dekken minder dan de helft van de wedstrijden.',
+    slug: 'minuten-per-doelpunt',
+  },
+  { column: tableColumns.yellow, figure: 'yellowCards', slug: 'geel' },
+  { column: tableColumns.red, figure: 'redCards', slug: 'rood' },
+  { column: tableColumns.cleanSheets, figure: 'cleanSheets', slug: 'nul' },
+]
+
+/** The buttons of a phone: the columns of each group, by the name of the column. */
+export const allPlayersGroups = [
+  { columns: ['gespeeld', 'minuten', 'aandeel speeltijd', 'volle wedstrijden'], name: 'Speeltijd' },
+  { columns: ['basis', 'gewisseld', 'ingevallen', 'doelpunten als invaller'], name: 'Wissels' },
+  { columns: ['doelpunten', 'assists', 'totaal', 'minuten per doelpunt'], name: 'Doelpunten' },
+  { columns: ['geel', 'rood', 'nul'], name: 'Kaarten en keepers' },
+] as const
+
+/** The order the table starts in when the address says nothing: the minutes, the most first. */
+const startOrder = { column: 'minuten', direction: 'descending' } as const
+
+/**
+ * The order the table starts in. `?sorteer=` names a column, which then starts in the direction
+ * of its first click: the most first, and the least first for minutes per goal. A value that
+ * is not a column, one given twice and a column that is missing for this season give the
+ * start order, not a page "niet gevonden".
+ */
+export function startingOrder(
+  sort: string | string[] | undefined,
+  columns: SeasonFigureTable['columns'],
+): { column: string; direction: 'ascending' | 'descending' } {
+  const found = typeof sort === 'string' ? allPlayersColumns.find(({ slug }) => slug === sort) : undefined
+
+  if (found === undefined || !columns[found.figure].available) {
+    return startOrder
+  }
+
+  return {
+    column: found.column.name,
+    direction: found.extra !== undefined && 'startLow' in found.extra ? 'ascending' : 'descending',
+  }
+}
+
+/** A cell: the number, the number with its own notation, or the sign of a figure we lack. */
+function cellOf(figure: SeasonFigure): DataTableCell {
+  switch (figure.status) {
+    case 'no-keeper':
+      return { missing: 'geen keeper' }
+    case 'unknown':
+      return { missing: 'niet bekend' }
+    case 'value':
+      return figure.text === undefined ? figure.value : { sortValue: figure.value, text: figure.text }
+  }
+}
+
+/** The columns of the table, after the name, with what the table adds to each. */
+export const tableColumnsOf = (): DataTableColumn[] =>
+  allPlayersColumns.map(({ column, extra }) => ({ ...column, ...extra }))
+
+/** The legend of the table: the icon and the word of each column. */
+export const legendColumns = allPlayersColumns.map(({ column }) => column)
+
+/** The cells of a player, one for each column after the name. */
+export const cellsOf = (row: SeasonFigureRow): DataTableCell[] =>
+  allPlayersColumns.map(({ figure }) => cellOf(row.figures[figure]))
+
+/** The rows of the table; the page gives the name its link. */
+export const rowsOf = (rows: readonly SeasonFigureRow[]): Omit<DataTableRow, 'display'>[] =>
+  rows.map((row) => ({ cells: cellsOf(row), header: row.name, sortHeader: row.sortName }))
+
+/** The sentence under the table for each column that is missing for the whole season. */
+export const missingSentences = (columns: SeasonFigureTable['columns']): string[] =>
+  allPlayersColumns.flatMap(({ figure, missing }) =>
+    missing !== undefined && !columns[figure].available ? [missing] : [],
+  )

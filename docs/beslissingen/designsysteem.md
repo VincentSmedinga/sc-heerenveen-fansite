@@ -1775,6 +1775,7 @@
 - **Later:** zie _Een kolom die op datum sorteert zegt "van oud naar nieuw"_ (30 november 2026): een kolom met `date` heeft eigen woorden voor de richting.
 - **Later:** sinds 30 november 2026 hebben de cijferkolommen op elke breedte dezelfde ruimte (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_.
 - **Later:** op papier zijn de sorteerknoppen niet onderstreept (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
+- **Later:** sinds 21 december 2026 mag het adres de beginvolgorde noemen, als ingang vanaf een link (#2309); zie _`?sorteer=<kolom>` mag in het adres als ingang vanaf een link, en een klik op een kop zet niets in het adres_.
 
 ## De schakelaar is een baan met een schuivende knop
 
@@ -3945,6 +3946,8 @@
 - **Later:** sinds 30 november 2026 stuurt elke tabel het script van het schuivende vlak mee (#1782); zie _Een tabel die niet past verbergt een kolom en wordt niet krapper_.
 - **Later:** sinds 21 december 2026 kan een tabel in een beginvolgorde staan (#2306); zie _Een sorteerbare tabel kan in een beginvolgorde staan_.
   De regels dat de tabel zonder pijl begint en dat de derde klik de volgorde van de pagina teruggeeft, gelden dan voor die beginvolgorde.
+- **Later:** sinds 21 december 2026 mag het adres de beginvolgorde van één tabel noemen, als ingang vanaf een link (#2309); zie _`?sorteer=<kolom>` mag in het adres als ingang vanaf een link, en een klik op een kop zet niets in het adres_.
+  De regel dat de gekozen volgorde niet in het adres staat, geldt nog voor een klik op een kop.
 
 ## De kolommen van de tabellen hebben een pictogram in plaats van een letter
 
@@ -8137,3 +8140,15 @@
 - **Waarom:** de tabel met alle spelers toont de drie kolommen, en de kaarten hadden ze al als eigen kolom met een leenpictogram (`started`, `minutes`, `goal`).
   Eén lijst houdt woord en pictogram bij elkaar (_Alle tabellen gebruiken één stel afkortingen voor hun kolommen_).
 - **Alternatieven:** de eigen kolommen houden en in de tabel herhalen (twee woorden voor één ding); een voortgangsbalk voor het aandeel (geen teken van tijd); een veld met een klokje voor volle wedstrijden (druk op 16 pixels); een pijl met een kleine bal ernaast voor invallers (de projecteigenaar koos de badge).
+
+## `?sorteer=<kolom>` mag in het adres als ingang vanaf een link, en een klik op een kop zet niets in het adres
+
+- **Datum:** 21 december 2026
+- **Besluit:** het adres van een pagina met een tabel mag `?sorteer=<kolom>` hebben, als ingang vanaf een link (#2309).
+  - **Wat het doet:** de pagina geeft de kolom aan `defaultSort` van de tabel, dus de server tekent die volgorde, met de pijl en `aria-sort`, ook zonder JavaScript.
+    De tabel opent op de groep kolommen die de kolom bevat.
+  - **Wat het niet doet:** een klik op een kop zet niets in het adres en bewaart niets.
+    De derde klik geeft de beginvolgorde terug, en dat is die van het adres.
+  - **Onbekend:** een waarde die geen kolom is, een kolom die in dit seizoen ontbreekt en een waarde die twee keer voorkomt, geven de gewone beginvolgorde en geen pagina "niet gevonden".
+- **Waarom:** een link vanaf een kaart moet de tabel in de goede volgorde openen, ook zonder JavaScript, en de pagina is dynamisch.
+- **Alternatieven:** een anker zoals `#assists` met een script (werkt niet zonder JavaScript); elke klik in het adres zetten (elke klik wordt een verzoek, de tabel hoeft niet te herladen, en meerdere tabellen botsen).

@@ -149,6 +149,7 @@ const notInSitemap: string[] = [
   // The same for Doelpunten and Speeltijd of the players: only the current season is listed.
   '/spelers/doelpunten/[seizoen]',
   '/spelers/speeltijd/[seizoen]',
+  '/spelers/speeltijd/[seizoen]/alle-spelers',
   // The matches of a season that is over: only the current season, /wedstrijden, is listed.
   '/wedstrijden/[seizoen]',
   // One page for every match with a report that is klaar: the sitemap lists them from the
