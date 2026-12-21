@@ -129,7 +129,7 @@ describe('the other cards', () => {
     expect(html).toContain('wijzigen')
     expect(html).toContain('zien alle fans de uitslag')
     expect(html).toContain(
-      '<a href="/fans/spelregels#uitblinker">Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s<svg',
+      '<a href="/fans/uitblinker/spelregels">Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s<svg',
     )
   })
 })

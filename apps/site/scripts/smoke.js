@@ -2952,17 +2952,29 @@ await withEmptyDatabase((database) =>
       /<a [^>]*href="\/fans\/fjouwer"[^>]*>Naar <span class="hf-icon-word">Fjouwe<span class="hf-icon-tail">r</,
     )
 
-    // The rules of all games: a card for each game, for everybody.
-    const rules = await fetch(`${origin}/fans/spelregels`)
-    const rulesHtml = await rules.text()
+    // The rules: a page for each game, for everybody. The old page with all of them forwards
+    // for good to the first game (#2268).
+    for (const [path, title] of [
+      ['/fans/prognose/spelregels', 'Spelregels Prognose'],
+      ['/fans/uitblinker/spelregels', 'Spelregels Uitblinker'],
+      ['/fans/fjouwer/spelregels', 'Spelregels Fjouwer'],
+      ['/fans/tribune/spelregels', 'Spelregels Van de tribune'],
+    ]) {
+      const rules = await fetch(`${origin}${path}`)
+      const rulesHtml = await rules.text()
 
-    assert.equal(rules.status, 200, '/fans/spelregels must be there')
-    assert.match(rulesHtml, /<h1[^>]*>Spelregels<\/h1>/)
-    assert.match(rulesHtml, /<h2[^>]*id="prognose"/)
-    assert.match(rulesHtml, /<h2[^>]*id="account"/)
+      assert.equal(rules.status, 200, `${path} must be there`)
+      assert.match(rulesHtml, new RegExp(`<h1[^>]*>${title}</h1>`))
+      assert.match(rulesHtml, /<h2[^>]*>(Zo speel je|Wat mag)<\/h2>/)
+    }
+
+    const oldRules = await fetch(`${origin}/fans/spelregels`, { redirect: 'manual' })
+
+    assert.equal(oldRules.status, 308, '/fans/spelregels must forward for good')
+    assert.equal(new URL(oldRules.headers.get('location') ?? '', origin).pathname, '/fans/prognose/spelregels')
     assert.match(
       predictionHtml,
-      /<a [^>]*href="\/fans\/spelregels#prognose"[^>]*>Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s</,
+      /<a [^>]*href="\/fans\/prognose\/spelregels"[^>]*>Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s</,
     )
   }),
 )

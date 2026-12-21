@@ -197,10 +197,16 @@ describe('sitemap', () => {
     expect(await sitemap()).toEqual(pages.map(({ path }) => ({ url: `${origin}${path}` })))
   })
 
-  it('has the page with the rules of the games', async () => {
+  it('has the page with the rules of each game, and not the old page with all of them', async () => {
     vi.stubEnv('SITE_ENV', 'production')
 
-    expect(await sitemap()).toContainEqual({ url: 'https://sc.heerenveen.org/fans/spelregels' })
+    const urls = (await sitemap()).map(({ url }) => url)
+
+    for (const game of ['prognose', 'uitblinker', 'fjouwer', 'tribune']) {
+      expect(urls).toContain(`https://sc.heerenveen.org/fans/${game}/spelregels`)
+    }
+
+    expect(urls).not.toContain('https://sc.heerenveen.org/fans/spelregels')
   })
 
   it('lists the archive of the Fantest and each of its months', async () => {

@@ -55,6 +55,8 @@ const open = [
   // The page of the game Fjouwer: a visitor sees the match and the way in, and a supporter's
   // four is read only with a session. Its action calls requireSupporter.
   'app/fans/fjouwer/page.tsx',
+  // The rules of Fjouwer are public (#2268).
+  'app/fans/fjouwer/spelregels/page.tsx',
   // The ranking of Fjouwer is public like that of the Prognose: screen names that chose to be
   // in the standings, and the row of the fan is marked only with a session (issue 1473).
   'app/fans/fjouwer/stand/page.tsx',
@@ -73,19 +75,24 @@ const open = [
   // The page of the game Prognose: a visitor sees the match and the way in, and a supporter's
   // prediction is read only with a session. Its action calls requireSupporter.
   'app/fans/prognose/page.tsx',
+  // The rules of the games are public and hold nothing personal (issue 1455, one page for each
+  // game since #2268).
+  'app/fans/prognose/spelregels/page.tsx',
   // The ranking of the game is public: it shows screen names that chose to be in the standings,
   // and the row of the supporter is marked only when there is a session (issue 1451).
   'app/fans/prognose/stand/page.tsx',
-  // The rules of the games are public and hold nothing personal (issue 1455).
-  'app/fans/spelregels/page.tsx',
   // The form of a story at a match: a visitor sees the match and the form to log in, and a
   // fan's story is read only with a session. Its actions call requireSupporter (issue 2230).
   // The same at a player (issue 2233).
   'app/fans/tribune/spelers/[speler]/page.tsx',
+  // What may be written in Van de tribune is public (#2268).
+  'app/fans/tribune/spelregels/page.tsx',
   'app/fans/tribune/wedstrijden/[seizoen]/[wedstrijd]/page.tsx',
   // The page of the game Uitblinker: a visitor sees the match and the way in, and a supporter's
   // grades are read only with a session. Its action calls requireSupporter.
   'app/fans/uitblinker/page.tsx',
+  // The rules of the game Uitblinker are public (#2268).
+  'app/fans/uitblinker/spelregels/page.tsx',
   // The Uitblinker of each season is public: it holds names of players and averages of groups
   // only (issue 1474).
   'app/fans/uitblinker/van-het-jaar/page.tsx',

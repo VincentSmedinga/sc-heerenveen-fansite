@@ -2231,16 +2231,21 @@ Daarboven staat de uitslag van de laatste gesloten maand van de redactie, en `/f
 
 ## De spelregels
 
-`/fans/spelregels` heeft de regels van alle spellen op één pagina, een kaart per spel, een kaart Van de tribune en een kaart Account (`app/fans/spelregels`).
-De balk "Op deze pagina" (`app/@shortcuts/fans/spelregels`, de links in `src/fans/rules-shortcuts.ts`) heeft een link per kaart.
-De pagina is openbaar, indexeerbaar en staat in de sitemap, maar niet in de balk met de spellen.
+Elk spel heeft zijn eigen pagina met spelregels: `/fans/prognose/spelregels`, `/fans/uitblinker/spelregels`, `/fans/fjouwer/spelregels` en `/fans/tribune/spelregels` voor wat mag in Van de tribune (`app/fans/<spel>/spelregels`).
+Er is geen overzichtspagina en de Fantest heeft geen spelregels.
+`/fans/spelregels` stuurt blijvend door naar die van de Prognose (`redirects` in `next.config.ts`), en een oud anker komt daar ook uit.
+`RulesPage` (`src/fans/RulesPage.tsx`) is de indeling: een link terug naar het spel, de kop met de intro, de uitleg in de brede kolom en de punten, de voorbeelden en de stand in kaarten in de zijkolom.
+Een spel zonder punten of voorbeelden, zoals de Uitblinker, geeft `side` niet mee en heeft één kolom.
+De pagina's zijn openbaar, indexeerbaar en staan in de sitemap, maar niet in de balk met de spellen.
 De telling en het voorbeeld van de Prognose komen uit `pointsPerPart` en `predictionPoints`, via `src/fans/prediction-rules.ts`, zodat de pagina niet anders kan zeggen dan het spel.
-De link "Alle spelregels" naar `#prognose` staat onder het formulier, op de kaarten met de punten en de voorspellingen en onder de stand (`RulesLink`).
-Een nieuw spel voegt zijn eigen kaart toe in `RulesCards.tsx`, een regel in `rulesShortcuts` en zijn anker in `src/anchors.ts`.
+De link "Alle spelregels" naar de pagina van het spel staat onder het formulier, op de kaarten met de punten en de voorspellingen en onder de stand (`RulesLink` voor de Prognose).
+De adressen staan in `src/fans-paths.ts`.
+Een nieuw spel krijgt zijn eigen pagina onder `app/fans/<spel>/spelregels`, een regel in `src/pages.ts`, de lijsten van de tests van de pagina's en de rooktest.
 
 ## Een account voor fans
 
 Een fan maakt een account op `/fans/aanmelden`, met een schermnaam en een e-mailadres, en bevestigt het adres met de link of de code uit de mail.
+In de zijkolom van die pagina staat de kaart "Je account", op een telefoon onder het formulier: wat een account is, hoe je inlogt, wie je schermnaam en punten ziet en waar je wat we bewaren leest.
 Daarna logt hij in op `/fans/inloggen`, ook met een link of een code uit de mail, en blijft hij 90 dagen na zijn laatste bezoek ingelogd, hoogstens een jaar.
 Op `/fans/mijn-account` wijzigt hij zijn schermnaam (hoogstens één keer per 30 dagen) en zijn e-mailadres, en kiest hij of zijn naam in de standen staat.
 Een nieuw adres geldt pas als de fan de link of de code gebruikt die naar dat adres ging, in een sessie van hetzelfde account.

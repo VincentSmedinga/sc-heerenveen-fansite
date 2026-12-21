@@ -15,7 +15,7 @@ import {
   WinnerList,
 } from '@fansite/design-system'
 
-import { rulesPath, yearWinnersPath } from '#src/fans-paths'
+import { ratingRulesPath, yearWinnersPath } from '#src/fans-paths'
 import { MatchLine } from '#src/fans/GameCards'
 import { type MatchRatings, ratingMinimum, resultLine, type SeasonWinner } from '#src/fans/match-ratings'
 import { clubsOf } from '#src/fans/prediction'
@@ -237,6 +237,3 @@ export function WaitingCard({ match, now }: { match: RatingMatch; now: Date }) {
     </Card>
   )
 }
-
-/** The part of the rules page about this game. */
-const ratingRulesPath = `${rulesPath}#uitblinker`

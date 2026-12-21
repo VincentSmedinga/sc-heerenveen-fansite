@@ -5,7 +5,7 @@ import { Button, Card, Form, Heading, Link, Notice, Page, Text } from '@fansite/
 import type { currentSupporter } from './require-supporter'
 
 import { getDatabase } from '../database'
-import { rulesPath } from '../fans-paths'
+import { storyRulesPath } from '../fans-paths'
 import { FocusOnLoad } from '../FocusOnLoad'
 import { LogInCard } from './LogInCard'
 import { isAtLimit, type OwnStory } from './stories'
@@ -62,7 +62,7 @@ export async function StoryPageView({
   const notice = storyNoticeOf(melding)
   const rules = (
     <Text>
-      <Link href={`${rulesPath}#tribune`}>Alle spelregels</Link>
+      <Link href={storyRulesPath}>Alle spelregels</Link>
     </Text>
   )
 
