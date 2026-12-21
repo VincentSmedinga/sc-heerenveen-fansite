@@ -33,8 +33,6 @@ describe('the large figures', () => {
     ['question-card/question-card.css', '.hf-question-figure', 'figure-large'],
     ['donut-chart/donut-chart.css', '.hf-donut-chart-total', 'figure-large'],
     ['prediction-list/prediction-list.css', '.hf-prediction-list-number', 'figure-large'],
-    ['score-grid/score-grid.css', '.hf-score-grid-field.hf-score-grid-field', 'figure-large'],
-    ['score-grid/score-grid.css', '.hf-score-grid-value', 'figure-large'],
     ['code-input/code-input.css', '> input', 'figure-large'],
     ['match-penalty-series/match-penalty-series.css', '.hf-match-penalty-total', 'figure-large'],
     ['mark-row/mark-row.css', '.hf-mark-row-mark', 'figure'],
@@ -44,6 +42,16 @@ describe('the large figures', () => {
     expect(valueOf(`components/${file}`, selector, 'font-size')).toBe(token(`${step}-font-size`))
     expect(valueOf(`components/${file}`, selector, 'font-weight')).toBe(token('figure-font-weight'))
   })
+
+  it.each(['.hf-score-grid-field.hf-score-grid-field', '.hf-score-grid-value'])(
+    'gives %s of the score grid the small figure size in the weight of the text, so the grid is calm',
+    (selector) => {
+      const file = 'components/score-grid/score-grid.css'
+
+      expect(valueOf(file, selector, 'font-size')).toBe(token('figure-font-size'))
+      expect(valueOf(file, selector, 'font-weight')).toBe(token('body-font-weight'))
+    },
+  )
 
   it('gives the large prediction the large size, and its score the weight of a figure', () => {
     const file = 'components/prediction-list/prediction-list.css'
