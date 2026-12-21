@@ -124,6 +124,19 @@ describe('Link', () => {
     expect(link.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
   })
 
+  it('puts the plus in front of the text, hidden from assistive technology', () => {
+    render(
+      <Link href="/beheer/artikelen/nieuw" icon="plus">
+        Nieuw artikel
+      </Link>,
+    )
+    const link = screen.getByRole('link', { name: 'Nieuw artikel' })
+
+    expect(link.firstElementChild?.tagName.toLowerCase()).toBe('span')
+    expect(link.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+    expect(link.textContent).toBe('Nieuw artikel')
+  })
+
   it('knows where each icon stands: behind the text, except the ones that stand in front', () => {
     expect(linkIcons).toEqual({
       'arrow-left': 'before',
@@ -131,13 +144,14 @@ describe('Link', () => {
       envelope: 'before',
       'external-link': 'after',
       'person-plus': 'after',
+      plus: 'before',
     })
   })
 
   it('only takes the icons of the list', () => {
     const elements = [
-      // @ts-expect-error A link has no plus.
-      <Link href="/" icon="plus">
+      // @ts-expect-error A link has no save icon.
+      <Link href="/" icon="save">
         Meer
       </Link>,
     ]

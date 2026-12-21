@@ -557,7 +557,7 @@ describe('the report screen of a match that is being played', () => {
     }
   }
 
-  it('says Live and that there is no result yet, and has the button Wedstrijd afgelopen', async () => {
+  it('says Live and that there is no result yet, and has the link Wedstrijd afgelopen in a strip', async () => {
     await beginMatch()
 
     const html = await page(matchId)
@@ -566,13 +566,14 @@ describe('the report screen of a match that is being played', () => {
     expect(html).toContain('>Live</span>')
     expect(html).not.toContain('Uitslag 2–1')
     expect(headings(html, 2)).toContain('Wedstrijd afgelopen')
-    // A form with a real button that goes to the confirmation, so it works without JavaScript.
+    // A link to the confirmation, so it works without JavaScript, and no button for it.
     expect(html).toMatch(
       new RegExp(
-        `<form[^>]*action="/beheer/wedstrijden/${matchId}/verslag/afgelopen"[^>]*method="get"[^>]*>.*?<button[^>]*type="submit"[^>]*>Wedstrijd afgelopen</button>`,
-        'su',
+        `<div class="hf-card-strip[^"]*"><a href="/beheer/wedstrijden/${matchId}/verslag/afgelopen">Wedstrijd afgelopen</a></div>`,
+        'u',
       ),
     )
+    expect(html).not.toContain('>Wedstrijd afgelopen</button>')
   })
 
   it('has no button before there is a report, and none for a match that was played', async () => {

@@ -7,7 +7,8 @@ import { Icon } from '../icon/Icon'
 /**
  * The icons a Link can have, and where each stands: behind the text, because it points forward,
  * to where the link goes. The exceptions stand in front: the arrow to the left, which points
- * back, and the envelope, which says what the link does (open a mail) and not where it goes.
+ * back, the envelope, which says what the link does (open a mail) and not where it goes, and
+ * the plus, which says that the link makes something new.
  */
 export const linkIcons = {
   'arrow-left': 'before',
@@ -15,6 +16,7 @@ export const linkIcons = {
   envelope: 'before',
   'external-link': 'after',
   'person-plus': 'after',
+  plus: 'before',
 } as const
 
 export type LinkIcon = keyof typeof linkIcons
@@ -25,9 +27,10 @@ export type LinkProps = ComponentPropsWithoutRef<'a'> & {
   /**
    * An icon beside the text. `arrow-right` is for a link to more or to all of something,
    * `external-link` for a link that leaves the site or opens a new window, `arrow-left` for the
-   * way back, `person-plus` for the way to make an account and `envelope` for a link that opens
-   * a mail (`mailto:`). The link is named by its text alone: the icon is hidden from assistive
-   * technology. End the content of the link with text, so the icon can stay with its last word.
+   * way back, `person-plus` for the way to make an account, `plus` for the way to something new
+   * and `envelope` for a link that opens a mail (`mailto:`). The link is named by its text
+   * alone: the icon is hidden from assistive technology. End the content of the link with text,
+   * so the icon can stay with its last word.
    */
   icon?: LinkIcon
 }

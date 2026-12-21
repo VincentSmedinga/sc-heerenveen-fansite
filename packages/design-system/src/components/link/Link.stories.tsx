@@ -52,7 +52,7 @@ export const Icons = meta.story({
       description: {
         story: [
           'Een pictogram staat achter de tekst, omdat het vooruit wijst, naar waar de link heen gaat: `arrow-right` voor meer of alles, `external-link` voor elke link die de site verlaat of een nieuw venster opent.',
-          'Er zijn twee uitzonderingen, die vóór de tekst staan: `arrow-left`, omdat hij achteruit wijst, en `envelope`, omdat hij zegt wat de link doet.',
+          'Er zijn drie uitzonderingen, die vóór de tekst staan: `arrow-left`, omdat hij achteruit wijst, en `envelope` en `plus`, omdat ze zeggen wat de link doet.',
         ].join(' '),
       },
     },
@@ -77,6 +77,11 @@ export const Icons = meta.story({
           fansite@heerenveen.org
         </Link>
         .
+      </Text>
+      <Text>
+        <Link href="#nieuw-artikel" icon="plus">
+          Nieuw artikel
+        </Link>
       </Text>
       <Text>
         <Link href="#vorige" icon="arrow-left">

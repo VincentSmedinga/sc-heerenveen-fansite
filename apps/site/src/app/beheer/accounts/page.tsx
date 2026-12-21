@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { Button, Card, FigureList, Form, Heading, Link, Page, Text } from '@fansite/design-system'
+import { Card, FigureList, Heading, Link, Page, Text } from '@fansite/design-system'
 
 import { nameOf, roleLabels } from '#src/beheer/account-fields'
 import { listAccounts } from '#src/beheer/account-management'
@@ -76,11 +76,11 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
             ))}
           </FigureList>
         </Card>
-        <Form action={newAccountPath} method="get">
-          <Button icon="plus" type="submit">
+        <Text>
+          <Link href={newAccountPath} icon="plus">
             Nieuw account
-          </Button>
-        </Form>
+          </Link>
+        </Text>
       </Page.Cell>
     </Page.Main>
   )

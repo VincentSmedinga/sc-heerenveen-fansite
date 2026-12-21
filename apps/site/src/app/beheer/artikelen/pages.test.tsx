@@ -143,14 +143,13 @@ describe('every page of the articles', () => {
 })
 
 describe('the list', () => {
-  it('has one h1, a button that is a form with method get, and a line when there are no articles', async () => {
+  it('has one h1, a link for a new article, and a line when there are no articles', async () => {
     const html = await list()
 
     expect(headings(html)).toEqual(['h1 Artikelen'])
-    expect(html).toMatch(
-      /<form[^>]*action="\/beheer\/artikelen\/nieuw"[^>]*method="get"|<form[^>]*method="get"[^>]*action="\/beheer\/artikelen\/nieuw"/u,
-    )
-    expect(html).toMatch(/<button type="submit">.*N<\/span>ieuw<\/span> artikel<\/button>/u)
+    expect(html).toMatch(/<a href="\/beheer\/artikelen\/nieuw">.*N<\/span>ieuw<\/span> artikel<\/a>/u)
+    expect(html).not.toContain('<button')
+    expect(html).not.toMatch(/<form[^>]*action="\/beheer\/artikelen\/nieuw"/u)
     expect(html).toContain('Er zijn nog geen artikelen.')
   })
 

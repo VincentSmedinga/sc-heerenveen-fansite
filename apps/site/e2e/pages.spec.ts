@@ -574,7 +574,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/verslag/voorbeeld', status: 200 },
   // The cup tie with a shoot-out has the lists of the kicks, and the series in the preview.
   { admin: 'editor', path: '/beheer/wedstrijden/{cupMatch}/verslag', status: 200 },
-  // The match that is being played: its report with the button "Wedstrijd afgelopen", and the
+  // The match that is being played: its report with the link "Wedstrijd afgelopen", and the
   // confirmation with the stand.
   { admin: 'editor', path: '/beheer/wedstrijden/{liveMatch}/verslag', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{liveMatch}/verslag/afgelopen', status: 200 },

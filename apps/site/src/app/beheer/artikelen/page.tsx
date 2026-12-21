@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 import { adminRoles } from '@fansite/db/schema'
-import { Button, Card, Form, Heading, Link, List, Page, Text } from '@fansite/design-system'
+import { Card, Heading, Link, List, Page, Text } from '@fansite/design-system'
 
 import { adminAreas } from '#src/beheer/areas'
 import { listArticles, listLength, ownArticlesOf } from '#src/beheer/articles'
@@ -21,8 +21,8 @@ export const metadata: Metadata = { robots: { follow: false, index: false }, tit
 type SearchParams = Record<string, string | string[] | undefined>
 
 // The list of the articles of the editors: the one written last first, with
-// where each stands, a link to write on it and a link to preview it. "Nieuw artikel" is a form
-// with method GET, so it is a real button and works without JavaScript.
+// where each stands, a link to write on it and a link to preview it. "Nieuw artikel" is a link
+// with a plus (it only goes to a page), so it works without JavaScript.
 export default async function ArticlesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const reader = await requireRole(...adminRoles)
   const { fout } = await searchParams
@@ -39,11 +39,11 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
             ? 'Hier schrijf en publiceer je je eigen artikelen. Een concept staat nergens op de site.'
             : 'Hier schrijf je de artikelen van de redactie. Een concept staat nergens op de site. Een gepubliceerd artikel staat op een eigen pagina en, als het het nieuwste is, op home.'}
         </Text>
-        <Form action="/beheer/artikelen/nieuw" method="get">
-          <Button icon="plus" type="submit">
+        <Text>
+          <Link href="/beheer/artikelen/nieuw" icon="plus">
             Nieuw artikel
-          </Button>
-        </Form>
+          </Link>
+        </Text>
       </Page.Cell>
       <Page.Cell area="main">
         {fout === 'weg' ? (

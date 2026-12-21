@@ -87,6 +87,13 @@ describe('the pages of the Fankwis in the admin', () => {
     expect(html).not.toContain('2003')
   })
 
+  it('has a link with a plus for a new quiz, and no button for it', async () => {
+    const html = renderToStaticMarkup(await QuizzesPage({ searchParams: none }))
+
+    expect(html).toMatch(/<a href="\/beheer\/fantest\/nieuw">.*N<\/span>ieuwe<\/span> quiz<\/a>/u)
+    expect(html).not.toContain('<button')
+  })
+
   it('give every field of the ten questions a label of its own', async () => {
     const html = renderToStaticMarkup(await QuizPage({ params: params(), searchParams: none }))
 
