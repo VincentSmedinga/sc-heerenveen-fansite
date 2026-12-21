@@ -99,6 +99,8 @@ jobs:
     name: Deploy to ds.heerenveen.org
     needs: build
     runs-on: ubuntu-latest
+    # Three steps try for 15 minutes each at most (scripts/retry.sh), and the rest takes a few.
+    timeout-minutes: 60
     environment:
       name: designsystem
       url: https://ds.heerenveen.org
@@ -186,9 +188,9 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # Both copies and the restart try at most three times, 60 seconds apart, with
+      # Both copies and the restart try again every 30 seconds for 15 minutes at most, with
       # scripts/retry.sh, and an attempt to connect stops after 30 seconds: the runner sometimes
-      # can't reach the host.
+      # can't reach the host for about five minutes.
       #
       # --delete removes files that are gone from the build. .well-known/ holds the files that renew the certificate, and
       # .htaccess and cgi-bin/ are the host's own, so they stay. So does /mcp/, in case the host makes a folder in the

@@ -37,16 +37,17 @@ De workflow [`acceptance.yml`](../.github/workflows/acceptance.yml) doet bij elk
 ### Opnieuw proberen bij een haperende verbinding
 
 De runner van GitHub bereikt de host soms niet.
-Daarom krijgt elk van de drie stappen die iets op de host zetten hoogstens drie pogingen, met 60 seconden ertussen: _Copy the folder to the host_, _Copy the error page to the document root_ en _Restart the app_.
+Daarom probeert elk van de drie stappen die iets op de host zetten het om de 30 seconden opnieuw, tot 15 minuten na de eerste poging: _Copy the folder to the host_, _Copy the error page to the document root_ en _Restart the app_.
 Een poging om te verbinden stopt na 30 seconden (`ConnectTimeout=30`).
 Ook een andere fout van `rsync` of `ssh` leidt tot een nieuwe poging, want beide opdrachten mogen zonder schade twee keer draaien.
 
-Het log zegt na elke mislukte poging welke het was, bijvoorbeeld "Attempt 1 of 3 failed with exit code 255", en de run toont dat als waarschuwing.
-Mislukt de derde poging, dan is de stap rood en draaien de stappen erna niet.
+Het log zegt na elke mislukte poging welke het was en hoeveel seconden er nog zijn, bijvoorbeeld "Attempt 1 failed with exit code 255. Trying again in 30 seconds; 870 seconds left", en de run toont dat als waarschuwing.
+Zijn de 15 minuten om, dan is de stap rood en draaien de stappen erna niet.
 Start de run dan met de hand opnieuw met _Re-run failed jobs_.
 Valt een kopie halverwege uit en lukt geen enkele poging, dan staat er een mix van oude en nieuwe bestanden op de host tot een volgende deploy slaagt.
 
 De pogingen staan in `scripts/retry.sh`, dat ook `storybook.yml` gebruikt.
+De taak _Deploy to acceptance_ stopt na 60 minuten (`timeout-minutes`): drie stappen van hoogstens 15 minuten en ongeveer tien minuten gewoon werk.
 De controles van de pagina's na de deploy proberen op hun eigen manier opnieuw.
 De workflows die met de hand gegevens importeren, proberen niet opnieuw.
 
