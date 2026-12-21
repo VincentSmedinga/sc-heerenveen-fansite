@@ -23,7 +23,7 @@ export const accountFields = {
  */
 export type AccountFormState = { error?: string | undefined; failure?: 'limited' | undefined; value: string }
 
-/** What the switch "Naam in de standen" shows after a submit: the choice and what was saved. */
+/** What the switch "Mijn naam in de standen" shows after a submit: the choice and the save. */
 export type RankingsState = { on: boolean; saved?: boolean }
 
 /** The hint of the field of a new name: where it shows, and the 30 days. */
