@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { measureOptions } from './measure-options'
 import { SegmentedLinks } from './SegmentedLinks'
@@ -96,5 +96,24 @@ describe('SegmentedLinks', () => {
     render(<SegmentedLinks label="Welke" options={options} style={{ color: 'red' }} value="all" />)
 
     expect(screen.getByRole('group').style.color).toBe('red')
+  })
+
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollTo')
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollWidth')
+    Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth')
+  })
+
+  it('scrolls the link of the value to the middle of a row that is wider than the group', () => {
+    const scrollTo = vi.fn()
+
+    Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: scrollTo })
+    Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get: () => 240 })
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 100 })
+
+    render(<SegmentedLinks label="Welke wedstrijden" options={options} value="league" />)
+
+    // The second link is at 80px, 80px wide: its middle, 120px, goes to the middle of 100px.
+    expect(scrollTo).toHaveBeenCalledWith({ behavior: 'instant', left: 70 })
   })
 })

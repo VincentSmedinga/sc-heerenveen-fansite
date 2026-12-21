@@ -111,6 +111,40 @@ export const HomeAndAway = meta.story({
   ),
 })
 
+export const Scrolling = meta.story({
+  args: { label: 'Waar we speelden', onChange: () => undefined, options: venues, size: 'small', value: 'away' },
+  name: 'Een rij die zijwaarts schuift, met de gekozen keuze aan het eind',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Passen de keuzes niet naast elkaar, dan blijven ze op één rij en schuift die zijwaarts. De gekozen keuze staat in beeld.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await document.fonts.ready
+
+    const group = canvas.getByRole('group')
+    const buttons = canvas.getAllByRole('button')
+
+    await expect(new Set(buttons.map((button) => button.offsetTop)).size).toBe(1)
+    await expect(group.scrollWidth).toBeGreaterThan(group.clientWidth)
+
+    const box = group.getBoundingClientRect()
+    const chosen = buttons[2]?.getBoundingClientRect()
+
+    await expect(chosen?.left ?? 0).toBeGreaterThanOrEqual(box.left - 0.5)
+    await expect(chosen?.right ?? 0).toBeLessThanOrEqual(box.right + 0.5)
+  },
+  // As wide as a phone of 320px leaves it with letters of twice the size.
+  render: ({ label, options, size = 'default', value }) => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', inlineSize: '8rem' }}>
+      <Example label={label} options={options} size={size} start={value} />
+    </div>
+  ),
+})
+
 const surfaces: { label: string; surface: CardSurface }[] = [
   { label: 'Wit vlak', surface: 'default' },
   { label: 'Sterk vlak', surface: 'strong' },

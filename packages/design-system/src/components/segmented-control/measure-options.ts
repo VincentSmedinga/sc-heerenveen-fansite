@@ -2,10 +2,9 @@ import { afterAll, beforeAll } from 'vitest'
 
 /**
  * jsdom has no layout, so the options measure 0. For a test of where the thumb stands, each
- * option gets a place of its own, 80px wide and 44px high: one after the other in a `row`, or
- * one under the other when they are `stacked`, as when they do not fit side by side.
+ * option gets a place of its own, 80px wide and 44px high, one after the other.
  */
-export const measureOptions = (layout: 'row' | 'stacked' = 'row') => {
+export const measureOptions = () => {
   const names = ['offsetHeight', 'offsetLeft', 'offsetTop', 'offsetWidth'] as const
   const saved = names.map((name) => [name, Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)] as const)
   const index = (element: HTMLElement) => [...(element.parentElement?.children ?? [])].indexOf(element)
@@ -18,10 +17,10 @@ export const measureOptions = (layout: 'row' | 'stacked' = 'row') => {
     define('offsetHeight', () => 44)
     define('offsetWidth', () => 80)
     define('offsetLeft', function (this: HTMLElement) {
-      return layout === 'row' ? 80 * index(this) : 0
+      return 80 * index(this)
     })
     define('offsetTop', function (this: HTMLElement) {
-      return layout === 'row' ? 0 : 44 * index(this)
+      return 0
     })
   })
 
