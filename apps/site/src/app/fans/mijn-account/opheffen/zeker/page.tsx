@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { Button, Form, Heading, Input, Page, Strong, Text } from '@fansite/design-system'
+import { Button, Card, CardLink, Form, Heading, Input, Page, Strong, Text } from '@fansite/design-system'
 
 import { closeMyAccount } from '#src/app/fans/mijn-account/actions'
 import { closePaths, newConfirmation } from '#src/fans/close-account'
@@ -21,22 +21,26 @@ export default async function ConfirmCloseAccountPage() {
   return (
     <Page.Main>
       <Page.Cell>
-        <Heading level={1}>Weet je het zeker?</Heading>
-        <Text appearance="intro">
-          Je account <Strong>{screenName}</Strong> gaat meteen weg. Dat kun je niet terugdraaien.
-        </Text>
-        <Form action={closeMyAccount}>
-          <Input name="gemaakt" type="hidden" value={issuedAt} />
-          <Input name="bewijs" type="hidden" value={proof} />
-          <Button appearance="danger" type="submit">
-            Ja, hef mijn account op
-          </Button>
-        </Form>
-        <Form action={signUpPaths.account}>
-          <Button appearance="soft" type="submit">
-            Nee, terug
-          </Button>
-        </Form>
+        <Card aria-labelledby="zeker-kop">
+          <Heading id="zeker-kop" level={1}>
+            Weet je het zeker?
+          </Heading>
+          <Text appearance="intro">
+            Je account <Strong>{screenName}</Strong> gaat meteen weg. Dat kun je niet terugdraaien.
+          </Text>
+          <Form action={closeMyAccount}>
+            <Input name="gemaakt" type="hidden" value={issuedAt} />
+            <Input name="bewijs" type="hidden" value={proof} />
+            <Button appearance="danger" type="submit">
+              Ja, hef mijn account op
+            </Button>
+          </Form>
+          <Card.Strip tone="blue">
+            <CardLink href={signUpPaths.account} icon="arrow-left">
+              Nee, terug
+            </CardLink>
+          </Card.Strip>
+        </Card>
       </Page.Cell>
     </Page.Main>
   )

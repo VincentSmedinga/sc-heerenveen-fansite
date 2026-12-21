@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react'
 
 import {
-  Button,
   Card,
   CardLink,
   DataTable,
-  Form,
   Heading,
+  Link,
   type MatchPlayerName,
   Notice,
   PlayerName,
@@ -211,11 +210,11 @@ export function SavedView({
           sortable={false}
         />
       </DataTable.Group>
-      <Form action={ratingPath} method="get">
-        <Button appearance="soft" name="wijzigen" type="submit" value="1">
+      <Text>
+        <Link href={`${ratingPath}?wijzigen=1`} icon="arrow-right">
           Wijzigen
-        </Button>
-      </Form>
+        </Link>
+      </Text>
     </>
   )
 }

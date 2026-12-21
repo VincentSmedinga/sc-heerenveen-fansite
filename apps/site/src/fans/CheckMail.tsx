@@ -1,6 +1,18 @@
 import type { ReactNode } from 'react'
 
-import { Button, CodeInput, ErrorSummary, Field, Form, Heading, Link, Notice, Text } from '@fansite/design-system'
+import {
+  Button,
+  Card,
+  CardLink,
+  CodeInput,
+  ErrorSummary,
+  Field,
+  Form,
+  Heading,
+  Link,
+  Notice,
+  Text,
+} from '@fansite/design-system'
 
 import { FocusOnLoad } from '#src/FocusOnLoad'
 
@@ -98,20 +110,23 @@ export function CheckMail({
 
 /**
  * The page of a link or a code that no longer works, with the way to ask for a new one and the
- * way back to Fans. The button only goes to the page where the supporter starts again: nothing
- * is left of a link that has expired, not even an address.
+ * way back to Fans. The link in the strip only goes to the page where the supporter starts
+ * again: nothing is left of a link that has expired, not even an address.
  */
 export function LinkGone({ again }: { again: { href: string; label: string } }) {
   return (
     <>
-      <Heading level={1}>Deze link werkt niet meer</Heading>
-      <Text appearance="intro">
-        Een link en een code werken 15 minuten en één keer. Na 5 foute codes werken ze ook niet meer.
-      </Text>
-      {/* A form that only goes to the page: the design system has no link as a button. */}
-      <Form action={again.href}>
-        <Button type="submit">{again.label}</Button>
-      </Form>
+      <Card aria-labelledby="link-weg">
+        <Heading id="link-weg" level={1}>
+          Deze link werkt niet meer
+        </Heading>
+        <Text appearance="intro">
+          Een link en een code werken 15 minuten en één keer. Na 5 foute codes werken ze ook niet meer.
+        </Text>
+        <Card.Strip tone="blue">
+          <CardLink href={again.href}>{again.label}</CardLink>
+        </Card.Strip>
+      </Card>
       <Text>
         <Link href="/fans">Naar Fans</Link>
       </Text>
