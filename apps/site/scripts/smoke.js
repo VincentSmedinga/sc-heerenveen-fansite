@@ -2962,7 +2962,7 @@ await withEmptyDatabase((database) =>
     assert.match(rulesHtml, /<h2[^>]*id="account"/)
     assert.match(
       predictionHtml,
-      /<a [^>]*href="\/fans\/spelregels#prognose"[^>]*><span class="hf-icon-word">Spelregel<span class="hf-icon-tail">s</,
+      /<a [^>]*href="\/fans\/spelregels#prognose"[^>]*>Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s</,
     )
   }),
 )
