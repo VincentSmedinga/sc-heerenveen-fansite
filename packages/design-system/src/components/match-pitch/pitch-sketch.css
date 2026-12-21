@@ -65,7 +65,7 @@
     inset-inline-start: -2px;
   }
 
-  /* The disc and the name stand on the spot of the player, with the middle of the disc on it. */
+  /* The disc and the name stand on the spot of the player, the middle of the disc on it. */
   .hf-pitch-sketch-player {
     align-items: center;
     display: flex;
