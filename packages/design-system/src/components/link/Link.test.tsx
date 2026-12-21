@@ -130,6 +130,7 @@ describe('Link', () => {
       'arrow-right': 'after',
       envelope: 'before',
       'external-link': 'after',
+      'person-plus': 'after',
     })
   })
 

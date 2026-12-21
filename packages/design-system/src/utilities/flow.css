@@ -9,8 +9,9 @@
  * Each child gets space under it, by what it is, and none above it:
  * - a heading: the large step;
  * - a large building block, from the list below: the large step;
- * - the child before a heading or a rule (hr): the large step in a card or a cell, and the
- *   extra large step in the text of an article, where a long text needs a clear pause;
+ * - the child before a heading, a rule (hr) or a card to log in (LogInCard): the large step in
+ *   a card or a cell, and the extra large step in the text of an article, where a long text
+ *   needs a clear pause;
  * - a rule: the same space as above it;
  * - anything else: the medium step;
  * - the last child: none, also when only a hidden line for the screen reader
@@ -76,6 +77,7 @@
       .hf-streak-table
     ),
     > :has(+ :is(h1, h2, h3, h4, h5, h6, hr)),
+    > :has(+ .hf-log-in-card),
     > hr {
       margin-block-end: var(--hf-space-l);
     }

@@ -59,7 +59,7 @@ export default async function EarlierMatchesPage() {
       </Page.Cell>
       <Page.Cell area="earlier">
         {supporter === undefined ? (
-          <PageLogIn card={2} message="Log in om je eerdere wedstrijden te zien." returnTo={fjouwerEarlierPath} />
+          <PageLogIn level={2} message="Log in om je eerdere wedstrijden te zien." returnTo={fjouwerEarlierPath} />
         ) : (
           <EarlierMatchesCard items={before} now={now} />
         )}

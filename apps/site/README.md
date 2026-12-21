@@ -2156,8 +2156,9 @@ De pagina komt nooit in een cache.
 ### Inloggen op een pagina van een spel
 
 Fans, Prognose, Fjouwer, Uitblinker en Fantest hebben voor een bezoeker het formulier om in te loggen (`app/fans/inloggen/PageLogIn.tsx`, #1660), alleen waar je ook mee kunt doen.
-In de kaart van een spel staat het onder een lijn; op Fans en de Fantest is het een witte kaart met de kop "Inloggen".
-Het formulier is dat van de pagina Inloggen, met dezelfde actie (`LogInForm.tsx`, `actions.ts`), en na het inloggen kom je terug op de pagina waar het formulier stond.
+Het is overal dezelfde kaart, `LogInCard` uit het designsysteem, los op een pagina en in de kaart van een spel.
+De pagina Inloggen (`/fans/inloggen`) toont dezelfde kaart.
+De velden staan in `LogInFields` (`LogInForm.tsx`), met dezelfde actie (`actions.ts`), en na het inloggen kom je terug op de pagina waar het formulier stond.
 De Prognose heeft een kaart voor elk van de drie komende wedstrijden, dus een formulier per kaart voor een fan; een bezoeker ziet alleen de eerste kaart.
 `idPrefix` geeft elk formulier de ids van zijn kaart, zoals `wedstrijd-12-e-mail`.
 Wat de spellen verder delen, staat in `src/fans/GameCards.tsx`: de wedstrijdregel, de kaart "Stand" met haar tabel, de kaart zonder wedstrijd, en voor de zijkolom `GameLayout.tsx` en de kaarten "Spelregels", "Vorige ronde", "Je punten" en "In cijfers".

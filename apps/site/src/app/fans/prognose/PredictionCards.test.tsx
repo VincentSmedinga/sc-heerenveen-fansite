@@ -75,8 +75,9 @@ describe('the card of the match to predict', () => {
     const html = open({ loggedIn: false })
 
     expect(html).not.toContain('Hoogstens 30 punten')
-    expect(html).toContain('<hr class="hf-screen-only"/>')
-    expect(html).not.toContain('>Inloggen<')
+    expect(html).toMatch(/<h3[^>]*>Inloggen<\/h3>/)
+    expect(html).toContain('hf-card-warm hf-log-in-card hf-screen-only')
+    expect(html).not.toContain('<hr')
     expect(html).toContain('Log in om te voorspellen.')
     expect(html).toMatch(/name="terug"[^>]*value="\/fans\/prognose"/)
     expect(html).toContain('href="/fans/aanmelden"')

@@ -83,7 +83,7 @@ export default async function RatingPage({
   } else if (supporter === undefined) {
     card = (
       <OpenCard closesAt={window.closesAt} match={window.match} now={now} withCoach={window.coach !== null}>
-        <PageLogIn message="Log in om cijfers te geven." returnTo={ratingPath} />
+        <PageLogIn level={3} message="Log in om cijfers te geven." returnTo={ratingPath} />
       </OpenCard>
     )
   } else if (supporter.createdAt.getTime() >= window.startsAt.getTime()) {

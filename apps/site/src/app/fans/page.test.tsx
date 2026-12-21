@@ -194,7 +194,7 @@ describe('FansPage, the cards of the games', () => {
     )
     expect(headings(html)).toEqual(['Inloggen', 'Prognose', 'Uitblinker', 'Fjouwer', 'Fantest'])
     expect(html).not.toContain('hf-card-columns')
-    expect(html).toContain('<strong>Log in om mee te doen.</strong> We mailen je een link en een code.')
+    expect(html).toContain('Log in om mee te doen. We mailen je een link en een code. Je hebt geen wachtwoord nodig.')
     expect(html).toMatch(/name="terug"[^>]*value="\/fans"/)
     expect(html).not.toContain('action="/fans/inloggen"')
     expect(html).not.toContain('href="/fans/spelregels"')

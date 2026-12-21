@@ -12,6 +12,12 @@ export type FormProps = ComponentPropsWithoutRef<'form'> & {
    * line breaks only where there is no room. Without it, they stand under each other.
    */
   inline?: boolean
+  /**
+   * For a form of short answers, such as a screen name and an address: no wider than the
+   * answers need, so the fields are not stretched over a wide card. A button that is a child of
+   * the form fills its width on a narrow place, such as a phone.
+   */
+  narrow?: boolean
 }
 
 export type FormRowProps = ComponentPropsWithoutRef<'div'>
@@ -57,8 +63,12 @@ Actions.displayName = 'Form.Actions'
  * words, where the browser shows a bubble in its own language that the screen reader may not
  * read out. Pass `noValidate={false}` to get the validation of the browser back.
  */
-export const Form = ({ className, inline = false, noValidate = true, ...props }: FormProps) => (
-  <form className={classNames('hf-form', inline && 'hf-form-inline', className)} noValidate={noValidate} {...props} />
+export const Form = ({ className, inline = false, narrow = false, noValidate = true, ...props }: FormProps) => (
+  <form
+    className={classNames('hf-form', inline && 'hf-form-inline', narrow && 'hf-form-narrow', className)}
+    noValidate={noValidate}
+    {...props}
+  />
 )
 
 Form.Actions = Actions

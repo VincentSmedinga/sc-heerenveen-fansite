@@ -19,6 +19,7 @@ export const iconNames = [
   'house',
   'link',
   'moon',
+  'person-plus',
   'plus',
   'save',
   'search',
@@ -165,6 +166,16 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
     </>
   ),
   moon: <path d="M13.5 9.5a5.5 5.5 0 0 1-7-7 5.5 5.5 0 1 0 7 7Z" />,
+  // A person in a ring, with a small plus at the bottom right: to make an account.
+  'person-plus': (
+    <>
+      <circle cx="7" cy="7" r="5.25" />
+      <circle cx="7" cy="5.75" r="1.6" />
+      <path d="M4 10c.4-1.3 1.6-2 3-2s2.6.7 3 2" />
+      <path d="M12.5 10.75v3.5" />
+      <path d="M10.75 12.5h3.5" />
+    </>
+  ),
   plus: (
     <>
       <path d="M8 2.5v11" />

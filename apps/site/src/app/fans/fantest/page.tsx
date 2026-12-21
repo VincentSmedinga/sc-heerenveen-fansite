@@ -206,7 +206,7 @@ function cardOf(
   month: string,
 ) {
   if (supporter === undefined) {
-    return <PageLogIn card={3} message="Log in om mee te doen." returnTo={fantestPath} />
+    return <PageLogIn level={3} message="Log in om mee te doen." returnTo={fantestPath} />
   }
 
   if (!mayTakePart(supporter)) {

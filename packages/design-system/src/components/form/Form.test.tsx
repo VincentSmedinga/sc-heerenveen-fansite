@@ -18,6 +18,12 @@ describe('Form', () => {
     expect(container.firstElementChild?.hasAttribute('novalidate')).toBe(false)
   })
 
+  it('is no wider than short answers need with narrow', () => {
+    const { container } = render(<Form narrow />)
+
+    expect(container.firstElementChild?.className).toBe('hf-form hf-form-narrow')
+  })
+
   it('puts its fields on one line with inline', () => {
     const { container } = render(<Form inline />)
 

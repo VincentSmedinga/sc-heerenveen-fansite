@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 
-import { Heading, Link, Notice, Page, Text } from '@fansite/design-system'
+import { Heading, Notice, Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
 import { returnPathOf } from '#src/fans/log-in'
-import { logInExplanation, returnMessage, returnParameter } from '#src/fans/log-in-form'
+import { returnMessage, returnParameter } from '#src/fans/log-in-form'
 import { currentSupporter } from '#src/fans/require-supporter'
 import { signUpPaths } from '#src/fans/sign-up'
 
-import { LogInForm } from './LogInForm'
+import { PageLogIn } from './PageLogIn'
 
 // Render on each request: it depends on the session.
 export const dynamic = 'force-dynamic'
@@ -34,11 +34,7 @@ export default async function LogInPage({
       <Page.Cell>
         <Heading level={1}>Inloggen</Heading>
         {returnTo === undefined ? null : <Notice>{returnMessage}</Notice>}
-        <Text appearance="intro">{logInExplanation}</Text>
-        <LogInForm returnTo={returnTo} />
-        <Text>
-          Nog geen account? <Link href={signUpPaths.form}>Account maken</Link>
-        </Text>
+        <PageLogIn level={2} message="Log in met je e-mailadres." returnTo={returnTo} />
       </Page.Cell>
     </Page.Main>
   )

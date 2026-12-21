@@ -101,7 +101,7 @@ export function OpenCard({
   if (!open || match.kickoffAt === null) {
     body = <Text>Zodra de aftrap bekend is, kun je hier voorspellen.</Text>
   } else if (!loggedIn) {
-    body = <PageLogIn idPrefix={`${id}-`} message="Log in om te voorspellen." returnTo={predictionPath} />
+    body = <PageLogIn idPrefix={`${id}-`} level={3} message="Log in om te voorspellen." returnTo={predictionPath} />
   } else {
     body = (
       <PredictionForm

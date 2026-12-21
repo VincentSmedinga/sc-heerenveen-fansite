@@ -51,7 +51,11 @@ export function LogInFields({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
 
-  const send = <Button type="submit">Stuur me een link</Button>
+  const send = (
+    <Button icon="envelope" type="submit">
+      Stuur me een link
+    </Button>
+  )
 
   return (
     <>
@@ -90,11 +94,4 @@ export function LogInFields({
       </Form>
     </>
   )
-}
-
-// The form of logging in, on the page to log in and on the pages of Fans (PageLogIn). Like the
-// form of signing up, it is a client component only to show what the server says: the form is a
-// plain POST that works without JavaScript.
-export function LogInForm({ returnTo }: { returnTo: string | undefined }) {
-  return <LogInFields logIn={useLogIn()} returnTo={returnTo} />
 }
