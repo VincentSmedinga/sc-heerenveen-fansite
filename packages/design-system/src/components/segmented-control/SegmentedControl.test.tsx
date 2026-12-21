@@ -229,6 +229,12 @@ describe('SegmentedControl', () => {
     expect(button.querySelector('.hf-segmented-label')?.getAttribute('data-label')).toBe('Licht')
   })
 
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollTo')
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollWidth')
+    Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth')
+  })
+
   it('scrolls the pressed button to the middle of a row that is wider than the group', () => {
     const scrollTo = vi.fn()
 
@@ -247,9 +253,5 @@ describe('SegmentedControl', () => {
 
     // The third button is at 160px, 80px wide: its middle, 200px, goes to the middle of 100px.
     expect(scrollTo).toHaveBeenCalledWith({ behavior: 'instant', left: 150 })
-
-    Reflect.deleteProperty(HTMLElement.prototype, 'scrollTo')
-    Reflect.deleteProperty(HTMLElement.prototype, 'scrollWidth')
-    Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth')
   })
 })
