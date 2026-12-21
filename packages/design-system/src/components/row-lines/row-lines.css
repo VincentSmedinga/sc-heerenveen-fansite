@@ -21,7 +21,6 @@
 
   /* Dense. A short line also has this space outside a list. */
   .hf-short-line,
-  .hf-winner-list-item,
   .hf-prediction-list-item,
   .hf-figure-list-item,
   .hf-description-list-stacked > div,
@@ -38,7 +37,6 @@
    * a list, so a match on its own or as a description has no line.
    */
   li > :is(.hf-match, .hf-news-item, .hf-discussion-item, .hf-short-line),
-  .hf-winner-list-item,
   .hf-prediction-list-item,
   .hf-figure-list-item,
   .hf-description-list-stacked > div,
@@ -55,7 +53,6 @@
   }
 
   li:last-child > :is(.hf-match, .hf-news-item, .hf-discussion-item, .hf-short-line),
-  .hf-winner-list-item:last-child,
   .hf-prediction-list-item:last-child,
   .hf-figure-list-item:last-child,
   .hf-description-list-stacked > div:last-child,

@@ -8069,6 +8069,7 @@
 - **Later:** zie _Een tijd is overal "20:00", zonder "uur", uit één functie_ in `redactie.md` (16 december 2026, #2169): de kaart zegt "De uitslag staat hier vanaf donderdag 26 november om 20:00".
 - **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): voor het sluiten ziet een supporter op `/fans/uitblinker` alleen de eigen cijfers, zonder kolom Gem, zonder "nog te weinig cijfers" en zonder uitblinker in tekst.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): `WinnerList` is verwijderd, omdat geen pagina het nog gebruikt.
 
 ## Spelers › Cijfers rangschikt de seizoencijfers, en de Uitblinker van het jaar heeft een eigen pagina
 

@@ -372,8 +372,6 @@ export type {
   TopScorersTableProps,
   TopScorersTableRow,
 } from './components/top-scorers-table/TopScorersTable'
-export { WinnerList } from './components/winner-list/WinnerList'
-export type { WinnerListItem, WinnerListProps } from './components/winner-list/WinnerList'
 export { Winner } from './components/winner/Winner'
 export type { WinnerProps } from './components/winner/Winner'
 export { YearCards } from './components/year-cards/YearCards'

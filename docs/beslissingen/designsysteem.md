@@ -4617,6 +4617,7 @@
 - **Later:** zie _Een omschrijving in `DescriptionList` heeft het gewone gewicht_: een antwoord in een gestapelde `DescriptionList` is nu 400 in plaats van 500.
   Een getal met de term links blijft 700.
 - **Later:** zie _Elk groot getal is 700, en het gewicht 800 verdwijnt_: een rij met kerngetallen houdt geen eigen gewicht meer en is ook 700.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): `WinnerList` is verwijderd, omdat geen pagina het nog gebruikt.
 
 ## De vlag is een intern onderdeel, en een stadion of een club is geen achternaam
 
@@ -4794,6 +4795,7 @@
   De uitslag is de kop van de pagina.
 - **Alternatieven:** twee maten (de cijfers in een rij en het gemiddelde groeien dan van 18 naar 24 pixels); alleen de gewichten gelijktrekken (de zes maten blijven).
 - **Later:** sinds 1 december 2026 is een kort kerngetal in een kaart die te smal is kleiner dan het token van het kerngetal (#1832); zie _Een kort kerngetal wordt alleen kleiner in een kaart die te smal is_.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): `WinnerList` is verwijderd, omdat geen pagina het nog gebruikt.
 
 ## Elk groot getal is 700, en het gewicht 800 verdwijnt
 
