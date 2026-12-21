@@ -142,13 +142,14 @@ for (const path of screens) {
           }
         }
 
-        // A box that scrolls sideways must show that it does. The row of shortcuts is the only
-        // one, and it fades at the edge where more is hidden.
+        // A box that scrolls sideways must show that it does. The row of shortcuts fades at the
+        // edge where more is hidden, and a segmented control shows a cut-off option.
         for (const element of document.body.querySelectorAll('*')) {
           if (
             element.scrollWidth > element.clientWidth + 1 &&
             /(auto|scroll)/.test(getComputedStyle(element).overflowX) &&
-            !element.classList.contains('hf-page-shortcuts-row')
+            !element.classList.contains('hf-page-shortcuts-row') &&
+            !element.classList.contains('hf-segmented-control')
           ) {
             problems.push(`${name(element)} scrolls sideways without a sign of it`)
           }

@@ -206,7 +206,9 @@ describe('options that do not fit side by side', () => {
   })
 
   it('scrolls with animation only when motion is welcome', () => {
-    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*scroll-behavior: smooth;/)
+    expect(css).toMatch(
+      /@media \(prefers-reduced-motion: no-preference\) \{\s*\.hf-segmented-control \{\s*scroll-behavior: smooth;/,
+    )
   })
 
   it('draws no fade or shadow to show that there is more', () => {

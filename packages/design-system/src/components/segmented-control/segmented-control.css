@@ -61,10 +61,6 @@
     /* Room at the edge for a focused or chosen option that scrolls into view. */
     scroll-padding-inline: var(--hf-space-m);
 
-    @media (prefers-reduced-motion: no-preference) {
-      scroll-behavior: smooth;
-    }
-
     &::-webkit-scrollbar {
       display: none;
     }
@@ -186,6 +182,12 @@
         font-size: 0.8125em;
         line-height: var(--hf-meta-line-height);
       }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hf-segmented-control {
+      scroll-behavior: smooth;
     }
   }
 
