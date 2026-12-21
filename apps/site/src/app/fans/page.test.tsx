@@ -204,13 +204,13 @@ describe('FansPage, for a visitor who is not logged in', () => {
     expect(headings(html)).toEqual([
       'Inloggen',
       'Prognose',
-      'In cijfers',
+      'In cijfers van Prognose',
       'Uitblinker',
-      'In cijfers',
+      'In cijfers van Uitblinker',
       'Fjouwer',
-      'In cijfers',
+      'In cijfers van Fjouwer',
       'Fantest',
-      'In cijfers',
+      'In cijfers van Fantest',
     ])
     expect(html).toContain('Log in om mee te doen. We mailen je een link en een code. Je hebt geen wachtwoord nodig.')
     expect(html).toMatch(/name="terug"[^>]*value="\/fans"/)
@@ -239,10 +239,10 @@ describe('FansPage, for a visitor who is not logged in', () => {
   it('puts the card to log in on a row of its own and a game with its figures on each next row', async () => {
     expect(rows(await render())).toEqual([
       ['Inloggen', 'Inloggen'],
-      ['Prognose', 'In cijfers'],
-      ['Uitblinker', 'In cijfers'],
-      ['Fjouwer', 'In cijfers'],
-      ['Fantest', 'In cijfers'],
+      ['Prognose', 'In cijfers van Prognose'],
+      ['Uitblinker', 'In cijfers van Uitblinker'],
+      ['Fjouwer', 'In cijfers van Fjouwer'],
+      ['Fantest', 'In cijfers van Fantest'],
     ])
   })
 

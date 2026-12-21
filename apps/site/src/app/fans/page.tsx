@@ -95,13 +95,17 @@ export default async function FansPage({
     rows.push({ full: true, names: ['login'] })
     cells.set('login', <PageLogIn level={2} message="Log in om mee te doen." returnTo={logInPaths.home} />)
 
-    for (const { invitation, ...game } of invitations) {
-      const statistics = await readStatisticsCard(game.game)
+    const figures = await Promise.all(invitations.map(({ game, heading }) => readStatisticsCard(game, heading)))
 
-      rows.push({ names: statistics === null ? [game.game] : [game.game, `${game.game}-cijfers`] })
+    for (const [index, { invitation, ...game }] of invitations.entries()) {
+      const statistics = figures[index]
+
+      rows.push({
+        names: statistics === null || statistics === undefined ? [game.game] : [game.game, `${game.game}-cijfers`],
+      })
       cells.set(game.game, <GameIntroCard {...game} invitation={invitation} />)
 
-      if (statistics !== null) {
+      if (statistics !== null && statistics !== undefined) {
         cells.set(`${game.game}-cijfers`, statistics)
       }
     }

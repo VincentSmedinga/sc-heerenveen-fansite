@@ -176,7 +176,8 @@ export function readPrognoseCard(supporter: CardSupporter | undefined, now = new
           : saved === undefined
             ? []
             : [`Jouw voorspelling: ${lowerFirst(standsText(saved))}.`],
-      ...(match === undefined || open === undefined ? {} : { note: closingNote(open.closesAt, now) }),
+      // The tag of an open game says when it closes, so only "Nog te doen" needs the line.
+      ...(!todo || open === undefined ? {} : { note: closingNote(open.closesAt, now) }),
       tag: open === undefined ? closedTag : todo ? todoTag : openTag(open.closesAt, now),
       ...(match === undefined ? {} : { title: `${clubsOf(match).home} – ${clubsOf(match).away}` }),
     }
