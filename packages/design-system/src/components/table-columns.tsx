@@ -47,6 +47,9 @@ export type TableColumn = {
  * `started` (the line-ups), `substituted` (the times he came on, `ingevallen`),
  * `substitutedOff` (the times he went off, `gewisseld`), `minutes`, `goals`, `assists`,
  * `yellow` and `red`; a yellow-red card counts as a yellow and a red card.
+ * The minutes stand right after `played`, and in a table without `played`, such as Alle
+ * spelers, at the front of the figures (#1950): a reader finds them in the same place in
+ * every table of players.
  *
  * The table of the goals per quarter has `goalsFor` (a ball with a green plus) next to
  * `conceded` (a ball with a red minus): the plus only means something beside the minus.

@@ -860,8 +860,8 @@ test('the table Per seizoen has the columns of the figures that we have, and a d
   expect(await table.locator('thead th').allTextContents()).toEqual([
     'Seizoen',
     'gespeeld',
-    'basis',
     'minuten',
+    'basis',
     'doelpunten',
     'assists',
     'geel',
