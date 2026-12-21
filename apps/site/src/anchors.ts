@@ -45,6 +45,13 @@ export const seasonPitchAnchors: readonly string[] = ['wie-stond-waar']
  */
 export const seasonInvolvementAnchors: readonly string[] = ['betrokken']
 
+/**
+ * The anchor of Speeltijd of Spelers for a season whose reports cover half of its matches: the
+ * card "Minuten per doelpunt" (#2292). The made-up season of the smoke test has too few
+ * reports, so the smoke test checks it on the season that has the line-ups too.
+ */
+export const seasonMinutesPerGoalAnchors: readonly string[] = ['minuten-per-doelpunt']
+
 /** The anchors per page, as the address of the page without the part after the hash. */
 export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/bronnen': ['nieuws', 'podcasts', 'forum', 'wedstrijden-en-spelers', 'voorstellen', 'uitgever', 'nieuwsbrief-lc'],

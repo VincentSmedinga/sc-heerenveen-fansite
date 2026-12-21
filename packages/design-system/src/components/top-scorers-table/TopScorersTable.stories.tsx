@@ -13,6 +13,10 @@ const meta = preview.meta({
   argTypes: {
     caption: { description: 'De tekst van het bijschrift, dat alleen een schermlezer krijgt.' },
     figure: { description: 'De kolom die de lijst telt, uit `tableColumns`: doelpunten, assists of minuten.' },
+    plain: {
+      description:
+        'Laat de balk en de vette kolom weg bij één cijferkolom, voor een lijst waarin een lager cijfer beter is, zoals de minuten per doelpunt. De plaats en het cijfer zeggen dan alles.',
+    },
     rows: {
       description:
         'De plaatsen van boven naar beneden, met de doelpunten en een of meer spelers. Een rij met één speler die `matches` heeft, opent met een pijl aan het einde.',
@@ -45,6 +49,7 @@ const meta = preview.meta({
           'Spelers met evenveel doelpunten hebben dezelfde plaats; een korte lijst voegt ze samen in één rij, een lange lijst houdt een rij per speler. Met `figure` telt de lijst iets anders, zoals de assists of de minuten.',
           'Met `secondFigure` krijgt de tabel een tweede kolom met cijfers, zoals de gele en de rode kaarten. De plaats volgt dan beide samen, dus er is geen balk en geen vette kolom.',
           'Met `thirdFigure` komt er een derde kolom bij, zoals het totaal van doelpunten en assists. De plaats volgt dat totaal, dus die kolom is vet.',
+          'Met `plain` heeft een lijst met één kolom geen balk en geen vette kolom, zoals de minuten per doelpunt, waar een lager cijfer beter is: een balk zou met het slechtere cijfer langer worden.',
           'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde. Onder de rij staan dan de wedstrijden waarin hij scoorde, als lijst met lijnen: eerst de korte wedstrijdregel, dan de dag met per doelpunt de minuut en de stand erna. Wat we niet weten, laat de regel weg. Een strafschop heeft "str.", met een legenda. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
           'Gaat een lijst over meer seizoenen, dan zegt de dag niet om welk toernooi het ging. Een wedstrijd kan daarom haar `competition` krijgen: die staat achter de dag. Met `matchesCaption` krijgt de lijst onder de rij een eigen naam voor een schermlezer, zoals voor de zeges die een speler besliste.',
           'De balk is versiering die een schermlezer overslaat, en op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
@@ -312,6 +317,52 @@ export const InvolvementDark = meta.story({
   globals: { theme: 'dark' },
   name: 'Drie cijferkolommen, donker',
   render: involvement,
+})
+
+const minutesPerGoalRows: TopScorersTableRow[] = [
+  { goals: 87, players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }], position: 1, text: '87' },
+  {
+    goals: 180,
+    players: [
+      { givenName: 'Jan', id: 2, surname: 'Voorbeeld' },
+      { id: 3, surname: 'Testvoort' },
+    ],
+    position: 2,
+    text: '180',
+  },
+  { goals: 1563, players: [{ givenName: 'Pieter', id: 4, surname: 'Teststra' }], position: 4, text: '1.563' },
+]
+
+const minutesPerGoal = () => (
+  <div style={{ maxInlineSize: '32rem' }}>
+    <Card aria-labelledby="minuten-per-doelpunt-kop">
+      <Heading id="minuten-per-doelpunt-kop" level={2}>
+        Minuten per doelpunt
+      </Heading>
+      <TopScorersTable
+        caption="De top 5 van de spelers met de beste verhouding minuten per doelpunt bij sc Heerenveen in het seizoen 2026/27"
+        figure={tableColumns.minutesPerGoal}
+        plain
+        rows={minutesPerGoalRows}
+      />
+    </Card>
+  </div>
+)
+
+export const MinutesPerGoal = meta.story({
+  name: 'Eén kolom zonder balk en zonder vet: minuten per doelpunt',
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole('columnheader', { name: 'minuten per doelpunt' })).toBeVisible()
+    await expect(canvasElement.querySelector('.hf-bar')).toBeNull()
+    await expect(canvasElement.querySelector('td.hf-key')).toBeNull()
+  },
+  render: minutesPerGoal,
+})
+
+export const MinutesPerGoalDark = meta.story({
+  globals: { theme: 'dark' },
+  name: 'Eén kolom zonder balk, donker',
+  render: minutesPerGoal,
 })
 
 export const Long = meta.story({

@@ -822,6 +822,35 @@ describe('TopScorersTable with matches', () => {
     expect(container.querySelector('.hf-bar-legend')?.textContent).toContain('totaal')
   })
 
+  it('leaves out the bar and the bold column with plain, and shows the text of each row', () => {
+    const { container } = render(
+      <TopScorersTable
+        {...props}
+        figure={tableColumns.minutesPerGoal}
+        plain
+        rows={[
+          { goals: 87, players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }], position: 1, text: '87' },
+          { goals: 1563, players: [{ id: 3, surname: 'Testvoort' }], position: 2, text: '1.563' },
+        ]}
+      />,
+    )
+
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      '#plaats',
+      'Speler',
+      'minuten per doelpunt',
+    ])
+    expect(
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('cell').at(-1)?.textContent),
+    ).toEqual(['87', '1.563'])
+    expect(container.querySelector('.hf-bar')).toBeNull()
+    expect(container.querySelector('td.hf-key')).toBeNull()
+    expect(container.querySelector('.hf-bar-legend')?.textContent).toContain('minuten per doelpunt')
+  })
+
   it.each([
     ['showYears', { showYears: true }, 5],
     ['thirdFigure', { secondFigure: tableColumns.assists, thirdFigure: tableColumns.goalInvolvement }, 6],

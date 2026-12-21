@@ -109,6 +109,13 @@ export type TopScorersTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
    * row holds that figure. `showGoalsPerMatch` is only for the goals.
    */
   figure?: TableColumn
+  /**
+   * Leaves out the bar and the bold column of a single figure. For a list the page puts in
+   * order by a figure for which lower is better, such as the minutes per goal: a bar would grow
+   * with the worse figure, and the place and the figure say everything. A table without it is
+   * as it was.
+   */
+  plain?: boolean | undefined
   /** The places, from the most goals down. */
   rows: TopScorersTableRow[]
   /**
@@ -302,6 +309,7 @@ export const TopScorersTable = ({
   caption,
   className,
   figure = tableColumns.goals,
+  plain = false,
   rows: placedRows,
   scaleTo,
   secondFigure,
@@ -312,7 +320,7 @@ export const TopScorersTable = ({
 }: TopScorersTableProps) => {
   const rows = showGoalsPerMatch || showYears ? onePlayerPerRow(placedRows) : placedRows
   const shares =
-    secondFigure !== undefined || thirdFigure !== undefined
+    plain || secondFigure !== undefined || thirdFigure !== undefined
       ? null
       : scaleTo === undefined
         ? sharesOf(rows.map((row) => row.goals))
@@ -408,7 +416,7 @@ export const TopScorersTable = ({
                   <td
                     className={classNames(
                       'hf-numeric',
-                      secondFigure === undefined && thirdFigure === undefined && 'hf-key',
+                      !plain && secondFigure === undefined && thirdFigure === undefined && 'hf-key',
                     )}
                   >
                     {row.text ?? formatNumber(row.goals)}

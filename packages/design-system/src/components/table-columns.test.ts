@@ -23,6 +23,7 @@ describe('tableColumns', () => {
       home: 'home thuis',
       lost: 'lost verlies',
       minutes: 'minutes minuten',
+      minutesPerGoal: 'minutesPerGoal minuten per doelpunt',
       penalties: 'penalties strafschoppen',
       played: 'played gespeeld',
       points: 'points punten',

@@ -108,6 +108,19 @@ describe('MatchIcon', () => {
     expect(icon?.querySelector('.hf-football-seams')).toBeNull()
   })
 
+  it('draws the minutes per goal as the clock with a small ball cut in at the bottom right', () => {
+    const icon = draw(<MatchIcon name="minutesPerGoal" />)
+    const clock = icon?.querySelector('mask + g')
+
+    expect(icon?.querySelector('mask circle')?.getAttribute('r')).toBe('5.5')
+    expect(icon?.querySelector('mask circle')?.getAttribute('cx')).toBe('11.8')
+    expect(icon?.querySelector('mask circle')?.getAttribute('cy')).toBe('11.8')
+    // The clock has a crown, a face and one hand; the hand stays clear of the ball.
+    expect(clock?.querySelectorAll('.hf-match-icon-line')).toHaveLength(3)
+    expect(icon?.querySelectorAll('.hf-match-icon-ball .hf-football-rim')).toHaveLength(1)
+    expect(icon?.querySelector('.hf-football-seams')).toBeNull()
+  })
+
   it('gives every ball a clip of its own, so two balls in a table do not share one', () => {
     const { container } = render(
       <>
