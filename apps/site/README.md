@@ -141,7 +141,7 @@ Kies een andere map met `--out <map>`.
 
 De homepage (met de kaart van het artikel), `/redactie/e2e-artikel`, `/nieuws`, `/nieuws/podcasts` en de pagina van een eerder seizoen, `/wedstrijden/<seizoen>`, hebben de verzonnen gegevens van de toegankelijkheidscontrole nodig (zie _Toegankelijkheid controleren_), en `pnpm test:a11y` haalt ze er na afloop weer uit.
 De kaart "Mutaties" op `/spelers` heeft de verzonnen selectie van het seizoen ervoor nodig (`e2e/earlier-squad.ts`).
-De kaart "Wie stond waar?" op `/spelers/speeltijd/2009-10` heeft de verzonnen opstellingen van dat seizoen nodig (`e2e/season-line-ups.ts`).
+De kaarten "Wie stond waar?" en "Betrokken bij doelpunten" op `/spelers/speeltijd/2009-10` hebben de verzonnen opstellingen en doelpunten van dat seizoen nodig (`e2e/season-line-ups.ts`).
 De werklijst `/beheer/spelers/kwaliteit/personen/snel` heeft de verzonnen personen zonder linie of land nodig (`e2e/persons.ts`).
 `pnpm --filter site test-data` zet ze in de database van je `.env`, en `pnpm --filter site test-data --remove` haalt ze er weer uit.
 Gebruik daarvoor de database waarmee je ontwikkelt, niet die van de controle of van de hosting.
