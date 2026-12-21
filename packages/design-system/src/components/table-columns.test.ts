@@ -26,6 +26,7 @@ describe('tableColumns', () => {
       minutesPerGoal: 'minutesPerGoal minuten per doelpunt',
       penalties: 'penalties strafschoppen',
       played: 'played gespeeld',
+      playingTimeShare: 'playingTimeShare aandeel speeltijd',
       points: 'points punten',
       pointsPerMatch: 'pointsPerMatch punten per wedstrijd',
       red: 'redCard rood',
@@ -33,6 +34,8 @@ describe('tableColumns', () => {
       started: 'started basis',
       substituted: 'in ingevallen',
       substitutedOff: 'out gewisseld',
+      substituteGoals: 'substituteGoals doelpunten als invaller',
+      wholeMatches: 'wholeMatches volle wedstrijden',
       won: 'won winst',
       yellow: 'yellowCard geel',
     })

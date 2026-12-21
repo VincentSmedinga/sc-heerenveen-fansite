@@ -121,6 +121,34 @@ describe('MatchIcon', () => {
     expect(icon?.querySelector('.hf-football-seams')).toBeNull()
   })
 
+  it('draws the share of the playing time as the clock without a hand and a share filled in', () => {
+    const icon = draw(<MatchIcon name="playingTimeShare" />)
+
+    expect(icon?.querySelectorAll('.hf-match-icon-line')).toHaveLength(2)
+    expect(icon?.querySelectorAll('.hf-match-icon-fill')).toHaveLength(1)
+  })
+
+  it('draws the whole matches as 90 in a ring, with strokes and not text', () => {
+    const icon = draw(<MatchIcon name="wholeMatches" />)
+
+    expect(icon?.querySelector('text')).toBeNull()
+    expect(icon?.querySelector('circle')?.getAttribute('r')).toBe('6.8')
+    expect(icon?.querySelectorAll('.hf-match-icon-digits .hf-match-icon-line')).toHaveLength(3)
+  })
+
+  it('draws the goals of a substitute as the ball of goalsFor with an arrow up in the badge', () => {
+    const icon = draw(<MatchIcon name="substituteGoals" />)
+    const goals = draw(<MatchIcon name="goalsFor" />)
+
+    expect(icon?.querySelector('.hf-match-icon-win')?.outerHTML).toBe(
+      goals?.querySelector('.hf-match-icon-win')?.outerHTML,
+    )
+    expect(icon?.querySelector('.hf-match-icon-sign')?.getAttribute('d')).toBe('M11.4 13.8V9.1M9.4 11l2-2 2 2')
+    expect(goals?.querySelector('.hf-match-icon-sign')?.getAttribute('d')).not.toBe(
+      icon?.querySelector('.hf-match-icon-sign')?.getAttribute('d'),
+    )
+  })
+
   it('gives every ball a clip of its own, so two balls in a table do not share one', () => {
     const { container } = render(
       <>
@@ -268,8 +296,10 @@ describe('the shirt and the overlays', () => {
   it('draws every line with the width of the pitch', () => {
     expect(css).toMatch(/\.hf-match-icon-line \{[^}]*stroke-width: 1\.2;/u)
     expect(css).toMatch(/\.hf-match-icon-sign \{[^}]*stroke-width: 1\.4;/u)
-    expect(css).not.toMatch(/stroke-width: 1\.[136];|stroke-width: 1\.7;/u)
+    expect(css).not.toMatch(/stroke-width: 1\.[36];|stroke-width: 1\.7;/u)
     expect(css.match(/stroke-width: 1\.15;/gu)).toHaveLength(1)
+    // The digits of the 90 in a ring are a little thinner than the ring.
+    expect(css.match(/stroke-width: 1\.1;/gu)).toHaveLength(1)
   })
 })
 

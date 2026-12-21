@@ -126,7 +126,7 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
     expect(cardText(goals, 'doelpuntenmakers')).toContain('plaats Speler doelpunten Wedstrijden 1 Proefman 2 ')
     // Speeltijd: the first place of Minuten; the card shows his share of the minutes (#1998).
     expect(more).toContain('Speeltijd De meeste minuten: Luca Oyen, 930.')
-    expect(cardText(time, 'minuten')).toContain('plaats Speler deel van de speeltijd 1 Luca Oyen 86,1% ')
+    expect(cardText(time, 'minuten')).toContain('plaats Speler aandeel speeltijd 1 Luca Oyen 86,1% ')
     // The card says what the pages say they lack.
     expect(more).toContain('Van 2 van de 4 wedstrijden kennen we de doelpuntenmakers niet.')
     expect(more).toContain('Van 2 van de 14 wedstrijden kennen we de minuten niet.')
@@ -150,7 +150,7 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
     expect(more).not.toContain('Speeltijd')
     expect(html).not.toContain('kort-minuten')
     expect(html).not.toContain('kort-assists')
-    expect(cardText(time, 'minuten')).toContain('plaats Speler deel van de speeltijd 1 Jan Bank 8,3% ')
+    expect(cardText(time, 'minuten')).toContain('plaats Speler aandeel speeltijd 1 Jan Bank 8,3% ')
     expect(cardText(time, 'minuten')).toContain('Van 13 van de 14 wedstrijden kennen we de minuten niet.')
   })
 
@@ -164,7 +164,7 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
     expect(more).toContain('Van 7 van de 14 wedstrijden kennen we de minuten niet.')
     expect(html).toContain('kort-minuten')
     expect(cardText(await renderTime('2025/26'), 'minuten')).toContain(
-      'plaats Speler deel van de speeltijd 1 Jan Bank 8,3% ',
+      'plaats Speler aandeel speeltijd 1 Jan Bank 8,3% ',
     )
   })
 

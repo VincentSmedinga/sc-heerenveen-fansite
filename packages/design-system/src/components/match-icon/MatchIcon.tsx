@@ -37,10 +37,13 @@ export const matchIconNames = [
   'minutesPerGoal',
   'penalties',
   'played',
+  'playingTimeShare',
   'points',
   'pointsPerMatch',
   'seasons',
   'started',
+  'substituteGoals',
+  'wholeMatches',
   'won',
 ] as const
 
@@ -75,6 +78,7 @@ const Pitch = () => (
 )
 
 const signs = {
+  arrowUp: 'M11.4 13.8V9.1M9.4 11l2-2 2 2',
   check: 'M9 11.4l1.8 1.8 3.4-3.7',
   cross: 'M9.7 9.7l3.3 3.3m0-3.3l-3.3 3.3',
   equals: 'M9.1 10.2h4.6M9.1 12.6h4.6',
@@ -301,6 +305,15 @@ const drawings: Record<MatchIconName, () => ReactNode> = {
     </>
   ),
   played: () => <Pitch />,
+  // The clock of the minutes without a hand, with a share filled inside it, from 12 o'clock
+  // clockwise and clear of the ring: the share of the playing time.
+  playingTimeShare: () => (
+    <>
+      <circle className={`${p}-line`} cx="8" cy="9" r="5.8" />
+      <path className={`${p}-line`} d="M6.4 1.2h3.2M8 1.4v1.8" />
+      <path className={`${p}-fill`} d="M8 9V5.1A3.9 3.9 0 1 1 4.1 9z" />
+    </>
+  ),
   points: () => <Tally />,
   pointsPerMatch: () => (
     <PerMatchOver>
@@ -317,10 +330,28 @@ const drawings: Record<MatchIconName, () => ReactNode> = {
   ),
   started: () => <Shirt />,
   // Two arrows in one icon: the player who comes on goes up, the one who goes off goes down.
+  // The ball of `goalsFor` with a green badge and an arrow up in it instead of the plus: a goal
+  // by a substitute.
+  substituteGoals: () => (
+    <Badged colour="win" sign="arrowUp">
+      <Football />
+    </Badged>
+  ),
   substitution: () => (
     <>
       {arrow('in', 'M5 14V3.5M2.2 6.3L5 3.5l2.8 2.8')}
       {arrow('out', 'M11 2v10.5m-2.8-2.8L11 12.5l2.8-2.8')}
+    </>
+  ),
+  // "90" in a ring, drawn with strokes and not as text, so it needs no font: a whole match.
+  wholeMatches: () => (
+    <>
+      <circle className={`${p}-line`} cx="8" cy="8" r="6.8" />
+      <g className={`${p}-digits`}>
+        <ellipse className={`${p}-line`} cx="5.9" cy="6.9" rx="1.2" ry="1.3" />
+        <path className={`${p}-line`} d="M7.1 6.9v1.9c0 1-.5 1.7-1.4 1.7" />
+        <ellipse className={`${p}-line`} cx="10.3" cy="8.2" rx="1.35" ry="2" />
+      </g>
     </>
   ),
   won: () => (
