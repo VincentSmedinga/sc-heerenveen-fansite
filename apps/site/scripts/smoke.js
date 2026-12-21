@@ -1565,10 +1565,7 @@ await withEmptyDatabase((database) =>
       seasonThemeHtml,
       /<caption class="hf-visually-hidden">Wat er gebeurt na het eerste doelpunt<\/caption>/,
     )
-    assert.match(
-      seasonThemeHtml,
-      /<caption class="hf-visually-hidden">Wat er gebeurt na de stand bij de rust<\/caption>/,
-    )
+    assert.match(seasonThemeHtml, /<caption class="hf-visually-hidden">Wat er gebeurt na de stand bij rust<\/caption>/)
     assert.match(seasonThemeHtml, /<th scope="row">Wij<\/th><td[^>]*>2<\/td><td[^>]*>2<\/td>/)
     assert.match(seasonThemeHtml, /Na een achterstand wonnen we nog geen wedstrijd\./)
     assert.match(
@@ -2891,9 +2888,9 @@ await withEmptyDatabase((database) =>
         goalsHtml.indexOf('aria-labelledby="doelpunten-per-linie"'),
     )
     // Betrokken bij doelpunten (#2289): the season has 12 goals with 9 assists, so it has the
-    // card, right after Assists, with the columns doelpunten, assists and totaal, and the
-    // players with six together in the order of their goals. The other made-up season has too
-    // few goals, so its page has no card.
+    // card, right after Assists, with the columns doelpunten, assists and doelpunten en
+    // assists, and the players with six together in the order of their goals. The other
+    // made-up season has too few goals, so its page has no card.
     const involvementCard = goalsHtml.slice(
       goalsHtml.indexOf('aria-labelledby="betrokken"'),
       goalsHtml.indexOf('aria-labelledby="minuten-per-doelpunt"'),
@@ -2903,7 +2900,7 @@ await withEmptyDatabase((database) =>
       involvementCard,
       /<caption class="hf-visually-hidden">De top 5 van de spelers die bij de meeste doelpunten/,
     )
-    assert.match(involvementCard, />doelpunten<.*?>assists<.*?>totaal</s)
+    assert.match(involvementCard, />doelpunten<.*?>assists<.*?>doelpunten en assists</s)
     assert.match(involvementCard, /Spits.*?Tussenin.*?Balafpakker.*?Voorbeeldstraat/s)
     assert.match(involvementCard, /Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf/)
     // Minuten per doelpunt (#2292): the last card of the left column, after Betrokken bij
@@ -3097,7 +3094,11 @@ await withEmptyDatabase((database) =>
     const ranking = await fetch(`${origin}/fans/foarsizzing/stand`)
 
     assert.equal(ranking.status, 200, '/fans/foarsizzing/stand must be there')
-    assert.match(await ranking.text(), /<h1[^>]*>Stand Foarsizzing<\/h1>/)
+    const rankingHtml = await ranking.text()
+
+    assert.match(rankingHtml, /<h1[^>]*>Stand Foarsizzing<\/h1>/)
+    // The link back to the game stands before the heading (#2298).
+    assert.match(rankingHtml, /class="hf-page-back".*?<a href="\/fans\/foarsizzing">.*?<h1/s)
     assert.equal(prediction.headers.get('cache-control'), 'no-store')
     assert.equal(prediction.headers.get('x-robots-tag'), 'noindex, nofollow')
 
@@ -3121,6 +3122,7 @@ await withEmptyDatabase((database) =>
 
     assert.equal(yearWinners.status, 200, '/fans/utblinker/van-het-jaar must be there')
     assert.match(yearWinnersHtml, /<h1[^>]*>Útblinker van het jaar<\/h1>/)
+    assert.match(yearWinnersHtml, /class="hf-page-back".*?<a href="\/fans\/utblinker">.*?<h1/s)
     assert.match(yearWinnersHtml, /<h2[^>]*>Seizoen \d{4}\/\d{2}<\/h2>/)
     assert.match(yearWinnersHtml, /Deze spelers kregen van jullie de hoogste gemiddelde cijfers:/)
     assert.match(yearWinnersHtml, /Na het seizoen/)
@@ -3196,7 +3198,10 @@ await withEmptyDatabase((database) =>
     const fourRanking = await fetch(`${origin}/fans/fjouwer/stand`)
 
     assert.equal(fourRanking.status, 200, '/fans/fjouwer/stand must be there')
-    assert.match(await fourRanking.text(), /<h1[^>]*>Stand Fjouwer<\/h1>/)
+    const fourRankingHtml = await fourRanking.text()
+
+    assert.match(fourRankingHtml, /<h1[^>]*>Stand Fjouwer<\/h1>/)
+    assert.match(fourRankingHtml, /class="hf-page-back".*?<a href="\/fans\/fjouwer">.*?<h1/s)
     // The rules are public and the same for everybody; the points of a four are not there.
     assert.match(fourHtml, /<h2[^>]*>Spelregels<\/h2>/)
     assert.match(fourHtml, /De punten komen uit het verslag van de redactie\./)

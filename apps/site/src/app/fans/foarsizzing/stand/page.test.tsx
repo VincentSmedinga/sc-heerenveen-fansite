@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { withoutIcons } from '#src/without-icons'
+
 import StandPage from './page'
 
 const { matchRanking, rankedMatches } = vi.hoisted(() => ({ matchRanking: vi.fn(), rankedMatches: vi.fn() }))
@@ -30,6 +32,16 @@ const render = async (query: Record<string, string> = {}) =>
 beforeEach(() => {
   rankedMatches.mockResolvedValue([match])
   matchRanking.mockResolvedValue({ counted: 0, matchCount: 1, rows: [] })
+})
+
+describe('the way back of Stand Foarsizzing', () => {
+  it('is the first link, before the heading, named Foarsizzing and going to the game', async () => {
+    const html = await render()
+
+    expect(html).toMatch(/^<main[^>]*><div class="hf-page-back"[^>]*><p><a href="\/fans\/foarsizzing"/)
+    expect(html.indexOf('href="/fans/foarsizzing"')).toBeLessThan(html.indexOf('<h1'))
+    expect(withoutIcons(html)).toContain('<a href="/fans/foarsizzing">Foarsizzing</a>')
+  })
 })
 
 describe('the switch of Stand Foarsizzing', () => {

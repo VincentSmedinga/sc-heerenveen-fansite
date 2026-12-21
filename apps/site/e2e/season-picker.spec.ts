@@ -432,7 +432,7 @@ test.describe('the open list of the season picker', () => {
   })
 
   test('opens a list that fits nowhere on the side with most room, a little below the middle too', async ({ page }) => {
-    // A low screen, where even five and a half options fit on neither side of the field.
+    // A low screen, where even eight and a half options fit on neither side of the field.
     const { field, menu, roomAbove, roomBelow } = await open(page, { count: 30, fieldAt: 150, height: 300, lowerBy: 0 })
 
     expect(menu.optionsHeight).toBeGreaterThan(Math.max(roomAbove, roomBelow))
@@ -442,10 +442,10 @@ test.describe('the open list of the season picker', () => {
     expect(menu.bottom - menu.top).toBeLessThanOrEqual(roomAbove)
   })
 
-  // Six options, the fewest that scroll, and a long list: five whole options and half of the
-  // sixth, which shows that the list goes on.
-  for (const count of [6, 30]) {
-    test(`shows five and a half of ${count} options, and scrolls`, async ({ page }) => {
+  // Nine options, the fewest that scroll, and a long list: eight whole options and half of the
+  // ninth, which shows that the list goes on (the season picker shows three more than others).
+  for (const count of [9, 30]) {
+    test(`shows eight and a half of ${count} options, and scrolls`, async ({ page }) => {
       const { menu } = await open(page, { count, fieldAt: 300, height: 844, lowerBy: 0 })
       const list = listOf(page)
       expect(menu.optionsHeight).toBeGreaterThan(menu.bottom - menu.top)
@@ -468,7 +468,7 @@ test.describe('the open list of the season picker', () => {
         { bottom: menu.bottom, top: menu.top },
       )
 
-      expect(inView.filter((share) => share > 0.99)).toHaveLength(5)
+      expect(inView.filter((share) => share > 0.99)).toHaveLength(8)
       expect(inView.filter((share) => share <= 0.99)).toEqual([expect.closeTo(0.5, 1)])
     })
   }
@@ -493,15 +493,15 @@ test.describe('the open list of the season picker', () => {
       { bottom, top },
     )
 
-  for (const count of [6, 30]) {
-    test(`shows five and a half of ${count} options, and scrolls, without calc-size()`, async ({ page }) => {
+  for (const count of [9, 30]) {
+    test(`shows eight and a half of ${count} options, and scrolls, without calc-size()`, async ({ page }) => {
       const { menu } = await open(page, { count, fieldAt: 300, height: 844, lowerBy: 0, withoutCalcSize: true })
 
       expect(menu.optionsHeight).toBeGreaterThan(menu.bottom - menu.top)
 
       const shares = await inViewOf(page, menu)
 
-      expect(shares.filter((share) => share > 0.99)).toHaveLength(5)
+      expect(shares.filter((share) => share > 0.99)).toHaveLength(8)
       expect(shares.filter((share) => share <= 0.99)).toEqual([expect.closeTo(0.5, 1)])
     })
   }

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { contrast, role } from '../../tokens/colourRoles'
+import { contrast, mixOn, role, scale } from '../../tokens/colourRoles'
 import { SeasonPitch, type SeasonPitchPlace } from './SeasonPitch'
 
 const places: SeasonPitchPlace[] = Array.from({ length: 11 }, (_, index) => ({
@@ -157,10 +157,34 @@ describe('season-pitch.css', () => {
   })
 
   // The label of a name is 82% of the grass over the grass or its stripe, so it lies between
-  // the two, and the stripe is between blue-50 and blue-100 in light.
+  // the two, and the stripe is between green-100 and green-200 in light.
   it.each(['light', 'dark'] as const)('has a second name that reaches 4.5:1 on the grass in %s', (theme) => {
     for (const ground of ['background-pitch', 'background-surface-strong', 'background-surface']) {
       expect(contrast(role('text-secondary')[theme], role(ground)[theme]), ground).toBeGreaterThanOrEqual(4.5)
     }
   })
+
+  // The grass is pale green in light and deep green in dark, and its stripe lies half a step
+  // towards the neighbouring green (#2298).
+  it.each(['light', 'dark'] as const)(
+    'has grass and a stripe in green in %s that carry the lines and the text',
+    (theme) => {
+      const ground = role('background-pitch')[theme]
+      const stripe = mixOn(
+        scale(theme === 'light' ? 'green-100' : 'green-950'),
+        scale(theme === 'light' ? 'green-200' : 'green-900'),
+        0.5,
+      )
+
+      expect(ground).toBe(scale(theme === 'light' ? 'green-100' : 'green-950'))
+      for (const on of [ground, stripe]) {
+        // The lines and the discs need 3:1, the names and the numbers 4.5:1.
+        expect(contrast(role('line-graphic-surface')[theme], on)).toBeGreaterThanOrEqual(3)
+        expect(contrast(role('background-button')[theme], on)).toBeGreaterThanOrEqual(3)
+        expect(contrast(role('outcome-win')[theme], on)).toBeGreaterThanOrEqual(3)
+        expect(contrast(role('text-default')[theme], on)).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(role('text-secondary')[theme], on)).toBeGreaterThanOrEqual(4.5)
+      }
+    },
+  )
 })

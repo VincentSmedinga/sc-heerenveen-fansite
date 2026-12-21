@@ -19,10 +19,14 @@ export const accountButtonTargets = {
   signedOut: { href: '/fans/inloggen', label: 'Inloggen' },
 } as const
 
-/** A glyph is 4 wide in its own units, drawn at 0.7: 2.8 wide, with 0.8 to the next one. */
-const glyphScale = 0.7
-const glyphStep = 3.6
-const glyphGap = 0.8
+/**
+ * A glyph is 4 wide and 5 high in its own units, drawn at 0.85: 3.4 wide and 4.25 high, with
+ * 1 to the next one. It starts 5.875 from the top, so its middle is the middle of the ring.
+ */
+const glyphScale = 0.85
+const glyphStep = 4.4
+const glyphGap = 1
+const glyphTop = 5.875
 
 /** The left edge of initial `index` of `count`, so that together they are centred on x 8. */
 const initialX = (index: number, count: number): number =>
@@ -83,7 +87,7 @@ export const AccountButton = ({ className, screenName, ...props }: AccountButton
                 <path
                   d={glyph}
                   key={index}
-                  transform={`translate(${initialX(index, initials.length)} 6.25) scale(${glyphScale})`}
+                  transform={`translate(${initialX(index, initials.length)} ${glyphTop}) scale(${glyphScale})`}
                 />
               ))}
             </g>

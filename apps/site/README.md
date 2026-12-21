@@ -857,7 +857,7 @@ Assists en Invallers die scoorden staan er bij elk seizoen met minstens één ve
 Minuten per doelpunt (`#minuten-per-doelpunt`, #2292) deelt de minuten van een speler door zijn doelpunten in de verslagen, voor spelers met minstens 3 doelpunten, het laagste getal bovenaan, zonder balk (`plain` van `TopScorersTable`, `minutesPerGoalPlaces` in `src/report-figures.ts`).
 De kaart staat er als minstens de helft van de gespeelde wedstrijden van de gekozen competitie een verslag heeft (`reportsCoverSeason`); haalt niemand 3 doelpunten, dan staat er een zin.
 Het seizoen van de opstellingen (`e2e/season-line-ups.ts`) heeft drie spelers met 3 of meer doelpunten.
-Betrokken bij doelpunten (`#betrokken`, #2289) telt de doelpunten en assists samen, met de kolommen Doelpunten, Assists en een vet Totaal (`thirdFigure` van `TopScorersTable`).
+Betrokken bij doelpunten (`#betrokken`, #2289) telt de doelpunten en assists samen, met de kolommen Doelpunten, Assists en een derde kolom "doelpunten en assists" (`thirdFigure` van `TopScorersTable`).
 De kaart staat alleen bij een seizoen waarvan de verslagen genoeg zeggen: ze dekken het seizoen (`reportsCoverSeason`), hebben minstens 10 doelpunten van onze spelers en minstens 70% daarvan heeft een assist (`hasGoalInvolvement` in `src/report-figures.ts`).
 Die doelpunten zijn zonder strafschoppen (#2299), want een strafschop heeft nooit een assist, en eigen doelpunten tellen voor geen speler.
 Dat geldt voor het hele seizoen, ook bij een gekozen competitie, die alleen de cijfers verandert (`seasonHasGoalInvolvement`).

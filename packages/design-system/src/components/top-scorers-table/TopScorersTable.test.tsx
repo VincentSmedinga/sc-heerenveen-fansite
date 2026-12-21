@@ -801,7 +801,7 @@ describe('TopScorersTable with matches', () => {
       'Speler',
       'doelpunten',
       'assists',
-      'totaal',
+      'doelpunten en assists',
     ])
     expect(
       screen
@@ -819,7 +819,7 @@ describe('TopScorersTable with matches', () => {
     expect(container.querySelectorAll('td.hf-key')).toHaveLength(2)
     expect([...container.querySelectorAll('td.hf-key')].map((cell) => cell.textContent)).toEqual(['9', '2'])
     expect(container.querySelector('.hf-bar')).toBeNull()
-    expect(container.querySelector('.hf-bar-legend')?.textContent).toContain('totaal')
+    expect(container.querySelector('.hf-bar-legend')?.textContent).toContain('doelpunten en assists')
   })
 
   it('leaves out the bar and the bold column with plain, and shows the text of each row', () => {

@@ -304,9 +304,9 @@ const involvement = () => (
 )
 
 export const Involvement = meta.story({
-  name: 'Drie cijferkolommen: doelpunten, assists en het totaal',
+  name: 'Drie cijferkolommen: doelpunten, assists en doelpunten en assists',
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole('columnheader', { name: 'totaal' })).toBeVisible()
+    await expect(canvas.getByRole('columnheader', { name: 'doelpunten en assists' })).toBeVisible()
     await expect(canvasElement.querySelector('.hf-bar')).toBeNull()
     await expect(canvasElement.querySelectorAll('td.hf-key')).toHaveLength(involvementRows.length)
   },

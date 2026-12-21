@@ -8069,6 +8069,7 @@
 - **Later:** zie _Een tijd is overal "20:00", zonder "uur", uit één functie_ in `redactie.md` (16 december 2026, #2169): de kaart zegt "De uitslag staat hier vanaf donderdag 26 november om 20:00".
 - **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): voor het sluiten ziet een supporter op `/fans/uitblinker` alleen de eigen cijfers, zonder kolom Gem, zonder "nog te weinig cijfers" en zonder uitblinker in tekst.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): `WinnerList` is verwijderd, omdat geen pagina het nog gebruikt.
 
 ## Spelers › Cijfers rangschikt de seizoencijfers, en de Uitblinker van het jaar heeft een eigen pagina
 
@@ -8964,6 +8965,7 @@
 - **Waarom:** een kaart per onderdeel maakt de lange pagina te overzien.
   Meer onderdelen naar de zijkolom zou de volgorde op een telefoon breken.
 - **Alternatieven:** meer onderdelen naar de zijkolom; de pagina zonder kaarten laten.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): ook "Wat de hosting bewaart" en "Wat je browser bewaart" staan in de smalle kolom, vóór "Andere sites" en "Vragen en klachten"; de brede kolom heeft Wat we tellen, Als je een account maakt en Als je ons een bericht stuurt.
 
 ## De spellen van Fans delen hun kaarten
 
@@ -12815,6 +12817,7 @@
 - **Alternatieven:** de kaart ook bij onvolledige seizoenen tonen met de regel over de gegevens; 80% als grens (te streng); de grens per gekozen competitie bepalen (de kaart verdwijnt dan als je de schakelaar omzet); "Doelpunten en assists" als titel; de kaart op Doelpunten of Spelers.
 - **Later:** zie _Het aandeel assists dat de kaart Betrokken bij doelpunten nodig heeft telt geen strafschoppen_ (21 december 2026): het aandeel van 70% telt alleen de doelpunten die een assist kunnen hebben, dus zonder strafschoppen.
 - **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de kaart staat op Doelpunten, onder dezelfde regels.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): de derde kolom heet "doelpunten en assists" in plaats van "totaal".
 
 ## De minuten staan direct na gespeeld in elke tabel met cijfers van spelers
 
@@ -13021,6 +13024,15 @@
   Samenvoegen van de drie kaarten over wissels bespaarde ongeveer 800 pixels, en dat woog niet op tegen een kaart die de drie lijsten stapelt.
   "Keer de nul gehouden" is een uitslag, een getal dat fans herkennen; op de kopie van acceptatie (20 december 2026) heeft elke gespeelde wedstrijd met een verslag dat `klaar` is en zonder tegendoelpunt precies één doelman met een nul, dus de som is gelijk aan het aantal wedstrijden zonder tegendoelpunt.
 - **Alternatieven:** de drie kaarten samenvoegen als één kaart met gestapelde lijsten, met tabbladen of als één tabel; "wissels" of "volle wedstrijden" als kerngetal (een tel van gebeurtenissen); het label "keer de nul gehouden door een doelman" (niet nodig zolang elk team-nul één doelman heeft).
+
+## Stand Foarsizzing, Stand Fjouwer en Útblinker van het jaar hebben een link terug naar hun spel
+
+- **Datum:** 21 december 2026
+- **Besluit:** de drie pagina's krijgen bovenaan, voor de kop, een link met de pijl naar links en alleen de naam van het spel: Foarsizzing, Fjouwer en Útblinker (#2298).
+  - **Hoe:** `Page.Back` met een `Link` in een `Text`, zoals Eerdere wedstrijden en Fankwis per maand die al hebben; `pageAreas` krijgt `back: true`.
+  - **De rest van Fans:** de pagina's van de spellen, Aanmelden, Inloggen en hun vervolgpagina's krijgen hem in #2328, met één gedeeld onderdeel.
+- **Waarom:** wie via de stand komt, kan nergens terug.
+- **Alternatieven:** niets doen en het menu laten volstaan; een knop in plaats van een link (een link die navigeert is nooit een knop).
 
 ## De pagina Toegankelijkheid toont in een kaart wat we in de praktijk doen
 

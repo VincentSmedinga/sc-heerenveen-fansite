@@ -36,6 +36,12 @@
     > select {
       inline-size: auto;
 
+      /*
+       * The open list shows eight and a half seasons, three more than other lists, so there is
+       * less to scroll through the tens of seasons. The half one says that it goes on.
+       */
+      --hf-select-list-rows: 8.5;
+
       /* A list with the look of the site is a flex container, which a grid stretches. */
       justify-self: start;
       margin: 0;

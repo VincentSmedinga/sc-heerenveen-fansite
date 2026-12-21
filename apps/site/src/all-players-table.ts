@@ -89,7 +89,7 @@ export const allPlayersCardLinks = {
 export const allPlayersGroups = [
   { columns: ['gespeeld', 'minuten', 'aandeel speeltijd', 'volle wedstrijden'], name: 'Speeltijd' },
   { columns: ['basis', 'gewisseld', 'ingevallen', 'doelpunten als invaller'], name: 'Wissels' },
-  { columns: ['doelpunten', 'assists', 'totaal', 'minuten per doelpunt'], name: 'Doelpunten' },
+  { columns: ['doelpunten', 'assists', 'doelpunten en assists', 'minuten per doelpunt'], name: 'Doelpunten' },
   { columns: ['geel', 'rood', 'nul'], name: 'Kaarten en keepers' },
 ] as const
 

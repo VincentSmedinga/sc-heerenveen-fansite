@@ -3036,6 +3036,7 @@
 - **Waarom:** het veld moet in licht en donker afsteken van een kaart, en in donker is het vlak van een kaart (blauw-900) bijna hetzelfde als lichtblauw.
 - **Alternatieven:** de grasmat uit de kleur van een bestaand vlak halen (in donker valt het veld dan weg in de kaart).
 - **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: in donker is het zachte vlak nu bijna de kleur van de pagina, en de ene streep van het veld is er gelijk aan; de omlijning van het veld draagt het veld daar.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): het veld is lichtgroen (groen-100) in licht en het diepste groen (groen-950) in donker; de streep ligt een halve stap naar groen-200 en groen-900.
 
 ## De strafschoppenserie staat twee keer: als rij schoten per team en als tabel per ronde
 
@@ -3896,6 +3897,7 @@
 - **Later:** vervangt dat de kop van een nieuwsitem en de titel van een discussie alleen onder de muis en met focus onderstreept zijn, en de dikte van `0.125em` onder de muis in `--hf-link-underline-thickness-hover` (nu `1.5px`): zie _Links in de inhoud zijn onderstreept in rust en worden onder de muis altijd dikker_ (17 november 2026).
   Wat voor `.hf-match-link` gold, geldt nu voor alle links in de inhoud.
 - **Later:** zie _Onder een naam begint een wedstrijd met de clubs_ (30 november 2026): met `detailsBelow` staat de bovenste metaregel onder de clubs.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): `--hf-link-underline-offset` is `0.12em`, ook in de foutpagina zonder designsysteem en in `offline.html` en `storing.html`.
 
 ## Het teken in een `DataTable` zegt dat er iets ontbreekt, en is rood
 
@@ -4617,6 +4619,7 @@
 - **Later:** zie _Een omschrijving in `DescriptionList` heeft het gewone gewicht_: een antwoord in een gestapelde `DescriptionList` is nu 400 in plaats van 500.
   Een getal met de term links blijft 700.
 - **Later:** zie _Elk groot getal is 700, en het gewicht 800 verdwijnt_: een rij met kerngetallen houdt geen eigen gewicht meer en is ook 700.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): `WinnerList` is verwijderd, omdat geen pagina het nog gebruikt.
 
 ## De vlag is een intern onderdeel, en een stadion of een club is geen achternaam
 
@@ -4794,6 +4797,7 @@
   De uitslag is de kop van de pagina.
 - **Alternatieven:** twee maten (de cijfers in een rij en het gemiddelde groeien dan van 18 naar 24 pixels); alleen de gewichten gelijktrekken (de zes maten blijven).
 - **Later:** sinds 1 december 2026 is een kort kerngetal in een kaart die te smal is kleiner dan het token van het kerngetal (#1832); zie _Een kort kerngetal wordt alleen kleiner in een kaart die te smal is_.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): `WinnerList` is verwijderd, omdat geen pagina het nog gebruikt.
 
 ## Elk groot getal is 700, en het gewicht 800 verdwijnt
 
@@ -5100,6 +5104,8 @@
     Een naam zonder letter die we kunnen tekenen, geeft de dichte schijf.
 - **Waarom:** het pictogram past in maat en lijn bij de zon en de maan ernaast.
 - **Alternatieven:** de supporter met de sjaal houden; vijf andere nieuwe tekeningen.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): de initialen staan op schaal 0,85 (3,4 bij 4,25) in plaats van 0,7, beginnen 5,875 van boven, zodat hun midden op het midden van de ring ligt, en staan 1 uit elkaar.
+  Waarom: de letters waren aan de kleine kant; met 1 tussen de vakken blijft de buitenste hoek binnen de ring.
 
 ## Alleen uitgelogd schuift de romp van de accountknop omhoog
 
@@ -5509,6 +5515,7 @@
 - **Keuzes bij het bouwen:**
   - `RecordTable` markeert die drie kolommen zelf; een pagina zet hem in `DataTable.More`, zoals Onze uitslagen tegen een club.
   - De twee tabellen van Hoe de wedstrijden verlopen delen één knop, want ze delen hun kolommen en de legenda.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): de kaart Hoe de wedstrijden verlopen heeft geen knop meer, want alle kolommen passen op een telefoon.
 
 ## De kolom met getallen naast `BarChart` is zo breed als het breedste getal
 
@@ -6465,6 +6472,7 @@
   De grens alleen voor de seizoenskiezer (een latere lijst met dezelfde opmaak doet dan iets anders).
 - **Later:** zie _De grens van vijf en een halve optie werkt ook zonder `calc-size()`, de richting niet_ (7 december 2026).
   De grens geldt nu ook zonder `calc-size()`; de rest blijft gelden.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): de seizoenskiezer toont acht en een halve rij, via `--hf-select-list-rows` in `season-picker.css`; de andere keuzelijsten houden vijf en een halve.
 
 ## De grens van vijf en een halve optie werkt ook zonder `calc-size()`, de richting niet
 
