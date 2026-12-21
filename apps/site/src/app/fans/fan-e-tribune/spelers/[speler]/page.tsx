@@ -48,7 +48,7 @@ export default async function PlayerStoryPage({
   const { melding, [stepParameter]: step } = await searchParams
 
   return StoryPageView({
-    back: open === undefined ? undefined : { href: playerAddress(open.slug), label: 'Terug naar de speler' },
+    back: open === undefined ? undefined : { href: playerAddress(open.slug), label: name },
     deleteAction: deletePlayerStoryAction.bind(null, speler),
     intro: (
       <Text>

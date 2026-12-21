@@ -4,11 +4,16 @@ import { Page, Strong } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
+import { BackLink } from '#src/fans/BackLink'
 import { CheckMail, newCodeMessageOf, wrongCodeMessage } from '#src/fans/CheckMail'
 import { signUpAddress } from '#src/fans/new-code'
 import { codeTriesLeft, signUpPaths } from '#src/fans/sign-up'
+import { pageAreas } from '#src/page-areas'
 
 import { confirmCode, newCode } from '../actions'
+
+// The link back above one cell, as wide as the page.
+const areas = pageAreas({ back: true, head: false })
 
 export const dynamic = 'force-dynamic'
 
@@ -38,8 +43,9 @@ export default async function SentPage({
   const address = reference === undefined ? undefined : await signUpAddress(getDatabase().db, reference)
 
   return (
-    <Page.Main>
-      <Page.Cell>
+    <Page.Main areas={areas}>
+      <BackLink href={signUpPaths.form}>Account maken</BackLink>
+      <Page.Cell area="main">
         <CheckMail
           action={confirmCode.bind(null, reference ?? '')}
           error={fout === 'code' ? wrongCodeMessage(triesLeft) : undefined}

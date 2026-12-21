@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { Card, Heading, Link, Page, SeasonPicker, Text } from '@fansite/design-system'
+import { Card, Heading, Page, SeasonPicker, Text } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
 import { fansPath } from '#src/fans-paths'
+import { BackLink } from '#src/fans/BackLink'
 import { rankedSeasons, seasonRanking, shownRows } from '#src/fans/fjouwer-ranking'
 import { logInPaths } from '#src/fans/log-in'
 import { currentSupporter } from '#src/fans/require-supporter'
@@ -50,13 +51,7 @@ export default async function StandPage({
 
   return (
     <Page.Main areas={areas}>
-      <Page.Back>
-        <Text>
-          <Link href={`${fansPath}/fjouwer`} icon="arrow-left">
-            Fjouwer
-          </Link>
-        </Text>
-      </Page.Back>
+      <BackLink href={`${fansPath}/fjouwer`}>Fjouwer</BackLink>
       <Page.Cell area="head">
         <Heading level={1}>Stand Fjouwer</Heading>
       </Page.Cell>

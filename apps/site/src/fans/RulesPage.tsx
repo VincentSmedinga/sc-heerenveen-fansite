@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 
-import { Heading, Link, Page, Text } from '@fansite/design-system'
+import { Heading, Page, Text } from '@fansite/design-system'
 
+import { BackLink } from '#src/fans/BackLink'
 import { pageAreas } from '#src/page-areas'
 
 const withSide = pageAreas({ after: ['side'], back: true })
@@ -28,13 +29,7 @@ export function RulesPage({
 }) {
   return (
     <Page.Main areas={side === undefined ? withoutSide : withSide}>
-      <Page.Cell area="back">
-        <Text>
-          <Link href={back.href} icon="arrow-left">
-            {back.label}
-          </Link>
-        </Text>
-      </Page.Cell>
+      <BackLink href={back.href}>{back.label}</BackLink>
       <Page.Cell area="head">
         <Heading level={1}>{title}</Heading>
         <Text appearance="intro">{intro}</Text>

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { CardLink, Heading, Link, Page, Text } from '@fansite/design-system'
+import { CardLink, Heading, Page } from '@fansite/design-system'
 
 import { getDatabase } from '#src/database'
+import { BackLink } from '#src/fans/BackLink'
 import { SeasonPointsCard } from '#src/fans/GameCards'
 import { gameAreas, GameSide } from '#src/fans/GameLayout'
 import { predictionPath, predictionsListPath } from '#src/fans/prediction'
@@ -52,12 +53,8 @@ export default async function PredictionsPage({
 
   return (
     <Page.Main areas={areas}>
+      <BackLink href={predictionPath}>Foarsizzing</BackLink>
       <Page.Cell area="head">
-        <Text>
-          <Link href={predictionPath} icon="arrow-left">
-            Foarsizzing
-          </Link>
-        </Text>
         <Heading level={1}>Je voorspellingen</Heading>
       </Page.Cell>
       <Page.Cell area="list">

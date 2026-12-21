@@ -4,12 +4,13 @@ import { Card, DataTable, DescriptionList, Heading, Link, Page, Text } from '@fa
 import { notFound } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
+import { BackLink } from '#src/fans/BackLink'
 import { accountData, myDataPath, playedGames, slugOf } from '#src/fans/my-data'
 import { requireSupporter } from '#src/fans/require-supporter'
+import { signUpPaths } from '#src/fans/sign-up'
 import { listStories } from '#src/fans/stories'
 import { StoriesCard } from '#src/fans/StoryBits'
-
-import { BackToAccount } from '../BackToAccount'
+import { pageAreas } from '#src/page-areas'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,6 +18,9 @@ export const metadata: Metadata = {
   robots: { follow: false, index: false },
   title: 'Alles wat we van je bewaren',
 }
+
+// The link back above one cell, as wide as the page.
+const backAreas = pageAreas({ back: true, head: false })
 
 const timeZone = 'Europe/Amsterdam'
 const dateFormat = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone, year: 'numeric' })
@@ -39,9 +43,9 @@ export default async function MyDataPage() {
   const played = games.filter((game) => game.data !== undefined)
 
   return (
-    <Page.Main>
-      <Page.Cell>
-        <BackToAccount />
+    <Page.Main areas={backAreas}>
+      <BackLink href={signUpPaths.account}>Mijn account</BackLink>
+      <Page.Cell area="main">
         <Heading level={1}>Alles wat we van je bewaren</Heading>
         <Text appearance="intro">
           Andere fans zien alleen je schermnaam en je punten in de standen. <Link href="/privacy#account">Privacy</Link>

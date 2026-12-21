@@ -3045,6 +3045,8 @@ await withEmptyDatabase((database) =>
 
     assert.equal(prediction.status, 200, '/fans/foarsizzing must be there')
     assert.match(predictionHtml, /<h1[^>]*>Foarsizzing<\/h1>/)
+    // The page of a game goes back to Fans, above the heading (#2328).
+    assert.match(predictionHtml, /class="hf-page-back".*?<a href="\/fans">.*?<h1/s)
     assert.match(predictionHtml, /Voorspel de rust- en eindstand van de komende wedstrijden van sc Heerenveen\./)
     // A visitor sees one full card, the first match to come, with the way in in the card and an
     // anchor of its own (#1907, #2272): the cards of the other matches are for a supporter.

@@ -5,6 +5,8 @@ import { CardLink, Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
+import { fansPath } from '#src/fans-paths'
+import { BackLink } from '#src/fans/BackLink'
 import { predictionFigures } from '#src/fans/game-figures'
 import { GameStatisticsCard, SeasonPointsCard } from '#src/fans/GameCards'
 import { gameAreas, GameHead, GameSide } from '#src/fans/GameLayout'
@@ -72,6 +74,7 @@ export default async function PredictionPage() {
   const figures = loggedIn ? undefined : await predictionFigures(season)
   return (
     <Page.Main areas={areas}>
+      <BackLink href={fansPath}>Fans</BackLink>
       <GameHead
         intro="Voorspel de rust- en eindstand van de komende wedstrijden van sc Heerenveen."
         title="Foarsizzing"

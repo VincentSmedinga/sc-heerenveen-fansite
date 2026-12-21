@@ -7,6 +7,8 @@ import type { currentSupporter } from './require-supporter'
 import { getDatabase } from '../database'
 import { storyRulesPath } from '../fans-paths'
 import { FocusOnLoad } from '../FocusOnLoad'
+import { pageAreas } from '../page-areas'
+import { BackLink } from './BackLink'
 import { LogInCard } from './LogInCard'
 import { isAtLimit, type OwnStory } from './stories'
 import {
@@ -19,6 +21,9 @@ import {
 } from './stories-form'
 import { Story, StoryState } from './StoryBits'
 import { StoryForm } from './StoryForm'
+
+const plainAreas = pageAreas({ head: false })
+const backAreas = pageAreas({ back: true, head: false })
 
 // The page of a fan's own story at one match (#2230) or player (#2233), under /fans, where the
 // cookie goes. It reads first: a fan who wrote one sees it with the way it stands, and chooses
@@ -136,15 +141,9 @@ export async function StoryPageView({
   }
 
   return (
-    <Page.Main>
-      <Page.Cell>
-        {back === undefined ? null : (
-          <Text>
-            <Link href={back.href} icon="arrow-left">
-              {back.label}
-            </Link>
-          </Text>
-        )}
+    <Page.Main areas={back === undefined ? plainAreas : backAreas}>
+      {back === undefined ? null : <BackLink href={back.href}>{back.label}</BackLink>}
+      <Page.Cell area="main">
         <Heading level={1}>Jouw verhaal</Heading>
         {/* Always in the page, so a screen reader reads a message that changes. */}
         <Notice id={noticeId} tabIndex={-1}>
