@@ -3,6 +3,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 import { Button } from '../button/Button'
 import { CardLink } from '../card-link/CardLink'
 import { Card, type CardGame } from '../card/Card'
+import { classNames } from '../classNames'
 import { Form } from '../form/Form'
 import { Heading } from '../heading/Heading'
 import { Tag, type TagProps } from '../tag/Tag'
@@ -22,27 +23,51 @@ export type GameStatusCardProps = ComponentPropsWithoutRef<'section'> & {
   game: CardGame
   /** The name of the game, the h2 of the card. */
   heading: string
-  /** How the game stands, in words and in a tone: "Gesloten" is `closed`. */
-  tag: { text: string; tone: NonNullable<TagProps['tone']> }
+  /**
+   * What the last round brought the fan: the points with a plus, such as `+25`, and the place
+   * in the ranking in words, such as `3e in de stand`. Without it the card has no such line.
+   */
+  lastRound?: { place?: string; points: string }
+  /**
+   * How the game stands, in words and in a tone: "Gesloten" is `closed`. A card for a visitor
+   * who is not logged in has no tag: there is nothing yet to say about how the game stands.
+   */
+  tag?: { text: string; tone: NonNullable<TagProps['tone']> }
 }
 
 /**
- * A card of one game on the page Fans: the name, a tag that says how the game stands, what is
- * going on (the children) and the way to the page of the game. The button is a form that only
- * goes to the page: the design system has no link as a button.
+ * A card of one game on the page Fans: the name with, at the top right, a tag that says how
+ * the game stands, what is going on (the children), the points of the last round and the way to
+ * the page of the game. A row of cards is as high as its highest card. The button is a form
+ * that only goes to the page: the design system has no link as a button.
  */
-export function GameStatusCard({ action, children, game, heading, tag, ...props }: GameStatusCardProps) {
+export function GameStatusCard({
+  action,
+  children,
+  className,
+  game,
+  heading,
+  lastRound,
+  tag,
+  ...props
+}: GameStatusCardProps) {
   const id = `spel-${game}`
 
   return (
-    <Card aria-labelledby={id} game={game} {...props}>
-      <Heading id={id} level={2}>
-        {heading}
-      </Heading>
-      <Text>
-        <Tag tone={tag.tone}>{tag.text}</Tag>
-      </Text>
+    <Card aria-labelledby={id} className={classNames('hf-game-status-card', className)} game={game} {...props}>
+      <div className="hf-game-status-head">
+        <Heading id={id} level={2}>
+          {heading}
+        </Heading>
+        {tag === undefined ? null : <Tag tone={tag.tone}>{tag.text}</Tag>}
+      </div>
       {children}
+      {lastRound === undefined ? null : (
+        <Text appearance="meta">
+          Vorige ronde <Tag tone="highlight">{lastRound.points}</Tag>
+          {lastRound.place === undefined ? null : ` · ${lastRound.place}`}
+        </Text>
+      )}
       {action.type === 'button' ? (
         <Form action={action.href} method="get">
           <Button type="submit">{action.label}</Button>

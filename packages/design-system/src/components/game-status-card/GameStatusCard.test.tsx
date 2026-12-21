@@ -27,6 +27,55 @@ describe('GameStatusCard', () => {
     expect(screen.getByRole('link', { name: 'Naar de Prognose' }).getAttribute('href')).toBe('/fans/prognose')
   })
 
+  it('puts the tag in the row of the heading, and shows the points of the last round under the text', () => {
+    const { container } = render(
+      <GameStatusCard
+        action={{ href: '/fans/prognose', label: 'Wijzig je voorspelling', type: 'link' }}
+        game="prognose"
+        heading="Prognose"
+        lastRound={{ place: '3e in de stand', points: '+25' }}
+        tag={tag}
+      >
+        <p>Jouw voorspelling: rust 1–0, eind 2–1.</p>
+      </GameStatusCard>,
+    )
+
+    const head = container.querySelector('.hf-game-status-head')
+
+    expect(head?.querySelector('h2')?.textContent).toBe('Prognose')
+    expect(head?.querySelector('.hf-tag')?.textContent).toBe('Open tot zaterdag 16:45')
+    expect(screen.getByText('+25').className).toContain('hf-tag-highlight')
+    expect(screen.getByText(/Vorige ronde/).textContent).toBe('Vorige ronde +25 · 3e in de stand')
+    expect(container.querySelector('section')?.className).toContain('hf-game-status-card')
+  })
+
+  it('shows the points of the last round without a place when there is none', () => {
+    render(
+      <GameStatusCard
+        action={{ href: '/fans/fjouwer', label: 'Naar Fjouwer', type: 'link' }}
+        game="fjouwer"
+        heading="Fjouwer"
+        lastRound={{ points: '+4' }}
+        tag={tag}
+      />,
+    )
+
+    expect(screen.getByText(/Vorige ronde/).textContent).toBe('Vorige ronde +4')
+  })
+
+  it('has no tag and no line of the last round for a visitor who is not logged in', () => {
+    const { container } = render(
+      <GameStatusCard
+        action={{ href: '/fans/prognose', label: 'Naar de Prognose', type: 'link' }}
+        game="prognose"
+        heading="Prognose"
+      />,
+    )
+
+    expect(container.querySelector('.hf-tag')).toBeNull()
+    expect(screen.queryByText(/Vorige ronde/)).toBeNull()
+  })
+
   it('has a button that goes to the page for what is still to be done, and then no link', () => {
     const { container } = render(
       <GameStatusCard

@@ -5,10 +5,6 @@ import type { PredictionMatch } from '#src/fans/prediction'
 import { readFantestCard, readFjouwerCard, readPrognoseCard } from './read-game-cards'
 
 const mocks = vi.hoisted(() => ({
-  cachedStanding: vi.fn(),
-  countedPredictions: vi.fn(),
-  countFours: vi.fn(),
-  countParticipants: vi.fn(),
   findEntry: vi.fn(),
   findPrediction: vi.fn(),
   fjouwerNames: vi.fn(),
@@ -17,9 +13,9 @@ const mocks = vi.hoisted(() => ({
   fjouwerSquad: vi.fn(),
   fjouwerState: vi.fn(),
   loadMonthQuiz: vi.fn(),
-  monthScores: vi.fn(),
+  matchRanking: vi.fn(),
   predictionRanking: vi.fn(),
-  predictionSeasons: vi.fn(),
+  rankedMatches: vi.fn(),
   readOpenGame: vi.fn(),
   supporterFours: vi.fn(),
 }))
@@ -29,18 +25,14 @@ vi.mock('#src/fans/open-games', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   readOpenGame: mocks.readOpenGame,
 }))
-vi.mock('#src/fans/game-counts', () => ({
-  countFours: mocks.countFours,
-  countParticipants: mocks.countParticipants,
-}))
-vi.mock('#src/fans/prediction-crowd', () => ({ countedPredictions: mocks.countedPredictions }))
 vi.mock('#src/fans/prediction', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   findPrediction: mocks.findPrediction,
 }))
 vi.mock('#src/fans/prediction-ranking', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  rankedSeasons: mocks.predictionSeasons,
+  matchRanking: mocks.matchRanking,
+  rankedMatches: mocks.rankedMatches,
   seasonRanking: mocks.predictionRanking,
 }))
 vi.mock('#src/fans/fjouwer-ranking', async (importOriginal) => ({
@@ -56,17 +48,12 @@ vi.mock('#src/fans/fjouwer', async (importOriginal) => ({
 }))
 vi.mock('#src/fans/fjouwer-points', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  cachedStanding: mocks.cachedStanding,
   supporterFours: mocks.supporterFours,
 }))
 vi.mock('#src/fans/fantest-entry', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   findEntry: mocks.findEntry,
   loadMonthQuiz: mocks.loadMonthQuiz,
-}))
-vi.mock('#src/fans/fantest-ranking', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  monthScores: mocks.monthScores,
 }))
 
 // Friday 20 November 2026, noon in the Netherlands.
@@ -112,10 +99,12 @@ const fourRows = ranked.map(([supporterId, screenName, total, place]) => ({
 
 beforeEach(() => {
   mocks.readOpenGame.mockImplementation((game: string) => Promise.resolve({ closesAt: match.kickoffAt, game, match }))
-  mocks.countedPredictions.mockResolvedValue(Array.from({ length: 48 }))
-  mocks.countFours.mockResolvedValue(87)
-  mocks.countParticipants.mockResolvedValue(12)
-  mocks.predictionSeasons.mockResolvedValue(['2026/27'])
+  mocks.rankedMatches.mockResolvedValue([{ id: 8 }])
+  mocks.matchRanking.mockResolvedValue({
+    counted: 4,
+    matchCount: 1,
+    rows: predictionRows.map((row) => ({ ...row, total: 25 })),
+  })
   mocks.predictionRanking.mockResolvedValue({ counted: 4, matchCount: 1, rows: predictionRows })
   mocks.fjouwerSeasons.mockResolvedValue(['2026/27'])
   mocks.fjouwerRanking.mockResolvedValue({ hidden: new Map(), matchCount: 1, rows: fourRows })
@@ -128,9 +117,6 @@ beforeEach(() => {
   )
   mocks.supporterFours.mockResolvedValue([])
   mocks.loadMonthQuiz.mockResolvedValue({ id: 3, month: 11, questions: Array.from({ length: 10 }), year: 2026 })
-  mocks.monthScores.mockResolvedValue(
-    ranked.map(([supporterId, screenName, score]) => ({ month: 10, score, screenName, supporterId, year: 2026 })),
-  )
 })
 
 afterEach(() => {
@@ -138,33 +124,34 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
-const headers = (card: Awaited<ReturnType<typeof readPrognoseCard>>) => card?.ranking?.rows.map((row) => row.header)
-const marked = (card: Awaited<ReturnType<typeof readPrognoseCard>>) =>
-  card?.ranking?.rows.filter((row) => row.highlight === true).map((row) => row.header)
-
 describe('the card of the Prognose', () => {
-  it('shows a visitor the open match, the count and the top three, and nothing of anybody', async () => {
-    const card = await readPrognoseCard(undefined, now)
-
-    expect(card).toMatchObject({
-      action: { href: '/fans/prognose', label: 'Naar de Prognose', type: 'link' },
-      lines: ['48 fans voorspelden al.'],
-      match: { opponent: 'FC Twente' },
-      ranking: { caption: 'Stand 2026/27' },
-      tag: { text: 'Open tot zaterdag 16:45', tone: 'open' },
-    })
-    expect(headers(card)).toEqual(['Tjalle99', 'Pompebled', 'Blauwwit'])
-    expect(marked(card)).toEqual([])
-    expect(card?.mine).toBeUndefined()
-    expect(mocks.findPrediction).not.toHaveBeenCalled()
-  })
-
-  it('has a button and "Nog te doen" for a supporter who has not predicted, and marks their row', async () => {
+  it('asks a supporter who has not predicted for a prediction, with the match and when it closes', async () => {
     const card = await readPrognoseCard(supporter, now)
 
-    expect(card?.tag).toEqual({ text: 'Nog te doen', tone: 'todo' })
-    expect(card?.action).toEqual({ href: '/fans/prognose', label: 'Voorspellen', type: 'button' })
-    expect(marked(card)).toEqual(['Pompebled'])
+    expect(card).toMatchObject({
+      action: { href: '/fans/prognose', label: 'Voorspel', type: 'button' },
+      game: 'prognose',
+      lines: [],
+      note: 'Kan tot zaterdag 16:45.',
+      tag: { text: 'Nog te doen', tone: 'todo' },
+      title: 'sc Heerenveen – FC Twente',
+    })
+  })
+
+  it('shows the points of the last round and the place in the ranking of the season, and no table', async () => {
+    const card = await readPrognoseCard(supporter, now)
+
+    expect(card?.lastRound).toEqual({ place: '2e in de stand', points: '+25' })
+    expect(card).not.toHaveProperty('ranking')
+    expect(mocks.matchRanking).toHaveBeenCalledWith(8)
+  })
+
+  it('shows no last round for a supporter without a row in it, or when no match has a ranking yet', async () => {
+    expect((await readPrognoseCard({ ...supporter, id: 99 }, now))?.lastRound).toBeUndefined()
+
+    mocks.rankedMatches.mockResolvedValue([])
+
+    expect((await readPrognoseCard(supporter, now))?.lastRound).toBeUndefined()
   })
 
   it('shows the prediction and the link to change it once there is one', async () => {
@@ -177,16 +164,9 @@ describe('the card of the Prognose', () => {
 
     const card = await readPrognoseCard(supporter, now)
 
-    expect(card?.mine?.lines).toEqual(['Jouw voorspelling: rust 1–0, eind 2–1'])
+    expect(card?.lines).toEqual(['Jouw voorspelling: rust 1–0, eind 2–1.'])
     expect(card?.action).toMatchObject({ label: 'Wijzig je voorspelling', type: 'link' })
     expect(card?.tag.tone).toBe('open')
-  })
-
-  it('adds nobody below the top three for a supporter who stands lower', async () => {
-    const card = await readPrognoseCard({ ...supporter, id: 8 }, now)
-
-    expect(headers(card)).toHaveLength(3)
-    expect(marked(card)).toEqual([])
   })
 
   it('gives a blocked account nothing of its own', async () => {
@@ -194,13 +174,12 @@ describe('the card of the Prognose', () => {
 
     expect(card?.action.type).toBe('link')
     expect(card?.tag.tone).toBe('open')
+    expect(card?.lastRound).toBeUndefined()
     expect(mocks.findPrediction).not.toHaveBeenCalled()
-    expect(marked(card)).toEqual([])
   })
 
-  it('is closed without an open match, without a count or a table without them', async () => {
+  it('is closed without an open match, and has no match or note', async () => {
     mocks.readOpenGame.mockResolvedValue(undefined)
-    mocks.predictionSeasons.mockResolvedValue([])
 
     const card = await readPrognoseCard(supporter, now)
 
@@ -209,67 +188,47 @@ describe('the card of the Prognose', () => {
       lines: ['Er is nu geen wedstrijd die je kunt voorspellen.'],
       tag: { text: 'Gesloten', tone: 'closed' },
     })
-    expect(card?.match).toBeUndefined()
-    expect(card?.ranking).toBeUndefined()
-    expect(mocks.predictionRanking).not.toHaveBeenCalled()
-  })
-
-  it('has no line of the count for nobody, and speaks of one fan', async () => {
-    mocks.countedPredictions.mockResolvedValue([])
-    expect((await readPrognoseCard(undefined, now))?.lines).toEqual([])
-
-    mocks.countedPredictions.mockResolvedValue([{}])
-    expect((await readPrognoseCard(undefined, now))?.lines).toEqual(['1 fan voorspelde al.'])
+    expect(card).not.toHaveProperty('title')
+    expect(card).not.toHaveProperty('note')
   })
 })
 
 describe('the card of Fjouwer', () => {
-  it('shows a visitor the match, the count and the top three', async () => {
-    const card = await readFjouwerCard(undefined, now)
-
-    expect(card).toMatchObject({
-      action: { label: 'Naar Fjouwer', type: 'link' },
-      lines: ['87 fans kozen hun vier.'],
-      ranking: { caption: 'Stand 2026/27' },
-      tag: { text: 'Open tot zaterdag 16:45' },
-    })
-    expect(headers(card)).toHaveLength(3)
-    expect(mocks.supporterFours).not.toHaveBeenCalled()
-  })
-
-  it('has a button for a supporter without a four', async () => {
+  it('has a button and a line that asks for a four for a supporter without one', async () => {
     const card = await readFjouwerCard(supporter, now)
 
-    expect(card?.action).toEqual({ href: '/fans/fjouwer', label: 'Kies je vier', type: 'button' })
-    expect(card?.tag.tone).toBe('todo')
-    expect(card?.mine).toBeUndefined()
+    expect(card).toMatchObject({
+      action: { href: '/fans/fjouwer', label: 'Kies je vier', type: 'button' },
+      lines: ['Kies de vier spelers die voor jou punten halen.'],
+      tag: { tone: 'todo' },
+    })
   })
 
   it('names the four, with the points and the place of the last match with points', async () => {
     mocks.fjouwerState.mockResolvedValue({ four: [1, 2, 3, 4], inherited: false, notCounting: [], saved: true })
     mocks.supporterFours.mockResolvedValue([
       { match: { id: 8 }, ready: false },
-      { match: { id: 7 }, ready: true, total: 14 },
+      { match: { id: 7 }, ready: true, total: 40 },
     ])
-    mocks.cachedStanding.mockResolvedValue({ counted: 87, places: new Map([[5, { place: 2 }]]) })
 
     const card = await readFjouwerCard(supporter, now)
 
-    expect(card?.mine?.lines).toEqual(['Jouw vier: Jansen, Veerman, Dijkstra, Hansen.'])
-    expect(card?.mine?.figures).toEqual([
-      { figure: '14', label: 'punten', note: 'in je laatste wedstrijd' },
-      { figure: '2e', label: 'plek', note: 'van 87 in je laatste wedstrijd' },
-    ])
+    expect(card?.lines).toEqual(['Jouw vier: Jansen, Veerman, Dijkstra, Hansen.'])
+    expect(card?.lastRound).toEqual({ place: '2e in de stand', points: '+40' })
     expect(card?.action).toMatchObject({ label: 'Wijzig je vier', type: 'link' })
-    expect(card?.tag.tone).toBe('open')
-    expect(mocks.cachedStanding).toHaveBeenCalledWith(7)
+    expect(card?.tag).toEqual({ text: 'Open tot zaterdag 16:45', tone: 'open' })
   })
 
-  it('writes a negative number of points with a real minus sign', async () => {
+  it('writes a negative number of points with a real minus sign, and no plus', async () => {
     mocks.supporterFours.mockResolvedValue([{ match: { id: 7 }, ready: true, total: -3 }])
-    mocks.cachedStanding.mockResolvedValue({ counted: 1, places: new Map() })
 
-    expect((await readFjouwerCard(supporter, now))?.mine?.figures?.[0]?.figure).toBe('−3')
+    expect((await readFjouwerCard(supporter, now))?.lastRound?.points).toBe('−3')
+  })
+
+  it('leaves the place out for a supporter who is not in the ranking', async () => {
+    mocks.supporterFours.mockResolvedValue([{ match: { id: 7 }, ready: true, total: 4 }])
+
+    expect((await readFjouwerCard({ ...supporter, id: 99 }, now))?.lastRound).toEqual({ points: '+4' })
   })
 
   it('asks for a new choice when a player of an inherited four does not count', async () => {
@@ -277,7 +236,7 @@ describe('the card of Fjouwer', () => {
 
     const card = await readFjouwerCard(supporter, now)
 
-    expect(card?.mine?.lines).toContain('Veerman telt niet mee.')
+    expect(card?.lines).toContain('Veerman telt niet mee.')
     expect(card?.action.type).toBe('button')
   })
 
@@ -286,10 +245,7 @@ describe('the card of Fjouwer', () => {
 
     const card = await readFjouwerCard(supporter, now)
 
-    expect(card?.mine?.lines).toEqual([
-      'Jouw vier: Jansen, Veerman, Dijkstra, Vertrokken.',
-      'Vertrokken telt niet mee.',
-    ])
+    expect(card?.lines).toEqual(['Jouw vier: Jansen, Veerman, Dijkstra, Vertrokken.', 'Vertrokken telt niet mee.'])
     expect(card?.tag.tone).toBe('todo')
   })
 
@@ -302,15 +258,18 @@ describe('the card of Fjouwer', () => {
     expect(card?.tag.tone).toBe('open')
   })
 
-  it('is closed without a match to choose for, and keeps the points', async () => {
+  it('is closed without a match to choose for, and keeps the points of the last round', async () => {
     mocks.readOpenGame.mockResolvedValue(undefined)
     mocks.supporterFours.mockResolvedValue([{ match: { id: 7 }, ready: true, total: 1 }])
-    mocks.cachedStanding.mockResolvedValue({ counted: 1, places: new Map() })
 
     const card = await readFjouwerCard(supporter, now)
 
-    expect(card).toMatchObject({ action: { label: 'Naar Fjouwer' }, tag: { text: 'Gesloten' } })
-    expect(card?.mine?.figures).toEqual([{ figure: '1', label: 'punt', note: 'in je laatste wedstrijd' }])
+    expect(card).toMatchObject({
+      action: { label: 'Naar Fjouwer' },
+      lastRound: { points: '+1' },
+      lines: ['Er is nu geen wedstrijd om je vier voor te kiezen.'],
+      tag: { text: 'Gesloten' },
+    })
     expect(mocks.fjouwerState).not.toHaveBeenCalled()
   })
 
@@ -324,40 +283,25 @@ describe('the card of Fjouwer', () => {
 })
 
 describe('the card of the Fantest', () => {
-  it('shows the quiz of the month, the count and the top three of the year', async () => {
-    const card = await readFantestCard(undefined, now)
-
-    expect(card).toMatchObject({
-      action: { href: '/fans/fantest', label: 'Naar de Fantest', type: 'link' },
-      lines: ['De Fantest van november.', '12 fans deden mee.'],
-      ranking: { caption: 'Stand 2026' },
-      tag: { text: 'Open tot ma 30 nov 23:59' },
-    })
-    expect(headers(card)).toEqual(['Tjalle99', 'Pompebled', 'Blauwwit'])
-    expect(mocks.findEntry).not.toHaveBeenCalled()
-  })
-
-  it('leaves the other years out of the ranking, and has no table without scores', async () => {
-    mocks.monthScores.mockResolvedValue([{ month: 10, score: 9, screenName: 'Oud', supporterId: 1, year: 2025 }])
-
-    expect((await readFantestCard(undefined, now))?.ranking).toBeUndefined()
-  })
-
-  it('has a button for a supporter who has not taken part', async () => {
+  it('has a button for a supporter who has not taken part, and says what the quiz is', async () => {
     const card = await readFantestCard(supporter, now)
 
-    expect(card?.action).toEqual({ href: '/fans/fantest', label: 'Doe de Fantest', type: 'button' })
-    expect(marked(card)).toEqual(['Pompebled'])
+    expect(card).toMatchObject({
+      action: { href: '/fans/fantest', label: 'Doe de Fantest', type: 'button' },
+      lines: ['De Fantest van november: 10 vragen.'],
+      tag: { text: 'Nog te doen', tone: 'todo' },
+    })
+    expect(card).not.toHaveProperty('lastRound')
   })
 
-  it('shows the score of a supporter who took part', async () => {
+  it('shows the score of a supporter who took part, and is "Klaar"', async () => {
     mocks.findEntry.mockResolvedValue({ score: 7 })
 
     const card = await readFantestCard(supporter, now)
 
-    expect(card?.mine?.lines).toEqual(['Je score deze maand: 7 van 10.'])
+    expect(card?.lines).toEqual(['De Fantest van november: 10 vragen.', 'Je score deze maand: 7 van 10.'])
     expect(card?.action).toMatchObject({ label: 'Naar de Fantest', type: 'link' })
-    expect(card?.tag.tone).toBe('open')
+    expect(card?.tag).toEqual({ text: 'Klaar', tone: 'neutral' })
   })
 
   it('says that the quizzes of old can be played when none is open', async () => {
@@ -389,7 +333,7 @@ describe('a game that can not be read', () => {
 
     mocks.readOpenGame.mockRejectedValue(new Error('Failed query'))
 
-    expect(await read(undefined, now)).toBeUndefined()
+    expect(await read(supporter, now)).toBeUndefined()
     expect(log).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(game))
   })
 
@@ -398,7 +342,7 @@ describe('a game that can not be read', () => {
 
     mocks.loadMonthQuiz.mockRejectedValue(new Error('Failed query'))
 
-    expect(await readFantestCard(undefined, now)).toBeUndefined()
+    expect(await readFantestCard(supporter, now)).toBeUndefined()
     expect(log).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Fantest'))
   })
 })

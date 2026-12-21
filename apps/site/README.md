@@ -2136,21 +2136,21 @@ De stap maakt de rij vlak voor het bericht uitgaat en haalt hem weg als het vers
 ### De pagina Fans
 
 `/fans` (`app/fans/page.tsx`) is de start van het hoofdstuk (#1646).
-Een bezoeker krijgt bovenaan de kaart om in te loggen, en de pagina toont per spel een kaart (`GameStatusCard` uit het designsysteem), in de volgorde Prognose, Uitblinker, Fjouwer, Fantest.
-Vanaf 52 rem staat de pagina in twee gelijke kolommen, zoals Wedstrijden (#1948).
-De kop, de intro, de meldingen en de regel met je schermnaam staan over de hele breedte, en de links naar de spelregels en de privacy onder de kolommen.
+De pagina is om in één oogopslag te zien of je bij bent met alle spellen (#2271).
+Een bezoeker krijgt eerst de kaart om in te loggen, over de hele breedte, en daaronder per spel een rij: links de kaart van het spel en rechts de kaart "In cijfers" met de cijfers van het spel (`logged-out-games.tsx`, met de cijfers uit `src/fans/game-figures.ts`).
+Een fan die is ingelogd, krijgt één raster van even hoge statuskaarten (`GameStatusCard` uit het designsysteem), in de volgorde Prognose, Uitblinker, Fjouwer, Fantest.
+Elke kaart heeft rechtsboven een Tag met de stand van het spel, en zegt wat je moet doen of wat je deed.
+Prognose en Fjouwer zeggen er ook de punten van de vorige ronde bij.
+Er staat geen stand op de pagina.
+Vanaf 52 rem staat de pagina in twee gelijke kolommen, zoals Wedstrijden (#1948), en op een telefoon in één kolom, in dezelfde volgorde.
+De kop, de intro en de meldingen staan over de hele breedte, en de link naar wat we bewaren (Privacy) onder de kaarten.
 Elke kaart staat in een eigen cel van het raster, en de kaarten staan in rijen van twee, in hun volgorde.
 Bij een oneven aantal staat de laatste kaart links en blijft de rechterhelft van die rij leeg.
-De kaart om in te loggen staat in een eigen rij, links.
-Zo staan de spellen voor en na het inloggen op dezelfde plek.
-Op een telefoon staat alles in één kolom, in dezelfde volgorde, met overal dezelfde ruimte tussen de kaarten.
 Elk spel heeft een lezer die zegt wat er op zijn kaart staat: `read-game-cards.ts` en `uitblinker-card.ts`.
 Of de Prognose en Fjouwer open zijn, zegt `readOpenGame` (`src/fans/open-games.ts`), dezelfde regel als op de homepage en Wedstrijden.
-De Tag zegt "Open tot zaterdag 16:45" (met het moment waarop het spel sluit), "Nog te doen", "Gesloten" of "Nog niet open".
-Iedereen ziet de wedstrijd, het aantal fans (`src/fans/game-counts.ts`) en de bovenste drie van de stand van dit seizoen of jaar.
-Een fan die is ingelogd en mee mag doen, ziet ook wat van die fan is, en een knop zolang er iets te doen is.
-Een geblokkeerd account ziet wat een bezoeker ziet.
-Kan een spel niet gelezen worden, dan ontbreekt alleen die kaart, en het logboek zegt waarom.
+De Tag zegt "Open tot zaterdag 16:45" (met het moment waarop het spel sluit), "Nog te doen", "Klaar", "Gesloten" of "Nog niet open".
+Een geblokkeerd account krijgt geen knop en niets van zichzelf.
+Kan een spel niet gelezen worden, dan ontbreekt alleen die kaart (bij een bezoeker alleen de kaart "In cijfers"), en het logboek zegt waarom.
 De pagina komt nooit in een cache.
 
 ### Inloggen op een pagina van een spel

@@ -20,6 +20,12 @@ const { readFantestCard, readFjouwerCard, readPrognoseCard, readUitblinkerCard }
 vi.mock('./read-game-cards', () => ({ readFantestCard, readFjouwerCard, readPrognoseCard }))
 vi.mock('./uitblinker-card', () => ({ readUitblinkerCard }))
 vi.mock('#src/fans/require-supporter', () => ({ currentSupporter }))
+vi.mock('#src/fans/game-figures', () => ({
+  fourFigures: vi.fn(() => Promise.resolve({ season: 3 })),
+  predictionFigures: vi.fn(() => Promise.resolve({ archive: 17_119, season: 6 })),
+  quizFigures: vi.fn(() => Promise.resolve({ played: 2052, quizzes: 42 })),
+  ratingFigures: vi.fn(() => Promise.resolve({ archive: 53_331, season: 5 })),
+}))
 vi.mock('next/navigation', () => ({
   notFound: vi.fn(() => {
     throw new Error('NEXT_NOT_FOUND')
@@ -96,12 +102,14 @@ describe('FansPage, for a supporter who is logged in', () => {
 
   afterEach(() => currentSupporter.mockResolvedValue(undefined))
 
-  it('shows no card to log in, but the line with the screen name and the link to Mijn account', async () => {
+  it('shows no card to log in, and no line with the screen name or the link to Mijn account', async () => {
     currentSupporter.mockResolvedValue(supporter('Tjalle99'))
     const html = await render()
 
     expect(html).not.toContain('Log in om mee te doen.')
-    expect(html).toContain('Je bent ingelogd als Tjalle99. <a href="/fans/mijn-account">Mijn account</a>')
+    expect(html).not.toContain('Je bent ingelogd als')
+    expect(html).not.toContain('Tjalle99')
+    expect(html).not.toContain('href="/fans/mijn-account"')
     expect(html.match(/<h1/g)).toHaveLength(1)
   })
 
@@ -111,25 +119,23 @@ describe('FansPage, for a supporter who is logged in', () => {
     expect(await render()).not.toContain('Welkom,')
   })
 
-  it('puts the line under the notices and above the cards', async () => {
+  it('puts the notice above the cards', async () => {
     currentSupporter.mockResolvedValue(supporter('Tjalle99'))
     const html = await render({ uitgelogd: '1' })
 
-    expect(html.indexOf('Je bent uitgelogd.')).toBeLessThan(html.indexOf('Je bent ingelogd als'))
-    expect(html.indexOf('Je bent ingelogd als')).toBeLessThan(html.indexOf('grid-area:card-0'))
+    expect(html.indexOf('Je bent uitgelogd.')).toBeLessThan(html.indexOf('grid-area:prognose'))
   })
 
-  it('shows a blocked account no card either', async () => {
+  it('shows a blocked account no card to log in either', async () => {
     currentSupporter.mockResolvedValue(supporter('Tjalle99', true))
     const html = await render()
 
     expect(html).not.toContain('Log in om mee te doen.')
-    expect(html).toContain('Je bent ingelogd als Tjalle99.')
   })
 
   it('never puts the screen name into the page as HTML', async () => {
-    currentSupporter.mockResolvedValue(supporter('<b>x</b>'))
-    const html = await render()
+    currentSupporter.mockResolvedValue({ ...supporter('<b>x</b>'), createdAt: new Date() })
+    const html = await render({ welkom: '1' })
 
     expect(html).not.toContain('<b>x</b>')
     expect(html).toContain('&lt;b&gt;x&lt;/b&gt;')
@@ -148,7 +154,7 @@ describe('FansPage, after confirming a new account', () => {
     const html = await render({ welkom: '1' })
 
     expect(html).toContain(welcome)
-    expect(html.indexOf(welcome)).toBeLessThan(html.indexOf('grid-area:card-0'))
+    expect(html.indexOf(welcome)).toBeLessThan(html.indexOf('grid-area:prognose'))
     expect(html).not.toContain('Log in om mee te doen.')
   })
 
@@ -178,7 +184,7 @@ async function render(searchParams: Record<string, string> = {}) {
   return renderToStaticMarkup(await FansPage({ searchParams: Promise.resolve(searchParams) }))
 }
 
-describe('FansPage, the cards of the games', () => {
+describe('FansPage, for a visitor who is not logged in', () => {
   afterEach(() => {
     vi.resetAllMocks()
     currentSupporter.mockResolvedValue(undefined)
@@ -186,65 +192,120 @@ describe('FansPage, the cards of the games', () => {
 
   const headings = (html: string) => [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(([, text]) => text)
 
-  it('shows the intro, the card to log in first and a card for each game in order, in two columns', async () => {
+  it('shows the intro, the card to log in first, and for each game the card and the card "In cijfers"', async () => {
     const html = await render()
 
     expect(html).toContain(
       'Voorspel de uitslag, geef de spelers een cijfer, kies de vier die jij opstelt en doe de Fantest.',
     )
-    expect(headings(html)).toEqual(['Inloggen', 'Prognose', 'Uitblinker', 'Fjouwer', 'Fantest'])
-    expect(html).not.toContain('hf-card-columns')
+    expect(headings(html)).toEqual([
+      'Inloggen',
+      'Prognose',
+      'In cijfers',
+      'Uitblinker',
+      'In cijfers',
+      'Fjouwer',
+      'In cijfers',
+      'Fantest',
+      'In cijfers',
+    ])
     expect(html).toContain('Log in om mee te doen. We mailen je een link en een code. Je hebt geen wachtwoord nodig.')
     expect(html).toMatch(/name="terug"[^>]*value="\/fans"/)
-    expect(html).not.toContain('action="/fans/inloggen"')
-    expect(html).not.toContain('href="/fans/spelregels"')
     expect(html).toContain('<a href="/privacy#account">Wat we bewaren als je een account hebt</a>')
   })
 
-  it('leaves out only the card of a game that could not be read', async () => {
-    readFjouwerCard.mockResolvedValue(undefined)
+  it('shows the figures as they are, with a point between the thousands', async () => {
+    const text = (await render()).replaceAll(/<[^>]*>/g, ' ').replaceAll(/\s+/g, ' ')
 
-    expect(headings(await render())).toEqual(['Inloggen', 'Prognose', 'Uitblinker', 'Fantest'])
+    expect(text).toContain('6 fans voorspelden dit seizoen')
+    expect(text).toContain('17.119 voorspellingen in het archief van de Fansite, 2001 tot 2007')
+    expect(text).toContain('53.331 cijfers in het archief van de Fansite, 2001 tot 2007')
+    expect(text).toContain('Nieuw dit seizoen: de eerste stand is van jou en de anderen')
+    expect(text).toContain('42 Fantesten in het archief van de Fansite, 2001 tot 2005')
+    expect(text).toContain('2.052 keer gespeeld, toen')
   })
 
-  it('shows a supporter the line in place of the card to log in, and gives the session to the readers', async () => {
-    const supporter = { createdAt: new Date('2026-01-01'), disabledAt: null, id: 5, screenName: 'Tjalle99' }
+  it('does not read the cards of the games, which are for a supporter', async () => {
+    await render()
 
-    currentSupporter.mockResolvedValue(supporter)
+    for (const read of [readPrognoseCard, readUitblinkerCard, readFjouwerCard, readFantestCard]) {
+      expect(read).not.toHaveBeenCalled()
+    }
+  })
 
+  it('puts the card to log in on a row of its own and a game with its figures on each next row', async () => {
+    expect(rows(await render())).toEqual([
+      ['Inloggen', 'Inloggen'],
+      ['Prognose', 'In cijfers'],
+      ['Uitblinker', 'In cijfers'],
+      ['Fjouwer', 'In cijfers'],
+      ['Fantest', 'In cijfers'],
+    ])
+  })
+
+  it('has the cards of the games, then the figures, in the same order on a phone', async () => {
+    expect(areasOf(await render(), 'narrow')).toEqual([
+      ['head'],
+      ['login'],
+      ['prognose'],
+      ['prognose-cijfers'],
+      ['uitblinker'],
+      ['uitblinker-cijfers'],
+      ['fjouwer'],
+      ['fjouwer-cijfers'],
+      ['fantest'],
+      ['fantest-cijfers'],
+      ['links'],
+    ])
+  })
+
+  it('lets a game stand alone on the left when its figures can not be read', async () => {
+    const { fourFigures } = await import('#src/fans/game-figures')
+
+    vi.mocked(fourFigures).mockRejectedValueOnce(new Error('no database'))
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    expect(rows(await render())[3]).toEqual(['Fjouwer', null])
+  })
+})
+
+describe('FansPage, the cards of a supporter', () => {
+  const supporter = { createdAt: new Date('2026-01-01'), disabledAt: null, id: 5, screenName: 'Tjalle99' }
+  const headings = (html: string) => [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(([, text]) => text)
+
+  beforeEach(() => currentSupporter.mockResolvedValue(supporter))
+
+  afterEach(() => {
+    vi.resetAllMocks()
+    currentSupporter.mockResolvedValue(undefined)
+  })
+
+  it('shows a card for each game in the order of the bar, and gives the session to the readers', async () => {
     const html = await render()
 
-    expect(html).toContain('Je bent ingelogd als Tjalle99.')
-    expect(html).not.toContain('name="e-mail"')
     expect(headings(html)).toEqual(['Prognose', 'Uitblinker', 'Fjouwer', 'Fantest'])
+    expect(html).not.toContain('In cijfers')
+    expect(html).not.toContain('name="e-mail"')
 
     for (const read of [readPrognoseCard, readUitblinkerCard, readFjouwerCard, readFantestCard]) {
       expect(read).toHaveBeenCalledWith(supporter)
     }
   })
 
-  it('puts the cards of a supporter in rows of two, in their order', async () => {
-    currentSupporter.mockResolvedValue({ createdAt: new Date('2026-01-01'), screenName: 'Tjalle99' })
+  it('puts the cards in rows of two, in their order, and as high as the highest of the row', async () => {
+    const html = await render()
 
-    expect(rows(await render())).toEqual([
+    expect(rows(html)).toEqual([
       ['Prognose', 'Uitblinker'],
       ['Fjouwer', 'Fantest'],
     ])
+    expect(html.match(/hf-game-status-card/g)).toHaveLength(4)
   })
 
-  it('gives the card to log in a row of its own, so the games stand where they stand for a supporter', async () => {
-    expect(rows(await render())).toEqual([
-      ['Inloggen', null],
-      ['Prognose', 'Uitblinker'],
-      ['Fjouwer', 'Fantest'],
-    ])
-  })
-
-  it('leaves the right half of an odd last row of games empty, under the card to log in', async () => {
+  it('leaves the right half of an odd last row empty, and no card of a game that could not be read', async () => {
     readFjouwerCard.mockResolvedValue(undefined)
 
     expect(rows(await render())).toEqual([
-      ['Inloggen', null],
       ['Prognose', 'Uitblinker'],
       ['Fantest', null],
     ])
@@ -252,7 +313,7 @@ describe('FansPage, the cards of the games', () => {
 
   it('has the heading on top, a cell for each card and the links under them, in that order', async () => {
     const html = await render()
-    const order = ['head', 'card-0', 'card-1', 'card-2', 'card-3', 'card-4', 'links'].map((area) =>
+    const order = ['head', 'prognose', 'uitblinker', 'fjouwer', 'fantest', 'links'].map((area) =>
       html.indexOf(`grid-area:${area}"`),
     )
 
@@ -261,14 +322,12 @@ describe('FansPage, the cards of the games', () => {
     // On a phone the same order, in one column.
     expect(areasOf(html, 'narrow')).toEqual([
       ['head'],
-      ['card-0'],
-      ['card-1'],
-      ['card-2'],
-      ['card-3'],
-      ['card-4'],
+      ['prognose'],
+      ['uitblinker'],
+      ['fjouwer'],
+      ['fantest'],
       ['links'],
     ])
-    expect(html.indexOf('Wat we bewaren als je een account hebt')).toBeGreaterThan(order[6] ?? 0)
     // Each card stands in a cell of the grid itself: no column around it and no new landmarks.
     expect(html).not.toContain('hf-page-section')
     expect(html).not.toContain('hf-card-columns')

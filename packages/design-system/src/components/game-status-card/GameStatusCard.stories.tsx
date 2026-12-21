@@ -1,67 +1,40 @@
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
-import { DataTable } from '../data-table/DataTable'
-import { KeyFigures } from '../key-figures/KeyFigures'
-import { Match } from '../match/Match'
-import { tableColumns, tableLegend } from '../table-columns'
+import { Strong } from '../strong/Strong'
 import { Text } from '../text/Text'
-import { Winner } from '../winner/Winner'
 import { GameStatusCard } from './GameStatusCard'
-
-const match = (
-  <Match
-    competition="Eredivisie"
-    dateTime="2026-11-28T15:45:00Z"
-    home
-    opponent="FC Twente"
-    round="Speelronde 14"
-    status="scheduled"
-    time="za 28 nov 16:45"
-  />
-)
-
-const standing = (
-  <DataTable
-    caption="Stand 2026/27"
-    columns={['Fan', { ...tableColumns.points, key: true }]}
-    legend={tableLegend([tableColumns.points])}
-    rows={[
-      { cells: [212], header: 'Tjalle99', position: 1 },
-      { aside: 'Jij', cells: [198], header: 'Pompebled', highlight: true, position: 2 },
-      { cells: [190], header: 'Blauwwit_Sjoerd', position: 3 },
-    ]}
-    sortable={false}
-  />
-)
 
 const meta = preview.meta({
   args: {
-    action: { href: '/fans/prognose', label: 'Naar de Prognose', type: 'link' as const },
+    action: { href: '/fans/prognose', label: 'Voorspel', type: 'button' as const },
     children: (
       <>
-        {match}
-        <Text>48 fans voorspelden al.</Text>
-        {standing}
+        <Text>
+          <Strong>sc Heerenveen – FC Twente</Strong>
+        </Text>
+        <Text appearance="meta">Kan tot zaterdag 16:45.</Text>
       </>
     ),
     game: 'prognose' as const,
     heading: 'Prognose',
-    tag: { text: 'Open tot zaterdag 16:45', tone: 'open' as const },
+    lastRound: { place: '3e in de stand', points: '+25' },
+    tag: { text: 'Nog te doen', tone: 'todo' as const },
   },
   argTypes: {
     action: { description: 'De knop voor wat nog te doen is, of de link naar de pagina van het spel.' },
-    children: { control: false, description: 'Wat er speelt, en wat van de fan is.' },
+    children: { control: false, description: 'Wat er te doen is, of wat de fan deed.' },
     game: { description: 'Het spel, dat de kaart zijn watermerk geeft.' },
     heading: { description: 'De naam van het spel.' },
-    tag: { description: 'Hoe het spel staat, in woorden.' },
+    lastRound: { description: 'De punten van de vorige ronde en de plek in de stand.' },
+    tag: { description: 'Hoe het spel staat, in woorden, rechtsboven.' },
   },
   component: GameStatusCard,
   parameters: {
     docs: {
       description: {
         component:
-          'De kaart van een spel op de pagina Fans: de naam, hoe het spel staat, wat er speelt en de weg naar het spel.',
+          'De kaart van een spel op de pagina Fans. Voor wie is ingelogd zegt hij hoe het spel staat, wat je moet doen of wat je deed, en wat de vorige ronde opleverde. Voor een bezoeker is het een kaart zonder Tag die zegt wat het spel is. De kaarten van een rij zijn even hoog.',
       },
       page: ControlsDocsPage,
     },
@@ -70,52 +43,32 @@ const meta = preview.meta({
   title: 'Componenten/Weergave/GameStatusCard',
 })
 
-export const Default = meta.story({ name: 'Open' })
+export const Default = meta.story({ name: 'Nog te doen' })
 
-export const ToDo = meta.story({
+export const Open = meta.story({
   args: {
-    action: { href: '/fans/fjouwer', label: 'Kies je vier', type: 'button' as const },
-    children: (
-      <>
-        {match}
-        <Text>87 fans kozen hun vier.</Text>
-        <KeyFigures
-          figures={[
-            { figure: '14', label: 'punten', note: 'in de laatste wedstrijd' },
-            { figure: '2e', label: 'plek', note: 'van 87' },
-          ]}
-        />
-      </>
-    ),
+    action: { href: '/fans/fjouwer', label: 'Wijzig je vier', type: 'link' as const },
+    children: <Text>Jouw vier: Wiersma, Dijkstra, Van der Velde, Oyen.</Text>,
     game: 'fjouwer' as const,
     heading: 'Fjouwer',
-    tag: { text: 'Nog te doen', tone: 'todo' as const },
+    lastRound: { place: '2e in de stand', points: '+40' },
+    tag: { text: 'Open tot zaterdag 16:45', tone: 'open' as const },
   },
-  name: 'Nog te doen',
+  name: 'Open, al gedaan',
 })
 
-export const Rated = meta.story({
+export const Done = meta.story({
   args: {
-    action: { href: '/fans/uitblinker', label: 'Naar de Uitblinker', type: 'link' as const },
-    children: (
-      <>
-        <Winner
-          average="7,8"
-          label="Uitblinker vorige wedstrijd"
-          line="Thuis tegen Sparta Rotterdam, 3–1"
-          name="Dylan Vente"
-        />
-        <Text appearance="meta">31 fans gaven cijfers.</Text>
-      </>
-    ),
+    action: { href: '/fans/uitblinker', label: 'Wijzig je cijfers tot donderdag 20:00', type: 'link' as const },
+    children: <Text>Je gaf 15 cijfers. Je hoogste: Dylan Vente 8½.</Text>,
     game: 'uitblinker' as const,
     heading: 'Uitblinker',
-    tag: { text: 'Gesloten', tone: 'closed' as const },
+    tag: { text: 'Klaar', tone: 'neutral' as const },
   },
-  name: 'Gesloten met uitblinker',
+  name: 'Klaar',
 })
 
-export const Quiz = meta.story({
+export const Closed = meta.story({
   args: {
     action: { href: '/fans/fantest', label: 'Naar de Fantest', type: 'link' as const },
     children: <Text>Er is nu geen Fantest. De quizzen van toen kun je naspelen.</Text>,
@@ -123,5 +76,15 @@ export const Quiz = meta.story({
     heading: 'Fantest',
     tag: { text: 'Gesloten', tone: 'closed' as const },
   },
-  name: 'Geen quiz open',
+  name: 'Gesloten',
+})
+
+export const Visitor = meta.story({
+  args: {
+    action: { href: '/fans/prognose', label: 'Naar de Prognose', type: 'link' as const },
+    children: <Text>Voorspel de rust- en eindstand van de volgende wedstrijd.</Text>,
+    game: 'prognose' as const,
+    heading: 'Prognose',
+  },
+  name: 'Bezoeker zonder login',
 })

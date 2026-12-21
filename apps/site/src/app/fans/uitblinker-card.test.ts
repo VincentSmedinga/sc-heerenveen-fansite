@@ -2,21 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { RatingMatch, RatingPlayer, RatingWindow } from '#src/fans/rating'
 
-import { readUitblinkerCard, uitblinkerCardState } from './uitblinker-card'
+import { highestOf, readUitblinkerCard, uitblinkerCardState } from './uitblinker-card'
 
-const { findOwnRatings, findRatingWindow, latestResult, loadRunningRatings } = vi.hoisted(() => ({
+const { findOwnRatings, findRatingWindow } = vi.hoisted(() => ({
   findOwnRatings: vi.fn(),
   findRatingWindow: vi.fn(),
-  latestResult: vi.fn(),
-  loadRunningRatings: vi.fn(),
 }))
 
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
-vi.mock('#src/fans/match-ratings', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  latestResult,
-  loadRunningRatings,
-}))
 vi.mock('#src/fans/rating', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   findOwnRatings,
@@ -67,21 +60,28 @@ describe('the state of the card of the Uitblinker on Fans', () => {
     expect(state.action).toEqual({ href: '/fans/uitblinker', label: 'Cijfers geven', type: 'button' })
   })
 
-  it('counts the head coach as one more to rate, and is green only when he has a grade too', () => {
+  it('counts the head coach as one more to rate, and is "Klaar" only when he has a grade too', () => {
     const withCoach = { ...open, coach: { name: 'Robin Veldman', staffId: 1 } }
 
     expect(uitblinkerCardState(withCoach, { createdAt: before, grades: 0 }).lines[0]).toBe(
       'Geef 14 spelers en de trainer een cijfer. Kan tot donderdag 26 november om 20:00.',
     )
     expect(uitblinkerCardState(withCoach, { createdAt: before, grades: 14 }).tag.tone).toBe('todo')
-    expect(uitblinkerCardState(withCoach, { createdAt: before, grades: 15 }).tag.tone).toBe('open')
+    expect(uitblinkerCardState(withCoach, { createdAt: before, grades: 15 }).tag.tone).toBe('neutral')
   })
 
-  it('is green, with the button still there, for a supporter who graded every player', () => {
-    const state = uitblinkerCardState(open, { createdAt: before, grades: 14 })
+  it('is "Klaar" for a supporter who graded every player, with what they gave and a link to change it', () => {
+    const state = uitblinkerCardState(
+      open,
+      { createdAt: before, grades: 14, highest: { grade: 8.5, name: 'Dylan Vente' } },
+      now,
+    )
 
-    expect(state.tag.tone).toBe('open')
-    expect(state.action.type).toBe('button')
+    expect(state).toEqual({
+      action: { href: '/fans/uitblinker', label: 'Wijzig je cijfers tot donderdag 20:00', type: 'link' },
+      lines: ['Je gaf 14 cijfers. Je hoogste: Dylan Vente 8½.'],
+      tag: { text: 'Klaar', tone: 'neutral' },
+    })
   })
 
   it('has no button and no "Nog te doen" for an account that is made after the match began', () => {
@@ -103,21 +103,38 @@ describe('the state of the card of the Uitblinker on Fans', () => {
   })
 })
 
+describe('the highest grade of a supporter', () => {
+  const named = [
+    { appearanceId: 1, name: 'Dylan Vente' },
+    { appearanceId: 2, name: 'Sven van Beek' },
+    { appearanceId: 3, name: 'Luka Beek' },
+  ]
+
+  it('is the player with the highest grade, the first of two who share it', () => {
+    expect(
+      highestOf(
+        named,
+        new Map([
+          [1, 7],
+          [2, 8.5],
+          [3, 8.5],
+        ]),
+      ),
+    ).toEqual({ grade: 8.5, name: 'Sven van Beek' })
+  })
+
+  it('leaves out a grade for someone who is not on the list, and is empty without grades', () => {
+    expect(highestOf(named, new Map([[9, 10]]))).toBeUndefined()
+    expect(highestOf(named, new Map())).toBeUndefined()
+  })
+})
+
 describe('reading the card of the Uitblinker for Fans', () => {
-  const latest = {
-    match: { goalsAgainst: 1, goalsFor: 3, home: true, id: 1, opponent: 'Sparta Rotterdam' },
-    ratings: {
-      players: [],
-      supporters: 31,
-      winner: { appearanceId: null, average: 7.8, count: 31, name: 'Dylan Vente', playerId: 1 },
-    },
-  }
+  const named = open.players.map((player, index) => ({ ...player, name: `Speler ${index + 1}` }))
 
   beforeEach(() => {
-    findRatingWindow.mockResolvedValue(open)
+    findRatingWindow.mockResolvedValue({ ...open, players: named })
     findOwnRatings.mockResolvedValue(new Map())
-    latestResult.mockResolvedValue(latest)
-    loadRunningRatings.mockResolvedValue([{ count: 12 }, { count: 9 }])
   })
 
   afterEach(() => {
@@ -125,45 +142,24 @@ describe('reading the card of the Uitblinker for Fans', () => {
     vi.resetAllMocks()
   })
 
-  it('shows the match and how many fans gave grades while the window is open', async () => {
-    const card = await readUitblinkerCard(undefined, now)
+  it('asks a supporter who has not graded for the grades, with the button', async () => {
+    const card = await readUitblinkerCard(supporter, now)
 
-    expect(card?.match).toMatchObject({ goalsFor: 3, opponent: 'Sparta Rotterdam', status: 'played' })
-    expect(card?.lines).toContain('12 fans gaven al cijfers.')
+    expect(card).toMatchObject({
+      action: { label: 'Cijfers geven', type: 'button' },
+      game: 'uitblinker',
+      heading: 'Uitblinker',
+      tag: { tone: 'todo' },
+    })
   })
 
-  it('has no match and no count while the window is closed', async () => {
-    findRatingWindow.mockResolvedValue({ ...open, state: 'closed' })
+  it('says what a supporter who graded everybody gave, and their highest', async () => {
+    findOwnRatings.mockResolvedValue(new Map(named.map(({ appearanceId }) => [appearanceId, 6])).set(3, 8))
 
-    const card = await readUitblinkerCard(undefined, now)
+    const card = await readUitblinkerCard(supporter, now)
 
-    expect(card?.match).toBeUndefined()
-    expect(card?.lines).toHaveLength(1)
-    expect(loadRunningRatings).not.toHaveBeenCalled()
-  })
-
-  it('has no line of the count for nobody', async () => {
-    loadRunningRatings.mockResolvedValue([])
-
-    expect((await readUitblinkerCard(undefined, now))?.lines).toHaveLength(1)
-  })
-
-  it('adds the Uitblinker of the last match with a result, the same for a visitor and a supporter', async () => {
-    const expected = {
-      count: '31 fans gaven cijfers over de vorige wedstrijd.',
-      star: { average: '7,8', line: 'Thuis tegen Sparta Rotterdam, 3–1', name: 'Dylan Vente' },
-    }
-
-    expect((await readUitblinkerCard(undefined, now))?.winner).toEqual(expected)
-    expect((await readUitblinkerCard(supporter, now))?.winner).toEqual(expected)
-  })
-
-  it('says of one fan too that the grades were about the last match', async () => {
-    latestResult.mockResolvedValue({ ...latest, ratings: { players: [], supporters: 1 } })
-
-    expect((await readUitblinkerCard(undefined, now))?.winner?.count).toBe(
-      '1 fan gaf cijfers over de vorige wedstrijd.',
-    )
+    expect(card?.lines).toEqual(['Je gaf 14 cijfers. Je hoogste: Speler 3 8.'])
+    expect(card?.tag.text).toBe('Klaar')
   })
 
   it('asks nothing of its own for a blocked account, which gets no button', async () => {
@@ -173,26 +169,12 @@ describe('reading the card of the Uitblinker for Fans', () => {
     expect(findOwnRatings).not.toHaveBeenCalled()
   })
 
-  it('has no result, and so no star, while no window has closed', async () => {
-    latestResult.mockResolvedValue(undefined)
-
-    expect((await readUitblinkerCard(undefined, now))?.winner).toBeUndefined()
-  })
-
-  it('has the number but no star when nobody had five grades', async () => {
-    latestResult.mockResolvedValue({ ...latest, ratings: { players: [], supporters: 3 } })
-
-    expect((await readUitblinkerCard(undefined, now))?.winner).toEqual({
-      count: '3 fans gaven cijfers over de vorige wedstrijd.',
-    })
-  })
-
   it('leaves the card out and logs when the reading fails', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
-    latestResult.mockRejectedValue(new Error('database down'))
+    findRatingWindow.mockRejectedValue(new Error('database down'))
 
-    expect(await readUitblinkerCard(undefined, now)).toBeUndefined()
+    expect(await readUitblinkerCard(supporter, now)).toBeUndefined()
     expect(log).toHaveBeenCalledOnce()
   })
 })

@@ -1,0 +1,24 @@
+/*
+ * The card of a game on the page Fans: the name and, at the top right, the tag that says how the
+ * game stands. A card fills the cell of the grid, so the cards of a row are as high as the
+ * highest one.
+ */
+
+@layer hf.components {
+  .hf-game-status-card {
+    block-size: 100%;
+  }
+
+  .hf-game-status-head {
+    align-items: flex-start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hf-space-s) var(--hf-space-m);
+    justify-content: space-between;
+  }
+
+  /* The tag stays at the end of the row; the heading has no space of its own to push it down. */
+  .hf-game-status-head > :is(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+  }
+}

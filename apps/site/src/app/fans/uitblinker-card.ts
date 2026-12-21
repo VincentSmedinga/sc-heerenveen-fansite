@@ -1,35 +1,43 @@
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
-import { latestResult, loadRunningRatings, resultLine, supportersIn } from '#src/fans/match-ratings'
+import { kickoffText } from '#src/fans/prediction'
 import {
   closingText,
   findOwnCoachRating,
   findOwnRatings,
   findRatingWindow,
-  type RatingMatch,
+  ownGradeText,
   ratingPath,
+  type RatingPlayer,
   type RatingWindow,
 } from '#src/fans/rating'
-import { matchMoment } from '#src/match-format'
-import { gradeText, supportersText } from '#src/MatchRatingsCard'
 
-import {
-  type CardSupporter,
-  closedTag,
-  countLines,
-  type GameCardData,
-  openTag,
-  playerOf,
-  todoTag,
-} from './game-card-data'
+import { type CardSupporter, closedTag, doneTag, type GameCardData, openTag, playerOf, todoTag } from './game-card-data'
 
-// The card of the game Uitblinker on the page Fans (issues 1470 and 1646): how the game stands,
-// the match and the number of fans who gave grades while the window is open, the Uitblinker of
-// the last match with a result (issue 1472), and for a supporter who takes part the button that
-// goes to the form.
+// The card of the game Uitblinker on the page Fans (issues 1470, 1646 and 2271): how the game
+// stands, and for a supporter who takes part either the button that goes to the form or what
+// they graded.
 
 /** What the window and the supporter make of the card, without the figures. */
 export type UitblinkerState = Pick<GameCardData, 'action' | 'lines' | 'tag'>
+
+/** The grade the supporter gave highest of the players of the match, and who got it. */
+export function highestOf(
+  players: readonly Pick<RatingPlayer, 'appearanceId' | 'name'>[],
+  grades: ReadonlyMap<number, number>,
+) {
+  let highest: undefined | { grade: number; name: string }
+
+  for (const { appearanceId, name } of players) {
+    const grade = grades.get(appearanceId)
+
+    if (grade !== undefined && (highest === undefined || grade > highest.grade)) {
+      highest = { grade, name }
+    }
+  }
+
+  return highest
+}
 
 /**
  * Reads what the card needs: the window, and how many grades the supporter gave. A failure is
@@ -43,43 +51,21 @@ export async function readUitblinkerCard(
     const { db } = getDatabase()
     const player = playerOf(supporter)
     const window = await findRatingWindow(db, now)
-    const grades =
-      player === undefined || window.state !== 'open'
-        ? 0
-        : (await findOwnRatings(db, player.id, window.match.id)).size +
-          (window.coach !== null && (await findOwnCoachRating(db, player.id, window.match.id)) !== undefined ? 1 : 0)
+    const own =
+      player === undefined || window.state !== 'open' ? undefined : await findOwnRatings(db, player.id, window.match.id)
+    const coach =
+      player === undefined || window.state !== 'open' || window.coach === null
+        ? undefined
+        : await findOwnCoachRating(db, player.id, window.match.id)
+    const grades = (own?.size ?? 0) + (coach === undefined ? 0 : 1)
+    const highest = own === undefined || window.state !== 'open' ? undefined : highestOf(window.players, own)
     const state = uitblinkerCardState(
       window,
-      player === undefined ? undefined : { createdAt: player.createdAt, grades },
+      player === undefined ? undefined : { createdAt: player.createdAt, grades, highest },
       now,
     )
-    const running = window.state === 'open' ? supportersIn(await loadRunningRatings(db, window.match.id)) : 0
-    const latest = await latestResult()
-    const match = window.state === 'open' ? ratedMatch(window.match, now) : undefined
 
-    return {
-      ...state,
-      game: 'uitblinker',
-      lines: [...state.lines, ...countLines(running, 'gaf al cijfers', 'gaven al cijfers')],
-      ...(match === undefined ? {} : { match }),
-      heading: 'Uitblinker',
-      ...(latest === undefined
-        ? {}
-        : {
-            winner: {
-              count: `${supportersText(latest.ratings.supporters)} over de vorige wedstrijd.`,
-              ...(latest.ratings.winner === undefined
-                ? {}
-                : {
-                    star: {
-                      average: gradeText(latest.ratings.winner.average),
-                      line: resultLine(latest.match),
-                      name: latest.ratings.winner.name,
-                    },
-                  }),
-            },
-          }),
-    }
+    return { ...state, game: 'uitblinker', heading: 'Uitblinker' }
   } catch (error) {
     console.error(`Could not read the game Uitblinker for the page Fans: ${reasonOf(error)}`)
 
@@ -89,13 +75,13 @@ export async function readUitblinkerCard(
 
 /**
  * Works out what the card says from the window and from what the supporter did. `supporter`
- * is empty for a visitor who is not logged in, and for a blocked account. An account that was
- * made after the match began does not take part in it, so it gets no button and no "Nog te
- * doen".
+ * is empty for a blocked account. An account that was made after the match began does not take
+ * part in it, so it gets no button and no "Nog te doen". A supporter who graded everybody is
+ * "Klaar" and can still change the grades until the window closes.
  */
 export function uitblinkerCardState(
   window: RatingWindow,
-  supporter?: { createdAt: Date; grades: number },
+  supporter?: { createdAt: Date; grades: number; highest?: undefined | { grade: number; name: string } },
   now = new Date(),
 ): UitblinkerState {
   const link = (label: string) => ({ href: ratingPath, label, type: 'link' }) as const
@@ -133,30 +119,21 @@ export function uitblinkerCardState(
     }
   }
 
+  if (supporter.grades >= toRate) {
+    return {
+      action: link(`Wijzig je cijfers tot ${kickoffText(window.closesAt, now)}`),
+      lines: [
+        `Je gaf ${supporter.grades} cijfers.${supporter.highest === undefined ? '' : ` Je hoogste: ${supporter.highest.name} ${ownGradeText(supporter.highest.grade)}.`}`,
+      ],
+      tag: doneTag,
+    }
+  }
+
   return {
     action: { href: ratingPath, label: 'Cijfers geven', type: 'button' },
     lines: [
       `Geef ${players} spelers${window.coach === null ? '' : ' en de trainer'} een cijfer. Kan tot ${closingText(window.closesAt)}.`,
     ],
-    tag: supporter.grades >= toRate ? openTag(window.closesAt, now) : todoTag,
-  }
-}
-
-/** The match that can be rated, with its result, as the design system shows it. */
-function ratedMatch(match: RatingMatch, now: Date): GameCardData['match'] {
-  if (match.goalsFor === null || match.goalsAgainst === null) {
-    return undefined
-  }
-
-  return {
-    competition: match.competition,
-    ...matchMoment(match, now),
-    extraTime: match.extraTime,
-    goalsAgainst: match.goalsAgainst,
-    goalsFor: match.goalsFor,
-    home: match.home,
-    opponent: match.opponent,
-    round: match.round,
-    status: 'played',
+    tag: todoTag,
   }
 }
