@@ -7,11 +7,11 @@ describe('GameHeading', () => {
   it('is a heading of the level asked with the id for the card, and the small text next to it', () => {
     render(
       <GameHeading id="kop" level={2} meta="Van de fans">
-        Prognose
+        Foarsizzing
       </GameHeading>,
     )
 
-    const heading = screen.getByRole('heading', { level: 2, name: 'Prognose' })
+    const heading = screen.getByRole('heading', { level: 2, name: 'Foarsizzing' })
 
     expect(heading.id).toBe('kop')
     expect(screen.getByText('Van de fans')).toBeTruthy()

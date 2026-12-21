@@ -460,11 +460,11 @@ describe('hrefOf', () => {
 
 describe('Fans in the menu', () => {
   const games = [
-    ['/fans/prognose', 'Prognose'],
-    ['/fans/uitblinker', 'Uitblinker'],
+    ['/fans/foarsizzing', 'Foarsizzing'],
+    ['/fans/utblinker', 'Útblinker'],
     ['/fans/fjouwer', 'Fjouwer'],
-    ['/fans/fantest', 'Fantest'],
-    ['/fans/tribune', 'Tribune'],
+    ['/fans/fankwis', 'Fankwis'],
+    ['/fans/fan-e-tribune', 'Fan ’e tribune'],
   ]
 
   it('puts Fans between Spelers and Forum', () => {
@@ -490,21 +490,24 @@ describe('Fans in the menu', () => {
     expect(barLinks(render('/fans/aanmelden-nu'))).toEqual(games)
   })
 
-  it('has no bar on the forms of the stories, and a bar on Van de tribune and its rules (#2275)', () => {
-    for (const path of ['/fans/tribune/wedstrijden/2026-27/een-wedstrijd', '/fans/tribune/spelers/een-speler']) {
+  it('has no bar on the forms of the stories, and a bar on Fan ’e tribune and its rules (#2275)', () => {
+    for (const path of [
+      '/fans/fan-e-tribune/wedstrijden/2026-27/een-wedstrijd',
+      '/fans/fan-e-tribune/spelers/een-speler',
+    ]) {
       expect(barLinks(render(path))).toEqual([])
     }
 
-    for (const path of ['/fans/tribune', '/fans/tribune/spelregels']) {
+    for (const path of ['/fans/fan-e-tribune', '/fans/fan-e-tribune/spelregels']) {
       expect(barLinks(render(path))).toEqual(games)
-      expect(currentLinks(render(path))).toEqual(['Tribune'])
+      expect(currentLinks(render(path))).toEqual(['Fan ’e tribune'])
     }
   })
 
   it('has a bar with the games, without the page Fans itself, and marks the game', () => {
     expect(barLinks(render('/fans'))).toEqual(games)
     expect(currentLinks(render('/fans'))).toEqual(['Fans'])
-    expect(currentLinks(render('/fans/prognose'))).toEqual(['Prognose'])
+    expect(currentLinks(render('/fans/foarsizzing'))).toEqual(['Foarsizzing'])
     expect(currentOf('/fans/aanmelden')).toEqual({ item: '/fans' })
   })
 })

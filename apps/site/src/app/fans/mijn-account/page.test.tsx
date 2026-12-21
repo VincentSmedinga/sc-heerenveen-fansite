@@ -218,8 +218,8 @@ describe('Mijn account, with the cards of #1454', () => {
   it('has a row for each game, which says when nothing was played', async () => {
     const html = await render()
 
-    expect(html).toMatch(/<dt class="hf-meta">Prognose<\/dt><dd><p>Nog niets\.<\/p><\/dd>/)
-    expect(html).toMatch(/<dt class="hf-meta">Fantest<\/dt><dd><p>Nog niets\.<\/p><\/dd>/)
+    expect(html).toMatch(/<dt class="hf-meta">Foarsizzing<\/dt><dd><p>Nog niets\.<\/p><\/dd>/)
+    expect(html).toMatch(/<dt class="hf-meta">Fankwis<\/dt><dd><p>Nog niets\.<\/p><\/dd>/)
   })
 
   it('lets a blocked supporter see the data and close the account', async () => {
@@ -302,7 +302,7 @@ describe('the page of all the data', () => {
       expect(html).toContain(`<dt class="hf-meta">${term}</dt><dd>${value}</dd>`)
     }
 
-    expect(html).toMatch(/Nog niets\. <a href="\/fans\/prognose">Doe mee aan de Prognose<\/a>/)
+    expect(html).toMatch(/Nog niets\. <a href="\/fans\/foarsizzing">Doe mee aan de Foarsizzing<\/a>/)
 
     sent.value = 2
     expect(renderToStaticMarkup(await MyDataPage())).toContain(
@@ -378,7 +378,7 @@ describe('closing the account', () => {
 })
 
 describe('the stories with the data, and no longer on Mijn account (issues 2230 and 2275)', () => {
-  const path = '/fans/tribune/wedstrijden/2026-27/2026-12-19-testclub'
+  const path = '/fans/fan-e-tribune/wedstrijden/2026-27/2026-12-19-testclub'
   const story: OwnStory = {
     path,
     status: 'waiting',
@@ -401,7 +401,7 @@ describe('the stories with the data, and no longer on Mijn account (issues 2230 
   }
 
   it('names a story at a player with "(speler)" behind his name (#2233)', async () => {
-    const formPath = '/fans/tribune/spelers/jan-de-vries'
+    const formPath = '/fans/fan-e-tribune/spelers/jan-de-vries'
 
     stories.value = [
       {
@@ -432,7 +432,7 @@ describe('the stories with the data, and no longer on Mijn account (issues 2230 
     expect(html).toMatch(/<blockquote[^>]*>[\s\S]*Een verzonnen verhaal\.[\s\S]*20 december 2026[\s\S]*<\/blockquote>/)
   })
 
-  it('has no card "Je verhalen" on Mijn account any more: the stories are on the page Tribune', async () => {
+  it('has no card "Je verhalen" on Mijn account any more: the stories are on the page Fan ’e tribune', async () => {
     stories.value = [story]
 
     const html = await render()

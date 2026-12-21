@@ -35,7 +35,7 @@ export async function readSeasonUitblinker(season: string, now = new Date()): Pr
   try {
     return season === seasonOf(now) ? await lastMatchOf(season, now) : await yearOf(season, now)
   } catch (error) {
-    console.error(`Could not read the Uitblinker of ${season} for the page Spelers: ${reasonOf(error)}`)
+    console.error(`Could not read the Útblinker of ${season} for the page Spelers: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -83,7 +83,7 @@ async function yearOf(season: string, now: Date): Promise<SeasonUitblinker | und
     kind: 'year',
     stars: winner.players.map((player) => ({
       average: gradeText(average),
-      label: 'Uitblinker van het jaar',
+      label: 'Útblinker van het jaar',
       line: ratingsLine(player.ratings),
       name: player.name,
     })),

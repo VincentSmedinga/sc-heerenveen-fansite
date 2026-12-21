@@ -142,7 +142,7 @@ const clubsOf = (match: ScheduledMatch['match']) =>
  * The page of the Voorbeschouwing: the header, the table, the form, our scorers against the
  * opponent on this side, the prediction, the earlier matches, the news about the opponent and
  * the credit. On a phone the cards stand under each other in that order, and on a wide screen
- * the section with Stand, Vorm, Onze schutters and Prognose is the narrow column beside
+ * the section with Stand, Vorm, Onze schutters and Foarsizzing is the narrow column beside
  * Onderling, Nieuws and the credit. Any other address is "niet gevonden".
  */
 export async function PreviewPage({ season: seizoen, slug }: { season: string; slug: string }) {
@@ -194,7 +194,7 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
       {side && (
         <Page.Section
           area="side"
-          aria-label={stories === undefined ? 'Stand, vorm en prognose' : 'Stand, vorm, prognose en verhalen'}
+          aria-label={stories === undefined ? 'Stand, vorm en Foarsizzing' : 'Stand, vorm, Foarsizzing en verhalen'}
         >
           {standing && <PreviewStandingCard opponent={match.opponent} slice={slice} standings={data.standings} />}
           {form && <PreviewFormCard forms={forms} />}

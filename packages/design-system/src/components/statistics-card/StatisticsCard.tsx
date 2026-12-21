@@ -10,7 +10,7 @@ export type StatisticsCardProps = Omit<ComponentPropsWithoutRef<'section'>, 'ari
   game?: CardGame
   /**
    * The words of the hidden heading, which name the card. A page with more than one card of
-   * this kind says to which game each belongs: `In cijfers van Prognose`.
+   * this kind says to which game each belongs: `In cijfers van Foarsizzing`.
    */
   heading?: string
   /** The id of the hidden heading. A page with two cards of this kind gives each its own. */

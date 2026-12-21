@@ -1,5 +1,5 @@
 /*
- * The score of a quiz of the Fantest: how many of the answers are the right one. It needs no
+ * The score of a quiz of the Fankwis: how many of the answers are the right one. It needs no
  * database. The archive of the old Fansite (#1480) and the monthly quiz after it (#1482) use
  * the same function, so a score means the same everywhere.
  */

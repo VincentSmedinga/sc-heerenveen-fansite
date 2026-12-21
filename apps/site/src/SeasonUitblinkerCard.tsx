@@ -15,7 +15,7 @@ export function SeasonUitblinkerCard({ uitblinker }: { uitblinker: SeasonUitblin
   return (
     <Card aria-labelledby="uitblinker" game="uitblinker">
       <Heading id="uitblinker" level={2}>
-        Uitblinker
+        Útblinker
       </Heading>
       {uitblinker.kind === 'year' ? (
         <>
@@ -23,7 +23,7 @@ export function SeasonUitblinkerCard({ uitblinker }: { uitblinker: SeasonUitblin
             <Winner key={`${index}-${star.name}`} {...star} />
           ))}
           {uitblinker.source === undefined ? null : <Text appearance="meta">{uitblinker.source}</Text>}
-          <CardLink href={yearWinnersPath}>Uitblinker van het jaar</CardLink>
+          <CardLink href={yearWinnersPath}>Útblinker van het jaar</CardLink>
         </>
       ) : (
         <>

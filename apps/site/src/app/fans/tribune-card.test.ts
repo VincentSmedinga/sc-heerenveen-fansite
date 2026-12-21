@@ -7,7 +7,7 @@ const { listStories } = vi.hoisted(() => ({ listStories: vi.fn() }))
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/fans/stories', () => ({ listStories }))
 
-describe('what the card of Van de tribune says', () => {
+describe('what the card of Fan ’e tribune says', () => {
   it.each([
     [[], 'Je hebt nog geen verhaal geschreven. Dat kan bij een wedstrijd of een speler.'],
     [['approved'], 'Je hebt 1 verhaal op de site.'],
@@ -19,7 +19,7 @@ describe('what the card of Van de tribune says', () => {
   })
 })
 
-describe('the card of Van de tribune on the page Fans', () => {
+describe('the card of Fan ’e tribune on the page Fans', () => {
   beforeEach(() => {
     listStories.mockReset().mockResolvedValue([{ status: 'approved' }])
   })
@@ -28,10 +28,10 @@ describe('the card of Van de tribune on the page Fans', () => {
     const card = await readTribuneCard({ disabledAt: null, id: 5 })
 
     expect(card).toMatchObject({
-      action: { appearance: 'soft', href: '/fans/tribune', label: 'Schrijf een verhaal', type: 'button' },
+      action: { appearance: 'soft', href: '/fans/fan-e-tribune', label: 'Schrijf een verhaal', type: 'button' },
       game: 'tribune',
-      heading: 'Van de tribune',
-      more: { href: '/fans/tribune#je-verhalen', label: 'Je verhalen' },
+      heading: 'Fan ’e tribune',
+      more: { href: '/fans/fan-e-tribune#je-verhalen', label: 'Je verhalen' },
     })
     expect(card).not.toHaveProperty('tag')
   })

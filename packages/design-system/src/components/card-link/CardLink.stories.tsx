@@ -72,7 +72,7 @@ export const InCard = meta.story({
   render: () => (
     <Card aria-labelledby="card-link-kop">
       <Heading appearance={3} id="card-link-kop" level={2}>
-        Prognose
+        Foarsizzing
       </Heading>
       <Text>Voorspel de uitslag van de volgende wedstrijd.</Text>
       <CardLink href="#spelregels">Spelregels</CardLink>

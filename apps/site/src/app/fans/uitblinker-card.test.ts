@@ -43,10 +43,10 @@ const open = {
 const before = new Date('2026-10-01T00:00:00Z')
 const supporter = { createdAt: before, disabledAt: null, id: 5 }
 
-describe('the state of the card of the Uitblinker on Fans', () => {
+describe('the state of the card of the Útblinker on Fans', () => {
   it('is green with the moment it closes for a visitor, with a link and without a button', () => {
     expect(uitblinkerCardState(open, undefined, now)).toEqual({
-      action: { href: '/fans/uitblinker', label: 'Naar de Uitblinker', type: 'link' },
+      action: { href: '/fans/utblinker', label: 'Naar Útblinker', type: 'link' },
       lines: ['Geef de spelers van de laatste wedstrijd een cijfer.'],
       tag: { text: 'Open tot donderdag 20:00', tone: 'open' },
     })
@@ -57,7 +57,7 @@ describe('the state of the card of the Uitblinker on Fans', () => {
 
     expect(state.tag).toEqual({ text: 'Nog te doen', tone: 'todo' })
     expect(state.lines).toEqual(['Geef 14 spelers een cijfer. Kan tot donderdag 26 november om 20:00.'])
-    expect(state.action).toEqual({ href: '/fans/uitblinker', label: 'Cijfers geven', type: 'button' })
+    expect(state.action).toEqual({ href: '/fans/utblinker', label: 'Cijfers geven', type: 'button' })
   })
 
   it('counts the head coach as one more to rate, and is "Klaar" only when he has a grade too', () => {
@@ -78,7 +78,7 @@ describe('the state of the card of the Uitblinker on Fans', () => {
     )
 
     expect(state).toEqual({
-      action: { href: '/fans/uitblinker', label: 'Wijzig je cijfers tot donderdag 20:00', type: 'link' },
+      action: { href: '/fans/utblinker', label: 'Wijzig je cijfers tot donderdag 20:00', type: 'link' },
       lines: ['Je gaf 14 cijfers. Je hoogste: Dylan Vente 8½.'],
       tag: { text: 'Klaar', tone: 'neutral' },
     })
@@ -129,7 +129,7 @@ describe('the highest grade of a supporter', () => {
   })
 })
 
-describe('reading the card of the Uitblinker for Fans', () => {
+describe('reading the card of the Útblinker for Fans', () => {
   const named = open.players.map((player, index) => ({ ...player, name: `Speler ${index + 1}` }))
 
   beforeEach(() => {
@@ -148,7 +148,7 @@ describe('reading the card of the Uitblinker for Fans', () => {
     expect(card).toMatchObject({
       action: { label: 'Cijfers geven', type: 'button' },
       game: 'uitblinker',
-      heading: 'Uitblinker',
+      heading: 'Útblinker',
       tag: { tone: 'todo' },
     })
   })

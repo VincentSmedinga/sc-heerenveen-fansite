@@ -22,8 +22,8 @@ export type YearCardsProps = {
   /** The header of the first column, such as `Maand`. */
   label: string
   /**
-   * What the tables hold, which the caption of each one starts with, such as `Fantest`: the
-   * caption is then `Fantest 2005`. Only a screen reader gets it.
+   * What the tables hold, which the caption of each one starts with, such as `Fankwis`: the
+   * caption is then `Fankwis 2005`. Only a screen reader gets it.
    */
   name: string
   /** The cards, in the order they are given: the first on the left. */

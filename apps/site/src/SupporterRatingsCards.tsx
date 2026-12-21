@@ -67,7 +67,7 @@ export function SeasonRankingCard({
         </>
       )}
       {oldSource ? <Text appearance="meta">{oldSourceLine}</Text> : null}
-      <CardLink href={yearWinnersPath}>Uitblinker van het jaar</CardLink>
+      <CardLink href={yearWinnersPath}>Útblinker van het jaar</CardLink>
     </Card>
   )
 }
@@ -132,7 +132,7 @@ export function YearWinnerCards({ winners }: { winners: readonly YearWinner[] })
               <Winner
                 average={gradeText(winner.average as number)}
                 key={`${index}-${player.name}`}
-                label={best.has(winner.season) ? 'Uitblinker van de uitblinkers' : 'Uitblinker van het jaar'}
+                label={best.has(winner.season) ? 'Uitblinker van de uitblinkers' : 'Útblinker van het jaar'}
                 line={ratingsLine(player.ratings)}
                 name={player.name}
               />

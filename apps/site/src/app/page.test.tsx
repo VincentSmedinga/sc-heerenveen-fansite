@@ -1453,10 +1453,10 @@ describe('the cards of the open games on the homepage', () => {
 
     expect(html.indexOf('discussions-heading')).toBeLessThan(html.indexOf('hf-open-game-cards'))
     expect([...cards.matchAll(/<h2 [^>]*>(.*?)<\/h2>/g)].map(([, name]) => name)).toEqual([
-      'Prognose',
-      'Uitblinker',
+      'Foarsizzing',
+      'Útblinker',
       'Fjouwer',
-      'Fantest',
+      'Fankwis',
     ])
     expect(cards).toContain('aria-label="Voorspel de uitslag van sc Heerenveen – FC Twente"')
     expect(cards).toContain('aria-label="Doe de test van oktober"')

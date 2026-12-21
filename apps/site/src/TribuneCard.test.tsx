@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { TribuneCard, type TribunePlace } from './TribuneCard'
 import { withoutIcons } from './without-icons'
 
-// The card "Van de tribune" on the page of a match (#2232).
+// The card "Fan ’e tribune" on the page of a match (#2232).
 
 const stories = (count: number) =>
   Array.from({ length: count }, (_, index) => ({
@@ -20,13 +20,13 @@ const show = (count: number, place: TribunePlace = match) =>
   withoutIcons(renderToStaticMarkup(<TribuneCard place={place} stories={stories(count)} />))
 
 const all = 'href="/wedstrijden/2026-27/2026-12-19-fc-twente/tribune"'
-const write = 'href="/fans/tribune/wedstrijden/2026-27/2026-12-19-fc-twente"'
+const write = 'href="/fans/fan-e-tribune/wedstrijden/2026-27/2026-12-19-fc-twente"'
 
-describe('the card Van de tribune', () => {
+describe('the card Fan ’e tribune', () => {
   it('says there are no stories and invites to write the first, without the removal line', () => {
     const html = show(0)
 
-    expect(html).toContain('Van de tribune')
+    expect(html).toContain('Fan ’e tribune')
     expect(html).toContain('Nog geen verhalen bij deze wedstrijd.')
     expect(html).toContain('Schrijf het')
     expect(html).toContain(write)
@@ -60,7 +60,7 @@ describe('the card Van de tribune', () => {
     const none = show(0, { player: 'jan-de-vries' })
 
     expect(none).toContain('Nog geen verhalen bij deze speler.')
-    expect(none).toContain('href="/fans/tribune/spelers/jan-de-vries"')
+    expect(none).toContain('href="/fans/fan-e-tribune/spelers/jan-de-vries"')
     expect(show(4, { player: 'jan-de-vries' })).toContain('href="/spelers/jan-de-vries/tribune"')
   })
 })

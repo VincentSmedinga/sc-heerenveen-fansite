@@ -101,7 +101,7 @@ describe('the ratings of a player', () => {
     expect(ratings?.oldSource).toBe(true)
   })
 
-  it('lists the last five matches with five ratings, the newest first, and marks the Uitblinker', () => {
+  it('lists the last five matches with five ratings, the newest first, and marks the Útblinker', () => {
     const rows = [
       row('2026/27', '2026-08-01', 6, 8),
       row('2026/27', '2026-08-08', 7, 8),

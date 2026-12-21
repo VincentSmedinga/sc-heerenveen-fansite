@@ -4612,6 +4612,7 @@
 - **Waarom:** een aftrap is een moment, en de limiet per run schuift de rest naar een volgende run.
   De rijen in `supporter_reminders` houden de runs eerlijk: een run die niets te doen heeft, doet één query en stuurt niets.
 - **Alternatieven:** de stap één keer per dag draaien (mist een wedstrijd om 12.30 of 20.45); de regel van de pagina in de importer herhalen (twee plekken die uit elkaar lopen).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De cijfers van de oude Fansite komen als gemiddelden in de database
 
@@ -4636,6 +4637,7 @@
 - **Later:** de cijfers van de trainers staan niet in `match_player_ratings` maar in `match_coach_ratings`; zie _De oude cijfers voor de twee hoofdtrainers staan in een eigen tabel_.
 - **Later:** zie _De Uitblinker van het jaar is de speler met het hoogste seizoencijfer, ook voor de oude seizoenen_ (22 november 2026): de uitblinkers van het jaar staan niet meer in `season-ratings.json` en de import schrijft en toetst ze niet meer.
   De tabel `old_season_winners` is weg: migratie 0108 haalt haar weg.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De oude cijfers voor de twee hoofdtrainers staan in een eigen tabel
 
@@ -4653,6 +4655,7 @@
 - **Let op:** de melding voor een trainer zonder koppeling staat in het logboek van de import en niet in een lijst in `docs/`, want het exportscript kent de staf niet: die staat alleen in de database.
   Na de merge draait de eigenaar op acceptatie `import.mjs --old-site`; de stap `trainercijfers` doet de rest.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de Uitblinker kan niet meer uit staan; de tabel vult zich zoals hier.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Van de oude voorspellingen komen alleen aantallen per stand over
 
@@ -4709,6 +4712,7 @@
   Twee vragen ontbreken, allebei in mei 2002.
   Na de merge draait de eigenaar op acceptatie `import.mjs --old-site`; de stap `fantest` doet de rest.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de stap leest de Fantest altijd.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De selectie van de clubs die we treffen komt van Wikipedia, met een persoon per speler
 
@@ -4779,6 +4783,7 @@
   De import is herhaalbaar en zonder migratie van gegevens.
 - **Alternatieven:** de rij verwijderen (de datum gaat verloren); de status `scheduled` houden (de site noemt een wedstrijd uit 1991 dan een wedstrijd die nog komt, en de Prognose laat er op voorspellen); elke 0 – 0 zonder gegevens weghalen (haalt echte nullen weg zonder bewijs); een vaste lijst van wedstrijden (dekt nieuwe gegevens niet);
 - **Later:** zie _Wikipedia vult de uitslag van een wedstrijd zonder uitslag_ (24 november 2026): de import van een seizoen vult de uitslag wel, uit de kruistabel.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Wikipedia vult de uitslag van een wedstrijd zonder uitslag
 
@@ -5716,6 +5721,7 @@
 - **Alternatieven:** een wedstrijd die Wikipedia laat vallen altijd weghalen en de citaten laten verdwijnen (een redacteur verliest werk zonder het te merken); de wedstrijd zeven dagen laten staan (de citaten verdwijnen dan alsnog).
 - **Later:** sinds 20 december 2026 geldt hetzelfde voor een wedstrijd met een verhaal van een fan (#2230, zie _Een verhaal bij een wedstrijd heeft een eigen pagina onder `/fans/tribune`_ in `site.md`).
   Verwijdert een redacteur de wedstrijd zelf, dan gaan de verhalen mee.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De gemiste strafschoppen van Wikipedia komen in een eigen tabel, naast `match_incidents`
 

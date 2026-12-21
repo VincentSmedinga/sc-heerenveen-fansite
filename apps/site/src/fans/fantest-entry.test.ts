@@ -244,7 +244,7 @@ describe('fantestData', () => {
 
     const data = await fantestData(database.db, supporterId)
 
-    expect(data?.summary).toBe('1 Fantest, 6 van 10')
+    expect(data?.summary).toBe('1 Fankwis, 6 van 10')
     expect(data?.rows).toHaveLength(12)
     // 12:00 UTC is 13:00 in the Netherlands.
     expect(data?.rows[0]).toEqual({ cells: ['25 november 2026 om 13:00'], header: 'November 2026: verstuurd' })

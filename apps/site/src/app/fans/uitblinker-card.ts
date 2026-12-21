@@ -65,9 +65,9 @@ export async function readUitblinkerCard(
       now,
     )
 
-    return { ...state, game: 'uitblinker', heading: 'Uitblinker' }
+    return { ...state, game: 'uitblinker', heading: 'Útblinker' }
   } catch (error) {
-    console.error(`Could not read the game Uitblinker for the page Fans: ${reasonOf(error)}`)
+    console.error(`Could not read the game Útblinker for the page Fans: ${reasonOf(error)}`)
 
     return undefined
   }
@@ -88,7 +88,7 @@ export function uitblinkerCardState(
 
   if (window.state === 'none' || window.state === 'closed') {
     return {
-      action: link('Naar de Uitblinker'),
+      action: link('Naar Útblinker'),
       lines: [
         'Geef de spelers en de trainer na elke wedstrijd een cijfer. Het venster van de laatste wedstrijd is dicht.',
       ],
@@ -98,7 +98,7 @@ export function uitblinkerCardState(
 
   if (window.state === 'waiting') {
     return {
-      action: link('Naar de Uitblinker'),
+      action: link('Naar Útblinker'),
       lines: [
         'Het verslag van de laatste wedstrijd is nog niet af. Zodra de redactie weet wie hoe lang speelde, kun je cijfers geven.',
       ],
@@ -113,7 +113,7 @@ export function uitblinkerCardState(
 
   if (!takesPart) {
     return {
-      action: link('Naar de Uitblinker'),
+      action: link('Naar Útblinker'),
       lines: [`Geef de spelers${window.coach === null ? '' : ' en de trainer'} van de laatste wedstrijd een cijfer.`],
       tag: openTag(window.closesAt, now),
     }

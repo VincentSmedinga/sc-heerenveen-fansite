@@ -148,7 +148,7 @@ describe('the mail', () => {
 
     expect(mail?.subject).toBe('Voorspel sc Heerenveen – FC Twente')
     expect(mail?.text.startsWith('Zaterdag om 16:45 is de aftrap van sc Heerenveen – FC Twente.')).toBe(true)
-    expect(mail?.text).toContain('https://acc.sc.heerenveen.org/fans/prognose')
+    expect(mail?.text).toContain('https://acc.sc.heerenveen.org/fans/foarsizzing')
 
     const code = mail?.text.match(/uitzetten\?code=(\S+)/)?.[1] ?? ''
 

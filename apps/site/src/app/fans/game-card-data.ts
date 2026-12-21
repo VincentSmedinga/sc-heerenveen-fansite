@@ -29,7 +29,7 @@ export type GameCardData = {
 export type StatusCardData = GameCardData | TribuneCardData
 
 /**
- * The card of Van de tribune (#2275). It is no game: it has no tag, and it has a second way on
+ * The card of Fan ’e tribune (#2275). It is no game: it has no tag, and it has a second way on
  * under the action, the link to "Je verhalen".
  */
 export type TribuneCardData = Omit<GameCardData, 'game' | 'lastRound' | 'tag'> & {

@@ -12,7 +12,7 @@ import { withoutIcons } from '#src/without-icons'
 
 import MatchPage, { generateMetadata } from './page'
 
-// Where the card "Van de tribune" (#2232) is on each kind of page of a match.
+// Where the card "Fan ’e tribune" (#2232) is on each kind of page of a match.
 
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/stories-read', () => ({ readStories: vi.fn() }))
@@ -94,13 +94,13 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe('the card Van de tribune on the pages of a match', () => {
+describe('the card Fan ’e tribune on the pages of a match', () => {
   it('is on the report, after the line-up, with no story in the title or description', async () => {
     vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
     const html = await render()
 
     expect(html).toContain('Wat een middag op de tribune.')
-    expect(html.indexOf('Van de tribune')).toBeGreaterThan(html.indexOf('Opstelling'))
+    expect(html.indexOf('Fan ’e tribune')).toBeGreaterThan(html.indexOf('Opstelling'))
     expect(JSON.stringify(await generateMetadata({ params: params() }))).not.toContain('Wat een middag')
   })
 
@@ -110,7 +110,7 @@ describe('the card Van de tribune on the pages of a match', () => {
     const html = await render()
 
     expect(html).toContain('Opstelling')
-    expect(html).not.toContain('Van de tribune')
+    expect(html).not.toContain('Fan ’e tribune')
   })
 
   it('is on the Voorbeschouwing once the match has begun', async () => {
@@ -122,7 +122,7 @@ describe('the card Van de tribune on the pages of a match', () => {
   it('is not there before the kick-off, when a fan can not write yet', async () => {
     vi.mocked(getPreviewMatch).mockResolvedValue(scheduled('2026-11-21T19:00:00Z'))
 
-    expect(await render()).not.toContain('Van de tribune')
+    expect(await render()).not.toContain('Fan ’e tribune')
     expect(readStories).not.toHaveBeenCalled()
   })
 

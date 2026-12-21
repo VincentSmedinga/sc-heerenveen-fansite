@@ -87,7 +87,7 @@ export default async function AdminPage() {
   if (waitingStories > 0) {
     todo.push({
       href: tribunePath,
-      text: plural(waitingStories, 'verhaal van de tribune wacht', 'verhalen van de tribune wachten'),
+      text: plural(waitingStories, 'verhaal van Fan ’e tribune wacht', 'verhalen van Fan ’e tribune wachten'),
     })
   }
   if (waiting > 0) {
@@ -204,7 +204,7 @@ export default async function AdminPage() {
           <Tile href="/beheer/artikelen" icon="document" level={2} title="Artikelen">
             {editor ? 'Schrijf artikelen en publiceer ze.' : 'Schrijf je eigen artikelen en publiceer ze.'}
           </Tile>
-          <Tile href={quizzesPath} icon="document" level={2} title="Fantest">
+          <Tile href={quizzesPath} icon="document" level={2} title="Fankwis">
             Schrijf de quiz van een maand, bekijk hem en publiceer hem.
           </Tile>
           {editor ? (
@@ -233,7 +233,7 @@ export default async function AdminPage() {
             </>
           ) : null}
           {editor ? (
-            <Tile href={tribunePath} icon="speech" level={2} title="Van de tribune">
+            <Tile href={tribunePath} icon="speech" level={2} title="Fan ’e tribune">
               Keur de verhalen van fans goed of wijs ze af.
             </Tile>
           ) : null}

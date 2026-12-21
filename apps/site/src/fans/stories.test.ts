@@ -88,7 +88,7 @@ describe('a story of a fan', () => {
     const [story] = await listStories(database.db, fan)
 
     expect(story).toMatchObject({ status: 'waiting', submittedAt: now, text: 'Wat een middag.' })
-    expect(story?.path).toBe('/fans/tribune/wedstrijden/2026-27/2026-11-01-fc-twente')
+    expect(story?.path).toBe('/fans/fan-e-tribune/wedstrijden/2026-27/2026-11-01-fc-twente')
     expect(await findOwnStory(database.db, fan, '2026/27', '2026-11-01-fc-twente')).toMatchObject({
       text: 'Wat een middag.',
     })
@@ -249,7 +249,7 @@ describe('the stories the public pages show at a match (#2232)', () => {
 
 describe('a story of a fan at a player (#2233)', () => {
   let personId: number
-  const path = '/fans/tribune/spelers/jan-de-vries'
+  const path = '/fans/fan-e-tribune/spelers/jan-de-vries'
   const sendToPlayer = (text: string, mode: 'change' | 'create' = 'create') =>
     saveStory(database.db, { mode, now, personId, supporterId: fan, text })
 
@@ -292,7 +292,7 @@ describe('a story of a fan at a player (#2233)', () => {
   })
 })
 
-describe('the stories of Van de tribune as a whole (#2275)', () => {
+describe('the stories of Fan ’e tribune as a whole (#2275)', () => {
   const add = async (name: string, values: Partial<typeof supporterStories.$inferInsert>) => {
     const [account] = await database.db
       .insert(supporters)
@@ -350,7 +350,9 @@ describe('the stories of Van de tribune as a whole (#2275)', () => {
     vi.mocked(getUnknownResultMatch).mockResolvedValue(undefined)
     vi.mocked(getPreviewMatch).mockResolvedValue(undefined)
 
-    expect(await latestStoryMatchPath(database.db, now)).toBe('/fans/tribune/wedstrijden/2026-27/2026-11-11-fc-twente')
+    expect(await latestStoryMatchPath(database.db, now)).toBe(
+      '/fans/fan-e-tribune/wedstrijden/2026-27/2026-11-11-fc-twente',
+    )
 
     vi.mocked(getPublicReport).mockResolvedValue(undefined)
 

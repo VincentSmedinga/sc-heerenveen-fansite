@@ -9,9 +9,9 @@ import { getDatabase } from '#src/database'
 import { countsInPrognose, crowdMinimum } from './prediction-results'
 
 // What supporters predicted for one match, as figures for a group and never for a person
-// (issue 1453): the card Prognose on the page of a match. The distribution comes only from the
-// kick-off, so before it the reading holds the count and nothing else, and what was predicted
-// is not in the memory of the server either.
+// (issue 1453): the card Foarsizzing on the page of a match. The distribution comes only from
+// the kick-off, so before it the reading holds the count and nothing else, and what was
+// predicted is not in the memory of the server either.
 
 /** Under this number of predictions of a score the card puts it under "anders". */
 export const scoreMinimum = 3

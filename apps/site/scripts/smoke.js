@@ -1173,15 +1173,16 @@ await withEmptyDatabase((database) =>
     assert.match(previewHtml, /class="hf-match-header-outcome">Voorbeschouwing</)
     assert.match(previewHtml, /Nog niet gespeeld: /)
     assert.match(previewHtml, /<meta name="robots" content="noindex/)
-    // It is the first match to come with a kick-off, so the form of the Prognose is open for
-    // it, and nobody predicted it in this database: the card Prognose invites the visitor to be
-    // the first (#1906), with a link to the card of this match on the page of the game (#1907).
-    assert.match(previewHtml, /<h2[^>]*id="prognose-supporters"[^>]*>(?:(?!<\/h2>).)*Prognose/s)
+    // It is the first match to come with a kick-off, so the form of the Foarsizzing is open for
+    // it, and nobody predicted it in this database: the card Foarsizzing invites the visitor to
+    // be the first (#1906), with a link to the card of this match on the page of the game
+    // (#1907).
+    assert.match(previewHtml, /<h2[^>]*id="prognose-supporters"[^>]*>(?:(?!<\/h2>).)*Foarsizzing/s)
     assert.match(previewHtml, /Nog niemand voorspelde deze wedstrijd\./)
 
     assert.match(
       previewHtml,
-      /<a [^>]*href="\/fans\/prognose#wedstrijd-\d+"[^>]*>Voorspel als (?:<span class="hf-icon-word">eerst<span class="hf-icon-tail">e|eerste)/,
+      /<a [^>]*href="\/fans\/foarsizzing#wedstrijd-\d+"[^>]*>Voorspel als (?:<span class="hf-icon-word">eerst<span class="hf-icon-tail">e|eerste)/,
     )
     // The page of a match has the bar of Wedstrijden under the menu, as the page of its season
     // has, with no current sub-page and the theme pages of its season (#1320). The match is of
@@ -2879,12 +2880,12 @@ await withEmptyDatabase((database) =>
     assert.match(html, /<a [^>]*href="\/fans"[^>]*>Fans<\/a>/, 'the main menu must have Fans')
     assert.equal(response.headers.get('cache-control'), 'no-store')
 
-    // The game Prognose: a visitor sees the page, and no search engine may index it.
-    const prediction = await fetch(`${origin}/fans/prognose`)
+    // The game Foarsizzing: a visitor sees the page, and no search engine may index it.
+    const prediction = await fetch(`${origin}/fans/foarsizzing`)
     const predictionHtml = await prediction.text()
 
-    assert.equal(prediction.status, 200, '/fans/prognose must be there')
-    assert.match(predictionHtml, /<h1[^>]*>Prognose<\/h1>/)
+    assert.equal(prediction.status, 200, '/fans/foarsizzing must be there')
+    assert.match(predictionHtml, /<h1[^>]*>Foarsizzing<\/h1>/)
     assert.match(predictionHtml, /Voorspel de rust- en eindstand van de komende wedstrijden van sc Heerenveen\./)
     // A visitor sees one full card, the first match to come, with the way in in the card and an
     // anchor of its own (#1907, #2272): the cards of the other matches are for a supporter.
@@ -2910,41 +2911,41 @@ await withEmptyDatabase((database) =>
     assert.ok(cupAddress, 'the cup match must have a page of its own')
     assert.match(
       await (await fetch(origin + cupAddress)).text(),
-      /<a [^>]*href="\/fans\/prognose#wedstrijd-\d+"[^>]*>Voorspel als (?:<span class="hf-icon-word">eerst<span class="hf-icon-tail">e|eerste)/,
+      /<a [^>]*href="\/fans\/foarsizzing#wedstrijd-\d+"[^>]*>Voorspel als (?:<span class="hf-icon-word">eerst<span class="hf-icon-tail">e|eerste)/,
     )
     // A visitor has no list of predictions and no key to the outcomes.
     assert.doesNotMatch(predictionHtml, /Jouw voorspellingen|Je voorspellingen|Zo lees je het/)
     // The page with the predictions is for a supporter: a visitor logs in and comes back.
-    const predictions = await fetch(`${origin}/fans/prognose/je-voorspellingen`, { redirect: 'manual' })
+    const predictions = await fetch(`${origin}/fans/foarsizzing/je-voorspellingen`, { redirect: 'manual' })
 
-    assert.equal(predictions.status, 307, '/fans/prognose/je-voorspellingen must ask a visitor to log in')
+    assert.equal(predictions.status, 307, '/fans/foarsizzing/je-voorspellingen must ask a visitor to log in')
     assert.match(
       predictions.headers.get('location') ?? '',
-      /\/fans\/inloggen\?terug=%2Ffans%2Fprognose%2Fje-voorspellingen$/,
+      /\/fans\/inloggen\?terug=%2Ffans%2Ffoarsizzing%2Fje-voorspellingen$/,
     )
     // Beside the game a visitor sees the figures and the rules, with the way to the page of the
     // rules, and has no list of predictions, no points and no ranking (#2269).
     assert.match(predictionHtml, /<h2[^>]*>In cijfers<\/h2>/)
     assert.match(predictionHtml, /<h2[^>]*>Spelregels<\/h2>/)
     assert.match(predictionHtml, /Voorspel de rust- en de eindstand van de volgende drie wedstrijden\./)
-    assert.match(predictionHtml, /href="\/fans\/prognose\/spelregels"/)
+    assert.match(predictionHtml, /href="\/fans\/foarsizzing\/spelregels"/)
     assert.doesNotMatch(predictionHtml, /Jouw voorspellingen/)
     assert.doesNotMatch(predictionHtml, /<h2[^>]*>(?:Stand|Je punten|Vorige ronde)<\/h2>/)
 
-    const ranking = await fetch(`${origin}/fans/prognose/stand`)
+    const ranking = await fetch(`${origin}/fans/foarsizzing/stand`)
 
-    assert.equal(ranking.status, 200, '/fans/prognose/stand must be there')
-    assert.match(await ranking.text(), /<h1[^>]*>Stand Prognose<\/h1>/)
+    assert.equal(ranking.status, 200, '/fans/foarsizzing/stand must be there')
+    assert.match(await ranking.text(), /<h1[^>]*>Stand Foarsizzing<\/h1>/)
     assert.equal(prediction.headers.get('cache-control'), 'no-store')
     assert.equal(prediction.headers.get('x-robots-tag'), 'noindex, nofollow')
 
     // The game Uitblinker: a visitor sees the page with the way in, and no search engine may
     // index it. The empty database has no match, so there is no form.
-    const rating = await fetch(`${origin}/fans/uitblinker`)
+    const rating = await fetch(`${origin}/fans/utblinker`)
     const ratingHtml = await rating.text()
 
-    assert.equal(rating.status, 200, '/fans/uitblinker must be there')
-    assert.match(ratingHtml, /<h1[^>]*>Uitblinker<\/h1>/)
+    assert.equal(rating.status, 200, '/fans/utblinker must be there')
+    assert.match(ratingHtml, /<h1[^>]*>Útblinker<\/h1>/)
     // A visitor sees the figures and the rules; the winners are for fans who are in.
     assert.match(ratingHtml, /<h2[^>]*>In cijfers<\/h2>/)
     assert.match(ratingHtml, /<h2[^>]*>Spelregels<\/h2>/)
@@ -2953,55 +2954,61 @@ await withEmptyDatabase((database) =>
     assert.equal(rating.headers.get('cache-control'), 'no-store')
     assert.equal(rating.headers.get('x-robots-tag'), 'noindex, nofollow')
     // The Uitblinkers of the year, with the running season that has no name yet.
-    const yearWinners = await fetch(`${origin}/fans/uitblinker/van-het-jaar`)
+    const yearWinners = await fetch(`${origin}/fans/utblinker/van-het-jaar`)
     const yearWinnersHtml = await yearWinners.text()
 
-    assert.equal(yearWinners.status, 200, '/fans/uitblinker/van-het-jaar must be there')
-    assert.match(yearWinnersHtml, /<h1[^>]*>Uitblinker van het jaar<\/h1>/)
+    assert.equal(yearWinners.status, 200, '/fans/utblinker/van-het-jaar must be there')
+    assert.match(yearWinnersHtml, /<h1[^>]*>Útblinker van het jaar<\/h1>/)
     assert.match(yearWinnersHtml, /<h2[^>]*>Uitblinker \d{4}\/\d{2}<\/h2>/)
     assert.match(yearWinnersHtml, /Deze spelers kregen van jullie de hoogste gemiddelde cijfers:/)
     assert.match(yearWinnersHtml, /Na het seizoen/)
     assert.doesNotMatch(yearWinnersHtml, /<table/)
     assert.equal(yearWinners.headers.get('x-robots-tag'), 'noindex, nofollow')
-    // The page of the Fantest: the empty database has no quiz of this month and no archive.
-    const fantest = await fetch(`${origin}/fans/fantest`)
+    // The page of the Fankwis: the empty database has no quiz of this month and no archive.
+    const fantest = await fetch(`${origin}/fans/fankwis`)
 
-    assert.equal(fantest.status, 200, '/fans/fantest must be there')
+    assert.equal(fantest.status, 200, '/fans/fankwis must be there')
     const fantestHtml = await fantest.text()
 
-    assert.match(fantestHtml, /<h1[^>]*>Fantest<\/h1>/)
-    assert.match(fantestHtml, /staat er geen Fantest klaar/)
-    assert.match(fantestHtml, /<h2[^>]*>Fantest van toen<\/h2>/)
+    assert.match(fantestHtml, /<h1[^>]*>Fankwis<\/h1>/)
+    assert.match(fantestHtml, /staat er geen Fankwis klaar/)
+    assert.match(fantestHtml, /<h2[^>]*>Fankwis van toen<\/h2>/)
     assert.equal(fantest.headers.get('cache-control'), 'no-store')
     assert.equal(
-      (await fetch(`${origin}/fans/fantest/2003-05`)).status,
+      (await fetch(`${origin}/fans/fankwis/2003-05`)).status,
       404,
       'a month without a quiz must be "not found"',
     )
-    // The page of Van de tribune: the heading, what it is, the way in for a visitor, the newest
+    // The page of Fan ’e tribune: the heading, what it is, the way in for a visitor, the newest
     // stories and the rules card beside it (#2275).
-    const tribune = await fetch(`${origin}/fans/tribune`)
+    const tribune = await fetch(`${origin}/fans/fan-e-tribune`)
 
-    assert.equal(tribune.status, 200, '/fans/tribune must be there')
+    assert.equal(tribune.status, 200, '/fans/fan-e-tribune must be there')
     const tribuneHtml = await tribune.text()
 
-    assert.match(tribuneHtml, /<h1[^>]*>Tribune<\/h1>/)
-    assert.match(tribuneHtml, /<h2[^>]*>Van de tribune<\/h2>/)
+    assert.match(tribuneHtml, /<h1[^>]*>Fan ’e tribune<\/h1>/)
+    assert.match(tribuneHtml, /<h2[^>]*>Fan ’e tribune<\/h2>/)
     assert.match(tribuneHtml, /<h2[^>]*>Nieuwste verhalen<\/h2>/)
-    assert.match(tribuneHtml, /href="\/fans\/tribune\/spelregels"/)
+    assert.match(tribuneHtml, /href="\/fans\/fan-e-tribune\/spelregels"/)
     assert.equal(tribune.headers.get('cache-control'), 'no-store')
     // The ranking per year is gone: the old address forwards for good, and no link leads there.
-    assert.doesNotMatch(fantestHtml, /href="\/fans\/fantest\/ranglijst"/)
+    assert.doesNotMatch(fantestHtml, /href="\/fans\/(?:fantest|fankwis)\/ranglijst"/)
 
     const fantestRanking = await fetch(`${origin}/fans/fantest/ranglijst`, { redirect: 'manual' })
 
     assert.equal(fantestRanking.status, 308, '/fans/fantest/ranglijst must forward for good')
-    assert.equal(new URL(fantestRanking.headers.get('location') ?? '', origin).pathname, '/fans/fantest')
+    assert.equal(new URL(fantestRanking.headers.get('location') ?? '', origin).pathname, '/fans/fankwis')
+    // The old addresses of the parts of Fans are gone, and nothing forwards from them (#2303).
+    for (const old of ['prognose', 'uitblinker', 'fantest', 'tribune']) {
+      const gone = await fetch(`${origin}/fans/${old}`, { redirect: 'manual' })
+
+      assert.equal(gone.status, 404, `/fans/${old} must be gone`)
+    }
     // The card of the game on Fans, with its way to the page.
-    assert.match(html, /<h2[^>]*>Uitblinker<\/h2>/)
+    assert.match(html, /<h2[^>]*>Útblinker<\/h2>/)
     assert.match(
       html,
-      /<a [^>]*href="\/fans\/uitblinker"[^>]*>Naar de <span class="hf-icon-word">Uitblinke<span class="hf-icon-tail">r</,
+      /<a [^>]*href="\/fans\/utblinker"[^>]*>Naar <span class="hf-icon-word">Útblinke<span class="hf-icon-tail">r</,
     )
 
     // The game Fjouwer: a visitor sees the card with the next match and the way in, no list of
@@ -3042,10 +3049,10 @@ await withEmptyDatabase((database) =>
     // The rules: a page for each game, for everybody. The old page with all of them forwards
     // for good to the first game (#2268).
     for (const [path, title] of [
-      ['/fans/prognose/spelregels', 'Spelregels Prognose'],
-      ['/fans/uitblinker/spelregels', 'Spelregels Uitblinker'],
+      ['/fans/foarsizzing/spelregels', 'Spelregels Foarsizzing'],
+      ['/fans/utblinker/spelregels', 'Spelregels Útblinker'],
       ['/fans/fjouwer/spelregels', 'Spelregels Fjouwer'],
-      ['/fans/tribune/spelregels', 'Spelregels Van de tribune'],
+      ['/fans/fan-e-tribune/spelregels', 'Spelregels Fan ’e tribune'],
     ]) {
       const rules = await fetch(`${origin}${path}`)
       const rulesHtml = await rules.text()
@@ -3058,10 +3065,10 @@ await withEmptyDatabase((database) =>
     const oldRules = await fetch(`${origin}/fans/spelregels`, { redirect: 'manual' })
 
     assert.equal(oldRules.status, 308, '/fans/spelregels must forward for good')
-    assert.equal(new URL(oldRules.headers.get('location') ?? '', origin).pathname, '/fans/prognose/spelregels')
+    assert.equal(new URL(oldRules.headers.get('location') ?? '', origin).pathname, '/fans/foarsizzing/spelregels')
     assert.match(
       predictionHtml,
-      /<a [^>]*href="\/fans\/prognose\/spelregels"[^>]*>Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s</,
+      /<a [^>]*href="\/fans\/foarsizzing\/spelregels"[^>]*>Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s</,
     )
   }),
 )

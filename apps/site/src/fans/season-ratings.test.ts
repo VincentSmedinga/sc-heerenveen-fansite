@@ -244,7 +244,7 @@ describe('the Uitblinkers of the year', () => {
   })
 })
 
-describe('the Uitblinker of the Uitblinkers', () => {
+describe('the Útblinker of the Uitblinkers', () => {
   const row = (season: string, average: number | undefined, ...players: [string, number | undefined][]) => ({
     average,
     players: players.map(([name, ratings]) => ({ name, ratings })),

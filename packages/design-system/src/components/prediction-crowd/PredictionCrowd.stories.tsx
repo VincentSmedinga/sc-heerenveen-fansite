@@ -20,7 +20,7 @@ const meta = preview.meta({
     (Story) => (
       <Card aria-labelledby="prognose-kop" game="prognose">
         <GameHeading id="prognose-kop" level={2} meta="Van de fans">
-          Prognose
+          Foarsizzing
         </GameHeading>
         <Story />
       </Card>

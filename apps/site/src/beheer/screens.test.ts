@@ -10,14 +10,14 @@ describe('the screens of the admin', () => {
   })
 
   it('shows an author the start, the articles and his own account', () => {
-    expect(screensFor('author').map(({ label }) => label)).toEqual(['Beheer', 'Artikelen', 'Fantest', 'Mijn account'])
+    expect(screensFor('author').map(({ label }) => label)).toEqual(['Beheer', 'Artikelen', 'Fankwis', 'Mijn account'])
   })
 
   const work = [
     'Beheer',
     'Berichten',
     'Artikelen',
-    'Fantest',
+    'Fankwis',
     'Wedstrijden',
     'Spelers',
     'Stadions',
@@ -25,7 +25,7 @@ describe('the screens of the admin', () => {
     'Scheidsrechters',
     'Bezoek',
   ]
-  const withSupporters = [...work, 'Fans', 'Van de tribune']
+  const withSupporters = [...work, 'Fans', 'Fan ’e tribune']
 
   it('shows an editor every screen but the accounts', () => {
     expect(screensFor('editor').map(({ label }) => label)).toEqual([...withSupporters, 'Mijn account'])

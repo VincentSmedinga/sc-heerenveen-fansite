@@ -75,7 +75,7 @@ describe('createQuiz', () => {
 
     expect(await quiz(id)).toMatchObject({ locked: false, month: 12, status: 'draft', year: 2026 })
     expect(await database.db.select().from(quizQuestions)).toHaveLength(10)
-    expect(await log()).toMatchObject([{ action: 'quiz.create', detail: 'Fantest december 2026', itemId: id, userId }])
+    expect(await log()).toMatchObject([{ action: 'quiz.create', detail: 'Fankwis december 2026', itemId: id, userId }])
   })
 
   it('keeps one quiz for each month and says so at the month', async () => {
@@ -119,7 +119,7 @@ describe('saveQuiz', () => {
     expect((await quiz(id)).values).toEqual(values)
     expect((await log()).at(-1)).toMatchObject({
       action: 'quiz.edit',
-      detail: 'Fantest december 2026; inleiding; slottekst; vraag 1',
+      detail: 'Fankwis december 2026; inleiding; slottekst; vraag 1',
     })
   })
 
@@ -215,7 +215,7 @@ describe('saveQuiz', () => {
     expect(stored.locked).toBe(true)
     expect(stored.values).toEqual(expected)
     expect((await log()).at(-1)).toMatchObject({
-      detail: 'Fantest december 2026; slottekst; alles goed aan bij vraag 4',
+      detail: 'Fankwis december 2026; slottekst; alles goed aan bij vraag 4',
     })
   })
 

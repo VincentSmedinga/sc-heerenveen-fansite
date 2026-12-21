@@ -4880,6 +4880,7 @@
 - **Later:** de kaart Tegen ons toont sinds 14 december 2026 geen aparte lijst met doelpunten meer (#2099); de zin staat boven de lijst met wedstrijden.
   `againstUs` is uit `readPlayerSeasonFacts`: de kaart leest haar doelpunten in `player-against.ts`.
 - **Later:** sinds 20 december 2026 heet de zijkolom "Meer cijfers en verhalen over deze speler" als de kaart Van de tribune erin staat (#2233).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De regel onder de naam is plaats, jaar en leeftijd, en de kerngetallen beginnen met seizoenen en wedstrijden
 
@@ -5375,6 +5376,7 @@
 - **Waarom:** de redactie is klein en overlegt zelf; een verplichte tweede persoon vertraagt zonder dat het iets oplevert.
 - **Alternatieven:** alleen een redacteur publiceert (zoals #1156 deed); een gepubliceerd artikel op slot voor zijn auteur.
 - **Later:** zie _De redactie schrijft de Fantest in het beheer, en een ingevulde quiz is vergrendeld_ (25 november 2026): een auteur schrijft en publiceert ook de Fantest, elke quiz.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De pagina Kwaliteit is een werktabel met een kolom per deel van de gegevens
 
@@ -6249,6 +6251,7 @@
   De inhoud is gelijk gebleven.
 - **Later:** de kaart blijft de leeftijd van nu tonen, en de regel heet sinds 2 december 2026 "Gemiddelde leeftijd nu".
   De grafiek Leeftijd van de selectie op Historie toont wel de leeftijd op 1 september, voor elk seizoen (zie _Leeftijd van de selectie toont de gemiddelde leeftijd op 1 september_, #1897).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De kaart toont alleen wat we kennen, en zegt hoeveel dat is
 
@@ -6265,6 +6268,7 @@
 - **Later:** sinds 26 november 2026 staan op de kaart ook de aantallen per positie, alleen bij een selectie die `bijna` of `compleet` is (zie _De aantallen per positie staan in "In het kort"_, #788).
 - **Later:** sinds 30 november 2026 staat er voor de leeftijd en voor het land elk een eigen zin, zoals "Van 5 van de 28 spelers kennen we de leeftijd niet." (#1768).
   Zie _Een regel over ontbrekende gegevens zegt in een zin wat we missen_ in `redactie.md`.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Het land per regel blijft de vlag
 
@@ -6388,6 +6392,7 @@
 - **Later:** sinds 2 december 2026 staat naast de vier kaarten de kaart "Meer van 2026/27", met één feit en één link per thema (zie _De korte kaarten op Spelers blijven naast Meer van 2026/27_, #1891).
 - **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): de kleine kaart De nul gehouden noemt de laatste keer niet meer en heeft geen link, maar toont alle wedstrijden van het seizoen in twee lijsten.
   De andere drie kaarten blijven zoals hier.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De kwaliteit van wedstrijden staat onder Wedstrijden, en elk onderwerp krijgt zijn eigen kwaliteitslijst
 
@@ -7198,6 +7203,7 @@
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): Fans staat altijd in het hoofdmenu, en de balk heeft altijd de vier spellen.
   De kaart "Wat komt er" en de kaart om alvast een account te maken zijn weg.
   De lay-out roept `connection()` nog aan, zodat geen pagina tijdens de build wordt gemaakt.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Een supporter maakt een account met een schermnaam en een e-mailadres
 
@@ -7267,6 +7273,7 @@
   Een fout in een veld staat in de ErrorSummary en bij het veld, met dezelfde tekst.
 - **Waarom:** het ontwerp van het hoofdstuk Fans gebruikt één rustige soort melding, en de Notice heeft `role="status"`, zodat een schermlezer de melding van een limiet hoort.
 - **Alternatieven:** een groen vlak voor wat lukte en een rood vlak voor een limiet (meer kleur dan het ontwerp wil, en een limiet is geen fout van de supporter).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Een supporter logt in met een link of een code, en blijft ingelogd
 
@@ -7367,6 +7374,7 @@
 - **Later:** sinds 21 november 2026 hoort Mijn account met zijn pagina's er ook bij (#1452).
 - **Later:** sinds 20 december 2026 hebben ook de pagina's van een verhaal onder `/fans/tribune` geen balk met de spellen (#2230).
 - **Later:** sinds 21 december 2026 hebben de pagina Tribune zelf en de spelregels ervan wel de balk, met Tribune als vijfde onderdeel (#2275).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Een supporter wijzigt zijn schermnaam en zijn e-mailadres
 
@@ -7502,6 +7510,7 @@
 - **Waarom:** de pagina toont alles wat de site van het account bewaart, en de kolom bestaat altijd.
 - **Alternatieven:** de rij weglaten zolang de Prognose uit staat (de pagina toont dan minder dan er bewaard is).
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de Prognose kan niet meer uit staan, en de rij staat er zoals hier.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De redactie beheert de accounts van supporters
 
@@ -7560,6 +7569,7 @@
   De oude en de nieuwe schermnaam en het adres staan er nooit in, en de regels in het logboek van de site noemen geen naam, nummer of adres.
 - **Waarom:** het logboek is voor wie het deed en waarom, en de redactie leest het zonder iets over de supporter te leren wat ze niet nodig heeft.
 - **Alternatieven:** de naam voor en na in het logboek (een naam die kwetst blijft zo in het logboek staan).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De knop voor licht en donker houdt zijn plek vóór het laden
 
@@ -7631,6 +7641,7 @@
 - **Later:** zie _De Tags van de spellen van Fans schrijven de tijd met een dubbele punt_ (16 december 2026, #2169): de punt vervalt, de Tag zegt "Open tot za 16:45".
   De aftrap erboven blijft zoals hij was.
 - **Later:** zie _De spellen van Fans schrijven de hele weekdag bij de deadline_ (16 december 2026, #2170): binnen zes dagen zegt de Tag "Open tot zaterdag 16:45".
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De privacyverklaring zegt wat een account bewaart en welk cookie je krijgt
 
@@ -7650,6 +7661,7 @@
   De tekst zegt dat zo.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): `/privacy` heeft altijd de tekst over het account, het cookie, de herinnering en de Fantest.
   De pagina zonder accounts bestaat niet meer.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De herinnering voor de Prognose gaat de dag voor de aftrap uit, met een afmeldlink zonder inloggen
 
@@ -7687,6 +7699,7 @@
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de Prognose kan niet meer uit staan; de stap haalt de oude rijen weg zoals hier.
 - **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de regel "Een herinnering per e-mail" met de link "Instellen" onder de bevestiging is vervallen.
   De schakelaar staat alleen op Mijn account.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De punten van de Prognose zijn die van de oude Fansite en worden bij het lezen berekend
 
@@ -7769,6 +7782,7 @@
 - **Later:** zie _Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling_ (21 december 2026, #2269): de kaart "Punten" heet nu "Spelregels", en "Zo deed iedereen het" is de kaart "Vorige ronde" in de zijkolom.
 - **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de kaarten "Jouw voorspellingen" en "Je punten" op `/fans/prognose` vervallen.
   De voorspellingen staan op `/fans/prognose/je-voorspellingen`, en de punten van één wedstrijd staan daar per onderdeel, met een van vier uitkomsten.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De ranglijst van de Prognose is er per seizoen en per wedstrijd
 
@@ -7848,6 +7862,7 @@
 - **Later:** op 25 november 2026 is de kaart Fans vervangen door een kleine kaart per open spel, en is `OpenGameList` weg (zie _Elk open spel heeft een kleine kaart op de voorpagina, onder het forum_, #1645).
   De kaarten blijven openbaar, voor iedereen gelijk en zonder cookie.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): er is geen instelling meer voor accounts of voor een spel.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De regels van alle spellen staan op één pagina
 
@@ -7870,6 +7885,7 @@
   De regel voor gelijke punten is dezelfde als die van de stand.
 - **Waarom:** de pagina kan zo niet anders zeggen dan het spel doet.
 - **Alternatieven:** de bedragen in de tekst typen.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De spelerspagina toont de cijfers van supporters, per seizoen en per wedstrijd
 
@@ -7889,6 +7905,7 @@
   De pagina leest de cijfers van een speler via al zijn rijen in `players`, zodat een speler met meer dan één seizoen één lijst krijgt.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart hangt niet meer aan een instelling.
   Een speler zonder seizoen om te tonen heeft nog steeds geen kaart.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De kaart "Wat supporters toen voorspelden" staat bij de oude wedstrijden, achter de schakelaar van de Prognose
 
@@ -7907,6 +7924,7 @@
   Een gespeelde eindstand met minder dan drie voorspellingen staat niet meer onder "anders", maar in een eigen rij.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de schakelaar is weg.
   Een wedstrijd zonder oude voorspellingen heeft nog steeds geen kaart.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De kaart Uitblinker staat bij de oude wedstrijden, achter de schakelaar van de Uitblinker
 
@@ -7946,6 +7964,7 @@
 - **Later:** zie _De trainer staat als laatste regel in de tabel met gemiddelden_ (22 november 2026): de trainer staat nu als laatste regel in de tabel van de kaart, met de cijfers van toen en dezelfde bronregel.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de schakelaar is weg.
   Een wedstrijd zonder cijfers heeft nog steeds geen kaart.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Een supporter geeft elke speler van de laatste wedstrijd die 30 minuten of langer speelde een cijfer
 
@@ -7988,6 +8007,7 @@
 - **Alternatieven:** het venster aan de klok van de applicatie binden (een trage aanvraag glipt erdoorheen); een eigen kolom met het sluitmoment (die kan van de wedstrijden afwijken als een aanvang verschuift).
 - **Let op:** het formulier heeft nog geen cijfer voor de trainer (#1478), dus de teller en de teksten tellen alleen spelers.
 - **Later:** zie _De hoofdtrainer krijgt in de Uitblinker een cijfer, als laatste groep van het formulier_ (22 november 2026): het formulier, de teller en de teksten tellen de trainer nu mee.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De import sluit het venster en zet de gemiddelden in `match_player_ratings`
 
@@ -8017,6 +8037,7 @@
 - **Later:** sinds _De wedstrijdpagina toont de nieuwe cijfers pas als het venster sluit_ (22 november 2026) toont de tabel na het opslaan ook de kolom Gem met de tussenstand, en heet het bijschrift "Jouw cijfers en de tussenstand".
 - **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): de kolom Gem en het bijschrift "Jouw cijfers en de tussenstand" zijn weer weg.
 - **Later:** zie _Uitblinker en Fantest tonen hun tabellen en lijsten zoals de rest van de site_ (21 december 2026, #2273): de Notice met het sluitmoment is weg, de knop "Wijzigen" staat onder de tabel en de kop blijft "Geef je cijfers".
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De wedstrijdpagina toont de nieuwe cijfers pas als het venster sluit
 
@@ -8043,6 +8064,7 @@
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de schakelaar is weg: de kaart staat bij nieuwe en bij oude wedstrijden.
 - **Later:** zie _Een tijd is overal "20:00", zonder "uur", uit één functie_ in `redactie.md` (16 december 2026, #2169): de kaart zegt "De uitslag staat hier vanaf donderdag 26 november om 20:00".
 - **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): voor het sluiten ziet een supporter op `/fans/uitblinker` alleen de eigen cijfers, zonder kolom Gem, zonder "nog te weinig cijfers" en zonder uitblinker in tekst.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Spelers › Cijfers rangschikt de seizoencijfers, en de Uitblinker van het jaar heeft een eigen pagina
 
@@ -8074,6 +8096,7 @@
 - **Later:** zie _Op de pagina Uitblinker staat altijd de kaart Eerdere winnaars_ (25 november 2026): de sterke kaart "Eerdere winnaars" vervangt de zachte kaart en staat er altijd, ook zonder uitblinker.
 - **Later:** zie _De kaart Cijfers van de fans volgt het seizoen van de pagina_ (26 november 2026): de eigen seizoenkeuze en `?seizoen=` zijn weg.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart en de pagina hangen niet meer aan een instelling.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De hoofdtrainer krijgt in de Uitblinker een cijfer, als laatste groep van het formulier
 
@@ -8095,6 +8118,7 @@
   Een dag met twee kandidaten laat de groep weg, zodat er geen cijfer komt voor een persoon die we niet kennen.
 - **Alternatieven:** de trainer als speler in `player_ratings` (de uitblinker moet hem dan weglaten); de trainer alleen per seizoen beoordelen; een trainer kiezen bij twee kandidaten (een cijfer voor iemand die misschien niet coachte).
 - **Later:** zie _De trainer staat als laatste regel in de tabel met gemiddelden_ (22 november 2026): de trainer staat nu als laatste regel in de tabel, ook in je eigen tabel met de tussenstand, waar de plek van zijn gemiddelde niet meer een streepje is.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De cijfers van een geblokkeerd account tellen niet meer mee
 
@@ -8116,6 +8140,7 @@
   Mislukt de herberekening na het blokkeren of vrijgeven, dan klopt het gemiddelde tot de volgende import niet, want de herberekening staat na de transactie van de redactie en `closeRatingWindows` schrijft een gesloten venster niet opnieuw.
 - **Later:** zie _De trainer staat als laatste regel in de tabel met gemiddelden_ (22 november 2026): de cijfers van de trainer volgen dezelfde regel.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de herberekening hangt niet meer aan een instelling.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De Uitblinker van het jaar is de speler met het hoogste seizoencijfer, ook voor de oude seizoenen
 
@@ -8134,6 +8159,7 @@
 - **Alternatieven:** de acht namen overtypen van de oude pagina (kost handwerk en kan afwijken van de cijfers); een drempel van zes wedstrijden voor de titel (strenger dan een seizoencijfer, en de oude seizoenen hebben soms minder wedstrijden met cijfers); bij een gelijke stand de speler met minder cijfers kiezen.
 - **Let op:** migratie 0108 haalt de tabel `old_season_winners` weg.
   Zij was altijd leeg, want de namen zijn nooit overgetypt.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De trainer staat als laatste regel in de tabel met gemiddelden
 
@@ -8153,6 +8179,7 @@
 - **Alternatieven:** een eigen kaart voor de trainer; de trainer bij de spelers in de tabel zetten.
 - **Let op:** het seizoencijfer van de trainer en een ranglijst van trainers zijn er niet; daar is geen ontwerp voor.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): het cijfer voor de trainer hangt niet meer aan een instelling.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De tabel van de Uitblinker staat op gemiddelde, de beste bovenaan
 
@@ -8171,6 +8198,7 @@
   Het formulier blijft alfabetisch, en de ranglijst van het seizoen en de uitblinker van het jaar houden hun eigen regel.
   De gemiddelden in de database veranderen niet, alleen de uitblinker bij een gelijk gemiddelde met een verschillend aantal cijfers.
 - **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): er is geen tussenstand meer op `/fans/uitblinker`; de tabel na het opslaan volgt de opstelling.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De Fantest van toen is een archief dat niets bewaart, en zijn pagina's staan open voor iedereen
 
@@ -8201,6 +8229,7 @@
 - **Later:** sinds 25 november 2026 staan ook de gesloten maanden van de redactie in de lijst en onder hetzelfde adres, met de uitslag eerst (zie _Een gesloten maand van de Fantest opent met de uitslag_).
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): het archief staat altijd open: de lijst, elke maandpagina en de actie.
   Het menu-item staat er altijd, en de pagina's staan in de sitemap.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De tabel van de telling heeft de uitkomsten als rijen
 
@@ -8212,6 +8241,7 @@
 - **Alternatieven:** de vier kolommen houden met korte koppen en een uitleg eronder; een scrollgebied (we scrollen niet zijwaarts).
 - **Later:** dit vervangt de korte koppen (`short`) die #1455 op de pagina met de spelregels invoerde.
 - **Later:** zie _Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling_ (21 december 2026, #2269): de kaart "Punten" heet nu "Spelregels".
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Het spel heet Fjouwer, en een fan kiest vier spelers door ze aan te vinken
 
@@ -8246,6 +8276,7 @@
   Dat blijft zo; de twee spelen hebben elk hun eigen regel.
 - **Later:** zie _Een tijd is overal "20:00", zonder "uur", uit één functie_ in `redactie.md` (16 december 2026, #2169): de pagina schrijft "om 00:00", zonder "uur".
   Het moment waarop het spel sluit, blijft.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De vier van een fan staan in `fantasy_picks`, en de erfenis wordt in de query uitgerekend
 
@@ -8283,6 +8314,7 @@
 - **Later:** zie _De volledige naam, behalve op het veld en de vakjes van Fjouwer_ (28 november 2026): de kaart toont van elke speler de volledige naam.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): een spel kan niet meer uit staan.
   Een wedstrijd zonder vier heeft nog steeds geen kaart.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De kop van de kaart Jouw voorspellingen is het totaal
 
@@ -8295,6 +8327,7 @@
 - **Waarom:** het totaal is het getal waar het om gaat, en een kaart zonder naam is voor een schermlezer niet te vinden.
 - **Alternatieven:** een losse `aria-label` op de kaart (de kop leest dan als een los getal in de lijst met koppen); de regel onder de kop houden.
 - **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de kaart "Jouw voorspellingen" bestaat niet meer; de pagina "Je voorspellingen" heeft een kop zonder totaal, en het totaal staat in de kaart "Je punten".
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De punten van Fjouwer worden bij het lezen berekend uit het verslag, en een minuut bewaard in het geheugen
 
@@ -8354,6 +8387,7 @@
 - **Let op:** de kaart linkt naar de stand (#1473), en de pagina van de stand linkt terug met "Spelregels".
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart en zijn link staan er altijd.
 - **Later:** zie _Elk spel heeft een eigen pagina met spelregels, zonder overzichtspagina_ (21 december 2026, #2268): de regels van Fjouwer staan op `/fans/fjouwer/spelregels`, de punten en de voorbeelden in kaarten in de zijkolom.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De eerdere wedstrijden van Fjouwer staan op een eigen pagina
 
@@ -8367,6 +8401,7 @@
 - **Waarom:** de spelpagina blijft kort en gaat over het kiezen, en de wedstrijden van eerder staan bij elkaar op een plek met genoeg ruimte voor wat elke speler opleverde.
 - **Alternatieven:** de kaart op de spelpagina houden met de knop van `ShowAll`; de eerdere wedstrijden in de zijkolom.
 - **Later:** zie _De rest van een lijst komt met een knop in dezelfde tabel of lijst erbij_ (26 november 2026, #1690): "Eerdere wedstrijden" van Fjouwer heeft geen knop "Toon alle N wedstrijden" meer, want de lijst staat heel op een eigen pagina.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De spelerspagina toont wat een speler deed tegen ons, uit onze eigen verslagen
 
@@ -8479,6 +8514,7 @@
 - **Alternatieven:** de meeste cijfers als maat (beloont spelen en bekendheid, en de drie oudste seizoenen hebben geen aantal); bij een gelijke stand meer cijfers laten beslissen; de tabel naast de kaarten laten staan (dubbele informatie); de sterke kaart op een telefoon onderaan zetten.
 - **Later:** zie _De Uitblinker van de uitblinkers valt op in de kaart van zijn seizoen_: de aparte, sterke kaart is weg, en "Seizoencijfer van de Fansite" heet "Gemiddelde van alle cijfers".
 - **Later:** zie _Een kaart van een spel is wit, met het watermerk en de kop in de kleur van het spel_ in `designsysteem.md` (25 november 2026, #1648): de kaarten van de seizoenen zijn wit, op de zachte kaart van het beste seizoen na.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De kaart Per seizoen toont ook de gele en rode kaarten
 
@@ -8539,6 +8575,7 @@
   De site slaat nergens afbeeldingen op, en dat is een eigen stuk werk.
 - **Alternatieven:** auteurs alleen hun eigen quizzen geven (er is maar één quiz per maand en de redactie maakt hem samen); slepen om te sorteren (werkt niet zonder JavaScript); een nummer per vraag intypen (foutgevoelig); plaatjes bij vragen (later een eigen issue, met een alt-tekst en opslag op onze eigen host).
 - **Later:** zie _Een supporter doet de Fantest van de maand één keer_ (25 november 2026): de goede antwoorden gaan ook na het versturen niet naar de browser zolang de maand loopt.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Een supporter doet de Fantest van de maand één keer
 
@@ -8569,6 +8606,7 @@
 - **Let op:** zet de redactie na het versturen "alles goed" bij een vraag, dan verandert de bewaarde score niet vanzelf.
   Wie de cijfers van een gesloten maand toont (#1483, #1484), beslist of hij de score opnieuw uitrekent uit de bewaarde antwoorden.
 - **Later:** de cijfers en de eigen score van een gesloten maand rekent de site uit de bewaarde antwoorden (zie _Een gesloten maand van de Fantest opent met de uitslag_).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De ranglijst van de Fantest telt de gesloten maanden uit de bewaarde antwoorden
 
@@ -8591,6 +8629,7 @@
   "Alles goed" annuleert een slechte vraag, en dat hoort voor iedereen te gelden, ook voor wie eerder verstuurde.
 - **Alternatieven:** ook de lopende maand tellen; de bewaarde score optellen (dan helpt het annuleren van een vraag alleen wie later verstuurt); een opgeheven account als "Voormalige fan" laten staan, zoals bij Fjouwer (het issue wil er niets van terugzien); de supporter zonder naam in de standen zijn eigen plaats tonen, zoals bij Fjouwer (het issue vraagt geen regel); een stand over de laatste vijf quizzen (kan later).
 - **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): de pagina `/fans/fantest/ranglijst` bestaat niet meer en stuurt door naar `/fans/fantest`.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker
 
@@ -8610,6 +8649,7 @@
   De tussenstand voor wie zelf cijfers gaf, is tekst die de pagina niet nodig heeft, en de cijfers van anderen blijven zo uit beeld tot het venster sluit.
   Het adres van de regels verandert pas bij het issue over de spelregels per spel.
 - **Alternatieven:** de ranglijstpagina houden en alleen de link weghalen (de pagina blijft dan verweesd achter); de omleiding in de stap van de Fantest zetten (de pagina is dan een stap lang zonder link).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Uitblinker en Fantest tonen hun tabellen en lijsten zoals de rest van de site
 
@@ -8633,6 +8673,7 @@
   Het pictogram en de uitlegzin houden de kaarten kort, ook op een telefoon.
 - **Alternatieven:** de tabel van de cijfers over de hele kaart laten lopen (dan staat de naam ver van het cijfer); een eigen tabel in de site in plaats van `DataTable` met `PlayerName` als `display`; de lijst van de Fantest als een kaart met een lijst per jaar, zoals voorheen.
 - **Later:** zie _Een gesloten maand van de Fantest opent met de uitslag, en is daarna na te spelen_: de lijst heet nu ook met een maand van de redactie "Fantest van toen", niet "Eerdere maanden".
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Een gesloten maand van de Fantest opent met de uitslag, en is daarna na te spelen
 
@@ -8660,6 +8701,7 @@
 - **Alternatieven:** de maand openen als formulier, zoals het archief (dan zijn de antwoorden pas na het spelen te lezen); de uitslag van de laatste maand met alle vragen op `/fans/fantest` zelf (een heel lange pagina); de bewaarde score optellen (dan wijkt de uitslag af van de ranglijst).
 - **Let op:** het gemiddelde en de percentages verschuiven als de redactie later "alles goed" zet.
 - **Later:** zie _Uitblinker en Fantest tonen hun tabellen en lijsten zoals de rest van de site_ (21 december 2026, #2273): de lijst heet ook met een maand van de redactie "Fantest van toen", niet "Eerdere maanden".
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Elk open spel heeft een kleine kaart op de voorpagina, onder het forum
 
@@ -8679,6 +8721,7 @@
 - **Later:** zie _Een kaart van een spel is wit, met het watermerk en de kop in de kleur van het spel_ in `designsysteem.md` (25 november 2026, #1648): de kaarten zijn wit, niet zacht.
 - **Later:** zie _De Tags van de spellen van Fans schrijven de tijd met een dubbele punt_ (16 december 2026, #2169): de Tag die hier genoemd staat, zegt "Open tot za 16:45".
 - **Later:** zie _De spellen van Fans schrijven de hele weekdag bij de deadline_ (16 december 2026, #2170): binnen zes dagen zegt de Tag "Open tot zaterdag 16:45".
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Wedstrijden linkt onder de wedstrijd naar het open spel
 
@@ -8688,6 +8731,7 @@
   De link begint met het icoon van het spel en eindigt met een pijl (`GameLinks`), en staat los van de link naar de wedstrijdpagina.
 - **Waarom:** de vraag staat zo bij de wedstrijd zelf, en het programma blijft bovenaan.
 - **Alternatieven:** kaarten boven Programma; alleen links voor de Prognose en de Uitblinker.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Een kaart of link staat er alleen zolang het spel open is, en één plek zegt wanneer
 
@@ -8700,6 +8744,7 @@
 - **Waarom:** de pagina's blijven kort en cachebaar, en wat van jou is, staat op `/fans` en op de pagina van het spel.
   Lezen bij elk bezoek houdt de kaart gelijk met de klok.
 - **Alternatieven:** de kaart altijd tonen, met de stand of de laatste uitblinker; de open spellen een paar minuten bewaren (dan blijft een gesloten spel langer staan).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## `/fans` toont per spel dat aan staat een kaart, met wat er speelt en wat van jou is
 
@@ -8729,6 +8774,7 @@
 - **Later:** zie _De Tags van de spellen van Fans schrijven de tijd met een dubbele punt_ (16 december 2026, #2169): de Tag zegt "Open tot za 16:45", en die van de Fantest "Open tot ma 30 nov 23:59".
 - **Later:** zie _De spellen van Fans schrijven de hele weekdag bij de deadline_ (16 december 2026, #2170): binnen zes dagen zegt de Tag "Open tot zaterdag 16:45".
 - **Later:** zie _Fans toont per spel een statuskaart, en een bezoeker per spel een rij met de kaart "In cijfers"_ (21 december 2026, #2271): met een login staat er geen stand meer op de kaarten, en de Tag staat rechtsboven.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Fans toont per spel een statuskaart, en een bezoeker per spel een rij met de kaart "In cijfers"
 
@@ -8753,6 +8799,7 @@
   De cijfers voor een bezoeker laten zien wat er te doen valt zonder iets te vragen.
 - **Alternatieven:** de bovenste drie van de stand op de kaart houden (dat maakte de pagina te lang); de Tag onder de kop laten staan (het ontwerp zet hem rechtsboven); "Klaar" ook voor een opgeslagen Prognose (dan zegt de Tag dat er niets meer te doen is, terwijl je nog kunt wijzigen).
 - **Later:** de kaart van Tribune staat er sinds 21 december 2026, na de vier spellen, halfbreed en zonder Tag (#2275).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## `/fans` blijft vindbaar voor zoekmachines, ook met de korte standen
 
@@ -8762,6 +8809,7 @@
 - **Waarom:** `/fans` is de startpagina van het hoofdstuk, en die moet te vinden zijn.
   Wie zijn naam niet in de standen wil, zet dat uit op Mijn account.
 - **Alternatieven:** `noindex` zolang de pagina een stand toont, zoals de ranglijst van de Fantest.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Nederland staat op Op land in een eigen eerste kolom
 
@@ -8787,6 +8835,7 @@
 - **Alternatieven:** "In het kort" onder de selectie; voor het lopende seizoen de koploper van het seizoen.
 - **Later:** sinds 26 november 2026 staat tussen de Uitblinker en de vier kleine kaarten de kaart "Veranderingen in de selectie" (zie _Veranderingen in de selectie staan in de zijkolom van Spelers_, #788).
   Sinds 26 november 2026 staat "In het kort" zacht bovenaan de zijkolom, boven de Uitblinker, en staan de veranderingen als "Mutaties" onder de selectie (zie _"In het kort" staat bovenaan de zijkolom van Spelers_ en _De mutaties staan onder de selectie, als "Erin" en "Eruit"_, #1700).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De ranglijst van de fans op Spelers › Cijfers toont de top 5
 
@@ -8796,6 +8845,7 @@
 - **Waarom:** de pagina blijft kort, en de hele lijst is met één klik te zien.
 - **Alternatieven:** een lijst van wie het vaakst Uitblinker van een wedstrijd was.
 - **Later:** zie _De rest van een lijst komt met een knop in dezelfde tabel of lijst erbij_ (26 november 2026): de andere spelers staan in dezelfde tabel, achter de knop "Toon alle N spelers".
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Op de pagina Uitblinker staat altijd de kaart Eerdere winnaars
 
@@ -8807,6 +8857,7 @@
   De sterke kaart valt op.
 - **Alternatieven:** de zachte kaart met het seizoen in de kop houden; de link in de kaart "Zo werkt het" zetten (die gaat over de regels, en met een Uitblinker staat de link er dan twee keer of verhuist hij); een losse kaart met alleen de link.
 - **Later:** zie _Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling_ (21 december 2026, #2269): de kaart heet "Uitblinkers", is zacht, toont een tabel en staat alleen als een fan is ingelogd.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Een fan vraagt de inloglink op de pagina van het spel zelf
 
@@ -8833,6 +8884,7 @@
 - **Alternatieven:** een eigen actie per spel; een formulier dat naar de pagina Inloggen gaat en daar de fouten toont.
 
 - **Later:** zie _De kaart om in te loggen is één onderdeel, overal Sand_ (21 december 2026, #2270): ook in de kaart van een spel is het een kaart, zonder lijn, en de witte kaart op Fans en de Fantest is Sand.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De kaart om in te loggen is één onderdeel, overal Sand
 
@@ -8844,6 +8896,7 @@
 - **Waarom:** er waren drie vormen van dezelfde kaart: een lijn met een formulier, een witte kaart en een formulier op een eigen pagina.
   Eén onderdeel houdt de tekst, het pictogram en de breedte van de knop overal gelijk.
 - **Alternatieven:** twee varianten, één voor los en één voor in een kaart.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De pagina Account maken zet het formulier in een kaart, met smalle velden
 
@@ -8927,6 +8980,7 @@
 - **Waarom:** de andere pagina's wisselen zo ook.
   Links werken zonder JavaScript, dus een aparte versie is niet nodig, en een klik telt niet als nieuw bezoek.
 - **Alternatieven:** de eigen schakelaar houden.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De Uitblinker van de uitblinkers valt op in de kaart van zijn seizoen
 
@@ -8940,6 +8994,7 @@
 - **Waarom:** de losse kaart herhaalde een speler die al op de pagina stond.
   De zachte kaart en het label zeggen genoeg; een ander teken vond de projecteigenaar bij nader inzien niet nodig, anders dan het issue vroeg.
 - **Alternatieven:** de losse kaart houden; de beste bovenaan in een brede kaart; een groter zegel in een andere kleur voor de beste (zie ook _De uitblinker staat in een ster met facetten_ in `designsysteem.md`).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Op het veld staat een speler van de tegenstander zonder voornaam
 
@@ -9137,6 +9192,7 @@
   In de brede kolom onder "In het kort" (dan komt de selectie lager).
 - **Later:** sinds 26 november 2026 heet de kaart "Mutaties" en staat ze wit in de hoofdkolom onder de selectie (zie _De mutaties staan onder de selectie, als "Erin" en "Eruit"_, #1700).
   De bronvermelding blijft zoals ze is.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De aantallen per positie staan in "In het kort"
 
@@ -9156,6 +9212,7 @@
 - **Waarom:** de selectie komt zo meteen onder de seizoenskiezer, en de cijfers in het kort vullen de lijst aan.
 - **Alternatieven:** onder de Uitblinker.
   Boven de selectie in de brede kolom, zoals sinds #1647.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## "In het kort" telt de spelers niet per positie
 
@@ -9208,6 +9265,7 @@
   De sectie heet daar "Van de fans" en heeft alleen de kaarten van de fans; de bronvermelding sluit de pagina af.
   Voor de Voorbeschouwing blijft deze beslissing gelden.
 - **Later:** met de kaart "Van de tribune" erin heet die sectie "Stand, vorm, prognose en verhalen" (#2232).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De kaarten Het makkelijkst en Het moeilijkst tonen een vaste top 5
 
@@ -9292,6 +9350,7 @@
 - **Waarom:** wat de fans vinden krijgt zo een plek bovenaan.
   Dezelfde volgorde op elk scherm houdt de volgorde van lezen en van de toets Tab gelijk aan het beeld.
 - **Alternatieven:** de rij onder Opstelling en Verloop (de opstelling komt dan eerst); op een telefoon een andere volgorde dan op een breed scherm.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom
 
@@ -10285,6 +10344,7 @@
 - **Later:** zie _Een feit over minuten of assists staat er pas als de helft van de wedstrijden een verslag heeft_ (5 december 2026).
   Speeltijd staat er niet meer zodra één verslag klaar is, maar pas als minstens de helft van de gespeelde wedstrijden een verslag heeft.
   De rest blijft gelden.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Speeltijd heeft de kaart Kaarten: de spelers met de meeste gele en rode kaarten
 
@@ -10395,6 +10455,7 @@
   De beslissing dat een spel zonder iets te tonen geen kaart heeft, bedoelde een afgelopen wedstrijd zonder cijfers.
 - **Alternatieven:** de kaart alleen met voorspellingen, zoals tot nu; een link bij de wedstrijd in plaats van een kaart.
 - **Later:** zie _De Prognose is open voor de komende drie wedstrijden_ (2 december 2026): het formulier staat open voor de eerste drie komende wedstrijden met een bekende aftrap, en de link van de kaart gaat naar de kaart van die wedstrijd, `/fans/prognose#wedstrijd-<nummer>`.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De Prognose is open voor de komende drie wedstrijden
 
@@ -10438,6 +10499,7 @@
 - **Waarom:** een bezoeker ziet op de Prognose een weg in bij elke open wedstrijd, en met dezelfde ids zou elk label naar het eerste veld wijzen.
 - **Alternatieven:** alleen de eerste kaart een weg in geven (het issue vraagt hem bij elke kaart); `useId` van React (ids zonder betekenis in de links van de lijst met fouten).
 - **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de drie wedstrijden zijn drie volle kaarten zonder uitklapper, de kaarten na de eerste heten "Voorspel ook de wedstrijd daarna", en een bezoeker ziet alleen de eerste.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina
 
@@ -10464,6 +10526,7 @@
 - **Alternatieven:** de kaart met je voorspellingen op de spelpagina houden; de uitkomst per blok in plaats van per onderdeel (een 4–1 bij een 3–0 en een 0–0 bij een 1–0 in één blok vragen twee woorden); de vier uitkomsten met alleen kleur (niet te onderscheiden zonder kleur).
 - **Keuze bij het bouwen:** de kaarten na de eerste kregen de kop uit het ontwerp ("Voorspel ook de wedstrijd daarna"), terwijl het issue alleen de kop van de eerste noemt.
   Een bezoeker ziet alleen de eerste kaart, dus de link "Voorspel ook" op de pagina van een wedstrijd verwijst voor een bezoeker naar een anker dat er niet is; dan opent de pagina bovenaan.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De herinnering voor de Prognose gaat per wedstrijd uit
 
@@ -10481,6 +10544,7 @@
 - **Waarom:** elke open wedstrijd heeft zijn eigen deadline, en een supporter die drie wedstrijden kan voorspellen, wil voor elk ervan een seintje.
   De limiet per run beschermt de zendlimiet van de hosting, dus hij telt alle berichten van een run samen.
 - **Alternatieven:** alleen een herinnering voor de eerstvolgende wedstrijd, zoals tot nu; één mail met alle wedstrijden die een supporter nog niet voorspelde (een ander bericht, buiten #1908); een limiet per wedstrijd (een run kan dan drie keer zoveel berichten sturen); een mail aan de redactie voor elke wedstrijd die de limiet haalt.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Antwoordt de app niet, dan toont de webserver de statische pagina `storing.html`
 
@@ -10710,6 +10774,7 @@
   Bij 61 voorspelde niemand hem.
   Een rij met 0 is ook een antwoord.
 - **Alternatieven:** de zin "De eindstand was …" houden (dan blijft "anders" een raadsel); de rij op de plek zetten waar hij op aantal hoort (de lijst staat al op aantal en de extra rij heeft het kleinste aantal, dus dat is dezelfde plek); ook een lijst van ruststanden met markering (een grotere kaart, en niet gevraagd).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De pagina van een speler toont hoe hij zijn wedstrijden speelde
 
@@ -10831,6 +10896,7 @@
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de spellen kunnen niet meer uit staan.
   De kaart om in te loggen staat altijd in een eigen rij.
 - **Later:** zie _Fans toont per spel een statuskaart, en een bezoeker per spel een rij met de kaart "In cijfers"_ (21 december 2026, #2271): de regel met de schermnaam is weg, en een bezoeker ziet per spel een rij met twee kaarten.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Herkomst door de jaren en Leeftijd van de selectie tellen de selectie zoals Spelers die toont
 
@@ -10872,6 +10938,7 @@
   Twee velden werken zonder JavaScript, met keuzerondjes en een selectievakje.
   De gemiddelden uit het archief van de Fansite (1 tot 10) en de nieuwe (3 tot 9½) liggen bijna helemaal op elkaar, dus een regel zou een verschil uitleggen dat niemand ziet.
 - **Alternatieven:** "7,5" in de decimale notatie van de site; één veld met "7,5", dat alleen met JavaScript te vullen is; een regel onder de tabellen met de oude gemiddelden.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De andere uitslagen van een speelronde staan op de pagina van de wedstrijd, niet op Wedstrijden
 
@@ -11354,6 +11421,7 @@
   Bij twee kaarten blijft het zoals het was.
 - **Waarom:** drie kaarten van ongelijke hoogte naast elkaar ogen rommelig.
 - **Alternatieven:** ook twee kaarten even hoog maken; de kaarten in een vaste hoogte.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Doelpunten per competitie toont ook de wedstrijden
 
@@ -11401,6 +11469,7 @@
 - **Keuze bij het bouwen:** de link terug op de pagina van Van de tribune gaat naar Fans, tot de pagina van Van de tribune zelf er is.
 - **Later:** de pagina van Van de tribune is er sinds 21 december 2026 (#2275), en de link terug gaat nu naar die pagina.
 - **Later:** zie _Account maken heeft twee zachte kaarten in de zijkolom_ (21 december 2026, #2276): de kaart "Je account" is vervangen door "Wat we bewaren" en "Heb je al een account?".
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling
 
@@ -11425,6 +11494,7 @@
 - **Waarom:** wie van het ene spel naar het andere gaat, vindt dezelfde dingen op dezelfde plek.
   De zes issues die erop volgen (#2270 tot #2275) vullen de kaarten, zonder de indeling te veranderen.
 - **Alternatieven:** per spel een eigen zijkolom, zoals het was (elk spel zocht zelf zijn plek); alle kaarten altijd tonen en leeg laten (een kaart zonder inhoud is lawaai).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De kaart Doelpuntenmakers van een seizoen toont de wedstrijden onder de rij van elke speler
 
@@ -12508,6 +12578,7 @@
   Zo kan een dubbele klik de grens niet omzeilen.
 - **Alternatieven:** het formulier op de wedstrijdpagina (dan moet het cookie van de fan ook daar meegaan en kan de pagina niet voor iedereen hetzelfde zijn); een eigen tabel voor de teller (meer opslag voor twee kolommen); de grens per 24 uur (een fan ziet dan niet wanneer het weer kan).
 - **Later:** zie _Een fan schrijft ook bij een speler, in dezelfde tabel en op dezelfde pagina's_ (20 december 2026): een verhaal kan ook bij een speler horen.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De redactie beoordeelt de verhalen van fans op `/beheer/tribune`
 
@@ -12540,6 +12611,7 @@
   Het is één kleine vraag per pagina.
 - **Alternatieven:** vijf minuten bewaren (een geblokkeerd account blijft dan nog even staan); de kaart ook vóór de aftrap (de link om te schrijven loopt dan dood).
 - **Later:** de kaart staat ook op de pagina van een speler, ook zonder bewaren; zie _Een fan schrijft ook bij een speler, in dezelfde tabel en op dezelfde pagina's_ (20 december 2026).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Alle verhalen bij een wedstrijd staan in twee kolommen
 
@@ -12589,6 +12661,7 @@
   Mijn account gaat dan alleen nog over het account.
 - **Alternatieven:** "Je verhalen" op Mijn account laten staan (dan zoekt een fan zijn verhalen op een andere plek dan waar hij ze schrijft); de pagina uit de sitemap laten (de pagina is voor iedereen gelijk en heeft een eigen beschrijving).
 - **Keuze bij het bouwen:** "Over een speler" gaat naar de lijst met spelers, want een verhaal over een speler begint op de pagina van die speler.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De site neemt de naam van een scheidsrechter uit zijn eigen gegeven
 
@@ -12762,3 +12835,20 @@
   Een balk wijst de verkeerde kant op bij een getal waarvan lager beter is.
   Een lijst aller tijden is er niet, volgens _Geen lijst aller tijden van wedstrijden, minuten, assists en kaarten per speler_ (14 november 2026), en een versie voor assists wacht tot de assists compleet zijn, net als Betrokken bij doelpunten.
 - **Alternatieven:** een schakelaar op Doelpuntenmakers (`SwitchLinks`); een kolom naast de doelpunten; een drempel van een kwart van de speeltijd; "per 90"; een omgekeerde balk.
+
+## De adressen van de onderdelen van Fans volgen hun Friese namen
+
+- **Datum:** 21 december 2026
+- **Besluit:** de adressen van de onderdelen van Fans volgen hun nieuwe namen, in kleine letters zonder accent of apostrof: `/fans/foarsizzing`, `/fans/utblinker`, `/fans/fankwis` en `/fans/fan-e-tribune`.
+  Fjouwer blijft `/fans/fjouwer` (#2303).
+  - Alles onder een adres gaat mee, zoals `/fans/foarsizzing/spelregels`, `/fans/utblinker/van-het-jaar`, `/fans/fankwis/<jaar>-<maand>` en `/fans/fan-e-tribune/wedstrijden`.
+  - Van de oude adressen komen geen doorverwijzingen: ze geven een 404.
+    Fans is nog niet openbaar, dus er is geen link buiten de site die kan breken.
+  - De doorverwijzingen die er al waren, wijzen voortaan naar de nieuwe adressen: `/fans/spelregels` naar `/fans/foarsizzing/spelregels` en `/fans/fantest/ranglijst` naar `/fans/fankwis`.
+  - De mappen onder `apps/site/src/app/fans/` volgen de adressen.
+    Bestanden, functies, sleutels en de database houden hun naam.
+  - Adressen buiten Fans blijven: de verhalen bij een wedstrijd of een speler (`/wedstrijden/<seizoen>/<wedstrijd>/tribune` en `/spelers/<naam>/tribune`) en de pagina's van Beheer (`/beheer/fantest` en `/beheer/tribune`).
+    Ze zijn geen onderdeel van Fans, en alleen de naam op de pagina verandert.
+- **Waarom:** een bezoeker die een adres deelt of leest, ziet dezelfde naam als op de pagina.
+  Zonder doorverwijzing blijft de code kleiner, en na de lancering is een adres vast.
+- **Alternatieven:** de adressen laten staan, met een Friese naam op de pagina en een Nederlandse in de adresbalk; doorverwijzingen van de oude adressen (later nog te zetten als er toch een link in omloop blijkt); ook de adressen onder Wedstrijden, Spelers en Beheer veranderen.

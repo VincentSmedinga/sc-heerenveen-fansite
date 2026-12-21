@@ -82,7 +82,7 @@ describe('the address for paper', () => {
   })
 
   it('leaves a return address without a code as it is', () => {
-    const address = 'https://example.test/fans/inloggen?terug=%2Ffans%2Fprognose%3Falle%3D1'
+    const address = 'https://example.test/fans/inloggen?terug=%2Ffans%2Ffoarsizzing%3Falle%3D1'
 
     expect(paperAddress(address)).toBe(address)
   })

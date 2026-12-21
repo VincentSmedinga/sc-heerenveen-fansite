@@ -13,7 +13,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Een verhaal van een fan uit Van de tribune, als citaat met een streep opzij.',
+          'Een verhaal van een fan uit Fan ’e tribune, als citaat met een streep opzij.',
           'Kies dit voor een tekst die een fan op de site zelf schreef; een bericht van het forum is een `ForumQuote`, met een link naar de bron.',
         ].join('\n'),
       },

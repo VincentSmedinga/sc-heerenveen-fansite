@@ -67,7 +67,7 @@ const kept: Partial<Record<GamePlace['part'], Pick<GamePlace, 'load' | 'tables'>
 }
 
 /**
- * The places of the games, in the order of the bar of games. Van de tribune is in the bar but
+ * The places of the games, in the order of the bar of games. Fan ’e tribune is in the bar but
  * is no game: its stories have their own card (#2275).
  */
 export const gamePlaces: readonly GamePlace[] = fansGames

@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic'
  * The pages of the site, the published articles, the page of each club we played and, for a
  * club we played at least `clubScorersMinimum` times, its page of scorers, the page of
  * each match that has one, the page of each player of ours (#1079) and the months of the
- * Fantest (#1480), as addresses and nothing else. Without the database the sitemap
+ * Fankwis (#1480), as addresses and nothing else. Without the database the sitemap
  * has the pages alone, and the log says why: a search engine that finds no articles in it
  * doesn't drop them, but a sitemap that fails could be read as a site that is gone.
  */
@@ -63,13 +63,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error(`Could not read the players for the sitemap: ${reasonOf(error)}`)
   }
 
-  // The months of the Fantest that are over are public: for a visitor the same for everyone.
+  // The months of the Fankwis that are over are public: for a visitor the same for everyone.
   try {
     for (const { month, year } of await loadArchive(getDatabase().db)) {
       entries.push({ url: urlOf(monthPath(year, month)) })
     }
   } catch (error) {
-    console.error(`Could not read the Fantest for the sitemap: ${reasonOf(error)}`)
+    console.error(`Could not read the Fankwis for the sitemap: ${reasonOf(error)}`)
   }
 
   return entries

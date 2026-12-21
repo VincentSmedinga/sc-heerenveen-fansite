@@ -29,7 +29,7 @@ export const screens: readonly Screen[] = [
   { href: '/beheer', label: 'Beheer', roles: allRoles },
   { href: '/beheer/berichten', label: 'Berichten', roles: workRoles },
   { href: '/beheer/artikelen', label: 'Artikelen', roles: allRoles },
-  { href: '/beheer/fantest', label: 'Fantest', roles: allRoles },
+  { href: '/beheer/fantest', label: 'Fankwis', roles: allRoles },
   { href: '/beheer/wedstrijden', label: 'Wedstrijden', roles: workRoles },
   { href: '/beheer/spelers', label: 'Spelers', roles: workRoles },
   { href: '/beheer/stadions', label: 'Stadions', roles: workRoles },
@@ -37,7 +37,7 @@ export const screens: readonly Screen[] = [
   { href: '/beheer/scheidsrechters', label: 'Scheidsrechters', roles: workRoles },
   { href: '/beheer/bezoek', label: 'Bezoek', roles: workRoles },
   { href: '/beheer/supporters', label: 'Fans', roles: workRoles },
-  { href: '/beheer/tribune', label: 'Van de tribune', roles: workRoles },
+  { href: '/beheer/tribune', label: 'Fan ’e tribune', roles: workRoles },
   { href: '/beheer/accounts', label: 'Accounts', roles: ['owner'] },
   { href: myAccountHref, label: 'Mijn account', roles: allRoles },
 ]

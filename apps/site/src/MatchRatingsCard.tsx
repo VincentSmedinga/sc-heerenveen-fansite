@@ -59,7 +59,7 @@ export function OldMatchRatingsCard({
   return (
     <Card aria-labelledby="uitblinker-supporters" game="uitblinker">
       <GameHeading id="uitblinker-supporters" level={2} meta="Van de fans">
-        Uitblinker
+        Útblinker
       </GameHeading>
       <RatingsTable names={names} ratings={ratings} />
       <Text appearance="meta">Cijfers van bezoekers van de Fansite, 2001 tot 2007.</Text>
@@ -86,7 +86,7 @@ export function NewMatchRatingsCard({
   return (
     <Card aria-labelledby="uitblinker-supporters" game="uitblinker">
       <GameHeading id="uitblinker-supporters" level={2} meta="Van de fans">
-        Uitblinker
+        Útblinker
       </GameHeading>
       {data.state === 'open' ? (
         <>

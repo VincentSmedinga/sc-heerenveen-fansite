@@ -8,7 +8,7 @@ import { type GameLinkItem, GameLinks } from './GameLinks'
 const match = 'sc Heerenveen – FC Twente'
 
 const items: GameLinkItem[] = [
-  { game: 'prognose', href: '/fans/prognose', match, text: 'Wat denk je dat het wordt?' },
+  { game: 'prognose', href: '/fans/foarsizzing', match, text: 'Wat denk je dat het wordt?' },
   { game: 'fjouwer', href: '/fans/fjouwer', match, text: 'Welke fjouwer stel jij op?' },
 ]
 
@@ -17,7 +17,7 @@ describe('GameLinks', () => {
     render(<GameLinks items={items} />)
 
     expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
-      '/fans/prognose',
+      '/fans/foarsizzing',
       '/fans/fjouwer',
     ])
     expect(screen.getByRole('link', { name: `Wat denk je dat het wordt? ${match}` })).toBeDefined()

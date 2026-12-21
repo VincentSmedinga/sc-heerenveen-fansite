@@ -62,7 +62,7 @@ export const SeasonOnly = meta.story({
 export const ArchiveOnly = meta.story({
   args: {
     figures: [
-      { figure: '42', label: 'Fantesten in het archief van de Fansite, 2001 tot 2005' },
+      { figure: '42', label: 'quizzen in het archief van de Fansite, 2001 tot 2005' },
       { figure: '2.052', label: 'keer gespeeld, toen' },
     ],
   },

@@ -45,11 +45,11 @@ const cardOf = (game: string, heading: string) => ({
 
 /** Every game has its card, as in the site. */
 function mockCards() {
-  readPrognoseCard.mockResolvedValue(cardOf('prognose', 'Prognose'))
-  readUitblinkerCard.mockResolvedValue(cardOf('uitblinker', 'Uitblinker'))
+  readPrognoseCard.mockResolvedValue(cardOf('prognose', 'Foarsizzing'))
+  readUitblinkerCard.mockResolvedValue(cardOf('uitblinker', 'Útblinker'))
   readFjouwerCard.mockResolvedValue(cardOf('fjouwer', 'Fjouwer'))
-  readFantestCard.mockResolvedValue(cardOf('fantest', 'Fantest'))
-  readTribuneCard.mockResolvedValue(cardOf('tribune', 'Van de tribune'))
+  readFantestCard.mockResolvedValue(cardOf('fantest', 'Fankwis'))
+  readTribuneCard.mockResolvedValue(cardOf('tribune', 'Fan ’e tribune'))
 }
 
 beforeEach(mockCards)
@@ -199,18 +199,18 @@ describe('FansPage, for a visitor who is not logged in', () => {
     const html = await render()
 
     expect(html).toContain(
-      'Voorspel de uitslag, geef de spelers een cijfer, kies de vier die jij opstelt en doe de Fantest.',
+      'Voorspel de uitslag, geef de spelers een cijfer, kies de vier die jij opstelt en doe de Fankwis.',
     )
     expect(headings(html)).toEqual([
       'Inloggen',
-      'Prognose',
-      'In cijfers van Prognose',
-      'Uitblinker',
-      'In cijfers van Uitblinker',
+      'Foarsizzing',
+      'In cijfers van Foarsizzing',
+      'Útblinker',
+      'In cijfers van Útblinker',
       'Fjouwer',
       'In cijfers van Fjouwer',
-      'Fantest',
-      'In cijfers van Fantest',
+      'Fankwis',
+      'In cijfers van Fankwis',
     ])
     expect(html).toContain('Log in om mee te doen. We mailen je een link en een code. Je hebt geen wachtwoord nodig.')
     expect(html).toMatch(/name="terug"[^>]*value="\/fans"/)
@@ -224,7 +224,7 @@ describe('FansPage, for a visitor who is not logged in', () => {
     expect(text).toContain('17.119 voorspellingen in het archief van de Fansite, 2001 tot 2007')
     expect(text).toContain('53.331 cijfers in het archief van de Fansite, 2001 tot 2007')
     expect(text).toContain('Nieuw dit seizoen: de eerste stand is van jou en de anderen')
-    expect(text).toContain('42 Fantesten in het archief van de Fansite, 2001 tot 2005')
+    expect(text).toContain('42 quizzen in het archief van de Fansite, 2001 tot 2005')
     expect(text).toContain('2.052 keer gespeeld, toen')
   })
 
@@ -239,10 +239,10 @@ describe('FansPage, for a visitor who is not logged in', () => {
   it('puts the card to log in on a row of its own and a game with its figures on each next row', async () => {
     expect(rows(await render())).toEqual([
       ['Inloggen', 'Inloggen'],
-      ['Prognose', 'In cijfers van Prognose'],
-      ['Uitblinker', 'In cijfers van Uitblinker'],
+      ['Foarsizzing', 'In cijfers van Foarsizzing'],
+      ['Útblinker', 'In cijfers van Útblinker'],
       ['Fjouwer', 'In cijfers van Fjouwer'],
-      ['Fantest', 'In cijfers van Fantest'],
+      ['Fankwis', 'In cijfers van Fankwis'],
     ])
   })
 
@@ -286,7 +286,7 @@ describe('FansPage, the cards of a supporter', () => {
   it('shows a card for each game in the order of the bar, and gives the session to the readers', async () => {
     const html = await render()
 
-    expect(headings(html)).toEqual(['Prognose', 'Uitblinker', 'Fjouwer', 'Fantest', 'Van de tribune'])
+    expect(headings(html)).toEqual(['Foarsizzing', 'Útblinker', 'Fjouwer', 'Fankwis', 'Fan ’e tribune'])
     expect(html).not.toContain('In cijfers')
     expect(html).not.toContain('name="e-mail"')
 
@@ -299,9 +299,9 @@ describe('FansPage, the cards of a supporter', () => {
     const html = await render()
 
     expect(rows(html)).toEqual([
-      ['Prognose', 'Uitblinker'],
-      ['Fjouwer', 'Fantest'],
-      ['Van de tribune', null],
+      ['Foarsizzing', 'Útblinker'],
+      ['Fjouwer', 'Fankwis'],
+      ['Fan ’e tribune', null],
     ])
     expect(html.match(/hf-game-status-card/g)).toHaveLength(5)
   })
@@ -310,8 +310,8 @@ describe('FansPage, the cards of a supporter', () => {
     readFjouwerCard.mockResolvedValue(undefined)
 
     expect(rows(await render())).toEqual([
-      ['Prognose', 'Uitblinker'],
-      ['Fantest', 'Van de tribune'],
+      ['Foarsizzing', 'Útblinker'],
+      ['Fankwis', 'Fan ’e tribune'],
     ])
   })
 

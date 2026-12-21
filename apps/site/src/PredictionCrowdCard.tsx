@@ -14,10 +14,10 @@ import { reasonOf } from '#src/errors'
 import { isFormOpen, isOpen, matchCardPath, predictionPath } from '#src/fans/prediction'
 import { type MatchCrowd, matchCrowd, oldMatchCrowd, shareText } from '#src/fans/prediction-crowd'
 
-// The card Prognose on the page of a match (issue 1453): what supporters predicted, as figures
-// for a group and never a name. The page is the same for every visitor, so the card reads
-// nothing personal: only the cached figures of the match and the state of the form. While the
-// form of the match is open, the card is there without predictions too, and invites the
+// The card Foarsizzing on the page of a match (issue 1453): what supporters predicted, as
+// figures for a group and never a name. The page is the same for every visitor, so the card
+// reads nothing personal: only the cached figures of the match and the state of the form. While
+// the form of the match is open, the card is there without predictions too, and invites the
 // visitor to be the first (issue 1906).
 
 /** What the card needs, or nothing when the match has no card. */
@@ -110,7 +110,7 @@ export function OldPredictionCrowdCard({ crowd }: { crowd: MatchCrowd }) {
   return (
     <Card aria-labelledby="prognose-supporters" game="prognose">
       <GameHeading id="prognose-supporters" level={2} meta="Van de fans">
-        Prognose
+        Foarsizzing
       </GameHeading>
       <Heading appearance={3} level={3}>
         Wat fans toen voorspelden
@@ -122,10 +122,10 @@ export function OldPredictionCrowdCard({ crowd }: { crowd: MatchCrowd }) {
 }
 
 /**
- * The card Prognose: the heading with "Van de fans" beside it, and the figures. The link to the
- * card of this match on the page of the game stands there while its form is open: "Voorspel als
- * eerste" when nobody predicted, "Voorspel ook" after that. "Stand Prognose" after the match
- * goes to the ranking of this match.
+ * The card Foarsizzing: the heading with "Van de fans" beside it, and the figures. The link to
+ * the card of this match on the page of the game stands there while its form is open: "Voorspel
+ * als eerste" when nobody predicted, "Voorspel ook" after that. "Stand Foarsizzing" after the
+ * match goes to the ranking of this match.
  */
 export function PredictionCrowdCard({
   data,
@@ -139,7 +139,7 @@ export function PredictionCrowdCard({
   return (
     <Card aria-labelledby="prognose-supporters" game="prognose">
       <GameHeading id="prognose-supporters" level={2} meta="Van de fans">
-        Prognose
+        Foarsizzing
       </GameHeading>
       <PredictionCrowd {...crowdProps(data)} />
       {data.formOpen ? (
@@ -148,7 +148,7 @@ export function PredictionCrowdCard({
         </CardLink>
       ) : null}
       {played && data.crowd.after !== undefined ? (
-        <CardLink href={`${predictionPath}/stand?wedstrijd=${matchId}`}>Stand Prognose</CardLink>
+        <CardLink href={`${predictionPath}/stand?wedstrijd=${matchId}`}>Stand Foarsizzing</CardLink>
       ) : null}
     </Card>
   )

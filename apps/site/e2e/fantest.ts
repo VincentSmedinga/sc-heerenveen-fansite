@@ -5,7 +5,7 @@ import { and, eq, inArray, like } from 'drizzle-orm'
 import path from 'node:path'
 
 /**
- * The made-up quizzes of the Fantest: one of the editors for the running month and one for
+ * The made-up quizzes of the Fankwis: one of the editors for the running month and one for
  * 2099, three closed months of 2025 with the answers of made-up supporters, for the ranking
  * (#1483) and the pages of a closed month (#1484), and two so the pages of the archive have
  * something to show (#1480): June 2003 with ten questions and the figures of 38 visitors, and

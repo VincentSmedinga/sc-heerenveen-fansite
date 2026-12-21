@@ -272,9 +272,9 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // All stories of fans at that player and the form of a story at him (#2233), here without
   // any.
   { path: `${playerPages.player}/tribune`, status: 200 },
-  { path: `/fans/tribune${playerPages.player}`, status: 200 },
+  { path: `/fans/fan-e-tribune${playerPages.player}`, status: 200 },
   { path: `${playerPages.opponent}/tribune`, status: 404 },
-  { path: `/fans/tribune${playerPages.opponent}`, status: 404 },
+  { path: `/fans/fan-e-tribune${playerPages.opponent}`, status: 404 },
   { path: playerPages.opponent, status: 404 },
   // A made-up goalkeeper and a made-up forward, with the table Per seizoen (#1082).
   { path: playerPages.goalkeeper, status: 200 },
@@ -360,13 +360,13 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // The chapter Fans.
   { path: '/fans', status: 200 },
   // The rules of each game, public and the same for everybody.
-  { path: '/fans/prognose/spelregels', status: 200 },
-  { path: '/fans/uitblinker/spelregels', status: 200 },
+  { path: '/fans/foarsizzing/spelregels', status: 200 },
+  { path: '/fans/utblinker/spelregels', status: 200 },
   { path: '/fans/fjouwer/spelregels', status: 200 },
-  { path: '/fans/tribune/spelregels', status: 200 },
-  // The page of Van de tribune, with the made-up stories of the seed: the same for a visitor
+  { path: '/fans/fan-e-tribune/spelregels', status: 200 },
+  // The page of Fan ’e tribune, with the made-up stories of the seed: the same for a visitor
   // with the way in, and with the stories of a fan in fans-tribune.spec.ts (#2275).
-  { path: '/fans/tribune', status: 200 },
+  { path: '/fans/fan-e-tribune', status: 200 },
   { path: '/toegankelijkheid', status: 200 },
   { path: '/updates', status: 200 },
   // Signing up and logging in as a supporter, with a name taken in the meantime, with a code
@@ -382,34 +382,39 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/fans/fjouwer/eerdere-wedstrijden', status: 200 },
   // The ranking of Fjouwer is public; without points it says so in one line.
   { path: '/fans/fjouwer/stand', status: 200 },
-  // The game Prognose is open to a visitor, with the way in; fans-prediction.spec.ts checks the
-  // form with an account.
-  { path: '/fans/prognose', status: 200 },
+  // The game Foarsizzing is open to a visitor, with the way in; fans-prediction.spec.ts checks
+  // the form with an account.
+  { path: '/fans/foarsizzing', status: 200 },
   // The predictions of a supporter: without a session the page sends the visitor to log in.
-  { path: '/fans/prognose/je-voorspellingen', status: 200 },
+  { path: '/fans/foarsizzing/je-voorspellingen', status: 200 },
   // The ranking is public; without predictions it says so in one line.
-  { path: '/fans/prognose/stand', status: 200 },
-  { path: '/fans/prognose/stand?wedstrijd=1', status: 200 },
+  { path: '/fans/foarsizzing/stand', status: 200 },
+  { path: '/fans/foarsizzing/stand?wedstrijd=1', status: 200 },
   // The game Uitblinker is open to a visitor, with the way in; fans-rating.spec.ts checks
   // the rest.
-  { path: '/fans/uitblinker', status: 200 },
+  { path: '/fans/utblinker', status: 200 },
   // The Uitblinkers of the year: a card with the running season, whatever the database holds.
-  { path: '/fans/uitblinker/van-het-jaar', status: 200 },
-  // The Fantest as a visitor sees it, with the quiz of the month (#1482) and the archive
+  { path: '/fans/utblinker/van-het-jaar', status: 200 },
+  // The Fankwis as a visitor sees it, with the quiz of the month (#1482) and the archive
   // (#1480), and its months: the made-up quizzes of June 2003 (with
   // the figures of then) and September 2003 (a question left out, too few visitors for the
   // figures), a month without a quiz, and an address that is no month. fantest.spec.ts plays
   // one.
-  { path: '/fans/fantest', status: 200 },
-  { path: '/fans/fantest/2003-06', status: 200 },
-  { path: '/fans/fantest/2003-09', status: 200 },
-  { path: '/fans/fantest/2003-07', status: 404 },
+  { path: '/fans/fankwis', status: 200 },
+  { path: '/fans/fankwis/2003-06', status: 200 },
+  { path: '/fans/fankwis/2003-09', status: 200 },
+  { path: '/fans/fankwis/2003-07', status: 404 },
+  // The old addresses of the parts of Fans are gone, and nothing forwards from them (#2303).
+  { path: '/fans/prognose', status: 404 },
+  { path: '/fans/uitblinker', status: 404 },
+  { path: '/fans/fantest', status: 404 },
+  { path: '/fans/tribune', status: 404 },
   // A month of the editors that is over (#1484): its result with five who took part and with
   // fewer, and the quiz to play.
-  { path: '/fans/fantest/2025-03', status: 200 },
-  { path: '/fans/fantest/2025-01', status: 200 },
-  { path: '/fans/fantest/2025-03?spelen=1', status: 200 },
-  { path: '/fans/fantest/onzin', status: 404 },
+  { path: '/fans/fankwis/2025-03', status: 200 },
+  { path: '/fans/fankwis/2025-01', status: 200 },
+  { path: '/fans/fankwis/2025-03?spelen=1', status: 200 },
+  { path: '/fans/fankwis/onzin', status: 404 },
   // The page of the link in a reminder: without a good code it says the link does not work.
   { path: '/fans/herinnering/uitzetten', status: 200 },
   { path: '/fans/herinnering/uitzetten?klaar=1', status: 200 },
@@ -436,10 +441,10 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/fans/geblokkeerd', status: 200 },
   // The story of a fan at a match (#2230), as a visitor sees it: the match and the card to log
   // in. A match that does not exist is "niet gevonden".
-  { path: '/fans/tribune{report}', status: 200 },
+  { path: '/fans/fan-e-tribune{report}', status: 200 },
   // A match that has not begun takes no story yet.
-  { path: '/fans/tribune{preview}', status: 404 },
-  { path: '/fans/tribune/wedstrijden/2099-00/2099-01-01-testdorp-fc', status: 404 },
+  { path: '/fans/fan-e-tribune{preview}', status: 404 },
+  { path: '/fans/fan-e-tribune/wedstrijden/2099-00/2099-01-01-testdorp-fc', status: 404 },
   // The way in to the admin. The admin itself is no page for a visitor without a session: it
   // goes to the login page.
   { path: '/beheer/inloggen', status: 200 },
@@ -504,7 +509,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/fantest/{quiz}?gedaan=gepubliceerd', status: 200 },
   { admin: 'editor', path: '/beheer/fantest/{quiz}/voorbeeld', status: 200 },
   { admin: 'editor', path: '/beheer/fantest/999999', status: 404 },
-  { path: '/fans/fantest/2099-01', status: 404 },
+  { path: '/fans/fankwis/2099-01', status: 404 },
   // The supporters are for the owner and the editors (issue 1458); an author gets 404.
   { admin: 'owner', path: '/beheer/supporters', status: 200 },
   { admin: 'owner', path: '/beheer/supporters?zoek=proef', status: 200 },

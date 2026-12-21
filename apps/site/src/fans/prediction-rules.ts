@@ -1,6 +1,6 @@
 import { type PredictionGuess, predictionPoints, type PredictionResult } from '@fansite/shared/prediction-points'
 
-// The worked example on the page with the rules of the game Prognose (issue 1455): one match
+// The worked example on the page with the rules of the game Foarsizzing (issue 1455): one match
 // and five predictions, with the points that `predictionPoints` gives them. The page shows the
 // points from that function, not from the text, so the example cannot disagree with the game.
 

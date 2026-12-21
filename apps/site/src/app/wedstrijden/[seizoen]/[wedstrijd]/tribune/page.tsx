@@ -55,8 +55,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const loaded = await loadMatch(seizoen, wedstrijd)
   const title =
     loaded.kind === 'found'
-      ? `Van de tribune: ${storyMatchName(loaded.match)}, ${storyMatchDay(loaded.match)}`
-      : 'Van de tribune'
+      ? `Fan ’e tribune: ${storyMatchName(loaded.match)}, ${storyMatchDay(loaded.match)}`
+      : 'Fan ’e tribune'
 
   return { robots: { index: false }, title }
 }

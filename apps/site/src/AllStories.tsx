@@ -39,7 +39,7 @@ export function AllStoriesPage({
             </Link>
           </Text>
         )}
-        <Heading level={1}>Van de tribune</Heading>
+        <Heading level={1}>Fan ’e tribune</Heading>
         {line === undefined ? null : <Text>{line}</Text>}
       </Page.Cell>
       {stories === undefined ? (

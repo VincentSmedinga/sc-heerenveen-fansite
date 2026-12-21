@@ -9,7 +9,7 @@ import { playerAddress } from '../player-address'
 import { seasonSlug } from '../seasons'
 import { playerStoryPath, storyPath } from './stories-form'
 
-// What a story of a fan is about (Van de tribune): a match (#2230) or a player of ours (#2233),
+// What a story of a fan is about (Fan ’e tribune): a match (#2230) or a player of ours (#2233),
 // with the addresses of its public page and of the form.
 
 /**

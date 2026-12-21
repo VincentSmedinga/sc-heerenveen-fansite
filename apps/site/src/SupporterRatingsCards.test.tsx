@@ -69,7 +69,7 @@ describe('the card Cijfers van de fans', () => {
     expect(html).not.toContain('<form')
     expect(html).not.toContain('<select')
     expect(html).toContain(`href="${yearWinnersPath}"`)
-    expect(html).toContain('Uitblinker van het <span class="hf-icon-word">jaa<span class="hf-icon-tail">r')
+    expect(html).toContain('Útblinker van het <span class="hf-icon-word">jaa<span class="hf-icon-tail">r')
   })
 
   it('says there was no election in an earlier season without a player', () => {
@@ -123,7 +123,7 @@ describe('the cards of the Uitblinkers van het jaar', () => {
     expect(html).toContain('7,1')
     expect(html).toContain('Gemiddelde van 631 cijfers')
     expect(html).toContain('Gemiddelde van 1 cijfer<')
-    expect(html).toContain('Uitblinker van het jaar')
+    expect(html).toContain('Útblinker van het jaar')
   })
 
   it('says it is the average of all ratings where there is no number of ratings', () => {
@@ -135,7 +135,7 @@ describe('the cards of the Uitblinkers van het jaar', () => {
 
     expect(html.match(/hf-card-soft/g)).toHaveLength(1)
     expect(html.match(/Uitblinker van de uitblinkers/g)).toHaveLength(2)
-    expect(html.match(/Uitblinker van het jaar/g)).toHaveLength(1)
+    expect(html.match(/Útblinker van het jaar/g)).toHaveLength(1)
     expect(`${best}${other}`).toContain('Speler A')
   })
 

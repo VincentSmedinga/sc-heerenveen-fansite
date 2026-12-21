@@ -165,7 +165,7 @@ describe('the page /spelers', () => {
     )
   })
 
-  it('has the soft card "In het kort" first in the sidebar, above the Uitblinker, with the figures of the summary', async () => {
+  it('has the soft card "In het kort" first in the sidebar, above the Útblinker, with the figures of the summary', async () => {
     vi.mocked(readSeasonUitblinker).mockResolvedValue({ kind: 'last-match', openMatch: 'sc Heerenveen – FC Twente' })
 
     const html = await render()
@@ -187,7 +187,7 @@ describe('the page /spelers', () => {
     expect(html).toContain('kort-topscorers')
   })
 
-  it('puts the card Uitblinker below the card Meer van without a summary, with its watermark', async () => {
+  it('puts the card Útblinker below the card Meer van without a summary, with its watermark', async () => {
     vi.mocked(getSquadSummary).mockResolvedValue(undefined)
     vi.mocked(readSeasonUitblinker).mockResolvedValue({
       kind: 'last-match',
@@ -206,7 +206,7 @@ describe('the page /spelers', () => {
     expect(readSeasonUitblinker).toHaveBeenCalledWith('2026/27')
   })
 
-  it('has no card Uitblinker and no empty place without one', async () => {
+  it('has no card Útblinker and no empty place without one', async () => {
     vi.mocked(getSquadSummary).mockResolvedValue(undefined)
 
     const html = await render()
@@ -217,7 +217,7 @@ describe('the page /spelers', () => {
     )
   })
 
-  it('has the card Meer van 2026/27 in the sidebar straight after "In het kort", before the Uitblinker and the small cards, in the order of a phone', async () => {
+  it('has the card Meer van 2026/27 in the sidebar straight after "In het kort", before the Útblinker and the small cards, in the order of a phone', async () => {
     vi.mocked(readSeasonUitblinker).mockResolvedValue({ kind: 'last-match', openMatch: 'sc Heerenveen – FC Twente' })
 
     const html = await render()

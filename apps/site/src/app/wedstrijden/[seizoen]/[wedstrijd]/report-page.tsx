@@ -174,7 +174,7 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   const { data, editorSources, neighbours, reported, season } = loaded
   const now = new Date()
   const phase = phaseOf(reported.match, now)
-  // The card Prognose, in the row of the cards of the fans; it is not there without figures,
+  // The card Foarsizzing, in the row of the cards of the fans; it is not there without figures,
   // unless the form of the match is open (issue 1906): then it invites to be the first.
   // An old match has the counts of the old fansite instead (see `OldPredictionCrowdCard`).
   const oldMatch = reported.match.dataSource === 'oude-fansite'
@@ -199,7 +199,7 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   // The other results of the round, from the kick-off on: the Voorbeschouwing has none.
   const round = live || reported.match.status === 'played' ? await readRoundResults(reported.match, data) : undefined
   const liveState = <LiveState {...liveStateOf(reported, phase)} />
-  // The cards of the fans that are there, in the order of the row: Uitblinker, Prognose and
+  // The cards of the fans that are there, in the order of the row: Uitblinker, Foarsizzing and
   // Fjouwer. Their number sets the columns of the row.
   const fanCards = [
     oldRatings === undefined ? null : (

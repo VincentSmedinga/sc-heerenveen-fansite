@@ -6,7 +6,7 @@ import { allPlayerStoriesPath, allStoriesPath, playerStoryPath, storyPath } from
 import { Story } from './fans/StoryBits'
 import { removeQuoteHref } from './MatchQuotesCard'
 
-// The card "Van de tribune" on the page of a match (#2232) and of a player (#2233): the three
+// The card "Fan ’e tribune" on the page of a match (#2232) and of a player (#2233): the three
 // newest stories of fans that the editors approved, the way to the page with all of them and to
 // the form, and the way to have a story taken away.
 
@@ -37,7 +37,7 @@ export function TribuneCard({ place, stories }: { place: TribunePlace; stories: 
   return (
     <Card aria-labelledby="tribune" surface="soft">
       <Heading anchor id="tribune" level={2}>
-        Van de tribune
+        Fan ’e tribune
       </Heading>
       {stories.length === 0 ? (
         <>

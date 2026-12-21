@@ -76,7 +76,7 @@ afterEach(() => {
 const params = (value = String(id)) => Promise.resolve({ id: value })
 const none = Promise.resolve({})
 
-describe('the pages of the Fantest in the admin', () => {
+describe('the pages of the Fankwis in the admin', () => {
   it('list the quizzes of the editors with the month and the status, and not the archive', async () => {
     await database.db.insert(quizzes).values({ month: 5, source: 'oude-fansite', status: 'published', year: 2003 })
 
@@ -128,7 +128,7 @@ describe('the pages of the Fantest in the admin', () => {
   it('preview the quiz as a fan sees it, without a form and without the right answers', async () => {
     const html = renderToStaticMarkup(await PreviewPage({ params: params() }))
 
-    expect(html).toContain('Fantest maart 2099')
+    expect(html).toContain('Fankwis maart 2099')
     expect(html).toContain('Tweede regel.')
     expect(html).toContain('Vraag 10 van 10')
     expect(html).not.toContain('<form')

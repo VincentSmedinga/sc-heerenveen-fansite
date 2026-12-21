@@ -20,15 +20,15 @@ import type { GameCardData } from './game-card-data'
 /** What a game says to a visitor, and the way to its page. */
 export const invitations = [
   {
-    action: { href: predictionPath, label: 'Naar de Prognose', type: 'link' },
+    action: { href: predictionPath, label: 'Naar Foarsizzing', type: 'link' },
     game: 'prognose',
-    heading: 'Prognose',
+    heading: 'Foarsizzing',
     invitation: 'Voorspel de rust- en eindstand van de volgende wedstrijd.',
   },
   {
-    action: { href: ratingPath, label: 'Naar de Uitblinker', type: 'link' },
+    action: { href: ratingPath, label: 'Naar Útblinker', type: 'link' },
     game: 'uitblinker',
-    heading: 'Uitblinker',
+    heading: 'Útblinker',
     invitation: 'Geef de spelers van de laatste wedstrijd een cijfer.',
   },
   {
@@ -38,9 +38,9 @@ export const invitations = [
     invitation: 'Kies de vier spelers die voor jou punten halen.',
   },
   {
-    action: { href: fantestPath, label: 'Naar de Fantest', type: 'link' },
+    action: { href: fantestPath, label: 'Naar Fankwis', type: 'link' },
     game: 'fantest',
-    heading: 'Fantest',
+    heading: 'Fankwis',
     invitation: 'Beantwoord elke maand tien vragen over sc Heerenveen.',
   },
 ] as const satisfies readonly (Pick<GameCardData, 'action' | 'game' | 'heading'> & { invitation: string })[]
@@ -64,7 +64,7 @@ export async function readStatisticsCard(
           <GameStatisticsCard
             extra={[{ figure: formatNumber(archive.played), label: 'keer gespeeld, toen' }]}
             figures={{
-              archive: { count: archive.quizzes, label: 'Fantesten in het archief van de Fansite, 2001 tot 2005' },
+              archive: { count: archive.quizzes, label: 'quizzen in het archief van de Fansite, 2001 tot 2005' },
             }}
             game="fantest"
             {...name}

@@ -19,7 +19,7 @@ test('gives an author the start, the articles and his account, by his first name
 
   const bar = page.getByRole('navigation', { name: 'Beheer' })
 
-  await expect(bar.getByRole('link')).toHaveText(['Beheer', 'Artikelen', 'Fantest', 'Mijn account (Auteur)'])
+  await expect(bar.getByRole('link')).toHaveText(['Beheer', 'Artikelen', 'Fankwis', 'Mijn account (Auteur)'])
   await expect(bar.getByRole('button')).toHaveText(['Uitloggen'])
   await expect(bar.getByRole('link', { name: 'Artikelen' })).toHaveAttribute('aria-current', 'page')
   expect(await checkPage(page)).toEqual([])
@@ -35,7 +35,7 @@ test('gives the owner every screen and marks the one below which the page is', a
     'Beheer',
     'Berichten',
     'Artikelen',
-    'Fantest',
+    'Fankwis',
     'Wedstrijden',
     'Spelers',
     'Stadions',
@@ -43,7 +43,7 @@ test('gives the owner every screen and marks the one below which the page is', a
     'Scheidsrechters',
     'Bezoek',
     'Fans',
-    'Van de tribune',
+    'Fan ’e tribune',
     'Accounts',
     'Mijn account (Eigenaar)',
   ])

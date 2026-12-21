@@ -20,7 +20,7 @@ type Params = { seizoen: string }
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const player = await load((await params).seizoen)
 
-  return { robots: { index: false }, title: player === undefined ? 'Van de tribune' : `Van de tribune: ${player.name}` }
+  return { robots: { index: false }, title: player === undefined ? 'Fan ’e tribune' : `Fan ’e tribune: ${player.name}` }
 }
 
 export default async function PlayerStoriesPage({ params }: { params: Promise<Params> }) {

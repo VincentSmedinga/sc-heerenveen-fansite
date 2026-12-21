@@ -162,12 +162,12 @@ describe('the card Fjouwer on the page of a match', () => {
     expect(headings(await report())).not.toContain('Fjouwer')
   })
 
-  it('stands after Prognose and before the credit, and keeps the page when the figures cannot be read', async () => {
+  it('stands after Foarsizzing and before the credit, and keeps the page when the figures cannot be read', async () => {
     vi.mocked(matchCrowd).mockResolvedValue({ count: 54 })
 
     const found = headings(await report()) ?? []
 
-    expect(found.indexOf('Fjouwer')).toBeGreaterThan(found.indexOf('Prognose'))
+    expect(found.indexOf('Fjouwer')).toBeGreaterThan(found.indexOf('Foarsizzing'))
     expect(found.filter((heading) => heading === 'Fjouwer')).toHaveLength(1)
 
     vi.spyOn(console, 'error').mockImplementation(() => undefined)

@@ -3,7 +3,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 import { classNames } from '../classNames'
 import { Text } from '../text/Text'
 
-/** The answers of a question of the Fantest: four, in the order shown. */
+/** The answers of a question of the Fankwis: four, in the order shown. */
 export type QuizAnswers = readonly [string, string, string, string]
 
 export type QuizQuestionProps = Omit<ComponentPropsWithoutRef<'div'>, 'aria-describedby' | 'children' | 'id'> & {

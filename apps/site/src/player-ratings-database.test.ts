@@ -76,7 +76,7 @@ const rate = (matchId: number, playerId: number, average: string, ratingCount: n
     .values({ average, matchId, playerId, ratingCount, source: 'fans', spread: '1.00' })
 
 describe('reading the ratings of a person', () => {
-  it('works out seasons, last matches and the Uitblinker from the stored averages', async () => {
+  it('works out seasons, last matches and the Útblinker from the stored averages', async () => {
     const him = await person('Verzonnen Spits', ['2026/27'])
     const other = await person('Verzonnen Back', ['2026/27'])
     const first = await match('2026/27', 1)
@@ -104,7 +104,7 @@ describe('reading the ratings of a person', () => {
     ])
   })
 
-  it('gives the Uitblinker to the player with more ratings when the averages are equal', async () => {
+  it('gives the Útblinker to the player with more ratings when the averages are equal', async () => {
     const him = await person('Verzonnen Linksbuiten', ['2026/27'])
     const other = await person('Verzonnen Rechtsback', ['2026/27'])
     const fewer = await match('2026/27', 11)
@@ -130,7 +130,7 @@ describe('reading the ratings of a person', () => {
     )
   })
 
-  it('gives an equal Uitblinker to the first of the line-up by place, not by id (#1937)', async () => {
+  it('gives an equal Útblinker to the first of the line-up by place, not by id (#1937)', async () => {
     const him = await person('Verzonnen Middenvelder', ['2026/27'])
     const other = await person('Verzonnen Doelman', ['2026/27'])
     const days = [21, 22, 23]

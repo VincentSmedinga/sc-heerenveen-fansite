@@ -1,6 +1,6 @@
 import { storyMaxLength } from './story-text'
 
-// What the pages of the stories of fans (Van de tribune, #2230) show: the words and the state
+// What the pages of the stories of fans (Fan ’e tribune, #2230) show: the words and the state
 // of the form. It imports no database, so the form (a client component) can use it.
 
 export { storyMaxLength }
@@ -9,9 +9,10 @@ export { storyMaxLength }
 export const storySendsPerDay = 10
 
 /** The pages of the stories of one match start here, under /fans, where the cookie goes. */
-export const storiesPath = '/fans/tribune/wedstrijden'
+export const storiesPath = '/fans/fan-e-tribune/wedstrijden'
 
-/** The form of the story at one match, such as `/fans/tribune/wedstrijden/2026-27/<match>`. */
+/** The form of the story at one match, such as
+ * `/fans/fan-e-tribune/wedstrijden/2026-27/<match>`. */
 export const storyPath = (seasonSlug: string, matchSlug: string) => `${storiesPath}/${seasonSlug}/${matchSlug}`
 
 /** The page with every story at one match, under the page of that match (#2232). */
@@ -19,9 +20,9 @@ export const allStoriesPath = (seasonSlug: string, matchSlug: string) =>
   `/wedstrijden/${seasonSlug}/${matchSlug}/tribune`
 
 /** The pages of the stories of one player start here (#2233). */
-export const playerStoriesPath = '/fans/tribune/spelers'
+export const playerStoriesPath = '/fans/fan-e-tribune/spelers'
 
-/** The form of the story at one player, such as `/fans/tribune/spelers/jan-de-vries`. */
+/** The form of the story at one player, such as `/fans/fan-e-tribune/spelers/jan-de-vries`. */
 export const playerStoryPath = (slug: string) => `${playerStoriesPath}/${slug}`
 
 /** The page with every story at one player, under the page of that player. */

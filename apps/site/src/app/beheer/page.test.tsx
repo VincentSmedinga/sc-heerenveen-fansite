@@ -133,7 +133,7 @@ describe('the admin', () => {
     expect(html).not.toContain('Uitloggen')
     expect(links(tileList(html))).toEqual([
       '<a class="hf-tile-link" href="/beheer/artikelen">Artikelen</a>',
-      '<a class="hf-tile-link" href="/beheer/fantest">Fantest</a>',
+      '<a class="hf-tile-link" href="/beheer/fantest">Fankwis</a>',
       '<a class="hf-tile-link" href="/beheer/mijn-account">Mijn account</a>',
     ])
     expect(html).toContain('Schrijf je eigen artikelen en publiceer ze.')
@@ -149,7 +149,7 @@ describe('the admin', () => {
     expect(links(tileList(html))).toEqual([
       '<a class="hf-tile-link" href="/beheer/berichten">Berichten</a>',
       '<a class="hf-tile-link" href="/beheer/artikelen">Artikelen</a>',
-      '<a class="hf-tile-link" href="/beheer/fantest">Fantest</a>',
+      '<a class="hf-tile-link" href="/beheer/fantest">Fankwis</a>',
       '<a class="hf-tile-link" href="/beheer/wedstrijden">Wedstrijden</a>',
       '<a class="hf-tile-link" href="/beheer/spelers">Spelers</a>',
       '<a class="hf-tile-link" href="/beheer/stadions">Stadions</a>',
@@ -157,7 +157,7 @@ describe('the admin', () => {
       '<a class="hf-tile-link" href="/beheer/scheidsrechters">Scheidsrechters</a>',
       '<a class="hf-tile-link" href="/beheer/bezoek">Bezoek</a>',
       '<a class="hf-tile-link" href="/beheer/supporters">Fans</a>',
-      '<a class="hf-tile-link" href="/beheer/tribune">Van de tribune</a>',
+      '<a class="hf-tile-link" href="/beheer/tribune">Fan ’e tribune</a>',
       '<a class="hf-tile-link" href="/beheer/mijn-account">Mijn account</a>',
     ])
     expect(html).toContain('Vul wedstrijden in of verbeter ze.')
@@ -165,12 +165,12 @@ describe('the admin', () => {
     expect(html).toContain('Houd bij welke namen een club droeg, sinds wanneer, en in welk land hij speelt.')
   })
 
-  it.each(['author', 'editor', 'owner'])('shows the role %s a tile Fantest', async (role) => {
+  it.each(['author', 'editor', 'owner'])('shows the role %s a tile Fankwis', async (role) => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', firstName: '', role, userId: 1 })
 
     const html = renderToStaticMarkup(await AdminPage())
 
-    expect(links(tileList(html))).toContain('<a class="hf-tile-link" href="/beheer/fantest">Fantest</a>')
+    expect(links(tileList(html))).toContain('<a class="hf-tile-link" href="/beheer/fantest">Fankwis</a>')
     vi.unstubAllEnvs()
   })
 
@@ -225,11 +225,11 @@ describe('the admin', () => {
   it('tells an editor how many stories of fans wait, and nobody else', async () => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
     countFanStories.mockResolvedValue({ wachtend: 1 })
-    expect(renderToStaticMarkup(await AdminPage())).toContain('1 verhaal van de tribune wacht')
+    expect(renderToStaticMarkup(await AdminPage())).toContain('1 verhaal van Fan ’e tribune wacht')
 
     countFanStories.mockResolvedValue({ wachtend: 3 })
     expect(renderToStaticMarkup(await AdminPage())).toContain(
-      '<a href="/beheer/tribune">3 verhalen van de tribune wachten</a>',
+      '<a href="/beheer/tribune">3 verhalen van Fan ’e tribune wachten</a>',
     )
 
     requireRole.mockResolvedValue({ email: 'sanne@example.org', role: 'author', userId: 2 })

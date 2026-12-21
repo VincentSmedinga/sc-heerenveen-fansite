@@ -11,12 +11,12 @@ import { playerStoryPath, storyPath, storySendsPerDay } from './stories-form'
 import { readStorySubjects, type StoryAbout, type StorySubject } from './story-subject'
 import { mayTakePart, mayTakePartCondition } from './take-part'
 
-// The stories of fans at a match or a player (Van de tribune, #2230, #2233). A fan has at most
+// The stories of fans at a match or a player (Fan ’e tribune, #2230, #2233). A fan has at most
 // one story for a match and one for a player. The writes of one fan go one after the other,
 // because each locks the row of the account first: so two sends at once make one story and
 // count one limit.
 
-/** A public story with what it is about, for the page of Van de tribune (#2275). */
+/** A public story with what it is about, for the page of Fan ’e tribune (#2275). */
 export type LatestStory = PublicStory & { subject: StorySubject }
 
 /** A story of a fan, with what it is about. */
@@ -257,7 +257,7 @@ export async function saveStory(
   })
 }
 
-/** What "In cijfers" of Van de tribune counts: the stories and what they are about. */
+/** What "In cijfers" of Fan ’e tribune counts: the stories and what they are about. */
 export async function storyFigures(db: Database) {
   const [row] = await db
     .select({

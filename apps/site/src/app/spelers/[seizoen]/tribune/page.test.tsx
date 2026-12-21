@@ -41,7 +41,7 @@ describe('the page with all stories at a player (#2233)', () => {
     expect(html).toContain('Terug naar de speler')
     expect(html).toContain('Jan de Vries')
     expect(html).toContain('Een verzonnen verhaal.')
-    expect(html).toContain('href="/fans/tribune/spelers/jan-de-vries"')
+    expect(html).toContain('href="/fans/fan-e-tribune/spelers/jan-de-vries"')
   })
 
   it('says there are none at this player', async () => {
@@ -53,7 +53,7 @@ describe('the page with all stories at a player (#2233)', () => {
   it('is never indexed, and has the name of the player in its title', async () => {
     expect(await generateMetadata(params())).toEqual({
       robots: { index: false },
-      title: 'Van de tribune: Jan de Vries',
+      title: 'Fan ’e tribune: Jan de Vries',
     })
   })
 
