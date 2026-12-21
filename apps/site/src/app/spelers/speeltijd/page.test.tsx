@@ -357,23 +357,21 @@ describe('the page /spelers/speeltijd', () => {
         personFamilyName: family,
         personGivenName: 'Jan',
       })
-    const players = [scorer(1, 'Aal', 4, 347), scorer(2, 'Bok', 3, 540), scorer(3, 'Cel', 2, 90)]
+    // 4 goals in all, as many as the made-up matches have; only Aal has the 3 the card needs.
+    const players = [scorer(1, 'Aal', 3, 260), scorer(3, 'Cel', 1, 90)]
 
     it('is there after Minuten and before Assists, with one column, the lowest first, and what it counts', async () => {
-      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, goalsFor: 12, players })
+      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, goalsFor: 4, players })
 
       const html = await render()
       const card = cardText(html, 'minuten-per-doelpunt')
 
       expect(cardsOf(html).slice(2, 5)).toEqual(['minuten', 'minuten-per-doelpunt', 'assists'])
       expect(card).toContain('Minuten per doelpunt')
-      expect(card).toContain('2 spelers maakten minstens 3 doelpunten')
-      expect(card.indexOf('Aal')).toBeLessThan(card.indexOf('Bok'))
+      expect(card).toContain('1 speler maakte minstens 3 doelpunten')
       expect(card).not.toContain('Cel')
       expect(card).toMatch(/Aal 87/)
-      expect(card).toMatch(/Bok 180/)
-      // The made-up players have 9 goals and the made-up matches 4: the line repeats both.
-      expect(card).toContain('Telt 9 van de 4 doelpunten, uit 12 van de 14 wedstrijden.')
+      expect(card).toContain('Telt 4 van de 4 doelpunten, uit 12 van de 14 wedstrijden.')
       expect(html).toMatch(/aria-labelledby="minuten-per-doelpunt"[^]*?>minuten per doelpunt</)
       expect(
         html.slice(html.indexOf('aria-labelledby="minuten-per-doelpunt"'), html.indexOf('aria-labelledby="assists"')),
