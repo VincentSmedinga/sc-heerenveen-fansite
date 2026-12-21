@@ -18,8 +18,11 @@ export const quizMinimum = 5
 /** The line under the heading of the archive and of a month, which credits the old editors. */
 export const archiveCredit = 'Vragen uit het archief van de Fansite, gemaakt door de toenmalige redactie.'
 
-/** The same credit above a list that also holds months of the editors of now. */
-export const mixedArchiveCredit =
+/**
+ * The credit of the old editors above the list of months on the page of the Fantest. The list
+ * can hold months of the editors of now as well, so it names the years it is about.
+ */
+export const archiveYearsCredit =
   'De vragen van 2001 tot en met 2005 komen uit het archief van de Fansite, gemaakt door de toenmalige redactie.'
 
 const monthNames = [
