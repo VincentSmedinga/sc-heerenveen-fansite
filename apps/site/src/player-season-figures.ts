@@ -1,0 +1,138 @@
+import type { PlayerReportStats } from '@fansite/db/match-reports'
+
+import {
+  byName,
+  cardsOf,
+  hasGoalInvolvement,
+  hrefOf,
+  minutesPerGoalOf,
+  nameOf,
+  playingTimeShare,
+  type ReportFigures,
+  reportsCoverSeason,
+} from './report-figures'
+
+// The fifteen figures of each player of a season for the table of all the players (#2308). The
+// figures are those the cards of Speeltijd and Doelpunten count; this file only gathers them
+// per player and says when a whole column is missing, by the rule of the card it repeats.
+
+/** The columns of the table, in its order. */
+export const seasonFigureColumns = [
+  'matches',
+  'minutes',
+  'playingTimeShare',
+  'starts',
+  'wholeMatches',
+  'substitutedOff',
+  'substitutions',
+  'substituteGoals',
+  'goals',
+  'assists',
+  'goalInvolvement',
+  'minutesPerGoal',
+  'yellowCards',
+  'redCards',
+  'cleanSheets',
+] as const
+
+/** A column is there, or the whole column is missing for the season, with the reason. */
+export type ColumnAvailability = { available: false; reason: string } | { available: true }
+
+/**
+ * One figure of one player: a number (`text` is what a figure with its own notation shows, such
+ * as `87,5%`), a figure that is not known for this player, or `no-keeper` for the clean sheets
+ * of a player who is no goalkeeper.
+ */
+export type SeasonFigure =
+  { status: 'no-keeper' } | { status: 'unknown' } | { status: 'value'; text?: string; value: number }
+
+export type SeasonFigureColumn = (typeof seasonFigureColumns)[number]
+
+/** A player of the season with his figures. */
+export type SeasonFigureRow = {
+  figures: Record<SeasonFigureColumn, SeasonFigure>
+  givenName?: string | undefined
+  href?: string
+  id: number
+  name: string
+  surname: string
+}
+
+export type SeasonFigureTable = {
+  columns: Record<SeasonFigureColumn, ColumnAvailability>
+  rows: SeasonFigureRow[]
+}
+
+const involvementReason = 'de assists zijn niet compleet'
+const coverageReason = 'de verslagen dekken minder dan de helft van de wedstrijden'
+
+const value = (number: number, text?: string): SeasonFigure =>
+  text === undefined ? { status: 'value', value: number } : { status: 'value', text, value: number }
+const unknown: SeasonFigure = { status: 'unknown' }
+
+/**
+ * The rows and the columns of the table of all the players. `choice` has the figures of the
+ * chosen competition, which every column follows but one. `season` has those of the whole
+ * season:
+ * the column Totaal follows it, because the card Betrokken bij doelpunten does (#2289), so
+ * it is there only when `hasGoalInvolvement(season)`. Minuten per doelpunt follows the choice
+ * as its card does (`minutesPerGoalOf`, `reportsCoverSeason`). Rows are the most minutes
+ * first, then by name, as the table has them now.
+ */
+export function seasonFigureTable(
+  choice: ReportFigures,
+  season: Pick<ReportFigures, 'known' | 'played' | 'players'>,
+): SeasonFigureTable {
+  const involvement = hasGoalInvolvement(season)
+  const covered = reportsCoverSeason(choice)
+  const columns = Object.fromEntries(seasonFigureColumns.map((column) => [column, { available: true }])) as Record<
+    SeasonFigureColumn,
+    ColumnAvailability
+  >
+
+  if (!involvement) {
+    columns.goalInvolvement = { available: false, reason: involvementReason }
+  }
+  if (!covered) {
+    columns.minutesPerGoal = { available: false, reason: coverageReason }
+  }
+
+  const seasonOf = new Map(season.players.map((stats) => [stats.playerId, stats]))
+  const rows = choice.players
+    .toSorted((a, b) => b.minutes - a.minutes || byName(a, b))
+    .map((stats): SeasonFigureRow => {
+      const { red, yellow } = cardsOf(stats)
+      const whole = seasonOf.get(stats.playerId)
+      const figures: Record<SeasonFigureColumn, SeasonFigure> = {
+        assists: value(stats.assists),
+        cleanSheets: stats.personLine === 'doelman' ? value(stats.cleanSheets) : { status: 'no-keeper' },
+        goalInvolvement: involvement && whole !== undefined ? value(whole.goals + whole.assists) : unknown,
+        goals: value(stats.goals),
+        matches: value(stats.matches),
+        minutes: value(stats.minutes),
+        minutesPerGoal: covered ? minutesPerGoal(stats) : unknown,
+        playingTimeShare:
+          choice.maxMinutes > 0
+            ? value(stats.minutes / choice.maxMinutes, playingTimeShare(stats.minutes, choice.maxMinutes))
+            : unknown,
+        redCards: value(red),
+        starts: value(stats.starts),
+        substitutedOff: value(stats.substitutedOff),
+        substituteGoals: value(stats.substituteGoals),
+        substitutions: value(stats.substitutions),
+        wholeMatches: value(stats.wholeMatches),
+        yellowCards: value(yellow),
+      }
+
+      return { figures, id: stats.playerId, name: stats.name, ...nameOf(stats), ...hrefOf(stats) }
+    })
+
+  return { columns, rows }
+}
+
+/** The minutes per goal of a player, as the card has them. */
+function minutesPerGoal(stats: PlayerReportStats): SeasonFigure {
+  const minutes = minutesPerGoalOf(stats)
+
+  return minutes === undefined ? unknown : value(minutes)
+}
