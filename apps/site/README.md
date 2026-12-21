@@ -2157,7 +2157,7 @@ Een bezoeker krijgt eerst de kaart om in te loggen, over de hele breedte, en daa
 Een fan die is ingelogd, krijgt één raster van even hoge statuskaarten (`GameStatusCard` uit het designsysteem), in de volgorde Foarsizzing, Útblinker, Fjouwer, Fankwis en, als halve kaart, Fan ’e tribune (`app/fans/tribune-card.ts`, #2275).
 Elke kaart heeft rechtsboven een Tag met de stand van het spel, en zegt wat je moet doen of wat je deed.
 Alleen Fan ’e tribune heeft geen Tag.
-Onderaan elke kaart staat een balk in de kleur van het spel met een link naar de pagina van het spel (`Card.Strip`, #2314), welke Tag de kaart ook heeft, en ook voor een bezoeker.
+Onderaan elke statuskaart staat een balk in de kleur van het spel met een link naar de pagina van het spel (`Card.Strip`, #2314), welke Tag de kaart ook heeft, en ook voor een bezoeker.
 De link is geen knop: een stap die alleen naar een pagina gaat, is een link.
 Fan ’e tribune heeft er twee in de balk, "Schrijf een verhaal" en "Je verhalen".
 Foarsizzing en Fjouwer zeggen er ook de punten van de vorige ronde bij.

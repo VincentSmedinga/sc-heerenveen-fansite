@@ -43,7 +43,7 @@
     padding-block: 0.625rem;
     padding-inline: var(--hf-card-padding-inline);
 
-    /* A link of the strip: regular, underlined, in the colour of the strip, with its arrow behind the text. */
+    /* A link of the strip: regular, underlined, in the colour of the strip. */
     p {
       margin: 0;
     }

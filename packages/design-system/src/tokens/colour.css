@@ -156,7 +156,8 @@
      * in dark the 800, 700 and 200 tints, which are the ones the watermark and the headings of
      * the game already use. The blue strip and the red one are for a card outside a game: the
      * text of the blue one is the colour of links, the red one is for a link that takes
-     * something away. The text keeps 4,5:1 on the fill and the focus ring 3:1 (card-strip-css.test.ts).
+     * something away. The text keeps 4,5:1 on the fill and the focus ring 3:1
+     * (card-strip-css.test.ts).
      */
     --hf-colour-strip-background-prognose: light-dark(var(--hf-colour-game-red-50), var(--hf-colour-game-red-800));
     --hf-colour-strip-line-prognose: light-dark(var(--hf-colour-game-red-200), var(--hf-colour-game-red-700));
