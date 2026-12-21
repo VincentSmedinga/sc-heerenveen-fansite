@@ -467,6 +467,58 @@
 
 @layer hf.components {
   /*
+   * A figure that is not known or does not apply (`missing` on a cell) is a quiet dash: the
+   * secondary text colour, so it reads as an absence and not as a zero, and not the red sign
+   * of `DataTable.Mark`, which is for the editors.
+   */
+  .hf-data-table td.hf-data-table-missing {
+    color: var(--hf-colour-text-secondary);
+  }
+
+  /*
+   * A table with groups of columns (`groups`). The room is that of the block itself, as with
+   * `DataTable.More`: under 56rem, which is a little more than a table of fifteen columns of
+   * icons needs with a name and a row number, the row of buttons is there, the columns of the
+   * groups that are not chosen are gone (also for a screen reader), the line about the
+   * sorted column shows when that column is hidden, and the legend holds the chosen group. It
+   * only holds on a screen and once the script has run (the buttons and the line are only
+   * rendered then): without script, and on paper, every column and the whole legend are there
+   * and no button.
+   */
+  .hf-data-table-groups {
+    container: hf-data-table-groups / inline-size;
+  }
+
+  .hf-data-table-group-buttons,
+  .hf-data-table-group-sorted,
+  .hf-data-table-legend-group {
+    display: none;
+  }
+
+  @media screen {
+    @container hf-data-table-groups (inline-size < 56rem) {
+      .hf-data-table-group-buttons,
+      .hf-data-table-group-sorted {
+        display: block;
+      }
+
+      .hf-data-table-groups[data-ready] .hf-group-hidden {
+        display: none;
+      }
+
+      .hf-data-table-groups[data-ready] .hf-data-table-legend-all {
+        display: none;
+      }
+
+      .hf-data-table-groups[data-ready] .hf-data-table-legend-group {
+        display: inline;
+      }
+    }
+  }
+}
+
+@layer hf.components {
+  /*
    * Columns behind a button (`more` on a column, `DataTable.More` round the table). The room is
    * that of the block, so it is right in a narrow column on a wide screen too. Where the block
    * is under 25rem, which is a little more than the widest of these tables needs with all its

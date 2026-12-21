@@ -49,8 +49,15 @@ const textOf = (cell: DataTableCell) => {
     return formatNumber(cell)
   }
 
-  return typeof cell === 'string' ? cell : cell.text
+  if (typeof cell === 'string') {
+    return cell
+  }
+
+  return cell.missing === undefined ? cell.text : '–'
 }
+
+/** Whether a cell says that its datum is not known or does not apply (`missing`). */
+const isMissing = (cell: DataTableCell) => typeof cell === 'object' && cell.missing !== undefined
 
 /**
  * The text of a column header: the icon, with the whole word for a screen reader (the name of
@@ -150,7 +157,12 @@ export const numberColumnClass = (column: DataTableColumn | undefined, index: nu
 /** What a cell of a table of numbers shows, with what a screen reader hears and its mark. */
 const CellText = ({ cell, footnotes }: { cell: DataTableCell; footnotes: readonly string[] }) => (
   <>
-    {typeof cell === 'object' && cell.spoken !== undefined ? (
+    {typeof cell === 'object' && cell.missing !== undefined ? (
+      <>
+        <span aria-hidden="true">–</span>
+        <span className="hf-visually-hidden">{cell.missing}</span>
+      </>
+    ) : typeof cell === 'object' && cell.spoken !== undefined ? (
       <>
         <span aria-hidden="true">{wholeSeasons(textOf(cell))}</span>
         <span className="hf-visually-hidden">{cell.spoken}</span>
@@ -191,22 +203,42 @@ export const PlaceHeader = () => (
   </th>
 )
 
+/** The header of the row numbers: `#`, which a screen reader says as `nummer`. */
+export const RowNumberHeader = () => (
+  <th className="hf-numeric" scope="col">
+    <abbr title="Nummer">
+      <span aria-hidden="true">#</span>
+      <span className="hf-visually-hidden">nummer</span>
+    </abbr>
+  </th>
+)
+
+/** The classes of a column that the table shows one group at a time: hidden when not chosen. */
+export const groupColumnClass = (hidden: readonly boolean[] | undefined, index: number) =>
+  hidden?.[index] === true ? 'hf-group-hidden' : undefined
+
 /** The rows of the table: a row header, a link when the row has an `href`, and its cells. */
 export const TableRows = ({
   columns,
   footnotes,
+  hiddenColumns,
   keyColumn,
   markShared = true,
+  rowNumbers = false,
   rows,
   withPosition = true,
 }: {
   columns: readonly DataTableColumn[]
   /** The footnotes of the table (see `footnotesOf`). */
   footnotes: readonly string[]
+  /** For each column whether the group that is shown leaves it out (see `groupColumnClass`). */
+  hiddenColumns?: readonly boolean[] | undefined
   /** The index of the column that is the key figure, in the heaviest weight. -1 is none. */
   keyColumn: number
   /** Whether a row that shares its place shows ⋮: not while the table is sorted. */
   markShared?: boolean
+  /** Whether each row starts with its number on the screen, from 1. */
+  rowNumbers?: boolean
   rows: readonly DataTableRow[]
   /** Whether a row shows its `position`. */
   withPosition?: boolean
@@ -215,12 +247,18 @@ export const TableRows = ({
   // with a number, whatever place it has.
   const hasPositions = rows.some((row) => row.position !== undefined)
   const sharedRows = sharedPlaces(rows.map((row, index) => (row.gap === true ? -index : (row.position ?? -index))))
+  // The number of a row is its place on the screen, so a row after a gap goes on counting.
+  const numbers = rows.reduce<number[]>(
+    (all, row, index) => [...all, (all[index - 1] ?? 0) + (row.gap === true ? 0 : 1)],
+    [],
+  )
 
   return (
     <tbody>
       {rows.map((row, rowIndex) =>
         row.gap === true ? (
           <tr className="hf-data-table-gap" key={`gap-${rowIndex}`}>
+            {rowNumbers ? <td /> : null}
             {withPosition && hasPositions ? <td /> : null}
             <th scope="row">
               {row.display === undefined ? (
@@ -255,6 +293,9 @@ export const TableRows = ({
             }
             key={row.header}
           >
+            {rowNumbers ? (
+              <td className="hf-numeric hf-rank hf-data-table-row-number">{formatNumber(numbers[rowIndex] ?? 0)}</td>
+            ) : null}
             {!withPosition || row.position === undefined ? null : (
               <PlaceCell position={row.position} shared={markShared && sharedRows[rowIndex] === true} />
             )}
@@ -289,7 +330,9 @@ export const TableRows = ({
               <td
                 className={classNames(
                   numberColumnClass(columns[index + 1], index + 1),
+                  groupColumnClass(hiddenColumns, index + 1),
                   index + 1 === keyColumn && 'hf-key',
+                  isMissing(cell) && 'hf-data-table-missing',
                   typeof cell === 'object' && cell.breaks === true && 'hf-cell-breaks',
                 )}
                 key={columns[index + 1]?.name ?? index}
