@@ -30,6 +30,10 @@ export const sortValueOf = (cell: unknown): DataTableSortValue | undefined => {
     return cell.trim() === '' ? null : cell
   }
 
+  if (typeof cell === 'object' && !isValidElement(cell) && 'missing' in cell) {
+    return null
+  }
+
   if (typeof cell === 'object' && !isValidElement(cell) && 'sortValue' in cell) {
     const value = (cell as { sortValue: DataTableSortValue }).sortValue
 
@@ -68,9 +72,10 @@ export const sortKindOf = (rows: readonly SortableRow[], column: number, date = 
 
 /**
  * The direction a first click on the column sorts in: the biggest number first, A to Z, or the
- * oldest date first.
+ * oldest date first. A column that starts low (`startLow`) has the smallest number first.
  */
-export const firstDirection = (kind: SortKind): SortDirection => (kind === 'numbers' ? 'descending' : 'ascending')
+export const firstDirection = (kind: SortKind, startLow = false): SortDirection =>
+  kind === 'numbers' && !startLow ? 'descending' : 'ascending'
 
 /** The words for each direction of a kind of column. */
 const ways: Record<SortKind, Record<SortDirection, string>> = {
@@ -78,6 +83,9 @@ const ways: Record<SortKind, Record<SortDirection, string>> = {
   numbers: { ascending: 'van laag naar hoog', descending: 'van hoog naar laag' },
   text: { ascending: 'van A tot Z', descending: 'van Z tot A' },
 }
+
+/** The words for a direction of a kind of column, such as `van hoog naar laag`. */
+export const sortWay = (kind: SortKind, direction: SortDirection) => ways[kind][direction]
 
 const compareValues = (left: number | string, right: number | string) => {
   if (typeof left === 'number' && typeof right === 'number') {
@@ -96,9 +104,18 @@ const compareValues = (left: number | string, right: number | string) => {
  * The line a screen reader hears after a click, such as `Gesorteerd op Gespeeld, van hoog naar
  * laag`: the name of the column with a capital, and the direction in words that fit the column.
  * Without a sorting, which is the third click, it says the table is back in the order of the
- * page.
+ * page. With `startOrder`, the third click of a table that has a starting order, it says so.
  */
-export function describeSorting(name: string, direction: SortDirection | undefined, kind: SortKind) {
+export function describeSorting(
+  name: string,
+  direction: SortDirection | undefined,
+  kind: SortKind,
+  startOrder = false,
+) {
+  if (startOrder) {
+    return 'De tabel staat weer in de beginvolgorde'
+  }
+
   if (direction === undefined) {
     return 'Niet meer gesorteerd, in de volgorde van de pagina'
   }

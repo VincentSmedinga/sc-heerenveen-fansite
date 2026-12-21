@@ -94,6 +94,8 @@ const meta = preview.meta({
           'Sorteert een kolom op datum, zet dan `date` op de kolom en geef elke rij de datum als `2026-11-01`: als `sortValue` van de cel, of als `sortHeader` voor de eerste kolom. De eerste klik zet de oudste bovenaan, en de schermlezer hoort "van oud naar nieuw" of "van nieuw naar oud" in plaats van "van A tot Z".',
           'Hoort er uitleg bij één rij of waarde, zoals "Eerste divisie" bij een plek, geef de rij of de cel dan een `footnote` (in een tabel met tekst alleen de cel): in de tabel staat een sterretje, onder de legenda de uitleg, en een schermlezer hoort de uitleg bij de rij of de cel. Zo blijft de tabel smal.',
           'In een tabel is vet voor één ding: het kerngetal, de kolom met `key` of, in een tabel die sorteert, de kolom waarop de bezoeker sorteerde. Vet is nooit het enige teken.',
+          'Een lange lijst die op elke kolom sorteert, kan rijnummers hebben (`rowNumbers`): ze tellen de rijen op het scherm en blijven bij de plek, niet bij de speler. Met `defaultSort` begint de tabel gesorteerd, ook zonder JavaScript, en geeft de derde klik die volgorde terug; een kolom met `startLow` begint met het kleinste getal. Een cel met `missing` is een rustig streepje met een verborgen woord, dat bij het sorteren achteraan staat.',
+          'Heeft de tabel zo veel kolommen dat een telefoon ze niet allemaal toont, deel ze dan in groepen (`groups`): waar het blok te smal is, kiest een rij knoppen welke groep er staat, en de legenda volgt de keuze.',
           'Met `appearance="text"` is het een tabel met tekst, zoals een lijst van wedstrijden. De stand van de competitie heeft een eigen component, `StandingsTable`.',
         ].join('\n'),
       },
@@ -686,7 +688,7 @@ export const MoreColumns = meta.story({
     await expect(narrow.getAllByRole('columnheader')).toHaveLength(4)
     await userEvent.click(narrow.getByRole('button', { name: 'Toon meer' }))
     await expect(narrow.getByRole('button', { name: 'Toon minder' })).toHaveAttribute('aria-expanded', 'true')
-    await expect(narrow.getAllByRole('columnheader')).toHaveLength(7)
+    await expect(narrow.getAllByRole('columnheader')).toHaveLength(6)
   },
   render: () => (
     <>
@@ -2262,4 +2264,216 @@ export const StickyColumnsSortable = meta.story({
       </Card>
     </div>
   ),
+})
+
+// Made-up players with the figures of a season: some are not known, the goalkeeper has the nul.
+type Player = [
+  played: number,
+  minutes: number,
+  started: number,
+  substitutedOff: number,
+  substituted: number,
+  goals: number,
+  assists: null | number,
+  minutesPerGoal: null | number,
+  yellow: number,
+  red: number,
+  cleanSheets: null | number,
+]
+
+const playerRow = (header: string, sortHeader: string, figures: Player): DataTableRow => {
+  const [played, minutes, started, substitutedOff, substituted, goals, assists, minutesPerGoal, yellow, red, nul] =
+    figures
+  const unknown = { missing: 'niet bekend' } as const
+
+  return {
+    cells: [
+      played,
+      minutes,
+      started,
+      substitutedOff,
+      substituted,
+      goals,
+      assists ?? unknown,
+      assists === null ? unknown : goals + assists,
+      minutesPerGoal ?? unknown,
+      yellow,
+      red,
+      nul ?? { missing: 'geen keeper' },
+    ],
+    header,
+    sortHeader,
+  }
+}
+
+const playerRows: DataTableRow[] = [
+  playerRow('Visser', 'Visser', [34, 3060, 34, 0, 0, 0, null, null, 1, 0, 14]),
+  playerRow('Jansen', 'Jansen', [30, 2610, 30, 4, 0, 9, 5, 290, 3, 0, null]),
+  playerRow('De Vries', 'Vries, de', [29, 2480, 29, 6, 0, 5, 8, 496, 5, 1, null]),
+  playerRow('Bakker', 'Bakker', [28, 2210, 26, 9, 2, 7, 3, 316, 2, 0, null]),
+  playerRow('Smit', 'Smit', [27, 1900, 22, 7, 5, 4, 6, 475, 6, 0, null]),
+  playerRow('Mulder', 'Mulder', [25, 1405, 16, 10, 9, 6, 1, 234, 2, 1, null]),
+  playerRow('Peters', 'Peters', [22, 980, 12, 9, 10, 2, 2, 490, 4, 0, null]),
+  playerRow('Bos', 'Bos', [19, 610, 6, 5, 13, 1, 0, 610, 0, 0, null]),
+]
+
+const playerColumnList = [
+  tableColumns.played,
+  { ...tableColumns.minutes, key: true },
+  tableColumns.started,
+  tableColumns.substitutedOff,
+  tableColumns.substituted,
+  tableColumns.goals,
+  tableColumns.assists,
+  tableColumns.goalInvolvement,
+  { ...tableColumns.minutesPerGoal, startLow: true },
+  tableColumns.yellow,
+  tableColumns.red,
+  tableColumns.cleanSheets,
+]
+
+const playerColumns: DataTableProps['columns'] = ['Speler', ...playerColumnList]
+const playerLegend = tableLegend(playerColumnList)
+const playerGroups = [
+  { columns: ['gespeeld', 'minuten'], name: 'Speeltijd' },
+  { columns: ['basis', 'gewisseld', 'ingevallen'], name: 'Wissels' },
+  { columns: ['doelpunten', 'assists', 'totaal', 'minuten per doelpunt'], name: 'Doelpunten' },
+  { columns: ['geel', 'rood', 'nul'], name: 'Kaarten en keepers' },
+]
+
+const renderPlayers = (maxInlineSize: string, id: string, title: string, args: Partial<DataTableProps> = {}) => (
+  <div style={{ maxInlineSize }}>
+    <Card aria-labelledby={id}>
+      <Heading id={id} level={2}>
+        {title}
+      </Heading>
+      <DataTable
+        caption="Alle spelers van Testclub, met verzonnen cijfers"
+        columns={playerColumns}
+        legend={playerLegend}
+        rows={playerRows}
+        {...(args as object)}
+      />
+    </Card>
+  </div>
+)
+
+export const RowNumbers = meta.story({
+  name: 'Met rijnummers',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Een lange lijst die op elke kolom sorteert, geeft elke rij een nummer. Het nummer hoort bij de plek op het scherm, niet bij de speler: de bovenste rij is altijd 1. Het is geen plaats in een ranglijst, dus er is geen ⋮ voor een gedeelde plaats, en de kop `#` staat niet in de legenda.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const numbers = () =>
+      canvas
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.querySelector('td')?.textContent)
+
+    await expect(canvas.getByRole('columnheader', { name: 'nummer' })).toBeInTheDocument()
+    await expect(numbers().slice(0, 3)).toEqual(['1', '2', '3'])
+    await userEvent.click(canvas.getByRole('button', { name: 'assists' }))
+    await expect(canvas.getAllByRole('rowheader')[0]).toHaveTextContent('De Vries')
+    await expect(numbers().slice(0, 3)).toEqual(['1', '2', '3'])
+  },
+  render: () => renderPlayers('80rem', 'nummers-kop', 'Alle spelers', { rowNumbers: true }),
+})
+
+export const StartingOrder = meta.story({
+  name: 'Met een beginvolgorde',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `defaultSort` begint de tabel gesorteerd: de server tekent die volgorde, met de pijl en `aria-sort` op de kop, en de kolom is het kerngetal. De derde klik op een kop geeft deze volgorde terug. Een kolom met `startLow`, zoals de minuten per doelpunt, begint met de laagste.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('columnheader', { name: 'minuten' })).toHaveAttribute('aria-sort', 'descending')
+    await userEvent.click(canvas.getByRole('button', { name: 'minuten per doelpunt' }))
+    await expect(canvas.getByRole('columnheader', { name: 'minuten per doelpunt' })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    )
+    await userEvent.click(canvas.getByRole('button', { name: 'minuten per doelpunt' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'minuten per doelpunt' }))
+    await expect(canvas.getByRole('columnheader', { name: 'minuten' })).toHaveAttribute('aria-sort', 'descending')
+    await expect(canvas.getByRole('status')).toHaveTextContent('De tabel staat weer in de beginvolgorde')
+  },
+  render: () =>
+    renderPlayers('80rem', 'begin-kop', 'Alle spelers', {
+      defaultSort: { column: 'minuten', direction: 'descending' },
+      rowNumbers: true,
+    }),
+})
+
+export const MissingData = meta.story({
+  name: 'Met ontbrekende gegevens',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Een cel met `missing` is een rustig streepje met een verborgen woord, zoals `niet bekend` of `geen keeper`. Het is niet het rode teken van `DataTable.Mark`, dat de redactie op ontbrekend werk wijst. Zo’n cel staat bij elke richting van het sorteren achteraan.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByText('niet bekend')[0]).toHaveClass('hf-visually-hidden')
+    await userEvent.click(canvas.getByRole('button', { name: 'assists' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'assists' }))
+    await expect(canvas.getAllByRole('rowheader').at(-1)).toHaveTextContent('Visser')
+  },
+  render: () => renderPlayers('80rem', 'ontbreekt-kop', 'Alle spelers'),
+})
+
+export const ColumnGroups = meta.story({
+  name: 'Kolomgroepen op een telefoon',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Een tabel met veel kolommen toont op een smal blok één groep tegelijk, met een rij knoppen erboven. Rijnummer en naam blijven staan, en de legenda toont alleen de kolommen van de gekozen groep. De tabel opent op de groep met de kolom waarop hij gesorteerd is. Staat die kolom in een andere groep, dan zegt een regel boven de tabel waarop hij gesorteerd is. Op een breed blok staan alle kolommen er, zonder knoppen. De ruimte is die van het blok zelf, niet die van het venster.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const tables = canvas.getAllByRole('table')
+    const narrow = within(tables[0]?.closest('.hf-data-table-groups') as HTMLElement)
+
+    await expect(narrow.getByRole('button', { name: 'Speeltijd' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(narrow.getAllByRole('columnheader')).toHaveLength(4)
+    await userEvent.click(narrow.getByRole('button', { name: 'Doelpunten' }))
+    await expect(narrow.getByRole('button', { name: 'Doelpunten' })).toHaveFocus()
+    await expect(narrow.getByRole('status')).toHaveTextContent(
+      'Toont de kolommen van Doelpunten: doelpunten, assists, totaal en minuten per doelpunt.',
+    )
+    await expect(narrow.getAllByRole('columnheader')).toHaveLength(6)
+    await expect(narrow.getByText('Gesorteerd op minuten, van hoog naar laag')).toBeVisible()
+
+    const wide = within(tables[1]?.closest('.hf-data-table-groups') as HTMLElement)
+
+    // A row of buttons that is not shown is not in the tree of assistive technology either.
+    await expect(wide.queryByRole('group', { name: 'Kolommen' })).not.toBeInTheDocument()
+    await expect(wide.getAllByRole('columnheader')).toHaveLength(14)
+  },
+  render: () => {
+    const args = {
+      defaultSort: { column: 'minuten', direction: 'descending' },
+      groups: playerGroups,
+      rowNumbers: true,
+    } as const
+
+    return (
+      <>
+        {renderPlayers('22rem', 'groepen-smal', 'Alle spelers, smal', args)}
+        {renderPlayers('80rem', 'groepen-breed', 'Alle spelers, breed', args)}
+      </>
+    )
+  },
 })

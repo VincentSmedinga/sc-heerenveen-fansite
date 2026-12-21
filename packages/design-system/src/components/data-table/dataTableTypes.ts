@@ -11,11 +11,24 @@ import type { MoreColumn } from '../table-columns'
  * a place: an asterisk stands after the text, and the footnote stands under the legend (see
  * `DataTableRow.footnote`). `spoken` is what a screen reader says in place of the text, for a
  * dash that stands for no value, such as `geen wedstrijd`.
+ *
+ * A cell that says `missing` is a datum that is not known or does not apply: it shows a quiet
+ * dash (`–`), and a screen reader hears the word instead, such as `niet bekend` or `geen
+ * keeper`. It sorts as an empty cell, so it stands last whichever way the column is sorted.
+ * It is not the red sign of `DataTable.Mark`, which tells the editors that work is missing.
  */
 export type DataTableCell =
   | number
   | string
-  | { breaks?: boolean; footnote?: string; sortValue: DataTableSortValue; spoken?: string; text: string }
+  | {
+      breaks?: boolean
+      footnote?: string
+      missing?: never
+      sortValue: DataTableSortValue
+      spoken?: string
+      text: string
+    }
+  | { breaks?: never; footnote?: never; missing: string; spoken?: never; text?: never }
 
 export type DataTableColumn = {
   /**
@@ -95,11 +108,38 @@ export type DataTableColumn = {
    */
   sortable?: boolean
   /**
+   * Makes the first click on the header sort from low to high, for a column in which the
+   * lowest figure is the best, such as the minutes per goal. Without it a column of numbers
+   * starts with the biggest. It only changes the first click.
+   */
+  startLow?: boolean
+  /**
    * Makes a column of a table of numbers one of text that never folds, such as the years of a
    * referee where they have a column of their own at every width: it starts at the start and
    * never wraps, so keep it short. It is not for the first column.
    */
   text?: boolean
+}
+
+/**
+ * A group of columns of a table with many, which a phone shows one at a time. `columns` are
+ * the `name`s of the columns in it. The row numbers and the first column are in every group,
+ * and so is a column that is in no group.
+ */
+export type DataTableColumnGroup = {
+  columns: readonly string[]
+  /** The text of the button, such as `Doelpunten`. */
+  name: string
+}
+
+/**
+ * The order a sortable table starts in, such as the minutes of a player, the most first: the
+ * server draws it, with `aria-sort` and the arrow on that header, and a third click on any
+ * header gives it back. `column` is the `name` of the column.
+ */
+export type DataTableDefaultSort = {
+  column: string
+  direction: 'ascending' | 'descending'
 }
 
 export type DataTableRow = {

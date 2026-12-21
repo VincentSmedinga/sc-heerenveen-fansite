@@ -2573,6 +2573,8 @@
 - **Alternatieven:** een eigen onderdeel voor ranglijsten (veel werk voor één kaart, en `DataTable` heeft alles al); de plaats in de eerste cel van de rij tonen als tekst (de rijkop is dan geen club meer); een `marker` met het getal (geen kolomkop, scheve uitlijning).
 - **Later:** zie _In een tabel is vet voor het kerngetal, niet voor onze club of een achternaam_.
   De optie `semibold` is vervangen door `key`: de cellen van die kolom hebben het zwaarste gewicht (700, niet 600), het kerngetal van de tabel.
+- **Later:** sinds 21 december 2026 kan een tabel die sorteert rijnummers hebben (#2306); zie _Een sorteerbare tabel kan rijnummers hebben_.
+  `position` blijft zoals het was, voor een ranglijst waarin de plaats met de rij meereist, en de twee samen geven een fout.
 
 ## Twee donutdiagrammen in een groep staan midden in hun eigen kolom
 
@@ -3906,6 +3908,8 @@
 - **Waarom:** rood zegt dat er werk ligt, en je ziet in één blik waar iets ontbreekt.
   De sterke achtergrond van een vlak viel te weinig op.
 - **Alternatieven:** een extra klasse en optie voor een neutraal teken (geen gebruik dat het nodig heeft); alle tekens rood met een eigen tekstkleur zonder token.
+- **Later:** sinds 21 december 2026 heeft een cel voor de bezoeker een eigen, rustig teken voor een gegeven dat ontbreekt (#2306); zie _Een ontbrekend gegeven is een rustig streepje met een verborgen woord_.
+  Dit besluit blijft staan: het rode teken is voor de redactie.
 
 ## Elke tabel van `DataTable` die een lijst is, sorteert standaard
 
@@ -3939,6 +3943,8 @@
 - **Alternatieven:** alleen de lijsten kiezen die erom vroegen (blijft ongelijk, en elke pagina moet eraan denken); sorteren in het adres (elke pagina krijgt een parameter en een herlading, meerdere tabellen op één pagina botsen, en de pagina's zijn statisch en gecachet op gedeelde hosting); twee standen in plaats van drie (geen weg terug zonder te herladen); een aparte knop voor de oorspronkelijke volgorde (een extra bedieningselement per tabel); de keuze bewaren in `localStorage` (een sleutel per tabel en een afspraak over wat we bewaren); een voorvoegsel zelf weglaten (het component kent de namen niet, en "De Graafschap" is een club en geen achternaam).
 - **Later:** vervangt van _Een tabel sorteert op een kolom met knoppen in de koppen, die er alleen met JavaScript zijn_ (31 oktober 2026) de regels dat een tabel opt-in sorteert, dat een tabel met tekst niet sorteert en dat twee klikken genoeg zijn.
 - **Later:** sinds 30 november 2026 stuurt elke tabel het script van het schuivende vlak mee (#1782); zie _Een tabel die niet past verbergt een kolom en wordt niet krapper_.
+- **Later:** sinds 21 december 2026 kan een tabel in een beginvolgorde staan (#2306); zie _Een sorteerbare tabel kan in een beginvolgorde staan_.
+  De regels dat de tabel zonder pijl begint en dat de derde klik de volgorde van de pagina teruggeeft, gelden dan voor die beginvolgorde.
 
 ## De kolommen van de tabellen hebben een pictogram in plaats van een letter
 
@@ -5597,6 +5603,8 @@
 - **Later:** sinds 5 december 2026 staat ook de tabel van `MatchPenaltySeries` in `TableScroll` (#1792); zie _Met grote tekst past de pagina van een wedstrijd op een telefoon_.
 - **Later:** sinds 13 december 2026 kan een ranglijst die al haar kolommen nodig heeft, plaats en naam in beeld houden terwijl de cijfers schuiven (#2043); zie _Een ranglijst kan plaats en naam vastzetten terwijl de cijfers schuiven_.
 - **Later:** op papier verbergt `DataTable.More` geen kolommen (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
+- **Later:** sinds 21 december 2026 kan een tabel met veel kolommen ze op een telefoon in groepen tonen (#2306); zie _Een tabel met veel kolommen toont op een telefoon één groep tegelijk_.
+  Een aanvulling op dit besluit, geen omkering.
 
 ## Twee kaarten staan pas naast elkaar als elk zo breed is als op een telefoon
 
@@ -8017,3 +8025,66 @@
 - **Waarom:** het getal is een tijd, dus de klok is de hoofdvorm en de bal de kleine toevoeging.
   Het is gebouwd als `goalInvolvement`, dus de pictogrammen van Speeltijd horen zichtbaar bij elkaar.
 - **Alternatieven:** de bal als hoofdvorm met een kleine klok (de bal lijkt dan op Doelpunten); een klok boven een streep boven een bal (op 16 pixels onleesbaar); een klok en een bal met een schuine streep (lijkt op een procentteken); `minutes` hergebruiken (`tableColumns` kent één pictogram per kolom).
+
+## Een sorteerbare tabel kan rijnummers hebben
+
+- **Datum:** 21 december 2026
+- **Besluit:** `DataTable` heeft de optie `rowNumbers`: een kolom vóór de rijkoppen met de nummers 1 tot en met n van boven naar beneden (#2306).
+  - **De nummers blijven bij het scherm:** de rij die bovenaan staat, heeft altijd 1, ook na het sorteren.
+    Rijen met gelijke waarden krijgen elk een eigen nummer, want het is geen plaats in een ranglijst.
+  - **De kop:** `#`, met het woord "nummer" voor een schermlezer en de titel "Nummer".
+    De kolom sorteert niet en heeft geen item in de legenda.
+  - **Naast `position`:** de nieuwe optie vervangt de regel van `position` en `sortablePlaces` niet.
+    Een tabel met beide geeft bij het tekenen een fout met de naam van de tabel.
+  - **Zonder sorteren:** een tabel die niet sorteert, kan ze ook hebben; de nummers tellen dan de rijen, een gaprij niet meegeteld.
+- **Waarom:** de bezoeker wil een lange lijst op elke kolom ordenen en toch weten hoeveel rijen hij al gezien heeft.
+- **Alternatieven:** de plaatsen met de rijen laten meereizen (`sortablePlaces`: een "1" ziet er na het sorteren uit als de plaats van de eerste in de ranglijst, en die bestaat hier niet); geen nummers.
+- **Later:** de regel in _`DataTable` kan de plaats van een rij in een ranglijst tonen_ dat een tabel die sorteert geen plaats toont, blijft staan voor `position`.
+
+## Een sorteerbare tabel kan in een beginvolgorde staan
+
+- **Datum:** 21 december 2026
+- **Besluit:** `DataTable` heeft de optie `defaultSort`, een kolom (de `name`) en een richting, en een kolom kan `startLow` zeggen (#2306).
+  - **De server tekent de volgorde:** de rijen staan in die volgorde, met `aria-sort` en de pijl op de kop, en de kolom is het kerngetal van de tabel.
+    Het werkt dus zonder JavaScript.
+    Gelijke waarden staan op de rijkop, zoals in elke tabel met getallen.
+  - **De derde klik:** na de eerste klik op een andere kop en de tweede die omkeert, geeft de derde de beginvolgorde terug en niet "ongesorteerd".
+    De beleefde regel zegt dan "De tabel staat weer in de beginvolgorde".
+    Een klik op de kop van de beginkolom zelf keert haar om, en de volgende zet haar terug.
+  - **De eerste richting:** die van nu, getallen met het grootste eerst, tenzij de kolom `startLow` heeft: zij begint met het kleinste, zoals de minuten per doelpunt.
+  - **Fouten:** een `defaultSort` met een kolom die niet bestaat of niet sorteert, of op een tabel met `sortable={false}`, geeft een fout bij het tekenen.
+- **Waarom:** een lange lijst heeft een betekenisvolle volgorde, zoals de meeste minuten.
+  Een bezoeker die zijn sortering kwijt wil, wil terug naar die volgorde en niet naar een willekeurige.
+- **Alternatieven:** de volgorde van `rows` als beginvolgorde met een pijl die de pagina erbij zet (de tabel kent die volgorde dan niet en kan er niet naar terug); de beginvolgorde alleen in de browser instellen (zonder JavaScript staat de tabel dan in een andere volgorde).
+- **Later:** de regels in _Elke tabel van `DataTable` die een lijst is, sorteert standaard_ dat de tabel zonder pijl begint en dat de derde klik de volgorde van de pagina teruggeeft, gelden voor een tabel zonder `defaultSort`.
+
+## Een ontbrekend gegeven is een rustig streepje met een verborgen woord
+
+- **Datum:** 21 december 2026
+- **Besluit:** een cel van `DataTable` kan `{ missing: 'niet bekend' }` zijn (#2306).
+  Ze toont een streepje (`–`, voor het oog) in de kleur van secundaire tekst en bevat een verborgen woord, zoals "niet bekend" of "geen keeper", dat de pagina meegeeft.
+  - **Het sorteren:** zo'n cel telt als een lege cel en staat bij elke richting achteraan.
+  - **Niet rood:** het is niet het teken van `DataTable.Mark`, dat de redactie in het beheer op ontbrekend werk wijst.
+- **Waarom:** de bezoeker ziet een rustig streepje, en een schermlezer hoort wat er ontbreekt: het streepje alleen zegt dat niet.
+- **Alternatieven:** hetzelfde rode teken (het zegt een bezoeker dat er iets mis is, terwijl er niets mis is met de tabel); `{ sortValue: null, spoken, text: '–' }` (kan al, maar dan geeft elke pagina het streepje zijn eigen kleur).
+- **Later:** het besluit in _Het teken in een `DataTable` zegt dat er iets ontbreekt, en is rood_ blijft staan voor de redactie.
+
+## Een tabel met veel kolommen toont op een telefoon één groep tegelijk
+
+- **Datum:** 21 december 2026
+- **Besluit:** `DataTable` heeft de optie `groups`: elke groep heeft een naam en de namen van haar kolommen (#2306).
+  - **De rij knoppen:** past de tabel niet in zijn blok, dan staat boven de tabel een `SegmentedControl` met de naam "Kolommen", een knop voor elke groep, met `aria-pressed`.
+    De ruimte is die van het blok zelf (een container query, onder 56rem), niet die van het scherm, zoals bij `DataTable.More`.
+    Rijnummer en eerste kolom staan er altijd, en een kolom die in geen groep staat ook.
+  - **Welke groep:** de tabel opent op de groep met de kolom waarop hij gesorteerd is.
+    Staat die kolom in een andere groep dan de getoonde, dan zegt een regel boven de tabel "Gesorteerd op assists, van hoog naar laag".
+  - **De legenda:** die onder de tabel toont alleen de kolommen van de getoonde groep, uit de pictogrammen en woorden van de kolommen, en de `legend` van de pagina toont waar alle kolommen er zijn.
+    Beide staan in één alinea, zodat de tabel er één beschrijving van heeft.
+  - **De beleefde regel:** een groep kiezen meldt "Toont de kolommen van Doelpunten: doelpunten, assists, totaal en minuten per doelpunt." De focus blijft op de knop.
+  - **Zonder JavaScript en op papier:** er is geen rij knoppen en geen kolom verborgen.
+    De hele tabel staat er, in de beginvolgorde, en schuift zijwaarts in zijn eigen vlak.
+  - **Niet bewaard:** de keuze staat niet in het adres en wordt niet onthouden.
+  - **Fouten:** een groep met een kolom die niet bestaat of de eerste kolom, of een tabel die niet sorteert, geeft een fout bij het tekenen.
+- **Waarom:** vijftien kolommen zijn te veel voor één "Toon meer", en de bezoeker wil weten welke cijfers bij elkaar horen.
+- **Alternatieven:** een tweede trede "Toon meer" (de bezoeker kiest niet wat hij ziet); een kolomkiezer met aankruisvakjes (te veel handelingen op een telefoon); zijwaarts scrollen (de naam staat dan buiten beeld).
+- **Later:** een aanvulling op _Een tabel die niet past verbergt een kolom en wordt niet krapper_, geen omkering: `DataTable.More` blijft voor tabellen met een paar kolommen te veel.
