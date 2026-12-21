@@ -3095,7 +3095,11 @@ await withEmptyDatabase((database) =>
     const ranking = await fetch(`${origin}/fans/foarsizzing/stand`)
 
     assert.equal(ranking.status, 200, '/fans/foarsizzing/stand must be there')
-    assert.match(await ranking.text(), /<h1[^>]*>Stand Foarsizzing<\/h1>/)
+    const rankingHtml = await ranking.text()
+
+    assert.match(rankingHtml, /<h1[^>]*>Stand Foarsizzing<\/h1>/)
+    // The link back to the game stands before the heading (#2298).
+    assert.match(rankingHtml, /class="hf-page-back".*?<a href="\/fans\/foarsizzing">.*?<h1/s)
     assert.equal(prediction.headers.get('cache-control'), 'no-store')
     assert.equal(prediction.headers.get('x-robots-tag'), 'noindex, nofollow')
 
@@ -3119,6 +3123,7 @@ await withEmptyDatabase((database) =>
 
     assert.equal(yearWinners.status, 200, '/fans/utblinker/van-het-jaar must be there')
     assert.match(yearWinnersHtml, /<h1[^>]*>Útblinker van het jaar<\/h1>/)
+    assert.match(yearWinnersHtml, /class="hf-page-back".*?<a href="\/fans\/utblinker">.*?<h1/s)
     assert.match(yearWinnersHtml, /<h2[^>]*>Seizoen \d{4}\/\d{2}<\/h2>/)
     assert.match(yearWinnersHtml, /Deze spelers kregen van jullie de hoogste gemiddelde cijfers:/)
     assert.match(yearWinnersHtml, /Na het seizoen/)
@@ -3194,7 +3199,10 @@ await withEmptyDatabase((database) =>
     const fourRanking = await fetch(`${origin}/fans/fjouwer/stand`)
 
     assert.equal(fourRanking.status, 200, '/fans/fjouwer/stand must be there')
-    assert.match(await fourRanking.text(), /<h1[^>]*>Stand Fjouwer<\/h1>/)
+    const fourRankingHtml = await fourRanking.text()
+
+    assert.match(fourRankingHtml, /<h1[^>]*>Stand Fjouwer<\/h1>/)
+    assert.match(fourRankingHtml, /class="hf-page-back".*?<a href="\/fans\/fjouwer">.*?<h1/s)
     // The rules are public and the same for everybody; the points of a four are not there.
     assert.match(fourHtml, /<h2[^>]*>Spelregels<\/h2>/)
     assert.match(fourHtml, /De punten komen uit het verslag van de redactie\./)

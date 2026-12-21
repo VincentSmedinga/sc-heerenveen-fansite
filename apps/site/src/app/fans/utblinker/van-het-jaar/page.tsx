@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
 
-import { Heading, Page, Text } from '@fansite/design-system'
+import { Heading, Link, Page, Text } from '@fansite/design-system'
 
+import { fansPath } from '#src/fans-paths'
 import { ratingFigures, yearWinners } from '#src/fans/season-ratings'
 import { pageAreas } from '#src/page-areas'
 import { YearWinnerCards, yearWinnersSource } from '#src/SupporterRatingsCards'
 
-const areas = pageAreas({ main: ['winners'] })
+const areas = pageAreas({ back: true, main: ['winners'] })
 
 // The list is read from the database when a request comes in, so the build never does. The data
 // is kept for a minute (`ratingFigures`), and the page is the same for every visitor.
@@ -27,6 +28,13 @@ export default async function YearWinnersPage() {
 
   return (
     <Page.Main areas={areas}>
+      <Page.Back>
+        <Text>
+          <Link href={`${fansPath}/utblinker`} icon="arrow-left">
+            Útblinker
+          </Link>
+        </Text>
+      </Page.Back>
       <Page.Cell area="head">
         <Heading level={1}>Útblinker van het jaar</Heading>
         <Text appearance="intro">Deze spelers kregen van jullie de hoogste gemiddelde cijfers:</Text>

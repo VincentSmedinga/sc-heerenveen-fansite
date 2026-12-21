@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { Card, Heading, Page, SeasonPicker, Text } from '@fansite/design-system'
+import { Card, Heading, Link, Page, SeasonPicker, Text } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
+import { fansPath } from '#src/fans-paths'
 import { rankedSeasons, seasonRanking, shownRows } from '#src/fans/fjouwer-ranking'
 import { logInPaths } from '#src/fans/log-in'
 import { currentSupporter } from '#src/fans/require-supporter'
@@ -12,7 +13,7 @@ import { seasonChoices, seasonFromSlug, seasonSlug } from '#src/seasons'
 
 import { standPath, StandTable, visibleRows } from '../StandCards'
 
-const areas = pageAreas({ main: ['stand'] })
+const areas = pageAreas({ back: true, main: ['stand'] })
 
 // Render on each request: the session is not known at build time, and the page is not indexed.
 export const dynamic = 'force-dynamic'
@@ -49,6 +50,13 @@ export default async function StandPage({
 
   return (
     <Page.Main areas={areas}>
+      <Page.Back>
+        <Text>
+          <Link href={`${fansPath}/fjouwer`} icon="arrow-left">
+            Fjouwer
+          </Link>
+        </Text>
+      </Page.Back>
       <Page.Cell area="head">
         <Heading level={1}>Stand Fjouwer</Heading>
       </Page.Cell>

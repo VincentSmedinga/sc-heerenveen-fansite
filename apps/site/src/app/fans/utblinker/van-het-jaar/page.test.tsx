@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { withoutIcons } from '#src/without-icons'
+
 import YearWinnersPage, { generateMetadata } from './page'
 
 const { ratingFigures } = vi.hoisted(() => ({ ratingFigures: vi.fn() }))
@@ -53,6 +55,14 @@ describe('the page Útblinker van het jaar', () => {
     expect(html).not.toContain('Seizoen 2000/01')
     expect(html).not.toContain('Útblinker van de útblinkers')
     expect(html).not.toContain('hf-card-soft')
+  })
+
+  it('starts with the link back to Útblinker, before the heading', async () => {
+    const html = renderToStaticMarkup(await YearWinnersPage())
+
+    expect(html).toMatch(/^<main[^>]*><div class="hf-page-back"[^>]*><p><a href="\/fans\/utblinker"/)
+    expect(withoutIcons(html)).toContain('<a href="/fans/utblinker">Útblinker</a>')
+    expect(html.indexOf('href="/fans/utblinker"')).toBeLessThan(html.indexOf('<h1'))
   })
 
   it('is not indexed', () => {
