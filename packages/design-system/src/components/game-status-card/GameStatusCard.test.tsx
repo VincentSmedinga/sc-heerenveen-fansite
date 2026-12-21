@@ -9,7 +9,7 @@ describe('GameStatusCard', () => {
   it('is named by an h2, carries the watermark of its game and says how it stands', () => {
     render(
       <GameStatusCard
-        action={{ href: '/fans/foarsizzing', label: 'Naar Foarsizzing', type: 'link' }}
+        action={{ href: '/fans/foarsizzing', label: 'Naar Foarsizzing' }}
         game="prognose"
         heading="Foarsizzing"
         tag={tag}
@@ -30,7 +30,7 @@ describe('GameStatusCard', () => {
   it('puts the tag in the row of the heading, and shows the points of the last round under the text', () => {
     const { container } = render(
       <GameStatusCard
-        action={{ href: '/fans/foarsizzing', label: 'Wijzig je voorspelling', type: 'link' }}
+        action={{ href: '/fans/foarsizzing', label: 'Wijzig je voorspelling' }}
         game="prognose"
         heading="Foarsizzing"
         lastRound={{ place: '3e in de stand', points: '+25' }}
@@ -52,7 +52,7 @@ describe('GameStatusCard', () => {
   it('shows the points of the last round without a place when there is none', () => {
     render(
       <GameStatusCard
-        action={{ href: '/fans/fjouwer', label: 'Naar Fjouwer', type: 'link' }}
+        action={{ href: '/fans/fjouwer', label: 'Naar Fjouwer' }}
         game="fjouwer"
         heading="Fjouwer"
         lastRound={{ points: '+4' }}
@@ -66,7 +66,7 @@ describe('GameStatusCard', () => {
   it('has no tag and no line of the last round for a visitor who is not logged in', () => {
     const { container } = render(
       <GameStatusCard
-        action={{ href: '/fans/foarsizzing', label: 'Naar Foarsizzing', type: 'link' }}
+        action={{ href: '/fans/foarsizzing', label: 'Naar Foarsizzing' }}
         game="prognose"
         heading="Foarsizzing"
       />,
@@ -76,33 +76,60 @@ describe('GameStatusCard', () => {
     expect(screen.queryByText(/Vorige ronde/)).toBeNull()
   })
 
-  it('has a button that goes to the page for what is still to be done, and then no link', () => {
+  it('has a link in the strip at the foot of the card for what is still to be done, and no button', () => {
     const { container } = render(
       <GameStatusCard
-        action={{ href: '/fans/fjouwer', label: 'Kies je vier', type: 'button' }}
+        action={{ href: '/fans/fjouwer', label: 'Kies je vier' }}
         game="fjouwer"
         heading="Fjouwer"
         tag={{ text: 'Nog te doen', tone: 'todo' }}
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Kies je vier' })).toBeDefined()
-    expect(container.querySelector('form')?.getAttribute('action')).toBe('/fans/fjouwer')
-    expect(screen.queryByRole('link')).toBeNull()
+    const strip = container.querySelector('.hf-card-strip')
+
+    expect(screen.getByRole('link', { name: 'Kies je vier' }).getAttribute('href')).toBe('/fans/fjouwer')
+    expect(strip?.contains(screen.getByRole('link', { name: 'Kies je vier' }))).toBe(true)
+    expect(container.querySelector('form')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('can have a soft button and a second link under it, for the card of Fan ’e tribune', () => {
+  it('puts the strip last in the card, whatever the tag says, also without a tag', () => {
+    const { container } = render(
+      <>
+        <GameStatusCard
+          action={{ href: '/fans/utblinker', label: 'Naar Útblinker' }}
+          game="uitblinker"
+          heading="Útblinker"
+          lastRound={{ points: '+4' }}
+          tag={{ text: 'Klaar', tone: 'neutral' }}
+        />
+        <GameStatusCard action={{ href: '/fans/fankwis', label: 'Naar Fankwis' }} game="fantest" heading="Fankwis" />
+      </>,
+    )
+
+    for (const card of container.querySelectorAll('section')) {
+      expect(card.lastElementChild?.className).toBe('hf-card-strip')
+    }
+  })
+
+  it('has a second link next to the first in the same strip, for the card of Fan ’e tribune', () => {
     const { container } = render(
       <GameStatusCard
-        action={{ appearance: 'soft', href: '/fans/fan-e-tribune', label: 'Schrijf een verhaal', type: 'button' }}
+        action={{ href: '/fans/fan-e-tribune', label: 'Schrijf een verhaal' }}
         game="tribune"
         heading="Fan ’e tribune"
-        more={{ href: '/fans/fan-e-tribune', label: 'Je verhalen' }}
+        more={{ href: '/fans/fan-e-tribune#je-verhalen', label: 'Je verhalen' }}
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Schrijf een verhaal' }).className).toContain('hf-button-soft')
-    expect(screen.getByRole('link', { name: 'Je verhalen' }).getAttribute('href')).toBe('/fans/fan-e-tribune')
+    const links = [...(container.querySelector('.hf-card-strip')?.querySelectorAll('a') ?? [])]
+
+    expect(links.map((link) => link.textContent)).toEqual(['Schrijf een verhaal', 'Je verhalen'])
+    expect(screen.getByRole('link', { name: 'Je verhalen' }).getAttribute('href')).toBe(
+      '/fans/fan-e-tribune#je-verhalen',
+    )
     expect(container.querySelector('.hf-card-game-tribune')).not.toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
   })
 })

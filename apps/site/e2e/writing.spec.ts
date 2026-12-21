@@ -107,9 +107,9 @@ test.describe('with JavaScript', () => {
   let editAddress = ''
 
   test('writes a draft with the editor, with the errors that cannot lose what was typed', async ({ page }) => {
-    // The list has the button for a new article.
+    // The list has the link for a new article.
     await page.goto('/beheer/artikelen')
-    await page.getByRole('button', { name: 'Nieuw artikel' }).click()
+    await page.getByRole('link', { name: 'Nieuw artikel' }).click()
     await expect(page).toHaveURL(/\/beheer\/artikelen\/nieuw\??$/u)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nieuw artikel')
     await expect(page.getByLabel('Auteur', { exact: true })).toHaveValue('de redactie')

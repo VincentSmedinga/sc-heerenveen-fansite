@@ -1669,7 +1669,7 @@ Na de maand staat hij bij de eerdere maanden, met de goede antwoorden (zie _De F
 `/beheer/artikelen` (`src/app/beheer/artikelen`) is voor elke rol.
 Een auteur ziet alleen de artikelen die hij maakte, en publiceert en trekt die zelf in (#1159).
 Voor een artikel van een ander krijgt hij "niet gevonden", en publiceren of intrekken ervan weigert de site.
-De lijst toont voor de eigenaar en een redacteur alle artikelen, het laatst geschreven bovenaan, met "Nieuw artikel" als formulier met `method="get"`.
+De lijst toont voor de eigenaar en een redacteur alle artikelen, het laatst geschreven bovenaan, met "Nieuw artikel" als link met een plus, omdat die alleen naar een pagina gaat.
 Het formulier (`ArticleForm.tsx`) is een client-component met `useActionState` die een fout met de ingevulde waarden terugstuurt.
 De tekst schrijf je met `RichTextEditor` uit het designsysteem (`@fansite/design-system/rich-text-editor`), die JavaScript vraagt; alleen de pagina's met het formulier laden Tiptap.
 De editor zet de tekst als Tiptap's JSON in een verborgen veld.
@@ -1746,7 +1746,7 @@ Wat een redacteur ziet en verwacht, staat in [`docs/wedstrijden-invullen.md`](..
 
 `/beheer/wedstrijden/<nummer>/verslag` (`src/app/beheer/wedstrijden/[id]/verslag`) is het scherm voor het verslag van een gespeelde wedstrijd, of van een wedstrijd die nog wordt gespeeld (`scheduled`, vanaf zijn dag): de bron en de status, en voor sc Heerenveen en de tegenstander de opstelling en de bank, de wissels, de doelpunten, de kaarten en de gemiste strafschoppen, en bij een wedstrijd met een uitslag van de strafschoppenserie ook de schoten van de serie.
 Een wedstrijd die niet bestaat, van een latere dag is, uitgesteld of afgelast is, geeft "niet gevonden".
-Bij een wedstrijd die nog wordt gespeeld staat in de rij onder het formulier de knop "Wedstrijd afgelopen", die naar `/beheer/wedstrijden/<nummer>/verslag/afgelopen` gaat: daar bevestigt de redactie de stand uit de doelpunten van het verslag (`finishMatch`), de wedstrijd krijgt zijn uitslag en wordt `played`, en het verslag blijft `bezig`.
+Bij een wedstrijd die nog wordt gespeeld staat in de rij onder het formulier de link "Wedstrijd afgelopen", in de blauwe balk van de kaart, die naar `/beheer/wedstrijden/<nummer>/verslag/afgelopen` gaat: daar bevestigt de redactie de stand uit de doelpunten van het verslag (`finishMatch`), de wedstrijd krijgt zijn uitslag en wordt `played`, en het verslag blijft `bezig`.
 De lijst met wedstrijden heeft een kolom Verslag (Leeg, Bezig, Klaar of Controleer), en de pagina van een wedstrijd linkt naar het scherm.
 `/beheer/wedstrijden/<nummer>/verslag/live` (`src/app/beheer/wedstrijden/[id]/verslag/live`) is het snelle scherm om het verslag bij te houden vanaf een telefoon: een formulier voor een doelpunt, een kaart en een wissel.
 Blessuretijd staat naast Minuut en is er met JavaScript alleen bij 45, 90, 105 en 120 (`MomentFields` in `LiveForms.tsx`); zonder JavaScript is het altijd zichtbaar.
@@ -2157,6 +2157,9 @@ Een bezoeker krijgt eerst de kaart om in te loggen, over de hele breedte, en daa
 Een fan die is ingelogd, krijgt één raster van even hoge statuskaarten (`GameStatusCard` uit het designsysteem), in de volgorde Foarsizzing, Útblinker, Fjouwer, Fankwis en, als halve kaart, Fan ’e tribune (`app/fans/tribune-card.ts`, #2275).
 Elke kaart heeft rechtsboven een Tag met de stand van het spel, en zegt wat je moet doen of wat je deed.
 Alleen Fan ’e tribune heeft geen Tag.
+Onderaan elke statuskaart staat een balk in de kleur van het spel met een link naar de pagina van het spel (`Card.Strip`, #2314), welke Tag de kaart ook heeft, en ook voor een bezoeker.
+De link is geen knop: een stap die alleen naar een pagina gaat, is een link.
+Fan ’e tribune heeft er twee in de balk, "Schrijf een verhaal" en "Je verhalen".
 Foarsizzing en Fjouwer zeggen er ook de punten van de vorige ronde bij.
 Er staat geen stand op de pagina.
 Vanaf 52 rem staat de pagina in twee gelijke kolommen, zoals Wedstrijden (#1948), en op een telefoon in één kolom, in dezelfde volgorde.
@@ -2166,7 +2169,7 @@ Bij een oneven aantal staat de laatste kaart links en blijft de rechterhelft van
 Elk spel heeft een lezer die zegt wat er op zijn kaart staat: `read-game-cards.ts` en `uitblinker-card.ts`.
 Of de Foarsizzing en Fjouwer open zijn, zegt `readOpenGame` (`src/fans/open-games.ts`), dezelfde regel als op de homepage en Wedstrijden.
 De Tag zegt "Open tot zaterdag 16:45" (met het moment waarop het spel sluit), "Nog te doen", "Klaar", "Gesloten" of "Nog niet open".
-Een geblokkeerd account krijgt geen knop en niets van zichzelf.
+Een geblokkeerd account krijgt alleen de link naar de pagina van het spel en niets van zichzelf.
 Kan een spel niet gelezen worden, dan ontbreekt alleen die kaart (bij een bezoeker alleen de kaart "In cijfers"), en het logboek zegt waarom.
 De pagina komt nooit in een cache.
 
@@ -2300,7 +2303,7 @@ De verhalen staan in de tabel `supporter_stories`, op de pagina Fan ’e tribune
 `/fans/fan-e-tribune` (`app/fans/fan-e-tribune/page.tsx`, #2275) is de start van de verhalen en het vijfde onderdeel in de balk van Fans, met een eigen kleur: blauwgroen (`game="tribune"` op `Card`).
 Een bezoeker leest wat Fan ’e tribune is, kan inloggen (`PageLogIn`) en leest de drie nieuwste verhalen van iedereen, met links "In cijfers" en de spelregels.
 Een fan die is ingelogd, krijgt een kaart om te schrijven, "Je verhalen" met een kaart per verhaal (met de Tag en de link "Wijzigen" naar het formulier) en de nieuwste verhalen.
-"Over de laatste wedstrijd" gaat naar het formulier van de nieuwste gespeelde wedstrijd met een pagina (`latestStoryMatchPath`), "Over een speler" naar de lijst met spelers.
+De kaart om te schrijven heeft twee links in een balk: "Over de laatste wedstrijd" gaat naar het formulier van de nieuwste gespeelde wedstrijd met een pagina (`latestStoryMatchPath`), "Over een speler" naar de lijst met spelers.
 Een geblokkeerd account ziet "Je verhalen" om ze te lezen en te verwijderen, en geen kaart om te schrijven.
 De pagina is voor een bezoeker gelijk voor iedereen: hij staat in de sitemap en `robots.txt` staat hem toe, en voor een fan zegt hij `noindex`.
 De balk met spellen staat op de pagina en op de spelregels, en niet op de formulieren eronder (`isAccountPath`).

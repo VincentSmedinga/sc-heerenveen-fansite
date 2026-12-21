@@ -1,22 +1,17 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
-import { Button } from '../button/Button'
 import { CardLink } from '../card-link/CardLink'
 import { Card, type CardGame } from '../card/Card'
 import { classNames } from '../classNames'
-import { Form } from '../form/Form'
 import { Heading } from '../heading/Heading'
 import { Tag, type TagProps } from '../tag/Tag'
 import { Text } from '../text/Text'
 
-/** The way to the page of the game: a button for what is still to be done, or a link. */
+/** The way to the page of the game: a link in the strip at the foot of the card. */
 export type GameStatusAction = {
-  /** `soft` for a quieter button, such as the one on the card of Fan ’e tribune. */
-  appearance?: 'primary' | 'soft'
   href: string
-  /** What the button or link says, clear on its own: "Voorspellen", "Naar de Foarsizzing". */
+  /** What the link says, clear on its own: "Voorspel", "Naar Foarsizzing". */
   label: string
-  type: 'button' | 'link'
 }
 
 export type GameStatusCardProps = ComponentPropsWithoutRef<'section'> & {
@@ -30,7 +25,7 @@ export type GameStatusCardProps = ComponentPropsWithoutRef<'section'> & {
    * in the ranking in words, such as `3e in de stand`. Without it the card has no such line.
    */
   lastRound?: { place?: string; points: string }
-  /** A second way on, as a link under the action: "Je verhalen". */
+  /** A second way on, as a second link in the strip next to the action: "Je verhalen". */
   more?: { href: string; label: string }
   /**
    * How the game stands, in words and in a tone: "Gesloten" is `closed`. A card for a visitor
@@ -42,8 +37,9 @@ export type GameStatusCardProps = ComponentPropsWithoutRef<'section'> & {
 /**
  * A card of one game on the page Fans: the name with, at the top right, a tag that says how
  * the game stands, what is going on (the children), the points of the last round and the way to
- * the page of the game. A row of cards is as high as its highest card. The button is a form
- * that only goes to the page: the design system has no link as a button.
+ * the page of the game. A row of cards is as high as its highest card. The way on is a link
+ * in the strip at the foot of the card (`Card.Strip`), in the colour of the game, whatever the
+ * tag says: the design system has no link that looks like a button.
  */
 export function GameStatusCard({
   action,
@@ -73,16 +69,10 @@ export function GameStatusCard({
           {lastRound.place === undefined ? null : ` · ${lastRound.place}`}
         </Text>
       )}
-      {action.type === 'button' ? (
-        <Form action={action.href} method="get">
-          <Button appearance={action.appearance === 'soft' ? 'soft' : 'default'} type="submit">
-            {action.label}
-          </Button>
-        </Form>
-      ) : (
+      <Card.Strip>
         <CardLink href={action.href}>{action.label}</CardLink>
-      )}
-      {more === undefined ? null : <CardLink href={more.href}>{more.label}</CardLink>}
+        {more === undefined ? null : <CardLink href={more.href}>{more.label}</CardLink>}
+      </Card.Strip>
     </Card>
   )
 }

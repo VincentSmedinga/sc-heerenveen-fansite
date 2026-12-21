@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 import { adminRoles } from '@fansite/db/schema'
-import { Button, Card, Form, Heading, Link, List, Page, Text } from '@fansite/design-system'
+import { Card, Heading, Link, List, Page, Text } from '@fansite/design-system'
 
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
@@ -22,7 +22,7 @@ export const metadata: Metadata = { robots: { follow: false, index: false }, tit
 type SearchParams = Record<string, string | string[] | undefined>
 
 // The quizzes of the editors, the newest month first (issue 1481). The quizzes of the archive
-// are not among them. "Nieuwe quiz" is a form with method GET, so it works without JavaScript.
+// are not among them. "Nieuwe quiz" is a link, so it works without JavaScript.
 export default async function QuizzesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireRole(...adminRoles)
 
@@ -37,11 +37,11 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
           Hier schrijf je de quiz van een maand: tien vragen met vier antwoorden. Een concept ziet niemand buiten het
           beheer.
         </Text>
-        <Form action={newQuizPath} method="get">
-          <Button icon="plus" type="submit">
+        <Text>
+          <Link href={newQuizPath} icon="plus">
             Nieuwe quiz
-          </Button>
-        </Form>
+          </Link>
+        </Text>
       </Page.Cell>
       <Page.Cell area="main">
         {fout === 'weg' ? (

@@ -106,6 +106,11 @@
     --hf-colour-game-teal-200: #a6d8e2;
     --hf-colour-game-teal-700: #0b5667;
     --hf-colour-game-teal-800: #083f4d;
+    --hf-colour-strip-blue-50: #e8eef8;
+    --hf-colour-strip-blue-200: #b6cbea;
+    --hf-colour-strip-red-50: #fdecea;
+    --hf-colour-strip-red-200: #f3b8b3;
+    --hf-colour-strip-red-700: #9b1c14;
 
     /*
      * Semantic tokens: light value first, dark value second. A custom property keeps light-dark()
@@ -144,6 +149,40 @@
     --hf-colour-watermark-fjouwer: light-dark(var(--hf-colour-game-green-50), var(--hf-colour-game-green-800));
     --hf-colour-watermark-fantest: light-dark(var(--hf-colour-game-gold-50), var(--hf-colour-game-gold-800));
     --hf-colour-watermark-tribune: light-dark(var(--hf-colour-game-teal-50), var(--hf-colour-game-teal-800));
+
+    /*
+     * The strip at the foot of a card (Card.Strip, card-strip.css): a fill, the line above it
+     * and the colour of the link in it. In light they are the 50, 200 and 700 tints of the game,
+     * in dark the 800, 700 and 200 tints, which are the ones the watermark and the headings of
+     * the game already use. The blue strip and the red one are for a card outside a game: the
+     * text of the blue one is the colour of links, the red one is for a link that takes
+     * something away. The text keeps 4,5:1 on the fill and the focus ring 3:1
+     * (card-strip-css.test.ts).
+     */
+    --hf-colour-strip-background-prognose: light-dark(var(--hf-colour-game-red-50), var(--hf-colour-game-red-800));
+    --hf-colour-strip-line-prognose: light-dark(var(--hf-colour-game-red-200), var(--hf-colour-game-red-700));
+    --hf-colour-strip-text-prognose: light-dark(var(--hf-colour-game-red-700), var(--hf-colour-game-red-200));
+    --hf-colour-strip-background-uitblinker: light-dark(
+      var(--hf-colour-game-purple-50),
+      var(--hf-colour-game-purple-800)
+    );
+    --hf-colour-strip-line-uitblinker: light-dark(var(--hf-colour-game-purple-200), var(--hf-colour-game-purple-700));
+    --hf-colour-strip-text-uitblinker: light-dark(var(--hf-colour-game-purple-700), var(--hf-colour-game-purple-200));
+    --hf-colour-strip-background-fjouwer: light-dark(var(--hf-colour-game-green-50), var(--hf-colour-game-green-800));
+    --hf-colour-strip-line-fjouwer: light-dark(var(--hf-colour-game-green-200), var(--hf-colour-game-green-700));
+    --hf-colour-strip-text-fjouwer: light-dark(var(--hf-colour-game-green-700), var(--hf-colour-game-green-200));
+    --hf-colour-strip-background-fantest: light-dark(var(--hf-colour-game-gold-50), var(--hf-colour-game-gold-800));
+    --hf-colour-strip-line-fantest: light-dark(var(--hf-colour-game-gold-200), var(--hf-colour-game-gold-700));
+    --hf-colour-strip-text-fantest: light-dark(var(--hf-colour-game-gold-700), var(--hf-colour-game-gold-200));
+    --hf-colour-strip-background-tribune: light-dark(var(--hf-colour-game-teal-50), var(--hf-colour-game-teal-800));
+    --hf-colour-strip-line-tribune: light-dark(var(--hf-colour-game-teal-200), var(--hf-colour-game-teal-700));
+    --hf-colour-strip-text-tribune: light-dark(var(--hf-colour-game-teal-700), var(--hf-colour-game-teal-200));
+    --hf-colour-strip-background-blue: light-dark(var(--hf-colour-strip-blue-50), var(--hf-colour-blue-800));
+    --hf-colour-strip-line-blue: light-dark(var(--hf-colour-strip-blue-200), var(--hf-colour-blue-700));
+    --hf-colour-strip-text-blue: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
+    --hf-colour-strip-background-red: light-dark(var(--hf-colour-strip-red-50), var(--hf-colour-red-900));
+    --hf-colour-strip-line-red: light-dark(var(--hf-colour-strip-red-200), var(--hf-colour-red-800));
+    --hf-colour-strip-text-red: light-dark(var(--hf-colour-strip-red-700), var(--hf-colour-red-200));
     --hf-colour-background-button: light-dark(var(--hf-colour-blue-800), var(--hf-colour-blue-300));
     --hf-colour-background-button-hover: light-dark(var(--hf-colour-blue-900), var(--hf-colour-blue-200));
     --hf-colour-background-button-soft: light-dark(var(--hf-colour-blue-100), var(--hf-colour-blue-700));
@@ -571,6 +610,27 @@
       --hf-colour-watermark-fjouwer: var(--hf-colour-game-green-50);
       --hf-colour-watermark-fantest: var(--hf-colour-game-gold-50);
       --hf-colour-watermark-tribune: var(--hf-colour-game-teal-50);
+      --hf-colour-strip-background-prognose: var(--hf-colour-game-red-50);
+      --hf-colour-strip-line-prognose: var(--hf-colour-game-red-200);
+      --hf-colour-strip-text-prognose: var(--hf-colour-game-red-700);
+      --hf-colour-strip-background-uitblinker: var(--hf-colour-game-purple-50);
+      --hf-colour-strip-line-uitblinker: var(--hf-colour-game-purple-200);
+      --hf-colour-strip-text-uitblinker: var(--hf-colour-game-purple-700);
+      --hf-colour-strip-background-fjouwer: var(--hf-colour-game-green-50);
+      --hf-colour-strip-line-fjouwer: var(--hf-colour-game-green-200);
+      --hf-colour-strip-text-fjouwer: var(--hf-colour-game-green-700);
+      --hf-colour-strip-background-fantest: var(--hf-colour-game-gold-50);
+      --hf-colour-strip-line-fantest: var(--hf-colour-game-gold-200);
+      --hf-colour-strip-text-fantest: var(--hf-colour-game-gold-700);
+      --hf-colour-strip-background-tribune: var(--hf-colour-game-teal-50);
+      --hf-colour-strip-line-tribune: var(--hf-colour-game-teal-200);
+      --hf-colour-strip-text-tribune: var(--hf-colour-game-teal-700);
+      --hf-colour-strip-background-blue: var(--hf-colour-strip-blue-50);
+      --hf-colour-strip-line-blue: var(--hf-colour-strip-blue-200);
+      --hf-colour-strip-text-blue: var(--hf-colour-blue-700);
+      --hf-colour-strip-background-red: var(--hf-colour-strip-red-50);
+      --hf-colour-strip-line-red: var(--hf-colour-strip-red-200);
+      --hf-colour-strip-text-red: var(--hf-colour-strip-red-700);
       --hf-colour-background-header: var(--hf-colour-blue-900);
       --hf-colour-background-footer: var(--hf-colour-grey-200);
       --hf-colour-background-band: var(--hf-colour-blue-800);

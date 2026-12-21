@@ -18,6 +18,8 @@ export type ScaleName =
   | 'red'
   | 'sand'
   | 'steel'
+  | 'strip-blue'
+  | 'strip-red'
   | 'yellow'
 
 /**
@@ -84,6 +86,18 @@ export const scales: { description: string; label: string; name: ScaleName; step
     steps: [50, 200, 700, 800],
   },
   {
+    description: 'De blauwe balk onderaan een kaart (Card.Strip): de vulling en de lijn erboven.',
+    label: 'Balkblauw',
+    name: 'strip-blue',
+    steps: [50, 200],
+  },
+  {
+    description: 'De rode balk onderaan een kaart voor een link die iets weghaalt: vulling, lijn en tekst.',
+    label: 'Balkrood',
+    name: 'strip-red',
+    steps: [50, 200, 700],
+  },
+  {
     description: 'Neutraal zand, tint 85° met hooguit 0,017 chroma: warm en nooit helemaal neutraal.',
     label: 'Grijs',
     name: 'grey',
@@ -102,6 +116,8 @@ export const scaleLabels: Record<ScaleName, string> = {
   red: 'rood',
   sand: 'zand',
   steel: 'staal',
+  'strip-blue': 'balkblauw',
+  'strip-red': 'balkrood',
   yellow: 'geel',
 }
 
@@ -129,6 +145,15 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       { name: '--hf-colour-watermark-fjouwer', use: 'Watermerk van een kaart van Fjouwer' },
       { name: '--hf-colour-watermark-fantest', use: 'Watermerk van een kaart van Fankwis' },
       { name: '--hf-colour-watermark-tribune', use: 'Watermerk van een kaart van Fan ’e tribune' },
+      {
+        name: '--hf-colour-strip-background-prognose',
+        use: 'Balk onderaan een kaart: vulling; er is er een per spel, en `-blue` en `-red`',
+      },
+      {
+        name: '--hf-colour-strip-line-prognose',
+        use: 'Balk onderaan een kaart: de lijn erboven; per spel, `-blue` en `-red`',
+      },
+      { name: '--hf-colour-strip-text-prognose', use: 'Balk onderaan een kaart: de link; per spel, `-blue` en `-red`' },
       { name: '--hf-colour-background-header', use: 'Header' },
       { name: '--hf-colour-background-footer', use: 'Footer' },
       {

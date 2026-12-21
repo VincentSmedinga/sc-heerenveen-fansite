@@ -172,7 +172,9 @@ export default async function MyAccountPage({
           <Text>
             Je naam, je e-mailadres en je verhalen gaan weg. Wat je speelde, blijft zonder naam in de cijfers.
           </Text>
-          <CardLink href={closePaths.form}>Account opheffen</CardLink>
+          <Card.Strip tone="red">
+            <CardLink href={closePaths.form}>Account opheffen</CardLink>
+          </Card.Strip>
         </Card>
       </Page.Section>
     </Page.Main>

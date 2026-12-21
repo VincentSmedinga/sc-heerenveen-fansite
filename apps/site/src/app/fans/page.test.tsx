@@ -36,7 +36,7 @@ vi.mock('next/navigation', () => ({
 
 /** A card as the readers give it. */
 const cardOf = (game: string, heading: string) => ({
-  action: { href: `/fans/${game}`, label: `Naar ${heading}`, type: 'link' },
+  action: { href: `/fans/${game}`, label: `Naar ${heading}` },
   game,
   heading,
   lines: [],
@@ -87,6 +87,14 @@ describe('FansPage', () => {
     expect(currentSupporter).toHaveBeenCalledOnce()
   })
 
+  it('gives each game a strip with a link to it, for a visitor too, and no button on a card of a game', async () => {
+    const html = await render()
+
+    expect(html.match(/class="hf-card-strip"/g)).toHaveLength(4)
+    expect(html).toContain('<div class="hf-card-strip"><p><a href="/fans/foarsizzing">')
+    expect(html).not.toContain('<form class="hf-form" noValidate="" action="/fans/foarsizzing"')
+  })
+
   it('says "Je bent uitgelogd." above the cards after logging out, and not otherwise', async () => {
     const html = await render({ uitgelogd: '1' })
 
@@ -114,6 +122,18 @@ describe('FansPage, for a supporter who is logged in', () => {
     expect(html).not.toContain('Tjalle99')
     expect(html).not.toContain('href="/fans/mijn-account"')
     expect(html.match(/<h1/g)).toHaveLength(1)
+  })
+
+  it('gives every card a strip with a link to its game, and no button', async () => {
+    currentSupporter.mockResolvedValue(supporter('Tjalle99'))
+    const html = await render()
+
+    expect(html.match(/class="hf-card-strip"/g)).toHaveLength(5)
+    expect(html).not.toContain('<button')
+
+    for (const game of ['prognose', 'uitblinker', 'fjouwer', 'fantest', 'tribune']) {
+      expect(html).toContain(`href="/fans/${game}"`)
+    }
   })
 
   it('shows the line without the welcome, on a later visit', async () => {

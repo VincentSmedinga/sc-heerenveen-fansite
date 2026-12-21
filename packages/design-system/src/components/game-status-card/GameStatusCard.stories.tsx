@@ -7,7 +7,7 @@ import { GameStatusCard } from './GameStatusCard'
 
 const meta = preview.meta({
   args: {
-    action: { href: '/fans/foarsizzing', label: 'Voorspel', type: 'button' as const },
+    action: { href: '/fans/foarsizzing', label: 'Voorspel' },
     children: (
       <>
         <Text>
@@ -22,7 +22,7 @@ const meta = preview.meta({
     tag: { text: 'Nog te doen', tone: 'todo' as const },
   },
   argTypes: {
-    action: { description: 'De knop voor wat nog te doen is, of de link naar de pagina van het spel.' },
+    action: { description: 'De link naar de pagina van het spel, in de balk onderaan de kaart.' },
     children: { control: false, description: 'Wat er te doen is, of wat de fan deed.' },
     game: { description: 'Het spel, dat de kaart zijn watermerk geeft.' },
     heading: { description: 'De naam van het spel.' },
@@ -34,7 +34,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'De kaart van een spel op de pagina Fans. Voor wie is ingelogd zegt hij hoe het spel staat, wat je moet doen of wat je deed, en wat de vorige ronde opleverde. Voor een bezoeker is het een kaart zonder Tag die zegt wat het spel is. De kaarten van een rij zijn even hoog.',
+          'De kaart van een spel op de pagina Fans. Voor wie is ingelogd zegt hij hoe het spel staat, wat je moet doen of wat je deed, en wat de vorige ronde opleverde. Voor een bezoeker is het een kaart zonder Tag die zegt wat het spel is. De weg naar het spel is een link in de balk onderaan de kaart, in de kleur van het spel, bij elke kaart en welke tag hij ook heeft. De kaarten van een rij zijn even hoog.',
       },
       page: ControlsDocsPage,
     },
@@ -47,7 +47,7 @@ export const Default = meta.story({ name: 'Nog te doen' })
 
 export const Open = meta.story({
   args: {
-    action: { href: '/fans/fjouwer', label: 'Wijzig je vier', type: 'link' as const },
+    action: { href: '/fans/fjouwer', label: 'Wijzig je vier' },
     children: <Text>Jouw vier: Wiersma, Dijkstra, Van der Velde, Oyen.</Text>,
     game: 'fjouwer' as const,
     heading: 'Fjouwer',
@@ -59,7 +59,7 @@ export const Open = meta.story({
 
 export const Done = meta.story({
   args: {
-    action: { href: '/fans/utblinker', label: 'Wijzig je cijfers tot donderdag 20:00', type: 'link' as const },
+    action: { href: '/fans/utblinker', label: 'Wijzig je cijfers tot donderdag 20:00' },
     children: <Text>Je gaf 15 cijfers. Je hoogste: Dylan Vente 8½.</Text>,
     game: 'uitblinker' as const,
     heading: 'Útblinker',
@@ -70,7 +70,7 @@ export const Done = meta.story({
 
 export const Closed = meta.story({
   args: {
-    action: { href: '/fans/fankwis', label: 'Naar Fankwis', type: 'link' as const },
+    action: { href: '/fans/fankwis', label: 'Naar Fankwis' },
     children: <Text>Er is nu geen Fankwis. De quizzen van toen kun je naspelen.</Text>,
     game: 'fantest' as const,
     heading: 'Fankwis',
@@ -81,7 +81,7 @@ export const Closed = meta.story({
 
 export const Visitor = meta.story({
   args: {
-    action: { href: '/fans/foarsizzing', label: 'Naar Foarsizzing', type: 'link' as const },
+    action: { href: '/fans/foarsizzing', label: 'Naar Foarsizzing' },
     children: <Text>Voorspel de rust- en eindstand van de volgende wedstrijd.</Text>,
     game: 'prognose' as const,
     heading: 'Foarsizzing',
@@ -91,16 +91,11 @@ export const Visitor = meta.story({
 
 export const Tribune = meta.story({
   args: {
-    action: {
-      appearance: 'soft' as const,
-      href: '/fans/fan-e-tribune',
-      label: 'Schrijf een verhaal',
-      type: 'button' as const,
-    },
+    action: { href: '/fans/fan-e-tribune', label: 'Schrijf een verhaal' },
     children: <Text>Je hebt 2 verhalen op de site. 1 wacht op de redactie.</Text>,
     game: 'tribune' as const,
     heading: 'Fan ’e tribune',
-    more: { href: '/fans/fan-e-tribune', label: 'Je verhalen' },
+    more: { href: '/fans/fan-e-tribune#je-verhalen', label: 'Je verhalen' },
   },
   name: 'Fan ’e tribune, met een tweede link',
 })

@@ -28,7 +28,7 @@ describe('the card of Fan ’e tribune on the page Fans', () => {
     const card = await readTribuneCard({ disabledAt: null, id: 5 })
 
     expect(card).toMatchObject({
-      action: { appearance: 'soft', href: '/fans/fan-e-tribune', label: 'Schrijf een verhaal', type: 'button' },
+      action: { href: '/fans/fan-e-tribune', label: 'Schrijf een verhaal' },
       game: 'tribune',
       heading: 'Fan ’e tribune',
       more: { href: '/fans/fan-e-tribune#je-verhalen', label: 'Je verhalen' },
@@ -39,7 +39,7 @@ describe('the card of Fan ’e tribune on the page Fans', () => {
   it('has only the link to the stories for a blocked account', async () => {
     const card = await readTribuneCard({ disabledAt: new Date('2026-12-01T00:00:00Z'), id: 5 })
 
-    expect(card?.action).toMatchObject({ label: 'Je verhalen', type: 'link' })
+    expect(card?.action).toMatchObject({ label: 'Je verhalen' })
     expect(card).not.toHaveProperty('more')
   })
 

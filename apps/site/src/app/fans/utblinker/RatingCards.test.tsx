@@ -14,6 +14,10 @@ import {
   WaitingCard,
 } from './RatingCards'
 
+/** The words of the link to `href`, without the tags around its last word and its arrow. */
+const linkText = (html: string, href: string) =>
+  new RegExp(`<a[^>]*href="${href}"[^>]*>(.*?)</a>`, 's').exec(html)?.[1]?.replaceAll(/<[^>]*>/g, '')
+
 const now = new Date('2026-11-22T12:00:00Z')
 const closesAt = new Date('2026-11-26T19:00:00Z')
 const match: RatingMatch = {
@@ -163,11 +167,11 @@ describe('what is shown after saving', () => {
       .replaceAll(/\s+/g, ' ')
       .trim()
 
-  it('has the button Wijzigen under the table, a soft button that goes to the form', () => {
-    expect(html).toMatch(/<form[^>]*action="\/fans\/utblinker"[^>]*method="get"/)
-    expect(html).toMatch(/<button[^>]*value="1" name="wijzigen">Wijzigen<\/button>/)
-    expect(html).toContain('hf-button-soft')
-    expect(html.indexOf('</table>')).toBeLessThan(html.indexOf('Wijzigen'))
+  it('has the link Wijzigen under the table, a plain link with an arrow that goes to the form', () => {
+    expect(linkText(html, '/fans/utblinker\\?wijzigen=1')).toBe('Wijzigen')
+    expect(html).not.toMatch(/<button[^>]*>Wijzigen/)
+    expect(html).not.toContain('hf-card-strip')
+    expect(html.indexOf('</table>')).toBeLessThan(html.indexOf('?wijzigen=1'))
   })
 
   it('has no notice of its own: the card above already says until when the grades can change', () => {

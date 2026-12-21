@@ -26,10 +26,7 @@ export async function readTribuneCard(
     const own = { href: `${tribunePath}#je-verhalen`, label: 'Je verhalen' }
 
     return {
-      action:
-        supporter.disabledAt === null
-          ? { appearance: 'soft', href: tribunePath, label: 'Schrijf een verhaal', type: 'button' }
-          : { ...own, type: 'link' },
+      action: supporter.disabledAt === null ? { href: tribunePath, label: 'Schrijf een verhaal' } : own,
       game: 'tribune',
       heading: 'Fan ’e tribune',
       lines: storyLines(stories),

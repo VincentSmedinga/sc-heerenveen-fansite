@@ -290,7 +290,7 @@ Slaat een collega tegelijk iets op, dan blijven allebei de gebeurtenissen staan.
 Heb je het volledige formulier open terwijl iemand anders iets bewaart, dan weigert het formulier te bewaren en zegt het dat iemand anders het verslag heeft bewaard.
 Wat je typte blijft staan.
 
-Is de wedstrijd afgelopen, kies dan in de rij onder het formulier van het verslag "Wedstrijd afgelopen".
+Is de wedstrijd afgelopen, kies dan de link "Wedstrijd afgelopen" in de blauwe balk onder het formulier van het verslag.
 Je ziet de stand uit de doelpunten van het bewaarde verslag, die je kunt aanpassen, en kiest dan nog eens "Wedstrijd afgelopen".
 De wedstrijd heeft dan zijn uitslag en "Live" is weg.
 Het verslag blijft bezig: maak het af (de bank, de minuten) en zet het dan op klaar.

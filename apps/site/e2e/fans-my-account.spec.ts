@@ -230,7 +230,7 @@ test.describe('closing without JavaScript', () => {
 
     await page.goto('/fans/mijn-account')
     await page.getByRole('link', { name: 'Account opheffen' }).click()
-    await page.getByRole('button', { name: 'Account opheffen' }).click()
+    await page.getByRole('link', { name: 'Account opheffen' }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Weet je het zeker?')
     await expect(page.getByText(name)).toBeVisible()
     await page.getByRole('button', { name: 'Ja, hef mijn account op' }).click()

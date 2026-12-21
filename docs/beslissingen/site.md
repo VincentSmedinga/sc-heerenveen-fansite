@@ -7375,6 +7375,7 @@
 - **Later:** sinds 20 december 2026 hebben ook de pagina's van een verhaal onder `/fans/tribune` geen balk met de spellen (#2230).
 - **Later:** sinds 21 december 2026 hebben de pagina Tribune zelf en de spelregels ervan wel de balk, met Tribune als vijfde onderdeel (#2275).
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** sinds 21 december 2026 is "Stuur een nieuwe" (en "Vraag een nieuwe link") een link in een blauwe balk in een kaart met de kop en de uitleg (#2315); zie _De andere knoppen in Fans die alleen naar een pagina gaan, zijn links in een balk of gewone links_.
 
 ## Een supporter wijzigt zijn schermnaam en zijn e-mailadres
 
@@ -8038,6 +8039,7 @@
 - **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): de kolom Gem en het bijschrift "Jouw cijfers en de tussenstand" zijn weer weg.
 - **Later:** zie _Uitblinker en Fantest tonen hun tabellen en lijsten zoals de rest van de site_ (21 december 2026, #2273): de Notice met het sluitmoment is weg, de knop "Wijzigen" staat onder de tabel en de kop blijft "Geef je cijfers".
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** sinds 21 december 2026 is "Wijzigen" een gewone link naar `?wijzigen=1`, geen formulier (#2315); zie _De andere knoppen in Fans die alleen naar een pagina gaan, zijn links in een balk of gewone links_.
 
 ## De wedstrijdpagina toont de nieuwe cijfers pas als het venster sluit
 
@@ -8674,6 +8676,7 @@
 - **Alternatieven:** de tabel van de cijfers over de hele kaart laten lopen (dan staat de naam ver van het cijfer); een eigen tabel in de site in plaats van `DataTable` met `PlayerName` als `display`; de lijst van de Fantest als een kaart met een lijst per jaar, zoals voorheen.
 - **Later:** zie _Een gesloten maand van de Fantest opent met de uitslag, en is daarna na te spelen_: de lijst heet nu ook met een maand van de redactie "Fantest van toen", niet "Eerdere maanden".
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** sinds 21 december 2026 is "Wijzigen" een gewone link met een pijl onder de tabel, geen zachte knop (#2315); zie _De andere knoppen in Fans die alleen naar een pagina gaan, zijn links in een balk of gewone links_.
 
 ## Een gesloten maand van de Fantest opent met de uitslag, en is daarna na te spelen
 
@@ -8775,6 +8778,7 @@
 - **Later:** zie _De spellen van Fans schrijven de hele weekdag bij de deadline_ (16 december 2026, #2170): binnen zes dagen zegt de Tag "Open tot zaterdag 16:45".
 - **Later:** zie _Fans toont per spel een statuskaart, en een bezoeker per spel een rij met de kaart "In cijfers"_ (21 december 2026, #2271): met een login staat er geen stand meer op de kaarten, en de Tag staat rechtsboven.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** sinds 21 december 2026 is de weg naar het spel op elke kaart een link in een balk onderaan de kaart, in de kleur van het spel, welke tag de kaart ook heeft; de knop en het formulier zijn weg, en het watermerk staat rechtsboven (#2314); zie _Een knop die alleen naar een pagina gaat, is een link in een balk onderaan de kaart_ in `designsysteem.md`.
 
 ## Fans toont per spel een statuskaart, en een bezoeker per spel een rij met de kaart "In cijfers"
 
@@ -8946,6 +8950,7 @@
   Een actie die naar een pagina gaat, is een link: het designsysteem heeft geen link die eruitziet als een knop, en een `Button` krijgt geen `href`.
 - **Alternatieven:** "Wijzigen" als secundaire knop (een knop met een `href` mag niet, en een formulier om te navigeren is een omweg); de knoppenbalk buiten de kaart.
   De kaart over de hele breedte van de pagina (dan staat het veld op een bureaublad ver van de kop).
+- **Later:** sinds 21 december 2026 staan "Account opheffen" en "Toch maar niet" als links in een rode balk onderaan de kaart, en "Nee, terug" staat als link in een blauwe balk (#2315); zie _De andere knoppen in Fans die alleen naar een pagina gaan, zijn links in een balk of gewone links_.
 
 ## Privacy zet elk onderdeel in een kaart, en alleen de laatste twee in de zijkolom
 
@@ -11165,6 +11170,7 @@
 - **Waarom:** de stap gaat naar een andere pagina, en het designsysteem mengt links en knoppen niet.
   Een link met een pijl is daar al de vorm voor, zoals "Naar het verslag" op het scherm Bijhouden.
 - **Alternatieven:** `Button` een `href` geven, zodat hij een link wordt die eruitziet als een knop (een wijziging in het designsysteem); een klein formulier met een knop die de pagina opent (voor een schermlezer een knop, geen link).
+- **Later:** sinds 21 december 2026 mag de link in een balk onderaan de kaart staan (`Card.Strip`) en blijft hij een link, nooit een knop (#2314); zie _Een knop die alleen naar een pagina gaat, is een link in een balk onderaan de kaart_ in `designsysteem.md`.
 
 ## Een speler die de selectie heeft verlaten, staat niet meer in de keuzelijst Speler van het verslag
 
@@ -12888,6 +12894,8 @@
 - **Alternatieven:** de kolom altijd tonen en vol streepjes laten staan, zonder reden.
   Of een kolom "doelman" in plaats van "geen keeper" bij Nul; de keeperskaart blijft ook bestaan.
 
+<<<<<<< HEAD
+
 ## Alle spelers, alle cijfers is een pagina per seizoen onder Speeltijd, zonder eigen item in de balk
 
 - **Datum:** 21 december 2026
@@ -12904,3 +12912,40 @@
   - **Sorteren:** de tabel begint op minuten (zie _`?sorteer=<kolom>` mag in het adres als ingang vanaf een link_ in `designsysteem.md`).
 - **Waarom:** de kaarten van Speeltijd horen bij één tabel met alle cijfers, en de pagina voor alle seizoenen heeft de cijfers uit de verslagen niet.
 - **Alternatieven:** de tabel op Speeltijd laten groeien (de pagina is al lang genoeg); een eigen item in de balk (de balk heeft al vijf); een pagina voor alle seizoenen (de verslagen dekken niet elk seizoen).
+  \=======
+
+## Een knop in Beheer die alleen naar een pagina gaat, is een link
+
+- **Datum:** 21 december 2026
+- **Besluit:** een knop in Beheer die alleen naar een pagina gaat, is een link (#2316).
+  Staat hij in een kaart, dan is hij een link in de blauwe balk onderaan (`Card.Strip` met `tone="blue"`); staat hij niet in een kaart, dan is hij een gewone `Link`.
+  - **In een balk:** de stap van de kaart Aan de beurt, onder de regel "Daarna", en "Wedstrijd afgelopen" op het verslag en op het scherm Bijhouden.
+  - **Gewone link:** "Nieuw artikel", "Nieuw account" en "Nieuwe quiz", op een eigen regel onder de inleiding.
+    `Link` krijgt daarvoor het pictogram `plus`, vóór de tekst, zoals `envelope`; het pictogram is voor een schermlezer verborgen.
+  - **Wat een knop blijft:** een formulier met een veld of een keuze dat met GET naar een pagina gaat, is een zoekopdracht of een filter: het zoeken, de keuzelijsten om twee clubs, spelers of scheidsrechters samen te voegen, de seizoenkiezer en "Toon" op de stand van Foarsizzing.
+  - De foutpagina (`ServerError.tsx`) heeft al gewone links en blijft zoals hij is.
+- **Waarom:** zie _Een knop die alleen naar een pagina gaat, is een link in een balk onderaan de kaart_ in `designsysteem.md`: een actie die navigeert is een link, en `Button` krijgt geen `href` (#1992).
+  Zo geldt in Beheer dezelfde regel als op de rest van de site.
+- **Alternatieven:** de knoppen in Beheer laten staan, omdat Beheer maar voor een paar redacteuren is (dan zijn er twee regels in één site); de plus laten vallen.
+
+## De andere knoppen in Fans die alleen naar een pagina gaan, zijn links in een balk of gewone links
+
+- **Datum:** 21 december 2026
+- **Besluit:** een knop in Fans die alleen naar een pagina gaat, is een link in de balk (`Card.Strip`) onderaan een kaart, of een gewone link (#2315).
+  Een knop die iets indient of verandert, blijft een knop.
+  - "Over de laatste wedstrijd" en "Over een speler" zijn twee links in één blauwgroene balk van de kaart "Schrijf een verhaal".
+    Zonder wedstrijd om over te schrijven staat alleen "Over een speler" in de balk.
+  - De pagina van een verlopen link of code zet haar kop (nog steeds de h1), de uitleg en de balk met "Stuur een nieuwe" of "Vraag een nieuwe link" in een kaart.
+    "Naar Fans" blijft een gewone link eronder, dus het toetsenbord gaat van de kop naar de link in de balk en dan naar "Naar Fans".
+  - Op de bevestiging van het opheffen staan kop, uitleg, de rode knop "Ja, hef mijn account op" en een blauwe balk met "Nee, terug" in een kaart.
+    Die link heeft de pijl naar links vóór de tekst (`icon="arrow-left"`).
+  - Op de pagina "Account opheffen" zijn "Account opheffen" en "Toch maar niet" twee links in een rode balk onderaan de kaart, en op Mijn account is "Account opheffen" de link in de rode balk van de kaart met dezelfde kop.
+    Er is geen `Button` meer op die pagina.
+  - Onder de tabel van Útblinker is "Wijzigen" een gewone `Link` met een pijl naar `?wijzigen=1`, op een eigen regel.
+    Er is daar geen kaart, dus geen balk.
+- **Waarom:** een link ziet er nooit uit als een knop, en een formulier om te navigeren is een omweg die een schermlezer als knop leest; zie _Een knop die alleen naar een pagina gaat, is een link in een balk onderaan de kaart_ in `designsysteem.md`.
+  Een balk hoort bij een kaart, dus een pagina zonder kaart zet haar kop, uitleg en link in een kaart.
+  De balk van "Account opheffen" is rood, ook op de bevestiging, omdat de stap iets weghaalt.
+- **Alternatieven:** de balk zonder kaart op de pagina (een balk tot de rand van een pagina is geen balk van een kaart); een gewone link in plaats van een balk op de pagina's zonder kaart.
+
+> > > > > > > origin/main

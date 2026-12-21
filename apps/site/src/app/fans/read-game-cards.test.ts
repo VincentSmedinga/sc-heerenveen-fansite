@@ -129,7 +129,7 @@ describe('the card of the Foarsizzing', () => {
     const card = await readPrognoseCard(supporter, now)
 
     expect(card).toMatchObject({
-      action: { href: '/fans/foarsizzing', label: 'Voorspel', type: 'button' },
+      action: { href: '/fans/foarsizzing', label: 'Voorspel' },
       game: 'prognose',
       lines: [],
       note: 'Kan tot zaterdag 16:45.',
@@ -165,7 +165,7 @@ describe('the card of the Foarsizzing', () => {
     const card = await readPrognoseCard(supporter, now)
 
     expect(card?.lines).toEqual(['Jouw voorspelling: rust 1–0, eind 2–1.'])
-    expect(card?.action).toMatchObject({ label: 'Wijzig je voorspelling', type: 'link' })
+    expect(card?.action).toMatchObject({ label: 'Wijzig je voorspelling' })
     expect(card?.tag.tone).toBe('open')
     // The tag says when it closes already.
     expect(card).not.toHaveProperty('note')
@@ -174,7 +174,7 @@ describe('the card of the Foarsizzing', () => {
   it('gives a blocked account nothing of its own', async () => {
     const card = await readPrognoseCard(blocked, now)
 
-    expect(card?.action.type).toBe('link')
+    expect(card?.action.label).toBe('Naar Foarsizzing')
     expect(card?.tag.tone).toBe('open')
     expect(card?.lastRound).toBeUndefined()
     expect(mocks.findPrediction).not.toHaveBeenCalled()
@@ -186,7 +186,7 @@ describe('the card of the Foarsizzing', () => {
     const card = await readPrognoseCard(supporter, now)
 
     expect(card).toMatchObject({
-      action: { label: 'Naar Foarsizzing', type: 'link' },
+      action: { label: 'Naar Foarsizzing' },
       lines: ['Er is nu geen wedstrijd die je kunt voorspellen.'],
       tag: { text: 'Gesloten', tone: 'closed' },
     })
@@ -200,7 +200,7 @@ describe('the card of Fjouwer', () => {
     const card = await readFjouwerCard(supporter, now)
 
     expect(card).toMatchObject({
-      action: { href: '/fans/fjouwer', label: 'Kies je vier', type: 'button' },
+      action: { href: '/fans/fjouwer', label: 'Kies je vier' },
       lines: ['Kies de vier spelers die voor jou punten halen.'],
       tag: { tone: 'todo' },
     })
@@ -217,7 +217,7 @@ describe('the card of Fjouwer', () => {
 
     expect(card?.lines).toEqual(['Jouw vier: Jansen, Veerman, Dijkstra, Hansen.'])
     expect(card?.lastRound).toEqual({ place: '2e in de stand', points: '+40' })
-    expect(card?.action).toMatchObject({ label: 'Wijzig je vier', type: 'link' })
+    expect(card?.action).toMatchObject({ label: 'Wijzig je vier' })
     expect(card?.tag).toEqual({ text: 'Open tot zaterdag 16:45', tone: 'open' })
   })
 
@@ -239,7 +239,7 @@ describe('the card of Fjouwer', () => {
     const card = await readFjouwerCard(supporter, now)
 
     expect(card?.lines).toContain('Veerman telt niet mee.')
-    expect(card?.action.type).toBe('button')
+    expect(card?.action.label).toBe('Kies je vier')
   })
 
   it('names all four and asks for a new choice when a player left the squad', async () => {
@@ -256,7 +256,7 @@ describe('the card of Fjouwer', () => {
 
     const card = await readFjouwerCard(supporter, now)
 
-    expect(card?.action).toEqual({ href: '/fans/fjouwer', label: 'Naar Fjouwer', type: 'link' })
+    expect(card?.action).toEqual({ href: '/fans/fjouwer', label: 'Naar Fjouwer' })
     expect(card?.tag.tone).toBe('open')
   })
 
@@ -278,7 +278,7 @@ describe('the card of Fjouwer', () => {
   it('gives a blocked account nothing of its own', async () => {
     const card = await readFjouwerCard(blocked, now)
 
-    expect(card?.action.type).toBe('link')
+    expect(card?.action.label).toBe('Naar Fjouwer')
     expect(mocks.fjouwerState).not.toHaveBeenCalled()
     expect(mocks.supporterFours).not.toHaveBeenCalled()
   })
@@ -289,7 +289,7 @@ describe('the card of the Fankwis', () => {
     const card = await readFantestCard(supporter, now)
 
     expect(card).toMatchObject({
-      action: { href: '/fans/fankwis', label: 'Doe de Fankwis', type: 'button' },
+      action: { href: '/fans/fankwis', label: 'Doe de Fankwis' },
       lines: ['De Fankwis van november: 10 vragen.'],
       tag: { text: 'Nog te doen', tone: 'todo' },
     })
@@ -302,7 +302,7 @@ describe('the card of the Fankwis', () => {
     const card = await readFantestCard(supporter, now)
 
     expect(card?.lines).toEqual(['De Fankwis van november: 10 vragen.', 'Je score deze maand: 7 van 10.'])
-    expect(card?.action).toMatchObject({ label: 'Naar Fankwis', type: 'link' })
+    expect(card?.action).toMatchObject({ label: 'Naar Fankwis' })
     expect(card?.tag).toEqual({ text: 'Klaar', tone: 'neutral' })
   })
 
@@ -321,7 +321,7 @@ describe('the card of the Fankwis', () => {
   it('gives a blocked account nothing of its own', async () => {
     const card = await readFantestCard(blocked, now)
 
-    expect(card?.action.type).toBe('link')
+    expect(card?.action.label).toBe('Naar Fankwis')
     expect(mocks.findEntry).not.toHaveBeenCalled()
   })
 })

@@ -101,7 +101,7 @@ test.describe('without JavaScript', () => {
       ).toContainText('9½')
 
       // Wijzigen shows the form with the grades that were stored, the halves included.
-      await page.getByRole('button', { name: 'Wijzigen' }).click()
+      await page.getByRole('link', { name: 'Wijzigen' }).click()
       await expect(scale(page, ratingPlayers[1]).getByRole('radio', { name: '9' })).toBeChecked()
       await expect(half(page, ratingPlayers[1])).toBeChecked()
       await expect(half(page, ratingPlayers[2])).not.toBeChecked()

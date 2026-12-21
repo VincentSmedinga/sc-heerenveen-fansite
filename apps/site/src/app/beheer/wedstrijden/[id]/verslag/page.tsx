@@ -4,7 +4,7 @@ import { describeEntryKickoff } from '@fansite/db/match-edits'
 import { phaseOf } from '@fansite/db/match-reports'
 import { readOpponentNames } from '@fansite/db/opponent-names'
 import { reportFormationDerived, reportPlacesUnknown } from '@fansite/db/schema'
-import { Button, Card, Form, Heading, Link, Notice, Page, Strong, Tag, Text } from '@fansite/design-system'
+import { Card, Heading, Link, Notice, Page, Strong, Tag, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
 import { finishPath, livePath, matchPath, pastePath, reportPreviewPath } from '#src/app/beheer/wedstrijden/paths'
@@ -227,9 +227,9 @@ export default async function ReportPage({ params, searchParams }: Props) {
                 Zodra de wedstrijd is afgelopen, krijgt hij zijn uitslag uit de doelpunten van dit verslag. Bewaar eerst
                 je wijzigingen.
               </Text>
-              <Form action={finishPath(match.id)} method="get">
-                <Button type="submit">Wedstrijd afgelopen</Button>
-              </Form>
+              <Card.Strip tone="blue">
+                <Link href={finishPath(match.id)}>Wedstrijd afgelopen</Link>
+              </Card.Strip>
             </Card>
           )}
           {report === undefined ? null : (

@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest'
 
 import { CheckMail, LinkGone, newCodeMessageOf, wrongCodeMessage } from './CheckMail'
 
+/** The words of the link to `href`, without the tags around its last word and its arrow. */
+const linkText = (html: string, href: string) =>
+  new RegExp(`<a[^>]*href="${href}"[^>]*>(.*?)</a>`, 's').exec(html)?.[1]?.replaceAll(/<[^>]*>/g, '')
+
 const action = () => Promise.resolve()
 const render = (props: Partial<Parameters<typeof CheckMail>[0]> = {}) =>
   renderToStaticMarkup(
@@ -67,10 +71,15 @@ describe('CheckMail', () => {
 })
 
 describe('LinkGone', () => {
-  it('has the button to start again and the link to Fans', () => {
+  it('has the link to start again in a strip of a card, and the link to Fans', () => {
     const html = renderToStaticMarkup(<LinkGone again={{ href: '/fans/aanmelden', label: 'Stuur een nieuwe' }} />)
 
-    expect(html).toMatch(/<form[^>]*action="\/fans\/aanmelden"[^>]*><button[^>]*>Stuur een nieuwe<\/button><\/form>/)
+    expect(html).toContain('hf-card-strip-blue')
+    expect(linkText(html, '/fans/aanmelden')).toBe('Stuur een nieuwe')
+    expect(html).not.toContain('<button')
+    // The heading, the explanation and the strip are in one card; Naar Fans follows it.
+    expect(html).toMatch(/<h1[^>]*>Deze link werkt niet meer<\/h1>/)
+    expect(html.indexOf('hf-card-strip')).toBeLessThan(html.indexOf('Naar Fans'))
     expect(html).toContain('<a href="/fans">Naar Fans</a>')
   })
 })

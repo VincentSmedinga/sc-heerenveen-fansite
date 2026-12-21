@@ -1,15 +1,4 @@
-import {
-  Button,
-  Card,
-  CardLink,
-  Form,
-  Heading,
-  Link,
-  List,
-  StatisticsCard,
-  StoryQuote,
-  Text,
-} from '@fansite/design-system'
+import { Card, CardLink, Heading, Link, List, StatisticsCard, StoryQuote, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { LatestStory, OwnStory } from '#src/fans/stories'
@@ -128,8 +117,9 @@ export function StoryStatisticsCard({ figures }: { figures: { matches: number; p
 
 /**
  * The card to start a story: about the newest match a fan can write about, or about a player.
- * A player has a page of his own with the way to write, so that is where the second button
- * goes: to the players. Without a match to write about, only the second button shows.
+ * A player has a page of his own with the way to write, so that is where the second link
+ * goes: to the players. Both are links in the strip of the card. Without a match to write
+ * about, only the second link shows.
  */
 export function WriteCard({ matchPath, playersPath }: { matchPath: string | undefined; playersPath: string }) {
   return (
@@ -137,18 +127,11 @@ export function WriteCard({ matchPath, playersPath }: { matchPath: string | unde
       <Heading id="schrijf-verhaal" level={2}>
         Schrijf een verhaal
       </Heading>
-      {matchPath === undefined ? null : (
-        <Form action={matchPath} method="get">
-          <Button appearance="soft" type="submit">
-            Over de laatste wedstrijd
-          </Button>
-        </Form>
-      )}
-      <Form action={playersPath} method="get">
-        <Button appearance="soft" type="submit">
-          Over een speler
-        </Button>
-      </Form>
+      <Text>Waarover wil je schrijven?</Text>
+      <Card.Strip>
+        {matchPath === undefined ? null : <CardLink href={matchPath}>Over de laatste wedstrijd</CardLink>}
+        <CardLink href={playersPath}>Over een speler</CardLink>
+      </Card.Strip>
     </Card>
   )
 }
