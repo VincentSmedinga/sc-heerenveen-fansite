@@ -57,6 +57,10 @@ test.describe('the links between the pages of a season', () => {
         )
         // The page of a player is `/spelers/<name>`: a name, not a season (#1087).
         .filter((target) => !/^\/spelers\/(?!\d{4}-\d{2}$|(?:doelpunten|speeltijd)(?:\/|$))/u.test(target))
+        // The page of all players of the season, `/spelers/speeltijd/<season>/alle-spelers`,
+        // which the cards of Speeltijd link to (#2310), keeps the season in its address. Its
+        // address without the season does not pass this filter, so it is still found.
+        .filter((target) => target !== `/spelers/speeltijd/${slug}/alle-spelers`)
         // The page of a match of the season, `/wedstrijden/<season>/<match>`, keeps the season
         // in its address; the made-up line-ups of persons.ts give some of them a page (#1880).
         .filter((target) => !target.startsWith(`/wedstrijden/${slug}/`))
