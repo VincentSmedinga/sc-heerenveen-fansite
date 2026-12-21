@@ -115,7 +115,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
       'doelpunten als invaller',
       'doelpunten',
       'assists',
-      'totaal',
+      'doelpunten en assists',
       'minuten per doelpunt',
       'geel',
       'rood',

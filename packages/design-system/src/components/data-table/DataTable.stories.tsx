@@ -2337,7 +2337,7 @@ const playerLegend = tableLegend(playerColumnList)
 const playerGroups = [
   { columns: ['gespeeld', 'minuten'], name: 'Speeltijd' },
   { columns: ['basis', 'gewisseld', 'ingevallen'], name: 'Wissels' },
-  { columns: ['doelpunten', 'assists', 'totaal', 'minuten per doelpunt'], name: 'Doelpunten' },
+  { columns: ['doelpunten', 'assists', 'doelpunten en assists', 'minuten per doelpunt'], name: 'Doelpunten' },
   { columns: ['geel', 'rood', 'nul'], name: 'Kaarten en keepers' },
 ]
 
@@ -2451,7 +2451,7 @@ export const ColumnGroups = meta.story({
     await userEvent.click(narrow.getByRole('button', { name: 'Doelpunten' }))
     await expect(narrow.getByRole('button', { name: 'Doelpunten' })).toHaveFocus()
     await expect(narrow.getByRole('status')).toHaveTextContent(
-      'Toont de kolommen van Doelpunten: doelpunten, assists, totaal en minuten per doelpunt.',
+      'Toont de kolommen van Doelpunten: doelpunten, assists, doelpunten en assists en minuten per doelpunt.',
     )
     await expect(narrow.getAllByRole('columnheader')).toHaveLength(6)
     await expect(narrow.getByText('Gesorteerd op minuten, van hoog naar laag')).toBeVisible()

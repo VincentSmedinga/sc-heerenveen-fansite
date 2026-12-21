@@ -12814,6 +12814,7 @@
 - **Alternatieven:** de kaart ook bij onvolledige seizoenen tonen met de regel over de gegevens; 80% als grens (te streng); de grens per gekozen competitie bepalen (de kaart verdwijnt dan als je de schakelaar omzet); "Doelpunten en assists" als titel; de kaart op Doelpunten of Spelers.
 - **Later:** zie _Het aandeel assists dat de kaart Betrokken bij doelpunten nodig heeft telt geen strafschoppen_ (21 december 2026): het aandeel van 70% telt alleen de doelpunten die een assist kunnen hebben, dus zonder strafschoppen.
 - **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de kaart staat op Doelpunten, onder dezelfde regels.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): de derde kolom heet "doelpunten en assists" in plaats van "totaal".
 
 ## De minuten staan direct na gespeeld in elke tabel met cijfers van spelers
 

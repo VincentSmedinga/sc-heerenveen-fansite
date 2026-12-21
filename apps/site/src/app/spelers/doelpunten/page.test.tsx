@@ -890,7 +890,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
         expect(card).toContain('Betrokken bij doelpunten')
         expect(card).toContain('3 spelers waren bij een doelpunt betrokken')
         expect(card).toContain('Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf')
-        expect(html).toMatch(/aria-labelledby="betrokken"[^]*?>doelpunten<[^]*?>assists<[^]*?>totaal</)
+        expect(html).toMatch(/aria-labelledby="betrokken"[^]*?>doelpunten<[^]*?>assists<[^]*?>doelpunten en assists</)
         // Cel has 9 in all, then Bok and Aal with 6 each, Aal first with the most goals.
         expect(card.indexOf('Cel')).toBeLessThan(card.indexOf('Aal'))
         expect(card.indexOf('Aal')).toBeLessThan(card.indexOf('Bok'))

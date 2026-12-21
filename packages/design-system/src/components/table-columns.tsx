@@ -56,8 +56,9 @@ export type TableColumn = {
  * Everywhere else the goals are `goals`, a plain ball. Both say `doelpunten`, as `conceded`
  * says `tegendoelpunten`, and no table has both.
  *
- * The card of the goals and assists together has `goalInvolvement` (`totaal`): the boot of the
- * assists kicking a small ball. It stands after `goals` and `assists`.
+ * The card of the goals and assists together has `goalInvolvement`, named `doelpunten en
+ * assists`: the boot of the assists kicking a small ball. It stands after `goals` and
+ * `assists`.
  *
  * The card of the minutes per goal has `minutesPerGoal`: the clock of the minutes with a small
  * ball cut in.
@@ -83,7 +84,7 @@ export const tableColumns = {
   conceded: { icon: 'conceded', name: 'tegendoelpunten' },
   drawn: { icon: 'drawn', name: 'gelijk' },
   goalDifference: { icon: 'goalDifference', name: 'doelsaldo' },
-  goalInvolvement: { icon: 'goalInvolvement', name: 'totaal' },
+  goalInvolvement: { icon: 'goalInvolvement', name: 'doelpunten en assists' },
   goals: { icon: 'goal', name: 'doelpunten' },
   goalsFor: { icon: 'goalsFor', name: 'doelpunten' },
   goalsPerMatch: { icon: 'goalsPerMatch', name: 'doelpunten per wedstrijd' },

@@ -2891,9 +2891,10 @@ await withEmptyDatabase((database) =>
         goalsHtml.indexOf('aria-labelledby="doelpunten-per-linie"'),
     )
     // Betrokken bij doelpunten (#2289): the season has 12 goals with 9 assists, so it has the
-    // card, right after Assists, with the columns doelpunten, assists and totaal, and the
-    // players with six together in the order of their goals. The other made-up season has too
-    // few goals, so its page has no card.
+    // card, right after Assists, with the columns doelpunten, assists and doelpunten en
+    // assists,
+    // and the players with six together in the order of their goals. The other made-up season
+    // has too few goals, so its page has no card.
     const involvementCard = goalsHtml.slice(
       goalsHtml.indexOf('aria-labelledby="betrokken"'),
       goalsHtml.indexOf('aria-labelledby="minuten-per-doelpunt"'),
@@ -2903,7 +2904,7 @@ await withEmptyDatabase((database) =>
       involvementCard,
       /<caption class="hf-visually-hidden">De top 5 van de spelers die bij de meeste doelpunten/,
     )
-    assert.match(involvementCard, />doelpunten<.*?>assists<.*?>totaal</s)
+    assert.match(involvementCard, />doelpunten<.*?>assists<.*?>doelpunten en assists</s)
     assert.match(involvementCard, /Spits.*?Tussenin.*?Balafpakker.*?Voorbeeldstraat/s)
     assert.match(involvementCard, /Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf/)
     // Minuten per doelpunt (#2292): the last card of the left column, after Betrokken bij
