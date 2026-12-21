@@ -29,7 +29,7 @@ describe('the way in', () => {
     const html = show1()
 
     expect(html).toMatch(
-      /^<section class="hf-card hf-card-warm hf-log-in-card hf-screen-only" aria-labelledby="inloggen-kop" id="inloggen"><h2 class="hf-heading-2" id="inloggen-kop">Inloggen<\/h2>/,
+      /^<div class="hf-card hf-card-warm hf-log-in-card hf-screen-only" id="inloggen"><h2 class="hf-heading-2" id="inloggen-kop">Inloggen<\/h2>/,
     )
     expect(html).toContain(
       '<p>Log in om te proeven. We mailen je een link en een code. Je hebt geen wachtwoord nodig.</p>',
@@ -111,7 +111,7 @@ describe('the way in', () => {
   it('leaves the card off paper and keeps what stands above it', () => {
     const html = show1({ before: <p>Eerst dit.</p> })
 
-    expect(html).toMatch(/^<p>Eerst dit\.<\/p><section class="[^"]*hf-screen-only"/)
+    expect(html).toMatch(/^<p>Eerst dit\.<\/p><div class="[^"]*hf-screen-only"/)
     expect(html.match(/hf-screen-only/g)).toHaveLength(1)
   })
 
