@@ -136,7 +136,8 @@ describe('the page Tribune with a login', () => {
 
     expect(html).toContain('Mijn verhaal.')
     expect(html).toContain('Wacht op de redactie')
-    expect(html).toContain(`href="${subject.formPath}">Wijzigen`)
+    expect(html).toContain(`href="${subject.formPath}"`)
+    expect(html).toContain('aria-label="Wijzigen: het verhaal over')
     expect(html).toContain('Jij')
   })
 

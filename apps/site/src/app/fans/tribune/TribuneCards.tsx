@@ -93,12 +93,11 @@ export function OwnStories({ stories }: { stories: readonly OwnStory[] }) {
                   {story.text}
                 </StoryQuote>
                 <StoryState status={story.status} />
-                <CardLink href={story.path}>
+                <CardLink
+                  aria-label={`Wijzigen: het verhaal over ${storySubjectName(story.subject)}`}
+                  href={story.path}
+                >
                   Wijzigen
-                  <Text
-                    as="span"
-                    className="hf-visually-hidden"
-                  >{` het verhaal over ${storySubjectName(story.subject)}`}</Text>
                 </CardLink>
               </Card>
             </List.Item>
