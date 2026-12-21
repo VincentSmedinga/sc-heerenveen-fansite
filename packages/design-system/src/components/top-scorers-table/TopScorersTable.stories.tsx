@@ -31,6 +31,10 @@ const meta = preview.meta({
     showYears: {
       description: 'Voegt de kolom Jaren toe, met de jaren bij de club. Elke speler krijgt dan een eigen rij.',
     },
+    thirdFigure: {
+      description:
+        'Een derde kolom met cijfers na de tweede, zoals het totaal van doelpunten en assists. Elke rij geeft dan haar `third`. De volgorde volgt dit totaal, dus het is de vette kolom en de tabel heeft geen balk.',
+    },
   },
   component: TopScorersTable,
   parameters: {
@@ -40,6 +44,7 @@ const meta = preview.meta({
           'De doelpuntenmakers van sc Heerenveen in het seizoen, als echte `table`: iedereen die scoorde, van veel naar weinig doelpunten, met de plaats, de speler en een balk bij de doelpunten.',
           'Spelers met evenveel doelpunten hebben dezelfde plaats; een korte lijst voegt ze samen in één rij, een lange lijst houdt een rij per speler. Met `figure` telt de lijst iets anders, zoals de assists of de minuten.',
           'Met `secondFigure` krijgt de tabel een tweede kolom met cijfers, zoals de gele en de rode kaarten. De plaats volgt dan beide samen, dus er is geen balk en geen vette kolom.',
+          'Met `thirdFigure` komt er een derde kolom bij, zoals het totaal van doelpunten en assists. De plaats volgt dat totaal, dus die kolom is vet.',
           'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde. Onder de rij staan dan de wedstrijden waarin hij scoorde, als lijst met lijnen: eerst de korte wedstrijdregel, dan de dag met per doelpunt de minuut en de stand erna. Wat we niet weten, laat de regel weg. Een strafschop heeft "str.", met een legenda. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
           'Gaat een lijst over meer seizoenen, dan zegt de dag niet om welk toernooi het ging. Een wedstrijd kan daarom haar `competition` krijgen: die staat achter de dag. Met `matchesCaption` krijgt de lijst onder de rij een eigen naam voor een schermlezer, zoals voor de zeges die een speler besliste.',
           'De balk is versiering die een schermlezer overslaat, en op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
@@ -255,6 +260,58 @@ export const Cards = meta.story({
       </Card>
     </div>
   ),
+})
+
+// A made-up list of the goals, the assists and their total: the total sets the order, and at
+// the same total the player with the most goals is first. Two players on the third place have
+// the same goals and the same assists.
+const involvementRows: TopScorersTableRow[] = [
+  { goals: 6, players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }], position: 1, second: 3, third: 9 },
+  { goals: 4, players: [{ givenName: 'Gerrit', id: 2, surname: 'Nepper' }], position: 2, second: 4, third: 8 },
+  { goals: 1, players: [{ givenName: 'Rick', id: 3, surname: 'Demo' }], position: 3, second: 7, third: 8 },
+  {
+    goals: 2,
+    players: [
+      { givenName: 'Pieter', id: 4, surname: 'Voorbeeld' },
+      { id: 5, surname: 'Testvoort' },
+    ],
+    position: 4,
+    second: 2,
+    third: 4,
+  },
+]
+
+const involvement = () => (
+  <div style={{ maxInlineSize: '32rem' }}>
+    <Card aria-labelledby="betrokken-kop">
+      <Heading id="betrokken-kop" level={2}>
+        Betrokken bij doelpunten
+      </Heading>
+      <TopScorersTable
+        caption="De top 5 van de spelers die bij de meeste doelpunten betrokken waren bij sc Heerenveen in het seizoen 2026/27"
+        figure={tableColumns.goals}
+        rows={involvementRows}
+        secondFigure={tableColumns.assists}
+        thirdFigure={tableColumns.goalInvolvement}
+      />
+    </Card>
+  </div>
+)
+
+export const Involvement = meta.story({
+  name: 'Drie cijferkolommen: doelpunten, assists en het totaal',
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole('columnheader', { name: 'totaal' })).toBeVisible()
+    await expect(canvasElement.querySelector('.hf-bar')).toBeNull()
+    await expect(canvasElement.querySelectorAll('td.hf-key')).toHaveLength(involvementRows.length)
+  },
+  render: involvement,
+})
+
+export const InvolvementDark = meta.story({
+  globals: { theme: 'dark' },
+  name: 'Drie cijferkolommen, donker',
+  render: involvement,
 })
 
 export const Long = meta.story({

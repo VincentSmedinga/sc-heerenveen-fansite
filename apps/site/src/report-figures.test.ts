@@ -3,12 +3,93 @@ import { describe, expect, it } from 'vitest'
 import {
   figureRows,
   goalkeeperRows,
+  hasGoalInvolvement,
+  involvementMinGoals,
   playingTimeShare,
   rankedPlaces,
   substituteGoalsSentence,
   withSubstituteMatches,
 } from './report-figures'
 import { reportPlayer, reportPlayers } from './test-report-figures'
+
+describe('the goals and the assists together', () => {
+  const player = (id: number, family: string, goals: number, assists: number) =>
+    reportPlayer(id, `Jan ${family}`, { assists, goals, personFamilyName: family, personGivenName: 'Jan' })
+  const rows = (players: Parameters<typeof rankedPlaces>[0]) =>
+    rankedPlaces(players, 'goalInvolvement', false).rows.map((row) => ({
+      goals: row.goals,
+      place: row.position,
+      second: row.second,
+      surnames: row.players.map((one) => one.surname),
+      third: row.third,
+    }))
+
+  it('counts the goals and the assists of a player, once each, and leaves out a player with neither', () => {
+    expect(rows([player(1, 'Alleendoel', 3, 0), player(2, 'Alleenassist', 0, 2), player(3, 'Niets', 0, 0)])).toEqual([
+      { goals: 3, place: 1, second: 0, surnames: ['Alleendoel'], third: 3 },
+      { goals: 0, place: 2, second: 2, surnames: ['Alleenassist'], third: 2 },
+    ])
+    expect(rankedPlaces([player(3, 'Niets', 0, 0)], 'goalInvolvement', false).total).toBe(0)
+  })
+
+  it('puts the player with the most goals first at the same total, then the surname', () => {
+    expect(
+      rows([player(1, 'Aal', 1, 4), player(2, 'Bok', 3, 2), player(3, 'Cel', 1, 4), player(4, 'Dom', 5, 0)]),
+    ).toEqual([
+      { goals: 5, place: 1, second: 0, surnames: ['Dom'], third: 5 },
+      { goals: 3, place: 2, second: 2, surnames: ['Bok'], third: 5 },
+      { goals: 1, place: 3, second: 4, surnames: ['Aal', 'Cel'], third: 5 },
+    ])
+  })
+
+  it('lets only players with the same goals and the same assists share a place, and skips the next', () => {
+    const ranked = rows([
+      player(1, 'Aal', 2, 2),
+      player(2, 'Bok', 2, 2),
+      player(3, 'Cel', 1, 3),
+      player(4, 'Dom', 1, 1),
+    ])
+
+    expect(ranked.map((row) => [row.place, row.surnames])).toEqual([
+      [1, ['Aal', 'Bok']],
+      [3, ['Cel']],
+      [4, ['Dom']],
+    ])
+  })
+
+  it('does not count an own goal, which the figures of the reports leave out of the goals', () => {
+    // `goals` is "scored without own goals" in `PlayerReportStats`, so a player's total is only
+    // what he scored and gave.
+    expect(rows([player(1, 'Aal', 1, 1)])).toEqual([{ goals: 1, place: 1, second: 1, surnames: ['Aal'], third: 2 }])
+  })
+
+  describe('hasGoalInvolvement', () => {
+    /** A season with `goals` goals of our players, `assists` of them with an assist. */
+    const season = (goals: number, assists: number, known = 20, played = 38) => ({
+      known,
+      played,
+      players: [player(1, 'Aal', goals, 0), player(2, 'Bok', 0, assists)],
+    })
+
+    it('needs at least 70% of the goals with an assist: just under does not, exactly 70% does', () => {
+      expect(hasGoalInvolvement(season(30, 20))).toBe(false)
+      expect(hasGoalInvolvement(season(30, 21))).toBe(true)
+      expect(hasGoalInvolvement(season(30, 30))).toBe(true)
+    })
+
+    it('needs at least ten goals of our players: just under does not, exactly ten does', () => {
+      expect(involvementMinGoals).toBe(10)
+      expect(hasGoalInvolvement(season(9, 9))).toBe(false)
+      expect(hasGoalInvolvement(season(10, 7))).toBe(true)
+    })
+
+    it('needs the reports to cover the season: under half of the played matches is not enough', () => {
+      expect(hasGoalInvolvement(season(30, 30, 18, 38))).toBe(false)
+      expect(hasGoalInvolvement(season(30, 30, 19, 38))).toBe(true)
+      expect(hasGoalInvolvement(season(30, 30, 0, 0))).toBe(false)
+    })
+  })
+})
 
 describe('rankedPlaces', () => {
   it('ranks the substitutes who scored, the most first, and leaves out the players who did not', () => {

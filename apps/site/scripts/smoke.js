@@ -24,6 +24,7 @@ import {
   matchPageAnchors,
   playerPageAnchors,
   publishedAnchors,
+  seasonInvolvementAnchors,
   seasonPitchAnchors,
 } from '../src/anchors.ts'
 import { iconCache, themeScriptCache } from '../src/cache-headers.ts'
@@ -2213,6 +2214,9 @@ await withEmptyDatabase((database) =>
     )
     assert.match(cardsCard, /<th scope="row">.*?Boerema/s)
     assert.match(cardsCard, /Een geel-rode kaart telt als een gele en een rode\./)
+    // Betrokken bij doelpunten (#2289) needs 10 goals of ours with 70% of them given an assist;
+    // the made-up season has 8, so the card is not there (the season of the line-ups has it).
+    assert.ok(!playingTimeHtml.includes('aria-labelledby="betrokken"'), 'the made-up season has too few goals')
     // Doelmannen (#1894): the made-up goalkeeper in the line-up has a row, and so has the one
     // on the bench, under the columns gespeeld, minuten and nul.
     const goalkeepersCard = playingTimeHtml.slice(
@@ -2713,7 +2717,32 @@ await withEmptyDatabase((database) =>
     )
     assert.match(html, /<details [^>]*data-hf-card-share-skip/)
     // The anchor of the card, with those every season with line-ups has (see src/anchors.ts).
-    assert.deepEqual(anchorProblems(page, html, [...seasonPitchAnchors, ...publishedAnchors['/spelers/speeltijd']]), [])
+    assert.deepEqual(
+      anchorProblems(page, html, [
+        ...seasonPitchAnchors,
+        ...seasonInvolvementAnchors,
+        ...publishedAnchors['/spelers/speeltijd'],
+      ]),
+      [],
+    )
+    // Betrokken bij doelpunten (#2289): the season has 12 goals with 9 assists, so it has the
+    // card, right after Assists, with the columns doelpunten, assists and totaal, and the
+    // players with six together in the order of their goals. The other made-up season has too
+    // few goals, so its page has no card.
+    const involvementCard = html.slice(
+      html.indexOf('aria-labelledby="betrokken"'),
+      html.indexOf('aria-labelledby="invallers-die-scoorden"'),
+    )
+    assert.ok(html.indexOf('aria-labelledby="assists"') < html.indexOf('aria-labelledby="betrokken"'))
+    assert.match(
+      involvementCard,
+      /<caption class="hf-visually-hidden">De top 5 van de spelers die bij de meeste doelpunten/,
+    )
+    assert.match(involvementCard, />doelpunten<.*?>assists<.*?>totaal</s)
+    assert.match(involvementCard, /Spits.*?Tussenin.*?Balafpakker.*?Voorbeeldstraat/s)
+    assert.match(involvementCard, /Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf/)
+    const involvementLeague = await (await fetch(`${page}?competitie=eredivisie`)).text()
+    assert.ok(involvementLeague.includes('aria-labelledby="betrokken"'), 'the switch must not take the card away')
 
     const cup = textOf(await (await fetch(`${page}?competitie=beker`)).text())
 

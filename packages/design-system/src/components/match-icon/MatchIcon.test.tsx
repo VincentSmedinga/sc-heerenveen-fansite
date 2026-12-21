@@ -95,6 +95,19 @@ describe('MatchIcon', () => {
     expect(css).toMatch(/\.hf-match-icon-own \{\s*--hf-football-colour: var\(--hf-colour-outcome-loss\)/u)
   })
 
+  it('draws the total of the goals and the assists as the boot with a small ball above its toe', () => {
+    const icon = draw(<MatchIcon name="goalInvolvement" />)
+    const boot = draw(<MatchIcon name="assists" />)
+
+    // The whole boot of the assists, cut away round the ball, which has no seams.
+    expect(icon?.querySelector('mask circle')?.getAttribute('r')).toBe('5.5')
+    expect(icon?.querySelector('.hf-match-icon-boot')?.getAttribute('d')).toBe(
+      boot?.querySelector('.hf-match-icon-boot')?.getAttribute('d'),
+    )
+    expect(icon?.querySelectorAll('.hf-match-icon-ball .hf-football-rim')).toHaveLength(1)
+    expect(icon?.querySelector('.hf-football-seams')).toBeNull()
+  })
+
   it('gives every ball a clip of its own, so two balls in a table do not share one', () => {
     const { container } = render(
       <>

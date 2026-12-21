@@ -1,7 +1,13 @@
 import { isAnchorId, isOldAnchorId } from '@fansite/design-system'
 import { describe, expect, it } from 'vitest'
 
-import { anchorProblems, matchPageAnchors, publishedAnchors, seasonPitchAnchors } from './anchors'
+import {
+  anchorProblems,
+  matchPageAnchors,
+  publishedAnchors,
+  seasonInvolvementAnchors,
+  seasonPitchAnchors,
+} from './anchors'
 
 /** A heading with an anchor, as the Heading of the design system draws it. */
 const heading = (id: string, old: readonly string[] = []) =>
@@ -29,6 +35,15 @@ describe('the published anchors', () => {
   it('are on a season with line-ups too, in Dutch and apart from the other anchors of Speeltijd', () => {
     expect(seasonPitchAnchors.every((anchor) => isAnchorId(anchor))).toBe(true)
     expect(seasonPitchAnchors.filter((anchor) => publishedAnchors['/spelers/speeltijd']!.includes(anchor))).toEqual([])
+  })
+
+  it('are on a season with enough assists too, in Dutch and apart from the other anchors of Speeltijd', () => {
+    expect(seasonInvolvementAnchors.every((anchor) => isAnchorId(anchor))).toBe(true)
+    expect(
+      seasonInvolvementAnchors.filter(
+        (anchor) => publishedAnchors['/spelers/speeltijd']!.includes(anchor) || seasonPitchAnchors.includes(anchor),
+      ),
+    ).toEqual([])
   })
 
   it('follow the rules for an anchor, except the old ones that came before them', () => {

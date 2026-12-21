@@ -37,6 +37,14 @@ export const playerPageAnchors: readonly string[] = ['tribune']
  */
 export const seasonPitchAnchors: readonly string[] = ['wie-stond-waar']
 
+/**
+ * The anchor of Speeltijd of Spelers for a season whose reports have enough goals with an
+ * assist: the card "Betrokken bij doelpunten" (#2289). The made-up data of the current season
+ * has eight goals, so the smoke test checks it on the season of its own that has the line-ups
+ * too.
+ */
+export const seasonInvolvementAnchors: readonly string[] = ['betrokken']
+
 /** The anchors per page, as the address of the page without the part after the hash. */
 export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/bronnen': ['nieuws', 'podcasts', 'forum', 'wedstrijden-en-spelers', 'voorstellen', 'uitgever', 'nieuwsbrief-lc'],
