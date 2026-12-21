@@ -11,6 +11,9 @@ export const ratingRulesPath = `${fansPath}/uitblinker/spelregels`
 export const fjouwerRulesPath = `${fansPath}/fjouwer/spelregels`
 export const storyRulesPath = `${fansPath}/tribune/spelregels`
 
+/** The page with the earlier matches of Fjouwer (#2274). */
+export const fjouwerEarlierPath = `${fansPath}/fjouwer/eerdere-wedstrijden`
+
 /** The page with the Uitblinker of each season (issue 1474). */
 export const yearWinnersPath = `${fansPath}/uitblinker/van-het-jaar`
 

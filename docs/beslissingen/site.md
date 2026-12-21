@@ -8345,6 +8345,19 @@
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart en zijn link staan er altijd.
 - **Later:** zie _Elk spel heeft een eigen pagina met spelregels, zonder overzichtspagina_ (21 december 2026, #2268): de regels van Fjouwer staan op `/fans/fjouwer/spelregels`, de punten en de voorbeelden in kaarten in de zijkolom.
 
+## De eerdere wedstrijden van Fjouwer staan op een eigen pagina
+
+- **Datum:** 21 december 2026
+- **Besluit:** "Eerdere wedstrijden" is de pagina `/fans/fjouwer/eerdere-wedstrijden`, zoals de voorspellingen bij de Prognose een eigen pagina krijgen (#2274).
+  - De spelpagina toont alleen je vier voor de volgende wedstrijd en de laatste wedstrijd.
+    De kaart "Vorige ronde" linkt naar de pagina met "Eerdere wedstrijden", zodra er een eerdere wedstrijd is met een klaar verslag.
+  - De pagina heeft een link terug naar Fjouwer, de kaart met een regel per wedstrijd (de score, het totaal en de punten per speler in één regel in het klein), en in de zijkolom "Je punten" en "Spelregels".
+    Ze toont alle wedstrijden, zonder knop "Toon alle N wedstrijden".
+  - Een bezoeker ziet de weg om in te loggen, een geblokkeerd account gaat naar de pagina die dat zegt, en de pagina zegt `noindex`.
+- **Waarom:** de spelpagina blijft kort en gaat over het kiezen, en de wedstrijden van eerder staan bij elkaar op een plek met genoeg ruimte voor wat elke speler opleverde.
+- **Alternatieven:** de kaart op de spelpagina houden met de knop van `ShowAll`; de eerdere wedstrijden in de zijkolom.
+- **Later:** zie _De rest van een lijst komt met een knop in dezelfde tabel of lijst erbij_ (26 november 2026, #1690): "Eerdere wedstrijden" van Fjouwer heeft geen knop "Toon alle N wedstrijden" meer, want de lijst staat heel op een eigen pagina.
+
 ## De spelerspagina toont wat een speler deed tegen ons, uit onze eigen verslagen
 
 - **Datum:** 22 november 2026
@@ -8939,6 +8952,7 @@
 - **Later:** zie _Een lijst over alle seizoenen die een kaart afkapt, staat heel op een eigen pagina_ (13 december 2026, #2061): de kaart "Clubtopscorer per seizoen" heeft geen knop "Toon alle <n> seizoenen" meer en sorteert niet meer.
   Ze toont de 5 nieuwste seizoenen en linkt naar `/spelers/historie/clubtopscorers`, waar de tabel op elke kolom sorteert.
 - **Later:** zie _De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet_ (13 december 2026, #2057): de kaart De seizoenen heeft geen knop "Toon alle <n> seizoenen" meer, en linkt naar de pagina met alle seizoenen.
+- **Later:** zie _De eerdere wedstrijden van Fjouwer staan op een eigen pagina_ (21 december 2026, #2274): de kaart "Eerdere wedstrijden" van Fjouwer heeft geen knop "Toon alle <n> wedstrijden" meer.
 
 ## De kaart Cijfers van de fans volgt het seizoen van de pagina
 
@@ -9090,6 +9104,7 @@
   Fjouwer toont de volledige naam op de kaarten, bij de keuze van de supporters en bij de punten.
 - **Alternatieven:** overal in de doelpuntenregel de achternaam, met zelf splitsen zonder persoon; de verdeling van eerder, met de achternaam waar de ruimte krap is; Fjouwer helemaal kort of helemaal lang.
 - **Later:** 28 november 2026 (#1715): de vakjes van "Jouw vier" zijn de namen bij het veld, zie _Een klein half veld met de namen ernaast_ in `designsysteem.md`.
+- **Later:** zie _Op het kleine half veld staan de namen op het gras_ in `designsysteem.md` (21 december 2026, #2274): de namen van "Jouw vier" staan op het veld, en niet meer in een lijst ernaast.
 
 ## Naamgenoten krijgen een beginletter
 

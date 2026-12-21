@@ -66,11 +66,11 @@ const choice = (extra: Partial<FjouwerChoice> = {}): FjouwerChoice => ({
   ...extra,
 })
 
-/** The sentences of the list "Jouw vier", in order. */
+/** The sentences in the text alternative of the pitch with the four, in order. */
 const sentences = (html: string) => {
-  const list = /<ol aria-label="Jouw vier"[^>]*>(.*?)<\/ol>/s.exec(html)?.[1] ?? ''
+  const label = /<div aria-label="Je vier op het veld: ([^"]*)"[^>]*role="img"/.exec(html)?.[1] ?? ''
 
-  return [...list.matchAll(/<span class="hf-visually-hidden">([^<]*)<\/span>/g)].map((found) => found[1])
+  return label.split('; ')
 }
 
 const render = (props: { choice: FjouwerChoice | undefined; match?: FjouwerMatch }) =>
@@ -114,7 +114,7 @@ describe('the card Jouw vier', () => {
     expect(html).toContain('>Opslaan<')
   })
 
-  it('shows the saved four on the pitch and in the list, ticked, with the button Wijziging opslaan', () => {
+  it('shows the saved four on the pitch, ticked, with the button Wijziging opslaan', () => {
     const html = render({ choice: choice({ four: [1, 2, 4, 5], saved: true }) })
 
     expect(html).toContain('4 van 4 gekozen')
@@ -129,7 +129,7 @@ describe('the card Jouw vier', () => {
     expect(html).not.toContain('Kijk even')
   })
 
-  it('says that an inherited four stays, with the Tag and the strike-through for a player who has his ten', () => {
+  it('says that an inherited four stays, with the Tag and the dashed disc for a player who has his ten', () => {
     const html = render({ choice: choice({ four: [1, 2, 3, 5], inherited: true, notCounting: [3] }) })
 
     expect(html).toContain('Kijk even')

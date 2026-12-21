@@ -115,6 +115,7 @@ const notInSitemap: string[] = [
   '/fans/mijn-account/opheffen/zeker',
   '/fans/mijn-account/schermnaam',
   '/fans/fjouwer',
+  '/fans/fjouwer/eerdere-wedstrijden',
   '/fans/fjouwer/stand',
   '/fans/prognose',
   '/fans/prognose/stand',

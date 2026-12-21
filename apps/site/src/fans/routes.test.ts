@@ -55,6 +55,9 @@ const open = [
   // The page of the game Fjouwer: a visitor sees the match and the way in, and a supporter's
   // four is read only with a session. Its action calls requireSupporter.
   'app/fans/fjouwer/page.tsx',
+  // The earlier matches of Fjouwer: a visitor gets the way in, and the four of a supporter is
+  // read only with a session (#2274).
+  'app/fans/fjouwer/eerdere-wedstrijden/page.tsx',
   // The rules of Fjouwer are public (#2268).
   'app/fans/fjouwer/spelregels/page.tsx',
   // The ranking of Fjouwer is public like that of the Prognose: screen names that chose to be
