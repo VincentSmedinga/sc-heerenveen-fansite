@@ -25,6 +25,7 @@ import {
   playerPageAnchors,
   publishedAnchors,
   seasonInvolvementAnchors,
+  seasonMinutesPerGoalAnchors,
   seasonPitchAnchors,
 } from '../src/anchors.ts'
 import { iconCache, themeScriptCache } from '../src/cache-headers.ts'
@@ -2184,7 +2185,6 @@ await withEmptyDatabase((database) =>
       [
         'alle-spelers',
         'minuten',
-        'minuten-per-doelpunt',
         'assists',
         'invallers-die-scoorden',
         'kaarten',
@@ -2215,13 +2215,9 @@ await withEmptyDatabase((database) =>
     )
     assert.match(cardsCard, /<th scope="row">.*?Boerema/s)
     assert.match(cardsCard, /Een geel-rode kaart telt als een gele en een rode\./)
-    // Minuten per doelpunt (#2292) is there when the reports cover half of the matches, and has
-    // its sentence when nobody scored 3 goals (the made-up season has 8 goals, in all).
-    const minutesPerGoalCard = playingTimeHtml.slice(
-      playingTimeHtml.indexOf('aria-labelledby="minuten-per-doelpunt"'),
-      playingTimeHtml.indexOf('aria-labelledby="assists"'),
-    )
-    assert.match(minutesPerGoalCard, /Nog niemand maakte 3 doelpunten in de verslagen\./)
+    // Minuten per doelpunt (#2292) needs reports for half of the matches; the made-up season
+    // has one report for more matches, so the card is not there (the line-ups season has it).
+    assert.ok(!playingTimeHtml.includes('aria-labelledby="minuten-per-doelpunt"'), 'too few reports')
     // Betrokken bij doelpunten (#2289) needs 10 goals of ours with 70% of them given an assist;
     // the made-up season has 8, so the card is not there (the season of the line-ups has it).
     assert.ok(!playingTimeHtml.includes('aria-labelledby="betrokken"'), 'the made-up season has too few goals')
@@ -2729,6 +2725,7 @@ await withEmptyDatabase((database) =>
       anchorProblems(page, html, [
         ...seasonPitchAnchors,
         ...seasonInvolvementAnchors,
+        ...seasonMinutesPerGoalAnchors,
         ...publishedAnchors['/spelers/speeltijd'],
       ]),
       [],

@@ -45,6 +45,13 @@ export const seasonPitchAnchors: readonly string[] = ['wie-stond-waar']
  */
 export const seasonInvolvementAnchors: readonly string[] = ['betrokken']
 
+/**
+ * The anchor of Speeltijd of Spelers for a season whose reports cover half of its matches: the
+ * card "Minuten per doelpunt" (#2292). The made-up season of the smoke test has too few
+ * reports, so the smoke test checks it on the season that has the line-ups too.
+ */
+export const seasonMinutesPerGoalAnchors: readonly string[] = ['minuten-per-doelpunt']
+
 /** The anchors per page, as the address of the page without the part after the hash. */
 export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/bronnen': ['nieuws', 'podcasts', 'forum', 'wedstrijden-en-spelers', 'voorstellen', 'uitgever', 'nieuwsbrief-lc'],
@@ -83,15 +90,13 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'meeste-seizoenen-in-de-selectie',
   ],
   // The theme page Speeltijd of Spelers (#1888), for a season with line-ups: the cards Alle
-  // spelers, Minuten, Minuten per doelpunt (#2292), Assists, Invallers die scoorden, Kaarten
-  // (#1893) and Doelmannen (#1894), and Negentig minuten, Starters and Finishers (#1881) after
-  // them. The cards that were on the
+  // spelers, Minuten, Assists, Invallers die scoorden, Kaarten (#1893) and Doelmannen (#1894),
+  // and Negentig minuten, Starters and Finishers (#1881) after them. The cards that were on the
   // page Cijfers keep the anchors they had there, which is gone. The made-up season has a match
   // report that is klaar. Cijfers van de fans has no anchor.
   '/spelers/speeltijd': [
     'alle-spelers',
     'minuten',
-    'minuten-per-doelpunt',
     'assists',
     'invallers-die-scoorden',
     'kaarten',
