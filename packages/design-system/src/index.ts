@@ -223,6 +223,8 @@ export { OpenGameCards } from './components/open-game-cards/OpenGameCards'
 export type { OpenGameCardItem, OpenGameCardsProps } from './components/open-game-cards/OpenGameCards'
 export { OutcomeLine } from './components/outcome-line/OutcomeLine'
 export type { OutcomeLineProps } from './components/outcome-line/OutcomeLine'
+export { OwnPointsCard } from './components/own-points-card/OwnPointsCard'
+export type { OwnPointsCardProps, OwnPointsFigure } from './components/own-points-card/OwnPointsCard'
 export { Page } from './components/page/Page'
 export type {
   PageBodyProps,
@@ -322,6 +324,8 @@ export type {
   StandoutResultsTableProps,
   StandoutResultsTableRow,
 } from './components/standout-results-table/StandoutResultsTable'
+export { StatisticsCard } from './components/statistics-card/StatisticsCard'
+export type { StatisticsCardProps, StatisticsFigure } from './components/statistics-card/StatisticsCard'
 export { StoryQuote } from './components/story-quote/StoryQuote'
 export type { StoryQuoteProps } from './components/story-quote/StoryQuote'
 export { StreakTable } from './components/streak-table/StreakTable'
