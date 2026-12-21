@@ -73,7 +73,7 @@ export default function AccessibilityPage() {
           werken haar bij als er iets verandert.
         </Text>
       </Page.Cell>
-      <Page.Section area="side" aria-label="Zo testen we">
+      <Page.Section area="side" aria-label="Wat we in de praktijk doen">
         <Card aria-labelledby="zo-testen-we" surface="soft">
           <Heading id="zo-testen-we" level={2}>
             Zo testen we

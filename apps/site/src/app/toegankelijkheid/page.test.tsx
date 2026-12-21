@@ -67,7 +67,7 @@ describe('the page Toegankelijkheid', () => {
   })
 
   it('names the narrow column for a screen reader and puts the card in a soft surface', () => {
-    expect(html).toMatch(/<section[^>]*aria-label="Zo testen we"/)
+    expect(html).toMatch(/<section[^>]*aria-label="Wat we in de praktijk doen"/)
     expect(html).toContain('aria-labelledby="zo-testen-we"')
     expect(html).toMatch(/hf-card[^"]*soft|data-surface="soft"/)
   })
