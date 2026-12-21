@@ -2360,16 +2360,17 @@ await withEmptyDatabase((database) =>
     assert.equal(allPlayersByAssists.match(/aria-sort=/g)?.length, 1)
     // The cards of Speeltijd link to the table (#2310), each to the column of its own: the page
     // behind the link of the assists and the one behind Minuten start on that column.
-    for (const [column, text] of [
-      ['assists', 'Alle spelers op assists'],
-      ['minuten', 'Alle spelers op minuten'],
+    // The card Assists moved to Doelpunten (#2311), and took its link along.
+    for (const [column, text, pageHtml] of [
+      ['assists', 'Alle spelers op assists', playerGoalsHtml],
+      ['minuten', 'Alle spelers op minuten', playingTimeHtml],
     ]) {
       const href = `/spelers/speeltijd/alle-spelers?sorteer=${column}`
       assert.ok(
-        [...playingTimeHtml.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/gs)].some(
+        [...pageHtml.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/gs)].some(
           ([, address, label]) => address === href && label.replaceAll(/<[^>]*>/g, '').trim() === text,
         ),
-        `Speeltijd links to ${href}`,
+        `The page links to ${href}`,
       )
       const behind = await (await fetch(`${origin}${href}`)).text()
       assert.deepEqual(sortedHeads(behind), [`${column} descending`])
@@ -2834,15 +2835,14 @@ await withEmptyDatabase((database) =>
     }
 
     // The four cards of the goals are on Doelpunten of that season (#2311), whose anchors are
-    // the two that every season with reports has, and the two that need more reports.
+    // every season with reports, and the two that need more reports.
     const goalsPage = `${origin}/spelers/doelpunten/${lineUpSeasonSlug}`
     const goalsHtml = await (await fetch(goalsPage)).text()
     assert.deepEqual(
       anchorProblems(goalsPage, goalsHtml, [
         ...seasonInvolvementAnchors,
         ...seasonMinutesPerGoalAnchors,
-        'assists',
-        'invallers-die-scoorden',
+        ...publishedAnchors['/spelers/doelpunten'],
       ]),
       [],
     )
