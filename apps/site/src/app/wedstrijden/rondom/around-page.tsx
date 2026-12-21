@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { seasonOf } from '@fansite/db/season'
 import { notFound } from 'next/navigation'
 
+import { awayStadiumsOf } from '#src/away-stadiums'
 import { competitionQuery, parseCompetition } from '#src/competition'
 import { reasonOf } from '#src/errors'
 import { europeanRefereesOf } from '#src/european-referees'
@@ -19,8 +20,9 @@ import { RefereesCard } from '#src/RefereesCard'
 import { aroundPath, loadSeasonPage, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress, seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
+import { StadiumsCard } from '#src/StadiumsCard'
 import { aroundKeyFigures } from '#src/statistics-key-figures'
-import { readAllMatches, readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
+import { readAllMatches, readAwayStadiumMatches, readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
 import { aroundSince, sinceLine } from '#src/ThemeLinks'
 import { NoMatchesYet, ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 
@@ -127,6 +129,7 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
   const matches = data.matches.map((match) => ({ ...match, season }))
   const { known: refereesKnown, referees: refereeCount } = refereeCountOf(data.matches, competition)
   const referees = dutchRefereesOf(matches, competition)
+  const stadiums = awayStadiumsOf(await readAwayStadiumMatches(aroundPath), competition, { season })
   const formations = formationsOf(data.matches, seasonFormations, competition)
   const europe = europeanRefereesOf(matches, competition)
   const reportHrefs =
@@ -136,6 +139,7 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
   // The name of the second column says which of its cards are there.
   const sideCards = [
     ...(refereesKnown === 0 ? [] : ['de scheidsrechters']),
+    ...(stadiums.known === 0 ? [] : ['de stadions']),
     ...(formations.rows.length === 0 ? [] : ['de formaties']),
   ]
 
@@ -171,10 +175,15 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
                 <>
                   <RefereesCard {...referees} refereeLink={search.referee} surface="default" />
                   <EuropeanRefereesCard {...europe} reportHrefs={reportHrefs} />
+                  <StadiumsCard {...stadiums} surface="default" />
                   <FormationsCard {...formations} />
                 </>
               ),
-              label: capitalised(sideCards.join(' en ')),
+              label: capitalised(
+                sideCards.length < 2
+                  ? sideCards.join('')
+                  : `${sideCards.slice(0, -1).join(', ')} en ${sideCards.at(-1)}`,
+              ),
             }
       }
       theme="Rondom"

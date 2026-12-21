@@ -35,6 +35,8 @@ export const aroundPath = '/wedstrijden/rondom'
 /** The addresses of the list pages of the referees of all seasons, under Rondom. */
 export const dutchRefereesPath = `${aroundPath}/scheidsrechters/nederland`
 export const europeRefereesPath = `${aroundPath}/scheidsrechters/europa`
+/** The address of the list page of the stadiums of all seasons, under Rondom. */
+export const stadiumsPath = `${aroundPath}/stadions`
 
 /**
  * The base address of the theme page Seizoen, one season from start to end, which is the

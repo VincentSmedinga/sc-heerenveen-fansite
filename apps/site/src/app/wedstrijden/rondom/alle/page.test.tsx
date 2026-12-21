@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AllMatch } from '#src/matches'
 
-import { getAllMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
+import { getAllMatches, getAwayStadiumMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
 import { bareMatches, themeMatches } from '#src/test-theme-matches'
 import { withoutIcons } from '#src/without-icons'
@@ -14,6 +14,7 @@ import AllSeasonsAroundPage, { generateMetadata } from './page'
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getAllMatches: vi.fn(),
+  getAwayStadiumMatches: vi.fn(),
   getEditedMatches: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))
@@ -63,6 +64,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2026-10-23T13:40:00Z'))
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getAllMatches).mockResolvedValue(matches)
+  vi.mocked(getAwayStadiumMatches).mockResolvedValue([])
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2001/02'])
   vi.mocked(getSourcePages).mockResolvedValue([
@@ -112,6 +114,51 @@ describe('the page /wedstrijden/rondom/alle', () => {
 
     expect(ids).toEqual(['scheidsrechters-in-nederland', 'scheidsrechters-in-europa', 'toeschouwers'])
     expect(cardOf(html, 'scheidsrechters-in-europa')).toContain('Oostenrijk, ')
+  })
+
+  /** `count` away matches in the stadium with this number, which ended 1–0 for us. */
+  const inStadium = (number: number, count: number, competition = 'Eredivisie') =>
+    Array.from({ length: count }, () => ({
+      competition,
+      goalsAgainst: 0,
+      goalsFor: 1,
+      name: `Stadion ${number}`,
+      penaltiesAgainst: null,
+      penaltiesFor: null,
+      place: `Plaats ${number}`,
+      season: '2001/02',
+      stadiumId: number,
+    }))
+
+  it('has Stadions in the second column under the referees of Europe, with the top of ten and a link to all of them', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([...matches, european])
+    vi.mocked(getAwayStadiumMatches).mockResolvedValue(
+      Array.from({ length: 12 }, (_, index) => inStadium(index + 1, 12 - index)).flat(),
+    )
+
+    const html = await render()
+    const ids = [...html.matchAll(/<h2[^>]*? id="([^"]+)"/g)].map(([, id]) => id)
+    const card = cardOf(html, 'stadions')
+
+    expect(ids).toEqual(['scheidsrechters-in-nederland', 'scheidsrechters-in-europa', 'stadions', 'toeschouwers'])
+    expect(card.match(/<tr>/g)).toHaveLength(11)
+    expect(card).toContain('Stadion 10, Plaats 10')
+    expect(card).not.toContain('Stadion 11,')
+    expect(card.replaceAll(/<[^>]*>/g, '')).toContain('Alle 12 stadions')
+    expect(card).toContain('href="/wedstrijden/rondom/stadions"')
+  })
+
+  it('has no card Stadions without an away match with a stadium, and counts the choice of competition', async () => {
+    expect(await render()).not.toContain('id="stadions"')
+
+    vi.mocked(getAwayStadiumMatches).mockResolvedValue([...inStadium(1, 2), ...inStadium(2, 3, 'KNVB Beker')])
+
+    const cup = cardOf(await render({ competitie: 'beker' }), 'stadions')
+
+    expect(cup).toContain('Stadion 2, Plaats 2')
+    expect(cup).not.toContain('Stadion 1,')
+    // The link has the number of the page with every competition, not of the choice.
+    expect(cup.replaceAll(/<[^>]*>/g, '')).toContain('Alle 2 stadions')
   })
 
   it('has only the referees in Europe with the choice Europa', async () => {

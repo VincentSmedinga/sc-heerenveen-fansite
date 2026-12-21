@@ -8,6 +8,7 @@ import type { AllMatch } from '#src/matches'
 import { getSearchWorld } from '#src/match-search-data'
 import {
   getAllMatches,
+  getAwayStadiumMatches,
   getCoachResultData,
   getEditedMatches,
   getFinalPlaces,
@@ -46,6 +47,7 @@ vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getAllMatches: vi.fn(),
+  getAwayStadiumMatches: vi.fn(),
   getCoachResultData: vi.fn(),
   getEditedMatches: vi.fn(),
   getFinalPlaces: vi.fn(),
@@ -132,6 +134,7 @@ beforeEach(() => {
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getAllMatches).mockResolvedValue(allMatches)
+  vi.mocked(getAwayStadiumMatches).mockResolvedValue([])
   vi.mocked(getCoachResultData).mockResolvedValue({ coaches: [], matchDays: [] })
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getFinalPlaces).mockResolvedValue([])

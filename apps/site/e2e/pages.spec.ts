@@ -180,6 +180,8 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // The list pages of the referees in the Netherlands (#2244) and in Europa (#2243).
   { path: '/wedstrijden/rondom/scheidsrechters/nederland', status: 200 },
   { path: '/wedstrijden/rondom/scheidsrechters/europa', status: 200 },
+  // The list page of the stadiums where we played without being at home (#2245).
+  { path: '/wedstrijden/rondom/stadions', status: 200 },
   // The list page of every goal scorer (#2056), a list over all seasons, with its choice.
   { path: '/spelers/doelpunten/doelpuntenmakers', status: 200 },
   { path: '/spelers/doelpunten/doelpuntenmakers?competitie=eredivisie', status: 200 },
