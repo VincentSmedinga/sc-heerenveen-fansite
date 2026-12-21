@@ -137,7 +137,7 @@ describe('the page of the Uitblinker', () => {
   it('shows a visitor the form to log in inside the card of the match, and no grades', async () => {
     const html = await render()
 
-    expect(html).toMatch(/<h2[^>]*>Geef je cijfers<\/h2>[^]*<hr class="hf-screen-only"\/>[^]*name="e-mail"/)
+    expect(html).toMatch(/<h2[^>]*>Geef je cijfers<\/h2>[^]*<h3[^>]*>Inloggen<\/h3>[^]*name="e-mail"/)
     expect(html).toContain('Log in om cijfers te geven.')
     expect(html).toMatch(/name="terug"[^>]*value="\/fans\/uitblinker"/)
     expect(html).not.toContain('Doe mee')

@@ -86,14 +86,15 @@ describe('the card Jouw vier', () => {
     expect(html).toContain('FC Twente')
   })
 
-  it('asks a visitor to log in inside the card, under a rule, and shows no list', () => {
+  it('asks a visitor to log in with the card to log in inside the card, and shows no list', () => {
     const html = render({ choice: undefined })
 
-    expect(html).toContain('<hr class="hf-screen-only"/>')
-    expect(html).not.toContain('>Inloggen<')
+    expect(html).toMatch(/<h3[^>]*>Inloggen<\/h3>/)
+    expect(html).toContain('hf-card-warm hf-log-in-card hf-screen-only')
+    expect(html).not.toContain('<hr')
     expect(html).toContain('Log in om je vier te kiezen.')
     expect(html).toMatch(/name="terug"[^>]*value="\/fans\/fjouwer"/)
-    expect(html).toContain('Maak een account')
+    expect(html).toContain('href="/fans/aanmelden"')
     expect(html).not.toContain('type="checkbox"')
   })
 

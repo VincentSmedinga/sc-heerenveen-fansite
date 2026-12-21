@@ -2833,7 +2833,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(predictionHtml, /<summary>Voorspellen<span class="hf-visually-hidden">, SV Proefdorp<\/span>/)
     // The words are in the payload of React too, so count them in the HTML: after a tag.
-    assert.equal(predictionHtml.match(/>Log in om te voorspellen\.</g)?.length, 2)
+    assert.equal(predictionHtml.match(/>Log in om te voorspellen\. We mailen je een link/g)?.length, 2)
     assert.match(predictionHtml, /Zodra de aftrap bekend is, kun je hier voorspellen\./)
     assert.doesNotMatch(predictionHtml, /id="e-mail"/, 'each way in must have ids of its own card')
 
