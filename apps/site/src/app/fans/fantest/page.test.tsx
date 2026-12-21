@@ -18,6 +18,7 @@ vi.mock('#src/fans/fantest-months', async (importOriginal) => ({
   loadArchive,
 }))
 vi.mock('#src/fans/require-supporter', () => ({ currentSupporter }))
+vi.mock('#src/fans/game-figures', () => ({ quizFigures: () => Promise.resolve({ played: 2052, quizzes: 42 }) }))
 vi.mock('#src/fans/fantest-entry', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   findEntry,
@@ -225,21 +226,34 @@ describe('the months of the editors that are over', () => {
     )
   })
 
-  it('shows the last one with its result above the list, with a link to the right answers', async () => {
+  it('shows the last one beside the game as "Vorige ronde" to a supporter, with a link to the right answers', async () => {
+    currentSupporter.mockResolvedValue(supporter)
+    findEntry.mockResolvedValueOnce(undefined).mockResolvedValueOnce({ score: 7 })
     const html = await render()
 
-    expect(html).toMatch(/<h2[^>]*>Uitslag van oktober 2026<\/h2>/)
-    expect(html.indexOf('Uitslag van oktober 2026')).toBeLessThan(html.indexOf('Eerdere maanden'))
-    expect(html).toContain('>6,5<')
-    expect(html).toContain('>8<')
-    expect(html).toContain('keer alles goed')
-    expect(html).toContain('Bekijk de goede ')
+    expect(html).toMatch(/<h2[^>]*>Vorige ronde<\/h2>/)
+    expect(html).toContain('Fantest oktober: ')
+    expect(html).toContain('jij had <strong>7 van 10</strong>')
+    expect(html).toContain('Gemiddeld 6,5, van 8 fans.')
+    expect(html).toContain('Goede antwoorden van <span class="hf-icon-word">oktobe')
+    expect(html).toContain('href="/fans/fantest/2026-10"')
+    expect(html).not.toContain('Uitslag van oktober 2026')
     expect(html).not.toContain('Fantest van toen')
     // The credit of the old editors is about their years only.
     expect(html).toContain(
       'De vragen van 2001 tot en met 2005 komen uit het archief van de Fansite, gemaakt door de toenmalige redactie.',
     )
     expect(html).not.toContain('Vragen uit het archief')
+  })
+
+  it('shows a visitor no "Vorige ronde", but "In cijfers" and "Spelregels"', async () => {
+    const html = await render()
+
+    expect(html).not.toContain('Vorige ronde')
+    expect(html).toMatch(/<h2[^>]*>In cijfers<\/h2>/)
+    expect(html).toContain('42')
+    expect(html).toContain('2.052')
+    expect(html.indexOf('In cijfers')).toBeLessThan(html.indexOf('Spelregels'))
   })
 
   it('lists them between the old months, the newest year first, with the average from five on', async () => {
@@ -252,20 +266,20 @@ describe('the months of the editors that are over', () => {
     expect(html.match(/emiddeld \d/g)).toHaveLength(2)
   })
 
-  it('writes the participants and those with everything right from 1.000 with a point (#1760)', async () => {
+  it('writes the participants from 1.000 with a point (#1760)', async () => {
+    currentSupporter.mockResolvedValue(supporter)
     closedFigures.mockResolvedValue(new Map([[21, { ...figures(1200, 7800), allRight: 1100 }]]))
     const html = await render()
 
-    expect(html).toContain('>1.200<')
-    expect(html).toContain('>1.100<')
+    expect(html).toContain('van 1.200 fans')
   })
 
   it('shows only the number of participants of a last month with fewer than five', async () => {
+    currentSupporter.mockResolvedValue(supporter)
     closedFigures.mockResolvedValue(new Map([[21, figures(1, 7)]]))
     const html = await render()
 
-    expect(html).toContain('1 deelnemer<')
-    expect(html).not.toContain('gemiddeld 7')
-    expect(html).not.toContain('hf-key-figure')
+    expect(html).toContain('1 deelnemer.')
+    expect(html).not.toContain('Gemiddeld 7')
   })
 })

@@ -7,9 +7,9 @@ import type { RatingMatch, RatingPlayer } from '#src/fans/rating'
 import {
   ClosedResultCard,
   EarlierWinnersCard,
-  HowItWorksCard,
   NextMatchCard,
   OpenCard,
+  RulesCard,
   SavedView,
   WaitingCard,
 } from './RatingCards'
@@ -120,14 +120,14 @@ describe('the other cards', () => {
     expect(html).not.toMatch(/\(\w+ \d+ \w+\)/)
   })
 
-  it('explains the game in the soft card of the side column', () => {
-    const html = renderToStaticMarkup(<HowItWorksCard />)
+  it('has the short rules in the soft card of the side column, with the link to all rules', () => {
+    const html = renderToStaticMarkup(<RulesCard />)
 
     expect(html).toContain('hf-card-soft')
-    expect(html).toMatch(/<h2[^>]*>Zo werkt het<\/h2>/)
-    expect(html).toContain('zeven dagen')
+    expect(html).toMatch(/<h2[^>]*>Spelregels<\/h2>/)
+    expect(html).toContain('Wie gemiddeld het hoogst scoort, is de uitblinker.')
     expect(html).toContain('wijzigen')
-    expect(html).toContain('zien alle fans de uitslag')
+    expect(html).toContain('De trainer is nooit de uitblinker.')
     expect(html).toContain(
       '<a href="/fans/uitblinker/spelregels">Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s<svg',
     )
@@ -265,10 +265,10 @@ describe('the card Eerdere winnaars', () => {
     { average: 7.4, goalsAgainst: 2, goalsFor: 2, home: false, matchId: 1, name: 'Andries Noppert', opponent: 'Ajax' },
   ]
 
-  it('is a strong card with a name, an average and the match for each Uitblinker, and both links', () => {
+  it('is a soft card with a name, an average and the match for each Uitblinker, and both links', () => {
     const html = renderToStaticMarkup(<EarlierWinnersCard season="2026/27" winners={winners} />)
 
-    expect(html).toContain('hf-card-strong')
+    expect(html).toContain('hf-card-soft')
     expect(html).toMatch(/<h2[^>]*>Eerdere winnaars<\/h2>/)
     expect(html).not.toContain('nog geen Uitblinker')
     expect(html).toContain('Dylan Vente')
