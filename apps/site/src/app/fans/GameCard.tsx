@@ -1,43 +1,40 @@
-import {
-  DataTable,
-  GameStatusCard,
-  KeyFigures,
-  Match,
-  tableColumns,
-  tableLegend,
-  Text,
-  Winner,
-} from '@fansite/design-system'
+import { GameStatusCard, Strong, Text } from '@fansite/design-system'
 
 import type { GameCardData } from './game-card-data'
 
-/** The card of one game on the page Fans: what everybody sees, and then what is yours. */
-export function GameCard({ action, game, heading, lines, match, mine, ranking, tag, winner }: GameCardData) {
+/** The card of one game on the page Fans for a supporter: what to do, or what they did. */
+export function GameCard({ action, game, heading, lastRound, lines, note, tag, title }: GameCardData) {
   return (
-    <GameStatusCard action={action} game={game} heading={heading} tag={tag}>
-      {match === undefined ? null : <Match {...match} />}
+    <GameStatusCard
+      action={action}
+      game={game}
+      heading={heading}
+      tag={tag}
+      {...(lastRound === undefined ? {} : { lastRound })}
+    >
+      {title === undefined ? null : (
+        <Text>
+          <Strong>{title}</Strong>
+        </Text>
+      )}
       {lines.map((line) => (
         <Text key={line}>{line}</Text>
       ))}
-      {winner === undefined ? null : (
-        <>
-          {winner.star === undefined ? null : <Winner label="Uitblinker vorige wedstrijd" {...winner.star} />}
-          <Text appearance="meta">{winner.count}</Text>
-        </>
-      )}
-      {mine?.lines.map((line) => (
-        <Text key={line}>{line}</Text>
-      ))}
-      {mine?.figures === undefined ? null : <KeyFigures figures={mine.figures} />}
-      {ranking === undefined ? null : (
-        <DataTable
-          caption={ranking.caption}
-          columns={['Fan', { ...tableColumns.points, key: true }]}
-          legend={tableLegend([tableColumns.points])}
-          rows={ranking.rows}
-          sortable={false}
-        />
-      )}
+      {note === undefined ? null : <Text appearance="meta">{note}</Text>}
+    </GameStatusCard>
+  )
+}
+
+/** The card of one game for a visitor without a login: what the game is, and the way in. */
+export function GameIntroCard({
+  action,
+  game,
+  heading,
+  invitation,
+}: Pick<GameCardData, 'action' | 'game' | 'heading'> & { invitation: string }) {
+  return (
+    <GameStatusCard action={action} game={game} heading={heading}>
+      <Text>{invitation}</Text>
     </GameStatusCard>
   )
 }

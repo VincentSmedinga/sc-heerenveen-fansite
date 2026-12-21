@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
 
 import { Heading, Link, Notice, Page, Text } from '@fansite/design-system'
 
-import { fansPath } from '#src/fans-paths'
 import { logInPaths } from '#src/fans/log-in'
 import { currentSupporter } from '#src/fans/require-supporter'
 import { pageMetadata } from '#src/metadata'
 
-import { GameCard } from './GameCard'
+import { GameCard, GameIntroCard } from './GameCard'
 import { PageLogIn } from './inloggen/PageLogIn'
+import { invitations, readStatisticsCard } from './logged-out-games'
 import { readFantestCard, readFjouwerCard, readPrognoseCard } from './read-game-cards'
 import { readUitblinkerCard } from './uitblinker-card'
 
@@ -26,25 +27,25 @@ const games = [
   { invitation: 'doe de Fantest', read: readFantestCard },
 ] as const
 
-/**
- * The areas of the page (issue 1948): the heading on top, then a cell for each card, and the
- * links under them. From 52rem the cards stand in rows of two equal columns, in their order,
- * so the order of reading is the order on the screen; an odd last card stands on the left, with
- * the other half of its row empty. The card to log in has a row of its own, on the left, so the
- * games stand in the same place before and after logging in. On a phone and at 200% text one
- * column, in the same order. The space between the cards is the gap of the grid, across and
- * down.
- */
-function areasOf(count: number, firstAlone: boolean) {
-  const names = Array.from({ length: count }, (_, index) => `card-${index}`)
-  const paired = firstAlone ? names.slice(1) : names
-  const rows = Array.from(
-    { length: Math.ceil(paired.length / 2) },
-    (_, row) => `${paired[row * 2]} ${paired[row * 2 + 1] ?? '.'}`,
-  )
-  const alone = firstAlone ? [`${names[0]} .`] : []
+/** A row of the grid: its cells in order, and whether a lone cell takes the whole width. */
+type Row = { full?: boolean; names: string[] }
 
-  return { narrow: ['head', ...names, 'links'], wide: ['head head', ...alone, ...rows, 'links links'] }
+/**
+ * The areas of the page (issues 1948 and 2271): the heading on top, then the rows of cells, and
+ * the links under them. From 52rem a row has two equal columns, and the order of reading is the
+ * order on the screen; a lone cell stands on the left with the other half empty, except where
+ * the row is `full`, such as the card to log in. On a phone and at 200% text one column, in the
+ * same order. The space between the cards is the gap of the grid, across and down.
+ */
+function areasOf(rows: readonly Row[]) {
+  const wide = rows.map(({ full, names }) =>
+    names.length > 1 ? names.join(' ') : full === true ? `${names[0]} ${names[0]}` : `${names[0]} .`,
+  )
+
+  return {
+    narrow: ['head', ...rows.flatMap(({ names }) => names), 'links'],
+    wide: ['head head', ...wide, 'links links'],
+  }
 }
 
 /** "Voorspel de uitslag, geef de spelers een cijfer en doe de Fantest." */
@@ -63,15 +64,15 @@ const welcomeMinutes = 10
 const justCreated = (createdAt: Date) => Date.now() - createdAt.getTime() < welcomeMinutes * 60 * 1000
 
 /**
- * The page Fans, the start of the chapter (issue 1646). It shows a card for each game, with
- * what is going on and, for a supporter who is logged in, what is theirs. A visitor without a
- * session first gets the way in: the card with the form to log in (#1660). A supporter who is
- * logged in gets one line of small text with the screen name of the session and a link to Mijn
- * account. After logging out (`?uitgelogd=1`) a Notice says so. After confirming a new account
- * (`?welkom=1`) another welcomes the supporter by the screen name of the session, and only in
- * the minutes after the account was made, so the address of the page doesn't show it again
- * later. The page never comes in a cache. On a wide screen the cards stand in rows of two
- * equal columns (issue 1948).
+ * The page Fans, the start of the chapter (issues 1646 and 2271). A visitor without a session
+ * first gets the way in: the card with the form to log in (#1660), and then for each game a row
+ * with the card of the game and the card "In cijfers". A supporter who is logged in gets a grid
+ * of equal cards, one for each game, that say what there is to do or what they did, with the
+ * points of the last round. There are no rankings on this page. After logging out
+ * (`?uitgelogd=1`) a Notice says so. After confirming a new account (`?welkom=1`) another
+ * welcomes the supporter by the screen name of the session, and only in the minutes after the
+ * account was made, so the address of the page doesn't show it again later. The page never
+ * comes in a cache.
  */
 export default async function FansPage({
   searchParams,
@@ -80,23 +81,49 @@ export default async function FansPage({
 }) {
   // A visit of a supporter who is logged in counts: the session stays open another 90 days, and
   // the account keeps the day of the visit. The session also decides what the page shows: the
-  // way in for a visitor, the line with the screen name for a supporter, and what is theirs on
-  // the cards.
+  // way in and the figures for a visitor, and what is theirs on the cards for a supporter.
   const supporter = await currentSupporter()
 
   const { uitgelogd, welkom } = await searchParams
-  const cards = (await Promise.all(games.map(({ read }) => read(supporter)))).filter((card) => card !== undefined)
+  // A visitor gets the way in and then a row for each game: the card of the game and, beside
+  // it, the card "In cijfers". A supporter gets one grid of cards that say where they stand.
+  const rows: Row[] = []
+  const cells = new Map<string, ReactNode>()
 
-  // The way in comes first, then the games in their order: one list, each card in a cell of its
-  // own. The card to log in has a row of its own.
-  const wayIn =
-    supporter !== undefined ? null : (
-      <PageLogIn key="inloggen" level={2} message="Log in om mee te doen." returnTo={logInPaths.home} />
-    )
-  const all = [wayIn, ...cards.map((card) => <GameCard key={card.game} {...card} />)].filter((card) => card !== null)
+  if (supporter === undefined) {
+    rows.push({ full: true, names: ['login'] })
+    cells.set('login', <PageLogIn level={2} message="Log in om mee te doen." returnTo={logInPaths.home} />)
+
+    const figures = await Promise.all(invitations.map(({ game, heading }) => readStatisticsCard(game, heading)))
+
+    for (const [index, { invitation, ...game }] of invitations.entries()) {
+      const statistics = figures[index]
+
+      rows.push({
+        names: statistics === null || statistics === undefined ? [game.game] : [game.game, `${game.game}-cijfers`],
+      })
+      cells.set(game.game, <GameIntroCard {...game} invitation={invitation} />)
+
+      if (statistics !== null && statistics !== undefined) {
+        cells.set(`${game.game}-cijfers`, statistics)
+      }
+    }
+  } else {
+    const cards = (await Promise.all(games.map(({ read }) => read(supporter)))).filter((card) => card !== undefined)
+
+    for (let index = 0; index < cards.length; index += 2) {
+      const pair = cards.slice(index, index + 2)
+
+      rows.push({ names: pair.map(({ game }) => game) })
+
+      for (const card of pair) {
+        cells.set(card.game, <GameCard {...card} />)
+      }
+    }
+  }
 
   return (
-    <Page.Main areas={areasOf(all.length, wayIn !== null)} columns="equal">
+    <Page.Main areas={areasOf(rows)} columns="equal">
       <Page.Cell area="head">
         <Heading level={1}>Fans</Heading>
         <Text appearance="intro">{introOf(games.map(({ invitation }) => invitation))}</Text>
@@ -104,14 +131,9 @@ export default async function FansPage({
         {welkom === '1' && supporter !== undefined && justCreated(supporter.createdAt) ? (
           <Notice>Welkom, {supporter.screenName}. Je account is klaar en je blijft op dit apparaat ingelogd.</Notice>
         ) : null}
-        {supporter === undefined ? null : (
-          <Text appearance="meta">
-            Je bent ingelogd als {supporter.screenName}. <Link href={`${fansPath}/mijn-account`}>Mijn account</Link>
-          </Text>
-        )}
       </Page.Cell>
-      {all.map((card, index) => (
-        <Page.Cell area={`card-${index}`} key={card.key}>
+      {[...cells].map(([name, card]) => (
+        <Page.Cell area={name} key={name}>
           {card}
         </Page.Cell>
       ))}

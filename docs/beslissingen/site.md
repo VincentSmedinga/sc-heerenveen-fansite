@@ -8437,6 +8437,7 @@
 - **Later:** _Fans staat in het hoofdmenu zodra accounts aan staan_ hierboven zegt dat `/fans` een kaart heeft om alvast een account te maken; die kaart is er alleen nog voor een bezoeker zonder sessie.
 - **Later:** zolang een spel aan staat, heet die kaart sinds 25 november 2026 "Doe mee" (zie _`/fans` toont per spel dat aan staat een kaart, met wat er speelt en wat van jou is_, #1646).
 - **Later:** zie _Een fan vraagt de inloglink op de pagina van het spel zelf_ (25 november 2026, #1660): zodra een spel aan staat, krijgt een bezoeker de witte kaart "Inloggen" in plaats van de kaart met twee knoppen.
+- **Later:** zie _Fans toont per spel een statuskaart, en een bezoeker per spel een rij met de kaart "In cijfers"_ (21 december 2026, #2271): de regel met de schermnaam en de link naar Mijn account staat niet meer op `/fans`.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart om een account te maken is ook voor een bezoeker weg, want er zijn altijd spellen.
   Een bezoeker zonder sessie krijgt de witte kaart "Inloggen".
 
@@ -8723,6 +8724,30 @@
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de vier spellen staan er op elke omgeving, en "Wat komt er" bestaat niet meer.
 - **Later:** zie _De Tags van de spellen van Fans schrijven de tijd met een dubbele punt_ (16 december 2026, #2169): de Tag zegt "Open tot za 16:45", en die van de Fantest "Open tot ma 30 nov 23:59".
 - **Later:** zie _De spellen van Fans schrijven de hele weekdag bij de deadline_ (16 december 2026, #2170): binnen zes dagen zegt de Tag "Open tot zaterdag 16:45".
+- **Later:** zie _Fans toont per spel een statuskaart, en een bezoeker per spel een rij met de kaart "In cijfers"_ (21 december 2026, #2271): met een login staat er geen stand meer op de kaarten, en de Tag staat rechtsboven.
+
+## Fans toont per spel een statuskaart, en een bezoeker per spel een rij met de kaart "In cijfers"
+
+- **Datum:** 21 december 2026
+- **Besluit:** de pagina Fans is om in één oogopslag te zien of je bij bent met alle spellen (#2271).
+  - **Met login** staat er één raster van even hoge kaarten, twee naast elkaar vanaf 52rem, in de volgorde van de balk: Prognose, Uitblinker, Fjouwer, Fantest.
+    Elke kaart heeft rechtsboven een Tag met de stand van het spel en toont wat je moet doen (met een knop) of een korte samenvatting van wat je deed (met een link om te wijzigen).
+    Prognose en Fjouwer tonen daaronder de punten van de vorige ronde met de plek in de stand: "Vorige ronde +25 · 3e in de stand".
+    Er staat geen stand op de pagina: geen tabel, geen bovenste drie en geen aantal fans.
+    De zin "Je bent ingelogd als …" en de link naar Mijn account zijn weg.
+    De meldingen na het uitloggen en na het bevestigen van een account blijven.
+  - **De Tag "Klaar"** (neutraal) hoort bij een spel dat niets meer van je vraagt: de Uitblinker met alle cijfers erin en de Fantest van de maand.
+    Een Prognose of een vier die is opgeslagen, houdt de groene Tag "Open tot …", want je kunt die nog wijzigen.
+  - **Zonder login** staat eerst de kaart om in te loggen, over de hele breedte, en daaronder per spel één rij: links de kaart van het spel (met een zin en de link), rechts de kaart "In cijfers" met de cijfers van de pagina van het spel.
+    Op een telefoon staan ze onder elkaar in dezelfde volgorde.
+    Kunnen de cijfers van een spel niet gelezen worden, dan staat de kaart van het spel alleen en blijft de rechterhelft van de rij leeg.
+  - **Gelijke hoogte:** de kaart van een spel vult zijn cel van het raster, dus de kaarten van een rij zijn even hoog en een kaart die alleen staat, is niet breder dan de rest.
+  - **Een plek voor Tribune:** het raster zet de kaarten in rijen van twee en laat een kaart die alleen staat links staan.
+    De kaart van Tribune komt met het issue over Tribune.
+- **Waarom:** de pagina is om te zien of je bij bent.
+  Een stand hoort bij de pagina van het spel, en de tekst en tabellen van de vorige opzet maakten de pagina lang.
+  De cijfers voor een bezoeker laten zien wat er te doen valt zonder iets te vragen.
+- **Alternatieven:** de bovenste drie van de stand op de kaart houden (dat maakte de pagina te lang); de Tag onder de kop laten staan (het ontwerp zet hem rechtsboven); "Klaar" ook voor een opgeslagen Prognose (dan zegt de Tag dat er niets meer te doen is, terwijl je nog kunt wijzigen).
 
 ## `/fans` blijft vindbaar voor zoekmachines, ook met de korte standen
 
@@ -10748,6 +10773,7 @@
 - **Alternatieven:** vaste kolommen, met Prognose en Uitblinker links en Fjouwer en Fantest rechts (dan kan een kolom leeg blijven als spellen uit staan); de kaarten om en om links en rechts over de hele breedte met `CardColumns` (dan laat een korte kaart een gat onder zich); ook de subpagina's in twee gelijke kolommen (dat verandert het goedgekeurde ontwerp van vijf pagina's); de eerste helft links en de rest rechts, in een cel per kolom (dan staan de kaarten in een kolom 1 rem uit elkaar, en 2 rem tussen de helften); een oneven laatste kaart over de hele breedte (dan is een enkele kaart zo breed als de pagina); de kaart om in te loggen in de rij met de spellen (dan wisselen de spellen na het inloggen van kolom); de kaart om in te loggen over de hele breedte (dan is het formulier zo breed als de pagina).
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de spellen kunnen niet meer uit staan.
   De kaart om in te loggen staat altijd in een eigen rij.
+- **Later:** zie _Fans toont per spel een statuskaart, en een bezoeker per spel een rij met de kaart "In cijfers"_ (21 december 2026, #2271): de regel met de schermnaam is weg, en een bezoeker ziet per spel een rij met twee kaarten.
 
 ## Herkomst door de jaren en Leeftijd van de selectie tellen de selectie zoals Spelers die toont
 

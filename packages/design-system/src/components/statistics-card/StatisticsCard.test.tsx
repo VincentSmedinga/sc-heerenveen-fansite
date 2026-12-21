@@ -48,4 +48,18 @@ describe('StatisticsCard', () => {
 
     expect(screen.getByRole('region', { name: 'In cijfers' }).classList.contains('hf-card-soft')).toBe(true)
   })
+
+  it('takes the name of its heading from the page, for a page with a card for each game', () => {
+    render(
+      <StatisticsCard
+        figures={[{ figure: '6', label: 'fans voorspelden dit seizoen' }]}
+        heading="In cijfers van Prognose"
+        id="in-cijfers-prognose"
+      />,
+    )
+
+    const card = screen.getByRole('region', { name: 'In cijfers van Prognose' })
+
+    expect(card.getAttribute('aria-labelledby')).toBe('in-cijfers-prognose')
+  })
 })

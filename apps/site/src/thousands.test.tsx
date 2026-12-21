@@ -15,9 +15,8 @@ import { PersonWorkList } from './app/beheer/spelers/kwaliteit/personen/snel/Per
 import { ContactForm } from './app/contact/ContactForm'
 import { participantsText, QuizResult } from './app/fans/fantest/QuizResult'
 import { placeFigure as fjouwerPlace } from './app/fans/fjouwer/PointsCards'
-import { countLines } from './app/fans/game-card-data'
+import { roundPoints } from './app/fans/game-card-data'
 import { CrowdText } from './app/fans/prognose/PointsCards'
-import { lastMatchNote } from './app/fans/read-game-cards'
 import { validate as validateArticle } from './beheer/article-form'
 import { describeClubMerge } from './beheer/club-merge'
 import { plural } from './beheer/plural'
@@ -234,7 +233,7 @@ describe('the figures of the games of the fans', () => {
     expect(supportersText(1200)).toBe('1.200 fans gaven cijfers')
     expect(ratingsLine(1200)).toBe('Gemiddelde van 1.200 cijfers')
     expect(matchesText(1200)).toBe('1.200 wedstrijden')
-    expect(countLines(1200, 'voorspelde al', 'voorspelden al')).toEqual(['1.200 fans voorspelden al.'])
+    expect(roundPoints(1200)).toBe('+1.200')
     expect(participantsText(1200)).toBe('1.200 deelnemers')
     expect(pointsText(1200)).toBe('1.200')
     expect(pointsText(-1200)).toBe('−1.200')
@@ -514,9 +513,8 @@ describe('more places that write a count', () => {
 })
 
 describe('more figures of the games of the fans', () => {
-  it('writes a place, and how many had points in the last match', () => {
+  it('writes a place', () => {
     expect(placeText(1001)).toBe('1.001e')
-    expect(lastMatchNote(1200)).toBe('van 1.200 in je laatste wedstrijd')
   })
 
   it('writes what we keep of a supporter', () => {

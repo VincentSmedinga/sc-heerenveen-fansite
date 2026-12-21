@@ -68,10 +68,14 @@ export function GameStatisticsCard({
   extra = [],
   figures,
   game,
+  ...name
 }: {
   extra?: readonly StatisticsFigure[]
   figures: GameFigures
   game: CardGame
+  /** For a page with a card for each game: the heading that says which game it is of. */
+  heading?: string
+  id?: string
 }) {
   const list: StatisticsFigure[] = [
     ...(figures.season === undefined
@@ -83,7 +87,7 @@ export function GameStatisticsCard({
     ...extra,
   ]
 
-  return <StatisticsCard figures={list} game={game} />
+  return <StatisticsCard figures={list} game={game} {...name} />
 }
 
 /**
