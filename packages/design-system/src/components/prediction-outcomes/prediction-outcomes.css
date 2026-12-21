@@ -1,0 +1,119 @@
+/*
+ * The list of what a fan predicted, with the outcome of each part (Rust and Eind), and the key
+ * to the four outcomes. A block has a thin line above it, as the short lines of a card have.
+ * The marks have a shape of their own for each outcome, so they differ without colour; the
+ * text of an outcome is the colour of a link, and the one of "Niets goed" is quiet. With less
+ * than 22rem of its own, as with large text, the outcome of a line goes under its scores.
+ */
+
+@layer hf.components {
+  .hf-prediction-outcomes {
+    container: hf-prediction-outcomes / inline-size;
+    list-style: none;
+    padding-inline-start: 0;
+  }
+
+  .hf-prediction-outcomes-block {
+    border-block-start: 1px solid var(--hf-colour-border-surface);
+    display: grid;
+    gap: var(--hf-space-xs);
+    padding-block: var(--hf-space-m);
+  }
+
+  .hf-prediction-outcomes-head {
+    align-items: start;
+    column-gap: var(--hf-space-m);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+
+  .hf-prediction-outcomes-match {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .hf-prediction-outcomes-parts {
+    display: grid;
+    list-style: none;
+    padding-inline-start: 0;
+  }
+
+  .hf-prediction-outcomes-part {
+    align-items: center;
+    border-block-start: 1px solid var(--hf-colour-border-surface);
+    column-gap: var(--hf-space-m);
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) max-content;
+    padding-block: var(--hf-space-s);
+  }
+
+  .hf-prediction-outcomes-label {
+    color: var(--hf-colour-text-secondary);
+  }
+
+  .hf-prediction-outcomes-scores {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hf-prediction-outcomes-outcome,
+  .hf-outcome-key-item > svg {
+    color: var(--hf-colour-text-link);
+  }
+
+  .hf-prediction-outcomes-outcome {
+    align-items: center;
+    column-gap: var(--hf-space-xs);
+    display: inline-flex;
+    justify-self: end;
+    white-space: nowrap;
+  }
+
+  .hf-prediction-outcomes-part-none .hf-prediction-outcomes-outcome,
+  .hf-outcome-key-none > svg {
+    color: var(--hf-colour-text-secondary);
+  }
+
+  .hf-outcome-mark {
+    block-size: 1.125em;
+    flex: none;
+    inline-size: 1.125em;
+  }
+
+  .hf-outcome-key {
+    display: grid;
+    gap: var(--hf-space-s);
+    list-style: none;
+    padding-inline-start: 0;
+  }
+
+  .hf-outcome-key-item {
+    align-items: baseline;
+    column-gap: var(--hf-space-xs);
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .hf-outcome-key-item > svg {
+    align-self: center;
+  }
+
+  @container hf-prediction-outcomes (inline-size < 22rem) {
+    .hf-prediction-outcomes-part {
+      grid-template-columns: 3rem minmax(0, 1fr);
+      row-gap: var(--hf-space-xs);
+    }
+
+    .hf-prediction-outcomes-outcome {
+      grid-column: 2;
+      justify-self: start;
+      white-space: normal;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hf-prediction-outcomes-outcome,
+    .hf-outcome-key-item > svg {
+      color: CanvasText;
+    }
+  }
+}

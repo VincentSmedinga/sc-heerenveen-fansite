@@ -1,28 +1,23 @@
 /*
- * A few players on a small half pitch beside a list of their names. The pitch is the half of
- * sc Heerenveen of the pitch of a match, lying down at every width: the grass, the border and
- * the lines are those of match-pitch.css, and this file only turns them a quarter. The lines
- * are cut from the whole pitch at the same scale, 11 to 10: the goal on the left is the only
- * one, and the halfway line lies on the right edge with half the centre circle. The grass has
- * ten stripes across the half, so a small pitch keeps its stripes. The pitch is at most 18 rem
- * wide and centred above the list; from 31 rem of room, where a surname still fits in half of
- * what is left, it is 15 rem wide with the list beside it. The list has two columns at every
- * width.
+ * A few players on a small half pitch. The pitch is the half of sc Heerenveen of the pitch of a
+ * match, lying down at every width: the grass, the border and the lines are those of
+ * match-pitch.css, and this file only turns them a quarter. The lines are cut from the whole
+ * pitch at the same scale, 11 to 10: the goal on the left is the only one, and the halfway
+ * line lies on the right edge with half the centre circle. The grass has ten stripes across
+ * the half, so a small pitch keeps its stripes. The pitch is at most 18 rem wide and stands at
+ * the start of its card.
  *
- * A disc is filled in our blue. A player who does not count has an open disc with a dashed rim
- * in that blue, and an empty place in the list a dashed rim in the graphic line colour, which
- * reaches 3:1 on the card.
+ * Each player is a disc in our blue with his shirt number, and his name stands under it on the
+ * grass, on a pale label like the names on the pitch of a match. A player who does not count
+ * has an open disc with a dashed rim in that blue, and his name is struck through.
  */
 
 @layer hf.components {
   .hf-pitch-sketch {
     container: hf-pitch-sketch / inline-size;
-  }
-
-  .hf-pitch-sketch-layout {
     display: grid;
-    gap: var(--hf-space-m) var(--hf-space-l);
-    grid-template-columns: minmax(0, 1fr);
+    gap: var(--hf-space-m);
+    max-inline-size: 18rem;
   }
 
   .hf-pitch-sketch-field {
@@ -35,8 +30,6 @@
     border-radius: 0.5rem 0 0 0.5rem;
     box-sizing: border-box;
     inline-size: 100%;
-    justify-self: center;
-    max-inline-size: 18rem;
   }
 
   .hf-pitch-sketch-field .hf-match-pitch-line-half {
@@ -72,10 +65,21 @@
     inset-inline-start: -2px;
   }
 
+  /* The disc and the name stand on the spot of the player, the middle of the disc on it. */
+  .hf-pitch-sketch-player {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--hf-space-xs);
+    inline-size: 0;
+    position: absolute;
+    transform: translateY(calc(min(1.625rem, 20cqw) / -2));
+  }
+
   .hf-pitch-sketch-disc {
     align-items: center;
     background-color: var(--hf-colour-background-button);
-    block-size: 1.5rem;
+    block-size: min(1.625rem, 20cqw);
     border: 2px solid var(--hf-colour-background-button);
     border-radius: 50%;
     box-sizing: border-box;
@@ -85,26 +89,75 @@
     font-size: var(--hf-meta-font-size);
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
-    inline-size: 1.5rem;
+    inline-size: min(1.625rem, 20cqw);
     justify-content: center;
     line-height: 1;
   }
 
-  /*
-   * On the pitch a disc is a little bigger, with its middle on its spot. With much larger text
-   * it stops at a fifth of the pitch, so the discs of two lines don't run into each other.
-   */
-  .hf-pitch-sketch-field > .hf-pitch-sketch-disc {
-    block-size: min(1.625rem, 20cqw);
-    inline-size: min(1.625rem, 20cqw);
-    position: absolute;
-    transform: translate(-50%, -50%);
-  }
-
   .hf-pitch-sketch-disc-struck {
-    background-color: var(--hf-card-surface, var(--hf-colour-background-surface));
+    background-color: var(--hf-colour-background-pitch);
     border-style: dashed;
     color: var(--hf-colour-text-default);
+  }
+
+  /*
+   * The name on a pale label, so it can be read over the stripes and the lines. It is at most a
+   * fifth of the pitch wide, a little less than the distance of two lines, so it does not run
+   * under the name of the next line. A longer name runs over more lines, breaking inside a word
+   * only when it has to: it is never cut off.
+   */
+  .hf-pitch-sketch-name {
+    background-color: color-mix(in srgb, var(--hf-colour-background-pitch) 82%, transparent);
+    border-radius: 0.25rem;
+    color: var(--hf-colour-text-default);
+    font-size: 0.75em;
+    font-weight: var(--hf-name-font-weight);
+    inline-size: max-content;
+    line-height: 1.1;
+    max-inline-size: 20cqw;
+    overflow-wrap: anywhere;
+    padding-inline: var(--hf-space-xs);
+    text-align: center;
+    text-wrap: balance;
+
+    &[data-struck] {
+      text-decoration: line-through;
+    }
+  }
+
+  /*
+   * The names under the pitch, for the eye only, and only when the text is so large that the
+   * names no longer fit on the grass without running into each other: the pitch is then less
+   * than 14 times the size of the letters wide. The discs stay on the pitch.
+   */
+  .hf-pitch-sketch-fallback {
+    display: none;
+    gap: var(--hf-space-s) var(--hf-space-m);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    > li {
+      align-items: flex-start;
+      display: flex;
+      gap: var(--hf-space-s);
+      min-inline-size: 0;
+    }
+  }
+
+  .hf-pitch-sketch-text {
+    display: grid;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hf-pitch-sketch-label {
+    font-weight: var(--hf-name-font-weight);
+
+    &[data-struck] {
+      text-decoration: line-through;
+    }
   }
 
   .hf-pitch-sketch-disc-empty {
@@ -113,49 +166,18 @@
     border-style: dashed;
   }
 
-  .hf-pitch-sketch-names {
-    display: grid;
-    gap: var(--hf-space-s) var(--hf-space-m);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .hf-pitch-sketch-fallback .hf-pitch-sketch-disc-struck {
+    background-color: var(--hf-card-surface, var(--hf-colour-background-surface));
+  }
 
-    /* With much larger text the name goes under the disc, where it has the whole column. */
-    > li {
-      align-content: flex-start;
-      align-items: flex-start;
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--hf-space-xs) var(--hf-space-s);
-      min-inline-size: 0;
+  @container hf-pitch-sketch (max-width: 14em) {
+    .hf-pitch-sketch-field .hf-pitch-sketch-name {
+      display: none;
     }
-  }
 
-  .hf-pitch-sketch-text {
-    display: grid;
-    flex: 1 1 4.5em;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .hf-pitch-sketch-name {
-    font-weight: var(--hf-name-font-weight);
-    hyphens: auto;
-
-    &[data-struck] {
-      text-decoration: line-through;
-    }
-  }
-
-  .hf-pitch-sketch-line {
-    margin: 0;
-  }
-
-  @container hf-pitch-sketch (min-width: 31rem) {
-    .hf-pitch-sketch-layout {
-      align-items: center;
-      grid-template-columns: 15rem minmax(0, 1fr);
+    .hf-pitch-sketch-fallback {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -170,10 +192,15 @@
       border-color: CanvasText;
       color: CanvasText;
     }
+
+    .hf-pitch-sketch-name {
+      background-color: Canvas;
+      color: CanvasText;
+    }
   }
 }
 
-/* On paper a sketch that fits on a sheet stays whole, with its names. */
+/* On paper a sketch that fits on a sheet stays whole. */
 @layer hf.print {
   @media print {
     .hf-pitch-sketch {

@@ -6,7 +6,6 @@ import {
   KeyFigures,
   PredictionList,
   type PredictionListItem,
-  ShowAll,
   Strong,
   tableColumns,
   tableLegend,
@@ -25,9 +24,6 @@ import { rowMatchOf } from '#src/fans/prediction-words'
 
 // The cards of the points of the game Fjouwer (issue 1471): the four of the last match with
 // what each player did, the earlier matches, and the scoring.
-
-/** How many earlier matches show before the button. */
-export const shownEarlier = 5
 
 const playedScore = (match: PointsMatch) =>
   match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null
@@ -112,32 +108,31 @@ export function placeFigure(standing: MatchStanding | undefined, supporterId: nu
       }
 }
 
+// The four with what each brought, in one line that the list shows small under the match.
 const listItemOf = (item: FourPoints, now: Date): PredictionListItem => ({
   match: rowMatchOf(item.match, item.match.status === 'scheduled' ? 'upcoming' : item.match.status, now),
   points: item.total,
-  prediction: item.names.join(', '),
+  prediction: item.rows.map((row) => `${row.name} ${pointsText(row.points.total).replace('+', '')}`).join(' · '),
 })
 
 /**
- * The card "Eerdere wedstrijden": a row for each earlier match with a four and a finished
- * report, the newest first. The last five show and a button shows the rest in the same list.
- * With no earlier match there is no card.
+ * The card "Eerdere wedstrijden" of the page of that name: a row for each earlier match with a
+ * four and a finished report, the newest first, with the points of each player in one small
+ * line. With no such match one sentence says so.
  */
 export function EarlierMatchesCard({ items, now }: { items: readonly FourPoints[]; now: Date }) {
   const finished = items.filter((item) => item.ready)
-
-  if (finished.length === 0) {
-    return null
-  }
 
   return (
     <Card aria-labelledby="eerdere-wedstrijden" game="fjouwer">
       <Heading id="eerdere-wedstrijden" level={2}>
         Eerdere wedstrijden
       </Heading>
-      <ShowAll moreLabel={`Toon alle ${finished.length} wedstrijden`} shown={shownEarlier} total={finished.length}>
+      {finished.length === 0 ? (
+        <Text>Je hebt nog geen eerdere wedstrijd met een vier waarvan het verslag af is.</Text>
+      ) : (
         <PredictionList aria-labelledby="eerdere-wedstrijden" items={finished.map((item) => listItemOf(item, now))} />
-      </ShowAll>
+      )}
     </Card>
   )
 }

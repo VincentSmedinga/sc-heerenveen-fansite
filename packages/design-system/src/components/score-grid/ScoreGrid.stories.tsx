@@ -45,6 +45,11 @@ export const WithError = meta.story({
   name: 'Met een fout',
 })
 
+export const HiddenLegend = meta.story({
+  args: { hideLegend: true },
+  name: 'Met verborgen legenda',
+})
+
 export const ReadOnly = meta.story({
   args: {
     readOnly: true,

@@ -1,16 +1,16 @@
 import type { Metadata } from 'next'
 
-import { Card, CardLink, Heading, Link, List, Page, Strong, Text } from '@fansite/design-system'
+import { CardLink, Heading, MatchIcon, Page, tableColumns, Tag, Text, YearCards } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { Fragment } from 'react'
 
 import { getDatabase } from '#src/database'
 import {
-  archiveCredit,
+  archiveYearsCredit,
   averageText,
   capital,
   fantestPath,
-  mixedArchiveCredit,
+  monthName,
   monthPath,
   monthSlug,
   monthTitle,
@@ -56,8 +56,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
  * visitor sees the introduction and the way in, and a blocked account an explanation. No right
  * answer is read for this page. Then the figures of the last quiz of the editors that is over
  * (issue 1484), with a link to its right answers. Under that the months that are over: one card
- * for each year, the newest first, with a link for each month that has a quiz of the old
- * fansite (issue 1480) or of the editors and, under it, the average.
+ * for each year, the newest first, side by side (`YearCards`), with a row for each month that
+ * has a quiz of the old fansite (issue 1480) or of the editors: a link and the average.
  */
 export default async function FantestPage({
   searchParams,
@@ -120,39 +120,30 @@ export default async function FantestPage({
         )}
       </Page.Cell>
       <Page.Cell area="archive">
-        {latest === undefined ? (
-          <>
-            <Heading level={2}>Fantest van toen</Heading>
-            <Text>
-              Van december 2001 tot oktober 2005 had de Fansite elke maand een Fantest: tien vragen over de club. Speel
-              ze na. Je score van deze oude quizzen bewaren we niet.
-            </Text>
-          </>
-        ) : (
-          <>
-            <Heading level={2}>Eerdere maanden</Heading>
-            <Text>
-              Speel een maand die voorbij is na: we bewaren je score dan niet. Van december 2001 tot oktober 2005 had de
-              Fansite elke maand een Fantest.
-            </Text>
-          </>
-        )}
-        <Text appearance="meta">{latest === undefined ? archiveCredit : mixedArchiveCredit}</Text>
-        {byYear(archive).map(({ months, year: archiveYear }) => (
-          <Card aria-labelledby={`fantest-${archiveYear}`} key={archiveYear}>
-            <Heading id={`fantest-${archiveYear}`} level={3}>
-              {archiveYear}
-            </Heading>
-            <List>
-              {months.map((item) => (
-                <List.Item key={item.month}>
-                  <Link href={monthPath(item.year, item.month)}>{capital(monthTitle(item.year, item.month))}</Link>
-                  <Average figures={figures.get(item.id)} month={item} />
-                </List.Item>
-              ))}
-            </List>
-          </Card>
-        ))}
+        <Heading level={2}>Fantest van toen</Heading>
+        <Text appearance="meta">
+          {archiveYearsCredit} Het teken <MatchIcon name="average" /> is de gemiddelde score.
+        </Text>
+        <YearCards
+          figure={tableColumns.average}
+          label="Maand"
+          name="Fantest"
+          years={byYear(archive).map(({ months, year: archiveYear }) => ({
+            rows: months.map((item) => ({
+              cells: [averageCell(figures.get(item.id), item)],
+              // The card heading holds the year, but a link read out of its card needs it too.
+              display: (
+                <>
+                  {monthName(item.month)}
+                  <Text as="span" className="hf-visually-hidden">{` ${item.year}`}</Text>
+                </>
+              ),
+              header: monthName(item.month),
+              href: monthPath(item.year, item.month),
+            })),
+            year: archiveYear,
+          }))}
+        />
       </Page.Cell>
       <GameSide
         cards={{
@@ -182,16 +173,16 @@ export default async function FantestPage({
   )
 }
 
-/** The line under a month in the list: how those who took part did on average. */
-function Average({ figures, month }: { figures: MonthFigures | undefined; month: ArchiveMonth }) {
-  const old = month.source === 'oude-fansite'
-  const tenths = old ? month.averageTenths : averageOf(figures)
+/**
+ * The average of a month as a fan reads it: tenths with a decimal comma. A month without one
+ * (too few took part) has a dash, which a screen reader says as "geen gemiddelde".
+ */
+function averageCell(figures: MonthFigures | undefined, month: ArchiveMonth) {
+  const tenths = month.source === 'oude-fansite' ? month.averageTenths : averageOf(figures)
 
-  return tenths === undefined ? null : (
-    <Text appearance="meta">
-      {old ? 'Toen gemiddeld' : 'Gemiddeld'} {averageText(tenths)} van {month.questions}
-    </Text>
-  )
+  return tenths === undefined
+    ? { sortValue: null, spoken: 'geen gemiddelde', text: '–' }
+    : { sortValue: tenths, text: averageText(tenths) }
 }
 
 /** The months by year: the newest first, in the years and in each year. */
@@ -277,8 +268,7 @@ function LastRound({
         ) : (
           <>
             {'jij had '}
-            <Strong>{`${entry.score} van ${month.questions}`}</Strong>
-            {'.'}
+            <Tag tone="highlight">{`${entry.score} van ${month.questions}`}</Tag>
           </>
         )}
       </Text>

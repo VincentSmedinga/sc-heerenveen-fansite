@@ -10,16 +10,19 @@ import { LogInCard } from './LogInCard'
 const css = readFileSync(join(import.meta.dirname, 'log-in-card.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 
 describe('LogInCard', () => {
-  it('is a Sand card named after its heading Inloggen, with the message and the form', () => {
+  it('is a Sand card with the heading Inloggen, the message and the form, and no landmark of its own', () => {
     render(
       <LogInCard message="Log in om mee te doen.">
         <form aria-label="Formulier" />
       </LogInCard>,
     )
 
-    const card = screen.getByRole('region', { name: 'Inloggen' })
+    const card = screen.getByRole('heading', { name: 'Inloggen' }).parentElement as HTMLElement
 
     expect(card.className).toBe('hf-card hf-card-warm hf-log-in-card')
+    expect(card.tagName).toBe('DIV')
+    expect(card.hasAttribute('aria-labelledby')).toBe(false)
+    expect(screen.queryByRole('region')).toBeNull()
     expect(screen.getByRole('heading', { level: 2, name: 'Inloggen' })).toBeTruthy()
     expect(card.textContent).toContain('Log in om mee te doen.')
     expect(screen.getByRole('form', { name: 'Formulier' })).toBeTruthy()
@@ -33,7 +36,7 @@ describe('LogInCard', () => {
     )
 
     expect(screen.getByRole('heading', { level: 3, name: 'Inloggen' }).id).toBe('wedstrijd-12-kop')
-    expect(screen.getByRole('region', { name: 'Inloggen' }).id).toBe('wedstrijd-12')
+    expect(screen.getByRole('heading', { name: 'Inloggen' }).parentElement?.id).toBe('wedstrijd-12')
   })
 
   it('is the same card on its own and inside another card', () => {

@@ -52,6 +52,9 @@ const open = [
   'app/fans/fantest/[maand]/actions.ts',
   'app/fans/fantest/[maand]/page.tsx',
   'app/fans/fantest/page.tsx',
+  // The earlier matches of Fjouwer: a visitor gets the way in, and the four of a supporter is
+  // read only with a session (#2274).
+  'app/fans/fjouwer/eerdere-wedstrijden/page.tsx',
   // The page of the game Fjouwer: a visitor sees the match and the way in, and a supporter's
   // four is read only with a session. Its action calls requireSupporter.
   'app/fans/fjouwer/page.tsx',

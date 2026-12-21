@@ -13,9 +13,9 @@ vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof Re
 vi.mock('./actions', () => ({ saveRatingsAction: vi.fn() }))
 
 const players: RatingPlayer[] = [
-  { appearanceId: 11, assist: false, goal: false, minutes: 90, name: 'Luca Oyen', position: 'doelman' },
-  { appearanceId: 12, assist: false, goal: true, minutes: 75, name: 'Pim Spits', position: 'aanvaller' },
-  { appearanceId: 13, assist: true, goal: false, minutes: 30, name: 'Rik Back', position: 'verdediger' },
+  { appearanceId: 11, assist: false, goal: false, minutes: 90, name: 'Luca Oyen', playerId: 111, position: 'doelman' },
+  { appearanceId: 12, assist: false, goal: true, minutes: 75, name: 'Pim Spits', playerId: 112, position: 'aanvaller' },
+  { appearanceId: 13, assist: true, goal: false, minutes: 30, name: 'Rik Back', playerId: 113, position: 'verdediger' },
 ]
 const before: RatingState = { errors: {}, values: {} }
 

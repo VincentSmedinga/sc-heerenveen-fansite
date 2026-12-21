@@ -14,6 +14,9 @@ export const storyRulesPath = `${fansPath}/tribune/spelregels`
 /** The page of Van de tribune: the stories of fans at a match or a player (#2275). */
 export const tribunePath = `${fansPath}/tribune`
 
+/** The page with the earlier matches of Fjouwer (#2274). */
+export const fjouwerEarlierPath = `${fansPath}/fjouwer/eerdere-wedstrijden`
+
 /** The page with the Uitblinker of each season (issue 1474). */
 export const yearWinnersPath = `${fansPath}/uitblinker/van-het-jaar`
 

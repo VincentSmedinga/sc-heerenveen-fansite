@@ -5,13 +5,15 @@ import type { Ranking } from '#src/fans/prediction-ranking'
 
 import PredictionPage from './page'
 
-const { currentSupporter, matchRanking, rankedMatches, scoredPredictions, seasonRanking } = vi.hoisted(() => ({
-  currentSupporter: vi.fn(),
-  matchRanking: vi.fn(),
-  rankedMatches: vi.fn(),
-  scoredPredictions: vi.fn(),
-  seasonRanking: vi.fn(),
-}))
+const { currentSupporter, matchRanking, predictionMatches, rankedMatches, scoredPredictions, seasonRanking } =
+  vi.hoisted(() => ({
+    currentSupporter: vi.fn(),
+    matchRanking: vi.fn(),
+    predictionMatches: vi.fn(),
+    rankedMatches: vi.fn(),
+    scoredPredictions: vi.fn(),
+    seasonRanking: vi.fn(),
+  }))
 
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/fans/require-supporter', () => ({ currentSupporter }))
@@ -21,7 +23,7 @@ vi.mock('#src/fans/game-figures', () => ({
 vi.mock('#src/fans/prediction', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   findPrediction: () => Promise.resolve(undefined),
-  predictionMatches: () => Promise.resolve({ started: undefined, upcoming: [] }),
+  predictionMatches,
 }))
 vi.mock('#src/fans/prediction-ranking', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -51,7 +53,7 @@ const row = (supporterId: number, place: number, total: number) => ({
 const season: Ranking = { counted: 2, matchCount: 3, rows: [row(1, 1, 184), row(7, 2, 165)] }
 const round: Ranking = { counted: 2, matchCount: 1, rows: [row(1, 1, 30), row(7, 2, 25)] }
 
-const render = async () => renderToStaticMarkup(await PredictionPage({ searchParams: Promise.resolve({}) }))
+const render = async () => renderToStaticMarkup(await PredictionPage())
 const order = (html: string, names: string[]) =>
   names
     .map((name) => [name, html.indexOf(`>${name}</h2>`)] as const)
@@ -75,6 +77,7 @@ beforeEach(() => {
       season: '2026/27',
     },
   ])
+  predictionMatches.mockResolvedValue({ started: undefined, upcoming: [] })
   scoredPredictions.mockResolvedValue([])
   seasonRanking.mockResolvedValue(season)
 })
@@ -127,5 +130,83 @@ describe('the cards beside Prognose', () => {
 
     expect(html).not.toContain('Vorige ronde')
     expect(order(html, ['Je punten', 'Stand', 'Spelregels'])).toEqual(['Je punten', 'Stand', 'Spelregels'])
+  })
+})
+
+const upcomingMatch = (id: number, opponent: string) => ({
+  clubSlug: opponent.toLowerCase().replace(' ', '-'),
+  competition: 'Eredivisie',
+  dateText: null,
+  home: true,
+  id,
+  kickoffAt: new Date(`2026-12-0${id}T15:45:00Z`),
+  matchDate: `2026-12-0${id}`,
+  opponent,
+  round: `Speelronde ${10 + id}`,
+  season: '2026/27',
+  status: 'scheduled',
+})
+
+describe('the cards with the matches', () => {
+  beforeEach(() => {
+    predictionMatches.mockResolvedValue({
+      started: undefined,
+      upcoming: [upcomingMatch(1, 'FC Twente'), upcomingMatch(2, 'FC Utrecht'), upcomingMatch(3, 'Ajax')],
+    })
+  })
+
+  it('has three full cards for a supporter, without a fold', async () => {
+    currentSupporter.mockResolvedValue({ disabledAt: null, id: 7 })
+
+    const html = await render()
+
+    expect(html).toContain('>Voorspel de volgende wedstrijd<')
+    expect(html.match(/>Voorspel ook de wedstrijd daarna</g)).toHaveLength(2)
+    expect(html.match(/Voorspelling opslaan/g)).toHaveLength(3)
+    expect(html).not.toContain('<details')
+  })
+
+  it('has only the first match for a visitor', async () => {
+    const html = await render()
+
+    expect(html).toContain('>Voorspel de volgende wedstrijd<')
+    expect(html).not.toContain('Voorspel ook de wedstrijd daarna')
+    expect(html).not.toContain('FC Utrecht')
+    expect(html).not.toContain('Ajax')
+  })
+
+  it('has no list of predictions and no card with the points of a match any more', async () => {
+    currentSupporter.mockResolvedValue({ disabledAt: null, id: 7 })
+
+    const html = await render()
+
+    expect(html).not.toContain('Jouw voorspellingen')
+    expect(html).not.toContain('Je punten bij deze wedstrijd')
+  })
+})
+
+describe('the way to the page with the predictions', () => {
+  const played = {
+    guess: { fullTime: { away: 0, home: 3 }, halfTime: { away: 0, home: 1 } },
+    match: { ...upcomingMatch(5, 'Fortuna Sittard'), goalsAgainst: 0, goalsFor: 3, state: 'played' },
+    points: { fullTime: { exact: true, goals: undefined, outcome: true, points: 20 }, halfTime: undefined, total: 20 },
+    result: { fullTime: { away: 0, home: 3 }, halfTime: { away: 0, home: 1 } },
+  }
+
+  it('is in the cards "Je punten" and "Vorige ronde" once a prediction has points', async () => {
+    currentSupporter.mockResolvedValue({ disabledAt: null, id: 7 })
+    scoredPredictions.mockResolvedValue([
+      { ...played, points: { ...played.points, halfTime: { ...played.points.fullTime, points: 10 } } },
+    ])
+
+    const html = await render()
+
+    expect(html.match(/href="\/fans\/prognose\/je-voorspellingen"/g)).toHaveLength(2)
+  })
+
+  it('is not there without a prediction that has points', async () => {
+    currentSupporter.mockResolvedValue({ disabledAt: null, id: 7 })
+
+    expect(await render()).not.toContain('/fans/prognose/je-voorspellingen')
   })
 })

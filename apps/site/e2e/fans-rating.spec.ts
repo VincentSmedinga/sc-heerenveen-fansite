@@ -90,7 +90,7 @@ test.describe('without JavaScript', () => {
 
       // After the save the supporter sees only the own grades, with no average before the
       // window closes, not the form.
-      await expect(page.getByRole('status').filter({ hasText: 'Je kunt ze wijzigen tot' })).toBeVisible()
+      await expect(page.getByText('Je kunt ze wijzigen tot')).toBeVisible()
       await expect(page.getByRole('table', { name: 'Jouw cijfers' })).toBeVisible()
       await expect(page.getByRole('columnheader', { name: 'Jij' })).toBeVisible()
       await expect(page.getByRole('columnheader', { name: 'Gem' })).toHaveCount(0)
@@ -143,7 +143,8 @@ test('also rates the head coach of the match, who is the last group and a row af
 
     const rows = page.getByRole('table', { name: 'Jouw cijfers' }).getByRole('row')
 
-    await expect(rows.last()).toContainText(`${ratingCoach} (trainer)`)
+    // Only a screen reader gets the word, after the name: "Naam, trainer".
+    await expect(rows.last()).toContainText(`${ratingCoach}, trainer`)
     await expect(rows.last()).toContainText('5½')
     await checkPage(page)
   } finally {
