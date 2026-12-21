@@ -38,7 +38,7 @@ describe('the bar of the admin', () => {
       ['/beheer', 'Beheer'],
       ['/beheer/berichten', 'Berichten'],
       ['/beheer/artikelen', 'Artikelen'],
-      ['/beheer/fantest', 'Fantest'],
+      ['/beheer/fantest', 'Fankwis'],
       ['/beheer/wedstrijden', 'Wedstrijden'],
       ['/beheer/spelers', 'Spelers'],
       ['/beheer/stadions', 'Stadions'],
@@ -46,7 +46,7 @@ describe('the bar of the admin', () => {
       ['/beheer/scheidsrechters', 'Scheidsrechters'],
       ['/beheer/bezoek', 'Bezoek'],
       ['/beheer/supporters', 'Fans'],
-      ['/beheer/tribune', 'Van de tribune'],
+      ['/beheer/tribune', 'Fan ’e tribune'],
       ['/beheer/accounts', 'Accounts'],
       ['/beheer/mijn-account', 'Mijn account (Sanne)'],
     ])
@@ -76,7 +76,7 @@ describe('the bar of the admin', () => {
     expect(links(await render('/beheer/artikelen'))).toEqual([
       ['/beheer', 'Beheer'],
       ['/beheer/artikelen', 'Artikelen'],
-      ['/beheer/fantest', 'Fantest'],
+      ['/beheer/fantest', 'Fankwis'],
       ['/beheer/mijn-account', 'Mijn account'],
     ])
   })

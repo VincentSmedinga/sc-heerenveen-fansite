@@ -36,19 +36,19 @@ const config: NextConfig = {
   // the old path keeps its anchors in src/anchors.ts: the smoke test follows the redirect to
   // find them.
   //
-  // The Fantest ranking per year is gone, so its address forwards to the page of the game for
+  // The Fankwis ranking per year is gone, so its address forwards to the page of the game for
   // good (#2267).
   //
   // The rules of all games are one page for each game now, with no overview page, so the old
   // address forwards for good to the first game (#2268). A link with an anchor of another game
-  // (`#fjouwer`) arrives on the page of Prognose: the server can't see an anchor.
+  // (`#fjouwer`) arrives on the page of Foarsizzing: the server can't see an anchor.
   //
   // The page Updates used to be called Wat is er nieuw, at /wat-is-er-nieuw. Links and feed
   // readers may still use the old addresses, so they forward to the new ones for good (308).
   redirects: () =>
     Promise.resolve([
-      { destination: '/fans/fantest', permanent: true, source: '/fans/fantest/ranglijst' },
-      { destination: '/fans/prognose/spelregels', permanent: true, source: '/fans/spelregels' },
+      { destination: '/fans/fankwis', permanent: true, source: '/fans/fantest/ranglijst' },
+      { destination: '/fans/foarsizzing/spelregels', permanent: true, source: '/fans/spelregels' },
       { destination: '/updates', permanent: true, source: '/wat-is-er-nieuw' },
       { destination: '/updates/feed.xml', permanent: true, source: '/wat-is-er-nieuw/feed.xml' },
     ]),

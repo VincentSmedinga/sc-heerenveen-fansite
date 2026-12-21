@@ -25,7 +25,7 @@ const games = [
   { invitation: 'voorspel de uitslag', read: readPrognoseCard },
   { invitation: 'geef de spelers een cijfer', read: readUitblinkerCard },
   { invitation: 'kies de vier die jij opstelt', read: readFjouwerCard },
-  { invitation: 'doe de Fantest', read: readFantestCard },
+  { invitation: 'doe de Fankwis', read: readFantestCard },
 ] as const
 
 /** A row of the grid: its cells in order, and whether a lone cell takes the whole width. */
@@ -49,7 +49,7 @@ function areasOf(rows: readonly Row[]) {
   }
 }
 
-/** "Voorspel de uitslag, geef de spelers een cijfer en doe de Fantest." */
+/** "Voorspel de uitslag, geef de spelers een cijfer en doe de Fankwis." */
 function introOf(invitations: readonly string[]) {
   const last = invitations.at(-1) ?? ''
   const first = invitations.slice(0, -1)
@@ -110,7 +110,7 @@ export default async function FansPage({
       }
     }
   } else {
-    // Van de tribune is no game: its card comes last in the grid, and it is not in the intro.
+    // Fan ’e tribune is no game: its card comes last in the grid, and it is not in the intro.
     const cards = (await Promise.all([...games.map(({ read }) => read(supporter)), readTribuneCard(supporter)])).filter(
       (card) => card !== undefined,
     )

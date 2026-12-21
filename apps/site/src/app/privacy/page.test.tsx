@@ -216,8 +216,8 @@ describe('the page Privacy', () => {
     expect(paragraphs[7]).toContain('Een redacteur die inlogt')
     expect(paragraphs[8]).toContain('Een fan die inlogt')
     expect(paragraphs[9]).toContain('Met een account bewaren we')
-    expect(paragraphs[11]).toContain('Schrijf je een verhaal voor Van de tribune')
-    expect(paragraphs[18]).toContain('herinnering voor de Prognose')
+    expect(paragraphs[11]).toContain('Schrijf je een verhaal voor Fan ’e tribune')
+    expect(paragraphs[18]).toContain('herinnering voor de Foarsizzing')
     expect(paragraphs[19]).toContain('dan komt het in de mailbox van de redactie')
     expect(paragraphs[19]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
     expect(paragraphs[19]).toContain('Het formulier slaat niets op de site zelf op.')
@@ -321,16 +321,16 @@ describe('the part of the page Privacy about accounts', () => {
   })
 
   it('says what the reminder is, how it is turned off and what we keep for it', () => {
-    expect(text).toContain('Dat laatste is de herinnering voor de Prognose.')
+    expect(text).toContain('Dat laatste is de herinnering voor de Foarsizzing.')
     expect(text).toContain('de dag voor een wedstrijd, als je nog niet hebt voorspeld')
     expect(text).toContain('een link om de herinnering zonder inloggen uit te zetten')
     expect(text).toContain('Daar staat geen adres bij. Het verdwijnt met je account, en een maand na de wedstrijd.')
     expect(keepRecordDays).toBe(30)
   })
 
-  it('names the answers to the Fantest among what an account keeps', () => {
+  it('names the answers to the Fankwis among what an account keeps', () => {
     expect(text).toContain(
-      'Doe je mee aan de Fantest, dan bewaren we je antwoorden, je score en het moment waarop je ze verstuurde.',
+      'Doe je mee aan de Fankwis, dan bewaren we je antwoorden, je score en het moment waarop je ze verstuurde.',
     )
   })
 

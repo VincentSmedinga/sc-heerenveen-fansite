@@ -533,13 +533,13 @@ describe('the page of a player', () => {
   })
 })
 
-describe('the card Van de tribune (#2233)', () => {
+describe('the card Fan ’e tribune (#2233)', () => {
   it('stands on the page of a player with the stories of that person', async () => {
     const html = await render()
 
     expect(readStories).toHaveBeenCalledWith({ personId: 7 })
     expect(html).toContain('Nog geen verhalen bij deze speler.')
-    expect(html).toContain('href="/fans/tribune/spelers/jan-de-vries"')
+    expect(html).toContain('href="/fans/fan-e-tribune/spelers/jan-de-vries"')
   })
 
   it('is left out when the stories cannot be read, and the page stays', async () => {
@@ -547,7 +547,7 @@ describe('the card Van de tribune (#2233)', () => {
 
     const html = await render()
 
-    expect(html).not.toContain('Van de tribune')
+    expect(html).not.toContain('Fan ’e tribune')
     expect(html).toContain('aria-label="Meer cijfers over deze speler"')
     expect(html).toContain('<h1')
   })

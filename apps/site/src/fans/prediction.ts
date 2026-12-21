@@ -6,10 +6,10 @@ import { predictionMaxGoals, predictions } from '@fansite/db/schema'
 import { formatTime } from '@fansite/shared/time'
 import { and, eq, sql } from 'drizzle-orm'
 
-// The game Prognose (issues 1447 and 1907): which matches a supporter can predict, the checks
-// of the four numbers, and the write that keeps the deadline. The page and the action only call
-// these. The rule of which matches can be predicted is in `@fansite/db/prediction-matches`, so
-// the importer can use it for the reminder (issue 1461).
+// The game Foarsizzing (issues 1447 and 1907): which matches a supporter can predict, the
+// checks of the four numbers, and the write that keeps the deadline. The page and the action
+// only call these. The rule of which matches can be predicted is in
+// `@fansite/db/prediction-matches`, so the importer can use it for the reminder (issue 1461).
 
 export {
   closedCardHours,
@@ -21,7 +21,7 @@ export {
 } from '@fansite/db/prediction-matches'
 
 /** The address of the page of the game. */
-export const predictionPath = '/fans/prognose'
+export const predictionPath = '/fans/foarsizzing'
 
 /** The address of the page with what a fan predicted and how well it went (#2272). */
 export const predictionsListPath = `${predictionPath}/je-voorspellingen`
@@ -106,7 +106,7 @@ export type SaveResult = { answer: 'closed' } | { answer: 'saved'; changed: bool
 
 /**
  * Whether the form stands open for the match now (`openFormMatch`). The write, the action and
- * the card Prognose on the page of a match ask this one question, so the rule lives in one
+ * the card Foarsizzing on the page of a match ask this one question, so the rule lives in one
  * place.
  */
 export async function isFormOpen(db: Database, matchId: number, now = new Date()) {

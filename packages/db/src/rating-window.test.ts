@@ -175,7 +175,7 @@ async function supporter(
   return inserted!.id
 }
 
-describe('the window of the Uitblinker', () => {
+describe('the window of the Útblinker', () => {
   it('has no list while no match was played', async () => {
     expect(await findRatingWindow(database.db)).toEqual({ state: 'none' })
   })
@@ -642,7 +642,7 @@ describe('recounting when an account is blocked or released (issue 1476)', () =>
   })
 })
 
-describe('the head coach in the Uitblinker', () => {
+describe('the head coach in the Útblinker', () => {
   const coach = (name: string, startDate: string, values: Partial<typeof staff.$inferInsert> = {}) =>
     database.db
       .insert(staff)

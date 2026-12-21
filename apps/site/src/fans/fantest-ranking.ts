@@ -9,7 +9,7 @@ import { getDatabase } from '#src/database'
 import { closedEditorsQuiz, countedScore } from './fantest-months'
 import { inRankings } from './rankings'
 
-// The ranking of the monthly Fantest per calendar year (issue 1483). Nothing of it is stored:
+// The ranking of the monthly Fankwis per calendar year (issue 1483). Nothing of it is stored:
 // it is counted from the answers of the closed months each time it is read, so a question that
 // the editors annul ("alles goed") counts for everybody, also for who sent in before that.
 

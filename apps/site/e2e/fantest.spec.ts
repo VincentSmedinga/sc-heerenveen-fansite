@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { checkPage } from './check-page'
 
-// A visitor plays a month of the Fantest from the archive (#1480). No account, no cookie and
+// A visitor plays a month of the Fankwis from the archive (#1480). No account, no cookie and
 // nothing stored: the page checks the answers and forgets them. The made-up quiz of June 2003
 // has ten questions and the figures of 38 visitors, the one of September 2003 a question left
 // out and too few visitors for the figures (see fantest.ts).
@@ -21,8 +21,8 @@ for (const javaScriptEnabled of [false, true]) {
       context,
       page,
     }) => {
-      await page.goto('/fans/fantest/2003-06')
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fantest juni 2003')
+      await page.goto('/fans/fankwis/2003-06')
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fankwis juni 2003')
       await expect(page.getByText('Vraag 1 van 10')).toBeVisible()
 
       // Nine answers and a gap: question 5 stays empty. Question 1 right, the others wrong.
@@ -62,7 +62,7 @@ for (const javaScriptEnabled of [false, true]) {
       // Nothing is kept: no cookie, and the link "Opnieuw" gives the empty quiz again.
       expect(await context.cookies()).toEqual([])
       await page.getByRole('link', { name: 'Opnieuw' }).click()
-      await expect(page).toHaveURL(/\/fans\/fantest\/2003-06$/)
+      await expect(page).toHaveURL(/\/fans\/fankwis\/2003-06$/)
       await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
     })
   })
@@ -71,7 +71,7 @@ for (const javaScriptEnabled of [false, true]) {
 test('says so, scores "van 9" and shows no figures, for a month with a question left out and few visitors', async ({
   page,
 }) => {
-  await page.goto('/fans/fantest/2003-09')
+  await page.goto('/fans/fankwis/2003-09')
   await expect(page.getByText('Bij deze maand ontbreekt een vraag')).toBeVisible()
   await expect(page.getByText('Vraag 9 van 9')).toBeVisible()
   expect(await checkPage(page)).toEqual([])
@@ -86,24 +86,24 @@ test('says so, scores "van 9" and shows no figures, for a month with a question 
 })
 
 test('lists the months by year with a link to each, and leaves out a month without a quiz', async ({ page }) => {
-  await page.goto('/fans/fantest')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fantest')
+  await page.goto('/fans/fankwis')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fankwis')
   await expect(
     page.getByText(
       'De vragen van 2001 tot en met 2005 komen uit het archief van de Fansite, gemaakt door de toenmalige redactie.',
     ),
   ).toBeVisible()
   await expect(page.getByRole('heading', { level: 3, name: '2003' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Juni 2003' })).toHaveAttribute('href', '/fans/fantest/2003-06')
+  await expect(page.getByRole('link', { name: 'Juni 2003' })).toHaveAttribute('href', '/fans/fankwis/2003-06')
   await expect(page.getByRole('link', { name: 'Juli 2003' })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Fantest' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Fankwis' })).toBeVisible()
 })
 
 test('shows a closed month of the editors to everybody, who can then play it without a trace', async ({
   context,
   page,
 }) => {
-  await page.goto('/fans/fantest/2025-03')
+  await page.goto('/fans/fankwis/2025-03')
   await expect(page.getByRole('heading', { level: 2, name: 'Zo deed iedereen het' })).toBeVisible()
   await expect(page.getByText('Het goede antwoord is Testantwoord B.').first()).toBeVisible()
   await expect(page.getByText('Een verzonnen slottekst.')).toBeVisible()

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-for (const path of ['/fans/prognose', '/fans/prognose/spelregels']) {
+for (const path of ['/fans/foarsizzing', '/fans/foarsizzing/spelregels']) {
   for (const width of [320, 1280]) {
     test(`shows the table of the scoring inside its card, without sideways scrolling, on ${path} at ${width} pixels`, async ({
       page,

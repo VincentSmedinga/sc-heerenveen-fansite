@@ -34,7 +34,7 @@ export function PlayerAside({
   charts?: ReactNode
   credit: ReactNode
   matchHref: (match: CareerMatch) => string | undefined
-  /** The card Van de tribune (#2233), after the other cards and above the credit. */
+  /** The card Fan ’e tribune (#2233), after the other cards and above the credit. */
   stories?: ReactNode
 }) {
   const { assistGiver, competitions, europe, firstGoal, opponents } = aside

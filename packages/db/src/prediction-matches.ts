@@ -4,9 +4,9 @@ import type { Database } from './client.ts'
 
 import { clubs, matches } from './schema.ts'
 
-// Which matches the game Prognose is about (issues 1447 and 1907). It lives here, next to the
-// schema, so the importer asks the same question for the reminder by e-mail (issue 1461) as the
-// page does.
+// Which matches the game Foarsizzing is about (issues 1447 and 1907). It lives here, next to
+// the schema, so the importer asks the same question for the reminder by e-mail (issue 1461) as
+// the page does.
 
 /**
  * How long after the kick-off a match that has begun stays on the page as "Gesloten": a match

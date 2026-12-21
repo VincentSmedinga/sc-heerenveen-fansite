@@ -21,7 +21,7 @@ export {
 export type { RatingCoach, RatingMatch, RatingPlayer, RatingWindow } from '@fansite/db/rating-window'
 
 /** The address of the page of the game. */
-export const ratingPath = '/fans/uitblinker'
+export const ratingPath = '/fans/utblinker'
 
 /** The name of the button that saves the form: its value is the number of the match. */
 export const ratingMatchField = 'wedstrijd'

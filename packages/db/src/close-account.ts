@@ -31,7 +31,7 @@ export function blockedAddressHash(email: string) {
  * It keeps nothing of the account, with one exception (issue 1458): of a blocked account it
  * keeps the SHA-256 of the address and the moment, in the same transaction, so the supporter
  * can't sign up again with it for 12 months, and it marks the grades of the account, for the
- * players and the head coach, and its answers to the Fantest as blocked, without a person, so
+ * players and the head coach, and its answers to the Fankwis as blocked, without a person, so
  * they keep not counting (issues 1476, 1479 and 1482). A caller doesn't have to do anything for
  * that. It writes one line in the log,
  * without the number, the name or the address. It gives whether there was an account to remove.

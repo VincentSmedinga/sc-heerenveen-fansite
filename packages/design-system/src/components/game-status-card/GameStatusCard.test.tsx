@@ -9,30 +9,30 @@ describe('GameStatusCard', () => {
   it('is named by an h2, carries the watermark of its game and says how it stands', () => {
     render(
       <GameStatusCard
-        action={{ href: '/fans/prognose', label: 'Naar de Prognose', type: 'link' }}
+        action={{ href: '/fans/foarsizzing', label: 'Naar Foarsizzing', type: 'link' }}
         game="prognose"
-        heading="Prognose"
+        heading="Foarsizzing"
         tag={tag}
       >
         <p>48 fans voorspelden al.</p>
       </GameStatusCard>,
     )
 
-    const card = screen.getByRole('region', { name: 'Prognose' })
+    const card = screen.getByRole('region', { name: 'Foarsizzing' })
 
     expect(card.className).toContain('hf-card-game-prognose')
-    expect(screen.getByRole('heading', { level: 2, name: 'Prognose' })).toBeDefined()
+    expect(screen.getByRole('heading', { level: 2, name: 'Foarsizzing' })).toBeDefined()
     expect(screen.getByText('Open tot zaterdag 16:45').className).toContain('hf-tag-open')
     expect(screen.getByText('48 fans voorspelden al.')).toBeDefined()
-    expect(screen.getByRole('link', { name: 'Naar de Prognose' }).getAttribute('href')).toBe('/fans/prognose')
+    expect(screen.getByRole('link', { name: 'Naar Foarsizzing' }).getAttribute('href')).toBe('/fans/foarsizzing')
   })
 
   it('puts the tag in the row of the heading, and shows the points of the last round under the text', () => {
     const { container } = render(
       <GameStatusCard
-        action={{ href: '/fans/prognose', label: 'Wijzig je voorspelling', type: 'link' }}
+        action={{ href: '/fans/foarsizzing', label: 'Wijzig je voorspelling', type: 'link' }}
         game="prognose"
-        heading="Prognose"
+        heading="Foarsizzing"
         lastRound={{ place: '3e in de stand', points: '+25' }}
         tag={tag}
       >
@@ -42,7 +42,7 @@ describe('GameStatusCard', () => {
 
     const head = container.querySelector('.hf-game-status-head')
 
-    expect(head?.querySelector('h2')?.textContent).toBe('Prognose')
+    expect(head?.querySelector('h2')?.textContent).toBe('Foarsizzing')
     expect(head?.querySelector('.hf-tag')?.textContent).toBe('Open tot zaterdag 16:45')
     expect(screen.getByText('+25').className).toContain('hf-tag-highlight')
     expect(screen.getByText(/Vorige ronde/).textContent).toBe('Vorige ronde +25 · 3e in de stand')
@@ -66,9 +66,9 @@ describe('GameStatusCard', () => {
   it('has no tag and no line of the last round for a visitor who is not logged in', () => {
     const { container } = render(
       <GameStatusCard
-        action={{ href: '/fans/prognose', label: 'Naar de Prognose', type: 'link' }}
+        action={{ href: '/fans/foarsizzing', label: 'Naar Foarsizzing', type: 'link' }}
         game="prognose"
-        heading="Prognose"
+        heading="Foarsizzing"
       />,
     )
 
@@ -91,18 +91,18 @@ describe('GameStatusCard', () => {
     expect(screen.queryByRole('link')).toBeNull()
   })
 
-  it('can have a soft button and a second link under it, for the card of Van de tribune', () => {
+  it('can have a soft button and a second link under it, for the card of Fan ’e tribune', () => {
     const { container } = render(
       <GameStatusCard
-        action={{ appearance: 'soft', href: '/fans/tribune', label: 'Schrijf een verhaal', type: 'button' }}
+        action={{ appearance: 'soft', href: '/fans/fan-e-tribune', label: 'Schrijf een verhaal', type: 'button' }}
         game="tribune"
-        heading="Van de tribune"
-        more={{ href: '/fans/tribune', label: 'Je verhalen' }}
+        heading="Fan ’e tribune"
+        more={{ href: '/fans/fan-e-tribune', label: 'Je verhalen' }}
       />,
     )
 
     expect(screen.getByRole('button', { name: 'Schrijf een verhaal' }).className).toContain('hf-button-soft')
-    expect(screen.getByRole('link', { name: 'Je verhalen' }).getAttribute('href')).toBe('/fans/tribune')
+    expect(screen.getByRole('link', { name: 'Je verhalen' }).getAttribute('href')).toBe('/fans/fan-e-tribune')
     expect(container.querySelector('.hf-card-game-tribune')).not.toBeNull()
   })
 })

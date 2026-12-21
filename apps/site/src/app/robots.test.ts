@@ -13,11 +13,11 @@ describe('robots', () => {
     expect(robots()).toEqual({ rules: { disallow: ['/', '/beheer'], userAgent: '*' } })
   })
 
-  it('allows everything on production except the admin and the pages under /fans/ without the Fantest and Van de tribune, and points to the sitemap', () => {
+  it('allows everything on production except the admin and the pages under /fans/ without the Fankwis and Fan ’e tribune, and points to the sitemap', () => {
     vi.stubEnv('SITE_ENV', 'production')
 
     expect(robots()).toEqual({
-      rules: { allow: ['/', '/fans/fantest', '/fans/tribune'], disallow: ['/beheer', '/fans/'], userAgent: '*' },
+      rules: { allow: ['/', '/fans/fankwis', '/fans/fan-e-tribune'], disallow: ['/beheer', '/fans/'], userAgent: '*' },
       sitemap: 'https://sc.heerenveen.org/sitemap.xml',
     })
   })

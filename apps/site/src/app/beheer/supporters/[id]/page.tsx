@@ -121,7 +121,7 @@ export default async function SupporterPage({ params, searchParams }: Props) {
         {stories.length === 0 ? null : (
           <Card aria-labelledby="tribune-kop">
             <Heading id="tribune-kop" level={2}>
-              Van de tribune
+              Fan ’e tribune
             </Heading>
             <List lines loose role="list">
               {stories.map((story) => (

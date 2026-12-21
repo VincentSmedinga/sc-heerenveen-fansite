@@ -15,8 +15,8 @@ export type CardElement = (typeof cardElements)[number]
 export const cardSurfaces = ['default', 'strong', 'soft', 'warm', 'transparent'] as const
 
 /**
- * The games a card can carry the watermark of: Prognose, Uitblinker, Fjouwer and Fantest, and
- * Tribune (Van de tribune), which is no game but has a colour of its own (#2275). Only a card
+ * The games a card can carry the watermark of: Foarsizzing, Uitblinker, Fjouwer and Fankwis,
+ * and Fan ’e tribune, which is no game but has a colour of its own (#2275). Only a card
  * that belongs to one of them gets a watermark.
  */
 export const cardGames = ['prognose', 'uitblinker', 'fjouwer', 'fantest', 'tribune'] as const

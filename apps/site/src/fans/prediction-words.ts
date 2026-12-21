@@ -8,7 +8,7 @@ import type { PredictionState, ScoredMatch, ScoredPrediction } from './predictio
 
 import { clubsOf } from './prediction'
 
-// The words of the points of the game Prognose (issue 1449): how well each part did, and the
+// The words of the points of the game Foarsizzing (issue 1449): how well each part did, and the
 // match of a row of a list.
 
 /**

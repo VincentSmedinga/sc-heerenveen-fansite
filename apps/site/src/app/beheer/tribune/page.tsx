@@ -24,7 +24,7 @@ import { changedNotice, decisionNotices, tribuneViewPath } from './paths'
 // is built.
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Van de tribune' }
+export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Fan ’e tribune' }
 
 type SearchParams = Record<string, string | string[] | undefined>
 
@@ -75,7 +75,7 @@ export default async function TribunePage({ searchParams }: { searchParams: Prom
   return (
     <Page.Main areas={adminAreas} className={compact}>
       <Page.Cell area="head">
-        <Heading level={1}>Van de tribune</Heading>
+        <Heading level={1}>Fan ’e tribune</Heading>
       </Page.Cell>
       <Page.Cell area="main">
         {notice === undefined ? null : (
@@ -86,7 +86,7 @@ export default async function TribunePage({ searchParams }: { searchParams: Prom
             <FocusOnLoad id={id} />
           </>
         )}
-        <SwitchLinks label="Van de tribune" options={options} value={view} />
+        <SwitchLinks label="Fan ’e tribune" options={options} value={view} />
         <Card aria-label={viewLabels[view]}>
           {stories.length === 0 ? (
             <Text>{emptyTexts[view]}</Text>

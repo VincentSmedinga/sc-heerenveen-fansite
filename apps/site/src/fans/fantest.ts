@@ -1,13 +1,13 @@
 import { scoreQuiz } from '@fansite/shared/quiz-score'
 
-// The words, the addresses and the form of the Fantest, without the database, so the browser
+// The words, the addresses and the form of the Fankwis, without the database, so the browser
 // can use them too. A visitor plays a month that is over, of the old fansite (issue 1480) or
 // of the editors (issue 1484), and the answers are checked and forgotten. fantest-months.ts
 // reads those months; the quiz of the running month, which a supporter takes part in, is in
 // fantest-entry.ts.
 
-/** The address of the page of the Fantest: the quiz of the month and the archive. */
-export const fantestPath = '/fans/fantest'
+/** The address of the page of the Fankwis: the quiz of the month and the archive. */
+export const fantestPath = '/fans/fankwis'
 
 /** A quiz has ten questions; one with fewer has a question that was left out. */
 export const quizSize = 10
@@ -19,7 +19,7 @@ export const quizMinimum = 5
 export const archiveCredit = 'Vragen uit het archief van de Fansite, gemaakt door de toenmalige redactie.'
 
 /**
- * The credit of the old editors above the list of months on the page of the Fantest. The list
+ * The credit of the old editors above the list of months on the page of the Fankwis. The list
  * can hold months of the editors of now as well, so it names the years it is about.
  */
 export const archiveYearsCredit =

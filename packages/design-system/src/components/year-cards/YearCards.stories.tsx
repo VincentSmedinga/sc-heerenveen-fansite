@@ -11,7 +11,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Een kaart per jaar, naast elkaar: een lijst van maanden met één cijfer erachter, zoals de gemiddelde score van een oude Fantest.',
+          'Een kaart per jaar, naast elkaar: een lijst van maanden met één cijfer erachter, zoals de gemiddelde score van een oude Fankwis.',
           'Kies hem voor een archief dat in jaren is verdeeld en waarvan elke regel naar een eigen pagina gaat. Het cijfer heeft een pictogram in de kop, dus zet op de pagina één zin erboven die zegt wat het betekent.',
           'Hij is gebouwd uit `CardColumns`, `Card` en `DataTable`.',
         ].join('\n'),
@@ -23,7 +23,7 @@ const meta = preview.meta({
   title: 'Componenten/Weergave/YearCards',
 })
 
-const month = (name: string, average: string) => ({ cells: [average], header: name, href: `/fans/fantest/${name}` })
+const month = (name: string, average: string) => ({ cells: [average], header: name, href: `/fans/fankwis/${name}` })
 
 const years = [
   {
@@ -35,7 +35,7 @@ const years = [
 ]
 
 export const Standaard = meta.story({
-  args: { figure: tableColumns.average, label: 'Maand', name: 'Fantest', years },
+  args: { figure: tableColumns.average, label: 'Maand', name: 'Fankwis', years },
   render: (args) => (
     <>
       <Text appearance="meta">Archief van de Fansite. Het teken Ø is de gemiddelde score.</Text>

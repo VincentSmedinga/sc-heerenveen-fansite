@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto'
 import { readStorySubjects, type StorySubject } from '../fans/story-subject'
 import { recordAction } from './audit-log'
 
-// What the editors do with the stories of fans (Van de tribune, issue 2231): read them,
+// What the editors do with the stories of fans (Fan ’e tribune, issue 2231): read them,
 // approve or refuse them, and take an approved one off the site. They never change the text.
 // Every decision writes a line in the log of the admin in the same transaction, with who did it
 // and the number of the story, and never its text, a screen name or an address. The log is also

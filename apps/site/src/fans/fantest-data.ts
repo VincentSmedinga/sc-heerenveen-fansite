@@ -16,7 +16,7 @@ const dayFormat = new Intl.DateTimeFormat('nl-NL', {
 })
 
 /**
- * What the Fantest keeps of a supporter, for the pages of the data (issue 1482): for each
+ * What the Fankwis keeps of a supporter, for the pages of the data (issue 1482): for each
  * month the moment of sending (Dutch time) and the score, and under them each question with the
  * answer that was chosen. It never says which answer was right. Gives `undefined` for a
  * supporter who never took part.
@@ -70,7 +70,7 @@ export async function fantestData(db: Database, supporterId: number): Promise<Ga
     rows,
     summary:
       found.length === 1 && latest !== undefined
-        ? `1 Fantest, ${latest.score} van ${latest.answers.length}`
+        ? `1 Fankwis, ${latest.score} van ${latest.answers.length}`
         : `${found.length} Fantests`,
   }
 }

@@ -237,7 +237,7 @@ De laatste link van de footer is Beheer, naar `/beheer/inloggen`, voor iedereen 
 ## Schakelaars die in de pagina wisselen
 
 Welke stand, Welke wedstrijden en Welke berichten zijn gewone links (`SegmentedLinks` uit het designsysteem, dat niets van Next.js kent).
-`SwitchLinks` in `src/SwitchLinks.tsx` is het clientonderdeel dat er met JavaScript een wissel binnen de pagina van maakt: `StandingsSwitch`, `CompetitionLinks`, Stand Prognose en de lijst in `/beheer/berichten` gebruiken het.
+`SwitchLinks` in `src/SwitchLinks.tsx` is het clientonderdeel dat er met JavaScript een wissel binnen de pagina van maakt: `StandingsSwitch`, `CompetitionLinks`, Stand Foarsizzing en de lijst in `/beheer/berichten` gebruiken het.
 Een gewone klik met de linkermuisknop (of Enter) zet de waarde van de schakelaar meteen op de keuze en roept `router.push(href, { scroll: false })` aan; de oude inhoud blijft staan tot de nieuwe er is.
 Terwijl de pagina laadt, staat `aria-busy="true"` op de groep, en daarna zegt de regel met `role="status"` naast de groep wat er gekozen is: "Laatste 5 gekozen".
 Valt de wissel weg, dan staat de schakelaar weer op de waarde van de pagina.
@@ -290,17 +290,17 @@ De kaart (`EpisodesCard` in `src/NewsCards.tsx`) toont alleen afleveringen van d
 Is er geen, dan staat er "We hebben de laatste 8 dagen geen podcastafleveringen gevonden." en blijft de link "Alle podcasts".
 Dit geldt ook voor de kaart "Podcasts" op `/nieuws`, want het is dezelfde kaart.
 
-Onder het forum staat voor elk spel van Fans dat nu open is een kaart (`OpenGameCards`), onder elkaar, in de volgorde Prognose, Uitblinker, Fjouwer, Fantest.
+Onder het forum staat voor elk spel van Fans dat nu open is een kaart (`OpenGameCards`), onder elkaar, in de volgorde Foarsizzing, Útblinker, Fjouwer, Fankwis.
 Een kaart heeft de naam van het spel en een link die zegt wat je kunt doen: "Voorspel de uitslag", "Geef de spelers een cijfer", "Kies jouw fjouwer" en "Doe de test van november".
 Tot wanneer een spel open is, staat niet op de kaart.
-De pagina van de Prognose, de Uitblinker en Fjouwer noemt dat moment; de Fantest loopt tot het eind van de maand, en zijn pagina noemt alleen de maand.
+De pagina van de Foarsizzing, de Útblinker en Fjouwer noemt dat moment; de Fankwis loopt tot het eind van de maand, en zijn pagina noemt alleen de maand.
 `loadOpenGames` in `src/fans/open-games.ts` is de ene plek die zegt welk spel open is, en `src/fans/open-game-views.ts` schrijft de woorden.
 Een spel is open als:
 
-- de Prognose: de aftrap van de eerstvolgende wedstrijd is bekend en nog niet geweest (op `/fans/prognose` staan de eerste drie);
-- de Uitblinker: het venster voor cijfers is open;
+- de Foarsizzing: de aftrap van de eerstvolgende wedstrijd is bekend en nog niet geweest (op `/fans/foarsizzing` staan de eerste drie);
+- de Útblinker: het venster voor cijfers is open;
 - Fjouwer: er is een wedstrijd waarvoor je nog kunt kiezen;
-- de Fantest: er is een gepubliceerde quiz van deze maand.
+- de Fankwis: er is een gepubliceerde quiz van deze maand.
 
 Het lezen gebeurt bij elk bezoek en kijkt niet wie er kijkt.
 Kan een spel niet gelezen worden, dan ontbreekt alleen dat spel, en het logboek zegt waarom.
@@ -319,7 +319,7 @@ Lokaal staan er berichten en discussies na `pnpm run import` (zie de [README van
 De kaarten met cijfers staan op de themapagina's (zie _De themapagina's van Wedstrijden_).
 In het lopende seizoen staat het programma in de eerste van twee gelijke kolommen (`columns="equal"` op `Page.Main`), en in de tweede de uitslagen met daaronder de stand en de hoofdtrainers, die in een sectie met een naam staan die in de bron als laatste komt.
 Op een telefoon staat dus het programma bovenaan, dan de uitslagen en dan de stand.
-In het lopende seizoen staat onder de regel van een wedstrijd waarvoor een spel van Fans open is een link naar dat spel (`GameLinks`, `openGameLinks`): in Programma "Wat denk je dat het wordt?" (Prognose) en "Welke fjouwer stel jij op?", en in de uitslagen "Wie vond jij de besten?" (Uitblinker).
+In het lopende seizoen staat onder de regel van een wedstrijd waarvoor een spel van Fans open is een link naar dat spel (`GameLinks`, `openGameLinks`): in Programma "Wat denk je dat het wordt?" (Foarsizzing) en "Welke fjouwer stel jij op?", en in de uitslagen "Wie vond jij de besten?" (Útblinker).
 De link staat los van de link naar de pagina van de wedstrijd.
 Een seizoen dat voorbij is, heeft de stand met de hoofdtrainers in de tweede kolom, vóór de uitslagen in de bron, dus op een telefoon bovenaan.
 Onder de stand en onder de uitslagen staat een link naar de themapagina Seizoen van hetzelfde seizoen.
@@ -337,7 +337,7 @@ Een wedstrijd met een verslag heeft een pagina op `/wedstrijden/2026-27/2026-10-
 `src/report-data.ts` leest die verslagen (`getPublicReports`, bewaard zoals de wedstrijden), met elke status.
 `isCompleteReport` laat de regels van `@fansite/shared/match-report` over een verslag lopen: een verslag dat `klaar` is en klopt, is af.
 Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vullen dit verslag nog in", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar; een wedstrijd zonder verslag heeft geen pagina en geen link, behalve een geplande wedstrijd (zie hieronder).
-Onder de uitslag staan de kaarten Uitblinker, Prognose en Fjouwer die er zijn, in de sectie "Van de fans" (`CardColumns`).
+Onder de uitslag staan de kaarten Útblinker, Foarsizzing en Fjouwer die er zijn, in de sectie "Van de fans" (`CardColumns`).
 Drie kaarten staan vanaf 52 rem in drie kolommen en vanaf 28 rem in twee; een of twee kaarten staan vanaf 28 rem elk op de helft, en smaller staat alles onder elkaar.
 Vanaf 52 rem breed en 32 rem hoog staan daaronder Opstelling links en Verloop met Strafschoppenserie rechts, even breed (`columns="equal"`, met eigen gebieden in `report-page.tsx`).
 Heeft een redacteur bij de wedstrijd citaten van forumleden ingevoerd (#2187), dan staat onder Opstelling de kaart "Wat supporters ervan vonden" (`MatchQuotesCard`, #2188).
@@ -782,9 +782,9 @@ Kan dat seizoen niet worden gelezen, dan valt alleen deze kaart weg en logt de s
 De zijkolom begint met de zachte kaart "In het kort" (`SquadSummaryCard` in `src/SquadSummaryCard.tsx`, de cijfers uit `getSquadSummary` in `src/squad-summary.ts`): het aantal spelers van de kaart Selectie, het aantal landen en, alleen in het lopende seizoen, de gemiddelde, jongste en oudste leeftijd van vandaag (`ageOf`, alleen bij minstens drie kwart van de spelers).
 De regel heet "Gemiddelde leeftijd nu", want Leeftijd van de selectie op Historie toont de leeftijd op 1 september.
 Missen we van een speler de leeftijd of het land, dan zegt een zin onder de regels van hoeveel spelers (zie `DataLine`); kent de pagina de selectie niet, dan is er geen kaart, en een geboortedatum verlaat de server niet.
-Daaronder staat de kaart "Uitblinker", wit met het watermerk en de kop in de kleur van het spel (`SeasonUitblinkerCard`, wat erop staat leest `readSeasonUitblinker` in `src/fans/season-uitblinker.ts`, #1647).
-Een voorbij seizoen toont de Uitblinker van het jaar, met de bronregel als het cijfer van de Fansite komt, en de link "Uitblinker van het jaar".
-Het lopende seizoen toont de Uitblinker van de laatste wedstrijd met een uitslag, met het aantal fans, en zolang het venster open is de link "Geef cijfers".
+Daaronder staat de kaart "Útblinker", wit met het watermerk en de kop in de kleur van het spel (`SeasonUitblinkerCard`, wat erop staat leest `readSeasonUitblinker` in `src/fans/season-uitblinker.ts`, #1647).
+Een voorbij seizoen toont de Útblinker van het jaar, met de bronregel als het cijfer van de Fansite komt, en de link "Útblinker van het jaar".
+Het lopende seizoen toont de Útblinker van de laatste wedstrijd met een uitslag, met het aantal fans, en zolang het venster open is de link "Geef cijfers".
 Zonder uitblinker en zonder open venster, of bij een fout, is er geen kaart.
 Daarna staan vier kleine zachte kaarten (`src/PlayersTopCards.tsx`, #1286): Topscorers, Assists, Minuten en De nul gehouden, met de bronvermelding erna.
 De drie kaarten met een ranglijst tonen de eerste drie plaatsen als een regel per plaats (`BarList`): de naam of namen, het getal en een balk.
@@ -1433,7 +1433,7 @@ Het beheer kent drie rollen (#1156):
 
 - De eigenaar (`owner`) mag alles, ook de accounts beheren op `/beheer/accounts`.
 - Een redacteur (`editor`) mag alles behalve de accounts beheren.
-- Een auteur (`author`) schrijft, publiceert en trekt alleen zijn eigen artikelen in, schrijft en publiceert de Fantest, en ziet zijn eigen account.
+- Een auteur (`author`) schrijft, publiceert en trekt alleen zijn eigen artikelen in, schrijft en publiceert de Fankwis, en ziet zijn eigen account.
 
 De eigenaar voegt redacteuren en auteurs toe in het beheer.
 Een eigenaar maak je alleen met een opdracht:
@@ -1512,7 +1512,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
 - `/beheer/berichten/mail/<nummer>` is alleen voor de eigenaar en de redacteuren: de regels van één mail over twijfelgevallen (zie _De pagina van een mail over twijfelgevallen_).
 - `/beheer/artikelen` is voor elke rol: de artikelen van de redactie schrijven, bekijken, publiceren en intrekken (zie _Artikelen schrijven_).
   Een auteur ziet alleen de artikelen die hij maakte (`created_by`), en publiceert en trekt alleen die in (#1159); de serveracties weigeren een artikel van een ander.
-- `/beheer/fantest` is voor elke rol: de maandelijkse quiz van de redactie (zie _De Fantest van de redactie_).
+- `/beheer/fantest` is voor elke rol: de maandelijkse quiz van de redactie (zie _De Fankwis van de redactie_).
 - `/beheer/wedstrijden` is alleen voor de eigenaar en de redacteuren: een wedstrijd van het lopende seizoen invullen of verbeteren (zie _Wedstrijden invullen_).
 - `/beheer/spelers` is alleen voor de eigenaar en de redacteuren: een speler toevoegen aan de selectie van een seizoen, of er een aanpassen (zie _De spelers van een seizoen_).
 - `/beheer/personen/<nummer>` is alleen voor de eigenaar en de redacteuren: wat voor een persoon in elk seizoen geldt, zoals de naam en de geboortedatum (zie _De spelers van een seizoen_).
@@ -1622,9 +1622,9 @@ Een bericht staat op de site als het niet verborgen is en `relevant` of goedgeke
 
 Lokaal zie je de pagina na `pnpm run import` (of met `pnpm --filter site test-data`) en een login, zoals hierboven.
 
-### Van de tribune op de pagina van een wedstrijd en van een speler
+### Fan ’e tribune op de pagina van een wedstrijd en van een speler
 
-Vanaf de aftrap staat onder aan de pagina van een wedstrijd de kaart "Van de tribune" (`src/TribuneCard.tsx`), met de drie nieuwste goedgekeurde verhalen (#2232).
+Vanaf de aftrap staat onder aan de pagina van een wedstrijd de kaart "Fan ’e tribune" (`src/TribuneCard.tsx`), met de drie nieuwste goedgekeurde verhalen (#2232).
 Op het verslag staat ze onder in de kolom van het verloop, op de voorbeschouwing onder in de smalle kolom, en bij "Uitslag onbekend" onder de tekst.
 Op de pagina van een speler van ons staat dezelfde kaart onder in de zijkolom, boven de bronregel (#2233).
 `/wedstrijden/<seizoen>/<wedstrijd>/tribune` en `/spelers/<naam>/tribune` tonen alle verhalen, elk op een eigen kaart, in twee even brede kolommen over de hele pagina (`CardColumns`).
@@ -1634,7 +1634,7 @@ De kaarten en die pagina's lezen bij elk verzoek uit de database (`listPublicSto
 Een goedkeuring of een blokkade geldt daardoor meteen.
 Lukt het lezen niet, dan laat de pagina van de wedstrijd of de speler de kaart weg, en zegt de pagina met alle verhalen dat ze ze niet kan laten zien.
 
-### Van de tribune
+### Fan ’e tribune
 
 `/beheer/tribune` (`src/app/beheer/tribune`) is voor de eigenaar en de redacteur: daar beoordelen ze de verhalen van fans (#2231).
 De drie delen staan in het adres (`?toon=op-de-site` en `?toon=niet-geplaatst`, zonder `toon` wat wacht).
@@ -1647,7 +1647,7 @@ De drie delen staan in het adres (`?toon=op-de-site` en `?toon=niet-geplaatst`, 
   Uit die regels leest het scherm ook wie het wanneer besliste.
 - Verhalen van een geblokkeerd account staan niet in de wachtrij en tellen niet mee in Te doen.
 
-### De Fantest van de redactie
+### De Fankwis van de redactie
 
 `/beheer/fantest` (`src/app/beheer/fantest`) is voor elke rol: de redactie schrijft er de quiz van een maand (#1481).
 
@@ -1657,12 +1657,12 @@ De drie delen staan in het adres (`?toon=op-de-site` en `?toon=niet-geplaatst`, 
   Publiceren, en elke wijziging van een gepubliceerde quiz, vraagt tien vragen met vier antwoorden en een goed antwoord (`validateQuiz`).
   Publiceren kan tot middernacht, Nederlandse tijd, aan het eind van de maand.
 - De knoppen "Vraag 3 omhoog" en "Vraag 3 omlaag" bewaren het formulier en wisselen twee vragen.
-- Zodra `participants` boven nul staat (dat telt een supporter die meedoet, zie _De Fantest van de maand_), is de quiz vergrendeld: alleen de slottekst en "alles goed" per vraag veranderen nog.
+- Zodra `participants` boven nul staat (dat telt een supporter die meedoet, zie _De Fankwis van de maand_), is de quiz vergrendeld: alleen de slottekst en "alles goed" per vraag veranderen nog.
 - Het voorbeeld toont de opgeslagen quiz met `QuizQuestion`, zonder formulier en zonder de goede antwoorden.
 - Elke wijziging komt in `audit_log` als `quiz.create`, `quiz.edit` of `quiz.publish`, met de maand en wat er veranderde in `detail`.
 
-Fans zien de quiz van de lopende maand op `/fans/fantest`.
-Na de maand staat hij bij de eerdere maanden, met de goede antwoorden (zie _De Fantest van toen en de gesloten maanden_).
+Fans zien de quiz van de lopende maand op `/fans/fankwis`.
+Na de maand staat hij bij de eerdere maanden, met de goede antwoorden (zie _De Fankwis van toen en de gesloten maanden_).
 
 ### Artikelen schrijven
 
@@ -2137,7 +2137,7 @@ De lay-out rekent per verzoek (`connection()`), dus geen pagina wordt tijdens de
 Het hoofdmenu (`src/SiteNavigation.tsx`) zet Fans tussen Spelers en Forum, met de spellen uit `src/fans-paths.ts` in de balk eronder.
 De pagina's van het account hebben die balk niet.
 
-### De herinnering voor de Prognose
+### De herinnering voor de Foarsizzing
 
 Een stap van de import (`sendReminders` in `packages/db/src/send-reminders.ts`) mailt elke run, dus elk kwartier, supporters met de herinnering aan.
 Hij stuurt de dag voor de aftrap van elke open wedstrijd (`upcoming` van `predictionMatches`) een bericht, als het formulier daarvan open staat, vanaf het Nederlandse uur `FANS_REMINDER_HOUR` (standaard 9).
@@ -2154,17 +2154,17 @@ De stap maakt de rij vlak voor het bericht uitgaat en haalt hem weg als het vers
 `/fans` (`app/fans/page.tsx`) is de start van het hoofdstuk (#1646).
 De pagina is om in één oogopslag te zien of je bij bent met alle spellen (#2271).
 Een bezoeker krijgt eerst de kaart om in te loggen, over de hele breedte, en daaronder per spel een rij: links de kaart van het spel en rechts de kaart "In cijfers" met de cijfers van het spel (`logged-out-games.tsx`, met de cijfers uit `src/fans/game-figures.ts`).
-Een fan die is ingelogd, krijgt één raster van even hoge statuskaarten (`GameStatusCard` uit het designsysteem), in de volgorde Prognose, Uitblinker, Fjouwer, Fantest en, als halve kaart, Van de tribune (`app/fans/tribune-card.ts`, #2275).
+Een fan die is ingelogd, krijgt één raster van even hoge statuskaarten (`GameStatusCard` uit het designsysteem), in de volgorde Foarsizzing, Útblinker, Fjouwer, Fankwis en, als halve kaart, Fan ’e tribune (`app/fans/tribune-card.ts`, #2275).
 Elke kaart heeft rechtsboven een Tag met de stand van het spel, en zegt wat je moet doen of wat je deed.
-Alleen Van de tribune heeft geen Tag.
-Prognose en Fjouwer zeggen er ook de punten van de vorige ronde bij.
+Alleen Fan ’e tribune heeft geen Tag.
+Foarsizzing en Fjouwer zeggen er ook de punten van de vorige ronde bij.
 Er staat geen stand op de pagina.
 Vanaf 52 rem staat de pagina in twee gelijke kolommen, zoals Wedstrijden (#1948), en op een telefoon in één kolom, in dezelfde volgorde.
 De kop, de intro en de meldingen staan over de hele breedte, en de link naar wat we bewaren (Privacy) onder de kaarten.
 Elke kaart staat in een eigen cel van het raster, en de kaarten staan in rijen van twee, in hun volgorde.
 Bij een oneven aantal staat de laatste kaart links en blijft de rechterhelft van die rij leeg.
 Elk spel heeft een lezer die zegt wat er op zijn kaart staat: `read-game-cards.ts` en `uitblinker-card.ts`.
-Of de Prognose en Fjouwer open zijn, zegt `readOpenGame` (`src/fans/open-games.ts`), dezelfde regel als op de homepage en Wedstrijden.
+Of de Foarsizzing en Fjouwer open zijn, zegt `readOpenGame` (`src/fans/open-games.ts`), dezelfde regel als op de homepage en Wedstrijden.
 De Tag zegt "Open tot zaterdag 16:45" (met het moment waarop het spel sluit), "Nog te doen", "Klaar", "Gesloten" of "Nog niet open".
 Een geblokkeerd account krijgt geen knop en niets van zichzelf.
 Kan een spel niet gelezen worden, dan ontbreekt alleen die kaart (bij een bezoeker alleen de kaart "In cijfers"), en het logboek zegt waarom.
@@ -2172,23 +2172,23 @@ De pagina komt nooit in een cache.
 
 ### Inloggen op een pagina van een spel
 
-Fans, Prognose, Fjouwer, Uitblinker en Fantest hebben voor een bezoeker het formulier om in te loggen (`app/fans/inloggen/PageLogIn.tsx`, #1660), alleen waar je ook mee kunt doen.
+Fans, Foarsizzing, Fjouwer, Útblinker en Fankwis hebben voor een bezoeker het formulier om in te loggen (`app/fans/inloggen/PageLogIn.tsx`, #1660), alleen waar je ook mee kunt doen.
 Het is overal dezelfde kaart, `LogInCard` uit het designsysteem, los op een pagina en in de kaart van een spel.
 De pagina Inloggen (`/fans/inloggen`) toont dezelfde kaart.
 De velden staan in `LogInFields` (`LogInForm.tsx`), met dezelfde actie (`actions.ts`), en na het inloggen kom je terug op de pagina waar het formulier stond.
-De Prognose heeft een kaart voor elk van de drie komende wedstrijden, dus een formulier per kaart voor een fan; een bezoeker ziet alleen de eerste kaart.
+De Foarsizzing heeft een kaart voor elk van de drie komende wedstrijden, dus een formulier per kaart voor een fan; een bezoeker ziet alleen de eerste kaart.
 `idPrefix` geeft elk formulier de ids van zijn kaart, zoals `wedstrijd-12-e-mail`.
 Wat de spellen verder delen, staat in `src/fans/GameCards.tsx`: de wedstrijdregel, de kaart "Stand" met haar tabel, de kaart zonder wedstrijd, en voor de zijkolom `GameLayout.tsx` en de kaarten "Spelregels", "Vorige ronde", "Je punten" en "In cijfers".
-Wat een fan voorspelde, staat op `/fans/prognose/je-voorspellingen` (#2272): een blok per wedstrijd met een uitslag, met Rust en Eind als twee regels en de uitkomst van `outcomeOf` (`src/fans/prediction-words.ts`) als teken en woord (`PredictionOutcomes` in het designsysteem).
+Wat een fan voorspelde, staat op `/fans/foarsizzing/je-voorspellingen` (#2272): een blok per wedstrijd met een uitslag, met Rust en Eind als twee regels en de uitkomst van `outcomeOf` (`src/fans/prediction-words.ts`) als teken en woord (`PredictionOutcomes` in het designsysteem).
 De pagina toont dit seizoen en met `?alle=ja` alle seizoenen, en stuurt een bezoeker naar het inloggen.
 
-### De Uitblinker
+### De Útblinker
 
-`/fans/uitblinker` (`app/fans/uitblinker`) laat een fan de spelers en de trainer van de laatste wedstrijd een cijfer van 3 tot 9½ geven.
+`/fans/utblinker` (`app/fans/utblinker`) laat een fan de spelers en de trainer van de laatste wedstrijd een cijfer van 3 tot 9½ geven.
 Een cijfer is een heel cijfer van 3 tot 9, met of zonder +½: het formulier stuurt twee velden, `cijfer-<id>` en `half-<id>`, en voor de trainer `cijfer-trainer` en `half-trainer` (#1956).
 De regels van het venster staan op één plek, `packages/db/src/rating-window.ts`: welke wedstrijd, wie in de lijst staat (minstens 30 minuten volgens het verslag, `ratingMinimumMinutes`), wanneer het venster sluit en het opslaan, dat het sluitmoment in de `INSERT` nog eens met de klok van de database controleert.
 De pagina en de actie roepen alleen `src/fans/rating.ts` aan, en het formulier (`RatingForm.tsx`) is een gewone `POST` die zonder JavaScript werkt.
-Wie is ingelogd, ziet in de zijkolom de kaart "Uitblinkers" (`EarlierWinnersCard`), een tabel met de uitblinker van elke wedstrijd van het seizoen en de link "Uitblinker van het jaar" (#1661).
+Wie is ingelogd, ziet in de zijkolom de kaart "Uitblinkers" (`EarlierWinnersCard`), een tabel met de uitblinker van elke wedstrijd van het seizoen en de link "Útblinker van het jaar" (#1661).
 Zonder wedstrijd om cijfers over te geven gaat de kaart over het lopende seizoen.
 De cijfers staan in `player_ratings`, per fan en verschijning in het verslag.
 De hoofdtrainer van de wedstrijd (`findRatingCoach`, uit `staff`) krijgt als laatste groep ook een cijfer, in `coach_ratings`, en alleen als één persoon de dag zeker had.
@@ -2201,9 +2201,9 @@ Ze toont de eerste vijf spelers van de stand, en de knop "Toon alle N spelers" z
 Op `/fans` staat een kaart van het spel (`app/fans/uitblinker-card.ts`, zie _De pagina Fans_) en onder "Alles wat we van je bewaren" de eigen cijfers (`src/fans/rating-data.ts`).
 `e2e/fans-rating.spec.ts` zet met `addRatingMatch` (`e2e/admin.ts`) een gespeelde wedstrijd met verslag in de database, omdat de verzonnen gegevens er geen hebben, en met `coach: true` ook een hoofdtrainer.
 
-### De Fantest van de maand
+### De Fankwis van de maand
 
-`/fans/fantest` (`app/fans/fantest`) toont boven het archief de gepubliceerde quiz van de redactie van de lopende maand, in Nederlandse tijd (#1482).
+`/fans/fankwis` (`app/fans/fankwis`) toont boven het archief de gepubliceerde quiz van de redactie van de lopende maand, in Nederlandse tijd (#1482).
 Een bezoeker ziet de inleiding en het formulier om in te loggen (zie _Inloggen op een pagina van een spel_), een geblokkeerd account een uitleg, en een supporter de tien vragen of, na het meedoen, de score.
 `src/fans/fantest-entry.ts` leest de quiz zonder goede antwoorden (`loadMonthQuiz`) en bewaart wat een supporter verstuurt (`submitEntry`).
 
@@ -2213,15 +2213,15 @@ Een bezoeker ziet de inleiding en het formulier om in te loggen (zie _Inloggen o
 - Het formulier stuurt een kenmerk van de vragen mee (`versie`).
   Zijn de vragen intussen gewijzigd, dan wordt er niets bewaard.
 - Zolang de maand loopt, staat het goede antwoord in geen enkele respons.
-  `app/fans/fantest/responses.test.tsx` maakt elke respons twee keer, met een andere sleutel en dezelfde score, en eist dat ze gelijk zijn.
+  `app/fans/fankwis/responses.test.tsx` maakt elke respons twee keer, met een andere sleutel en dezelfde score, en eist dat ze gelijk zijn.
 - De antwoorden en de score staan onder "Alles wat we van je bewaren" (`src/fans/fantest-data.ts`).
   Bij het opheffen van het account wordt `supporter_id` leeg; van een geblokkeerd account wordt de rij ook als `blocked` gemarkeerd.
 - De kopie van acceptatie krijgt `quiz_entries` zonder rijen.
 
-### De stand van de Fantest op Fans
+### De stand van de Fankwis op Fans
 
-`/fans/fantest/ranglijst` bestaat niet meer en stuurt blijvend door naar `/fans/fantest` (`redirects` in `next.config.ts`, #2267).
-De kaart van de Fantest op `/fans` toont nog wel de stand van het lopende jaar, uit dezelfde gegevens.
+`/fans/fantest/ranglijst` bestaat niet meer en stuurt blijvend door naar `/fans/fankwis` (`redirects` in `next.config.ts`, #2267).
+De kaart van de Fankwis op `/fans` toont nog wel de stand van het lopende jaar, uit dezelfde gegevens.
 
 - `loadMonthScores` in `src/fans/fantest-ranking.ts` leest alles in één query, en `monthScores` onthoudt die vijf minuten.
 - De score komt uit de bewaarde antwoorden en niet uit `quiz_entries.score`, zodat "alles goed" ook na het versturen telt.
@@ -2229,14 +2229,14 @@ De kaart van de Fantest op `/fans` toont nog wel de stand van het lopende jaar, 
 - `rankingOf` deelt plaatsen bij gelijke totalen en zet de namen binnen een plaats op alfabet.
 - `e2e/fantest.ts` zet drie gesloten maanden van 2025 met verzonnen supporters in de database.
 
-### De Fantest van toen en de gesloten maanden
+### De Fankwis van toen en de gesloten maanden
 
-Onder de quiz van de maand staan op `/fans/fantest` de maanden die voorbij zijn: het archief van de oude Fansite en de quizzen van de redactie (#1484).
-Daarboven staat de uitslag van de laatste gesloten maand van de redactie, en `/fans/fantest/<jaar>-<maand>` (`app/fans/fantest/[maand]`) is de pagina van één maand.
+Onder de quiz van de maand staan op `/fans/fankwis` de maanden die voorbij zijn: het archief van de oude Fansite en de quizzen van de redactie (#1484).
+Daarboven staat de uitslag van de laatste gesloten maand van de redactie, en `/fans/fankwis/<jaar>-<maand>` (`app/fans/fankwis/[maand]`) is de pagina van één maand.
 
 - `src/fans/fantest-months.ts` leest de lijst (`loadArchive`) en een quiz (`loadQuiz`).
   Van de redactie neemt de query alleen een gepubliceerde quiz van een maand voor de lopende, in Nederlandse tijd (`closedEditorsQuiz`).
-  Zo verlaat het goede antwoord van de lopende maand de server niet; `app/fans/fantest/responses.test.tsx` loopt ook de maandpagina, de actie en de sitemap na.
+  Zo verlaat het goede antwoord van de lopende maand de server niet; `app/fans/fankwis/responses.test.tsx` loopt ook de maandpagina, de actie en de sitemap na.
 - Een maand van de oude Fansite opent als formulier.
   Een maand van de redactie opent met de uitslag (`QuizResult.tsx`), en wie niet meedeed speelt hem met `?spelen=1`.
   Wie meedeed, ziet de eigen antwoorden en score, en niets om te spelen.
@@ -2244,22 +2244,22 @@ Daarboven staat de uitslag van de laatste gesloten maand van de redactie, en `/f
   Een geblokkeerd account telt niet mee, ook niet als het al is opgeheven.
 - Het formulier (`[maand]/QuizForm.tsx`) is een gewone `POST` die zonder JavaScript werkt, en de actie (`[maand]/actions.ts`) bewaart niets: geen antwoord, geen score en geen cookie.
   Het nakijken is `checkQuiz` in `src/fans/fantest.ts`, met `scoreQuiz` uit `packages/shared`.
-- Voor een bezoeker zijn de pagina's van de Fantest niet noindex: ze zijn voor iedereen gelijk, staan in de sitemap, en `robots.txt` staat `/fans/fantest` en `/fans/tribune` toe onder het geweigerde `/fans/`.
-  Is een supporter ingelogd, dan zet `/fans/fantest` zelf `noindex`, en een maandpagina doet dat voor wie meedeed.
+- Voor een bezoeker zijn de pagina's van de Fankwis niet noindex: ze zijn voor iedereen gelijk, staan in de sitemap, en `robots.txt` staat `/fans/fankwis` en `/fans/fan-e-tribune` toe onder het geweigerde `/fans/`.
+  Is een supporter ingelogd, dan zet `/fans/fankwis` zelf `noindex`, en een maandpagina doet dat voor wie meedeed.
   Percentages en "gemiddeld" staan er alleen bij minstens vijf deelnemers (`quizMinimum`).
   De vragen komen uit `fantest.json` van de oude Fansite, via de stap `fantest` van `import.mjs --old-site` (zie de README van de importer).
   `e2e/fantest.ts` zet de verzonnen quizzen in de database, voor `e2e/pages.spec.ts` en `e2e/fantest.spec.ts`.
 
 ## De spelregels
 
-Elk spel heeft zijn eigen pagina met spelregels: `/fans/prognose/spelregels`, `/fans/uitblinker/spelregels`, `/fans/fjouwer/spelregels` en `/fans/tribune/spelregels` voor wat mag in Van de tribune (`app/fans/<spel>/spelregels`).
-Er is geen overzichtspagina en de Fantest heeft geen spelregels.
-`/fans/spelregels` stuurt blijvend door naar die van de Prognose (`redirects` in `next.config.ts`), en een oud anker komt daar ook uit.
+Elk spel heeft zijn eigen pagina met spelregels: `/fans/foarsizzing/spelregels`, `/fans/utblinker/spelregels`, `/fans/fjouwer/spelregels` en `/fans/fan-e-tribune/spelregels` voor wat mag in Fan ’e tribune (`app/fans/<spel>/spelregels`).
+Er is geen overzichtspagina en de Fankwis heeft geen spelregels.
+`/fans/spelregels` stuurt blijvend door naar die van de Foarsizzing (`redirects` in `next.config.ts`), en een oud anker komt daar ook uit.
 `RulesPage` (`src/fans/RulesPage.tsx`) is de indeling: een link terug naar het spel, de kop met de intro, de uitleg in de brede kolom en de punten, de voorbeelden en de stand in kaarten in de zijkolom.
-Een spel zonder punten of voorbeelden, zoals de Uitblinker, geeft `side` niet mee en heeft één kolom.
+Een spel zonder punten of voorbeelden, zoals de Útblinker, geeft `side` niet mee en heeft één kolom.
 De pagina's zijn openbaar, indexeerbaar en staan in de sitemap, maar niet in de balk met de spellen.
-De telling en het voorbeeld van de Prognose komen uit `pointsPerPart` en `predictionPoints`, via `src/fans/prediction-rules.ts`, zodat de pagina niet anders kan zeggen dan het spel.
-De link "Alle spelregels" naar de pagina van het spel staat op de kaart "Spelregels" in de zijkolom en onder de stand (`RulesLink` voor de Prognose).
+De telling en het voorbeeld van de Foarsizzing komen uit `pointsPerPart` en `predictionPoints`, via `src/fans/prediction-rules.ts`, zodat de pagina niet anders kan zeggen dan het spel.
+De link "Alle spelregels" naar de pagina van het spel staat op de kaart "Spelregels" in de zijkolom en onder de stand (`RulesLink` voor de Foarsizzing).
 De adressen staan in `src/fans-paths.ts`.
 Een nieuw spel krijgt zijn eigen pagina onder `app/fans/<spel>/spelregels`, een regel in `src/pages.ts`, de lijsten van de tests van de pagina's en de rooktest.
 
@@ -2281,11 +2281,11 @@ De tabellen zijn `supporters`, `supporter_login_links`, `supporter_email_changes
 Het cookie heet `fans-sessie` en gaat alleen mee naar de pagina's onder `/fans`.
 De proxy geeft Mijn account en zijn pagina's de header `X-Robots-Tag: noindex, nofollow`, op elke omgeving.
 
-## Van de tribune
+## Fan ’e tribune
 
-Een fan schrijft op `/fans/tribune/wedstrijden/<seizoen>/<wedstrijd>` een verhaal bij een wedstrijd die een pagina heeft en is begonnen (`app/fans/tribune`).
+Een fan schrijft op `/fans/fan-e-tribune/wedstrijden/<seizoen>/<wedstrijd>` een verhaal bij een wedstrijd die een pagina heeft en is begonnen (`app/fans/fan-e-tribune`).
 Daar leest, wijzigt en verwijdert hij het ook; wie niet is ingelogd, vraagt er een inloglink.
-Op `/fans/tribune/spelers/<naam>` doet een fan hetzelfde bij een speler van ons (`app/fans/tribune/spelers`, #2233).
+Op `/fans/fan-e-tribune/spelers/<naam>` doet een fan hetzelfde bij een speler van ons (`app/fans/fan-e-tribune/spelers`, #2233).
 Een fan heeft hoogstens één verhaal per wedstrijd en één per speler.
 Beide formulieren delen `StoryPageView.tsx` en `story-send.ts`.
 Waar een verhaal bij hoort, leest `story-subject.ts`.
@@ -2293,12 +2293,12 @@ Het verhaal staat pas op de site als de redactie het op `/beheer/tribune` goedke
 Bij een verhaal over een speler zegt het beheer dat het over een persoon gaat (`src/beheer/StorySubjectLink.tsx`).
 Voegt de redactie twee personen samen, dan gaan de verhalen mee (zie het [databasepakket](../../packages/db/README.md)).
 De regels voor de tekst staan in `src/fans/story-text.ts`, het opslaan en de grens van 10 keer per dag in `stories.ts`.
-De verhalen staan in de tabel `supporter_stories`, op de pagina Tribune (`/fans/tribune`, hieronder) en bij "Jouw gegevens" (`StoryBits.tsx`).
+De verhalen staan in de tabel `supporter_stories`, op de pagina Fan ’e tribune (`/fans/fan-e-tribune`, hieronder) en bij "Jouw gegevens" (`StoryBits.tsx`).
 
-### De pagina Tribune
+### De pagina Fan ’e tribune
 
-`/fans/tribune` (`app/fans/tribune/page.tsx`, #2275) is de start van de verhalen en het vijfde onderdeel in de balk van Fans, met een eigen kleur: blauwgroen (`game="tribune"` op `Card`).
-Een bezoeker leest wat Van de tribune is, kan inloggen (`PageLogIn`) en leest de drie nieuwste verhalen van iedereen, met links "In cijfers" en de spelregels.
+`/fans/fan-e-tribune` (`app/fans/fan-e-tribune/page.tsx`, #2275) is de start van de verhalen en het vijfde onderdeel in de balk van Fans, met een eigen kleur: blauwgroen (`game="tribune"` op `Card`).
+Een bezoeker leest wat Fan ’e tribune is, kan inloggen (`PageLogIn`) en leest de drie nieuwste verhalen van iedereen, met links "In cijfers" en de spelregels.
 Een fan die is ingelogd, krijgt een kaart om te schrijven, "Je verhalen" met een kaart per verhaal (met de Tag en de link "Wijzigen" naar het formulier) en de nieuwste verhalen.
 "Over de laatste wedstrijd" gaat naar het formulier van de nieuwste gespeelde wedstrijd met een pagina (`latestStoryMatchPath`), "Over een speler" naar de lijst met spelers.
 Een geblokkeerd account ziet "Je verhalen" om ze te lezen en te verwijderen, en geen kaart om te schrijven.

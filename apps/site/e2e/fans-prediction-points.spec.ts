@@ -38,15 +38,15 @@ test('shows how each part of a played match went, and corrects it when the resul
 
   try {
     // The game page has the way to the page with the predictions, in the card "Je punten".
-    await page.goto('/fans/prognose')
+    await page.goto('/fans/foarsizzing')
     await page.getByRole('link', { name: 'Al je voorspellingen' }).first().click()
-    await expect(page).toHaveURL(/\/fans\/prognose\/je-voorspellingen$/)
+    await expect(page).toHaveURL(/\/fans\/foarsizzing\/je-voorspellingen$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Je voorspellingen' })).toBeVisible()
 
     // The page shows this season; the match is from an earlier one, so the link to the earlier
     // seasons brings it.
     await page.getByRole('link', { name: 'Eerdere seizoenen' }).click()
-    await expect(page).toHaveURL(/\/fans\/prognose\/je-voorspellingen\?alle=ja$/)
+    await expect(page).toHaveURL(/\/fans\/foarsizzing\/je-voorspellingen\?alle=ja$/)
 
     // Rust: one number right. Eind: the outcome right, with a number as well. Each says it in
     // words, with its points, and the match has the total.
@@ -60,7 +60,7 @@ test('shows how each part of a played match went, and corrects it when the resul
 
     // A corrected score corrects the points at once: 3–1 against 2–2 gives nothing.
     await correctPlayedResult(matchId, 2, 2)
-    await page.goto('/fans/prognose/je-voorspellingen?alle=ja')
+    await page.goto('/fans/foarsizzing/je-voorspellingen?alle=ja')
     await expect(list.getByText('Niets goed')).toBeVisible()
     // The two points of the Rust line are also the total of the match.
     await expect(list.getByText('+2', { exact: true })).toHaveCount(2)
@@ -70,6 +70,6 @@ test('shows how each part of a played match went, and corrects it when the resul
 })
 
 test('sends a visitor without an account to log in and back to the page', async ({ page }) => {
-  await page.goto('/fans/prognose/je-voorspellingen')
-  await expect(page).toHaveURL(/\/fans\/inloggen\?terug=%2Ffans%2Fprognose%2Fje-voorspellingen$/)
+  await page.goto('/fans/foarsizzing/je-voorspellingen')
+  await expect(page).toHaveURL(/\/fans\/inloggen\?terug=%2Ffans%2Ffoarsizzing%2Fje-voorspellingen$/)
 })

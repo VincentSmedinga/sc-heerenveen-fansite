@@ -7,7 +7,7 @@ import { type GameLinkItem, GameLinks } from './GameLinks'
 const match = 'sc Heerenveen – FC Twente'
 
 const upcoming: GameLinkItem[] = [
-  { game: 'prognose', href: '/fans/prognose', match, text: 'Wat denk je dat het wordt?' },
+  { game: 'prognose', href: '/fans/foarsizzing', match, text: 'Wat denk je dat het wordt?' },
   { game: 'fjouwer', href: '/fans/fjouwer', match, text: 'Welke fjouwer stel jij op?' },
 ]
 
@@ -48,6 +48,6 @@ const meta = preview.meta({
 export const Default = meta.story({ name: 'Voor de komende wedstrijd' })
 
 export const LastMatch = meta.story({
-  args: { items: [{ game: 'uitblinker', href: '/fans/uitblinker', match, text: 'Wie vond jij de besten?' }] },
+  args: { items: [{ game: 'uitblinker', href: '/fans/utblinker', match, text: 'Wie vond jij de besten?' }] },
   name: 'Na de laatste wedstrijd',
 })

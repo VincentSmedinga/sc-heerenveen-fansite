@@ -187,17 +187,17 @@ export const pages = [
   },
   {
     description:
-      'Van de tribune: de verhalen die fans schrijven bij een wedstrijd of een speler, de nieuwste bovenaan, en hoe je zelf een verhaal schrijft.',
-    path: '/fans/tribune',
+      'Fan ’e tribune: de verhalen die fans schrijven bij een wedstrijd of een speler, de nieuwste bovenaan, en hoe je zelf een verhaal schrijft.',
+    path: '/fans/fan-e-tribune',
   },
   {
     description:
-      'De spelregels van de Prognose: wat je voorspelt, tot wanneer en hoe de punten tellen, met een voorbeeld.',
-    path: '/fans/prognose/spelregels',
+      'De spelregels van de Foarsizzing: wat je voorspelt, tot wanneer en hoe de punten tellen, met een voorbeeld.',
+    path: '/fans/foarsizzing/spelregels',
   },
   {
-    description: 'De spelregels van de Uitblinker: wie een cijfer geeft, tot wanneer en wie de uitblinker is.',
-    path: '/fans/uitblinker/spelregels',
+    description: 'De spelregels van de Útblinker: wie een cijfer geeft, tot wanneer en wie de uitblinker is.',
+    path: '/fans/utblinker/spelregels',
   },
   {
     description:
@@ -206,13 +206,13 @@ export const pages = [
   },
   {
     description:
-      'De spelregels van Van de tribune: wat je als fan mag schrijven bij een wedstrijd of een speler, en hoe vaak.',
-    path: '/fans/tribune/spelregels',
+      'De spelregels van Fan ’e tribune: wat je als fan mag schrijven bij een wedstrijd of een speler, en hoe vaak.',
+    path: '/fans/fan-e-tribune/spelregels',
   },
   {
     description:
-      'De Fantest: elke maand tien vragen over sc Heerenveen, en de quizzen van de Fansite van 2001 tot 2005 om na te spelen.',
-    path: '/fans/fantest',
+      'De Fankwis: elke maand tien vragen over sc Heerenveen, en de quizzen van de Fansite van 2001 tot 2005 om na te spelen.',
+    path: '/fans/fankwis',
   },
   {
     description: 'Wat we met gegevens doen: niemand volgen en niets van een ander domein.',

@@ -8,10 +8,10 @@ const drawingOf = (name: IconName) => render(<Icon name={name} />).container.que
 
 describe('CardLink', () => {
   it('is a link on a line of its own, named by its text, with an arrow behind it', () => {
-    const { container } = render(<CardLink href="/fans/prognose/spelregels">Spelregels</CardLink>)
+    const { container } = render(<CardLink href="/fans/foarsizzing/spelregels">Spelregels</CardLink>)
     const link = screen.getByRole('link', { name: 'Spelregels' })
 
-    expect(link.getAttribute('href')).toBe('/fans/prognose/spelregels')
+    expect(link.getAttribute('href')).toBe('/fans/foarsizzing/spelregels')
     expect(link.parentElement?.tagName).toBe('P')
     expect(container.querySelector('svg')).not.toBeNull()
     expect(link.querySelector('.hf-icon-word')?.textContent).toBe('Spelregels')

@@ -7,24 +7,24 @@ import { type OpenGameCardItem, OpenGameCards } from './OpenGameCards'
 
 const prognose: OpenGameCardItem = {
   game: 'prognose',
-  href: '/fans/prognose',
+  href: '/fans/foarsizzing',
   link: 'Voorspel de uitslag',
   linkName: 'Voorspel de uitslag van sc Heerenveen – FC Twente',
-  name: 'Prognose',
+  name: 'Foarsizzing',
 }
 
-const uitblinker: OpenGameCardItem = { ...prognose, game: 'uitblinker', name: 'Uitblinker' }
+const uitblinker: OpenGameCardItem = { ...prognose, game: 'uitblinker', name: 'Útblinker' }
 
 describe('OpenGameCards', () => {
   it('has a card for each game, in order, each named by its h2', () => {
     render(<OpenGameCards items={[prognose, uitblinker]} />)
 
     expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
-      'Prognose',
-      'Uitblinker',
+      'Foarsizzing',
+      'Útblinker',
     ])
-    expect(screen.getByRole('region', { name: 'Uitblinker' }).className).toContain('hf-card-game-uitblinker')
-    expect(screen.getByRole('region', { name: 'Prognose' }).className).not.toContain('hf-card-soft')
+    expect(screen.getByRole('region', { name: 'Útblinker' }).className).toContain('hf-card-game-uitblinker')
+    expect(screen.getByRole('region', { name: 'Foarsizzing' }).className).not.toContain('hf-card-soft')
   })
 
   it('has a link that is named by what it is about, and no tag', () => {
@@ -32,7 +32,7 @@ describe('OpenGameCards', () => {
 
     expect(
       screen.getByRole('link', { name: 'Voorspel de uitslag van sc Heerenveen – FC Twente' }).getAttribute('href'),
-    ).toBe('/fans/prognose')
+    ).toBe('/fans/foarsizzing')
     expect(container.querySelector('.hf-tag')).toBeNull()
   })
 

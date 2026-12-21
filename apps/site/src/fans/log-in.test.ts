@@ -298,7 +298,7 @@ describe('the page to go back to', () => {
   it.each([
     ['/fans', '/fans'],
     ['/fans/mijn-account', '/fans/mijn-account'],
-    ['/fans/prognose?wedstrijd=3', '/fans/prognose?wedstrijd=3'],
+    ['/fans/foarsizzing?wedstrijd=3', '/fans/foarsizzing?wedstrijd=3'],
   ])('follows %s', (value, path) => {
     expect(returnPathOf(value)).toBe(path)
   })

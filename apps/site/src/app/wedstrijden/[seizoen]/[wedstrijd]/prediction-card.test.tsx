@@ -14,7 +14,7 @@ import { withoutIcons } from '#src/without-icons'
 
 import MatchPage from './page'
 
-// The card Prognose on the page of a match (issue 1453), on the report and on the preview.
+// The card Foarsizzing on the page of a match (issue 1453), on the report and on the preview.
 // While the form of a match is open, the preview has the card without predictions too (issue
 // 1906).
 
@@ -124,7 +124,7 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe('the card Prognose on the Voorbeschouwing', () => {
+describe('the card Foarsizzing on the Voorbeschouwing', () => {
   it('says how many predicted and not what, with the link while the form of this match is open', async () => {
     vi.mocked(matchCrowd).mockResolvedValue({ count: 48 })
     vi.mocked(getPreviewMatch).mockResolvedValue(preview({ id: 1 }))
@@ -132,10 +132,10 @@ describe('the card Prognose on the Voorbeschouwing', () => {
     const html = await render()
     const text = plain(html)
 
-    expect(headings(html)).toContain('Prognose')
+    expect(headings(html)).toContain('Foarsizzing')
     expect(text).toContain('Van de fans')
     expect(text).toContain('48 fans voorspelden deze wedstrijd. Wat ze voorspelden, zie je bij de aftrap.')
-    expect(html).toMatch(/<a[^>]*href="\/fans\/prognose#wedstrijd-1"[^>]*>Voorspel ook<\/a>/)
+    expect(html).toMatch(/<a[^>]*href="\/fans\/foarsizzing#wedstrijd-1"[^>]*>Voorspel ook<\/a>/)
     expect(matchCrowd).toHaveBeenCalledWith(1, false)
     expect(html).not.toContain('hf-split-bar')
   })
@@ -157,7 +157,7 @@ describe('the card Prognose on the Voorbeschouwing', () => {
       vi.mocked(getPreviewMatch).mockResolvedValue(preview({ id, kickoffAt: later }))
 
       expect(await render()).toMatch(
-        new RegExp(`<a[^>]*href="/fans/prognose#wedstrijd-${id}"[^>]*>Voorspel als eerste</a>`),
+        new RegExp(`<a[^>]*href="/fans/foarsizzing#wedstrijd-${id}"[^>]*>Voorspel als eerste</a>`),
       )
     }
   })
@@ -179,11 +179,11 @@ describe('the card Prognose on the Voorbeschouwing', () => {
     const html = await render()
     const text = plain(html)
 
-    expect(headings(html)).toContain('Prognose')
-    expect(html).toMatch(/<h2[^>]*>.*?Prognose.*?<\/h2>/s)
+    expect(headings(html)).toContain('Foarsizzing')
+    expect(html).toMatch(/<h2[^>]*>.*?Foarsizzing.*?<\/h2>/s)
     expect(text).toContain('Van de fans')
     expect(text).toContain('Nog niemand voorspelde deze wedstrijd.')
-    expect(html).toMatch(/<a[^>]*href="\/fans\/prognose#wedstrijd-1"[^>]*>Voorspel als eerste<\/a>/)
+    expect(html).toMatch(/<a[^>]*href="\/fans\/foarsizzing#wedstrijd-1"[^>]*>Voorspel als eerste<\/a>/)
     expect(text).not.toContain('Voorspel ook')
     expect(text).not.toContain('Wat ze voorspelden')
   })
@@ -192,14 +192,14 @@ describe('the card Prognose on the Voorbeschouwing', () => {
     vi.mocked(matchCrowd).mockResolvedValue(undefined)
     vi.mocked(getPreviewMatch).mockResolvedValue(preview({ id: 2 }))
 
-    expect(headings(await render())).not.toContain('Prognose')
+    expect(headings(await render())).not.toContain('Foarsizzing')
   })
 
   it('has no card for a match nobody predicted without a known kick-off', async () => {
     vi.mocked(matchCrowd).mockResolvedValue(undefined)
     vi.mocked(getPreviewMatch).mockResolvedValue(preview({ id: 1, kickoffAt: null }))
 
-    expect(headings(await render())).not.toContain('Prognose')
+    expect(headings(await render())).not.toContain('Foarsizzing')
     expect(predictionMatches).not.toHaveBeenCalled()
   })
 
@@ -209,7 +209,7 @@ describe('the card Prognose on the Voorbeschouwing', () => {
 
     const html = await render()
 
-    expect(headings(html)).not.toContain('Prognose')
+    expect(headings(html)).not.toContain('Foarsizzing')
     expect(headings(html)?.[0]).toBe('Testdorp FC – sc Heerenveen')
   })
 
@@ -230,7 +230,7 @@ describe('the card Prognose on the Voorbeschouwing', () => {
   })
 })
 
-describe('the card Prognose on the page of a match with a report', () => {
+describe('the card Foarsizzing on the page of a match with a report', () => {
   const played = () => reportedMatch()
   const crowd: MatchCrowd = {
     after: { average: '1,9–0,8', exact: 14, outcome: 38 },
@@ -255,16 +255,16 @@ describe('the card Prognose on the page of a match with a report', () => {
     expect(text).toContain('Winst 33 (uitslag) · Gelijk 13 · Verlies 8')
     expect(text).toContain('2–1 (uitslag)')
     expect(text).toContain('anders')
-    expect(html).toMatch(/<a[^>]*href="\/fans\/prognose\/stand\?wedstrijd=\d+"[^>]*>Stand Prognose<\/a>/)
-    expect(headings(html)).toContain('Prognose')
+    expect(html).toMatch(/<a[^>]*href="\/fans\/foarsizzing\/stand\?wedstrijd=\d+"[^>]*>Stand Foarsizzing<\/a>/)
+    expect(headings(html)).toContain('Foarsizzing')
   })
 
   it('stands before the line-ups, and has the h2 under the h1', async () => {
     const found = headings(await render('2026-27', '2026-10-24-testdorp-fc')) ?? []
 
-    expect(found.indexOf('Prognose')).toBeGreaterThanOrEqual(0)
-    expect(found.indexOf('Prognose')).toBeLessThan(found.indexOf('Opstelling'))
-    expect(found.filter((heading) => heading === 'Prognose')).toHaveLength(1)
+    expect(found.indexOf('Foarsizzing')).toBeGreaterThanOrEqual(0)
+    expect(found.indexOf('Foarsizzing')).toBeLessThan(found.indexOf('Opstelling'))
+    expect(found.filter((heading) => heading === 'Foarsizzing')).toHaveLength(1)
   })
 
   it('shows only the count under five predictions, without the link to the ranking', async () => {
@@ -273,7 +273,7 @@ describe('the card Prognose on the page of a match with a report', () => {
     const html = await render('2026-27', '2026-10-24-testdorp-fc')
 
     expect(plain(html)).toContain('4 fans voorspelden deze wedstrijd.')
-    expect(html).not.toContain('Stand Prognose')
+    expect(html).not.toContain('Stand Foarsizzing')
     expect(html).not.toContain('hf-split-bar')
   })
 
@@ -301,13 +301,13 @@ describe('the card Prognose on the page of a match with a report', () => {
 
     const html = await render('2026-27', '2026-10-24-testdorp-fc')
 
-    expect(headings(html)).toContain('Prognose')
+    expect(headings(html)).toContain('Foarsizzing')
     expect(plain(html)).toContain('Nog niemand voorspelde deze wedstrijd.')
-    expect(html).toMatch(/<a[^>]*href="\/fans\/prognose#wedstrijd-1"[^>]*>Voorspel als eerste<\/a>/)
+    expect(html).toMatch(/<a[^>]*href="\/fans\/foarsizzing#wedstrijd-1"[^>]*>Voorspel als eerste<\/a>/)
   })
 })
 
-describe('the card Prognose on the page of an old match (issue 1457)', () => {
+describe('the card Foarsizzing on the page of an old match (issue 1457)', () => {
   const old = () => {
     const reported = reportedMatch()
 
@@ -346,7 +346,7 @@ describe('the card Prognose on the page of an old match (issue 1457)', () => {
     expect(text).toContain('Voorspellingen van bezoekers van de Fansite, 2001 tot 2007.')
     // No points, no average, no ranking and no link to predict: the match is long over.
     expect(text).not.toContain('gemiddeld voorspeld')
-    expect(html).not.toContain('Stand Prognose')
+    expect(html).not.toContain('Stand Foarsizzing')
     expect(html).not.toContain('Voorspel ook')
     // The new game is not asked for an old match.
     expect(matchCrowd).not.toHaveBeenCalled()
@@ -355,9 +355,9 @@ describe('the card Prognose on the page of an old match (issue 1457)', () => {
   it('stands before the line-ups, once', async () => {
     const found = headings(await render('2026-27', '2026-10-24-testdorp-fc')) ?? []
 
-    expect(found.indexOf('Prognose')).toBeGreaterThanOrEqual(0)
-    expect(found.indexOf('Prognose')).toBeLessThan(found.indexOf('Opstelling'))
-    expect(found.filter((heading) => heading === 'Prognose')).toHaveLength(1)
+    expect(found.indexOf('Foarsizzing')).toBeGreaterThanOrEqual(0)
+    expect(found.indexOf('Foarsizzing')).toBeLessThan(found.indexOf('Opstelling'))
+    expect(found.filter((heading) => heading === 'Foarsizzing')).toHaveLength(1)
   })
 
   it('shows only the count under five predictions', async () => {
@@ -372,7 +372,7 @@ describe('the card Prognose on the page of an old match (issue 1457)', () => {
   it('has no card for an old match without counts', async () => {
     vi.mocked(oldMatchCrowd).mockResolvedValue(undefined)
 
-    expect(headings(await render('2026-27', '2026-10-24-testdorp-fc'))).not.toContain('Prognose')
+    expect(headings(await render('2026-27', '2026-10-24-testdorp-fc'))).not.toContain('Foarsizzing')
   })
 })
 
@@ -424,7 +424,7 @@ describe('PredictionCrowdCard', () => {
   it('invites to be the first without predictions', () => {
     const html = card(0)
 
-    expect(plain(html)).toContain('Prognose Van de fans Nog niemand voorspelde deze wedstrijd. Voorspel als eerste')
+    expect(plain(html)).toContain('Foarsizzing Van de fans Nog niemand voorspelde deze wedstrijd. Voorspel als eerste')
     expect(html).toMatch(/<h2[^>]*id="prognose-supporters"/)
   })
 

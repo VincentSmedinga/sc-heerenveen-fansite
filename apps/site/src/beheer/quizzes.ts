@@ -40,8 +40,8 @@ export const isLocked = ({ participants }: { participants: null | number }) => (
  */
 export const monthPassed = (year: number, month: number, now: Date) => monthSlug(year, month) < dayOf(now).slice(0, 7)
 
-/** "Fantest november 2026", in the log of the admin. */
-const logName = (year: number, month: number) => `Fantest ${monthTitle(year, month)}`
+/** "Fankwis november 2026", in the log of the admin. */
+const logName = (year: number, month: number) => `Fankwis ${monthTitle(year, month)}`
 
 /** Makes an empty draft with ten questions for a month that is not over and has no quiz. */
 export async function createQuiz(

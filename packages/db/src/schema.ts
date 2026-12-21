@@ -1912,7 +1912,7 @@ export type NewMatch = typeof matches.$inferInsert
 export const predictionMaxGoals = 9
 
 /**
- * The predictions of supporters for the game Prognose (issue 1447): the half-time and the
+ * The predictions of supporters for the game Foarsizzing (issue 1447): the half-time and the
  * full-time score of one match, as the goals of the home and the away club. The home club is
  * the club that plays at home in the match, so the columns follow the order on the line, not
  * sc Heerenveen. The full-time score is the score after 90 minutes plus stoppage time. A
@@ -2014,12 +2014,12 @@ export const fantasyPlayerLines = mysqlTable('fantasy_player_lines', {
 })
 
 /**
- * The reminders by e-mail that were sent for the game Prognose (issue 1461): one row for each
- * supporter and match, so a second run or a restart sends nothing twice, also when the kick-off
- * moves. The row is made just before the mail goes out and removed again when the mail fails,
- * so a mail that did not go out does not count as sent. It goes with the supporter and with
- * the match, and the step removes the rows of matches older than 30 days. It holds no address
- * and no name. Times are UTC.
+ * The reminders by e-mail that were sent for the game Foarsizzing (issue 1461): one row for
+ * each supporter and match, so a second run or a restart sends nothing twice, also when the
+ * kick-off moves. The row is made just before the mail goes out and removed again when the mail
+ * fails, so a mail that did not go out does not count as sent. It goes with the supporter and
+ * with the match, and the step removes the rows of matches older than 30 days. It holds no
+ * address and no name. Times are UTC.
  */
 export const supporterReminders = mysqlTable(
   'supporter_reminders',
@@ -2050,7 +2050,7 @@ export const storyStatuses = ['waiting', 'approved', 'rejected'] as const
 export type StoryStatus = (typeof storyStatuses)[number]
 
 /**
- * The stories of fans at a match or a player (Van de tribune, #2230, #2233): at most one for
+ * The stories of fans at a match or a player (Fan ’e tribune, #2230, #2233): at most one for
  * each supporter and match, and one for each supporter and person, plain text of one paragraph.
  * A story is about exactly one of the two. Only the supporter writes the text; the editors
  * approve or refuse it (#2231), and a change makes it wait again. `submitted_at` is when the
@@ -3809,7 +3809,7 @@ export const oldSeasonRatings = mysqlTable(
 
 export type OldSeasonRating = typeof oldSeasonRatings.$inferSelect
 
-/** Where a quiz of the Fantest comes from: the archive of the old fansite or the editors. */
+/** Where a quiz of the Fankwis comes from: the archive of the old fansite or the editors. */
 export const quizSources = ['oude-fansite', 'redactie'] as const
 
 export type QuizSource = (typeof quizSources)[number]
@@ -3823,7 +3823,7 @@ export type QuizStatus = (typeof quizStatuses)[number]
 export const quizLimits = { answer: 200, closingText: 2000, intro: 2000, question: 500 }
 
 /**
- * A quiz of the Fantest (issue 1480): one month with its questions. The archive of the old
+ * A quiz of the Fankwis (issue 1480): one month with its questions. The archive of the old
  * fansite fills it with `oude-fansite` quizzes; the editors write a monthly quiz with
  * `redactie` in the admin (issue 1481), with an introduction and a closing text in plain text.
  * `participants` is how many took part, with their average score over the questions in tenths

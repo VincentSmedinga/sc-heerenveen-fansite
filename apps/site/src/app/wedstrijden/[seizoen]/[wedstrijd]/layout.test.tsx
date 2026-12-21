@@ -117,7 +117,7 @@ const expectInOrder = (html: string, parts: readonly string[]) => {
 }
 
 const fansName = 'Van de fans'
-const sideName = 'Stand, vorm en prognose'
+const sideName = 'Stand, vorm en Foarsizzing'
 
 const prediction = { crowd: { count: 48 }, formOpen: false, reveal: true }
 const ratings = { players: [], supporters: 31 }
@@ -279,13 +279,13 @@ describe('the order of the page of a match', () => {
 })
 
 describe('the cards of the fans on the page of a match', () => {
-  it('are one section "Van de fans" with Uitblinker, Prognose and Fjouwer in three columns of equal height', async () => {
+  it('are one section "Van de fans" with Útblinker, Foarsizzing and Fjouwer in three columns of equal height', async () => {
     const html = await report()
     const section = sectionOf(html, fansName)
 
     expect(headings(section)).toEqual([
-      expect.stringContaining('Uitblinker'),
-      expect.stringContaining('Prognose'),
+      expect.stringContaining('Útblinker'),
+      expect.stringContaining('Foarsizzing'),
       expect.stringContaining('Fjouwer'),
     ])
     expect(section).toContain('hf-card-columns hf-card-columns-three hf-card-columns-equal')
@@ -301,7 +301,7 @@ describe('the cards of the fans on the page of a match', () => {
 
     const section = sectionOf(await report(), fansName)
 
-    expect(headings(section)).toEqual([expect.stringContaining('Uitblinker'), expect.stringContaining('Prognose')])
+    expect(headings(section)).toEqual([expect.stringContaining('Útblinker'), expect.stringContaining('Foarsizzing')])
     expect(section).toContain('hf-card-columns')
     expect(section).not.toContain('hf-card-columns-three')
     expect(section).not.toContain('hf-card-columns-equal')
@@ -430,7 +430,7 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
 })
 
 describe('the narrow column of the Voorbeschouwing', () => {
-  it('is one section with Stand, Vorm, Onze schutters and Prognose, before Onderling, Nieuws and the credit', async () => {
+  it('is one section with Stand, Vorm, Onze schutters and Foarsizzing, before Onderling, Nieuws and the credit', async () => {
     const html = await preview()
     const section = sectionOf(html, sideName)
 
@@ -440,7 +440,7 @@ describe('the narrow column of the Voorbeschouwing', () => {
       'Stand',
       'Vorm',
       expect.stringContaining('Onze schutters'),
-      expect.stringContaining('Prognose'),
+      expect.stringContaining('Foarsizzing'),
     ])
     expect(section).not.toContain('hf-sources-disclosure')
     expectInOrder(html, [
@@ -457,7 +457,7 @@ describe('the narrow column of the Voorbeschouwing', () => {
     vi.mocked(getPreviewMatch).mockResolvedValue(scheduled({ competition: 'KNVB Beker' }))
     vi.mocked(getClubPage).mockResolvedValue({ matches: [] } as never)
 
-    expect(headings(sectionOf(await preview(), sideName))).toEqual(['Vorm', expect.stringContaining('Prognose')])
+    expect(headings(sectionOf(await preview(), sideName))).toEqual(['Vorm', expect.stringContaining('Foarsizzing')])
   })
 
   it('has no section and no area for it without cards for the narrow column', async () => {

@@ -10,7 +10,7 @@ import { monthSlug, quizMinimum, type QuizView } from './fantest'
 import { currentMonth } from './fantest-entry'
 import { mayTakePartCondition } from './take-part'
 
-// The months of the Fantest that a visitor can read and play: the archive of the old fansite
+// The months of the Fankwis that a visitor can read and play: the archive of the old fansite
 // (issue 1480) and the quizzes of the editors of a month that is over (issue 1484). A quiz of
 // the editors of the running month or of a later one is never read here, so its right answers
 // can't reach a visitor. The figures of a month are sums and never name a person.

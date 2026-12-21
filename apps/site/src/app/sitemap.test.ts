@@ -29,10 +29,10 @@ vi.mock('../player-page', () => ({ getPlayerSlugs, playerAddress: (slug: string)
 // the sitemap.
 const notInSitemap: string[] = [
   // The form of a fan's story at a match (#2230): personal and never indexed.
-  '/fans/tribune/wedstrijden/[seizoen]/[wedstrijd]',
+  '/fans/fan-e-tribune/wedstrijden/[seizoen]/[wedstrijd]',
   // The stories of fans at a match (#2232): never indexed.
   // The form of a fan's story at a player and the stories at a player (#2233): as above.
-  '/fans/tribune/spelers/[speler]',
+  '/fans/fan-e-tribune/spelers/[speler]',
   '/spelers/[seizoen]/tribune',
   '/wedstrijden/[seizoen]/[wedstrijd]/tribune',
   '/beheer',
@@ -117,13 +117,13 @@ const notInSitemap: string[] = [
   '/fans/fjouwer',
   '/fans/fjouwer/eerdere-wedstrijden',
   '/fans/fjouwer/stand',
-  '/fans/prognose',
-  '/fans/prognose/je-voorspellingen',
-  '/fans/prognose/stand',
-  '/fans/uitblinker',
-  '/fans/uitblinker/van-het-jaar',
-  // One page for every month of the Fantest: the sitemap lists them from the database.
-  '/fans/fantest/[maand]',
+  '/fans/foarsizzing',
+  '/fans/foarsizzing/je-voorspellingen',
+  '/fans/foarsizzing/stand',
+  '/fans/utblinker',
+  '/fans/utblinker/van-het-jaar',
+  // One page for every month of the Fankwis: the sitemap lists them from the database.
+  '/fans/fankwis/[maand]',
   // A page of results has no use in a search engine, and says noindex.
   '/nieuws/zoeken',
   // The same for the search for a player.
@@ -204,14 +204,14 @@ describe('sitemap', () => {
 
     const urls = (await sitemap()).map(({ url }) => url)
 
-    for (const game of ['prognose', 'uitblinker', 'fjouwer', 'tribune']) {
+    for (const game of ['foarsizzing', 'utblinker', 'fjouwer', 'fan-e-tribune']) {
       expect(urls).toContain(`https://sc.heerenveen.org/fans/${game}/spelregels`)
     }
 
     expect(urls).not.toContain('https://sc.heerenveen.org/fans/spelregels')
   })
 
-  it('lists the archive of the Fantest and each of its months', async () => {
+  it('lists the archive of the Fankwis and each of its months', async () => {
     vi.stubEnv('SITE_ENV', 'production')
     loadArchive.mockResolvedValue([
       { month: 5, year: 2003 },
@@ -220,20 +220,20 @@ describe('sitemap', () => {
 
     const urls = (await sitemap()).map(({ url }) => url)
 
-    expect(urls).toContain('https://sc.heerenveen.org/fans/fantest')
+    expect(urls).toContain('https://sc.heerenveen.org/fans/fankwis')
     expect(urls.slice(-2)).toEqual([
-      'https://sc.heerenveen.org/fans/fantest/2003-05',
-      'https://sc.heerenveen.org/fans/fantest/2001-12',
+      'https://sc.heerenveen.org/fans/fankwis/2003-05',
+      'https://sc.heerenveen.org/fans/fankwis/2001-12',
     ])
   })
 
-  it('still lists the pages, and says why in the log, when the database cannot give the Fantest', async () => {
+  it('still lists the pages, and says why in the log, when the database cannot give the Fankwis', async () => {
     vi.stubEnv('SITE_ENV', 'production')
     loadArchive.mockRejectedValue(new Error('no database'))
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     expect(await sitemap()).toEqual(pages.map(({ path }) => ({ url: `https://sc.heerenveen.org${path}` })))
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the Fantest for the sitemap'))
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the Fankwis for the sitemap'))
   })
 
   it('has no address with a query, such as `/nieuws?pagina=2`', async () => {

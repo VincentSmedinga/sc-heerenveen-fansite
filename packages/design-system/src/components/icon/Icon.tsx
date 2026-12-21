@@ -118,7 +118,7 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
       <path d="M11.5 11V7" />
     </>
   ),
-  // A crystal ball on its foot, with a highlight: the game Prognose.
+  // A crystal ball on its foot, with a highlight: the game Foarsizzing.
   'crystal-ball': (
     <>
       <circle cx="8" cy="6.5" r="4.5" />

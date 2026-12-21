@@ -5,7 +5,7 @@ import { listStories } from '#src/fans/stories'
 
 import type { TribuneCardData } from './game-card-data'
 
-// The card of Van de tribune on the page Fans for a supporter who is logged in (#2275). It is
+// The card of Fan ’e tribune on the page Fans for a supporter who is logged in (#2275). It is
 // no game, so it has no tag and no points: it says how many stories the supporter has on the
 // site and how many wait for the editors, with the way to write one and to "Je verhalen".
 
@@ -31,7 +31,7 @@ export async function readTribuneCard(
           ? { appearance: 'soft', href: tribunePath, label: 'Schrijf een verhaal', type: 'button' }
           : { ...own, type: 'link' },
       game: 'tribune',
-      heading: 'Van de tribune',
+      heading: 'Fan ’e tribune',
       lines: storyLines(stories),
       ...(supporter.disabledAt === null ? { more: own } : {}),
     }

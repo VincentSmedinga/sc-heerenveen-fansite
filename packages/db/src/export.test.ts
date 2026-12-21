@@ -118,7 +118,7 @@ describe('exportPlan', () => {
     ).toEqual([])
   })
 
-  it('empties the table with the answers of supporters to the Fantest (issue 1482)', () => {
+  it('empties the table with the answers of supporters to the Fankwis (issue 1482)', () => {
     expect(exportPlan['quiz_entries']).toBe('structure')
   })
 

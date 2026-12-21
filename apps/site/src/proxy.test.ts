@@ -101,7 +101,7 @@ describe('proxy', () => {
     },
   )
 
-  it.each(['/fans', '/fans/', '/fans/aanmelden', '/fans/fantest', '/fans/fantest/2003-05'])(
+  it.each(['/fans', '/fans/', '/fans/aanmelden', '/fans/fankwis', '/fans/fankwis/2003-05'])(
     'keeps %s out of every cache and sends a referrer only to our own pages, and leaves it open to search engines',
     (path) => {
       vi.stubEnv('SITE_ENV', 'production')
@@ -118,8 +118,8 @@ describe('proxy', () => {
     '/fans/mijn-account',
     '/fans/mijn-account/schermnaam',
     '/fans/mijn-account/e-mailadres/verstuurd',
-    '/fans/prognose',
-    '/fans/uitblinker',
+    '/fans/foarsizzing',
+    '/fans/utblinker',
   ])('keeps %s out of search engines on production too', (path) => {
     vi.stubEnv('SITE_ENV', 'production')
     const { headers } = proxy(path)

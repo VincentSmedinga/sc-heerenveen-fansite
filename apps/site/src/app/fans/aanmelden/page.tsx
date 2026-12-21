@@ -38,8 +38,8 @@ export default async function SignUpPage({
       <Page.Cell area="head">
         <Heading level={1}>Account maken</Heading>
         <Text appearance="intro">
-          Met een account bij de Fansite doe je mee aan de Prognose, de Uitblinker, Fjouwer en de Fantest. Je hebt geen
-          wachtwoord nodig.
+          Met een account bij de Fansite doe je mee aan de Foarsizzing, de Útblinker, Fjouwer en de Fankwis. Je hebt
+          geen wachtwoord nodig.
         </Text>
       </Page.Cell>
       <Page.Cell area="main">

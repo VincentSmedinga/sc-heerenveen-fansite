@@ -18,7 +18,7 @@ describe('Winner', () => {
   })
 
   it('has the average as text, with "gemiddeld cijfer" for a screen reader', () => {
-    const { container } = render(<Winner average="7,8" label="Uitblinker" name="Testspeler A" />)
+    const { container } = render(<Winner average="7,8" label="Útblinker" name="Testspeler A" />)
     const star = container.querySelector('.hf-winner-star')
 
     expect(star?.textContent).toBe('Gemiddeld cijfer 7,8')
@@ -26,23 +26,23 @@ describe('Winner', () => {
   })
 
   it('draws the star with CSS, so it holds no image and nothing that a screen reader would skip', () => {
-    const { container } = render(<Winner average="7,8" label="Uitblinker" name="Testspeler A" />)
+    const { container } = render(<Winner average="7,8" label="Útblinker" name="Testspeler A" />)
 
     expect(container.querySelector('img, svg')).toBeNull()
     expect(screen.queryByRole('img')).toBeNull()
   })
 
   it('leaves the line out when there is none or it is empty', () => {
-    const { container, rerender } = render(<Winner average="7,8" label="Uitblinker" name="Testspeler A" />)
+    const { container, rerender } = render(<Winner average="7,8" label="Útblinker" name="Testspeler A" />)
 
     expect(container.querySelector('.hf-winner-line')).toBeNull()
-    rerender(<Winner average="7,8" label="Uitblinker" line="" name="Testspeler A" />)
+    rerender(<Winner average="7,8" label="Útblinker" line="" name="Testspeler A" />)
     expect(container.querySelector('.hf-winner-line')).toBeNull()
   })
 
   it('passes other props to the outer element', () => {
     const { container } = render(
-      <Winner average="7,8" className="extra" data-extra="1" label="Uitblinker" name="Testspeler A" />,
+      <Winner average="7,8" className="extra" data-extra="1" label="Útblinker" name="Testspeler A" />,
     )
     const outer = container.firstElementChild as HTMLElement
 

@@ -11,10 +11,10 @@ import { Text } from '../text/Text'
 
 /** The way to the page of the game: a button for what is still to be done, or a link. */
 export type GameStatusAction = {
-  /** `soft` for a quieter button, such as the one on the card of Van de tribune. */
+  /** `soft` for a quieter button, such as the one on the card of Fan ’e tribune. */
   appearance?: 'primary' | 'soft'
   href: string
-  /** What the button or link says, clear on its own: "Voorspellen", "Naar de Prognose". */
+  /** What the button or link says, clear on its own: "Voorspellen", "Naar de Foarsizzing". */
   label: string
   type: 'button' | 'link'
 }

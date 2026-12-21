@@ -81,7 +81,7 @@ describe('the games that are open', () => {
     ])
   })
 
-  it('closes the Fantest of December as the new year begins', async () => {
+  it('closes the Fankwis of December as the new year begins', async () => {
     const [fantest] = await loadOpenGames(new Date('2026-12-15T11:00:00Z'), ['fantest'])
 
     expect(fantest?.closesAt).toEqual(new Date('2026-12-31T23:00:00Z'))
@@ -93,7 +93,7 @@ describe('the games that are open', () => {
     expect(loadMonthQuiz).not.toHaveBeenCalled()
   })
 
-  it('has no Prognose without a match, or with a kick-off that is not known or has been', async () => {
+  it('has no Foarsizzing without a match, or with a kick-off that is not known or has been', async () => {
     for (const next of [
       undefined,
       { ...match, kickoffAt: null },
@@ -118,13 +118,13 @@ describe('the games that are open', () => {
     expect(await names()).not.toContain('fjouwer')
   })
 
-  it.each(['closed', 'waiting', 'none'] as const)('has no Uitblinker while the window is %s', async (state) => {
+  it.each(['closed', 'waiting', 'none'] as const)('has no Útblinker while the window is %s', async (state) => {
     vi.mocked(findRatingWindow).mockResolvedValue(state === 'none' ? { state } : { ...openWindow, state })
 
     expect(await names()).not.toContain('uitblinker')
   })
 
-  it('has no Fantest without a quiz of this month', async () => {
+  it('has no Fankwis without a quiz of this month', async () => {
     vi.mocked(loadMonthQuiz).mockResolvedValue(undefined)
 
     expect(await names()).not.toContain('fantest')

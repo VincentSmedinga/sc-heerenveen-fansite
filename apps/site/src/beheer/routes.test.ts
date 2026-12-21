@@ -54,16 +54,16 @@ const open = [
   'app/beheer/inloggen/verstuurd/page.tsx',
   'app/contact/actions.ts',
   'app/fans/aanmelden/actions.ts',
-  'app/fans/fantest/[maand]/actions.ts',
-  'app/fans/fantest/actions.ts',
+  'app/fans/fan-e-tribune/spelers/[speler]/actions.ts',
+  'app/fans/fan-e-tribune/wedstrijden/[seizoen]/[wedstrijd]/actions.ts',
+  'app/fans/fankwis/[maand]/actions.ts',
+  'app/fans/fankwis/actions.ts',
   'app/fans/fjouwer/actions.ts',
+  'app/fans/foarsizzing/actions.ts',
   'app/fans/herinnering/uitzetten/actions.ts',
   'app/fans/inloggen/actions.ts',
   'app/fans/mijn-account/actions.ts',
-  'app/fans/prognose/actions.ts',
-  'app/fans/tribune/spelers/[speler]/actions.ts',
-  'app/fans/tribune/wedstrijden/[seizoen]/[wedstrijd]/actions.ts',
-  'app/fans/uitblinker/actions.ts',
+  'app/fans/utblinker/actions.ts',
 ]
 
 /** Every file under a folder, as paths relative to src with forward slashes. */
@@ -141,16 +141,16 @@ describe('the admin', () => {
     expect(open.filter((file) => !file.startsWith('app/beheer/inloggen/'))).toEqual([
       'app/contact/actions.ts',
       'app/fans/aanmelden/actions.ts',
-      'app/fans/fantest/[maand]/actions.ts',
-      'app/fans/fantest/actions.ts',
+      'app/fans/fan-e-tribune/spelers/[speler]/actions.ts',
+      'app/fans/fan-e-tribune/wedstrijden/[seizoen]/[wedstrijd]/actions.ts',
+      'app/fans/fankwis/[maand]/actions.ts',
+      'app/fans/fankwis/actions.ts',
       'app/fans/fjouwer/actions.ts',
+      'app/fans/foarsizzing/actions.ts',
       'app/fans/herinnering/uitzetten/actions.ts',
       'app/fans/inloggen/actions.ts',
       'app/fans/mijn-account/actions.ts',
-      'app/fans/prognose/actions.ts',
-      'app/fans/tribune/spelers/[speler]/actions.ts',
-      'app/fans/tribune/wedstrijden/[seizoen]/[wedstrijd]/actions.ts',
-      'app/fans/uitblinker/actions.ts',
+      'app/fans/utblinker/actions.ts',
     ])
   })
 
@@ -164,10 +164,10 @@ describe('the admin', () => {
     }
   })
 
-  it('lets an author in only at his articles, the Fantest and his account, and only the owner to the accounts', () => {
+  it('lets an author in only at his articles, the Fankwis and his account, and only the owner to the accounts', () => {
     // Issue 1156: every other page, route and action asks for the owner or an editor. The
     // articles check on top that an author reaches, publishes and withdraws only his own (see
-    // artikelen/actions.ts); the tests of those files show it. The Fantest is for every role
+    // artikelen/actions.ts); the tests of those files show it. The Fankwis is for every role
     // (issue 1481).
     const forEveryRole = [
       'app/beheer/actions.ts',

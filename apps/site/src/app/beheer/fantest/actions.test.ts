@@ -103,7 +103,7 @@ const save = (id: number, entries: Record<string, string>) =>
   )
 const firstId = async () => (await database.db.select().from(quizzes))[0]?.id ?? 0
 
-describe('the actions of the Fantest', () => {
+describe('the actions of the Fankwis', () => {
   it.each(adminRoles)('let the role %s make and write a quiz', async (role) => {
     await logInAs(role)
 

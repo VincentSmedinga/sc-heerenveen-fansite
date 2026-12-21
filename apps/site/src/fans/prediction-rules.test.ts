@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { examplePoints, exampleResult } from './prediction-rules'
 
-describe('the example of the rules of the Prognose', () => {
+describe('the example of the rules of the Foarsizzing', () => {
   it('has the match of the issue: 1–0 at half-time and 2–1 at the end', () => {
     expect(exampleResult).toEqual({ fullTime: { away: 1, home: 2 }, halfTime: { away: 0, home: 1 } })
   })

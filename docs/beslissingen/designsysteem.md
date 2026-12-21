@@ -3976,6 +3976,7 @@
   De tokens zijn alleen voor het shirt en de schoen.
 - **Later:** zie _De bal van de kolomkoppen is de enige voetbal op de site_ (29 november 2026): de bal staat in een eigen component, `Football`, dat ook `MatchEventIcon` en `Icon` gebruiken.
 - **Later:** zie _Eén onderdeel `MatchIcon` tekent de pictogrammen van wedstrijden en tabellen_ (29 november 2026): `TableColumnIcon` is nu `MatchIcon`, de pijlen zijn 1,8 dik en de kaarten houden hun kleur in geforceerde kleuren.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Links in de inhoud zijn onderstreept in rust en worden onder de muis altijd dikker
 
@@ -4352,6 +4353,7 @@
   Het watermerk is 60 procent van de breedte, heeft de kleur van het spel in plaats van een tint van het vlak, en de Fantest heeft een nieuwe tekening.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart "Wat komt er" bestaat niet meer.
   Hij stond er alleen zolang geen spel aan stond.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De code uit de mail is één veld dat als zes vakjes is getekend
 
@@ -4443,6 +4445,7 @@
   Beide onderdelen werken in een gewoon formulier en op een gewone pagina zonder JavaScript, zodat het formulier (#1470) en de wedstrijdpagina (#1467) ze alleen hoeven te gebruiken.
 - **Alternatieven:** een keuzelijst per speler; een schuifbalk; de zegel als plaatje (dan staat het gemiddelde niet als tekst); de knoppen in twee rijen volgens het scherm in plaats van de kaart.
 - **Later:** "Fout:" is zichtbaar voor iedereen (19 december 2026, _Een fout heeft het zichtbare woord "Fout:" als tweede teken_).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De link onderaan een kaart is `CardLink`, en een controle laat een kale kaartlink niet terugkomen
 
@@ -4506,6 +4509,7 @@
 - **Alternatieven:** alle vragen in één lange lijst met één `RadioGroup` per vraag (geen eigen kaart en geen eigen nummer); de `RatingScale` hergebruiken (die is voor een cijfer); de vraag als echte kop (`h3`) in de legenda.
 - **Let op:** de nieuwe rol staat ook in de tabel van de tokens (`src/docs/tokens.ts`) met de contrastparen.
 - **Later:** "Fout:" is zichtbaar voor iedereen (19 december 2026, _Een fout heeft het zichtbare woord "Fout:" als tweede teken_).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De rijkop van een DataTable stort niet meer in tot één letter
 
@@ -4846,6 +4850,7 @@
 - **Waarom:** het watermerk van de Uitblinker is een ster, dus teken en achtergrond horen zo bij elkaar.
   De projecteigenaar koos na voorbeelden voor de ster met facetten.
 - **Alternatieven:** een rond zegel met punten in twee kleuren, eerst blauw met wit en rood, daarna blauw (gebouwd en vervangen); zilver en goud; een ster met een kleinere ster of een rondje erin.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Elk spel van Fans heeft een eigen zachte kleur
 
@@ -4855,6 +4860,7 @@
 - **Waarom:** een spel is zo in één oogopslag te herkennen.
   Rood is een clubkleur.
 - **Alternatieven:** alle spellen zacht blauw laten; oranje voor de Prognose (lijkt te veel op goud en op de tag "Nog te doen"); gewoon goud voor de Fantest (gelijk aan het warme vlak).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Een kaart van een spel is wit, met het watermerk en de kop in de kleur van het spel
 
@@ -4876,6 +4882,7 @@
 - **Alternatieven:** gekleurde vlakken; witte kaarten met een watermerk in de stap 100 (meer kleur in het watermerk); alleen de eerste kop kleuren (een kaart met tussenkoppen heeft dan twee kleuren koppen); `Card` bij `game` elk ander vlak laten negeren (dan kan geen kaart van een spel opvallen); ook de kaart van het beste seizoen wit (dan markeert alleen het label haar).
 - **Later:** zie _Op papier staat geen tekening op de achtergrond van een kaart van een spel_ (14 december 2026, #2127).
 - **Later:** zie _Van de tribune heeft een eigen spelkleur, blauwgroen_ (21 december 2026, #2275): `game` kent ook `tribune`.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Van de tribune heeft een eigen spelkleur, blauwgroen
 
@@ -4892,6 +4899,7 @@
 - **Waarom:** Van de tribune is geen spel, maar een eigen plek in het hoofdstuk Fans, en de kleur laat dat zien in de balk, op de kaarten en in de watermerken.
   Een eigen token houdt het contrast per kleur te controleren.
 - **Alternatieven:** een bestaande spelkleur hergebruiken (dan lijkt Tribune een vijfde spel van dezelfde familie, of de kaart valt weg tegen een ander spel); de kleur alleen in de site zetten (dan controleert geen test het contrast).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Een rij van vier staat breder op het veld
 
@@ -6750,6 +6758,7 @@
   Dit is de regel van #1791 tot en met #1793: eerst afbreken, dan onder elkaar, en niets verbergen.
 - **Alternatieven:** de waarde naast de term laten en in elk woord afbreken (een adres staat dan met een paar letters per regel).
   De lijst op een smalle kaart altijd onder elkaar zetten (dan verandert ook de gewone tekst op een telefoon).
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Onder een doelpuntenmaker staat een strafschop als "str.", en de wedstrijden vouwen mee met de plek
 

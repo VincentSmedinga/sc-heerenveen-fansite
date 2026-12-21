@@ -1251,6 +1251,7 @@
 - **Waarom:** het is geen spelgegeven maar een feit uit het verslag, en de bezoeker heeft er ook zonder spel iets aan.
 - **Alternatieven:** de ruststand pas tonen als de Prognose aan staat.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): het onderdeel Prognose kan niet meer uit staan; de ruststand blijft een gewoon wedstrijdfeit.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De ruststand heeft drie bronnen in vaste volgorde
 
@@ -1286,6 +1287,7 @@
   De naamloze cijfers zijn wel nuttig om een pagina na te kijken.
 - **Alternatieven:** de adressen vervangen door verzonnen adressen en de schermnamen houden, zoals bij de beheerders (een schermnaam is van een echte persoon en vaak herkenbaar); ook de tabellen van de spellen leeg laten (dan is op de kopie niets van Fans te controleren).
 - **Later:** zie _Wat een supporter op de Fantest verstuurt, staat in `quiz_entries`_ (25 november 2026): die tabel komt zonder rijen mee.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## Een test houdt verwijzingen naar supporters uit de kopie
 
@@ -1335,6 +1337,7 @@
   Eén functie voorkomt dat de pagina, het formulier van de Uitblinker (#1470) en de spellen verschillende getallen geven.
 - **Alternatieven:** de minuten opslaan (raakt achterop bij een gecorrigeerd verslag); de berekening per onderdeel herhalen.
 - **Later:** zie _Per seizoen toont de minuten van een speler, als elke wedstrijd een opstelling heeft_ in `site.md` (26 november 2026): de kaart Per seizoen rekent met `minutesPlayed` ook over een verslag dat niet af is.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De linie van een speler voor Fjouwer staat vast per seizoen, in `fantasy_player_lines`
 
@@ -1446,6 +1449,7 @@
 - **Waarom:** de tien antwoorden worden altijd samen geschreven en gelezen, dus een rij per antwoord voegt niets toe.
   Het issue vraagt dat de kopie de antwoorden leegt.
 - **Alternatieven:** een rij per antwoord (tien keer zoveel rijen voor dezelfde cijfers); de rij meenemen in de kopie zonder `supporter_id`, zoals bij de andere spellen.
+- **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
 ## De importer onthoudt per naam, club en seizoen wanneer hij een tegenstander zocht
 

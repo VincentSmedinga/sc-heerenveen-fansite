@@ -124,12 +124,12 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
-describe('the card of the Prognose', () => {
+describe('the card of the Foarsizzing', () => {
   it('asks a supporter who has not predicted for a prediction, with the match and when it closes', async () => {
     const card = await readPrognoseCard(supporter, now)
 
     expect(card).toMatchObject({
-      action: { href: '/fans/prognose', label: 'Voorspel', type: 'button' },
+      action: { href: '/fans/foarsizzing', label: 'Voorspel', type: 'button' },
       game: 'prognose',
       lines: [],
       note: 'Kan tot zaterdag 16:45.',
@@ -186,7 +186,7 @@ describe('the card of the Prognose', () => {
     const card = await readPrognoseCard(supporter, now)
 
     expect(card).toMatchObject({
-      action: { label: 'Naar de Prognose', type: 'link' },
+      action: { label: 'Naar Foarsizzing', type: 'link' },
       lines: ['Er is nu geen wedstrijd die je kunt voorspellen.'],
       tag: { text: 'Gesloten', tone: 'closed' },
     })
@@ -284,13 +284,13 @@ describe('the card of Fjouwer', () => {
   })
 })
 
-describe('the card of the Fantest', () => {
+describe('the card of the Fankwis', () => {
   it('has a button for a supporter who has not taken part, and says what the quiz is', async () => {
     const card = await readFantestCard(supporter, now)
 
     expect(card).toMatchObject({
-      action: { href: '/fans/fantest', label: 'Doe de Fantest', type: 'button' },
-      lines: ['De Fantest van november: 10 vragen.'],
+      action: { href: '/fans/fankwis', label: 'Doe de Fankwis', type: 'button' },
+      lines: ['De Fankwis van november: 10 vragen.'],
       tag: { text: 'Nog te doen', tone: 'todo' },
     })
     expect(card).not.toHaveProperty('lastRound')
@@ -301,8 +301,8 @@ describe('the card of the Fantest', () => {
 
     const card = await readFantestCard(supporter, now)
 
-    expect(card?.lines).toEqual(['De Fantest van november: 10 vragen.', 'Je score deze maand: 7 van 10.'])
-    expect(card?.action).toMatchObject({ label: 'Naar de Fantest', type: 'link' })
+    expect(card?.lines).toEqual(['De Fankwis van november: 10 vragen.', 'Je score deze maand: 7 van 10.'])
+    expect(card?.action).toMatchObject({ label: 'Naar Fankwis', type: 'link' })
     expect(card?.tag).toEqual({ text: 'Klaar', tone: 'neutral' })
   })
 
@@ -312,8 +312,8 @@ describe('the card of the Fantest', () => {
     const card = await readFantestCard(supporter, now)
 
     expect(card).toMatchObject({
-      action: { href: '/fans/fantest', label: 'Naar de Fantest' },
-      lines: ['Er is nu geen Fantest. De quizzen van toen kun je naspelen.'],
+      action: { href: '/fans/fankwis', label: 'Naar Fankwis' },
+      lines: ['Er is nu geen Fankwis. De quizzen van toen kun je naspelen.'],
       tag: { text: 'Gesloten' },
     })
   })
@@ -328,7 +328,7 @@ describe('the card of the Fantest', () => {
 
 describe('a game that can not be read', () => {
   it.each([
-    ['Prognose', readPrognoseCard],
+    ['Foarsizzing', readPrognoseCard],
     ['Fjouwer', readFjouwerCard],
   ])('leaves out the card of %s and logs', async (game, read) => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
@@ -339,12 +339,12 @@ describe('a game that can not be read', () => {
     expect(log).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(game))
   })
 
-  it('leaves out the card of the Fantest and logs', async () => {
+  it('leaves out the card of the Fankwis and logs', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     mocks.loadMonthQuiz.mockRejectedValue(new Error('Failed query'))
 
     expect(await readFantestCard(supporter, now)).toBeUndefined()
-    expect(log).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Fantest'))
+    expect(log).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Fankwis'))
   })
 })

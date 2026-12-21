@@ -29,7 +29,7 @@ import {
 
 export { fjouwerPath, matchField, playerField } from './fjouwer-form'
 
-/** The match of the card: the same shape as the match of Prognose. */
+/** The match of the card: the same shape as the match of Foarsizzing. */
 export type FjouwerMatch = PredictionMatch
 
 const matchColumns = {

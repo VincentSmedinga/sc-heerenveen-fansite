@@ -65,7 +65,7 @@ describe('the tables that refer to a supporter', () => {
 })
 
 describe('the places of the games', () => {
-  it('are there for every game, and not for Van de tribune, which is in the bar but is no game', () => {
+  it('are there for every game, and not for Fan ’e tribune, which is in the bar but is no game', () => {
     expect(gamePlaces.map(({ part }) => part)).toEqual(
       fansGames.filter(({ part }) => part !== 'tribune').map(({ part }) => part),
     )
@@ -76,17 +76,17 @@ describe('the places of the games', () => {
 
     try {
       expect(await playedGames(database.db, 1)).toEqual([
-        { data: undefined, href: '/fans/prognose', label: 'Prognose' },
-        { data: undefined, href: '/fans/uitblinker', label: 'Uitblinker' },
+        { data: undefined, href: '/fans/foarsizzing', label: 'Foarsizzing' },
+        { data: undefined, href: '/fans/utblinker', label: 'Útblinker' },
         { data: undefined, href: '/fans/fjouwer', label: 'Fjouwer' },
-        { data: undefined, href: '/fans/fantest', label: 'Fantest' },
+        { data: undefined, href: '/fans/fankwis', label: 'Fankwis' },
       ])
     } finally {
       await database.drop()
     }
   })
 
-  it('keep the answers to the Fantest in the table quiz_entries', () => {
+  it('keep the answers to the Fankwis in the table quiz_entries', () => {
     expect(gamePlaces.find(({ part }) => part === 'fantest')?.tables).toEqual(['quiz_entries'])
   })
 

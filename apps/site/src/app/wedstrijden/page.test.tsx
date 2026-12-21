@@ -1604,13 +1604,13 @@ describe('the links to the open games', () => {
     ])
   })
 
-  it('puts the links under the next match in Programma, the Prognose first, and under the last result', async () => {
+  it('puts the links under the next match in Programma, the Foarsizzing first, and under the last result', async () => {
     const html = await render()
 
-    expect(section(html, 'programma')).toContain('href="/fans/prognose"')
-    expect(section(html, 'programma')).not.toContain('href="/fans/uitblinker"')
-    expect(resultCards(html)).toContain('href="/fans/uitblinker"')
-    expect(resultCards(html)).not.toContain('href="/fans/prognose"')
+    expect(section(html, 'programma')).toContain('href="/fans/foarsizzing"')
+    expect(section(html, 'programma')).not.toContain('href="/fans/utblinker"')
+    expect(resultCards(html)).toContain('href="/fans/utblinker"')
+    expect(resultCards(html)).not.toContain('href="/fans/foarsizzing"')
     // Under the line of the next match, and above the one after it.
     expect(html.slice(html.indexOf('Proefstad SV'), html.indexOf('Nepstad Rangers'))).toContain(
       'Wat denk je dat het wordt?',
@@ -1629,7 +1629,7 @@ describe('the links to the open games', () => {
     expect(html).toMatch(
       /<a class="hf-match-link" href="\/wedstrijden\/2026-27\/voorbeschouwing">(?:(?!<\/a>).)*<\/a>/u,
     )
-    expect(html).toContain('</p></div><ul class="hf-game-links" role="list"><li><a href="/fans/prognose">')
+    expect(html).toContain('</p></div><ul class="hf-game-links" role="list"><li><a href="/fans/foarsizzing">')
   })
 
   it('asks for the games that are about a match, and shows nothing without one', async () => {

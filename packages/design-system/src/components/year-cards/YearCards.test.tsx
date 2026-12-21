@@ -15,7 +15,7 @@ const years = [
   },
 ]
 
-const draw = () => render(<YearCards figure={tableColumns.average} label="Maand" name="Fantest" years={years} />)
+const draw = () => render(<YearCards figure={tableColumns.average} label="Maand" name="Fankwis" years={years} />)
 
 describe('YearCards', () => {
   it('gives each year a card named by its heading, in the order given', () => {
@@ -29,7 +29,7 @@ describe('YearCards', () => {
   it('puts a table of months under each heading, with a link for each month and the figure', () => {
     draw()
 
-    const table = screen.getByRole('table', { name: 'Fantest 2004' })
+    const table = screen.getByRole('table', { name: 'Fankwis 2004' })
 
     expect(
       within(table)

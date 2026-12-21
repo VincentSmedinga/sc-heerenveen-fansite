@@ -59,8 +59,8 @@ test.describe('without JavaScript', () => {
     const remove = await addRatingMatch(address)
 
     try {
-      await page.goto('/fans/uitblinker')
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Uitblinker')
+      await page.goto('/fans/utblinker')
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Útblinker')
       await expect(page.getByRole('heading', { level: 2, name: 'Geef je cijfers' })).toBeVisible()
       await expect(page.getByText('Cijferploeg')).toBeVisible()
       await expect(page.getByText('te gaan')).toHaveCount(0)
@@ -124,7 +124,7 @@ test('also rates the head coach of the match, who is the last group and a row af
   const remove = await addRatingMatch(address, { coach: true })
 
   try {
-    await page.goto('/fans/uitblinker')
+    await page.goto('/fans/utblinker')
     await expect(page.getByText('Nog 4 van 4 te gaan')).toBeVisible()
     await expect(scale(page, `trainer ${ratingCoach}`).getByText('Trainer', { exact: true })).toBeVisible()
     await give(page, ratingPlayers[0], 6)
@@ -158,7 +158,7 @@ test('shows a visitor the way in and no form', async ({ page }) => {
 
   try {
     await page.context().clearCookies()
-    await page.goto('/fans/uitblinker')
+    await page.goto('/fans/utblinker')
     await expect(page.getByRole('button', { name: 'Stuur me een link' })).toBeVisible()
     await expect(page.getByRole('radio')).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Maak een account' })).toBeVisible()
@@ -173,7 +173,7 @@ test('counts the grades that are left, and puts the focus on the summary after a
   const remove = await addRatingMatch(address)
 
   try {
-    await page.goto('/fans/uitblinker')
+    await page.goto('/fans/utblinker')
     await expect(page.getByText('Nog 3 van 3 te gaan')).toBeVisible()
     await checkPage(page)
     await give(page, ratingPlayers[0], 6)

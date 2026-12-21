@@ -36,7 +36,7 @@ const secondCard = (page: Page) =>
 
 /** Opens the page with the form of the first match to come. */
 async function openForm(page: Page) {
-  await page.goto('/fans/prognose')
+  await page.goto('/fans/foarsizzing')
 }
 
 /** Makes an account with the code from the fake mail server, and stays logged in. */
@@ -74,7 +74,7 @@ test.describe('without JavaScript', () => {
 
     const next = nextCard(page)
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Prognose')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Foarsizzing')
     await expect(next.getByRole('button', { name: 'Voorspelling opslaan' })).toBeVisible()
 
     await field(next, 'Ruststand', 'sc Heerenveen').fill('1')
@@ -124,7 +124,7 @@ test.describe('without JavaScript', () => {
     await next.getByRole('button', { name: 'Stuur me een link' }).click()
 
     // The page came back with the error in the card of the first match.
-    await expect(page).toHaveURL(/\/fans\/prognose$/)
+    await expect(page).toHaveURL(/\/fans\/foarsizzing$/)
     await expect(next.getByRole('region', { name: 'Kijk nog even naar 1 ding' }).getByRole('link')).toHaveText([
       'Vul je e-mailadres in.',
     ])
@@ -133,10 +133,10 @@ test.describe('without JavaScript', () => {
 
     await next.getByLabel('E-mailadres').fill(address)
     await next.getByRole('button', { name: 'Stuur me een link' }).click()
-    await expect(page).toHaveURL(/\/fans\/inloggen\/verstuurd\?ref=.*terug=%2Ffans%2Fprognose/)
+    await expect(page).toHaveURL(/\/fans\/inloggen\/verstuurd\?ref=.*terug=%2Ffans%2Ffoarsizzing/)
     await page.getByLabel('Code uit de mail').fill(await codeTo(address, 2))
     await page.getByRole('button', { name: 'Doorgaan' }).click()
-    await expect(page).toHaveURL(/\/fans\/prognose$/)
+    await expect(page).toHaveURL(/\/fans\/foarsizzing$/)
   })
 
   test('shows an error at the field that is empty, and keeps the other numbers', async ({ page }) => {
@@ -168,7 +168,7 @@ test.describe('without JavaScript', () => {
 })
 
 test('shows a visitor the first match to come only, with the way in', async ({ page }) => {
-  await page.goto('/fans/prognose')
+  await page.goto('/fans/foarsizzing')
 
   // The match that began is closed, above the first one to come: a visitor sees no other.
   await expect(page.getByRole('heading', { level: 2, name: /^(Volgende wedstrijd|Voorspel)/ })).toHaveText([
@@ -186,7 +186,7 @@ test('predicts two matches with the forms of the page, with the focus on the sum
   page,
 }) => {
   await signUp(page)
-  await page.goto('/fans/prognose')
+  await page.goto('/fans/foarsizzing')
 
   // The match that began is closed, without a prediction; the next one is open under it.
   await expect(page.getByText('De wedstrijd is begonnen. Na de rust zie je je eerste punten.')).toBeVisible()

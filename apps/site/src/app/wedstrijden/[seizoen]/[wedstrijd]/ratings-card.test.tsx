@@ -130,7 +130,7 @@ afterEach(() => {
 const coachTable = (html: string) =>
   html.match(/<table[\s\S]*?<\/table>/g)?.find((found) => found.includes('Robin Veldman')) ?? ''
 
-describe('the head coach in the card Uitblinker (issue 1479)', () => {
+describe('the head coach in the card Útblinker (issue 1479)', () => {
   const withCoach = (count: number) => ratings({ coach: { average: 6.4, count, name: 'Robin Veldman' } })
 
   it('is the last row of an old match, after a heavier line, with the same columns and no star', async () => {
@@ -184,12 +184,12 @@ describe('the head coach in the card Uitblinker (issue 1479)', () => {
   })
 })
 
-describe('the card Uitblinker on the page of an old match', () => {
+describe('the card Útblinker on the page of an old match', () => {
   it('shows the star with the average, the name and the count, and the source line', async () => {
     const html = await render()
     const text = plain(html)
 
-    expect(headings(html)).toContain('Uitblinker')
+    expect(headings(html)).toContain('Útblinker')
     expect(text).toContain('Van de fans')
     expect(text).toContain('Uitblinker van de wedstrijd')
     expect(text).toContain('Gemiddelde van 31 cijfers')
@@ -209,7 +209,7 @@ describe('the card Uitblinker on the page of an old match', () => {
     expect(table.indexOf('Tjerk')).toBeLessThan(table.indexOf('Speler 2'))
   })
 
-  it('marks the Uitblinker in words in his row, and only his', async () => {
+  it('marks the Útblinker in words in his row, and only his', async () => {
     const html = await render()
     const table = html.match(/<table[\s\S]*?<\/table>/g)?.find((found) => found.includes('Brandsma')) ?? ''
 
@@ -231,14 +231,14 @@ describe('the card Uitblinker on the page of an old match', () => {
     const html = await render()
 
     expect(html).not.toContain('hf-winner')
-    expect(headings(html)).toContain('Uitblinker')
+    expect(headings(html)).toContain('Útblinker')
     expect(plain(html)).toContain('nog te weinig cijfers')
   })
 
   it('has no card for a match without ratings', async () => {
     vi.mocked(oldMatchRatings).mockResolvedValue(undefined)
 
-    expect(headings(await render())).not.toContain('Uitblinker')
+    expect(headings(await render())).not.toContain('Útblinker')
   })
 
   it('leaves the card out and keeps the page when the reading fails', async () => {
@@ -247,23 +247,23 @@ describe('the card Uitblinker on the page of an old match', () => {
 
     const html = await render()
 
-    expect(headings(html)).not.toContain('Uitblinker')
+    expect(headings(html)).not.toContain('Útblinker')
     expect(headings(html)).toContain('Opstelling')
   })
 
-  it('stands before the card Prognose and the line-ups', async () => {
+  it('stands before the card Foarsizzing and the line-ups', async () => {
     const found = headings(await render())
 
-    expect(found.indexOf('Uitblinker')).toBeGreaterThanOrEqual(0)
-    expect(found.indexOf('Prognose')).toBeLessThan(found.indexOf('Opstelling'))
-    expect(found.indexOf('Uitblinker')).toBeLessThan(found.indexOf('Prognose'))
-    expect(found.filter((heading) => heading === 'Uitblinker')).toHaveLength(1)
+    expect(found.indexOf('Útblinker')).toBeGreaterThanOrEqual(0)
+    expect(found.indexOf('Foarsizzing')).toBeLessThan(found.indexOf('Opstelling'))
+    expect(found.indexOf('Útblinker')).toBeLessThan(found.indexOf('Foarsizzing'))
+    expect(found.filter((heading) => heading === 'Útblinker')).toHaveLength(1)
   })
 
   it('is not on the page of a match of today, which has no old ratings', async () => {
     vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
 
-    expect(headings(await render())).not.toContain('Uitblinker')
+    expect(headings(await render())).not.toContain('Útblinker')
     expect(oldMatchRatings).not.toHaveBeenCalled()
   })
 })
@@ -294,7 +294,7 @@ const openWindow = (matchId: number): RatingWindow => ({
   state: 'open',
 })
 
-describe('the card Uitblinker on the page of a new match', () => {
+describe('the card Útblinker on the page of a new match', () => {
   beforeEach(() => {
     vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
   })
@@ -307,7 +307,7 @@ describe('the card Uitblinker on the page of a new match', () => {
     const html = await render()
     const text = plain(html)
 
-    expect(headings(html)).toContain('Uitblinker')
+    expect(headings(html)).toContain('Útblinker')
     expect(text).toContain('Van de fans')
     expect(text).toContain('Uitblinker van de wedstrijd')
     expect(html).toMatch(/hf-winner-average">7,8</)
@@ -344,7 +344,7 @@ describe('the card Uitblinker on the page of a new match', () => {
     expect(plain(html)).toContain(
       '31 fans gaven al cijfers. De uitslag staat hier vanaf donderdag 26 november om 20:00.',
     )
-    expect(html).toMatch(/<a[^>]*href="\/fans\/uitblinker"[^>]*>Geef je cijfers<\/a>/)
+    expect(html).toMatch(/<a[^>]*href="\/fans\/utblinker"[^>]*>Geef je cijfers<\/a>/)
     expect(html).not.toContain('hf-winner')
     expect(html).not.toContain('Zeldzame Naam')
     expect(html).not.toContain('<table')
@@ -353,18 +353,18 @@ describe('the card Uitblinker on the page of a new match', () => {
   it('has no card while the window is open and nobody rated yet', async () => {
     vi.mocked(findRatingWindow).mockResolvedValue(openWindow(matchId))
 
-    expect(headings(await render())).not.toContain('Uitblinker')
+    expect(headings(await render())).not.toContain('Útblinker')
   })
 
   it('has no card while the window is open for another match, or the report is not finished', async () => {
     vi.mocked(findRatingWindow).mockResolvedValue(openWindow(matchId + 1))
     vi.mocked(loadRunningRatings).mockResolvedValue([player(1, 'Tjerk Brandsma', 8, 31)])
 
-    expect(headings(await render())).not.toContain('Uitblinker')
+    expect(headings(await render())).not.toContain('Útblinker')
   })
 
   it('has no card for a match without ratings', async () => {
-    expect(headings(await render())).not.toContain('Uitblinker')
+    expect(headings(await render())).not.toContain('Útblinker')
   })
 
   it('leaves the card out and keeps the page when the reading fails', async () => {
@@ -373,7 +373,7 @@ describe('the card Uitblinker on the page of a new match', () => {
 
     const html = await render()
 
-    expect(headings(html)).not.toContain('Uitblinker')
+    expect(headings(html)).not.toContain('Útblinker')
     expect(headings(html)).toContain('Opstelling')
   })
 
@@ -382,9 +382,9 @@ describe('the card Uitblinker on the page of a new match', () => {
 
     const found = headings(await render())
 
-    expect(found.indexOf('Uitblinker')).toBeGreaterThanOrEqual(0)
-    expect(found.indexOf('Uitblinker')).toBeLessThan(found.indexOf('Opstelling'))
-    expect(found.filter((heading) => heading === 'Uitblinker')).toHaveLength(1)
+    expect(found.indexOf('Útblinker')).toBeGreaterThanOrEqual(0)
+    expect(found.indexOf('Útblinker')).toBeLessThan(found.indexOf('Opstelling'))
+    expect(found.filter((heading) => heading === 'Útblinker')).toHaveLength(1)
   })
 
   it('has no grade of a person: the card is built from averages and counts only', async () => {

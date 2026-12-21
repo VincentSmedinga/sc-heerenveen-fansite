@@ -53,12 +53,12 @@ describe('StatisticsCard', () => {
     render(
       <StatisticsCard
         figures={[{ figure: '6', label: 'fans voorspelden dit seizoen' }]}
-        heading="In cijfers van Prognose"
+        heading="In cijfers van Foarsizzing"
         id="in-cijfers-prognose"
       />,
     )
 
-    const card = screen.getByRole('region', { name: 'In cijfers van Prognose' })
+    const card = screen.getByRole('region', { name: 'In cijfers van Foarsizzing' })
 
     expect(card.getAttribute('aria-labelledby')).toBe('in-cijfers-prognose')
   })

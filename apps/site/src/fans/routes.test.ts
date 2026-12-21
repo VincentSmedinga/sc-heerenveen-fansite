@@ -45,13 +45,23 @@ const open = [
   'app/fans/aanmelden/bevestigen/page.tsx',
   'app/fans/aanmelden/page.tsx',
   'app/fans/aanmelden/verstuurd/page.tsx',
-  // The archive of the Fantest is the same for everybody and keeps nothing of a visitor, so
-  // its pages and its action need no session (issue 1480). The page of the Fantest is public
+  // The page of Fan ’e tribune: a visitor sees what it is, the way in and the newest stories,
+  // and the stories of a fan are read only with a session (#2275).
+  'app/fans/fan-e-tribune/page.tsx',
+  // The form of a story at a match: a visitor sees the match and the form to log in, and a
+  // fan's story is read only with a session. Its actions call requireSupporter (issue 2230).
+  // The same at a player (issue 2233).
+  'app/fans/fan-e-tribune/spelers/[speler]/page.tsx',
+  // What may be written in Fan ’e tribune is public (#2268).
+  'app/fans/fan-e-tribune/spelregels/page.tsx',
+  'app/fans/fan-e-tribune/wedstrijden/[seizoen]/[wedstrijd]/page.tsx',
+  // The archive of the Fankwis is the same for everybody and keeps nothing of a visitor, so
+  // its pages and its action need no session (issue 1480). The page of the Fankwis is public
   // too: the quiz of the month shows only with a session, and its action calls
   // requireSupporter.
-  'app/fans/fantest/[maand]/actions.ts',
-  'app/fans/fantest/[maand]/page.tsx',
-  'app/fans/fantest/page.tsx',
+  'app/fans/fankwis/[maand]/actions.ts',
+  'app/fans/fankwis/[maand]/page.tsx',
+  'app/fans/fankwis/page.tsx',
   // The earlier matches of Fjouwer: a visitor gets the way in, and the four of a supporter is
   // read only with a session (#2274).
   'app/fans/fjouwer/eerdere-wedstrijden/page.tsx',
@@ -60,9 +70,18 @@ const open = [
   'app/fans/fjouwer/page.tsx',
   // The rules of Fjouwer are public (#2268).
   'app/fans/fjouwer/spelregels/page.tsx',
-  // The ranking of Fjouwer is public like that of the Prognose: screen names that chose to be
-  // in the standings, and the row of the fan is marked only with a session (issue 1473).
+  // The ranking of Fjouwer is public like that of the Foarsizzing: screen names that chose to
+  // be in the standings, and the row of the fan is marked only with a session (issue 1473).
   'app/fans/fjouwer/stand/page.tsx',
+  // The page of the game Foarsizzing: a visitor sees the match and the way in, and a
+  // supporter's prediction is read only with a session. Its action calls requireSupporter.
+  'app/fans/foarsizzing/page.tsx',
+  // The rules of the games are public and hold nothing personal (issue 1455, one page for each
+  // game since #2268).
+  'app/fans/foarsizzing/spelregels/page.tsx',
+  // The ranking of the game is public: it shows screen names that chose to be in the standings,
+  // and the row of the supporter is marked only when there is a session (issue 1451).
+  'app/fans/foarsizzing/stand/page.tsx',
   // The page and the action of the link in a reminder: the signed code in the link says whose
   // reminder it is, so they need no session (issue 1461).
   'app/fans/herinnering/uitzetten/actions.ts',
@@ -75,33 +94,14 @@ const open = [
   'app/fans/mijn-account/opgeheven/page.tsx',
   // The page that says what is coming, for everybody; it has nothing personal.
   'app/fans/page.tsx',
-  // The page of the game Prognose: a visitor sees the match and the way in, and a supporter's
-  // prediction is read only with a session. Its action calls requireSupporter.
-  'app/fans/prognose/page.tsx',
-  // The rules of the games are public and hold nothing personal (issue 1455, one page for each
-  // game since #2268).
-  'app/fans/prognose/spelregels/page.tsx',
-  // The ranking of the game is public: it shows screen names that chose to be in the standings,
-  // and the row of the supporter is marked only when there is a session (issue 1451).
-  'app/fans/prognose/stand/page.tsx',
-  // The page of Van de tribune: a visitor sees what it is, the way in and the newest stories,
-  // and the stories of a fan are read only with a session (#2275).
-  'app/fans/tribune/page.tsx',
-  // The form of a story at a match: a visitor sees the match and the form to log in, and a
-  // fan's story is read only with a session. Its actions call requireSupporter (issue 2230).
-  // The same at a player (issue 2233).
-  'app/fans/tribune/spelers/[speler]/page.tsx',
-  // What may be written in Van de tribune is public (#2268).
-  'app/fans/tribune/spelregels/page.tsx',
-  'app/fans/tribune/wedstrijden/[seizoen]/[wedstrijd]/page.tsx',
   // The page of the game Uitblinker: a visitor sees the match and the way in, and a supporter's
   // grades are read only with a session. Its action calls requireSupporter.
-  'app/fans/uitblinker/page.tsx',
+  'app/fans/utblinker/page.tsx',
   // The rules of the game Uitblinker are public (#2268).
-  'app/fans/uitblinker/spelregels/page.tsx',
+  'app/fans/utblinker/spelregels/page.tsx',
   // The Uitblinker of each season is public: it holds names of players and averages of groups
   // only (issue 1474).
-  'app/fans/uitblinker/van-het-jaar/page.tsx',
+  'app/fans/utblinker/van-het-jaar/page.tsx',
 ]
 
 function filesUnder(folder: string) {

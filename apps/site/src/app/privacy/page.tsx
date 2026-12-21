@@ -35,11 +35,11 @@ const AccountText = () => (
       accounts te vinden die niemand meer gebruikt.
     </Text>
     <Text>
-      Doe je mee aan de Fantest, dan bewaren we je antwoorden, je score en het moment waarop je ze verstuurde. Speel je
+      Doe je mee aan de Fankwis, dan bewaren we je antwoorden, je score en het moment waarop je ze verstuurde. Speel je
       een maand na die voorbij is, dan bewaren we niets.
     </Text>
     <Text>
-      Schrijf je een verhaal voor Van de tribune, dan bewaren we de tekst, bij welke wedstrijd of speler het hoort, hoe
+      Schrijf je een verhaal voor Fan ’e tribune, dan bewaren we de tekst, bij welke wedstrijd of speler het hoort, hoe
       het ervoor staat en wanneer je het instuurde. Ook tellen we hoe vaak je die dag instuurde. Keurt de redactie je
       verhaal goed, dan kan het op de site staan, met je schermnaam erbij. Je haalt je eigen verhaal zelf weg bij{' '}
       <Link href="/fans/mijn-account">Mijn account</Link>. Moet er een verhaal weg en kun je dat niet zelf, vraag het
@@ -78,10 +78,10 @@ const AccountText = () => (
       gebruikt, en voor wat je zelf aanzet.
     </Text>
     <Text>
-      Dat laatste is de herinnering voor de Prognose. Zet je die aan op Mijn account, dan mailen we je de dag voor een
-      wedstrijd, als je nog niet hebt voorspeld. In elk bericht staat een link om de herinnering zonder inloggen uit te
-      zetten. Om te zorgen dat er niets dubbel gaat, bewaren we per wedstrijd dat we je het bericht stuurden. Daar staat
-      geen adres bij. Het verdwijnt met je account, en een maand na de wedstrijd.
+      Dat laatste is de herinnering voor de Foarsizzing. Zet je die aan op Mijn account, dan mailen we je de dag voor
+      een wedstrijd, als je nog niet hebt voorspeld. In elk bericht staat een link om de herinnering zonder inloggen uit
+      te zetten. Om te zorgen dat er niets dubbel gaat, bewaren we per wedstrijd dat we je het bericht stuurden. Daar
+      staat geen adres bij. Het verdwijnt met je account, en een maand na de wedstrijd.
     </Text>
   </>
 )

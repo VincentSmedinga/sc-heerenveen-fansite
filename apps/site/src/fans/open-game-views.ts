@@ -11,13 +11,13 @@ import { ratingPath } from './rating'
 // The words of the open games (issue 1645): the cards on the home page and the links under a
 // match on Wedstrijden.
 
-const fantestPath = `${fansPath}/fantest`
+const fantestPath = `${fansPath}/fankwis`
 const monthFormat = new Intl.DateTimeFormat('nl-NL', { month: 'long', timeZone: 'UTC' })
 
 const cardWords = {
   fjouwer: { href: fjouwerPath, link: 'Kies jouw fjouwer', name: 'Fjouwer', preposition: 'voor' },
-  prognose: { href: predictionPath, link: 'Voorspel de uitslag', name: 'Prognose', preposition: 'van' },
-  uitblinker: { href: ratingPath, link: 'Geef de spelers een cijfer', name: 'Uitblinker', preposition: 'voor' },
+  prognose: { href: predictionPath, link: 'Voorspel de uitslag', name: 'Foarsizzing', preposition: 'van' },
+  uitblinker: { href: ratingPath, link: 'Geef de spelers een cijfer', name: 'Útblinker', preposition: 'voor' },
 } as const
 
 const clubsLine = (match: Parameters<typeof clubsOf>[0]) => {
@@ -32,7 +32,7 @@ export function openGameCards(games: readonly OpenGame[]): OpenGameCardItem[] {
     if (open.game === 'fantest') {
       const link = `Doe de test van ${monthFormat.format(new Date(Date.UTC(2000, open.month - 1, 1)))}`
 
-      return { game: open.game, href: fantestPath, link, linkName: link, name: 'Fantest' }
+      return { game: open.game, href: fantestPath, link, linkName: link, name: 'Fankwis' }
     }
 
     const { href, link, name, preposition } = cardWords[open.game]

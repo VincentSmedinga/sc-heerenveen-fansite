@@ -54,7 +54,7 @@ describe('the page with all stories at a match', () => {
     expect(html).toContain('Testfan 1 · 20 december 2026')
     expect(html).toContain('sc Heerenveen – FC Twente 2–1, 19 december 2026')
     expect(html).toContain('href="/wedstrijden/2026-27/2026-12-19-fc-twente"')
-    expect(html).toContain('href="/fans/tribune/wedstrijden/2026-27/2026-12-19-fc-twente"')
+    expect(html).toContain('href="/fans/fan-e-tribune/wedstrijden/2026-27/2026-12-19-fc-twente"')
     expect(html).toContain('Schrijf zelf een')
     expect(html).toContain('href="/contact?onderwerp=verwijderen"')
   })
@@ -80,7 +80,7 @@ describe('the page with all stories at a match', () => {
 
     expect(metadata).toEqual({
       robots: { index: false },
-      title: 'Van de tribune: sc Heerenveen – FC Twente, 19 december 2026',
+      title: 'Fan ’e tribune: sc Heerenveen – FC Twente, 19 december 2026',
     })
   })
 
@@ -92,7 +92,7 @@ describe('the page with all stories at a match', () => {
     const { title } = await generateMetadata({ params: params() })
 
     vi.useRealTimers()
-    expect(title).toBe('Van de tribune: sc Heerenveen – FC Twente, zaterdag 19 december')
+    expect(title).toBe('Fan ’e tribune: sc Heerenveen – FC Twente, zaterdag 19 december')
   })
 
   it('invites to write the first story without any, and says nothing about removing', async () => {
@@ -101,7 +101,7 @@ describe('the page with all stories at a match', () => {
 
     expect(html).toContain('Nog geen verhalen bij deze wedstrijd.')
     expect(html).toContain('Schrijf het')
-    expect(html).toContain('href="/fans/tribune/wedstrijden/2026-27/2026-12-19-fc-twente"')
+    expect(html).toContain('href="/fans/fan-e-tribune/wedstrijden/2026-27/2026-12-19-fc-twente"')
     expect(html).not.toContain('weghalen')
     expect(html).not.toContain('<blockquote')
   })

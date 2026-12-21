@@ -18,9 +18,9 @@ import type { GameData } from './my-data'
 
 import { clubsOf } from './prediction'
 
-// The points of the game Prognose (issue 1449): what a supporter predicted for each match, what
-// was played, and the points that follow from the two. The points are never stored. They are
-// worked out here each time they are read, by `predictionPoints` of `@fansite/shared`, so a
+// The points of the game Foarsizzing (issue 1449): what a supporter predicted for each match,
+// what was played, and the points that follow from the two. The points are never stored. They
+// are worked out here each time they are read, by `predictionPoints` of `@fansite/shared`, so a
 // corrected score corrects the points of everybody at once.
 
 /** What the card "Zo deed iedereen het" says about a match that has a result. */
@@ -64,9 +64,10 @@ export type ScoredPrediction = {
 }
 
 /**
- * Who counts in the figures of the game Prognose (issue 1451): everybody but a blocked account.
- * An account that was closed has no supporter any more and stays, because its prediction was
- * made. The rankings and the figures of a match (`loadCrowdFigures`) both use this one rule.
+ * Who counts in the figures of the game Foarsizzing (issue 1451): everybody but a blocked
+ * account. An account that was closed has no supporter any more and stays, because its
+ * prediction was made. The rankings and the figures of a match (`loadCrowdFigures`) both use
+ * this one rule.
  */
 export const countsInPrognose = (supporter: null | { disabledAt: Date | null }) =>
   supporter === null || supporter.disabledAt === null

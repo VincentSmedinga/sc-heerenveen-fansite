@@ -5,20 +5,20 @@ import { type OpenGameCardItem, OpenGameCards } from './OpenGameCards'
 
 const prognose: OpenGameCardItem = {
   game: 'prognose',
-  href: '/fans/prognose',
+  href: '/fans/foarsizzing',
   link: 'Voorspel de uitslag',
   linkName: 'Voorspel de uitslag van sc Heerenveen – FC Twente',
-  name: 'Prognose',
+  name: 'Foarsizzing',
 }
 
 const games: OpenGameCardItem[] = [
   prognose,
   {
     game: 'uitblinker',
-    href: '/fans/uitblinker',
+    href: '/fans/utblinker',
     link: 'Geef de spelers een cijfer',
     linkName: 'Geef de spelers een cijfer voor FC Utrecht – sc Heerenveen',
-    name: 'Uitblinker',
+    name: 'Útblinker',
   },
   {
     game: 'fjouwer',
@@ -29,10 +29,10 @@ const games: OpenGameCardItem[] = [
   },
   {
     game: 'fantest',
-    href: '/fans/fantest',
+    href: '/fans/fankwis',
     link: 'Doe de test van november',
     linkName: 'Doe de test van november',
-    name: 'Fantest',
+    name: 'Fankwis',
   },
 ]
 

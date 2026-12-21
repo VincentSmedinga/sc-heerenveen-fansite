@@ -249,7 +249,7 @@ describe('the screen of the stories of fans', () => {
       await SupporterPage({ params: Promise.resolve({ id: String(fan) }), searchParams: Promise.resolve({}) }),
     )
 
-    expect(html).toContain('Van de tribune')
+    expect(html).toContain('Fan ’e tribune')
     expect(html).toContain('Wacht op de redactie')
     expect(html).toContain('Wat &lt;b&gt;een&lt;/b&gt; middag.')
     expect(html).not.toContain('De tweede helft')

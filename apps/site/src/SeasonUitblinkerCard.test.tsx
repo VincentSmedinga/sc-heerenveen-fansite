@@ -9,21 +9,21 @@ const render = (uitblinker: Parameters<typeof SeasonUitblinkerCard>[0]['uitblink
 
 const star = { average: '7,8', label: 'Uitblinker vorige wedstrijd', line: 'Thuis tegen Ajax, 3–1', name: 'Speler A' }
 
-describe('the card Uitblinker on Spelers', () => {
+describe('the card Útblinker on Spelers', () => {
   it('shows a season that is over with each winner, the source and the link to the Uitblinkers of the year', () => {
     const html = render({
       kind: 'year',
       source: 'Tot 2006/07: cijfers van bezoekers van de Fansite.',
       stars: [
-        { ...star, label: 'Uitblinker van het jaar' },
-        { ...star, label: 'Uitblinker van het jaar', name: 'Speler B' },
+        { ...star, label: 'Útblinker van het jaar' },
+        { ...star, label: 'Útblinker van het jaar', name: 'Speler B' },
       ],
     })
 
-    expect(html).toMatch(/<h2[^>]*>Uitblinker<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*>Útblinker<\/h2>/)
     expect(html.match(/hf-winner-text/g)).toHaveLength(2)
     expect(html).toContain('Tot 2006/07: cijfers van bezoekers van de Fansite.')
-    expect(html).toContain('<a href="/fans/uitblinker/van-het-jaar">Uitblinker van het jaar</a>')
+    expect(html).toContain('<a href="/fans/utblinker/van-het-jaar">Útblinker van het jaar</a>')
     expect(html).not.toContain('Geef cijfers')
   })
 
@@ -37,7 +37,7 @@ describe('the card Uitblinker on Spelers', () => {
     expect(html).toContain('Speler A')
     expect(html).toContain('31 fans gaven cijfers.')
     expect(html).toContain(
-      '<a aria-label="Geef cijfers voor sc Heerenveen – FC Twente" href="/fans/uitblinker">Geef cijfers</a>',
+      '<a aria-label="Geef cijfers voor sc Heerenveen – FC Twente" href="/fans/utblinker">Geef cijfers</a>',
     )
   })
 
@@ -49,7 +49,7 @@ describe('the card Uitblinker on Spelers', () => {
     const html = render({ kind: 'last-match', openMatch: 'sc Heerenveen – FC Twente' })
 
     expect(html).toContain('Geef de spelers van de laatste wedstrijd een cijfer.')
-    expect(html).toContain('href="/fans/uitblinker"')
+    expect(html).toContain('href="/fans/utblinker"')
     expect(html).not.toContain('hf-winner')
   })
 })

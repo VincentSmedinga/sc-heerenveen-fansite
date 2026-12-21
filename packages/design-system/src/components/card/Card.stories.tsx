@@ -58,8 +58,8 @@ const meta = preview.meta({
           'Het vlak zegt wat voor blok het is: wit voor de hoofdinhoud, sterk voor de mensen en organisaties achter de inhoud, zacht voor lijsten en records die erbij horen, warm voor iets opmerkelijks of een uitnodiging, en transparant voor een bronvermelding.',
           'Op een zoekpagina is wat filters of een zoekveld bevat warm, en zijn de andere kaarten wit, zacht of sterk.',
           'Buurkaarten mogen dezelfde kleur hebben, en kleur is nooit het enige teken: in donker zijn de vier vlakken vier stappen van hetzelfde blauw, en hoe belangrijker het vlak, hoe lichter.',
-          'Een kaart van een spel (Prognose, Uitblinker, Fjouwer of Fantest) krijgt met `game` een groot, zacht watermerk van dat spel in de rechteronderhoek; kies het alleen voor kaarten die bij een spel horen, en niet voor kaarten voor een account, een uitnodiging of een vraag van de Fantest. Op papier staat het watermerk er niet.',
-          'Elk spel heeft een eigen kleur voor het watermerk en de koppen: Prognose rood, Uitblinker paars, Fjouwer groen en Fantest goudgeel. Een kaart van een spel is wit; geef haar alleen het zachte vlak als ze tussen de andere kaarten van haar spel moet opvallen. De naam, de tekening en de linktekst zeggen ook zonder kleur welk spel het is.',
+          'Een kaart van een spel (Foarsizzing, Útblinker, Fjouwer of Fankwis) krijgt met `game` een groot, zacht watermerk van dat spel in de rechteronderhoek; kies het alleen voor kaarten die bij een spel horen, en niet voor kaarten voor een account, een uitnodiging of een vraag van de Fankwis. Op papier staat het watermerk er niet.',
+          'Elk spel heeft een eigen kleur voor het watermerk en de koppen: Foarsizzing rood, Útblinker paars, Fjouwer groen en Fankwis goudgeel. Een kaart van een spel is wit; geef haar alleen het zachte vlak als ze tussen de andere kaarten van haar spel moet opvallen. De naam, de tekening en de linktekst zeggen ook zonder kleur welk spel het is.',
           'Met `shareable` krijgt de kaart een knop die er een afbeelding van maakt, met het logo, het adres van de site, de datum en de bron; gebruik hem alleen voor cijfers en feiten, nooit voor het werk van journalisten.',
         ].join('\n'),
       },
@@ -362,11 +362,11 @@ export const Transparent = meta.story({
 })
 
 const games: { game: CardGame; label: string }[] = [
-  { game: 'prognose', label: 'Prognose' },
-  { game: 'uitblinker', label: 'Uitblinker' },
+  { game: 'prognose', label: 'Foarsizzing' },
+  { game: 'uitblinker', label: 'Útblinker' },
   { game: 'fjouwer', label: 'Fjouwer' },
-  { game: 'fantest', label: 'Fantest' },
-  { game: 'tribune', label: 'Van de tribune' },
+  { game: 'fantest', label: 'Fankwis' },
+  { game: 'tribune', label: 'Fan ’e tribune' },
 ]
 
 // A game card with content that runs over the drawing, and one with only a heading, where the
@@ -391,12 +391,12 @@ const renderGame = ({ game, label }: { game: CardGame; label: string }) => (
 )
 
 export const WatermarkPrognose = meta.story({
-  name: 'Watermerk van Prognose',
+  name: 'Watermerk van Foarsizzing',
   render: () => renderGame(games[0] as { game: CardGame; label: string }),
 })
 
 export const WatermarkUitblinker = meta.story({
-  name: 'Watermerk van Uitblinker',
+  name: 'Watermerk van Útblinker',
   render: () => renderGame(games[1] as { game: CardGame; label: string }),
 })
 
@@ -406,12 +406,12 @@ export const WatermarkFjouwer = meta.story({
 })
 
 export const WatermarkFantest = meta.story({
-  name: 'Watermerk van Fantest',
+  name: 'Watermerk van Fankwis',
   render: () => renderGame(games[3] as { game: CardGame; label: string }),
 })
 
 export const WatermarkTribune = meta.story({
-  name: 'Watermerk van Van de tribune',
+  name: 'Watermerk van Fan ’e tribune',
   render: () => renderGame(games[4] as { game: CardGame; label: string }),
 })
 

@@ -26,17 +26,17 @@ describe('the cards of the open games', () => {
     expect(openGameCards(games)).toEqual([
       {
         game: 'prognose',
-        href: '/fans/prognose',
+        href: '/fans/foarsizzing',
         link: 'Voorspel de uitslag',
         linkName: 'Voorspel de uitslag van sc Heerenveen – FC Twente',
-        name: 'Prognose',
+        name: 'Foarsizzing',
       },
       {
         game: 'uitblinker',
-        href: '/fans/uitblinker',
+        href: '/fans/utblinker',
         link: 'Geef de spelers een cijfer',
         linkName: 'Geef de spelers een cijfer voor Ajax – sc Heerenveen',
-        name: 'Uitblinker',
+        name: 'Útblinker',
       },
       {
         game: 'fjouwer',
@@ -47,24 +47,24 @@ describe('the cards of the open games', () => {
       },
       {
         game: 'fantest',
-        href: '/fans/fantest',
+        href: '/fans/fankwis',
         link: 'Doe de test van november',
         linkName: 'Doe de test van november',
-        name: 'Fantest',
+        name: 'Fankwis',
       },
     ])
   })
 })
 
 describe('the links under the matches', () => {
-  it('puts each link under its match, the Prognose before the Fjouwer, and no link for the Fantest', () => {
+  it('puts each link under its match, the Foarsizzing before the Fjouwer, and no link for the Fankwis', () => {
     const links = openGameLinks(games, '2026/27')
 
     expect([...links.keys()]).toEqual(['Eredivisie|14', 'Eredivisie|13'])
     expect(links.get('Eredivisie|14')).toEqual([
       {
         game: 'prognose',
-        href: '/fans/prognose',
+        href: '/fans/foarsizzing',
         match: 'sc Heerenveen – FC Twente',
         text: 'Wat denk je dat het wordt?',
       },
@@ -76,7 +76,7 @@ describe('the links under the matches', () => {
       },
     ])
     expect(links.get('Eredivisie|13')).toEqual([
-      { game: 'uitblinker', href: '/fans/uitblinker', match: 'Ajax – sc Heerenveen', text: 'Wie vond jij de besten?' },
+      { game: 'uitblinker', href: '/fans/utblinker', match: 'Ajax – sc Heerenveen', text: 'Wie vond jij de besten?' },
     ])
   })
 

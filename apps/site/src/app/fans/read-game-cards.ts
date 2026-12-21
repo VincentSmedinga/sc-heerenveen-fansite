@@ -27,7 +27,7 @@ import {
   todoTag,
 } from './game-card-data'
 
-// The cards of the Prognose, Fjouwer and the Fantest on the page Fans for a supporter who is
+// The cards of the Foarsizzing, Fjouwer and the Fankwis on the page Fans for a supporter who is
 // logged in (issues 1646 and 2271). Each says what there is to do, or what the supporter did,
 // and for the games with points what the last round brought. A game that can't be read is
 // logged and leaves its card out, so the page goes on. The card of the Uitblinker is in
@@ -51,7 +51,7 @@ const closingNote = (closesAt: Date, now: Date) => `Kan tot ${kickoffText(closes
 const lowerFirst = (text: string) => `${text.charAt(0).toLowerCase()}${text.slice(1)}`
 
 export function readFantestCard(supporter: CardSupporter | undefined, now = new Date()) {
-  return orNothing('Fantest', async () => {
+  return orNothing('Fankwis', async () => {
     const { db } = getDatabase()
     const quiz = await loadMonthQuiz(db, now)
     const player = playerOf(supporter)
@@ -62,15 +62,15 @@ export function readFantestCard(supporter: CardSupporter | undefined, now = new 
 
     return {
       action: todo
-        ? { href: fantestPath, label: 'Doe de Fantest', type: 'button' }
-        : { href: fantestPath, label: 'Naar de Fantest', type: 'link' },
+        ? { href: fantestPath, label: 'Doe de Fankwis', type: 'button' }
+        : { href: fantestPath, label: 'Naar Fankwis', type: 'link' },
       game: 'fantest',
-      heading: 'Fantest',
+      heading: 'Fankwis',
       lines:
         quiz === undefined
-          ? ['Er is nu geen Fantest. De quizzen van toen kun je naspelen.']
+          ? ['Er is nu geen Fankwis. De quizzen van toen kun je naspelen.']
           : [
-              `De Fantest van ${name}: ${formatNumber(quiz.questions.length)} vragen.`,
+              `De Fankwis van ${name}: ${formatNumber(quiz.questions.length)} vragen.`,
               ...(entry === undefined ? [] : [`Je score deze maand: ${entry.score} van ${quiz.questions.length}.`]),
             ],
       tag: quiz === undefined ? closedTag : todo ? todoTag : doneTag,
@@ -135,7 +135,7 @@ export function readFjouwerCard(supporter: CardSupporter | undefined, now = new 
 }
 
 export function readPrognoseCard(supporter: CardSupporter | undefined, now = new Date()) {
-  return orNothing('Prognose', async () => {
+  return orNothing('Foarsizzing', async () => {
     const { db } = getDatabase()
     const open = await readOpenGame('prognose', now)
     const match = open === undefined || open.game === 'fantest' ? undefined : open.match
@@ -157,11 +157,11 @@ export function readPrognoseCard(supporter: CardSupporter | undefined, now = new
         ? { href: predictionPath, label: 'Voorspel', type: 'button' }
         : {
             href: predictionPath,
-            label: saved === undefined ? 'Naar de Prognose' : 'Wijzig je voorspelling',
+            label: saved === undefined ? 'Naar Foarsizzing' : 'Wijzig je voorspelling',
             type: 'link',
           },
       game: 'prognose',
-      heading: 'Prognose',
+      heading: 'Foarsizzing',
       ...(points === undefined
         ? {}
         : {

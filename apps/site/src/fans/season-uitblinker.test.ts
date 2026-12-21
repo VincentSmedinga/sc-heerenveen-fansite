@@ -55,7 +55,7 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
-describe('the Uitblinker of the running season', () => {
+describe('the Útblinker of the running season', () => {
   it('is the one of the last match with a result, with the fans, and no link while the window is closed', async () => {
     expect(await readSeasonUitblinker('2026/27', now)).toEqual({
       kind: 'last-match',
@@ -103,21 +103,21 @@ describe('the Uitblinker of the running season', () => {
     expect(await readSeasonUitblinker('2026/27', now)).toBeUndefined()
   })
 
-  it('has no card without a Uitblinker and without an open window', async () => {
+  it('has no card without a Útblinker and without an open window', async () => {
     latestResult.mockResolvedValue({ ...latest, ratings: { players: [], supporters: 3 } })
 
     expect(await readSeasonUitblinker('2026/27', now)).toBeUndefined()
   })
 })
 
-describe('the Uitblinker of a season that is over', () => {
-  it('is the Uitblinker of the year, without a source line for our own fans', async () => {
+describe('the Útblinker of a season that is over', () => {
+  it('is the Útblinker of the year, without a source line for our own fans', async () => {
     expect(await readSeasonUitblinker('2025/26', now)).toEqual({
       kind: 'year',
       stars: [
         {
           average: '7,5',
-          label: 'Uitblinker van het jaar',
+          label: 'Útblinker van het jaar',
           line: 'Gemiddelde van 50 cijfers',
           name: 'Speler B',
         },
@@ -132,12 +132,12 @@ describe('the Uitblinker of a season that is over', () => {
     })
   })
 
-  it('has no card for a season without a Uitblinker', async () => {
+  it('has no card for a season without a Útblinker', async () => {
     expect(await readSeasonUitblinker('2010/11', now)).toBeUndefined()
   })
 })
 
-describe('the card Uitblinker', () => {
+describe('the card Útblinker', () => {
   it('is left out and logged when the reading fails', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 

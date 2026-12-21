@@ -10,10 +10,11 @@ import { getDatabase } from '#src/database'
 import { clubsOf } from './prediction'
 import { columns, countsInPrognose, hasRankingRow, scored } from './prediction-results'
 
-// The ranking of the game Prognose (issue 1451), per season and per match. The points are never
-// stored: they are worked out from the predictions and the results each time the ranking is
-// built, by `scored`, so a corrected score corrects the ranking within the five minutes it is
-// kept. Who counts is decided by `countsInPrognose` and `hasRankingRow` in prediction-results.
+// The ranking of the game Foarsizzing (issue 1451), per season and per match. The points are
+// never stored: they are worked out from the predictions and the results each time the ranking
+// is built, by `scored`, so a corrected score corrects the ranking within the five minutes it
+// is kept. Who counts is decided by `countsInPrognose` and `hasRankingRow` in
+// prediction-results.
 
 /** A match that was played and has predictions, for the list of the ranking per match. */
 export type RankedMatch = {

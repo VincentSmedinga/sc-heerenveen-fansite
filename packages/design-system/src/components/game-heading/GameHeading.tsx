@@ -4,7 +4,7 @@ import { Heading, type HeadingLevel } from '../heading/Heading'
 import { Text } from '../text/Text'
 
 export type GameHeadingProps = {
-  /** The name of the game, such as `Prognose`. */
+  /** The name of the game, such as `Foarsizzing`. */
   children: ReactNode
   /** The `id` of the heading, for the `aria-labelledby` of the card. */
   id: string

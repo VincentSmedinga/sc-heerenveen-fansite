@@ -113,7 +113,7 @@ const rated = (name: string, average: number, count: number): RatedPlayer => ({
   playerId: count,
 })
 
-describe('the Uitblinker of a match', () => {
+describe('the Útblinker of a match', () => {
   it('is the player with the highest average and at least five ratings', () => {
     expect(uitblinkerOf([rated('A', 7.1, 20), rated('B', 8.4, 12), rated('C', 9.5, 4)])?.name).toBe('B')
   })
@@ -164,7 +164,7 @@ describe('the order of the table of a match', () => {
     ])
   })
 
-  it('has the Uitblinker as its first player', () => {
+  it('has the Útblinker as its first player', () => {
     const list = [rated('A', 6, 40), rated('B', 8, 9), rated('C', 8, 25)]
 
     expect(orderRatings(list)[0]).toBe(uitblinkerOf(list))
@@ -176,7 +176,7 @@ describe('the ratings of an old match', () => {
     expect(await loadOldMatchRatings(database.db, matchId)).toBeUndefined()
   })
 
-  it('lists the players by average, the highest first, with the Uitblinker', async () => {
+  it('lists the players by average, the highest first, with the Útblinker', async () => {
     const first = await addPlayer('Ruben Zwart', { inLineUp: true })
     const second = await addPlayer('Anton Beets', { inLineUp: true })
 
@@ -473,7 +473,7 @@ describe('the head coach in the ratings of a match (issue 1479)', () => {
     return result.insertId
   }
 
-  it('comes with the averages of the same source, and is not the Uitblinker', async () => {
+  it('comes with the averages of the same source, and is not the Útblinker', async () => {
     const staffId = await addCoach()
     const keeper = await addPlayer('Zeno Keeper', { inLineUp: true })
 

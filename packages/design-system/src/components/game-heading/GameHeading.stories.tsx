@@ -37,6 +37,6 @@ const meta = preview.meta({
 })
 
 export const Default = meta.story({
-  args: { children: 'Prognose', id: 'kop', level: 2, meta: 'Van de fans' },
+  args: { children: 'Foarsizzing', id: 'kop', level: 2, meta: 'Van de fans' },
   name: 'Naam met kleine tekst',
 })

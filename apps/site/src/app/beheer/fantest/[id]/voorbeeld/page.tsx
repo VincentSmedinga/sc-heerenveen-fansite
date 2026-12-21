@@ -47,7 +47,7 @@ export default async function QuizPreviewPage({ params }: { params: Promise<{ id
             <Link href={quizPath(quiz.id)}>Terug naar het formulier</Link>
           </Text>
         </Card>
-        <Heading level={1}>Fantest {monthTitle(quiz.year, quiz.month)}</Heading>
+        <Heading level={1}>Fankwis {monthTitle(quiz.year, quiz.month)}</Heading>
         <Paragraphs text={intro} />
         {vragen.map((question, index) =>
           isComplete(question) ? (

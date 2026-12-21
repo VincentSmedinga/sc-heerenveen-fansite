@@ -74,7 +74,7 @@ describe('the watermark of a game card in card-watermark.css', () => {
     expect(body.replace('http://www.w3.org/2000/svg', '')).not.toMatch(/https?:/)
   })
 
-  it('draws the star of the Uitblinker in ten facets, every other one weaker', () => {
+  it('draws the star of the Útblinker in ten facets, every other one weaker', () => {
     const body = css.match(/\.hf-card-game-uitblinker \{([^{}]*)\}/)?.[1] ?? ''
 
     expect(body.match(/%3Cpath /g)).toHaveLength(10)

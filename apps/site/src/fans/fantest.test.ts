@@ -26,7 +26,7 @@ const questions = [question(1, 1), question(3, 2), question(4, 4)]
 describe('the address of a month', () => {
   it('is the year and the month with two digits', () => {
     expect(monthSlug(2003, 5)).toBe('2003-05')
-    expect(monthPath(2005, 10)).toBe('/fans/fantest/2005-10')
+    expect(monthPath(2005, 10)).toBe('/fans/fankwis/2005-10')
   })
 
   it('is read back, and refuses what is no month', () => {

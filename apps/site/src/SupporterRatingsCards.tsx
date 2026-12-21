@@ -67,7 +67,7 @@ export function SeasonRankingCard({
         </>
       )}
       {oldSource ? <Text appearance="meta">{oldSourceLine}</Text> : null}
-      <CardLink href={yearWinnersPath}>Uitblinker van het jaar</CardLink>
+      <CardLink href={yearWinnersPath}>Útblinker van het jaar</CardLink>
     </Card>
   )
 }
@@ -82,7 +82,7 @@ export const noElection = (season: string) => `Geen verkiezing in ${season}`
 export const afterTheSeason = 'Na het seizoen'
 
 /** What stands instead of the table while no season has an Uitblinker. */
-export const noYearWinners = 'Nog geen uitblinkers.'
+export const noYearWinners = 'Nog geen útblinkers.'
 
 /** The source line under the list of the Uitblinkers of the year. */
 export const yearWinnersSource = 'Tot 2006/07: cijfers van bezoekers van de Fansite.'
@@ -94,7 +94,7 @@ const seasonHeadingId = (season: string) => `uitblinker-${season.replace('/', '-
  * The cards on the page "Uitblinker van het jaar" (issue 1613): one card for each season, the
  * newest first, with a star for the winner or for both players on an equal rating. The running
  * season has a card without a star that says "Na het seizoen" until it is over. The card of the
- * best season of all is soft, and its winners are the "Uitblinker van de uitblinkers" (issue
+ * best season of all is soft, and its winners are the "Útblinker van de útblinkers" (issue
  * 1667). The Uitblinker is named in text, so no colour carries it.
  * Without a season there is one card that says so.
  */
@@ -103,7 +103,7 @@ export function YearWinnerCards({ winners }: { winners: readonly YearWinner[] })
     return (
       <Card aria-labelledby="uitblinkers-van-het-jaar" game="uitblinker">
         <Heading id="uitblinkers-van-het-jaar" level={2}>
-          Uitblinkers van het jaar
+          Útblinkers van het jaar
         </Heading>
         <Text>{noYearWinners}</Text>
       </Card>
@@ -122,7 +122,7 @@ export function YearWinnerCards({ winners }: { winners: readonly YearWinner[] })
           surface={best.has(winner.season) ? 'soft' : 'default'}
         >
           <Heading id={seasonHeadingId(winner.season)} level={2}>
-            {`Uitblinker ${winner.season}`}
+            {`Seizoen ${winner.season}`}
           </Heading>
           {winner.average === undefined ? (
             <Text>{afterTheSeason}</Text>
@@ -132,7 +132,7 @@ export function YearWinnerCards({ winners }: { winners: readonly YearWinner[] })
               <Winner
                 average={gradeText(winner.average as number)}
                 key={`${index}-${player.name}`}
-                label={best.has(winner.season) ? 'Uitblinker van de uitblinkers' : 'Uitblinker van het jaar'}
+                label={best.has(winner.season) ? 'Útblinker van de útblinkers' : 'Útblinker van het jaar'}
                 line={ratingsLine(player.ratings)}
                 name={player.name}
               />

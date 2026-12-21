@@ -5,7 +5,7 @@ import { parseEnv } from './env.ts'
 type EnvSource = Record<string, string | undefined>
 
 /**
- * The settings of the reminder by e-mail for the game Prognose (issue 1461). The hour is the
+ * The settings of the reminder by e-mail for the game Foarsizzing (issue 1461). The hour is the
  * Dutch hour from which the reminder of the day before a match may go out, the limit the most
  * mails one run of the importer sends, and the secret signs the link to turn the reminder off.
  */

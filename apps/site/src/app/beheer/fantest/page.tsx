@@ -17,7 +17,7 @@ import { newQuizPath, quizPath, quizPreviewPath } from './paths'
 // is built.
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Fantest' }
+export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Fankwis' }
 
 type SearchParams = Record<string, string | string[] | undefined>
 
@@ -32,7 +32,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
   return (
     <Page.Main areas={adminAreas} className={compact}>
       <Page.Cell area="head">
-        <Heading level={1}>Fantest</Heading>
+        <Heading level={1}>Fankwis</Heading>
         <Text appearance="intro">
           Hier schrijf je de quiz van een maand: tien vragen met vier antwoorden. Een concept ziet niemand buiten het
           beheer.

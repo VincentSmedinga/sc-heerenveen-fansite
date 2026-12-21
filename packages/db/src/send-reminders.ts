@@ -15,10 +15,11 @@ import type { PredictionMatch } from './prediction-matches.ts'
 import { isOpen, predictionMatches } from './prediction-matches.ts'
 import { matches, predictions, supporterReminders, supporters } from './schema.ts'
 
-// The reminder by e-mail for the game Prognose (issue 1461), a step of the run that cron starts
-// every quarter of an hour. On the day before a match, from the reminder hour on, it mails the
-// supporters who turned the reminder on and did not predict that match yet. It reminds of each
-// open match (`upcoming` of `predictionMatches`, issue 1908), and only while its form is open.
+// The reminder by e-mail for the game Foarsizzing (issue 1461), a step of the run that cron
+// starts every quarter of an hour. On the day before a match, from the reminder hour on, it
+// mails the supporters who turned the reminder on and did not predict that match yet. It
+// reminds of each open match (`upcoming` of `predictionMatches`, issue 1908), and only while
+// its form is open.
 
 const timeZone = 'Europe/Amsterdam'
 const day = 24 * 60 * 60 * 1000
@@ -98,7 +99,7 @@ export function reminderMail(match: PredictionMatch, to: string, origin: string,
     text: [
       `${match.kickoffAt === null ? '' : kickoffWords(match.kickoffAt)} is de aftrap van ${matchTitle(match)}. Tot dan kun je nog voorspellen.`,
       '',
-      `Voorspel de rust- en eindstand: ${origin}/fans/prognose`,
+      `Voorspel de rust- en eindstand: ${origin}/fans/foarsizzing`,
       '',
       `Geen herinnering meer? Zet hem uit: ${origin}/fans/herinnering/uitzetten?code=${unsubscribeCode}`,
       '',
@@ -222,7 +223,7 @@ export async function sendReminders(
 /** The mail to the editors when the limit of a run is reached. */
 function limitMail(limit: number): Mail {
   return {
-    subject: 'Herinneringen voor de Prognose: de limiet is bereikt',
+    subject: 'Herinneringen voor de Foarsizzing: de limiet is bereikt',
     text: [
       `Een run van de import stuurde ${limit} herinneringen en er wachten nog meer supporters.`,
       'De rest volgt bij de volgende runs. Is dat te langzaam, verhoog dan FANS_REMINDER_LIMIT,',

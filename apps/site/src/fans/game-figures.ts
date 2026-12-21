@@ -111,7 +111,7 @@ const getFourFigures = cacheForKey(minute, async (season) => ({ season: await fo
 
 const getQuizFigures = cacheForKey(minute, () => archiveQuizzes(getDatabase().db))
 
-/** The figures of Prognose for a season, kept a minute. */
+/** The figures of Foarsizzing for a season, kept a minute. */
 export const predictionFigures = (season: string) => getPredictionFigures(season)
 
 /** The figures of Uitblinker for a season, kept a minute. */
@@ -120,5 +120,5 @@ export const ratingFigures = (season: string) => getRatingFigures(season)
 /** The figures of Fjouwer for a season, kept a minute. It has no archive. */
 export const fourFigures = (season: string) => getFourFigures(season)
 
-/** The archive of the Fantest, kept a minute. The Fantest has no figure of the season. */
+/** The archive of the Fankwis, kept a minute. The Fankwis has no figure of the season. */
 export const quizFigures = () => getQuizFigures('')
