@@ -1,6 +1,5 @@
 import {
   Card,
-  CardLink,
   DataTable,
   Heading,
   type KeyFigure,
@@ -20,7 +19,7 @@ import type { FourPoints, MatchStanding, PointsMatch } from '#src/fans/fjouwer-p
 
 import { fjouwerRulesPath } from '#src/fans-paths'
 import { pointsText } from '#src/fans/fjouwer-form'
-import { ScoringCard as GameScoringCard, MatchLine } from '#src/fans/GameCards'
+import { RulesCard as GameRulesCard, MatchLine } from '#src/fans/GameCards'
 import { clubsOf } from '#src/fans/prediction'
 import { rowMatchOf } from '#src/fans/prediction-words'
 
@@ -62,7 +61,7 @@ export function LastMatchCard({
   return (
     <Card aria-labelledby={id} game="fjouwer">
       <Heading id={id} level={2}>
-        Je punten
+        Je punten bij deze wedstrijd
       </Heading>
       {score === undefined ? (
         <Text>{`${clubsOf(match).home} – ${clubsOf(match).away}`}</Text>
@@ -157,18 +156,41 @@ export const scoringRows: readonly { header: string; points: number }[] = [
   { header: 'Eigen doelpunt', points: fantasyScoring.ownGoal },
 ]
 
-/** The card "Punten", in the narrow column: the scoring, and who decides. */
-export function ScoringCard() {
+/**
+ * The scoring as the short table of the card "Spelregels": the ranges of the numbers that the
+ * sum uses, so the table and the sum cannot differ.
+ */
+export const scoringSummary: readonly { header: string; points: string }[] = (() => {
+  const { ownGoal, red, yellow } = fantasyScoring
+  const goals = Object.values(fantasyScoring.goal)
+  const penalties = [yellow, red, ownGoal]
+
+  return [
+    { header: 'Spelen', points: `${fantasyScoring.playedShort} of ${fantasyScoring.fullGame}` },
+    { header: 'Doelpunt', points: `${Math.min(...goals)} tot ${Math.max(...goals)}` },
+    { header: 'Assist', points: pointsText(fantasyScoring.assist) },
+    { header: 'Geen tegendoelpunt', points: pointsText(fantasyScoring.cleanSheet) },
+    {
+      header: 'Kaart of eigen doelpunt',
+      points: `${pointsText(Math.max(...penalties))} tot ${pointsText(Math.min(...penalties))}`,
+    },
+  ]
+})()
+
+/** The card "Spelregels" beside the game: the short rules, the points and the link to more. */
+export function RulesCard() {
   return (
-    <GameScoringCard game="fjouwer">
+    <GameRulesCard href={fjouwerRulesPath}>
+      <Text>
+        Kies vier spelers voor de volgende wedstrijd, hoogstens twee per linie. Elke speler kun je tien keer per seizoen
+        kiezen. Je kunt wijzigen tot de aftrap. De punten komen uit het verslag van de redactie.
+      </Text>
       <DataTable
         caption="Wat een speler oplevert"
         columns={['Onderdeel', 'Punten']}
-        rows={scoringRows.map((row) => ({ cells: [pointsText(row.points)], header: row.header }))}
+        rows={scoringSummary.map((row) => ({ cells: [row.points], header: row.header }))}
         sortable={false}
       />
-      <Text>Het verslag van de redactie beslist wat een speler deed.</Text>
-      <CardLink href={fjouwerRulesPath}>Alle spelregels</CardLink>
-    </GameScoringCard>
+    </GameRulesCard>
   )
 }

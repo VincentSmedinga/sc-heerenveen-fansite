@@ -1,25 +1,29 @@
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { Heading, Page, Text } from '@fansite/design-system'
+import { Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
 import { fjouwerMatch, fjouwerSquad, fjouwerState } from '#src/fans/fjouwer'
 import { cachedStanding, seasonPoints, supporterFours } from '#src/fans/fjouwer-points'
-import { emptyRanking, rankedSeasons, seasonRanking } from '#src/fans/fjouwer-ranking'
+import { emptyRanking, rankedSeasons, rowOf, seasonRanking } from '#src/fans/fjouwer-ranking'
 import { usesLeft } from '#src/fans/fjouwer-rules'
+import { fourFigures } from '#src/fans/game-figures'
+import { GameStatisticsCard, SeasonPointsCard } from '#src/fans/GameCards'
+import { gameAreas, GameHead, GameSide } from '#src/fans/GameLayout'
 import { logInPaths } from '#src/fans/log-in'
+import { placeText } from '#src/fans/prediction-ranking'
 import { currentSupporter } from '#src/fans/require-supporter'
-import { pageAreas } from '#src/page-areas'
 
 import { type FjouwerChoice, JouwVierCard, NoMatchCard } from './FjouwerCards'
-import { EarlierMatchesCard, LastMatchCard, ScoringCard } from './PointsCards'
+import { EarlierMatchesCard, LastMatchCard, RulesCard } from './PointsCards'
+import { LastRound, roundPointsOf } from './SideCards'
 import { StandCard } from './StandCards'
 
-// The cards with the four and its points stand in the wide column, the cards with the ranking
-// (issue 1473) and the scoring in the narrow one; on a phone the narrow column comes last.
-const areas = pageAreas({ after: ['side'], main: ['four', 'last', 'earlier'] })
+// The cards with the four and its points stand in the wide column, the cards beside the game in
+// the narrow one (`GameSide`); on a phone the narrow column comes last.
+const areas = gameAreas(['four', 'last', 'earlier'])
 
 // Render on each request: what is open, the deadline and the session are not known at build
 // time, and the page must never be cached or indexed.
@@ -77,13 +81,15 @@ export default async function FjouwerPage() {
 
   const season = seasonOf(now)
   const ranking = (await rankedSeasons()).includes(season) ? await seasonRanking(season) : undefined
+  const figures = supporter === undefined ? await fourFigures(season) : undefined
+  const own =
+    supporter === undefined || ranking === undefined
+      ? undefined
+      : (rowOf(ranking, supporter.id) ?? ranking.hidden.get(supporter.id))
 
   return (
     <Page.Main areas={areas}>
-      <Page.Cell area="head">
-        <Heading level={1}>Fjouwer</Heading>
-        <Text appearance="intro">Kies vier spelers voor de volgende wedstrijd van sc Heerenveen.</Text>
-      </Page.Cell>
+      <GameHead intro="Kies vier spelers voor de volgende wedstrijd van sc Heerenveen." title="Fjouwer" />
       <Page.Cell area="four">
         {match === undefined ? <NoMatchCard /> : <JouwVierCard choice={choice} match={match} now={now} />}
       </Page.Cell>
@@ -95,10 +101,31 @@ export default async function FjouwerPage() {
       <Page.Cell area="earlier">
         <EarlierMatchesCard items={before} now={now} />
       </Page.Cell>
-      <Page.Section area="side" aria-label="De telling">
-        <StandCard ranking={ranking ?? emptyRanking} season={season} supporterId={supporter?.id} />
-        <ScoringCard />
-      </Page.Section>
+      <GameSide
+        cards={{
+          lastRound: last === undefined ? null : <LastRound item={last} now={now} />,
+          points: (
+            <SeasonPointsCard place={own === undefined ? undefined : placeText(own.place)} points={own?.total ?? 0} />
+          ),
+          rules: <RulesCard />,
+          standing: (
+            <StandCard
+              ranking={ranking ?? emptyRanking}
+              round={roundPointsOf(standing)}
+              season={season}
+              supporterId={supporter?.id}
+            />
+          ),
+          statistics:
+            figures === undefined ? null : (
+              <GameStatisticsCard
+                extra={[{ figure: 'Nieuw', label: 'dit seizoen: de eerste stand is van jou en de anderen' }]}
+                figures={{ season: { count: figures.season, label: 'fans kozen dit seizoen hun vier' } }}
+              />
+            ),
+        }}
+        loggedIn={supporter !== undefined}
+      />
     </Page.Main>
   )
 }
