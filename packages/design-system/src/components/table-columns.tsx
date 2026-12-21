@@ -62,6 +62,10 @@ export type TableColumn = {
  * The card of the minutes per goal has `minutesPerGoal`: the clock of the minutes with a small
  * ball cut in.
  *
+ * The card of the share of the playing time has `playingTimeShare` (`aandeel speeltijd`), the
+ * card of the whole matches `wholeMatches` and the card of the goals of the substitutes
+ * `substituteGoals` (`doelpunten als invaller`).
+ *
  * The lists of all time of the players have `hattricks` and `penalties` (the penalties they
  * scored). The seasons in the squad are `seasons`.
  *
@@ -90,6 +94,7 @@ export const tableColumns = {
   minutesPerGoal: { icon: 'minutesPerGoal', name: 'minuten per doelpunt' },
   penalties: { icon: 'penalties', name: 'strafschoppen' },
   played: { icon: 'played', name: 'gespeeld' },
+  playingTimeShare: { icon: 'playingTimeShare', name: 'aandeel speeltijd' },
   points: { icon: 'points', name: 'punten' },
   pointsPerMatch: { icon: 'pointsPerMatch', name: 'punten per wedstrijd' },
   red: { icon: 'redCard', name: 'rood' },
@@ -97,6 +102,8 @@ export const tableColumns = {
   started: { icon: 'started', name: 'basis' },
   substituted: { icon: 'in', name: 'ingevallen' },
   substitutedOff: { icon: 'out', name: 'gewisseld' },
+  substituteGoals: { icon: 'substituteGoals', name: 'doelpunten als invaller' },
+  wholeMatches: { icon: 'wholeMatches', name: 'volle wedstrijden' },
   won: { icon: 'won', name: 'winst' },
   yellow: { icon: 'yellowCard', name: 'geel' },
 } as const satisfies Record<string, TableColumn>

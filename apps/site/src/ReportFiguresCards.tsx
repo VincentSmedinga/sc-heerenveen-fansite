@@ -38,24 +38,6 @@ import { type ScorerMatch, substituteMatchesOf } from './scorer-matches'
 // season that is over has its name on the image (`seasonOnImage`), and a card of it without
 // anything to show names it and doesn't say "nog".
 
-/** What the figures rest on: the line under the content of a card. */
-function Footing({ figures, what }: { figures: Pick<ReportFigures, 'known' | 'played'>; what: string }) {
-  return <DataLine missing={[missingData(figures.known, figures.played, what)]} />
-}
-
-/**
- * The column of the card Negentig minuten: the count is the matches he played from start to
- * end, so `tableColumns.started` (basis, the line-ups) would name the wrong number.
- */
-const wholeMatchesColumn = { icon: 'started', name: 'volle wedstrijden' } as const satisfies TableColumn
-
-/**
- * The column of the card Minuten: the share of the playing time, not the minutes (#1998). It
- * keeps the icon of the minutes, because the share is the playing time; its word and the % sign
- * at each figure say which number it is.
- */
-const playingTimeColumn = { icon: 'minutes', name: 'deel van de speeltijd' } as const satisfies TableColumn
-
 /** The words and columns of a card with a top five. */
 type Ranking = {
   anchor: string
@@ -77,6 +59,11 @@ type Ranking = {
   third?: TableColumn
   topLine: (total: number, figures: ReportFigures) => string
   unknown: string
+}
+
+/** What the figures rest on: the line under the content of a card. */
+function Footing({ figures, what }: { figures: Pick<ReportFigures, 'known' | 'played'>; what: string }) {
+  return <DataLine missing={[missingData(figures.known, figures.played, what)]} />
 }
 
 const rankings = {
@@ -125,7 +112,7 @@ const rankings = {
   minutes: {
     anchor: 'minuten',
     caption: 'spelers met de meeste speeltijd bij sc Heerenveen',
-    column: playingTimeColumn,
+    column: tableColumns.playingTimeShare,
     empty: 'Er zijn nog geen minuten in de verslagen.',
     emptyOver: (season: string) => `In de verslagen van ${season} staan geen minuten.`,
     heading: 'Minuten',
@@ -177,7 +164,7 @@ const rankings = {
   substituteGoals: {
     anchor: 'invallers-die-scoorden',
     caption: 'invallers die scoorden voor sc Heerenveen',
-    column: tableColumns.goals,
+    column: tableColumns.substituteGoals,
     empty: 'Nog geen invaller scoorde.',
     emptyOver: (season: string) => `In ${season} scoorde geen invaller.`,
     heading: 'Invallers die scoorden',
@@ -189,7 +176,7 @@ const rankings = {
   wholeMatches: {
     anchor: 'negentig-minuten',
     caption: 'spelers met de meeste volle wedstrijden bij sc Heerenveen',
-    column: wholeMatchesColumn,
+    column: tableColumns.wholeMatches,
     empty: 'Nog niemand speelde een volle wedstrijd.',
     emptyOver: (season: string) => `In ${season} speelde niemand een volle wedstrijd.`,
     heading: 'Negentig minuten',
