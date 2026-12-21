@@ -34,6 +34,7 @@ export const matchIconNames = [
   'home',
   'lost',
   'minutes',
+  'minutesPerGoal',
   'penalties',
   'played',
   'points',
@@ -258,6 +259,21 @@ const drawings: Record<MatchIconName, () => ReactNode> = {
     <>
       <circle className={`${p}-line`} cx="8" cy="9" r="5.8" />
       <path className={`${p}-line`} d="M8 5.6V9l2.3 1.4M6.4 1.2h3.2M8 1.4v1.8" />
+    </>
+  ),
+  // The clock of the minutes with a small ball cut in at the bottom right: the time it takes to
+  // score. The hand stays up and to the left, clear of the ball, which has only its rim and its
+  // pentagon at this size.
+  minutesPerGoal: () => (
+    <>
+      <Cut hole={<circle cx="11.8" cy="11.8" fill="#000" r="5.5" />}>
+        <path className={`${p}-line`} d="M5.8 1.3h3.2M7.4 1.5v1.6" />
+        <circle className={`${p}-line`} cx="7.4" cy="8.6" r="5.6" />
+        <path className={`${p}-line`} d="M7.4 5.2V8.6H4.4" />
+      </Cut>
+      <g className={`${p}-ball`}>
+        <Football cx={11.8} cy={11.8} detail={false} r={4.2} />
+      </g>
     </>
   ),
   out: () => arrow('out', 'M8 3v9.5M4 8.5l4 4 4-4'),

@@ -6097,6 +6097,7 @@
 - **Waarom:** het issue vroeg één tabel voor de lijsten, zonder nieuw onderdeel, en een tweede kolom is de kleinste wijziging.
 - **Alternatieven:** een nieuw onderdeel voor de kaarten (twee tabellen die hetzelfde doen); `DataTable` met plekken (een andere look dan de lijsten ernaast); de balk bij het totaal houden (het totaal staat niet in de tabel, dus de balk zou een getal tonen dat je niet ziet).
   **Later:** zie _`TopScorersTable` kan een derde kolom met cijfers hebben, en dat is de vette kolom_ (21 december 2026): met `thirdFigure` is de laatste kolom het totaal waarop de plekken staan, en is die vet.
+  **Later:** zie _`TopScorersTable` heeft `plain` voor een lijst waarin een lager getal beter is_ (21 december 2026): ook één kolom kan zonder balk en zonder vet.
 
 ## Een keuzerondje kan een eigen hulptekst hebben, en dan staan de keuzes onder elkaar
 
@@ -7979,3 +7980,31 @@
 - **Waarom:** de schoen houdt zijn eigen tekening, dus de kolom Assists en het totaal horen zichtbaar bij elkaar, en een schop die een doelpunt wordt vertelt wat het totaal is.
   Het volgt het patroon van de pictogrammen met een overlay.
 - **Alternatieven:** bal en schoen naast elkaar (beide klein, druk op 16 pixels); de hele bal met een schoen in de hoek (op 16 pixels bijna de gewone bal van Doelpunten); een plusteken of een sigma (niet uit de familie van bal en schoen).
+
+## `TopScorersTable` heeft `plain` voor een lijst waarin een lager getal beter is
+
+- **Datum:** 21 december 2026
+- **Besluit:** `TopScorersTable` heeft `plain`: één kolom met cijfers zonder balk en zonder vette kolom (#2292).
+  De kaart Minuten per doelpunt op Speeltijd gebruikt hem.
+  - **Geen balk:** een balk wordt langer bij een groter getal, en bij minuten per doelpunt is een groter getal slechter.
+    Een omgekeerde balk is moeilijk uit te leggen, dus de plaats en het getal zeggen alles.
+  - **Geen vette kolom:** de kolom is de enige, en zonder balk heeft vet niets om bij te horen.
+    De kop en de legenda zeggen "minuten per doelpunt" voor een schermlezer en voor het oog.
+  - **De tekst:** de rij toont `text` (het getal met een punt bij duizendtallen); `goals` is het getal zelf, waarop de pagina de plaatsen zet.
+  - Zonder `plain` is de tabel zoals hij was.
+- **Waarom:** het is de kleinste wijziging aan een onderdeel dat al tabellen zonder balk kent (`secondFigure` en `thirdFigure`), en de eerste lijst waarin de beste bovenaan staat met het laagste getal.
+- **Alternatieven:** een omgekeerde balk (de beste de langste balk, maar de lengte betekent dan iets anders dan het getal); een nieuw onderdeel (twee tabellen die hetzelfde doen); `DataTable` met plekken (een andere look dan de lijsten ernaast).
+
+## Het pictogram voor minuten per doelpunt is de klok met een kleine bal erin
+
+- **Datum:** 21 december 2026
+- **Besluit:** `MatchIcon` heeft het pictogram `minutesPerGoal` en `tableColumns` de kolom `minutesPerGoal` met het woord `minuten per doelpunt` (#2292).
+  - **De tekening:** de klok van `minutes`, met kroon, wijzerplaat en één wijzer, en een kleine bal rechtsonder, door een uitgesneden ring van de klok gescheiden.
+    De wijzer staat links en boven, uit de buurt van de bal.
+    De bal heeft geen naden, alleen zijn rand en zijn vijfhoek, zodat hij op 16 pixels leesbaar blijft.
+  - **Kleuren:** dezelfde klassen en tokens als `minutes` en `goal`, ook in donker en bij geforceerde kleuren.
+  - **Woorden:** het pictogram is versiering, en de kop zegt "minuten per doelpunt".
+    Staat het ergens zonder kop, dan heet het "Minuten per doelpunt".
+- **Waarom:** het getal is een tijd, dus de klok is de hoofdvorm en de bal de kleine toevoeging.
+  Het is gebouwd als `goalInvolvement`, dus de pictogrammen van Speeltijd horen zichtbaar bij elkaar.
+- **Alternatieven:** de bal als hoofdvorm met een kleine klok (de bal lijkt dan op Doelpunten); een klok boven een streep boven een bal (op 16 pixels onleesbaar); een klok en een bal met een schuine streep (lijkt op een procentteken); `minutes` hergebruiken (`tableColumns` kent één pictogram per kolom).

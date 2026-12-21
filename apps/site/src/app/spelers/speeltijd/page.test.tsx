@@ -123,6 +123,7 @@ describe('the page /spelers/speeltijd', () => {
       'alle-spelers',
       'cijfers-van-supporters',
       'minuten',
+      'minuten-per-doelpunt',
       'assists',
       'invallers-die-scoorden',
       'kaarten',
@@ -306,7 +307,7 @@ describe('the page /spelers/speeltijd', () => {
       const html = await render()
       const card = cardText(html, 'betrokken')
 
-      expect(cardsOf(html).slice(2, 5)).toEqual(['minuten', 'assists', 'betrokken'])
+      expect(cardsOf(html).slice(2, 6)).toEqual(['minuten', 'minuten-per-doelpunt', 'assists', 'betrokken'])
       expect(card).toContain('Betrokken bij doelpunten')
       expect(card).toContain('3 spelers waren bij een doelpunt betrokken')
       expect(card).toContain('Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf')
@@ -344,6 +345,61 @@ describe('the page /spelers/speeltijd', () => {
       )
 
       expect(cardsOf(await render({ competitie: 'eredivisie' }))).not.toContain('betrokken')
+    })
+  })
+
+  describe('the card Minuten per doelpunt (#2292)', () => {
+    const scorer = (id: number, family: string, goals: number, minutes: number) =>
+      reportPlayer(id, `Jan ${family}`, {
+        goals,
+        matches: 10,
+        minutes,
+        personFamilyName: family,
+        personGivenName: 'Jan',
+      })
+    // 4 goals in all, as many as the made-up matches have; only Aal has the 3 the card needs.
+    const players = [scorer(1, 'Aal', 3, 260), scorer(3, 'Cel', 1, 90)]
+
+    it('is there after Minuten and before Assists, with one column, the lowest first, and what it counts', async () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, goalsFor: 4, players })
+
+      const html = await render()
+      const card = cardText(html, 'minuten-per-doelpunt')
+
+      expect(cardsOf(html).slice(2, 5)).toEqual(['minuten', 'minuten-per-doelpunt', 'assists'])
+      expect(card).toContain('Minuten per doelpunt')
+      expect(card).toContain('1 speler maakte minstens 3 doelpunten')
+      expect(card).not.toContain('Cel')
+      expect(card).toMatch(/Aal 87/)
+      expect(card).toContain('Telt 4 van de 4 doelpunten, uit 12 van de 14 wedstrijden.')
+      expect(html).toMatch(/aria-labelledby="minuten-per-doelpunt"[^]*?>minuten per doelpunt</)
+      expect(
+        html.slice(html.indexOf('aria-labelledby="minuten-per-doelpunt"'), html.indexOf('aria-labelledby="assists"')),
+      ).not.toContain('hf-bar"')
+    })
+
+    it('reads the reports of the choice of competition, for the goals, the matches and the threshold', async () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, players })
+
+      await render({ competitie: 'eredivisie' })
+
+      expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'league')
+    })
+
+    it('has its sentence when nobody has 3 goals, and no card when the reports cover less than half', async () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, players: [scorer(3, 'Cel', 2, 90)] })
+
+      expect(cardText(await render(), 'minuten-per-doelpunt')).toContain(
+        'Nog niemand maakte 3 doelpunten in de verslagen.',
+      )
+
+      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, known: 6, played: 14, players })
+
+      expect(cardsOf(await render())).not.toContain('minuten-per-doelpunt')
+
+      vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, known: 7, played: 14, players })
+
+      expect(cardsOf(await render())).toContain('minuten-per-doelpunt')
     })
   })
 

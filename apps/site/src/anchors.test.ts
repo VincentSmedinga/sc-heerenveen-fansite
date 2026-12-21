@@ -6,6 +6,7 @@ import {
   matchPageAnchors,
   publishedAnchors,
   seasonInvolvementAnchors,
+  seasonMinutesPerGoalAnchors,
   seasonPitchAnchors,
 } from './anchors'
 
@@ -42,6 +43,18 @@ describe('the published anchors', () => {
     expect(
       seasonInvolvementAnchors.filter(
         (anchor) => publishedAnchors['/spelers/speeltijd']!.includes(anchor) || seasonPitchAnchors.includes(anchor),
+      ),
+    ).toEqual([])
+  })
+
+  it('are on a season with enough reports too, in Dutch and apart from the other anchors of Speeltijd', () => {
+    expect(seasonMinutesPerGoalAnchors.every((anchor) => isAnchorId(anchor))).toBe(true)
+    expect(
+      seasonMinutesPerGoalAnchors.filter(
+        (anchor) =>
+          publishedAnchors['/spelers/speeltijd']!.includes(anchor) ||
+          seasonPitchAnchors.includes(anchor) ||
+          seasonInvolvementAnchors.includes(anchor),
       ),
     ).toEqual([])
   })

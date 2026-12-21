@@ -25,6 +25,7 @@ import {
   playerPageAnchors,
   publishedAnchors,
   seasonInvolvementAnchors,
+  seasonMinutesPerGoalAnchors,
   seasonPitchAnchors,
 } from '../src/anchors.ts'
 import { iconCache, themeScriptCache } from '../src/cache-headers.ts'
@@ -2214,6 +2215,9 @@ await withEmptyDatabase((database) =>
     )
     assert.match(cardsCard, /<th scope="row">.*?Boerema/s)
     assert.match(cardsCard, /Een geel-rode kaart telt als een gele en een rode\./)
+    // Minuten per doelpunt (#2292) needs reports for half of the matches; the made-up season
+    // has one report for more matches, so the card is not there (the line-ups season has it).
+    assert.ok(!playingTimeHtml.includes('aria-labelledby="minuten-per-doelpunt"'), 'too few reports')
     // Betrokken bij doelpunten (#2289) needs 10 goals of ours with 70% of them given an assist;
     // the made-up season has 8, so the card is not there (the season of the line-ups has it).
     assert.ok(!playingTimeHtml.includes('aria-labelledby="betrokken"'), 'the made-up season has too few goals')
@@ -2721,6 +2725,7 @@ await withEmptyDatabase((database) =>
       anchorProblems(page, html, [
         ...seasonPitchAnchors,
         ...seasonInvolvementAnchors,
+        ...seasonMinutesPerGoalAnchors,
         ...publishedAnchors['/spelers/speeltijd'],
       ]),
       [],
@@ -2741,6 +2746,21 @@ await withEmptyDatabase((database) =>
     assert.match(involvementCard, />doelpunten<.*?>assists<.*?>totaal</s)
     assert.match(involvementCard, /Spits.*?Tussenin.*?Balafpakker.*?Voorbeeldstraat/s)
     assert.match(involvementCard, /Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf/)
+    // Minuten per doelpunt (#2292): after Minuten and before Assists, the three players with 3
+    // or more goals by their minutes per goal with no bar, and what the card counts.
+    const minutesPerGoalCard = html.slice(
+      html.indexOf('aria-labelledby="minuten-per-doelpunt"'),
+      html.indexOf('aria-labelledby="assists"'),
+    )
+    assert.ok(html.indexOf('aria-labelledby="minuten"') < html.indexOf('aria-labelledby="minuten-per-doelpunt"'))
+    assert.match(
+      minutesPerGoalCard,
+      /<caption class="hf-visually-hidden">De top 5 van de spelers met de beste verhouding minuten per doelpunt/,
+    )
+    assert.match(minutesPerGoalCard, />minuten per doelpunt</)
+    assert.match(minutesPerGoalCard, /Spits.*?Voorbeeldstraat.*?Tussenin/s)
+    assert.doesNotMatch(minutesPerGoalCard, /hf-bar"|hf-key/)
+    assert.match(textOf(minutesPerGoalCard), /Telt alle 12 doelpunten\./)
     const involvementLeague = await (await fetch(`${page}?competitie=eredivisie`)).text()
     assert.ok(involvementLeague.includes('aria-labelledby="betrokken"'), 'the switch must not take the card away')
 
