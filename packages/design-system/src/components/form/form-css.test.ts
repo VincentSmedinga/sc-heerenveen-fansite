@@ -15,7 +15,7 @@ describe('form.css', () => {
   })
 
   it('keeps a narrow form to the width of an address', () => {
-    expect(css).toMatch(/\.hf-form-narrow \{\s*max-inline-size: 24rem;/)
+    expect(css).toMatch(/\.hf-form-narrow \{[^}]*max-inline-size: 24rem;/)
   })
 
   it('makes a button of a narrow form as wide as the form where the form is below its maximum', () => {
