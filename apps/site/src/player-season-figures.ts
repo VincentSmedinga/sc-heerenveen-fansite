@@ -10,6 +10,7 @@ import {
   playingTimeShare,
   type ReportFigures,
   reportsCoverSeason,
+  sortNameOf,
 } from './report-figures'
 
 // The fifteen figures of each player of a season for the table of all the players (#2308). The
@@ -55,6 +56,8 @@ export type SeasonFigureRow = {
   href?: string
   id: number
   name: string
+  /** What the name sorts on: the family name without its prefix. */
+  sortName: string
   surname: string
 }
 
@@ -124,7 +127,14 @@ export function seasonFigureTable(
         yellowCards: value(yellow),
       }
 
-      return { figures, id: stats.playerId, name: stats.name, ...nameOf(stats), ...hrefOf(stats) }
+      return {
+        figures,
+        id: stats.playerId,
+        name: stats.name,
+        sortName: sortNameOf(stats),
+        ...nameOf(stats),
+        ...hrefOf(stats),
+      }
     })
 
   return { columns, rows }

@@ -148,6 +148,11 @@ export const pages = [
   },
   {
     description:
+      'Alle spelers van sc Heerenveen 1 dit seizoen in één tabel, met hun wedstrijden, minuten, wissels, doelpunten, assists en kaarten, uit de wedstrijdverslagen.',
+    path: '/spelers/speeltijd/alle-spelers',
+  },
+  {
+    description:
       'Alle spelers die ooit in de selectie van sc Heerenveen stonden, per land, met hun linie en jaren. Bron: Wikipedia en sc Heerenveen Fansite.',
     path: '/spelers/overzicht/land',
   },

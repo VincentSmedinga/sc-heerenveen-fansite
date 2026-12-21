@@ -349,6 +349,11 @@ export function nameOf(stats: PlayerReportStats) {
   return personNameParts(stats) ?? { givenName: capitaliseName(stats.name), surname: '' }
 }
 
+/** What puts players with the same figure in order: the family name, then the whole name. */
+export function sortNameOf(stats: PlayerReportStats) {
+  return personSortName(stats) || stats.name
+}
+
 /**
  * The sentence over the card Invallers die scoorden (#2098): the goals of all substitutes out
  * of the goals we scored in the matches the card rests on. With one goal in all, "1 van de 1"
@@ -398,9 +403,4 @@ function shownOf(stats: PlayerReportStats, figure: RankedFigure): { goals: numbe
   }
 
   return { goals: rankedCount(stats, figure) }
-}
-
-/** What puts players with the same figure in order: the family name, then the whole name. */
-function sortNameOf(stats: PlayerReportStats) {
-  return personSortName(stats) || stats.name
 }

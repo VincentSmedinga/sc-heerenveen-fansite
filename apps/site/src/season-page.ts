@@ -96,6 +96,18 @@ export const allMatchWinnersPath = `${playerGoalsPath}/matchwinnaars`
 export const playerPlayingTimePath = `${playersPath}/speeltijd`
 
 /**
+ * The page with the table of all players and all their figures, a child of Speeltijd (#2309).
+ * `/spelers/speeltijd/alle-spelers` is the current season, and
+ * `/spelers/speeltijd/2025-26/alle-spelers` another. The fixed address comes before the season
+ * of `[seizoen]` in the router.
+ */
+export const allPlayersPath = `${playerPlayingTimePath}/alle-spelers`
+
+/** The address of the page of all players of a season: one address for each season. */
+export const allPlayersAddress = (season: string, current: string) =>
+  season === current ? allPlayersPath : `${playerPlayingTimePath}/${season.replace('/', '-')}/alle-spelers`
+
+/**
  * The address of the theme page Historie of Spelers, the third one. It has no season and no
  * choice of competition: everything on it counts every season. `historie` is a reserved address
  * below `/spelers`.

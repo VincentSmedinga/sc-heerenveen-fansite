@@ -40,6 +40,21 @@ export const playerPlayingTimeMetadata = (season: string): Promise<Metadata> =>
   })
 
 /**
+ * The ways on from a season without a match report: its goals, and the latest season that has
+ * line-ups. Each says where it goes, and both keep the choice of competition.
+ */
+export function noReportLinks(season: string, query: string, latest: string | undefined) {
+  const now = seasonOf(new Date())
+
+  return [
+    { href: `${seasonAddress(playerGoalsPath, season, now)}${query}`, label: `Doelpunten van ${season}` },
+    ...(latest === undefined
+      ? []
+      : [{ href: `${seasonAddress(playerPlayingTimePath, latest, now)}${query}`, label: `Speeltijd van ${latest}` }]),
+  ]
+}
+
+/**
  * Speeltijd of the players of a season: `/spelers/speeltijd` for the current season and
  * `/spelers/speeltijd/2025-26` for another, which is what the two routes render. It is a theme
  * page (see ThemePage), the second of Spelers, for what only the seasons with match reports
@@ -290,21 +305,6 @@ async function loadReportSeasons() {
 
     return undefined
   }
-}
-
-/**
- * The ways on from a season without a match report: its goals, and the latest season that has
- * line-ups. Each says where it goes, and both keep the choice of competition.
- */
-function noReportLinks(season: string, query: string, latest: string | undefined) {
-  const now = seasonOf(new Date())
-
-  return [
-    { href: `${seasonAddress(playerGoalsPath, season, now)}${query}`, label: `Doelpunten van ${season}` },
-    ...(latest === undefined
-      ? []
-      : [{ href: `${seasonAddress(playerPlayingTimePath, latest, now)}${query}`, label: `Speeltijd van ${latest}` }]),
-  ]
 }
 
 /**

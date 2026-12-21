@@ -1,0 +1,264 @@
+import type { PublicMatch } from '@fansite/db/queries'
+
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { getMatchData, getMatchSeasons, getReportSeasons } from '#src/matches'
+import { getSeasonReportFigures } from '#src/season-report-figures'
+import { matchData } from '#src/test-matches'
+import { figuresData, noReports } from '#src/test-report-figures'
+import { withoutIcons } from '#src/without-icons'
+
+import SeasonAllPlayersPage, { generateMetadata as seasonMetadata } from '../[seizoen]/alle-spelers/page'
+import CurrentAllPlayersPage, { generateMetadata } from './page'
+
+// Only the queries are replaced: the page, its table and its counting are the real ones.
+vi.mock('#src/matches', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getMatchData: vi.fn(),
+  getMatchSeasons: vi.fn(),
+  getReportSeasons: vi.fn(),
+}))
+vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
+
+// The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
+const now = new Date('2026-10-23T13:40:00Z')
+
+const played = matchData.matches.find((item) => item.status === 'played')!
+
+type SearchParams = Record<string, string | string[] | undefined>
+
+const earlier = (season: string) => ({
+  ...matchData,
+  matches: [{ ...played, goals: [] as PublicMatch['goals'] }],
+  season,
+})
+
+const render = async (searchParams: SearchParams = {}) =>
+  withoutIcons(renderToStaticMarkup(await CurrentAllPlayersPage({ searchParams: Promise.resolve(searchParams) })))
+
+const renderSeason = async (seizoen: string, searchParams: SearchParams = {}) =>
+  withoutIcons(
+    renderToStaticMarkup(
+      await SeasonAllPlayersPage({
+        params: Promise.resolve({ seizoen }),
+        searchParams: Promise.resolve(searchParams),
+      }),
+    ),
+  )
+
+/** The digest of the error that `notFound()` and `redirect()` throw, which Next.js answers. */
+const digestOf = async (promise: Promise<unknown>) =>
+  promise.then(
+    () => undefined,
+    (error: unknown) => (error as { digest?: string }).digest,
+  )
+
+/** The names of the players in the order of the rows. */
+const namesOf = (html: string) =>
+  [...html.matchAll(/<th[^>]*scope="row"[^>]*>(.*?)<\/th>/gs)].map(([, cell]) =>
+    cell!.replaceAll(/<[^>]*>/g, '').trim(),
+  )
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(now)
+  vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getMatchData).mockReset()
+  vi.mocked(getMatchData).mockImplementation(async (season = '2026/27') =>
+    season === '2026/27' ? { ...matchData, season } : earlier(season),
+  )
+  vi.mocked(getMatchSeasons).mockReset()
+  vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2005/06'])
+  vi.mocked(getReportSeasons).mockReset()
+  vi.mocked(getReportSeasons).mockResolvedValue(['2005/06', '2026/27'])
+  vi.mocked(getSeasonReportFigures).mockReset()
+  vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllEnvs()
+})
+
+describe('the page /spelers/speeltijd/alle-spelers', () => {
+  it('has the link back, the heading as the only h1, the number of players and the choices', async () => {
+    const html = await render()
+
+    expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Alle spelers, alle cijfers</h1>'])
+    expect(html).toContain('5 spelers staan in de verslagen')
+    expect(html).toMatch(/<a [^>]*href="\/spelers\/speeltijd"[^>]*>.*?Speeltijd 2026\/27/s)
+    expect(html).toMatch(/<form [^>]*action="\/spelers\/speeltijd\/alle-spelers\/kies"/)
+    expect(html).not.toContain('Alle seizoenen')
+  })
+
+  it('has the table with the fifteen columns, row numbers and the minutes as the order it starts in', async () => {
+    const html = await render()
+    const headers = [...html.matchAll(/<th[^>]*scope="col"[^>]*>(.*?)<\/th>/gs)].map(([, cell]) =>
+      cell!
+        .replaceAll(/<[^>]*>/g, ' ')
+        .replaceAll(/\s+/g, ' ')
+        .trim(),
+    )
+
+    expect(headers).toEqual([
+      '# nummer',
+      'Speler',
+      'gespeeld',
+      'minuten',
+      'aandeel speeltijd',
+      'volle wedstrijden',
+      'basis',
+      'gewisseld',
+      'ingevallen',
+      'doelpunten als invaller',
+      'doelpunten',
+      'assists',
+      'totaal',
+      'minuten per doelpunt',
+      'geel',
+      'rood',
+      'nul',
+    ])
+    expect(html).toMatch(/<th[^>]*aria-sort="descending"[^>]*>.*?minuten/s)
+    // Vos and Mees have the same minutes: the one with the earlier surname stands first.
+    expect(namesOf(html)).toEqual(['Luca Oyen', 'Pim Mees', 'Sander Vos', 'Jan Bank', 'Kees Reserve'])
+  })
+
+  it('says in a sentence that Totaal and Minuten per doelpunt are missing and dashes the cells', async () => {
+    const html = await render()
+    const text = html.replaceAll(/<[^>]*>/g, ' ').replaceAll(/\s+/g, ' ')
+
+    expect(text).toContain('Op basis van 12 van de 14 wedstrijden.')
+    expect(text).toContain('Het totaal van doelpunten en assists staat er niet')
+    expect(html).toContain('niet bekend')
+    expect(html).toContain('geen keeper')
+  })
+
+  it('starts on the column of ?sorteer=, the least first for minutes per goal', async () => {
+    const html = await render({ sorteer: 'assists' })
+
+    expect(html).toMatch(/<th[^>]*aria-sort="descending"[^>]*>.*?assists/s)
+    // Vos and Bank have the same assists: the earlier surname stands first.
+    expect(namesOf(html).slice(0, 2)).toEqual(['Jan Bank', 'Sander Vos'])
+  })
+
+  it.each(['onzin', 'totaal'])('starts on the minutes for ?sorteer=%s', async (sorteer) => {
+    expect(namesOf(await render({ sorteer }))[0]).toBe('Luca Oyen')
+    expect(await render({ sorteer })).toMatch(/<th[^>]*aria-sort="descending"[^>]*>.*?minuten/s)
+  })
+
+  it('starts on minutes per goal, the least first, for ?sorteer=minuten-per-doelpunt', async () => {
+    const html = await render({ sorteer: 'minuten-per-doelpunt' })
+
+    expect(html).toMatch(/<th[^>]*aria-sort="ascending"[^>]*>.*?minuten per doelpunt/s)
+    expect(namesOf(html)[0]).toBe('Luca Oyen')
+  })
+
+  it('starts on the minutes for a column that is missing in this season', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, known: 3 })
+
+    const html = await render({ sorteer: 'minuten-per-doelpunt' })
+
+    expect(html).toMatch(/<th[^>]*aria-sort="descending"[^>]*>.*?minuten/s)
+    expect(html).toContain('Minuten per doelpunt staat er niet: de verslagen dekken minder dan de helft')
+  })
+
+  it('starts on the minutes for a ?sorteer= that is given twice', async () => {
+    expect(await render({ sorteer: ['assists', 'goals'] })).toMatch(/<th[^>]*aria-sort="descending"[^>]*>.*?minuten/s)
+  })
+
+  it('counts the choice of competition and reads the whole season for Totaal', async () => {
+    await render({ competitie: 'eredivisie' })
+
+    expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'league')
+    expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'all')
+  })
+
+  it('is "niet gevonden" for a competition that is not known or is given twice', async () => {
+    expect(await digestOf(CurrentAllPlayersPage({ searchParams: Promise.resolve({ competitie: 'onzin' }) }))).toMatch(
+      /NEXT_HTTP_ERROR_FALLBACK;404/,
+    )
+    expect(
+      await digestOf(CurrentAllPlayersPage({ searchParams: Promise.resolve({ competitie: ['eredivisie', 'beker'] }) })),
+    ).toMatch(/NEXT_HTTP_ERROR_FALLBACK;404/)
+  })
+
+  it('says what Speeltijd says for a season without a report, with the two ways on', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
+
+    const html = await render()
+
+    expect(html).toContain('Van 2026/27 hebben we geen opstellingen, minuten of assists.')
+    expect(html).toContain('Doelpunten van 2026/27')
+    expect(html).not.toContain('<table')
+  })
+
+  it('says the sentence of the theme pages for a season without a played match', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      matches: [{ ...played, goalsAgainst: null, goalsFor: null, status: 'scheduled' }],
+      season: '2026/27',
+    })
+
+    expect(await render()).toContain('Van 2026/27 is nog geen wedstrijd gespeeld.')
+  })
+
+  it('says that there are no players when the reports have none', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, players: [] })
+
+    const html = await render()
+
+    expect(html).toContain('Er staan nog geen spelers in de verslagen.')
+    expect(html).not.toContain('<table')
+  })
+
+  it('shows the error page when the reports cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(getSeasonReportFigures).mockRejectedValue(new Error('connect ECONNREFUSED'))
+
+    expect(await render()).toContain('/spelers/speeltijd/alle-spelers')
+  })
+
+  it('has the title, the description and the canonical address of the page', async () => {
+    const metadata = await generateMetadata()
+
+    expect(metadata.title).toBe('Alle spelers, alle cijfers 2026/27')
+    expect(metadata.alternates?.canonical).toMatch(/\/spelers\/speeltijd\/alle-spelers$/)
+    expect(metadata.description).toContain('Alle spelers van sc Heerenveen 1')
+  })
+})
+
+describe('the page /spelers/speeltijd/<season>/alle-spelers', () => {
+  it('has the table of the season, with the season in the link back and the caption', async () => {
+    const html = await renderSeason('2005-06')
+
+    expect(getSeasonReportFigures).toHaveBeenCalledWith('2005/06', 'all')
+    expect(html).toContain('in het seizoen 2005/06')
+    expect(html).toMatch(/<a [^>]*href="\/spelers\/speeltijd\/2005-06"[^>]*>.*?Speeltijd 2005\/06/s)
+  })
+
+  it('names the season in the line when the reports have no player', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...figuresData, players: [] })
+
+    expect(await renderSeason('2005-06')).toContain('In de verslagen van 2005/06 staan geen spelers.')
+  })
+
+  it('is "niet gevonden" for a season we have no matches of and for an address that is no season', async () => {
+    for (const seizoen of ['2099-00', '2010-11', 'onzin', 'alle']) {
+      expect(await digestOf(renderSeason(seizoen))).toMatch(/NEXT_HTTP_ERROR_FALLBACK;404/)
+    }
+  })
+
+  it('sends the current season to the address without a season', async () => {
+    expect(await digestOf(renderSeason('2026-27'))).toContain('/spelers/speeltijd/alle-spelers')
+  })
+
+  it('has the canonical address of the season in its metadata', async () => {
+    const metadata = await seasonMetadata({ params: Promise.resolve({ seizoen: '2005-06' }) })
+
+    expect(metadata.title).toBe('Alle spelers, alle cijfers 2005/06')
+    expect(metadata.alternates?.canonical).toMatch(/\/spelers\/speeltijd\/2005-06\/alle-spelers$/)
+  })
+})

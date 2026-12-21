@@ -1,0 +1,290 @@
+import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
+
+import { seasonOf } from '@fansite/db/season'
+import {
+  Card,
+  DataTable,
+  Heading,
+  Link,
+  Page,
+  PlayerName,
+  SeasonPicker,
+  tableLegend,
+  Text,
+} from '@fansite/design-system'
+import { notFound } from 'next/navigation'
+
+import {
+  allPlayersGroups,
+  legendColumns,
+  missingSentences,
+  rowsOf,
+  startingOrder,
+  tableColumnsOf,
+} from '#src/all-players-table'
+import { competitionFields, competitionQuery, competitionWords, parseCompetition } from '#src/competition'
+import { CompetitionSwitch } from '#src/CompetitionSwitch'
+import { reasonOf } from '#src/errors'
+import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
+import { choiceFor, getReportSeasons, homeAwayOf } from '#src/matches'
+import { SourceCredit } from '#src/MatchViews'
+import { pageMetadata, seasonPageMetadata } from '#src/metadata'
+import { basedOnSentence } from '#src/player-goals'
+import { seasonFigureTable } from '#src/player-season-figures'
+import {
+  allPlayersAddress,
+  allPlayersPath,
+  loadSeasonPage,
+  pickerPathOf,
+  playerPlayingTimePath,
+  type SearchParams,
+} from '#src/season-page'
+import { getSeasonReportFigures } from '#src/season-report-figures'
+import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
+import { ServerError } from '#src/ServerError'
+import { errorMetadata } from '#src/theme-data'
+import { NoMatchesYet, ThemeNotice } from '#src/ThemePage'
+
+import { noReportLinks } from './playing-time-page'
+
+const title = 'Alle spelers, alle cijfers'
+
+/** The title, description and canonical address of the page of all players of a season. */
+export async function allPlayersMetadata(season: string): Promise<Metadata> {
+  const loaded = await loadSeasonPage(season, allPlayersPath)
+
+  if (loaded.kind === 'error') {
+    return errorMetadata()
+  }
+
+  const current = seasonOf(new Date())
+  const pageTitle = `${title} ${season}`
+
+  return season === current
+    ? pageMetadata(allPlayersPath, pageTitle)
+    : seasonPageMetadata(allPlayersPath, allPlayersAddress(season, current), {
+        description: `Alle spelers van sc Heerenveen 1 in ${season} in één tabel, met hun wedstrijden, minuten, wissels, doelpunten, assists en kaarten, uit de wedstrijdverslagen, met de bron erbij: ${sourceName(seasonSourceOf(loaded.kind === 'found' ? loaded.data : undefined))}.`,
+        title: pageTitle,
+      })
+}
+
+/**
+ * The page of all players of a season with all their figures (#2309), a child of Speeltijd:
+ * `/spelers/speeltijd/alle-spelers` for the current season and
+ * `/spelers/speeltijd/2025-26/alle-spelers` for another. It has no item in the bar of Spelers.
+ * Under the link back to Speeltijd stand the heading, the number of players, the choices of
+ * season (without all seasons) and competition, and one card with the table of #2306 and the
+ * fifteen figures of #2308. The table starts on the minutes, the most first, or on the column
+ * of `?sorteer=` (see `startingOrder`), which a link from a card of Speeltijd gives. A season
+ * without reports, one without a played match, a season that we have no matches of and a
+ * `?competitie=` that is not known or is given twice do what Speeltijd does.
+ */
+export async function AllPlayersPage({
+  searchParams,
+  season,
+}: {
+  searchParams: Promise<SearchParams>
+  season: string
+}) {
+  const { competitie, sorteer } = await searchParams
+  const chosen = parseCompetition(competitie)
+  const loaded = await loadSeasonPage(season, allPlayersPath)
+
+  if (chosen === undefined || loaded.kind === 'unknown') {
+    notFound()
+  }
+
+  const now = seasonOf(new Date())
+  const retry = <ServerError retryHref={allPlayersAddress(season, now)} />
+
+  if (loaded.kind === 'error') {
+    return retry
+  }
+
+  const { data, seasons } = loaded
+  const layout = (competition: typeof chosen, children: ReactNode, line?: string, credit?: ReactNode) => (
+    <AllPlayersLayout
+      back={`${seasonAddress(playerPlayingTimePath, season, now)}${competitionQuery(competition)}`}
+      competition={competition}
+      credit={credit}
+      line={line}
+      matches={data.matches}
+      season={season}
+      seasons={seasons}
+    >
+      {children}
+    </AllPlayersLayout>
+  )
+
+  if (homeAwayOf(data.matches, 'all').total.played === 0) {
+    return layout(
+      chosen,
+      <NoMatchesYet
+        allSeasons={false}
+        competition={chosen}
+        path={playerPlayingTimePath}
+        season={season}
+        seasons={seasons}
+        theme="Speeltijd"
+      />,
+    )
+  }
+
+  const competition = choiceFor(data.matches, chosen)
+  const figures = await loadFigures(season, competition)
+  const whole = competition === 'all' ? figures : await loadFigures(season, 'all')
+
+  if (figures === undefined || whole === undefined) {
+    return retry
+  }
+
+  if (!figures.seasonHasReports) {
+    const reportSeasons = await loadReportSeasons()
+
+    return layout(
+      competition,
+      <ThemeNotice links={noReportLinks(season, competitionQuery(competition), reportSeasons?.at(-1))}>
+        {`Van ${season} hebben we geen opstellingen, minuten of assists.`}
+      </ThemeNotice>,
+    )
+  }
+
+  const table = seasonFigureTable(figures, whole)
+  const count = table.rows.length
+  const sentences = [basedOnSentence(figures), ...missingSentences(table.columns)].filter(
+    (sentence) => sentence !== undefined,
+  )
+  const competitions = data.matches.map((match) => match.competition)
+  const imageSeason = season === now ? undefined : season
+
+  return layout(
+    competition,
+    <Card as="div">
+      {count === 0 ? (
+        <Text>
+          {imageSeason === undefined
+            ? 'Er staan nog geen spelers in de verslagen.'
+            : `In de verslagen van ${imageSeason} staan geen spelers.`}
+        </Text>
+      ) : (
+        <>
+          <DataTable
+            caption={`Alle spelers in de verslagen van sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}, met al hun cijfers`}
+            columns={['Speler', ...tableColumnsOf()]}
+            defaultSort={startingOrder(sorteer, table.columns)}
+            groups={allPlayersGroups}
+            legend={tableLegend(legendColumns)}
+            rowNumbers
+            rows={rowsOf(table.rows).map((row, index) => {
+              const player = table.rows[index]!
+
+              return {
+                ...row,
+                display: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
+              }
+            })}
+          />
+          {sentences.length === 0 ? null : <Text appearance="meta">{sentences.join(' ')}</Text>}
+        </>
+      )}
+    </Card>,
+    count === 0 ? undefined : count === 1 ? '1 speler staat in de verslagen' : `${count} spelers staan in de verslagen`,
+    <SourceCredit
+      edited={data.edited}
+      fromStatsApi={figures.fromStatsApi === true}
+      pages={data.pages}
+      season={data.season}
+      source={sourceOf(data.matches)}
+    />,
+  )
+}
+
+/**
+ * The layout: the link back to Speeltijd of the season, the heading with the number of players
+ * under it, the choices beside it (under it on a phone), one card across the page (or a
+ * notice in its place) and the credit. The source order is the order on a phone and of the
+ * keyboard.
+ */
+function AllPlayersLayout({
+  back,
+  children,
+  competition,
+  credit,
+  line,
+  matches,
+  season,
+  seasons,
+}: {
+  back: string
+  children: ReactNode
+  competition: Parameters<typeof competitionFields>[0]
+  credit?: ReactNode
+  line?: string | undefined
+  matches: Parameters<typeof CompetitionSwitch>[0]['matches']
+  season: string
+  seasons: readonly string[]
+}) {
+  const areas = {
+    narrow: ['back', 'head', 'toolbar', 'list', ...(credit === undefined ? [] : ['credit'])],
+    wide: ['back back', 'head toolbar', 'list list', ...(credit === undefined ? [] : ['credit credit'])],
+  }
+
+  return (
+    <Page.Main areas={areas}>
+      <Page.Back>
+        <Text>
+          <Link href={back} icon="arrow-left">
+            {`Speeltijd ${season}`}
+          </Link>
+        </Text>
+      </Page.Back>
+      <Page.Cell area="head">
+        <Heading level={1}>{title}</Heading>
+        {line === undefined ? null : <Text appearance="meta">{line}</Text>}
+      </Page.Cell>
+      <Page.Toolbar>
+        <SeasonPicker
+          action={pickerPathOf(allPlayersPath)}
+          fields={competitionFields(competition)}
+          options={seasonChoices(seasons)}
+          size="small"
+          value={seasonSlug(season)}
+        />
+        <CompetitionSwitch
+          address={allPlayersAddress(season, seasonOf(new Date()))}
+          competition={competition}
+          matches={matches}
+        />
+      </Page.Toolbar>
+      <Page.Cell area="list">{children}</Page.Cell>
+      {credit === undefined ? null : <Page.Cell area="credit">{credit}</Page.Cell>}
+    </Page.Main>
+  )
+}
+
+/**
+ * The figures from the match reports of the season, or undefined when they could not be read
+ * (the error is logged): without them the page can't say what it has, so it shows the error
+ * page.
+ */
+async function loadFigures(season: string, competition: Parameters<typeof getSeasonReportFigures>[1]) {
+  try {
+    return await getSeasonReportFigures(season, competition)
+  } catch (error) {
+    console.error(`Could not read the match reports for ${allPlayersPath}: ${reasonOf(error)}`)
+
+    return undefined
+  }
+}
+
+/** The seasons that have a match report, or undefined when they could not be read (logged). */
+async function loadReportSeasons() {
+  try {
+    return await getReportSeasons()
+  } catch (error) {
+    console.error(`Could not read the seasons with reports for ${allPlayersPath}: ${reasonOf(error)}`)
+
+    return undefined
+  }
+}

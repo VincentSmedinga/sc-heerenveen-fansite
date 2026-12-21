@@ -46,6 +46,9 @@ const clubPath = /^\/tegenstanders\/([^/]+)$/u
 const seasonPath =
   /^(\/wedstrijden\/(?:seizoen|resultaten|doelpunten|rondom)|\/wedstrijden|\/spelers\/doelpunten|\/spelers\/speeltijd|\/spelers)\/([^/]+)$/u
 
+/** The page of all players of a season, `/spelers/speeltijd/2025-26/alle-spelers` (#2309). */
+const allPlayersSeasonPath = /^(\/spelers\/speeltijd)\/([^/]+)\/alle-spelers$/u
+
 const matchPath = /^(\/wedstrijden)\/([^/]+)\/\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/u
 
 /**
@@ -55,14 +58,17 @@ const matchPath = /^(\/wedstrijden)\/([^/]+)\/\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-
  * shape of one. The same holds for the theme pages of Wedstrijden:
  * `/wedstrijden/seizoen/2025-26`, `/wedstrijden/resultaten/2025-26`,
  * `/wedstrijden/doelpunten/2025-26` and `/wedstrijden/rondom/2025-26` count under their theme,
- * and so do `/spelers/doelpunten/2025-26` and `/spelers/speeltijd/2025-26`. The page of a
+ * and so do `/spelers/doelpunten/2025-26` and `/spelers/speeltijd/2025-26`. The page of all
+ * players of a season, `/spelers/speeltijd/2025-26/alle-spelers`, counts as a visit to
+ * `/spelers/speeltijd/alle-spelers`. The page of a
  * match, `/wedstrijden/2025-26/2025-11-01-fc-twente`, counts as a visit to `/wedstrijden` for
  * the same reason.
  */
 const countedPathOf = (path: string) => {
-  const [, page, slug] = seasonPath.exec(path) ?? matchPath.exec(path) ?? []
+  const [, page, slug] = seasonPath.exec(path) ?? matchPath.exec(path) ?? allPlayersSeasonPath.exec(path) ?? []
+  const counted = allPlayersSeasonPath.test(path) ? `${page}/alle-spelers` : page
 
-  return page !== undefined && seasonFromSlug(slug) !== undefined ? page : path
+  return page !== undefined && seasonFromSlug(slug) !== undefined ? counted : path
 }
 
 /** What a visit needs to be counted. */

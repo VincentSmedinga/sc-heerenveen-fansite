@@ -227,6 +227,19 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/speeltijd?competitie=onzin', status: 404 },
   { path: '/spelers/speeltijd/2099-00', status: 404 },
   { path: '/spelers/speeltijd/onzin', status: 404 },
+  // All players, all figures (#2309), a child of Speeltijd: the current season, an earlier
+  // season without a report (the notice), the season of the made-up line-ups, the start orders
+  // of `?sorteer=`, the route behind its season picker and the addresses that say "niet
+  // gevonden".
+  { path: '/spelers/speeltijd/alle-spelers', status: 200 },
+  { path: '/spelers/speeltijd/alle-spelers?sorteer=assists', status: 200 },
+  { path: '/spelers/speeltijd/alle-spelers?competitie=eredivisie', status: 200 },
+  { path: `/spelers/speeltijd/${earlierSeasonSlug()}/alle-spelers`, status: 200 },
+  { path: `/spelers/speeltijd/${lineUpSeasonSlug}/alle-spelers`, status: 200 },
+  { path: `/spelers/speeltijd/alle-spelers/kies?seizoen=${earlierSeasonSlug()}&competitie=eredivisie`, status: 200 },
+  { path: '/spelers/speeltijd/alle-spelers?competitie=onzin', status: 404 },
+  { path: '/spelers/speeltijd/2099-00/alle-spelers', status: 404 },
+  { path: '/spelers/speeltijd/onzin/alle-spelers', status: 404 },
   // The theme page Historie of Spelers (#1889): one address, without a season or a choice of
   // competition, so a `?competitie=` that is not known is not "niet gevonden" either.
   { path: '/spelers/historie', status: 200 },
