@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 
-import { Heading, Link, Page, Text, Time } from '@fansite/design-system'
+import { Card, Heading, Link, List, Page, Text, Time } from '@fansite/design-system'
 
 import { email } from '#src/contact'
 import { pageMetadata } from '#src/metadata'
+import { pageAreas } from '#src/page-areas'
 import { dateOf } from '#src/updates'
 
 // Render on each request: the canonical URL and the Open Graph address come from SITE_ENV,
@@ -14,15 +15,23 @@ export const generateMetadata = (): Metadata => pageMetadata('/toegankelijkheid'
 
 // The day the statement was drawn up or last updated, as YYYY-MM-DD. Change it here whenever
 // the text changes.
-const statementDate = '2026-12-14'
+const statementDate = '2026-12-21'
+
+// The statement stands in the wide column. The card with what we do in practice stands in the
+// narrow one, beside it on a wide screen and after it on a phone.
+const areas = pageAreas({ after: ['side'], main: ['belofte', 'doen', 'contact', 'nagekeken'] })
 
 // A short statement that promises only what has been checked. When what we check or find
-// changes, this text changes with it, in the same pull request.
+// changes, this text changes with it, in the same pull request. The card follows
+// docs/toegankelijkheid.md too: each example in it comes from that document or from a check
+// in CI, so it changes when they do.
 export default function AccessibilityPage() {
   return (
-    <Page.Main>
-      <Page.Cell>
+    <Page.Main areas={areas}>
+      <Page.Cell area="head">
         <Heading level={1}>Toegankelijkheid</Heading>
+      </Page.Cell>
+      <Page.Cell area="belofte">
         <Heading anchor id="belofte" level={2}>
           Wat we beloven
         </Heading>
@@ -30,17 +39,19 @@ export default function AccessibilityPage() {
           We streven naar WCAG 2.2, niveau AA. De sites waar onze koppen naartoe linken, de artikelen van de bronnen en
           het forum zijn niet van ons. Ze vallen niet onder deze verklaring.
         </Text>
+      </Page.Cell>
+      <Page.Cell area="doen">
         <Heading anchor id="wat-we-doen" level={2}>
           Wat we al doen
         </Heading>
         <Text>
-          We vinden toegankelijkheid belangrijk. Alles wat we toevoegen, maken we vanaf het begin toegankelijk. Een
-          programma controleert elke pagina, in licht en donker. We lopen een checklist langs. Lopende tekst haalt een
-          contrast van 7:1, je ziet altijd waar de focus staat en knoppen zijn minstens 44 pixels hoog. De pagina's
-          lopen door zonder zijwaarts scrollen, ook op 320 pixels breed met tekst op 200% of een ruimere tekstafstand.
-          In sommige grafieken en bij gele en rode kaarten is kleur nog het enige verschil. De cijfers van grafieken
-          staan ook als tekst.
+          We vinden toegankelijkheid belangrijk. Alles wat we toevoegen, maken we vanaf het begin toegankelijk. Lopende
+          tekst haalt een contrast van 7:1, je ziet altijd waar de focus staat en knoppen zijn minstens 44 pixels hoog.
+          Wat nog niet goed is: in sommige grafieken en bij gele en rode kaarten is kleur nog het enige verschil. De
+          cijfers van grafieken staan ook als tekst.
         </Text>
+      </Page.Cell>
+      <Page.Cell area="contact">
         <Heading anchor id="contact" level={2}>
           Hoe je ons bereikt
         </Heading>
@@ -52,6 +63,8 @@ export default function AccessibilityPage() {
           . Zeg erbij om welke pagina het gaat en welke browser of welk hulpmiddel je gebruikt. We pakken een melding zo
           snel mogelijk op.
         </Text>
+      </Page.Cell>
+      <Page.Cell area="nagekeken">
         <Heading anchor id="nagekeken" level={2}>
           Wanneer we het nakeken
         </Heading>
@@ -60,6 +73,25 @@ export default function AccessibilityPage() {
           werken haar bij als er iets verandert.
         </Text>
       </Page.Cell>
+      <Page.Section area="side" aria-label="Wat we in de praktijk doen">
+        <Card aria-labelledby="zo-testen-we" surface="soft">
+          <Heading id="zo-testen-we" level={2}>
+            Zo testen we
+          </Heading>
+          <List role="list">
+            <List.Item>Een programma controleert elke pagina, in licht en donker.</List.Item>
+            <List.Item>We meten het contrast van tekst en achtergrond.</List.Item>
+            <List.Item>
+              We kijken of een pagina op een smal scherm van 320 pixels breed niet zijwaarts schuift, ook met tekst op
+              200%.
+            </List.Item>
+            <List.Item>
+              We lezen de pagina's met grote tekst en letten op tekst die over elkaar loopt of wegvalt.
+            </List.Item>
+            <List.Item>Alles moet ook met alleen het toetsenbord kunnen. Dat staat op onze checklist.</List.Item>
+          </List>
+        </Card>
+      </Page.Section>
     </Page.Main>
   )
 }
