@@ -9,6 +9,12 @@ const figures = [
 ]
 
 describe('StatisticsCard', () => {
+  it('takes the colour and the drawing of its game', () => {
+    render(<StatisticsCard figures={figures} game="prognose" />)
+
+    expect(screen.getByRole('region', { name: 'In cijfers' }).classList.contains('hf-card-game-prognose')).toBe(true)
+  })
+
   it('names the card "In cijfers" with a heading that stays in the document', () => {
     render(<StatisticsCard figures={figures} />)
 

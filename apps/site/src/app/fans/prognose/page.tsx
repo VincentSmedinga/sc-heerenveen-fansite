@@ -133,6 +133,7 @@ export default async function PredictionPage({
             ),
           points: (
             <SeasonPointsCard
+              game="prognose"
               place={ownRow === undefined ? undefined : placeText(ownRow.place)}
               points={ownRow?.total ?? totalsOf(mine).points}
             >
@@ -158,6 +159,7 @@ export default async function PredictionPage({
                   },
                   season: { count: figures.season, label: 'fans voorspelden dit seizoen' },
                 }}
+                game="prognose"
               />
             ),
         }}

@@ -7,7 +7,7 @@ const meta = preview.meta({
   argTypes: {
     figures: {
       description:
-        'De getallen, het van dit seizoen eerst en dan dat van het archief. Elk getal heeft het getal zelf (`figure`) en de woorden die zeggen wat het telt (`label`).',
+        'De getallen: eerst dat van dit seizoen, dan dat van het archief. Elk getal heeft het getal zelf (`figure`) en de woorden die zeggen wat het telt (`label`).',
       table: { type: { summary: '{ figure: string; label: string }[]' } },
     },
     id: {

@@ -10,7 +10,7 @@ import { gradeText } from '#src/MatchRatingsCard'
  */
 export function LastRound({ winner }: { winner: SeasonWinner }) {
   return (
-    <LastRoundCard>
+    <LastRoundCard game="uitblinker">
       <Text>
         {'Uitblinker: '}
         <Strong>{winner.name}</Strong>

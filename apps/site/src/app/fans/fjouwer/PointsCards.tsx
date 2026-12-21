@@ -180,7 +180,7 @@ export const scoringSummary: readonly { header: string; points: string }[] = (()
 /** The card "Spelregels" beside the game: the short rules, the points and the link to more. */
 export function RulesCard() {
   return (
-    <GameRulesCard href={fjouwerRulesPath}>
+    <GameRulesCard game="fjouwer" href={fjouwerRulesPath}>
       <Text>
         Kies vier spelers voor de volgende wedstrijd, hoogstens twee per linie. Elke speler kun je tien keer per seizoen
         kiezen. Je kunt wijzigen tot de aftrap. De punten komen uit het verslag van de redactie.

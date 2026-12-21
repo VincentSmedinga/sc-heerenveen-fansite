@@ -17,7 +17,7 @@ export function LastRound({ item, now }: { item: FourPoints; now: Date }) {
   const { match } = item
 
   return (
-    <LastRoundCard>
+    <LastRoundCard game="fjouwer">
       {match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null ? (
         <MatchLine match={{ ...match, goalsAgainst: match.goalsAgainst, goalsFor: match.goalsFor }} now={now} played />
       ) : null}

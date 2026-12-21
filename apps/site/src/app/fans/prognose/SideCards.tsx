@@ -27,7 +27,7 @@ export function LastRound({
   ownPoints: number | undefined
 }) {
   return (
-    <LastRoundCard>
+    <LastRoundCard game="prognose">
       <Text>
         {match.home} {match.homeGoals}–{match.awayGoals} {match.away}
       </Text>

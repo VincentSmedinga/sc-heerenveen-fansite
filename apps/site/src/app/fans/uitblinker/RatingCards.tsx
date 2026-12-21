@@ -51,7 +51,7 @@ export function ClosedResultCard({ match, now, ratings }: { match: RatingMatch; 
  */
 export function EarlierWinnersCard({ season, winners }: { season: string; winners: readonly SeasonWinner[] }) {
   return (
-    <Card aria-labelledby="eerdere-winnaars" surface="soft">
+    <Card aria-labelledby="eerdere-winnaars" game="uitblinker" surface="soft">
       <Heading id="eerdere-winnaars" level={2}>
         Eerdere winnaars
       </Heading>
@@ -140,7 +140,7 @@ export function OpenCard({
 /** The card "Spelregels" beside the game: the short rules and the link to all rules. */
 export function RulesCard() {
   return (
-    <GameRulesCard href={ratingRulesPath}>
+    <GameRulesCard game="uitblinker" href={ratingRulesPath}>
       <Text>
         Na elke wedstrijd geef je de spelers en de trainer een cijfer. Wie gemiddeld het hoogst scoort, is de
         uitblinker. Je kunt je cijfers wijzigen zolang het kan. De trainer is nooit de uitblinker.

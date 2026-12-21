@@ -155,6 +155,7 @@ export default async function RatingPage({
                   archive: { count: figures.archive, label: 'cijfers in het archief van de Fansite, 2001 tot 2007' },
                   season: { count: figures.season, label: 'fans gaven dit seizoen cijfers' },
                 }}
+                game="uitblinker"
               />
             ),
         }}

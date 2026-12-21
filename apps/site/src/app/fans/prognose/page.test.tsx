@@ -102,6 +102,8 @@ describe('the cards beside Prognose', () => {
       'Stand',
       'Spelregels',
     ])
+    // Each card beside the game keeps the colour and the drawing of the game.
+    expect(html.match(/hf-card-game-prognose/gu)?.length).toBeGreaterThanOrEqual(4)
     // The season points and the place come from the ranking of the season.
     expect(html).toContain('165')
     expect(html).toContain('2e')

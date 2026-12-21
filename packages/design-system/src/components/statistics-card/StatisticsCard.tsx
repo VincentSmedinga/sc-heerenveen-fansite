@@ -1,11 +1,13 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
-import { Card } from '../card/Card'
+import { Card, type CardGame } from '../card/Card'
 import { classNames } from '../classNames'
 
 export type StatisticsCardProps = Omit<ComponentPropsWithoutRef<'section'>, 'aria-labelledby' | 'children'> & {
   /** The figures, the one of this season first and then the one of the archive. */
   figures: readonly StatisticsFigure[]
+  /** The game the card belongs to: its heading and drawing get the colour of the game. */
+  game?: CardGame
   /** The id of the hidden heading. A page with two cards of this kind gives each its own. */
   id?: string
 }
