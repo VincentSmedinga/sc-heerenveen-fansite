@@ -59,6 +59,9 @@ export type TableColumn = {
  * The card of the goals and assists together has `goalInvolvement` (`totaal`): the boot of the
  * assists kicking a small ball. It stands after `goals` and `assists`.
  *
+ * The card of the minutes per goal has `minutesPerGoal`: the clock of the minutes with a small
+ * ball cut in.
+ *
  * The lists of all time of the players have `hattricks` and `penalties` (the penalties they
  * scored). The seasons in the squad are `seasons`.
  *
@@ -84,6 +87,7 @@ export const tableColumns = {
   home: { icon: 'home', name: 'thuis' },
   lost: { icon: 'lost', name: 'verlies' },
   minutes: { icon: 'minutes', name: 'minuten' },
+  minutesPerGoal: { icon: 'minutesPerGoal', name: 'minuten per doelpunt' },
   penalties: { icon: 'penalties', name: 'strafschoppen' },
   played: { icon: 'played', name: 'gespeeld' },
   points: { icon: 'points', name: 'punten' },

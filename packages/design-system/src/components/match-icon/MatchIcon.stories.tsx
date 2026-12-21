@@ -102,3 +102,32 @@ export const GoalInvolvementDark = meta.story({
     </p>
   ),
 })
+
+// The icon for the minutes per goal, at the sizes of a table header and a legend: the ball is
+// cut into the clock, and has to read at 16 pixels.
+export const MinutesPerGoal = meta.story({
+  name: 'Minuten per doelpunt, van groot naar 16 pixels',
+  render: () => (
+    <p style={{ alignItems: 'baseline', display: 'flex', gap: '1.5rem' }}>
+      {['5.5rem', '2rem', '1.5rem', '1rem'].map((size) => (
+        <span key={size} style={{ fontSize: size }}>
+          <MatchIcon name="minutesPerGoal" />
+        </span>
+      ))}
+    </p>
+  ),
+})
+
+export const MinutesPerGoalDark = meta.story({
+  globals: { theme: 'dark' },
+  name: 'Minuten per doelpunt, donker',
+  render: () => (
+    <p style={{ alignItems: 'baseline', display: 'flex', gap: '1.5rem' }}>
+      {['5.5rem', '2rem', '1.5rem', '1rem'].map((size) => (
+        <span key={size} style={{ fontSize: size }}>
+          <MatchIcon name="minutesPerGoal" />
+        </span>
+      ))}
+    </p>
+  ),
+})
