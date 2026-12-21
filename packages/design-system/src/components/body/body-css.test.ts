@@ -76,7 +76,6 @@ describe('the one place for hyphens', () => {
       // The names above the columns, once for each width of a row on one line.
       'input-table/input-table.css': 2,
       'match-pitch/pitch-player.css': 1,
-      'match-pitch/pitch-sketch.css': 1,
     })
   })
 })

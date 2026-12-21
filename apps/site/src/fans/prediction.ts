@@ -23,6 +23,9 @@ export {
 /** The address of the page of the game. */
 export const predictionPath = '/fans/prognose'
 
+/** The address of the page with what a fan predicted and how well it went (#2272). */
+export const predictionsListPath = `${predictionPath}/je-voorspellingen`
+
 /** The anchor of the card of a match on the page of the game: `wedstrijd-1234`. */
 export const matchAnchor = (matchId: number) => `wedstrijd-${matchId}`
 

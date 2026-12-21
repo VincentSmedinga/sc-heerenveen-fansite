@@ -1,6 +1,18 @@
 import type { ReactNode } from 'react'
 
-import { Button, Card, CardLink, DataTable, Form, Heading, Notice, Tag, Text } from '@fansite/design-system'
+import {
+  Button,
+  Card,
+  CardLink,
+  DataTable,
+  Form,
+  Heading,
+  type MatchPlayerName,
+  Notice,
+  PlayerName,
+  Tag,
+  Text,
+} from '@fansite/design-system'
 
 import { ratingRulesPath, yearWinnersPath } from '#src/fans-paths'
 import { RulesCard as GameRulesCard, MatchLine } from '#src/fans/GameCards'
@@ -8,7 +20,6 @@ import { type MatchRatings, ratingMinimum, type SeasonWinner } from '#src/fans/m
 import { clubsOf } from '#src/fans/prediction'
 import {
   closingText,
-  coachRow,
   deadlineTag,
   lateMessage,
   nextDayText,
@@ -20,6 +31,7 @@ import {
   waitingText,
 } from '#src/fans/rating'
 import { gradeText, RatingsTable, supportersText } from '#src/MatchRatingsCard'
+import { nameOfPlayer } from '#src/report-view'
 
 // The cards of the page of the game Uitblinker (issue 1470). Each one is a server component
 // that gets what it shows; the form is a client component of its own (RatingForm).
@@ -97,21 +109,19 @@ export function NextMatchCard({ next }: { next: RatingMatch | undefined }) {
 }
 
 /**
- * The card of the match that can be rated: the heading with the Tag and the moment the window
- * closes, the match, what to do, and then `children`: the form, the way in, or what was saved.
+ * The card of the match that can be rated: the heading, the same for everyone, with the Tag and
+ * the moment the window closes, the match, what to do, and then `children`: the form, the way
+ * in, or what was saved.
  */
 export function OpenCard({
   children,
   closesAt,
-  heading = 'Geef je cijfers',
   match,
   now,
   withCoach = false,
 }: {
   children: ReactNode
   closesAt: Date
-  /** The heading: "Je cijfers staan" once the supporter has given them all. */
-  heading?: string
   match: RatingMatch
   now: Date
   /** The match has a head coach, who gets a grade too. */
@@ -120,7 +130,7 @@ export function OpenCard({
   return (
     <Card aria-labelledby="geef-je-cijfers" game="uitblinker">
       <Heading id="geef-je-cijfers" level={2}>
-        {heading}
+        Geef je cijfers
       </Heading>
       <Text>
         <Tag tone="open">{deadlineTag(closesAt, now)}</Tag>
@@ -148,24 +158,26 @@ export function RulesCard() {
 }
 
 /**
- * What a supporter sees after giving the grades: a notice with the moment the window closes and
- * the button to change them, and the table with their own grades. There is no average before
- * the window closes: the page of the match stays the same for everyone until then.
+ * What a supporter sees after giving the grades: the table with their own grades, as wide as
+ * its content, and under it the button to change them. The card above it already says until
+ * when that can be done. There is no average before the window closes: the page of the match
+ * stays the same for everyone until then.
  */
 export function SavedView({
-  closesAt,
   coach,
   coachGrade,
   grades,
+  names,
   players,
 }: {
-  closesAt: Date
   /** The head coach of the match, or `null` for a match without one. */
   coach: null | RatingCoach
   /** The grade of the supporter for the coach. */
   coachGrade?: number
   /** The grades of the supporter, by the number of the appearance. */
   grades: ReadonlyMap<number, number>
+  /** The parts of the names of the players, by the id of the player. */
+  names: ReadonlyMap<number, MatchPlayerName>
   players: readonly RatingPlayer[]
 }) {
   // The line-up is the order of the appearances, as in the table of a closed match.
@@ -173,27 +185,37 @@ export function SavedView({
 
   return (
     <>
-      <Notice>Je kunt ze wijzigen tot {closingText(closesAt)}.</Notice>
+      {/* In a group the table is as wide as its content, not as wide as the card. */}
+      <DataTable.Group>
+        <DataTable
+          caption="Jouw cijfers"
+          columns={['Speler', 'Jij']}
+          rows={[
+            ...ordered.map((player) => ({
+              cells: [ownGradeText(grades.get(player.appearanceId) ?? 0)],
+              display: <PlayerName {...(names.get(player.playerId) ?? nameOfPlayer(player.name, undefined))} />,
+              header: player.name,
+            })),
+            // The coach is the last row. Only a screen reader gets `trainer`, after the name.
+            ...(coach === null
+              ? []
+              : [
+                  {
+                    cells: [ownGradeText(coachGrade ?? 0)],
+                    display: <PlayerName {...nameOfPlayer(coach.name, undefined)} />,
+                    header: coach.name,
+                    note: 'trainer',
+                  },
+                ]),
+          ]}
+          sortable={false}
+        />
+      </DataTable.Group>
       <Form action={ratingPath} method="get">
         <Button appearance="soft" name="wijzigen" type="submit" value="1">
           Wijzigen
         </Button>
       </Form>
-      <DataTable
-        caption="Jouw cijfers"
-        columns={['Speler', 'Jij']}
-        rows={[
-          ...ordered.map((player) => ({
-            cells: [ownGradeText(grades.get(player.appearanceId) ?? 0)],
-            header: player.name,
-          })),
-          // The coach is the last row, after a heavier line.
-          ...(coach === null
-            ? []
-            : [{ cells: [ownGradeText(coachGrade ?? 0)], header: coachRow(coach.name), total: true }]),
-        ]}
-        sortable={false}
-      />
     </>
   )
 }

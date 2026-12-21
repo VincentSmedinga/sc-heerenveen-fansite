@@ -7681,6 +7681,8 @@
   Na drie mislukte berichten achter elkaar stopt de run met versturen, zodat een mailserver die niet antwoordt de import niet ophoudt; de volgende run probeert het opnieuw.
 - **Alternatieven:** de rij pas na het versturen maken (een crash daartussen stuurt het bericht dubbel); alleen een tijdvenster zonder bewaren (een herstart stuurt dan dubbel).
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de Prognose kan niet meer uit staan; de stap haalt de oude rijen weg zoals hier.
+- **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de regel "Een herinnering per e-mail" met de link "Instellen" onder de bevestiging is vervallen.
+  De schakelaar staat alleen op Mijn account.
 
 ## De punten van de Prognose zijn die van de oude Fansite en worden bij het lezen berekend
 
@@ -7761,6 +7763,8 @@
 - **Later:** sinds _De ranglijst van de Prognose is er per seizoen en per wedstrijd_ (21 november 2026) staan de plekken in de kaart "Je punten" en staat de kaart "Stand" in de smalle kolom.
 - **Later:** zie _De gespeelde eindstand staat altijd als gemarkeerde rij in de lijst van de Prognose_ (4 december 2026): na de wedstrijd valt de gespeelde eindstand niet meer onder "anders", maar staat hij in een eigen rij, ook bij minder dan drie voorspellingen.
 - **Later:** zie _Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling_ (21 december 2026, #2269): de kaart "Punten" heet nu "Spelregels", en "Zo deed iedereen het" is de kaart "Vorige ronde" in de zijkolom.
+- **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de kaarten "Jouw voorspellingen" en "Je punten" op `/fans/prognose` vervallen.
+  De voorspellingen staan op `/fans/prognose/je-voorspellingen`, en de punten van één wedstrijd staan daar per onderdeel, met een van vier uitkomsten.
 
 ## De ranglijst van de Prognose is er per seizoen en per wedstrijd
 
@@ -8008,6 +8012,7 @@
 - **Alternatieven:** een cijfer direct bij het kiezen opslaan (halve formulieren, ongelijke aantallen cijfers); de ingevulde cijfers na een fout wissen.
 - **Later:** sinds _De wedstrijdpagina toont de nieuwe cijfers pas als het venster sluit_ (22 november 2026) toont de tabel na het opslaan ook de kolom Gem met de tussenstand, en heet het bijschrift "Jouw cijfers en de tussenstand".
 - **Later:** zie _Fans heeft minder tekst: geen ranglijst per jaar bij de Fantest en geen tussenstand bij de Uitblinker_ (21 december 2026, #2267): de kolom Gem en het bijschrift "Jouw cijfers en de tussenstand" zijn weer weg.
+- **Later:** zie _Uitblinker en Fantest tonen hun tabellen en lijsten zoals de rest van de site_ (21 december 2026, #2273): de Notice met het sluitmoment is weg, de knop "Wijzigen" staat onder de tabel en de kop blijft "Geef je cijfers".
 
 ## De wedstrijdpagina toont de nieuwe cijfers pas als het venster sluit
 
@@ -8285,6 +8290,7 @@
   Een fan zonder voorspellingen ziet de kop "Jouw voorspellingen" met de regel "Nog niets. Doe mee aan de Prognose.".
 - **Waarom:** het totaal is het getal waar het om gaat, en een kaart zonder naam is voor een schermlezer niet te vinden.
 - **Alternatieven:** een losse `aria-label` op de kaart (de kop leest dan als een los getal in de lijst met koppen); de regel onder de kop houden.
+- **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de kaart "Jouw voorspellingen" bestaat niet meer; de pagina "Je voorspellingen" heeft een kop zonder totaal, en het totaal staat in de kaart "Je punten".
 
 ## De punten van Fjouwer worden bij het lezen berekend uit het verslag, en een minuut bewaard in het geheugen
 
@@ -8344,6 +8350,19 @@
 - **Let op:** de kaart linkt naar de stand (#1473), en de pagina van de stand linkt terug met "Spelregels".
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart en zijn link staan er altijd.
 - **Later:** zie _Elk spel heeft een eigen pagina met spelregels, zonder overzichtspagina_ (21 december 2026, #2268): de regels van Fjouwer staan op `/fans/fjouwer/spelregels`, de punten en de voorbeelden in kaarten in de zijkolom.
+
+## De eerdere wedstrijden van Fjouwer staan op een eigen pagina
+
+- **Datum:** 21 december 2026
+- **Besluit:** "Eerdere wedstrijden" is de pagina `/fans/fjouwer/eerdere-wedstrijden`, zoals de voorspellingen bij de Prognose een eigen pagina krijgen (#2274).
+  - De spelpagina toont alleen je vier voor de volgende wedstrijd en de laatste wedstrijd.
+    De kaart "Vorige ronde" linkt naar de pagina met "Eerdere wedstrijden", zodra er een eerdere wedstrijd is met een klaar verslag.
+  - De pagina heeft een link terug naar Fjouwer, de kaart met een regel per wedstrijd (de score, het totaal en de punten per speler in één regel in het klein), en in de zijkolom "Je punten" en "Spelregels".
+    Ze toont alle wedstrijden, zonder knop "Toon alle N wedstrijden".
+  - Een bezoeker ziet de weg om in te loggen, een geblokkeerd account gaat naar de pagina die dat zegt, en de pagina zegt `noindex`.
+- **Waarom:** de spelpagina blijft kort en gaat over het kiezen, en de wedstrijden van eerder staan bij elkaar op een plek met genoeg ruimte voor wat elke speler opleverde.
+- **Alternatieven:** de kaart op de spelpagina houden met de knop van `ShowAll`; de eerdere wedstrijden in de zijkolom.
+- **Later:** zie _De rest van een lijst komt met een knop in dezelfde tabel of lijst erbij_ (26 november 2026, #1690): "Eerdere wedstrijden" van Fjouwer heeft geen knop "Toon alle N wedstrijden" meer, want de lijst staat heel op een eigen pagina.
 
 ## De spelerspagina toont wat een speler deed tegen ons, uit onze eigen verslagen
 
@@ -8588,6 +8607,29 @@
   Het adres van de regels verandert pas bij het issue over de spelregels per spel.
 - **Alternatieven:** de ranglijstpagina houden en alleen de link weghalen (de pagina blijft dan verweesd achter); de omleiding in de stap van de Fantest zetten (de pagina is dan een stap lang zonder link).
 
+## Uitblinker en Fantest tonen hun tabellen en lijsten zoals de rest van de site
+
+- **Datum:** 21 december 2026
+- **Besluit:** de tabel met opgeslagen cijfers van Uitblinker en de lijst van de Fantest krijgen de vorm van de rest van de site (#2273).
+  - De tabel "Jouw cijfers" is zo breed als haar inhoud (in een `DataTable.Group`), met de namen in `PlayerName`: de achternaam in het zwaardere gewicht, de voornaam gewoon, en niets vet van de tabel zelf.
+    De trainer staat als laatste regel, zonder "(trainer)" achter zijn naam: alleen een schermlezer hoort het woord.
+    `PlayerName` zelf verandert niet.
+  - De knop "Wijzigen" staat onder de tabel en is een zachte, tweede knop.
+    De Notice met het sluitmoment is weg, want de kaart erboven zegt al tot wanneer je kunt wijzigen.
+  - De kop van de kaart is "Geef je cijfers", ook als je ze al gaf.
+  - De schaal van de cijfers (3 tot 9 en +½) blijft zoals hij is.
+  - Op `/fans/fantest` heet het deel onder de kaart van de komende Fantest altijd "Fantest van toen", in kaarten per jaar naast elkaar (`YearCards`).
+    Elke kaart heeft in de kop het pictogram Ø voor de gemiddelde score, en boven de kaarten legt één zin uit wat dat is.
+    Een maand heeft alleen het getal: geen "van 10", geen "Toen gemiddeld" en geen merkteken voor de regel.
+    Een maand met te weinig deelnemers heeft een streepje, dat een schermlezer als "geen gemiddelde" zegt.
+    De zin "Vragen uit het archief van de Fansite, gemaakt door de toenmalige redactie" staat daar niet meer; op de pagina van een maand blijft hij.
+    De erkenning van de toenmalige redactie blijft boven de kaarten staan, met de jaren 2001 tot en met 2005, vóór de zin over het teken Ø.
+  - Op de kaart "Vorige ronde" van de Fantest staat de eigen score in een pil ("7 van 10").
+- **Waarom:** de tabellen en lijsten van deze twee spellen weken af van de rest van de site: breder dan hun inhoud, een tweede keer dezelfde uitleg, en een tekst voor elke maand die steeds hetzelfde zei.
+  Het pictogram en de uitlegzin houden de kaarten kort, ook op een telefoon.
+- **Alternatieven:** de tabel van de cijfers over de hele kaart laten lopen (dan staat de naam ver van het cijfer); een eigen tabel in de site in plaats van `DataTable` met `PlayerName` als `display`; de lijst van de Fantest als een kaart met een lijst per jaar, zoals voorheen.
+- **Later:** zie _Een gesloten maand van de Fantest opent met de uitslag, en is daarna na te spelen_: de lijst heet nu ook met een maand van de redactie "Fantest van toen", niet "Eerdere maanden".
+
 ## Een gesloten maand van de Fantest opent met de uitslag, en is daarna na te spelen
 
 - **Datum:** 25 november 2026
@@ -8613,6 +8655,7 @@
   De uitslag eerst laten zien maakt het lezen vanzelfsprekend; spelen is een keuze.
 - **Alternatieven:** de maand openen als formulier, zoals het archief (dan zijn de antwoorden pas na het spelen te lezen); de uitslag van de laatste maand met alle vragen op `/fans/fantest` zelf (een heel lange pagina); de bewaarde score optellen (dan wijkt de uitslag af van de ranglijst).
 - **Let op:** het gemiddelde en de percentages verschuiven als de redactie later "alles goed" zet.
+- **Later:** zie _Uitblinker en Fantest tonen hun tabellen en lijsten zoals de rest van de site_ (21 december 2026, #2273): de lijst heet ook met een maand van de redactie "Fantest van toen", niet "Eerdere maanden".
 
 ## Elk open spel heeft een kleine kaart op de voorpagina, onder het forum
 
@@ -8986,6 +9029,7 @@
 - **Later:** zie _Een lijst over alle seizoenen die een kaart afkapt, staat heel op een eigen pagina_ (13 december 2026, #2061): de kaart "Clubtopscorer per seizoen" heeft geen knop "Toon alle <n> seizoenen" meer en sorteert niet meer.
   Ze toont de 5 nieuwste seizoenen en linkt naar `/spelers/historie/clubtopscorers`, waar de tabel op elke kolom sorteert.
 - **Later:** zie _De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet_ (13 december 2026, #2057): de kaart De seizoenen heeft geen knop "Toon alle <n> seizoenen" meer, en linkt naar de pagina met alle seizoenen.
+- **Later:** zie _De eerdere wedstrijden van Fjouwer staan op een eigen pagina_ (21 december 2026, #2274): de kaart "Eerdere wedstrijden" van Fjouwer heeft geen knop "Toon alle <n> wedstrijden" meer.
 
 ## De kaart Cijfers van de fans volgt het seizoen van de pagina
 
@@ -9137,6 +9181,7 @@
   Fjouwer toont de volledige naam op de kaarten, bij de keuze van de supporters en bij de punten.
 - **Alternatieven:** overal in de doelpuntenregel de achternaam, met zelf splitsen zonder persoon; de verdeling van eerder, met de achternaam waar de ruimte krap is; Fjouwer helemaal kort of helemaal lang.
 - **Later:** 28 november 2026 (#1715): de vakjes van "Jouw vier" zijn de namen bij het veld, zie _Een klein half veld met de namen ernaast_ in `designsysteem.md`.
+- **Later:** zie _Op het kleine half veld staan de namen op het gras_ in `designsysteem.md` (21 december 2026, #2274): de namen van "Jouw vier" staan op het veld, en niet meer in een lijst ernaast.
 
 ## Naamgenoten krijgen een beginletter
 
@@ -10335,6 +10380,33 @@
   De Prognose geeft elk formulier de ids van zijn kaart, zoals `wedstrijd-12-e-mail`; de andere pagina's houden `e-mail`, `fouten` en `mislukt`.
 - **Waarom:** een bezoeker ziet op de Prognose een weg in bij elke open wedstrijd, en met dezelfde ids zou elk label naar het eerste veld wijzen.
 - **Alternatieven:** alleen de eerste kaart een weg in geven (het issue vraagt hem bij elke kaart); `useId` van React (ids zonder betekenis in de links van de lijst met fouten).
+- **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de drie wedstrijden zijn drie volle kaarten zonder uitklapper, de kaarten na de eerste heten "Voorspel ook de wedstrijd daarna", en een bezoeker ziet alleen de eerste.
+
+## De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina
+
+- **Datum:** 21 december 2026
+- **Besluit:** `/fans/prognose` toont de drie wedstrijden die je kunt voorspellen als drie volle kaarten onder elkaar, zonder uitklappers (#2272).
+  De eerste heet "Voorspel de volgende wedstrijd", de volgende "Voorspel ook de wedstrijd daarna", elk met de tegenstander voor een schermlezer.
+  Een bezoeker ziet alleen de eerste wedstrijd, met het inlogformulier in de kaart.
+  De regel "Jouw voorspelling" boven de velden is er nog voor een schermlezer en niet meer te zien, en de tekst "Na 90 minuten plus blessuretijd" met de link naar de spelregels staat niet meer onder het formulier: ze staan in de kaart "Spelregels".
+- **Besluit:** de kaarten "Jouw voorspellingen" en "Je punten bij deze wedstrijd" vervallen op de spelpagina.
+  `/fans/prognose/je-voorspellingen` komt in de plaats, in de zijkolom bereikbaar met "Al je voorspellingen" in de kaarten "Je punten" en "Vorige ronde".
+  De pagina toont één blok per wedstrijd met een uitslag, de nieuwste eerst, met de dag, de clubs en de punten samen.
+  Rust en Eind zijn twee regels in het blok, elk met wat je voorspelde, de uitslag, de uitkomst en de punten.
+  De pagina toont dit seizoen; "Eerdere seizoenen" laat via `?alle=ja` alle seizoenen zien, en alleen als die er zijn.
+  Een wedstrijd zonder uitslag, een afgelaste en een lopende wedstrijd hebben er geen blok.
+  Zonder inlog stuurt de pagina door naar het inloggen en daarna terug.
+- **Besluit:** een onderdeel heeft een van vier uitkomsten, elk met een teken en een woord: "Alles goed" (de score klopt), "Uitslag goed" (winst, gelijk of verlies klopt, ook als er een getal bij klopt), "Eén getal goed" (de goals van één club kloppen) en "Niets goed".
+  De uitkomst staat op elke regel (Rust en Eind), niet op het blok: het blok heeft alleen het totaal.
+  De kaart die de uitkomsten uitlegt heet "Zo lees je het" en staat in de zijkolom van de nieuwe pagina, tussen "Je punten" en "Spelregels".
+- **Besluit:** de schakelaar voor de herinnering staat alleen op Mijn account.
+  De regel met "Instellen" onder de bevestiging van een opgeslagen voorspelling vervalt.
+- **Waarom:** het vinkje en het kruisje waren dubbelzinnig bij een voorspelling die punten gaf zonder juist te zijn.
+  Een 4–1 bij een 3–0 is iets anders dan een score die precies klopt, en dat zie je nu zonder kleur.
+  De spelpagina heeft alleen nog wat je nodig hebt om te voorspellen.
+- **Alternatieven:** de kaart met je voorspellingen op de spelpagina houden; de uitkomst per blok in plaats van per onderdeel (een 4–1 bij een 3–0 en een 0–0 bij een 1–0 in één blok vragen twee woorden); de vier uitkomsten met alleen kleur (niet te onderscheiden zonder kleur).
+- **Keuze bij het bouwen:** de kaarten na de eerste kregen de kop uit het ontwerp ("Voorspel ook de wedstrijd daarna"), terwijl het issue alleen de kop van de eerste noemt.
+  Een bezoeker ziet alleen de eerste kaart, dus de link "Voorspel ook" op de pagina van een wedstrijd verwijst voor een bezoeker naar een anker dat er niet is; dan opent de pagina bovenaan.
 
 ## De herinnering voor de Prognose gaat per wedstrijd uit
 

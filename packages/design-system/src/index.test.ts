@@ -71,6 +71,7 @@ const components = [
   'Tile',
   'Tooltip',
   'TopScorersTable',
+  'YearCards',
 ]
 
 describe('the JavaScript entry of the package', () => {

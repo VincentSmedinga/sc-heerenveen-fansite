@@ -1,72 +1,68 @@
-import type { MatchProps, PredictionListGuess, PredictionListItem } from '@fansite/design-system'
-
-import { type PartPoints, pointsPerPart } from '@fansite/shared/prediction-points'
+import type { MatchProps, PredictionOutcome, PredictionOutcomeBlock } from '@fansite/design-system'
+import type { PartPoints } from '@fansite/shared/prediction-points'
 
 import { matchMoment } from '#src/match-format'
 import { reportAddress } from '#src/report-data'
 
 import type { PredictionState, ScoredMatch, ScoredPrediction } from './prediction-results'
 
-// The words of the points of the game Prognose (issue 1449): the rows of the list, and the line
-// that says why a part gave the points it gave.
+import { clubsOf } from './prediction'
 
-/** Why a part gave its points: "Goede uitslag 10, goals van FC Twente goed 5". */
-export function reasonText(part: PartPoints, which: 'fullTime' | 'halfTime', clubs: { away: string; home: string }) {
-  const weights = pointsPerPart[which]
+// The words of the points of the game Prognose (issue 1449): how well each part did, and the
+// match of a row of a list.
 
+/**
+ * How well a part did, in the four words of the page: the score exactly right, the outcome
+ * right (also when one number was right as well), one of the two numbers right, or nothing.
+ */
+export function outcomeOf(part: PartPoints): PredictionOutcome {
   if (part.exact) {
-    return `Precies goed ${weights.exact}`
+    return 'exact'
   }
 
-  const reasons = [
-    ...(part.outcome ? [`Goede uitslag ${weights.outcome}`] : []),
-    ...(part.goals === undefined ? [] : [`goals van ${clubs[part.goals]} goed ${weights.goals}`]),
-  ]
-
-  if (reasons.length === 0) {
-    return 'Niets goed'
-  }
-
-  // The first word of the line has a capital, also when the goals come first.
-  return reasons.join(', ').replace(/^./, (letter) => letter.toUpperCase())
+  return part.outcome ? 'outcome' : part.goals === undefined ? 'none' : 'goals'
 }
 
 /** A score as it is written on the line: "2–1". */
 export const scoreText = (score: { away: number; home: number }) => `${score.home}–${score.away}`
 
-/** What the fan predicted, on the card of a match: "Jij: 0–0 bij rust, 1–2 eind". */
-export const guessText = ({ guess }: Pick<ScoredPrediction, 'guess'>) =>
-  `Jij: ${scoreText(guess.halfTime)} bij rust, ${scoreText(guess.fullTime)} eind`
+const dayFormat = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone: 'UTC', weekday: 'short' })
 
-/** A row of the list "Jouw voorspellingen". */
-export function listItemOf(
-  item: ScoredPrediction,
-  now: Date,
-): PredictionListItem & { prediction: PredictionListGuess } {
-  const { match } = item
-  const played = match.state === 'played'
-  // Only a match that was played has parts that are right or wrong: it gives its points.
-  const rightOf = (part: undefined | { points: number }) => (played && part !== undefined ? part.points > 0 : undefined)
+/**
+ * A block of the page "Je voorspellingen": the match with its two parts, Rust and Eind. A
+ * match whose parts have no points yet has no block: the points come with the result.
+ */
+export function outcomeBlockOf(item: ScoredPrediction): PredictionOutcomeBlock | undefined {
+  const { guess, match, points, result } = item
 
-  return {
-    match: rowMatchOf(match, match.state, now),
-    prediction: {
-      fullTime: { right: rightOf(item.points.fullTime), score: scoreText(item.guess.fullTime) },
-      halfTime: { right: rightOf(item.points.halfTime), score: scoreText(item.guess.halfTime) },
-    },
-    ...(played ? { points: item.points.total } : {}),
-  }
-}
-
-/** The score of a match that was played, as the home and the away club, or `undefined`. */
-export function playedScore(match: Pick<ScoredMatch, 'goalsAgainst' | 'goalsFor' | 'home'>) {
-  if (match.goalsFor === null || match.goalsAgainst === null) {
+  if (match.state !== 'played' || points.halfTime === undefined || points.fullTime === undefined) {
     return undefined
   }
 
-  return match.home
-    ? { away: match.goalsAgainst, home: match.goalsFor }
-    : { away: match.goalsFor, home: match.goalsAgainst }
+  const clubs = clubsOf(match)
+  const parts = [
+    { label: 'Rust', part: points.halfTime, played: result.halfTime, predicted: guess.halfTime },
+    { label: 'Eind', part: points.fullTime, played: result.fullTime, predicted: guess.fullTime },
+  ] as const
+
+  return {
+    date: dayFormat.format(new Date(`${match.matchDate}T12:00:00Z`)).replace('.', ''),
+    match: `${clubs.home} – ${clubs.away}`,
+    parts: parts.flatMap(({ label, part, played, predicted }) =>
+      played === undefined
+        ? []
+        : [
+            {
+              guess: scoreText(predicted),
+              label,
+              outcome: outcomeOf(part),
+              points: part.points,
+              result: scoreText(played),
+            },
+          ],
+    ),
+    total: points.total,
+  }
 }
 
 /**

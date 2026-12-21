@@ -18,9 +18,6 @@ import { reportAddress } from '#src/report-data'
 import { PageLogIn } from '../inloggen/PageLogIn'
 import { PredictionForm } from './PredictionForm'
 
-/** The line about the points, for somebody who is not logged in. */
-const scoringLine = 'Hoogstens 30 punten per wedstrijd.'
-
 /**
  * The card of a match that has begun: the Tag Gesloten, what that means, the prediction of the
  * supporter without fields (or that there was none), and the link to the match.
@@ -78,9 +75,8 @@ export function NoMatchCard({ heading, id }: { heading: string; id: string }) {
 /**
  * The card of a match to come: the heading with the Tag and the deadline, the match, and then
  * the form for a supporter who is logged in, or the way in for a visitor. With no known
- * kick-off the form stays closed and a line says why. The `first` card is "Volgende wedstrijd"
- * with the form in the card; the ones after it are "Daarna: <tegenstander>", with the form
- * behind the button Voorspellen.
+ * kick-off the form stays closed and a line says why. The `first` card asks to predict the next
+ * match and the ones after it ask for the match after that; every card has its form open.
  */
 export function OpenCard({
   first,
@@ -88,7 +84,6 @@ export function OpenCard({
   loggedIn,
   match,
   now,
-  remindByEmail = false,
   saved,
 }: {
   first: boolean
@@ -96,42 +91,24 @@ export function OpenCard({
   loggedIn: boolean
   match: PredictionMatch
   now: Date
-  /** Whether the supporter has the reminder by e-mail on. */
-  remindByEmail?: boolean
   saved: PredictionValues | undefined
 }) {
   const open = isOpen(match, now)
   const clubs = clubsOf(match)
-  const inDisclosure = !first
-  const behind = (
-    <>
-      Voorspellen<ForScreenReaders>{`, ${match.opponent}`}</ForScreenReaders>
-    </>
-  )
 
   let body: ReactNode
 
   if (!open || match.kickoffAt === null) {
     body = <Text>Zodra de aftrap bekend is, kun je hier voorspellen.</Text>
   } else if (!loggedIn) {
-    body = (
-      <PageLogIn
-        {...(inDisclosure ? { before: <Text>{scoringLine}</Text>, behind } : {})}
-        idPrefix={`${id}-`}
-        level={3}
-        message="Log in om te voorspellen."
-        returnTo={predictionPath}
-      />
-    )
+    body = <PageLogIn idPrefix={`${id}-`} level={3} message="Log in om te voorspellen." returnTo={predictionPath} />
   } else {
     body = (
       <PredictionForm
         awayName={clubs.away}
-        behindButton={inDisclosure}
         homeName={clubs.home}
         matchId={match.id}
         opponent={match.opponent}
-        remindByEmail={remindByEmail}
         saved={saved}
       />
     )
@@ -140,13 +117,8 @@ export function OpenCard({
   return (
     <Card aria-labelledby={id} game="prognose">
       <Heading id={id} level={2}>
-        {first ? (
-          <>
-            Volgende wedstrijd<ForScreenReaders>{`: ${match.opponent}`}</ForScreenReaders>
-          </>
-        ) : (
-          `Daarna: ${match.opponent}`
-        )}
+        {first ? 'Voorspel de volgende wedstrijd' : 'Voorspel ook de wedstrijd daarna'}
+        <ForScreenReaders>{`: ${match.opponent}`}</ForScreenReaders>
       </Heading>
       <Text>
         {open && match.kickoffAt !== null ? (
@@ -156,7 +128,6 @@ export function OpenCard({
         )}
       </Text>
       <MatchLine match={match} now={now} />
-      {!loggedIn && !inDisclosure && open ? <Text>{scoringLine}</Text> : null}
       {body}
     </Card>
   )

@@ -164,32 +164,62 @@ describe('the quiz of the month', () => {
 })
 
 describe('the archive of the Fantest', () => {
-  it('starts with the heading, the intro and the credit without names', async () => {
+  it('has the heading "Fantest van toen" and one sentence that says what the icon means', async () => {
     const html = await render()
 
     expect(html.match(/<h1/g)).toHaveLength(1)
-    expect(html).toContain('Fantest van toen')
-    expect(html).toContain('Van december 2001 tot oktober 2005 had de Fansite elke maand een Fantest')
-    expect(html).toContain('Je score van deze oude quizzen bewaren we niet.')
-    expect(html).toContain('Vragen uit het archief van de Fansite, gemaakt door de toenmalige redactie.')
+    expect(html).toMatch(/<h2[^>]*>Fantest van toen<\/h2>/)
+    expect(html).toContain(
+      'De vragen van 2001 tot en met 2005 komen uit het archief van de Fansite, gemaakt door de toenmalige redactie.',
+    )
+    expect(html).toMatch(/Het teken <svg[^>]*aria-hidden="true"[\s\S]*?<\/svg> is de gemiddelde score\./)
+  })
+
+  it('no longer repeats the credit and the explanation of every month above the cards', async () => {
+    const html = await render()
+
+    expect(html).not.toContain('Vragen uit het archief')
+    expect(html).not.toContain('Je score van deze oude quizzen bewaren we niet.')
+    expect(html).not.toContain('Eerdere maanden')
   })
 
   it('has a card for each year, the newest first, and the months of a year the newest first too', async () => {
     const html = await render()
 
     expect(html.indexOf('>2003<')).toBeLessThan(html.indexOf('>2002<'))
-    expect(html.indexOf('>December 2003<')).toBeLessThan(html.indexOf('>Mei 2003<'))
-    expect(html.indexOf('>Mei 2003<')).toBeLessThan(html.indexOf('>Januari 2003<'))
+    expect(html.indexOf('>december<')).toBeLessThan(html.indexOf('>mei<'))
+    expect(html.indexOf('>mei<')).toBeLessThan(html.indexOf('>januari<'))
     expect(html).toContain('href="/fans/fantest/2003-05"')
+    // A link names its year too for a screen reader, though a card heading holds the year.
+    expect(html).toMatch(
+      /<a [^>]*href="\/fans\/fantest\/2003-05"[^>]*>mei<span class="[^"]*hf-visually-hidden[^"]*"> 2003<\/span><\/a>/,
+    )
     expect(html).toContain('href="/fans/fantest/2002-12"')
   })
 
-  it('says under a month how the fans of then did, and says nothing for a month with too few', async () => {
+  it('puts the cards side by side, with a table for each year and the icon in its head', async () => {
     const html = await render()
 
-    expect(html).toContain('Toen gemiddeld 4,1 van 10')
-    expect(html).toContain('Toen gemiddeld 3,8 van 9')
-    expect(html.match(/Toen gemiddeld/g)).toHaveLength(3)
+    expect(html).toContain('hf-card-columns-three')
+    expect(html).toMatch(/<caption[^>]*>Fantest 2003<\/caption>/)
+    expect(html).toMatch(/<th[^>]*scope="col"[^>]*>Maand<\/th>/)
+    expect(html).toContain('gemiddelde score')
+  })
+
+  it('gives each month the average as a number only, without "van 10" or "gemiddeld"', async () => {
+    const html = await render()
+
+    expect(html).toMatch(/>4,1<\/td>/)
+    expect(html).toMatch(/>3,8<\/td>/)
+    expect(html).not.toMatch(/van (?:9|10)\b/)
+    expect(html).not.toContain('Toen gemiddeld')
+    expect(html).not.toContain('Gemiddeld 4,1')
+  })
+
+  it('gives a month with too few participants a dash that a screen reader says as no average', async () => {
+    const html = await render()
+
+    expect(html).toMatch(/<td[^>]*><span aria-hidden="true">–<\/span><span class="hf-visually-hidden">geen gemiddelde/)
   })
 
   it('holds no form and nothing personal for a visitor without a quiz this month', async () => {
@@ -233,16 +263,11 @@ describe('the months of the editors that are over', () => {
 
     expect(html).toMatch(/<h2[^>]*>Vorige ronde<\/h2>/)
     expect(html).toContain('Fantest oktober: ')
-    expect(html).toContain('jij had <strong>7 van 10</strong>')
+    expect(html).toMatch(/jij had <span class="[^"]*hf-tag-highlight">7 van 10<\/span>/)
     expect(html).toContain('Gemiddeld 6,5, van 8 fans.')
     expect(html).toContain('Goede antwoorden van <span class="hf-icon-word">oktobe')
     expect(html).toContain('href="/fans/fantest/2026-10"')
     expect(html).not.toContain('Uitslag van oktober 2026')
-    expect(html).not.toContain('Fantest van toen')
-    // The credit of the old editors is about their years only.
-    expect(html).toContain(
-      'De vragen van 2001 tot en met 2005 komen uit het archief van de Fansite, gemaakt door de toenmalige redactie.',
-    )
     expect(html).not.toContain('Vragen uit het archief')
   })
 
@@ -259,11 +284,13 @@ describe('the months of the editors that are over', () => {
   it('lists them between the old months, the newest year first, with the average from five on', async () => {
     const html = await render()
 
+    expect(html).toMatch(/<h2[^>]*>Fantest van toen<\/h2>/)
     expect(html.indexOf('>2026<')).toBeLessThan(html.indexOf('>2003<'))
     expect(html).toContain('href="/fans/fantest/2026-09"')
-    expect(html).toContain('Gemiddeld 6,5 van 10')
-    expect(html).toContain('Toen gemiddeld 4,1 van 10')
-    expect(html.match(/emiddeld \d/g)).toHaveLength(2)
+    expect(html).toMatch(/>6,5<\/td>/)
+    expect(html).toMatch(/>4,1<\/td>/)
+    // September has four participants, so it has no average.
+    expect(html).toMatch(/<td[^>]*><span aria-hidden="true">–<\/span>/)
   })
 
   it('writes the participants from 1.000 with a point (#1760)', async () => {

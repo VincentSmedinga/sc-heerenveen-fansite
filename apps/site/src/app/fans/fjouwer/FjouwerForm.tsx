@@ -45,9 +45,10 @@ const pitchLines: Record<FjouwerLine, PitchSketchLine> = {
   verdediger: 'verdediger',
 }
 
-// The form of the four: the pitch with the four, the list of players to tick and one button. It
-// is a client component only to show what the server says and to count what is ticked: the form
-// is a plain POST that works without JavaScript, and with JavaScript the page doesn't reload.
+// The form of the four: the pitch with the four and their names, the list of players to tick
+// and one button. It is a client component only to show what the server says and to count what
+// is ticked: the form is a plain POST that works without JavaScript, and with JavaScript the
+// page doesn't reload.
 // The notice is in the page from the start, empty, so a screen reader announces it when it
 // fills. After an error the focus goes to the summary, whose links bring it to the groups.
 export function FjouwerForm({
@@ -138,7 +139,7 @@ export function FjouwerForm({
         {notice}
       </Notice>
       {inheritedLine === undefined || answered ? null : <Notice>{inheritedLine}</Notice>}
-      <PitchSketch label="Jouw vier" places={places} />
+      <PitchSketch label="Je vier op het veld" places={places} />
       <Text>{instruction}</Text>
       <Form
         action={action}
