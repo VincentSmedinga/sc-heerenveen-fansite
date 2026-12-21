@@ -51,9 +51,7 @@ export default async function StoryPage({
 
   return StoryPageView({
     back:
-      open === undefined
-        ? undefined
-        : { href: reportAddress(season, match.matchDate, clubSlug), label: 'Terug naar de wedstrijd' },
+      open === undefined ? undefined : { href: reportAddress(season, match.matchDate, clubSlug), label: 'Wedstrijd' },
     deleteAction: deleteStoryAction.bind(null, seizoen, wedstrijd),
     intro: <MatchIntro match={match} />,
     kind: 'match',

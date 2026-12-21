@@ -5,14 +5,15 @@ import { eq } from 'drizzle-orm'
 
 import { getDatabase } from '#src/database'
 import { accountFields, changeNameHint, nameWaitMessage } from '#src/fans/account-form'
+import { BackLink } from '#src/fans/BackLink'
 import { changeNamePath, nameWait } from '#src/fans/change-name'
 import { requireSupporter } from '#src/fans/require-supporter'
+import { signUpPaths } from '#src/fans/sign-up'
 import { supporterKind } from '#src/fans/supporter-login'
 
 import { AccountForm } from '../AccountForm'
 import { changeName } from '../actions'
 import { oneColumnAreas } from '../areas'
-import { BackToAccount } from '../BackToAccount'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,8 +32,8 @@ export default async function ChangeNamePage() {
 
   return (
     <Page.Main areas={oneColumnAreas}>
+      <BackLink href={signUpPaths.account}>Mijn account</BackLink>
       <Page.Cell area="main">
-        <BackToAccount />
         <Heading level={1}>Schermnaam wijzigen</Heading>
         {wait === undefined ? (
           <AccountForm

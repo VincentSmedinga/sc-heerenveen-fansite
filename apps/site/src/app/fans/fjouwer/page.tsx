@@ -5,6 +5,8 @@ import { Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
+import { fansPath } from '#src/fans-paths'
+import { BackLink } from '#src/fans/BackLink'
 import { fjouwerMatch, fjouwerSquad, fjouwerState } from '#src/fans/fjouwer'
 import { cachedStanding, seasonPoints, supporterFours } from '#src/fans/fjouwer-points'
 import { usesLeft } from '#src/fans/fjouwer-rules'
@@ -85,6 +87,7 @@ export default async function FjouwerPage() {
 
   return (
     <Page.Main areas={areas}>
+      <BackLink href={fansPath}>Fans</BackLink>
       <GameHead intro="Kies vier spelers voor de volgende wedstrijd van sc Heerenveen." title="Fjouwer" />
       <Page.Cell area="four">
         {match === undefined ? <NoMatchCard /> : <JouwVierCard choice={choice} match={match} now={now} />}

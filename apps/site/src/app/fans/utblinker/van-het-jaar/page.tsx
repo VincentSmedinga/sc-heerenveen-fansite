@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 
-import { Heading, Link, Page, Text } from '@fansite/design-system'
+import { Heading, Page, Text } from '@fansite/design-system'
 
 import { fansPath } from '#src/fans-paths'
+import { BackLink } from '#src/fans/BackLink'
 import { ratingFigures, yearWinners } from '#src/fans/season-ratings'
 import { pageAreas } from '#src/page-areas'
 import { YearWinnerCards, yearWinnersSource } from '#src/SupporterRatingsCards'
@@ -28,13 +29,7 @@ export default async function YearWinnersPage() {
 
   return (
     <Page.Main areas={areas}>
-      <Page.Back>
-        <Text>
-          <Link href={`${fansPath}/utblinker`} icon="arrow-left">
-            Útblinker
-          </Link>
-        </Text>
-      </Page.Back>
+      <BackLink href={`${fansPath}/utblinker`}>Útblinker</BackLink>
       <Page.Cell area="head">
         <Heading level={1}>Útblinker van het jaar</Heading>
         <Text appearance="intro">Deze spelers kregen van jullie de hoogste gemiddelde cijfers:</Text>

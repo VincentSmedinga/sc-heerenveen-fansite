@@ -66,8 +66,7 @@ describe('the page of a story at a player (#2233)', () => {
 
     expect(html).toMatch(/<h1[^>]*>Jouw verhaal<\/h1>/)
     expect(html).toContain('Jan de Vries')
-    expect(html).toContain('Terug naar de speler')
-    expect(html).toContain('href="/spelers/jan-de-vries"')
+    expect(html).toMatch(/<a[^>]*href="\/spelers\/jan-de-vries"[^>]*>(<[^>]*>)*Jan de Vries/)
     expect(html).toContain('<textarea')
   })
 
@@ -90,7 +89,7 @@ describe('the page of a story at a player (#2233)', () => {
     expect(html).toContain('Een verzonnen verhaal.')
     expect(html).toContain('>Verwijderen</button>')
     expect(html).not.toContain('>Wijzigen</button>')
-    expect(html).not.toContain('Terug naar de speler')
+    expect(html).not.toContain('href="/spelers/jan-de-vries"')
   })
 
   it('leads an old name on for good, and is "niet gevonden" for a name of nobody', async () => {

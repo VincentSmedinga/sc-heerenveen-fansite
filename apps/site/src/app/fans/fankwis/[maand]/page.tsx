@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 
-import { CardLink, Heading, Link, Page, Text } from '@fansite/design-system'
+import { CardLink, Heading, Page, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
+import { BackLink } from '#src/fans/BackLink'
 import { archiveCredit, fantestPath, monthPath, monthTitle, parseMonthSlug } from '#src/fans/fantest'
 import { closedFigures, findAnswers, loadQuiz, withFigures } from '#src/fans/fantest-months'
 import { currentSupporter } from '#src/fans/require-supporter'
@@ -52,13 +53,7 @@ export default async function FantestMonthPage({ params, searchParams }: Props) 
 
   return (
     <Page.Main areas={areas}>
-      <Page.Back>
-        <Text>
-          <Link href={fantestPath} icon="arrow-left">
-            Fankwis
-          </Link>
-        </Text>
-      </Page.Back>
+      <BackLink href={fantestPath}>Fankwis</BackLink>
       <Page.Cell area="head">
         <Heading level={1}>Fankwis {when}</Heading>
         {quiz.recent === undefined ? (

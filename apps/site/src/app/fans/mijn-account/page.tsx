@@ -15,7 +15,9 @@ import {
 import { eq } from 'drizzle-orm'
 
 import { getDatabase } from '#src/database'
+import { fansPath } from '#src/fans-paths'
 import { accountMessageOf } from '#src/fans/account-form'
+import { BackLink } from '#src/fans/BackLink'
 import { changeEmailPaths } from '#src/fans/change-email'
 import { changeNamePath } from '#src/fans/change-name'
 import { closePaths } from '#src/fans/close-account'
@@ -40,7 +42,7 @@ const noticeId = 'melding'
 // in the narrow one; on a phone the narrow column comes after the wide one.
 // A blocked supporter changes nothing, so it has no card with settings and no empty row.
 const areas = (blocked: boolean) =>
-  pageAreas({ after: ['side'], main: blocked ? ['main', 'played'] : ['main', 'settings', 'played'] })
+  pageAreas({ after: ['side'], back: true, main: blocked ? ['main', 'played'] : ['main', 'settings', 'played'] })
 
 // The account of the supporter who is logged in: a card with the screen name and the address,
 // each with the way to change it, and the way to all the data; a card with the settings (the
@@ -88,6 +90,7 @@ export default async function MyAccountPage({
 
   return (
     <Page.Main areas={areas(supporter.blocked)}>
+      <BackLink href={fansPath}>Fans</BackLink>
       <Page.Cell area="head">
         <Heading level={1}>Mijn account</Heading>
         {supporter.blocked ? (

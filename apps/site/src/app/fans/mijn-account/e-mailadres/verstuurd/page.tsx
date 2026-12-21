@@ -5,9 +5,14 @@ import { redirect } from 'next/navigation'
 
 import { confirmEmailCode } from '#src/app/fans/mijn-account/actions'
 import { getDatabase } from '#src/database'
+import { BackLink } from '#src/fans/BackLink'
 import { changeAddress, changeCodeTriesLeft, changeEmailPaths } from '#src/fans/change-email'
 import { CheckMail, wrongCodeMessage } from '#src/fans/CheckMail'
 import { requireSupporter } from '#src/fans/require-supporter'
+import { pageAreas } from '#src/page-areas'
+
+// The link back above one cell, as wide as the page.
+const areas = pageAreas({ back: true, head: false })
 
 export const dynamic = 'force-dynamic'
 
@@ -36,8 +41,9 @@ export default async function ChangeEmailSentPage({
   const address = reference === undefined ? undefined : await changeAddress(db, supporterId, reference)
 
   return (
-    <Page.Main>
-      <Page.Cell>
+    <Page.Main areas={areas}>
+      <BackLink href={changeEmailPaths.form}>E-mailadres wijzigen</BackLink>
+      <Page.Cell area="main">
         <CheckMail
           action={confirmEmailCode.bind(null, reference ?? '')}
           error={fout === 'code' ? wrongCodeMessage(triesLeft) : undefined}

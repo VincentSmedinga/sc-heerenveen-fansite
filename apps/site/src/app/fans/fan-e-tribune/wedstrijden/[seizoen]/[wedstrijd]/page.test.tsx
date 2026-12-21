@@ -139,7 +139,7 @@ describe('the page of a story at a match', () => {
 
     expect(page).toContain('Wat een middag.')
     expect(page).not.toContain('value="wijzigen"')
-    expect(page).not.toContain('Terug naar de wedstrijd')
+    expect(page).not.toContain('>Wedstrijd</a>')
   })
 
   it('is not there for a match without a story that can not get one', async () => {

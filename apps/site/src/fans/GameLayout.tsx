@@ -9,10 +9,11 @@ import { pageAreas } from '#src/page-areas'
 // column beside comes under the wide one, in the same order.
 
 /**
- * The areas of the page of a game: `main` are the cells of the wide column, from top to bottom,
- * and the column beside it is the cell `side`.
+ * The areas of the page of a game, with the link back above the heading: `main` are the cells
+ * of the wide column, from top to bottom, and the column beside it is the cell `side`.
  */
-export const gameAreas = (main: readonly string[]): ReturnType<typeof pageAreas> => pageAreas({ after: ['side'], main })
+export const gameAreas = (main: readonly string[]): ReturnType<typeof pageAreas> =>
+  pageAreas({ after: ['side'], back: true, main })
 
 /**
  * The cards beside the game, in the order that holds for every game. Each game gives the card

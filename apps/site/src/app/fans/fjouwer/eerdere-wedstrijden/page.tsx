@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { Heading, Link, Page, Text } from '@fansite/design-system'
+import { Heading, Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
 import { PageLogIn } from '#src/app/fans/inloggen/PageLogIn'
 import { getDatabase } from '#src/database'
 import { fansPath, fjouwerEarlierPath } from '#src/fans-paths'
+import { BackLink } from '#src/fans/BackLink'
 import { supporterFours } from '#src/fans/fjouwer-points'
 import { SeasonPointsCard } from '#src/fans/GameCards'
 import { logInPaths } from '#src/fans/log-in'
@@ -47,13 +48,7 @@ export default async function EarlierMatchesPage() {
 
   return (
     <Page.Main areas={areas}>
-      <Page.Cell area="back">
-        <Text>
-          <Link href={`${fansPath}/fjouwer`} icon="arrow-left">
-            Fjouwer
-          </Link>
-        </Text>
-      </Page.Cell>
+      <BackLink href={`${fansPath}/fjouwer`}>Fjouwer</BackLink>
       <Page.Cell area="head">
         <Heading level={1}>Eerdere wedstrijden</Heading>
       </Page.Cell>

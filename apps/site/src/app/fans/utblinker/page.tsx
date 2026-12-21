@@ -6,6 +6,8 @@ import { Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
+import { fansPath } from '#src/fans-paths'
+import { BackLink } from '#src/fans/BackLink'
 import { ratingFigures } from '#src/fans/game-figures'
 import { GameStatisticsCard } from '#src/fans/GameCards'
 import { gameAreas, GameHead, GameSide } from '#src/fans/GameLayout'
@@ -141,6 +143,7 @@ export default async function RatingPage({
 
   return (
     <Page.Main areas={areas}>
+      <BackLink href={fansPath}>Fans</BackLink>
       <GameHead
         intro="Geef de spelers en de trainer van de laatste wedstrijd van sc Heerenveen een cijfer."
         title="Útblinker"

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { Button, Card, Field, Form, Heading, Link, Page, SeasonPicker, Select, Text } from '@fansite/design-system'
+import { Button, Card, Field, Form, Heading, Page, SeasonPicker, Select, Text } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
 import { fansPath } from '#src/fans-paths'
+import { BackLink } from '#src/fans/BackLink'
 import { logInPaths } from '#src/fans/log-in'
 import {
   matchRanking,
@@ -84,13 +85,7 @@ export default async function StandPage({
 
   return (
     <Page.Main areas={areas}>
-      <Page.Back>
-        <Text>
-          <Link href={`${fansPath}/foarsizzing`} icon="arrow-left">
-            Foarsizzing
-          </Link>
-        </Text>
-      </Page.Back>
+      <BackLink href={`${fansPath}/foarsizzing`}>Foarsizzing</BackLink>
       <Page.Cell area="head">
         <Heading level={1}>Stand Foarsizzing</Heading>
       </Page.Cell>

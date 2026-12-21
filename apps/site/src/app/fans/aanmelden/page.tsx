@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import { Card, CardLink, Heading, Page, Text } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
+import { fansPath } from '#src/fans-paths'
+import { BackLink } from '#src/fans/BackLink'
 import { logInPaths } from '#src/fans/log-in'
 import { currentSupporter } from '#src/fans/require-supporter'
 import { signUpPaths } from '#src/fans/sign-up'
@@ -11,7 +13,7 @@ import { pageAreas } from '#src/page-areas'
 
 import { SignUpForm } from './SignUpForm'
 
-const areas = pageAreas({ after: ['side'] })
+const areas = pageAreas({ after: ['side'], back: true })
 
 // Render on each request: it depends on the session.
 export const dynamic = 'force-dynamic'
@@ -35,6 +37,7 @@ export default async function SignUpPage({
 
   return (
     <Page.Main areas={areas}>
+      <BackLink href={fansPath}>Fans</BackLink>
       <Page.Cell area="head">
         <Heading level={1}>Account maken</Heading>
         <Text appearance="intro">

@@ -5,6 +5,8 @@ import { formatNumber } from '@fansite/design-system/number'
 import { Fragment } from 'react'
 
 import { getDatabase } from '#src/database'
+import { fansPath } from '#src/fans-paths'
+import { BackLink } from '#src/fans/BackLink'
 import {
   archiveYearsCredit,
   averageText,
@@ -98,6 +100,7 @@ export default async function FantestPage({
 
   return (
     <Page.Main areas={areas}>
+      <BackLink href={fansPath}>Fans</BackLink>
       <GameHead intro="Elke maand tien vragen over sc Heerenveen." title="Fankwis" />
       <Page.Cell area="month">
         <Heading id="fantest-maand" level={2}>

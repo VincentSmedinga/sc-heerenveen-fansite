@@ -3,12 +3,18 @@ import type { Metadata } from 'next'
 import { Heading, Notice, Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
+import { fansPath } from '#src/fans-paths'
+import { BackLink } from '#src/fans/BackLink'
 import { returnPathOf } from '#src/fans/log-in'
 import { returnMessage, returnParameter } from '#src/fans/log-in-form'
 import { currentSupporter } from '#src/fans/require-supporter'
 import { signUpPaths } from '#src/fans/sign-up'
+import { pageAreas } from '#src/page-areas'
 
 import { PageLogIn } from './PageLogIn'
+
+// The link back above one cell, as wide as the page.
+const areas = pageAreas({ back: true, head: false })
 
 // Render on each request: it depends on the session.
 export const dynamic = 'force-dynamic'
@@ -30,8 +36,9 @@ export default async function LogInPage({
   const returnTo = returnPathOf((await searchParams)[returnParameter])
 
   return (
-    <Page.Main>
-      <Page.Cell>
+    <Page.Main areas={areas}>
+      <BackLink href={fansPath}>Fans</BackLink>
+      <Page.Cell area="main">
         <Heading level={1}>Inloggen</Heading>
         {returnTo === undefined ? null : <Notice>{returnMessage}</Notice>}
         <PageLogIn level={2} message="Log in met je e-mailadres." returnTo={returnTo} />

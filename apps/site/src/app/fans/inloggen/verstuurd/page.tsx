@@ -4,12 +4,17 @@ import { Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
+import { BackLink } from '#src/fans/BackLink'
 import { CheckMail, wrongCodeMessage } from '#src/fans/CheckMail'
 import { logInPaths, returnPathOf } from '#src/fans/log-in'
 import { returnParameter } from '#src/fans/log-in-form'
 import { codeTriesLeft } from '#src/fans/sign-up'
+import { pageAreas } from '#src/page-areas'
 
 import { confirmCode } from '../actions'
+
+// The link back above one cell, as wide as the page.
+const areas = pageAreas({ back: true, head: false })
 
 export const dynamic = 'force-dynamic'
 
@@ -39,8 +44,9 @@ export default async function LogInSentPage({
       : `${logInPaths.form}?${new URLSearchParams({ [returnParameter]: returnTo }).toString()}`
 
   return (
-    <Page.Main>
-      <Page.Cell>
+    <Page.Main areas={areas}>
+      <BackLink href={form}>Inloggen</BackLink>
+      <Page.Cell area="main">
         <CheckMail
           action={confirmCode.bind(null, reference ?? '', returnTo)}
           error={fout === 'code' ? wrongCodeMessage(triesLeft) : undefined}

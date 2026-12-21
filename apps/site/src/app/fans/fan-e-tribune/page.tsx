@@ -3,7 +3,8 @@ import type { Metadata } from 'next'
 import { Page, Text } from '@fansite/design-system'
 
 import { getDatabase } from '#src/database'
-import { storyRulesPath, tribunePath } from '#src/fans-paths'
+import { fansPath, storyRulesPath, tribunePath } from '#src/fans-paths'
+import { BackLink } from '#src/fans/BackLink'
 import { RulesCard } from '#src/fans/GameCards'
 import { gameAreas, GameHead, GameSide } from '#src/fans/GameLayout'
 import { currentSupporter } from '#src/fans/require-supporter'
@@ -59,6 +60,7 @@ export default async function TribunePage() {
 
     return (
       <Page.Main areas={loggedOutAreas}>
+        <BackLink href={fansPath}>Fans</BackLink>
         <GameHead intro="Wat fans zien en vinden bij een wedstrijd of een speler." title="Fan ’e tribune" />
         <Page.Cell area="intro">
           <IntroCard />
@@ -81,6 +83,7 @@ export default async function TribunePage() {
 
   return (
     <Page.Main areas={blocked ? blockedAreas : loggedInAreas}>
+      <BackLink href={fansPath}>Fans</BackLink>
       <GameHead intro="Wat fans zien en vinden bij een wedstrijd of een speler." title="Fan ’e tribune" />
       {blocked ? null : (
         <Page.Cell area="write">

@@ -8,6 +8,7 @@ export const rulesTests = [
   'src/ArticleText.test.tsx',
   'src/app/@subnav/spelers/page.test.tsx',
   'src/app/@subnav/wedstrijden/page.test.tsx',
+  'src/app/fans/back-links.test.ts',
   'src/app/manifest.test.ts',
   'src/app/sitemap.test.ts',
   'src/app/wedstrijden/season-theme-cards.test.tsx',

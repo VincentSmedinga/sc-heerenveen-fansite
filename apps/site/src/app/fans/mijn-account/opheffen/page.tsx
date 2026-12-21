@@ -3,13 +3,13 @@ import type { Metadata } from 'next'
 import { Card, CardLink, Heading, Link, Notice, Page, Text } from '@fansite/design-system'
 
 import { email as editorsEmail } from '#src/contact'
+import { BackLink } from '#src/fans/BackLink'
 import { closePaths } from '#src/fans/close-account'
 import { requireSupporter } from '#src/fans/require-supporter'
 import { signUpPaths } from '#src/fans/sign-up'
 import { FocusOnLoad } from '#src/FocusOnLoad'
 
 import { oneColumnAreas } from '../areas'
-import { BackToAccount } from '../BackToAccount'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,8 +30,8 @@ export default async function CloseAccountPage({
 
   return (
     <Page.Main areas={oneColumnAreas}>
+      <BackLink href={signUpPaths.account}>Mijn account</BackLink>
       <Page.Cell area="main">
-        <BackToAccount />
         <Heading level={1}>Account opheffen</Heading>
         {melding === 'verlopen' ? (
           <>
