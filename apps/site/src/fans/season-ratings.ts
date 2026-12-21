@@ -154,7 +154,7 @@ export const ratingsLine = (ratings: number | undefined) =>
 export const matchesText = (count: number) => (count === 1 ? '1 wedstrijd' : `${formatNumber(count)} wedstrijden`)
 
 /**
- * The seasons of the Uitblinker van de uitblinkers (issues 1613 and 1667): those with the
+ * The seasons of the Útblinker van de útblinkers (issues 1613 and 1667): those with the
  * highest season rating of all the seasons that are over, by the same rule as the winner of a
  * season. On an equal rating (to two decimals) every such season is in it. Without a season
  * that is over there is none.

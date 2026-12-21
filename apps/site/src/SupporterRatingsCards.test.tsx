@@ -92,7 +92,7 @@ describe('the card Cijfers van de fans', () => {
   })
 })
 
-describe('the cards of the Uitblinkers van het jaar', () => {
+describe('the cards of the Útblinkers van het jaar', () => {
   const html = renderToStaticMarkup(
     <YearWinnerCards
       winners={[
@@ -112,7 +112,7 @@ describe('the cards of the Uitblinkers van het jaar', () => {
 
   it('has a card with its own h2 for each season, named by it', () => {
     expect(html.match(/<h2/g)).toHaveLength(3)
-    expect(html).toContain('Uitblinker 2005/06')
+    expect(html).toContain('Seizoen 2005/06')
     expect(html).toContain('aria-labelledby="uitblinker-2005-06"')
     expect(html).not.toContain('<table')
   })
@@ -134,7 +134,7 @@ describe('the cards of the Uitblinkers van het jaar', () => {
     const [, best = '', other = ''] = html.split('<section')
 
     expect(html.match(/hf-card-soft/g)).toHaveLength(1)
-    expect(html.match(/Uitblinker van de uitblinkers/g)).toHaveLength(2)
+    expect(html.match(/Útblinker van de útblinkers/g)).toHaveLength(2)
     expect(html.match(/Útblinker van het jaar/g)).toHaveLength(1)
     expect(`${best}${other}`).toContain('Speler A')
   })
@@ -145,11 +145,11 @@ describe('the cards of the Uitblinkers van het jaar', () => {
   })
 })
 
-describe('the cards of the Uitblinkers van het jaar without a season', () => {
+describe('the cards of the Útblinkers van het jaar without a season', () => {
   it('says there is none instead of cards', () => {
     const html = renderToStaticMarkup(<YearWinnerCards winners={[]} />)
 
-    expect(html).toContain('Nog geen uitblinkers.')
+    expect(html).toContain('Nog geen útblinkers.')
     expect(html).not.toContain('hf-winner')
   })
 })

@@ -3787,6 +3787,7 @@
     Fjouwer is in een zin zonder lidwoord al gewoon, dus die blijft zo.
   - Het archief van de Fansite noemt de quiz van toen ook Fankwis.
     Een meervoud schrijven we met het gewone woord: "quizzen".
+  - Op de pagina Útblinker van het jaar heten de kaarten "Seizoen 2005/06", en de beste heet "Útblinker van de útblinkers", zodat het gewone woord niet naast de naam van het spel staat.
   - Namen in de code, in de database en van bestanden blijven zoals ze zijn.
 - **Waarom:** de onderdelen krijgen een eigen, Friese stem, zoals Fjouwer die al had.
   Eén naam overal voorkomt dat een bezoeker twee namen voor hetzelfde moet leren.
