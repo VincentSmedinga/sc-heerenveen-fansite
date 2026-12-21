@@ -85,7 +85,7 @@ test('a command that keeps failing is tried until 15 minutes are over, then fail
   assert.match(result.stdout, /Attempt 14 failed with exit code 255\. Trying again in 30 seconds; 90 seconds left/u)
   assert.match(
     result.stdout,
-    /::error title=Attempts used up::Attempt 15 failed with exit code 255, and the 15 minutes are over\./u,
+    /::error title=Attempts used up::Attempt 15 failed with exit code 255, and the 900 seconds are over\./u,
   )
   assert.doesNotMatch(result.stdout, /next step/u)
 })

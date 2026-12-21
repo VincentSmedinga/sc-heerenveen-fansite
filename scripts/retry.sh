@@ -17,7 +17,7 @@ while true; do
   left=$((deadline - ($(date +%s) - start)))
   # Another attempt must start before the deadline, so it needs the pause to fit in the time left.
   if ((left <= pause)); then
-    echo "::error title=Attempts used up::Attempt $attempt failed with exit code $status, and the 15 minutes are over."
+    echo "::error title=Attempts used up::Attempt $attempt failed with exit code $status, and the $deadline seconds are over."
     exit "$status"
   fi
   echo "::warning title=Attempt failed::Attempt $attempt failed with exit code $status. Trying again in $pause seconds; $left seconds left."

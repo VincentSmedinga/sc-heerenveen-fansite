@@ -19,7 +19,7 @@ De workflow [`storybook.yml`](../.github/workflows/storybook.yml) heeft twee tak
    Hij haalt de artifacts van de taak ervoor op en kopieert ze met rsync over SSH, op poort 26: Storybook naar de map van het subdomein, de MCP-server naar een eigen map ernaast.
    Na de kopie van de MCP-server raakt hij diens `tmp/restart.txt` aan.
    De twee kopieën en deze herstart proberen het elk tot 15 minuten lang opnieuw (zie _Opnieuw proberen bij een haperende verbinding_).
-   Mislukt een kopie of de herstart ook de derde keer, dan stopt de run daar.
+   Zijn de 15 minuten om, dan stopt de run daar.
    Pas als beide kopieën gelukt zijn, volgen de twee controles.
    Faalt de ene, dan draait de andere toch, en de run is rood als een van beide faalt.
    - _Check ds.heerenveen.org_: het script `check-storybook.js` vraagt `https://ds.heerenveen.org/index.json` en `https://ds.heerenveen.org/manifests/components.json` op, elk tot een minuut lang.
