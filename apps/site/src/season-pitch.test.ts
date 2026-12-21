@@ -281,7 +281,7 @@ describe('placeLabels', () => {
 })
 
 describe('the line-ups of Wikipedia (#2203)', () => {
-  it('count in "Wie stond waar?", as their lines run from left to right', () => {
+  it('count in "Basisspelers per positie", as their lines run from left to right', () => {
     const found = figuresOf(times(5, { formation: '4-3-3', source: wikipediaReportSource }))
 
     expect(found?.pitch).toBeDefined()

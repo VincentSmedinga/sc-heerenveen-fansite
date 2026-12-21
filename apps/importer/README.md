@@ -3150,7 +3150,7 @@ Past een bestand niet bij het schema, of mist een van de twee lijsten, dan noemt
   Past een naam niet, dan stopt ze zonder iets te schrijven en noemt ze de naam en de wedstrijd.
 - De volgorde van de spelers in de bestanden zegt niet wie waar stond.
   De opdracht zet onze elf basisspelers daarom in een waarschijnlijke volgorde, als begin voor de redactie (zie _De volgorde van onze basisspelers_).
-  De wedstrijdpagina toont zo een opstelling toch als lijst, en "Wie stond waar?" slaat haar over, tot een redacteur het verslag opslaat.
+  De wedstrijdpagina toont zo een opstelling toch als lijst, en "Basisspelers per positie" slaat haar over, tot een redacteur het verslag opslaat.
   De tegenstander en de bank houden de volgorde van het bestand.
 - Het rugnummer komt uit onze selectie; de tegenstander heeft er geen, en niemand is aanvoerder.
 - Een wissel heeft de speler erin uit de tijdlijn en de speler eruit uit de cijfers per speler.

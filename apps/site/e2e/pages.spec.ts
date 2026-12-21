@@ -216,8 +216,8 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/speeltijd', status: 200 },
   { path: `/spelers/speeltijd/${earlierSeasonSlug()}`, status: 200 },
   { path: '/spelers/speeltijd/1992-93', status: 200 },
-  // The season of the made-up line-ups: the card "Wie stond waar?" (#2074), and for the cup,
-  // with one match, the card without a pitch.
+  // The season of the made-up line-ups: the card "Basisspelers per positie" (#2074), and for
+  // the cup, with one match, the card without a pitch.
   { path: `/spelers/speeltijd/${lineUpSeasonSlug}`, status: 200 },
   { path: `/spelers/speeltijd/${lineUpSeasonSlug}?competitie=beker`, status: 200 },
   { path: '/spelers/speeltijd?competitie=eredivisie', status: 200 },

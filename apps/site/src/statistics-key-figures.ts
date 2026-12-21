@@ -7,11 +7,11 @@ import type { CompetitionTally } from './competitionTally'
 import type { CountryTally } from './countryTally'
 import type { HomeAwayTally } from './matches'
 import type { PlayerGoals } from './player-goals'
-import type { ReportFigures } from './report-figures'
 
 import { type CompetitionChoice, leagueWords } from './competition'
 import { ourClub } from './match-page'
 import { type PointsCount, pointsOfSeason, pointsRule, threePoints } from './points'
+import { goalkeeperRows, type ReportFigures } from './report-figures'
 
 /**
  * What the matches of the choice are called under the figures: "in de Eredivisie". The league
@@ -338,12 +338,13 @@ export function playerHistoryKeyFigures({
 
 /**
  * The key figures of the theme page Speeltijd of Spelers: the players who stood in a match
- * report, the goals that have an assist, the cards, and how many of the played matches have a
- * report that is `klaar`. That last one says how much of the rest to believe. A card counts as
- * the table Alle spelers counts it: a yellow-red card is both a yellow and a red one, so the
- * yellow and the red add up to the cards. Without a played match there are no figures. When
- * none of the played matches has a report, for a competition that has none in a season that
- * does, only the last figure is left: it says that, and the other three would be zeros.
+ * report, how often a goalkeeper kept a clean sheet (the sum of the card Doelmannen), the
+ * cards, and how many of the played matches have a report that is `klaar`. That last one says
+ * how much of the rest to believe. A card counts as the table Alle spelers counts it: a
+ * yellow-red card is both a yellow and a red one, so the yellow and the red add up to the
+ * cards. Without a played match there are no figures. When none of the played matches has a
+ * report, for a competition that has none in a season that does, only the last figure is left:
+ * it says that, and the other three would be zeros.
  */
 export function playerPlayingTimeKeyFigures(
   figures: Pick<ReportFigures, 'known' | 'played' | 'players'>,
@@ -358,7 +359,8 @@ export function playerPlayingTimeKeyFigures(
   const { players } = figures
   const sum = (count: (player: (typeof players)[number]) => number) =>
     players.reduce((total, player) => total + count(player), 0)
-  const assists = sum((player) => player.assists)
+  // The clean sheets of the card Doelmannen, so the two always say the same.
+  const cleanSheets = goalkeeperRows(players).reduce((total, row) => total + row.cleanSheets, 0)
   const yellow = sum((player) => player.yellowCards + player.yellowRedCards)
   const red = sum((player) => player.redCards + player.yellowRedCards)
   const cards = yellow + red
@@ -379,8 +381,8 @@ export function playerPlayingTimeKeyFigures(
       note: scope,
     },
     {
-      figure: formatNumber(assists),
-      label: assists === 1 ? 'doelpunt met een assist' : 'doelpunten met een assist',
+      figure: formatNumber(cleanSheets),
+      label: 'keer de nul gehouden',
       note: scope,
     },
     {

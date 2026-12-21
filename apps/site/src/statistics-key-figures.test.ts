@@ -8,6 +8,7 @@ import type { HomeAwayTally } from './matches'
 import type { PlayerGoals } from './player-goals'
 import type { PointsCount } from './points'
 
+import { goalkeeperRows } from './report-figures'
 import {
   allSeasonsKeyFigures,
   aroundKeyFigures,
@@ -21,7 +22,7 @@ import {
   resultsKeyFigures,
   seasonKeyFigures,
 } from './statistics-key-figures'
-import { reportPlayers } from './test-report-figures'
+import { reportPlayer, reportPlayers } from './test-report-figures'
 
 const row = (
   club: string,
@@ -408,14 +409,40 @@ describe('playerGoalsKeyFigures', () => {
 })
 
 describe('playerPlayingTimeKeyFigures', () => {
-  it('has the players in the reports, the goals with an assist, the cards and how many matches have a report', () => {
-    // The made-up players have 10 assists, 5 yellow and 2 red cards: a yellow-red card is both.
-    expect(text(playerPlayingTimeKeyFigures({ known: 7, played: 35, players: reportPlayers }, 'all', league))).toEqual([
-      '5 spelers in de verslagen, in alle competities',
-      '10 doelpunten met een assist, in alle competities',
+  const keeper = (id: number, cleanSheets: number) =>
+    reportPlayer(id, `Doelman ${id}`, { cleanSheets, matches: 5, minutes: 450, personLine: 'doelman' })
+
+  it('has the players in the reports, the clean sheets, the cards and how many matches have a report', () => {
+    // The made-up players have 5 yellow and 2 red cards: a yellow-red card is both. A field
+    // player's clean sheets are not counted, the goalkeepers' are (the made-up ones have 4).
+    const players = [...reportPlayers, reportPlayer(9, 'Veld Speler', { cleanSheets: 4, personLine: 'verdediger' })]
+
+    expect(text(playerPlayingTimeKeyFigures({ known: 7, played: 35, players }, 'all', league))).toEqual([
+      '6 spelers in de verslagen, in alle competities',
+      '4 keer de nul gehouden, in alle competities',
       '7 kaarten: 5 geel, 2 rood, in alle competities',
       '7 van 35 wedstrijden met een verslag, in alle competities',
     ])
+  })
+
+  it('counts the clean sheets as the card Doelmannen does, with two goalkeepers in a season', () => {
+    const players = [keeper(1, 4), keeper(2, 3), reportPlayer(3, 'Veld Speler', { cleanSheets: 5 })]
+    const figures = { known: 8, played: 10, players }
+    const sheets = goalkeeperRows(players).reduce((total, row) => total + row.cleanSheets, 0)
+
+    expect(sheets).toBe(7)
+    expect(text(playerPlayingTimeKeyFigures(figures, 'league', league))[1]).toBe(
+      '7 keer de nul gehouden, in de Eredivisie',
+    )
+  })
+
+  it('says 0 and 1 the same way, and counts a season with no goalkeeper as 0', () => {
+    const one = text(playerPlayingTimeKeyFigures({ known: 1, played: 1, players: [keeper(1, 1)] }, 'all', league))
+
+    expect(one[1]).toBe('1 keer de nul gehouden, in alle competities')
+    expect(text(playerPlayingTimeKeyFigures({ known: 1, played: 1, players: [] }, 'all', league))[1]).toBe(
+      '0 keer de nul gehouden, in alle competities',
+    )
   })
 
   it('names the choice of competition and says one in the singular', () => {
@@ -427,7 +454,7 @@ describe('playerPlayingTimeKeyFigures', () => {
           {
             known: 1,
             played: 1,
-            players: [{ ...player!, assists: 1, redCards: 0, yellowCards: 1, yellowRedCards: 0 }],
+            players: [{ ...player!, redCards: 0, yellowCards: 1, yellowRedCards: 0 }],
           },
           'league',
           league,
@@ -435,7 +462,7 @@ describe('playerPlayingTimeKeyFigures', () => {
       ),
     ).toEqual([
       '1 speler in de verslagen, in de Eredivisie',
-      '1 doelpunt met een assist, in de Eredivisie',
+      '0 keer de nul gehouden, in de Eredivisie',
       '1 kaart: 1 geel, 0 rood, in de Eredivisie',
       '1 van 1 wedstrijd met een verslag, in de Eredivisie',
     ])

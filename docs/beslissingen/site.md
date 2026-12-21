@@ -10268,6 +10268,7 @@
   Een drempel zou 1990/91, 1991/92, 1992/93, 2006/07 en 2025/26 laten vallen, terwijl ze wel iets te vertellen hebben.
 - **Alternatieven:** een drempel van de helft van de gespeelde wedstrijden, met daaronder de zin zonder opstellingen en een link naar Doelpunten.
 - **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de zin voor een seizoen zonder verslag noemt geen assists meer ("Van 1995/96 hebben we geen opstellingen of minuten."), en Doelpunten heeft een eigen regel.
+- **Later:** zie _Speeltijd begint met Alle spelers, en Wie stond waar? heet Basisspelers per positie_ (21 december 2026): het tweede kerngetal is "keer de nul gehouden" in plaats van "doelpunten met een assist".
 
 ## Wissels is geen wachtende kaart
 
@@ -10448,6 +10449,7 @@
   De kaart volgt de verslagen.
   In die kopie staat in twee verslagen dat de doelman in de 90e minuut het veld verliet, dus telt de kaart 153 keer de nul, tot die verslagen zijn verbeterd.
 - **Alternatieven:** de nul ook voor een doelman die gewisseld werd of inviel (dan krijgen twee doelmannen in één wedstrijd de nul); een top 5 op de keren de nul (de bank en de weinig gebruikte doelmannen vallen dan weg); nieuwe woorden "Wedstrijden" en "Nul gehouden" in `tableColumns` (dan heeft dezelfde kolom op twee pagina's twee namen).
+- **Later:** zie _Speeltijd begint met Alle spelers, en Wie stond waar? heet Basisspelers per positie_ (21 december 2026): Doelmannen staat tweede in de smalle kolom, na Minuten en voor Kaarten.
 
 ## De kaart Prognose staat op de pagina van een komende wedstrijd zolang het formulier openstaat, ook zonder voorspellingen
 
@@ -11850,6 +11852,7 @@
   Met de grens van 1 op de 5 komt een speler die op twee plekken speelt twee keer in beeld, en een enkele invalbeurt niet.
   Op Speeltijd staat al wie hoeveel speelt.
 - **Alternatieven:** het aandeel van de minuten (dan moet je aannemen dat een invaller dezelfde plek overneemt); een tweede naam vanaf 1 op de 4; alleen namen; een merk met het aantal verschillende spelers; een eigen pagina of een kaart onder Wedstrijden.
+- **Later:** zie _Speeltijd begint met Alle spelers, en Wie stond waar? heet Basisspelers per positie_ (21 december 2026): de kaart heet Basisspelers per positie en staat onder Alle spelers, en haar anker is `#basisspelers-per-positie`.
 
 ## Wie stond waar? telt alleen de meest gespeelde formatie, en geen opstellingen zonder links en rechts
 
@@ -12999,3 +13002,21 @@
     `/spelers/doelpunten/alle` heeft de regel ook niet.
 - **Waarom:** een zin per ontbrekende kaart zou de pagina vullen, en één regel geeft de weg naar de cijfers.
 - **Alternatieven:** stil blijven; een regel per kaart die ontbreekt.
+
+## Speeltijd begint met Alle spelers, en Wie stond waar? heet Basisspelers per positie
+
+- **Datum:** 21 december 2026
+- **Besluit:** in de brede kolom van Speeltijd staat Alle spelers eerst en Basisspelers per positie, de kaart die "Wie stond waar?" heette, eronder; daarna Cijfers van de fans (#2325).
+  In de smalle kolom staat Doelmannen tweede, na Minuten, en dan Kaarten, Negentig minuten, Starters en Finishers.
+  - **Negentig minuten, Starters en Finishers** blijven drie kaarten.
+  - **Het anker** van de kaart volgt haar titel: `#basisspelers-per-positie`.
+    Het oude `#wie-stond-waar` heeft geen alias; een link ermee opent de pagina bovenaan.
+  - **De kerngetallen** van Speeltijd zijn spelers in de verslagen, keer de nul gehouden, kaarten en wedstrijden met een verslag.
+    Het tweede is de som van de kolom "nul" van de kaart Doelmannen (`goalkeeperRows`), zodat het getal en de kaart altijd hetzelfde zeggen, ook bij een wedstrijd met twee doelmannen.
+    Dat is wat de kaart telt (`keptCleanSheet`), en niet het aantal wedstrijden zonder tegendoelpunt.
+  - **De labels** van de kolommen noemen wat er staat; dat van de brede kolom noemt de basisspelers per positie alleen als de kaart er is.
+- **Waarom:** de grote tabel is wat de meeste bezoekers zoeken en de rest hangt eraan; "basisspelers per positie" zegt wat de kaart telt, want ze telt wie begon.
+  Doelmannen gaat over een uitslag en hoort bij Minuten.
+  Samenvoegen van de drie kaarten over wissels bespaarde ongeveer 800 pixels, en dat woog niet op tegen een kaart die de drie lijsten stapelt.
+  "Keer de nul gehouden" is een uitslag, een getal dat fans herkennen; op de kopie van acceptatie (20 december 2026) heeft elke gespeelde wedstrijd met een verslag dat `klaar` is en zonder tegendoelpunt precies één doelman met een nul, dus de som is gelijk aan het aantal wedstrijden zonder tegendoelpunt.
+- **Alternatieven:** de drie kaarten samenvoegen als één kaart met gestapelde lijsten, met tabbladen of als één tabel; "wissels" of "volle wedstrijden" als kerngetal (een tel van gebeurtenissen); het label "keer de nul gehouden door een doelman" (niet nodig zolang elk team-nul één doelman heeft).

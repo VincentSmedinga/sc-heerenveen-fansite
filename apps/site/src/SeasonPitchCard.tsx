@@ -4,10 +4,10 @@ import { ourClub } from './match-page'
 import { fewestMatches, type SeasonPitchFigures } from './season-pitch'
 
 /**
- * The card "Wie stond waar?" of Spelers › Speeltijd (#2074): our half of the pitch with who
- * began most matches at each place, and behind a fold everyone who did. With too few matches of
- * the chosen competition it has only the line about the matches and a sentence that says why.
- * Its image has the pitch and its legend, not the fold.
+ * The card "Basisspelers per positie" of Spelers › Speeltijd (#2074): our half of the pitch
+ * with who began most matches at each place, and behind a fold everyone who did. With too few
+ * matches of the chosen competition it has only the line about the matches and a sentence that
+ * says why. Its image has the pitch and its legend, not the fold.
  */
 export function SeasonPitchCard({
   line,
@@ -18,9 +18,12 @@ export function SeasonPitchCard({
   seasonOnImage?: string | undefined
 }) {
   return (
-    <Card aria-labelledby="wie-stond-waar" shareable={pitch === undefined ? undefined : { season: seasonOnImage }}>
-      <Heading anchor id="wie-stond-waar" level={2}>
-        Wie stond waar?
+    <Card
+      aria-labelledby="basisspelers-per-positie"
+      shareable={pitch === undefined ? undefined : { season: seasonOnImage }}
+    >
+      <Heading anchor id="basisspelers-per-positie" level={2}>
+        Basisspelers per positie
       </Heading>
       <Text appearance="meta">{line}</Text>
       {pitch === undefined ? (
