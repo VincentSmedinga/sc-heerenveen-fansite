@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 
 import { notFound } from 'next/navigation'
+import { Fragment } from 'react'
 
 import { AttendanceRecordsCard } from '#src/AllSeasonsCards'
+import { awayStadiumsOf, topStadiumCount } from '#src/away-stadiums'
 import { parseCompetition } from '#src/competition'
 import { europeanRefereesOf, recentRefereeCount } from '#src/european-referees'
 import { EuropeanRefereesCard } from '#src/EuropeanRefereesCard'
@@ -16,8 +18,9 @@ import { RefereesCard } from '#src/RefereesCard'
 import { aroundPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
+import { StadiumsCard } from '#src/StadiumsCard'
 import { aroundKeyFigures } from '#src/statistics-key-figures'
-import { loadAllSeasons, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
+import { loadAllSeasons, readAwayStadiumMatches, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
 import { ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 
 /** The address of Rondom of all seasons, `/wedstrijden/rondom/alle`. */
@@ -77,6 +80,50 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
   const crowds = <AttendanceRecordsCard competition={competition} matches={matches} since={since} />
   const europeCard = <EuropeanRefereesCard {...europe} reportHrefs={reportHrefs} top />
 
+  const awayMatches = await readAwayStadiumMatches(allAroundPath)
+  const stadiums = awayStadiumsOf(awayMatches, competition, { top: topStadiumCount })
+  const stadiumsCard =
+    stadiums.known > 0 ? (
+      <StadiumsCard {...stadiums} surface="default" top total={awayStadiumsOf(awayMatches, 'all').stadiums} />
+    ) : undefined
+  // The Dutch referees stand in the first column, or else the cards of Europe or the crowds.
+  // Stadions stands under the referees of Europe, in the second column.
+  const main =
+    referees.known > 0
+      ? {
+          cards: (
+            <RefereesCard
+              {...referees}
+              refereeLink={search.referee}
+              surface="default"
+              top
+              total={dutchRefereesOf(matches, 'all').referees}
+            />
+          ),
+          label: 'De scheidsrechters in Nederland',
+        }
+      : europe.referees.length > 0
+        ? { cards: europeCard, label: 'De scheidsrechters in Europa' }
+        : { cards: crowds, label: 'De toeschouwers' }
+  const sideParts = [
+    ...(referees.known > 0 && europe.referees.length > 0 ? [{ card: europeCard, label: 'Europa' }] : []),
+    ...(stadiumsCard === undefined ? [] : [{ card: stadiumsCard, label: 'de stadions' }]),
+    ...(referees.known > 0 || europe.referees.length > 0 ? [{ card: crowds, label: 'de toeschouwers' }] : []),
+  ]
+  const side =
+    sideParts.length === 0
+      ? undefined
+      : {
+          cards: (
+            <>
+              {sideParts.map((part) => (
+                <Fragment key={part.label}>{part.card}</Fragment>
+              ))}
+            </>
+          ),
+          label: sentenceOf(sideParts.map((part) => part.label)),
+        }
+
   return (
     <ThemePage
       choices={choices}
@@ -92,40 +139,16 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
         matches.map((match) => match.competition),
         since,
       )}
-      main={
-        referees.known > 0
-          ? {
-              cards: (
-                <RefereesCard
-                  {...referees}
-                  refereeLink={search.referee}
-                  surface="default"
-                  top
-                  total={dutchRefereesOf(matches, 'all').referees}
-                />
-              ),
-              label: 'De scheidsrechters in Nederland',
-            }
-          : europe.referees.length > 0
-            ? { cards: europeCard, label: 'De scheidsrechters in Europa' }
-            : { cards: crowds, label: 'De toeschouwers' }
-      }
-      side={
-        referees.known > 0
-          ? {
-              cards: (
-                <>
-                  {europeCard}
-                  {crowds}
-                </>
-              ),
-              label: europe.referees.length === 0 ? 'De toeschouwers' : 'Europa en de toeschouwers',
-            }
-          : europe.referees.length > 0
-            ? { cards: crowds, label: 'De toeschouwers' }
-            : undefined
-      }
+      main={main}
+      side={side}
       theme="Rondom"
     />
   )
+}
+
+/** The labels as a sentence that starts with a capital: `A, b en c`. */
+function sentenceOf(labels: readonly string[]) {
+  const text = labels.length < 2 ? (labels[0] ?? '') : `${labels.slice(0, -1).join(', ')} en ${labels.at(-1)}`
+
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`
 }

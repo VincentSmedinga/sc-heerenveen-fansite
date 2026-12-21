@@ -2,7 +2,7 @@
 // name in the source, the day of the match and the home club, and the steps that fill the
 // tables for the matches that were already there. A name is not unique: two grounds can have
 // had the same name in different times, so a name alone never decides.
-import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, isNotNull, isNull, or, sql } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
 
@@ -565,6 +565,24 @@ const heerenveenStadiums = [
   },
 ] as const
 
+/**
+ * A played match that was not at home, for the card Stadions (#2245): its season and
+ * competition, how it ended for sc Heerenveen, and the stadium it was played in. `stadiumId`,
+ * `name` and `place` are empty while we don't know the stadium. `name` is the last name the
+ * stadium has had, whatever it was called on the day of the match.
+ */
+export type AwayStadiumMatch = {
+  competition: string
+  goalsAgainst: number
+  goalsFor: number
+  name: null | string
+  penaltiesAgainst: null | number
+  penaltiesFor: null | number
+  place: null | string
+  season: string
+  stadiumId: null | number
+}
+
 /** A club whose home grounds the importer has not read yet, with who set the grounds it has. */
 export type ClubToReadStadiums = { homeGroundsSource: 'manual' | 'wikidata' | null; id: number; wikidataId: string }
 
@@ -588,6 +606,45 @@ export async function clubsToReadStadiums(db: Pick<Database, 'select'>): Promise
     .from(clubs)
     .where(and(isNotNull(clubs.wikidataId), isNull(clubs.stadiumsReadAt)))
     .orderBy(asc(clubs.id)) as Promise<ClubToReadStadiums[]>
+}
+
+/**
+ * Every played match with a score that was not played at home: away, or on neutral ground (a
+ * match on neutral ground is neither at home nor away, see `venue.ts`). Matches with an
+ * unknown stadium are in it, so the card can say how many it does not know.
+ */
+export async function listAwayStadiumMatches(db: Database): Promise<AwayStadiumMatch[]> {
+  const rows = await db
+    .select({
+      competition: matches.competition,
+      goalsAgainst: matches.goalsAgainst,
+      goalsFor: matches.goalsFor,
+      name: sql<null | string>`(
+        select ${stadiumNames.name} from ${stadiumNames}
+        where ${stadiumNames.stadiumId} = ${matches.stadiumId}
+        order by ${stadiumNames.position} desc limit 1
+      )`,
+      penaltiesAgainst: matches.penaltiesAgainst,
+      penaltiesFor: matches.penaltiesFor,
+      place: stadiums.place,
+      season: matches.season,
+      stadiumId: matches.stadiumId,
+    })
+    .from(matches)
+    .leftJoin(stadiums, eq(stadiums.id, matches.stadiumId))
+    .where(
+      and(
+        eq(matches.status, 'played'),
+        isNotNull(matches.goalsFor),
+        isNotNull(matches.goalsAgainst),
+        or(eq(matches.home, false), eq(matches.neutral, true)),
+      ),
+    )
+    .orderBy(asc(matches.season), asc(matches.matchDate), asc(matches.id))
+
+  return rows.flatMap(({ goalsAgainst, goalsFor, ...row }) =>
+    goalsFor === null || goalsAgainst === null ? [] : [{ ...row, goalsAgainst, goalsFor }],
+  )
 }
 
 /**

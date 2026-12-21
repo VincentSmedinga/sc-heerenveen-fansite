@@ -1496,6 +1496,21 @@ await withEmptyDatabase((database) =>
     assert.match(europeRefereesHtml, /Schotland, /)
     assert.match(europeRefereesHtml, /class="hf-referee-list-match[ "]/)
     assert.deepEqual(barOf(europeRefereesHtml), barOf(allAroundHtml))
+    // The card Stadions (#2245): Voorbeeld United was visited twice in the league, so the
+    // stadium of the seed is on Rondom of all seasons, without a link on its row, and on its
+    // list page, with a way back to the card and the bar of the page of all seasons.
+    assert.match(allAroundHtml, /<h2[^>]*id="stadions"/)
+    assert.match(allAroundHtml.slice(allAroundHtml.indexOf('id="stadions"')), /Voorbeeldpark/)
+    const stadiumsPage = await fetch(`${origin}/wedstrijden/rondom/stadions`)
+    const stadiumsHtml = await stadiumsPage.text()
+    assert.equal(stadiumsPage.status, 200)
+    assert.deepEqual(stadiumsHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
+      '<h1 class="hf-heading-1">Stadions sinds 1990/91</h1>',
+    ])
+    assert.match(stadiumsHtml, /href="\/wedstrijden\/rondom\/alle#stadions"/)
+    assert.match(stadiumsHtml, /Voorbeeldpark/)
+    assert.deepEqual(barOf(stadiumsHtml), barOf(allAroundHtml))
+    assert.doesNotMatch(stadiumsHtml, /<h2/)
     // The theme page Seizoen (#1816): the season picker as its one choice, without "Alle
     // seizoenen", four key figures of the league and the cards of level 2, the two tables of
     // how the matches go side by side. The made-up results of the current season are of six

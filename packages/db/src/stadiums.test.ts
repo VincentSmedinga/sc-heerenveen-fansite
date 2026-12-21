@@ -17,6 +17,7 @@ import {
   isOnNeutralGround,
   linkMatchesToStadiums,
   linkMatchToStadium,
+  listAwayStadiumMatches,
   listClubStadiumLines,
   migrateStadiums,
   nameKey,
@@ -661,5 +662,40 @@ describe('fillStadiumsFromHomeGrounds', () => {
 
     expect(result.skipped.edited).toBe(1)
     expect(await stadiumOf(edited)).toBeNull()
+  })
+})
+
+describe('listAwayStadiumMatches', () => {
+  it('gives the matches that were not at home, with the last name of the stadium', async () => {
+    const renamed = await makeStadium(['Oud Stadion', null], ['Nieuw Stadion', '2015/16'])
+    const own = await makeStadium(['Abe Lenstra', null])
+
+    const away = await played('Oefenstad', { matchDate: '2010-01-01', stadium: null })
+    const neutral = await played('Proefdorp', { home: true, matchDate: '2011-01-01', stadium: null })
+    const home = await played('Voorbeeldstad', { home: true, matchDate: '2012-01-01', stadium: null })
+    const unknown = await played('Maquetteveen', { matchDate: '2013-01-01', stadium: null })
+
+    await database.db.update(matches).set({ stadiumId: renamed }).where(eq(matches.id, away))
+    await database.db.update(matches).set({ neutral: true, stadiumId: renamed }).where(eq(matches.id, neutral))
+    await database.db.update(matches).set({ stadiumId: own }).where(eq(matches.id, home))
+    void unknown
+
+    const found = await listAwayStadiumMatches(database.db)
+
+    expect(found.map(({ name, season, stadiumId }) => ({ name, season, stadiumId }))).toEqual([
+      { name: 'Nieuw Stadion', season: '2009/10', stadiumId: renamed },
+      { name: 'Nieuw Stadion', season: '2010/11', stadiumId: renamed },
+      { name: null, season: '2012/13', stadiumId: null },
+    ])
+  })
+
+  it('leaves out a match that is not played', async () => {
+    await played('Oefenstad', { matchDate: '2010-01-01', stadium: null })
+    await database.db
+      .update(matches)
+      .set({ goalsAgainst: null, goalsFor: null, status: 'scheduled' })
+      .where(eq(matches.opponent, 'Oefenstad'))
+
+    expect(await listAwayStadiumMatches(database.db)).toEqual([])
   })
 })

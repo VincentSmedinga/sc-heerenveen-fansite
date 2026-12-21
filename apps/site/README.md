@@ -513,9 +513,9 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
 - **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabel waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
   De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in de lijsten Thuis en Uit (`CleanSheetLists`, zie _De spelers_).
-- **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen, bij een seizoen met links Toeschouwers en rechts Scheidsrechters in Nederland, Scheidsrechters in Europa en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het aantal scheidsrechters, het gemiddelde thuis en de drukste thuiswedstrijd.
+- **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen, bij een seizoen met links Toeschouwers en rechts Scheidsrechters in Nederland, Scheidsrechters in Europa, Stadions en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het aantal scheidsrechters, het gemiddelde thuis en de drukste thuiswedstrijd.
   Een kerngetal zonder gegevens ontbreekt.
-  Bij alle seizoenen staat Scheidsrechters in Nederland links, en staan rechts Scheidsrechters in Europa en daaronder Toeschouwers.
+  Bij alle seizoenen staat Scheidsrechters in Nederland links, en staan rechts Scheidsrechters in Europa, daaronder Stadions en daaronder Toeschouwers.
   Toeschouwers is daar `AttendanceRecordsCard`, met een lijn van het gemiddelde thuis per seizoen, toont Scheidsrechters in Nederland de eerste 20 plaatsen, met een link naar de lijstpagina met alle scheidsrechters in Nederland, en zijn er geen Formaties.
   Zonder kaart voor de tweede kolom heeft de pagina er geen.
   Een seizoen zonder aantal toeschouwers, scheidsrechter en formatie zegt dat in een zin, met een link naar alle seizoenen.
@@ -703,6 +703,14 @@ De link houdt het seizoen en de keuze van competitie van de pagina vast.
 Een schermlezer hoort er "toon de 31 wedstrijden onder …" achter.
 De naam komt uit `referees`, en twee schrijfwijzen van één man tellen als één (#2241).
 Het aantal in de link is dat van Zoeken, en een scheidsrechter zonder wedstrijd in de keuze heeft geen link.
+
+Stadions (`StadiumsCard`, #2245) telt de gespeelde wedstrijden die geen thuiswedstrijd waren, uit en op neutraal terrein, per stadion (`awayStadiumsOf` in `src/away-stadiums.ts`, uit `listAwayStadiumMatches` van `@fansite/db/stadiums`), het stadion met de meeste wedstrijden bovenaan en bij gelijke aantallen op naam.
+Het stadion heet zoals het nu heet, met de plaats erachter, en een stadion van twee clubs is één rij.
+Een wedstrijd zonder bekend stadion staat niet in de tabel; een regel eronder zegt van hoeveel wedstrijden we het stadion niet kennen.
+De kaart staat in de tweede kolom onder de scheidsrechters, bij elke keuze van competitie, en alleen met een wedstrijd met een bekend stadion.
+Bij alle seizoenen toont ze de eerste 10 plaatsen (`topStadiumCount`) zonder sorteerknoppen, met de link "Alle 89 stadions" naar `app/wedstrijden/rondom/stadions`, met het aantal van de pagina; een seizoen toont elk stadion en sorteert.
+De pagina toont elk stadion in één tabel met alle kolommen (`StadiumsListTable`), zonder keuze van competitie.
+Een rij heeft geen link, omdat Zoeken in wedstrijden niet op stadion kan zoeken.
 
 Scheidsrechters in Europa (`EuropeanRefereesCard`, #2243) telt de gespeelde Europese wedstrijden per scheidsrechter (`europeanRefereesOf` in `src/european-referees.ts`), wie ons het laatst floot bovenaan.
 De kaart staat er bij de keuze Alles en Europa, en alleen met een Europese wedstrijd met een scheidsrechter.

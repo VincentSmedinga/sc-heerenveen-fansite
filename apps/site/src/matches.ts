@@ -35,6 +35,7 @@ import {
 } from '@fansite/db/queries'
 import { type Competition, type StandingsCompetition } from '@fansite/db/schema'
 import { type PointsPerWin, seasonOf } from '@fansite/db/season'
+import { listAwayStadiumMatches } from '@fansite/db/stadiums'
 import { isAtHome, isAway } from '@fansite/db/venue'
 
 import { cacheFor, cacheForKey } from './cache'
@@ -502,6 +503,12 @@ export const getLeagueTotals = cacheFor(currentSeasonPeriod, async () =>
  * season count all of them.
  */
 export const getAllMatches = cacheFor(currentSeasonPeriod, () => listAllMatches(getDatabase().db))
+
+/**
+ * Every played match that was not at home, with its stadium, for the card Stadions of Rondom
+ * (#2245). It is kept for five minutes, like the data of the current season, which is in it.
+ */
+export const getAwayStadiumMatches = cacheFor(currentSeasonPeriod, () => listAwayStadiumMatches(getDatabase().db))
 
 /** A match of any season, which has its `season` (`2025/26`). */
 export type AllMatch = Awaited<ReturnType<typeof getAllMatches>>[number]

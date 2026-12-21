@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getAllMatches, getMatchData, getMatchSeasons, getSeasonFormations } from '#src/matches'
+import { getAllMatches, getAwayStadiumMatches, getMatchData, getMatchSeasons, getSeasonFormations } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { bareMatches, themeFormations, themeMatches } from '#src/test-theme-matches'
 import { withoutIcons } from '#src/without-icons'
@@ -12,6 +12,7 @@ import SeasonAroundPage, { generateMetadata } from './page'
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getAllMatches: vi.fn(),
+  getAwayStadiumMatches: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
   getSeasonFormations: vi.fn(),
@@ -61,6 +62,7 @@ beforeEach(() => {
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getAllMatches).mockResolvedValue([])
+  vi.mocked(getAwayStadiumMatches).mockResolvedValue([])
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(earlier)
   vi.mocked(getMatchSeasons).mockReset()
@@ -140,6 +142,41 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
     // No formation in the cup, so the card is left out, and the name of its column with it.
     expect(headingsOf(cup)).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters-in-nederland'])
     expect(sectionsOf(cup).map(([, label]) => label)).toEqual(['De toeschouwers', 'De scheidsrechters'])
+  })
+
+  it('has Stadions in the second column with every stadium of the season, and sorts', async () => {
+    const away = (number: number, season: string) => ({
+      competition: 'Eredivisie',
+      goalsAgainst: 0,
+      goalsFor: 1,
+      name: `Stadion ${number}`,
+      penaltiesAgainst: null,
+      penaltiesFor: null,
+      place: `Plaats ${number}`,
+      season,
+      stadiumId: number,
+    })
+
+    vi.mocked(getAwayStadiumMatches).mockResolvedValue([
+      away(1, '2025/26'),
+      away(2, '2025/26'),
+      away(2, '2025/26'),
+      away(3, '2024/25'),
+    ])
+
+    const html = await render()
+    const card = cardOf(html, 'stadions')
+
+    expect(headingsOf(html)).toContain('2 stadions')
+    expect(sectionsOf(html).map(([, label]) => label)).toEqual([
+      'De toeschouwers',
+      'De scheidsrechters, de stadions en de formaties',
+    ])
+    expect(card).toContain('Stadion 1, Plaats 1')
+    expect(card).toContain('Stadion 2, Plaats 2')
+    expect(card).not.toContain('Stadion 3,')
+    expect(card).toContain('hf-data-table-sortable')
+    expect(card).not.toContain('Alle ')
   })
 
   it('names the second column after the formations when there is no referee', async () => {

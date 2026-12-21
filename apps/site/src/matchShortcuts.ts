@@ -82,6 +82,9 @@ export const refereesCard = { id: 'scheidsrechters-in-nederland', name: 'Scheids
 /** The same for the card with the referees of our European matches, on Rondom. */
 export const europeanRefereesCard = { id: 'scheidsrechters-in-europa', name: 'Scheidsrechters in Europa' } as const
 
+/** The name and the anchor of the card with the stadiums where we played away, on Rondom. */
+export const stadiumsCard = { id: 'stadions', name: 'Stadions' } as const
+
 /** The name and the anchor of the card with our penalties for and against, on Doelpunten. */
 export const penaltiesCard = { id: 'strafschoppen', name: 'Strafschoppen' } as const
 
