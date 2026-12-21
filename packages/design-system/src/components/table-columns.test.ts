@@ -9,6 +9,7 @@ describe('tableColumns', () => {
   it('holds the set of the columns with their icons and their words', () => {
     expect(Object.fromEntries(all.map(([key, { icon, name }]) => [key, `${icon} ${name}`]))).toEqual({
       assists: 'assists assists',
+      average: 'average gemiddelde score',
       away: 'away uit',
       cleanSheets: 'cleanSheets nul',
       conceded: 'conceded tegendoelpunten',
