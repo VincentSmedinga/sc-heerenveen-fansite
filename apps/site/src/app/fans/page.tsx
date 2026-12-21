@@ -91,7 +91,7 @@ export default async function FansPage({
   // own. The card to log in has a row of its own.
   const wayIn =
     supporter !== undefined ? null : (
-      <PageLogIn card={2} key="inloggen" message="Log in om mee te doen." returnTo={logInPaths.home} />
+      <PageLogIn key="inloggen" level={2} message="Log in om mee te doen." returnTo={logInPaths.home} />
     )
   const all = [wayIn, ...cards.map((card) => <GameCard key={card.game} {...card} />)].filter((card) => card !== null)
 

@@ -12,6 +12,9 @@ export const emptyLogInState: LogInState = { value: '' }
 /** The explanation above the form of logging in. */
 export const logInExplanation = 'We mailen je een link en een code.'
 
+/** The sentence that goes with it on the card to log in: nothing to remember. */
+export const logInNoPassword = 'Je hebt geen wachtwoord nodig.'
+
 /** The words of the errors of the field, the same as when signing up. */
 export const logInErrorMessages = {
   empty: 'Vul je e-mailadres in.',

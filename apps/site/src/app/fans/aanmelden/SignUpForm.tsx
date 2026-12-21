@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, ErrorSummary, Field, Form, Input, Notice } from '@fansite/design-system'
+import { Button, Card, ErrorSummary, Field, Form, Heading, Input, Notice } from '@fansite/design-system'
 import { useActionState, useEffect } from 'react'
 
 import { emailHint, failureMessage, screenNameHint, signUpFields, type SignUpState } from '#src/fans/sign-up-form'
@@ -32,18 +32,21 @@ export function SignUpForm({ initial }: { initial: SignUpState }) {
   }, [state])
 
   return (
-    <>
+    <Card aria-labelledby="account-maken">
+      <Heading id="account-maken" level={2}>
+        Account maken
+      </Heading>
       <ErrorSummary
         errors={summary}
         id={summaryId}
-        level={2}
+        level={3}
         tabIndex={-1}
         title={summary.length === 1 ? 'Kijk nog even naar 1 ding' : `Kijk nog even naar ${summary.length} dingen`}
       />
       <Notice id={failureId} tabIndex={-1}>
         {failure === undefined ? null : failureMessage}
       </Notice>
-      <Form action={action}>
+      <Form action={action} narrow>
         <Field error={errors.screenName} hint={screenNameHint} id={signUpFields.screenName} label="Schermnaam">
           <Input
             autoCapitalize="off"
@@ -65,8 +68,10 @@ export function SignUpForm({ initial }: { initial: SignUpState }) {
             type="email"
           />
         </Field>
-        <Button type="submit">Account maken</Button>
+        <Button icon="person-plus" type="submit">
+          Account maken
+        </Button>
       </Form>
-    </>
+    </Card>
   )
 }

@@ -51,7 +51,7 @@ export function JouwVierCard({
   let body: ReactNode
 
   if (choice === undefined) {
-    body = <PageLogIn message="Log in om je vier te kiezen." returnTo={fjouwerPath} />
+    body = <PageLogIn level={3} message="Log in om je vier te kiezen." returnTo={fjouwerPath} />
   } else if (choice.players.length === 0) {
     body = <Text>Van dit seizoen kennen we de selectie nog niet.</Text>
   } else {

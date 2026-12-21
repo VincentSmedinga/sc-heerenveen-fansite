@@ -45,3 +45,21 @@ describe('the card "Je account" beside the form (#2268)', () => {
     expect(html.indexOf('<form')).toBeLessThan(html.indexOf('id="je-account"'))
   })
 })
+
+describe('the form of signing up (#2270)', () => {
+  it('stands in a card with the heading Account maken, with narrow fields', async () => {
+    const html = renderToStaticMarkup(await SignUpPage({ searchParams: Promise.resolve({}) }))
+    const card = html.split('<section').find((part) => part.includes('id="account-maken"')) ?? ''
+
+    expect(card).toMatch(/<h2[^>]*>Account maken<\/h2>/)
+    expect(card).toContain('<form class="hf-form hf-form-narrow"')
+  })
+
+  it('has the circled person with a plus on the button, which keeps its name', async () => {
+    const html = renderToStaticMarkup(await SignUpPage({ searchParams: Promise.resolve({}) }))
+    const button = html.match(/<button type="submit">[^]*?<\/button>/)?.[0] ?? ''
+
+    expect(button).toContain('<circle cx="7" cy="5.75" r="1.6">')
+    expect(button.replace(/<[^>]+>/g, '')).toBe('Account maken')
+  })
+})

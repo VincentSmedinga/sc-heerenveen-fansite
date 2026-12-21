@@ -118,6 +118,7 @@ export function OpenCard({
       <PageLogIn
         {...(inDisclosure ? { before: <Text>{scoringLine}</Text>, behind } : {})}
         idPrefix={`${id}-`}
+        level={3}
         message="Log in om te voorspellen."
         returnTo={predictionPath}
       />
