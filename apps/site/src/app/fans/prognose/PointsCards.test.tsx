@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { ScoredMatch, ScoredPrediction } from '#src/fans/prediction-results'
 
-import { CrowdCard, PointsCard, ScoringCard, YourPredictionsCard } from './PointsCards'
+import { CrowdText, PointsCard, RulesCard, YourPredictionsCard } from './PointsCards'
 
 const now = new Date('2026-11-22T10:00:00Z')
 const s = (home: number, away: number) => ({ away, home })
@@ -122,19 +122,18 @@ describe('the card with the points of a match', () => {
   })
 })
 
-describe('the card "Zo deed iedereen het"', () => {
+describe('the sentence about how everybody did', () => {
   it('has the exact scores, the outcomes and the average from five predictions', () => {
-    const html = renderToStaticMarkup(<CrowdCard figures={{ average: 18.4, count: 54, exact: 6, outcome: 31 }} />)
+    const html = renderToStaticMarkup(<CrowdText figures={{ average: 18.4, count: 54, exact: 6, outcome: 31 }} />)
 
     // The three sentences stand in one paragraph.
     expect(html).toContain(
       '<p>6 fans hadden de eindstand precies goed. 31 fans hadden de uitslag goed. Gemiddeld 18,4 punten, van 54 voorspellingen.</p>',
     )
-    expect(html).not.toMatch(/hf-card-(soft|strong|warm)/)
   })
 
   it('says only how many under five, and no average', () => {
-    const html = renderToStaticMarkup(<CrowdCard figures={{ average: undefined, count: 3, exact: 1, outcome: 2 }} />)
+    const html = renderToStaticMarkup(<CrowdText figures={{ average: undefined, count: 3, exact: 1, outcome: 2 }} />)
 
     expect(html).toContain('3 fans voorspelden deze wedstrijd.')
     expect(html).not.toContain('Gemiddeld')
@@ -142,21 +141,22 @@ describe('the card "Zo deed iedereen het"', () => {
   })
 })
 
-describe('the card "Punten"', () => {
-  it('shows the scoring from the numbers that the sum uses', () => {
-    const html = renderToStaticMarkup(<ScoringCard />)
+describe('the card "Spelregels"', () => {
+  it('has the short rules, the scoring from the numbers that the sum uses and the link to all rules', () => {
+    const html = renderToStaticMarkup(<RulesCard />)
 
     for (const number of ['20', '10', '5', '2']) {
       expect(html).toContain(`>${number}<`)
     }
 
+    expect(html).toContain('>Spelregels</h2>')
+    expect(html).toContain('Je kunt wijzigen tot de aftrap.')
     expect(html).toContain('Precies goed')
     expect(html).toContain('Uitslag goed')
     expect(html).toContain('Eén doelpuntental goed')
     expect(html).not.toContain('<abbr')
     expect(html.match(/<th[^>]*scope="col"/g)).toHaveLength(3)
-    expect(html).toContain('De telling van de Fansite. Hoogstens 30 punten per wedstrijd.')
-    expect(html).not.toMatch(/hf-card-(soft|strong|warm)/)
+    expect(html).toContain('hf-card-soft')
   })
 })
 
@@ -187,8 +187,8 @@ describe('the link "Spelregels" (issue 1455)', () => {
   const link =
     '<a href="/fans/prognose/spelregels">Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s<svg'
 
-  it('is on the card "Punten", the card with the points and the list of predictions', () => {
-    expect(renderToStaticMarkup(<ScoringCard />)).toContain(link)
+  it('is on the card "Spelregels", the card with the points and the list of predictions', () => {
+    expect(renderToStaticMarkup(<RulesCard />)).toContain(link)
     expect(renderToStaticMarkup(<PointsCard item={item(1)} now={now} />)).toContain(link)
     expect(list([item(1)])).toContain(link)
   })

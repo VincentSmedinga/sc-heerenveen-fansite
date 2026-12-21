@@ -47,19 +47,24 @@ describe('the table of the ranking', () => {
 
 describe('the card Stand', () => {
   it('shows the top five, the own row under them, and the link to the whole ranking', () => {
-    const html = renderToStaticMarkup(<StandCard ranking={ranking} season="2026/27" supporterId={30} />)
+    const html = renderToStaticMarkup(
+      <StandCard ranking={ranking} round={new Map()} season="2026/27" supporterId={30} />,
+    )
 
     expect(html).toContain('Stand 2026/27')
     expect(html).toContain('fan06')
     expect(html).not.toContain('fan07<')
     expect(html).toContain('fan30')
     expect(html).toContain('href="/fans/fjouwer/stand"')
-    expect(html).not.toMatch(/hf-card-(soft|strong|warm)/)
+    expect(html).toContain('hf-card-soft')
+    expect(html).toContain('>Ronde<')
   })
 
   it('says so when the season has no ranking yet', () => {
     const empty: FourRanking = { hidden: new Map(), matchCount: 0, rows: [] }
-    const html = renderToStaticMarkup(<StandCard ranking={empty} season="2026/27" supporterId={undefined} />)
+    const html = renderToStaticMarkup(
+      <StandCard ranking={empty} round={new Map()} season="2026/27" supporterId={undefined} />,
+    )
 
     expect(html).toContain('Nog geen stand dit seizoen.')
     expect(html).not.toContain('<table')
@@ -67,7 +72,7 @@ describe('the card Stand', () => {
 
   it('shows the own row of a fan who left their name out when nobody else is in the list', () => {
     const alone = rankingOf([{ matches: 1, name: 'Schuw', supporterId: 7, total: 20, visible: false }], 1)
-    const html = renderToStaticMarkup(<StandCard ranking={alone} season="2026/27" supporterId={7} />)
+    const html = renderToStaticMarkup(<StandCard ranking={alone} round={new Map()} season="2026/27" supporterId={7} />)
 
     expect(html).toContain('Schuw')
     expect(html).not.toContain('Nog geen stand')
@@ -75,7 +80,7 @@ describe('the card Stand', () => {
 
   it('says there is no ranking yet to somebody else when only hidden names have points', () => {
     const alone = rankingOf([{ matches: 1, name: 'Schuw', supporterId: 7, total: 20, visible: false }], 1)
-    const html = renderToStaticMarkup(<StandCard ranking={alone} season="2026/27" supporterId={8} />)
+    const html = renderToStaticMarkup(<StandCard ranking={alone} round={new Map()} season="2026/27" supporterId={8} />)
 
     expect(html).toContain('Nog geen stand dit seizoen.')
     expect(html).not.toContain('<table')
