@@ -86,20 +86,20 @@ const explanations = {
 } as const
 
 /**
- * The card "Je voorspellingen": a block for each match with a result, the newest first, each
+ * The card "Per wedstrijd": a block for each match with a result, the newest first, each
  * with Rust and Eind as two lines. `blocks` are the matches that are shown; a fan without any
  * gets one line instead. The link `more` goes to the other seasons, or back to this one.
  */
 export function PredictionsCard({ blocks, more }: { blocks: readonly PredictionOutcomeBlock[]; more?: ReactNode }) {
   return (
-    <Card aria-labelledby="je-voorspellingen-kop" game="prognose">
-      <Heading id="je-voorspellingen-kop" level={2}>
-        Je voorspellingen
+    <Card aria-labelledby="per-wedstrijd-kop" game="prognose">
+      <Heading id="per-wedstrijd-kop" level={2}>
+        Per wedstrijd
       </Heading>
       {blocks.length === 0 ? (
         <Text>Nog geen voorspelling met een uitslag.</Text>
       ) : (
-        <PredictionOutcomes aria-labelledby="je-voorspellingen-kop" items={blocks} />
+        <PredictionOutcomes aria-labelledby="per-wedstrijd-kop" items={blocks} />
       )}
       {more}
     </Card>

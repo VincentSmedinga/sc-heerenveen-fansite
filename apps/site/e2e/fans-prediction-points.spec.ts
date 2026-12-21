@@ -45,7 +45,7 @@ test('shows how each part of a played match went, and corrects it when the resul
 
     // Rust: one number right. Eind: the outcome right, with a number as well. Each says it in
     // words, with its points, and the match has the total.
-    const list = page.getByRole('region', { name: 'Je voorspellingen' })
+    const list = page.getByRole('region', { name: 'Per wedstrijd' })
 
     await expect(list.getByText('Eén getal goed')).toBeVisible()
     await expect(list.getByText('Uitslag goed')).toBeVisible()

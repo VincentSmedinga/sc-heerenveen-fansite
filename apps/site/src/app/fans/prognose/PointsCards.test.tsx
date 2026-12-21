@@ -61,7 +61,7 @@ describe('the card "Zo lees je het"', () => {
   })
 })
 
-describe('the card "Je voorspellingen"', () => {
+describe('the card "Per wedstrijd"', () => {
   const block = {
     date: 'za 21 november',
     match: 'sc Heerenveen – Fortuna Sittard',
@@ -75,7 +75,7 @@ describe('the card "Je voorspellingen"', () => {
   it('has a block for each match, with the words of the outcomes', () => {
     const html = renderToStaticMarkup(<PredictionsCard blocks={[block]} />)
 
-    expect(html).toContain('>Je voorspellingen</h2>')
+    expect(html).toContain('>Per wedstrijd</h2>')
     expect(html).toContain('sc Heerenveen – Fortuna Sittard')
     expect(html).toContain('Alles goed')
     expect(html).toContain('Uitslag goed')

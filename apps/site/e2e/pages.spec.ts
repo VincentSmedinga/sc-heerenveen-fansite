@@ -377,9 +377,9 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // The game Prognose is open to a visitor, with the way in; fans-prediction.spec.ts checks the
   // form with an account.
   { path: '/fans/prognose', status: 200 },
-  // The ranking is public; without predictions it says so in one line.
   // The predictions of a supporter: without a session the page sends the visitor to log in.
   { path: '/fans/prognose/je-voorspellingen', status: 200 },
+  // The ranking is public; without predictions it says so in one line.
   { path: '/fans/prognose/stand', status: 200 },
   { path: '/fans/prognose/stand?wedstrijd=1', status: 200 },
   // The game Uitblinker is open to a visitor, with the way in; fans-rating.spec.ts checks
