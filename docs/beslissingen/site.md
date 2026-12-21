@@ -12945,8 +12945,6 @@
   De balk van "Account opheffen" is rood, ook op de bevestiging, omdat de stap iets weghaalt.
 - **Alternatieven:** de balk zonder kaart op de pagina (een balk tot de rand van een pagina is geen balk van een kaart); een gewone link in plaats van een balk op de pagina's zonder kaart.
 
-> > > > > > > origin/main
-
 ## Elke kaart van Speeltijd linkt met een tekst "Alle spelers op …" naar de tabel met alle spelers
 
 - **Datum:** 21 december 2026
