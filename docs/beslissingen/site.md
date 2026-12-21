@@ -8965,6 +8965,7 @@
 - **Waarom:** een kaart per onderdeel maakt de lange pagina te overzien.
   Meer onderdelen naar de zijkolom zou de volgorde op een telefoon breken.
 - **Alternatieven:** meer onderdelen naar de zijkolom; de pagina zonder kaarten laten.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): ook "Wat de hosting bewaart" en "Wat je browser bewaart" staan in de smalle kolom, vóór "Andere sites" en "Vragen en klachten"; de brede kolom heeft Wat we tellen, Als je een account maakt en Als je ons een bericht stuurt.
 
 ## De spellen van Fans delen hun kaarten
 

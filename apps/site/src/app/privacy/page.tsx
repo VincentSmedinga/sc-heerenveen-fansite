@@ -12,10 +12,11 @@ export const dynamic = 'force-dynamic'
 
 export const generateMetadata = (): Metadata => pageMetadata('/privacy', 'Privacy')
 
-// Each part is a white card in the wide column. The last two stand in the narrow one, beside
-// the others on a wide screen and after them on a phone, so the order on a phone is that of the
-// parts.
-const areas = pageAreas({ after: ['side'], main: ['tellen', 'hosting', 'browser', 'account', 'bericht'] })
+// What we count, accounts and messages are white cards in the wide column. What the hosting and
+// the browser keep, the other sites and the questions stand in the narrow one, beside the
+// others on a wide screen and after them on a phone, so the order on a phone is that of the
+// code.
+const areas = pageAreas({ after: ['side'], main: ['tellen', 'account', 'bericht'] })
 
 const EmailLink = () => (
   <Link href={`mailto:${email}`} icon="envelope">
@@ -128,7 +129,27 @@ export default function PrivacyPage() {
           </Text>
         </Card>
       </Page.Cell>
-      <Page.Cell area="hosting">
+      <Page.Cell area="account">
+        <Card aria-labelledby="account">
+          <Heading anchor id="account" level={2}>
+            Als je een account maakt
+          </Heading>
+          <AccountText />
+        </Card>
+      </Page.Cell>
+      <Page.Cell area="bericht">
+        <Card aria-labelledby="berichten">
+          <Heading anchor id="berichten" level={2}>
+            Als je ons een bericht stuurt
+          </Heading>
+          <Text>
+            Stuur je ons een bericht, met het formulier bij <Link href="/contact">Contact</Link> of per mail, dan komt
+            het in de mailbox van de redactie. We gebruiken het om te antwoorden en bewaren het tot de zaak is
+            afgehandeld, hoogstens een jaar. Het formulier slaat niets op de site zelf op.
+          </Text>
+        </Card>
+      </Page.Cell>
+      <Page.Section area="side" aria-label="Wat de hosting en je browser bewaren, andere sites en vragen">
         <Card aria-labelledby="hosting">
           <Heading anchor id="hosting" level={2}>
             Wat de hosting bewaart
@@ -140,8 +161,6 @@ export default function PrivacyPage() {
             niets van.
           </Text>
         </Card>
-      </Page.Cell>
-      <Page.Cell area="browser">
         <Card aria-labelledby="cookies">
           <Heading anchor id="cookies" level={2}>
             Wat je browser bewaart
@@ -167,28 +186,6 @@ export default function PrivacyPage() {
             nodig voor iets waar je zelf om vraagt, en het volgt niemand.
           </Text>
         </Card>
-      </Page.Cell>
-      <Page.Cell area="account">
-        <Card aria-labelledby="account">
-          <Heading anchor id="account" level={2}>
-            Als je een account maakt
-          </Heading>
-          <AccountText />
-        </Card>
-      </Page.Cell>
-      <Page.Cell area="bericht">
-        <Card aria-labelledby="berichten">
-          <Heading anchor id="berichten" level={2}>
-            Als je ons een bericht stuurt
-          </Heading>
-          <Text>
-            Stuur je ons een bericht, met het formulier bij <Link href="/contact">Contact</Link> of per mail, dan komt
-            het in de mailbox van de redactie. We gebruiken het om te antwoorden en bewaren het tot de zaak is
-            afgehandeld, hoogstens een jaar. Het formulier slaat niets op de site zelf op.
-          </Text>
-        </Card>
-      </Page.Cell>
-      <Page.Section area="side" aria-label="Andere sites en vragen">
         <Card aria-labelledby="andere-sites" surface="soft">
           <Heading anchor id="andere-sites" level={2}>
             Andere sites

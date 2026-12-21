@@ -41,22 +41,25 @@ describe('the page Privacy', () => {
     expect(html).toMatch(/^<main class="hf-page-main hf-page-main-grid"[^>]*><div class="hf-page-cell"[^>]*><h1/)
   })
 
-  it('has each part in a white card, and only the last two in the side column, soft and warm', () => {
+  it('has the counting, the accounts and the messages in white cards, and the other four in the side column', () => {
     const cards = [...html.matchAll(/<section class="(hf-card[^"]*)" aria-labelledby="([^"]+)"/g)].map(
       ([, kind, id]) => [id, kind],
     )
 
     expect(cards).toEqual([
       ['tellen', 'hf-card'],
-      ['hosting', 'hf-card'],
-      ['cookies', 'hf-card'],
       ['account', 'hf-card'],
       ['berichten', 'hf-card'],
+      ['hosting', 'hf-card'],
+      ['cookies', 'hf-card'],
       ['andere-sites', 'hf-card hf-card-soft'],
       ['vragen', 'hf-card hf-card-warm'],
     ])
-    // The side column comes after the main column: on a phone the order is that of the parts.
+    // The side column comes after the main column: on a phone the order is that of the code.
+    // Its name for a screen reader covers all four cards.
     expect(html.indexOf('class="hf-page-section"')).toBeGreaterThan(html.indexOf('id="berichten"'))
+    expect(html.indexOf('class="hf-page-section"')).toBeLessThan(html.indexOf('id="hosting"'))
+    expect(html).toContain('aria-label="Wat de hosting en je browser bewaren, andere sites en vragen"')
     expect(html.match(/class="hf-page-section"/g)).toHaveLength(1)
   })
 
@@ -64,10 +67,10 @@ describe('the page Privacy', () => {
     expect(plain.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)).toEqual([
       '<h1 class="hf-heading-1">Privacy</h1>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="tellen">Wat we tellen</h2>',
-      '<h2 class="hf-heading-2 hf-heading-anchored" id="hosting">Wat de hosting bewaart</h2>',
-      '<h2 class="hf-heading-2 hf-heading-anchored" id="cookies">Wat je browser bewaart</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="account">Als je een account maakt</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="berichten">Als je ons een bericht stuurt</h2>',
+      '<h2 class="hf-heading-2 hf-heading-anchored" id="hosting">Wat de hosting bewaart</h2>',
+      '<h2 class="hf-heading-2 hf-heading-anchored" id="cookies">Wat je browser bewaart</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="andere-sites">Andere sites</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="vragen">Vragen en klachten</h2>',
     ])
@@ -76,10 +79,10 @@ describe('the page Privacy', () => {
   it('makes each h2 a link to itself, with a Dutch anchor that the page chose', () => {
     expect(headingAnchors(html)).toEqual([
       ['tellen', 'Wat we tellen'],
-      ['hosting', 'Wat de hosting bewaart'],
-      ['cookies', 'Wat je browser bewaart'],
       ['account', 'Als je een account maakt'],
       ['berichten', 'Als je ons een bericht stuurt'],
+      ['hosting', 'Wat de hosting bewaart'],
+      ['cookies', 'Wat je browser bewaart'],
       ['andere-sites', 'Andere sites'],
       ['vragen', 'Vragen en klachten'],
     ])
@@ -211,16 +214,16 @@ describe('the page Privacy', () => {
     expect(paragraphs[2]).toContain('Van je IP-adres')
     expect(paragraphs[3]).toContain('Tot het einde van de dag')
     expect(paragraphs[4]).toContain('Bots, de controles')
-    expect(paragraphs[5]).toContain('logbestanden bij, met onder meer je IP-adres')
-    expect(paragraphs[6]).toContain('Kies je met de knop bovenaan een licht of donker thema')
-    expect(paragraphs[7]).toContain('Een redacteur die inlogt')
-    expect(paragraphs[8]).toContain('Een fan die inlogt')
-    expect(paragraphs[9]).toContain('Met een account bewaren we')
-    expect(paragraphs[11]).toContain('Schrijf je een verhaal voor Fan ’e tribune')
-    expect(paragraphs[18]).toContain('herinnering voor de Foarsizzing')
-    expect(paragraphs[19]).toContain('dan komt het in de mailbox van de redactie')
-    expect(paragraphs[19]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
-    expect(paragraphs[19]).toContain('Het formulier slaat niets op de site zelf op.')
+    expect(paragraphs[5]).toContain('Met een account bewaren we')
+    expect(paragraphs[7]).toContain('Schrijf je een verhaal voor Fan ’e tribune')
+    expect(paragraphs[14]).toContain('herinnering voor de Foarsizzing')
+    expect(paragraphs[15]).toContain('dan komt het in de mailbox van de redactie')
+    expect(paragraphs[15]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
+    expect(paragraphs[15]).toContain('Het formulier slaat niets op de site zelf op.')
+    expect(paragraphs[16]).toContain('logbestanden bij, met onder meer je IP-adres')
+    expect(paragraphs[17]).toContain('Kies je met de knop bovenaan een licht of donker thema')
+    expect(paragraphs[18]).toContain('Een redacteur die inlogt')
+    expect(paragraphs[19]).toContain('Een fan die inlogt')
     expect(paragraphs[20]).toContain('Klik je door naar een medium of naar ons forum, dan verlaat je deze site.')
     expect(paragraphs[21]).toContain('Vragen over je gegevens stel je aan de redactie')
     expect(paragraphs[21]).toContain('Autoriteit Persoonsgegevens')
@@ -269,13 +272,13 @@ describe('the part of the page Privacy about accounts', () => {
     expect(html).toContain('De site zet geen cookies, tenzij je inlogt, volgt niemand en laadt niets')
   })
 
-  it('has the part about accounts after the cookies and before the messages, with the anchor account', () => {
+  it('has the part about accounts after the counting and before the messages, with the anchor account', () => {
     expect(plain.match(/<h2[^>]*id="([^"]*)"/g)?.map((tag) => tag.match(/id="([^"]*)"/)?.[1])).toEqual([
       'tellen',
-      'hosting',
-      'cookies',
       'account',
       'berichten',
+      'hosting',
+      'cookies',
       'andere-sites',
       'vragen',
     ])
