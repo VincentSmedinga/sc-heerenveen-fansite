@@ -3897,6 +3897,7 @@
 - **Later:** vervangt dat de kop van een nieuwsitem en de titel van een discussie alleen onder de muis en met focus onderstreept zijn, en de dikte van `0.125em` onder de muis in `--hf-link-underline-thickness-hover` (nu `1.5px`): zie _Links in de inhoud zijn onderstreept in rust en worden onder de muis altijd dikker_ (17 november 2026).
   Wat voor `.hf-match-link` gold, geldt nu voor alle links in de inhoud.
 - **Later:** zie _Onder een naam begint een wedstrijd met de clubs_ (30 november 2026): met `detailsBelow` staat de bovenste metaregel onder de clubs.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): `--hf-link-underline-offset` is `0.12em`, ook in de foutpagina zonder designsysteem en in `offline.html` en `storing.html`.
 
 ## Het teken in een `DataTable` zegt dat er iets ontbreekt, en is rood
 

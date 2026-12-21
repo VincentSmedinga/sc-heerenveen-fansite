@@ -9,7 +9,7 @@
     text-decoration-color: var(--hf-colour-marker-graphic);
     text-decoration-line: underline;
     text-decoration-style: dotted;
-    text-underline-offset: 0.15em;
+    text-underline-offset: 0.12em;
   }
 
   blockquote {

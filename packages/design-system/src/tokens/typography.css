@@ -159,7 +159,7 @@
      */
     --hf-link-underline-thickness: 0.0625em;
     --hf-link-underline-thickness-hover: 1.5px;
-    --hf-link-underline-offset: 0.15em;
+    --hf-link-underline-offset: 0.12em;
 
     /* Emphasis: strong, b, buttons, caption, a status not to miss */
     --hf-strong-font-weight: 700;

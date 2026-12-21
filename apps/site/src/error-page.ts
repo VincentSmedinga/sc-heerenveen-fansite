@@ -288,7 +288,7 @@ ${coloursFor(colours, 'dark', '        ')}
       a {
         color: var(--link);
         text-decoration-thickness: 0.0625em;
-        text-underline-offset: 0.15em;
+        text-underline-offset: 0.12em;
       }
 
       a:hover {
