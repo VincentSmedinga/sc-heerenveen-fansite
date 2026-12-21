@@ -8,6 +8,11 @@ export type StatisticsCardProps = Omit<ComponentPropsWithoutRef<'section'>, 'ari
   figures: readonly StatisticsFigure[]
   /** The game the card belongs to: its heading and drawing get the colour of the game. */
   game?: CardGame
+  /**
+   * The words of the hidden heading, which name the card. A page with more than one card of
+   * this kind says to which game each belongs: `In cijfers van Prognose`.
+   */
+  heading?: string
   /** The id of the hidden heading. A page with two cards of this kind gives each its own. */
   id?: string
 }
@@ -26,10 +31,16 @@ export type StatisticsFigure = {
  * reader and is out of sight. The card is in the soft surface of the column beside the main
  * content. Each figure reads as one sentence: "6 fans voorspelden dit seizoen".
  */
-export const StatisticsCard = ({ className, figures, id = 'in-cijfers', ...props }: StatisticsCardProps) => (
+export const StatisticsCard = ({
+  className,
+  figures,
+  heading = 'In cijfers',
+  id = 'in-cijfers',
+  ...props
+}: StatisticsCardProps) => (
   <Card {...props} aria-labelledby={id} className={classNames('hf-statistics-card', className)} surface="soft">
     <h2 className="hf-visually-hidden" id={id}>
-      In cijfers
+      {heading}
     </h2>
     <ul className="hf-statistics-figures" role="list">
       {figures.map(({ figure, label }) => (

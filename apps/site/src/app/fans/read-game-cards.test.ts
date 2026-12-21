@@ -167,6 +167,8 @@ describe('the card of the Prognose', () => {
     expect(card?.lines).toEqual(['Jouw voorspelling: rust 1–0, eind 2–1.'])
     expect(card?.action).toMatchObject({ label: 'Wijzig je voorspelling', type: 'link' })
     expect(card?.tag.tone).toBe('open')
+    // The tag says when it closes already.
+    expect(card).not.toHaveProperty('note')
   })
 
   it('gives a blocked account nothing of its own', async () => {

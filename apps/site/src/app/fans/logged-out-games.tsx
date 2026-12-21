@@ -46,8 +46,14 @@ export const invitations = [
 ] as const satisfies readonly (Pick<GameCardData, 'action' | 'game' | 'heading'> & { invitation: string })[]
 
 /** The card "In cijfers" of a game, or `undefined` when the figures can't be read. */
-export async function readStatisticsCard(game: GameCardData['game'], now = new Date()): Promise<ReactNode> {
+export async function readStatisticsCard(
+  game: GameCardData['game'],
+  heading: string,
+  now = new Date(),
+): Promise<ReactNode> {
   const season = seasonOf(now)
+  // The four cards on the page each have a name of their own, for the list of landmarks.
+  const name = { heading: `In cijfers van ${heading}`, id: `in-cijfers-${game}` }
 
   try {
     switch (game) {
@@ -61,6 +67,7 @@ export async function readStatisticsCard(game: GameCardData['game'], now = new D
               archive: { count: archive.quizzes, label: 'Fantesten in het archief van de Fansite, 2001 tot 2005' },
             }}
             game="fantest"
+            {...name}
           />
         )
       }
@@ -72,6 +79,7 @@ export async function readStatisticsCard(game: GameCardData['game'], now = new D
             extra={[{ figure: 'Nieuw', label: 'dit seizoen: de eerste stand is van jou en de anderen' }]}
             figures={{ season: { count: figures.season, label: 'fans kozen dit seizoen hun vier' } }}
             game="fjouwer"
+            {...name}
           />
         )
       }
@@ -85,6 +93,7 @@ export async function readStatisticsCard(game: GameCardData['game'], now = new D
               season: { count: figures.season, label: 'fans voorspelden dit seizoen' },
             }}
             game="prognose"
+            {...name}
           />
         )
       }
@@ -98,6 +107,7 @@ export async function readStatisticsCard(game: GameCardData['game'], now = new D
               season: { count: figures.season, label: 'fans gaven dit seizoen cijfers' },
             }}
             game="uitblinker"
+            {...name}
           />
         )
       }
