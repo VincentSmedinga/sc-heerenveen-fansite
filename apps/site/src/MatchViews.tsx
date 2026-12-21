@@ -797,8 +797,8 @@ export function MatchFlowCard({
               sortable={false}
             />
             <DataTable
-              caption="Wat er gebeurt na de stand bij de rust"
-              columns={['Stand bij de rust', ...flowColumns]}
+              caption="Wat er gebeurt na de stand bij rust"
+              columns={['Stand bij rust', ...flowColumns]}
               legend={tableLegend(flowColumns)}
               rows={[
                 { cells: flowCells(atHalfTime.ahead), header: 'Voor' },

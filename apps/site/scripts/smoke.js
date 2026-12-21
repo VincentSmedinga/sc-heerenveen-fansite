@@ -1565,10 +1565,7 @@ await withEmptyDatabase((database) =>
       seasonThemeHtml,
       /<caption class="hf-visually-hidden">Wat er gebeurt na het eerste doelpunt<\/caption>/,
     )
-    assert.match(
-      seasonThemeHtml,
-      /<caption class="hf-visually-hidden">Wat er gebeurt na de stand bij de rust<\/caption>/,
-    )
+    assert.match(seasonThemeHtml, /<caption class="hf-visually-hidden">Wat er gebeurt na de stand bij rust<\/caption>/)
     assert.match(seasonThemeHtml, /<th scope="row">Wij<\/th><td[^>]*>2<\/td><td[^>]*>2<\/td>/)
     assert.match(seasonThemeHtml, /Na een achterstand wonnen we nog geen wedstrijd\./)
     assert.match(

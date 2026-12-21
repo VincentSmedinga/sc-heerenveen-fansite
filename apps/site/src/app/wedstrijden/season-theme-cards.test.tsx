@@ -1002,7 +1002,7 @@ describe('the cards of the theme pages of a season', () => {
     it('has the results after the score at half-time in the second table, with a zero for a row without matches', async () => {
       const [, second] = await tables()
 
-      expect(second).toContain('<caption class="hf-visually-hidden">Wat er gebeurt na de stand bij de rust</caption>')
+      expect(second).toContain('<caption class="hf-visually-hidden">Wat er gebeurt na de stand bij rust</caption>')
       expect(tableRows(second ?? '')).toEqual([
         ['Voor', '1', '1', '0', '0', '3'],
         ['Gelijk', '1', '0', '1', '0', '1'],
