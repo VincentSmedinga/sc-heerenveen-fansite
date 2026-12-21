@@ -6096,6 +6096,7 @@
   - Zonder `secondFigure` is de tabel zoals hij was: één vette kolom met balken.
 - **Waarom:** het issue vroeg één tabel voor de lijsten, zonder nieuw onderdeel, en een tweede kolom is de kleinste wijziging.
 - **Alternatieven:** een nieuw onderdeel voor de kaarten (twee tabellen die hetzelfde doen); `DataTable` met plekken (een andere look dan de lijsten ernaast); de balk bij het totaal houden (het totaal staat niet in de tabel, dus de balk zou een getal tonen dat je niet ziet).
+  **Later:** zie _`TopScorersTable` kan een derde kolom met cijfers hebben, en dat is de vette kolom_ (21 december 2026): met `thirdFigure` is de laatste kolom het totaal waarop de plekken staan, en is die vet.
 
 ## Een keuzerondje kan een eigen hulptekst hebben, en dan staan de keuzes onder elkaar
 
@@ -7951,3 +7952,30 @@
   Door die verschuiving naar boven en onder blijft het rugnummer leesbaar.
   De rondjes, de merken zelf, de namen en de zin voor een schermlezer veranderen niet.
 - **Alternatieven:** kleinere merken of rondjes (dan zijn het rugnummer en de pictogrammen slechter te lezen); de rij in twee regels breken (dan is de formatie niet meer te zien).
+
+## `TopScorersTable` kan een derde kolom met cijfers hebben, en dat is de vette kolom
+
+- **Datum:** 21 december 2026
+- **Besluit:** `TopScorersTable` heeft `thirdFigure`: een derde kolom met cijfers na de tweede, uit `tableColumns`, met het getal `third` van elke rij (#2289).
+  De kaart Betrokken bij doelpunten op Speeltijd gebruikt hem voor het totaal van doelpunten en assists.
+  - **Vet, zonder balk:** de plekken staan op het totaal, dus de derde kolom is de vette.
+    De eerste en de tweede zijn gewoon, en de tabel heeft geen balk, zoals met `secondFigure`.
+    Vet is niet het enige teken: de kop zegt "totaal" voor een schermlezer en de legenda onder de tabel zegt het ook.
+  - **Een rij:** spelers die een rij delen hebben in alle drie de kolommen hetzelfde getal.
+  - Zonder `thirdFigure` is de tabel zoals hij was.
+- **Waarom:** de kaart heeft drie cijfers, en een derde kolom is de kleinste wijziging aan een onderdeel dat al twee kan hebben.
+- **Alternatieven:** een lijst `figures` met alle kolommen (verandert elke pagina die `figure` en `secondFigure` gebruikt); een nieuw onderdeel (twee tabellen die hetzelfde doen); alleen het totaal tonen (dan zie je niet hoe het totaal is opgebouwd).
+
+## Het pictogram voor het totaal van doelpunten en assists is de schoen die een bal wegschopt
+
+- **Datum:** 21 december 2026
+- **Besluit:** `MatchIcon` heeft het pictogram `goalInvolvement` en `tableColumns` de kolom `goalInvolvement` met het woord `totaal` (#2289).
+  - **De tekening:** de schoen van de assists op volle grootte, met een kleine bal rechtsboven boven de neus van de schoen.
+    Een uitgesneden ring scheidt de bal van de schoen, zoals bij de pictogrammen met een badge.
+    De bal heeft geen naden, alleen zijn rand en zijn vijfhoek, zodat hij op 16 pixels leesbaar blijft.
+  - **Kleuren:** dezelfde klassen en tokens als `assists` en `goal`, ook in donker en bij geforceerde kleuren.
+  - **Woorden:** het pictogram is versiering, en de kop zegt "totaal".
+    Staat het ergens zonder kop, dan heet het "Doelpunten en assists samen".
+- **Waarom:** de schoen houdt zijn eigen tekening, dus de kolom Assists en het totaal horen zichtbaar bij elkaar, en een schop die een doelpunt wordt vertelt wat het totaal is.
+  Het volgt het patroon van de pictogrammen met een overlay.
+- **Alternatieven:** bal en schoen naast elkaar (beide klein, druk op 16 pixels); de hele bal met een schoen in de hoek (op 16 pixels bijna de gewone bal van Doelpunten); een plusteken of een sigma (niet uit de familie van bal en schoen).

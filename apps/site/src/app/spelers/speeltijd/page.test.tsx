@@ -3,13 +3,15 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { ReportFigures } from '#src/report-figures'
+
 import { ratingFigures, type RatingFigures } from '#src/fans/season-ratings'
 import { getMatchData, getMatchSeasons, getReportSeasons } from '#src/matches'
 import { getReportAddresses } from '#src/report-data'
 import { getSeasonLineUps } from '#src/season-pitch-data'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
-import { figuresData, noReports } from '#src/test-report-figures'
+import { figuresData, noReports, reportPlayer } from '#src/test-report-figures'
 import { lineUps } from '#src/test-season-line-ups'
 import { withoutIcons } from '#src/without-icons'
 
@@ -275,6 +277,74 @@ describe('the page /spelers/speeltijd', () => {
     ]) {
       expect(side).toMatch(new RegExp(`class="hf-card hf-card-soft[^"]*" aria-labelledby="${id}"`))
     }
+  })
+
+  describe('the card Betrokken bij doelpunten (#2289)', () => {
+    const scorer = (id: number, family: string, goals: number, assists: number) =>
+      reportPlayer(id, `Jan ${family}`, {
+        assists,
+        goals,
+        matches: 10,
+        minutes: 900,
+        personFamilyName: family,
+        personGivenName: 'Jan',
+      })
+    // 12 goals, 9 of them with an assist: 75%, and 12 of the 14 matches have a report.
+    const withAssists: ReportFigures = {
+      ...figuresData,
+      players: [scorer(1, 'Aal', 6, 0), scorer(2, 'Bok', 3, 3), scorer(3, 'Cel', 3, 6)],
+    }
+    // 12 goals, 6 with an assist: 50%.
+    const fewAssists: ReportFigures = {
+      ...figuresData,
+      players: [scorer(1, 'Aal', 6, 0), scorer(2, 'Bok', 3, 3), scorer(3, 'Cel', 3, 0)],
+    }
+
+    it('is there after Assists, with the goals, the assists and the bold total, when the season has the assists', async () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue(withAssists)
+
+      const html = await render()
+      const card = cardText(html, 'betrokken')
+
+      expect(cardsOf(html).slice(2, 5)).toEqual(['minuten', 'assists', 'betrokken'])
+      expect(card).toContain('Betrokken bij doelpunten')
+      expect(card).toContain('3 spelers waren bij een doelpunt betrokken')
+      expect(card).toContain('Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf')
+      expect(html).toMatch(/aria-labelledby="betrokken"[^]*?>doelpunten<[^]*?>assists<[^]*?>totaal</)
+      // Cel has 9 in all, then Bok and Aal with 6 each, Aal first with the most goals.
+      expect(card.indexOf('Cel')).toBeLessThan(card.indexOf('Aal'))
+      expect(card.indexOf('Aal')).toBeLessThan(card.indexOf('Bok'))
+    })
+
+    it('is not there when the season has too few assists', async () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue(fewAssists)
+
+      expect(cardsOf(await render())).not.toContain('betrokken')
+    })
+
+    it('is not there in the made-up season, which has only eight goals', async () => {
+      expect(cardsOf(await render())).not.toContain('betrokken')
+    })
+
+    it('follows the choice of competition and not the other way round: the season decides', async () => {
+      // The whole season has the assists, the league alone has none and no goal.
+      vi.mocked(getSeasonReportFigures).mockImplementation((_season, competition) =>
+        Promise.resolve(competition === 'all' ? withAssists : { ...withAssists, players: [] }),
+      )
+
+      const html = await render({ competitie: 'eredivisie' })
+
+      expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'all')
+      expect(cardText(html, 'betrokken')).toContain('Er is nog geen doelpunt of assist in de verslagen.')
+    })
+
+    it('is not there for a league choice when the whole season has too few assists', async () => {
+      vi.mocked(getSeasonReportFigures).mockImplementation((_season, competition) =>
+        Promise.resolve(competition === 'all' ? fewAssists : withAssists),
+      )
+
+      expect(cardsOf(await render({ competitie: 'eredivisie' }))).not.toContain('betrokken')
+    })
   })
 
   it('has the four key figures of the reports of the choice, and says how many of the played matches have one', async () => {

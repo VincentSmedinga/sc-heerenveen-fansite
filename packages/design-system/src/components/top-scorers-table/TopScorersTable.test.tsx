@@ -776,8 +776,55 @@ describe('TopScorersTable with matches', () => {
     expect(container.querySelector('.hf-top-scorers-penalty-legend')).toBeNull()
   })
 
+  it('adds a third column of figures, which is the bold one, without a bar', () => {
+    const { container } = render(
+      <TopScorersTable
+        {...props}
+        figure={tableColumns.goals}
+        rows={[
+          {
+            goals: 6,
+            players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }],
+            position: 1,
+            second: 3,
+            third: 9,
+          },
+          { goals: 0, players: [{ id: 3, surname: 'Testvoort' }], position: 2, second: 2, third: 2 },
+        ]}
+        secondFigure={tableColumns.assists}
+        thirdFigure={tableColumns.goalInvolvement}
+      />,
+    )
+
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      '#plaats',
+      'Speler',
+      'doelpunten',
+      'assists',
+      'totaal',
+    ])
+    expect(
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) =>
+          within(row)
+            .getAllByRole('cell')
+            .map((cell) => cell.textContent),
+        ),
+    ).toEqual([
+      ['1', '6', '3', '9'],
+      ['2', '0', '2', '2'],
+    ])
+    expect(container.querySelectorAll('td.hf-key')).toHaveLength(2)
+    expect([...container.querySelectorAll('td.hf-key')].map((cell) => cell.textContent)).toEqual(['9', '2'])
+    expect(container.querySelector('.hf-bar')).toBeNull()
+    expect(container.querySelector('.hf-bar-legend')?.textContent).toContain('totaal')
+  })
+
   it.each([
     ['showYears', { showYears: true }, 5],
+    ['thirdFigure', { secondFigure: tableColumns.assists, thirdFigure: tableColumns.goalInvolvement }, 6],
     ['showGoalsPerMatch', { showGoalsPerMatch: true }, 5],
     ['secondFigure', { secondFigure: tableColumns.red }, 5],
     ['showYears and showGoalsPerMatch', { showGoalsPerMatch: true, showYears: true }, 6],
