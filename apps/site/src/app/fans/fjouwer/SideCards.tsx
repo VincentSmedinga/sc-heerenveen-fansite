@@ -1,7 +1,8 @@
-import { DataTable, Text } from '@fansite/design-system'
+import { CardLink, DataTable, Text } from '@fansite/design-system'
 
 import type { FourPoints, MatchStanding } from '#src/fans/fjouwer-points'
 
+import { fjouwerEarlierPath } from '#src/fans-paths'
 import { pointsText } from '#src/fans/fjouwer-form'
 import { LastRoundCard, MatchLine } from '#src/fans/GameCards'
 
@@ -11,9 +12,10 @@ export const roundPointsOf = (standing: MatchStanding | undefined): ReadonlyMap<
 
 /**
  * The card "Vorige ronde" of Fjouwer (#2269): the last match of which the fan had a four, with
- * what each of the four brought. While the report is not finished it says so.
+ * what each of the four brought, and the link to the earlier matches when there are any. While
+ * the report is not finished it says so.
  */
-export function LastRound({ item, now }: { item: FourPoints; now: Date }) {
+export function LastRound({ earlier, item, now }: { earlier: boolean; item: FourPoints; now: Date }) {
   const { match } = item
 
   return (
@@ -31,6 +33,7 @@ export function LastRound({ item, now }: { item: FourPoints; now: Date }) {
       ) : (
         <Text>{`Jouw vier: ${item.names.join(', ')}. De punten staan er als het verslag af is.`}</Text>
       )}
+      {earlier ? <CardLink href={fjouwerEarlierPath}>Eerdere wedstrijden</CardLink> : null}
     </LastRoundCard>
   )
 }

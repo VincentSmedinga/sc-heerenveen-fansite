@@ -4930,6 +4930,22 @@
 - **Waarom:** de wedstrijd krijgt de volle breedte.
 - **Alternatieven:** een smallere kolom ernaast die over meer regels breekt: de wedstrijd blijft krap.
 
+## `PredictionOutcomes` en `OutcomeKey` tonen de vier uitkomsten van een voorspelling, en het ScoreGrid heeft kleinere cijfers
+
+- **Datum:** 21 december 2026
+- **Besluit:** `PredictionOutcomes` (`Componenten/Weergave`) is de lijst van wat een fan voorspelde, met een blok per wedstrijd en Rust en Eind als twee regels erin (#2272).
+  Elke regel zegt wat de fan voorspelde, wat er gespeeld is, en een van vier uitkomsten met een teken en een woord: Alles goed, Uitslag goed, Eén getal goed of Niets goed.
+  `OutcomeKey` is de sleutel met de vier tekens en een korte uitleg, en `OutcomeMark` het teken.
+  De punten staan in een `Tag` met de toon `highlight`.
+- **Besluit:** de uitkomsten zijn niet alleen met kleur te onderscheiden: elk teken heeft een eigen vorm (een gevulde cirkel met een vinkje, een halve cirkel, een kwart cirkel en een lege cirkel met een streepje) en het woord staat er altijd bij.
+  Alleen "Niets goed" heeft de rustige kleur van de tekst, de rest de kleur van een link.
+  Bij weinig ruimte, onder 22rem eigen breedte, staat de uitkomst onder de scores.
+- **Besluit:** de velden en de getoonde cijfers van `ScoreGrid` zijn kleiner en lichter: de kleine cijfermaat (`--hf-figure-font-size`) in het gewicht van de tekst, in plaats van de grote cijfermaat in het gewicht van een cijfer.
+  `ScoreGrid` krijgt `hideLegend`, voor een raster in een kaart waarvan de kop al zegt waarvoor het is: de legenda blijft er voor een schermlezer.
+- **Waarom:** het vinkje en het kruisje van `PredictionList` zeiden alleen goed of fout, en dat is dubbelzinnig bij een voorspelling die punten gaf zonder precies te kloppen.
+  Een rustige kaart heeft kleine, lichte cijfers in de velden: de velden zijn om te tikken en niet om te lezen.
+- **Alternatieven:** `PredictionList` uitbreiden met de vier uitkomsten (die lijst heeft één regel per wedstrijd, en hier zijn het er twee); kleur alleen (niet te onderscheiden zonder kleur); de legenda van het raster weglaten (een groep zonder naam voor een schermlezer).
+
 ## We kijken grote tekst met de hand na
 
 - **Datum:** 26 november 2026
@@ -5062,6 +5078,7 @@
   - Het veld is verborgen voor een schermlezer; de lijst heeft per plek één zin met de volledige naam.
 - **Waarom:** je ziet je vier in één keer als ploeg, en omdat er geen tekst op het gras staat, past het ook bij 400% zoom en bij lange namen.
 - **Alternatieven:** de vier tegels houden; een groot half veld met de namen op het gras (twee lange namen op een linie passen niet); het veld in de kaart "Je punten", met ringen, tekens en punten.
+- **Later:** zie _Op het kleine half veld staan de namen op het gras_ (21 december 2026, #2274): de lijst met namen naast het veld is weg, en de namen staan onder de rugnummers op het veld.
 
 ## Een eigen component naast MatchPitch
 
@@ -5072,6 +5089,23 @@
   - Het component weet niets van de regels van Fjouwer: het toont de plekken die het krijgt.
 - **Waarom:** formaties, wissels en de legenda van `MatchPitch` horen niet bij vier gekozen spelers, en Fjouwer was de enige die de tegels gebruikte.
 - **Alternatieven:** een variant van `MatchPitch`; `PickList.Strip` laten staan zonder gebruik.
+
+## Op het kleine half veld staan de namen op het gras
+
+- **Datum:** 21 december 2026
+- **Besluit:** `PitchSketch` toont onder elk rugnummer de naam op het gras, en heeft geen lijst met namen meer (#2274).
+  - Het veld is hoogstens 18 rem breed en staat vooraan in de kaart.
+    Een speler staat op zijn linie: keeper op 10%, verdedigers op 37%, middenvelders op 56% en aanvallers op 76% van onze doellijn.
+    Twee op een linie staan op 28% en 72%, een enkele in het midden.
+  - De naam staat op een licht vlak, zoals op het veld van een wedstrijd, en is hoogstens een vijfde van het veld breed.
+    Een langere naam breekt af, en loopt zo nooit onder de naam van de volgende linie.
+  - Wie niet meetelt, heeft een open schijf met een streepjesrand en een doorgestreepte naam.
+  - Het veld is voor een schermlezer één plaatje met een tekstalternatief dat elke plek noemt: naam, linie, rugnummer en "telt niet mee", of "Plek 4, nog te kiezen".
+  - Bij veel grotere tekst, als het veld minder dan 14 keer de lettergrootte breed is, past geen naam meer op het gras.
+    De namen staan dan onder het veld, in één kolom en alleen voor het oog, en de schijven blijven op het veld.
+- **Waarom:** het veld is kleiner en lichter, en je ziet de ploeg en wie erin staat in één blik, zonder een tweede blok met dezelfde namen.
+  Het alternatief voor een schermlezer houdt de linie en het rugnummer bij elke naam, die het veld niet meer zelf toont.
+- **Alternatieven:** de lijst houden; de namen altijd onder het veld zetten (dubbel bij gewone tekst); de namen op het veld kleiner laten worden met de breedte (bij 200% tekst dan niet leesbaar).
 
 ## De doelpuntenmakers boven de score volgen de doelpuntenregel
 

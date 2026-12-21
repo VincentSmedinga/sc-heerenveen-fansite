@@ -267,6 +267,19 @@ export type {
   PredictionListPart,
   PredictionListProps,
 } from './components/prediction-list/PredictionList'
+export {
+  OutcomeKey,
+  outcomeWords,
+  predictionOutcomes,
+  PredictionOutcomes,
+} from './components/prediction-outcomes/PredictionOutcomes'
+export type {
+  OutcomeKeyProps,
+  PredictionOutcome,
+  PredictionOutcomeBlock,
+  PredictionOutcomePart,
+  PredictionOutcomesProps,
+} from './components/prediction-outcomes/PredictionOutcomes'
 export { PullIndicator } from './components/pull-to-refresh/PullIndicator'
 export type { PullIndicatorProps } from './components/pull-to-refresh/PullIndicator'
 export { PullToRefresh } from './components/pull-to-refresh/PullToRefresh'

@@ -23,6 +23,13 @@ describe('ScoreGrid', () => {
     expect(screen.getByRole('group', { name: 'Jouw voorspelling' })).toBeTruthy()
   })
 
+  it('keeps the legend for a screen reader when the page hides it', () => {
+    render(<ScoreGrid {...props} hideLegend />)
+
+    expect(screen.getByRole('group', { name: 'Jouw voorspelling' })).toBeTruthy()
+    expect(screen.getByText('Jouw voorspelling').className).toContain('hf-visually-hidden')
+  })
+
   it('has four fields that are named from the visible labels of their row and column', () => {
     renderGrid()
 

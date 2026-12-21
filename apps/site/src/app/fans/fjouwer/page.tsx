@@ -7,7 +7,6 @@ import { redirect } from 'next/navigation'
 import { getDatabase } from '#src/database'
 import { fjouwerMatch, fjouwerSquad, fjouwerState } from '#src/fans/fjouwer'
 import { cachedStanding, seasonPoints, supporterFours } from '#src/fans/fjouwer-points'
-import { emptyRanking, rankedSeasons, rowOf, seasonRanking } from '#src/fans/fjouwer-ranking'
 import { usesLeft } from '#src/fans/fjouwer-rules'
 import { fourFigures } from '#src/fans/game-figures'
 import { GameStatisticsCard, SeasonPointsCard } from '#src/fans/GameCards'
@@ -17,13 +16,14 @@ import { placeText } from '#src/fans/prediction-ranking'
 import { currentSupporter } from '#src/fans/require-supporter'
 
 import { type FjouwerChoice, JouwVierCard, NoMatchCard } from './FjouwerCards'
-import { EarlierMatchesCard, LastMatchCard, RulesCard } from './PointsCards'
+import { ownStanding } from './own-points'
+import { LastMatchCard, RulesCard } from './PointsCards'
 import { LastRound, roundPointsOf } from './SideCards'
 import { StandCard } from './StandCards'
 
-// The cards with the four and its points stand in the wide column, the cards beside the game in
-// the narrow one (`GameSide`); on a phone the narrow column comes last.
-const areas = gameAreas(['four', 'last', 'earlier'])
+// The cards with the four and the last match stand in the wide column, the cards beside the
+// game in the narrow one (`GameSide`); on a phone the narrow column comes last.
+const areas = gameAreas(['four', 'last'])
 
 // Render on each request: what is open, the deadline and the session are not known at build
 // time, and the page must never be cached or indexed.
@@ -80,12 +80,8 @@ export default async function FjouwerPage() {
   const standing = last?.ready ? await cachedStanding(last.match.id) : undefined
 
   const season = seasonOf(now)
-  const ranking = (await rankedSeasons()).includes(season) ? await seasonRanking(season) : undefined
+  const { own, ranking } = await ownStanding(season, supporter?.id)
   const figures = supporter === undefined ? await fourFigures(season) : undefined
-  const own =
-    supporter === undefined || ranking === undefined
-      ? undefined
-      : (rowOf(ranking, supporter.id) ?? ranking.hidden.get(supporter.id))
 
   return (
     <Page.Main areas={areas}>
@@ -98,12 +94,10 @@ export default async function FjouwerPage() {
           <LastMatchCard item={last} now={now} standing={standing} supporterId={supporter.id} />
         )}
       </Page.Cell>
-      <Page.Cell area="earlier">
-        <EarlierMatchesCard items={before} now={now} />
-      </Page.Cell>
       <GameSide
         cards={{
-          lastRound: last === undefined ? null : <LastRound item={last} now={now} />,
+          lastRound:
+            last === undefined ? null : <LastRound earlier={before.some((item) => item.ready)} item={last} now={now} />,
           points: (
             <SeasonPointsCard
               game="fjouwer"
@@ -113,12 +107,7 @@ export default async function FjouwerPage() {
           ),
           rules: <RulesCard />,
           standing: (
-            <StandCard
-              ranking={ranking ?? emptyRanking}
-              round={roundPointsOf(standing)}
-              season={season}
-              supporterId={supporter?.id}
-            />
+            <StandCard ranking={ranking} round={roundPointsOf(standing)} season={season} supporterId={supporter?.id} />
           ),
           statistics:
             figures === undefined ? null : (
