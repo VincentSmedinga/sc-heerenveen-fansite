@@ -2303,7 +2303,7 @@ De verhalen staan in de tabel `supporter_stories`, op de pagina Fan ’e tribune
 `/fans/fan-e-tribune` (`app/fans/fan-e-tribune/page.tsx`, #2275) is de start van de verhalen en het vijfde onderdeel in de balk van Fans, met een eigen kleur: blauwgroen (`game="tribune"` op `Card`).
 Een bezoeker leest wat Fan ’e tribune is, kan inloggen (`PageLogIn`) en leest de drie nieuwste verhalen van iedereen, met links "In cijfers" en de spelregels.
 Een fan die is ingelogd, krijgt een kaart om te schrijven, "Je verhalen" met een kaart per verhaal (met de Tag en de link "Wijzigen" naar het formulier) en de nieuwste verhalen.
-"Over de laatste wedstrijd" gaat naar het formulier van de nieuwste gespeelde wedstrijd met een pagina (`latestStoryMatchPath`), "Over een speler" naar de lijst met spelers.
+De kaart om te schrijven heeft twee links in een balk: "Over de laatste wedstrijd" gaat naar het formulier van de nieuwste gespeelde wedstrijd met een pagina (`latestStoryMatchPath`), "Over een speler" naar de lijst met spelers.
 Een geblokkeerd account ziet "Je verhalen" om ze te lezen en te verwijderen, en geen kaart om te schrijven.
 De pagina is voor een bezoeker gelijk voor iedereen: hij staat in de sitemap en `robots.txt` staat hem toe, en voor een fan zegt hij `noindex`.
 De balk met spellen staat op de pagina en op de spelregels, en niet op de formulieren eronder (`isAccountPath`).

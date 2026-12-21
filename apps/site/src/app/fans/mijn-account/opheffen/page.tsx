@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { Button, Card, Form, Heading, Link, Notice, Page, Text } from '@fansite/design-system'
+import { Card, CardLink, Heading, Link, Notice, Page, Text } from '@fansite/design-system'
 
 import { email as editorsEmail } from '#src/contact'
 import { closePaths } from '#src/fans/close-account'
@@ -17,7 +17,7 @@ const noticeId = 'melding'
 
 export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Account opheffen' }
 
-// The first step of closing the account: what goes and what stays. The red button only goes on
+// The first step of closing the account: what goes and what stays. The red strip only goes on
 // to the confirmation; nothing is removed here. A blocked supporter can close the account too.
 // After a confirmation that was too old (`?melding=verlopen`), a notice says so.
 export default async function CloseAccountPage({
@@ -54,16 +54,10 @@ export default async function CloseAccountPage({
             Wat je speelde, in de cijfers van alle fans. Wil je dat ook weg?{' '}
             <Link href={`mailto:${editorsEmail}`}>Mail de redactie</Link> voordat je opheft.
           </Text>
-          {/* A form that only goes to the next page: the design system has no link as a
-              button. */}
-          <Form action={closePaths.confirm}>
-            <Form.Actions>
-              <Button appearance="danger" type="submit">
-                Account opheffen
-              </Button>
-              <Link href={signUpPaths.account}>Toch maar niet</Link>
-            </Form.Actions>
-          </Form>
+          <Card.Strip tone="red">
+            <CardLink href={closePaths.confirm}>Account opheffen</CardLink>
+            <CardLink href={signUpPaths.account}>Toch maar niet</CardLink>
+          </Card.Strip>
         </Card>
       </Page.Cell>
     </Page.Main>
