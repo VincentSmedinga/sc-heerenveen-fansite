@@ -214,6 +214,12 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     expect(html).toContain('Luca')
     expect(html).not.toContain('aria-sort')
     expect(html).not.toContain('Kolommen')
+    expect(html).toMatch(/<td[^>]*data-table-row-number[^>]*>1<\/td>/)
+
+    const describedBy = /<table[^>]*aria-describedby="([^"]+)"/.exec(html)?.[1]
+
+    expect(describedBy).toBeDefined()
+    expect(html.indexOf(`id="${describedBy}"`)).toBeGreaterThan(html.indexOf('</table>'))
   })
 
   it('says that there are no players when the reports have none', async () => {
