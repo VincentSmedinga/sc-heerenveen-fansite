@@ -38,7 +38,7 @@ export type RankedFigure =
  * The yellow and the red cards of a player, as the columns Geel and Rood of the table of all
  * the players count them: a yellow-red card counts as a yellow and a red card.
  */
-const cardsOf = (stats: PlayerReportStats) => ({
+export const cardsOf = (stats: PlayerReportStats) => ({
   red: stats.redCards + stats.yellowRedCards,
   yellow: stats.yellowCards + stats.yellowRedCards,
 })
@@ -131,6 +131,13 @@ export function hasGoalInvolvement(figures: Pick<ReportFigures, 'known' | 'playe
 export const minutesPerGoalMinGoals = 3
 
 /**
+ * The minutes per goal of a player, in whole minutes, or undefined when he has fewer goals than
+ * `minutesPerGoalMinGoals` or no minutes: the one place this figure is worked out.
+ */
+export const minutesPerGoalOf = (stats: Pick<PlayerReportStats, 'goals' | 'minutes'>) =>
+  stats.goals >= minutesPerGoalMinGoals && stats.minutes > 0 ? Math.round(stats.minutes / stats.goals) : undefined
+
+/**
  * The places of the card Minuten per doelpunt (#2292): the players with at least
  * `minutesPerGoalMinGoals` goals and some minutes, by their minutes divided by their goals,
  * rounded to whole minutes, the lowest first. Equal rounded figures share a place and the next
@@ -144,8 +151,8 @@ export function minutesPerGoalPlaces(
   top: boolean,
 ): { rows: TopScorersTableRow[]; total: number } {
   const counted = players
-    .filter((stats) => stats.goals >= minutesPerGoalMinGoals && stats.minutes > 0)
-    .map((stats) => ({ figure: Math.round(stats.minutes / stats.goals), stats }))
+    .map((stats) => ({ figure: minutesPerGoalOf(stats), stats }))
+    .filter((one): one is { figure: number; stats: PlayerReportStats } => one.figure !== undefined)
     .toSorted((a, b) => a.figure - b.figure || byName(a.stats, b.stats))
   const rows: TopScorersTableRow[] = []
 
@@ -325,6 +332,23 @@ export const withSubstituteMatches = (
     })) as TopScorersTableRow['players'],
   }))
 
+/** Players by name: the family name without its prefix, then the whole name. */
+export function byName(a: PlayerReportStats, b: PlayerReportStats) {
+  return sortNameOf(a).localeCompare(sortNameOf(b), 'nl') || a.name.localeCompare(b.name, 'nl')
+}
+
+/** The page of a player of the reports, when his person has one. */
+export function hrefOf(stats: PlayerReportStats) {
+  const href = playerHref(stats.personSlug)
+
+  return href === undefined ? {} : { href }
+}
+
+/** A player's name in the two parts `PlayerName` shows: his person's, else the whole name. */
+export function nameOf(stats: PlayerReportStats) {
+  return personNameParts(stats) ?? { givenName: capitaliseName(stats.name), surname: '' }
+}
+
 /**
  * The sentence over the card Invallers die scoorden (#2098): the goals of all substitutes out
  * of the goals we scored in the matches the card rests on. With one goal in all, "1 van de 1"
@@ -336,23 +360,6 @@ export function substituteGoalsSentence({ goalsFor, players }: Pick<ReportFigure
   return goalsFor === 1
     ? 'Invallers maakten het enige doelpunt.'
     : `Invallers maakten ${formatNumber(goals)} van de ${formatNumber(goalsFor)} doelpunten.`
-}
-
-/** Players by name: the family name without its prefix, then the whole name. */
-function byName(a: PlayerReportStats, b: PlayerReportStats) {
-  return sortNameOf(a).localeCompare(sortNameOf(b), 'nl') || a.name.localeCompare(b.name, 'nl')
-}
-
-/** The page of a player of the reports, when his person has one. */
-function hrefOf(stats: PlayerReportStats) {
-  const href = playerHref(stats.personSlug)
-
-  return href === undefined ? {} : { href }
-}
-
-/** A player's name in the two parts `PlayerName` shows: his person's, else the whole name. */
-function nameOf(stats: PlayerReportStats) {
-  return personNameParts(stats) ?? { givenName: capitaliseName(stats.name), surname: '' }
 }
 
 /** The count of a player that each list ranks by. */
@@ -368,7 +375,7 @@ function rankedCount(stats: PlayerReportStats, figure: RankedFigure) {
   }
 
   if (figure === 'minutesPerGoal') {
-    return stats.goals >= minutesPerGoalMinGoals && stats.minutes > 0 ? Math.round(stats.minutes / stats.goals) : 0
+    return minutesPerGoalOf(stats) ?? 0
   }
 
   return figure === 'substituted' ? stats.substitutions : stats[figure]
