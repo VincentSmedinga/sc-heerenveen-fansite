@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { Card, Heading, List, Text } from '@fansite/design-system'
 
-import { fansPath, storyRulesPath } from '#src/fans-paths'
+import { storyRulesPath, tribunePath } from '#src/fans-paths'
 import { RulesPage } from '#src/fans/RulesPage'
 import { storyMaxLength, storySendsPerDay } from '#src/fans/stories-form'
 import { pageMetadata } from '#src/metadata'
@@ -14,12 +14,12 @@ export const generateMetadata = (): Metadata => pageMetadata(storyRulesPath, 'Sp
 
 /**
  * What may be written in Van de tribune (#2268). It is no game, so its card has no watermark
- * of a game; the link back goes to Fans until the page of Van de tribune itself exists.
+ * of a game; the link back goes to the page of Van de tribune (#2275).
  */
 export default function StoryRulesPage() {
   return (
     <RulesPage
-      back={{ href: fansPath, label: 'Fans' }}
+      back={{ href: tribunePath, label: 'Tribune' }}
       intro={`Met een account schrijf je bij elke wedstrijd en elke speler één verhaal, van hoogstens ${storyMaxLength} tekens. De redactie leest het eerst. Je schermnaam staat erbij.`}
       title="Spelregels Van de tribune"
     >

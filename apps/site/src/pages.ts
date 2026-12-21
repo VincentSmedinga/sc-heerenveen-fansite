@@ -182,6 +182,11 @@ export const pages = [
   },
   {
     description:
+      'Van de tribune: de verhalen die fans schrijven bij een wedstrijd of een speler, de nieuwste bovenaan, en hoe je zelf een verhaal schrijft.',
+    path: '/fans/tribune',
+  },
+  {
+    description:
       'De spelregels van de Prognose: wat je voorspelt, tot wanneer en hoe de punten tellen, met een voorbeeld.',
     path: '/fans/prognose/spelregels',
   },

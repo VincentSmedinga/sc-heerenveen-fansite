@@ -1,16 +1,22 @@
 import { GameStatusCard, Strong, Text } from '@fansite/design-system'
 
-import type { GameCardData } from './game-card-data'
+import type { GameCardData, StatusCardData } from './game-card-data'
 
 /** The card of one game on the page Fans for a supporter: what to do, or what they did. */
-export function GameCard({ action, game, heading, lastRound, lines, note, tag, title }: GameCardData) {
+export function GameCard(card: StatusCardData) {
+  const { action, game, heading, lines, note, title } = card
+  const lastRound = 'lastRound' in card ? card.lastRound : undefined
+  const more = 'more' in card ? card.more : undefined
+  const tag = 'tag' in card ? card.tag : undefined
+
   return (
     <GameStatusCard
       action={action}
       game={game}
       heading={heading}
-      tag={tag}
       {...(lastRound === undefined ? {} : { lastRound })}
+      {...(more === undefined ? {} : { more })}
+      {...(tag === undefined ? {} : { tag })}
     >
       {title === undefined ? null : (
         <Text>

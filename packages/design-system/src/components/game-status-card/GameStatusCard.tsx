@@ -11,6 +11,8 @@ import { Text } from '../text/Text'
 
 /** The way to the page of the game: a button for what is still to be done, or a link. */
 export type GameStatusAction = {
+  /** `soft` for a quieter button, such as the one on the card of Van de tribune. */
+  appearance?: 'primary' | 'soft'
   href: string
   /** What the button or link says, clear on its own: "Voorspellen", "Naar de Prognose". */
   label: string
@@ -28,6 +30,8 @@ export type GameStatusCardProps = ComponentPropsWithoutRef<'section'> & {
    * in the ranking in words, such as `3e in de stand`. Without it the card has no such line.
    */
   lastRound?: { place?: string; points: string }
+  /** A second way on, as a link under the action: "Je verhalen". */
+  more?: { href: string; label: string }
   /**
    * How the game stands, in words and in a tone: "Gesloten" is `closed`. A card for a visitor
    * who is not logged in has no tag: there is nothing yet to say about how the game stands.
@@ -48,6 +52,7 @@ export function GameStatusCard({
   game,
   heading,
   lastRound,
+  more,
   tag,
   ...props
 }: GameStatusCardProps) {
@@ -70,11 +75,14 @@ export function GameStatusCard({
       )}
       {action.type === 'button' ? (
         <Form action={action.href} method="get">
-          <Button type="submit">{action.label}</Button>
+          <Button appearance={action.appearance === 'soft' ? 'soft' : 'default'} type="submit">
+            {action.label}
+          </Button>
         </Form>
       ) : (
         <CardLink href={action.href}>{action.label}</CardLink>
       )}
+      {more === undefined ? null : <CardLink href={more.href}>{more.label}</CardLink>}
     </Card>
   )
 }

@@ -82,6 +82,14 @@
     --hf-card-watermark-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect x=%226%22 y=%224%22 width=%2288%22 height=%2292%22 rx=%226%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%225%22/%3E%3Cpath d=%22M6 50h88%22 stroke=%22%23000%22 stroke-width=%223%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2212%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%223%22/%3E%3Cpath d=%22M30 4v14h40V4M30 96V82h40v14%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%223%22/%3E%3Cg fill=%22none%22 stroke=%22%23000%22 stroke-width=%223%22%3E%3Ccircle cx=%2250%22 cy=%2288%22 r=%224%22/%3E%3Ccircle cx=%2222%22 cy=%2272%22 r=%224%22/%3E%3Ccircle cx=%2278%22 cy=%2272%22 r=%224%22/%3E%3Ccircle cx=%2264%22 cy=%2264%22 r=%224%22/%3E%3Ccircle cx=%2220%22 cy=%2238%22 r=%224%22/%3E%3Ccircle cx=%2280%22 cy=%2238%22 r=%224%22/%3E%3Ccircle cx=%2250%22 cy=%2216%22 r=%224%22/%3E%3C/g%3E%3Ccircle cx=%2236%22 cy=%2264%22 r=%229%22/%3E%3Ccircle cx=%2250%22 cy=%2240%22 r=%229%22/%3E%3Ccircle cx=%2234%22 cy=%2226%22 r=%229%22/%3E%3Ccircle cx=%2266%22 cy=%2224%22 r=%229%22/%3E%3C/svg%3E');
   }
 
+  .hf-card-game-tribune {
+    --hf-card-heading-colour: var(--hf-colour-text-heading-tribune);
+    --hf-card-watermark-colour: var(--hf-colour-watermark-tribune);
+    --hf-card-watermark-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2230%22 cy=%2218%22 r=%228%22/%3E%3Ccircle cx=%2250%22 cy=%2218%22 r=%228%22/%3E%3Ccircle cx=%2270%22 cy=%2218%22 r=%228%22/%3E%3Cpath d=%22M60 34h34v14H60z%22/%3E%3Cpath d=%22M38 54h56v14H38z%22/%3E%3Cpath d=%22M16 74h78v14H16z%22/%3E%3C/svg%3E');
+    --hf-card-watermark-x: 14%;
+    --hf-card-watermark-y: 8%;
+  }
+
   .hf-card-game-fantest {
     --hf-card-heading-colour: var(--hf-colour-text-heading-fantest);
     --hf-card-watermark-colour: var(--hf-colour-watermark-fantest);

@@ -12,6 +12,7 @@ export type ScaleName =
   | 'game-green'
   | 'game-purple'
   | 'game-red'
+  | 'game-teal'
   | 'green'
   | 'grey'
   | 'red'
@@ -77,6 +78,12 @@ export const scales: { description: string; label: string; name: ScaleName; step
     steps: [50, 200, 700, 800],
   },
   {
+    description: 'De kleur van Van de tribune op de kaarten van die pagina: watermerk en koppen.',
+    label: 'Spelblauwgroen',
+    name: 'game-teal',
+    steps: [50, 200, 700, 800],
+  },
+  {
     description: 'Neutraal zand, tint 85° met hooguit 0,017 chroma: warm en nooit helemaal neutraal.',
     label: 'Grijs',
     name: 'grey',
@@ -89,6 +96,7 @@ export const scaleLabels: Record<ScaleName, string> = {
   'game-green': 'spelgroen',
   'game-purple': 'spelpaars',
   'game-red': 'spelrood',
+  'game-teal': 'spelblauwgroen',
   green: 'groen',
   grey: 'grijs',
   red: 'rood',
@@ -120,6 +128,7 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       { name: '--hf-colour-watermark-uitblinker', use: 'Watermerk van een kaart van Uitblinker' },
       { name: '--hf-colour-watermark-fjouwer', use: 'Watermerk van een kaart van Fjouwer' },
       { name: '--hf-colour-watermark-fantest', use: 'Watermerk van een kaart van Fantest' },
+      { name: '--hf-colour-watermark-tribune', use: 'Watermerk van een kaart van Van de tribune' },
       { name: '--hf-colour-background-header', use: 'Header' },
       { name: '--hf-colour-background-footer', use: 'Footer' },
       {
@@ -170,6 +179,7 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       { name: '--hf-colour-text-heading-uitblinker', use: 'Koppen op een kaart van Uitblinker' },
       { name: '--hf-colour-text-heading-fjouwer', use: 'Koppen op een kaart van Fjouwer' },
       { name: '--hf-colour-text-heading-fantest', use: 'Koppen op een kaart van Fantest' },
+      { name: '--hf-colour-text-heading-tribune', use: 'Koppen op een kaart van Van de tribune' },
       { name: '--hf-colour-text-secondary', use: 'Secundaire tekst: bron, tijd, bijschrift' },
       { name: '--hf-colour-text-link', use: 'Links' },
       { name: '--hf-colour-text-link-hover', use: 'Link onder de muis' },

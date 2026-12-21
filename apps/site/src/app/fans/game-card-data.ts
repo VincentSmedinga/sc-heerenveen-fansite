@@ -25,6 +25,18 @@ export type GameCardData = {
   title?: string
 }
 
+/** A card on the page Fans for a supporter who is logged in. */
+export type StatusCardData = GameCardData | TribuneCardData
+
+/**
+ * The card of Van de tribune (#2275). It is no game: it has no tag, and it has a second way on
+ * under the action, the link to "Je verhalen".
+ */
+export type TribuneCardData = Omit<GameCardData, 'game' | 'lastRound' | 'tag'> & {
+  game: 'tribune'
+  more?: { href: string; label: string }
+}
+
 /** The tag of a game that is open, with the moment it closes: "Open tot zaterdag 16:45". */
 export const openTag = (closesAt: Date, now: Date) => ({ text: deadlineText(closesAt, now), tone: 'open' }) as const
 

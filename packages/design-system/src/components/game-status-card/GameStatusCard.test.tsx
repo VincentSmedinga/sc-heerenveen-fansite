@@ -90,4 +90,19 @@ describe('GameStatusCard', () => {
     expect(container.querySelector('form')?.getAttribute('action')).toBe('/fans/fjouwer')
     expect(screen.queryByRole('link')).toBeNull()
   })
+
+  it('can have a soft button and a second link under it, for the card of Van de tribune', () => {
+    const { container } = render(
+      <GameStatusCard
+        action={{ appearance: 'soft', href: '/fans/tribune', label: 'Schrijf een verhaal', type: 'button' }}
+        game="tribune"
+        heading="Van de tribune"
+        more={{ href: '/fans/tribune', label: 'Je verhalen' }}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Schrijf een verhaal' }).className).toContain('hf-button-soft')
+    expect(screen.getByRole('link', { name: 'Je verhalen' }).getAttribute('href')).toBe('/fans/tribune')
+    expect(container.querySelector('.hf-card-game-tribune')).not.toBeNull()
+  })
 })

@@ -2138,8 +2138,8 @@ De stap maakt de rij vlak voor het bericht uitgaat en haalt hem weg als het vers
 `/fans` (`app/fans/page.tsx`) is de start van het hoofdstuk (#1646).
 De pagina is om in één oogopslag te zien of je bij bent met alle spellen (#2271).
 Een bezoeker krijgt eerst de kaart om in te loggen, over de hele breedte, en daaronder per spel een rij: links de kaart van het spel en rechts de kaart "In cijfers" met de cijfers van het spel (`logged-out-games.tsx`, met de cijfers uit `src/fans/game-figures.ts`).
-Een fan die is ingelogd, krijgt één raster van even hoge statuskaarten (`GameStatusCard` uit het designsysteem), in de volgorde Prognose, Uitblinker, Fjouwer, Fantest.
-Elke kaart heeft rechtsboven een Tag met de stand van het spel, en zegt wat je moet doen of wat je deed.
+Een fan die is ingelogd, krijgt één raster van even hoge statuskaarten (`GameStatusCard` uit het designsysteem), in de volgorde Prognose, Uitblinker, Fjouwer, Fantest en, als halve kaart, Van de tribune (`app/fans/tribune-card.ts`, #2275).
+Elke kaart van een spel heeft rechtsboven een Tag met de stand van het spel, en zegt wat je moet doen of wat je deed.
 Prognose en Fjouwer zeggen er ook de punten van de vorige ronde bij.
 Er staat geen stand op de pagina.
 Vanaf 52 rem staat de pagina in twee gelijke kolommen, zoals Wedstrijden (#1948), en op een telefoon in één kolom, in dezelfde volgorde.
@@ -2224,7 +2224,7 @@ Daarboven staat de uitslag van de laatste gesloten maand van de redactie, en `/f
   Een geblokkeerd account telt niet mee, ook niet als het al is opgeheven.
 - Het formulier (`[maand]/QuizForm.tsx`) is een gewone `POST` die zonder JavaScript werkt, en de actie (`[maand]/actions.ts`) bewaart niets: geen antwoord, geen score en geen cookie.
   Het nakijken is `checkQuiz` in `src/fans/fantest.ts`, met `scoreQuiz` uit `packages/shared`.
-- Voor een bezoeker zijn de pagina's van de Fantest niet noindex: ze zijn voor iedereen gelijk, staan in de sitemap, en `robots.txt` staat `/fans/fantest` toe onder het geweigerde `/fans/`.
+- Voor een bezoeker zijn de pagina's van de Fantest niet noindex: ze zijn voor iedereen gelijk, staan in de sitemap, en `robots.txt` staat `/fans/fantest` en `/fans/tribune` toe onder het geweigerde `/fans/`.
   Is een supporter ingelogd, dan zet `/fans/fantest` zelf `noindex`, en een maandpagina doet dat voor wie meedeed.
   Percentages en "gemiddeld" staan er alleen bij minstens vijf deelnemers (`quizMinimum`).
   De vragen komen uit `fantest.json` van de oude Fansite, via de stap `fantest` van `import.mjs --old-site` (zie de README van de importer).
@@ -2273,7 +2273,17 @@ Het verhaal staat pas op de site als de redactie het op `/beheer/tribune` goedke
 Bij een verhaal over een speler zegt het beheer dat het over een persoon gaat (`src/beheer/StorySubjectLink.tsx`).
 Voegt de redactie twee personen samen, dan gaan de verhalen mee (zie het [databasepakket](../../packages/db/README.md)).
 De regels voor de tekst staan in `src/fans/story-text.ts`, het opslaan en de grens van 10 keer per dag in `stories.ts`.
-De verhalen staan in de tabel `supporter_stories`, op Mijn account (`StoryBits.tsx`) en bij "Jouw gegevens".
+De verhalen staan in de tabel `supporter_stories`, op de pagina Tribune (`/fans/tribune`, hieronder) en bij "Jouw gegevens" (`StoryBits.tsx`).
+
+### De pagina Tribune
+
+`/fans/tribune` (`app/fans/tribune/page.tsx`, #2275) is de start van de verhalen en het vijfde onderdeel in de balk van Fans, met een eigen kleur: blauwgroen (`game="tribune"` op `Card`).
+Een bezoeker leest wat Van de tribune is, kan inloggen (`PageLogIn`) en leest de drie nieuwste verhalen van iedereen, met links "In cijfers" en de spelregels.
+Een fan die is ingelogd, krijgt een kaart om te schrijven, "Je verhalen" met een kaart per verhaal (met de Tag en de link "Wijzigen" naar het formulier) en de nieuwste verhalen.
+"Over de laatste wedstrijd" gaat naar het formulier van de nieuwste gespeelde wedstrijd met een pagina (`latestStoryMatchPath`), "Over een speler" naar de lijst met spelers.
+Een geblokkeerd account ziet "Je verhalen" om ze te lezen en te verwijderen, en geen kaart om te schrijven.
+De pagina is voor een bezoeker gelijk voor iedereen: hij staat in de sitemap en `robots.txt` staat hem toe, en voor een fan zegt hij `noindex`.
+De balk met spellen staat op de pagina en op de spelregels, en niet op de formulieren eronder (`isAccountPath`).
 
 ## Icoon en manifest
 

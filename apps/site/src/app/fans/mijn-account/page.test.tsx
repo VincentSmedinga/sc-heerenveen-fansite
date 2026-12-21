@@ -364,7 +364,7 @@ describe('closing the account', () => {
   })
 })
 
-describe('the stories on Mijn account and with the data (issue 2230)', () => {
+describe('the stories with the data, and no longer on Mijn account (issues 2230 and 2275)', () => {
   const path = '/fans/tribune/wedstrijden/2026-27/2026-12-19-testclub'
   const story: OwnStory = {
     path,
@@ -404,18 +404,13 @@ describe('the stories on Mijn account and with the data (issue 2230)', () => {
       },
     ]
 
-    expect(await render()).toContain(`href="${formPath}">Jan de Vries (speler)</a>`)
+    expect(renderToStaticMarkup(await MyDataPage())).toContain(`href="${formPath}">Jan de Vries (speler)</a>`)
   })
 
-  const pages = [
-    ['Mijn account', () => render()],
-    ['the page with the data', async () => renderToStaticMarkup(await MyDataPage())],
-  ] as const
-
-  it.each(pages)('shows each story on %s, with its state, the way to its form and the day', async (_, show) => {
+  it('shows each story with the data, with its state, the way to its form and the day', async () => {
     stories.value = [story]
 
-    const html = await show()
+    const html = renderToStaticMarkup(await MyDataPage())
 
     expect(html).toMatch(/<h2[^>]*>Je verhalen<\/h2>/)
     expect(html).toContain('Wacht op de redactie')
@@ -424,8 +419,16 @@ describe('the stories on Mijn account and with the data (issue 2230)', () => {
     expect(html).toMatch(/<blockquote[^>]*>[\s\S]*Een verzonnen verhaal\.[\s\S]*20 december 2026[\s\S]*<\/blockquote>/)
   })
 
-  it('says on Mijn account that there is no story yet, and leaves the card off the page with the data', async () => {
-    expect(await render()).toContain('Je hebt nog geen verhaal geschreven. Dat kan bij een wedstrijd of een speler.')
+  it('has no card "Je verhalen" on Mijn account any more: the stories are on the page Tribune', async () => {
+    stories.value = [story]
+
+    const html = await render()
+
+    expect(html).not.toContain('Je verhalen</h2>')
+    expect(html).not.toContain('Een verzonnen verhaal.')
+  })
+
+  it('leaves the card off the page with the data when there is no story', async () => {
     expect(renderToStaticMarkup(await MyDataPage())).not.toContain('Je verhalen</h2>')
   })
 

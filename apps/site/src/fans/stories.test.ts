@@ -13,9 +13,12 @@ import {
   findOwnStory,
   findStoryMatch,
   isAtLimit,
+  latestStoryMatchPath,
+  listLatestStories,
   listPublicStories,
   listStories,
   saveStory,
+  storyFigures,
 } from './stories'
 
 vi.mock('../report-data', async (importOriginal) => ({
@@ -286,5 +289,71 @@ describe('a story of a fan at a player (#2233)', () => {
     await deleteStory(database.db, fan, { personId })
 
     expect((await listStories(database.db, fan)).map((story) => story.text)).toEqual(['Bij de wedstrijd'])
+  })
+})
+
+describe('the stories of Van de tribune as a whole (#2275)', () => {
+  const add = async (name: string, values: Partial<typeof supporterStories.$inferInsert>) => {
+    const [account] = await database.db
+      .insert(supporters)
+      .values({ email: `${name}@example.test`, screenName: name, screenNameKey: name.toLowerCase() })
+
+    await database.db.insert(supporterStories).values({
+      matchId: matchIds[0]!,
+      status: 'approved',
+      submittedAt: now,
+      supporterId: account.insertId,
+      text: `Het verhaal van ${name}.`,
+      ...values,
+    })
+
+    return account.insertId
+  }
+
+  it('lists the newest approved stories of every match, with what they are about', async () => {
+    await add('Oud', { matchId: matchIds[0]!, submittedAt: new Date('2026-12-18T10:00:00Z') })
+    await add('Nieuw', { matchId: matchIds[1]!, submittedAt: new Date('2026-12-20T10:00:00Z') })
+    await add('Wacht', { status: 'waiting' })
+    const blocked = await add('Geblokkeerd', {})
+
+    await database.db.update(supporters).set({ disabledAt: now }).where(eq(supporters.id, blocked))
+
+    const latest = await listLatestStories(database.db, 3)
+
+    expect(latest.map((story) => story.screenName)).toEqual(['Nieuw', 'Oud'])
+    expect(latest[0]?.subject).toMatchObject({ kind: 'match', publicPath: '/wedstrijden/2026-27/2026-11-02-fc-twente' })
+    expect(await listLatestStories(database.db, 1)).toHaveLength(1)
+  })
+
+  it('counts the approved stories and the matches and players they are about', async () => {
+    const [person] = await database.db.insert(persons).values({ name: 'Dylan Vente', slug: 'dylan-vente' })
+
+    await add('Een', { matchId: matchIds[0]! })
+    await add('Twee', { matchId: matchIds[0]! })
+    await add('Drie', { matchId: matchIds[1]! })
+    await add('Vier', { matchId: null, personId: person.insertId })
+    await add('Wacht', { status: 'waiting' })
+
+    expect(await storyFigures(database.db)).toEqual({ matches: 2, players: 1, stories: 4 })
+  })
+
+  it('finds the form of the newest played match that has a page', async () => {
+    vi.mocked(getPublicReport).mockImplementation((_season, slug) =>
+      Promise.resolve(
+        slug === '2026-11-11-fc-twente'
+          ? ({
+              match: { id: 1, kickoffAt: new Date('2026-11-11T14:30:00Z'), matchDate: '2026-11-11', status: 'played' },
+            } as never)
+          : undefined,
+      ),
+    )
+    vi.mocked(getUnknownResultMatch).mockResolvedValue(undefined)
+    vi.mocked(getPreviewMatch).mockResolvedValue(undefined)
+
+    expect(await latestStoryMatchPath(database.db, now)).toBe('/fans/tribune/wedstrijden/2026-27/2026-11-11-fc-twente')
+
+    vi.mocked(getPublicReport).mockResolvedValue(undefined)
+
+    expect(await latestStoryMatchPath(database.db, now)).toBeUndefined()
   })
 })

@@ -102,6 +102,10 @@
     --hf-colour-game-gold-200: #f0d271;
     --hf-colour-game-gold-700: #584600;
     --hf-colour-game-gold-800: #423402;
+    --hf-colour-game-teal-50: #e6f4f6;
+    --hf-colour-game-teal-200: #a6d8e2;
+    --hf-colour-game-teal-700: #0b5667;
+    --hf-colour-game-teal-800: #083f4d;
 
     /*
      * Semantic tokens: light value first, dark value second. A custom property keeps light-dark()
@@ -139,6 +143,7 @@
     --hf-colour-watermark-uitblinker: light-dark(var(--hf-colour-game-purple-50), var(--hf-colour-game-purple-800));
     --hf-colour-watermark-fjouwer: light-dark(var(--hf-colour-game-green-50), var(--hf-colour-game-green-800));
     --hf-colour-watermark-fantest: light-dark(var(--hf-colour-game-gold-50), var(--hf-colour-game-gold-800));
+    --hf-colour-watermark-tribune: light-dark(var(--hf-colour-game-teal-50), var(--hf-colour-game-teal-800));
     --hf-colour-background-button: light-dark(var(--hf-colour-blue-800), var(--hf-colour-blue-300));
     --hf-colour-background-button-hover: light-dark(var(--hf-colour-blue-900), var(--hf-colour-blue-200));
     --hf-colour-background-button-soft: light-dark(var(--hf-colour-blue-100), var(--hf-colour-blue-700));
@@ -226,6 +231,7 @@
     --hf-colour-text-heading-uitblinker: light-dark(var(--hf-colour-game-purple-700), var(--hf-colour-game-purple-200));
     --hf-colour-text-heading-fjouwer: light-dark(var(--hf-colour-game-green-700), var(--hf-colour-game-green-200));
     --hf-colour-text-heading-fantest: light-dark(var(--hf-colour-game-gold-700), var(--hf-colour-game-gold-200));
+    --hf-colour-text-heading-tribune: light-dark(var(--hf-colour-game-teal-700), var(--hf-colour-game-teal-200));
     --hf-colour-text-secondary: light-dark(var(--hf-colour-grey-600), var(--hf-colour-blue-200));
     --hf-colour-text-link: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
     --hf-colour-text-link-hover: light-dark(var(--hf-colour-blue-800), var(--hf-colour-blue-200));
@@ -564,6 +570,7 @@
       --hf-colour-watermark-uitblinker: var(--hf-colour-game-purple-50);
       --hf-colour-watermark-fjouwer: var(--hf-colour-game-green-50);
       --hf-colour-watermark-fantest: var(--hf-colour-game-gold-50);
+      --hf-colour-watermark-tribune: var(--hf-colour-game-teal-50);
       --hf-colour-background-header: var(--hf-colour-blue-900);
       --hf-colour-background-footer: var(--hf-colour-grey-200);
       --hf-colour-background-band: var(--hf-colour-blue-800);
@@ -589,6 +596,7 @@
       --hf-colour-text-heading-uitblinker: var(--hf-colour-game-purple-700);
       --hf-colour-text-heading-fjouwer: var(--hf-colour-game-green-700);
       --hf-colour-text-heading-fantest: var(--hf-colour-game-gold-700);
+      --hf-colour-text-heading-tribune: var(--hf-colour-game-teal-700);
       --hf-colour-text-secondary: var(--hf-colour-grey-600);
       --hf-colour-text-link: var(--hf-colour-blue-700);
       --hf-colour-text-link-hover: var(--hf-colour-blue-800);
