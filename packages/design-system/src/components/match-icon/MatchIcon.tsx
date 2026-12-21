@@ -329,7 +329,6 @@ const drawings: Record<MatchIconName, () => ReactNode> = {
     </>
   ),
   started: () => <Shirt />,
-  // Two arrows in one icon: the player who comes on goes up, the one who goes off goes down.
   // The ball of `goalsFor` with a green badge and an arrow up in it instead of the plus: a goal
   // by a substitute.
   substituteGoals: () => (
@@ -337,6 +336,7 @@ const drawings: Record<MatchIconName, () => ReactNode> = {
       <Football />
     </Badged>
   ),
+  // Two arrows in one icon: the player who comes on goes up, the one who goes off goes down.
   substitution: () => (
     <>
       {arrow('in', 'M5 14V3.5M2.2 6.3L5 3.5l2.8 2.8')}
