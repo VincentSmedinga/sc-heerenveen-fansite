@@ -12459,7 +12459,7 @@
     Is een fan ingelogd, dan zegt de pagina `noindex`, want dan staan zijn eigen verhalen erop.
 - **Waarom:** Van de tribune is een onderdeel van Fans met een eigen plek nodig, en de verhalen van een fan horen bij de plek waar hij ze schrijft.
   Mijn account gaat dan alleen nog over het account.
-- **Alternatieven:** "Je verhalen" op Mijn account laten staan (de balk met spellen heeft daar geen Tribune, en een fan moet er twee plekken voor kennen); de pagina uit de sitemap laten (de pagina is voor iedereen gelijk en heeft een eigen beschrijving).
+- **Alternatieven:** "Je verhalen" op Mijn account laten staan (dan zoekt een fan zijn verhalen op een andere plek dan waar hij ze schrijft); de pagina uit de sitemap laten (de pagina is voor iedereen gelijk en heeft een eigen beschrijving).
 - **Keuze bij het bouwen:** "Over een speler" gaat naar de lijst met spelers, want een verhaal over een speler begint op de pagina van die speler.
 
 ## De site neemt de naam van een scheidsrechter uit zijn eigen gegeven

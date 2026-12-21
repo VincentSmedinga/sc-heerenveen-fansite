@@ -1,4 +1,15 @@
-import { Button, Card, Form, Heading, Link, List, StatisticsCard, StoryQuote, Text } from '@fansite/design-system'
+import {
+  Button,
+  Card,
+  CardLink,
+  Form,
+  Heading,
+  Link,
+  List,
+  StatisticsCard,
+  StoryQuote,
+  Text,
+} from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { LatestStory, OwnStory } from '#src/fans/stories'
@@ -82,15 +93,13 @@ export function OwnStories({ stories }: { stories: readonly OwnStory[] }) {
                   {story.text}
                 </StoryQuote>
                 <StoryState status={story.status} />
-                <Text>
-                  <Link href={story.path}>
-                    Wijzigen
-                    <Text
-                      as="span"
-                      className="hf-visually-hidden"
-                    >{` het verhaal over ${storySubjectName(story.subject)}`}</Text>
-                  </Link>
-                </Text>
+                <CardLink href={story.path}>
+                  Wijzigen
+                  <Text
+                    as="span"
+                    className="hf-visually-hidden"
+                  >{` het verhaal over ${storySubjectName(story.subject)}`}</Text>
+                </CardLink>
               </Card>
             </List.Item>
           ))}
