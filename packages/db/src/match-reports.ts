@@ -80,7 +80,8 @@ export type LineUpPlayer = {
  * card), `wholeMatches` the line-ups in which he was not taken off and not sent off (a red or
  * yellow-red card), as in `wholeMatches` of `playerSeasonsOf` and with extra time counting as
  * part of the match, `minutes` the minutes from `minutesPlayed`, and `goals` the goals he
- * scored without own goals. `assists` are the goals he gave. `cleanSheets` are the line-ups in
+ * scored without own goals, `penalties` those of them that were penalties (#2299), and
+ * `assists` are the goals he gave. `cleanSheets` are the line-ups in
  * which he was not taken off and not sent off and we conceded no goal, extra time included and
  * a penalty shoot-out not (#1894): it is for the goalkeepers, so the pages read it only for a
  * player whose `personLine` is `doelman`. A match that is `bezig` counts for nobody. A player
@@ -96,6 +97,7 @@ export type PlayerReportStats = {
   matches: number
   minutes: number
   name: string
+  penalties: number
   /** The name of the person as the importer kept it, in parts (see `persons`). */
   personFamilyName: null | string
   personFamilyNamePrefix: null | string
@@ -605,6 +607,7 @@ export async function readPlayerReportStats(
           matches: 0,
           minutes: 0,
           name: appearance.name,
+          penalties: 0,
           personFamilyName: null,
           personFamilyNamePrefix: null,
           personGivenName: null,
@@ -683,6 +686,10 @@ export async function readPlayerReportStats(
 
       if (scoring !== undefined) {
         scoring.goals++
+
+        if (goal.penalty) {
+          scoring.penalties++
+        }
 
         if (scorer?.starter === false) {
           const own = fromBench.get(scoring) ?? { appearanceId: scorer.id, goalIds: new Set<number>() }

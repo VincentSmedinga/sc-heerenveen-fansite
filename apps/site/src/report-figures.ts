@@ -88,28 +88,30 @@ export const reportsCoverSeason = ({ known, played }: Pick<ReportFigures, 'known
 
 /**
  * How many goals of our players the reports of a season need before the card Betrokken bij
- * doelpunten (#2289) may show: a few goals at the start of a season decide nothing.
+ * doelpunten (#2289) may show, penalties left out (#2299): a few goals at the start of a season
+ * decide nothing.
  */
 export const involvementMinGoals = 10
 
 /**
  * The percentage of those goals that must have an assist: 70. A total of goals and assists puts
  * players in an order, and that order is unfair when the assists are missing. A penalty never
- * has an assist, so even with all the data a season does not reach much above 80%, and 2026/27
- * has 76% before it is over. The card Assists has no such limit: its figure only says how many
- * assists we know.
+ * has an assist, so the goals this is counted over leave the penalties out (#2299): they say
+ * nothing about how complete the assists are. The card Assists has no such limit: its figure
+ * only says how many assists we know.
  */
 export const involvementMinAssistPercent = 70
 
 /**
  * Whether a season has the card Betrokken bij doelpunten (#2289): the reports cover it
  * (`reportsCoverSeason`), they have at least `involvementMinGoals` goals of our players, and at
- * least `involvementMinAssistPercent` per cent of those goals has an assist. The figures are
- * those of the whole season, whatever competition the reader chose, so the card does not come
- * and go with the switch.
+ * least `involvementMinAssistPercent` per cent of those goals has an assist. The goals are
+ * those that can have an assist: a penalty never has one, and an own goal is not counted for a
+ * player at all (#2299). The figures are those of the whole season, whatever competition the
+ * reader chose, so the card does not come and go with the switch.
  */
 export function hasGoalInvolvement(figures: Pick<ReportFigures, 'known' | 'played' | 'players'>): boolean {
-  const goals = figures.players.reduce((total, player) => total + player.goals, 0)
+  const goals = figures.players.reduce((total, player) => total + player.goals - player.penalties, 0)
   const assists = figures.players.reduce((total, player) => total + player.assists, 0)
 
   return (

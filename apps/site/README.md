@@ -936,6 +936,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Kaarten (`#kaarten`, #1893) staat op het totaal van geel en rood, met een geel-rode kaart als een van elk, en heeft de kolommen Geel en Rood (`secondFigure` van `TopScorersTable`).
   Betrokken bij doelpunten (`#betrokken`, #2289) staat na Assists en telt de doelpunten en assists samen, met de kolommen Doelpunten, Assists en een vet Totaal (`thirdFigure` van `TopScorersTable`).
   De kaart staat alleen bij een seizoen waarvan de verslagen genoeg zeggen: ze dekken het seizoen (`reportsCoverSeason`), hebben minstens 10 doelpunten van onze spelers en minstens 70% daarvan heeft een assist (`hasGoalInvolvement` in `src/report-figures.ts`).
+  Die doelpunten zijn zonder strafschoppen (#2299), want een strafschop heeft nooit een assist, en eigen doelpunten tellen voor geen speler.
   Dat geldt voor het hele seizoen, ook bij een gekozen competitie, die alleen de cijfers verandert.
   Het gemaakte seizoen van de rooktest heeft 8 doelpunten en dus niet de kaart; het seizoen van de opstellingen (`e2e/season-line-ups.ts`) heeft er 12 met 9 assists en wel.
   Doelmannen (`#doelmannen`, #1894) heeft een rij voor elke speler met de linie `doelman` die in een verslag stond, ook op de bank, met zijn wedstrijden, minuten en keren de nul gehouden (`cleanSheets` van `readPlayerReportStats`).
