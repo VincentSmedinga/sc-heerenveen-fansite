@@ -61,7 +61,8 @@
 
   /*
    * One digit, big enough for a thumb: a square a little more than the height of a control. The
-   * digit is small and light: the card is calm, and the field is what you tap, not what you read.
+   * digit is small and light: the card is calm, and the field is what you tap, not what you
+   * read.
    */
   .hf-score-grid-field.hf-score-grid-field {
     block-size: 3.5rem;

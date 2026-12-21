@@ -7681,7 +7681,8 @@
   Na drie mislukte berichten achter elkaar stopt de run met versturen, zodat een mailserver die niet antwoordt de import niet ophoudt; de volgende run probeert het opnieuw.
 - **Alternatieven:** de rij pas na het versturen maken (een crash daartussen stuurt het bericht dubbel); alleen een tijdvenster zonder bewaren (een herstart stuurt dan dubbel).
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de Prognose kan niet meer uit staan; de stap haalt de oude rijen weg zoals hier.
-- **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de regel "Een herinnering per e-mail" met de link "Instellen" onder de bevestiging is vervallen. De schakelaar staat alleen op Mijn account.
+- **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de regel "Een herinnering per e-mail" met de link "Instellen" onder de bevestiging is vervallen.
+  De schakelaar staat alleen op Mijn account.
 
 ## De punten van de Prognose zijn die van de oude Fansite en worden bij het lezen berekend
 
@@ -7762,7 +7763,8 @@
 - **Later:** sinds _De ranglijst van de Prognose is er per seizoen en per wedstrijd_ (21 november 2026) staan de plekken in de kaart "Je punten" en staat de kaart "Stand" in de smalle kolom.
 - **Later:** zie _De gespeelde eindstand staat altijd als gemarkeerde rij in de lijst van de Prognose_ (4 december 2026): na de wedstrijd valt de gespeelde eindstand niet meer onder "anders", maar staat hij in een eigen rij, ook bij minder dan drie voorspellingen.
 - **Later:** zie _Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling_ (21 december 2026, #2269): de kaart "Punten" heet nu "Spelregels", en "Zo deed iedereen het" is de kaart "Vorige ronde" in de zijkolom.
-- **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de kaarten "Jouw voorspellingen" en "Je punten" op `/fans/prognose` vervallen. De voorspellingen staan op `/fans/prognose/je-voorspellingen`, en de punten van één wedstrijd staan daar per onderdeel, met een van vier uitkomsten.
+- **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de kaarten "Jouw voorspellingen" en "Je punten" op `/fans/prognose` vervallen.
+  De voorspellingen staan op `/fans/prognose/je-voorspellingen`, en de punten van één wedstrijd staan daar per onderdeel, met een van vier uitkomsten.
 
 ## De ranglijst van de Prognose is er per seizoen en per wedstrijd
 
