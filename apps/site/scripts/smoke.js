@@ -2827,6 +2827,27 @@ await withEmptyDatabase((database) =>
       /style="grid-area:main" aria-label="Alle spelers in de verslagen, de basisspelers per positie en de cijfers van de fans"/,
     )
     assert.match(textOf(html), /2009\/10: 7 wedstrijden, 6 in de Eredivisie en 1 in de KNVB Beker\./)
+    // The four key figures of the season, with "keer de nul gehouden" second, and the cards of
+    // the side column in the order of the design.
+    const figuresList = /<ul aria-label="Kerngetallen".*?<\/ul>/s.exec(html)?.[0] ?? ''
+    assert.match(
+      textOf(figuresList),
+      /spelers in de verslagen.*\d+ keer de nul gehouden.*kaarten: \d+ geel, \d+ rood.*\d+ van \d+ wedstrijden met een verslag/,
+    )
+    assert.doesNotMatch(textOf(figuresList), /met een assist/)
+    assert.deepEqual(
+      [...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
+      [
+        'alle-spelers',
+        'basisspelers-per-positie',
+        'minuten',
+        'doelmannen',
+        'kaarten',
+        'negentig-minuten',
+        'starters',
+        'finishers',
+      ],
+    )
     assert.match(
       textOf(html),
       /Linksbuiten: Wim Vleugel, 5 van 7 wedstrijden, 71%\. Ook Olivier Invaller, 2 van 7, 29%/,
