@@ -14,7 +14,8 @@ export type FormProps = ComponentPropsWithoutRef<'form'> & {
   inline?: boolean
   /**
    * For a form of short answers, such as a screen name and an address: no wider than the
-   * answers need, so the fields are not stretched over a wide card.
+   * answers need, so the fields are not stretched over a wide card. A button that is a child of
+   * the form fills its width on a narrow place, such as a phone.
    */
   narrow?: boolean
 }

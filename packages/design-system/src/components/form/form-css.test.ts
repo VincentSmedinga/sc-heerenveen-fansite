@@ -18,6 +18,11 @@ describe('form.css', () => {
     expect(css).toMatch(/\.hf-form-narrow \{\s*max-inline-size: 24rem;/)
   })
 
+  it('makes a button of a narrow form as wide as the form where the form is below its maximum', () => {
+    expect(css).toMatch(/container: hf-form-narrow \/ inline-size;/)
+    expect(css).toMatch(/@container hf-form-narrow \(inline-size < 24rem\) \{\s*> button \{\s*inline-size: 100%;/)
+  })
+
   it('puts the fields of an inline form on one line that breaks where there is no room', () => {
     const rule = css.match(/\.hf-form-inline \{([^}]*)\}/)?.[1] ?? ''
 

@@ -14,9 +14,20 @@
     max-inline-size: none;
   }
 
-  /* A form of short answers (Form `narrow`): the fields are no wider than an address needs. */
+  /*
+   * A form of short answers (Form `narrow`): the fields are no wider than an address needs. It
+   * is a container, so a button that is a child of the form is as wide as the form where the
+   * form is narrower than its maximum, such as on a phone, and as wide as its text elsewhere.
+   */
   .hf-form-narrow {
+    container: hf-form-narrow / inline-size;
     max-inline-size: 24rem;
+
+    @container hf-form-narrow (inline-size < 24rem) {
+      > button {
+        inline-size: 100%;
+      }
+    }
   }
 
   /*
