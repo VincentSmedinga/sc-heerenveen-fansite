@@ -128,13 +128,13 @@ describe('the list', () => {
     expect(html).not.toMatch(/<(?:button|a)[^>]*>[^<]*verwijder/iu)
   })
 
-  it('has the button for a new account under the card, as a form with method get', async () => {
+  it('has the link for a new account under the card, and no button for it', async () => {
     const html = await list()
 
     expect(withoutIcons(html).indexOf('Nieuw')).toBeGreaterThan(withoutIcons(html).indexOf('hf-figure-list'))
-    expect(html).toMatch(
-      /<form[^>]*action="\/beheer\/accounts\/nieuw"[^>]*method="get"|<form[^>]*method="get"[^>]*action="\/beheer\/accounts\/nieuw"/u,
-    )
+    expect(html).toMatch(/<a href="\/beheer\/accounts\/nieuw">.*N<\/span>ieuw<\/span> account<\/a>/u)
+    expect(html).not.toContain('<button')
+    expect(html).not.toMatch(/<form[^>]*action="\/beheer\/accounts\/nieuw"/u)
   })
 
   it('says an account is gone when the address says so', async () => {

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { describeEntryKickoff } from '@fansite/db/match-edits'
 import { phaseOf } from '@fansite/db/match-reports'
-import { Button, Card, Form, Heading, Link, Notice, Page, Strong, Text } from '@fansite/design-system'
+import { Card, Heading, Link, Notice, Page, Strong, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
 import { finishPath, reportPath } from '#src/app/beheer/wedstrijden/paths'
@@ -85,9 +85,9 @@ export default async function LiveReportPage({ params }: Props) {
                 Stand {score}
               </Heading>
               {phase === undefined ? null : (
-                <Form action={finishPath(id)} method="get">
-                  <Button type="submit">Wedstrijd afgelopen</Button>
-                </Form>
+                <Card.Strip tone="blue">
+                  <Link href={finishPath(id)}>Wedstrijd afgelopen</Link>
+                </Card.Strip>
               )}
             </Card>
             {toCheck.length === 0 ? null : (

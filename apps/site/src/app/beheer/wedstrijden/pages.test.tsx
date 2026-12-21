@@ -516,7 +516,7 @@ describe('the card Aan de beurt', () => {
   const cardOf = (html: string) =>
     (html.match(/<section[^>]*aria-labelledby="aan-de-beurt-kop"[\s\S]*?<\/section>/) ?? [])[0] ?? ''
 
-  /** The texts of the paragraphs of the card, without their tags. */
+  /** The texts of the paragraphs of the card, without their tags (the step is in the strip). */
   const linesOf = (html: string) =>
     [...cardOf(html).matchAll(/<(?:h2|p)[^>]*>(.*?)<\/(?:h2|p)>/g)].map(([, line]) => line?.replace(/<[^>]*>/g, ''))
 
@@ -549,17 +549,19 @@ describe('the card Aan de beurt', () => {
       `${whenOf({ kickoffAt: at('12-05T19:00:00'), matchDate: `${year}-12-05` })} · Eredivisie, Speelronde 11`,
       'Uitslag 2 - 1',
       'Nog te doen: verslag (nog niet begonnen), ruststand, toeschouwers.',
-      'Verslag maken: sc Heerenveen - N.E.C.',
       `Daarna: sc Heerenveen - Go Ahead Eagles, ${whenOf(next)}.`,
     ])
     expect(card).toContain('<p class="hf-intro"><b><strong>sc Heerenveen - N.E.C.</strong></b></p>')
-    // The step is a link with an arrow on a line of its own, between the sentence of what lacks
-    // and "Daarna", named with the match for a screen reader; "Daarna" is plain text.
+    // The step is a link with an arrow in the blue strip at the foot of the card, after
+    // "Daarna", named with the match for a screen reader; "Daarna" is plain text.
     expect(stepOf(html)).toEqual({
       href: `/beheer/wedstrijden/${id}/verslag`,
       name: 'Verslag maken: sc Heerenveen - N.E.C.',
     })
-    expect(card).toMatch(/toeschouwers\.<\/p><p><a [^>]*>[\s\S]*?<\/a><\/p><p class="hf-meta">Daarna/u)
+    expect(card).toMatch(
+      /toeschouwers\.<\/p><p class="hf-meta">Daarna[^<]*<\/p><div class="hf-card-strip[^"]*"><a [^>]*>[\s\S]*?<\/a><\/div><\/section>$/u,
+    )
+    expect(card).not.toContain('<button')
     expect(card).toContain('hf-icon-tail')
     expect(card.match(/<a /g)).toHaveLength(1)
     // The notice of an action, then the card, then the list, in reading order.
@@ -572,7 +574,7 @@ describe('the card Aan de beurt', () => {
 
     const html = await list()
 
-    expect(linesOf(html).slice(3)).toEqual(['Live', 'Bijhouden: sc Heerenveen - N.E.C.'])
+    expect(linesOf(html).slice(3)).toEqual(['Live'])
     expect(stepOf(html)).toEqual({
       href: `/beheer/wedstrijden/${id}/verslag/live`,
       name: 'Bijhouden: sc Heerenveen - N.E.C.',
