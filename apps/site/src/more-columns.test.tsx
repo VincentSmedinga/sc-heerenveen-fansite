@@ -13,7 +13,7 @@ import { AttendanceCard, MatchFlowCard } from './MatchViews'
 import { ClubPlacesCard, ClubSummaryCard } from './OpponentViews'
 import { PlayerSeasonsCard } from './PlayerSeasonsCard'
 import { RefereesCard } from './RefereesCard'
-import { AllPlayersCard } from './ReportFiguresCards'
+import { AllPlayersCard, GoalkeepersCard } from './ReportFiguresCards'
 import { SeasonsCard } from './SeasonBySeasonCard'
 import { reportPlayer } from './test-report-figures'
 
@@ -226,6 +226,34 @@ describe('the columns of the other tables that hide some (#1782)', () => {
 
     expect(hidden(container)).toEqual(['basis', 'gewisseld', 'ingevallen', 'geel', 'rood'])
     expect(button('Alle spelers')).toBeTruthy()
+  })
+
+  it('keeps the minutes right after gespeeld in Doelmannen, and hides only gespeeld (#1950)', () => {
+    const { container } = render(
+      <GoalkeepersCard
+        competition="all"
+        competitions={['Eredivisie']}
+        figures={{
+          goalsFor: 0,
+          known: 1,
+          maxMinutes: 90,
+          played: 1,
+          players: [reportPlayer(1, 'Een Doelman', { matches: 1, minutes: 90, personLine: 'doelman' })],
+          seasonHasReports: true,
+        }}
+        season="2026/27"
+      />,
+    )
+
+    expect([...container.querySelectorAll('thead th')].map((header) => header.textContent?.trim())).toEqual([
+      'Doelman',
+      'gespeeld',
+      'minuten',
+      'nul',
+    ])
+    expect(
+      [...container.querySelectorAll('thead th.hf-more-narrowest')].map((header) => header.textContent?.trim()),
+    ).toEqual(['gespeeld'])
   })
 
   it('are none in De plek van een club en de onze, where a division is a footnote', () => {

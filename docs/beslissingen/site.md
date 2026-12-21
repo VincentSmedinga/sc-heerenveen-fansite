@@ -4736,6 +4736,7 @@
 - **Alternatieven:** één tabel met alle kolommen (te breed op een telefoon); de kolommen van de tabel Alle spelers (die hebben minuten, en die hebben we niet).
 - **Later:** zie _Per seizoen toont de minuten van een speler, als elke wedstrijd een opstelling heeft_ (26 november 2026): er is een kolom met de minuten.
 - **Later:** zie _De kaart Per seizoen toont ook de gele en rode kaarten_ (24 november 2026): zes kolommen per linie in plaats van vier, waarvan de laatste achter een knop op een telefoon.
+- **Later:** zie _De minuten staan direct na gespeeld in elke tabel met cijfers van spelers_ (21 december 2026): bij een veldspeler staan de minuten direct na gespeeld, vóór de basis.
 
 ## De naam van een speler van ons linkt naar zijn pagina, op de plekken waar hij als naam staat
 
@@ -8986,6 +8987,7 @@
 - **Alternatieven:** alleen de verslagen die af zijn (bijna overal een streepje); altijd het getal tonen met "uit N van M wedstrijden"; de kolom alleen tonen als elk seizoen van de speler compleet is; geen kolom.
 - **Later:** sinds 30 november 2026 staan de kolommen niet meer dichter op elkaar, en staat basis achter "Toon meer" (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_ in `designsysteem.md`.
 - **Later:** sinds 1 december 2026 staan de minuten op een smalle kaart achter "Toon meer", want met het seizoen heel past de tabel anders niet op 320 pixels (#1851); zie _Per seizoen laat op een smalle kaart de minuten en de gele kaarten achter "Toon meer"_.
+- **Later:** zie _De minuten staan direct na gespeeld in elke tabel met cijfers van spelers_ (21 december 2026): bij een veldspeler staan de minuten niet meer na de basis maar direct na gespeeld.
 
 ## De redactie zet een eigen markering, geen niveau
 
@@ -12699,3 +12701,15 @@
   De kaart rangschikt stadions en geen clubs, en wijkt in opbouw niet af van de scheidsrechters.
   Neutraal terrein hoort bij de plek waar we speelden.
 - **Alternatieven:** alle stadions tellen, ons eigen erbij; eerst een ontwerp dat de kaart van Tegenstanders onderscheidt; alleen de kaart zonder pagina; wedstrijden op neutraal terrein weglaten.
+
+## De minuten staan direct na gespeeld in elke tabel met cijfers van spelers
+
+- **Datum:** 21 december 2026
+- **Besluit:** in elke tabel met cijfers van spelers staan de minuten direct na gespeeld, en een tabel zonder gespeeld, zoals Alle spelers, begint met de minuten (#1950).
+  - **Wat verandert:** alleen Per seizoen van een veldspeler: gespeeld, minuten, basis, doelpunten, assists, geel, rood.
+    De legenda onder de tabel volgt die volgorde.
+    Per seizoen van een doelman, Doelmannen en Alle spelers houden hun volgorde.
+  - **Op een telefoon** gaan dezelfde kolommen achter "Toon meer" als eerst (#1851): bij een veldspeler eerst basis, geel en rood, daarna de minuten.
+  - **De regel** staat bij `tableColumns`.
+- **Waarom:** gespeeld en minuten horen bij elkaar, en een lezer vindt de minuten in elke tabel op dezelfde plek.
+- **Alternatieven:** de minuten vóór gespeeld in elke tabel (gespeeld komt dan op de tweede plek, en dat verstoort de doelmannen die nu al goed staan); de minuten overal op de eerste plaats van de cijfers, ook vóór de wedstrijden.

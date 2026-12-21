@@ -20,8 +20,8 @@ type FigureId = 'assists' | 'cleanSheets' | 'conceded' | 'goals' | 'minutes' | '
 /** The columns of a goalkeeper: matches, minutes, clean sheets, goals against and the cards. */
 const goalkeeperColumns: readonly FigureId[] = ['played', 'minutes', 'cleanSheets', 'conceded', 'yellow', 'red']
 
-/** The columns of everyone else: matches, line-ups, minutes, goals, assists and the cards. */
-const fieldColumns: readonly FigureId[] = ['played', 'started', 'minutes', 'goals', 'assists', 'yellow', 'red']
+/** The columns of everyone else: matches, minutes, line-ups, goals, assists and the cards. */
+const fieldColumns: readonly FigureId[] = ['played', 'minutes', 'started', 'goals', 'assists', 'yellow', 'red']
 
 /**
  * The columns that go behind the button "Toon meer" where the card is narrow, as on a phone

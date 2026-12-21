@@ -53,8 +53,8 @@ describe('the cards in the table Per seizoen', () => {
 
     expect(field.columns.map(({ id }) => id)).toEqual([
       'played',
-      'started',
       'minutes',
+      'started',
       'goals',
       'assists',
       'yellow',
@@ -64,8 +64,8 @@ describe('the cards in the table Per seizoen', () => {
     // a narrower one, so a table that is too wide loses a column at a time (#1851).
     expect(field.columns.map(({ more }) => more)).toEqual([
       undefined,
-      true,
       'narrowest',
+      true,
       undefined,
       undefined,
       true,
@@ -94,7 +94,7 @@ describe('the cards in the table Per seizoen', () => {
 
     expect(html).toContain('hf-data-table-more')
     expect(html).toContain('hf-more-column')
-    expect(legendsOf(html)).toEqual(['gespeeld, basis, minuten, doelpunten, assists, geel, rood'])
+    expect(legendsOf(html)).toEqual(['gespeeld, minuten, basis, doelpunten, assists, geel, rood'])
   })
 
   it('has the full stop inside the legend, after rood and after assists, so it never stands alone', () => {
@@ -161,12 +161,12 @@ describe('the cards in the table Per seizoen', () => {
   it('has no geel and rood for a player without a figure about cards in any season', () => {
     const table = cards(false, [season('2004/05', { red: undefined, yellow: undefined })])
 
-    expect(table.columns.map(({ id }) => id)).toEqual(['played', 'started', 'minutes', 'goals', 'assists'])
+    expect(table.columns.map(({ id }) => id)).toEqual(['played', 'minutes', 'started', 'goals', 'assists'])
   })
 })
 
 describe('the table Per seizoen', () => {
-  it('has gespeeld, basis, doelpunten, assists, geel and rood for a player of the field, the newest season first and a row Totaal', () => {
+  it('has gespeeld, minuten, basis, doelpunten, assists, geel and rood for a player of the field, the newest season first and a row Totaal', () => {
     const html = render([season('2004/05', { shirtNumber: 35 }), season('2003/04', { goals: 6 })])
 
     expect(html).toContain('<h2')
@@ -175,8 +175,8 @@ describe('the table Per seizoen', () => {
     expect(html).toMatch(/<th scope="col">Seizoen<\/th>/)
     expect(html.match(/<span title="[^"]+">/g)).toEqual([
       '<span title="Gespeeld">',
-      '<span title="Basis">',
       '<span title="Minuten">',
+      '<span title="Basis">',
       '<span title="Doelpunten">',
       '<span title="Assists">',
       '<span title="Geel">',
@@ -187,7 +187,7 @@ describe('the table Per seizoen', () => {
     expect(html).toContain('<span class="hf-meta hf-data-table-aside">nr. 35</span>')
     expect(html).toContain('<tr class="hf-data-table-total"><th scope="row">Totaal</th>')
     expect(html).toMatch(
-      /<th scope="row">Totaal<\/th><td class="hf-numeric">60<\/td><td class="hf-numeric hf-more-column">56<\/td><td class="hf-numeric hf-more-narrowest">5\.000<\/td><td class="hf-numeric">10<\/td><td class="hf-numeric">2<\/td><td class="hf-numeric hf-more-column">4<\/td><td class="hf-numeric hf-more-column">0<\/td>/,
+      /<th scope="row">Totaal<\/th><td class="hf-numeric">60<\/td><td class="hf-numeric hf-more-narrowest">5\.000<\/td><td class="hf-numeric hf-more-column">56<\/td><td class="hf-numeric">10<\/td><td class="hf-numeric">2<\/td><td class="hf-numeric hf-more-column">4<\/td><td class="hf-numeric hf-more-column">0<\/td>/,
     )
   })
 
@@ -239,7 +239,7 @@ describe('the table Per seizoen', () => {
       false,
     )
 
-    expect(rows.columns.map(({ id }) => id)).toEqual(['played', 'started', 'minutes', 'goals'])
+    expect(rows.columns.map(({ id }) => id)).toEqual(['played', 'minutes', 'started', 'goals'])
     expect(rows.rows[1]?.cells).toEqual(['–', '–', '–', '–'])
   })
 
