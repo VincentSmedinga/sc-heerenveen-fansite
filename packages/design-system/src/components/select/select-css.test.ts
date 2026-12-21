@@ -61,8 +61,8 @@ describe('the open list in select.css', () => {
 
   it('shows at most five and a half options, of the height of an option in each size', () => {
     expect(css).toContain('block-size: calc-size(max-content, min(size, var(--hf-select-list-size)));')
-    expect(css).toContain(
-      '--hf-select-list-size: calc(var(--hf-select-option-size) * 5.5 + var(--hf-space-xs) * 2 + 2px);',
+    expect(css).toMatch(
+      /--hf-select-list-size: calc\(\s*var\(--hf-select-option-size\) \* var\(--hf-select-list-rows, 5\.5\) \+ var\(--hf-space-xs\) \* 2 \+ 2px\s*\);/,
     )
     expect(css).toMatch(
       /&::picker\(select\) \{[^}]*--hf-select-option-size: max\(var\(--hf-size-control\), calc\(1lh \+ var\(--hf-space-s\) \* 2\)\);/,

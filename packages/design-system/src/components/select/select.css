@@ -76,10 +76,13 @@
         /*
          * The height of an option: the height of a control, or of a line and its padding when
          * that is more. The highest list is five and a half of them, with the padding and the
-         * border of the list.
+         * border of the list. A list that wants more sets `--hf-select-list-rows` on its select,
+         * as the season picker does.
          */
         --hf-select-option-size: max(var(--hf-size-control), calc(1lh + var(--hf-space-s) * 2));
-        --hf-select-list-size: calc(var(--hf-select-option-size) * 5.5 + var(--hf-space-xs) * 2 + 2px);
+        --hf-select-list-size: calc(
+          var(--hf-select-option-size) * var(--hf-select-list-rows, 5.5) + var(--hf-space-xs) * 2 + 2px
+        );
 
         background-color: var(--hf-colour-background-surface);
         border: 1px solid;

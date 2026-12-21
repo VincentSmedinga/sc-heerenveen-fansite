@@ -6467,6 +6467,7 @@
   De grens alleen voor de seizoenskiezer (een latere lijst met dezelfde opmaak doet dan iets anders).
 - **Later:** zie _De grens van vijf en een halve optie werkt ook zonder `calc-size()`, de richting niet_ (7 december 2026).
   De grens geldt nu ook zonder `calc-size()`; de rest blijft gelden.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): de seizoenskiezer toont acht en een halve rij, via `--hf-select-list-rows` in `season-picker.css`; de andere keuzelijsten houden vijf en een halve.
 
 ## De grens van vijf en een halve optie werkt ook zonder `calc-size()`, de richting niet
 

@@ -21,4 +21,10 @@ describe('season-picker.css', () => {
   it('is a block on paper, so the line stands at its start', () => {
     expect(css.slice(paperStart)).toMatch(/\.hf-season-picker \{\s*display: block;\s*\}/u)
   })
+
+  it('opens a list of eight and a half seasons, where other lists show five and a half', () => {
+    expect(css.slice(0, paperStart)).toMatch(
+      /\.hf-season-picker-field \{[^}]*> select \{[^}]*--hf-select-list-rows: 8\.5;/su,
+    )
+  })
 })
