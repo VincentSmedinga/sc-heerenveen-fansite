@@ -11483,7 +11483,7 @@
 - **Alternatieven:** de regels op de spelpagina zelf, wat die pagina's lang maakt; een overzichtspagina met links naar de vier.
 - **Keuze bij het bouwen:** de link terug op de pagina van Van de tribune gaat naar Fans, tot de pagina van Van de tribune zelf er is.
 - **Later:** de pagina van Van de tribune is er sinds 21 december 2026 (#2275), en de link terug gaat nu naar die pagina.
-- **Later:** sinds 22 december 2026 zegt elke link terug in Fans alleen de naam van de pagina waarheen hij gaat; zie _Elke pagina van Fans heeft één soort link terug, of weet waarom niet_.
+- **Later:** sinds 21 december 2026 zegt elke link terug in Fans alleen de naam van de pagina waarheen hij gaat; zie _Elke pagina van Fans heeft één soort link terug, of weet waarom niet_.
 - **Later:** zie _Account maken heeft twee zachte kaarten in de zijkolom_ (21 december 2026, #2276): de kaart "Je account" is vervangen door "Wat we bewaren" en "Heb je al een account?".
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 
@@ -13068,7 +13068,7 @@
 
 ## Elke pagina van Fans heeft één soort link terug, of weet waarom niet
 
-- **Datum:** 22 december 2026
+- **Datum:** 21 december 2026
 - **Besluit:** een pagina van Fans die onder een andere pagina hangt, heeft bovenaan een link terug met de pijl naar links, in het gebied `back` boven de kop (#2328).
   De tekst is alleen de naam van de pagina waarheen hij gaat, zoals "Fans" of "Foarsizzing", zonder "Terug naar".
   - **Eén onderdeel:** `BackLink` in `apps/site/src/fans/BackLink.tsx` (`Page.Back`, `Text` en `Link`).
