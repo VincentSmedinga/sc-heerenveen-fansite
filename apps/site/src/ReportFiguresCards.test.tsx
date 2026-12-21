@@ -1,0 +1,83 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+
+import { allPlayersCardLinks, allPlayersColumns } from './all-players-table'
+import { AllPlayersCard, GoalkeepersCard, RankingCard } from './ReportFiguresCards'
+import { figuresData, noReports } from './test-report-figures'
+import { withoutIcons } from './without-icons'
+
+const common = { competitions: ['Eredivisie'], figures: figuresData, season: '2025/26' }
+
+const hrefsOf = (html: string) =>
+  [...html.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/gs)].map(([, href, text]) => [href, text!.trim()])
+
+const cards = (competition: 'all' | 'league' = 'all') => [
+  ...(Object.keys(allPlayersCardLinks) as (keyof typeof allPlayersCardLinks)[])
+    .filter((figure) => figure !== 'cleanSheets')
+    .map((figure) => ({
+      figure,
+      html: withoutIcons(
+        renderToStaticMarkup(<RankingCard {...common} competition={competition} figure={figure as 'assists'} />),
+      ),
+    })),
+  {
+    figure: 'cleanSheets' as const,
+    html: withoutIcons(renderToStaticMarkup(<GoalkeepersCard {...common} competition={competition} />)),
+  },
+]
+
+describe('the links of the cards of Speeltijd to the table of all players (#2310)', () => {
+  it('gives each card a link with its own text to the column of the card', () => {
+    for (const { figure, html } of cards()) {
+      const { slug, text } = allPlayersCardLinks[figure]
+
+      expect(hrefsOf(html)).toContainEqual([expect.stringMatching(/\/alle-spelers\?sorteer=/u), text])
+      expect(html).toContain(`alle-spelers?sorteer=${slug}"`)
+    }
+  })
+
+  it('keeps the season and the chosen competition in the address', () => {
+    const { html } = cards('league').find(({ figure }) => figure === 'minutes')!
+
+    expect(html).toContain('href="/spelers/speeltijd/2025-26/alle-spelers?competitie=eredivisie&amp;sorteer=minuten"')
+  })
+
+  it('gives the texts that differ from each other, each naming the column', () => {
+    const texts = Object.values(allPlayersCardLinks).map(({ text }) => text)
+
+    expect(new Set(texts).size).toBe(texts.length)
+    expect(texts.every((text) => text.startsWith('Alle spelers op '))).toBe(true)
+  })
+
+  it('only links to a value that the page knows', () => {
+    const known = allPlayersColumns.map(({ slug }) => slug)
+
+    for (const { slug } of Object.values(allPlayersCardLinks)) {
+      expect(known).toContain(slug)
+    }
+  })
+
+  it('keeps the link out of the image of the share button', () => {
+    for (const { html } of cards()) {
+      expect(html).toMatch(/<a [^>]*data-hf-card-share-skip=""/u)
+    }
+  })
+
+  it('has no link on a card without players', () => {
+    const empty = renderToStaticMarkup(
+      <RankingCard {...common} competition="all" figure="assists" figures={noReports} />,
+    )
+
+    expect(empty).not.toContain('sorteer=')
+  })
+
+  it('gives the table Alle spelers one link, without a sort order', () => {
+    const html = withoutIcons(renderToStaticMarkup(<AllPlayersCard {...common} competition="league" />))
+
+    expect(hrefsOf(html)).toContainEqual([
+      '/spelers/speeltijd/2025-26/alle-spelers?competitie=eredivisie',
+      'Alle cijfers',
+    ])
+    expect(html).not.toContain('sorteer=')
+  })
+})

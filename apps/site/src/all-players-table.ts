@@ -54,6 +54,37 @@ export const allPlayersColumns: readonly AllPlayersColumn[] = [
   { column: tableColumns.cleanSheets, figure: 'cleanSheets', slug: 'nul' },
 ]
 
+/** The cards of Speeltijd that link to the table: the ranked figures and the goalkeepers. */
+export type AllPlayersCardLink =
+  | 'assists'
+  | 'cards'
+  | 'cleanSheets'
+  | 'goalInvolvement'
+  | 'minutes'
+  | 'minutesPerGoal'
+  | 'substituted'
+  | 'substitutedOff'
+  | 'substituteGoals'
+  | 'wholeMatches'
+
+/**
+ * The link at the foot of each card (#2310): the words of the link and the `?sorteer=` value of
+ * the column of the card. A link belongs to its card, so a card that moves to another page
+ * keeps it.
+ */
+export const allPlayersCardLinks = {
+  assists: { slug: 'assists', text: 'Alle spelers op assists' },
+  cards: { slug: 'geel', text: 'Alle spelers op kaarten' },
+  cleanSheets: { slug: 'nul', text: 'Alle spelers op de nul' },
+  goalInvolvement: { slug: 'totaal', text: 'Alle spelers op doelpunten en assists samen' },
+  minutes: { slug: 'minuten', text: 'Alle spelers op minuten' },
+  minutesPerGoal: { slug: 'minuten-per-doelpunt', text: 'Alle spelers op minuten per doelpunt' },
+  substituted: { slug: 'ingevallen', text: 'Alle spelers op keren ingevallen' },
+  substitutedOff: { slug: 'gewisseld', text: 'Alle spelers op keren gewisseld' },
+  substituteGoals: { slug: 'doelpunten-als-invaller', text: 'Alle spelers op doelpunten als invaller' },
+  wholeMatches: { slug: 'volle-wedstrijden', text: 'Alle spelers op volle wedstrijden' },
+} as const satisfies Record<AllPlayersCardLink, { slug: string; text: string }>
+
 /** The buttons of a phone: the columns of each group, by the name of the column. */
 export const allPlayersGroups = [
   { columns: ['gespeeld', 'minuten', 'aandeel speeltijd', 'volle wedstrijden'], name: 'Speeltijd' },

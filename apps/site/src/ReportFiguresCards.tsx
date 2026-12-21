@@ -1,5 +1,7 @@
+import { seasonOf } from '@fansite/db/season'
 import {
   Card,
+  CardLink,
   DataTable,
   Heading,
   PlayerFiguresTable,
@@ -13,7 +15,8 @@ import {
 
 import type { ReportFigures } from './report-figures'
 
-import { type CompetitionChoice, competitionWords } from './competition'
+import { type AllPlayersCardLink, allPlayersCardLinks } from './all-players-table'
+import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
 import {
   figureRows,
@@ -29,6 +32,7 @@ import {
   withSubstituteMatches,
 } from './report-figures'
 import { type ScorerMatch, substituteMatchesOf } from './scorer-matches'
+import { allPlayersAddress } from './season-page'
 
 // The cards of the page Spelers with the figures of the match reports (#832): the lists of the
 // assists, the minutes, the substitutes who scored, the whole matches, the times a player went
@@ -59,6 +63,33 @@ type Ranking = {
   third?: TableColumn
   topLine: (total: number, figures: ReportFigures) => string
   unknown: string
+}
+
+/**
+ * The link at the foot of a card to the page with all the players (#2310), sorted on the column
+ * of the card, with the season and the chosen competition kept. It is no part of the image of
+ * the share button. `figure` is the card, so the link goes where the card goes.
+ */
+function AllPlayersLink({
+  competition,
+  figure,
+  season,
+}: {
+  competition: CompetitionChoice
+  figure: AllPlayersCardLink
+  season: string
+}) {
+  const { slug, text } = allPlayersCardLinks[figure]
+  const query = competitionQuery(competition)
+
+  return (
+    <CardLink
+      data-hf-card-share-skip=""
+      href={`${allPlayersAddress(season, seasonOf(new Date()))}${query === '' ? '?' : `${query}&`}sorteer=${slug}`}
+    >
+      {text}
+    </CardLink>
+  )
 }
 
 /** What the figures rest on: the line under the content of a card. */
@@ -233,6 +264,14 @@ export function AllPlayersCard({
         </>
       )}
       <Footing figures={figures} what="de spelers" />
+      {figures.players.length === 0 ? null : (
+        <CardLink
+          data-hf-card-share-skip=""
+          href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery(competition)}`}
+        >
+          Alle cijfers
+        </CardLink>
+      )}
     </Card>
   )
 }
@@ -312,6 +351,7 @@ export function RankingCard({
         </>
       )}
       <Footing figures={figures} what={words.unknown} />
+      {total === 0 ? null : <AllPlayersLink competition={competition} figure={figure} season={season} />}
     </Card>
   )
 }
@@ -384,6 +424,7 @@ export function GoalkeepersCard({
         </>
       )}
       <Footing figures={figures} what="de doelmannen" />
+      {rows.length === 0 ? null : <AllPlayersLink competition={competition} figure="cleanSheets" season={season} />}
     </Card>
   )
 }

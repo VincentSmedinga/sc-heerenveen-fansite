@@ -2319,6 +2319,22 @@ await withEmptyDatabase((database) =>
     const allPlayersByAssists = await (await fetch(`${origin}/spelers/speeltijd/alle-spelers?sorteer=assists`)).text()
     assert.deepEqual(sortedHeads(allPlayersByAssists), ['assists descending'])
     assert.equal(allPlayersByAssists.match(/aria-sort=/g)?.length, 1)
+    // The cards of Speeltijd link to the table (#2310), each to the column of its own: the page
+    // behind the link of the assists and the one behind Minuten start on that column.
+    for (const [column, text] of [
+      ['assists', 'Alle spelers op assists'],
+      ['minuten', 'Alle spelers op minuten'],
+    ]) {
+      const href = `/spelers/speeltijd/alle-spelers?sorteer=${column}`
+      assert.ok(
+        [...playingTimeHtml.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/gs)].some(
+          ([, address, label]) => address === href && label.replaceAll(/<[^>]*>/g, '').trim() === text,
+        ),
+        `Speeltijd links to ${href}`,
+      )
+      const behind = await (await fetch(`${origin}${href}`)).text()
+      assert.deepEqual(sortedHeads(behind), [`${column} descending`])
+    }
     const allPlayersUnknownSort = await (await fetch(`${origin}/spelers/speeltijd/alle-spelers?sorteer=onzin`)).text()
     assert.deepEqual(sortedHeads(allPlayersUnknownSort), ['minuten descending'])
     const noReportAllPlayers = await (await fetch(`${origin}/spelers/speeltijd/${noReportSlug}/alle-spelers`)).text()

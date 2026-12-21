@@ -265,7 +265,7 @@ describe('the page /spelers/speeltijd', () => {
 
     expect(main).toContain('aria-labelledby="alle-spelers"')
     expect(main).toContain('aria-labelledby="cijfers-van-supporters"')
-    expect(side).not.toContain('alle-spelers')
+    expect(side).not.toContain('aria-labelledby="alle-spelers"')
     for (const id of [
       'minuten',
       'assists',
