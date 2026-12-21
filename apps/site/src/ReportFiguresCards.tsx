@@ -83,13 +83,12 @@ function AllPlayersLink({
   const query = competitionQuery(competition)
 
   return (
-    <Text as="div" data-hf-card-share-skip="">
-      <CardLink
-        href={`${allPlayersAddress(season, seasonOf(new Date()))}${query === '' ? '?' : `${query}&`}sorteer=${slug}`}
-      >
-        {text}
-      </CardLink>
-    </Text>
+    <CardLink
+      data-hf-card-share-skip=""
+      href={`${allPlayersAddress(season, seasonOf(new Date()))}${query === '' ? '?' : `${query}&`}sorteer=${slug}`}
+    >
+      {text}
+    </CardLink>
   )
 }
 
@@ -266,11 +265,12 @@ export function AllPlayersCard({
       )}
       <Footing figures={figures} what="de spelers" />
       {figures.players.length === 0 ? null : (
-        <Text as="div" data-hf-card-share-skip="">
-          <CardLink href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery(competition)}`}>
-            Alle cijfers
-          </CardLink>
-        </Text>
+        <CardLink
+          data-hf-card-share-skip=""
+          href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery(competition)}`}
+        >
+          Alle cijfers
+        </CardLink>
       )}
     </Card>
   )

@@ -59,7 +59,7 @@ describe('the links of the cards of Speeltijd to the table of all players (#2310
 
   it('keeps the link out of the image of the share button', () => {
     for (const { html } of cards()) {
-      expect(html).toMatch(/data-hf-card-share-skip=""[^>]*><p><a /u)
+      expect(html).toMatch(/<a [^>]*data-hf-card-share-skip=""/u)
     }
   })
 
