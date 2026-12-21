@@ -8775,6 +8775,7 @@
 - **Later:** zie _De spellen van Fans schrijven de hele weekdag bij de deadline_ (16 december 2026, #2170): binnen zes dagen zegt de Tag "Open tot zaterdag 16:45".
 - **Later:** zie _Fans toont per spel een statuskaart, en een bezoeker per spel een rij met de kaart "In cijfers"_ (21 december 2026, #2271): met een login staat er geen stand meer op de kaarten, en de Tag staat rechtsboven.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** sinds 21 december 2026 is de weg naar het spel op elke kaart een link in een balk onderaan de kaart, in de kleur van het spel, welke tag de kaart ook heeft; de knop en het formulier zijn weg, en het watermerk staat rechtsboven (#2314); zie _Een knop die alleen naar een pagina gaat, is een link in een balk onderaan de kaart_ in `designsysteem.md`.
 
 ## Fans toont per spel een statuskaart, en een bezoeker per spel een rij met de kaart "In cijfers"
 
@@ -11165,6 +11166,7 @@
 - **Waarom:** de stap gaat naar een andere pagina, en het designsysteem mengt links en knoppen niet.
   Een link met een pijl is daar al de vorm voor, zoals "Naar het verslag" op het scherm Bijhouden.
 - **Alternatieven:** `Button` een `href` geven, zodat hij een link wordt die eruitziet als een knop (een wijziging in het designsysteem); een klein formulier met een knop die de pagina opent (voor een schermlezer een knop, geen link).
+- **Later:** sinds 21 december 2026 mag de link in een balk onderaan de kaart staan (`Card.Strip`) en blijft hij een link, nooit een knop (#2314); zie _Een knop die alleen naar een pagina gaat, is een link in een balk onderaan de kaart_ in `designsysteem.md`.
 
 ## Een speler die de selectie heeft verlaten, staat niet meer in de keuzelijst Speler van het verslag
 

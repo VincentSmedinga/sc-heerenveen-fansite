@@ -84,7 +84,7 @@ export function uitblinkerCardState(
   supporter?: { createdAt: Date; grades: number; highest?: undefined | { grade: number; name: string } },
   now = new Date(),
 ): UitblinkerState {
-  const link = (label: string) => ({ href: ratingPath, label, type: 'link' }) as const
+  const link = (label: string) => ({ href: ratingPath, label }) as const
 
   if (window.state === 'none' || window.state === 'closed') {
     return {
@@ -130,7 +130,7 @@ export function uitblinkerCardState(
   }
 
   return {
-    action: { href: ratingPath, label: 'Cijfers geven', type: 'button' },
+    action: { href: ratingPath, label: 'Cijfers geven' },
     lines: [
       `Geef ${players} spelers${window.coach === null ? '' : ' en de trainer'} een cijfer. Kan tot ${closingText(window.closesAt)}.`,
     ],

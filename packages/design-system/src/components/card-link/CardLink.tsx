@@ -12,6 +12,11 @@ export type CardLinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'children'> & {
    * leaves the site.
    */
   href: string
+  /**
+   * `arrow-left` makes it a link back: the arrow stands in front of the text, as it does for a
+   * `Link`. Without it the link chooses its own icon by where it goes.
+   */
+  icon?: 'arrow-left'
 }
 
 /** Whether an address leaves the site: a full `http://` or `https://` address. */
@@ -27,12 +32,13 @@ const iconOf = (href: string) => (leavesTheSite(href) ? 'external-link' : opensA
  * The link on a line of its own at the bottom of a card (or of a block in a card). It chooses
  * its icon itself, so no card can forget it: `arrow-right` for a link to more or to all of
  * something, `search` for a link to a search of the site (a path that ends in `/zoeken`) and
- * `external-link` for a link that leaves the site. The icon is decoration, hidden
+ * `external-link` for a link that leaves the site, or `arrow-left` in front of the text for a
+ * link back (`icon="arrow-left"`). The icon is decoration, hidden
  * from assistive technology; a link that leaves the site says so in hidden text behind its
- * name. A link in a sentence, a link back and a link in the navigation are not card links: they
- * stay a `Link`.
+ * name. A link in a sentence and a link in the navigation are not card links: they stay a
+ * `Link`. The link of a call to action goes in a `Card.Strip` at the foot of the card.
  */
-export const CardLink = ({ 'aria-label': label, children, href, ...props }: CardLinkProps) => {
+export const CardLink = ({ 'aria-label': label, children, href, icon, ...props }: CardLinkProps) => {
   const external = leavesTheSite(href)
   // A label replaces the name the text gives, so a link that leaves the site says so in the
   // label too.
@@ -41,7 +47,9 @@ export const CardLink = ({ 'aria-label': label, children, href, ...props }: Card
   return (
     <Text>
       <a aria-label={name} href={href} {...props}>
-        {attachIcon(children, <Icon name={iconOf(href)} />, 'after')}
+        {icon === 'arrow-left'
+          ? attachIcon(children, <Icon name="arrow-left" />, 'before')
+          : attachIcon(children, <Icon name={iconOf(href)} />, 'after')}
         {external ? (
           <>
             {' '}

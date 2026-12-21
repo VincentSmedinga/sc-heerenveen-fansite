@@ -1,0 +1,130 @@
+/*
+ * The strip at the foot of a card (Card.Strip): a bar from edge to edge of the card with one or
+ * two links in it. The fill, the line above it and the colour of the links come from the game
+ * of the card (--hf-card-strip-*), or from the blue or red strip. Only the text of a link is
+ * the link, not the bar around it.
+ */
+
+@layer hf.components {
+  /*
+   * A card with a strip has no padding under it, so the strip reaches the edge, and it is a
+   * column in which the part above the strip takes the room that is left. So the strip stays
+   * at the bottom when the cards in a row differ in height, without a margin of its own.
+   */
+  .hf-card:has(> .hf-card-strip) {
+    display: flex;
+    flex-direction: column;
+    padding-block-end: 0;
+
+    > :has(+ .hf-card-strip) {
+      flex-grow: 1;
+    }
+  }
+
+  .hf-card-strip {
+    --hf-strip-background: var(--hf-card-strip-background, var(--hf-colour-strip-background-blue));
+    --hf-strip-line: var(--hf-card-strip-line, var(--hf-colour-strip-line-blue));
+    --hf-strip-text: var(--hf-card-strip-text, var(--hf-colour-strip-text-blue));
+
+    align-items: center;
+    background-color: var(--hf-strip-background);
+    border-block-start: 1px solid var(--hf-strip-line);
+
+    /* The card clips its corners, so the strip follows the rounding inside the border. */
+    border-end-end-radius: calc(0.5rem - 1px);
+    border-end-start-radius: calc(0.5rem - 1px);
+    box-sizing: border-box;
+    gap: 0.375rem 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+
+    /* The strip runs under the padding of the card, to its edges. */
+    margin-inline: calc(var(--hf-card-padding-inline) * -1);
+    padding-block: 0.625rem;
+    padding-inline: var(--hf-card-padding-inline);
+
+    /* A link of the strip: regular, underlined, in the colour of the strip, with its arrow behind the text. */
+    p {
+      margin: 0;
+    }
+
+    a {
+      align-items: center;
+      color: var(--hf-strip-text);
+      display: inline-flex;
+      font-weight: 400;
+      min-block-size: 1.5rem;
+      text-decoration-line: underline;
+
+      &:hover {
+        color: var(--hf-strip-text);
+      }
+    }
+  }
+
+  .hf-card-strip-blue {
+    --hf-card-strip-background: var(--hf-colour-strip-background-blue);
+    --hf-card-strip-line: var(--hf-colour-strip-line-blue);
+    --hf-card-strip-text: var(--hf-colour-strip-text-blue);
+  }
+
+  .hf-card-strip-red {
+    --hf-card-strip-background: var(--hf-colour-strip-background-red);
+    --hf-card-strip-line: var(--hf-colour-strip-line-red);
+    --hf-card-strip-text: var(--hf-colour-strip-text-red);
+  }
+
+  /* The strip of a game card takes the colours of its game. */
+  .hf-card-game-prognose {
+    --hf-card-strip-background: var(--hf-colour-strip-background-prognose);
+    --hf-card-strip-line: var(--hf-colour-strip-line-prognose);
+    --hf-card-strip-text: var(--hf-colour-strip-text-prognose);
+  }
+
+  .hf-card-game-uitblinker {
+    --hf-card-strip-background: var(--hf-colour-strip-background-uitblinker);
+    --hf-card-strip-line: var(--hf-colour-strip-line-uitblinker);
+    --hf-card-strip-text: var(--hf-colour-strip-text-uitblinker);
+  }
+
+  .hf-card-game-fjouwer {
+    --hf-card-strip-background: var(--hf-colour-strip-background-fjouwer);
+    --hf-card-strip-line: var(--hf-colour-strip-line-fjouwer);
+    --hf-card-strip-text: var(--hf-colour-strip-text-fjouwer);
+  }
+
+  .hf-card-game-fantest {
+    --hf-card-strip-background: var(--hf-colour-strip-background-fantest);
+    --hf-card-strip-line: var(--hf-colour-strip-line-fantest);
+    --hf-card-strip-text: var(--hf-colour-strip-text-fantest);
+  }
+
+  .hf-card-game-tribune {
+    --hf-card-strip-background: var(--hf-colour-strip-background-tribune);
+    --hf-card-strip-line: var(--hf-colour-strip-line-tribune);
+    --hf-card-strip-text: var(--hf-colour-strip-text-tribune);
+  }
+
+  /*
+   * In forced colours the fills are gone: the line above the strip stays a visible line, the
+   * underline and the arrow stay, and the links have the colour of links of the system.
+   */
+  @media (forced-colors: active) {
+    .hf-card-strip {
+      border-block-start: 1px solid CanvasText;
+
+      a {
+        color: LinkText;
+      }
+    }
+  }
+}
+
+@layer hf.print {
+  @media print {
+    .hf-card-strip {
+      background-color: transparent;
+      border-block-start: 1px solid;
+    }
+  }
+}

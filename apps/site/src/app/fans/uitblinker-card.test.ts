@@ -46,7 +46,7 @@ const supporter = { createdAt: before, disabledAt: null, id: 5 }
 describe('the state of the card of the Útblinker on Fans', () => {
   it('is green with the moment it closes for a visitor, with a link and without a button', () => {
     expect(uitblinkerCardState(open, undefined, now)).toEqual({
-      action: { href: '/fans/utblinker', label: 'Naar Útblinker', type: 'link' },
+      action: { href: '/fans/utblinker', label: 'Naar Útblinker' },
       lines: ['Geef de spelers van de laatste wedstrijd een cijfer.'],
       tag: { text: 'Open tot donderdag 20:00', tone: 'open' },
     })
@@ -57,7 +57,7 @@ describe('the state of the card of the Útblinker on Fans', () => {
 
     expect(state.tag).toEqual({ text: 'Nog te doen', tone: 'todo' })
     expect(state.lines).toEqual(['Geef 14 spelers een cijfer. Kan tot donderdag 26 november om 20:00.'])
-    expect(state.action).toEqual({ href: '/fans/utblinker', label: 'Cijfers geven', type: 'button' })
+    expect(state.action).toEqual({ href: '/fans/utblinker', label: 'Cijfers geven' })
   })
 
   it('counts the head coach as one more to rate, and is "Klaar" only when he has a grade too', () => {
@@ -78,7 +78,7 @@ describe('the state of the card of the Útblinker on Fans', () => {
     )
 
     expect(state).toEqual({
-      action: { href: '/fans/utblinker', label: 'Wijzig je cijfers tot donderdag 20:00', type: 'link' },
+      action: { href: '/fans/utblinker', label: 'Wijzig je cijfers tot donderdag 20:00' },
       lines: ['Je gaf 14 cijfers. Je hoogste: Dylan Vente 8½.'],
       tag: { text: 'Klaar', tone: 'neutral' },
     })
@@ -87,7 +87,7 @@ describe('the state of the card of the Útblinker on Fans', () => {
   it('has no button and no "Nog te doen" for an account that is made after the match began', () => {
     const state = uitblinkerCardState(open, { createdAt: new Date('2026-11-22T00:00:00Z'), grades: 0 })
 
-    expect(state.action.type).toBe('link')
+    expect(state.action.label).toBe('Naar Útblinker')
     expect(state.tag.tone).toBe('open')
   })
 
@@ -99,7 +99,7 @@ describe('the state of the card of the Útblinker on Fans', () => {
         { closesAt: open.closesAt, match, startsAt: open.startsAt, state: 'waiting' },
         { createdAt: before, grades: 0 },
       ),
-    ).toMatchObject({ action: { type: 'link' }, tag: { text: 'Nog niet open' } })
+    ).toMatchObject({ action: { label: 'Naar Útblinker' }, tag: { text: 'Nog niet open' } })
   })
 })
 
@@ -146,7 +146,7 @@ describe('reading the card of the Útblinker for Fans', () => {
     const card = await readUitblinkerCard(supporter, now)
 
     expect(card).toMatchObject({
-      action: { label: 'Cijfers geven', type: 'button' },
+      action: { label: 'Cijfers geven' },
       game: 'uitblinker',
       heading: 'Útblinker',
       tag: { tone: 'todo' },
@@ -165,7 +165,7 @@ describe('reading the card of the Útblinker for Fans', () => {
   it('asks nothing of its own for a blocked account, which gets no button', async () => {
     const card = await readUitblinkerCard({ ...supporter, disabledAt: new Date() }, now)
 
-    expect(card?.action.type).toBe('link')
+    expect(card?.action.label).toBe('Naar Útblinker')
     expect(findOwnRatings).not.toHaveBeenCalled()
   })
 

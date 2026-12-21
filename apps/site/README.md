@@ -2157,6 +2157,9 @@ Een bezoeker krijgt eerst de kaart om in te loggen, over de hele breedte, en daa
 Een fan die is ingelogd, krijgt één raster van even hoge statuskaarten (`GameStatusCard` uit het designsysteem), in de volgorde Foarsizzing, Útblinker, Fjouwer, Fankwis en, als halve kaart, Fan ’e tribune (`app/fans/tribune-card.ts`, #2275).
 Elke kaart heeft rechtsboven een Tag met de stand van het spel, en zegt wat je moet doen of wat je deed.
 Alleen Fan ’e tribune heeft geen Tag.
+Onderaan elke kaart staat een balk in de kleur van het spel met een link naar de pagina van het spel (`Card.Strip`, #2314), welke Tag de kaart ook heeft, en ook voor een bezoeker.
+De link is geen knop: een stap die alleen naar een pagina gaat, is een link.
+Fan ’e tribune heeft er twee in de balk, "Schrijf een verhaal" en "Je verhalen".
 Foarsizzing en Fjouwer zeggen er ook de punten van de vorige ronde bij.
 Er staat geen stand op de pagina.
 Vanaf 52 rem staat de pagina in twee gelijke kolommen, zoals Wedstrijden (#1948), en op een telefoon in één kolom, in dezelfde volgorde.
@@ -2166,7 +2169,7 @@ Bij een oneven aantal staat de laatste kaart links en blijft de rechterhelft van
 Elk spel heeft een lezer die zegt wat er op zijn kaart staat: `read-game-cards.ts` en `uitblinker-card.ts`.
 Of de Foarsizzing en Fjouwer open zijn, zegt `readOpenGame` (`src/fans/open-games.ts`), dezelfde regel als op de homepage en Wedstrijden.
 De Tag zegt "Open tot zaterdag 16:45" (met het moment waarop het spel sluit), "Nog te doen", "Klaar", "Gesloten" of "Nog niet open".
-Een geblokkeerd account krijgt geen knop en niets van zichzelf.
+Een geblokkeerd account krijgt alleen de link naar de pagina van het spel en niets van zichzelf.
 Kan een spel niet gelezen worden, dan ontbreekt alleen die kaart (bij een bezoeker alleen de kaart "In cijfers"), en het logboek zegt waarom.
 De pagina komt nooit in een cache.
 

@@ -17,6 +17,19 @@ describe('CardLink', () => {
     expect(link.querySelector('.hf-icon-word')?.textContent).toBe('Spelregels')
   })
 
+  it('puts the arrow to the left in front of the text for a link back', () => {
+    render(
+      <CardLink href="/fans/mijn-account" icon="arrow-left">
+        Nee, terug
+      </CardLink>,
+    )
+    const link = screen.getByRole('link', { name: 'Nee, terug' })
+
+    expect(link.querySelector('.hf-icon-head svg')).not.toBeNull()
+    expect(link.querySelector('.hf-icon-tail')).toBeNull()
+    expect(link.querySelector('svg')?.innerHTML).toBe(drawingOf('arrow-left'))
+  })
+
   it('keeps the arrow with the last word of a long text', () => {
     render(<CardLink href="/wedstrijden">Alle wedstrijden van het seizoen</CardLink>)
 

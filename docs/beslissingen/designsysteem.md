@@ -4354,6 +4354,7 @@
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart "Wat komt er" bestaat niet meer.
   Hij stond er alleen zolang geen spel aan stond.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** sinds 21 december 2026 staat het watermerk rechtsboven en toont alleen een witte kaart het; een kaart op een ander vlak, zoals zand of blauw, en een doorzichtige kaart hebben het niet, in licht en in donker (#2314); zie _Een knop die alleen naar een pagina gaat, is een link in een balk onderaan de kaart_.
 
 ## De code uit de mail is één veld dat als zes vakjes is getekend
 
@@ -4466,6 +4467,7 @@
 - **Later:** zie _Elke link naar een andere site toont het pictogram voor een externe link_ in `redactie.md`: voor een kaartlink leidt `CardLink` het pictogram wel af uit het adres.
 - **Later:** sinds 30 november 2026 krijgt een pad op onze site dat op `/zoeken` eindigt het vergrootglas `search` in plaats van `arrow-right` (#1763); zie _Een zoeklink onder een kaart heet "Alle … wedstrijden …" en staat onderaan_ in `site.md`.
 - **Later:** sinds 30 november 2026 is het vergrootglas gespiegeld, met de steel linksonder en de lens rechtsboven, op verzoek van de projecteigenaar (#1805).
+- **Later:** sinds 21 december 2026 is de balk (`Card.Strip`) de vorm voor een link die een stap vraagt, onderaan een kaart (#2314); `CardLink` blijft de link zelf en krijgt `icon="arrow-left"` voor een link terug, die dan voor de tekst staat; zie _Een knop die alleen naar een pagina gaat, is een link in een balk onderaan de kaart_.
 
 ## PickList voor Fjouwer
 
@@ -4900,6 +4902,7 @@
   Een eigen token houdt het contrast per kleur te controleren.
 - **Alternatieven:** een bestaande spelkleur hergebruiken (dan lijkt Tribune een vijfde spel van dezelfde familie, of de kaart valt weg tegen een ander spel); de kleur alleen in de site zetten (dan controleert geen test het contrast).
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** de actie van `GameStatusCard` is een link in de balk en `appearance` is weg (21 december 2026, #2314); zie _Een knop die alleen naar een pagina gaat, is een link in een balk onderaan de kaart_.
 
 ## Een rij van vier staat breder op het veld
 
@@ -8017,3 +8020,31 @@
 - **Waarom:** het getal is een tijd, dus de klok is de hoofdvorm en de bal de kleine toevoeging.
   Het is gebouwd als `goalInvolvement`, dus de pictogrammen van Speeltijd horen zichtbaar bij elkaar.
 - **Alternatieven:** de bal als hoofdvorm met een kleine klok (de bal lijkt dan op Doelpunten); een klok boven een streep boven een bal (op 16 pixels onleesbaar); een klok en een bal met een schuine streep (lijkt op een procentteken); `minutes` hergebruiken (`tableColumns` kent één pictogram per kolom).
+
+## Een knop die alleen naar een pagina gaat, is een link in een balk onderaan de kaart
+
+- **Datum:** 21 december 2026
+- **Besluit:** een stap die alleen naar een andere pagina gaat, is een link in een balk onderaan de kaart, `Card.Strip` (#2314).
+  Een link ziet er nooit uit als een knop, en `Button` krijgt geen `href` (#1992).
+  - **De balk:** een volle balk onderaan de kaart, tot aan de randen, met de tint 50 van de kleur als vulling en een lijn van 1 pixel erboven in tint 200.
+    Hij is ongeveer 44 pixels hoog: 10 pixels boven en onder een link van 24 pixels.
+    Alleen de tekst is de link, niet de balk, in gewoon gewicht en onderstreept, met de pijl direct achter de tekst.
+    Twee links staan naast elkaar met 40 pixels ertussen; past de tweede niet, dan staat hij eronder met 6 pixels ertussen.
+  - **De plek:** de balk is het laatste kind van de kaart.
+    De kaart wordt een kolom waarin het deel boven de balk de ruimte neemt, dus de balk staat onderaan als de kaarten van een rij niet even hoog zijn, zonder marge.
+    De kaart heeft geen opvulling onder de balk.
+  - **De kleur:** `tone` is `game` (de standaard: de kleur van het spel van de kaart, en blauw buiten een spel), `blue` of `red`.
+    De rode balk is voor een link die iets weghaalt.
+    In donker volgen de tinten de donkere tokens van elk spel: vulling tint 800, lijn tint 700, tekst tint 200.
+    De tokens heten `--hf-colour-strip-background-*`, `--hf-colour-strip-line-*` en `--hf-colour-strip-text-*`, met licht en donker naast elkaar, voor de vijf spellen, `blue` en `red`.
+  - **Contrast:** de tekst haalt 4,5:1 op de vulling en de focusring 3:1, voor elke balk, in licht en in donker (`card-strip-css.test.ts`).
+  - **Geforceerde kleuren en papier:** de onderstreping en de pijl blijven, de lijn boven de balk blijft een zichtbare lijn en de links hebben de kleur van links van het systeem; op papier heeft de balk geen vulling maar wel zijn lijn.
+  - **`CardLink`** kiest zijn pictogram zelf en krijgt `icon="arrow-left"` voor een link terug, die zoals bij `Link` voor de tekst staat.
+  - **`GameStatusCard`:** `action` heeft alleen `href` en `label`; het type `button`, het formulier met de GET-knop en `appearance` zijn weg.
+    `more` is de tweede link in dezelfde balk.
+    Elke kaart van een spel op Fans heeft de balk, welke tag hij ook heeft en ook voor een bezoeker zonder login.
+  - **Het watermerk** staat rechtsboven, want de balk zou het dekken, en alleen een witte kaart heeft het nog.
+- **Waarom:** een link en een knop zeggen iets anders, voor een schermlezer en voor het toetsenbord, en #1992 houdt ze uit elkaar.
+  Een balk onderaan de kaart geeft de link toch een vaste plek en een duidelijke omgeving, en de onderstreping en de pijl maken hem herkenbaar.
+  De link is 24 pixels hoog, het minimum van WCAG 2.5.8; een hogere link is de eerste verbetering als een tik naast de tekst mist.
+- **Alternatieven:** een `ButtonLink` of een `Button` met `href` (een link die eruitziet als een knop); een link over de hele kaart (twee links in één kaart sluiten dat uit); de GET-knop houden.

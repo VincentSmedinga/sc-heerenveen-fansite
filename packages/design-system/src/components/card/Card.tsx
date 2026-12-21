@@ -2,6 +2,7 @@ import { Children, type ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
 import { CardShare, type CardShareProps } from './CardShare'
+import { CardStrip } from './CardStrip'
 
 /** The elements a Card can be. */
 export const cardElements = ['section', 'div', 'article', 'aside'] as const
@@ -31,11 +32,13 @@ export type CardProps = ComponentPropsWithoutRef<'section'> & {
   as?: CardElement
   /**
    * The game this card belongs to. The card then carries a large, very light drawing of
-   * that game in its bottom right corner, cut off by the edges: a crystal ball for `prognose`,
+   * that game in its top right corner, cut off by the edges: a crystal ball for `prognose`,
    * a star for `uitblinker`, a tactics board for `fjouwer`, a list of checkboxes for
    * `fantest` and a stepped terrace with three heads for `tribune`.
    * The drawing and the headings have the colour of the game.
-   * The drawing is only decoration and sits under the content.
+   * The drawing is only decoration and sits under the content. Only a card on the white
+   * surface has it; on another surface the card keeps the colour of its headings and of its
+   * strip, but shows no drawing.
    * A game card is on the white surface; a page gives it another surface only to make one card
    * stand out among the others of its game.
    * A card that doesn't belong to a game leaves it out and is as it was.
@@ -69,7 +72,7 @@ export type CardSurface = (typeof cardSurfaces)[number]
  * outside: in a column of the page every card is a cell of its own, and the Page.Body sets the
  * space between the cells. card.css gives it its look.
  */
-export const Card = ({
+const CardRoot = ({
   as: Element = 'section',
   children,
   className,
@@ -102,3 +105,5 @@ export const Card = ({
     </Element>
   )
 }
+
+export const Card = Object.assign(CardRoot, { Strip: CardStrip })

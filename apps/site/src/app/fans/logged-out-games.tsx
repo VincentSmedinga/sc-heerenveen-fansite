@@ -20,25 +20,25 @@ import type { GameCardData } from './game-card-data'
 /** What a game says to a visitor, and the way to its page. */
 export const invitations = [
   {
-    action: { href: predictionPath, label: 'Naar Foarsizzing', type: 'link' },
+    action: { href: predictionPath, label: 'Naar Foarsizzing' },
     game: 'prognose',
     heading: 'Foarsizzing',
     invitation: 'Voorspel de rust- en eindstand van de volgende wedstrijd.',
   },
   {
-    action: { href: ratingPath, label: 'Naar Útblinker', type: 'link' },
+    action: { href: ratingPath, label: 'Naar Útblinker' },
     game: 'uitblinker',
     heading: 'Útblinker',
     invitation: 'Geef de spelers van de laatste wedstrijd een cijfer.',
   },
   {
-    action: { href: fjouwerPath, label: 'Naar Fjouwer', type: 'link' },
+    action: { href: fjouwerPath, label: 'Naar Fjouwer' },
     game: 'fjouwer',
     heading: 'Fjouwer',
     invitation: 'Kies de vier spelers die voor jou punten halen.',
   },
   {
-    action: { href: fantestPath, label: 'Naar Fankwis', type: 'link' },
+    action: { href: fantestPath, label: 'Naar Fankwis' },
     game: 'fantest',
     heading: 'Fankwis',
     invitation: 'Beantwoord elke maand tien vragen over sc Heerenveen.',
