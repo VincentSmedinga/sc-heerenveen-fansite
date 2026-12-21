@@ -18,6 +18,11 @@ export type ScoreGridProps = {
   error?: string | undefined
   /** What is wrong with a field. It shows above the grid in text, and the field is invalid. */
   errors?: ScoreGridValues
+  /**
+   * Hides the legend from the eye and keeps it for a screen reader, for a grid in a card whose
+   * heading already says what the grid is for.
+   */
+  hideLegend?: boolean
   /** The name of the home club, the head of the left column. The home club comes first. */
   homeName: string
   /**
@@ -66,6 +71,7 @@ export const ScoreGrid = ({
   defaultValues,
   error,
   errors = {},
+  hideLegend = false,
   homeName,
   ids = {},
   legend,
@@ -85,7 +91,7 @@ export const ScoreGrid = ({
 
   return (
     <fieldset aria-describedby={error ? gridErrorId : undefined} className={classNames('hf-score-grid', className)}>
-      <legend className="hf-score-grid-legend">{legend}</legend>
+      <legend className={classNames('hf-score-grid-legend', hideLegend && 'hf-visually-hidden')}>{legend}</legend>
       {hasText ? (
         <div className="hf-score-grid-errors">
           {error ? (

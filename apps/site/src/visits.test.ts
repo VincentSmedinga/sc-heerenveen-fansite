@@ -421,6 +421,7 @@ describe('visitOf', () => {
       '/fans/mijn-account/opheffen/zeker',
       '/fans/mijn-account/schermnaam',
       '/fans/prognose',
+      '/fans/prognose/je-voorspellingen',
       '/fans/prognose/stand',
       '/fans/tribune/spelers/[speler]',
       '/fans/tribune/wedstrijden/[seizoen]/[wedstrijd]',

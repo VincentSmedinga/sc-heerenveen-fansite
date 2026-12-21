@@ -33,21 +33,25 @@ describe('the card of the match to predict', () => {
   it('has the heading, the Tag with the deadline and the match', () => {
     const html = open()
 
-    expect(html).toMatch(/<h2[^>]*>Volgende wedstrijd<span class="hf-visually-hidden">: FC Twente<\/span><\/h2>/)
+    expect(html).toMatch(
+      /<h2[^>]*>Voorspel de volgende wedstrijd<span class="hf-visually-hidden">: FC Twente<\/span><\/h2>/,
+    )
     expect(html).toMatch(/hf-tag-open[^>]*>Open tot zaterdag 16:45</)
     expect(html).toContain('sc Heerenveen')
     expect(html).toContain('FC Twente')
     expect(html).toContain('hf-card-game-prognose')
   })
 
-  it('has the form with the grid, in the order home and away, the note and the button', () => {
+  it('has the form with the grid, in the order home and away, and the button', () => {
     const html = open()
 
-    expect(html).toContain('Jouw voorspelling')
+    // The legend is for a screen reader only: the heading says what the grid is for.
+    expect(html).toMatch(/<legend class="[^"]*hf-visually-hidden[^"]*">Jouw voorspelling<\/legend>/)
     expect(html.indexOf('sc Heerenveen')).toBeLessThan(html.lastIndexOf('FC Twente'))
     expect(html).toContain('Ruststand')
     expect(html).toContain('Eindstand')
-    expect(html).toContain('Na 90 minuten plus blessuretijd, ook in de beker.')
+    expect(html).not.toContain('Na 90 minuten')
+    expect(html).not.toContain('Alle <span class="hf-icon-word">spelregel')
     expect(html).toMatch(
       /<button[^>]*>Voorspelling opslaan<span class="hf-visually-hidden">, FC Twente<\/span><\/button>/,
     )
@@ -67,10 +71,10 @@ describe('the card of the match to predict', () => {
     expect(html.indexOf('FC Twente')).toBeLessThan(html.lastIndexOf('sc Heerenveen'))
   })
 
-  it('gives a visitor the line about the points and the form to log in, and no grid', () => {
+  it('gives a visitor the form to log in, and no grid', () => {
     const html = open({ loggedIn: false })
 
-    expect(html).toContain('Hoogstens 30 punten per wedstrijd.')
+    expect(html).not.toContain('Hoogstens 30 punten')
     expect(html).toContain('<hr class="hf-screen-only"/>')
     expect(html).not.toContain('>Inloggen<')
     expect(html).toContain('Log in om te voorspellen.')
@@ -88,23 +92,21 @@ describe('the card of the match to predict', () => {
     expect(html).not.toContain('hf-tag-open')
   })
 
-  it('calls a card after the first "Daarna" with the opponent, its form behind the button Voorspellen', () => {
+  it('asks for the match after that on the cards after the first, each with its form open', () => {
     const html = open({ first: false })
 
-    expect(html).toMatch(/<h2[^>]*id="kop"[^>]*>Daarna: FC Twente<\/h2>/)
-    expect(html).toMatch(/<details[^>]*><summary[^>]*>[^]*Voorspellen[^]*<\/summary>[^]*Ruststand/)
-    // The button names the match for a screen reader, as there are more on the page.
-    expect(html).toMatch(/<summary[^>]*>Voorspellen<span class="hf-visually-hidden">, FC Twente<\/span>/)
+    expect(html).toMatch(
+      /<h2[^>]*id="kop"[^>]*>Voorspel ook de wedstrijd daarna<span class="hf-visually-hidden">: FC Twente<\/span><\/h2>/,
+    )
+    expect(html).not.toContain('<details')
+    expect(html).toContain('Ruststand')
   })
 
-  it('puts the way in behind the button Voorspellen for a visitor, with ids of its own', () => {
+  it('gives each way in for a visitor ids of its own', () => {
     const html = open({ first: false, loggedIn: false })
 
-    expect(html).toMatch(/<details[^>]*><summary[^>]*>[^]*Voorspellen[^]*<\/summary>[^]*Log in om te voorspellen/)
-    expect(html).toMatch(/<summary[^>]*>Voorspellen<span class="hf-visually-hidden">, FC Twente<\/span>/)
-    expect(html).toContain('Hoogstens 30 punten per wedstrijd.')
-    expect(html).not.toMatch(/<details[^>]* open/)
-    // The page has a way in for each match, so the field and its label have ids of the card.
+    expect(html).not.toContain('<details')
+    expect(html).toContain('Log in om te voorspellen')
     expect(html).toContain('id="kop-e-mail"')
     expect(html).toContain('for="kop-e-mail"')
     expect(html).toContain('name="e-mail"')

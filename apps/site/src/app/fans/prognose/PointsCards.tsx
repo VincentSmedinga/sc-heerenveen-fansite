@@ -1,31 +1,24 @@
+import type { ReactNode } from 'react'
+
 import {
   Card,
-  CardLink,
   DataTable,
   Heading,
-  type KeyFigure,
-  KeyFigures,
-  PredictionList,
+  OutcomeKey,
+  type PredictionOutcomeBlock,
+  PredictionOutcomes,
   Text,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { pointsPerPart } from '@fansite/shared/prediction-points'
 
+import type { CrowdFigures } from '#src/fans/prediction-results'
+
 import { predictionRulesPath } from '#src/fans-paths'
-import { RulesCard as GameRulesCard, MatchLine } from '#src/fans/GameCards'
-import { clubsOf, predictionPath } from '#src/fans/prediction'
-import { type CrowdFigures, type ScoredPrediction, totalsOf } from '#src/fans/prediction-results'
-import { guessText, listItemOf, playedScore, reasonText, scoreText } from '#src/fans/prediction-words'
-import { RulesLink } from '#src/fans/RulesLink'
+import { RulesCard as GameRulesCard } from '#src/fans/GameCards'
 
-// The cards of the points of the game Prognose (issue 1449): what a fan predicted, the
-// points of a match, how everybody did, and the scoring itself.
-
-/** How many matches the list "Jouw voorspellingen" shows before the link to all of them. */
-export const shownPredictions = 5
-
-/** The address of the page with the whole list. */
-export const allPredictionsAddress = `${predictionPath}?alle=ja#jouw-voorspellingen`
+// The cards of the points of the game Prognose (issue 1449): how everybody did, the scoring
+// itself, and on the page "Je voorspellingen" (#2272) what a fan predicted and how to read it.
 
 const plural = (count: number, one: string, many: string) =>
   count === 1 ? `1 ${one}` : `${formatNumber(count)} ${many}`
@@ -44,84 +37,6 @@ export function CrowdText({ figures }: { figures: CrowdFigures }) {
       {`${plural(figures.outcome, 'fan had', 'fans hadden')} de uitslag goed. `}
       {`Gemiddeld ${figures.average.toFixed(1).replace('.', ',')} punten, van ${plural(figures.count, 'voorspelling', 'voorspellingen')}.`}
     </Text>
-  )
-}
-
-/**
- * The card of a match that has a result, with the points of the fan: the match with its
- * score, the points, and the table "Hoe je punten tellen" with a line under each row that says
- * why. A match that is still being played shows only the half-time row, if it has points, with
- * the line that the points of the final score come after the match. The page does not pass such
- * a match yet: the database holds a half-time score only with the result (#1445), so that
- * branch waits for the rule to change.
- */
-export function PointsCard({
-  item,
-  now,
-  places,
-}: {
-  item: ScoredPrediction
-  now: Date
-  /** Your place at this match and in the ranking of its season, as key figures. */
-  places?: readonly KeyFigure[]
-}) {
-  const { match, points, result } = item
-  const clubs = clubsOf(match)
-  const played = match.state === 'played'
-  const score = playedScore(match)
-  const rows = [
-    ...(points.halfTime === undefined || result.halfTime === undefined
-      ? []
-      : [
-          {
-            cells: [scoreText(item.guess.halfTime), scoreText(result.halfTime), points.halfTime.points],
-            header: 'Rust',
-            secondary: reasonText(points.halfTime, 'halfTime', clubs),
-          },
-        ]),
-    ...(points.fullTime === undefined || result.fullTime === undefined
-      ? []
-      : [
-          {
-            cells: [scoreText(item.guess.fullTime), scoreText(result.fullTime), points.fullTime.points],
-            header: 'Eind',
-            secondary: reasonText(points.fullTime, 'fullTime', clubs),
-          },
-        ]),
-  ]
-
-  return (
-    <Card aria-labelledby={`punten-${match.id}`} game="prognose">
-      <Heading id={`punten-${match.id}`} level={2}>
-        Je punten bij deze wedstrijd
-      </Heading>
-      {score === undefined ? (
-        <Text>
-          {clubs.home} – {clubs.away}
-        </Text>
-      ) : (
-        <MatchLine match={match} now={now} played />
-      )}
-      <Text>{guessText(item)}</Text>
-      {played ? (
-        <KeyFigures
-          figures={[
-            { figure: formatNumber(points.total), label: 'punten', note: 'voor deze wedstrijd' },
-            ...(places ?? []),
-          ]}
-        />
-      ) : null}
-      {rows.length === 0 ? null : (
-        <DataTable
-          caption="Hoe je punten tellen"
-          columns={['Onderdeel', 'Jij', 'Uitslag', 'Punten']}
-          rows={[...rows, ...(played ? [{ cells: ['', '', points.total], header: 'Totaal', total: true }] : [])]}
-          sortable={false}
-        />
-      )}
-      {played ? null : <Text>De punten voor de eindstand komen na de wedstrijd.</Text>}
-      <RulesLink />
-    </Card>
   )
 }
 
@@ -162,58 +77,43 @@ export function ScoringTable({ caption }: { caption: string }) {
   )
 }
 
-/**
- * The card "Jouw voorspellingen": a row for each match, the newest first, with the points in
- * its head and the number of predictions small behind them. It shows the last five, and `all`
- * shows every one. A fan without predictions gets one line instead of the list. The words
- * "Jouw voorspellingen" stay in the head for a screen reader, and name the card and the list.
- */
-export function YourPredictionsCard({
-  all,
-  items,
-  now,
-}: {
-  all: boolean
-  items: readonly ScoredPrediction[]
-  now: Date
-}) {
-  const { count, points } = totalsOf(items)
-  const shown = all ? items : items.slice(0, shownPredictions)
+/** What each outcome of a prediction means, for the card "Zo lees je het". */
+const explanations = {
+  exact: 'de score klopt',
+  goals: 'de goals van één club kloppen',
+  none: 'geen punten',
+  outcome: 'winst, gelijk of verlies klopt',
+} as const
 
+/**
+ * The card "Je voorspellingen": a block for each match with a result, the newest first, each
+ * with Rust and Eind as two lines. `blocks` are the matches that are shown; a fan without any
+ * gets one line instead. The link `more` goes to the other seasons, or back to this one.
+ */
+export function PredictionsCard({ blocks, more }: { blocks: readonly PredictionOutcomeBlock[]; more?: ReactNode }) {
   return (
-    <Card aria-labelledby="jouw-voorspellingen-kop" game="prognose" id="jouw-voorspellingen">
-      <Heading id="jouw-voorspellingen-kop" level={2}>
-        {items.length === 0 ? (
-          'Jouw voorspellingen'
-        ) : (
-          <>
-            <Text as="span" className="hf-visually-hidden">
-              Jouw voorspellingen:{' '}
-            </Text>
-            {plural(points, 'punt', 'punten')}
-            <Text as="span" className="hf-visually-hidden">
-              ,
-            </Text>{' '}
-            <Text appearance="meta" as="span">
-              {plural(count, 'voorspelling', 'voorspellingen')}
-            </Text>
-          </>
-        )}
+    <Card aria-labelledby="je-voorspellingen-kop" game="prognose">
+      <Heading id="je-voorspellingen-kop" level={2}>
+        Je voorspellingen
       </Heading>
-      {items.length === 0 ? (
-        <Text>Nog niets. Doe mee aan de Prognose.</Text>
+      {blocks.length === 0 ? (
+        <Text>Nog geen voorspelling met een uitslag.</Text>
       ) : (
-        <>
-          <PredictionList
-            aria-labelledby="jouw-voorspellingen-kop"
-            items={shown.map((item) => listItemOf(item, now))}
-          />
-          {items.length > shown.length ? (
-            <CardLink href={allPredictionsAddress}>{`Alle ${formatNumber(count)} voorspellingen`}</CardLink>
-          ) : null}
-          <RulesLink />
-        </>
+        <PredictionOutcomes aria-labelledby="je-voorspellingen-kop" items={blocks} />
       )}
+      {more}
+    </Card>
+  )
+}
+
+/** The card "Zo lees je het": the four outcomes of a prediction, each with a mark and word. */
+export function ReadingCard() {
+  return (
+    <Card aria-labelledby="zo-lees-je-het-kop" surface="soft">
+      <Heading id="zo-lees-je-het-kop" level={2}>
+        Zo lees je het
+      </Heading>
+      <OutcomeKey explanations={explanations} />
     </Card>
   )
 }

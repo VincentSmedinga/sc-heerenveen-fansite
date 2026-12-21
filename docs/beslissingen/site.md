@@ -7681,6 +7681,7 @@
   Na drie mislukte berichten achter elkaar stopt de run met versturen, zodat een mailserver die niet antwoordt de import niet ophoudt; de volgende run probeert het opnieuw.
 - **Alternatieven:** de rij pas na het versturen maken (een crash daartussen stuurt het bericht dubbel); alleen een tijdvenster zonder bewaren (een herstart stuurt dan dubbel).
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de Prognose kan niet meer uit staan; de stap haalt de oude rijen weg zoals hier.
+- **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de regel "Een herinnering per e-mail" met de link "Instellen" onder de bevestiging is vervallen. De schakelaar staat alleen op Mijn account.
 
 ## De punten van de Prognose zijn die van de oude Fansite en worden bij het lezen berekend
 
@@ -7761,6 +7762,7 @@
 - **Later:** sinds _De ranglijst van de Prognose is er per seizoen en per wedstrijd_ (21 november 2026) staan de plekken in de kaart "Je punten" en staat de kaart "Stand" in de smalle kolom.
 - **Later:** zie _De gespeelde eindstand staat altijd als gemarkeerde rij in de lijst van de Prognose_ (4 december 2026): na de wedstrijd valt de gespeelde eindstand niet meer onder "anders", maar staat hij in een eigen rij, ook bij minder dan drie voorspellingen.
 - **Later:** zie _Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling_ (21 december 2026, #2269): de kaart "Punten" heet nu "Spelregels", en "Zo deed iedereen het" is de kaart "Vorige ronde" in de zijkolom.
+- **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de kaarten "Jouw voorspellingen" en "Je punten" op `/fans/prognose` vervallen. De voorspellingen staan op `/fans/prognose/je-voorspellingen`, en de punten van één wedstrijd staan daar per onderdeel, met een van vier uitkomsten.
 
 ## De ranglijst van de Prognose is er per seizoen en per wedstrijd
 
@@ -8285,6 +8287,7 @@
   Een fan zonder voorspellingen ziet de kop "Jouw voorspellingen" met de regel "Nog niets. Doe mee aan de Prognose.".
 - **Waarom:** het totaal is het getal waar het om gaat, en een kaart zonder naam is voor een schermlezer niet te vinden.
 - **Alternatieven:** een losse `aria-label` op de kaart (de kop leest dan als een los getal in de lijst met koppen); de regel onder de kop houden.
+- **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de kaart "Jouw voorspellingen" bestaat niet meer; de pagina "Je voorspellingen" heeft een kop zonder totaal, en het totaal staat in de kaart "Je punten".
 
 ## De punten van Fjouwer worden bij het lezen berekend uit het verslag, en een minuut bewaard in het geheugen
 
@@ -10288,6 +10291,33 @@
   De Prognose geeft elk formulier de ids van zijn kaart, zoals `wedstrijd-12-e-mail`; de andere pagina's houden `e-mail`, `fouten` en `mislukt`.
 - **Waarom:** een bezoeker ziet op de Prognose een weg in bij elke open wedstrijd, en met dezelfde ids zou elk label naar het eerste veld wijzen.
 - **Alternatieven:** alleen de eerste kaart een weg in geven (het issue vraagt hem bij elke kaart); `useId` van React (ids zonder betekenis in de links van de lijst met fouten).
+- **Later:** zie _De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina_ (21 december 2026, #2272): de drie wedstrijden zijn drie volle kaarten zonder uitklapper, de kaarten na de eerste heten "Voorspel ook de wedstrijd daarna", en een bezoeker ziet alleen de eerste.
+
+## De Prognose toont drie volle kaarten, en je voorspellingen staan op een eigen pagina
+
+- **Datum:** 21 december 2026
+- **Besluit:** `/fans/prognose` toont de drie wedstrijden die je kunt voorspellen als drie volle kaarten onder elkaar, zonder uitklappers (#2272).
+  De eerste heet "Voorspel de volgende wedstrijd", de volgende "Voorspel ook de wedstrijd daarna", elk met de tegenstander voor een schermlezer.
+  Een bezoeker ziet alleen de eerste wedstrijd, met het inlogformulier in de kaart.
+  De regel "Jouw voorspelling" boven de velden is er nog voor een schermlezer en niet meer te zien, en de tekst "Na 90 minuten plus blessuretijd" met de link naar de spelregels staat niet meer onder het formulier: ze staan in de kaart "Spelregels".
+- **Besluit:** de kaarten "Jouw voorspellingen" en "Je punten bij deze wedstrijd" vervallen op de spelpagina.
+  `/fans/prognose/je-voorspellingen` komt in de plaats, in de zijkolom bereikbaar met "Al je voorspellingen" in de kaarten "Je punten" en "Vorige ronde".
+  De pagina toont één blok per wedstrijd met een uitslag, de nieuwste eerst, met de dag, de clubs en de punten samen.
+  Rust en Eind zijn twee regels in het blok, elk met wat je voorspelde, de uitslag, de uitkomst en de punten.
+  De pagina toont dit seizoen; "Eerdere seizoenen" laat via `?alle=ja` alle seizoenen zien, en alleen als die er zijn.
+  Een wedstrijd zonder uitslag, een afgelaste en een lopende wedstrijd hebben er geen blok.
+  Zonder inlog stuurt de pagina door naar het inloggen en daarna terug.
+- **Besluit:** een onderdeel heeft een van vier uitkomsten, elk met een teken en een woord: "Alles goed" (de score klopt), "Uitslag goed" (winst, gelijk of verlies klopt, ook als er een getal bij klopt), "Eén getal goed" (de goals van één club kloppen) en "Niets goed".
+  De uitkomst staat op elke regel (Rust en Eind), niet op het blok: het blok heeft alleen het totaal.
+  De kaart die de uitkomsten uitlegt heet "Zo lees je het" en staat in de zijkolom van de nieuwe pagina, tussen "Je punten" en "Spelregels".
+- **Besluit:** de schakelaar voor de herinnering staat alleen op Mijn account.
+  De regel met "Instellen" onder de bevestiging van een opgeslagen voorspelling vervalt.
+- **Waarom:** het vinkje en het kruisje waren dubbelzinnig bij een voorspelling die punten gaf zonder juist te zijn.
+  Een 4–1 bij een 3–0 is iets anders dan een score die precies klopt, en dat zie je nu zonder kleur.
+  De spelpagina heeft alleen nog wat je nodig hebt om te voorspellen.
+- **Alternatieven:** de kaart met je voorspellingen op de spelpagina houden; de uitkomst per blok in plaats van per onderdeel (een 4–1 bij een 3–0 en een 0–0 bij een 1–0 in één blok vragen twee woorden); de vier uitkomsten met alleen kleur (niet te onderscheiden zonder kleur).
+- **Keuze bij het bouwen:** de kaarten na de eerste kregen de kop uit het ontwerp ("Voorspel ook de wedstrijd daarna"), terwijl het issue alleen de kop van de eerste noemt.
+  Een bezoeker ziet alleen de eerste kaart, dus de link "Voorspel ook" op de pagina van een wedstrijd verwijst voor een bezoeker naar een anker dat er niet is; dan opent de pagina bovenaan.
 
 ## De herinnering voor de Prognose gaat per wedstrijd uit
 

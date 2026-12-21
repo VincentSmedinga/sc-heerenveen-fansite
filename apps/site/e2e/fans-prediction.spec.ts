@@ -5,12 +5,12 @@ import { checkPage } from './check-page'
 import { sentMails } from './fake-mail'
 
 // A supporter predicts the half-time and the full-time score of the matches to come (#1447,
-// #1907). The made-up data has a match that began an hour ago (the live report, Testdorp
+// #1907, #2272). The made-up data has a match that began an hour ago (the live report, Testdorp
 // FC), and then three to come: Proefstad SV in three days, SV Proefdorp in five, and Nepstad
-// Rangers without a known kick-off. The page shows the first as closed, and under it a card for
-// each of the three: the form of Proefstad SV in its card, the one of SV Proefdorp behind
-// "Voorspellen", and none for Nepstad Rangers yet. Each test makes an account of its own, so a
-// second run finds no prediction that is there already.
+// Rangers without a known kick-off. The page shows the first as closed, and under it a full
+// card for each of the three: the forms of Proefstad SV and SV Proefdorp, both open, and none
+// for Nepstad Rangers yet. A visitor sees only the card of Proefstad SV. Each test makes an
+// account of its own, so a second run finds no prediction that is there already.
 
 const unique = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`
 
@@ -23,24 +23,20 @@ async function codeTo(address: string, count: number) {
   return /^(\d{6})$/m.exec(mail)?.[1] ?? ''
 }
 
-// The words for a screen reader after "Volgende wedstrijd" and the buttons are in an element of
-// their own, so the browser puts a space before them: "Volgende wedstrijd : Proefstad SV".
+// The words for a screen reader after the heading and the buttons are in an element of their
+// own, so the browser puts a space before them:
+// "Voorspel de volgende wedstrijd : Proefstad SV".
 
-/** The card of the first match to come, with its form in the card. */
-const nextCard = (page: Page) => page.getByRole('region', { name: /^Volgende wedstrijd ?: Proefstad SV$/ })
+/** The card of the first match to come. */
+const nextCard = (page: Page) => page.getByRole('region', { name: /^Voorspel de volgende wedstrijd ?: Proefstad SV$/ })
 
-/** The card of the second match to come, with its form behind the button Voorspellen. */
-const secondCard = (page: Page) => page.getByRole('region', { name: 'Daarna: SV Proefdorp' })
+/** The card of the second match to come, which only a supporter sees. */
+const secondCard = (page: Page) =>
+  page.getByRole('region', { name: /^Voorspel ook de wedstrijd daarna ?: SV Proefdorp$/ })
 
 /** Opens the page with the form of the first match to come. */
 async function openForm(page: Page) {
   await page.goto('/fans/prognose')
-}
-
-/** Opens the form of the second match to come, which stands behind the button Voorspellen. */
-async function openSecondForm(page: Page) {
-  await page.goto('/fans/prognose')
-  await secondCard(page).locator('summary').click()
 }
 
 /** Makes an account with the code from the fake mail server, and stays logged in. */
@@ -92,8 +88,8 @@ test.describe('without JavaScript', () => {
     ).toBeVisible()
     await expect(next.getByRole('button', { name: 'Wijziging opslaan' })).toBeVisible()
 
-    // The second match has a form of its own, behind the button, away from home.
-    await openSecondForm(page)
+    // The second match has a form of its own, away from home.
+    await openForm(page)
 
     const second = secondCard(page)
 
@@ -103,12 +99,12 @@ test.describe('without JavaScript', () => {
     await field(second, 'Eindstand', 'sc Heerenveen').fill('3')
     await second.getByRole('button', { name: 'Voorspelling opslaan' }).click()
 
-    // The page came back with the fold of the second match open and its notice in it.
+    // The page came back with the notice in the card of the second match.
     await expect(second.getByText('Je voorspelling staat. Rust 0–2, eind 1–3.')).toBeVisible()
     await expect(next.getByText('Je voorspelling staat.')).toHaveCount(0)
 
     // Each form keeps what was predicted, also on a new visit.
-    await openSecondForm(page)
+    await openForm(page)
     await expect(field(next, 'Eindstand', 'sc Heerenveen')).toHaveValue('2')
     await expect(field(second, 'Eindstand', 'sc Heerenveen')).toHaveValue('3')
     await field(next, 'Eindstand', 'sc Heerenveen').fill('3')
@@ -117,26 +113,26 @@ test.describe('without JavaScript', () => {
     await expect(next.getByText('Je voorspelling is gewijzigd. Rust 1–0, eind 3–1.')).toBeVisible()
   })
 
-  test('logs in on the page itself: the fold stays open after an error, and the code leads back', async ({ page }) => {
+  test('logs in on the page itself: the error shows in the card, and the code leads back', async ({ page }) => {
     const address = await signUp(page)
 
     await page.context().clearCookies()
-    await openSecondForm(page)
+    await openForm(page)
 
-    const second = secondCard(page)
+    const next = nextCard(page)
 
-    await second.getByRole('button', { name: 'Stuur me een link' }).click()
+    await next.getByRole('button', { name: 'Stuur me een link' }).click()
 
-    // The page came back with the error, and the fold of the second match is open.
+    // The page came back with the error in the card of the first match.
     await expect(page).toHaveURL(/\/fans\/prognose$/)
-    await expect(second.getByRole('region', { name: 'Kijk nog even naar 1 ding' }).getByRole('link')).toHaveText([
+    await expect(next.getByRole('region', { name: 'Kijk nog even naar 1 ding' }).getByRole('link')).toHaveText([
       'Vul je e-mailadres in.',
     ])
     await expect(page.getByRole('region', { name: 'Kijk nog even naar 1 ding' })).toHaveCount(1)
-    await expect(second.getByLabel('E-mailadres')).toBeVisible()
+    await expect(next.getByLabel('E-mailadres')).toBeVisible()
 
-    await second.getByLabel('E-mailadres').fill(address)
-    await second.getByRole('button', { name: 'Stuur me een link' }).click()
+    await next.getByLabel('E-mailadres').fill(address)
+    await next.getByRole('button', { name: 'Stuur me een link' }).click()
     await expect(page).toHaveURL(/\/fans\/inloggen\/verstuurd\?ref=.*terug=%2Ffans%2Fprognose/)
     await page.getByLabel('Code uit de mail').fill(await codeTo(address, 2))
     await page.getByRole('button', { name: 'Doorgaan' }).click()
@@ -171,28 +167,17 @@ test.describe('without JavaScript', () => {
   })
 })
 
-test('shows a visitor a card for each match to come, with the way in', async ({ page }) => {
+test('shows a visitor the first match to come only, with the way in', async ({ page }) => {
   await page.goto('/fans/prognose')
 
-  // The match that began is closed, above the three to come, each with a heading of its own.
-  await expect(page.getByRole('heading', { level: 2, name: /^(Volgende wedstrijd|Daarna)/ })).toHaveText([
+  // The match that began is closed, above the first one to come: a visitor sees no other.
+  await expect(page.getByRole('heading', { level: 2, name: /^(Volgende wedstrijd|Voorspel)/ })).toHaveText([
     'Volgende wedstrijd: Testdorp FC',
-    'Volgende wedstrijd: Proefstad SV',
-    'Daarna: SV Proefdorp',
-    'Daarna: Nepstad Rangers',
+    'Voorspel de volgende wedstrijd: Proefstad SV',
   ])
   await expect(page.getByText('Gesloten')).toBeVisible()
   await expect(nextCard(page).getByText('Log in om te voorspellen.')).toBeVisible()
-
-  // The way in of the second match stands behind its button, which names the match.
-  const button = secondCard(page).locator('summary')
-
-  await expect(button).toHaveAccessibleName(/^Voorspellen ?, SV Proefdorp$/)
-  await button.click()
-  await expect(secondCard(page).getByText('Log in om te voorspellen.')).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Daarna: Nepstad Rangers' })).toContainText(
-    'Zodra de aftrap bekend is, kun je hier voorspellen.',
-  )
+  await expect(page.getByRole('region', { name: /SV Proefdorp|Nepstad Rangers/ })).toHaveCount(0)
   await expect(page.getByRole('textbox', { name: 'Ruststand sc Heerenveen' })).toHaveCount(0)
   await checkPage(page)
 })
@@ -230,10 +215,9 @@ test('predicts two matches with the forms of the page, with the focus on the sum
   await expect(notice).toBeVisible()
   await expect(notice).toBeFocused()
 
-  // The second match, behind its button, with a notice of its own.
+  // The second match, open under the first, with a notice of its own.
   const second = secondCard(page)
 
-  await second.locator('summary').click()
   await field(second, 'Ruststand', 'SV Proefdorp').fill('1')
   await field(second, 'Ruststand', 'sc Heerenveen').fill('1')
   await field(second, 'Eindstand', 'SV Proefdorp').fill('1')
