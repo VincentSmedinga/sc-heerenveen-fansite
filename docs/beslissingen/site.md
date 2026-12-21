@@ -8604,6 +8604,7 @@
     Een maand heeft alleen het getal: geen "van 10", geen "Toen gemiddeld" en geen merkteken voor de regel.
     Een maand met te weinig deelnemers heeft een streepje, dat een schermlezer als "geen gemiddelde" zegt.
     De zin "Vragen uit het archief van de Fansite, gemaakt door de toenmalige redactie" staat daar niet meer; op de pagina van een maand blijft hij.
+    De erkenning van de toenmalige redactie blijft boven de kaarten staan, met de jaren 2001 tot en met 2005, vóór de zin over het teken Ø.
   - Op de kaart "Vorige ronde" van de Fantest staat de eigen score in een pil ("7 van 10").
 - **Waarom:** de tabellen en lijsten van deze twee spellen weken af van de rest van de site: breder dan hun inhoud, een tweede keer dezelfde uitleg, en een tekst voor elke maand die steeds hetzelfde zei.
   Het pictogram en de uitlegzin houden de kaarten kort, ook op een telefoon.
@@ -8635,7 +8636,7 @@
   De uitslag eerst laten zien maakt het lezen vanzelfsprekend; spelen is een keuze.
 - **Alternatieven:** de maand openen als formulier, zoals het archief (dan zijn de antwoorden pas na het spelen te lezen); de uitslag van de laatste maand met alle vragen op `/fans/fantest` zelf (een heel lange pagina); de bewaarde score optellen (dan wijkt de uitslag af van de ranglijst).
 - **Let op:** het gemiddelde en de percentages verschuiven als de redactie later "alles goed" zet.
-- **Later:** zie _Uitblinker en Fantest tonen hun tabellen en lijsten zoals de rest van de site_ (21 december 2026, #2273): de lijst heet ook met een maand van de redactie "Fantest van toen", en de erkenning boven de lijst is vervallen.
+- **Later:** zie _Uitblinker en Fantest tonen hun tabellen en lijsten zoals de rest van de site_ (21 december 2026, #2273): de lijst heet ook met een maand van de redactie "Fantest van toen", niet "Eerdere maanden".
 
 ## Elk open spel heeft een kleine kaart op de voorpagina, onder het forum
 

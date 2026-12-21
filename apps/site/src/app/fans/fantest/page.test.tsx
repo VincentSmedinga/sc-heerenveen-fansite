@@ -169,7 +169,9 @@ describe('the archive of the Fantest', () => {
 
     expect(html.match(/<h1/g)).toHaveLength(1)
     expect(html).toMatch(/<h2[^>]*>Fantest van toen<\/h2>/)
-    expect(html).toContain('Archief van de Fansite, 2001 tot 2005.')
+    expect(html).toContain(
+      'De vragen van 2001 tot en met 2005 komen uit het archief van de Fansite, gemaakt door de toenmalige redactie.',
+    )
     expect(html).toMatch(/Het teken <svg[^>]*aria-hidden="true"[\s\S]*?<\/svg> is de gemiddelde score\./)
   })
 
@@ -188,6 +190,10 @@ describe('the archive of the Fantest', () => {
     expect(html.indexOf('>december<')).toBeLessThan(html.indexOf('>mei<'))
     expect(html.indexOf('>mei<')).toBeLessThan(html.indexOf('>januari<'))
     expect(html).toContain('href="/fans/fantest/2003-05"')
+    // A link names its year too for a screen reader, though a card heading holds the year.
+    expect(html).toMatch(
+      /<a [^>]*href="\/fans\/fantest\/2003-05"[^>]*>mei<span class="[^"]*hf-visually-hidden[^"]*"> 2003<\/span><\/a>/,
+    )
     expect(html).toContain('href="/fans/fantest/2002-12"')
   })
 

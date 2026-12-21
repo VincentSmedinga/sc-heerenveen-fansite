@@ -143,8 +143,8 @@ test('also rates the head coach of the match, who is the last group and a row af
 
     const rows = page.getByRole('table', { name: 'Jouw cijfers' }).getByRole('row')
 
-    // Only a screen reader gets the word, after the name.
-    await expect(rows.last()).toContainText(`${ratingCoach}trainer`)
+    // Only a screen reader gets the word, after the name: "Naam, trainer".
+    await expect(rows.last()).toContainText(`${ratingCoach}, trainer`)
     await expect(rows.last()).toContainText('5½')
     await checkPage(page)
   } finally {

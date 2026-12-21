@@ -6,6 +6,7 @@ import { Fragment } from 'react'
 
 import { getDatabase } from '#src/database'
 import {
+  archiveYearsCredit,
   averageText,
   capital,
   fantestPath,
@@ -121,10 +122,7 @@ export default async function FantestPage({
       <Page.Cell area="archive">
         <Heading level={2}>Fantest van toen</Heading>
         <Text appearance="meta">
-          {latest === undefined
-            ? 'Archief van de Fansite, 2001 tot 2005.'
-            : 'Eerdere Fantesten, uit 2001 tot 2005 en van nu.'}{' '}
-          Het teken <MatchIcon name="average" /> is de gemiddelde score.
+          {archiveYearsCredit} Het teken <MatchIcon name="average" /> is de gemiddelde score.
         </Text>
         <YearCards
           figure={tableColumns.average}
@@ -133,6 +131,13 @@ export default async function FantestPage({
           years={byYear(archive).map(({ months, year: archiveYear }) => ({
             rows: months.map((item) => ({
               cells: [averageCell(figures.get(item.id), item)],
+              // The card heading holds the year, but a link read out of its card needs it too.
+              display: (
+                <>
+                  {monthName(item.month)}
+                  <Text as="span" className="hf-visually-hidden">{` ${item.year}`}</Text>
+                </>
+              ),
               header: monthName(item.month),
               href: monthPath(item.year, item.month),
             })),
