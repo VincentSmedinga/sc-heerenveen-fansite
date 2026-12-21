@@ -1,0 +1,72 @@
+import type { ReactNode } from 'react'
+
+import { Heading, Page, Text } from '@fansite/design-system'
+
+import { pageAreas } from '#src/page-areas'
+
+// The skeleton that the four games of Fans share (#2269): a heading with an intro, a wide
+// column with the game itself, and beside it a column of cards in a fixed order. On a phone the
+// column beside comes under the wide one, in the same order.
+
+/**
+ * The areas of the page of a game: `main` are the cells of the wide column, from top to bottom,
+ * and the column beside it is the cell `side`.
+ */
+export const gameAreas = (main: readonly string[]): ReturnType<typeof pageAreas> => pageAreas({ after: ['side'], main })
+
+/**
+ * The cards beside the game, in the order that holds for every game. Each game gives the card
+ * for each place, or nothing where it has none:
+ *
+ * - without a login: `statistics` ("In cijfers"), then `rules`;
+ * - with a login: `points` ("Je punten"), `lastRound` ("Vorige ronde"), `standing` ("Stand"),
+ *   `more` for a card that only one game has, then `rules`.
+ *
+ * A card that belongs to the other state is never shown, whatever the page passes, so the order
+ * and the cards cannot drift between the games.
+ */
+export type GameSideCards = {
+  lastRound?: ReactNode
+  /** A card of one game that stands before the rules, such as the Uitblinkers of Uitblinker. */
+  more?: ReactNode
+  points?: ReactNode
+  rules: ReactNode
+  standing?: ReactNode
+  statistics?: ReactNode
+}
+
+/** The heading and the intro of a game, in the cell `head`. */
+export function GameHead({ intro, title }: { intro: ReactNode; title: string }) {
+  return (
+    <Page.Cell area="head">
+      <Heading level={1}>{title}</Heading>
+      <Text appearance="intro">{intro}</Text>
+    </Page.Cell>
+  )
+}
+
+export function GameSide({
+  cards,
+  label = 'De cijfers, je punten en de spelregels',
+  loggedIn,
+}: {
+  cards: GameSideCards
+  label?: string
+  loggedIn: boolean
+}) {
+  return (
+    <Page.Section area="side" aria-label={label}>
+      {loggedIn ? (
+        <>
+          {cards.points}
+          {cards.lastRound}
+          {cards.standing}
+          {cards.more}
+        </>
+      ) : (
+        cards.statistics
+      )}
+      {cards.rules}
+    </Page.Section>
+  )
+}

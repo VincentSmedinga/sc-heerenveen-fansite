@@ -1,6 +1,6 @@
 import { tableColumns, tableLegend } from '@fansite/design-system'
 
-import { StandCard as GameStandCard, StandTable as GameStandTable, rankingRows } from '#src/fans/GameCards'
+import { StandCard as GameStandCard, StandTable as GameStandTable, rankingRows, roundText } from '#src/fans/GameCards'
 import { type Ranking, rowOf, shownRows, topRows } from '#src/fans/prediction-ranking'
 import { RulesLink } from '#src/fans/RulesLink'
 
@@ -22,23 +22,31 @@ export const standLegend = (
 export const decimalText = (value: number) => value.toFixed(1).replace('.', ',')
 
 /**
- * The card "Stand" in the narrow column of the page of the game: the top five of the
- * season with their points, the row of the supporter marked, and the link to the whole ranking.
+ * The card "Stand" in the narrow column of the page of the game: the top five of the season
+ * with the points of the last round and the total, the row of the supporter marked, and the
+ * link to the whole ranking. `round` are the points of each supporter at the last match.
  */
 export function StandCard({
   ranking,
+  round,
   season,
   supporterId,
 }: {
   ranking: Ranking
+  round: ReadonlyMap<number, number>
   season: string
   supporterId: number | undefined
 }) {
   return (
     <GameStandCard
-      game="prognose"
       href={standPath}
-      rows={visibleRows(ranking, supporterId, topRows, false)}
+      rows={rankingRows({
+        figures: (row) => [roundText(round.get(row.supporterId)), row.total],
+        limit: topRows,
+        own: rowOf(ranking, supporterId),
+        rows: ranking.rows,
+        supporterId,
+      })}
       season={season}
     />
   )
