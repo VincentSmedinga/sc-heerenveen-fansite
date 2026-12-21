@@ -172,9 +172,8 @@ export async function AllPlayersPage({
           <DataTable
             caption={`Alle spelers in de verslagen van sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}, met al hun cijfers`}
             columns={['Speler', ...tableColumnsOf()]}
-            // A table of one player has nothing to put in order, and `DataTable` then has no
-            // sorting, so it takes no starting order and no groups of columns.
-            {...(count > 1 ? { defaultSort: startingOrder(sorteer, table.columns), groups: allPlayersGroups } : {})}
+            defaultSort={startingOrder(sorteer, table.columns)}
+            groups={allPlayersGroups}
             legend={tableLegend(legendColumns)}
             rowNumbers
             rows={rowsOf(table.rows).map((row, index) => {

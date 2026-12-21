@@ -1151,3 +1151,79 @@ describe('DataTable with columns that stay', () => {
     expect(withoutLook(sticky)).toBe(withoutLook(plain))
   })
 })
+
+describe('DataTable with fewer than two rows and a starting order or groups', () => {
+  const columns = ['Speler', { abbreviation: 'W', name: 'wedstrijden' }, { abbreviation: 'D', name: 'doelpunten' }]
+  const groups = [
+    { columns: ['wedstrijden'], name: 'Spelen' },
+    { columns: ['doelpunten'], name: 'Scoren' },
+  ]
+  const oneRow = [{ cells: [3, 1], header: 'Anna' }]
+  const base = { caption: 'Weinig spelers', columns, legend: 'De legenda', rowNumbers: true }
+  const variants = {
+    both: { defaultSort: { column: 'wedstrijden', direction: 'descending' as const }, groups },
+    defaultSort: { defaultSort: { column: 'wedstrijden', direction: 'descending' as const } },
+    groups: { groups },
+  }
+
+  for (const [kind, extra] of Object.entries(variants)) {
+    for (const [count, rows] of [
+      [0, []],
+      [1, oneRow],
+    ] as const) {
+      it(`draws a plain table with its legend for ${count} rows with ${kind}`, () => {
+        const { container } = render(<DataTable {...base} {...extra} rows={rows} />)
+        const table = screen.getByRole('table')
+
+        expect(container.querySelectorAll('button')).toHaveLength(0)
+        expect(container.querySelectorAll('[aria-sort]')).toHaveLength(0)
+        expect(container.querySelectorAll('[role="status"]')).toHaveLength(0)
+        expect(within(table).getAllByRole('columnheader')).toHaveLength(4)
+        expect(within(table).getAllByRole('row')).toHaveLength(1 + count)
+
+        const legend = screen.getByText('De legenda')
+        const describedBy = table.getAttribute('aria-describedby')
+
+        expect(describedBy).toBe(legend.id)
+        expect(legend.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
+      })
+    }
+  }
+
+  it('keeps the same result with and without the props for one row', () => {
+    const plain = render(<DataTable {...base} rows={oneRow} />).container.innerHTML.replace(/_r_[0-9a-z]+_/g, 'id')
+    const full = render(<DataTable {...base} {...variants.both} rows={oneRow} />).container.innerHTML.replace(
+      /_r_[0-9a-z]+_/g,
+      'id',
+    )
+
+    expect(full).toBe(plain)
+  })
+
+  it('still throws for a defaultSort on a column that does not sort, also with one row', () => {
+    const unsortable = [columns[0]!, { name: 'wedstrijden', sortable: false }, columns[2]!]
+
+    expect(() =>
+      render(
+        <DataTable
+          {...base}
+          columns={unsortable}
+          defaultSort={{ column: 'wedstrijden', direction: 'ascending' }}
+          rows={oneRow}
+        />,
+      ),
+    ).toThrow('must name a column that sorts')
+    expect(() =>
+      render(<DataTable {...base} defaultSort={{ column: 'bestaat niet', direction: 'ascending' }} rows={oneRow} />),
+    ).toThrow('must name a column that sorts')
+  })
+
+  it('still throws for a group with an unknown column or the first column, also with one row', () => {
+    expect(() =>
+      render(<DataTable {...base} groups={[{ columns: ['bestaat niet'], name: 'X' }]} rows={oneRow} />),
+    ).toThrow('must name a column after the first')
+    expect(() => render(<DataTable {...base} groups={[{ columns: ['Speler'], name: 'X' }]} rows={[]} />)).toThrow(
+      'must name a column after the first',
+    )
+  })
+})

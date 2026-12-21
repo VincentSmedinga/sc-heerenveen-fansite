@@ -95,6 +95,7 @@ export type DataTableProps =
        * the column as the key figure, so it works without JavaScript. The third click on any
        * header gives that order back, not an unsorted table, and the first click on another
        * header sorts on that one as ever. Equal values stand in the order of the row headers.
+       * A table with fewer than two rows has nothing to put in order and ignores it.
        */
       defaultSort?: DataTableDefaultSort
       /**
@@ -109,6 +110,8 @@ export type DataTableProps =
        * is that of the block, not of the screen (see data-table.css). Without JavaScript there
        * is no row of buttons and every column is there, and so on paper. A column that is in no
        * group always shows. The table must sort.
+       * A table with fewer than two rows ignores the groups and is a plain table with a legend
+       * under it.
        */
       groups?: readonly DataTableColumnGroup[]
       /**
@@ -216,7 +219,9 @@ export const DataTable = ({ legend, ...props }: DataTableProps) => {
   ))
 
   // A table with groups holds its legend itself, because the legend follows the chosen group.
-  if (props.appearance !== 'text' && props.groups !== undefined) {
+  // A table with fewer than two rows does not sort, so it has no groups to follow and takes the
+  // plain legend under it.
+  if (props.appearance !== 'text' && props.groups !== undefined && props.rows.length > 1) {
     return (
       <DataTableWithoutLegend
         {...props}
@@ -236,6 +241,9 @@ export const DataTable = ({ legend, ...props }: DataTableProps) => {
     </>
   )
 }
+
+/** Stands in for the rows a table with none has, to see which columns would sort. */
+const blankRow = { cells: [] as unknown[], header: '' }
 
 const DataTableWithoutLegend = ({
   appearance = 'numbers',
@@ -337,8 +345,14 @@ const DataTableWithoutLegend = ({
   const sortableColumns = sortable ? sortableColumnsOf(all, numberRows) : []
   const names = all.map((column) => column.name)
   const defaultColumn = defaultSort === undefined ? -1 : names.indexOf(defaultSort.column)
+  // A table with fewer than two rows has nothing to put in order and ignores `defaultSort` and
+  // `groups`. A column that would not sort with enough rows is still a mistake in the page.
+  const sortsWithRows =
+    numberRows.length < 2 && sortable
+      ? sortableColumnsOf(all, numberRows.length === 1 ? [numberRows[0]!, numberRows[0]!] : [blankRow, blankRow])
+      : sortableColumns
 
-  if (defaultSort !== undefined && sortableColumns[defaultColumn] !== true) {
+  if (defaultSort !== undefined && sortsWithRows[defaultColumn] !== true) {
     throw new Error(`The defaultSort of a table must name a column that sorts, not ${defaultSort.column}: ${caption}`)
   }
 
