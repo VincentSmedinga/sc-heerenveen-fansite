@@ -8772,6 +8772,8 @@
   Eén onderdeel houdt de tekst, het pictogram en de breedte van de knop overal gelijk.
 - **Alternatieven:** twee varianten, één voor los en één voor in een kaart.
 
+## De pagina Account maken zet het formulier in een kaart, met smalle velden
+
 - **Datum:** 21 december 2026
 - **Besluit:** de pagina Account maken zet het formulier in een kaart met de kop "Account maken", met smalle velden (`Form narrow`) en op de knop het pictogram van een persoon met een plus.
   De werking van aanmelden en bevestigen blijft zoals ze was.
