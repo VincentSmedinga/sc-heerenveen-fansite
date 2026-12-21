@@ -16,7 +16,7 @@ import { ContactForm } from './app/contact/ContactForm'
 import { participantsText, QuizResult } from './app/fans/fantest/QuizResult'
 import { placeFigure as fjouwerPlace } from './app/fans/fjouwer/PointsCards'
 import { countLines } from './app/fans/game-card-data'
-import { CrowdCard } from './app/fans/prognose/PointsCards'
+import { CrowdText } from './app/fans/prognose/PointsCards'
 import { lastMatchNote } from './app/fans/read-game-cards'
 import { validate as validateArticle } from './beheer/article-form'
 import { describeClubMerge } from './beheer/club-merge'
@@ -277,7 +277,7 @@ describe('the figures of the games of the fans', () => {
   })
 
   it('writes how everybody did with a prediction', () => {
-    const html = textOf(<CrowdCard figures={{ average: 3.5, count: 3000, exact: 1001, outcome: 2002 }} />)
+    const html = textOf(<CrowdText figures={{ average: 3.5, count: 3000, exact: 1001, outcome: 2002 }} />)
 
     expect(html).toContain('1.001 fans hadden de eindstand precies goed.')
     expect(html).toContain('2.002 fans hadden de uitslag goed.')

@@ -1,0 +1,55 @@
+/*
+ * The card "Je punten": a small heading, the figures side by side with their words under them,
+ * and under that a link. The card is smaller than the others of the column.
+ */
+
+@layer hf.components {
+  .hf-own-points-heading {
+    color: var(--hf-colour-text-heading);
+    font-family: var(--hf-font-family-display);
+    font-size: var(--hf-body-font-size);
+    font-stretch: 125%;
+    font-weight: var(--hf-figure-font-weight);
+    line-height: 1.15;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  .hf-own-points-figures {
+    align-items: flex-end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hf-space-m) var(--hf-space-l);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hf-own-points-figure {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hf-own-points-main,
+  .hf-own-points-other {
+    color: var(--hf-colour-text-heading);
+    font-family: var(--hf-font-family-display);
+    font-stretch: 125%;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-figure-font-weight);
+    line-height: 1;
+  }
+
+  .hf-own-points-main {
+    font-size: var(--hf-figure-large-font-size);
+  }
+
+  .hf-own-points-other {
+    font-size: var(--hf-figure-font-size);
+  }
+
+  .hf-own-points-label {
+    color: var(--hf-colour-text-heading);
+    font-size: var(--hf-meta-font-size);
+  }
+}

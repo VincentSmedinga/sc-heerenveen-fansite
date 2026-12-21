@@ -9,9 +9,10 @@ import {
   Text,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
-import { maxPredictionPoints, pointsPerPart } from '@fansite/shared/prediction-points'
+import { pointsPerPart } from '@fansite/shared/prediction-points'
 
-import { ScoringCard as GameScoringCard, MatchLine } from '#src/fans/GameCards'
+import { predictionRulesPath } from '#src/fans-paths'
+import { RulesCard as GameRulesCard, MatchLine } from '#src/fans/GameCards'
 import { clubsOf, predictionPath } from '#src/fans/prediction'
 import { type CrowdFigures, type ScoredPrediction, totalsOf } from '#src/fans/prediction-results'
 import { guessText, listItemOf, playedScore, reasonText, scoreText } from '#src/fans/prediction-words'
@@ -30,26 +31,19 @@ const plural = (count: number, one: string, many: string) =>
   count === 1 ? `1 ${one}` : `${formatNumber(count)} ${many}`
 
 /**
- * The card "Zo deed iedereen het", in the narrow column: how many had the full-time score
- * exactly right, how many the outcome, and the average. Under five predictions it says only how
- * many there were, because a share of three people says little and shows who they are.
+ * The sentence about how everybody did, for the card "Vorige ronde": how many had the full-time
+ * score exactly right, how many the outcome, and the average. Under five predictions it says
+ * only how many there were, because a share of three people says little and shows who they are.
  */
-export function CrowdCard({ figures }: { figures: CrowdFigures }) {
-  return (
-    <Card aria-labelledby="zo-deed-iedereen-het" game="prognose">
-      <Heading id="zo-deed-iedereen-het" level={2}>
-        Zo deed iedereen het
-      </Heading>
-      {figures.average === undefined ? (
-        <Text>{`${plural(figures.count, 'fan voorspelde', 'fans voorspelden')} deze wedstrijd.`}</Text>
-      ) : (
-        <Text>
-          {`${plural(figures.exact, 'fan had', 'fans hadden')} de eindstand precies goed. `}
-          {`${plural(figures.outcome, 'fan had', 'fans hadden')} de uitslag goed. `}
-          {`Gemiddeld ${figures.average.toFixed(1).replace('.', ',')} punten, van ${plural(figures.count, 'voorspelling', 'voorspellingen')}.`}
-        </Text>
-      )}
-    </Card>
+export function CrowdText({ figures }: { figures: CrowdFigures }) {
+  return figures.average === undefined ? (
+    <Text>{`${plural(figures.count, 'fan voorspelde', 'fans voorspelden')} deze wedstrijd.`}</Text>
+  ) : (
+    <Text>
+      {`${plural(figures.exact, 'fan had', 'fans hadden')} de eindstand precies goed. `}
+      {`${plural(figures.outcome, 'fan had', 'fans hadden')} de uitslag goed. `}
+      {`Gemiddeld ${figures.average.toFixed(1).replace('.', ',')} punten, van ${plural(figures.count, 'voorspelling', 'voorspellingen')}.`}
+    </Text>
   )
 }
 
@@ -99,7 +93,7 @@ export function PointsCard({
   return (
     <Card aria-labelledby={`punten-${match.id}`} game="prognose">
       <Heading id={`punten-${match.id}`} level={2}>
-        Je punten
+        Je punten bij deze wedstrijd
       </Heading>
       {score === undefined ? (
         <Text>
@@ -131,22 +125,25 @@ export function PointsCard({
   )
 }
 
-/** The card "Punten": the scoring as a table, with the link to the rules. */
-export function ScoringCard() {
+/** The card "Spelregels" beside the game: the short rules, the points and the link to more. */
+export function RulesCard() {
   return (
-    <GameScoringCard game="prognose">
-      <ScoringTable caption="Wat een voorspelling oplevert" />
-      <Text>{`De telling van de Fansite. Hoogstens ${maxPredictionPoints} punten per wedstrijd.`}</Text>
-      <RulesLink />
-    </GameScoringCard>
+    <GameRulesCard game="prognose" href={predictionRulesPath}>
+      <Text>
+        Voorspel de rust- en de eindstand van de volgende drie wedstrijden. Je kunt wijzigen tot de aftrap. De eindstand
+        telt na 90 minuten plus blessuretijd. Een goede uitslag of één goed getal levert ook punten op. Er zijn geen
+        prijzen.
+      </Text>
+      <ScoringTable caption="Punten per onderdeel" />
+    </GameRulesCard>
   )
 }
 
 /**
  * The table of the scoring, from the same numbers that `predictionPoints` uses, so the table
  * and the sum cannot differ. The outcomes are the rows and the two parts the columns: three
- * short columns fit a narrow column and a phone without abbreviations. The card "Punten" and
- * the page with the rules show it.
+ * short columns fit a narrow column and a phone without abbreviations. The card "Spelregels"
+ * and the page with the rules show it.
  */
 export function ScoringTable({ caption }: { caption: string }) {
   const { fullTime, halfTime } = pointsPerPart

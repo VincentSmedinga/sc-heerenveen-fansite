@@ -7,9 +7,9 @@ import type { RatingMatch, RatingPlayer } from '#src/fans/rating'
 import {
   ClosedResultCard,
   EarlierWinnersCard,
-  HowItWorksCard,
   NextMatchCard,
   OpenCard,
+  RulesCard,
   SavedView,
   WaitingCard,
 } from './RatingCards'
@@ -120,14 +120,14 @@ describe('the other cards', () => {
     expect(html).not.toMatch(/\(\w+ \d+ \w+\)/)
   })
 
-  it('explains the game in the soft card of the side column', () => {
-    const html = renderToStaticMarkup(<HowItWorksCard />)
+  it('has the short rules in the soft card of the side column, with the link to all rules', () => {
+    const html = renderToStaticMarkup(<RulesCard />)
 
     expect(html).toContain('hf-card-soft')
-    expect(html).toMatch(/<h2[^>]*>Zo werkt het<\/h2>/)
-    expect(html).toContain('zeven dagen')
+    expect(html).toMatch(/<h2[^>]*>Spelregels<\/h2>/)
+    expect(html).toContain('Wie gemiddeld het hoogst scoort, is de uitblinker.')
     expect(html).toContain('wijzigen')
-    expect(html).toContain('zien alle fans de uitslag')
+    expect(html).toContain('De trainer is nooit de uitblinker.')
     expect(html).toContain(
       '<a href="/fans/uitblinker/spelregels">Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s<svg',
     )
@@ -251,44 +251,56 @@ describe('the result of a closed window', () => {
   })
 })
 
-describe('the card Eerdere winnaars', () => {
+describe('the card Uitblinkers', () => {
   const winners: SeasonWinner[] = [
     {
       average: 7.8,
+      clubSlug: 'sparta-rotterdam',
       goalsAgainst: 1,
       goalsFor: 3,
       home: true,
+      matchDate: '2026-11-21',
       matchId: 2,
       name: 'Dylan Vente',
       opponent: 'Sparta Rotterdam',
+      season: '2026/27',
     },
-    { average: 7.4, goalsAgainst: 2, goalsFor: 2, home: false, matchId: 1, name: 'Andries Noppert', opponent: 'Ajax' },
+    {
+      average: 7.4,
+      clubSlug: 'ajax',
+      goalsAgainst: 2,
+      goalsFor: 2,
+      home: false,
+      matchDate: '2026-11-14',
+      matchId: 1,
+      name: 'Andries Noppert',
+      opponent: 'Ajax',
+      season: '2026/27',
+    },
   ]
 
-  it('is a strong card with a name, an average and the match for each Uitblinker, and both links', () => {
+  it('is a soft card with the opponent, the name and the average of each Uitblinker in a table, and the link to the year', () => {
     const html = renderToStaticMarkup(<EarlierWinnersCard season="2026/27" winners={winners} />)
 
-    expect(html).toContain('hf-card-strong')
-    expect(html).toMatch(/<h2[^>]*>Eerdere winnaars<\/h2>/)
+    expect(html).toContain('hf-card-soft')
+    expect(html).toMatch(/<h2[^>]*>Uitblinkers<\/h2>/)
     expect(html).not.toContain('nog geen Uitblinker')
     expect(html).toContain('Dylan Vente')
     expect(html).toContain('7,8')
-    expect(html).toContain('Thuis tegen Sparta Rotterdam, 3–1')
-    expect(html).toContain('Uit tegen Ajax, 2–2')
-    expect(html).toContain('>Alle <span class="hf-icon-word">wedstrijde<span class="hf-icon-tail">n<svg')
+    expect(html).toContain('Sparta Rotterdam')
+    expect(html).toContain('Ajax')
+    expect(html).toContain('<abbr title="Gemiddeld cijfer">')
     expect(html).toContain(
       'href="/fans/uitblinker/van-het-jaar">Uitblinker van het <span class="hf-icon-word">jaa<span class="hf-icon-tail">r<svg',
     )
     expect(html.indexOf('Dylan Vente')).toBeLessThan(html.indexOf('Andries Noppert'))
   })
 
-  it('says that the season has no Uitblinker yet instead of the list, and keeps both links', () => {
+  it('says that the season has no Uitblinker yet instead of the list, and keeps the link', () => {
     const html = renderToStaticMarkup(<EarlierWinnersCard season="2026/27" winners={[]} />)
 
-    expect(html).toMatch(/<h2[^>]*>Eerdere winnaars<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*>Uitblinkers<\/h2>/)
     expect(html).toContain('Dit seizoen is er nog geen Uitblinker.')
-    expect(html).not.toContain('hf-winner-list')
-    expect(html).toContain('>Alle <span class="hf-icon-word">wedstrijde<span class="hf-icon-tail">n<svg')
     expect(html).toContain('href="/fans/uitblinker/van-het-jaar"')
   })
 })

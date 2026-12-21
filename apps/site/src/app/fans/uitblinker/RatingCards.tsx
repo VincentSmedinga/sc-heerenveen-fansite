@@ -1,23 +1,10 @@
 import type { ReactNode } from 'react'
 
-import { seasonOf } from '@fansite/db/season'
-import {
-  Button,
-  Card,
-  CardLink,
-  DataTable,
-  Form,
-  Heading,
-  List,
-  Notice,
-  Tag,
-  Text,
-  WinnerList,
-} from '@fansite/design-system'
+import { Button, Card, CardLink, DataTable, Form, Heading, Notice, Tag, Text } from '@fansite/design-system'
 
 import { ratingRulesPath, yearWinnersPath } from '#src/fans-paths'
-import { MatchLine } from '#src/fans/GameCards'
-import { type MatchRatings, ratingMinimum, resultLine, type SeasonWinner } from '#src/fans/match-ratings'
+import { RulesCard as GameRulesCard, MatchLine } from '#src/fans/GameCards'
+import { type MatchRatings, ratingMinimum, type SeasonWinner } from '#src/fans/match-ratings'
 import { clubsOf } from '#src/fans/prediction'
 import {
   closingText,
@@ -33,8 +20,6 @@ import {
   waitingText,
 } from '#src/fans/rating'
 import { gradeText, RatingsTable, supportersText } from '#src/MatchRatingsCard'
-import { matchesPath } from '#src/season-page'
-import { seasonAddress } from '#src/seasons'
 
 // The cards of the page of the game Uitblinker (issue 1470). Each one is a server component
 // that gets what it shows; the form is a client component of its own (RatingForm).
@@ -57,51 +42,30 @@ export function ClosedResultCard({ match, now, ratings }: { match: RatingMatch; 
 }
 
 /**
- * The side card with the Uitblinker of each match of the season, the newest first, the link to
- * the matches and the link to the Uitblinkers of the year. It is always there (issue 1661), so
- * that last link is too: a season without an Uitblinker says so instead of the list.
+ * The side card "Uitblinkers": the Uitblinker of each match of the season, the newest first,
+ * as a table with the opponent, the player and his average, and the link to the Uitblinkers
+ * of the year. A season without an Uitblinker says so instead of the table.
  */
 export function EarlierWinnersCard({ season, winners }: { season: string; winners: readonly SeasonWinner[] }) {
   return (
-    <Card aria-labelledby="eerdere-winnaars" surface="strong">
+    <Card aria-labelledby="eerdere-winnaars" game="uitblinker" surface="soft">
       <Heading id="eerdere-winnaars" level={2}>
-        Eerdere winnaars
+        Uitblinkers
       </Heading>
       {winners.length === 0 ? (
         <Text>Dit seizoen is er nog geen Uitblinker.</Text>
       ) : (
-        <WinnerList
-          items={winners.map((winner) => ({
-            average: gradeText(winner.average),
-            line: resultLine(winner),
-            name: winner.name,
+        <DataTable
+          caption={`Uitblinkers ${season}`}
+          columns={['Wedstrijd', 'Uitblinker', { abbreviation: 'Gem', name: 'gemiddeld cijfer' }]}
+          rows={winners.map((winner) => ({
+            cells: [winner.name, gradeText(winner.average)],
+            header: winner.opponent,
           }))}
+          sortable={false}
         />
       )}
-      <CardLink href={seasonAddress(matchesPath, season, seasonOf(new Date()))}>Alle wedstrijden</CardLink>
       <CardLink href={yearWinnersPath}>Uitblinker van het jaar</CardLink>
-    </Card>
-  )
-}
-
-/** The side card that says how the game works, in a few short lines. */
-export function HowItWorksCard() {
-  return (
-    <Card aria-labelledby="zo-werkt-het" surface="soft">
-      <Heading id="zo-werkt-het" level={2}>
-        Zo werkt het
-      </Heading>
-      <List>
-        <List.Item>
-          Elke fan met een account geeft de spelers en de trainer van de laatste wedstrijd een cijfer.
-        </List.Item>
-        <List.Item>
-          Het venster sluit als de volgende wedstrijd begint, en uiterlijk zeven dagen na de wedstrijd.
-        </List.Item>
-        <List.Item>Tot dan kun je je cijfers wijzigen.</List.Item>
-        <List.Item>Als het venster dicht is, zien alle fans de uitslag.</List.Item>
-      </List>
-      <CardLink href={ratingRulesPath}>Alle spelregels</CardLink>
     </Card>
   )
 }
@@ -168,6 +132,18 @@ export function OpenCard({
       </Text>
       {children}
     </Card>
+  )
+}
+
+/** The card "Spelregels" beside the game: the short rules and the link to all rules. */
+export function RulesCard() {
+  return (
+    <GameRulesCard game="uitblinker" href={ratingRulesPath}>
+      <Text>
+        Na elke wedstrijd geef je de spelers en de trainer een cijfer. Wie gemiddeld het hoogst scoort, is de
+        uitblinker. Je kunt je cijfers wijzigen zolang het kan. De trainer is nooit de uitblinker.
+      </Text>
+    </GameRulesCard>
   )
 }
 

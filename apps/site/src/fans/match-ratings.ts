@@ -1,6 +1,7 @@
 import type { Database } from '@fansite/db/client'
 
 import {
+  clubs,
   matchAppearances,
   matchCoachRatings,
   matches,
@@ -208,14 +209,18 @@ export const supportersIn = (running: readonly RatedPlayer[]) => Math.max(0, ...
 /** The Uitblinker of one match of a season, with the match he played, for the side card. */
 export type SeasonWinner = {
   average: number
+  /** The slug of the opponent and the day, for the address of the match. */
+  clubSlug: string
   goalsAgainst: null | number
   goalsFor: null | number
   home: boolean
+  matchDate: string
   matchId: number
   name: string
   /** Played on neutral ground (#1855): the line says so instead of thuis or uit. */
   neutral?: boolean | undefined
   opponent: string
+  season: string
 }
 
 /** The match with the newest closed ratings of supporters, with its ratings, or nothing. */
@@ -253,10 +258,12 @@ export async function loadSeasonWinners(db: Database, season: string): Promise<S
   const rows = await db
     .select({
       average: matchPlayerRatings.average,
+      clubSlug: clubs.slug,
       count: matchPlayerRatings.ratingCount,
       goalsAgainst: matches.goalsAgainst,
       goalsFor: matches.goalsFor,
       home: matches.home,
+      matchDate: matches.matchDate,
       matchId: matches.id,
       name: nameInFront(shownPlayerName()),
       neutral: matches.neutral,
@@ -265,6 +272,7 @@ export async function loadSeasonWinners(db: Database, season: string): Promise<S
     })
     .from(matchPlayerRatings)
     .innerJoin(matches, eq(matches.id, matchPlayerRatings.matchId))
+    .innerJoin(clubs, eq(clubs.id, matches.clubId))
     .innerJoin(players, eq(players.id, matchPlayerRatings.playerId))
     .where(and(eq(matches.season, season), eq(matchPlayerRatings.source, 'fans')))
     .orderBy(desc(matches.matchDate), desc(matches.id))
@@ -281,13 +289,16 @@ export async function loadSeasonWinners(db: Database, season: string): Promise<S
     if (winner !== undefined && first !== undefined) {
       found.push({
         average: winner.average,
+        clubSlug: first.clubSlug,
         goalsAgainst: first.goalsAgainst,
         goalsFor: first.goalsFor,
         home: first.home,
+        matchDate: first.matchDate,
         matchId,
         name: winner.name,
         neutral: first.neutral,
         opponent: first.opponent,
+        season,
       })
     }
   }
@@ -325,3 +336,16 @@ const getSeasonWinners = cacheForKey(60 * 1000, (season) => loadSeasonWinners(ge
 export const seasonWinners = (season: string) => getSeasonWinners(season)
 
 export const latestResult = cacheFor(60 * 1000, () => loadLatestResult(getDatabase().db))
+
+/** The grades a supporter gave the players of a match, the highest first. */
+export async function loadOwnGrades(db: Database, supporterId: number, matchId: number) {
+  const rows = await db
+    .select({ grade: playerRatings.grade, name: nameInFront(shownPlayerName()) })
+    .from(playerRatings)
+    .innerJoin(matchAppearances, eq(matchAppearances.id, playerRatings.appearanceId))
+    .innerJoin(players, eq(players.id, matchAppearances.playerId))
+    .where(and(eq(playerRatings.supporterId, supporterId), eq(matchAppearances.matchId, matchId)))
+    .orderBy(desc(playerRatings.grade), asc(matchAppearances.place), asc(matchAppearances.id))
+
+  return rows.map((row) => ({ grade: Number(row.grade), name: row.name }))
+}

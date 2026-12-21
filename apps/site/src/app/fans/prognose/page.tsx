@@ -1,25 +1,28 @@
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { Heading, Page, Text } from '@fansite/design-system'
+import { CardLink, Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
+import { predictionFigures } from '#src/fans/game-figures'
+import { GameStatisticsCard, SeasonPointsCard } from '#src/fans/GameCards'
+import { gameAreas, GameHead, GameSide } from '#src/fans/GameLayout'
 import { logInPaths } from '#src/fans/log-in'
 import { findPrediction, matchAnchor, predictionMatches } from '#src/fans/prediction'
-import { matchRanking, placeFigure, seasonRanking } from '#src/fans/prediction-ranking'
-import { crowdFigures, scoredPredictions } from '#src/fans/prediction-results'
+import { matchRanking, placeFigure, placeText, rankedMatches, rowOf, seasonRanking } from '#src/fans/prediction-ranking'
+import { crowdFigures, scoredPredictions, totalsOf } from '#src/fans/prediction-results'
 import { currentSupporter } from '#src/fans/require-supporter'
-import { pageAreas } from '#src/page-areas'
 import { readPredictionCrowd } from '#src/PredictionCrowdCard'
 
-import { CrowdCard, PointsCard, ScoringCard, YourPredictionsCard } from './PointsCards'
+import { allPredictionsAddress, PointsCard, RulesCard, YourPredictionsCard } from './PointsCards'
 import { ClosedCard, NoMatchCard, OpenCard } from './PredictionCards'
+import { LastRound, roundPointsOf } from './SideCards'
 import { StandCard } from './StandCards'
 
-// The cards with the match and the points stand in the wide column, the cards with the scoring
-// and the figures of everybody in the narrow one; on a phone the narrow column comes last.
-const areas = pageAreas({ after: ['side'], main: ['next', 'mine', 'points'] })
+// The cards with the match and the points stand in the wide column, the cards beside the game
+// in the narrow one (`GameSide`); on a phone the narrow column comes last.
+const areas = gameAreas(['next', 'mine', 'points'])
 
 // Render on each request: what is open, the deadline and the session are not known at build
 // time, and the page must never be cached or indexed.
@@ -58,7 +61,6 @@ export default async function PredictionPage({
   const mine = supporterId === undefined ? [] : await scoredPredictions(db, supporterId, now)
   // The card of the last match that has a result, with the points and how everybody did.
   const lastPlayed = mine.find((item) => item.match.state === 'played')
-  const crowd = lastPlayed === undefined ? undefined : await crowdFigures(lastPlayed.match.id)
   // Your place at that match and in the ranking of its season, by the rules of the ranking.
   const places =
     lastPlayed === undefined || supporterId === undefined
@@ -69,13 +71,18 @@ export default async function PredictionPage({
         ]
   const season = seasonOf(now)
   const ranking = await seasonRanking(season)
-
+  // The last match with a result and predictions: the round of the card "Vorige ronde" and the
+  // points of the column "Ronde" in the card "Stand".
+  const [lastRound] = loggedIn ? await rankedMatches() : []
+  const [roundRanking, crowd] =
+    lastRound === undefined
+      ? [undefined, undefined]
+      : await Promise.all([matchRanking(lastRound.id), crowdFigures(lastRound.id)])
+  const ownRow = rowOf(ranking, supporterId)
+  const figures = loggedIn ? undefined : await predictionFigures(season)
   return (
     <Page.Main areas={areas}>
-      <Page.Cell area="head">
-        <Heading level={1}>Prognose</Heading>
-        <Text appearance="intro">Voorspel de rust- en eindstand van de komende wedstrijden van sc Heerenveen.</Text>
-      </Page.Cell>
+      <GameHead intro="Voorspel de rust- en eindstand van de komende wedstrijden van sc Heerenveen." title="Prognose" />
       <Page.Cell area="next">
         {started === undefined ? null : (
           <ClosedCard
@@ -114,11 +121,54 @@ export default async function PredictionPage({
           <PointsCard item={lastPlayed} now={now} {...(places === undefined ? {} : { places })} />
         )}
       </Page.Cell>
-      <Page.Section area="side" aria-label="De telling en hoe iedereen het deed">
-        <StandCard ranking={ranking} season={season} supporterId={supporterId} />
-        {crowd === undefined ? null : <CrowdCard figures={crowd} />}
-        <ScoringCard />
-      </Page.Section>
+      <GameSide
+        cards={{
+          lastRound:
+            lastRound === undefined ? null : (
+              <LastRound
+                crowd={crowd}
+                match={lastRound}
+                ownPoints={roundRanking === undefined ? undefined : rowOf(roundRanking, supporterId)?.total}
+                ranking={roundRanking}
+                supporterId={supporterId}
+                {...(mine.length === 0 ? {} : { allHref: allPredictionsAddress })}
+              />
+            ),
+          points: (
+            <SeasonPointsCard
+              game="prognose"
+              place={ownRow === undefined ? undefined : placeText(ownRow.place)}
+              points={ownRow?.total ?? totalsOf(mine).points}
+            >
+              {mine.length === 0 ? null : <CardLink href={allPredictionsAddress}>Al je voorspellingen</CardLink>}
+            </SeasonPointsCard>
+          ),
+          rules: <RulesCard />,
+          standing: (
+            <StandCard
+              ranking={ranking}
+              round={roundPointsOf(roundRanking)}
+              season={season}
+              supporterId={supporterId}
+            />
+          ),
+          statistics:
+            figures === undefined ? null : (
+              <GameStatisticsCard
+                figures={{
+                  archive: {
+                    count: figures.archive,
+                    label: 'voorspellingen in het archief van de Fansite, 2001 tot 2007',
+                  },
+                  season: { count: figures.season, label: 'fans voorspelden dit seizoen' },
+                }}
+                game="prognose"
+              />
+            ),
+        }}
+        label="De cijfers, je punten en de spelregels"
+        loggedIn={loggedIn}
+      />
     </Page.Main>
   )
 }

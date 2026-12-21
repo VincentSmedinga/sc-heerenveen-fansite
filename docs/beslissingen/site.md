@@ -7760,6 +7760,7 @@
 - **Alternatieven:** de cijfers bij elk bezoek berekenen (zwaar bij een drukke wedstrijd); vijf minuten cachen (de verdeling staat dan te lang achter de aftrap aan).
 - **Later:** sinds _De ranglijst van de Prognose is er per seizoen en per wedstrijd_ (21 november 2026) staan de plekken in de kaart "Je punten" en staat de kaart "Stand" in de smalle kolom.
 - **Later:** zie _De gespeelde eindstand staat altijd als gemarkeerde rij in de lijst van de Prognose_ (4 december 2026): na de wedstrijd valt de gespeelde eindstand niet meer onder "anders", maar staat hij in een eigen rij, ook bij minder dan drie voorspellingen.
+- **Later:** zie _Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling_ (21 december 2026, #2269): de kaart "Punten" heet nu "Spelregels", en "Zo deed iedereen het" is de kaart "Vorige ronde" in de zijkolom.
 
 ## De ranglijst van de Prognose is er per seizoen en per wedstrijd
 
@@ -8201,6 +8202,7 @@
   Drie kolommen met één woord in de kop passen in een smalle kolom en op 320 pixels, zonder dat een fan een uitleg van afkortingen moet lezen.
 - **Alternatieven:** de vier kolommen houden met korte koppen en een uitleg eronder; een scrollgebied (we scrollen niet zijwaarts).
 - **Later:** dit vervangt de korte koppen (`short`) die #1455 op de pagina met de spelregels invoerde.
+- **Later:** zie _Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling_ (21 december 2026, #2269): de kaart "Punten" heet nu "Spelregels".
 
 ## Het spel heet Fjouwer, en een fan kiest vier spelers door ze aan te vinken
 
@@ -8731,6 +8733,7 @@
 - **Waarom:** de link naar Uitblinker van het jaar staat zo altijd op dezelfde plek, bij de andere winnaars, en komt maar één keer voor.
   De sterke kaart valt op.
 - **Alternatieven:** de zachte kaart met het seizoen in de kop houden; de link in de kaart "Zo werkt het" zetten (die gaat over de regels, en met een Uitblinker staat de link er dan twee keer of verhuist hij); een losse kaart met alleen de link.
+- **Later:** zie _Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling_ (21 december 2026, #2269): de kaart heet "Uitblinkers", is zacht, toont een tabel en staat alleen als een fan is ingelogd.
 
 ## Een fan vraagt de inloglink op de pagina van het spel zelf
 
@@ -8769,6 +8772,7 @@
 - **Besluit:** het delen van de kaarten en het inloggen op de pagina zitten in één issue.
 - **Waarom:** beide veranderen dezelfde kaarten van de spellen.
 - **Alternatieven:** twee issues, met het opruimen apart.
+- **Later:** zie _Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling_ (21 december 2026, #2269): de kaart "Punten" is "Spelregels" geworden, en `GameLayout.tsx` deelt de zijkolom.
 
 ## Stand Prognose wisselt met SwitchLinks
 
@@ -11218,6 +11222,30 @@
   Een kaart per spel op één pagina maakt die pagina lang, en een overzichtspagina is er één stap tussen.
 - **Alternatieven:** de regels op de spelpagina zelf, wat die pagina's lang maakt; een overzichtspagina met links naar de vier.
 - **Keuze bij het bouwen:** de link terug op de pagina van Van de tribune gaat naar Fans, tot de pagina van Van de tribune zelf er is.
+
+## Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling
+
+- **Datum:** 21 december 2026
+- **Besluit:** Prognose, Fjouwer, Uitblinker en de Fantest hebben dezelfde indeling (`GameLayout.tsx`, #2269): de kop met de intro, de kolom met het spel en een zijkolom.
+  De kaarten in de zijkolom hebben vaste plekken.
+  Uitgelogd staan er "In cijfers" en "Spelregels".
+  Ingelogd staan er "Je punten", "Vorige ronde", "Stand", een kaart van het spel zelf en "Spelregels", in die volgorde.
+  Een spel laat een kaart weg die het niet heeft: de Uitblinker heeft geen punten en geen stand, en de Fantest heeft alleen "Vorige ronde" en "Spelregels".
+- **Besluit:** "In cijfers" toont het aantal fans van dit seizoen en het aantal uit het archief van de Fansite, elk alleen als het spel dat heeft (`game-figures.ts`, één minuut in het geheugen).
+  Het geblokkeerde en het opgeheven account tellen niet mee.
+  De kop is voor het oog verborgen en elk getal heeft een eigen label.
+- **Besluit:** "Je punten" is de sterke kaart met je punten dit seizoen en je plaats; de punten bij één wedstrijd staan in de kaart van die wedstrijd, "Je punten bij deze wedstrijd".
+  De kolom "Ronde" in de stand toont de punten van de vorige ronde als tekst (`+3` of `–`), niet als label.
+  "Vorige ronde" vervangt de kaarten "Zo deed iedereen het" bij de Prognose en "Uitslag van …" bij de Fantest.
+- **Besluit:** de kaart "Eerdere winnaars" heet nu "Uitblinkers", is zacht en toont een tabel (wedstrijd, Uitblinker, gemiddeld cijfer).
+  Hij staat alleen ingelogd in de zijkolom van de Uitblinker.
+  "Vorige ronde" van de Uitblinker toont ook wat de fan zelf gaf, en de link "Alle cijfers bij de wedstrijd".
+  "Vorige ronde" van de Prognose toont de vijf beste voorspellers van die wedstrijd, met de punten.
+  De kaart "Punten" is vervangen door "Spelregels", die korter is en linkt naar de pagina met de regels van het spel.
+  De Fantest heeft geen pagina met regels, dus geen link.
+- **Waarom:** wie van het ene spel naar het andere gaat, vindt dezelfde dingen op dezelfde plek.
+  De zes issues die erop volgen (#2270 tot #2275) vullen de kaarten, zonder de indeling te veranderen.
+- **Alternatieven:** per spel een eigen zijkolom, zoals het was (elk spel zocht zelf zijn plek); alle kaarten altijd tonen en leeg laten (een kaart zonder inhoud is lawaai).
 
 ## De kaart Doelpuntenmakers van een seizoen toont de wedstrijden onder de rij van elke speler
 

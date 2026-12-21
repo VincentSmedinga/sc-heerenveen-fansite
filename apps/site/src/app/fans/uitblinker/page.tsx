@@ -2,32 +2,35 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
 import { seasonOf } from '@fansite/db/season'
-import { Heading, Page, Text } from '@fansite/design-system'
+import { Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
+import { ratingFigures } from '#src/fans/game-figures'
+import { GameStatisticsCard } from '#src/fans/GameCards'
+import { gameAreas, GameHead, GameSide } from '#src/fans/GameLayout'
 import { logInPaths } from '#src/fans/log-in'
-import { fansMatchRatings, seasonWinners } from '#src/fans/match-ratings'
+import { fansMatchRatings, loadOwnGrades, seasonWinners } from '#src/fans/match-ratings'
 import { chosenOf, findOwnCoachRating, findOwnRatings, findRatingWindow, ratingPath } from '#src/fans/rating'
 import { currentSupporter } from '#src/fans/require-supporter'
-import { pageAreas } from '#src/page-areas'
 
 import { PageLogIn } from '../inloggen/PageLogIn'
 import {
   ClosedResultCard,
   EarlierWinnersCard,
-  HowItWorksCard,
   LateNotice,
   NextMatchCard,
   OpenCard,
+  RulesCard,
   SavedView,
   WaitingCard,
 } from './RatingCards'
 import { RatingForm } from './RatingForm'
+import { LastRound } from './SideCards'
 
-// The card with the form stands in the wide column, the card that says how it works in the
-// narrow one; on a phone the narrow column comes last.
-const areas = pageAreas({ after: ['side'], main: ['rate'] })
+// The card with the form stands in the wide column, the cards beside the game in the narrow one
+// (`GameSide`); on a phone the narrow column comes last.
+const areas = gameAreas(['rate'])
 
 // Render on each request: the window, the list and the session are not known at build time, and
 // the page must never be cached or indexed.
@@ -130,20 +133,39 @@ export default async function RatingPage({
   // those of the running season.
   const season = window.state === 'none' ? seasonOf(now) : window.match.season
   const winners = await seasonWinners(season)
+  const [lastWinner] = winners
+  const own =
+    supporter === undefined || lastWinner === undefined
+      ? undefined
+      : await loadOwnGrades(db, supporter.id, lastWinner.matchId)
+  const figures = supporter === undefined ? await ratingFigures(season) : undefined
 
   return (
     <Page.Main areas={areas}>
-      <Page.Cell area="head">
-        <Heading level={1}>Uitblinker</Heading>
-        <Text appearance="intro">
-          Geef de spelers en de trainer van de laatste wedstrijd van sc Heerenveen een cijfer.
-        </Text>
-      </Page.Cell>
+      <GameHead
+        intro="Geef de spelers en de trainer van de laatste wedstrijd van sc Heerenveen een cijfer."
+        title="Uitblinker"
+      />
       <Page.Cell area="rate">{card}</Page.Cell>
-      <Page.Section area="side" aria-label="Winnaars en uitleg">
-        <EarlierWinnersCard season={season} winners={winners} />
-        <HowItWorksCard />
-      </Page.Section>
+      <GameSide
+        cards={{
+          lastRound: lastWinner === undefined ? null : <LastRound own={own} winner={lastWinner} />,
+          more: <EarlierWinnersCard season={season} winners={winners} />,
+          rules: <RulesCard />,
+          statistics:
+            figures === undefined ? null : (
+              <GameStatisticsCard
+                figures={{
+                  archive: { count: figures.archive, label: 'cijfers in het archief van de Fansite, 2001 tot 2007' },
+                  season: { count: figures.season, label: 'fans gaven dit seizoen cijfers' },
+                }}
+                game="uitblinker"
+              />
+            ),
+        }}
+        label="De cijfers en de spelregels"
+        loggedIn={supporter !== undefined}
+      />
     </Page.Main>
   )
 }

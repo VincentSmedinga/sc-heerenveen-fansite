@@ -6,7 +6,7 @@ import type { FourPoints, MatchStanding, PointsMatch } from '#src/fans/fjouwer-p
 import { pointsText } from '#src/fans/fjouwer-form'
 import { withoutIcons } from '#src/without-icons'
 
-import { EarlierMatchesCard, LastMatchCard, ScoringCard, scoringRows } from './PointsCards'
+import { EarlierMatchesCard, LastMatchCard, RulesCard, scoringRows, scoringSummary } from './PointsCards'
 
 // Read with the morning of Monday 23 November 2026 (Dutch time) as now.
 const now = new Date('2026-11-23T10:00:00Z')
@@ -65,7 +65,7 @@ describe('the card with the points of the last match', () => {
   it('has the heading, the match with its score, the key figures and the table of the four', () => {
     const html = render(finished(7))
 
-    expect(html).toMatch(/<h2[^>]*>Je punten<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*>Je punten bij deze wedstrijd<\/h2>/)
     expect(html).toContain('FC Groningen')
     expect(html).toContain('>40<')
     expect(html).toContain('2e')
@@ -151,22 +151,24 @@ describe('the card Eerdere wedstrijden', () => {
   })
 })
 
-describe('the card Punten', () => {
-  it('shows the scoring from the numbers that the sum uses, with real minus signs', () => {
-    const html = renderToStaticMarkup(<ScoringCard />)
+describe('the card Spelregels', () => {
+  it('has the short rules and the scoring from the numbers that the sum uses, with real minus signs', () => {
+    const html = renderToStaticMarkup(<RulesCard />)
 
-    expect(html).toMatch(/<h2[^>]*>Punten<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*>Spelregels<\/h2>/)
     expect(scoringRows).toHaveLength(10)
-    expect(html).toContain('Gespeeld, vanaf 60 minuten')
-    expect(html).toContain('Doelpunt verdediger of doelman')
-    expect(html).toContain('−3')
-    expect(html).toContain('−8')
-    expect(html).toContain('−5')
-    expect(html).toContain('Het verslag van de redactie beslist wat een speler deed.')
+    expect(scoringSummary.map((row) => row.points)).toEqual(['2 of 5', '10 tot 15', '8', '8', '−3 tot −8'])
+    expect(html).toContain('Doelpunt')
+    expect(html).toContain('2 of 5')
+    expect(html).toContain('10 tot 15')
+    expect(html).toContain('−3 tot −8')
+    expect(html).toContain('hoogstens twee per linie')
+    expect(html).toContain('Elke speler kun je tien keer per seizoen kiezen')
+    expect(html).toContain('De punten komen uit het verslag van de redactie.')
   })
 
   it('links to the rules of Fjouwer with the name Alle spelregels', () => {
-    const html = renderToStaticMarkup(<ScoringCard />)
+    const html = renderToStaticMarkup(<RulesCard />)
 
     expect(html).toMatch(/href="\/fans\/fjouwer\/spelregels">Alle <span[^>]*>spelregel<span[^>]*>s/)
   })

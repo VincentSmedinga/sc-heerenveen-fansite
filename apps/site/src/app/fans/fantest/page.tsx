@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { Card, CardLink, Heading, KeyFigures, Link, List, Page, Text } from '@fansite/design-system'
+import { Card, CardLink, Heading, Link, List, Page, Strong, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { Fragment } from 'react'
 
@@ -18,11 +18,13 @@ import {
 } from '#src/fans/fantest'
 import { currentMonth, findEntry, loadMonthQuiz, type MonthQuiz } from '#src/fans/fantest-entry'
 import { type ArchiveMonth, averageOf, closedFigures, loadArchive, type MonthFigures } from '#src/fans/fantest-months'
+import { quizFigures } from '#src/fans/game-figures'
+import { GameStatisticsCard, LastRoundCard, RulesCard } from '#src/fans/GameCards'
+import { gameAreas, GameHead, GameSide } from '#src/fans/GameLayout'
 import { currentSupporter } from '#src/fans/require-supporter'
 import { mayTakePart } from '#src/fans/take-part'
 import { FocusOnLoad } from '#src/FocusOnLoad'
 import { pageMetadata } from '#src/metadata'
-import { pageAreas } from '#src/page-areas'
 
 import { PageLogIn } from '../inloggen/PageLogIn'
 import { BlockedCard, Message, messages, ScoreCard } from './MonthQuizCards'
@@ -30,8 +32,9 @@ import { MonthQuizForm } from './MonthQuizForm'
 import { Paragraphs } from './Paragraphs'
 import { participantsText } from './QuizResult'
 
-const areas = pageAreas({ main: ['month', 'latest', 'archive'] })
-const areasWithoutLatest = pageAreas({ main: ['month', 'archive'] })
+// The quiz of the month and the archive stand in the wide column, the cards beside the game in
+// the narrow one (`GameSide`).
+const areas = gameAreas(['month', 'archive'])
 
 const messageId = 'fantest-melding'
 
@@ -78,6 +81,12 @@ export default async function FantestPage({
     quiz !== undefined && supporter !== undefined && mayTakePart(supporter)
       ? await findEntry(db, supporter.id, quiz.id)
       : undefined
+  // The score of the supporter on the last quiz of the editors that is over ("Vorige ronde").
+  const latestEntry =
+    latest !== undefined && supporter !== undefined && mayTakePart(supporter)
+      ? await findEntry(db, supporter.id, latest.id)
+      : undefined
+  const archiveFigures = supporter === undefined ? await quizFigures() : undefined
   // A notice is about this supporter, so a visitor with the same address sees none. That the
   // answers are stored is only said when they are.
   const message = (Object.keys(messages) as (keyof typeof messages)[]).find(
@@ -88,11 +97,8 @@ export default async function FantestPage({
   )
 
   return (
-    <Page.Main areas={latest === undefined ? areasWithoutLatest : areas}>
-      <Page.Cell area="head">
-        <Heading level={1}>Fantest</Heading>
-        <Text appearance="intro">Elke maand tien vragen over sc Heerenveen.</Text>
-      </Page.Cell>
+    <Page.Main areas={areas}>
+      <GameHead intro="Elke maand tien vragen over sc Heerenveen." title="Fantest" />
       <Page.Cell area="month">
         <Heading id="fantest-maand" level={2}>
           {capital(when)}
@@ -113,11 +119,6 @@ export default async function FantestPage({
           </>
         )}
       </Page.Cell>
-      {latest === undefined ? null : (
-        <Page.Cell area="latest">
-          <LatestResult figures={figures.get(latest.id)} month={latest} />
-        </Page.Cell>
-      )}
       <Page.Cell area="archive">
         {latest === undefined ? (
           <>
@@ -153,6 +154,30 @@ export default async function FantestPage({
           </Card>
         ))}
       </Page.Cell>
+      <GameSide
+        cards={{
+          lastRound:
+            latest === undefined ? null : (
+              <LastRound entry={latestEntry} figures={figures.get(latest.id)} month={latest} />
+            ),
+          rules: <FantestRulesCard />,
+          statistics:
+            archiveFigures === undefined ? null : (
+              <GameStatisticsCard
+                extra={[{ figure: formatNumber(archiveFigures.played), label: 'keer gespeeld, toen' }]}
+                figures={{
+                  archive: {
+                    count: archiveFigures.quizzes,
+                    label: 'Fantesten in het archief van de Fansite, 2001 tot 2005',
+                  },
+                }}
+                game="fantest"
+              />
+            ),
+        }}
+        label="De cijfers en de spelregels"
+        loggedIn={supporter !== undefined}
+      />
     </Page.Main>
   )
 }
@@ -212,29 +237,57 @@ function cardOf(
   )
 }
 
-/** How everybody did on the last quiz of the editors that is over, and the way to it. */
-function LatestResult({ figures, month }: { figures: MonthFigures | undefined; month: ArchiveMonth }) {
+/** The card "Spelregels" beside the game. The Fantest has no page of rules, so no link. */
+function FantestRulesCard() {
+  return (
+    <RulesCard game="fantest">
+      <Text>
+        Elke maand beantwoord je tien vragen over sc Heerenveen. Je kunt de Fantest van de lopende maand één keer doen.
+        Oude Fantesten speel je na, zonder dat we je score bewaren.
+      </Text>
+    </RulesCard>
+  )
+}
+
+/**
+ * The card "Vorige ronde" of the Fantest (#2269): the last quiz of the editors that is over,
+ * the score of the supporter when they played it, how everybody did and the way to the right
+ * answers.
+ */
+function LastRound({
+  entry,
+  figures,
+  month,
+}: {
+  entry: undefined | { score: number }
+  figures: MonthFigures | undefined
+  month: ArchiveMonth
+}) {
   const when = monthTitle(month.year, month.month)
+  const name = when.split(' ')[0] ?? when
   const average = averageOf(figures)
   const participants = figures?.participants ?? 0
 
   return (
-    <Card aria-labelledby="fantest-uitslag" surface="strong">
-      <Heading id="fantest-uitslag" level={2}>
-        Uitslag van {when}
-      </Heading>
+    <LastRoundCard game="fantest">
+      <Text>
+        {`Fantest ${name}: `}
+        {entry === undefined ? (
+          'je deed niet mee.'
+        ) : (
+          <>
+            {'jij had '}
+            <Strong>{`${entry.score} van ${month.questions}`}</Strong>
+            {'.'}
+          </>
+        )}
+      </Text>
       {figures === undefined || average === undefined || participants < quizMinimum ? (
-        <Text>{participantsText(participants)}</Text>
+        <Text appearance="meta">{participantsText(participants)}.</Text>
       ) : (
-        <KeyFigures
-          figures={[
-            { figure: averageText(average), label: 'gemiddeld', note: `van ${month.questions}` },
-            { figure: formatNumber(participants), label: 'deden mee', note: `in ${when}` },
-            { figure: formatNumber(figures.allRight), label: 'keer alles goed', note: `alle ${month.questions} goed` },
-          ]}
-        />
+        <Text appearance="meta">{`Gemiddeld ${averageText(average)}, van ${formatNumber(participants)} fans.`}</Text>
       )}
-      <CardLink href={monthPath(month.year, month.month)}>Bekijk de goede antwoorden</CardLink>
-    </Card>
+      <CardLink href={monthPath(month.year, month.month)}>{`Goede antwoorden van ${name}`}</CardLink>
+    </LastRoundCard>
   )
 }

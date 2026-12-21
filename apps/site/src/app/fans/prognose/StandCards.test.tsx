@@ -63,21 +63,36 @@ describe('the table of the ranking', () => {
 
 describe('the card Stand', () => {
   it('shows the top five, the own row under them, and the link to the whole ranking', () => {
-    const html = renderToStaticMarkup(<StandCard ranking={ranking} season="2026/27" supporterId={30} />)
+    const round = new Map([
+      [1, 30],
+      [30, 12],
+    ])
+    const html = renderToStaticMarkup(<StandCard ranking={ranking} round={round} season="2026/27" supporterId={30} />)
 
     expect(html).toContain('Stand 2026/27')
+    // The column "Ronde" has the points of the last round with a plus, and a dash without.
+    expect(html).toContain('>Ronde<')
+    expect(html).toContain('+30')
+    expect(html).toContain('+12')
+    expect(html).toContain('–')
+    expect(html).toContain('Ronde: de punten van de vorige ronde')
     expect(html).toContain('supporter5')
     expect(html).not.toContain('supporter6<')
     expect(html).toContain('supporter30')
     expect(html).toContain('Jij')
     expect(html).toContain('href="/fans/prognose/stand"')
     expect(html).toContain('Hele <span class="hf-icon-word">stan<span class="hf-icon-tail">d')
-    expect(html).not.toMatch(/hf-card-(soft|strong|warm)/)
+    expect(html).toContain('hf-card-soft')
   })
 
   it('says so when the season has no ranking yet', () => {
     const html = renderToStaticMarkup(
-      <StandCard ranking={{ counted: 0, matchCount: 0, rows: [] }} season="2026/27" supporterId={undefined} />,
+      <StandCard
+        ranking={{ counted: 0, matchCount: 0, rows: [] }}
+        round={new Map()}
+        season="2026/27"
+        supporterId={undefined}
+      />,
     )
 
     expect(html).toContain('Nog geen stand dit seizoen.')
