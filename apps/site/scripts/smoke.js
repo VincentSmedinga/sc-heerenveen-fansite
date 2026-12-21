@@ -2858,12 +2858,14 @@ await withEmptyDatabase((database) =>
       predictions.headers.get('location') ?? '',
       /\/fans\/inloggen\?terug=%2Ffans%2Fprognose%2Fje-voorspellingen$/,
     )
-    // The card Stand with the way to the whole ranking, which says nothing was predicted yet.
-    assert.match(predictionHtml, /<h2[^>]*>Stand<\/h2>/)
-    assert.match(
-      predictionHtml,
-      /<a [^>]*href="\/fans\/prognose\/stand"[^>]*>Hele <span class="hf-icon-word">stan<span class="hf-icon-tail">d</,
-    )
+    // Beside the game a visitor sees the figures and the rules, with the way to the page of the
+    // rules, and has no list of predictions, no points and no ranking (#2269).
+    assert.match(predictionHtml, /<h2[^>]*>In cijfers<\/h2>/)
+    assert.match(predictionHtml, /<h2[^>]*>Spelregels<\/h2>/)
+    assert.match(predictionHtml, /Voorspel de rust- en de eindstand van de volgende drie wedstrijden\./)
+    assert.match(predictionHtml, /href="\/fans\/prognose\/spelregels"/)
+    assert.doesNotMatch(predictionHtml, /Jouw voorspellingen/)
+    assert.doesNotMatch(predictionHtml, /<h2[^>]*>(?:Stand|Je punten|Vorige ronde)<\/h2>/)
 
     const ranking = await fetch(`${origin}/fans/prognose/stand`)
 
@@ -2936,15 +2938,16 @@ await withEmptyDatabase((database) =>
     assert.match(fourHtml, /<h2[^>]*>Jouw vier<\/h2>/)
     assert.match(fourHtml, /Log in om je vier te kiezen/)
     assert.doesNotMatch(fourHtml, /type="checkbox"/)
-    assert.match(fourHtml, /<h2[^>]*>Stand<\/h2>/)
+    assert.match(fourHtml, /<h2[^>]*>In cijfers<\/h2>/)
+    assert.doesNotMatch(fourHtml, /<h2[^>]*>(?:Stand|Je punten|Vorige ronde)<\/h2>/)
 
     const fourRanking = await fetch(`${origin}/fans/fjouwer/stand`)
 
     assert.equal(fourRanking.status, 200, '/fans/fjouwer/stand must be there')
     assert.match(await fourRanking.text(), /<h1[^>]*>Stand Fjouwer<\/h1>/)
-    // The scoring is public and the same for everybody; the points of a four are not there.
-    assert.match(fourHtml, /<h2[^>]*>Punten<\/h2>/)
-    assert.match(fourHtml, /Het verslag van de redactie beslist wat een speler deed\./)
+    // The rules are public and the same for everybody; the points of a four are not there.
+    assert.match(fourHtml, /<h2[^>]*>Spelregels<\/h2>/)
+    assert.match(fourHtml, /De punten komen uit het verslag van de redactie\./)
     assert.doesNotMatch(fourHtml, /Eerdere wedstrijden/)
     assert.equal(four.headers.get('cache-control'), 'no-store')
     assert.equal(four.headers.get('x-robots-tag'), 'noindex, nofollow')
