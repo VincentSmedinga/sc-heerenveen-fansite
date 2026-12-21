@@ -2301,16 +2301,26 @@ await withEmptyDatabase((database) =>
     ])
     assert.match(allPlayersHtml, /<title>Alle spelers, alle cijfers \d{4}\/\d{2}[^<]*<\/title>/)
     assert.match(allPlayersHtml, /<a [^>]*aria-current="page"[^>]*href="\/spelers\/speeltijd"[^>]*>Speeltijd<\/a>/)
-    assert.match(allPlayersHtml, /<a [^>]*href="\/spelers\/speeltijd"[^>]*>.*?Speeltijd \d{4}\/\d{2}<\/a>/)
+    // The link back has the icon of a link inside it, so match on the text without the markup.
+    assert.ok(
+      [...allPlayersHtml.matchAll(/<a [^>]*href="\/spelers\/speeltijd"[^>]*>(.*?)<\/a>/gs)].some((link) =>
+        /^Speeltijd \d{4}\/\d{2}$/.test(link[1].replaceAll(/<[^>]*>/g, '')),
+      ),
+    )
     assert.match(allPlayersHtml, /<form [^>]*action="\/spelers\/speeltijd\/alle-spelers\/kies"/)
     assert.equal(allPlayersHtml.match(/<th [^>]*scope="col"/g)?.length, 17)
-    assert.match(allPlayersHtml, /<th [^>]*aria-sort="descending"[^>]*scope="col"><span title="Minuten">/)
+    // The header the table is sorted on has the arrow of the order, as the only `aria-sort`.
+    const sortedHeads = (html) =>
+      [...html.matchAll(/<th [^>]*aria-sort="(ascending|descending)"[^>]*>(.*?)<\/th>/gs)].map(
+        ([, direction, cell]) => `${cell.replaceAll(/<[^>]*>/g, '')} ${direction}`,
+      )
+    assert.deepEqual(sortedHeads(allPlayersHtml), ['minuten descending'])
     assert.equal(allPlayersHtml.match(/aria-sort=/g)?.length, 1)
     const allPlayersByAssists = await (await fetch(`${origin}/spelers/speeltijd/alle-spelers?sorteer=assists`)).text()
-    assert.match(allPlayersByAssists, /<th [^>]*aria-sort="descending"[^>]*scope="col"><span title="Assists">/)
+    assert.deepEqual(sortedHeads(allPlayersByAssists), ['assists descending'])
     assert.equal(allPlayersByAssists.match(/aria-sort=/g)?.length, 1)
     const allPlayersUnknownSort = await (await fetch(`${origin}/spelers/speeltijd/alle-spelers?sorteer=onzin`)).text()
-    assert.match(allPlayersUnknownSort, /<th [^>]*aria-sort="descending"[^>]*scope="col"><span title="Minuten">/)
+    assert.deepEqual(sortedHeads(allPlayersUnknownSort), ['minuten descending'])
     const noReportAllPlayers = await (await fetch(`${origin}/spelers/speeltijd/${noReportSlug}/alle-spelers`)).text()
     assert.ok(noReportAllPlayers.includes(`Van ${noReportSeason} hebben we geen opstellingen, minuten of assists.`))
     assert.doesNotMatch(noReportAllPlayers, /<table/)
