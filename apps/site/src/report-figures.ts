@@ -19,10 +19,18 @@ export const reportPlaces = 5
 /**
  * A figure the lists are for. `substituted` is the times a player came on (the column
  * `substituted`, ingevallen) and `substitutedOff` the times he went off for another player.
- * `cards` is the yellow and the red cards together.
+ * `cards` is the yellow and the red cards together, and `goalInvolvement` the goals and the
+ * assists together (#2289).
  */
 export type RankedFigure =
-  'assists' | 'cards' | 'minutes' | 'substituted' | 'substitutedOff' | 'substituteGoals' | 'wholeMatches'
+  | 'assists'
+  | 'cards'
+  | 'goalInvolvement'
+  | 'minutes'
+  | 'substituted'
+  | 'substitutedOff'
+  | 'substituteGoals'
+  | 'wholeMatches'
 
 /**
  * The yellow and the red cards of a player, as the columns Geel and Rood of the table of all
@@ -77,6 +85,40 @@ export type ReportFigures = {
  */
 export const reportsCoverSeason = ({ known, played }: Pick<ReportFigures, 'known' | 'played'>) =>
   played > 0 && known * 2 >= played
+
+/**
+ * How many goals of our players the reports of a season need before the card Betrokken bij
+ * doelpunten (#2289) may show: a few goals at the start of a season decide nothing.
+ */
+export const involvementMinGoals = 10
+
+/**
+ * The percentage of those goals that must have an assist: 70. A total of goals and assists puts
+ * players in an order, and that order is unfair when the assists are missing. A penalty never
+ * has an assist, so even with all the data a season does not reach much above 80%, and 2026/27
+ * has 76% before it is over. The card Assists has no such limit: its figure only says how many
+ * assists we know.
+ */
+export const involvementMinAssistPercent = 70
+
+/**
+ * Whether a season has the card Betrokken bij doelpunten (#2289): the reports cover it
+ * (`reportsCoverSeason`), they have at least `involvementMinGoals` goals of our players, and at
+ * least `involvementMinAssistPercent` per cent of those goals has an assist. The figures are
+ * those of the whole season, whatever competition the reader chose, so the card does not come
+ * and go with the switch.
+ */
+export function hasGoalInvolvement(figures: Pick<ReportFigures, 'known' | 'played' | 'players'>): boolean {
+  const goals = figures.players.reduce((total, player) => total + player.goals, 0)
+  const assists = figures.players.reduce((total, player) => total + player.assists, 0)
+
+  return (
+    reportsCoverSeason(figures) &&
+    goals >= involvementMinGoals &&
+    // Whole numbers, so exactly 70% counts and no rounding decides.
+    assists * 100 >= goals * involvementMinAssistPercent
+  )
+}
 
 /**
  * The minutes of a player as a share of the most he could have played (`maxMinutes`), as the
@@ -160,14 +202,18 @@ export function rankedPlaces(
   figure: RankedFigure,
   top: boolean,
 ): { rows: TopScorersTableRow[]; total: number } {
+  // The goals and the assists together put the player with more goals first at the same total,
+  // and only players with the same goals and assists share a place.
+  const tieBreak = (stats: PlayerReportStats) => (figure === 'goalInvolvement' ? stats.goals : 0)
   const counted = players
     .filter((stats) => rankedCount(stats, figure) > 0)
-    .toSorted((a, b) => rankedCount(b, figure) - rankedCount(a, figure) || byName(a, b))
+    .toSorted((a, b) => rankedCount(b, figure) - rankedCount(a, figure) || tieBreak(b) - tieBreak(a) || byName(a, b))
   const rows: TopScorersTableRow[] = []
 
   for (const stats of counted) {
     const count = rankedCount(stats, figure)
-    const position = counted.findIndex((other) => rankedCount(other, figure) === count) + 1
+    const position =
+      counted.findIndex((other) => rankedCount(other, figure) === count && tieBreak(other) === tieBreak(stats)) + 1
     const player = { id: stats.playerId, ...nameOf(stats), ...hrefOf(stats) }
     const shown = shownOf(stats, figure)
     const same =
@@ -244,14 +290,23 @@ function rankedCount(stats: PlayerReportStats, figure: RankedFigure) {
     return yellow + red
   }
 
+  if (figure === 'goalInvolvement') {
+    return stats.goals + stats.assists
+  }
+
   return figure === 'substituted' ? stats.substitutions : stats[figure]
 }
 
 /**
  * What a row of a list shows: the count it ranks by, or for the cards the yellow ones, with the
- * red ones in the second column.
+ * red ones in the second column. For the goals and the assists together it is the goals, with
+ * the assists in the second column and the total in the third.
  */
-function shownOf(stats: PlayerReportStats, figure: RankedFigure): { goals: number; second?: number } {
+function shownOf(stats: PlayerReportStats, figure: RankedFigure): { goals: number; second?: number; third?: number } {
+  if (figure === 'goalInvolvement') {
+    return { goals: stats.goals, second: stats.assists, third: stats.goals + stats.assists }
+  }
+
   if (figure === 'cards') {
     const { red, yellow } = cardsOf(stats)
 

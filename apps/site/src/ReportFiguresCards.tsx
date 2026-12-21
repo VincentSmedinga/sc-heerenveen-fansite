@@ -69,6 +69,8 @@ type Ranking = {
   second?: TableColumn
   /** The places show their minutes as a share of the most a player could have played. */
   shares?: true
+  /** The third column of figures, after `second`: the one the places follow. */
+  third?: TableColumn
   topLine: (total: number, figures: ReportFigures) => string
   unknown: string
 }
@@ -99,6 +101,22 @@ const rankings = {
     second: tableColumns.red,
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die een kaart kregen`,
     unknown: 'de kaarten',
+  },
+  goalInvolvement: {
+    anchor: 'betrokken',
+    caption: 'spelers die bij de meeste doelpunten betrokken waren bij sc Heerenveen',
+    column: tableColumns.goals,
+    empty: 'Er is nog geen doelpunt of assist in de verslagen.',
+    emptyOver: (season: string) => `In de verslagen van ${season} staat geen doelpunt of assist.`,
+    heading: 'Betrokken bij doelpunten',
+    line: (total: number) =>
+      total === 1 ? '1 speler was bij een doelpunt betrokken' : `${total} spelers waren bij een doelpunt betrokken`,
+    note: () =>
+      'Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf, ieder één keer. Een strafschop telt als doelpunt, een eigen doelpunt niet.',
+    second: tableColumns.assists,
+    third: tableColumns.goalInvolvement,
+    topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die bij een doelpunt betrokken waren`,
+    unknown: 'de doelpunten en assists',
   },
   minutes: {
     anchor: 'minuten',
@@ -216,10 +234,11 @@ export function AllPlayersCard({
  * whole matches, the times off, the times on or the cards): a line under the heading for how
  * many players it is, the table with equal places shared, and under it what the figures rest
  * on. The cards have two columns, the yellow and the red, and a sentence under the table that
- * says how a yellow-red card counts. The card is soft and in the sidebar, and has the button
- * for an image. The card Invallers die scoorden differs (#2098): its line counts goals, and
- * each player has a row of their own, that opens to the matches in which the player scored
- * after coming on.
+ * says how a yellow-red card counts. Betrokken bij doelpunten (#2289) has three: the goals, the
+ * assists and their total, which the places follow. The card is soft and in the sidebar, and
+ * has the button for an image. The card Invallers die scoorden differs (#2098): its line counts
+ * goals, and each player has a row of their own, that opens to the matches in which the player
+ * scored after coming on.
  */
 export function RankingCard({
   competition,
@@ -271,6 +290,7 @@ export function RankingCard({
             figure={words.column}
             rows={rows}
             secondFigure={words.second}
+            thirdFigure={words.third}
           />
           {words.note === undefined ? null : <Text appearance="meta">{words.note(figures)}</Text>}
         </>

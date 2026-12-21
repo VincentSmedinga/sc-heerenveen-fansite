@@ -1,14 +1,17 @@
 import { connect, type Database } from '@fansite/db/client'
 import { withClubs } from '@fansite/db/clubs'
 import { readDatabaseEnv } from '@fansite/db/env'
-import { matchAppearances, matches, matchReports, players } from '@fansite/db/schema'
+import { matchAppearances, matches, matchGoals, matchReports, players } from '@fansite/db/schema'
 import { and, eq, inArray } from 'drizzle-orm'
 import path from 'node:path'
 
 // Made-up line-ups for the card "Wie stond waar?" of Spelers › Speeltijd (#2074): a season of
-// its own with six league matches and one cup match, all 0-0, with a report that is klaar. In
-// two of the league matches another player is our left winger, so that place has a second name,
-// and the cup has too few matches for a pitch. No other check uses the season.
+// its own with six league matches and one cup match, with a report that is klaar. In two of the
+// league matches another player is our left winger, so that place has a second name, and the
+// cup has too few matches for a pitch. The first three league matches have four goals each,
+// nine of the twelve with an assist, which is enough for the card "Betrokken bij doelpunten"
+// (#2289): the season has the card, and the made-up season of the other checks, with eight
+// goals, has not. No other check uses the season.
 
 export const lineUpSeason = '2009/10'
 
@@ -37,6 +40,22 @@ const otherWinger = ['Olivier', 'Invaller'] as const
 const leftWing = 7
 
 const leagueMatches = 6
+
+/**
+ * The goals of each of the first three league matches, by the place of the scorer in the
+ * line-up and of the player who gave the assist. Over the three matches Spits has six goals,
+ * Balafpakker six assists and Tussenin three goals and three assists, all six together; Van
+ * der Voorbeeldstraat-Proefmans has three goals. So the card has a tie at six, ordered by the
+ * goals.
+ */
+const goalsPerMatch: readonly [scorer: number, assist: null | number][] = [
+  [11, 7],
+  [11, 9],
+  [10, 7],
+  [9, null],
+]
+
+const matchesWithGoals = 3
 
 const fullName = (name: readonly [string, string]) => name.join(' ')
 
@@ -99,7 +118,7 @@ export async function seedSeasonLineUps(db: Database) {
     return {
       competition: index < leagueMatches ? ('Eredivisie' as const) : ('KNVB Beker' as const),
       goalsAgainst: 0,
-      goalsFor: 0,
+      goalsFor: index < matchesWithGoals ? goalsPerMatch.length : 0,
       home: true,
       kickoffAt: day,
       matchDate: day.toISOString().slice(0, 10),
@@ -136,6 +155,27 @@ export async function seedSeasonLineUps(db: Database) {
         }
       }),
     )
+
+    if (index < matchesWithGoals) {
+      const placed = new Map(
+        (await db.select().from(matchAppearances).where(eq(matchAppearances.matchId, matchId))).map((appearance) => [
+          appearance.place,
+          appearance,
+        ]),
+      )
+
+      await db.insert(matchGoals).values(
+        goalsPerMatch.map(([scorer, assist], goal) => ({
+          appearanceId: placed.get(scorer)!.id,
+          assistAppearanceId: assist === null ? null : placed.get(assist)!.id,
+          matchId,
+          minute: 10 + goal * 20,
+          ours: true,
+          playerId: placed.get(scorer)!.playerId,
+          sourceName: placed.get(scorer)!.sourceName,
+        })),
+      )
+    }
   }
 }
 
