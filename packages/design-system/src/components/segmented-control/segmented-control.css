@@ -23,11 +23,13 @@
  * page does. Page.Toolbar is such a place. The limits depend on the number of options, because
  * the width of the control does. The class hf-segmented-compact takes the tight step always.
  *
- * When the options still do not fit side by side, as with large text on a phone, they stand
- * under each other, each as wide as the track, and the thumb moves up and down. A word never
- * breaks into loose letters. The component sees that the options went onto a second line and
- * sets the attribute data-stacked (see useSegmentedThumb). Without script the options wrap onto
- * as many lines as they need.
+ * When the options do not fit side by side, as with large text on a phone, they stay on one row
+ * and the row scrolls sideways inside the track. Nothing wraps and nothing stands under another
+ * option, and the page never scrolls sideways. The scrollbar is hidden: an option cut off at
+ * the edge shows that there is more, and a chosen option or a focused one scrolls into view
+ * (see useSegmentedThumb). The thumb is positioned inside the track, so it scrolls with the
+ * options. Without script the row is also one line that scrolls. With reduced motion the row
+ * scrolls without animation. On paper only the choice stays, and nothing scrolls.
  *
  * Between two pages, when the options are links without script, the next page loads with the
  * thumb already under the new choice: nothing slides and nothing flashes. There is no view
@@ -44,13 +46,28 @@
     border-radius: 0.5rem;
     box-sizing: border-box;
     display: inline-flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     isolation: isolate;
     justify-self: start;
     max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow-x: auto;
+    /* stylelint-disable-next-line plugin/use-baseline -- the cut-off option shows there is more; ::-webkit-scrollbar below covers Safari before 18.2 */
+    scrollbar-width: none;
     min-block-size: var(--hf-segmented-size);
     padding-inline: var(--hf-segmented-edge);
     position: relative;
+
+    /* Room at the edge for a focused or chosen option that scrolls into view. */
+    scroll-padding-inline: var(--hf-space-m);
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
 
     /* The thumb of the group, once it is measured: inside the chosen option, at the edge. */
     &::before {
@@ -64,11 +81,6 @@
         inline-size var(--hf-motion-duration-medium) var(--hf-motion-ease-change),
         block-size var(--hf-motion-duration-medium) var(--hf-motion-ease-change);
       translate: var(--hf-segmented-x) var(--hf-segmented-y);
-    }
-
-    /* The options under each other, each as wide as the track. */
-    &[data-stacked] {
-      flex-direction: column;
     }
 
     &[data-placed]::before {
@@ -116,14 +128,13 @@
       color: var(--hf-colour-text-secondary);
       cursor: pointer;
       display: flex;
-      flex: 0 1 auto;
+      flex: 0 0 auto;
       font-weight: var(--hf-body-font-weight);
       justify-content: center;
       min-block-size: var(--hf-segmented-size);
-      min-inline-size: 0;
 
-      /* As body.css, also inside a box that breaks anywhere: never a word in loose letters. */
-      overflow-wrap: break-word;
+      /* One row: an option never breaks, the row scrolls instead. */
+      white-space: nowrap;
       padding-block: 0;
       padding-inline: var(--hf-segmented-padding);
       position: relative;
@@ -247,15 +258,6 @@
     &:has(.hf-icon-head)::after {
       padding-inline-start: 1.375em;
     }
-
-    /*
-     * Elsewhere an icon never stands alone on a line. Here an option that is too narrow for
-     * both, as with large letters on a phone, puts the icon above its word, so the word
-     * stays inside the option. An option with room keeps them side by side.
-     */
-    .hf-icon-head {
-      white-space: normal;
-    }
   }
 }
 
@@ -275,6 +277,7 @@
       background: none;
       display: block;
       min-block-size: 0;
+      overflow: visible;
       padding-inline: 0;
 
       &:not(:has(> :is([aria-pressed='true'], [aria-current]))) {

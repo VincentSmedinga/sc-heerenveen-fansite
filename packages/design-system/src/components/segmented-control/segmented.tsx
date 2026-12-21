@@ -1,11 +1,9 @@
-import { type ReactNode, type RefObject, useLayoutEffect } from 'react'
+import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react'
 
 /**
- * Puts the options under each other when they do not fit side by side, and the thumb under the
- * chosen option. The options wrap onto a second line when they do not fit, as with large text
- * on a phone; the group then marks itself with `data-stacked`, and the stylesheet puts them all
- * under each other. Each time the group or its place changes size it tries them side by side
- * again first.
+ * Puts the thumb under the chosen option, and scrolls the chosen option into view. The options
+ * stay on one row that scrolls sideways inside the group when they do not fit (the stylesheet
+ * says how); the thumb is placed inside the group, so it scrolls along.
  *
  * The options are as wide as their text, so the thumb cannot be placed from a count and an
  * index: the group measures the chosen option and gives the thumb its place and size as four
@@ -18,8 +16,16 @@ import { type ReactNode, type RefObject, useLayoutEffect } from 'react'
  *
  * A new choice slides. A new width of the place, as after turning a phone, makes the thumb jump
  * (`data-jump`): on its way from the old place it would stick out and make the page scroll.
+ *
+ * On the first run and after each new choice the group scrolls the chosen option to the middle,
+ * so the options on both sides are cut off at the edge, which shows that there is more; one
+ * that is wider than the group starts at the edge. The first time it jumps there; later
+ * it follows the scroll behaviour of the stylesheet, which is instant with reduced motion. A
+ * resize only places the thumb again and leaves the scroll alone.
  */
 export const useSegmentedThumb = (group: RefObject<HTMLDivElement | null>, value: string) => {
+  const scrolled = useRef(false)
+
   useLayoutEffect(() => {
     const element = group.current
 
@@ -34,15 +40,6 @@ export const useSegmentedThumb = (group: RefObject<HTMLDivElement | null>, value
 
       element.toggleAttribute('data-jump', width !== undefined && width !== next)
       width = next
-
-      // Side by side first, and under each other only when an option went onto a new line.
-      element.removeAttribute('data-stacked')
-
-      const options = [...element.children].filter((option) => option instanceof HTMLElement)
-
-      if (options.some((option) => option.offsetTop !== options[0]?.offsetTop)) {
-        element.setAttribute('data-stacked', '')
-      }
 
       const chosen = element.querySelector<HTMLElement>(':scope > [aria-current], :scope > [aria-pressed="true"]')
 
@@ -61,10 +58,22 @@ export const useSegmentedThumb = (group: RefObject<HTMLDivElement | null>, value
 
     place()
 
+    const chosen = element.querySelector<HTMLElement>(':scope > [aria-current], :scope > [aria-pressed="true"]')
+
+    if (chosen && element.scrollWidth > element.clientWidth) {
+      // One that is wider than the group starts at the edge, so it is read from the start.
+      const left =
+        chosen.offsetWidth >= element.clientWidth
+          ? chosen.offsetLeft
+          : chosen.offsetLeft + chosen.offsetWidth / 2 - element.clientWidth / 2
+
+      element.scrollTo({ behavior: scrolled.current ? 'auto' : 'instant', left })
+    }
+
+    scrolled.current = true
+
     // The options change size when the font arrives and when the text gets larger, and the
-    // place changes when the window does. Options under each other make the group as wide as
-    // the widest option, so a place that gets wider does not change the group: the observer
-    // watches the place too, so the options go side by side again when they fit.
+    // place changes when the window does: the thumb is placed again each time.
     if (typeof ResizeObserver === 'undefined') {
       return
     }

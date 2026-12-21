@@ -115,7 +115,6 @@ describe('SegmentedControl', () => {
     expect(group.style.getPropertyValue('--hf-segmented-width')).toBe('80px')
     expect(group.style.getPropertyValue('--hf-segmented-height')).toBe('44px')
     expect(group.hasAttribute('data-placed')).toBe(true)
-    expect(group.hasAttribute('data-stacked')).toBe(false)
 
     rerender(
       <SegmentedControl
@@ -229,14 +228,14 @@ describe('SegmentedControl', () => {
 
     expect(button.querySelector('.hf-segmented-label')?.getAttribute('data-label')).toBe('Licht')
   })
-})
 
-// Last in the file: it measures the options under each other, and gives jsdom its own
-// measures back after it.
-describe('SegmentedControl with options that do not fit side by side', () => {
-  measureOptions('stacked')
+  it('scrolls the pressed button to the middle of a row that is wider than the group', () => {
+    const scrollTo = vi.fn()
 
-  it('puts the options under each other, and the thumb under the pressed one', () => {
+    Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: scrollTo })
+    Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, get: () => 240 })
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 100 })
+
     render(
       <SegmentedControl
         label="Thema"
@@ -245,11 +244,12 @@ describe('SegmentedControl with options that do not fit side by side', () => {
         value="system"
       />,
     )
-    const group = screen.getByRole('group', { name: 'Thema' })
 
-    expect(group.hasAttribute('data-stacked')).toBe(true)
-    expect(group.style.getPropertyValue('--hf-segmented-x')).toBe('0px')
-    expect(group.style.getPropertyValue('--hf-segmented-y')).toBe('88px')
-    expect(group.style.getPropertyValue('--hf-segmented-height')).toBe('44px')
+    // The third button is at 160px, 80px wide: its middle, 200px, goes to the middle of 100px.
+    expect(scrollTo).toHaveBeenCalledWith({ behavior: 'instant', left: 150 })
+
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollTo')
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollWidth')
+    Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth')
   })
 })

@@ -6260,6 +6260,7 @@
   In Op deze dag liepen de namen over de uitslag, en Alle, Thuis en Uit braken met tekst op 150 procent in losse letters.
   Na de wijziging maken deze onderdelen geen pagina breder, gemeten met de tekstgrootte van de browser op 150 en 200 procent en met de tekstafstand, op 320 en 360 pixels, met de verzonnen gegevens.
 - **Alternatieven:** de legenda en de tabel samen laten schuiven (de legenda hoort bij de pagina, niet bij de tabel); de uitslag inkorten of de namen afkappen (dan valt er iets weg); keuzes over twee regels laten doorlopen, ook met script (een rij van twee en een van één leest niet als één keuze); een keuzelijst in plaats van de schakelaar op een smalle plek (een tweede bediening voor dezelfde keuze).
+- **Later:** zie _De keuzes van SegmentedControl en SegmentedLinks blijven één rij en schuiven zijwaarts_ (21 december 2026): bij **Keuzes** staan de keuzes niet meer onder elkaar en `data-stacked` bestaat niet meer; de rij blijft één regel en schuift. De rest van dit besluit blijft.
 
 ## Met grote tekst past de pagina van een wedstrijd op een telefoon
 
@@ -8152,3 +8153,19 @@
   - **Onbekend:** een waarde die geen kolom is, een kolom die in dit seizoen ontbreekt en een waarde die twee keer voorkomt, geven de gewone beginvolgorde en geen pagina "niet gevonden".
 - **Waarom:** een link vanaf een kaart moet de tabel in de goede volgorde openen, ook zonder JavaScript, en de pagina is dynamisch.
 - **Alternatieven:** een anker zoals `#assists` met een script (werkt niet zonder JavaScript); elke klik in het adres zetten (elke klik wordt een verzoek, de tabel hoeft niet te herladen, en meerdere tabellen botsen).
+
+## De keuzes van SegmentedControl en SegmentedLinks blijven één rij en schuiven zijwaarts
+
+- **Datum:** 21 december 2026
+- **Besluit:** beide onderdelen houden hun keuzes op één rij en laten die zijwaarts schuiven binnen de baan, op elke breedte; ze stapelen niet meer (#2329).
+  - **Rij:** de baan is `overflow-x: auto` zonder scrollbalk, de keuzes breken niet af en krimpen niet (`white-space: nowrap`, `flex: 0 0 auto`).
+    `data-stacked`, de meting die het zette en het afbreken zonder script zijn weg.
+  - **Gekozen keuze:** `useSegmentedThumb` schuift de gekozen keuze naar het midden van de baan bij het laden (zonder animatie) en bij een nieuwe keuze.
+    Een keuze die met het toetsenbord de focus krijgt, schuift zelf in beeld, met `scroll-padding-inline` als ruimte aan de rand.
+  - **Baan:** het blok achter de gekozen keuze staat in de baan en schuift dus mee.
+  - **Dat er meer is:** een afgesneden keuze aan de rand, zonder verloop of schaduw.
+  - **Bewegen:** `scroll-behavior: smooth` alleen bij `prefers-reduced-motion: no-preference`.
+  - **Papier:** ongewijzigd; de baan scrolt niet.
+- **Waarom:** een rij onder elkaar vult een telefoon, en de lange namen die het stapelen nodig maakten (#1793) schuiven nu zonder de pagina te verbreden.
+  Een rij die alleen in een eigen vak schuift, voldoet aan WCAG 1.4.10, en de toetsenbordbediening verandert niet.
+- **Alternatieven:** alleen de groepen van de tabel laten schuiven (twee soorten gedrag naast elkaar); alleen `SegmentedControl`; een verloop of schaduw aan de rand (de afgesneden keuze zegt het al); een scrollbalk tonen (die maakt de baan hoger).

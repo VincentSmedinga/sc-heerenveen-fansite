@@ -27,7 +27,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Dezelfde baan met een knop als SegmentedControl, voor een keuze die een adres is, zoals de wedstrijden die een pagina telt. Je kiest hem als de keuze in het adres moet staan en ook zonder JavaScript moet werken.',
-          'Elke keuze is zo breed als zijn tekst, dus een schakelaar met drie keuzes is korter dan een met vijf. Staat hij op een plek die smaller is dan hijzelf, zoals de werkbalk van een pagina, dan wordt hij strakker: iets kleinere letters en minder ruimte aan weerskanten. De plek beslist dat, de pagina niet. Passen de keuzes dan nog niet naast elkaar, dan staan ze onder elkaar.',
+          'Elke keuze is zo breed als zijn tekst, dus een schakelaar met drie keuzes is korter dan een met vijf. Staat hij op een plek die smaller is dan hijzelf, zoals de werkbalk van een pagina, dan wordt hij strakker: iets kleinere letters en minder ruimte aan weerskanten. De plek beslist dat, de pagina niet. Passen de keuzes dan nog niet naast elkaar, dan blijven ze op één rij en schuift die zijwaarts.',
           'Geef de schakelaar met `place` een plek, zoals `stand`, dan schuift de knop als de volgende pagina dezelfde schakelaar met een andere keuze heeft.',
         ].join('\n'),
       },
@@ -93,14 +93,14 @@ export const HomeAndAway = meta.story({
   name: 'Thuis en uit met een pictogram',
 })
 
-export const HomeAndAwayCramped = meta.story({
-  args: HomeAndAway.input.args,
-  name: 'Thuis en uit onder elkaar op een heel smalle plek',
+export const HomeAndAwayScrolling = meta.story({
+  args: { ...HomeAndAway.input.args, value: 'away' },
+  name: 'Thuis en uit in een rij die zijwaarts schuift, met de gekozen keuze aan het eind',
   parameters: {
     docs: {
       description: {
         story:
-          'Passen de keuzes niet naast elkaar, zoals bij grote letters op een telefoon, dan staan ze onder elkaar. Een woord breekt nooit in losse letters.',
+          'Passen de keuzes niet naast elkaar, zoals bij grote letters op een telefoon, dan blijven ze op één rij en schuift die zijwaarts. De gekozen keuze staat in beeld en een keuze die half zichtbaar is, laat zien dat er meer is.',
       },
     },
   },
@@ -110,28 +110,17 @@ export const HomeAndAwayCramped = meta.story({
     const group = canvas.getByRole('group')
     const links = canvas.getAllByRole('link')
 
-    // The options stand under each other, each as wide as the track, and the thumb is under
-    // the chosen one.
-    await expect(group).toHaveAttribute('data-stacked')
-    await expect(new Set(links.map((link) => link.offsetLeft)).size).toBe(1)
-    await expect(new Set(links.map((link) => link.offsetTop)).size).toBe(links.length)
-    await expect(group.style.getPropertyValue('--hf-segmented-y')).toBe(`${links[1]?.offsetTop ?? 0}px`)
+    // One row: every option is on the same line, and the row scrolls inside its own box.
+    await expect(new Set(links.map((link) => link.offsetTop)).size).toBe(1)
+    await expect(group.scrollWidth).toBeGreaterThan(group.clientWidth)
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
 
-    for (const option of links) {
-      const box = option.getBoundingClientRect()
-      const content = document.createRange()
+    // The chosen option, the last one, is in view.
+    const box = group.getBoundingClientRect()
+    const chosen = links[2]?.getBoundingClientRect()
 
-      content.selectNodeContents(option.querySelector('.hf-segmented-label') ?? option)
-
-      // Every word and icon stays inside its own option, give or take half a pixel, on one
-      // line.
-      for (const part of content.getClientRects()) {
-        await expect(part.left).toBeGreaterThanOrEqual(box.left - 0.5)
-        await expect(part.right).toBeLessThanOrEqual(box.right + 0.5)
-      }
-
-      await expect(new Set([...content.getClientRects()].map((part) => Math.round(part.top))).size).toBe(1)
-    }
+    await expect(chosen?.left ?? 0).toBeGreaterThanOrEqual(box.left - 0.5)
+    await expect(chosen?.right ?? 0).toBeLessThanOrEqual(box.right + 0.5)
   },
   // As wide as a phone of 320px leaves it with letters of twice the size.
   render: (args) => (
@@ -139,6 +128,18 @@ export const HomeAndAwayCramped = meta.story({
       <SegmentedLinks {...args} />
     </div>
   ),
+})
+
+export const FitsInOneRow = meta.story({
+  args: HomeAndAway.input.args,
+  name: 'Thuis en uit in een rij die past',
+  play: async ({ canvas }) => {
+    await document.fonts.ready
+
+    const group = canvas.getByRole('group')
+
+    await expect(group.scrollWidth).toBeLessThanOrEqual(group.clientWidth)
+  },
 })
 
 const competitions = [

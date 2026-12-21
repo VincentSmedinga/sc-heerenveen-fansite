@@ -158,7 +158,7 @@ describe('the width of the options', () => {
     expect(css).not.toContain('grid-auto-columns')
     expect(css).not.toContain('minmax(0, 1fr)')
     expect(css).toContain('display: inline-flex;')
-    expect(css).toContain('flex: 0 1 auto;')
+    expect(css).toContain('flex: 0 0 auto;')
     expect(css).toContain('padding-inline: var(--hf-segmented-padding);')
   })
 
@@ -188,14 +188,29 @@ describe('the sizes of the segmented control', () => {
 })
 
 describe('options that do not fit side by side', () => {
-  it('wrap without script, and stand under each other once the component has seen that', () => {
-    expect(css).toContain('flex-wrap: wrap;')
-    expect(css).toMatch(/&\[data-stacked\] \{\s*flex-direction: column;/)
+  it('stay on one row that scrolls inside the track, without a scrollbar or a wrap', () => {
+    expect(css).toContain('flex-wrap: nowrap;')
+    expect(css).not.toContain('flex-wrap: wrap;')
+    expect(css).not.toContain('flex-direction: column;')
+    expect(css).not.toContain('data-stacked')
+    expect(css).toContain('overflow-x: auto;')
+    expect(css).toContain('scrollbar-width: none;')
+    expect(css).toContain('max-inline-size: 100%;')
   })
 
-  it('never break a word into loose letters, only a word longer than the whole line', () => {
-    expect(css).not.toContain('overflow-wrap: anywhere;')
-    expect(css).toContain('overflow-wrap: break-word;')
+  it('never shrink or break an option, and leave room at the edge for a focused one', () => {
+    expect(css).toContain('white-space: nowrap;')
+    expect(css).toContain('flex: 0 0 auto;')
+    expect(css).not.toContain('overflow-wrap')
+    expect(css).toContain('scroll-padding-inline: var(--hf-space-m);')
+  })
+
+  it('scrolls with animation only when motion is welcome', () => {
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*scroll-behavior: smooth;/)
+  })
+
+  it('draws no fade or shadow to show that there is more', () => {
+    expect(css).not.toMatch(/mask-image|linear-gradient|scroll-shadow/)
   })
 })
 
@@ -206,7 +221,6 @@ describe('the change of the choice', () => {
 
   it('slides the thumb with the duration and the curve of the motion tokens, which are 0s with reduced motion', () => {
     expect(placed).toContain('translate var(--hf-motion-duration-medium) var(--hf-motion-ease-change)')
-    expect(css).not.toContain('prefers-reduced-motion: no-preference')
   })
 
   it('has no animation that would run when a page loads', () => {
@@ -241,6 +255,10 @@ describe('segmented-control.css on paper', () => {
   it('says nothing when there is no choice, and leaves the icons out', () => {
     expect(paper).toMatch(/&:not\(:has\(> :is\(\[aria-pressed='true'\], \[aria-current\]\)\)\) \{\s*display: none;/u)
     expect(paper).toMatch(/\.hf-icon \{\s*display: none;/u)
+  })
+
+  it('does not scroll on paper', () => {
+    expect(paper).toMatch(/min-block-size: 0;\s*overflow: visible;/u)
   })
 
   it('asks no container query, after which Firefox lays no paper out', () => {
