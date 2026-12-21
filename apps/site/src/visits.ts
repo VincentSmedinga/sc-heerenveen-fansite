@@ -65,10 +65,15 @@ const matchPath = /^(\/wedstrijden)\/([^/]+)\/\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-
  * the same reason.
  */
 const countedPathOf = (path: string) => {
-  const [, page, slug] = seasonPath.exec(path) ?? matchPath.exec(path) ?? allPlayersSeasonPath.exec(path) ?? []
-  const counted = allPlayersSeasonPath.test(path) ? `${page}/alle-spelers` : page
+  const [, page, slug] = seasonPath.exec(path) ?? matchPath.exec(path) ?? []
 
-  return page !== undefined && seasonFromSlug(slug) !== undefined ? counted : path
+  if (page !== undefined && seasonFromSlug(slug) !== undefined) {
+    return page
+  }
+
+  const [, speeltijd, allPlayersSlug] = allPlayersSeasonPath.exec(path) ?? []
+
+  return speeltijd !== undefined && seasonFromSlug(allPlayersSlug) !== undefined ? `${speeltijd}/alle-spelers` : path
 }
 
 /** What a visit needs to be counted. */
