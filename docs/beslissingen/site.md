@@ -13022,6 +13022,20 @@
   "Keer de nul gehouden" is een uitslag, een getal dat fans herkennen; op de kopie van acceptatie (20 december 2026) heeft elke gespeelde wedstrijd met een verslag dat `klaar` is en zonder tegendoelpunt precies één doelman met een nul, dus de som is gelijk aan het aantal wedstrijden zonder tegendoelpunt.
 - **Alternatieven:** de drie kaarten samenvoegen als één kaart met gestapelde lijsten, met tabbladen of als één tabel; "wissels" of "volle wedstrijden" als kerngetal (een tel van gebeurtenissen); het label "keer de nul gehouden door een doelman" (niet nodig zolang elk team-nul één doelman heeft).
 
+## De pagina Toegankelijkheid toont in een kaart wat we in de praktijk doen
+
+- **Datum:** 21 december 2026
+- **Besluit:** de pagina Toegankelijkheid heeft een brede en een smalle kolom, zoals Privacy (#2327).
+  De verklaring staat in de brede kolom, met de koppen en ankers `#belofte`, `#wat-we-doen`, `#contact` en `#nagekeken`.
+  In de smalle kolom staat één kaart op het zachte vlak, "Zo testen we", met een lijst van voorbeelden.
+  - **Elk voorbeeld is onderbouwd:** het staat in `docs/toegankelijkheid.md`, of een controle in CI doet het.
+    Wat we niet aantoonbaar doen, staat er niet.
+    Zo staat het schermlezeronderzoek er niet in: dat is nog een ronde van een mens.
+  - **De brede kolom** zegt niet meer wat de kaart zegt, maar houdt wat we nog niet goed doen.
+  - **De kaart volgt het document:** verandert `docs/toegankelijkheid.md`, dan verandert de kaart mee.
+- **Waarom:** voorbeelden zeggen een bezoeker meer dan een norm.
+- **Alternatieven:** de tekst in de brede kolom korter maken, zonder kaart.
+
 ## De wedstrijden na de volgende op Foarsizzing delen één kaart en één formulier
 
 - **Datum:** 21 december 2026

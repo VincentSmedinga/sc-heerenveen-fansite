@@ -38,22 +38,26 @@ describe('the page Toegankelijkheid', () => {
     })
   })
 
-  it('is the one main of the page, with all its content in one cell', () => {
+  it('is the one main of the page, with the statement in the wide column and the card after it', () => {
     expect(html.match(/<main/g)).toHaveLength(1)
-    expect(html).toMatch(/^<main class="hf-page-main"><div class="hf-page-cell">.*<\/div><\/main>$/)
+    const statement = html.indexOf('id="nagekeken"')
+    const card = html.indexOf('<section')
+    expect(statement).toBeGreaterThan(-1)
+    expect(card).toBeGreaterThan(statement)
   })
 
-  it('has one h1 and the four parts as h2, in order', () => {
+  it('has one h1 and the four parts of the statement as h2, in order, then the h2 of the card', () => {
     expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Toegankelijkheid</h1>'])
     expect(plain.match(/<h2[^>]*>.*?<\/h2>/g)).toEqual([
       '<h2 class="hf-heading-2 hf-heading-anchored" id="belofte">Wat we beloven</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="wat-we-doen">Wat we al doen</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="contact">Hoe je ons bereikt</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="nagekeken">Wanneer we het nakeken</h2>',
+      '<h2 class="hf-heading-2" id="zo-testen-we">Zo testen we</h2>',
     ])
   })
 
-  it('makes each h2 a link to itself, with a Dutch anchor that the page chose', () => {
+  it('makes each h2 of the statement a link to itself, with a Dutch anchor that the page chose', () => {
     expect(headingAnchors(html)).toEqual([
       ['belofte', 'Wat we beloven'],
       ['wat-we-doen', 'Wat we al doen'],
@@ -62,9 +66,28 @@ describe('the page Toegankelijkheid', () => {
     ])
   })
 
-  it('has no h3 to skip a level and is at most 200 words', () => {
+  it('names the narrow column for a screen reader and puts the card in a soft surface', () => {
+    expect(html).toMatch(/<section[^>]*aria-label="Wat we in de praktijk doen"/)
+    expect(html).toContain('aria-labelledby="zo-testen-we"')
+    expect(html).toMatch(/hf-card[^"]*soft|data-surface="soft"/)
+  })
+
+  it('lists what we do in practice as a real list in the card', () => {
+    const list = html.match(/<ul[^>]*>(.*?)<\/ul>/)?.[1] ?? ''
+    const items = [...list.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map(([, item]) => item)
+
+    expect(items).toEqual([
+      'Een programma controleert elke pagina, in licht en donker.',
+      'We meten het contrast van tekst en achtergrond.',
+      'We kijken of een pagina op een smal scherm van 320 pixels breed niet zijwaarts schuift, ook met tekst op 200%.',
+      'We lezen de pagina&#x27;s met grote tekst en letten op tekst die over elkaar loopt of wegvalt.',
+      'Alles moet ook met alleen het toetsenbord kunnen. Dat staat op onze checklist.',
+    ])
+  })
+
+  it('has no h3 to skip a level and is at most 260 words', () => {
     expect(html).not.toMatch(/<h[3-6]/)
-    expect(words.length).toBeLessThanOrEqual(200)
+    expect(words.length).toBeLessThanOrEqual(260)
   })
 
   it('aims for WCAG 2.2 AA and leaves out the sites of others', () => {
@@ -73,22 +96,15 @@ describe('the page Toegankelijkheid', () => {
     expect(html).not.toMatch(/voldoet/)
   })
 
-  it('says that accessibility matters and what we already do, in a sentence and not a list', () => {
+  it('says that accessibility matters and the measured numbers, without what the card says', () => {
     expect(html).toContain('We vinden toegankelijkheid belangrijk.')
     expect(html).toContain('Alles wat we toevoegen, maken we vanaf het begin toegankelijk.')
-    expect(html).toContain('We lopen een checklist langs.')
+    expect(html).toContain('Lopende tekst haalt een contrast van 7:1')
     expect(html).not.toMatch(/een mens/)
-    expect(html).not.toMatch(/<[ou]l/)
-  })
-
-  it('says that the pages do not scroll sideways with large text, and names no problem with that', () => {
-    expect(html).toContain('ook op 320 pixels breed met tekst op 200% of een ruimere tekstafstand.')
-    expect(html).not.toContain('Wel lopen')
-    expect(plain).not.toMatch(/zijwaarts, net als/)
   })
 
   it('says where colour is still the only difference, and that the figures of a chart are text too', () => {
-    expect(html).toContain('In sommige grafieken en bij gele en rode kaarten is kleur nog het enige verschil.')
+    expect(html).toContain('in sommige grafieken en bij gele en rode kaarten is kleur nog het enige verschil.')
     expect(html).toContain('De cijfers van grafieken staan ook als tekst.')
   })
 
@@ -105,7 +121,7 @@ describe('the page Toegankelijkheid', () => {
   })
 
   it('shows the date of the statement in a time element with the full date', () => {
-    expect(html).toContain('<time dateTime="2026-12-14">14 december 2026</time>')
+    expect(html).toContain('<time dateTime="2026-12-21">21 december 2026</time>')
   })
 
   it('writes the club as sc Heerenveen', () => {
