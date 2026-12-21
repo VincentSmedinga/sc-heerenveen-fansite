@@ -5,6 +5,10 @@ import type { LatestStory, OwnStory } from '#src/fans/stories'
 
 import TribunePage, { generateMetadata } from './page'
 
+/** The words of the link to `href`, without the tags around its last word and its arrow. */
+const linkText = (html: string, href: string) =>
+  new RegExp(`<a[^>]*href="${href}"[^>]*>(.*?)</a>`, 's').exec(html)?.[1]?.replaceAll(/<[^>]*>/g, '')
+
 const { currentSupporter } = vi.hoisted(() => ({
   currentSupporter: vi.fn((): Promise<undefined | { disabledAt: Date | null; id: number }> =>
     Promise.resolve(undefined),
@@ -123,10 +127,10 @@ describe('the page Fan ’e tribune with a login', () => {
       'h2: Spelregels',
     ])
     expect(html).not.toContain('het formulier om in te loggen')
-    expect(html).toContain('Over de laatste wedstrijd')
-    expect(html).toContain(`action="${subject.formPath}"`)
-    expect(html).toContain('Over een speler')
-    expect(html).toContain('action="/spelers"')
+    expect(html).toContain('hf-card-strip')
+    expect(linkText(html, subject.formPath)).toBe('Over de laatste wedstrijd')
+    expect(linkText(html, '/spelers')).toBe('Over een speler')
+    expect(html).not.toMatch(/<button[^>]*>Over (de laatste wedstrijd|een speler)/)
   })
 
   it('has one card for each story of the fan, with how it stands and the way to change it', async () => {
@@ -148,7 +152,7 @@ describe('the page Fan ’e tribune with a login', () => {
 
     expect(html).toContain('Je hebt nog geen verhaal geschreven.')
     expect(html).not.toContain('Over de laatste wedstrijd')
-    expect(html).toContain('Over een speler')
+    expect(linkText(html, '/spelers')).toBe('Over een speler')
   })
 
   it('lets a blocked account read and delete its stories, but not write a new one', async () => {

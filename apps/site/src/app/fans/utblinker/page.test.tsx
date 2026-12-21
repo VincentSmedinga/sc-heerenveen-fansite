@@ -7,6 +7,10 @@ import type { RatingMatch, RatingPlayer, RatingWindow } from '#src/fans/rating'
 
 import RatingPage from './page'
 
+/** The words of the link to `href`, without the tags around its last word and its arrow. */
+const linkText = (html: string, href: string) =>
+  new RegExp(`<a[^>]*href="${href}"[^>]*>(.*?)</a>`, 's').exec(html)?.[1]?.replaceAll(/<[^>]*>/g, '')
+
 const {
   currentSupporter,
   fansMatchRatings,
@@ -158,7 +162,7 @@ describe('the page of the Útblinker', () => {
     expect(html).not.toContain('type="radio"')
   })
 
-  it('shows what was saved, with the button Wijzigen, once every player has a grade', async () => {
+  it('shows what was saved, with the link Wijzigen, once every player has a grade', async () => {
     currentSupporter.mockResolvedValue(supporter)
     findOwnRatings.mockResolvedValue(
       new Map([
@@ -169,7 +173,8 @@ describe('the page of the Útblinker', () => {
 
     const html = await render({ opgeslagen: '1' })
 
-    expect(html).toContain('Wijzigen</button>')
+    expect(linkText(html, '/fans/utblinker\\?wijzigen=1')).toBe('Wijzigen')
+    expect(html).not.toMatch(/<button[^>]*>Wijzigen/)
     expect(html).toMatch(/<h2[^>]*>Geef je cijfers<\/h2>/)
     expect(html).toContain('Jouw cijfers')
     expect(html).not.toContain('type="radio"')
@@ -227,7 +232,7 @@ describe('the page of the Útblinker', () => {
     const saved = await render()
 
     expect(saved).toContain('Robin Veldman')
-    expect(saved).toContain('Wijzigen')
+    expect(linkText(saved, '/fans/utblinker\\?wijzigen=1')).toBe('Wijzigen')
     expect(saved).not.toContain('Je cijfers staan')
     expect(saved).not.toContain('type="radio"')
   })

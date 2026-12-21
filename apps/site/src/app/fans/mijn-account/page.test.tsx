@@ -11,6 +11,10 @@ import ConfirmCloseAccountPage from './opheffen/zeker/page'
 import MyAccountPage from './page'
 import ChangeNamePage from './schermnaam/page'
 
+/** The words of the link to `href`, without the tags around its last word and its arrow. */
+const linkText = (html: string, href: string) =>
+  new RegExp(`<a[^>]*href="${href}"[^>]*>(.*?)</a>`, 's').exec(html)?.[1]?.replaceAll(/<[^>]*>/g, '')
+
 const { changedAt, requireSupporter } = vi.hoisted(() => ({
   changedAt: { value: null as Date | null },
   requireSupporter: vi.fn(() =>
@@ -207,6 +211,8 @@ describe('Mijn account, with the cards of #1454', () => {
       /href="\/fans\/mijn-account\/gegevens">Alles wat we van je <span class="hf-icon-word">beware<span class="hf-icon-tail">n</,
     )
     expect(html).toMatch(/<h2[^>]*>Account opheffen<\/h2>/)
+    expect(html).toContain('hf-card-strip-red')
+    expect(linkText(html, '/fans/mijn-account/opheffen')).toBe('Account opheffen')
     expect(html).toContain(
       'Je naam, je e-mailadres en je verhalen gaan weg. Wat je speelde, blijft zonder naam in de cijfers.',
     )
@@ -326,7 +332,7 @@ describe('the page of all the data of a blocked account', () => {
 })
 
 describe('closing the account', () => {
-  it('says what goes and what stays, before a red button that only goes on', async () => {
+  it('says what goes and what stays, before a red strip that only goes on', async () => {
     const html = renderToStaticMarkup(await CloseAccountPage({ searchParams: Promise.resolve({}) }))
 
     expect(html).toMatch(/<h1[^>]*>Account opheffen<\/h1>/)
@@ -334,13 +340,15 @@ describe('closing the account', () => {
     expect(html).toMatch(/<h3[^>]*>Dit gaat weg<\/h3>/)
     expect(html).toMatch(/<h3[^>]*>Dit blijft, zonder naam<\/h3>/)
     expect(html).toContain('Mail de redactie</a> voordat je opheft.')
-    expect(html).toMatch(
-      /<form[^>]*action="\/fans\/mijn-account\/opheffen\/zeker"[^>]*><div[^>]*><button class="hf-button-danger"[^>]*>Account opheffen<\/button>/,
-    )
-    expect(html).toContain('>Toch maar niet</a>')
+    // Both go in the red strip at the foot of the card, as links: nothing is removed here.
+    expect(html).toContain('hf-card-strip-red')
+    expect(linkText(html, '/fans/mijn-account/opheffen/zeker')).toBe('Account opheffen')
+    // The page also has a link back to the account above the card, so look in the strip.
+    expect(linkText(html.slice(html.indexOf('hf-card-strip-red')), '/fans/mijn-account')).toBe('Toch maar niet')
+    expect(html).not.toContain('<button')
     expect(html).not.toContain('>Annuleren</a>')
-    // The consequences stand before the button.
-    expect(html.indexOf('Dit gaat weg')).toBeLessThan(html.indexOf('hf-button-danger'))
+    // The consequences stand before the strip.
+    expect(html.indexOf('Dit gaat weg')).toBeLessThan(html.indexOf('hf-card-strip-red'))
   })
 
   it('says so when the confirmation took too long, with the focus on the notice', async () => {
@@ -362,7 +370,11 @@ describe('closing the account', () => {
     expect(html).toMatch(/name="gemaakt"[^>]*value="\d+"/)
     expect(html).toMatch(/name="bewijs"[^>]*value="[0-9a-f]{64}"/)
     expect(html).toContain('>Ja, hef mijn account op</button>')
-    expect(html).toMatch(/action="\/fans\/mijn-account"[^>]*><button[^>]*>Nee, terug<\/button>/)
+    expect(html).toContain('hf-card-strip-blue')
+    expect(linkText(html, '/fans/mijn-account')).toBe('Nee, terug')
+    expect(html).toContain('<h1')
+    expect(html.indexOf('<h1')).toBeGreaterThan(html.indexOf('hf-card'))
+    expect(html).not.toMatch(/<button[^>]*>Nee, terug/)
     expect(html.match(/hf-button-danger/g)).toHaveLength(1)
   })
 
