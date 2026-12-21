@@ -75,8 +75,8 @@ describe('the strip in card-strip.css', () => {
 
   it('has a line of 1 pixel above it and a space of 40px between two links that wrap with 6px between the rows', () => {
     expect(css).toContain('border-block-start: 1px solid var(--hf-strip-line);')
-    expect(css).toContain('column-gap: 2.5rem;')
-    expect(css).toContain('row-gap: 0.375rem;')
+    // The gap between the rows (6px) comes first, then the one between the links (40px).
+    expect(css).toContain('gap: 0.375rem 2.5rem;')
     expect(css).toContain('flex-wrap: wrap;')
   })
 
