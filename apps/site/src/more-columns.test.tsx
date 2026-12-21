@@ -95,7 +95,6 @@ const cards = [
       surface="soft"
     />,
   ],
-  ['Hoe de wedstrijden verlopen', <MatchFlowCard key="flow" matches={[match]} surface="soft" />],
   [
     'Onze uitslagen tegen Testdorp FC',
     <ClubSummaryCard
@@ -297,5 +296,17 @@ describe('the sentence under Onze uitslagen tegen … (#1855)', () => {
     cleanup()
 
     expect(render(card(0)).container.textContent).not.toContain(sentence)
+  })
+})
+
+describe('Hoe de wedstrijden verlopen', () => {
+  it('shows every column, without the button Toon meer', () => {
+    const { container } = render(<MatchFlowCard matches={[match]} surface="soft" />)
+
+    expect(screen.queryByRole('button', { name: /Toon meer/ })).toBeNull()
+    expect(container.querySelectorAll('.hf-more-column')).toHaveLength(0)
+    for (const table of container.querySelectorAll('table')) {
+      expect(table.querySelectorAll('thead th')).toHaveLength(6)
+    }
   })
 })

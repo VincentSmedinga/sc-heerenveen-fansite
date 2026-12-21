@@ -448,9 +448,9 @@ const flowCells = (row: FlowRow) => [row.matches, row.won, row.drawn, row.lost, 
  */
 export const flowColumns = [
   tableColumns.played,
-  { ...tableColumns.won, more: true },
-  { ...tableColumns.drawn, more: true },
-  { ...tableColumns.lost, more: true },
+  tableColumns.won,
+  tableColumns.drawn,
+  tableColumns.lost,
   tableColumns.points,
 ] as const
 
@@ -736,7 +736,8 @@ export function MatchesCard({
  * many the first goal, because both clubs scored in the same minute. Without a match with known
  * goals it is a sentence for visitors and no tables.
  *
- * The two tables stand next to each other where the card is wide enough (see DataTable.More),
+ * The two tables stand next to each other where the card is wide enough (see DataTable.More,
+ * without its button: every column fits on a phone),
  * and the rows of the first one are Wij and Zij: its header, Eerste doelpunt, says the rest,
  * and the short names leave room for both tables. `points` is how the season counted them,
  * which a line under the tables says for a season that gave two points for a win.
@@ -783,8 +784,8 @@ export function MatchFlowCard({
         <Text>{noTimedGoals({ known, played, season, timed: hasTimedGoals(matches, 'league') })}</Text>
       ) : (
         <>
-          {/* One button for both tables, which share their columns and the legend. */}
-          <DataTable.More about="kolommen van Hoe de wedstrijden verlopen" beside>
+          {/* Every column always shows, so no button: only the two tables side by side. */}
+          <DataTable.More beside button={false}>
             <DataTable
               caption="Wat er gebeurt na het eerste doelpunt"
               columns={['Eerste doelpunt', ...flowColumns]}

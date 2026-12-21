@@ -5511,6 +5511,7 @@
 - **Keuzes bij het bouwen:**
   - `RecordTable` markeert die drie kolommen zelf; een pagina zet hem in `DataTable.More`, zoals Onze uitslagen tegen een club.
   - De twee tabellen van Hoe de wedstrijden verlopen delen één knop, want ze delen hun kolommen en de legenda.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): de kaart Hoe de wedstrijden verlopen heeft geen knop meer, want alle kolommen passen op een telefoon.
 
 ## De kolom met getallen naast `BarChart` is zo breed als het breedste getal
 
