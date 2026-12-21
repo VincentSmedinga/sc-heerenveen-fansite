@@ -2936,6 +2936,13 @@ await withEmptyDatabase((database) =>
     assert.match(fourHtml, /<h2[^>]*>In cijfers<\/h2>/)
     assert.doesNotMatch(fourHtml, /<h2[^>]*>(?:Stand|Je punten|Vorige ronde)<\/h2>/)
 
+    const earlierFours = await fetch(`${origin}/fans/fjouwer/eerdere-wedstrijden`)
+    const earlierFoursHtml = await earlierFours.text()
+
+    assert.equal(earlierFours.status, 200, '/fans/fjouwer/eerdere-wedstrijden must be there')
+    assert.match(earlierFoursHtml, /<h1[^>]*>Eerdere wedstrijden<\/h1>/)
+    assert.match(earlierFoursHtml, /Log in om je eerdere wedstrijden te zien/)
+
     const fourRanking = await fetch(`${origin}/fans/fjouwer/stand`)
 
     assert.equal(fourRanking.status, 200, '/fans/fjouwer/stand must be there')

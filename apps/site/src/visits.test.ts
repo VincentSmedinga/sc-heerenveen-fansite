@@ -405,6 +405,7 @@ describe('visitOf', () => {
       '/fans/fantest/[maand]',
       '/fans/fantest/ranglijst',
       '/fans/fjouwer',
+      '/fans/fjouwer/eerdere-wedstrijden',
       '/fans/fjouwer/stand',
       '/fans/geblokkeerd',
       '/fans/herinnering/uitzetten',

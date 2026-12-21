@@ -120,3 +120,24 @@ describe('the cards beside Fjouwer', () => {
     expect(order(html, ['Je punten', 'Stand', 'Spelregels'])).toEqual(['Je punten', 'Stand', 'Spelregels'])
   })
 })
+
+describe('the link to the earlier matches', () => {
+  const earlier = { ...lastFour, match: { ...lastFour.match, id: 4 } }
+
+  it('is in the card "Vorige ronde" when there is an earlier match with a finished report', async () => {
+    currentSupporter.mockResolvedValue({ disabledAt: null, id: 7 })
+    supporterFours.mockResolvedValue([lastFour, earlier])
+
+    const html = await render()
+
+    expect(html).toContain('href="/fans/fjouwer/eerdere-wedstrijden"')
+    expect(html).not.toMatch(/<h2[^>]*>Eerdere wedstrijden<\/h2>/)
+  })
+
+  it('is not there without an earlier match', async () => {
+    currentSupporter.mockResolvedValue({ disabledAt: null, id: 7 })
+    supporterFours.mockResolvedValue([lastFour])
+
+    expect(await render()).not.toContain('eerdere-wedstrijden')
+  })
+})

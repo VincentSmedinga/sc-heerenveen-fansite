@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 import type { FourPoints, MatchStanding, PointsMatch } from '#src/fans/fjouwer-points'
 
 import { pointsText } from '#src/fans/fjouwer-form'
-import { withoutIcons } from '#src/without-icons'
 
 import { EarlierMatchesCard, LastMatchCard, RulesCard, scoringRows, scoringSummary } from './PointsCards'
 
@@ -123,31 +122,34 @@ describe('the card Eerdere wedstrijden', () => {
       finished(10 + index, 10 + index, { matchDate: `2026-11-${String(20 - index).padStart(2, '0')}` }),
     )
 
-  it('has no card without an earlier match with a finished report', () => {
-    expect(renderToStaticMarkup(<EarlierMatchesCard items={[]} now={now} />)).toBe('')
-    expect(renderToStaticMarkup(<EarlierMatchesCard items={[waiting(1)]} now={now} />)).toBe('')
+  it('says so in one sentence without an earlier match with a finished report', () => {
+    for (const items of [[], [waiting(1)]]) {
+      const html = renderToStaticMarkup(<EarlierMatchesCard items={items} now={now} />)
+
+      expect(html).toMatch(/<h2[^>]*>Eerdere wedstrijden<\/h2>/)
+      expect(html).toContain('Je hebt nog geen eerdere wedstrijd met een vier waarvan het verslag af is.')
+      expect(html).not.toContain('<ul')
+    }
   })
 
-  it('shows a row for each match with the clubs, the score, the four and the points', () => {
+  it('shows a row for each match with the clubs, the score, the points of each player and the total', () => {
     const html = renderToStaticMarkup(<EarlierMatchesCard items={many(2)} now={now} />)
 
     expect(html).toMatch(/<h2[^>]*>Eerdere wedstrijden<\/h2>/)
     expect(html).toContain('FC Groningen')
     expect(html).toContain('1–2')
-    expect(html).toContain('Andries Noppert, Mees Hilgers, Dirk Proper, Dylan Vente')
+    expect(html).toContain('Andries Noppert 5 · Mees Hilgers −3 · Dirk Proper 0 · Dylan Vente 22')
     expect(html).toContain('>10<')
     expect(html).toContain('>11<')
-    expect(html).not.toContain('<button')
   })
 
-  it('has one list with every match, with the button "Toon alle N wedstrijden" after the first five', () => {
+  it('has one list with every match and no button to show more', () => {
     const html = renderToStaticMarkup(<EarlierMatchesCard items={many(8)} now={now} />)
 
     expect(html.match(/<ul/g)).toHaveLength(1)
     expect(html.split('<li class="hf-prediction-list-item"').length - 1).toBe(8)
-    expect(html).toContain('nth-child(n + 6)')
-    expect(withoutIcons(html)).toMatch(/<button[^>]*aria-expanded="false"[^>]*>Toon alle 8 wedstrijden<\/button>/)
-    expect(html).not.toContain('<details')
+    expect(html).not.toContain('<button')
+    expect(html).not.toContain('nth-child')
   })
 })
 

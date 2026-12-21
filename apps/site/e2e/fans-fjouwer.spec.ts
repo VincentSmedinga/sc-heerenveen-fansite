@@ -34,11 +34,11 @@ const player = (page: Page, name: string) => page.getByRole('checkbox', { name: 
 
 const goodFour = ['Tjerk Brandsma', 'Daan Boerema', 'Milan Reitsma', 'Sjoerd Altena']
 
-/** The places of the list "Jouw vier" beside the pitch. */
-const four = (page: Page) => page.getByRole('list', { name: 'Jouw vier' }).getByRole('listitem')
+/** The pitch with the four: one picture whose text alternative names every place. */
+const four = (page: Page) => page.getByRole('img', { name: /^Je vier op het veld/ })
 
-/** The sentences of the list for these players, by name. */
-const places = (names: readonly string[]) => names.map((name) => new RegExp(`^${name}, `))
+/** The text alternative of the pitch for these players, each with his line, by name. */
+const places = (names: readonly string[]) => new RegExp(names.map((name) => `${name}, `).join('.*'))
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
@@ -59,7 +59,7 @@ test.describe('without JavaScript', () => {
     await expect(page.getByText(/^Je vier staan\. Je kunt ze wijzigen tot .+ \d\d:\d\d\.$/)).toBeVisible()
     await expect(page.getByRole('button', { name: 'Wijziging opslaan' })).toBeVisible()
     await expect(player(page, 'Tjerk Brandsma')).toBeChecked()
-    await expect(four(page)).toContainText(places(goodFour))
+    await expect(four(page)).toHaveAccessibleName(places(goodFour))
 
     // A new visit keeps the four, and a change replaces it.
     await page.goto('/fans/fjouwer')
@@ -70,8 +70,8 @@ test.describe('without JavaScript', () => {
     await expect(page.getByText(/^Je vier staan\./)).toBeVisible()
     await expect(player(page, 'Jesse Postma')).toBeChecked()
     await expect(player(page, 'Sjoerd Altena')).not.toBeChecked()
-    await expect(four(page).filter({ hasText: 'Jesse Postma' })).toHaveCount(1)
-    await expect(four(page).filter({ hasText: 'Sjoerd Altena' })).toHaveCount(0)
+    await expect(four(page)).toHaveAccessibleName(/Jesse Postma, /)
+    await expect(four(page)).not.toHaveAccessibleName(/Sjoerd Altena/)
   })
 
   test('shows the error at the line that is full, and keeps what was ticked', async ({ page }) => {
@@ -143,12 +143,12 @@ test('chooses four with the page, counts what is ticked, and the focus goes to t
   await expect(page.getByText('4 van 4 gekozen')).toBeVisible()
   await page.getByRole('button', { name: 'Opslaan' }).click()
   await expect(page.getByText(/^Je vier staan\./)).toBeVisible()
-  await expect(four(page)).toContainText(places(goodFour))
+  await expect(four(page)).toHaveAccessibleName(places(goodFour))
   await checkPage(page)
 
   // A refused choice after a save: the list still has what was saved, not what is ticked.
   await player(page, 'Sjoerd Altena').uncheck()
   await page.getByRole('button', { name: 'Wijziging opslaan' }).click()
   await expect(summary).toBeFocused()
-  await expect(four(page)).toContainText(places(goodFour))
+  await expect(four(page)).toHaveAccessibleName(places(goodFour))
 })
