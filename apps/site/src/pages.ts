@@ -195,7 +195,8 @@ export const pages = [
     path: '/fans/fjouwer/spelregels',
   },
   {
-    description: 'De spelregels van Van de tribune: wat je mag schrijven en hoe vaak.',
+    description:
+      'De spelregels van Van de tribune: wat je als fan mag schrijven bij een wedstrijd of een speler, en hoe vaak.',
     path: '/fans/tribune/spelregels',
   },
   {
