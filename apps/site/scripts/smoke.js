@@ -1386,7 +1386,7 @@ await withEmptyDatabase((database) =>
         title: 'Doelpunten',
       },
       {
-        cards: ['toeschouwers', 'scheidsrechters-in-nederland', 'formaties'],
+        cards: ['toeschouwers', 'scheidsrechters-in-nederland', 'stadions', 'formaties'],
         figures: ['scheidsrechters', 'toeschouwers', 'het meest thuis'],
         theme: 'rondom',
         title: 'Rondom',
