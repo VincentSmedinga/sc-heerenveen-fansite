@@ -46,7 +46,7 @@ test('shows the points of a played match, and corrects them when the result is c
     await expect(list.getByText('Jouw voorspelling: eind 3–1, goed, rust 1–1, goed')).toBeAttached()
 
     // The card of the match: why each part gave its points, and the total.
-    const points = page.getByRole('region', { name: 'Je punten' })
+    const points = page.getByRole('region', { name: 'Je punten bij deze wedstrijd' })
 
     await expect(points.getByRole('table', { name: 'Hoe je punten tellen' })).toBeVisible()
     await expect(points.getByText('Goals van sc Heerenveen goed 2')).toBeVisible()
