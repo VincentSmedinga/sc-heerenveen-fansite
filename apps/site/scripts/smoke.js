@@ -2208,7 +2208,7 @@ await withEmptyDatabase((database) =>
       [...playingTimeHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)]
         .map(([, id]) => id)
         .filter((id) => id !== 'cijfers-van-supporters'),
-      ['alle-spelers', 'minuten', 'kaarten', 'doelmannen', 'negentig-minuten', 'starters', 'finishers'],
+      ['alle-spelers', 'minuten', 'doelmannen', 'kaarten', 'negentig-minuten', 'starters', 'finishers'],
     )
     assert.match(
       playingTimeHtml,
@@ -2216,13 +2216,13 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       playingTimeHtml,
-      /style="grid-area:side" aria-label="De minuten, kaarten, doelmannen en wissels"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="minuten">/,
+      /style="grid-area:side" aria-label="De minuten, doelmannen, kaarten en wissels"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="minuten">/,
     )
     // Kaarten (#1893): the made-up report has a yellow and a yellow-red card of one player, so
     // the list has the columns Geel and Rood, his row, and the sentence on the yellow-red card.
     const cardsCard = playingTimeHtml.slice(
       playingTimeHtml.indexOf('aria-labelledby="kaarten"'),
-      playingTimeHtml.indexOf('aria-labelledby="doelmannen"'),
+      playingTimeHtml.indexOf('aria-labelledby="negentig-minuten"'),
     )
     assert.match(cardsCard, /<caption class="hf-visually-hidden">De top 5 van de spelers met de meeste kaarten/)
     assert.match(
@@ -2239,7 +2239,7 @@ await withEmptyDatabase((database) =>
     // on the bench, under the columns gespeeld, minuten and nul.
     const goalkeepersCard = playingTimeHtml.slice(
       playingTimeHtml.indexOf('aria-labelledby="doelmannen"'),
-      playingTimeHtml.indexOf('aria-labelledby="negentig-minuten"'),
+      playingTimeHtml.indexOf('aria-labelledby="kaarten"'),
     )
     assert.match(goalkeepersCard, /<caption class="hf-visually-hidden">De doelmannen van sc Heerenveen in het seizoen/)
     assert.match(goalkeepersCard, />gespeeld<.*?>minuten<.*?>nul</s)
@@ -2255,7 +2255,7 @@ await withEmptyDatabase((database) =>
     const playingTimeFigures = keyFiguresOf(playingTimeHtml)
     assert.equal(playingTimeFigures.length, 4)
     assert.match(playingTimeFigures[0], /^\d+ spelers? in de verslagen, in alle competities$/)
-    assert.match(playingTimeFigures[1], /^\d+ doelpunten? met een assist, in alle competities$/)
+    assert.match(playingTimeFigures[1], /^\d+ keer de nul gehouden, in alle competities$/)
     assert.match(playingTimeFigures[2], /^\d+ kaarten?: \d+ geel, \d+ rood, in alle competities$/)
     assert.match(playingTimeFigures[3], /^\d+ van \d+ wedstrijden? met een verslag, in alle competities$/)
     assert.match(
@@ -2796,9 +2796,9 @@ await withEmptyDatabase((database) =>
   }),
 )
 
-// The card "Wie stond waar?" of Spelers › Speeltijd (#2074), on a database of its own with a
-// season of made-up line-ups: the pitch above Alle spelers for the season, and for the cup,
-// with one match, only the line and the reason.
+// The card "Basisspelers per positie" of Spelers › Speeltijd (#2074), on a database of its own
+// with a season of made-up line-ups: the pitch below Alle spelers for the season, and for the
+// cup, with one match, only the line and the reason.
 await withEmptyDatabase((database) =>
   withServer({ database, siteEnv: 'acceptance' }, async (server) => {
     await waitUntilUp(server)
@@ -2821,8 +2821,33 @@ await withEmptyDatabase((database) =>
     const html = await response.text()
 
     assert.equal(response.status, 200)
-    assert.match(html, /aria-labelledby="wie-stond-waar">.*aria-labelledby="alle-spelers">/s)
+    assert.match(html, /aria-labelledby="alle-spelers">.*aria-labelledby="basisspelers-per-positie">/s)
+    assert.match(
+      html,
+      /style="grid-area:main" aria-label="Alle spelers in de verslagen, de basisspelers per positie en de cijfers van de fans"/,
+    )
     assert.match(textOf(html), /2009\/10: 7 wedstrijden, 6 in de Eredivisie en 1 in de KNVB Beker\./)
+    // The four key figures of the season, with "keer de nul gehouden" second, and the cards of
+    // the side column in the order of the design.
+    const figuresList = /<ul aria-label="Kerngetallen".*?<\/ul>/s.exec(html)?.[0] ?? ''
+    assert.match(
+      textOf(figuresList),
+      /spelers in de verslagen.*\d+ keer de nul gehouden.*kaarten: \d+ geel, \d+ rood.*\d+ van \d+ wedstrijden met een verslag/,
+    )
+    assert.doesNotMatch(textOf(figuresList), /met een assist/)
+    assert.deepEqual(
+      [...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
+      [
+        'alle-spelers',
+        'basisspelers-per-positie',
+        'minuten',
+        'doelmannen',
+        'kaarten',
+        'negentig-minuten',
+        'starters',
+        'finishers',
+      ],
+    )
     assert.match(
       textOf(html),
       /Linksbuiten: Wim Vleugel, 5 van 7 wedstrijden, 71%\. Ook Olivier Invaller, 2 van 7, 29%/,

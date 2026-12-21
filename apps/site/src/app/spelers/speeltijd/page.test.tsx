@@ -115,19 +115,20 @@ describe('the page /spelers/speeltijd', () => {
 
     expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Speeltijd</h1>'])
     // The wide column has Alle spelers and Cijfers van de fans, the side column the lists, with
-    // Kaarten and Doelmannen after Minuten, then the three cards of the whole matches and the
+    // Doelmannen and Kaarten after Minuten, then the three cards of the whole matches and the
     // substitutions. Assists, Betrokken bij doelpunten, Invallers die scoorden and Minuten per
     // doelpunt are on Doelpunten (#2311).
     expect(cardsOf(html)).toEqual([
       'alle-spelers',
       'cijfers-van-supporters',
       'minuten',
-      'kaarten',
       'doelmannen',
+      'kaarten',
       'negentig-minuten',
       'starters',
       'finishers',
     ])
+    expect(html).toContain('aria-label="Alle spelers in de verslagen en de cijfers van de fans"')
     expect(html).not.toContain('Op deze pagina')
     expect(html).not.toContain('hf-page-shortcuts-link')
   })
@@ -140,16 +141,19 @@ describe('the page /spelers/speeltijd', () => {
     }
     expect(getSeasonReportFigures).toHaveBeenCalledOnce()
     expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'league')
-    expect(html).toContain('aria-label="De minuten, kaarten, doelmannen en wissels"')
+    expect(html).toContain('aria-label="De minuten, doelmannen, kaarten en wissels"')
   })
 
-  it('has Wie stond waar? above Alle spelers, with the pitch, the legend and the table behind a fold', async () => {
+  it('has Basisspelers per positie below Alle spelers, with the pitch, the legend and the table behind a fold', async () => {
     vi.mocked(getSeasonLineUps).mockResolvedValue(lineUps(6))
 
     const html = await render()
-    const card = cardText(html, 'wie-stond-waar')
+    const card = cardText(html, 'basisspelers-per-positie')
 
-    expect(cardsOf(html).slice(0, 2)).toEqual(['wie-stond-waar', 'alle-spelers'])
+    expect(cardsOf(html).slice(0, 3)).toEqual(['alle-spelers', 'basisspelers-per-positie', 'cijfers-van-supporters'])
+    expect(html).toContain(
+      'aria-label="Alle spelers in de verslagen, de basisspelers per positie en de cijfers van de fans"',
+    )
     expect(getSeasonLineUps).toHaveBeenCalledWith('2026/27')
     expect(card).toContain('2026/27: 6 wedstrijden in de Eredivisie.')
     expect(card).toContain('Linksbuiten: Voor Speler8, 4 van 6 wedstrijden, 67%. Ook Voor Speler12, 2 van 6, 33%')
@@ -170,7 +174,7 @@ describe('the page /spelers/speeltijd', () => {
       season: '2026/27',
     })
 
-    const card = cardText(await render({ competitie: 'beker' }), 'wie-stond-waar')
+    const card = cardText(await render({ competitie: 'beker' }), 'basisspelers-per-positie')
 
     expect(card).toContain(
       '2026/27, Beker: 2 wedstrijden. Voor percentages zijn dit er te weinig. Vanaf 5 wedstrijden zie je wie waar stond.',
@@ -178,13 +182,13 @@ describe('the page /spelers/speeltijd', () => {
     expect(card).not.toContain('Opstelling sc Heerenveen')
   })
 
-  it('has no card Wie stond waar? for a season with fewer than five line-ups', async () => {
+  it('has no card Basisspelers per positie for a season with fewer than five line-ups', async () => {
     vi.mocked(getSeasonLineUps).mockResolvedValue(lineUps(4))
 
-    expect(cardsOf(await render())).not.toContain('wie-stond-waar')
+    expect(cardsOf(await render())).not.toContain('basisspelers-per-positie')
   })
 
-  it('leaves the card Wie stond waar? out, and keeps the page, when the line-ups could not be read', async () => {
+  it('leaves the card Basisspelers per positie out, and keeps the page, when the line-ups could not be read', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     vi.mocked(getSeasonLineUps).mockRejectedValue(new Error('down'))
@@ -192,7 +196,7 @@ describe('the page /spelers/speeltijd', () => {
     const html = await render()
 
     expect(cardsOf(html)).toContain('alle-spelers')
-    expect(cardsOf(html)).not.toContain('wie-stond-waar')
+    expect(cardsOf(html)).not.toContain('basisspelers-per-positie')
     expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the line-ups'))
   })
 
@@ -212,7 +216,7 @@ describe('the page /spelers/speeltijd', () => {
   it('has the four key figures of the reports of the choice, and says how many of the played matches have one', async () => {
     expect(figuresOf(await render())).toEqual([
       '5 spelers in de verslagen, in alle competities',
-      '10 doelpunten met een assist, in alle competities',
+      '4 keer de nul gehouden, in alle competities',
       '7 kaarten: 5 geel, 2 rood, in alle competities',
       '12 van 14 wedstrijden met een verslag, in alle competities',
     ])
@@ -255,10 +259,7 @@ describe('the page /spelers/speeltijd', () => {
 
   it('has the card Doelmannen with a row for each goalkeeper, also the one on the bench, the most minutes first', async () => {
     const html = await render({ competitie: 'eredivisie' })
-    const card = html.slice(
-      html.indexOf('aria-labelledby="doelmannen"'),
-      html.indexOf('aria-labelledby="negentig-minuten"'),
-    )
+    const card = html.slice(html.indexOf('aria-labelledby="doelmannen"'), html.indexOf('aria-labelledby="kaarten"'))
 
     expect(card).toMatch(/<h2 class="hf-heading-2[^"]*" id="doelmannen">/)
     expect(card).toContain(
@@ -294,13 +295,16 @@ describe('the page /spelers/speeltijd', () => {
     expect(cardText(html, 'doelmannen')).toContain('Nog geen doelman in de verslagen.')
     expect(html).toContain('class="hf-card hf-card-soft" aria-labelledby="doelmannen"')
     expect(
-      html.slice(html.indexOf('aria-labelledby="doelmannen"'), html.indexOf('aria-labelledby="negentig-minuten"')),
+      html.slice(html.indexOf('aria-labelledby="doelmannen"'), html.indexOf('aria-labelledby="kaarten"')),
     ).not.toContain('<table')
   })
 
   it('has the card Kaarten with the yellow and the red of each player, a yellow-red card as one of each, and the sentence that says so', async () => {
     const html = await render({ competitie: 'eredivisie' })
-    const card = html.slice(html.indexOf('aria-labelledby="kaarten"'), html.indexOf('aria-labelledby="doelmannen"'))
+    const card = html.slice(
+      html.indexOf('aria-labelledby="kaarten"'),
+      html.indexOf('aria-labelledby="negentig-minuten"'),
+    )
 
     expect(card).toMatch(/<h2 class="hf-heading-2[^"]*" id="kaarten">/)
     expect(card).toContain(

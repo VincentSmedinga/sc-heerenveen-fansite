@@ -9,8 +9,8 @@ import { pitchNameOf } from './match-page'
 import { leadOfNamesake } from './player-name'
 import { nameOfPlayer } from './report-view'
 
-// What the card "Wie stond waar?" of Spelers › Speeltijd shows (#2074): who began a match at
-// each place of the formation, counted from the line-ups of one season.
+// What the card "Basisspelers per positie" of Spelers › Speeltijd shows (#2074): who began a
+// match at each place of the formation, counted from the line-ups of one season.
 
 /**
  * The line-ups of the book for the centenary of the club (#1919). They give the line of a

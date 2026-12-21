@@ -5,13 +5,13 @@ import { matchAppearances, matches, matchGoals, matchReports, players } from '@f
 import { and, eq, inArray } from 'drizzle-orm'
 import path from 'node:path'
 
-// Made-up line-ups for the card "Wie stond waar?" of Spelers › Speeltijd (#2074): a season of
-// its own with six league matches and one cup match, with a report that is klaar. In two of the
-// league matches another player is our left winger, so that place has a second name, and the
-// cup has too few matches for a pitch. The first three league matches have four goals each,
-// nine of the twelve with an assist, which is enough for the card "Betrokken bij doelpunten"
-// (#2289): the season has the card, and the made-up season of the other checks, with eight
-// goals, has not. No other check uses the season.
+// Made-up line-ups for the card "Basisspelers per positie" of Spelers › Speeltijd (#2074): a
+// season of its own with six league matches and one cup match, with a report that is klaar. In
+// two of the league matches another player is our left winger, so that place has a second name,
+// and the cup has too few matches for a pitch. The first three league matches have four goals
+// each, nine of the twelve with an assist, which is enough for the card "Betrokken bij
+// doelpunten" (#2289): the season has the card, and the made-up season of the other checks,
+// with eight goals, has not. No other check uses the season.
 
 export const lineUpSeason = '2009/10'
 

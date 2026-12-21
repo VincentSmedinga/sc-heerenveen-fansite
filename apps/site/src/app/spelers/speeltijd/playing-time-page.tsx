@@ -57,14 +57,13 @@ export function noReportLinks(season: string, query: string, latest: string | un
  * `/spelers/speeltijd/2025-26` for another, which is what the two routes render. It is a theme
  * page (see ThemePage), the second of Spelers, for what only the seasons with match reports
  * have. The choices are the season, without "Alle seizoenen" because only some seasons have
- * line-ups, and the competition. The key figures count the players of the reports, the goals
- * with an assist, the cards and how many played matches have a report; the line under them says
- * which seasons have line-ups. The wide column has Wie stond waar?
- * for a season with at least five line-ups, Alle spelers and, for a season with ratings and for
- * the running one, Cijfers van de fans, which count all matches and say so. The side
- * column has Minuten, Kaarten, Doelmannen, Negentig minuten, Starters and Finishers. Assists,
- * Betrokken bij doelpunten, Invallers die scoorden and Minuten per doelpunt are on Doelpunten
- * (#2311). A
+ * line-ups, and the competition. The key figures count the players of the reports, how often a
+ * goalkeeper kept a clean sheet, the cards and how many played matches have a report; the line
+ * under them says which seasons have line-ups. The wide column has Alle spelers, Basisspelers
+ * per positie for a season with at least five line-ups and, for a season with ratings and for
+ * the running one, Cijfers van de fans, which count all matches and say so. The side column has
+ * Minuten, Doelmannen, Kaarten, Negentig minuten, Starters and Finishers. Assists, Betrokken
+ * bij doelpunten, Invallers die scoorden and Minuten per doelpunt are on Doelpunten (#2311). A
  * season that has some reports shows what they count, and every card says of how many matches
  * it misses the report. A season without a report has a sentence and two ways on in place of
  * the figures and the cards. A season without a played match has the sentence of the theme
@@ -183,7 +182,6 @@ export async function PlayerPlayingTimePage({
       main={{
         cards: (
           <>
-            {pitch === undefined ? null : <SeasonPitchCard {...pitch} seasonOnImage={imageSeason} />}
             <AllPlayersCard
               competition={competition}
               competitions={competitions}
@@ -191,19 +189,22 @@ export async function PlayerPlayingTimePage({
               season={season}
               seasonOnImage={imageSeason}
             />
+            {pitch === undefined ? null : <SeasonPitchCard {...pitch} seasonOnImage={imageSeason} />}
             {/* No ratings, no card; the running season says there are none yet. */}
             {ratings === undefined || !(ratings.current || ratings.rows.length > 0) ? null : (
               <SeasonRankingCard {...ratings} note={ratingsNote} />
             )}
           </>
         ),
-        label: `${pitch === undefined ? 'Alle' : 'Wie waar stond, alle'} spelers in de verslagen en de cijfers van de fans`,
+        label:
+          pitch === undefined
+            ? 'Alle spelers in de verslagen en de cijfers van de fans'
+            : 'Alle spelers in de verslagen, de basisspelers per positie en de cijfers van de fans',
       }}
       side={{
         cards: (
           <>
             {ranking('minutes')}
-            {ranking('cards')}
             <GoalkeepersCard
               competition={competition}
               competitions={competitions}
@@ -211,12 +212,13 @@ export async function PlayerPlayingTimePage({
               season={season}
               seasonOnImage={imageSeason}
             />
+            {ranking('cards')}
             {ranking('wholeMatches')}
             {ranking('substitutedOff')}
             {ranking('substituted')}
           </>
         ),
-        label: 'De minuten, kaarten, doelmannen en wissels',
+        label: 'De minuten, doelmannen, kaarten en wissels',
       }}
       theme="Speeltijd"
     />
@@ -224,9 +226,9 @@ export async function PlayerPlayingTimePage({
 }
 
 /**
- * What the card "Wie stond waar?" shows, or undefined when the season has too few line-ups for
- * a card or they could not be read (the error is logged). The card is an extra: the page is as
- * it was without it.
+ * What the card "Basisspelers per positie" shows, or undefined when the season has too few
+ * line-ups for a card or they could not be read (the error is logged). The card is an extra:
+ * the page is as it was without it.
  */
 async function loadPitch(season: string, competition: Parameters<typeof seasonPitchFigures>[2]) {
   try {

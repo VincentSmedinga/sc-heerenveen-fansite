@@ -1,7 +1,7 @@
 import type { LineUpMatch, SeasonLineUps } from '@fansite/db/match-reports'
 
-// Made-up line-ups for the tests of the card "Wie stond waar?": `count` matches in 4-2-3-1 with
-// the same eleven, and in the last two of them another left winger.
+// Made-up line-ups for the tests of the card "Basisspelers per positie": `count` matches in
+// 4-2-3-1 with the same eleven, and in the last two of them another left winger.
 export function lineUps(count: number, competition: LineUpMatch['competition'] = 'Eredivisie'): SeasonLineUps {
   const matches = Array.from({ length: count }, (_, index): LineUpMatch => ({
     competition,
