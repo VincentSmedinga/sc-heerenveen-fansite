@@ -5104,6 +5104,7 @@
     Een naam zonder letter die we kunnen tekenen, geeft de dichte schijf.
 - **Waarom:** het pictogram past in maat en lijn bij de zon en de maan ernaast.
 - **Alternatieven:** de supporter met de sjaal houden; vijf andere nieuwe tekeningen.
+- **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): de initialen staan op schaal 0,85 (3,4 bij 4,25) in plaats van 0,7, beginnen 5,875 van boven, zodat hun midden op het midden van de ring ligt, en staan 1 uit elkaar. Waarom: de letters waren aan de kleine kant; met 1 tussen de vakken blijft de buitenste hoek binnen de ring.
 
 ## Alleen uitgelogd schuift de romp van de accountknop omhoog
 

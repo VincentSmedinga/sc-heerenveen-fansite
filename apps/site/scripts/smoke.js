@@ -2889,9 +2889,8 @@ await withEmptyDatabase((database) =>
     )
     // Betrokken bij doelpunten (#2289): the season has 12 goals with 9 assists, so it has the
     // card, right after Assists, with the columns doelpunten, assists and doelpunten en
-    // assists,
-    // and the players with six together in the order of their goals. The other made-up season
-    // has too few goals, so its page has no card.
+    // assists, and the players with six together in the order of their goals. The other
+    // made-up season has too few goals, so its page has no card.
     const involvementCard = goalsHtml.slice(
       goalsHtml.indexOf('aria-labelledby="betrokken"'),
       goalsHtml.indexOf('aria-labelledby="minuten-per-doelpunt"'),
