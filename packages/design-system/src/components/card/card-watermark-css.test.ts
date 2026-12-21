@@ -62,6 +62,18 @@ describe('the watermark of a game card in card-watermark.css', () => {
     )
   })
 
+  it('sits in the top right corner, where the strip at the foot cannot cover it', () => {
+    expect(css).toContain('inset-block-start: 0;')
+    expect(css).not.toContain('inset-block-end')
+    expect(css).toContain('translate(var(--hf-card-watermark-x), calc(var(--hf-card-watermark-y) * -1))')
+  })
+
+  it('shows only on the white card, not on a strong, soft, warm or transparent one', () => {
+    expect(css).toMatch(
+      /\.hf-card-game:is\(\.hf-card-transparent, \.hf-card-strong, \.hf-card-soft, \.hf-card-warm\)::before \{\s*display: none;/,
+    )
+  })
+
   it('takes 60% of the width of the card', () => {
     expect(css).toContain('inline-size: 60%;')
   })

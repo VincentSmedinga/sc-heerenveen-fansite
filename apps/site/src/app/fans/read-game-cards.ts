@@ -61,9 +61,7 @@ export function readFantestCard(supporter: CardSupporter | undefined, now = new 
     const todo = quiz !== undefined && player !== undefined && entry === undefined
 
     return {
-      action: todo
-        ? { href: fantestPath, label: 'Doe de Fankwis', type: 'button' }
-        : { href: fantestPath, label: 'Naar Fankwis', type: 'link' },
+      action: todo ? { href: fantestPath, label: 'Doe de Fankwis' } : { href: fantestPath, label: 'Naar Fankwis' },
       game: 'fantest',
       heading: 'Fankwis',
       lines:
@@ -113,8 +111,8 @@ export function readFjouwerCard(supporter: CardSupporter | undefined, now = new 
 
     return {
       action: todo
-        ? { href: fjouwerPath, label: 'Kies je vier', type: 'button' }
-        : { href: fjouwerPath, label: done ? 'Wijzig je vier' : 'Naar Fjouwer', type: 'link' },
+        ? { href: fjouwerPath, label: 'Kies je vier' }
+        : { href: fjouwerPath, label: done ? 'Wijzig je vier' : 'Naar Fjouwer' },
       game: 'fjouwer',
       heading: 'Fjouwer',
       ...(last?.total === undefined
@@ -154,12 +152,8 @@ export function readPrognoseCard(supporter: CardSupporter | undefined, now = new
 
     return {
       action: todo
-        ? { href: predictionPath, label: 'Voorspel', type: 'button' }
-        : {
-            href: predictionPath,
-            label: saved === undefined ? 'Naar Foarsizzing' : 'Wijzig je voorspelling',
-            type: 'link',
-          },
+        ? { href: predictionPath, label: 'Voorspel' }
+        : { href: predictionPath, label: saved === undefined ? 'Naar Foarsizzing' : 'Wijzig je voorspelling' },
       game: 'prognose',
       heading: 'Foarsizzing',
       ...(points === undefined
