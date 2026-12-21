@@ -2250,7 +2250,7 @@ Een nieuw spel krijgt zijn eigen pagina onder `app/fans/<spel>/spelregels`, een 
 ## Een account voor fans
 
 Een fan maakt een account op `/fans/aanmelden`, met een schermnaam en een e-mailadres, en bevestigt het adres met de link of de code uit de mail.
-In de zijkolom van die pagina staat de kaart "Je account", op een telefoon onder het formulier: wat een account is, hoe je inlogt, wie je schermnaam en punten ziet en waar je wat we bewaren leest.
+In de zijkolom van die pagina staan twee zachte kaarten, op een telefoon onder het formulier: "Wat we bewaren", met de link naar Privacy, en "Heb je al een account?", met de link naar Inloggen.
 Daarna logt hij in op `/fans/inloggen`, ook met een link of een code uit de mail, en blijft hij 90 dagen na zijn laatste bezoek ingelogd, hoogstens een jaar.
 Op `/fans/mijn-account` wijzigt hij zijn schermnaam (hoogstens één keer per 30 dagen) en zijn e-mailadres, en kiest hij of zijn naam in de standen staat.
 Een nieuw adres geldt pas als de fan de link of de code gebruikt die naar dat adres ging, in een sessie van hetzelfde account.

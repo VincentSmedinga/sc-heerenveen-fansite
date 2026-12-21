@@ -7250,6 +7250,7 @@
 - **Waarom:** "Tjalle99", "tjálle 99" en "TJALLE_99" zien er in een ranglijst hetzelfde uit, en "Heer3nveen" leest als de club.
   Dezelfde vorm vergelijkt ook met de lijst van geweigerde namen.
 - **Alternatieven:** alleen hoofdletters en accenten gelijk maken (een nul voor een o gaat er dan door); de tabel met verwarrende tekens van Unicode (groot, en voor Latijnse letters alleen is een korte lijst genoeg).
+- **Later:** zie _Een schermnaam mag een punt hebben, maar niet aan het begin of het einde_ (21 december 2026, #2276): een punt mag ook, en valt in de genormaliseerde vorm weg.
 
 - **Datum:** 20 november 2026
 - **Besluit:** het plafond van 30 aanmeldingen geldt per uur van de klok, voor de hele site, en telt ook een aanmelding van een bekend adres.
@@ -7493,6 +7494,7 @@
 - **Alternatieven:** de bevestiging in het formulier, zoals bij "Naam in de standen" (de bevestiging staat dan ver van de kop van de pagina).
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de Prognose kan niet meer uit staan.
   De Switch staat altijd in de kaart "Jouw gegevens", en `saveReminder` weigert niet meer om een instelling.
+- **Later:** zie _Mijn account heeft kaarten, en de pagina's om iets te wijzigen hebben een smalle kaart_ (21 december 2026, #2276): de Switch staat in de kaart "Instellingen", met een uitleg onder zijn tekst.
 
 - **Datum:** 21 november 2026
 - **Besluit:** de keuze staat als rij "Herinnering per e-mail" op de pagina "Alles wat we van je bewaren", ook als de Prognose uit staat; dan staat er "Nee".
@@ -8850,6 +8852,57 @@
   De werking van aanmelden en bevestigen blijft zoals ze was.
 - **Waarom:** dezelfde pictogrammen voor dezelfde stap, op de kaart om in te loggen en op de pagina om een account te maken.
 - **Alternatieven:** de knop zonder pictogram; het formulier zonder kaart.
+- **Later:** zie _Account maken heeft twee zachte kaarten in de zijkolom_ (21 december 2026, #2276): de zijkolom en de tekst van de pagina.
+
+## Account maken heeft twee zachte kaarten in de zijkolom
+
+- **Datum:** 21 december 2026
+- **Besluit:** de zijkolom van Account maken heeft twee zachte kaarten onder elkaar: "Wat we bewaren", met één zin en de link naar Privacy, en "Heb je al een account?", met de link naar Inloggen.
+  Onder het formulier staat geen tekst meer, en de kaart "Je account" is weg.
+  De intro noemt alle vier de spellen, en de hint bij de schermnaam noemt de punt.
+- **Waarom:** de pagina is korter, en wat een bezoeker vooraf wil weten (wat we bewaren, en dat er al een account kan zijn) staat naast het formulier.
+  Dat een naam in de standen staat en dat een fan dat kan uitzetten, staat in Privacy en op Mijn account.
+- **Alternatieven:** de kaart "Je account" houden, met de uitleg over de standen en het inloggen.
+
+## Een schermnaam mag een punt hebben, maar niet aan het begin of het einde
+
+- **Datum:** 21 december 2026
+- **Besluit:** een schermnaam mag een punt hebben, zoals "Wietske.F", maar niet aan het begin of aan het einde (`dot-edge` in `screen-name.ts`).
+  De genormaliseerde vorm laat de punt weg, zoals een spatie, `-` en `_`, zodat "Wietske.F" en "WietskeF" één naam zijn.
+  Een punt midden in een naam mag, ook twee achter elkaar.
+  De fout bij het veld zegt dat een punt niet aan het begin of aan het eind staat.
+- **Waarom:** veel fans schrijven hun naam met een punt, en een punt aan de rand ziet er in een ranglijst uit als een tikfout.
+  Dat de punt wegvalt in de genormaliseerde vorm, houdt de namen uniek en laat "Ad.min" de lijst van geweigerde namen niet omzeilen.
+- **Alternatieven:** de punt overal toestaan (een naam als "..." heeft dan geen letter); de punt wel in de genormaliseerde vorm houden (dan zijn "Wietske.F" en "WietskeF" twee namen die er in een lijst hetzelfde uitzien).
+
+## Mijn account heeft kaarten, en de pagina's om iets te wijzigen hebben een smalle kaart
+
+- **Datum:** 21 december 2026
+- **Besluit:** Mijn account heeft in de brede kolom de kaarten "Jouw gegevens", "Instellingen" en "Wat je speelde", en in de zijkolom "Uitloggen" en "Account opheffen" op het zachte vlak.
+  "Alles wat we van je bewaren" staat in "Jouw gegevens", en "Wat je speelde" heeft geen links meer.
+  De Switches "Mijn naam in de standen" en "Herinnering per e-mail" staan in "Instellingen", elk met onder zijn tekst wat aanvinken doet.
+  Een geblokkeerd account heeft de kaart "Instellingen" niet.
+- **Besluit:** de pagina's om de schermnaam of het e-mailadres te wijzigen en om het account op te heffen hebben alleen de link terug, de kop en de inleiding buiten de kaart.
+  De kaart staat in de eerste kolom van de pagina, zo breed als de brede kolom hoogstens is, met smalle velden.
+  De knop en de link om terug te gaan staan in de kaart, naast elkaar.
+  Bij "Account opheffen" staat alles in één kaart, en de link terug heet daar "Toch maar niet".
+- **Besluit:** "Wijzigen" blijft een link.
+  "Annuleren" en "Toch maar niet" zijn links naast de knop.
+- **Waarom:** een pagina met witte kaarten leest rustiger dan inhoud direct op de achtergrond, en de instellingen staan op één plek.
+  Een actie die naar een pagina gaat, is een link: het designsysteem heeft geen link die eruitziet als een knop, en een `Button` krijgt geen `href`.
+- **Alternatieven:** "Wijzigen" als secundaire knop (een knop met een `href` mag niet, en een formulier om te navigeren is een omweg); de knoppenbalk buiten de kaart.
+  De kaart over de hele breedte van de pagina (dan staat het veld op een bureaublad ver van de kop).
+
+## Privacy zet elk onderdeel in een kaart, en alleen de laatste twee in de zijkolom
+
+- **Datum:** 21 december 2026
+- **Besluit:** op Privacy staat elk onderdeel in een witte kaart in de brede kolom, en staan "Andere sites" (zacht) en "Vragen en klachten" (zand) in de zijkolom.
+  Dat zijn de laatste twee onderdelen, dus op een telefoon is de volgorde gelijk aan die van de tekst.
+  De ankers (`tellen`, `hosting`, `cookies`, `account`, `berichten`, `andere-sites` en `vragen`) staan nog op dezelfde koppen, nu in een kaart.
+  De tekst van de onderdelen is niet veranderd.
+- **Waarom:** een kaart per onderdeel maakt de lange pagina te overzien.
+  Meer onderdelen naar de zijkolom zou de volgorde op een telefoon breken.
+- **Alternatieven:** meer onderdelen naar de zijkolom; de pagina zonder kaarten laten.
 
 ## De spellen van Fans delen hun kaarten
 
@@ -11345,6 +11398,7 @@
 - **Alternatieven:** de regels op de spelpagina zelf, wat die pagina's lang maakt; een overzichtspagina met links naar de vier.
 - **Keuze bij het bouwen:** de link terug op de pagina van Van de tribune gaat naar Fans, tot de pagina van Van de tribune zelf er is.
 - **Later:** de pagina van Van de tribune is er sinds 21 december 2026 (#2275), en de link terug gaat nu naar die pagina.
+- **Later:** zie _Account maken heeft twee zachte kaarten in de zijkolom_ (21 december 2026, #2276): de kaart "Je account" is vervangen door "Wat we bewaren" en "Heb je al een account?".
 
 ## Elk spel heeft vier kaarten in de zijkolom en dezelfde indeling
 

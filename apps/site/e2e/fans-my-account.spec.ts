@@ -42,18 +42,26 @@ test.describe('without JavaScript', () => {
 
   test('changes the name once in 30 days', async ({ page }) => {
     const { id } = await account(page)
-    const name = `Nieuw ${id}`.slice(0, 20)
+    // A dot inside a name is allowed.
+    const name = `Nieuw.${id}`.slice(0, 20)
 
     await page.goto('/fans/mijn-account')
     await page.getByRole('link', { name: /^Wijzigen\s+schermnaam$/ }).click()
     await expect(page).toHaveTitle(/^Schermnaam wijzigen/)
 
     // An error shows in the summary and at the field.
-    await page.getByLabel('Nieuwe schermnaam').fill('Fansite_Redactie')
+    await page.getByLabel('Schermnaam', { exact: true }).fill('Fansite_Redactie')
     await page.getByRole('button', { exact: true, name: 'Opslaan' }).click()
     await expect(page.getByRole('link', { name: 'Die naam lijkt op de club, de site of de redactie.' })).toBeVisible()
 
-    await page.getByLabel('Nieuwe schermnaam').fill(name)
+    // Not at the start or the end.
+    await page.getByLabel('Schermnaam', { exact: true }).fill('Nieuw.')
+    await page.getByRole('button', { exact: true, name: 'Opslaan' }).click()
+    await expect(
+      page.getByRole('link', { name: 'Een punt staat niet aan het begin of aan het eind van een schermnaam.' }),
+    ).toBeVisible()
+
+    await page.getByLabel('Schermnaam', { exact: true }).fill(name)
     await page.getByRole('button', { exact: true, name: 'Opslaan' }).click()
     await expect(page).toHaveURL(/\/fans\/mijn-account\?melding=schermnaam$/)
     await expect(page.getByText('Je schermnaam is gewijzigd.')).toBeVisible()
@@ -71,7 +79,7 @@ test.describe('without JavaScript', () => {
     const next = `nieuw-${id}@example.org`
 
     await page.goto('/fans/mijn-account/e-mailadres')
-    await page.getByLabel('Nieuw e-mailadres').fill(next)
+    await page.getByLabel('E-mailadres', { exact: true }).fill(next)
     await page.getByRole('button', { name: 'Stuur de link' }).click()
     await expect(page).toHaveURL(/\/fans\/mijn-account\/e-mailadres\/verstuurd\?ref=/)
     await expect(page.getByText(`We hebben een link en een code gemaild naar ${next}.`)).toBeVisible()
@@ -99,7 +107,7 @@ test.describe('without JavaScript', () => {
     const before = mailsTo(taken).length
 
     await page.goto('/fans/mijn-account/e-mailadres')
-    await page.getByLabel('Nieuw e-mailadres').fill(taken)
+    await page.getByLabel('E-mailadres', { exact: true }).fill(taken)
     await page.getByRole('button', { name: 'Stuur de link' }).click()
     await expect(page).toHaveURL(/\/fans\/mijn-account\/e-mailadres\/verstuurd\?ref=/)
     await expect(page.getByText(`We hebben een link en een code gemaild naar ${taken}.`)).toBeVisible()
@@ -175,22 +183,22 @@ test('checks the pages of Mijn account with axe, with an error and with the wait
   await checkPage(page)
   await page.goto('/fans/mijn-account/e-mailadres')
   await checkPage(page)
-  await page.getByLabel('Nieuw e-mailadres').fill('geen-adres')
+  await page.getByLabel('E-mailadres', { exact: true }).fill('geen-adres')
   await page.getByRole('button', { name: 'Stuur de link' }).click()
   await expect(page.locator('#fouten')).toBeFocused()
   await checkPage(page)
-  await page.getByLabel('Nieuw e-mailadres').fill(`axe-${id}@example.org`)
+  await page.getByLabel('E-mailadres', { exact: true }).fill(`axe-${id}@example.org`)
   await page.getByRole('button', { name: 'Stuur de link' }).click()
   await expect(page).toHaveURL(/\/fans\/mijn-account\/e-mailadres\/verstuurd\?ref=/)
   await checkPage(page)
 
   await page.goto('/fans/mijn-account/schermnaam')
   await checkPage(page)
-  await page.getByLabel('Nieuwe schermnaam').fill('a@b')
+  await page.getByLabel('Schermnaam', { exact: true }).fill('a@b')
   await page.getByRole('button', { exact: true, name: 'Opslaan' }).click()
   await expect(page.locator('#fouten')).toBeFocused()
   await checkPage(page)
-  await page.getByLabel('Nieuwe schermnaam').fill(`Axe ${id}`.slice(0, 20))
+  await page.getByLabel('Schermnaam', { exact: true }).fill(`Axe ${id}`.slice(0, 20))
   await page.getByRole('button', { exact: true, name: 'Opslaan' }).click()
   await expect(page).toHaveURL(/\/fans\/mijn-account\?melding=schermnaam$/)
   await expect(page.locator('#melding')).toBeFocused()

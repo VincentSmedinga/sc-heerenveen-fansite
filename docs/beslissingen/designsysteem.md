@@ -1942,6 +1942,25 @@
   Beide gevallen staan in de stories.
   Het vlak is het zachte vlak met zijn rand, zodat de melding op een witte kaart en op de pagina te zien is.
 - **Alternatieven:** een melding met een kop (elke opslag zou een kop aan de pagina toevoegen); een kaart met `role="status"` (een kaart is een blok van de pagina, een melding is een regel); `role="alert"` (die onderbreekt de lezer, en een opgeslagen invoer is geen fout).
+- **Later:** zie _Een lege Notice neemt geen ruimte in de flow_ (21 december 2026, #2276): een lege melding heeft ook geen marge meer van de flow.
+
+## Een lege Notice neemt geen ruimte in de flow
+
+- **Datum:** 21 december 2026
+- **Besluit:** een `Notice` zonder tekst krijgt in een flowcontainer geen ruimte onder zich, en het kind erboven krijgt er geen als de melding het laatste kind is (`flow.css`).
+- **Waarom:** een lege melding laat niets zien, maar de flow gaf haar toch de ruimte van elk kind.
+  Daardoor stond er een gat onder een kop of onderaan een kaart, op elke pagina met een melding die pas na een actie vol raakt.
+- **Alternatieven:** de ruimte in `notice.css` weghalen (de laag `hf.flow` komt later en wint); de pagina's de melding alleen laten renderen als er tekst is (een schermlezer leest dan niets, want een status moet al op de pagina staan).
+
+## Een Switch heeft een uitleg onder zijn tekst
+
+- **Datum:** 21 december 2026
+- **Besluit:** `Switch` heeft de prop `description`: een korte regel onder de tekst van de schakelaar, op de plek van de tekst en niet onder het hokje.
+  De regel staat buiten het label, dus een klik erop doet niets en hij hoort niet bij de naam, en `aria-describedby` van de schakelaar wijst ernaar.
+  Een pagina die zelf al een `aria-describedby` meegeeft, houdt die ernaast.
+- **Waarom:** de uitleg hoort bij één schakelaar, en moet zeggen wat aanvinken doet.
+  Een losse `Text` onder de schakelaar met de hand verbinden doet elke pagina opnieuw, en de inspringing hangt af van de maat van het hokje.
+- **Alternatieven:** de uitleg binnen het label (dan hoort hij bij de naam en leest een schermlezer hem mee als naam); de inspringing met een getal in rem (de afstand volgt dan niet als het hokje verandert).
 
 ## Een Disclosure is een `details` met een samenvatting van minstens 44 pixels
 

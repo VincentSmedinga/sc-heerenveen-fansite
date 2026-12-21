@@ -25,7 +25,7 @@ export type SignUpState = {
 
 export const emptySignUpState: SignUpState = { errors: {}, values: { email: '', screenName: '' } }
 
-export const screenNameHint = `${screenNameMinLength} tot ${screenNameMaxLength} tekens: letters, cijfers, spatie, - en _. Andere fans zien hem in de standen.`
+export const screenNameHint = `Andere fans zien hem in de standen. ${screenNameMinLength} tot ${screenNameMaxLength} tekens: letters, cijfers, spaties, punten (.) en streepjes (‘-’ of ‘_’). Een punt staat niet aan het begin of aan het eind.`
 
 export const emailHint = 'Hierheen mailen we een link en een code om in te loggen. Niemand anders ziet het.'
 
@@ -43,7 +43,9 @@ export function errorMessages(errors: SignUpErrors): SignUpState['errors'] {
 export function screenNameMessage(error: SignUpErrors['screenName']) {
   switch (error?.problem) {
     case 'character':
-      return `Gebruik alleen letters, cijfers, een spatie, - of _. Dit teken kan niet: ${error.character}`
+      return `Gebruik alleen letters, cijfers, een spatie, een punt, - of _. Dit teken kan niet: ${error.character}`
+    case 'dot-edge':
+      return 'Een punt staat niet aan het begin of aan het eind van een schermnaam.'
     case 'empty':
       return 'Vul een schermnaam in.'
     case 'length':

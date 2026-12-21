@@ -1,7 +1,6 @@
 import type { NameWait } from './change-name'
 
 import { logInErrorMessages } from './log-in-form'
-import { screenNameMaxLength, screenNameMinLength } from './screen-name'
 import { storyNotices } from './stories-form'
 
 // What the pages of Mijn account show: the state of their forms and the words of their
@@ -24,11 +23,12 @@ export const accountFields = {
  */
 export type AccountFormState = { error?: string | undefined; failure?: 'limited' | undefined; value: string }
 
-/** What the switch "Naam in de standen" shows after a submit: the choice and what was saved. */
+/** What the switch "Mijn naam in de standen" shows after a submit: the choice and the save. */
 export type RankingsState = { on: boolean; saved?: boolean }
 
-/** The hint of the field of a new name: the rules of signing up, and the 30 days. */
-export const changeNameHint = `${screenNameMinLength} tot ${screenNameMaxLength} tekens: letters, cijfers, spatie, - en _. Daarna kun je hem 30 dagen niet wijzigen.`
+/** The hint of the field of a new name: where it shows, and the 30 days. */
+export const changeNameHint =
+  'Hij staat meteen in alle standen, ook bij wat je eerder speelde. Daarna kun je hem 30 dagen niet wijzigen.'
 
 /** The words of the errors of the field of a new address. */
 export const changeEmailErrorMessages = {

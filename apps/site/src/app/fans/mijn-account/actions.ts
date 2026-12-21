@@ -161,8 +161,8 @@ export async function requestEmailChange(_previous: AccountFormState, formData: 
 }
 
 /**
- * Saves the switch "Naam in de standen". A form without JavaScript sends the box only when it
- * is on, so a missing box is off.
+ * Saves the switch "Mijn naam in de standen". A form without JavaScript sends the box only
+ * when it is on, so a missing box is off.
  */
 export async function saveRankings(_previous: RankingsState, formData: FormData): Promise<RankingsState> {
   const { supporterId } = await requireSupporter({ from: signUpPaths.account })

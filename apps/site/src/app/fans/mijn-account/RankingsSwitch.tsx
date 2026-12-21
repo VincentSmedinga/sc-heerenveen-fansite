@@ -7,11 +7,10 @@ import { accountFields, rankingsMessage, type RankingsState } from '#src/fans/ac
 
 import { saveRankings } from './actions'
 
-const hintId = 'in-de-standen-uitleg'
 const subscribeNothing = () => () => undefined
 
-// The switch "Naam in de standen" on Mijn account. With JavaScript it saves the choice as soon
-// as it changes, and a notice that is in the page from the start says what was saved, so a
+// The switch "Mijn naam in de standen" on Mijn account. With JavaScript it saves the choice as
+// soon as it changes, and a notice that is in the page from the start says what was saved, so a
 // screen reader hears it. Without JavaScript the form is a plain POST with a button to save.
 export function RankingsSwitch({ on }: { on: boolean }) {
   const [state, action] = useActionState<RankingsState, FormData>(saveRankings, { on })
@@ -25,19 +24,16 @@ export function RankingsSwitch({ on }: { on: boolean }) {
   return (
     <Form action={action}>
       <Switch
-        aria-describedby={hintId}
         defaultChecked={state.on}
+        description="Andere fans zien dan je schermnaam en je punten."
         id={accountFields.inRankings}
-        label="Naam in de standen"
+        label="Mijn naam in de standen"
         name={accountFields.inRankings}
         onChange={(event) => {
           event.currentTarget.form?.requestSubmit()
         }}
         value="aan"
       />
-      <Text appearance="meta" id={hintId}>
-        Uit: je speelt mee, maar je naam staat niet in de standen.
-      </Text>
       {hydrated ? null : (
         <Button appearance="soft" type="submit">
           Opslaan

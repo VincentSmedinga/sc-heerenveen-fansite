@@ -36,9 +36,28 @@ describe('the page Privacy', () => {
     })
   })
 
-  it('is the one main of the page, with all its content in one cell', () => {
+  it('is the one main of the page, with the heading and the intro in a cell of their own', () => {
     expect(html.match(/<main/g)).toHaveLength(1)
-    expect(html).toMatch(/^<main class="hf-page-main"><div class="hf-page-cell">.*<\/div><\/main>$/)
+    expect(html).toMatch(/^<main class="hf-page-main hf-page-main-grid"[^>]*><div class="hf-page-cell"[^>]*><h1/)
+  })
+
+  it('has each part in a white card, and only the last two in the side column, soft and warm', () => {
+    const cards = [...html.matchAll(/<section class="(hf-card[^"]*)" aria-labelledby="([^"]+)"/g)].map(
+      ([, kind, id]) => [id, kind],
+    )
+
+    expect(cards).toEqual([
+      ['tellen', 'hf-card'],
+      ['hosting', 'hf-card'],
+      ['cookies', 'hf-card'],
+      ['account', 'hf-card'],
+      ['berichten', 'hf-card'],
+      ['andere-sites', 'hf-card hf-card-soft'],
+      ['vragen', 'hf-card hf-card-warm'],
+    ])
+    // The side column comes after the main column: on a phone the order is that of the parts.
+    expect(html.indexOf('class="hf-page-section"')).toBeGreaterThan(html.indexOf('id="berichten"'))
+    expect(html.match(/class="hf-page-section"/g)).toHaveLength(1)
   })
 
   it('has one h1, and an h2 for each part, in order', () => {
@@ -75,7 +94,7 @@ describe('the page Privacy', () => {
   it('welcomes the visitor and says that the site sets no cookies, follows nobody and loads nothing from another domain', () => {
     expect(html).toContain('<b>Je bent welkom en we willen zo weinig mogelijk van je weten.')
     expect(html).toContain(
-      'De site zet geen cookies, tenzij je inlogt, volgt niemand en laadt niets van een ander domein.</b></p><h2',
+      'De site zet geen cookies, tenzij je inlogt, volgt niemand en laadt niets van een ander domein.</b></p></div>',
     )
     expect(html).not.toContain('Toch moeten we')
     expect(html).not.toContain('niks van je te weten')

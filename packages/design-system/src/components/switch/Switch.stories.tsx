@@ -8,6 +8,7 @@ const meta = preview.meta({
   args: { checked: true, label: 'Ververs automatisch', onChange: () => undefined },
   argTypes: {
     checked: { control: 'boolean', description: 'Of de schakelaar aan staat. De pagina houdt dit bij.' },
+    description: { control: 'text', description: 'Wat aanvinken doet, in een korte regel onder de tekst.' },
     label: { control: 'text', description: 'Wat de schakelaar bedient, als toestand die aan staat.' },
   },
   component: Switch,
@@ -27,6 +28,19 @@ const meta = preview.meta({
 export const On = meta.story({ name: 'Aan' })
 
 export const Off = meta.story({ args: { checked: false }, name: 'Uit' })
+
+export const WithDescription = meta.story({
+  args: { description: 'Andere fans zien dan je schermnaam en je punten.', label: 'Mijn naam in de standen' },
+  name: 'Met een uitleg',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'De uitleg zegt wat aanvinken doet. Hij staat onder de tekst van de schakelaar en hoort bij de schakelaar voor een schermlezer.',
+      },
+    },
+  },
+})
 
 export const Narrow = meta.story({
   name: 'Op een smalle plek',

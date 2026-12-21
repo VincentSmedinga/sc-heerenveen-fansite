@@ -8,6 +8,7 @@ import { requireSupporter } from '#src/fans/require-supporter'
 
 import { AccountForm } from '../AccountForm'
 import { requestEmailChange } from '../actions'
+import { oneColumnAreas } from '../areas'
 import { BackToAccount } from '../BackToAccount'
 
 export const dynamic = 'force-dynamic'
@@ -20,8 +21,8 @@ export default async function ChangeEmailPage() {
   await requireSupporter({ from: changeEmailPaths.form })
 
   return (
-    <Page.Main>
-      <Page.Cell>
+    <Page.Main areas={oneColumnAreas}>
+      <Page.Cell area="main">
         <BackToAccount />
         <Heading level={1}>E-mailadres wijzigen</Heading>
         <Text appearance="intro">
@@ -31,7 +32,8 @@ export default async function ChangeEmailPage() {
         <AccountForm
           action={requestEmailChange}
           failureMessage={changeEmailLimitedMessage}
-          field={{ id: accountFields.email, label: 'Nieuw e-mailadres' }}
+          field={{ id: accountFields.email, label: 'E-mailadres' }}
+          heading="Nieuw e-mailadres"
           input={{ autoComplete: 'email', type: 'email' }}
           submit="Stuur de link"
         />
