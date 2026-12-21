@@ -38,23 +38,31 @@ describe('the published anchors', () => {
     expect(seasonPitchAnchors.filter((anchor) => publishedAnchors['/spelers/speeltijd']!.includes(anchor))).toEqual([])
   })
 
-  it('are on a season with enough assists too, in Dutch and apart from the other anchors of Speeltijd', () => {
+  it('are on Doelpunten for a season with enough assists too, in Dutch and apart from the other anchors there', () => {
     expect(seasonInvolvementAnchors.every((anchor) => isAnchorId(anchor))).toBe(true)
     expect(
-      seasonInvolvementAnchors.filter(
-        (anchor) => publishedAnchors['/spelers/speeltijd']!.includes(anchor) || seasonPitchAnchors.includes(anchor),
-      ),
+      seasonInvolvementAnchors.filter((anchor) => publishedAnchors['/spelers/doelpunten']!.includes(anchor)),
     ).toEqual([])
   })
 
-  it('are on a season with enough reports too, in Dutch and apart from the other anchors of Speeltijd', () => {
+  it('are on Doelpunten for a season with enough reports too, in Dutch and apart from the other anchors there', () => {
     expect(seasonMinutesPerGoalAnchors.every((anchor) => isAnchorId(anchor))).toBe(true)
     expect(
       seasonMinutesPerGoalAnchors.filter(
         (anchor) =>
-          publishedAnchors['/spelers/speeltijd']!.includes(anchor) ||
-          seasonPitchAnchors.includes(anchor) ||
-          seasonInvolvementAnchors.includes(anchor),
+          publishedAnchors['/spelers/doelpunten']!.includes(anchor) || seasonInvolvementAnchors.includes(anchor),
+      ),
+    ).toEqual([])
+  })
+
+  it('has Assists and Invallers die scoorden on Doelpunten, no longer on Speeltijd, and none of the four on both', () => {
+    const goals = publishedAnchors['/spelers/doelpunten']!
+    const playingTime = publishedAnchors['/spelers/speeltijd']!
+
+    expect(goals).toEqual(expect.arrayContaining(['assists', 'invallers-die-scoorden']))
+    expect(
+      [...seasonInvolvementAnchors, ...seasonMinutesPerGoalAnchors, 'assists', 'invallers-die-scoorden'].filter(
+        (anchor) => playingTime.includes(anchor),
       ),
     ).toEqual([])
   })

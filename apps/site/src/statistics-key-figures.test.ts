@@ -362,6 +362,49 @@ describe('playerGoalsKeyFigures', () => {
   it('has no figures without a played match', () => {
     expect(playerGoalsKeyFigures(goals({ played: 0 }), 'all', league)).toEqual([])
   })
+
+  describe('with the figures of the match reports (#2311)', () => {
+    it('has the goals with an assist in place of the penalties, and says from how many matches', () => {
+      // The made-up players have 10 assists.
+      expect(
+        text(
+          playerGoalsKeyFigures(goals(), 'league', league, undefined, { known: 7, played: 35, players: reportPlayers }),
+        ),
+      ).toEqual([
+        '2.123 doelpunten van spelers, in de Eredivisie',
+        '239 spelers scoorden, in de Eredivisie',
+        '10 doelpunten met een assist, in de Eredivisie, uit 7 van 35 wedstrijden met een verslag',
+        '85 eigen doelpunten, 43 voor ons, 42 tegen ons',
+      ])
+    })
+
+    it('says one in the singular', () => {
+      const [player] = reportPlayers
+
+      expect(
+        text(
+          playerGoalsKeyFigures(goals(), 'all', league, undefined, {
+            known: 1,
+            played: 1,
+            players: [{ ...player!, assists: 1 }],
+          }),
+        )[2],
+      ).toBe('1 doelpunt met een assist, in alle competities, uit 1 van 1 wedstrijd met een verslag')
+    })
+
+    it('keeps the penalties without a report, without an assist in the reports, and without reports at all', () => {
+      const penalties = '129 strafschoppen benut, in alle competities'
+      const noAssists = reportPlayers.map((player) => ({ ...player, assists: 0 }))
+
+      expect(
+        text(playerGoalsKeyFigures(goals(), 'all', league, undefined, { known: 0, played: 35, players: [] }))[2],
+      ).toBe(penalties)
+      expect(
+        text(playerGoalsKeyFigures(goals(), 'all', league, undefined, { known: 7, played: 35, players: noAssists }))[2],
+      ).toBe(penalties)
+      expect(text(playerGoalsKeyFigures(goals(), 'all', league))[2]).toBe(penalties)
+    })
+  })
 })
 
 describe('playerPlayingTimeKeyFigures', () => {

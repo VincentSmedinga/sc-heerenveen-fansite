@@ -38,17 +38,18 @@ export const playerPageAnchors: readonly string[] = ['tribune']
 export const seasonPitchAnchors: readonly string[] = ['wie-stond-waar']
 
 /**
- * The anchor of Speeltijd of Spelers for a season whose reports have enough goals with an
- * assist: the card "Betrokken bij doelpunten" (#2289). The made-up data of the current season
- * has eight goals, so the smoke test checks it on the season of its own that has the line-ups
- * too.
+ * The anchor of Doelpunten of Spelers for a season with line-ups whose reports have enough
+ * goals with an assist: the card "Betrokken bij doelpunten" (#2289, on Doelpunten since
+ * #2311). The made-up data of the current season has eight goals, so the smoke test checks it
+ * on the season of its own that has the line-ups too.
  */
 export const seasonInvolvementAnchors: readonly string[] = ['betrokken']
 
 /**
- * The anchor of Speeltijd of Spelers for a season whose reports cover half of its matches: the
- * card "Minuten per doelpunt" (#2292). The made-up season of the smoke test has too few
- * reports, so the smoke test checks it on the season that has the line-ups too.
+ * The anchor of Doelpunten of Spelers for a season with line-ups whose reports cover half of
+ * its matches: the card "Minuten per doelpunt" (#2292, on Doelpunten since #2311). The made-up
+ * season of the smoke test has too few reports, so the smoke test checks it on the season that
+ * has the line-ups too.
  */
 export const seasonMinutesPerGoalAnchors: readonly string[] = ['minuten-per-doelpunt']
 
@@ -71,12 +72,18 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // Strafschoppen came with #1887: a season has all three. All seasons has Records and
   // Strafschoppen, and leaves Hattricks out, because the made-up data has no hattrick of three
   // goals. Matchwinnaars (#1892) is on both: the made-up data has wins with their minutes.
+  // Assists and Invallers die scoorden came from Speeltijd (#2311): a season with a report
+  // has them, all seasons does not, and the made-up season has a report. Betrokken bij
+  // doelpunten and Minuten per doelpunt need more reports: see `seasonInvolvementAnchors` and
+  // `seasonMinutesPerGoalAnchors`. Their old anchors on Speeltijd are gone, without an alias.
   '/spelers/doelpunten': [
     'doelpuntenmakers',
+    'assists',
     'matchwinnaars',
     'records',
     'hattricks',
     'strafschoppen',
+    'invallers-die-scoorden',
     'doelpunten-per-linie',
   ],
   '/spelers/doelpunten/alle': ['doelpuntenmakers', 'matchwinnaars', 'records', 'strafschoppen'],
@@ -90,15 +97,14 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'meeste-seizoenen-in-de-selectie',
   ],
   // The theme page Speeltijd of Spelers (#1888), for a season with line-ups: the cards Alle
-  // spelers, Minuten, Assists, Invallers die scoorden, Kaarten (#1893) and Doelmannen (#1894),
-  // and Negentig minuten, Starters and Finishers (#1881) after them. The cards that were on the
-  // page Cijfers keep the anchors they had there, which is gone. The made-up season has a match
-  // report that is klaar. Cijfers van de fans has no anchor.
+  // spelers, Minuten, Kaarten (#1893) and Doelmannen (#1894), and Negentig minuten, Starters
+  // and Finishers (#1881) after them. The cards that were on the page Cijfers keep the anchors
+  // they had there, which is gone. Assists and Invallers die scoorden moved to Doelpunten
+  // (#2311). The made-up season has a match report that is klaar. Cijfers van de fans has no
+  // anchor.
   '/spelers/speeltijd': [
     'alle-spelers',
     'minuten',
-    'assists',
-    'invallers-die-scoorden',
     'kaarten',
     'doelmannen',
     'negentig-minuten',

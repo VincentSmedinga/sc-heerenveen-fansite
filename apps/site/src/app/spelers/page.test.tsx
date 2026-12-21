@@ -145,7 +145,7 @@ describe('the page /spelers', () => {
     const ids = [...html.matchAll(/<section [^>]*aria-labelledby="(kort-[a-z-]+)"/g)].map((match) => match[1])
 
     expect(ids).toEqual(['kort-topscorers', 'kort-assists', 'kort-minuten', 'kort-de-nul-gehouden'])
-    expect(html).toContain('<a href="/spelers/speeltijd#assists">Alle assists</a>')
+    expect(html).toContain('<a href="/spelers/doelpunten#assists">Alle assists</a>')
     expect(html).toContain('<a href="/spelers/speeltijd#minuten">Alle minuten</a>')
     expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'all')
   })
@@ -329,13 +329,13 @@ describe('the page /spelers', () => {
     expect(withoutFlags(html)).not.toMatch(/<(?:img|script|iframe|link)\b/u)
   })
 
-  it('keeps the season of the page in the links to Doelpunten and Speeltijd', async () => {
+  it('keeps the season of the page in the links to Doelpunten and Speeltijd, Assists going to Doelpunten', async () => {
     vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26'])
     vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
     const html = withoutIcons(renderToStaticMarkup(await PlayersPageOf({ season: '2025/26' })))
 
     expect(html).toContain('href="/spelers/doelpunten/2025-26#doelpuntenmakers"')
-    expect(html).toContain('href="/spelers/speeltijd/2025-26#assists"')
+    expect(html).toContain('href="/spelers/doelpunten/2025-26#assists"')
     expect(html).toContain('href="/spelers/speeltijd/2025-26#minuten"')
     expect(html).not.toMatch(/\/cijfers/)
   })

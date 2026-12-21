@@ -233,12 +233,18 @@ export function historyKeyFigures(
  * opponent scored in his own goal) and how many against us (a player of ours did). `since` is
  * the first season, for the page with all seasons. Without a played match there is nothing to
  * count, and there are no figures.
+ *
+ * With the figures of the match reports (`reports`, #2311) the third figure is the goals with
+ * an assist, and its note says from how many matches with a report they come, so it can't pass
+ * for the whole season. It is there only when a report has an assist; without reports, without
+ * an assist and on the page with all seasons, which reads none, the third is the penalties.
  */
 export function playerGoalsKeyFigures(
   goals: PlayerGoals,
   choice: CompetitionChoice,
   competitions: Iterable<string>,
   since?: string,
+  reports?: Pick<ReportFigures, 'known' | 'played' | 'players'>,
 ): KeyFigure[] {
   if (goals.played === 0) {
     return []
@@ -246,6 +252,20 @@ export function playerGoalsKeyFigures(
 
   const scope = `${scopeOf(choice, competitions)}${since === undefined ? '' : ` sinds ${since}`}`
   const own = goals.ownGoalsFor + goals.ownGoalsAgainst
+  // The goals with an assist come from the reports, so the note says how many matches have one.
+  const assists = reports?.players.reduce((total, player) => total + player.assists, 0) ?? 0
+  const third =
+    reports !== undefined && reports.known > 0 && assists > 0
+      ? {
+          figure: formatNumber(assists),
+          label: assists === 1 ? 'doelpunt met een assist' : 'doelpunten met een assist',
+          note: `${scope}, uit ${formatNumber(reports.known)} van ${formatNumber(reports.played)} ${reports.played === 1 ? 'wedstrijd' : 'wedstrijden'} met een verslag`,
+        }
+      : {
+          figure: formatNumber(goals.penalties),
+          label: goals.penalties === 1 ? 'strafschop benut' : 'strafschoppen benut',
+          note: scope,
+        }
 
   return [
     {
@@ -258,11 +278,7 @@ export function playerGoalsKeyFigures(
       label: goals.scorers === 1 ? 'speler scoorde' : 'spelers scoorden',
       note: scope,
     },
-    {
-      figure: formatNumber(goals.penalties),
-      label: goals.penalties === 1 ? 'strafschop benut' : 'strafschoppen benut',
-      note: scope,
-    },
+    third,
     {
       figure: formatNumber(own),
       label: own === 1 ? 'eigen doelpunt' : 'eigen doelpunten',

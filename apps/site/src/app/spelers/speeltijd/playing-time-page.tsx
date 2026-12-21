@@ -9,15 +9,13 @@ import { competitionQuery, parseCompetition } from '#src/competition'
 import { reasonOf } from '#src/errors'
 import { isOldSeason, rankSeason, ratingFigures } from '#src/fans/season-ratings'
 import { sourceOf } from '#src/match-sources'
-import { choiceFor, getReportSeasons, homeAwayOf, topScorersOf } from '#src/matches'
+import { choiceFor, homeAwayOf } from '#src/matches'
 import { SourceCredit } from '#src/MatchViews'
-import { readSeasonReportHrefs } from '#src/player-goal-data'
-import { hasGoalInvolvement, reportsCoverSeason } from '#src/report-figures'
+import { loadReportFigures, loadReportSeasons } from '#src/report-page-data'
 import { AllPlayersCard, GoalkeepersCard, RankingCard } from '#src/ReportFiguresCards'
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
 import { seasonPitchFigures } from '#src/season-pitch'
 import { getSeasonLineUps } from '#src/season-pitch-data'
-import { getSeasonReportFigures } from '#src/season-report-figures'
 import { SeasonPitchCard } from '#src/SeasonPitchCard'
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
@@ -33,7 +31,7 @@ const ratingsNote = 'Telt alle wedstrijden, ook als je Eredivisie of Beker kiest
 export const playerPlayingTimeMetadata = (season: string): Promise<Metadata> =>
   themeSeasonMetadata({
     description: (source) =>
-      `De minuten, assists, wissels en kaarten van de spelers van sc Heerenveen 1 in ${season}, uit de wedstrijdverslagen, met de bron erbij: ${source}.`,
+      `De minuten, wissels en kaarten van de spelers van sc Heerenveen 1 in ${season}, uit de wedstrijdverslagen, met de bron erbij: ${source}.`,
     path: playerPlayingTimePath,
     season,
     theme: 'Speeltijd',
@@ -64,10 +62,9 @@ export function noReportLinks(season: string, query: string, latest: string | un
  * which seasons have line-ups. The wide column has Wie stond waar?
  * for a season with at least five line-ups, Alle spelers and, for a season with ratings and for
  * the running one, Cijfers van de fans, which count all matches and say so. The side
- * column has Minuten, Minuten per doelpunt (#2292, only where the reports cover half of the
- * matches of the choice), Assists, Betrokken bij doelpunten (#2289, only for a season whose
- * reports have at least 10 goals of ours without penalties, 70% of them with an assist),
- * Invallers die scoorden, Kaarten, Doelmannen, Negentig minuten, Starters and Finishers. A
+ * column has Minuten, Kaarten, Doelmannen, Negentig minuten, Starters and Finishers. Assists,
+ * Betrokken bij doelpunten, Invallers die scoorden and Minuten per doelpunt are on Doelpunten
+ * (#2311). A
  * season that has some reports shows what they count, and every card says of how many matches
  * it misses the report. A season without a report has a sentence and two ways on in place of
  * the figures and the cards. A season without a played match has the sentence of the theme
@@ -128,16 +125,13 @@ export async function PlayerPlayingTimePage({
 
   const competition = choiceFor(data.matches, chosen)
   const competitions = data.matches.map((match) => match.competition)
-  const figures = await loadFigures(season, competition)
+  const figures = await loadReportFigures(playerPlayingTimePath, season, competition)
 
   if (figures === undefined) {
     return retry
   }
 
-  const reportSeasons = await loadReportSeasons()
-  // Betrokken bij doelpunten (#2289) is there by the whole season, not by the competition the
-  // reader chose, so the card does not come and go with the switch.
-  const involvement = await seasonHasGoalInvolvement(season, competition, figures)
+  const reportSeasons = await loadReportSeasons(playerPlayingTimePath)
 
   if (!figures.seasonHasReports) {
     return (
@@ -145,7 +139,7 @@ export async function PlayerPlayingTimePage({
         choices={choices(competition)}
         notice={
           <ThemeNotice links={noReportLinks(season, competitionQuery(competition), reportSeasons?.at(-1))}>
-            {`Van ${season} hebben we geen opstellingen, minuten of assists.`}
+            {`Van ${season} hebben we geen opstellingen of minuten.`}
           </ThemeNotice>
         }
         theme="Speeltijd"
@@ -157,18 +151,14 @@ export async function PlayerPlayingTimePage({
   const imageSeason = season === seasonOf(new Date()) ? undefined : season
   const ratings = await loadRatings(season)
   const pitch = await loadPitch(season, competition)
-  const reportHrefs = await readSeasonReportHrefs(playerPlayingTimePath, data.season)
-  const allGoals = topScorersOf(data.matches, competition).reduce((total, scorer) => total + scorer.goals, 0)
   const ranking = (figure: Parameters<typeof RankingCard>[0]['figure']) => (
     <RankingCard
-      allGoals={allGoals}
       competition={competition}
       competitions={competitions}
       figure={figure}
       figures={figures}
       season={season}
       seasonOnImage={imageSeason}
-      substituteMatches={{ matches: data.matches, reportHrefs }}
     />
   )
 
@@ -213,11 +203,6 @@ export async function PlayerPlayingTimePage({
         cards: (
           <>
             {ranking('minutes')}
-            {/* Minuten per doelpunt (#2292): reports for half of the matches of the choice. */}
-            {reportsCoverSeason(figures) ? ranking('minutesPerGoal') : null}
-            {ranking('assists')}
-            {involvement ? ranking('goalInvolvement') : null}
-            {ranking('substituteGoals')}
             {ranking('cards')}
             <GoalkeepersCard
               competition={competition}
@@ -231,26 +216,11 @@ export async function PlayerPlayingTimePage({
             {ranking('substituted')}
           </>
         ),
-        label: 'De minuten, assists, invallers, kaarten, doelmannen en wissels',
+        label: 'De minuten, kaarten, doelmannen en wissels',
       }}
       theme="Speeltijd"
     />
   )
-}
-
-/**
- * The figures from the match reports of the season, or undefined when they could not be read
- * (the error is logged): without them the page can't say what it has, so it shows the error
- * page.
- */
-async function loadFigures(season: string, competition: Parameters<typeof getSeasonReportFigures>[1]) {
-  try {
-    return await getSeasonReportFigures(season, competition)
-  } catch (error) {
-    console.error(`Could not read the match reports for ${playerPlayingTimePath}: ${reasonOf(error)}`)
-
-    return undefined
-  }
 }
 
 /**
@@ -290,39 +260,4 @@ async function loadRatings(season: string) {
 
     return undefined
   }
-}
-
-/**
- * The seasons that have a match report, the oldest first, or undefined when they could not be
- * read (the error is logged). The line under the key figures and the link to the latest season
- * with line-ups are an extra: the page is as it was without them.
- */
-async function loadReportSeasons() {
-  try {
-    return await getReportSeasons()
-  } catch (error) {
-    console.error(`Could not read the seasons with reports for ${playerPlayingTimePath}: ${reasonOf(error)}`)
-
-    return undefined
-  }
-}
-
-/**
- * Whether the season has the card Betrokken bij doelpunten (`hasGoalInvolvement`), judged on
- * all the matches of the season. With the competition of the reader at `all` those are the
- * figures at hand; otherwise the figures of the whole season are read. A season whose figures
- * can't be read has no card (the error is logged): the card is an extra.
- */
-async function seasonHasGoalInvolvement(
-  season: string,
-  competition: Parameters<typeof getSeasonReportFigures>[1],
-  figures: Awaited<ReturnType<typeof getSeasonReportFigures>>,
-) {
-  if (competition === 'all') {
-    return hasGoalInvolvement(figures)
-  }
-
-  const whole = await loadFigures(season, 'all')
-
-  return whole !== undefined && hasGoalInvolvement(whole)
 }

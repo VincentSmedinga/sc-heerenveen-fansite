@@ -111,9 +111,6 @@ describe('the page /spelers/speeltijd/<season>', () => {
       'alle-spelers',
       'cijfers-van-supporters',
       'minuten',
-      'minuten-per-doelpunt',
-      'assists',
-      'invallers-die-scoorden',
       'kaarten',
       'doelmannen',
       'negentig-minuten',
@@ -152,7 +149,7 @@ describe('the page /spelers/speeltijd/<season>', () => {
 
     const html = await render('2004-05')
 
-    expect(html).toContain('Van 2004/05 hebben we geen opstellingen, minuten of assists.')
+    expect(html).toContain('Van 2004/05 hebben we geen opstellingen of minuten.')
     expect(html).toContain('<a href="/spelers/doelpunten/2004-05">Doelpunten van 2004/05</a>')
     // The latest season with line-ups is the current one, which is the base address.
     expect(html).toContain('<a href="/spelers/speeltijd">Speeltijd van 2026/27</a>')

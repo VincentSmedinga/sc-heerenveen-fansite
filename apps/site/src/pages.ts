@@ -103,7 +103,7 @@ export const pages = [
   },
   {
     description:
-      'De doelpuntenmakers van sc Heerenveen 1 dit seizoen en de doelpunten per linie, met de bron erbij: de Nederlandse Wikipedia.',
+      'De doelpuntenmakers, assists en invallers van sc Heerenveen 1 dit seizoen en de doelpunten per linie, met de bron erbij: de Nederlandse Wikipedia.',
     path: '/spelers/doelpunten',
   },
   {
@@ -143,7 +143,7 @@ export const pages = [
   },
   {
     description:
-      'De minuten, assists, wissels en kaarten van de spelers van sc Heerenveen 1 dit seizoen, uit de wedstrijdverslagen, met de cijfers van de fans.',
+      'De minuten, wissels en kaarten van de spelers van sc Heerenveen 1 dit seizoen, uit de wedstrijdverslagen, met de cijfers van de fans.',
     path: '/spelers/speeltijd',
   },
   {

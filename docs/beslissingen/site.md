@@ -3521,6 +3521,7 @@
 - **Later:** sinds 1 december 2026 zegt de kaart van een afgelopen seizoen "In de verslagen van 2007/08 staat geen assist." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site.md`.
 - **Later:** zie _Spelers · Cijfers heeft de kaarten Negentig minuten, Starters en Finishers_ (2 december 2026): drie kaarten lezen ook alleen de verslagen en zeggen hoeveel wedstrijden ze tellen, zoals Assists en Minuten.
 - **Later:** zie _De kaarten Minuten tonen het deel van de speeltijd_ (7 december 2026): Minuten toont per plaats een percentage, en de tabel Alle spelers nummert zijn rijen (zie _Alle spelers nummert zijn rijen_).
+- **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): Assists staat op Doelpunten, met dezelfde telling, dezelfde regel over de wedstrijden zonder verslag en dezelfde ankers.
 
 ## De cijfers van Wikipedia blijven een controle op onze verslagen, en een verschil gaat naar het logboek
 
@@ -5894,6 +5895,7 @@
 - **Later:** zie _Spelers · Cijfers heeft de kaarten Negentig minuten, Starters en Finishers_ (2 december 2026): de zijkolom heeft er drie kaarten na deze bij, voor Bijzondere doelpunten.
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaart staat op Speeltijd (`/spelers/speeltijd/<seizoen>`), niet meer op `/spelers/cijfers` (#1885, #1890).
 - **Later:** zie _Op de kaart Invallers die scoorden opent elke speler met de wedstrijden_ (13 december 2026, #2098): elke speler heeft een eigen rij die opent, en de zin boven de tabel telt de doelpunten.
+- **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de kaart staat op Doelpunten, in de rechterkolom naast Hattricks en Strafschoppen.
 
 ## Wedstrijden · Cijfers telt ook alle seizoenen, op `/wedstrijden/cijfers/alle`
 
@@ -10223,6 +10225,7 @@
   Het is dus de pagina die voor elk seizoen werkt, met dezelfde opbouw en dezelfde regels als de themapagina's van Wedstrijden.
   Eén opbouw voor beide scheelt onderhoud en houdt de pagina's gelijk voor wie ze met een toetsenbord of een schermlezer gebruikt.
 - **Alternatieven:** een eigen opbouw voor Spelers; de kaart Topscorers sinds 1990/91 houden naast Doelpuntenmakers bij alle seizoenen; de regel "Op basis van" met de woorden van `BasedOn` ("Van 27 van de 34 wedstrijden kennen we de doelpunten niet.").
+- **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de kolommen zijn even breed, de kaarten en de kerngetallen zijn veranderd, en de zin over de opstellingen staat ook op Doelpunten.
 
 ## Bijzondere doelpunten is gesplitst, zodat elke kaart bij een seizoen en bij alle seizoenen bestaat
 
@@ -10264,6 +10267,7 @@
 - **Waarom:** de kaarten tonen wat we hebben, en de cijfers zeggen hoeveel ze weten.
   Een drempel zou 1990/91, 1991/92, 1992/93, 2006/07 en 2025/26 laten vallen, terwijl ze wel iets te vertellen hebben.
 - **Alternatieven:** een drempel van de helft van de gespeelde wedstrijden, met daaronder de zin zonder opstellingen en een link naar Doelpunten.
+- **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de zin voor een seizoen zonder verslag noemt geen assists meer ("Van 1995/96 hebben we geen opstellingen of minuten."), en Doelpunten heeft een eigen regel.
 
 ## Wissels is geen wachtende kaart
 
@@ -12806,6 +12810,7 @@
   De kaart staat op Speeltijd omdat de gegevens uit de verslagen komen, zoals bij de kaarten daar.
 - **Alternatieven:** de kaart ook bij onvolledige seizoenen tonen met de regel over de gegevens; 80% als grens (te streng); de grens per gekozen competitie bepalen (de kaart verdwijnt dan als je de schakelaar omzet); "Doelpunten en assists" als titel; de kaart op Doelpunten of Spelers.
 - **Later:** zie _Het aandeel assists dat de kaart Betrokken bij doelpunten nodig heeft telt geen strafschoppen_ (21 december 2026): het aandeel van 70% telt alleen de doelpunten die een assist kunnen hebben, dus zonder strafschoppen.
+- **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de kaart staat op Doelpunten, onder dezelfde regels.
 
 ## De minuten staan direct na gespeeld in elke tabel met cijfers van spelers
 
@@ -12835,6 +12840,7 @@
 - **Waarom:** een strafschop heeft nooit een assist, dus hij zegt niets over hoe volledig de assists zijn.
   Met alle doelpunten in de noemer kan een seizoen met veel strafschoppen de grens niet halen terwijl de assists bijna compleet zijn.
 - **Alternatieven:** alle doelpunten in de noemer houden (zoals in #2289); 80% als grens zonder strafschoppen (houdt alleen 2026/27, dat met 29 van 36 doelpunten één doelpunt marge heeft); een zin onder de tabel met de cijfers van het seizoen (de kaart toont het aandeel niet).
+- **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de kaart staat op Doelpunten, en de regel over de strafschoppen geldt daar ook.
 
 ## Speeltijd heeft de kaart Minuten per doelpunt, per seizoen, met minstens 3 doelpunten
 
@@ -12859,6 +12865,7 @@
   Een balk wijst de verkeerde kant op bij een getal waarvan lager beter is.
   Een lijst aller tijden is er niet, volgens _Geen lijst aller tijden van wedstrijden, minuten, assists en kaarten per speler_ (14 november 2026), en een versie voor assists wacht tot de assists compleet zijn, net als Betrokken bij doelpunten.
 - **Alternatieven:** een schakelaar op Doelpuntenmakers (`SwitchLinks`); een kolom naast de doelpunten; een drempel van een kwart van de speeltijd; "per 90"; een omgekeerde balk.
+- **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de kaart staat op Doelpunten, onder Betrokken bij doelpunten, en niet meer direct na Minuten.
 
 ## De adressen van de onderdelen van Fans volgen hun Friese namen
 
@@ -12959,3 +12966,36 @@
 - **Waarom:** een top 5 zonder weg naar de hele lijst laat de fan raden waar de rest staat.
   De tekst noemt de kolom, omdat "alle cijfers" op tien kaarten niet zegt waarheen.
 - **Alternatieven:** één algemene link "Alle cijfers" op elke kaart (tien gelijke teksten, en de tabel opent niet op de kaart waar de fan vandaan komt); een anker en een script (werkt niet zonder JavaScript).
+- **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): vier kaarten staan nu op Doelpunten, en hun link naar de tabel met alle spelers gaat mee.
+
+## De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen
+
+- **Datum:** 21 december 2026
+- **Besluit:** de vier kaarten verhuizen van Speeltijd naar Doelpunten, voor een seizoen (niet bij alle seizoenen), met dezelfde regels, ankers, teksten en link naar de tabel met alle spelers (#2311).
+  - **Twee gelijke kolommen, één onderwerp per kolom:** links de spelers op het witte vlak (Doelpuntenmakers, Assists, Betrokken bij doelpunten, Minuten per doelpunt), rechts de doelpunten zelf op het zachte vlak (Matchwinnaars, Records, Hattricks, Strafschoppen, Invallers die scoorden, Doelpunten per linie).
+    Invallers die scoorden is een manier van scoren, dus staat bij Hattricks en Strafschoppen.
+    Matchwinnaars en Records worden zacht, en `RankingCard` en `MatchWinnersCard` hebben daarvoor een prop `surface`.
+    Het verschil van ongeveer 300 pixels tussen de kolommen in 2026/27 is aanvaard.
+  - **De ankers verhuizen mee:** `#assists`, `#invallers-die-scoorden`, `#betrokken` en `#minuten-per-doelpunt` staan op Doelpunten en niet meer op Speeltijd, zonder alias en zonder doorverwijzing.
+    `#assists` op Speeltijd opent de pagina bovenaan, zoals bij eerdere verhuizingen van kaarten.
+  - **Alle seizoenen verandert niet:** `/spelers/doelpunten/alle` heeft de vier kaarten niet en leest de verslagen niet, want we kennen de opstellingen van een deel van de seizoenen en de lijst zou spelers overslaan.
+  - **Doelpunten leest de verslagen** van het seizoen en de gekozen competitie, met hulpfuncties die Speeltijd deelt (`report-page-data.ts`).
+    Kunnen ze niet gelezen worden, dan toont de pagina zich zoals zonder de kaarten, en de fout staat in het log: de kaarten zijn een extra.
+  - **Op Speeltijd** blijven Minuten, Kaarten, Doelmannen, Negentig minuten, Starters en Finishers, in de volgorde van nu.
+    De korte kaart Assists op `/spelers` linkt naar Doelpunten.
+- **Waarom:** op Speeltijd was de zijkolom 1,9 keer zo lang als de brede kolom (4808 tegen 2491 pixels in 2026/27), en op Doelpunten viel de zijkolom 1052 pixels korter uit dan de brede.
+  De kaarten gaan over doelpunten, dus wie ze zoekt, kijkt op Doelpunten.
+  Twee gelijke kolommen laten elk onderwerp bij elkaar.
+- **Alternatieven:** kolommen van 60 en 40 procent met Assists in de brede kolom (verschil van ongeveer 40 pixels, maar de doelpunten en de assists staan dan uit elkaar); alleen Assists en Betrokken bij doelpunten laten verhuizen; niets verplaatsen en alleen Speeltijd korter maken.
+
+## Een seizoen zonder verslagen zegt het op Doelpunten in één regel, met een link naar het laatste seizoen met opstellingen
+
+- **Datum:** 21 december 2026
+- **Besluit:** een seizoen zonder verslag dat `klaar` is, heeft op Doelpunten onder de kerngetallen, na de regel "Van sommige wedstrijden…", één regel in `Text appearance="meta"` (#2311).
+  De regel luidt: "Van 1995/96 hebben we geen opstellingen, dus er staan geen assists en invallers." en dan "Bekijk Speeltijd van 2025/26."
+  - **De link** gaat naar Speeltijd van het laatste seizoen met opstellingen en houdt de keuze van competitie.
+    Is er geen enkel zo'n seizoen, of kon de lijst niet gelezen worden, dan staat er alleen de zin.
+  - **Een seizoen met weinig verslagen** zegt niets: elke kaart noemt zelf van hoeveel gespeelde wedstrijden het verslag ontbreekt.
+    `/spelers/doelpunten/alle` heeft de regel ook niet.
+- **Waarom:** een zin per ontbrekende kaart zou de pagina vullen, en één regel geeft de weg naar de cijfers.
+- **Alternatieven:** stil blijven; een regel per kaart die ontbreekt.
