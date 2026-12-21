@@ -1,9 +1,9 @@
 import { seasonOf } from '@fansite/db/season'
 import {
   Card,
+  CardLink,
   DataTable,
   Heading,
-  Link,
   PlayerFiguresTable,
   PlayerName,
   type TableColumn,
@@ -83,12 +83,12 @@ function AllPlayersLink({
   const query = competitionQuery(competition)
 
   return (
-    <Text data-hf-card-share-skip="">
-      <Link
+    <Text as="div" data-hf-card-share-skip="">
+      <CardLink
         href={`${allPlayersAddress(season, seasonOf(new Date()))}${query === '' ? '?' : `${query}&`}sorteer=${slug}`}
       >
         {text}
-      </Link>
+      </CardLink>
     </Text>
   )
 }
@@ -266,10 +266,10 @@ export function AllPlayersCard({
       )}
       <Footing figures={figures} what="de spelers" />
       {figures.players.length === 0 ? null : (
-        <Text data-hf-card-share-skip="">
-          <Link href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery(competition)}`}>
+        <Text as="div" data-hf-card-share-skip="">
+          <CardLink href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery(competition)}`}>
             Alle cijfers
-          </Link>
+          </CardLink>
         </Text>
       )}
     </Card>
