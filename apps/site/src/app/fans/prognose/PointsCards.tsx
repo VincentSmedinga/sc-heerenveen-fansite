@@ -142,8 +142,8 @@ export function RulesCard() {
 /**
  * The table of the scoring, from the same numbers that `predictionPoints` uses, so the table
  * and the sum cannot differ. The outcomes are the rows and the two parts the columns: three
- * short columns fit a narrow column and a phone without abbreviations. The card "Punten" and
- * the page with the rules show it.
+ * short columns fit a narrow column and a phone without abbreviations. The card "Spelregels"
+ * and the page with the rules show it.
  */
 export function ScoringTable({ caption }: { caption: string }) {
   const { fullTime, halfTime } = pointsPerPart
