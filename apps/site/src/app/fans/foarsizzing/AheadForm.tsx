@@ -3,8 +3,19 @@
 import type { ScoreField } from '@fansite/design-system'
 import type { ReactNode } from 'react'
 
-import { Button, Contents, ErrorSummary, Form, Heading, Input, Notice, ScoreGrid, Text } from '@fansite/design-system'
-import { useActionState, useEffect } from 'react'
+import {
+  Button,
+  Contents,
+  ErrorSummary,
+  Form,
+  Heading,
+  Input,
+  Notice,
+  Rule,
+  ScoreGrid,
+  Text,
+} from '@fansite/design-system'
+import { Fragment, useActionState, useEffect } from 'react'
 
 import { ForScreenReaders } from '#src/fans/ForScreenReaders'
 import {
@@ -90,45 +101,47 @@ export function AheadForm({ items }: { items: readonly AheadItem[] }) {
         {nothing ? nothingFilledInMessage : lines.length === 0 ? undefined : lines.join(' ')}
       </Notice>
       <Form action={action}>
-        {items.map((item) => {
+        {items.map((item, index) => {
           const result = results[item.matchId]
           const nameId = `voorspelling-${item.matchId}-wie`
 
           return (
-            <Contents
-              aria-labelledby={`${matchAnchor(item.matchId)}-kop`}
-              id={matchAnchor(item.matchId)}
-              key={item.matchId}
-              role="group"
-            >
-              <Heading id={`${matchAnchor(item.matchId)}-kop`} level={3}>
-                {item.opponent}
-              </Heading>
-              {item.info}
-              {item.open ? (
-                <>
-                  <Text as="span" className="hf-visually-hidden" id={nameId}>
-                    {`wedstrijd tegen ${item.opponent}`}
-                  </Text>
-                  <Input name={matchField} type="hidden" value={item.matchId} />
-                  <ScoreGrid
-                    awayName={item.awayName}
-                    defaultValues={result?.values ?? item.saved ?? {}}
-                    errors={(result?.errors ?? {}) as Partial<Record<ScoreField, string>>}
-                    hideLegend
-                    homeName={item.homeName}
-                    ids={Object.fromEntries(predictionFields.map((field) => [field, fieldId(item.matchId, field)]))}
-                    labelledBy={nameId}
-                    legend={`Jouw voorspelling tegen ${item.opponent}`}
-                    names={Object.fromEntries(
-                      predictionFields.map((field) => [field, aheadFieldName(item.matchId, field)]),
-                    )}
-                  />
-                </>
-              ) : (
-                <Text>Zodra de aftrap bekend is, kun je hier voorspellen.</Text>
-              )}
-            </Contents>
+            <Fragment key={item.matchId}>
+              {index === 0 ? null : <Rule />}
+              <Contents
+                aria-labelledby={`${matchAnchor(item.matchId)}-kop`}
+                id={matchAnchor(item.matchId)}
+                role="group"
+              >
+                <Heading id={`${matchAnchor(item.matchId)}-kop`} level={3}>
+                  {item.opponent}
+                </Heading>
+                {item.info}
+                {item.open ? (
+                  <>
+                    <Text as="span" className="hf-visually-hidden" id={nameId}>
+                      {`wedstrijd tegen ${item.opponent}`}
+                    </Text>
+                    <Input name={matchField} type="hidden" value={item.matchId} />
+                    <ScoreGrid
+                      awayName={item.awayName}
+                      defaultValues={result?.values ?? item.saved ?? {}}
+                      errors={(result?.errors ?? {}) as Partial<Record<ScoreField, string>>}
+                      hideLegend
+                      homeName={item.homeName}
+                      ids={Object.fromEntries(predictionFields.map((field) => [field, fieldId(item.matchId, field)]))}
+                      labelledBy={nameId}
+                      legend={`Jouw voorspelling tegen ${item.opponent}`}
+                      names={Object.fromEntries(
+                        predictionFields.map((field) => [field, aheadFieldName(item.matchId, field)]),
+                      )}
+                    />
+                  </>
+                ) : (
+                  <Text>Zodra de aftrap bekend is, kun je hier voorspellen.</Text>
+                )}
+              </Contents>
+            </Fragment>
           )
         })}
         {openItems.length === 0 ? null : (
