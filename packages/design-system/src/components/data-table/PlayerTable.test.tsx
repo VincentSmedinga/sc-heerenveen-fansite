@@ -112,7 +112,9 @@ describe('DataTable with a defaultSort', () => {
       'Bos',
     ])
     expect(html.querySelectorAll('button')).toHaveLength(0)
-    expect(html.querySelector('th[aria-sort]')).toBeNull()
+    expect(html.querySelectorAll('th[aria-sort]')).toHaveLength(1)
+    expect(html.querySelector('th[aria-sort]')?.getAttribute('aria-sort')).toBe('descending')
+    expect(html.querySelector('th[aria-sort] svg')).not.toBeNull()
     expect(html.querySelectorAll('td.hf-key')).toHaveLength(5)
   })
 

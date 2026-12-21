@@ -193,7 +193,9 @@ export const SortableDataTable = ({
 
     return (
       <th
-        aria-sort={sortable ? (active ? sorting.direction : 'none') : undefined}
+        aria-sort={
+          sortableColumns[index] === true && (sortable || active) ? (active ? sorting.direction : 'none') : undefined
+        }
         className={classNames(
           text ? textColumnClass(column as DataTableTextColumn) : numberColumnClass(column as DataTableColumn, index),
           groupColumnClass(hiddenColumns, index),
@@ -214,7 +216,12 @@ export const SortableDataTable = ({
             {!atEnd && arrow}
           </button>
         ) : (
-          label
+          // Without script the sorted header has no button, but it still shows its arrow.
+          <>
+            {atEnd && arrow}
+            {label}
+            {!atEnd && arrow}
+          </>
         )}
       </th>
     )

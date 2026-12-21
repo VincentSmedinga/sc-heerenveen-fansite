@@ -688,7 +688,7 @@ export const MoreColumns = meta.story({
     await expect(narrow.getAllByRole('columnheader')).toHaveLength(4)
     await userEvent.click(narrow.getByRole('button', { name: 'Toon meer' }))
     await expect(narrow.getByRole('button', { name: 'Toon minder' })).toHaveAttribute('aria-expanded', 'true')
-    await expect(narrow.getAllByRole('columnheader')).toHaveLength(6)
+    await expect(narrow.getAllByRole('columnheader')).toHaveLength(7)
   },
   render: () => (
     <>
