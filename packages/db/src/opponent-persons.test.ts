@@ -317,6 +317,44 @@ describe('linkOpponentPersons (#1544)', () => {
   })
 })
 
+describe('a profile of the editors with only a family name (#2397)', () => {
+  it('is not linked by the name alone, but one with a given name or an article is', async () => {
+    const editors = { familyName: 'Smit', name: 'Smit', nameSource: 'redactie' as const }
+    const [added] = await database.db.insert(persons).values(editors).$returningId()
+    const row = await addAppearance('Smit')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ name: 0, nobody: 1 })
+    expect(await personOf(row)).toBeNull()
+
+    await database.db.update(persons).set({ givenName: 'Jan' }).where(eq(persons.id, added!.id))
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ name: 1 })
+  })
+
+  it('is not linked by one letter of difference either, at a club that knows him', async () => {
+    const [added] = await database.db
+      .insert(persons)
+      .values({ familyName: 'Smit', name: 'Smit', nameSource: 'redactie' })
+      .$returningId()
+
+    // A goal of his, so the club knows him.
+    await database.db.insert(matchGoals).values({ matchId, ours: false, personId: added!.id, sourceName: 'Scorer' })
+
+    const row = await addAppearance('Smit')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ letter: 0, nobody: 1 })
+    expect(await personOf(row)).toBeNull()
+  })
+
+  it('still counts as a second person of the name', async () => {
+    await database.db.insert(persons).values({ familyName: 'Smit', name: 'Smit', nameSource: 'redactie' })
+    await addPerson('Smit')
+    await addAppearance('Smit')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ name: 0, several: 1 })
+  })
+})
+
 describe('linkOpponentPersons with a middle name (#2204)', () => {
   const addPrefixed = async (name: string, familyNamePrefix: string) => {
     const [added] = await database.db.insert(persons).values({ familyNamePrefix, name }).$returningId()

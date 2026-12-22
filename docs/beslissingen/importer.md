@@ -6160,3 +6160,13 @@
 - **Waarom:** de koppeling was juist toen ze werd gelegd, en een naamgenoot later verandert dat niet.
 - **Nadeel:** een koppeling die al fout was, herstelt een naamgenoot niet meer vanzelf; de redactie kiest dan zelf.
 - **Alternatieven:** bij een naamgenoot alle koppelingen opnieuw beoordelen; bij het aanmaken van een persoon de oude koppelingen als keuze van de redactie vastleggen.
+
+## Een profiel van de redactie met alleen een achternaam koppelt niet vanzelf
+
+- **Datum:** 22 december 2026
+- **Besluit:** een profiel dat de redactie maakte zonder voornaam en zonder Wikipedia-pagina, koppelt niet op de naam alleen (#2397).
+  Dat geldt voor de naamregel van de tegenstanders en voor de doelpunten uit het archief van de Fansite (`isEditorsSurname`).
+  Wat de redactie zelf koppelde, blijft staan, en haar keuze per club en naam geldt ook voor nieuwe wedstrijden.
+- **Waarom:** de import koppelt alleen volledige namen (#2394).
+  Een andere speler met die achternaam is waarschijnlijk iemand anders.
+- **Alternatieven:** elke naam die bij één profiel past koppelen (dan krijgt een nieuwe "Smit" ook de naamgenoten bij andere clubs).

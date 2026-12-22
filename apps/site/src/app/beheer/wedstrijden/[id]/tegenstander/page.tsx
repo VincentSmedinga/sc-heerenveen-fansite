@@ -5,6 +5,7 @@ import { Button, Card, Field, Form, Heading, Input, Link, List, Notice, Page, Te
 import { notFound } from 'next/navigation'
 import { type ComponentProps, Fragment, type ReactNode } from 'react'
 
+import { personPath } from '#src/app/beheer/personen/paths'
 import { matchPath, opponentsPath } from '#src/app/beheer/wedstrijden/paths'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
@@ -21,11 +22,21 @@ import {
   searchLimit,
   searchPersons,
 } from '#src/beheer/opponent-choices'
+import { describeDetails, profileLabels } from '#src/beheer/person-details'
+import { nameValuesOf } from '#src/beheer/players'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 
-import { submitChoice, submitLetImportChoose, submitLetImportChooseScorer, submitScorerChoice } from './actions'
+import {
+  submitChoice,
+  submitLetImportChoose,
+  submitLetImportChooseScorer,
+  submitNewProfile,
+  submitNewScorerProfile,
+  submitScorerChoice,
+} from './actions'
 import { ChoiceForm } from './ChoiceForm'
+import { NewProfileForm } from './NewProfileForm'
 
 // Render on each request: the choices and the line-ups change with every save and import.
 export const dynamic = 'force-dynamic'
@@ -44,6 +55,8 @@ type Props = {
 type Target = {
   choose: ComponentProps<typeof ChoiceForm>['action']
   letImportChoose: () => Promise<void>
+  /** Makes a new profile for the player (#2397). */
+  makeProfile: ComponentProps<typeof NewProfileForm>['action']
   /** The name of the address parameter that opens the chooser. */
   parameter: 'doelpunt' | 'rij'
   player: OpponentPlayerView
@@ -185,7 +198,7 @@ function describeLink(row: OpponentPlayerView, persons: readonly FoundPerson[]) 
   }
 
   const person = persons.find(({ id }) => id === row.personId)
-  const details = person === undefined ? '' : describePerson(person)
+  const details = person === undefined ? '' : describeDetails(person.details)
 
   return [`Nu gekoppeld aan het profiel van ${shownName(row)}.`, details].filter(Boolean).join(' ')
 }
@@ -206,18 +219,6 @@ function describeOthers(match: OpponentScreen['match'], others: Awaited<ReturnTy
       </List>
     </>
   )
-}
-
-/** What tells a person apart from a namesake. */
-function describePerson({ birthDate, clubs, seasons }: FoundPerson) {
-  return [
-    birthDate === null ? undefined : `Geboren ${birthDate}.`,
-    // A club such as N.E.C. ends in a full stop of its own.
-    clubs.length === 0 ? undefined : `Tegen ons voor ${clubs.join(', ').replace(/\.$/, '')}.`,
-    seasons.length === 0 ? undefined : `Bij sc Heerenveen in ${seasons.join(', ')}.`,
-  ]
-    .filter((part) => part !== undefined)
-    .join(' ')
 }
 
 /** What a search found, in words. */
@@ -241,10 +242,11 @@ async function renderChooser(match: OpponentScreen['match'], target: Target, sea
   const found = await searchPersons(db, search, player.personId)
   const scope = await target.scope()
   const listed = found.persons.filter((person) => person.id !== player.personId).length
+  const labels = profileLabels(found.persons)
   const options = [
-    ...found.persons.map((person) => ({
-      hint: describePerson(person),
-      label: person.name,
+    ...found.persons.map((person, index) => ({
+      hint: describeDetails(person.details),
+      label: labels[index]!,
       value: String(person.id),
     })),
     { hint: 'We koppelen deze naam dan niet.', label: 'Heeft geen profiel', value: nobodyValue },
@@ -259,6 +261,17 @@ async function renderChooser(match: OpponentScreen['match'], target: Target, sea
         {name} koppelen
       </Heading>
       <Text>{describeLink(player, found.persons)}</Text>
+      {player.personId === null ? null : (
+        <Text>
+          <Link
+            href={personPath(player.personId, {
+              back: opponentsPath(match.id, target.parameter === 'rij' ? { row: player.id } : { goal: player.id }),
+            })}
+          >
+            Profiel van {name}
+          </Link>
+        </Text>
+      )}
       {player.personId !== null && name.normalize() !== player.name.normalize() ? (
         <Text>De bron schrijft: {player.name}.</Text>
       ) : null}
@@ -283,6 +296,16 @@ async function renderChooser(match: OpponentScreen['match'], target: Target, sea
         name={name}
         options={options}
         value={value}
+      />
+      <Heading appearance={4} level={3}>
+        Nieuw profiel maken
+      </Heading>
+      <Text>Staat {name} er niet bij? Dan maak je een profiel en koppel je dat.</Text>
+      <NewProfileForm
+        action={target.makeProfile}
+        initial={{ ...nameValuesOf({ name: player.name }, undefined), geboren: '' }}
+        key={`nieuw-${target.parameter}-${player.id}`}
+        name={name}
       />
       {player.chosen ? (
         <Form action={target.letImportChoose}>
@@ -345,6 +368,7 @@ function rowTarget(match: OpponentScreen['match'], row: OpponentPlayerView): Tar
   return {
     choose: submitChoice.bind(null, match.id, row.id),
     letImportChoose: submitLetImportChoose.bind(null, match.id, row.id),
+    makeProfile: submitNewProfile.bind(null, match.id, row.id),
     parameter: 'rij',
     player: row,
     scope: async () => describeOthers(match, await findOtherMatches(getDatabase().db, match, row.name)),
@@ -356,6 +380,7 @@ function scorerTarget(match: OpponentScreen['match'], scorer: OpponentScorerView
   return {
     choose: submitScorerChoice.bind(null, match.id, scorer.id),
     letImportChoose: submitLetImportChooseScorer.bind(null, match.id, scorer.id),
+    makeProfile: submitNewScorerProfile.bind(null, match.id, scorer.id),
     parameter: 'doelpunt',
     player: scorer,
     scope: async () => <Text>De keuze geldt voor de doelpunten met deze naam in deze wedstrijd.</Text>,

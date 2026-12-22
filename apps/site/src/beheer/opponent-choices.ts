@@ -4,7 +4,9 @@
 // `@fansite/db/opponent-persons`; this file reads what the screen shows and writes a choice
 // in one transaction.
 import type { Database } from '@fansite/db/client'
+import type { EditorsName } from '@fansite/db/persons'
 
+import { recordAction } from '@fansite/db/audit-log'
 import {
   choiceKey,
   findChosenScorerGoals,
@@ -15,11 +17,14 @@ import {
   saveScorerChoice,
 } from '@fansite/db/opponent-choices'
 import { removeOpponentChoice, removeScorerChoice } from '@fansite/db/opponent-persons'
-import { clubs, matchAppearances, matches, matchGoals, persons, players } from '@fansite/db/schema'
+import { findOrAddEditorsPerson, joinNameParts, setEditorsPersonFacts } from '@fansite/db/persons'
+import { matchAppearances, matches, matchGoals, persons } from '@fansite/db/schema'
 import { nameKey } from '@fansite/shared/player-name'
-import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
 
-import { birthDateText } from './person-merge'
+import { findNamesakes, type Namesake } from './namesakes'
+import { type EditorsBirthDate } from './person-checks'
+import { type PersonDetails, readPersonDetails } from './person-details'
 
 /** The most persons a search lists: a longer list asks for a longer name. */
 export const searchLimit = 10
@@ -27,15 +32,18 @@ export const searchLimit = 10
 /** What the screen sends for "nobody we know". */
 export const nobodyValue = 'geen'
 
+/** Whom a choice is for: a row of the line-up, or a scorer who is in none. */
+export type ChoiceTarget = { goalId: number; rowId?: undefined } | { goalId?: undefined; rowId: number }
+
 /** A person as a result of the search, with what tells namesakes apart. */
-export type FoundPerson = {
-  birthDate: null | string
-  /** The clubs the person played for against us, by name. */
-  clubs: string[]
-  id: number
-  name: string
-  /** The seasons at sc Heerenveen. */
-  seasons: string[]
+export type FoundPerson = { details: PersonDetails; id: number; name: string }
+
+/** The new profile an editor fills in while linking (#2397). */
+export type NewProfile = {
+  birthDate: EditorsBirthDate | null
+  /** The profiles with the same name that the editor said this is not. */
+  confirmed: readonly number[]
+  name: EditorsName
 }
 
 /** A player as the list shows them: a row of the line-up, or a scorer who is in none. */
@@ -63,6 +71,55 @@ export type OpponentScreen = {
   rows: OpponentPlayerView[]
   /** The scorers of the opponent whose goals hang on no row of the line-up (#2392). */
   scorers: OpponentScorerView[]
+}
+
+/**
+ * Makes a profile and gives it to the player, in one transaction (#2397). When profiles with
+ * the name exist that are not in `confirmed`, it makes nothing and returns them. So saving the
+ * same form twice never makes two. The match is locked first, so two saves at once wait for
+ * each other.
+ */
+export async function chooseNewProfile(
+  db: Pick<Database, 'transaction'>,
+  userId: number,
+  { matchId, profile, target }: { matchId: number; profile: NewProfile; target: ChoiceTarget },
+  now = new Date(),
+): Promise<'done' | 'missing' | { namesakes: Namesake[] }> {
+  return db.transaction(async (tx) => {
+    await tx.select({ id: matches.id }).from(matches).where(eq(matches.id, matchId)).for('update')
+
+    const row = target.rowId === undefined ? undefined : await findRow(tx, matchId, target.rowId)
+    const goal = target.goalId === undefined ? undefined : await findScorer(tx, matchId, target.goalId)
+
+    if (row === undefined && goal === undefined) {
+      return 'missing'
+    }
+
+    const namesakes = await findNamesakes(tx, joinNameParts(profile.name))
+
+    if (namesakes.some(({ id }) => !profile.confirmed.includes(id))) {
+      return { namesakes }
+    }
+
+    const { id: personId } = await findOrAddEditorsPerson(tx, { name: profile.name, page: null })
+
+    if (profile.birthDate !== null) {
+      await setEditorsPersonFacts(tx, personId, { birthDate: profile.birthDate })
+    }
+    await recordAction(
+      tx,
+      { action: 'person.edit', detail: `Nieuw profiel gemaakt bij wedstrijd ${matchId}`, itemId: personId, userId },
+      now,
+    )
+
+    if (row !== undefined) {
+      await saveOpponentChoice(tx, { clubId: row.clubId, name: row.name, personId, userId }, now)
+    } else if (goal !== undefined) {
+      await saveScorerChoice(tx, { matchId, name: goal.name, personId, userId }, now)
+    }
+
+    return 'done'
+  })
 }
 
 /**
@@ -240,15 +297,7 @@ export async function searchPersons(
   include?: null | number,
 ): Promise<{ persons: FoundPerson[]; total: number }> {
   const key = nameKey(search)
-  const all = await db
-    .select({
-      birthDate: persons.birthDate,
-      birthDatePrecision: persons.birthDatePrecision,
-      id: persons.id,
-      name: persons.name,
-    })
-    .from(persons)
-    .where(isNotNull(persons.name))
+  const all = await db.select({ id: persons.id, name: persons.name }).from(persons).where(isNotNull(persons.name))
   const matching =
     key === ''
       ? []
@@ -263,45 +312,10 @@ export async function searchPersons(
     return { persons: [], total: matching.length }
   }
 
-  const [rows, goals, seasons] = await Promise.all([
-    db
-      .selectDistinct({ club: clubs.name, personId: matchAppearances.personId })
-      .from(matchAppearances)
-      .innerJoin(matches, eq(matches.id, matchAppearances.matchId))
-      .innerJoin(clubs, eq(clubs.id, matches.clubId))
-      .where(and(inArray(matchAppearances.personId, ids), eq(matchAppearances.ours, false))),
-    db
-      .selectDistinct({ club: clubs.name, personId: matchGoals.personId })
-      .from(matchGoals)
-      .innerJoin(matches, eq(matches.id, matchGoals.matchId))
-      .innerJoin(clubs, eq(clubs.id, matches.clubId))
-      .where(
-        and(
-          inArray(matchGoals.personId, ids),
-          // A goal against us, or an own goal of theirs that counts for us.
-          or(
-            and(eq(matchGoals.ours, false), eq(matchGoals.ownGoal, false)),
-            and(eq(matchGoals.ours, true), eq(matchGoals.ownGoal, true)),
-          ),
-        ),
-      ),
-    db
-      .selectDistinct({ personId: players.personId, season: players.season })
-      .from(players)
-      .where(inArray(players.personId, ids))
-      .orderBy(asc(players.season)),
-  ])
+  const details = await readPersonDetails(db, ids)
 
   return {
-    persons: shown.map((person) => ({
-      birthDate: person.birthDate === null ? null : birthDateText(person),
-      clubs: [
-        ...new Set([...rows, ...goals].filter((row) => row.personId === person.id).map((row) => row.club)),
-      ].toSorted((a, b) => a.localeCompare(b, 'nl')),
-      id: person.id,
-      name: person.name ?? '',
-      seasons: seasons.filter((row) => row.personId === person.id).map((row) => row.season),
-    })),
+    persons: shown.map((person) => ({ details: details.get(person.id)!, id: person.id, name: person.name ?? '' })),
     total: matching.length,
   }
 }

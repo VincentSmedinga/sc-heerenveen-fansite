@@ -46,6 +46,7 @@ import { and, asc, count, eq, getTableColumns, gt, inArray, isNull, max, min, ne
 
 import { adminFailure } from './failure'
 import { checkCountry, checkDeathYear, checkLine, checkName, checkPage } from './person-checks'
+import { detailParts, readPersonDetails } from './person-details'
 import { personLabels } from './person-labels'
 import {
   emptyPlayerValues,
@@ -383,6 +384,10 @@ export async function searchPersons(
     )
     .groupBy(players.personId)
   const seasonsOf = new Map(seasons.map((row) => [row.personId, row]))
+  const told = await readPersonDetails(
+    db,
+    found.map((person) => person.id),
+  )
   const suggestions = forSeason === undefined ? new Map() : await suggestionsFor(db, found, forSeason)
 
   return found.map((person) => {
@@ -393,6 +398,8 @@ export async function searchPersons(
         : played.first === played.last
           ? played.first
           : `${played.first} tot en met ${played.last}`,
+      // What tells him apart from a namesake (#2397); the seasons are named above.
+      ...detailParts(told.get(person.id)!, { withoutSeasons: true }),
       person.page === null
         ? 'geen Wikipedia-pagina'
         : person.page === person.shown

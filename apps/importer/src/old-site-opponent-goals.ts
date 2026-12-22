@@ -8,7 +8,7 @@ import type { Database } from '@fansite/db/client'
 
 import { impossibleAge } from '@fansite/db/impossible-ages'
 import { findChosenScorerGoals } from '@fansite/db/opponent-choices'
-import { opponentGoalNamesakes, personsWhoDiffer } from '@fansite/db/persons'
+import { isEditorsSurname, opponentGoalNamesakes, personsWhoDiffer } from '@fansite/db/persons'
 import { matchEdits, matches, matchGoals, matchReports, persons, players } from '@fansite/db/schema'
 import { and, asc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
 
@@ -93,11 +93,16 @@ export async function importOldSiteOpponentGoals(
     .select({
       birthDate: persons.birthDate,
       birthDatePrecision: persons.birthDatePrecision,
+      givenName: persons.givenName,
       id: persons.id,
       name: persons.name,
+      nameSource: persons.nameSource,
+      wikipediaPage: persons.wikipediaPage,
     })
     .from(persons)
   const byName = personIdsByName(people)
+  // The profiles that the name alone never links (#2397): their goals stay as they are.
+  const surnames = new Set(people.filter(isEditorsSurname).map((person) => person.id))
   const born = new Map(people.map((person) => [person.id, person]))
   let tooOldOrYoung = 0
   const goals = await readOpponentGoals(db)
@@ -113,6 +118,10 @@ export async function importOldSiteOpponentGoals(
     decisions.set(goal.name, decision)
 
     let wanted = decision.kind === 'linked' ? decision.personId : null
+
+    if (decision.kind === 'linked' && surnames.has(decision.personId)) {
+      wanted = goal.personId
+    }
 
     if (decision.kind === 'ambiguous') {
       if (goal.personId !== null && decision.personIds.includes(goal.personId)) {

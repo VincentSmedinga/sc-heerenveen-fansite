@@ -6,6 +6,7 @@ import { Card, DataTable, Heading, Link, List, Page, Strong, Text } from '@fansi
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { parseItemId } from '#src/beheer/items'
+import { clubsInWords, matchesInWords, type PersonDetails, readPersonDetails } from '#src/beheer/person-details'
 import { personLabels } from '#src/beheer/person-labels'
 import { findMerge, type MergeDifference, mergeDifferences, none, personFacts } from '#src/beheer/person-merge'
 import { findAdminPlayer } from '#src/beheer/players'
@@ -55,6 +56,7 @@ export default async function MergePersonsPage({ searchParams }: Props) {
       : { href: playerPath(from.player.id), label: `Terug naar ${from.player.name}` }
   const plan = view === 'missing' || view === 'same' ? undefined : view
   const [keptName, otherName] = plan === undefined ? [] : personLabels(plan.kept, plan.other)
+  const details = plan === undefined ? undefined : await readPersonDetails(db, [plan.kept.id, plan.other.id])
 
   return (
     <Page.Main areas={adminAreas} className={compact}>
@@ -81,7 +83,7 @@ export default async function MergePersonsPage({ searchParams }: Props) {
             </Text>
           </>
         ) : (
-          <MergePlan back={back} plan={plan} playerId={from?.player.id} />
+          <MergePlan back={back} details={details!} plan={plan} playerId={from?.player.id} />
         )}
       </Page.Cell>
     </Page.Main>
@@ -102,10 +104,12 @@ function differenceText({ kept, label, other, result }: MergeDifference, otherNa
 /** What the merge does, in three cards, and the form that confirms it. */
 function MergePlan({
   back,
+  details,
   plan,
   playerId,
 }: {
   back: { href: string; label: string }
+  details: ReadonlyMap<number, PersonDetails>
   plan: PersonMergePlan
   playerId: number | undefined
 }) {
@@ -114,6 +118,11 @@ function MergePlan({
   const differences = mergeDifferences(plan)
   const keptFacts = personFacts(kept)
   const otherFacts = personFacts(other)
+  const keptDetails = details.get(kept.id)!
+  const otherDetails = details.get(other.id)!
+  // What tells namesakes apart (#2397): the matches stand in when nothing else is known.
+  const against = [keptDetails, otherDetails].map((one) => clubsInWords(one.clubs) || none)
+  const inMatches = [keptDetails, otherDetails].map((one) => matchesInWords(one) || none)
 
   return (
     <>
@@ -134,6 +143,8 @@ function MergePlan({
               cells: [seasonsText(plan.keptSeasons), seasonsText(plan.rows.map((row) => row.season))],
               header: 'Seizoenen',
             },
+            { cells: against, header: 'Tegen ons voor' },
+            ...(inMatches.every((value) => value === none) ? [] : [{ cells: inMatches, header: 'Wedstrijden' }]),
             { cells: [kept.id, other.id], header: 'Nummer van de persoon' },
           ]}
           // A comparison side by side, not a list: no sorting.

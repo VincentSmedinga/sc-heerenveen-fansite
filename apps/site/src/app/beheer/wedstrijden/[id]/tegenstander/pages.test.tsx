@@ -323,3 +323,35 @@ describe('the card with the scorers who are in no line-up (#2392)', () => {
     expect(read(await page({ doelpunt: String(later) }))).toContain('Nu gekoppeld aan het profiel van Jan de Vries.')
   })
 })
+
+describe('a new profile on the screen (#2397)', () => {
+  it('offers a form with the name of the line-up, without a page of Wikipedia', async () => {
+    const html = await page({ rij: String(rowId) })
+
+    expect(html).toContain('Nieuw profiel maken')
+    expect(html).toContain('name="achternaam"')
+    expect(html).toMatch(/name="achternaam"[^>]*value="De Vries"|value="De Vries"[^>]*name="achternaam"/u)
+    expect(html).toContain('name="geboren"')
+    expect(html).not.toContain('name="wikipedia"')
+    expect(html).toContain('Maak een profiel voor De Vries en koppel')
+  })
+
+  it('links to the profile that is linked', async () => {
+    await database.db.update(matchAppearances).set({ personId }).where(eq(matchAppearances.id, rowId))
+
+    const html = await page({ rij: String(rowId) })
+
+    expect(html).toContain(`href="/beheer/personen/${personId}?terug=`)
+    expect(html).toContain('Profiel van Jan de Vries')
+  })
+
+  it('tells namesakes apart by their number when nothing else differs', async () => {
+    const [other] = await database.db.insert(persons).values({ name: 'Jan de Vries' }).$returningId()
+
+    const html = await page({ rij: String(rowId), zoek: 'vries' })
+
+    expect(html).toContain(`Jan de Vries (profiel ${personId})`)
+    expect(html).toContain(`Jan de Vries (profiel ${other!.id})`)
+    expect(html).toContain('Verder weten we niets van dit profiel.')
+  })
+})

@@ -12,6 +12,7 @@ import { players } from '@fansite/db/schema'
 import { eq } from 'drizzle-orm'
 
 import { regionName } from './countries'
+import { birthDateInWords } from './person-details'
 import { refreshCompleteness, refreshPlayerAddresses } from './players'
 
 /** A value both persons have a say in, as the confirmation page and the log name it. */
@@ -53,20 +54,9 @@ type Facts = Pick<
   | 'wikipediaPage'
 >
 
-/** The birth date of a person in words, as exact as we know it, or `none`. */
-export function birthDateText({ birthDate, birthDatePrecision }: Pick<Person, 'birthDate' | 'birthDatePrecision'>) {
-  if (birthDate === null) {
-    return none
-  }
-
-  const options: Intl.DateTimeFormatOptions =
-    birthDatePrecision === 'year'
-      ? { year: 'numeric' }
-      : birthDatePrecision === 'month'
-        ? { month: 'long', year: 'numeric' }
-        : { day: 'numeric', month: 'long', year: 'numeric' }
-
-  return new Intl.DateTimeFormat('nl-NL', { ...options, timeZone: 'UTC' }).format(new Date(`${birthDate}T00:00:00Z`))
+/** The birth date in words, as exact as we know it. */
+export function birthDateText(person: Pick<Person, 'birthDate' | 'birthDatePrecision'>) {
+  return birthDateInWords(person) ?? none
 }
 
 /**

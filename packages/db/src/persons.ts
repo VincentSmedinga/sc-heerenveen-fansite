@@ -469,6 +469,23 @@ export async function givePersonPage(db: Pick<Database, 'insert' | 'update'>, pe
   await db.insert(personPages).values({ page, personId })
 }
 
+/**
+ * Whether this is a profile the editors made with only a family name (#2397), without a given
+ * name or an article. That is no full name, so a rule that links by name alone leaves it out:
+ * another player with that family name is likely someone else.
+ */
+export function isEditorsSurname({
+  givenName,
+  nameSource,
+  wikipediaPage,
+}: {
+  givenName: null | string
+  nameSource: null | PersonNameSource
+  wikipediaPage: null | string
+}): boolean {
+  return nameSource === 'redactie' && givenName === null && wikipediaPage === null
+}
+
 /** The parts of a name with a space between them, as `persons.name` holds them. */
 export function joinNameParts({ familyName, familyNamePrefix, givenName }: EditorsName): string {
   return [givenName, familyNamePrefix, familyName].filter((part) => part !== null && part !== '').join(' ')

@@ -13,7 +13,7 @@ import {
   isOpponentScorer,
   readOpponentChoices,
 } from './opponent-choices.ts'
-import { createPersonBook, opponentPersonExceptions } from './persons.ts'
+import { createPersonBook, isEditorsSurname, opponentPersonExceptions } from './persons.ts'
 import {
   clubs,
   clubSquadPlayers,
@@ -705,15 +705,20 @@ async function judgeRows(
   const byDeletion = new Map<string, Set<number>>()
   const byBlank = new Map<string, Set<number>>()
   const nameOf = new Map<number, string>()
+  // The profiles that the name alone never links (#2397).
+  const surnames = new Set<number>()
   const born = new Map<number, Born>()
 
   for (const person of await db
     .select({
       birthDate: persons.birthDate,
       birthDatePrecision: persons.birthDatePrecision,
+      givenName: persons.givenName,
       id: persons.id,
       name: persons.name,
+      nameSource: persons.nameSource,
       prefix: persons.familyNamePrefix,
+      wikipediaPage: persons.wikipediaPage,
     })
     .from(persons)
     .where(isNotNull(persons.name))) {
@@ -725,6 +730,9 @@ async function judgeRows(
 
     born.set(person.id, person)
     nameOf.set(person.id, name)
+    if (isEditorsSurname(person)) {
+      surnames.add(person.id)
+    }
     byName.set(key, [...(byName.get(key) ?? []), person.id])
     byEnds.set(ends, [...(byEnds.get(ends) ?? []), named])
     byFirst.set(words[0] ?? '', [...(byFirst.get(words[0] ?? '') ?? []), named])
@@ -830,10 +838,11 @@ async function judgeRows(
     const candidates = byName.get(key) ?? []
     const [only] = candidates
 
-    if (candidates.length > 0) {
-      return candidates.length === 1 && only !== undefined
-        ? { outcome: 'name', personId: only, row }
-        : { outcome: 'several', personId: null, row }
+    if (candidates.length > 1) {
+      return { outcome: 'several', personId: null, row }
+    }
+    if (only !== undefined && !surnames.has(only)) {
+      return { outcome: 'name', personId: only, row }
     }
 
     const known = knownAt.get(row.clubId) ?? new Set<number>()
@@ -871,6 +880,12 @@ async function judgeRows(
     }
     if (start !== undefined && known.has(start.id)) {
       return { outcome: 'start', person: start.name, personId: start.id, row }
+    }
+
+    // His name is that of a profile with only a family name (#2397): no other spelling either,
+    // or the rule of one letter would find that same profile.
+    if (only !== undefined) {
+      return { outcome: 'nobody', personId: null, row }
     }
 
     // One letter more, one letter less or another letter; two letters swapped are two.
