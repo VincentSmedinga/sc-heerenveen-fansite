@@ -1582,7 +1582,7 @@ De stap staat in `src/search-opponent-persons.ts`, na de gegevens uit Wikidata e
 
 De gewone import geeft de regels van de tegenstander in de verslagen hun persoon (`match_appearances.person_id`, #1544), na de stappen die personen maken.
 Een keuze van de redactie in het beheer (#2356) gaat voor elke regel hieronder.
-Ze geldt voor een club en een naam (gevouwen als bij regel 3), in alle wedstrijden, en kan ook "niemand die we kennen" zijn.
+Ze geldt voor een club en een naam (gevouwen als bij regel 3), in alle wedstrijden, en kan ook "heeft geen profiel" zijn.
 Ze staat in `opponent_person_choices`, met wie haar maakte en wanneer.
 `applyOpponentChoices` in `packages/db/src/opponent-choices.ts` geeft de regels met die naam en hun doelpunten de gekozen persoon, ook als ze een andere hadden.
 De koppeling van doelpunten en de zoekactie op Wikipedia slaan zulke regels over.

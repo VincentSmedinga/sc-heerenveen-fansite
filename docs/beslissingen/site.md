@@ -13210,3 +13210,35 @@
   Krijgt een speler een andere persoon terwijl het formulier openstaat, dan wordt de opslag geweigerd.
 - **Waarom:** het formulier toont de naam van de persoon, en opslaan van de oude naam zou de naam van de bron in de rij vervangen, waarna de keuze niet meer past.
 - **Alternatieven:** niets doen (de rij krijgt de naam van de oude persoon); de rijen van het formulier op hun nummer herkennen (een verandering van het formulier).
+
+## De spelers van de tegenstander staan in groepen naar wat er nog te doen is
+
+- **Datum:** 22 december 2026
+- **Besluit:** het scherm "Spelers van de tegenstander" verdeelt de opstelling in "Nog niet gekoppeld", "Gekoppeld" en "Geen profiel", in die volgorde en met het aantal (#2391).
+- **Waarom:** bij een volle opstelling vallen de spelers die nog werk vragen anders niet op.
+- **Alternatieven:** één lijst in de volgorde van de opstelling; alleen de spelers zonder koppeling tonen.
+
+## Het scherm van de tegenstander spreekt van koppelen en van een profiel
+
+- **Datum:** 22 december 2026
+- **Besluit:** het scherm en de kaart onder het verslag spreken van "koppelen" en van een "profiel", niet van een "persoon" (#2391).
+  Een profiel is wat we over iemand bewaren, op één plek.
+  De andere schermen van het beheer zeggen voorlopig nog "persoon".
+- **Waarom:** een speler is vanzelf een persoon, dus "geen persoon" leest vreemd, en "speler" past niet, want iemand kan speler en later trainer zijn.
+- **Alternatieven:** de woorden houden; "iemand die we (al) kennen".
+
+## Een gekoppelde speler van de tegenstander heeft in de lijst alleen de naam uit zijn profiel
+
+- **Datum:** 22 december 2026
+- **Besluit:** de lijst noemt een gekoppelde speler alleen met de naam uit zijn profiel, en het scherm achter de link zegt "De bron schrijft: <naam>." als de bron hem anders schrijft (#2391).
+  Ook een verschil in accenten, hoofdletters of leestekens telt.
+- **Waarom:** zo doet de rest van de site het ook (#1697).
+  De schrijfwijze van de bron blijft bewaard, want de import herkent de speler eraan en de keuze van de redactie staat eronder.
+- **Alternatieven:** beide namen in de lijst; de schrijfwijze van de bron weghalen.
+
+## De naam van de speler is de link, en die heet "Koppel" of "Wijzig"
+
+- **Datum:** 22 december 2026
+- **Besluit:** de naam van de speler is de link naar de keuze; een schermlezer hoort "Koppel <naam>" bij wie niet gekoppeld is en anders "Wijzig <naam>" (#2391).
+- **Waarom:** zo staat elke naam één keer op een regel, en "Koppel" klopt niet voor wie al gekoppeld is.
+- **Alternatieven:** een aparte link per regel; overal "Koppel".

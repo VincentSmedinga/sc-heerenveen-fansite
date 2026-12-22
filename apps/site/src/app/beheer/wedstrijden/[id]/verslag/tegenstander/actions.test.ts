@@ -146,7 +146,7 @@ describe('the actions of the screen with the opponent’s players (#2356)', () =
     await logIn('editor')
 
     expect(await submitChoice(matchId, rowId, {}, form())).toEqual({
-      error: 'Kies een persoon, of niemand die we kennen.',
+      error: 'Kies een profiel, of "Heeft geen profiel".',
     })
     expect(await database.db.select().from(opponentPersonChoices)).toEqual([])
   })

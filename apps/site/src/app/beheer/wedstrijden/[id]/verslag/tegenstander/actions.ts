@@ -33,7 +33,7 @@ export async function submitChoice(
   const personId = value === nobodyValue ? null : typeof value === 'string' ? parseItemId(value) : undefined
 
   if (personId === undefined) {
-    return { error: 'Kies een persoon, of niemand die we kennen.' }
+    return { error: 'Kies een profiel, of "Heeft geen profiel".' }
   }
 
   const outcome = await forgettingPlayerPages(() =>

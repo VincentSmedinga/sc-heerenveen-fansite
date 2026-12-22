@@ -1791,8 +1791,15 @@ Het volledige formulier draagt `reportBasis` mee en weigert te bewaren als het v
 
 `/beheer/wedstrijden/<nummer>/verslag/tegenstander` (`src/app/beheer/wedstrijden/[id]/verslag/tegenstander`, #2356) is het scherm waar de redactie zegt welke persoon een speler van de tegenstander is, te bereiken via de kaart "Spelers van de tegenstander" onder het verslag.
 Alleen wie het verslag mag bewerken, kan het openen en er iets opslaan.
-Het toont elke speler van de tegenstander in de opstelling met zijn persoon of "geen persoon", en "Gekozen door de redactie" bij een keuze.
-"Kies de persoon voor …" (`?rij=<nummer>`) opent de keuze: zoeken op naam (`?zoek=`, een formulier met GET, hoogstens 10 resultaten met geboortedatum, clubs tegen ons en seizoenen bij sc Heerenveen), de andere wedstrijden met dezelfde naam bij die club, en keuzerondjes met ook "Niemand die we kennen".
+Een profiel is wat we over iemand bewaren; in de code en de database heet het een persoon.
+Bovenaan staat een inleiding, en daaronder de opstelling in hoogstens drie groepen met een tussenkop en het aantal: "Nog niet gekoppeld", "Gekoppeld" en "Geen profiel" (de spelers voor wie de redactie "Heeft geen profiel" koos).
+Een groep zonder spelers staat er niet, en binnen een groep blijft de volgorde van de opstelling (#2391).
+Op een regel is de naam van de speler de link naar de keuze (`?rij=<nummer>`); een schermlezer hoort "Koppel <naam>" of "Wijzig <naam>".
+Die naam komt uit zijn profiel, en anders uit de opstelling.
+Bij een eigen keuze staat er in "Gekoppeld" "door de redactie" achter.
+De keuze heeft de kop "<naam> koppelen" en zegt eerst wie nu gekoppeld is, met geboortedatum, clubs tegen ons en seizoenen bij sc Heerenveen, of dat nog niemand gekoppeld is, of dat de redactie niemand koos.
+Schrijft de bron de naam anders dan het profiel (ook een verschil in accenten, hoofdletters of leestekens telt), dan staat hier "De bron schrijft: <naam>.".
+Daaronder staan het zoeken op naam (`?zoek=`, een formulier met GET, hoogstens 10 resultaten), de andere wedstrijden met dezelfde naam bij die club en keuzerondjes met ook "Heeft geen profiel".
 Bij een keuze staat ook "Laat de import weer kiezen".
 Alles werkt zonder JavaScript.
 De gegevens en het opslaan staan in `src/beheer/opponent-choices.ts`; de regels van de keuze staan in de [README van de importer](../importer/README.md).

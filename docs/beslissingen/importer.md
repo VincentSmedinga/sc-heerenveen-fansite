@@ -6114,6 +6114,7 @@
 - **Waarom:** dan overleeft ze een nieuwe import, en de redacteur hoeft niet elke wedstrijd langs.
 - **Nadeel:** twee naamgenoten bij één club zijn niet uit elkaar te houden.
 - **Alternatieven:** alleen de ene rij koppelen; de lijst `opponentPersonExceptions` in de code uitbreiden, die alleen koppelingen tegenhoudt.
+- **Later:** sinds 22 december 2026 (#2391) heet die keuze op het scherm "Heeft geen profiel"; zie _Het scherm van de tegenstander spreekt van koppelen en van een profiel_ in `site.md`.
 
 ## Geen regel die een schrijfwijze van een tegenstander volgt naar een andere club
 
