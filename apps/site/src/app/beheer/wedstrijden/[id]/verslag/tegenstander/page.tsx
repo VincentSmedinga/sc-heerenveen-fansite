@@ -273,5 +273,5 @@ function renderRow(matchId: number, row: OpponentRowView, action: string) {
 
 /** The name a player is shown with: that of their profile, or else that of the line-up. */
 function shownName(row: OpponentRowView) {
-  return row.personName ?? row.name
+  return row.personName || row.name
 }

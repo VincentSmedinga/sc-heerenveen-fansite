@@ -156,6 +156,13 @@ describe('the screen with the opponent’s players (#2356)', () => {
     expect(html).toContain(`?rij=${rowId}`)
   })
 
+  it('keeps the name of the line-up for a profile without a name', async () => {
+    await database.db.update(matchAppearances).set({ personId }).where(eq(matchAppearances.id, rowId))
+    await database.db.update(persons).set({ name: '' }).where(eq(persons.id, personId))
+
+    expect(read(await page())).toContain('Wijzig De Vries')
+  })
+
   it('names the spelling of the source only behind the link, when it differs', async () => {
     await database.db.update(matchAppearances).set({ personId }).where(eq(matchAppearances.id, rowId))
 

@@ -1796,7 +1796,7 @@ Bovenaan staat een inleiding, en daaronder de opstelling in hoogstens drie groep
 Een groep zonder spelers staat er niet, en binnen een groep blijft de volgorde van de opstelling (#2391).
 Op een regel is de naam van de speler de link naar de keuze (`?rij=<nummer>`); een schermlezer hoort "Koppel <naam>" of "Wijzig <naam>".
 Die naam komt uit zijn profiel, en anders uit de opstelling.
-Bij een eigen keuze staat er "door de redactie" achter.
+Bij een eigen keuze staat er in "Gekoppeld" "door de redactie" achter.
 De keuze heeft de kop "<naam> koppelen" en zegt eerst wie nu gekoppeld is, met geboortedatum, clubs tegen ons en seizoenen bij sc Heerenveen, of dat nog niemand gekoppeld is, of dat de redactie niemand koos.
 Schrijft de bron de naam anders dan het profiel (ook een verschil in accenten, hoofdletters of leestekens telt), dan staat hier "De bron schrijft: <naam>.".
 Daaronder staan het zoeken op naam (`?zoek=`, een formulier met GET, hoogstens 10 resultaten), de andere wedstrijden met dezelfde naam bij die club en keuzerondjes met ook "Heeft geen profiel".
