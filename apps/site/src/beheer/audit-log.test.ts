@@ -212,8 +212,28 @@ describe('the log is only added to', () => {
     expect(touching.toSorted()).toEqual(['audit-log.ts', 'schema.ts'])
   })
 
+  // The one exception (#2349): the command that clears the test input of Fans on acceptance
+  // removes the lines about stories and fans, and only those, so they don't point at stories
+  // that are gone. It runs by hand, only on acceptance, and the test below holds it to that.
+  const exception = 'clear-fans-input.ts'
+
+  it('lets one command delete the lines of the named actions, and nothing else', () => {
+    const source = readFileSync(
+      files.find((file) => path.basename(file) === exception)!,
+      'utf8',
+    )
+    const statements = source.match(/DELETE FROM audit_log[^`'"]*/gu)
+
+    expect(statements).toHaveLength(1)
+    expect(statements![0]).toMatch(/^DELETE FROM audit_log WHERE action IN \(/u)
+    expect(source).not.toMatch(/(truncate|drop)\s+(table\s+)?`?audit_log\b/iu)
+  })
+
   it('only inserts: no update, delete, truncate or drop of audit_log anywhere', () => {
-    const code = files.map((file) => readFileSync(file, 'utf8')).join('\n')
+    const code = files
+      .filter((file) => path.basename(file) !== exception)
+      .map((file) => readFileSync(file, 'utf8'))
+      .join('\n')
 
     expect(code).not.toMatch(/\.(update|delete)\(\s*auditLog\b/u)
     expect(code).not.toMatch(/(truncate|drop|delete\s+from|update)\s+(table\s+)?`?audit_log\b/iu)

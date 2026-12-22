@@ -693,6 +693,8 @@
 - **Alternatieven:** triggers die `UPDATE` en `DELETE` weigeren (de gebruiker met het recht `TRIGGER` kan ze weer weghalen, en het is meer om te onderhouden dan dit issue vraagt); het e-mailadres in het logboek zetten (persoonsgegevens, en een adres dat verandert).
 - **Later:** het logboek heeft ook de acties van de artikelen; zie _Een artikel schrijven geeft vier acties in het logboek, en schrijft alleen als er iets veranderde_.
 - **Later:** het logboek heeft ook regels van de import, zonder account, en de functie staat in het databasepakket; zie _Het logboek van het beheer heeft ook regels van de import, zonder account_.
+- **Later:** één opdracht mag regels verwijderen: `clear-fans-input.ts` haalt op acceptatie de regels met de acties over verhalen en fans weg, voordat Fans openbaar wordt genoemd (22 december 2026); zie _De testinvoer van Fans gaat weg met één opdracht die eerst telt, alleen op acceptatie_ in `hosting-en-data.md`.
+  `audit-log.test.ts` neemt dat bestand als enige uit van de controle op `DELETE`, en toetst dat het alleen `DELETE FROM audit_log WHERE action IN (…)` bevat.
 - **Lezen:** er is nog geen scherm voor.
   `docs/acceptatieomgeving.md` heeft de vraag voor phpMyAdmin.
 
