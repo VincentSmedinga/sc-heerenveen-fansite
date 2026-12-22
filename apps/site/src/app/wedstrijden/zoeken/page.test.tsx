@@ -459,3 +459,26 @@ describe('the page Zoeken in wedstrijden', () => {
     expect(html).not.toContain('<summary>Filters')
   })
 })
+
+describe('the addresses of the matches (#2406)', () => {
+  it('are read one season at a time, also for two visits at once', async () => {
+    const seasons = ['2001/02', '2002/03', '2003/04']
+    let busy = 0
+    let most = 0
+
+    vi.mocked(getSearchWorld).mockResolvedValue(world(seasons.map((season) => made({ season }))))
+    vi.mocked(getReportAddresses).mockReset()
+    vi.mocked(getReportAddresses).mockImplementation(async () => {
+      most = Math.max(most, ++busy)
+      await new Promise((resolve) => setTimeout(resolve, 1))
+      busy -= 1
+
+      return new Map()
+    })
+
+    await Promise.all([render({ tegen: 'testdorp-fc' }), render({ tegen: 'testdorp-fc', thuisuit: 'thuis' })])
+
+    expect(getReportAddresses).toHaveBeenCalledTimes(6)
+    expect(most).toBe(1)
+  })
+})

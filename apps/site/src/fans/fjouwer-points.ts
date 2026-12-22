@@ -1,6 +1,6 @@
 import type { Database } from '@fansite/db/client'
 
-import { readMatchReport, reportForRules } from '@fansite/db/match-reports'
+import { readStoredReports, reportForRules } from '@fansite/db/match-reports'
 import {
   clubs,
   fantasyPicks,
@@ -62,47 +62,7 @@ const minute = 60 * 1000
  * `undefined` for a match without a finished report.
  */
 export async function matchResults(db: Database, matchId: number): Promise<MatchResults | undefined> {
-  const stored = await readMatchReport(db, matchId)
-  const [match] = await db
-    .select({ extraTime: matches.extraTime, goalsAgainst: matches.goalsAgainst })
-    .from(matches)
-    .where(eq(matches.id, matchId))
-
-  if (stored === undefined || match === undefined) {
-    return undefined
-  }
-
-  const report = reportForRules(stored)
-
-  if (!reportFinished(report)) {
-    return undefined
-  }
-
-  const ours = stored.appearances.flatMap((appearance) =>
-    appearance.ours && appearance.playerId !== null ? [{ id: appearance.id, playerId: appearance.playerId }] : [],
-  )
-  const lines = await linesOf(
-    db,
-    ours.map((appearance) => appearance.playerId),
-  )
-  const results = new Map<number, PlayerResult>()
-
-  for (const appearance of ours) {
-    const line = lines.get(appearance.playerId)
-
-    if (line === undefined) {
-      continue
-    }
-
-    const facts = fantasyFacts(report, match, appearance.id, line)
-    const points = fantasyPoints(facts)
-
-    if (points !== undefined) {
-      results.set(appearance.playerId, { facts, points, summary: fantasySummary(facts) })
-    }
-  }
-
-  return results
+  return (await resultsOfMatches(db, [matchId])).get(matchId)
 }
 
 /**
@@ -128,7 +88,101 @@ async function linesOf(db: Database, playerIds: readonly number[]): Promise<Map<
   return new Map(rows.flatMap((row) => (row.line === null ? [] : [[row.id, row.line] as const])))
 }
 
-const readCached = cacheForKey(minute, (key) => matchResults(getDatabase().db, Number(key)))
+/**
+ * The results of several matches (see `matchResults`), by id of the match, with a number of
+ * queries that doesn't grow with the number of matches (#2406). A match without a finished
+ * report is not in it.
+ */
+async function resultsOfMatches(db: Database, matchIds: readonly number[]): Promise<Map<number, MatchResults>> {
+  const all = new Map<number, MatchResults>()
+
+  if (matchIds.length === 0) {
+    return all
+  }
+
+  const [stored, found] = await Promise.all([
+    readStoredReports(db, matchIds),
+    db
+      .select({ extraTime: matches.extraTime, goalsAgainst: matches.goalsAgainst, id: matches.id })
+      .from(matches)
+      .where(inArray(matches.id, [...matchIds])),
+  ])
+  const finished = found.flatMap((match) => {
+    const own = stored.get(match.id)
+
+    if (own === undefined) {
+      return []
+    }
+
+    const report = reportForRules(own)
+
+    if (!reportFinished(report)) {
+      return []
+    }
+
+    const ours = own.appearances.flatMap((appearance) =>
+      appearance.ours && appearance.playerId !== null ? [{ id: appearance.id, playerId: appearance.playerId }] : [],
+    )
+
+    return [{ match, ours, report }]
+  })
+  const lines = await linesOf(db, [...new Set(finished.flatMap((item) => item.ours.map((one) => one.playerId)))])
+
+  for (const { match, ours, report } of finished) {
+    const results = new Map<number, PlayerResult>()
+
+    for (const appearance of ours) {
+      const line = lines.get(appearance.playerId)
+
+      if (line === undefined) {
+        continue
+      }
+
+      const facts = fantasyFacts(report, match, appearance.id, line)
+      const points = fantasyPoints(facts)
+
+      if (points !== undefined) {
+        results.set(appearance.playerId, { facts, points, summary: fantasySummary(facts) })
+      }
+    }
+
+    all.set(match.id, results)
+  }
+
+  return all
+}
+
+const readTogether = gathered((ids) => resultsOfMatches(getDatabase().db, ids))
+const readCached = cacheForKey(minute, (key) => readTogether(Number(key)))
+
+/**
+ * Gathers the matches that are asked for at once into one call of `load`, so a list that asks
+ * for each of its matches reads them together. Each match keeps a place in the cache of its
+ * own.
+ */
+function gathered(load: (matchIds: number[]) => Promise<Map<number, MatchResults>>): ResultsReader {
+  let next: undefined | { ids: number[]; results: Promise<Map<number, MatchResults>> }
+
+  return async (matchId) => {
+    if (next === undefined) {
+      const ids: number[] = []
+
+      // It loads after the calls that are being made now have each added their match.
+      next = {
+        ids,
+        results: Promise.resolve().then(() => {
+          next = undefined
+
+          return load(ids)
+        }),
+      }
+    }
+
+    next.ids.push(matchId)
+
+    return (await next.results).get(matchId)
+  }
+}
 
 /** The results of a match, kept a minute. The caller asks for a match of the database. */
 export const cachedResults: ResultsReader = (matchId) => readCached(String(matchId))
