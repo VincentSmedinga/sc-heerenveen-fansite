@@ -150,6 +150,31 @@ describe('linking the goals against us to a person', () => {
     expect(await importOldSiteOpponentGoals(database.db, none)).toMatchObject({ created: 0 })
   })
 
+  it('leaves a profile of the editors with only a family name unlinked (#2397)', async () => {
+    await database.db.insert(persons).values({ familyName: 'Pietersen', name: 'Pietersen', nameSource: 'redactie' })
+    await load([lost('nec.thuis', ['Pietersen', 'Klaas Klaassen'])])
+
+    await importOldSiteOpponentGoals(database.db, none)
+
+    expect((await goalRows()).map((row) => row.personId)).toEqual([null, null])
+  })
+
+  it('links a profile with only a family name on a spelling, not on its own name (#2398)', async () => {
+    const [added] = await database.db
+      .insert(persons)
+      .values({ familyName: 'Pietersen', name: 'Pietersen', nameSource: 'redactie' })
+      .$returningId()
+
+    await database.db
+      .insert(personSpellings)
+      .values({ name: 'Piet Pietersen', nameKey: 'piet pietersen', personId: added!.id })
+    await load([lost('nec.thuis', ['Piet Pietersen', 'Pietersen'])])
+
+    await importOldSiteOpponentGoals(database.db, none)
+
+    expect((await goalRows()).map((row) => row.personId)).toEqual([added!.id, null])
+  })
+
   it('makes no new link at an age that cannot be, and takes none away (#2396)', async () => {
     const id = await person('Piet Pietersen')
     const born = (birthDate: string) =>

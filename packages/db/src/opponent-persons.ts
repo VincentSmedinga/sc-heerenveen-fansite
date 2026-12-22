@@ -14,7 +14,7 @@ import {
   readOpponentChoices,
 } from './opponent-choices.ts'
 import { readSpellings } from './person-spellings.ts'
-import { createPersonBook, opponentPersonExceptions } from './persons.ts'
+import { createPersonBook, isEditorsSurname, opponentPersonExceptions } from './persons.ts'
 import {
   clubs,
   clubSquadPlayers,
@@ -345,7 +345,9 @@ export async function linkOpponentGoals(
  *    person, since the page of the goal says who he is;
  * 2. the name of the row is exactly the `name` of one person or one of their spellings
  *    (`person_spellings`, #2398), in the words of `nameKey`; two persons make it `several`,
- *    and the row stays empty. The spellings count in rule 0 too, and in no other rule;
+ *    and the row stays empty. The spellings count in rule 0 too, and in no other rule. A
+ *    profile of the editors with only a family name (`isEditorsSurname`) links on a spelling,
+ *    never on its own name;
  * 3. when the name is nobody's exactly: another row of the same club, of any season and source,
  *    has the same name and a person, and all such rows share one person (#2355);
  * 4. it differs from the `name` of one person in middle names only (#2204, see
@@ -707,15 +709,20 @@ async function judgeRows(
   const byDeletion = new Map<string, Set<number>>()
   const byBlank = new Map<string, Set<number>>()
   const nameOf = new Map<number, string>()
+  // The profiles that the name alone never links (#2397).
+  const surnames = new Set<number>()
   const born = new Map<number, Born>()
 
   for (const person of await db
     .select({
       birthDate: persons.birthDate,
       birthDatePrecision: persons.birthDatePrecision,
+      givenName: persons.givenName,
       id: persons.id,
       name: persons.name,
+      nameSource: persons.nameSource,
       prefix: persons.familyNamePrefix,
+      wikipediaPage: persons.wikipediaPage,
     })
     .from(persons)) {
     born.set(person.id, person)
@@ -731,6 +738,9 @@ async function judgeRows(
     const named = { id: person.id, name, prefix: nameKey(person.prefix ?? ''), words }
 
     nameOf.set(person.id, name)
+    if (isEditorsSurname(person)) {
+      surnames.add(person.id)
+    }
     byName.set(key, [...(byName.get(key) ?? []), person.id])
     byEnds.set(ends, [...(byEnds.get(ends) ?? []), named])
     byFirst.set(words[0] ?? '', [...(byFirst.get(words[0] ?? '') ?? []), named])
@@ -852,10 +862,15 @@ async function judgeRows(
     const candidates = byName.get(key) ?? []
     const [only] = candidates
 
-    if (candidates.length > 0) {
-      return candidates.length === 1 && only !== undefined
-        ? { outcome: 'name', personId: only, row }
-        : { outcome: 'several', personId: null, row }
+    if (candidates.length > 1) {
+      return { outcome: 'several', personId: null, row }
+    }
+    // A spelling the editors gave a profile with only a family name does link (#2398).
+    const spelled =
+      only !== undefined && spellings.get(key)?.has(only) === true && key !== nameKey(nameOf.get(only) ?? '')
+
+    if (only !== undefined && (!surnames.has(only) || spelled)) {
+      return { outcome: 'name', personId: only, row }
     }
 
     const known = knownAt.get(row.clubId) ?? new Set<number>()
@@ -893,6 +908,12 @@ async function judgeRows(
     }
     if (start !== undefined && known.has(start.id)) {
       return { outcome: 'start', person: start.name, personId: start.id, row }
+    }
+
+    // His name is that of a profile with only a family name (#2397): no other spelling either,
+    // or the rule of one letter would find that same profile.
+    if (only !== undefined) {
+      return { outcome: 'nobody', personId: null, row }
     }
 
     // One letter more, one letter less or another letter; two letters swapped are two.

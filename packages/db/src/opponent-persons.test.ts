@@ -17,6 +17,7 @@ import {
   matchReports,
   personPages,
   persons,
+  personSpellings,
   players,
 } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
@@ -314,6 +315,61 @@ describe('linkOpponentPersons (#1544)', () => {
     await database.db.delete(persons).where(eq(persons.id, person))
 
     expect(await personOf(row)).toBeNull()
+  })
+})
+
+describe('a profile of the editors with only a family name (#2397)', () => {
+  it('is not linked by the name alone, but one with a given name or an article is', async () => {
+    const editors = { familyName: 'Smit', name: 'Smit', nameSource: 'redactie' as const }
+    const [added] = await database.db.insert(persons).values(editors).$returningId()
+    const row = await addAppearance('Smit')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ name: 0, nobody: 1 })
+    expect(await personOf(row)).toBeNull()
+
+    await database.db.update(persons).set({ givenName: 'Jan' }).where(eq(persons.id, added!.id))
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ name: 1 })
+  })
+
+  it('is not linked by one letter of difference either, at a club that knows him', async () => {
+    const [added] = await database.db
+      .insert(persons)
+      .values({ familyName: 'Smit', name: 'Smit', nameSource: 'redactie' })
+      .$returningId()
+
+    // A goal of his, so the club knows him.
+    await database.db.insert(matchGoals).values({ matchId, ours: false, personId: added!.id, sourceName: 'Scorer' })
+
+    const row = await addAppearance('Smit')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ letter: 0, nobody: 1 })
+    expect(await personOf(row)).toBeNull()
+  })
+
+  it('is linked by a spelling the editors gave it, and still not by its own name (#2398)', async () => {
+    const [added] = await database.db
+      .insert(persons)
+      .values({ familyName: 'Smit', name: 'Smit', nameSource: 'redactie' })
+      .$returningId()
+
+    await database.db.insert(personSpellings).values({ name: 'Jan Smit', nameKey: 'jan smit', personId: added!.id })
+
+    const spelled = await addAppearance('Jan Smit')
+    const own = await addAppearance('Smit')
+
+    await linkOpponentPersons(database.db)
+
+    expect(await personOf(spelled)).toBe(added!.id)
+    expect(await personOf(own)).toBeNull()
+  })
+
+  it('still counts as a second person of the name', async () => {
+    await database.db.insert(persons).values({ familyName: 'Smit', name: 'Smit', nameSource: 'redactie' })
+    await addPerson('Smit')
+    await addAppearance('Smit')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ name: 0, several: 1 })
   })
 })
 

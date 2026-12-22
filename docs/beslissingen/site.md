@@ -13265,6 +13265,26 @@
   De import en het formulier schrijven doelpunten opnieuw, dus de keuze moet los van het doelpunt blijven.
 - **Alternatieven:** per doelpunt (twee keer kiezen bij twee doelpunten); per club en naam (een achternaam koppelt ook naamgenoten); de persoon alleen op het doelpunt zetten.
 
+## Ook de redactie maakt een profiel voor een tegenstander
+
+- **Datum:** 22 december 2026
+- **Besluit:** bij het koppelen kan een redacteur een nieuw profiel maken (#2397).
+  Alleen de achternaam is verplicht.
+  Bestaat de naam al, dan kiest de redacteur eerst een profiel of zegt dat het iemand anders is.
+  De import maakt nog steeds geen profiel voor alleen een naam.
+- **Waarom:** niet iedereen heeft een artikel, en naamgenoten moeten uit elkaar kunnen.
+  Van oude spelers kennen we vaak niets anders dan de achternaam.
+- **Alternatieven:** alleen profielen uit Wikipedia; een geboortejaar verplichten.
+
+## Naamgenoten zijn te onderscheiden aan wat we weten, en anders aan het nummer
+
+- **Datum:** 22 december 2026
+- **Besluit:** bij een profiel staan de geboortedatum, de clubs tegen ons met seizoenen en de seizoenen bij sc Heerenveen, en zonder die drie de eerste vijf wedstrijden (#2397).
+  Twee keuzes met dezelfde naam krijgen het nummer van het profiel erachter.
+  De lijst "Profielen met dezelfde naam" staat op de pagina met namen bij Kwaliteit, niet op een eigen pagina.
+- **Waarom:** de import kan uit een artikel toch een tweede profiel maken, en die lijst leidt naar samenvoegen.
+- **Alternatieven:** alleen het nummer tonen (zegt niets over wie het is); een eigen pagina voor de lijst.
+
 ## De rugnummers van alle seizoenen staan op het formulier van het profiel
 
 - **Datum:** 22 december 2026

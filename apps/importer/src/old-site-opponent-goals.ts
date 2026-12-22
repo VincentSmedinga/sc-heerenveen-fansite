@@ -9,7 +9,7 @@ import type { Database } from '@fansite/db/client'
 import { impossibleAge } from '@fansite/db/impossible-ages'
 import { findChosenScorerGoals } from '@fansite/db/opponent-choices'
 import { readSpelledPersons, readSpellings } from '@fansite/db/person-spellings'
-import { opponentGoalNamesakes, personsWhoDiffer } from '@fansite/db/persons'
+import { isEditorsSurname, opponentGoalNamesakes, personsWhoDiffer } from '@fansite/db/persons'
 import { matchEdits, matches, matchGoals, matchReports, persons, players } from '@fansite/db/schema'
 import { nameKey } from '@fansite/shared/player-name'
 import { and, asc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
@@ -95,11 +95,16 @@ export async function importOldSiteOpponentGoals(
     .select({
       birthDate: persons.birthDate,
       birthDatePrecision: persons.birthDatePrecision,
+      givenName: persons.givenName,
       id: persons.id,
       name: persons.name,
+      nameSource: persons.nameSource,
+      wikipediaPage: persons.wikipediaPage,
     })
     .from(persons)
   const spellings = await readSpellings(db)
+  // The profiles that the name alone never links (#2397): their goals stay as they are.
+  const surnames = new Set(people.filter(isEditorsSurname).map((person) => person.id))
   const born = new Map(people.map((person) => [person.id, person]))
   let tooOldOrYoung = 0
   const goals = await readOpponentGoals(db)
@@ -116,6 +121,15 @@ export async function importOldSiteOpponentGoals(
     decisions.set(goal.name, decision)
 
     let wanted = decision.kind === 'linked' ? decision.personId : null
+
+    // Not by the name alone: a spelling the editors gave such a profile does link (#2398).
+    if (
+      decision.kind === 'linked' &&
+      surnames.has(decision.personId) &&
+      !linksBySpelling(spellings.current, goal.name, born.get(decision.personId)!)
+    ) {
+      wanted = goal.personId
+    }
 
     // A link that a spelling made holds, also when the editors took the spelling away (#2398).
     if (
@@ -297,6 +311,17 @@ export async function readOpponentGoals(db: Reader): Promise<OpponentGoal[]> {
   const chosen = new Set((await findChosenScorerGoals(db)).map((goal) => goal.id))
 
   return rows.filter((row) => !edited.has(row.matchId) && !chosen.has(row.id))
+}
+
+/** Whether a spelling of the person, and not their name, is what the source wrote. */
+function linksBySpelling(
+  spelled: ReadonlyMap<string, ReadonlySet<number>>,
+  written: string,
+  person: { id: number; name: null | string },
+): boolean {
+  const key = nameKey(written)
+
+  return spelled.get(key)?.has(person.id) === true && key !== nameKey(person.name ?? '')
 }
 
 /** Adds to the persons of each name of a goal those it fits as a spelling (#2398). */
