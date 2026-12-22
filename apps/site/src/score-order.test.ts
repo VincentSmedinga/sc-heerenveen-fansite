@@ -9,7 +9,9 @@ import { describe, expect, it } from 'vitest'
 // What it does not see, so look at these by eye in a review:
 // - figures that have other names, such as `const a = match.goalsFor` or `us` and `them`;
 // - a score that is put together with `+`, with `concat` or with another separator than a
-//   dash or "tegen", such as `2:1`;
+//   dash or "tegen", such as `2:1`, or a separator in a variable with another name than
+//   `dash`, `between` or `separator`;
+// - a figure with braces of its own, such as `${format({ n: ours })}`;
 // - two figures in two elements or two cells of a table, or handed to a component as two props;
 // - an order chosen with a ternary that writes no figure itself, such as two objects;
 // - the importer, whose logs and reports are no part of the site or Beheer.
@@ -20,11 +22,20 @@ const roots = ['apps/site/src', 'packages/db/src', 'packages/design-system/src',
 const figure =
   /(?:goalsFor|goalsAgainst|penaltiesFor|penaltiesAgainst|afterNinetyFor|afterNinetyAgainst|halfTimeFor|halfTimeAgainst|\bours\b|\btheirs\b|\.(?:for|against|opponent)\b)/u
 
-/** Two interpolations, of a template or of JSX, with a dash or "tegen" between them. */
-const pair = /\$?\{([^{}]*)\}\s*(?:-|–|—|&ndash;| tegen )\s*\$?\{([^{}]*)\}/gu
+/** A space, or a sign that keeps a line from breaking, written or as an escape. */
+const glue = String.raw`(?:\s|\\u2060|\\u00a0|&nbsp;|\u2060|\u00a0)*`
 
-/** Two values that are joined with a dash or "tegen". */
-const joined = /\[([^[\],]+),([^[\]]+)\]\s*\.join\(\s*['"`]\s*(?:-|–|—|tegen)/gu
+/** A dash, "tegen", or a variable that holds one. */
+const separator = String.raw`(?:-|–|—|&ndash;|tegen\b|\$?\{(?:dash|between|separator)\})`
+
+/** Two interpolations, of a template or of JSX, with a separator between them. */
+const pair = new RegExp(String.raw`\$?\{([^{}]*)\}${glue}${separator}${glue}\$?\{([^{}]*)\}`, 'gu')
+
+/** Two values that are joined with a separator. */
+const joined = new RegExp(
+  String.raw`\[([^[\],]+),([^[\]]+)\]\s*\.join\(\s*(?:dash|between|separator|['"\x60]${glue}${separator})`,
+  'gu',
+)
 
 /**
  * The totals over home and away matches together, which keep our goals first. Each is a part of
@@ -67,15 +78,16 @@ const sourceFiles = (directory: string): string[] =>
     return isSource(entry.name) ? [path] : []
   })
 
-/** The lines of a text that write two figures next to each other, as `number: line`. */
+/** The lines of a text where two figures are written next to each other, also over lines. */
 export function findScores(text: string): { line: string; number: number }[] {
-  return text.split('\n').flatMap((line, index) => {
-    const written = [...line.matchAll(pair), ...line.matchAll(joined)].some(
-      ([, first = '', second = '']) => figure.test(first) && figure.test(second),
-    )
+  const lines = text.split('\n')
+  const numbers = [...text.matchAll(pair), ...text.matchAll(joined)]
+    .filter(([, first = '', second = '']) => figure.test(first) && figure.test(second))
+    .map((match) => text.slice(0, match.index).split('\n').length)
 
-    return written ? [{ line: line.trim(), number: index + 1 }] : []
-  })
+  return [...new Set(numbers)]
+    .toSorted((a, b) => a - b)
+    .map((number) => ({ line: (lines[number - 1] ?? '').trim(), number }))
 }
 
 const files = roots.flatMap((root) =>
@@ -95,6 +107,10 @@ describe('the order of a score', () => {
       '`${formatNumber(goalsAgainst)} tegen ${formatNumber(goalsFor)}`',
       "[match.afterNinetyFor, match.afterNinetyAgainst].join('–')",
       "home ? `${ours}–${theirs}` : ''",
+      '`${goalsFor}\\u2060–\\u2060${goalsAgainst}`',
+      '`${goalsFor}${dash}${goalsAgainst}`',
+      '[match.goalsFor, match.goalsAgainst].join(dash)',
+      '<p>\n  {match.goalsFor}–\n  {match.goalsAgainst}\n</p>',
     ]) {
       expect(findScores(line), line).toHaveLength(1)
     }

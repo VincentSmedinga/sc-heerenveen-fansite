@@ -231,6 +231,9 @@ export async function importEditedMatch(
           )) === 'done'
         ) {
           takenOver.push(part)
+        } else if (part === 'result' && edit !== undefined && previous !== found.wikipedia) {
+          // What was reported follows the row, or a rejection would not be recognised.
+          reported.result = found.wikipedia
         }
 
         continue

@@ -258,21 +258,26 @@ export function resultReadings(
   const stored = { newValue: change.newValue, oldValue: change.oldValue }
   const proposal = change.part === 'result' ? decodePartProposal(change.proposal) : undefined
 
-  // A line that begins with our name is of a home match: it reads the same in both orders.
-  if (proposal?.part !== 'result' || change.newValue === null || change.newValue.startsWith('sc Heerenveen ')) {
+  if (proposal?.part !== 'result' || change.newValue === null) {
     return [stored]
   }
 
-  const turned = {
-    newValue: turnExtras(change.newValue),
-    oldValue: change.oldValue.startsWith('sc Heerenveen ') ? change.oldValue : turnExtras(change.oldValue),
+  // A line that begins with our name is of a home match: it reads the same in both orders. The
+  // two sources can differ in who played at home, so each line is turned on its own.
+  const turnAway = (line: string) => (line.startsWith('sc Heerenveen ') ? line : turnExtras(line))
+  const turned = { newValue: turnAway(change.newValue), oldValue: turnAway(change.oldValue) }
+
+  if (turned.newValue === stored.newValue && turned.oldValue === stored.oldValue) {
+    return [stored]
   }
+
   // Whether the line holds the figures of the proposal with ours first.
   const oursFirst = [
     { against: proposal.afterNinetyAgainst, ours: proposal.afterNinetyFor, words: (two: string) => `${two} na 90` },
     { against: proposal.penaltiesAgainst, ours: proposal.penaltiesFor, words: (two: string) => `strafschoppen ${two}` },
   ].flatMap(({ against, ours, words }) => {
-    if (ours === null || against === null || ours === against) {
+    // A home line has ours first in both orders, so it tells nothing.
+    if (ours === null || against === null || ours === against || turned.newValue === change.newValue) {
       return []
     }
     if (change.newValue?.includes(words(`${ours}–${against}`))) {

@@ -387,6 +387,16 @@ describe('resultReadings', () => {
     ])
   })
 
+  it('turns the away line of a match that the second source puts at home', () => {
+    const old = away('4–2')
+    const home = 'sc Heerenveen 1–1 N.E.C. (strafschoppen 4–2)'
+
+    expect(resultReadings(row(old, home, proposal(4, 2)))).toEqual([
+      { newValue: home, oldValue: old },
+      { newValue: home, oldValue: away('2–4') },
+    ])
+  })
+
   it('gives both readings when the proposal cannot tell, and one for a home match', () => {
     expect(resultReadings(row(away('4–2'), 'N.E.C. 2–1 sc Heerenveen', proposal(null, null)))).toEqual([
       { newValue: 'N.E.C. 2–1 sc Heerenveen', oldValue: away('4–2') },

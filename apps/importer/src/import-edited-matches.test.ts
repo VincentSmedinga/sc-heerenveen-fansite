@@ -1607,6 +1607,22 @@ describe('a difference stored with our shoot-out first, of an away match (#2375)
     expect(await log()).toHaveLength(1)
   })
 
+  it('does not bring one back that was seen again and then rejected', async () => {
+    await keptBefore()
+    await judge(later(first, 2))
+    expect(await edits()).toMatchObject([{ reportedResult: now }])
+
+    const [change] = await database.db.select().from(matchChanges)
+
+    await decideConflict(database.db, change!.id, { kind: 'keep', resolution: 'person', userId: adminId }, first)
+
+    const lines = (await log()).length
+
+    expect((await judge(later(first, 3))).warnings).toEqual([])
+    expect(await database.db.select().from(matchChanges)).toMatchObject([{ newValue: now, status: 'rejected' }])
+    expect(await log()).toHaveLength(lines)
+  })
+
   it('does not bring a rejected one back, and says nothing', async () => {
     await keptBefore()
 
