@@ -536,6 +536,25 @@ describe('the page of a match', () => {
     expect(plain(html)).toContain('Eindstand: 2 tegen 1')
   })
 
+  it('names the home club first in every score of the score bar of an away match', async () => {
+    const reported = reportedMatch()
+
+    reported.match.home = false
+    vi.mocked(getPublicReport).mockResolvedValue(reported)
+
+    const html = await render()
+
+    expect([...html.matchAll(/hf-match-score-bar-score-text">([^<]*)</g)].map(([, score]) => score)).toEqual([
+      '0–0',
+      '0–1',
+      '1–1',
+      '1–2',
+    ])
+    expect(plain(html)).toContain(
+      'Stand per moment, Testdorp FC tegen sc Heerenveen: 0 tegen 0 van minuut 0 tot 12; 0 tegen 1 van minuut 12 tot 40;',
+    )
+  })
+
   it('has the notice for a report that was klaar and no longer follows the rules', async () => {
     const reported = reportedMatch()
 
