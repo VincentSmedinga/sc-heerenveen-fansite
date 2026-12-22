@@ -67,7 +67,7 @@ export function MatchCourseCards({ data, preview = false }: PartProps) {
       </Card>
       {built.series.length === 0 ? null : (
         <Card as="div">
-          <MatchPenaltySeries headingLevel={card} opponent={data.opponent} rounds={built.series} />
+          <MatchPenaltySeries headingLevel={card} home={data.home} opponent={data.opponent} rounds={built.series} />
         </Card>
       )}
     </>

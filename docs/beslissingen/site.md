@@ -5308,6 +5308,7 @@
 - **Alternatieven:** alleen de kaarten die het formulier al kent (vijf van de negen blijven dan niet over); een veld voor elke vraag; een eigen pagina per vraag.
 - **Nadeel:** een parameter die geen veld heeft, is alleen te veranderen via de chip of het adres.
 - **Later:** zie _De uitslagen van Op deze dag hebben de kleur van de uitkomst_ in `designsysteem.md` (30 november 2026): de inleiding is nu een paar hele zinnen, ook over winst, gelijkspel en verlies.
+- **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md` (22 december 2026): de grootste uitslag in de vragen noemt de thuisclub eerst, met "uit" ervoor bij een uitwedstrijd (#2374).
 
 ## Het beheer kent drie rollen: eigenaar, redacteur en auteur
 
@@ -9632,6 +9633,7 @@
   De keuzes bij het bouwen van #1817 gelden nu voor die twee pagina's, behalve dat Per competitie op Historie staat.
 - **Later:** zie _De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet_ (13 december 2026, #2057): onder de grafiek van Historie linkt "De seizoenen" nu naar de pagina met alle seizoenen, en de zin zegt dat de cijfers van alle seizoenen daar staan.
 - **Later:** zie _Europese scheidsrechters hebben op Rondom een eigen kaart en pagina_ (20 december 2026, #2243): op Rondom van alle seizoenen staat de kaart Scheidsrechters in de eerste kolom, en Scheidsrechters in Europa boven Toeschouwers in de tweede.
+- **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md` (22 december 2026): "Grootste zege" op de kaart "Meer van …" noemt de thuisclub eerst, met "uit" ervoor bij een uitwedstrijd (#2374).
 
 ## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa
 
@@ -10774,6 +10776,7 @@
 - **Alternatieven:** alleen Beker hernoemen; alleen strafschoppen afkorten en verlenging weglaten.
 - **Keuzes bij het bouwen** (4 december 2026): de regel met de afkortingen staat onder de tabel, ook als de laatste wedstrijd op een smalle kaart achter "Toon meer" staat.
   Zo staat hij op dezelfde plek als de zin over de seizoenen zonder bekerwedstrijden.
+- **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md` (22 december 2026): de laatste wedstrijd noemt de thuisclub eerst, ook bij strafschoppen, met "uit" voor de uitslag van een uitwedstrijd (#2374).
 
 ## De gespeelde eindstand staat altijd als gemarkeerde rij in de lijst van de Prognose
 
@@ -11307,6 +11310,7 @@
 - **Waarom:** "sinds 1990/91" in elke rij herhaalde twaalf keer hetzelfde.
   Met de dag onder de wedstrijd past de tabel in twee kolommen op een telefoon, zonder knop.
 - **Alternatieven:** "sinds 1990/91" in elke rij houden; de dag achter "Toon meer" houden.
+- **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md` (22 december 2026): de uitslag onder de tegenstander noemt de thuisclub eerst, met "uit" ervoor bij een uitwedstrijd (#2374).
 
 ## Doelpunten in een wedstrijd en de ring Doelsaldo zeggen Voor en Tegen
 
@@ -11380,6 +11384,8 @@
     Zo leest ze niet als een gelijkspel, zoals _Verlenging en strafschoppen worden bewaard en getoond_ wil.
     Staat er zo'n zege in de kaart, dan zegt een regel onder de tabel "n.s. na strafschoppen".
 - **Later:** zie _Per competitie en Zegereeksen staan op Historie onder De seizoenen_ (8 december 2026, #2016): de kaart staat nu in de linkerkolom, onder Per competitie, en de rechterkolom noemt haar niet meer.
+- **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md` (22 december 2026): elke zege noemt de thuisclub eerst, ook bij strafschoppen (#2374).
+  De regel eronder zegt al "uit", dus die komt er niet nog eens bij.
 
 ## Verlenging en strafschoppen telt elke gespeelde bekerwedstrijd, ook de groepsfase
 
@@ -13146,3 +13152,13 @@
   `scoreSides` in `apps/site/src/beheer/up-next.ts` geeft de volgorde uit `home` en wordt gedeeld met de startpagina van Beheer; elke plek houdt haar eigen schrijfwijze.
 - **Waarom:** de kop zet de thuisclub voorop en de uitslag zette onze doelpunten voorop, zodat een uitwedstrijd de verkeerde kant op las.
 - **Alternatieven:** de kop en de uitslag allebei met sc Heerenveen voorop (de kop volgt de volgorde van de wedstrijd, ook elders in Beheer).
+
+## Een uitslag zonder beide clubs zegt "uit" bij een uitwedstrijd
+
+- **Datum:** 22 december 2026
+- **Besluit:** noemt een regel alleen de tegenstander of geen club, dan staat bij een uitwedstrijd "uit" voor de uitslag, zoals "Testdorp FC uit 0–3" (#2374).
+  Zegt de regel zelf al "uit", zoals bij de zegereeksen, dan komt het er niet nog eens bij.
+  Een wedstrijd op neutraal terrein krijgt geen "uit" en volgt de volgorde van de clubs.
+  De volgorde zelf staat in _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md`.
+- **Waarom:** met de thuisclub eerst leest een uitzege zonder "uit" als een nederlaag.
+- **Alternatieven:** de regel beide clubs laten noemen (te lang voor een cel of een cijfer); alleen de kleur laten zeggen wie won.

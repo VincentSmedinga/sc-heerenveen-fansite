@@ -109,7 +109,7 @@ describe('the card Zegereeksen', () => {
 
     expect(text).toContain('Testdorp FC 2–0 19 sep 2026 · Eredivisie, speelronde 6 · thuis')
     // The asterisk of Wikipedia is gone, and the cup tie is away.
-    expect(text).toContain('Voorbeeld United 4–1 30 sep 2026 · KNVB Beker, eerste ronde · uit')
+    expect(text).toContain('Voorbeeld United 1–4 30 sep 2026 · KNVB Beker, eerste ronde · uit')
     expect(text.indexOf('Testdorp FC')).toBeLessThan(text.indexOf('Demo Boys'))
   })
 
@@ -147,6 +147,24 @@ describe('the card Zegereeksen', () => {
     expect(html).toContain('<p class="hf-meta">n.s. na strafschoppen</p></section>')
     // Without a shoot-out in the card there is no legend.
     expect(card()).not.toContain('n.s.')
+  })
+
+  it('puts the home club first after an away shoot-out too, for the eye and a screen reader', () => {
+    const shootOut = win({
+      competition: 'KNVB Beker',
+      goalsAgainst: 1,
+      goalsFor: 1,
+      home: false,
+      matchDate: '2026-10-28',
+      opponent: 'Oefenstad FC',
+      penaltiesAgainst: 3,
+      penaltiesFor: 4,
+      round: 'Achtste finale',
+      season: '2026/27',
+    })
+    const text = textOf(card({ streaks: [{ matches: [first, shootOut], running: false }] }))
+
+    expect(text).toContain('Oefenstad FC 1–1 (3–4 n.s.) , na strafschoppen 3 tegen 4 28 okt 2026')
   })
 
   it('links a win with a page of its own, and has the others as text', () => {
