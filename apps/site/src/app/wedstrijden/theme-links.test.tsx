@@ -320,6 +320,19 @@ describe('the card "Meer van …" of Seizoen', () => {
     expect(cardOf(markup, 'more-of-season-heading')).not.toMatch(/hf-heading-link|hf-card-shareable/)
   })
 
+  it.each([
+    ['uit 0–3', false],
+    ['0–3', true],
+  ])('writes the biggest win of an away match as %s (neutral: %s), the home club first', async (score, neutral) => {
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      matches: [{ ...themeMatches[0]!, goalsAgainst: 0, goalsFor: 3, home: false, neutral }],
+      season: '2025/26',
+    })
+
+    expect(factsOf(await seasonTheme())[0]![2]).toMatch(new RegExp(`\\. Grootste zege: ${score}$`))
+  })
+
   it('has the facts that the cards of those pages count', async () => {
     const resultsPage = await results()
     const homeAway = cardOf(resultsPage, 'thuis-en-uit')

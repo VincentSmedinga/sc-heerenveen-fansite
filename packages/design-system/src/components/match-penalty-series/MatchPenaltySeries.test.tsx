@@ -16,7 +16,7 @@ const rounds: MatchPenaltyRound[] = [
 ]
 
 const show = (more: Partial<Parameters<typeof MatchPenaltySeries>[0]> = {}) =>
-  render(<MatchPenaltySeries headingLevel={2} opponent="Testdorp FC" rounds={rounds} {...more} />)
+  render(<MatchPenaltySeries headingLevel={2} home opponent="Testdorp FC" rounds={rounds} {...more} />)
 
 const cells = (container: HTMLElement) =>
   [...container.querySelectorAll('tbody tr')].map((row) => [...row.querySelectorAll('th, td')])
@@ -120,7 +120,7 @@ describe('MatchPenaltySeries', () => {
     expect(third?.[2]?.textContent).toContain('(gestopt)')
   })
 
-  it('gives the score after each round, ours first, for the eye and for a screen reader', () => {
+  it('gives the score after each round at home, ours first, for the eye and for a screen reader', () => {
     const { container } = show()
     const standings = cells(container).map((row) => row[3])
 
@@ -130,6 +130,22 @@ describe('MatchPenaltySeries', () => {
       '1 tegen 2',
       '2 tegen 2',
     ])
+  })
+
+  it('puts the home club first away: rows, totals, columns, score after each round and titles', () => {
+    const { container } = show({ home: false, rounds: rounds.slice(0, 2) })
+    const texts = (selector: string) => [...container.querySelectorAll(selector)].map((found) => found.textContent)
+    const block = container.querySelector('.hf-match-penalty-scroll')
+
+    expect(texts('.hf-match-penalty-name')).toEqual(['Testdorp FC', 'sc Heerenveen'])
+    expect(texts('.hf-match-penalty-total')).toEqual(['Testdorp FC: 2', 'sc Heerenveen: 1'])
+    expect(texts('thead th')).toEqual(['Nr.Ronde', 'Testdorp FC', 'sc Heerenveen', 'Stand'])
+    expect(cells(container)[1]?.[1]?.textContent).toContain('Meijer')
+    expect(cells(container)[1]?.[2]?.textContent).toContain('Hoekstra')
+    expect(cells(container)[1]?.[3]?.querySelector('[aria-hidden]')?.textContent).toBe('2–1')
+    expect(cells(container)[1]?.[3]?.querySelector('.hf-visually-hidden')?.textContent).toBe('2 tegen 1')
+    expect(container.querySelector('caption')?.textContent).toBe('Strafschoppenserie, stand 2–1')
+    expect(block?.getAttribute('aria-label')).toBe('Strafschoppenserie, stand 2–1')
   })
 
   it('says "Geen schot" for a round in which a team did not kick', () => {

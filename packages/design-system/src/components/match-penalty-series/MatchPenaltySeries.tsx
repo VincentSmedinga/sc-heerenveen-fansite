@@ -29,6 +29,11 @@ export type MatchPenaltyRound = {
 export type MatchPenaltySeriesProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /** The level of the heading "Strafschoppenserie" in the structure of the page. */
   headingLevel: HeadingLevel
+  /**
+   * Whether sc Heerenveen is the home club. The home club comes first everywhere: in the two
+   * rows, the columns of the table and the score.
+   */
+  home: boolean
   /** The name of the opponent, written out, such as `Testdorp FC`. */
   opponent: string
   /** The rounds in the order they were kicked, from the first. */
@@ -92,6 +97,10 @@ const Team = ({ goals, kicks, name }: { goals: number; kicks: (MatchPenaltyKick 
   </div>
 )
 
+/** A value of ours and one of theirs in the order of the clubs, the home club first. */
+const inClubOrder = <Value,>(home: boolean, ours: Value, theirs: Value): [Value, Value] =>
+  home ? [ours, theirs] : [theirs, ours]
+
 /**
  * The penalty shoot-out of a match, twice: as a row of kicks for each team with the total, and
  * as a table with a line for each round, the kickers of both teams and the score after the
@@ -100,62 +109,73 @@ const Team = ({ goals, kicks, name }: { goals: number; kicks: (MatchPenaltyKick 
  * the final score, and every cell starts with "Raak:", "Naast:" or "Gestopt:". A kick that did
  * not score also has the word in small letters beside the player, so the cross through the
  * ring is never the only sign. A kick without a known player says "Speler onbekend". The
- * deciding rounds, after the fifth, stand a little apart in the row. The component has its own
- * heading and no card around it: put it in a `Card`. match-penalty-series.css gives it its
- * look.
+ * deciding rounds, after the fifth, stand a little apart in the row. The home club comes first,
+ * in the rows, the columns and the score, as in every score of a match (`home`). The component
+ * has its own heading and no card around it: put it in a `Card`. match-penalty-series.css gives
+ * it its look.
  */
 export const MatchPenaltySeries = ({
   className,
   headingLevel,
+  home,
   opponent,
   rounds,
   ...props
 }: MatchPenaltySeriesProps) => {
   const { ours, rounds: figures, theirs } = penaltySeriesFigures(rounds)
+  const [first, second] = inClubOrder(
+    home,
+    { goals: ours, name: ourClub, side: 'ours' as const },
+    { goals: theirs, name: opponent, side: 'theirs' as const },
+  )
+  const title = `Strafschoppenserie, stand ${first.goals}–${second.goals}`
 
   return (
     <div {...props} className={classNames('hf-match-penalty-series', className)}>
       <Heading level={headingLevel}>Strafschoppenserie</Heading>
       <div className="hf-match-penalty-teams">
-        <Team goals={ours} kicks={rounds.map((round) => round.ours)} name={ourClub} />
-        <Team goals={theirs} kicks={rounds.map((round) => round.theirs)} name={opponent} />
+        {[first, second].map(({ goals, name, side }) => (
+          <Team goals={goals} key={side} kicks={rounds.map((round) => round[side])} name={name} />
+        ))}
       </div>
-      <TableScroll className="hf-match-penalty-scroll" label={`Strafschoppenserie, stand ${ours}–${theirs}`}>
+      <TableScroll className="hf-match-penalty-scroll" label={title}>
         <table className="hf-match-penalty-table">
-          <caption className="hf-visually-hidden">
-            Strafschoppenserie, stand {ours}–{theirs}
-          </caption>
+          <caption className="hf-visually-hidden">{title}</caption>
           <thead>
             <tr>
               <th scope="col">
                 <span aria-hidden="true">Nr.</span>
                 <span className="hf-visually-hidden">Ronde</span>
               </th>
-              <th scope="col">{ourClub}</th>
-              <th scope="col">{opponent}</th>
+              <th scope="col">{first.name}</th>
+              <th scope="col">{second.name}</th>
               <th scope="col">Stand</th>
             </tr>
           </thead>
           <tbody>
-            {figures.map(({ number, round, standing }) => (
-              <tr key={number}>
-                <th scope="row">{number}</th>
-                <td>
-                  <Kick kick={round.ours} />
-                </td>
-                <td>
-                  <Kick kick={round.theirs} />
-                </td>
-                <td className="hf-match-penalty-standing">
-                  <span aria-hidden="true">
-                    {standing[0]}–{standing[1]}
-                  </span>
-                  <span className="hf-visually-hidden">
-                    {standing[0]} tegen {standing[1]}
-                  </span>
-                </td>
-              </tr>
-            ))}
+            {figures.map(({ number, round, standing }) => {
+              const [firstGoals, secondGoals] = inClubOrder(home, ...standing)
+
+              return (
+                <tr key={number}>
+                  <th scope="row">{number}</th>
+                  <td>
+                    <Kick kick={round[first.side]} />
+                  </td>
+                  <td>
+                    <Kick kick={round[second.side]} />
+                  </td>
+                  <td className="hf-match-penalty-standing">
+                    <span aria-hidden="true">
+                      {firstGoals}–{secondGoals}
+                    </span>
+                    <span className="hf-visually-hidden">
+                      {firstGoals} tegen {secondGoals}
+                    </span>
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </TableScroll>

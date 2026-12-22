@@ -124,6 +124,16 @@ describe('questionsOf', () => {
     })
   })
 
+  it('puts the home club first in the biggest win of an away match, with "uit", not on neutral ground', () => {
+    const figures = (neutral: boolean) =>
+      questionsOf([made({ goalsAgainst: 1, goalsFor: 8, home: false, neutral })], '2001/02')
+    const of = (neutral: boolean, question: string) => figures(neutral).find((item) => item.question === question)
+
+    expect(of(false, 'Onze grootste zeges')?.figure).toBe('uit 1–8')
+    expect(of(false, 'Zeven doelpunten of meer')?.note).toBe('met uit 1–8 tegen Testdorp FC bovenaan')
+    expect(of(true, 'Onze grootste zeges')?.figure).toBe('1–8')
+  })
+
   it('leaves out a question without a match, and says "the rarest day" only when it is', () => {
     // No match with Ajax, PSV or Feyenoord at once... Ajax has one, so the question stays.
     expect(by('Tegen Ajax, PSV en Feyenoord')).toMatchObject({ figure: '1', note: 'sinds 2001/02' })

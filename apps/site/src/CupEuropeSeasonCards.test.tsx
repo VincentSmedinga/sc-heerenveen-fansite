@@ -11,7 +11,12 @@ import { withoutIcons } from './without-icons'
 
 const [, , cupDefeat] = earlierResults as [AllMatch, AllMatch, AllMatch]
 
-const lastMatch = (season: string, own: Partial<AllMatch> = {}): AllMatch => ({ ...cupDefeat, season, ...own })
+const lastMatch = (season: string, own: Partial<AllMatch> = {}): AllMatch => ({
+  ...cupDefeat,
+  home: true,
+  season,
+  ...own,
+})
 
 /** A season we went out of the cup in, in `round`, with `last` as the match that did it. */
 const lostSeason = (season: string, round: string, own: Partial<AllMatch>, line: string): CupSeason => {
@@ -105,7 +110,7 @@ describe('the card Per seizoen on Beker', () => {
     ])
   })
 
-  it('says per season how far we got and the last match, our goals first, with the shoot-out', () => {
+  it('says per season how far we got and the last match of ours at home, with the shoot-out', () => {
     const rows = rowsOf(cupCard())
 
     // The shoot-out is short for the eye and in full for a screen reader.
@@ -115,6 +120,28 @@ describe('the card Per seizoen on Beker', () => {
       'Testdorp FC 2–2 (5–4\u00a0n.s.), na strafschoppen 5–4, KNVB Beker 2008/09',
     ])
     expect(rows[1]).toEqual(['2026/27', 'Nog bezig', '–nog niet gespeeld'])
+  })
+
+  it('puts the home club first for an away match, with "uit" before the score, not on neutral ground', () => {
+    const away = (own: Partial<AllMatch>) => {
+      const last = lastMatch('2008/09', { goalsAgainst: 0, goalsFor: 3, home: false, neutral: false, ...own })
+      const season = { ...cupSeasons[0]!, last }
+
+      return rowsOf(
+        withoutIcons(
+          renderToStaticMarkup(
+            <CupBySeasonCard current="2026/27" matchPages={new Map()} seasons={[season]} without={[]} />,
+          ),
+        ),
+      )[0]?.[2]
+    }
+    const shootOut = { extraTime: true, goalsAgainst: 2, goalsFor: 2, penaltiesAgainst: 4, penaltiesFor: 5 }
+
+    expect(away({ opponent: 'Testdorp FC' })).toBe('Testdorp FC uit 0–3')
+    expect(away({ opponent: 'Testdorp FC', ...shootOut })).toBe(
+      'Testdorp FC uit 2–2 (4–5\u00a0n.s.), na strafschoppen 4–5',
+    )
+    expect(away({ neutral: true, opponent: 'Testdorp FC' })).toBe('Testdorp FC 0–3')
   })
 
   it('says only the round we went out in, with a capital, and Finale for a lost final', () => {

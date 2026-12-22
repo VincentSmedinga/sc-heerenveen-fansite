@@ -94,26 +94,30 @@ export function WinStreaksCard({
 const hasShootOut = ({ penaltiesAgainst, penaltiesFor }: AllMatch) => penaltiesFor !== null && penaltiesAgainst !== null
 
 /**
- * A win of a series: the opponent and the score, our goals first, as a link to the page of the
- * match when it has one. A win after a shoot-out has it after the score, "1–1 (4–3 n.s.)", as
- * the clean sheets write it, so it doesn't read as a draw; a screen reader hears the words.
+ * A win of a series: the opponent and the score, the home club first, as a link to the page of
+ * the match when it has one. A win after a shoot-out has it after the score, "1–1 (4–3 n.s.)",
+ * as the clean sheets write it, so it doesn't read as a draw; a screen reader hears the words.
  * Under it in grey stand its day, its competition with the round, and whether we played at home
  * or away.
  */
 function MatchLine({ href, match, now }: { href: string | undefined; match: AllMatch; now: Date }) {
   // Some names from Wikipedia end with an asterisk, which would read as a footnote. Word
   // joiners around the dash keep the score on one line: a narrow cell would break it there.
+  const inClubOrder = (ours: null | number, theirs: null | number) =>
+    match.home ? [ours ?? 0, theirs ?? 0] : [theirs ?? 0, ours ?? 0]
+  const [first, second] = inClubOrder(match.goalsFor, match.goalsAgainst)
+  const [firstPenalties, secondPenalties] = inClubOrder(match.penaltiesFor, match.penaltiesAgainst)
   const result = (
     <>
       {`${match.opponent.replace(/\s*\*$/u, '')} `}
-      <Strong>{`${match.goalsFor ?? 0}\u2060–\u2060${match.goalsAgainst ?? 0}`}</Strong>
+      <Strong>{`${first}\u2060–\u2060${second}`}</Strong>
       {hasShootOut(match) ? (
         <>
           <Text aria-hidden="true" as="span">
-            {` (${match.penaltiesFor}\u2060–\u2060${match.penaltiesAgainst}\u00a0n.s.)`}
+            {` (${firstPenalties}\u2060–\u2060${secondPenalties}\u00a0n.s.)`}
           </Text>
           <Text as="span" className="hf-visually-hidden">
-            {`, na strafschoppen ${match.penaltiesFor} tegen ${match.penaltiesAgainst}`}
+            {`, na strafschoppen ${firstPenalties} tegen ${secondPenalties}`}
           </Text>
         </>
       ) : null}

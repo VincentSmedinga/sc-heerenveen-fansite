@@ -6,7 +6,10 @@ export type CountedRound = { ours?: CountedKick; theirs?: CountedKick }
 
 export type MatchPenaltyResult = (typeof matchPenaltyResults)[number]
 
-/** A round with the score after it, sc Heerenveen first. */
+/**
+ * A round with the score after it, sc Heerenveen first. The component puts the home club
+ * first.
+ */
 export type PenaltySeriesRound<Round extends CountedRound> = {
   /** The place in the series, from 1. */
   number: number

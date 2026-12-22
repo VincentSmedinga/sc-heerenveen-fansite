@@ -216,11 +216,7 @@ export function seasonFactsOf(matches: PublicMatch[], season: string, current: b
   const { away, home, total } = homeAwayOf(matches, 'all')
   const { biggestWin } = extremesOf(matches, 'all')
   const { average } = attendanceOf(matches)
-  // A win has both scores, and our goals come first.
-  const win =
-    biggestWin === undefined
-      ? ''
-      : `. Grootste zege: ${formatNumber(biggestWin.goalsFor ?? 0)}–${formatNumber(biggestWin.goalsAgainst ?? 0)}`
+  const win = biggestWin === undefined ? '' : `. Grootste zege: ${biggestWinScore(biggestWin)}`
   const goals = `${formatNumber(total.goalsFor)} voor, ${formatNumber(total.goalsAgainst)} tegen`
   const cleanSheets = `${formatNumber(cleanSheetsOf(matches).matches.length)} keer de nul gehouden`
   const results =
@@ -264,6 +260,17 @@ export function sinceLine({
       <Link href={`${allSeasonsAddress(path)}${competitionQuery(competition)}`}>Toon alle seizoenen</Link>
     </Text>
   )
+}
+
+/**
+ * The score of a win, which has both scores, the home club first. The line names no club, so an
+ * away win says "uit" before it (#2374).
+ */
+function biggestWinScore({ goalsAgainst, goalsFor, home, neutral }: PublicMatch) {
+  const [ours, theirs] = [formatNumber(goalsFor ?? 0), formatNumber(goalsAgainst ?? 0)]
+  const score = home ? `${ours}–${theirs}` : `${theirs}–${ours}`
+
+  return home || neutral ? score : `uit ${score}`
 }
 
 /** A card with a link: a heading, one sentence and the link, which says where it goes. */

@@ -23,8 +23,8 @@ const Below = ({ children }: { children: ReactNode }) => (
 )
 
 /** A score, such as `2–1`, on one line: a narrow table would break it after its dash. */
-const Score = ({ ours, theirs }: { ours: number; theirs: number }) => (
-  <Text as="span" className="hf-data-table-whole">{`${ours}–${theirs}`}</Text>
+const Score = ({ first, second }: { first: number; second: number }) => (
+  <Text as="span" className="hf-data-table-whole">{`${first}–${second}`}</Text>
 )
 
 /**
@@ -128,13 +128,18 @@ function cellOf(
   )
 }
 
-/** The opponent and the score, our goals first. Only a match with both scores counts. */
-function Result({ goalsAgainst, goalsFor, opponent }: AllMatch) {
+/**
+ * The opponent and the score, the home club first, with "uit" before the score of an away match
+ * (#2374). Only a match with both scores counts.
+ */
+function Result({ goalsAgainst, goalsFor, home, neutral, opponent }: AllMatch) {
+  const [first, second] = home ? [goalsFor, goalsAgainst] : [goalsAgainst, goalsFor]
+
   // Some names from Wikipedia end with an asterisk, which would read as a footnote.
   return (
     <>
-      {`${opponent.replace(/\s*\*$/u, '')} `}
-      <Score ours={goalsFor ?? 0} theirs={goalsAgainst ?? 0} />
+      {`${opponent.replace(/\s*\*$/u, '')} ${home || neutral ? '' : 'uit '}`}
+      <Score first={first ?? 0} second={second ?? 0} />
     </>
   )
 }

@@ -178,13 +178,13 @@ function skippedWords(older: string, newer: string) {
 }
 
 /** A score, such as `2–1`, on one line: a narrow table would break it after its dash. */
-const Score = ({ ours, theirs }: { ours: number; theirs: number }) => (
-  <Text as="span" className="hf-data-table-whole">{`${ours}–${theirs}`}</Text>
+const Score = ({ first, second }: { first: number; second: number }) => (
+  <Text as="span" className="hf-data-table-whole">{`${first}–${second}`}</Text>
 )
 
 type ResultMatch = Pick<
   AllMatch,
-  'extraTime' | 'goalsAgainst' | 'goalsFor' | 'opponent' | 'penaltiesAgainst' | 'penaltiesFor'
+  'extraTime' | 'goalsAgainst' | 'goalsFor' | 'home' | 'neutral' | 'opponent' | 'penaltiesAgainst' | 'penaltiesFor'
 >
 
 const hasShootOut = ({ penaltiesAgainst, penaltiesFor }: ResultMatch) =>
@@ -208,12 +208,14 @@ function Legend({ seasons }: { seasons: readonly CupSeason[] }) {
 }
 
 /**
- * The opponent and the result, our goals first, written as the lines of matches do (#1944):
- * "2–3 n.v." after extra time, and "2–2 (5–4 n.s.)" after a shoot-out, without n.v. A screen
+ * The opponent and the result, the home club first, written as the lines of matches do (#1944):
+ * "2–3 n.v." after extra time, and "2–2 (5–4 n.s.)" after a shoot-out, without n.v. Away,
+ * "uit" comes before the result, so a win does not read as a defeat (#2374). A screen
  * reader hears the full words, "na verlenging" and "na strafschoppen", in place of the
  * abbreviations, and the line under the table gives them to the eye (see `Legend`).
  */
-function Result({ extraTime, goalsAgainst, goalsFor, opponent, penaltiesAgainst, penaltiesFor }: ResultMatch) {
+function Result(match: ResultMatch) {
+  const { extraTime, goalsAgainst, goalsFor, home, neutral, opponent, penaltiesAgainst, penaltiesFor } = match
   // Some names from Wikipedia end with an asterisk, which would read as a footnote.
   const name = opponent.replace(/\s*\*$/u, '')
 
@@ -221,19 +223,27 @@ function Result({ extraTime, goalsAgainst, goalsFor, opponent, penaltiesAgainst,
     return `${name}, uitslag onbekend`
   }
 
+  const [first, second] = home ? [goalsFor, goalsAgainst] : [goalsAgainst, goalsFor]
+  const shootOut =
+    penaltiesFor !== null && penaltiesAgainst !== null
+      ? home
+        ? { first: penaltiesFor, second: penaltiesAgainst }
+        : { first: penaltiesAgainst, second: penaltiesFor }
+      : undefined
+
   return (
     <>
-      {`${name} `}
-      <Score ours={goalsFor} theirs={goalsAgainst} />
-      {penaltiesFor !== null && penaltiesAgainst !== null ? (
+      {home || neutral ? `${name} ` : `${name} uit `}
+      <Score first={first} second={second} />
+      {shootOut ? (
         <>
           <Text aria-hidden="true" as="span">
             {' ('}
-            <Score ours={penaltiesFor} theirs={penaltiesAgainst} />
+            <Score first={shootOut.first} second={shootOut.second} />
             {'\u00a0n.s.)'}
           </Text>
           <Text as="span" className="hf-visually-hidden">
-            {`, na strafschoppen ${penaltiesFor}–${penaltiesAgainst}`}
+            {`, na strafschoppen ${shootOut.first}–${shootOut.second}`}
           </Text>
         </>
       ) : extraTime ? (
