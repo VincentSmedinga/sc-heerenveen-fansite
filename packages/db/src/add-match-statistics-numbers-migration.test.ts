@@ -101,6 +101,9 @@ describe('the migration that adds the source and the numbers of TheStatsAPI to m
     await expect(database.pool.query('INSERT INTO match_statistics (match_id) SELECT id FROM matches')).rejects.toThrow(
       /source/,
     )
+    await expect(
+      database.pool.query("INSERT INTO match_statistics (match_id, source) SELECT id, 'Iets anders' FROM matches"),
+    ).rejects.toThrow(/match_statistics_source_known/)
   })
 
   it('can run again', async () => {
