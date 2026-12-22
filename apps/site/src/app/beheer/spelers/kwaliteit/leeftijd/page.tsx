@@ -42,8 +42,8 @@ export default async function ImpossibleAgesPage() {
         </Text>
         <Heading level={1}>{title}</Heading>
         <Text>
-          Deze spelers zijn op de wedstrijddag jonger dan {youngestAge} of ouder dan {oldestAge}. Vaak is het een
-          naamgenoot, soms klopt de geboortedatum niet. Speelde een speler van de tegenstander echt, kies dan bij de
+          Deze spelers zijn op de wedstrijddag jonger dan {youngestAge} of {oldestAge + 1} jaar of ouder. Vaak is het
+          een naamgenoot, soms klopt de geboortedatum niet. Speelde een speler van de tegenstander echt, kies dan bij de
           wedstrijd hetzelfde profiel. Dan verdwijnt hij van de lijst.
         </Text>
       </Page.Cell>
