@@ -49,7 +49,13 @@ export function NewProfileForm({
       <ErrorSummary errors={summary} id={summaryId} level={4} tabIndex={-1} />
       <Form action={formAction}>
         {options.length === 0 ? null : (
-          <RadioGroup error={errors.wie} id="wie" legend={`Wie is ${name}?`} name="wie" options={options} />
+          <RadioGroup
+            error={errors.wie}
+            id="wie"
+            legend={`Is ${name} een van deze profielen?`}
+            name="wie"
+            options={options}
+          />
         )}
         {/* Without a hint of a page, NameFields asks for no page, so never for `wikipedia`. */}
         <NameFields errors={errors} input={(id) => field(id as keyof NewProfileValues)} />
