@@ -11,6 +11,7 @@ import { parseItemId } from '#src/beheer/items'
 import { findReportScreen, reportBasis, seriesOf } from '#src/beheer/match-reports'
 import { describeStored } from '#src/beheer/report-paste'
 import { requireRole } from '#src/beheer/require-role'
+import { scoreSides } from '#src/beheer/up-next'
 import { getDatabase } from '#src/database'
 import { describeShowDelay } from '#src/matches'
 
@@ -65,7 +66,9 @@ export default async function PasteReportPage({ params }: Props) {
           <Heading level={1}>Verslag plakken: {clubs}</Heading>
           <Text appearance="meta">
             {match.competition}, {match.round} · {describeEntryKickoff(match)} ·{' '}
-            {match.status === 'played' ? `Uitslag ${match.goalsFor}–${match.goalsAgainst}` : 'Nog geen uitslag'}
+            {match.status === 'played'
+              ? `Uitslag ${scoreSides(match, match.goalsFor, match.goalsAgainst).join('–')}`
+              : 'Nog geen uitslag'}
           </Text>
         </Page.Cell>
         <PasteToolbar />

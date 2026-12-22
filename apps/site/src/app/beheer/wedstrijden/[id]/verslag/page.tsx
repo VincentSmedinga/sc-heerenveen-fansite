@@ -26,6 +26,7 @@ import { checkReportForm } from '#src/beheer/report-form'
 import { previewMatchOf } from '#src/beheer/report-preview-match'
 import { requireRole } from '#src/beheer/require-role'
 import { SaveButtons } from '#src/beheer/SaveButtons'
+import { scoreSides } from '#src/beheer/up-next'
 import { getDatabase } from '#src/database'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { describeShowDelay } from '#src/matches'
@@ -142,7 +143,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
           <Text appearance="meta">
             {match.competition}, {match.round} · {describeEntryKickoff(match)} ·{' '}
             {phase === undefined
-              ? `Uitslag ${match.goalsFor}–${match.goalsAgainst}`
+              ? `Uitslag ${scoreSides(match, match.goalsFor, match.goalsAgainst).join('–')}`
               : phase === 'live'
                 ? 'De wedstrijd wordt gespeeld, nog geen uitslag'
                 : 'De wedstrijd is nog niet begonnen'}
