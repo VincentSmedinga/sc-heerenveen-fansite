@@ -79,6 +79,17 @@ describe('the page with the missing shirt numbers', () => {
     expect(html).toContain('Wim Nieuw')
   })
 
+  it('orders the players of a season by surname, as the page Spelers does', async () => {
+    await add('2004/05', 'Arie Zwart', null, { searchTerm: 'Zwart' })
+    await add('2004/05', 'Wim Aalders', null, { searchTerm: 'Aalders' })
+    await add('2004/05', 'Jan Een', 1)
+    await add('2004/05', 'Piet Twee', 2)
+
+    const html = await page()
+
+    expect(html.indexOf('Wim Aalders')).toBeLessThan(html.indexOf('Arie Zwart'))
+  })
+
   it('leads to the profile with the way back, or without one to the player of the season', async () => {
     const personId = await profile('Jan Profiel')
 

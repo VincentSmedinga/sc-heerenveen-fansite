@@ -6,7 +6,7 @@ import type { Database } from '@fansite/db/client'
 
 import { recordAction } from '@fansite/db/audit-log'
 import { matchAppearances, players } from '@fansite/db/schema'
-import { shownPlayerName } from '@fansite/db/shown-name'
+import { shownPlayerName, shownSearchTerm } from '@fansite/db/shown-name'
 import { and, asc, count, desc, eq, inArray, isNotNull } from 'drizzle-orm'
 
 import type { PersonErrors, ShirtNumberInput, ShirtSeason } from './person-fields'
@@ -38,7 +38,7 @@ export async function listMissingShirtNumbers(db: Pick<Database, 'select'>): Pro
       shirtNumber: players.shirtNumber,
     })
     .from(players)
-    .orderBy(desc(players.season), asc(shownPlayerName()), asc(players.id))
+    .orderBy(desc(players.season), asc(shownSearchTerm()), asc(shownPlayerName()), asc(players.id))
   const seasons = new Map<string, typeof rows>()
 
   for (const row of rows) {
