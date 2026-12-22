@@ -22,8 +22,8 @@ const roots = ['apps/site/src', 'packages/db/src', 'packages/design-system/src',
 const figure =
   /(?:goalsFor|goalsAgainst|penaltiesFor|penaltiesAgainst|afterNinetyFor|afterNinetyAgainst|halfTimeFor|halfTimeAgainst|\bours\b|\btheirs\b|\.(?:for|against|opponent)\b)/u
 
-/** A space, or a sign that keeps a line from breaking, written or as an escape. */
-const glue = String.raw`(?:\s|\\u2060|\\u00a0|&nbsp;|\u2060|\u00a0)*`
+/** A space, also as JSX writes it, or a sign that keeps a line from breaking. */
+const glue = String.raw`(?:\s|\{' '\}|\\u2060|\\u00a0|&nbsp;|\u2060|\u00a0)*`
 
 /** A dash, "tegen", or a variable that holds one. */
 const separator = String.raw`(?:-|–|—|&ndash;|tegen\b|\$?\{(?:dash|between|separator)\})`
@@ -111,6 +111,7 @@ describe('the order of a score', () => {
       '`${goalsFor}${dash}${goalsAgainst}`',
       '[match.goalsFor, match.goalsAgainst].join(dash)',
       '<p>\n  {match.goalsFor}–\n  {match.goalsAgainst}\n</p>',
+      "<p>\n  {match.goalsFor} –{' '}\n  {match.goalsAgainst}\n</p>",
     ]) {
       expect(findScores(line), line).toHaveLength(1)
     }
