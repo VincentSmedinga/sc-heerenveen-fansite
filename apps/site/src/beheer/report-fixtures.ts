@@ -1,6 +1,7 @@
 import {
   emptyRow,
   emptySide,
+  halfTimeId,
   noFormation,
   type ReportSquadPlayer,
   type ReportValues,
@@ -45,6 +46,8 @@ export function formDataOf(values: ReportValues, knop = 'opslaan'): FormData {
   formData.set('formatie-zij', values.formatie.zij.keuze)
   formData.set('formatie-zij-eigen', values.formatie.zij.eigen)
   formData.set('knop', knop)
+  formData.set(halfTimeId('wij'), values.ruststand.wij)
+  formData.set(halfTimeId('zij'), values.ruststand.zij)
 
   for (const side of ['wij', 'zij'] as const) {
     for (const kind of rowKinds) {

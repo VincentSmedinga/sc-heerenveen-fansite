@@ -1,0 +1,3 @@
+-- Adds the source `doelpunten` to `matches.half_time_source` (#2360): a score at half-time worked out from the goals of a match and kept, which the import and the editors' saves refresh. The check `matches_half_time_source_with_the_score` needs no change: a source still goes together with a score.
+-- The statement can run again. To undo it on the host: empty the score and the source of the rows with the source `doelpunten`, then make the enum `('redactie','oude-fansite')` again; only together with the code from before.
+ALTER TABLE `matches` MODIFY COLUMN `half_time_source` enum('redactie','oude-fansite','doelpunten');

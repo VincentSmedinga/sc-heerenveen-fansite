@@ -116,6 +116,12 @@ const formId = reportFormId
 
 /** What the form needs to know of the match to word its choices. */
 export type ReportChoices = {
+  /**
+   * Where the score at half-time that the form shows comes from (#2360): `doelpunten` or
+   * `oude-fansite`, which the form says next to the field. Leave it out for a score of the
+   * editors, or when there is none.
+   */
+  halfTimeSource?: 'doelpunten' | 'oude-fansite' | undefined
   /** Whether sc Heerenveen plays at home: the score at half-time is written home first. */
   home: boolean
   /** The address of the form of the match, where the result of the shoot-out is filled in. */
@@ -965,7 +971,12 @@ export function ReportFields() {
               </Text>
               <Text appearance="meta" id={explanationId('ruststand')}>
                 <Strong>Ruststand:</Strong> Voor allebei de teams of voor geen van beide. De stand na de eerste helft
-                van de reguliere speeltijd; zonder ruststand volgt hij uit de doelpunten van een afgerond verslag.
+                van de reguliere speeltijd; zonder ruststand volgt hij uit de doelpunten.
+                {choices.halfTimeSource === undefined
+                  ? null
+                  : choices.halfTimeSource === 'doelpunten'
+                    ? ' Uit de doelpunten. Verander je hem, dan geldt jouw stand.'
+                    : ' Uit het archief van de Fansite. Verander je hem, dan geldt jouw stand.'}
               </Text>
               <Text appearance="meta" id={explanationId('tegenstander')}>
                 <Strong>Is de kant van de tegenstander ook af?</Strong> Dan telt alles van {choices.opponent} mee: elf

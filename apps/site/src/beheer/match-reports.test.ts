@@ -31,6 +31,8 @@ import { createTestDatabase } from '@fansite/db/test-database'
 import { asc, eq, inArray } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
+import { shownHalfTime } from '#src/half-time'
+
 import { createAccount } from './accounts'
 import { findMatch, listAdminMatches, saveEntry, undoEntry } from './match-entries'
 import {
@@ -161,7 +163,26 @@ const checked = (values: ReportValues): ReportPlan => {
   return found.plan as ReportPlan
 }
 const report = (overrides: Parameters<typeof baseReport>[1] = {}) => baseReport(squad, overrides)
-const save = async (values: ReportValues, now = t0) => saveReport(database.db, userId, matchId, checked(values), now)
+/** Saves the values as typed: an empty score at half-time is a score the editor emptied. */
+const saveTyped = async (values: ReportValues, now = t0) =>
+  saveReport(database.db, userId, matchId, checked(values), now)
+/**
+ * Saves what the form sends: it shows the score the match page shows (#2360), so values without
+ * a score at half-time get the score that is shown, as the editor leaves it.
+ */
+const save = async (values: ReportValues, now = t0) => {
+  const [match] = await database.db.select().from(matches).where(eq(matches.id, matchId))
+  const shown =
+    match === undefined ? null : shownHalfTime({ match, stored: await readMatchReport(database.db, matchId) })
+  const empty = values.ruststand.wij === '' && values.ruststand.zij === ''
+
+  return saveTyped(
+    shown === null || !empty
+      ? values
+      : { ...values, ruststand: { wij: String(shown.score.for), zij: String(shown.score.against) } },
+    now,
+  )
+}
 const log = () => database.db.select().from(auditLog).orderBy(asc(auditLog.id))
 const playedResult = {
   afterNinetyAgainst: null,
@@ -343,17 +364,47 @@ describe('saveReport', () => {
       return [row?.halfTimeFor, row?.halfTimeAgainst, row?.halfTimeSource]
     }
 
-    expect(await save(withHalfTime('1', '0'))).toEqual({ status: 'saved' })
+    expect(await saveTyped(withHalfTime('1', '0'))).toEqual({ status: 'saved' })
     expect(await halfTime()).toEqual([1, 0, 'redactie'])
-    expect(await save(withHalfTime('1', '0'))).toEqual({ status: 'unchanged' })
+    expect(await saveTyped(withHalfTime('1', '0'))).toEqual({ status: 'unchanged' })
 
     // Only the score at half-time differs: the rest of the report is the same.
-    expect(await save(withHalfTime('2', '1'))).toEqual({ status: 'saved' })
+    expect(await saveTyped(withHalfTime('2', '1'))).toEqual({ status: 'saved' })
     expect(await halfTime()).toEqual([2, 1, 'redactie'])
     expect((await log()).at(-1)?.detail).toContain('ruststand 2-1')
 
-    expect(await save(withHalfTime('', ''))).toEqual({ status: 'saved' })
-    expect(await halfTime()).toEqual([null, null, null])
+    // Emptied: the editors' score goes, and the goals of this report (all with a minute and as
+    // many as the result) give the score again, with their own source (#2360).
+    expect(await saveTyped(withHalfTime('', ''))).toEqual({ status: 'saved' })
+    expect(await halfTime()).toEqual([1, 1, 'doelpunten'])
+  })
+
+  it('keeps the stored score and its source when the score that was shown is saved as it was, and makes a changed one the editors (#2360)', async () => {
+    const halfTime = async () => {
+      const [row] = await database.db.select().from(matches).where(eq(matches.id, matchId))
+
+      return [row?.halfTimeFor, row?.halfTimeAgainst, row?.halfTimeSource]
+    }
+
+    await save(report())
+    expect(await halfTime()).toEqual([1, 1, 'doelpunten'])
+
+    // The form shows 1-1 from the goals; saving it as it is changes nothing.
+    expect(await save(report(), t1)).toEqual({ status: 'unchanged' })
+    expect(await save({ ...report(), status: 'bezig' }, t1)).toEqual({ status: 'saved' })
+    expect(await halfTime()).toEqual([1, 1, 'doelpunten'])
+
+    // The old fansite's score stays too, when it is saved as the form showed it.
+    await database.db
+      .update(matches)
+      .set({ halfTimeAgainst: 0, halfTimeFor: 0, halfTimeSource: 'oude-fansite' })
+      .where(eq(matches.id, matchId))
+    expect(await save({ ...report(), status: 'klaar' }, t1)).toEqual({ status: 'saved' })
+    expect(await halfTime()).toEqual([0, 0, 'oude-fansite'])
+
+    // Another score becomes the editors', and the goals no longer touch it.
+    expect(await saveTyped({ ...report(), ruststand: { wij: '1', zij: '0' } }, t1)).toEqual({ status: 'saved' })
+    expect(await halfTime()).toEqual([1, 0, 'redactie'])
   })
 
   it('stores the report, its players and events, and the goals with the players they point to, in one go', async () => {
@@ -901,7 +952,7 @@ describe('the report as the form reads it', () => {
     await save(values)
 
     const screen = (await findReportScreen(database.db, matchId))!
-    const again = valuesOfReport(screen.report, screen.goals, screen.squad)
+    const again = valuesOfReport(screen.report, screen.goals, screen.squad, screen.match)
 
     expect(again.wij.wissel).toEqual([{ erin: '12', eruit: '11', extra: '2', minuut: '45' }])
     expect(again.zij.speler).toEqual([{ keuze: '', naam: 'Sibbing', rol: 'basis', rugnummer: '7' }])

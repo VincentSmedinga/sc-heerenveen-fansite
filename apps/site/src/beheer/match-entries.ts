@@ -1,6 +1,7 @@
 import type { Database } from '@fansite/db/client'
 import type { Match, MatchChange, MatchEdit, MatchGoal } from '@fansite/db/schema'
 
+import { updateHalfTimeFromGoals } from '@fansite/db/half-time-from-goals'
 import { decideChange } from '@fansite/db/match-changes'
 import { type ConflictOutcome, decideConflict, partLabels } from '@fansite/db/match-conflicts'
 import {
@@ -384,6 +385,12 @@ export async function saveEntry(
       await storeCompleteness(transaction, match.season, undefined, now)
     }
 
+    // A new result or new goals can change the score at half-time that follows from the goals,
+    // and the editors see it at once (#2360).
+    if (parts.includes('goals') || parts.includes('result')) {
+      await updateHalfTimeFromGoals(transaction, { matchId: id })
+    }
+
     const marks = {
       factsEdited: parts.includes('facts') || edit?.factsEdited === true,
       goalsEdited: parts.includes('goals') || edit?.goalsEdited === true,
@@ -534,6 +541,7 @@ export async function undoEntry(
 
     // The goals may be back as they were, and with them the scorers of the season (#1675).
     await storeCompleteness(transaction, match.season, undefined, now)
+    await updateHalfTimeFromGoals(transaction, { matchId: id })
 
     // The differences with the entry have nothing left to decide.
     await transaction
