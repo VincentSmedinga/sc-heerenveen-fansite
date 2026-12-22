@@ -170,9 +170,8 @@ export async function submitReport(
 
   // `klaar` only without errors; the report is kept as `bezig` otherwise.
   const downgraded = checked.plan.status === 'klaar' && Object.keys(checked.errors).length > 0
-  const outcome = await forgettingPlayerPages(() =>
-    saveReport(db, userId, id, downgraded ? { ...checked.plan, status: 'bezig' } : checked.plan, new Date(), basis),
-  )
+  const plan = downgraded ? { ...checked.plan, status: 'bezig' as const } : checked.plan
+  const outcome = await forgettingPlayerPages(() => saveReport(db, userId, id, plan, new Date(), basis))
 
   if (outcome.status === 'missing' || outcome.status === 'not-played') {
     redirect(`${matchesPath}?fout=weg`)
