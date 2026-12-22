@@ -17,9 +17,8 @@ const isPlainClick = ({ altKey, button, ctrlKey, metaKey, shiftKey }: MouseEvent
  * old content stays until the new content is there, the group is `aria-busy` while it loads,
  * and a line that nobody sees but a screen reader hears says what was chosen.
  *
- * It uses `useRouter` and not `next/link` on purpose. A visit is a request that asks for HTML
- * (see `visitOf`), and the router asks for the data of the page without it, so a click on a
- * switch is no new visit: the page is already open.
+ * It uses `useRouter` and not `next/link` on purpose: a link of Next.js preloads pages that a
+ * visitor never opens (see `src/no-next-link.test.ts`).
  */
 export function SwitchLinks({ options, value, ...props }: SegmentedLinksProps) {
   const router = useRouter()

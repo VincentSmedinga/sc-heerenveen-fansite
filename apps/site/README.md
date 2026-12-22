@@ -244,9 +244,7 @@ Valt de wissel weg, dan staat de schakelaar weer op de waarde van de pagina.
 Een klik met Ctrl, Cmd, Shift of Alt, met een andere muisknop of op een link met `target` of `download` laat `SwitchLinks` aan de link.
 Zonder JavaScript zijn het echte links met `aria-current="page"`, en de nieuwe pagina laadt met de knop al bij de nieuwe keuze, zonder overgang.
 
-Het onderdeel gebruikt `useRouter` en niet `next/link`: de site heeft geen `next/link` (een test in `src/visits.test.ts` controleert dat).
-De router vraagt de gegevens van de pagina zonder `Accept: text/html`, en alleen een aanvraag die om HTML vraagt telt als paginaweergave (`visitOf` in `src/visits.ts`).
-Een klik op een schakelaar telt dus niet mee, en het openen van hetzelfde adres in een nieuw tabblad wel.
+Het onderdeel gebruikt `useRouter` en niet `next/link`: de site heeft geen `next/link`, want die laadt pagina's voor die een bezoeker niet opent (een test in `src/no-next-link.test.ts` controleert dat).
 `e2e/switches.spec.ts` toetst alle drie met JavaScript, op de pagina's `/wedstrijden`, `/wedstrijden/resultaten`, `/spelers` en `/beheer/berichten`.
 
 ## De homepage
@@ -937,7 +935,6 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Ze tellen de wedstrijden van de gekozen competitie waarvan we de doelpuntenmakers kennen.
   Kennen we ze van een deel van de gespeelde wedstrijden, dan zegt een regel eronder "Op basis van 7 van de 34 wedstrijden." (`basedOnSentence`).
 - **Een seizoen zonder gespeelde wedstrijd** heeft de kop, de keuzes en de zin van `NoMatchesYet`.
-  De bezoekteller telt `/spelers/doelpunten/<seizoen>` als een bezoek aan `/spelers/doelpunten`.
 
 ### Speeltijd van de spelers
 
@@ -971,7 +968,6 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Een seizoen met een deel van de verslagen toont zijn kaarten, en elke kaart zegt van hoeveel wedstrijden we de cijfers niet kennen.
   Een seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`, zonder link naar alle seizoenen.
   Kunnen de verslagen niet worden gelezen, dan toont de pagina de foutpagina.
-- De bezoekteller telt `/spelers/speeltijd/<seizoen>` als een bezoek aan `/spelers/speeltijd`.
 
 ### Historie van de spelers
 
@@ -1016,7 +1012,6 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Dat laatste telt seizoenen en geen reeks, zoals Meeste seizoenen in de selectie.
   Kennen we van niemand een land, dan blijft het getal van de landen weg.
   Er is geen regel onder de kerngetallen.
-- De bezoekteller telt `/spelers/historie` als een bezoek aan zichzelf, want de pagina heeft geen seizoen.
 
 ## De tegenstanders
 
@@ -1169,7 +1164,7 @@ De keuze zit in elke link van de lijst.
 De code staat in `src/opponents.ts` (de optelling van de wedstrijden en de gecachete lezingen, op de queries van `packages/db`), `src/OpponentViews.tsx` (de kaarten) en `app/tegenstanders` (de twee pagina's).
 De cache heeft twee sleutels voor de lijst en per club een sleutel, pas nadat de slug is gecontroleerd tegen de bekende clubs.
 De bronvermelding onderaan noemt de pagina's van Wikipedia van alle seizoenen in de cijfers (`listAllWikipediaPages`).
-De lijst staat in `src/pages.ts`, dus in de sitemap en de bezoekteller; elke clubpagina staat ook in de sitemap en telt onder zijn eigen adres mee, nadat de database heeft bevestigd dat de club bestaat (`isClubSlug`).
+De lijst staat in `src/pages.ts`, dus in de sitemap; elke clubpagina staat ook in de sitemap, nadat de database heeft bevestigd dat de club bestaat (`isClubSlug`).
 `pnpm test:a11y` gebruikt de verzonnen wedstrijden van de seed: `testdorp-fc` is een club uit de competitie (we speelden er alleen thuis tegen, dus zonder kaart Stadion, en met de kaarten Resultaten sinds en De plek van … en de onze), `voorbeeld-united` een club met twee namen van zijn stadion en `fc-maquette` een club uit de beker.
 
 ### De pagina met alle doelpuntenmakers tegen een club
@@ -1321,7 +1316,7 @@ De resultaten staan met de nieuwste bovenaan, tien eerst, en de knop "Laad 5 mee
 Daarna staat er een zin dat dit de nieuwste zijn.
 De site bewaart een zoekvraag zelf nergens: er staat geen cookie, geen lijst van gezochte woorden en geen adres van de bezoeker bij.
 De logbestanden van de hosting hebben wel het hele adres van een pagina, dus ook `?q=`, zoals van elke pagina.
-De teller van het bezoek telt `/nieuws/zoeken` zonder de vraag (`src/visits.ts`), en een fout in het logboek noemt de reden en niet de vraag.
+Een fout in het logboek noemt de reden en niet de vraag.
 De pagina is `noindex`, ook met een vraag, en staat niet in de sitemap.
 
 De lijst met spelers staat in de zijbalk, na de resultaten in de bron, dus op een smal scherm onder de resultaten en zonder vraag direct onder het formulier.
@@ -1341,7 +1336,7 @@ De lijst met spelers staat er alleen op als de database de verzonnen selectie va
 De zoekopdracht is `searchPlayers` in `packages/db/src/person-slugs.ts`: elk woord moet een deel zijn van het adres van een persoon of van een oud adres, met de letterregels van het adres, dus "Džeko" en "Dzeko" vinden dezelfde speler.
 De pagina toont hoogstens tien spelers op achternaam, met de zin dat het er tien van de N zijn als er meer passen, en elk resultaat is een `PlayerList` met `order="given-first"`: de naam als link en daaronder de linie en de seizoenen ("2019/20 – 2023/24").
 De pagina leest op elk verzoek, toont de foutpagina in de HTML zonder database en logt de reden en niet de vraag.
-De teller van het bezoek telt `/spelers/zoeken` zonder de vraag; de pagina is `noindex` en staat niet in de sitemap.
+De pagina is `noindex` en staat niet in de sitemap.
 `pnpm test:a11y` toetst hem zonder vraag, met een vraag, zonder resultaat en met een vraag die niet mag.
 
 ### Zoeken in wedstrijden
@@ -1389,7 +1384,7 @@ Het filter op club en de chips houden de naam van nu.
 Alleen de doelpuntenmaker vraagt de database per zoekopdracht (`listScorerMatchIds`).
 `MatchSearchViews.tsx` tekent het formulier en de resultaten; elke wedstrijd is `MatchLine`, zoals op de seizoenspagina's.
 De pagina leest op elk verzoek, toont de foutpagina in de HTML zonder database en logt de reden en niet de vraag.
-De teller van het bezoek telt `/wedstrijden/zoeken` zonder de vraag; de pagina is `noindex` en staat niet in de sitemap.
+De pagina is `noindex` en staat niet in de sitemap.
 `pnpm test:a11y` toetst hem zonder keuzes, met keuzes (ook de extra parameters), zonder resultaat en met een doelpuntenmaker die niet mag.
 
 ## De bronnen
@@ -1532,18 +1527,13 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
 - `/beheer/spelers/kwaliteit/personen` is alleen voor de eigenaar en de redacteuren: wat we van personen missen, per letter, met de snelle lijst, de namen, de vaste plaatsen en de verschillen in spelerscijfers en spelersgegevens eronder (zie _De kwaliteit van de gegevens_).
 - `/beheer/stadions/kwaliteit` is alleen voor de eigenaar en de redacteuren: wat de stadions en de clubs nog missen, met de wedstrijden zonder stadion in de tabel bij Wedstrijden (zie _De kwaliteit van de gegevens_).
 - `/beheer/clubs/kwaliteit` is alleen voor de eigenaar en de redacteuren: de clubs zonder land, met een keuze per club (zie _De kwaliteit van de gegevens_).
-- `/beheer/bezoek` is alleen voor de eigenaar en de redacteuren: de cijfers over het bezoek van de laatste dagen (zie _Het bezoek bekijken_).
 - `/beheer/accounts` is alleen voor de eigenaar: de accounts met voornaam, adres, rol en aan of uit (zie _De accounts beheren_).
 - `/beheer/mijn-account` is voor elke rol: de eigen voornaam, het adres en de rol, en voor de eigenaar en een redacteur de keuzes voor de mail over afwijkingen van Wikipedia en de mail over twijfelgevallen.
 - Het beheer is compact: kleinere letters en kortere afstanden dan de publieke pagina's.
   Elke pagina onder `/beheer` zet de klasse `compact` uit `src/beheer/density.ts` op zijn `Page.Main`, en `src/beheer/density.test.ts` zoekt de pagina's zelf op en faalt voor een pagina die haar vergeet (zie _Dichtheid_ in Storybook).
 - De proxy (`src/proxy.ts`) geeft elk antwoord onder `/beheer` de headers `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store` en `Referrer-Policy: same-origin`, op elke omgeving.
   De proxy is geen toegangscontrole.
-- De proxy telt ook de bezoeken (`src/visits.ts`): per dag de paginaweergaven per pagina en het aantal unieke bezoekers, zonder cookie, script of opslag in de browser.
-  Hij doet dat na het antwoord, dus een pagina wacht er niet op, en ook als de pagina uit een cache komt.
-  Zie _We tellen paginaweergaven en unieke bezoekers per dag_ in `docs/beslissingen/redactie.md`.
-  Kijk de tellers in phpMyAdmin na met `SELECT * FROM page_views ORDER BY day DESC, views DESC` en `SELECT * FROM daily_visitors`.
-  Lokaal stuurt `next dev` het adres van je eigen computer mee, dat niet telt als bezoeker: je ziet dan wel weergaven en geen bezoekers.
+- De site telt geen bezoeken: de proxy zet alleen headers (zie _De site telt zelf geen bezoeken meer_ in `docs/beslissingen/redactie.md`).
 - Een inloglink, een sessie en een teller van pogingen staan in de database (`admin_login_links`, `admin_sessions`, `admin_login_attempts`).
   Van een link en een sessie bewaart de tabel alleen de SHA-256 van de token.
   De teller bewaart de SHA-256 van het adres en de tijd, en geen IP-adres.
@@ -2046,24 +2036,6 @@ De kaart zegt dat de import hier niets vanzelf overneemt, en de knoppen noemen d
 Op `/beheer/spelers/kwaliteit/namen` staan de personen die op elkaar lijken: personen met dezelfde titel op Wikipedia, op accenten, hoofdletters, streepjes, spaties en apostroffen na (`similarPersons` in `@fansite/db/persons`).
 De import waarschuwt voor dezelfde groepen en voegt ze niet samen.
 Een groep uit de lijst `personsWhoDiffer` staat er niet: dat zijn twee mensen, zoals Jordy Bruijn en Jordy Buijs.
-
-### Het bezoek bekijken
-
-`/beheer/bezoek` (`src/app/beheer/bezoek`) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
-De pagina leest de tellers die de site per dag bewaart (zie _Bezoekers tellen_ in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md)) en laat zien:
-
-- de totalen van de laatste 7 en 30 dagen;
-- elke dag van de laatste 30 dagen, de nieuwste bovenaan, met de unieke bezoekers en de paginaweergaven (een dag zonder teller staat als 0);
-- de 20 meest bekeken pagina's van die 30 dagen.
-
-`visitNumbers` in `src/beheer/visits.ts` stelt de cijfers samen.
-De totalen van bezoekers zijn de som van de dagen: een bezoeker die op twee dagen komt, telt twee keer.
-Een dag is een dag in Nederland, zoals de teller hem bewaart.
-De pagina zegt in gewone woorden wat de cijfers zijn en wat niet, en zonder cijfers staat er een zin in plaats van de tabellen.
-De tabellen zijn `DataTable` van het designsysteem.
-De klikken op berichten (#292) staan er nog niet op: die komen als dat issue klaar is.
-
-`e2e/visits.ts` zet verzonnen tellers voor twaalf dagen in de database van de controle en haalt ze er na afloop weer uit, zodat `pnpm test:a11y` de pagina toetst met cijfers erin.
 
 ### De pagina van een mail over twijfelgevallen
 

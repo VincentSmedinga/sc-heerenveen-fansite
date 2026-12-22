@@ -6,8 +6,7 @@ import { adminCookie } from './admin'
 // Resultaten and the figures of the players) and Welke berichten. A plain click moves the thumb
 // at once and the content follows without a new page; the links work without JavaScript, which
 // the specs of each switch check (standings-switch, competition-switch). The router asks for
-// the page without `Accept: text/html`, so a click is no visit for the counter (see
-// src/visits.ts); a request for the whole page is.
+// the page without `Accept: text/html`; a request for the whole page has it.
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Hoofdmenu' })
 
 type SwitchCase = {

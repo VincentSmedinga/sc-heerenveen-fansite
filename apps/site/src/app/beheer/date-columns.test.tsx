@@ -2,17 +2,15 @@ import type { TestDatabase } from '@fansite/db/test-database'
 import type { ReactElement, ReactNode } from 'react'
 
 import { withClubs } from '@fansite/db/clubs'
-import { dailyVisitors, matches } from '@fansite/db/schema'
+import { matches } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { createTestDatabase } from '@fansite/db/test-database'
-import { visitDay } from '@fansite/db/visits'
 import { DataTable } from '@fansite/design-system'
 import { isValidElement } from 'react'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { addQualitySeason } from '#src/beheer/quality-fixtures'
 
-import VisitPage from './bezoek/page'
 import SeasonQualityPage from './wedstrijden/kwaliteit/[seizoen]/page'
 import QualityPage from './wedstrijden/kwaliteit/page'
 import MatchesPage from './wedstrijden/page'
@@ -30,17 +28,20 @@ let database: TestDatabase
 
 const dayBefore = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000)
 
+/** The day of a moment in the Netherlands, `2026-10-26`. */
+const dayOf = (moment: Date) =>
+  new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeZone: 'Europe/Amsterdam' }).format(moment)
+
 beforeAll(async () => {
   database = await createTestDatabase()
   await addQualitySeason(database.db)
-  await database.db.insert(dailyVisitors).values({ day: visitDay(dayBefore(0)), visitors: 2 })
   await database.db.insert(matches).values(
     await withClubs(database.db, [
       {
         competition: 'Eredivisie',
         home: true,
         kickoffAt: dayBefore(1),
-        matchDate: visitDay(dayBefore(1)),
+        matchDate: dayOf(dayBefore(1)),
         opponent: 'Testclub',
         round: 'Speelronde 1',
         season: seasonOf(new Date()),
@@ -72,7 +73,6 @@ function tablesIn(node: ReactNode): Column[][] {
 }
 
 describe.each([
-  { column: 'Dag', name: 'Bezoek', page: () => VisitPage() },
   { column: 'Wedstrijd', name: 'Wedstrijden', page: () => MatchesPage({ searchParams: Promise.resolve({}) }) },
   { column: 'Seizoen', name: 'Kwaliteit van wedstrijden', page: () => QualityPage() },
   {

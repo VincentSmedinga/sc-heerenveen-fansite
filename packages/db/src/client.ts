@@ -47,33 +47,6 @@ export function connect(url: string, settings?: PoolSettings) {
 }
 
 /**
- * Whether a query on the pool would run at once: a free connection, or room to open one, and
- * nobody waiting before it. The driver has no public way to ask; this reads its own lists, and
- * answers true when they are not there, so a change in the driver never stops the counting.
- */
-export function hasFreeConnection(pool: Pool) {
-  const core = pool.pool as unknown as
-    | undefined
-    | {
-        _allConnections?: { length: number }
-        _connectionQueue?: { length: number }
-        _freeConnections?: { length: number }
-        config?: { connectionLimit?: number }
-      }
-
-  if (core?._connectionQueue === undefined || core._freeConnections === undefined) {
-    return true
-  }
-
-  const limit = core.config?.connectionLimit ?? Number.POSITIVE_INFINITY
-
-  return (
-    core._connectionQueue.length === 0 &&
-    (core._freeConnections.length > 0 || (core._allConnections?.length ?? 0) < limit)
-  )
-}
-
-/**
  * Makes a request for a connection fail after `milliseconds`. The driver's pool only knows a
  * limit on the queue, never on the wait. A request that gave up stays in the queue until a
  * connection is free: it then gets it and lets it go at once.

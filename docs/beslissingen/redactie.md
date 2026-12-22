@@ -1397,6 +1397,7 @@
 - **Later:** zie _We tellen ook wat we niet meetellen, per reden_ (23 november 2026): de tabel `visit_exclusions` komt erbij, met alleen dag, reden en aantal.
   En de logbestanden van de host zijn wel te lezen, alleen niet voor ons doel: de redactie kan ze zien in het beheerpaneel van de host, en de privacyverklaring zegt dat nu.
   En zie _We tellen van pagina naar pagina als totalen, met een herkomstsoort_ en _We tellen de soort browser, het besturingssysteem en het apparaat per bezoeker per dag_ (23 november 2026): twee tabellen komen erbij, en "alleen paginaweergaven en unieke bezoekers" klopt niet meer.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de teller, zijn code en de tabellen zijn weg, en de privacypagina zegt dat de site niet telt.
 
 ## Bots, DNT en GPC worden niet geteld
 
@@ -1412,6 +1413,7 @@
 - **Later:** de dagelijkse Lighthouse-controle doet zich voor als een gewone browser, want Lighthouse 13 zet geen "Lighthouse" meer in de browsertekst.
   Ze blijft buiten de cijfers met `DNT: 1`, dat de controle meestuurt (zie _We meten zelf, elke dag, met een vast budget voor wat kan en een melding voor tijd_ in `werkwijze.md`, 7 november 2026).
 - **Later:** zie _We tellen ook wat we niet meetellen, per reden_ (23 november 2026): een verzoek dat om deze redenen wegvalt, telt nu als een getal per dag en reden, en `directadmin` staat in `notVisitors`.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): er is niets meer om bots, Do Not Track en Global Privacy Control van uit te sluiten.
 
 ## De proxy telt, na het antwoord, alleen een aanvraag van een pagina
 
@@ -1457,6 +1459,7 @@
 - **Later:** gecontroleerd op 23 november 2026: de host stuurt `X-Forwarded-For` mee, dus `daily_visitors` blijft niet op 0.
   `docs/acceptatieomgeving.md` zegt nu hoe je een telling naast het logboek van de host legt.
 - **Alternatieven:** het eerste adres in de header (een bezoeker kan het zelf zetten); een andere header zoals `X-Real-IP` (we weten niet of de host hem stuurt); alleen de browsertekst (alle bezoekers met dezelfde browser tellen als één).
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de site leest het adres van de bezoeker niet meer.
 
 ## Doelpuntenmakers staan in één regel op minuut, met groene en rode minuten
 
@@ -1531,6 +1534,7 @@
   Er is dus geen reden om ze te wissen, en een lange reeks is juist nuttig.
 - **Alternatieven:** de cijfers openbaar maken (past bij onze openheid, maar meer om te bouwen en onzorgvuldig als ze te ruw zijn); de tellers na een jaar weghalen (bespaart bijna niets).
 - **Later:** zie _Het beheer kent drie rollen: eigenaar, redacteur en auteur_ in `site.md` (12 november 2026): de cijfers zijn voor de eigenaar en de redacteuren.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de cijfers en de tellers zijn weggegooid.
 
 ## De pagina Bezoek toont de laatste 30 dagen, en de tabel is een component van het designsysteem
 
@@ -1547,6 +1551,7 @@
   Dagen zonder teller als 0 tonen houdt de tabel gelijk van lengte en laat zien dat er die dag niets was.
   De som van de dagen is het enige totaal dat we eerlijk kunnen geven zonder bezoekers langer dan een dag te onthouden.
 - **Alternatieven:** een moderator de cijfers laten zien (de cijfers zijn voor wie de site beheert, en de issue vraagt om beheerders); een grafiek (staat buiten het issue, en een tabel werkt overal en met een schermlezer); alleen dagen met een teller tonen (de tabel verspringt en een gat valt niet op); `StandingsTable` hergebruiken (die is voor de stand, met afkortingen en een eigen gebied dat zijwaarts scrolt).
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de pagina Bezoek en haar tabel zijn weg; `DataTable` en `BarChart` blijven in het designsysteem.
 
 ## De punten staan voor het doelsaldo in de standtabel
 
@@ -2919,6 +2924,8 @@
   Tot nu toe telde elke klik als weergave, en dat maakt de tellingen iets te hoog.
 - **Gemeten:** `src/visits.test.ts` toont dat dezelfde plaats met `Accept: */*` en `Accept: text/x-component` niet telt en met `Accept: text/html` wel, en `e2e/switches.spec.ts` ziet bij elke schakelaar dat de klik geen aanvraag van een document en geen aanvraag met `text/html` doet.
 - **Alternatieven:** elke klik toch laten tellen met een extra aanvraag vanuit de browser (een eigen route en een script voor de teller, wat het besluit _De proxy telt, na het antwoord, alleen een aanvraag van een pagina_ juist uitsloot).
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): er is geen teller meer om een klik van uit te sluiten.
+  De site heeft nog steeds geen `next/link`, nu omdat een link van Next.js pagina's voorlaadt die een bezoeker niet opent; de test staat in `src/no-next-link.test.ts`.
 
 ## Verloop van het seizoen heeft een tooltip bij de lijn en een tabel per speelronde in een uitklapper
 
@@ -3342,6 +3349,7 @@
 - **Waarom:** een bezoekersaantal dat je niet kunt controleren, vertrouw je niet.
   Met deze tellers zie je hoe groot de rest is, zonder iets over de verzoeken zelf te bewaren: geen adres, geen browsertekst en geen pad, ook niet in het logboek.
 - **Alternatieven:** niets tellen en de logboeken van de host lezen (bevatten volledige IP-adressen, en bewaren maar één dag); een voorbeeld van elke browsertekst bewaren (breekt de belofte dat de browsertekst nergens staat).
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de tabel `visit_exclusions` en haar tellers zijn weg.
 
 ## Een verzoek zonder `Accept-Language` telt niet
 
@@ -3361,6 +3369,7 @@
 - **Waarom:** de sessiecookie van het beheer gaat alleen naar `/beheer` en nooit naar een pagina van de site, dus de site ziet een ingelogde redacteur niet.
   Een knop of een markeringscookie zou een nieuw cookie op de hele site zetten.
 - **Alternatieven:** een knop "Tel mijn bezoek niet mee" op de privacypagina met een cookie van een jaar; een markeringscookie bij het inloggen in het beheer; verzoeken van bekende adressen weglaten (we bewaren geen adressen).
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): er wordt niets meer geteld, ook ons eigen bezoek niet.
 
 ## Wat de host bewaart, staat in de privacyverklaring
 
@@ -3382,6 +3391,7 @@
 - **Alternatieven:** een route per bezoek (A → B → C), wat een profiel van een dag zou bewaren; Matomo met de gegevens per bezoek (zie hieronder); het adres van de verwijzer bewaren (laat zien welke persoon of pagina iemand las).
 - **Let op:** de `Referer` is niet altijd aanwezig, en `direct` omvat dus ook bezoekers van wie de browser of een app hem weglaat.
   De lijst met hosts per soort staat op één plek, in `apps/site/src/visit-origins.ts`.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de tabel `page_transitions` is weg.
 
 ## De herkomst binnen de site is een pad uit een vaste lijst
 
@@ -3391,6 +3401,7 @@
 - **Waarom:** de header is te vervalsen.
   Zonder lijst maakt een verzonnen waarde elke keer een nieuwe rij.
 - **Alternatieven:** elk pad bewaren (ongelimiteerd, en een vervalste waarde wordt een rij); een artikel en een club apart tellen (veel rijen, weinig informatie).
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de herkomst wordt niet meer vastgelegd.
 
 ## We tellen de soort browser, het besturingssysteem en het apparaat per bezoeker per dag
 
@@ -3401,6 +3412,7 @@
 - **Waarom:** het zegt hoeveel mensen op een telefoon kijken en of een browser achterblijft, en het is een totaal.
   De browsertekst zelf staat nog steeds nergens.
 - **Alternatieven:** versienummers (meer kans om iemand te herkennen); schermgrootte en apparaatmodel (zijn een vingerafdruk); een externe dienst (breekt onze belofte).
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de tabel `browser_visitors` is weg.
 
 ## Matomo is nog niet nodig
 
@@ -3816,3 +3828,25 @@
     Het is de som van de kolom "nul" van de kaart Doelmannen, en dus gelijk aan wat die kaart zegt.
 - **Waarom:** de kaart toont geen wie-stond-waar van een wedstrijd maar wie er per plek het vaakst in de basis stond; en een nul is een uitslag die fans herkennen, geen telling van gebeurtenissen.
 - **Alternatieven:** "Wie stond waar?" houden; "wissels" of "volle wedstrijden" als kerngetal; "keer de nul gehouden door een doelman".
+
+## De site telt zelf geen bezoeken meer
+
+- **Datum:** 22 december 2026
+- **Besluit:** de site telt zelf geen bezoeken meer (#2368).
+  De proxy zet alleen nog headers, het beheer heeft geen pagina Bezoek, en de zeven tabellen met tellers, zout en kenmerken zijn weg (migratie `0140_drop_visit_tables`).
+  De privacypagina zegt dat we niet tellen.
+  Tot een dienst is gekozen die de privacy van bezoekers respecteert, telt de site niets.
+  Die keuze is een eigen besluit, omdat ze de regel van geen verzoeken aan derden en de privacybeloftes raakt.
+- **Waarom:** de eigenaar vond de cijfers niet betrouwbaar genoeg om op te sturen, en de teller kost per bezoek 1 tot 5 schrijfopdrachten op een host met een beperkt aantal verbindingen.
+  Een bezoek dat de teller oversloeg of miste (bots, een verzoek zonder taal, een bezoeker die niet gevolgd wil worden, een volle pool) maakte de cijfers bovendien een schatting.
+- **Alternatieven:** de teller houden zoals hij was (kost verbindingen, en de cijfers blijven onbetrouwbaar); de teller in het geheugen laten bijhouden en in porties schrijven (uitgewerkt en laten vallen: het maakt de teller goedkoper, niet betrouwbaarder); de logbestanden van de host lezen (we hebben ze niet in handen, en ze bevatten adressen).
+
+## De bestaande cijfers van de teller worden weggegooid
+
+- **Datum:** 22 december 2026
+- **Besluit:** de migratie laat de tabellen met hun rijen vallen, bij de eerste start na de deploy.
+  De eigenaar kan de vijf tabellen met tellers (`page_views`, `daily_visitors`, `page_transitions`, `browser_visitors`, `visit_exclusions`) vóór de deploy exporteren, naar een bestand buiten de repository en buiten `public_html`; de beschrijving van de pull request zegt hoe.
+  Het zout en de kenmerken (`visitor_salts`, `visitor_hashes`) gaan in elk geval mee weg.
+- **Waarom:** de tabellen bevatten tellers vanaf 26 oktober 2026 op acceptatie, van de redactie en van bots en bezoekers die we niet kunnen scheiden, en op productie staat nog niets.
+  De dumps van de back-up houden ze standaard 14 dagen, als die op de host draait.
+- **Alternatieven:** de tabellen houden en alleen de code weghalen (de cijfers zijn niet betrouwbaar en het zout blijft in de database); de cijfers eerst verplicht exporteren (niemand gebruikt ze).

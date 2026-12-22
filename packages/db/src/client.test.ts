@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { PoolSettings } from './env.ts'
 import type { TestDatabase } from './test-database.ts'
 
-import { connect, hasFreeConnection } from './client.ts'
+import { connect } from './client.ts'
 import { createTestDatabase } from './test-database.ts'
 
 let database: TestDatabase
@@ -147,23 +147,6 @@ describe('connect with settings', () => {
 
       // The next query opens a connection again.
       await expect(pool.query('SELECT 1')).resolves.toBeDefined()
-    } finally {
-      await close()
-    }
-  })
-
-  it('says whether a query would run at once', async () => {
-    const { close, pool } = connect(database.url, settings({ connectionLimit: 1 }))
-
-    try {
-      expect(hasFreeConnection(pool)).toBe(true)
-
-      const running = slowQuery(pool, 0.3)
-
-      await sleep(100)
-      expect(hasFreeConnection(pool)).toBe(false)
-      await running
-      expect(hasFreeConnection(pool)).toBe(true)
     } finally {
       await close()
     }

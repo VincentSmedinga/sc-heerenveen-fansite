@@ -25,11 +25,11 @@ export const rulesTests = [
   'src/header-colour.test.ts',
   'src/icons.test.ts',
   'src/instrumentation-node.test.ts',
+  'src/no-next-link.test.ts',
   'src/no-old-fansite.test.ts',
   'src/public-pages.test.ts',
   'src/rules-tests.test.ts',
   'src/sw.test.ts',
   'src/table-column-order.test.ts',
   'src/theme.test.ts',
-  'src/visits.test.ts',
 ]

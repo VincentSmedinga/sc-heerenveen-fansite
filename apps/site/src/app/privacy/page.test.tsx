@@ -103,53 +103,21 @@ describe('the page Privacy', () => {
     expect(html).not.toContain('niks van je te weten')
   })
 
-  it('says what we count: per day, how often a page was looked at and about how many visitors, on our own server', () => {
-    const paragraph = html.match(/<p[^>]*>(We tellen per dag.*?)<\/p>/)?.[1] ?? ''
+  it('says that we do not count the visitors, and keeps nothing about a visit', () => {
+    const paragraph = html.match(/<p[^>]*>(We tellen niet.*?)<\/p>/)?.[1] ?? ''
 
-    expect(paragraph).toContain('hoe vaak elke pagina is bekeken en hoeveel verschillende bezoekers er ongeveer waren')
-    expect(paragraph).toContain('van welke pagina je naar welke pagina gaat, en waar je vandaan kwam')
-    expect(paragraph).toContain('Van een andere site bewaren we alleen de soort, nooit het adres.')
-    expect(paragraph).toContain('welke soort browser en welk besturingssysteem')
-    expect(paragraph).toContain('Dat doen we zelf, op onze eigen server.')
+    expect(paragraph).toContain(
+      'We tellen niet hoeveel mensen de site bezoeken, en ook niet welke pagina’s ze bekijken.',
+    )
+    expect(paragraph).toContain(
+      'Van een bezoek bewaren we niets: geen teller, geen code en geen gegevens over je browser.',
+    )
   })
 
-  it('says how the code of the day works, and that the address and the browser text are written down nowhere', () => {
-    const paragraph = html.match(/<p[^>]*>(Van je IP-adres.*?)<\/p>/)?.[1] ?? ''
-
-    expect(paragraph).toContain('Van je IP-adres en je browser maakt de server een code')
-    expect(paragraph).toContain('een willekeurig getal dat alleen voor die dag bestaat')
-    expect(paragraph).toContain('Zo tellen we jou maar één keer per dag.')
-    expect(paragraph).toContain(
-      'Je IP-adres, de volledige naam van je browser en de pagina’s die jij bekijkt schrijven we nergens op, ook niet in het logboek.',
-    )
-    expect(paragraph).toContain('We bewaren alleen totalen van alle bezoekers samen')
-  })
-
-  it('says, in the order of time, what stays until the end of the day, what is thrown away, what is kept and for how long', () => {
-    const paragraph = html.match(/<p[^>]*>(Tot het einde van de dag.*?)<\/p>/)?.[1] ?? ''
-
-    expect(paragraph).toContain(
-      'Tot het einde van de dag staan het getal en de codes in onze database. Daarna gooien we ze weg.',
-    )
-    expect(paragraph).toContain('We bewaren alleen de totalen, zolang de site bestaat.')
-    expect(paragraph).toContain('we herkennen je niet van dag tot dag')
-    expect(paragraph).toContain('Het tellen zet niets op je apparaat.')
-  })
-
-  it('says who is not counted: bots, the checks of the hosting, our own program and whoever asks not to be followed', () => {
-    const paragraph = html.match(/<p[^>]*>(Bots, de controles.*?)<\/p>/)?.[1] ?? ''
-
-    expect(paragraph).toContain(
-      'Bots, de controles van onze hosting en ons eigen programma dat de koppen ophaalt tellen niet mee.',
-    )
-    expect(paragraph).toContain('de instelling Do Not Track of Global Privacy Control')
-    expect(paragraph).toContain(
-      'ook niet als je browser geen taalinstelling meestuurt of een pagina alleen vooraf laadt',
-    )
-    expect(paragraph).toContain(
-      'Per dag tellen we hoeveel verzoeken we zo overslaan en waarom, zonder iets over wie ze deed.',
-    )
-    expect(html).not.toContain('importer')
+  it('says nothing of the tables, the salt or the kinds of browser of a counter that is gone', () => {
+    for (const word of ['zout', 'kenmerk', 'Do Not Track', 'Global Privacy Control', 'besturingssysteem', 'totalen']) {
+      expect(html, word).not.toContain(word)
+    }
   })
 
   it('says that the hosting keeps logs with IP addresses and browser names, that the editors can see them and what we use them for', () => {
@@ -157,7 +125,7 @@ describe('the page Privacy', () => {
 
     expect(paragraph).toContain('logbestanden bij, met onder meer je IP-adres en de naam van je browser')
     expect(paragraph).toContain('De redactie kan ze zien in het beheerpaneel van de host.')
-    expect(paragraph).toContain('We gebruiken ze alleen om te controleren of de site en onze cijfers kloppen')
+    expect(paragraph).toContain('We gebruiken ze alleen om te controleren of de site goed werkt')
     expect(paragraph).toContain('we bewaren er zelf niets van')
     expect(paragraph).not.toContain('Wij kunnen daar niet bij')
   })
@@ -178,8 +146,6 @@ describe('the page Privacy', () => {
     )
     // The way to remove them comes after both, so it holds for the page too.
     expect(paragraph).toMatch(/geen verbinding hebt\. Wis de gegevens van de site in je browser om ze weg te halen\.$/)
-    // What the site puts on the device is still only that: the counting puts nothing there.
-    expect(html).toContain('Het tellen zet niets op je apparaat.')
   })
 
   it('says that an editor who logs in to the admin gets a cookie, with a number and nothing about the visitor', () => {
@@ -205,28 +171,25 @@ describe('the page Privacy', () => {
     expect(paragraph).toContain('Die invoer gaat nergens heen.')
   })
 
-  it('says in paragraphs, not a list, what the counting, the logs, the theme, the cookie of the admin, email, other sites, questions and complaints are about', () => {
+  it('says in paragraphs, not a list, what the counting (nothing), the logs, the theme, the cookie of the admin, email, other sites, questions and complaints are about', () => {
     const paragraphs = [...withoutIcons(plain).matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(([, paragraph]) => paragraph)
 
     expect(html).not.toMatch(/<(ul|ol|li)[ >]/)
-    expect(paragraphs).toHaveLength(22)
-    expect(paragraphs[1]).toContain('We tellen per dag')
-    expect(paragraphs[2]).toContain('Van je IP-adres')
-    expect(paragraphs[3]).toContain('Tot het einde van de dag')
-    expect(paragraphs[4]).toContain('Bots, de controles')
-    expect(paragraphs[5]).toContain('Met een account bewaren we')
-    expect(paragraphs[7]).toContain('Schrijf je een verhaal voor Fan ’e tribune')
-    expect(paragraphs[14]).toContain('herinnering voor de Foarsizzing')
-    expect(paragraphs[15]).toContain('dan komt het in de mailbox van de redactie')
-    expect(paragraphs[15]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
-    expect(paragraphs[15]).toContain('Het formulier slaat niets op de site zelf op.')
-    expect(paragraphs[16]).toContain('logbestanden bij, met onder meer je IP-adres')
-    expect(paragraphs[17]).toContain('Kies je met de knop bovenaan een licht of donker thema')
-    expect(paragraphs[18]).toContain('Een redacteur die inlogt')
-    expect(paragraphs[19]).toContain('Een fan die inlogt')
-    expect(paragraphs[20]).toContain('Klik je door naar een medium of naar ons forum, dan verlaat je deze site.')
-    expect(paragraphs[21]).toContain('Vragen over je gegevens stel je aan de redactie')
-    expect(paragraphs[21]).toContain('Autoriteit Persoonsgegevens')
+    expect(paragraphs).toHaveLength(19)
+    expect(paragraphs[1]).toContain('We tellen niet')
+    expect(paragraphs[2]).toContain('Met een account bewaren we')
+    expect(paragraphs[4]).toContain('Schrijf je een verhaal voor Fan ’e tribune')
+    expect(paragraphs[11]).toContain('herinnering voor de Foarsizzing')
+    expect(paragraphs[12]).toContain('dan komt het in de mailbox van de redactie')
+    expect(paragraphs[12]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
+    expect(paragraphs[12]).toContain('Het formulier slaat niets op de site zelf op.')
+    expect(paragraphs[13]).toContain('logbestanden bij, met onder meer je IP-adres')
+    expect(paragraphs[14]).toContain('Kies je met de knop bovenaan een licht of donker thema')
+    expect(paragraphs[15]).toContain('Een redacteur die inlogt')
+    expect(paragraphs[16]).toContain('Een fan die inlogt')
+    expect(paragraphs[17]).toContain('Klik je door naar een medium of naar ons forum, dan verlaat je deze site.')
+    expect(paragraphs[18]).toContain('Vragen over je gegevens stel je aan de redactie')
+    expect(paragraphs[18]).toContain('Autoriteit Persoonsgegevens')
   })
 
   it('no longer says that we have no data of the visitor', () => {

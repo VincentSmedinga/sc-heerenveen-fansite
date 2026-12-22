@@ -19,7 +19,6 @@ import { closeRatingWindows, describeClosedWindows } from '@fansite/db/rating-wi
 import { discussions, feeds, importRuns, items, leagueResults, matches, sources } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { describeReminders, sendReminders } from '@fansite/db/send-reminders'
-import { removeVisitorData } from '@fansite/db/visits'
 import { readYoutubeEnv } from '@fansite/shared/youtube-env'
 import { and, asc, eq, gte, inArray, isNull, like, min, ne, notInArray, sql } from 'drizzle-orm'
 
@@ -412,12 +411,6 @@ export async function runImport(
       const runId = await startRun(db, clock())
 
       await removeOldRuns(db, clock())
-      // The salt and the hashes of the visitors of a day go once the day is over, also on a day
-      // when nobody visits the site (see the privacy page). A failure is a warning, not a
-      // failed import.
-      await removeVisitorData(db, clock()).catch((error: unknown) =>
-        write(`Visitor data: warning, not removed: ${describeError(error)}`),
-      )
 
       // Accounts of supporters that were not used for two years, and sign-ups nobody confirmed
       // (#1460). Before the dump of the night, so the address of a sign-up is gone from it. A

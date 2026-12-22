@@ -124,7 +124,7 @@ Draai niet wat de commit-hook en CI al doen.
   pnpm --filter site exec node ../../scripts/worktree-env.js run -- vitest run --changed origin/main
   ```
 
-  `test:rules` draait de tests die bestanden van het project van schijf lezen, zoals die van de sitemap, het beheer, de routes en de bezoekcijfers.
+  `test:rules` draait de tests die bestanden van het project van schijf lezen, zoals die van de sitemap, het beheer en de routes.
   `--changed` ziet die niet, omdat ze het bestand niet importeren.
   De lijst staat in `apps/site/rules-tests.ts`, en een test faalt als een test die `node:fs`, `import.meta.glob` of `?raw` gebruikt er niet in staat.
   Een test die een bestand leest via een hulpbestand, ziet die controle niet: zet hem zelf in de lijst.

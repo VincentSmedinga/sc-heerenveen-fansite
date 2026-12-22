@@ -131,10 +131,6 @@ Het tweede toont de `lsnode`-processen van LiteSpeed, en dat aantal gebruik je i
 Op een limiet van 20 mag het aantal verbindingen nooit boven de 20 komen.
 
 Wat de bezoeker ziet als er toch geen verbinding vrij is: de foutpagina "Er ging iets mis", met de status die Next.js geeft (200), en een antwoord dat een cache niet bewaart (`Cache-Control: no-store`).
-De teller van bezoeken telt dan niets: hij telt één bezoek tegelijk, slaat een bezoek over zonder vrije verbinding en laat de pagina nooit wachten.
-Het logboek van de app krijgt hoogstens één regel per minuut, `Skipped <totaal> visits in the last minute: <a> with no database connection free, <b> while another visit was being counted.`
-Is `<a>` hoger dan 0, dan is er een tekort aan verbindingen; `<b>` alleen laat zien dat de teller bezet was.
-De teller vraagt vóór een bezoek of er een verbinding vrij is, en doet daarna zijn queries één voor één: er wacht dus nooit meer dan één query van de teller in de wachtrij.
 
 ## Het schema en de bronnen
 
@@ -752,7 +748,6 @@ Zo kan niemand nagaan wie een account heeft.
   `/beheer/accounts` is voor de eigenaar: daar voegt hij redacteuren en auteurs toe en wijzigt hij ze.
   `/beheer/mijn-account` is voor iedereen: de eigen gegevens, en voor de eigenaar en een redacteur de keuzes voor de mail over afwijkingen van Wikipedia en de mail over twijfelgevallen.
   `/beheer/artikelen` is voor elke rol: daar schrijft, bekijkt, publiceert en trekt een redacteur een artikel van de redactie in (zie [`artikelen.md`](artikelen.md)); een auteur schrijft, publiceert en trekt er alleen zijn eigen artikelen in.
-  `/beheer/bezoek` is voor een redacteur: de bezoekers en paginaweergaven van de laatste dagen en de meest bekeken pagina's (zie _Bezoekers tellen_ hieronder).
   `/beheer/berichten` is voor een redacteur, die er een verhaal verbergt, met een reden, en het weer toont, en een twijfelgeval of een verhaal dat het filter weghoudt op de site zet.
   Een verborgen bericht staat binnen vijf minuten niet meer op de homepage, op `/nieuws` en op `/nieuws/podcasts`, en de import zet het niet terug.
   Komt er later een nieuwe versie van een verborgen verhaal binnen, dan verbergt de import die ook, tot iemand het verhaal weer toont.
@@ -1062,36 +1057,10 @@ Zo weet je dat de site ook van buiten bereikbaar is, bijvoorbeeld via de DNS en 
 
 ## Bezoekers tellen
 
-De site telt per dag de paginaweergaven per pagina en het aantal unieke bezoekers (zie _We tellen paginaweergaven en unieke bezoekers per dag_ in [`beslissingen/redactie.md`](beslissingen/redactie.md)).
-Hij telt ook van welke pagina of herkomst bezoekers komen (`page_transitions`: dag, herkomst, pagina, aantal) en welke browser, welk besturingssysteem en welk apparaat ze gebruiken (`browser_visitors`: dag, soort, aantal bezoekers).
-Het zijn totalen: er staat geen adres van een andere site in, en geen volledige browsertekst.
-Hij zet er geen cookie voor en laadt er geen script voor.
-Het IP-adres en de browsertekst staan nergens, ook niet in het logboek van de app.
-
-De host stuurt het adres van de bezoeker mee in de header `X-Forwarded-For`, het laatste adres erin (gezien op 23 november 2026).
-Zonder dat bleef `daily_visitors` op 0.
-
-Wil je een telling naast het logboek van de host leggen, doe dat dan zo, alleen voor de huidige dag, want de host houdt geen oudere logboeken:
-
-1. Open het logboek van de dag in het beheerpaneel van de host, en tel alleen: hoeveel verschillende adressen vroegen een pagina op, en hoeveel daarvan zijn bots (de browsertekst zegt het).
-   Kopieer geen adressen en geen browserteksten, ook niet naar een issue of een notitie.
-2. Kijk op `/beheer/bezoek` (als eigenaar of redacteur), of in phpMyAdmin:
-
-   ```sql
-   SELECT * FROM daily_visitors ORDER BY day DESC;
-   SELECT * FROM visit_exclusions ORDER BY day DESC, reason;
-   SELECT * FROM page_transitions ORDER BY day DESC, views DESC LIMIT 20;
-   SELECT * FROM browser_visitors ORDER BY day DESC, visitors DESC LIMIT 20;
-   ```
-
-3. Het aantal unieke bezoekers moet in de buurt komen van het aantal adressen dat geen bot is.
-   Een mens met twee apparaten of browsers telt als twee bezoekers, en ons eigen bezoek telt mee.
-   `visit_exclusions` laat zien hoeveel verzoeken de teller oversloeg, per reden: `bot`, `geen-taal`, `niet-volgen` en `vooruitladen`.
-   Zit er een groot verschil tussen, meld dat dan bij de Coordinator.
-
-Het zout en de kenmerken van een dag verdwijnen als de dag voorbij is.
-Je ziet ze in `visitor_salts` en `visitor_hashes`, en daar staat alleen de dag van vandaag in (Nederlandse tijd).
-Staat er een kwartier na middernacht nog een eerdere dag in, dan is er iets mis; meld dat.
+De site telt geen bezoeken (zie _De site telt zelf geen bezoeken meer_ in [`beslissingen/redactie.md`](beslissingen/redactie.md)).
+De proxy zet alleen headers, er is geen pagina Bezoek in het beheer en de database heeft geen tabellen voor tellers.
+Wil je weten hoeveel bezoekers er komen, dan is er nu niets om in te kijken.
+Het beheerpaneel van de host heeft wel de logbestanden, met adressen erin: tel daar alleen, en kopieer geen adressen of browserteksten.
 
 ## Wat de eerste deploy ons leerde
 

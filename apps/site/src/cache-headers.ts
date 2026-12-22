@@ -6,8 +6,7 @@
  * Next.js already sends `public, max-age=31536000, immutable` for `/_next/static`, which holds
  * the scripts, the styles and the fonts. A page is rendered on each request, so Next.js sends
  * `private, no-cache, no-store` for it. Neither is set here. A page gets no `s-maxage` and no
- * other cache for a station between the server and the visitor: a cache in front of the site
- * keeps the proxy from running, so the visits would not be counted (see visits.ts).
+ * other cache for a station between the server and the visitor.
  */
 
 /** A day, for icons and the picture for shared links: they change when the club changes. */

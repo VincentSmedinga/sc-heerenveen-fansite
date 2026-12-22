@@ -36,8 +36,6 @@ De opdracht `backup`:
    Ligt de map in `public_html`, dan weigert hij ook.
 2. Draait `mysqldump` met `--single-transaction`, zodat de site tijdens de dump gewoon werkt en er niets vergrendeld wordt.
    Hij draait het twee keer, achter elkaar in hetzelfde bestand: eerst alle tabellen met hun rijen, behalve de tabellen hieronder, en dan alleen de structuur van die tabellen.
-   - `visitor_salts` en `visitor_hashes`: het zout en de kenmerken van de bezoekers van de dag gooit de site aan het eind van de dag weg (zie _We tellen paginaweergaven en unieke bezoekers per dag_ in `beslissingen/redactie.md`).
-     Met het zout reken je de kenmerken terug naar adressen.
    - `discussions`: de schermnaam van de laatste reageerder vervangt de importer bij elke run (zie het hoofdstuk Redactie in Storybook).
    - `admin_sessions` en `admin_login_links`: een teruggezette sessie of inloglink zou een toegang herstellen die na de dump is ingetrokken.
    - `supporter_sessions`, `supporter_login_links` en `supporter_email_changes`: hetzelfde voor fans.
@@ -232,7 +230,7 @@ Agents bevragen de kopie alleen (zie _The copy of the acceptance database_ in `A
 
 | Tabellen                                                                                                                                                                   | Wat de kopie krijgt                                                                                                                                         |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `visitor_salts`, `visitor_hashes`, `discussions`, `admin_sessions`, `admin_login_links` en `admin_login_attempts`                                                          | Alleen de structuur, zonder rijen                                                                                                                           |
+| `discussions`, `admin_sessions`, `admin_login_links` en `admin_login_attempts`                                                                                             | Alleen de structuur, zonder rijen                                                                                                                           |
 | `supporters`, `supporter_sessions`, `supporter_login_links`, `supporter_login_attempts`, `supporter_email_changes`, `supporter_blocked_addresses` en `supporter_reminders` | Alleen de structuur, zonder rijen: geen account van een fan, ook niet met een verzonnen adres                                                               |
 | `match_quotes`, de citaten van forumleden bij een wedstrijd (schermnamen)                                                                                                  | Alleen de structuur, zonder rijen                                                                                                                           |
 | `supporter_stories`, de verhalen van fans bij een wedstrijd of een speler                                                                                                  | Alleen de structuur, zonder rijen                                                                                                                           |

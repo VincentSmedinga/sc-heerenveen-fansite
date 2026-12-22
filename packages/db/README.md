@@ -422,30 +422,11 @@ De unieke sleutel weigert een dubbel nummer als dat toch gebeurt.
 Migratie `0013_add_article_versions` voegt `updated_by` toe (eerst leeg, gevuld uit `created_by`, dan verplicht) en zet voor elk artikel dat er al was een versie 1.
 Elke opdracht ervan kan opnieuw draaien, want MariaDB kan een `ALTER TABLE` niet terugdraaien: stopt de migratie halverwege, dan maakt de volgende start hem af.
 
-## De tabellen voor het tellen van bezoeken
-
-De site telt paginaweergaven en unieke bezoekers per dag, zonder iemand te volgen (zie _We tellen paginaweergaven en unieke bezoekers per dag_ in [`docs/beslissingen/redactie.md`](../../docs/beslissingen/redactie.md)).
-Een dag is een dag in Nederland (Europe/Amsterdam).
-
-| Tabel              | Wat erin staat                                                                                                                      | Blijft het?                |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `page_views`       | Een teller per dag en per pad (`views`); het pad heeft geen zoekvraag                                                               | Ja                         |
-| `daily_visitors`   | Een teller per dag (`visitors`): het aantal verschillende bezoekers                                                                 | Ja                         |
-| `visit_exclusions` | Een teller per dag en per reden (`requests`) van verzoeken die geen bezoek waren: `bot`, `geen-taal`, `niet-volgen`, `vooruitladen` | Ja                         |
-| `visitor_salts`    | Het zout van de dag: 32 willekeurige bytes in hex                                                                                   | Nee, tot de dag voorbij is |
-| `visitor_hashes`   | De HMAC-SHA-256 (hex) van het IP-adres en de browsertekst, met het zout van de dag, per dag                                         | Nee, tot de dag voorbij is |
-
-Alleen `createVisitCounter(db).record(...)` en `.recordSkipped(...)` in `src/visits.ts` schrijven in de tabellen, en `removeVisitorData(db, now)` haalt het zout en de kenmerken weg van alle dagen vóór vandaag.
-De site roept `record` en `recordSkipped` aan, in de proxy.
-`removeVisitorData` draait bij het eerste verzoek van een nieuwe dag in een proces en bij elke run van de import.
-Het IP-adres en de browsertekst staan in geen enkele tabel; `visits.test.ts` zoekt in alle tabellen naar beide.
-De klikken op links (#292) en de cijfers in het beheer (#293) bouwen hierop.
-
 ## Back-ups
 
 `pnpm db:backup` en `pnpm db:restore <bestand>` maken een dump en zetten hem terug (`src/backup.ts`).
 Op de host draait cron elke nacht hetzelfde, als `packages/db/backup.mjs` dat `assemble` maakt.
-De dump bevat van `visitor_salts`, `visitor_hashes`, `discussions`, `admin_sessions` en `admin_login_links` alleen de structuur, want die gegevens bewaren we niet 14 dagen (zie `docs/back-ups.md`).
+De dump bevat van `discussions`, `admin_sessions` en `admin_login_links` alleen de structuur, want die gegevens bewaren we niet 14 dagen (zie `docs/back-ups.md`).
 Hoe het werkt, hoe je het op de host instelt, hoe je terugzet en wat het aan opslag kost, staat in [`docs/back-ups.md`](../../docs/back-ups.md).
 `BACKUP_FOLDER`, `BACKUP_KEEP_DAYS`, `MYSQLDUMP_COMMAND` en `MYSQL_COMMAND` staan in `.env.example`.
 De tests (`src/backup.test.ts`) geven de opdrachten kleine programma's in plaats van `mysqldump` en `mysql`, en hebben voor het terugzetten een MariaDB nodig.
@@ -1269,18 +1250,7 @@ Ze slaan niets over: zo geeft een CI zonder database geen groene vink.
 De exports zijn TypeScript-bronnen, zoals bij de andere packages:
 
 - `@fansite/db/schema`: de tabellen (`sources`, `feeds`, `items`, `articles`, `import_runs`, `import_results`, `robots_txt`, `audit_log`, `matches`, `match_goals`, `clubs`, `club_names`, `club_pages`, `persons`, `person_pages`, `player_list_titles`, `club_stadiums`, `stadiums`, `stadium_names`, `club_home_grounds`, `club_name_periods`, `standings`, `group_standings`, `league_results`, `wikipedia_pages`, `match_imports`, `players`, `player_season_stats`, `squad_imports`, `club_squad_players`, `club_squad_imports`, `squad_completeness`, `item_clubs`, `source_clubs`, `match_reports`, `match_appearances`, `match_substitutions`, `match_cards`, `match_incidents`, `match_penalty_misses`, `match_shootout_kicks`, `match_statistics`, die van het tellen van bezoeken en die van het beheer), hun types en de lengtes van `items`;
-- `@fansite/db/visits`: `createVisitCounter(db)` geeft `record({ address, now, path, userAgent })`, dat een paginaweergave en, als de bezoeker vandaag nog niet is gezien, een bezoeker telt; `removeVisitorData(db, now)` gooit het zout en de kenmerken van eerdere dagen weg, `visitDay(moment)` geeft de dag in Nederland en `visitorHash(salt, address, userAgent)` het kenmerk;
-- `@fansite/db/stadium-admin`: `listAdminStadiums`, `findAdminStadium`, `listClubHomeGrounds`, `saveStadium`, `resetStadiumToWikidata`, `saveClubHomeGrounds` en `setClubWikidataId` voor het beheer van de stadions;
-- `@fansite/db/stadiums`: `fillStadiumsFromHomeGrounds`, `homeGroundOnTheDay`, `isNeutralMatch`, `isOnNeutralGround`, `stadiumOnTheDay`, `listClubStadiumLines`, `findStadium`, `resolveStadium`, `loadStadiumIndex`, `linkMatchToStadium`, `linkMatchesToStadiums`, `replaceHomeGrounds`, `seedStadiums`, `migrateStadiums`, `nameKey` en `startDate` voor de stadions (zie _De tabellen van de stadions_);
-- `@fansite/db/venue`: `isAtHome(match)`, `isAway(match)` en `venueOf(match)` zeggen waar een wedstrijd was, uit `home` en `neutral`: een wedstrijd op neutraal terrein is geen van beide (#1855).
-  De tellingen van thuis en uit op de site gebruiken ze; `home` zelf blijft de volgorde van de clubs in de bron.
-- `@fansite/db/club-name-history`: `clubNameHistory`, `fillClubNamePeriods` en `migrateClubNamePeriods` voor de vaste tabel met de namen van de clubs die van naam veranderden (zie _De tabel `club_name_periods`_);
-- `@fansite/db/club-name-periods`: `listClubNamePeriods`, `listClubsWithNamePeriods`, `listClubsWithNames`, `replaceClubNamePeriods`, `removeClubNamePeriods`, `nameOnDay` en `withSeasonNames` voor de lijsten van namen (zie _De tabel `club_name_periods`_);
-- `@fansite/db/persons`: `createPersonBook(db, { aliases, redirects })` geeft `resolve(titel)`, dat de persoon van een titel vindt of maakt en zijn titels in `person_pages` zet, met `knownPersonPages` en `rememberedPersonArticles` voor de titels in `person_pages`;
-- `@fansite/db/clubs`: `createClubBook(db, { fullNames, redirects })` geeft `resolve({ name, page, season })`, dat de club van een tegenstander vindt of maakt en de regels voor het logboek geeft, en een naam uit de lijst met volledige namen eerst als de volledige naam neemt, en een titel die een doorverwijzing is als het artikel waar hij naartoe gaat; `repairClubs(db, fullNames)` voegt een club uit die lijst samen die er twee keer staat; `repairClubPages(db, doorverwijzingen)` voegt clubs samen die op hetzelfde artikel uitkomen, met `knownClubPages`, `rememberedClubArticles` en `unrememberedClubPages` voor de titels in `club_pages`; `withClubs(db, wedstrijden)` zet de club bij wedstrijden die er nog geen hebben; `clubSlug(naam)` en `normaliseClubName(naam)` rekenen de slug en de vergelijkingsvorm uit;
-- `@fansite/db/match-reports`: `readMatchReport`, `listScheduledMatches`, `listSeasonReports`, `readPlayerReportStats`, `reportForRules`, `matchForRules`, `mayHaveReport` en `phaseOf` voor de verslagen van wedstrijden (zie _De tabellen van een verslag_);
-- `@fansite/db/season`: `seasonOf(moment)` geeft het seizoen waarin een moment valt, zoals `2026/27`, en `seasonStart(season)` de eerste dag;
-- `@fansite/db/client`: `connect(url, settings?)` geeft een Drizzle-verbinding en een functie om hem te sluiten; met `settings` uit `poolSettingsFor` (`@fansite/db/env`) blijft de pool binnen het aantal verbindingen dat de host toestaat (zie _De verbindingen met de database_ in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md)), en `hasFreeConnection(pool)` zegt of een query meteen zou lopen;
+- `@fansite/db/client`: `connect(url, settings?)` geeft een Drizzle-verbinding en een functie om hem te sluiten; met `settings` uit `poolSettingsFor` (`@fansite/db/env`) blijft de pool binnen het aantal verbindingen dat de host toestaat (zie _De verbindingen met de database_ in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md));
 - `@fansite/db/queries`: `listEnabledSources(db)` geeft de bronnen die aanstaan, op naam, met hun beschrijving en zonder het beleid of de toestemming;
   `listRecentItems(db, { limit, until })` geeft de nieuwste `limit` berichten van die bronnen (een artikel van twee bronnen van één uitgever één keer, zie _Eén artikel van twee kranten_) tot en met `until` (geef het moment van nu mee, want een tijd in de toekomst hoort er niet), het nieuwste eerst, met alleen de kop, de link, de tijd, de betaalmuur en de bronnaam (de `attribution`, of anders de naam), en geen afleveringen van bronnen van het soort podcast;
   `listPodcastEpisodes(db, { limit, offset, podcast, until })` geeft juist de afleveringen van de podcasts die aanstaan, het nieuwste eerst, met alleen de titel, de link, de tijd, de naam van de podcast en de duur, het seizoen en het nummer van de aflevering, en `countPodcastEpisodes` geeft het totaal; `podcast` is de `slug` van één podcast;

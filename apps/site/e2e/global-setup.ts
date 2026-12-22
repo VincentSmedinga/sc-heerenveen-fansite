@@ -20,14 +20,12 @@ import { addSeasonLineUps } from './season-line-ups'
 import { addStadiums } from './stadiums'
 import { addStandings } from './standings'
 import { addTestSources } from './test-sources'
-import { addVisits } from './visits'
 
 // Runs after the site has started and before the first test. It puts the test sources in the
 // register (see test-sources.ts), which acceptance no longer has. It also puts a made-up
 // article, a draft and an article for later in the database (see articles.ts), and makes the
 // owner, the editor and the author with a session that the checks of the admin log in as (see
-// admin.ts), and the
-// made-up counters that the page Bezoek shows (see visits.ts), and a made-up league table for
+// admin.ts), and a made-up league table for
 // /wedstrijden (see standings.ts), and made-up matches for the season before it (see
 // earlier-season.ts), and a made-up squad of that season (see
 // earlier-squad.ts), and our row in the table of the two seasons before that and of 1990/91
@@ -54,7 +52,6 @@ export default async function globalSetup() {
   const removeEpisodes = await addEpisodes()
   const removeArticles = await addArticles()
   const removeAdmin = await addAdmin()
-  const removeVisits = await addVisits()
   const removeStandings = await addStandings()
   const removeEarlierSeason = await addEarlierSeason()
   const removeEarlierSquad = await addEarlierSquad()
@@ -83,7 +80,6 @@ export default async function globalSetup() {
     await removeEpisodes()
     await removeArticles()
     await removeAdmin()
-    await removeVisits()
     await removeStandings()
     await removeClubNames()
     await removeStadiums()
