@@ -1,5 +1,69 @@
 # Changelog
 
+## [0.12.0](https://github.com/VincentSmedinga/sc-heerenveen-fansite/compare/v0.11.0...v0.12.0) (2026-12-22)
+
+
+### Features
+
+* **db:** add the command that clears the input of Fans on acceptance ([#2350](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2350)) ([6f17c7f](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/6f17c7fdc937b8f3f2d0677021a35b1c141540a7))
+* **db:** keep the score at half-time from the goals of a match ([#2363](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2363)) ([9cd6827](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/9cd6827792a4034e652cc59c6005de99cb6ab19b))
+* **design-system:** add Card.Strip and give the cards of Fans a link in it ([#2319](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2319)) ([c7dd1bf](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/c7dd1bf891cc43c0f9e197b467ba2ec97cf86b57))
+* **design-system:** add row numbers, a starting order, missing cells and column groups to DataTable ([#2318](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2318)) ([23a3fe8](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/23a3fe81b4107c5b2f26073f535dc54a810d0932))
+* **design-system:** add the columns playing time share, whole matches and substitute goals ([#2317](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2317)) ([86065eb](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/86065eb341c27d4784bbe4c5c01099685b812fa7))
+* **design-system:** keep the segmented controls on one row that scrolls ([#2335](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2335)) ([e9b109e](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/e9b109e22fb90989b9c1a03dfafc19c9728682ad))
+* **importer:** link more opponents' players to their person ([#2359](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2359)) ([8225f31](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/8225f31912b89a70e0a7d1f8fa8621143f6a4eed))
+* **importer:** log a match of ours that the TheStatsAPI files lack ([#2362](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2362)) ([636d129](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/636d129558f9869ae6d951ed19f1f60dbcb5d32a))
+* **importer:** put the match statistics of TheStatsAPI in the database ([#2348](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2348)) ([7b4ef3e](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/7b4ef3e82ad914a0013338c308aa4f9fe4944808))
+* **importer:** write match reports of 2020/21 to 2024/25 from the files of TheStatsAPI ([#2341](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2341)) ([4cb58c4](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/4cb58c46e5436e9957d490d4ee998faa8cb30b84))
+* **site:** add the card Betrokken bij doelpunten to Speeltijd ([#2293](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2293)) ([85e3033](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/85e303320a67b68f1cd1d873a51a5a3e05ad91a0))
+* **site:** add the card Minuten per doelpunt to Speeltijd ([#2301](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2301)) ([dd2a841](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/dd2a841450a9bd64eda7d4781e3e7ad7668201a4))
+* **site:** add the card Stadions to Rondom with a page for every away stadium ([#2290](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2290)) ([f362176](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/f362176682b686b6ca53ffd2ad03b117acfed002))
+* **site:** add the page with all players and all their figures ([#2322](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2322)) ([a4541a9](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/a4541a96a4397b86ac6238b079f736d7ff0fdc73))
+* **site:** count only matches from 1 January 2027 in Útblinker ([#2347](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2347)) ([563395a](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/563395a700298e59699390326019c2c4eb728e5a))
+* **site:** fit the Uitblinker table and the Fantest list to the rest of the site ([#2283](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2283)) ([824a747](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/824a747b42b024d5e35629489925dee4525cba79))
+* **site:** fix the eighth collection of small finds ([#2336](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2336)) ([7c8654d](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/7c8654d448217a4d058f5dea827ddf2816424599))
+* **site:** give each game its own rules page ([#2278](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2278)) ([052b06f](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/052b06f29a133913ed7f161c1eb59907ec74466f))
+* **site:** give every page of Fans one kind of link back ([#2337](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2337)) ([1ee7adc](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/1ee7adc2aec64df71374dd5d2f2e0c49672984aa))
+* **site:** give Mijn account and Privacy cards and shorter texts ([#2286](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2286)) ([47090dd](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/47090dd7dd7d6e98712c7d1539a3676ad2fbe52a))
+* **site:** give the four games the same layout and cards beside them ([#2279](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2279)) ([9e2b600](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/9e2b600bfe6b782e8679b83aae4e6403d7aa7e6f))
+* **site:** give the parts of Fans their Frisian names and addresses ([#2304](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2304)) ([ba210f4](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/ba210f49f28c18a20f443afd0c047d652f6488d2))
+* **site:** give Van de tribune its own page and colour ([#2285](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2285)) ([659f431](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/659f4314cb090a8de216adcb9ae7562f406dae06))
+* **site:** link each card of Speeltijd to the table of all players ([#2323](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2323)) ([5cd0833](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/5cd08335d7701b023b30090a31dd18f229792e3d))
+* **site:** make Prognose calmer with full cards and a page for your predictions ([#2281](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2281)) ([ece2ab2](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/ece2ab22b29452baddf58dfcae95926a638ad1a5))
+* **site:** make the buttons in Beheer that only go to a page links ([#2321](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2321)) ([bcccd9e](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/bcccd9ed3246321ae2c14a5e2cff14896a7dc4db))
+* **site:** move the cards of assists and substitutes to Doelpunten in two equal columns ([#2331](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2331)) ([116a08e](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/116a08e6a565c8f8f1c37051d6f675de7c0845d1))
+* **site:** put the matches after the next on Foarsizzing in one card with one form ([#2334](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2334)) ([30269f4](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/30269f478aff48077a6a5db1595b3c9d26393059))
+* **site:** put the minutes right after gespeeld in Per seizoen of a field player ([#2294](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2294)) ([fd40f69](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/fd40f697e7f5513ba9c9ac4a2654b2abb3715145))
+* **site:** put the names on the pitch of Fjouwer and give the earlier matches their own page ([#2282](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2282)) ([ccb91f5](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/ccb91f546a34721a8363377721d59f5b16b083a0))
+* **site:** remove superfluous text and links from the chapter Fans ([#2277](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2277)) ([7cc54d8](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/7cc54d8fdd5c3306733e1dae7b25e895c092ea57))
+* **site:** show the statistics of a match in a card Cijfers ([#2351](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2351)) ([0b55929](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/0b559297828ed853f27c9ef3dbb1e2a48f2b7c16))
+* **site:** show the status of each game in a grid of equal cards on Fans ([#2284](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2284)) ([72a1f1e](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/72a1f1e4ef7b547987ccd3e5d7f9e7e1de33e9a5))
+* **site:** show what we do in practice on Toegankelijkheid in a soft card ([#2333](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2333)) ([cbab0b5](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/cbab0b58b175ac5969d50d78f8ad8ad64f3ddc0a))
+* **site:** start Speeltijd with Alle spelers and count the clean sheets ([#2332](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2332)) ([b20b978](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/b20b978a102fe806dac6a1d3e78cde0df2458bb7))
+* **site:** stop counting visits ourselves ([#2370](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2370)) ([a8cc67f](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/a8cc67fc2b371fc098c47b665f0eca58b57be9e5))
+* **site:** turn the other buttons in Fans that only go to a page into links ([#2320](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2320)) ([b66258b](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/b66258b8c08f65d9f493a7d05e2a33ef9f457980))
+* **site:** turn the other buttons in Fans that only go to a page into links in a strip ([b66258b](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/b66258b8c08f65d9f493a7d05e2a33ef9f457980))
+* **site:** use one card to log in on every page ([#2280](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2280)) ([7eade16](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/7eade164ac75deaa2e10f6298b58873349fee361))
+* **site:** work out the fifteen figures of each player of a season ([#2313](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2313)) ([5a1d1e3](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/5a1d1e3178cb3bbc744a91269c36febbc7c576df))
+
+
+### Bug Fixes
+
+* **db:** keep the site and the importer within the database connection limit ([#2369](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2369)) ([3037b90](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/3037b90c11edd994d91dff4658dde1eb363d246d))
+* **deps:** bump the production group across 1 directory with 5 updates ([#2296](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2296)) ([bde9b63](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/bde9b63e92db7c3d3436f762d4177e76ae849063))
+* **design-system:** draw a table of fewer than two rows plain with a starting order or groups ([#2330](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2330)) ([f1e37fa](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/f1e37faee94677e9b59e6ca8fda92d2b84a2da91))
+* **design-system:** name the home club first in the score bar ([#2376](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2376)) ([865f14d](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/865f14df5f7244d0a84596cebef4dc3ccaebfef0))
+* **site:** leave penalties out of the share of assists for Betrokken bij doelpunten ([#2302](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2302)) ([5aaed74](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/5aaed741069cc6dd3e95463e87b2e0e3b056237f))
+* **site:** name the home club first in the score of a match on cards and lists ([#2377](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2377)) ([60537ab](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/60537ab74c86a31b5e934abe35be45080aeeaf5c))
+* **site:** put the result of the report screens in the order of the heading ([#2366](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2366)) ([079279c](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/079279c3997baf63cf486a1f2e4b9ef5d9bd2344))
+* **site:** settle the ninth set of small finds ([#2381](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2381)) ([038bd58](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/038bd58f0b60db8a1379b830ccc7868b2555d772))
+* **site:** use one preview window for every match ([#2361](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2361)) ([8c8506b](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/8c8506bad02a746e3ae6317dc53230160368a38f))
+
+
+### Performance Improvements
+
+* **site:** keep the data of the player page in memory ([#2378](https://github.com/VincentSmedinga/sc-heerenveen-fansite/issues/2378)) ([c98767f](https://github.com/VincentSmedinga/sc-heerenveen-fansite/commit/c98767f59a7b8e6b43efa4afb2d75b271a369023))
+
 ## [0.11.0](https://github.com/VincentSmedinga/sc-heerenveen-fansite/compare/v0.10.0...v0.11.0) (2026-12-20)
 
 
