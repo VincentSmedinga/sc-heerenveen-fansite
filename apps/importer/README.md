@@ -3223,6 +3223,8 @@ De beslissingen staan in [`docs/beslissingen/importer.md`](../../docs/beslissing
 - Ze schrijft de rij met de bron `TheStatsAPI`.
   Een tweede draai verandert niets, en een rij met de bron `TheStatsAPI` krijgt de nieuwe getallen.
   Een rij van de oude Fansite blijft staan, en de import van de oude Fansite laat een rij van TheStatsAPI ook staan.
+- Past een `-stats`-bestand niet bij het schema (het is geen JSON, of een getal staat waar een object hoort), dan noemt de fout het bestand en schrijft de opdracht niets, zoals bij de verslagen.
+  Een getal dat zelf niet klopt, laat alleen die wedstrijd over.
 - De laatste regel van het logboek telt de gelezen bestanden en de geschreven, ongewijzigde en overgeslagen wedstrijden, de laatste met hun redenen.
   Met `--dry-run` staat er hetzelfde, zonder dat ze iets schrijft.
   Ze draait in één transactie met het slot van de import.

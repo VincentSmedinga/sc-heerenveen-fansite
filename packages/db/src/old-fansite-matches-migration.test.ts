@@ -181,7 +181,7 @@ describe(`the migration ${migration}`, () => {
     ).rejects.toThrow(/Duplicate/)
     await expect(
       database.pool.query('INSERT INTO match_statistics (match_id, corners_for) VALUES (1, 1)'),
-    ).rejects.toThrow()
+    ).rejects.toThrow(/source/)
 
     await database.pool.query('DELETE FROM matches WHERE id = 1')
 

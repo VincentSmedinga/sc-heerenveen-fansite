@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "bce3d569-50dd-434b-b4b1-84c1b1d47c7f",
+  "id": "3a4a0862-4af7-4499-949b-05570b49d341",
   "prevId": "768e2319-f165-4ce8-8f66-b0459a165cd7",
   "tables": {
     "admin_login_attempts": {
@@ -4895,7 +4895,7 @@
         },
         "source": {
           "name": "source",
-          "type": "enum('Oude fansite','TheStatsAPI')",
+          "type": "varchar(20)",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -5038,7 +5038,12 @@
         }
       },
       "uniqueConstraints": {},
-      "checkConstraint": {}
+      "checkConstraint": {
+        "match_statistics_source_known": {
+          "name": "match_statistics_source_known",
+          "value": "`match_statistics`.`source` in ('Oude fansite', 'TheStatsAPI')"
+        }
+      }
     },
     "match_substitutions": {
       "name": "match_substitutions",

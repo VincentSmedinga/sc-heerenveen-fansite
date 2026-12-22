@@ -97,9 +97,10 @@ describe('the migration that adds the source and the numbers of TheStatsAPI to m
     expect(await rows('SELECT corners_for, possession_for, expected_goals_for FROM match_statistics')).toEqual([
       { corners_for: null, expected_goals_for: '1.25', possession_for: 48 },
     ])
-    await expect(
-      database.pool.query('INSERT INTO match_statistics (match_id) SELECT id FROM matches'),
-    ).rejects.toThrow()
+    await database.pool.query('DELETE FROM match_statistics')
+    await expect(database.pool.query('INSERT INTO match_statistics (match_id) SELECT id FROM matches')).rejects.toThrow(
+      /source/,
+    )
   })
 
   it('can run again', async () => {

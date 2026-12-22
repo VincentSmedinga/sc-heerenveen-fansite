@@ -834,6 +834,8 @@
   Een datum als "25 augustus 1990" in `date_text` zou een wedstrijd laten lijken alsof de aftrap nog moet worden aangekondigd, terwijl 12 wedstrijden de tijd `00:00` hebben, wat "onbekend" betekent.
   Een eigen tabel houdt `matches` smal, en de import van Wikipedia en de formulieren van de redactie schrijven die tabel zonder dit te weten.
 - **Alternatieven:** alles onder een naam "Europees voetbal" zetten (dan verdwijnt het verschil tussen een zomertoernooi en de UEFA Cup); de bron afleiden uit het seizoen (breekt zodra Wikipedia een oud seizoen aanvult); een tekst als "25 augustus 1990" in `date_text` zetten; zes kolommen op `matches`; de cijfers niet bewaren.
+- **Later:** sinds 22 december 2026 heeft `match_statistics` een kolom `source` en mogen de zes cijfers leeg zijn, want ook TheStatsAPI vult de tabel (#2344); zie _De statistieken per wedstrijd staan in `match_statistics`, met een kolom voor de bron_.
+  Bij de bron `Oude fansite` betekent 0-0-0 nog steeds "niet bekend".
 
 ## Een rugnummer mag ontbreken
 
@@ -1874,7 +1876,6 @@
 - **Waarom:** met een stuk tekst telt één man met twee schrijfwijzen dubbel en kan de site geen vlag tonen.
   Koppelen in code na de migraties gebruikt dezelfde regels als een nieuwe wedstrijd, en is te testen en te herhalen.
 - **Alternatieven:** een vaste lijst met landen in de code en de naam als tekst bij de wedstrijd; de tekst vervangen door het nummer; twee tabellen voor Nederland en Europa; koppelen in SQL; landen uit Wikidata lezen in de importer (we speelden sinds 2012/13 niet meer in Europa, dus er komen zelden namen bij; die vult de redactie in).
-- **Later:** sinds 22 december 2026 heeft `match_statistics` een kolom `source` en mogen de zes cijfers leeg zijn, want ook TheStatsAPI vult de tabel (#2344); zie _De statistieken per wedstrijd staan in `match_statistics`, met een kolom voor de bron_. 0-0-0 betekent bij de bron `Oude fansite` nog steeds "niet bekend".
 
 ## De statistieken per wedstrijd staan in `match_statistics`, met een kolom voor de bron
 

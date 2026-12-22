@@ -2091,30 +2091,34 @@ export const matchStatisticsSources = ['Oude fansite', 'TheStatsAPI'] as const
  * `goals_against`. A number that is empty is not known: it is never 0. The row goes with its
  * match. Nothing reads the table yet.
  */
-export const matchStatistics = mysqlTable('match_statistics', {
-  matchId: int('match_id', { unsigned: true })
-    .primaryKey()
-    .references(() => matches.id, { onDelete: 'cascade' }),
-  source: mysqlEnum('source', matchStatisticsSources).notNull(),
-  cornersFor: int('corners_for', { unsigned: true }),
-  cornersAgainst: int('corners_against', { unsigned: true }),
-  offsidesFor: int('offsides_for', { unsigned: true }),
-  offsidesAgainst: int('offsides_against', { unsigned: true }),
-  foulsFor: int('fouls_for', { unsigned: true }),
-  foulsAgainst: int('fouls_against', { unsigned: true }),
-  /** Ball possession in whole per cent, 0 to 100. */
-  possessionFor: int('possession_for', { unsigned: true }),
-  possessionAgainst: int('possession_against', { unsigned: true }),
-  shotsFor: int('shots_for', { unsigned: true }),
-  shotsAgainst: int('shots_against', { unsigned: true }),
-  shotsOnTargetFor: int('shots_on_target_for', { unsigned: true }),
-  shotsOnTargetAgainst: int('shots_on_target_against', { unsigned: true }),
-  bigChancesFor: int('big_chances_for', { unsigned: true }),
-  bigChancesAgainst: int('big_chances_against', { unsigned: true }),
-  /** Expected goals, with two decimals as the files give them. */
-  expectedGoalsFor: decimal('expected_goals_for', { precision: 5, scale: 2 }),
-  expectedGoalsAgainst: decimal('expected_goals_against', { precision: 5, scale: 2 }),
-})
+export const matchStatistics = mysqlTable(
+  'match_statistics',
+  {
+    matchId: int('match_id', { unsigned: true })
+      .primaryKey()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    source: varchar('source', { length: 20 }).notNull(),
+    cornersFor: int('corners_for', { unsigned: true }),
+    cornersAgainst: int('corners_against', { unsigned: true }),
+    offsidesFor: int('offsides_for', { unsigned: true }),
+    offsidesAgainst: int('offsides_against', { unsigned: true }),
+    foulsFor: int('fouls_for', { unsigned: true }),
+    foulsAgainst: int('fouls_against', { unsigned: true }),
+    /** Ball possession in whole per cent, 0 to 100. */
+    possessionFor: int('possession_for', { unsigned: true }),
+    possessionAgainst: int('possession_against', { unsigned: true }),
+    shotsFor: int('shots_for', { unsigned: true }),
+    shotsAgainst: int('shots_against', { unsigned: true }),
+    shotsOnTargetFor: int('shots_on_target_for', { unsigned: true }),
+    shotsOnTargetAgainst: int('shots_on_target_against', { unsigned: true }),
+    bigChancesFor: int('big_chances_for', { unsigned: true }),
+    bigChancesAgainst: int('big_chances_against', { unsigned: true }),
+    /** Expected goals, with two decimals as the files give them. */
+    expectedGoalsFor: decimal('expected_goals_for', { precision: 5, scale: 2 }),
+    expectedGoalsAgainst: decimal('expected_goals_against', { precision: 5, scale: 2 }),
+  },
+  (table) => [check('match_statistics_source_known', sql`${table.source} in ('Oude fansite', 'TheStatsAPI')`)],
+)
 
 export type MatchStatistics = typeof matchStatistics.$inferSelect
 
