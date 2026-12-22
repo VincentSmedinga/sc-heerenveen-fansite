@@ -2,6 +2,7 @@ import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
 import { readPlayerReportStats } from '@fansite/db/match-reports'
+import { saveOpponentChoice } from '@fansite/db/opponent-choices'
 import {
   adminUsers,
   matchAppearances,
@@ -40,6 +41,7 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
+  await database.pool.query('DELETE FROM opponent_person_choices')
   await database.pool.query('DELETE FROM matches')
   await database.pool.query('DELETE FROM players')
   await database.pool.query('DELETE FROM persons')
@@ -313,6 +315,32 @@ describe('the import of the match reports of TheStatsAPI (#2174)', () => {
     expect(lines.filter((line) => line.startsWith("Opponents' players"))).toEqual([
       "Opponents' players: 'Bes Gast' of Testdorp FC got the person 'Bes Jan Gast' through a name without a middle name.",
     ])
+  })
+
+  it('gives a choice of the editors again when it writes the report again (#2356)', async () => {
+    await addSquad()
+    const matchId = await playedMatch()
+
+    await writeFiles(filesOf())
+    await database.db.insert(persons).values({ name: 'Bes Gast' })
+    const [chosen] = await database.db.insert(persons).values({ name: 'Iemand Anders' }).$returningId()
+    await run()
+
+    const clubId = (await database.db.select().from(matches))[0]!.clubId
+    const theirs = async () => (await appearancesOf(matchId)).find((row) => row.sourceName === 'Bes Gast')
+
+    await saveOpponentChoice(database.db, { clubId, name: 'Bes Gast', personId: chosen!.id, userId: null })
+    await writeFiles(filesOf({ formation: '4-4-2' }))
+    await run()
+
+    expect(lines.at(-1)).toContain('1 written')
+    expect((await theirs())?.personId).toBe(chosen!.id)
+
+    await saveOpponentChoice(database.db, { clubId, name: 'Bes Gast', personId: null, userId: null })
+    await writeFiles(filesOf({ formation: '4-3-3' }))
+    await run()
+
+    expect((await theirs())?.personId).toBeNull()
   })
 
   it('counts its report in the numbers of the players', async () => {

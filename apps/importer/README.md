@@ -1581,6 +1581,14 @@ De stap staat in `src/search-opponent-persons.ts`, na de gegevens uit Wikidata e
 ### Een speler van de tegenstander krijgt een persoon
 
 De gewone import geeft de regels van de tegenstander in de verslagen hun persoon (`match_appearances.person_id`, #1544), na de stappen die personen maken.
+Een keuze van de redactie in het beheer (#2356) gaat voor elke regel hieronder.
+Ze geldt voor een club en een naam (gevouwen als bij regel 3), in alle wedstrijden, en kan ook "niemand die we kennen" zijn.
+Ze staat in `opponent_person_choices`, met wie haar maakte en wanneer.
+`applyOpponentChoices` in `packages/db/src/opponent-choices.ts` geeft de regels met die naam en hun doelpunten de gekozen persoon, ook als ze een andere hadden.
+De koppeling van doelpunten en de zoekactie op Wikipedia slaan zulke regels over.
+"Laat de import weer kiezen" haalt de keuze weg (`removeOpponentChoice`): de regels verliezen hun persoon, krijgen die van de regels hieronder terug, en de zoekactie vergeet dat ze de naam al zocht.
+Bij het samenvoegen van personen of clubs verhuist de keuze mee; hebben beide clubs er een voor de naam, dan wint die van de club die blijft.
+
 De regels staan in `linkOpponentPersons` in `packages/db/src/opponent-persons.ts`, in deze volgorde:
 
 1. de selectie van de club (#1542);
@@ -1604,9 +1612,8 @@ Ze willen ook één kandidaat in alle personen: past er een tweede, dan blijft d
 Een naam die één letter afwijkt van een persoon die de club niet kent, blijft dus staan: namen als "Kool" en "Knol" zijn twee mensen.
 Past de naam bij niemand of bij meer dan één persoon, dan blijft de regel leeg.
 Een regel die al een persoon heeft, verandert niet, en een regel van ons komt er niet in.
-Een naamgenoot houdt de redactie tegen met `opponentPersonExceptions` in `packages/db/src/persons.ts` (naam en club).
-Een foute koppeling herstel je zo: zet de naam en de club op die lijst en sla het verslag van die wedstrijd opnieuw op in het beheer.
-Alleen op de lijst zetten haalt een bestaande koppeling niet weg.
+Een foute koppeling of een naamgenoot herstelt de redactie met een keuze in het beheer (zie hierboven).
+Daarnaast houdt `opponentPersonExceptions` in `packages/db/src/persons.ts` (naam en club) nieuwe koppelingen van een naam tegen; een bestaande koppeling haalt die lijst niet weg.
 De stap staat in `src/link-opponent-persons.ts`, en het logboek zegt hoeveel regels via een doelpunt, via de naam, via dezelfde naam bij de club, via een naam zonder tussennaam, via het begin van een naam, via één letter verschil, niet (de naam past bij niemand) en niet (de naam past bij meer dan één persoon) een persoon kregen: `Opponents' players: N got a person through a goal, M through the name, …`.
 Elke koppeling via dezelfde naam bij de club, een naam zonder tussennaam, het begin van een naam of één letter verschil krijgt een eigen regel, met de naam in de opstelling, de naam van de persoon en de club, zodat een verkeerde koppeling te vinden is: `Opponents' players: 'Jan Pieter Jansen' of N.E.C. got the person 'Jan Jansen' through a name without a middle name.`
 `pnpm run import:match-reports` schrijft die regels ook.

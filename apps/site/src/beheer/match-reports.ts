@@ -652,12 +652,23 @@ export async function removeReport(
 }
 
 /**
- * A short text that says what a stored report holds, which the form carries to the save. A
- * save whose text differs from the stored report's text was opened before someone else saved,
- * and is refused (see `saveReport`). A match without a report has `leeg`.
+ * A short text that says what a stored report holds and which names of the opponent the form
+ * shows, which the form carries to the save. A save whose text differs from that of the stored
+ * report was opened before someone else saved, or before a player of the opponent got another
+ * person (#2356): saving the old name would rename the row. It is refused (see `saveReport`).
+ * A match without a report has `leeg`.
  */
 export function reportBasis(stored: StoredMatchReport | undefined): string {
-  return stored === undefined ? 'leeg' : createHash('sha256').update(storedSignature(stored)).digest('hex').slice(0, 24)
+  if (stored === undefined) {
+    return 'leeg'
+  }
+
+  const shown = stored.appearances.filter((appearance) => !appearance.ours).map((appearance) => appearance.name)
+
+  return createHash('sha256')
+    .update(storedSignature(stored) + JSON.stringify(shown))
+    .digest('hex')
+    .slice(0, 24)
 }
 
 /**

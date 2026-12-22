@@ -199,11 +199,12 @@ function MergePlan({
 }
 
 /** What moves from the person that goes to the person that stays, a line for each kind. */
-function movedLines({ appearances, editorsValues, goals, pages, rows }: PersonMergePlan) {
+function movedLines({ appearances, editorsValues, goals, opponentRows, pages, rows }: PersonMergePlan) {
   return [
     count(goals, 'doelpunt', 'doelpunten'),
     `${count(rows.length, 'spelersrij', 'spelersrijen')}${rows.length === 0 ? '' : `: ${rows.map((row) => `${row.name} in ${row.season}`).join(', ')}`}`,
     count(appearances, 'wedstrijdoptreden in onze verslagen', 'wedstrijdoptredens in onze verslagen'),
+    count(opponentRows, 'rij in een opstelling van een tegenstander', 'rijen in opstellingen van tegenstanders'),
     pages.length === 0
       ? '0 titels van Wikipedia-pagina’s'
       : `${count(pages.length, 'titel van een Wikipedia-pagina', 'titels van Wikipedia-pagina’s')}: ${pages.join(', ')}. De import vindt de persoon daarna ook onder ${pages.length === 1 ? 'die titel' : 'die titels'}.`,

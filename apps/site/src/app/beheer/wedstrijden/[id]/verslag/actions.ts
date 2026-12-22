@@ -182,7 +182,7 @@ export async function submitReport(
     return {
       errors: {
         verslag:
-          'Iemand anders heeft het verslag bewaard sinds jij het opende. Er is niets opgeslagen en je gegevens staan nog in het formulier. Open het verslag in een nieuw tabblad om te zien wat er veranderde, en pas het hier aan.',
+          'Sinds jij het verslag opende, heeft iemand het bewaard of kreeg een speler een andere persoon. Er is niets opgeslagen en je gegevens staan nog in het formulier. Open het verslag in een nieuw tabblad om te zien wat er veranderde, en pas het hier aan.',
       },
       values,
       version,

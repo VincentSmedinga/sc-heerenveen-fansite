@@ -7,7 +7,14 @@ import { reportFormationDerived, reportPlacesUnknown } from '@fansite/db/schema'
 import { Card, Heading, Link, Notice, Page, Strong, Tag, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
-import { finishPath, livePath, matchPath, pastePath, reportPreviewPath } from '#src/app/beheer/wedstrijden/paths'
+import {
+  finishPath,
+  livePath,
+  matchPath,
+  opponentsPath,
+  pastePath,
+  reportPreviewPath,
+} from '#src/app/beheer/wedstrijden/paths'
 import { rowAreas, rowStyle } from '#src/beheer/areas'
 import { findClubColour } from '#src/beheer/club-colour'
 import { compact } from '#src/beheer/density'
@@ -213,6 +220,17 @@ export default async function ReportPage({ params, searchParams }: Props) {
               </Link>
             </Card>
           )}
+          {report?.appearances.some((row) => !row.ours) === true ? (
+            <Card aria-labelledby="tegenstander-kop">
+              <Heading id="tegenstander-kop" level={2}>
+                Spelers van de tegenstander
+              </Heading>
+              <Text>Kies welke persoon een speler van {match.opponent} is. Bewaar eerst je wijzigingen.</Text>
+              <Link href={opponentsPath(match.id)} icon="arrow-right">
+                Spelers van de tegenstander
+              </Link>
+            </Card>
+          ) : null}
           <Card aria-labelledby="plakken-kop">
             <Heading id="plakken-kop" level={2}>
               Tekst plakken

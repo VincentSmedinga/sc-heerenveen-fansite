@@ -4,6 +4,7 @@ import { withClubs } from '@fansite/db/clubs'
 import { markedParts } from '@fansite/db/match-edits'
 import { selectReportGoals } from '@fansite/db/match-reports'
 import { readMatchReport } from '@fansite/db/match-reports'
+import { saveOpponentChoice } from '@fansite/db/opponent-choices'
 import {
   adminUsers,
   auditLog,
@@ -45,6 +46,7 @@ import {
   listReportsToCheck,
   readSquad,
   removeReport,
+  reportBasis,
   reportReason,
   saveReport,
   shirtNumberOn,
@@ -342,6 +344,37 @@ describe('a report after a name is changed (#1697)', () => {
     expect(Object.values(checkReportForm(third, contextOf(screen)).errors).join(' ')).toContain(
       'staat al in het verslag',
     )
+  })
+
+  it('keeps a chosen person through a save, and a choice leaves who saved the report alone (#2356)', async () => {
+    const { screen, theirs, values } = await renamed()
+    const [chosen] = await database.db.insert(persons).values({ name: 'Iemand Anders' }).$returningId()
+    const reportRow = async () => (await readMatchReport(database.db, matchId))?.report
+    const before = await reportRow()
+
+    await saveOpponentChoice(database.db, {
+      clubId: screen.match.clubId,
+      name: 'Sven Sibbing',
+      personId: chosen!.id,
+      userId: null,
+    })
+
+    expect(await reportRow()).toEqual(before)
+    expect(await lines()).toContainEqual(['Sven Sibbing', chosen!.id])
+
+    // The form that was open before the choice shows the name of before: it is refused.
+    expect(theirs).not.toBe(chosen!.id)
+    expect(await saveReport(database.db, userId, matchId, checked(values), t1, reportBasis(screen.report))).toEqual({
+      status: 'stale',
+    })
+
+    // A form opened after it shows the chosen person, and saving keeps the source and person.
+    const fresh = (await findReportScreen(database.db, matchId, t1))!
+    const now = valuesOfReport(fresh.report, fresh.goals, fresh.squad, fresh.match)
+
+    expect(now.zij.speler[0]?.naam).toBe('Iemand Anders')
+    expect(await savedAgain({ ...now, bron: 'een ander formulier' }, fresh)).toEqual({ status: 'saved' })
+    expect(await lines()).toContainEqual(['Sven Sibbing', chosen!.id])
   })
 
   it('keeps the names of the sources and the persons when something else changes', async () => {

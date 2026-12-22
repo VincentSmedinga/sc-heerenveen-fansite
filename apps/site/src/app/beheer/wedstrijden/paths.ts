@@ -69,6 +69,32 @@ export function matchPath(id: number, done?: string) {
   return done === undefined ? `${matchesPath}/${id}` : `${matchesPath}/${id}?gedaan=${done}`
 }
 
+/**
+ * The address of the screen with the opponent's players of a report (#2356): with `row` the
+ * chooser for that row of the line-up, with `search` the persons of a search. `done` is what
+ * the last action left to say. The fragment puts the focus on the result.
+ */
+export function opponentsPath(
+  id: number,
+  { done, row, search }: { done?: string | undefined; row?: number | undefined; search?: string | undefined } = {},
+) {
+  const query = new URLSearchParams()
+
+  if (row !== undefined) {
+    query.set('rij', String(row))
+  }
+  if (search !== undefined) {
+    query.set('zoek', search)
+  }
+  if (done !== undefined) {
+    query.set('gedaan', done)
+  }
+
+  const path = `${matchesPath}/${id}/verslag/tegenstander`
+
+  return query.size === 0 ? path : `${path}?${query}${done === undefined ? '' : '#resultaat'}`
+}
+
 /** The address of the screen that reads a pasted text into the report of a match. */
 export function pastePath(id: number) {
   return `${matchesPath}/${id}/verslag/plakken`
