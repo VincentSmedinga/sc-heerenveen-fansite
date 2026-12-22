@@ -168,6 +168,8 @@ Dat leest `DATABASE_URL` en `BACKUP_FOLDER` uit de `.env` in de root, en vraagt 
 Een dump gaat altijd in een lege database.
 De opdracht `restore` weigert een database met tabellen, voordat hij iets schrijft.
 Zo komt er nooit een dump bovenop gegevens die er al staan.
+De back-up die de workflow _Clear the input of Fans_ voor een echte run maakt, is de weg terug als de verwijdering te veel deed (zie _De invoer van Fans verwijderen_ in [Acceptatieomgeving](acceptatieomgeving.md)).
+Je zet hem terug zoals hieronder staat.
 
 Zet een dump terug in dezelfde database, dus nadat een migratie of een actie de gegevens verknalde:
 

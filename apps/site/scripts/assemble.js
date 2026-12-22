@@ -168,3 +168,10 @@ await bundleCommand(
   path.resolve(import.meta.dirname, '../../../packages/db/src/backup-command.ts'),
   path.join(target, 'packages/db/backup.mjs'),
 )
+// The command that removes what fans filled in on acceptance (issue 2349), which the workflow
+// `clear-fans.yml` runs over SSH. Without a flag it only counts. It refuses unless SITE_ENV is
+// `acceptance`, and needs DATABASE_URL and SITE_ENV from the same file as the importer.
+await bundleCommand(
+  path.resolve(import.meta.dirname, '../../../packages/db/src/clear-fans-command.ts'),
+  path.join(target, 'packages/db/clear-fans.mjs'),
+)

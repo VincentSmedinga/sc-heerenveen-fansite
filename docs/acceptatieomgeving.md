@@ -386,6 +386,38 @@ De regel noemt alleen aantallen en codes, nooit een adres, een naam of een kop.
 
 Een mail die aankomt, controleer je zo: open de link naar alle regels, log in en kijk of je op de pagina van die mail uitkomt.
 
+## De invoer van Fans verwijderen
+
+Op acceptatie vullen testaccounts voorspellingen, cijfers, teams, antwoorden en verhalen in.
+Voordat Fans openbaar wordt genoemd, moet die invoer weg.
+De workflow [`clear-fans.yml`](../.github/workflows/clear-fans.yml) doet dat, met de opdracht `packages/db/clear-fans.mjs` op de host (#2349).
+Gebruik hem alleen op acceptatie, en alleen als er echt testinvoer weg moet.
+
+De opdracht verwijdert:
+
+- de tabellen `predictions`, `fantasy_picks`, `fantasy_player_lines`, `player_ratings`, `coach_ratings`, `quiz_entries`, `supporter_stories` en `supporter_reminders`;
+- uit `match_player_ratings` en `match_coach_ratings` alleen de rijen met bron `fans`;
+- bij de quizzen van de redactie (bron `redactie`) de deelnemers en het gemiddelde, zodat de quiz weer niet vergrendeld is;
+- uit `audit_log` alleen de regels met de acties `story.approve`, `story.reject`, `story.remove`, `supporter.rename`, `supporter.block`, `supporter.unblock` en `supporter.forget-address`.
+
+Dit blijft staan: de accounts van fans met hun instellingen en blokkades, hun sessies en inloglinks, de accounts van de redactie, alle quizzen en vragen, de rijen met bron `oude-fansite` en alles wat is geïmporteerd.
+
+1. Open in GitHub _Actions → Clear the input of Fans_ en kies _Run workflow_, met de branch `main`.
+   Laat `remove` op `nee` staan: dat is de proefrun.
+   De opdracht telt per tabel hoeveel rijen er zouden gaan, schrijft dat in de samenvatting van de run, en wijzigt niets.
+2. Laat de aantallen aan de projecteigenaar zien.
+3. Start de workflow opnieuw met `remove` op `ja`, alleen na zijn woord.
+   De workflow maakt eerst een back-up op de host (zie [Back-ups](back-ups.md)) en draait pas daarna de opdracht met `--remove`.
+   Die verwijdert alles in één transactie: gaat er iets mis, dan blijft alles zoals het was.
+   De samenvatting noemt het bestand van de back-up en de aantallen die verdwenen.
+4. Draai de proefrun nog een keer: daar moet overal 0 staan.
+
+De opdracht weigert, in beide vormen, tenzij `SITE_ENV` in `~/fansite-acceptatie.env` `acceptance` is, en doet dat voordat ze de database opent.
+De workflow werkt alleen met de omgeving `acceptatie`, en op productie weigert de opdracht ook als iemand haar daar start.
+De opdracht schrijft alleen aantallen, nooit een schermnaam of een adres.
+Een fan die de herinnering aan heeft, kan na het verwijderen één keer een mail krijgen voor een wedstrijd waarvoor er al een kwam.
+De workflow staat in dezelfde `concurrency`-groep als de deploy, dus ze lopen nooit tegelijk.
+
 ## Eenmalig instellen
 
 De eigenaar doet dit zelf, in DirectAdmin en in GitHub.
