@@ -14,7 +14,7 @@ import {
   supporters,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { listAdminMatches } from './beheer/match-entries'
@@ -135,7 +135,11 @@ async function addSeason(season: string, count: number): Promise<Season> {
     })),
   )
 
-  const [first] = await database.db.select().from(matchAppearances).where(eq(matchAppearances.matchId, oddId))
+  // The card is for Noppert, who is in the four, so the points of this match differ.
+  const [first] = await database.db
+    .select()
+    .from(matchAppearances)
+    .where(and(eq(matchAppearances.matchId, oddId), eq(matchAppearances.place, 1)))
 
   await database.db
     .insert(matchCards)
