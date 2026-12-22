@@ -181,7 +181,7 @@ describe('the import of the statistics of TheStatsAPI (#2344)', () => {
     await writeFiles([homeMatch, awayMatch], { mt_one: statsFile(), mt_two: statsFile() })
 
     expect(await run()).toBe(0)
-    expect(lines.at(-1)).toBe('Match statistics: 2 files read, 2 written, 0 unchanged, 0 skipped.')
+    expect(lines.at(-1)).toBe('Match statistics: 2 files read, 2 written, 0 unchanged, 0 skipped, 0 not in the files.')
     expect(await rowOf(homeId)).toEqual({
       bigChancesAgainst: 1,
       bigChancesFor: 3,
@@ -287,8 +287,43 @@ describe('the import of the statistics of TheStatsAPI (#2344)', () => {
       'skipped 2025-09-20 Testdorp FC: a number is not valid (fouls)',
     ])
     expect(lines.at(-1)).toBe(
-      'Match statistics: 6 files read, 0 written, 0 unchanged, 7 skipped (1 not in the database, 2 with another result, 1 without a file, 3 with an invalid number).',
+      'Match statistics: 6 files read, 0 written, 0 unchanged, 7 skipped (1 not in the database, 2 with another result, 1 without a file, 3 with an invalid number), 0 not in the files.',
     )
+  })
+
+  it('names a played match of ours that the files lack, and counts it (#2357)', async () => {
+    await playedMatch({ day: '2025-08-16', goalsAgainst: 0, goalsFor: 2, home: false, round: 'Speelronde 2' })
+    await playedMatch({ day: '2025-08-23', goalsFor: 3, round: 'Speelronde 3' })
+    await playedMatch({ day: '2025-09-06', round: 'Speelronde 5' })
+    await playedMatch({ day: '2025-08-30', round: 'Speelronde 4' })
+    await playedMatch({ day: '2099-05-10', round: 'Speelronde 34' })
+    await database.pool.query(
+      "UPDATE matches SET status = 'scheduled', goals_for = NULL, goals_against = NULL WHERE match_date = '2099-05-10'",
+    )
+    await writeFiles(
+      [
+        homeMatch,
+        awayMatch,
+        { date: '2025-08-23T18:00:00.000Z', home: true, id: 'mt_other', score: { away: 0, home: 1 } },
+      ],
+      { mt_one: statsFile(), mt_two: statsFile() },
+    )
+
+    expect(await run()).toBe(0)
+    expect(lines.filter((line) => line.startsWith('no match'))).toEqual([
+      'no match in the files: 2025-08-30 Testdorp FC',
+      'no match in the files: 2025-09-06 Testdorp FC',
+    ])
+    expect(lines).toContain('skipped 2025-08-23 Testdorp FC: the result differs from ours')
+    expect(lines.at(-1)).toContain(', 2 not in the files.')
+
+    const real = [...lines]
+
+    await database.pool.query('DELETE FROM match_statistics')
+    lines = []
+    await run({ dryRun: true })
+    expect(lines.slice(0, -1)).toEqual(real.slice(0, -1))
+    expect(lines.at(-1)).toBe(`Dry run, nothing is written. ${real.at(-1)}`)
   })
 
   it('skips a file that has no number at all', async () => {
@@ -310,13 +345,13 @@ describe('the import of the statistics of TheStatsAPI (#2344)', () => {
     lines = []
     expect(await run()).toBe(0)
     expect(await all()).toEqual(before)
-    expect(lines.at(-1)).toBe('Match statistics: 1 files read, 0 written, 1 unchanged, 0 skipped.')
+    expect(lines.at(-1)).toBe('Match statistics: 1 files read, 0 written, 1 unchanged, 0 skipped, 0 not in the files.')
 
     await writeFiles([homeMatch], { mt_one: statsFile({ shots: { away: 8, home: 20 } }) })
     lines = []
     await run()
     expect(await rowOf(id)).toMatchObject({ shotsAgainst: 8, shotsFor: 20, source: 'TheStatsAPI' })
-    expect(lines.at(-1)).toBe('Match statistics: 1 files read, 1 written, 0 unchanged, 0 skipped.')
+    expect(lines.at(-1)).toBe('Match statistics: 1 files read, 1 written, 0 unchanged, 0 skipped, 0 not in the files.')
   })
 
   it('leaves a row of another source as it is, and says so', async () => {

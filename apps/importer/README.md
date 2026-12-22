@@ -3191,7 +3191,11 @@ Past een bestand niet bij het schema, of staat er geen enkele lijst in de map, d
 
 De opdracht neemt de lock van de import en draait in één transactie.
 Met `--dry-run` draait ze die transactie terug.
-De laatste regel telt: `Match reports: 3 linked, 2 written, 0 unchanged, 1 skipped, 2 klaar, 0 bezig.`
+Een gespeelde wedstrijd van ons in een seizoen met een lijst in de map die de lijst niet heeft, krijgt na de lus één regel, op datum: `no match in the files: 2025-08-30 Testdorp FC` (#2357).
+Ook met `--dry-run`.
+Een wedstrijd die nog niet is gespeeld telt niet mee, een wedstrijd met een verslag van de redactie wel, en een wedstrijd die de lijst met een andere uitslag heeft, staat al als `skipped` en krijgt deze regel niet.
+De opdracht doet niets met zulke wedstrijden: de regel meldt alleen.
+De laatste regel telt ze: `Match reports: 3 linked, 2 written, 0 unchanged, 1 skipped, 2 klaar, 0 bezig, 9 not in the files.`
 
 ### De volgorde van onze basisspelers
 
@@ -3242,7 +3246,8 @@ De beslissingen staan in [`docs/beslissingen/importer.md`](../../docs/beslissing
   Een rij van de oude Fansite blijft staan, en de import van de oude Fansite laat een rij van TheStatsAPI ook staan.
 - Past een `-stats`-bestand niet bij het schema (het is geen JSON, of een getal staat waar een object hoort), dan noemt de fout het bestand en schrijft de opdracht niets, zoals bij de verslagen.
   Een getal dat zelf niet klopt, laat alleen die wedstrijd over.
-- De laatste regel van het logboek telt de gelezen bestanden en de geschreven, ongewijzigde en overgeslagen wedstrijden, de laatste met hun redenen.
+- Ze meldt ook de wedstrijden van ons die de bestanden missen, op dezelfde manier als de opdracht van de verslagen (`describeMissingMatches`): na de lus één regel `no match in the files: <datum> <tegenstander>` voor elke gespeelde wedstrijd in een seizoen met een lijst in de map die de lijst niet heeft, ook met `--dry-run` (#2357).
+- De laatste regel van het logboek telt de gelezen bestanden en de geschreven, ongewijzigde en overgeslagen wedstrijden, de laatste met hun redenen, en sluit af met het aantal wedstrijden dat de bestanden missen: `Match statistics: 2 files read, 2 written, 0 unchanged, 0 skipped, 9 not in the files.`
   Met `--dry-run` staat er hetzelfde, zonder dat ze iets schrijft.
   Ze draait in één transactie met het slot van de import.
 

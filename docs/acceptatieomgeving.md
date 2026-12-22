@@ -618,8 +618,9 @@ Voor 2025/26 voeg je ze eerst in het beheer toe, want daar stopt de opdracht op 
    /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/apps/importer/import.mjs --match-reports --dry-run
    ```
 
-   Lees de regels met `skipped`, `created` en `bezig`.
-   De laatste regel telt de gekoppelde, geschreven, overgeslagen, `klaar` en `bezig` wedstrijden.
+   Lees de regels met `skipped`, `created`, `bezig` en `no match in the files`.
+   De laatste regel telt de gekoppelde, geschreven, overgeslagen, `klaar` en `bezig` wedstrijden, en de gespeelde wedstrijden van ons die de bestanden missen (`not in the files`).
+   Zo'n wedstrijd krijgt geen verslag van deze opdracht en staat met datum en tegenstander in het logboek.
    Voor 2020/21 tot en met 2024/25 verwacht je 182 gekoppelde wedstrijden, ook de twee bekerwedstrijden met een verlenging (tegen HSV Hoek en Quick Boys).
    Drie bekerwedstrijden slaat de opdracht over omdat de bestanden geen basiself hebben (TOP Oss, Amsterdamsche FC en HSV Hoek), dus 179 wedstrijden krijgen een verslag, 175 daarvan `klaar`.
    Vier daarvan blijven `bezig`, met de reden erbij: FC Emmen en Almere City (een ander doelpunt dan Wikipedia), VV IJsselmeervogels (een doelpuntenmaker die niet in de opstelling van de bestanden staat) en Fortuna Sittard (een wissel waarvan de bestanden elkaar tegenspreken).
@@ -651,8 +652,8 @@ Er is geen workflow en geen aanroep van de API.
    /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/apps/importer/import.mjs --match-statistics --dry-run
    ```
 
-   Lees de regels met `skipped`.
-   De laatste regel telt de gelezen bestanden en de geschreven, ongewijzigde en overgeslagen wedstrijden, met de redenen.
+   Lees de regels met `skipped` en `no match in the files`.
+   De laatste regel telt de gelezen bestanden en de geschreven, ongewijzigde en overgeslagen wedstrijden, met de redenen, en de gespeelde wedstrijden van ons die de bestanden missen (`not in the files`).
    Verwacht 236 gelezen bestanden en alle gekoppelde wedstrijden geschreven.
    Drie bekerwedstrijden hebben geen bestand (TOP Oss, Amsterdamsche FC en HSV Hoek), en een wedstrijd die niet in onze database staat of een andere uitslag heeft, slaat de opdracht over.
 

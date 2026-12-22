@@ -107,6 +107,8 @@ export type MatchReportsCounts = {
   bezig: number
   klaar: number
   linked: number
+  /** Matches of ours that the files lack (#2357). */
+  missing: number
   skipped: number
   unchanged: number
   written: number
@@ -141,6 +143,30 @@ type Transaction = ReportStore
 /** Thrown to roll back the transaction of a dry run; it is no fault. */
 class DryRunDone extends Error {}
 
+/**
+ * The matches of ours that were played in the seasons of the lists and that the lists lack
+ * (#2357), on date, as the lines `no match in the files: <date> <opponent>`. A match that the
+ * lists have with another result counts as found: it has its own line already.
+ */
+export function describeMissingMatches(
+  rows: readonly MatchRow[],
+  list: readonly StatsApiListMatch[],
+  stopped: Readonly<Record<string, string>>,
+): string[] {
+  const listed = new Set(
+    list.flatMap((match) => {
+      const { found } = findRow(rows, match, stopped)
+
+      return found === undefined ? [] : [found.id]
+    }),
+  )
+
+  return rows
+    .filter((row) => row.status === 'played' && !listed.has(row.id))
+    .toSorted((a, b) => a.matchDate.localeCompare(b.matchDate) || a.id - b.id)
+    .map((row) => `no match in the files: ${row.matchDate} ${row.opponent}`)
+}
+
 /** A match of the lists with its row, when it fits one. */
 export function findRow(
   allRows: readonly MatchRow[],
@@ -161,6 +187,7 @@ export function findRow(
 
   return {
     day,
+    found: row,
     label: `${day} ${opponent}`,
     row: row !== undefined && row.goalsFor === goalsFor && row.goalsAgainst === goalsAgainst ? row : undefined,
     scoreDiffers: row !== undefined && (row.goalsFor !== goalsFor || row.goalsAgainst !== goalsAgainst),
@@ -169,9 +196,9 @@ export function findRow(
 
 /** The line for the log at the end of a run. */
 export function formatMatchReportsCounts(counts: MatchReportsCounts): string {
-  const { bezig, klaar, linked, skipped, unchanged, written } = counts
+  const { bezig, klaar, linked, missing, skipped, unchanged, written } = counts
 
-  return `Match reports: ${linked} linked, ${written} written, ${unchanged} unchanged, ${skipped} skipped, ${klaar} klaar, ${bezig} bezig.`
+  return `Match reports: ${linked} linked, ${written} written, ${unchanged} unchanged, ${skipped} skipped, ${klaar} klaar, ${bezig} bezig, ${missing} not in the files.`
 }
 
 /**
@@ -280,7 +307,7 @@ async function importMatchReports(
   fixedPlaces: FixedPlaces,
 ): Promise<string[]> {
   const lines: string[] = []
-  const counts: MatchReportsCounts = { bezig: 0, klaar: 0, linked: 0, skipped: 0, unchanged: 0, written: 0 }
+  const counts: MatchReportsCounts = { bezig: 0, klaar: 0, linked: 0, missing: 0, skipped: 0, unchanged: 0, written: 0 }
   const seasons = [...new Set(list.map((match) => match.season))]
   const rows = await db.select().from(matches).where(inArray(matches.season, seasons))
   const squads = new Map<string, SeasonSquad>()
@@ -442,7 +469,10 @@ async function importMatchReports(
     lines.push(...describeMiddleNameLinks(stored.middleLinks), ...describeFuzzyNameLinks(stored.fuzzyLinks))
   }
 
-  lines.push(formatMatchReportsCounts(counts))
+  const missing = describeMissingMatches(rows, list, stoppedMatches)
+
+  counts.missing = missing.length
+  lines.push(...missing, formatMatchReportsCounts(counts))
 
   return lines
 }

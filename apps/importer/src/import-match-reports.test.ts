@@ -245,7 +245,9 @@ describe('the import of the match reports of TheStatsAPI (#2174)', () => {
     await writeFiles(filesOf())
 
     expect(await run()).toBe(0)
-    expect(lines.at(-1)).toBe('Match reports: 1 linked, 1 written, 0 unchanged, 0 skipped, 1 klaar, 0 bezig.')
+    expect(lines.at(-1)).toBe(
+      'Match reports: 1 linked, 1 written, 0 unchanged, 0 skipped, 1 klaar, 0 bezig, 0 not in the files.',
+    )
     expect(await reportOf(matchId)).toMatchObject({
       formationOpponent: '4-3-3',
       formationOurs: '4-3-3',
@@ -400,8 +402,58 @@ describe('the import of the match reports of TheStatsAPI (#2174)', () => {
       'skipped 2025-08-09 Testdorp FC: the result differs from ours',
       'skipped 2025-08-16 Testdorp FC: it is not in the database',
       'skipped 2025-08-23 Testdorp FC: it does not have all three files',
-      'Match reports: 0 linked, 0 written, 0 unchanged, 3 skipped, 0 klaar, 0 bezig.',
+      'Match reports: 0 linked, 0 written, 0 unchanged, 3 skipped, 0 klaar, 0 bezig, 0 not in the files.',
     ])
+  })
+
+  it('names a played match of ours that the files lack, on date, and counts it (#2357)', async () => {
+    await addSquad()
+    // One found, one with another result, three missing (one with a report) and one not played.
+    await playedMatch()
+    await playedMatch([], { day: '2025-08-16', goalsFor: 3, round: 'Speelronde 2' })
+    await playedMatch([], { day: '2025-09-20', round: 'Speelronde 6' })
+    await playedMatch([], { day: '2025-08-30', round: 'Speelronde 4' })
+    const withReport = await playedMatch([], { day: '2025-09-06', round: 'Speelronde 5' })
+    const [future] = await withClubs(database.db, [
+      {
+        competition: 'Eredivisie',
+        home: true,
+        kickoffAt: new Date('2099-05-10T18:00:00Z'),
+        matchDate: '2099-05-10',
+        opponent: 'Testdorp FC',
+        round: 'Speelronde 34',
+        season,
+        status: 'scheduled',
+      },
+    ])
+
+    await database.db.insert(matches).values(future!)
+    await database.db.insert(matchReports).values({ matchId: withReport, source: null, status: 'klaar' })
+    await writeFiles(
+      filesOf(),
+      filesOf({ date: '2025-08-16T18:00:00.000Z', id: 'mt_two', score: { away: 0, home: 0 } }),
+    )
+
+    expect(await run()).toBe(0)
+
+    const wanted = [
+      'no match in the files: 2025-08-30 Testdorp FC',
+      'no match in the files: 2025-09-06 Testdorp FC',
+      'no match in the files: 2025-09-20 Testdorp FC',
+    ]
+
+    expect(lines.filter((line) => line.startsWith('no match'))).toEqual(wanted)
+    expect(lines).toContain('skipped 2025-08-16 Testdorp FC: the result differs from ours')
+    expect(lines.at(-1)).toContain('3 not in the files.')
+
+    // A dry run on the database as it was gives the same lines.
+    const real = [...lines]
+
+    await database.pool.query('DELETE FROM match_reports')
+    lines = []
+    await run({ dryRun: true })
+    expect(lines.slice(0, -1)).toEqual(real.slice(0, -1))
+    expect(lines.at(-1)).toBe(`Dry run, nothing is written. ${real.at(-1)}`)
   })
 
   it('takes the day a stopped match began', async () => {
@@ -550,7 +602,9 @@ describe('the import of the match reports of TheStatsAPI (#2174)', () => {
       await writeFiles(earlyFiles({ score: { after_extra_time: { away: 0, home: 1 }, away: 0, home: 0 } }))
 
       expect(await run()).toBe(0)
-      expect(lines.at(-1)).toBe('Match reports: 1 linked, 1 written, 0 unchanged, 0 skipped, 1 klaar, 0 bezig.')
+      expect(lines.at(-1)).toBe(
+        'Match reports: 1 linked, 1 written, 0 unchanged, 0 skipped, 1 klaar, 0 bezig, 0 not in the files.',
+      )
       expect((await reportOf(matchId))?.status).toBe('klaar')
     })
 
