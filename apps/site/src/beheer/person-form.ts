@@ -35,6 +35,7 @@ import {
 } from './person-checks'
 import {
   type PersonErrors,
+  type PersonFieldName,
   personFieldNames,
   type PersonPart,
   type PersonValues,
@@ -188,7 +189,12 @@ export function readPersonValues(formData: FormData): PersonValues {
     }
   }
 
-  return { ...(Object.fromEntries(personFieldNames.map((name) => [name, text(name)])) as PersonValues), rugnummers }
+  const fields = Object.fromEntries(personFieldNames.map((name) => [name, text(name)])) as Record<
+    PersonFieldName,
+    string
+  >
+
+  return { ...fields, rugnummers }
 }
 
 /**
