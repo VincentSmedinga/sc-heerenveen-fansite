@@ -25,8 +25,8 @@ export type Database = ReturnType<typeof connect>['db']
  * - a query that waits longer than `acquireTimeoutMs` for a free connection fails, which the
  *   driver can't do by itself;
  * - a new connection that takes longer than `connectTimeoutMs` fails;
- * - a free connection that does nothing for `idleTimeoutMs` is closed, and all but one free
- *   connection go within a second, so an app without work holds none.
+ * - a free connection that does nothing for `idleTimeoutMs` is closed, so an app without work
+ *   holds none; when every connection is free, one of them goes within a second.
  */
 export function connect(url: string, settings?: PoolSettings) {
   const pool = createPool({

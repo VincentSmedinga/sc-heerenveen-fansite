@@ -719,7 +719,12 @@ describe('countVisit', () => {
     finish()
     await waitUntil.mock.calls[1]?.[0]
     await vi.advanceTimersByTimeAsync(60_000)
-    error.mockClear()
+
+    // The two that found the counter busy are told apart from those without a connection.
+    expect(error).toHaveBeenCalledOnce()
+    expect(String(error.mock.calls[0]?.[0])).toBe(
+      'Skipped 2 visits in the last minute: 0 with no database connection free, 2 while another visit was being counted.',
+    )
   })
 
   it('skips a visit when no connection is free, without asking the counter for anything', async () => {
@@ -760,7 +765,7 @@ describe('countVisit', () => {
 
     expect(error).toHaveBeenCalledOnce()
     expect(String(error.mock.calls[0]?.[0])).toBe(
-      'Skipped 7 visits in the last minute: no database connection was free for the counter.',
+      'Skipped 7 visits in the last minute: 7 with no database connection free, 0 while another visit was being counted.',
     )
     expect(String(error.mock.calls[0]?.[0])).not.toContain(address)
 
@@ -769,7 +774,7 @@ describe('countVisit', () => {
     await vi.advanceTimersByTimeAsync(60_000)
 
     expect(error).toHaveBeenCalledTimes(2)
-    expect(String(error.mock.calls[1]?.[0])).toContain('Skipped 1 visits')
+    expect(String(error.mock.calls[1]?.[0])).toContain('Skipped 1 visits in the last minute: 1 with no database')
   })
 })
 

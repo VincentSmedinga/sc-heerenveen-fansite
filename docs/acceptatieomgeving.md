@@ -103,7 +103,7 @@ De importer leest ze uit hetzelfde bestand als `DATABASE_URL` (`~/fansite-accept
 Zet je niets, dan gelden de standaardwaarden.
 
 Een verbinding die niets doet, sluit.
-Alle vrije verbindingen op één na gaan binnen een seconde dicht, en de laatste sluit na de tijd van `DATABASE_IDLE_TIMEOUT_MS`.
+Zijn alle verbindingen vrij, dan sluit er binnen een seconde één, en elke vrije verbinding sluit na de tijd van `DATABASE_IDLE_TIMEOUT_MS`.
 De host stopt de app toch na 300 seconden zonder verzoek, en een app die stil staat houdt dan geen verbinding meer vast.
 
 **De rekensom met een limiet van 20.**
@@ -132,7 +132,9 @@ Op een limiet van 20 mag het aantal verbindingen nooit boven de 20 komen.
 
 Wat de bezoeker ziet als er toch geen verbinding vrij is: de foutpagina "Er ging iets mis", met de status die Next.js geeft (200), en een antwoord dat een cache niet bewaart (`Cache-Control: no-store`).
 De teller van bezoeken telt dan niets: hij telt één bezoek tegelijk, slaat een bezoek over zonder vrije verbinding en laat de pagina nooit wachten.
-Het logboek van de app krijgt hoogstens één regel per minuut, `Skipped <aantal> visits in the last minute: no database connection was free for the counter.`
+Het logboek van de app krijgt hoogstens één regel per minuut, `Skipped <totaal> visits in the last minute: <a> with no database connection free, <b> while another visit was being counted.`
+Telt `<a>` op, dan is er een tekort aan verbindingen; `<b>` alleen laat zien dat de teller bezet was.
+De teller vraagt vóór een bezoek of er een verbinding vrij is, en doet daarna zijn queries één voor één: er wacht dus nooit meer dan één query van de teller in de wachtrij.
 
 ## Het schema en de bronnen
 

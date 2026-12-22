@@ -1923,7 +1923,7 @@
   Daarom heeft de site standaard 2 verbindingen per appproces, een opdracht van de importer 3 en de migratie bij het starten 2.
   Elke instelling is een omgevingsvariabele, gelezen met `parseEnv`, met de standaardwaarden in `.env.example`: de grootte, de wachtrij, de tijd om te verbinden, de tijd om op een vrije verbinding te wachten en de tijd tot een stille verbinding sluit.
   `connect` krijgt ze als opties; zonder opties houdt het de standaardwaarden van de driver, voor tests en losse scripts.
-  Een stille verbinding sluit na 30 seconden, en alle vrije verbindingen op één na binnen een seconde.
+  Een stille verbinding sluit na 30 seconden, en als alle verbindingen vrij zijn, sluit er binnen een seconde één.
 - **Waarom:** de standaard van de driver (10 per proces, een wachtrij zonder grens, geen verbinding die sluit) is bij twee appprocessen al te veel voor 20, en dan wachten pagina's tot de voorkant van de host ze afbreekt.
   Met 2 en 3 past het bij 6 appprocessen: 12 + 3 + 3 + 2 = 20.
 - **Alternatieven:** de standaard van 10 houden (breekt bij twee processen); een vaste kleine waarde in de code (dan is een andere limiet op productie een nieuwe release).
@@ -1950,10 +1950,13 @@
 - **Besluit:** de teller telt hoogstens één bezoek tegelijk en slaat een bezoek over als er geen vrije verbinding is of als er al iemand wacht.
   Dat geldt ook voor de overgeslagen verzoeken (een bot).
   Een bezoek dat is overgeslagen, komt niet terug, en de proxy geeft de pagina nooit uit handen voor de database.
-  Het logboek van de app krijgt hoogstens één regel per minuut met het aantal bezoeken dat zo is overgeslagen.
+  Het logboek van de app krijgt hoogstens één regel per minuut met het aantal bezoeken dat zo is overgeslagen, apart voor 'geen verbinding vrij' en 'de teller was bezig'.
 - **Waarom:** een telling is toch bij benadering, en een crawler pakt anders de verbindingen van echte pagina's.
 - **Alternatieven:** het bezoek in het geheugen bewaren en later schrijven (meer code en geheugen voor een telling die toch bij benadering is).
-- **Keuze bij het bouwen:** de teller vraagt de pool naar een vrije verbinding via de lijsten van de driver zelf (`hasFreeConnection`), want de driver heeft daar geen openbare vraag voor.
+- **Keuze bij het bouwen:** de teller vraagt vóór een bezoek of er een verbinding vrij is, en doet daarna de queries van dat bezoek (drie tot zeven) één voor één, elk op een verbinding uit de pool.
+  Er wacht dus nooit meer dan één query van de teller in de wachtrij, maar een bezoek houdt geen verbinding vast tussen zijn queries.
+  Eén verbinding voor het hele bezoek zou de teller aan een verbinding binden tot de tijd om te wachten voorbij is.
+  De teller vraagt de pool naar een vrije verbinding via de lijsten van de driver zelf (`hasFreeConnection`), want de driver heeft daar geen openbare vraag voor.
   Verandert de driver die lijsten, dan antwoordt de functie "vrij" en blijft het tellen werken.
 
 ## De ruststand uit de doelpunten wordt bewaard
