@@ -10,7 +10,7 @@ import { decideStory, listFanStories, storyVersion } from '#src/beheer/fan-stori
 
 import { deletePlayerStoryAction, savePlayerStoryAction } from '../app/fans/fan-e-tribune/spelers/[speler]/actions'
 import { deleteStoryAction, saveStoryAction } from '../app/fans/fan-e-tribune/wedstrijden/[seizoen]/[wedstrijd]/actions'
-import { loadPlayerPage } from '../player-page'
+import { readPlayerPage } from '../player-page'
 import { getPublicReport } from '../report-data'
 import { readStories } from '../stories-read'
 import { listLatestStories, listStories } from './stories'
@@ -32,7 +32,7 @@ vi.mock('../report-data', async (importOriginal) => ({
   getPublicReport: vi.fn(),
   getUnknownResultMatch: vi.fn(),
 }))
-vi.mock('../player-page', () => ({ loadPlayerPage: vi.fn() }))
+vi.mock('../player-page', () => ({ readPlayerPage: vi.fn() }))
 vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('NEXT_NOT_FOUND')
@@ -259,7 +259,7 @@ describe('the road of a story of a fan', () => {
     const data = new FormData()
 
     data.set('verhaal', 'Een held.')
-    vi.mocked(loadPlayerPage)
+    vi.mocked(readPlayerPage)
       .mockReset()
       .mockResolvedValue({ kind: 'found', page: { personId, slug: 'jan-de-vries' } } as never)
 
