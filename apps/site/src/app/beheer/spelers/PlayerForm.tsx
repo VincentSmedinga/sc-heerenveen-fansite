@@ -60,6 +60,7 @@ export function PlayerForm({
   nameHint,
   people,
   personHref,
+  shirtNumbersHref,
   submitLabel,
   withoutPerson = false,
 }: {
@@ -74,6 +75,8 @@ export function PlayerForm({
   people?: readonly { id: number; label: string; suggestion?: { number: number; season: string } }[]
   /** The form of the person of the player, for a player who has one (issue 1164). */
   personHref?: string | undefined
+  /** The numbers of all seasons on the form of the person (#2401); none without a person. */
+  shirtNumbersHref?: string | undefined
   submitLabel: string
   /** The player has no person yet, so there is nobody to give a line or a country. */
   withoutPerson?: boolean
@@ -210,6 +213,11 @@ export function PlayerForm({
         >
           <Input {...field('rugnummer')} autoComplete="off" inputMode="numeric" width="narrow" />
         </Field>
+        {shirtNumbersHref === undefined ? null : (
+          <Text>
+            <Link href={shirtNumbersHref}>Rugnummers van alle seizoenen</Link>
+          </Text>
+        )}
         {lineUps === undefined ? null : (
           <RadioGroup
             error={errors.rugnummerwissel}

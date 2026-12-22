@@ -34,6 +34,11 @@ export async function forgettingPlayerPages<T>(write: () => PromiseLike<T>): Pro
   }
 }
 
+/** Lets another kept reading that a write of Beheer changes be forgotten with the rest. */
+export function forgetWithPlayerPages(forget: () => void) {
+  forgetters.add(forget)
+}
+
 /** A reading per player, kept for `playerCacheMilliseconds`, at most `playerCacheLimit`. */
 export function playerCache<T>(load: (key: string) => Promise<T>, keep?: (result: T) => boolean) {
   const get = cacheForKey(playerCacheMilliseconds, load, {
