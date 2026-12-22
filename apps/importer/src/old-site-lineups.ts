@@ -172,7 +172,10 @@ export async function importOldSiteLineups(
 export function judgeStoredOldSiteMatch(
   match: OldSiteMatch,
   season: string,
-  stored: Pick<Match, 'extraTime' | 'goalsAgainst' | 'goalsFor' | 'penaltiesAgainst' | 'penaltiesFor' | 'status'>,
+  stored: Pick<
+    Match,
+    'extraTime' | 'goalsAgainst' | 'goalsFor' | 'home' | 'penaltiesAgainst' | 'penaltiesFor' | 'status'
+  >,
   storedGoals: readonly OldSiteStoredGoal[],
   byCode: ReadonlyMap<string, OldSitePlayer>,
   playerIds: ReadonlyMap<string, number>,
@@ -204,6 +207,7 @@ export function judgeStoredOldSiteMatch(
       extraTime: stored.extraTime,
       goalsAgainst: stored.goalsAgainst,
       goalsFor: stored.goalsFor,
+      home: stored.home,
       penaltiesAgainst: stored.penaltiesAgainst,
       penaltiesFor: stored.penaltiesFor,
       status: stored.status,

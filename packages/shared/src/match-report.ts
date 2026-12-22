@@ -1,3 +1,4 @@
+import { homeFirst } from '@fansite/design-system/score'
 /*
  * The rules of a match report, in one place. The admin that fills a report in, the paste of a
  * report and the page of the match all use these functions, and none of them needs a database.
@@ -83,6 +84,8 @@ export type ReportMatch = {
   extraTime: boolean
   goalsAgainst: null | number
   goalsFor: null | number
+  /** Whether sc Heerenveen is the home club: a score names the home club first. */
+  home: boolean
   penaltiesAgainst: null | number
   penaltiesFor: null | number
   status: string
@@ -623,9 +626,12 @@ export function checkMatchReport(report: MatchReport, match: ReportMatch): Repor
     const theirs = report.goals.length - ours
 
     if (ours !== match.goalsFor || theirs !== match.goalsAgainst) {
+      const goalsGive = homeFirst(match.home, ours, theirs).join('–')
+      const result = homeFirst(match.home, match.goalsFor, match.goalsAgainst).join('–')
+
       issues.push({
         code: 'goals-differ-from-score',
-        message: `De doelpunten geven ${ours}–${theirs} en de uitslag is ${match.goalsFor}–${match.goalsAgainst}. Pas de doelpunten of de uitslag aan.`,
+        message: `De doelpunten geven ${goalsGive} en de uitslag is ${result}. Pas de doelpunten of de uitslag aan.`,
         place: { part: 'goals' },
         structural: false,
       })
@@ -898,7 +904,7 @@ function checkShootout(
     if (result !== null && hits !== result) {
       issues.push({
         code: 'shootout-differs-from-score',
-        message: `De schoten van ${sideName(ours)} geven ${hits} raak en de uitslag van de serie is ${match.penaltiesFor}–${match.penaltiesAgainst}. Pas de schoten of de uitslag aan.`,
+        message: `De schoten van ${sideName(ours)} geven ${hits} raak en de uitslag van de serie is ${homeFirst(match.home, match.penaltiesFor, match.penaltiesAgainst).join('–')}. Pas de schoten of de uitslag aan.`,
         place,
         structural: false,
       })

@@ -2,6 +2,7 @@ import type { Database } from '@fansite/db/client'
 
 import { matchGoals } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
+import { homeFirst } from '@fansite/design-system/score'
 import { formatTime } from '@fansite/shared/time'
 import { eq } from 'drizzle-orm'
 
@@ -78,7 +79,7 @@ const dutchDay = new Intl.DateTimeFormat('en-CA', {
 
 /** The goals in the order of the match, as the heading puts the clubs: the home club first. */
 export const scoreSides = (match: Pick<UpNextRow, 'home'>, ours: number, opponent: number): [number, number] =>
-  match.home ? [ours, opponent] : [opponent, ours]
+  homeFirst(match.home, ours, opponent)
 
 /** A score in the order of the match: `2 - 1`. */
 const scoreOf = (match: Pick<UpNextRow, 'home'>, ours: number, opponent: number) =>

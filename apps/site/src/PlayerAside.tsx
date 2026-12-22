@@ -1,4 +1,5 @@
 import { Card, DescriptionList, FigureList, Heading, Link, Page, Text } from '@fansite/design-system'
+import { homeFirst } from '@fansite/design-system/score'
 import { type ReactNode } from 'react'
 
 import type { PlayerAside as PlayerAsideData } from './player-aside'
@@ -147,5 +148,5 @@ const venueWords = ({ home, neutral }: Pick<CareerMatch, 'home' | 'neutral'>) =>
 
 /** The opponent with the score, the home club first: `Stormvogels Telstar (1–3)`. */
 function scoreLine({ goalsAgainst, goalsFor, home, opponent }: CareerMatch) {
-  return `${opponent} (${home ? `${goalsFor}–${goalsAgainst}` : `${goalsAgainst}–${goalsFor}`})`
+  return `${opponent} (${homeFirst(home, goalsFor, goalsAgainst).join('–')})`
 }

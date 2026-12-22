@@ -1,4 +1,5 @@
 import { Card, Heading, MatchFigures, type MatchFiguresRow, Text } from '@fansite/design-system'
+import { homeFirst } from '@fansite/design-system/score'
 
 import { ourClub } from '#src/match-page'
 
@@ -19,6 +20,7 @@ export function MatchFiguresCard({
 }) {
   const ours = { name: ourClub, tone: 'ours' } as const
   const theirs = { name: opponent, tone: 'theirs' } as const
+  const [atHome, away] = homeFirst(home, ours, theirs)
 
   return (
     <Card aria-labelledby="cijfers">
@@ -26,7 +28,7 @@ export function MatchFiguresCard({
         Cijfers
       </Heading>
       <Text>Over de hele wedstrijd.</Text>
-      <MatchFigures away={home ? theirs : ours} home={home ? ours : theirs} rows={rows} />
+      <MatchFigures away={away} home={atHome} rows={rows} />
     </Card>
   )
 }

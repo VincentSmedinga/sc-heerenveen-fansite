@@ -303,6 +303,20 @@ describe('the lines the log and the page use', () => {
         status: 'played',
       }),
     ).toBe('sc Heerenveen 1–1 N.E.C. (na verlenging, 1–1 na 90 minuten, strafschoppen 4–3)')
+    expect(
+      describeEntryResult({
+        ...match,
+        afterNinetyAgainst: 2,
+        afterNinetyFor: 1,
+        extraTime: true,
+        goalsAgainst: 2,
+        goalsFor: 2,
+        home: false,
+        penaltiesAgainst: 3,
+        penaltiesFor: 4,
+        status: 'played',
+      }),
+    ).toBe('N.E.C. 2–2 sc Heerenveen (na verlenging, 2–1 na 90 minuten, strafschoppen 3–4)')
     expect(describeEntryResult({ ...match, ...score, goalsAgainst: null, goalsFor: null, status: 'postponed' })).toBe(
       'uitgesteld',
     )

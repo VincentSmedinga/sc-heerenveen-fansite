@@ -141,6 +141,7 @@ async function store(overrides: Parameters<typeof baseReport>[1] = {}, status = 
         extraTime: false,
         goalsAgainst: 1,
         goalsFor: 2,
+        home: true,
         matchDate: '2026-10-31',
         opponent: 'N.E.C.',
         penaltiesAgainst: null,
@@ -533,6 +534,13 @@ describe('the report screen of a match decided on penalties', () => {
     expect(html).not.toContain('Deze wedstrijd heeft geen uitslag van een strafschoppenserie.')
   })
 
+  it('writes the result of the series with the home club first, away (#2375)', async () => {
+    await makeCup()
+    await database.db.update(matches).set({ home: false }).where(eq(matches.id, matchId))
+
+    expect(await page(matchId)).toContain('moet de uitslag van de serie geven: 3–4')
+  })
+
   it('gives a stored series back in the rows of the form, and the preview its rounds', async () => {
     await storeSeries()
 
@@ -643,6 +651,7 @@ describe('the report screen and the button for the line-up of the previous match
           extraTime: false,
           goalsAgainst: 1,
           goalsFor: 2,
+          home: true,
           matchDate: '2026-10-24',
           opponent: 'Vorige Tegenstander',
           penaltiesAgainst: null,

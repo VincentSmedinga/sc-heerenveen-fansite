@@ -22,6 +22,7 @@ const match: ReportMatch = {
   extraTime: false,
   goalsAgainst: 0,
   goalsFor: 0,
+  home: true,
   matchDate: '2026-10-31',
   opponent: 'Testclub',
   penaltiesAgainst: null,

@@ -12,7 +12,13 @@ import type { FactsFields, KickoffFields, ResultFields } from './match-edits.ts'
 import type { MatchClaim, MatchDifference } from './match-lookup.ts'
 import type { Match, MatchPart } from './schema.ts'
 
-import { decodePartProposal, encodePartProposal, partLabels, sourceDifferenceReasons } from './match-conflicts.ts'
+import {
+  decodePartProposal,
+  encodePartProposal,
+  partLabels,
+  resultReadings,
+  sourceDifferenceReasons,
+} from './match-conflicts.ts'
 import { describeEntryFacts, describeEntryKickoff, describeEntryResult, partOfField } from './match-edits.ts'
 import { matchChanges } from './schema.ts'
 
@@ -98,7 +104,8 @@ export async function keepSourceDifferences(
         : ''
     const oldValue = `${describePart(part, match)}${hidden('stored')}`
     const newValue = `${describePart(part, proposed)}${hidden('theirs')}`
-    const isSame = (row: (typeof rows)[number]) => row.oldValue === oldValue && row.newValue === newValue
+    const isSame = (row: (typeof rows)[number]) =>
+      resultReadings(row).some((reading) => reading.oldValue === oldValue && reading.newValue === newValue)
     const seen = waiting.find(isSame)
 
     await close(
@@ -117,7 +124,7 @@ export async function keepSourceDifferences(
     if (seen !== undefined) {
       await db
         .update(matchChanges)
-        .set({ lastSeenAt: now, proposal, timesSeen: seen.timesSeen + 1 })
+        .set({ lastSeenAt: now, newValue, oldValue, proposal, timesSeen: seen.timesSeen + 1 })
         .where(eq(matchChanges.id, seen.id))
       continue
     }

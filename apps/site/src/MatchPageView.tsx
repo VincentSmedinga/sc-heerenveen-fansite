@@ -11,6 +11,7 @@ import {
   Strong,
   Text,
 } from '@fansite/design-system'
+import { homeFirst } from '@fansite/design-system/score'
 
 import { buildMatchPage, type BuiltMatchPage, type MatchPageData, ourClub } from './match-page'
 import { MatchQuotesCard } from './MatchQuotesCard'
@@ -180,7 +181,7 @@ function MatchPageNotice() {
 
 /** The title of the page: the clubs, the home club first. */
 export const matchPageTitle = ({ home, opponent }: Pick<MatchPageData, 'home' | 'opponent'>) =>
-  home ? `${ourClub} – ${opponent}` : `${opponent} – ${ourClub}`
+  homeFirst(home, ourClub, opponent).join(' – ')
 
 /**
  * The whole page of a match: the header and the cards, for a place that has no page layout. The
@@ -233,10 +234,12 @@ function Substitutes({
       />
     )
 
+  const [first, second] = homeFirst(data.home, our, their)
+
   return (
     <MatchSubstitutes.Group>
-      {data.home ? our : their}
-      {data.home ? their : our}
+      {first}
+      {second}
     </MatchSubstitutes.Group>
   )
 }

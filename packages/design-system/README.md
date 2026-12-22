@@ -75,6 +75,9 @@ Een jaartal, een seizoen, een datum, een tijd, een minuut, een rugnummer en een 
 Dat geldt ook voor adressen, attributen en waarden in formuliervelden.
 De componenten gebruiken de functie zelf voor de getallen die ze tonen.
 
+`homeFirst` (`@fansite/design-system/score`) geeft onze waarde en die van de tegenstander in de volgorde van de clubs, de thuisclub eerst.
+Schrijf een uitslag nooit zonder die functie: `apps/site/src/score-order.test.ts` faalt dan.
+
 ## Afspraken
 
 - **Puur CSS:** custom properties, cascade layers en geneste regels.

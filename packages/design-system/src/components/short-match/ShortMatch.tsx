@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
+import { homeFirst } from '../../score'
 import { classNames } from '../classNames'
 import { type Outcome, outcomeOf } from '../outcome'
 
@@ -80,8 +81,8 @@ export const ShortMatch = ({
 }: ShortMatchProps) => {
   const shootOut = penaltiesFor !== undefined && penaltiesAgainst !== undefined
   const outcome = shootOut ? outcomeOf(penaltiesFor, penaltiesAgainst) : outcomeOf(goalsFor, goalsAgainst)
-  const [first, second] = home ? [goalsFor, goalsAgainst] : [goalsAgainst, goalsFor]
-  const [firstPenalties, secondPenalties] = home ? [penaltiesFor, penaltiesAgainst] : [penaltiesAgainst, penaltiesFor]
+  const [first, second] = homeFirst(home, goalsFor, goalsAgainst)
+  const [firstPenalties, secondPenalties] = homeFirst(home, penaltiesFor, penaltiesAgainst)
   const line = (
     <>
       {opponent}{' '}

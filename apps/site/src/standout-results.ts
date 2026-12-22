@@ -2,6 +2,7 @@ import type { MatchStatus } from '@fansite/db/schema'
 import type { StandoutResultsCell, StandoutResultsTableRow } from '@fansite/design-system'
 
 import { normaliseClubName } from '@fansite/db/clubs'
+import { homeFirst } from '@fansite/design-system/score'
 
 import { clubKeysOf } from './club-keys'
 import { reasonOf } from './errors'
@@ -185,7 +186,7 @@ function cellOf(match: StandoutMatch, theirs: number, ours: number): StandoutRes
   }
 
   const standout = isStandout(resultOf({ goalsAgainst, goalsFor }), theirs, ours)
-  const [homeGoals, awayGoals] = home ? [goalsFor, goalsAgainst] : [goalsAgainst, goalsFor]
+  const [homeGoals, awayGoals] = homeFirst(home, goalsFor, goalsAgainst)
 
   return standout ? { awayGoals, homeGoals, standout } : { awayGoals, homeGoals }
 }

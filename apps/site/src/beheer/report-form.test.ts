@@ -11,6 +11,7 @@ const match: ReportMatch = {
   extraTime: false,
   goalsAgainst: 1,
   goalsFor: 2,
+  home: true,
   matchDate: '2026-10-31',
   opponent: 'N.E.C.',
   penaltiesAgainst: null,

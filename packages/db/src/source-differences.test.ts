@@ -151,6 +151,45 @@ describe('keepSourceDifferences', () => {
     expect(await keep({ goalsFor: 4 }, later)).toEqual(['result'])
   })
 
+  // An away cup match: we won the shoot-out 4–3, the second source says 5–3.
+  const shootOut = { extraTime: true, home: false, penaltiesAgainst: 3, penaltiesFor: 4 }
+  const now = {
+    newValue: 'Testdorp FC 1–1 sc Heerenveen (na verlenging, strafschoppen 3–5)',
+    oldValue: 'Testdorp FC 1–1 sc Heerenveen (na verlenging, strafschoppen 3–4)',
+  }
+  /** The texts as they were stored before #2375, with our figures first. */
+  const then = {
+    newValue: 'Testdorp FC 1–1 sc Heerenveen (na verlenging, strafschoppen 5–3)',
+    oldValue: 'Testdorp FC 1–1 sc Heerenveen (na verlenging, strafschoppen 4–3)',
+  }
+
+  async function keptBefore() {
+    await insert({ ...shootOut, competition: 'KNVB Beker', goalsAgainst: 1, goalsFor: 1 })
+    await keep({ penaltiesFor: 5 })
+    expect(await changes()).toMatchObject([now])
+    await database.db.update(matchChanges).set(then)
+  }
+
+  it('does not bring a rejected difference back that was stored with our shoot-out first', async () => {
+    await keptBefore()
+
+    const [change] = await changes()
+
+    expect(await decide(change!.id, 'keep')).toBe('done')
+    expect(await keep({ penaltiesFor: 5 }, later)).toEqual([])
+    expect(await changes()).toMatchObject([{ ...then, status: 'rejected' }])
+
+    // The mirrored result is another result, so it is a new difference.
+    expect(await keep({ penaltiesAgainst: 4, penaltiesFor: 3 }, later)).toEqual(['result'])
+  })
+
+  it('does not double a waiting difference of before, and writes it in the order of today', async () => {
+    await keptBefore()
+
+    expect(await keep({ penaltiesFor: 5 }, later)).toEqual([])
+    expect(await changes()).toMatchObject([{ ...now, status: 'pending', timesSeen: 2 }])
+  })
+
   it('lets an editor take the second source over, with a line in the log that names it', async () => {
     await insert()
     await keep({ goalsFor: 3 })
