@@ -126,6 +126,8 @@ export type MatchReportsOptions = {
 
 type MatchRow = typeof matches.$inferSelect
 
+type PersonName = { id: number; name: string }
+
 type PlayerRow = typeof players.$inferSelect
 
 /** The players of a season, with the persons they point to, by the name of the person. */
@@ -444,14 +446,14 @@ function positionOf(position: string | undefined): Position | undefined {
 }
 
 /** The ids of the persons by the loose key of their name. */
-async function readPersonsByName(db: Transaction): Promise<Map<string, number[]>> {
+async function readPersonsByName(db: Transaction): Promise<Map<string, PersonName[]>> {
   const found = await db.select({ id: persons.id, name: persons.name }).from(persons).where(isNotNull(persons.name))
-  const byName = new Map<string, number[]>()
+  const byName = new Map<string, PersonName[]>()
 
   for (const person of found) {
     const key = looseNameKey(person.name!)
 
-    byName.set(key, [...(byName.get(key) ?? []), person.id])
+    byName.set(key, [...(byName.get(key) ?? []), { id: person.id, name: person.name! }])
   }
 
   return byName
@@ -538,7 +540,7 @@ async function createMissingPlayers(
   sheet: StatsApiMatchFiles['lineups']['home'],
   files: StatsApiMatchFiles,
   aliases: Readonly<Record<string, string>>,
-  personsByName: () => Promise<Map<string, number[]>>,
+  personsByName: () => Promise<Map<string, PersonName[]>>,
   season: string,
 ): Promise<string[]> {
   const lines: string[] = []
@@ -549,24 +551,27 @@ async function createMissingPlayers(
     }
 
     const found = (await personsByName()).get(looseNameKey(name)) ?? []
-    const personId = found.length === 1 ? found[0]! : null
+    const person = found.length === 1 ? found[0]! : null
+    const personId = person?.id ?? null
+    // A player with a person is called what the person is called (#2338).
+    const playerName = person?.name ?? name
     const position = positionOf(files.stats.find((one) => one.player_id === id)?.position ?? undefined)
     const [inserted] = await db
       .insert(players)
       .values({
         personId,
         position: position === undefined ? null : positionNames[position],
-        searchTerm: name,
+        searchTerm: playerName,
         season,
         source: 'verslag',
-        sourceName: name,
+        sourceName: playerName,
       })
       .$returningId()
     const [row] = await db.select().from(players).where(eq(players.id, inserted!.id))
 
     squad.rows.push(row!)
     lines.push(
-      `created the player ${name} in ${season}, ${personId === null ? (found.length === 0 ? 'without a person' : `without a person, ${found.length} persons have that name`) : 'with the person of that name'}`,
+      `created the player ${playerName} in ${season}, ${personId === null ? (found.length === 0 ? 'without a person' : `without a person, ${found.length} persons have that name`) : 'with the person of that name'}`,
     )
   }
 

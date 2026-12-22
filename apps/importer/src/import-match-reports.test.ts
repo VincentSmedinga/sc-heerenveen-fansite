@@ -624,6 +624,28 @@ describe('the import of the match reports of TheStatsAPI (#2174)', () => {
       expect(await database.db.select().from(players).where(eq(players.season, early))).toHaveLength(created.length)
     })
 
+    it('names a player that gets a person as the person is called', async () => {
+      await addSquad(undefined, early)
+      const [person] = await database.db.insert(persons).values({ name: 'Mitchell van Bergen' }).$returningId()
+      const matchId = await earlyMatch()
+
+      await writeFiles(earlyFiles({ ourNames: { 5: 'Mitchell Van Bergen', 6: 'Zonder Persoon' } }))
+
+      expect(await run()).toBe(0)
+      expect(lines).toContain('created the player Mitchell van Bergen in 2022/23, with the person of that name')
+
+      const created = await database.db.select().from(players).where(eq(players.source, 'verslag'))
+
+      expect(created.map((one) => one.sourceName).toSorted()).toEqual(['Mitchell van Bergen', 'Zonder Persoon'])
+      expect(created.find((one) => one.personId === person!.id)?.sourceName).toBe('Mitchell van Bergen')
+      expect((await appearancesOf(matchId))[5]!.sourceName).toBe('Mitchell van Bergen')
+
+      // A second run finds him by the spelling of the files and creates nobody.
+      lines.length = 0
+      await run()
+      expect(lines.filter((line) => line.startsWith('created'))).toEqual([])
+    })
+
     it('creates no player in a dry run', async () => {
       await addSquad(undefined, early)
       await earlyMatch()

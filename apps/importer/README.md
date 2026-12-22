@@ -3153,7 +3153,7 @@ Past een bestand niet bij het schema, of staat er geen enkele lijst in de map, d
   Haar eigen verslag (bron `TheStatsAPI`, niet opgeslagen door een redacteur) vervangt ze als de bestanden iets anders geven.
 - Een speler van ons zoekt ze op naam in de selectie van het seizoen van de wedstrijd, dan op de naam van de persoon die bij een speler van dat seizoen hoort (Rami Al Hajj bij Rami Hajal), en dan in de lijst met schrijfwijzen, `statsApiPlayerAliases`.
   Staat een speler van vóór 2025/26 nergens, dan maakt ze hem aan: een rij in `players` voor dat seizoen, met de naam en de positie uit de bestanden, zonder rugnummer en met de bron `verslag`.
-  Bestaat er precies één persoon met zijn naam, dan wijst de rij daarheen; anders blijft de persoon leeg.
+  Bestaat er precies één persoon met zijn naam, dan wijst de rij daarheen en krijgt de speler de naam van die persoon ("Mitchell Van Bergen" in de bestanden wordt "Mitchell van Bergen"); anders blijft de persoon leeg en houdt hij de naam uit de bestanden.
   Elke aangemaakte speler staat met naam en seizoen in de uitvoer, zodat de redactie ze kan nalopen.
   Voor 2025/26 stopt ze nog steeds op een naam die niet past, zonder iets te schrijven, en noemt ze de naam en de wedstrijd.
 - De volgorde van de spelers in de bestanden zegt niet wie waar stond.
