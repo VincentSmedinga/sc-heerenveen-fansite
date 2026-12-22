@@ -46,7 +46,7 @@ type Season = { matchIds: number[]; season: string; supporterId: number }
 beforeAll(async () => {
   database = await createTestDatabase()
   limited = connect(database.url, poolSettingsFor('site', readPoolEnv({})))
-  limited.pool.on('acquire', () => (queries += 1))
+  countQueries(limited)
   connection.current = limited
   await database.db.insert(clubs).values({ name: 'FC Twente', slug: 'fc-twente' })
   clubId = (await database.db.select().from(clubs).where(eq(clubs.slug, 'fc-twente')))[0]?.id ?? 0
@@ -129,6 +129,20 @@ async function counted<T>(read: () => Promise<T>) {
   const result = await read()
 
   return { queries: queries - before, result }
+}
+
+/**
+ * Counts each query of the pool: the driver asks itself for a connection once per query. Its
+ * event `acquire` leaves out a query that had to wait.
+ */
+function countQueries(database: ReturnType<typeof connect>) {
+  const pool = database.pool.pool
+  const getConnection = pool.getConnection.bind(pool)
+
+  pool.getConnection = (callback) => {
+    queries += 1
+    getConnection(callback)
+  }
 }
 
 const finishedOf = (matchIds: number[]) => matchIds.map((id) => ({ id, reportStatus: 'klaar' }))
