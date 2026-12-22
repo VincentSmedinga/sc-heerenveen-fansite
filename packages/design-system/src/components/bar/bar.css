@@ -111,29 +111,16 @@
    * (`bar: 'wide'` on a column of DataTable), such as the goals of the top scorer of each
    * season. It needs no BarPlace: it asks the block of the table for its width. Under 26rem,
    * the limit of the top scorers with the column Jaren (see below), the names would not stay
-   * on one line beside a bar, so the column is as any other: no bar, and the numbers at the
-   * start. From that width it is a column of numbers, as `.hf-numeric` in base/table.css, so
-   * the bars start in one line.
+   * on one line beside a bar, so there is no bar. The numbers are at the end at every width:
+   * the column also has `.hf-numeric` (base/table.css), so the bars start in one line.
    */
   .hf-data-table .hf-data-table-bar-wide .hf-bar {
     display: none;
   }
 
   @container hf-table (inline-size >= 26rem) {
-    .hf-data-table :is(th, td).hf-data-table-bar-wide {
-      box-sizing: content-box;
-      inline-size: 1%;
-      min-inline-size: 2ch;
-      text-align: end;
-      white-space: nowrap;
-    }
-
     .hf-data-table .hf-data-table-bar-wide .hf-bar {
       display: inline-block;
-    }
-
-    .hf-data-table .hf-data-table-bar-wide .hf-data-table-sort {
-      justify-content: flex-end;
     }
   }
 

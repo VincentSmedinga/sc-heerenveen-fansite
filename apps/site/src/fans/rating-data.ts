@@ -77,7 +77,7 @@ export async function ratingData(db: Database, supporterId: number): Promise<Gam
   const matchCount = new Set(rows.map((row) => row.matchId)).size
 
   return {
-    columns: ['Wedstrijd', 'Speler', 'Cijfer'],
+    columns: ['Wedstrijd', 'Speler', { name: 'Cijfer', numeric: true }],
     rows: rows.map((row) => {
       const sides = clubsOf(row)
 

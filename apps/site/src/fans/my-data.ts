@@ -1,4 +1,5 @@
 import type { Database } from '@fansite/db/client'
+import type { DataTableTextColumn } from '@fansite/design-system'
 
 import { supporterReminders, supporters } from '@fansite/db/schema'
 import { count, eq } from 'drizzle-orm'
@@ -35,7 +36,7 @@ export const accountTables = [
 /** What a game shows of a supporter: a summary for Mijn account and a table for the page. */
 export type GameData = {
   /** The headers of the columns, the first one for the row (such as the match). */
-  columns: readonly string[]
+  columns: readonly (DataTableTextColumn | string)[]
   /** One row per thing filled in: its header (such as the match) and the other cells. */
   rows: readonly { cells: readonly string[]; header: string }[]
   /** A short line for Mijn account, such as "13 voorspellingen, 371 punten". */
