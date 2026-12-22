@@ -1,3 +1,4 @@
+import { ratingStartDate } from '@fansite/db/rating-start'
 import { expect, type Page, test } from '@playwright/test'
 
 import { addRatingMatch, ratingCoach, ratingPlayers } from './admin'
@@ -12,6 +13,11 @@ import { sentMails } from './fake-mail'
 // The last match played is one for the whole database, so the tests of this file run one after
 // the other, in one worker.
 test.describe.configure({ mode: 'serial' })
+
+// Útblinker counts only matches from 1 January 2027 (#2340), and the match of these tests is
+// played ten minutes ago, on the real clock of the server. Until that day no such match can be
+// rated, so the tests wait for it: the unit tests cover the start itself.
+test.skip(Date.now() < Date.parse(`${ratingStartDate}T00:00:00Z`), `Útblinker starts on ${ratingStartDate}`)
 
 const unique = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`
 
