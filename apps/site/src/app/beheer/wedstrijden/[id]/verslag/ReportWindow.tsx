@@ -32,9 +32,10 @@ export function ReportWindowLink({ href }: { href: string }) {
       return
     }
 
-    // A second click goes to the window of this match that is open already.
+    // A second click goes to the window that is open already, whatever the match: the window
+    // loads the page of this match, and its channel is the one of this match.
     // eslint-disable-next-line baseline-js/use-baseline -- where it fails, the link opens it
-    const opened = window.open(href, `fansite-voorbeeld-${choices.matchId}`, 'popup,width=960,height=900')
+    const opened = window.open(href, 'fansite-voorbeeld', 'popup,width=960,height=900')
 
     if (opened !== null) {
       event.preventDefault()
