@@ -88,7 +88,14 @@ export default defineConfig({
       command: assembleAndStartServer,
       // HOSTNAME is the name of the machine in many shells, and the server would listen on
       // that.
-      env: { ...smtp, HOSTNAME: '127.0.0.1', PORT: port, SITE_ENV: 'acceptance' },
+      env: {
+        ...smtp,
+        // The match of the rating tests is played minutes ago, before the real start.
+        E2E_RATING_START_DATE: '2000-01-01',
+        HOSTNAME: '127.0.0.1',
+        PORT: port,
+        SITE_ENV: 'acceptance',
+      },
       timeout: 60_000,
       // Not the homepage: it keeps its headlines for five minutes, and a request before
       // global-setup.ts has put the made-up headlines in would keep an empty list for the whole

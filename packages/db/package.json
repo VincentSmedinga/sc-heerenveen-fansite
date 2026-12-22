@@ -32,7 +32,6 @@
     "./player-field-differences": "./src/player-field-differences.ts",
     "./player-stat-differences": "./src/player-stat-differences.ts",
     "./prediction-matches": "./src/prediction-matches.ts",
-    "./rating-start": "./src/rating-start.ts",
     "./rating-window": "./src/rating-window.ts",
     "./prepare": "./src/prepare.ts",
     "./send-reminders": "./src/send-reminders.ts",
