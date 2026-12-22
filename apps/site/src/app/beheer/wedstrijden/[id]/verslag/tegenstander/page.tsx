@@ -4,7 +4,7 @@ import { describeEntryKickoff } from '@fansite/db/match-edits'
 import { Button, Card, Field, Form, Heading, Input, Link, List, Notice, Page, Tag, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
-import { matchPartPath, opponentsPath, reportPath } from '#src/app/beheer/wedstrijden/paths'
+import { opponentsPath, reportPath } from '#src/app/beheer/wedstrijden/paths'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { parseItemId, parseSearch, searchMaxLength } from '#src/beheer/items'
@@ -104,9 +104,6 @@ export default async function OpponentsPage({ params, searchParams }: Props) {
             </List>
           )}
         </Card>
-        <Text>
-          <Link href={matchPartPath(match.id, 'doelpunten')}>Bekijk de doelpunten van deze wedstrijd</Link>
-        </Text>
       </Page.Cell>
     </Page.Main>
   )
