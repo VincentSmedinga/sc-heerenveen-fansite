@@ -6,6 +6,7 @@ import {
   errorPageCache,
   iconCache,
   publicFileCaches,
+  statsScriptCache,
   themeScriptCache,
   workerCache,
 } from './cache-headers'
@@ -37,6 +38,7 @@ describe('the cache of the files in public/', () => {
     expect(maxAge(iconCache)).toBe(86400)
     expect(maxAge(themeScriptCache)).toBe(3600)
     expect(maxAge(errorPageCache)).toBe(3600)
+    expect(maxAge(statsScriptCache)).toBe(3600)
 
     for (const { cacheControl } of keptFiles) {
       expect(cacheControl).toMatch(/^public, max-age=\d+$/)

@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic'
 
 export const generateMetadata = (): Metadata => pageMetadata('/privacy', 'Privacy')
 
-// What we count (nothing), accounts and messages are white cards in the wide column. What the
+// What we count, accounts and messages are white cards in the wide column. What the
 // hosting and the browser keep, the other sites and the questions stand in the narrow one,
 // beside the others on a wide screen and after them on a phone, so the order on a phone is that
 // of the code.
@@ -104,8 +104,23 @@ export default function PrivacyPage() {
             Wat we tellen
           </Heading>
           <Text>
-            We tellen niet hoeveel mensen de site bezoeken, en ook niet welke pagina’s ze bekijken. Van een bezoek
-            zonder account bewaren we niets: geen teller, geen code en geen gegevens over je browser.
+            We tellen hoeveel bezoekers de site heeft en welke pagina’s ze bekijken. Dat doen we met GoatCounter, een
+            dienst uit Ierland met servers in Finland en Duitsland.
+          </Text>
+          <Text>
+            Je browser vraagt dat alleen aan onze eigen site. Wij geven het door aan GoatCounter: de pagina, waar je
+            vandaan kwam, de breedte van je scherm, je IP-adres en de naam van je browser.
+          </Text>
+          <Text>
+            GoatCounter gebruikt je IP-adres en je browser om te zien dat je vandaag al geweest bent, en onthoudt dat
+            hoogstens acht uur, alleen in het geheugen. Het IP-adres en de volledige naam van je browser schrijft
+            GoatCounter nergens op. Het bewaart alleen totalen, zoals hoeveel bezoekers Firefox gebruikten. Wij
+            schrijven ze ook nergens op.
+          </Text>
+          <Text>De totalen zijn alleen voor de eigenaar. GoatCounter zet niets op je apparaat. Wij ook niet.</Text>
+          <Text>
+            Wil je niet geteld worden? Zet in je browser Do Not Track of Global Privacy Control aan. Dan sturen we niets
+            door. Op de pagina’s van je account en op het beheer tellen we nooit.
           </Text>
         </Card>
       </Page.Cell>

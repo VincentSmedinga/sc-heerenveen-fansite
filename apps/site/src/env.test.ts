@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isIndexable, originOf, readEnv, readMailEnv, reviewBranch } from './env'
+import { isIndexable, originOf, readEnv, readMailEnv, reviewBranch, statsSettings } from './env'
 
 const DATABASE_URL = 'mysql://root@127.0.0.1:3306/fansite'
 // What the site reads for the connection pool when nothing is set (#2365).
@@ -168,5 +168,43 @@ describe('reviewBranch', () => {
   it('rejects a value that is not a branch name, without repeating it', () => {
     expect(() => reviewBranch({ NODE_ENV: 'development', REVIEW_BRANCH: '<b>x</b>' })).toThrow(/REVIEW_BRANCH/)
     expect(() => reviewBranch({ NODE_ENV: 'development', REVIEW_BRANCH: '<b>x</b>' })).not.toThrow(/<b>/)
+  })
+})
+
+describe('the settings of GoatCounter', () => {
+  const GOATCOUNTER_URL = 'https://code.goatcounter.com'
+  const GOATCOUNTER_TOKEN = 'made-up-key'
+  const env = { ...SMTP, DATABASE_URL, SITE_ENV: 'acceptance' }
+
+  it('takes both, or neither', () => {
+    expect(readEnv({ ...env, GOATCOUNTER_TOKEN, GOATCOUNTER_URL })).toMatchObject({ GOATCOUNTER_URL })
+    expect(readEnv(env)).not.toHaveProperty('GOATCOUNTER_URL')
+    expect(() => readEnv({ ...env, GOATCOUNTER_URL })).toThrow('GOATCOUNTER_TOKEN is missing')
+    expect(() => readEnv({ ...env, GOATCOUNTER_TOKEN })).toThrow('GOATCOUNTER_URL is missing')
+  })
+
+  it.each(['http://code.goatcounter.com', 'https://code.goatcounter.com/api/v0/count', 'ftp://x.nl', 'code'])(
+    'rejects the address %s on acceptance, without repeating it or the key',
+    (address) => {
+      const attempt = () => readEnv({ ...env, GOATCOUNTER_TOKEN, GOATCOUNTER_URL: address })
+
+      expect(attempt).toThrow(/GOATCOUNTER_URL: must be an https address/)
+      expect(attempt).not.toThrow(/made-up-key|goatcounter\.com\/api/)
+    },
+  )
+
+  it('takes http on your own computer only', () => {
+    const local = { GOATCOUNTER_TOKEN, GOATCOUNTER_URL: 'http://127.0.0.1:9999' }
+
+    expect(statsSettings({ ...local, SITE_ENV: 'local' })).toEqual({
+      token: GOATCOUNTER_TOKEN,
+      url: local.GOATCOUNTER_URL,
+    })
+    expect(() => statsSettings({ ...local, SITE_ENV: 'production' })).toThrow(/GOATCOUNTER_URL/)
+  })
+
+  it('gives nothing without settings, also when they are empty', () => {
+    expect(statsSettings({})).toBeUndefined()
+    expect(statsSettings({ GOATCOUNTER_TOKEN: '', GOATCOUNTER_URL: '' })).toBeUndefined()
   })
 })
