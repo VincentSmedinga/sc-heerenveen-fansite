@@ -196,6 +196,7 @@ describe('linkOpponentPersons (#1544)', () => {
     const row = await addAppearance('Jan de Vries', { ours: true, playerId: player?.id ?? 0 })
 
     expect(await linkOpponentPersons(database.db)).toEqual({
+      age: 0,
       club: 0,
       excepted: 0,
       fuzzyLinks: [],
@@ -220,6 +221,7 @@ describe('linkOpponentPersons (#1544)', () => {
     const row = await addAppearance('Jan de Vries', { personId: kept })
 
     expect(await linkOpponentPersons(database.db)).toEqual({
+      age: 0,
       club: 0,
       excepted: 0,
       fuzzyLinks: [],
@@ -287,6 +289,7 @@ describe('linkOpponentPersons (#1544)', () => {
     expect(await personOf(second)).toBeNull()
     expect(await linkOpponentPersons(database.db)).toMatchObject({ name: 1 })
     expect(await linkOpponentPersons(database.db)).toEqual({
+      age: 0,
       club: 0,
       excepted: 0,
       fuzzyLinks: [],

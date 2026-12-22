@@ -108,7 +108,7 @@ export default async function OpponentsPage({ params, searchParams }: Props) {
   const { match, rows, scorers } = screen
   const clubs = match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`
   const chosenRow = rows.find((row) => row.id === parseItemId(rij))
-  const chosenScorer = scorers.find((scorer) => scorer.id === parseItemId(doelpunt))
+  const chosenScorer = scorers.find((scorer) => scorer.goalIds.includes(parseItemId(doelpunt) ?? 0))
   const notice = typeof gedaan === 'string' ? notices[gedaan] : undefined
   const search = parseSearch(zoek)
   const searched = typeof zoek === 'string'

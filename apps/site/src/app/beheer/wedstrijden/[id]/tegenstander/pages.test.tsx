@@ -315,6 +315,13 @@ describe('the card with the scorers who are in no line-up (#2392)', () => {
     expect(html).toContain(`value="${goalId}" name="doelpunt"`)
     expect(html).not.toContain('Laat de import weer kiezen')
   })
+
+  it('opens the chooser of a scorer with any of his goals (#2396)', async () => {
+    await addGoal('J. de Vries', { minute: 12, personId })
+    const later = await addGoal('J. de Vries', { minute: 80, personId })
+
+    expect(read(await page({ doelpunt: String(later) }))).toContain('Nu gekoppeld aan het profiel van Jan de Vries.')
+  })
 })
 
 describe('a new profile on the screen (#2397)', () => {

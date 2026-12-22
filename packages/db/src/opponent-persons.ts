@@ -3,6 +3,7 @@ import { and, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
 
+import { type Born, impossibleAge } from './impossible-ages.ts'
 import {
   applyOpponentChoices,
   choiceKey,
@@ -56,10 +57,12 @@ export type OpponentName = {
  * match, through the squad of the club (#1542), through the name, through the same name at the
  * same club (`club`), through a name that differs in a middle name only (`middle`, #2204),
  * through the start of a longer name (`start`) or one letter of difference (`letter`, #2355),
- * `nobody` when the name fits no person, `several` when it fits two or more, and `excepted`
- * when the list of namesakes stopped it.
+ * `nobody` when the name fits no person, `several` when it fits two or more, `excepted` when
+ * the list of namesakes stopped it, and `age` when the one person a name rule found has an age
+ * that cannot be on the day of the match (#2396).
  */
 export type OpponentPersonCounts = {
+  age: number
   club: number
   excepted: number
   goal: number
@@ -96,6 +99,7 @@ type OpponentRow = {
   clubId: number
   clubWikidataId: null | string
   id: number
+  matchDate: string
   name: string
   season: string
 }
@@ -351,6 +355,10 @@ export async function linkOpponentGoals(
  * 7. otherwise the row stays empty: the name fits nobody, or two or more persons, or the pair
  *    of name and club is in `opponentPersonExceptions`.
  *
+ * Rules 2 to 6 link on name. Their one person must be able to play on the day of the match
+ * (`impossibleAge`), else the row stays empty; the age never chooses between two persons.
+ * Rules 0 and 1 are left alone.
+ *
  * A person is known at a club when, in any season, he is in its squad (`club_squad_players`),
  * has a row as a player of the opponent in a match against us, scored for the club or scored an
  * own goal against it in such a match, or missed a penalty for it. Rules 5 and 6 also want one
@@ -368,6 +376,7 @@ export async function linkOpponentPersons(
   }: { exceptions?: readonly { club: string; name: string }[]; matchId?: number } = {},
 ): Promise<OpponentPersonResult> {
   const counts: OpponentPersonCounts = {
+    age: 0,
     club: 0,
     excepted: 0,
     goal: 0,
@@ -645,6 +654,7 @@ async function judgeRows(
       clubId: clubs.id,
       clubWikidataId: clubs.wikidataId,
       id: matchAppearances.id,
+      matchDate: matches.matchDate,
       name: matchAppearances.sourceName,
       season: matches.season,
     })
@@ -697,9 +707,12 @@ async function judgeRows(
   const nameOf = new Map<number, string>()
   // The profiles that the name alone never links (#2397).
   const surnames = new Set<number>()
+  const born = new Map<number, Born>()
 
   for (const person of await db
     .select({
+      birthDate: persons.birthDate,
+      birthDatePrecision: persons.birthDatePrecision,
       givenName: persons.givenName,
       id: persons.id,
       name: persons.name,
@@ -715,6 +728,7 @@ async function judgeRows(
     const ends = endsKey(words)
     const named = { id: person.id, name, prefix: nameKey(person.prefix ?? ''), words }
 
+    born.set(person.id, person)
     nameOf.set(person.id, name)
     if (isEditorsSurname(person)) {
       surnames.add(person.id)
@@ -806,7 +820,7 @@ async function judgeRows(
 
   const excepted = new Set(exceptions.map((one) => `${nameKey(one.club)}|${nameKey(one.name)}`))
 
-  return open.map((row): Judged => {
+  const judge = (row: (typeof open)[number]): Judged => {
     const key = nameKey(row.name)
     const viaGoal = byGoal.get(row.id)
     const viaSquad = bySquad.get(row.clubId)?.get(key) ?? null
@@ -894,6 +908,19 @@ async function judgeRows(
     return letter !== undefined && known.has(letter)
       ? { outcome: 'letter', person: nameOf.get(letter) ?? '', personId: letter, row }
       : { outcome: 'nobody', personId: null, row }
+  }
+
+  return open.map((row) => {
+    const judged = judge(row)
+    const person = judged.personId === null ? undefined : born.get(judged.personId)
+
+    // The squad and the goal say who he is; the other rules went by the name.
+    return judged.outcome !== 'squad' &&
+      judged.outcome !== 'goal' &&
+      person !== undefined &&
+      impossibleAge(person, row.matchDate) !== undefined
+      ? { outcome: 'age', personId: null, row }
+      : judged
   })
 }
 
