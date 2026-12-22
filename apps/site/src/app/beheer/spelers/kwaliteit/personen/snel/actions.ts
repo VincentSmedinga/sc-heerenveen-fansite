@@ -7,6 +7,7 @@ import { parseItemId } from '#src/beheer/items'
 import { choosePersonFact, type PersonFact } from '#src/beheer/person-facts'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
+import { forgettingPlayerPages } from '#src/player-cache'
 
 /**
  * What a row of the work list shows after a choice: `saved` is the value the person got, as the
@@ -44,11 +45,13 @@ export async function submitPersonFact(
     return { ...land, error: gone }
   }
 
-  const outcome = await choosePersonFact(
-    getDatabase().db,
-    userId,
-    id,
-    fact === 'linie' ? { line: value as PlayerPosition } : { country: value as string },
+  const outcome = await forgettingPlayerPages(() =>
+    choosePersonFact(
+      getDatabase().db,
+      userId,
+      id,
+      fact === 'linie' ? { line: value as PlayerPosition } : { country: value as string },
+    ),
   )
 
   if (outcome.status === 'missing') {

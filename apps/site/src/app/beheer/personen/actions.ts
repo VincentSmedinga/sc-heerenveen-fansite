@@ -21,6 +21,7 @@ import {
 import { nextWithGap } from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
+import { forgettingPlayerPages } from '#src/player-cache'
 
 import { personPartPath, personPath } from './paths'
 
@@ -61,7 +62,7 @@ export async function submitPerson(
   let outcome: Awaited<ReturnType<typeof editPerson>>
 
   try {
-    outcome = await editPerson(db, userId, id, checked.entry)
+    outcome = await forgettingPlayerPages(() => editPerson(db, userId, id, checked.entry))
   } catch (error) {
     console.error(adminFailure(`change person ${id}`, error))
 

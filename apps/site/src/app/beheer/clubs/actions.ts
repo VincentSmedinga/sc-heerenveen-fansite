@@ -10,6 +10,7 @@ import { adminFailure } from '#src/beheer/failure'
 import { parseItemId } from '#src/beheer/items'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
+import { forgettingPlayerPages } from '#src/player-cache'
 
 import { clubPath, clubsPath, mergePath } from './paths'
 
@@ -56,7 +57,9 @@ export async function submitMergeClubs(
   let outcome: Awaited<ReturnType<typeof mergeClubs>>
 
   try {
-    outcome = await mergeClubs(db, userId, { keptId: kept, otherId: other, since: parsed.since })
+    outcome = await forgettingPlayerPages(() =>
+      mergeClubs(db, userId, { keptId: kept, otherId: other, since: parsed.since }),
+    )
   } catch (error) {
     console.error(adminFailure(`merge club ${other} into club ${kept}`, error))
 
@@ -110,7 +113,7 @@ export async function submitNames(slug: string, _previous: NameFormState, formDa
     return { errors: checked.errors, values: given }
   }
 
-  const outcome = await replaceClubNamePeriods(db, userId, found.club.id, checked.lines)
+  const outcome = await forgettingPlayerPages(() => replaceClubNamePeriods(db, userId, found.club.id, checked.lines))
 
   if (outcome === 'missing') {
     redirect(`${clubsPath}?fout=weg`)
@@ -143,7 +146,7 @@ export async function submitReset(slug: string): Promise<void> {
     redirect(`${clubsPath}?fout=weg`)
   }
 
-  const outcome = await removeClubNamePeriods(db, userId, found.club.id)
+  const outcome = await forgettingPlayerPages(() => removeClubNamePeriods(db, userId, found.club.id))
 
   redirect(
     outcome === 'missing' ? `${clubsPath}?fout=weg` : clubPath(slug, outcome === 'done' ? 'weggehaald' : 'geen-lijst'),

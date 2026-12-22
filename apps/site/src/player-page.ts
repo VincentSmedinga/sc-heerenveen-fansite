@@ -9,6 +9,7 @@ import { cache } from 'react'
 
 import { getDatabase } from './database'
 import { reasonOf } from './errors'
+import { playerCache } from './player-cache'
 import { type NameParts, personNameParts, splitPersonName } from './player-name'
 
 /**
@@ -69,41 +70,59 @@ export type PlayerPageLoad =
 export const lastArchiveSeason = '2006/07'
 
 /**
- * The page of a player at the slug of an address: `moved` for an old slug, which leads to the
- * slug of now, and `unknown` for a slug of no person with a row in `players`. A database that
- * fails is `error`. `cache` makes the page and its metadata share one reading per request.
+ * Reads the page of a player at the slug of an address: `moved` for an old slug, which leads to
+ * the slug of now, and `unknown` for a slug of no person with a row in `players`. It throws
+ * when the database fails.
  */
-export const loadPlayerPage = cache(async (slug: string): Promise<PlayerPageLoad> => {
+async function findPlayerPage(slug: string): Promise<Exclude<PlayerPageLoad, { kind: 'error' }>> {
+  const { db } = getDatabase()
+  const found = await findPlayerBySlug(db, slug)
+
+  if (found === undefined) {
+    return { kind: 'unknown' }
+  }
+  if (found.slug !== slug) {
+    return { kind: 'moved', slug: found.slug }
+  }
+
+  const { person } = found
+  const rows = await db
+    .select({ season: players.season, sourceName: players.sourceName })
+    .from(players)
+    .where(eq(players.personId, person.id))
+    .orderBy(desc(players.season), asc(players.id))
+  const [place] =
+    person.birthPlaceId === null
+      ? []
+      : await db
+          .select({ label: wikidataItems.label })
+          .from(wikidataItems)
+          .where(eq(wikidataItems.id, person.birthPlaceId))
+
+  return { kind: 'found', page: playerPageOf(person, rows, place?.label) }
+}
+
+/** Only a player who exists is kept: a visitor can make up any address. */
+const keptPlayerPage = playerCache(findPlayerPage, (loaded) => loaded.kind === 'found')
+
+/** A failed reading as `error`, for the two loaders below. */
+async function loadOrError(load: () => Promise<PlayerPageLoad>): Promise<PlayerPageLoad> {
   try {
-    const { db } = getDatabase()
-    const found = await findPlayerBySlug(db, slug)
-
-    if (found === undefined) {
-      return { kind: 'unknown' }
-    }
-    if (found.slug !== slug) {
-      return { kind: 'moved', slug: found.slug }
-    }
-
-    const { person } = found
-    const rows = await db
-      .select({ season: players.season, sourceName: players.sourceName })
-      .from(players)
-      .where(eq(players.personId, person.id))
-      .orderBy(desc(players.season), asc(players.id))
-    const [place] =
-      person.birthPlaceId === null
-        ? []
-        : await db
-            .select({ label: wikidataItems.label })
-            .from(wikidataItems)
-            .where(eq(wikidataItems.id, person.birthPlaceId))
-
-    return { kind: 'found', page: playerPageOf(person, rows, place?.label) }
+    return await load()
   } catch (error) {
     return { kind: 'error', reason: reasonOf(error) }
   }
-})
+}
+
+/**
+ * The page of a player for the pages of `/spelers`: a player who was found is kept in memory
+ * for a while (`player-cache.ts`). `cache` makes the page and its metadata share one reading
+ * per request.
+ */
+export const loadPlayerPage = cache((slug: string) => loadOrError(() => keptPlayerPage(slug)))
+
+/** The same, read from the database every time, for Fans. */
+export const readPlayerPage = cache((slug: string) => loadOrError(() => findPlayerPage(slug)))
 
 /** The slugs of now of every player with a page, for the sitemap. */
 export async function getPlayerSlugs(): Promise<string[]> {

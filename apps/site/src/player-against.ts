@@ -8,6 +8,7 @@ import { cache } from 'react'
 
 import { getDatabase } from './database'
 import { shootOutOf } from './match-result'
+import { playerCache } from './player-cache'
 import { toldGoals } from './scorer-matches'
 
 // What a player did in the matches against us (issue 1545), for the card "Tegen ons" on his
@@ -184,5 +185,7 @@ export async function readAgainstMatches(personId: number): Promise<AgainstMatch
   })
 }
 
-/** The matches of a person against us, once per request. */
-export const loadAgainstMatches = cache(readAgainstMatches)
+const keptAgainstMatches = playerCache((personId) => readAgainstMatches(Number(personId)))
+
+/** The matches of a person against us, kept in memory for a while (`player-cache.ts`). */
+export const loadAgainstMatches = cache((personId: number) => keptAgainstMatches(String(personId)))

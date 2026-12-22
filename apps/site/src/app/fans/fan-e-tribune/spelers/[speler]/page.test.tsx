@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { currentSupporter } from '#src/fans/require-supporter'
 import { findOwnPlayerStory, isAtLimit, type OwnStory } from '#src/fans/stories'
-import { loadPlayerPage, type PlayerPage } from '#src/player-page'
+import { type PlayerPage, readPlayerPage } from '#src/player-page'
 import { withoutIcons } from '#src/without-icons'
 
 import PlayerStoryPage from './page'
@@ -15,7 +15,7 @@ vi.mock('#src/fans/stories', () => ({
   findOwnPlayerStory: vi.fn(),
   isAtLimit: vi.fn(),
 }))
-vi.mock('#src/player-page', () => ({ loadPlayerPage: vi.fn() }))
+vi.mock('#src/player-page', () => ({ readPlayerPage: vi.fn() }))
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useRouter: () => ({ push: () => undefined }),
@@ -55,7 +55,7 @@ const digestOf = (promise: Promise<unknown>) =>
 
 beforeEach(() => {
   vi.mocked(currentSupporter).mockResolvedValue({ disabledAt: null, id: 3, screenName: 'Testfan' } as never)
-  vi.mocked(loadPlayerPage).mockReset().mockResolvedValue({ kind: 'found', page: player })
+  vi.mocked(readPlayerPage).mockReset().mockResolvedValue({ kind: 'found', page: player })
   vi.mocked(findOwnPlayerStory).mockReset().mockResolvedValue(undefined)
   vi.mocked(isAtLimit).mockResolvedValue(false)
 })
@@ -81,7 +81,7 @@ describe('the page of a story at a player (#2233)', () => {
   })
 
   it('keeps a story to read and delete when the player has no page any more', async () => {
-    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'unknown' })
+    vi.mocked(readPlayerPage).mockResolvedValue({ kind: 'unknown' })
     vi.mocked(findOwnPlayerStory).mockResolvedValue(story)
 
     const html = await show()
@@ -93,10 +93,10 @@ describe('the page of a story at a player (#2233)', () => {
   })
 
   it('leads an old name on for good, and is "niet gevonden" for a name of nobody', async () => {
-    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'moved', slug: 'johannes-de-vries' })
+    vi.mocked(readPlayerPage).mockResolvedValue({ kind: 'moved', slug: 'johannes-de-vries' })
     expect(await digestOf(show())).toContain('/fans/fan-e-tribune/spelers/johannes-de-vries;308')
 
-    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'unknown' })
+    vi.mocked(readPlayerPage).mockResolvedValue({ kind: 'unknown' })
     expect(await digestOf(show())).toContain('404')
   })
 })

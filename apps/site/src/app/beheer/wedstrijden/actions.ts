@@ -39,6 +39,7 @@ import {
 } from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
+import { forgettingPlayerPages } from '#src/player-cache'
 
 import { backPathOf, matchesPath, matchPartPath, matchPath } from './paths'
 
@@ -76,7 +77,7 @@ export async function submitAddMatch(_previous: AddFormState, formData: FormData
   let outcome: Awaited<ReturnType<typeof addMatch>>
 
   try {
-    outcome = await addMatch(db, userId, checked.entry)
+    outcome = await forgettingPlayerPages(() => addMatch(db, userId, checked.entry))
   } catch (error) {
     console.error(adminFailure('add a match', error))
 
@@ -124,12 +125,8 @@ export async function submitConflict(
     }
   }
 
-  const outcome = await decideDifference(
-    getDatabase().db,
-    userId,
-    id,
-    decision === 'overnemen' ? 'take-over' : 'keep',
-    reason.reason,
+  const outcome = await forgettingPlayerPages(() =>
+    decideDifference(getDatabase().db, userId, id, decision === 'overnemen' ? 'take-over' : 'keep', reason.reason),
   )
 
   redirect(
@@ -171,7 +168,7 @@ export async function submitDeleteMatch(
     }
   }
 
-  const outcome = await deleteAddedMatch(getDatabase().db, userId, id, reason.reason)
+  const outcome = await forgettingPlayerPages(() => deleteAddedMatch(getDatabase().db, userId, id, reason.reason))
 
   redirect(
     outcome === 'missing'
@@ -216,12 +213,8 @@ export async function submitHeldChange(
     }
   }
 
-  const outcome = await decideHeldChange(
-    getDatabase().db,
-    userId,
-    id,
-    decision === 'overnemen' ? 'take-over' : 'keep',
-    reason.reason,
+  const outcome = await forgettingPlayerPages(() =>
+    decideHeldChange(getDatabase().db, userId, id, decision === 'overnemen' ? 'take-over' : 'keep', reason.reason),
   )
 
   redirect(
@@ -297,7 +290,7 @@ export async function submitRemoveEntry(
     }
   }
 
-  const outcome = await undoEntry(getDatabase().db, userId, id, reason.reason)
+  const outcome = await forgettingPlayerPages(() => undoEntry(getDatabase().db, userId, id, reason.reason))
 
   redirect(
     outcome === 'missing'
@@ -378,7 +371,7 @@ async function submitForm(
 
   // The goals stay what the report made them.
   const entry = found.hasReport ? { ...checked.entry, goals: storedEntryGoals(found.goals) } : checked.entry
-  const outcome = await saveEntry(getDatabase().db, userId, id, entry, checked.reason)
+  const outcome = await forgettingPlayerPages(() => saveEntry(getDatabase().db, userId, id, entry, checked.reason))
 
   const done = outcome.status === 'saved' ? 'opgeslagen' : 'ongewijzigd'
 

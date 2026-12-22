@@ -15,6 +15,7 @@ import {
 } from '#src/beheer/live-report'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
+import { forgettingPlayerPages } from '#src/player-cache'
 
 // The actions of the quick screen of a match report (#907). Each event is a post of its own
 // form, so the screen works without JavaScript: the server answers with the state of the form,
@@ -58,7 +59,7 @@ export async function submitLiveEvent(
   }
 
   const input = readInput(formData)
-  const outcome = await addLiveEvent(getDatabase().db, userId, id, kind, input)
+  const outcome = await forgettingPlayerPages(() => addLiveEvent(getDatabase().db, userId, id, kind, input))
   const version = previous.version + 1
 
   if (outcome.status === 'missing' || outcome.status === 'not-played') {
@@ -100,7 +101,7 @@ export async function submitRemoveLiveEvent(
     redirect(`${matchesPath}?fout=weg`)
   }
 
-  const outcome = await removeLiveEvent(getDatabase().db, userId, id, kind, event)
+  const outcome = await forgettingPlayerPages(() => removeLiveEvent(getDatabase().db, userId, id, kind, event))
 
   if (outcome.status === 'missing') {
     redirect(`${matchesPath}?fout=weg`)
