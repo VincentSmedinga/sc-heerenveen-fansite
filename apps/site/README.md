@@ -2136,6 +2136,7 @@ De stap maakt de rij vlak voor het bericht uitgaat en haalt hem weg als het vers
 `/fans` (`app/fans/page.tsx`) is de start van het hoofdstuk (#1646).
 De pagina is om in één oogopslag te zien of je bij bent met alle spellen (#2271).
 Een bezoeker krijgt eerst de kaart om in te loggen, over de hele breedte, en daaronder per spel een rij: links de kaart van het spel en rechts de kaart "In cijfers" met de cijfers van het spel (`logged-out-games.tsx`, met de cijfers uit `src/fans/game-figures.ts`).
+Vóór de eerste wedstrijd van 2027 zegt de kaart van Útblinker dat het spel na de winterstop begint, met dezelfde zin als voor een supporter (`beforeStartText`).
 Een fan die is ingelogd, krijgt één raster van even hoge statuskaarten (`GameStatusCard` uit het designsysteem), in de volgorde Foarsizzing, Útblinker, Fjouwer, Fankwis en, als halve kaart, Fan ’e tribune (`app/fans/tribune-card.ts`, #2275).
 Elke kaart heeft rechtsboven een Tag met de stand van het spel, en zegt wat je moet doen of wat je deed.
 Alleen Fan ’e tribune heeft geen Tag.
