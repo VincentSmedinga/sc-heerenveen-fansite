@@ -133,7 +133,7 @@ Op een limiet van 20 mag het aantal verbindingen nooit boven de 20 komen.
 Wat de bezoeker ziet als er toch geen verbinding vrij is: de foutpagina "Er ging iets mis", met de status die Next.js geeft (200), en een antwoord dat een cache niet bewaart (`Cache-Control: no-store`).
 De teller van bezoeken telt dan niets: hij telt één bezoek tegelijk, slaat een bezoek over zonder vrije verbinding en laat de pagina nooit wachten.
 Het logboek van de app krijgt hoogstens één regel per minuut, `Skipped <totaal> visits in the last minute: <a> with no database connection free, <b> while another visit was being counted.`
-Telt `<a>` op, dan is er een tekort aan verbindingen; `<b>` alleen laat zien dat de teller bezet was.
+Is `<a>` hoger dan 0, dan is er een tekort aan verbindingen; `<b>` alleen laat zien dat de teller bezet was.
 De teller vraagt vóór een bezoek of er een verbinding vrij is, en doet daarna zijn queries één voor één: er wacht dus nooit meer dan één query van de teller in de wachtrij.
 
 ## Het schema en de bronnen

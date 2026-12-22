@@ -398,8 +398,9 @@ function poolHasFreeConnection() {
 }
 
 /**
- * Remembers a visit that was not counted for lack of a connection, and logs the number a
- * minute after the first one, so a busy minute is one line.
+ * Remembers a visit that was not counted, because no connection was free or because the
+ * counter was busy with another visit, and logs both numbers a minute after the first one, so
+ * a busy minute is one line.
  */
 function skipVisit(why: 'busy' | 'no-connection') {
   skippedNoConnection += why === 'no-connection' ? 1 : 0
