@@ -84,6 +84,17 @@ describe('the actions of the admin and the kept pages of players', () => {
     expect(missing).toEqual([])
   })
 
+  it('finds no export of another kind, which the test above would not see', () => {
+    // Every action is written as `export async function`. A type is no action.
+    const others = actionFiles.flatMap((file) =>
+      [
+        ...readFileSync(path.join(admin, file), 'utf8').matchAll(/^export (?!async function |type |interface ).*$/gm),
+      ].map(([line]) => `${file}: ${line}`),
+    )
+
+    expect(others).toEqual([])
+  })
+
   it('names no exemption that is not there', () => {
     const known = new Set(actions.flatMap(({ file, name }) => [file, `${file}#${name}`]))
 
