@@ -22,7 +22,7 @@ describe('the page with the rules of Útblinker (#2268)', () => {
     expect(linkText(html, '/fans/utblinker')).toBe('Útblinker')
   })
 
-  it('has one card with the watermark of the game and the three rules', () => {
+  it('has one card with the watermark of the game and the rules', () => {
     const html = render()
     const cards = html.split('<section').slice(1)
 
@@ -31,5 +31,8 @@ describe('the page with the rules of Útblinker (#2268)', () => {
     expect(html).toContain('een cijfer van 3 tot 9½, en ook de trainer')
     expect(html).toContain('Je kunt je cijfers in die tijd wijzigen.')
     expect(html).toContain('Een speler telt mee vanaf 5 cijfers. De trainer is nooit de uitblinker.')
+    expect(html).toContain(
+      'Dit seizoen beginnen de cijfers pas na de winterstop. Zo komt elke tegenstander één keer aan bod.',
+    )
   })
 })

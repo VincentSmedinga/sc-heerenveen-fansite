@@ -74,7 +74,7 @@ export default async function RatingPage({
 
     card = (
       <>
-        <NextMatchCard next={window.next} />
+        <NextMatchCard beforeStart={window.state === 'none'} next={window.next} />
         {result === undefined || window.state !== 'closed' ? null : (
           <ClosedResultCard match={window.match} now={now} ratings={result} />
         )}

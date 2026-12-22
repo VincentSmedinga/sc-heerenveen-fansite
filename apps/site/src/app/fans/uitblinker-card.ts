@@ -1,6 +1,6 @@
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
-import { kickoffText } from '#src/fans/prediction'
+import { clubsOf, kickoffText } from '#src/fans/prediction'
 import {
   closingText,
   findOwnCoachRating,
@@ -86,7 +86,21 @@ export function uitblinkerCardState(
 ): UitblinkerState {
   const link = (label: string) => ({ href: ratingPath, label }) as const
 
-  if (window.state === 'none' || window.state === 'closed') {
+  if (window.state === 'none') {
+    const first = window.next === undefined ? undefined : clubsOf(window.next)
+
+    return {
+      action: link('Naar Útblinker'),
+      lines: [
+        first === undefined
+          ? 'Útblinker begint na de winterstop.'
+          : `Útblinker begint na de winterstop. Na de eerste wedstrijd van 2027, ${first.home} – ${first.away}, geef je de spelers en de trainer een cijfer.`,
+      ],
+      tag: { text: 'Nog niet open', tone: 'neutral' },
+    }
+  }
+
+  if (window.state === 'closed') {
     return {
       action: link('Naar Útblinker'),
       lines: [

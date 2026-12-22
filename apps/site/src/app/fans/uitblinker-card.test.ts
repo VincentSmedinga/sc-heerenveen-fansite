@@ -93,13 +93,46 @@ describe('the state of the card of the Útblinker on Fans', () => {
 
   it('is grey when the window is closed or no match was played, and says when it waits for the report', () => {
     expect(uitblinkerCardState({ ...open, state: 'closed' }).tag).toEqual({ text: 'Gesloten', tone: 'closed' })
-    expect(uitblinkerCardState({ state: 'none' }).tag.tone).toBe('closed')
+    expect(uitblinkerCardState({ state: 'none' }).tag.tone).toBe('neutral')
     expect(
       uitblinkerCardState(
         { closesAt: open.closesAt, match, startsAt: open.startsAt, state: 'waiting' },
         { createdAt: before, grades: 0 },
       ),
     ).toMatchObject({ action: { label: 'Naar Útblinker' }, tag: { text: 'Nog niet open' } })
+  })
+})
+
+describe('the card of the Útblinker before the first match of 2027', () => {
+  const first = {
+    ...match,
+    goalsAgainst: null,
+    goalsFor: null,
+    kickoffAt: new Date('2027-01-09T19:45:00Z'),
+    matchDate: '2027-01-09',
+    opponent: 'AZ',
+    status: 'scheduled',
+  } as const
+
+  it('says Útblinker starts after the winter break and names the first match, for everyone', () => {
+    const expected = {
+      action: { href: '/fans/utblinker', label: 'Naar Útblinker' },
+      lines: [
+        'Útblinker begint na de winterstop. Na de eerste wedstrijd van 2027, sc Heerenveen – AZ, geef je de spelers en de trainer een cijfer.',
+      ],
+      tag: { text: 'Nog niet open', tone: 'neutral' },
+    }
+
+    expect(uitblinkerCardState({ beforeStart: true, next: first, state: 'none' })).toEqual(expected)
+    expect(
+      uitblinkerCardState({ beforeStart: true, next: first, state: 'none' }, { createdAt: before, grades: 0 }, now),
+    ).toEqual(expected)
+  })
+
+  it('has only the first sentence when the first match of 2027 is not in the data', () => {
+    expect(uitblinkerCardState({ beforeStart: true, state: 'none' }).lines).toEqual([
+      'Útblinker begint na de winterstop.',
+    ])
   })
 })
 

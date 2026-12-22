@@ -268,12 +268,32 @@ describe('the page of the Útblinker', () => {
     expect(html).not.toContain('<form')
   })
 
-  it('says it without a date when the next match is not known', async () => {
-    findRatingWindow.mockResolvedValue({ state: 'none' })
+  it('says it without a date when the first match of 2027 is not known', async () => {
+    findRatingWindow.mockResolvedValue({ beforeStart: true, state: 'none' })
 
     const html = await render()
 
-    expect(html).toContain('De volgende wedstrijd is nog niet bekend.')
+    expect(html).toContain('Útblinker begint in 2027. Zodra de eerste wedstrijd van dat jaar is gespeeld')
+  })
+
+  it('says Útblinker starts in 2027 before the first match of that year, with no form', async () => {
+    findRatingWindow.mockResolvedValue({
+      beforeStart: true,
+      next: {
+        ...next,
+        kickoffAt: new Date('2027-01-09T19:45:00Z'),
+        matchDate: '2027-01-09',
+        opponent: 'AZ',
+      },
+      state: 'none',
+    })
+
+    const html = await render()
+
+    expect(html).toContain(
+      'Útblinker begint in 2027. Na sc Heerenveen – AZ (zaterdag 9 januari) geef je hier je cijfers',
+    )
+    expect(html).not.toContain('<form')
   })
 })
 

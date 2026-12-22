@@ -177,7 +177,7 @@ async function supporter(
 
 describe('the window of the Útblinker', () => {
   it('has no list while no match was played', async () => {
-    expect(await findRatingWindow(database.db)).toEqual({ state: 'none' })
+    expect(await findRatingWindow(database.db)).toEqual({ beforeStart: true, state: 'none' })
   })
 
   it('waits while the report is not finished, and says when the next match is', async () => {
