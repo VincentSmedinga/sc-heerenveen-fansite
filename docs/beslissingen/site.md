@@ -3919,6 +3919,7 @@
   Een gebeurtenis die tijdens de wedstrijd tussendoor wordt ingevoerd, zou zo verdwijnen.
   Het slot op de wedstrijd bestond al voor het volledige formulier en voor "Wedstrijd afgelopen", dus alle schrijvers wachten op dezelfde rij en kunnen elkaar niet in een kring blokkeren.
 - **Alternatieven:** de laatste opslag laten winnen; het verslag vergrendelen voor één redacteur; een versienummer in `match_reports` (een migratie voor iets wat de inhoud al zegt).
+- **Later:** zie _Een verslag dat openstond voor een andere persoon van een tegenstander, wordt niet opgeslagen_ in `importer.md`.
 
 ## Het logboek krijgt één regel per gebeurtenis van het snelle scherm
 
