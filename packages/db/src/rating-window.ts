@@ -6,6 +6,7 @@ import type { Database } from './client.ts'
 import type { PlayerPosition } from './schema.ts'
 
 import { readMatchReport, reportForRules } from './match-reports.ts'
+import { ratingStartDate } from './rating-start.ts'
 import {
   clubs,
   coachRatings,
@@ -19,6 +20,8 @@ import {
   supporters,
 } from './schema.ts'
 import { staffOnDay } from './staff.ts'
+
+export { ratingStartDate }
 
 // The window of the game Uitblinker (issue 1470): which match supporters can rate, who they can
 // rate, until when, and what happens when the window closes. It lives here, next to the schema,
@@ -73,9 +76,12 @@ export type RatingPlayer = {
  * Where the game stands for the last played match. `closed` is a window that closed (by the
  * start of the next match or after seven days), `open` one that supporters can rate in, and
  * `waiting` a match whose report is not finished yet, so the minutes are not known. `next` is
- * the next match that has not been played, whether or not its kick-off is known.
+ * the next match that has not been played, whether or not its kick-off is known. A match before
+ * `ratingStartDate` is never rated: until one from that day on is played the state is `none`,
+ * with `beforeStart`, and `next` is the first match from that day on.
  */
 export type RatingWindow =
+  | { beforeStart?: true; next?: RatingMatch; state: 'none' }
   | { closesAt: Date; match: RatingMatch; next?: RatingMatch; startsAt: Date; state: 'waiting' }
   | {
       closesAt: Date
@@ -86,7 +92,6 @@ export type RatingWindow =
       startsAt: Date
       state: 'closed' | 'open'
     }
-  | { next?: RatingMatch; state: 'none' }
 
 const columns = {
   clubSlug: clubs.slug,
@@ -133,7 +138,10 @@ export async function closeRatingWindows(db: Database, now = new Date()): Promis
     .innerJoin(matches, eq(matches.id, matchAppearances.matchId))
     .innerJoin(clubs, eq(clubs.id, matches.clubId))
     .where(
-      sql`not exists (select 1 from ${matchPlayerRatings} where ${matchPlayerRatings.matchId} = ${matches.id} and ${matchPlayerRatings.source} = 'fans')`,
+      and(
+        sql`${matches.matchDate} >= ${ratingStartDate}`,
+        sql`not exists (select 1 from ${matchPlayerRatings} where ${matchPlayerRatings.matchId} = ${matches.id} and ${matchPlayerRatings.source} = 'fans')`,
+      ),
     )
   let closed = 0
 
@@ -158,7 +166,10 @@ export async function closeRatingWindows(db: Database, now = new Date()): Promis
     .innerJoin(matches, eq(matches.id, coachRatings.matchId))
     .innerJoin(clubs, eq(clubs.id, matches.clubId))
     .where(
-      sql`not exists (select 1 from ${matchCoachRatings} where ${matchCoachRatings.matchId} = ${matches.id} and ${matchCoachRatings.source} = 'fans')`,
+      and(
+        sql`${matches.matchDate} >= ${ratingStartDate}`,
+        sql`not exists (select 1 from ${matchCoachRatings} where ${matchCoachRatings.matchId} = ${matches.id} and ${matchCoachRatings.source} = 'fans')`,
+      ),
     )
 
   for (const match of coachMatches) {
@@ -189,6 +200,22 @@ export function closesAt(match: Pick<RatingMatch, 'kickoffAt' | 'matchDate'>, la
   const next = laterKickoffs.map((moment) => moment.getTime()).filter((moment) => moment > starts)
 
   return new Date(Math.min(latest, ...next))
+}
+
+/**
+ * The first match from `ratingStartDate` on, played or not, or `undefined` while there is none
+ * in the data: the one with which the grades of the season begin.
+ */
+export async function findFirstRatedMatch(db: Pick<Database, 'select'>): Promise<RatingMatch | undefined> {
+  const [first] = await db
+    .select(columns)
+    .from(matches)
+    .innerJoin(clubs, eq(clubs.id, matches.clubId))
+    .where(and(sql`${matches.matchDate} >= ${ratingStartDate}`, sql`${matches.status} <> 'cancelled'`))
+    .orderBy(asc(matches.matchDate), sql`${matches.kickoffAt} is null`, asc(matches.kickoffAt), asc(matches.id))
+    .limit(1)
+
+  return first
 }
 
 /** The grade a supporter gave the head coach of a match, or `undefined` when they gave none. */
@@ -234,26 +261,27 @@ export async function findRatingCoach(db: Database, matchDate: string): Promise<
   return answer.kind === 'certain' ? { name: answer.member.name, staffId: answer.member.staffId } : null
 }
 
-/** The window of the last played match, or `none` when no match was played yet. */
+/**
+ * The window of the last played match from `ratingStartDate` on, or `none` when no such match
+ * was played yet.
+ */
 export async function findRatingWindow(db: Database, now = new Date()): Promise<RatingWindow> {
   const [last] = await db
     .select(columns)
     .from(matches)
     .innerJoin(clubs, eq(clubs.id, matches.clubId))
-    .where(and(eq(matches.status, 'played'), sql`${matches.matchDate} <= ${now.toISOString().slice(0, 10)}`))
+    .where(
+      and(
+        eq(matches.status, 'played'),
+        sql`${matches.matchDate} >= ${ratingStartDate}`,
+        sql`${matches.matchDate} <= ${now.toISOString().slice(0, 10)}`,
+      ),
+    )
     .orderBy(desc(matches.matchDate), sql`${matches.kickoffAt} is null`, desc(matches.kickoffAt), desc(matches.id))
     .limit(1)
 
   if (last === undefined) {
-    const [next] = await db
-      .select(columns)
-      .from(matches)
-      .innerJoin(clubs, eq(clubs.id, matches.clubId))
-      .where(eq(matches.status, 'scheduled'))
-      .orderBy(asc(matches.matchDate), asc(matches.id))
-      .limit(1)
-
-    return next === undefined ? { state: 'none' } : { next, state: 'none' }
+    return beforeStart(db)
   }
 
   return ratingWindowOf(db, last, now)
@@ -264,6 +292,10 @@ export async function findRatingWindow(db: Database, now = new Date()): Promise<
  * finished (`reportFinished`): a form that asks for ratings needs the minutes.
  */
 export async function ratingWindowOf(db: Database, match: RatingMatch, now = new Date()): Promise<RatingWindow> {
+  if (match.matchDate < ratingStartDate) {
+    return beforeStart(db)
+  }
+
   const later = await scheduledAfter(db, match)
   const [next] = later
   const startsAt = startOf(match)
@@ -464,7 +496,7 @@ export async function saveRatings(
       SELECT s.id, v.appearance_id, v.grade, UTC_TIMESTAMP(), UTC_TIMESTAMP()
       FROM (${values}) v
       JOIN match_appearances a ON a.id = v.appearance_id AND a.match_id = ${input.matchId} AND a.ours = 1
-      JOIN matches m ON m.id = a.match_id AND m.status = 'played'
+      JOIN matches m ON m.id = a.match_id AND m.status = 'played' AND m.match_date >= ${ratingStartDate}
       JOIN supporters s ON s.id = ${input.supporterId} AND s.disabled_at IS NULL AND s.created_at < ${start}
       WHERE ${open}
       ON DUPLICATE KEY UPDATE grade = VALUES(grade), updated_at = UTC_TIMESTAMP()
@@ -476,7 +508,7 @@ export async function saveRatings(
         SELECT s.id, m.id, ${coach.staffId}, ${coachGrade}, UTC_TIMESTAMP(), UTC_TIMESTAMP()
         FROM matches m
         JOIN supporters s ON s.id = ${input.supporterId} AND s.disabled_at IS NULL AND s.created_at < ${start}
-        WHERE m.id = ${input.matchId} AND m.status = 'played' AND ${open}
+        WHERE m.id = ${input.matchId} AND m.status = 'played' AND m.match_date >= ${ratingStartDate} AND ${open}
         ON DUPLICATE KEY UPDATE staff_id = VALUES(staff_id), grade = VALUES(grade), updated_at = UTC_TIMESTAMP()
       `)
     }
@@ -492,6 +524,19 @@ export async function saveRatings(
   })
 
   return written ? { answer: 'saved', changed: earlier.size > 0 || earlierCoach !== undefined } : { answer: 'closed' }
+}
+
+/** The window while no match from `ratingStartDate` on was played, and what is next. */
+async function beforeStart(db: Database): Promise<RatingWindow> {
+  const [next] = await db
+    .select(columns)
+    .from(matches)
+    .innerJoin(clubs, eq(clubs.id, matches.clubId))
+    .where(and(eq(matches.status, 'scheduled'), sql`${matches.matchDate} >= ${ratingStartDate}`))
+    .orderBy(asc(matches.matchDate), sql`${matches.kickoffAt} is null`, asc(matches.kickoffAt), asc(matches.id))
+    .limit(1)
+
+  return next === undefined ? { beforeStart: true, state: 'none' } : { beforeStart: true, next, state: 'none' }
 }
 
 /** Whether the averages with the source `fans` of a match are written already. */

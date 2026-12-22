@@ -5,9 +5,14 @@ import { withoutIcons } from '#src/without-icons'
 
 import YearWinnersPage, { generateMetadata } from './page'
 
-const { ratingFigures } = vi.hoisted(() => ({ ratingFigures: vi.fn() }))
+const { findFirstRatedMatch, ratingFigures } = vi.hoisted(() => ({
+  findFirstRatedMatch: vi.fn(),
+  ratingFigures: vi.fn(),
+}))
 
 vi.mock('#src/fans/season-ratings', async (importOriginal) => ({ ...(await importOriginal<object>()), ratingFigures }))
+vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
+vi.mock('#src/fans/rating', () => ({ findFirstRatedMatch }))
 vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('NEXT_NOT_FOUND')
@@ -18,6 +23,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-11-22T12:00:00Z'))
   ratingFigures.mockReset()
+  findFirstRatedMatch.mockReset()
+  findFirstRatedMatch.mockResolvedValue(undefined)
   ratingFigures.mockResolvedValue({
     figures: [],
     oldRatings: [{ average: 7.1, name: 'Speler A', playerId: null, season: '2000/01' }],
@@ -31,6 +38,22 @@ afterEach(() => {
 })
 
 describe('the page Útblinker van het jaar', () => {
+  it('says from which day the matches of the running season count, and only for that season', async () => {
+    findFirstRatedMatch.mockResolvedValue({ matchDate: '2027-01-09', season: '2026/27' })
+
+    expect(renderToStaticMarkup(await YearWinnersPage())).toContain(
+      'Dit seizoen tellen de wedstrijden vanaf 9 januari 2027.',
+    )
+
+    findFirstRatedMatch.mockResolvedValue({ matchDate: '2027-08-08', season: '2027/28' })
+
+    expect(renderToStaticMarkup(await YearWinnersPage())).not.toContain('tellen de wedstrijden vanaf')
+  })
+
+  it('has no such line while the first match is not in the data', async () => {
+    expect(renderToStaticMarkup(await YearWinnersPage())).not.toContain('tellen de wedstrijden vanaf')
+  })
+
   it('has one h1, a card for the running season and for the winner that the season rating gives, with the best one in a soft card', async () => {
     const html = renderToStaticMarkup(await YearWinnersPage())
 

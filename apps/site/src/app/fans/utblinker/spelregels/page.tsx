@@ -36,6 +36,9 @@ export default function RatingRulesPage() {
             De uitblinker is de speler met het hoogste gemiddelde. Een speler telt mee vanaf 5 cijfers. De trainer is
             nooit de uitblinker.
           </List.Item>
+          <List.Item>
+            Dit seizoen beginnen de cijfers pas na de winterstop. Zo komt elke tegenstander één keer aan bod.
+          </List.Item>
         </List>
       </Card>
     </RulesPage>

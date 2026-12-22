@@ -18,7 +18,13 @@ if (process.env['DATABASE_URL'] === undefined && existsSync(envFile)) {
   }
 }
 
+// Útblinker counts only matches from 1 January 2027 (`rating-start.ts` in the db package).
+// The tests that are not about that start get an earlier day, so their matches of 2026 can be
+// rated; a test of the start mocks the file back to the real date.
+const ratingStartForTests = fileURLToPath(new URL('../../packages/db/src/rating-start.testing.ts', import.meta.url))
+
 export default defineConfig({
+  resolve: { alias: [{ find: /^.*\/rating-start\.ts$/, replacement: ratingStartForTests }] },
   test: {
     // The tests that make a database and run the migrations take several seconds on a busy
     // computer. The default of 5 seconds made them fail there and pass alone.

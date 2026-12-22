@@ -12,6 +12,7 @@ import { kickoffText } from '#src/fans/prediction'
 // window are in `@fansite/db/rating-window`; the page and the action only call these.
 
 export {
+  findFirstRatedMatch,
   findOwnCoachRating,
   findOwnRatings,
   findRatingWindow,

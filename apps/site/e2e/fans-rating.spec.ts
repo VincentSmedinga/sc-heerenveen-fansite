@@ -13,6 +13,10 @@ import { sentMails } from './fake-mail'
 // the other, in one worker.
 test.describe.configure({ mode: 'serial' })
 
+// Útblinker counts only matches from 1 January 2027 (#2340), and the match of these tests is
+// played ten minutes ago. The server of these tests starts the game earlier with
+// E2E_RATING_START_DATE (see playwright.config.ts); the unit tests cover the real start.
+
 const unique = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`
 
 /** Makes an account with the code from the fake mail server, and stays logged in. */

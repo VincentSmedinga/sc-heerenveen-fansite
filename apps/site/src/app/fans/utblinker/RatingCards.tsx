@@ -90,7 +90,14 @@ export function LateNotice() {
  * The card for the time that no window is open: when the next match is known, the one after
  * which the grades can be given, and otherwise a line without a date.
  */
-export function NextMatchCard({ next }: { next: RatingMatch | undefined }) {
+export function NextMatchCard({
+  beforeStart = false,
+  next,
+}: {
+  /** No match from the start of Útblinker (1 January 2027) was played yet. */
+  beforeStart?: boolean
+  next: RatingMatch | undefined
+}) {
   const clubs = next === undefined ? undefined : clubsOf(next)
 
   return (
@@ -100,8 +107,10 @@ export function NextMatchCard({ next }: { next: RatingMatch | undefined }) {
       </Heading>
       <Text>
         {next === undefined || clubs === undefined
-          ? 'De volgende wedstrijd is nog niet bekend. Zodra die is gespeeld en het verslag af is, geef je hier je cijfers.'
-          : `Na ${clubs.home} – ${clubs.away} (${nextDayText(next)}) geef je hier je cijfers, zodra het verslag af is.`}
+          ? beforeStart
+            ? 'Útblinker begint in 2027. Zodra de eerste wedstrijd van dat jaar is gespeeld en het verslag af is, geef je hier je cijfers.'
+            : 'De volgende wedstrijd is nog niet bekend. Zodra die is gespeeld en het verslag af is, geef je hier je cijfers.'
+          : `${beforeStart ? 'Útblinker begint in 2027. ' : ''}Na ${clubs.home} – ${clubs.away} (${nextDayText(next)}) geef je hier je cijfers, zodra het verslag af is.`}
       </Text>
     </Card>
   )

@@ -1,12 +1,20 @@
 import type { Metadata } from 'next'
 
+import { seasonOf } from '@fansite/db/season'
 import { Heading, Page, Text } from '@fansite/design-system'
 
+import { getDatabase } from '#src/database'
 import { fansPath } from '#src/fans-paths'
 import { BackLink } from '#src/fans/BackLink'
+import { findFirstRatedMatch } from '#src/fans/rating'
 import { ratingFigures, yearWinners } from '#src/fans/season-ratings'
 import { pageAreas } from '#src/page-areas'
 import { YearWinnerCards, yearWinnersSource } from '#src/SupporterRatingsCards'
+
+const startDay = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone: 'UTC', year: 'numeric' })
+
+/** The day of the first match that counts, in a sentence: "9 januari 2027". */
+const startDayText = (match: { matchDate: string }) => startDay.format(new Date(`${match.matchDate}T12:00:00Z`))
 
 const areas = pageAreas({ back: true, main: ['winners'] })
 
@@ -25,7 +33,9 @@ export const generateMetadata = (): Metadata => ({
  * gave. The card of the best of all seasons stands out.
  */
 export default async function YearWinnersPage() {
-  const winners = yearWinners(await ratingFigures(), new Date())
+  const now = new Date()
+  const winners = yearWinners(await ratingFigures(), now)
+  const first = await findFirstRatedMatch(getDatabase().db)
 
   return (
     <Page.Main areas={areas}>
@@ -33,6 +43,9 @@ export default async function YearWinnersPage() {
       <Page.Cell area="head">
         <Heading level={1}>Útblinker van het jaar</Heading>
         <Text appearance="intro">Deze spelers kregen van jullie de hoogste gemiddelde cijfers:</Text>
+        {first === undefined || first.season !== seasonOf(now) ? null : (
+          <Text>{`Dit seizoen tellen de wedstrijden vanaf ${startDayText(first)}.`}</Text>
+        )}
       </Page.Cell>
       <Page.Cell area="winners">
         <YearWinnerCards winners={winners} />
