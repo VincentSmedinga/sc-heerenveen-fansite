@@ -3,9 +3,32 @@
 // and this file is the step of the hourly import and the lines for its log. The step runs
 // after the steps that make persons, and a second run finds nothing left to link.
 import type { Database } from '@fansite/db/client'
-import type { MiddleNameLink, OpponentGoalCounts, OpponentPersonResult } from '@fansite/db/opponent-persons'
+import type {
+  FuzzyNameLink,
+  MiddleNameLink,
+  OpponentGoalCounts,
+  OpponentPersonResult,
+} from '@fansite/db/opponent-persons'
 
 import { linkOpponentGoals, linkOpponentPersons } from '@fansite/db/opponent-persons'
+
+/**
+ * A line for the log per link through the same name at the same club, the start of a longer
+ * name or one letter of difference (#2355): the name in the line-up, the club and the person,
+ * so a wrong link can be found.
+ */
+export function describeFuzzyNameLinks(links: readonly FuzzyNameLink[]): string[] {
+  const how = {
+    club: 'the same name at the club',
+    letter: 'a name with one letter of difference',
+    start: 'the start of a longer name',
+  }
+
+  return links.map(
+    ({ club, name, person, rule }) =>
+      `Opponents' players: '${name}' of ${club} got the person '${person}' through ${how[rule]}.`,
+  )
+}
 
 /**
  * A line for the log per link through a name without a middle name (#2204): the name in the
@@ -44,19 +67,23 @@ export function describeOpponentGoals({ linked, missedLinked, missedUnknown, unk
  * says nothing when there was no row without a person to look at.
  */
 export function describeOpponentPersons(counts: OpponentPersonResult): string[] {
-  const { excepted, goal, middle, middleLinks, name, nobody, several, squad } = counts
+  const { club, excepted, fuzzyLinks, goal, letter, middle, middleLinks, name, nobody, several, squad, start } = counts
 
-  if (goal + middle + name + nobody + several + excepted + squad === 0) {
+  if (goal + middle + name + nobody + several + excepted + squad + club + start + letter === 0) {
     return []
   }
 
   return [
     `Opponents' players: ${goal} got a person through a goal, ${name} through the name, ` +
+      `${club === 0 ? '' : `${club} through the same name at the club, `}` +
       `${middle === 0 ? '' : `${middle} through a name without a middle name, `}` +
+      `${start === 0 ? '' : `${start} through the start of a longer name, `}` +
+      `${letter === 0 ? '' : `${letter} through a name with one letter of difference, `}` +
       `${squad === 0 ? '' : `${squad} through the squad of the club, `}` +
       `${nobody} left without (the name fits nobody), ${several} left without (the name fits more than one person)` +
       `${excepted === 0 ? '' : `, ${excepted} left without (on the list of namesakes)`}.`,
     ...describeMiddleNameLinks(middleLinks),
+    ...describeFuzzyNameLinks(fuzzyLinks),
   ]
 }
 

@@ -6060,3 +6060,35 @@
   Een getal dat geen heel getal is (behalve xG), onder 0, of een balbezit boven 100 laat de wedstrijd over.
 - **Waarom:** de kaart op de wedstrijdpagina toont geen helften, en de bestanden blijven bewaard voor later.
 - **Alternatieven:** de helften nu al opslaan (twee keer zoveel kolommen voor iets wat niemand toont).
+
+## De regels van de spelers van de tegenstander gaan niet naar afstand maar naar de club
+
+- **Datum:** 22 december 2026
+- **Besluit:** een naam die na het vouwen niet gelijk is, koppelt alleen aan een persoon die bij de club bekend is uit onze eigen gegevens (#2355).
+  Bekend is een persoon met een plek in de selectie van de club, een rij als speler van de tegenstander tegen ons, een doelpunt voor de club of een eigen doelpunt tegen haar, of een gemiste strafschop voor haar, in elk seizoen.
+  Zo koppelt het begin van een naam van twee woorden of meer, en een naam met één letter verschil (een letter erbij, eraf of een andere; een verwisseling van twee letters telt als twee).
+  Beide regels willen ook één kandidaat in alle personen: een tweede persoon die past, maakt er `several` van.
+  De regel "dezelfde naam bij dezelfde club" vraagt dat niet: een andere rij van de club met die naam en een persoon, van elk seizoen en elke bron, geeft de persoon als al die rijen één persoon delen.
+  De regels gelden voor alle rijen van tegenstanders zonder persoon, ook die van de redactie en van de oude site.
+- **Waarom:** namen als Kool en Knol, of Hansen en Jansen, liggen één letter uit elkaar en zijn twee mensen.
+  Op de kopie van acceptatie van 22 december 2026 stonden vijf namen in 16 rijen die één letter afweken van een persoon die de club niet kent.
+  Zonder de eis "bekend bij de club" waren ze gekoppeld, en minstens een deel daarvan verkeerd.
+  De club is wat we al weten, dus een regel eromheen kost geen tabel en geen migratie.
+- **Alternatieven:** een afstand voor alle namen (koppelt die paren verkeerd); alleen met de hand koppelen (het beheer heeft er geen plek voor, en het zijn 32 rijen); de regels alleen voor rijen van de service (twee regels voor één functie).
+
+## Eén naamsleutel voor de namen van spelers
+
+- **Datum:** 22 december 2026
+- **Besluit:** `nameKey` in `@fansite/shared/player-name` is de sleutel waarmee `linkOpponentPersons` en `linkStatsApiGoals` twee schrijfwijzen van een naam vergelijken: kleine letters, geen accenten, elk ander teken of rij tekens (streepje, punt, apostrof, spaties) één spatie, Þ als "th" en ð als "d".
+  `linkOpponentPersons` en `linkStatsApiGoals` gebruiken hem; de twee eigen sleutels zijn weg.
+  `looseNameKey` van de oude Fansite blijft zoals hij is (#2355).
+- **Waarom:** twee sleutels liepen uiteen: de ene vouwde leestekens en Þ, de andere niet, en daardoor bleven spelers zonder persoon.
+- **Alternatieven:** de sleutel van de oude Fansite voor alles gebruiken (de import van de oude Fansite verandert dan mee).
+
+## Een doelpunt dat nergens past, koppelt aan het doelpunt met dezelfde voornaam in dezelfde minuut
+
+- **Datum:** 22 december 2026
+- **Besluit:** past een doelpunt van de tegenstander na de twee rondes van `linkStatsApiGoals` niet, dan koppelt een derde ronde het aan het ene doelpunt van het team in de bestanden dat in dezelfde minuut (met blessuretijd) valt, nog niet gebruikt is, en een maker heeft met dezelfde eerste gevouwen naam als de persoon van het doelpunt.
+  Een eigen doelpunt, een doelpunt van ons en een doelpunt zonder persoon doen niet mee (#2355).
+- **Waarom:** de voornaam in dezelfde minuut van hetzelfde team is genoeg om een speler te herkennen wiens achternaam anders is geschreven, en te weinig om een doelpunt dat de bronnen verschillend toekennen toch te koppelen.
+- **Alternatieven:** ook de achternaam laten tellen (dat is de reden dat het doelpunt niet past); de minuut ruimer nemen (koppelt een ander doelpunt).

@@ -707,6 +707,46 @@ describe('the import of the match reports of TheStatsAPI (#2174)', () => {
       expect((await reportOf(matchId))?.status).toBe('klaar')
     })
 
+    it('fits a goal of the opponent by the first name when the surname differs, and gives the person to the row (#2355)', async () => {
+      await addSquad(undefined, early)
+      const [person] = await database.db.insert(persons).values({ name: 'Bes Gost' }).$returningId()
+      const matchId = await earlyMatch(
+        [
+          { minute: 12, name: 'Jan Fries' },
+          { minute: 30, name: 'Bes Gost', ours: false },
+        ],
+        { goalsAgainst: 1, goalsFor: 1 },
+      )
+
+      await database.db.update(matchGoals).set({ personId: person!.id }).where(eq(matchGoals.sourceName, 'Bes Gost'))
+      await writeFiles(
+        earlyFiles({
+          events: [
+            { minute: 12, player: ourId(9), team: 'us', type: 'goal' },
+            { minute: 30, player: theirId(1), team: 'them', type: 'goal' },
+          ],
+          score: { away: 1, home: 1 },
+          subs: [],
+        }),
+      )
+      await run()
+
+      expect((await goalsOf(matchId)).map((goal) => goal.appearanceId !== null)).toEqual([true, true])
+      expect((await reportOf(matchId))?.status).toBe('klaar')
+      expect(lines).toContain(
+        "2022-11-13 Testdorp FC: the goal of Bes Gost in minute 30 fits a goal of the files through the first name of 'Bes Gost'",
+      )
+
+      const rows = await appearancesOf(matchId)
+
+      expect(rows.find((row) => row.sourceName === 'Bes Gast')?.personId).toBe(person!.id)
+
+      // A second run changes nothing.
+      lines.length = 0
+      await run()
+      expect(lines.at(-1)).toContain('1 unchanged')
+    })
+
     it('skips a match whose files have no starting eleven', async () => {
       await addSquad(undefined, early)
       await earlyMatch()

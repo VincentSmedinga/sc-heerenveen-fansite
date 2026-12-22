@@ -415,8 +415,10 @@ describe('searchOpponentPersons', () => {
 
   it('never changes a row with a person', async () => {
     const club = await addClub('N.E.C.', 'Q10')
+    // The row with the person is at another club: the same name at one club would follow it.
+    const away = await addClub('Vitesse', 'Q20')
 
-    await addMatch(club, '1995/96', 'Piet Smit')
+    await addMatch(away, '1995/96', 'Piet Smit')
 
     const [other] = await connection.db.insert(persons).values({ wikipediaPage: 'Een ander' }).$returningId()
 

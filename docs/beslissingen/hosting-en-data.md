@@ -1415,6 +1415,7 @@
   Een doelpunt met een persoon, een eigen doelpunt, een doelpunt van een wedstrijd met `goals_edited` en een titel van de Engelse Wikipedia blijven zoals ze zijn, en de regel maakt geen persoon.
   `pnpm run import:status` noemt per seizoen hoeveel doelpunten van tegenstanders geen persoon hebben, met hoeveel een pagina hebben, hoeveel alleen een achternaam.
 - **Later:** sinds 19 december 2026 krijgt ook een naam die alleen in een tussennaam verschilt van precies één persoon die persoon (#2204); zie _Een tegenstander krijgt zijn persoon ook als alleen een tussennaam verschilt_.
+- **Later:** sinds 22 december 2026 vouwt de naam ook leestekens, Þ en ð (`nameKey` in `@fansite/shared/player-name`), en koppelt `linkOpponentPersons` ook dezelfde naam bij dezelfde club, het begin van een naam en een naam met één letter verschil, de laatste twee alleen voor een persoon die de club kent (#2355); zie _De regels van de spelers van de tegenstander gaan niet naar afstand maar naar de club_ in `importer.md`.
 
 ## Personen van tegenstanders komen alleen uit Wikipedia en Wikidata
 

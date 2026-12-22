@@ -196,14 +196,18 @@ describe('linkOpponentPersons (#1544)', () => {
     const row = await addAppearance('Jan de Vries', { ours: true, playerId: player?.id ?? 0 })
 
     expect(await linkOpponentPersons(database.db)).toEqual({
+      club: 0,
       excepted: 0,
+      fuzzyLinks: [],
       goal: 0,
+      letter: 0,
       middle: 0,
       middleLinks: [],
       name: 0,
       nobody: 0,
       several: 0,
       squad: 0,
+      start: 0,
     })
     expect(await personOf(row)).toBeNull()
   })
@@ -216,14 +220,18 @@ describe('linkOpponentPersons (#1544)', () => {
     const row = await addAppearance('Jan de Vries', { personId: kept })
 
     expect(await linkOpponentPersons(database.db)).toEqual({
+      club: 0,
       excepted: 0,
+      fuzzyLinks: [],
       goal: 0,
+      letter: 0,
       middle: 0,
       middleLinks: [],
       name: 0,
       nobody: 0,
       several: 0,
       squad: 0,
+      start: 0,
     })
     expect(await personOf(row)).toBe(kept)
   })
@@ -279,14 +287,18 @@ describe('linkOpponentPersons (#1544)', () => {
     expect(await personOf(second)).toBeNull()
     expect(await linkOpponentPersons(database.db)).toMatchObject({ name: 1 })
     expect(await linkOpponentPersons(database.db)).toEqual({
+      club: 0,
       excepted: 0,
+      fuzzyLinks: [],
       goal: 0,
+      letter: 0,
       middle: 0,
       middleLinks: [],
       name: 0,
       nobody: 0,
       several: 0,
       squad: 0,
+      start: 0,
     })
     expect(await personOf(second)).toBe(person)
   })
@@ -547,5 +559,313 @@ describe('linkOpponentGoals for the missed penalties of Wikipedia (#408)', () =>
 
     expect(await linkOpponentGoals(database.db)).toEqual({ linked: 0, missedLinked: 0, missedUnknown: 0, unknown: 0 })
     expect([await missPerson(englishMiss), await missPerson(edited)]).toEqual([null, null])
+  })
+})
+
+describe('linkOpponentPersons beyond the whole name (#2355)', () => {
+  /** A match against a club in a season, with a report, and its id. */
+  const addMatch = async (club: number, season: string, day: string) => {
+    const [match] = await database.db
+      .insert(matches)
+      .values({
+        clubId: club,
+        competition: 'Eredivisie',
+        goalsAgainst: 0,
+        goalsFor: 0,
+        home: true,
+        kickoffAt: new Date(`${day}T18:45:00Z`),
+        matchDate: day,
+        opponent: 'Testdorp',
+        round: 'Speelronde 1',
+        season,
+        status: 'played',
+      })
+      .$returningId()
+
+    await database.db.insert(matchReports).values({ matchId: match?.id ?? 0, status: 'klaar' })
+
+    return match?.id ?? 0
+  }
+  const addClub = async (name: string) => {
+    const [added] = await database.db
+      .insert(clubs)
+      .values({ name, slug: name.toLowerCase().replaceAll(' ', '-') })
+      .$returningId()
+
+    return added?.id ?? 0
+  }
+  const knowBySquad = async (personId: number, club = clubId) => {
+    await database.db
+      .insert(clubSquadPlayers)
+      .values({ clubId: club, personId, readAt: new Date('2026-11-20T10:00:00Z'), sourceName: `Squad ${personId}` })
+  }
+
+  describe('the folded name', () => {
+    it('links a name that only writes its dash, full stop or Þ differently', async () => {
+      const dashed = await addPerson('Jan Piet Test')
+      const iceland = await addPerson('Þór Hekla')
+      const first = await addAppearance('Jan-Piet Test')
+      const second = await addAppearance('Thor Hekla')
+
+      expect(await linkOpponentPersons(database.db)).toMatchObject({ name: 2 })
+      expect(await personOf(first)).toBe(dashed)
+      expect(await personOf(second)).toBe(iceland)
+    })
+
+    it('leaves a name that fits two persons, and keeps a son with jr. apart from his father', async () => {
+      const father = await addPerson('Jan Test')
+      const son = await addPerson('Jan Test jr.')
+
+      await addPerson('Els Dubbel')
+      await addPerson('Els-Dubbel')
+
+      const fathers = await addAppearance('Jan Test')
+      const sons = await addAppearance('Jan Test jr')
+      const twice = await addAppearance('els dubbel')
+
+      expect(await linkOpponentPersons(database.db)).toMatchObject({ name: 2, several: 1 })
+      expect(await personOf(fathers)).toBe(father)
+      expect(await personOf(sons)).toBe(son)
+      expect(await personOf(twice)).toBeNull()
+    })
+  })
+
+  describe('the same name at the same club', () => {
+    it('gives a nickname the person that another row of the club has, in any season, and names the link', async () => {
+      const person = await addPerson('Bram Willem Test')
+      const other = await addMatch(clubId, '2024/25', '2025-02-01')
+
+      await addAppearance('Bram', { matchId: other, personId: person })
+
+      const row = await addAppearance('Bram')
+
+      expect(await linkOpponentPersons(database.db)).toMatchObject({
+        club: 1,
+        fuzzyLinks: [{ club: 'N.E.C.', name: 'Bram', person: 'Bram Willem Test', rule: 'club' }],
+      })
+      expect(await personOf(row)).toBe(person)
+    })
+
+    it('reads the rows of all matches of the club when a save looks at one match', async () => {
+      const person = await addPerson('Bram Willem Test')
+      const other = await addMatch(clubId, '2024/25', '2025-02-01')
+
+      await addAppearance('Bram', { matchId: other, personId: person })
+
+      const row = await addAppearance('Bram')
+
+      expect(await linkOpponentPersons(database.db, { matchId })).toMatchObject({ club: 1 })
+      expect(await personOf(row)).toBe(person)
+    })
+
+    it('keeps a name at two clubs apart, one person each', async () => {
+      const second = await addClub('Testdorp FC')
+      const here = await addPerson('Bram Een')
+      const there = await addPerson('Bram Twee')
+      const otherMatch = await addMatch(second, '2026/27', '2026-09-01')
+
+      await addAppearance('Bram', { matchId: otherMatch, personId: there })
+      await addAppearance('Bram', { personId: here, place: 2 })
+
+      const row = await addAppearance('Bram', { place: 3 })
+      const away = await addAppearance('Bram', { matchId: otherMatch, place: 4 })
+
+      expect(await linkOpponentPersons(database.db)).toMatchObject({ club: 2 })
+      expect(await personOf(row)).toBe(here)
+      expect(await personOf(away)).toBe(there)
+    })
+
+    it('leaves the row when the rows of the club carry two persons', async () => {
+      const one = await addPerson('Bram Een')
+      const two = await addPerson('Bram Twee')
+      const other = await addMatch(clubId, '2024/25', '2025-02-01')
+
+      await addAppearance('Bram', { matchId: other, personId: one })
+      await addAppearance('Bram', { matchId: other, personId: two, place: 2 })
+
+      const row = await addAppearance('Bram')
+
+      expect(await linkOpponentPersons(database.db)).toMatchObject({ club: 0, several: 1 })
+      expect(await personOf(row)).toBeNull()
+    })
+  })
+
+  describe('the start of a name', () => {
+    it('links a short name to the longer name of a person the club knows', async () => {
+      const person = await addPerson('Jan Pieter Test')
+
+      await knowBySquad(person)
+
+      const row = await addAppearance('Jan Pieter')
+
+      expect(await linkOpponentPersons(database.db)).toMatchObject({
+        fuzzyLinks: [{ club: 'N.E.C.', name: 'Jan Pieter', person: 'Jan Pieter Test', rule: 'start' }],
+        start: 1,
+      })
+      expect(await personOf(row)).toBe(person)
+    })
+
+    it('refuses a person the club does not know, one word, and a start that two persons share', async () => {
+      await addPerson('Kees Lodewijk Test')
+      const one = await addPerson('Jan Pieter Test')
+      const two = await addPerson('Jan Pieter Toet')
+
+      await knowBySquad(one)
+      await knowBySquad(two)
+      await addPerson('Zoet Lodewijk Naam')
+
+      const refused = await addAppearance('Kees Lodewijk')
+      const single = await addAppearance('Kees', { place: 2 })
+      const shared = await addAppearance('Jan Pieter', { place: 3 })
+
+      expect(await linkOpponentPersons(database.db)).toMatchObject({ nobody: 2, several: 1, start: 0 })
+      expect(await personOf(refused)).toBeNull()
+      expect(await personOf(single)).toBeNull()
+      expect(await personOf(shared)).toBeNull()
+    })
+  })
+
+  describe('one letter of difference', () => {
+    it('links a letter more, a letter less and another letter, for a person the club knows', async () => {
+      const names = ['Aron Zeist', 'Bert Hoorn', 'Cees Vlot']
+
+      for (const name of names) {
+        await knowBySquad(await addPerson(name))
+      }
+
+      const more = await addAppearance('Aron Zeisst')
+      const less = await addAppearance('Bert Horn', { place: 2 })
+      const other = await addAppearance('Cees Vlop', { place: 3 })
+
+      expect(await linkOpponentPersons(database.db)).toMatchObject({
+        fuzzyLinks: expect.arrayContaining([
+          { club: 'N.E.C.', name: 'Aron Zeisst', person: 'Aron Zeist', rule: 'letter' },
+        ]),
+        letter: 3,
+      })
+      expect([await personOf(more), await personOf(less), await personOf(other)].every((id) => id !== null)).toBe(true)
+    })
+
+    it('refuses a person of another club, two letters, two letters swapped and two persons one letter away', async () => {
+      const second = await addClub('Testdorp FC')
+      const away = await addPerson('Dirk Mulder')
+      const known = await addPerson('Evert Brand')
+
+      await knowBySquad(away, second)
+      await knowBySquad(known)
+      await knowBySquad(await addPerson('Fred Smit'))
+      await knowBySquad(await addPerson('Gert Kuipers'))
+      await addPerson('Gert Kuiper')
+      await addPerson('Gert Kuipert')
+
+      const otherClub = await addAppearance('Dirk Muldor')
+      const twoLetters = await addAppearance('Evert Branzz', { place: 2 })
+      const swapped = await addAppearance('Fred Smti', { place: 3 })
+      const crowded = await addAppearance('Gert Kuipera', { place: 4 })
+
+      expect(await linkOpponentPersons(database.db)).toMatchObject({ letter: 0, nobody: 3, several: 1 })
+
+      for (const row of [otherClub, twoLetters, swapped, crowded]) {
+        expect(await personOf(row)).toBeNull()
+      }
+    })
+
+    it('refuses two names that are two players unless the club knows one of them', async () => {
+      const kool = await addPerson('Piet Kool')
+      await addPerson('Piet Knol')
+      const refused = await addAppearance('Piet Kook', { place: 2 })
+      const between = await addAppearance('Piet Knoo', { place: 3 })
+
+      // Kook is one letter from Kool only, Knoo one letter from Knol only; nobody knows them.
+      expect(await linkOpponentPersons(database.db)).toMatchObject({ letter: 0, nobody: 2 })
+      expect(await personOf(refused)).toBeNull()
+
+      await knowBySquad(kool)
+      expect(await linkOpponentPersons(database.db)).toMatchObject({ letter: 1, nobody: 1 })
+      expect(await personOf(refused)).toBe(kool)
+      expect(await personOf(between)).toBeNull()
+    })
+  })
+
+  describe('where a person is known', () => {
+    it('knows him by a squad, a row, a goal, an own goal against the club and a missed penalty', async () => {
+      const other = await addMatch(clubId, '2024/25', '2025-02-01')
+      const bySquad = await addPerson('Aron Zeist')
+      const byRow = await addPerson('Bert Hoorn')
+      const byGoal = await addPerson('Cees Vlot')
+      const byOwnGoal = await addPerson('Dirk Mulder')
+      const byMiss = await addPerson('Evert Brand')
+
+      await knowBySquad(bySquad)
+      await addAppearance('Bert H.', { matchId: other, personId: byRow, place: 9 })
+      await database.db.insert(matchGoals).values({ matchId: other, ours: false, personId: byGoal, sourceName: 'Vlot' })
+      await database.db
+        .insert(matchGoals)
+        .values({ matchId: other, ours: true, ownGoal: true, personId: byOwnGoal, sourceName: 'Mulder' })
+      await database.db.insert(matchPenaltyMisses).values({
+        createdAt: new Date('2026-12-18T10:00:00Z'),
+        matchId: other,
+        name: 'Brand',
+        ours: false,
+        personId: byMiss,
+      })
+
+      const rows = []
+
+      for (const [place, name] of ['Aron Zeisd', 'Bert Hoorm', 'Cees Vloo', 'Dirk Muldor', 'Evert Brans'].entries()) {
+        rows.push(await addAppearance(name, { place: place + 1 }))
+      }
+
+      expect(await linkOpponentPersons(database.db)).toMatchObject({ letter: 5 })
+      expect(await Promise.all(rows.map(personOf))).toEqual([bySquad, byRow, byGoal, byOwnGoal, byMiss])
+    })
+
+    it('does not know a person by a goal of ours, an own goal of ours or a missed penalty of ours', async () => {
+      const ours = await addPerson('Aron Zeist')
+      const own = await addPerson('Bert Hoorn')
+      const miss = await addPerson('Cees Vlot')
+
+      await database.db.insert(matchGoals).values({ matchId, ours: true, personId: ours, sourceName: 'Zeist' })
+      await database.db
+        .insert(matchGoals)
+        .values({ matchId, ours: false, ownGoal: true, personId: own, sourceName: 'Hoorn' })
+      await database.db.insert(matchPenaltyMisses).values({
+        createdAt: new Date('2026-12-18T10:00:00Z'),
+        matchId,
+        name: 'Vlot',
+        ours: true,
+        personId: miss,
+      })
+
+      await addAppearance('Aron Zeisd')
+      await addAppearance('Bert Hoorm', { place: 2 })
+      await addAppearance('Cees Vloo', { place: 3 })
+
+      expect(await linkOpponentPersons(database.db)).toMatchObject({ letter: 0, nobody: 3 })
+    })
+  })
+
+  it('never changes a row that has a person already, by any of the new rules', async () => {
+    const kept = await addPerson('Piet Jansen')
+    const wanted = await addPerson('Jan Pieter Test')
+
+    await knowBySquad(wanted)
+
+    const start = await addAppearance('Jan Pieter', { personId: kept })
+    const folded = await addAppearance('Jan-Pieter Test', { personId: kept, place: 2 })
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ club: 0, letter: 0, name: 0, start: 0 })
+    expect(await personOf(start)).toBe(kept)
+    expect(await personOf(folded)).toBe(kept)
+  })
+
+  it('finds nothing to do the second time', async () => {
+    const person = await addPerson('Jan Pieter Test')
+
+    await knowBySquad(person)
+    await addAppearance('Jan Pieter')
+    await linkOpponentPersons(database.db)
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ club: 0, letter: 0, name: 0, start: 0 })
   })
 })

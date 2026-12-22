@@ -5,10 +5,9 @@
 import type { CardKind, IncidentKind, MatchReport, ReportMatch } from '@fansite/shared/match-report'
 
 import { checkMatchReport, formationProblem } from '@fansite/shared/match-report'
+import { nameKey } from '@fansite/shared/player-name'
 
 import type { StatsApiEvent, StatsApiMatchFiles, StatsApiPlayerStats, StatsApiTeamSheet } from './thestatsapi-files.ts'
-
-import { looseNameKey } from './old-site-report.ts'
 
 /** The last minute the database accepts, and the minutes after which added time can follow. */
 const lastMinute = 120
@@ -32,7 +31,13 @@ export type DerivedStatsApiReport = {
   unreported: string[]
 }
 
-export type GoalLink = { appearance: null | number; assist: null | number; goalId: number }
+export type GoalLink = {
+  appearance: null | number
+  assist: null | number
+  /** True when only the third round (the first name, same minute) linked the goal (#2355). */
+  byFirstName: boolean
+  goalId: number
+}
 
 /** A player of ours, as his row in `players` of the season has him. */
 export type OurPlayer = { id: number; name: string; shirtNumber: null | number }
@@ -62,6 +67,8 @@ export type StoredGoal = {
   ours: boolean
   ownGoal: boolean
   penalty: boolean
+  /** The name of the person of the goal, when it has one, for the third round of the links. */
+  personName: null | string
   playerId: null | number
   stoppageMinutes: null | number
 }
@@ -393,15 +400,20 @@ export const goalMinuteTolerance = 3
  * The links from the goals of the match to the players of the report, one for each stored goal
  * in order. A goal fits a goal of the timeline with the same team and scorer, in the same
  * minute or a few minutes away (`goalMinuteTolerance`); the goals in the same minute are linked
- * first, so a close goal never takes the place of an exact one. A goal that does not fit stays
- * without a player. The assist is linked only when it is certain: the team scored one goal, and
- * exactly one of its players has assists, one of them.
+ * first, so a close goal never takes the place of an exact one. A goal of the opponent that
+ * still does not fit gets a third round (#2355): the one goal of the files that no goal uses
+ * yet, of the same team and in the same minute (added time too), whose scorer has the same
+ * first name as the person of the goal. That is for a scorer whose surname the files write
+ * differently. It never applies to an own goal, a goal of ours or a goal without a person.
+ * A goal that does not fit stays without a player. The assist is linked only when it is
+ * certain: the team scored one goal, and exactly one of its players has assists, one of them.
  */
 export function linkStatsApiGoals(report: DerivedStatsApiReport, goals: readonly StoredGoal[]): GoalLink[] {
   const used = new Set<StatsApiGoal>()
   const links = goals.map((goal) => ({
     appearance: null as null | number,
     assist: null as null | number,
+    byFirstName: false,
     goalId: goal.id,
   }))
 
@@ -432,6 +444,39 @@ export function linkStatsApiGoals(report: DerivedStatsApiReport, goals: readonly
         used.add(found)
         links[index]!.appearance = found.appearance
       }
+    }
+  }
+
+  for (const [index, goal] of goals.entries()) {
+    if (
+      links[index]!.appearance !== null ||
+      goal.ours ||
+      goal.ownGoal ||
+      goal.minute === null ||
+      goal.personName === null
+    ) {
+      continue
+    }
+
+    const firstName = nameKey(goal.personName).split(' ')[0]
+    const same = report.goals.filter((one) => {
+      const scorer = report.appearances[one.appearance]!
+
+      return (
+        !used.has(one) &&
+        !one.ours &&
+        !one.ownGoal &&
+        one.minute === goal.minute &&
+        (one.stoppage ?? 0) === (goal.stoppageMinutes ?? 0) &&
+        firstName !== '' &&
+        [scorer.name, scorer.fileName].some((name) => nameKey(name).split(' ')[0] === firstName)
+      )
+    })
+
+    if (same.length === 1) {
+      used.add(same[0]!)
+      links[index]!.appearance = same[0]!.appearance
+      links[index]!.byFirstName = true
     }
   }
 
@@ -475,11 +520,6 @@ function momentOf(event: StatsApiEvent) {
     : { minute: event.minute, stoppage }
 }
 
-/** The loose key of a name, with the Icelandic letters as they are written without them. */
-function nameKey(name: string) {
-  return looseNameKey(name.toLowerCase().replaceAll('þ', 'th').replaceAll('ð', 'd'))
-}
-
 /**
  * Whether a name of a goal is that of a whole name: its end, such as `Van Bergen`, or an
  * initial and its end, such as `T. van Bergen`.
@@ -501,6 +541,6 @@ function namesMatch(goalName: string, fullName: string) {
   return (
     short !== '' &&
     (full === short || full.endsWith(` ${short}`) || sameEnds) &&
-    (initial === undefined || full.startsWith(looseNameKey(initial)))
+    (initial === undefined || full.startsWith(nameKey(initial)))
   )
 }
