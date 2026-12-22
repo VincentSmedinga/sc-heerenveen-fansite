@@ -1708,6 +1708,7 @@ Een wedstrijd in Te doen staat ook in zijn eigen groep, en een groep zonder weds
 Wat een wedstrijd mist, bepaalt één functie, `lacksOf` in `src/beheer/match-lacks.ts`, voor de lijst, de startpagina en de kaart Aan de beurt.
 In elk seizoen: een uitslag twee uur na de aftrap (`lacksResult`), een verslag dat niet meer klopt en een wijziging of afwijking van Wikipedia, ook bij een wedstrijd die nog niet gespeeld is.
 Alleen in het lopende seizoen ook: een verslag dat er niet is of niet af is, een ruststand en de toeschouwers, behalve bij de KNVB Beker en de Johan Cruijff Schaal.
+Een ruststand die uit de doelpunten volgt, staat bij de wedstrijd bewaard (bron `doelpunten`, zie _De ruststand uit de doelpunten wordt bewaard_), dus "Ruststand ontbreekt" telt alleen wedstrijden waarvan de doelpunten er geen geven.
 De kolom Uitslag heeft een label met de toon `attention` per punt: "Uitslag ontbreekt", "Ruststand ontbreekt", "Toeschouwers ontbreken", "Wikipedia wacht" en "Wikipedia wijkt af".
 In de kolom Verslag zijn "Geen" en "Niet af" in het lopende seizoen een label met de toon `todo`, en "Klopt niet" een label met de toon `attention`.
 Een oud adres met `?tonen=` toont de lijst: de parameter doet niets meer.

@@ -1084,6 +1084,29 @@ describe('listAdminMatches and findMatch', () => {
     ])
   })
 
+  it('works out the score at half-time from the goals at once, and stops listing it as missing (#2360)', async () => {
+    const id = await addMatch()
+
+    await saveEntry(
+      database.db,
+      userId,
+      id,
+      entry({ goals: [goal({ minute: 12 }), goal({ minute: 50, ours: false }), goal({ minute: 80 })] }),
+      'Doelpunten',
+      t0,
+    )
+
+    expect(await stored(id)).toMatchObject({ halfTimeAgainst: 0, halfTimeFor: 1, halfTimeSource: 'doelpunten' })
+
+    const { rows } = await listAdminMatches(database.db, '2026/27', new Date('2026-11-01T12:00:00Z'))
+
+    expect(rows.find((row) => row.id === id)?.lacks).toEqual(['verslag', 'toeschouwers'])
+
+    // A goal without a minute: the score is not certain any more, and it goes.
+    await saveEntry(database.db, userId, id, entry({ goals: [goal({ minute: null }), goal({ minute: 80 })] }), 'x', t0)
+    expect(await stored(id)).toMatchObject({ halfTimeAgainst: null, halfTimeFor: null, halfTimeSource: null })
+  })
+
   it('finds a match with its goals, its marker with the email of the editor, and the squad of its season', async () => {
     const id = await addMatch()
 

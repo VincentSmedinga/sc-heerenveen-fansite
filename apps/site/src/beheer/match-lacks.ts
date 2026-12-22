@@ -61,7 +61,7 @@ const cupCompetitions: ReadonlySet<string> = new Set(['Johan Cruijff Schaal', 'K
  * also before the match is played. Only in the current season (`current`), where the editors
  * work every day: a report that is missing or not done for a match that is over, and the
  * half-time score and the attendance of a match that was played with a score. The older seasons
- * have almost no reports and no half-time scores; their gaps stay on Kwaliteit van wedstrijden.
+ * have almost no reports; their gaps stay on Kwaliteit van wedstrijden.
  */
 export function lacksOf(match: LackFacts, { current, now }: { current: boolean; now: Date }): MatchLack[] {
   const withoutResult = lacksResult(match, now)

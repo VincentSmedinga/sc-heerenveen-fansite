@@ -1,8 +1,8 @@
 // Fills the stadium of the played matches that have none (#1293), mostly those of the old
 // fansite: the home ground of the home club on the day of the match. The rule is
 // `fillStadiumsFromHomeGrounds` in `@fansite/db/stadiums`; this file is the command around it
-// and the lines for the log. The regular import runs it after every other step, so a match
-// that arrives without a stadium gets one by itself.
+// and the lines for the log. The regular import runs it after every other step but the scores
+// at half-time, so a match that arrives without a stadium gets one by itself.
 import type { Database } from '@fansite/db/client'
 import type { FillResult, FillSkipReason } from '@fansite/db/stadiums'
 

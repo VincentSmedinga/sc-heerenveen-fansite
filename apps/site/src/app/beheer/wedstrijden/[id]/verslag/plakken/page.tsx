@@ -11,7 +11,9 @@ import { parseItemId } from '#src/beheer/items'
 import { findReportScreen, reportBasis, seriesOf } from '#src/beheer/match-reports'
 import { describeStored } from '#src/beheer/report-paste'
 import { requireRole } from '#src/beheer/require-role'
+import { scoreSides } from '#src/beheer/up-next'
 import { getDatabase } from '#src/database'
+import { shownHalfTime } from '#src/half-time'
 import { describeShowDelay } from '#src/matches'
 
 import { submitPaste } from './actions'
@@ -39,6 +41,7 @@ export default async function PasteReportPage({ params }: Props) {
   }
 
   const { match, report, squad } = screen
+  const shownSource = shownHalfTime({ match, stored: report })?.source
   const clubs = match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`
 
   return (
@@ -46,6 +49,7 @@ export default async function PasteReportPage({ params }: Props) {
       action={submitPaste.bind(null, match.id, reportBasis(report))}
       cancelHref={reportPath(match.id)}
       choices={{
+        halfTimeSource: shownSource === 'redactie' ? undefined : shownSource,
         home: match.home,
         matchHref: matchPath(match.id),
         opponent: match.opponent,
@@ -65,7 +69,9 @@ export default async function PasteReportPage({ params }: Props) {
           <Heading level={1}>Verslag plakken: {clubs}</Heading>
           <Text appearance="meta">
             {match.competition}, {match.round} · {describeEntryKickoff(match)} ·{' '}
-            {match.status === 'played' ? `Uitslag ${match.goalsFor}–${match.goalsAgainst}` : 'Nog geen uitslag'}
+            {match.status === 'played'
+              ? `Uitslag ${scoreSides(match, match.goalsFor ?? 0, match.goalsAgainst ?? 0).join('–')}`
+              : 'Nog geen uitslag'}
           </Text>
         </Page.Cell>
         <PasteToolbar />

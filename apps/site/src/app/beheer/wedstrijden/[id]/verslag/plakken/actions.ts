@@ -12,6 +12,7 @@ import { readPastedReport } from '#src/beheer/report-paste'
 import { firstPasteState, pasteMaxLength, type PasteState } from '#src/beheer/report-paste-state'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
+import { shownHalfTime } from '#src/half-time'
 
 import { submitReport } from '../actions'
 
@@ -88,7 +89,8 @@ export async function submitPaste(
 
   const read = readPastedReport(text, screen.squad, {
     bron: screen.report?.report.source ?? '',
-    ruststand: halfTimeValuesOf(screen.match),
+    // What the form shows: the score the match page shows (#2360).
+    ruststand: halfTimeValuesOf(shownScore(screen)),
   })
   // The text has no series, so the kicks that are stored stay, as the form holds them.
   const result = { ...read, values: keepShootout(read.values, screen.report, screen.squad) }
@@ -102,4 +104,17 @@ export async function submitPaste(
     unread: result.unread,
     version,
   }
+}
+
+/** The score at half-time of the screen's match, in the shape the form's values take. */
+function shownScore({
+  match,
+  report,
+}: {
+  match: Parameters<typeof shownHalfTime>[0]['match']
+  report: Parameters<typeof shownHalfTime>[0]['stored']
+}) {
+  const shown = shownHalfTime({ match, stored: report })
+
+  return shown === null ? undefined : { halfTimeAgainst: shown.score.against, halfTimeFor: shown.score.for }
 }

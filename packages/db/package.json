@@ -24,6 +24,7 @@
     "./match-changes": "./src/match-changes.ts",
     "./match-conflict-mail": "./src/match-conflict-mail.ts",
     "./match-conflicts": "./src/match-conflicts.ts",
+    "./half-time-from-goals": "./src/half-time-from-goals.ts",
     "./match-edits": "./src/match-edits.ts",
     "./match-lookup": "./src/match-lookup.ts",
     "./match-search": "./src/match-search.ts",

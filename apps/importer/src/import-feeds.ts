@@ -68,6 +68,7 @@ import { finishRun, reasonOf, recordLockTaken, recordReport, removeOldRuns, star
 import { importOpponentSearch } from './search-opponent-persons.ts'
 import { syncItemClubs } from './store-item-clubs.ts'
 import { describeError } from './text.ts'
+import { updateHalfTimes } from './update-half-times.ts'
 
 /**
  * What came of one feed. Like `FetchOutcome`, every result is a value, so a failing feed never
@@ -512,11 +513,16 @@ export async function runImport(
         (error: unknown) => [`Player addresses: warning, not updated: ${describeError(error)}`],
       )
 
-      // Last: a match that came without a stadium gets the home ground of its home club
-      // (#1293).
-      // A failure is a warning, not a failed import.
+      // After the other steps: a match that came without a stadium gets the home ground of its
+      // home club (#1293). A failure is a warning, not a failed import.
       const stadiumLines = await fillStadiums(db).catch((error: unknown) => [
         `Stadiums of matches: warning, not filled: ${describeError(error)}`,
+      ])
+
+      // Last of all: the score at half-time of a played match follows from its goals (#2360),
+      // so the goals of every step above are in. A failure is a warning, not a failed import.
+      const halfTimeLines = await updateHalfTimes(db).catch((error: unknown) => [
+        `Scores at half-time from the goals: warning, not updated: ${describeError(error)}`,
       ])
 
       await finishRun(db, runId, clock())
@@ -531,6 +537,7 @@ export async function runImport(
           ...opponentLines,
           ...addresses,
           ...stadiumLines,
+          ...halfTimeLines,
         ],
         reports,
         wikipedia,

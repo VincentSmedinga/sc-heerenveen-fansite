@@ -26,7 +26,9 @@ import { checkReportForm } from '#src/beheer/report-form'
 import { previewMatchOf } from '#src/beheer/report-preview-match'
 import { requireRole } from '#src/beheer/require-role'
 import { SaveButtons } from '#src/beheer/SaveButtons'
+import { scoreSides } from '#src/beheer/up-next'
 import { getDatabase } from '#src/database'
+import { shownHalfTime } from '#src/half-time'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { describeShowDelay } from '#src/matches'
 
@@ -98,6 +100,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
   const clubs = match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`
   const title = `${match.round} (${match.competition}): ${clubs}`
   const values = valuesOfReport(report, goals, squad, match)
+  const shownSource = shownHalfTime({ match, stored: report })?.source
   const previousLineUp = await findPreviousLineUp(getDatabase().db, match, squad)
   const previousOpponentLineUp = await findPreviousOpponentLineUp(getDatabase().db, match)
   // A report that is stored is judged again, so what is wrong shows. A new one has nothing
@@ -110,6 +113,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
     <ReportFormProvider
       action={submitReport.bind(null, match.id, reportBasis(report))}
       choices={{
+        halfTimeSource: shownSource === 'redactie' ? undefined : shownSource,
         home: match.home,
         matchHref: matchPath(match.id),
         matchId: match.id,
@@ -142,7 +146,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
           <Text appearance="meta">
             {match.competition}, {match.round} · {describeEntryKickoff(match)} ·{' '}
             {phase === undefined
-              ? `Uitslag ${match.goalsFor}–${match.goalsAgainst}`
+              ? `Uitslag ${scoreSides(match, match.goalsFor ?? 0, match.goalsAgainst ?? 0).join('–')}`
               : phase === 'live'
                 ? 'De wedstrijd wordt gespeeld, nog geen uitslag'
                 : 'De wedstrijd is nog niet begonnen'}

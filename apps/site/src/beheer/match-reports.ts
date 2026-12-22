@@ -3,6 +3,7 @@ import type { StoredMatchReport } from '@fansite/db/match-reports'
 import type { Match, MatchGoal } from '@fansite/db/schema'
 
 import { recordAction } from '@fansite/db/audit-log'
+import { updateHalfTimeFromGoals } from '@fansite/db/half-time-from-goals'
 import {
   clearParts,
   describeEntryResult,
@@ -42,6 +43,8 @@ import { shownClubPlayerName, shownPlayerName, shownSearchTerm } from '@fansite/
 import { storeCompleteness } from '@fansite/db/store-completeness'
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, or } from 'drizzle-orm'
 import { createHash } from 'node:crypto'
+
+import { shownHalfTime } from '#src/half-time'
 
 import type { ReportContext, ReportPlan } from './report-form'
 
@@ -373,6 +376,8 @@ export async function finishMatch(
       .update(matches)
       .set({ goalsAgainst: result.goalsAgainst, goalsFor: result.goalsFor, resultSetAt: now, status: 'played' })
       .where(eq(matches.id, id))
+    // The goals of the live report and the result are there: the score at half-time follows.
+    await updateHalfTimeFromGoals(transaction, { matchId: id })
 
     if (edit === undefined) {
       await transaction.insert(matchEdits).values({
@@ -625,6 +630,7 @@ export async function removeReport(
       restored = true
       // The scorers decide whether the squad of the season can be complete (#1675).
       await storeCompleteness(transaction, match.season, undefined, now)
+      await updateHalfTimeFromGoals(transaction, { matchId: id })
     }
 
     await rejectPending(transaction, id, now, ['goals'])
@@ -700,10 +706,15 @@ export async function saveReport(
       return { status: 'stale' } as const
     }
     // The score at half-time is stored with the match, so it is compared here and not in the
-    // signature of the report.
+    // signature of the report. The form showed the score the match page shows
+    // (`shownHalfTime`), also where nothing is stored: a score that is saved as it was shown
+    // changes nothing, so the stored value and its source stay; any other becomes the editors'
+    // (#2360).
     const halfTimeFor = plan.halfTime?.for ?? null
     const halfTimeAgainst = plan.halfTime?.against ?? null
-    const halfTimeChanged = match.halfTimeFor !== halfTimeFor || match.halfTimeAgainst !== halfTimeAgainst
+    const shown = shownHalfTime({ match, stored: stored })
+    const halfTimeChanged =
+      (shown?.score.for ?? null) !== halfTimeFor || (shown?.score.against ?? null) !== halfTimeAgainst
 
     const oldGoals = await selectReportGoals(transaction).where(eq(matchGoals.matchId, id)).orderBy(asc(matchGoals.id))
     // The form shows the names of the persons; what is stored keeps the names of the sources.
@@ -877,6 +888,8 @@ export async function saveReport(
     await linkOpponentPersons(transaction, { matchId: id })
     // The scorers decide whether the squad of the season can be complete (#1675).
     await storeCompleteness(transaction, match.season, undefined, now)
+    // The goals may have changed: the score at half-time from the goals follows (#2360).
+    await updateHalfTimeFromGoals(transaction, { matchId: id })
     await markGoalsEdited(transaction, match, oldGoals, userId, now)
     await rejectPending(transaction, id, now, ['goals'])
     await recordAction(
@@ -928,15 +941,20 @@ export function valuesOfReport(
   stored: StoredMatchReport | undefined,
   goals: readonly ReportGoal[],
   squad: readonly ReportSquadPlayer[],
-  match?: { halfTimeAgainst: null | number; halfTimeFor: null | number },
+  match?: Match,
 ): ReportValues {
+  // The score the match page shows, also where the database holds none (#2360).
+  const shown = match === undefined ? null : shownHalfTime({ match, stored })
+
   const values: ReportValues = {
     bron: stored?.report.source ?? '',
     formatie: {
       wij: formationValueOf(stored?.report.formationOurs ?? null),
       zij: formationValueOf(stored?.report.formationOpponent ?? null),
     },
-    ruststand: halfTimeValuesOf(match),
+    ruststand: halfTimeValuesOf(
+      shown === null ? undefined : { halfTimeAgainst: shown.score.against, halfTimeFor: shown.score.for },
+    ),
     status: stored?.report.status ?? 'bezig',
     tegenstander: stored?.report.opponentComplete === true ? 'ja' : 'nee',
     wij: emptySide(),
