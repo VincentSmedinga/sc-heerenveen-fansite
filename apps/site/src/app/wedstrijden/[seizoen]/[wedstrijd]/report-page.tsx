@@ -17,6 +17,7 @@ import {
   Time,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
+import { homeFirst } from '@fansite/design-system/score'
 import { cache, type ComponentProps } from 'react'
 
 import { reviewBranch } from '#src/env'
@@ -97,11 +98,10 @@ const loadReport = cache(async (seizoen: string, wedstrijd: string) => {
 const longDay = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeZone: 'UTC' })
 
 /** The score from the side of the home club, with the en dash: `6–0`. */
-const scoreOf = ({ match }: ReportedMatch) =>
-  match.home ? `${match.goalsFor}–${match.goalsAgainst}` : `${match.goalsAgainst}–${match.goalsFor}`
+const scoreOf = ({ match }: ReportedMatch) => homeFirst(match.home, match.goalsFor, match.goalsAgainst).join('–')
 
 /** The two clubs in the order they are announced, the home club first. */
-const clubsOf = ({ match }: ReportedMatch) => (match.home ? [ourClub, match.opponent] : [match.opponent, ourClub])
+const clubsOf = ({ match }: ReportedMatch) => homeFirst(match.home, ourClub, match.opponent)
 
 /**
  * The title, the description and the canonical address of the page of a match. The title and
@@ -394,7 +394,7 @@ function factsOf(reported: ReportedMatch, now: Date, phase: ReturnType<typeof ph
   if (halfTime !== null) {
     facts.push({
       label: 'Ruststand',
-      value: match.home ? `${halfTime.for}–${halfTime.against}` : `${halfTime.against}–${halfTime.for}`,
+      value: homeFirst(match.home, halfTime.for, halfTime.against).join('–'),
     })
   }
 
@@ -423,7 +423,7 @@ function factsOf(reported: ReportedMatch, now: Date, phase: ReturnType<typeof ph
 function liveStateOf(reported: ReportedMatch, phase: ReturnType<typeof phaseOf>) {
   const { goals } = reported.stored
   const ours = goals.filter((goal) => goal.ours).length
-  const stand = reported.match.home ? `${ours}–${goals.length - ours}` : `${goals.length - ours}–${ours}`
+  const stand = homeFirst(reported.match.home, ours, goals.length - ours).join('–')
   const goal = goals.at(-1)
   const minute =
     goal === undefined

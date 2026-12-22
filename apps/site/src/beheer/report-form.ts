@@ -86,6 +86,7 @@ export type ReportMatch = Pick<
   | 'extraTime'
   | 'goalsAgainst'
   | 'goalsFor'
+  | 'home'
   | 'matchDate'
   | 'opponent'
   | 'penaltiesAgainst'

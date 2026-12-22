@@ -1,4 +1,5 @@
 import { formatNumber } from '@fansite/design-system/number'
+import { homeFirst } from '@fansite/design-system/score'
 import { formatTime } from '@fansite/shared/time'
 import { eq, inArray } from 'drizzle-orm'
 
@@ -187,15 +188,17 @@ export function describeEntryResult(match: ResultFields): string {
     return 'uitslag onbekend'
   }
 
-  const ours = match.goalsFor ?? 0
-  const theirs = match.goalsAgainst ?? 0
-  const score = match.home
-    ? `sc Heerenveen ${ours}–${theirs} ${match.opponent}`
-    : `${match.opponent} ${theirs}–${ours} sc Heerenveen`
+  const inClubOrder = (ours: null | number, theirs: null | number) => homeFirst(match.home, ours, theirs).join('–')
+  const [first, second] = homeFirst(match.home, 'sc Heerenveen', match.opponent)
+  const score = `${first} ${inClubOrder(match.goalsFor ?? 0, match.goalsAgainst ?? 0)} ${second}`
   const extra = [
     match.extraTime ? 'na verlenging' : undefined,
-    match.afterNinetyFor === null ? undefined : `${match.afterNinetyFor}–${match.afterNinetyAgainst} na 90 minuten`,
-    match.penaltiesFor === null ? undefined : `strafschoppen ${match.penaltiesFor}–${match.penaltiesAgainst}`,
+    match.afterNinetyFor === null
+      ? undefined
+      : `${inClubOrder(match.afterNinetyFor, match.afterNinetyAgainst)} na 90 minuten`,
+    match.penaltiesFor === null
+      ? undefined
+      : `strafschoppen ${inClubOrder(match.penaltiesFor, match.penaltiesAgainst)}`,
   ].filter((part) => part !== undefined)
 
   return extra.length === 0 ? score : `${score} (${extra.join(', ')})`

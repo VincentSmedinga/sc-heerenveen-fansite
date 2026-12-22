@@ -449,6 +449,7 @@ async function importMatchReports(
         extraTime: row.extraTime,
         goalsAgainst: row.goalsAgainst,
         goalsFor: row.goalsFor,
+        home: row.home,
         penaltiesAgainst: row.penaltiesAgainst,
         penaltiesFor: row.penaltiesFor,
         status: row.status,

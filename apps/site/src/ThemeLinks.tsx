@@ -3,6 +3,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { seasonOf } from '@fansite/db/season'
 import { Card, CardLink, DescriptionList, Heading, Link, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
+import { homeFirst } from '@fansite/design-system/score'
 
 import { type CompetitionChoice, competitionQuery } from './competition'
 import {
@@ -268,7 +269,7 @@ export function sinceLine({
  */
 function biggestWinScore({ goalsAgainst, goalsFor, home, neutral }: PublicMatch) {
   const [ours, theirs] = [formatNumber(goalsFor ?? 0), formatNumber(goalsAgainst ?? 0)]
-  const score = home ? `${ours}–${theirs}` : `${theirs}–${ours}`
+  const score = homeFirst(home, ours, theirs).join('–')
 
   return home || neutral ? score : `uit ${score}`
 }

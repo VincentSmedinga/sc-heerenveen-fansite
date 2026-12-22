@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
 
+import { homeFirst } from '../../score'
 import { classNames } from '../classNames'
 import { Heading, type HeadingLevel } from '../heading/Heading'
 import { outcomeOf } from '../outcome'
@@ -42,7 +43,7 @@ const scoreWidthClass = (score: string) =>
 
 /** The score of a piece from the home club's side, with a dash or in words. */
 const scoreOf = (home: boolean, piece: { goalsAgainst: number; goalsFor: number }, dash = '–') =>
-  home ? `${piece.goalsFor}${dash}${piece.goalsAgainst}` : `${piece.goalsAgainst}${dash}${piece.goalsFor}`
+  homeFirst(home, piece.goalsFor, piece.goalsAgainst).join(dash)
 
 /**
  * How the score stood during the match, as a thin bar with a piece for each score: green while
@@ -70,7 +71,7 @@ export const MatchScoreBar = ({
   const description = segments
     .map((piece) => `${scoreOf(home, piece, ' tegen ')} van minuut ${piece.minuteStart} tot ${piece.minuteEnd}`)
     .join('; ')
-  const clubs = home ? `${ourClub} tegen ${opponent}` : `${opponent} tegen ${ourClub}`
+  const clubs = homeFirst(home, ourClub, opponent).join(' tegen ')
 
   return (
     <div {...props} className={classNames('hf-match-score-bar', className)}>

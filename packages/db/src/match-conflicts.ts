@@ -246,6 +246,50 @@ export function decodePartProposal(text: null | string): PartProposal | undefine
 }
 
 /**
+ * A change of the result as it reads today, besides how it is stored. Before #2375 a result
+ * line named our figures first after 90 minutes and in the shoot-out, also away, and rows from
+ * then are still compared as text. Only a line of an away match differs. The proposal holds the
+ * numbers of the other side, so it says which order a row is in. A row whose proposal cannot
+ * tell, because it has no shoot-out or a level one, gives both readings.
+ */
+export function resultReadings(
+  change: Pick<MatchChange, 'newValue' | 'oldValue' | 'part' | 'proposal'>,
+): { newValue: null | string; oldValue: string }[] {
+  const stored = { newValue: change.newValue, oldValue: change.oldValue }
+  const proposal = change.part === 'result' ? decodePartProposal(change.proposal) : undefined
+
+  // A line that begins with our name is of a home match: it reads the same in both orders.
+  if (proposal?.part !== 'result' || change.newValue === null || change.newValue.startsWith('sc Heerenveen ')) {
+    return [stored]
+  }
+
+  const turned = {
+    newValue: turnExtras(change.newValue),
+    oldValue: change.oldValue.startsWith('sc Heerenveen ') ? change.oldValue : turnExtras(change.oldValue),
+  }
+  // Whether the line holds the figures of the proposal with ours first.
+  const oursFirst = [
+    { against: proposal.afterNinetyAgainst, ours: proposal.afterNinetyFor, words: (two: string) => `${two} na 90` },
+    { against: proposal.penaltiesAgainst, ours: proposal.penaltiesFor, words: (two: string) => `strafschoppen ${two}` },
+  ].flatMap(({ against, ours, words }) => {
+    if (ours === null || against === null || ours === against) {
+      return []
+    }
+    if (change.newValue?.includes(words(`${ours}–${against}`))) {
+      return [true]
+    }
+
+    return change.newValue?.includes(words(`${against}–${ours}`)) ? [false] : []
+  })[0]
+
+  return oursFirst === undefined ? [stored, turned] : [oursFirst ? turned : stored]
+}
+
+/** A result line with the figures after 90 minutes and of the shoot-out the other way round. */
+const turnExtras = (line: string) =>
+  line.replace(/(\d+)–(\d+)(?= na 90 minuten)/u, '$2–$1').replace(/(?<=strafschoppen )(\d+)–(\d+)/u, '$2–$1')
+
+/**
  * The line for the log: the part with the entry and Wikipedia, or, for the kept goals of the
  * old fansite, with the goals the match had and the list of the files, or, for a difference
  * between two sources, with what the match had and what the second source says.

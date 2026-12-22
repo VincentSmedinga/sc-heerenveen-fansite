@@ -13,6 +13,7 @@ const squad = [
 const league = {
   competition: 'Eredivisie',
   dataSource: 'wikipedia',
+  home: true,
   opponent: 'N.E.C.',
   squad,
   stadiumIds: [4, 7],
@@ -328,6 +329,14 @@ describe('validate', () => {
     expect(
       validate(filled({ ...level, 'strafschoppen-wij': '4', 'strafschoppen-zij': '3', verlenging: 'nee' }), cup).errors,
     ).toHaveProperty('strafschoppen-wij')
+  })
+
+  it('says what the goals gave with the home club first, away (#2375)', () => {
+    const checked = validate(filled({}, [ours]), { ...league, home: false })
+
+    expect(checked.errors?.doelpunten).toBe(
+      'De doelpunten geven 0–1 en de uitslag is 1–2. Pas de doelpunten of de uitslag aan.',
+    )
   })
 
   it('wants goals that give the result, and says what they gave', () => {

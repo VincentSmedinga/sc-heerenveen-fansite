@@ -373,6 +373,13 @@ describe('saveReport', () => {
     expect(await halfTime()).toEqual([2, 1, 'redactie'])
     expect((await log()).at(-1)?.detail).toContain('ruststand 2-1')
 
+    // Away, the log names the score of the home club first (#2375).
+    await database.db.update(matches).set({ home: false }).where(eq(matches.id, matchId))
+    expect(await saveTyped(withHalfTime('2', '0'))).toEqual({ status: 'saved' })
+    expect((await log()).at(-1)?.detail).toContain('ruststand 0-2')
+    await database.db.update(matches).set({ home: true }).where(eq(matches.id, matchId))
+    expect(await saveTyped(withHalfTime('2', '1'))).toEqual({ status: 'saved' })
+
     // Emptied: the editors' score goes, and the goals of this report (all with a minute and as
     // many as the result) give the score again, with their own source (#2360).
     expect(await saveTyped(withHalfTime('', ''))).toEqual({ status: 'saved' })

@@ -1,6 +1,7 @@
 import type { PublicMatch, PublicStaff } from '@fansite/db/queries'
 
 import { isAtHome, isAway } from '@fansite/db/venue'
+import { homeFirst } from '@fansite/design-system/score'
 
 import { type CompetitionChoice } from './competition'
 import { formatTableDay } from './match-format'
@@ -83,7 +84,7 @@ const venue = (match: PublicMatch) =>
 
 /** The score as the home club comes first, with the en dash the site writes: "3–2". */
 const score = (match: LeagueMatch) =>
-  (match.home ? `${match.goalsFor}–${match.goalsAgainst}` : `${match.goalsAgainst}–${match.goalsFor}`) +
+  homeFirst(match.home, match.goalsFor, match.goalsAgainst).join('–') +
   // The score is the one after extra time, so a win on penalties would read as a mistake.
   (match.penaltiesFor === null ? '' : ', na strafschoppen')
 

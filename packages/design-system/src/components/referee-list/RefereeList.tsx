@@ -1,4 +1,5 @@
 import { formatNumber } from '../../number'
+import { homeFirst } from '../../score'
 import { Flag } from '../flag/Flag'
 import { MatchIcon } from '../match-icon/MatchIcon'
 import { countryName, flagAddress, isCodeOnly } from '../player-name/flags'
@@ -74,9 +75,9 @@ const flagOf = (country: null | string) => {
 
 const Score = ({ match }: { match: RefereeListMatch }) => {
   const { goalsAgainst, goalsFor, home, penaltiesAgainst, penaltiesFor } = match
-  const [first, second] = home ? [goalsFor, goalsAgainst] : [goalsAgainst, goalsFor]
+  const [first, second] = homeFirst(home, goalsFor, goalsAgainst)
   const shootOut = penaltiesFor !== undefined && penaltiesAgainst !== undefined
-  const [firstPenalties, secondPenalties] = home ? [penaltiesFor, penaltiesAgainst] : [penaltiesAgainst, penaltiesFor]
+  const [firstPenalties, secondPenalties] = homeFirst(home, penaltiesFor, penaltiesAgainst)
 
   return (
     <span className="hf-referee-list-score">
@@ -95,7 +96,7 @@ const Score = ({ match }: { match: RefereeListMatch }) => {
 
 const MatchLine = ({ match }: { match: RefereeListMatch }) => {
   const { competition, date, dateText, home, href, opponent } = match
-  const clubs = home ? `sc Heerenveen – ${opponent}` : `${opponent} – sc Heerenveen`
+  const clubs = homeFirst(home, 'sc Heerenveen', opponent).join(' – ')
   const line = (
     <>
       <span className="hf-referee-list-match-text">

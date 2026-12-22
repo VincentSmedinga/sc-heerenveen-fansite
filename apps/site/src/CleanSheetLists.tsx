@@ -2,6 +2,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 
 import { isAtHome, isAway } from '@fansite/db/venue'
 import { Card, CardColumns, Heading, Link, List, Text } from '@fansite/design-system'
+import { homeFirst } from '@fansite/design-system/score'
 
 /** A clean sheet: a played match with both scores, of which the opponent's is 0. */
 type Sheet = Pick<
@@ -26,7 +27,7 @@ const dash = '–\u2060'
 
 /** The two numbers of a score from the home club's side, such as `2–0`, with `between`. */
 const sides = (home: boolean, ours: number, theirs: number, between: string) =>
-  home ? `${ours}${between}${theirs}` : `${theirs}${between}${ours}`
+  homeFirst(home, ours, theirs).join(between)
 
 /**
  * The two lists of the card De nul gehouden for one season (#2002), Thuis and Uit, which the

@@ -1,6 +1,7 @@
 import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 
 import { formatNumber } from '../../number'
+import { homeFirst } from '../../score'
 import { classNames } from '../classNames'
 import { outcomeOf } from '../outcome'
 import { Text } from '../text/Text'
@@ -241,8 +242,7 @@ type MatchWithTimeProps = MatchBaseProps & {
 }
 
 /** The two numbers of a result from the home club's side, such as `2–0`, with this dash. */
-const sides = (home: boolean, ours: number, theirs: number, dash: string) =>
-  home ? `${ours}${dash}${theirs}` : `${theirs}${dash}${ours}`
+const sides = (home: boolean, ours: number, theirs: number, dash: string) => homeFirst(home, ours, theirs).join(dash)
 
 // Between the parts of a line. The dot is only for the eye and is hidden from a screen reader.
 // The spaces stay outside the hidden span, so the parts don't run together in the accessibility
@@ -347,7 +347,7 @@ export const Match = ({
   time,
   ...props
 }: MatchProps) => {
-  const [first, second] = home ? [ourClub, opponent] : [opponent, ourClub]
+  const [first, second] = homeFirst(home, ourClub, opponent)
   const shootOut = penaltiesFor !== undefined && penaltiesAgainst !== undefined
   const afterNinety = extraTime && afterNinetyFor !== undefined && afterNinetyAgainst !== undefined
   // A shoot-out decides a level score, so the colour follows it; a level one has no winner.

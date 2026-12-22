@@ -11,6 +11,7 @@ import {
   describeConflict,
   encodePartProposal,
   oldSiteGoalsReason,
+  resultReadings,
   takenOverAt,
 } from './match-conflicts.ts'
 import { encodeGoals, encodeMatch } from './match-edits.ts'
@@ -357,5 +358,43 @@ describe('the moment the importer takes a change over (issue 1025)', () => {
     expect(takenOverAt(seen('2027-06-01T10:00:00Z'), new Date('2027-07-01T00:00:00Z'))).toBeUndefined()
     // The seven days end on 1 July, so they end in the next season.
     expect(takenOverAt(seen('2027-06-24T00:00:00Z'), new Date('2027-06-25T10:00:00Z'))).toBeUndefined()
+  })
+})
+
+describe('resultReadings', () => {
+  const proposal = (penaltiesFor: null | number, penaltiesAgainst: null | number) =>
+    JSON.stringify({
+      afterNinetyAgainst: null,
+      afterNinetyFor: null,
+      extraTime: true,
+      goalsAgainst: 1,
+      goalsFor: 1,
+      part: 'result',
+      penaltiesAgainst,
+      penaltiesFor,
+      status: 'played',
+    })
+  const away = (shootOut: string) => `N.E.C. 1–1 sc Heerenveen (strafschoppen ${shootOut})`
+  const row = (oldValue: string, newValue: string, text: string) =>
+    ({ newValue, oldValue, part: 'result', proposal: text }) as const
+
+  it('turns a row of an away match that has our figures first, and only that one', () => {
+    expect(resultReadings(row(away('2–4'), away('5–3'), proposal(5, 3)))).toEqual([
+      { newValue: away('3–5'), oldValue: away('4–2') },
+    ])
+    expect(resultReadings(row(away('4–2'), away('3–5'), proposal(5, 3)))).toEqual([
+      { newValue: away('3–5'), oldValue: away('4–2') },
+    ])
+  })
+
+  it('gives both readings when the proposal cannot tell, and one for a home match', () => {
+    expect(resultReadings(row(away('4–2'), 'N.E.C. 2–1 sc Heerenveen', proposal(null, null)))).toEqual([
+      { newValue: 'N.E.C. 2–1 sc Heerenveen', oldValue: away('4–2') },
+      { newValue: 'N.E.C. 2–1 sc Heerenveen', oldValue: away('2–4') },
+    ])
+
+    const home = 'sc Heerenveen 1–1 N.E.C. (strafschoppen 4–2)'
+
+    expect(resultReadings(row(home, home, proposal(4, 2)))).toEqual([{ newValue: home, oldValue: home }])
   })
 })

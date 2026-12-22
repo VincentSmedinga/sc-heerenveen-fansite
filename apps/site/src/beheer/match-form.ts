@@ -4,6 +4,7 @@ import { type ReportGoal } from '@fansite/db/match-reports'
 import { competitions, hiddenReasonMaxLength, matchGoalPlayerMaxLength, matchLimits } from '@fansite/db/schema'
 import { amsterdamToUtc, utcToAmsterdam } from '@fansite/db/season'
 import { formatNumber } from '@fansite/design-system/number'
+import { homeFirst } from '@fansite/design-system/score'
 
 import { parseReason } from './items'
 import {
@@ -60,6 +61,8 @@ export type MatchContext = {
   competition: Match['competition']
   /** Where the match comes from: only one from Wikipedia must have a time or a text. */
   dataSource: Match['dataSource']
+  /** Whether sc Heerenveen is the home club: a score names the home club first. */
+  home: boolean
   opponent: string
   squad: SquadPlayer[]
   /** The numbers of the stadiums an editor may choose. */
@@ -416,7 +419,10 @@ export function validate(
     const theirs = values.doelpunten.length - ours
 
     if (ours !== score.for || theirs !== score.against) {
-      errors.doelpunten = `De doelpunten geven ${ours}–${theirs} en de uitslag is ${score.for}–${score.against}. Pas de doelpunten of de uitslag aan.`
+      const goalsGive = homeFirst(context.home, ours, theirs).join('–')
+      const result = homeFirst(context.home, score.for, score.against).join('–')
+
+      errors.doelpunten = `De doelpunten geven ${goalsGive} en de uitslag is ${result}. Pas de doelpunten of de uitslag aan.`
     }
   }
 

@@ -25,6 +25,7 @@ import {
   Strong,
   Text,
 } from '@fansite/design-system'
+import { homeFirst } from '@fansite/design-system/score'
 import { formationChoices } from '@fansite/shared/match-report'
 import { formatTime } from '@fansite/shared/time'
 import {
@@ -580,7 +581,7 @@ export function ReportFields() {
     const seriesHint = (ours: boolean) =>
       choices.series === null
         ? 'Elk schot van de serie, in de volgorde van de rondes.'
-        : `Elk schot van ${club(ours ? 'wij' : 'zij')} in de serie, in de volgorde van de rondes. Het aantal schoten dat raak is, moet de uitslag van de serie geven: ${choices.series.for}–${choices.series.against}.${ours ? '' : ' Laat de speler leeg als je hem niet kent en zijn kant niet af is.'}`
+        : `Elk schot van ${club(ours ? 'wij' : 'zij')} in de serie, in de volgorde van de rondes. Het aantal schoten dat raak is, moet de uitslag van de serie geven: ${homeFirst(choices.home, choices.series.for, choices.series.against).join('–')}.${ours ? '' : ' Laat de speler leeg als je hem niet kent en zijn kant niet af is.'}`
     // A substitute comes from the bench.
     const bench = players(side, false, true)
 

@@ -1,6 +1,7 @@
 import type { Competition, RatingSource } from '@fansite/db/schema'
 
 import { clubs, matchAppearances, matches, matchPlayerRatings, oldSeasonRatings, players } from '@fansite/db/schema'
+import { homeFirst } from '@fansite/design-system/score'
 import { and, asc, eq, gte, inArray } from 'drizzle-orm'
 import { cache } from 'react'
 
@@ -79,11 +80,9 @@ export type RatingSeason = {
 /** A number with one decimal and a comma, as supporters write a rating: `7,2`. */
 export const gradeText = (value: number) => value.toFixed(1).replace('.', ',')
 
-/** The match from our side, with the score: `Ajax – sc Heerenveen 2–2`. */
+/** The match with its score, the home club first: `Ajax – sc Heerenveen 2–2`. */
 const matchLabel = (row: Pick<RatingRow, 'goalsAgainst' | 'goalsFor' | 'home' | 'opponent'>) =>
-  row.home
-    ? `sc Heerenveen – ${row.opponent} ${row.goalsFor}–${row.goalsAgainst}`
-    : `${row.opponent} – sc Heerenveen ${row.goalsAgainst}–${row.goalsFor}`
+  `${homeFirst(row.home, 'sc Heerenveen', row.opponent).join(' – ')} ${homeFirst(row.home, row.goalsFor, row.goalsAgainst).join('–')}`
 
 /**
  * What the card shows, from the averages of a player. The season rating is the average of

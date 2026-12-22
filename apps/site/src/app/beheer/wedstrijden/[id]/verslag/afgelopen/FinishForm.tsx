@@ -1,6 +1,7 @@
 'use client'
 
 import { Button, Card, ErrorSummary, Field, FieldGroup, Form, Heading, Input, Link, Text } from '@fansite/design-system'
+import { homeFirst } from '@fansite/design-system/score'
 import { useActionState, useEffect } from 'react'
 
 import type { FinishFormState } from '../actions'
@@ -34,7 +35,7 @@ export function FinishForm({
     { id: 'uitslag-wij', label: 'Doelpunten sc Heerenveen', value: counted.for },
     { id: 'uitslag-zij', label: `Doelpunten ${opponent}`, value: counted.against },
   ] as const
-  const ordered = home ? fields : [fields[1], fields[0]]
+  const ordered = homeFirst(home, fields[0], fields[1])
   const summary = ordered.flatMap((field) => {
     const message = errors[field.id]
 

@@ -1,6 +1,7 @@
 import type { Match } from '@fansite/db/schema'
 import type { Metadata } from 'next'
 
+import { homeFirst } from '@fansite/design-system/score'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
@@ -24,9 +25,7 @@ type Params = { seizoen: string; wedstrijd: string }
 function matchLine(match: Match) {
   const { goalsAgainst, goalsFor, home } = match
   const score =
-    goalsFor === null || goalsAgainst === null
-      ? ''
-      : ` ${home ? `${goalsFor}–${goalsAgainst}` : `${goalsAgainst}–${goalsFor}`}`
+    goalsFor === null || goalsAgainst === null ? '' : ` ${homeFirst(home, goalsFor, goalsAgainst).join('–')}`
 
   return `${storyMatchName(match)}${score}, ${storyMatchDay(match)}`
 }
