@@ -968,7 +968,16 @@ export function reportForRules(stored: StoredMatchReport): ReportForRules {
 
 /** The rows of each match, in the order they came in. */
 function byMatch<T extends { matchId: number }>(rows: T[]) {
-  return Map.groupBy(rows, (row) => row.matchId)
+  const found = new Map<number, T[]>()
+
+  for (const row of rows) {
+    const own = found.get(row.matchId) ?? []
+
+    own.push(row)
+    found.set(row.matchId, own)
+  }
+
+  return found
 }
 
 /** The order of a shoot-out: the rounds, and in a round our kick before the opponent's. */

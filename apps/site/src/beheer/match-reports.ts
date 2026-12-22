@@ -489,7 +489,6 @@ export async function listReportsToCheck(
   const now = new Date()
   const readable = new Map(found.filter((match) => mayHaveReport(match, now)).map((match) => [match.id, match]))
   const squads = await readSquadRows(db, [...new Set([...readable.values()].map((match) => match.season))])
-  const goalsOf = Map.groupBy(goals, (goal) => goal.matchId)
 
   return new Set(
     ids.filter((id) => {
@@ -502,7 +501,12 @@ export async function listReportsToCheck(
 
       const squad = squadOn(squads.get(match.season) ?? [], match.matchDate)
 
-      return reportErrors(match, stored.get(id), goalsOf.get(id) ?? [], squad)
+      return reportErrors(
+        match,
+        stored.get(id),
+        goals.filter((goal) => goal.matchId === id),
+        squad,
+      )
     }),
   )
 }

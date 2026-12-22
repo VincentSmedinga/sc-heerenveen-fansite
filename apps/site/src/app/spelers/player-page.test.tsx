@@ -800,19 +800,14 @@ describe('the card Tegen ons (#1545)', () => {
 
 describe('the addresses of the matches (#2406)', () => {
   it('are read one season at a time, also for two visits at once', async () => {
-    const match = { competition: 'Eredivisie', home: true, opponent: 'Testclub', round: '1' }
     let busy = 0
     let most = 0
 
     vi.mocked(loadPlayerSeasons).mockResolvedValue(
-      ['2002/03', '2003/04', '2007/08'].map((season) => ({
+      ['2002/03', '2003/04', '2007/08'].map((season, index) => ({
         ...madeUpSeason,
         goalMoments: [
-          {
-            match: { ...match, goalsAgainst: 0, goalsFor: 1, matchDate: `${season.slice(0, 4)}-10-10`, season },
-            minute: undefined,
-            stoppage: undefined,
-          },
+          { match: { ...matchOf(index + 1, 'Eredivisie'), season }, minute: undefined, stoppage: undefined },
         ],
         season,
       })),
