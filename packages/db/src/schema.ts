@@ -3103,6 +3103,31 @@ export const opponentPersonChoices = mysqlTable(
 )
 
 /**
+ * The person an editor chose for a scorer of an opponent who is in no line-up of theirs
+ * (#2392): one choice per match and name, for the goals of the opponent with that name in that
+ * match. `name_key` is what `nameKey` makes of the name of the goal. `person_id` is empty when
+ * the editor chose nobody we know. A row of a line-up that such a goal points to gets the same
+ * person, unless it has a choice of its own for club and name (`opponent_person_choices`). It
+ * goes with its match and with its person; a merge of two persons moves it first.
+ */
+export const opponentScorerChoices = mysqlTable(
+  'opponent_scorer_choices',
+  {
+    matchId: int('match_id', { unsigned: true })
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    nameKey: opponentNameKey('name_key').notNull(),
+    personId: int('person_id', { unsigned: true }).references(() => persons.id, { onDelete: 'cascade' }),
+    chosenBy: int('chosen_by', { unsigned: true }).references(() => adminUsers.id, { onDelete: 'set null' }),
+    chosenAt: datetime('chosen_at').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.matchId, table.nameKey] }),
+    index('opponent_scorer_choices_person_id_idx').on(table.personId),
+  ],
+)
+
+/**
  * The checks that every event of a report has on its minute: from 1 to the last minute of extra
  * time, and added time (1 to 15 minutes) only after the end of a half: 45, 90, 105 or 120.
  */

@@ -10,6 +10,7 @@ import { eq, inArray } from 'drizzle-orm'
 import type { Database } from './client.ts'
 import type { Match, MatchEdit, MatchGoal, MatchPart, NewMatchGoal } from './schema.ts'
 
+import { applyOpponentChoices } from './opponent-choices.ts'
 import { linkMatchToReferee } from './referees.ts'
 import { matchEdits, matches, matchGoals, matchParts, players } from './schema.ts'
 import { isNeutralMatch, linkMatchToStadium } from './stadiums.ts'
@@ -298,7 +299,11 @@ export function encodeMatch(match: Match): string {
  * Writes these goals for the match, in this order. A player that was deleted since is no link
  * any more, as `on delete set null` has it.
  */
-export async function insertGoals(db: Pick<Database, 'insert' | 'select'>, matchId: number, goals: GoalSnapshot[]) {
+export async function insertGoals(
+  db: Pick<Database, 'insert' | 'select' | 'update'>,
+  matchId: number,
+  goals: GoalSnapshot[],
+) {
   if (goals.length === 0) {
     return
   }
@@ -319,6 +324,8 @@ export async function insertGoals(db: Pick<Database, 'insert' | 'select'>, match
       sourceName: player,
     })),
   )
+  // The goals are new rows, so a choice for a scorer of the opponent goes onto them again.
+  await applyOpponentChoices(db, { matchId })
 }
 
 /** Whether the editors hold this part of the match. */

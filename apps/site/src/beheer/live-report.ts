@@ -4,6 +4,7 @@ import type { Match, MatchGoal } from '@fansite/db/schema'
 
 import { recordAction } from '@fansite/db/audit-log'
 import { mayHaveReport, readMatchReport, type ReportGoal, selectReportGoals } from '@fansite/db/match-reports'
+import { applyOpponentChoices } from '@fansite/db/opponent-choices'
 import { matchCards, matches, matchGoals, matchReports, matchSubstitutions } from '@fansite/db/schema'
 import { storeCompleteness } from '@fansite/db/store-completeness'
 import { asc, eq } from 'drizzle-orm'
@@ -234,6 +235,8 @@ export async function addLiveEvent(
           stoppageMinutes: clock.stoppageMinutes,
           wikipediaPage: squadRow?.wikipediaPage ?? null,
         })
+        // A choice of an editor for this scorer of the opponent goes onto the new goal (#2392).
+        await applyOpponentChoices(transaction, { matchId })
         who = scorer?.name ?? row.naam ?? ''
         described = describeEvent('doelpunt', clock, who, row.soort === 'eigen' ? 'eigen doelpunt' : undefined)
       } else if (kind === 'kaart') {

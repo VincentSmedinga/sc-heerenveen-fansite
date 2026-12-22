@@ -12,6 +12,7 @@
 import type { Database } from '@fansite/db/client'
 
 import { lockNameFor, withLock } from '@fansite/db/lock'
+import { applyOpponentChoices } from '@fansite/db/opponent-choices'
 import { existsSync } from 'node:fs'
 
 import type { OldSiteData } from './old-site-file.ts'
@@ -271,7 +272,15 @@ async function runSteps(
 ): Promise<number> {
   for (const step of steps) {
     try {
-      const report = await db.transaction((transaction) => step.run(transaction, data, context))
+      const report = await db.transaction(async (transaction) => {
+        const done = await step.run(transaction, data, context)
+
+        // A step can write goals or line-ups of opponents again: the choices of the editors go
+        // onto them again (#2356, #2392).
+        await applyOpponentChoices(transaction)
+
+        return done
+      })
 
       write(formatStepReport(step.name, report))
     } catch (error) {

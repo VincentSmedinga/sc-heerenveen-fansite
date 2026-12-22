@@ -11,6 +11,7 @@ import type { Competition, Match, MatchChange, MatchStatus, NewMatchGoal } from 
 
 import { recordAction } from './audit-log.ts'
 import { dropHalfTimeThatNoLongerFits } from './match-edits.ts'
+import { applyOpponentChoices } from './opponent-choices.ts'
 import { linkMatchToReferee } from './referees.ts'
 import { matchChanges, matches, matchGoals } from './schema.ts'
 import { linkMatchToStadium } from './stadiums.ts'
@@ -276,7 +277,11 @@ export function encodeProposal(proposal: Proposal): string {
 }
 
 /** Writes the goals of a match in the order they are shown, so `id` keeps that order. */
-export async function storeGoals(db: Pick<Database, 'insert'>, matchId: number, goals: LinkedGoal[]) {
+export async function storeGoals(
+  db: Pick<Database, 'insert' | 'select' | 'update'>,
+  matchId: number,
+  goals: LinkedGoal[],
+) {
   if (goals.length > 0) {
     await db.insert(matchGoals).values(
       goals.map(({ player, playerPage, ...goal }): NewMatchGoal => ({
@@ -286,6 +291,8 @@ export async function storeGoals(db: Pick<Database, 'insert'>, matchId: number, 
         wikipediaPage: playerPage,
       })),
     )
+    // The goals are new rows, so a choice for a scorer of the opponent goes onto them again.
+    await applyOpponentChoices(db, { matchId })
   }
 }
 

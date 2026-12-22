@@ -143,6 +143,7 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
   old_season_ratings: 'copy',
   opponent_name_searches: 'copy',
   opponent_person_choices: 'copy',
+  opponent_scorer_choices: 'copy',
   person_nationalities: 'copy',
   person_pages: 'copy',
   person_positions: 'copy',

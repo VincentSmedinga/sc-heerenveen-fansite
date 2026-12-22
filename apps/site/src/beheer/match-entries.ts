@@ -19,6 +19,7 @@ import {
   removeEntry,
 } from '@fansite/db/match-edits'
 import { mayHaveReport, phaseOf, type ReportGoal, selectReportGoals } from '@fansite/db/match-reports'
+import { applyOpponentChoices } from '@fansite/db/opponent-choices'
 import { listWikipediaPages } from '@fansite/db/queries'
 import { linkMatchToReferee } from '@fansite/db/referees'
 import {
@@ -379,6 +380,9 @@ export async function saveEntry(
             sourceName: player,
           })),
         )
+        // The goals are new rows, so a choice for a scorer of the opponent goes onto them
+        // again, also for a goal that got that name (#2392).
+        await applyOpponentChoices(transaction, { matchId: id })
       }
 
       // The scorers decide whether the squad of the season can be complete (#1675).
