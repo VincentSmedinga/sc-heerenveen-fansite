@@ -13,6 +13,7 @@ import {
   isOpponentScorer,
   readOpponentChoices,
 } from './opponent-choices.ts'
+import { readSpellings } from './person-spellings.ts'
 import { createPersonBook, opponentPersonExceptions } from './persons.ts'
 import {
   clubs,
@@ -342,8 +343,9 @@ export async function linkOpponentGoals(
  *    fits two such players of the squad with different persons goes on to the rules below;
  * 1. a goal of the same match points to the row (`appearance_id`) and has a `person_id`: that
  *    person, since the page of the goal says who he is;
- * 2. the name of the row is exactly the `name` of one person, in the words of `nameKey`; two
- *    persons make it `several`, and the row stays empty;
+ * 2. the name of the row is exactly the `name` of one person or one of their spellings
+ *    (`person_spellings`, #2398), in the words of `nameKey`; two persons make it `several`,
+ *    and the row stays empty. The spellings count in rule 0 too, and in no other rule;
  * 3. when the name is nobody's exactly: another row of the same club, of any season and source,
  *    has the same name and a person, and all such rows share one person (#2355);
  * 4. it differs from the `name` of one person in middle names only (#2204, see
@@ -715,15 +717,19 @@ async function judgeRows(
       name: persons.name,
       prefix: persons.familyNamePrefix,
     })
-    .from(persons)
-    .where(isNotNull(persons.name))) {
-    const name = person.name ?? ''
+    .from(persons)) {
+    born.set(person.id, person)
+
+    if (person.name === null) {
+      continue
+    }
+
+    const name = person.name
     const key = nameKey(name)
     const words = key.split(' ')
     const ends = endsKey(words)
     const named = { id: person.id, name, prefix: nameKey(person.prefix ?? ''), words }
 
-    born.set(person.id, person)
     nameOf.set(person.id, name)
     byName.set(key, [...(byName.get(key) ?? []), person.id])
     byEnds.set(ends, [...(byEnds.get(ends) ?? []), named])
@@ -734,6 +740,19 @@ async function judgeRows(
     }
     for (const variant of oneLetterBlank(key)) {
       addTo(byBlank, variant, person.id)
+    }
+  }
+
+  // A spelling counts as the name of its person (#2398), for the whole name only: the rules
+  // for an almost equal name look at names.
+  const spellings = (await readSpellings(db)).current
+  const spelledOf = new Map<number, string[]>()
+
+  for (const [key, ids] of spellings) {
+    byName.set(key, [...new Set([...(byName.get(key) ?? []), ...ids])])
+
+    for (const id of ids) {
+      spelledOf.set(id, [...(spelledOf.get(id) ?? []), key])
     }
   }
 
@@ -757,8 +776,11 @@ async function judgeRows(
       .from(clubSquadPlayers)
       .where(and(inArray(clubSquadPlayers.clubId, part), isNotNull(clubSquadPlayers.personId)))) {
       const names = bySquad.get(player.clubId) ?? new Map<string, null | number>()
-      // A row is found by the name of the source and by the name of the person (#1697).
-      for (const key of new Set([nameKey(player.name), nameKey(player.shownName)])) {
+      // A row is found by the name of the source, by the name of the person (#1697) and by
+      // his spellings (#2398).
+      const spelled = spelledOf.get(player.personId ?? 0) ?? []
+
+      for (const key of new Set([nameKey(player.name), nameKey(player.shownName), ...spelled])) {
         const before = names.get(key)
 
         names.set(key, before === undefined || before === player.personId ? player.personId : null)

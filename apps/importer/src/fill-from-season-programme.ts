@@ -1,3 +1,8 @@
+import type { Database } from '@fansite/db/client'
+import type { Match } from '@fansite/db/schema'
+
+import { lockedFields } from '@fansite/db/match-edits'
+import { findChosenScorerGoals } from '@fansite/db/opponent-choices'
 // Fills the league matches of 2006/07 that the old fansite recorded nothing of, and makes the
 // two play-off matches against Ajax, from the programme on the page of the season on the Dutch
 // Wikipedia (#1623). It follows the rule of #1621: it only fills a gap. A result that is there
@@ -5,11 +10,7 @@
 // keeps them. A goal is stored only when the list adds up to the result, and a goal of ours is
 // tied to a player of the season by `playerLinker`, which never guesses between two players
 // with the same name. A second run changes nothing: the gaps are filled by then.
-import type { Database } from '@fansite/db/client'
-import type { Match } from '@fansite/db/schema'
-
-import { lockedFields } from '@fansite/db/match-edits'
-import { findChosenScorerGoals } from '@fansite/db/opponent-choices'
+import { readSpelledPersons } from '@fansite/db/person-spellings'
 import { createPersonBook } from '@fansite/db/persons'
 import { matchEdits, matches, matchGoals, matchReports, players } from '@fansite/db/schema'
 import { readNamedPlayers } from '@fansite/db/shown-name'
@@ -98,7 +99,7 @@ export async function fillFromSeasonProgramme(
 
   const findClub = await clubFinder(db)
   const squad = await readNamedPlayers(db, eq(players.season, season))
-  const link = playerLinker(squad)
+  const link = playerLinker(squad, await readSpelledPersons(db))
   const personBook = await createPersonBook(db)
 
   for (const row of read.rows) {

@@ -2,6 +2,7 @@ import type { Database } from '@fansite/db/client'
 import type { Player } from '@fansite/db/schema'
 
 import { fillPlayerFrom, mergeEditorsPersonInto, mergePlayerInto } from '@fansite/db/person-merge'
+import { readSpelledPersons, rowOfSpelling, spelledPerson } from '@fansite/db/person-spellings'
 import { createPersonBook, storePersonNames } from '@fansite/db/persons'
 import {
   type FoundFieldDifference,
@@ -471,6 +472,9 @@ async function storePlayers(
   const byName = rowsByName(rows, nameKey)
   const scorerOfPerson = scorersByPerson(rows)
   const editorsOfPerson = editorsByPerson(rows)
+  const spelled = await readSpelledPersons(db)
+  const rowOfPerson = (id: null | number) =>
+    id === null ? undefined : (scorerOfPerson.get(id) ?? editorsOfPerson.get(id))
 
   for (const row of rows) {
     if (row.wikipediaPage !== null) {
@@ -485,10 +489,14 @@ async function storePlayers(
 
   for (const player of found) {
     const personId = player.wikipediaPage === null ? null : await personBook.resolve(player.wikipediaPage)
+    // Without a page, a name that is a spelling on a profile says who he is (#2398). It finds
+    // his row and goes to a new one; a row that is there keeps the person it has.
+    const spelledId = player.wikipediaPage === null ? (spelledPerson(spelled, player.name) ?? null) : null
     const before =
       (player.wikipediaPage === null ? undefined : byPage.get(nameKey(player.wikipediaPage))) ??
       byName.get(nameKey(player.name)) ??
-      (personId === null ? undefined : (scorerOfPerson.get(personId) ?? editorsOfPerson.get(personId)))
+      rowOfSpelling(rows, spelled, player.name, personId) ??
+      rowOfPerson(personId ?? spelledId)
 
     if (before === undefined) {
       counts.added++
@@ -496,7 +504,7 @@ async function storePlayers(
       const { name, ...read } = player
       const [{ insertId }] = await db
         .insert(players)
-        .values({ ...read, personId, season, source: 'selectie', sourceName: name })
+        .values({ ...read, personId: personId ?? spelledId, season, source: 'selectie', sourceName: name })
 
       ids.set(player, insertId)
 

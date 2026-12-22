@@ -4,6 +4,7 @@
 // have a player. A goal that no rule can place is left without a player, never guessed.
 import type { Player } from '@fansite/db/schema'
 
+import { rowOfSpelling } from '@fansite/db/person-spellings'
 import { rowsByName } from '@fansite/db/shown-name'
 
 import type { ReadGoal } from './read-wikipedia.ts'
@@ -44,7 +45,7 @@ export function isGoalOfOurPlayer(goal: Pick<ReadGoal, 'ours' | 'ownGoal'>): boo
  *    not told apart, so this rule skips them;
  * 2. the page the goal links to is the page of a player (`wikipedia_page`);
  * 3. the name in the goal is the full name of a player, as a source wrote it or as his person
- *    has it;
+ *    has it, or a spelling on the profile of one player (`spelled`, #2398);
  * 4. the name in the goal, usually the surname, ends a name, and only one player has such a
  *    name: `Oyen` for `Luca Oyen`, and `Van Hecke` for `Jan Paul van Hecke`. Two players with
  *    the same surname are not told apart here, so a goal that has no link to either of them is
@@ -53,7 +54,10 @@ export function isGoalOfOurPlayer(goal: Pick<ReadGoal, 'ours' | 'ownGoal'>): boo
  * Capitals and accents don't count. The function gives the `id` of the player, or null when no
  * rule finds one, and for a goal that is not of a player of ours.
  */
-export function playerLinker(squad: LinkablePlayer[]): (goal: LinkableGoal) => null | number {
+export function playerLinker(
+  squad: LinkablePlayer[],
+  spelled: ReadonlyMap<string, ReadonlySet<number>> = new Map(),
+): (goal: LinkableGoal) => null | number {
   const byPage = new Map<string, number>()
   const byName = rowsByName(
     squad.map((player) => ({ ...player, name: player.name ?? player.sourceName })),
@@ -99,7 +103,7 @@ export function playerLinker(squad: LinkablePlayer[]): (goal: LinkableGoal) => n
     if (page !== undefined) {
       return page
     }
-    const full = byName.get(name)
+    const full = byName.get(name) ?? rowOfSpelling(squad, spelled, goal.player, goal.personId)
 
     if (full !== undefined) {
       return full.id

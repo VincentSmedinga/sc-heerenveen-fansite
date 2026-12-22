@@ -45,6 +45,7 @@
     "./opponent-choices": "./src/opponent-choices.ts",
     "./opponent-names": "./src/opponent-names.ts",
     "./opponent-persons": "./src/opponent-persons.ts",
+    "./person-spellings": "./src/person-spellings.ts",
     "./persons": "./src/persons.ts",
     "./queries": "./src/queries.ts",
     "./referees": "./src/referees.ts",
