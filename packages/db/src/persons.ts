@@ -145,9 +145,9 @@ export const opponentGoalNamesakes: readonly string[] = []
  * `linkOpponentPersons` gives a player of the opponent the one person whose name is exactly
  * his; a pair of name and club in this list is never linked by name, so the namesake of
  * another club does not get the person. A link that was laid stays until the editors remove
- * it; the list only stops new ones. The owner reads the counts in the log of the import and
- * adds a pair here when the man in a report is another man. `club` is the name of the
- * opponent's club as `clubs.name` has it; capitals and accents don't count.
+ * it, or the import stores the report again (#2395). The owner reads the counts in the log of
+ * the import and adds a pair here when the man in a report is another man. `club` is the name
+ * of the opponent's club as `clubs.name` has it; capitals and accents don't count.
  *
  * Example: `{ club: 'FC Twente', name: 'Jan Jansen' }`.
  */
