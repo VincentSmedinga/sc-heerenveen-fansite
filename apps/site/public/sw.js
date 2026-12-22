@@ -40,7 +40,7 @@ self.addEventListener('activate', (event) => {
 })
 
 // Only opening a page. The answer of the preload is the request itself, so the page is asked
-// for, and counted, once (see src/visits.ts).
+// for once.
 self.addEventListener('fetch', (event) => {
   if (event.request.mode !== 'navigate') {
     return

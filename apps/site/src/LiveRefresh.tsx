@@ -158,7 +158,6 @@ export function LiveRefresh({ href, renderedAt, stopAt }: Props) {
     loading.current = true
 
     try {
-      // `*/*` and not `text/html`: only a request for HTML counts as a visit (see `visitOf`).
       const response = await fetch(href, { cache: 'no-store', credentials: 'omit', headers: { Accept: '*/*' } })
 
       if (!response.ok) {

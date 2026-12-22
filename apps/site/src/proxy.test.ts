@@ -1,5 +1,4 @@
-import { type NextFetchEvent, NextRequest } from 'next/server'
-import { type AddressInfo, createServer, type Socket } from 'node:net'
+import { NextRequest } from 'next/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { config, contentSecurityPolicy, isAdminPath, isFansPath, proxy as proxyOf } from './proxy'
@@ -156,85 +155,6 @@ describe('proxy', () => {
       false,
       false,
     ])
-  })
-
-  it('counts a visit in the background and answers like before, also when the database does not answer', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    const waitUntil = vi.fn()
-    const request = new NextRequest(new URL('/privacy', 'http://localhost:3000'), {
-      headers: {
-        accept: 'text/html',
-        'user-agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0',
-        'x-forwarded-for': '203.0.113.7',
-      },
-    })
-
-    // Nothing listens on port 1, so the connection is refused.
-    vi.stubEnv('SITE_ENV', 'production')
-    vi.stubEnv('DATABASE_URL', 'mysql://nobody:secret@127.0.0.1:1/fansite')
-
-    const response = proxyOf(request, { waitUntil } as unknown as NextFetchEvent)
-
-    expect(response.headers.get('Content-Security-Policy')).toBe(contentSecurityPolicy)
-    expect(waitUntil).toHaveBeenCalledOnce()
-    // The counting ends without an error, and the log says what went wrong, without the
-    // address of the visitor.
-    await expect(waitUntil.mock.calls[0]?.[0]).resolves.toBeUndefined()
-    expect(error).toHaveBeenCalledOnce()
-    expect(String(error.mock.calls[0]?.[0])).not.toContain('203.0.113.7')
-    error.mockRestore()
-  })
-
-  it('comes back before the counter is done, while the database does not answer at all', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    const waitUntil = vi.fn()
-    // A server that accepts the connection and never answers, like a database that is stuck.
-    const sockets = new Set<Socket>()
-    const server = createServer((socket) => {
-      sockets.add(socket)
-    })
-
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-
-    const { port } = server.address() as AddressInfo
-
-    vi.stubEnv('SITE_ENV', 'local')
-    vi.stubEnv('DATABASE_URL', `mysql://nobody:secret@127.0.0.1:${port}/fansite`)
-    vi.stubEnv('DATABASE_CONNECT_TIMEOUT_MS', '300')
-    // The log of a failure keeps to one line a minute, and an earlier test has used it.
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(Date.now() + 120_000)
-
-    try {
-      const response = proxyOf(
-        new NextRequest(new URL('/privacy', 'http://localhost:3000'), {
-          headers: {
-            accept: 'text/html',
-            'accept-language': 'nl',
-            'user-agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0',
-          },
-        }),
-        { waitUntil } as unknown as NextFetchEvent,
-      )
-      const pending = Symbol('pending')
-
-      expect(response.headers.get('Content-Security-Policy')).toBe(contentSecurityPolicy)
-      expect(waitUntil).toHaveBeenCalledOnce()
-      // Some time later, with the database still silent, the counter has not finished.
-      await new Promise((resolve) => setTimeout(resolve, 100))
-      await expect(Promise.race([waitUntil.mock.calls[0]?.[0], Promise.resolve(pending)])).resolves.toBe(pending)
-
-      // The counter gives up at the time-out for connecting, and the log says why.
-      await waitUntil.mock.calls[0]?.[0]
-      expect(error).toHaveBeenCalledOnce()
-    } finally {
-      for (const socket of sockets) {
-        socket.destroy()
-      }
-
-      server.close()
-      vi.useRealTimers()
-    }
   })
 
   it('gives the service worker and the page it keeps the same headers as every page (#1928)', () => {

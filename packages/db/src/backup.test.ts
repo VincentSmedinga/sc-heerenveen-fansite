@@ -225,8 +225,6 @@ describe('backUp', () => {
       'supporter_login_attempts',
       'supporter_login_links',
       'supporter_sessions',
-      'visitor_hashes',
-      'visitor_salts',
     ]
 
     for (const table of empty) {
@@ -326,7 +324,7 @@ describe('backUp', () => {
     const second = program(
       'mysqldump',
       [
-        'if [ -e "$FAKE_RECORD/first-done" ]; then echo "mysqldump: Couldn\'t find table: visitor_hashes" >&2; exit 2; fi',
+        'if [ -e "$FAKE_RECORD/first-done" ]; then echo "mysqldump: Couldn\'t find table: supporter_sessions" >&2; exit 2; fi',
         'touch "$FAKE_RECORD/first-done"',
         "printf -- '-- Dump completed on today\\n'",
       ].join('\n'),

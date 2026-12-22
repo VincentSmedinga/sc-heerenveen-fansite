@@ -10,7 +10,6 @@
 import { connect } from '@fansite/db/client'
 import { seasonOf } from '@fansite/db/season'
 import { scratchDatabaseName } from '@fansite/db/test-database'
-import { visitDay } from '@fansite/db/visits'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -334,7 +333,6 @@ async function checkAdmin() {
     '/beheer/artikelen/1',
     '/beheer/artikelen/1/versies/1',
     '/beheer/artikelen/1/voorbeeld',
-    '/beheer/bezoek',
     '/beheer/clubs/kwaliteit',
     '/beheer/wedstrijden/kwaliteit',
     '/beheer/wedstrijden/kwaliteit/2005-06',
@@ -441,158 +439,6 @@ async function checkAnchors() {
   }
 
   assert.deepEqual(problems, [], `\n${problems.join('\n')}`)
-}
-
-/**
- * Checks the counting of the visits on a server that runs: a few visits of two visitors and
- * the requests that must not count. The counting runs after the response, so the numbers are
- * read once they are in. Nothing in the database may hold the address or the browser text.
- */
-async function checkCounting(database) {
-  const browser = 'Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0'
-  const visitor = (address, headers = {}) => ({
-    accept: 'text/html',
-    'accept-language': 'nl-NL,nl;q=0.9',
-    'user-agent': browser,
-    'x-forwarded-for': address,
-    ...headers,
-  })
-  const { close, pool } = connect(database)
-  // What the counter has taken in so far, counted and skipped together.
-  const taken = async () => {
-    const [[{ total }]] = await pool.query(
-      'SELECT (SELECT COALESCE(SUM(views), 0) FROM page_views) + (SELECT COALESCE(SUM(requests), 0) FROM visit_exclusions) AS total',
-    )
-
-    return Number(total)
-  }
-  // The counter takes one visit at a time and skips one that finds it busy (#2365).
-  // A request that counts waits until it is in before the next one goes; `counts` says it does.
-  const get = async (path, headers, counts = false) => {
-    const before = counts ? await taken() : 0
-    const response = await fetch(origin + path, { headers, redirect: 'manual' })
-    await response.arrayBuffer()
-    assert.equal(response.headers.get('set-cookie'), null, `${path} sets a cookie`)
-
-    for (let attempt = 0; counts && attempt < 40 && (await taken()) <= before; attempt++) {
-      await sleep(250)
-    }
-
-    // The counter still writes the origin and the browser after the view, and a visit that
-    // finds it busy is skipped, so give it the time to finish.
-    if (counts) {
-      await sleep(500)
-    }
-
-    return response
-  }
-
-  for (let visit = 0; visit < 3; visit++) {
-    await get('/privacy?nieuws=1', visitor('203.0.113.7'), true)
-  }
-
-  await get('/', visitor('198.51.100.23'), true)
-
-  // None of these counts: a visitor who asks not to be counted, bots, a prefetch, the admin,
-  // files, the addresses for machines and pages that don't exist.
-  await get('/', visitor('203.0.113.9', { dnt: '1' }), true)
-  await get('/', visitor('203.0.113.9', { 'sec-gpc': '1' }), true)
-  await get('/', visitor('203.0.113.9', { 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' }), true)
-  await get('/', visitor('203.0.113.9', { 'sec-purpose': 'prefetch' }), true)
-  // Node.js sends `Accept-Language: *` unless the header is set, so set it empty.
-  await get('/', visitor('203.0.113.9', { 'accept-language': '' }), true)
-  await get('/', { 'x-forwarded-for': '203.0.113.9' })
-  await get('/beheer', visitor('203.0.113.9'))
-  await get('/beheer/inloggen', visitor('203.0.113.9'))
-  await get('/robots.txt', visitor('203.0.113.9'))
-  await get('/sitemap.xml', visitor('203.0.113.9'))
-  await get('/updates/feed.xml', visitor('203.0.113.9'))
-  await get('/manifest.webmanifest', visitor('203.0.113.9'))
-  await get('/bestaat-niet', visitor('203.0.113.9'))
-  await get('/redactie/bestaat-niet', visitor('203.0.113.9'))
-
-  const day = visitDay(new Date())
-
-  try {
-    let views = []
-
-    for (let attempt = 0; attempt < 40; attempt++) {
-      ;[views] = await pool.query('SELECT CAST(day AS CHAR) AS day, path, views FROM page_views ORDER BY path')
-
-      if (views.reduce((total, row) => total + row.views, 0) >= 4) {
-        break
-      }
-
-      await sleep(250)
-    }
-
-    // Wait a little more, so a view that wrongly counts has the time to show up.
-    await sleep(500)
-    ;[views] = await pool.query('SELECT CAST(day AS CHAR) AS day, path, views FROM page_views ORDER BY path')
-    assert.deepEqual(
-      views.map(({ day, path, views }) => ({ day, path, views })),
-      [
-        { day, path: '/', views: 1 },
-        { day, path: '/privacy', views: 3 },
-      ],
-    )
-
-    // What was skipped is counted under its reason, and only a request for a page is in it.
-    const [skipped] = await pool.query(
-      'SELECT CAST(day AS CHAR) AS day, reason, requests FROM visit_exclusions ORDER BY reason',
-    )
-    assert.deepEqual(
-      skipped.map(({ day, reason, requests }) => ({ day, reason, requests })),
-      [
-        { day, reason: 'bot', requests: 1 },
-        { day, reason: 'geen-taal', requests: 1 },
-        { day, reason: 'niet-volgen', requests: 2 },
-        { day, reason: 'vooruitladen', requests: 1 },
-      ],
-    )
-
-    // The visitors are counted after the views, so wait for them the same way (#1926 once read
-    // them before the second visitor was in).
-    let visitors = []
-
-    for (let attempt = 0; attempt < 40; attempt++) {
-      ;[visitors] = await pool.query('SELECT CAST(day AS CHAR) AS day, visitors FROM daily_visitors')
-
-      if (visitors.reduce((total, row) => total + row.visitors, 0) >= 2) {
-        break
-      }
-
-      await sleep(250)
-    }
-
-    assert.deepEqual(
-      visitors.map(({ day, visitors }) => ({ day, visitors })),
-      [{ day, visitors: 2 }],
-    )
-
-    const [[{ hashes }]] = await pool.query('SELECT COUNT(*) AS hashes FROM visitor_hashes')
-    assert.equal(hashes, 2)
-
-    // The visitors are counted by the kind of browser, system and device, and nothing more.
-    const [kinds] = await pool.query('SELECT browser, os, device, visitors FROM browser_visitors')
-    assert.deepEqual(kinds, [{ browser: 'Firefox', device: 'computer', os: 'Linux', visitors: 2 }])
-
-    // Neither the address nor the browser text is in any table.
-    const [tables] = await pool.query(
-      'SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE()',
-    )
-
-    for (const { name } of tables) {
-      const [rows] = await pool.query('SELECT * FROM ??', [name])
-      const content = JSON.stringify(rows)
-
-      for (const secret of ['203.0.113', '198.51.100', 'Mozilla', 'Gecko', 'rv:130']) {
-        assert.ok(!content.includes(secret), `the table ${name} holds "${secret}"`)
-      }
-    }
-  } finally {
-    await close()
-  }
 }
 
 /**
@@ -955,8 +801,7 @@ await withEmptyDatabase((database) =>
     assert.equal(home.headers.get('x-powered-by'), null)
 
     // A page is made on each request and sends nothing for a cache between the server and the
-    // visitor: such a cache would keep the proxy from running, so the visits would not be
-    // counted (#799). The files of /_next/static have a name from their content, so a year and
+    // visitor (#799). The files of /_next/static have a name from their content, so a year and
     // immutable. The admin is `no-store` (checked with the admin pages below).
     for (const path of ['/', '/nieuws', '/wedstrijden', '/spelers', '/bronnen']) {
       const cacheControl = (await fetch(`${origin}${path}`)).headers.get('cache-control') ?? ''
@@ -2809,8 +2654,6 @@ await withEmptyDatabase((database) =>
     assert.equal(missing.status, 404)
     assert.match(missingHtml, /Pagina niet gevonden/)
     assert.doesNotMatch(missingHtml, /could not be found/)
-
-    await checkCounting(database)
   }),
 )
 

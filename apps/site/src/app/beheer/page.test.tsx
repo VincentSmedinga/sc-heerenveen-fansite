@@ -155,7 +155,6 @@ describe('the admin', () => {
       '<a class="hf-tile-link" href="/beheer/stadions">Stadions</a>',
       '<a class="hf-tile-link" href="/beheer/clubs">Clubs</a>',
       '<a class="hf-tile-link" href="/beheer/scheidsrechters">Scheidsrechters</a>',
-      '<a class="hf-tile-link" href="/beheer/bezoek">Bezoek</a>',
       '<a class="hf-tile-link" href="/beheer/supporters">Fans</a>',
       '<a class="hf-tile-link" href="/beheer/tribune">Fan ’e tribune</a>',
       '<a class="hf-tile-link" href="/beheer/mijn-account">Mijn account</a>',

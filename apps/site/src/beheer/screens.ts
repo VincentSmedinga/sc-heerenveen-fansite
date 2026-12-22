@@ -35,7 +35,6 @@ export const screens: readonly Screen[] = [
   { href: '/beheer/stadions', label: 'Stadions', roles: workRoles },
   { href: '/beheer/clubs', label: 'Clubs', roles: workRoles },
   { href: '/beheer/scheidsrechters', label: 'Scheidsrechters', roles: workRoles },
-  { href: '/beheer/bezoek', label: 'Bezoek', roles: workRoles },
   { href: '/beheer/supporters', label: 'Fans', roles: workRoles },
   { href: '/beheer/tribune', label: 'Fan ’e tribune', roles: workRoles },
   { href: '/beheer/accounts', label: 'Accounts', roles: ['owner'] },

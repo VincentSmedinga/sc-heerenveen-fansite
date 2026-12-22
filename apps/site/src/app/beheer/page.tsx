@@ -224,9 +224,6 @@ export default async function AdminPage() {
               <Tile href={refereesPath} icon="ball" level={2} title="Scheidsrechters">
                 Verbeter de naam en het land van een scheidsrechter, en voeg twee dezelfde samen.
               </Tile>
-              <Tile href="/beheer/bezoek" icon="chart" level={2} title="Bezoek">
-                Bekijk hoeveel mensen de site bezoeken.
-              </Tile>
               <Tile href="/beheer/supporters" icon="star" level={2} title="Fans">
                 Zoek een fan, pas een schermnaam aan of blokkeer een account.
               </Tile>

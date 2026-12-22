@@ -769,8 +769,6 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // The base of the lists under Spelers is no page.
   { admin: 'editor', path: '/beheer/spelers/kwaliteit', status: 404 },
   { admin: 'author', path: '/beheer/kwaliteit', status: 404 },
-  { admin: 'editor', path: '/beheer/bezoek', status: 200 },
-  { admin: 'author', path: '/beheer/bezoek', status: 404 },
   // The overview of the articles of the editors: the first page, and the addresses that say
   // "niet gevonden": a page after the last one (the made-up articles fit on one page) and a
   // page that is not a number.
