@@ -7,6 +7,7 @@ import {
   findOwnRatings,
   findRatingWindow,
   ownGradeText,
+  type RatingMatch,
   ratingPath,
   type RatingPlayer,
   type RatingWindow,
@@ -20,6 +21,18 @@ import { type CardSupporter, closedTag, doneTag, type GameCardData, openTag, pla
 
 /** What the window and the supporter make of the card, without the figures. */
 export type UitblinkerState = Pick<GameCardData, 'action' | 'lines' | 'tag'>
+
+/**
+ * What the card says until the first match of 2027 is played (#2340), for a supporter and for a
+ * visitor. `next` is that match, when it is known.
+ */
+export function beforeStartText(next: RatingMatch | undefined) {
+  const first = next === undefined ? undefined : clubsOf(next)
+
+  return first === undefined
+    ? 'Útblinker begint na de winterstop.'
+    : `Útblinker begint na de winterstop. Na de eerste wedstrijd van 2027, ${first.home} – ${first.away}, geef je de spelers en de trainer een cijfer.`
+}
 
 /** The grade the supporter gave highest of the players of the match, and who got it. */
 export function highestOf(
@@ -87,15 +100,9 @@ export function uitblinkerCardState(
   const link = (label: string) => ({ href: ratingPath, label }) as const
 
   if (window.state === 'none') {
-    const first = window.next === undefined ? undefined : clubsOf(window.next)
-
     return {
       action: link('Naar Útblinker'),
-      lines: [
-        first === undefined
-          ? 'Útblinker begint na de winterstop.'
-          : `Útblinker begint na de winterstop. Na de eerste wedstrijd van 2027, ${first.home} – ${first.away}, geef je de spelers en de trainer een cijfer.`,
-      ],
+      lines: [beforeStartText(window.next)],
       tag: { text: 'Nog niet open', tone: 'neutral' },
     }
   }

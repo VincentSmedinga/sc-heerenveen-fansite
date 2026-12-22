@@ -356,6 +356,14 @@ export function ReportFields() {
     </>
   )
   const offered = choices.opponentNames !== undefined && choices.opponentNames.length > 0
+  // Where the score at half-time in the fields comes from (#2360): nothing for a score of the
+  // editors and for an empty one.
+  const halfTimeSourceText =
+    choices.halfTimeSource === undefined || (current.ruststand.wij === '' && current.ruststand.zij === '')
+      ? undefined
+      : choices.halfTimeSource === 'doelpunten'
+        ? 'Uit de doelpunten'
+        : 'Uit het archief van de Fansite'
   const text = (
     kind: RowKind,
     side: Side,
@@ -971,12 +979,8 @@ export function ReportFields() {
               </Text>
               <Text appearance="meta" id={explanationId('ruststand')}>
                 <Strong>Ruststand:</Strong> Voor allebei de teams of voor geen van beide. De stand na de eerste helft
-                van de reguliere speeltijd; zonder ruststand volgt hij uit de doelpunten.
-                {choices.halfTimeSource === undefined
-                  ? null
-                  : choices.halfTimeSource === 'doelpunten'
-                    ? ' Uit de doelpunten. Verander je hem, dan geldt jouw stand.'
-                    : ' Uit het archief van de Fansite. Verander je hem, dan geldt jouw stand.'}
+                van de reguliere speeltijd. Zonder ruststand volgt hij uit de doelpunten. Verander je hem, dan geldt
+                jouw stand.
               </Text>
               <Text appearance="meta" id={explanationId('tegenstander')}>
                 <Strong>Is de kant van de tegenstander ook af?</Strong> Dan telt alles van {choices.opponent} mee: elf
@@ -1003,7 +1007,12 @@ export function ReportFields() {
                 {fixed(statusChoices)}
               </Select>
             </Field>
-            <FieldGroup aria-describedby={explanationId('ruststand')} legend="Ruststand" separator="-">
+            <FieldGroup
+              aria-describedby={explanationId('ruststand')}
+              {...(halfTimeSourceText === undefined ? {} : { hint: halfTimeSourceText })}
+              legend="Ruststand"
+              separator="-"
+            >
               {(choices.home ? sides : [...sides].reverse()).map((side) => (
                 <Field
                   error={errors[halfTimeId(side)]}

@@ -9,6 +9,10 @@ const { currentSupporter } = vi.hoisted(() => ({
   ),
 }))
 
+const { findRatingWindow } = vi.hoisted(() => ({
+  findRatingWindow: vi.fn(() => Promise.resolve<object>({ state: 'closed' })),
+}))
+
 const { readFantestCard, readFjouwerCard, readPrognoseCard, readTribuneCard, readUitblinkerCard } = vi.hoisted(() => ({
   readFantestCard: vi.fn(),
   readFjouwerCard: vi.fn(),
@@ -19,7 +23,9 @@ const { readFantestCard, readFjouwerCard, readPrognoseCard, readTribuneCard, rea
 
 // What a card says is tested with its reader; here the page shows the cards it gets.
 vi.mock('./read-game-cards', () => ({ readFantestCard, readFjouwerCard, readPrognoseCard }))
-vi.mock('./uitblinker-card', () => ({ readUitblinkerCard }))
+vi.mock('./uitblinker-card', async (importOriginal) => ({ ...(await importOriginal<object>()), readUitblinkerCard }))
+vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
+vi.mock('#src/fans/rating', async (importOriginal) => ({ ...(await importOriginal<object>()), findRatingWindow }))
 vi.mock('./tribune-card', () => ({ readTribuneCard }))
 vi.mock('#src/fans/require-supporter', () => ({ currentSupporter }))
 vi.mock('#src/fans/game-figures', () => ({
@@ -246,6 +252,67 @@ describe('FansPage, for a visitor who is not logged in', () => {
     expect(text).toContain('Nieuw dit seizoen: de eerste stand is van jou en de anderen')
     expect(text).toContain('42 quizzen in het archief van de Fansite, 2001 tot 2005')
     expect(text).toContain('2.052 keer gespeeld, toen')
+  })
+
+  it('says before the first match of 2027 that Útblinker starts after the winter break (#2352)', async () => {
+    const next = { home: true, opponent: 'AZ' }
+    const before = 'Útblinker begint na de winterstop.'
+
+    findRatingWindow.mockResolvedValue({ beforeStart: true, next, state: 'none' })
+
+    expect(await render()).toContain(
+      `${before} Na de eerste wedstrijd van 2027, sc Heerenveen – AZ, geef je de spelers en de trainer een cijfer.`,
+    )
+
+    findRatingWindow.mockResolvedValue({ beforeStart: true, state: 'none' })
+    const html = await render()
+
+    expect(html).toContain(before)
+    expect(html).not.toContain('Na de eerste wedstrijd van 2027')
+    expect(html).not.toContain('Geef de spelers van de laatste wedstrijd een cijfer.')
+  })
+
+  it('invites to rate the players of the last match after the start (#2352)', async () => {
+    for (const state of ['open', 'waiting', 'closed']) {
+      findRatingWindow.mockResolvedValue({ state })
+      const html = await render()
+
+      expect(html).toContain('Geef de spelers van de laatste wedstrijd een cijfer.')
+      expect(html).not.toContain('winterstop')
+    }
+  })
+
+  it('keeps the invitation and logs when the window of Útblinker can not be read (#2352)', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    findRatingWindow.mockRejectedValue(new Error('no database'))
+
+    expect(await render()).toContain('Geef de spelers van de laatste wedstrijd een cijfer.')
+    expect(log).toHaveBeenCalledWith('Could not read the game Útblinker for a visitor of the page Fans: no database')
+  })
+
+  it('counts the figure of the season in the singular for one fan, and in the plural for none or more (#2352)', async () => {
+    const { fourFigures, predictionFigures, ratingFigures } = await import('#src/fans/game-figures')
+    const texts = async (count: number) => {
+      vi.mocked(fourFigures).mockResolvedValue({ season: count })
+      vi.mocked(predictionFigures).mockResolvedValue({ archive: 17_119, season: count })
+      vi.mocked(ratingFigures).mockResolvedValue({ archive: 53_331, season: count })
+
+      return (await render()).replaceAll(/<[^>]*>/g, ' ').replaceAll(/\s+/g, ' ')
+    }
+    const one = await texts(1)
+
+    expect(one).toContain('1 fan gaf dit seizoen cijfers')
+    expect(one).toContain('1 fan voorspelde dit seizoen')
+    expect(one).toContain('1 fan koos dit seizoen zijn vier')
+
+    for (const count of [0, 2]) {
+      const more = await texts(count)
+
+      expect(more).toContain(`${count} fans gaven dit seizoen cijfers`)
+      expect(more).toContain(`${count} fans voorspelden dit seizoen`)
+      expect(more).toContain(`${count} fans kozen dit seizoen hun vier`)
+    }
   })
 
   it('does not read the cards of the games, which are for a supporter', async () => {

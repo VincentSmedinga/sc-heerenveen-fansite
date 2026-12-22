@@ -45,8 +45,10 @@ vi.mock('#src/fans/match-ratings', async (importOriginal) => ({
 }))
 vi.mock('#src/fans/player-names', () => ({ readPlayerNames: vi.fn(async () => new Map()) }))
 vi.mock('#src/fans/require-supporter', () => ({ currentSupporter }))
+// The figure of this season, which a test can change.
+const counted = vi.hoisted(() => ({ season: 5 }))
 vi.mock('#src/fans/game-figures', () => ({
-  ratingFigures: () => Promise.resolve({ archive: 53_331, season: 5 }),
+  ratingFigures: () => Promise.resolve({ archive: 53_331, season: counted.season }),
 }))
 vi.mock('#src/fans/rating', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -465,5 +467,18 @@ describe('the cards beside the game', () => {
     expect(seasonWinners).toHaveBeenLastCalledWith('2027/28')
 
     vi.useRealTimers()
+  })
+})
+
+describe('the figure of this season in "In cijfers"', () => {
+  it('counts the fans in the singular for one, and in the plural for none (#2352)', async () => {
+    const usual = counted.season
+
+    counted.season = 1
+    expect(await render()).toContain('fan gaf dit seizoen cijfers')
+
+    counted.season = 0
+    expect(await render()).toContain('fans gaven dit seizoen cijfers')
+    counted.season = usual
   })
 })

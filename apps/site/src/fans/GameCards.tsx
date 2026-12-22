@@ -55,8 +55,11 @@ const youNote = 'Jij'
 export type GameFigures = {
   /** The archive of the Fansite. Without it the card has no archive figure. */
   archive?: { count: number; label: string }
-  /** This season. Without it the card has no figure of the season. */
-  season?: { count: number; label: string }
+  /**
+   * This season. Without it the card has no figure of the season. `labelOne` is the label for
+   * a count of one.
+   */
+  season?: { count: number; label: string; labelOne: string }
 }
 
 /**
@@ -80,7 +83,12 @@ export function GameStatisticsCard({
   const list: StatisticsFigure[] = [
     ...(figures.season === undefined
       ? []
-      : [{ figure: formatNumber(figures.season.count), label: figures.season.label }]),
+      : [
+          {
+            figure: formatNumber(figures.season.count),
+            label: figures.season.count === 1 ? figures.season.labelOne : figures.season.label,
+          },
+        ]),
     ...(figures.archive === undefined
       ? []
       : [{ figure: formatNumber(figures.archive.count), label: figures.archive.label }]),

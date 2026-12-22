@@ -13,7 +13,9 @@ const { cachedStanding, currentSupporter, supporterFours } = vi.hoisted(() => ({
 
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/fans/require-supporter', () => ({ currentSupporter }))
-vi.mock('#src/fans/game-figures', () => ({ fourFigures: () => Promise.resolve({ season: 3 }) }))
+// The figure of this season, which a test can change.
+const counted = vi.hoisted(() => ({ season: 3 }))
+vi.mock('#src/fans/game-figures', () => ({ fourFigures: () => Promise.resolve({ season: counted.season }) }))
 vi.mock('#src/fans/fjouwer', () => ({
   fjouwerMatch: () => Promise.resolve(undefined),
   fjouwerSquad: () => Promise.resolve([]),
@@ -139,5 +141,18 @@ describe('the link to the earlier matches', () => {
     supporterFours.mockResolvedValue([lastFour])
 
     expect(await render()).not.toContain('eerdere-wedstrijden')
+  })
+})
+
+describe('the figure of this season in "In cijfers"', () => {
+  it('counts the fans in the singular for one, and in the plural for none (#2352)', async () => {
+    const usual = counted.season
+
+    counted.season = 1
+    expect(await render()).toContain('fan koos dit seizoen zijn vier')
+
+    counted.season = 0
+    expect(await render()).toContain('fans kozen dit seizoen hun vier')
+    counted.season = usual
   })
 })

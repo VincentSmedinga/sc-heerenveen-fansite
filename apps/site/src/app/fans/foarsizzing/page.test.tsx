@@ -17,8 +17,10 @@ const { currentSupporter, matchRanking, predictionMatches, rankedMatches, scored
 
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/fans/require-supporter', () => ({ currentSupporter }))
+// The figure of this season, which a test can change.
+const counted = vi.hoisted(() => ({ season: 6 }))
 vi.mock('#src/fans/game-figures', () => ({
-  predictionFigures: () => Promise.resolve({ archive: 17_119, season: 6 }),
+  predictionFigures: () => Promise.resolve({ archive: 17_119, season: counted.season }),
 }))
 vi.mock('#src/fans/prediction', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -211,5 +213,18 @@ describe('the way to the page with the predictions', () => {
     currentSupporter.mockResolvedValue({ disabledAt: null, id: 7 })
 
     expect(await render()).not.toContain('/fans/foarsizzing/je-voorspellingen')
+  })
+})
+
+describe('the figure of this season in "In cijfers"', () => {
+  it('counts the fans in the singular for one, and in the plural for none (#2352)', async () => {
+    const usual = counted.season
+
+    counted.season = 1
+    expect(await render()).toContain('fan voorspelde dit seizoen')
+
+    counted.season = 0
+    expect(await render()).toContain('fans voorspelden dit seizoen')
+    counted.season = usual
   })
 })

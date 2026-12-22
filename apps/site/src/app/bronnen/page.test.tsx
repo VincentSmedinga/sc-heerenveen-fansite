@@ -197,6 +197,10 @@ describe('the page Onze bronnen', () => {
     expect(card).toContain(
       'met de opstellingen, wissels, kaarten en assists van wedstrijden van 1990 tot 2007, en met wat onze redactie zelf invulde of verbeterde.',
     )
+    expect(card).toContain('komen de opstellingen, wissels, kaarten en de cijfers van de wedstrijd van TheStatsAPI.')
+    expect(card).toContain(
+      'Die gegevens vallen niet onder CC BY-SA 4.0. We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie van TheStatsAPI voor nodig.',
+    )
     expect(card).toContain(
       '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl">CC BY-SA 4.0</a>. Je mag ze delen en bewerken als je Wikipedia en ons noemt, zegt dat je ze bewerkte en dezelfde licentie houdt.',
     )
