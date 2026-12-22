@@ -9,13 +9,15 @@
 // The command checks the files before it connects, takes the lock of the import for the whole
 // run, and writes a line for each step. With `--dry-run` it does the same inside a transaction
 // that it rolls back, so the numbers are what a real run would write, and nothing is written.
-import { connect, type Database } from '@fansite/db/client'
+import type { Database } from '@fansite/db/client'
+
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { existsSync } from 'node:fs'
 
 import type { OldSiteData } from './old-site-file.ts'
 import type { OldSiteContext, OldSiteDatabase, OldSiteStep, OldSiteStepReport } from './old-site-step.ts'
 
+import { connect } from './connect.ts'
 import { createFetcher, type Fetcher } from './fetcher.ts'
 import { wikipediaOrigin } from './import-matches.ts'
 import { buildOldSiteCheck, formatOldSiteCheck } from './old-site-check.ts'

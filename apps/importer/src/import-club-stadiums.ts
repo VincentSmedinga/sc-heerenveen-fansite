@@ -6,7 +6,6 @@
 // alone.
 import type { Database } from '@fansite/db/client'
 
-import { connect } from '@fansite/db/client'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { knownWikidataLabels, storeWikidataLabel } from '@fansite/db/persons'
 import {
@@ -21,6 +20,7 @@ import type { Fetcher } from './fetcher.ts'
 import type { ImportOptions } from './import-feeds.ts'
 import type { HomeGround, PartialDate } from './wikidata-item.ts'
 
+import { connect } from './connect.ts'
 import { createFetcher } from './fetcher.ts'
 import { itemUrl, pauseBetweenRequests, wikidataOrigin } from './import-person-data.ts'
 import { mostFailuresInARow } from './person-pages.ts'

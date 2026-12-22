@@ -5,13 +5,13 @@
 // A second run with nothing new writes nothing.
 import type { Database } from '@fansite/db/client'
 
-import { connect } from '@fansite/db/client'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { itemClubs, items } from '@fansite/db/schema'
 import { and, asc, gt, inArray } from 'drizzle-orm'
 
 import type { ImportOptions } from './import-feeds.ts'
 
+import { connect } from './connect.ts'
 import { clubsNamed } from './relevance.ts'
 
 type ItemClubsDatabase = Pick<Database, 'delete' | 'insert' | 'select'>

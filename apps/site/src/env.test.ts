@@ -3,6 +3,15 @@ import { describe, expect, it } from 'vitest'
 import { isIndexable, originOf, readEnv, readMailEnv, reviewBranch } from './env'
 
 const DATABASE_URL = 'mysql://root@127.0.0.1:3306/fansite'
+// What the site reads for the connection pool when nothing is set (#2365).
+const POOL = {
+  DATABASE_ACQUIRE_TIMEOUT_MS: 3000,
+  DATABASE_CONNECT_TIMEOUT_MS: 3000,
+  DATABASE_IDLE_TIMEOUT_MS: 30_000,
+  DATABASE_IMPORTER_POOL_SIZE: 3,
+  DATABASE_POOL_SIZE: 2,
+  DATABASE_QUEUE_LIMIT: 50,
+}
 const SMTP = {
   MAIL_FROM: 'sc Heerenveen Fansite <fansite@example.org>',
   SMTP_HOST: 'mail.example.org',
@@ -14,6 +23,7 @@ const SMTP = {
 describe('readEnv', () => {
   it.each(['local', 'acceptance', 'production'])('accepts SITE_ENV=%s', (siteEnv) => {
     expect(readEnv({ ...SMTP, DATABASE_URL, SITE_ENV: siteEnv })).toEqual({
+      ...POOL,
       ...SMTP,
       DATABASE_URL,
       SITE_ENV: siteEnv,
@@ -21,8 +31,14 @@ describe('readEnv', () => {
     })
   })
 
+  it('stops on an invalid setting of the pool, with one message that names it', () => {
+    expect(() => readEnv({ DATABASE_POOL_SIZE: '0', DATABASE_URL, SITE_ENV: 'local' })).toThrow(
+      /- DATABASE_POOL_SIZE: /,
+    )
+  })
+
   it('needs no SMTP settings on local', () => {
-    expect(readEnv({ DATABASE_URL, SITE_ENV: 'local' })).toEqual({ DATABASE_URL, SITE_ENV: 'local' })
+    expect(readEnv({ DATABASE_URL, SITE_ENV: 'local' })).toEqual({ ...POOL, DATABASE_URL, SITE_ENV: 'local' })
   })
 
   it('names a missing SITE_ENV', () => {

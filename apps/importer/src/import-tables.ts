@@ -3,12 +3,12 @@
 // of the list in `old-standings.ts`. Every season takes the lock of the import and lets it go
 // again, so the hourly import can run between two seasons. The seasons share one fetcher, so
 // the rules of robots.txt hold over the whole run, and a season that fails does not stop it.
-import { connect } from '@fansite/db/client'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 
 import type { ImportOptions } from './import-feeds.ts'
 import type { OldStandingsReport } from './old-standings.ts'
 
+import { connect } from './connect.ts'
 import { createFetcher } from './fetcher.ts'
 import { wikipediaOrigin } from './import-matches.ts'
 import { importOldStandings, oldStandingsSeasons } from './old-standings.ts'

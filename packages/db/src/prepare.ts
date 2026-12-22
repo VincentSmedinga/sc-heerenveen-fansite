@@ -1,5 +1,7 @@
 import { migrate } from 'drizzle-orm/mysql2/migrator'
 
+import type { PoolSettings } from './env.ts'
+
 import { migrateArticleBodies } from './article-body-migration.ts'
 import { connect } from './client.ts'
 import { migrateClubNamePeriods } from './club-name-history.ts'
@@ -21,6 +23,8 @@ export type PrepareOptions = {
   lockSeconds?: number
   /** The folder with the migrations: the SQL files and `meta/_journal.json`. */
   migrationsFolder: string
+  /** The settings of the pool the migrations run on, from `poolSettingsFor('migration', …)`. */
+  pool?: PoolSettings
   /**
    * What to put in the database after the migrations. `acceptance` and `production` put the
    * real sources in the register and the head coaches in `staff`, and `acceptance` also takes
@@ -54,10 +58,11 @@ export async function prepareDatabase({
   addresses = false,
   lockSeconds = 30,
   migrationsFolder,
+  pool: poolSettings,
   seed,
   url,
 }: PrepareOptions) {
-  const { close, db, pool } = connect(url)
+  const { close, db, pool } = connect(url, poolSettings)
   const lockName = lockNameFor(url, 'migrate')
 
   try {

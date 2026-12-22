@@ -6,9 +6,10 @@
 import type { Database } from '@fansite/db/client'
 import type { FillResult, FillSkipReason } from '@fansite/db/stadiums'
 
-import { connect } from '@fansite/db/client'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { fillStadiumsFromHomeGrounds } from '@fansite/db/stadiums'
+
+import { connect } from './connect.ts'
 
 const reasons: Record<FillSkipReason, string> = {
   edited: 'the editors entered its facts',

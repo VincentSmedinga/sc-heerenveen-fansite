@@ -4,12 +4,12 @@
 // `match-changes.ts`). It never asks Wikipedia.
 import type { MatchChange } from '@fansite/db/schema'
 
-import { connect } from '@fansite/db/client'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { secondSourceOf, takenOverAt } from '@fansite/db/match-conflicts'
 
 import type { ImportOptions } from './import-feeds.ts'
 
+import { connect } from './connect.ts'
 import { acceptChanges, rejectChanges, waitingChanges } from './match-changes.ts'
 import { formatTime, printable } from './text.ts'
 

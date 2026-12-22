@@ -6,7 +6,6 @@
 // lock of the import and runs in one transaction, so an error leaves nothing behind. With
 // `--dry-run` that transaction is rolled back. It replaces only a row of its own source, and a
 // second run changes nothing. It doesn't need the match report.
-import { connect } from '@fansite/db/client'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { matches, matchStatistics, statsApiReportSource } from '@fansite/db/schema'
 import { parseEnv } from '@fansite/shared/env'
@@ -14,6 +13,7 @@ import { inArray } from 'drizzle-orm'
 import path from 'node:path'
 import * as z from 'zod'
 
+import { connect } from './connect.ts'
 import { describeMissingMatches, findRow, type MatchRow, statsApiStoppedMatches } from './import-match-reports.ts'
 import { describeError } from './text.ts'
 import {

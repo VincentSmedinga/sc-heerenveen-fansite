@@ -1,4 +1,4 @@
-import { databaseEnvSchema } from '@fansite/db/env'
+import { databaseEnvSchema, poolEnvSchema } from '@fansite/db/env'
 import { parseEnv } from '@fansite/shared/env'
 import { mailEnvSchema, requireSmtpOutsideLocal } from '@fansite/shared/mail-env'
 import { siteEnvSchema, siteOrigins } from '@fansite/shared/site-env'
@@ -8,6 +8,7 @@ import * as z from 'zod'
 export { readMailEnv } from '@fansite/shared/mail-env'
 
 const schema = databaseEnvSchema
+  .extend(poolEnvSchema.shape)
   .extend(siteEnvSchema.shape)
   .extend(mailEnvSchema.shape)
   .superRefine(requireSmtpOutsideLocal)

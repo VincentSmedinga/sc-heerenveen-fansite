@@ -6,7 +6,6 @@
 // lock of the import and runs in one transaction, so an error leaves nothing behind. With
 // `--dry-run` that transaction is rolled back. A report that somebody else made stays as it is.
 // A report the step made itself is replaced when it differs, so a second run changes nothing.
-import { connect } from '@fansite/db/client'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import {
   matchAppearances,
@@ -25,6 +24,7 @@ import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm'
 import path from 'node:path'
 import * as z from 'zod'
 
+import { connect } from './connect.ts'
 import { describeFuzzyNameLinks, describeMiddleNameLinks } from './link-opponent-persons.ts'
 import { looseNameKey } from './old-site-report.ts'
 import { type ReportStore, storeReport } from './store-match-report.ts'

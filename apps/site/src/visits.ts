@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 
+import { hasFreeConnection } from '@fansite/db/client'
 import { createVisitCounter, type SkipReason, type Visit } from '@fansite/db/visits'
 import { BlockList, isIP } from 'node:net'
 
@@ -267,19 +268,30 @@ function isPrefetch(headers: Headers) {
   )
 }
 
-/** How many visits may be waiting for the database, and how long one may take. */
-const maxWaiting = 20
+/** How long a visit may take before the counter gives up on it (the pool gives up sooner). */
 const maxMilliseconds = 5000
 
-let waiting = 0
+/** How often the number of skipped visits goes in the log of the app. */
+const skippedLogMilliseconds = 60_000
+
+let counting = false
+let skippedNoConnection = 0
+let skippedBusy = 0
+let skippedTimer: ReturnType<typeof setTimeout> | undefined
 let lastLogAt = 0
 let counter: ReturnType<typeof createVisitCounter> | undefined
 
 /**
  * Counts the visit in the background, when the request is one. The page doesn't wait for it,
- * and a failure only reaches the log, without the address or the browser text. When the
- * database is slow or down, visits that cannot be sent at once are dropped instead of piling
- * up. `record` is the counter and is only given by tests.
+ * and a failure only reaches the log, without the address or the browser text.
+ *
+ * Pages come first (#2365): the host allows few connections to the database, so the counter
+ * takes one visit at a time and never queues. A visit that finds another being counted, or no
+ * free connection, or someone waiting for one, is skipped and not counted later. The number
+ * skipped goes in the log once a minute. The check for a free connection is made once, before
+ * the visit; its queries then run one after the other, so the counter never has more than one
+ * query waiting for a connection. `record` and `recordSkipped` are the counter, and
+ * `hasConnection` asks the pool; only tests give them.
  */
 export function countVisit(
   request: NextRequest,
@@ -294,11 +306,26 @@ export function countVisit(
 
     return counter.recordSkipped(skipped)
   },
+  hasConnection: () => boolean = poolHasFreeConnection,
 ) {
+  let started = false
+
   try {
     const result = requestOf(request)
 
-    if (result === undefined || waiting >= maxWaiting) {
+    if (result === undefined) {
+      return
+    }
+
+    if (counting) {
+      skipVisit('busy')
+
+      return
+    }
+
+    if (!hasConnection()) {
+      skipVisit('no-connection')
+
       return
     }
 
@@ -306,7 +333,8 @@ export function countVisit(
     const article = visit?.article ?? articlePath.exec(countedPathOf(request.nextUrl.pathname))?.[1]
     const club = visit?.club ?? clubPath.exec(countedPathOf(request.nextUrl.pathname))?.[1]
 
-    waiting += 1
+    counting = true
+    started = true
 
     const counted = (async () => {
       // An article that doesn't exist, a draft and an article for later give "niet gevonden".
@@ -339,10 +367,12 @@ export function countVisit(
         .catch(logFailure)
         .finally(() => {
           clearTimeout(timer)
-          waiting -= 1
+          counting = false
         }),
     )
   } catch (error) {
+    // Only this call may free the counter, and only if it took it.
+    counting &&= !started
     logFailure(error)
   }
 }
@@ -353,4 +383,37 @@ function logFailure(error: unknown) {
     lastLogAt = Date.now()
     console.error(`Could not count a visit, so the page was not counted: ${reasonOf(error)}`)
   }
+}
+
+/**
+ * Whether the pool of the site has a connection free. Without a usable environment there is no
+ * pool, and the counting fails later with the reason, which goes in the log.
+ */
+function poolHasFreeConnection() {
+  try {
+    return hasFreeConnection(getDatabase().pool)
+  } catch {
+    return true
+  }
+}
+
+/**
+ * Remembers a visit that was not counted, because no connection was free or because the
+ * counter was busy with another visit, and logs both numbers a minute after the first one, so
+ * a busy minute is one line.
+ */
+function skipVisit(why: 'busy' | 'no-connection') {
+  skippedNoConnection += why === 'no-connection' ? 1 : 0
+  skippedBusy += why === 'busy' ? 1 : 0
+  skippedTimer ??= setTimeout(() => {
+    console.error(
+      `Skipped ${skippedNoConnection + skippedBusy} visits in the last minute: ` +
+        `${skippedNoConnection} with no database connection free, ` +
+        `${skippedBusy} while another visit was being counted.`,
+    )
+    skippedNoConnection = 0
+    skippedBusy = 0
+    skippedTimer = undefined
+  }, skippedLogMilliseconds)
+  skippedTimer.unref()
 }

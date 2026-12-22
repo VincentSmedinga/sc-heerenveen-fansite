@@ -78,6 +78,64 @@ De site leest hem niet, en hij hoort nooit in de repository, in een issue of in 
 Zonder die variabele slaat de import de Sportcast over, met een regel in het logboek (`YOUTUBE_API_KEY is not set`), en lopen de andere bronnen door.
 Daarna staat de Sportcast na één run van de import bij de podcasts, met elke aflevering; `pnpm run import:status` toont de bron als de andere feeds (zie _De YouTube-lezer_ in de [README van de importer](../apps/importer/README.md)).
 
+### De verbindingen met de database
+
+De database van de host staat per gebruiker hoogstens 20 verbindingen tegelijk toe (gemeten op 22 december 2026).
+De site, de import van elk kwartier, een handmatige import en de start van de app delen die 20.
+Zijn ze op, dan krijgt een pagina een time-out (`connect ETIMEDOUT`) of de melding dat de gebruiker te veel actieve verbindingen heeft, en breekt de voorkant van de host het verzoek af.
+Daarom zijn de pools klein en in te stellen, in dezelfde omgeving als `DATABASE_URL`.
+De waarden hieronder zijn de standaardwaarden, ook als je niets zet:
+
+| Variabele                     | Standaard | Wat het doet                                                                                        |
+| ----------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
+| `DATABASE_POOL_SIZE`          | 2         | Verbindingen van de site in elk appproces.                                                          |
+| `DATABASE_IMPORTER_POOL_SIZE` | 3         | Verbindingen van één opdracht van de importer, ook een handmatige import.                           |
+| `DATABASE_QUEUE_LIMIT`        | 50        | Queries van de site die op een vrije verbinding wachten; de volgende faalt direct. 0 is geen grens. |
+| `DATABASE_ACQUIRE_TIMEOUT_MS` | 3000      | Hoe lang een query van de site op een vrije verbinding wacht voor hij faalt. 0 wacht tot het lukt.  |
+| `DATABASE_CONNECT_TIMEOUT_MS` | 3000      | Hoe lang een nieuwe verbinding mag duren.                                                           |
+| `DATABASE_IDLE_TIMEOUT_MS`    | 30000     | Na hoeveel stilte een verbinding sluit.                                                             |
+
+De migratie bij het starten van de app gebruikt altijd twee verbindingen: één voor het slot (`GET_LOCK`) en één voor de migraties zelf.
+De importer wacht zo lang als nodig op een vrije verbinding en heeft geen grens op de wachtrij: alleen een pagina moet snel falen.
+Een ongeldige waarde stopt de site en elke opdracht van de importer bij het starten, met één melding die de variabele noemt.
+De site leest ze uit de omgevingsvariabelen van de app.
+De importer leest ze uit hetzelfde bestand als `DATABASE_URL` (`~/fansite-acceptatie.env`).
+Zet je niets, dan gelden de standaardwaarden.
+
+Een verbinding die niets doet, sluit.
+Zijn alle verbindingen vrij, dan sluit er binnen een seconde één, en elke vrije verbinding sluit na de tijd van `DATABASE_IDLE_TIMEOUT_MS`.
+De host stopt de app toch na 300 seconden zonder verzoek, en een app die stil staat houdt dan geen verbinding meer vast.
+
+**De rekensom met een limiet van 20.**
+In het ergste geval is het totaal 2 × het aantal appprocessen + 3 (de import van elk kwartier) + 3 (een handmatige import) + 2 (de start van de app).
+Met 6 appprocessen is dat 12 + 3 + 3 + 2 = 20.
+Met meer processen past het niet meer, en dan moet de pool van de site kleiner (`DATABASE_POOL_SIZE=1`) of de limiet van de host hoger.
+Tel dus eerst hoeveel processen er zijn (zie _Meten op de host_).
+
+**Een andere limiet.**
+Geeft de host een andere limiet (productie krijgt zijn eigen), dan reken je opnieuw met dezelfde som.
+Bij 40 kun je met 6 processen `DATABASE_POOL_SIZE` op 4 zetten: 24 + 3 + 3 + 2 = 32.
+Bij 10 past alleen 1 appproces met de standaardwaarden (2 + 3 + 3 + 2 = 10).
+De waarden gelden na een herstart van de app.
+
+**Meten op de host.**
+Kijk tijdens een drukke minuut naar het aantal verbindingen van de gebruiker, en tel de appprocessen:
+
+```sh
+mariadb -e 'SHOW PROCESSLIST'
+ps -u "$USER" -o pid,etime,rss,args | grep lsnode
+```
+
+Het eerste commando toont elke verbinding; tel de rijen van onze gebruiker.
+Het tweede toont de `lsnode`-processen van LiteSpeed, en dat aantal gebruik je in de som.
+Op een limiet van 20 mag het aantal verbindingen nooit boven de 20 komen.
+
+Wat de bezoeker ziet als er toch geen verbinding vrij is: de foutpagina "Er ging iets mis", met de status die Next.js geeft (200), en een antwoord dat een cache niet bewaart (`Cache-Control: no-store`).
+De teller van bezoeken telt dan niets: hij telt één bezoek tegelijk, slaat een bezoek over zonder vrije verbinding en laat de pagina nooit wachten.
+Het logboek van de app krijgt hoogstens één regel per minuut, `Skipped <totaal> visits in the last minute: <a> with no database connection free, <b> while another visit was being counted.`
+Is `<a>` hoger dan 0, dan is er een tekort aan verbindingen; `<b>` alleen laat zien dat de teller bezet was.
+De teller vraagt vóór een bezoek of er een verbinding vrij is, en doet daarna zijn queries één voor één: er wacht dus nooit meer dan één query van de teller in de wachtrij.
+
 ## Het schema en de bronnen
 
 De site zet de database zelf klaar als de host hem start.
