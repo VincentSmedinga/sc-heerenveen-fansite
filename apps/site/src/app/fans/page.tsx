@@ -9,7 +9,7 @@ import { pageMetadata } from '#src/metadata'
 
 import { GameCard, GameIntroCard } from './GameCard'
 import { PageLogIn } from './inloggen/PageLogIn'
-import { invitations, readStatisticsCard } from './logged-out-games'
+import { invitations, readRatingInvitation, readStatisticsCard } from './logged-out-games'
 import { readFantestCard, readFjouwerCard, readPrognoseCard } from './read-game-cards'
 import { readTribuneCard } from './tribune-card'
 import { readUitblinkerCard } from './uitblinker-card'
@@ -95,7 +95,14 @@ export default async function FansPage({
     rows.push({ full: true, names: ['login'] })
     cells.set('login', <PageLogIn level={2} message="Log in om mee te doen." returnTo={logInPaths.home} />)
 
-    const figures = await Promise.all(invitations.map(({ game, heading }) => readStatisticsCard(game, heading)))
+    const [figures, texts] = await Promise.all([
+      Promise.all(invitations.map(({ game, heading }) => readStatisticsCard(game, heading))),
+      Promise.all(
+        invitations.map(({ game, invitation }) =>
+          game === 'uitblinker' ? readRatingInvitation(invitation) : invitation,
+        ),
+      ),
+    ])
 
     for (const [index, { invitation, ...game }] of invitations.entries()) {
       const statistics = figures[index]
@@ -103,7 +110,7 @@ export default async function FansPage({
       rows.push({
         names: statistics === null || statistics === undefined ? [game.game] : [game.game, `${game.game}-cijfers`],
       })
-      cells.set(game.game, <GameIntroCard {...game} invitation={invitation} />)
+      cells.set(game.game, <GameIntroCard {...game} invitation={texts[index] ?? invitation} />)
 
       if (statistics !== null && statistics !== undefined) {
         cells.set(`${game.game}-cijfers`, statistics)

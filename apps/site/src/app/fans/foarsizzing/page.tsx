@@ -153,7 +153,11 @@ export default async function PredictionPage() {
                     count: figures.archive,
                     label: 'voorspellingen in het archief van de Fansite, 2001 tot 2007',
                   },
-                  season: { count: figures.season, label: 'fans voorspelden dit seizoen' },
+                  season: {
+                    count: figures.season,
+                    label: 'fans voorspelden dit seizoen',
+                    labelOne: 'fan voorspelde dit seizoen',
+                  },
                 }}
                 game="prognose"
               />

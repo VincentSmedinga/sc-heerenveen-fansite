@@ -1591,34 +1591,54 @@ describe('the report form on one page (#2218)', () => {
     )
   })
 
-  it('says in the description of the score at half-time where it comes from, unless the editors gave it (#2360)', () => {
-    const described = (halfTimeSource?: 'doelpunten' | 'oude-fansite') => {
-      cleanup()
-      render(
-        <ReportFormProvider
-          action={() => Promise.resolve(initial)}
-          choices={{
-            halfTimeSource,
-            home: true,
-            matchHref: '/beheer/wedstrijden/7',
-            opponent: 'Testclub',
-            series: null,
-            showDelay: 'binnen vijf minuten',
-            squad,
-          }}
-          initial={initial}
-          title="Titel"
-        >
-          <ReportFields />
-        </ReportFormProvider>,
+  /** The description and the text of the score at half-time, with this source and values. */
+  const halfTime = (halfTimeSource?: 'doelpunten' | 'oude-fansite', ruststand = { wij: '1', zij: '0' }) => {
+    cleanup()
+    render(
+      <ReportFormProvider
+        action={() => Promise.resolve(initial)}
+        choices={{
+          halfTimeSource,
+          home: true,
+          matchHref: '/beheer/wedstrijden/7',
+          opponent: 'Testclub',
+          series: null,
+          showDelay: 'binnen vijf minuten',
+          squad,
+        }}
+        initial={{ ...initial, values: { ...values, ruststand } }}
+        title="Titel"
+      >
+        <ReportFields />
+      </ReportFormProvider>,
+    )
+    const fields = document.getElementById('ruststand-wij')!.closest('fieldset')!
+
+    return { description: describedBy(fields), text: fields.textContent }
+  }
+
+  it('says at the field of the score at half-time where it comes from, tied to the fields (#2352)', () => {
+    for (const [source, line] of [
+      ['doelpunten', 'Uit de doelpunten'],
+      ['oude-fansite', 'Uit het archief van de Fansite'],
+    ] as const) {
+      const { description, text } = halfTime(source)
+
+      expect(text).toContain(line)
+      expect(description).toContain(line)
+      // The explanation is whole sentences, without the source.
+      expect(description).toContain(
+        'Zonder ruststand volgt hij uit de doelpunten. Verander je hem, dan geldt jouw stand.',
       )
-
-      return describedBy(document.getElementById('ruststand-wij')!.closest('fieldset'))
     }
+  })
 
-    expect(described('doelpunten')).toContain('Uit de doelpunten. Verander je hem, dan geldt jouw stand.')
-    expect(described('oude-fansite')).toContain('Uit het archief van de Fansite.')
-    expect(described()).not.toContain('Verander je hem')
+  it('says nothing about the source for a score of the editors or an empty one (#2352)', () => {
+    for (const { description, text } of [halfTime(), halfTime('doelpunten', { wij: '', zij: '' })]) {
+      expect(text).not.toContain('Uit de doelpunten')
+      expect(description).not.toContain('Uit het archief')
+      expect(description).not.toContain('Uit de doelpunten.')
+    }
   })
 
   it('says once, with every line-up, that the order is the place on the pitch', () => {

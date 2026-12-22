@@ -116,7 +116,13 @@ export default async function FjouwerPage() {
             figures === undefined ? null : (
               <GameStatisticsCard
                 extra={[{ figure: 'Nieuw', label: 'dit seizoen: de eerste stand is van jou en de anderen' }]}
-                figures={{ season: { count: figures.season, label: 'fans kozen dit seizoen hun vier' } }}
+                figures={{
+                  season: {
+                    count: figures.season,
+                    label: 'fans kozen dit seizoen hun vier',
+                    labelOne: 'fan koos dit seizoen zijn vier',
+                  },
+                }}
                 game="fjouwer"
               />
             ),
