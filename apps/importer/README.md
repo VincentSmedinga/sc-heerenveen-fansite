@@ -1612,6 +1612,15 @@ Ze willen ook één kandidaat in alle personen: past er een tweede, dan blijft d
 Een naam die één letter afwijkt van een persoon die de club niet kent, blijft dus staan: namen als "Kool" en "Knol" zijn twee mensen.
 Past de naam bij niemand of bij meer dan één persoon, dan blijft de regel leeg.
 Een regel die al een persoon heeft, verandert niet, en een regel van ons komt er niet in.
+
+De regels 3 tot en met 7 koppelen op naam.
+Die ene persoon moet op de wedstrijddag 15 tot en met 40 jaar zijn (#2396, `impossibleAge` in `packages/db/src/impossible-ages.ts`), anders blijft de regel leeg.
+Kennen we alleen het jaar of de maand van geboorte, dan telt de dag die het gunstigst is.
+Zonder geboortedatum geldt de grens niet, en ze kiest nooit tussen twee personen.
+De selectie en een doelpunt (regels 1 en 2), de Wikipedia-pagina van een doelpunt en een keuze van de redactie gaan zoals hiervoor.
+Het logboek telt wie om zijn leeftijd open bleef, met `left without (their age cannot be)`.
+De zoekactie op Wikipedia zoekt zo'n naam niet.
+Bestaande koppelingen haalt de import niet weg: die staan in het beheer op `/beheer/spelers/kwaliteit/leeftijd`.
 Een foute koppeling of een naamgenoot herstelt de redactie met een keuze in het beheer (zie hierboven).
 Daarnaast houdt `opponentPersonExceptions` in `packages/db/src/persons.ts` (naam en club) nieuwe koppelingen van een naam tegen; een bestaande koppeling haalt die lijst niet weg.
 De stap staat in `src/link-opponent-persons.ts`, en het logboek zegt hoeveel regels via een doelpunt, via de naam, via dezelfde naam bij de club, via een naam zonder tussennaam, via het begin van een naam, via één letter verschil, niet (de naam past bij niemand) en niet (de naam past bij meer dan één persoon) een persoon kregen: `Opponents' players: N got a person through a goal, M through the name, …`.
@@ -3075,6 +3084,8 @@ De stap zet alleen `person_id`.
   Een naam die twee personen hebben, blijft een naam, en de stap telt hem apart.
   Een naam uit `personsWhoDiffer` wordt nooit gekoppeld.
   Een achternaam alleen wordt ook nooit gekoppeld.
+- De stap legt geen nieuwe koppeling als de persoon op de wedstrijddag jonger dan 15 of 41 of ouder is (#2396), en telt die doelpunten in het logboek.
+  Een koppeling die er al is, blijft daarom staan.
 - Een gelijke naam bewijst niet dat het dezelfde man is.
   `opponentGoalNamesakes` in `packages/db/src/persons.ts` is de uitzonderingslijst voor een tegenstander die een naamgenoot is.
   Zet een naam erin, en de volgende import haalt de koppeling weg.

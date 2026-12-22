@@ -6,6 +6,7 @@
 // namesake.
 import type { Database } from '@fansite/db/client'
 
+import { impossibleAge } from '@fansite/db/impossible-ages'
 import { findChosenScorerGoals } from '@fansite/db/opponent-choices'
 import { opponentGoalNamesakes, personsWhoDiffer } from '@fansite/db/persons'
 import { matchEdits, matches, matchGoals, matchReports, persons, players } from '@fansite/db/schema'
@@ -42,7 +43,14 @@ export type NameDecision =
   | { kind: 'none' }
 
 /** One goal of an opponent in a match of the old fansite, and what it is linked to. */
-export type OpponentGoal = { id: number; matchId: number; name: string; personId: null | number; season: string }
+export type OpponentGoal = {
+  id: number
+  matchDate: string
+  matchId: number
+  name: string
+  personId: null | number
+  season: string
+}
 
 /** What `import:status` shows about the goals against us that got a person, by season. */
 export type OpponentGoalReport = {
@@ -71,15 +79,26 @@ export function decideName(
 /**
  * Links the goals of the opponents in the old seasons to the person with that name, and takes
  * a link away that no longer holds (a namesake was added to the list, a second person got the
- * name). A goal of a match the editors filled in or reported is skipped. A second run changes
- * nothing.
+ * name). It makes no new link to a person whose age cannot be on the day of the match
+ * (#2396), and takes no link away for that. A goal of a
+ * match the editors filled in or reported is skipped. A second run changes nothing.
  */
 export async function importOldSiteOpponentGoals(
   db: OldSiteDatabase,
   exclusions: OpponentGoalExclusions = defaultExclusions,
 ): Promise<OldSiteStepReport> {
   const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
-  const byName = personIdsByName(await db.select({ id: persons.id, name: persons.name }).from(persons))
+  const people = await db
+    .select({
+      birthDate: persons.birthDate,
+      birthDatePrecision: persons.birthDatePrecision,
+      id: persons.id,
+      name: persons.name,
+    })
+    .from(persons)
+  const byName = personIdsByName(people)
+  const born = new Map(people.map((person) => [person.id, person]))
+  let tooOldOrYoung = 0
   const goals = await readOpponentGoals(db)
   const decisions = new Map<string, NameDecision>()
   const toLink = new Map<number, number[]>()
@@ -96,6 +115,8 @@ export async function importOldSiteOpponentGoals(
       report.unchanged += 1
     } else if (wanted === null) {
       toClear.push(goal.id)
+    } else if (impossibleAge(born.get(wanted)!, goal.matchDate) !== undefined) {
+      tooOldOrYoung += 1
     } else {
       toLink.set(wanted, [...(toLink.get(wanted) ?? []), goal.id])
     }
@@ -124,6 +145,10 @@ export async function importOldSiteOpponentGoals(
   report.lines.push(
     `${report.created} goals against us linked to a person (${linked} names), ${toClear.length} links taken away, ${report.unchanged} unchanged`,
   )
+  if (tooOldOrYoung > 0) {
+    report.skipped += tooOldOrYoung
+    report.lines.push(`${tooOldOrYoung} goals against us left without a new link, because the age cannot be`)
+  }
   if (ambiguous.length > 0) {
     report.lines.push(`${ambiguous.length} names fit more than one person and stay a name: ${ambiguous.join(', ')}`)
   }
@@ -223,6 +248,7 @@ export async function readOpponentGoals(db: Reader): Promise<OpponentGoal[]> {
   const rows = await db
     .select({
       id: matchGoals.id,
+      matchDate: matches.matchDate,
       matchId: matchGoals.matchId,
       name: matchGoals.sourceName,
       personId: matchGoals.personId,

@@ -125,6 +125,25 @@ describe('linking the goals against us to a person', () => {
     ])
   })
 
+  it('makes no new link at an age that cannot be, and takes none away (#2396)', async () => {
+    const id = await person('Piet Pietersen')
+    const born = (birthDate: string) =>
+      database.db.update(persons).set({ birthDate, birthDatePrecision: 'day' }).where(eq(persons.id, id))
+
+    await born('1950-01-01')
+    await load([lost('nec.thuis', ['Piet Pietersen', 'Klaas Klaassen'])])
+
+    expect(await importOldSiteOpponentGoals(database.db, none)).toMatchObject({ created: 0, skipped: 1 })
+    expect((await goalRows()).map((row) => row.personId)).toEqual([null, null])
+
+    await born('1975-01-01')
+    await importOldSiteOpponentGoals(database.db, none)
+    await born('1950-01-01')
+
+    expect(await importOldSiteOpponentGoals(database.db, none)).toMatchObject({ changed: 0, skipped: 0 })
+    expect((await goalRows()).map((row) => row.personId)).toEqual([id, null])
+  })
+
   it('changes nothing on a second run', async () => {
     await person('Piet Pietersen')
     await load([lost('nec.thuis', ['Piet Pietersen', 'Klaas Klaassen'])])

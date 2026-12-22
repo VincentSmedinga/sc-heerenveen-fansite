@@ -2030,6 +2030,11 @@ De schakelaar tussen de wedstrijden en de personen is weg (#1304), en de oude ad
 Het scherm Kwaliteit is weg uit de balk en de startpagina (#1306).
 `/beheer/spelers/kwaliteit` zelf is geen pagina.
 
+`/beheer/spelers/kwaliteit/leeftijd` (`ageQualityPath` in `person-table.ts`, #2396) is de lijst "Leeftijd die niet kan", met een link op de tabel van de personen; alleen de eigenaar en de redacteuren komen erin.
+Ze toont van beide kanten de opstellingen en doelpunten waarvan de persoon op de wedstrijddag jonger dan 15 of 41 of ouder is (`listImpossibleAges` in `@fansite/db/impossible-ages`), de nieuwste wedstrijd eerst, één regel per persoon en wedstrijd.
+Een koppeling die de redactie koos, staat er niet in, en de lijst verandert niets.
+De naam leidt naar het scherm van de tegenstander, met de keuze voor die speler al open, of naar onze speler van dat seizoen.
+
 `/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link bovenaan de lijst van clubs en een regel in de kaart Te doen.
 `kwaliteit` is een vaste naam naast het deel van een club, en een club heet nooit zo.
 Een keuze bewaart `submitClubCountryFromList` (`actions.ts` ernaast).

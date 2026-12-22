@@ -1,6 +1,16 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { persons, playerFieldDifferences, playerListTitles, players, playerStatDifferences } from '@fansite/db/schema'
+import {
+  clubs,
+  matchAppearances,
+  matches,
+  matchReports,
+  persons,
+  playerFieldDifferences,
+  playerListTitles,
+  players,
+  playerStatDifferences,
+} from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,6 +18,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import SeasonPage from '#src/app/beheer/wedstrijden/kwaliteit/[seizoen]/page'
 import { addQualitySeason } from '#src/beheer/quality-fixtures'
 
+import AgesPage, { metadata as agesMetadata } from './leeftijd/page'
 import NamesPage, { metadata as namesMetadata } from './namen/page'
 import StatDifferencesPage, { metadata as statMetadata } from './spelerscijfers/[seizoen]/page'
 import FieldDifferencesPage, { metadata as fieldMetadata } from './spelersgegevens/[seizoen]/page'
@@ -246,5 +257,60 @@ describe('the page with the fields of players where the import says something el
 
   it.each(['1989-90', '2999-00', 'geen-seizoen'])('does not exist for the season %s', async (seizoen) => {
     await expect(fieldDifferences(seizoen)).rejects.toThrow('not found')
+  })
+})
+
+describe('the page with the ages that cannot be (#2396)', () => {
+  it('is for an editor only, and says so when every age can be', async () => {
+    const html = renderToStaticMarkup(await AgesPage())
+
+    expect(requireRole).toHaveBeenCalledWith('owner', 'editor')
+    expect(agesMetadata.robots).toEqual({ follow: false, index: false })
+    expect(html).toContain('Alle leeftijden kunnen kloppen.')
+  })
+
+  it('names the player, the birth date, the age and the match, with a link to the row', async () => {
+    const [club] = await database.db.insert(clubs).values({ name: 'Proefclub', slug: 'proefclub' }).$returningId()
+    const [match] = await database.db
+      .insert(matches)
+      .values({
+        clubId: club!.id,
+        competition: 'Eredivisie',
+        goalsAgainst: 1,
+        goalsFor: 2,
+        home: false,
+        kickoffAt: new Date('2026-05-03T12:00:00Z'),
+        matchDate: '2026-05-03',
+        opponent: 'Proefclub',
+        round: 'Proefronde',
+        season: '2025/26',
+        status: 'played',
+      })
+      .$returningId()
+    await database.db.insert(matchReports).values({ matchId: match!.id, status: 'klaar' })
+    const [person] = await database.db
+      .insert(persons)
+      .values({ birthDate: '1980-01-01', birthDatePrecision: 'year', name: 'Jan Proefman' })
+      .$returningId()
+    const [row] = await database.db
+      .insert(matchAppearances)
+      .values({
+        matchId: match!.id,
+        ours: false,
+        personId: person!.id,
+        place: 1,
+        sourceName: 'J. Proefman',
+        starter: true,
+      })
+      .$returningId()
+
+    const html = renderToStaticMarkup(await AgesPage())
+
+    expect(html).toContain('aria-label="Jan Proefman, Proefclub - sc Heerenveen, 3 mei 2026"')
+    expect(html).toContain(`href="/beheer/wedstrijden/${match!.id}/tegenstander?rij=${row!.id}"`)
+    expect(html).toContain('geboren 1980 · minstens 45 jaar')
+
+    await database.db.delete(matches)
+    await database.db.delete(clubs)
   })
 })
