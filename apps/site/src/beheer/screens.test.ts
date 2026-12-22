@@ -23,7 +23,6 @@ describe('the screens of the admin', () => {
     'Stadions',
     'Clubs',
     'Scheidsrechters',
-    'Bezoek',
   ]
   const withSupporters = [...work, 'Fans', 'Fan ’e tribune']
 
@@ -50,7 +49,6 @@ describe('the screens of the admin', () => {
     ['/beheer/spelers/kwaliteit/personen', '/beheer/spelers'],
     ['/beheer/clubs/kwaliteit', '/beheer/clubs'],
     ['/beheer/clubs/sv-proefdorp', '/beheer/clubs'],
-    ['/beheer/bezoek', '/beheer/bezoek'],
     ['/beheer/fantest/4/voorbeeld', '/beheer/fantest'],
     ['/beheer/supporters/4', '/beheer/supporters'],
     ['/beheer/accounts/4', '/beheer/accounts'],

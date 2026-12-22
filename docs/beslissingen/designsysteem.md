@@ -3049,6 +3049,8 @@
 - **Waarom:** de tabel is de echte inhoud voor schermlezers, de rij is de snelle kijk.
   De rij is daarom verborgen voor een schermlezer, op de totalen na, die de naam van het team in de verborgen tekst hebben.
 - **Alternatieven:** alleen een tabel.
+- **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md` (22 december 2026): de thuisclub staat eerst in de rijen, de kolommen, de stand en het bijschrift (#2374).
+  `MatchPenaltySeries` heeft daarvoor de eigenschap `home`.
 
 ## "Naast" en "gestopt" staan ook in woorden
 

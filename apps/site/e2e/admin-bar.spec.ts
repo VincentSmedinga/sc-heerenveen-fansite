@@ -41,7 +41,6 @@ test('gives the owner every screen and marks the one below which the page is', a
     'Stadions',
     'Clubs',
     'Scheidsrechters',
-    'Bezoek',
     'Fans',
     'Fan ’e tribune',
     'Accounts',
@@ -50,10 +49,10 @@ test('gives the owner every screen and marks the one below which the page is', a
   await expect(bar.locator('[aria-current="page"]')).toHaveText('Artikelen')
   await expect(bar.getByRole('button')).toHaveText(['Uitloggen'])
 
-  await bar.getByRole('link', { name: 'Bezoek' }).click()
-  await expect(page).toHaveURL(/\/beheer\/bezoek$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Bezoek' })).toBeVisible()
-  await expect(bar.locator('[aria-current="page"]')).toHaveText('Bezoek')
+  await bar.getByRole('link', { name: 'Fans' }).click()
+  await expect(page).toHaveURL(/\/beheer\/supporters$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Fans' })).toBeVisible()
+  await expect(bar.locator('[aria-current="page"]')).toHaveText('Fans')
 })
 
 test('is no longer on the start page of the admin, which keeps the first name and the role', async ({
@@ -72,7 +71,7 @@ test('is no longer on the start page of the admin, which keeps the first name an
 test('has Uitloggen at the right on a desktop, after the screens', async ({ baseURL, context, page }) => {
   await context.addCookies([adminCookie(host(baseURL), 'editor')])
   await page.setViewportSize({ height: 800, width: 900 })
-  await page.goto('/beheer/bezoek')
+  await page.goto('/beheer/supporters')
 
   const bar = page.getByRole('navigation', { name: 'Beheer' })
   const last = await bar.getByRole('link', { name: 'Mijn account (Redacteur)' }).boundingBox()

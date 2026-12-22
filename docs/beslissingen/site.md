@@ -1730,6 +1730,7 @@
 - **Later:** zie _Tegenstanders is een lijst van alle clubs en een pagina per club, onder Statistieken_ (31 oktober 2026): de balk met subpagina's van Statistieken heeft sindsdien ook Tegenstanders, en op de pagina's daarvan is Tegenstanders de huidige subpagina.
 - **Later:** zie _Doelpuntenmakers staan op één plek: Spelers_ (6 november 2026): Cijfers toont geen top 5 meer (#774).
   Sinds #769 staat Spelers op `/spelers`, met `/spelers/<seizoen>` en `/spelers/kies`, en is Spelers een onderdeel van het hoofdmenu.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de regel over de bezoekteller vervalt.
 
 ## Tegenstanders is een lijst van alle clubs en een pagina per club, onder Statistieken
 
@@ -1799,6 +1800,7 @@
 - **Later:** zie _Tegenstanders hoort bij Wedstrijden_ (6 november 2026): de lijst en de pagina's van de clubs staan sinds #770 op `/tegenstanders` en `/tegenstanders/<club>`, in de balk onder Wedstrijden.
   De oude adressen onder `/statistieken` bestaan niet meer, zonder omleiding.
 - **Later:** zie _De competitie heet naar de wedstrijden die we tellen_ (30 november 2026) in `redactie.md`: bij die keuze noemen de teksten de competitie naar de wedstrijden die ze tellen, dus ook "de Eerste divisie" of "de competitie".
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de regel over de bezoekteller vervalt.
 
 ## De pagina van een club toont ook de wedstrijden die nog komen, bovenaan de kaart Wedstrijden
 
@@ -2603,6 +2605,7 @@
   De pagina's die de keuze lezen zijn server-onderdelen en komen mee met de router: de links van de balk "Op deze pagina:" (`@subnav`), `aria-current` in het menu, de titel en de canonical link.
   De tests van de pagina's draaien zonder router, dus `src/test-setup.ts` zet een `useRouter` die niets doet.
 - **Alternatieven:** `next/link` op de hele site (veel groter, en dan telt geen enkele klik meer); het hele onderdeel in het designsysteem met een eigen script (het designsysteem krijgt dan een afhankelijkheid van Next.js); `document.startViewTransition` om de wissel (meer code, niet in elke browser, en het voegt niets toe aan een knop die al schuift); `router.replace` (Terug slaat de keuzes over, dat wijkt af van de links); de inhoud lichter tonen tijdens het laden (een pagina moet zelf meedoen en het geeft een nieuwe contrastcontrole in licht en donker); de focus naar de inhoud verplaatsen (haalt de bezoeker weg bij de schakelaar).
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de reden voor `useRouter` in plaats van `next/link` is nu het voorladen van pagina's die een bezoeker niet opent, niet het tellen (zie _Een klik op een schakelaar telt niet als paginaweergave_ in `redactie.md`).
 
 ## De pagina Statistieken heeft een kaart met het aantal toeschouwers per thuiswedstrijd
 
@@ -3195,6 +3198,8 @@
 - **Alternatieven:** een korte `s-maxage` (onderschat het aantal bezoeken, en helpt alleen met een cache die we niet kennen); de pagina's statisch maken (de koppen komen uit de database en ISR en `'use cache'` vielen eerder af); de cache van de bestanden in de proxy zetten, zoals de beveiligingsheaders (die zijn een besluit per verzoek, dit is een vaste lijst per pad, en `headers` in `next.config.ts` is wat Next.js daarvoor biedt); een jaar en `immutable` voor `theme.js` en de pictogrammen (een wijziging bereikt een bezoeker dan een jaar niet).
 - **Later:** dit raakt _Geen frames en geen vensters met een opener: `frame-ancestors 'none'`, `X-Frame-Options: DENY` en COOP `same-origin`_ (6 november 2026) niet: die headers blijven in de proxy.
   De cache van bestanden staat in `next.config.ts`, omdat het een lijst per pad is.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): een cache vóór de site laat de proxy niet draaien, maar dat kost geen bezoeken meer, want de site telt niets.
+  De rest van het besluit blijft.
 
 ## De bouw weet welke browsers we ondersteunen: een `browserslist` gelijk aan Baseline 'widely available'
 
@@ -5309,6 +5314,7 @@
 - **Alternatieven:** alleen de kaarten die het formulier al kent (vijf van de negen blijven dan niet over); een veld voor elke vraag; een eigen pagina per vraag.
 - **Nadeel:** een parameter die geen veld heeft, is alleen te veranderen via de chip of het adres.
 - **Later:** zie _De uitslagen van Op deze dag hebben de kleur van de uitkomst_ in `designsysteem.md` (30 november 2026): de inleiding is nu een paar hele zinnen, ook over winst, gelijkspel en verlies.
+- **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md` (22 december 2026): de grootste uitslag in de vragen noemt de thuisclub eerst, met "uit" ervoor bij een uitwedstrijd (#2374).
 
 ## Het beheer kent drie rollen: eigenaar, redacteur en auteur
 
@@ -9633,6 +9639,7 @@
   De keuzes bij het bouwen van #1817 gelden nu voor die twee pagina's, behalve dat Per competitie op Historie staat.
 - **Later:** zie _De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet_ (13 december 2026, #2057): onder de grafiek van Historie linkt "De seizoenen" nu naar de pagina met alle seizoenen, en de zin zegt dat de cijfers van alle seizoenen daar staan.
 - **Later:** zie _Europese scheidsrechters hebben op Rondom een eigen kaart en pagina_ (20 december 2026, #2243): op Rondom van alle seizoenen staat de kaart Scheidsrechters in de eerste kolom, en Scheidsrechters in Europa boven Toeschouwers in de tweede.
+- **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md` (22 december 2026): "Grootste zege" op de kaart "Meer van …" noemt de thuisclub eerst, met "uit" ervoor bij een uitwedstrijd (#2374).
 
 ## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa
 
@@ -10775,6 +10782,7 @@
 - **Alternatieven:** alleen Beker hernoemen; alleen strafschoppen afkorten en verlenging weglaten.
 - **Keuzes bij het bouwen** (4 december 2026): de regel met de afkortingen staat onder de tabel, ook als de laatste wedstrijd op een smalle kaart achter "Toon meer" staat.
   Zo staat hij op dezelfde plek als de zin over de seizoenen zonder bekerwedstrijden.
+- **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md` (22 december 2026): de laatste wedstrijd noemt de thuisclub eerst, ook bij strafschoppen, met "uit" voor de uitslag van een uitwedstrijd (#2374).
 
 ## De gespeelde eindstand staat altijd als gemarkeerde rij in de lijst van de Prognose
 
@@ -11308,6 +11316,7 @@
 - **Waarom:** "sinds 1990/91" in elke rij herhaalde twaalf keer hetzelfde.
   Met de dag onder de wedstrijd past de tabel in twee kolommen op een telefoon, zonder knop.
 - **Alternatieven:** "sinds 1990/91" in elke rij houden; de dag achter "Toon meer" houden.
+- **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md` (22 december 2026): de uitslag onder de tegenstander noemt de thuisclub eerst, met "uit" ervoor bij een uitwedstrijd (#2374).
 
 ## Doelpunten in een wedstrijd en de ring Doelsaldo zeggen Voor en Tegen
 
@@ -11381,6 +11390,8 @@
     Zo leest ze niet als een gelijkspel, zoals _Verlenging en strafschoppen worden bewaard en getoond_ wil.
     Staat er zo'n zege in de kaart, dan zegt een regel onder de tabel "n.s. na strafschoppen".
 - **Later:** zie _Per competitie en Zegereeksen staan op Historie onder De seizoenen_ (8 december 2026, #2016): de kaart staat nu in de linkerkolom, onder Per competitie, en de rechterkolom noemt haar niet meer.
+- **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md` (22 december 2026): elke zege noemt de thuisclub eerst, ook bij strafschoppen (#2374).
+  De regel eronder zegt al "uit", dus die komt er niet nog eens bij.
 
 ## Verlenging en strafschoppen telt elke gespeelde bekerwedstrijd, ook de groepsfase
 
@@ -12460,6 +12471,7 @@
     Alle clubs laden voor de sitemap is te veel voor deze grens.
   - De bezoekteller telt de pagina niet, alleen de pagina van de club zelf (`withoutCount` in `src/visits.test.ts`).
   - De balk onder het menu markeert Tegenstanders, met een eigen route in `app/@subnav`; de balk "Op deze pagina:" is er niet, want de pagina heeft één kaart.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de regel over de bezoekteller vervalt.
 
 ## De pagina van een wedstrijd toont alleen citaten die een redacteur invoerde, en zonder citaat staat er niets
 
@@ -13172,3 +13184,13 @@
 - **Waarom:** alles vergeten is eenvoudig en kost weinig, want een redacteur bewaart zelden.
   De import draait in een ander proces en kan de site niet waarschuwen.
 - **Alternatieven:** alleen de speler vergeten die is gewijzigd (een wedstrijd raakt veel spelers, en een vergeten speler blijft ongemerkt oud); een versienummer in de database dat elke weergave leest (een extra opdracht en een migratie).
+
+## Een uitslag zonder beide clubs zegt "uit" bij een uitwedstrijd
+
+- **Datum:** 22 december 2026
+- **Besluit:** noemt een regel alleen de tegenstander of geen club, dan staat bij een uitwedstrijd "uit" voor de uitslag, zoals "Testdorp FC uit 0–3" (#2374).
+  Zegt de regel zelf al "uit", zoals bij de zegereeksen, dan komt het er niet nog eens bij.
+  Een wedstrijd op neutraal terrein krijgt geen "uit" en volgt de volgorde van de clubs.
+  De volgorde zelf staat in _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md`.
+- **Waarom:** met de thuisclub eerst leest een uitzege zonder "uit" als een nederlaag.
+- **Alternatieven:** de regel beide clubs laten noemen (te lang voor een cel of een cijfer); alleen de kleur laten zeggen wie won.

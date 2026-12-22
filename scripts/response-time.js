@@ -9,8 +9,7 @@
 //
 //   node scripts/response-time.js <address> [runs] [path ...]
 //
-// Every request asks not to be counted (`DNT: 1`, see visitOf in apps/site/src/visits.ts), so
-// a measurement does not show in /beheer/bezoek. It only reads: GET requests to the given
+// Every request asks not to be tracked (`DNT: 1`). It only reads: GET requests to the given
 // paths, one new connection per second at most, because the firewall of a host may block an
 // address that opens many (see defaultPauseMs). What decides something is a function without
 // side effects, exported for the tests.

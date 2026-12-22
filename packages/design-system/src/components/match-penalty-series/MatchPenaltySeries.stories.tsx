@@ -10,6 +10,10 @@ import { type MatchPenaltyKick, type MatchPenaltyRound, MatchPenaltySeries } fro
 const meta = preview.meta({
   argTypes: {
     headingLevel: { description: 'Het niveau van de kop "Strafschoppenserie" in de opbouw van de pagina.' },
+    home: {
+      description:
+        'Of sc Heerenveen de thuisclub is. De thuisclub staat overal eerst: in de rijen, de kolommen en de stand.',
+    },
     opponent: { description: 'De naam van de tegenstander, voluit.' },
     rounds: {
       description:
@@ -28,7 +32,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'De strafschoppenserie van een wedstrijd, twee keer: als rij schoten per team met het totaal, voor een snelle blik, en als tabel met een regel per ronde, met de nemers van beide teams en de stand na de ronde.',
+          'De strafschoppenserie van een wedstrijd, met de thuisclub eerst, twee keer: als rij schoten per team met het totaal, voor een snelle blik, en als tabel met een regel per ronde, met de nemers van beide teams en de stand na de ronde.',
           'De tabel is wat een schermlezer leest: elke cel begint met "Raak:", "Naast:" of "Gestopt:", en bij een schot dat niet raak was staat het woord ook naast de speler, dus een doorgekruiste ring is nooit het enige teken.',
           'Hij is gebouwd uit `MatchTimeline`-onderdelen, `MatchIcon`, `PlayerName` en `Heading`.',
         ].join('\n'),
@@ -83,22 +87,27 @@ const unknownPlayer: MatchPenaltyRound[] = [
 ]
 
 export const Default = meta.story({
-  args: { headingLevel: 2, opponent: 'Testdorp FC', rounds: fiveRounds },
+  args: { headingLevel: 2, home: true, opponent: 'Testdorp FC', rounds: fiveRounds },
   name: 'Een serie van vijf rondes',
 })
 
+export const Away = meta.story({
+  args: { headingLevel: 2, home: false, opponent: 'Testdorp FC', rounds: fiveRounds },
+  name: 'Een uitwedstrijd',
+})
+
 export const DecidingRounds = meta.story({
-  args: { headingLevel: 2, opponent: 'Testdorp FC', rounds: decidingRounds },
+  args: { headingLevel: 2, home: true, opponent: 'Testdorp FC', rounds: decidingRounds },
   name: 'Een serie met beslissende rondes',
 })
 
 export const UnknownPlayer = meta.story({
-  args: { headingLevel: 2, opponent: 'Testdorp FC', rounds: unknownPlayer },
+  args: { headingLevel: 2, home: true, opponent: 'Testdorp FC', rounds: unknownPlayer },
   name: 'Een schot van een onbekende speler',
 })
 
 export const Narrow = meta.story({
-  args: { headingLevel: 2, opponent: 'Testdorp FC', rounds: decidingRounds },
+  args: { headingLevel: 2, home: true, opponent: 'Testdorp FC', rounds: decidingRounds },
   name: 'Op een smalle plek',
   parameters: {
     docs: {

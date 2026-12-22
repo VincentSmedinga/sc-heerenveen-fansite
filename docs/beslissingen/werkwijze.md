@@ -741,6 +741,7 @@
   Voor elke andere run blijft deze beslissing gelden.
 - **Later:** zie _De grenzen op grootte gaan naar de maten van nu, met dezelfde marge van 5%_ en _Een run die rood is om een grootte, lossen we binnen een week op_ (16 december 2026): de basiswaarden komen niet meer uit de nulmeting, en een rode run om een grootte heeft een termijn.
   De controles zelf en de marge van 5% blijven gelden.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de bezoeken van de runs hoeven niet meer uit een teller te blijven; de kop `DNT: 1` blijft staan.
 
 ## De Coördinator coördineert alleen en zet werk strikt door naar een eigen sessie
 

@@ -42,8 +42,15 @@ export type Question = { figure: string; href: string; note?: string; question: 
 /** The line under the number, or nothing when there is none. */
 const noteOf = (note: string | undefined) => (note === undefined ? {} : { note })
 
-/** The goals of ours first, as `11–1`, whichever side played at home. */
-const ourScore = ({ goalsAgainst, goalsFor }: SearchableMatch) => `${goalsFor}–${goalsAgainst}`
+/**
+ * The score of a match, the home club first, as `11–1`. Both lines that use it name no club
+ * before it, so an away match says "uit" before it (#2374).
+ */
+function scoreOf({ goalsAgainst, goalsFor, home, neutral }: SearchableMatch) {
+  const score = home ? `${goalsFor}–${goalsAgainst}` : `${goalsAgainst}–${goalsFor}`
+
+  return home || neutral ? score : `uit ${score}`
+}
 
 const wonCount = (found: readonly SearchableMatch[]) => found.filter((match) => outcomeOf(match) === 'gewonnen').length
 
@@ -100,7 +107,7 @@ export function questionsOf(all: readonly SearchableMatch[], firstSeason: string
   add('Zeven doelpunten of meer', { minGoals: 7, order: 'doelsaldo' }, (found) => {
     const [best] = byGoalDifference(found)
 
-    return best === undefined ? undefined : `met ${ourScore(best)} tegen ${best.clubName} bovenaan`
+    return best === undefined ? undefined : `met ${scoreOf(best)} tegen ${best.clubName} bovenaan`
   })
   add('Alle 0–0’s', { ours: 0, theirs: 0 }, () => undefined)
   add('Beslist met strafschoppen', { penalties: true }, () => 'na verlenging')
@@ -118,7 +125,7 @@ export function questionsOf(all: readonly SearchableMatch[], firstSeason: string
     best === undefined
       ? undefined
       : {
-          figure: ourScore(best),
+          figure: scoreOf(best),
           href: searchHref(biggest.asked),
           note: 'de lijst, op doelsaldo',
           question: 'Onze grootste zeges',

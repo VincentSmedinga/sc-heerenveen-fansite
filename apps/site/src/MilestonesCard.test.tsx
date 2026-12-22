@@ -82,12 +82,20 @@ describe('the card Mijlpalen', () => {
     expect(headers).toEqual(['1.000e wedstrijd', '300e overwinning', '500e doelpunt'])
   })
 
-  it('says the opponent, the score with our goals first, and the day with its year under it', () => {
+  it('says the opponent, the score of a match at home, and the day with its year under it', () => {
     expect(rowsOf(card())[0]).toEqual(['1.000e wedstrijd', 'Testdorp FC 3–1, 1.000e Eredivisie-wedstrijd12 feb 2022'])
     expect(rowsOf(card())[1]?.[1]).toMatch(/^Voorbeeld United 3–1/)
     expect(card()).toContain(
       '<span class="hf-meta hf-data-table-secondary"><time dateTime="2022-02-12">12 feb 2022</time></span>',
     )
+  })
+
+  it('puts the home club first for an away match, with "uit" before the score, not on neutral ground', () => {
+    const cell = (own: Partial<AllMatch>) =>
+      rowsOf(card({ rows: [{ kind: 'wins', match: matchOf(own), number: 300, season: '2021/22' }] }))[0]?.[1]
+
+    expect(cell({ home: false, neutral: false })).toMatch(/^Testdorp FC uit 1–3/)
+    expect(cell({ home: false, neutral: true })).toMatch(/^Testdorp FC 1–3/)
   })
 
   it('links a match with a page of its own and names the milestone in the link', () => {

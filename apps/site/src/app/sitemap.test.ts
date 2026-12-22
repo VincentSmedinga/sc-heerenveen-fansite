@@ -91,7 +91,6 @@ const notInSitemap: string[] = [
   '/beheer/spelers/kwaliteit/plaatsen/vragen',
   '/beheer/berichten',
   '/beheer/berichten/mail/[nummer]',
-  '/beheer/bezoek',
   '/beheer/inloggen',
   '/beheer/inloggen/bevestigen',
   '/beheer/inloggen/verstuurd',

@@ -427,6 +427,7 @@
   Een map die we zelf niet maakten, zoals de thuismap, kan de site breken als we haar rechten wijzigen.
 - **Alternatieven:** `--ignore-table-data`, dat alleen de `mysqldump` van MariaDB kent; alles dumpen en deze tabellen leeg laten bij het terugzetten (de gegevens zouden dan wel in het bestand staan); de rechten van een bestaande map zelf zetten.
 - **Later:** sinds _De dump laat sessies en links van supporters leeg, en houdt hun accounts_ (21 november 2026) laat de dump ook `supporter_sessions`, `supporter_login_links`, `supporter_email_changes` en `supporter_login_attempts` leeg.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): `visitor_salts` en `visitor_hashes` bestaan niet meer en staan niet meer in de lijst van tabellen zonder rijen.
 
 ## Een dump gaat alleen terug in een lege database
 
@@ -1929,6 +1930,7 @@
 - **Alternatieven:** de standaard van 10 houden (breekt bij twee processen); een vaste kleine waarde in de code (dan is een andere limiet op productie een nieuwe release).
 - **Keuze bij het bouwen:** de importer wacht zonder grens op een vrije verbinding en heeft geen grens op de wachtrij.
   Alleen een pagina hoeft snel te falen, en een importer die feeds naast elkaar leest, zou met een grens van 3 seconden zelf mislukken zodra de drie verbindingen bezet zijn.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de teller die een bezoek oversloeg zonder vrije verbinding is weg; de pool en haar grenzen blijven voor de pagina's, de importer en de migratie.
 
 ## Een pagina faalt snel
 
@@ -1958,6 +1960,7 @@
   Eén verbinding voor het hele bezoek zou de teller aan een verbinding binden tot de tijd om te wachten voorbij is.
   De teller vraagt de pool naar een vrije verbinding via de lijsten van de driver zelf (`hasFreeConnection`), want de driver heeft daar geen openbare vraag voor.
   Verandert de driver die lijsten, dan antwoordt de functie "vrij" en blijft het tellen werken.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de teller is weg, en `hasFreeConnection` ook.
 
 ## De ruststand uit de doelpunten wordt bewaard
 

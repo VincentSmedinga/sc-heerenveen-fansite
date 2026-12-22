@@ -44,12 +44,7 @@ export const devices = ['mobile', 'desktop']
 /** How many earlier runs the summary shows. */
 export const historyLength = 7
 
-/**
- * The visits of a run must not count in /beheer/bezoek. The emulated browser of the Lighthouse
- * CLI has no "Lighthouse" in its text any more, so the text alone would count them. The request
- * says it asks not to be counted instead (`DNT: 1`, which visitOf in apps/site/src/visits.ts
- * honours), and nothing else about the page changes.
- */
+/** The headers a run adds to every request: `DNT: 1`, which asks not to be tracked. */
 export const extraHeaders = { DNT: '1' }
 
 const kib = (bytes) => Math.round((bytes / 1024) * 10) / 10

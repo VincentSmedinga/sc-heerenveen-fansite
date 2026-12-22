@@ -981,6 +981,13 @@
       "when": 1797944876993,
       "tag": "0139_add_half_time_source_doelpunten",
       "breakpoints": true
+    },
+    {
+      "idx": 140,
+      "version": "5",
+      "when": 1797949021197,
+      "tag": "0140_drop_visit_tables",
+      "breakpoints": true
     }
   ]
 }

@@ -12,10 +12,10 @@ export const dynamic = 'force-dynamic'
 
 export const generateMetadata = (): Metadata => pageMetadata('/privacy', 'Privacy')
 
-// What we count, accounts and messages are white cards in the wide column. What the hosting and
-// the browser keep, the other sites and the questions stand in the narrow one, beside the
-// others on a wide screen and after them on a phone, so the order on a phone is that of the
-// code.
+// What we count (nothing), accounts and messages are white cards in the wide column. What the
+// hosting and the browser keep, the other sites and the questions stand in the narrow one,
+// beside the others on a wide screen and after them on a phone, so the order on a phone is that
+// of the code.
 const areas = pageAreas({ after: ['side'], main: ['tellen', 'account', 'bericht'] })
 
 const EmailLink = () => (
@@ -104,28 +104,8 @@ export default function PrivacyPage() {
             Wat we tellen
           </Heading>
           <Text>
-            We tellen per dag hoe vaak elke pagina is bekeken en hoeveel verschillende bezoekers er ongeveer waren. We
-            tellen ook van welke pagina je naar welke pagina gaat, en waar je vandaan kwam: rechtstreeks, van het forum,
-            van een zoekmachine, van sociale media of van een andere site. Van een andere site bewaren we alleen de
-            soort, nooit het adres. En we tellen welke soort browser en welk besturingssysteem bezoekers gebruiken, en
-            of dat een telefoon, een tablet of een computer is. Dat doen we zelf, op onze eigen server.
-          </Text>
-          <Text>
-            Van je IP-adres en je browser maakt de server een code, met een willekeurig getal dat alleen voor die dag
-            bestaat. Zo tellen we jou maar één keer per dag. Je IP-adres, de volledige naam van je browser en de
-            pagina’s die jij bekijkt schrijven we nergens op, ook niet in het logboek. We bewaren alleen totalen van
-            alle bezoekers samen, zoals hoeveel bezoekers Safari op een iPhone gebruikten.
-          </Text>
-          <Text>
-            Tot het einde van de dag staan het getal en de codes in onze database. Daarna gooien we ze weg. We bewaren
-            alleen de totalen, zolang de site bestaat. De volgende dag krijg je een andere code, dus we herkennen je
-            niet van dag tot dag. Het tellen zet niets op je apparaat.
-          </Text>
-          <Text>
-            Bots, de controles van onze hosting en ons eigen programma dat de koppen ophaalt tellen niet mee. Jij ook
-            niet, als je hebt ingesteld dat je niet gevolgd wilt worden (de instelling Do Not Track of Global Privacy
-            Control), en ook niet als je browser geen taalinstelling meestuurt of een pagina alleen vooraf laadt. Per
-            dag tellen we hoeveel verzoeken we zo overslaan en waarom, zonder iets over wie ze deed.
+            We tellen niet hoeveel mensen de site bezoeken, en ook niet welke pagina’s ze bekijken. Van een bezoek
+            zonder account bewaren we niets: geen teller, geen code en geen gegevens over je browser.
           </Text>
         </Card>
       </Page.Cell>
@@ -157,8 +137,7 @@ export default function PrivacyPage() {
           <Text>
             Onze hosting houdt logbestanden bij, met onder meer je IP-adres en de naam van je browser. Dat doet de host
             voor de beveiliging en om de site draaiende te houden. De redactie kan ze zien in het beheerpaneel van de
-            host. We gebruiken ze alleen om te controleren of de site en onze cijfers kloppen, en we bewaren er zelf
-            niets van.
+            host. We gebruiken ze alleen om te controleren of de site goed werkt, en we bewaren er zelf niets van.
           </Text>
         </Card>
         <Card aria-labelledby="cookies">

@@ -347,7 +347,7 @@ The first run that needs the database makes it and runs the migrations (`pnpm de
 
 ## The copy of the acceptance database
 
-The owner's computer has a copy of the acceptance database in the local database `fansite_acc`, without personal data: the accounts have made-up addresses, and the tables with sessions, login links, login attempts, visitors and discussions are empty.
+The owner's computer has a copy of the acceptance database in the local database `fansite_acc`, without personal data: the accounts have made-up addresses, and the tables with sessions, login links, login attempts and discussions are empty.
 `docs/back-ups.md` says what is in it, under _Een kopie van acceptatie op je eigen computer_.
 
 - Answer a question about the data of acceptance with a query on the copy, instead of reading pages: `docker compose exec -T mariadb mariadb fansite_acc -e '<query>'`.
