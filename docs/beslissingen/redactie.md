@@ -3878,7 +3878,8 @@
     De documentatie van GoatCounter noemt 4 verzoeken per seconde, en voor tellen een hogere grens zonder getal.
     Wat GoatCounter weigert, gaat verloren en staat hoogstens één keer per minuut in het logboek.
   - De foutpagina en "niet gevonden" dragen het kenmerk `data-uncounted`, omdat het script niet in elke browser de status van het verzoek kan lezen.
-  - `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` staan er allebei of allebei niet. Zonder de twee laadt geen pagina het script.
+  - `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` staan er allebei of allebei niet.
+    Zonder de twee laadt geen pagina het script.
 - **Alternatieven:** het script van GoatCounter zelf laden (breekt de CSP en de belofte dat de browser niets van een ander domein vraagt); GoatCounter vanuit de proxy voeden (de proxy ziet elke bot als een bezoeker); Plausible Cloud met een doorgegeven script (9 tot 19 dollar per maand); zelf een dienst draaien (past niet op de host); niets tellen.
 
 ## De uitzondering op "geen verzoeken aan derden" geldt voor één aanroep van onze server

@@ -1533,7 +1533,8 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   Elke pagina onder `/beheer` zet de klasse `compact` uit `src/beheer/density.ts` op zijn `Page.Main`, en `src/beheer/density.test.ts` zoekt de pagina's zelf op en faalt voor een pagina die haar vergeet (zie _Dichtheid_ in Storybook).
 - De proxy (`src/proxy.ts`) geeft elk antwoord onder `/beheer` de headers `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store` en `Referrer-Policy: same-origin`, op elke omgeving.
   De proxy is geen toegangscontrole.
-- De site telt geen bezoeken: de proxy zet alleen headers (zie _De site telt zelf geen bezoeken meer_ in `docs/beslissingen/redactie.md`).
+- De proxy telt geen bezoeken: hij zet alleen headers.
+  Het tellen loopt via `/stats` (zie _Bezoekers tellen met GoatCounter_).
 - Een inloglink, een sessie en een teller van pogingen staan in de database (`admin_login_links`, `admin_sessions`, `admin_login_attempts`).
   Van een link en een sessie bewaart de tabel alleen de SHA-256 van de token.
   De teller bewaart de SHA-256 van het adres en de tijd, en geen IP-adres.

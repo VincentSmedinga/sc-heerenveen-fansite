@@ -1069,7 +1069,8 @@ Wij bewaren niets: er is geen tabel en geen pagina in het beheer.
 | `GOATCOUNTER_TOKEN` | Een API-sleutel die alleen weergaven mag registreren                                   |
 
 - **Aanzetten:** de eigenaar zet beide in DirectAdmin en herstart de app.
-- **Uitzetten:** haal beide weg en herstart de app. Geen pagina laadt dan nog het script, en de route doet niets.
+- **Uitzetten:** haal beide weg en herstart de app.
+  Geen pagina laadt dan nog het script, en de route doet niets.
 - Staat er maar één, of klopt het adres niet, dan start de site niet en noemt het logboek de variabele.
 
 In GoatCounter staat het dashboard op privé, blijft "individuele paginaweergaven bewaren" uit en is er geen bewaartijd.
