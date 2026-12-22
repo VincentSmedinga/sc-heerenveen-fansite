@@ -80,7 +80,10 @@ Daarna staat de Sportcast na één run van de import bij de podcasts, met elke a
 
 ### De verbindingen met de database
 
-De database van de host staat per gebruiker hoogstens 20 verbindingen tegelijk toe (gemeten op 22 december 2026).
+De database van de host staat per databasegebruiker hoogstens 20 verbindingen tegelijk toe (gemeten op 22 december 2026, en die dag bevestigd door mijn.host).
+De grens geldt voor de gebruiker, niet voor de database: ook phpMyAdmin telt mee als je daar met die gebruiker inlogt.
+Ze staat vast op elk pakket met gedeelde hosting, ook op een duurder pakket.
+Alleen een VPS geeft er meer.
 De site, de import van elk kwartier, een handmatige import en de start van de app delen die 20.
 Zijn ze op, dan krijgt een pagina een time-out (`connect ETIMEDOUT`) of de melding dat de gebruiker te veel actieve verbindingen heeft, en breekt de voorkant van de host het verzoek af.
 Daarom zijn de pools klein en in te stellen, in dezelfde omgeving als `DATABASE_URL`.
@@ -109,13 +112,14 @@ De host stopt de app toch na 300 seconden zonder verzoek, en een app die stil st
 **De rekensom met een limiet van 20.**
 In het ergste geval is het totaal 2 × het aantal appprocessen + 3 (de import van elk kwartier) + 3 (een handmatige import) + 2 (de start van de app).
 Met 6 appprocessen is dat 12 + 3 + 3 + 2 = 20.
-Met meer processen past het niet meer, en dan moet de pool van de site kleiner (`DATABASE_POOL_SIZE=1`) of de limiet van de host hoger.
+Met meer processen past het niet meer, en dan moet de pool van de site kleiner (`DATABASE_POOL_SIZE=1`).
 Tel dus eerst hoeveel processen er zijn (zie _Meten op de host_).
 
-**Een andere limiet.**
-Geeft de host een andere limiet (productie krijgt zijn eigen), dan reken je opnieuw met dezelfde som.
+**Productie en een VPS.**
+Productie krijgt een eigen databasegebruiker (#33), en daarmee zijn eigen 20.
+De som is daar dezelfde.
+Op een VPS kan de limiet hoger zijn, en dan reken je opnieuw.
 Bij 40 kun je met 6 processen `DATABASE_POOL_SIZE` op 4 zetten: 24 + 3 + 3 + 2 = 32.
-Bij 10 past alleen 1 appproces met de standaardwaarden (2 + 3 + 3 + 2 = 10).
 De waarden gelden na een herstart van de app.
 
 **Meten op de host.**
@@ -123,14 +127,40 @@ Kijk tijdens een drukke minuut naar het aantal verbindingen van de gebruiker, en
 
 ```sh
 mariadb -e 'SHOW PROCESSLIST'
-ps -u "$USER" -o pid,etime,rss,args | grep lsnode
+ps -u "$USER" -o pid,etime,rss,args | grep -E 'lsnode|next-server'
 ```
 
 Het eerste commando toont elke verbinding; tel de rijen van onze gebruiker.
-Het tweede toont de `lsnode`-processen van LiteSpeed, en dat aantal gebruik je in de som.
+Het tweede toont de processen van de app, en dat aantal gebruik je in de som.
+LiteSpeed start de app met `lsnode`, maar Next.js hernoemt zijn proces naar `next-server`.
+Zoek je alleen op `lsnode`, dan mis je processen.
+
+**Oude processen na een deploy.**
+Na een deploy blijven oude processen vaak draaien.
+Je herkent ze aan een looptijd (`ELAPSED`) die langer is dan de tijd sinds de laatste deploy.
+Ze kosten geheugen.
+Hun stille verbindingen sluiten na de tijd van `DATABASE_IDLE_TIMEOUT_MS`.
 Op een limiet van 20 mag het aantal verbindingen nooit boven de 20 komen.
 
 Wat de bezoeker ziet als er toch geen verbinding vrij is: de foutpagina "Er ging iets mis", met de status die Next.js geeft (200), en een antwoord dat een cache niet bewaart (`Cache-Control: no-store`).
+
+## Wat de host toestaat
+
+Dit zei mijn.host op 22 december 2026.
+
+- **Rekenkracht en geheugen.**
+  Het account heeft 4 cores en 4 GB geheugen voor alles wat erop staat.
+  Er is geen aparte grens per app.
+  DirectAdmin toont het gebruik onder _Extra Features_, _Resource Usage_, en ook wanneer een grens is geraakt.
+- **Stoppen.**
+  De app stopt na 300 seconden zonder verzoek en start weer bij het volgende.
+  Dat is normaal, en in het logboek staat dan `lsnode: no request in 300 seconds, exit`.
+- **Logbestanden van de webserver.**
+  Ze staan in `domains/sc.heerenveen.org/logs/`, voor acceptatie als `<maand>-<jaar>.acc.tar.gz*`.
+  Daarin staan het toegangslog en het foutenlog, ook met afgebroken verzoeken.
+  De regels van vandaag zie je in DirectAdmin onder _System Info & Files_, _Site Summary & Logs_.
+- **HTTP/3.**
+  Dat kan alleen de host uitzetten, per domein en op verzoek.
 
 ## Het schema en de bronnen
 
