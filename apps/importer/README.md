@@ -3076,7 +3076,7 @@ De stap zet alleen `person_id`.
 `wikipedia_page` en `player_id` blijven leeg, dus de wedstrijdpagina toont de naam nog zonder link.
 
 - De regel is een exact gelijke volledige naam, en precies één persoon van ons met die naam (`persons.name`).
-  Een naam die twee personen hebben, koppelt de stap niet, en hij telt hem apart.
+  Een naam die twee personen hebben, koppelt de stap niet, en hij telt hem apart als een doelpunt van die naam geen persoon heeft.
   Een doelpunt dat al een van die twee personen heeft, houdt hem (#2395).
   Heeft de persoon van een doelpunt de naam niet meer, dan haalt de stap de koppeling weg.
   Een naam uit `personsWhoDiffer` wordt nooit gekoppeld.
