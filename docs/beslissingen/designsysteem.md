@@ -8192,7 +8192,7 @@
     sc Heerenveen is altijd blauw en de tegenstander altijd grijs, thuis en uit.
   - **Tokens:** `--hf-colour-club-ours` (blue-700, in donker blue-400) en `--hf-colour-club-theirs` (grey-600, in donker grey-300), met `--hf-colour-text-on-part` voor het getal.
     Het getal haalt 4,5:1 op zijn deel: ours 9,3 licht en 6,1 donker, theirs 6,4 licht en 10,9 donker.
-    Het deel haalt 3:1 tegen elke kaart: de laagste waarden zijn ours op de warme kaart in donker (3,1) en theirs op de zachte kaart in licht (5,9).
+    Het deel haalt 3:1 tegen elke kaart: de laagste waarden zijn ours op de warme kaart in donker (3,1) en theirs op de warme kaart in licht (5,3).
     Het getal van een leeg deel staat in de kleur van de tekst, 8,8:1 of meer op elke kaart.
     Een test in `MatchFigures.test.tsx` meet het.
 - **Waarom:** één balk in het designsysteem, en een paar van twee getallen toont met een weggelaten 0 maar één getal.

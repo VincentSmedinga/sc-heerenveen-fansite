@@ -45,8 +45,7 @@ export type SplitBarProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & 
   /** The parts, in the order of the bar. A part of 0 is left out, unless `showEmpty` is set. */
   parts: readonly SplitBarPart[]
   /**
-   * Keeps a part of 0 in the bar, as an empty part with a rim in the colour of its tone, and
-   * its
+   * Keeps a part of 0 in the bar, as an empty part with a rim in the colour of its tone and its
    * number in it. When every part is 0, the parts are equally long. Without it a part of 0 is
    * left out. It only has a use with `numbers`.
    */

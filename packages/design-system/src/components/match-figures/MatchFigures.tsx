@@ -47,8 +47,7 @@ const written = (value: number, unit: MatchFiguresRow['unit']) => {
  * number of each club is in its own part, so the colour is never the only sign and a larger
  * number is not only a longer part. A part of 0 stays visible as an empty part with a rim. The
  * bars are decoration (`aria-hidden`); a screen reader gets a table with a caption, the label
- * as
- * the header of each row and the name of each club as the header of its column. It has no
+ * as the header of each row and the name of each club as the header of its column. It has no
  * heading and no card around it: put it in a `Card` under a heading. match-figures.css gives it
  * its look.
  */
