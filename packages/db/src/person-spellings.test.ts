@@ -184,7 +184,7 @@ describe('the spellings of a person (#2398)', () => {
 
     const [admin] = await database.db
       .insert(adminUsers)
-      .values({ email: 'redactie@example.com', name: 'Redactie', role: 'editor' })
+      .values({ email: 'redactie@example.com', role: 'editor' })
       .$returningId()
 
     await saveOpponentChoice(database.db, {
@@ -231,7 +231,7 @@ describe('the spellings of a person (#2398)', () => {
     await addSpelling(gone, 'Johan Janssen', 'Jantje Jansen')
     const [{ insertId: admin }] = await database.db
       .insert(adminUsers)
-      .values({ email: 'redactie@example.com', name: 'Redactie', role: 'editor' })
+      .values({ email: 'redactie@example.com', role: 'editor' })
     await mergeChosenPersons(database.db, {
       describe: () => 'Samengevoegd',
       keptId: kept,

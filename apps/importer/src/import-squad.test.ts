@@ -293,7 +293,7 @@ describe('reading again', () => {
     await database.db
       .insert(personSpellings)
       .values({ name: 'Sten Cremers', nameKey: 'sten cremers', personId: player!.personId! })
-    page.content = original.replace('[[Sten Kremers]]', 'Sten Cremers')
+    page.squad = original.replace('[[Sten Kremers]]', 'Sten Cremers')
 
     const later = await importAt(server, new Date(first.getTime() + hours(1)))
 
