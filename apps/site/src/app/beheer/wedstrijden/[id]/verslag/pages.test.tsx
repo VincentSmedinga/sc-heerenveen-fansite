@@ -216,6 +216,8 @@ describe('the report screen', () => {
       'Gemiste strafschoppen N.E.C.',
       'Strafschoppenserie',
       'Opslaan',
+      // The match has a scorer of the opponent, and no line-up of theirs yet (#2392).
+      'Spelers van de tegenstander',
       'Tekst plakken',
     ])
     expect(html).toContain('Nog geen verslag')
@@ -682,5 +684,19 @@ describe('the report screen and the button for the line-up of the previous match
     await store({}, 'bezig')
 
     expect(await page(matchId)).not.toContain('Opstelling van de vorige wedstrijd overnemen')
+  })
+})
+
+describe('the card with the opponent’s players on the report (#2392)', () => {
+  it('is there for a scorer of the opponent without a line-up of theirs, and not without one', async () => {
+    const link = `href="/beheer/wedstrijden/${matchId}/tegenstander"`
+
+    await database.db.delete(matchGoals)
+
+    expect(await page(matchId)).not.toContain(link)
+
+    await database.db.insert(matchGoals).values({ matchId, ours: false, sourceName: 'Sibbing' })
+
+    expect(await page(matchId)).toContain(link)
   })
 })

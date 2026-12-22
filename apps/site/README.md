@@ -1789,10 +1789,12 @@ Het volledige formulier draagt `reportBasis` mee en weigert te bewaren als het v
 
 ### De spelers van de tegenstander
 
-`/beheer/wedstrijden/<nummer>/verslag/tegenstander` (`src/app/beheer/wedstrijden/[id]/verslag/tegenstander`, #2356) is het scherm waar de redactie zegt welke persoon een speler van de tegenstander is, te bereiken via de kaart "Spelers van de tegenstander" onder het verslag.
-Alleen wie het verslag mag bewerken, kan het openen en er iets opslaan.
+`/beheer/wedstrijden/<nummer>/tegenstander` (`src/app/beheer/wedstrijden/[id]/tegenstander`, #2356 en #2392) is het scherm waar de redactie zegt welke persoon een speler van de tegenstander is.
+Het heeft geen verslag nodig.
+De kaart "Spelers van de tegenstander" (`OpponentPlayersCard.tsx`) leidt erheen, onder het verslag en op de pagina van de wedstrijd onder de velden (ook bij het deel "Doelpunten"), alleen als het scherm iets te tonen heeft.
+Alleen wie de wedstrijd mag bewerken, kan het openen en er iets opslaan.
 Een profiel is wat we over iemand bewaren; in de code en de database heet het een persoon.
-Bovenaan staat een inleiding, en daaronder de opstelling in hoogstens drie groepen met een tussenkop en het aantal: "Nog niet gekoppeld", "Gekoppeld" en "Geen profiel" (de spelers voor wie de redactie "Heeft geen profiel" koos).
+Bovenaan staan "Terug naar de wedstrijd" en een inleiding, en daaronder de kaart met de opstelling in hoogstens drie groepen met een tussenkop en het aantal: "Nog niet gekoppeld", "Gekoppeld" en "Geen profiel" (de spelers voor wie de redactie "Heeft geen profiel" koos).
 Een groep zonder spelers staat er niet, en binnen een groep blijft de volgorde van de opstelling (#2391).
 Op een regel is de naam van de speler de link naar de keuze (`?rij=<nummer>`); een schermlezer hoort "Koppel <naam>" of "Wijzig <naam>".
 Die naam komt uit zijn profiel, en anders uit de opstelling.
@@ -1802,8 +1804,15 @@ Schrijft de bron de naam anders dan het profiel (ook een verschil in accenten, h
 Daaronder staan het zoeken op naam (`?zoek=`, een formulier met GET, hoogstens 10 resultaten), de andere wedstrijden met dezelfde naam bij die club en keuzerondjes met ook "Heeft geen profiel".
 Bij een keuze staat ook "Laat de import weer kiezen".
 Alles werkt zonder JavaScript.
+
+Onder de opstelling staat de kaart "Doelpuntenmakers van <club>": de scorers van de tegenstander van wie het doelpunt niet aan een speler in de opstelling hangt, ook bij een eigen doelpunt van hun speler.
+Zonder opstelling is dat de enige kaart, en zonder zulke doelpunten staat ze er niet.
+De groepen en regels zijn die van de opstelling; een naam staat er één keer, met de minuten die we kennen en "eigen doelpunt" als dat zo is.
+Een naam telt pas als gekoppeld als al zijn doelpunten dezelfde persoon hebben.
+De keuze (`?doelpunt=<nummer>`) geldt voor de doelpunten met die naam in deze wedstrijd, en het scherm noemt geen andere wedstrijden.
+
 De gegevens en het opslaan staan in `src/beheer/opponent-choices.ts`; de regels van de keuze staan in de [README van de importer](../importer/README.md).
-Het formulier van het verslag weigert een opslag als een speler van de tegenstander sinds het openen een andere persoon kreeg (`reportBasis`).
+Het formulier van het verslag weigert een opslag als een speler of scorer van de tegenstander sinds het openen een andere persoon kreeg (`reportBasis`).
 
 ### De stadions
 

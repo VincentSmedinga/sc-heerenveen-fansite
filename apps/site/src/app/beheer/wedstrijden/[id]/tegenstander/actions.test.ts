@@ -1,7 +1,16 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { adminUsers, matchAppearances, matches, matchReports, opponentPersonChoices, persons } from '@fansite/db/schema'
+import {
+  adminUsers,
+  matchAppearances,
+  matches,
+  matchGoals,
+  matchReports,
+  opponentPersonChoices,
+  opponentScorerChoices,
+  persons,
+} from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -11,7 +20,7 @@ import { sessionCookieName } from '#src/beheer/require-role'
 import { startSession } from '#src/beheer/sessions'
 import { readAgainstMatches } from '#src/player-against'
 
-import { submitChoice, submitLetImportChoose } from './actions'
+import { submitChoice, submitLetImportChoose, submitLetImportChooseScorer, submitScorerChoice } from './actions'
 
 const { jar } = vi.hoisted(() => ({ jar: new Map<string, string>() }))
 
@@ -60,6 +69,7 @@ const logIn = async (role: 'author' | 'editor') => {
 beforeEach(async () => {
   jar.clear()
   await database.pool.query('DELETE FROM opponent_person_choices')
+  await database.pool.query('DELETE FROM opponent_scorer_choices')
   await database.pool.query('DELETE FROM matches')
   await database.pool.query('DELETE FROM persons')
   await database.db.delete(adminUsers)
@@ -116,7 +126,7 @@ const to = async (call: Promise<unknown>) => {
 }
 const person = async () =>
   (await database.db.select().from(matchAppearances).where(eq(matchAppearances.id, rowId)))[0]?.personId
-const path = () => `/beheer/wedstrijden/${matchId}/verslag/tegenstander`
+const path = () => `/beheer/wedstrijden/${matchId}/tegenstander`
 
 describe('the actions of the screen with the opponent’s players (#2356)', () => {
   it('keeps the choice, shows the match under Tegen ons, and takes it away for nobody', async () => {
@@ -165,5 +175,56 @@ describe('the actions of the screen with the opponent’s players (#2356)', () =
     await expect(submitLetImportChoose(matchId, rowId)).rejects.toThrow('not found')
     expect(await database.db.select().from(opponentPersonChoices)).toEqual([])
     expect(await person()).toBeNull()
+  })
+})
+
+describe('the actions for a scorer without a line-up (#2392)', () => {
+  const addScorer = async () => {
+    await database.db.delete(matchReports)
+    await database.db.delete(matchAppearances)
+    const [goal] = await database.db
+      .insert(matchGoals)
+      .values({ matchId, minute: 12, ours: false, sourceName: 'De Vries' })
+      .$returningId()
+
+    return goal!.id
+  }
+  const scorer = async () => (await database.db.select().from(matchGoals))[0]?.personId
+
+  it('keeps the choice without a report, shows the match under Tegen ons, and takes it away', async () => {
+    await logIn('editor')
+    const goalId = await addScorer()
+
+    expect(await to(submitScorerChoice(matchId, goalId, {}, form(String(personId))))).toBe(
+      `${path()}?gedaan=bewaard-doelpunt#resultaat`,
+    )
+    expect(await scorer()).toBe(personId)
+    expect((await readAgainstMatches(personId)).map((match) => match.id)).toEqual([matchId])
+
+    await to(submitScorerChoice(matchId, goalId, {}, form('geen')))
+    expect(await scorer()).toBeNull()
+    expect(await readAgainstMatches(personId)).toEqual([])
+
+    expect(await to(submitLetImportChooseScorer(matchId, goalId))).toBe(`${path()}?gedaan=import#resultaat`)
+    expect(await database.db.select().from(opponentScorerChoices)).toEqual([])
+  })
+
+  it('says so for a goal that is not of the card, such as one on a row of the line-up', async () => {
+    await logIn('editor')
+    const [goal] = await database.db
+      .insert(matchGoals)
+      .values({ appearanceId: rowId, matchId, ours: false, sourceName: 'De Vries' })
+      .$returningId()
+
+    expect(await to(submitScorerChoice(matchId, goal!.id, {}, form('geen')))).toBe(`${path()}?gedaan=weg#resultaat`)
+  })
+
+  it('is only for who may edit the match', async () => {
+    await logIn('author')
+    const goalId = await addScorer()
+
+    await expect(submitScorerChoice(matchId, goalId, {}, form('geen'))).rejects.toThrow('not found')
+    await expect(submitLetImportChooseScorer(matchId, goalId)).rejects.toThrow('not found')
+    expect(await database.db.select().from(opponentScorerChoices)).toEqual([])
   })
 })

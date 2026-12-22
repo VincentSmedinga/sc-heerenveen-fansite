@@ -1619,6 +1619,16 @@ Elke koppeling via dezelfde naam bij de club, een naam zonder tussennaam, het be
 `pnpm run import:match-reports` schrijft die regels ook.
 Een tweede run wijzigt niets en zegt alleen hoeveel regels leeg bleven.
 
+### Een doelpuntenmaker zonder opstelling
+
+Voor een scorer die in geen opstelling staat, kiest de redactie per wedstrijd en naam (#2392), in `opponent_scorer_choices`.
+De keuze gaat voor de pagina van de scorer en voor elke regel van de import, en telt voor elk doelpunt van de tegenstander met die naam in die wedstrijd, ook een eigen doelpunt.
+Wijst zo'n doelpunt naar een regel van een latere opstelling, dan krijgt die regel dezelfde keuze, tenzij de redactie voor die regel zelf koos (club en naam).
+`applyOpponentChoices` zet ze terug na elke stap die doelpunten of opstellingen schrijft: `storeGoals`, `insertGoals`, het formulier en het live verslag, `linkOpponentPersons`, `linkOpponentGoals` en elke stap van de import van de oude fansite.
+Een nieuwe plek die doelpunten schrijft, roept hem ook aan.
+"Laat de import weer kiezen" (`removeScorerChoice`) geeft de doelpunten de persoon van hun pagina terug, en anders wat een volgende import kiest.
+Bij het samenvoegen van personen verhuist de keuze mee.
+
 ### Een doelpunt van de tegenstander krijgt zijn persoon
 
 Een doelpunt van een tegenstander met een `wikipedia_page` en zonder `person_id` krijgt de persoon van die pagina (#918).

@@ -28,6 +28,7 @@ import {
   MatchSavePanel,
   wholeFormId,
 } from '#src/app/beheer/wedstrijden/MatchForm'
+import { OpponentPlayersCard } from '#src/app/beheer/wedstrijden/OpponentPlayersCard'
 import {
   backPathOf,
   matchesPath,
@@ -46,6 +47,7 @@ import { describeHeldChange, describeWithoutDecision, explainHold } from '#src/b
 import { parseItemId } from '#src/beheer/items'
 import { findMatch } from '#src/beheer/match-entries'
 import { goalKinds, isKnockout, statusChoicesFor, valuesOf } from '#src/beheer/match-form'
+import { hasOpponentPlayers, readOpponentScreen } from '#src/beheer/opponent-choices'
 import { columnParts, isFormColumn } from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
 import { SaveButtons } from '#src/beheer/SaveButtons'
@@ -177,6 +179,9 @@ export default async function MatchPage({ params, searchParams }: Props) {
   const { differences, edit, goals, hasReport, held, match, pages, referees, squad, stadiumBesideText, stadiums } =
     found
   const waiting = differences.length + held.length > 0
+  // The card with the opponent's players stands with the fields, the goals included (#2392).
+  const opponents =
+    (part === undefined || part === 'doelpunten') && hasOpponentPlayers(await readOpponentScreen(getDatabase().db, id))
 
   if (part === 'wijzigingen' && !waiting) {
     notFound()
@@ -441,6 +446,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
               <MatchSavePanel cancelHref={back ?? matchesPath} next={column !== undefined} />
             </>
           )}
+          {opponents ? <OpponentPlayersCard matchId={match.id} opponent={match.opponent} /> : null}
           {part !== undefined ? null : match.dataSource === 'redactie' ? (
             <RemoveMatchForm action={submitDeleteMatch.bind(null, match.id)} title={title} />
           ) : null}

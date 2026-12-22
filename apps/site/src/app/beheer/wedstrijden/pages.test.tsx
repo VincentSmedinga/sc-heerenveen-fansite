@@ -1647,3 +1647,18 @@ describe('the way to a new player in the form of a match', () => {
     expect(html).toContain('<strong>Speler toegevoegd.</strong> De speler staat nu in de kiezer bij de doelpunten.')
   })
 })
+
+describe('the card with the opponent’s players (#2392)', () => {
+  it('links to the screen, with the fields and the goals, only when there is something to show', async () => {
+    const id = await addMatch({ goalsAgainst: 1, goalsFor: 0, status: 'played' })
+    const link = `href="/beheer/wedstrijden/${id}/tegenstander"`
+
+    expect(await form(id)).not.toContain(link)
+
+    await database.db.insert(matchGoals).values({ matchId: id, ours: false, sourceName: 'Sibbing' })
+
+    expect(await form(id)).toContain(link)
+    expect(await partForm(id, 'doelpunten')).toContain(link)
+    expect(await partForm(id, 'gegevens')).not.toContain(link)
+  })
+})

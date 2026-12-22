@@ -70,18 +70,32 @@ export function matchPath(id: number, done?: string) {
 }
 
 /**
- * The address of the screen with the opponent's players of a report (#2356): with `row` the
- * chooser for that row of the line-up, with `search` the persons of a search. `done` is what
- * the last action left to say. The fragment puts the focus on the result.
+ * The address of the screen with the opponent's players of a match (#2356, #2392): with `row`
+ * the chooser for that row of the line-up, with `goal` the one for the scorer of that goal,
+ * with `search` the persons of a search. `done` is what the last action left to say. The
+ * fragment puts the focus on the result.
  */
 export function opponentsPath(
   id: number,
-  { done, row, search }: { done?: string | undefined; row?: number | undefined; search?: string | undefined } = {},
+  {
+    done,
+    goal,
+    row,
+    search,
+  }: {
+    done?: string | undefined
+    goal?: number | undefined
+    row?: number | undefined
+    search?: string | undefined
+  } = {},
 ) {
   const query = new URLSearchParams()
 
   if (row !== undefined) {
     query.set('rij', String(row))
+  }
+  if (goal !== undefined) {
+    query.set('doelpunt', String(goal))
   }
   if (search !== undefined) {
     query.set('zoek', search)
@@ -90,7 +104,7 @@ export function opponentsPath(
     query.set('gedaan', done)
   }
 
-  const path = `${matchesPath}/${id}/verslag/tegenstander`
+  const path = `${matchesPath}/${id}/tegenstander`
 
   return query.size === 0 ? path : `${path}?${query}${done === undefined ? '' : '#resultaat'}`
 }

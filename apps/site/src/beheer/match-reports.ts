@@ -663,7 +663,11 @@ export function reportBasis(stored: StoredMatchReport | undefined): string {
     return 'leeg'
   }
 
-  const shown = stored.appearances.filter((appearance) => !appearance.ours).map((appearance) => appearance.name)
+  const shown = [
+    ...stored.appearances.filter((appearance) => !appearance.ours).map((appearance) => appearance.name),
+    // The scorers of the opponent: an editor can give one another person too (#2392).
+    ...stored.goals.filter((goal) => goal.ours === goal.ownGoal).map((goal) => goal.name),
+  ]
 
   return createHash('sha256')
     .update(storedSignature(stored) + JSON.stringify(shown))
