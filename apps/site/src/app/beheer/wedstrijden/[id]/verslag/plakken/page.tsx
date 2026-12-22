@@ -67,7 +67,7 @@ export default async function PasteReportPage({ params }: Props) {
           <Text appearance="meta">
             {match.competition}, {match.round} · {describeEntryKickoff(match)} ·{' '}
             {match.status === 'played'
-              ? `Uitslag ${scoreSides(match, match.goalsFor, match.goalsAgainst).join('–')}`
+              ? `Uitslag ${scoreSides(match, match.goalsFor ?? 0, match.goalsAgainst ?? 0).join('–')}`
               : 'Nog geen uitslag'}
           </Text>
         </Page.Cell>

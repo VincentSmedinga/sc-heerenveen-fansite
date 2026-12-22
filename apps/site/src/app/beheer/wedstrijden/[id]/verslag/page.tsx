@@ -143,7 +143,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
           <Text appearance="meta">
             {match.competition}, {match.round} · {describeEntryKickoff(match)} ·{' '}
             {phase === undefined
-              ? `Uitslag ${scoreSides(match, match.goalsFor, match.goalsAgainst).join('–')}`
+              ? `Uitslag ${scoreSides(match, match.goalsFor ?? 0, match.goalsAgainst ?? 0).join('–')}`
               : phase === 'live'
                 ? 'De wedstrijd wordt gespeeld, nog geen uitslag'
                 : 'De wedstrijd is nog niet begonnen'}
