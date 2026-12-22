@@ -13202,6 +13202,8 @@
 - **Besluit:** de redactie kiest de persoon van een speler van de tegenstander op het scherm "Spelers van de tegenstander", bij het verslag; het formulier van het verslag verandert niet (#2356).
 - **Waarom:** in het formulier van het verslag staat invoer die nog niet is opgeslagen, en opslaan daar stopt de importer voor dat verslag.
 - **Alternatieven:** een knop per rij in het formulier; een lijst van alle namen zonder persoon.
+- **Later:** het scherm staat sinds #2392 op `/beheer/wedstrijden/<nummer>/tegenstander` en is ook vanaf de wedstrijd te bereiken (zie _De redactie koppelt ook een doelpuntenmaker zonder opstelling_).
+  Een doelpunt zonder speler in de opstelling kan daar nu ook op "Heeft geen profiel" staan.
 
 ## Een verslag dat openstond voor een andere persoon van een tegenstander, wordt niet opgeslagen
 
@@ -13242,3 +13244,22 @@
 - **Besluit:** de naam van de speler is de link naar de keuze; een schermlezer hoort "Koppel <naam>" bij wie niet gekoppeld is en anders "Wijzig <naam>" (#2391).
 - **Waarom:** zo staat elke naam één keer op een regel, en "Koppel" klopt niet voor wie al gekoppeld is.
 - **Alternatieven:** een aparte link per regel; overal "Koppel".
+
+## De redactie koppelt ook een doelpuntenmaker zonder opstelling
+
+- **Datum:** 22 december 2026
+- **Besluit:** het scherm "Spelers van de tegenstander" heeft een kaart met de doelpuntenmakers die in geen opstelling staan, ook als Wikipedia of de import ze al koppelde.
+  Het staat op `/beheer/wedstrijden/<nummer>/tegenstander` en werkt zonder verslag (#2392).
+- **Waarom:** elke doelpuntenmaker van de tegenstander is zo te verbeteren.
+- **Alternatieven:** alleen doelpunten zonder koppeling tonen.
+
+## De keuze voor een doelpuntenmaker geldt per wedstrijd en naam
+
+- **Datum:** 22 december 2026
+- **Besluit:** de keuze geldt voor de doelpunten van de tegenstander met die naam in die wedstrijd, ook hun eigen doelpunten, niet hun gemiste strafschoppen (#2392).
+  Ze wordt apart bewaard (`opponent_scorer_choices`).
+  Een latere opstelling neemt haar over, tenzij de redactie voor die speler zelf koos.
+  "Laat de import weer kiezen" bij zo'n speler in de opstelling haalt beide keuzes weg.
+- **Waarom:** binnen een wedstrijd is dezelfde naam dezelfde speler, maar in een andere wedstrijd kan een achternaam een andere speler zijn.
+  De import en het formulier schrijven doelpunten opnieuw, dus de keuze moet los van het doelpunt blijven.
+- **Alternatieven:** per doelpunt (twee keer kiezen bij twee doelpunten); per club en naam (een achternaam koppelt ook naamgenoten); de persoon alleen op het doelpunt zetten.

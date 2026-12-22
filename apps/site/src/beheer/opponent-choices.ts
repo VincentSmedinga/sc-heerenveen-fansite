@@ -1,14 +1,23 @@
-// An editor gives a player of an opponent their person (#2356). The rows of the line-up, the
-// choices and what they do to other matches are in `@fansite/db/opponent-choices` and
+// An editor gives a player of an opponent their person (#2356), also a scorer who is in no
+// line-up of theirs (#2392). The rows of the line-up, the goals, the choices and what they do
+// to other matches are in `@fansite/db/opponent-choices` and
 // `@fansite/db/opponent-persons`; this file reads what the screen shows and writes a choice
 // in one transaction.
 import type { Database } from '@fansite/db/client'
 
-import { choiceKey, findRowsWithName, readOpponentChoices, saveOpponentChoice } from '@fansite/db/opponent-choices'
-import { removeOpponentChoice } from '@fansite/db/opponent-persons'
+import {
+  choiceKey,
+  findChosenScorerGoals,
+  findRowsWithName,
+  isOpponentScorer,
+  readOpponentChoices,
+  saveOpponentChoice,
+  saveScorerChoice,
+} from '@fansite/db/opponent-choices'
+import { removeOpponentChoice, removeScorerChoice } from '@fansite/db/opponent-persons'
 import { clubs, matchAppearances, matches, matchGoals, persons, players } from '@fansite/db/schema'
 import { nameKey } from '@fansite/shared/player-name'
-import { and, asc, eq, inArray, isNotNull, or } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 
 import { birthDateText } from './person-merge'
 
@@ -29,11 +38,13 @@ export type FoundPerson = {
   seasons: string[]
 }
 
-export type OpponentRowView = {
-  /** Whether an editor chose what the row has. */
+/** A player as the list shows them: a row of the line-up, or a scorer who is in none. */
+export type OpponentPlayerView = {
+  /** Whether an editor chose what they have. */
   chosen: boolean
+  /** The number of the row of the line-up, or of the first goal of a scorer. */
   id: number
-  /** The name as the line-up has it. */
+  /** The name as the line-up or the goal has it. */
   name: string
   /** Whether the editor chose "nobody we know", which is more than having no person. */
   nobody: boolean
@@ -41,9 +52,15 @@ export type OpponentRowView = {
   personName: null | string
 }
 
+export type OpponentScorerView = OpponentPlayerView & {
+  goals: { minute: null | number; ownGoal: boolean; stoppageMinutes: null | number }[]
+}
+
 export type OpponentScreen = {
   match: typeof matches.$inferSelect
-  rows: OpponentRowView[]
+  rows: OpponentPlayerView[]
+  /** The scorers of the opponent whose goals hang on no row of the line-up (#2392). */
+  scorers: OpponentScorerView[]
 }
 
 /**
@@ -63,15 +80,38 @@ export async function chooseOpponentPerson(
     if (row === undefined) {
       return 'missing'
     }
-    if (personId !== null) {
-      const [person] = await tx.select({ id: persons.id }).from(persons).where(eq(persons.id, personId))
-
-      if (person === undefined) {
-        return 'missing'
-      }
+    if (personId !== null && !(await personExists(tx, personId))) {
+      return 'missing'
     }
 
     await saveOpponentChoice(tx, { clubId: row.clubId, name: row.name, personId, userId }, now)
+
+    return 'done'
+  })
+}
+
+/**
+ * Keeps the choice of an editor for a scorer of the opponent who is in no line-up (#2392), for
+ * the goals with their name in this match: `personId` is `null` for nobody we know. `missing`
+ * when the goal is not such a goal of this match, or the person is gone.
+ */
+export async function chooseScorerPerson(
+  db: Pick<Database, 'transaction'>,
+  userId: number,
+  { goalId, matchId, personId }: { goalId: number; matchId: number; personId: null | number },
+  now = new Date(),
+): Promise<'done' | 'missing'> {
+  return db.transaction(async (tx) => {
+    const goal = await findScorer(tx, matchId, goalId)
+
+    if (goal === undefined) {
+      return 'missing'
+    }
+    if (personId !== null && !(await personExists(tx, personId))) {
+      return 'missing'
+    }
+
+    await saveScorerChoice(tx, { matchId, name: goal.name, personId, userId }, now)
 
     return 'done'
   })
@@ -94,7 +134,15 @@ export async function findOtherMatches(
     : db.select().from(matches).where(inArray(matches.id, ids)).orderBy(asc(matches.matchDate), asc(matches.id))
 }
 
-/** Lets the import choose again for the row: the choice for its club and name goes. */
+/** Whether the screen has anything to show: a line-up or a scorer of the opponent. */
+export function hasOpponentPlayers(screen: OpponentScreen | undefined): boolean {
+  return screen !== undefined && screen.rows.length + screen.scorers.length > 0
+}
+
+/**
+ * Lets the import choose again for the row: the choice for its club and name goes, and the
+ * choice for the scorer of the goals that point to it (#2392).
+ */
 export async function letImportChoose(
   db: Pick<Database, 'transaction'>,
   { matchId, rowId }: { matchId: number; rowId: number },
@@ -106,6 +154,12 @@ export async function letImportChoose(
       return 'missing'
     }
 
+    for (const goal of await findChosenScorerGoals(tx, matchId)) {
+      if (goal.appearanceId === rowId) {
+        await removeScorerChoice(tx, { matchId, name: goal.name })
+      }
+    }
+
     await removeOpponentChoice(tx, row)
 
     return 'done'
@@ -113,8 +167,28 @@ export async function letImportChoose(
 }
 
 /**
- * The match and its opponent's players in line-up order, or nothing for a match that is not
- * there. A match without a report has no players.
+ * Lets the import choose again for the scorer: the choice for their name in this match goes.
+ */
+export async function letImportChooseScorer(
+  db: Pick<Database, 'transaction'>,
+  { goalId, matchId }: { goalId: number; matchId: number },
+): Promise<'done' | 'missing'> {
+  return db.transaction(async (tx) => {
+    const goal = await findScorer(tx, matchId, goalId)
+
+    if (goal === undefined) {
+      return 'missing'
+    }
+
+    await removeScorerChoice(tx, { matchId, name: goal.name })
+
+    return 'done'
+  })
+}
+
+/**
+ * The match, its opponent's players in line-up order and the scorers of theirs who are in no
+ * line-up, or nothing for a match that is not there.
  */
 export async function readOpponentScreen(
   db: Pick<Database, 'select'>,
@@ -138,14 +212,18 @@ export async function readOpponentScreen(
     .where(and(eq(matchAppearances.matchId, matchId), eq(matchAppearances.ours, false)))
     .orderBy(asc(matchAppearances.place), asc(matchAppearances.id))
   const choices = await readOpponentChoices(db)
+  const chosenGoals = await findChosenScorerGoals(db, matchId)
 
   return {
     match: found.match,
     rows: rows.map((row) => {
-      const choice = choices.get(choiceKey(found.match.clubId, row.name))
+      // A choice for club and name goes before one for the scorer of a goal (#2392).
+      const choice =
+        choices.get(choiceKey(found.match.clubId, row.name)) ?? chosenGoals.find((goal) => goal.appearanceId === row.id)
 
       return { ...row, chosen: choice !== undefined, nobody: choice?.personId === null }
     }),
+    scorers: await readScorers(db, matchId, chosenGoals),
   }
 }
 
@@ -235,4 +313,76 @@ async function findRow(db: Pick<Database, 'select'>, matchId: number, rowId: num
     .where(and(eq(matchAppearances.id, rowId), eq(matchAppearances.matchId, matchId), eq(matchAppearances.ours, false)))
 
   return row
+}
+
+/** The name of a scorer of the opponent whose goal hangs on no row, by the number of a goal. */
+async function findScorer(db: Pick<Database, 'select'>, matchId: number, goalId: number) {
+  const [goal] = await db
+    .select({ name: matchGoals.sourceName })
+    .from(matchGoals)
+    .where(and(eq(matchGoals.id, goalId), inScorerCard(matchId)))
+
+  return goal
+}
+
+/** The goals of the card with scorers: of the opponent, and on no row of a line-up. */
+function inScorerCard(matchId: number) {
+  return and(eq(matchGoals.matchId, matchId), isNull(matchGoals.appearanceId), isOpponentScorer())
+}
+
+async function personExists(db: Pick<Database, 'select'>, personId: number) {
+  const [person] = await db.select({ id: persons.id }).from(persons).where(eq(persons.id, personId))
+
+  return person !== undefined
+}
+
+/**
+ * Each name once, with its goals, in the order of its first goal. A name counts as linked only
+ * when all its goals have one and the same person.
+ */
+async function readScorers(
+  db: Pick<Database, 'select'>,
+  matchId: number,
+  chosenGoals: readonly { id: number; personId: null | number }[],
+): Promise<OpponentScorerView[]> {
+  const goals = await db
+    .select({
+      id: matchGoals.id,
+      minute: matchGoals.minute,
+      name: matchGoals.sourceName,
+      ownGoal: matchGoals.ownGoal,
+      personId: matchGoals.personId,
+      personName: persons.name,
+      stoppageMinutes: matchGoals.stoppageMinutes,
+    })
+    .from(matchGoals)
+    .leftJoin(persons, eq(persons.id, matchGoals.personId))
+    .where(inScorerCard(matchId))
+    .orderBy(
+      asc(sql`${matchGoals.minute} is null`),
+      asc(matchGoals.minute),
+      asc(sql`coalesce(${matchGoals.stoppageMinutes}, 0)`),
+      asc(matchGoals.id),
+    )
+  const byName = new Map<string, typeof goals>()
+
+  for (const goal of goals) {
+    byName.set(nameKey(goal.name), [...(byName.get(nameKey(goal.name)) ?? []), goal])
+  }
+
+  return [...byName.values()].map((group) => {
+    const first = group[0]!
+    const choice = chosenGoals.find((goal) => group.some(({ id }) => id === goal.id))
+    const one = group.every((goal) => goal.personId === first.personId)
+
+    return {
+      chosen: choice !== undefined,
+      goals: group.map(({ minute, ownGoal, stoppageMinutes }) => ({ minute, ownGoal, stoppageMinutes })),
+      id: first.id,
+      name: first.name,
+      nobody: choice?.personId === null,
+      personId: one ? first.personId : null,
+      personName: one ? first.personName : null,
+    }
+  })
 }

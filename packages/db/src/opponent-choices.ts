@@ -1,12 +1,23 @@
 import { nameKey } from '@fansite/shared/player-name'
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, or } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
 
-import { matchAppearances, matches, matchGoals, opponentPersonChoices } from './schema.ts'
+import { matchAppearances, matches, matchGoals, opponentPersonChoices, opponentScorerChoices } from './schema.ts'
 
 /** A row of the opponent whose club and name have a choice. */
 export type ChosenRow = { choice: OpponentChoice; id: number; matchId: number; personId: null | number }
+
+/** A goal of the opponent whose match and scorer have a choice (#2392). */
+export type ChosenScorerGoal = {
+  appearanceId: null | number
+  clubId: number
+  id: number
+  matchId: number
+  name: string
+  /** The person of the choice, or `null` for nobody we know. */
+  personId: null | number
+}
 
 /** A row of the opponent with a name at a club, whether or not there is a choice for it. */
 export type NamedRow = { id: number; matchId: number; name: string; personId: null | number }
@@ -23,6 +34,10 @@ export type OpponentChoice = { clubId: number; nameKey: string; personId: null |
  * whatever wrote the row: a rule, the search on Wikipedia or an import that made the rows
  * again. It only writes rows and goals, never the report, so it does not change who saved the
  * report last.
+ *
+ * After those it gives the goals with a choice for their match and scorer (#2392) that person,
+ * and so the row that such a goal points to, unless the row has a choice of its own. So every
+ * step that writes goals or rows of the opponent calls this.
  */
 export async function applyOpponentChoices(
   db: Pick<Database, 'select' | 'update'>,
@@ -46,6 +61,8 @@ export async function applyOpponentChoices(
     // Also the goals of rows that had the person: an import can have stored the goals again.
     await db.update(matchGoals).set({ personId }).where(inArray(matchGoals.appearanceId, ids))
   }
+
+  await applyScorerChoices(db, new Set(rows.map((row) => row.id)), matchId)
 }
 
 /** The key of a choice in a map: its club and name. */
@@ -89,6 +106,32 @@ export async function findChosenRows(
 }
 
 /**
+ * The goals of the opponent that have a choice for their match and scorer (#2392), in all
+ * matches or in one.
+ */
+export async function findChosenScorerGoals(
+  db: Pick<Database, 'select'>,
+  matchId?: number,
+): Promise<ChosenScorerGoal[]> {
+  const rows = await db
+    .select({
+      appearanceId: matchGoals.appearanceId,
+      clubId: matches.clubId,
+      id: matchGoals.id,
+      matchId: matchGoals.matchId,
+      name: matchGoals.sourceName,
+      nameKey: opponentScorerChoices.nameKey,
+      personId: opponentScorerChoices.personId,
+    })
+    .from(opponentScorerChoices)
+    .innerJoin(matches, eq(matches.id, opponentScorerChoices.matchId))
+    .innerJoin(matchGoals, eq(matchGoals.matchId, opponentScorerChoices.matchId))
+    .where(and(isOpponentScorer(), matchId === undefined ? undefined : eq(opponentScorerChoices.matchId, matchId)))
+
+  return rows.flatMap(({ nameKey: chosen, ...goal }) => (nameKey(goal.name) === chosen ? [goal] : []))
+}
+
+/**
  * The rows of the opponent with this name at this club, in every match: the names count as
  * the same when `nameKey` of both is (capitals, accents and punctuation aside).
  */
@@ -110,6 +153,17 @@ export async function findRowsWithName(
   const key = nameKey(name)
 
   return rows.filter((row) => nameKey(row.name) === key)
+}
+
+/**
+ * The goals that a player of the opponent scored: the goals against us, and the own goals of
+ * the opponent, which count for us (`ours`).
+ */
+export function isOpponentScorer() {
+  return or(
+    and(eq(matchGoals.ours, false), eq(matchGoals.ownGoal, false)),
+    and(eq(matchGoals.ours, true), eq(matchGoals.ownGoal, true)),
+  )
 }
 
 /** Every choice of the editors, by `choiceKey`. */
@@ -142,4 +196,61 @@ export async function saveOpponentChoice(
     .values({ ...chosen, clubId, nameKey: nameKey(name) })
     .onDuplicateKeyUpdate({ set: chosen })
   await applyOpponentChoices(db)
+}
+
+/**
+ * Keeps what an editor chose for the scorer with this name in this match (#2392): the person,
+ * or `null` for nobody we know, with who chose it and when, and gives it to the goals at once.
+ * Use the transaction of the step.
+ */
+export async function saveScorerChoice(
+  db: Pick<Database, 'insert' | 'select' | 'update'>,
+  {
+    matchId,
+    name,
+    personId,
+    userId,
+  }: { matchId: number; name: string; personId: null | number; userId: null | number },
+  now = new Date(),
+): Promise<void> {
+  const chosen = { chosenAt: now, chosenBy: userId, personId }
+
+  await db
+    .insert(opponentScorerChoices)
+    .values({ ...chosen, matchId, nameKey: nameKey(name) })
+    .onDuplicateKeyUpdate({ set: chosen })
+  await applyOpponentChoices(db, { matchId })
+}
+
+/** Gives the goals with a choice their person, and the rows without a choice of their own. */
+async function applyScorerChoices(
+  db: Pick<Database, 'select' | 'update'>,
+  chosenRows: ReadonlySet<number>,
+  matchId?: number,
+) {
+  const goals = (await findChosenScorerGoals(db, matchId)).filter(
+    (goal) => goal.appearanceId === null || !chosenRows.has(goal.appearanceId),
+  )
+
+  for (const personId of new Set(goals.map((goal) => goal.personId))) {
+    const group = goals.filter((goal) => goal.personId === personId)
+    const rows = group.flatMap((goal) => (goal.appearanceId === null ? [] : [goal.appearanceId]))
+
+    await db
+      .update(matchGoals)
+      .set({ personId })
+      .where(
+        inArray(
+          matchGoals.id,
+          group.map((goal) => goal.id),
+        ),
+      )
+
+    if (rows.length > 0) {
+      await db
+        .update(matchAppearances)
+        .set({ personId })
+        .where(and(inArray(matchAppearances.id, rows), eq(matchAppearances.ours, false)))
+    }
+  }
 }

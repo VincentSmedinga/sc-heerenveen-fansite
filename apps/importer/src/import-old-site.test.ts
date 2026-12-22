@@ -1,7 +1,8 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { lockNameFor, withLock } from '@fansite/db/lock'
-import { clubNames, clubs, matchAppearances, matches, matchGoals, matchReports } from '@fansite/db/schema'
+import { saveScorerChoice } from '@fansite/db/opponent-choices'
+import { clubNames, clubs, matchAppearances, matches, matchGoals, matchReports, persons } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { execFile } from 'node:child_process'
@@ -83,6 +84,19 @@ async function run(options: Parameters<typeof runOldSiteImport>[1] = {}) {
 
   return { code, text: lines.join('\n') }
 }
+
+const chosenMatch = {
+  competition: 'Eredivisie',
+  goalsAgainst: 1,
+  goalsFor: 0,
+  home: true,
+  kickoffAt: new Date('2001-09-01T18:00:00Z'),
+  matchDate: '2001-09-01',
+  opponent: 'NEC',
+  round: '1',
+  season: '2001/02',
+  status: 'played',
+} as const
 
 const clubCount = async () => (await database.db.select().from(clubs)).length
 
@@ -189,6 +203,29 @@ describe('the command', () => {
       '  did goals',
       'Old site: 3 of 3 steps done.',
     ])
+  })
+
+  it('puts the choices of the editors back on what a step wrote (#2392)', async () => {
+    const [club] = await database.db.select({ id: clubs.id }).from(clubs).limit(1)
+    const [match] = await database.db
+      .insert(matches)
+      .values({ ...chosenMatch, clubId: club!.id })
+      .$returningId()
+    const [person] = await database.db.insert(persons).values({ name: 'Jan Janssen' }).$returningId()
+
+    await saveScorerChoice(database.db, { matchId: match!.id, name: 'Janssen', personId: person!.id, userId: null })
+
+    const rewrite: OldSiteStep = {
+      name: 'goals',
+      run: async (db) => {
+        await db.insert(matchGoals).values({ matchId: match!.id, ours: false, sourceName: 'Janssen' })
+
+        return { changed: 0, created: 1, lines: [], skipped: 0, unchanged: 0 }
+      },
+    }
+
+    expect((await run({ steps: [rewrite] })).code).toBe(0)
+    expect((await database.db.select().from(matchGoals))[0]?.personId).toBe(person!.id)
   })
 
   it('has the steps clubs, matches, spelers, doelpunten, opstellingen, personen, doelpunten tegen ons, linie en land, cijfers, trainercijfers, voorspellingen, fantest, seizoencijfers and selecties, in that order', () => {

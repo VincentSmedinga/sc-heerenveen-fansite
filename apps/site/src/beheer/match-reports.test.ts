@@ -4,7 +4,7 @@ import { withClubs } from '@fansite/db/clubs'
 import { markedParts } from '@fansite/db/match-edits'
 import { selectReportGoals } from '@fansite/db/match-reports'
 import { readMatchReport } from '@fansite/db/match-reports'
-import { saveOpponentChoice } from '@fansite/db/opponent-choices'
+import { saveOpponentChoice, saveScorerChoice } from '@fansite/db/opponent-choices'
 import {
   adminUsers,
   auditLog,
@@ -1402,6 +1402,73 @@ describe('removeReport', () => {
 
     expect((await goalsOf()).map((row) => row.sourceName)).toEqual(['Speler 9', 'Sibbing', 'Speler 10'])
     expect((await log()).at(-1)?.detail).toBe('Verslag weggehaald')
+  })
+})
+
+describe('a chosen person for a scorer of the opponent without a line-up (#2392)', () => {
+  const sibbing = async () => (await goalsOf()).find((one) => one.sourceName === 'Sibbing')
+  const choose = async () => {
+    const [chosen] = await database.db.insert(persons).values({ name: 'Iemand Anders' }).$returningId()
+
+    await saveScorerChoice(database.db, { matchId, name: 'Sibbing', personId: chosen!.id, userId: null })
+
+    return chosen!.id
+  }
+
+  it('keeps the person when the editor changes the minute of the goal', async () => {
+    await save(report())
+    const personId = await choose()
+    const screen = (await findReportScreen(database.db, matchId, t1))!
+    const values = valuesOfReport(screen.report, screen.goals, screen.squad, screen.match)
+    const moved = {
+      ...values,
+      zij: { ...values.zij, doelpunt: values.zij.doelpunt.map((row) => ({ ...row, minuut: '41' })) },
+    }
+
+    expect(await save(moved, t1)).toEqual({ status: 'saved' })
+    expect(await sibbing()).toMatchObject({ minute: 41, personId })
+  })
+
+  it('refuses a form that was open before the choice', async () => {
+    await save(report())
+    const basis = reportBasis(await readMatchReport(database.db, matchId))
+
+    await choose()
+
+    expect(await saveReport(database.db, userId, matchId, checked(report()), t1, basis)).toEqual({ status: 'stale' })
+  })
+
+  it('keeps the person when the report is removed and the goals of before come back', async () => {
+    await wikipediaGoals()
+    await save(report())
+    const personId = await choose()
+
+    expect(await removeReport(database.db, userId, matchId, 'Het was een proef', t1)).toBe('done')
+    expect(await sibbing()).toMatchObject({ personId })
+  })
+
+  it('counts again for goals the editor did not edit, after the choice of a row of the report', async () => {
+    await save(
+      report({
+        zij: {
+          doelpunt: [goal({ minuut: '40', speler: 'zij-1' })],
+          speler: [{ ...emptyRow('speler'), naam: 'Sibbing', rol: 'basis', rugnummer: '7' }],
+        },
+      }),
+    )
+    const personId = await choose()
+    const [ofRow] = await database.db.insert(persons).values({ name: 'Van De Regel' }).$returningId()
+    const clubId = (await findReportScreen(database.db, matchId, t1))!.match.clubId
+
+    await saveOpponentChoice(database.db, { clubId, name: 'Sibbing', personId: ofRow!.id, userId: null })
+    // The choice of the row goes before the choice for the scorer.
+    expect(await sibbing()).toMatchObject({ personId: ofRow!.id })
+
+    // Wikipedia has the same goals now: the import cleared the marker.
+    await database.db.delete(matchEdits)
+
+    expect(await removeReport(database.db, userId, matchId, 'Weg', t1)).toBe('done')
+    expect(await sibbing()).toMatchObject({ personId })
   })
 })
 

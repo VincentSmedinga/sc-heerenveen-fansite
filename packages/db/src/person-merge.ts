@@ -9,6 +9,7 @@ import {
   matchAppearances,
   matchGoals,
   opponentPersonChoices,
+  opponentScorerChoices,
   type Person,
   personNationalities,
   personPages,
@@ -231,6 +232,8 @@ export async function mergePersonInto(tx: MergeDatabase, other: Person, kept: Pe
   // with the person that goes.
   await tx.update(matchAppearances).set({ personId: kept.id }).where(eq(matchAppearances.personId, other.id))
   await tx.update(opponentPersonChoices).set({ personId: kept.id }).where(eq(opponentPersonChoices.personId, other.id))
+  // The choices for a scorer of an opponent in one match (#2392) would go with him too.
+  await tx.update(opponentScorerChoices).set({ personId: kept.id }).where(eq(opponentScorerChoices.personId, other.id))
   await tx.update(personPages).set({ personId: kept.id }).where(eq(personPages.personId, other.id))
   // The addresses of the page of the other person lead to the one that stays (#1079).
   await tx.update(personSlugs).set({ personId: kept.id }).where(eq(personSlugs.personId, other.id))

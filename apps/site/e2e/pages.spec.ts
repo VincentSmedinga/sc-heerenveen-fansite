@@ -586,8 +586,8 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/verslag?gedaan=opgeslagen', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/verslag/voorbeeld', status: 200 },
   // The screen with the opponent's players of the report and their persons (#2356).
-  { admin: 'editor', path: '/beheer/wedstrijden/{played}/verslag/tegenstander', status: 200 },
-  { admin: 'author', path: '/beheer/wedstrijden/{played}/verslag/tegenstander', status: 404 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{played}/tegenstander', status: 200 },
+  { admin: 'author', path: '/beheer/wedstrijden/{played}/tegenstander', status: 404 },
   // The cup tie with a shoot-out has the lists of the kicks, and the series in the preview.
   { admin: 'editor', path: '/beheer/wedstrijden/{cupMatch}/verslag', status: 200 },
   // The match that is being played: its report with the link "Wedstrijd afgelopen", and the

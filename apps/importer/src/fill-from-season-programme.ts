@@ -9,6 +9,7 @@ import type { Database } from '@fansite/db/client'
 import type { Match } from '@fansite/db/schema'
 
 import { lockedFields } from '@fansite/db/match-edits'
+import { findChosenScorerGoals } from '@fansite/db/opponent-choices'
 import { createPersonBook } from '@fansite/db/persons'
 import { matchEdits, matches, matchGoals, matchReports, players } from '@fansite/db/schema'
 import { readNamedPlayers } from '@fansite/db/shown-name'
@@ -258,8 +259,11 @@ async function fillMatch(db: Database, found: Match, row: ProgrammeRow, context:
     // A goal that has its page but lost its person gets him back (#1639): the step of the old
     // fansite for the goals against us no longer takes the link away, and this is the one place
     // that knows the page of a scorer.
+    // Not a goal for which an editor chose nobody we know (#2392).
+    const chosen = new Set((await findChosenScorerGoals(db, match.id)).map((goal) => goal.id))
+
     for (const goal of stored) {
-      if (goal.wikipediaPage !== null && goal.personId === null) {
+      if (goal.wikipediaPage !== null && goal.personId === null && !chosen.has(goal.id)) {
         const personId = await personBook.resolve(goal.wikipediaPage)
 
         if (personId !== null) {

@@ -6,6 +6,7 @@
 // namesake.
 import type { Database } from '@fansite/db/client'
 
+import { findChosenScorerGoals } from '@fansite/db/opponent-choices'
 import { opponentGoalNamesakes, personsWhoDiffer } from '@fansite/db/persons'
 import { matchEdits, matches, matchGoals, matchReports, persons, players } from '@fansite/db/schema'
 import { and, asc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
@@ -240,5 +241,8 @@ export async function readOpponentGoals(db: Reader): Promise<OpponentGoal[]> {
     )
     .orderBy(asc(matchGoals.id))
 
-  return rows.filter((row) => !edited.has(row.matchId))
+  // A goal with a choice of an editor for its match and scorer (#2392) is theirs too.
+  const chosen = new Set((await findChosenScorerGoals(db)).map((goal) => goal.id))
+
+  return rows.filter((row) => !edited.has(row.matchId) && !chosen.has(row.id))
 }

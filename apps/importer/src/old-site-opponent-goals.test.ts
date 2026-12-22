@@ -1,5 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
+import { saveScorerChoice } from '@fansite/db/opponent-choices'
 import { adminUsers, matchEdits, matches, matchGoals, persons, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
@@ -90,6 +91,25 @@ describe('linking the goals against us to a person', () => {
 
     return insertId
   }
+
+  it('leaves a goal with a choice of an editor for its match and scorer alone (#2392)', async () => {
+    await person('Piet Pietersen')
+    const chosen = await person('Iemand Anders')
+
+    await load([lost('nec.thuis', ['Piet Pietersen', 'Klaas Klaassen'])])
+    const [match] = await database.db.select({ matchId: matchGoals.matchId }).from(matchGoals)
+
+    await saveScorerChoice(database.db, {
+      matchId: match!.matchId,
+      name: 'Piet Pietersen',
+      personId: chosen,
+      userId: null,
+    })
+    await importOldSiteOpponentGoals(database.db, none)
+    await importOldSiteGoals(database.db, [lost('nec.thuis', ['Piet Pietersen', 'Klaas Klaassen'])], oldPlayers)
+
+    expect((await goalRows()).map((row) => row.personId)).toEqual([chosen, null])
+  })
 
   it('links a goal to the one person with exactly that name, and only the person', async () => {
     const id = await person('Piet Pietersen')

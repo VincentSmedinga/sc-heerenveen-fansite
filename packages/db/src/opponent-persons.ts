@@ -7,7 +7,9 @@ import {
   applyOpponentChoices,
   choiceKey,
   findChosenRows,
+  findChosenScorerGoals,
   findRowsWithName,
+  isOpponentScorer,
   readOpponentChoices,
 } from './opponent-choices.ts'
 import { createPersonBook, opponentPersonExceptions } from './persons.ts'
@@ -21,6 +23,7 @@ import {
   matchPenaltyMisses,
   opponentNameSearches,
   opponentPersonChoices,
+  opponentScorerChoices,
   personPages,
   persons,
 } from './schema.ts'
@@ -190,9 +193,11 @@ export async function giveRowsPerson(db: Pick<Database, 'update'>, rowIds: numbe
  * A goal is stored before its person is: the person follows a later step, so this runs after
  * the steps that make persons, and a second run finds nothing left to link.
  *
- * A goal of a row with a choice of an editor (#2356) is left to `applyOpponentChoices`. With
- * `appearanceIds` only the goals of those rows are looked at, also in a match whose goals the
- * editors changed, and no missed penalties: `removeOpponentChoice` gives the goals back.
+ * A goal of a row with a choice of an editor (#2356), or with a choice for its match and
+ * scorer (#2392), is left to `applyOpponentChoices`, which a run over everything calls first.
+ * With `appearanceIds` only the goals of those rows are looked at, or with `goalIds` those
+ * goals, own goals too. Both also look in a match whose goals the editors changed, and at no
+ * missed penalties: `removeOpponentChoice` and `removeScorerChoice` give the goals back.
  *
  * The missed penalties of Wikipedia (`match_penalty_misses`, #408) get their person the same
  * way and in the same step, with the same rules. A miss is of either club, since no other step
@@ -200,24 +205,34 @@ export async function giveRowsPerson(db: Pick<Database, 'update'>, rowIds: numbe
  */
 export async function linkOpponentGoals(
   db: Pick<Database, 'select' | 'update'>,
-  { appearanceIds }: { appearanceIds?: number[] } = {},
+  { appearanceIds, goalIds }: { appearanceIds?: number[]; goalIds?: number[] } = {},
 ): Promise<OpponentGoalCounts> {
+  const everything = appearanceIds === undefined && goalIds === undefined
+
+  if (everything) {
+    await applyOpponentChoices(db)
+  }
+
   const counts: OpponentGoalCounts = { linked: 0, missedLinked: 0, missedUnknown: 0, unknown: 0 }
   const chosen = new Set((await findChosenRows(db, await readOpponentChoices(db))).map((row) => row.id))
+  const chosenGoals = new Set((await findChosenScorerGoals(db)).map((goal) => goal.id))
   const withPage = await db
     .select({ appearanceId: matchGoals.appearanceId, id: matchGoals.id, page: matchGoals.wikipediaPage })
     .from(matchGoals)
     .leftJoin(matchEdits, and(eq(matchEdits.matchId, matchGoals.matchId), eq(matchEdits.goalsEdited, true)))
     .where(
       and(
-        eq(matchGoals.ours, false),
-        eq(matchGoals.ownGoal, false),
+        goalIds === undefined ? and(eq(matchGoals.ours, false), eq(matchGoals.ownGoal, false)) : isOpponentScorer(),
         isNull(matchGoals.personId),
         isNotNull(matchGoals.wikipediaPage),
-        appearanceIds === undefined ? isNull(matchEdits.matchId) : inArray(matchGoals.appearanceId, appearanceIds),
+        everything ? isNull(matchEdits.matchId) : undefined,
+        appearanceIds === undefined ? undefined : inArray(matchGoals.appearanceId, appearanceIds),
+        goalIds === undefined ? undefined : inArray(matchGoals.id, goalIds),
       ),
     )
-  const goals = withPage.filter((goal) => goal.appearanceId === null || !chosen.has(goal.appearanceId))
+  const goals = withPage.filter(
+    (goal) => !chosenGoals.has(goal.id) && (goal.appearanceId === null || !chosen.has(goal.appearanceId)),
+  )
   const misses = await db
     .select({ id: matchPenaltyMisses.id, page: matchPenaltyMisses.wikipediaPage })
     .from(matchPenaltyMisses)
@@ -227,7 +242,7 @@ export async function linkOpponentGoals(
         isNull(matchPenaltyMisses.personId),
         isNotNull(matchPenaltyMisses.wikipediaPage),
         isNull(matchEdits.matchId),
-        appearanceIds === undefined ? undefined : sql`false`,
+        everything ? undefined : sql`false`,
       ),
     )
 
@@ -534,6 +549,41 @@ export async function removeOpponentChoice(
   return true
 }
 
+/**
+ * Takes the choice for the scorer with this name in this match away (#2392): the goals get the
+ * person of the page of their scorer back, or else what a later import chooses, and so do the
+ * rows of a line-up they point to. Returns whether there was a choice. Use the transaction of
+ * the step.
+ */
+export async function removeScorerChoice(
+  db: Pick<Database, 'delete' | 'select' | 'update'>,
+  { matchId, name }: { matchId: number; name: string },
+): Promise<boolean> {
+  const goals = (await findChosenScorerGoals(db, matchId)).filter((goal) => nameKey(goal.name) === nameKey(name))
+  const [deleted] = await db
+    .delete(opponentScorerChoices)
+    .where(and(eq(opponentScorerChoices.matchId, matchId), eq(opponentScorerChoices.nameKey, nameKey(name))))
+
+  if (goals.length > 0) {
+    const goalIds = goals.map((goal) => goal.id)
+    const rowIds = goals.flatMap((goal) => (goal.appearanceId === null ? [] : [goal.appearanceId]))
+
+    await db.update(matchGoals).set({ personId: null }).where(inArray(matchGoals.id, goalIds))
+
+    if (rowIds.length > 0) {
+      await db
+        .update(matchAppearances)
+        .set({ personId: null })
+        .where(and(inArray(matchAppearances.id, rowIds), eq(matchAppearances.ours, false)))
+    }
+
+    await linkOpponentGoals(db, { goalIds })
+    await linkOpponentPersons(db, { matchId })
+  }
+
+  return deleted.affectedRows > 0
+}
+
 /** Adds a value to the set under a key. */
 function addTo<Key, Value>(map: Map<Key, Set<Value>>, key: Key, value: Value) {
   const set = map.get(key) ?? new Set<Value>()
@@ -609,9 +659,11 @@ async function judgeRows(
       ),
     )
 
-  // A row with a choice of an editor is not for the rules, nor for the search (#2356).
+  // A row with a choice of an editor is not for the rules, nor for the search (#2356), and
+  // neither is a row that a goal with a choice points to (#2392).
   const choices = await readOpponentChoices(db)
-  const open = rows.filter((row) => !choices.has(choiceKey(row.clubId, row.name)))
+  const scorers = new Set((await findChosenScorerGoals(db, matchId)).map((goal) => goal.appearanceId))
+  const open = rows.filter((row) => !choices.has(choiceKey(row.clubId, row.name)) && !scorers.has(row.id))
 
   if (open.length === 0) {
     return []

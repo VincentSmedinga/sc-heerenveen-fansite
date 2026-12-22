@@ -4,6 +4,7 @@ import type { TestDatabase } from '@fansite/db/test-database'
 import { withClubs } from '@fansite/db/clubs'
 import { clearParts, markedParts } from '@fansite/db/match-edits'
 import { removeEntry } from '@fansite/db/match-edits'
+import { saveScorerChoice } from '@fansite/db/opponent-choices'
 import {
   adminUsers,
   auditLog,
@@ -946,6 +947,33 @@ describe('the stadium an editor chooses', () => {
     const id = await addMatch()
 
     expect((await findMatch(database.db, id))?.stadiums).toEqual([{ id: stadium, label: 'De Kuip (Rotterdam)' }])
+  })
+})
+
+describe('a choice for a scorer of an opponent (#2392)', () => {
+  const scorers = async (id: number) => (await goalsOf(id)).map((row) => row.personId)
+
+  it('stays through a save of the form and an undo, and goes with another name', async () => {
+    const id = await addMatch()
+    const [person] = await database.db.insert(persons).values({ name: 'Jan Sibbing' }).$returningId()
+    const theirs = (minute: number, player = 'Sibbing') => goal({ minute, ours: false, player })
+    const save = (goals: MatchEntry['goals']) => saveEntry(database.db, userId, id, entry({ goals }), 'Proef', t0)
+
+    await save([theirs(40)])
+    await saveScorerChoice(database.db, { matchId: id, name: 'Sibbing', personId: person!.id, userId })
+
+    await save([theirs(41), theirs(80)])
+    expect(await scorers(id)).toEqual([person!.id, person!.id])
+
+    await save([theirs(41, 'Janssen'), theirs(80)])
+    expect(await scorers(id)).toEqual([null, person!.id])
+
+    await undoEntry(database.db, userId, id, 'Terug', t1)
+    expect(await scorers(id)).toEqual([])
+
+    // The goals come back, from the form or from an import, with the choice.
+    await save([theirs(40)])
+    expect(await scorers(id)).toEqual([person!.id])
   })
 })
 

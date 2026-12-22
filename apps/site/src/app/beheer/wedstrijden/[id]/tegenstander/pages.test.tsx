@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { saveOpponentChoice } from '@fansite/db/opponent-choices'
+import { saveOpponentChoice, saveScorerChoice } from '@fansite/db/opponent-choices'
 import { adminUsers, matchAppearances, matches, matchGoals, matchReports, persons } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
@@ -73,6 +73,7 @@ const addRow = async (match: number, name: string, place = 1) => {
 beforeEach(async () => {
   requireRole.mockReset()
   await database.pool.query('DELETE FROM opponent_person_choices')
+  await database.pool.query('DELETE FROM opponent_scorer_choices')
   await database.pool.query('DELETE FROM matches')
   await database.pool.query('DELETE FROM persons')
   await database.db.delete(adminUsers)
@@ -248,5 +249,70 @@ describe('the screen with the opponent’s players (#2356)', () => {
 
   it('says what the last action did', async () => {
     expect(await page({ gedaan: 'bewaard' })).toContain('De keuze is bewaard.')
+  })
+})
+
+describe('the card with the scorers who are in no line-up (#2392)', () => {
+  const addGoal = async (sourceName: string, values: Partial<typeof matchGoals.$inferInsert> = {}) => {
+    const [added] = await database.db
+      .insert(matchGoals)
+      .values({ matchId, ours: false, sourceName, ...values })
+      .$returningId()
+
+    return added!.id
+  }
+
+  it('names each scorer once with the minutes, and leaves out who is on the line-up', async () => {
+    await addGoal('Sibbing', { minute: 80 })
+    await addGoal('Sibbing', { minute: 12 })
+    await addGoal('Eigen', { minute: 45, ours: true, ownGoal: true, stoppageMinutes: 2 })
+    await addGoal('De Vries', { appearanceId: rowId, minute: 3 })
+    await addGoal('Ons', { minute: 5, ours: true })
+
+    const text = read(await page())
+
+    expect(text).toContain('Doelpuntenmakers van N.E.C.')
+    expect(text).toContain('Koppel Sibbing 12’, 80’')
+    expect(text).toContain('Koppel Eigen 45+2’, eigen doelpunt')
+    expect(text).not.toContain('3’')
+    expect(text).not.toContain('Koppel Ons')
+  })
+
+  it('is the only card without a line-up, and is not there without such a goal', async () => {
+    expect(await page()).not.toContain('Doelpuntenmakers van')
+
+    await database.db.delete(matchAppearances)
+    await addGoal('Sibbing')
+
+    const html = await page()
+
+    expect(html).toContain('Doelpuntenmakers van N.E.C.')
+    expect(html).not.toContain('Opstelling van')
+  })
+
+  it('shows a linked scorer under the profile, and groups a choice', async () => {
+    await addGoal('J. de Vries', { personId })
+    await addGoal('Nobody')
+    await saveScorerChoice(database.db, { matchId, name: 'Nobody', personId: null, userId })
+
+    const text = read(await page())
+
+    expect(text).toContain('## Gekoppeld (1) Wijzig Jan de Vries')
+    expect(text).toContain('## Geen profiel (1) Wijzig Nobody')
+  })
+
+  it('opens the chooser of a scorer, which speaks of this match only', async () => {
+    const goalId = await addGoal('J. de Vries', { personId })
+
+    await addRow((await addMatch('2026-11-14')).id, 'J. de Vries')
+
+    const html = await page({ doelpunt: String(goalId) })
+
+    expect(read(html)).toContain('Nu gekoppeld aan het profiel van Jan de Vries.')
+    expect(read(html)).toContain('De bron schrijft: J. de Vries.')
+    expect(html).toContain('De keuze geldt voor de doelpunten met deze naam in deze wedstrijd.')
+    expect(html).not.toContain('14 november')
+    expect(html).toContain(`value="${goalId}" name="doelpunt"`)
+    expect(html).not.toContain('Laat de import weer kiezen')
   })
 })
