@@ -797,3 +797,33 @@ describe('the card Tegen ons (#1545)', () => {
     error.mockRestore()
   })
 })
+
+describe('the addresses of the matches (#2406)', () => {
+  it('are read one season at a time, also for two visits at once', async () => {
+    let busy = 0
+    let most = 0
+
+    vi.mocked(loadPlayerSeasons).mockResolvedValue(
+      ['2002/03', '2003/04', '2007/08'].map((season, index) => ({
+        ...madeUpSeason,
+        goalMoments: [
+          { match: { ...matchOf(index + 1, 'Eredivisie'), season }, minute: undefined, stoppage: undefined },
+        ],
+        season,
+      })),
+    )
+    vi.mocked(getReportAddresses).mockReset()
+    vi.mocked(getReportAddresses).mockImplementation(async () => {
+      most = Math.max(most, ++busy)
+      await new Promise((resolve) => setTimeout(resolve, 1))
+      busy -= 1
+
+      return new Map()
+    })
+
+    await Promise.all([render(), render()])
+
+    expect(vi.mocked(getReportAddresses).mock.calls.length).toBeGreaterThan(2)
+    expect(most).toBe(1)
+  })
+})

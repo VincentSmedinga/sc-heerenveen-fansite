@@ -44,7 +44,7 @@ import { PlayerCareerCard } from '#src/PlayerCareerCard'
 import { PlayerHowCard, PlayerQuartersCard, PlayerRecordCard, PlayerSeasonBarsCard } from '#src/PlayerChartsCards'
 import { PlayerRatingsCard } from '#src/PlayerRatingsCard'
 import { PlayerSeasonsCard } from '#src/PlayerSeasonsCard'
-import { getReportAddresses } from '#src/report-data'
+import { getReportAddressesInTurn } from '#src/report-addresses-in-turn'
 import { playersPath, type SearchParams } from '#src/season-page'
 import { seasonAddress } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
@@ -469,7 +469,7 @@ async function readMatchAddresses(seasons: Iterable<string>) {
   await Promise.all(
     [...new Set(seasons)].map(async (season) => {
       try {
-        addresses.set(season, await getReportAddresses(season))
+        addresses.set(season, await getReportAddressesInTurn(season))
       } catch (error) {
         console.error(`Could not read the matches of ${season} for the page of a player: ${reasonOf(error)}`)
       }
