@@ -41,7 +41,7 @@ type Props = {
 const notices: Record<string, string> = {
   bewaard: 'De keuze is bewaard. Zij geldt in elke wedstrijd met deze naam bij deze club.',
   import: 'De keuze is weg. De regels van de import beslissen weer.',
-  weg: 'Deze speler, of wie je koos, bestaat niet meer. Er is niets veranderd.',
+  weg: 'Deze speler of dit profiel bestaat niet meer. Er is niets veranderd.',
 }
 
 /** The groups of the list, in the order of the page: what still needs work comes first. */
@@ -58,7 +58,7 @@ const groups = [
     id: 'gekoppeld',
     title: 'Gekoppeld',
   },
-  { action: 'Wijzig', holds: (row: OpponentRowView) => row.nobody, id: 'niet-gekend', title: 'Kennen we niet' },
+  { action: 'Wijzig', holds: (row: OpponentRowView) => row.nobody, id: 'geen-profiel', title: 'Geen profiel' },
 ]
 
 // The opponent's players of one report and the person of each (#2356). `rij` opens the chooser
@@ -94,9 +94,7 @@ export default async function OpponentsPage({ params, searchParams }: Props) {
         <Text appearance="meta">
           {clubs} · {describeEntryKickoff(match)}
         </Text>
-        <Text>
-          Koppel de spelers van {match.opponent} aan iemand die we al kennen, bijvoorbeeld van een andere club.
-        </Text>
+        <Text>Koppel de spelers van {match.opponent} aan hun profiel.</Text>
       </Page.Cell>
       <Page.Cell area="main">
         {notice === undefined ? null : (
@@ -137,10 +135,10 @@ export default async function OpponentsPage({ params, searchParams }: Props) {
   )
 }
 
-/** How the player is linked now, with what tells the person apart. */
+/** How the player is linked now, with what tells namesakes apart. */
 function describeLink(row: OpponentRowView, persons: readonly FoundPerson[]) {
   if (row.nobody) {
-    return 'De redactie koos: niemand die we kennen.'
+    return 'De redactie koos: heeft geen profiel.'
   }
   if (row.personId === null) {
     return 'Nog niet gekoppeld.'
@@ -149,7 +147,7 @@ function describeLink(row: OpponentRowView, persons: readonly FoundPerson[]) {
   const person = persons.find(({ id }) => id === row.personId)
   const details = person === undefined ? '' : describePerson(person)
 
-  return [`Nu gekoppeld aan ${row.personName ?? 'iemand zonder naam'}.`, details].filter(Boolean).join(' ')
+  return [`Nu gekoppeld aan het profiel van ${shownName(row)}.`, details].filter(Boolean).join(' ')
 }
 
 /** What tells a person apart from a namesake. */
@@ -174,8 +172,8 @@ function describeSearch(search: string, total: number, listed: number) {
   }
 
   return total > searchLimit
-    ? `${total} resultaten gevonden met “${search}”. Je ziet de eerste ${listed}: zoek op een langere naam.`
-    : `${total} ${total === 1 ? 'resultaat' : 'resultaten'} gevonden met “${search}”.`
+    ? `${total} profielen gevonden met “${search}”. Je ziet de eerste ${listed}: zoek op een langere naam.`
+    : `${total} ${total === 1 ? 'profiel' : 'profielen'} gevonden met “${search}”.`
 }
 
 /** The search, the other matches and the choice for one player. */
@@ -190,24 +188,28 @@ async function renderChooser(match: OpponentScreen['match'], row: OpponentRowVie
       label: person.name,
       value: String(person.id),
     })),
-    { hint: 'We koppelen deze naam dan aan niemand.', label: 'Niemand die we kennen', value: nobodyValue },
+    { hint: 'We koppelen deze naam dan niet.', label: 'Heeft geen profiel', value: nobodyValue },
   ]
   // Only what an editor chose is filled in: a rule's link is what they came to judge.
   const value = row.chosen ? (row.personId === null ? nobodyValue : String(row.personId)) : undefined
+  const name = shownName(row)
 
   return (
     <Card aria-labelledby="kies-kop">
       <Heading id="kies-kop" level={2}>
-        {row.name} koppelen
+        {name} koppelen
       </Heading>
       <Text>{describeLink(row, found.persons)}</Text>
+      {row.personId !== null && name.normalize() !== row.name.normalize() ? (
+        <Text>De bron schrijft: {row.name}.</Text>
+      ) : null}
       <Form action={`${opponentsPath(match.id)}#resultaat`} method="get">
         {/* The design system has no hidden field: the button sends the row. */}
-        <Field hint="Een deel van de naam." id="zoek" label={`Zoek iemand op naam voor ${row.name}`} required={false}>
+        <Field hint="Een deel van de naam." id="zoek" label={`Zoek een profiel op naam voor ${name}`} required={false}>
           <Input autoCorrect="off" defaultValue={search} maxLength={searchMaxLength} name="zoek" type="search" />
         </Field>
         <Button name="rij" type="submit" value={String(row.id)}>
-          Zoek voor {row.name}
+          Zoek voor {name}
         </Button>
       </Form>
       {searched ? (
@@ -232,14 +234,14 @@ async function renderChooser(match: OpponentScreen['match'], row: OpponentRowVie
       <ChoiceForm
         action={submitChoice.bind(null, match.id, row.id)}
         key={`${row.id}-${search}`}
-        name={row.name}
+        name={name}
         options={options}
         value={value}
       />
       {row.chosen ? (
         <Form action={submitLetImportChoose.bind(null, match.id, row.id)}>
           <Button appearance="soft" type="submit">
-            Laat de import weer kiezen voor {row.name}
+            Laat de import weer kiezen voor {name}
           </Button>
         </Form>
       ) : null}
@@ -247,35 +249,17 @@ async function renderChooser(match: OpponentScreen['match'], row: OpponentRowVie
   )
 }
 
-/**
- * A player in the list: the name of the line-up is the link to the choice. The name of who is
- * linked follows only when the visitor reads another one.
- */
+/** A player in the list: the name is the link to the choice. */
 function renderRow(matchId: number, row: OpponentRowView, action: string) {
-  const linked = !row.nobody && row.personId !== null
-  const other = linked && row.personName?.normalize() !== row.name.normalize()
-
   return (
     <>
       <Link href={opponentsPath(matchId, { row: row.id })}>
         <Text as="span" className="hf-visually-hidden">
           {`${action} `}
         </Text>
-        {row.name}
+        {shownName(row)}
       </Link>
-      {other ? (
-        <>
-          {' '}
-          <Text aria-hidden="true" as="span">
-            →
-          </Text>
-          <Text as="span" className="hf-visually-hidden">
-            gekoppeld aan
-          </Text>{' '}
-          {row.personName ?? 'iemand zonder naam'}
-        </>
-      ) : null}
-      {linked && row.chosen ? (
+      {row.chosen && !row.nobody ? (
         <>
           {' '}
           <Text appearance="meta" as="span">
@@ -285,4 +269,9 @@ function renderRow(matchId: number, row: OpponentRowView, action: string) {
       ) : null}
     </>
   )
+}
+
+/** The name a player is shown with: that of their profile, or else that of the line-up. */
+function shownName(row: OpponentRowView) {
+  return row.personName ?? row.name
 }

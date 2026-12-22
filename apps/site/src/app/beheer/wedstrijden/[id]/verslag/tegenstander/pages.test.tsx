@@ -123,14 +123,14 @@ describe('the screen with the opponent’s players (#2356)', () => {
     await saveOpponentChoice(database.db, { clubId, name: 'Nobody Knows', personId: null, userId })
 
     const text = read(await page())
-    const headings = ['Nog niet gekoppeld (1)', 'Gekoppeld (1)', 'Kennen we niet (1)']
+    const headings = ['Nog niet gekoppeld (1)', 'Gekoppeld (1)', 'Geen profiel (1)']
 
     expect(headings.map((heading) => text.indexOf(`## ${heading}`))).toEqual(
       headings.map((heading) => text.indexOf(`## ${heading}`)).toSorted((a, b) => a - b),
     )
     expect(text).toContain('## Nog niet gekoppeld (1) Koppel Onbekende')
-    expect(text).toContain('## Gekoppeld (1) Wijzig De Vries gekoppeld aan Jan de Vries door de redactie')
-    expect(text).toContain('## Kennen we niet (1) Wijzig Nobody Knows')
+    expect(text).toContain('## Gekoppeld (1) Wijzig Jan de Vries door de redactie')
+    expect(text).toContain('## Geen profiel (1) Wijzig Nobody Knows')
     expect(text).not.toContain('Nobody Knows door de redactie')
   })
 
@@ -139,46 +139,55 @@ describe('the screen with the opponent’s players (#2356)', () => {
 
     expect(html).toContain('Nog niet gekoppeld (2)')
     expect(html).not.toContain('Gekoppeld (')
-    expect(html).not.toContain('Kennen we niet')
+    expect(html).not.toContain('Geen profiel')
     expect(radios(html)).toEqual([])
-    expect(html).toContain('Koppel de spelers van N.E.C. aan iemand die we al kennen')
+    expect(html).toContain('Koppel de spelers van N.E.C. aan hun profiel.')
     expect(html).not.toContain('Kies de persoon voor')
   })
 
-  it('makes the name the link and adds a second name only when it reads differently', async () => {
+  it('shows a linked player only under the name of the profile, which is the link', async () => {
     await database.db.update(matchAppearances).set({ personId }).where(eq(matchAppearances.id, rowId))
 
-    const linked = read(await page())
+    const html = await page()
 
-    expect(linked).toContain('Wijzig De Vries gekoppeld aan Jan de Vries')
-    expect(linked).not.toContain('door de redactie')
-    expect(await page()).toContain(`?rij=${rowId}`)
-    expect(await page()).toContain('<span aria-hidden="true">→</span>')
+    expect(read(html)).toContain('Wijzig Jan de Vries')
+    expect(read(html)).not.toContain('Wijzig De Vries')
+    expect(read(html)).not.toContain('door de redactie')
+    expect(html).toContain(`?rij=${rowId}`)
+  })
+
+  it('names the spelling of the source only behind the link, when it differs', async () => {
+    await database.db.update(matchAppearances).set({ personId }).where(eq(matchAppearances.id, rowId))
+
+    const differs = read(await page({ rij: String(rowId) }))
+
+    expect(differs).toContain('Jan de Vries koppelen')
+    expect(differs).toContain('De bron schrijft: De Vries .')
+    expect(read(await page())).not.toContain('De bron schrijft')
 
     await database.db.update(persons).set({ name: 'De Vries' }).where(eq(persons.id, personId))
 
-    const same = read(await page())
-
-    expect(same).toContain('Wijzig De Vries')
-    expect(same).not.toContain('gekoppeld aan')
+    expect(await page({ rij: String(rowId) })).not.toContain('De bron schrijft')
   })
 
   it('says before the search who is linked now', async () => {
     const before = (html: string) => {
       const text = read(html)
 
-      return text.slice(text.indexOf('De Vries koppelen'), text.indexOf('Zoek iemand op naam'))
+      return text.slice(text.indexOf('De Vries koppelen'), text.indexOf('Zoek een profiel op naam'))
     }
 
     expect(before(await page({ rij: String(rowId) }))).toContain('Nog niet gekoppeld.')
 
     await database.db.update(matchAppearances).set({ personId }).where(eq(matchAppearances.id, rowId))
 
-    expect(before(await page({ rij: String(rowId) }))).toContain('Nu gekoppeld aan Jan de Vries. Geboren 4 maart 2000.')
+    expect(before(await page({ rij: String(rowId) }))).toContain(
+      'Nu gekoppeld aan het profiel van Jan de Vries. Geboren 4 maart 2000.',
+    )
 
     await saveOpponentChoice(database.db, { clubId, name: 'De Vries', personId: null, userId })
 
-    expect(before(await page({ rij: String(rowId) }))).toContain('De redactie koos: niemand die we kennen.')
+    expect(before(await page({ rij: String(rowId) }))).toContain('De redactie koos: heeft geen profiel.')
   })
 
   it('finds a person by name with what tells namesakes apart, without accents', async () => {
@@ -186,7 +195,7 @@ describe('the screen with the opponent’s players (#2356)', () => {
 
     const html = await page({ rij: String(rowId), zoek: 'vríes' })
 
-    expect(html).toContain('1 resultaat gevonden met “vríes”.')
+    expect(html).toContain('1 profiel gevonden met “vríes”.')
     expect(html).toContain('Geboren 4 maart 2000. Tegen ons voor N.E.C.')
     expect(html).not.toContain('N.E.C..')
     expect(radios(html)).toEqual([String(personId), 'geen'])
@@ -194,12 +203,12 @@ describe('the screen with the opponent’s players (#2356)', () => {
     expect(html).not.toContain('Laat de import weer kiezen')
   })
 
-  it('lists ten results and asks for a longer name when more are found', async () => {
+  it('lists ten profiles and asks for a longer name when more are found', async () => {
     await database.db.insert(persons).values(Array.from({ length: 10 }, (_, index) => ({ name: `Vries ${index}` })))
 
     const html = await page({ rij: String(rowId), zoek: 'vries' })
 
-    expect(html).toContain('11 resultaten gevonden met “vries”. Je ziet de eerste 10: zoek op een langere naam.')
+    expect(html).toContain('11 profielen gevonden met “vries”. Je ziet de eerste 10: zoek op een langere naam.')
     expect(radios(html)).toHaveLength(11)
   })
 

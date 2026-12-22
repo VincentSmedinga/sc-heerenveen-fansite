@@ -225,9 +225,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
               <Heading id="tegenstander-kop" level={2}>
                 Spelers van de tegenstander
               </Heading>
-              <Text>
-                Koppel de spelers van {match.opponent} aan iemand die we al kennen. Bewaar eerst je wijzigingen.
-              </Text>
+              <Text>Koppel de spelers van {match.opponent} aan hun profiel. Bewaar eerst je wijzigingen.</Text>
               <Link href={opponentsPath(match.id)} icon="arrow-right">
                 Spelers van de tegenstander
               </Link>
