@@ -882,6 +882,12 @@ async function judgeRows(
       return { outcome: 'start', person: start.name, personId: start.id, row }
     }
 
+    // His name is that of a profile with only a family name (#2397): no other spelling either,
+    // or the rule of one letter would find that same profile.
+    if (only !== undefined) {
+      return { outcome: 'nobody', personId: null, row }
+    }
+
     // One letter more, one letter less or another letter; two letters swapped are two.
     const letters = new Set<number>()
 
