@@ -221,6 +221,22 @@ describe('the road of a story of a fan', () => {
     expect(await publicTexts()).toEqual(['Voor de blokkade.'])
   })
 
+  it('keeps a waiting story of a blocked account out of the queue, and puts it back with the unblock', async () => {
+    await sendAtMatch('Ik wacht nog.')
+    await database.db.update(supporters).set({ disabledAt: new Date() }).where(eq(supporters.id, fan))
+    expect(await listFanStories(database.db, 'wachtend')).toEqual([])
+
+    await database.db.update(supporters).set({ disabledAt: null }).where(eq(supporters.id, fan))
+    expect((await listFanStories(database.db, 'wachtend')).map((story) => story.text)).toEqual(['Ik wacht nog.'])
+  })
+
+  it('does not let a blocked account send a new story', async () => {
+    await database.db.update(supporters).set({ disabledAt: new Date() }).where(eq(supporters.id, fan))
+
+    expect(await sendAtMatch('Een nieuw verhaal.')).toEqual({ thrown: `redirect ${pagePath}` })
+    expect(await database.db.select().from(supporterStories)).toEqual([])
+  })
+
   it('refuses text that is empty or too long, with the text kept in the form, and stores nothing', async () => {
     expect(await sendAtMatch('   ')).toMatchObject({ state: { error: expect.any(String) } })
     expect(await sendAtMatch('a'.repeat(400))).toMatchObject({
