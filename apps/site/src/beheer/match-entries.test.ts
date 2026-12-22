@@ -869,6 +869,7 @@ describe('the stadium an editor chooses', () => {
       {
         competition: found.match.competition,
         dataSource: found.match.dataSource,
+        home: found.match.home,
         opponent: found.match.opponent,
         squad: found.squad,
         stadiumIds: found.stadiums.map((stadium) => stadium.id),

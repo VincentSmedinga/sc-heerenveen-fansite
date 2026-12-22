@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
+import { homeFirst } from '../../score'
 import { classNames } from '../classNames'
 import { DescriptionList } from '../description-list/DescriptionList'
 import { type Outcome, outcomeOf } from '../outcome'
@@ -90,8 +91,7 @@ type MatchHeaderBase = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
 }
 
 /** The two numbers from the home club's side, with a dash or in words. */
-const sides = (home: boolean, ours: number, theirs: number, dash: string) =>
-  home ? `${ours}${dash}${theirs}` : `${theirs}${dash}${ours}`
+const sides = (home: boolean, ours: number, theirs: number, dash: string) => homeFirst(home, ours, theirs).join(dash)
 
 const outcomeWords: Record<Outcome, string> = { draw: 'Gelijkspel', loss: 'Verloren', win: 'Gewonnen' }
 
@@ -228,7 +228,7 @@ export const MatchHeader = ({
   const shownGoals = (goals: number) => (phase === 'upcoming' ? '–' : goals)
   const us = { goals: shownGoals(goalsFor), name: ourClub, ours: true, scorers: scorersFor }
   const them = { goals: shownGoals(goalsAgainst), name: opponent, ours: false, scorers: scorersAgainst }
-  const clubs = home ? [us, them] : [them, us]
+  const clubs = homeFirst(home, us, them)
 
   return (
     <div {...props} className={classNames('hf-match-header', className)}>

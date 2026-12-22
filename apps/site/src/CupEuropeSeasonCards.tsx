@@ -1,4 +1,5 @@
 import { Card, DataTable, type DataTableTextRow, Heading, Link, Text } from '@fansite/design-system'
+import { homeFirst } from '@fansite/design-system/score'
 
 import type { CupSeason, EuropeSeason, SeasonProgress } from './cup-europe-seasons'
 import type { MatchPage } from './match-pages'
@@ -223,13 +224,9 @@ function Result(match: ResultMatch) {
     return `${name}, uitslag onbekend`
   }
 
-  const [first, second] = home ? [goalsFor, goalsAgainst] : [goalsAgainst, goalsFor]
+  const [first, second] = homeFirst(home, goalsFor, goalsAgainst)
   const shootOut =
-    penaltiesFor !== null && penaltiesAgainst !== null
-      ? home
-        ? { first: penaltiesFor, second: penaltiesAgainst }
-        : { first: penaltiesAgainst, second: penaltiesFor }
-      : undefined
+    penaltiesFor !== null && penaltiesAgainst !== null ? homeFirst(home, penaltiesFor, penaltiesAgainst) : undefined
 
   return (
     <>
@@ -239,11 +236,11 @@ function Result(match: ResultMatch) {
         <>
           <Text aria-hidden="true" as="span">
             {' ('}
-            <Score first={shootOut.first} second={shootOut.second} />
+            <Score first={shootOut[0]} second={shootOut[1]} />
             {'\u00a0n.s.)'}
           </Text>
           <Text as="span" className="hf-visually-hidden">
-            {`, na strafschoppen ${shootOut.first}–${shootOut.second}`}
+            {`, na strafschoppen ${shootOut[0]}–${shootOut[1]}`}
           </Text>
         </>
       ) : extraTime ? (

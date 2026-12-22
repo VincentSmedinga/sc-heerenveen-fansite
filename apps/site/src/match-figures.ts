@@ -1,6 +1,7 @@
 import type { MatchFiguresRow } from '@fansite/design-system'
 
 import { statsApiReportSource } from '@fansite/db/schema'
+import { homeFirst } from '@fansite/design-system/score'
 
 // The rows of the card Cijfers of a match (#2345): which figures the match has, in which order,
 // and from whose side. The page of a match reads one row of `match_statistics`; this file
@@ -78,7 +79,8 @@ export function figuresOf(statistics: MatchStatisticsNumbers, home: boolean): Ma
       return []
     }
 
-    const row = home ? { away: against, home: ours, label } : { away: ours, home: against, label }
+    const [atHome, away] = homeFirst(home, ours, against)
+    const row = { away, home: atHome, label }
 
     return [unit === undefined ? row : { ...row, unit }]
   })

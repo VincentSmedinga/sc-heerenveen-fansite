@@ -19,6 +19,7 @@ import {
   Select,
   Text,
 } from '@fansite/design-system'
+import { homeFirst } from '@fansite/design-system/score'
 import { useRouter } from 'next/navigation'
 import {
   type ChangeEvent,
@@ -179,7 +180,7 @@ export function MatchFields({ part }: { part?: FormPart | undefined }) {
     (_nothing, index) => values.doelpunten[index] ?? emptyGoal,
   )
   // The two sides in the order of the match, as the title has the clubs.
-  const sides = choices.home ? (['wij', 'zij'] as const) : (['zij', 'wij'] as const)
+  const sides = homeFirst(choices.home, 'wij' as const, 'zij' as const)
   const club = (side: 'wij' | 'zij') => (side === 'wij' ? ours : choices.opponent)
   const offered = choices.opponentNames !== undefined && choices.opponentNames.length > 0
 

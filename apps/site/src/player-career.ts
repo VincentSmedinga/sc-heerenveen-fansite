@@ -1,6 +1,7 @@
 import type { CareerPeriod, CareerSeason } from '@fansite/design-system'
 
 import { competitions } from '@fansite/db/schema'
+import { homeFirst } from '@fansite/design-system/score'
 
 import type { CareerGoal, CareerMatch, PlayerSeason } from './player-seasons'
 
@@ -204,8 +205,8 @@ export function careerPeriods(seasons: readonly PlayerSeason[], options: CareerO
 
 /** The two clubs, the home club first, with the score when it is asked for: `A – B 2–1`. */
 export function matchTitle({ goalsAgainst, goalsFor, home, opponent }: CareerMatch, withScore: boolean) {
-  const clubs = home ? [ourClub, opponent] : [opponent, ourClub]
-  const score = home ? `${goalsFor}–${goalsAgainst}` : `${goalsAgainst}–${goalsFor}`
+  const clubs = homeFirst(home, ourClub, opponent)
+  const score = homeFirst(home, goalsFor, goalsAgainst).join('–')
 
   return `${clubs.join(' – ')}${withScore ? ` ${score}` : ''}`
 }

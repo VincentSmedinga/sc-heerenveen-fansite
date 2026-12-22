@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
+import { homeFirst } from '../../score'
 import { classNames } from '../classNames'
 import { Heading, type HeadingLevel } from '../heading/Heading'
 import { MatchIcon } from '../match-icon/MatchIcon'
@@ -97,10 +98,6 @@ const Team = ({ goals, kicks, name }: { goals: number; kicks: (MatchPenaltyKick 
   </div>
 )
 
-/** A value of ours and one of theirs in the order of the clubs, the home club first. */
-const inClubOrder = <Value,>(home: boolean, ours: Value, theirs: Value): [Value, Value] =>
-  home ? [ours, theirs] : [theirs, ours]
-
 /**
  * The penalty shoot-out of a match, twice: as a row of kicks for each team with the total, and
  * as a table with a line for each round, the kickers of both teams and the score after the
@@ -123,7 +120,7 @@ export const MatchPenaltySeries = ({
   ...props
 }: MatchPenaltySeriesProps) => {
   const { ours, rounds: figures, theirs } = penaltySeriesFigures(rounds)
-  const [first, second] = inClubOrder(
+  const [first, second] = homeFirst(
     home,
     { goals: ours, name: ourClub, side: 'ours' as const },
     { goals: theirs, name: opponent, side: 'theirs' as const },
@@ -154,7 +151,7 @@ export const MatchPenaltySeries = ({
           </thead>
           <tbody>
             {figures.map(({ number, round, standing }) => {
-              const [firstGoals, secondGoals] = inClubOrder(home, ...standing)
+              const [firstGoals, secondGoals] = homeFirst(home, ...standing)
 
               return (
                 <tr key={number}>

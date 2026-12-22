@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { listMatchSeasons } from '@fansite/db/queries'
 import { seasonOf } from '@fansite/db/season'
 import { Card, DataTable, Heading, Link, Notice, Page, SeasonPicker, Tag, Text } from '@fansite/design-system'
+import { homeFirst } from '@fansite/design-system/score'
 import { Fragment } from 'react'
 
 import type { AdminMatchRow } from '#src/beheer/match-entries'
@@ -164,9 +165,7 @@ const reportWordOf = (match: AdminMatchRow) =>
 /** What the result column sorts on: the score, or the status when there is none. */
 const resultWordOf = (match: AdminMatchRow) =>
   match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null
-    ? match.home
-      ? `${match.goalsFor} - ${match.goalsAgainst}`
-      : `${match.goalsAgainst} - ${match.goalsFor}`
+    ? homeFirst(match.home, match.goalsFor, match.goalsAgainst).join(' - ')
     : null
 
 /**
@@ -232,9 +231,7 @@ function ResultCell({ match }: { match: AdminMatchRow }) {
   const played = match.status === 'played'
   const score =
     played && match.goalsFor !== null && match.goalsAgainst !== null
-      ? match.home
-        ? `${match.goalsFor} - ${match.goalsAgainst}`
-        : `${match.goalsAgainst} - ${match.goalsFor}`
+      ? homeFirst(match.home, match.goalsFor, match.goalsAgainst).join(' - ')
       : undefined
   const status = {
     cancelled: 'Geannuleerd',

@@ -34,7 +34,7 @@ import type { Database } from '@fansite/db/client'
 import type { Match, MatchEdit, MatchGoal } from '@fansite/db/schema'
 
 import { recordAction } from '@fansite/db/audit-log'
-import { decideConflict, encodePartProposal, quietReasons } from '@fansite/db/match-conflicts'
+import { decideConflict, encodePartProposal, quietReasons, resultReadings } from '@fansite/db/match-conflicts'
 import {
   clearParts,
   describeEntryFacts,
@@ -203,10 +203,16 @@ export async function importEditedMatch(
     } else if (found.verdict === 'different') {
       const proposal = encodePartProposal(part, { goals: snapshotsOf(wikipediaGoals), match: wikipedia })
 
-      if (pending?.newValue === found.wikipedia) {
+      const reading = pending && resultReadings(pending).find(({ newValue }) => newValue === found.wikipedia)
+
+      if (pending !== undefined && reading !== undefined) {
         // The difference that waits is still on the page: see it again, and take Wikipedia over
-        // when it has stood for seven days in the season that is on and nobody decided.
-        await db.update(matchChanges).set({ proposal }).where(eq(matchChanges.id, pending.id))
+        // when it has stood for seven days in the season that is on and nobody decided. The
+        // texts are written again, so a row from before #2375 names the home club first.
+        await db
+          .update(matchChanges)
+          .set({ newValue: found.wikipedia, oldValue: reading.oldValue, proposal })
+          .where(eq(matchChanges.id, pending.id))
         await noteSeen(db, pending, now)
 
         if (
@@ -225,6 +231,9 @@ export async function importEditedMatch(
           )) === 'done'
         ) {
           takenOver.push(part)
+        } else if (part === 'result' && edit !== undefined && previous !== found.wikipedia) {
+          // What was reported follows the row, or a rejection would not be recognised.
+          reported.result = found.wikipedia
         }
 
         continue
@@ -234,7 +243,9 @@ export async function importEditedMatch(
       }
       // Without a row in `match_edits` nothing remembers what was reported, so the changes do.
       const said =
-        edit === undefined ? await hasDecided(db, before.id, part, found.wikipedia) : previous === found.wikipedia
+        edit === undefined
+          ? await hasDecided(db, before.id, part, found.wikipedia)
+          : previous === found.wikipedia || (await saidBefore(db, before.id, part, previous, found.wikipedia))
 
       if (!said) {
         reported[part] = found.wikipedia
@@ -503,14 +514,17 @@ function clean(text: string): string {
 
 /** Whether a change for this part and this value of Wikipedia exists, decided or not. */
 async function hasDecided(db: Pick<Database, 'select'>, matchId: number, part: MatchPart, wikipedia: string) {
-  const found = await db
-    .select({ id: matchChanges.id })
-    .from(matchChanges)
-    .where(and(eq(matchChanges.matchId, matchId), eq(matchChanges.part, part), eq(matchChanges.newValue, wikipedia)))
-    .limit(1)
+  const rows = await changesOf(db, matchId, part)
 
-  return found.length > 0
+  return rows.some((row) => resultReadings(row).some(({ newValue }) => newValue === wikipedia))
 }
+
+/** The changes of one part of a match, decided or not. */
+const changesOf = (db: Pick<Database, 'select'>, matchId: number, part: MatchPart) =>
+  db
+    .select()
+    .from(matchChanges)
+    .where(and(eq(matchChanges.matchId, matchId), eq(matchChanges.part, part)))
 
 /** Whether a word, in lower case, is a word before a family name, such as "van" or "'t". */
 function isPrefix(word: string): boolean {
@@ -568,6 +582,28 @@ function pairsOff<Item>(one: Item[], other: Item[], fits: (a: Item, b: Item) => 
     })
 
   return one.length === other.length && one.every((_, index) => place(index, new Set()))
+}
+
+/**
+ * Whether what was reported before, as `match_edits` keeps it, is this value of Wikipedia in
+ * the order of before #2375. The change kept for that report tells which order it is in.
+ */
+async function saidBefore(
+  db: Pick<Database, 'select'>,
+  matchId: number,
+  part: MatchPart,
+  previous: null | string | undefined,
+  wikipedia: string,
+) {
+  if (part !== 'result' || typeof previous !== 'string') {
+    return false
+  }
+
+  const rows = await changesOf(db, matchId, part)
+
+  return rows.some(
+    (row) => row.newValue === previous && resultReadings(row).some(({ newValue }) => newValue === wikipedia),
+  )
 }
 
 /** The goals of Wikipedia as `match_goals` keeps them. */

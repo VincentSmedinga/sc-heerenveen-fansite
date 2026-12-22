@@ -498,6 +498,9 @@ importers:
 
   packages/shared:
     dependencies:
+      '@fansite/design-system':
+        specifier: workspace:*
+        version: link:../design-system
       nodemailer:
         specifier: 10.6.7
         version: 10.6.7

@@ -11,6 +11,7 @@ import {
   Text,
   Time,
 } from '@fansite/design-system'
+import { homeFirst } from '@fansite/design-system/score'
 
 import type { CompetitionChoice } from './competition'
 import type { MatchPage } from './match-pages'
@@ -103,8 +104,7 @@ const hasShootOut = ({ penaltiesAgainst, penaltiesFor }: AllMatch) => penaltiesF
 function MatchLine({ href, match, now }: { href: string | undefined; match: AllMatch; now: Date }) {
   // Some names from Wikipedia end with an asterisk, which would read as a footnote. Word
   // joiners around the dash keep the score on one line: a narrow cell would break it there.
-  const inClubOrder = (ours: null | number, theirs: null | number) =>
-    match.home ? [ours ?? 0, theirs ?? 0] : [theirs ?? 0, ours ?? 0]
+  const inClubOrder = (ours: null | number, theirs: null | number) => homeFirst(match.home, ours ?? 0, theirs ?? 0)
   const [first, second] = inClubOrder(match.goalsFor, match.goalsAgainst)
   const [firstPenalties, secondPenalties] = inClubOrder(match.penaltiesFor, match.penaltiesAgainst)
   const result = (

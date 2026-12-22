@@ -442,12 +442,16 @@ export async function listUnknownResultMatches(db: ReportDatabase, season: strin
 
 /** The match in the shape the rules read. */
 export function matchForRules(
-  match: Pick<Match, 'extraTime' | 'goalsAgainst' | 'goalsFor' | 'penaltiesAgainst' | 'penaltiesFor' | 'status'>,
+  match: Pick<
+    Match,
+    'extraTime' | 'goalsAgainst' | 'goalsFor' | 'home' | 'penaltiesAgainst' | 'penaltiesFor' | 'status'
+  >,
 ): ReportMatch {
   return {
     extraTime: match.extraTime,
     goalsAgainst: match.goalsAgainst,
     goalsFor: match.goalsFor,
+    home: match.home,
     penaltiesAgainst: match.penaltiesAgainst,
     penaltiesFor: match.penaltiesFor,
     status: match.status,

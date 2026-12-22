@@ -2,6 +2,7 @@ import type { Database } from '@fansite/db/client'
 
 import { clubs, matches, predictions, supporters } from '@fansite/db/schema'
 import { formatNumber } from '@fansite/design-system/number'
+import { homeFirst } from '@fansite/design-system/score'
 import {
   type PredictionGuess,
   type PredictionPoints,
@@ -109,8 +110,11 @@ export type Row = {
 }
 
 /** A score of sc Heerenveen against the opponent, as the home and the away club. */
-const inLineOrder = (home: boolean, goalsFor: number, goalsAgainst: number): PredictionScore =>
-  home ? { away: goalsAgainst, home: goalsFor } : { away: goalsFor, home: goalsAgainst }
+const inLineOrder = (home: boolean, goalsFor: number, goalsAgainst: number): PredictionScore => {
+  const [atHome, away] = homeFirst(home, goalsFor, goalsAgainst)
+
+  return { away, home: atHome }
+}
 
 const stateOf = (row: Row, now: Date): PredictionState => {
   if (row.status === 'played') {
