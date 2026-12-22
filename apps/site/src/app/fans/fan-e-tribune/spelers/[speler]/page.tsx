@@ -9,7 +9,7 @@ import { findOwnPlayerStory } from '#src/fans/stories'
 import { playerStoryPath, stepParameter } from '#src/fans/stories-form'
 import { StoryPageView } from '#src/fans/StoryPageView'
 import { playerAddress } from '#src/player-address'
-import { loadPlayerPage } from '#src/player-page'
+import { readPlayerPage } from '#src/player-page'
 
 import { deletePlayerStoryAction, savePlayerStoryAction } from './actions'
 
@@ -26,7 +26,7 @@ export default async function PlayerStoryPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const { speler } = await params
-  const loaded = await loadPlayerPage(speler)
+  const loaded = await readPlayerPage(speler)
 
   if (loaded.kind === 'moved') {
     permanentRedirect(playerStoryPath(loaded.slug))

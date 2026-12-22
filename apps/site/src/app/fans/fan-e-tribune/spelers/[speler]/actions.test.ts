@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { requireSupporter } from '#src/fans/require-supporter'
 import { deleteStory, findOwnPlayerStory, saveStory } from '#src/fans/stories'
-import { loadPlayerPage } from '#src/player-page'
+import { readPlayerPage } from '#src/player-page'
 
 import { deletePlayerStoryAction, savePlayerStoryAction } from './actions'
 
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/fans/require-supporter', () => ({ requireSupporter: vi.fn() }))
 vi.mock('#src/fans/stories', () => ({ deleteStory: vi.fn(), findOwnPlayerStory: vi.fn(), saveStory: vi.fn() }))
-vi.mock('#src/player-page', () => ({ loadPlayerPage: vi.fn() }))
+vi.mock('#src/player-page', () => ({ readPlayerPage: vi.fn() }))
 vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('NEXT_NOT_FOUND')
@@ -33,7 +33,7 @@ const send = (text: string, slug = 'jan-de-vries') => {
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(requireSupporter).mockResolvedValue({ supporterId: 3 } as never)
-  vi.mocked(loadPlayerPage).mockReset().mockResolvedValue(found)
+  vi.mocked(readPlayerPage).mockReset().mockResolvedValue(found)
   vi.mocked(saveStory).mockResolvedValue('saved')
 })
 
@@ -45,13 +45,13 @@ describe('savePlayerStoryAction', () => {
   })
 
   it('goes on under the name of now when the player was renamed meanwhile', async () => {
-    vi.mocked(loadPlayerPage).mockResolvedValueOnce({ kind: 'moved', slug: 'jan-de-vries' })
+    vi.mocked(readPlayerPage).mockResolvedValueOnce({ kind: 'moved', slug: 'jan-de-vries' })
 
     await expect(send('Mooi.', 'j-de-vries')).rejects.toThrow(`redirect ${path}?melding=ingestuurd`)
   })
 
   it('writes nothing for a name of no player with a page', async () => {
-    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'unknown' })
+    vi.mocked(readPlayerPage).mockResolvedValue({ kind: 'unknown' })
 
     await expect(send('Mooi.')).rejects.toThrow('NEXT_NOT_FOUND')
     expect(saveStory).not.toHaveBeenCalled()
@@ -66,7 +66,7 @@ describe('deletePlayerStoryAction', () => {
   })
 
   it('goes to Mijn account with a notice when the player has no page any more', async () => {
-    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'unknown' })
+    vi.mocked(readPlayerPage).mockResolvedValue({ kind: 'unknown' })
     vi.mocked(findOwnPlayerStory).mockResolvedValue({ subject: { kind: 'player', personId: 7 } } as never)
 
     await expect(deletePlayerStoryAction('jan-de-vries')).rejects.toThrow(

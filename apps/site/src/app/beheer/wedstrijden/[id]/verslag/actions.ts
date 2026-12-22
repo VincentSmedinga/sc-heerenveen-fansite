@@ -24,6 +24,7 @@ import {
 import { checkReportForm } from '#src/beheer/report-form'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
+import { forgettingPlayerPages } from '#src/player-cache'
 
 // The actions of the screen of a match report. Only an editor fills in a report, as with the
 // matches. The number of the match is bound to the action and is input from outside all the
@@ -66,7 +67,7 @@ export async function submitRemoveReport(
     }
   }
 
-  const outcome = await removeReport(getDatabase().db, userId, id, reason.reason)
+  const outcome = await forgettingPlayerPages(() => removeReport(getDatabase().db, userId, id, reason.reason))
 
   redirect(
     outcome === 'missing'
@@ -169,14 +170,8 @@ export async function submitReport(
 
   // `klaar` only without errors; the report is kept as `bezig` otherwise.
   const downgraded = checked.plan.status === 'klaar' && Object.keys(checked.errors).length > 0
-  const outcome = await saveReport(
-    db,
-    userId,
-    id,
-    downgraded ? { ...checked.plan, status: 'bezig' } : checked.plan,
-    new Date(),
-    basis,
-  )
+  const plan = downgraded ? { ...checked.plan, status: 'bezig' as const } : checked.plan
+  const outcome = await forgettingPlayerPages(() => saveReport(db, userId, id, plan, new Date(), basis))
 
   if (outcome.status === 'missing' || outcome.status === 'not-played') {
     redirect(`${matchesPath}?fout=weg`)
@@ -259,7 +254,9 @@ export async function submitFinish(
     }
   }
 
-  const outcome = await finishMatch(getDatabase().db, userId, id, { goalsAgainst, goalsFor })
+  const outcome = await forgettingPlayerPages(() =>
+    finishMatch(getDatabase().db, userId, id, { goalsAgainst, goalsFor }),
+  )
 
   redirect(
     outcome === 'missing'

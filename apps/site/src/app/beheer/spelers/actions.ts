@@ -24,6 +24,7 @@ import {
 import { requireRole } from '#src/beheer/require-role'
 import { markSquadComplete, unmarkSquadComplete } from '#src/beheer/squad-mark'
 import { getDatabase } from '#src/database'
+import { forgettingPlayerPages } from '#src/player-cache'
 
 import { listPath, mergePath, playerPath, playersPath } from './paths'
 
@@ -70,7 +71,7 @@ export async function submitAddPlayer(
   let outcome: Awaited<ReturnType<typeof addPlayer>>
 
   try {
-    outcome = await addPlayer(db, userId, season, checked.entry)
+    outcome = await forgettingPlayerPages(() => addPlayer(db, userId, season, checked.entry))
   } catch (error) {
     console.error(adminFailure('add a player', error))
 
@@ -144,7 +145,7 @@ export async function submitMergePersons(
   let outcome: Awaited<ReturnType<typeof mergePersons>>
 
   try {
-    outcome = await mergePersons(db, userId, { keptId: kept, otherId: other })
+    outcome = await forgettingPlayerPages(() => mergePersons(db, userId, { keptId: kept, otherId: other }))
   } catch (error) {
     console.error(adminFailure(`merge person ${other} into person ${kept}`, error))
 
@@ -197,7 +198,7 @@ export async function submitPlayer(
   let outcome: Awaited<ReturnType<typeof editPlayer>>
 
   try {
-    outcome = await editPlayer(getDatabase().db, userId, id, checked.entry)
+    outcome = await forgettingPlayerPages(() => editPlayer(getDatabase().db, userId, id, checked.entry))
   } catch (error) {
     console.error(adminFailure(`change player ${id}`, error))
 
@@ -237,7 +238,7 @@ export async function submitRemovePlayer(playerId: number): Promise<void> {
     redirect(`${playersPath}?fout=weg`)
   }
 
-  const outcome = await removePlayer(db, userId, id)
+  const outcome = await forgettingPlayerPages(() => removePlayer(db, userId, id))
 
   redirect(
     outcome === 'missing'

@@ -11,6 +11,7 @@ import { parseItemId, parseReason } from '#src/beheer/items'
 import { fieldDifferencesPath, statDifferencesPath } from '#src/beheer/quality'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
+import { forgettingPlayerPages } from '#src/player-cache'
 import { seasonFromSlug } from '#src/seasons'
 
 /**
@@ -54,12 +55,14 @@ export async function submitFieldDifference(
     }
   }
 
-  const outcome = await getDatabase().db.transaction((transaction) =>
-    decidePlayerFieldDifference(
-      transaction,
-      id,
-      { kind: decision === 'overnemen' ? 'take-over' : 'keep', reason: reason.reason, userId },
-      new Date(),
+  const outcome = await forgettingPlayerPages(() =>
+    getDatabase().db.transaction((transaction) =>
+      decidePlayerFieldDifference(
+        transaction,
+        id,
+        { kind: decision === 'overnemen' ? 'take-over' : 'keep', reason: reason.reason, userId },
+        new Date(),
+      ),
     ),
   )
 
@@ -111,12 +114,14 @@ export async function submitStatDifference(
     }
   }
 
-  const outcome = await getDatabase().db.transaction((transaction) =>
-    decidePlayerStatDifference(
-      transaction,
-      id,
-      { kind: decision === 'overnemen' ? 'take-over' : 'keep', reason: reason.reason, userId },
-      new Date(),
+  const outcome = await forgettingPlayerPages(() =>
+    getDatabase().db.transaction((transaction) =>
+      decidePlayerStatDifference(
+        transaction,
+        id,
+        { kind: decision === 'overnemen' ? 'take-over' : 'keep', reason: reason.reason, userId },
+        new Date(),
+      ),
     ),
   )
 

@@ -20,6 +20,7 @@ import { cache } from 'react'
 
 import { type CompetitionChoice, countsFor, optionsOf } from './competition'
 import { getDatabase } from './database'
+import { playerCache } from './player-cache'
 import { hasStatsApiReport } from './stats-api-credit'
 
 /** A goal he scored for us: the match, and the minute when we know it. */
@@ -651,6 +652,8 @@ function playedHowOf(onPitch: readonly SeasonAppearance[]): PlayedHow {
   return how
 }
 
+const keptSeasonFacts = playerCache((personId) => readPlayerSeasonFacts(Number(personId)))
+
 /**
  * The seasons of a person, the newest first (see `playerSeasonsOf`). `cache` lets the blocks of
  * one page share a single reading per request. It throws when the database fails, and the
@@ -661,9 +664,9 @@ export const loadPlayerSeasons = cache(async (personId: number): Promise<PlayerS
 })
 
 /**
- * What was read for a person, once per request: the seasons and the side column of his page
- * (#1086) are worked out from the same reading.
+ * What was read for a person, kept in memory for a while (`player-cache.ts`): the seasons and
+ * the side column of his page (#1086) are worked out from the same reading.
  */
 export const loadPlayerSeasonFacts = cache((personId: number): Promise<PlayerSeasonFacts> => {
-  return readPlayerSeasonFacts(personId)
+  return keptSeasonFacts(String(personId))
 })

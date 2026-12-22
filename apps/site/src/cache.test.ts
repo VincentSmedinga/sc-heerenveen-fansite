@@ -118,3 +118,102 @@ describe('cacheForKey', () => {
     expect(load).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('cacheForKey with a limit', () => {
+  const loader = () => vi.fn((key: string) => Promise.resolve(`speler ${key}`))
+
+  it('keeps no more than the limit, and lets the one asked for longest ago go first', async () => {
+    const load = loader()
+    const get = cacheForKey(hour, load, { max: 2 })
+
+    await get('1')
+    await get('2')
+    await get('1')
+    await get('3')
+    load.mockClear()
+    await get('1')
+    await get('3')
+
+    expect(load).not.toHaveBeenCalled()
+
+    await get('2')
+
+    expect(load.mock.calls.map(([key]) => key)).toEqual(['2'])
+  })
+
+  it('lets an expired entry go before one that is still good', async () => {
+    const load = loader()
+    const get = cacheForKey(hour, load, { max: 2 })
+
+    await get('1')
+    vi.advanceTimersByTime(hour / 2)
+    await get('2')
+    // Asked for again, so `2` is now the one asked for longest ago, but `1` has expired.
+    await get('1')
+    vi.advanceTimersByTime(hour / 2)
+    await get('3')
+    load.mockClear()
+    await get('2')
+
+    expect(load).not.toHaveBeenCalled()
+  })
+
+  it('does not go over the limit while loads are still running', async () => {
+    const load = loader()
+    const get = cacheForKey(hour, load, { max: 2 })
+    const all = ['1', '2', '3'].map(get)
+
+    await Promise.all(all)
+    load.mockClear()
+    await Promise.all(['2', '3'].map(get))
+
+    expect(load).not.toHaveBeenCalled()
+
+    await get('1')
+
+    expect(load).toHaveBeenCalledTimes(1)
+  })
+
+  it('gives a place only to a result that `keep` accepts, and still shares a running load', async () => {
+    const load = loader()
+    const get = cacheForKey(hour, load, { keep: (result) => !result.endsWith('niemand'), max: 1 })
+
+    await get('1')
+    await Promise.all([get('niemand'), get('niemand')])
+
+    expect(load).toHaveBeenCalledTimes(2)
+
+    await get('1')
+
+    expect(load).toHaveBeenCalledTimes(2)
+
+    await get('niemand')
+
+    expect(load).toHaveBeenCalledTimes(3)
+  })
+
+  it('keeps at most the limit when several loads with `keep` finish together', async () => {
+    const load = loader()
+    const get = cacheForKey(hour, load, { keep: () => true, max: 2 })
+
+    await Promise.all(['1', '2', '3'].map(get))
+    load.mockClear()
+    await Promise.all(['2', '3'].map(get))
+
+    expect(load).not.toHaveBeenCalled()
+  })
+
+  it('forgets everything when cleared, also a load that is still running', async () => {
+    for (const keep of [undefined, () => true]) {
+      const load = loader()
+      const get = cacheForKey(hour, load, keep === undefined ? { max: 2 } : { keep, max: 2 })
+      const running = get('1')
+
+      get.clear()
+      await running
+      await get('1')
+
+      expect(load).toHaveBeenCalledTimes(2)
+    }
+  })
+})

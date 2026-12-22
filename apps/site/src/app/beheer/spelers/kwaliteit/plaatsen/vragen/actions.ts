@@ -7,6 +7,7 @@ import { parseItemId } from '#src/beheer/items'
 import { requireRole } from '#src/beheer/require-role'
 import { answerSide, isSide, parseSkipped, sideQuizAddress } from '#src/beheer/side-quiz'
 import { getDatabase } from '#src/database'
+import { forgettingPlayerPages } from '#src/player-cache'
 
 /**
  * The answer to a question of the quiz (issue 1194): Links, Midden or Rechts gives the person
@@ -30,7 +31,7 @@ export async function submitSide(person: number, over: string, formData: FormDat
 
   if (isSide(answer)) {
     try {
-      saved = await answerSide(db, userId, personId, answer)
+      saved = await forgettingPlayerPages(() => answerSide(db, userId, personId, answer))
     } catch (error) {
       console.error(adminFailure(`set the side of person ${personId}`, error))
     }
