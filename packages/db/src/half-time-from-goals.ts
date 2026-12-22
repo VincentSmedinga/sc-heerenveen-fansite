@@ -89,7 +89,7 @@ export async function updateHalfTimeFromGoals(
         continue
       }
 
-      await db
+      const [written] = await db
         .update(matches)
         .set(
           score === null
@@ -105,6 +105,10 @@ export async function updateHalfTimeFromGoals(
           ),
         )
 
+      // Nothing changed when the editors saved a score between the read and the write.
+      if (written.affectedRows === 0) {
+        continue
+      }
       if (score === null) {
         result.cleared += 1
       } else if (stored === null) {
