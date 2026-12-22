@@ -144,6 +144,24 @@ describe('linking the goals against us to a person', () => {
     expect((await goalRows()).map((row) => row.personId)).toEqual([id, null])
   })
 
+  it('takes away a link to a person who lost the name, also when the other is too old (#2396)', async () => {
+    const id = await person('Piet Pietersen')
+
+    await load([lost('nec.thuis', ['Piet Pietersen', 'Klaas Klaassen'])])
+    await importOldSiteOpponentGoals(database.db, none)
+    await database.db.update(persons).set({ name: 'Piet Anders' }).where(eq(persons.id, id))
+
+    const namesake = await person('Piet Pietersen', 'Piet Pietersen (1950)')
+
+    await database.db
+      .update(persons)
+      .set({ birthDate: '1950-01-01', birthDatePrecision: 'day' })
+      .where(eq(persons.id, namesake))
+
+    expect(await importOldSiteOpponentGoals(database.db, none)).toMatchObject({ changed: 1, created: 0, skipped: 1 })
+    expect((await goalRows()).map((row) => row.personId)).toEqual([null, null])
+  })
+
   it('changes nothing on a second run', async () => {
     await person('Piet Pietersen')
     await load([lost('nec.thuis', ['Piet Pietersen', 'Klaas Klaassen'])])
@@ -193,6 +211,41 @@ describe('linking the goals against us to a person', () => {
 
     expect((await goalRows()).map((row) => row.personId)).toEqual([null, null])
     expect(report.lines.join('\n')).toContain('1 names fit more than one person')
+  })
+
+  it('keeps a link when a second person gets the name, and lays none anew (#2395)', async () => {
+    const id = await person('Piet Pietersen')
+
+    await load([lost('nec.thuis', ['Piet Pietersen', 'Klaas Klaassen'])])
+    await importOldSiteOpponentGoals(database.db, none)
+    await person('Piet Pietersen', 'Piet Pietersen (voetballer, 1970)')
+
+    const [stored] = await goalRows()
+
+    // A goal of that name that had no person yet.
+    await database.db
+      .insert(matchGoals)
+      .values({ matchId: stored!.matchId, minute: 80, ours: false, sourceName: 'Piet Pietersen' })
+
+    const report = await importOldSiteOpponentGoals(database.db, none)
+
+    expect((await goalRows()).map((row) => row.personId)).toEqual([id, null, null])
+    expect(report).toMatchObject({ changed: 0, created: 0, unchanged: 3 })
+    expect(report.lines).toContain('1 names fit more than one person and stay a name: Piet Pietersen')
+  })
+
+  it('takes a link away when the person no longer has the name (#2395)', async () => {
+    const id = await person('Piet Pietersen')
+
+    await load([lost('nec.thuis', ['Piet Pietersen', 'Klaas Klaassen'])])
+    await importOldSiteOpponentGoals(database.db, none)
+    await database.db.update(persons).set({ name: 'Piet de Vries' }).where(eq(persons.id, id))
+    await person('Piet Pietersen', 'Piet Pietersen (voetballer, 1970)')
+    await person('Piet Pietersen', 'Piet Pietersen (voetballer, 1980)')
+
+    await importOldSiteOpponentGoals(database.db, none)
+
+    expect((await goalRows()).map((row) => row.personId)).toEqual([null, null])
   })
 
   it('does not link a namesake of the list, and takes a link that was laid away', async () => {

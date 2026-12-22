@@ -4106,6 +4106,8 @@
   Een doelpunt in een wedstrijd waarvan de redactie de doelpunten invulde of het verslag bewaarde, blijft zoals het is, net als bij de andere stappen.
 - **Alternatieven:** ook `wikipedia_page` invullen zoals vanaf 2007/08 (kan later, als de lijst met naamgenoten is nagekeken); alleen koppelen bij een unieke naam in beide richtingen (koppelt vrijwel niets).
 - **Later:** zie _De importer past een datum in dezelfde ronde aan, houdt één speler per persoon en laat gekoppelde doelpunten staan_ (24 november 2026): een doelpunt met een `wikipedia_page` blijft ongemoeid, ook als de naam niet precies klopt.
+- **Later:** zie _Een koppeling die er is, blijft staan_ (22 december 2026): een doelpunt dat al een persoon met die naam heeft, houdt hem als een tweede persoon zo heet.
+- **Later:** zie _De import koppelt op naam alleen van 15 tot en met 40 jaar_ (22 december 2026): de stap legt geen nieuwe koppeling als die leeftijd op de wedstrijddag niet kan.
 
 ## De doelpunten van een wedstrijd met een verslag zijn van het verslag
 
@@ -6142,6 +6144,19 @@
 - **Datum:** 22 december 2026
 - **Besluit:** de import haalt zo'n koppeling niet weg, ook niet de stap `doelpunten tegen ons` van de oude fansite.
   Beheer toont ze op `/beheer/spelers/kwaliteit/leeftijd`, en de redacteur beslist.
+  Een koppeling van een persoon die niet meer zo heet, verdwijnt wel, ook als de ene persoon die nu zo heet te jong of te oud is.
   Een koppeling die de redactie koos, staat niet in de lijst.
 - **Waarom:** ook de geboortedatum kan fout zijn.
 - **Alternatieven:** bij de import loshalen.
+
+## Een koppeling die er is, blijft staan
+
+- **Datum:** 22 december 2026
+- **Besluit:** een koppeling van een speler van de tegenstander blijft staan als een tweede persoon dezelfde naam krijgt (#2395).
+  `storeReport` geeft een opnieuw geschreven regel de persoon die de speler met die naam aan die kant in die wedstrijd had.
+  Bij twee spelers met één naam gaan eerst die met hetzelfde rugnummer samen, en de rest in de volgorde van het verslag.
+  De stap `doelpunten tegen ons` houdt de persoon van een doelpunt zolang die persoon zo heet.
+  Een keuze van de redactie gaat voor, en de uitzonderingslijsten halen een koppeling wel weg.
+- **Waarom:** de koppeling was juist toen ze werd gelegd, en een naamgenoot later verandert dat niet.
+- **Nadeel:** een koppeling die al fout was, herstelt een naamgenoot niet meer vanzelf; de redactie kiest dan zelf.
+- **Alternatieven:** bij een naamgenoot alle koppelingen opnieuw beoordelen; bij het aanmaken van een persoon de oude koppelingen als keuze van de redactie vastleggen.

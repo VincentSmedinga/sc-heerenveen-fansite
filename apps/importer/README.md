@@ -1621,8 +1621,13 @@ De selectie en een doelpunt (regels 1 en 2), de Wikipedia-pagina van een doelpun
 Het logboek telt wie om zijn leeftijd open bleef, met `left without (their age cannot be)`.
 De zoekactie op Wikipedia zoekt zo'n naam niet.
 Bestaande koppelingen haalt de import niet weg: die staan in het beheer op `/beheer/spelers/kwaliteit/leeftijd`.
+
+Slaat de import een veranderd verslag opnieuw op, dan maakt `storeReport` (`src/store-match-report.ts`) de regels van de opstelling nieuw (#2395).
+Een speler die er al stond, houdt zijn persoon, op kant en naam (`nameKey`), ook als intussen een tweede persoon zo heet.
+Bij twee spelers met één naam gaan eerst die met hetzelfde rugnummer samen, en de rest in de volgorde van het verslag.
+Alleen een paar op `opponentPersonExceptions` houdt hem niet, en een keuze van de redactie gaat voor.
 Een foute koppeling of een naamgenoot herstelt de redactie met een keuze in het beheer (zie hierboven).
-Daarnaast houdt `opponentPersonExceptions` in `packages/db/src/persons.ts` (naam en club) nieuwe koppelingen van een naam tegen; een bestaande koppeling haalt die lijst niet weg.
+Daarnaast houdt `opponentPersonExceptions` in `packages/db/src/persons.ts` (naam en club) nieuwe koppelingen van een naam tegen; een bestaande koppeling haalt die lijst niet weg, tot de import het verslag van die wedstrijd opnieuw opslaat (#2395).
 De stap staat in `src/link-opponent-persons.ts`, en het logboek zegt hoeveel regels via een doelpunt, via de naam, via dezelfde naam bij de club, via een naam zonder tussennaam, via het begin van een naam, via één letter verschil, niet (de naam past bij niemand) en niet (de naam past bij meer dan één persoon) een persoon kregen: `Opponents' players: N got a person through a goal, M through the name, …`.
 Elke koppeling via dezelfde naam bij de club, een naam zonder tussennaam, het begin van een naam of één letter verschil krijgt een eigen regel, met de naam in de opstelling, de naam van de persoon en de club, zodat een verkeerde koppeling te vinden is: `Opponents' players: 'Jan Pieter Jansen' of N.E.C. got the person 'Jan Jansen' through a name without a middle name.`
 `pnpm run import:match-reports` schrijft die regels ook.
@@ -3081,7 +3086,9 @@ De stap zet alleen `person_id`.
 `wikipedia_page` en `player_id` blijven leeg, dus de wedstrijdpagina toont de naam nog zonder link.
 
 - De regel is een exact gelijke volledige naam, en precies één persoon van ons met die naam (`persons.name`).
-  Een naam die twee personen hebben, blijft een naam, en de stap telt hem apart.
+  Een naam die twee personen hebben, koppelt de stap niet, en hij telt hem apart als een doelpunt van die naam geen persoon heeft.
+  Een doelpunt dat al een van die twee personen heeft, houdt hem (#2395).
+  Heeft de persoon van een doelpunt de naam niet meer, dan haalt de stap de koppeling weg.
   Een naam uit `personsWhoDiffer` wordt nooit gekoppeld.
   Een achternaam alleen wordt ook nooit gekoppeld.
 - De stap legt geen nieuwe koppeling als de persoon op de wedstrijddag jonger dan 15 of 41 of ouder is (#2396), en telt die doelpunten in het logboek.

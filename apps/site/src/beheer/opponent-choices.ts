@@ -53,6 +53,8 @@ export type OpponentPlayerView = {
 }
 
 export type OpponentScorerView = OpponentPlayerView & {
+  /** Every goal of this scorer: an address with any of them opens the chooser (#2396). */
+  goalIds: number[]
   goals: { minute: null | number; ownGoal: boolean; stoppageMinutes: null | number }[]
 }
 
@@ -377,6 +379,7 @@ async function readScorers(
 
     return {
       chosen: choice !== undefined,
+      goalIds: group.map(({ id }) => id),
       goals: group.map(({ minute, ownGoal, stoppageMinutes }) => ({ minute, ownGoal, stoppageMinutes })),
       id: first.id,
       name: first.name,

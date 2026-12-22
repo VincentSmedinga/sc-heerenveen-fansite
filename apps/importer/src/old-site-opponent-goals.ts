@@ -78,10 +78,11 @@ export function decideName(
 
 /**
  * Links the goals of the opponents in the old seasons to the person with that name, and takes
- * a link away that no longer holds (a namesake was added to the list, a second person got the
- * name). It makes no new link to a person whose age cannot be on the day of the match
- * (#2396), and takes no link away for that. A goal of a
- * match the editors filled in or reported is skipped. A second run changes nothing.
+ * a link away that no longer holds (a namesake was added to the list, the person lost the
+ * name). A second person with the name takes no link away: the goal keeps its person, and no
+ * new goal of that name gets one (#2395). It makes no new link to a person whose age cannot
+ * be on the day of the match, and takes no link away for that (#2396). A goal of a match the
+ * editors filled in or reported is skipped. A second run changes nothing.
  */
 export async function importOldSiteOpponentGoals(
   db: OldSiteDatabase,
@@ -103,13 +104,23 @@ export async function importOldSiteOpponentGoals(
   const decisions = new Map<string, NameDecision>()
   const toLink = new Map<number, number[]>()
   const toClear: number[] = []
+  // The names that fit more than one person and have a goal without one.
+  const open = new Set<string>()
 
   for (const goal of goals) {
     const decision = decisions.get(goal.name) ?? decideName(goal.name, byName, exclusions)
 
     decisions.set(goal.name, decision)
 
-    const wanted = decision.kind === 'linked' ? decision.personId : null
+    let wanted = decision.kind === 'linked' ? decision.personId : null
+
+    if (decision.kind === 'ambiguous') {
+      if (goal.personId !== null && decision.personIds.includes(goal.personId)) {
+        wanted = goal.personId
+      } else {
+        open.add(goal.name)
+      }
+    }
 
     if (goal.personId === wanted) {
       report.unchanged += 1
@@ -117,6 +128,11 @@ export async function importOldSiteOpponentGoals(
       toClear.push(goal.id)
     } else if (impossibleAge(born.get(wanted)!, goal.matchDate) !== undefined) {
       tooOldOrYoung += 1
+
+      // The goal’s person has lost the name, so that link goes, whatever the other’s age.
+      if (goal.personId !== null) {
+        toClear.push(goal.id)
+      }
     } else {
       toLink.set(wanted, [...(toLink.get(wanted) ?? []), goal.id])
     }
@@ -140,7 +156,7 @@ export async function importOldSiteOpponentGoals(
   report.changed += toClear.length
 
   const linked = [...decisions.values()].filter((one) => one.kind === 'linked').length
-  const ambiguous = [...decisions.entries()].filter(([, one]) => one.kind === 'ambiguous').map(([name]) => name)
+  const ambiguous = [...open]
 
   report.lines.push(
     `${report.created} goals against us linked to a person (${linked} names), ${toClear.length} links taken away, ${report.unchanged} unchanged`,
