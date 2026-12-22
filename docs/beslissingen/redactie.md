@@ -1414,6 +1414,8 @@
   Ze blijft buiten de cijfers met `DNT: 1`, dat de controle meestuurt (zie _We meten zelf, elke dag, met een vast budget voor wat kan en een melding voor tijd_ in `werkwijze.md`, 7 november 2026).
 - **Later:** zie _We tellen ook wat we niet meetellen, per reden_ (23 november 2026): een verzoek dat om deze redenen wegvalt, telt nu als een getal per dag en reden, en `directadmin` staat in `notVisitors`.
 - **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): er is niets meer om bots, Do Not Track en Global Privacy Control van uit te sluiten.
+- **Later:** sinds GoatCounter telt, gelden Do Not Track en Global Privacy Control weer: zie _De site telt met GoatCounter, via een eigen baken_ (22 december 2026).
+  De lijst `notVisitors` komt niet terug: alleen een browser die JavaScript draait, stuurt een weergave.
 
 ## De proxy telt, na het antwoord, alleen een aanvraag van een pagina
 
@@ -1461,6 +1463,8 @@
   `docs/acceptatieomgeving.md` zegt nu hoe je een telling naast het logboek van de host legt.
 - **Alternatieven:** het eerste adres in de header (een bezoeker kan het zelf zetten); een andere header zoals `X-Real-IP` (we weten niet of de host hem stuurt); alleen de browsertekst (alle bezoekers met dezelfde browser tellen als één).
 - **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de site leest het adres van de bezoeker niet meer.
+- **Later:** de regel geldt weer voor de route `/stats`: zie _De site telt met GoatCounter, via een eigen baken_ (22 december 2026).
+  Zonder openbaar adres stuurt de route nu niets door.
 
 ## Doelpuntenmakers staan in één regel op minuut, met groene en rode minuten
 
@@ -2927,6 +2931,7 @@
 - **Alternatieven:** elke klik toch laten tellen met een extra aanvraag vanuit de browser (een eigen route en een script voor de teller, wat het besluit _De proxy telt, na het antwoord, alleen een aanvraag van een pagina_ juist uitsloot).
 - **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): er is geen teller meer om een klik van uit te sluiten.
   De site heeft nog steeds geen `next/link`, nu omdat een link van Next.js pagina's voorlaadt die een bezoeker niet opent; de test staat in `src/no-next-link.test.ts`.
+- **Later:** met het baken is dat vanzelf zo, want het script stuurt alleen bij het laden van een pagina: zie _De site telt met GoatCounter, via een eigen baken_ (22 december 2026).
 
 ## Verloop van het seizoen heeft een tooltip bij de lijn en een tabel per speelronde in een uitklapper
 
@@ -3845,6 +3850,8 @@
 - **Waarom:** de eigenaar vond de cijfers niet betrouwbaar genoeg om op te sturen, en de teller kost per bezoek 1 tot 5 schrijfopdrachten op een host met een beperkt aantal verbindingen.
   Een bezoek dat de teller oversloeg of miste (bots, een verzoek zonder taal, een bezoeker die niet gevolgd wil worden, een volle pool) maakte de cijfers bovendien een schatting.
 - **Alternatieven:** de teller houden zoals hij was (kost verbindingen, en de cijfers blijven onbetrouwbaar); de teller in het geheugen laten bijhouden en in porties schrijven (uitgewerkt en laten vallen: het maakt de teller goedkoper, niet betrouwbaarder); de logbestanden van de host lezen (we hebben ze niet in handen, en ze bevatten adressen).
+- **Later:** de dienst is gekozen: zie _De site telt met GoatCounter, via een eigen baken_ (22 december 2026).
+  De site telt weer, maar bewaart zelf niets, en de privacypagina zegt wie wat krijgt.
 
 ## De bestaande cijfers van de teller worden weggegooid
 
@@ -3855,3 +3862,60 @@
 - **Waarom:** de tabellen bevatten tellers vanaf 26 oktober 2026 op acceptatie, van de redactie en van bots en bezoekers die we niet kunnen scheiden, en op productie staat nog niets.
   De dumps van de back-up houden ze standaard 14 dagen, als die op de host draait.
 - **Alternatieven:** de tabellen houden en alleen de code weghalen (de cijfers zijn niet betrouwbaar en het zout blijft in de database); de cijfers eerst verplicht exporteren (niemand gebruikt ze).
+
+## De site telt met GoatCounter, via een eigen baken
+
+- **Datum:** 22 december 2026
+- **Besluit:** de site telt bezoekers en paginaweergaven met GoatCounter (#2371).
+  De browser neemt alleen contact op met onze eigen site: `public/stats.js` stuurt per pagina één bericht naar `/stats`, en die route geeft het door aan GoatCounter, met het IP-adres en de browsertekst.
+  De cijfers zijn alleen voor de eigenaar.
+- **Waarom:** de eigenaar wil unieke bezoekers, het verloop en welke pagina's en onderdelen worden gebruikt, voor hoogstens 5 tot 10 euro per maand, met een privacybelofte die klopt.
+  GoatCounter is gratis voor niet-commercieel gebruik, bewaart alleen totalen, schrijft het IP-adres en de volledige browsertekst nergens op en zet niets in de browser.
+  Onze eigen route filtert en begrenst wat doorgaat.
+- **Hoe:**
+  - De route stuurt door zonder te wachten, zonder nieuwe poging, zonder wachtrij en zonder database.
+  - Grenzen in het geheugen: 60 weergaven per minuut per adres, 600 per minuut in totaal en 10 aanroepen tegelijk.
+    De documentatie van GoatCounter noemt 4 verzoeken per seconde, en voor tellen een hogere grens zonder getal.
+    Wat GoatCounter weigert, gaat verloren en staat hoogstens één keer per minuut in het logboek.
+  - De foutpagina en "niet gevonden" dragen het kenmerk `data-uncounted`, omdat het script niet in elke browser de status van het verzoek kan lezen.
+  - `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` staan er allebei of allebei niet. Zonder de twee laadt geen pagina het script.
+- **Alternatieven:** het script van GoatCounter zelf laden (breekt de CSP en de belofte dat de browser niets van een ander domein vraagt); GoatCounter vanuit de proxy voeden (de proxy ziet elke bot als een bezoeker); Plausible Cloud met een doorgegeven script (9 tot 19 dollar per maand); zelf een dienst draaien (past niet op de host); niets tellen.
+
+## De uitzondering op "geen verzoeken aan derden" geldt voor één aanroep van onze server
+
+- **Datum:** 22 december 2026
+- **Besluit:** onze server geeft een paginaweergave door aan GoatCounter.
+  Een script, lettertype, afbeelding of embed van een ander domein blijft verboden, en de browser van een bezoeker vraagt niets aan een ander domein.
+- **Waarom:** de belofte aan de browser blijft waar, en de privacypagina zegt wie wat krijgt.
+- **Alternatieven:** de regel laten staan en de bezoekstatistiek buiten de agents houden (dan kan geen agent het bouwen).
+
+## De site volgt Do Not Track en Global Privacy Control zelf
+
+- **Datum:** 22 december 2026
+- **Besluit:** staat een van de twee aan, dan sturen we niets door, in de browser en op de server, ook al doet GoatCounter dat niet.
+- **Waarom:** de oude teller deed dat ook, en de tekst op de privacypagina belooft het.
+- **Alternatieven:** ze negeren, zoals GoatCounter doet (https://www.arp242.net/dnt.html); dat laat de belofte van vroeger vallen.
+
+## GoatCounter krijgt het echte pad van elke pagina
+
+- **Datum:** 22 december 2026
+- **Besluit:** elke wedstrijd, elk artikel en elke club staat apart, met het pad zonder query.
+- **Waarom:** de oude teller voegde pagina's samen om het aantal rijen in onze database te begrenzen.
+  Dat is hier niet ons probleem, en de eigenaar filtert op beginstukken.
+- **Alternatieven:** de pagina's groeperen.
+
+## De openbare pagina's van Fans en de spelletjes tellen mee
+
+- **Datum:** 22 december 2026
+- **Besluit:** ze tellen mee, met alleen het pad.
+  Mijn account, de link in een herinnering, inloggen, aanmelden, de pagina voor een geblokkeerd account en het beheer tellen nooit.
+  De lijst staat in `apps/site/src/stats-paths.ts`, `public/stats.js` heeft een kopie en een test vergelijkt de twee.
+- **Waarom:** de eigenaar wil weten welke onderdelen worden gebruikt, en een pad zegt niets over wie het bezoekt.
+- **Alternatieven:** niets van Fans tellen.
+
+## GoatCounter bewaart de totalen zolang de site bestaat
+
+- **Datum:** 22 december 2026
+- **Besluit:** er komt geen bewaartijd, en "individuele paginaweergaven bewaren" blijft uit.
+- **Waarom:** totalen zeggen niets over een persoon, en een lange reeks toont het verloop.
+- **Alternatieven:** een bewaartijd instellen.

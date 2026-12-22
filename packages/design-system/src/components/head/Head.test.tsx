@@ -38,6 +38,17 @@ describe('Head', () => {
     expect(script?.hasAttribute('type')).toBe(false)
   })
 
+  it('puts the deferred script after the other one, with defer', () => {
+    const markup = renderToStaticMarkup(
+      <Root>
+        <Head deferredScript="/stats.js" script="/theme.js" />
+        <Body>Inhoud</Body>
+      </Root>,
+    )
+
+    expect(markup).toContain('<head><script src="/theme.js"></script><script defer="" src="/stats.js"></script></head>')
+  })
+
   it('takes no children: what else is in the head comes from the Metadata API', () => {
     const elements = [
       // @ts-expect-error The head holds a script at most; the rest is Next.js's.

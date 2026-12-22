@@ -31,6 +31,7 @@ export const rulesTests = [
   'src/player-cache-rules.test.ts',
   'src/public-pages.test.ts',
   'src/rules-tests.test.ts',
+  'src/stats-script.test.ts',
   'src/sw.test.ts',
   'src/table-column-order.test.ts',
   'src/theme.test.ts',

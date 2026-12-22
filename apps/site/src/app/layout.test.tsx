@@ -107,6 +107,26 @@ describe('RootLayout', () => {
     expect(html).toMatch(/<header class="hf-page-header"><a href="\/">/)
   })
 
+  it('loads the script that counts a page view only with the settings of GoatCounter', async () => {
+    const element = (
+      <RootLayout shortcuts={null} subnav={null}>
+        Inhoud
+      </RootLayout>
+    )
+
+    expect(await render(element)).not.toContain('stats.js')
+    vi.stubEnv('SITE_ENV', 'acceptance')
+    vi.stubEnv('GOATCOUNTER_URL', 'https://code.goatcounter.com')
+    vi.stubEnv('GOATCOUNTER_TOKEN', 'made-up-key')
+
+    const html = await render(element)
+
+    expect(html).toContain('<script defer="" src="/stats.js"></script>')
+    expect(html).not.toContain('made-up-key')
+    expect(html).not.toContain('goatcounter')
+    vi.unstubAllEnvs()
+  })
+
   it('has the item Fans between Spelers and Forum', async () => {
     const html = await render(
       <RootLayout shortcuts={null} subnav={null}>

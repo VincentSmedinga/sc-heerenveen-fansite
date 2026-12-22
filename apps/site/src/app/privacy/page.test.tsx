@@ -103,21 +103,17 @@ describe('the page Privacy', () => {
     expect(html).not.toContain('niks van je te weten')
   })
 
-  it('says that we do not count the visitors, and keeps nothing about a visit', () => {
-    const paragraph = html.match(/<p[^>]*>(We tellen niet.*?)<\/p>/)?.[1] ?? ''
+  it('has the approved text about the counting, word for word', () => {
+    const card = /<section class="hf-card" aria-labelledby="tellen">.*?<\/section>/s.exec(plain)?.[0] ?? ''
+    const paragraphs = [...card.matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(([, paragraph]) => paragraph)
 
-    expect(paragraph).toContain(
-      'We tellen niet hoeveel mensen de site bezoeken, en ook niet welke pagina’s ze bekijken.',
-    )
-    expect(paragraph).toContain(
-      'Van een bezoek zonder account bewaren we niets: geen teller, geen code en geen gegevens over je browser.',
-    )
-  })
-
-  it('says nothing of the tables, the salt or the kinds of browser of a counter that is gone', () => {
-    for (const word of ['zout', 'kenmerk', 'Do Not Track', 'Global Privacy Control', 'besturingssysteem', 'totalen']) {
-      expect(html, word).not.toContain(word)
-    }
+    expect(paragraphs).toEqual([
+      'We tellen hoeveel bezoekers de site heeft en welke pagina’s ze bekijken. Dat doen we met GoatCounter, een dienst uit Ierland met servers in Finland en Duitsland.',
+      'Je browser vraagt dat alleen aan onze eigen site. Wij geven het door aan GoatCounter: de pagina, waar je vandaan kwam, de breedte van je scherm, je IP-adres en de naam van je browser.',
+      'GoatCounter gebruikt je IP-adres en je browser om te zien dat je vandaag al geweest bent, en onthoudt dat hoogstens acht uur, alleen in het geheugen. Het IP-adres en de volledige naam van je browser schrijft GoatCounter nergens op. Het bewaart alleen totalen, zoals hoeveel bezoekers Firefox gebruikten. Wij schrijven ze ook nergens op.',
+      'De totalen zijn alleen voor de eigenaar. GoatCounter zet niets op je apparaat. Wij ook niet.',
+      'Wil je niet geteld worden? Zet in je browser Do Not Track of Global Privacy Control aan. Dan sturen we niets door. Op de pagina’s van je account en op het beheer tellen we nooit.',
+    ])
   })
 
   it('says that the hosting keeps logs with IP addresses and browser names, that the editors can see them and what we use them for', () => {
@@ -171,25 +167,25 @@ describe('the page Privacy', () => {
     expect(paragraph).toContain('Die invoer gaat nergens heen.')
   })
 
-  it('says in paragraphs, not a list, what the counting (nothing), the logs, the theme, the cookie of the admin, email, other sites, questions and complaints are about', () => {
+  it('says in paragraphs, not a list, what the counting, the logs, the theme, the cookie of the admin, email, other sites, questions and complaints are about', () => {
     const paragraphs = [...withoutIcons(plain).matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(([, paragraph]) => paragraph)
 
     expect(html).not.toMatch(/<(ul|ol|li)[ >]/)
-    expect(paragraphs).toHaveLength(19)
-    expect(paragraphs[1]).toContain('We tellen niet')
-    expect(paragraphs[2]).toContain('Met een account bewaren we')
-    expect(paragraphs[4]).toContain('Schrijf je een verhaal voor Fan ’e tribune')
-    expect(paragraphs[11]).toContain('herinnering voor de Foarsizzing')
-    expect(paragraphs[12]).toContain('dan komt het in de mailbox van de redactie')
-    expect(paragraphs[12]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
-    expect(paragraphs[12]).toContain('Het formulier slaat niets op de site zelf op.')
-    expect(paragraphs[13]).toContain('logbestanden bij, met onder meer je IP-adres')
-    expect(paragraphs[14]).toContain('Kies je met de knop bovenaan een licht of donker thema')
-    expect(paragraphs[15]).toContain('Een redacteur die inlogt')
-    expect(paragraphs[16]).toContain('Een fan die inlogt')
-    expect(paragraphs[17]).toContain('Klik je door naar een medium of naar ons forum, dan verlaat je deze site.')
-    expect(paragraphs[18]).toContain('Vragen over je gegevens stel je aan de redactie')
-    expect(paragraphs[18]).toContain('Autoriteit Persoonsgegevens')
+    expect(paragraphs).toHaveLength(23)
+    expect(paragraphs[1]).toContain('We tellen hoeveel bezoekers')
+    expect(paragraphs[6]).toContain('Met een account bewaren we')
+    expect(paragraphs[8]).toContain('Schrijf je een verhaal voor Fan ’e tribune')
+    expect(paragraphs[15]).toContain('herinnering voor de Foarsizzing')
+    expect(paragraphs[16]).toContain('dan komt het in de mailbox van de redactie')
+    expect(paragraphs[16]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
+    expect(paragraphs[16]).toContain('Het formulier slaat niets op de site zelf op.')
+    expect(paragraphs[17]).toContain('logbestanden bij, met onder meer je IP-adres')
+    expect(paragraphs[18]).toContain('Kies je met de knop bovenaan een licht of donker thema')
+    expect(paragraphs[19]).toContain('Een redacteur die inlogt')
+    expect(paragraphs[20]).toContain('Een fan die inlogt')
+    expect(paragraphs[21]).toContain('Klik je door naar een medium of naar ons forum, dan verlaat je deze site.')
+    expect(paragraphs[22]).toContain('Vragen over je gegevens stel je aan de redactie')
+    expect(paragraphs[22]).toContain('Autoriteit Persoonsgegevens')
   })
 
   it('no longer says that we have no data of the visitor', () => {

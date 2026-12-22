@@ -2093,6 +2093,18 @@ Elk antwoord heeft daarom ook `X-Frame-Options: DENY`, voor browsers die `frame-
 De site toont zelf geen frames en opent geen vensters met een opener, dus niets breekt.
 `src/proxy.test.ts` en de rooktest controleren de drie op een pagina, een bestand onder `/_next`, de 404 en een pagina van het beheer.
 
+## Bezoekers tellen met GoatCounter
+
+Zijn `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` gezet, dan laadt elke pagina `public/stats.js`.
+Het script stuurt bij het laden één bericht naar `POST /stats` (`src/app/stats/route.ts`), met het pad, de titel, de vorige pagina en de breedte van het scherm.
+`src/stats.ts` controleert dat bericht, begrenst het en geeft het door aan GoatCounter.
+Zonder de twee instellingen staat het script niet in de pagina en doet de route niets, dus lokaal en in CI gaat er niets de deur uit.
+
+- Niet geteld: het beheer, de persoonlijke pagina's van Fans (`src/stats-paths.ts`), de foutpagina, "niet gevonden" en een bezoeker met Do Not Track of Global Privacy Control.
+- De tests draaien tegen een nep-GoatCounter: `src/stats.test.ts` voor de route en `e2e/stats.spec.ts` in de browser.
+  Die laatste start een eigen kopie van de site met `SITE_ENV=local`, omdat alleen daar een adres met `http` mag.
+- Hoe je het op de host aanzet, staat in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md) (_Bezoekers tellen_).
+
 ## Zoekmachines
 
 De omgevingsvariabele `SITE_ENV` bepaalt of zoekmachines de site mogen indexeren.

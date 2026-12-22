@@ -19,6 +19,9 @@ export const iconCache = 'public, max-age=86400'
  */
 export const themeScriptCache = 'public, max-age=3600'
 
+/** An hour, for the script that counts a page view (`stats.js`), so a change arrives soon. */
+export const statsScriptCache = 'public, max-age=3600'
+
 /**
  * An hour, for the error page `storing.html`. This rule counts only when the app serves it;
  * when the app doesn't answer, the web server shows its copy in the document root (see
@@ -44,6 +47,7 @@ export const publicFileCaches: readonly { cacheControl: string; path: string }[]
   { cacheControl: iconCache, path: '/icon.svg' },
   { cacheControl: errorPageCache, path: '/offline.html' },
   { cacheControl: iconCache, path: '/share-image.png' },
+  { cacheControl: statsScriptCache, path: '/stats.js' },
   { cacheControl: errorPageCache, path: '/storing.html' },
   { cacheControl: workerCache, path: '/sw.js' },
   { cacheControl: themeScriptCache, path: '/theme.js' },

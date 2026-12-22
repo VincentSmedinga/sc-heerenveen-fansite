@@ -23,7 +23,7 @@ AI agents write most of the code; the project owner directs.
 - The site will run on shared web hosting at mijn.host, so there is no preview per pull request.
 - [`docs/beslissingen/`](docs/beslissingen/) records what we decided and why, in a file for each section; `index.md` lists them.
   Read the file of the section that touches your issue, not the whole folder: `designsysteem.md` for `packages/design-system`, `hosting-en-data.md` for `packages/db`, `packages/shared` and `apps/design-system-mcp`, `site.md` for `apps/site`, `importer.md` for `apps/importer`, and `redactie.md` for what visitors read and see.
-- The editorial principles are in the Redactie chapter of Storybook: by default only the headline, the link and the source name; intros and photos only with permission; no requests to third parties; always credit the source.
+- The editorial principles are in the Redactie chapter of Storybook: by default only the headline, the link and the source name; intros and photos only with permission; no requests to third parties (one exception, see _Agents never_); always credit the source.
 
 Keep it light.
 The project must not cost more time than it gives.
@@ -454,7 +454,8 @@ Each point is an action, not a reminder.
 ## Agents never
 
 - put secrets in the repository: tokens, passwords, a real `.env` or personal data;
-- add requests to third parties: no fonts, scripts, images, embeds, analytics or CDNs from another domain;
+- add requests from a visitor's browser to another domain: no fonts, scripts, images, embeds, analytics or CDNs.
+  The one exception is the visit statistics: the browser calls only our own `/stats`, and our server passes the view on to GoatCounter (see _De uitzondering op "geen verzoeken aan derden" geldt voor één aanroep van onze server_ in `docs/beslissingen/redactie.md`);
 - take content from journalists beyond the source policy: the principles in the Redactie chapter, and per source the source register (#9);
 - merge a pull request: the owner does that, the Coordinator on the owner's standing approval (see _Roles_), or the Operator for Dependabot's minor and patch updates when the Coordinator asks (see _Dependabot updates_);
 - push the prototype, link to it or copy files from it: it stays local, so describe what you take from it in your own words;

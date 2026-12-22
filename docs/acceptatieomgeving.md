@@ -1057,10 +1057,37 @@ Zo weet je dat de site ook van buiten bereikbaar is, bijvoorbeeld via de DNS en 
 
 ## Bezoekers tellen
 
-De site telt geen bezoeken (zie _De site telt zelf geen bezoeken meer_ in [`beslissingen/redactie.md`](beslissingen/redactie.md)).
-De proxy zet alleen headers, er is geen pagina Bezoek in het beheer en de database heeft geen tabellen voor tellers.
-Wil je weten hoeveel bezoekers er komen, dan is er nu niets om in te kijken.
-Het beheerpaneel van de host heeft wel de logbestanden, met adressen erin: tel daar alleen, en kopieer geen adressen of browserteksten.
+De site telt met GoatCounter, via een eigen baken (zie _De site telt met GoatCounter, via een eigen baken_ in [`beslissingen/redactie.md`](beslissingen/redactie.md)).
+De browser stuurt per pagina één bericht naar `/stats`, en onze server geeft het door.
+Wij bewaren niets: er is geen tabel en geen pagina in het beheer.
+
+**De instellingen** staan in de Node.js-app van DirectAdmin, bij de andere variabelen van de site, niet in `~/fansite-acceptatie.env`.
+
+| Variabele           | Waarde                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `GOATCOUNTER_URL`   | Het adres van de GoatCounter van de site, `https://<code>.goatcounter.com`, zonder pad |
+| `GOATCOUNTER_TOKEN` | Een API-sleutel die alleen weergaven mag registreren                                   |
+
+- **Aanzetten:** de eigenaar zet beide in DirectAdmin en herstart de app.
+- **Uitzetten:** haal beide weg en herstart de app. Geen pagina laadt dan nog het script, en de route doet niets.
+- Staat er maar één, of klopt het adres niet, dan start de site niet en noemt het logboek de variabele.
+
+In GoatCounter staat het dashboard op privé, blijft "individuele paginaweergaven bewaren" uit en is er geen bewaartijd.
+
+**Kijken of het werkt:** open een pagina op acceptatie in een browser zonder Do Not Track of Global Privacy Control.
+Binnen een minuut staat het pad in het dashboard van GoatCounter.
+Staat het er niet, zoek in het logboek van de app naar `Could not count a page view`.
+Een `404` betekent bij GoatCounter een verkeerde sleutel.
+
+**Proef zonder sleutel**, om te zien of GoatCounter bereikbaar is vanaf je eigen computer:
+
+```bash
+curl -i -X POST https://<code>.goatcounter.com/api/v0/count -H 'Content-Type: application/json' -d '{"hits":[{"path":"/proef"}]}'
+```
+
+Er wordt niets geteld, en GoatCounter antwoordt met `404`.
+
+Het beheerpaneel van de host heeft ook de logbestanden, met adressen erin: tel daar alleen, en kopieer geen adressen of browserteksten.
 
 ## Wat de eerste deploy ons leerde
 

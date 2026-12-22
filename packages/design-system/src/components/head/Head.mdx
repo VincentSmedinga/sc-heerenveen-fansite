@@ -4,7 +4,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # Head
 
-De `head` van een pagina, voor één ding dat Next.js zelf niet kan: een script dat draait vóór de eerste weergave.
+De `head` van een pagina, voor de scripts van de site die Next.js er zelf niet in kan zetten.
+Dat is een script dat draait vóór de eerste weergave, of een dat wacht tot de pagina gelezen is.
 
 `Head` heeft geen voorbeeld in Storybook, want het maakt de `head` zelf, en die past niet in een pagina die er al een heeft.
 De tests van `Head` controleren het wel, in een eigen document.
@@ -31,6 +32,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 - **Het script:** `Head` zet het als gewoon script in de `head`, zonder `async` of `defer`, dus het wacht de eerste weergave op.
   Dat is de bedoeling: het script van het thema moet klaar zijn voordat de pagina getekend wordt, anders flitst de pagina in het verkeerde thema.
   Met `next/script` gebeurt dat te laat, want Next.js start dat script pas als de app laadt.
+- **Een script dat wacht:** met `deferredScript` komt er een tweede script met `defer`.
+  Het houdt de weergave niet op, zoals het script dat een bezoek telt.
 - **Het adres:** het script staat in `public/` van de site, op dezelfde oorsprong als de pagina.
   Een script van een ander domein is er niet (principe 3 van de Redactie).
 - **De rest van de `head`:** die komt van Next.js, uit de Metadata API.

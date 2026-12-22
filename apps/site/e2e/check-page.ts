@@ -20,8 +20,12 @@ export const textSpacing = `
  * is also measured for that with large text and with wider text spacing; the admin is not.
  * Returns one line per problem, with the rule and the element, or an empty list. It resizes the
  * window.
+ *
+ * `requested` is every address the page has asked for, from watchRequests. A beacon, such
+ * as the one that counts a page view, isn't among the resources the browser lists, so a
+ * check of a page that sends one passes it on.
  */
-export async function checkPage(page: Page) {
+export async function checkPage(page: Page, requested: readonly string[] = []) {
   const problems: string[] = []
 
   // After a form that redirects, the site changes pages without loading a new document. Next.js
@@ -95,13 +99,24 @@ export async function checkPage(page: Page) {
   page.off('requestfinished', closed)
   page.off('requestfailed', closed)
   const loaded = await page.evaluate(() => performance.getEntriesByType('resource').map((entry) => entry.name))
-  const foreign = new Set(loaded.map((url) => new URL(url).origin).filter((other) => other !== origin))
+  // Of the requests also a `data:` address, such as the image of a card, which is in the page
+  // itself and asks nothing.
+  const asked = [...loaded, ...requested.filter((url) => /^https?:/.test(url))]
+  const foreign = new Set(asked.map((url) => new URL(url).origin).filter((other) => other !== origin))
 
   for (const other of foreign) {
     problems.push(`no-third-party-requests (the page loads something from ${other}, another domain than ${origin})`)
   }
 
   return problems
+}
+
+/** Keeps every address the page asks for from here on, for checkPage. */
+export function watchRequests(page: Page) {
+  const requested: string[] = []
+  page.on('request', (request) => requested.push(request.url()))
+
+  return requested
 }
 
 /** How many pixels the page is wider than the window, once it has reacted to what changed. */

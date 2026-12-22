@@ -7,11 +7,56 @@ import * as z from 'zod'
 // The mail code is shared with the importer. The site reads the settings through here still.
 export { readMailEnv } from '@fansite/shared/mail-env'
 
+// The counting of page views with GoatCounter (#2371, see src/stats.ts). Both or neither:
+// without them the site counts nothing.
+const statsEnvShape = {
+  GOATCOUNTER_TOKEN: z.string().regex(/^\S+$/, 'must not contain spaces').optional(),
+  GOATCOUNTER_URL: z.string().optional(),
+}
+const statsVariables = Object.keys(statsEnvShape) as (keyof typeof statsEnvShape)[]
+
+/** `https`, and `http` only on your own computer, for the tests. No path, query or login. */
+function checkStats(
+  env: { GOATCOUNTER_TOKEN?: string | undefined; GOATCOUNTER_URL?: string | undefined; SITE_ENV: string },
+  context: z.RefinementCtx,
+) {
+  const { GOATCOUNTER_TOKEN: token, GOATCOUNTER_URL: address, SITE_ENV } = env
+
+  if (token === undefined && address === undefined) {
+    return
+  }
+
+  for (const name of statsVariables) {
+    if (env[name] === undefined) {
+      context.addIssue({ code: 'custom', message: 'is missing', path: [name] })
+    }
+  }
+
+  if (address === undefined) {
+    return
+  }
+
+  const url = URL.canParse(address) ? new URL(address) : undefined
+  const protocols = SITE_ENV === 'local' ? ['https:', 'http:'] : ['https:']
+
+  if (url === undefined || !protocols.includes(url.protocol) || url.href !== `${url.origin}/`) {
+    context.addIssue({
+      code: 'custom',
+      message: 'must be an https address without a path, such as https://code.goatcounter.com',
+      path: ['GOATCOUNTER_URL'],
+    })
+  }
+}
+
 const schema = databaseEnvSchema
   .extend(poolEnvSchema.shape)
   .extend(siteEnvSchema.shape)
   .extend(mailEnvSchema.shape)
+  .extend(statsEnvShape)
   .superRefine(requireSmtpOutsideLocal)
+  .superRefine(checkStats)
+
+const statsSchema = siteEnvSchema.extend(statsEnvShape).superRefine(checkStats)
 
 // Set by `pnpm review` (see scripts/review.js), and nowhere else. Optional, and not part of the
 // schema above: only the dev server reads it, and the site must start without it.
@@ -55,4 +100,18 @@ export function readEnv(source: Record<string, string | undefined> = process.env
  */
 export function reviewBranch(source: Record<string, string | undefined> = process.env) {
   return source['NODE_ENV'] === 'development' ? parseEnv(reviewEnvSchema, source).REVIEW_BRANCH : undefined
+}
+
+/**
+ * Where to send page views, or nothing when the site doesn't count them. Like isIndexable, it
+ * reads the environment when the server runs.
+ */
+export function statsSettings(source: Record<string, string | undefined> = process.env) {
+  if (statsVariables.every((name) => (source[name] ?? '') === '')) {
+    return undefined
+  }
+
+  const { GOATCOUNTER_TOKEN: token, GOATCOUNTER_URL: url } = parseEnv(statsSchema, source)
+
+  return token === undefined || url === undefined ? undefined : { token, url }
 }
