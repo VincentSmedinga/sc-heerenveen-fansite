@@ -35,6 +35,7 @@ import {
   matchQuotes,
   matchReports,
   matchShootoutKicks,
+  matchStatistics,
   matchSubstitutions,
   persons,
   players,
@@ -1328,6 +1329,7 @@ export async function seedMatches(db: Database, now: Date = new Date()): Promise
     await linkMadeUpGoals(transaction, season)
     await seedMadeUpReport(transaction, season, now)
     await seedMadeUpQuotes(transaction, season, now)
+    await seedMadeUpStatistics(transaction, season)
     await transaction.insert(standings).values(madeUpTable(now))
     await transaction.insert(leagueResults).values(madeUpLeagueResults(now))
 
@@ -1477,6 +1479,74 @@ async function seedMadeUpQuotes(db: Pick<Database, 'insert' | 'select' | 'update
 
   await db.update(matches).set({ forumThread: madeUpForumThread }).where(eq(matches.id, match.id))
   await db.insert(matchQuotes).values(madeUpQuotes.map((quote) => ({ ...quote, addedAt: now, matchId: match.id })))
+}
+
+/**
+ * The made-up statistics of two made-up matches with a report, for the card Cijfers (#2345):
+ * the first round of the Eredivisie has all the numbers of TheStatsAPI, and the cup match has
+ * them without xG and offsides, with a big chance of 0 for the opponent. A row of the old
+ * fansite is put in by the check of the report that is still being filled in (see
+ * `apps/site/e2e/incomplete-report.ts`). A match that already has a row, or isn't there, is
+ * left alone.
+ */
+async function seedMadeUpStatistics(db: Pick<Database, 'insert' | 'select'>, season: string) {
+  const statistics = [
+    {
+      match: madeUpReportMatch,
+      numbers: {
+        bigChancesAgainst: 1,
+        bigChancesFor: 4,
+        cornersAgainst: 3,
+        cornersFor: 8,
+        expectedGoalsAgainst: '0.60',
+        expectedGoalsFor: '1.83',
+        foulsAgainst: 11,
+        foulsFor: 9,
+        offsidesAgainst: 2,
+        offsidesFor: 1,
+        possessionAgainst: 38,
+        possessionFor: 62,
+        shotsAgainst: 7,
+        shotsFor: 15,
+        shotsOnTargetAgainst: 2,
+        shotsOnTargetFor: 6,
+      },
+    },
+    {
+      match: madeUpCupReportMatch,
+      numbers: {
+        bigChancesAgainst: 0,
+        bigChancesFor: 2,
+        cornersAgainst: 5,
+        cornersFor: 4,
+        foulsAgainst: 14,
+        foulsFor: 12,
+        possessionAgainst: 47,
+        possessionFor: 53,
+        shotsAgainst: 9,
+        shotsFor: 12,
+        shotsOnTargetAgainst: 3,
+        shotsOnTargetFor: 5,
+      },
+    },
+  ]
+
+  for (const { match: made, numbers } of statistics) {
+    const [match] = await db
+      .select({ id: matches.id })
+      .from(matches)
+      .where(and(eq(matches.season, season), eq(matches.competition, made.competition), eq(matches.round, made.round)))
+    const [existing] = match
+      ? await db
+          .select({ id: matchStatistics.matchId })
+          .from(matchStatistics)
+          .where(eq(matchStatistics.matchId, match.id))
+      : []
+
+    if (match !== undefined && existing === undefined) {
+      await db.insert(matchStatistics).values({ ...numbers, matchId: match.id, source: 'TheStatsAPI' })
+    }
+  }
 }
 
 /** The name that the made-up reports give as their source. */

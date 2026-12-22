@@ -7,15 +7,32 @@ import { classNames } from '../classNames'
 /**
  * The tones a part of the bar can have: the tones of a chart (a win, a draw and a loss), and
  * the four parts of how a player played his matches, from the most playing time to the least:
- * the whole match, substituted, came on, and sent off in the red of a red card.
+ * the whole match, substituted, came on, and sent off in the red of a red card. `ours` and
+ * `theirs` are the two clubs of a match: sc Heerenveen is always blue and the opponent always
+ * grey.
  */
-export const splitBarTones = ['positive', 'neutral', 'negative', 'whole', 'substituted', 'came-on', 'sent-off'] as const
+export const splitBarTones = [
+  'positive',
+  'neutral',
+  'negative',
+  'whole',
+  'substituted',
+  'came-on',
+  'sent-off',
+  'ours',
+  'theirs',
+] as const
 
 /** One part of the bar: how many it counts, and its colour. */
 export type SplitBarPart = {
   count: number
   /** The word for the part in the legend (`SplitBar.Legend`). The bar doesn't show it. */
   label?: string
+  /**
+   * What the part shows instead of its count, such as `62%` or `1,8`. The count still sets the
+   * length. It only has a use with `numbers`.
+   */
+  text?: string
   tone: SplitBarTone
 }
 
@@ -25,8 +42,14 @@ export type SplitBarProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & 
    * tone.
    */
   numbers?: boolean
-  /** The parts, in the order of the bar. A part of 0 is left out. */
+  /** The parts, in the order of the bar. A part of 0 is left out, unless `showEmpty` is set. */
   parts: readonly SplitBarPart[]
+  /**
+   * Keeps a part of 0 in the bar, as an empty part with a rim in the colour of its tone and its
+   * number in it. When every part is 0, the parts are equally long. Without it a part of 0 is
+   * left out. It only has a use with `numbers`.
+   */
+  showEmpty?: boolean
 }
 
 export type SplitBarTone = (typeof splitBarTones)[number]
@@ -38,31 +61,36 @@ const toneClass = (tone: SplitBarTone) =>
 /**
  * A bar in parts side by side, each as long as its count, in the colour of its tone. It is
  * decoration (`aria-hidden`): a colour is never the only sign, so the page says the numbers
- * in a sentence next to it. A part with nothing in it is left out.
+ * in a sentence next to it. A part with nothing in it is left out, unless `showEmpty` keeps it:
+ * a pair of two numbers would otherwise show only one of them.
  *
  * With `numbers`, each part shows its number in the full colour of its tone, and is at least as
  * wide as its number: the bar then doesn't always show the shares exactly, which is accepted.
  * split-bar.css gives the look.
  */
-export const SplitBar = ({ className, numbers = false, parts, ...props }: SplitBarProps) => (
-  <div
-    {...props}
-    aria-hidden="true"
-    className={classNames('hf-split-bar', numbers && 'hf-split-bar-numbers', className)}
-  >
-    {parts
-      .filter(({ count }) => count > 0)
-      .map(({ count, tone }) => (
+export const SplitBar = ({ className, numbers = false, parts, showEmpty = false, ...props }: SplitBarProps) => {
+  const shown = parts.filter(({ count }) => showEmpty || count > 0)
+  // Parts that are all empty are as long as each other.
+  const equal = showEmpty && shown.every(({ count }) => count === 0)
+
+  return (
+    <div
+      {...props}
+      aria-hidden="true"
+      className={classNames('hf-split-bar', numbers && 'hf-split-bar-numbers', className)}
+    >
+      {shown.map(({ count, text, tone }) => (
         <span
-          className={classNames('hf-split-bar-part', toneClass(tone))}
+          className={classNames('hf-split-bar-part', toneClass(tone), count === 0 && 'hf-split-bar-part-empty')}
           key={tone}
-          style={{ '--hf-split-bar-count': count } as CSSProperties}
+          style={{ '--hf-split-bar-count': equal ? 1 : count } as CSSProperties}
         >
-          {numbers ? formatNumber(count) : null}
+          {numbers ? (text ?? formatNumber(count)) : null}
         </span>
       ))}
-  </div>
-)
+    </div>
+  )
+}
 
 export type SplitBarLegendProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /** The parts of its bar, each with its `label`. A part of 0 is left out, as in the bar. */

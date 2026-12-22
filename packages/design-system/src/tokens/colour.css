@@ -347,6 +347,14 @@
     --hf-colour-text-on-part: light-dark(var(--hf-colour-white), var(--hf-colour-blue-950));
 
     /*
+     * The two clubs in the bars of a match (SplitBar, the tones `ours` and `theirs`): sc
+     * Heerenveen is always blue and the opponent always grey, at home and away. Each reaches 3:1
+     * on every surface, and --hf-colour-text-on-part reaches 4.5:1 on each, in light and dark.
+     */
+    --hf-colour-club-ours: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-400));
+    --hf-colour-club-theirs: light-dark(var(--hf-colour-grey-600), var(--hf-colour-grey-300));
+
+    /*
      * The rows of small bars with a place per match (MatchBars). The baseline under a match
      * he didn't play is a quiet tint (blue-100 in light, blue-700 in dark): it is decoration,
      * like a grid line. The line and the question mark of a match without a line-up
@@ -683,6 +691,8 @@
       --hf-colour-appearance-substituted: var(--hf-colour-blue-700);
       --hf-colour-appearance-came-on: var(--hf-colour-blue-500);
       --hf-colour-text-on-part: var(--hf-colour-white);
+      --hf-colour-club-ours: var(--hf-colour-blue-700);
+      --hf-colour-club-theirs: var(--hf-colour-grey-600);
       --hf-colour-chart-baseline: var(--hf-colour-blue-100);
       --hf-colour-chart-unknown: var(--hf-colour-grey-600);
       --hf-colour-icon-shirt: var(--hf-colour-blue-100);

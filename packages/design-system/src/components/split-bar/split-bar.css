@@ -44,6 +44,18 @@
   }
 
   /*
+   * The two clubs of a match: sc Heerenveen in blue, the opponent in grey. The tones are the
+   * same in every match, whoever plays at home.
+   */
+  .hf-split-bar-tone-ours {
+    --hf-chart-colour: var(--hf-colour-club-ours);
+  }
+
+  .hf-split-bar-tone-theirs {
+    --hf-chart-colour: var(--hf-colour-club-theirs);
+  }
+
+  /*
    * The number is the small text, bold and in tabular figures, centred in its part. The height
    * is its line and a little room above and below, which makes the bar thicker than the thick
    * bar. A flex item is never narrower than its content, so the padding gives the room on the
@@ -65,6 +77,17 @@
     line-height: var(--hf-meta-line-height);
     padding-block: calc(var(--hf-space-xs) / 2);
     padding-inline: var(--hf-space-xs);
+  }
+
+  /*
+   * A part of 0 that `showEmpty` keeps: no fill, a rim of 1 pixel in the colour of its tone and
+   * its number in the colour of the text, which reaches 4.5:1 on the card. The rim is what
+   * reaches 3:1 against the card. The part is as wide as its number and the room around it.
+   */
+  .hf-split-bar-numbers .hf-split-bar-part-empty {
+    background-color: transparent;
+    border: 1px solid var(--hf-chart-colour);
+    color: var(--hf-colour-text-default);
   }
 
   /*

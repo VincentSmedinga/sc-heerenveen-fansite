@@ -1,0 +1,75 @@
+/*
+ * The figures of a match: the two clubs above, then a row for each figure with its label centred
+ * above a bar of two parts (SplitBar). The table for a screen reader is hidden for the eyes
+ * (visually-hidden.css), in a box that clips it.
+ */
+
+@layer hf.components {
+  /* As wide as its room and never wider: a long name of a club breaks onto the next line. */
+  .hf-match-figures {
+    display: grid;
+    gap: var(--hf-space-s);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hf-match-figures-clubs {
+    display: grid;
+    gap: var(--hf-space-xs) var(--hf-space-s);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The name breaks as body.css says, and never with a hyphen (#1960). The away club is on the right. */
+  .hf-match-figures-club {
+    align-items: start;
+    display: flex;
+    font-weight: var(--hf-name-font-weight);
+    gap: var(--hf-space-xs);
+    hyphens: manual;
+    overflow-wrap: anywhere;
+  }
+
+  .hf-match-figures-club:last-child {
+    flex-direction: row-reverse;
+    text-align: end;
+  }
+
+  /* A small square in the colour of the club, level with the first line of the name. */
+  .hf-match-figures-swatch {
+    background-color: var(--hf-chart-colour);
+    block-size: 0.75rem;
+    border-radius: var(--hf-radius-bar);
+    flex: none;
+    inline-size: 0.75rem;
+    translate: 0 0.25rem;
+  }
+
+  .hf-match-figures-swatch-ours {
+    --hf-chart-colour: var(--hf-colour-club-ours);
+  }
+
+  .hf-match-figures-swatch-theirs {
+    --hf-chart-colour: var(--hf-colour-club-theirs);
+  }
+
+  .hf-match-figures-rows {
+    display: grid;
+    gap: var(--hf-space-s);
+  }
+
+  .hf-match-figures-row {
+    display: grid;
+    gap: var(--hf-space-xs);
+  }
+
+  .hf-match-figures-label {
+    font-size: var(--hf-meta-font-size);
+    line-height: var(--hf-meta-line-height);
+    text-align: center;
+  }
+
+  @media (forced-colors: active) {
+    .hf-match-figures-swatch {
+      background-color: CanvasText;
+    }
+  }
+}

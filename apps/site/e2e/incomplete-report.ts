@@ -1,5 +1,5 @@
 import { connect } from '@fansite/db/client'
-import { clubs, matchAppearances, matches, matchReports } from '@fansite/db/schema'
+import { clubs, matchAppearances, matches, matchReports, matchStatistics } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { and, asc, eq, isNull } from 'drizzle-orm'
 
@@ -10,7 +10,9 @@ import { databaseEnv, loopback } from './articles'
 // are klaar, and a report that is bezig changes what other pages show (a link to the page), so
 // the checks put one in before the first test and take it out after the last one. It sits at a
 // played match of the current season that has no report, with three players of ours and nothing
-// else: what the page shows when little is known.
+// else: what the page shows when little is known. It also gets a row of statistics from the old
+// fansite, with 0–0 for the offsides, which the card Cijfers leaves out (#2345): the card with
+// only corners and fouls.
 
 const source = 'Verzonnen wedstrijdformulier, nog niet af'
 
@@ -28,6 +30,16 @@ export async function addIncompleteReport() {
     if (row !== undefined) {
       matchId = row.id
       await db.insert(matchReports).values({ matchId, opponentComplete: false, source, status: 'bezig' })
+      await db.insert(matchStatistics).values({
+        cornersAgainst: 2,
+        cornersFor: 5,
+        foulsAgainst: 10,
+        foulsFor: 12,
+        matchId,
+        offsidesAgainst: 0,
+        offsidesFor: 0,
+        source: 'Oude fansite',
+      })
       await db.insert(matchAppearances).values(
         [
           { shirtNumber: 1, sourceName: 'Verzonnen Keeper' },
@@ -47,6 +59,7 @@ export async function addIncompleteReport() {
       if (matchId !== undefined) {
         // The players go with the report.
         await connection.db.delete(matchReports).where(eq(matchReports.matchId, matchId))
+        await connection.db.delete(matchStatistics).where(eq(matchStatistics.matchId, matchId))
       }
     } finally {
       await connection.close()

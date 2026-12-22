@@ -13,6 +13,41 @@ const results = (wins: number, draws: number, losses: number) =>
     { count: losses, tone: 'negative' },
   ] as const
 
+describe('SplitBar with showEmpty', () => {
+  const pair = (ours: number, theirs: number) =>
+    [
+      { count: ours, text: `${ours}%`, tone: 'ours' },
+      { count: theirs, tone: 'theirs' },
+    ] as const
+
+  it('keeps a part of 0 as an empty part with its number', () => {
+    const { container } = render(<SplitBar numbers parts={pair(3, 0)} showEmpty />)
+    const parts = [...container.querySelectorAll('.hf-split-bar-part')]
+
+    expect(parts.map((part) => part.className)).toEqual([
+      'hf-split-bar-part hf-split-bar-tone-ours',
+      'hf-split-bar-part hf-split-bar-tone-theirs hf-split-bar-part-empty',
+    ])
+    expect(parts.map((part) => part.textContent)).toEqual(['3%', '0'])
+  })
+
+  it('makes the parts equally long when all are 0', () => {
+    const { container } = render(<SplitBar numbers parts={pair(0, 0)} showEmpty />)
+
+    expect(
+      [...container.querySelectorAll<HTMLElement>('.hf-split-bar-part')].map((part) =>
+        part.style.getPropertyValue('--hf-split-bar-count'),
+      ),
+    ).toEqual(['1', '1'])
+  })
+
+  it('leaves a part of 0 out without it, as it always did', () => {
+    const { container } = render(<SplitBar numbers parts={pair(3, 0)} />)
+
+    expect(container.querySelectorAll('.hf-split-bar-part')).toHaveLength(1)
+  })
+})
+
 describe('SplitBar', () => {
   it('is hidden from a screen reader and has no text without numbers', () => {
     const { container } = render(<SplitBar parts={results(3, 1, 2)} />)

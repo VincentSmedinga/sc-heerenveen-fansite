@@ -2089,7 +2089,7 @@ export const matchStatisticsSources = ['Oude fansite', 'TheStatsAPI'] as const
  * (`TheStatsAPI`, #2344) also give possession, shots, shots on target, big chances and the
  * expected goals (xG). All numbers are from the side of sc Heerenveen, like `goals_for` and
  * `goals_against`. A number that is empty is not known: it is never 0. The row goes with its
- * match. Nothing reads the table yet.
+ * match. The card Cijfers of the page of a match reads it (#2345).
  */
 export const matchStatistics = mysqlTable(
   'match_statistics',

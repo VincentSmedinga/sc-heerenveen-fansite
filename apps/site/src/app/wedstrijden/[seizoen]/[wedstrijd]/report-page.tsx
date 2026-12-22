@@ -24,11 +24,13 @@ import { reasonOf } from '#src/errors'
 import { hasBegun } from '#src/fans/stories'
 import { FjouwerCrowdCard, readFjouwerCard } from '#src/FjouwerCrowdCard'
 import { LiveRefresh, LiveState } from '#src/LiveRefresh'
+import { readMatchFigures } from '#src/match-figures-read'
 import { matchMoment } from '#src/match-format'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { sourceOf } from '#src/match-sources'
 import { getEditorSources, getLeagueResults, getMatchData, type MatchData } from '#src/matches'
+import { MatchFiguresCard } from '#src/MatchFiguresCard'
 import { MatchCourseCards, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
 import { MatchQuotesCard } from '#src/MatchQuotesCard'
 import {
@@ -198,6 +200,13 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   const live = phase === 'live'
   // The other results of the round, from the kick-off on: the Voorbeschouwing has none.
   const round = live || reported.match.status === 'played' ? await readRoundResults(reported.match, data) : undefined
+  // The card Cijfers (#2345): the figures of the match, when it has any. They don't change
+  // during a match, so the card is outside the live region and is read when the page loads.
+  const figures = await readMatchFigures(reported.match.id, reported.match.home)
+  const figuresCard =
+    figures === undefined ? null : (
+      <MatchFiguresCard home={reported.match.home} opponent={reported.match.opponent} rows={figures.rows} />
+    )
   const liveState = <LiveState {...liveStateOf(reported, phase)} />
   // The cards of the fans that are there, in the order of the row: Uitblinker, Foarsizzing and
   // Fjouwer. Their number sets the columns of the row.
@@ -268,20 +277,21 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
             <MatchQuotesCard data={quotes} />
           </Page.Cell>
         )}
-        {round === undefined && storiesCard === null ? (
+        {round === undefined && storiesCard === null && figuresCard === null ? (
           <Page.Cell area="course" data-live-region="course">
             <MatchCourseCards data={page} />
           </Page.Cell>
         ) : (
-          // The card Speelronde stands under the course in its column, so it fills the place
-          // beside the tall line-up, and the stories of fans close that column. Both are
-          // outside the live region: they change when the page is loaded again. The inner cell
-          // is a block with a flow of its own, so the outer cell spaces the course and the
-          // cards as it spaces two cards.
+          // The card Cijfers and the card Speelronde stand under the course in its column, so
+          // they fill the place beside the tall line-up, and the stories of fans close that
+          // column. All are outside the live region: they change when the page is loaded again.
+          // The inner cell is a block with a flow of its own, so the outer cell spaces the
+          // course and the cards as it spaces two cards.
           <Page.Cell area="course">
             <Page.Cell data-live-region="course">
               <MatchCourseCards data={page} />
             </Page.Cell>
+            {figuresCard}
             {round === undefined ? null : (
               <RoundResults matches={round.matches} note={round.note} title={`Speelronde ${round.round}`} />
             )}
@@ -292,7 +302,12 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
           <MatchNeighbours next={neighbours.next} previous={neighbours.previous} />
         </Page.Cell>
         <Page.Cell area="source">
-          <ReportCredit data={data} editorSources={editorSources} reported={reported} />
+          <ReportCredit
+            data={data}
+            editorSources={editorSources}
+            figuresFromStatsApi={figures?.source === statsApiReportSource}
+            reported={reported}
+          />
         </Page.Cell>
       </Page.Main>
     </>
@@ -437,10 +452,13 @@ function liveStopAt({ kickoffAt, matchDate }: ReportedMatch['match']) {
 function ReportCredit({
   data,
   editorSources,
+  figuresFromStatsApi,
   reported,
 }: {
   data: MatchData
   editorSources: Awaited<ReturnType<typeof getEditorSources>>
+  /** Whether the card Cijfers shows figures of TheStatsAPI, which the fold then names. */
+  figuresFromStatsApi: boolean
   reported: ReportedMatch
 }) {
   const { savedAt, savedBy, source } = reported.stored.report
@@ -469,9 +487,9 @@ function ReportCredit({
       )}
       <EditorSources sources={editorSources.filter((added) => added.id === reported.match.id)} />
       <SourceCredit
-        // The line-ups of TheStatsAPI are not under the licence of Wikipedia (#2174), and the
-        // fold names it as the credit of the other pages do (#2177).
-        {...(source === statsApiReportSource ? statsApiMatchCreditProps : {})}
+        // The line-ups and the figures of TheStatsAPI are not under the licence of Wikipedia
+        // (#2174, #2345), and the fold names it as the credit of the other pages do (#2177).
+        {...statsApiMatchCreditProps({ figures: figuresFromStatsApi, report: source === statsApiReportSource })}
         edited={data.edited}
         pages={pages}
         season={data.season}
