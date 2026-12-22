@@ -110,7 +110,7 @@ describe('the page Privacy', () => {
       'We tellen niet hoeveel mensen de site bezoeken, en ook niet welke pagina’s ze bekijken.',
     )
     expect(paragraph).toContain(
-      'Van een bezoek bewaren we niets: geen teller, geen code en geen gegevens over je browser.',
+      'Van een bezoek zonder account bewaren we niets: geen teller, geen code en geen gegevens over je browser.',
     )
   })
 

@@ -1442,7 +1442,7 @@
 - **Alternatieven:** tellen in `layout.tsx` (telt niet bij een pagina uit een cache; de pagina's zijn nu `force-dynamic`, maar dat verandert misschien); een eigen route met een afbeelding of script (vraagt een script of een extra verzoek); de logbestanden van de hosting lezen (zie hierboven).
 - **Later:** zie _Een klik op een schakelaar telt niet als paginaweergave_ (4 november 2026): de site heeft nog steeds geen `next/link`, maar de drie schakelaars wisselen met JavaScript in de pagina met `useRouter`, en die klik telt niet.
   "Elke klik is een hele pagina" geldt dus voor een link, en niet voor een schakelaar.
-- **Later:** zie _De teller van bezoeken geeft voorrang aan pagina's_ (22 december 2026) in `hosting-en-data.md`: de teller neemt hoogstens één telling tegelijk aan, niet 20, en slaat een bezoek over zonder vrije verbinding.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de proxy telt niets meer en zet alleen headers.
 
 ## Het adres van de bezoeker is het laatste adres van `X-Forwarded-For`
 
@@ -3360,6 +3360,7 @@
   Bots die zich als Chrome voordoen, laten hem vaak weg.
   We lezen alleen een header die al in het verzoek zit.
 - **Alternatieven:** ook eisen dat `Sec-Fetch-*` aanwezig is (oudere Safari stuurt die niet, dus echte bezoekers vallen af; later toevoegen als de tellers van `geen-taal` laten zien dat het nodig is); verzoeken van datacenters weglaten (vraagt een lijst van adressen en bewaart meer).
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): er is geen teller meer om een verzoek van uit te sluiten.
 
 ## Ons eigen bezoek blijft meetellen
 
@@ -3378,6 +3379,7 @@
 - **Waarom:** de redactie kan ze lezen in het beheerpaneel van de host.
   "Wij kunnen daar niet bij" was onjuist.
 - **Later:** zie de **Later:**-regels bij _We tellen paginaweergaven en unieke bezoekers per dag, met een kenmerk dat elke dag wisselt_ en _Het adres van de bezoeker is het laatste adres van `X-Forwarded-For`_.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): er zijn geen cijfers van onszelf meer om met de logbestanden te controleren; de privacyverklaring zegt nu "controleren of de site goed werkt".
 
 ## We tellen van pagina naar pagina als totalen, met een herkomstsoort
 
@@ -3422,6 +3424,8 @@
 - **Waarom:** Matomo vraagt een PHP-programma om bij te werken, een extra database op de host en gegevens per bezoek, en geeft vooral het pad per bezoek, dat we niet willen.
 - **Alternatieven:** Matomo op een eigen subdomein, gevoed vanuit de proxy; Matomo met een script in de pagina (een script, dat we niet willen); een dienst van een ander (breekt de belofte "geen verzoeken aan derden").
 - **Later:** vervangt niets; sluit aan op _We tellen paginaweergaven en unieke bezoekers per dag, met een kenmerk dat elke dag wisselt_.
+- **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de eigen teller is weg, dus er is nu niets dat de totalen geeft.
+  Een dienst voor de plaats van de teller is een eigen besluit.
 
 ## De Fansite van 1997 tot 2006 heet "de Fansite" of "het archief van de Fansite"
 

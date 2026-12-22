@@ -105,7 +105,7 @@ export default function PrivacyPage() {
           </Heading>
           <Text>
             We tellen niet hoeveel mensen de site bezoeken, en ook niet welke pagina’s ze bekijken. Van een bezoek
-            bewaren we niets: geen teller, geen code en geen gegevens over je browser.
+            zonder account bewaren we niets: geen teller, geen code en geen gegevens over je browser.
           </Text>
         </Card>
       </Page.Cell>
