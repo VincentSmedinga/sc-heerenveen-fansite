@@ -2097,7 +2097,7 @@ export const matchStatistics = mysqlTable(
     matchId: int('match_id', { unsigned: true })
       .primaryKey()
       .references(() => matches.id, { onDelete: 'cascade' }),
-    source: varchar('source', { length: 20 }).notNull(),
+    source: varchar('source', { length: 20 }).$type<(typeof matchStatisticsSources)[number]>().notNull(),
     cornersFor: int('corners_for', { unsigned: true }),
     cornersAgainst: int('corners_against', { unsigned: true }),
     offsidesFor: int('offsides_for', { unsigned: true }),

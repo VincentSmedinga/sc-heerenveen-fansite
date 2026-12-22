@@ -1889,3 +1889,4 @@
   In de bestanden ontbreekt in 16 wedstrijden het buitenspel en in 108 de xG, en een 0 zou beweren dat er niets was.
   Een rij weglaten als één getal ontbreekt, zou de andere getallen kosten.
 - **Alternatieven:** een nieuwe tabel naast de oude (twee plekken waar de pagina moet kijken); de bron afleiden uit de datum (breekt zodra er een bron bij komt); een kolom zonder lege waarden, met 0 voor "niet bekend" (valse nullen).
+- **Keuze bij het bouwen:** `source` is een `varchar(20)` met een controle op de twee bronnen, en geen enum, want een enum geeft een rij zonder bron stilzwijgend zijn eerste waarde.
