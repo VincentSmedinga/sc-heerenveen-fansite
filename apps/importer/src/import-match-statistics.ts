@@ -14,7 +14,7 @@ import { inArray } from 'drizzle-orm'
 import path from 'node:path'
 import * as z from 'zod'
 
-import { findRow, type MatchRow, statsApiStoppedMatches } from './import-match-reports.ts'
+import { describeMissingMatches, findRow, type MatchRow, statsApiStoppedMatches } from './import-match-reports.ts'
 import { describeError } from './text.ts'
 import {
   readStatsApiLists,
@@ -40,6 +40,8 @@ const envSchema = z.object({
 })
 
 export type MatchStatisticsCounts = {
+  /** Matches of ours that the files lack (#2357). */
+  missing: number
   /** How many `-stats` files the step read. */
   read: number
   /** The matches it left alone, by the reason. */
@@ -65,11 +67,17 @@ type Numbers = Omit<typeof matchStatistics.$inferInsert, 'matchId' | 'source'>
 class DryRunDone extends Error {}
 
 /** The line for the log at the end of a run. */
-export function formatMatchStatisticsCounts({ read, skipped, unchanged, written }: MatchStatisticsCounts): string {
+export function formatMatchStatisticsCounts({
+  missing,
+  read,
+  skipped,
+  unchanged,
+  written,
+}: MatchStatisticsCounts): string {
   const total = [...skipped.values()].reduce((sum, count) => sum + count, 0)
   const reasons = [...skipped].map(([reason, count]) => `${count} ${reason}`).join(', ')
 
-  return `Match statistics: ${read} files read, ${written} written, ${unchanged} unchanged, ${total} skipped${reasons === '' ? '' : ` (${reasons})`}.`
+  return `Match statistics: ${read} files read, ${written} written, ${unchanged} unchanged, ${total} skipped${reasons === '' ? '' : ` (${reasons})`}, ${missing} not in the files.`
 }
 
 /**
@@ -217,7 +225,7 @@ async function importMatchStatistics(
   stoppedMatches: Readonly<Record<string, string>>,
 ): Promise<string[]> {
   const lines: string[] = []
-  const counts: MatchStatisticsCounts = { read: files.size, skipped: new Map(), unchanged: 0, written: 0 }
+  const counts: MatchStatisticsCounts = { missing: 0, read: files.size, skipped: new Map(), unchanged: 0, written: 0 }
   const seasons = [...new Set(list.map((match) => match.season))]
   const rows: MatchRow[] = await db.select().from(matches).where(inArray(matches.season, seasons))
   const stored = new Map(
@@ -284,7 +292,10 @@ async function importMatchStatistics(
     counts.written += 1
   }
 
-  lines.push(formatMatchStatisticsCounts(counts))
+  const missing = describeMissingMatches(rows, list, stoppedMatches)
+
+  counts.missing = missing.length
+  lines.push(...missing, formatMatchStatisticsCounts(counts))
 
   return lines
 }
