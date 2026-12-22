@@ -6032,3 +6032,31 @@
   Het logboek zou bij elke wedstrijd alle elf namen als "zonder verslag" noemen.
   Zonder opgeslagen verslag toont de wedstrijdpagina de opstelling als lijst, zonder veld.
 - **Alternatieven:** de volgorde uit de linie van de bestanden laten kiezen (een schatting zonder iets om haar aan te toetsen).
+
+## De statistieken hebben een eigen opdracht, naast die van de verslagen
+
+- **Datum:** 22 december 2026
+- **Besluit:** `import:match-statistics` leest de lijsten en de `-stats`-bestanden uit `THESTATSAPI_FOLDER` en schrijft per wedstrijd één rij in `match_statistics`, met de bron `TheStatsAPI` (#2344).
+  Hij koppelt de wedstrijden zoals de opdracht van de verslagen (seizoen, datum, tegenstander, thuis of uit en uitslag, met dezelfde code), en vraagt de API nooit iets.
+  Een wedstrijd zonder rij, met een andere uitslag, zonder bestand of met een ongeldig getal slaat hij over, met een regel in het logboek.
+  Een getal dat ontbreekt of `null` is, wordt leeg.
+- **Waarom:** de statistieken hebben het verslag niet nodig, een draai raakt geen verslag, en de projecteigenaar kan elk apart nakijken.
+  Een fout in de statistieken houdt zo de verslagen niet op.
+- **Alternatieven:** één opdracht voor beide (een fout in het ene stopt het andere).
+
+## De opdracht van de statistieken vervangt alleen een rij van zijn eigen bron
+
+- **Datum:** 22 december 2026
+- **Besluit:** een rij met de bron `TheStatsAPI` wordt vervangen door de nieuwe getallen, en een rij van een andere bron laat de opdracht staan, met een regel in het logboek.
+  De import van de oude Fansite laat een rij met de bron `TheStatsAPI` ook staan (#2344).
+- **Waarom:** de bronnen overlappen niet (de oude Fansite eindigt in 2006, TheStatsAPI begint in 2020), maar een bron die later wordt toegevoegd, mag niets overschrijven zonder dat iemand het ziet.
+  Een tweede draai verandert zo niets.
+- **Alternatieven:** de nieuwste bron wint altijd.
+
+## De statistieken lezen alleen de getallen van de hele wedstrijd
+
+- **Datum:** 22 december 2026
+- **Besluit:** de opdracht neemt alleen `all` van elk getal, en niet de helften of de getallen per speler (#2344).
+  Een getal dat geen heel getal is (behalve xG), onder 0, of een balbezit boven 100 laat de wedstrijd over.
+- **Waarom:** de kaart op de wedstrijdpagina toont geen helften, en de bestanden blijven bewaard voor later.
+- **Alternatieven:** de helften nu al opslaan (twee keer zoveel kolommen voor iets wat niemand toont).

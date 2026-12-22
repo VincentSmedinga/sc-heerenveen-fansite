@@ -344,6 +344,7 @@ function deriveOne(match: OldSiteMatch, number: number, groupSize: number, round
           foulsFor: ours(stats.homeFouls, stats.awayFouls),
           offsidesAgainst: theirs(stats.homeOffside, stats.awayOffside),
           offsidesFor: ours(stats.homeOffside, stats.awayOffside),
+          source: 'Oude fansite' as const,
         }
       : null,
     values: {
@@ -829,8 +830,10 @@ export async function importOldSiteMatches(
     }
 
     const oldStatistics = statistics.get(before.id)
+    // A row of another source (TheStatsAPI, #2344) stays as it is.
     const statisticsDiffer =
       one.statistics !== null &&
+      oldStatistics?.source !== 'TheStatsAPI' &&
       (oldStatistics === undefined ||
         (Object.keys(one.statistics) as (keyof typeof one.statistics)[]).some(
           (field) => oldStatistics[field] !== one.statistics?.[field],

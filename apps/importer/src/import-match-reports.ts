@@ -101,7 +101,7 @@ export const statsApiStoppedMatches: Readonly<Record<string, string>> = {
 }
 
 /** Our name in the lists of the files. */
-const ourTeam = 'SC Heerenveen'
+export const ourTeam = 'SC Heerenveen'
 
 export type MatchReportsCounts = {
   bezig: number
@@ -124,7 +124,7 @@ export type MatchReportsOptions = {
   write?: (line: string) => void
 }
 
-type MatchRow = typeof matches.$inferSelect
+export type MatchRow = typeof matches.$inferSelect
 
 type PersonName = { id: number; name: string }
 
@@ -140,6 +140,32 @@ type Transaction = ReportStore
 
 /** Thrown to roll back the transaction of a dry run; it is no fault. */
 class DryRunDone extends Error {}
+
+/** A match of the lists with its row, when it fits one. */
+export function findRow(
+  allRows: readonly MatchRow[],
+  match: StatsApiListMatch,
+  stopped: Readonly<Record<string, string>>,
+) {
+  const rows = allRows.filter((one) => one.season === match.season)
+  const home = match.home_team.name === ourTeam
+  const opponent = home ? match.away_team.name : match.home_team.name
+  const listed = utcToAmsterdam(new Date(match.utc_date)).day
+  const day = stopped[`${listed} ${opponent}`] ?? listed
+  const wanted = new Set((opponentAliases[opponent] ?? [opponent]).map((one) => looseNameKey(one)))
+  const row = rows.find((one) => one.matchDate === day && one.home === home && wanted.has(looseNameKey(one.opponent)))
+  // A match with extra time is compared as we keep it: with the goals of the extra time.
+  const score = match.score.after_extra_time ?? match.score
+  const goalsFor = home ? score.home : score.away
+  const goalsAgainst = home ? score.away : score.home
+
+  return {
+    day,
+    label: `${day} ${opponent}`,
+    row: row !== undefined && row.goalsFor === goalsFor && row.goalsAgainst === goalsAgainst ? row : undefined,
+    scoreDiffers: row !== undefined && (row.goalsFor !== goalsFor || row.goalsAgainst !== goalsAgainst),
+  }
+}
 
 /** The line for the log at the end of a run. */
 export function formatMatchReportsCounts(counts: MatchReportsCounts): string {
@@ -240,28 +266,6 @@ function findOurPlayer(
     squad.byPerson.get(key) ??
     (aliasKey === undefined ? undefined : squad.rows.find((player) => looseNameKey(player.sourceName) === aliasKey))
   )
-}
-
-/** A match of the lists with its row, when it fits one. */
-function findRow(allRows: readonly MatchRow[], match: StatsApiListMatch, stopped: Readonly<Record<string, string>>) {
-  const rows = allRows.filter((one) => one.season === match.season)
-  const home = match.home_team.name === ourTeam
-  const opponent = home ? match.away_team.name : match.home_team.name
-  const listed = utcToAmsterdam(new Date(match.utc_date)).day
-  const day = stopped[`${listed} ${opponent}`] ?? listed
-  const wanted = new Set((opponentAliases[opponent] ?? [opponent]).map((one) => looseNameKey(one)))
-  const row = rows.find((one) => one.matchDate === day && one.home === home && wanted.has(looseNameKey(one.opponent)))
-  // A match with extra time is compared as we keep it: with the goals of the extra time.
-  const score = match.score.after_extra_time ?? match.score
-  const goalsFor = home ? score.home : score.away
-  const goalsAgainst = home ? score.away : score.home
-
-  return {
-    day,
-    label: `${day} ${opponent}`,
-    row: row !== undefined && row.goalsFor === goalsFor && row.goalsAgainst === goalsAgainst ? row : undefined,
-    scoreDiffers: row !== undefined && (row.goalsFor !== goalsFor || row.goalsAgainst !== goalsAgainst),
-  }
 }
 
 /**

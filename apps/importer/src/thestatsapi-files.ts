@@ -63,6 +63,25 @@ const teamSheet = z.object({
 
 const lineups = z.object({ data: z.object({ away: teamSheet, home: teamSheet }) })
 
+const sidesOfFigure = z.object({ all: z.object({ away: z.unknown(), home: z.unknown() }).nullish() })
+
+const matchStatistics = z.object({
+  data: z.object({
+    attack: z.object({ offsides: sidesOfFigure.nullish() }).nullish(),
+    overview: z
+      .object({
+        ball_possession: sidesOfFigure.nullish(),
+        big_chances: sidesOfFigure.nullish(),
+        corner_kicks: sidesOfFigure.nullish(),
+        expected_goals: sidesOfFigure.nullish(),
+        fouls: sidesOfFigure.nullish(),
+        shots_on_target: sidesOfFigure.nullish(),
+        total_shots: sidesOfFigure.nullish(),
+      })
+      .nullish(),
+  }),
+})
+
 /**
  * The lists of a folder: `matches-<season>.json` and `cup-matches-<season>.json`, with the
  * season as `2020-21`. A season has the league and its play-offs in the first and the cup in
@@ -99,6 +118,9 @@ export type StatsApiMatchFiles = {
   stats: StatsApiPlayerStats[]
 }
 
+/** The statistics of a match; the numbers of `all` are not checked yet. */
+export type StatsApiMatchStatistics = z.output<typeof matchStatistics>['data']
+
 export type StatsApiPlayerStats = z.output<typeof playerStats>['data'][number]
 
 export type StatsApiTeamSheet = z.output<typeof teamSheet>
@@ -109,6 +131,25 @@ export type StatsApiTeamSheet = z.output<typeof teamSheet>
  * list.
  */
 export async function readStatsApiData(folder: string): Promise<StatsApiData> {
+  const matches = await readStatsApiLists(folder)
+
+  const files = new Map<string, StatsApiMatchFiles>()
+
+  for (const { id } of matches) {
+    const events = await readJson(folder, `${id}-timeline.json`, timeline)
+    const stats = await readJson(folder, `${id}-player-stats.json`, playerStats)
+    const sheets = await readJson(folder, `${id}-lineups.json`, lineups)
+
+    if (events !== undefined && stats !== undefined && sheets !== undefined) {
+      files.set(id, { events: events.data.events, lineups: sheets.data, stats: stats.data })
+    }
+  }
+
+  return { files, matches }
+}
+
+/** The matches of every list in the folder. A folder without a list is an error. */
+export async function readStatsApiLists(folder: string): Promise<StatsApiListMatch[]> {
   const matches: StatsApiListMatch[] = []
 
   let names: string[]
@@ -133,19 +174,19 @@ export async function readStatsApiData(folder: string): Promise<StatsApiData> {
     matches.push(...list.data.map((match) => ({ ...match, season: seasonOfList(file) })))
   }
 
-  const files = new Map<string, StatsApiMatchFiles>()
+  return matches
+}
 
-  for (const { id } of matches) {
-    const events = await readJson(folder, `${id}-timeline.json`, timeline)
-    const stats = await readJson(folder, `${id}-player-stats.json`, playerStats)
-    const sheets = await readJson(folder, `${id}-lineups.json`, lineups)
-
-    if (events !== undefined && stats !== undefined && sheets !== undefined) {
-      files.set(id, { events: events.data.events, lineups: sheets.data, stats: stats.data })
-    }
-  }
-
-  return { files, matches }
+/**
+ * The statistics of a match: the file `<id>-stats.json`, or undefined when the service has
+ * none. A number is left as it is, so the step can tell a number that is missing or `null`
+ * from one that is wrong (#2344).
+ */
+export async function readStatsApiMatchStatistics(
+  folder: string,
+  id: string,
+): Promise<StatsApiMatchStatistics | undefined> {
+  return (await readJson(folder, `${id}-stats.json`, matchStatistics))?.data
 }
 
 /** Reads and checks a file, or gives undefined when it isn't there. Errors name the file. */

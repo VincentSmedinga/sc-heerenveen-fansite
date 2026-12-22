@@ -631,6 +631,37 @@ Voor 2025/26 voeg je ze eerst in het beheer toe, want daar stopt de opdracht op 
    Een pagina van een van deze seizoenen kan na de opdracht nog tot een uur de oude gegevens tonen.
 5. De bestanden mogen daarna van de host af, en de regel uit `~/fansite-acceptatie.env` ook.
 
+## De statistieken per wedstrijd van TheStatsAPI
+
+Na de verslagen draai je de opdracht die de statistieken per wedstrijd uit dezelfde bestanden in de database zet (zie _De statistieken per wedstrijd van TheStatsAPI_ in de [README van de importer](../apps/importer/README.md)).
+De map met de bestanden staat al op de host en `THESTATSAPI_FOLDER` staat al in `~/fansite-acceptatie.env`, van de stappen hierboven.
+De opdracht heeft per wedstrijd het bestand `<id>-stats.json` nodig, en geen verslag.
+Er is geen workflow en geen aanroep van de API.
+
+1. Kijk eerst wat de opdracht zou doen, op één regel:
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/apps/importer/import.mjs --match-statistics --dry-run
+   ```
+
+   Lees de regels met `skipped`.
+   De laatste regel telt de gelezen bestanden en de geschreven, ongewijzigde en overgeslagen wedstrijden, met de redenen.
+   Verwacht 236 gelezen bestanden en alle gekoppelde wedstrijden geschreven.
+   Drie bekerwedstrijden hebben geen bestand (TOP Oss, Amsterdamsche FC en HSV Hoek), en een wedstrijd die niet in onze database staat of een andere uitslag heeft, slaat de opdracht over.
+
+2. Klopt het, draai dan dezelfde opdracht zonder `--dry-run`.
+   Een tweede keer draaien verandert niets.
+3. Controleer de lege getallen met een vraag op de database.
+   Verwacht 108 wedstrijden zonder xG, 5 zonder grote kansen en 16 zonder buitenspel:
+
+   ```sql
+   SELECT COUNT(*), SUM(expected_goals_for IS NULL), SUM(big_chances_for IS NULL), SUM(offsides_for IS NULL)
+   FROM match_statistics WHERE source = 'TheStatsAPI';
+   ```
+
+De site toont de statistieken pas met #2345.
+De bestanden mogen van de host af en de regel uit `~/fansite-acceptatie.env` ook, zoals bij de verslagen, als je ze niet meer nodig hebt.
+
 ## Het beheer
 
 De pagina's onder `/beheer` zijn voor de redactie.
