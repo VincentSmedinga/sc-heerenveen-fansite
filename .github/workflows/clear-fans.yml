@@ -1,0 +1,123 @@
+# Removes what fans filled in on acceptance (predictions, teams, ratings, answers and stories
+# of test accounts, with the figures that come from them) by running `packages/db/clear-fans.mjs`
+# on the host over SSH. Started by hand, with one choice as the only input: `nee` (the default)
+# counts what would go and changes nothing, `ja` first makes a back-up and then removes it all
+# in one transaction. The command refuses unless SITE_ENV on the host is `acceptance`, and the
+# accounts of the fans stay. It uses the environment and the secrets of acceptance.yml, and
+# docs/acceptatieomgeving.md says how to start it. Until the secrets are there, it skips the
+# run with a notice, so the run stays green.
+
+name: Clear the input of Fans
+
+on:
+  workflow_dispatch:
+    inputs:
+      remove:
+        default: 'nee'
+        description: 'nee: only count what would go. ja: back up, then remove it (the owner says when).'
+        options:
+          - 'nee'
+          - 'ja'
+        required: true
+        type: choice
+
+permissions:
+  contents: read
+
+# The same group as acceptance.yml, so this never runs next to a deploy, and a running one
+# finishes. GitHub keeps one waiting run per group, so start it again if a newer run took its
+# place.
+concurrency:
+  cancel-in-progress: false
+  group: acceptance
+
+jobs:
+  clear:
+    name: Clear the input of Fans on acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: acceptatie
+      url: https://acc.sc.heerenveen.org
+    steps:
+      - id: secrets
+        name: Check the secrets
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          for name in DEPLOY_PATH SSH_HOST SSH_KNOWN_HOSTS SSH_PRIVATE_KEY SSH_USER; do
+            if [ -z "${!name}" ]; then
+              echo "::notice title=Run skipped::$name is not set in the environment acceptatie. See docs/acceptatieomgeving.md."
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Set up SSH
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/acceptance_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      # Only for a real run. It backs up the database first, with the same Node and the same
+      # file of variables as the command, so the way back exists before anything goes. The step
+      # turns red when the backup fails, and the step after it does not run, so nothing goes
+      # without a backup. The line with the name of the file goes to the summary of the run
+      # (docs/back-ups.md says how to restore it).
+      - name: Back up the database on the host
+        if: steps.secrets.outputs.ready == 'true' && inputs.remove == 'ja'
+        shell: bash
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh -p 26 -i "$HOME/.ssh/acceptance_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$SSH_USER@$SSH_HOST" "/opt/alt/alt-nodejs24/root/usr/bin/node --env-file=\"\$HOME/fansite-acceptatie.env\" $(printf '%q' "$DEPLOY_PATH")/packages/db/backup.mjs backup" \
+            | tee "$RUNNER_TEMP/backup-output.txt"
+          {
+            echo '### Back-up before the removal'
+            echo '```text'
+            cat "$RUNNER_TEMP/backup-output.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Runs the command as the importer runs: the Node 24 of the hosting, by its full path, and
+      # DATABASE_URL and SITE_ENV from the file in the home folder. Without `--remove` it only
+      # counts. ssh exits with the exit code of the command, so a refusal turns this step red.
+      # The path goes through printf %q, so the remote shell reads it as one word. The counts,
+      # one line for each table and no name or address, go to the summary of the run.
+      - name: Clear the input of Fans on the host
+        if: steps.secrets.outputs.ready == 'true'
+        shell: bash
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          REMOVE: ${{ inputs.remove }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          flag=''
+          heading='Dry run: what would go'
+          if [ "$REMOVE" = 'ja' ]; then
+            flag=' --remove'
+            heading='What was removed'
+          fi
+          ssh -p 26 -i "$HOME/.ssh/acceptance_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "$SSH_USER@$SSH_HOST" "/opt/alt/alt-nodejs24/root/usr/bin/node --env-file=\"\$HOME/fansite-acceptatie.env\" $(printf '%q' "$DEPLOY_PATH")/packages/db/clear-fans.mjs$flag" \
+            | tee "$RUNNER_TEMP/clear-output.txt"
+          {
+            echo "### $heading"
+            echo '```text'
+            cat "$RUNNER_TEMP/clear-output.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
