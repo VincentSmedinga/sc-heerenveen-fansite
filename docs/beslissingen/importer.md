@@ -6071,14 +6071,15 @@
   De regel "dezelfde naam bij dezelfde club" vraagt dat niet: een andere rij van de club met die naam en een persoon, van elk seizoen en elke bron, geeft de persoon als al die rijen één persoon delen.
   De regels gelden voor alle rijen van tegenstanders zonder persoon, ook die van de redactie en van de oude site.
 - **Waarom:** namen als Kool en Knol, of Hansen en Jansen, liggen één letter uit elkaar en zijn twee mensen.
-  Op de kopie van acceptatie van 22 december 2026 stonden vijf namen in 16 rijen die één letter afweken van een persoon die de club niet kent, en minstens een deel daarvan was verkeerd gekoppeld.
+  Op de kopie van acceptatie van 22 december 2026 stonden vijf namen in 16 rijen die één letter afweken van een persoon die de club niet kent.
+  Zonder de eis "bekend bij de club" waren ze gekoppeld, en minstens een deel daarvan verkeerd.
   De club is wat we al weten, dus een regel eromheen kost geen tabel en geen migratie.
 - **Alternatieven:** een afstand voor alle namen (koppelt die paren verkeerd); alleen met de hand koppelen (het beheer heeft er geen plek voor, en het zijn 32 rijen); de regels alleen voor rijen van de service (twee regels voor één functie).
 
 ## Eén naamsleutel voor de namen van spelers
 
 - **Datum:** 22 december 2026
-- **Besluit:** `nameKey` in `@fansite/shared/player-name` is de enige sleutel waarmee we twee schrijfwijzen van een naam vergelijken: kleine letters, geen accenten, elk ander teken of rij tekens (streepje, punt, apostrof, spaties) één spatie, Þ als "th" en ð als "d".
+- **Besluit:** `nameKey` in `@fansite/shared/player-name` is de sleutel waarmee `linkOpponentPersons` en `linkStatsApiGoals` twee schrijfwijzen van een naam vergelijken: kleine letters, geen accenten, elk ander teken of rij tekens (streepje, punt, apostrof, spaties) één spatie, Þ als "th" en ð als "d".
   `linkOpponentPersons` en `linkStatsApiGoals` gebruiken hem; de twee eigen sleutels zijn weg.
   `looseNameKey` van de oude Fansite blijft zoals hij is (#2355).
 - **Waarom:** twee sleutels liepen uiteen: de ene vouwde leestekens en Þ, de andere niet, en daardoor bleven spelers zonder persoon.

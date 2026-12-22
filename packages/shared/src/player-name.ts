@@ -25,8 +25,9 @@ export const isNamePrefix = (word: string): boolean => surnamePrefixes.has(word.
  * The key of a name, to tell whether two spellings are one name (#2355): lower case, no
  * accents, every run of other characters (a dash, a full stop, an apostrophe, spaces) one
  * space, and the Icelandic letters as the files of TheStatsAPI write them without them: Þ is
- * `th` and ð is `d`. `Jan-Piet de Vries jr.` is `jan piet de vries jr`. Every place that
- * compares names uses this one function, so two keys never drift apart.
+ * `th` and ð is `d`. `Jan-Piet de Vries jr.` is `jan piet de vries jr`. The rules that link
+ * the opponents' players and the goals of the files use this one function, so their two keys
+ * never drift apart.
  */
 export function nameKey(name: string): string {
   return name
