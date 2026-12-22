@@ -39,7 +39,11 @@ export async function listMissingShirtNumbers(db: Pick<Database, 'select'>): Pro
     })
     .from(players)
     .orderBy(desc(players.season), asc(shownPlayerName()), asc(players.id))
-  const seasons = Map.groupBy(rows, (row) => row.season)
+  const seasons = new Map<string, typeof rows>()
+
+  for (const row of rows) {
+    seasons.set(row.season, [...(seasons.get(row.season) ?? []), row])
+  }
 
   return [...seasons].flatMap(([season, squad]) => {
     const missing = squad.filter((row) => row.shirtNumber === null)
