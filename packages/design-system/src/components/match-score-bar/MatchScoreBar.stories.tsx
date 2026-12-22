@@ -12,6 +12,8 @@ const meta = preview.meta({
     extraTime: { description: 'Of de wedstrijd in verlenging ging. De balk loopt dan door tot 120 minuten.' },
     goals: { description: 'De doelpunten, met de minuut, de blessuretijd en voor wie ze telden.' },
     headingLevel: { description: 'Het niveau van de kop "Wedstrijdverloop" in de opbouw van de pagina.' },
+    home: { description: 'Of sc Heerenveen thuis speelt. Elke stand noemt de thuisclub eerst.' },
+    opponent: { description: 'De naam van de tegenstander, voor de tekst die een schermlezer hoort.' },
   },
   component: MatchScoreBar,
   decorators: [
@@ -27,7 +29,8 @@ const meta = preview.meta({
         component: [
           'Hoe de stand in een wedstrijd liep, als dunne balk met een stuk voor elke stand: groen als sc Heerenveen voor stond, grijs bij gelijkstand en rood bij achterstand.',
           'De balk is dun, met dezelfde afgeronde hoeken als elke balk. Groen is hier een voorsprong; een balk die een aantal telt is ook groen, maar grijs en rood zijn alleen een uitslag.',
-          'De balk is versiering; een schermlezer hoort per stuk de stand en de minuten, dus kleur is niet het enige teken.',
+          'Elke stand noemt de thuisclub eerst, ook uit; de kleuren blijven van de kant van sc Heerenveen.',
+          'De balk is versiering; een schermlezer hoort de twee clubs en per stuk de stand en de minuten, dus kleur is niet het enige teken.',
           'Hij is gebouwd uit `Heading` en de kleuren van een uitslag.',
         ].join('\n'),
       },
@@ -50,12 +53,24 @@ export const Default = meta.story({
     extraTime: false,
     goals: [ours(12), theirs(34), theirs(51), ours(63), ours(78)],
     headingLevel: 2,
+    home: true,
+    opponent: 'Testclub',
   },
   name: 'De stand per minuut',
 })
 
+export const Away = meta.story({
+  args: {
+    goals: [theirs(47), ours(70), ours(80)],
+    headingLevel: 2,
+    home: false,
+    opponent: 'Testclub',
+  },
+  name: 'Een uitwedstrijd',
+})
+
 export const WithoutGoals = meta.story({
-  args: { goals: [], headingLevel: 2 },
+  args: { goals: [], headingLevel: 2, home: true, opponent: 'Testclub' },
   name: 'Zonder doelpunten',
 })
 
@@ -63,6 +78,8 @@ export const LostLead = meta.story({
   args: {
     goals: [ours(8), ours(31), theirs(52), theirs(67), theirs(81)],
     headingLevel: 2,
+    home: true,
+    opponent: 'Testclub',
   },
   name: 'Een voorsprong die verloren gaat',
 })
@@ -71,6 +88,8 @@ export const AddedTime = meta.story({
   args: {
     goals: [ours(45, 1), theirs(45, 3), theirs(90, 2), ours(90, 4)],
     headingLevel: 2,
+    home: true,
+    opponent: 'Testclub',
   },
   name: 'Doelpunten in de blessuretijd',
 })
@@ -80,6 +99,8 @@ export const ExtraTime = meta.story({
     extraTime: true,
     goals: [theirs(20), ours(70), ours(105), theirs(118)],
     headingLevel: 2,
+    home: true,
+    opponent: 'Testclub',
   },
   name: 'Met verlenging',
 })

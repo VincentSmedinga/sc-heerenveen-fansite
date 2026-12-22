@@ -2952,6 +2952,8 @@
 - **Alternatieven:** de cijfers in de balk (te klein, en in donker niet altijd leesbaar).
 - **Later:** zie _Met grote tekst past de pagina van een wedstrijd op een telefoon_ (5 december 2026): de stand staat er ook alleen als hij bij de grootte van de tekst in zijn stuk past.
   Een stuk van een tiende blijft de ondergrens.
+- **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ (22 december 2026): de stand boven de balk en in de zin noemt de thuisclub eerst, en de zin noemt de clubs.
+  De stukken, de kleuren en de breedte waarop de stand verschijnt, blijven zoals ze zijn.
 
 ## De balk Wedstrijdverloop loopt bij een verlenging door tot 120 minuten
 
@@ -8200,3 +8202,23 @@
 - **Waarom:** één balk in het designsysteem, en een paar van twee getallen toont met een weggelaten 0 maar één getal.
   De kleur is nooit het enige teken: elk getal staat in zijn deel en een groter getal is niet alleen een langer deel.
 - **Alternatieven:** een eigen balk voor de kaart (twee balken die op elkaar lijken); de donkere kleuren van het ontwerp (#c8c3b6) als aparte waarde (de schaal heeft grey-300, die dichtbij ligt en een token is).
+
+## Elke uitslag van een wedstrijd noemt de thuisclub eerst
+
+- **Datum:** 22 december 2026
+- **Besluit:** de uitslag van één wedstrijd noemt de thuisclub eerst, op de site en in het beheer, zonder uitzondering (#2373).
+  Dat geldt ook voor de rust, de stand na negentig minuten, de strafschoppen en de tussenstand.
+  Tellingen over thuis- en uitwedstrijden samen zijn geen uitslag van één wedstrijd: doelpunten voor en tegen, de kaart Uitslagen geteld en het zoekfilter op uitslag houden onze doelpunten voorop.
+  De andere plekken die nog onze doelpunten voorop zetten, volgen in #2374 en #2375.
+- **Waarom:** twee volgordes op één pagina laten niet zien wie er voor stond.
+- **Alternatieven:** altijd sc Heerenveen eerst (botst met de kop); ook de tellingen omdraaien (telt winst en verlies op onder één uitslag).
+
+## De zin van de balk Wedstrijdverloop noemt de clubs
+
+- **Datum:** 22 december 2026
+- **Besluit:** de verborgen zin van `MatchScoreBar` noemt eerst beide clubs, de thuisclub voorop, en schrijft elke stand met "tegen" (#2373).
+  Zoals "Stand per moment, Testdorp FC tegen sc Heerenveen: 0 tegen 0 van minuut 0 tot 47; 1 tegen 0 van minuut 47 tot 90."
+  Het onderdeel krijgt daarvoor `home` en `opponent`, met dezelfde namen als `MatchHeader`.
+  Een wedstrijd op neutraal terrein volgt `home`, zoals de kop.
+- **Waarom:** zonder kop in beeld zegt "1 tegen 0" niet wie er voor staat.
+- **Alternatieven:** "de thuisclub eerst" zonder namen (dan moet de luisteraar weten wie thuis speelde).

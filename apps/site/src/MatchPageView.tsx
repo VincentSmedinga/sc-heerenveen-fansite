@@ -149,7 +149,13 @@ export function MatchPageHeader({ data, preview = false, titleId = 'titel' }: Pa
           scorersFor={built.scorersFor}
         />
         {built.scoreBarAgrees ? (
-          <MatchScoreBar extraTime={data.extraTime} goals={built.scoreBar} headingLevel={levelOf(2, preview)} />
+          <MatchScoreBar
+            extraTime={data.extraTime}
+            goals={built.scoreBar}
+            headingLevel={levelOf(2, preview)}
+            home={data.home}
+            opponent={data.opponent}
+          />
         ) : null}
       </Card>
     </>
