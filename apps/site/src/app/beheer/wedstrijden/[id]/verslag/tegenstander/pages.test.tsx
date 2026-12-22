@@ -162,7 +162,7 @@ describe('the screen with the opponent’s players (#2356)', () => {
     const differs = read(await page({ rij: String(rowId) }))
 
     expect(differs).toContain('Jan de Vries koppelen')
-    expect(differs).toContain('De bron schrijft: De Vries .')
+    expect(differs).toContain('De bron schrijft: De Vries.')
     expect(read(await page())).not.toContain('De bron schrijft')
 
     await database.db.update(persons).set({ name: 'De Vries' }).where(eq(persons.id, personId))
@@ -174,7 +174,7 @@ describe('the screen with the opponent’s players (#2356)', () => {
     const before = (html: string) => {
       const text = read(html)
 
-      return text.slice(text.indexOf('De Vries koppelen'), text.indexOf('Zoek een profiel op naam'))
+      return text.slice(text.indexOf(' koppelen '), text.indexOf('Zoek een profiel op naam'))
     }
 
     expect(before(await page({ rij: String(rowId) }))).toContain('Nog niet gekoppeld.')
