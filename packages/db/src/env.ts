@@ -25,7 +25,7 @@ export const poolEnvSchema = z.object({
   /** How many connections the site opens in each app process. */
   DATABASE_POOL_SIZE: z.coerce.number().int().min(1).max(20).default(2),
   /** How many queries may wait for a free connection; the next fails at once. 0 is no limit. */
-  DATABASE_QUEUE_LIMIT: z.coerce.number().int().min(0).max(1000).default(8),
+  DATABASE_QUEUE_LIMIT: z.coerce.number().int().min(0).max(1000).default(50),
 })
 
 export type PoolEnv = z.output<typeof poolEnvSchema>

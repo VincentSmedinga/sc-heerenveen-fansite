@@ -10,7 +10,7 @@ const POOL = {
   DATABASE_IDLE_TIMEOUT_MS: 30_000,
   DATABASE_IMPORTER_POOL_SIZE: 3,
   DATABASE_POOL_SIZE: 2,
-  DATABASE_QUEUE_LIMIT: 8,
+  DATABASE_QUEUE_LIMIT: 50,
 }
 const SMTP = {
   MAIL_FROM: 'sc Heerenveen Fansite <fansite@example.org>',
