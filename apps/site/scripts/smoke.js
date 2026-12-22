@@ -478,6 +478,12 @@ async function checkCounting(database) {
       await sleep(250)
     }
 
+    // The counter still writes the origin and the browser after the view, and a visit that
+    // finds it busy is skipped, so give it the time to finish.
+    if (counts) {
+      await sleep(500)
+    }
+
     return response
   }
 
