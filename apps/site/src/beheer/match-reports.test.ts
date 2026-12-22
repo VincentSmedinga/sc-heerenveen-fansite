@@ -1446,6 +1446,30 @@ describe('a chosen person for a scorer of the opponent without a line-up (#2392)
     expect(await removeReport(database.db, userId, matchId, 'Het was een proef', t1)).toBe('done')
     expect(await sibbing()).toMatchObject({ personId })
   })
+
+  it('counts again for goals the editor did not edit, after the choice of a row of the report', async () => {
+    await save(
+      report({
+        zij: {
+          doelpunt: [goal({ minuut: '40', speler: 'zij-1' })],
+          speler: [{ ...emptyRow('speler'), naam: 'Sibbing', rol: 'basis', rugnummer: '7' }],
+        },
+      }),
+    )
+    const personId = await choose()
+    const [ofRow] = await database.db.insert(persons).values({ name: 'Van De Regel' }).$returningId()
+    const clubId = (await findReportScreen(database.db, matchId, t1))!.match.clubId
+
+    await saveOpponentChoice(database.db, { clubId, name: 'Sibbing', personId: ofRow!.id, userId: null })
+    // The choice of the row goes before the choice for the scorer.
+    expect(await sibbing()).toMatchObject({ personId: ofRow!.id })
+
+    // Wikipedia has the same goals now: the import cleared the marker.
+    await database.db.delete(matchEdits)
+
+    expect(await removeReport(database.db, userId, matchId, 'Weg', t1)).toBe('done')
+    expect(await sibbing()).toMatchObject({ personId })
+  })
 })
 
 describe('the match with a report', () => {
