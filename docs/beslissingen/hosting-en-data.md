@@ -1931,6 +1931,9 @@
 - **Keuze bij het bouwen:** de importer wacht zonder grens op een vrije verbinding en heeft geen grens op de wachtrij.
   Alleen een pagina hoeft snel te falen, en een importer die feeds naast elkaar leest, zou met een grens van 3 seconden zelf mislukken zodra de drie verbindingen bezet zijn.
 - **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de teller die een bezoek oversloeg zonder vrije verbinding is weg; de pool en haar grenzen blijven voor de pagina's, de importer en de migratie.
+- **Later:** mijn.host bevestigde op 22 december 2026 dat de 20 per databasegebruiker geldt en op gedeelde hosting vaststaat.
+  Productie krijgt dus geen hogere limiet, maar met een eigen databasegebruiker wel een eigen 20.
+  Meer geeft alleen een VPS (zie _De verbindingen met de database_ in [`acceptatieomgeving.md`](../acceptatieomgeving.md)).
 
 ## Een pagina faalt snel
 
