@@ -75,6 +75,8 @@ describe('the card with the points of the last match', () => {
     expect(html).toContain('Wat er gebeurde')
     expect(html).toContain('90 min, 2 goals, geel')
     expect(html).toContain('Totaal')
+    // The points are numbers, so the header and the cells stand at the end.
+    expect(html.match(/<(th|td) class="hf-numeric"/g)).toHaveLength(6)
   })
 
   it('writes a negative number with a real minus sign, and says why a player did not count', () => {

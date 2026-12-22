@@ -95,6 +95,17 @@ describe('ClubTopScorersCard', () => {
     expect(onPage).toMatchObject(onCard)
     expect(onPage['Doelpunten van 1997/98']).toBe('100')
   })
+
+  it('aligns the goals to the end, their header too', () => {
+    render(<ClubTopScorersCard {...props} seasons={seasons} />)
+
+    const [, , goals] = screen.getAllByRole('columnheader')
+
+    expect(goals!.className).toBe('hf-numeric hf-data-table-bar-wide')
+    expect(screen.getAllByRole('rowheader')[0]!.parentElement!.lastElementChild!.className).toBe(
+      'hf-numeric hf-data-table-bar-wide',
+    )
+  })
 })
 
 describe('ClubTopScorersTable', () => {

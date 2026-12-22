@@ -201,8 +201,8 @@
 @layer hf.components {
   /*
    * A table with text (appearance="text"): the columns start at the start, as the table does
-   * (base/table.css), and the cells begin at the top, so a cell with two lines does not push
-   * the others down.
+   * (base/table.css), except a column of numbers (`.hf-numeric`), and the cells begin at the
+   * top, so a cell with two lines does not push the others down.
    */
   .hf-data-table-text :is(th, td) {
     vertical-align: top;

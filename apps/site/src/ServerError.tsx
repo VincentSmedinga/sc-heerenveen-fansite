@@ -30,6 +30,8 @@ export function ServerError({ retryHref }: { retryHref: string }) {
             <Link href="/">Naar de homepage</Link>
           </List.Item>
         </List>
+        {/* public/stats.js doesn't count a page with this mark (#2371). */}
+        <Text as="span" data-uncounted hidden />
       </Page.Cell>
     </Page.Main>
   )

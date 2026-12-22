@@ -9,7 +9,7 @@ import { connection } from 'next/server'
 import { preload } from 'react-dom'
 
 import { headerColour } from '../colours'
-import { reviewBranch } from '../env'
+import { reviewBranch, statsSettings } from '../env'
 import { PrintSource } from '../PrintSource'
 import { ServiceWorker } from '../ServiceWorker'
 import { SiteNavigation } from '../SiteNavigation'
@@ -115,7 +115,8 @@ export default async function RootLayout({
 
   return (
     <Root suppressHydrationWarning>
-      <Head script="/theme.js" />
+      {/* stats.js counts the page view, only where GoatCounter is set up (#2371). */}
+      <Head deferredScript={statsSettings() === undefined ? undefined : '/stats.js'} script="/theme.js" />
       <Body>
         <PullToRefresh />
         <ServiceWorker />

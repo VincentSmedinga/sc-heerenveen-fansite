@@ -56,7 +56,8 @@ export type DataTableProps =
   | (DataTableBaseProps & {
       /**
        * `text` is a table with text in it, such as a list of matches: the columns start at the
-       * start, a row header can have a second line, and a cell can hold any content.
+       * start, except a column with `numeric` or `bar`, which is aligned to the end. A row
+       * header can have a second line, and a cell can hold any content.
        */
       appearance: 'text'
       /**

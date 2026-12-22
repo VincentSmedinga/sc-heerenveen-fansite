@@ -488,7 +488,7 @@ describe('what is kept for the supporter', () => {
     await database.db.insert(predictions).values({ ...goals, matchId: played, supporterId })
 
     expect(await predictionData(database.db, supporterId)).toEqual({
-      columns: ['Wedstrijd', 'Rust', 'Eind', 'P'],
+      columns: ['Wedstrijd', 'Rust', 'Eind', { name: 'P', numeric: true }],
       rows: [
         { cells: ['1–0', '2–1', '–'], header: 'FC Twente – sc Heerenveen, 5 dec 2026' },
         { cells: ['1–0', '2–1', '–'], header: 'sc Heerenveen – FC Twente, 28 nov 2026' },

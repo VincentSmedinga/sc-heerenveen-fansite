@@ -97,6 +97,7 @@ const meta = preview.meta({
           'Een lange lijst die op elke kolom sorteert, kan rijnummers hebben (`rowNumbers`): ze tellen de rijen op het scherm en blijven bij de plek, niet bij de speler. Met `defaultSort` begint de tabel gesorteerd, ook zonder JavaScript, en geeft de derde klik die volgorde terug; een kolom met `startLow` begint met het kleinste getal. Een cel met `missing` is een rustig streepje met een verborgen woord, dat bij het sorteren achteraan staat.',
           'Heeft de tabel zo veel kolommen dat een telefoon ze niet allemaal toont, deel ze dan in groepen (`groups`): waar het blok te smal is, kiest een rij knoppen welke groep er staat, en de legenda volgt de keuze.',
           'Met `appearance="text"` is het een tabel met tekst, zoals een lijst van wedstrijden. De stand van de competitie heeft een eigen component, `StandingsTable`.',
+          "Heeft een kolom van zo'n tabel getallen, zoals punten, aantallen of een gemiddelde, zet dan `numeric` op de kolom: de kop en de cijfers staan dan rechts, onder elkaar. Niet voor een datum, een seizoen, een uitslag of tekst met een getal erin.",
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -339,7 +340,7 @@ export const FootnoteInText = meta.story({
     <DataTable
       appearance="text"
       caption="De clubtopscorer per seizoen"
-      columns={[{ date: true, name: 'Seizoen' }, 'Speler', tableColumns.goals]}
+      columns={[{ date: true, name: 'Seizoen' }, 'Speler', { ...tableColumns.goals, numeric: true }]}
       rows={[
         {
           cells: ['Proefman', { content: 17, sortValue: 17 }],
@@ -1328,6 +1329,40 @@ export const TextTable = meta.story({
   ),
 })
 
+export const TextTableWithNumbers = meta.story({
+  name: 'Tabel met tekst en een kolom met getallen',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `numeric` op een kolom staan de kop en de cellen rechts uitgelijnd, zodat de eenheden onder elkaar staan. De andere kolommen blijven links.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(getComputedStyle(canvas.getByRole('columnheader', { name: 'Wedstrijden' })).textAlign).toBe('end')
+    await expect(getComputedStyle(canvas.getByRole('cell', { name: '12' })).textAlign).toBe('end')
+    await expect(getComputedStyle(canvas.getByRole('cell', { name: 'Testland' })).textAlign).toBe('start')
+  },
+  render: () => (
+    <Card aria-labelledby="scheidsrechters-kop" style={{ maxInlineSize: '24rem' }}>
+      <Heading id="scheidsrechters-kop" level={2}>
+        Scheidsrechters
+      </Heading>
+      <DataTable
+        appearance="text"
+        caption="Scheidsrechters met hun land en aantal wedstrijden"
+        columns={['Scheidsrechter', 'Land', { name: 'Wedstrijden', numeric: true }]}
+        rows={[
+          { cells: ['Testland', 112], header: 'J. Proefman' },
+          { cells: ['Proefstad', 12], header: 'A. Testdorp' },
+          { cells: ['Teststad', 3], header: 'P. Voorbeeld' },
+        ]}
+      />
+    </Card>
+  ),
+})
+
 export const TextTableQuietDates = meta.story({
   name: 'Tabel met tekst en een stille datum',
   parameters: {
@@ -1550,7 +1585,7 @@ export const TextTableWithBarsWhereThereIsRoom = meta.story({
     docs: {
       description: {
         story:
-          "Met `bar: 'wide'` staan de balken er alleen waar de tabel breed genoeg is om de namen naast een balk op één regel te houden. Op een telefoon is de kolom als elke andere: geen balk, en de getallen aan het begin. Geef de cel haar aandeel als `share`: dan komt de balk na het sterretje van een voetnoot, en beginnen alle balken op één lijn. Hier staan een telefoon en een breed vlak onder elkaar.",
+          "Met `bar: 'wide'` staan de balken er alleen waar de tabel breed genoeg is om de namen naast een balk op één regel te houden. Op een telefoon is er geen balk; de getallen staan ook daar rechts. Geef de cel haar aandeel als `share`: dan komt de balk na het sterretje van een voetnoot, en beginnen alle balken op één lijn. Hier staan een telefoon en een breed vlak onder elkaar.",
       },
     },
   },
@@ -1559,11 +1594,11 @@ export const TextTableWithBarsWhereThereIsRoom = meta.story({
 
     const [narrow, wide] = [...canvasElement.querySelectorAll<HTMLElement>('.hf-card')]
 
-    // On the block of a phone there are no bars, and the numbers start at the start.
+    // On the block of a phone there are no bars, and the numbers stay at the end.
     for (const bar of narrow!.querySelectorAll('.hf-bar')) {
       await expect(bar).not.toBeVisible()
     }
-    await expect(getComputedStyle(narrow!.querySelector('td.hf-data-table-bar-wide')!).textAlign).toBe('start')
+    await expect(getComputedStyle(narrow!.querySelector('td.hf-data-table-bar-wide')!).textAlign).toBe('end')
 
     // A window as wide as a phone has no room for the wide card, so the card keeps its width
     // while the test measures it.

@@ -37,6 +37,7 @@ export const reservedSlugs: readonly string[] = [
   'robots',
   'sitemap',
   'spelers',
+  'stats',
   'tegenstanders',
   'toegankelijkheid',
   'updates',

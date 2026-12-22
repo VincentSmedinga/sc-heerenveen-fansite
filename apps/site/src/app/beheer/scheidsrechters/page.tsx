@@ -101,7 +101,7 @@ export default async function RefereesPage({ searchParams }: { searchParams: Pro
             <DataTable
               appearance="text"
               caption="Scheidsrechters op achternaam, met hun land en aantal wedstrijden"
-              columns={['Scheidsrechter', 'Land', 'Wedstrijden']}
+              columns={['Scheidsrechter', 'Land', { name: 'Wedstrijden', numeric: true }]}
               rows={shown.map((referee) => {
                 const country = referee.country === null ? 'Onbekend' : regionName(referee.country)
 
