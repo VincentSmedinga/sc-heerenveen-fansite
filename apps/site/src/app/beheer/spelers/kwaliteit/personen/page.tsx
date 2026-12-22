@@ -16,6 +16,7 @@ import {
   namesQualityPath,
   personGapColumns,
   readPersonGaps,
+  shirtNumberQualityPath,
 } from '#src/beheer/person-table'
 import { plural } from '#src/beheer/plural'
 import { requireRole } from '#src/beheer/require-role'
@@ -126,6 +127,9 @@ export default async function PersonQualityPage({ searchParams }: Props) {
         <UnavailableCard marks={marks} />
         <Text>
           <Link href={ageQualityPath}>Leeftijd die niet kan</Link>: koppelingen om na te kijken.
+        </Text>
+        <Text>
+          <Link href={shirtNumberQualityPath}>Rugnummers die ontbreken</Link>: spelers om een nummer voor te zoeken.
         </Text>
         <Text>
           <Link href={namesQualityPath}>Namen die op elkaar lijken en de lijst van Wikipedia</Link>

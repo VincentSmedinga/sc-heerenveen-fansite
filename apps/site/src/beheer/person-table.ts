@@ -55,6 +55,9 @@ export const namesQualityPath = `${playerQualityPath}/namen`
 /** The links to a person at an age that cannot be (#2396), linked from the table of persons. */
 export const ageQualityPath = `${playerQualityPath}/leeftijd`
 
+/** The players without a shirt number (#2402), linked from the table of persons. */
+export const shirtNumberQualityPath = `${playerQualityPath}/rugnummers`
+
 /** For each letter, how many persons it has and how many of them have a gap in each column. */
 export function countPersonGapsByLetter(rows: readonly PersonGaps[]) {
   const letters = new Map<string, { columns: Record<PersonGapColumn, number>; persons: number }>()
