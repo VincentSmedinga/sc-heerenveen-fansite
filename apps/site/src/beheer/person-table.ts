@@ -52,6 +52,9 @@ export const personQualityPath = `${playerQualityPath}/personen`
 /** The address of the page with the names that look alike and the list of Wikipedia. */
 export const namesQualityPath = `${playerQualityPath}/namen`
 
+/** The players without a shirt number (#2402), linked from the table of persons. */
+export const shirtNumberQualityPath = `${playerQualityPath}/rugnummers`
+
 /** For each letter, how many persons it has and how many of them have a gap in each column. */
 export function countPersonGapsByLetter(rows: readonly PersonGaps[]) {
   const letters = new Map<string, { columns: Record<PersonGapColumn, number>; persons: number }>()

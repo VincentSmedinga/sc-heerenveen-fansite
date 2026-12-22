@@ -13279,3 +13279,10 @@
 - **Besluit:** op het profiel staat zo'n nummer als tekst, met een link naar het formulier van dat seizoen, en de server weigert een wijziging (#2401).
 - **Waarom:** daar vraagt het formulier wat er met het nummer is gebeurd (#1930), en lege nummers staan in geen opstelling.
 - **Alternatieven:** die vraag per seizoen op het profiel.
+
+## Een ontbrekend rugnummer telt alleen in een seizoen waarin we de helft of meer kennen
+
+- **Datum:** 22 december 2026
+- **Besluit:** de lijst "Rugnummers die ontbreken" onder Kwaliteit toont alleen de seizoenen waarin minstens de helft van de spelers een rugnummer heeft, ook de spelers uit de selectie (#2402).
+- **Waarom:** daar is een ontbrekend nummer waarschijnlijk te vinden. In de andere seizoenen is bijna alles leeg.
+- **Alternatieven:** alle seizoenen; een kolom per profiel; niet tellen.
