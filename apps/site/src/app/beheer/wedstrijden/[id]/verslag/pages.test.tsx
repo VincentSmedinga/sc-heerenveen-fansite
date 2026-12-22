@@ -174,6 +174,18 @@ describe('the report screen', () => {
     await expect(page('x')).rejects.toThrow('not found')
   })
 
+  it('puts the goals of the home club first in the result, as the heading does', async () => {
+    expect(await page(matchId)).toContain('Uitslag 2–1')
+
+    await database.db.update(matches).set({ goalsAgainst: 3, goalsFor: 0, home: false }).where(eq(matches.id, matchId))
+
+    const away = await page(matchId)
+
+    expect(away).toContain('N.E.C. - sc Heerenveen')
+    expect(away).toContain('Uitslag 3–0')
+    expect(away).not.toContain('Uitslag 0–3')
+  })
+
   it('has a card with a link to the screen that reads a pasted text, for a new report and for one that is stored', async () => {
     const card = (html: string) => html.match(/<section[^>]*aria-labelledby="plakken-kop".*?<\/section>/su)?.[0] ?? ''
 

@@ -3,6 +3,7 @@ import type { TestDatabase } from '@fansite/db/test-database'
 import { withClubs } from '@fansite/db/clubs'
 import { adminUsers, matches, type NewMatch, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
+import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -108,6 +109,18 @@ describe('the screen Tekst plakken', () => {
     await expect(page(matchId)).rejects.toThrow('not found')
     await expect(page(999_999)).rejects.toThrow('not found')
     await expect(page('x')).rejects.toThrow('not found')
+  })
+
+  it('puts the goals of the home club first in the result, as the heading does', async () => {
+    expect(await page(matchId)).toContain('Uitslag 2–1')
+
+    await database.db.update(matches).set({ goalsAgainst: 3, goalsFor: 0, home: false }).where(eq(matches.id, matchId))
+
+    const away = await page(matchId)
+
+    expect(away).toContain('N.E.C. - sc Heerenveen')
+    expect(away).toContain('Uitslag 3–0')
+    expect(away).not.toContain('Uitslag 0–3')
   })
 
   it('has one h1 with the clubs, a card for the text and a card for the format, and a way back', async () => {

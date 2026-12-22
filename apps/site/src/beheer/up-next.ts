@@ -76,9 +76,13 @@ const dutchDay = new Intl.DateTimeFormat('en-CA', {
   year: 'numeric',
 })
 
+/** The goals in the order of the match, as the heading puts the clubs: the home club first. */
+export const scoreSides = (match: Pick<UpNextRow, 'home'>, ours: number, opponent: number): [number, number] =>
+  match.home ? [ours, opponent] : [opponent, ours]
+
 /** A score in the order of the match: `2 - 1`. */
 const scoreOf = (match: Pick<UpNextRow, 'home'>, ours: number, opponent: number) =>
-  match.home ? `${ours} - ${opponent}` : `${opponent} - ${ours}`
+  scoreSides(match, ours, opponent).join(' - ')
 
 /**
  * What the start page of the admin tells about the matches of the current season: the step of

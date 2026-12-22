@@ -13138,3 +13138,11 @@
   De bron staat in de uitklapper zoals op de andere pagina's, zodat de kaart rustig blijft.
 - **Alternatieven:** een gewone tabel met het hogere getal vet (goedkoopst, maar het slechtst te overzien); drie balken en de rest achter "Meer cijfers" (korter, maar verbergt getallen); de kaart over de volle breedte onder de wedstrijd; een bronregel onder de kaart; geen kaart voor de oude wedstrijden.
 - **Niet nu:** getallen per helft en statistieken per speler per wedstrijd: de kaart blijft kort, en beide kunnen later in een eigen issue.
+
+## De uitslag op het verslagformulier en bij Verslag plakken staat in de volgorde van de kop
+
+- **Datum:** 22 december 2026
+- **Besluit:** de regel "Uitslag" op het verslagformulier en op Verslag plakken zet de doelpunten van de thuisclub voorop, zoals de kop erboven de clubs zet, dus `0–3` bij een uitwedstrijd van ons (#2364).
+  `scoreSides` in `apps/site/src/beheer/up-next.ts` geeft de volgorde uit `home` en wordt gedeeld met de startpagina van Beheer; elke plek houdt haar eigen schrijfwijze.
+- **Waarom:** de kop zet de thuisclub voorop en de uitslag zette onze doelpunten voorop, zodat een uitwedstrijd de verkeerde kant op las.
+- **Alternatieven:** de kop en de uitslag allebei met sc Heerenveen voorop (de kop volgt de volgorde van de wedstrijd, ook elders in Beheer).
