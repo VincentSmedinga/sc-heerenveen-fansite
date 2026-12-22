@@ -3,7 +3,7 @@ export type HeadProps = {
    * The address of a script of the site that runs once the page is read, such as
    * `/stats.js`. It is a classic script with `defer`, on the same origin as the page.
    */
-  deferredScript?: string
+  deferredScript?: string | undefined
   /**
    * The address of a script of the site that runs before the first paint, such as `/theme.js`.
    * It is a classic script that blocks, on purpose, and it is on the same origin as the page.
