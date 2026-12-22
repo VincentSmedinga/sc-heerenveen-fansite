@@ -1,6 +1,7 @@
 import type { Database } from '@fansite/db/client'
 
 import { matches, matchPredictionCounts, predictions, supporters } from '@fansite/db/schema'
+import { homeFirst } from '@fansite/design-system/score'
 import { and, eq } from 'drizzle-orm'
 
 import { cacheForKey } from '#src/cache'
@@ -101,7 +102,9 @@ function playedScore(match: ResultColumns) {
     return undefined
   }
 
-  return match.home ? { away: goalsAgainst, home: goalsFor } : { away: goalsFor, home: goalsAgainst }
+  const [home, away] = homeFirst(match.home, goalsFor, goalsAgainst)
+
+  return { away, home }
 }
 
 const outcomes = ['loss', 'draw', 'win'] as const

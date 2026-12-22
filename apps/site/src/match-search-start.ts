@@ -2,6 +2,7 @@ import type { SearchableMatch } from '@fansite/db/match-search'
 
 import { isAtHome } from '@fansite/db/venue'
 import { formatNumber } from '@fansite/design-system/number'
+import { homeFirst } from '@fansite/design-system/score'
 
 import { type MatchResult, resultOf } from './match-result'
 import {
@@ -47,7 +48,7 @@ const noteOf = (note: string | undefined) => (note === undefined ? {} : { note }
  * before it, so an away match says "uit" before it (#2374).
  */
 function scoreOf({ goalsAgainst, goalsFor, home, neutral }: SearchableMatch) {
-  const score = home ? `${goalsFor}–${goalsAgainst}` : `${goalsAgainst}–${goalsFor}`
+  const score = homeFirst(home, goalsFor, goalsAgainst).join('–')
 
   return home || neutral ? score : `uit ${score}`
 }
@@ -201,7 +202,7 @@ export function onThisDayOf(all: readonly SearchableMatch[], now: Date): OnThisD
     matches: found.map((match) => ({
       clubs: match.home ? `sc Heerenveen – ${match.opponent}` : `${match.opponent} – sc Heerenveen`,
       outcome: resultOf(match),
-      score: match.home ? `${match.goalsFor}–${match.goalsAgainst}` : `${match.goalsAgainst}–${match.goalsFor}`,
+      score: homeFirst(match.home, match.goalsFor, match.goalsAgainst).join('–'),
       ...shootOutOf(match),
       year: match.matchDate.slice(0, 4),
     })),

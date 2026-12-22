@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { describeEntryKickoff } from '@fansite/db/match-edits'
 import { phaseOf } from '@fansite/db/match-reports'
 import { Card, Heading, Link, Notice, Page, Strong, Text } from '@fansite/design-system'
+import { homeFirst } from '@fansite/design-system/score'
 import { notFound } from 'next/navigation'
 
 import { finishPath, reportPath } from '#src/app/beheer/wedstrijden/paths'
@@ -39,7 +40,7 @@ export default async function LiveReportPage({ params }: Props) {
   }
 
   const { goals, match, report } = screen
-  const clubs = match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`
+  const clubs = homeFirst(match.home, 'sc Heerenveen', match.opponent).join(' - ')
   const phase = phaseOf(match, new Date())
   const view = report === undefined ? undefined : liveViewOf(report, goals)
   // What the rules find in the report as it is stored, so what a quick entry left to check.
@@ -49,12 +50,7 @@ export default async function LiveReportPage({ params }: Props) {
       : Object.values(checkReportForm(valuesOfReport(report, goals, screen.squad), contextOf(screen)).errors).filter(
           (message) => message !== undefined,
         )
-  const score =
-    view === undefined
-      ? ''
-      : match.home
-        ? `${view.score.ours}–${view.score.opponent}`
-        : `${view.score.opponent}–${view.score.ours}`
+  const score = view === undefined ? '' : homeFirst(match.home, view.score.ours, view.score.opponent).join('–')
 
   return (
     <Page.Main areas={adminAreas} className={compact}>

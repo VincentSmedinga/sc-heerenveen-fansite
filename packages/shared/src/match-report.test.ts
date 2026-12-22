@@ -33,6 +33,7 @@ const match: ReportMatch = {
   extraTime: false,
   goalsAgainst: 1,
   goalsFor: 2,
+  home: true,
   penaltiesAgainst: null,
   penaltiesFor: null,
   status: 'played',
@@ -1381,5 +1382,22 @@ describe('playerMinutes', () => {
     report.cards.push({ appearanceId: 3, kind: 'geel', minute: null, stoppageMinutes: null })
 
     expect(playerMinutes(report, match, 3)).toBe(90)
+  })
+})
+
+describe('the messages of an away match, the home club first (#2375)', () => {
+  const messages = (report: MatchReport, of: ReportMatch) =>
+    checkMatchReport(report, of).errors.map((issue) => issue.message)
+
+  it('writes what the goals give and the result', () => {
+    expect(messages(valid(), { ...match, goalsFor: 3, home: false })).toEqual([
+      'De doelpunten geven 1–2 en de uitslag is 1–3. Pas de doelpunten of de uitslag aan.',
+    ])
+  })
+
+  it('writes the result of the shoot-out', () => {
+    expect(messages(withShootout(), { ...cupMatch, home: false, penaltiesFor: 5 })).toEqual([
+      expect.stringContaining('en de uitslag van de serie is 3–5.'),
+    ])
   })
 })

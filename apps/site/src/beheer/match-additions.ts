@@ -219,7 +219,14 @@ export function validateAdd(
         verlenging: 'nee',
       },
     } satisfies MatchValues,
-    { competition: competition ?? 'Eredivisie', dataSource: 'redactie', opponent, squad: [], stadiumIds: [] },
+    {
+      competition: competition ?? 'Eredivisie',
+      dataSource: 'redactie',
+      home: values.thuis === 'thuis',
+      opponent,
+      squad: [],
+      stadiumIds: [],
+    },
   )
 
   for (const [id, message] of Object.entries(checked.errors ?? {})) {

@@ -1,6 +1,8 @@
 import type { PublicLeagueResult } from '@fansite/db/queries'
 import type { FormResult } from '@fansite/design-system'
 
+import { homeFirst } from '@fansite/design-system/score'
+
 /** How many of the latest league results the form of a club shows. */
 const formLength = 5
 
@@ -34,4 +36,4 @@ export function formOf(results: readonly PublicLeagueResult[], club: string) {
  * that "2–1" reads the way the clubs are named. `home` is whether sc Heerenveen was at home.
  */
 export const meetingScoreOf = (meeting: { goalsAgainst: number; goalsFor: number }, home: boolean) =>
-  home ? ([meeting.goalsFor, meeting.goalsAgainst] as const) : ([meeting.goalsAgainst, meeting.goalsFor] as const)
+  homeFirst(home, meeting.goalsFor, meeting.goalsAgainst)

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { Card, DataTable, type DataTableTextRow, Heading, Link, Text, Time } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
+import { homeFirst } from '@fansite/design-system/score'
 
 import type { MatchPage } from './match-pages'
 import type { AllMatch } from './matches'
@@ -133,7 +134,7 @@ function cellOf(
  * (#2374). Only a match with both scores counts.
  */
 function Result({ goalsAgainst, goalsFor, home, neutral, opponent }: AllMatch) {
-  const [first, second] = home ? [goalsFor, goalsAgainst] : [goalsAgainst, goalsFor]
+  const [first, second] = homeFirst(home, goalsFor, goalsAgainst)
 
   // Some names from Wikipedia end with an asterisk, which would read as a footnote.
   return (

@@ -2,6 +2,7 @@ import type { Database } from '@fansite/db/client'
 
 import { clubs, matches, predictions, supporters } from '@fansite/db/schema'
 import { formatNumber } from '@fansite/design-system/number'
+import { homeFirst } from '@fansite/design-system/score'
 import { and, desc, eq, sql } from 'drizzle-orm'
 
 import { cacheForKey } from '#src/cache'
@@ -211,14 +212,18 @@ export async function loadRankedMatches(db: Database): Promise<RankedMatch[]> {
     )
     .orderBy(desc(matches.matchDate), desc(matches.kickoffAt), desc(matches.id))
 
-  return rows.map((row) => ({
-    ...clubsOf(row),
-    awayGoals: (row.home ? row.goalsAgainst : row.goalsFor) ?? 0,
-    homeGoals: (row.home ? row.goalsFor : row.goalsAgainst) ?? 0,
-    id: row.id,
-    matchDate: row.matchDate,
-    season: row.season,
-  }))
+  return rows.map((row) => {
+    const [homeGoals, awayGoals] = homeFirst(row.home, row.goalsFor ?? 0, row.goalsAgainst ?? 0)
+
+    return {
+      ...clubsOf(row),
+      awayGoals,
+      homeGoals,
+      id: row.id,
+      matchDate: row.matchDate,
+      season: row.season,
+    }
+  })
 }
 
 /** The seasons that have predictions of a match that was played, the newest first. */

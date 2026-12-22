@@ -12,6 +12,7 @@ import {
   supporters,
 } from '@fansite/db/schema'
 import { nameInFront, shownAppearanceName, shownPlayerName } from '@fansite/db/shown-name'
+import { homeFirst } from '@fansite/design-system/score'
 import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm'
 
 import { cacheFor, cacheForKey } from '#src/cache'
@@ -313,9 +314,7 @@ export async function loadSeasonWinners(db: Database, season: string): Promise<S
 export function resultLine(match: Pick<SeasonWinner, 'goalsAgainst' | 'goalsFor' | 'home' | 'neutral' | 'opponent'>) {
   const { goalsAgainst, goalsFor } = match
   const score =
-    goalsFor === null || goalsAgainst === null
-      ? ''
-      : `, ${match.home ? goalsFor : goalsAgainst}–${match.home ? goalsAgainst : goalsFor}`
+    goalsFor === null || goalsAgainst === null ? '' : `, ${homeFirst(match.home, goalsFor, goalsAgainst).join('–')}`
 
   return `${match.neutral === true ? 'Op neutraal terrein' : match.home ? 'Thuis' : 'Uit'} tegen ${match.opponent}${score}`
 }

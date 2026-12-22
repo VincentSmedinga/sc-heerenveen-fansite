@@ -1,3 +1,4 @@
+import { homeFirst } from '@fansite/design-system/score'
 /*
  * The score after each goal of a match, for the page of a match and for the matches under a
  * top scorer: the order of the goals, when the score is certain, and what it is then. There is
@@ -52,6 +53,8 @@ export function scoresAfter(goals: readonly { ours: boolean }[], home: boolean):
     ourGoals += ours ? 1 : 0
     theirGoals += ours ? 0 : 1
 
-    return { away: home ? theirGoals : ourGoals, home: home ? ourGoals : theirGoals }
+    const [atHome, away] = homeFirst(home, ourGoals, theirGoals)
+
+    return { away, home: atHome }
   })
 }

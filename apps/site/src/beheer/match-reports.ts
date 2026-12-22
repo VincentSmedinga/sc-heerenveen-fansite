@@ -41,6 +41,7 @@ import {
 } from '@fansite/db/schema'
 import { shownClubPlayerName, shownPlayerName, shownSearchTerm } from '@fansite/db/shown-name'
 import { storeCompleteness } from '@fansite/db/store-completeness'
+import { homeFirst } from '@fansite/design-system/score'
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, or } from 'drizzle-orm'
 import { createHash } from 'node:crypto'
 
@@ -894,7 +895,7 @@ export async function saveReport(
     await rejectPending(transaction, id, now, ['goals'])
     await recordAction(
       transaction,
-      { action: 'match.edit', detail: describeReport(plan), itemId: id, reason: reportReason, userId },
+      { action: 'match.edit', detail: describeReport(plan, match.home), itemId: id, reason: reportReason, userId },
       now,
     )
 
@@ -1036,7 +1037,7 @@ function byKick(a: readonly [boolean, number, ...unknown[]], b: readonly [boolea
 }
 
 /** Describes what the report holds for the log: the numbers of each list. */
-function describeReport(plan: ReportPlan) {
+function describeReport(plan: ReportPlan, home: boolean) {
   const count = (number: number, one: string, many: string) => `${number} ${number === 1 ? one : many}`
 
   return [
@@ -1047,7 +1048,9 @@ function describeReport(plan: ReportPlan) {
     count(plan.cards.length, 'kaart', 'kaarten'),
     count(plan.incidents.length, 'strafschop', 'strafschoppen'),
     ...(plan.shootout.length === 0 ? [] : [count(plan.shootout.length, 'schot in de serie', 'schoten in de serie')]),
-    ...(plan.halfTime === null ? [] : [`ruststand ${plan.halfTime.for}-${plan.halfTime.against}`]),
+    ...(plan.halfTime === null
+      ? []
+      : [`ruststand ${homeFirst(home, plan.halfTime.for, plan.halfTime.against).join('-')}`]),
   ].join(', ')
 }
 

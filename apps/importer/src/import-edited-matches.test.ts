@@ -20,9 +20,10 @@ import { asc, eq } from 'drizzle-orm'
 import { readFileSync } from 'node:fs'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
+import type { ReadMatch } from './read-wikipedia.ts'
 import type { Handler, TestServer } from './test-server.ts'
 
-import { conflictReason } from './edited-matches.ts'
+import { conflictReason, importEditedMatch } from './edited-matches.ts'
 import { runChangesCommand } from './import-changes.ts'
 import { runImport } from './import-feeds.ts'
 import { importMatches, importPastSeason } from './import-matches.ts'
@@ -1549,5 +1550,90 @@ describe('an opponent stored with the asterisk of a footnote (#1853)', () => {
       { opponent: 'FC Twente', stadium: 'Sportpark Test' },
     ])
     expect(await edits()).toMatchObject([{ factsEdited: true }])
+  })
+})
+
+describe('a difference stored with our shoot-out first, of an away match (#2375)', () => {
+  // We won the shoot-out 4–3, Wikipedia says 5–3.
+  const now = 'N.E.C. 1–1 sc Heerenveen (na verlenging, strafschoppen 3–5)'
+  const then = 'N.E.C. 1–1 sc Heerenveen (na verlenging, strafschoppen 5–3)'
+  const entryThen = 'N.E.C. 1–1 sc Heerenveen (na verlenging, strafschoppen 4–3)'
+
+  /** Round 1 as an away match the editors entered, and one run over the page of Wikipedia. */
+  async function judge(at: Date) {
+    const match = (await row(roundOne))!
+    const [edit] = await edits()
+    const wikipedia = { ...match, penaltiesFor: 5 } as unknown as ReadMatch
+
+    return importEditedMatch(
+      database.db,
+      { before: match, edit, hasReport: false, storedGoals: [], wikipedia, wikipediaGoals: [] },
+      at,
+    )
+  }
+
+  /** The difference of one run, rewritten as a run before #2375 stored it. */
+  async function keptBefore() {
+    const { server } = await serve()
+
+    await importAt(server, first)
+    await enter(
+      roundOne,
+      {
+        competition: 'KNVB Beker',
+        extraTime: true,
+        goalsAgainst: 1,
+        goalsFor: 1,
+        home: false,
+        opponent: 'N.E.C.',
+        penaltiesAgainst: 3,
+        penaltiesFor: 4,
+      },
+      ['result'],
+    )
+    await judge(later(first, 1))
+    expect(await database.db.select().from(matchChanges)).toMatchObject([{ newValue: now }])
+    await database.db.update(matchChanges).set({ newValue: then, oldValue: entryThen })
+    await database.db.update(matchEdits).set({ reportedResult: then })
+  }
+
+  it('sees a waiting one again instead of doubling it, in the order of today', async () => {
+    await keptBefore()
+
+    expect((await judge(later(first, 2))).warnings).toEqual([])
+    expect(await database.db.select().from(matchChanges)).toMatchObject([
+      { newValue: now, oldValue: 'N.E.C. 1–1 sc Heerenveen (na verlenging, strafschoppen 3–4)', status: 'pending' },
+    ])
+    expect(await log()).toHaveLength(1)
+  })
+
+  it('does not bring one back that was seen again and then rejected', async () => {
+    await keptBefore()
+    await judge(later(first, 2))
+    expect(await edits()).toMatchObject([{ reportedResult: now }])
+
+    const [change] = await database.db.select().from(matchChanges)
+
+    await decideConflict(database.db, change!.id, { kind: 'keep', resolution: 'person', userId: adminId }, first)
+
+    const lines = (await log()).length
+
+    expect((await judge(later(first, 3))).warnings).toEqual([])
+    expect(await database.db.select().from(matchChanges)).toMatchObject([{ newValue: now, status: 'rejected' }])
+    expect(await log()).toHaveLength(lines)
+  })
+
+  it('does not bring a rejected one back, and says nothing', async () => {
+    await keptBefore()
+
+    const [change] = await database.db.select().from(matchChanges)
+
+    await decideConflict(database.db, change!.id, { kind: 'keep', resolution: 'person', userId: adminId }, first)
+
+    const lines = (await log()).length
+
+    expect((await judge(later(first, 2))).warnings).toEqual([])
+    expect(await database.db.select().from(matchChanges)).toMatchObject([{ newValue: then, status: 'rejected' }])
+    expect(await log()).toHaveLength(lines)
   })
 })
