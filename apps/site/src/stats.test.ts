@@ -99,6 +99,13 @@ describe('POST /stats', () => {
     })
   })
 
+  it('passes on no title of a search page, which holds what was typed', async () => {
+    await createStatsHandler()(request({ ...view, path: '/nieuws/zoeken', title: 'Zoeken: iets' }))
+    await arrived(1)
+
+    expect(calls[0]?.body.hits[0]).toMatchObject({ path: '/nieuws/zoeken', title: '' })
+  })
+
   it('does nothing without settings', async () => {
     const { GOATCOUNTER_URL } = process.env
     vi.stubEnv('GOATCOUNTER_URL', '')

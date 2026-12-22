@@ -19,6 +19,8 @@ const arrived: { authorization: string | undefined; view: View }[] = []
 let goatCounter: Server
 let site: ChildProcess
 let origin: string
+let brokenSite: ChildProcess
+let brokenOrigin: string
 
 /** A port that is free now. */
 async function freePort() {
@@ -28,6 +30,33 @@ async function freePort() {
   server.close()
 
   return port
+}
+
+/** Starts a copy of the site with these variables, and gives it and its address. */
+async function startSite(variables: Record<string, string>): Promise<[ChildProcess, string]> {
+  const port = await freePort()
+  const address = `http://127.0.0.1:${port}`
+  const server = spawn(
+    process.execPath,
+    ['--env-file-if-exists=../../.env', path.join(folder, 'apps/site/server.js')],
+    {
+      cwd: app,
+      env: { ...process.env, ...variables, HOSTNAME: '127.0.0.1', PORT: String(port), SITE_ENV: 'local' },
+      stdio: ['ignore', 'ignore', 'ignore'],
+    },
+  )
+  await expect
+    .poll(
+      () =>
+        fetch(`${address}/robots.txt`).then(
+          (response) => response.status,
+          () => 0,
+        ),
+      { timeout: 60_000 },
+    )
+    .toBe(200)
+
+  return [server, address]
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -47,34 +76,18 @@ test.describe('with the settings of GoatCounter', () => {
     }).listen(0, '127.0.0.1')
     await once(goatCounter, 'listening')
 
-    const port = await freePort()
-    origin = `http://127.0.0.1:${port}`
-    site = spawn(process.execPath, ['--env-file-if-exists=../../.env', path.join(folder, 'apps/site/server.js')], {
-      cwd: app,
-      env: {
-        ...process.env,
-        GOATCOUNTER_TOKEN: 'made-up-key',
-        GOATCOUNTER_URL: `http://127.0.0.1:${(goatCounter.address() as net.AddressInfo).port}`,
-        HOSTNAME: '127.0.0.1',
-        PORT: String(port),
-        SITE_ENV: 'local',
-      },
-      stdio: ['ignore', 'ignore', 'inherit'],
-    })
-    await expect
-      .poll(
-        () =>
-          fetch(`${origin}/robots.txt`).then(
-            (response) => response.status,
-            () => 0,
-          ),
-        { timeout: 60_000 },
-      )
-      .toBe(200)
+    const settings = {
+      GOATCOUNTER_TOKEN: 'made-up-key',
+      GOATCOUNTER_URL: `http://127.0.0.1:${(goatCounter.address() as net.AddressInfo).port}`,
+    }
+    ;[site, origin] = await startSite(settings)
+    // A second copy that reaches no database, for the error page. Nothing listens on port 1.
+    ;[brokenSite, brokenOrigin] = await startSite({ ...settings, DATABASE_URL: 'mysql://root@127.0.0.1:1/fansite' })
   })
 
   test.afterAll(async () => {
     site.kill()
+    brokenSite.kill()
     goatCounter.close()
   })
 
@@ -107,6 +120,19 @@ test.describe('with the settings of GoatCounter', () => {
     }
 
     expect(requested).not.toContain(`${origin}/stats`)
+  })
+
+  // Next.js sends an empty page with a 500 and builds it in the browser, where the script that
+  // React adds to the head doesn't run.
+  test('loads no script and sends nothing on the error page of an error that nothing caught', async ({ page }) => {
+    const requested = watchRequests(page)
+
+    const response = await page.goto(`${brokenOrigin}/fans/foarsizzing`, { waitUntil: 'load' })
+
+    expect(response?.status()).toBe(500)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Er ging iets mis')
+    await expect(page.locator('script[src="/stats.js"]')).toHaveCount(1)
+    expect(requested.filter((url) => /\/stats(\.js)?$/.test(url))).toEqual([])
   })
 })
 

@@ -3,6 +3,8 @@
 // the title, the page you came from without query or anchor, and the width of the screen. It
 // asks nothing of another domain. A visitor with Do Not Track or Global Privacy Control on, the
 // admin, the personal pages of Fans, the error page and the page "niet gevonden" send nothing.
+// The page of an error that nothing caught is built in the browser, where a script that React
+// adds doesn't run, so this file isn't even loaded there.
 ;(() => {
   // The same list as src/stats-paths.ts; src/stats-script.test.ts compares them.
   const uncounted = [
@@ -49,7 +51,8 @@
       JSON.stringify({
         path: location.pathname,
         referrer: referrer(),
-        title: document.title.slice(0, 200),
+        // The title of a search page holds what was typed, so it stays here.
+        title: location.pathname.endsWith('/zoeken') ? '' : document.title.slice(0, 200),
         width: Math.round(screen.width),
       }),
     )

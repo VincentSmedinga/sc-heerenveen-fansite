@@ -12,6 +12,6 @@ export const uncountedPaths = [
   '/fans/geblokkeerd',
 ] as const
 
-/** Whether a page view of this path is never counted. `/beheerder` is, `/beheer/x` isn't. */
+/** Whether a page view of this path is never counted: `/beheer/x` is, `/beheerder` isn't. */
 export const isUncountedPath = (pathname: string) =>
   uncountedPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`))

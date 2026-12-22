@@ -53,6 +53,18 @@ describe('public/stats.js', () => {
     ])
   })
 
+  it.each(['/nieuws/zoeken', '/spelers/zoeken', '/wedstrijden/zoeken'])(
+    'sends no title on %s, where the title holds what was typed',
+    (path) => {
+      history.replaceState(null, '', `${path}?q=iets`)
+      document.title = 'Zoeken: iets'
+
+      run()
+
+      expect(sent()[0]?.view).toMatchObject({ path, title: '' })
+    },
+  )
+
   it('cuts a long title', () => {
     document.title = 'a'.repeat(300)
 

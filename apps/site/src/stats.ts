@@ -225,7 +225,9 @@ export function createStatsHandler() {
       path: view.path,
       ref: view.referrer,
       size: [view.width],
-      title: view.title,
+      // The title of a search page holds what was typed, so it goes no further. The script
+      // leaves it out already.
+      title: view.path.endsWith('/zoeken') ? '' : view.title,
       user_agent: userAgent,
     })
 

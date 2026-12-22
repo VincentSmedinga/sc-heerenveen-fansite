@@ -99,8 +99,8 @@ export async function checkPage(page: Page, requested: readonly string[] = []) {
   page.off('requestfinished', closed)
   page.off('requestfailed', closed)
   const loaded = await page.evaluate(() => performance.getEntriesByType('resource').map((entry) => entry.name))
-  // Of the requests also a `data:` address, such as the image of a card, which is in the page
-  // itself and asks nothing.
+  // A `data:` address among the requests, such as the image of a card, is left out: it is in
+  // the page itself and asks nothing of a server.
   const asked = [...loaded, ...requested.filter((url) => /^https?:/.test(url))]
   const foreign = new Set(asked.map((url) => new URL(url).origin).filter((other) => other !== origin))
 
