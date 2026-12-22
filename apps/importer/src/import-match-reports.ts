@@ -25,7 +25,7 @@ import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm'
 import path from 'node:path'
 import * as z from 'zod'
 
-import { describeMiddleNameLinks } from './link-opponent-persons.ts'
+import { describeFuzzyNameLinks, describeMiddleNameLinks } from './link-opponent-persons.ts'
 import { looseNameKey } from './old-site-report.ts'
 import { type ReportStore, storeReport } from './store-match-report.ts'
 import { describeError } from './text.ts'
@@ -397,13 +397,22 @@ async function importMatchReports(
 
   for (const { label, report, row } of todo) {
     const goals: StoredGoal[] = (
-      await db.select().from(matchGoals).where(eq(matchGoals.matchId, row.id)).orderBy(asc(matchGoals.id))
-    ).map((goal) => ({ ...goal, name: goal.sourceName }))
+      await db
+        .select({ goal: matchGoals, personName: persons.name })
+        .from(matchGoals)
+        .leftJoin(persons, eq(persons.id, matchGoals.personId))
+        .where(eq(matchGoals.matchId, row.id))
+        .orderBy(asc(matchGoals.id))
+    ).map(({ goal, personName }) => ({ ...goal, name: goal.sourceName, personName }))
     const links = linkStatsApiGoals(report, goals)
 
     for (const [index, goal] of goals.entries()) {
       if (links[index]!.appearance === null) {
         lines.push(`${label}: the goal of ${goal.name} in minute ${goal.minute ?? '?'} does not fit the files`)
+      } else if (links[index]!.byFirstName) {
+        lines.push(
+          `${label}: the goal of ${goal.name} in minute ${goal.minute ?? '?'} fits a goal of the files through the first name of '${goal.personName}'`,
+        )
       }
     }
 
@@ -430,7 +439,7 @@ async function importMatchReports(
     const stored = await storeReport(db, row.id, statsApiReportSource, report, status, links)
 
     counts[stored.outcome] += 1
-    lines.push(...describeMiddleNameLinks(stored.middleLinks))
+    lines.push(...describeMiddleNameLinks(stored.middleLinks), ...describeFuzzyNameLinks(stored.fuzzyLinks))
   }
 
   lines.push(formatMatchReportsCounts(counts))

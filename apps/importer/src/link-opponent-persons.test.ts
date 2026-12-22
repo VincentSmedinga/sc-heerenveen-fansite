@@ -36,54 +36,100 @@ describe('describeOpponentPersons', () => {
   it('says nothing when there was no row to look at, else how each row ended', () => {
     expect(
       describeOpponentPersons({
+        club: 0,
         excepted: 0,
+        fuzzyLinks: [],
         goal: 0,
+        letter: 0,
         middle: 0,
         middleLinks: [],
         name: 0,
         nobody: 0,
         several: 0,
         squad: 0,
+        start: 0,
       }),
     ).toEqual([])
     expect(
       describeOpponentPersons({
+        club: 0,
         excepted: 0,
+        fuzzyLinks: [],
         goal: 2,
+        letter: 0,
         middle: 0,
         middleLinks: [],
         name: 3,
         nobody: 4,
         several: 1,
         squad: 0,
+        start: 0,
       }),
     ).toEqual([
       "Opponents' players: 2 got a person through a goal, 3 through the name, 4 left without (the name fits nobody), 1 left without (the name fits more than one person).",
     ])
     expect(
       describeOpponentPersons({
+        club: 0,
         excepted: 0,
+        fuzzyLinks: [],
         goal: 0,
+        letter: 0,
         middle: 0,
         middleLinks: [],
         name: 0,
         nobody: 0,
         several: 0,
         squad: 5,
+        start: 0,
       })[0],
     ).toContain('5 through the squad of the club, ')
     expect(
       describeOpponentPersons({
+        club: 0,
         excepted: 1,
+        fuzzyLinks: [],
         goal: 0,
+        letter: 0,
         middle: 0,
         middleLinks: [],
         name: 0,
         nobody: 0,
         several: 0,
         squad: 0,
+        start: 0,
       })[0],
     ).toContain('1 left without (on the list of namesakes)')
+  })
+
+  it('counts and names the links of the same name at the club, the start of a name and one letter (#2355)', () => {
+    const lines = describeOpponentPersons({
+      club: 1,
+      excepted: 0,
+      fuzzyLinks: [
+        { club: 'N.E.C.', name: 'Jan', person: 'Jan Test', rule: 'club' },
+        { club: 'N.E.C.', name: 'Jan Piet', person: 'Jan Piet Test', rule: 'start' },
+        { club: 'N.E.C.', name: 'Jan Tesd', person: 'Jan Test', rule: 'letter' },
+      ],
+      goal: 0,
+      letter: 1,
+      middle: 0,
+      middleLinks: [],
+      name: 0,
+      nobody: 0,
+      several: 0,
+      squad: 0,
+      start: 1,
+    })
+
+    expect(lines[0]).toContain(
+      '1 through the same name at the club, 1 through the start of a longer name, 1 through a name with one letter of difference, ',
+    )
+    expect(lines.slice(1)).toEqual([
+      "Opponents' players: 'Jan' of N.E.C. got the person 'Jan Test' through the same name at the club.",
+      "Opponents' players: 'Jan Piet' of N.E.C. got the person 'Jan Piet Test' through the start of a longer name.",
+      "Opponents' players: 'Jan Tesd' of N.E.C. got the person 'Jan Test' through a name with one letter of difference.",
+    ])
   })
 })
 

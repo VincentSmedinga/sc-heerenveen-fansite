@@ -4,7 +4,7 @@
 import type { Database } from '@fansite/db/client'
 import type { CardKind, IncidentKind } from '@fansite/shared/match-report'
 
-import { linkOpponentPersons, type MiddleNameLink } from '@fansite/db/opponent-persons'
+import { type FuzzyNameLink, linkOpponentPersons, type MiddleNameLink } from '@fansite/db/opponent-persons'
 import {
   matchAppearances,
   matchCards,
@@ -50,7 +50,7 @@ export async function storeReport(
   report: StorableReport,
   status: 'bezig' | 'klaar',
   links: readonly ReportLink[],
-): Promise<{ middleLinks: MiddleNameLink[]; outcome: 'unchanged' | 'written' }> {
+): Promise<{ fuzzyLinks: FuzzyNameLink[]; middleLinks: MiddleNameLink[]; outcome: 'unchanged' | 'written' }> {
   const header = {
     formationOpponent: report.formationOpponent,
     formationOurs: report.formationOurs,
@@ -83,7 +83,7 @@ export async function storeReport(
   )
 
   if ((await storedSignature(db, matchId)) === wanted) {
-    return { middleLinks: [], outcome: 'unchanged' }
+    return { fuzzyLinks: [], middleLinks: [], outcome: 'unchanged' }
   }
 
   await db.delete(matchReports).where(eq(matchReports.matchId, matchId))
@@ -157,9 +157,9 @@ export async function storeReport(
     }
   }
 
-  const { middleLinks } = await linkOpponentPersons(db, { matchId })
+  const { fuzzyLinks, middleLinks } = await linkOpponentPersons(db, { matchId })
 
-  return { middleLinks, outcome: 'written' }
+  return { fuzzyLinks, middleLinks, outcome: 'written' }
 }
 
 /** A report as text, to tell whether the stored one differs from the one the files give. */

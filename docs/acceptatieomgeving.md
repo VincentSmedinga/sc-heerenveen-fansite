@@ -625,6 +625,13 @@ Voor 2025/26 voeg je ze eerst in het beheer toe, want daar stopt de opdracht op 
    Vier daarvan blijven `bezig`, met de reden erbij: FC Emmen en Almere City (een ander doelpunt dan Wikipedia), VV IJsselmeervogels (een doelpuntenmaker die niet in de opstelling van de bestanden staat) en Fortuna Sittard (een wissel waarvan de bestanden elkaar tegenspreken).
    De regels `created` zijn de spelers die de opdracht aanmaakte, 19 voor deze seizoenen.
 
+   Na de wijziging van #2355 koppelt de gewone import elk uur ook de regels van de tegenstanders met een naam die alleen in leestekens, een begin of één letter verschilt (zie _Een speler van de tegenstander krijgt een persoon_ in de README van de importer), zonder dat je iets draait.
+   Een derde ronde koppelt daarna nog het doelpunt van Almere City – sc Heerenveen van 3 mei 2024, waarvan de bestanden de achternaam van de maker anders schrijven.
+   Daardoor toont `--match-reports --dry-run` `1 written` en is één verslag minder `bezig`: 176 `klaar` en 3 `bezig` voor 2020/21 tot en met 2024/25.
+   Draai dezelfde opdracht daarna zonder `--dry-run`.
+   Staat de map niet meer op de host, zet hem dan terug met stap 1 en 2.
+   Lees in het logboek elke regel `Opponents' players: '…' of … got the person '…' through …`: die noemt elke koppeling die niet op de hele naam rust, zodat je een verkeerde ziet.
+
 4. Klopt het, draai dan dezelfde opdracht zonder `--dry-run`, en loop de aangemaakte spelers uit de uitvoer na.
    Een tweede keer draaien verandert niets.
    De site houdt de verslagen en de lijsten van een afgelopen seizoen een uur in het geheugen.

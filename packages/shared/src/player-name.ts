@@ -22,6 +22,24 @@ const surnamePrefixes = new Set(["'t", '’t', 'da', 'de', 'den', 'der', 'di', '
 export const isNamePrefix = (word: string): boolean => surnamePrefixes.has(word.toLowerCase())
 
 /**
+ * The key of a name, to tell whether two spellings are one name (#2355): lower case, no
+ * accents, every run of other characters (a dash, a full stop, an apostrophe, spaces) one
+ * space, and the Icelandic letters as the files of TheStatsAPI write them without them: Þ is
+ * `th` and ð is `d`. `Jan-Piet de Vries jr.` is `jan piet de vries jr`. Every place that
+ * compares names uses this one function, so two keys never drift apart.
+ */
+export function nameKey(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLocaleLowerCase('nl')
+    .replaceAll('þ', 'th')
+    .replaceAll('ð', 'd')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+}
+
+/**
  * A name as text in a given name and a surname, as it is stored, without a capital. The first
  * word is the given name and the rest the surname. When a word after the first is a prefix
  * (`van`, `de`, ...), the surname starts there, so a second given name stays with the first:

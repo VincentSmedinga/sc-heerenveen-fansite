@@ -1,4 +1,5 @@
-import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
+import { nameKey } from '@fansite/shared/player-name'
+import { and, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
 
@@ -17,6 +18,13 @@ import {
 } from './schema.ts'
 import { shownClubPlayerName } from './shown-name.ts'
 
+/**
+ * A link made by a rule that goes beyond the whole name (#2355), for the log: the same name at
+ * the same club (`club`), the start of a longer name (`start`) or one letter of difference
+ * (`letter`).
+ */
+export type FuzzyNameLink = { club: string; name: string; person: string; rule: 'club' | 'letter' | 'start' }
+
 /** A link of a name without a middle name (#2204), for the log, so it can be checked. */
 export type MiddleNameLink = { club: string; name: string; person: string }
 
@@ -34,27 +42,35 @@ export type OpponentName = {
 
 /**
  * How the opponents' players of a run got a person, or did not: through a goal of the same
- * match, through the squad of the club (#1542), through the name, through a name that differs
- * in a middle name only (`middle`, #2204), `nobody` when the name fits no person, `several`
- * when it fits two or more, and `excepted` when the list of namesakes stopped it.
+ * match, through the squad of the club (#1542), through the name, through the same name at the
+ * same club (`club`), through a name that differs in a middle name only (`middle`, #2204),
+ * through the start of a longer name (`start`) or one letter of difference (`letter`, #2355),
+ * `nobody` when the name fits no person, `several` when it fits two or more, and `excepted`
+ * when the list of namesakes stopped it.
  */
 export type OpponentPersonCounts = {
+  club: number
   excepted: number
   goal: number
+  letter: number
   middle: number
   name: number
   nobody: number
   several: number
   squad: number
+  start: number
 }
 
-/** The counts of a run, with the links that were made through a middle name. */
-export type OpponentPersonResult = OpponentPersonCounts & { middleLinks: MiddleNameLink[] }
+/** The counts of a run, with the links that were made through a middle name or a fuzzy rule. */
+export type OpponentPersonResult = OpponentPersonCounts & {
+  fuzzyLinks: FuzzyNameLink[]
+  middleLinks: MiddleNameLink[]
+}
 
 /** What came of one row: the person it gets and the rule that found him, or why none. */
 type Judged = {
   outcome: keyof OpponentPersonCounts
-  /** The name of the person, only for the rule of the middle name, which the log names. */
+  /** The name of the person, only for the rules that the log names (not `name` or `squad`). */
   person?: string
   personId: null | number
   row: OpponentRow
@@ -276,16 +292,29 @@ export async function linkOpponentGoals(db: Pick<Database, 'select' | 'update'>)
  * does that, the import runs without it. A row gets its person in this order:
  *
  * 0. the name is exactly the name of a player with a person in the squad of the club (#1541),
- *    capitals and accents aside: that person, also when more persons carry the name, since
- *    the squad says which one the club has. A name that fits two such players of the squad
- *    with different persons goes on to the rules below;
+ *    in the words of `nameKey` (capitals, accents and punctuation aside): that person, also
+ *    when more persons carry the name, since the squad says which one the club has. A name that
+ *    fits two such players of the squad with different persons goes on to the rules below;
  * 1. a goal of the same match points to the row (`appearance_id`) and has a `person_id`: that
  *    person, since the page of the goal says who he is;
- * 2. the name of the row is exactly the `name` of one person, capitals and accents aside;
- * 3. when the name is nobody's exactly: it differs from the `name` of one person in middle
- *    names only (#2204, see `differsInMiddleName`);
- * 4. otherwise the row stays empty: the name fits nobody, or two or more persons, or the pair
+ * 2. the name of the row is exactly the `name` of one person, in the words of `nameKey`; two
+ *    persons make it `several`, and the row stays empty;
+ * 3. when the name is nobody's exactly: another row of the same club, of any season and source,
+ *    has the same name and a person, and all such rows share one person (#2355);
+ * 4. it differs from the `name` of one person in middle names only (#2204, see
+ *    `differsInMiddleName`);
+ * 5. its words, two or more, are the first words of the longer name of one person, who is known
+ *    at the club (#2355);
+ * 6. it differs in one letter (one more, one less or another) from the name of one person, who
+ *    is known at the club (#2355);
+ * 7. otherwise the row stays empty: the name fits nobody, or two or more persons, or the pair
  *    of name and club is in `opponentPersonExceptions`.
+ *
+ * A person is known at a club when, in any season, he is in its squad (`club_squad_players`),
+ * has a row as a player of the opponent in a match against us, scored for the club or scored an
+ * own goal against it in such a match, or missed a penalty for it. Rules 5 and 6 also want one
+ * candidate in all persons, known or not: a second person that fits makes it `several`.
+ * The links of rules 3 to 6 and of the middle name come back for the log.
  *
  * A row of ours is never touched: he has his person through `player_id`. `exceptions` is for
  * the tests; the import uses the list.
@@ -298,23 +327,31 @@ export async function linkOpponentPersons(
   }: { exceptions?: readonly { club: string; name: string }[]; matchId?: number } = {},
 ): Promise<OpponentPersonResult> {
   const counts: OpponentPersonCounts = {
+    club: 0,
     excepted: 0,
     goal: 0,
+    letter: 0,
     middle: 0,
     name: 0,
     nobody: 0,
     several: 0,
     squad: 0,
+    start: 0,
   }
   const found = new Map<number, number[]>()
   // One line in the log per name, club and person, however many rows carry the name.
   const links = new Map<string, MiddleNameLink>()
+  const fuzzy = new Map<string, FuzzyNameLink>()
 
   for (const { outcome, person, personId, row } of await judgeRows(db, exceptions, matchId)) {
     counts[outcome] += 1
 
     if (person !== undefined) {
-      links.set(`${row.clubId}|${row.name}|${personId}`, { club: row.club, name: row.name, person })
+      if (outcome === 'middle') {
+        links.set(`${row.clubId}|${row.name}|${personId}`, { club: row.club, name: row.name, person })
+      } else if (outcome === 'club' || outcome === 'letter' || outcome === 'start') {
+        fuzzy.set(`${row.clubId}|${row.name}|${personId}`, { club: row.club, name: row.name, person, rule: outcome })
+      }
     }
 
     if (personId !== null) {
@@ -326,7 +363,7 @@ export async function linkOpponentPersons(
     await giveRowsPerson(db, ids, personId)
   }
 
-  return { ...counts, middleLinks: [...links.values()] }
+  return { ...counts, fuzzyLinks: [...fuzzy.values()], middleLinks: [...links.values()] }
 }
 
 /**
@@ -411,6 +448,14 @@ export async function rememberOpponentSearch(
     .insert(opponentNameSearches)
     .values(pairs.map(({ clubId, season }) => ({ clubId, name, searchedAt, season })))
     .onDuplicateKeyUpdate({ set: { searchedAt } })
+}
+
+/** Adds a value to the set under a key. */
+function addTo<Key, Value>(map: Map<Key, Set<Value>>, key: Key, value: Value) {
+  const set = map.get(key) ?? new Set<Value>()
+
+  set.add(value)
+  map.set(key, set)
 }
 
 function chunks<T>(items: T[], size = 1000): T[][] {
@@ -503,6 +548,13 @@ async function judgeRows(
   const byName = new Map<string, number[]>()
   // The persons by first and last word, for the rule of the middle name.
   const byEnds = new Map<string, NamedPerson[]>()
+  // The persons by first word, for the rule of the start of a name.
+  const byFirst = new Map<string, NamedPerson[]>()
+  // The persons by their key with one letter left out, or with one letter replaced, for the
+  // rule of one letter of difference.
+  const byDeletion = new Map<string, Set<number>>()
+  const byBlank = new Map<string, Set<number>>()
+  const nameOf = new Map<number, string>()
 
   for (const person of await db
     .select({ id: persons.id, name: persons.name, prefix: persons.familyNamePrefix })
@@ -512,17 +564,29 @@ async function judgeRows(
     const key = nameKey(name)
     const words = key.split(' ')
     const ends = endsKey(words)
+    const named = { id: person.id, name, prefix: nameKey(person.prefix ?? ''), words }
 
+    nameOf.set(person.id, name)
     byName.set(key, [...(byName.get(key) ?? []), person.id])
-    byEnds.set(ends, [
-      ...(byEnds.get(ends) ?? []),
-      { id: person.id, name, prefix: nameKey(person.prefix ?? ''), words },
-    ])
+    byEnds.set(ends, [...(byEnds.get(ends) ?? []), named])
+    byFirst.set(words[0] ?? '', [...(byFirst.get(words[0] ?? '') ?? []), named])
+
+    for (const variant of oneLetterLess(key)) {
+      addTo(byDeletion, variant, person.id)
+    }
+    for (const variant of oneLetterBlank(key)) {
+      addTo(byBlank, variant, person.id)
+    }
   }
 
   // The squads of the clubs in the rows: the key of a name gives its person, or `null` when the
   // squad has two players of that name with different persons.
   const bySquad = new Map<number, Map<string, null | number>>()
+  // The persons a club is known by (the squad, a row of the opponent, a goal, a missed
+  // penalty), and the persons of its other rows by name, whatever the season and the source.
+  const knownAt = new Map<number, Set<number>>()
+  const sameName = new Map<number, Map<string, Set<number>>>()
+  const know = (clubId: number, personId: number) => addTo(knownAt, clubId, personId)
 
   for (const part of chunks([...new Set(rows.map((row) => row.clubId))])) {
     for (const player of await db
@@ -542,14 +606,58 @@ async function judgeRows(
         names.set(key, before === undefined || before === player.personId ? player.personId : null)
       }
       bySquad.set(player.clubId, names)
+      know(player.clubId, player.personId ?? 0)
+    }
+
+    for (const row of await db
+      .select({ clubId: matches.clubId, name: matchAppearances.sourceName, personId: matchAppearances.personId })
+      .from(matchAppearances)
+      .innerJoin(matches, eq(matches.id, matchAppearances.matchId))
+      .where(
+        and(inArray(matches.clubId, part), eq(matchAppearances.ours, false), isNotNull(matchAppearances.personId)),
+      )) {
+      const names = sameName.get(row.clubId) ?? new Map<string, Set<number>>()
+
+      addTo(names, nameKey(row.name), row.personId ?? 0)
+      sameName.set(row.clubId, names)
+      know(row.clubId, row.personId ?? 0)
+    }
+
+    // A goal for the club, or an own goal of one of its players, which counts for us.
+    for (const goal of await db
+      .select({ clubId: matches.clubId, personId: matchGoals.personId })
+      .from(matchGoals)
+      .innerJoin(matches, eq(matches.id, matchGoals.matchId))
+      .where(
+        and(
+          inArray(matches.clubId, part),
+          isNotNull(matchGoals.personId),
+          or(
+            and(eq(matchGoals.ours, false), eq(matchGoals.ownGoal, false)),
+            and(eq(matchGoals.ours, true), eq(matchGoals.ownGoal, true)),
+          ),
+        ),
+      )) {
+      know(goal.clubId, goal.personId ?? 0)
+    }
+
+    for (const miss of await db
+      .select({ clubId: matches.clubId, personId: matchPenaltyMisses.personId })
+      .from(matchPenaltyMisses)
+      .innerJoin(matches, eq(matches.id, matchPenaltyMisses.matchId))
+      .where(
+        and(inArray(matches.clubId, part), eq(matchPenaltyMisses.ours, false), isNotNull(matchPenaltyMisses.personId)),
+      )) {
+      know(miss.clubId, miss.personId ?? 0)
     }
   }
 
   const excepted = new Set(exceptions.map((one) => `${nameKey(one.club)}|${nameKey(one.name)}`))
 
-  return rows.map((row) => {
+  return rows.map((row): Judged => {
+    const key = nameKey(row.name)
     const viaGoal = byGoal.get(row.id)
-    const viaSquad = bySquad.get(row.clubId)?.get(nameKey(row.name)) ?? null
+    const viaSquad = bySquad.get(row.clubId)?.get(key) ?? null
 
     if (viaSquad !== null) {
       return { outcome: 'squad', personId: viaSquad, row }
@@ -557,11 +665,11 @@ async function judgeRows(
     if (viaGoal !== undefined) {
       return { outcome: 'goal', personId: viaGoal, row }
     }
-    if (excepted.has(`${nameKey(row.club)}|${nameKey(row.name)}`)) {
+    if (excepted.has(`${nameKey(row.club)}|${key}`)) {
       return { outcome: 'excepted', personId: null, row }
     }
 
-    const candidates = byName.get(nameKey(row.name)) ?? []
+    const candidates = byName.get(key) ?? []
     const [only] = candidates
 
     if (candidates.length > 0) {
@@ -570,24 +678,80 @@ async function judgeRows(
         : { outcome: 'several', personId: null, row }
     }
 
-    const words = nameKey(row.name).split(' ')
+    const known = knownAt.get(row.clubId) ?? new Set<number>()
+    const others = [...(sameName.get(row.clubId)?.get(key) ?? [])]
+    const [other] = others
+
+    if (others.length > 1) {
+      return { outcome: 'several', personId: null, row }
+    }
+    if (other !== undefined) {
+      return { outcome: 'club', person: nameOf.get(other) ?? '', personId: other, row }
+    }
+
+    const words = key.split(' ')
     const near = (byEnds.get(endsKey(words)) ?? []).filter((person) => differsInMiddleName(words, person))
     const [one] = near
 
-    return near.length === 1 && one !== undefined
-      ? { outcome: 'middle', person: one.name, personId: one.id, row }
-      : { outcome: near.length === 0 ? 'nobody' : 'several', personId: null, row }
+    if (near.length > 0) {
+      return one !== undefined && near.length === 1
+        ? { outcome: 'middle', person: one.name, personId: one.id, row }
+        : { outcome: 'several', personId: null, row }
+    }
+
+    // The start of a longer name: two words or more, so a single surname never links.
+    const starts =
+      words.length < 2
+        ? []
+        : (byFirst.get(words[0] ?? '') ?? []).filter(
+            (person) => person.words.length > words.length && words.every((word, at) => person.words[at] === word),
+          )
+    const [start] = starts
+
+    if (starts.length > 1) {
+      return { outcome: 'several', personId: null, row }
+    }
+    if (start !== undefined && known.has(start.id)) {
+      return { outcome: 'start', person: start.name, personId: start.id, row }
+    }
+
+    // One letter more, one letter less or another letter; two letters swapped are two.
+    const letters = new Set<number>()
+
+    for (const variant of oneLetterLess(key)) {
+      for (const id of byName.get(variant) ?? []) {
+        letters.add(id)
+      }
+    }
+    for (const id of byDeletion.get(key) ?? []) {
+      letters.add(id)
+    }
+    for (const variant of oneLetterBlank(key)) {
+      for (const id of byBlank.get(variant) ?? []) {
+        letters.add(id)
+      }
+    }
+
+    const [letter] = [...letters]
+
+    if (letters.size > 1) {
+      return { outcome: 'several', personId: null, row }
+    }
+
+    return letter !== undefined && known.has(letter)
+      ? { outcome: 'letter', person: nameOf.get(letter) ?? '', personId: letter, row }
+      : { outcome: 'nobody', personId: null, row }
   })
 }
 
-/** A name without capitals, accents and extra spaces: `Éric  van Dijk` is `eric van dijk`. */
-function nameKey(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLocaleLowerCase('nl')
-    .replace(/\s+/g, ' ')
-    .trim()
+/** The key with each one of its letters replaced by a mark that is no part of a name. */
+function oneLetterBlank(key: string): string[] {
+  return Array.from({ length: key.length }, (_, at) => `${key.slice(0, at)}\0${key.slice(at + 1)}`)
+}
+
+/** The key with each one of its letters left out. */
+function oneLetterLess(key: string): string[] {
+  return Array.from({ length: key.length }, (_, at) => key.slice(0, at) + key.slice(at + 1))
 }
 
 /** The key of a name, club and season in `opponent_name_searches`. */
