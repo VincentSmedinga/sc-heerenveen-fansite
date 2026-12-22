@@ -1659,8 +1659,10 @@ describe('the import command', () => {
     ])
     // The goals of the made-up matches differ from the made-up table: a row for each, for the
     // editors, and no warning. The last line gives the players the address of their page.
-    expect(shown).toHaveLength(9)
-    expect(shown.at(-1)).toBe('Player addresses: 25 new')
+    // The last step of the run: the scores at half-time from the goals (#2360).
+    expect(shown).toHaveLength(10)
+    expect(shown.at(-2)).toBe('Player addresses: 25 new')
+    expect(shown.at(-1)).toMatch(/^Scores at half-time from the goals: \d+ filled, 0 refreshed, 0 emptied\.$/u)
     expect(new Set((await database.db.select().from(players)).map((player) => player.source))).toEqual(
       new Set(['selectie']),
     )
