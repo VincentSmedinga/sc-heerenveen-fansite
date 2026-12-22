@@ -1814,6 +1814,7 @@
 - **Alternatieven:** alleen het eerste en laatste woord vergelijken (ziet een weggelaten tussenvoegsel als tussennaam); het eerste woord met de hele achternaam (vindt maar 9 regels); alleen personen uit de huidige selectie van de club; de uitzonderingslijst ook bestaande koppelingen laten weghalen; alleen een telling in het logboek.
 - **Let op:** bekende zwakke plekken zijn een naamgenoot van wie we maar één persoon kennen (zoals vader en zoon), een dubbele achternaam zonder tussenvoegsel en een tussenvoegsel dat alleen de opstelling heeft.
 - **Later:** zie _Een keuze met de hand geldt per club en naam, gaat voor elke regel en kan ook "niemand" zijn_ in `importer.md`: een foute koppeling herstelt de redactie nu in het beheer; de lijst houdt nog nieuwe koppelingen tegen.
+- **Later:** zie _Een koppeling die er is, blijft staan_ in `importer.md` (22 december 2026): een verslag dat de import opnieuw opslaat, houdt de personen die de regels hadden, behalve die van een paar op de lijst.
 
 ## Een opstelling bewaart haar volgorde in een eigen kolom
 

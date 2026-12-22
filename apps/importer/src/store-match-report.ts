@@ -5,14 +5,18 @@ import type { Database } from '@fansite/db/client'
 import type { CardKind, IncidentKind } from '@fansite/shared/match-report'
 
 import { type FuzzyNameLink, linkOpponentPersons, type MiddleNameLink } from '@fansite/db/opponent-persons'
+import { opponentPersonExceptions } from '@fansite/db/persons'
 import {
+  clubs,
   matchAppearances,
   matchCards,
+  matches,
   matchGoals,
   matchIncidents,
   matchReports,
   matchSubstitutions,
 } from '@fansite/db/schema'
+import { nameKey } from '@fansite/shared/player-name'
 import { and, asc, eq } from 'drizzle-orm'
 
 /** A goal of `match_goals` with its player and assist, by their place in `appearances`. */
@@ -40,8 +44,9 @@ export type StorableReport = {
 
 /**
  * Writes the report when it differs from the stored one: the old report goes, with its players
- * and events, and the new one is made. Says what it did, with the players of the opponent who
- * got their person through a name without a middle name (#2204).
+ * and events, and the new one is made. A player who was there keeps his person (`keptPersons`,
+ * #2395). Says what it did, with the players of the opponent who got their person through a
+ * name without a middle name (#2204). `exceptions` is for the tests; the import uses the list.
  */
 export async function storeReport(
   db: ReportStore,
@@ -50,6 +55,7 @@ export async function storeReport(
   report: StorableReport,
   status: 'bezig' | 'klaar',
   links: readonly ReportLink[],
+  exceptions: readonly { club: string; name: string }[] = opponentPersonExceptions,
 ): Promise<{ fuzzyLinks: FuzzyNameLink[]; middleLinks: MiddleNameLink[]; outcome: 'unchanged' | 'written' }> {
   const header = {
     formationOpponent: report.formationOpponent,
@@ -86,18 +92,22 @@ export async function storeReport(
     return { fuzzyLinks: [], middleLinks: [], outcome: 'unchanged' }
   }
 
+  // Read before the old rows go with their report.
+  const kept = await keptPersons(db, matchId, appearances, exceptions)
+
   await db.delete(matchReports).where(eq(matchReports.matchId, matchId))
   await db.insert(matchReports).values({ ...header, matchId, source })
 
   const ids: number[] = []
 
-  for (const one of appearances) {
+  for (const [index, one] of appearances.entries()) {
     const [created] = await db
       .insert(matchAppearances)
       .values({
         captain: one.captain ?? false,
         matchId,
         ours: one.ours,
+        personId: kept[index],
         place: one.place,
         playerId: one.playerId,
         shirtNumber: one.shirtNumber,
@@ -157,9 +167,66 @@ export async function storeReport(
     }
   }
 
-  const { fuzzyLinks, middleLinks } = await linkOpponentPersons(db, { matchId })
+  const { fuzzyLinks, middleLinks } = await linkOpponentPersons(db, { exceptions, matchId })
 
   return { fuzzyLinks, middleLinks, outcome: 'written' }
+}
+
+/**
+ * The person of each player of a new report: that of the stored player with the same name on
+ * the same side, so a link stays when a second person gets the name (#2395). Of two players
+ * with one name, those with the same shirt number go together first, and the rest in the order
+ * of the reports. A pair of name and club on `exceptions` keeps none. A choice of an editor
+ * still goes first: `linkOpponentPersons` puts it over this.
+ */
+async function keptPersons(
+  db: ReportStore,
+  matchId: number,
+  appearances: StorableReport['appearances'],
+  exceptions: readonly { club: string; name: string }[],
+): Promise<(null | number)[]> {
+  const stored = await db
+    .select()
+    .from(matchAppearances)
+    .where(eq(matchAppearances.matchId, matchId))
+    .orderBy(asc(matchAppearances.place), asc(matchAppearances.id))
+  const [club] = await db
+    .select({ name: clubs.name })
+    .from(matches)
+    .innerJoin(clubs, eq(clubs.id, matches.clubId))
+    .where(eq(matches.id, matchId))
+  const excepted = new Set(exceptions.map((one) => `${nameKey(one.club)}|${nameKey(one.name)}`))
+  const kept: (null | number)[] = appearances.map(() => null)
+  const done = new Set<number>()
+
+  for (const sameShirt of [true, false]) {
+    for (const [index, one] of appearances.entries()) {
+      if (done.has(index)) {
+        continue
+      }
+
+      const key = nameKey(one.name)
+      const at = stored.findIndex(
+        (was) =>
+          was.ours === one.ours &&
+          nameKey(was.sourceName) === key &&
+          (!sameShirt || (one.shirtNumber !== null && was.shirtNumber === one.shirtNumber)),
+      )
+
+      if (at === -1) {
+        continue
+      }
+
+      const [was] = stored.splice(at, 1)
+
+      done.add(index)
+      if (one.ours || !excepted.has(`${nameKey(club?.name ?? '')}|${key}`)) {
+        kept[index] = was!.personId
+      }
+    }
+  }
+
+  return kept
 }
 
 /** A report as text, to tell whether the stored one differs from the one the files give. */
