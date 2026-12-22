@@ -125,6 +125,15 @@ describe('linking the goals against us to a person', () => {
     ])
   })
 
+  it('leaves a profile of the editors with only a family name unlinked (#2397)', async () => {
+    await database.db.insert(persons).values({ familyName: 'Pietersen', name: 'Pietersen', nameSource: 'redactie' })
+    await load([lost('nec.thuis', ['Pietersen', 'Klaas Klaassen'])])
+
+    await importOldSiteOpponentGoals(database.db, none)
+
+    expect((await goalRows()).map((row) => row.personId)).toEqual([null, null])
+  })
+
   it('changes nothing on a second run', async () => {
     await person('Piet Pietersen')
     await load([lost('nec.thuis', ['Piet Pietersen', 'Klaas Klaassen'])])

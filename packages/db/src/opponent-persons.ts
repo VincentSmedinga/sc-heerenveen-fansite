@@ -12,7 +12,7 @@ import {
   isOpponentScorer,
   readOpponentChoices,
 } from './opponent-choices.ts'
-import { createPersonBook, opponentPersonExceptions } from './persons.ts'
+import { createPersonBook, isEditorsSurname, opponentPersonExceptions } from './persons.ts'
 import {
   clubs,
   clubSquadPlayers,
@@ -695,9 +695,18 @@ async function judgeRows(
   const byDeletion = new Map<string, Set<number>>()
   const byBlank = new Map<string, Set<number>>()
   const nameOf = new Map<number, string>()
+  // The profiles that the name alone never links (#2397).
+  const surnames = new Set<number>()
 
   for (const person of await db
-    .select({ id: persons.id, name: persons.name, prefix: persons.familyNamePrefix })
+    .select({
+      givenName: persons.givenName,
+      id: persons.id,
+      name: persons.name,
+      nameSource: persons.nameSource,
+      prefix: persons.familyNamePrefix,
+      wikipediaPage: persons.wikipediaPage,
+    })
     .from(persons)
     .where(isNotNull(persons.name))) {
     const name = person.name ?? ''
@@ -707,6 +716,9 @@ async function judgeRows(
     const named = { id: person.id, name, prefix: nameKey(person.prefix ?? ''), words }
 
     nameOf.set(person.id, name)
+    if (isEditorsSurname(person)) {
+      surnames.add(person.id)
+    }
     byName.set(key, [...(byName.get(key) ?? []), person.id])
     byEnds.set(ends, [...(byEnds.get(ends) ?? []), named])
     byFirst.set(words[0] ?? '', [...(byFirst.get(words[0] ?? '') ?? []), named])
@@ -812,10 +824,11 @@ async function judgeRows(
     const candidates = byName.get(key) ?? []
     const [only] = candidates
 
-    if (candidates.length > 0) {
-      return candidates.length === 1 && only !== undefined
-        ? { outcome: 'name', personId: only, row }
-        : { outcome: 'several', personId: null, row }
+    if (candidates.length > 1) {
+      return { outcome: 'several', personId: null, row }
+    }
+    if (only !== undefined && !surnames.has(only)) {
+      return { outcome: 'name', personId: only, row }
     }
 
     const known = knownAt.get(row.clubId) ?? new Set<number>()

@@ -49,19 +49,19 @@ export async function submitLetImportChooseScorer(matchId: number, goalId: numbe
 export async function submitNewProfile(
   matchId: number,
   rowId: number,
-  _previous: NewProfileState,
+  previous: NewProfileState,
   formData: FormData,
 ): Promise<NewProfileState> {
-  return keepNewProfile(matchId, rowId, formData, 'bewaard', (id) => ({ rowId: id }))
+  return keepNewProfile(matchId, rowId, previous, formData, 'bewaard', (id) => ({ rowId: id }))
 }
 
 export async function submitNewScorerProfile(
   matchId: number,
   goalId: number,
-  _previous: NewProfileState,
+  previous: NewProfileState,
   formData: FormData,
 ): Promise<NewProfileState> {
-  return keepNewProfile(matchId, goalId, formData, 'bewaard-doelpunt', (id) => ({ goalId: id }))
+  return keepNewProfile(matchId, goalId, previous, formData, 'bewaard-doelpunt', (id) => ({ goalId: id }))
 }
 
 export async function submitScorerChoice(
@@ -110,6 +110,7 @@ async function keepChoice(
 async function keepNewProfile(
   matchId: number,
   targetId: number,
+  previous: NewProfileState,
   formData: FormData,
   done: string,
   targetOf: (id: number) => ChoiceTarget,
@@ -126,7 +127,8 @@ async function keepNewProfile(
   const form = readNewProfile(formData)
 
   if (form.errors !== undefined) {
-    return { errors: form.errors, options: [], values: form.values }
+    // The question about the name and its answer stay, next to the error of a field.
+    return { errors: form.errors, options: previous.options, values: form.values, who: form.who }
   }
 
   const chosen = targetOf(target)

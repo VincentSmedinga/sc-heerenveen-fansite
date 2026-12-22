@@ -3,13 +3,19 @@ import type { TestDatabase } from '@fansite/db/test-database'
 import { withClubs } from '@fansite/db/clubs'
 import { matchAppearances, matches, matchGoals, matchReports, persons, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import NamesPage from '#src/app/beheer/spelers/kwaliteit/namen/page'
 
 import { findNamesakes, findSameNames } from './namesakes'
 import { describeDetails, readPersonDetails } from './person-details'
 import { findMerge, mergePersons } from './person-merge'
 
 let database: TestDatabase
+
+vi.mock('#src/database', () => ({ getDatabase: () => database }))
+vi.mock('#src/beheer/require-role', () => ({ requireRole: vi.fn() }))
 
 beforeAll(async () => {
   database = await createTestDatabase()
@@ -135,5 +141,19 @@ describe('profiles with the same name (#2397)', () => {
 
     expect((await database.db.select().from(persons)).map(({ id }) => id)).toEqual([one])
     expect((await database.db.select().from(matchAppearances))[0]?.personId).toBe(one)
+  })
+})
+
+describe('the card "Profielen met dezelfde naam" (#2397)', () => {
+  it('shows each profile with what tells it apart, and leads to the merge', async () => {
+    const one = await addPerson('Piet Smit', { birthDate: '1970-01-01', birthDatePrecision: 'year' })
+    const two = await addPerson('Piet Smit')
+
+    const html = renderToStaticMarkup(await NamesPage())
+
+    expect(html).toContain('Profielen met dezelfde naam')
+    expect(html).toContain(`href="/beheer/personen/${one}"`)
+    expect(html).toContain('Geboren 1970.')
+    expect(html).toContain(`href="/beheer/spelers/samenvoegen?met=${two}&amp;persoon=${one}"`)
   })
 })

@@ -347,6 +347,21 @@ describe('a new profile made while linking (#2397)', () => {
     expect(await profiles()).toHaveLength(1)
   })
 
+  it('keeps the question about the name and its answer next to the error of a field', async () => {
+    await logIn('editor')
+    const data = () => fill({ achternaam: 'Vries', tussenvoegsel: 'de', voornaam: 'Jan' })
+    const asked = await submitNewProfile(matchId, rowId, start, data())
+    const wrong = data()
+    wrong.set('wie', `nieuw:${personId}`)
+    wrong.set('geboren', 'vroeger')
+
+    const state = await submitNewProfile(matchId, rowId, asked, wrong)
+
+    expect(state.options).toEqual(asked.options)
+    expect(state.who).toBe(`nieuw:${personId}`)
+    expect(await profiles()).toHaveLength(1)
+  })
+
   it('says so when the row is gone, and is only for who may edit the report', async () => {
     await logIn('editor')
 

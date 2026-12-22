@@ -17,6 +17,8 @@ export type NewProfileState = {
   /** The choice between the profiles with the name and someone else; none until asked. */
   options: { hint: string; label: string; value: string }[]
   values: NewProfileValues
+  /** The answer to the question about the name, to keep it next to the error of a field. */
+  who?: string | undefined
 }
 
 export type NewProfileValues = Record<(typeof newProfileFields)[number], string>
@@ -49,7 +51,7 @@ export function readNewProfile(
   formData: FormData,
   now = new Date(),
 ):
-  | { errors: NewProfileErrors; values: NewProfileValues }
+  | { errors: NewProfileErrors; values: NewProfileValues; who: string | undefined }
   | { errors?: undefined; existing: number; profile?: undefined; values: NewProfileValues }
   | { errors?: undefined; existing?: undefined; profile: NewProfile; values: NewProfileValues } {
   const values = Object.fromEntries(
@@ -72,7 +74,7 @@ export function readNewProfile(
   const birthDate = checkBirthDate(values.geboren, errors, now)
 
   if (Object.keys(errors).length > 0) {
-    return { errors, values }
+    return { errors, values, who: typeof who === 'string' ? who : undefined }
   }
 
   const confirmed =

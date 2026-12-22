@@ -1812,6 +1812,7 @@ Na het opslaan is de speler gekoppeld, zoals bij een gewone keuze (`chooseNewPro
 Bestaat de naam al, ook op hoofdletters, accenten en leestekens na, dan maakt het scherm niets en toont het eerst die profielen.
 De redacteur kiest er een, of zegt dat het iemand anders is.
 Een keuze geldt per club en naam, dus twee naamgenoten bij één club zijn niet uit elkaar te houden.
+Een nieuw profiel met alleen een achternaam koppelt de import niet vanzelf bij andere clubs (`isEditorsSurname` in `@fansite/db/persons`).
 
 #### Naamgenoten uit elkaar houden
 

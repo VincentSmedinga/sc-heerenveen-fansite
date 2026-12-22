@@ -28,7 +28,7 @@ export function NewProfileForm({
   name: string
 }) {
   const [state, formAction, pending] = useActionState(action, { errors: {}, options: [], values: initial })
-  const { errors, options, values } = state
+  const { errors, options, values, who } = state
   const summary = fields.flatMap((id) => {
     const message = errors[id]
 
@@ -52,9 +52,11 @@ export function NewProfileForm({
           <RadioGroup
             error={errors.wie}
             id="wie"
+            key={`wie-${who}`}
             legend={`Is ${name} een van deze profielen?`}
             name="wie"
             options={options}
+            {...(who === undefined ? {} : { value: who })}
           />
         )}
         {/* Without a hint of a page, NameFields asks for no page, so never for `wikipedia`. */}

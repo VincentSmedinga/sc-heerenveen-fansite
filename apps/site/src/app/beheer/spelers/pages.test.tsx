@@ -578,6 +578,20 @@ describe('"Dezelfde persoon als" on the form of a player', () => {
     expect(html).toContain('Bekijk wat samenvoegen doet')
   })
 
+  it('tells the persons of the list apart by what we know of them (#2397)', async () => {
+    const id = await idOf('Luca Oyen')
+    const [, pelle] = await database.db.select().from(persons)
+
+    await database.db
+      .update(persons)
+      .set({ birthDate: '1999-01-01', birthDatePrecision: 'year' })
+      .where(eq(persons.id, pelle!.id))
+
+    expect(await playerForm(id, { zoek: 'amersfoort' })).toContain(
+      `<option value="${pelle?.id}">Pelle van Amersfoort (2019/20, geboren 1999, geen Wikipedia-pagina)</option>`,
+    )
+  })
+
   it('never lists the person of the player himself, and says so when nobody else is found', async () => {
     const html = await playerForm(await idOf('Luca Oyen'), { zoek: 'oyen' })
 
@@ -620,6 +634,18 @@ describe('the page that merges two persons', () => {
       'Naam: Pelle van Amersfoort blijft, want de redactie stelde die in bij Pelle van Amersfoort. Luca Oyen verdwijnt.',
     )
     expect(text(html)).toContain('Wikipedia-pagina: Luca Oyen blijft.')
+  })
+
+  it('puts the clubs against us in the table (#2397)', async () => {
+    const { luca, pelle } = await pair()
+
+    await database.db
+      .insert(matchGoals)
+      .values({ matchId, minute: 12, ours: false, personId: luca, sourceName: 'Oyen' })
+
+    const html = text(await mergePage({ met: String(luca), persoon: String(pelle) }))
+
+    expect(html).toMatch(/Tegen ons voor[^.]*\(20\d\d\/\d\d\)/u)
   })
 
   it('says what moves in numbers, and names a season in which both have a row', async () => {

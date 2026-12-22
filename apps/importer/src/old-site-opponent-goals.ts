@@ -7,7 +7,7 @@
 import type { Database } from '@fansite/db/client'
 
 import { findChosenScorerGoals } from '@fansite/db/opponent-choices'
-import { opponentGoalNamesakes, personsWhoDiffer } from '@fansite/db/persons'
+import { isEditorsSurname, opponentGoalNamesakes, personsWhoDiffer } from '@fansite/db/persons'
 import { matchEdits, matches, matchGoals, matchReports, persons, players } from '@fansite/db/schema'
 import { and, asc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
 
@@ -80,7 +80,18 @@ export async function importOldSiteOpponentGoals(
   exclusions: OpponentGoalExclusions = defaultExclusions,
 ): Promise<OldSiteStepReport> {
   const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
-  const byName = personIdsByName(await db.select({ id: persons.id, name: persons.name }).from(persons))
+  const people = await db
+    .select({
+      givenName: persons.givenName,
+      id: persons.id,
+      name: persons.name,
+      nameSource: persons.nameSource,
+      wikipediaPage: persons.wikipediaPage,
+    })
+    .from(persons)
+  const byName = personIdsByName(people)
+  // The profiles that the name alone never links (#2397): their goals stay as they are.
+  const surnames = new Set(people.filter(isEditorsSurname).map((person) => person.id))
   const goals = await readOpponentGoals(db)
   const decisions = new Map<string, NameDecision>()
   const toLink = new Map<number, number[]>()
@@ -94,6 +105,10 @@ export async function importOldSiteOpponentGoals(
     decisions.set(goal.name, decision)
 
     let wanted = decision.kind === 'linked' ? decision.personId : null
+
+    if (decision.kind === 'linked' && surnames.has(decision.personId)) {
+      wanted = goal.personId
+    }
 
     if (decision.kind === 'ambiguous') {
       if (goal.personId !== null && decision.personIds.includes(goal.personId)) {
