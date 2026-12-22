@@ -21,6 +21,7 @@ import {
   type ReportGoal,
   selectReportGoals,
 } from '@fansite/db/match-reports'
+import { applyOpponentChoices } from '@fansite/db/opponent-choices'
 import { linkOpponentPersons } from '@fansite/db/opponent-persons'
 import { compareReportGoals } from '@fansite/db/player-stat-differences'
 import {
@@ -634,6 +635,9 @@ export async function removeReport(
       await updateHalfTimeFromGoals(transaction, { matchId: id })
     }
 
+    // Without the rows of the report, a choice for a scorer of the opponent counts for his
+    // goals again, also where the choice of a row went before it (#2392).
+    await applyOpponentChoices(transaction, { matchId: id })
     await rejectPending(transaction, id, now, ['goals'])
     await recordAction(
       transaction,
@@ -1202,7 +1206,7 @@ function storedSignature(stored: StoredMatchReport) {
  * same shirt number. A new line of a player of the squad takes the name of the source of his
  * row, and any other new line the name that was typed. A goal that was there keeps its name of
  * the source too: it is the stored goal of the same side, minute and kind with the same name
- * or the same scorer.
+ * or the same scorer, and else the stored goal of that side with that name or scorer.
  */
 function withSourceNames(
   plan: ReportPlan,
@@ -1235,24 +1239,39 @@ function withSourceNames(
     }
   })
   const goalsLeft = [...oldGoals]
-  const goals = plan.goals.map((goal) => {
-    const scorer = goal.appearance === null ? undefined : was[goal.appearance]
-    const sameMoment = goalsLeft.filter(
-      (old) =>
-        old.ours === goal.ours &&
-        old.minute === goal.minute &&
-        old.stoppageMinutes === goal.stoppageMinutes &&
-        old.ownGoal === goal.ownGoal &&
-        old.penalty === goal.penalty,
-    )
-    const before =
-      sameMoment.find((old) => isSameName(old.name, goal.name) || isSameName(old.sourceName, goal.name)) ??
-      sameMoment.find((old) => scorer !== undefined && old.appearanceId === scorer.id)
+  const found = new Map<number, ReportGoal>()
 
-    if (before !== undefined) {
-      goalsLeft.splice(goalsLeft.indexOf(before), 1)
+  // First every goal at its own moment, so two goals of one scorer don't swap. Then a goal
+  // whose minute or penalty changed: it is still the goal of that scorer (#2392).
+  for (const sameMoment of [true, false]) {
+    for (const [index, goal] of plan.goals.entries()) {
+      if (found.has(index)) {
+        continue
+      }
+
+      const scorer = goal.appearance === null ? undefined : was[goal.appearance]
+      const candidates = goalsLeft.filter(
+        (old) =>
+          old.ours === goal.ours &&
+          old.ownGoal === goal.ownGoal &&
+          (!sameMoment ||
+            (old.minute === goal.minute &&
+              old.stoppageMinutes === goal.stoppageMinutes &&
+              old.penalty === goal.penalty)),
+      )
+      const before =
+        candidates.find((old) => isSameName(old.name, goal.name) || isSameName(old.sourceName, goal.name)) ??
+        candidates.find((old) => scorer !== undefined && old.appearanceId === scorer.id)
+
+      if (before !== undefined) {
+        found.set(index, before)
+        goalsLeft.splice(goalsLeft.indexOf(before), 1)
+      }
     }
+  }
 
+  const goals = plan.goals.map((goal, index) => {
+    const before = found.get(index)
     const named = goal.appearance === null ? undefined : appearances[goal.appearance]
 
     return { ...goal, before, sourceName: before?.sourceName ?? named?.sourceName ?? goal.name }
