@@ -1,13 +1,14 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { adminUsers, auditLog, matchAppearances, matches, persons, players } from '@fansite/db/schema'
+import { adminUsers, auditLog, matchAppearances, matches, matchReports, persons, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createAccount } from '#src/beheer/accounts'
+import { getSeasonSquad } from '#src/season-squad'
 
 import PersonPage, { generateMetadata } from './[id]/[[...deel]]/page'
 import { submitPerson } from './actions'
@@ -263,6 +264,7 @@ describe('the shirt numbers of all seasons', () => {
       ]),
     )
 
+    await database.db.insert(matchReports).values({ matchId: insertId, status: 'klaar' })
     await database.db.insert(matchAppearances).values({
       matchId: insertId,
       ours: true,
@@ -321,6 +323,14 @@ describe('the shirt numbers of all seasons', () => {
       'Aangepast: Jan Verzonnen, 2004/05. rugnummer: geen → 7',
       'Aangepast: Jan Verzonnen, 2005/06. rugnummer: 9 → geen',
     ])
+  })
+
+  it('lets the card of the season on the site show the new number at once', async () => {
+    const shown = async () => (await getSeasonSquad('2004/05')).players[0]?.shirtNumber
+
+    expect(await shown()).toBeNull()
+    await expect(save(numbers([[0, '7', '']]))).rejects.toThrow('gedaan=opgeslagen')
+    expect(await shown()).toBe(7)
   })
 
   it('leaves a field alone that the editor did not change, also an empty one', async () => {
