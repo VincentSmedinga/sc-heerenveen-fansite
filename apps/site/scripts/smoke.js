@@ -457,28 +457,44 @@ async function checkCounting(database) {
     'x-forwarded-for': address,
     ...headers,
   })
-  const get = async (path, headers) => {
+  const { close, pool } = connect(database)
+  // What the counter has taken in so far, counted and skipped together.
+  const taken = async () => {
+    const [[{ total }]] = await pool.query(
+      'SELECT (SELECT COALESCE(SUM(views), 0) FROM page_views) + (SELECT COALESCE(SUM(requests), 0) FROM visit_exclusions) AS total',
+    )
+
+    return Number(total)
+  }
+  // The counter takes one visit at a time and skips one that finds it busy (#2365).
+  // A request that counts waits until it is in before the next one goes; `counts` says it does.
+  const get = async (path, headers, counts = false) => {
+    const before = counts ? await taken() : 0
     const response = await fetch(origin + path, { headers, redirect: 'manual' })
     await response.arrayBuffer()
     assert.equal(response.headers.get('set-cookie'), null, `${path} sets a cookie`)
+
+    for (let attempt = 0; counts && attempt < 40 && (await taken()) <= before; attempt++) {
+      await sleep(250)
+    }
 
     return response
   }
 
   for (let visit = 0; visit < 3; visit++) {
-    await get('/privacy?nieuws=1', visitor('203.0.113.7'))
+    await get('/privacy?nieuws=1', visitor('203.0.113.7'), true)
   }
 
-  await get('/', visitor('198.51.100.23'))
+  await get('/', visitor('198.51.100.23'), true)
 
   // None of these counts: a visitor who asks not to be counted, bots, a prefetch, the admin,
   // files, the addresses for machines and pages that don't exist.
-  await get('/', visitor('203.0.113.9', { dnt: '1' }))
-  await get('/', visitor('203.0.113.9', { 'sec-gpc': '1' }))
-  await get('/', visitor('203.0.113.9', { 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' }))
-  await get('/', visitor('203.0.113.9', { 'sec-purpose': 'prefetch' }))
+  await get('/', visitor('203.0.113.9', { dnt: '1' }), true)
+  await get('/', visitor('203.0.113.9', { 'sec-gpc': '1' }), true)
+  await get('/', visitor('203.0.113.9', { 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' }), true)
+  await get('/', visitor('203.0.113.9', { 'sec-purpose': 'prefetch' }), true)
   // Node.js sends `Accept-Language: *` unless the header is set, so set it empty.
-  await get('/', visitor('203.0.113.9', { 'accept-language': '' }))
+  await get('/', visitor('203.0.113.9', { 'accept-language': '' }), true)
   await get('/', { 'x-forwarded-for': '203.0.113.9' })
   await get('/beheer', visitor('203.0.113.9'))
   await get('/beheer/inloggen', visitor('203.0.113.9'))
@@ -490,7 +506,6 @@ async function checkCounting(database) {
   await get('/redactie/bestaat-niet', visitor('203.0.113.9'))
 
   const day = visitDay(new Date())
-  const { close, pool } = connect(database)
 
   try {
     let views = []
