@@ -226,7 +226,7 @@ describe('the log is only added to', () => {
 
     expect(statements).toHaveLength(1)
     expect(statements![0]).toMatch(/^DELETE FROM audit_log WHERE action IN \(/u)
-    expect(source).not.toMatch(/(truncate|drop)\s+(table\s+)?`?audit_log\b/iu)
+    expect(source).not.toMatch(/(truncate|drop|update)\s+(table\s+)?`?audit_log\b/iu)
   })
 
   it('only inserts: no update, delete, truncate or drop of audit_log anywhere', () => {
