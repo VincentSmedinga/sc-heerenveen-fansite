@@ -1442,6 +1442,7 @@
 - **Alternatieven:** tellen in `layout.tsx` (telt niet bij een pagina uit een cache; de pagina's zijn nu `force-dynamic`, maar dat verandert misschien); een eigen route met een afbeelding of script (vraagt een script of een extra verzoek); de logbestanden van de hosting lezen (zie hierboven).
 - **Later:** zie _Een klik op een schakelaar telt niet als paginaweergave_ (4 november 2026): de site heeft nog steeds geen `next/link`, maar de drie schakelaars wisselen met JavaScript in de pagina met `useRouter`, en die klik telt niet.
   "Elke klik is een hele pagina" geldt dus voor een link, en niet voor een schakelaar.
+- **Later:** zie _De teller van bezoeken geeft voorrang aan pagina's_ (22 december 2026) in `hosting-en-data.md`: de teller neemt hoogstens één telling tegelijk aan, niet 20, en slaat een bezoek over zonder vrije verbinding.
 - **Later:** sinds 22 december 2026 telt de site niet meer zelf (zie _De site telt zelf geen bezoeken meer_ in `redactie.md`): de proxy telt niets meer en zet alleen headers.
 
 ## Het adres van de bezoeker is het laatste adres van `X-Forwarded-For`
