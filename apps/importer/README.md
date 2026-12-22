@@ -3117,11 +3117,12 @@ Op acceptatie start je de opdracht in GitHub met de workflow _Import old site_, 
 
 ## De wedstrijdverslagen van TheStatsAPI
 
-`pnpm --filter @fansite/importer import:match-reports` (op de host `import.mjs --match-reports`) geeft de wedstrijden van 2025/26 zonder verslag een verslag met opstelling, wissels, kaarten en gemiste strafschoppen.
+`pnpm --filter @fansite/importer import:match-reports` (op de host `import.mjs --match-reports`) geeft de wedstrijden van 2020/21 tot en met 2025/26 zonder verslag een verslag met opstelling, wissels, kaarten en gemiste strafschoppen.
 Wikipedia heeft die gegevens niet, en TheStatsAPI is hiervoor eenmalig de bron.
+De service heeft sc Heerenveen pas vanaf september 2020, dus eerdere seizoenen kunnen hier niet bij.
 De beslissingen staan in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
 
-**De licentie:** verslagen met de bron TheStatsAPI vallen niet onder CC BY-SA 4.0.
+**De licentie:** verslagen met de bron TheStatsAPI, van 2020/21 tot en met 2025/26, vallen niet onder CC BY-SA 4.0.
 We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie van TheStatsAPI voor nodig.
 Die voorwaarden verbieden publicatie in bulk, dus de gegevens komen niet in de repository, ook niet als voorbeeld in een test.
 De importer vraagt de API nooit iets.
@@ -3130,32 +3131,44 @@ De importer vraagt de API nooit iets.
 
 De variabele `THESTATSAPI_FOLDER` noemt de map met de bestanden: een absoluut pad, buiten de repository en buiten `public_html`.
 Zonder de variabele doet de opdracht niets en zegt ze dat in één regel.
+De bestanden staan plat in die map, zonder submappen.
 In de map staan:
 
-- `matches-2025-26.json` (Eredivisie en play-offs) en `cup-matches-2025-26.json` (KNVB Beker): de wedstrijden met hun id's;
+- per seizoen `matches-<seizoen>.json`, met het seizoen als `2020-21`: de wedstrijden met hun id's.
+  Voor 2025/26 staat daar `matches-2025-26.json` (Eredivisie en play-offs) en `cup-matches-2025-26.json` (KNVB Beker);
 - per wedstrijd `<id>-timeline.json`, `<id>-player-stats.json` en `<id>-lineups.json`.
+  Ook `<id>-stats.json` en `<id>-detail.json` kunnen er staan, en een lijst van een seizoen dat de site nog niet kent, zoals 2026/27: de opdracht leest ze niet, en een wedstrijd die al een verslag heeft, blijft zoals hij is.
 
-De opdracht leest alleen de velden die ze gebruikt ([`src/thestatsapi-files.ts`](src/thestatsapi-files.ts)).
-Past een bestand niet bij het schema, of mist een van de twee lijsten, dan noemt de fout het bestand en schrijft de opdracht niets.
+De opdracht leest de lijst van elk seizoen dat in de map staat, en alleen de velden die ze gebruikt ([`src/thestatsapi-files.ts`](src/thestatsapi-files.ts)).
+Past een bestand niet bij het schema, of staat er geen enkele lijst in de map, dan noemt de fout het bestand en schrijft de opdracht niets.
 
 ### Wat de opdracht doet
 
-- Ze koppelt een wedstrijd uit de lijsten aan een rij in `matches` op datum, tegenstander en thuis of uit, met dezelfde uitslag.
+- Ze koppelt een wedstrijd uit de lijsten aan een rij in `matches` op seizoen, datum, tegenstander en thuis of uit, met dezelfde uitslag.
+  Had de wedstrijd een verlenging, dan vergelijkt ze de stand na de verlenging (zonder penalty's), want die bewaren wij.
+  De namen van de tegenstanders in de lijsten wijken soms af van de onze; die staan in `opponentAliases`.
   Van een gestaakte wedstrijd kent `matches` de dag waarop ze begon; die staat in `statsApiStoppedMatches`.
-  Een wedstrijd zonder rij, met een andere uitslag of zonder alle drie de bestanden slaat ze over.
+  Een wedstrijd zonder rij, met een andere uitslag of zonder alle drie de bestanden slaat ze over, en ook een wedstrijd waarvan de bestanden geen basiself hebben: dat is bij drie bekerwedstrijden zo (TOP Oss, Amsterdamsche FC en HSV Hoek), en de redactie vult die in.
 - Een verslag van iemand anders laat ze staan.
   Haar eigen verslag (bron `TheStatsAPI`, niet opgeslagen door een redacteur) vervangt ze als de bestanden iets anders geven.
-- Een speler van ons zoekt ze op naam in de selectie van 2025/26.
-  Andere schrijfwijzen staan in `statsApiPlayerAliases`.
-  Past een naam niet, dan stopt ze zonder iets te schrijven en noemt ze de naam en de wedstrijd.
+- Een speler van ons zoekt ze op naam in de selectie van het seizoen van de wedstrijd, dan op de naam van de persoon die bij een speler van dat seizoen hoort (Rami Al Hajj bij Rami Hajal), en dan in de lijst met schrijfwijzen, `statsApiPlayerAliases`.
+  Staat een speler van vóór 2025/26 nergens, dan maakt ze hem aan: een rij in `players` voor dat seizoen, met de naam en de positie uit de bestanden, zonder rugnummer en met de bron `verslag`.
+  Bestaat er precies één persoon met zijn naam, dan wijst de rij daarheen; anders blijft de persoon leeg.
+  Elke aangemaakte speler staat met naam en seizoen in de uitvoer, zodat de redactie ze kan nalopen.
+  Voor 2025/26 stopt ze nog steeds op een naam die niet past, zonder iets te schrijven, en noemt ze de naam en de wedstrijd.
 - De volgorde van de spelers in de bestanden zegt niet wie waar stond.
-  De opdracht zet onze elf basisspelers daarom in een waarschijnlijke volgorde, als begin voor de redactie (zie _De volgorde van onze basisspelers_).
+  Vanaf 2025/26 zet de opdracht onze elf basisspelers daarom in een waarschijnlijke volgorde, als begin voor de redactie (zie _De volgorde van onze basisspelers_).
+  Voor de seizoenen daarvoor heeft de redactie geen verslagen opgeslagen, en blijft de volgorde van het bestand.
   De wedstrijdpagina toont zo een opstelling toch als lijst, en "Basisspelers per positie" slaat haar over, tot een redacteur het verslag opslaat.
   De tegenstander en de bank houden de volgorde van het bestand.
 - Het rugnummer komt uit onze selectie; de tegenstander heeft er geen, en niemand is aanvoerder.
 - Een wissel heeft de speler erin uit de tijdlijn en de speler eruit uit de cijfers per speler.
   Een gemiste of gestopte strafschop komt in `match_incidents`.
-- Een doelpunt van de wedstrijd koppelt ze op team, minuut en maker.
+- Een doelpunt van de wedstrijd koppelt ze op team, maker en minuut.
+  De minuut mag tot en met drie minuten verschillen, en de doelpunten in dezelfde minuut gaan voor.
+  De minuut van Wikipedia blijft staan, ook als de bestanden een andere geven; zo blijven de doelpunten van Wikipedia zoals ze zijn.
+  Een naam met een tussennaam die de ander weglaat, of met þ en ð, past ook.
+  Een doelpunt dat niet past, blijft zoals het is, en het verslag blijft `bezig`.
   Een assist koppelt ze alleen als het team één doelpunt maakte en precies één speler van dat team één assist heeft.
 - Het verslag is `klaar` als de regels van een verslag geen fout vinden, de opdracht niets wegliet en elk doelpunt een speler heeft, anders `bezig`, met de reden in de uitvoer.
 

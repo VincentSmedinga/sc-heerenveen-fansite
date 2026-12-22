@@ -138,10 +138,12 @@ export function deriveStatsApiReport(
      * each place, and the names that no report of the editors knows. Without it, or when it
      * gives undefined, they keep the order of the files.
      */
-    arrange?: (
-      starters: readonly { player: OurPlayer; position: string | undefined }[],
-      formation: null | string,
-    ) => undefined | { order: number[]; unreported: string[] }
+    arrange?:
+      | ((
+          starters: readonly { player: OurPlayer; position: string | undefined }[],
+          formation: null | string,
+        ) => undefined | { order: number[]; unreported: string[] })
+      | undefined
     findOurs: (fileName: string) => OurPlayer | undefined
     home: boolean
   },
@@ -384,37 +386,54 @@ export function judgeStatsApiReport(
   return { reasons, status: reasons.length === 0 ? 'klaar' : 'bezig' }
 }
 
+/** How many minutes a goal of Wikipedia may differ from the goal of the files (#2338). */
+export const goalMinuteTolerance = 3
+
 /**
  * The links from the goals of the match to the players of the report, one for each stored goal
- * in order. A goal fits a goal of the timeline with the same team, minute and scorer; one that
- * does not fit stays without a player. The assist is linked only when it is certain: the team
- * scored one goal, and exactly one of its players has assists, one of them.
+ * in order. A goal fits a goal of the timeline with the same team and scorer, in the same
+ * minute or a few minutes away (`goalMinuteTolerance`); the goals in the same minute are linked
+ * first, so a close goal never takes the place of an exact one. A goal that does not fit stays
+ * without a player. The assist is linked only when it is certain: the team scored one goal, and
+ * exactly one of its players has assists, one of them.
  */
 export function linkStatsApiGoals(report: DerivedStatsApiReport, goals: readonly StoredGoal[]): GoalLink[] {
   const used = new Set<StatsApiGoal>()
+  const links = goals.map((goal) => ({
+    appearance: null as null | number,
+    assist: null as null | number,
+    goalId: goal.id,
+  }))
 
-  const links = goals.map((goal) => {
-    const found = report.goals.find((one) => {
-      const scorer = report.appearances[one.appearance]!
+  for (const tolerance of [0, goalMinuteTolerance]) {
+    for (const [index, goal] of goals.entries()) {
+      if (links[index]!.appearance !== null) {
+        continue
+      }
 
-      return (
-        !used.has(one) &&
-        one.ours === goal.ours &&
-        one.ownGoal === goal.ownGoal &&
-        one.minute === goal.minute &&
-        (one.stoppage ?? 0) === (goal.stoppageMinutes ?? 0) &&
-        (goal.playerId !== null && scorer.playerId !== null
-          ? goal.playerId === scorer.playerId
-          : namesMatch(goal.name, scorer.name) || namesMatch(goal.name, scorer.fileName))
-      )
-    })
+      const found = report.goals.find((one) => {
+        const scorer = report.appearances[one.appearance]!
 
-    if (found !== undefined) {
-      used.add(found)
+        return (
+          !used.has(one) &&
+          one.ours === goal.ours &&
+          one.ownGoal === goal.ownGoal &&
+          (tolerance === 0
+            ? one.minute === goal.minute && (one.stoppage ?? 0) === (goal.stoppageMinutes ?? 0)
+            : goal.minute !== null &&
+              Math.abs(one.minute + (one.stoppage ?? 0) - (goal.minute + (goal.stoppageMinutes ?? 0))) <= tolerance) &&
+          (goal.playerId !== null && scorer.playerId !== null
+            ? goal.playerId === scorer.playerId
+            : namesMatch(goal.name, scorer.name) || namesMatch(goal.name, scorer.fileName))
+        )
+      })
+
+      if (found !== undefined) {
+        used.add(found)
+        links[index]!.appearance = found.appearance
+      }
     }
-
-    return { appearance: found?.appearance ?? null, assist: null as null | number, goalId: goal.id }
-  })
+  }
 
   for (const ours of [true, false]) {
     const own = goals.flatMap((goal, index) => (goal.ours === ours ? [index] : []))
@@ -456,18 +475,32 @@ function momentOf(event: StatsApiEvent) {
     : { minute: event.minute, stoppage }
 }
 
+/** The loose key of a name, with the Icelandic letters as they are written without them. */
+function nameKey(name: string) {
+  return looseNameKey(name.toLowerCase().replaceAll('þ', 'th').replaceAll('ð', 'd'))
+}
+
 /**
  * Whether a name of a goal is that of a whole name: its end, such as `Van Bergen`, or an
  * initial and its end, such as `T. van Bergen`.
  */
 function namesMatch(goalName: string, fullName: string) {
   const [, initial, rest] = /^(?:(\p{L})\.\s*)?(.*)$/u.exec(goalName.trim())!
-  const short = looseNameKey(rest!)
-  const full = looseNameKey(fullName)
+  const short = nameKey(rest!)
+  const full = nameKey(fullName)
+  const shortWords = short.split(' ')
+  const fullWords = full.split(' ')
+  // A name with a middle name that the other leaves out: the first and the last word are equal.
+  const sameEnds =
+    initial === undefined &&
+    shortWords.length > 1 &&
+    fullWords.length > 1 &&
+    shortWords[0] === fullWords[0] &&
+    shortWords.at(-1) === fullWords.at(-1)
 
   return (
     short !== '' &&
-    (full === short || full.endsWith(` ${short}`)) &&
+    (full === short || full.endsWith(` ${short}`) || sameEnds) &&
     (initial === undefined || full.startsWith(looseNameKey(initial)))
   )
 }

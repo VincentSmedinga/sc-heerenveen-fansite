@@ -5631,6 +5631,7 @@
   Er komt geen abonnement, en de importer roept de API niet aan.
 - **Waarom:** Wikipedia heeft die gegevens niet, en met de hand overnemen kost de redactie ongeveer een kwartier per wedstrijd.
 - **Alternatieven:** de verslagen met de hand invullen; een abonnement en een import die de API na een wedstrijd aanroept (kost geld, en we betalen nergens voor).
+- **Later:** op 22 december 2026 is TheStatsAPI ook een bron voor 2020/21 tot en met 2024/25; zie _TheStatsAPI is een bron voor de wedstrijdverslagen van 2020/21 tot en met 2025/26_.
 
 ## De gegevens van TheStatsAPI komen niet in de repository
 
@@ -5660,6 +5661,7 @@
   Een naam van ons die niet past, is een fout.
 - **Waarom:** de rugnummers van de API zijn die van nu, en een verkeerd feit is erger dan een leeg veld.
 - **Alternatieven:** de rugnummers van de API overnemen; assists verdelen over de doelpunten in de volgorde van de tijdlijn.
+- **Later:** een naam van ons die niet past, is vanaf 22 december 2026 alleen nog een fout in 2025/26; in eerdere seizoenen maakt de stap de speler aan (zie _Een speler die niet in de selectie van het seizoen staat, maakt de stap aan_).
 
 ## Een wedstrijd met een verslag blijft zoals hij is, ook als TheStatsAPI iets anders zegt
 
@@ -5688,6 +5690,7 @@
   Eén op de drie wedstrijden heeft nog een fout, dus tonen zonder controle past niet bij de regel dat we niet gokken.
 - **Alternatieven:** de volgorde van het bestand laten staan (de redacteur sorteert elke wedstrijd helemaal); de waarschijnlijke volgorde meteen op het veld tonen (bezoekers zien dan fouten, en "Wie stond waar?" telt ze mee); de plaatsen uit de heatmaps van de API halen (een verzoek per speler per wedstrijd, en de proefperiode is voorbij).
 - **Later:** de kolom `place` van #1937 is er nog niet; komt ze eerder dan de volgende run, dan vult de stap die kolom met deze volgorde.
+- **Later:** voor de seizoenen voor 2025/26 zet de stap geen volgorde: de redactie heeft daar geen verslagen opgeslagen om van te leren (zie _Voor de seizoenen voor 2025/26 blijft de volgorde van het bestand_).
 
 ## De stap leert alleen van onze eigen spelers
 
@@ -5964,3 +5967,68 @@
 - **Besluit:** de pull request van #2221 krijgt een reviewer op Sonnet.
 - **Waarom:** er verandert alleen de volgorde die één stap van de import schrijft, zonder migratie, en welke verslagen één kaart telt.
 - **Alternatieven:** een reviewer op Fable, omdat de pull request de importer raakt.
+
+## TheStatsAPI is een bron voor de wedstrijdverslagen van 2020/21 tot en met 2025/26
+
+- **Datum:** 22 december 2026
+- **Besluit:** de opstellingen, wissels en kaarten van 2020/21 tot en met 2025/26 komen uit de bestanden van TheStatsAPI, die eenmalig zijn opgehaald (#2338).
+  De importer leest ze uit een map en roept de API niet aan.
+  Van 2020/21 tot en met 2024/25 gaat het om 182 van onze 191 gespeelde wedstrijden; de service heeft sc Heerenveen pas vanaf september 2020, en negen wedstrijden kent ze niet.
+- **Waarom:** Wikipedia heeft voor deze seizoenen geen opstellingen, wissels en kaarten, en met de hand overnemen kost de redactie ongeveer een kwartier per wedstrijd.
+- **Alternatieven:** een import die de API blijft aanroepen (kost elke maand geld, en de service heeft niets van vóór september 2020); de verslagen met de hand invullen.
+
+## De bestanden staan in één platte map, buiten de repository
+
+- **Datum:** 22 december 2026
+- **Besluit:** de bestanden van alle seizoenen staan in één platte map, `THESTATSAPI_FOLDER`; de projecteigenaar zet ze één keer op de host (#2338).
+  Er komt geen script om ze op te halen.
+- **Waarom:** de voorwaarden verbieden publicatie in bulk, een openbare repository telt daarvoor, en het ophalen is eenmalig.
+- **Alternatieven:** een script in de repository dat de API aanroept (meer bouwwerk voor iets wat na de eerste keer niet meer nodig is, en het zou een sleutel van de service vragen); de bestanden in een besloten repository.
+
+## Een speler die niet in de selectie van het seizoen staat, maakt de stap aan
+
+- **Datum:** 22 december 2026
+- **Besluit:** de stap zoekt een speler van ons op naam in de selectie van het seizoen, dan op de naam van zijn persoon, en dan in een korte lijst schrijfwijzen (#2338).
+  Staat hij nergens en is het seizoen eerder dan 2025/26, dan maakt de stap hem aan: een rij in `players` met de bron `verslag`, zonder rugnummer, met de naam en de positie uit de bestanden.
+  Bestaat er precies één persoon met die naam, dan wijst de rij daarheen.
+  Elke aangemaakte speler staat in het logboek.
+  Voor 2025/26 stopt de stap op een naam die niet past, zoals bij #2174.
+- **Waarom:** de selecties van Wikipedia zijn voor deze seizoenen niet compleet: 21 van de 167 spelers ontbreken of staan onder een andere naam.
+  Stoppen op elke naam zou de import voor vijf seizoenen laten vastlopen.
+- **Alternatieven:** stoppen op elke naam die niet past (de redactie zou eerst ongeveer twintig spelers moeten toevoegen); de spelers weglaten en hun wedstrijd `bezig` laten.
+
+## Een doelpunt van Wikipedia past bij een doelpunt van de service als team en maker passen en de minuut hoogstens drie minuten verschilt
+
+- **Datum:** 22 december 2026
+- **Besluit:** de stap koppelt een doelpunt van Wikipedia aan een doelpunt van de service als team en maker passen en de minuut hoogstens drie minuten verschilt (#2338).
+  Doelpunten in dezelfde minuut gaan voor, en de minuut van Wikipedia blijft staan.
+  Een doelpunt dat niet past, blijft zoals het is, het verslag blijft `bezig` en het logboek zegt welk doelpunt.
+  Een naam past ook als de tussennaam ontbreekt (Neville Nwankwo en Neville Ogidi Nwankwo) of als þ en ð zijn geschreven als th en d (Thórisson en Þórisson).
+- **Waarom:** in tien van de 182 wedstrijden verschilt één doelpunt één tot drie minuten, en Wikipedia blijft de bron van de minuut.
+  De twee wedstrijden waar de service een andere maker noemt (FC Emmen en Almere City) blijven `bezig`: we weten niet welke bron gelijk heeft.
+- **Alternatieven:** de minuut van de service overnemen (we hebben geen reden om die beter te vinden); alleen gelijke minuten koppelen (tien verslagen blijven `bezig` zonder dat er iets mis is).
+
+## De uitslag van een bekerwedstrijd met verlenging vergelijken we na de verlenging
+
+- **Datum:** 22 december 2026
+- **Besluit:** de stap vergelijkt de uitslag met de stand na de verlenging, zonder penalty's, als de lijst die geeft (#2338).
+- **Waarom:** wij bewaren die stand, en de lijst geeft zowel de stand na 90 minuten als die na de verlenging.
+- **Alternatieven:** de stand na 90 minuten (past bij `after_ninety_for`, maar niet bij de uitslag zelf).
+
+## Een wedstrijd zonder basiself in de bestanden slaat de stap over
+
+- **Datum:** 22 december 2026
+- **Besluit:** staat er in de opstelling van een van beide teams geen basisspeler, dan schrijft de stap voor die wedstrijd geen verslag en zegt het logboek waarom (#2338).
+  Het gaat om drie bekerwedstrijden: tegen TOP Oss, Amsterdamsche FC en HSV Hoek.
+- **Waarom:** de service zet daar alle spelers op de bank (16 tot 22 per team), zonder dat te zeggen wie begon.
+  Een verslag met een lege basis zou `bezig` zijn zonder dat de redactie er iets mee kan, en een gok past niet bij de regel dat we niet gokken.
+- **Alternatieven:** een verslag met alleen de bank schrijven (toont een opstelling zonder basis); de spelers met de meeste speelminuten als basis nemen (een gok).
+
+## Voor de seizoenen voor 2025/26 blijft de volgorde van het bestand
+
+- **Datum:** 22 december 2026
+- **Besluit:** de stap zet onze basisspelers van 2020/21 tot en met 2024/25 niet in een waarschijnlijke volgorde; ze houden de volgorde van het bestand (#2338).
+- **Waarom:** de volgorde leert van de verslagen die de redactie opsloeg, en die zijn er voor deze seizoenen niet.
+  Het logboek zou bij elke wedstrijd alle elf namen als "zonder verslag" noemen.
+  Zonder opgeslagen verslag toont de wedstrijdpagina de opstelling als lijst, zonder veld.
+- **Alternatieven:** de volgorde uit de linie van de bestanden laten kiezen (een schatting zonder iets om haar aan te toetsen).
