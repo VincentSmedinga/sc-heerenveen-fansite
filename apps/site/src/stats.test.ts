@@ -76,7 +76,7 @@ const arrived = (count: number) => vi.waitFor(() => expect(calls).toHaveLength(c
 const settle = () => new Promise((resolve) => setTimeout(resolve, 100))
 
 describe('POST /stats', () => {
-  it('passes a view on to GoatCounter, with the address and the browser of the visitor', async () => {
+  it('passes a view on to GoatCounter, with the address and the browser of the visitor, and no language', async () => {
     const response = await createStatsHandler()(request())
 
     expect(response.status).toBe(204)
@@ -88,7 +88,6 @@ describe('POST /stats', () => {
       hits: [
         {
           ip: '8.8.4.4',
-          language: 'nl-NL',
           path: '/wedstrijden',
           ref: 'https://example.org/een',
           size: [390],
