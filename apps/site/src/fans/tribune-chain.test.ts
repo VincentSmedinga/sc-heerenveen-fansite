@@ -8,10 +8,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { createAccount } from '#src/beheer/accounts'
 import { decideStory, listFanStories, storyVersion } from '#src/beheer/fan-stories'
 
+import { deletePlayerStoryAction, savePlayerStoryAction } from '../app/fans/fan-e-tribune/spelers/[speler]/actions'
 import { deleteStoryAction, saveStoryAction } from '../app/fans/fan-e-tribune/wedstrijden/[seizoen]/[wedstrijd]/actions'
+import { loadPlayerPage } from '../player-page'
 import { getPublicReport } from '../report-data'
 import { readStories } from '../stories-read'
-import { listLatestStories, listStories, saveStory } from './stories'
+import { listLatestStories, listStories } from './stories'
 
 // The whole road of a story of Fan ’e tribune (#2275), on a real database: the fan sends it
 // with the real action, it waits, an editor decides with the real decision, and the readers
@@ -30,6 +32,7 @@ vi.mock('../report-data', async (importOriginal) => ({
   getPublicReport: vi.fn(),
   getUnknownResultMatch: vi.fn(),
 }))
+vi.mock('../player-page', () => ({ loadPlayerPage: vi.fn() }))
 vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('NEXT_NOT_FOUND')
@@ -233,16 +236,32 @@ describe('the road of a story of a fan', () => {
     expect(await database.db.select().from(supporterStories)).toEqual([])
   })
 
-  it('shows a story at a player on the pages of that player once approved, and not before', async () => {
+  it('takes a story at a player the same road with the real actions of the fan, and keeps it off a match', async () => {
     const [person] = await database.db.insert(persons).values({ name: 'Jan de Vries', slug: 'jan-de-vries' })
     const personId = person.insertId
+    const playerPath = '/fans/fan-e-tribune/spelers/jan-de-vries'
+    const data = new FormData()
 
-    expect(await saveStory(database.db, { mode: 'create', personId, supporterId: fan, text: 'Een held.' })).toBe(
-      'saved',
-    )
-    expect(((await readStories({ personId })) ?? []).map((story) => story.text)).toEqual([])
+    data.set('verhaal', 'Een held.')
+    vi.mocked(loadPlayerPage)
+      .mockReset()
+      .mockResolvedValue({ kind: 'found', page: { personId, slug: 'jan-de-vries' } } as never)
+
+    const playerTexts = async () => ((await readStories({ personId })) ?? []).map((story) => story.text)
+
+    expect(await outcome(() => savePlayerStoryAction('jan-de-vries', 'create', {}, data))).toEqual({
+      thrown: `redirect ${playerPath}?melding=ingestuurd`,
+    })
+    expect((await listStories(database.db, fan)).map((story) => story.status)).toEqual(['waiting'])
+    expect(await playerTexts()).toEqual([])
     expect(await decide('approve', 'waiting')).toEqual({ answer: 'done' })
-    expect(((await readStories({ personId })) ?? []).map((story) => story.text)).toEqual(['Een held.'])
+    expect(await playerTexts()).toEqual(['Een held.'])
     expect(await publicTexts()).toEqual([])
+
+    expect(await outcome(() => deletePlayerStoryAction('jan-de-vries'))).toEqual({
+      thrown: `redirect ${playerPath}?melding=verwijderd`,
+    })
+    expect(await playerTexts()).toEqual([])
+    expect(await database.db.select().from(supporterStories)).toEqual([])
   })
 })

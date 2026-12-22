@@ -378,7 +378,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/fans/fjouwer/spelregels', status: 200 },
   { path: '/fans/fan-e-tribune/spelregels', status: 200 },
   // The page of Fan ’e tribune, with the made-up stories of the seed: the same for a visitor
-  // with the way in, and with the stories of a fan in fans-tribune.spec.ts (#2275).
+  // with the way in, and with the stories of a fan in src/fans/tribune-chain.test.ts (#2275).
   { path: '/fans/fan-e-tribune', status: 200 },
   { path: '/toegankelijkheid', status: 200 },
   { path: '/updates', status: 200 },
