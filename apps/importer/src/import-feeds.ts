@@ -5,7 +5,6 @@ import type { AnyMySqlColumn } from 'drizzle-orm/mysql-core'
 
 import { recordRun } from '@fansite/db/alerts'
 import { type CleanUpOptions, cleanUpSupporters, describeCleanUp } from '@fansite/db/clean-up-supporters'
-import { connect } from '@fansite/db/client'
 import {
   describeDoubtfulMail,
   type DoubtfulMailOptions,
@@ -31,6 +30,7 @@ import type { ForumDiscussion } from './read-forum.ts'
 import type { MatchDay } from './relevance.ts'
 
 import { alertRunOf, feedSubject, matchesSubject, squadSubject } from './alert-runs.ts'
+import { connect } from './connect.ts'
 import { fetchPlaylist } from './fetch-youtube.ts'
 import { createFetcher } from './fetcher.ts'
 import { fillStadiums } from './fill-stadiums.ts'

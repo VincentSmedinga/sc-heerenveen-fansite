@@ -8,7 +8,6 @@
 // logged and left to the editors, who can fill in a number in the admin.
 import type { Database } from '@fansite/db/client'
 
-import { connect } from '@fansite/db/client'
 import { clubsToSearch, clubWikidataIds, storeClubNameSearch } from '@fansite/db/clubs'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 
@@ -16,6 +15,7 @@ import type { Fetcher } from './fetcher.ts'
 import type { ImportOptions } from './import-feeds.ts'
 
 import { lookUpTitles } from './club-pages.ts'
+import { connect } from './connect.ts'
 import { createFetcher } from './fetcher.ts'
 import { englishWikipediaOrigin, wikipediaOrigin } from './import-matches.ts'
 import { infoUrl, itemUrl, pauseBetweenRequests, wikidataOrigin } from './import-person-data.ts'

@@ -7,12 +7,13 @@
 import type { Database } from '@fansite/db/client'
 import type { CompletenessChange, CompletenessTotals } from '@fansite/db/store-completeness'
 
-import { connect } from '@fansite/db/client'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { players, squadCompleteness } from '@fansite/db/schema'
 import { storeCompleteness } from '@fansite/db/store-completeness'
 
 import type { ImportOptions } from './import-feeds.ts'
+
+import { connect } from './connect.ts'
 
 export type { CompletenessChange, CompletenessTotals }
 export { storeCompleteness }

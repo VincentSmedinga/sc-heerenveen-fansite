@@ -1913,3 +1913,41 @@
   De opdracht staat in `packages/db`, naast de back-up, omdat ze alleen de database nodig heeft: de site en de importer laadt ze niet, en het ene bestand van `assemble` draait zonder `node_modules` op de host.
 - **Alternatieven:** SQL één keer met de hand op de host (geen proefrun, geen test, geen bewaking tegen productie); de opdracht zelf op de host draaien zonder workflow (geen back-up vooraf, geen log); de opdracht in de importer zetten (die draait elk kwartier, dus een verkeerde vlag raakt de data van het spel); de opdracht na gebruik weghalen (een gat als er vóór de lancering nog een opruiming nodig is); de regels van het beheerlogboek bewaren (ze wijzen dan naar verhalen die er niet meer zijn).
 - **Later:** dit is de enige code die regels van `audit_log` verwijdert; zie de **Later:**-regel bij _Het logboek van het beheer krijgt één schrijffunctie, en alleen toevoegen_ in `site.md`.
+
+## De pool van de database is klein en in te stellen
+
+- **Datum:** 22 december 2026
+- **Besluit:** de host staat 20 verbindingen per gebruiker toe, en de site, de import van elk kwartier en een handmatige import delen ze (#2365).
+  Daarom heeft de site standaard 2 verbindingen per appproces, een opdracht van de importer 3 en de migratie bij het starten 2.
+  Elke instelling is een omgevingsvariabele, gelezen met `parseEnv`, met de standaardwaarden in `.env.example`: de grootte, de wachtrij, de tijd om te verbinden, de tijd om op een vrije verbinding te wachten en de tijd tot een stille verbinding sluit.
+  `connect` krijgt ze als opties; zonder opties houdt het de standaardwaarden van de driver, voor tests en losse scripts.
+  Een stille verbinding sluit na 30 seconden, en alle vrije verbindingen op één na binnen een seconde.
+- **Waarom:** de standaard van de driver (10 per proces, een wachtrij zonder grens, geen verbinding die sluit) is bij twee appprocessen al te veel voor 20, en dan wachten pagina's tot de voorkant van de host ze afbreekt.
+  Met 2 en 3 past het bij 6 appprocessen: 12 + 3 + 3 + 2 = 20.
+- **Alternatieven:** de standaard van 10 houden (breekt bij twee processen); een vaste kleine waarde in de code (dan is een andere limiet op productie een nieuwe release).
+- **Keuze bij het bouwen:** de importer wacht zonder grens op een vrije verbinding en heeft geen grens op de wachtrij.
+  Alleen een pagina hoeft snel te falen, en een importer die feeds naast elkaar leest, zou met een grens van 3 seconden zelf mislukken zodra de drie verbindingen bezet zijn.
+
+## Een pagina faalt snel
+
+- **Datum:** 22 december 2026
+- **Besluit:** de wachtrij heeft een grens (standaard 8 wachtende queries), en een query die langer dan 3 seconden op een vrije verbinding wacht of niet binnen 3 seconden kan verbinden, faalt.
+  De driver kent geen time-out voor het wachten op een vrije verbinding, dus `connect` zet daar zelf een bovenop.
+  Een pagina die om deze reden faalt, toont de bestaande foutpagina met de status die Next.js geeft (200).
+  Het antwoord is `Cache-Control: no-store`, en de e2e-test van de foutpagina toetst dat.
+- **Waarom:** een bovengrens op de wachtrij en op het wachten maakt van een pagina die een minuut kruipt en wordt afgebroken, een foutpagina binnen een paar seconden.
+- **Alternatieven:** de wachtrij laten zoals hij is (de pagina wacht, de voorkant breekt af).
+- **Keuze bij het bouwen:** een aanvraag die opgaf, blijft in de wachtrij van de driver tot er een verbinding vrijkomt; die geeft hij dan meteen terug.
+  De rij is daardoor kort bezet, en de grens van 8 houdt hem klein.
+
+## De teller van bezoeken geeft voorrang aan pagina's
+
+- **Datum:** 22 december 2026
+- **Besluit:** de teller telt hoogstens één bezoek tegelijk en slaat een bezoek over als er geen vrije verbinding is of als er al iemand wacht.
+  Dat geldt ook voor de overgeslagen verzoeken (een bot).
+  Een bezoek dat is overgeslagen, komt niet terug, en de proxy geeft de pagina nooit uit handen voor de database.
+  Het logboek van de app krijgt hoogstens één regel per minuut met het aantal bezoeken dat zo is overgeslagen.
+- **Waarom:** een telling is toch bij benadering, en een crawler pakt anders de verbindingen van echte pagina's.
+- **Alternatieven:** het bezoek in het geheugen bewaren en later schrijven (meer code en geheugen voor een telling die toch bij benadering is).
+- **Keuze bij het bouwen:** de teller vraagt de pool naar een vrije verbinding via de lijsten van de driver zelf (`hasFreeConnection`), want de driver heeft daar geen openbare vraag voor.
+  Verandert de driver die lijsten, dan antwoordt de functie "vrij" en blijft het tellen werken.

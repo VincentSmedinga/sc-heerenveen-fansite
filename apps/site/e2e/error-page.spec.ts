@@ -17,6 +17,9 @@ for (const path of ['/', '/bronnen', '/nieuws/podcasts', '/wedstrijden', '/wedst
       // Next.js can't send a page that failed with a 5xx and the page in the HTML. The page
       // asks search engines to leave it out.
       expect(response?.status()).toBe(200)
+      // A fault that may pass in a few seconds must not stay in a cache of the browser or of
+      // the host (#2365).
+      expect(response?.headers()['cache-control']).toMatch(/no-store/u)
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Er ging iets mis')
       expect(await checkPage(page)).toEqual([])

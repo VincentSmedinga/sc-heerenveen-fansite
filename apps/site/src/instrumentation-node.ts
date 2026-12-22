@@ -1,3 +1,4 @@
+import { poolSettingsFor } from '@fansite/db/env'
 import { prepareDatabase } from '@fansite/db/prepare'
 import path from 'node:path'
 
@@ -37,11 +38,18 @@ export function migrationsFolder() {
  * error page. The log says what went wrong, so the owner can see it in the log of the app on
  * the host.
  */
-export async function prepareDatabaseOnStart({ DATABASE_URL, SITE_ENV }: ReturnType<typeof readEnv>) {
+export async function prepareDatabaseOnStart(env: ReturnType<typeof readEnv>) {
+  const { DATABASE_URL, SITE_ENV } = env
   const seeded = SITE_ENV !== 'local'
 
   try {
-    await prepareDatabase({ addresses: true, migrationsFolder: migrationsFolder(), seed: SITE_ENV, url: DATABASE_URL })
+    await prepareDatabase({
+      addresses: true,
+      migrationsFolder: migrationsFolder(),
+      pool: poolSettingsFor('migration', env),
+      seed: SITE_ENV,
+      url: DATABASE_URL,
+    })
     console.log(`The database is up to date${seeded ? ', with the real sources from the seed' : ''}.`)
   } catch (error) {
     console.error(

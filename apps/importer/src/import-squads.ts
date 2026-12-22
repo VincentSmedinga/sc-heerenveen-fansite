@@ -6,12 +6,12 @@
 // (`import-ended-season.ts`). These commands check the season before they ask Wikipedia for
 // anything or write anything, take the lock of the import, and share one fetcher, as
 // `import:season` and `import:seasons` do.
-import { connect } from '@fansite/db/client'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 
 import type { ImportOptions } from './import-feeds.ts'
 import type { PastSquadReport } from './import-past-squad.ts'
 
+import { connect } from './connect.ts'
 import { createFetcher } from './fetcher.ts'
 import { englishWikipediaOrigin, wikipediaOrigin } from './import-matches.ts'
 import { formatPastSquadReport, importPastSquad } from './import-past-squad.ts'

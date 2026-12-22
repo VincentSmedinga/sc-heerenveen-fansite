@@ -3,11 +3,11 @@
 // place. A person stored by a normal run, or by this command, has `country_facts_read_at`, so a
 // second run finds nobody and asks nothing. The command takes the lock of the import, so it
 // never runs beside a run of cron, and it keeps the pauses and the stops of the import.
-import { connect } from '@fansite/db/client'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 
 import type { ImportOptions } from './import-feeds.ts'
 
+import { connect } from './connect.ts'
 import { createFetcher } from './fetcher.ts'
 import { wikipediaOrigin } from './import-matches.ts'
 import { describePersonData, readPersonData, wikidataOrigin } from './import-person-data.ts'

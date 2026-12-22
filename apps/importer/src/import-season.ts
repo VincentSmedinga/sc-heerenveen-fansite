@@ -7,13 +7,15 @@
 // With `--from-season 2020/21` it reads every season that is over from that season on, the
 // oldest first, one after the other (`import.mjs --from-season 2020/21` on the host). The loop
 // is here and not in the workflow, so it has a test.
-import { connect, type Database } from '@fansite/db/client'
+import type { Database } from '@fansite/db/client'
+
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { linkOpponentGoals } from '@fansite/db/opponent-persons'
 import { seasonOf } from '@fansite/db/season'
 
 import type { ImportOptions } from './import-feeds.ts'
 
+import { connect } from './connect.ts'
 import { createFetcher, type Fetcher } from './fetcher.ts'
 import { fillFromSeasonProgramme } from './fill-from-season-programme.ts'
 import { fillResultsFromCrossTables, hasCrossTable } from './fill-results-from-cross-tables.ts'

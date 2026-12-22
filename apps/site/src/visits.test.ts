@@ -8,6 +8,8 @@ import { countVisit, notVisitors, requestOf, visitOf } from './visits'
 const { getArticle, isClubSlug } = vi.hoisted(() => ({ getArticle: vi.fn(), isClubSlug: vi.fn() }))
 
 vi.mock('./articles', () => ({ getArticle }))
+// A pool with nothing in it: the counter then finds a connection free, as the tests expect.
+vi.mock('./database', () => ({ getDatabase: () => ({ db: {}, pool: {} }) }))
 vi.mock('./opponents', () => ({ isClubSlug }))
 
 const firefox = 'Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0'
@@ -546,8 +548,9 @@ describe('countVisit', () => {
     getArticle.mockResolvedValue(undefined)
     isClubSlug.mockResolvedValue(false)
     countVisit(request('/redactie/bestaat-niet', { dnt: '1' }), waitUntil, vi.fn(), recordSkipped)
+    await waitUntil.mock.calls[0]?.[0]
     countVisit(request('/tegenstanders/bestaat-niet', { dnt: '1' }), waitUntil, vi.fn(), recordSkipped)
-    await Promise.all(waitUntil.mock.calls.map(([promise]) => promise))
+    await waitUntil.mock.calls[1]?.[0]
 
     expect(recordSkipped).not.toHaveBeenCalled()
   })
@@ -662,30 +665,111 @@ describe('countVisit', () => {
     expect(error).toHaveBeenCalledTimes(2)
   })
 
-  it('gives up on a database that does not answer, and drops visits while 20 are waiting', async () => {
+  it('gives up on a database that does not answer, and frees the counter again', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const record = vi.fn(() => new Promise<void>(() => undefined))
     const waitUntil = vi.fn()
 
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-10-26T12:00:00Z'))
-
-    for (let visit = 0; visit < 25; visit++) {
-      countVisit(request('/'), waitUntil, record)
-    }
-
-    expect(record).toHaveBeenCalledTimes(20)
-
+    countVisit(request('/'), waitUntil, record)
     await vi.advanceTimersByTimeAsync(5000)
-    await Promise.all(waitUntil.mock.calls.map(([promise]) => promise))
+    await waitUntil.mock.calls[0]?.[0]
 
     expect(error).toHaveBeenCalledOnce()
     expect(String(error.mock.calls[0]?.[0])).toContain('did not answer')
 
-    // The slots are free again.
+    // The counter is free again.
     countVisit(request('/'), waitUntil, record)
 
-    expect(record).toHaveBeenCalledTimes(21)
+    expect(record).toHaveBeenCalledTimes(2)
+
+    await vi.advanceTimersByTimeAsync(5000)
+    await waitUntil.mock.calls[1]?.[0]
+  })
+
+  it('counts one visit at a time: a visit that finds another being counted is skipped, never queued', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    let finish: () => void = () => undefined
+    const record = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve
+        }),
+    )
+    const waitUntil = vi.fn()
+
+    vi.useFakeTimers()
+    countVisit(request('/'), waitUntil, record)
+    countVisit(request('/privacy'), waitUntil, record)
+    countVisit(request('/', { dnt: '1' }), waitUntil, record, vi.fn())
+
+    expect(record).toHaveBeenCalledTimes(1)
+    expect(waitUntil).toHaveBeenCalledTimes(1)
+
+    finish()
+    await waitUntil.mock.calls[0]?.[0]
+    // The skipped visits don't come back.
+    expect(record).toHaveBeenCalledTimes(1)
+
+    countVisit(request('/privacy'), waitUntil, record)
+
+    expect(record).toHaveBeenCalledTimes(2)
+
+    finish()
+    await waitUntil.mock.calls[1]?.[0]
+    await vi.advanceTimersByTimeAsync(60_000)
+    error.mockClear()
+  })
+
+  it('skips a visit when no connection is free, without asking the counter for anything', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const record = vi.fn()
+    const recordSkipped = vi.fn()
+    const waitUntil = vi.fn()
+
+    vi.useFakeTimers()
+    countVisit(request('/'), waitUntil, record, recordSkipped, () => false)
+    countVisit(request('/', { dnt: '1' }), waitUntil, record, recordSkipped, () => false)
+
+    expect(record).not.toHaveBeenCalled()
+    expect(recordSkipped).not.toHaveBeenCalled()
+    expect(waitUntil).not.toHaveBeenCalled()
+
+    await vi.advanceTimersByTimeAsync(60_000)
+    error.mockClear()
+  })
+
+  it('logs the number of visits skipped for lack of a connection once a minute, and nothing about them', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const waitUntil = vi.fn()
+
+    vi.useFakeTimers()
+
+    for (let visit = 0; visit < 7; visit++) {
+      countVisit(request('/'), waitUntil, vi.fn(), vi.fn(), () => false)
+    }
+
+    expect(error).not.toHaveBeenCalled()
+
+    await vi.advanceTimersByTimeAsync(59_000)
+
+    expect(error).not.toHaveBeenCalled()
+
+    await vi.advanceTimersByTimeAsync(1000)
+
+    expect(error).toHaveBeenCalledOnce()
+    expect(String(error.mock.calls[0]?.[0])).toBe(
+      'Skipped 7 visits in the last minute: no database connection was free for the counter.',
+    )
+    expect(String(error.mock.calls[0]?.[0])).not.toContain(address)
+
+    // The next minute starts again from nothing.
+    countVisit(request('/'), waitUntil, vi.fn(), vi.fn(), () => false)
+    await vi.advanceTimersByTimeAsync(60_000)
+
+    expect(error).toHaveBeenCalledTimes(2)
+    expect(String(error.mock.calls[1]?.[0])).toContain('Skipped 1 visits')
   })
 })
 

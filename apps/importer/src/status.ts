@@ -2,7 +2,6 @@ import type { Database } from '@fansite/db/client'
 import type { MatchImport, WikipediaPage } from '@fansite/db/schema'
 import type { SeasonCoverage } from '@fansite/db/season-coverage'
 
-import { connect } from '@fansite/db/client'
 import { opponentNamesToSearch } from '@fansite/db/opponent-persons'
 import { countPersonData, countPersonNames, playerListReadAt, playerListReport } from '@fansite/db/persons'
 import {
@@ -29,6 +28,7 @@ import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 
 import type { ImportOptions } from './import-feeds.ts'
 
+import { connect } from './connect.ts'
 import { describeWaitingChange } from './import-changes.ts'
 import { isUnhealthy } from './import-matches.ts'
 import { isGoalOfOurPlayer } from './link-players.ts'
