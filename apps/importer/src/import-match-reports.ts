@@ -1,13 +1,24 @@
-// The command that reads the files of TheStatsAPI of 2025/26 and writes a match report for
-// each match that has none (#2174): `pnpm --filter @fansite/importer import:match-reports`,
-// and on the host `import.mjs --match-reports`. The files are in the folder of the variable
+// The command that reads the files of TheStatsAPI of 2020/21 to 2025/26 and writes a match
+// report for each match that has none (#2174, #2338):
+// `pnpm --filter @fansite/importer import:match-reports`, and on the host
+// `import.mjs --match-reports`. The files are in the folder of the variable
 // `THESTATSAPI_FOLDER`, outside the repository; the command never asks the API. It takes the
 // lock of the import and runs in one transaction, so an error leaves nothing behind. With
 // `--dry-run` that transaction is rolled back. A report that somebody else made stays as it is.
 // A report the step made itself is replaced when it differs, so a second run changes nothing.
 import { connect } from '@fansite/db/client'
 import { lockNameFor, withLock } from '@fansite/db/lock'
-import { matchAppearances, matches, matchGoals, matchReports, players, statsApiReportSource } from '@fansite/db/schema'
+import {
+  matchAppearances,
+  matches,
+  matchGoals,
+  matchReports,
+  persons,
+  playerNameMaxLength,
+  type PlayerPosition,
+  players,
+  statsApiReportSource,
+} from '@fansite/db/schema'
 import { utcToAmsterdam } from '@fansite/db/season'
 import { parseEnv } from '@fansite/shared/env'
 import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm'
@@ -18,7 +29,13 @@ import { describeMiddleNameLinks } from './link-opponent-persons.ts'
 import { looseNameKey } from './old-site-report.ts'
 import { type ReportStore, storeReport } from './store-match-report.ts'
 import { describeError } from './text.ts'
-import { readStatsApiData, type StatsApiData, type StatsApiListMatch, statsApiSeason } from './thestatsapi-files.ts'
+import {
+  readStatsApiData,
+  type StatsApiData,
+  statsApiEditorsSeason,
+  type StatsApiListMatch,
+  type StatsApiMatchFiles,
+} from './thestatsapi-files.ts'
 import {
   arrangeStarters,
   type FixedPlaces,
@@ -56,16 +73,23 @@ export const statsApiPlayerAliases: Readonly<Record<string, string>> = {
   'Hristiyan Petrov': 'Christijan Petrov',
   'Lasse Selvåg Nordås': 'Lasse Nordås',
   'Nikolai Soyset Hopland': 'Nikolai Hopland',
+  'Sherel Constancio Floranus': 'Sherel Floranus',
 }
 
-/** The clubs that the files call otherwise than `matches.opponent`. */
-const opponentAliases: Readonly<Record<string, string>> = {
-  'AFC Ajax': 'Ajax',
-  'AZ Alkmaar': 'AZ',
-  Excelsior: 'Excelsior Rotterdam',
-  'NEC Nijmegen': 'N.E.C.',
-  'PSV Eindhoven': 'PSV',
-  'SC Telstar': 'Telstar',
+/**
+ * The clubs that the files call otherwise than `matches.opponent`, with the names we use for
+ * them. Excelsior is `Excelsior` in our older seasons and `Excelsior Rotterdam` in the later.
+ */
+const opponentAliases: Readonly<Record<string, readonly string[]>> = {
+  'AFC Ajax': ['Ajax'],
+  'Amsterdamsche FC': ['AFC'],
+  'AZ Alkmaar': ['AZ'],
+  Excelsior: ['Excelsior', 'Excelsior Rotterdam'],
+  'NEC Nijmegen': ['N.E.C.'],
+  'PSV Eindhoven': ['PSV'],
+  'SC Telstar': ['Telstar'],
+  'VV IJsselmeervogels': ['IJsselmeervogels'],
+  'Willem II Tilburg': ['Willem II'],
 }
 
 /**
@@ -101,6 +125,16 @@ export type MatchReportsOptions = {
 }
 
 type MatchRow = typeof matches.$inferSelect
+
+type PersonName = { id: number; name: string }
+
+type PlayerRow = typeof players.$inferSelect
+
+/** The players of a season, with the persons they point to, by the name of the person. */
+type SeasonSquad = {
+  byPerson: Map<string, PlayerRow>
+  rows: PlayerRow[]
+}
 
 type Transaction = ReportStore
 
@@ -192,16 +226,35 @@ export async function runMatchReportsImport(
   }
 }
 
+/** The row of the squad of the season for a name of the files: by name, by person, by alias. */
+function findOurPlayer(
+  squad: SeasonSquad,
+  name: string,
+  aliases: Readonly<Record<string, string>>,
+): PlayerRow | undefined {
+  const key = looseNameKey(name)
+  const aliasKey = aliases[name] === undefined ? undefined : looseNameKey(aliases[name])
+
+  return (
+    squad.rows.find((player) => looseNameKey(player.sourceName) === key) ??
+    squad.byPerson.get(key) ??
+    (aliasKey === undefined ? undefined : squad.rows.find((player) => looseNameKey(player.sourceName) === aliasKey))
+  )
+}
+
 /** A match of the lists with its row, when it fits one. */
-function findRow(rows: readonly MatchRow[], match: StatsApiListMatch, stopped: Readonly<Record<string, string>>) {
+function findRow(allRows: readonly MatchRow[], match: StatsApiListMatch, stopped: Readonly<Record<string, string>>) {
+  const rows = allRows.filter((one) => one.season === match.season)
   const home = match.home_team.name === ourTeam
   const opponent = home ? match.away_team.name : match.home_team.name
   const listed = utcToAmsterdam(new Date(match.utc_date)).day
   const day = stopped[`${listed} ${opponent}`] ?? listed
-  const wanted = looseNameKey(opponentAliases[opponent] ?? opponent)
-  const row = rows.find((one) => one.matchDate === day && one.home === home && looseNameKey(one.opponent) === wanted)
-  const goalsFor = home ? match.score.home : match.score.away
-  const goalsAgainst = home ? match.score.away : match.score.home
+  const wanted = new Set((opponentAliases[opponent] ?? [opponent]).map((one) => looseNameKey(one)))
+  const row = rows.find((one) => one.matchDate === day && one.home === home && wanted.has(looseNameKey(one.opponent)))
+  // A match with extra time is compared as we keep it: with the goals of the extra time.
+  const score = match.score.after_extra_time ?? match.score
+  const goalsFor = home ? score.home : score.away
+  const goalsAgainst = home ? score.away : score.home
 
   return {
     day,
@@ -224,8 +277,10 @@ async function importMatchReports(
 ): Promise<string[]> {
   const lines: string[] = []
   const counts: MatchReportsCounts = { bezig: 0, klaar: 0, linked: 0, skipped: 0, unchanged: 0, written: 0 }
-  const rows = await db.select().from(matches).where(eq(matches.season, statsApiSeason))
-  const squad = await db.select().from(players).where(eq(players.season, statsApiSeason))
+  const seasons = [...new Set(list.map((match) => match.season))]
+  const rows = await db.select().from(matches).where(inArray(matches.season, seasons))
+  const squads = new Map<string, SeasonSquad>()
+  const personsByName = lazy(() => readPersonsByName(db))
   const ids = rows.map((row) => row.id)
   const reports = new Map(
     ids.length === 0
@@ -258,6 +313,11 @@ async function importMatchReports(
 
     counts.linked += 1
 
+    if (matchFiles.lineups.home.starting_xi.length === 0 || matchFiles.lineups.away.starting_xi.length === 0) {
+      skip('the files have no starting eleven')
+      continue
+    }
+
     const existing = reports.get(row.id)
 
     if (existing !== undefined && (existing.source !== statsApiReportSource || existing.savedBy !== null)) {
@@ -265,8 +325,21 @@ async function importMatchReports(
       continue
     }
 
+    let squad = squads.get(match.season)
+
+    if (squad === undefined) {
+      squad = await readSeasonSquad(db, match.season)
+      squads.set(match.season, squad)
+    }
+
+    const ours = row.home ? matchFiles.lineups.home : matchFiles.lineups.away
+
+    if (match.season < statsApiEditorsSeason) {
+      lines.push(...(await createMissingPlayers(db, squad, ours, matchFiles, aliases, personsByName, match.season)))
+    }
+
     const byName = new Map<string, OurPlayer>(
-      squad.map((player) => [
+      squad.rows.map((player) => [
         looseNameKey(player.sourceName),
         {
           id: player.id,
@@ -279,18 +352,26 @@ async function importMatchReports(
       ]),
     )
     const derived = deriveStatsApiReport(matchFiles, {
-      arrange: (starters, formation) =>
-        arrangeStarters(
-          starters.map(({ player, position }) => ({
-            id: player.id,
-            name: player.name,
-            position: positionOf(position),
-          })),
-          formation,
-          memory,
-          fixedPlaces,
-        ),
-      findOurs: (name) => byName.get(looseNameKey(aliases[name] ?? name)),
+      // The editors made no reports before 2025/26, so nothing tells the order of the starters.
+      arrange:
+        match.season < statsApiEditorsSeason
+          ? undefined
+          : (starters, formation) =>
+              arrangeStarters(
+                starters.map(({ player, position }) => ({
+                  id: player.id,
+                  name: player.name,
+                  position: positionOf(position),
+                })),
+                formation,
+                memory,
+                fixedPlaces,
+              ),
+      findOurs: (name) => {
+        const found = findOurPlayer(squad, name, aliases)
+
+        return found === undefined ? undefined : byName.get(looseNameKey(found.sourceName))
+      },
       home: row.home,
     })
 
@@ -306,7 +387,7 @@ async function importMatchReports(
 
   if (unknown.length > 0) {
     throw new Error(
-      `These players of ours are not in the squad of ${statsApiSeason}, or twice in a match: ${unknown.join(', ')}.`,
+      `These players of ours are not in the squad of their season, or twice in a match: ${unknown.join(', ')}.`,
     )
   }
 
@@ -353,9 +434,29 @@ async function importMatchReports(
   return lines
 }
 
+function lazy<Value>(read: () => Promise<Value>): () => Promise<Value> {
+  let value: Promise<Value> | undefined
+
+  return () => (value ??= read())
+}
+
 /** The line of the files as a position, or undefined when it is not one of the four. */
 function positionOf(position: string | undefined): Position | undefined {
   return position === 'D' || position === 'F' || position === 'G' || position === 'M' ? position : undefined
+}
+
+/** The ids of the persons by the loose key of their name. */
+async function readPersonsByName(db: Transaction): Promise<Map<string, PersonName[]>> {
+  const found = await db.select({ id: persons.id, name: persons.name }).from(persons).where(isNotNull(persons.name))
+  const byName = new Map<string, PersonName[]>()
+
+  for (const person of found) {
+    const key = looseNameKey(person.name!)
+
+    byName.set(key, [...(byName.get(key) ?? []), { id: person.id, name: person.name! }])
+  }
+
+  return byName
 }
 
 /**
@@ -395,4 +496,84 @@ async function readSavedPlaces(db: Transaction, matchIds: readonly number[]) {
       starters: starters.filter((one) => one.matchId === report.matchId).map((one) => one.playerId),
     })),
   )
+}
+
+async function readSeasonSquad(db: Transaction, season: string): Promise<SeasonSquad> {
+  const rows = await db.select().from(players).where(eq(players.season, season))
+  const personIds = rows.flatMap((player) => (player.personId === null ? [] : [player.personId]))
+  const named =
+    personIds.length === 0
+      ? []
+      : await db
+          .select({ id: persons.id, name: persons.name })
+          .from(persons)
+          .where(and(inArray(persons.id, personIds), isNotNull(persons.name)))
+  const nameOf = new Map(named.map((person) => [person.id, person.name!]))
+  const byPerson = new Map<string, PlayerRow>()
+
+  for (const player of rows) {
+    const name = player.personId === null ? undefined : nameOf.get(player.personId)
+
+    if (name !== undefined) {
+      byPerson.set(looseNameKey(name), player)
+    }
+  }
+
+  return { byPerson, rows }
+}
+
+const positionNames: Readonly<Record<Position, PlayerPosition>> = {
+  D: 'verdediger',
+  F: 'aanvaller',
+  G: 'doelman',
+  M: 'middenvelder',
+}
+
+/**
+ * Makes a row in `players` for each player of ours in the sheet that the squad of the season
+ * does not have (#2338): the name and the position of the files, no shirt number, the source
+ * `verslag`, and the person when exactly one has that name. Each one is a line for the log.
+ */
+async function createMissingPlayers(
+  db: Transaction,
+  squad: SeasonSquad,
+  sheet: StatsApiMatchFiles['lineups']['home'],
+  files: StatsApiMatchFiles,
+  aliases: Readonly<Record<string, string>>,
+  personsByName: () => Promise<Map<string, PersonName[]>>,
+  season: string,
+): Promise<string[]> {
+  const lines: string[] = []
+
+  for (const { id, name } of [...sheet.starting_xi, ...sheet.substitutes]) {
+    if (findOurPlayer(squad, name, aliases) !== undefined || name.length > playerNameMaxLength) {
+      continue
+    }
+
+    const found = (await personsByName()).get(looseNameKey(name)) ?? []
+    const person = found.length === 1 ? found[0]! : null
+    const personId = person?.id ?? null
+    // A player with a person is called what the person is called (#2338).
+    const playerName = person?.name ?? name
+    const position = positionOf(files.stats.find((one) => one.player_id === id)?.position ?? undefined)
+    const [inserted] = await db
+      .insert(players)
+      .values({
+        personId,
+        position: position === undefined ? null : positionNames[position],
+        searchTerm: playerName,
+        season,
+        source: 'verslag',
+        sourceName: playerName,
+      })
+      .$returningId()
+    const [row] = await db.select().from(players).where(eq(players.id, inserted!.id))
+
+    squad.rows.push(row!)
+    lines.push(
+      `created the player ${playerName} in ${season}, ${personId === null ? (found.length === 0 ? 'without a person' : `without a person, ${found.length} persons have that name`) : 'with the person of that name'}`,
+    )
+  }
+
+  return lines
 }

@@ -562,9 +562,11 @@ Log daarvoor in met SSH: `ssh -p 26 <gebruiker>@<host>`.
 
 ## De wedstrijdverslagen van TheStatsAPI
 
-De wedstrijden van 2025/26 krijgen één keer een verslag uit de bestanden van TheStatsAPI (zie _De wedstrijdverslagen van TheStatsAPI_ in de [README van de importer](../apps/importer/README.md)).
+De wedstrijden van 2020/21 tot en met 2025/26 krijgen één keer een verslag uit de bestanden van TheStatsAPI (zie _De wedstrijdverslagen van TheStatsAPI_ in de [README van de importer](../apps/importer/README.md)).
 De bestanden staan niet in de repository, dus er is geen workflow: je zet ze met SSH op de host en draait de opdracht daar.
-Voeg eerst in het beheer de spelers toe die nog niet in de selectie van 2025/26 staan.
+Zet de bestanden van alle seizoenen in één map, plat, zoals ze op je computer staan: de lijsten `matches-<seizoen>.json` en per wedstrijd de bestanden `<id>-timeline.json`, `<id>-player-stats.json` en `<id>-lineups.json`.
+De opdracht maakt zelf de spelers aan die niet in de selectie van een seizoen vóór 2025/26 staan.
+Voor 2025/26 voeg je ze eerst in het beheer toe, want daar stopt de opdracht op een naam die niet past.
 
 1. Kopieer de map met de bestanden van je computer naar je thuismap op de host, buiten `public_html` (poort 26, zoals bij de deploy):
 
@@ -584,13 +586,17 @@ Voeg eerst in het beheer de spelers toe die nog niet in de selectie van 2025/26 
    /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/apps/importer/import.mjs --match-reports --dry-run
    ```
 
-   Lees de regels met `skipped` en `bezig`.
+   Lees de regels met `skipped`, `created` en `bezig`.
    De laatste regel telt de gekoppelde, geschreven, overgeslagen, `klaar` en `bezig` wedstrijden.
+   Voor 2020/21 tot en met 2024/25 verwacht je 182 gekoppelde wedstrijden, ook de twee bekerwedstrijden met een verlenging (tegen HSV Hoek en Quick Boys).
+   Drie bekerwedstrijden slaat de opdracht over omdat de bestanden geen basiself hebben (TOP Oss, Amsterdamsche FC en HSV Hoek), dus 179 wedstrijden krijgen een verslag, 175 daarvan `klaar`.
+   Vier daarvan blijven `bezig`, met de reden erbij: FC Emmen en Almere City (een ander doelpunt dan Wikipedia), VV IJsselmeervogels (een doelpuntenmaker die niet in de opstelling van de bestanden staat) en Fortuna Sittard (een wissel waarvan de bestanden elkaar tegenspreken).
+   De regels `created` zijn de spelers die de opdracht aanmaakte, 19 voor deze seizoenen.
 
-4. Klopt het, draai dan dezelfde opdracht zonder `--dry-run`.
+4. Klopt het, draai dan dezelfde opdracht zonder `--dry-run`, en loop de aangemaakte spelers uit de uitvoer na.
    Een tweede keer draaien verandert niets.
    De site houdt de verslagen en de lijsten van een afgelopen seizoen een uur in het geheugen.
-   Een pagina van 2025/26 kan na de opdracht nog tot een uur de oude gegevens tonen.
+   Een pagina van een van deze seizoenen kan na de opdracht nog tot een uur de oude gegevens tonen.
 5. De bestanden mogen daarna van de host af, en de regel uit `~/fansite-acceptatie.env` ook.
 
 ## Het beheer

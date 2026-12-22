@@ -104,9 +104,9 @@ export default async function SourcesPage() {
               van wedstrijden van 1990 tot 2007, en met wat onze redactie zelf invulde of verbeterde.
             </Text>
             <Text>
-              Voor een deel van de wedstrijden van 2025/26 komen de opstellingen, wissels en kaarten van TheStatsAPI.
-              Die gegevens vallen niet onder CC BY-SA 4.0. We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze
-              wil overnemen, heeft daar zelf een licentie van TheStatsAPI voor nodig.
+              Voor een deel van de wedstrijden van 2020/21 tot en met 2025/26 komen de opstellingen, wissels en kaarten
+              van TheStatsAPI. Die gegevens vallen niet onder CC BY-SA 4.0. We tonen ze onder de voorwaarden van
+              TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie van TheStatsAPI voor nodig.
             </Text>
             <Text>
               Onze uitslagen, doelpunten en overige gegevens hebben dezelfde licentie als die van Wikipedia:{' '}

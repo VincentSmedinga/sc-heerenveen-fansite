@@ -1,8 +1,8 @@
-// Reads the files of TheStatsAPI from a folder outside the repository (#2174): two lists of
-// the matches of 2025/26 and three files per match. The schemas name only the fields the step
-// uses, since the API gives many more. The files are never in the repository: the terms of
+// Reads the files of TheStatsAPI from a folder outside the repository (#2174, #2338): a list of
+// the matches of each season and three files per match. The schemas name only the fields the
+// step uses, since the API gives many more. The files are never in the repository: the terms of
 // TheStatsAPI forbid republishing its data in bulk.
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import * as z from 'zod'
 
@@ -17,7 +17,11 @@ const matchList = z.object({
       away_team: z.object({ name }),
       home_team: z.object({ name }),
       id: matchId,
-      score: z.object({ away: z.int().min(0), home: z.int().min(0) }),
+      score: z.object({
+        after_extra_time: z.object({ away: z.int().min(0), home: z.int().min(0) }).nullish(),
+        away: z.int().min(0),
+        home: z.int().min(0),
+      }),
       utc_date: z.iso.datetime(),
     }),
   ),
@@ -59,11 +63,26 @@ const teamSheet = z.object({
 
 const lineups = z.object({ data: z.object({ away: teamSheet, home: teamSheet }) })
 
-/** The names of the two lists: the league with its play-offs, and the cup. */
-export const matchListFiles = ['matches-2025-26.json', 'cup-matches-2025-26.json'] as const
+/**
+ * The lists of a folder: `matches-<season>.json` and `cup-matches-<season>.json`, with the
+ * season as `2020-21`. A season has the league and its play-offs in the first and the cup in
+ * the second.
+ */
+const listFile = /^(?:cup-)?matches-(\d{4})-(\d{2})\.json$/u
 
-/** The season the files are of. TheStatsAPI is a source for this one season only. */
-export const statsApiSeason = '2025/26'
+/** The season of a list, as `matches.season` has it: `2020/21`. */
+function seasonOfList(file: string): string {
+  const [, from, to] = listFile.exec(file)!
+
+  return `${from}/${to}`
+}
+
+/**
+ * The season from which the step creates a player of ours that the squad does not have, and
+ * from which it orders the starters by the reports of the editors. Before it the squads of
+ * Wikipedia are not complete and the editors made no reports (#2338).
+ */
+export const statsApiEditorsSeason = '2025/26'
 
 export type StatsApiData = {
   /** The files of each match that has all three, by the id of the match. */
@@ -71,7 +90,8 @@ export type StatsApiData = {
   matches: StatsApiListMatch[]
 }
 export type StatsApiEvent = z.output<typeof timeline>['data']['events'][number]
-export type StatsApiListMatch = z.output<typeof matchList>['data'][number]
+/** A match of a list, with the season of the list it is in. */
+export type StatsApiListMatch = z.output<typeof matchList>['data'][number] & { season: string }
 /** The three files of a match. */
 export type StatsApiMatchFiles = {
   events: StatsApiEvent[]
@@ -84,20 +104,33 @@ export type StatsApiPlayerStats = z.output<typeof playerStats>['data'][number]
 export type StatsApiTeamSheet = z.output<typeof teamSheet>
 
 /**
- * Reads the two lists and the files of every match in them. A file that does not fit its
- * schema, and a list that isn't there, are an error that names the file.
+ * Reads the lists of every season in the folder and the files of every match in them. A file
+ * that does not fit its schema is an error that names the file, and so is a folder without a
+ * list.
  */
 export async function readStatsApiData(folder: string): Promise<StatsApiData> {
   const matches: StatsApiListMatch[] = []
 
-  for (const file of matchListFiles) {
+  let names: string[]
+
+  try {
+    names = (await readdir(folder)).filter((file) => listFile.test(file)).toSorted()
+  } catch (error) {
+    throw new Error(`The folder can't be read: ${(error as Error).message}`, { cause: error })
+  }
+
+  if (names.length === 0) {
+    throw new Error('There is no list of matches in the folder')
+  }
+
+  for (const file of names) {
     const list = await readJson(folder, file, matchList)
 
     if (list === undefined) {
       throw new Error(`${file} is not in the folder`)
     }
 
-    matches.push(...list.data)
+    matches.push(...list.data.map((match) => ({ ...match, season: seasonOfList(file) })))
   }
 
   const files = new Map<string, StatsApiMatchFiles>()

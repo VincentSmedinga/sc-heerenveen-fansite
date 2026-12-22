@@ -72,9 +72,15 @@ type Files = {
   formation?: null | string
   id?: string
   ourNames?: Record<number, string>
-  score?: { away: number; home: number }
+  score?: { after_extra_time?: { away: number; home: number }; away: number; home: number }
+  /** The season of the list the match is in, as in the name of the file: `2022-23`. */
+  season?: string
   /** The pairs of the statistics: who went off for whom. */
   subs?: { comer: string; goer: string }[]
+}
+
+type LineupFile = {
+  home: { starting_xi: { id: string; name: string }[]; substitutes: { id: string; name: string }[] }
 }
 
 type RunOptions = Parameters<typeof runMatchReportsImport>[1]
@@ -95,6 +101,7 @@ function filesOf({
   id = 'mt_made_up',
   ourNames = {},
   score = { away: 0, home: 1 },
+  season: listSeason = '2025-26',
   subs = [{ comer: ourId(11), goer: ourId(8) }],
 }: Files = {}) {
   const sheet = (teamId: string, idOf: (n: number) => string, nameOf: (n: number) => string) => ({
@@ -135,18 +142,25 @@ function filesOf({
       score,
       utc_date: date,
     },
+    listSeason,
   }
 }
 
-/** Writes the files of the matches, with the two lists. */
+/** Writes the files of the matches, with a list for each season. */
 async function writeFiles(...all: ReturnType<typeof filesOf>[]) {
   for (const one of all) {
-    for (const [name, content] of Object.entries(one).filter(([name]) => name !== 'listed')) {
+    for (const [name, content] of Object.entries(one).filter(([name]) => name !== 'listed' && name !== 'listSeason')) {
       await writeFile(path.join(folder, name), JSON.stringify(content))
     }
   }
 
-  await writeFile(path.join(folder, 'matches-2025-26.json'), JSON.stringify({ data: all.map((one) => one.listed) }))
+  for (const listSeason of new Set(all.map((one) => one.listSeason))) {
+    await writeFile(
+      path.join(folder, `matches-${listSeason}.json`),
+      JSON.stringify({ data: all.filter((one) => one.listSeason === listSeason).map((one) => one.listed) }),
+    )
+  }
+
   await writeFile(path.join(folder, 'cup-matches-2025-26.json'), JSON.stringify({ data: [] }))
 }
 
@@ -157,11 +171,11 @@ const run = (options: RunOptions = {}) =>
     ...options,
   })
 
-async function addSquad(numbers: (n: number) => null | number = (n) => n + 1) {
+async function addSquad(numbers: (n: number) => null | number = (n) => n + 1, squadSeason = season) {
   for (let n = 0; n < words.length; n += 1) {
     await database.db.insert(players).values({
       searchTerm: ourName(n),
-      season,
+      season: squadSeason,
       shirtNumber: numbers(n),
       source: 'selectie',
       sourceName: ourName(n),
@@ -172,9 +186,9 @@ async function addSquad(numbers: (n: number) => null | number = (n) => n + 1) {
 /** A played home match against Testdorp FC with its goals, and its id. */
 async function playedMatch(
   goals: { minute: number; name: string; ours?: boolean }[] = [{ minute: 12, name: 'Jan Fries' }],
-  values: { day?: string; goalsAgainst?: number; goalsFor?: number; round?: string } = {},
+  values: { day?: string; goalsAgainst?: number; goalsFor?: number; matchSeason?: string; round?: string } = {},
 ) {
-  const { day = '2025-08-09', goalsAgainst = 0, goalsFor = 1, round = 'Speelronde 1' } = values
+  const { day = '2025-08-09', goalsAgainst = 0, goalsFor = 1, matchSeason = season, round = 'Speelronde 1' } = values
   const [row] = await withClubs(database.db, [
     {
       competition: 'Eredivisie',
@@ -185,7 +199,7 @@ async function playedMatch(
       matchDate: day,
       opponent: 'Testdorp FC',
       round,
-      season,
+      season: matchSeason,
       status: 'played',
     },
   ])
@@ -482,14 +496,14 @@ describe('the import of the match reports of TheStatsAPI (#2174)', () => {
 
   it('leaves a goal that does not fit without a player, and keeps the report bezig', async () => {
     await addSquad()
-    const matchId = await playedMatch([{ minute: 13, name: 'Jan Fries' }])
+    const matchId = await playedMatch([{ minute: 16, name: 'Jan Fries' }])
 
     await writeFiles(filesOf())
     await run()
 
     expect((await goalsOf(matchId))[0]).toMatchObject({ appearanceId: null, assistAppearanceId: null })
     expect((await reportOf(matchId))?.status).toBe('bezig')
-    expect(lines).toContain('2025-08-09 Testdorp FC: the goal of Jan Fries in minute 13 does not fit the files')
+    expect(lines).toContain('2025-08-09 Testdorp FC: the goal of Jan Fries in minute 16 does not fit the files')
   })
 
   it('leaves the assists empty when the team scored twice', async () => {
@@ -518,6 +532,207 @@ describe('the import of the match reports of TheStatsAPI (#2174)', () => {
 
     expect(goals.every((goal) => goal.appearanceId !== null && goal.assistAppearanceId === null)).toBe(true)
     expect((await reportOf(matchId))?.status).toBe('klaar')
+  })
+
+  describe('the seasons from 2020/21 (#2338)', () => {
+    const early = '2022/23'
+    const earlyFiles = (options: Files = {}) =>
+      filesOf({ date: '2022-11-13T14:30:00.000Z', id: 'mt_early', season: '2022-23', ...options })
+    const earlyMatch = (goals?: Parameters<typeof playedMatch>[0], values: Parameters<typeof playedMatch>[1] = {}) =>
+      playedMatch(goals, { day: '2022-11-13', matchSeason: early, ...values })
+
+    it('reads the list of each season in the folder, and a match with extra time by its final score', async () => {
+      await addSquad(undefined, early)
+      const matchId = await earlyMatch([{ minute: 12, name: 'Jan Fries' }])
+
+      // The list gives the result after 90 minutes; ours has the goals of the extra time too.
+      await database.db.update(matches).set({ competition: 'KNVB Beker', extraTime: true })
+      await writeFiles(earlyFiles({ score: { after_extra_time: { away: 0, home: 1 }, away: 0, home: 0 } }))
+
+      expect(await run()).toBe(0)
+      expect(lines.at(-1)).toBe('Match reports: 1 linked, 1 written, 0 unchanged, 0 skipped, 1 klaar, 0 bezig.')
+      expect((await reportOf(matchId))?.status).toBe('klaar')
+    })
+
+    it('stops at a folder without a list', async () => {
+      expect(await run()).toBe(1)
+      expect(lines.join()).toContain('There is no list of matches in the folder')
+    })
+
+    it('counts the minutes of a match of 2022/23 in the numbers of the players', async () => {
+      await addSquad(undefined, early)
+      await earlyMatch()
+      await writeFiles(earlyFiles())
+      await run()
+
+      const stats = await readPlayerReportStats(database.db, early)
+
+      expect(stats.find((one) => one.name === ourName(8))?.minutes).toBe(60)
+      expect(stats.find((one) => one.name === ourName(9))?.goals).toBe(1)
+    })
+
+    it('finds a player by the name of his person, then by the list of spellings', async () => {
+      await addSquad(undefined, early)
+      const [person] = await database.db.insert(persons).values({ name: 'Fokke Aliasnaam' }).$returningId()
+
+      await database.db
+        .update(players)
+        .set({ personId: person!.id })
+        .where(eq(players.sourceName, ourName(5)))
+      const matchId = await earlyMatch()
+
+      await writeFiles(earlyFiles({ ourNames: { 5: 'Fokke Aliasnaam', 6: 'Gijs Spelling' } }))
+
+      expect(await run({ aliases: { 'Gijs Spelling': ourName(6) } })).toBe(0)
+      expect((await appearancesOf(matchId)).slice(5, 7).map((row) => row.sourceName)).toEqual([ourName(5), ourName(6)])
+      expect(await database.db.select().from(players).where(eq(players.source, 'verslag'))).toEqual([])
+    })
+
+    it('creates a player that the squad lacks, and links the one person with his name', async () => {
+      await addSquad(undefined, early)
+      const [person] = await database.db.insert(persons).values({ name: 'Wim Nieuw' }).$returningId()
+
+      await database.db.insert(persons).values([{ name: 'Dubbel Naam' }, { name: 'Dubbel Naam' }])
+      await database.db.insert(players).values({
+        personId: person!.id,
+        searchTerm: 'Wim Nieuw',
+        season: '2021/22',
+        source: 'selectie',
+        sourceName: 'Wim Nieuw',
+      })
+      const matchId = await earlyMatch()
+
+      await writeFiles(earlyFiles({ ourNames: { 5: 'Wim Nieuw', 6: 'Dubbel Naam', 7: 'Zonder Persoon' } }))
+
+      expect(await run()).toBe(0)
+      expect(lines).toContain('created the player Wim Nieuw in 2022/23, with the person of that name')
+      expect(lines).toContain('created the player Dubbel Naam in 2022/23, without a person, 2 persons have that name')
+      expect(lines).toContain('created the player Zonder Persoon in 2022/23, without a person')
+
+      const created = await database.db.select().from(players).where(eq(players.season, early))
+      const wim = created.find((one) => one.sourceName === 'Wim Nieuw')!
+
+      expect(created.filter((one) => one.source === 'verslag')).toHaveLength(3)
+      expect(wim).toMatchObject({ personId: person!.id, shirtNumber: null, source: 'verslag', wikipediaPage: null })
+      expect(created.find((one) => one.sourceName === 'Dubbel Naam')?.personId).toBeNull()
+      expect((await appearancesOf(matchId)).filter((row) => row.ours && row.playerId === null)).toEqual([])
+
+      // A second run finds them and creates nobody.
+      lines.length = 0
+      await run()
+      expect(lines.filter((line) => line.startsWith('created'))).toEqual([])
+      expect(await database.db.select().from(players).where(eq(players.season, early))).toHaveLength(created.length)
+    })
+
+    it('names a player that gets a person as the person is called', async () => {
+      await addSquad(undefined, early)
+      const [person] = await database.db.insert(persons).values({ name: 'Mitchell van Bergen' }).$returningId()
+      const matchId = await earlyMatch()
+
+      await writeFiles(earlyFiles({ ourNames: { 5: 'Mitchell Van Bergen', 6: 'Zonder Persoon' } }))
+
+      expect(await run()).toBe(0)
+      expect(lines).toContain('created the player Mitchell van Bergen in 2022/23, with the person of that name')
+
+      const created = await database.db.select().from(players).where(eq(players.source, 'verslag'))
+
+      expect(created.map((one) => one.sourceName).toSorted()).toEqual(['Mitchell van Bergen', 'Zonder Persoon'])
+      expect(created.find((one) => one.personId === person!.id)?.sourceName).toBe('Mitchell van Bergen')
+      expect((await appearancesOf(matchId))[5]!.sourceName).toBe('Mitchell van Bergen')
+
+      // A second run finds him by the spelling of the files and creates nobody.
+      lines.length = 0
+      await run()
+      expect(lines.filter((line) => line.startsWith('created'))).toEqual([])
+    })
+
+    it('creates no player in a dry run', async () => {
+      await addSquad(undefined, early)
+      await earlyMatch()
+      await writeFiles(earlyFiles({ ourNames: { 5: 'Zonder Persoon' } }))
+      await run({ dryRun: true })
+
+      expect(await database.db.select().from(players).where(eq(players.source, 'verslag'))).toEqual([])
+    })
+
+    it('takes a goal that is up to three minutes off, and leaves a farther one and another scorer', async () => {
+      await addSquad(undefined, early)
+      const close = await earlyMatch([{ minute: 14, name: 'Jan Fries' }])
+
+      await writeFiles(earlyFiles())
+      await run()
+      expect((await goalsOf(close))[0]!.appearanceId).not.toBeNull()
+      expect((await reportOf(close))?.status).toBe('klaar')
+      // The minute stays the one of Wikipedia.
+      expect((await goalsOf(close))[0]!.minute).toBe(14)
+
+      await database.db.delete(matchReports)
+      await database.db.update(matchGoals).set({ minute: 16 })
+      lines.length = 0
+      await run()
+      expect((await goalsOf(close))[0]!.appearanceId).toBeNull()
+      expect((await reportOf(close))?.status).toBe('bezig')
+      expect(lines).toContain('2022-11-13 Testdorp FC: the goal of Jan Fries in minute 16 does not fit the files')
+
+      await database.db.delete(matchReports)
+      await database.db.update(matchGoals).set({ minute: 12, sourceName: 'Kor Fries' })
+      await run()
+      expect((await goalsOf(close))[0]!.appearanceId).toBeNull()
+    })
+
+    it('fits a goal by a name with a middle name or Icelandic letters left out', async () => {
+      await addSquad(undefined, early)
+      const matchId = await earlyMatch(
+        [
+          { minute: 12, name: 'Thor Fries' },
+          { minute: 30, name: 'Bes Jan Gast', ours: false },
+        ],
+        { goalsAgainst: 1, goalsFor: 1 },
+      )
+
+      await writeFiles(
+        earlyFiles({
+          events: [
+            { minute: 12, player: ourId(9), team: 'us', type: 'goal' },
+            { minute: 30, player: theirId(1), team: 'them', type: 'goal' },
+          ],
+          ourNames: { 9: 'Þor Fries' },
+          score: { away: 1, home: 1 },
+          subs: [],
+        }),
+      )
+      await run({ aliases: { 'Þor Fries': ourName(9) } })
+
+      expect((await goalsOf(matchId)).map((goal) => goal.appearanceId !== null)).toEqual([true, true])
+      expect((await reportOf(matchId))?.status).toBe('klaar')
+    })
+
+    it('skips a match whose files have no starting eleven', async () => {
+      await addSquad(undefined, early)
+      await earlyMatch()
+      const files = earlyFiles()
+      const sheet = (files['mt_early-lineups.json'] as { data: typeof files extends never ? never : LineupFile }).data
+
+      sheet.home.substitutes.push(...sheet.home.starting_xi.splice(0))
+      await writeFiles(files)
+
+      expect(await run()).toBe(0)
+      expect(lines).toContain('skipped 2022-11-13 Testdorp FC: the files have no starting eleven')
+      expect(await count()).toBe(0)
+    })
+
+    it('takes the names of an opponent in more than one spelling', async () => {
+      await addSquad(undefined, early)
+      await earlyMatch()
+      const files = earlyFiles()
+
+      files.listed.away_team.name = 'Willem II Tilburg'
+      await database.db.update(matches).set({ opponent: 'Willem II' })
+      await writeFiles(files)
+      await run()
+
+      expect(await count()).toBe(1)
+    })
   })
 
   describe('the likely order of our starters (#2175)', () => {

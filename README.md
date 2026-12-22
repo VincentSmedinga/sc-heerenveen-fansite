@@ -176,7 +176,7 @@ Dit valt er niet onder:
 - de tekst van de gedragscode, die van de Contributor Covenant komt;
 - het clubwapen en andere beelden en teksten van derden;
 - de wedstrijdgegevens en de selectie, die we van de Nederlandse Wikipedia nemen en daarom onder [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.nl) publiceren.
-- de wedstrijdverslagen met de bron TheStatsAPI (opstellingen, wissels en kaarten van 2025/26), die niet onder CC BY-SA 4.0 vallen.
+- de wedstrijdverslagen met de bron TheStatsAPI (opstellingen, wissels en kaarten van 2020/21 tot en met 2025/26), die niet onder CC BY-SA 4.0 vallen.
   We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie van TheStatsAPI voor nodig.
 
 Wie de code al onder MIT heeft ontvangen, houdt die rechten voor die versies.
