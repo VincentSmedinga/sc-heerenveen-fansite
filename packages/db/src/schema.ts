@@ -143,6 +143,12 @@ const threadKey = customType<{ data: string }>({
   dataType: () => `varchar(${itemLimits.threadKey}) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin`,
 })
 
+// `nameKey` of a name decides which names are the same, so the database compares byte by byte.
+// Twice the length of a name, since `nameKey` writes some letters as two (`þ` as `th`).
+const opponentNameKey = customType<{ data: string }>({
+  dataType: () => `varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin`,
+})
+
 /**
  * The most characters of the reason a feed failed or waits, in `feeds` and `import_results`.
  */
@@ -3070,6 +3076,30 @@ export const opponentNameSearches = mysqlTable(
     searchedAt: datetime('searched_at').notNull(),
   },
   (table) => [primaryKey({ columns: [table.name, table.clubId, table.season] })],
+)
+
+/**
+ * The person an editor chose for a player of an opponent (#2356): one choice per club and name,
+ * for all matches. `name_key` is what `nameKey` makes of the line-up name, so capitals, accents
+ * and punctuation don't count. `person_id` is empty when the editor chose nobody we know. A
+ * choice goes before every rule of `linkOpponentPersons`. It goes with its club and with its
+ * person; a merge of two clubs or persons moves it first.
+ */
+export const opponentPersonChoices = mysqlTable(
+  'opponent_person_choices',
+  {
+    clubId: int('club_id', { unsigned: true })
+      .notNull()
+      .references(() => clubs.id, { onDelete: 'cascade' }),
+    nameKey: opponentNameKey('name_key').notNull(),
+    personId: int('person_id', { unsigned: true }).references(() => persons.id, { onDelete: 'cascade' }),
+    chosenBy: int('chosen_by', { unsigned: true }).references(() => adminUsers.id, { onDelete: 'set null' }),
+    chosenAt: datetime('chosen_at').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.clubId, table.nameKey] }),
+    index('opponent_person_choices_person_id_idx').on(table.personId),
+  ],
 )
 
 /**

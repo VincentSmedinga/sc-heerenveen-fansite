@@ -15,6 +15,7 @@ import {
   itemClubs,
   leagueResults,
   matches,
+  opponentPersonChoices,
   standings,
 } from './schema.ts'
 
@@ -275,6 +276,7 @@ async function mergeClubInto(db: MergeDatabase, plan: ClubMergePlan): Promise<vo
   // clash, a title is unique.
   await moveNames(db, kept, other, names)
   await movePeriods(db, plan)
+  await moveChoices(db, kept.id, other.id)
   await moveGrounds(db, plan)
   await moveNamedRows(db, kept.name, other.name)
 
@@ -317,6 +319,31 @@ async function mergeClubInto(db: MergeDatabase, plan: ClubMergePlan): Promise<vo
   }
 
   await db.delete(clubs).where(eq(clubs.id, other.id))
+}
+
+/**
+ * Moves the choices of the editors for the players of the club that goes (#2356) to the club
+ * that stays. Where both have one for a name, that of the club that stays wins.
+ */
+async function moveChoices(db: MergeDatabase, keptId: number, otherId: number) {
+  const own = await db
+    .select({ nameKey: opponentPersonChoices.nameKey })
+    .from(opponentPersonChoices)
+    .where(eq(opponentPersonChoices.clubId, keptId))
+
+  if (own.length > 0) {
+    await db.delete(opponentPersonChoices).where(
+      and(
+        eq(opponentPersonChoices.clubId, otherId),
+        inArray(
+          opponentPersonChoices.nameKey,
+          own.map((row) => row.nameKey),
+        ),
+      ),
+    )
+  }
+
+  await db.update(opponentPersonChoices).set({ clubId: keptId }).where(eq(opponentPersonChoices.clubId, otherId))
 }
 
 async function moveGrounds(db: MergeDatabase, plan: ClubMergePlan) {

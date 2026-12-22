@@ -53,6 +53,22 @@ type Facts = Pick<
   | 'wikipediaPage'
 >
 
+/** The birth date of a person in words, as exact as we know it, or `none`. */
+export function birthDateText({ birthDate, birthDatePrecision }: Pick<Person, 'birthDate' | 'birthDatePrecision'>) {
+  if (birthDate === null) {
+    return none
+  }
+
+  const options: Intl.DateTimeFormatOptions =
+    birthDatePrecision === 'year'
+      ? { year: 'numeric' }
+      : birthDatePrecision === 'month'
+        ? { month: 'long', year: 'numeric' }
+        : { day: 'numeric', month: 'long', year: 'numeric' }
+
+  return new Intl.DateTimeFormat('nl-NL', { ...options, timeZone: 'UTC' }).format(new Date(`${birthDate}T00:00:00Z`))
+}
+
 /**
  * Which of two persons stays unless the editor says otherwise: the one with an article on the
  * Dutch Wikipedia, and of two with one or two without one the oldest (the lowest number).
@@ -70,7 +86,7 @@ export function defaultKept(a: Person, b: Person): number {
  * by hand.
  */
 export function describeMerge(plan: PersonMergePlan): string {
-  const { appearances, doubles, editorsValues, goals, kept, other, pages, rows } = plan
+  const { appearances, doubles, editorsValues, goals, kept, opponentRows, other, pages, rows } = plan
   const person = ({ id, name, wikipediaPage }: Person) =>
     `persoon ${id} (${name ?? 'zonder naam'}, Wikipedia: ${wikipediaPage ?? none})`
   const list = (items: string[]) => (items.length === 0 ? none : items.join(', '))
@@ -86,7 +102,7 @@ export function describeMerge(plan: PersonMergePlan): string {
   return [
     `Samengevoegd: ${person(other)} in ${person(kept)}.`,
     `Verdwenen: ${list(gone)}.`,
-    `Verhuisd: ${count(goals, 'doelpunt', 'doelpunten')}, ${count(appearances, 'wedstrijdoptreden', 'wedstrijdoptredens')}, ${count(editorsValues, 'waarde van de redactie', 'waarden van de redactie')}, spelersrijen: ${list(rows.map((row) => `${row.id} (${row.season})`))}, titels: ${list(pages)}.`,
+    `Verhuisd: ${count(goals, 'doelpunt', 'doelpunten')}, ${count(appearances, 'wedstrijdoptreden', 'wedstrijdoptredens')}, ${count(opponentRows, 'rij als tegenstander', 'rijen als tegenstander')}, ${count(editorsValues, 'waarde van de redactie', 'waarden van de redactie')}, spelersrijen: ${list(rows.map((row) => `${row.id} (${row.season})`))}, titels: ${list(pages)}.`,
     ...(doubles.length === 0
       ? []
       : [
@@ -181,21 +197,6 @@ export function personFacts(person: Facts): { label: string; value: string }[] {
     },
     { label: 'Geboortedatum', value: birthDateText(person) },
   ]
-}
-
-function birthDateText({ birthDate, birthDatePrecision }: Pick<Person, 'birthDate' | 'birthDatePrecision'>) {
-  if (birthDate === null) {
-    return none
-  }
-
-  const options: Intl.DateTimeFormatOptions =
-    birthDatePrecision === 'year'
-      ? { year: 'numeric' }
-      : birthDatePrecision === 'month'
-        ? { month: 'long', year: 'numeric' }
-        : { day: 'numeric', month: 'long', year: 'numeric' }
-
-  return new Intl.DateTimeFormat('nl-NL', { ...options, timeZone: 'UTC' }).format(new Date(`${birthDate}T00:00:00Z`))
 }
 
 const count = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`

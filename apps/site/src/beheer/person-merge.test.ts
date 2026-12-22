@@ -170,7 +170,7 @@ describe('mergePersons', () => {
       {
         action: 'person.merge',
         createdAt: t0,
-        detail: `Samengevoegd: persoon ${old} (Oude Naam, Wikipedia: Oude Naam (voetballer)) in persoon ${renamed} (Nieuwe Naam, Wikipedia: Nieuwe Naam). Verdwenen: naam Oude Naam, wikipedia-pagina Oude Naam (voetballer), linie middenvelder (Wikidata). Verhuisd: 0 doelpunten, 0 wedstrijdoptredens, 1 waarde van de redactie, spelersrijen: ${row?.id} (2020/21), titels: Oude Naam (voetballer).`,
+        detail: `Samengevoegd: persoon ${old} (Oude Naam, Wikipedia: Oude Naam (voetballer)) in persoon ${renamed} (Nieuwe Naam, Wikipedia: Nieuwe Naam). Verdwenen: naam Oude Naam, wikipedia-pagina Oude Naam (voetballer), linie middenvelder (Wikidata). Verhuisd: 0 doelpunten, 0 wedstrijdoptredens, 0 rijen als tegenstander, 1 waarde van de redactie, spelersrijen: ${row?.id} (2020/21), titels: Oude Naam (voetballer).`,
         id: expect.any(Number),
         itemId: renamed,
         reason: null,

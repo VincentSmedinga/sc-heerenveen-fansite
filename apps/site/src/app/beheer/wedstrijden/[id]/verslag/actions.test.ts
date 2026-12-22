@@ -251,7 +251,7 @@ describe('submitReport', () => {
     const answer = await resultOf(() => submitReport(matchId, 'leeg', initial, formDataOf(typed)))
 
     expect(answer).toMatchObject({
-      errors: { verslag: expect.stringContaining('Iemand anders') as string },
+      errors: { verslag: expect.stringContaining('Sinds jij het verslag opende') as string },
       values: typed,
     })
     expect(await database.db.select().from(matchGoals)).toHaveLength(3)

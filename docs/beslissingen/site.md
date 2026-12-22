@@ -3919,6 +3919,7 @@
   Een gebeurtenis die tijdens de wedstrijd tussendoor wordt ingevoerd, zou zo verdwijnen.
   Het slot op de wedstrijd bestond al voor het volledige formulier en voor "Wedstrijd afgelopen", dus alle schrijvers wachten op dezelfde rij en kunnen elkaar niet in een kring blokkeren.
 - **Alternatieven:** de laatste opslag laten winnen; het verslag vergrendelen voor één redacteur; een versienummer in `match_reports` (een migratie voor iets wat de inhoud al zegt).
+- **Later:** zie _Een verslag dat openstond voor een andere persoon van een tegenstander, wordt niet opgeslagen_ onderaan dit bestand.
 
 ## Het logboek krijgt één regel per gebeurtenis van het snelle scherm
 
@@ -13194,3 +13195,18 @@
   De volgorde zelf staat in _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md`.
 - **Waarom:** met de thuisclub eerst leest een uitzege zonder "uit" als een nederlaag.
 - **Alternatieven:** de regel beide clubs laten noemen (te lang voor een cel of een cijfer); alleen de kleur laten zeggen wie won.
+
+## Een keuze van de redactie voor een speler van de tegenstander komt op een eigen scherm per wedstrijd
+
+- **Datum:** 22 december 2026
+- **Besluit:** de redactie kiest de persoon van een speler van de tegenstander op het scherm "Spelers van de tegenstander", bij het verslag; het formulier van het verslag verandert niet (#2356).
+- **Waarom:** in het formulier van het verslag staat invoer die nog niet is opgeslagen, en opslaan daar stopt de importer voor dat verslag.
+- **Alternatieven:** een knop per rij in het formulier; een lijst van alle namen zonder persoon.
+
+## Een verslag dat openstond voor een andere persoon van een tegenstander, wordt niet opgeslagen
+
+- **Datum:** 22 december 2026
+- **Besluit:** de tekst waarmee het verslagformulier een verouderde opslag herkent (`reportBasis`), bevat ook de namen van de tegenstander die het formulier toont.
+  Krijgt een speler een andere persoon terwijl het formulier openstaat, dan wordt de opslag geweigerd.
+- **Waarom:** het formulier toont de naam van de persoon, en opslaan van de oude naam zou de naam van de bron in de rij vervangen, waarna de keuze niet meer past.
+- **Alternatieven:** niets doen (de rij krijgt de naam van de oude persoon); de rijen van het formulier op hun nummer herkennen (een verandering van het formulier).

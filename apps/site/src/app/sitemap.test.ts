@@ -60,6 +60,7 @@ const notInSitemap: string[] = [
   '/beheer/wedstrijden/[id]/[[...deel]]',
   '/beheer/wedstrijden/[id]/citaten',
   '/beheer/wedstrijden/[id]/verslag',
+  '/beheer/wedstrijden/[id]/verslag/tegenstander',
   '/beheer/wedstrijden/[id]/verslag/afgelopen',
   '/beheer/wedstrijden/[id]/verslag/live',
   '/beheer/wedstrijden/[id]/verslag/plakken',

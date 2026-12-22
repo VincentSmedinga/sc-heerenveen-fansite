@@ -3,6 +3,13 @@ import { and, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
 
+import {
+  applyOpponentChoices,
+  choiceKey,
+  findChosenRows,
+  findRowsWithName,
+  readOpponentChoices,
+} from './opponent-choices.ts'
 import { createPersonBook, opponentPersonExceptions } from './persons.ts'
 import {
   clubs,
@@ -13,6 +20,7 @@ import {
   matchGoals,
   matchPenaltyMisses,
   opponentNameSearches,
+  opponentPersonChoices,
   personPages,
   persons,
 } from './schema.ts'
@@ -182,14 +190,22 @@ export async function giveRowsPerson(db: Pick<Database, 'update'>, rowIds: numbe
  * A goal is stored before its person is: the person follows a later step, so this runs after
  * the steps that make persons, and a second run finds nothing left to link.
  *
+ * A goal of a row with a choice of an editor (#2356) is left to `applyOpponentChoices`. With
+ * `appearanceIds` only the goals of those rows are looked at, also in a match whose goals the
+ * editors changed, and no missed penalties: `removeOpponentChoice` gives the goals back.
+ *
  * The missed penalties of Wikipedia (`match_penalty_misses`, #408) get their person the same
  * way and in the same step, with the same rules. A miss is of either club, since no other step
  * gives one of ours his person.
  */
-export async function linkOpponentGoals(db: Pick<Database, 'select' | 'update'>): Promise<OpponentGoalCounts> {
+export async function linkOpponentGoals(
+  db: Pick<Database, 'select' | 'update'>,
+  { appearanceIds }: { appearanceIds?: number[] } = {},
+): Promise<OpponentGoalCounts> {
   const counts: OpponentGoalCounts = { linked: 0, missedLinked: 0, missedUnknown: 0, unknown: 0 }
-  const goals = await db
-    .select({ id: matchGoals.id, page: matchGoals.wikipediaPage })
+  const chosen = new Set((await findChosenRows(db, await readOpponentChoices(db))).map((row) => row.id))
+  const withPage = await db
+    .select({ appearanceId: matchGoals.appearanceId, id: matchGoals.id, page: matchGoals.wikipediaPage })
     .from(matchGoals)
     .leftJoin(matchEdits, and(eq(matchEdits.matchId, matchGoals.matchId), eq(matchEdits.goalsEdited, true)))
     .where(
@@ -198,15 +214,21 @@ export async function linkOpponentGoals(db: Pick<Database, 'select' | 'update'>)
         eq(matchGoals.ownGoal, false),
         isNull(matchGoals.personId),
         isNotNull(matchGoals.wikipediaPage),
-        isNull(matchEdits.matchId),
+        appearanceIds === undefined ? isNull(matchEdits.matchId) : inArray(matchGoals.appearanceId, appearanceIds),
       ),
     )
+  const goals = withPage.filter((goal) => goal.appearanceId === null || !chosen.has(goal.appearanceId))
   const misses = await db
     .select({ id: matchPenaltyMisses.id, page: matchPenaltyMisses.wikipediaPage })
     .from(matchPenaltyMisses)
     .leftJoin(matchEdits, and(eq(matchEdits.matchId, matchPenaltyMisses.matchId), eq(matchEdits.goalsEdited, true)))
     .where(
-      and(isNull(matchPenaltyMisses.personId), isNotNull(matchPenaltyMisses.wikipediaPage), isNull(matchEdits.matchId)),
+      and(
+        isNull(matchPenaltyMisses.personId),
+        isNotNull(matchPenaltyMisses.wikipediaPage),
+        isNull(matchEdits.matchId),
+        appearanceIds === undefined ? undefined : sql`false`,
+      ),
     )
 
   if (goals.length === 0 && misses.length === 0) {
@@ -288,8 +310,12 @@ export async function linkOpponentGoals(db: Pick<Database, 'select' | 'update'>)
 
 /**
  * Gives the players of the opponent in the match reports their person (#1544), and never
- * changes a row that has one. `matchId` limits the run to one match: the save of a report
- * does that, the import runs without it. A row gets its person in this order:
+ * changes a row that has one, except for a choice of an editor. `matchId` limits the run to
+ * one match: the save of a report does that, the import runs without it.
+ *
+ * A choice of an editor for the club and name goes before every rule (#2356): first
+ * `applyOpponentChoices` gives those rows their person, or none, and no rule looks at them.
+ * Another row gets its person in this order:
  *
  * 0. the name is exactly the name of a player with a person in the squad of the club (#1541),
  *    in the words of `nameKey` (capitals, accents and punctuation aside): that person, also
@@ -338,6 +364,8 @@ export async function linkOpponentPersons(
     squad: 0,
     start: 0,
   }
+  await applyOpponentChoices(db, matchId === undefined ? {} : { matchId })
+
   const found = new Map<number, number[]>()
   // One line in the log per name, club and person, however many rows carry the name.
   const links = new Map<string, MiddleNameLink>()
@@ -450,6 +478,62 @@ export async function rememberOpponentSearch(
     .onDuplicateKeyUpdate({ set: { searchedAt } })
 }
 
+/**
+ * Takes the choice of the editors for a name at a club away (#2356), so the rules decide
+ * again: the rows of the opponent with that name lose their person, and their goals the person
+ * that was chosen. Then the goals get theirs from the page of the scorer and the rows from the
+ * rules. The search on Wikipedia looks for the name again. Returns whether there was a choice.
+ * Use the transaction of the step.
+ */
+export async function removeOpponentChoice(
+  db: Pick<Database, 'delete' | 'select' | 'update'>,
+  { clubId, name }: { clubId: number; name: string },
+): Promise<boolean> {
+  const choice = (await readOpponentChoices(db)).get(choiceKey(clubId, name))
+
+  if (choice === undefined) {
+    return false
+  }
+
+  await db
+    .delete(opponentPersonChoices)
+    .where(and(eq(opponentPersonChoices.clubId, clubId), eq(opponentPersonChoices.nameKey, choice.nameKey)))
+
+  const searches = (await db.select().from(opponentNameSearches).where(eq(opponentNameSearches.clubId, clubId))).filter(
+    (search) => choiceKey(clubId, search.name) === choiceKey(clubId, name),
+  )
+
+  for (const search of searches) {
+    await db
+      .delete(opponentNameSearches)
+      .where(and(eq(opponentNameSearches.clubId, clubId), eq(opponentNameSearches.name, search.name)))
+  }
+
+  const rows = await findRowsWithName(db, clubId, name)
+  const ids = rows.map((row) => row.id)
+
+  if (ids.length === 0) {
+    return true
+  }
+
+  await db.update(matchAppearances).set({ personId: null }).where(inArray(matchAppearances.id, ids))
+
+  if (choice.personId !== null) {
+    await db
+      .update(matchGoals)
+      .set({ personId: null })
+      .where(and(inArray(matchGoals.appearanceId, ids), eq(matchGoals.personId, choice.personId)))
+  }
+
+  await linkOpponentGoals(db, { appearanceIds: ids })
+
+  for (const matchId of new Set(rows.map((row) => row.matchId))) {
+    await linkOpponentPersons(db, { matchId })
+  }
+
+  return true
+}
+
 /** Adds a value to the set under a key. */
 function addTo<Key, Value>(map: Map<Key, Set<Value>>, key: Key, value: Value) {
   const set = map.get(key) ?? new Set<Value>()
@@ -525,13 +609,17 @@ async function judgeRows(
       ),
     )
 
-  if (rows.length === 0) {
+  // A row with a choice of an editor is not for the rules, nor for the search (#2356).
+  const choices = await readOpponentChoices(db)
+  const open = rows.filter((row) => !choices.has(choiceKey(row.clubId, row.name)))
+
+  if (open.length === 0) {
     return []
   }
 
   const byGoal = new Map<number, number>()
 
-  for (const ids of chunks(rows.map((row) => row.id))) {
+  for (const ids of chunks(open.map((row) => row.id))) {
     const goals = await db
       .select({ appearanceId: matchGoals.appearanceId, personId: matchGoals.personId })
       .from(matchGoals)
@@ -588,7 +676,7 @@ async function judgeRows(
   const sameName = new Map<number, Map<string, Set<number>>>()
   const know = (clubId: number, personId: number) => addTo(knownAt, clubId, personId)
 
-  for (const part of chunks([...new Set(rows.map((row) => row.clubId))])) {
+  for (const part of chunks([...new Set(open.map((row) => row.clubId))])) {
     for (const player of await db
       .select({
         clubId: clubSquadPlayers.clubId,
@@ -654,7 +742,7 @@ async function judgeRows(
 
   const excepted = new Set(exceptions.map((one) => `${nameKey(one.club)}|${nameKey(one.name)}`))
 
-  return rows.map((row): Judged => {
+  return open.map((row): Judged => {
     const key = nameKey(row.name)
     const viaGoal = byGoal.get(row.id)
     const viaSquad = bySquad.get(row.clubId)?.get(key) ?? null

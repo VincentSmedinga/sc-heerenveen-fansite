@@ -8,6 +8,7 @@ import { isOfEditors } from './player-field-differences.ts'
 import {
   matchAppearances,
   matchGoals,
+  opponentPersonChoices,
   type Person,
   personNationalities,
   personPages,
@@ -48,6 +49,8 @@ export type PersonMergePlan = {
   kept: Person
   /** The seasons of the rows of the person that stays, from the first. */
   keptSeasons: string[]
+  /** How many rows of line-ups of the opponent have the person that goes (#2356). */
+  opponentRows: number
   /** The person that goes. */
   other: Person
   /** The titles that lead to the person that goes, his own among them. */
@@ -212,7 +215,8 @@ export async function mergeEditorsPersonInto(db: MergeDatabase, fromId: number, 
 
 /**
  * Moves everything of `other` to `kept` and removes `other`: whatever points to the other
- * person points to the one that stays (the stories of fans too, see `moveStories`), his title
+ * person points to the one that stays (the rows of the opponent, the choices of the editors
+ * and the stories of fans too, see `moveStories`), his title
  * is remembered in `person_pages`, his slugs go to the person that stays in `person_slugs`, the
  * person that stays gets `mergedPersonValues`, and two rows of one season become one. Returns
  * the warnings. Use the transaction of the step.
@@ -223,6 +227,10 @@ export async function mergePersonInto(tx: MergeDatabase, other: Person, kept: Pe
 
   await tx.update(players).set({ personId: kept.id }).where(eq(players.personId, other.id))
   await tx.update(matchGoals).set({ personId: kept.id }).where(eq(matchGoals.personId, other.id))
+  // The rows of the opponent and the choices of the editors for them (#2356): both would go
+  // with the person that goes.
+  await tx.update(matchAppearances).set({ personId: kept.id }).where(eq(matchAppearances.personId, other.id))
+  await tx.update(opponentPersonChoices).set({ personId: kept.id }).where(eq(opponentPersonChoices.personId, other.id))
   await tx.update(personPages).set({ personId: kept.id }).where(eq(personPages.personId, other.id))
   // The addresses of the page of the other person lead to the one that stays (#1079).
   await tx.update(personSlugs).set({ personId: kept.id }).where(eq(personSlugs.personId, other.id))
@@ -442,7 +450,7 @@ export async function planPersonMerge(
     .orderBy(asc(players.season), asc(players.id))
   const rows = all.filter((row) => row.personId === otherId)
   const rowIds = rows.map((row) => row.id)
-  const [[goals], [appearances], pages] = await Promise.all([
+  const [[goals], [appearances], pages, [opponentRows]] = await Promise.all([
     db
       .select({ n: count() })
       .from(matchGoals)
@@ -453,6 +461,7 @@ export async function planPersonMerge(
       ? [{ n: 0 }]
       : db.select({ n: count() }).from(matchAppearances).where(inArray(matchAppearances.playerId, rowIds)),
     db.select({ page: personPages.page }).from(personPages).where(eq(personPages.personId, otherId)),
+    db.select({ n: count() }).from(matchAppearances).where(eq(matchAppearances.personId, otherId)),
   ])
   const result = mergedPersonValues(other, kept)
   const named = ({ id, name, season }: MergedRow): MergedRow => ({ id, name, season })
@@ -469,6 +478,7 @@ export async function planPersonMerge(
     goals: goals?.n ?? 0,
     kept,
     keptSeasons: all.filter((row) => row.personId === keptId).map((row) => row.season),
+    opponentRows: opponentRows?.n ?? 0,
     other,
     pages: [
       ...new Set([...pages.map((row) => row.page), ...(other.wikipediaPage === null ? [] : [other.wikipediaPage])]),

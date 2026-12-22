@@ -1787,6 +1787,17 @@ Het volledige formulier draagt `reportBasis` mee en weigert te bewaren als het v
   Staat er al een verslag, dan vraagt het scherm eerst of het formulier vervangen mag.
   Het werkt zonder JavaScript: de tekst en daarna het formulier zijn gewone posts naar dezelfde actie, met één `useActionState` voor het hele scherm.
 
+### De spelers van de tegenstander
+
+`/beheer/wedstrijden/<nummer>/verslag/tegenstander` (`src/app/beheer/wedstrijden/[id]/verslag/tegenstander`, #2356) is het scherm waar de redactie zegt welke persoon een speler van de tegenstander is, te bereiken via de kaart "Spelers van de tegenstander" onder het verslag.
+Alleen wie het verslag mag bewerken, kan het openen en er iets opslaan.
+Het toont elke speler van de tegenstander in de opstelling met zijn persoon of "geen persoon", en "Gekozen door de redactie" bij een keuze.
+"Kies de persoon voor …" (`?rij=<nummer>`) opent de keuze: zoeken op naam (`?zoek=`, een formulier met GET, hoogstens 10 resultaten met geboortedatum, clubs tegen ons en seizoenen bij sc Heerenveen), de andere wedstrijden met dezelfde naam bij die club, en keuzerondjes met ook "Niemand die we kennen".
+Bij een keuze staat ook "Laat de import weer kiezen".
+Alles werkt zonder JavaScript.
+De gegevens en het opslaan staan in `src/beheer/opponent-choices.ts`; de regels van de keuze staan in de [README van de importer](../importer/README.md).
+Het formulier van het verslag weigert een opslag als een speler van de tegenstander sinds het openen een andere persoon kreeg (`reportBasis`).
+
 ### De stadions
 
 `/beheer/stadions` (`src/app/beheer/stadions`) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
