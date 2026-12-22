@@ -167,6 +167,7 @@ describe('the overview of the persons (#1165)', () => {
     expect(html).toContain(
       '<a href="/beheer/spelers/kwaliteit/namen">Namen die op elkaar lijken en de lijst van Wikipedia</a>',
     )
+    expect(html).toContain('<a href="/beheer/spelers/kwaliteit/rugnummers">Rugnummers die ontbreken</a>')
     expect(html).toContain('<a href="/beheer/spelers/kwaliteit/plaatsen">Vaste plaatsen in een 4-3-3</a>')
     // The way back to the list of lists, which the switch of #1304 left without.
     expect(html).toContain('href="/beheer/spelers"')

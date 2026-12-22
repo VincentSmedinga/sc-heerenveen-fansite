@@ -89,6 +89,7 @@ const notInSitemap: string[] = [
   '/beheer/clubs/kwaliteit',
   '/beheer/spelers/kwaliteit/namen',
   '/beheer/spelers/kwaliteit/leeftijd',
+  '/beheer/spelers/kwaliteit/rugnummers',
   '/beheer/spelers/kwaliteit/plaatsen',
   '/beheer/spelers/kwaliteit/plaatsen/vragen',
   '/beheer/berichten',

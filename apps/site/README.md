@@ -2042,6 +2042,12 @@ Ze toont van beide kanten de opstellingen en doelpunten waarvan de persoon op de
 Een koppeling die de redactie koos, staat er niet in, en de lijst verandert niets.
 De naam leidt naar het scherm van de tegenstander, met de keuze voor die speler al open, of naar onze speler van dat seizoen.
 
+`/beheer/spelers/kwaliteit/rugnummers` (`shirtNumberQualityPath` in `person-table.ts`, #2402) is de lijst "Rugnummers die ontbreken", met een link op de tabel van de personen; alleen de eigenaar en de redacteuren komen erin.
+Een seizoen doet mee als minstens de helft van zijn spelers een rugnummer heeft, ook de spelers uit de selectie (`listMissingShirtNumbers` in `src/beheer/shirt-numbers.ts`, een query).
+Ze toont per seizoen, het nieuwste bovenaan, het aantal en de spelers zonder nummer; een seizoen waarin niets ontbreekt, staat er niet in.
+De naam leidt naar het deel Rugnummers van het profiel, met de weg terug naar de lijst, of zonder profiel naar de speler in dat seizoen.
+De lijst verandert niets.
+
 `/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link bovenaan de lijst van clubs en een regel in de kaart Te doen.
 `kwaliteit` is een vaste naam naast het deel van een club, en een club heet nooit zo.
 Een keuze bewaart `submitClubCountryFromList` (`actions.ts` ernaast).

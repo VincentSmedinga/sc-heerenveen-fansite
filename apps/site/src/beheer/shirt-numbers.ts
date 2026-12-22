@@ -6,15 +6,53 @@ import type { Database } from '@fansite/db/client'
 
 import { recordAction } from '@fansite/db/audit-log'
 import { matchAppearances, players } from '@fansite/db/schema'
-import { shownPlayerName } from '@fansite/db/shown-name'
+import { shownPlayerName, shownSearchTerm } from '@fansite/db/shown-name'
 import { and, asc, count, desc, eq, inArray, isNotNull } from 'drizzle-orm'
 
 import type { PersonErrors, ShirtNumberInput, ShirtSeason } from './person-fields'
+
+/** A player without a number, in a season in which we know the numbers of most players. */
+export type MissingShirtNumber = { id: number; name: string; personId: null | number }
+
+/** A season that counts for the list of missing numbers, with its players without one. */
+export type SeasonWithMissingNumbers = { missing: MissingShirtNumber[]; season: string }
 
 /** A number the editor changed: the new one, and what the field held when the form opened. */
 export type ShirtNumberEntry = { number: null | number; playerId: number; was: string }
 
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
+
+/**
+ * The players without a number, by season, the newest first (issue 2402). A season counts when
+ * at least half of its players have a number, also those who left the squad: in a season where
+ * we know few, a missing number says little. A season with nothing missing is left out. One
+ * query, whatever the number of seasons.
+ */
+export async function listMissingShirtNumbers(db: Pick<Database, 'select'>): Promise<SeasonWithMissingNumbers[]> {
+  const rows = await db
+    .select({
+      id: players.id,
+      name: shownPlayerName(),
+      personId: players.personId,
+      season: players.season,
+      shirtNumber: players.shirtNumber,
+    })
+    .from(players)
+    .orderBy(desc(players.season), asc(shownSearchTerm()), asc(shownPlayerName()), asc(players.id))
+  const seasons = new Map<string, typeof rows>()
+
+  for (const row of rows) {
+    seasons.set(row.season, [...(seasons.get(row.season) ?? []), row])
+  }
+
+  return [...seasons].flatMap(([season, squad]) => {
+    const missing = squad.filter((row) => row.shirtNumber === null)
+
+    return missing.length === 0 || missing.length * 2 > squad.length
+      ? []
+      : [{ missing: missing.map(({ id, name, personId }) => ({ id, name, personId })), season }]
+  })
+}
 
 /** Every season of a person with its number, the newest first. */
 export async function readShirtSeasons(db: Pick<Database, 'select'>, personId: number): Promise<ShirtSeason[]> {
