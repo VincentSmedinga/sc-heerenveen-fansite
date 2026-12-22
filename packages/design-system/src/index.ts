@@ -160,6 +160,8 @@ export type {
   MatchBarsRow,
   MatchBarsTone,
 } from './components/match-bars/MatchBars'
+export { MatchFigures, matchFiguresUnits } from './components/match-figures/MatchFigures'
+export type { MatchFiguresClub, MatchFiguresProps, MatchFiguresRow } from './components/match-figures/MatchFigures'
 export { MatchHeader } from './components/match-header/MatchHeader'
 export type { MatchHeaderFact, MatchHeaderProps, MatchHeaderScorer } from './components/match-header/MatchHeader'
 export { MatchIcon, matchIconNames, matchIconSizes } from './components/match-icon/MatchIcon'

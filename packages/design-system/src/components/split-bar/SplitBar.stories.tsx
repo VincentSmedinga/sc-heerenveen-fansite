@@ -10,7 +10,12 @@ const meta = preview.meta({
   argTypes: {
     numbers: { description: 'Of elk deel zijn getal toont. De balk is dan dikker, in de volle kleur van elke toon.' },
     parts: {
-      description: 'De delen in de volgorde van de balk, elk met een aantal en een toon. Een deel van 0 valt weg.',
+      description:
+        'De delen in de volgorde van de balk, elk met een aantal en een toon, en eventueel een tekst die het deel toont in plaats van zijn aantal. Een deel van 0 valt weg.',
+    },
+    showEmpty: {
+      description:
+        'Houdt een deel van 0 in de balk, als lege balk met een rand in de kleur van de toon en zijn getal erin. Zijn alle delen 0, dan zijn ze even lang. Alleen met getallen.',
     },
   },
   component: SplitBar,
@@ -20,6 +25,7 @@ const meta = preview.meta({
         component: [
           'Een balk in delen naast elkaar, elk zo lang als zijn aantal: de uitslagen van een speler of tegen een club, in de kleuren van winst, gelijk en verlies, of hoe een speler zijn wedstrijden speelde, in één blauw van de meeste naar de minste speeltijd en het rood van een rode kaart voor weggestuurd.',
           'Kies de balk met getallen als de lezer de aantallen in één blik moet zien; elk deel is dan minstens zo breed als zijn getal, dus de verhouding klopt niet altijd precies.',
+          'Voor de twee clubs van een wedstrijd zijn er de tonen `ours` (sc Heerenveen, blauw) en `theirs` (de tegenstander, grijs), met `showEmpty` zodat een 0 zichtbaar blijft.',
           'Zonder getallen is de balk een rustige versiering naast tekst die de aantallen al noemt.',
           'De balk en de legenda (`SplitBar.Legend`) zijn versiering en een kleur is nooit het enige teken: zet de aantallen ook in een zin bij de balk.',
         ].join('\n'),
@@ -99,6 +105,29 @@ export const WithoutNumbers = meta.story({
         </Heading>
         <SplitBar {...args} />
         <Text>Winst 114 · Gelijk 61 · Verlies 82</Text>
+      </Card>
+    </div>
+  ),
+})
+
+export const WithEmptyPart = meta.story({
+  args: {
+    numbers: true,
+    parts: [
+      { count: 4, tone: 'ours' },
+      { count: 0, tone: 'theirs' },
+    ],
+    showEmpty: true,
+  },
+  name: 'Met een deel van 0',
+  render: (args) => (
+    <div style={{ maxInlineSize: '24rem' }}>
+      <Card aria-labelledby="leeg-een" surface="soft">
+        <Heading id="leeg-een" level={2}>
+          Hoekschoppen
+        </Heading>
+        <SplitBar {...args} />
+        <Text>sc Heerenveen 4, Testdorp FC 0.</Text>
       </Card>
     </div>
   ),

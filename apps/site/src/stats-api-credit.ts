@@ -18,13 +18,28 @@ export const hasStatsApiReport = (sources: Iterable<null | string>) => {
 /** The sentence of the fold that names the second source, for a page of many reports. */
 const otherSource = 'Opstellingen, wissels en kaarten komen deels van TheStatsAPI.'
 
+/** What the page of one match takes from TheStatsAPI: its report, the figures of the match. */
+export type StatsApiMatchParts = { figures: boolean; report: boolean }
+
 /**
- * The same for the page of one match with a report of TheStatsAPI: all of its line-ups,
- * substitutions and cards come from there, so it says no "deels".
+ * The same for the page of one match: all of the line-ups, substitutions and cards of a report
+ * of TheStatsAPI come from there, so the sentence says no "deels", and so do the figures of
+ * the match (the card Cijfers, #2345). One sentence names all that comes from there. The
+ * sentence about the licence then names only the results and goals, which come from Wikipedia.
+ * A match with neither keeps its page: no props are returned.
  */
-export const statsApiMatchCreditProps = {
-  data: 'uitslagen en doelpunten',
-  otherSource: 'Opstellingen, wissels en kaarten komen van TheStatsAPI.',
+export const statsApiMatchCreditProps = ({ figures, report }: StatsApiMatchParts) => {
+  if (!figures && !report) {
+    return {}
+  }
+
+  const otherSource = report
+    ? figures
+      ? 'Opstellingen, wissels, kaarten en de cijfers van de wedstrijd komen van TheStatsAPI.'
+      : 'Opstellingen, wissels en kaarten komen van TheStatsAPI.'
+    : 'De cijfers van de wedstrijd komen van TheStatsAPI.'
+
+  return { data: 'uitslagen en doelpunten', otherSource }
 }
 
 /**
