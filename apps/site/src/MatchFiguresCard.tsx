@@ -22,7 +22,7 @@ export function MatchFiguresCard({
 
   return (
     <Card aria-labelledby="cijfers">
-      <Heading anchor id="cijfers" level={2}>
+      <Heading id="cijfers" level={2}>
         Cijfers
       </Heading>
       <Text>Over de hele wedstrijd.</Text>
