@@ -7,6 +7,7 @@ import {
   clubs,
   fantasyPicks,
   matchAppearances,
+  matchCards,
   matches,
   matchReports,
   players,
@@ -42,7 +43,7 @@ let userId: number
 let clubId: number
 let queries = 0
 
-type Season = { matchIds: number[]; season: string; supporterId: number }
+type Season = { matchIds: number[]; oddId: number; season: string; supporterId: number }
 
 beforeAll(async () => {
   database = await createTestDatabase()
@@ -68,7 +69,8 @@ afterAll(async () => {
 /**
  * A season with `count` played matches, each with a finished report that an editor saved and a
  * supporter who had a four for every one of them. The reports have one player, so the rules of
- * a report find them wrong.
+ * a report find them wrong. The second match is the odd one: its report has a whole line-up, so
+ * it is right, and a yellow card. Data of one match that ends up with another shows.
  */
 async function addSeason(season: string, count: number): Promise<Season> {
   const four: number[] = []
@@ -121,7 +123,25 @@ async function addSeason(season: string, count: number): Promise<Season> {
     })
   }
 
-  return { matchIds, season, supporterId }
+  const oddId = matchIds[1] ?? 0
+
+  await database.db.insert(matchAppearances).values(
+    Array.from({ length: 10 }, (_, index) => ({
+      matchId: oddId,
+      ours: true,
+      place: index + 2,
+      sourceName: `Speler ${index + 2}`,
+      starter: true,
+    })),
+  )
+
+  const [first] = await database.db.select().from(matchAppearances).where(eq(matchAppearances.matchId, oddId))
+
+  await database.db
+    .insert(matchCards)
+    .values({ appearanceId: first?.id ?? 0, kind: 'geel', matchId: oddId, ours: true })
+
+  return { matchIds, oddId, season, supporterId }
 }
 
 /** What `read` gives, and how many queries it took. */
@@ -163,20 +183,20 @@ describe('with the pool of the site and more reports than its queue holds (#2406
     const first = await counted(() => listReportsToCheck(limited.db, finishedOf(small.matchIds)))
     const second = await counted(() => listReportsToCheck(limited.db, finishedOf(large.matchIds)))
 
-    expect(second.result.size).toBe(many)
+    expect([...second.result].sort()).toEqual(large.matchIds.filter((id) => id !== large.oddId).sort())
     expect(second.queries).toBe(first.queries)
   })
 
   it('lists the matches of a season in the admin', async () => {
     const { rows } = await listAdminMatches(limited.db, large.season, now)
 
-    expect(rows.filter((row) => row.reportToCheck)).toHaveLength(many)
+    expect(rows.filter((row) => !row.reportToCheck).map((row) => row.id)).toEqual([large.oddId])
   })
 
   it('counts the reports to check of all seasons', async () => {
     const all = await counted(() => countReportsToCheck(limited.db))
 
-    expect(all.result).toEqual({ seasons: ['2026/27', '2025/26'], total: few + many })
+    expect(all.result).toEqual({ seasons: ['2026/27', '2025/26'], total: few + many - 2 })
     expect(all.queries).toBe(countedSmall)
   })
 
@@ -197,6 +217,13 @@ describe('with the pool of the site and more reports than its queue holds (#2406
 
     expect(second.result).toHaveLength(many + 1)
     expect(second.result.every((match) => match.ready)).toBe(true)
+
+    // The first ten matches count (after that a player was chosen too often), so compare there.
+    const totalOf = (id: number | undefined) => second.result.find((match) => match.match.id === id)?.total
+    const [before, , after] = fourth.matchIds
+
+    expect(totalOf(before)).toBe(totalOf(after))
+    expect(totalOf(fourth.oddId)).not.toBe(totalOf(before))
     expect(second.queries).toBe(first.queries)
   })
 
