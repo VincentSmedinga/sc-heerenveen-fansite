@@ -113,7 +113,8 @@ export default async function OpponentsPage({ params, searchParams }: Props) {
 function describePerson({ birthDate, clubs, seasons }: FoundPerson) {
   return [
     birthDate === null ? undefined : `Geboren ${birthDate}.`,
-    clubs.length === 0 ? undefined : `Tegen ons voor ${clubs.join(', ')}.`,
+    // A club such as N.E.C. ends in a full stop of its own.
+    clubs.length === 0 ? undefined : `Tegen ons voor ${clubs.join(', ').replace(/\.$/, '')}.`,
     seasons.length === 0 ? undefined : `Bij sc Heerenveen in ${seasons.join(', ')}.`,
   ]
     .filter((part) => part !== undefined)

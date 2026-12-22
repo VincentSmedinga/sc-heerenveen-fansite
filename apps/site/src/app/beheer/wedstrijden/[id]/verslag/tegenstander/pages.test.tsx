@@ -127,10 +127,20 @@ describe('the screen with the opponent’s players (#2356)', () => {
     const html = await page({ rij: String(rowId), zoek: 'vríes' })
 
     expect(html).toContain('1 persoon gevonden met “vríes”.')
-    expect(html).toContain('Geboren 4 maart 2000. Tegen ons voor N.E.C..')
+    expect(html).toContain('Geboren 4 maart 2000. Tegen ons voor N.E.C.')
+    expect(html).not.toContain('N.E.C..')
     expect(radios(html)).toEqual([String(personId), 'geen'])
     expect(html).toContain('Bewaar de keuze voor De Vries')
     expect(html).not.toContain('Laat de import weer kiezen')
+  })
+
+  it('lists ten persons and asks for a longer name when more are found', async () => {
+    await database.db.insert(persons).values(Array.from({ length: 10 }, (_, index) => ({ name: `Vries ${index}` })))
+
+    const html = await page({ rij: String(rowId), zoek: 'vries' })
+
+    expect(html).toContain('11 personen gevonden met “vries”. Je ziet de eerste 10: zoek op een langere naam.')
+    expect(radios(html)).toHaveLength(11)
   })
 
   it('says when nothing is found, and still offers nobody', async () => {

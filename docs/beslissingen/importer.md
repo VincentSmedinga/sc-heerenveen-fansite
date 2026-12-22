@@ -6105,13 +6105,6 @@
 - **Waarom:** de teksten worden als tekst vergeleken, dus zonder dit komt een afgewezen verschil terug en komt een wachtend verschil dubbel.
 - **Alternatieven:** een migratie die de teksten herschrijft (er loopt al een migratie in #2356, en oude regels zijn alleen aan `proposal` te herkennen); een kolom die de volgorde bewaart (ook een migratie).
 
-## Een keuze van de redactie voor een speler van de tegenstander komt op een eigen scherm per wedstrijd
-
-- **Datum:** 22 december 2026
-- **Besluit:** de redactie kiest de persoon van een speler van de tegenstander op het scherm "Spelers van de tegenstander", bij het verslag; het formulier van het verslag verandert niet (#2356).
-- **Waarom:** in het formulier van het verslag staat invoer die nog niet is opgeslagen, en opslaan daar stopt de importer voor dat verslag.
-- **Alternatieven:** een knop per rij in het formulier; een lijst van alle namen zonder persoon.
-
 ## Een keuze met de hand geldt per club en naam, gaat voor elke regel en kan ook "niemand" zijn
 
 - **Datum:** 22 december 2026
@@ -6129,11 +6122,3 @@
 - **Waarom:** op de kopie van acceptatie van 22 december 2026 zou zo'n regel 4 rijen koppelen.
   De meeste tegenstanders staan niet bij onze personen, dus "maar één persoon heet zo" sluit een onbekende naamgenoot niet uit.
 - **Alternatieven:** die regel in #2356; die regel in een eigen issue.
-
-## Een verslag dat openstond voor een andere persoon van een tegenstander, wordt niet opgeslagen
-
-- **Datum:** 22 december 2026
-- **Besluit:** de tekst waarmee het verslagformulier een verouderde opslag herkent (`reportBasis`), bevat ook de namen van de tegenstander die het formulier toont.
-  Krijgt een speler een andere persoon terwijl het formulier openstaat, dan wordt de opslag geweigerd.
-- **Waarom:** het formulier toont de naam van de persoon, en opslaan van de oude naam zou de naam van de bron in de rij vervangen, waarna de keuze niet meer past.
-- **Alternatieven:** niets doen (de rij krijgt de naam van de oude persoon); de rijen van het formulier op hun nummer herkennen (een verandering van het formulier).

@@ -17,6 +17,7 @@ import {
   clubs,
   clubSquadPlayers,
   matchAppearances,
+  matchEdits,
   matches,
   matchGoals,
   matchReports,
@@ -213,6 +214,26 @@ describe('a choice of the editors (#2356)', () => {
     expect(await database.db.select().from(opponentPersonChoices)).toEqual([])
     expect(await database.db.select().from(opponentNameSearches)).toEqual([])
     expect(await removeOpponentChoice(database.db, { clubId, name: 'de vries' })).toBe(false)
+  })
+
+  it('that is taken away links the goals again in a match whose goals the editors changed', async () => {
+    const chosen = await addPerson('Piet de Vries')
+    const ruled = await addPerson('De Vries', { wikipediaPage: 'Jan de Vries' })
+    const row = await addRow('De Vries')
+    const goal = await addGoal(row, { wikipediaPage: 'Jan de Vries' })
+
+    await database.db.insert(matchEdits).values({
+      beforeGoals: '[]',
+      beforeMatch: '{}',
+      editedAt: new Date(),
+      editedBy: userId,
+      goalsEdited: true,
+      matchId,
+    })
+    await choose(chosen)
+    await removeOpponentChoice(database.db, { clubId, name: 'De Vries' })
+
+    expect(await scorerOf(goal)).toBe(ruled)
   })
 
   it('keeps who made it and when, and the last choice wins', async () => {
