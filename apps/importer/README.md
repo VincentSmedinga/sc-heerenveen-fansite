@@ -3092,7 +3092,7 @@ De stap zet alleen `person_id`.
   Een naam uit `personsWhoDiffer` wordt nooit gekoppeld.
   Een achternaam alleen wordt ook nooit gekoppeld.
 - De stap legt geen nieuwe koppeling als de persoon op de wedstrijddag jonger dan 15 of 41 of ouder is (#2396), en telt die doelpunten in het logboek.
-  Een koppeling die er al is, blijft daarom staan.
+  Om de leeftijd alleen haalt de stap geen koppeling weg.
 - Een gelijke naam bewijst niet dat het dezelfde man is.
   `opponentGoalNamesakes` in `packages/db/src/persons.ts` is de uitzonderingslijst voor een tegenstander die een naamgenoot is.
   Zet een naam erin, en de volgende import haalt de koppeling weg.
