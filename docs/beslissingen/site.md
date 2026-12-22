@@ -8011,6 +8011,7 @@
 - **Let op:** het formulier heeft nog geen cijfer voor de trainer (#1478), dus de teller en de teksten tellen alleen spelers.
 - **Later:** zie _De hoofdtrainer krijgt in de Uitblinker een cijfer, als laatste groep van het formulier_ (22 november 2026): het formulier, de teller en de teksten tellen de trainer nu mee.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** zie _Útblinker telt alleen wedstrijden vanaf 1 januari 2027_ (22 december 2026): alleen een wedstrijd vanaf die dag kan een venster hebben.
 
 ## De import sluit het venster en zet de gemiddelden in `match_player_ratings`
 
@@ -13100,6 +13101,8 @@
   - **De gegevens:** de pagina's filteren niet op de begindatum.
     De cijfers van vóór 2027 op acceptatie (van testaccounts) verwijdert de Operator na de deploy, met een eigen opdracht en niet in een migratie; zo hoeft geen vraag in de code te weten van gegevens die alleen daar staan.
   - **De tests:** de datum staat in een bestand van zichzelf (`rating-start.ts`), zodat de configuratie van Vitest in de pakketten `db`, `site` en `importer` er voor de andere tests een eerdere dag voor in de plaats zet (`rating-start.testing.ts`); de tests van de begindatum zetten de echte datum terug.
+  - **De browsertests:** hun server zet `E2E_RATING_START_DATE` (alleen in `apps/site/playwright.config.ts`), omdat hun wedstrijd minuten geleden is gespeeld op de echte klok.
+    Een waarde die niet op een datum lijkt, valt terug op de vaste datum.
 - **Waarom:** de competitie is bij de winterstop precies halverwege.
   De cijfers van het seizoen dekken zo de tweede helft, met elke tegenstander één keer, en blijven eerlijk te vergelijken.
 - **Alternatieven:** een instelling in Beheer of een datum per seizoen (meer dan nu nodig is); de oude cijfers bewaren maar niet tellen (filters op veel plekken voor gegevens die alleen op acceptatie bestaan).
