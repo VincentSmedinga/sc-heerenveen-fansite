@@ -20,6 +20,7 @@
     "./doubtful-mail": "./src/doubtful-mail.ts",
     "./env": "./src/env.ts",
     "./hidden-stories": "./src/hidden-stories.ts",
+    "./impossible-ages": "./src/impossible-ages.ts",
     "./lock": "./src/lock.ts",
     "./match-changes": "./src/match-changes.ts",
     "./match-conflict-mail": "./src/match-conflict-mail.ts",

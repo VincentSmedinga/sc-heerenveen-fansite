@@ -10,6 +10,7 @@ import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { personFactsPath } from '#src/beheer/person-facts'
 import {
+  ageQualityPath,
   countPersonGapsByLetter,
   letterTablePath,
   namesQualityPath,
@@ -124,6 +125,9 @@ export default async function PersonQualityPage({ searchParams }: Props) {
           />
         </Card>
         <UnavailableCard marks={marks} />
+        <Text>
+          <Link href={ageQualityPath}>Leeftijd die niet kan</Link>: koppelingen om na te kijken.
+        </Text>
         <Text>
           <Link href={shirtNumberQualityPath}>Rugnummers die ontbreken</Link>: spelers om een nummer voor te zoeken.
         </Text>

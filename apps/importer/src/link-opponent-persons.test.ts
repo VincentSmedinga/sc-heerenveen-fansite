@@ -36,6 +36,7 @@ describe('describeOpponentPersons', () => {
   it('says nothing when there was no row to look at, else how each row ended', () => {
     expect(
       describeOpponentPersons({
+        age: 0,
         club: 0,
         excepted: 0,
         fuzzyLinks: [],
@@ -52,6 +53,7 @@ describe('describeOpponentPersons', () => {
     ).toEqual([])
     expect(
       describeOpponentPersons({
+        age: 0,
         club: 0,
         excepted: 0,
         fuzzyLinks: [],
@@ -70,6 +72,7 @@ describe('describeOpponentPersons', () => {
     ])
     expect(
       describeOpponentPersons({
+        age: 0,
         club: 0,
         excepted: 0,
         fuzzyLinks: [],
@@ -86,6 +89,7 @@ describe('describeOpponentPersons', () => {
     ).toContain('5 through the squad of the club, ')
     expect(
       describeOpponentPersons({
+        age: 2,
         club: 0,
         excepted: 1,
         fuzzyLinks: [],
@@ -99,11 +103,12 @@ describe('describeOpponentPersons', () => {
         squad: 0,
         start: 0,
       })[0],
-    ).toContain('1 left without (on the list of namesakes)')
+    ).toContain('1 left without (on the list of namesakes), 2 left without (their age cannot be).')
   })
 
   it('counts and names the links of the same name at the club, the start of a name and one letter (#2355)', () => {
     const lines = describeOpponentPersons({
+      age: 0,
       club: 1,
       excepted: 0,
       fuzzyLinks: [

@@ -52,6 +52,9 @@ export const personQualityPath = `${playerQualityPath}/personen`
 /** The address of the page with the names that look alike and the list of Wikipedia. */
 export const namesQualityPath = `${playerQualityPath}/namen`
 
+/** The links to a person at an age that cannot be (#2396), linked from the table of persons. */
+export const ageQualityPath = `${playerQualityPath}/leeftijd`
+
 /** The players without a shirt number (#2402), linked from the table of persons. */
 export const shirtNumberQualityPath = `${playerQualityPath}/rugnummers`
 

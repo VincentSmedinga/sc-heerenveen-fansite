@@ -63,13 +63,15 @@ export function describeOpponentGoals({ linked, missedLinked, missedUnknown, unk
 /**
  * The lines for the log: how many rows got a person through a goal, through the name, through a
  * name without a middle name and through the squad of the club, and how many stayed empty
- * because the name fits nobody or more than one person, and then the links of a middle name. It
- * says nothing when there was no row without a person to look at.
+ * because the name fits nobody or more than one person or the age cannot be, and then the
+ * links of a middle name. It says nothing when there was no row without a person to look
+ * at.
  */
 export function describeOpponentPersons(counts: OpponentPersonResult): string[] {
-  const { club, excepted, fuzzyLinks, goal, letter, middle, middleLinks, name, nobody, several, squad, start } = counts
+  const { age, club, excepted, fuzzyLinks, goal, letter, middle, middleLinks, name, nobody, several, squad, start } =
+    counts
 
-  if (goal + middle + name + nobody + several + excepted + squad + club + start + letter === 0) {
+  if (goal + middle + name + nobody + several + excepted + age + squad + club + start + letter === 0) {
     return []
   }
 
@@ -81,7 +83,8 @@ export function describeOpponentPersons(counts: OpponentPersonResult): string[] 
       `${letter === 0 ? '' : `${letter} through a name with one letter of difference, `}` +
       `${squad === 0 ? '' : `${squad} through the squad of the club, `}` +
       `${nobody} left without (the name fits nobody), ${several} left without (the name fits more than one person)` +
-      `${excepted === 0 ? '' : `, ${excepted} left without (on the list of namesakes)`}.`,
+      `${excepted === 0 ? '' : `, ${excepted} left without (on the list of namesakes)`}` +
+      `${age === 0 ? '' : `, ${age} left without (their age cannot be)`}.`,
     ...describeMiddleNameLinks(middleLinks),
     ...describeFuzzyNameLinks(fuzzyLinks),
   ]
