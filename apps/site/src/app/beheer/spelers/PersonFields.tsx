@@ -72,7 +72,7 @@ export function LineField({ error, hint, input }: { error: string | undefined; h
 }
 
 /**
- * The name in parts and the Wikipedia page. Only the family name is required
+ * The name in parts and, with `pageHint`, the Wikipedia page. Only the family name is required
  * (`familyRequired`); the form that adds a player with a list of persons asks for none of them.
  */
 export function NameFields({
@@ -91,8 +91,8 @@ export function NameFields({
   /** Hides "(niet verplicht)" on the fields that are optional. */
   hideOptional?: boolean
   input: (name: 'achternaam' | 'tussenvoegsel' | 'voornaam' | 'wikipedia') => PersonInput
-  /** What the page does to the person, at the end of the hint of the page. */
-  pageHint: string
+  /** What the page does to the person, at the end of its hint. None: no page field. */
+  pageHint?: string | undefined
   /** What goes before the hint of every field but the family name. */
   prefix?: string
 }) {
@@ -128,16 +128,18 @@ export function NameFields({
       >
         <Input {...input('achternaam')} autoComplete="off" autoCorrect="off" />
       </Field>
-      <Field
-        error={errors.wikipedia}
-        hideOptional={hideOptional}
-        hint={`${prefix}De titel van het artikel op de Nederlandse Wikipedia, precies zoals hij daar staat, zoals Pim Verbeek (voetballer, 1999). Geen adres. ${pageHint}`}
-        id="wikipedia"
-        label="Wikipedia-pagina"
-        required={false}
-      >
-        <Input {...input('wikipedia')} autoComplete="off" autoCorrect="off" />
-      </Field>
+      {pageHint === undefined ? null : (
+        <Field
+          error={errors.wikipedia}
+          hideOptional={hideOptional}
+          hint={`${prefix}De titel van het artikel op de Nederlandse Wikipedia, precies zoals hij daar staat, zoals Pim Verbeek (voetballer, 1999). Geen adres. ${pageHint}`}
+          id="wikipedia"
+          label="Wikipedia-pagina"
+          required={false}
+        >
+          <Input {...input('wikipedia')} autoComplete="off" autoCorrect="off" />
+        </Field>
+      )}
     </>
   )
 }

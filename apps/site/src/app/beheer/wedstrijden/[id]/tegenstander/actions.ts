@@ -4,7 +4,10 @@ import { redirect } from 'next/navigation'
 
 import { matchesPath, opponentsPath } from '#src/app/beheer/wedstrijden/paths'
 import { parseItemId } from '#src/beheer/items'
+import { namesakeOptions, type NewProfileState, readNewProfile } from '#src/beheer/new-profile'
 import {
+  type ChoiceTarget,
+  chooseNewProfile,
   chooseOpponentPerson,
   chooseScorerPerson,
   letImportChoose,
@@ -43,6 +46,24 @@ export async function submitLetImportChooseScorer(matchId: number, goalId: numbe
   await removeChoice(matchId, goalId, (db, id, goal) => letImportChooseScorer(db, { goalId: goal, matchId: id }))
 }
 
+export async function submitNewProfile(
+  matchId: number,
+  rowId: number,
+  _previous: NewProfileState,
+  formData: FormData,
+): Promise<NewProfileState> {
+  return keepNewProfile(matchId, rowId, formData, 'bewaard', (id) => ({ rowId: id }))
+}
+
+export async function submitNewScorerProfile(
+  matchId: number,
+  goalId: number,
+  _previous: NewProfileState,
+  formData: FormData,
+): Promise<NewProfileState> {
+  return keepNewProfile(matchId, goalId, formData, 'bewaard-doelpunt', (id) => ({ goalId: id }))
+}
+
 export async function submitScorerChoice(
   matchId: number,
   goalId: number,
@@ -78,6 +99,52 @@ async function keepChoice(
   }
 
   const outcome = await forgettingPlayerPages(() => keep(getDatabase().db, userId, id, target, personId))
+
+  redirect(opponentsPath(id, { done: outcome === 'done' ? done : 'weg' }))
+}
+
+/**
+ * Makes the profile of the form and gives it to the player, or gives him the profile with the
+ * same name that the editor chose.
+ */
+async function keepNewProfile(
+  matchId: number,
+  targetId: number,
+  formData: FormData,
+  done: string,
+  targetOf: (id: number) => ChoiceTarget,
+): Promise<NewProfileState> {
+  const { userId } = await requireRole('owner', 'editor')
+  const id = parseItemId(matchId)
+  const target = parseItemId(targetId)
+
+  if (id === undefined || target === undefined) {
+    redirect(`${matchesPath}?fout=weg`)
+  }
+
+  const { db } = getDatabase()
+  const form = readNewProfile(formData)
+
+  if (form.errors !== undefined) {
+    return { errors: form.errors, options: [], values: form.values }
+  }
+
+  const chosen = targetOf(target)
+  const outcome = await forgettingPlayerPages(() =>
+    form.existing === undefined
+      ? chooseNewProfile(db, userId, { matchId: id, profile: form.profile, target: chosen })
+      : chosen.rowId === undefined
+        ? chooseScorerPerson(db, userId, { goalId: chosen.goalId, matchId: id, personId: form.existing })
+        : chooseOpponentPerson(db, userId, { matchId: id, personId: form.existing, rowId: chosen.rowId }),
+  )
+
+  if (typeof outcome === 'object') {
+    return {
+      errors: { wie: 'Er is al een profiel met deze naam. Kies dat profiel, of zeg dat het iemand anders is.' },
+      options: namesakeOptions(outcome.namesakes),
+      values: form.values,
+    }
+  }
 
   redirect(opponentsPath(id, { done: outcome === 'done' ? done : 'weg' }))
 }

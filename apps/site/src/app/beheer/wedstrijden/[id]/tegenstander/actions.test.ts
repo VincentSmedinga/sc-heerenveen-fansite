@@ -20,7 +20,14 @@ import { sessionCookieName } from '#src/beheer/require-role'
 import { startSession } from '#src/beheer/sessions'
 import { readAgainstMatches } from '#src/player-against'
 
-import { submitChoice, submitLetImportChoose, submitLetImportChooseScorer, submitScorerChoice } from './actions'
+import {
+  submitChoice,
+  submitLetImportChoose,
+  submitLetImportChooseScorer,
+  submitNewProfile,
+  submitNewScorerProfile,
+  submitScorerChoice,
+} from './actions'
 
 const { jar } = vi.hoisted(() => ({ jar: new Map<string, string>() }))
 
@@ -72,6 +79,7 @@ beforeEach(async () => {
   await database.pool.query('DELETE FROM opponent_scorer_choices')
   await database.pool.query('DELETE FROM matches')
   await database.pool.query('DELETE FROM persons')
+  await database.pool.query('DELETE FROM audit_log')
   await database.db.delete(adminUsers)
 
   const [values] = await withClubs(database.db, [
@@ -226,5 +234,132 @@ describe('the actions for a scorer without a line-up (#2392)', () => {
     await expect(submitScorerChoice(matchId, goalId, {}, form('geen'))).rejects.toThrow('not found')
     await expect(submitLetImportChooseScorer(matchId, goalId)).rejects.toThrow('not found')
     expect(await database.db.select().from(opponentScorerChoices)).toEqual([])
+  })
+})
+
+describe('a new profile made while linking (#2397)', () => {
+  const start = { errors: {}, options: [], values: { achternaam: '', geboren: '', tussenvoegsel: '', voornaam: '' } }
+  const fill = (values: Record<string, string>) => {
+    const data = new FormData()
+
+    for (const [name, value] of Object.entries(values)) {
+      data.set(name, value)
+    }
+
+    return data
+  }
+  const profiles = () => database.db.select().from(persons)
+  const linked = async () => (await profiles()).find(({ id }) => id !== personId)
+  const saved = () => `${path()}?gedaan=bewaard#resultaat`
+
+  it('makes a profile with only a family name and links the player', async () => {
+    await logIn('editor')
+
+    expect(await to(submitNewProfile(matchId, rowId, start, fill({ achternaam: 'Smit' })))).toBe(saved())
+
+    const made = await linked()
+
+    expect(made).toMatchObject({ birthDate: null, familyName: 'Smit', name: 'Smit', nameSource: 'redactie' })
+    expect(await person()).toBe(made!.id)
+  })
+
+  it('keeps a birth year with its precision, as the editors’', async () => {
+    await logIn('editor')
+
+    await to(submitNewProfile(matchId, rowId, start, fill({ achternaam: 'Smit', geboren: '1970' })))
+
+    expect(await linked()).toMatchObject({
+      birthDate: '1970-01-01',
+      birthDatePrecision: 'year',
+      birthDateSource: 'manual',
+    })
+  })
+
+  it('asks who it is when the name exists, and makes nothing until the editor says', async () => {
+    await logIn('editor')
+    const data = () => fill({ achternaam: 'Vries', tussenvoegsel: 'de', voornaam: 'Jan' })
+
+    const state = await submitNewProfile(matchId, rowId, start, data())
+
+    expect(state.errors.wie).toContain('Er is al een profiel met deze naam.')
+    expect(state.options.map(({ value }) => value)).toEqual([String(personId), `nieuw:${personId}`])
+    expect(await profiles()).toHaveLength(1)
+    expect(await person()).toBeNull()
+
+    const other = data()
+    other.set('wie', `nieuw:${personId}`)
+
+    expect(await to(submitNewProfile(matchId, rowId, state, other))).toBe(saved())
+    expect(await profiles()).toHaveLength(2)
+    expect(await person()).not.toBe(personId)
+
+    // The same form again asks about the profile it made, and makes no third.
+    const again = await submitNewProfile(matchId, rowId, state, other)
+
+    expect(again.options).toHaveLength(3)
+    expect(await profiles()).toHaveLength(2)
+  })
+
+  it('links the existing profile the editor chooses', async () => {
+    await logIn('editor')
+
+    expect(await to(submitNewProfile(matchId, rowId, start, fill({ wie: String(personId) })))).toBe(saved())
+    expect(await person()).toBe(personId)
+    expect(await profiles()).toHaveLength(1)
+  })
+
+  it('leaves the links of other names as they are', async () => {
+    await logIn('editor')
+    const [other] = await database.db
+      .insert(matchAppearances)
+      .values({ matchId, ours: false, personId, place: 2, sourceName: 'Jansen', starter: true })
+      .$returningId()
+
+    await to(submitNewProfile(matchId, rowId, start, fill({ achternaam: 'Smit' })))
+
+    const rows = await database.db.select().from(matchAppearances).where(eq(matchAppearances.id, other!.id))
+
+    expect(rows[0]?.personId).toBe(personId)
+  })
+
+  it('links a scorer without a line-up', async () => {
+    await logIn('editor')
+    await database.db.delete(matchReports)
+    await database.db.delete(matchAppearances)
+    const [goal] = await database.db
+      .insert(matchGoals)
+      .values({ matchId, ours: false, sourceName: 'Smit' })
+      .$returningId()
+
+    expect(await to(submitNewScorerProfile(matchId, goal!.id, start, fill({ achternaam: 'Smit' })))).toBe(
+      `${path()}?gedaan=bewaard-doelpunt#resultaat`,
+    )
+    expect((await database.db.select().from(matchGoals))[0]?.personId).toBe((await linked())!.id)
+  })
+
+  it('gives each field its own error and writes nothing', async () => {
+    await logIn('editor')
+
+    const state = await submitNewProfile(matchId, rowId, start, fill({ geboren: 'vroeger' }))
+
+    expect(Object.keys(state.errors).sort()).toEqual(['achternaam', 'geboren'])
+    expect(state.values.geboren).toBe('vroeger')
+    expect(await profiles()).toHaveLength(1)
+  })
+
+  it('says so when the row is gone, and is only for who may edit the report', async () => {
+    await logIn('editor')
+
+    expect(await to(submitNewProfile(matchId, 999_999, start, fill({ achternaam: 'Smit' })))).toBe(
+      `${path()}?gedaan=weg#resultaat`,
+    )
+
+    jar.clear()
+    await database.pool.query('DELETE FROM audit_log')
+    await database.db.delete(adminUsers)
+    await logIn('author')
+
+    await expect(submitNewProfile(matchId, rowId, start, fill({ achternaam: 'Smit' }))).rejects.toThrow('not found')
+    expect(await profiles()).toHaveLength(1)
   })
 })

@@ -1799,11 +1799,28 @@ Een groep zonder spelers staat er niet, en binnen een groep blijft de volgorde v
 Op een regel is de naam van de speler de link naar de keuze (`?rij=<nummer>`); een schermlezer hoort "Koppel <naam>" of "Wijzig <naam>".
 Die naam komt uit zijn profiel, en anders uit de opstelling.
 Bij een eigen keuze staat er in "Gekoppeld" "door de redactie" achter.
-De keuze heeft de kop "<naam> koppelen" en zegt eerst wie nu gekoppeld is, met geboortedatum, clubs tegen ons en seizoenen bij sc Heerenveen, of dat nog niemand gekoppeld is, of dat de redactie niemand koos.
+De keuze heeft de kop "<naam> koppelen" en zegt eerst wie nu gekoppeld is, of dat nog niemand gekoppeld is, of dat de redactie niemand koos.
+Bij een gekoppeld profiel staat ook de link "Profiel van <naam>".
 Schrijft de bron de naam anders dan het profiel (ook een verschil in accenten, hoofdletters of leestekens telt), dan staat hier "De bron schrijft: <naam>.".
 Daaronder staan het zoeken op naam (`?zoek=`, een formulier met GET, hoogstens 10 resultaten), de andere wedstrijden met dezelfde naam bij die club en keuzerondjes met ook "Heeft geen profiel".
 Bij een keuze staat ook "Laat de import weer kiezen".
 Alles werkt zonder JavaScript.
+
+Onder de keuze staat "Nieuw profiel maken" (#2397): voornaam, tussenvoegsel en achternaam, ingevuld met de naam uit de opstelling, en een geboortedatum of -jaar.
+Alleen de achternaam is verplicht.
+Na het opslaan is de speler gekoppeld, zoals bij een gewone keuze (`chooseNewProfile` in `src/beheer/opponent-choices.ts`).
+Bestaat de naam al, ook op hoofdletters, accenten en leestekens na, dan maakt het scherm niets en toont het eerst die profielen.
+De redacteur kiest er een, of zegt dat het iemand anders is.
+Een keuze geldt per club en naam, dus twee naamgenoten bij één club zijn niet uit elkaar te houden.
+
+#### Naamgenoten uit elkaar houden
+
+Overal waar een redacteur een profiel kiest, staat bij de naam wat we weten (`src/beheer/person-details.ts`): de geboortedatum, de clubs waarvoor hij tegen ons speelde met de seizoenen, en zijn seizoenen bij sc Heerenveen.
+Weten we niets daarvan, dan staan er de eerste vijf wedstrijden waarin hij staat.
+Dat geldt voor het koppelscherm, voor de lijsten "persoon" en "Dezelfde persoon als" bij een speler van ons en voor het samenvoegen.
+Hebben twee keuzes dezelfde naam, dan staat het nummer van het profiel erachter.
+De pagina "Namen die op elkaar lijken en de lijst van Wikipedia" bij Kwaliteit heeft ook de lijst "Profielen met dezelfde naam", met per twee profielen een link "Samenvoegen" (`src/beheer/namesakes.ts`).
+Twee personen die volgens `personsWhoDiffer` verschillende mensen zijn, staan er niet in.
 
 Onder de opstelling staat de kaart "Doelpuntenmakers van <club>": de scorers van de tegenstander van wie het doelpunt niet aan een speler in de opstelling hangt, ook bij een eigen doelpunt van hun speler.
 Zonder opstelling is dat de enige kaart, en zonder zulke doelpunten staat ze er niet.

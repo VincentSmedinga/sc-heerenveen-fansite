@@ -5,8 +5,12 @@ import { playerListReport, similarPersons } from '@fansite/db/persons'
 import { Card, Heading, Link, List, Page, Text } from '@fansite/design-system'
 import { Fragment } from 'react'
 
+import { personPath } from '#src/app/beheer/personen/paths'
+import { mergePath } from '#src/app/beheer/spelers/paths'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
+import { findSameNames, type Namesake } from '#src/beheer/namesakes'
+import { describeDetails } from '#src/beheer/person-details'
 import { personQualityPath } from '#src/beheer/person-table'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
@@ -30,6 +34,7 @@ export default async function NamesQualityPage() {
   const { db } = getDatabase()
   const alike = await similarPersons(db)
   const list = await playerListReport(db)
+  const same = await findSameNames(db)
 
   return (
     <Page.Main areas={adminAreas} className={compact}>
@@ -62,6 +67,7 @@ export default async function NamesQualityPage() {
             </>
           )}
         </Card>
+        <SameNamesCard groups={same} />
         <PlayerListCard report={list} />
       </Page.Cell>
     </Page.Main>
@@ -116,6 +122,53 @@ function PlayerListCard({ report }: { report: PlayerListReport }) {
             </Fragment>
           ),
         )
+      )}
+    </Card>
+  )
+}
+
+/**
+ * The profiles with the same name (#2397), with what tells them apart, and for each two of a
+ * group the link to the page that merges them. The import can make a second profile from an
+ * article, next to one of the editors.
+ */
+function SameNamesCard({ groups }: { groups: readonly Namesake[][] }) {
+  return (
+    <Card aria-labelledby="zelfde-naam-kop">
+      <Heading id="zelfde-naam-kop" level={2}>
+        Profielen met dezelfde naam
+      </Heading>
+      {groups.length === 0 ? (
+        <Text>Er zijn geen profielen met dezelfde naam.</Text>
+      ) : (
+        <>
+          <Text>Het kunnen twee mensen zijn. Is het één mens, voeg de profielen dan samen.</Text>
+          {groups.map((group) => (
+            <Fragment key={group[0]!.id}>
+              <Heading appearance={4} level={3}>
+                {group[0]!.name}
+              </Heading>
+              <List role="list">
+                {group.map((profile, index) => (
+                  <List.Item key={profile.id}>
+                    <Link href={personPath(profile.id)}>
+                      {profile.name} (profiel {profile.id})
+                    </Link>
+                    . {describeDetails(profile.details)}
+                    {group.slice(index + 1).map((other) => (
+                      <Fragment key={other.id}>
+                        {' '}
+                        <Link href={mergePath({ personId: profile.id, withId: other.id })}>
+                          Samenvoegen: {profile.name}, profiel {profile.id} en {other.id}
+                        </Link>
+                      </Fragment>
+                    ))}
+                  </List.Item>
+                ))}
+              </List>
+            </Fragment>
+          ))}
+        </>
       )}
     </Card>
   )

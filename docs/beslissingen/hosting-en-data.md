@@ -1427,6 +1427,8 @@
   Een speler zonder artikel blijft een naam, en de import maakt geen persoon voor een naam zonder artikel.
 - **Waarom:** de gegevens komen alleen van Wikipedia, met naamsvermelding (CC BY-SA), en een verzonnen persoon zonder bron zegt niets over wie hij is.
 - **Alternatieven:** een persoon voor elke naam in een verslag (geen bron, geen controle).
+- **Later:** op 22 december 2026 maakt ook de redactie een profiel voor een tegenstander (#2397).
+  De import maakt nog steeds geen profiel voor alleen een naam.
 
 ## Een quiz van de redactie krijgt in dezelfde tabellen een inleiding, een slottekst en "alles goed"
 
