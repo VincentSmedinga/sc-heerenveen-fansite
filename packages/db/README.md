@@ -458,6 +458,11 @@ De kopie heeft een tabel buiten het schema, `acceptance_copy`, met de tijd van d
 De instellingen `ACCEPTANCE_SSH_HOST`, `ACCEPTANCE_SSH_USER`, `ACCEPTANCE_SSH_KEY`, `ACCEPTANCE_APP_PATH` en `ACCEPTANCE_SSH_PORT` staan in `.env.example`.
 Hoe je de kopie maakt, bevraagt en de site erop start, staat in [`docs/back-ups.md`](../../docs/back-ups.md), onder _Een kopie van acceptatie op je eigen computer_.
 
+`src/clear-fans-command.ts` verwijdert de invoer van fans van acceptatie (`src/clear-fans-input.ts`, #2349).
+Zonder vlag telt ze alleen, met `--remove` verwijdert ze in één transactie, en ze weigert tenzij `SITE_ENV` `acceptance` is.
+Op de host is het `packages/db/clear-fans.mjs` dat `assemble` maakt, en de workflow `clear-fans.yml` start het (zie _De invoer van Fans verwijderen_ in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md)).
+Een nieuwe tabel met een kolom `supporter_id` moet in de lijst van die opdracht of in de lijst van wat blijft; `src/clear-fans-input.test.ts` faalt anders.
+
 ## Het logboek van de import en `robots_txt`
 
 Ook deze drie tabellen vult de importer.
