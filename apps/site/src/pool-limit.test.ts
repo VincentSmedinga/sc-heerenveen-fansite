@@ -16,6 +16,7 @@ import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { listAdminMatches } from './beheer/match-entries'
 import { countReportsToCheck, listReportsToCheck } from './beheer/match-reports'
 import { seasonPoints, supporterFours } from './fans/fjouwer-points'
 import { loadSeasonRanking } from './fans/fjouwer-ranking'
@@ -164,6 +165,12 @@ describe('with the pool of the site and more reports than its queue holds (#2406
 
     expect(second.result.size).toBe(many)
     expect(second.queries).toBe(first.queries)
+  })
+
+  it('lists the matches of a season in the admin', async () => {
+    const { rows } = await listAdminMatches(limited.db, large.season, now)
+
+    expect(rows.filter((row) => row.reportToCheck)).toHaveLength(many)
   })
 
   it('counts the reports to check of all seasons', async () => {
