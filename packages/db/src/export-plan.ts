@@ -230,6 +230,8 @@ export const reviewedColumns: Readonly<Record<string, string>> = {
   'import_alerts.mailed_at': 'the time of a mail to the owner, not an address',
   'match_changes.mailed_at': 'the time of a mail to the owner, not an address',
   'match_changes.taken_over_mailed_at': 'the time of a mail to the owner, not an address',
+  'match_statistics.possession_against': 'the ball possession of the opponent in a match, a percentage',
+  'match_statistics.possession_for': 'the ball possession of sc Heerenveen in a match, a percentage',
 }
 
 /** The names that make the test ask for a line in `reviewedColumns`. */

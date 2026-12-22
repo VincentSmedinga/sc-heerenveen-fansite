@@ -153,10 +153,15 @@ describe(`the migration ${migration}`, () => {
     await database.pool.query("INSERT INTO clubs (name, slug) VALUES ('Testdorp FC', 'testdorp-fc')")
     await insertMatch({ dataSource: 'oude-fansite', round: 'Speelronde 1' })
     await database.pool.query(
-      'INSERT INTO match_statistics (match_id, corners_for, corners_against, offsides_for, offsides_against, fouls_for, fouls_against) VALUES (1, 5, 3, 2, 1, 12, 9)',
+      "INSERT INTO match_statistics (match_id, source, corners_for, corners_against, offsides_for, offsides_against, fouls_for, fouls_against) VALUES (1, 'Oude fansite', 5, 3, 2, 1, 12, 9)",
     )
 
-    expect(await rows('SELECT * FROM match_statistics')).toEqual([
+    // The columns of TheStatsAPI came later (#2344) and stay empty here.
+    expect(
+      await rows(
+        'SELECT match_id, source, corners_for, corners_against, offsides_for, offsides_against, fouls_for, fouls_against FROM match_statistics',
+      ),
+    ).toEqual([
       {
         corners_against: 3,
         corners_for: 5,
@@ -165,12 +170,13 @@ describe(`the migration ${migration}`, () => {
         match_id: 1,
         offsides_against: 1,
         offsides_for: 2,
+        source: 'Oude fansite',
       },
     ])
-    // One row for each match, and every number is there.
+    // One row for each match, and every row has a source.
     await expect(
       database.pool.query(
-        'INSERT INTO match_statistics (match_id, corners_for, corners_against, offsides_for, offsides_against, fouls_for, fouls_against) VALUES (1, 0, 0, 0, 0, 1, 0)',
+        "INSERT INTO match_statistics (match_id, source, corners_for, corners_against, offsides_for, offsides_against, fouls_for, fouls_against) VALUES (1, 'Oude fansite', 0, 0, 0, 0, 1, 0)",
       ),
     ).rejects.toThrow(/Duplicate/)
     await expect(
