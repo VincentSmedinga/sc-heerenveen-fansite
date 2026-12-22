@@ -516,6 +516,7 @@ describe('referee, attendance, remark and statistics', () => {
       foulsFor: 0,
       offsidesAgainst: 0,
       offsidesFor: 2,
+      source: 'Oude fansite',
     })
     expect(away?.statistics).toEqual({
       cornersAgainst: 7,
@@ -524,6 +525,7 @@ describe('referee, attendance, remark and statistics', () => {
       foulsFor: 12,
       offsidesAgainst: 2,
       offsidesFor: 0,
+      source: 'Oude fansite',
     })
     expect(none?.statistics).toBeNull()
   })
@@ -605,15 +607,27 @@ describe('the step matches', () => {
     })
     expect(first?.kickoffAt?.toISOString()).toBe('2001-09-01T18:00:00.000Z')
     expect(second).toMatchObject({ home: false, kickoffAt: null, matchDate: '2001-09-02', opponent: 'Ajax' })
+    // The numbers of TheStatsAPI stay empty: the old fansite did not have them (#2344).
     expect(await database.db.select().from(matchStatistics)).toEqual([
       {
+        bigChancesAgainst: null,
+        bigChancesFor: null,
         cornersAgainst: 0,
         cornersFor: 5,
+        expectedGoalsAgainst: null,
+        expectedGoalsFor: null,
         foulsAgainst: 9,
         foulsFor: 0,
         matchId: first?.id,
         offsidesAgainst: 0,
         offsidesFor: 0,
+        possessionAgainst: null,
+        possessionFor: null,
+        shotsAgainst: null,
+        shotsFor: null,
+        shotsOnTargetAgainst: null,
+        shotsOnTargetFor: null,
+        source: 'Oude fansite',
       },
     ])
   })
@@ -647,6 +661,20 @@ describe('the step matches', () => {
     expect(report.lines.join('\n')).toContain('referee, statistics updated')
     expect((await rows())[0]?.referee).toBe('Jan Wegereef')
     expect((await database.db.select().from(matchStatistics))[0]?.cornersFor).toBe(6)
+  })
+
+  it('leaves a row of TheStatsAPI as it is (#2344)', async () => {
+    await run([oldMatch({ statistics: { ...zeroStatistics, homeCorners: 5 } })])
+    await database.pool.query("UPDATE match_statistics SET source = 'TheStatsAPI', corners_for = 8, shots_for = 12")
+
+    const report = await run([oldMatch({ statistics: { ...zeroStatistics, homeCorners: 6 } })])
+
+    expect(report).toMatchObject({ changed: 0, created: 0, unchanged: 1 })
+    expect((await database.db.select().from(matchStatistics))[0]).toMatchObject({
+      cornersFor: 8,
+      shotsFor: 12,
+      source: 'TheStatsAPI',
+    })
   })
 
   it('takes the "X. " out of the name an older run stored, once', async () => {

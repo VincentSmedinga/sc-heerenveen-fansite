@@ -1874,3 +1874,17 @@
 - **Waarom:** met een stuk tekst telt één man met twee schrijfwijzen dubbel en kan de site geen vlag tonen.
   Koppelen in code na de migraties gebruikt dezelfde regels als een nieuwe wedstrijd, en is te testen en te herhalen.
 - **Alternatieven:** een vaste lijst met landen in de code en de naam als tekst bij de wedstrijd; de tekst vervangen door het nummer; twee tabellen voor Nederland en Europa; koppelen in SQL; landen uit Wikidata lezen in de importer (we speelden sinds 2012/13 niet meer in Europa, dus er komen zelden namen bij; die vult de redactie in).
+- **Later:** sinds 22 december 2026 heeft `match_statistics` een kolom `source` en mogen de zes cijfers leeg zijn, want ook TheStatsAPI vult de tabel (#2344); zie _De statistieken per wedstrijd staan in `match_statistics`, met een kolom voor de bron_. 0-0-0 betekent bij de bron `Oude fansite` nog steeds "niet bekend".
+
+## De statistieken per wedstrijd staan in `match_statistics`, met een kolom voor de bron
+
+- **Datum:** 22 december 2026
+- **Besluit:** de statistieken uit de bestanden van TheStatsAPI staan in `match_statistics`, met één rij per wedstrijd en een kolom `source` (`Oude fansite` of `TheStatsAPI`).
+  Een rij heeft een kolom voor en een tegen, vanuit sc Heerenveen, voor hoekschoppen, buitenspel, overtredingen, balbezit, schoten, schoten op doel, grote kansen en verwachte doelpunten (xG, twee decimalen).
+  Alle getallen mogen leeg zijn, ook de zes die de tabel al had.
+  Leeg betekent "niet bekend", nooit 0.
+  De rijen die er waren, houden hun getallen en krijgen de bron `Oude fansite` (#2344).
+- **Waarom:** de wedstrijdpagina moet de bron en de licentie kunnen noemen, zoals bij de verslagen, en een wedstrijd heeft één rij.
+  In de bestanden ontbreekt in 16 wedstrijden het buitenspel en in 108 de xG, en een 0 zou beweren dat er niets was.
+  Een rij weglaten als één getal ontbreekt, zou de andere getallen kosten.
+- **Alternatieven:** een nieuwe tabel naast de oude (twee plekken waar de pagina moet kijken); de bron afleiden uit de datum (breekt zodra er een bron bij komt); een kolom zonder lege waarden, met 0 voor "niet bekend" (valse nullen).

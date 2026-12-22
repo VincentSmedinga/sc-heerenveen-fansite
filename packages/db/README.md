@@ -540,9 +540,13 @@ Ze hebben `data_source = 'oude-fansite'`, de zes nieuwe competities en soms een 
 De import van Wikipedia leest, wijzigt en haalt alleen de rijen weg met de bron `wikipedia`.
 Staat een wedstrijd van Wikipedia op dezelfde sleutel (seizoen, competitie, ronde) als een rij van de oude fansite, dan slaat de import hem over en meldt dat.
 
-`match_statistics` heeft per wedstrijd hoogstens één rij (`match_id` is de sleutel), met de hoekschoppen, het buitenspel en de overtredingen van sc Heerenveen en van de tegenstander (`corners_for`, `corners_against`, `offsides_for`, `offsides_against`, `fouls_for`, `fouls_against`).
-Alle zes zijn verplicht, en de rij verdwijnt met haar wedstrijd.
-Een wedstrijd krijgt alleen een rij als een van de zes boven 0 is, want 0-0-0 betekent in de oude database "niet bekend".
+`match_statistics` heeft per wedstrijd hoogstens één rij (`match_id` is de sleutel), met een bron en getallen vanuit sc Heerenveen (voor) en de tegenstander (tegen), en de rij verdwijnt met haar wedstrijd.
+`source` is `Oude fansite` of `TheStatsAPI` en is verplicht.
+De getallen heten `<getal>_for` en `<getal>_against`: `corners`, `offsides`, `fouls`, `possession` (heel getal, procent), `shots`, `shots_on_target`, `big_chances` en `expected_goals` (xG, twee decimalen).
+Alle zestien zijn leeg toegestaan, en leeg betekent "niet bekend", nooit 0: een stand van TheStatsAPI kan het buitenspel of de xG missen.
+De oude Fansite vulde alleen de hoekschoppen, het buitenspel en de overtredingen, en alleen als een van de zes boven 0 was, want 0-0-0 betekent in de oude database "niet bekend".
+De migratie `0138_add_match_statistics_source_and_numbers` (#2344) zet `source` op de rijen die er waren op `Oude fansite`, laat hun getallen staan en kan opnieuw draaien.
+`import:match-statistics` schrijft de rijen met de bron `TheStatsAPI` en vervangt alleen die.
 Niets leest de tabel nog, en `structureOnlyTables` noemt haar niet, want niets anders bevat deze cijfers.
 
 `match_goals` heeft een rij per doelpunt van een gespeelde wedstrijd.
