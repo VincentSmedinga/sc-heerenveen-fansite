@@ -34,6 +34,23 @@ describe('a player whose person has another name (#1697)', () => {
   })
 })
 
+describe('a spelling on a profile (#2398)', () => {
+  const players: LinkablePlayer[] = [
+    { id: 1, personId: 10, sourceName: 'Jan Jansen', wikipediaPage: null },
+    { id: 2, personId: 11, sourceName: 'Piet Peters', wikipediaPage: null },
+  ]
+  const spelled = new Map([['johnny jansen', new Set([10])]])
+
+  it('places a goal with the spelling on the player', () => {
+    expect(playerLinker(players, spelled)(goal('Johnny Jansen'))).toBe(1)
+  })
+
+  it('places no goal when the goal is of another person, or two fit', () => {
+    expect(playerLinker(players, spelled)(goal('Johnny Jansen', null, { personId: 99 }))).toBeNull()
+    expect(playerLinker(players, new Map([['johnny jansen', new Set([10, 11])]]))(goal('Johnny Jansen'))).toBeNull()
+  })
+})
+
 describe('the goals of our players', () => {
   it.each([
     ['a goal of sc Heerenveen', { ours: true, ownGoal: false }, true],

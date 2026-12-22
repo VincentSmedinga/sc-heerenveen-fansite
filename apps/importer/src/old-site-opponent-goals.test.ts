@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { saveScorerChoice } from '@fansite/db/opponent-choices'
-import { adminUsers, matchEdits, matches, matchGoals, persons, players } from '@fansite/db/schema'
+import { adminUsers, matchEdits, matches, matchGoals, persons, personSpellings, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -123,6 +123,31 @@ describe('linking the goals against us to a person', () => {
       { personId: id, playerId: null, sourceName: 'Piet Pietersen', wikipediaPage: null },
       { personId: null, sourceName: 'Klaas Klaassen' },
     ])
+  })
+
+  it('links a goal on a spelling, and keeps the link when the spelling goes (#2398)', async () => {
+    const id = await person('Piet Pietersen')
+
+    await database.db.insert(personSpellings).values({ name: 'Piet Pieterse', nameKey: 'piet pieterse', personId: id })
+    await load([lost('nec.thuis', ['Piet Pieterse', 'Klaas Klaassen'])])
+
+    expect(await importOldSiteOpponentGoals(database.db, none)).toMatchObject({ created: 1 })
+    expect((await goalRows()).map((row) => row.personId)).toEqual([id, null])
+
+    await database.db.update(personSpellings).set({ removedAt: new Date() })
+
+    expect(await importOldSiteOpponentGoals(database.db, none)).toMatchObject({ changed: 0, created: 0 })
+    expect((await goalRows()).map((row) => row.personId)).toEqual([id, null])
+  })
+
+  it('links neither of two persons who fit a spelling (#2398)', async () => {
+    const id = await person('Piet Pietersen')
+
+    await person('Piet Pieterse')
+    await database.db.insert(personSpellings).values({ name: 'Piet Pieterse', nameKey: 'piet pieterse', personId: id })
+    await load([lost('nec.thuis', ['Piet Pieterse', 'Klaas Klaassen'])])
+
+    expect(await importOldSiteOpponentGoals(database.db, none)).toMatchObject({ created: 0 })
   })
 
   it('makes no new link at an age that cannot be, and takes none away (#2396)', async () => {

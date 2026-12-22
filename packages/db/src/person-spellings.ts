@@ -164,6 +164,21 @@ export async function readSpellings(db: Pick<Database, 'select'>): Promise<Spell
   return spellings
 }
 
+/** The spellings in use of every person that has one, for a search. */
+export async function readSpellingsByPerson(db: Pick<Database, 'select'>): Promise<Map<number, string[]>> {
+  const spellings = new Map<number, string[]>()
+
+  for (const row of await db
+    .select({ name: personSpellings.name, personId: personSpellings.personId })
+    .from(personSpellings)
+    .where(isNull(personSpellings.removedAt))
+    .orderBy(asc(personSpellings.name))) {
+    spellings.set(row.personId, [...(spellings.get(row.personId) ?? []), row.name])
+  }
+
+  return spellings
+}
+
 /**
  * Whether a spelling is a full name: two words or more, unless the name of the person is one
  * word. Only full names link.

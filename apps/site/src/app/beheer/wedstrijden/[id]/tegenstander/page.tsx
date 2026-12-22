@@ -209,8 +209,9 @@ function describeOthers(match: OpponentScreen['match'], others: Awaited<ReturnTy
 }
 
 /** What tells a person apart from a namesake. */
-function describePerson({ birthDate, clubs, seasons }: FoundPerson) {
+function describePerson({ birthDate, clubs, seasons, spelling }: FoundPerson) {
   return [
+    spelling === undefined ? undefined : `Ook gespeld als ${spelling}.`,
     birthDate === null ? undefined : `Geboren ${birthDate}.`,
     // A club such as N.E.C. ends in a full stop of its own.
     clubs.length === 0 ? undefined : `Tegen ons voor ${clubs.join(', ').replace(/\.$/, '')}.`,

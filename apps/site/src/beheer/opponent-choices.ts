@@ -15,6 +15,7 @@ import {
   saveScorerChoice,
 } from '@fansite/db/opponent-choices'
 import { removeOpponentChoice, removeScorerChoice } from '@fansite/db/opponent-persons'
+import { readSpellingsByPerson } from '@fansite/db/person-spellings'
 import { clubs, matchAppearances, matches, matchGoals, persons, players } from '@fansite/db/schema'
 import { nameKey } from '@fansite/shared/player-name'
 import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
@@ -36,6 +37,8 @@ export type FoundPerson = {
   name: string
   /** The seasons at sc Heerenveen. */
   seasons: string[]
+  /** The spelling the search found the person by, when not by the name (#2398). */
+  spelling?: string | undefined
 }
 
 /** A player as the list shows them: a row of the line-up, or a scorer who is in none. */
@@ -230,7 +233,8 @@ export async function readOpponentScreen(
 }
 
 /**
- * The persons whose name holds the search, capitals, accents and punctuation aside, by name,
+ * The persons whose name or spelling holds the search, capitals, accents and punctuation
+ * aside, by name,
  * with how many there are in all. `include` is a person who is listed first whether or not the
  * search finds them: the one that is chosen now.
  */
@@ -249,11 +253,13 @@ export async function searchPersons(
     })
     .from(persons)
     .where(isNotNull(persons.name))
+  const spellings = await readSpellingsByPerson(db)
+  const spellingOf = (id: number) => spellings.get(id)?.find((spelling) => nameKey(spelling).includes(key))
   const matching =
     key === ''
       ? []
       : all
-          .filter((person) => nameKey(person.name ?? '').includes(key))
+          .filter((person) => nameKey(person.name ?? '').includes(key) || spellingOf(person.id) !== undefined)
           .toSorted((a, b) => (a.name ?? '').localeCompare(b.name ?? '', 'nl') || a.id - b.id)
   const first = all.filter((person) => person.id === include)
   const shown = [...first, ...matching.filter((person) => person.id !== include).slice(0, searchLimit)]
@@ -300,6 +306,10 @@ export async function searchPersons(
       ].toSorted((a, b) => a.localeCompare(b, 'nl')),
       id: person.id,
       name: person.name ?? '',
+      // Found by a spelling and not by the name (#2398).
+      ...(key === '' || nameKey(person.name ?? '').includes(key) || spellingOf(person.id) === undefined
+        ? {}
+        : { spelling: spellingOf(person.id) }),
       seasons: seasons.filter((row) => row.personId === person.id).map((row) => row.season),
     })),
     total: matching.length,

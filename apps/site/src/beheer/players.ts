@@ -8,6 +8,7 @@ import type { Database } from '@fansite/db/client'
 
 import { recordAction } from '@fansite/db/audit-log'
 import { updatePlayerAddresses } from '@fansite/db/person-slugs'
+import { readSpellingsByPerson } from '@fansite/db/person-spellings'
 import {
   type EditorsName,
   findOrAddEditorsPerson,
@@ -358,12 +359,16 @@ export async function searchPersons(
 
   const all = await db.select({ id: persons.id, name: persons.name, page: persons.wikipediaPage }).from(persons)
   const written = await sourceNamesByPerson(db)
+  const spellings = await readSpellingsByPerson(db)
+  const matches = (text: string) => words.every((word) => plain(text).includes(word))
   const found = all
     .map((person) => ({ ...person, shown: person.name ?? person.page ?? '' }))
     .filter((person) =>
-      [`${person.name ?? ''} ${person.page ?? ''}`, ...(written.get(person.id) ?? [])].some((text) =>
-        words.every((word) => plain(text).includes(word)),
-      ),
+      [
+        `${person.name ?? ''} ${person.page ?? ''}`,
+        ...(written.get(person.id) ?? []),
+        ...(spellings.get(person.id) ?? []),
+      ].some(matches),
     )
     .sort((a, b) => a.shown.localeCompare(b.shown, 'nl') || a.id - b.id)
     .slice(0, mostPersonChoices)
@@ -399,6 +404,15 @@ export async function searchPersons(
           ? undefined
           : `Wikipedia: ${person.page}`,
     ].filter((detail) => detail !== undefined)
+
+    // A person the search found by a spelling says which one (#2398).
+    const spelling = matches(`${person.name ?? ''} ${person.page ?? ''}`)
+      ? undefined
+      : spellings.get(person.id)?.find(matches)
+
+    if (spelling !== undefined) {
+      details.push(`ook gespeld als ${spelling}`)
+    }
 
     const suggestion = suggestions.get(person.id)
 
