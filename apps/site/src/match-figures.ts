@@ -1,6 +1,6 @@
 import type { MatchFiguresRow } from '@fansite/design-system'
 
-import { type matchStatisticsSources, statsApiReportSource } from '@fansite/db/schema'
+import { statsApiReportSource } from '@fansite/db/schema'
 
 // The rows of the card Cijfers of a match (#2345): which figures the match has, in which order,
 // and from whose side. The page of a match reads one row of `match_statistics`; this file
@@ -25,7 +25,8 @@ export type MatchStatisticsNumbers = {
   shotsFor: null | number
   shotsOnTargetAgainst: null | number
   shotsOnTargetFor: null | number
-  source: (typeof matchStatisticsSources)[number]
+  /** `TheStatsAPI` shows all figures; any other source only corners, fouls and offsides. */
+  source: string
 }
 
 /** The rows of the old fansite: only these three, and a pair of 0–0 there is "not known". */
