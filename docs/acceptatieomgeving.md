@@ -134,13 +134,13 @@ Het eerste commando toont elke verbinding; tel de rijen van onze gebruiker.
 Het tweede toont de processen van de app, en dat aantal gebruik je in de som.
 LiteSpeed start de app met `lsnode`, maar Next.js hernoemt zijn proces naar `next-server`.
 Zoek je alleen op `lsnode`, dan mis je processen.
+Op een limiet van 20 mag het aantal verbindingen nooit boven de 20 komen.
 
 **Oude processen na een deploy.**
 Na een deploy blijven oude processen vaak draaien.
 Je herkent ze aan een looptijd (`ELAPSED`) die langer is dan de tijd sinds de laatste deploy.
 Ze kosten geheugen.
 Hun stille verbindingen sluiten na de tijd van `DATABASE_IDLE_TIMEOUT_MS`.
-Op een limiet van 20 mag het aantal verbindingen nooit boven de 20 komen.
 
 Wat de bezoeker ziet als er toch geen verbinding vrij is: de foutpagina "Er ging iets mis", met de status die Next.js geeft (200), en een antwoord dat een cache niet bewaart (`Cache-Control: no-store`).
 
