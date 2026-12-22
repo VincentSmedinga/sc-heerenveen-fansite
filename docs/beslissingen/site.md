@@ -5529,7 +5529,7 @@
 - **Later:** zie _De quiz vraagt de kant van spelers, een speler tegelijk_ (13 november 2026): het deel Linie heet nu Linie en kant en heeft ook de keuze Kant.
 - **Later:** zie _De naam van een speler hoort bij de persoon, de tekst op een regel is de naam van de bron_ in `hosting-en-data.md` (26 november 2026): een nieuwe naam gaat alleen naar de persoon.
   `players.name` en `editors_fields` veranderen niet, en de weigering bij een andere speler met die naam is weg.
-  **Later:** sinds 22 december 2026 heeft het formulier ook het deel Rugnummers; zie _De rugnummers van alle seizoenen staan op het formulier van het profiel_.
+- **Later:** sinds 22 december 2026 heeft het formulier ook het deel Rugnummers; zie _De rugnummers van alle seizoenen staan op het formulier van het profiel_.
 
 ## De tabel van de personen telt vijf gegevens per persoon
 

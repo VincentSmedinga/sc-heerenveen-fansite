@@ -333,6 +333,20 @@ describe('the shirt numbers of all seasons', () => {
     expect(await shown()).toBe(7)
   })
 
+  it('leaves the number of a row of another person alone, also when a form names it', async () => {
+    const [{ insertId }] = await database.db
+      .insert(players)
+      .values({ searchTerm: 'Ander', season: '2004/05', shirtNumber: 3, sourceName: 'Piet Ander' })
+
+    const state = await save(form({ [`rugnummer-${insertId}-was`]: '3', [`rugnummer-${insertId}`]: '7' }))
+
+    expect(state.errors.algemeen).toContain('hoort niet meer bij dit profiel')
+    const [other] = await database.db.select().from(players).where(eq(players.id, insertId))
+
+    expect(other?.shirtNumber).toBe(3)
+    expect(await log()).toEqual([])
+  })
+
   it('leaves a field alone that the editor did not change, also an empty one', async () => {
     await set(1, { shirtNumber: 9 })
 
