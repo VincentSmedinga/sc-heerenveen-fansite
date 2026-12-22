@@ -35,6 +35,8 @@ export type OpponentRowView = {
   id: number
   /** The name as the line-up has it. */
   name: string
+  /** Whether the editor chose "nobody we know", which is more than having no person. */
+  nobody: boolean
   personId: null | number
   personName: null | string
 }
@@ -139,7 +141,11 @@ export async function readOpponentScreen(
 
   return {
     match: found.match,
-    rows: rows.map((row) => ({ ...row, chosen: choices.has(choiceKey(found.match.clubId, row.name)) })),
+    rows: rows.map((row) => {
+      const choice = choices.get(choiceKey(found.match.clubId, row.name))
+
+      return { ...row, chosen: choice !== undefined, nobody: choice?.personId === null }
+    }),
   }
 }
 

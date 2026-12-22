@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 
 import { describeEntryKickoff } from '@fansite/db/match-edits'
-import { Button, Card, Field, Form, Heading, Input, Link, List, Notice, Page, Tag, Text } from '@fansite/design-system'
+import { Button, Card, Field, Form, Heading, Input, Link, List, Notice, Page, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
+import { Fragment } from 'react'
 
 import { opponentsPath, reportPath } from '#src/app/beheer/wedstrijden/paths'
 import { adminAreas } from '#src/beheer/areas'
@@ -40,8 +41,25 @@ type Props = {
 const notices: Record<string, string> = {
   bewaard: 'De keuze is bewaard. Zij geldt in elke wedstrijd met deze naam bij deze club.',
   import: 'De keuze is weg. De regels van de import beslissen weer.',
-  weg: 'Deze speler of persoon bestaat niet meer. Er is niets veranderd.',
+  weg: 'Deze speler, of wie je koos, bestaat niet meer. Er is niets veranderd.',
 }
+
+/** The groups of the list, in the order of the page: what still needs work comes first. */
+const groups = [
+  {
+    action: 'Koppel',
+    holds: (row: OpponentRowView) => !row.nobody && row.personId === null,
+    id: 'nog-niet',
+    title: 'Nog niet gekoppeld',
+  },
+  {
+    action: 'Wijzig',
+    holds: (row: OpponentRowView) => !row.nobody && row.personId !== null,
+    id: 'gekoppeld',
+    title: 'Gekoppeld',
+  },
+  { action: 'Wijzig', holds: (row: OpponentRowView) => row.nobody, id: 'niet-gekend', title: 'Kennen we niet' },
+]
 
 // The opponent's players of one report and the person of each (#2356). `rij` opens the chooser
 // for one of them: a search with method GET, so the page works without JavaScript, and radio
@@ -76,6 +94,9 @@ export default async function OpponentsPage({ params, searchParams }: Props) {
         <Text appearance="meta">
           {clubs} · {describeEntryKickoff(match)}
         </Text>
+        <Text>
+          Koppel de spelers van {match.opponent} aan iemand die we al kennen, bijvoorbeeld van een andere club.
+        </Text>
       </Page.Cell>
       <Page.Cell area="main">
         {notice === undefined ? null : (
@@ -93,20 +114,42 @@ export default async function OpponentsPage({ params, searchParams }: Props) {
           {rows.length === 0 ? (
             <Text>Dit verslag heeft geen spelers van de tegenstander.</Text>
           ) : (
-            <List role="list">
-              {rows.map((row) => (
-                <List.Item key={row.id}>
-                  {row.name}: {row.personName ?? (row.personId === null ? 'geen persoon' : 'persoon zonder naam')}{' '}
-                  {row.chosen ? <Tag>Gekozen door de redactie</Tag> : null}{' '}
-                  <Link href={opponentsPath(match.id, { row: row.id })}>Kies de persoon voor {row.name}</Link>
-                </List.Item>
-              ))}
-            </List>
+            groups.map(({ action, holds, id: groupId, title }) => {
+              const members = rows.filter(holds)
+
+              return members.length === 0 ? null : (
+                <Fragment key={groupId}>
+                  <Heading appearance={4} level={3}>
+                    {title} ({members.length})
+                  </Heading>
+                  <List role="list">
+                    {members.map((row) => (
+                      <List.Item key={row.id}>{renderRow(match.id, row, action)}</List.Item>
+                    ))}
+                  </List>
+                </Fragment>
+              )
+            })
           )}
         </Card>
       </Page.Cell>
     </Page.Main>
   )
+}
+
+/** How the player is linked now, with what tells the person apart. */
+function describeLink(row: OpponentRowView, persons: readonly FoundPerson[]) {
+  if (row.nobody) {
+    return 'De redactie koos: niemand die we kennen.'
+  }
+  if (row.personId === null) {
+    return 'Nog niet gekoppeld.'
+  }
+
+  const person = persons.find(({ id }) => id === row.personId)
+  const details = person === undefined ? '' : describePerson(person)
+
+  return [`Nu gekoppeld aan ${row.personName ?? 'iemand zonder naam'}.`, details].filter(Boolean).join(' ')
 }
 
 /** What tells a person apart from a namesake. */
@@ -131,8 +174,8 @@ function describeSearch(search: string, total: number, listed: number) {
   }
 
   return total > searchLimit
-    ? `${total} personen gevonden met “${search}”. Je ziet de eerste ${listed}: zoek op een langere naam.`
-    : `${total} ${total === 1 ? 'persoon' : 'personen'} gevonden met “${search}”.`
+    ? `${total} resultaten gevonden met “${search}”. Je ziet de eerste ${listed}: zoek op een langere naam.`
+    : `${total} ${total === 1 ? 'resultaat' : 'resultaten'} gevonden met “${search}”.`
 }
 
 /** The search, the other matches and the choice for one player. */
@@ -147,7 +190,7 @@ async function renderChooser(match: OpponentScreen['match'], row: OpponentRowVie
       label: person.name,
       value: String(person.id),
     })),
-    { hint: 'Deze rijen krijgen geen persoon.', label: 'Niemand die we kennen', value: nobodyValue },
+    { hint: 'We koppelen deze naam dan aan niemand.', label: 'Niemand die we kennen', value: nobodyValue },
   ]
   // Only what an editor chose is filled in: a rule's link is what they came to judge.
   const value = row.chosen ? (row.personId === null ? nobodyValue : String(row.personId)) : undefined
@@ -155,16 +198,12 @@ async function renderChooser(match: OpponentScreen['match'], row: OpponentRowVie
   return (
     <Card aria-labelledby="kies-kop">
       <Heading id="kies-kop" level={2}>
-        Persoon van {row.name}
+        {row.name} koppelen
       </Heading>
+      <Text>{describeLink(row, found.persons)}</Text>
       <Form action={`${opponentsPath(match.id)}#resultaat`} method="get">
         {/* The design system has no hidden field: the button sends the row. */}
-        <Field
-          hint="Een deel van de naam."
-          id="zoek"
-          label={`Zoek een persoon op naam voor ${row.name}`}
-          required={false}
-        >
+        <Field hint="Een deel van de naam." id="zoek" label={`Zoek iemand op naam voor ${row.name}`} required={false}>
           <Input autoCorrect="off" defaultValue={search} maxLength={searchMaxLength} name="zoek" type="search" />
         </Field>
         <Button name="rij" type="submit" value={String(row.id)}>
@@ -205,5 +244,45 @@ async function renderChooser(match: OpponentScreen['match'], row: OpponentRowVie
         </Form>
       ) : null}
     </Card>
+  )
+}
+
+/**
+ * A player in the list: the name of the line-up is the link to the choice. The name of who is
+ * linked follows only when the visitor reads another one.
+ */
+function renderRow(matchId: number, row: OpponentRowView, action: string) {
+  const linked = !row.nobody && row.personId !== null
+  const other = linked && row.personName?.normalize() !== row.name.normalize()
+
+  return (
+    <>
+      <Link href={opponentsPath(matchId, { row: row.id })}>
+        <Text as="span" className="hf-visually-hidden">
+          {`${action} `}
+        </Text>
+        {row.name}
+      </Link>
+      {other ? (
+        <>
+          {' '}
+          <Text aria-hidden="true" as="span">
+            →
+          </Text>
+          <Text as="span" className="hf-visually-hidden">
+            gekoppeld aan
+          </Text>{' '}
+          {row.personName ?? 'iemand zonder naam'}
+        </>
+      ) : null}
+      {linked && row.chosen ? (
+        <>
+          {' '}
+          <Text appearance="meta" as="span">
+            door de redactie
+          </Text>
+        </>
+      ) : null}
+    </>
   )
 }
