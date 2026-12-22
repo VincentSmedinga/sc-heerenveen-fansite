@@ -108,8 +108,8 @@ export default function PrivacyPage() {
             dienst uit Ierland met servers in Finland en Duitsland.
           </Text>
           <Text>
-            Je browser vraagt dat alleen aan onze eigen site. Wij geven het door aan GoatCounter: de pagina, waar je
-            vandaan kwam, de breedte van je scherm, je IP-adres en de naam van je browser.
+            Je browser vraagt dat alleen aan onze eigen site. Wij geven het door aan GoatCounter: de pagina en de titel
+            ervan, waar je vandaan kwam, de breedte van je scherm, je IP-adres en de naam van je browser.
           </Text>
           <Text>
             GoatCounter gebruikt je IP-adres en je browser om te zien dat je vandaag al geweest bent, en onthoudt dat

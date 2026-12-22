@@ -3883,6 +3883,9 @@
   - `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` staan er allebei of allebei niet.
     Zonder de twee laadt geen pagina het script.
 - **Alternatieven:** het script van GoatCounter zelf laden (breekt de CSP en de belofte dat de browser niets van een ander domein vraagt); GoatCounter vanuit de proxy voeden (de proxy ziet elke bot als een bezoeker); Plausible Cloud met een doorgegeven script (9 tot 19 dollar per maand); zelf een dienst draaien (past niet op de host); niets tellen.
+- **Later:** op 22 december 2026 (#2389) gaat de taal van de browser niet meer mee: de route leest `Accept-Language` niet.
+  Talen staan uit in de instellingen van GoatCounter, dus de taal voegde niets toe.
+  De privacytekst noemt nu ook de titel van de pagina, en daarmee alles wat we doorgeven.
 
 ## De uitzondering op "geen verzoeken aan derden" geldt voor één aanroep van onze server
 

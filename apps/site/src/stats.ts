@@ -76,13 +76,6 @@ export function visitorAddress(forwarded: null | string) {
   return version === 0 || notPublic.check(address, version === 4 ? 'ipv4' : 'ipv6') ? undefined : address
 }
 
-/** The first language of `Accept-Language`, such as `nl-NL`. */
-function firstLanguage(header: null | string) {
-  const language = header?.split(',')[0]?.split(';')[0]?.trim() ?? ''
-
-  return /^[a-z]{1,8}(-[a-z0-9]{1,8})*$/i.test(language) ? language : undefined
-}
-
 /** The body as text, or nothing when it is larger than the limit. */
 async function readBody(request: Request) {
   const chunks: Uint8Array[] = []
@@ -221,7 +214,6 @@ export function createStatsHandler() {
     // Not awaited: the browser gets its answer at once, whatever GoatCounter does.
     void send(settings, {
       ip,
-      language: firstLanguage(headers.get('accept-language')),
       path: view.path,
       ref: view.referrer,
       size: [view.width],
