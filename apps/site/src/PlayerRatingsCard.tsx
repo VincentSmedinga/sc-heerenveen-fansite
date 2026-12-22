@@ -55,7 +55,7 @@ export function PlayerRatingsCard({
             caption={`De laatste wedstrijden waarin ${name} een cijfer van de fans kreeg, de nieuwste eerst`}
             columns={[
               'Wedstrijd',
-              { abbreviation: 'Gem', name: 'Gemiddeld cijfer' },
+              { abbreviation: 'Gem', name: 'Gemiddeld cijfer', numeric: true },
               { fold: true, name: 'Uitblinker' },
             ]}
             rows={ratings.last.map((match) => {

@@ -245,12 +245,12 @@ export type DataTableTextColumn = {
    */
   abbreviation?: string
   /**
-   * Makes the column one of numbers with a `Bar` after each number: the header and the cells
-   * are aligned to the end, so the header stands over the number and the bar together. The
-   * bar is in the content of the cell, or comes from its `share`. With `'wide'` the column is
-   * as that only where the table is at least 26rem wide, the room that keeps the names of a
-   * list on one line beside a bar. Under it the bars are gone and the numbers start at the
-   * start, as in any other column.
+   * Puts a `Bar` after each number of a column of numbers: the header and the cells are
+   * aligned to the end, as with `numeric`, so the header stands over the number and the bar
+   * together. The bar is in the content of the cell, or comes from its `share`. With `'wide'`
+   * the bars are only there where the table is at least 26rem wide, the room that keeps the
+   * names of a list on one line beside a bar. Under it the bars are gone and the numbers stay
+   * at the end.
    */
   bar?: 'wide' | boolean
   /** Says that the column sorts on a date, as in a column of a table of numbers. */
@@ -281,6 +281,14 @@ export type DataTableTextColumn = {
   more?: boolean
   /** The header of the column, as plain text. It must be unique. */
   name: string
+  /**
+   * Makes the column one of numbers, such as points, counts or an average: the header and the
+   * cells are aligned to the end, with the digits under each other. Give it for every column
+   * that holds numbers, also when they come as text. Not for a date, a season, a score such as
+   * `2–1`, or text with a number in it, such as `Rugnummer 10`. A column with `bar` has it
+   * already.
+   */
+  numeric?: boolean
   /**
    * Only for the first column: its row headers stand quiet, small, not bold and in secondary
    * text, such as the day of a match in a table that is about who did what in it. They are

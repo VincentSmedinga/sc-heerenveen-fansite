@@ -365,15 +365,21 @@ const textOfNode = (cell: unknown): ReactNode => {
   return typeof cell === 'number' ? formatNumber(cell) : wholeSeasons(cell as ReactNode)
 }
 
-/** The class of a column with bars: always one of numbers, or only where there is room. */
-const barClass = (column: DataTableTextColumn | undefined) =>
-  column?.bar === 'wide' ? 'hf-data-table-bar-wide' : column?.bar === true && 'hf-numeric'
+/**
+ * The classes of a column of numbers: `numeric`, or with bars, which `'wide'` shows only where
+ * there is room.
+ */
+const numberClass = (column: DataTableTextColumn | undefined) =>
+  classNames(
+    (column?.numeric === true || Boolean(column?.bar)) && 'hf-numeric',
+    column?.bar === 'wide' && 'hf-data-table-bar-wide',
+  )
 
 /** The classes of the header and the cells of a column of a table with text. */
 export const textColumnClass = (column: DataTableTextColumn) =>
   classNames(
     column.fold === true && 'hf-data-table-fold-column',
-    barClass(column),
+    numberClass(column),
     column.mark === true && 'hf-data-table-mark-column',
     column.more === true && 'hf-more-column',
     column.quiet === true && 'hf-data-table-quiet-head',
@@ -491,7 +497,7 @@ export const TextTableRows = ({
             <td
               className={classNames(
                 columns[index + 1]?.fold === true && 'hf-data-table-fold-column',
-                barClass(columns[index + 1]),
+                numberClass(columns[index + 1]),
                 columns[index + 1]?.mark === true && 'hf-data-table-mark-column',
                 columns[index + 1]?.more === true && 'hf-more-column',
               )}

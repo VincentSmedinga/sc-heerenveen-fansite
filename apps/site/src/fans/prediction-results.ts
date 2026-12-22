@@ -291,7 +291,7 @@ export async function predictionData(db: Database, supporterId: number) {
   const { count, points } = totalsOf(found)
 
   return {
-    columns: ['Wedstrijd', 'Rust', 'Eind', 'P'],
+    columns: ['Wedstrijd', 'Rust', 'Eind', { name: 'P', numeric: true }],
     rows: found.map((item) => {
       const clubs = clubsOf(item.match)
       const { guess } = item

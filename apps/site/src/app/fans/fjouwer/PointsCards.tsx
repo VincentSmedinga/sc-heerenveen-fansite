@@ -75,7 +75,7 @@ export function LastMatchCard({
           <DataTable
             appearance="text"
             caption="Jouw vier"
-            columns={['Speler', { fold: true, name: 'Wat er gebeurde' }, tableColumns.points]}
+            columns={['Speler', { fold: true, name: 'Wat er gebeurde' }, { ...tableColumns.points, numeric: true }]}
             legend={legend}
             rows={[
               ...item.rows.map((row) => ({

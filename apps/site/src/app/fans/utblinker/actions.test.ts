@@ -222,7 +222,7 @@ describe('the action of the grades', () => {
     const data = await ratingData(database.db, supporterId)
 
     expect(data?.summary).toBe('3 cijfers voor 1 wedstrijd')
-    expect(data?.columns).toEqual(['Wedstrijd', 'Speler', 'Cijfer'])
+    expect(data?.columns).toEqual(['Wedstrijd', 'Speler', { name: 'Cijfer', numeric: true }])
     expect(data?.rows.map((row) => row.cells)).toEqual([
       ['Anne Spits', '3'],
       ['Bas Keeper', '7½'],

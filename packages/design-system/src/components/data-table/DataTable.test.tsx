@@ -405,9 +405,28 @@ describe('DataTable with text', () => {
     expect(bar.className).toContain('hf-bar')
     expect(bar.getAttribute('aria-hidden')).toBe('true')
     expect(bar.style.getPropertyValue('--hf-bar-share')).toBe('54.29')
-    // Only where there is room is it a column of numbers, so it has no `hf-numeric`.
-    expect(cell.className).toBe('hf-data-table-bar-wide')
-    expect(screen.getByRole('columnheader', { name: 'Goals' }).className).toBe('hf-data-table-bar-wide')
+    // A column of numbers at every width; only the bars wait for room.
+    expect(cell.className).toBe('hf-numeric hf-data-table-bar-wide')
+    expect(screen.getByRole('columnheader', { name: 'Goals' }).className).toBe('hf-numeric hf-data-table-bar-wide')
+  })
+
+  it('aligns a column with numeric to the end, its header too, and no other column', () => {
+    render(
+      <DataTable
+        appearance="text"
+        caption="Scheidsrechters"
+        columns={['Scheidsrechter', 'Land', { name: 'Wedstrijden', numeric: true }]}
+        rows={[{ cells: ['Testland', 12], header: 'J. Proefman' }]}
+      />,
+    )
+
+    const [, land, matches] = screen.getAllByRole('columnheader')
+    const [country, count] = screen.getAllByRole('cell')
+
+    expect(matches?.className).toBe('hf-numeric')
+    expect(count?.className).toBe('hf-numeric')
+    expect(land?.className).toBe('')
+    expect(country?.className).toBe('')
   })
 
   it('is a table with the same caption, headers with scope and row headers as the one with numbers', () => {

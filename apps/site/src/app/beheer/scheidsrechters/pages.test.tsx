@@ -104,6 +104,13 @@ describe('the list of the referees', () => {
     expect(html).toContain(`href="/beheer/scheidsrechters/${jan}"`)
   })
 
+  it('aligns the number of matches to the end', async () => {
+    const html = await list({})
+
+    expect(html).toMatch(/<th class="hf-numeric"[^>]*>(?:(?!<\/th>).)*Wedstrijden/)
+    expect(html).toContain('<td class="hf-numeric">0</td>')
+  })
+
   it('shows those without a country, and searches', async () => {
     const without = await list({ tonen: 'zonder-land' })
 

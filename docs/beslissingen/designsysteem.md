@@ -6990,6 +6990,7 @@
   Met het sterretje vóór de balk beginnen alle balken op één lijn.
   Zonder `BarPlace` blijft de ruimte rond de tabel zoals ze was.
 - **Alternatieven:** ook balken op een telefoon; het sterretje achter de balk, met bij de andere rijen dezelfde ruimte leeg.
+- **Later:** zie _Een kolom met getallen in een tabel met tekst staat rechts_ (22 december 2026, #2385): onder 26 rem is er nog geen balk, maar de getallen staan ook daar aan het eind.
 
 ## Een lang woord in een kop mag bij tekst op 200% met een streepje breken
 
@@ -8222,3 +8223,13 @@
   Een wedstrijd op neutraal terrein volgt `home`, zoals de kop.
 - **Waarom:** zonder kop in beeld zegt "1 tegen 0" niet wie er voor staat.
 - **Alternatieven:** "de thuisclub eerst" zonder namen (dan moet de luisteraar weten wie thuis speelde).
+
+## Een kolom met getallen in een tabel met tekst staat rechts
+
+- **Datum:** 22 december 2026
+- **Besluit:** een kolom van `DataTable` met `appearance="text"` kan `numeric` zijn (#2385).
+  De kop en de cellen staan dan aan het eind, op elke breedte, zoals in een tabel met getallen.
+  Een kolom met `bar` heeft dat al, ook waar de balken wegvallen.
+  Een kolom met een datum, een seizoen, een uitslag, gemengde gegevens of tekens (`mark`) krijgt het niet.
+- **Waarom:** zonder dat staan de eenheden van punten, aantallen en gemiddeldes niet onder elkaar.
+- **Alternatieven:** de tabel zelf laten raden aan de hand van de cellen (een cel is vaak al opgemaakte tekst, en een lege of nieuwe rij zou de kolom laten verspringen); per pagina CSS.
