@@ -1,6 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { adminUsers, persons, players } from '@fansite/db/schema'
+import { withClubs } from '@fansite/db/clubs'
+import { adminUsers, auditLog, matchAppearances, matches, persons, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -39,6 +40,7 @@ afterAll(async () => {
 beforeEach(async () => {
   requireRole.mockReset()
   await database.pool.query('DELETE FROM audit_log')
+  await database.pool.query('DELETE FROM matches')
   await database.pool.query('DELETE FROM players')
   await database.pool.query('DELETE FROM persons')
   await database.db.delete(adminUsers)
@@ -92,7 +94,15 @@ describe('the page of a person', () => {
   it('has one h1 with the name, the seasons as links, the parts and every card', async () => {
     const html = await page(personId)
 
-    expect(headings(html)).toEqual(['1 Jan Verzonnen', '2 Naam', '2 Leven', '2 Land', '2 Linie en kant', '2 Opslaan'])
+    expect(headings(html)).toEqual([
+      '1 Jan Verzonnen',
+      '2 Naam',
+      '2 Leven',
+      '2 Land',
+      '2 Linie en kant',
+      '2 Rugnummers',
+      '2 Opslaan',
+    ])
     expect(html).toContain(`In onze selectie: <a href="/beheer/spelers/${playerIds[0]}"`)
     expect(html).toMatch(new RegExp(`href="/beheer/spelers/${playerIds[1]}"[^>]*>2005/06</a>`, 'u'))
     expect(html).toMatch(/<nav[^>]*aria-label="Delen van de persoon"/u)
@@ -202,3 +212,199 @@ describe('submitPerson', () => {
 function whole() {
   return { achternaam: 'Verzonnen', voornaam: 'Jan' }
 }
+
+describe('the shirt numbers of all seasons', () => {
+  const form = (values: Record<string, string>) => {
+    const data = new FormData()
+
+    for (const [name, value] of Object.entries(values)) {
+      data.set(name, value)
+    }
+
+    return data
+  }
+  /** What the form of the part sends: per season what it holds, and what it opened with. */
+  const numbers = (changes: [number, string, string][]) =>
+    form(
+      Object.fromEntries(
+        changes.flatMap(([index, value, was]) => [
+          [`rugnummer-${playerIds[index]}`, value],
+          [`rugnummer-${playerIds[index]}-was`, was],
+        ]),
+      ),
+    )
+  const save = (data: FormData) =>
+    submitPerson(personId, 'rugnummers', undefined, undefined, { errors: {}, values: {} as never }, data)
+  const stored = async () =>
+    (
+      await database.db
+        .select({ editors: players.editorsFields, number: players.shirtNumber })
+        .from(players)
+        .orderBy(players.season, players.id)
+    ).slice(0, 2)
+  const log = async () => (await database.db.select().from(auditLog).orderBy(auditLog.id)).map((row) => row.detail)
+  const set = (index: number, values: Partial<typeof players.$inferInsert>) =>
+    database.db.update(players).set(values).where(eq(players.id, playerIds[index]!))
+  const lineUp = async (index: number, shirtNumber: number) => {
+    const [{ insertId }] = await database.db.insert(matches).values(
+      await withClubs(database.db, [
+        {
+          competition: 'Eredivisie' as const,
+          goalsAgainst: 0,
+          goalsFor: 1,
+          home: true,
+          kickoffAt: new Date('2004-09-11T17:00:00Z'),
+          matchDate: '2004-09-11',
+          opponent: 'Testclub Noord',
+          round: '1',
+          season: '2004/05',
+          status: 'played' as const,
+        },
+      ]),
+    )
+
+    await database.db.insert(matchAppearances).values({
+      matchId: insertId,
+      ours: true,
+      place: 1,
+      playerId: playerIds[index]!,
+      shirtNumber,
+      sourceName: 'Jan Verzonnen',
+      starter: true,
+    })
+  }
+
+  it('has a card with a field per season, newest first, also one out of the squad', async () => {
+    await set(0, { inSquad: false, shirtNumber: 7 })
+
+    const html = await page(personId)
+
+    expect(headings(html)).toContain('2 Rugnummers')
+    expect(html).toMatch(/Rugnummer 2005\/06<\/label>[\s\S]*Rugnummer 2004\/05 \(uit de selectie\)<\/label>/u)
+    expect(html).toMatch(new RegExp(`type="hidden" name="rugnummer-${playerIds[0]}-was" value="7"`, 'u'))
+    expect(await page(personId, ['rugnummers'])).toContain('Rugnummers</a>')
+  })
+
+  it('has no card and no part for a person who is in no season', async () => {
+    await database.pool.query('DELETE FROM players')
+
+    const html = await page(personId)
+
+    expect(headings(html)).not.toContain('2 Rugnummers')
+    expect(html).not.toContain('Rugnummers</a>')
+    await expect(page(personId, ['rugnummers'])).rejects.toThrow('not found')
+  })
+
+  it('is for the editor and not for the author', async () => {
+    requireRole.mockRejectedValue(new Error('not found'))
+
+    await expect(save(numbers([[0, '7', '']]))).rejects.toThrow('not found')
+    expect((await stored())[0]?.number).toBeNull()
+  })
+
+  it('saves the numbers of more seasons at once, marked as the editors’ and logged per season', async () => {
+    await set(1, { shirtNumber: 9 })
+
+    await expect(
+      save(
+        numbers([
+          [0, '7', ''],
+          [1, '', '9'],
+        ]),
+      ),
+    ).rejects.toThrow(`redirect to /beheer/personen/${personId}/rugnummers?gedaan=opgeslagen`)
+    expect(await stored()).toEqual([
+      { editors: ['shirt_number'], number: 7 },
+      { editors: ['shirt_number'], number: null },
+    ])
+    expect((await log()).sort()).toEqual([
+      'Aangepast: Jan Verzonnen, 2004/05. rugnummer: geen → 7',
+      'Aangepast: Jan Verzonnen, 2005/06. rugnummer: 9 → geen',
+    ])
+  })
+
+  it('leaves a field alone that the editor did not change, also an empty one', async () => {
+    await set(1, { shirtNumber: 9 })
+
+    await expect(
+      save(
+        numbers([
+          [0, '', ''],
+          [1, '', ''],
+        ]),
+      ),
+    ).rejects.toThrow('gedaan=ongewijzigd')
+    expect(await stored()).toEqual([
+      { editors: [], number: null },
+      { editors: [], number: 9 },
+    ])
+    expect(await log()).toEqual([])
+  })
+
+  it('saves nothing when one field is wrong, and keeps what was filled in', async () => {
+    const state = await save(
+      numbers([
+        [0, '7', ''],
+        [1, '100', ''],
+      ]),
+    )
+
+    expect(state.errors).toEqual({
+      [`rugnummer-${playerIds[1]}`]: 'Vul een getal van 1 tot en met 99 in, of laat het veld leeg.',
+    })
+    expect(state.values.rugnummers?.[playerIds[0]!]).toEqual({ value: '7', was: '' })
+    expect(state.values.rugnummers?.[playerIds[1]!]).toEqual({ value: '100', was: '' })
+    expect((await stored()).map((row) => row.number)).toEqual([null, null])
+  })
+
+  it('refuses a number that changed since the form was opened, and takes it the next time', async () => {
+    await set(0, { shirtNumber: 8 })
+
+    const state = await save(numbers([[0, '7', '']]))
+
+    expect(state.errors[`rugnummer-${playerIds[0]!}`]).toContain('er staat nu 8')
+    expect(state.values.rugnummers?.[playerIds[0]!]).toEqual({ value: '7', was: '8' })
+    expect((await stored())[0]?.number).toBe(8)
+    await expect(save(numbers([[0, '7', '8']]))).rejects.toThrow('gedaan=opgeslagen')
+    expect((await stored())[0]?.number).toBe(7)
+  })
+
+  it.each([
+    ['in a saved line-up', async () => lineUp(0, 5), 'Het staat in een opstelling.'],
+    [
+      'with a previous number',
+      async () => set(0, { previousShirtNumber: 4, shirtNumberFrom: '2004-10-01' }),
+      'Er is een vorig rugnummer.',
+    ],
+  ])('shows a number %s as text with a link, and refuses a change', async (_name, lock, why) => {
+    await set(0, { shirtNumber: 5 })
+    await lock()
+
+    const html = await page(personId)
+
+    expect(html).not.toContain(`name="rugnummer-${playerIds[0]}"`)
+    expect(html).toContain(`Rugnummer 2004/05: 5. ${why}`)
+    expect(html).toContain(`href="/beheer/spelers/${playerIds[0]}">Rugnummer 2004/05 wijzigen bij het seizoen</a>`)
+
+    const state = await save(numbers([[0, '6', '5']]))
+
+    expect(state.errors[`rugnummer-${playerIds[0]!}`]).toContain('wijzig je bij het seizoen')
+    expect((await stored())[0]?.number).toBe(5)
+    expect((await database.db.select().from(matchAppearances)).map((row) => row.shirtNumber)).toEqual(
+      _name === 'in a saved line-up' ? [5] : [],
+    )
+  })
+
+  it('warns at the field about a number another player in the squad wears, and saves it', async () => {
+    await database.db
+      .insert(players)
+      .values({ searchTerm: 'Ander', season: '2004/05', shirtNumber: 7, sourceName: 'Piet Ander' })
+
+    await expect(save(numbers([[0, '7', '']]))).rejects.toThrow('gedaan=opgeslagen')
+
+    const html = await page(personId)
+
+    expect(html).toContain('Let op: Piet Ander draagt in 2004/05 ook nummer 7.')
+    expect(html).toMatch(new RegExp(`aria-describedby="rugnummer-${playerIds[0]}-hint"`, 'u'))
+  })
+})

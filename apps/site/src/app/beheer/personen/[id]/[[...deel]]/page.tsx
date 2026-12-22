@@ -19,6 +19,7 @@ import { findAdminPerson, personNameOf, personValuesOf } from '#src/beheer/perso
 import { isPersonGapColumn, personColumnParts } from '#src/beheer/person-table'
 import { requireRole } from '#src/beheer/require-role'
 import { SaveButtons } from '#src/beheer/SaveButtons'
+import { readShirtSeasons, shirtValuesOf } from '#src/beheer/shirt-numbers'
 import { getDatabase } from '#src/database'
 
 type Props = {
@@ -73,7 +74,8 @@ export default async function PersonPage({ params, searchParams }: Props) {
   const id = parseItemId(rawId)
   const found = id === undefined ? undefined : await findAdminPerson(getDatabase().db, id)
 
-  if (id === undefined || found === undefined) {
+  // A person who is in no season of ours has no numbers, so no part for them either.
+  if (id === undefined || found === undefined || (part === 'rugnummers' && found.seasons.length === 0)) {
     notFound()
   }
 
@@ -81,15 +83,18 @@ export default async function PersonPage({ params, searchParams }: Props) {
   const back = backPathOf(terug)
   // The column of the table of Kwaliteit the editor works through, when it leads to this part.
   const column = isPersonGapColumn(kolom) && part === personColumnParts[kolom] ? kolom : undefined
-  const initial = personValuesOf(found)
+  const shirtSeasons = await readShirtSeasons(getDatabase().db, id)
+  const initial = { ...personValuesOf(found), rugnummers: shirtValuesOf(shirtSeasons) }
   const notice = typeof gedaan === 'string' && Object.hasOwn(notices, gedaan) ? notices[gedaan] : undefined
   const navigation = [
     { current: part === undefined, href: personPath(id, { back }), label: 'Alles' },
-    ...personParts.map((shown) => ({
-      current: part === shown,
-      href: personPartPath(id, shown, { back }),
-      label: personPartLabels[shown],
-    })),
+    ...personParts
+      .filter((shown) => shown !== 'rugnummers' || shirtSeasons.length > 0)
+      .map((shown) => ({
+        current: part === shown,
+        href: personPartPath(id, shown, { back }),
+        label: personPartLabels[shown],
+      })),
   ]
 
   return (
@@ -152,6 +157,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
           key={`${id}-${part ?? ''}-${gedaan ?? ''}-${JSON.stringify(initial)}`}
           next={column !== undefined}
           part={part}
+          shirtSeasons={shirtSeasons}
         />
       </Page.Cell>
     </Page.Main>

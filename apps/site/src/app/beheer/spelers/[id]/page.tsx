@@ -18,7 +18,7 @@ import {
 } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
-import { personPath } from '#src/app/beheer/personen/paths'
+import { personPartPath, personPath } from '#src/app/beheer/personen/paths'
 import { toolbarAreas } from '#src/beheer/areas'
 import { countryChoices } from '#src/beheer/countries'
 import { compact } from '#src/beheer/density'
@@ -117,6 +117,9 @@ export default async function PlayerPage({ params, searchParams }: Props) {
           key={`${id}-${gedaan ?? ''}`}
           nameHint={person === undefined ? undefined : 'Een andere naam geldt voor deze persoon in elk seizoen.'}
           personHref={person === undefined ? undefined : personPath(person.id, { back: playerPath(id) })}
+          shirtNumbersHref={
+            person === undefined ? undefined : personPartPath(person.id, 'rugnummers', { back: playerPath(id) })
+          }
           submitLabel="Opslaan"
           withoutPerson={person === undefined}
         />

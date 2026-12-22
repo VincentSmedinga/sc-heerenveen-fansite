@@ -9,6 +9,7 @@ import {
 import { cacheForKey } from './cache'
 import { getDatabase } from './database'
 import { playerHref } from './player-address'
+import { forgetWithPlayerPages } from './player-cache'
 import { type NameParts, personNameParts } from './player-name'
 
 /**
@@ -82,6 +83,9 @@ async function loadSquad(season: string): Promise<SeasonSquad> {
 }
 
 const seasonSquads = cacheForKey(squadKeptFor, loadSquad)
+
+// The card shows the shirt numbers, which Beheer writes.
+forgetWithPlayerPages(seasonSquads.clear)
 
 /** A season in which a person was in the squad, with the source of the row. */
 export type PersonSeason = { personId: number; season: string; source: PublicSeasonPlayer['source'] }

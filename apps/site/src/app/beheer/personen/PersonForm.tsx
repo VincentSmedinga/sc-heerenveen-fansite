@@ -24,9 +24,11 @@ import {
   type PersonFormState,
   type PersonPart,
   type PersonValues,
+  type ShirtSeason,
 } from '#src/beheer/person-fields'
 
 import { CountryField, DeathYearField, LineField, NameFields, SideField } from '../spelers/PersonFields'
+import { ShirtNumbersCard } from './ShirtNumbersCard'
 
 const summaryId = 'fouten'
 
@@ -45,6 +47,7 @@ export function PersonForm({
   initial,
   next = false,
   part,
+  shirtSeasons = [],
 }: {
   action: (previous: PersonFormState, formData: FormData) => Promise<PersonFormState>
   cancelHref: string
@@ -55,11 +58,16 @@ export function PersonForm({
   next?: boolean
   /** The part on the page; none for the whole form. */
   part?: PersonPart | undefined
+  /** The seasons of the person with their numbers, the newest first; none for no card. */
+  shirtSeasons?: readonly ShirtSeason[]
 }) {
   const [state, formAction, pending] = useActionState(action, { errors: {}, values: initial })
   const { errors, merge, values } = state
   const shows = (shown: PersonPart) => part === undefined || part === shown
-  const summary = [...personFieldNames, 'algemeen' as const].flatMap((id) => {
+  // In the order of the screen: the numbers come before the reason, in the card Opslaan.
+  const fieldNames = personFieldNames.filter((name) => name !== 'reden')
+  const numberNames = shirtSeasons.map((season) => `rugnummer-${season.id}` as const)
+  const summary = [...fieldNames, ...numberNames, 'reden' as const, 'algemeen' as const].flatMap((id) => {
     const message = errors[id]
 
     return message === undefined ? [] : [{ id, message }]
@@ -162,6 +170,9 @@ export function PersonForm({
             input={field('kant')}
           />
         </Card>
+      ) : null}
+      {shows('rugnummers') && shirtSeasons.length > 0 ? (
+        <ShirtNumbersCard errors={errors} seasons={shirtSeasons} values={values.rugnummers ?? {}} />
       ) : null}
       <Card aria-labelledby="opslaan-kop">
         <Heading id="opslaan-kop" level={2}>

@@ -33,9 +33,16 @@ import {
   checkSide,
   type EditorsBirthDate,
 } from './person-checks'
-import { type PersonErrors, personFieldNames, type PersonPart, type PersonValues } from './person-fields'
+import {
+  type PersonErrors,
+  personFieldNames,
+  type PersonPart,
+  type PersonValues,
+  type ShirtNumberInput,
+} from './person-fields'
 import { personLabels } from './person-labels'
 import { type MergeOffer, nameValuesOf, refreshCompleteness, refreshPlayerAddresses } from './players'
+import { type ShirtNumberEntry, storeShirtNumbers } from './shirt-numbers'
 
 /** The person an editor opens, with his player in each season, the oldest season first. */
 export type AdminPerson = {
@@ -47,7 +54,14 @@ export type AdminPerson = {
 
 /** What saving did. `unchanged` writes nothing. */
 export type EditPersonOutcome =
-  { errors: PersonErrors; merge?: MergeOffer; status: 'refused' } | { status: 'changed' | 'missing' | 'unchanged' }
+  | {
+      /** The stored numbers of the seasons that changed since the form was opened. */
+      current?: Record<number, string>
+      errors: PersonErrors
+      merge?: MergeOffer
+      status: 'refused'
+    }
+  | { status: 'changed' | 'missing' | 'unchanged' }
 
 /**
  * What the editor changes, by part: a part that is not on the page is left out, and so is a
@@ -61,6 +75,8 @@ export type PersonEntry = {
   deathYear?: null | number
   line?: null | PlayerPosition
   name?: Parameters<typeof joinNameParts>[0]
+  /** The shirt numbers the editor changed (issue 2401). */
+  numbers?: ShirtNumberEntry[]
   page?: null | string
   reason: string | undefined
   side?: null | PlayerSide
@@ -72,11 +88,13 @@ type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
 
 /** The errors of a save that is refused, thrown to roll back the transaction. */
 class Refusal extends Error {
+  current: Record<number, string> | undefined
   errors: PersonErrors
   merge: MergeOffer | undefined
 
-  constructor(errors: PersonErrors, merge?: MergeOffer) {
+  constructor(errors: PersonErrors, merge?: MergeOffer, current?: Record<number, string>) {
     super('The person is refused')
+    this.current = current
     this.errors = errors
     this.merge = merge
   }
@@ -155,13 +173,22 @@ export function personValuesOf({
 
 /** What the request holds, as text. */
 export function readPersonValues(formData: FormData): PersonValues {
-  return Object.fromEntries(
-    personFieldNames.map((name) => {
-      const value = formData.get(name)
+  const text = (name: string) => {
+    const value = formData.get(name)
 
-      return [name, typeof value === 'string' ? value.trim().replaceAll(/\s+/gu, ' ') : '']
-    }),
-  ) as PersonValues
+    return typeof value === 'string' ? value.trim().replaceAll(/\s+/gu, ' ') : ''
+  }
+  const rugnummers: Record<number, ShirtNumberInput> = {}
+
+  for (const name of formData.keys()) {
+    const id = /^rugnummer-([1-9]\d{0,9})$/u.exec(name)?.[1]
+
+    if (id !== undefined) {
+      rugnummers[Number(id)] = { value: text(name), was: text(`${name}-was`) }
+    }
+  }
+
+  return { ...(Object.fromEntries(personFieldNames.map((name) => [name, text(name)])) as PersonValues), rugnummers }
 }
 
 /**
@@ -211,6 +238,22 @@ export function validatePerson(
   if (shows('linie')) {
     entry.line = checkLine(values.linie, errors)
     entry.side = checkSide(values.kant, errors)
+  }
+  if (shows('rugnummers')) {
+    // Only a field the editor changed counts, so what was not touched stays as it is.
+    entry.numbers = []
+
+    for (const [id, { value, was }] of Object.entries(values.rugnummers ?? {})) {
+      if (value === was) {
+        continue
+      }
+      if (value !== '' && !/^[1-9]\d?$/u.test(value)) {
+        errors[`rugnummer-${Number(id)}`] = 'Vul een getal van 1 tot en met 99 in, of laat het veld leeg.'
+        continue
+      }
+
+      entry.numbers.push({ number: value === '' ? null : Number(value), playerId: Number(id), was })
+    }
   }
   if ('error' in reason) {
     errors.reden = `Schrijf hoogstens ${hiddenReasonMaxLength} tekens.`
@@ -420,9 +463,20 @@ async function storePersonEdit(
       }
 
       const marksChanged = await storeMarks(transaction, userId, person, entry, now)
+      const numbers = await storeShirtNumbers(transaction, {
+        entries: entry.numbers ?? [],
+        name: shown,
+        now,
+        personId: person.id,
+        reason: entry.reason,
+        userId,
+      })
 
+      if (Object.keys(numbers.errors).length > 0) {
+        throw new Refusal(numbers.errors, undefined, numbers.current)
+      }
       if (changes.length === 0) {
-        return { status: marksChanged ? 'changed' : 'unchanged' } as const
+        return { status: marksChanged || numbers.changed > 0 ? 'changed' : 'unchanged' } as const
       }
 
       await recordAction(
@@ -440,7 +494,12 @@ async function storePersonEdit(
     })
   } catch (error) {
     if (error instanceof Refusal) {
-      return { errors: error.errors, status: 'refused', ...(error.merge === undefined ? {} : { merge: error.merge }) }
+      return {
+        errors: error.errors,
+        status: 'refused',
+        ...(error.current === undefined ? {} : { current: error.current }),
+        ...(error.merge === undefined ? {} : { merge: error.merge }),
+      }
     }
 
     throw error
