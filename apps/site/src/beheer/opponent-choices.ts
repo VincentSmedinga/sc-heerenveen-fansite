@@ -6,7 +6,7 @@ import type { Database } from '@fansite/db/client'
 
 import { choiceKey, findRowsWithName, readOpponentChoices, saveOpponentChoice } from '@fansite/db/opponent-choices'
 import { removeOpponentChoice } from '@fansite/db/opponent-persons'
-import { clubs, matchAppearances, matches, matchGoals, matchReports, persons, players } from '@fansite/db/schema'
+import { clubs, matchAppearances, matches, matchGoals, persons, players } from '@fansite/db/schema'
 import { nameKey } from '@fansite/shared/player-name'
 import { and, asc, eq, inArray, isNotNull, or } from 'drizzle-orm'
 
@@ -110,16 +110,15 @@ export async function letImportChoose(
   })
 }
 
-/** The match and its opponent's players in line-up order, or nothing without a report. */
+/**
+ * The match and its opponent's players in line-up order, or nothing for a match that is not
+ * there. A match without a report has no players.
+ */
 export async function readOpponentScreen(
   db: Pick<Database, 'select'>,
   matchId: number,
 ): Promise<OpponentScreen | undefined> {
-  const [found] = await db
-    .select({ match: matches })
-    .from(matches)
-    .innerJoin(matchReports, eq(matchReports.matchId, matches.id))
-    .where(eq(matches.id, matchId))
+  const [found] = await db.select({ match: matches }).from(matches).where(eq(matches.id, matchId))
 
   if (found === undefined) {
     return undefined
