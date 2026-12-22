@@ -1956,12 +1956,19 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
   Een Wikipedia-pagina geeft een persoon zonder titel zijn titel, en een speler zonder persoon de persoon van die titel; zijn doelpunten krijgen die persoon ook.
   Een pagina die bij een andere persoon hoort, wordt geweigerd, met onder het veld een link naar het samenvoegen van de twee personen.
   Onder "Wie" staat de link "Persoon bewerken" naar het formulier van zijn persoon.
-- `/beheer/personen/<nummer>` (`src/app/beheer/personen`) is het formulier van een persoon, in de delen Naam, Leven, Land en Linie (#1164).
+- `/beheer/personen/<nummer>` (`src/app/beheer/personen`) is het formulier van een persoon, in de delen Naam, Leven, Land, Linie en Rugnummers (#1164).
   Elk deel heeft een eigen adres, zoals `/beheer/personen/<nummer>/leven`, dat alleen dat deel toont en opslaat; de navigatie "Delen van de persoon" staat erboven.
   De velden en controles zijn die van het formulier van een speler (`PersonFields.tsx` en `src/beheer/person-checks.ts`).
   Een nieuwe naam gaat alleen naar de persoon, en elk seizoen en elke opstelling toont hem.
   De geboortedatum is een jaar of een datum, met de bron `manual`, die de importer niet vervangt; leeg haalt hem weg, zodat de importer hem weer invult.
   Opslaan vraagt geen reden (die mag leeg), en schrijft `person.edit` met wat er veranderde, zonder de geboortedatum zelf.
+- Het deel Rugnummers (`ShirtNumbersCard.tsx` en `src/beheer/shirt-numbers.ts`, #2401) heeft een veld per seizoen van de persoon, het nieuwste bovenaan, ook voor een seizoen uit de selectie.
+  Een persoon die in geen seizoen staat, heeft het deel en de kaart niet.
+  Alleen een veld dat de redactie veranderde wordt bewaard, met `shirt_number` in `editors_fields`, zodat de import het laat staan, en met een eigen regel `player.edit` in het logboek.
+  Is het nummer sinds het openen veranderd, dan weigert de server het en bewaart de volgende keer opslaan de invoer.
+  Staat het nummer in een opgeslagen opstelling van dat seizoen, of is er een vorig rugnummer, dan staat er tekst met een link naar de speler in dat seizoen, en weigert de server een wijziging.
+  Draagt een andere speler in de selectie van dat seizoen hetzelfde nummer, dan staat dat als hint bij het veld; opslaan kan gewoon.
+  Het formulier van een speler in een seizoen heeft de link "Rugnummers van alle seizoenen", met de weg terug.
 - Een speler kan een **vorig rugnummer** hebben met de dag vanaf wanneer het huidige nummer geldt ("Vorig rugnummer" en "Nieuw nummer vanaf", beide of geen, elk met een eigen fout; #1076).
   Verandert de redactie het nummer van een speler die met zijn oude nummer in een opgeslagen opstelling staat, dan vraagt het formulier eerst wat er met het nummer is gebeurd (#1930).
   Veranderde het tijdens het seizoen, dan zet het formulier het oude nummer in Vorig rugnummer en vraagt het om de dag.

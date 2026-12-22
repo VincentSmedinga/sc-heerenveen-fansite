@@ -70,7 +70,16 @@ export async function submitPerson(
   }
 
   if (outcome.status === 'refused') {
-    const { merge } = outcome
+    const { current = {}, merge } = outcome
+
+    // A number that changed since the form was opened: the next save compares with it.
+    for (const [playerId, was] of Object.entries(current)) {
+      const input = values.rugnummers?.[Number(playerId)]
+
+      if (input !== undefined) {
+        input.was = was
+      }
+    }
 
     return {
       errors: outcome.errors,

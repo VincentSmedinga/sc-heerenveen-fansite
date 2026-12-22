@@ -5529,6 +5529,7 @@
 - **Later:** zie _De quiz vraagt de kant van spelers, een speler tegelijk_ (13 november 2026): het deel Linie heet nu Linie en kant en heeft ook de keuze Kant.
 - **Later:** zie _De naam van een speler hoort bij de persoon, de tekst op een regel is de naam van de bron_ in `hosting-en-data.md` (26 november 2026): een nieuwe naam gaat alleen naar de persoon.
   `players.name` en `editors_fields` veranderen niet, en de weigering bij een andere speler met die naam is weg.
+- **Later:** sinds 22 december 2026 heeft het formulier ook het deel Rugnummers; zie _De rugnummers van alle seizoenen staan op het formulier van het profiel_.
 
 ## De tabel van de personen telt vijf gegevens per persoon
 
@@ -13283,3 +13284,18 @@
   De lijst "Profielen met dezelfde naam" staat op de pagina met namen bij Kwaliteit, niet op een eigen pagina.
 - **Waarom:** de import kan uit een artikel toch een tweede profiel maken, en die lijst leidt naar samenvoegen.
 - **Alternatieven:** alleen het nummer tonen (zegt niets over wie het is); een eigen pagina voor de lijst.
+
+## De rugnummers van alle seizoenen staan op het formulier van het profiel
+
+- **Datum:** 22 december 2026
+- **Besluit:** het formulier van een profiel heeft een deel "Rugnummers" met een veld per seizoen, ook voor een seizoen uit de selectie (#2401).
+  Alleen een veld dat de redactie veranderde wordt bewaard.
+- **Waarom:** het formulier geldt al voor alle seizoenen van een speler, en je ziet de andere nummers terwijl je er een invult.
+- **Alternatieven:** een kaart met een eigen knop op het formulier van een seizoen, dan staat dat nummer twee keer op het scherm; een aparte pagina buiten het profiel.
+
+## Een nummer in een opstelling of met een vorig rugnummer wijzig je bij het seizoen
+
+- **Datum:** 22 december 2026
+- **Besluit:** op het profiel staat zo'n nummer als tekst, met een link naar het formulier van dat seizoen, en de server weigert een wijziging (#2401).
+- **Waarom:** daar vraagt het formulier wat er met het nummer is gebeurd (#1930), en lege nummers staan in geen opstelling.
+- **Alternatieven:** die vraag per seizoen op het profiel.

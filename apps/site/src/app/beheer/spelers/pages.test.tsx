@@ -477,10 +477,17 @@ describe('the form of a player', () => {
     expect(html).toContain(
       `href="/beheer/personen/${player?.personId}?terug=%2Fbeheer%2Fspelers%2F${id}">Persoon bewerken</a>`,
     )
+    // The numbers of all seasons are on that form, and Terug leads back here (#2401).
+    expect(html).toContain(
+      `href="/beheer/personen/${player?.personId}/rugnummers?terug=%2Fbeheer%2Fspelers%2F${id}">Rugnummers van alle seizoenen</a>`,
+    )
   })
 
   it('has no link to a person for a player without one', async () => {
-    expect(await playerForm(await idOf('Jan Vos'))).not.toContain('Persoon bewerken')
+    const html = await playerForm(await idOf('Jan Vos'))
+
+    expect(html).not.toContain('Persoon bewerken')
+    expect(html).not.toContain('Rugnummers van alle seizoenen')
   })
 
   it('opens with the name of his person in parts, his number, line and page', async () => {
