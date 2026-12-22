@@ -1,7 +1,7 @@
 /*
  * The figures of a match: the two clubs above, then a row for each figure with its label centred
  * above a bar of two parts (SplitBar). The table for a screen reader is hidden for the eyes
- * (visually-hidden.css).
+ * (visually-hidden.css), in a box that clips it.
  */
 
 @layer hf.components {

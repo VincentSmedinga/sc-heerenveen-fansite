@@ -77,24 +77,27 @@ export const MatchFigures = ({ away, className, home, rows, ...props }: MatchFig
         </div>
       ))}
     </div>
-    <table className="hf-visually-hidden">
-      <caption>Cijfers van de wedstrijd</caption>
-      <thead>
-        <tr>
-          <td />
-          <th scope="col">{home.name}</th>
-          <th scope="col">{away.name}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.label}>
-            <th scope="row">{row.label}</th>
-            <td>{written(row.home, row.unit)}</td>
-            <td>{written(row.away, row.unit)}</td>
+    {/* The box clips the table: a table inside a box of 1 pixel would still widen the page. */}
+    <div className="hf-visually-hidden">
+      <table>
+        <caption>Cijfers van de wedstrijd</caption>
+        <thead>
+          <tr>
+            <td />
+            <th scope="col">{home.name}</th>
+            <th scope="col">{away.name}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.label}>
+              <th scope="row">{row.label}</th>
+              <td>{written(row.home, row.unit)}</td>
+              <td>{written(row.away, row.unit)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   </div>
 )
