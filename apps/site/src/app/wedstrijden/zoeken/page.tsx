@@ -11,7 +11,7 @@ import { findScorerMatches, getSearchWorld } from '#src/match-search-data'
 import { onThisDayOf, questionsOf } from '#src/match-search-start'
 import { MatchSearchFilters, MatchSearchResults, MatchSearchStart } from '#src/MatchSearchViews'
 import { pageAreas } from '#src/page-areas'
-import { getReportAddresses } from '#src/report-data'
+import { getReportAddressesInTurn } from '#src/report-addresses-in-turn'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { withBranch } from '#src/title'
 
@@ -64,7 +64,7 @@ const loadSearch = cache(async (query: string) => {
       (
         await Promise.all(
           shownSeasons.map(async (season) =>
-            [...(await getReportAddresses(season))].map(([key, href]): [string, string] => {
+            [...(await getReportAddressesInTurn(season))].map(([key, href]): [string, string] => {
               const [competition = '', round = ''] = key.split('|')
 
               return [matchKey(season, competition, round), href]

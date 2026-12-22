@@ -870,6 +870,52 @@ export async function readSeasonLineUps(db: ReportDatabase, season: string): Pro
   return { matches: [...found.values()], names }
 }
 
+/**
+ * The reports of several matches as `readMatchReport` gives them, by id of the match, with a
+ * number of queries that doesn't grow with the number of matches. A match without a report is
+ * not in it. A page that reads many reports uses this, since the pool of the site lets only a
+ * limited number of queries wait (#2406).
+ */
+export async function readStoredReports(db: ReportDatabase, ids: readonly number[]) {
+  if (ids.length === 0) {
+    return new Map<number, StoredMatchReport>()
+  }
+
+  const wanted = [...ids]
+  const [reports, appearances, substitutions, cards, incidents, goals, shootout] = await Promise.all([
+    db.select().from(matchReports).where(inArray(matchReports.matchId, wanted)),
+    selectReportAppearances(db)
+      .where(inArray(matchAppearances.matchId, wanted))
+      .orderBy(desc(matchAppearances.ours), asc(matchAppearances.place), asc(matchAppearances.id)),
+    db.select().from(matchSubstitutions).where(inArray(matchSubstitutions.matchId, wanted)),
+    db.select().from(matchCards).where(inArray(matchCards.matchId, wanted)),
+    db.select().from(matchIncidents).where(inArray(matchIncidents.matchId, wanted)),
+    selectReportGoals(db).where(inArray(matchGoals.matchId, wanted)),
+    db.select().from(matchShootoutKicks).where(inArray(matchShootoutKicks.matchId, wanted)),
+  ])
+  const ofAppearances = byMatch(appearances)
+  const ofSubstitutions = byMatch(substitutions)
+  const ofCards = byMatch(cards)
+  const ofIncidents = byMatch(incidents)
+  const ofGoals = byMatch(goals)
+  const ofShootout = byMatch(shootout)
+
+  return new Map(
+    reports.map((report): [number, StoredMatchReport] => [
+      report.matchId,
+      {
+        appearances: ofAppearances.get(report.matchId) ?? [],
+        cards: (ofCards.get(report.matchId) ?? []).toSorted(onTheClock),
+        goals: (ofGoals.get(report.matchId) ?? []).toSorted(onTheClock),
+        incidents: (ofIncidents.get(report.matchId) ?? []).toSorted(onTheClock),
+        report,
+        shootout: (ofShootout.get(report.matchId) ?? []).toSorted(byRound),
+        substitutions: (ofSubstitutions.get(report.matchId) ?? []).toSorted(onTheClock),
+      },
+    ]),
+  )
+}
+
 /** The report in the shape the rules of `@fansite/shared/match-report` read. */
 export function reportForRules(stored: StoredMatchReport): ReportForRules {
   return {
@@ -918,6 +964,11 @@ export function reportForRules(stored: StoredMatchReport): ReportForRules {
       stoppageMinutes: substitution.stoppageMinutes,
     })),
   }
+}
+
+/** The rows of each match, in the order they came in. */
+function byMatch<T extends { matchId: number }>(rows: T[]) {
+  return Map.groupBy(rows, (row) => row.matchId)
 }
 
 /** The order of a shoot-out: the rounds, and in a round our kick before the opponent's. */
@@ -1087,41 +1138,6 @@ async function readOpponentPersons(db: ReportDatabase, reports: Iterable<StoredM
   }
 
   return names
-}
-
-/** The report, the players and the events of several matches, read with a few queries. */
-async function readStoredReports(db: ReportDatabase, ids: number[]) {
-  if (ids.length === 0) {
-    return new Map<number, StoredMatchReport>()
-  }
-
-  const [reports, appearances, substitutions, cards, incidents, goals, shootout] = await Promise.all([
-    db.select().from(matchReports).where(inArray(matchReports.matchId, ids)),
-    selectReportAppearances(db)
-      .where(inArray(matchAppearances.matchId, ids))
-      .orderBy(desc(matchAppearances.ours), asc(matchAppearances.place), asc(matchAppearances.id)),
-    db.select().from(matchSubstitutions).where(inArray(matchSubstitutions.matchId, ids)),
-    db.select().from(matchCards).where(inArray(matchCards.matchId, ids)),
-    db.select().from(matchIncidents).where(inArray(matchIncidents.matchId, ids)),
-    selectReportGoals(db).where(inArray(matchGoals.matchId, ids)),
-    db.select().from(matchShootoutKicks).where(inArray(matchShootoutKicks.matchId, ids)),
-  ])
-  const ofMatch = <T extends { matchId: number }>(rows: T[], id: number) => rows.filter((row) => row.matchId === id)
-
-  return new Map(
-    reports.map((report): [number, StoredMatchReport] => [
-      report.matchId,
-      {
-        appearances: ofMatch(appearances, report.matchId),
-        cards: ofMatch(cards, report.matchId).toSorted(onTheClock),
-        goals: ofMatch(goals, report.matchId).toSorted(onTheClock),
-        incidents: ofMatch(incidents, report.matchId).toSorted(onTheClock),
-        report,
-        shootout: ofMatch(shootout, report.matchId).toSorted(byRound),
-        substitutions: ofMatch(substitutions, report.matchId).toSorted(onTheClock),
-      },
-    ]),
-  )
 }
 
 async function reportedMatchesOf(db: ReportDatabase, where: ReturnType<typeof and>): Promise<ReportedMatch[]> {

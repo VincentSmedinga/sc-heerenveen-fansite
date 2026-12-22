@@ -17,6 +17,7 @@ import {
 import {
   mayHaveReport,
   readMatchReport,
+  readStoredReports,
   type ReportAppearance,
   type ReportGoal,
   selectReportGoals,
@@ -96,6 +97,9 @@ export type SaveReportOutcome =
 
 /** A player of the squad of the season, with what the report needs of him. */
 type SquadRow = ReportSquadPlayer & { personId: null | number; sourceName: string; wikipediaPage: null | string }
+
+/** A row of `players` as `readSquadRows` reads it, before the number of the day is chosen. */
+type StoredSquadRow = SquadRow & { previousShirtNumber: null | number; shirtNumberFrom: null | string }
 
 /**
  * Where the players of a stored report are in the form: the side and the number of the row
@@ -463,32 +467,44 @@ export function keepShootout(
 
 /**
  * The matches of a season with a report that is `klaar` but no longer right, such as after
- * Wikipedia changed the result: the list shows them as "Controleer".
+ * Wikipedia changed the result: the list shows them as "Controleer". The reports of all the
+ * rows are read together, so the number of queries doesn't grow with their number (#2406).
+ * Each is checked as the screen of its match reads it (`findReportScreen`).
  */
 export async function listReportsToCheck(
   db: Pick<Database, 'select'>,
   rows: readonly { id: number; reportStatus: null | string }[],
 ): Promise<Set<number>> {
-  const finished = rows.filter((row) => row.reportStatus === 'klaar')
+  const ids = rows.filter((row) => row.reportStatus === 'klaar').map((row) => row.id)
 
-  if (finished.length === 0) {
+  if (ids.length === 0) {
     return new Set()
   }
 
-  const found = await Promise.all(
-    finished.map(async (row) => {
-      const screen = await findReportScreen(db, row.id)
+  const [found, goals, stored] = await Promise.all([
+    db.select().from(matches).where(inArray(matches.id, ids)),
+    selectReportGoals(db).where(inArray(matchGoals.matchId, ids)).orderBy(asc(matchGoals.id)),
+    readStoredReports(db, ids),
+  ])
+  const now = new Date()
+  const readable = new Map(found.filter((match) => mayHaveReport(match, now)).map((match) => [match.id, match]))
+  const squads = await readSquadRows(db, [...new Set([...readable.values()].map((match) => match.season))])
+  const goalsOf = Map.groupBy(goals, (goal) => goal.matchId)
+
+  return new Set(
+    ids.filter((id) => {
+      const match = readable.get(id)
 
       // A report of a match that is no longer played can not be right.
-      if (screen === undefined) {
-        return row.id
+      if (match === undefined) {
+        return true
       }
 
-      return reportErrors(screen.match, screen.report, screen.goals, screen.squad) ? row.id : undefined
+      const squad = squadOn(squads.get(match.season) ?? [], match.matchDate)
+
+      return reportErrors(match, stored.get(id), goalsOf.get(id) ?? [], squad)
     }),
   )
-
-  return new Set(found.filter((id) => id !== undefined))
 }
 
 /**
@@ -539,32 +555,7 @@ export async function markGoalsEdited(
  * after it. The list is in the order of those numbers, players without one last.
  */
 export async function readSquad(db: Pick<Database, 'select'>, season: string, matchDate?: string): Promise<SquadRow[]> {
-  const rows = await db
-    .select({
-      id: players.id,
-      inSquad: players.inSquad,
-      name: shownPlayerName(),
-      personId: players.personId,
-      previousShirtNumber: players.previousShirtNumber,
-      searchTerm: shownSearchTerm(),
-      shirtNumber: players.shirtNumber,
-      shirtNumberFrom: players.shirtNumberFrom,
-      sourceName: players.sourceName,
-      wikipediaPage: players.wikipediaPage,
-    })
-    .from(players)
-    .where(eq(players.season, season))
-
-  return rows
-    .map(({ previousShirtNumber, shirtNumberFrom, ...row }) => ({
-      ...row,
-      shirtNumber: shirtNumberOn(matchDate, { previousShirtNumber, shirtNumber: row.shirtNumber, shirtNumberFrom }),
-    }))
-    .sort(
-      (a, b) =>
-        (a.shirtNumber ?? Number.POSITIVE_INFINITY) - (b.shirtNumber ?? Number.POSITIVE_INFINITY) ||
-        a.name.localeCompare(b.name, 'nl'),
-    )
+  return squadOn((await readSquadRows(db, [season])).get(season) ?? [], matchDate)
 }
 
 /**
@@ -1119,6 +1110,41 @@ function planSignature(plan: SourcedPlan, known: readonly (undefined | { id: num
   })
 }
 
+/** The rows of the squads of some seasons, by season, for `squadOn`. */
+async function readSquadRows(db: Pick<Database, 'select'>, seasons: string[]) {
+  if (seasons.length === 0) {
+    return new Map<string, StoredSquadRow[]>()
+  }
+
+  const rows = await db
+    .select({
+      id: players.id,
+      inSquad: players.inSquad,
+      name: shownPlayerName(),
+      personId: players.personId,
+      previousShirtNumber: players.previousShirtNumber,
+      searchTerm: shownSearchTerm(),
+      season: players.season,
+      shirtNumber: players.shirtNumber,
+      shirtNumberFrom: players.shirtNumberFrom,
+      sourceName: players.sourceName,
+      wikipediaPage: players.wikipediaPage,
+    })
+    .from(players)
+    .where(inArray(players.season, seasons))
+
+  const bySeason = new Map<string, StoredSquadRow[]>()
+
+  for (const { season, ...row } of rows) {
+    const own = bySeason.get(season) ?? []
+
+    own.push(row)
+    bySeason.set(season, own)
+  }
+
+  return bySeason
+}
+
 /** Whether a stored report has an error: it was `klaar`, and the rules no longer agree. */
 function reportErrors(
   match: Match,
@@ -1139,6 +1165,20 @@ function searchTermOf(name: string) {
   const words = name.split(/\s+/u).filter((word) => word !== '')
 
   return words.length < 2 ? words.join(' ') : words.slice(1).join(' ')
+}
+
+/** A squad with the numbers of a day, in the order of those numbers (see `readSquad`). */
+function squadOn(rows: readonly StoredSquadRow[], matchDate?: string): SquadRow[] {
+  return rows
+    .map(({ previousShirtNumber, shirtNumberFrom, ...row }) => ({
+      ...row,
+      shirtNumber: shirtNumberOn(matchDate, { previousShirtNumber, shirtNumber: row.shirtNumber, shirtNumberFrom }),
+    }))
+    .sort(
+      (a, b) =>
+        (a.shirtNumber ?? Number.POSITIVE_INFINITY) - (b.shirtNumber ?? Number.POSITIVE_INFINITY) ||
+        a.name.localeCompare(b.name, 'nl'),
+    )
 }
 
 /** Whether two names are one name, whatever the capitals. */
