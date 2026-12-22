@@ -120,13 +120,30 @@ describe('the link to the preview in a window of its own', () => {
     expect(fireEvent.click(link)).toBe(false)
     expect(open).toHaveBeenCalledWith(
       '/beheer/wedstrijden/7/verslag/voorbeeld',
-      'fansite-voorbeeld-7',
+      'fansite-voorbeeld',
       expect.stringContaining('popup'),
     )
     expect(own.focus).toHaveBeenCalled()
     expect(fireEvent.click(link)).toBe(true)
     expect(fireEvent.click(link, { metaKey: true })).toBe(true)
     expect(open).toHaveBeenCalledTimes(2)
+    open.mockRestore()
+  })
+
+  it('gives every match the same window, so a click for another match loads it there', () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue({ focus: vi.fn() } as unknown as Window)
+    const view = render(form())
+
+    fireEvent.click(view.getByRole('link', { name: 'Voorbeeld in nieuw venster' }))
+    view.unmount()
+
+    const other = render(form({ matchId: 8 }))
+
+    fireEvent.click(other.getByRole('link', { name: 'Voorbeeld in nieuw venster' }))
+    expect(open.mock.calls.map(([href, name]) => [href, name])).toEqual([
+      ['/beheer/wedstrijden/7/verslag/voorbeeld', 'fansite-voorbeeld'],
+      ['/beheer/wedstrijden/8/verslag/voorbeeld', 'fansite-voorbeeld'],
+    ])
     open.mockRestore()
   })
 

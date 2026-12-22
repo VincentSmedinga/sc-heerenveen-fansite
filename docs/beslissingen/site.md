@@ -12562,6 +12562,9 @@
   - **De kop en de menu's:** het venster houdt de kop, het menu en de voet van de site en de balk van Beheer, net als de andere voorbeeldpagina's in Beheer.
     Het formulier en de regel met Opslaan staan er niet in.
 - **Later:** zie _De link naar het voorbeeld in een eigen venster is kort en heeft een pictogram_ (20 december 2026, #2236).
+- **Later:** de naam van het venster is voor alle wedstrijden gelijk, `fansite-voorbeeld` (22 december 2026, #2358).
+  Een klik voor een andere wedstrijd laadt zijn pagina in het venster dat al open is.
+  Het kanaal blijft per wedstrijd.
 
 ## De velden in het verslagformulier hebben korte namen
 
