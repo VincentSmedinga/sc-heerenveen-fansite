@@ -1687,7 +1687,7 @@ export type ClubNamePeriod = typeof clubNamePeriods.$inferSelect
 export type NewClubNamePeriod = typeof clubNamePeriods.$inferInsert
 
 /** Where a stored score at half-time comes from (see `matches.half_time_source`). */
-export const halfTimeSources = ['redactie', 'oude-fansite'] as const
+export const halfTimeSources = ['redactie', 'oude-fansite', 'doelpunten'] as const
 
 export type HalfTimeSource = (typeof halfTimeSources)[number]
 
@@ -1773,7 +1773,8 @@ export const matches = mysqlTable(
     // The score at half-time of the regular playing time (#1445), empty while it isn't known.
     halfTimeFor: int('half_time_for', { unsigned: true }),
     halfTimeAgainst: int('half_time_against', { unsigned: true }),
-    // Who gave it: the editors win over the goals of a report, and those over the old fansite.
+    // Who gave it: the editors, the old fansite, or the goals (`doelpunten`, worked out by
+    // `updateHalfTimeFromGoals`, which refreshes only its own values).
     halfTimeSource: mysqlEnum('half_time_source', halfTimeSources),
     matchDate: date('match_date', { mode: 'string' }).notNull(),
     kickoffAt: datetime('kickoff_at'),

@@ -1,6 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
+import { readMatchReport } from '@fansite/db/match-reports'
 import {
   adminUsers,
   auditLog,
@@ -30,6 +31,7 @@ import {
 import { report as baseReport, formDataOf, goal, squadOf, substitution } from '#src/beheer/report-fixtures'
 import { sessionCookieName } from '#src/beheer/require-role'
 import { startSession } from '#src/beheer/sessions'
+import { shownHalfTime } from '#src/half-time'
 
 import { submitFinish, submitRemoveReport, submitReport } from './actions'
 
@@ -117,6 +119,24 @@ beforeEach(async () => {
 const initial: ReportFormState = { errors: {}, values: baseReport([]), version: 0, warnings: {} }
 const report = (overrides: Parameters<typeof baseReport>[1] = {}) => baseReport(squad, overrides)
 
+/**
+ * The form shows the score at half-time the match page shows (#2360), so values without one get
+ * the score that is shown, as the editor leaves it.
+ */
+async function asShown(id: unknown, values: ReportValues): Promise<ReportValues> {
+  const [match] = await database.db
+    .select()
+    .from(matches)
+    .where(eq(matches.id, id as number))
+  const shown =
+    match === undefined ? null : shownHalfTime({ match, stored: await readMatchReport(database.db, match.id) })
+  const empty = values.ruststand.wij === '' && values.ruststand.zij === ''
+
+  return shown === null || !empty
+    ? values
+    : { ...values, ruststand: { wij: String(shown.score.for), zij: String(shown.score.against) } }
+}
+
 /** What an action returned, or where it redirected to. */
 async function resultOf<T>(action: () => Promise<T>): Promise<T | { redirect: string }> {
   try {
@@ -129,9 +149,8 @@ async function resultOf<T>(action: () => Promise<T>): Promise<T | { redirect: st
     throw error
   }
 }
-
-const submit = (id: unknown, values: ReportValues, knop = 'opslaan') =>
-  resultOf(() => submitReport(id as number, undefined, initial, formDataOf(values, knop)))
+const submit = async (id: unknown, values: ReportValues, knop = 'opslaan') =>
+  resultOf(async () => submitReport(id as number, undefined, initial, formDataOf(await asShown(id, values), knop)))
 const reports = () => database.db.select().from(matchReports)
 const reportAddress = (done: string) => `/beheer/wedstrijden/${matchId}/verslag?gedaan=${done}`
 

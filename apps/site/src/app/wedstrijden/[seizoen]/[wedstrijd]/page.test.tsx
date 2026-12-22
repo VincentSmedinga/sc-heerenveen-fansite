@@ -196,6 +196,29 @@ describe('the page of a match', () => {
       expect(factsOf(await render())).toContain('Ruststand 1–1')
     })
 
+    it('does not shift a stored score from the goals to a side, and shows it when the report cannot give one (#2360)', async () => {
+      const reported = reportedMatch()
+
+      reported.match.halfTimeAgainst = 0
+      reported.match.halfTimeFor = 1
+      reported.match.halfTimeSource = 'doelpunten'
+      reported.stored.report.status = 'bezig'
+      vi.mocked(getPublicReport).mockResolvedValue(reported)
+
+      expect(factsOf(await render())).toContain('Ruststand 1–0')
+    })
+
+    it('follows the goals of a complete report, not a stored score from the goals that is out of date (#2360)', async () => {
+      const reported = reportedMatch()
+
+      reported.match.halfTimeAgainst = 0
+      reported.match.halfTimeFor = 0
+      reported.match.halfTimeSource = 'doelpunten'
+      vi.mocked(getPublicReport).mockResolvedValue(reported)
+
+      expect(factsOf(await render())).toContain('Ruststand 1–1')
+    })
+
     it('shows the score of the old fansite when the report cannot give one', async () => {
       const reported = reportedMatch()
 

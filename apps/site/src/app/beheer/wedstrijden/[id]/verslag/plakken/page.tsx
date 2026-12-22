@@ -13,6 +13,7 @@ import { describeStored } from '#src/beheer/report-paste'
 import { requireRole } from '#src/beheer/require-role'
 import { scoreSides } from '#src/beheer/up-next'
 import { getDatabase } from '#src/database'
+import { shownHalfTime } from '#src/half-time'
 import { describeShowDelay } from '#src/matches'
 
 import { submitPaste } from './actions'
@@ -40,6 +41,7 @@ export default async function PasteReportPage({ params }: Props) {
   }
 
   const { match, report, squad } = screen
+  const shownSource = shownHalfTime({ match, stored: report })?.source
   const clubs = match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`
 
   return (
@@ -47,6 +49,7 @@ export default async function PasteReportPage({ params }: Props) {
       action={submitPaste.bind(null, match.id, reportBasis(report))}
       cancelHref={reportPath(match.id)}
       choices={{
+        halfTimeSource: shownSource === 'redactie' ? undefined : shownSource,
         home: match.home,
         matchHref: matchPath(match.id),
         opponent: match.opponent,

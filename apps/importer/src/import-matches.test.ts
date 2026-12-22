@@ -3043,8 +3043,13 @@ describe('the import command', () => {
       expect.stringMatching(/^Matches 2026\/27: 10 players added from a goal: Luca Oyen, /u),
       // The ten players get the address of their page (#1079).
       'Player addresses: 10 new',
+      // The last step: the score at half-time follows from the goals (#2360).
+      'Scores at half-time from the goals: 10 filled, 0 refreshed, 0 emptied.',
     ])
     expect(await database.db.select().from(items)).toHaveLength(1)
+    expect(
+      (await database.db.select().from(matches)).filter((match) => match.halfTimeSource === 'doelpunten'),
+    ).toHaveLength(10)
   })
 
   it('still reads the feeds when the matches fail, and does not fail the run for it', async () => {

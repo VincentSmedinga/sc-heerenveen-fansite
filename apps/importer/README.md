@@ -1540,13 +1540,21 @@ De importer laat een wedstrijd zonder stadion als hij het niet zeker weet:
 - **Een wedstrijd waarvan de redactie de gegevens invoerde:** een leeg stadion kan dan haar keuze zijn.
 
 Een wedstrijd die een stadion heeft, verandert niet.
-De gewone import doet het als laatste stap, zodat een nieuwe wedstrijd zonder stadion er vanzelf een krijgt.
+De gewone import doet het na de andere stappen, zodat een nieuwe wedstrijd zonder stadion er vanzelf een krijgt; alleen de ruststanden uit de doelpunten komen daarna.
 Het logboek van de gewone import heeft er alleen regels voor als hij een wedstrijd vulde; de opdracht noemt ook wat hij oversloeg.
 De regels zijn: `Stadiums of matches: N filled from the home grounds, M left without.`, en per reden een regel `Stadiums of matches: N left, <reason>.`.
 
 **Eenmalig na de uitrol op acceptatie:** `pnpm run import:fill-stadiums` (op de host `import.mjs --fill-stadiums`) vult de wedstrijden van 1990/91 tot en met 2006/07, onder de lock van de import, en zegt hoeveel het vulde en hoeveel het oversloeg, met de reden.
 Draai het pas als de thuisvelden van de clubs er zijn (`import:stadiums`, #1298).
 Het is veilig om twee keer te draaien: een tweede keer vindt niets meer en schrijft `Stadiums of matches: nothing to fill.`, of alleen de wedstrijden die het oversloeg.
+
+### De ruststand uit de doelpunten
+
+De gewone import werkt als allerlaatste stap de ruststanden bij (`src/update-half-times.ts`, de stap `updateHalfTimeFromGoals` in `@fansite/db/half-time-from-goals`).
+Een gespeelde wedstrijd zonder bewaarde ruststand krijgt er een met de bron `doelpunten`, als elk doelpunt een minuut heeft, de doelpunten bij de uitslag passen en geen doelpunt in minuut 46 of 47 zonder blessuretijd staat.
+Een ruststand met die bron wordt ververst, of leeg gemaakt als de doelpunten niet meer voldoen; een ruststand van de redactie of van het archief van de Fansite verandert nooit.
+De regel is `Scores at half-time from the goals: N filled, M refreshed, K emptied.`, en de import schrijft haar alleen als er iets veranderde.
+Een fout is een waarschuwing, geen mislukte import.
 
 ### Spelers van tegenstanders zoeken op Wikipedia
 
