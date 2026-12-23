@@ -11,6 +11,7 @@ import {
   matchGoals,
   type NewMatch,
   players,
+  predictions,
   wikipediaPages,
 } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
@@ -1395,6 +1396,23 @@ describe('the match', () => {
       expect(headings(html)).toContain('h2 Wikipedia wacht: het weghalen van de wedstrijd')
       expect(html).toContain('Wikipedia: de wedstrijd staat niet meer op de pagina.')
       expect(html).toContain('De wedstrijd staat niet meer op de pagina.')
+    })
+
+    it('says that a match with a prediction stays until an editor decides, and what hangs on it', async () => {
+      const { id } = await withHeldChange(
+        { changed: 'removed', newValue: null, proposal: null, reason: 'the match is no longer on the page' },
+        season,
+      )
+
+      await database.db
+        .insert(predictions)
+        .values({ fullTimeAway: 0, fullTimeHome: 1, halftimeAway: 0, halftimeHome: 0, matchId: id })
+
+      const html = await form(id)
+
+      expect(html).toContain('De wedstrijd blijft staan tot een redacteur beslist.')
+      expect(html).toContain('Eraan hangen: 1 voorspelling.')
+      expect(html).not.toContain('Zonder besluit neemt de import dit over')
     })
 
     it('has two buttons that name the match and what changes, and one reason with a hint', async () => {

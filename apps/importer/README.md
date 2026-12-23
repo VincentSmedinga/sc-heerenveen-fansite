@@ -1936,6 +1936,18 @@ Daarna gebeurt een van deze dingen:
   Een wijziging die iemand afwees, komt niet terug zolang de pagina dezelfde waarde toont.
 
 Elke stap staat met de tijd in `decided_at`.
+
+Een wedstrijd met inbreng van fans haalt de import nooit zelf weg, ook niet bij de eerste lezing en niet na zeven dagen (#2431).
+Inbreng van fans is een voorspelling, een keuze in Fjouwer, een cijfer (ook uit het archief van de Fansite), een geteld antwoord van voorspellingen uit dat archief of een verhaal.
+Een verstuurde herinnering telt niet.
+De wijziging wacht tot een mens besluit, en `mailConflicts` mailt de redacteuren er één keer over.
+Na zeven dagen telt ze niet meer mee voor _Veel wijzigingen tegelijk_.
+Een wedstrijd met citaten, een verslag of inbreng van fans weghalen vraagt een bevestiging in het beheer (`packages/db/src/match-contents.ts`), en `import:changes accept` weigert het.
+Het logboek noemt wat met de wedstrijd wegging.
+
+Noemt de pagina een ronde anders, dan past de import eerst de ronde aan.
+Dat doet hij als een verdwenen wedstrijd en een nieuwe op dezelfde dag, tegen dezelfde club en in dezelfde competitie zijn, en geen van beide nog bij een andere past.
+De rij en alles wat eraan hangt blijven, een wijziging die wachtte vervalt (`replaced`) en wat al besloten was verhuist mee.
 Een verbetering die de import meteen overnam, staat er ook, met `status` `accepted` en `resolution` `applied`: zo ziet hij een wedstrijd die heen en weer wisselt.
 
 De wijzigingen die wachten, staan in `pnpm run import:status` (op de host `import.mjs --status`) en komen met de opdracht:
@@ -2059,6 +2071,7 @@ Voor de import is zo'n wedstrijd eigen invoer, ook voor `pnpm run import:season`
 - Een wijziging die voor de wedstrijd wachtte in `match_changes`, vervalt bij een invoer.
 - De import schrijft `matches.forum_thread` en `match_quotes` nooit (#2187).
   Een wedstrijd met een link naar de draad of met een citaat blijft staan als hij van de pagina verdwijnt (`readQuoted` in `src/edited-matches.ts`), omdat de citaten met de wedstrijd zouden verdwijnen.
+  Heeft hij ook inbreng van fans, dan wacht het weghalen wel op een mens (zie _Hoe betrouwbaar een wijziging is_).
 - De import haalt een wedstrijd met een verhaal van een fan niet weg, net als een wedstrijd met een citaat (#2230).
 - De doelpunten van een wedstrijd met een verslag (een rij in `match_reports`, bezig of klaar) zijn van het verslag, met of zonder markering (#1077).
   Een verslag koppelt elk doelpunt aan de opstelling en aan een assist, en Wikipedia heeft die niet.

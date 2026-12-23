@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { partLabels } from '@fansite/db/match-conflicts'
+import { describeContents, needsConfirmation } from '@fansite/db/match-contents'
 import { describeEntryGoals, describeEntryKickoff, markedParts } from '@fansite/db/match-edits'
 import { mayHaveReport } from '@fansite/db/match-reports'
 import { readOpponentNames } from '@fansite/db/opponent-names'
@@ -176,8 +177,10 @@ export default async function MatchPage({ params, searchParams }: Props) {
     notFound()
   }
 
-  const { differences, edit, goals, hasReport, held, match, pages, referees, squad, stadiumBesideText, stadiums } =
-    found
+  const { contents, differences, edit, goals, hasReport, held, match, pages, referees, squad } = found
+  const { stadiumBesideText, stadiums } = found
+  // The import never takes such a match away by itself (#2431).
+  const kept = contents !== undefined && needsConfirmation(contents) ? describeContents(contents) : undefined
   const waiting = differences.length + held.length > 0
   // The card with the opponent's players stands with the fields, the goals included (#2392).
   const opponents =
@@ -416,13 +419,20 @@ export default async function MatchPage({ params, searchParams }: Props) {
                         ))}
                       </List>
                     )}
+                    {summary.removal && kept !== undefined ? (
+                      <Text>
+                        <Strong>De wedstrijd blijft staan tot een redacteur beslist.</Strong> Eraan hangen: {kept}.
+                      </Text>
+                    ) : null}
                     <Text appearance="meta">
                       Wikipedia zegt dit sinds {formatVersionTime(change.firstSeenAt)}. De import zag het{' '}
                       {change.timesSeen === 1 ? 'één keer' : `${change.timesSeen} keer`}, voor het laatst op{' '}
                       {formatVersionTime(change.lastSeenAt)}.{' '}
-                      {outcome.kind === 'taken-over'
-                        ? `Zonder besluit neemt de import dit over op ${formatVersionTime(outcome.at)}, als Wikipedia dan nog hetzelfde zegt.`
-                        : 'Het seizoen is voorbij of bijna voorbij, dus de import neemt dit niet vanzelf over. Zonder besluit blijft de huidige waarde staan.'}
+                      {summary.removal && (kept !== undefined || edit !== undefined)
+                        ? 'De import neemt dit niet vanzelf over.'
+                        : outcome.kind === 'taken-over'
+                          ? `Zonder besluit neemt de import dit over op ${formatVersionTime(outcome.at)}, als Wikipedia dan nog hetzelfde zegt.`
+                          : 'Het seizoen is voorbij of bijna voorbij, dus de import neemt dit niet vanzelf over. Zonder besluit blijft de huidige waarde staan.'}
                     </Text>
                     {page === undefined ? null : (
                       <Text>

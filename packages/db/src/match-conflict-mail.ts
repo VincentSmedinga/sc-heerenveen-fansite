@@ -5,20 +5,22 @@ import { and, asc, eq, inArray, isNotNull, isNull, notInArray, or } from 'drizzl
 
 // The mails to the editors about a difference between Wikipedia and an entry of the editors
 // (issue 577): one when the importer sees the difference, and one when it takes Wikipedia over
-// after seven days. The importer calls this after a run, outside the transaction that stores
-// the matches, so a mail that does not go out never undoes a match.
+// after seven days. And one when a match with input of fans is gone from Wikipedia
+// (issue 2431). The importer calls this after a run, outside the transaction that stores the
+// matches, so a mail that does not go out never undoes a match.
 import type { AlertOptions } from './alerts.ts'
 import type { Database } from './client.ts'
 import type { Match, MatchChange } from './schema.ts'
 
 import { describeProblem, environmentNames, formatDateTime } from './alerts.ts'
 import { partLabels, quietReasons, takenOverAt } from './match-conflicts.ts'
+import { hasFanInput, readMatchContents } from './match-contents.ts'
 import { adminUsers, editorRoles, matchChanges, matches, matchReports } from './schema.ts'
 
 /** How a run mails about the differences. A test gives its own mailer: nothing real is sent. */
 export type ConflictMailOptions = Pick<AlertOptions, 'clock' | 'env' | 'send' | 'write'>
 
-type Kind = 'difference' | 'taken-over'
+type Kind = 'difference' | 'missing' | 'taken-over'
 
 type Waiting = { change: MatchChange; hasReport: boolean; kind: Kind; match: Match }
 
@@ -86,7 +88,7 @@ export async function mailConflicts(db: Pick<Database, 'select' | 'update'>, opt
       if (sent > 0) {
         await db
           .update(matchChanges)
-          .set(kind === 'difference' ? { mailedAt: now } : { takenOverMailedAt: now })
+          .set(kind === 'taken-over' ? { takenOverMailedAt: now } : { mailedAt: now })
           .where(eq(matchChanges.id, change.id))
       }
     }
@@ -111,6 +113,18 @@ function compose(
   const footer = ['', `Omgeving: ${context.environment} (${context.address}).`, '']
   const takenOver = takenOverAt(change, now)
 
+  if (kind === 'missing') {
+    return {
+      subject: `[${context.environment}] Wikipedia noemt een wedstrijd niet meer: ${title}`,
+      text: [
+        `${title} staat niet meer op de pagina van Wikipedia. Er hangt inbreng van fans aan, dus de import haalt de wedstrijd niet weg.`,
+        '',
+        'De wedstrijd blijft staan tot iemand beslist.',
+        `Beslis op de pagina van de wedstrijd: ${link}`,
+        ...footer,
+      ].join('\n'),
+    }
+  }
   if (kind === 'taken-over') {
     return {
       subject: `[${context.environment}] De import nam Wikipedia over: ${title}`,
@@ -170,10 +184,39 @@ async function unmailed(db: Pick<Database, 'select'>): Promise<Waiting[]> {
     )
     .orderBy(asc(matchChanges.id))
 
-  return rows.map(({ change, match, reportOf }) => ({
+  const differences = rows.map(({ change, match, reportOf }): Waiting => ({
     change,
     hasReport: reportOf !== null,
     kind: change.status === 'pending' ? 'difference' : 'taken-over',
     match,
   }))
+
+  return [...differences, ...(await unmailedRemovals(db))]
+}
+
+/** The matches with fans' input that left Wikipedia and were not mailed yet, oldest first. */
+async function unmailedRemovals(db: Pick<Database, 'select'>): Promise<Waiting[]> {
+  const rows = await db
+    .select({ change: matchChanges, match: matches })
+    .from(matchChanges)
+    .innerJoin(matches, eq(matchChanges.matchId, matches.id))
+    .where(
+      and(
+        isNull(matchChanges.part),
+        isNull(matchChanges.newValue),
+        eq(matchChanges.status, 'pending'),
+        isNull(matchChanges.mailedAt),
+      ),
+    )
+    .orderBy(asc(matchChanges.id))
+  const contents = await readMatchContents(
+    db,
+    rows.map((row) => row.match.id),
+  )
+
+  return rows.flatMap(({ change, match }): Waiting[] => {
+    const found = contents.get(match.id)
+
+    return found !== undefined && hasFanInput(found) ? [{ change, hasReport: false, kind: 'missing', match }] : []
+  })
 }

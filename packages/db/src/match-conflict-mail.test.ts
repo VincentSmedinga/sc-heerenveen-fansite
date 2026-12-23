@@ -10,7 +10,7 @@ import type { TestDatabase } from './test-database.ts'
 import { withClubs } from './clubs.ts'
 import { mailConflicts } from './match-conflict-mail.ts'
 import { oldSiteGoalsReason } from './match-conflicts.ts'
-import { matchChanges, matches } from './schema.ts'
+import { matchChanges, matches, predictions } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
 
 const settings = {
@@ -246,4 +246,29 @@ it('uses the match of the change', async () => {
   await run()
 
   expect(mails[0]?.subject).toContain('sc Heerenveen - Ajax')
+})
+
+describe('the mail about a match with input of fans that is gone from Wikipedia (#2431)', () => {
+  const gone = { changed: 'removed', newValue: null, part: null, reason: 'the match is no longer on the page' }
+
+  it('goes out once, with the link to the match in the admin', async () => {
+    await database.db
+      .insert(predictions)
+      .values({ fullTimeAway: 0, fullTimeHome: 1, halftimeAway: 0, halftimeHome: 0, matchId })
+    await waits(gone)
+    await run()
+    await run()
+
+    expect(mails.map((mail) => mail.to)).toEqual(['beheer1@example.org', 'beheer2@example.org'])
+    expect(mails[0]?.subject).toContain('Wikipedia noemt een wedstrijd niet meer')
+    expect(mails[0]?.text).toContain(`/beheer/wedstrijden/${matchId}`)
+    expect(mails[0]?.text).toContain('blijft staan tot iemand beslist')
+  })
+
+  it('does not go out for a match without input of fans', async () => {
+    await waits(gone)
+    await run()
+
+    expect(mails).toEqual([])
+  })
 })

@@ -194,6 +194,8 @@ Schrijf bij "Reden" waarom je beslist, en kies:
 
 - **Neem Wikipedia over:** de wedstrijd en de doelpunten worden wat Wikipedia nu zegt.
   Staat de wedstrijd niet meer op de pagina, dan gaat hij van de site.
+  Hangt er inbreng van fans, een citaat of een verslag aan, dan noemt het scherm eerst wat verloren gaat.
+  Pas met "Haal de wedstrijd weg" gaat de wedstrijd weg.
 - **Wijs af:** de wedstrijd blijft zoals hij is.
   De import meldt de wijziging niet nog eens, zolang Wikipedia dezelfde waarde toont.
 
@@ -204,7 +206,16 @@ Daar blijft de huidige waarde staan tot iemand beslist.
 Dat geldt ook voor het seizoen dat net voorbij is, dat de import in juli en augustus nog één keer per week leest.
 Alleen de eigenaar of een redacteur ziet deze schermen en kan beslissen.
 
+Een wedstrijd met inbreng van fans haalt de import nooit zelf weg, ook niet na zeven dagen.
+Inbreng van fans is een voorspelling, een keuze in Fjouwer, een cijfer, een geteld antwoord uit het archief van de Fansite of een verhaal.
+De eigenaar en de redacteuren krijgen er één mail over, als zij de mail over afwijkingen van Wikipedia aan hebben.
+Een wedstrijd met een citaat, een link naar de draad, een verslag of eigen invoer haalt de import ook niet zelf weg.
+
+Noemt Wikipedia alleen de ronde anders, dan past de import de ronde aan.
+Dat doet hij als precies één nieuwe en precies één verdwenen wedstrijd op dezelfde dag tegen dezelfde club in dezelfde competitie zijn.
+
 Wie op de server werkt, kan hetzelfde met `pnpm run import:changes`: `accept` neemt Wikipedia over, `reject` laat de wedstrijd staan.
+Een wedstrijd met inbreng van fans, een citaat of een verslag haalt de opdracht niet weg: dat doe je in het beheer.
 
 ## Het verslag invullen
 

@@ -13,6 +13,7 @@ import {
   matchReports,
   type NewMatch,
   players,
+  predictions,
   stadiums,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
@@ -797,6 +798,27 @@ describe('submitHeldChange', () => {
     })
     expect(await database.db.select().from(matches)).toEqual([])
     expect(await log()).toMatchObject([{ action: 'match.take-over', itemId: matchId }])
+  })
+
+  it('asks to confirm what is lost before a match with a prediction goes, and then removes it', async () => {
+    const id = await held(null)
+
+    await database.db
+      .insert(predictions)
+      .values({ fullTimeAway: 0, fullTimeHome: 1, halftimeAway: 0, halftimeHome: 0, matchId })
+
+    const asked = await decide(id, { besluit: 'overnemen', reden: 'Het is weg' })
+
+    expect(asked).toMatchObject({ confirm: { lost: '1 voorspelling' }, reason: 'Het is weg' })
+    expect(await database.db.select().from(matches)).toHaveLength(1)
+
+    const { token } = (asked as { confirm: { token: string } }).confirm
+
+    expect(await decide(id, { besluit: 'overnemen', bevestigd: token })).toEqual({
+      redirect: '/beheer/wedstrijden?gedaan=verwijderd',
+    })
+    expect(await database.db.select().from(matches)).toEqual([])
+    expect((await log()).at(-1)?.detail).toContain('1 voorspelling')
   })
 
   it('decides without a reason, and writes none in the log', async () => {
