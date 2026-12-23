@@ -101,7 +101,7 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
       '2 verloop-op-de-ranglijst',
       '2 hoe-de-wedstrijden-verlopen',
       '2 reeksen',
-      '2 more-of-season-heading',
+      '2 meer-van-het-seizoen',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Seizoen</h1>')
     expect(html).not.toContain('hf-card-group')

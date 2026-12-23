@@ -1,13 +1,23 @@
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
-import { parseCompetition } from '#src/competition'
+import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, homeAwayOf } from '#src/matches'
+import { scoreCountsCard } from '#src/matchShortcuts'
 import { ExtremesCard, HomeAwayCard, ScoreCountsCard, SourceCredit } from '#src/MatchViews'
+import {
+  cardNodes,
+  contentPage,
+  contentShortcuts,
+  pageCard,
+  pageCards,
+  type PageContent,
+  withoutCards,
+} from '#src/page-cards'
 import { pointsOfSeason } from '#src/points'
 import { loadSeasonPage, resultsPath, type SearchParams } from '#src/season-page'
 import { seasonAddress } from '#src/seasons'
@@ -43,25 +53,32 @@ export const resultsMetadata = (season: string): Promise<Metadata> =>
  * the page "niet gevonden".
  */
 export async function ResultsPage({ searchParams, season }: { searchParams: Promise<SearchParams>; season: string }) {
-  const { competitie } = await searchParams
-  const chosen = parseCompetition(competitie)
+  return contentPage(await readResultsPage(season, parseCompetition((await searchParams)[competitionParam])))
+}
+
+/** The bar of Resultaten of a season (see `cardShortcuts`). */
+export const resultsShortcuts = (season: string, searchParams: Promise<SearchParams>) =>
+  contentShortcuts(async () => readResultsPage(season, parseCompetition((await searchParams)[competitionParam])))
+
+/** The cards and the page of `ResultsPage`, read once per request. */
+const readResultsPage = cache(async (season: string, chosen: CompetitionChoice | undefined): Promise<PageContent> => {
   const loaded = await loadSeasonPage(season, resultsPath)
 
   if (chosen === undefined || loaded.kind === 'unknown') {
-    notFound()
+    return undefined
   }
 
   const now = new Date()
   const address = seasonAddress(resultsPath, season, seasonOf(now))
 
   if (loaded.kind === 'error') {
-    return <ServerError retryHref={address} />
+    return withoutCards(<ServerError retryHref={address} />)
   }
 
   const { data, seasons } = loaded
 
   if (homeAwayOf(data.matches, 'all').total.played === 0) {
-    return (
+    return withoutCards(
       <ThemePage
         choices={
           <ThemeChoices
@@ -76,7 +93,7 @@ export async function ResultsPage({ searchParams, season }: { searchParams: Prom
           <NoMatchesYet competition={chosen} path={resultsPath} season={season} seasons={seasons} theme="Resultaten" />
         }
         theme="Resultaten"
-      />
+      />,
     )
   }
 
@@ -86,8 +103,35 @@ export async function ResultsPage({ searchParams, season }: { searchParams: Prom
   const [searchable, allMatches] = await Promise.all([readSearchableMatches(resultsPath), readAllMatches(resultsPath)])
   const search = matchLinksOf(searchable, { competition, season })
   const points = pointsOfSeason(season)
-
-  return (
+  const main = pageCards(
+    pageCard(
+      scoreCountsCard.id,
+      scoreCountsCard.name,
+      ScoreCountsCard({
+        beside: true,
+        competition,
+        matches: data.matches,
+        search,
+        season: imageSeason,
+        surface: 'default',
+      }),
+    ),
+    pageCard(
+      'per-dag-en-tijd',
+      'Per dag en tijd',
+      WeekdaysCard({ competition, matches: data.matches, points, season: imageSeason, surface: 'default' }),
+    ),
+  )
+  const side = pageCards(
+    pageCard(
+      'thuis-en-uit',
+      'Thuis en uit',
+      HomeAwayCard({ competition, matches: data.matches, points, search, season: imageSeason, surface: 'soft' }),
+    ),
+    pageCard('records', 'Records', ExtremesCard({ competition, matches: data.matches, now, season: imageSeason })),
+    pageCard('tegen-wie', 'Tegen wie?', OpponentsLinkCard({ competition })),
+  )
+  const page = (
     <ThemePage
       choices={
         <ThemeChoices
@@ -113,46 +157,11 @@ export async function ResultsPage({ searchParams, season }: { searchParams: Prom
         path: resultsPath,
         since: seasons.at(-1) ?? season,
       })}
-      main={{
-        cards: (
-          <>
-            <ScoreCountsCard
-              beside
-              competition={competition}
-              matches={data.matches}
-              search={search}
-              season={imageSeason}
-              surface="default"
-            />
-            <WeekdaysCard
-              competition={competition}
-              matches={data.matches}
-              points={points}
-              season={imageSeason}
-              surface="default"
-            />
-          </>
-        ),
-        label: 'De uitslagen en de dagen en tijden',
-      }}
-      side={{
-        cards: (
-          <>
-            <HomeAwayCard
-              competition={competition}
-              matches={data.matches}
-              points={points}
-              search={search}
-              season={imageSeason}
-              surface="soft"
-            />
-            <ExtremesCard competition={competition} matches={data.matches} now={now} season={imageSeason} />
-            <OpponentsLinkCard competition={competition} />
-          </>
-        ),
-        label: 'Thuis en uit, de records en de tegenstanders',
-      }}
+      main={{ cards: cardNodes(main), label: 'De uitslagen en de dagen en tijden' }}
+      side={{ cards: cardNodes(side), label: 'Thuis en uit, de records en de tegenstanders' }}
       theme="Resultaten"
     />
   )
-}
+
+  return { cards: [...main, ...side], page }
+})

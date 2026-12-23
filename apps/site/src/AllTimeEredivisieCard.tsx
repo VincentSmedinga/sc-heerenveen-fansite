@@ -35,8 +35,8 @@ export function AllTimeEredivisieCard({ clubs, last }: { clubs: readonly AllTime
   const rows = standingsAround(clubs)
 
   return (
-    <Card aria-labelledby="all-time-eredivisie-heading">
-      <Heading id="all-time-eredivisie-heading" level={2}>
+    <Card aria-labelledby="eredivisie-sinds-1990-91">
+      <Heading id="eredivisie-sinds-1990-91" level={2}>
         {allTimeHeading}
       </Heading>
       <Text>{`Onze eindstanden opgeteld, tot en met ${last}.`}</Text>

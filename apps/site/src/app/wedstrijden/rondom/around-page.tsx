@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
 import { awayStadiumsOf } from '#src/away-stadiums'
-import { competitionQuery, parseCompetition } from '#src/competition'
+import { type CompetitionChoice, competitionParam, competitionQuery, parseCompetition } from '#src/competition'
 import { reasonOf } from '#src/errors'
 import { europeanRefereesOf } from '#src/european-referees'
 import { EuropeanRefereesCard } from '#src/EuropeanRefereesCard'
@@ -13,7 +13,17 @@ import { FormationsCard } from '#src/FormationsCard'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { attendanceOf, choiceFor, getSeasonFormations, homeAwayOf } from '#src/matches'
+import { europeanRefereesCard, refereesCard, stadiumsCard } from '#src/matchShortcuts'
 import { AttendanceCard, SourceCredit } from '#src/MatchViews'
+import {
+  cardNodes,
+  contentPage,
+  contentShortcuts,
+  pageCard,
+  pageCards,
+  type PageContent,
+  withoutCards,
+} from '#src/page-cards'
 import { keyedBySeason, readSeasonReportHrefs } from '#src/player-goal-data'
 import { dutchRefereesOf, refereeCountOf } from '#src/referees'
 import { RefereesCard } from '#src/RefereesCard'
@@ -56,19 +66,26 @@ export const aroundMetadata = (season: string): Promise<Metadata> =>
  * is not known, or given twice, are the page "niet gevonden".
  */
 export async function AroundPage({ searchParams, season }: { searchParams: Promise<SearchParams>; season: string }) {
-  const { competitie } = await searchParams
-  const chosen = parseCompetition(competitie)
+  return contentPage(await readAroundPage(season, parseCompetition((await searchParams)[competitionParam])))
+}
+
+/** The bar of Rondom of a season (see `cardShortcuts`). */
+export const aroundShortcuts = (season: string, searchParams: Promise<SearchParams>) =>
+  contentShortcuts(async () => readAroundPage(season, parseCompetition((await searchParams)[competitionParam])))
+
+/** The cards and the page of `AroundPage`, read once per request. */
+const readAroundPage = cache(async (season: string, chosen: CompetitionChoice | undefined): Promise<PageContent> => {
   const loaded = await loadSeasonPage(season, aroundPath)
 
   if (chosen === undefined || loaded.kind === 'unknown') {
-    notFound()
+    return undefined
   }
 
   const now = new Date()
   const current = season === seasonOf(now)
 
   if (loaded.kind === 'error') {
-    return <ServerError retryHref={seasonAddress(aroundPath, season, seasonOf(now))} />
+    return withoutCards(<ServerError retryHref={seasonAddress(aroundPath, season, seasonOf(now))} />)
   }
 
   const { data, seasons } = loaded
@@ -84,14 +101,14 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
   )
 
   if (current && homeAwayOf(data.matches, 'all').total.played === 0) {
-    return (
+    return withoutCards(
       <ThemePage
         choices={choices}
         notice={
           <NoMatchesYet competition={competition} path={aroundPath} season={season} seasons={seasons} theme="Rondom" />
         }
         theme="Rondom"
-      />
+      />,
     )
   }
 
@@ -103,7 +120,7 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
     formationsOf(data.matches, seasonFormations, 'all').known > 0
 
   if (!known) {
-    return (
+    return withoutCards(
       <ThemePage
         choices={choices}
         notice={
@@ -119,7 +136,7 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
           </ThemeNotice>
         }
         theme="Rondom"
-      />
+      />,
     )
   }
 
@@ -142,8 +159,31 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
     ...(stadiums.known === 0 ? [] : ['de stadions']),
     ...(formations.rows.length === 0 ? [] : ['de formaties']),
   ]
-
-  return (
+  const main = pageCards(
+    pageCard(
+      'toeschouwers',
+      'Toeschouwers',
+      AttendanceCard({ competition, matches: data.matches, season: current ? undefined : season }),
+    ),
+  )
+  const side =
+    sideCards.length === 0
+      ? []
+      : pageCards(
+          pageCard(
+            refereesCard.id,
+            'Scheidsrechters',
+            RefereesCard({ ...referees, refereeLink: search.referee, surface: 'default' }),
+          ),
+          pageCard(
+            europeanRefereesCard.id,
+            'Scheidsrechters in Europa',
+            EuropeanRefereesCard({ ...europe, reportHrefs }),
+          ),
+          pageCard(stadiumsCard.id, stadiumsCard.name, StadiumsCard({ ...stadiums, surface: 'default' })),
+          pageCard('formaties', 'Formaties', FormationsCard(formations)),
+        )
+  const page = (
     <ThemePage
       choices={choices}
       columns="equal"
@@ -161,24 +201,12 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
         path: aroundPath,
         since: seasons.at(-1) ?? season,
       })}
-      main={{
-        cards: (
-          <AttendanceCard competition={competition} matches={data.matches} season={current ? undefined : season} />
-        ),
-        label: 'De toeschouwers',
-      }}
+      main={{ cards: cardNodes(main), label: 'De toeschouwers' }}
       side={
         sideCards.length === 0
           ? undefined
           : {
-              cards: (
-                <>
-                  <RefereesCard {...referees} refereeLink={search.referee} surface="default" />
-                  <EuropeanRefereesCard {...europe} reportHrefs={reportHrefs} />
-                  <StadiumsCard {...stadiums} surface="default" />
-                  <FormationsCard {...formations} />
-                </>
-              ),
+              cards: cardNodes(side),
               label: capitalised(
                 sideCards.length < 2
                   ? sideCards.join('')
@@ -189,7 +217,9 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
       theme="Rondom"
     />
   )
-}
+
+  return { cards: [...main, ...side], page }
+})
 
 /** The words with a capital first letter, as a name starts. */
 const capitalised = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`

@@ -7,9 +7,9 @@ import { hydrated } from './hydrated'
 // the header is gone (display: none). axe and the contrast of the bar need a window in which it
 // shows, and the check of a window of 320 pixels needs the bar in its wrapped form. The page
 // has the bar with the links to its own cards: six (the made-up season has a result in three
-// competitions and a head coach in the table). The theme pages have no such bar, so the checks
-// of how it behaves while scrolling are on /wedstrijden below, the page of the programme, the
-// results and the table.
+// competitions and a head coach in the table). A theme page has the bar from five cards on, and
+// the checks of how it behaves while scrolling are on /wedstrijden below, the page of the
+// programme, the results and the table.
 const withBar = [{ links: 6, path: '/wedstrijden' }] as const
 
 for (const { links, path } of withBar) {

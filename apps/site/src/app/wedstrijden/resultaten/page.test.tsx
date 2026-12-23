@@ -3,6 +3,8 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import Shortcuts from '#src/app/@shortcuts/wedstrijden/resultaten/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import { getSearchWorld } from '#src/match-search-data'
 import { getAllMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import { matchData } from '#src/test-matches'
@@ -58,7 +60,7 @@ describe('the page /wedstrijden/resultaten', () => {
       'per-dag-en-tijd',
       'thuis-en-uit',
       'records',
-      'opponents-link-heading',
+      'tegen-wie',
     ])
     expect(html).toMatch(/<option value="2026-27" selected="">/)
     expect(html).toContain('aria-label="Kerngetallen"')
@@ -122,5 +124,11 @@ describe('the page /wedstrijden/resultaten', () => {
 
     expect(html).toContain('Er ging iets mis')
     expect(html).toContain('href="/wedstrijden/resultaten"')
+  })
+})
+
+describe('the bar "Op deze pagina:"', () => {
+  it('has a link to each card of the page, in its order', async () => {
+    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(5)
   })
 })

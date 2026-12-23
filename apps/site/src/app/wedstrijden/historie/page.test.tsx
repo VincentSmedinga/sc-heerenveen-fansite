@@ -7,6 +7,8 @@ import type { AllTimeClub } from '#src/alltime-eredivisie'
 import type { AllMatch, FinalPlace } from '#src/matches'
 
 import { getAllTimeEredivisie } from '#src/alltime-eredivisie-data'
+import Shortcuts from '#src/app/@shortcuts/wedstrijden/historie/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import { getSearchWorld } from '#src/match-search-data'
 import {
   getAllMatches,
@@ -174,8 +176,8 @@ describe('the page /wedstrijden/historie', () => {
       '2 zegereeksen',
       '2 resultaten-per-hoofdtrainer',
       '2 mijlpalen',
-      '2 all-time-eredivisie-heading',
-      '2 records-link-heading',
+      '2 eredivisie-sinds-1990-91',
+      '2 records',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Historie</h1>')
     expect(html).not.toContain('Op deze pagina')
@@ -343,7 +345,7 @@ describe('the page /wedstrijden/historie', () => {
   it('has every card on the white surface', async () => {
     const html = await render()
 
-    const cards = ['seizoen-voor-seizoen', 'de-seizoenen', 'resultaten-per-hoofdtrainer', 'records-link-heading']
+    const cards = ['seizoen-voor-seizoen', 'de-seizoenen', 'resultaten-per-hoofdtrainer', 'records']
 
     for (const id of cards) {
       expect(html, id).toContain(`<section class="hf-card" aria-labelledby="${id}">`)
@@ -355,7 +357,7 @@ describe('the page /wedstrijden/historie', () => {
     const card = cardOf(html, 'mijlpalen').replaceAll(/<[^>]*>/g, '')
 
     expect(html.indexOf('id="resultaten-per-hoofdtrainer"')).toBeLessThan(html.indexOf('id="mijlpalen"'))
-    expect(html.indexOf('id="mijlpalen"')).toBeLessThan(html.indexOf('id="records-link-heading"'))
+    expect(html.indexOf('id="mijlpalen"')).toBeLessThan(html.indexOf('id="records"'))
     expect(card).toContain('250e wedstrijd')
     expect(card).toContain('Alleen de Eredivisie sinds 1990/91 telt')
     expect(card).toContain('Testdorp FC')
@@ -376,23 +378,23 @@ describe('the page /wedstrijden/historie', () => {
 
   it('has the card of the added-up standings after Mijlpalen and before Records', async () => {
     const html = await render()
-    const card = cardOf(html, 'all-time-eredivisie-heading')
+    const card = cardOf(html, 'eredivisie-sinds-1990-91')
 
-    expect(html.indexOf('id="mijlpalen"')).toBeLessThan(html.indexOf('id="all-time-eredivisie-heading"'))
-    expect(html.indexOf('id="all-time-eredivisie-heading"')).toBeLessThan(html.indexOf('id="records-link-heading"'))
+    expect(html.indexOf('id="mijlpalen"')).toBeLessThan(html.indexOf('id="eredivisie-sinds-1990-91"'))
+    expect(html.indexOf('id="eredivisie-sinds-1990-91"')).toBeLessThan(html.indexOf('id="records"'))
     expect(card).toContain('>Eredivisie sinds 1990/91</h2>')
     expect(card).toContain('>Onze eindstanden opgeteld, tot en met 2025/26.</p>')
     expect(card).not.toContain('staan we')
     expect(card).toMatch(/<a [^>]*href="\/wedstrijden\/historie\/eredivisie"[^>]*>Naar de ranglijst/)
     // A white card, as the column it stands in, without an image to share.
     expect(html).toMatch(
-      /<section aria-labelledby="all-time-eredivisie-heading" class="hf-card">|<section class="hf-card" aria-labelledby="all-time-eredivisie-heading">/,
+      /<section aria-labelledby="eredivisie-sinds-1990-91" class="hf-card">|<section class="hf-card" aria-labelledby="eredivisie-sinds-1990-91">/,
     )
     expect(html).not.toContain('delen/all-time-eredivisie')
   })
 
   it('has three clubs in that card with us in the middle, at their places in the whole ranking', async () => {
-    const card = cardOf(await render(), 'all-time-eredivisie-heading')
+    const card = cardOf(await render(), 'eredivisie-sinds-1990-91')
 
     expect(card).toContain('>Eredivisie sinds 1990/91: drie clubs rond sc Heerenveen, tot en met 2025/26</caption>')
     expect(
@@ -423,7 +425,7 @@ describe('the page /wedstrijden/historie', () => {
       seasons: ['2025/26'],
     })
 
-    const card = cardOf(await render(), 'all-time-eredivisie-heading')
+    const card = cardOf(await render(), 'eredivisie-sinds-1990-91')
 
     // Two parts that stay whole, with nothing between them: the line can break there.
     const whole = (word: string) => `<span class="hf-data-table-whole">${word}</span>`
@@ -452,7 +454,7 @@ describe('the page /wedstrijden/historie', () => {
   ])('has the three clubs or fewer of the card when we are $where', async ({ clubs, expected, said }) => {
     vi.mocked(getAllTimeEredivisie).mockResolvedValue({ clubs: allTimeOf(...clubs), pages: [], seasons: ['2025/26'] })
 
-    const card = cardOf(await render(), 'all-time-eredivisie-heading')
+    const card = cardOf(await render(), 'eredivisie-sinds-1990-91')
 
     expect(tableRowsOf(card).map((row) => row[1])).toEqual(expected)
     // The hidden caption only says "drie" when there are three.
@@ -466,14 +468,14 @@ describe('the page /wedstrijden/historie', () => {
       seasons: ['2025/26'],
     })
 
-    expect(await render()).not.toContain('all-time-eredivisie-heading')
+    expect(await render()).not.toContain('eredivisie-sinds-1990-91')
   })
 
   it('has the same card for every choice of competition, as Mijlpalen', async () => {
-    const all = cardOf(await render(), 'all-time-eredivisie-heading')
+    const all = cardOf(await render(), 'eredivisie-sinds-1990-91')
 
     for (const competitie of ['eredivisie', 'play-offs', 'beker', 'europa']) {
-      expect(cardOf(await render({ competitie }), 'all-time-eredivisie-heading'), competitie).toBe(all)
+      expect(cardOf(await render({ competitie }), 'eredivisie-sinds-1990-91'), competitie).toBe(all)
     }
   })
 
@@ -482,7 +484,7 @@ describe('the page /wedstrijden/historie', () => {
 
     const html = await render()
 
-    expect(html).not.toContain('all-time-eredivisie-heading')
+    expect(html).not.toContain('eredivisie-sinds-1990-91')
     expect(html).toContain('aria-label="De hoofdtrainers, de mijlpalen en de records"')
   })
 
@@ -493,8 +495,8 @@ describe('the page /wedstrijden/historie', () => {
 
     const html = await render()
 
-    expect(html).not.toContain('all-time-eredivisie-heading')
-    expect(html).toContain('id="records-link-heading"')
+    expect(html).not.toContain('eredivisie-sinds-1990-91')
+    expect(html).toContain('id="records"')
     expect(error).toHaveBeenCalledWith(
       'Could not read the final standings for the card to /wedstrijden/historie/eredivisie: down',
     )
@@ -611,7 +613,7 @@ describe('the page /wedstrijden/historie', () => {
     expect(html).not.toContain('De hoofdtrainers')
     // The second column then has the cards Mijlpalen and Records.
     expect(html).toContain('aria-label="De mijlpalen, de Eredivisie sinds 1990/91 en de records"')
-    expect(html).toContain('id="records-link-heading"')
+    expect(html).toContain('id="records"')
     expect(html).toContain('id="de-seizoenen"')
     expect(error).toHaveBeenCalledWith('Could not read the results per head coach for /wedstrijden/historie: down')
   })
@@ -650,5 +652,13 @@ describe('the page /wedstrijden/historie', () => {
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/historie')
     expect(metadata.description).toContain('sinds 1990/91')
     expect(metadata.description!.length).toBeLessThanOrEqual(160)
+  })
+})
+
+describe('the bar "Op deze pagina:"', () => {
+  it('has a link to each card of the page, in its order', async () => {
+    expect(
+      expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render()),
+    ).toBeGreaterThanOrEqual(5)
   })
 })

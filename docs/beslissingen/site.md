@@ -4100,6 +4100,7 @@
   Wat de kaart toont en wanneer ze ontbreekt, blijft zo.
 - **Later:** zie _Verloop op de ranglijst wacht niet op een uitgestelde wedstrijd_ (14 december 2026, #2119): een wedstrijd die nog niet is gespeeld, houdt de lijn niet meer tegen.
   De lijn loopt tot onze laatste ronde met een uitslag, en een ronde waarin een uitslag ontbreekt heeft een plek en een sterretje.
+- **Later:** zie _Elke pagina met vijf kaarten of meer heeft de balk "Op deze pagina:"_ (23 december 2026, #2489): de themapagina Seizoen heeft de balk, met een link "Verloop" naar de kaart als die er is.
 
 ## Een seizoen zonder gegevens heeft geen kaart Onze plek per speelronde
 
@@ -6001,6 +6002,7 @@
   Het verslag van een wedstrijd heeft onze formatie al, dus de kaart kost geen nieuwe gegevens.
 - **Alternatieven:** de kaart ook bij alle seizoenen, met een deel van de wedstrijden; drie kolommen voor gewonnen, gelijk en verloren.
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): de kaart staat op de themapagina Rondom, op het zachte vlak, zonder groep en zonder balk "Op deze pagina:".
+- **Later:** zie _Elke pagina met vijf kaarten of meer heeft de balk "Op deze pagina:"_ (23 december 2026, #2489): de themapagina Rondom heeft de balk, met een link naar de kaart als die er is.
 
 ## Spelers · Cijfers van alle seizoenen heeft de kaart Records, met de speler en de wedstrijd of het seizoen erbij
 
@@ -10281,6 +10283,7 @@
   Eén opbouw voor beide scheelt onderhoud en houdt de pagina's gelijk voor wie ze met een toetsenbord of een schermlezer gebruikt.
 - **Alternatieven:** een eigen opbouw voor Spelers; de kaart Topscorers sinds 1990/91 houden naast Doelpuntenmakers bij alle seizoenen; de regel "Op basis van" met de woorden van `BasedOn` ("Van 27 van de 34 wedstrijden kennen we de doelpunten niet.").
 - **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de kolommen zijn even breed, de kaarten en de kerngetallen zijn veranderd, en de zin over de opstellingen staat ook op Doelpunten.
+- **Later:** zie _Elke pagina met vijf kaarten of meer heeft de balk "Op deze pagina:"_ (23 december 2026, #2489): de pagina heeft de balk "Op deze pagina:" als er vijf kaarten of meer staan.
 
 ## Bijzondere doelpunten is gesplitst, zodat elke kaart bij een seizoen en bij alle seizoenen bestaat
 
@@ -13736,6 +13739,38 @@
   De regels over wat we niet weten blijven, en de themapagina's van Wedstrijden houden hun regel.
 - **Waarom:** de keuze van het seizoen leidt al naar alle seizoenen.
 - **Alternatieven:** de regel houden.
+
+## Elke pagina met vijf kaarten of meer heeft de balk "Op deze pagina:"
+
+- **Datum:** 23 december 2026
+- **Besluit:** een pagina met vijf kaarten of meer heeft de balk "Op deze pagina:", met een link naar elke kaart in de volgorde van een telefoon (#2489).
+  Onder de vijf is er geen balk, behalve op de pagina's die hem al hadden.
+  Een pagina met lopende tekst, een formulier of een lijst zonder kaarten heeft geen balk.
+  Dit vervangt voor de themapagina's de keuze van 2 december 2026 dat ze geen balk hebben.
+- **Waarom:** op een telefoon zijn zulke pagina's lang.
+  Met de balk ga je in één keer naar de kaart die je zoekt.
+- **Alternatieven:** alleen de langste pagina's; geen balk op de homepage.
+
+## Het aantal kaarten van het gekozen seizoen beslist over de balk
+
+- **Datum:** 23 december 2026
+- **Besluit:** de pagina telt de kaarten die er staan bij het gekozen seizoen en de gekozen competitie (#2489).
+  Een kaart die ontbreekt, heeft geen link.
+- **Waarom:** een balk voor één of twee kaarten helpt niet, en een link naar niets mag niet.
+- **Alternatieven:** per pagina een vaste keuze, ook voor seizoenen met minder kaarten.
+
+## Een themapagina en haar balk lezen dezelfde lijst met kaarten
+
+- **Datum:** 23 december 2026
+- **Besluit:** een themapagina maakt één lijst van haar kaarten (`pageCards` in `apps/site/src/page-cards.tsx`), met het anker, de naam in de balk en de kaart (#2489).
+  De pagina tekent die lijst en het slot `@shortcuts` maakt er de balk van.
+  Beide lezen haar via `cache`, zodat de pagina de database niet twee keer leest.
+  Een kaart die niets toont, wordt als functie aangeroepen, zodat haar eigen regel beslist of ze in de lijst staat.
+  De kaarten met links en de kaart van de Eredivisie hebben een gewoon anker op hun kop, zonder link naar zichzelf, zoals op de pagina van een speler.
+  Het werk gaat in delen: eerst de themapagina's van Wedstrijden en Spelers, daarna de homepage, `/spelers` en de pagina van een wedstrijd, en dan Fans en Beheer.
+- **Waarom:** een tweede lijst naast de pagina loopt vroeg of laat achter.
+  De hele wijziging past niet in één pull request dat nog te controleren is.
+- **Alternatieven:** een eigen lijst met links per pagina, met een test die hem naast de pagina legt; de balk in de browser opbouwen uit de koppen (dan verspringt de pagina, en zonder JavaScript is er geen balk).
 
 ## In de kaart Tegen ons staat het balletje bij elk doelpunt
 

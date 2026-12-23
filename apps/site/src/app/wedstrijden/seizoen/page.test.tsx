@@ -3,6 +3,8 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import Shortcuts from '#src/app/@shortcuts/wedstrijden/seizoen/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchData, getMatchSeasons, getPlacePerRound, leagueResultsOf } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
@@ -55,7 +57,7 @@ describe('the page /wedstrijden/seizoen', () => {
       'verloop-van-het-seizoen',
       'hoe-de-wedstrijden-verlopen',
       'reeksen',
-      'more-of-season-heading',
+      'meer-van-het-seizoen',
     ])
     expect(html).toMatch(/<option value="2026-27" selected="">/)
     expect(html).toContain('aria-label="Kerngetallen"')
@@ -154,5 +156,11 @@ describe('the page /wedstrijden/seizoen', () => {
 
     expect(html).toContain('Er ging iets mis')
     expect(html).toContain('href="/wedstrijden/seizoen"')
+  })
+})
+
+describe('the bar "Op deze pagina:"', () => {
+  it('has a link to each card of the page, in its order', async () => {
+    expect(expectShortcuts(await Shortcuts(), await render())).toBeGreaterThan(0)
   })
 })

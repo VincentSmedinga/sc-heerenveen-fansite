@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AllMatch } from '#src/matches'
 
+import Shortcuts from '#src/app/@shortcuts/wedstrijden/doelpunten/alle/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import { getSearchWorld } from '#src/match-search-data'
 import { getAllMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
@@ -84,7 +86,7 @@ describe('the page /wedstrijden/doelpunten/alle', () => {
       '2 doelpunten-in-een-wedstrijd',
       '2 de-nul-gehouden',
       '2 strafschoppen',
-      '2 scorers-link-heading',
+      '2 wie-scoorden',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Doelpunten</h1>')
     expect(html).toMatch(/<option value="alle" selected="">Alle seizoenen<\/option>/)
@@ -178,5 +180,11 @@ describe('the page /wedstrijden/doelpunten/alle', () => {
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/doelpunten/alle')
     expect(metadata.description).toContain('sinds 1990/91')
     expect(metadata.description!.length).toBeLessThanOrEqual(160)
+  })
+})
+
+describe('the bar "Op deze pagina:"', () => {
+  it('has a link to each card of the page, in its order', async () => {
+    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(5)
   })
 })

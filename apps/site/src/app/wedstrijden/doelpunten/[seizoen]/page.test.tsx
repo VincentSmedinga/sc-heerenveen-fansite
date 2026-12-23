@@ -97,7 +97,7 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
       '3 de-nul-gehouden-thuis',
       '3 de-nul-gehouden-uit',
       '2 strafschoppen',
-      '2 scorers-link-heading',
+      '2 wie-scoorden',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Doelpunten</h1>')
     expect(html).not.toContain('hf-card-group')

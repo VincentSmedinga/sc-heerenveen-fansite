@@ -1,14 +1,24 @@
 import type { Metadata } from 'next'
 
-import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
-import { parseCompetition } from '#src/competition'
+import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
 import { GoalsInAMatchCard } from '#src/GoalsInAMatchCard'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, cleanSheetsOf, homeAwayOf } from '#src/matches'
+import { penaltiesCard } from '#src/matchShortcuts'
 import { CleanSheetsCard, GoalsPerQuarterCard } from '#src/MatchViews'
 import { OpponentsCredit } from '#src/OpponentViews'
+import {
+  cardNodes,
+  contentPage,
+  contentShortcuts,
+  pageCard,
+  pageCards,
+  type PageContent,
+  withoutCards,
+} from '#src/page-cards'
 import { matchPenaltiesOf } from '#src/penalties'
 import { PenaltiesCard } from '#src/PenaltiesCard'
 import { goalsPath, type SearchParams } from '#src/season-page'
@@ -33,17 +43,23 @@ export const allGoalsMetadata = (): Promise<Metadata> =>
  * is the page "niet gevonden".
  */
 export async function AllGoalsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const { competitie } = await searchParams
-  const chosen = parseCompetition(competitie)
+  return contentPage(await readAllGoalsPage(parseCompetition((await searchParams)[competitionParam])))
+}
 
+/** The bar of Doelpunten of all seasons (see `cardShortcuts`). */
+export const allGoalsShortcuts = (searchParams: Promise<SearchParams>) =>
+  contentShortcuts(async () => readAllGoalsPage(parseCompetition((await searchParams)[competitionParam])))
+
+/** The cards and the page of `AllGoalsPage`, read once per request. */
+const readAllGoalsPage = cache(async (chosen: CompetitionChoice | undefined): Promise<PageContent> => {
   if (chosen === undefined) {
-    notFound()
+    return undefined
   }
 
   const loaded = await loadAllSeasons(allGoalsPath)
 
   if (loaded.kind === 'error') {
-    return <ServerError retryHref={allSeasonsAddress(goalsPath)} />
+    return withoutCards(<ServerError retryHref={allSeasonsAddress(goalsPath)} />)
   }
 
   const { edited, matches, pages, seasons } = loaded
@@ -51,19 +67,31 @@ export async function AllGoalsPage({ searchParams }: { searchParams: Promise<Sea
   const choices = <ThemeChoices competition={competition} matches={matches} path={goalsPath} seasons={seasons} />
 
   if (homeAwayOf(matches, 'all').total.played === 0) {
-    return (
+    return withoutCards(
       <ThemePage
         choices={choices}
         notice={<ThemeNotice>We hebben nog geen uitslagen.</ThemeNotice>}
         theme="Doelpunten"
-      />
+      />,
     )
   }
 
   const since = seasons.at(-1) ?? '1990/91'
   const search = matchLinksOf(await readSearchableMatches(allGoalsPath), { competition })
-
-  return (
+  const main = pageCards(
+    pageCard(
+      'doelpunten-per-kwartier',
+      'Per kwartier',
+      GoalsPerQuarterCard({ beside: true, competition, matches, since, surface: 'default' }),
+    ),
+    pageCard('doelpunten-in-een-wedstrijd', 'Per wedstrijd', GoalsInAMatchCard({ competition, matches, since })),
+  )
+  const side = pageCards(
+    pageCard('de-nul-gehouden', 'De nul gehouden', CleanSheetsCard({ competition, matches, search, since })),
+    pageCard(penaltiesCard.id, penaltiesCard.name, PenaltiesCard(matchPenaltiesOf(matches, competition))),
+    pageCard('wie-scoorden', 'Wie scoorden?', ScorersLinkCard({ competition, since })),
+  )
+  const page = (
     <ThemePage
       choices={choices}
       credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={sourceOf(matches)} />}
@@ -74,26 +102,11 @@ export async function AllGoalsPage({ searchParams }: { searchParams: Promise<Sea
         matches.map((match) => match.competition),
         since,
       )}
-      main={{
-        cards: (
-          <>
-            <GoalsPerQuarterCard beside competition={competition} matches={matches} since={since} surface="default" />
-            <GoalsInAMatchCard competition={competition} matches={matches} since={since} />
-          </>
-        ),
-        label: 'De doelpunten per kwartier en per wedstrijd',
-      }}
-      side={{
-        cards: (
-          <>
-            <CleanSheetsCard competition={competition} matches={matches} search={search} since={since} />
-            <PenaltiesCard {...matchPenaltiesOf(matches, competition)} />
-            <ScorersLinkCard competition={competition} since={since} />
-          </>
-        ),
-        label: 'De nul, de strafschoppen en de doelpuntenmakers',
-      }}
+      main={{ cards: cardNodes(main), label: 'De doelpunten per kwartier en per wedstrijd' }}
+      side={{ cards: cardNodes(side), label: 'De nul, de strafschoppen en de doelpuntenmakers' }}
       theme="Doelpunten"
     />
   )
-}
+
+  return { cards: [...main, ...side], page }
+})

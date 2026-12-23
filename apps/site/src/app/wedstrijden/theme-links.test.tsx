@@ -118,7 +118,7 @@ const lineOf = (markup: string) => {
 /** The themes of "Meer van …" with their fact and the address of their link. */
 const factsOf = (markup: string) =>
   [
-    ...cardOf(markup, 'more-of-season-heading').matchAll(
+    ...cardOf(markup, 'meer-van-het-seizoen').matchAll(
       /<dt class="hf-meta"><a [^>]*?href="([^"]*)"[^>]*>(.*?)<\/a><\/dt><dd>(.*?)<\/dd>/gs,
     ),
   ].map(([, href, theme, fact]) => [textOf(theme!), href, textOf(fact!)])
@@ -231,7 +231,7 @@ describe('the line "Sinds …" under the key figures', () => {
 describe('the card "Tegen wie?"', () => {
   it('ends the side column of Resultaten, with the link to Tegenstanders', async () => {
     const markup = await results()
-    const card = cardOf(markup, 'opponents-link-heading')
+    const card = cardOf(markup, 'tegen-wie')
 
     expect(sideHeadingsOf(markup)).toEqual(['Thuis en uit', 'Records', 'Tegen wie?'])
     expect(textOf(card)).toBe('Tegen wie?Het makkelijkst, het moeilijkst en elke club apart.Naar Tegenstanders')
@@ -253,7 +253,7 @@ describe('the card "Wie scoorden?"', () => {
 
   it('ends the side column of Doelpunten, with the scorers of the season', async () => {
     const markup = await goals()
-    const card = cardOf(markup, 'scorers-link-heading')
+    const card = cardOf(markup, 'wie-scoorden')
 
     expect(sideHeadingsOf(markup)).toEqual(['De nul gehouden', 'Strafschoppen', 'Wie scoorden?'])
     expect(textOf(card)).toBe(
@@ -275,7 +275,7 @@ describe('the card "Wie scoorden?"', () => {
   it('goes to the top scorers of all seasons from Doelpunten of all seasons, with the choice', async () => {
     const markup = await html(AllGoalsRoute(query()))
 
-    expect(textOf(cardOf(markup, 'scorers-link-heading'))).toBe(`Wie scoorden?De topscorers sinds 2001/02.${name}`)
+    expect(textOf(cardOf(markup, 'wie-scoorden'))).toBe(`Wie scoorden?De topscorers sinds 2001/02.${name}`)
     expect(hrefsOf(markup, name)).toEqual(['/spelers/doelpunten/alle'])
     expect(hrefsOf(await html(AllGoalsRoute(query({ competitie: 'beker' }))), name)).toEqual([
       '/spelers/doelpunten/alle?competitie=beker',
@@ -289,12 +289,12 @@ describe('the card "Records" of Historie', () => {
 
   it('ends the side column, white, with the link to the card Records of all seasons', async () => {
     const markup = await history()
-    const card = cardOf(markup, 'records-link-heading')
+    const card = cardOf(markup, 'records')
 
     expect(sideHeadingsOf(markup)).toEqual(['Records'])
     expect(textOf(card)).toBe(`RecordsDe grootste overwinning, de langste reeks, de meeste doelpunten.${name}`)
     expect(hrefsOf(card, name)).toEqual(['/wedstrijden/resultaten/alle#records'])
-    expect(card).toContain('<section class="hf-card" aria-labelledby="records-link-heading">')
+    expect(card).toContain('<section class="hf-card" aria-labelledby="records">')
     expect(card).not.toContain('hf-heading-link')
     expect(await html(AllResultsRoute(query()))).toContain('id="records"')
   })
@@ -317,7 +317,7 @@ describe('the card "Meer van …" of Seizoen', () => {
       ['Rondom', '/wedstrijden/rondom/2025-26', 'Gemiddeld 22.500 toeschouwers thuis'],
       ['Beker', '/wedstrijden/beker', 'KNVB Beker: uitgeschakeld in de tweede ronde'],
     ])
-    expect(cardOf(markup, 'more-of-season-heading')).not.toMatch(/hf-heading-link|hf-card-shareable/)
+    expect(cardOf(markup, 'meer-van-het-seizoen')).not.toMatch(/hf-heading-link|hf-card-shareable/)
   })
 
   it.each([
@@ -356,7 +356,7 @@ describe('the card "Meer van …" of Seizoen', () => {
   })
 
   it('says on its last line that it counts every match of the season, as Reeksen does', async () => {
-    expect(cardOf(await seasonTheme(), 'more-of-season-heading')).toMatch(
+    expect(cardOf(await seasonTheme(), 'meer-van-het-seizoen')).toMatch(
       /<\/dl><p class="hf-meta">Alle wedstrijden van het seizoen<\/p><\/section>$/,
     )
   })
@@ -403,7 +403,7 @@ describe('the card "Meer van …" of Seizoen', () => {
   it('links the current season to the addresses of the current season', async () => {
     const markup = await html(CurrentSeasonThemeRoute())
 
-    expect(textOf(cardOf(markup, 'more-of-season-heading'))).toContain('Meer van 2026/27')
+    expect(textOf(cardOf(markup, 'meer-van-het-seizoen'))).toContain('Meer van 2026/27')
     expect(factsOf(markup).map(([, href]) => href)).toEqual([
       '/wedstrijden/resultaten',
       '/wedstrijden/doelpunten',
@@ -423,6 +423,6 @@ describe('a theme page without a played match', () => {
     const markup = await page()
 
     expect(markup).toContain('nog geen wedstrijd gespeeld')
-    expect(markup).not.toMatch(/Sinds 2001\/02: |link-heading|more-of-season-heading/)
+    expect(markup).not.toMatch(/Sinds 2001\/02: |id="(tegen-wie|wie-scoorden|meer-van-het-seizoen)"/)
   })
 })

@@ -82,7 +82,7 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
       '2 per-dag-en-tijd',
       '2 thuis-en-uit',
       '2 records',
-      '2 opponents-link-heading',
+      '2 tegen-wie',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Resultaten</h1>')
     expect(html).not.toContain('hf-card-group')

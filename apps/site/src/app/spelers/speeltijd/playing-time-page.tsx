@@ -2,15 +2,24 @@ import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
 import { Text } from '@fansite/design-system'
-import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
 import { lineupLine } from '#src/all-time-players'
-import { competitionQuery, parseCompetition } from '#src/competition'
+import { type CompetitionChoice, competitionParam, competitionQuery, parseCompetition } from '#src/competition'
 import { reasonOf } from '#src/errors'
 import { isOldSeason, rankSeason, ratingFigures } from '#src/fans/season-ratings'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, homeAwayOf } from '#src/matches'
 import { SourceCredit } from '#src/MatchViews'
+import {
+  cardNodes,
+  contentPage,
+  contentShortcuts,
+  pageCard,
+  pageCards,
+  type PageContent,
+  withoutCards,
+} from '#src/page-cards'
 import { loadReportFigures, loadReportSeasons } from '#src/report-page-data'
 import { AllPlayersCard, GoalkeepersCard, RankingCard } from '#src/ReportFiguresCards'
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
@@ -77,153 +86,154 @@ export async function PlayerPlayingTimePage({
   searchParams: Promise<SearchParams>
   season: string
 }) {
-  const { competitie } = await searchParams
-  const chosen = parseCompetition(competitie)
-  const loaded = await loadSeasonPage(season, playerPlayingTimePath)
+  return contentPage(await readPlayingTimePage(season, parseCompetition((await searchParams)[competitionParam])))
+}
 
-  if (chosen === undefined || loaded.kind === 'unknown') {
-    notFound()
-  }
+/** The bar of Speeltijd of a season (see `cardShortcuts`). */
+export const playingTimeShortcuts = (season: string, searchParams: Promise<SearchParams>) =>
+  contentShortcuts(async () => readPlayingTimePage(season, parseCompetition((await searchParams)[competitionParam])))
 
-  const retry = <ServerError retryHref={seasonAddress(playerPlayingTimePath, season, seasonOf(new Date()))} />
+/** The cards and the page of `PlayerPlayingTimePage`, read once per request. */
+const readPlayingTimePage = cache(
+  async (season: string, chosen: CompetitionChoice | undefined): Promise<PageContent> => {
+    const loaded = await loadSeasonPage(season, playerPlayingTimePath)
 
-  if (loaded.kind === 'error') {
-    return retry
-  }
+    if (chosen === undefined || loaded.kind === 'unknown') {
+      return undefined
+    }
 
-  const { data, seasons } = loaded
-  const choices = (competition: typeof chosen) => (
-    <ThemeChoices
-      allSeasons={false}
-      competition={competition}
-      matches={data.matches}
-      path={playerPlayingTimePath}
-      season={season}
-      seasons={seasons}
-    />
-  )
+    const retry = <ServerError retryHref={seasonAddress(playerPlayingTimePath, season, seasonOf(new Date()))} />
 
-  if (homeAwayOf(data.matches, 'all').total.played === 0) {
-    return (
-      <ThemePage
-        choices={choices(chosen)}
-        notice={
-          <NoMatchesYet
-            allSeasons={false}
-            competition={chosen}
-            path={playerPlayingTimePath}
-            season={season}
-            seasons={seasons}
-            theme="Speeltijd"
-          />
-        }
-        theme="Speeltijd"
+    if (loaded.kind === 'error') {
+      return withoutCards(retry)
+    }
+
+    const { data, seasons } = loaded
+    const choices = (competition: typeof chosen) => (
+      <ThemeChoices
+        allSeasons={false}
+        competition={competition}
+        matches={data.matches}
+        path={playerPlayingTimePath}
+        season={season}
+        seasons={seasons}
       />
     )
-  }
 
-  const competition = choiceFor(data.matches, chosen)
-  const competitions = data.matches.map((match) => match.competition)
-  const figures = await loadReportFigures(playerPlayingTimePath, season, competition)
+    if (homeAwayOf(data.matches, 'all').total.played === 0) {
+      return withoutCards(
+        <ThemePage
+          choices={choices(chosen)}
+          notice={
+            <NoMatchesYet
+              allSeasons={false}
+              competition={chosen}
+              path={playerPlayingTimePath}
+              season={season}
+              seasons={seasons}
+              theme="Speeltijd"
+            />
+          }
+          theme="Speeltijd"
+        />,
+      )
+    }
 
-  if (figures === undefined) {
-    return retry
-  }
+    const competition = choiceFor(data.matches, chosen)
+    const competitions = data.matches.map((match) => match.competition)
+    const figures = await loadReportFigures(playerPlayingTimePath, season, competition)
 
-  const reportSeasons = await loadReportSeasons(playerPlayingTimePath)
+    if (figures === undefined) {
+      return withoutCards(retry)
+    }
 
-  if (!figures.seasonHasReports) {
-    return (
+    const reportSeasons = await loadReportSeasons(playerPlayingTimePath)
+
+    if (!figures.seasonHasReports) {
+      return withoutCards(
+        <ThemePage
+          choices={choices(competition)}
+          notice={
+            <ThemeNotice links={noReportLinks(season, competitionQuery(competition), reportSeasons?.at(-1))}>
+              {`Van ${season} hebben we geen opstellingen of minuten.`}
+            </ThemeNotice>
+          }
+          theme="Speeltijd"
+        />,
+      )
+    }
+
+    // The cards of a season that is over say which one on their image.
+    const imageSeason = season === seasonOf(new Date()) ? undefined : season
+    const ratings = await loadRatings(season)
+    const pitch = await loadPitch(season, competition)
+    const ranking = (figure: Parameters<typeof RankingCard>[0]['figure']) =>
+      RankingCard({ competition, competitions, figure, figures, season, seasonOnImage: imageSeason })
+    const main = pageCards(
+      pageCard(
+        'alle-spelers',
+        'Alle spelers',
+        AllPlayersCard({ competition, competitions, figures, season, seasonOnImage: imageSeason }),
+      ),
+      pageCard(
+        'basisspelers-per-positie',
+        'Per positie',
+        pitch === undefined ? null : SeasonPitchCard({ ...pitch, seasonOnImage: imageSeason }),
+      ),
+      // No ratings, no card; the running season says there are none yet.
+      pageCard(
+        'cijfers-van-supporters',
+        'Cijfers van de fans',
+        ratings === undefined || !(ratings.current || ratings.rows.length > 0)
+          ? null
+          : SeasonRankingCard({ ...ratings, note: ratingsNote }),
+      ),
+    )
+    const side = pageCards(
+      pageCard('minuten', 'Minuten', ranking('minutes')),
+      pageCard(
+        'doelmannen',
+        'Doelmannen',
+        GoalkeepersCard({ competition, competitions, figures, season, seasonOnImage: imageSeason }),
+      ),
+      pageCard('kaarten', 'Kaarten', ranking('cards')),
+      pageCard('negentig-minuten', 'Negentig minuten', ranking('wholeMatches')),
+      pageCard('starters', 'Starters', ranking('substitutedOff')),
+      pageCard('finishers', 'Finishers', ranking('substituted')),
+    )
+    const page = (
       <ThemePage
         choices={choices(competition)}
-        notice={
-          <ThemeNotice links={noReportLinks(season, competitionQuery(competition), reportSeasons?.at(-1))}>
-            {`Van ${season} hebben we geen opstellingen of minuten.`}
-          </ThemeNotice>
+        credit={
+          <SourceCredit
+            edited={data.edited}
+            fromStatsApi={figures.fromStatsApi === true}
+            pages={data.pages}
+            season={data.season}
+            source={sourceOf(data.matches)}
+          />
         }
+        figures={playerPlayingTimeKeyFigures(figures, competition, competitions)}
+        line={
+          reportSeasons === undefined ? undefined : (
+            <Text appearance="meta">{lineupLine(reportSeasons, seasonOf(new Date()))}</Text>
+          )
+        }
+        main={{
+          cards: cardNodes(main),
+          label:
+            pitch === undefined
+              ? 'Alle spelers in de verslagen en de cijfers van de fans'
+              : 'Alle spelers in de verslagen, de basisspelers per positie en de cijfers van de fans',
+        }}
+        side={{ cards: cardNodes(side), label: 'De minuten, doelmannen, kaarten en wissels' }}
         theme="Speeltijd"
       />
     )
-  }
 
-  // The cards of a season that is over say which one on their image.
-  const imageSeason = season === seasonOf(new Date()) ? undefined : season
-  const ratings = await loadRatings(season)
-  const pitch = await loadPitch(season, competition)
-  const ranking = (figure: Parameters<typeof RankingCard>[0]['figure']) => (
-    <RankingCard
-      competition={competition}
-      competitions={competitions}
-      figure={figure}
-      figures={figures}
-      season={season}
-      seasonOnImage={imageSeason}
-    />
-  )
-
-  return (
-    <ThemePage
-      choices={choices(competition)}
-      credit={
-        <SourceCredit
-          edited={data.edited}
-          fromStatsApi={figures.fromStatsApi === true}
-          pages={data.pages}
-          season={data.season}
-          source={sourceOf(data.matches)}
-        />
-      }
-      figures={playerPlayingTimeKeyFigures(figures, competition, competitions)}
-      line={
-        reportSeasons === undefined ? undefined : (
-          <Text appearance="meta">{lineupLine(reportSeasons, seasonOf(new Date()))}</Text>
-        )
-      }
-      main={{
-        cards: (
-          <>
-            <AllPlayersCard
-              competition={competition}
-              competitions={competitions}
-              figures={figures}
-              season={season}
-              seasonOnImage={imageSeason}
-            />
-            {pitch === undefined ? null : <SeasonPitchCard {...pitch} seasonOnImage={imageSeason} />}
-            {/* No ratings, no card; the running season says there are none yet. */}
-            {ratings === undefined || !(ratings.current || ratings.rows.length > 0) ? null : (
-              <SeasonRankingCard {...ratings} note={ratingsNote} />
-            )}
-          </>
-        ),
-        label:
-          pitch === undefined
-            ? 'Alle spelers in de verslagen en de cijfers van de fans'
-            : 'Alle spelers in de verslagen, de basisspelers per positie en de cijfers van de fans',
-      }}
-      side={{
-        cards: (
-          <>
-            {ranking('minutes')}
-            <GoalkeepersCard
-              competition={competition}
-              competitions={competitions}
-              figures={figures}
-              season={season}
-              seasonOnImage={imageSeason}
-            />
-            {ranking('cards')}
-            {ranking('wholeMatches')}
-            {ranking('substitutedOff')}
-            {ranking('substituted')}
-          </>
-        ),
-        label: 'De minuten, doelmannen, kaarten en wissels',
-      }}
-      theme="Speeltijd"
-    />
-  )
-}
+    return { cards: [...main, ...side], page }
+  },
+)
 
 /**
  * What the card "Basisspelers per positie" shows, or undefined when the season has too few
