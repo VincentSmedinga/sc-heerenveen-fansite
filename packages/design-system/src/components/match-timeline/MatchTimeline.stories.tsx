@@ -155,7 +155,7 @@ export const WithPages = meta.story({
     docs: {
       description: {
         story:
-          'Een speler met `href` heeft een naam die een link is: de scorer, de assist en wie erin komt. Een speler van de tegenstander, of een naam zonder pagina, blijft gewone tekst.',
+          'Een speler met `href` heeft een naam die een link is: de scorer, de assist en wie erin komt. Een speler zonder pagina blijft gewone tekst.',
       },
     },
   },

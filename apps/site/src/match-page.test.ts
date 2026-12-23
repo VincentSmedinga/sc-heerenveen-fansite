@@ -652,11 +652,80 @@ describe('a player with a namesake', () => {
   })
 })
 
+describe('an opponent who has a page as a player of ours', () => {
+  const page = () => {
+    const reported = reportedMatch()
+
+    // Frank Dummydijk scores, and is sent off.
+    reported.opponentPersons.set(109, {
+      familyName: 'Dummydijk',
+      familyNamePrefix: null,
+      givenName: 'Frank',
+      slug: 'frank-dummydijk',
+    })
+    reported.opponentPersons.set(105, {
+      familyName: 'Proef',
+      familyNamePrefix: null,
+      givenName: 'Anna',
+      slug: null,
+    })
+
+    return buildMatchPage(matchPageDataOf(reported, [], true))
+  }
+  const href = '/spelers/frank-dummydijk'
+  const linked = (players: readonly { name: { href?: string | undefined } }[]) =>
+    players.flatMap((one) => one.name.href ?? [])
+
+  it('has a link on the pitch, among the scorers and in the course of the match', () => {
+    const { events, pitch, scorersAgainst } = page()
+
+    expect(linked(pitch.opponent?.players ?? [])).toEqual([href])
+    expect(scorersAgainst.map((scorer) => scorer.href)).toEqual([href])
+    expect(events).toContainEqual(expect.objectContaining({ kind: 'goal', player: expect.objectContaining({ href }) }))
+  })
+
+  it('leaves every other opponent without a link', () => {
+    const { bench, pitch, substitutes } = page()
+    const all = [...(pitch.opponent?.players ?? []), ...(substitutes.opponent ?? []), ...(bench.opponent ?? [])]
+
+    expect(linked(all)).toEqual([href])
+  })
+})
+
+describe('a scorer without a line-up row who has a page as a player of ours', () => {
+  it('has a link among the scorers and in the course of the match', () => {
+    const reported = reportedMatch()
+
+    reported.stored.goals.push({
+      ...reported.stored.goals[1]!,
+      appearanceId: null,
+      id: 90,
+      name: 'Gijs Proef',
+      penalty: false,
+      sourceName: 'Gijs Proef',
+    })
+    reported.scorerSlugs.set(90, 'gijs-proef')
+
+    const { events, scorersAgainst } = buildMatchPage(matchPageDataOf(reported, [], true))
+    const href = '/spelers/gijs-proef'
+
+    expect(scorersAgainst.flatMap((scorer) => scorer.href ?? [])).toEqual([href])
+    expect(events).toContainEqual(
+      expect.objectContaining({ kind: 'goal', player: { givenName: 'Gijs Proef', href, surname: '' } }),
+    )
+  })
+})
+
 describe('a player of the opponent', () => {
   const page = () => {
     const reported = reportedMatch()
 
-    reported.opponentPersons.set(103, { familyName: 'Proefland', familyNamePrefix: 'van', givenName: 'Dirk' })
+    reported.opponentPersons.set(103, {
+      familyName: 'Proefland',
+      familyNamePrefix: 'van',
+      givenName: 'Dirk',
+      slug: null,
+    })
 
     return buildMatchPage(matchPageDataOf(reported, [], true))
   }

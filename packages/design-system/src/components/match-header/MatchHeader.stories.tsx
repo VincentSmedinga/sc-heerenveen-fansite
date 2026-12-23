@@ -148,12 +148,12 @@ const scorersWithPages = {
 
 export const ScorersWithPages = meta.story({
   args: scorersWithPages,
-  name: 'Doelpuntenmakers van ons met een pagina zijn een link',
+  name: 'Doelpuntenmakers met een pagina zijn een link',
   parameters: {
     docs: {
       description: {
         story:
-          'Een speler van ons met een pagina heeft `href`: zijn naam is een link, de minuut en het merkje staan erbuiten. Een speler van de tegenstander blijft gewone tekst.',
+          'Een speler met een pagina heeft `href`, ook een speler van de tegenstander: zijn naam is een link, de minuut en het merkje staan erbuiten. Wie geen pagina heeft, blijft gewone tekst.',
       },
     },
   },
