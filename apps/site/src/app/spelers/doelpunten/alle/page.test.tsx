@@ -249,11 +249,9 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
 
     const card = cardOf(await render(), 'records')
 
-    expect(card).toContain('Meeste doelpunten in één seizoen 3 doelpunten Pier Drie , 2003/04')
-    expect(card).toContain(
-      'Meeste doelpunten in één wedstrijd 3 doelpunten Pier Drie , sc Heerenveen 3–0 FC Proef, 12 september 2003, seizoen 2003/04',
-    )
-    expect(card).toContain('Snelste doelpunt minuut 7 Pier Drie')
+    expect(card).toContain('Meeste doelpunten in één seizoen 3 doelpunten Pier Drie seizoen 2003/04')
+    expect(card).toContain('Meeste doelpunten in één wedstrijd 3 doelpunten Pier Drie tegen FC Proef, 12 sep 2003')
+    expect(card).toContain('Snelste doelpunt 7’ minuut 7 Pier Drie')
     // Nobody has a date of birth.
     expect(card).not.toContain('Jongste doelpuntenmaker')
   })

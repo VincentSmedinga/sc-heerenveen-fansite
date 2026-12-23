@@ -4784,6 +4784,7 @@
 - **Later:** zie _Op de wedstrijdpagina linkt elke tegenstander met een spelerspagina naar die pagina_ (23 december 2026, #2472): op de wedstrijdpagina is een tegenstander met een spelerspagina wel een link.
   De lijsten met doelpuntenmakers op andere pagina's linken nog alleen onze spelers.
 - **Later:** sinds #2480 (23 december 2026) zijn de spelers op het veld ook links; zie _De spelers op het veld zijn links, met een streep onder de naam die er altijd is_ in `designsysteem.md`.
+- **Later:** zie _Records van spelers: het getal groot, één regel per speler met de wedstrijd als link_ (8 december 2026): op de kaart Records van Doelpunten is de naam van de speler tekst.
 
 ## De pagina van een speler begint met een link terug naar Spelers en met zijn kerngetallen
 
@@ -6026,6 +6027,7 @@
   Bij alle seizoenen noemt elke regel ook het seizoen van de wedstrijd.
   Op `/spelers/cijfers/alle` blijft de kaart tot #1890 zoals ze was.
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaart staat op Doelpunten, voor een seizoen en voor alle seizoenen, niet meer op `/spelers/cijfers/alle` (#1885, #1890).
+  Zie ook _Records van spelers: het getal groot, één regel per speler met de wedstrijd als link_ (8 december 2026): de regels met de uitslag, twee links en het seizoen achter de dag zijn vervangen.
 
 ## Wedstrijden · Cijfers heeft de kaart Seizoen voor seizoen, met een rij per seizoen
 
@@ -13731,6 +13733,18 @@
 - **Alternatieven:** twee kaarten houden.
 - **Keuze bij het bouwen** (23 december 2026): de link naar de lijst staat in een vak zonder eigen ruimte (`Contents`).
   De flow geeft daarom het laatste kind van zo'n vak de grote stap als er een kop volgt (`utilities/flow.css`), zodat "Strafschoppen" niet tegen de link staat.
+
+## Records van spelers: het getal groot, één regel per speler met de wedstrijd als link
+
+- **Datum:** 8 december 2026
+- **Besluit:** de kaart Records van Doelpunten van Spelers is een `RecordList`: het getal groot, met het woord eronder, en daarnaast één regel per speler.
+  De regel is de naam en dan stil "tegen <club>, 12 mrt 1994", of "seizoen 1999/00" bij de meeste doelpunten in een seizoen.
+  Alleen de wedstrijd is een link, als ze een pagina heeft; de naam van de speler is tekst.
+  De uitslag, de thuisclub en bij alle seizoenen het seizoen achter de dag staan er niet meer.
+  Het snelste doelpunt toont `1’`, en een schermlezer hoort "minuut 1".
+  De twee andere kaarten die Records heten (Wedstrijden) blijven zoals ze zijn.
+- **Waarom:** twee links, meerdere lettergroottes en doorlopende grijze regels maakten de kaart moeilijk te lezen.
+- **Alternatieven:** de speler als link, zoals bij de andere kaarten (dan is de wedstrijdpagina vanaf de kaart niet te bereiken); "1" met "minuut" eronder (leest als een duur); dezelfde vorm voor alle drie de kaarten Records.
 
 ## Doelpunten van een seizoen heeft geen regel "Sinds …" onder de kerngetallen
 

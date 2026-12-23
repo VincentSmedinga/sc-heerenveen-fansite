@@ -153,7 +153,7 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
       'records',
       'Records',
       Object.keys(records).length > 0
-        ? PlayerRecordsCard({ coverage, matches, records, reportHrefs, surface: 'default', withSeason: true })
+        ? PlayerRecordsCard({ coverage, matches, records, reportHrefs, surface: 'default' })
         : null,
     ),
   )

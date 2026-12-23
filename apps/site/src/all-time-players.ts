@@ -1,7 +1,5 @@
 import type { listAllMatchGoals } from '@fansite/db/queries'
 
-import { homeFirst } from '@fansite/design-system/score'
-
 import type { PersonTraits } from './goal-groups'
 
 import { type CompetitionChoice, countsFor } from './competition'
@@ -191,13 +189,6 @@ export function countPlaces(counts: Map<string, { goal: ScorerGoal; times: numbe
     .filter((place) => place.position <= places)
 }
 
-/** The match as a line: the home side first, with our goals first only when we play at home. */
-const matchLabel = ({ goalsAgainst, goalsFor, home, opponent }: AllTimeMatch) => {
-  const [first, second] = homeFirst(home, 'sc Heerenveen', opponent)
-
-  return `${first} ${homeFirst(home, goalsFor, goalsAgainst).join('–')} ${second}`
-}
-
 /** The places of a short list as rows of `TopScorersTable`; equal counts share a row. */
 export function countRows(places: readonly CountPlace[]) {
   const rows: {
@@ -355,7 +346,7 @@ export type RecordEntry = {
   match?: {
     competition: string
     date: string
-    label: string
+    opponent: string
     round: string
     season: string
   }
@@ -515,7 +506,7 @@ export function playerRecordsOf(
     const where = {
       competition: match.competition,
       date: match.matchDate,
-      label: matchLabel(match),
+      opponent: match.opponent,
       round: match.round,
       season: match.season,
     }
