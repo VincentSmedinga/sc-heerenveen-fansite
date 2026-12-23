@@ -53,6 +53,8 @@ const meta = preview.meta({
           'In een `Card` loopt een liggend veld tot de randen van de kaart, en een half veld staat links met wat onder het veld hoort ernaast. Geef de kop van de kaart mee als `heading`, dan staat hij op de regel van de clubs.',
           'Onder elke speler staat zijn hele naam. Een lange naam loopt door op een volgende regel, en dan wordt het veld hoger waar dat nodig is.',
           'Een schermlezer hoort per team op het veld een lijst met één zin per speler. Alleen een team dat niet op het veld staat, heeft eronder een zin, een kop en zijn spelers als lijst, met boven elke naam een dunne lijn.',
+          'Achter een naam in die lijst staan zijn doelpunten en kaarten, zoals bij de wissels; een benutte strafschop heeft "str." en een rode kaart "rood".',
+          'Ging een basisspeler uit die lijst eruit, dan staat onder zijn naam de rode pijl met de minuut.',
           'Hij is gebouwd uit `PitchPlayer`, `PlayerName`, `MatchIcon`, `Heading` en `Tag`.',
         ].join('\n'),
       },
@@ -606,6 +608,31 @@ export const PlacesUnknown = meta.story({
   },
   decorators: [phone],
   name: 'Plaatsen op het veld niet bekend',
+})
+
+export const ListWithGoalsAndCards = meta.story({
+  args: {
+    headingLevel: 3,
+    ours: {
+      ...ours(null),
+      players: ourPlayers({
+        6: {
+          cards: [
+            { kind: 'yellow-card', minute: 27 },
+            { kind: 'yellow-red-card', minute: 80 },
+          ],
+        },
+        9: { goals: [{ minute: 54, penalty: true }] },
+        10: {
+          cards: [{ kind: 'red-card', minute: null }],
+          goals: [{ minute: 18 }, { minute: 29 }, { minute: 61 }, { minute: 90, stoppageMinutes: 2 }],
+          name: { givenName: 'Okke', href: '#sjabloon', surname: 'Sjabloonstra-van Voorbeeldhuizen' },
+        },
+      }),
+    },
+  },
+  decorators: [phone],
+  name: 'De lijst met doelpunten en kaarten',
 })
 
 export const NoPitch = meta.story({

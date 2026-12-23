@@ -33,6 +33,20 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /*
+   * The parts of the card under the pitch and its legend (the notes, the list of each team and
+   * the substitutes) stand further apart than the lines within a part, so a heading belongs to
+   * what is under it. The pitch and what stands above it keep their place.
+   */
+  .hf-match-pitch
+    > :not(.hf-match-pitch-header)
+    + :not(.hf-match-pitch-teams, .hf-match-pitch-field, .hf-match-pitch-legend, .hf-match-pitch-one),
+  .hf-match-pitch-beside,
+  .hf-match-pitch-roster > .hf-match-pitch-note + * {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- parts apart */
+    margin-block-start: calc(var(--hf-space-m) - var(--hf-space-s));
+  }
+
   /* Above the pitch: each team with the colour of its disc and its formation. */
   .hf-match-pitch-teams {
     display: flex;
@@ -513,6 +527,35 @@
     padding-inline-start: 0;
   }
 
+  /* A row: the shirt number in its column, and the name with its marks beside it. */
+  .hf-match-pitch-roster-line {
+    column-gap: var(--hf-space-s);
+    display: flex;
+  }
+
+  /* Centred, on one line with the numbers of the bench and the discs of the substitutes. */
+  .hf-match-pitch-roster-line > .hf-player-name-number {
+    inline-size: 2rem;
+    text-align: center;
+  }
+
+  /* The marks go on behind the name, and under it where they don't fit. */
+  .hf-match-pitch-roster-text {
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+
+    /* In the line, so the marks follow it; the padding keeps the target 24 pixels high. */
+    .hf-player-name > a {
+      display: inline;
+      padding-block: var(--hf-space-xs);
+    }
+  }
+
+  /* A goal or a card behind a name: the line breaks between two marks, never within one. */
+  .hf-match-mark {
+    white-space: nowrap;
+  }
+
   /*
    * From 40 rem the pitch lies down, 16 to 9 (3 to 2 with a crowded row, which needs more
    * height for the names), and everything turns a quarter: the stripes, the lines and the
@@ -788,6 +831,7 @@
         > .hf-match-pitch-beside {
           align-self: start;
           grid-area: 1 / 2 / span 2;
+          margin-block-start: 0;
         }
       }
 

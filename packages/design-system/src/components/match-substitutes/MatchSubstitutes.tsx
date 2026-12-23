@@ -1,10 +1,11 @@
-import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
+import { type ComponentPropsWithoutRef, type ReactNode } from 'react'
 
 import { classNames } from '../classNames'
 import { Heading, type HeadingLevel } from '../heading/Heading'
 import { MatchIcon } from '../match-icon/MatchIcon'
-import { pitchMinute, type PitchPlayerGoal, pitchRingArc } from '../match-pitch/PitchPlayer'
+import { pitchMinute, type PitchPlayerCard, type PitchPlayerGoal, pitchRingArc } from '../match-pitch/PitchPlayer'
 import { PlayerDisc } from '../match-pitch/PlayerDisc'
+import { markWords, PlayerMarks } from '../match-pitch/PlayerMarks'
 import { type MatchPlayerName } from '../match-timeline/MatchTimeline'
 import { PlayerName } from '../player-name/PlayerName'
 
@@ -17,6 +18,8 @@ export type MatchBenchPlayer = {
 
 /** A substitute who came on, with what he did. */
 export type MatchSubstitute = {
+  /** All his cards, in the order of the clock. Leave it out for none. */
+  cards?: readonly PitchPlayerCard[] | undefined
   /** His goals after he came on, in the order of the clock. Leave it out for none. */
   goals?: readonly PitchPlayerGoal[] | undefined
   /** The minute he came on. */
@@ -35,13 +38,13 @@ export type MatchSubstitute = {
 export type MatchSubstitutesProps = Omit<ComponentPropsWithoutRef<'section'>, 'children'> & {
   /**
    * The players who sat on the bench and did not come on, in the order they are shown: the
-   * caller puts them in the order of the shirt numbers. Leave it out, or give none, for a team
-   * whose bench we do not know: the list "Op de bank" is then not there at all.
+   * caller puts them in the order of the shirt numbers. They follow the substitutes in the
+   * same list. Leave it out, or give none, for a team whose bench we do not know.
    */
   bench?: readonly MatchBenchPlayer[] | undefined
   /**
    * Whether we don't know who stayed on the bench of this team. The sentence "Wie op de bank
-   * bleef, weten we niet." then stands under the substitutes, so a missing list "Op de bank"
+   * bleef, weten we niet." then stands under the substitutes, so a bench we do not know
    * doesn't look like an empty bench.
    */
   benchUnknown?: boolean | undefined
@@ -76,19 +79,21 @@ const minuteWords = (minute: number, stoppageMinutes?: number | undefined) =>
 const clock = (minute: number, stoppageMinutes?: number | undefined) => minute + (stoppageMinutes ?? 0) / 100
 
 /**
- * The sentence a screen reader hears for a player on the bench, such as "Jan Jansen, rugnummer
- * 12". A player without a shirt number is his name only.
+ * The sentence a screen reader hears for a player on the bench who did not come on, such as
+ * "Jan Jansen, rugnummer 12, niet ingevallen". Without a shirt number there is no word about
+ * it.
  */
 export function benchSentence(player: MatchBenchPlayer): string {
-  return player.shirtNumber === null
-    ? fullName(player.name)
-    : `${fullName(player.name)}, rugnummer ${player.shirtNumber}`
+  const number = player.shirtNumber === null ? [] : [`rugnummer ${player.shirtNumber}`]
+
+  return [fullName(player.name), ...number, 'niet ingevallen'].join(', ')
 }
 
 /**
  * The sentence a screen reader hears for a substitute, such as "Sven Kuipers, rugnummer 2,
  * doelpunt in minuut 85, erin in minuut 62 voor Lars Dijkstra". The order is the one of the
- * drawing: the name and his goals first, the substitution last, so a goal can only be his.
+ * drawing: the name, his goals and his cards first, the substitution last, so a mark can only
+ * be his.
  * Every mark in the line has a word in it, so no mark is the only sign.
  */
 export function substituteSentence(substitute: MatchSubstitute): string {
@@ -98,11 +103,7 @@ export function substituteSentence(substitute: MatchSubstitute): string {
     parts.push(`rugnummer ${substitute.shirtNumber}`)
   }
 
-  for (const goal of substitute.goals ?? []) {
-    const word = goal.ownGoal === true ? 'eigen doelpunt' : 'doelpunt'
-
-    parts.push(goal.minute === null ? word : `${word} in minuut ${minuteWords(goal.minute, goal.stoppageMinutes)}`)
-  }
+  parts.push(...markWords({ cards: substitute.cards ?? [], goals: substitute.goals ?? [] }))
 
   parts.push(
     `erin in minuut ${minuteWords(substitute.minute, substitute.stoppageMinutes)} voor ${fullName(substitute.playerOut)}`,
@@ -127,19 +128,18 @@ const Line = ({ children, href }: { children: ReactNode; href: string | undefine
   )
 
 /**
- * The substitutes of one team who came on, under a heading "Wissels <team>". Each has a
- * disc with the shirt number and a ring that starts at the minute he came on (the same as
- * on the pitch, without the quiet track under it) and his name. When he scored, his goals
- * follow the name on the same line, each as an icon with its minute, after a dot. Under
- * that, in small letters, is the substitution: the icon "erin", the minute and "voor <name>".
- * A team without substitutes says "Geen wissels." With `benchUnknown` it says under them that
- * we don't know who stayed on the bench. Under them, when some players on the bench
- * did not come on, is the list "Op de bank": a label in small letters and a line for each
- * player with his shirt number and name, without a disc, a ring or minutes, since he did not
- * play. Each list has a name for a screen reader and one sentence for each line
- * (`substituteSentence`, `benchSentence`); everything drawn is hidden from it. Put the lists of
- * the two teams in `MatchSubstitutes.Group`, which puts them side by side from 22 rem wide.
- * match-substitutes.css gives it its look.
+ * The substitutes of one team, under a heading "Wissels <team>", in one list. First those who
+ * came on: each has a disc with the shirt number and a ring that starts at the minute he came
+ * on (the same as on the pitch, without the quiet track under it) and his name. His goals and
+ * his cards follow the name on the same line (`PlayerMarks`), each as an icon with its minute,
+ * after a dot. Under that, in small letters, is the substitution: the icon "erin", the minute
+ * and "voor <name>". Right after them stand the players who stayed on the bench, with only
+ * the shirt number and name, without a disc, a ring or minutes, since they did not play. A
+ * team where nobody came on says "Geen wissels." above its bench. With `benchUnknown` it says
+ * under the list that we don't know who stayed on the bench. The list has a name for a screen
+ * reader and one sentence for each line (`substituteSentence`, `benchSentence`); everything
+ * drawn is hidden from it. Put the lists of the two teams in `MatchSubstitutes.Group`, which
+ * puts them side by side from 22 rem wide. match-substitutes.css gives it its look.
  */
 export const MatchSubstitutes = ({
   bench = [],
@@ -162,9 +162,8 @@ export const MatchSubstitutes = ({
       <Heading appearance={4} level={headingLevel}>
         Wissels {team}
       </Heading>
-      {ordered.length === 0 ? (
-        <p className="hf-meta hf-match-substitutes-none">Geen wissels.</p>
-      ) : (
+      {ordered.length === 0 ? <p className="hf-meta hf-match-substitutes-none">Geen wissels.</p> : null}
+      {ordered.length === 0 && bench.length === 0 ? null : (
         <ul aria-label={`Wissels ${team}`} className="hf-match-substitutes-list" role="list">
           {ordered.map((substitute, index) => (
             <li key={substitute.shirtNumber ?? `no-number-${index}`}>
@@ -188,15 +187,7 @@ export const MatchSubstitutes = ({
                   <span className="hf-match-substitutes-text">
                     <span className="hf-match-substitutes-title">
                       <PlayerName givenName={substitute.name.givenName} surname={substitute.name.surname} />
-                      {substitute.goals?.map((goal, goalIndex) => (
-                        <Fragment key={`${goal.minute ?? 'unknown'}-${goal.stoppageMinutes ?? 0}-${goalIndex}`}>
-                          {' '}
-                          <span className="hf-meta hf-match-substitutes-goal">
-                            · <MatchIcon name={goal.ownGoal === true ? 'ownGoal' : 'goal'} />{' '}
-                            {pitchMinute(goal.minute, goal.stoppageMinutes)}
-                          </span>
-                        </Fragment>
-                      ))}
+                      <PlayerMarks cards={substitute.cards ?? []} goals={substitute.goals ?? []} />
                     </span>
                     <span className="hf-meta hf-match-substitutes-detail">
                       <MatchIcon name="in" /> {pitchMinute(substitute.minute, substitute.stoppageMinutes)} voor{' '}
@@ -207,29 +198,20 @@ export const MatchSubstitutes = ({
               </Line>
             </li>
           ))}
+          {bench.map((player, index) => (
+            <li className="hf-match-substitutes-bench" key={`bench-${player.shirtNumber ?? 'no-number'}-${index}`}>
+              <Line href={player.name.href}>
+                <span className="hf-visually-hidden">{benchSentence(player)}</span>
+                <span aria-hidden="true" className="hf-match-substitutes-bench-line">
+                  <span className="hf-match-substitutes-bench-number">{player.shirtNumber}</span>
+                  <PlayerName givenName={player.name.givenName} surname={player.name.surname} />
+                </span>
+              </Line>
+            </li>
+          ))}
         </ul>
       )}
       {benchUnknown ? <p className="hf-meta hf-match-substitutes-none">Wie op de bank bleef, weten we niet.</p> : null}
-      {bench.length === 0 ? null : (
-        <div className="hf-match-substitutes-bench">
-          <p aria-hidden="true" className="hf-meta hf-match-substitutes-bench-label">
-            Op de bank
-          </p>
-          <ul aria-label={`Op de bank ${team}`} className="hf-match-substitutes-list" role="list">
-            {bench.map((player, index) => (
-              <li key={`${player.shirtNumber ?? 'no-number'}-${index}`}>
-                <Line href={player.name.href}>
-                  <span className="hf-visually-hidden">{benchSentence(player)}</span>
-                  <span aria-hidden="true" className="hf-match-substitutes-bench-line">
-                    <span className="hf-match-substitutes-bench-number">{player.shirtNumber}</span>
-                    <PlayerName givenName={player.name.givenName} surname={player.name.surname} />
-                  </span>
-                </Line>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </section>
   )
 }

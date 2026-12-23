@@ -18,6 +18,11 @@ export type PitchPlayerData = {
   /** Whether he is the captain: a mark and the word in the sentence. */
   captain?: boolean | undefined
   card?: PitchPlayerCard | undefined
+  /**
+   * All his cards, in the order of the clock, for a list of players: the pitch draws `card`
+   * only. Without it a list shows `card`.
+   */
+  cards?: readonly PitchPlayerCard[] | undefined
   /** His goals, in the order of the clock. A player without any leaves it out. */
   goals?: readonly PitchPlayerGoal[] | undefined
   /**
@@ -39,8 +44,11 @@ export type PitchPlayerData = {
    * reader and the list of a team that is not on the pitch keep `name`.
    */
   shortName?: string | undefined
-  /** The minute he was substituted. Leave it out for a player who stayed on or was sent off. */
-  substitutedOffAt?: number | undefined
+  /**
+   * The minute he was substituted, or `null` when nobody knows it. Leave it out for a player
+   * who stayed on or was sent off.
+   */
+  substitutedOffAt?: null | number | undefined
 }
 
 /** A goal of the player. `ownGoal` is a goal against his own team. */
@@ -48,6 +56,8 @@ export type PitchPlayerGoal = {
   /** Empty when nobody knows the minute: the sentence then has the goal and no minute. */
   minute: null | number
   ownGoal?: boolean | undefined
+  /** Whether it was scored from the penalty spot: a list of players then writes "str.". */
+  penalty?: boolean | undefined
   /** The minutes of added time after `minute`, as the 2 of 90+2. */
   stoppageMinutes?: number | undefined
 }
@@ -77,13 +87,13 @@ export const pitchMinute = (minute: null | number, stoppageMinutes?: number | un
 const withMinute = (word: string, minute: null | number, stoppageMinutes?: number | undefined) =>
   minute === null ? word : `${word} ${pitchMinute(minute, stoppageMinutes)}`
 
-const cardWords: Record<PitchPlayerCard['kind'], string> = {
+export const cardWords: Record<PitchPlayerCard['kind'], string> = {
   'red-card': 'rode kaart',
   'yellow-card': 'gele kaart',
   'yellow-red-card': 'geel-rode kaart',
 }
 
-const cardIcons: Record<PitchPlayerCard['kind'], MatchIconName> = {
+export const cardIcons: Record<PitchPlayerCard['kind'], MatchIconName> = {
   'red-card': 'redCard',
   'yellow-card': 'yellowCard',
   'yellow-red-card': 'yellowRedCard',
@@ -160,7 +170,7 @@ export function pitchPlayerSentence(player: PitchPlayerData): string {
   }
 
   if (player.substitutedOffAt !== undefined) {
-    parts.push(`eruit ${pitchMinute(player.substitutedOffAt)}`)
+    parts.push(withMinute('eruit', player.substitutedOffAt))
   }
 
   parts.push(`${player.minutesPlayed} ${player.minutesPlayed === 1 ? 'minuut' : 'minuten'}`)
@@ -208,6 +218,7 @@ const GoalMark = ({ group }: { group: readonly PitchPlayerGoal[] }) => (
 export const PitchPlayer = ({
   captain,
   card,
+  cards,
   className,
   colour,
   extraTime = false,
@@ -226,6 +237,7 @@ export const PitchPlayer = ({
   const player: PitchPlayerData = {
     captain,
     card,
+    cards,
     goals,
     minutesFrom,
     minutesPlayed,

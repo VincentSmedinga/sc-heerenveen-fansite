@@ -3147,6 +3147,7 @@
   De zin voor een schermlezer begint dus met de naam en de doelpunten en eindigt met "erin in minuut 62 voor Lars Dijkstra".
 - **Later:** zie _De wissels staan eerder naast elkaar, met de thuisclub links_ (30 november 2026): de twee teams staan naast elkaar vanaf 22 rem in plaats van 40 rem.
 - **Later:** zie _De bank die niet inviel staat als lijst onder de wissels_ (17 december 2026): een speler op de bank die niet inviel staat er wel bij, in een eigen lijst "Op de bank" onder de wissels (#855).
+- **Later:** zie _De lijst van een team dat niet op het veld staat, toont doelpunten en kaarten in de vorm van de wissels_ (23 december 2026): de wissels tonen ook hun kaarten, en "str." bij een benutte strafschop.
 
 ## Bij een invaller staan zijn doelpunten bij zijn naam en de wissel op een eigen regel
 
@@ -3157,6 +3158,7 @@
 - **Waarom:** de doelpunten stonden direct achter de naam van de vervangen speler en leken van hem te zijn, terwijl ze van de invaller zijn.
 - **Alternatieven:** de doelpunten op één regel met de wissel laten staan, maar vóór "voor" (de naam van de ander staat dan nog op dezelfde regel, en een rij met veel doelpunten wordt lang); de naam van de vervangen speler weglaten (dan zegt de lijst niet meer voor wie hij kwam, wat #849 juist wilde); de kaarten er meteen bij zetten (de lijst toont er nu geen, dat is een eigen issue).
 - **Later:** vervangt de volgorde van de kleine regel in _De wissels per team tonen alleen wie speelde, en delen de stip en de boog met het veld_ (7 november 2026).
+- **Later:** zie _De lijst van een team dat niet op het veld staat, toont doelpunten en kaarten in de vorm van de wissels_ (23 december 2026): achter de naam staan na de doelpunten ook de kaarten.
 
 ## `SideBySide` zet twee delen van één taak naast elkaar, en `MatchTimeline` kan een regel omkaderen
 
@@ -5320,6 +5322,7 @@
 - **Waarom:** het veld noemt elke speler al, ook voor een schermlezer.
   Wie een doelpunt of kaart had of inviel, houdt elders op de pagina zijn link.
 - **Alternatieven:** de lijst houden; onze spelers op het veld een link naar hun pagina geven.
+- **Later:** zie _De lijst van een team dat niet op het veld staat, toont doelpunten en kaarten in de vorm van de wissels_ (23 december 2026): de lijst toont bij elke speler zijn doelpunten en kaarten.
 
 ## De wissels staan eerder naast elkaar, met de thuisclub links
 
@@ -7764,6 +7767,7 @@
   Bij de meeste wedstrijden kennen we de bank niet, dus een zin als "Geen spelers op de bank" zou daar onjuist zijn.
   Een stip met een lege ring zou een speler die niet speelde op een wisselaar laten lijken.
 - **Alternatieven:** de bank alleen in Beheer houden; een zin als "De bank is niet bekend", die overal zou staan; de stip met een lege ring.
+- **Later:** zie _Wie op de bank bleef, staat zonder eigen kopje in de lijst van de wissels_ (23 december 2026): het label "Op de bank" en de aparte lijst zijn weg.
 
 ## Een sorteerknop staat met zijn focusrand binnen het vlak van de tabel
 
@@ -8399,3 +8403,52 @@
   Op papier blijft een rij met label en balk op één pagina (`break-inside: avoid`).
 - **Waarom:** twee kolommen van gelijke breedte braken "sc Heerenveen" in een smalle kaart, en Chromium zette op liggend papier een label over de balk erboven.
 - **Alternatieven:** de namen in elke smalle kaart onder elkaar, ook als ze naast elkaar passen; de hele kaart niet laten breken (een kaart die hoger is dan een pagina breekt toch).
+
+## De lijst van een team dat niet op het veld staat, toont doelpunten en kaarten in de vorm van de wissels
+
+- **Datum:** 23 december 2026
+- **Besluit:** in de lijst onder het veld (`MatchPitch`) en bij de wissels (`MatchSubstitutes`) staan achter de naam eerst elk doelpunt en dan elke kaart, op volgorde van de klok (#2465).
+  Een teken is een punt, het pictogram en de minuut; een benutte strafschop heeft "str." erachter en een rode kaart "rood".
+  Een gele en een rode kaart hebben dezelfde vorm, en zonder "rood" is kleur het enige verschil (WCAG 1.4.1).
+  De wissels tonen daarmee ook hun kaarten en strafschoppen.
+  Beide lijsten tekenen de tekens met `PlayerMarks`.
+  In de lijst is alleen de naam de link.
+  Een schermlezer hoort per regel de naam, het rugnummer, "aanvoerder" en dan de tekens in woorden.
+  Het veld zelf toont zoals eerst alleen de zwaarste kaart.
+- **Waarom:** wie scoorde of een kaart kreeg, hoort niet weg te vallen omdat de formatie niet getekend kan worden, en twee lijsten in dezelfde kaart zien er hetzelfde uit.
+- **Alternatieven:** één bal met vier minuten erachter (wijkt af van de wissels); de tekens alleen in de nieuwe lijst (dan verschillen de twee lijsten).
+
+## Tussen de onderdelen van de kaart "Opstelling" staat `--hf-space-m`
+
+- **Datum:** 23 december 2026
+- **Besluit:** onder het veld en zijn uitleg staat tussen de onderdelen van de kaart (de opmerkingen, de lijst van elk team, de wissels van elk team met de bank) `--hf-space-m` (#2465).
+  Tussen een kop en wat erbij hoort, staat `--hf-space-s`.
+  Het veld en wat erboven staat, veranderen niet.
+- **Waarom:** een kop hoort bij wat eronder staat, en niet bij de naam erboven.
+- **Alternatieven:** alleen boven "Wissels" meer ruimte (dan verschillen de onderdelen onderling).
+
+## Een basisspeler in de lijst die eruit ging, heeft de rode pijl onder zijn naam
+
+- **Datum:** 23 december 2026
+- **Besluit:** in de lijst onder het veld staat bij een basisspeler die eruit ging op de tweede regel onder zijn naam de rode pijl omlaag en de minuut, zonder het woord "eruit" (#2465).
+  Is hij ook aanvoerder, dan staan "aanvoerder" en de pijl op die regel, met een punt ertussen.
+  Een schermlezer hoort "eruit in minuut 74" na de doelpunten en de kaarten.
+  Het veld zelf blijft "eruit 62’" schrijven.
+- **Waarom:** zo houden de doelpunten en kaarten de regel van de naam, zoals bij de wissels.
+- **Alternatieven:** achter de naam bij de andere tekens (de regel loopt dan eerder door); het woord "eruit" erbij, zoals op het veld (de pijl zegt het al).
+
+## Wie op de bank bleef, staat zonder eigen kopje in de lijst van de wissels
+
+- **Datum:** 23 december 2026
+- **Besluit:** onder "Wissels `<team>`" staan in één lijst eerst wie erin kwam en direct daarna wie op de bank bleef, op rugnummer, zonder kopje "Op de bank" (#2465).
+  Een schermlezer hoort één lijst, met bij wie niet speelde "niet ingevallen".
+- **Waarom:** de ring, de pijl en de minuut zeggen al wie erin kwam, en de kaart heeft zo een onderdeel minder.
+- **Alternatieven:** het kopje "Op de bank" houden (een extra onderdeel in een volle kaart).
+
+## In de kaart "Opstelling" staan alle rugnummers gecentreerd in een kolom van 2rem
+
+- **Datum:** 23 december 2026
+- **Besluit:** in de lijst onder het veld staan de rugnummers gecentreerd in een kolom van 2rem, zoals op de bank en in de rondjes van de wissels (#2465).
+  Alleen in deze kaart; elders blijft het nummer bij de naam van een speler links staan, en een lijst zonder nummers houdt geen kolom.
+- **Waarom:** zo staan de nummers van de lijst, de bank en de rondjes op één lijn.
+- **Alternatieven:** rechts uitgelijnd (dan staan ze uit de lijn met de nummers in de rondjes).
