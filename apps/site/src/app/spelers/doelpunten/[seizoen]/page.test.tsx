@@ -3,8 +3,6 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { AllTimeMatch } from '#src/all-time-players'
-
 import {
   getAllTimeMatches,
   getMatchData,
@@ -79,13 +77,6 @@ const cardOf = (html: string, id: string) => {
     .trim()
 }
 
-/** The line "Sinds …" under the key figures: its text and the address of its link. */
-const sinceOf = (html: string) => {
-  const line = /<p[^>]*>(Sinds .*?)<\/p>/.exec(html)?.[1]
-
-  return { href: /<a href="([^"]+)"/.exec(line ?? '')?.[1], text: (line ?? '').replaceAll(/<[^>]*>/g, '') }
-}
-
 const page = (seizoen: string, searchParams: SearchParams = {}) =>
   SeasonPlayerGoalsPage({ params: Promise.resolve({ seizoen }), searchParams: Promise.resolve(searchParams) })
 
@@ -99,50 +90,8 @@ const digestOf = async (promise: Promise<unknown>) =>
     (error: unknown) => (error as { digest?: string }).digest,
   )
 
-type AllTimeGoal = AllTimeMatch['goals'][number]
-
-/** A played match of any season with these scorers, one goal each, for the line "Sinds …". */
-const allTimeMatch = (season: string, scorers: string[], options: Partial<AllTimeMatch> = {}): AllTimeMatch => ({
-  competition: 'Eredivisie',
-  dataSource: 'wikipedia',
-  goals: scorers.map((player): AllTimeGoal => ({
-    minute: 10,
-    ours: true,
-    ownGoal: false,
-    penalty: false,
-    personFamilyName: player,
-    personFamilyNamePrefix: null,
-    personGivenName: null,
-    personId: [...player].reduce((sum, letter) => sum + letter.charCodeAt(0), 0),
-    personSlug: null,
-    player,
-    playerId: null,
-    playerPage: null,
-    stoppageMinutes: null,
-  })),
-  goalsAgainst: 0,
-  goalsFor: scorers.length,
-  home: true,
-  matchDate: `${season.slice(0, 4)}-09-12`,
-  neutral: false,
-  opponent: 'FC Proef',
-  penaltiesAgainst: null,
-  penaltiesFor: null,
-  round: 'Speelronde 1',
-  season,
-  status: 'played',
-  ...options,
-})
-
-// Every season since 2024/25: three goals of two players in the league and one in the cup.
-const allTimeMatches = [
-  allTimeMatch('2024/25', ['Speler A', 'Speler A', 'Speler B']),
-  allTimeMatch('2025/26', ['Speler C'], { competition: 'KNVB Beker' }),
-]
-
 beforeEach(() => {
   vi.mocked(getAllTimeMatches).mockReset()
-  vi.mocked(getAllTimeMatches).mockResolvedValue(allTimeMatches)
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
@@ -193,53 +142,11 @@ describe('the page /spelers/doelpunten/2025-26', () => {
     expect(html).toContain('href="/spelers/speeltijd/2025-26/alle-spelers?sorteer=assists"')
   })
 
-  it('has under the key figures the line "Sinds …", with the goals of every season and a link to all seasons that keeps the choice', async () => {
-    const all = sinceOf(await render())
-    const league = sinceOf(await render({ competitie: 'eredivisie' }))
-
-    expect(all).toEqual({
-      href: '/spelers/doelpunten/alle',
-      text: 'Sinds 2024/25: 4 doelpunten van 3 spelers. Toon alle seizoenen',
-    })
-    expect(league).toEqual({
-      href: '/spelers/doelpunten/alle?competitie=eredivisie',
-      text: 'Sinds 2024/25: 3 doelpunten van 2 spelers. Toon alle seizoenen',
-    })
-  })
-
-  it('puts the line "Sinds …" after the key figures and before the cards, and says nothing about matches when we know every scorer', async () => {
-    const html = await render()
-
-    expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(html.indexOf('Sinds 2024/25'))
-    expect(html.indexOf('Sinds 2024/25')).toBeLessThan(html.indexOf('id="doelpuntenmakers"'))
-    expect(html).not.toContain('Op basis van')
-  })
-
-  it('says "1 doelpunt van 1 speler" in the line "Sinds …" for one goal', async () => {
-    vi.mocked(getAllTimeMatches).mockResolvedValue([allTimeMatch('2024/25', ['Speler A'])])
-
-    expect(sinceOf(await render()).text).toBe('Sinds 2024/25: 1 doelpunt van 1 speler. Toon alle seizoenen')
-  })
-
-  it('has no line "Sinds …" without a goal in any season, or when the goals of all seasons can not be read, and logs it', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-
-    vi.mocked(getAllTimeMatches).mockResolvedValue([])
-
+  it('has no line under the key figures that puts the season next to all seasons (#2485)', async () => {
     expect(await render()).not.toContain('Sinds')
-
-    vi.mocked(getAllTimeMatches).mockRejectedValue(new Error('connect ECONNREFUSED 127.0.0.1:3306'))
-
-    const html = await render()
-
-    expect(html).not.toContain('Sinds')
-    expect(html).toContain('id="doelpuntenmakers"')
-    expect(error).toHaveBeenCalledWith(
-      'Could not read the goals of all seasons for /spelers/doelpunten: connect ECONNREFUSED 127.0.0.1:3306',
-    )
   })
 
-  it('asks for the data of the season, and has the cards of a season: Doelpuntenmakers, Records, Hattricks, Strafschoppen and Doelpunten per linie', async () => {
+  it('asks for the data of the season, and has the cards of a season: Doelpuntenmakers, Records, Hattricks en strafschoppen and Doelpunten per linie', async () => {
     const html = await render()
 
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2025/26')
@@ -247,8 +154,7 @@ describe('the page /spelers/doelpunten/2025-26', () => {
       'doelpuntenmakers',
       'matchwinnaars',
       'records',
-      'hattricks',
-      'strafschoppen',
+      'hattricks-en-strafschoppen',
       'doelpunten-per-linie',
     ])
     expect(html).toMatch(/<option value="2025-26" selected="">/)
@@ -262,18 +168,18 @@ describe('the page /spelers/doelpunten/2025-26', () => {
       matches: [{ ...earlier.matches[0]!, goals: [goal('Speler A', 1), goal('Speler A', 1), goal('Speler A', 1)] }],
     }
 
-    expect(cardOf(await render(), 'hattricks')).toContain('Hattricks Geen Dubbelslagen Speler A')
+    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Hattricks Geen Dubbelslagen Speler A')
 
     vi.mocked(getMatchData).mockResolvedValue({
       ...earlier,
       matches: [{ ...earlier.matches[0]!, goals: [goal('Speler A', 1), goal('Speler B', 2)] }],
     })
 
-    expect(cardOf(await render(), 'hattricks')).toContain('Hattricks Geen Dubbelslagen Geen')
+    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Hattricks Geen Dubbelslagen Geen')
 
     vi.mocked(getMatchData).mockResolvedValue(hattrick)
 
-    expect(cardOf(await render(), 'hattricks')).toContain('Hattricks Speler A Dubbelslagen Geen')
+    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Hattricks Speler A Dubbelslagen Geen')
   })
 
   it('puts the season of a season that is over on the cards, and leaves out Doelpunten per land', async () => {

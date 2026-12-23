@@ -9678,6 +9678,7 @@
 - **Later:** zie _De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet_ (13 december 2026, #2057): onder de grafiek van Historie linkt "De seizoenen" nu naar de pagina met alle seizoenen, en de zin zegt dat de cijfers van alle seizoenen daar staan.
 - **Later:** zie _Europese scheidsrechters hebben op Rondom een eigen kaart en pagina_ (20 december 2026, #2243): op Rondom van alle seizoenen staat de kaart Scheidsrechters in de eerste kolom, en Scheidsrechters in Europa boven Toeschouwers in de tweede.
 - **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md` (22 december 2026): "Grootste zege" op de kaart "Meer van …" noemt de thuisclub eerst, met "uit" ervoor bij een uitwedstrijd (#2374).
+- **Later:** zie _Doelpunten van een seizoen heeft geen regel "Sinds …" onder de kerngetallen_ (23 december 2026, #2485): op Doelpunten van Spelers vervalt de regel. De themapagina's van Wedstrijden houden hem.
 
 ## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa
 
@@ -10308,6 +10309,7 @@
 - **Alternatieven:** de kaart Bijzondere doelpunten houden bij een seizoen en de drie kaarten alleen bij alle seizoenen; Records ook bij een seizoen met de meeste doelpunten in een seizoen (de eerste rij van Doelpuntenmakers zegt het al).
 - **Later:** zie _De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen_ (13 december 2026, #2059): bij alle seizoenen toont de kaart Hattricks niet meer elke hattrick.
   Ze houdt het aantal en de spelers met de meeste, en linkt naar de pagina met alle hattricks.
+- **Later:** zie _Hattricks, dubbelslagen en strafschoppen staan in één kaart_ (23 december 2026, #2485): Hattricks en Strafschoppen zijn op Doelpunten weer één kaart, met het anker `#hattricks-en-strafschoppen`.
 
 ## Speeltijd toont de cijfers van een seizoen vanaf één verslag
 
@@ -11723,6 +11725,7 @@
   - De tabel toont geen pijl voordat de lezer sorteert, zoals elke tabel die je kunt sorteren.
   - Het verborgen bijschrift noemt de competities en het eerste seizoen, en niet de volgorde: na sorteren klopt die niet meer.
 - **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/spelers/doelpunten/hattricks`.
+- **Later:** zie _Hattricks, dubbelslagen en strafschoppen staan in één kaart_ (23 december 2026, #2485): de kaart Hattricks is het deel Hattricks van de kaart "Hattricks en strafschoppen".
 
 ## De kaart Eredivisie sinds 1990/91 op Historie toont drie clubs met ons in het midden
 
@@ -11823,6 +11826,7 @@
 - **Later:** zie _Een matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd_ en de beslissingen erna in `redactie.md` (13 december 2026, #2096).
   De stand staat niet meer achter de minuut, en onder de kop staat altijd de uitleg van het woord.
   De uitklapper op de kaart van een seizoen begint elke zege met de wedstrijd.
+- **Later:** zie _De rijen van Matchwinnaars van een seizoen klappen open_ (23 december 2026, #2485): de kaart van een seizoen heeft geen blok meer, haar rijen klappen open.
 
 ## De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet
 
@@ -13692,3 +13696,31 @@
   Alleen klare verslagen gebruiken zou het debuut bij veel minder spelers zeker maken, terwijl de regel zegt dat opstellingen ontbreken.
   Een kaart met alleen de zin "dit weten we niet" helpt niemand, en een wedstrijd twee keer lezen ook niet.
 - **Alternatieven:** de eerste keren in "Meer cijfers" houden; alleen klare verslagen, zoals Loopbaan; de kaart met alleen de regel tonen; de herhaling in Loopbaan laten staan.
+
+## De rijen van Matchwinnaars van een seizoen klappen open
+
+- **Datum:** 23 december 2026
+- **Besluit:** op de kaart Matchwinnaars van een seizoen vervalt het blok "Toon de wedstrijden" (#2485).
+  Elke rij klapt open tot de zeges die de speler besliste, zoals op de lijstpagina.
+  Bij een gedeelde plaats heeft elke speler een eigen rij met hetzelfde plaatsnummer.
+  De kaart van alle seizoenen blijft zoals ze is.
+- **Waarom:** zo werkt Doelpuntenmakers ook.
+  Bij alle seizoenen staan de wedstrijden al op de lijstpagina.
+- **Alternatieven:** het dichte blok houden; ook bij alle seizoenen openklappen.
+
+## Hattricks, dubbelslagen en strafschoppen staan in één kaart
+
+- **Datum:** 23 december 2026
+- **Besluit:** Doelpunten heeft één zachte kaart "Hattricks en strafschoppen", met het anker `#hattricks-en-strafschoppen` en zonder de oude ankers ernaast (#2485).
+  Bij een seizoen zijn de delen Hattricks, Dubbelslagen en Strafschoppen, bij alle seizoenen Hattricks en Strafschoppen.
+  Een deel zonder iets te tonen valt weg, en de regel over de gegevens staat één keer, onderaan.
+- **Waarom:** het zijn drie kleine onderwerpen over bijzondere doelpunten.
+- **Alternatieven:** twee kaarten houden.
+
+## Doelpunten van een seizoen heeft geen regel "Sinds …" onder de kerngetallen
+
+- **Datum:** 23 december 2026
+- **Besluit:** de regel "Sinds 1990/91: … Toon alle seizoenen" vervalt op `/spelers/doelpunten` van een seizoen (#2485).
+  De regels over wat we niet weten blijven, en de themapagina's van Wedstrijden houden hun regel.
+- **Waarom:** de keuze van het seizoen leidt al naar alle seizoenen.
+- **Alternatieven:** de regel houden.

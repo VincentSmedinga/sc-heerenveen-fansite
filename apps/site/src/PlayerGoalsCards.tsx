@@ -15,13 +15,14 @@ import { formatNumber } from '@fansite/design-system/number'
 import { type CountPlace, countRows, shortListPlaces } from './all-time-players'
 import { type CompetitionChoice, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
+import { ListLink } from './ListPage'
 import { type MultiGoalScorer } from './matches'
 import { imageCredit } from './MatchViews'
 import { type PlayerGoals } from './player-goals'
+import { allHattricksPath } from './season-page'
 
-// The cards of the theme page Doelpunten of Spelers that a season and all seasons share with
-// the other theme page in a different form: Hattricks of a season and Strafschoppen. Records
-// and the Hattricks of all seasons are in AllTimePlayersCards.tsx.
+// The card Hattricks en strafschoppen of the theme page Doelpunten of Spelers, of a season and
+// of all seasons. Records is in AllTimePlayersCards.tsx.
 
 /**
  * The players of the hattricks or the doubles on one line, each with his name as one name (see
@@ -68,42 +69,72 @@ export function penaltiesSentence(penalties: number, goals: number) {
   }%)`
 }
 
+/** The heading and anchor of the card with the hattricks and the penalties (#2485). */
+export const hattricksAndPenaltiesCard = {
+  id: 'hattricks-en-strafschoppen',
+  name: 'Hattricks en strafschoppen',
+} as const
+
 /**
- * The card Strafschoppen of the theme page Doelpunten of Spelers: how many of our goals were a
- * penalty. With all seasons, the first five places of the players who scored the most of them
- * stand above that sentence (`top`). The card is soft, in the side column, and a line says for
- * how many matches we know the goals. Without a goal there is no card.
+ * The card Hattricks en strafschoppen of all seasons, soft, in the side column. Under
+ * "Hattricks" how many there are, the players with the most of them from the first five places,
+ * and always a link to the page that has every hattrick with its match, because the matches are
+ * only there; without a hattrick the part is left out. Under "Strafschoppen" the first five
+ * places of the players who scored the most penalties, and the sentence with the share. A line
+ * says for how many matches we know the goals. Without a goal there is no card.
  */
-export function PlayerPenaltiesCard({
+export function AllTimeHattricksAndPenaltiesCard({
   competition,
   competitions,
   goals,
+  hattricks,
   matches,
-  seasonOnImage,
-  top,
+  penaltyScorers,
 }: {
   competition: CompetitionChoice
   competitions: Iterable<string>
   goals: PlayerGoals
+  hattricks: { top: CountPlace[]; total: number }
   matches: readonly Pick<PublicMatch, 'dataSource'>[]
-  seasonOnImage?: string | undefined
-  /** The players with the most penalties of all seasons, which a season doesn't have. */
-  top?: readonly CountPlace[] | undefined
+  /** The players with the most penalties, from the first five places. */
+  penaltyScorers: readonly CountPlace[]
 }) {
   if (goals.goals === 0) {
     return null
   }
 
+  const { top, total } = hattricks
+  const words = competitionWords(competition, competitions)
+
   return (
-    <Card aria-labelledby="strafschoppen" shareable={imageCredit(true, seasonOnImage, matches)} surface="soft">
-      <Heading anchor id="strafschoppen" level={2}>
-        Strafschoppen
+    <Card
+      aria-labelledby={hattricksAndPenaltiesCard.id}
+      shareable={imageCredit(true, undefined, matches)}
+      surface="soft"
+    >
+      <Heading anchor id={hattricksAndPenaltiesCard.id} level={2}>
+        {hattricksAndPenaltiesCard.name}
       </Heading>
-      {top !== undefined && top.length > 0 && (
+      {total > 0 && (
+        <>
+          <Heading level={3}>Hattricks</Heading>
+          <Text>{total === 1 ? '1 hattrick' : `${formatNumber(total)} hattricks`}</Text>
+          <TopScorersTable
+            caption={`De top ${shortListPlaces} van de spelers met de meeste hattricks voor sc Heerenveen, in ${words}`}
+            figure={tableColumns.hattricks}
+            rows={countRows(top)}
+          />
+          <ListLink competition={competition} path={allHattricksPath}>
+            {total === 1 ? 'De hattrick' : `Alle ${formatNumber(total)} hattricks`}
+          </ListLink>
+        </>
+      )}
+      <Heading level={3}>Strafschoppen</Heading>
+      {penaltyScorers.length > 0 && (
         <TopScorersTable
-          caption={`De top ${shortListPlaces} van de spelers die de meeste strafschoppen benutten voor sc Heerenveen, in ${competitionWords(competition, competitions)}`}
+          caption={`De top ${shortListPlaces} van de spelers die de meeste strafschoppen benutten voor sc Heerenveen, in ${words}`}
           figure={tableColumns.penalties}
-          rows={countRows(top)}
+          rows={countRows(penaltyScorers)}
         />
       )}
       <Text>{penaltiesSentence(goals.penalties, goals.goals)}</Text>
@@ -113,33 +144,41 @@ export function PlayerPenaltiesCard({
 }
 
 /**
- * The card Hattricks of a season: under "Hattricks" the players who scored one, and under
- * "Dubbelslagen" the players who scored twice in one match, each with `2×` when it was more
- * than once. A player with a hattrick is not in the doubles of that match (see
+ * The card Hattricks en strafschoppen of a season, soft, in the side column: under "Hattricks"
+ * the players who scored one, under "Dubbelslagen" the players who scored twice in one match,
+ * each with `2×` when it was more than once, and under "Strafschoppen" how many of our goals
+ * were a penalty. A player with a hattrick is not in the doubles of that match (see
  * `specialGoalsOf`). Nobody has any: "Nog geen", or "Geen" for a season that is over
- * (`seasonOnImage`). The card is soft, in the side column, and a line says for how many
- * matches we know the goals.
+ * (`seasonOnImage`). A line says for how many matches we know the goals. Without a goal there
+ * is no card.
  */
-export function SeasonHattricksCard({
-  coverage,
+export function SeasonHattricksAndPenaltiesCard({
   doubles,
+  goals,
   hattricks,
   matches,
   seasonOnImage,
 }: {
-  /** The played matches of the card, and of them the ones whose goals we know. */
-  coverage: { known: number; played: number }
   doubles: MultiGoalScorer[]
+  goals: PlayerGoals
   hattricks: MultiGoalScorer[]
   matches: readonly Pick<PublicMatch, 'dataSource'>[]
   seasonOnImage?: string | undefined
 }) {
+  if (goals.goals === 0) {
+    return null
+  }
+
   const nobody = seasonOnImage === undefined ? 'Nog geen' : 'Geen'
 
   return (
-    <Card aria-labelledby="hattricks" shareable={imageCredit(true, seasonOnImage, matches)} surface="soft">
-      <Heading anchor id="hattricks" level={2}>
-        Hattricks
+    <Card
+      aria-labelledby={hattricksAndPenaltiesCard.id}
+      shareable={imageCredit(true, seasonOnImage, matches)}
+      surface="soft"
+    >
+      <Heading anchor id={hattricksAndPenaltiesCard.id} level={2}>
+        {hattricksAndPenaltiesCard.name}
       </Heading>
       <DescriptionList stacked>
         <DescriptionList.Item empty={hattricks.length === 0} term="Hattricks">
@@ -148,8 +187,11 @@ export function SeasonHattricksCard({
         <DescriptionList.Item empty={doubles.length === 0} term="Dubbelslagen">
           <MultiGoalValue nobody={nobody} players={doubles} />
         </DescriptionList.Item>
+        <DescriptionList.Item term="Strafschoppen">
+          <Text>{penaltiesSentence(goals.penalties, goals.goals)}</Text>
+        </DescriptionList.Item>
       </DescriptionList>
-      <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpunten')]} />
+      <DataLine missing={[missingData(goals.known, goals.played, 'de doelpunten')]} />
     </Card>
   )
 }

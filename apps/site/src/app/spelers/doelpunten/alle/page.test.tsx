@@ -164,11 +164,10 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
       'doelpuntenmakers',
       'matchwinnaars',
       'records',
-      'hattricks',
-      'strafschoppen',
+      'hattricks-en-strafschoppen',
     ])
     expect(html.indexOf('id="records"')).toBeLessThan(html.indexOf('style="grid-area:side"'))
-    expect(html.indexOf('id="hattricks"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
+    expect(html.indexOf('id="hattricks-en-strafschoppen"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
     expect(html).not.toContain('topscorers-sinds-1990-91')
     expect(html).not.toContain('hf-heading-alias')
     expect(html).toContain('<th class="hf-top-scorers-years-column" scope="col">Jaren</th>')
@@ -272,8 +271,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
       'doelpuntenmakers',
       'matchwinnaars',
       'records',
-      'hattricks',
-      'strafschoppen',
+      'hattricks-en-strafschoppen',
       'doelpunten-per-linie',
       'doelpunten-per-land',
     ])
@@ -281,9 +279,9 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(html.indexOf('id="doelpunten-per-linie"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
   })
 
-  it('has the card Hattricks of all seasons with the number, the players with the most and a link to every hattrick', async () => {
+  it('has the part Hattricks of all seasons with the number, the players with the most and a link to every hattrick', async () => {
     const html = await render()
-    const card = cardOf(html, 'hattricks')
+    const card = cardOf(html, 'hattricks-en-strafschoppen')
 
     expect(card).toContain('Hattricks 1 hattrick')
     expect(card).toContain('Pier Drie')
@@ -296,14 +294,14 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(card).not.toContain('Dubbelslagen')
   })
 
-  it('keeps the choice of competition on the link of the card Hattricks', async () => {
+  it('keeps the choice of competition on the link to the hattricks', async () => {
     const html = await render({ competitie: 'eredivisie' })
 
     expect(html).toContain('href="/spelers/doelpunten/hattricks?competitie=eredivisie"')
   })
 
-  it('has the card Strafschoppen with the sentence of the share and the players with the most penalties above the number of matches it counts', async () => {
-    const card = cardOf(await render(), 'strafschoppen')
+  it('has the part Strafschoppen with the sentence of the share and the players with the most penalties above the number of matches it counts', async () => {
+    const card = cardOf(await render(), 'hattricks-en-strafschoppen')
 
     expect(card).toContain('1 van de 82 doelpunten was een strafschop (1%)')
     // The first five places stand above the sentence.
@@ -312,12 +310,12 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(card).toContain('Van 1 van de 15 wedstrijden kennen we de doelpunten niet.')
   })
 
-  it('follows the choice of competition in the three cards', async () => {
+  it('follows the choice of competition in both cards', async () => {
     const cup = await render({ competitie: 'beker' })
 
     // The one goal of the cup is not a penalty, and no player scored three.
-    expect(cardOf(cup, 'strafschoppen')).toContain('Ons enige doelpunt was geen strafschop')
-    expect(cup).not.toContain('id="hattricks"')
+    expect(cardOf(cup, 'hattricks-en-strafschoppen')).toContain('Ons enige doelpunt was geen strafschop')
+    expect(cup).not.toContain('<h3 class="hf-heading-3">Hattricks</h3>')
     expect(cardOf(cup, 'records')).toContain('Meeste doelpunten in één wedstrijd 1 doelpunt')
   })
 
@@ -394,7 +392,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(keyFiguresOf(html)[0]).toBe('0 doelpunten van spelers, in alle competities sinds 2003/04')
     expect(html).toContain('We hebben nog geen doelpuntenmakers. Kijk straks nog eens.')
     expect(html).not.toContain('<h2')
-    expect(html).not.toContain('id="strafschoppen"')
+    expect(html).not.toContain('id="hattricks-en-strafschoppen"')
   })
 
   it('is "niet gevonden" for a choice of competition that is not known, or given twice', async () => {

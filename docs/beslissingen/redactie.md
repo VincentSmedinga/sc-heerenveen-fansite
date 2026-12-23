@@ -3719,6 +3719,7 @@
   Er staat geen stand en geen competitie bij.
 - **Waarom:** het is dezelfde vorm als onder een doelpuntenmaker, en de stand zou de uitslag herhalen.
 - **Alternatieven:** de speler voorop; met de stand erbij.
+- **Later:** zie _De rijen van Matchwinnaars van een seizoen klappen open_ in `site.md` (23 december 2026, #2485): het blok "Toon de wedstrijden" is weg, en de zege staat onder de rij van de speler, met de competitie en zonder de naam van de speler.
 
 ## De zeges onder de kaart Matchwinnaars staan op datum, de nieuwste eerst
 
@@ -3726,6 +3727,7 @@
 - **Besluit:** de zeges staan op datum, de nieuwste eerst, over alle spelers heen (#2096).
 - **Waarom:** zo staan onze andere lijsten, en de tabel erboven groepeert al per speler.
 - **Alternatieven:** per speler.
+- **Later:** zie _De rijen van Matchwinnaars van een seizoen klappen open_ in `site.md` (23 december 2026, #2485): de zeges staan onder de rij van hun speler, per speler de nieuwste eerst.
 
 ## Een tijd is overal "20:00", zonder "uur", uit één functie
 
@@ -3829,6 +3831,7 @@
   - **Strafschoppen benut** valt uit de kerngetallen waar de assists staan, omdat de kaart Strafschoppen hetzelfde getal toont, en meer.
 - **Waarom:** de lezer moet kunnen zien dat een getal uit verslagen komt en niet uit alle wedstrijden, zoals de bronregels vragen.
 - **Alternatieven:** het getal alleen tonen vanaf de helft van de wedstrijden met een verslag.
+- **Later:** zie _Hattricks, dubbelslagen en strafschoppen staan in één kaart_ in `site.md` (23 december 2026, #2485): de strafschoppen staan in de kaart "Hattricks en strafschoppen".
 
 ## De kaart heet Basisspelers per positie en het kerngetal van Speeltijd is "keer de nul gehouden"
 

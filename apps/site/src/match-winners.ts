@@ -128,8 +128,7 @@ export function matchWinnerRowsOf(
  * (`close`) and how many of those we can follow (`followed`), in how many of those an own goal
  * of the opponent decided, and the places of the players who decided a win (equal numbers
  * share a place, then the surname): every place, and the first five. `winsOf` has the wins of
- * every player by the id of a place, and `list` those of the players in the first five places,
- * each the newest first.
+ * every player by the id of a place, each the newest first.
  */
 export function matchWinnersOf(matches: readonly WinMatch[], choice: CompetitionChoice) {
   const perPlayer = new Map<string, { goal: ScorerGoal; times: number }>()
@@ -204,7 +203,6 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
 
   const all = countPlaces(perPlayer, Number.POSITIVE_INFINITY)
   const top = all.filter((place) => place.position <= shortListPlaces)
-  const inTop = new Set(top.map((place) => place.id))
   const newestFirst = decided.toSorted((a, b) => b.match.date.localeCompare(a.match.date))
   const winsOf = new Map<string, DecidedWin[]>(all.map((place) => [place.id, []]))
 
@@ -212,9 +210,7 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
     winsOf.get(win.id)?.push(win)
   }
 
-  const list = newestFirst.filter((win) => inTop.has(win.id))
-
-  return { all, close, followed, list, ownGoals, top, wins, winsOf }
+  return { all, close, followed, ownGoals, top, wins, winsOf }
 }
 
 /**

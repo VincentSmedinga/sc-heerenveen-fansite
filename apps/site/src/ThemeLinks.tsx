@@ -6,17 +6,8 @@ import { formatNumber } from '@fansite/design-system/number'
 import { homeFirst } from '@fansite/design-system/score'
 
 import { type CompetitionChoice, competitionQuery } from './competition'
-import {
-  attendanceOf,
-  attendanceRecordsOf,
-  cleanSheetsOf,
-  extremesOf,
-  homeAwayOf,
-  type HomeAwayTally,
-  type ScoredMatch,
-} from './matches'
+import { attendanceOf, attendanceRecordsOf, cleanSheetsOf, extremesOf, homeAwayOf, type HomeAwayTally } from './matches'
 import { opponentsPath } from './opponents'
-import { playerGoalsOf } from './player-goals'
 import { seasonCupFact, seasonEuropeFact } from './season-cup-europe'
 import { aroundPath, cupPath, europePath, goalsPath, playerGoalsPath, resultsPath } from './season-page'
 import { allSeasonsAddress, seasonAddress } from './seasons'
@@ -139,19 +130,6 @@ export function OpponentsLinkCard({ competition }: { competition: CompetitionCho
 }
 
 /**
- * What the line of Doelpunten of Spelers says about `matches`, those of all seasons: the goals
- * of the players in the matches of the choice and how many players scored them, as the key
- * figures of the page of all seasons count them. Undefined without a goal.
- */
-export function playerGoalsSince(matches: readonly ScoredMatch[], choice: CompetitionChoice) {
-  const { goals, scorers } = playerGoalsOf(matches, choice)
-
-  return goals === 0
-    ? undefined
-    : `${formatNumber(goals)} ${goals === 1 ? 'doelpunt' : 'doelpunten'} van ${formatNumber(scorers)} ${scorers === 1 ? 'speler' : 'spelers'}`
-}
-
-/**
  * The card "Records" of Historie: the way to the card Records of Resultaten of all seasons,
  * with the same choice. It is white, as the column it stands in.
  */
@@ -252,7 +230,7 @@ export function sinceLine({
 }: {
   competition: CompetitionChoice
   fact: string | undefined
-  path: typeof aroundPath | typeof goalsPath | typeof playerGoalsPath | typeof resultsPath
+  path: typeof aroundPath | typeof goalsPath | typeof resultsPath
   since: string
 }) {
   return fact === undefined ? undefined : (
