@@ -171,3 +171,58 @@ describe('ShortcutsRow in a submenu', () => {
     expect(row.scrollLeft).toBe(0)
   })
 })
+
+describe('ShortcutsRow with the current address given', () => {
+  // The link of the part of the site, and one further on that becomes current later.
+  const row = (current: null | string) => (
+    <ShortcutsRow current={current} follow={false}>
+      <a aria-current={current === '/voetbal' ? 'true' : undefined} href="/voetbal">
+        Voetbal
+      </a>
+      <a aria-current={current === '/fans' ? 'page' : undefined} href="/fans">
+        Fans
+      </a>
+    </ShortcutsRow>
+  )
+
+  const layout = () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(600)
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(260)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const href = this.getAttribute('href')
+
+      return href === '/voetbal' ? box(300, 360) : href === '/fans' ? box(500, 560) : box(100, 360)
+    })
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({ scrollPaddingLeft: '29px' } as CSSStyleDeclaration)
+  }
+
+  it('brings a link to the part of the site into view too', () => {
+    layout()
+    const { container } = render(row('/voetbal'))
+
+    expect((container.firstElementChild as HTMLElement).scrollLeft).toBe(200 - 29)
+  })
+
+  it('does so again when the address changes, as on a click inside the site', () => {
+    layout()
+    const { container, rerender } = render(row(null))
+    const element = container.firstElementChild as HTMLElement
+
+    expect(element.scrollLeft).toBe(0)
+
+    rerender(row('/fans'))
+
+    expect(element.scrollLeft).toBe(400 - 29)
+  })
+
+  it('leaves a row the visitor has moved while the address stays the same', () => {
+    layout()
+    const { container, rerender } = render(row('/voetbal'))
+    const element = container.firstElementChild as HTMLElement
+    element.scrollLeft = 5
+
+    rerender(row('/voetbal'))
+
+    expect(element.scrollLeft).toBe(5)
+  })
+})

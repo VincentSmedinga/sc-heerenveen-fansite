@@ -171,12 +171,20 @@ describe('the bar on its own in navigation.css', () => {
     expect(alone).toContain('env(safe-area-inset-right, 0px)')
   })
 
-  it('wraps its links at any width, so no row scrolls', () => {
+  it('has a list at least as wide as its row, so the button comes to rest at the end', () => {
     const list = rule('.hf-page-shortcuts-list.hf-navigation-bar-list')
 
-    expect(list).toContain('flex-wrap: wrap;')
-    expect(list).toContain('inline-size: auto;')
-    expect(list).toContain('min-inline-size: 0;')
+    expect(list).toContain('box-sizing: border-box;')
+    expect(list).toContain('min-inline-size: 100%;')
+    // Only the bar of anchors wraps the list, at 20em (shortcuts.css).
+    expect(list).not.toContain('flex-wrap')
+  })
+
+  it('runs its row on to the edge under 66rem, with the margin of the page after the button', () => {
+    expect(alone).toMatch(/@media \(20em < width < 66rem\) \{\s*padding-inline-end: env\(safe-area-inset-right, 0px\);/)
+    expect(rule('.hf-page-shortcuts-list.hf-navigation-bar-list')).toMatch(
+      /@media \(20em < width < 66rem\) \{\s*padding-inline-end: var\(--hf-page-margin\);/,
+    )
   })
 
   it('has a lighter second bar: the strong surface, links in the colour of links, its own ring and line', () => {
@@ -188,7 +196,7 @@ describe('the bar on its own in navigation.css', () => {
     expect(link).toContain('--hf-colour-accent-on-header: var(--hf-colour-accent-shortcuts);')
   })
 
-  it('keeps the margin of the page at the end under 66rem and ends at the edge of the column from 66rem', () => {
+  it('keeps the margin of the page at the end at 20em and ends at the edge of the column from 66rem', () => {
     expect(alone).toContain('max(var(--hf-page-margin), env(safe-area-inset-right, 0px))')
     expect(alone).toMatch(
       /@media \(width >= 66rem\) \{\s*padding-inline-end: max\(var\(--hf-page-inset\), env\(safe-area-inset-right, 0px\)\);/,
@@ -285,8 +293,9 @@ describe('the row of the bar of sub-pages', () => {
     expect(shortcuts).toContain('overflow-x: auto;')
     expect(shortcuts).toContain('animation-timeline: scroll(x self);')
     expect(shortcuts).toContain('scroll-snap-type: x proximity;')
-    // A long link may wrap (overflow-wrap), but nothing here scrolls of its own.
-    expect(css).not.toMatch(/overflow(?!-wrap)|mask-image|scroll-snap|animation/)
+    // A long link may wrap (overflow-wrap), but nothing here scrolls of its own: the main menu
+    // with `scrolls` only says where its links snap.
+    expect(css).not.toMatch(/overflow(?!-wrap)|mask-image|scroll-snap-type|animation:|animation-name/)
   })
 })
 
@@ -458,5 +467,26 @@ describe('navigation.css on paper', () => {
 
   it('has no menu: not the main menu, the footer menu or a bar of sub-pages', () => {
     expect(paper).toMatch(/\.hf-navigation,\s*\.hf-navigation-bar \{\s*display: none;\s*\}/u)
+  })
+})
+
+describe('the main menu that scrolls in navigation.css', () => {
+  const block = css.slice(css.indexOf('@media (width > 20em) {\n    .hf-navigation-scrolls'))
+
+  it('is one row above 20em, at least as wide as the row, so what fits stands where it did', () => {
+    expect(block).toContain('flex-wrap: nowrap;')
+    expect(block).toContain('inline-size: max-content;')
+    expect(block).toContain('min-inline-size: 100%;')
+  })
+
+  it('keeps 5px round the links for the focus ring, and the margins of the row take it back', () => {
+    expect(block).toContain('padding: 5px var(--hf-navigation-row-end) 5px 5px;')
+    expect(block).toContain('margin: -5px calc(-1 * var(--hf-navigation-row-end)) -5px -5px;')
+  })
+
+  it('takes the box of the row away at 20em, so the links wrap as in any menu', () => {
+    expect(css).toMatch(
+      /@media \(width <= 20em\) \{\s*\.hf-navigation-scrolls > \.hf-page-shortcuts-row \{\s*display: contents;/,
+    )
   })
 })

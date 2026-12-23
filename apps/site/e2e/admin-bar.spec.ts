@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 
 import { addAdminSession, adminCookie } from './admin'
 import { checkPage } from './check-page'
@@ -84,46 +84,91 @@ test('has Uitloggen at the right on a desktop, after the groups', async ({ baseU
   expect(logOut!.height).toBeGreaterThanOrEqual(24)
 })
 
-// The rows wrap instead of scrolling, so nothing is out of sight (WCAG 1.4.10).
-for (const width of [1280, 900, 390, 320]) {
-  test(`has no row that scrolls on ${width} pixels, and tabs from Uitloggen to the second row`, async ({
+// Whether the link is in view, clear of the edges of its row.
+const inRow = (link: Locator) =>
+  link.evaluate((element) => {
+    const row = element.closest('.hf-page-shortcuts-row')!.getBoundingClientRect()
+    const box = element.getBoundingClientRect()
+
+    return box.left >= row.left && box.right <= row.right
+  })
+
+const pageFits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+
+// Each row is one line that scrolls sideways when it doesn't fit; at 320 pixels the rows wrap,
+// so nothing scrolls sideways (WCAG 1.4.10).
+for (const width of [1280, 900, 390]) {
+  test(`has each row on one line on ${width} pixels, with the current item in view`, async ({
     baseURL,
     context,
     page,
   }) => {
     await context.addCookies([adminCookie(host(baseURL), 'owner')])
     await page.setViewportSize({ height: 800, width })
-    await page.goto('/beheer/stadions')
+    await page.goto('/beheer/scheidsrechters')
 
     const bar = page.getByRole('navigation', { name: 'Beheer' })
     const pages = page.getByRole('navigation', { name: 'Voetbal' })
 
-    await bar.getByRole('button', { name: 'Uitloggen' }).focus()
-    await page.keyboard.press('Tab')
-    await expect(pages.getByRole('link', { name: 'Wedstrijden' })).toBeFocused()
-
     for (const row of [bar, pages]) {
-      expect(
-        await row.evaluate((nav) =>
-          [nav, ...nav.querySelectorAll('*')].every((el) => el.scrollWidth <= el.clientWidth || el.clientWidth === 0),
-        ),
-      ).toBe(true)
-
-      for (const item of await row.locator('a, button').all()) {
-        await expect(item).toBeInViewport()
-        expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(24)
-      }
+      expect((await row.boundingBox())!.height).toBeLessThan(60)
     }
 
-    if (width >= 900) {
-      expect((await bar.boundingBox())!.height).toBeLessThan(60)
-      expect((await pages.boundingBox())!.height).toBeLessThan(60)
-    }
+    // The last page of the group is far to the right, and the group is marked with "true".
+    await expect.poll(() => inRow(pages.getByRole('link', { name: 'Scheidsrechters' }))).toBe(true)
+    await expect.poll(() => inRow(bar.getByRole('link', { name: 'Voetbal' }))).toBe(true)
 
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    // Tab brings the button at the end into view, clear of the fade.
+    await bar.getByRole('link', { name: 'Account' }).focus()
+    await page.keyboard.press('Tab')
+    const logOut = bar.getByRole('button', { name: 'Uitloggen' })
+
+    await expect(logOut).toBeFocused()
+    await expect.poll(() => inRow(logOut)).toBe(true)
+    expect(await pageFits(page)).toBe(true)
     expect(await checkPage(page)).toEqual([])
   })
 }
+
+test('brings the current item into view after a click inside the site too', async ({ baseURL, context, page }) => {
+  await context.addCookies([adminCookie(host(baseURL), 'owner')])
+  await page.setViewportSize({ height: 800, width: 390 })
+  await page.goto('/beheer/wedstrijden')
+
+  const pages = page.getByRole('navigation', { name: 'Voetbal' })
+
+  await pages.getByRole('link', { name: 'Scheidsrechters' }).click()
+  await expect(page).toHaveURL(/\/beheer\/scheidsrechters$/)
+  await expect.poll(() => inRow(pages.locator('[aria-current="page"]'))).toBe(true)
+  expect(await pageFits(page)).toBe(true)
+})
+
+test('wraps both rows at 320 pixels, so nothing scrolls sideways', async ({ baseURL, context, page }) => {
+  await context.addCookies([adminCookie(host(baseURL), 'owner')])
+  await page.setViewportSize({ height: 800, width: 320 })
+  await page.goto('/beheer/stadions')
+
+  const bar = page.getByRole('navigation', { name: 'Beheer' })
+  const pages = page.getByRole('navigation', { name: 'Voetbal' })
+
+  for (const row of [bar, pages]) {
+    expect(
+      await row.evaluate((nav) =>
+        [nav, ...nav.querySelectorAll('*')].every((el) => el.scrollWidth <= el.clientWidth || el.clientWidth === 0),
+      ),
+    ).toBe(true)
+
+    for (const item of await row.locator('a, button').all()) {
+      await expect(item).toBeInViewport()
+    }
+  }
+
+  await bar.getByRole('button', { name: 'Uitloggen' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(pages.getByRole('link', { name: 'Wedstrijden' })).toBeFocused()
+  expect(await pageFits(page)).toBe(true)
+  expect(await checkPage(page)).toEqual([])
+})
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })

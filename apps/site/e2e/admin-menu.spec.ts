@@ -90,6 +90,28 @@ test.describe('the item Beheer in the main menu', () => {
     expect(await checkPage(page)).toEqual([])
   })
 
+  test('is on one row that scrolls on a phone, with Beheer in view', async ({ baseURL, context, page }) => {
+    await context.addCookies([adminCookie(host(baseURL))])
+    await page.setViewportSize({ height: 812, width: 390 })
+    await page.goto('/beheer')
+
+    await expect(item(page)).toHaveAttribute('aria-current', 'page')
+
+    const boxes = await Promise.all(
+      (await menu(page).locator('.hf-navigation-list a').all()).map((link) => link.boundingBox()),
+    )
+
+    expect(new Set(boxes.map((box) => Math.round(box!.y))).size).toBe(1)
+    await expect(item(page)).toBeInViewport({ ratio: 1 })
+
+    // Tab brings Forum, the last link, into view.
+    await item(page).focus()
+    await page.keyboard.press('Tab')
+    await expect(menu(page).getByRole('link', { name: 'Forum' })).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    expect(await checkPage(page)).toEqual([])
+  })
+
   test('goes away when the editor logs out, which leads to the login page', async ({ baseURL, context, page }) => {
     // A session of its own: logging out ends it on the server, and the other tests share one.
     await context.addCookies([await addAdminSession(host(baseURL))])

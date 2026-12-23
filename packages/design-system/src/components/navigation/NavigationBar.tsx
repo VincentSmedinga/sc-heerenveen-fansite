@@ -64,8 +64,9 @@ export type NavigationBarSubitem = Omit<NavigationSubitem, 'current'> & {
  * With a `label` the bar stands on its own: a `nav` of its own between the main menu and the
  * Page.Body, outside the Page.Body, for a part of the site that has several screens but is not
  * an item of the main menu on every page, such as the admin. It looks like the bar in the menu,
- * may have an `end` button in the same `nav`, and never scrolls: what doesn't fit goes on to
- * the next line. A second bar with `tone="light"` goes under it.
+ * may have an `end` button in the same `nav`, and scrolls sideways when it doesn't fit, as the
+ * bar in the menu does. The row brings the current link into view. A second bar with
+ * `tone="light"` goes under it.
  */
 export const NavigationBar = ({ end, label, subitems, tone }: NavigationBarProps) => {
   const list = (
@@ -102,7 +103,9 @@ export const NavigationBar = ({ end, label, subitems, tone }: NavigationBarProps
       aria-label={label}
       className={`hf-navigation-bar hf-navigation-bar-alone${tone === 'light' ? ' hf-navigation-bar-light' : ''}`}
     >
-      {list}
+      <ShortcutsRow current={subitems.find((subitem) => subitem.current)?.href ?? null} follow={false}>
+        {list}
+      </ShortcutsRow>
     </nav>
   )
 }

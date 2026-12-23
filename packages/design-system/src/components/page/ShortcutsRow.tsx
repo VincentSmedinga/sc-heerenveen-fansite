@@ -22,8 +22,21 @@ import { followPage } from './followPage'
  * the row sets on them. In the bar of a Navigation (`follow` is false) the current page is
  * marked by the server, and the row starts scrolled so that its link is in view, at the same
  * place.
+ *
+ * The main menu with `scrolls` and a bar on its own give `current`: the address of the link of
+ * the page or of its part of the site, or `null` for none. The row then brings that link into
+ * view, also one with `aria-current="true"`, and does so again when the address changes, as on
+ * a click on a link inside the site.
  */
-export const ShortcutsRow = ({ children, follow = true }: { children: ReactNode; follow?: boolean }) => {
+export const ShortcutsRow = ({
+  children,
+  current: address,
+  follow = true,
+}: {
+  children: ReactNode
+  current?: null | string
+  follow?: boolean
+}) => {
   const rowRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => (follow && rowRef.current !== null ? followPage(rowRef.current) : undefined), [follow])
@@ -31,7 +44,9 @@ export const ShortcutsRow = ({ children, follow = true }: { children: ReactNode;
   // Before the first paint, so the row is not seen to move. It moves the row, never the page.
   useLayoutEffect(() => {
     const row = rowRef.current
-    const current = follow ? null : row?.querySelector('[aria-current="page"]')
+    // Without `current` only the page itself counts, as in the bar of sub-pages.
+    const selector = address === undefined ? '[aria-current="page"]' : '[aria-current]'
+    const current = follow ? null : row?.querySelector(selector)
 
     if (!row || !current || row.scrollWidth <= row.clientWidth) {
       return
@@ -41,7 +56,7 @@ export const ShortcutsRow = ({ children, follow = true }: { children: ReactNode;
     const room = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0
 
     row.scrollLeft += current.getBoundingClientRect().left - row.getBoundingClientRect().left - room
-  }, [follow])
+  }, [address, follow])
 
   const reveal = (event: FocusEvent<HTMLDivElement>) => {
     const row = event.currentTarget
