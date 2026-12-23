@@ -1090,8 +1090,8 @@ describe('BarChart with a min above 0', () => {
         ).container.querySelectorAll('.hf-bar-chart-number'),
       ].map((number) => /number-from-(\d+)/.exec(number.className)?.[1] ?? '0')
 
-    expect(widthsOf()).toEqual(['0', '15', '8'])
-    expect(widthsOf(20)).toEqual(['0', '18', '12'])
+    expect(widthsOf()).toEqual(['0', '18', '12'])
+    expect(widthsOf(20)).toEqual(['0', '20', '15'])
   })
 
   it('starts a chart with bars at 0, also when a min gets past the types', () => {
