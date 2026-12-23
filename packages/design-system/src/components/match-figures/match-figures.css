@@ -13,8 +13,8 @@
   }
 
   /*
-   * Side by side where both names fit on one line, else each club on a line of its own: the home
-   * club on the left, the away club under it on the right.
+   * Side by side where both names fit on one line, else each club on a line of its own: the
+   * home club on the left, the away club under it on the right.
    */
   .hf-match-figures-clubs {
     display: flex;
@@ -74,9 +74,10 @@
   }
 
   /*
-   * In forced colours the clubs are told apart as on the field of the line-up (match-pitch.css):
-   * both open, sc Heerenveen with a heavy rim and the opponent with a thin one, on the swatches
-   * and on the parts of the bars, also a part of 0. Other bars keep the rim of split-bar.css.
+   * In forced colours the clubs are told apart as on the field of the line-up
+   * (match-pitch.css): both open, sc Heerenveen with a heavy rim and the opponent with a thin
+   * one, on the swatches and on the parts of the bars, also a part of 0. Other bars keep the
+   * rim of split-bar.css.
    */
   @media (forced-colors: active) {
     .hf-match-figures-swatch {
