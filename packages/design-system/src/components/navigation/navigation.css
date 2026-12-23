@@ -48,7 +48,8 @@
    * (aria-current="true"). A menu elsewhere, such as the one in the footer, keeps the look above.
    * From 30rem the last link, the forum, is on the right: a link to another site sits apart
    * from the pages of this one. On a window too narrow for all links in one row, it wraps to
-   * a second row and stays on the right, unless the menu has `scrolls` (see below). Below 30rem, which is every phone held upright, the
+   * a second row and stays on the right, unless the menu has `scrolls` (see below). Below
+   * 30rem, which is every phone held upright, the
    * links are spread over the width instead: the first at the start of the column, the last at
    * the end, the same room between each pair and at least 0.5rem, so no link sits apart. Where
    * they don't fit in one row they wrap, each row fills the width in the same way, and a link
@@ -517,7 +518,8 @@
   /*
    * At 20em (320px at the usual size, and more with larger text, or at 400% zoom) the page may
    * not scroll sideways (WCAG 1.4.10), so the links wrap, as in the bar "Op deze pagina" (see
-   * shortcuts.css, which wraps the row and the list). With no label to line up with, the list is not pulled back: the bar's own
+   * shortcuts.css, which wraps the row and the list). With no label to line up with, the list
+   * is not pulled back: the bar's own
    * padding already puts the text of the first link on the inset. The end side keeps the margin
    * of the page, since the row no longer runs to the edge. A link that doesn't fit on a line,
    * such as "Mijn account" with a first name in large text on a phone, runs over more lines:
