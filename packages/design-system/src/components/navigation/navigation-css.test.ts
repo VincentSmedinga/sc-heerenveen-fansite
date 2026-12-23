@@ -473,6 +473,15 @@ describe('navigation.css on paper', () => {
 describe('the main menu that scrolls in navigation.css', () => {
   const block = css.slice(css.indexOf('@media (width > 20em) {\n    .hf-navigation-scrolls'))
 
+  it('has 1rem between the links below 30rem too, where the row is spread', () => {
+    const row = block.slice(block.indexOf('.hf-navigation-header.hf-navigation-scrolls .hf-navigation-list'))
+    const narrow = row.match(/@media \(width < 30rem\) \{([^{}]*\{[^{}]*\}|[^{}]*)*?\}/)?.[0] ?? ''
+
+    expect(row).toContain('column-gap: var(--hf-space-m);')
+    expect(narrow).toContain('justify-content: space-between;')
+    expect(narrow).not.toContain('gap')
+  })
+
   it('is one row above 20em, at least as wide as the row, so what fits stands where it did', () => {
     expect(block).toContain('flex-wrap: nowrap;')
     expect(block).toContain('inline-size: max-content;')

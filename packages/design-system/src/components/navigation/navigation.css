@@ -51,7 +51,8 @@
    * a second row and stays on the right, unless the menu has `scrolls` (see below). Below
    * 30rem, which is every phone held upright, the
    * links are spread over the width instead: the first at the start of the column, the last at
-   * the end, the same room between each pair and at least 0.5rem, so no link sits apart. Where
+   * the end, the same room between each pair and at least 0.5rem (1rem in a menu with
+   * `scrolls`), so no link sits apart. Where
    * they don't fit in one row they wrap, each row fills the width in the same way, and a link
    * alone on its row is at the start. The underline doesn't skip the descenders of letters,
    * so the bar is one unbroken line.
@@ -190,8 +191,8 @@
       min-inline-size: 100%;
       padding: 5px var(--hf-navigation-row-end) 5px 5px;
 
+      /* Spread as without `scrolls`, but 1rem apart: 0.5rem reads badly in a row that scrolls. */
       @media (width < 30rem) {
-        column-gap: var(--hf-space-s);
         justify-content: space-between;
       }
 

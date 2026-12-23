@@ -118,4 +118,38 @@ describe('match-figures.css', () => {
     expect(css).toContain('var(--hf-colour-club-theirs)')
     expect(css).not.toMatch(/--hf-colour-(?:blue|grey)-\d/u)
   })
+
+  // jsdom lays nothing out, so these tests read the rules.
+  const rule = (selector: string) =>
+    css.match(new RegExp(String.raw`\n +${selector.replaceAll('.', String.raw`\.`)} \{([^{}]*)\}`))?.[1] ?? ''
+
+  it('keeps the name of a club whole: each on its own line where both do not fit side by side', () => {
+    const clubs = rule('.hf-match-figures-clubs')
+
+    expect(clubs).toContain('display: flex;')
+    expect(clubs).toContain('flex-wrap: wrap;')
+    expect(clubs).not.toContain('grid-template-columns')
+    // The away club stays on the right on a line of its own.
+    expect(rule('.hf-match-figures-club:last-child')).toContain('margin-inline-start: auto;')
+    expect(rule('.hf-match-figures-club')).toContain('hyphens: manual;')
+  })
+
+  it('tells the clubs apart in forced colours by a heavy and a thin rim, on swatches and parts', () => {
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
+
+    expect(forced).toMatch(
+      /\.hf-match-figures-swatch \{[^}]*background-color: Canvas;[^}]*border: 1px solid CanvasText;/,
+    )
+    expect(forced).toMatch(/\.hf-match-figures-swatch-ours \{\s*border-width: 3px;/)
+    // Scoped to this component, so other bars keep the rim of split-bar.css. The selector also
+    // takes a part of 0.
+    expect(forced).toMatch(/\.hf-match-figures \.hf-split-bar-part\.hf-split-bar-tone-ours \{\s*border-width: 3px;/)
+    expect(forced).toMatch(/\.hf-match-figures \.hf-split-bar-part\.hf-split-bar-tone-theirs \{\s*border-width: 1px;/)
+  })
+
+  it('keeps a label with its bar on one page on paper', () => {
+    const print = css.slice(css.indexOf('@layer hf.print'))
+
+    expect(print).toMatch(/@media print \{\s*\.hf-match-figures-row \{\s*break-inside: avoid;/)
+  })
 })

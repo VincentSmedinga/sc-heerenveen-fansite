@@ -103,6 +103,16 @@ export const LongName = meta.story({
     home: { name: 'Koninklijke Testdorpse Voetbalvereniging Combinatie', tone: 'theirs' },
     rows: rows.slice(1, 4),
   },
-  name: 'Met een lange clubnaam',
-  render: Default.input.render,
+  name: 'Smalle kaart met een lange clubnaam',
+  render: (args) => (
+    <div style={{ maxInlineSize: '18rem' }}>
+      <Card aria-labelledby="cijfers-smal">
+        <Heading id="cijfers-smal" level={2}>
+          Cijfers
+        </Heading>
+        <Text>Over de hele wedstrijd.</Text>
+        <MatchFigures {...args} />
+      </Card>
+    </div>
+  ),
 })
