@@ -48,6 +48,15 @@ export const todoAreas = {
 } as const satisfies PageAreas
 
 /**
+ * The areas of the quality of the persons (issue 2415): the other lists come before the table
+ * on a phone and stand in the second column on a wide screen.
+ */
+export const listsAreas = {
+  narrow: ['head', 'lists', 'main'],
+  wide: ['head head', 'main lists'],
+} as const satisfies PageAreas
+
+/**
  * The areas of a page that is one block in the first column, without a heading of its own over
  * the page: the login pages and the previews of an article. The block is as wide as the main
  * column of the other pages.
@@ -55,4 +64,13 @@ export const todoAreas = {
 export const singleAreas = {
   narrow: ['main'],
   wide: ['main .'],
+} as const satisfies PageAreas
+
+/**
+ * The same with the heading over the page: one column as wide as the main column of the other
+ * pages, under a head that spans both columns.
+ */
+export const singleHeadedAreas = {
+  narrow: ['head', 'main'],
+  wide: ['head head', 'main .'],
 } as const satisfies PageAreas

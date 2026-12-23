@@ -92,7 +92,7 @@ export async function clearFilledMarks(
 
 /**
  * Every mark of persons, newest check last, with the person's name as the admin shows it, for
- * the card Niet beschikbaar. A mark on a field that has a value is left out.
+ * the page Niet beschikbaar. A mark on a field that has a value is left out.
  */
 export async function listPersonMarks(db: Pick<Database, 'select'>) {
   const rows = await db

@@ -61,6 +61,7 @@ const screens = [
   '/beheer/spelers/kwaliteit/personen/b',
   '/beheer/spelers/kwaliteit/personen/snel',
   '/beheer/spelers/kwaliteit/personen/snel?lijst=land',
+  '/beheer/spelers/kwaliteit/niet-beschikbaar',
   '/beheer/spelers/kwaliteit/namen',
   '/beheer/spelers/kwaliteit/plaatsen',
   '/beheer/spelers/kwaliteit/plaatsen/vragen',

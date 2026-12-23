@@ -8,7 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import NamesPage from '#src/app/beheer/spelers/kwaliteit/namen/page'
 
-import { findNamesakes, findSameNames } from './namesakes'
+import { countNameGroups, findNamesakes, findSameNames } from './namesakes'
 import { describeDetails, readPersonDetails } from './person-details'
 import { findMerge, mergePersons } from './person-merge'
 
@@ -155,5 +155,30 @@ describe('the card "Profielen met dezelfde naam" (#2397)', () => {
     expect(html).toContain(`href="/beheer/personen/${one}"`)
     expect(html).toContain('Geboren 1970.')
     expect(html).toContain(`href="/beheer/spelers/samenvoegen?met=${two}&amp;persoon=${one}"`)
+  })
+})
+
+describe('countNameGroups (#2415)', () => {
+  it('counts nothing without groups', async () => {
+    await addPerson('Jan Jansen', { wikipediaPage: 'Jan Jansen' })
+
+    expect(await countNameGroups(database.db, [])).toBe(0)
+  })
+
+  it('counts a group of each list, and groups with a person in common once', async () => {
+    // Alike on Wikipedia only: the names differ.
+    await addPerson('Piet A', { wikipediaPage: 'Piet-Jan' })
+    await addPerson('Piet B', { wikipediaPage: 'Piet Jan' })
+    // The same name only: no titles.
+    await addPerson('Klaas Vaak')
+    await addPerson('Klaas Vaak')
+    expect(await countNameGroups(database.db, [])).toBe(2)
+
+    // In both lists, and a third profile with the name that is in one of them only.
+    await addPerson('Henk Vos', { wikipediaPage: 'Henk Vos' })
+    await addPerson('Henk Vos', { wikipediaPage: 'henk vos' })
+    await addPerson('Henk Vos')
+
+    expect(await countNameGroups(database.db, [])).toBe(3)
   })
 })
