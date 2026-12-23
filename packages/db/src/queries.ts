@@ -975,7 +975,7 @@ export function listPodcasts(db: Database) {
         exists(
           db
             .select({ one: sql`1` })
-            .from(items)
+            .from(items, withoutDateIndex)
             .where(and(eq(items.sourceId, sources.id), isShown())),
         ),
       ),
