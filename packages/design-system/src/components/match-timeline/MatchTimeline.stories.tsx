@@ -150,7 +150,7 @@ const withPages: MatchTimelineProps = {
 
 export const WithPages = meta.story({
   args: withPages,
-  name: 'Een speler van ons met een pagina is een link',
+  name: 'Een speler met een pagina is een link',
   parameters: {
     docs: {
       description: {

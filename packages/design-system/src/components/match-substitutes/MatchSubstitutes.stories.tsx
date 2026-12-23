@@ -196,7 +196,7 @@ export const WithPages = meta.story({
     docs: {
       description: {
         story:
-          'Een wissel van ons met een pagina heeft `href` in zijn naam: de naam is een link. De ander blijft gewone tekst.',
+          'Een wissel met een pagina heeft `href` in zijn naam: de naam is een link. De ander blijft gewone tekst.',
       },
     },
   },

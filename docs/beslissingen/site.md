@@ -4779,6 +4779,8 @@
 - **Alternatieven:** de vlag buiten de link (de vlag is dan een apart doel dat nergens heen gaat); de schijf op het veld als link (de kleur van een link haalt het contrast op het gras niet); een link in elke regel van de wissels (een link in verborgen tekst).
 - **Later:** zie _De opstelling als lijst staat er alleen voor een team dat niet op het veld staat_ in `designsysteem.md` (30 november 2026): de lijst onder het veld is er alleen voor een team dat niet op het veld staat.
   Een basisspeler die alleen daar een link had, heeft die op de wedstrijdpagina niet meer.
+- **Later:** zie _Op de wedstrijdpagina linkt elke tegenstander met een spelerspagina naar die pagina_ (23 december 2026, #2472): op de wedstrijdpagina is een tegenstander met een spelerspagina wel een link.
+  De lijsten met doelpuntenmakers op andere pagina's linken nog alleen onze spelers.
 
 ## De pagina van een speler begint met een link terug naar Spelers en met zijn kerngetallen
 
@@ -10664,6 +10666,7 @@
 - **Alternatieven:** de import van het boek een speler van de tegenstander laten maken voor elke scorer (verzint dat hij in de basis stond, en wijkt af van wat de redactie opslaat).
   De stand per moment verbergen als er zo'n doelpunt is (de bezoeker ziet dan minder, terwijl de gegevens er zijn).
   Voor de scorer een speler zonder opstelling toevoegen, zoals het voorbeeld in het beheer doet (zo'n speler kan op de bank of het veld terechtkomen).
+- **Later:** zie _Op de wedstrijdpagina linkt elke tegenstander met een spelerspagina naar die pagina_ (23 december 2026, #2472): op de wedstrijdpagina is ook deze naam een link als de scorer een spelerspagina heeft.
 
 ## Beker en Europa zijn twee themapagina's onder Wedstrijden
 
