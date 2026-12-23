@@ -54,9 +54,11 @@ export type ReportPreviewMatch = {
   /** The score after 90 minutes of a match with extra time. */
   afterNinety: null | { against: number; for: number }
   extraTime: boolean
-  /** The facts under the result, in the order they are shown. */
+  /** The facts of the card Gegevens, in the order they are shown. */
   facts: { label: string; value: string }[]
   home: boolean
+  /** The line above the result (see `matchMeta`). */
+  meta?: string
   opponent: string
   /** The colour of the opponent as `#rrggbb`, or null for none. */
   opponentColour?: null | string
@@ -280,6 +282,7 @@ export function previewDataOf(
     home: match.home,
     incidents,
     kicks,
+    ...(match.meta === undefined ? {} : { meta: match.meta }),
     opponent: match.opponent,
     opponentColour: match.opponentColour ?? null,
     opponentComplete: values.tegenstander === 'ja',

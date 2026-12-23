@@ -98,21 +98,20 @@ describe('the page of a match', () => {
     expect(order).toEqual(order.toSorted((a, b) => a - b))
   })
 
-  it('names the goals under each club in the header, and gives the facts with the round of its own', async () => {
+  it('names the goals under each club in the header, and writes the round with a small letter', async () => {
     const text = plain(await render())
 
     expect(text).toContain('Doelpunten sc Heerenveen: minuut 12, 12’ Rick Demo')
     expect(text).toContain('Doelpunten Testdorp FC: minuut 40, 40’ Frank Dummydijk')
-    expect(text).toContain('Competitie Eredivisie Ronde Speelronde 1 Datum')
+    expect(text).toContain('za 24 okt 2026 · Eredivisie, speelronde 1 ')
+    expect(text).not.toContain('Competitie')
   })
 
   it('shows the result, the competition, the day, the stadium, the attendance and the referee', async () => {
     const text = plain(await render())
 
     expect(text).toContain('Eindstand: 2 tegen 1 Gewonnen')
-    expect(text).toContain('Competitie Eredivisie')
-    expect(text).toContain('Ronde Speelronde 1')
-    expect(text).toContain('Datum za 24 okt 2026')
+    expect(text).toContain('za 24 okt 2026 · Eredivisie, speelronde 1')
     expect(text).toContain('Stadion Stadion Proeflaan')
     expect(text).toContain('Toeschouwers 21.022')
     expect(text).toContain('Scheidsrechter Pieter Maquette')
@@ -695,8 +694,8 @@ describe('the page of a match that is still being played', () => {
     expect(text).not.toContain('Eindstand')
     expect(text).not.toContain('Gewonnen')
     expect(text).toContain('We vullen dit verslag nog in')
-    // The kick-off is in the facts, with the time.
-    expect(text).toContain('Datum vr 30 okt 13:30')
+    // The kick-off stands at the end of the line above the result.
+    expect(text).toMatch(/vr 30 okt · [^·]+ · 13:30/u)
   })
 
   it('counts the stand of each side from the goals, an own goal for the side that gets it', async () => {
@@ -718,7 +717,7 @@ describe('the page of a match that is still being played', () => {
     expect(text).toContain('Nog niet begonnen')
     expect(text).not.toContain('Tussenstand')
     expect(text).not.toContain('Eindstand')
-    expect(text).toContain('Datum vr 30 okt 19:30')
+    expect(text).toMatch(/vr 30 okt · [^·]+ · 19:30/u)
     expect(text).toContain('Opstelling')
   })
 

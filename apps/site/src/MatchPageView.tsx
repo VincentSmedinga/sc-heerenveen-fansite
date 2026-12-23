@@ -21,7 +21,8 @@ import { MatchQuotesCard } from './MatchQuotesCard'
 // The page of a match as the design has it, made from plain data (`MatchPageData`), so the page
 // of a match and the preview in the admin (#851) show the same thing. The header comes first,
 // in a card of its own: the title for a screen reader, the clubs with the result and the
-// scorers, the facts and the score bar. The cards come after it: the line-up on the pitch with
+// scorers, the line with the day and the competition above them, and the score bar. The cards
+// come after it: the line-up on the pitch with
 // the substitutes, the course of the match in the halves, and the shoot-out when there was one.
 // The page places the parts: the header at the top of the page, the line-up in one column and
 // the course with the shoot-out in the other. The preview puts them all under each other.
@@ -40,13 +41,6 @@ type PartProps = {
 /** A heading level of the page, one lower in a preview. The deepest level stays the deepest. */
 const levelOf = (level: Exclude<HeadingLevel, 1>, preview: boolean): Exclude<HeadingLevel, 1> =>
   preview && level < 4 ? ((level + 1) as Exclude<HeadingLevel, 1>) : level
-
-/** The facts of the card Gegevens, in the order they are shown. */
-const detailLabels = ['Stadion', 'Toeschouwers', 'Scheidsrechter']
-
-/** Those of the facts of a match that belong in the card Gegevens. */
-export const detailsOf = (facts: readonly MatchHeaderFact[]) =>
-  facts.filter((fact) => detailLabels.includes(fact.label))
 
 /**
  * The card Verloop and, with a shoot-out, the card Strafschoppenserie under it. A match whose
@@ -86,9 +80,7 @@ export function MatchCourseCards({ data, preview = false }: PartProps) {
 
 /** The card Gegevens: the stadium, the crowd and the referee. Without any there is no card. */
 export function MatchFactsCard({ facts, preview = false }: { facts: readonly MatchHeaderFact[]; preview?: boolean }) {
-  const details = detailsOf(facts)
-
-  if (details.length === 0) {
+  if (facts.length === 0) {
     return null
   }
 
@@ -104,7 +96,7 @@ export function MatchFactsCard({ facts, preview = false }: { facts: readonly Mat
         </Heading>
       )}
       <DescriptionList short>
-        {details.map((fact) => (
+        {facts.map((fact) => (
           <DescriptionList.Item key={fact.label} term={fact.label}>
             {fact.value}
           </DescriptionList.Item>
@@ -157,7 +149,8 @@ export function MatchLineupCard({ data, preview = false }: PartProps) {
 
 /**
  * The header of the page of a match, in a card: the `h1` (visually hidden, since the clubs and
- * the result are what the eye sees), the clubs with the result and the scorers, the facts, and
+ * the result are what the eye sees), the line with the day, the competition and the round,
+ * the clubs with the result and the scorers, and
  * the score bar "Wedstrijdverloop". Without extra time the page is as it was. A preview has no
  * `h1`, since the page it is in has one.
  */
@@ -182,7 +175,7 @@ export function MatchPageHeader({ data, preview = false, titleId = 'titel' }: Pa
             : { penaltiesAgainst: data.penalties.against, penaltiesFor: data.penalties.for })}
           {...(data.phase === undefined ? {} : { phase: data.phase })}
           extraTime={data.extraTime}
-          facts={data.facts}
+          {...(data.meta === undefined ? {} : { meta: data.meta })}
           goalsAgainst={data.goalsAgainst}
           goalsFor={data.goalsFor}
           home={data.home}

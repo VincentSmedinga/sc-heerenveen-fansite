@@ -14,7 +14,6 @@ import {
   Page,
   RoundResults,
   Text,
-  Time,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { homeFirst } from '@fansite/design-system/score'
@@ -26,13 +25,14 @@ import { hasBegun } from '#src/fans/stories'
 import { FjouwerCrowdCard, readFjouwerCard } from '#src/FjouwerCrowdCard'
 import { LiveRefresh, LiveState } from '#src/LiveRefresh'
 import { readMatchFigures } from '#src/match-figures-read'
-import { matchMoment } from '#src/match-format'
+import { matchMeta } from '#src/match-format'
+import { MatchMetaLine } from '#src/match-meta-line'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { sourceOf } from '#src/match-sources'
 import { getEditorSources, getLeagueResults, getMatchData, type MatchData } from '#src/matches'
 import { MatchFiguresCard } from '#src/MatchFiguresCard'
-import { detailsOf, MatchCourseCards, MatchFactsCard, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
+import { MatchCourseCards, MatchFactsCard, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
 import { MatchQuotesCard } from '#src/MatchQuotesCard'
 import {
   NewMatchRatingsCard,
@@ -147,7 +147,8 @@ export async function reportMetadata(seizoen: string, wedstrijd: string): Promis
 
 /**
  * The page of one match, built from the data of the report with the parts of `MatchPageView`:
- * the clubs with the result, the scorers and the score bar, then two columns (see `areasOf`)
+ * the line with the day and the competition, the clubs with the result, the scorers and the
+ * score bar, then two columns (see `areasOf`)
  * with the line-up on the pitch, the course of the match and the quotes of forum members, when
  * an editor entered any, beside the facts, the figures and the round. Under them stand the
  * cards of the fans and their stories. The line-up of the opponent is there when its side of
@@ -197,7 +198,10 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   const stories = hasBegun(reported.match, now) ? await readStories({ matchId: reported.match.id }) : undefined
   const storiesCard =
     stories === undefined ? null : <TribuneCard across place={{ season: seizoen, slug }} stories={stories} />
-  const page = matchPageDataOf(reported, factsOf(reported, now, phase), isCompleteReport(reported), phase)
+  const page = {
+    ...matchPageDataOf(reported, factsOf(reported), isCompleteReport(reported), phase),
+    meta: <MatchMetaLine meta={matchMeta(reported.match, now, phase === undefined)} />,
+  }
   const live = phase === 'live'
   // The other results of the round, from the kick-off on: the Voorbeschouwing has none.
   const round = live || reported.match.status === 'played' ? await readRoundResults(reported.match, data) : undefined
@@ -229,7 +233,7 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   ].filter((card) => card !== null)
 
   // The narrow column: the facts, the figures and the round, when there are any.
-  const sideCards = detailsOf(page.facts).length > 0 || figuresCard !== null || round !== undefined
+  const sideCards = page.facts.length > 0 || figuresCard !== null || round !== undefined
 
   return (
     <>
@@ -375,20 +379,10 @@ function titleOf(reported: ReportedMatch) {
 /** How long after the kick-off a page stops refreshing: a match is over by then. */
 const liveDuration = 4 * 60 * 60 * 1000
 
-/**
- * The facts under the result: the competition and round, the day, the stadium, and what is
- * known.
- */
-function factsOf(reported: ReportedMatch, now: Date, phase: ReturnType<typeof phaseOf>): MatchHeaderFact[] {
-  const { match } = reported
-  // A match that is being played shows its kick-off; one that was played, its day alone, with
-  // the weekday: only the head of its own page has that.
-  const day = matchMoment(phase === undefined ? { ...match, status: 'played' } : match, now, { inHeader: true })
-  const facts: MatchHeaderFact[] = [
-    { label: 'Competitie', value: match.competition },
-    { label: 'Ronde', value: match.round },
-    { label: 'Datum', value: <Time dateTime={day.dateTime}>{day.time}</Time> },
-  ]
+/** The facts of the card Gegevens: the stadium, the crowd and the referee, as far as known. */
+function factsOf({ match }: ReportedMatch): MatchHeaderFact[] {
+  const facts: MatchHeaderFact[] = []
+
   if (match.stadium !== null) {
     facts.push({ label: 'Stadion', value: match.stadium })
   }

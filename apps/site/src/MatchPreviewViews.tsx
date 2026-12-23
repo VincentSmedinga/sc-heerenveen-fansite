@@ -101,12 +101,16 @@ export function PreviewFormCard({ forms }: { forms: readonly ClubForm[] }): null
 export function PreviewHeader({
   facts,
   home,
+  meta,
   opponent,
   pill = 'Voorbeschouwing',
   title,
 }: {
-  facts: MatchHeaderFact[]
+  /** The facts under the clubs, for a page without a line above them. */
+  facts?: MatchHeaderFact[]
   home: boolean
+  /** The line above the clubs, with the day and the competition. */
+  meta?: ReactNode
   opponent: string
   /** The words in the pill: "Voorbeschouwing", or "Uitslag onbekend" without a result. */
   pill?: string
@@ -118,7 +122,8 @@ export function PreviewHeader({
         {title}
       </Heading>
       <MatchHeader
-        facts={facts}
+        {...(facts === undefined ? {} : { facts })}
+        {...(meta === undefined ? {} : { meta })}
         goalsAgainst={0}
         goalsFor={0}
         home={home}

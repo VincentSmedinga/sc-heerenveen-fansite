@@ -12324,6 +12324,7 @@
 - **Alternatieven:** de lange datum houden, als "Zaterdag 21 november om 20:00".
 - **Nadeel:** de dag en de maand staan in de kop afgekort.
 - **Later:** de lijsten met wedstrijden zeggen voor een wedstrijd met een dag maar zonder tijd en datumtekst nu ook "zo 1 nov" (16 december 2026, #2167).
+- **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): datum en competitie staan in een regel boven de uitslag, met de tijd achteraan.
 
 ## De spellen van Fans schrijven de hele weekdag bij de deadline
 

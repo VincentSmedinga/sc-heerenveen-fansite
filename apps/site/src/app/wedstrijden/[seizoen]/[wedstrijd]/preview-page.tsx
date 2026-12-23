@@ -2,7 +2,7 @@ import type { ScheduledMatch } from '@fansite/db/match-reports'
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { Link, type MatchHeaderFact, Page, Text, Time } from '@fansite/design-system'
+import { Link, type MatchHeaderFact, Page, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
@@ -10,9 +10,10 @@ import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { hasBegun } from '#src/fans/stories'
 import { leagueResultsOfAllClubs } from '#src/last-five'
-import { matchMoment } from '#src/match-format'
+import { matchMeta } from '#src/match-format'
+import { MatchMetaLine } from '#src/match-meta-line'
 import { getLeagueResults, getMatchData } from '#src/matches'
-import { detailsOf, MatchFactsCard } from '#src/MatchPageView'
+import { MatchFactsCard } from '#src/MatchPageView'
 import {
   PreviewFormCard,
   PreviewHeader,
@@ -164,8 +165,8 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
   // The stories of fans (#2232) are there from the kick-off on: only then can a fan write one.
   const stories = hasBegun(match, now) ? await readStories({ matchId: match.id }) : undefined
   const [first, second] = clubsOf(match)
-  const facts = factsOf(match, now)
-  const hasDetails = detailsOf(facts).length > 0
+  const facts = factsOf(match)
+  const hasDetails = facts.length > 0
   const news = headlines.length > 0
   const standing = slice !== undefined && standingSentenceOf(data.standings, match.opponent) !== undefined
   const form = forms.length > 0
@@ -187,7 +188,12 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
             Wedstrijden
           </Link>
         </Text>
-        <PreviewHeader facts={facts} home={match.home} opponent={match.opponent} title={`${first} – ${second}`} />
+        <PreviewHeader
+          home={match.home}
+          meta={<MatchMetaLine meta={matchMeta(match, now, false)} />}
+          opponent={match.opponent}
+          title={`${first} – ${second}`}
+        />
       </Page.Cell>
       {side && (
         <Page.Section area="side" aria-label={sideName(hasDetails, stories !== undefined)}>
@@ -226,18 +232,9 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
   )
 }
 
-/**
- * The facts under the clubs: the competition, the round, the day with the kick-off, the
- * stadium and the referee, the last two when we have them.
- */
-function factsOf(match: ScheduledMatch['match'], now: Date): MatchHeaderFact[] {
-  // The day and the kick-off, written as the head of the report of the same match writes them.
-  const day = matchMoment(match, now, { inHeader: true })
-  const facts: MatchHeaderFact[] = [
-    { label: 'Competitie', value: match.competition },
-    { label: 'Ronde', value: match.round },
-    { label: 'Datum', value: <Time dateTime={day.dateTime}>{day.time}</Time> },
-  ]
+/** The facts of the card Gegevens: the stadium and the referee, when we have them. */
+function factsOf(match: ScheduledMatch['match']): MatchHeaderFact[] {
+  const facts: MatchHeaderFact[] = []
 
   if (match.stadium !== null) {
     facts.push({ label: 'Stadion', value: match.stadium })
