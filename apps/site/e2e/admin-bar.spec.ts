@@ -63,7 +63,7 @@ test('is no longer on the start page of the admin, which keeps the first name an
   await context.addCookies([adminCookie(host(baseURL), 'editor')])
   await page.goto('/beheer')
 
-  await expect(page.getByText('Je bent ingelogd als Redacteur (redacteur).')).toBeVisible()
+  await expect(page.getByText('Ingelogd als Redacteur (redacteur).')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Uitloggen' })).toHaveCount(1)
   await expect(page.getByRole('main').getByRole('button', { name: 'Uitloggen' })).toHaveCount(0)
 })

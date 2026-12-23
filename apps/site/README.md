@@ -1514,7 +1514,9 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   `src/beheer/routes.test.ts` zoekt ze zelf op in de mappen (en elk bestand met `'use server'`, waar ook), en laat zien dat een aanroep zonder sessie naar de inlogpagina gaat.
   Een nieuwe pagina of actie die `requireRole` niet aanroept, laat die test falen.
   Staat een nieuwe pagina bedoeld open, dan noem je haar in `open` in die test.
-- `/beheer` is de startpagina: wie is ingelogd (de voornaam, of het adres zonder voornaam, en de rol), een tegel (`Tile` van het designsysteem) voor elk scherm van die rol in de hoofdkolom.
+- `/beheer` is de startpagina: wie is ingelogd (de voornaam, of het adres zonder voornaam, en de rol), de kaart "Te doen" en per groep van het menu een kaart met links (`src/app/beheer/GroupCards.tsx`), elk met een regel eronder.
+  De kaart Voetbal heeft onder "Kwaliteit" de vier lijsten met wat ontbreekt, met het aantal of "Niets ontbreekt".
+  Een auteur heeft één kaart zonder groepen en geen "Te doen".
   `src/beheer/screens.ts` zegt welke rol welk scherm ziet; `src/beheer/routes.test.ts` controleert dat elke pagina en actie de rol vraagt die erbij hoort.
   Onder het hoofdmenu staat op elke pagina onder `/beheer` (behalve de inlogpagina's) het menu van het beheer: `NavigationBar` van het designsysteem, met een `label`, getekend door `AdminBar` in het slot `@shortcuts` (`app/@shortcuts/beheer`).
   De eerste regel heeft Overzicht, de groepen Voetbal, Redactie, Fans en Account, en rechts Uitloggen.
@@ -1524,10 +1526,13 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   Uitzondering: bij een redacteur heeft de groep Account één pagina, en heet de link "Account".
   De knop Uitloggen is het laatste item van de eerste regel (de prop `end`): een knop in een formulier met de serveractie `logOut`, dus een POST die ook zonder JavaScript werkt.
   Past een regel niet, dan loopt hij door op een nieuwe regel.
-  De kaart "Te doen" staat in een sectie met een naam naast de tegels (`Page.Section`) en er alleen als er iets wacht: afwijkingen van Wikipedia op een besluit, vastgehouden wijzigingen van Wikipedia op een besluit (`countHeldChanges`), wedstrijden van het lopende seizoen waar een uitslag, een verslag, een ruststand of de toeschouwers ontbreken (`readStartWork` in `src/beheer/up-next.ts`, met `lacksOf`) en verslagen die klaar waren en niet meer kloppen (`countReportsToCheck`, alleen verslagen die een redacteur opsloeg), elk een koppeling naar de groep Te doen van de lijst.
-  Heeft de kaart Aan de beurt van de lijst een stap, dan is die stap de eerste regel, vet en met de wedstrijd erbij ("Verslag maken: sc Heerenveen - SC Cambuur"), en heet de regel over de wedstrijden "n andere wedstrijden waar nog iets ontbreekt": hij telt de wedstrijd van de stap niet mee.
-  Een volgend scherm voegt een regel toe door een item aan `todo` in `src/app/beheer/page.tsx` toe te voegen.
-  Op een telefoon staat de kaart boven de tegels, want de gebieden van de pagina zetten de sectie op een smal scherm vóór de tegels.
+  De kaart "Te doen" staat over de hele breedte in een sectie met een naam (`Page.Section`), vóór de kaarten van de groepen, en heeft drie delen, elk een lijst met zijn kopje als naam.
+  Een leeg deel staat er niet, en zonder werk zegt de kaart "Niets te doen. Alles is bij."
+  - **Nu:** de stap van de kaart Aan de beurt van de lijst, vet en met de wedstrijd erbij ("Verslag maken: sc Heerenveen - SC Cambuur").
+  - **Wacht op jouw besluit:** verhalen van Fan ’e tribune, afwijkingen van Wikipedia, vastgehouden wijzigingen (`countHeldChanges`), spelerscijfers en spelersgegevens die verschillen.
+  - **Aanvullen en verbeteren:** wedstrijden van het lopende seizoen waar een uitslag, een verslag, een ruststand of de toeschouwers ontbreken (`readStartWork` in `src/beheer/up-next.ts`, met `lacksOf`), en verslagen die klaar waren en niet meer kloppen (`countReportsToCheck`, alleen verslagen die een redacteur opsloeg).
+    Is er een stap bij Nu, dan heet de eerste regel "n andere wedstrijden waar nog iets ontbreekt": hij telt de wedstrijd van de stap niet mee.
+    Een volgend scherm voegt een regel toe door een item aan een deel in `src/app/beheer/page.tsx` toe te voegen.
 - `/beheer/berichten` is alleen voor de eigenaar en de redacteuren: de 50 nieuwste verhalen van alle bronnen die op de site staan of die er niet op staan, met bronnen, kop als link, tijd en wie een verhaal verborg (zie _Berichten verbergen_).
 - `/beheer/berichten/mail/<nummer>` is alleen voor de eigenaar en de redacteuren: de regels van één mail over twijfelgevallen (zie _De pagina van een mail over twijfelgevallen_).
 - `/beheer/artikelen` is voor elke rol: de artikelen van de redactie schrijven, bekijken, publiceren en intrekken (zie _Artikelen schrijven_).
@@ -1737,7 +1742,7 @@ Een wijziging van Wikipedia die de importer vasthoudt, omdat ze verdacht lijkt (
 De pagina van de wedstrijd heeft per vastgehouden wijziging een kaart, met wat de site heeft en wat Wikipedia zegt (`describeHeldChange` in `src/beheer/held-changes.ts`, uit het voorstel van de import), waarom ze wacht (`explainHold`, de Nederlandse tekst bij de Engelse reden van de import), wat er zonder besluit gebeurt (`describeWithoutDecision`), een koppeling naar de pagina van het seizoen op Wikipedia en het formulier `HeldChangeForm`: "Neem Wikipedia over" en "Wijs af", met een verplichte reden.
 De actie `submitHeldChange` roept `decideChange` van `@fansite/db/match-changes` aan, dezelfde code als de opdracht `pnpm run import:changes` van de importer.
 De controles zetten er een verzonnen wijziging voor in `e2e/held-changes.ts`.
-De tegel Wedstrijden wijst altijd naar de lijst zoals die opent.
+De link Wedstrijden op de startpagina wijst altijd naar de lijst zoals die opent.
 `?seizoen=2025-26` kiest een ouder seizoen, en een seizoen zonder wedstrijden valt terug op het huidige.
 De pagina van een wedstrijd (`/beheer/wedstrijden/<nummer>`, `src/app/beheer/wedstrijden/[id]/[[...deel]]/page.tsx`) is één brede kolom: de navigatie "Delen van de wedstrijd", de wachtende wijzigingen, de kaarten van het formulier (`MatchFields` in `MatchForm.tsx`), het blok om op te slaan, en daaronder de laatste invoer en het uitklapblok "Invoer weghalen".
 Een deel heeft een eigen adres, `/beheer/wedstrijden/<nummer>/<deel>` met `uitslag`, `gegevens`, `doelpunten` of `wijzigingen`, en toont alleen zijn kaarten met het blok om op te slaan.
@@ -2057,7 +2062,7 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
 
 `/beheer/wedstrijden/kwaliteit` (`src/app/beheer/wedstrijden/kwaliteit`, onder Wedstrijden sinds #1304) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
 De adressen staan als constanten in `src/beheer/quality.ts` (`matchQualityPath`), `quality-table.ts` (`seasonTablePath`) en `formations.ts` (`unusualFormationsPath`); `playerQualityPath` (`quality.ts`) is het begin van de kwaliteit van spelers en personen (#1305), en `clubCountryListPath` (`club-country.ts`) is die van de clubs zonder land (#1306).
-Bovenaan de lijst van wedstrijden staat een link naar deze pagina, en de kaart Te doen op de startpagina telt de ontbrekende gegevens en leidt erheen.
+Bovenaan de lijst van wedstrijden staat een link naar deze pagina, en de startpagina heeft onder Voetbal, Kwaliteit een link erheen met het aantal ontbrekende gegevens.
 De link terug naar Wedstrijden staat boven de titel, en onder de inleiding staat de link "Afwijkende formaties".
 De pagina toont een tabel met een rij per seizoen sinds 1990/91, het nieuwste bovenaan, en een kolom voor elk deel van een wedstrijd (#1163): Uitslag, Aftrap, Doelpunten, Opstelling, Plaatsen, Verslag, Gegevens, Stadion en Wacht.
 Plaatsen (P) is een `!` bij een gespeelde wedstrijd met een verslag dat de redactie niet opsloeg en waarvan de plaatsen een schatting zijn: een verslag van TheStatsAPI (`reportPlacesUnknown`) of een formatie die uit het archief van de Fansite is afgeleid (`reportFormationDerived`) (#2201).
@@ -2080,7 +2085,7 @@ De tellingen van de doelpunten en de verslagen zijn die van `readSeasonCoverage`
 Een adres zonder seizoen sinds 1990/91 geeft "niet gevonden".
 
 `/beheer/stadions/kwaliteit` (`src/app/beheer/stadions/kwaliteit`, `stadiumQualityPath` in `quality.ts`) is alleen voor de eigenaar en de redacteuren: wat de stadions en de clubs nog missen (#1307).
-Een link "Wat ontbreekt" staat in de kaart "Andere lijsten" op Stadions, en de kaart Te doen telt de ontbrekende gegevens.
+Een link "Wat ontbreekt" staat in de kaart "Andere lijsten" op Stadions, en de startpagina telt de ontbrekende gegevens onder Voetbal, Kwaliteit.
 Elk van de vier soorten heeft een warme kaart met een lijst van links naar het scherm van het stadion of de club: stadions zonder Wikidata-nummer, zonder coördinaten, zonder adres (straat en postcode), en clubs zonder thuisveld.
 Een club mist een thuisveld als hij thuis speelde tegen ons en geen thuisveld heeft, of zijn eerste thuisveld begon na zijn eerste thuiswedstrijd; de thuisvelden van sc Heerenveen tellen niet.
 `readStadiumGaps` in `src/beheer/stadium-quality.ts` leest de vier lijsten.
@@ -2119,10 +2124,10 @@ Per regel staan de naam, het profiel met wat naamgenoten onderscheidt, de clubs 
 Na het bewaren zegt een melding wat er gebeurd is, en de regel is weg.
 Een regel die je niet bewaart, blijft staan en doet niets.
 
-`/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link in de kaart "Andere lijsten" op de lijst van clubs en een regel in de kaart Te doen.
+`/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link in de kaart "Andere lijsten" op de lijst van clubs en onder Voetbal, Kwaliteit, op de startpagina.
 `kwaliteit` is een vaste naam naast het deel van een club, en een club heet nooit zo.
 Een keuze bewaart `submitClubCountryFromList` (`actions.ts` ernaast).
-De kaart Te doen op de startpagina telt de ontbrekende gegevens van personen en de spelerscijfers en spelersgegevens die op een besluit wachten.
+De startpagina telt de ontbrekende gegevens van personen onder Voetbal, Kwaliteit, en de spelerscijfers en spelersgegevens die op een besluit wachten in de kaart Te doen.
 Naast de tabel staat de kaart "Andere lijsten" (`OtherListsCard.tsx`, #2415), op een telefoon erboven: de andere lijsten van de personen, elk met een regel die zegt wat er wacht.
 De aantallen komen uit dezelfde functies als de lijsten, na elkaar en in een vast aantal queries.
 Bij de namen tellen de groepen van beide lijsten samen, en groepen met een persoon gemeen tellen één keer (`countNameGroups` in `src/beheer/namesakes.ts`).
