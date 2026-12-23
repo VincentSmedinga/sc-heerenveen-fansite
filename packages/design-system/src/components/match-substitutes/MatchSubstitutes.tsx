@@ -136,8 +136,7 @@ const Line = ({ children, href }: { children: ReactNode; href: string | undefine
  * under them that we don't know who stayed on the bench. Under them, when some players on
  * the bench did not come on, is the list "Op de bank": a label in small letters and a line
  * for each player with his shirt number and name, without a disc, a ring or minutes, since
- * he did not
- * play. Each list has a name for a screen reader and one sentence for each line
+ * he did not play. Each list has a name for a screen reader and one sentence for each line
  * (`substituteSentence`, `benchSentence`); everything drawn is hidden from it. Put the lists of
  * the two teams in `MatchSubstitutes.Group`, which puts them side by side from 22 rem wide.
  * match-substitutes.css gives it its look.
