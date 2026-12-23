@@ -115,7 +115,7 @@ describe('the page Nieuws', () => {
 
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)).toEqual([
       '<h1 class="hf-heading-1">Nieuws</h1>',
-      '<h2 class="hf-heading-2" id="episodes-heading">Podcasts</h2>',
+      '<h2 class="hf-heading-2" id="nieuwste-podcasts">Podcasts</h2>',
     ])
   })
 
@@ -473,7 +473,7 @@ describe('the cards beside the list of the news page', () => {
     // The filter stands before the list, and the article and the podcasts after it.
     expect(html.indexOf('<form')).toBeLessThan(html.indexOf('grid-area:main'))
     expect(html.indexOf('grid-area:main')).toBeLessThan(html.indexOf('id="editors-heading"'))
-    expect(html.indexOf('id="editors-heading"')).toBeLessThan(html.indexOf('id="episodes-heading"'))
+    expect(html.indexOf('id="editors-heading"')).toBeLessThan(html.indexOf('id="nieuwste-podcasts"'))
   })
 
   it('shows the article as one news line: the title as a link, the day, "Van de redactie" as the source and no intro', async () => {
@@ -511,14 +511,14 @@ describe('the cards beside the list of the news page', () => {
     const html = await render()
 
     expect(html).not.toContain('Van de redactie')
-    expect(html).toContain('id="episodes-heading"')
+    expect(html).toContain('id="nieuwste-podcasts"')
   })
 
   it('shows the newest episodes under the heading Podcasts, with the link to all podcasts', async () => {
     const html = withoutIcons(await render())
-    const card = html.match(/<section class="hf-card" aria-labelledby="episodes-heading">.*?<\/section>/)?.[0] ?? ''
+    const card = html.match(/<section class="hf-card" aria-labelledby="nieuwste-podcasts">.*?<\/section>/)?.[0] ?? ''
 
-    expect(card).toContain('<h2 class="hf-heading-2" id="episodes-heading">Podcasts</h2>')
+    expect(card).toContain('<h2 class="hf-heading-2" id="nieuwste-podcasts">Podcasts</h2>')
     expect(card).toContain('href="https://testpodcast.test/e/12"')
     expect(card).toContain('Aflevering 12 &amp; &lt;b&gt;de winterstop&lt;/b&gt;')
     expect(card).toContain('<a href="/nieuws/podcasts">Alle podcasts</a>')
@@ -530,7 +530,7 @@ describe('the cards beside the list of the news page', () => {
     ])
 
     const html = withoutIcons(await render())
-    const card = html.match(/<section class="hf-card" aria-labelledby="episodes-heading">.*?<\/section>/)?.[0] ?? ''
+    const card = html.match(/<section class="hf-card" aria-labelledby="nieuwste-podcasts">.*?<\/section>/)?.[0] ?? ''
 
     expect(card).toContain('<p>We hebben de laatste 8 dagen geen podcastafleveringen gevonden.</p>')
     expect(card).not.toContain('<li>')
@@ -540,10 +540,10 @@ describe('the cards beside the list of the news page', () => {
   it('has no card with matches or the table', async () => {
     const html = await render()
 
-    expect(html).not.toContain('matches-heading')
-    expect(html).not.toContain('standings-heading')
+    expect(html).not.toContain('uitslag-en-programma')
+    expect(html).not.toContain('stand-kort')
     expect(html).not.toContain('Wedstrijden')
-    expect(html).not.toContain('discussions-heading')
+    expect(html).not.toContain('discussies')
   })
 
   it('shows the headlines without the card, and logs why, when only the article can not be read', async () => {
@@ -564,7 +564,7 @@ describe('the cards beside the list of the news page', () => {
     const html = await render()
 
     expect(html).toContain('Heerenveen houdt Testclub op afstand')
-    expect(html).not.toContain('episodes-heading')
+    expect(html).not.toContain('nieuwste-podcasts')
     expect(log).toHaveBeenCalledWith(expect.stringContaining('the newest podcast episodes for /nieuws'))
   })
 })

@@ -14,8 +14,8 @@ import { seasonAddress } from './seasons'
 /**
  * The card "Meer van 2026/27" of Spelers: for each theme page of the players with data of the
  * season, one fact and a link to the page of that theme for the same season. Historie has no
- * season, so its link goes to the page. The card has no anchor: it shows the way and is no
- * figure to link to. The facts count every match of the season, also where the page of the
+ * season, so its link goes to the page. The anchor of its heading is for the bar "Op deze
+ * pagina:". The facts count every match of the season, also where the page of the
  * theme has a switch of competition, and the last line says so. Without a theme there is no
  * card.
  */
@@ -46,8 +46,8 @@ export function PlayersMoreCard({
   }
 
   return (
-    <Card aria-labelledby="more-of-players-heading" surface="soft">
-      <Heading id="more-of-players-heading" level={2}>
+    <Card aria-labelledby="meer-van-het-seizoen" surface="soft">
+      <Heading id="meer-van-het-seizoen" level={2}>
         {`Meer van ${season}`}
       </Heading>
       <DescriptionList stacked>

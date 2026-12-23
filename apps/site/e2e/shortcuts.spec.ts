@@ -71,7 +71,7 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
   test('is not on the other pages', async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 390 })
 
-    for (const path of ['/', '/nieuws/podcasts', '/bronnen']) {
+    for (const path of ['/nieuws', '/nieuws/podcasts', '/bronnen']) {
       await page.goto(path)
 
       await expect(page.locator('.hf-page-shortcuts')).toHaveCount(0)
@@ -89,10 +89,11 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
     await expect(page).toHaveURL(/\/nieuws$/)
     await expect(page.locator('.hf-page-shortcuts')).toHaveCount(0)
 
-    // Spelers has no bar "Op deze pagina:" on its page of the squad.
+    // Spelers has a bar of its own, with the cards of the squad.
     await menu.getByRole('link', { name: 'Spelers' }).click()
     await expect(page).toHaveURL(/\/spelers$/)
-    await expect(page.locator('.hf-page-shortcuts')).toHaveCount(0)
+    await expect(bar.getByRole('link', { name: 'Selectie' })).toBeVisible()
+    await expect(bar.getByRole('link', { name: 'Eredivisie' })).toHaveCount(0)
 
     await menu.getByRole('link', { name: 'Wedstrijden' }).click()
     await expect(page).toHaveURL(/\/wedstrijden$/)
@@ -351,11 +352,12 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
 })
 
 test.describe('the page /spelers', () => {
-  test('has no bar "Op deze pagina:": it has one card', async ({ page }) => {
+  test('has the bar "Op deze pagina:" with its cards, and no sideways scroll', async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 390 })
     await page.goto('/spelers')
 
-    await expect(page.getByRole('navigation', { name: 'Op deze pagina:' })).toHaveCount(0)
+    const bar = page.getByRole('navigation', { name: 'Op deze pagina:' })
+    await expect(bar.getByRole('link', { name: 'Selectie' })).toBeVisible()
     expect(await checkPage(page)).toEqual([])
   })
 })

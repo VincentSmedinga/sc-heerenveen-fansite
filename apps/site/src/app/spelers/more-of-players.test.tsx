@@ -113,7 +113,7 @@ afterEach(() => {
 
 describe('the facts of the card Meer van agree with the cards on the pages of the themes', () => {
   it('agree in the current season, with the reports of 12 of its 14 matches', async () => {
-    const more = cardText(await renderPlayers('2026/27'), 'more-of-players-heading')
+    const more = cardText(await renderPlayers('2026/27'), 'meer-van-het-seizoen')
     const goals = await renderGoals('2026/27')
     const time = await renderTime('2026/27')
 
@@ -137,7 +137,7 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
 
   it('leave the minutes out of the card in a season of which we have one report of the 14 matches', async () => {
     const html = await renderPlayers('2025/26')
-    const more = cardText(html, 'more-of-players-heading')
+    const more = cardText(html, 'meer-van-het-seizoen')
     const goals = await renderGoals('2025/26')
     const time = await renderTime('2025/26')
 
@@ -157,7 +157,7 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
     vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...partial, known: 7 })
 
     const html = await renderPlayers('2025/26')
-    const more = cardText(html, 'more-of-players-heading')
+    const more = cardText(html, 'meer-van-het-seizoen')
 
     expect(more).toContain('Speeltijd De meeste minuten: Jan Bank, 90.')
     expect(more).toContain('Van 7 van de 14 wedstrijden kennen we de minuten niet.')
@@ -169,7 +169,7 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
 
   it('leave Speeltijd out of the card in a season without a report, as the page of the theme has no cards then', async () => {
     const html = await renderPlayers('2024/25')
-    const more = cardText(html, 'more-of-players-heading')
+    const more = cardText(html, 'meer-van-het-seizoen')
     const time = await renderTime('2024/25')
 
     expect(more).toContain('Meer van 2024/25')

@@ -558,3 +558,26 @@ describe('a click in the row of followPage', () => {
     expect(current()).toEqual([])
   })
 })
+
+describe('followPage on a page that replaces its headings', () => {
+  it('follows the heading that stands there now, as after a refresh of a live match', async () => {
+    setUp()
+    const before = FakeObserver.all.length
+    const main = document.querySelector('main') as HTMLElement
+
+    main.innerHTML = ids.map((id) => `<h2 id="${id}">${id}</h2>`).join('')
+    await vi.waitFor(() => expect(FakeObserver.all).toHaveLength(before + ids.length))
+
+    expect(FakeObserver.all.at(-1)?.observe).toHaveBeenCalledWith(document.getElementById(ids.at(-1) as string))
+  })
+
+  it('stays as it is when something else on the page changes', async () => {
+    setUp()
+    const before = FakeObserver.all.length
+
+    document.querySelector('main')?.append(document.createElement('p'))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(FakeObserver.all).toHaveLength(before)
+  })
+})

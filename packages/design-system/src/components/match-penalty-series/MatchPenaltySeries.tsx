@@ -28,6 +28,8 @@ export type MatchPenaltyRound = {
 }
 
 export type MatchPenaltySeriesProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
+  /** The id of the heading "Strafschoppenserie", for a link to it. */
+  headingId?: string
   /** The level of the heading "Strafschoppenserie" in the structure of the page. */
   headingLevel: HeadingLevel
   /**
@@ -113,6 +115,7 @@ const Team = ({ goals, kicks, name }: { goals: number; kicks: (MatchPenaltyKick 
  */
 export const MatchPenaltySeries = ({
   className,
+  headingId,
   headingLevel,
   home,
   opponent,
@@ -129,7 +132,9 @@ export const MatchPenaltySeries = ({
 
   return (
     <div {...props} className={classNames('hf-match-penalty-series', className)}>
-      <Heading level={headingLevel}>Strafschoppenserie</Heading>
+      <Heading {...(headingId === undefined ? {} : { id: headingId })} level={headingLevel}>
+        Strafschoppenserie
+      </Heading>
       <div className="hf-match-penalty-teams">
         {[first, second].map(({ goals, name, side }) => (
           <Team goals={goals} key={side} kicks={rounds.map((round) => round[side])} name={name} />

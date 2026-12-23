@@ -66,8 +66,8 @@ describe('the card Meer van 2026/27', () => {
   it('is a soft card with a heading of level 2 that names the season, and has no anchor', () => {
     const html = render()
 
-    expect(html).toContain('<section class="hf-card hf-card-soft" aria-labelledby="more-of-players-heading">')
-    expect(html).toContain('<h2 class="hf-heading-2" id="more-of-players-heading">Meer van 2026/27</h2>')
+    expect(html).toContain('<section class="hf-card hf-card-soft" aria-labelledby="meer-van-het-seizoen">')
+    expect(html).toContain('<h2 class="hf-heading-2" id="meer-van-het-seizoen">Meer van 2026/27</h2>')
     expect(html).not.toContain('hf-heading-anchored')
   })
 

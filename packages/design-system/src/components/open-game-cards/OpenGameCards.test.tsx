@@ -36,6 +36,15 @@ describe('OpenGameCards', () => {
     expect(container.querySelector('.hf-tag')).toBeNull()
   })
 
+  it('starts the ids of the headings with the prefix it is given', () => {
+    render(<OpenGameCards idPrefix="spel" items={[prognose, uitblinker]} />)
+
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.id)).toEqual([
+      'spel-prognose',
+      'spel-uitblinker',
+    ])
+  })
+
   it('is nothing without a game', () => {
     expect(render(<OpenGameCards items={[]} />).container.innerHTML).toBe('')
   })

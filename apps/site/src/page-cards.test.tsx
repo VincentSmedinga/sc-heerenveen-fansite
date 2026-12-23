@@ -34,6 +34,13 @@ describe('cardShortcuts', () => {
   })
 })
 
+describe('the key of the bar', () => {
+  it('is a new one for a new list of cards, so the bar follows every link of it', () => {
+    expect(cardShortcuts(cards(cardsForShortcuts))?.key).toBe(cardShortcuts(cards(cardsForShortcuts))?.key)
+    expect(cardShortcuts(cards(cardsForShortcuts))?.key).not.toBe(cardShortcuts(cards(cardsForShortcuts + 1))?.key)
+  })
+})
+
 describe('contentShortcuts', () => {
   it('has no bar for a page that is not found, has no cards or cannot be read', async () => {
     expect(await contentShortcuts(async () => undefined)).toBeNull()

@@ -709,8 +709,8 @@ export function MatchesCard({
   const shown = [previous, next].filter((match) => match !== undefined)
 
   return (
-    <Card aria-labelledby="matches-heading" surface="soft">
-      <Heading id="matches-heading" level={2}>
+    <Card aria-labelledby="uitslag-en-programma" surface="soft">
+      <Heading id="uitslag-en-programma" level={2}>
         Wedstrijden
       </Heading>
       {shown.length === 0 ? (
@@ -1507,8 +1507,8 @@ export function standingsCaption(rows: PublicStandingsRow[], name = 'Stand') {
  */
 export function StandingsCard({ data, now }: { data: MatchData; now: Date }) {
   return (
-    <Card aria-labelledby="standings-heading" surface="soft">
-      <Heading id="standings-heading" level={2}>
+    <Card aria-labelledby="stand-kort" surface="soft">
+      <Heading id="stand-kort" level={2}>
         Stand
       </Heading>
       {data.standings.length === 0 ? (

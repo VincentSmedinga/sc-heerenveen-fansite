@@ -61,6 +61,9 @@ const targetOf = (doc: Document, link: HTMLAnchorElement) => {
  * bottom of the page, where no target crosses the line any more, which is one cheap check a
  * frame.
  *
+ * A page can put new content where a heading was, as the page of a live match does. The bar
+ * then looks its targets up again.
+ *
  * The visitor decides. The row does not scroll while a finger is on it, or while a link in it
  * has the focus of the keyboard; it scrolls once they are gone, if the current link changed in
  * the meantime. A press of a mouse or a pen on a link that ends at the same place on something
@@ -201,6 +204,12 @@ export function followPage(row: HTMLElement, win: typeof globalThis & Window = w
       }
     }
 
+    const replaced = new win.MutationObserver(() => {
+      if (targets.some(({ target }) => !target.isConnected)) {
+        follow()
+      }
+    })
+
     const onScroll = () => {
       if (frame === 0) {
         frame = win.requestAnimationFrame(reachBottom)
@@ -293,6 +302,7 @@ export function followPage(row: HTMLElement, win: typeof globalThis & Window = w
 
     observe()
     onScroll()
+    replaced.observe(doc.body, { childList: true, subtree: true })
     row.addEventListener('pointerdown', onPress, { capture: true })
     win.addEventListener('pointerup', onRelease, { capture: true })
     row.addEventListener('click', onClick)
@@ -308,6 +318,8 @@ export function followPage(row: HTMLElement, win: typeof globalThis & Window = w
     }
 
     return () => {
+      replaced.disconnect()
+
       for (const observer of observers) {
         observer.disconnect()
       }

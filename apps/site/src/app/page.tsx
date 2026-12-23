@@ -15,6 +15,15 @@ import { pageMetadata } from '../metadata'
 import { dateTimeOf, dayOf, formatArticleDate, formatNewsTime } from '../news'
 import { DiscussionsCard, EpisodesCard, loadArticle } from '../NewsCards'
 import { pageAreas } from '../page-areas'
+import {
+  cardNodes,
+  contentPage,
+  contentShortcuts,
+  pageCard,
+  pageCards,
+  type PageContent,
+  withoutCards,
+} from '../page-cards'
 import { getLatestEpisodes } from '../podcasts'
 import { getLiveReports, getPreviewAddresses, getReportAddresses } from '../report-data'
 import { ServerError, serverErrorTitle } from '../ServerError'
@@ -114,97 +123,135 @@ export async function generateMetadata(): Promise<Metadata> {
     : pageMetadata('/')
 }
 
-export default async function HomePage() {
+/**
+ * The cards and the page of the homepage, read once per request, in the order of a phone,
+ * from the top: the article, the news, the podcasts, then the second column. With five or
+ * more the page has the bar "Op deze pagina:" (see `homeShortcuts`).
+ */
+const readHomePage = cache(async (): Promise<PageContent> => {
   const content = await loadContent()
 
   if (content === undefined) {
-    return <ServerError retryHref="/" />
+    return withoutCards(<ServerError retryHref="/" />)
   }
 
   const { article, discussions, episodes, headlines, matches, matchLinks, openGames } = content
   const now = new Date()
   const news = headlinesOfTheWindow(headlines, now)
   const games = openGameCards(openGames)
-
-  return (
-    <>
-      <Page.Main
-        areas={pageAreas({
-          after: ['side'],
-          head: false,
-          main: ['article', 'news', 'podcasts'].slice(article === undefined ? 1 : 0),
-        })}
-      >
-        {/* The logo just above already shows the name, so the h1 is for screen readers only.
-            Every page has one h1. */}
-        {article !== undefined && (
-          <Page.Cell area="article">
-            <Heading className="hf-visually-hidden" level={1}>
-              sc Heerenveen Fansite
-            </Heading>
-            <ArticleCard
-              date={formatArticleDate(article.publishedAt)}
-              dateTime={dayOf(article.publishedAt)}
-              href={`/redactie/${article.slug}`}
-              intro={article.intro}
-              title={article.title}
-            />
-          </Page.Cell>
-        )}
-        <Page.Cell area="news">
-          {article === undefined && (
-            <Heading className="hf-visually-hidden" level={1}>
-              sc Heerenveen Fansite
-            </Heading>
-          )}
-          <Card aria-labelledby="media-heading">
-            <Heading id="media-heading" level={2}>
-              Laatste nieuws
-            </Heading>
-            {news.items.length === 0 ? (
-              <Text>We hebben nog geen nieuws gevonden. Kijk straks nog eens.</Text>
-            ) : (
-              <>
-                <Text appearance="meta">{headlineCount(news.items.length, news.days)}</Text>
-                <List role="list">
-                  {news.items.map((item, index) => (
-                    <List.Item key={index}>
-                      <NewsItem
-                        dateTime={dateTimeOf(item.publishedAt)}
-                        headline={item.title}
-                        href={item.url}
-                        paywalled={item.paywalled}
-                        source={item.sourceName}
-                        time={formatNewsTime(item.publishedAt, now)}
-                      />
-                    </List.Item>
-                  ))}
-                </List>
-              </>
-            )}
-            <CardLink href="/nieuws">Al het nieuws</CardLink>
-          </Card>
-        </Page.Cell>
-        <Page.Cell area="podcasts">
-          <EpisodesCard episodes={episodes} heading="Nieuwste podcasts" now={now} />
-        </Page.Cell>
-        <Page.Section area="side" aria-label={sideLabel(matches !== undefined, games.length > 0)}>
-          {matches !== undefined && (
-            <>
-              <MatchesCard
-                data={matches}
-                liveReports={matchLinks?.liveReports}
-                now={now}
-                previewAddresses={matchLinks?.previewAddresses}
-                reportAddresses={matchLinks?.reportAddresses}
-              />
-              <StandingsCard data={matches} now={now} />
-            </>
-          )}
-          <DiscussionsCard discussions={discussions} now={now} />
-          <OpenGameCards items={games} />
-        </Page.Section>
-      </Page.Main>
-    </>
+  const articleCard =
+    article === undefined
+      ? undefined
+      : pageCard(
+          'van-de-redactie',
+          'Van de redactie',
+          <ArticleCard
+            date={formatArticleDate(article.publishedAt)}
+            dateTime={dayOf(article.publishedAt)}
+            headingId="van-de-redactie"
+            href={`/redactie/${article.slug}`}
+            intro={article.intro}
+            title={article.title}
+          />,
+        )
+  const newsCard = pageCard(
+    'laatste-nieuws',
+    'Laatste nieuws',
+    <Card aria-labelledby="laatste-nieuws">
+      <Heading id="laatste-nieuws" level={2}>
+        Laatste nieuws
+      </Heading>
+      {news.items.length === 0 ? (
+        <Text>We hebben nog geen nieuws gevonden. Kijk straks nog eens.</Text>
+      ) : (
+        <>
+          <Text appearance="meta">{headlineCount(news.items.length, news.days)}</Text>
+          <List role="list">
+            {news.items.map((item, index) => (
+              <List.Item key={index}>
+                <NewsItem
+                  dateTime={dateTimeOf(item.publishedAt)}
+                  headline={item.title}
+                  href={item.url}
+                  paywalled={item.paywalled}
+                  source={item.sourceName}
+                  time={formatNewsTime(item.publishedAt, now)}
+                />
+              </List.Item>
+            ))}
+          </List>
+        </>
+      )}
+      <CardLink href="/nieuws">Al het nieuws</CardLink>
+    </Card>,
   )
+  const podcastsCard = pageCard(
+    'nieuwste-podcasts',
+    'Nieuwste podcasts',
+    <EpisodesCard episodes={episodes} heading="Nieuwste podcasts" now={now} />,
+  )
+  const side = pageCards(
+    matches !== undefined &&
+      pageCard(
+        'uitslag-en-programma',
+        'Uitslag en programma',
+        <MatchesCard
+          data={matches}
+          liveReports={matchLinks?.liveReports}
+          now={now}
+          previewAddresses={matchLinks?.previewAddresses}
+          reportAddresses={matchLinks?.reportAddresses}
+        />,
+      ),
+    matches !== undefined && pageCard('stand-kort', 'Stand', <StandingsCard data={matches} now={now} />),
+    pageCard('discussies', 'Discussies', <DiscussionsCard discussions={discussions} now={now} />),
+  )
+  const cards = [
+    ...pageCards(articleCard, newsCard, podcastsCard),
+    ...side,
+    // The cards of the games are drawn by one component, from the same list as these links.
+    ...games.map((game) => ({ id: `spel-${game.game}`, label: game.name })),
+  ]
+  const page = (
+    <Page.Main
+      areas={pageAreas({
+        after: ['side'],
+        head: false,
+        main: ['article', 'news', 'podcasts'].slice(article === undefined ? 1 : 0),
+      })}
+    >
+      {/* The logo just above already shows the name, so the h1 is for screen readers only.
+          Every page has one h1. */}
+      {article !== undefined && (
+        <Page.Cell area="article">
+          <Heading className="hf-visually-hidden" level={1}>
+            sc Heerenveen Fansite
+          </Heading>
+          {articleCard?.node}
+        </Page.Cell>
+      )}
+      <Page.Cell area="news">
+        {article === undefined && (
+          <Heading className="hf-visually-hidden" level={1}>
+            sc Heerenveen Fansite
+          </Heading>
+        )}
+        {newsCard?.node}
+      </Page.Cell>
+      <Page.Cell area="podcasts">{podcastsCard?.node}</Page.Cell>
+      <Page.Section area="side" aria-label={sideLabel(matches !== undefined, games.length > 0)}>
+        {cardNodes(side)}
+        <OpenGameCards idPrefix="spel" items={games} />
+      </Page.Section>
+    </Page.Main>
+  )
+
+  return { cards, page }
+})
+
+export default async function HomePage() {
+  return contentPage(await readHomePage())
 }
+
+/** The bar of the homepage (see `cardShortcuts`). */
+export const homeShortcuts = () => contentShortcuts(readHomePage)
