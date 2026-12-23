@@ -348,7 +348,8 @@ export async function matchStanding(
 /**
  * The points of a four in a match: the four players with their results, in the order of the
  * four. A player who was already chosen ten times before the match does not count and scores 0.
- * `results` is `undefined` while the report is not finished.
+ * A player who is in the four twice, after two rows of him were merged, has one row and counts
+ * once. `results` is `undefined` while the report is not finished.
  */
 export function pointsOfFour(
   four: Four,
@@ -361,7 +362,7 @@ export function pointsOfFour(
     return undefined
   }
 
-  const rows = four.map((playerId) => {
+  const rows = [...new Set(four)].map((playerId) => {
     const counted = usesLeft(uses, playerId) > 0
     const result = results.get(playerId)
 
@@ -449,7 +450,7 @@ export async function supporterFours(
 
       return {
         match,
-        names: four.map(nameOf),
+        names: [...new Set(four)].map(nameOf),
         ready: worked !== undefined,
         rows:
           worked?.rows.map((row) => ({

@@ -85,7 +85,8 @@ export function usesBefore(
   const before = matchIds.slice(0, Math.max(matchIds.indexOf(matchId), 0))
 
   for (const id of before) {
-    for (const player of fourOf(matchIds, rows, id)?.four ?? []) {
+    // A player who is in a four twice, after a merge, is used once.
+    for (const player of new Set(fourOf(matchIds, rows, id)?.four)) {
       const used = uses.get(player) ?? 0
 
       if (used < limit) {
@@ -103,7 +104,7 @@ export const usesLeft = (uses: ReadonlyMap<number, number>, playerId: number, li
 
 /** The players of an inherited four who have their ten already and so do not count. */
 export const playersNotCounting = (four: Four, uses: ReadonlyMap<number, number>) =>
-  four.filter((player) => usesLeft(uses, player) === 0)
+  [...new Set(four)].filter((player) => usesLeft(uses, player) === 0)
 
 export type PickCheck = { errors: PickErrors; ok: false } | { ids: number[]; ok: true }
 

@@ -277,19 +277,31 @@ async function storeReport(
   // The players, changed in place. A player of ours is matched by his row in `players` first,
   // so a row whose stored name was spelled another way keeps its id and its events (#1937);
   // the rest, and the opponent, by team and name.
-  const wantedRows = wanted.appearances.map((one) => ({
-    key: appearanceKey(one.ours, one.name),
-    row: {
-      captain: false,
-      matchId,
-      ours: one.ours,
-      place: one.place,
-      playerId: one.playerKey === null ? null : (playerIds.get(one.playerKey) ?? null),
-      shirtNumber: null,
-      sourceName: one.name,
-      starter: one.starter,
-    },
-  }))
+  // Two names of the files can be one player after a merge, and a match has one appearance of a
+  // player: the second stays without one, as `mergePlayerInto` leaves it.
+  const taken = new Set<number>()
+  const wantedRows = wanted.appearances.map((one) => {
+    const found = one.playerKey === null ? undefined : playerIds.get(one.playerKey)
+    const playerId = found === undefined || taken.has(found) ? null : found
+
+    if (playerId !== null) {
+      taken.add(playerId)
+    }
+
+    return {
+      key: appearanceKey(one.ours, one.name),
+      row: {
+        captain: false,
+        matchId,
+        ours: one.ours,
+        place: one.place,
+        playerId,
+        shirtNumber: null,
+        sourceName: one.name,
+        starter: one.starter,
+      },
+    }
+  })
   const ids = new Map<string, number>()
   const have = new Map(current.appearances.map((row) => [row.id, row]))
   const fresh: (typeof matchAppearances.$inferInsert)[] = []

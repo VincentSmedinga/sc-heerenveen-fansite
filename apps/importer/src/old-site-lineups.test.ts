@@ -1,6 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 import type { ReportMatch, MatchReport as SharedReport } from '@fansite/shared/match-report'
 
+import { mergeChosenPersons } from '@fansite/db/person-merge'
 import {
   adminUsers,
   matchAppearances,
@@ -10,6 +11,8 @@ import {
   matchGoals,
   matchReports,
   matchSubstitutions,
+  persons,
+  players,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { checkMatchReport, formationProblem } from '@fansite/shared/match-report'
@@ -680,6 +683,27 @@ describe('the step opstellingen', () => {
   }
 
   const appearanceRows = () => database.db.select().from(matchAppearances).orderBy(asc(matchAppearances.id))
+
+  it('links one appearance of a match when two names of its line-up are one player after a merge (#2430)', async () => {
+    await run([oldMatch()])
+
+    for (const name of [ourName(0), ourName(1)]) {
+      const [{ insertId }] = await database.db.insert(persons).values({ name })
+
+      await database.db.update(players).set({ personId: insertId }).where(eq(players.sourceName, name))
+    }
+    const [first, second] = await database.db.select().from(persons).orderBy(asc(persons.id))
+
+    await mergeChosenPersons(database.db, { describe: () => '', keptId: first!.id, otherId: second!.id, userId: null })
+    await run([oldMatch()])
+
+    const ids = await oldSitePlayerIds(database.db, ['2001/02'])
+    const kept = ids.get(`2001/02|${ourName(0).toLowerCase()}`)
+    const rows = (await appearanceRows()).filter((row) => row.ours && row.place <= 2)
+
+    expect(kept).toBeDefined()
+    expect(rows.map((row) => row.playerId)).toEqual([kept, null])
+  })
   const goalRows = () => database.db.select().from(matchGoals).orderBy(asc(matchGoals.id))
 
   /** Everything the step wrote, to see that a second run changes nothing. */

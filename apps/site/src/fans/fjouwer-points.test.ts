@@ -212,6 +212,14 @@ describe('the points of a four', () => {
     expect(worked?.rows[1]).toMatchObject({ counted: true, summary: 'Niet gespeeld' })
   })
 
+  it('counts a player who is in the four twice after a merge once (#2430)', () => {
+    const results = new Map([[1, { facts: {} as never, points: { lines: [], total: 13 }, summary: '72 min, assist' }]])
+    const worked = pointsOfFour([1, 2, 1, 3], new Map(), results)
+
+    expect(worked?.rows.map((row) => row.playerId)).toEqual([1, 2, 3])
+    expect(worked?.total).toBe(13)
+  })
+
   it('is empty while the results are not there', () => {
     expect(pointsOfFour([1], new Map(), undefined)).toBeUndefined()
   })

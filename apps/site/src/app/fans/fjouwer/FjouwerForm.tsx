@@ -74,7 +74,8 @@ export function FjouwerForm({
   /** The ids in the four who have their ten and do not count. */
   struck: readonly number[]
 }) {
-  const ticked = startFour.filter((id) => !struck.includes(id)).map(String)
+  // A player can be in a four twice after a merge of two rows; he is ticked once.
+  const ticked = [...new Set(startFour)].filter((id) => !struck.includes(id)).map(String)
   const [state, action] = useActionState<FjouwerFormState, FormData>(saveFjouwerAction, emptyFjouwerState(ticked))
   // What is ticked now, when it differs from what the last answer of the server says.
   const [edited, setEdited] = useState<undefined | { answer: FjouwerFormState; values: string[] }>()

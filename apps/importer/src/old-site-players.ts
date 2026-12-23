@@ -1,6 +1,6 @@
 import { mergeEditorsPersonInto, mergePlayerInto } from '@fansite/db/person-merge'
-import { persons, playerNameMaxLength, players } from '@fansite/db/schema'
-import { eq, inArray } from 'drizzle-orm'
+import { persons, personSpellings, playerNameMaxLength, players } from '@fansite/db/schema'
+import { and, eq, inArray, isNull } from 'drizzle-orm'
 
 import type { OldSiteMatch, OldSitePlayer } from './old-site-file.ts'
 import type { OldSiteDatabase, OldSiteStepReport } from './old-site-step.ts'
@@ -51,8 +51,9 @@ export function oldSitePlayerName(player: Pick<OldSitePlayer, 'firstName' | 'inf
  * The rows of `players` of the seasons by `oldSitePlayerKey`. A row is also found under another
  * spelling of the same person in the same season (#1639), the spelling of his person or the one
  * the owner chose: `mergeDoublePlayers` keeps one row for a person, so the steps must find that
- * row and make no second. A spelling that fits more than one row, or a row that has the exact
- * name, is not touched.
+ * row and make no second. After those names come the spellings in use of the person
+ * (`person_spellings`), which a merge gives the name that went. A spelling that fits more than
+ * one row, or a row that has the exact name, is not touched.
  */
 export async function oldSitePlayerRows(
   db: Pick<OldSiteDatabase, 'select'>,
@@ -76,23 +77,33 @@ export async function oldSitePlayerRows(
     }
   }
 
-  const personNames = await namesOfPersons(db, [
-    ...new Set(rows.flatMap((row) => (row.personId === null ? [] : [row.personId]))),
-  ])
-  const aliases = new Map<string, Set<PlayerRow>>()
+  const personIds = [...new Set(rows.flatMap((row) => (row.personId === null ? [] : [row.personId])))]
+  const personNames = await namesOfPersons(db, personIds)
+  const spellings = await spellingsOfPersons(db, personIds)
+  // A key the names know, also one that fits more than one row, is not for a spelling.
+  const named = new Set<string>()
 
-  for (const row of rows) {
-    for (const spelling of spellingsOf(row, personNames)) {
-      const key = oldSitePlayerKey(row.season, spelling)
+  for (const namesOf of [
+    (row: PlayerRow) => spellingsOf(row, personNames),
+    (row: PlayerRow) => [...((row.personId === null ? undefined : spellings.get(row.personId)) ?? [])],
+  ]) {
+    const aliases = new Map<string, Set<PlayerRow>>()
 
-      if (!found.has(key)) {
-        aliases.set(key, (aliases.get(key) ?? new Set()).add(row))
+    for (const row of rows) {
+      for (const spelling of namesOf(row)) {
+        const key = oldSitePlayerKey(row.season, spelling)
+
+        if (!found.has(key) && !named.has(key)) {
+          aliases.set(key, (aliases.get(key) ?? new Set()).add(row))
+        }
       }
     }
-  }
-  for (const [key, group] of aliases) {
-    if (group.size === 1) {
-      found.set(key, [...group][0]!)
+    for (const [key, group] of aliases) {
+      named.add(key)
+
+      if (group.size === 1) {
+        found.set(key, [...group][0]!)
+      }
     }
   }
 
@@ -139,6 +150,24 @@ function spellingsOf(row: PlayerRow, personNames: ReadonlyMap<number, ReadonlySe
     ...(chosen === undefined ? [] : [chosen]),
     ...(row.personId === null ? [] : [...(personNames.get(row.personId) ?? [])]),
   ]
+}
+
+/** The spellings in use of persons, by person (`person_spellings`). */
+async function spellingsOfPersons(db: Pick<OldSiteDatabase, 'select'>, personIds: readonly number[]) {
+  const spellings = new Map<number, Set<string>>()
+
+  if (personIds.length === 0) {
+    return spellings
+  }
+
+  for (const row of await db
+    .select()
+    .from(personSpellings)
+    .where(and(inArray(personSpellings.personId, [...personIds]), isNull(personSpellings.removedAt)))) {
+    spellings.set(row.personId, (spellings.get(row.personId) ?? new Set()).add(row.name))
+  }
+
+  return spellings
 }
 
 /**

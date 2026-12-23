@@ -1274,6 +1274,7 @@ Matches 2026/27: warning, Persons: 1 group of persons look alike and are not mer
 
 Zijn het dezelfde mensen, zet de titels dan in `personTitleAliases` (ook in `packages/db/src/persons.ts`, voor de pagina Kwaliteit): de volgende import voegt ze samen.
 De redactie kan twee personen ook zelf samenvoegen in het beheer, vanuit het formulier van een speler (#977); dat gebruikt dezelfde functie, en een volgende import laat het zo.
+Verdwijnt daarbij een spelersrij, dan gaan haar cijfers, seizoencijfers, keuzes in Fjouwer en linie mee naar de rij die blijft, en wordt haar naam een schrijfwijze van het profiel (`mergePlayerInto`, #2430).
 Zijn het twee mensen, zet ze dan in `personsWhoDiffer` in `packages/db/src/persons.ts`: de import, `import:status`, de pagina Kwaliteit en het controleverslag van de oude fansite melden de groep dan niet meer.
 Jordy Bruijn en Jordy Buijs staan daar.
 Een pagina die later een andere titel krijgt, ziet de import niet: de oude titel blijft in `person_pages` staan.
@@ -3022,6 +3023,9 @@ Hij doet dit:
 
 De stap `spelers` ([`src/old-site-players.ts`](src/old-site-players.ts)) maakt een rij in `players` voor elke speler van ons in een doelpunt, een assist met een code of een opstelling, voor het seizoen van de wedstrijd, met de bron `verslag` en zonder rugnummer, positie, pagina en persoon.
 Een rij die er al is voor dat seizoen en die naam, van welke bron ook, blijft zoals ze is.
+De naam mag ook een andere naam van het profiel van de rij zijn, of een schrijfwijze die daarbij geldt (#2430).
+Zo maakt de import na een samenvoeging geen rij en geen profiel voor de naam die verdween.
+Hebben twee namen uit de bestanden nu één speler, dan houdt de stap `cijfers` het cijfer met de meeste stemmen, en krijgt in een opstelling alleen de eerste de speler.
 Een rij die deze stap zelf onder een oude schrijfwijze maakte (`Ger Schaap`, bron `verslag`, geen pagina en geen persoon) voegt hij samen met de rij van de gekozen schrijfwijze (`Gerrie Schaap`) en haalt hij weg; de doelpunten, opstellingen en cijfers gaan mee.
 Het aantal staat bij de gewijzigde rijen, en elke rij heeft een regel in het logboek.
 Een code zonder rij in de oude tabel `speler` (`ivan.tzvekov`) krijgt de naam uit de code en een regel in het logboek.
