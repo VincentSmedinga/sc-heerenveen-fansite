@@ -8,8 +8,10 @@ import type { Database } from '@fansite/db/client'
 
 import { impossibleAge } from '@fansite/db/impossible-ages'
 import { findChosenScorerGoals } from '@fansite/db/opponent-choices'
+import { readSpelledPersons, readSpellings } from '@fansite/db/person-spellings'
 import { isEditorsSurname, opponentGoalNamesakes, personsWhoDiffer } from '@fansite/db/persons'
 import { matchEdits, matches, matchGoals, matchReports, persons, players } from '@fansite/db/schema'
+import { nameKey } from '@fansite/shared/player-name'
 import { and, asc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
 
 import type { OldSiteDatabase, OldSiteStepReport } from './old-site-step.ts'
@@ -100,12 +102,13 @@ export async function importOldSiteOpponentGoals(
       wikipediaPage: persons.wikipediaPage,
     })
     .from(persons)
-  const byName = personIdsByName(people)
+  const spellings = await readSpellings(db)
   // The profiles that the name alone never links (#2397): their goals stay as they are.
   const surnames = new Set(people.filter(isEditorsSurname).map((person) => person.id))
   const born = new Map(people.map((person) => [person.id, person]))
   let tooOldOrYoung = 0
   const goals = await readOpponentGoals(db)
+  const byName = withSpellings(personIdsByName(people), await readSpelledPersons(db), goals)
   const decisions = new Map<string, NameDecision>()
   const toLink = new Map<number, number[]>()
   const toClear: number[] = []
@@ -119,11 +122,23 @@ export async function importOldSiteOpponentGoals(
 
     let wanted = decision.kind === 'linked' ? decision.personId : null
 
-    if (decision.kind === 'linked' && surnames.has(decision.personId)) {
+    // Not by the name alone: a spelling the editors gave such a profile does link (#2398).
+    if (
+      decision.kind === 'linked' &&
+      surnames.has(decision.personId) &&
+      !linksBySpelling(spellings.current, goal.name, born.get(decision.personId)!)
+    ) {
       wanted = goal.personId
     }
 
-    if (decision.kind === 'ambiguous') {
+    // A link that a spelling made holds, also when the editors took the spelling away (#2398).
+    if (
+      decision.kind !== 'excluded' &&
+      goal.personId !== null &&
+      spellings.ever.get(nameKey(goal.name))?.has(goal.personId) === true
+    ) {
+      wanted = goal.personId
+    } else if (decision.kind === 'ambiguous') {
       if (goal.personId !== null && decision.personIds.includes(goal.personId)) {
         wanted = goal.personId
       } else {
@@ -192,8 +207,8 @@ export async function opponentGoalReport(
   exclusions: OpponentGoalExclusions = defaultExclusions,
 ): Promise<OpponentGoalReport> {
   const people = await db.select({ id: persons.id, name: persons.name }).from(persons)
-  const byName = personIdsByName(people)
   const goals = await readOpponentGoals(db)
+  const byName = withSpellings(personIdsByName(people), await readSpelledPersons(db), goals)
   const seasons = new Map<string, { ambiguous: number; linked: number }>()
   const against = new Map<string, Set<string>>()
 
@@ -296,4 +311,32 @@ export async function readOpponentGoals(db: Reader): Promise<OpponentGoal[]> {
   const chosen = new Set((await findChosenScorerGoals(db)).map((goal) => goal.id))
 
   return rows.filter((row) => !edited.has(row.matchId) && !chosen.has(row.id))
+}
+
+/** Whether the source wrote a spelling of the person of two words or more, not their name. */
+function linksBySpelling(
+  spelled: ReadonlyMap<string, ReadonlySet<number>>,
+  written: string,
+  person: { id: number; name: null | string },
+): boolean {
+  const key = nameKey(written)
+
+  return key.includes(' ') && spelled.get(key)?.has(person.id) === true && key !== nameKey(person.name ?? '')
+}
+
+/** Adds to the persons of each name of a goal those it fits as a spelling (#2398). */
+function withSpellings(
+  byName: Map<string, number[]>,
+  spelled: ReadonlyMap<string, ReadonlySet<number>>,
+  goals: readonly { name: string }[],
+): Map<string, number[]> {
+  for (const { name } of goals) {
+    const fits = spelled.get(nameKey(name))
+
+    if (fits !== undefined) {
+      byName.set(name, [...new Set([...(byName.get(name) ?? []), ...fits])])
+    }
+  }
+
+  return byName
 }

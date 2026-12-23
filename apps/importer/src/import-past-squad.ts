@@ -1,3 +1,7 @@
+import type { Database } from '@fansite/db/client'
+import type { Player, PlayerPosition, PlayerSource } from '@fansite/db/schema'
+
+import { mergeEditorsPersonInto } from '@fansite/db/person-merge'
 // Reads the squad of a season that is over from the pages of Wikipedia that have it
 // (`squadSources`), puts what the readers find together per player, and stores it in `players`.
 // The commands `import:squad` and `import:squads` are in `import-squads.ts`.
@@ -6,10 +10,7 @@
 // a gap in the log and no row. A season with a part of the squad keeps that part, with the
 // source of each row. A second read adds and improves but never removes a player, because the
 // goals point to his row (decision of 5 November 2026).
-import type { Database } from '@fansite/db/client'
-import type { Player, PlayerPosition, PlayerSource } from '@fansite/db/schema'
-
-import { mergeEditorsPersonInto } from '@fansite/db/person-merge'
+import { readSpelledPersons, rowOfSpelling, spelledPerson } from '@fansite/db/person-spellings'
 import { createPersonBook, storePersonNames } from '@fansite/db/persons'
 import {
   type FoundFieldDifference,
@@ -517,6 +518,9 @@ async function storePlayers(
   const scorerOfPerson = scorersByPerson(rows)
   const editorsOfPerson = editorsByPerson(rows)
   const differences: FoundFieldDifference[] = []
+  const spelled = await readSpelledPersons(db)
+  const rowOfPerson = (id: null | number) =>
+    id === null ? undefined : (scorerOfPerson.get(id) ?? editorsOfPerson.get(id))
 
   for (const row of rows) {
     if (row.wikipediaPage !== null) {
@@ -526,15 +530,19 @@ async function storePlayers(
 
   for (const player of found) {
     const personId = player.personId ?? (await personOf(player, personBook))
+    // Without a page, a name that is a spelling on a profile says who he is (#2398). It finds
+    // his row and goes to a new one; `linkPersonsByName` links a row that is there.
+    const spelledId = personId === null && player.page === null ? (spelledPerson(spelled, player.name) ?? null) : null
     const before =
       (player.page === null ? undefined : byPage.get(nameKey(player.page))) ??
       byName.get(nameKey(player.name)) ??
-      (personId === null ? undefined : (scorerOfPerson.get(personId) ?? editorsOfPerson.get(personId)))
+      rowOfSpelling(rows, spelled, player.name, personId) ??
+      rowOfPerson(personId ?? spelledId)
 
     if (before === undefined) {
       const row = {
         country: player.country,
-        personId,
+        personId: personId ?? spelledId,
         position: player.position,
         searchTerm: searchTerm(player.name),
         season,
@@ -557,6 +565,7 @@ async function storePlayers(
         shirtNumberFrom: null,
       }
 
+      rows.push(added)
       byName.set(nameKey(player.name), added)
       if (player.page !== null) {
         byPage.set(nameKey(player.page), added)

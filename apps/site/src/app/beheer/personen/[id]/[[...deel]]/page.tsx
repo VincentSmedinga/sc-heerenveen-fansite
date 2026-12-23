@@ -1,12 +1,14 @@
 import type { Metadata } from 'next'
 
+import { readPersonSpellings } from '@fansite/db/person-spellings'
 import { Filter, Heading, Link, Notice, Page, Strong, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 import { Fragment } from 'react'
 
-import { submitPerson } from '#src/app/beheer/personen/actions'
+import { submitAddSpelling, submitPerson, submitRemoveSpelling } from '#src/app/beheer/personen/actions'
 import { personPartPath, personPath } from '#src/app/beheer/personen/paths'
 import { PersonForm } from '#src/app/beheer/personen/PersonForm'
+import { SpellingsCard } from '#src/app/beheer/personen/SpellingsCard'
 import { playerPath, playersPath } from '#src/app/beheer/spelers/paths'
 import { backPathOf } from '#src/app/beheer/wedstrijden/paths'
 import { toolbarAreas } from '#src/beheer/areas'
@@ -21,6 +23,7 @@ import { requireRole } from '#src/beheer/require-role'
 import { SaveButtons } from '#src/beheer/SaveButtons'
 import { readShirtSeasons, shirtValuesOf } from '#src/beheer/shirt-numbers'
 import { getDatabase } from '#src/database'
+import { FocusOnLoad } from '#src/FocusOnLoad'
 
 type Props = {
   params: Promise<{ deel?: string[]; id: string }>
@@ -52,6 +55,13 @@ const notices: Record<string, { text: string; title: string }> = {
     text: 'De vorige persoon is opgeslagen. Dit is de volgende persoon met een gat in deze kolom.',
     title: 'Volgende',
   },
+}
+
+/** What the last change of a spelling says, by the word in the address. */
+const spellingNotices: Record<string, string> = {
+  'schrijfwijze-toegevoegd': 'De schrijfwijze is toegevoegd.',
+  'schrijfwijze-verwijderd': 'De schrijfwijze is verwijderd. Koppelingen die er al zijn, blijven.',
+  'schrijfwijze-was-weg': 'Die schrijfwijze was al verwijderd.',
 }
 
 /**
@@ -86,6 +96,10 @@ export default async function PersonPage({ params, searchParams }: Props) {
   const shirtSeasons = await readShirtSeasons(getDatabase().db, id)
   const initial = { ...personValuesOf(found), rugnummers: shirtValuesOf(shirtSeasons) }
   const notice = typeof gedaan === 'string' && Object.hasOwn(notices, gedaan) ? notices[gedaan] : undefined
+  const spellingNotice =
+    typeof gedaan === 'string' && Object.hasOwn(spellingNotices, gedaan) ? spellingNotices[gedaan] : undefined
+  // The card with the spellings is on the whole form only.
+  const spellings = part === undefined ? await readPersonSpellings(getDatabase().db, id) : undefined
   const navigation = [
     { current: part === undefined, href: personPath(id, { back }), label: 'Alles' },
     ...personParts
@@ -159,6 +173,15 @@ export default async function PersonPage({ params, searchParams }: Props) {
           part={part}
           shirtSeasons={shirtSeasons}
         />
+        {spellings === undefined ? null : (
+          <SpellingsCard
+            add={submitAddSpelling.bind(null, id, back)}
+            notice={spellingNotice}
+            remove={submitRemoveSpelling.bind(null, id, back)}
+            spellings={spellings}
+          />
+        )}
+        {spellingNotice === undefined ? null : <FocusOnLoad id="schrijfwijzen-melding" />}
       </Page.Cell>
     </Page.Main>
   )

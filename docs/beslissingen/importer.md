@@ -6125,6 +6125,7 @@
 - **Waarom:** op de kopie van acceptatie van 22 december 2026 zou zo'n regel 4 rijen koppelen.
   De meeste tegenstanders staan niet bij onze personen, dus "maar één persoon heet zo" sluit een onbekende naamgenoot niet uit.
 - **Alternatieven:** die regel in #2356; die regel in een eigen issue.
+- **Later:** sinds 22 december 2026 (#2398) zet de redacteur zo'n schrijfwijze zelf op het profiel, en die geldt bij elke club; zie _Een schrijfwijze telt als de naam, bij elke club_.
 
 ## De import koppelt op naam alleen van 15 tot en met 40 jaar
 
@@ -6160,6 +6161,45 @@
 - **Waarom:** de koppeling was juist toen ze werd gelegd, en een naamgenoot later verandert dat niet.
 - **Nadeel:** een koppeling die al fout was, herstelt een naamgenoot niet meer vanzelf; de redactie kiest dan zelf.
 - **Alternatieven:** bij een naamgenoot alle koppelingen opnieuw beoordelen; bij het aanmaken van een persoon de oude koppelingen als keuze van de redactie vastleggen.
+- **Later:** sinds 22 december 2026 (#2398) telt ook een schrijfwijze op het profiel als "zo heten"; zie _Een weggehaalde schrijfwijze blijft bewaard_.
+
+## Een schrijfwijze telt als de naam, bij elke club
+
+- **Datum:** 22 december 2026
+- **Besluit:** de import zoekt een profiel op zijn naam en op zijn schrijfwijzen (`person_spellings`, #2398).
+  Past een naam zo bij twee profielen, dan koppelt hij niet.
+  De keuze van de redactie, de selectie van de club en het doelpunt gaan voor.
+  De regels voor een bijna gelijke naam kijken alleen naar namen, en de leeftijdsgrens van #2396 geldt ook voor een schrijfwijze.
+- **Waarom:** de redacteur zet haar er met de hand op.
+- **Alternatieven:** alleen bij de club van de keuze; de naam van een profiel voor laten gaan op een schrijfwijze van een ander.
+
+## Ook onze eigen selecties en opstellingen gebruiken schrijfwijzen
+
+- **Datum:** 22 december 2026
+- **Besluit:** een schrijfwijze vindt ook de rij van een speler in een selectie van ons, een doelpunt van ons en een naam in een wedstrijdverslag.
+  Staat een rij in die selectie al onder precies die naam, dan wint die rij.
+  Een schrijfwijze verandert nooit de persoon van een rij die er al een heeft.
+- **Waarom:** anders maakt een bestand met een andere spelling een tweede rij zonder profiel.
+  De selectie zegt wie er speelt, en een verkeerde koppeling zou twee rijen samenvoegen.
+- **Alternatieven:** alleen tegenstanders; ook een rij onder die naam niet vinden als twee profielen passen, dan maakt de import een tweede rij.
+
+## Een weggehaalde schrijfwijze blijft bewaard
+
+- **Datum:** 22 december 2026
+- **Besluit:** weghalen zet `removed_at`.
+  Zo'n schrijfwijze maakt geen nieuwe koppeling.
+  De stap `doelpunten tegen ons` houdt wel een koppeling die ermee gemaakt is.
+  Dat doen ook de import van de wedstrijden voor onze eigen doelpunten en de wedstrijdverslagen voor een verslag dat er al staat.
+- **Waarom:** die stap haalt een koppeling weg van een persoon die niet meer zo heet, en weghalen mag niets losmaken.
+- **Alternatieven:** de rij verwijderen, dan maakt de volgende import het doelpunt los; bij elk doelpunt bewaren hoe het gekoppeld is.
+
+## Samenvoegen maakt alleen van een volledige naam een schrijfwijze
+
+- **Datum:** 22 december 2026
+- **Besluit:** bij samenvoegen verhuizen de schrijfwijzen mee, en de naam van het profiel dat verdwijnt wordt er een als die anders is.
+  Dat laatste niet als het één woord is en de naam die blijft meer.
+- **Waarom:** alleen volledige namen koppelen; één woord zou elke speler met die naam koppelen.
+- **Alternatieven:** ook een naam van één woord bewaren.
 
 ## Een profiel van de redactie met alleen een achternaam koppelt niet vanzelf
 
@@ -6170,6 +6210,7 @@
 - **Waarom:** de import koppelt alleen volledige namen (#2394).
   Een andere speler met die achternaam is waarschijnlijk iemand anders.
 - **Alternatieven:** elke naam die bij één profiel past koppelen (dan krijgt een nieuwe "Smit" ook de naamgenoten bij andere clubs).
+- **Later:** sinds 22 december 2026 (#2398) koppelt zo'n profiel wel op een schrijfwijze van twee woorden of meer die de redactie erop zet, niet op zijn eigen naam of op één woord.
 
 ## Een import zet in een afgelopen seizoen niemand terug in de selectie
 
