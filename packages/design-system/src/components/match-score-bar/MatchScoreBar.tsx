@@ -75,7 +75,7 @@ export const MatchScoreBar = ({
 
   return (
     <div {...props} className={classNames('hf-match-score-bar', className)}>
-      <Heading appearance={4} level={headingLevel}>
+      <Heading className="hf-visually-hidden" level={headingLevel}>
         Wedstrijdverloop
       </Heading>
       <div aria-hidden="true" className="hf-match-score-bar-graphic">

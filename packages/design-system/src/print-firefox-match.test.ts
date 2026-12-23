@@ -32,14 +32,35 @@ const written = (rules: Rule[]) =>
   rules.map(({ conditions, declaration, selector }) => [...conditions, selector, declaration].join(' | '))
 
 describe('the wide forms of a match on paper in Firefox', () => {
-  it.each([
-    ['match-header/match-header.css', '@container hf-match-header (inline-size >= 40rem)'],
-    ['match-neighbours/match-neighbours.css', '@container hf-match-neighbours (min-width: 30rem)'],
-  ])('are the rules of the query in %s', (file, query) => {
-    const queried = written(queriedIn(file, query))
+  it.each([['match-neighbours/match-neighbours.css', '@container hf-match-neighbours (min-width: 30rem)']])(
+    'are the rules of the query in %s',
+    (file, query) => {
+      const queried = written(queriedIn(file, query))
 
-    expect(queried.length).toBeGreaterThan(0)
-    expect(written(copiesOf(file))).toEqual(queried)
+      expect(queried.length).toBeGreaterThan(0)
+      expect(written(copiesOf(file))).toEqual(queried)
+    },
+  )
+
+  it('gives the head of a match the rules of its two queries, and no container of its own', () => {
+    const file = 'match-header/match-header.css'
+    const property = ({ declaration }: Rule) => declaration.split(':')[0]
+    const roomier = queriedIn(file, '@container hf-match-header (inline-size >= 40rem)')
+    // On paper of 40 rem both queries apply, so a rule of the second one takes the place of
+    // the same property in the first.
+    const queried = queriedIn(file, '@container hf-match-header (inline-size >= 19rem)').map(
+      (rule) => roomier.find((other) => other.selector === rule.selector && property(other) === property(rule)) ?? rule,
+    )
+
+    expect(roomier).toHaveLength(1)
+    expect(written(queried)).toContain(written(roomier)[0])
+    expect(written(copiesOf(file))).toEqual(written(queried))
+    // With a container Firefox would apply a query on narrow paper too, and print nothing.
+    expect(rulesOf(read(file))).toContainEqual({
+      conditions: ['@layer hf.print', '@media print', '@supports (-moz-appearance: none)'],
+      declaration: 'container-type: normal',
+      selector: '.hf-match-header',
+    })
   })
 
   it('puts the substitutes of two teams side by side, and leaves one list its full width', () => {

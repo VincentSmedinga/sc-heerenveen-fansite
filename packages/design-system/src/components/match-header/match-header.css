@@ -1,11 +1,13 @@
 /*
- * The head of the page of a match. On a narrow place each club has its name and its goals on a
- * line with its scorers under it, and the outcome and the words about extra time come after
- * both. From 40 rem the names stand left and right, the home club on the left, and the result
- * is large in the middle with the outcome under it. The width is that of the place the header
- * is in, such as a card, and not of the screen. The result takes the colour of the outcome from
- * the classes of match.css (.hf-match-win, .hf-match-loss and .hf-match-draw). The facts are a
- * DescriptionList, which has its own look.
+ * The head of the page of a match. From 19 rem, a phone, the names stand left and right, the
+ * home club on the left, and the result is large in the middle with the outcome under it. On a
+ * narrower place, as with large text, each club has its name and its goals on a line with its
+ * scorers under it, and the outcome and the words about extra time come after both. Below
+ * 40 rem the scorers are under the names and the result, each list on half of the width. The
+ * width is that of the place the header is in, such as a card, and not of the screen. The
+ * result takes the colour of the outcome from the classes of match.css (.hf-match-win,
+ * .hf-match-loss and .hf-match-draw). The line with the day and the competition is above the
+ * clubs, centred. The facts are a DescriptionList, which has its own look.
  */
 
 @layer hf.components {
@@ -14,8 +16,24 @@
     container-name: hf-match-header;
     container-type: inline-size;
     display: grid;
-    gap: var(--hf-space-m);
+    gap: var(--hf-space-xs);
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* A card with the head has less room above and below it: the result comes first. */
+  .hf-card:has(> .hf-match-header) {
+    --hf-card-padding-block: calc(var(--hf-space-l) / 2);
+  }
+
+  .hf-match-header-line {
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  /* The facts stand further from the result than the line above it. */
+  .hf-match-header > dl {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- between two parts */
+    margin-block-start: var(--hf-space-s);
   }
 
   .hf-match-header-board {
@@ -53,6 +71,11 @@
     hyphens: manual;
   }
 
+  /* A goal is on one line with its minute and name, when the line holds it. */
+  .hf-match-header-scorer {
+    display: inline-block;
+  }
+
   /* The dotted line under an abbreviation has the colour of the text beside it. */
   .hf-match-header-scorers abbr {
     text-decoration-color: currentcolor;
@@ -60,11 +83,11 @@
 
   .hf-match-header-summary {
     display: grid;
-    gap: var(--hf-space-s);
+    gap: var(--hf-space-xs);
     justify-items: start;
   }
 
-  /* The large result is for a wide place; on a narrow one the goals by the names do it. */
+  /* The large result is for a place of 19 rem; on a narrower one the goals by the names do it. */
   .hf-match-header-result {
     display: none;
   }
@@ -94,10 +117,10 @@
     color: var(--hf-colour-text-accent);
   }
 
-  @container hf-match-header (inline-size >= 40rem) {
+  @container hf-match-header (inline-size >= 19rem) {
     .hf-match-header-board {
       align-items: start;
-      column-gap: var(--hf-space-xl);
+      column-gap: var(--hf-space-m);
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     }
 
@@ -137,14 +160,105 @@
       line-height: 1;
     }
   }
+
+  /*
+   * On a phone the column of a name is too narrow for the scorers under it. So the clubs let
+   * the board place their parts, and each list of scorers has half of the board, in a row
+   * under the names and the pill, on its own side of the middle.
+   */
+  @container hf-match-header (19rem <= inline-size < 40rem) {
+    .hf-match-header-board {
+      gap: var(--hf-space-xs) 0;
+      grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    }
+
+    .hf-match-header-club {
+      display: contents;
+    }
+
+    .hf-match-header-name {
+      grid-row: 1;
+    }
+
+    .hf-match-header-first .hf-match-header-name {
+      grid-column: 1;
+      padding-inline-end: var(--hf-space-m);
+    }
+
+    .hf-match-header-second .hf-match-header-name {
+      grid-column: 4;
+      padding-inline-start: var(--hf-space-m);
+    }
+
+    /*
+     * Only the result stands between the names. A wide pill, such as "Voorbeschouwing", would
+     * leave a name too little room, so it has a row of its own under them.
+     */
+    .hf-match-header-summary {
+      display: contents;
+    }
+
+    .hf-match-header-result {
+      grid-column: 2 / span 2;
+      grid-row: 1;
+      justify-self: center;
+    }
+
+    .hf-match-header-outcome,
+    .hf-match-header-how {
+      grid-column: 1 / -1;
+      justify-self: center;
+    }
+
+    .hf-match-header-outcome {
+      grid-row: 2;
+    }
+
+    .hf-match-header-how {
+      grid-row: 3;
+    }
+
+    .hf-match-header-scorers {
+      grid-row: 4;
+    }
+
+    .hf-match-header-first .hf-match-header-scorers {
+      grid-column: 1 / span 2;
+      padding-inline-end: var(--hf-space-s);
+    }
+
+    .hf-match-header-second .hf-match-header-scorers {
+      grid-column: 3 / span 2;
+      padding-inline-start: var(--hf-space-s);
+    }
+  }
+
+  /* A wide place gives the result more air. */
+  @container hf-match-header (inline-size >= 40rem) {
+    .hf-match-header-board {
+      column-gap: var(--hf-space-xl);
+    }
+  }
+}
+
+/*
+ * The bar with the course of the score belongs to the head, so it stands closer under it than
+ * the medium step of the flow. A rule of the components would lose to the flow (see flow.css).
+ */
+@layer hf.flow {
+  .hf-match-header:has(+ .hf-match-score-bar) {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- between two parts */
+    margin-block-end: var(--hf-space-s);
+  }
 }
 
 /*
  * Firefox applies a container query on paper but does not lay the page out again, so the head
- * above comes out blank. On paper of 40 rem or more Firefox therefore gets the wide form from
- * the start, with the same rules as the query. A media query counts 40 rem in the text size
- * of the reader, and paper has its text at 87.5%: there the place is 40 rem wide at least. On
- * narrower paper, such as A5, nothing changes. Other browsers never read this.
+ * above comes out blank. On paper the head is therefore no container in Firefox: no query
+ * applies, and on narrow paper, such as A5, it has the stacked form. On paper of 40 rem or
+ * more Firefox gets the wide form from the start, with the same rules as the two queries. A
+ * media query counts 40 rem in the text size of the reader, and paper has its text at 87.5%:
+ * there the place is 40 rem wide at least. Other browsers never read this.
  */
 @layer hf.print {
   @media print {
@@ -156,6 +270,14 @@
     .hf-match-header > * + * {
       /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
       margin-block-start: var(--hf-space-m);
+    }
+  }
+
+  @media print {
+    @supports (-moz-appearance: none) {
+      .hf-match-header {
+        container-type: normal;
+      }
     }
   }
 
