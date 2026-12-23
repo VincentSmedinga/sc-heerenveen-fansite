@@ -363,7 +363,9 @@ Het gaat alleen in zijn geheel weg, en alleen als voor elk bericht ervan dit gel
 - het stond in geen mail over twijfelgevallen;
 - er staat geen regel over in het logboek van het beheer (een `item.`-actie, ook een van de import);
 - de bron staat aan;
-- de feed faalt nu niet en noemde in de laatste 14 dagen nog iets.
+- geen feed van de bron faalt nu, en elke feed ervan noemde in de laatste 14 dagen nog iets.
+
+Elke feed van de bron telt, omdat een bericht dat in twee feeds staat onder een van de twee wordt bewaard.
 
 Ook een verhaal dat een redacteur verborg (`hidden_stories`), blijft.
 

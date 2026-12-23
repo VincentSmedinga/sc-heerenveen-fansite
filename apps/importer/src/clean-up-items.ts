@@ -41,8 +41,8 @@ type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
  * A story stays when one of its items is `relevant` or `doubtful`, approved or hidden, was in a
  * mail about doubtful items or has a line about it in the log of the admin, and when an editor
  * hid the story. It also stays when one of its items is of a source that is switched off, or of
- * a feed that fails now or listed nothing in the last `keepIrrelevantDays`: such a feed says
- * nothing about what it no longer has.
+ * a source with a feed that fails now or listed nothing in the last `keepIrrelevantDays`: such
+ * a feed says nothing about what it no longer has.
  *
  * It removes a batch of stories per transaction and looks at each again inside it, with the
  * items locked, so an editor who approves or hides one meanwhile keeps the story. A failure
@@ -119,6 +119,71 @@ async function listCandidates(db: Database, cutoff: Date, feedIds: number[]): Pr
   }
 
   return [...stories.values()]
+}
+
+/**
+ * The stories with an item that could go, each once. Whether the whole story can is looked at
+ * later, inside the transaction that removes it.
+ */
+async function listCandidates(db: Database, cutoff: Date, feedIds: number[]): Promise<Story[]> {
+  const found = await db
+    .select({ id: items.id, publisher: sources.publisher, sourceId: items.sourceId, threadKey: items.threadKey })
+    .from(items)
+    .innerJoin(sources, eq(items.sourceId, sources.id))
+    .where(
+      and(
+        eq(items.relevance, 'irrelevant'),
+        isNull(items.approvedAt),
+        isNull(items.hiddenAt),
+        lt(items.lastSeenAt, cutoff),
+        inArray(items.feedId, feedIds),
+      ),
+    )
+    .orderBy(items.id)
+
+  const sourcesOf = new Map<number, number[]>()
+  const stories = new Map<string, Story>()
+
+  for (const { id, publisher, sourceId, threadKey } of found) {
+    let sourceIds = sourcesOf.get(sourceId)
+
+    if (sourceIds === undefined) {
+      sourceIds = await sourcesOfStory(db, { publisher, sourceId })
+      sourcesOf.set(sourceId, sourceIds)
+    }
+
+    stories.set(storyKey({ id, sourceIds, threadKey }), { id, sourceIds, threadKey })
+  }
+
+  return [...stories.values()]
+}
+
+/**
+ * The feeds that may lose items: those of a source that is switched on and of which no feed
+ * fails or listed nothing since `cutoff`. An item of such a feed that was last listed before
+ * then was left out by a later read that listed others. It looks at every feed of the source,
+ * because an item that two of them list is kept under one only.
+ */
+async function listListingFeeds(db: Database, cutoff: Date) {
+  const found = await db
+    .select({
+      enabled: sources.enabled,
+      failures: feeds.failuresInARow,
+      id: feeds.id,
+      sourceId: feeds.sourceId,
+    })
+    .from(feeds)
+    .innerJoin(sources, eq(feeds.sourceId, sources.id))
+  const listed = new Set(
+    (await db.selectDistinct({ feedId: items.feedId }).from(items).where(gte(items.lastSeenAt, cutoff))).map(
+      (item) => item.feedId,
+    ),
+  )
+  const doubted = new Set(
+    found.filter((feed) => !feed.enabled || feed.failures > 0 || !listed.has(feed.id)).map((feed) => feed.sourceId),
+  )
+
+  return found.filter((feed) => !doubted.has(feed.sourceId)).map((feed) => feed.id)
 }
 
 /**

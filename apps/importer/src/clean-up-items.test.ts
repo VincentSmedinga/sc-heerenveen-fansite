@@ -260,6 +260,20 @@ describe('the clean-up of irrelevant stories', () => {
     expect(await left()).toEqual([item])
   })
 
+  it.each([
+    ['fails', { failuresInARow: 1 }],
+    ['listed nothing', {}],
+  ])('keeps everything of a source when another of its feeds %s', async (_name, values) => {
+    const item = await addItem(paper)
+
+    await database.db
+      .insert(feeds)
+      .values({ ...values, filter: 'club', sourceId: paper.sourceId, url: 'https://krant.test/sport' })
+
+    expect(await cleanUp()).toEqual({ items: 0, stories: 0 })
+    expect(await left()).toEqual([item])
+  })
+
   it('removes every story in batches, each story whole', async () => {
     await addItem(paper, { threadKey: 'one' })
     await addItem(paper, { threadKey: 'two' })
