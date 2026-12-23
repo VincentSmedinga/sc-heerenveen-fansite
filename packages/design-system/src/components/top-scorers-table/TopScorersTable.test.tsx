@@ -20,7 +20,6 @@ const rows: TopScorersTableRow[] = [
 
 const props = { caption: 'Doelpuntenmakers van sc Heerenveen in het seizoen 2026/27', rows }
 
-/** The length of the bars, in the order of the rows. */
 const withMatch = ([first, ...others]: TopScorersTableRow['players'], match: TopScorersTableMatch) => {
   const players: TopScorersTableRow['players'] = [{ ...first, matches: [match] }]
   players.push(...others.map((player) => ({ ...player, matches: [match] })))
@@ -28,6 +27,7 @@ const withMatch = ([first, ...others]: TopScorersTableRow['players'], match: Top
   return players
 }
 
+/** The length of the bars, in the order of the rows. */
 const barLengths = (container: HTMLElement) =>
   [...container.querySelectorAll<HTMLElement>('.hf-bar')].map((bar) => bar.style.getPropertyValue('--hf-bar-share'))
 
