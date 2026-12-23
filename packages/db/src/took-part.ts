@@ -5,8 +5,8 @@
 // holds him in the squad.
 //
 // For visitors a season in which a player did not take part does not exist for him (issue
-// 2412): every public reading of `players` asks `tookPart`, and a link to the page of a person
-// takes `publicSlug`.
+// 2412): the public readings of the squads ask `tookPart`, and a link to the page of a person
+// takes `publicSlug`. A reading of only who is in the squad (`in_squad`) needs neither.
 import { and, eq, exists, gt, notExists, or, type SQL, sql } from 'drizzle-orm'
 import { alias, type AnyMySqlColumn, QueryBuilder } from 'drizzle-orm/mysql-core'
 

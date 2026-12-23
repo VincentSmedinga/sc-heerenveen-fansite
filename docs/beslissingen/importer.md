@@ -971,6 +971,7 @@
   Staat hij later wel in de tabel, dan houdt hij zijn `id` en wordt zijn bron `selectie`.
   Zie _Een doelpuntenmaker met een eigen pagina wordt een speler van het seizoen_.
 - **Later:** de import werkt sinds 10 november 2026 een veld dat de redactie zette niet meer bij, en een speler met de bron `redactie` krijgt niet "niet meer in de selectie"; zie _Wat de redactie van een speler zette, schrijft de import niet over_.
+- **Later:** sinds 23 december 2026 zet de import in een afgelopen seizoen niemand terug in de selectie; zie _Een import zet in een afgelopen seizoen niemand terug in de selectie_ (#2412).
 
 ## De Wikipedia-pagina van een speler is de sleutel, de naam is de reserve
 

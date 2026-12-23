@@ -779,7 +779,9 @@ Zolang de kaart er staat, noemt de bronvermelding ook de pagina's van de selecti
 Kan dat seizoen niet worden gelezen, dan valt alleen deze kaart weg en logt de site de fout.
 
 Voor bezoekers bestaat een seizoen niet voor een speler die er niet aan heeft meegedaan (#2412): hij is uit de selectie en staat in dat seizoen in geen opstelling, heeft geen doelpunt en geen wedstrijden of doelpunten in de cijfers van de selectietabel.
-Elke publieke vraag naar `players` gebruikt daarvoor `tookPart`, en een link naar een speler neemt `publicSlug` (`@fansite/db/took-part`).
+De publieke vragen naar de selecties gebruiken daarvoor `tookPart`, en een link naar een speler neemt `publicSlug` (`@fansite/db/took-part`).
+Wie alleen vraagt naar wie in de selectie zit (`in_squad`), zoals `listSquad`, heeft ze niet nodig.
+Eerdere rondes van Fjouwer houden de namen die een fan koos.
 Zo'n speler staat niet bij dat seizoen op Spelers, op zijn eigen pagina, in de overzichten, in het zoeken of in een telling van seizoenen.
 Heeft hij geen ander seizoen, dan heeft hij geen pagina en staat hij niet in de sitemap.
 Het beheer toont hem wel, en de redactie kan hem terugzetten.
