@@ -511,6 +511,19 @@ export const MediumWidth = meta.story({
       <div data-width="medium" style={{ inlineSize: '36rem' }}>
         <MatchPitch {...args} />
       </div>
+      {/* As wide as the pitch on a screen of 320 pixels, with five and six in a row. */}
+      <div style={{ inlineSize: '15.875rem' }}>
+        <MatchPitch
+          {...args}
+          opponent={opponent('4-4-2', linked(theirPlayers()))}
+          ours={ours('5-3-2', linked(ourPlayers()))}
+        />
+        <MatchPitch
+          {...args}
+          opponent={opponent('3-7', linked(theirPlayers()))}
+          ours={ours('6-3-1', linked(ourPlayers()))}
+        />
+      </div>
     </div>
   ),
 })
