@@ -48,11 +48,16 @@ describe('the wide forms of a match on paper in Firefox', () => {
     const roomier = queriedIn(file, '@container hf-match-header (inline-size >= 40rem)')
     // On paper of 40 rem both queries apply, so a rule of the second one takes the place of
     // the same property in the first.
-    const queried = queriedIn(file, '@container hf-match-header (inline-size >= 19rem)').map(
-      (rule) => roomier.find((other) => other.selector === rule.selector && property(other) === property(rule)) ?? rule,
-    )
+    const phone = queriedIn(file, '@container hf-match-header (inline-size >= 19rem)')
+    const same = (one: Rule, other: Rule) => one.selector === other.selector && property(one) === property(other)
+    const queried = [
+      ...phone.map((rule) => roomier.find((other) => same(other, rule)) ?? rule),
+      // The goals beside each other are for a wide place alone.
+      ...roomier.filter((rule) => !phone.some((other) => same(other, rule))),
+    ]
 
-    expect(roomier).toHaveLength(1)
+    // The air around the result, and the goals beside each other.
+    expect(roomier).toHaveLength(3)
     expect(written(queried)).toContain(written(roomier)[0])
     expect(written(copiesOf(file))).toEqual(written(queried))
     // With a container Firefox would apply a query on narrow paper too, and print nothing.

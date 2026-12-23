@@ -27,16 +27,23 @@
     --hf-content-max-width: 38rem;
 
     /*
-     * How a page with areas (Page.Main with `areas`) divides its 64rem from 52rem, as the tracks of the
-     * columns, in four sets: a main with a sidebar of 24rem, two equal columns, a main with a narrow sidebar of
-     * 16rem, and a sidebar of 17.5rem on the start side, for the filters of a search. With the space between the
-     * columns (2rem) each fills the column of the page. A track shrinks only to a width that fits in 52rem, with
-     * the insets of a phone on its side (see page-css.test.ts).
+     * How a page with areas (Page.Main with `areas`) divides its 64rem from 52rem, as the
+     * tracks of the columns, in five sets (the fifth is described below): a main with a sidebar
+     * of 24rem, two equal columns, a main with a narrow sidebar of 16rem, and a sidebar of
+     * 17.5rem on the start side, for the filters of a search. With the space between the
+     * columns (2rem) each fills the column of the page. A track shrinks only to a width that
+     * fits in 52rem, with the insets of a phone on its side (see page-css.test.ts).
      */
     --hf-page-columns-side: minmax(24rem, 38rem) minmax(16rem, 24rem);
     --hf-page-columns-equal: minmax(20rem, 31rem) minmax(20rem, 31rem);
     --hf-page-columns-narrow-side: minmax(24rem, 46rem) minmax(16rem, 16rem);
     --hf-page-columns-start-side: minmax(17.5rem, 17.5rem) minmax(0, 1fr);
+
+    /*
+     * A wide main for a pitch that lies down, and a sidebar of 18.5rem. These two start at
+     * 66rem, where both fit (see .hf-page-columns-wide-main in page.css).
+     */
+    --hf-page-columns-wide-main: minmax(0, 43.5rem) minmax(0, 18.5rem);
 
     /*
      * The logo: the gap between the shield and the wordmark, the size of the shield, and how far the shield hangs outside

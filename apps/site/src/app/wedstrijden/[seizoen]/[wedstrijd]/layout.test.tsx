@@ -117,7 +117,7 @@ const expectInOrder = (html: string, parts: readonly string[]) => {
 }
 
 const fansName = 'Van de fans'
-const sideName = 'Stand, vorm en Foarsizzing'
+const sideName = 'Gegevens, stand, vorm en Foarsizzing'
 
 const prediction = { crowd: { count: 48 }, formOpen: false, reveal: true }
 const ratings = { players: [], supporters: 31 }
@@ -211,7 +211,7 @@ function withShootOut() {
 }
 
 describe('the order of the page of a match', () => {
-  it('has the link back, the result, the cards of the fans, the line-up, the course, the shoot-out, the round, the previous and next match and the credit', async () => {
+  it('has the link back, the result, the line-up, the course, the shoot-out, the facts, the round, the cards of the fans, the previous and next match and the credit', async () => {
     vi.mocked(getPublicReport).mockResolvedValue(withShootOut())
 
     const html = await report()
@@ -220,61 +220,51 @@ describe('the order of the page of a match', () => {
       'href="/wedstrijden"',
       'We vullen dit verslag nog in',
       '<h1',
-      'id="uitblinker-supporters"',
-      'id="prognose-supporters"',
-      'id="fjouwer-supporters"',
       'id="opstelling"',
       'id="verloop"',
       'Strafschoppenserie',
+      'id="gegevens"',
       'hf-round-results',
+      'id="uitblinker-supporters"',
+      'id="prognose-supporters"',
+      'id="fjouwer-supporters"',
       'aria-label="Vorige en volgende wedstrijd"',
       'Bron: het wedstrijdformulier.',
       'hf-sources-disclosure',
     ])
-    expect(sourceAreas(html)).toEqual(['head', 'fans', 'lineup', 'course', 'neighbours', 'source'])
+    expect(sourceAreas(html)).toEqual(['head', 'main', 'side', 'fans', 'neighbours', 'source'])
   })
 
-  it('names the same areas for a narrow screen, and puts the line-up beside the course on a wide one', async () => {
+  it('names the same areas for a narrow screen, and puts the narrow column beside the line-up on a wide one', async () => {
     const html = await report()
 
     expect(rowsOf(html, 'narrow')).toEqual(sourceAreas(html))
-    expect(rowsOf(html, 'wide')).toEqual([
-      'head head',
-      'fans fans',
-      'lineup course',
-      'neighbours neighbours',
-      'source .',
-    ])
-    expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
+    expect(rowsOf(html, 'wide')).toEqual(['head head', 'main side', 'fans fans', 'neighbours neighbours', 'source .'])
+    expect(html).toContain('--hf-page-columns:var(--hf-page-columns-wide-main)')
   })
 
-  it('has the shoot-out under the course, in its cell, and the credit in a cell of its own', async () => {
+  it('has the line-up, the course and the shoot-out in one column, and the facts and the round in the other', async () => {
     vi.mocked(getPublicReport).mockResolvedValue(withShootOut())
 
     const html = await report()
 
-    expect(headings(cellOf(html, 'lineup'))).toEqual(['Opstelling'])
-    expectInOrder(cellOf(html, 'course'), ['id="verloop"', 'Strafschoppenserie'])
+    expectInOrder(cellOf(html, 'main'), ['id="opstelling"', 'id="verloop"', 'Strafschoppenserie'])
+    expectInOrder(cellOf(html, 'side'), ['id="gegevens"', 'hf-round-results'])
+    expect(cellOf(html, 'main')).not.toContain('id="gegevens"')
     expect(cellOf(html, 'source')).toContain('Bron: het wedstrijdformulier.')
     expect(cellOf(html, 'source')).toContain('hf-sources-disclosure')
   })
 
-  it('has the card Speelronde under the course, in its cell, with and without the cards of the fans', async () => {
-    const withFans = await report()
+  it('keeps the width of the line-up and its column without a narrow column', async () => {
+    const reported = reportedMatch()
 
-    vi.mocked(readNewMatchRatings).mockResolvedValue(undefined)
-    vi.mocked(readPredictionCrowd).mockResolvedValue(undefined)
-    vi.mocked(readFjouwerCard).mockResolvedValue(undefined)
+    Object.assign(reported.match, { attendance: null, competition: 'KNVB Beker', referee: null, stadium: null })
+    vi.mocked(getPublicReport).mockResolvedValue(reported)
 
-    const withoutFans = await report()
+    const html = await report()
 
-    for (const html of [withFans, withoutFans]) {
-      expectInOrder(cellOf(html, 'course'), ['id="verloop"', 'hf-round-results'])
-      expect(rowsOf(html, 'wide')).toContain('lineup course')
-      expect(sourceAreas(html)).not.toContain('round')
-    }
-
-    expect(sectionOf(withoutFans, fansName)).toBe('')
+    expect(cellOf(html, 'side')).toBe('')
+    expect(rowsOf(html, 'wide')).toContain('main .')
   })
 })
 
@@ -328,9 +318,9 @@ describe('the cards of the fans on the page of a match', () => {
     expect(html).not.toContain(fansName)
     expect(html).not.toContain('hf-card-columns')
     expect(html).not.toMatch(/<section[^>]*aria-label=/u)
-    expect(sourceAreas(html)).toEqual(['head', 'lineup', 'course', 'neighbours', 'source'])
+    expect(sourceAreas(html)).toEqual(['head', 'main', 'side', 'neighbours', 'source'])
     expect(rowsOf(html, 'narrow')).toEqual(sourceAreas(html))
-    expect(rowsOf(html, 'wide')).toEqual(['head head', 'lineup course', 'neighbours neighbours', 'source .'])
+    expect(rowsOf(html, 'wide')).toEqual(['head head', 'main side', 'neighbours neighbours', 'source .'])
   })
 })
 
@@ -350,12 +340,12 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
     return report()
   }
 
-  it('are the result, the cell of the line-up and the cell of the course, also before a shoot-out', async () => {
+  it('are the result, the line-up and the course, also before a shoot-out', async () => {
     vi.mocked(getLeagueResults).mockResolvedValue([])
 
     const html = await liveReport()
-    const lineup = cellOf(html, 'lineup')
-    const course = cellOf(html, 'course')
+    const lineup = elementOf(html, 'div', 'data-live-region="lineup"')
+    const course = elementOf(html, 'div', 'data-live-region="course"')
 
     expect([...html.matchAll(/data-live-region="(\w+)"/gu)].map((region) => region[1])).toEqual([
       'header',
@@ -373,15 +363,16 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
     expect(sectionOf(html, fansName)).not.toContain('data-live-region')
   })
 
-  it('are, with the card Speelronde, the course in a flow of its own and not the card under it', async () => {
-    const course = cellOf(await liveReport(), 'course')
-    const part = elementOf(course, 'div', 'data-live-region="course"')
+  it('are flows of their own, and the cards beside them are in neither', async () => {
+    const html = await liveReport()
+    const part = elementOf(html, 'div', 'data-live-region="course"')
 
-    expect(startTag(course)).not.toContain('data-live-region')
     expect(startTag(part)).toContain('class="hf-page-cell"')
     expect(part).toContain('id="verloop"')
+    expect(cellOf(html, 'main')).toContain(part)
     expect(part).not.toContain('hf-round-results')
-    expect(course).toContain('hf-round-results')
+    expect(cellOf(html, 'side')).toContain('hf-round-results')
+    expect(cellOf(html, 'side')).not.toContain('data-live-region')
   })
 
   it('are, in the head, the notice and the result in a flow of their own, between the link back and the control', async () => {
@@ -437,6 +428,7 @@ describe('the narrow column of the Voorbeschouwing', () => {
     // The results of the round are there from the kick-off on, not in the Voorbeschouwing.
     expect(html).not.toContain('hf-round-results')
     expect(headings(section)).toEqual([
+      'Gegevens',
       'Stand',
       'Vorm',
       expect.stringContaining('Onze schutters'),
@@ -457,11 +449,24 @@ describe('the narrow column of the Voorbeschouwing', () => {
     vi.mocked(getPreviewMatch).mockResolvedValue(scheduled({ competition: 'KNVB Beker' }))
     vi.mocked(getClubPage).mockResolvedValue({ matches: [] } as never)
 
-    expect(headings(sectionOf(await preview(), sideName))).toEqual(['Vorm', expect.stringContaining('Foarsizzing')])
+    expect(headings(sectionOf(await preview(), sideName))).toEqual([
+      'Gegevens',
+      'Vorm',
+      expect.stringContaining('Foarsizzing'),
+    ])
+  })
+
+  it('does not name the facts when it has none', async () => {
+    vi.mocked(getPreviewMatch).mockResolvedValue(scheduled({ referee: null, stadium: null }))
+
+    const html = await preview()
+
+    expect(html).not.toContain('id="gegevens"')
+    expect(headings(sectionOf(html, 'Stand, vorm en Foarsizzing'))).not.toContain('Gegevens')
   })
 
   it('has no section and no area for it without cards for the narrow column', async () => {
-    vi.mocked(getPreviewMatch).mockResolvedValue(scheduled({ competition: 'KNVB Beker' }))
+    vi.mocked(getPreviewMatch).mockResolvedValue(scheduled({ competition: 'KNVB Beker', referee: null, stadium: null }))
     vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [] })
     vi.mocked(getLeagueResults).mockResolvedValue([])
     vi.mocked(getClubPage).mockResolvedValue({ matches: [] } as never)

@@ -76,6 +76,7 @@ describe('the page of a match', () => {
       'Verloop',
       'Eerste helft',
       'Tweede helft',
+      'Gegevens',
     ])
     expect(html.match(/<h1/g)).toHaveLength(1)
     // The h1 is for a screen reader: the clubs and the result are what the eye sees.
@@ -97,21 +98,20 @@ describe('the page of a match', () => {
     expect(order).toEqual(order.toSorted((a, b) => a - b))
   })
 
-  it('names the goals under each club in the header, and gives the facts with the round of its own', async () => {
+  it('names the goals under each club in the header, and writes the round with a small letter', async () => {
     const text = plain(await render())
 
     expect(text).toContain('Doelpunten sc Heerenveen: minuut 12, 12’ Rick Demo')
     expect(text).toContain('Doelpunten Testdorp FC: minuut 40, 40’ Frank Dummydijk')
-    expect(text).toContain('Competitie Eredivisie Ronde Speelronde 1 Datum')
+    expect(text).toContain('za 24 okt 2026 · Eredivisie, speelronde 1 ')
+    expect(text).not.toContain('Competitie')
   })
 
   it('shows the result, the competition, the day, the stadium, the attendance and the referee', async () => {
     const text = plain(await render())
 
     expect(text).toContain('Eindstand: 2 tegen 1 Gewonnen')
-    expect(text).toContain('Competitie Eredivisie')
-    expect(text).toContain('Ronde Speelronde 1')
-    expect(text).toContain('Datum za 24 okt 2026')
+    expect(text).toContain('za 24 okt 2026 · Eredivisie, speelronde 1')
     expect(text).toContain('Stadion Stadion Proeflaan')
     expect(text).toContain('Toeschouwers 21.022')
     expect(text).toContain('Scheidsrechter Pieter Maquette')
@@ -138,107 +138,29 @@ describe('the page of a match', () => {
     expect(html.indexOf('aria-label="Vorige en volgende wedstrijd"')).toBeGreaterThan(html.indexOf('id="verloop"'))
   })
 
-  describe('the score at half-time', () => {
-    const factsOf = (html: string) => plain(html.slice(html.indexOf('<dl')))
+  it('shows no score at half-time, also when we know it', async () => {
+    const reported = reportedMatch()
 
-    it('shows what the editors or the old fansite stored as a fact, home first', async () => {
-      const reported = reportedMatch()
+    Object.assign(reported.match, { halfTimeAgainst: 1, halfTimeFor: 2, halfTimeSource: 'redactie' })
+    vi.mocked(getPublicReport).mockResolvedValue(reported)
 
-      reported.match.halfTimeAgainst = 1
-      reported.match.halfTimeFor = 2
-      reported.match.halfTimeSource = 'redactie'
-      vi.mocked(getPublicReport).mockResolvedValue(reported)
+    expect(plain(await render())).not.toContain('Ruststand')
+  })
 
-      const html = await render()
+  it('has the card Gegevens with the stadium, the crowd and the referee, and none without them', async () => {
+    const html = await render()
+    const card = html.slice(html.indexOf('aria-labelledby="gegevens"'))
 
-      expect(factsOf(html)).toContain('Ruststand 2–1')
-      // A fact and not a second score: the result of the header is the same as before.
-      expect(plain(html)).toContain('Eindstand: 2 tegen 1')
-    })
+    expect(plain(card.slice(card.indexOf('<dl'), card.indexOf('</dl>')))).toMatch(
+      /Stadion .+ Toeschouwers .+ Scheidsrechter /u,
+    )
 
-    it('writes the score of an away match with the opponent first', async () => {
-      const reported = reportedMatch()
+    const reported = reportedMatch()
 
-      reported.match.home = false
-      reported.match.halfTimeAgainst = 1
-      reported.match.halfTimeFor = 0
-      reported.match.halfTimeSource = 'redactie'
-      vi.mocked(getPublicReport).mockResolvedValue(reported)
+    Object.assign(reported.match, { attendance: null, referee: null, stadium: null })
+    vi.mocked(getPublicReport).mockResolvedValue(reported)
 
-      expect(factsOf(await render())).toContain('Ruststand 1–0')
-    })
-
-    it('follows from the goals of a complete report when nothing is stored', async () => {
-      // Our goal in minute 12 and the penalty of the opponent in minute 40; the own goal of the
-      // opponent in minute 78 comes after half-time.
-      expect(factsOf(await render())).toContain('Ruststand 1–1')
-    })
-
-    it('prefers what is stored to what follows from the goals', async () => {
-      const reported = reportedMatch()
-
-      reported.match.halfTimeAgainst = 0
-      reported.match.halfTimeFor = 0
-      reported.match.halfTimeSource = 'redactie'
-      vi.mocked(getPublicReport).mockResolvedValue(reported)
-
-      expect(factsOf(await render())).toContain('Ruststand 0–0')
-    })
-
-    it('prefers the goals of a complete report to a score of the old fansite', async () => {
-      const reported = reportedMatch()
-
-      reported.match.halfTimeAgainst = 0
-      reported.match.halfTimeFor = 0
-      reported.match.halfTimeSource = 'oude-fansite'
-      vi.mocked(getPublicReport).mockResolvedValue(reported)
-
-      expect(factsOf(await render())).toContain('Ruststand 1–1')
-    })
-
-    it('does not shift a stored score from the goals to a side, and shows it when the report cannot give one (#2360)', async () => {
-      const reported = reportedMatch()
-
-      reported.match.halfTimeAgainst = 0
-      reported.match.halfTimeFor = 1
-      reported.match.halfTimeSource = 'doelpunten'
-      reported.stored.report.status = 'bezig'
-      vi.mocked(getPublicReport).mockResolvedValue(reported)
-
-      expect(factsOf(await render())).toContain('Ruststand 1–0')
-    })
-
-    it('follows the goals of a complete report, not a stored score from the goals that is out of date (#2360)', async () => {
-      const reported = reportedMatch()
-
-      reported.match.halfTimeAgainst = 0
-      reported.match.halfTimeFor = 0
-      reported.match.halfTimeSource = 'doelpunten'
-      vi.mocked(getPublicReport).mockResolvedValue(reported)
-
-      expect(factsOf(await render())).toContain('Ruststand 1–1')
-    })
-
-    it('shows the score of the old fansite when the report cannot give one', async () => {
-      const reported = reportedMatch()
-
-      reported.match.halfTimeAgainst = 0
-      reported.match.halfTimeFor = 1
-      reported.match.halfTimeSource = 'oude-fansite'
-      reported.stored.report.status = 'bezig'
-      vi.mocked(getPublicReport).mockResolvedValue(reported)
-
-      expect(factsOf(await render())).toContain('Ruststand 1–0')
-    })
-
-    it('shows nothing, not even the label, when it is not known', async () => {
-      const reported = reportedMatch()
-
-      reported.stored.report.status = 'bezig'
-      vi.mocked(getPublicReport).mockResolvedValue(reported)
-
-      expect(plain(await render())).not.toContain('Ruststand')
-    })
+    expect(await render()).not.toContain('id="gegevens"')
   })
 
   it('leaves out the facts that are not known', async () => {
@@ -772,8 +694,8 @@ describe('the page of a match that is still being played', () => {
     expect(text).not.toContain('Eindstand')
     expect(text).not.toContain('Gewonnen')
     expect(text).toContain('We vullen dit verslag nog in')
-    // The kick-off is in the facts, with the time.
-    expect(text).toContain('Datum vr 30 okt 13:30')
+    // The kick-off stands at the end of the line above the result.
+    expect(text).toMatch(/vr 30 okt · [^·]+ · 13:30/u)
   })
 
   it('counts the stand of each side from the goals, an own goal for the side that gets it', async () => {
@@ -795,7 +717,7 @@ describe('the page of a match that is still being played', () => {
     expect(text).toContain('Nog niet begonnen')
     expect(text).not.toContain('Tussenstand')
     expect(text).not.toContain('Eindstand')
-    expect(text).toContain('Datum vr 30 okt 19:30')
+    expect(text).toMatch(/vr 30 okt · [^·]+ · 19:30/u)
     expect(text).toContain('Opstelling')
   })
 

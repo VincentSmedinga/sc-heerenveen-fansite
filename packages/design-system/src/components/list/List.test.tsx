@@ -147,6 +147,19 @@ describe('List.Item', () => {
     expect(container.firstElementChild?.getAttribute('role')).toBe('list')
   })
 
+  it('puts the items side by side when across, and the items keep their order', () => {
+    const { container } = render(
+      <List across plain role="list">
+        <List.Item>Een</List.Item>
+        <List.Item>Twee</List.Item>
+      </List>,
+    )
+
+    expect(container.firstElementChild?.className).toBe('hf-list-across hf-list-plain')
+    expect(container.firstElementChild?.hasAttribute('across')).toBe(false)
+    expect(container.textContent).toBe('EenTwee')
+  })
+
   it('is a list in two columns when columns, and the items keep their order', () => {
     const { container } = render(
       <List columns plain role="list">

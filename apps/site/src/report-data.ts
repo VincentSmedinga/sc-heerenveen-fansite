@@ -28,7 +28,7 @@ import { seasonSlug } from './seasons'
 
 // The score at half-time and the check for a complete report moved to `half-time.ts`; they stay
 // importable from here.
-export { halfTimeOf, isCompleteReport } from './half-time'
+export { isCompleteReport } from './half-time'
 
 /** The base address of the matches page, which the address of a match builds on. */
 const matchesPath = '/wedstrijden'

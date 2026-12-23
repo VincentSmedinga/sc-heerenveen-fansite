@@ -207,3 +207,23 @@ describe('the card of quotes of forum members in the whole page', () => {
     expect(html).not.toContain('contactformulier')
   })
 })
+
+describe('the preview in the admin with the facts of a match', () => {
+  const data = {
+    ...matchPageDataOf(reportedMatch(), [{ label: 'Stadion', value: 'Stadion Proeflaan' }], true),
+    meta: 'wo 9 dec 2026 · Eredivisie, speelronde 1',
+  }
+  const html = renderToStaticMarkup(<MatchPageView data={data} preview />)
+
+  it('has the line with the day and the competition in the header', () => {
+    expect(html).toContain('wo 9 dec 2026 · Eredivisie, speelronde 1')
+    expect(html.indexOf('speelronde 1')).toBeLessThan(html.indexOf('id="voorbeeld-opstelling"'))
+  })
+
+  it('ends with the card Gegevens, its heading a level lower and no anchor', () => {
+    expect(html).toMatch(/<h3[^>]*id="voorbeeld-gegevens"[^>]*>Gegevens<\/h3>/)
+    expect(html).not.toContain('href="#voorbeeld-gegevens"')
+    expect(html).toContain('Stadion Proeflaan')
+    expect(html.indexOf('id="voorbeeld-gegevens"')).toBeGreaterThan(html.indexOf('id="voorbeeld-verloop"'))
+  })
+})

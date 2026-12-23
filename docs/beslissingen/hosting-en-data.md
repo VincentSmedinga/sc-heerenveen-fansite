@@ -1280,6 +1280,7 @@
 - **Alternatieven:** alleen invullen door de redactie, wat de oude wedstrijden leeg laat; de afgeleide ruststand bewaren in de kolommen (dan blijft een oude waarde staan na een gecorrigeerd doelpunt, en is niet meer te zien wat de redactie zelf invulde).
 - **Later:** de ruststand uit de doelpunten wordt toch bewaard, met de bron `doelpunten` en met een regel die voorzichtiger is dan `halfTimeScore`; zie _De ruststand uit de doelpunten wordt bewaard_ (22 december 2026).
   De bron en de volgorde bij het lezen blijven zoals hier staat.
+- **Later:** de pagina van een wedstrijd toont de ruststand niet meer (#2453, 23 december 2026). Het formulier van het verslag toont hem nog.
 
 ## De kopie van acceptatie bevat geen accounts van supporters
 
@@ -1993,6 +1994,7 @@
 - **Waarom:** cijfers over ruststanden moeten in de database kunnen rekenen, en bijna 700 wedstrijden hebben al alles wat daarvoor nodig is.
   De toets op de bestaande ruststanden gaf 541 van de 545 gelijk (met de regel voor minuut 46 en 47 erbij 528 van de 531 van het archief van de Fansite en 23 van de 23 van de redactie), en de regel laat de wedstrijden weg waarvan de minuut van een doelpunt te onzeker is.
 - **Alternatieven:** niets bewaren en alleen bij het lezen afleiden, wat cijfers in de database onmogelijk maakt (de eerdere beslissing); bewaren met de bron `redactie`, waardoor niet meer te zien is wat de redactie zelf invulde; de afgeleide waarde nooit verversen, waardoor een gecorrigeerd doelpunt een oude ruststand laat staan.
+- **Later:** de pagina van een wedstrijd toont en rekent de ruststand niet meer (#2453, 23 december 2026); `shownHalfTime` is er voor het formulier van het verslag.
 
 ## Een pagina die veel leest, stelt een vast aantal queries tegelijk
 

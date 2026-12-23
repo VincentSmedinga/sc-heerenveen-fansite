@@ -335,16 +335,21 @@ Een wedstrijd met een verslag heeft een pagina op `/wedstrijden/2026-27/2026-10-
 `src/report-data.ts` leest die verslagen (`getPublicReports`, bewaard zoals de wedstrijden), met elke status.
 `isCompleteReport` laat de regels van `@fansite/shared/match-report` over een verslag lopen: een verslag dat `klaar` is en klopt, is af.
 Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vullen dit verslag nog in", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar; een wedstrijd zonder verslag heeft geen pagina en geen link, behalve een geplande wedstrijd (zie hieronder).
-Onder de uitslag staan de kaarten Útblinker, Foarsizzing en Fjouwer die er zijn, in de sectie "Van de fans" (`CardColumns`).
-Drie kaarten staan vanaf 52 rem in drie kolommen en vanaf 28 rem in twee; een of twee kaarten staan vanaf 28 rem elk op de helft, en smaller staat alles onder elkaar.
-Vanaf 52 rem breed en 32 rem hoog staan daaronder Opstelling links en Verloop met Strafschoppenserie rechts, even breed (`columns="equal"`, met eigen gebieden in `report-page.tsx`).
-Heeft een redacteur bij de wedstrijd citaten van forumleden ingevoerd (#2187), dan staat onder Opstelling de kaart "Wat supporters ervan vonden" (`MatchQuotesCard`, #2188).
+De kaart met de uitslag zegt bovenaan "datum · competitie, ronde", met de ronde met een kleine letter; bij een wedstrijd die niet gespeeld is, staat de aftraptijd achteraan (`matchMeta` in `src/match-format.ts`).
+Zij heeft geen lijst met feiten; alleen de pagina zonder uitslag houdt die nog.
+Onder de uitslag staan twee kolommen: links, 43,5 rem breed, Opstelling, Verloop, de Strafschoppenserie en de citaten, en rechts, 18,5 rem breed, de kaarten Gegevens, Cijfers en Speelronde (`columns="wide-main"`, met eigen gebieden in `report-page.tsx`).
+Ze staan naast elkaar vanaf 66 rem breed en 32 rem hoog; smaller staat alles onder elkaar, vanaf 52 rem hoogstens 43,5 rem breed.
+De kaart Gegevens (`MatchFactsCard`) toont het stadion, de toeschouwers ("Zonder publiek" bij 0) en de scheidsrechter; een onbekend gegeven ontbreekt, en zonder gegevens is er geen kaart.
+De ruststand staat niet op de pagina.
+Onder de kolommen staan, over de volle breedte, de kaarten Útblinker, Foarsizzing en Fjouwer die er zijn, in de sectie "Van de fans" (`CardColumns`), en daaronder Fan ’e tribune met de verhalen naast elkaar (`List across`).
+Drie kaarten van de fans staan vanaf 52 rem in drie kolommen en vanaf 28 rem in twee; een of twee kaarten staan vanaf 28 rem elk op de helft, en smaller staat alles onder elkaar.
+Heeft een redacteur bij de wedstrijd citaten van forumleden ingevoerd (#2187), dan staat onder Verloop en Strafschoppenserie de kaart "Wat supporters ervan vonden" (`MatchQuotesCard`, #2188).
 De kaart staat buiten het deel dat een verversing vervangt, en bij een wedstrijd zonder citaat is er niets, ook geen lege kaart.
 `readMatchQuotes` in `src/match-quotes-read.ts` leest de citaten bij elk verzoek, zonder geheugen, zodat een citaat dat een redacteur weghaalt meteen van de pagina is.
 Een citaat zonder adres van een bericht op `https://forum.heerenveen.org/` komt er niet op, er staan er hoogstens drie, en de pagina laadt niets van het forum: de links zijn gewone links.
 Onder de citaten staat de link naar de draad, als die er is, en een zin met een link naar het contactformulier voor wie zijn bericht weg wil (`/contact?onderwerp=verwijderen`).
-De voorvertoning van het verslag in Beheer toont dezelfde kaart onder Verloop (`MatchPageData.quotes`).
-De vorige en volgende wedstrijd lopen over beide kolommen, en de bronvermelding sluit de pagina af, op een breed scherm in de linkerkolom (zie _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ in `docs/beslissingen/site.md`).
+De voorvertoning van het verslag in Beheer toont dezelfde kaart onder Verloop, met daaronder de kaart Gegevens (`MatchPageData.quotes`).
+Daaronder staan de vorige en volgende wedstrijd, en de bronvermelding sluit de pagina af, op een breed scherm in de linkerkolom.
 Een wedstrijd die nog `scheduled` is, heeft een pagina zodra hij een verslag heeft (`getPublicReports`): vanaf de aftrap zegt de kop "Live" met de stand uit de doelpunten van het verslag (`phaseOf` van `@fansite/db/match-reports`, `MatchPageData.phase`), ervoor staat "Nog niet begonnen", de titel en de beschrijving noemen geen stand, en zijn doelpunten tellen nergens mee.
 Een pagina van een wedstrijd die live is, ververst zichzelf (`LiveRefresh` in `src/LiveRefresh.tsx`): elke 60 seconden vraagt hij de pagina aan onze eigen server, met `Accept: */*` en zonder cookies, en vervangt hij de delen met `data-live-region` als ze veranderd zijn.
 Die delen zijn de melding en de kaart met de uitslag (samen in `Contents`) en de cellen van Opstelling en van Verloop met Strafschoppenserie.

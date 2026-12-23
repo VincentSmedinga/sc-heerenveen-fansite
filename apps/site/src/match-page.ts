@@ -10,6 +10,7 @@ import type {
   MatchTimelineEvent,
   MatchTimelineScore,
 } from '@fansite/design-system'
+import type { ReactNode } from 'react'
 
 import { type MatchReport, minutesPlayed } from '@fansite/shared/match-report'
 import { capitaliseName } from '@fansite/shared/player-name'
@@ -77,7 +78,9 @@ export type MatchPageData = {
    */
   complete: boolean
   extraTime: boolean
-  /** The facts under the result, in the order they are shown. */
+  /**
+   * The facts of the card Gegevens: the stadium, the crowd and the referee, as far as known.
+   */
   facts: MatchHeaderFact[]
   /**
    * True when the formation of our team was derived from the lines of the players (an import of
@@ -92,6 +95,8 @@ export type MatchPageData = {
   home: boolean
   incidents: readonly MatchPageIncident[]
   kicks: readonly MatchPageKick[]
+  /** The line above the result: the day, the competition and the round (see `matchMeta`). */
+  meta?: ReactNode
   opponent: string
   /** The colour of the opponent's club as `#rrggbb`, for his discs. Open without one. */
   opponentColour?: null | string

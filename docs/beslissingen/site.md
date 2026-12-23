@@ -3652,6 +3652,7 @@
   `MatchPageCards` is verdeeld in `MatchLineupCard` en `MatchCourseCards`.
   Het veld en de inhoud van de kaarten blijven.
 - **Later:** zie _Een opstelling bewaart haar volgorde in een eigen kolom_ (4 december 2026, in `hosting-en-data.md`): `readMatchReport` leest de spelers op het team, dan op `match_appearances.place` en dan op `id`.
+- **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): het stadion, de toeschouwers en de scheidsrechter staan in de kaart Gegevens en niet onder de uitslag.
 
 ## De verlenging en de strafschoppenserie komen uit de wedstrijd, de schoten uit het verslag
 
@@ -4185,6 +4186,7 @@
 - **Alternatieven:** het aantal in de regel van elke wedstrijd; "onbekend" tonen bij een leeg veld.
 - **Later:** zie _De zin over de schatting van het aantal toeschouwers gaat overal weg_ (30 november 2026): de zin staat niet meer onder de pagina.
   Het feit "Toeschouwers" en de bronvermelding blijven.
+- **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): het aantal staat in de kaart Gegevens.
 
 ## De kaart Selectie toont de spelers uit de verslagen alleen als ze de beste bron zijn
 
@@ -9312,6 +9314,7 @@
   Voor de Voorbeschouwing blijft deze beslissing gelden.
 - **Later:** met de kaart "Van de tribune" erin heet die sectie "Stand, vorm, prognose en verhalen" (#2232).
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): de sectie van de Voorbeschouwing begint met Gegevens en haar naam noemt die.
 
 ## De kaarten Het makkelijkst en Het moeilijkst tonen een vaste top 5
 
@@ -9397,6 +9400,7 @@
   Dezelfde volgorde op elk scherm houdt de volgorde van lezen en van de toets Tab gelijk aan het beeld.
 - **Alternatieven:** de rij onder Opstelling en Verloop (de opstelling komt dan eerst); op een telefoon een andere volgorde dan op een breed scherm.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): de kaarten van de fans staan onder de twee kolommen.
 
 ## Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom
 
@@ -9414,6 +9418,7 @@
     Een wikkel met `Contents` in een cel zou de ruimte tussen de kaarten in die cel weghalen.
   - **De bronvermelding** staat in een gewone cel, zonder gebied met een naam: ze staat niet naast de hoofdinhoud, en een gebied zonder bron zou leeg zijn.
     Een sectie "De bron", zoals op de Voorbeschouwing, viel daarom af.
+- **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): Opstelling en Verloop staan weer onder elkaar, met een smalle kolom ernaast.
 
 ## De zin over de schatting van het aantal toeschouwers gaat overal weg
 
@@ -11005,6 +11010,7 @@
   De zijkolom van Wedstrijden heeft al Stand, met Laatste 5, en Hoofdtrainers.
   Onder Verloop is plaats, want de kaart Opstelling is veel hoger dan Verloop.
 - **Alternatieven:** een kaart onder Stand op Wedstrijden met de laatste speelronde van het lopende seizoen (een volle zijkolom, en de ronde staat los van een wedstrijd); allebei (twee kaarten met hetzelfde); de kaart over de hele breedte onder de twee kolommen (een lege plek onder Verloop).
+- **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): de kaart Speelronde staat in de rechterkolom.
 
 ## De kaart Speelronde staat er vanaf de aftrap, niet in de voorbeschouwing, en ververst niet live
 
@@ -12318,6 +12324,7 @@
 - **Alternatieven:** de lange datum houden, als "Zaterdag 21 november om 20:00".
 - **Nadeel:** de dag en de maand staan in de kop afgekort.
 - **Later:** de lijsten met wedstrijden zeggen voor een wedstrijd met een dag maar zonder tijd en datumtekst nu ook "zo 1 nov" (16 december 2026, #2167).
+- **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): datum en competitie staan in een regel boven de uitslag, met de tijd achteraan.
 
 ## De spellen van Fans schrijven de hele weekdag bij de deadline
 
@@ -12512,6 +12519,7 @@
   De kaart gaat pas live als de forumregels zeggen dat berichten op de site mogen worden geciteerd.
 - **Waarom:** de site publiceert dan nooit iets onverwachts van een lid, en een lege kaart zegt niets.
 - **Alternatieven:** een kaart die "Nog geen citaten" zegt.
+- **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): de citaten staan na Verloop en Strafschoppenserie.
 
 ## Bij een citaat staat de schermnaam als gewone tekst, met een link naar het bericht
 
@@ -12676,6 +12684,7 @@
 - **Alternatieven:** vijf minuten bewaren (een geblokkeerd account blijft dan nog even staan); de kaart ook vóór de aftrap (de link om te schrijven loopt dan dood).
 - **Later:** de kaart staat ook op de pagina van een speler, ook zonder bewaren; zie _Een fan schrijft ook bij een speler, in dezelfde tabel en op dezelfde pagina's_ (20 december 2026).
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): op de pagina van een wedstrijd met een verslag staan de verhalen over de volle breedte.
 
 ## Alle verhalen bij een wedstrijd staan in twee kolommen
 
@@ -13181,6 +13190,7 @@
   De bron staat in de uitklapper zoals op de andere pagina's, zodat de kaart rustig blijft.
 - **Alternatieven:** een gewone tabel met het hogere getal vet (goedkoopst, maar het slechtst te overzien); drie balken en de rest achter "Meer cijfers" (korter, maar verbergt getallen); de kaart over de volle breedte onder de wedstrijd; een bronregel onder de kaart; geen kaart voor de oude wedstrijden.
 - **Niet nu:** getallen per helft en statistieken per speler per wedstrijd: de kaart blijft kort, en beide kunnen later in een eigen issue.
+- **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): de kaart staat in de rechterkolom, onder Gegevens.
 
 ## De uitslag op het verslagformulier en bij Verslag plakken staat in de volgorde van de kop
 
@@ -13581,6 +13591,21 @@
   - **Een land** zonder bijvoeglijk naamwoord in `demonyms.ts` noemt ze niet.
 - **Waarom:** ze typeert de speler, is voor elke speler gelijk van opbouw en hoeft niet nagekeken te worden.
 - **Alternatieven:** een geschreven zin per tekst.
+
+## De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts
+
+- **Datum:** 23 december 2026
+- **Besluit:** onder de uitslag staan twee kolommen (#2453).
+  Links, 43,5 rem breed, staan Opstelling, Verloop, Strafschoppenserie en de citaten van het forum.
+  Rechts, 18,5 rem breed, staan Gegevens, Cijfers en Speelronde.
+  Onder de kolommen staan de kaarten van de fans, Fan ’e tribune, de vorige en volgende wedstrijd en Bronnen.
+  Gegevens toont het stadion, de toeschouwers en de scheidsrechter; de ruststand staat niet op de pagina.
+  De Voorbeschouwing krijgt de kaart Gegevens bovenaan haar zijkolom en houdt haar eigen kolommen.
+  De kolommen staan naast elkaar vanaf 66 rem.
+  Tussen 52 en 66 rem is er één kolom van hoogstens 43,5 rem.
+- **Waarom:** de gegevens en cijfers blijven naast de opstelling staan, en het veld ligt op elk breed scherm.
+  Onder de uitslag duwen de kaarten van de fans het veld van het eerste scherm.
+- **Alternatieven:** het veld over de volle breedte met de zijkolom eronder; de kaarten van de fans onder de uitslag of in de zijkolom; de citaten onder de opstelling; tussen 52 en 66 rem de volle paginabreedte.
 
 ## Het menu van het beheer heeft vier groepen in twee regels
 

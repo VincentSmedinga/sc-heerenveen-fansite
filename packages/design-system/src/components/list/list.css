@@ -104,3 +104,25 @@
     }
   }
 }
+
+/*
+ * Items side by side, three at most, each at least 12rem, and under each other where the list
+ * is narrower than two of them. Empty places stay empty, so one item keeps a third.
+ */
+@layer hf.components {
+  .hf-list-across {
+    align-items: start;
+    display: grid;
+    gap: var(--hf-space-l);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(12rem, 30%)), 1fr));
+  }
+}
+
+/* Safari only keeps an item whole on paper outside a grid. */
+@layer hf.print {
+  @media print {
+    .hf-list-across {
+      display: block;
+    }
+  }
+}

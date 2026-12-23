@@ -22,6 +22,12 @@ export type ListProps =
 
 type LooseProps = {
   /**
+   * The items side by side, three at most, where each has the room of a short text, and under
+   * each other where the list is narrow. The order in the code stays the order of reading. Use
+   * it for a few items of running text, such as stories. Give it `plain` and `role="list"`.
+   */
+  across?: boolean
+  /**
    * The items in two columns, one after the other with CSS multi-column: the first half down
    * the first column, then the rest down the second. The order in the code stays the order of
    * reading, for a screen reader and a keyboard. Use it for short items, such as a name and a
@@ -59,11 +65,12 @@ Item.displayName = 'List.Item'
 /** A list of List.Item elements, bulleted or numbered. list.css gives it its look. */
 export const List = (props: ListProps) => {
   if (props.as === 'ol') {
-    const { as: Element, className, columns, lines, loose, plain, ...rest } = props
+    const { across, as: Element, className, columns, lines, loose, plain, ...rest } = props
 
     return (
       <Element
         className={classNames(
+          across && 'hf-list-across',
           loose && 'hf-list-loose',
           plain && 'hf-list-plain',
           columns && 'hf-list-columns',
@@ -75,11 +82,12 @@ export const List = (props: ListProps) => {
     )
   }
 
-  const { as: Element = 'ul', className, columns, lines, loose, plain, ...rest } = props
+  const { across, as: Element = 'ul', className, columns, lines, loose, plain, ...rest } = props
 
   return (
     <Element
       className={classNames(
+        across && 'hf-list-across',
         loose && 'hf-list-loose',
         plain && 'hf-list-plain',
         columns && 'hf-list-columns',

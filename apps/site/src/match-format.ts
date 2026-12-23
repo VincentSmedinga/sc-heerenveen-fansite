@@ -166,6 +166,33 @@ export function lastDayOf(dateText: null | string, matchDate: string) {
 }
 
 /**
+ * The line above the result of a match, in two parts, so a page can put the day in a `time`
+ * element: the day, and what follows it, " · Eredivisie, speelronde 16". The day is written as
+ * `matchMoment` does it for the head of a page, and the round begins with a small letter. A
+ * match that is not played (`played` is false) has its kick-off at the end, when we know it.
+ */
+export function matchMeta(
+  match: Pick<PublicMatch, 'competition' | 'dateText' | 'kickoffAt' | 'matchDate' | 'round' | 'status'>,
+  now: Date,
+  played: boolean,
+) {
+  const kickoff = played ? null : match.kickoffAt
+  const day = matchMoment({ ...match, status: played ? 'played' : 'scheduled' }, now, {
+    inHeader: true,
+    // The time stands at the end of the line, not behind the day.
+    withoutTime: kickoff !== null,
+  })
+  const round = `${match.round.charAt(0).toLowerCase()}${match.round.slice(1)}`
+  const competition = [match.competition, round].filter((part) => part !== '').join(', ')
+
+  return {
+    date: day.time,
+    dateTime: kickoff === null ? day.dateTime : kickoff.toISOString(),
+    rest: ` · ${competition}${kickoff === null ? '' : ` · ${formatTime(kickoff)}`}`,
+  }
+}
+
+/**
  * The moment of a match as a visitor reads it, with the value for the `time` element:
  *
  * - a match that is played, also one without a known result: the day and the year, "18 okt

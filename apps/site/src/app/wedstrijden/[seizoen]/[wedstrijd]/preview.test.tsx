@@ -156,6 +156,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
 
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)?.map((heading) => plain(heading))).toEqual([
       'Testdorp FC – sc Heerenveen',
+      'Gegevens',
       'Stand',
       'Vorm',
       'Nieuws over Testdorp FC',
@@ -169,8 +170,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(text).toContain('Wedstrijden')
     expect(text).toContain('Voorbeschouwing')
     expect(text).toContain('Nog niet gespeeld: Testdorp FC tegen sc Heerenveen')
-    expect(text).toContain('Competitie Eredivisie Ronde Speelronde 13')
-    expect(text).toContain('Datum za 21 nov 20:00')
+    expect(text).toContain('za 21 nov · Eredivisie, speelronde 13 · 20:00')
     expect(text).toContain('Stadion Stadion Proeflaan')
     expect(text).not.toMatch(/Eindstand|Tussenstand/u)
   })
@@ -192,7 +192,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
 
     const text = plain(await render())
 
-    expect(text).toContain('Datum weekend 21–22 november')
+    expect(text).toContain('weekend 21–22 november · Eredivisie')
     expect(text).not.toContain('Stadion')
   })
 
@@ -201,9 +201,9 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
 
     const html = await render()
 
-    expect(plain(html)).toContain('Datum za 21 nov')
+    expect(plain(html)).toContain('za 21 nov · Eredivisie')
     expect(html).toContain('<time dateTime="2026-11-21">za 21 nov</time>')
-    expect(plain(html)).not.toContain('Datum 2026-11-21')
+    expect(plain(html)).not.toContain('2026-11-21 ·')
   })
 
   it('shows at most three headlines with the source and a link to more news about the club', async () => {

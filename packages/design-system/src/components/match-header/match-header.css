@@ -71,6 +71,18 @@
     hyphens: manual;
   }
 
+  /*
+   * Each goal has a line of its own, without a dot between them. A wide place, below, puts
+   * them beside each other.
+   */
+  .hf-match-header-goal {
+    display: block;
+  }
+
+  .hf-match-header-separator {
+    display: none;
+  }
+
   /* A goal is on one line with its minute and name, when the line holds it. */
   .hf-match-header-scorer {
     display: inline-block;
@@ -233,8 +245,13 @@
     }
   }
 
-  /* A wide place gives the result more air. */
+  /* A wide place gives the result more air, and the goals share their lines. */
   @container hf-match-header (inline-size >= 40rem) {
+    .hf-match-header-goal,
+    .hf-match-header-separator {
+      display: inline;
+    }
+
     .hf-match-header-board {
       column-gap: var(--hf-space-xl);
     }
@@ -323,6 +340,11 @@
         font-variant-numeric: tabular-nums;
         font-weight: var(--hf-heading-1-font-weight);
         line-height: 1;
+      }
+
+      .hf-match-header-goal,
+      .hf-match-header-separator {
+        display: inline;
       }
     }
   }

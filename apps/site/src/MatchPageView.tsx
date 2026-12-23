@@ -1,8 +1,10 @@
 import {
   Card,
+  DescriptionList,
   Heading,
   type HeadingLevel,
   MatchHeader,
+  type MatchHeaderFact,
   MatchPenaltySeries,
   MatchPitch,
   MatchScoreBar,
@@ -19,10 +21,11 @@ import { MatchQuotesCard } from './MatchQuotesCard'
 // The page of a match as the design has it, made from plain data (`MatchPageData`), so the page
 // of a match and the preview in the admin (#851) show the same thing. The header comes first,
 // in a card of its own: the title for a screen reader, the clubs with the result and the
-// scorers, the facts and the score bar. The cards come after it: the line-up on the pitch with
-// the substitutes, the course of the match in the halves, and the shoot-out when there was one.
-// The page places the parts: the header at the top of the page, the line-up in one column and
-// the course with the shoot-out in the other. The preview puts them all under each other.
+// scorers, the line with the day and the competition above them, and the score bar. The cards
+// come after it: the line-up on the pitch with the substitutes, the course of the match in the
+// halves, and the shoot-out when there was one. The page places the parts: the header at the
+// top of the page, the line-up and the course in one column, and the facts and figures in the
+// other. The preview puts them all under each other.
 //
 // As a preview in a page that has its own `h1` and its own anchors, the headings stand one
 // level lower, there is no `h1` and no heading is an anchor: a heading that links to itself
@@ -75,6 +78,34 @@ export function MatchCourseCards({ data, preview = false }: PartProps) {
   )
 }
 
+/** The card Gegevens: the stadium, the crowd and the referee. Without any there is no card. */
+export function MatchFactsCard({ facts, preview = false }: { facts: readonly MatchHeaderFact[]; preview?: boolean }) {
+  if (facts.length === 0) {
+    return null
+  }
+
+  return (
+    <Card aria-labelledby={preview ? 'voorbeeld-gegevens' : 'gegevens'}>
+      {preview ? (
+        <Heading id="voorbeeld-gegevens" level={levelOf(2, preview)}>
+          Gegevens
+        </Heading>
+      ) : (
+        <Heading anchor id="gegevens" level={2}>
+          Gegevens
+        </Heading>
+      )}
+      <DescriptionList short>
+        {facts.map((fact) => (
+          <DescriptionList.Item key={fact.label} term={fact.label}>
+            {fact.value}
+          </DescriptionList.Item>
+        ))}
+      </DescriptionList>
+    </Card>
+  )
+}
+
 /**
  * The card Opstelling: the pitch, the explanation of the marks, the list of a team that is not
  * on the pitch and the substitutes. A team that is not complete has no line-up and no
@@ -87,17 +118,19 @@ export function MatchLineupCard({ data, preview = false }: PartProps) {
 
   return (
     <Card aria-labelledby={preview ? 'voorbeeld-opstelling' : 'opstelling'}>
-      {preview ? (
-        <Heading id="voorbeeld-opstelling" level={card}>
-          Opstelling
-        </Heading>
-      ) : (
-        <Heading anchor id="opstelling" level={2}>
-          Opstelling
-        </Heading>
-      )}
       <MatchPitch
         extraTime={data.extraTime}
+        heading={
+          preview ? (
+            <Heading id="voorbeeld-opstelling" level={card}>
+              Opstelling
+            </Heading>
+          ) : (
+            <Heading anchor id="opstelling" level={2}>
+              Opstelling
+            </Heading>
+          )
+        }
         headingLevel={below}
         note={
           data.formationOursDerived ? (
@@ -116,7 +149,8 @@ export function MatchLineupCard({ data, preview = false }: PartProps) {
 
 /**
  * The header of the page of a match, in a card: the `h1` (visually hidden, since the clubs and
- * the result are what the eye sees), the clubs with the result and the scorers, the facts, and
+ * the result are what the eye sees), the line with the day, the competition and the round,
+ * the clubs with the result and the scorers, and
  * the score bar "Wedstrijdverloop". Without extra time the page is as it was. A preview has no
  * `h1`, since the page it is in has one.
  */
@@ -141,7 +175,7 @@ export function MatchPageHeader({ data, preview = false, titleId = 'titel' }: Pa
             : { penaltiesAgainst: data.penalties.against, penaltiesFor: data.penalties.for })}
           {...(data.phase === undefined ? {} : { phase: data.phase })}
           extraTime={data.extraTime}
-          facts={data.facts}
+          {...(data.meta === undefined ? {} : { meta: data.meta })}
           goalsAgainst={data.goalsAgainst}
           goalsFor={data.goalsFor}
           home={data.home}
@@ -186,7 +220,7 @@ export const matchPageTitle = ({ home, opponent }: Pick<MatchPageData, 'home' | 
 /**
  * The whole page of a match: the header and the cards, for a place that has no page layout. The
  * card of the quotes of forum members is there when the data has quotes: the page of a match
- * puts it under the line-up itself.
+ * puts it under the course itself.
  */
 export function MatchPageView({ data, preview = false }: PartProps) {
   return (
@@ -195,6 +229,7 @@ export function MatchPageView({ data, preview = false }: PartProps) {
       <MatchLineupCard data={data} preview={preview} />
       <MatchCourseCards data={data} preview={preview} />
       {data.quotes === undefined ? null : <MatchQuotesCard data={data.quotes} preview={preview} />}
+      <MatchFactsCard facts={data.facts} preview={preview} />
     </>
   )
 }

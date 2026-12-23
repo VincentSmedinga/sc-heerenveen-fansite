@@ -149,9 +149,10 @@ function Scorer({ scorer }: { scorer: MatchHeaderScorer }) {
 }
 
 /**
- * The goals under a club: "12’ Hoekstra · 58’ Wiersma str.". The abbreviations are written
- * out for a screen reader, which hears "minuut 58, Wiersma, strafschop"; the eye gets the
- * short form. The dot stays on the line of the goal before it.
+ * The goals under a club: "12’ Hoekstra · 58’ Wiersma str.". The abbreviations are written out
+ * for a screen reader, which hears "minuut 58, Wiersma, strafschop"; the eye gets the short
+ * form. The dot stays on the line of the goal before it; where each goal has a line of its own
+ * there is none.
  */
 function Scorers({ club, scorers }: { club: string; scorers: MatchHeaderScorer[] | undefined }) {
   if (scorers === undefined || scorers.length === 0) {
@@ -163,10 +164,12 @@ function Scorers({ club, scorers }: { club: string; scorers: MatchHeaderScorer[]
       <span className="hf-visually-hidden">Doelpunten {club}: </span>
       {scorers.map((scorer, index) => (
         // One player can score twice in a minute, so the place in the list is the key.
-        <span key={index}>
+        <span className="hf-match-header-goal" key={index}>
           {index > 0 ? (
             <>
-              <span aria-hidden="true">{'\u00a0'}· </span>
+              <span aria-hidden="true" className="hf-match-header-separator">
+                {'\u00a0'}·{' '}
+              </span>
               <span className="hf-visually-hidden">; </span>
             </>
           ) : null}

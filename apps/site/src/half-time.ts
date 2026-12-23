@@ -3,23 +3,11 @@ import type { ReportedMatch } from '@fansite/db/match-reports'
 import { matchForRules, reportForRules } from '@fansite/db/match-reports'
 import { checkMatchReport, type HalfTimeScore, halfTimeScore } from '@fansite/shared/match-report'
 
-// The score at half-time that the match page and the report form in the admin show (#2360).
+// The score at half-time that the report form in the admin shows (#2360). The page of a match
+// does not show it.
 
 /** Where the score at half-time that a page or the report form shows comes from. */
 export type ShownHalfTimeSource = 'doelpunten' | 'oude-fansite' | 'redactie'
-
-/**
- * The score at half-time of a match that was played, from the side of sc Heerenveen, or `null`
- * when it is not known. What the editors filled in wins; then the goals of a complete report
- * decide (see `halfTimeScore`); without them the stored score does, whatever its source (the
- * old fansite, or the goals as the import worked them out, #2360). A match that is still being
- * played has none: its goals are not the whole first half yet. The decision is in
- * docs/beslissingen/hosting-en-data.md, under _De ruststand heeft drie bronnen_ and its
- * **Later:** line.
- */
-export function halfTimeOf(reported: Pick<ReportedMatch, 'match' | 'stored'>): HalfTimeScore | null {
-  return shownHalfTime(reported)?.score ?? null
-}
 
 /** Whether the report of a match is `klaar` and the rules find no error in it. */
 export function isCompleteReport(reported: Pick<ReportedMatch, 'match' | 'stored'>) {
@@ -30,11 +18,15 @@ export function isCompleteReport(reported: Pick<ReportedMatch, 'match' | 'stored
 }
 
 /**
- * The score at half-time as `halfTimeOf` gives it, with where it comes from, for the report
- * form in the admin: the score of the editors, the goals of a complete report (`doelpunten`,
- * also when the match page works it out and the database has not stored it yet), or else the
- * score that is stored with the source it has. `stored` may be missing for a match without a
- * report. The editors' form shows this and saves against it (#2360).
+ * The score at half-time of a match that was played, from the side of sc Heerenveen, with
+ * where it comes from, or `null` when it is not known. What the editors filled in wins; then
+ * the goals of a complete report decide (`doelpunten`, see `halfTimeScore`), also when the
+ * database has not stored that yet; without them the stored score does, with the source it
+ * has (the old fansite, or the goals as the import worked them out, #2360). A match that is
+ * still being played has none: its goals are not the whole first half yet. `stored` may be
+ * missing for a match without a report. The editors' form shows this and saves against it
+ * (#2360). The decision is in docs/beslissingen/hosting-en-data.md, under _De ruststand
+ * heeft drie bronnen_ and its **Later:** lines.
  */
 export function shownHalfTime(reported: {
   match: ReportedMatch['match']

@@ -37,7 +37,7 @@ export type PageCellProps = ComponentPropsWithoutRef<'div'> & {
 }
 
 /** How the page divides its width from 52rem, a set of tokens in layout.css. */
-export type PageColumns = 'equal' | 'narrow-side' | 'side' | 'start-side'
+export type PageColumns = 'equal' | 'narrow-side' | 'side' | 'start-side' | 'wide-main'
 
 export type PageFooterProps = ComponentPropsWithoutRef<'footer'>
 
@@ -50,7 +50,11 @@ export type PageMainProps = ComponentPropsWithoutRef<'main'> & {
    * one column, as wide as the content, and each child is a cell.
    */
   areas?: PageAreas
-  /** How the width is divided from 52rem, with `areas`. Defaults to `side`. */
+  /**
+   * How the width is divided from 52rem, with `areas`. Defaults to `side`. `wide-main` is for a
+   * main with something wide in it, such as a pitch: its two columns start at 66rem, and from
+   * 52rem to there it is one column of 43.5rem.
+   */
   columns?: PageColumns
 }
 
@@ -183,7 +187,12 @@ const Body = ({ className, ...props }: PageBodyProps) => (
  */
 const Main = ({ areas, className, columns = 'side', style, ...props }: PageMainProps) => (
   <main
-    className={classNames('hf-page-main', areas !== undefined && 'hf-page-main-grid', className)}
+    className={classNames(
+      'hf-page-main',
+      areas !== undefined && 'hf-page-main-grid',
+      areas !== undefined && columns === 'wide-main' && 'hf-page-columns-wide-main',
+      className,
+    )}
     style={areas === undefined ? style : { ...areaProperties(areas, columns), ...style }}
     {...props}
   />
