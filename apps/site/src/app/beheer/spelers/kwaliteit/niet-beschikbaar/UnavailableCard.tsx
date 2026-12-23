@@ -25,7 +25,7 @@ const line = { display: 'block' } as const
 /**
  * The gaps an editor marked as not available (issue 1308), for each the person, the field and
  * the day of the last check, with a button that checks it again today and a button that takes
- * the mark away. The accessible names of the buttons start with the words on them and name the
+ * the mark away. The accessible names of the buttons contain the words on them and name the
  * person and the field, because the list repeats them.
  */
 export function UnavailableCard({ marks }: { marks: readonly UnavailableMark[] }) {

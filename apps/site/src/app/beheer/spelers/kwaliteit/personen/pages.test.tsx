@@ -1,6 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { adminUsers, persons, players } from '@fansite/db/schema'
+import { withClubs } from '@fansite/db/clubs'
+import { adminUsers, matchAppearances, matches, matchReports, persons, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -75,6 +76,7 @@ const made = [
 beforeEach(async () => {
   requireRole.mockReset()
   await database.pool.query('DELETE FROM audit_log')
+  await database.pool.query('DELETE FROM matches')
   await database.pool.query('DELETE FROM players')
   await database.pool.query('DELETE FROM persons')
   await database.db.delete(adminUsers)
@@ -289,6 +291,68 @@ describe('what waits in the other lists (#2415)', () => {
 
     expect(lines[0]).toBe('3 zonder land')
     expect(lines[4]).toBe('2 gaten die niemand kan vullen')
+  })
+
+  /** A match of the opponent in which persons of ours played at an impossible age. */
+  const addImpossibleAges = async (count: number) => {
+    const [values] = await withClubs(database.db, [
+      {
+        competition: 'Eredivisie',
+        goalsAgainst: 0,
+        goalsFor: 0,
+        home: true,
+        kickoffAt: new Date('2001-09-01T12:00:00Z'),
+        matchDate: '2001-09-01',
+        opponent: 'SV Proefdorp',
+        round: 'Speelronde 1',
+        season: '2001/02',
+        status: 'played',
+      },
+    ])
+    const [match] = await database.db.insert(matches).values(values!).$returningId()
+
+    await database.db.insert(matchReports).values({ matchId: match!.id, status: 'klaar' })
+
+    for (let place = 1; place <= count; place++) {
+      const [{ insertId }] = await database.db
+        .insert(persons)
+        .values({ birthDate: '1999-01-01', familyName: `Jong${place}`, name: `Jan Jong${place}` })
+
+      await database.db
+        .insert(matchAppearances)
+        .values({ matchId: match!.id, ours: false, personId: insertId, place, sourceName: 'Jong', starter: true })
+    }
+  }
+
+  it('writes one link at an impossible age', async () => {
+    await addImpossibleAges(1)
+
+    expect(linesOf(await overview())[2]).toBe('1 koppeling om na te kijken')
+  })
+
+  it('writes more links, numbers, seasons and groups of names', async () => {
+    await addImpossibleAges(2)
+
+    // Two seasons with two numbers known and one missing each.
+    await database.db.insert(players).values(
+      ['2010/11', '2011/12'].flatMap((season) =>
+        [7, 8, null].map((shirtNumber, index) => ({
+          searchTerm: `Proef${index}`,
+          season,
+          shirtNumber,
+          sourceName: `Proef ${index}`,
+        })),
+      ),
+    )
+    await database.db
+      .insert(persons)
+      .values(['Kees Twee', 'Kees Twee', 'Piet Twee', 'Piet Twee'].map((name) => ({ familyName: 'Twee', name })))
+
+    const lines = linesOf(await overview())
+
+    expect(lines[1]).toBe('2 nummers ontbreken in 2 seizoenen')
+    expect(lines[2]).toBe('2 koppelingen om na te kijken')
+    expect(lines[3]).toBe('2 groepen namen, en de lijst van Wikipedia')
   })
 
   it('asks the database as many times for many rows as for few', async () => {
