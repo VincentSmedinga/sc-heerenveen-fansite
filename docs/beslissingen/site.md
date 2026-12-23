@@ -13716,6 +13716,8 @@
   Een deel zonder iets te tonen valt weg, en de regel over de gegevens staat één keer, onderaan.
 - **Waarom:** het zijn drie kleine onderwerpen over bijzondere doelpunten.
 - **Alternatieven:** twee kaarten houden.
+- **Keuze bij het bouwen** (23 december 2026): de link naar de lijst staat in een vak zonder eigen ruimte (`Contents`).
+  De flow geeft daarom het laatste kind van zo'n vak de grote stap als er een kop volgt (`utilities/flow.css`), zodat "Strafschoppen" niet tegen de link staat.
 
 ## Doelpunten van een seizoen heeft geen regel "Sinds …" onder de kerngetallen
 
