@@ -1669,6 +1669,72 @@ export const FoldingColumns = meta.story({
   ),
 })
 
+// Made-up players with a shirt number that says less without its header.
+const numberedRows: DataTableTextRow[] = [
+  {
+    cells: [{ content: '2', folded: 'nr. 2', sortValue: 2 }, 'Verdediger'],
+    header: 'Piet Proefman',
+  },
+  {
+    cells: [
+      {
+        content: (
+          <>
+            <Text aria-hidden="true" as="span">
+              –
+            </Text>
+            <Text as="span" className="hf-visually-hidden">
+              geen rugnummer
+            </Text>
+          </>
+        ),
+        folded: 'geen nr.',
+        sortValue: null,
+      },
+      'Aanvaller',
+    ],
+    header: 'Kees Kopie',
+  },
+]
+
+const numberedColumns = ['Speler', { fold: true, name: 'Rugnummer' }, { fold: true, name: 'Positie' }]
+
+const numberedCard = (id: string, heading: string, maxInlineSize: string) => (
+  <Card aria-labelledby={id} style={{ maxInlineSize }}>
+    <Heading id={id} level={2}>
+      {heading}
+    </Heading>
+    <DataTable appearance="text" caption={`Spelers: ${heading}`} columns={numberedColumns} rows={numberedRows} />
+  </Card>
+)
+
+export const FoldedText = meta.story({
+  name: 'Eigen tekst onder de naam',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Een kaal getal zegt onder de naam niet meer waar het over gaat. Geef de cel dan een eigen tekst met `folded`: die staat onder de naam, en het getal blijft in de kolom.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const [narrow, wide] = canvasElement.querySelectorAll('table')
+    const line = (table: Element) => table.querySelector('.hf-data-table-folded')!
+
+    await expect(line(narrow!).textContent).toBe('nr. 2 · Verdediger')
+    await expect(getComputedStyle(line(narrow!)).display).toBe('block')
+    await expect(getComputedStyle(line(wide!)).display).toBe('none')
+    await expect(wide!.querySelector('tbody td')!.textContent).toBe('2')
+  },
+  render: () => (
+    <div className="hf-flow">
+      {numberedCard('nummers-smal', 'In een smalle kaart', '20rem')}
+      {numberedCard('nummers-breed', 'Met ruimte', '48rem')}
+    </div>
+  ),
+})
+
 // Made-up referees, with the years of the matches they are counted in.
 const refereeColumns = ['Scheidsrechter', { date: true, fold: true, name: 'Jaren' }, tableColumns.played] as const
 
@@ -1774,9 +1840,9 @@ const markRows: DataTableTextRow[] = [
 const renderMarks = (width: string) => () => (
   <Card aria-labelledby="tekens-kop" style={{ maxInlineSize: width }}>
     <Heading id="tekens-kop" level={2}>
-      Wedstrijden met een gat
+      Wedstrijden met ontbrekende gegevens
     </Heading>
-    <DataTable appearance="text" caption="Wedstrijden met een gat" columns={markColumns} rows={markRows} />
+    <DataTable appearance="text" caption="Wedstrijden met ontbrekende gegevens" columns={markColumns} rows={markRows} />
   </Card>
 )
 

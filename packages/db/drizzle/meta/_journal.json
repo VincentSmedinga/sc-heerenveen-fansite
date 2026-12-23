@@ -1009,6 +1009,13 @@
       "when": 1797980397523,
       "tag": "0143_add_person_spellings",
       "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "5",
+      "when": 1797991439923,
+      "tag": "0144_index_items_published_at",
+      "breakpoints": true
     }
   ]
 }

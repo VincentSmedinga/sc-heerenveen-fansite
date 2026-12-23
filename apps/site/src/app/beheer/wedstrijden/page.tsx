@@ -1,3 +1,4 @@
+import type { PageMainProps } from '@fansite/design-system'
 import type { Metadata } from 'next'
 
 import { listMatchSeasons } from '@fansite/db/queries'
@@ -9,7 +10,7 @@ import { Fragment } from 'react'
 import type { AdminMatchRow } from '#src/beheer/match-entries'
 import type { MatchLack } from '#src/beheer/match-lacks'
 
-import { adminAreas } from '#src/beheer/areas'
+import { rowStyle } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { listAdminMatches } from '#src/beheer/match-entries'
 import { clubsOf, whenOf } from '#src/beheer/match-line'
@@ -46,8 +47,9 @@ const notices: Record<string, string> = {
 // what a match still lacks (`lacksOf`), only when something does; Gespeeld, the latest first;
 // and Nog te spelen, the first first. A match in Te doen is in its own group too. What a match
 // lacks is told in words, never in colour alone. An old address with `?tonen=` shows the list:
-// the filters it chose are gone (issue 1991). Above the list of the current season, the card
-// Aan de beurt says what is up now, with one step (issue 1992).
+// the filters it chose are gone (issue 1991). Above the list stand the cards with the links to
+// add a match and to the quality; in the current season the card Aan de beurt, which says what
+// is up now, with one step (issue 1992), stands before them.
 export default async function MatchesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireRole('owner', 'editor')
 
@@ -74,8 +76,10 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   ]
   const notice = typeof fout === 'string' ? notices[fout] : typeof gedaan === 'string' ? done[gedaan] : undefined
 
+  const areas = areasOf({ notice: notice !== undefined, upNext: upNext !== undefined })
+
   return (
-    <Page.Main areas={adminAreas} className={compact}>
+    <Page.Main areas={areas} className={compact} columns="narrow-side">
       <Page.Cell area="head">
         <Page.Title>
           <Heading level={1}>Wedstrijden</Heading>
@@ -85,16 +89,48 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
           Vul een wedstrijd in of verbeter hem, als Wikipedia achterloopt of een fout heeft. Wat je opslaat, staat{' '}
           {describeShowDelay(season, now)} op de site.
         </Text>
-        <Text>
-          <Link href={addPath}>Wedstrijd toevoegen</Link>
-        </Text>
-        <Text>
-          <Link href={matchQualityPath}>Kwaliteit van wedstrijden</Link>: wat er per seizoen ontbreekt.
-        </Text>
       </Page.Cell>
+      {notice === undefined ? null : (
+        <Page.Cell area="notice">
+          <Notice>{notice}</Notice>
+        </Page.Cell>
+      )}
+      {upNext === undefined ? null : (
+        // A grid stretches the card over the height of the cards beside it.
+        <Page.Cell area="next" style={{ display: 'grid' }}>
+          <UpNextCard upNext={upNext} />
+        </Page.Cell>
+      )}
+      <Page.Section
+        area="more"
+        aria-label="Toevoegen en kwaliteit"
+        // Beside Aan de beurt the two cards share its height; without it they are side by side.
+        style={{ alignContent: 'stretch', alignSelf: 'stretch', ...(upNext === undefined ? rowStyle : {}) }}
+      >
+        <Card aria-labelledby="nieuwe-wedstrijd-kop" surface="soft">
+          <Heading id="nieuwe-wedstrijd-kop" level={2}>
+            Nieuwe wedstrijd
+          </Heading>
+          <Text>Een wedstrijd die Wikipedia niet heeft, zoals een oefenduel.</Text>
+          <Card.Strip tone="blue">
+            <Link href={addPath} icon="arrow-right">
+              Wedstrijd toevoegen
+            </Link>
+          </Card.Strip>
+        </Card>
+        <Card aria-labelledby="kwaliteit-kop" surface="soft">
+          <Heading id="kwaliteit-kop" level={2}>
+            Kwaliteit
+          </Heading>
+          <Text>Wat er per seizoen ontbreekt.</Text>
+          <Card.Strip tone="blue">
+            <Link href={matchQualityPath} icon="arrow-right">
+              Kwaliteit van wedstrijden
+            </Link>
+          </Card.Strip>
+        </Card>
+      </Page.Section>
       <Page.Cell area="main">
-        {notice === undefined ? null : <Notice>{notice}</Notice>}
-        {upNext === undefined ? null : <UpNextCard upNext={upNext} />}
         {rows.length === 0 ? (
           <Text>Er zijn nog geen wedstrijden in het seizoen {season}.</Text>
         ) : (
@@ -122,6 +158,21 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
       </Page.Cell>
     </Page.Main>
   )
+}
+
+/**
+ * The areas of the page (issue 2424): the cards say what to do next, so they stand above the
+ * list, which keeps the whole width. With Aan de beurt it takes the wide column, and the two
+ * other cards stand beside it; without it they stand side by side. A row without a cell is left
+ * out, or the grid would keep its space.
+ */
+function areasOf({ notice, upNext }: { notice: boolean; upNext: boolean }): NonNullable<PageMainProps['areas']> {
+  const noticeRow = notice ? ['notice'] : []
+
+  return {
+    narrow: ['head', ...noticeRow, ...(upNext ? ['next'] : []), 'more', 'main'],
+    wide: ['head head', ...noticeRow.map(() => 'notice notice'), upNext ? 'next more' : 'more more', 'main main'],
+  }
 }
 
 /**

@@ -170,17 +170,27 @@ describe('the list of the players', () => {
     expect(html).toContain(`Er zijn nog geen spelers in het seizoen ${current}.`)
     expect(html).toContain(`href="/beheer/spelers/nieuw?seizoen=${current.replace('/', '-')}"`)
     expect(html).toContain(`Speler toevoegen aan ${current}`)
-    expect(html).toContain('<a href="/beheer/spelers/kwaliteit/personen">Kwaliteit van spelers en personen</a>')
+    // The other lists stand in their card under the list, also in a season without players.
+    expect(html.indexOf('Er zijn nog geen spelers')).toBeLessThan(html.indexOf('andere-lijsten-kop'))
+    expect(html).toMatch(
+      /<strong><a href="\/beheer\/spelers\/kwaliteit\/personen">Kwaliteit van personen<\/a><\/strong>/u,
+    )
+    expect(html).toContain('Wat we missen, per letter')
+    expect(html).not.toContain('Kwaliteit van spelers en personen')
   })
 
   it('has the players of the chosen season with number, line, source and whether they are in the squad', async () => {
     const html = await list({ seizoen: '2019-20' })
 
     expect(rowsOf(html)).toEqual([
-      ['Luca Oyen', 'Rugnummer 7', 'Aanvaller', 'Wikipedia: selectie', 'In de selectie'],
-      ['Pelle van Amersfoort', 'Rugnummer 14', 'Middenvelder', 'Redactie', 'In de selectie'],
-      ['Jan Vos', 'Geen rugnummer', 'Positie onbekend', 'Verslag van de redactie', 'Uit de selectie'],
+      ['Luca Oyen', '7', 'Aanvaller', 'Wikipedia: selectie', 'In de selectie'],
+      ['Pelle van Amersfoort', '14', 'Middenvelder', 'Redactie', 'In de selectie'],
+      ['Jan Vos', '–geen rugnummer', 'Positie onbekend', 'Verslag van de redactie', 'Uit de selectie'],
     ])
+    expect(html).toContain('<span aria-hidden="true">–</span><span class="hf-visually-hidden">geen rugnummer</span>')
+    // Under the name, where the columns fold, the number says what it is.
+    expect(html).toContain('>nr. 7 · ')
+    expect(html).toContain('>geen nr. · ')
     expect(html).toContain(`href="/beheer/spelers/${pelleId}"`)
     expect(html).toContain('href="/beheer/spelers/nieuw?seizoen=2019-20"')
     expect(html).toContain('<caption')
@@ -307,6 +317,21 @@ describe('the mark that a squad is complete, on the list of the players (#1675)'
 
     expect(html).toContain('Markeer de selectie van 2019/20 als compleet')
     expect(html).not.toContain('Trek de markering')
+  })
+
+  it('puts the other lists and the card under the list, side by side', async () => {
+    const html = await list({ seizoen: '2019-20' })
+
+    expect(html).toContain('&quot;lists mark&quot;')
+    expect(html.indexOf('<table')).toBeLessThan(html.indexOf('andere-lijsten-kop'))
+    expect(html.indexOf('andere-lijsten-kop')).toBeLessThan(html.indexOf('selectie-compleet-kop'))
+  })
+
+  it('keeps the other lists at half the width where there is no card', async () => {
+    const html = await list()
+
+    expect(html).toContain('&quot;lists .&quot;')
+    expect(html).toContain('andere-lijsten-kop')
   })
 
   it('has no card for the running season, also when it has players', async () => {

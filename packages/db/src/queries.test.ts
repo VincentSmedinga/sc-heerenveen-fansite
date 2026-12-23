@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { TestDatabase } from './test-database.ts'
 
@@ -14,6 +14,7 @@ import {
   listAllWikipediaPages,
   listArchivePage,
   listArchiveSources,
+  listClubNews,
   listClubSpellings,
   listClubStandings,
   listEnabledSources,
@@ -1491,6 +1492,68 @@ describe('the podcasts', () => {
       test: await idsOf('testpodcast.test'),
     }
   }
+
+  // Which query may read the items in order of date (#2428): a plan on a few made-up rows says
+  // nothing, so this reads the hint in the query.
+  describe('the index on the date of the items', () => {
+    const hint = 'from `items` IGNORE INDEX (items_published_at_id_idx)'
+    const until = new Date()
+
+    it('is left to the headlines of the homepage and the first news page', () => {
+      expect(listRecentItems(database.db, { limit: 5, until }).toSQL().sql).not.toContain(hint)
+      expect(listArchivePage(database.db, { limit: 5, until }).toSQL().sql).not.toContain(hint)
+      expect(listArchivePage(database.db, { limit: 5, sources: [], until }).toSQL().sql).not.toContain(hint)
+    })
+
+    it('is not for a later page, a choice of sources or the podcasts', () => {
+      expect(listArchivePage(database.db, { limit: 5, offset: 5, until }).toSQL().sql).toContain(hint)
+      expect(listArchivePage(database.db, { limit: 5, sources: ['krant'], until }).toSQL().sql).toContain(hint)
+      expect(listPodcastEpisodes(database.db, { limit: 5, until }).toSQL().sql).toContain(hint)
+    })
+
+    // These give rows and no query to look at, so this reads what goes to the database.
+    async function sent(run: () => PromiseLike<unknown>) {
+      const spy = vi.spyOn(database.pool, 'query')
+
+      try {
+        await run()
+
+        return spy.mock.calls.map(([query]) => (typeof query === 'string' ? query : query.sql))
+      } finally {
+        spy.mockRestore()
+      }
+    }
+
+    it.each([
+      ['the count of the news', () => countArchiveItems(database.db, { until })],
+      ['the count of the episodes', () => countPodcastEpisodes(database.db, { until })],
+      ['the sources of the archive', () => listArchiveSources(database.db, until)],
+      ['the news of a club', () => listClubNews(database.db, { limit: 5, names: ['Ajax'], until })],
+      ['the podcasts', () => listPodcasts(database.db)],
+    ])('is not for %s', async (_, run) => {
+      const [query, ...more] = await sent(run)
+
+      expect(more).toEqual([])
+      expect(query).toContain(hint)
+    })
+
+    it('is not for the search', async () => {
+      const queries = await sent(() => searchPublic(database.db, { limit: 5, until, words: ['kop'] }))
+
+      expect(queries.filter((query) => query.includes(hint))).toHaveLength(1)
+    })
+
+    // Each look at the other items of a story says it too, also in the query that may use it.
+    it('is not for the other items of a story', () => {
+      const { sql } = listRecentItems(database.db, { limit: 5, until }).toSQL()
+      const looks = sql.match(/items (sibling|later|other|of_story) /g) ?? []
+
+      expect(looks.length).toBeGreaterThan(0)
+      expect(
+        sql.match(/items (sibling|later|other|of_story) ignore index \(items_published_at_id_idx\)/g),
+      ).toHaveLength(looks.length)
+    })
+  })
 
   describe('listPodcastEpisodes', () => {
     it('gives the episodes of the podcasts and no news, newest first, with the name of the podcast', async () => {
