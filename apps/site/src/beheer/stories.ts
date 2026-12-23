@@ -35,9 +35,9 @@ import { retryOnDeadlock } from './retry-deadlock'
 // each cover every item of a story. A story is what the pages of visitors show once: the items
 // that the sources of one publisher have under one key (`publisher` and `thread_key`), and for
 // a source without a publisher the items of that source under one key. An item without a key is
-// a story of its own. The database keeps every item: only the list puts them together. What it
-// does keep of a story is that an editor hid it (`hidden_stories`), so the importer hides what
-// comes for it later (issue 2147).
+// a story of its own. The items stay rows of their own: only the list puts them together. What
+// the database does keep of a story is that an editor hid it (`hidden_stories`), so the
+// importer hides what comes for it later (issue 2147).
 
 /** How many stories a page of the list shows. */
 export const listLength = 50

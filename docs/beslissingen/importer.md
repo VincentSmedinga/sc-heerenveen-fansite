@@ -540,6 +540,7 @@
   "Niets stil weggooien" betekent dat een mens een fout kan zien en herstellen (#76), en dat we regels kunnen verbeteren aan echte gevallen.
 - **Alternatieven:** ook de intro en de categorie van de feed lezen en weer weggooien (nauwkeuriger, maar dan verwerken we meer van de bron dan we tonen); of een taalmodel laten beoordelen (traag, duur, niet te testen).
   Twijfelgevallen tonen met een label (het lijkt dan onze keuze); of afgewezen berichten niet bewaren (geen spoor).
+- **Later:** sinds 23 december 2026 (#2429) bewaren we een irrelevant verhaal niet voor altijd; zie _Een irrelevant verhaal gaat 14 dagen nadat de feed het noemde weg_.
 
 ## De regels van het filter: hele woorden, zonder hoofdletters en accenten
 
@@ -6234,3 +6235,14 @@
 - **Waarom:** wat een fan invulde, komt niet terug.
   Wikipedia hernoemt een ronde vaker dan dat een wedstrijd echt verdwijnt.
 - **Alternatieven:** de wedstrijd op afgelast zetten (dan telt de inbreng niet meer mee); alleen behouden zonder de rondenaam te herkennen (dan staat de wedstrijd dubbel); de bevestiging als vinkje naast de knop (dan staat wat verloren gaat er ook als het niet nodig is).
+
+## Een irrelevant verhaal gaat 14 dagen nadat de feed het noemde weg
+
+- **Datum:** 23 december 2026
+- **Besluit:** de eerste import van de dag verwijdert elk verhaal waarvan alle berichten `irrelevant` zijn en meer dan 14 dagen geleden voor het laatst in de feed stonden (#2429).
+  Alleen hele verhalen gaan weg, en niets waar een redacteur aan zat of dat in een mail stond.
+  Een feed verliest alleen iets als zijn bron aanstaat, hij nu niet faalt en hij in de laatste 14 dagen nog iets noemde.
+- **Waarom:** de tabel groeide met ongeveer 7.000 berichten per week, waarvan 96% irrelevant, en de queries van de koppen werden daar trager van.
+  Een irrelevante versie van een relevant verhaal is nodig om de versies bij elkaar te houden.
+  Wat de import verwijdert, komt niet terug, dus bij twijfel blijft een verhaal staan.
+- **Alternatieven:** 30 of 60 dagen (een grotere tabel); niets verwijderen; losse irrelevante berichten verwijderen (dat breekt de versies van een verhaal).

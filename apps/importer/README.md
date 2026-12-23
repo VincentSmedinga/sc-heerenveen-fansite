@@ -252,6 +252,7 @@ Een intro, een afbeelding, een auteur of een categorie bewaart hij niet, ook nie
 Een kolom daarvoor komt met de eerste bron die het wel mag.
 Per feed bewaart hij het adres en de `ETag` en `Last-Modified` van de laatste keer (tabel `feeds`).
 Een bericht dat uit de feed verdwijnt, blijft staan; `last_seen_at` laat zien wanneer we het het laatst zagen.
+Alleen een verhaal dat helemaal `irrelevant` is, gaat na twee weken weg (zie _Irrelevante verhalen opruimen_).
 
 Zo komt een bericht in de database ([`src/read-feed.ts`](src/read-feed.ts)):
 
@@ -297,7 +298,7 @@ Zo komt een bericht in de database ([`src/read-feed.ts`](src/read-feed.ts)):
   `publisher`, `local` en de gevolgde clubs (`followedClubs`, per krant in _De kranten van DPG Media_ hieronder) staan in het register (`realSources` in `packages/db/src/seed.ts`) en de seed zet ze; de importer leest ze niet.
   De clubs van een kop komen uit `item_clubs`, dat de importer schrijft: een kop die N.E.C. noemt, maakt het artikel regionaal.
   Een bron krijgt pas een `publisher` als de feeds van die bronnen bewezen dezelfde artikelen delen, met een sleutel die ze herkent.
-  De importer bewaart elke versie en verwijdert er geen; de site toont de laatste (zie de [README van de database](../../packages/db/README.md), _De versies van een verhaal_).
+  De importer bewaart elke versie, behalve van een verhaal dat hij opruimt (zie _Irrelevante verhalen opruimen_); de site toont de laatste (zie de [README van de database](../../packages/db/README.md), _De versies van een verhaal_).
   Bij elke import van een bron met een regel krijgt een bericht dat de sleutel nog mist hem uit wat we van het bericht bewaren, ook als de feed niet gewijzigd is (`backfillThreadKeys` in [`src/import-feeds.ts`](src/import-feeds.ts)); een verborgen bericht blijft zoals het is.
   Komt een bericht zo bij een verborgen verhaal, dan verbergt de import het (zie _Een verborgen verhaal_).
   Een bekend bericht dat de sleutel krijgt of verliest, telt als gewijzigd.
@@ -324,7 +325,7 @@ Er is nog geen beheer (#30), dus de seed zet ze erin (`packages/db/src/seed.ts`)
 ## Het relevantiefilter
 
 Een regionale krant schrijft over meer dan de club.
-Het filter bepaalt voor elk bericht uit zo'n feed of het over sc Heerenveen gaat, zet twijfelgevallen apart en gooit niets weg.
+Het filter bepaalt voor elk bericht uit zo'n feed of het over sc Heerenveen gaat, zet twijfelgevallen apart en toont de rest niet.
 Het kijkt naar de kop en naar de tegenstanders van de wedstrijden rond de publicatie, want de importer bewaart geen intro of categorie.
 De functie is `judgeRelevance` in [`src/relevance.ts`](src/relevance.ts); ze is zuiver, dus dezelfde kop met dezelfde tegenstanders (zie _Koppen over de tegenstander_) geeft altijd dezelfde waarde.
 
@@ -344,9 +345,44 @@ Een kop over de tegenstander van een wedstrijd rond de publicatie is ook `releva
 Hoofdletters en accenten tellen niet, en alleen hele woorden: "Heerenveenseweg" is niet "Heerenveen" en "wandelwedstrijd" is geen "wedstrijd".
 Het filter kent ook de Friese schrijfwijze (zie _Friese woorden_).
 De keuzes staan in `docs/beslissingen/importer.md`, onder _De regels van het filter_.
-De importer bewaart elk bericht, ook `doubtful` en `irrelevant`.
+De importer bewaart elk bericht, ook `doubtful` en `irrelevant`, maar een irrelevant verhaal niet voor altijd (zie _Irrelevante verhalen opruimen_).
 Het beheer (`/beheer/berichten`) toont ze wel, met een woord erbij, zodat een redacteur ze kan vinden en verbergen.
 Een scherm om twijfelgevallen te beoordelen, en het met de hand corrigeren van een uitkomst (#76), komen later.
+
+### Irrelevante verhalen opruimen
+
+Van alle berichten is ongeveer 96% `irrelevant`, en geen bezoeker ziet die.
+De eerste run van elke dag (UTC) verwijdert daarom oude irrelevante verhalen, na de feeds ([`src/clean-up-items.ts`](src/clean-up-items.ts), #2429).
+Dat is voorgoed: de clubnamen bij een bericht (`item_clubs`) gaan mee.
+
+Een verhaal is wat de pagina's als één verhaal zien: de berichten met dezelfde sleutel bij de bronnen van één uitgever, of een bericht zonder sleutel.
+Het gaat alleen in zijn geheel weg, en alleen als voor elk bericht ervan dit geldt:
+
+- het is `irrelevant`, niet goedgekeurd en niet verborgen;
+- de feed noemde het meer dan 14 dagen geleden voor het laatst;
+- het stond in geen mail over twijfelgevallen;
+- er staat geen regel over in het logboek van het beheer (een `item.`-actie, ook een van de import);
+- de bron staat aan;
+- de feed faalt nu niet en noemde in de laatste 14 dagen nog iets.
+
+Ook een verhaal dat een redacteur verborg (`hidden_stories`), blijft.
+
+De opdracht verwijdert hoogstens 200 verhalen per transactie en kijkt daarin opnieuw naar elk bericht, met de berichten op slot.
+Keurt een redacteur er op dat moment een goed of verbergt hij het, dan blijft het verhaal staan.
+
+De uitvoer zegt hoeveel er weg zijn:
+
+```text
+Irrelevant items: 24000 removed, of 10000 stories
+```
+
+Mislukt het opruimen, dan is dat een waarschuwing met de code van de fout, gaat de import door en probeert de eerste run van de volgende dag het weer:
+
+```text
+Irrelevant items: warning, clean-up stopped (ER_LOCK_DEADLOCK)
+```
+
+Noemt een feed een verwijderd bericht later weer, dan komt het terug met de datum uit de feed en beoordeelt het filter het opnieuw.
 
 ### Welke clubs een kop noemt
 

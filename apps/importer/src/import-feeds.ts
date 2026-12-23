@@ -29,6 +29,7 @@ import type { ForumDiscussion } from './read-forum.ts'
 import type { MatchDay } from './relevance.ts'
 
 import { alertRunOf, feedSubject, matchesSubject, squadSubject } from './alert-runs.ts'
+import { cleanUpItems, describeCleanUpItems } from './clean-up-items.ts'
 import { connect } from './connect.ts'
 import { fetchPlaylist } from './fetch-youtube.ts'
 import { createFetcher } from './fetcher.ts'
@@ -412,12 +413,15 @@ export async function runImport(
 
       await removeOldRuns(db, clock())
 
+      // Once a day: the accounts of supporters here, and the irrelevant stories below.
+      const firstOfDay = await isFirstRunOfDay(db, runId, clock())
+
       // Accounts of supporters that were not used for two years, and sign-ups nobody confirmed
       // (#1460). Before the dump of the night, so the address of a sign-up is gone from it. A
       // failure is a warning, not a failed import.
       const supporterLines = await cleanUpSupporters(db, clock(), {
         ...supporterOptions,
-        accounts: await isFirstRunOfDay(db, runId, clock()),
+        accounts: firstOfDay,
       }).then(describeCleanUp, (error: unknown) => [
         `Supporter accounts: warning, not cleaned up: ${describeError(error)}`,
       ])
@@ -451,6 +455,11 @@ export async function runImport(
           ? []
           : importWikipedia(db, fetcher, clock, { english: englishOrigin, nl: origin }, { ...alerts, clock, write }),
       ])
+
+      // After the feeds, so what they list now is not old: the stories that are irrelevant and
+      // that no feed listed for two weeks go (#2429). A failure is a warning, not a failed
+      // import.
+      const itemLines = firstOfDay ? describeCleanUpItems(await cleanUpItems(db, clock())) : []
 
       // After the feeds, so what they brought is in it: the mail about doubtful items at 07:00,
       // 15:00 and 23:00 (#2091). A failure is a warning, not a failed import, and its line has
@@ -522,6 +531,7 @@ export async function runImport(
 
       return {
         clubLines: [...supporterLines, ...reminderLines, ...ratingLines, ...clubLines],
+        itemLines,
         mailLines,
         personLines: [
           ...clubSquadLines,
@@ -544,7 +554,7 @@ export async function runImport(
       return 0
     }
 
-    const { clubLines, mailLines, personLines, reports, wikipedia } = run.result
+    const { clubLines, itemLines, mailLines, personLines, reports, wikipedia } = run.result
 
     for (const line of clubLines) {
       write(line)
@@ -561,7 +571,7 @@ export async function runImport(
     for (const line of wikipedia.status === 'fulfilled' ? wikipedia.value : []) {
       write(line)
     }
-    for (const line of [...mailLines, ...personLines]) {
+    for (const line of [...itemLines, ...mailLines, ...personLines]) {
       write(line)
     }
     if (reports.status === 'rejected') {
@@ -965,8 +975,8 @@ async function importYoutube(
 
 /**
  * Whether no other run that took the lock started yet today (UTC): the accounts of supporters
- * are handled once a day (#1460), by the first run of the day. A run that crashed before it got
- * there leaves the account part to the next day.
+ * (#1460) and the irrelevant stories (#2429) are handled once a day, by the first run of the
+ * day. A run that crashed before it got there leaves them to the next day.
  */
 async function isFirstRunOfDay(db: Database, runId: number, now: Date) {
   const startOfDay = new Date(now)
