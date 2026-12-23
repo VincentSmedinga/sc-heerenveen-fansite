@@ -1,9 +1,15 @@
 /* The results of the other matches of a round of the league. */
 
 @layer hf.components {
-  /* The list is as wide as the inside of the card, so its width decides the form of a row. */
+  /*
+   * The list is as wide as the inside of the card, so its width decides the form of a row.
+   * The rows are in the small text, so more results fit on a line, and the query below counts
+   * its em in that size.
+   */
   .hf-round-results-list {
     container: hf-round-results / inline-size;
+    font-size: var(--hf-meta-font-size);
+    line-height: var(--hf-meta-line-height);
   }
 
   /*
@@ -14,7 +20,7 @@
    */
   .hf-round-results-row {
     align-items: baseline;
-    column-gap: calc(var(--hf-space-s) + var(--hf-space-xs));
+    column-gap: var(--hf-space-xs);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     hyphens: manual;
@@ -31,9 +37,9 @@
   }
 
   /*
-   * Narrower than 15em inside, the longest word of a name no longer fits beside the score: two
-   * columns of 5.5em, the score and the two gaps. The row is then one line of running text,
-   * left-aligned, that wraps where it doesn't fit. Only the score keeps together.
+   * Narrower than 15em inside, counted in the small text of the list, the longest word of a name no longer fits beside the score: two
+   * columns of 5.5em, the score and the two gaps. The row is then one line of running
+   * text, left-aligned, that wraps where it doesn't fit. Only the score keeps together.
    */
   @container hf-round-results (inline-size < 15em) {
     .hf-round-results-row {

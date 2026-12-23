@@ -26,7 +26,8 @@ export type RoundResultsProps = Omit<ComponentPropsWithoutRef<'section'>, 'child
 /**
  * The results of the other matches of a round of the league, in a white card: the home club,
  * the score and the away club of each, without the colours of an outcome, because the matches
- * are not ours. A row has the score in the middle, like the head of a match. In a card
+ * are not ours. The rows are in the small text, and have the score in the middle, like the
+ * head of a match. In a card
  * narrower than 15em inside, the row is one line of running text, and only the score keeps
  * together. A screen reader hears the home club, the away club and the score, in words. Leave
  * the card out when there is no match to show.

@@ -71,6 +71,7 @@
     --hf-colour-grey-300: #cdc8bf;
     --hf-colour-grey-400: #a8a298;
     --hf-colour-grey-500: #807b71;
+    --hf-colour-grey-550: #77726a;
     --hf-colour-grey-600: #635e54;
     --hf-colour-grey-700: #4c473e;
     --hf-colour-grey-800: #35312a;
@@ -360,7 +361,7 @@
      * on every surface, and --hf-colour-text-on-part reaches 4.5:1 on each, in light and dark.
      */
     --hf-colour-club-ours: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-400));
-    --hf-colour-club-theirs: light-dark(var(--hf-colour-grey-600), var(--hf-colour-grey-300));
+    --hf-colour-club-theirs: light-dark(var(--hf-colour-grey-550), var(--hf-colour-grey-300));
 
     /*
      * The rows of small bars with a place per match (MatchBars). The baseline under a match
@@ -702,7 +703,7 @@
       --hf-colour-appearance-sent-off: var(--hf-colour-red-600);
       --hf-colour-text-on-part: var(--hf-colour-white);
       --hf-colour-club-ours: var(--hf-colour-blue-700);
-      --hf-colour-club-theirs: var(--hf-colour-grey-600);
+      --hf-colour-club-theirs: var(--hf-colour-grey-550);
       --hf-colour-chart-baseline: var(--hf-colour-blue-100);
       --hf-colour-chart-unknown: var(--hf-colour-grey-600);
       --hf-colour-icon-shirt: var(--hf-colour-blue-100);

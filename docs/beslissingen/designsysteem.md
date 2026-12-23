@@ -6351,6 +6351,7 @@
 - **Waarom:** `Match` heeft altijd sc Heerenveen aan één kant, en `OnThisDay` heeft het warme vlak, het jaar en de kleur van onze uitslag.
   "Tegen" tussen de doelpunten volgt hoe `Match` een uitslag laat voorlezen, en het woord "uitslag" volgt _De rij van de gespeelde score zegt "uitslag" alleen voor een schermlezer_.
 - **Alternatieven:** `Match` uitbreiden met een wedstrijd zonder sc Heerenveen (een component met twee rollen); `OnThisDay` hergebruiken (verkeerd vlak en kleuren).
+- **Later:** zie _De pagina van een wedstrijd heeft meer lucht, een lichter grijs en kleinere uitslagen_ (23 december 2026, #2476): de rijen staan in de kleine tekst.
 
 ## Bij grote tekst breekt tekst af of komt onder elkaar, en verdwijnt niets
 
@@ -8230,6 +8231,7 @@
   De kleur is nooit het enige teken: elk getal staat in zijn deel en een groter getal is niet alleen een langer deel.
 - **Alternatieven:** een eigen balk voor de kaart (twee balken die op elkaar lijken); de donkere kleuren van het ontwerp (#c8c3b6) als aparte waarde (de schaal heeft grey-300, die dichtbij ligt en een token is).
 - **Later:** zie _In geforceerde kleuren onderscheidt `MatchFigures` de clubs met een zware en een dunne rand_ en _`MatchFigures` houdt clubnamen heel en een label bij zijn balk_ (23 december 2026, #2464).
+- **Later:** zie _De pagina van een wedstrijd heeft meer lucht, een lichter grijs en kleinere uitslagen_ (23 december 2026, #2476): `--hf-colour-club-theirs` is in licht de nieuwe tint grey-550 (`#77726a`). Wit haalt er 4,77:1 op, en het deel 3,9:1 of meer tegen elke kaart.
 
 ## Elke uitslag van een wedstrijd noemt de thuisclub eerst
 
@@ -8313,6 +8315,7 @@
   Met het oude naamvak van ongeveer 56 pixels braken namen midden in een woord.
   Het veld houdt zijn verhouding 16 bij 9 (3 bij 2 bij een volle formatie).
 - **Alternatieven:** het veld over de volle breedte met de zijkolom eronder; een vaste hoogte van 400 pixels; rondjes van 48 pixels met een hoger veld; de tegenstander rechts op het halve veld; de rijen verder uit elkaar in plaats van een speler lager (de afstand is dan niet genoeg zonder het veld breder te maken); de namen afbreken.
+- **Later:** zie _De pagina van een wedstrijd heeft meer lucht, een lichter grijs en kleinere uitslagen_ (23 december 2026, #2476): onder de kop van de kaart staat evenveel wit als erboven.
 
 ## Een pagina met iets breeds heeft kolommen van 43,5 en 18,5 rem vanaf 66 rem
 
@@ -8347,6 +8350,7 @@
   Met de uitslag tussen de namen is de kaart op 390 pixels ongeveer 200 pixels hoog in plaats van 263.
   In de smalle kolom van een naam braken hele namen op een telefoon over twee regels.
 - **Alternatieven:** alle feiten in de kop houden; op een telefoon de clubs onder elkaar, zoals eerst; alleen achternamen (`MatchHeader` krijgt de naam als één tekst).
+- **Later:** zie _De pagina van een wedstrijd heeft meer lucht, een lichter grijs en kleinere uitslagen_ (23 december 2026, #2476): de kaart met de kop heeft boven en onder de gemiddelde ruimte (16 pixels), en de balk staat ook de gemiddelde ruimte eronder.
 
 ## Het verloop loopt in twee even hoge kolommen
 
@@ -8490,3 +8494,22 @@
 - **Besluit:** `--hf-colour-appearance-sent-off` blijft rood-600 in licht en rood-400 in donker, met een eigen waarde in plaats van `--hf-colour-card-red` (#2470).
 - **Waarom:** het deel heeft geen rand, en rood-700 haalt op een donker vlak geen 3:1.
 - **Alternatieven:** de balk mee donkerder maken (te weinig contrast in donker).
+
+## De pagina van een wedstrijd heeft meer lucht, een lichter grijs en kleinere uitslagen
+
+- **Datum:** 23 december 2026
+- **Besluit:** de onderdelen van de pagina van een wedstrijd krijgen wat meer ruimte (#2476).
+  - **`MatchPitch`:** in een `Card` staat er tussen de kop en het veld evenveel wit als boven de kop: 24 pixels, en 16 op een scherm smaller dan 40 rem.
+    Breken de clubs onder de kop af, dan geldt dat wit onder de clubs.
+  - **Uitleg onder het veld:** 16 pixels tussen het veld en de uitleg in plaats van 8, en 8 pixels tussen de regels in plaats van 4.
+    Het rondje van het voorbeeld telt zijn ring mee boven en onder.
+  - **`MatchHeader`:** een kaart met de kop heeft boven en onder 16 pixels in plaats van 12.
+    Onder de regel met de dag en de competitie staan 8 pixels in plaats van 4.
+    De balk Wedstrijdverloop staat de gemiddelde ruimte van de stroom eronder, in plaats van de kleine.
+  - **`RoundResults`:** de rijen staan in de kleine tekst, met 4 pixels naast de stand in plaats van 12.
+    De grens van 15em voor lopende tekst telt nu in die kleine tekst.
+  - **Grijs:** `--hf-colour-club-theirs` is in licht de nieuwe tint grey-550 (`#77726a`).
+- **Waarom:** de pagina oogt rustiger.
+  In ronde 17 breekt op 390 pixels geen rij meer af (was 1 van 8), en op 1280 pixels 2 (was 4).
+  Met 8 pixels naast de stand waren dat er 3.
+- **Alternatieven:** grey-500 (wit haalt daar 4,21:1); 8 pixels naast de stand; alleen de ruimte naast de stand smaller maken; 24 pixels boven en onder de kop op een breed scherm (twee keer zo veel als nu).
