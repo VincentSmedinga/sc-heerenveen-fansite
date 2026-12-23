@@ -305,4 +305,10 @@ describe('match-pitch.css on paper', () => {
     // Their attack is players too, so this also takes back its margin of paper.
     expect(screen).toMatch(/\.hf-match-pitch-team > \.hf-pitch-player \{[^{}]*margin-block-end: 0;/u)
   })
+
+  it('centres the shirt numbers of a listed team in a column of 2 rem, as on the bench', () => {
+    expect(pitch).toMatch(
+      /\.hf-match-pitch-roster-line > \.hf-player-name-number \{\s*inline-size: 2rem;\s*text-align: center;/u,
+    )
+  })
 })

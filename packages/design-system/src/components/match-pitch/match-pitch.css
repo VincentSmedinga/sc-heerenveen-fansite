@@ -533,6 +533,12 @@
     display: flex;
   }
 
+  /* Centred, on one line with the numbers of the bench and the discs of the substitutes. */
+  .hf-match-pitch-roster-line > .hf-player-name-number {
+    inline-size: 2rem;
+    text-align: center;
+  }
+
   /* The marks go on behind the name, and under it where they don't fit. */
   .hf-match-pitch-roster-text {
     flex: 1 1 auto;
