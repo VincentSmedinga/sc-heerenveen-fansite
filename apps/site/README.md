@@ -1963,6 +1963,13 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
   Een nieuwe naam gaat alleen naar de persoon, en elk seizoen en elke opstelling toont hem.
   De geboortedatum is een jaar of een datum, met de bron `manual`, die de importer niet vervangt; leeg haalt hem weg, zodat de importer hem weer invult.
   Opslaan vraagt geen reden (die mag leeg), en schrijft `person.edit` met wat er veranderde, zonder de geboortedatum zelf.
+- Onder het hele formulier staat de kaart Schrijfwijzen (`SpellingsCard.tsx` en `src/beheer/person-spellings.ts`, #2398), ook bij een persoon zonder seizoen bij ons.
+  Een schrijfwijze is een volledige naam: minstens twee woorden, behalve als de naam van het profiel zelf één woord is.
+  Gelijk zijn telt zonder hoofdletters, accenten en leestekens.
+  Een lege, te korte of dubbele schrijfwijze, of de naam van het profiel zelf, wordt geweigerd met een fout bij het veld.
+  Gaat een ander profiel ook zo, door naam of schrijfwijze, dan staat er een waarschuwing met een link.
+  Toevoegen en verwijderen schrijven `person.edit`; verwijderen maakt geen koppeling los.
+  Zoeken naar een profiel in het beheer en op het koppelscherm vindt ook een schrijfwijze, en noemt die.
 - Het deel Rugnummers (`ShirtNumbersCard.tsx` en `src/beheer/shirt-numbers.ts`, #2401) heeft een veld per seizoen van de persoon, het nieuwste bovenaan, ook voor een seizoen uit de selectie.
   Een persoon die in geen seizoen staat, heeft het deel en de kaart niet.
   Alleen een veld dat de redactie veranderde wordt bewaard, met `shirt_number` in `editors_fields`, zodat de import het laat staan, en met een eigen regel `player.edit` in het logboek.

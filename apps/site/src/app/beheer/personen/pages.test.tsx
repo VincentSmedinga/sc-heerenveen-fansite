@@ -1,7 +1,16 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { adminUsers, auditLog, matchAppearances, matches, matchReports, persons, players } from '@fansite/db/schema'
+import {
+  adminUsers,
+  auditLog,
+  matchAppearances,
+  matches,
+  matchReports,
+  persons,
+  personSpellings,
+  players,
+} from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -11,7 +20,7 @@ import { createAccount } from '#src/beheer/accounts'
 import { getSeasonSquad } from '#src/season-squad'
 
 import PersonPage, { generateMetadata } from './[id]/[[...deel]]/page'
-import { submitPerson } from './actions'
+import { submitAddSpelling, submitPerson, submitRemoveSpelling } from './actions'
 
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
 
@@ -103,6 +112,7 @@ describe('the page of a person', () => {
       '2 Linie en kant',
       '2 Rugnummers',
       '2 Opslaan',
+      '2 Schrijfwijzen',
     ])
     expect(html).toContain(`In onze selectie: <a href="/beheer/spelers/${playerIds[0]}"`)
     expect(html).toMatch(new RegExp(`href="/beheer/spelers/${playerIds[1]}"[^>]*>2005/06</a>`, 'u'))
@@ -147,6 +157,74 @@ describe('the page of a person', () => {
 
   it('says what the last save did', async () => {
     expect(await page(personId, undefined, { gedaan: 'opgeslagen' })).toContain('Opgeslagen.')
+  })
+})
+
+describe('the card Schrijfwijzen (#2398)', () => {
+  const form = (name: string, value: string) => {
+    const data = new FormData()
+
+    data.set(name, value)
+
+    return data
+  }
+  const spellings = () => database.db.select().from(personSpellings)
+
+  it('adds a spelling, writes it in the log, and ends on the card', async () => {
+    await expect(submitAddSpelling(personId, undefined, {}, form('schrijfwijze', 'Johnny  Verzonnen'))).rejects.toThrow(
+      `redirect to /beheer/personen/${personId}?gedaan=schrijfwijze-toegevoegd#schrijfwijzen-melding`,
+    )
+
+    expect(await spellings()).toMatchObject([{ name: 'Johnny Verzonnen', nameKey: 'johnny verzonnen', personId }])
+    expect((await database.db.select().from(auditLog)).map((row) => row.detail)).toEqual([
+      'Aangepast: Jan Verzonnen. Schrijfwijze toegevoegd: Johnny Verzonnen.',
+    ])
+
+    const html = await page(personId, undefined, { gedaan: 'schrijfwijze-toegevoegd' })
+
+    expect(html).toContain('De schrijfwijze is toegevoegd.')
+    expect(html).toContain('Verwijder Johnny Verzonnen')
+  })
+
+  it.each([
+    ['', 'Vul een schrijfwijze in.'],
+    ['Verzonnen', 'Vul een volledige naam in, van minstens twee woorden.'],
+    ['jan verzonnen', 'Dat is de naam van het profiel zelf. Vul een andere schrijfwijze in.'],
+  ])('refuses “%s” with an error at the field', async (value, error) => {
+    expect(await submitAddSpelling(personId, undefined, {}, form('schrijfwijze', value))).toEqual({ error, value })
+    expect(await spellings()).toEqual([])
+  })
+
+  it('warns, with a link, when another profile goes by the spelling', async () => {
+    const [{ insertId: other }] = await database.db.insert(persons).values({ name: 'Johnny Verzonnen' })
+
+    await expect(submitAddSpelling(personId, undefined, {}, form('schrijfwijze', 'Johnny Verzonnen'))).rejects.toThrow(
+      'redirect',
+    )
+
+    const html = await page(personId)
+
+    expect(html).toContain(`href="/beheer/personen/${other}"`)
+    expect(html).toContain('aan geen van beide')
+  })
+
+  it('takes a spelling away', async () => {
+    await expect(submitAddSpelling(personId, undefined, {}, form('schrijfwijze', 'Johnny Verzonnen'))).rejects.toThrow(
+      'redirect',
+    )
+    await expect(submitRemoveSpelling(personId, undefined, form('sleutel', 'johnny verzonnen'))).rejects.toThrow(
+      'schrijfwijze-verwijderd',
+    )
+
+    expect((await spellings()).every((row) => row.removedAt !== null)).toBe(true)
+    expect(await page(personId)).toContain('Dit profiel heeft nog geen schrijfwijzen.')
+  })
+
+  it('is only for who may edit the profile', async () => {
+    requireRole.mockRejectedValue(new Error('not found'))
+
+    await expect(submitAddSpelling(personId, undefined, {}, form('schrijfwijze', 'A B'))).rejects.toThrow('not found')
+    await expect(submitRemoveSpelling(personId, undefined, form('sleutel', 'a b'))).rejects.toThrow('not found')
   })
 })
 

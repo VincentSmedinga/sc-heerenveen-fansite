@@ -1,6 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { personPages, persons, players } from '@fansite/db/schema'
+import { personPages, persons, personSpellings, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -76,6 +76,25 @@ describe('the step personen', () => {
       'Ger Dijk',
       'Gerrie Dijk',
     ])
+  })
+
+  it('gives a player the person of a spelling on a profile, and nobody when two fit (#2398)', async () => {
+    const [{ insertId }] = await database.db.insert(persons).values({ name: 'Ronald Koeman' })
+    const [{ insertId: other }] = await database.db.insert(persons).values({ name: 'Ronnie Koeman' })
+
+    await database.db.insert(personSpellings).values([
+      { name: 'Ron Koeman', nameKey: 'ron koeman', personId: insertId },
+      { name: 'Ronnie Koeman', nameKey: 'ronnie koeman', personId: insertId },
+    ])
+    await database.db.insert(players).values([row('1999/00', 'Ron Koeman'), row('2000/01', 'Ronnie Koeman')])
+
+    const { asked, lookup } = fake({})
+
+    await importOldSitePersons(database.db, lookup)
+
+    expect(asked).toEqual([])
+    expect((await stored()).map((one) => one.personId)).toEqual([insertId, null])
+    expect(other).not.toBe(insertId)
   })
 
   it('gives a player the person of a row of another season, without asking', async () => {
