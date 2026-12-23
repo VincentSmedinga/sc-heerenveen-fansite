@@ -822,6 +822,7 @@ De pagina van een speler heeft die balk wel (`playerShortcutsOf` in `src/player-
 De kaart Mijlpalen (`PlayerMilestonesCard`, #2475) staat na Per seizoen.
 `src/player-milestones.ts` kiest het debuut, het basisdebuut, het eerste doelpunt (keeper en verdediger: de eerste keer de nul) en de laatste wedstrijd, en alleen wat zeker is.
 De regels staan in `docs/beslissingen/site.md`, en Loopbaan laat die momenten weg.
+In de kaart "Tegen ons" (`PlayerAgainstCard`) staat een balletje voor elk doelpunt.
 
 De pagina Cijfers van Spelers en alles eronder bestaan niet meer, zonder omleiding (#1890): het adres `cijfers` onder `/spelers`, met een seizoen, met `alle` en met `kies`, is "niet gevonden" (de smoke test controleert dat).
 `cijfers` blijft een gereserveerd adres onder `/spelers` (`reservedPlayerSlugs`), net als `doelpunten`, `speeltijd`, `historie`, `kies`, `overzicht` en `zoeken`, zodat het nooit de pagina van een speler wordt.

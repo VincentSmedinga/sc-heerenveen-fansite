@@ -44,6 +44,8 @@ const linesOf = (html: string, without: RegExp) =>
       .replace(without, '')
       .replace(/<[^>]*>/g, '')
       .replaceAll(' ', ' ')
+      // The space after a ball is left when the test takes the icons out.
+      .replace(/ {2,}/g, ' ')
       .trim(),
   )
 /** What is on the screen, and what a screen reader hears. */
@@ -144,11 +146,12 @@ describe('the card Tegen ons', () => {
     // Away, so the home club is the one he played for, and it comes first.
     expect(seen(html)).toEqual(['5 mrt 2003 · 90 minuten · 5’ 1–0 · 59’ 2–1'])
     expect(heard(html)).toEqual([
-      '5 mrt 2003, 90 minuten gespeeld, Minuut 5, stand 1 tegen 0, achter, Minuut 59, stand 2 tegen 1, achter',
+      '5 mrt 2003, 90 minuten gespeeld, Doelpunt, Minuut 5, stand 1 tegen 0, achter, Doelpunt, Minuut 59, stand 2 tegen 1, achter',
     ])
     expect(html).toContain('<time dateTime="2003-03-05">')
     // With a minute or a score for every goal, the line has no number of goals.
     expect(seen(html)[0]).not.toContain('doelpunt')
+    expect(heard(html)[0]?.match(/doelpunt/gi)).toHaveLength(2)
     // Each part is a box of its own in the line, so the line only breaks between two parts.
     expect(
       html.match(/<span style="align-items:last baseline;display:inline-flex;max-inline-size:100%">/g),
@@ -196,6 +199,45 @@ describe('the card Tegen ons', () => {
     expect(seen(render({ matches: [match(1, { goals: [{ penalty: true }] })] }))).toEqual([
       '3 nov 2007 · 90 minuten · 1 doelpunt · str.',
     ])
+  })
+
+  it('has the ball before each goal and before the number of goals, on one line with it (#2490)', () => {
+    const nothing = { penalty: false }
+    const balled = (goals: AgainstMatch['goals']) => {
+      const html = renderToStaticMarkup(
+        <PlayerAgainstCard matches={[match(1, { goals })]} matchHref={() => undefined} name="Test" seasons={[]} />,
+      )
+
+      // What follows each ball inside the span that doesn't break, without the hidden words.
+      return [...html.matchAll(/<span style="white-space:nowrap"><svg\b(.*?)<\/svg> (.*?)<\/span><\/span>/g)].map(
+        ([, svg = '', after = '']) => {
+          expect(svg).toContain('aria-hidden="true"')
+          expect(svg).not.toContain('aria-label')
+
+          // The last hidden words lose their closing tag to the end of the match above.
+          return (
+            after
+              .replace(/<span class="hf-visually-hidden">.*?(<\/span>|$)/g, '')
+              .replace(/<[^>]*>/g, '')
+              // The dot before a next part of the line.
+              .replace(/\s·$/u, '')
+          )
+        },
+      )
+    }
+
+    expect(balled([goal, { minute: 59, penalty: true }])).toEqual(['5’ 1–0', '59’ str.'])
+    expect(balled([{ penalty: false, score: { away: 0, home: 1 } }])).toEqual(['1–0'])
+    expect(balled([nothing, nothing])).toEqual(['2 doelpunten'])
+    expect(balled([nothing])).toEqual(['1 doelpunt'])
+    // "str." alone has no ball of its own: the number of goals before it has one.
+    expect(balled([{ penalty: true }])).toEqual(['1 doelpunt'])
+  })
+
+  it('says "doelpunt" once for each goal when the number of goals has said it (#2490)', () => {
+    const html = render({ matches: [match(1, { goals: [{ minute: 30, penalty: false }, { penalty: false }] })] })
+
+    expect(heard(html)).toEqual(['3 nov 2007, 90 minuten gespeeld, 2 doelpunten, Minuut 30'])
   })
 
   it('leaves the minutes out without them, and says one minute in the singular', () => {

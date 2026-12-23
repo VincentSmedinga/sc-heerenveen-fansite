@@ -53,7 +53,7 @@ const ShootOut = ({ first, second }: { first: number; second: number }) => (
 )
 
 /**
- * The matches that were played on the date of today in earlier years, in a warm card: the
+ * The matches that were played on the date of today in earlier years, in a soft card: the
  * year, the clubs and the result of each, in the colour of its outcome, and a link to more.
  * The colour is not the only sign: the clubs and the score say the same, with the score of a
  * shoot-out where one decided, and the intro counts the outcomes. Leave the card out on a day
@@ -65,7 +65,7 @@ export const OnThisDay = ({ children, className, intro, level = 2, matches, titl
   return (
     <section
       aria-labelledby={headingId}
-      className={classNames('hf-card hf-card-warm hf-on-this-day', className)}
+      className={classNames('hf-card hf-card-soft hf-on-this-day', className)}
       {...props}
     >
       <Heading id={headingId} level={level}>

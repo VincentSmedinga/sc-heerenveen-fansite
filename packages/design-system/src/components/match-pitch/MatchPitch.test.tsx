@@ -387,7 +387,7 @@ describe('MatchPitch', () => {
     )
   })
 
-  it('keeps the link to the page of a player in the list, and none on the pitch', () => {
+  it('links a player with a page on the pitch and in the list', () => {
     const linked = (name: string, formation: null | string): MatchPitchTeam => {
       const base = team(name, formation)
 
@@ -398,7 +398,7 @@ describe('MatchPitch', () => {
     }
     const { container } = renderPitch(linked('sc Heerenveen', '4-3-3'), linked('Testdorp FC', null))
 
-    expect(container.querySelector('.hf-match-pitch-field a')).toBeNull()
+    expect(container.querySelectorAll('.hf-match-pitch-field a')).toHaveLength(11)
     expect(container.querySelectorAll('.hf-match-pitch-roster-list a')).toHaveLength(11)
   })
 
