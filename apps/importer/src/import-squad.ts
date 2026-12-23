@@ -466,6 +466,9 @@ async function storePlayers(
   now: Date,
   personBook: { resolve: (title: string) => Promise<null | number> },
 ) {
+  // Who is out of the squad of a season that is over stays out: the editors may have taken him
+  // out, such as a player who was on loan the whole season (issue 2412).
+  const over = season < seasonOf(now)
   const rows = await readNamedPlayers(db, eq(players.season, season))
   const byPage = new Map<string, NamedPlayer>()
   const byName = rowsByName(rows, nameKey)
@@ -531,8 +534,10 @@ async function storePlayers(
       await mergeEditorsPersonInto(db, before.personId, wantedPerson)
     }
 
+    const stays = over && !before.inSquad
+
     if (
-      before.inSquad &&
+      (before.inSquad || stays) &&
       before.source !== 'doelpunten' &&
       before.sourceName === wanted.sourceName &&
       before.position === wanted.position &&
@@ -548,8 +553,7 @@ async function storePlayers(
         .update(players)
         .set({
           country: player.country,
-          inSquad: true,
-          leftSquadAt: null,
+          ...(stays ? {} : { inSquad: true, leftSquadAt: null }),
           personId: wantedPerson,
           position: wanted.position,
           shirtNumber: wanted.shirtNumber,

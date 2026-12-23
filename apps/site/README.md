@@ -774,6 +774,12 @@ Elke lijst staat op achternaam zonder voorvoegsel en dan op voornaam (`compareBy
 De kaart is er alleen als het opgeslagen niveau van het seizoen en van het seizoen ervoor `bijna` of `compleet` is.
 Nieuw of weg is wie op de kaart Selectie van het ene seizoen staat en in geen enkele rij van het andere: een speler volgen we op zijn persoon, en op zijn naam als een van de twee rijen geen persoon heeft.
 `in_squad` en `left_squad_at` tellen niet, en de kaart toont geen datum, bestemming of reden.
+
+Voor bezoekers bestaat een seizoen niet voor een speler die er niet aan heeft meegedaan (#2412): hij is uit de selectie en staat in dat seizoen in geen opstelling, heeft geen doelpunt en geen wedstrijden of doelpunten in de cijfers van de selectietabel.
+Elke publieke vraag naar `players` gebruikt daarvoor `tookPart`, en een link naar een speler neemt `publicSlug` (`@fansite/db/took-part`).
+Zo'n speler staat niet bij dat seizoen op Spelers, op zijn eigen pagina, in de overzichten, in het zoeken of in een telling van seizoenen.
+Heeft hij geen ander seizoen, dan heeft hij geen pagina en staat hij niet in de sitemap.
+Het beheer toont hem wel, en de redactie kan hem terugzetten.
 Is een van de twee seizoenen `bijna`, dan zegt de laatste regel dat een naam er ten onrechte kan staan.
 Zolang de kaart er staat, noemt de bronvermelding ook de pagina's van de selectie van het seizoen ervoor, en Wikidata als die daaruit komt.
 Kan dat seizoen niet worden gelezen, dan valt alleen deze kaart weg en logt de site de fout.

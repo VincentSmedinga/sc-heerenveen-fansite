@@ -1315,6 +1315,52 @@ export async function removePlayer(
 }
 
 /**
+ * Puts a player who is out of the squad of his season back in it (issue 2412). The log has no
+ * action of its own for it, which would ask for a migration: it is a change of a player.
+ */
+export async function restorePlayer(
+  db: Database,
+  userId: number,
+  id: number,
+  now = new Date(),
+): Promise<'done' | 'missing' | 'unchanged'> {
+  const outcome = await db.transaction(async (transaction) => {
+    const [player] = await readForUpdate(transaction, id)
+
+    if (player === undefined) {
+      return 'missing' as const
+    }
+    if (player.inSquad) {
+      return 'unchanged' as const
+    }
+
+    await transaction.update(players).set({ inSquad: true, leftSquadAt: null }).where(eq(players.id, id))
+    await recordAction(
+      transaction,
+      {
+        action: 'player.edit',
+        detail: `Weer in de selectie gezet: ${player.name}, ${player.season}`,
+        itemId: id,
+        userId,
+      },
+      now,
+    )
+
+    return 'done' as const
+  })
+
+  if (outcome === 'done') {
+    const [player] = await db.select({ season: players.season }).from(players).where(eq(players.id, id))
+
+    if (player !== undefined) {
+      await refreshCompleteness(db, player.season, now)
+    }
+  }
+
+  return outcome
+}
+
+/**
  * The surname the search page looks for (`van Aken`): the prefix and the family name, or for a
  * person without a name in parts the name without its first word, as the importer works it
  * out.

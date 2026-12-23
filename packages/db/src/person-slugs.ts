@@ -1,9 +1,11 @@
-import { and, asc, desc, eq, inArray, isNotNull, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, exists, inArray, isNotNull, not, or, sql } from 'drizzle-orm'
+import { QueryBuilder } from 'drizzle-orm/mysql-core'
 
 import type { Database } from './client.ts'
 
 import { type Person, persons, personSlugLength, personSlugs, players } from './schema.ts'
 import { foldLetters } from './slug-letters.ts'
+import { neverTookPart, tookPart } from './took-part.ts'
 
 /** A person with a page, as `findPlayerBySlug` finds him. */
 export type PlayerBySlug = { person: Person; slug: string }
@@ -12,7 +14,8 @@ export type PlayerBySlug = { person: Person; slug: string }
 type SlugDatabase = Pick<Database, 'insert' | 'select' | 'update'>
 
 /**
- * Finds the person of a slug, of now or old, who has a page: a person with a row in `players`.
+ * Finds the person of a slug, of now or old, who has a page: a person who took part in a season
+ * (`players`).
  * `slug` is his slug of now, so the page can lead an old address there.
  */
 export async function findPlayerBySlug(db: Pick<Database, 'select'>, slug: string): Promise<PlayerBySlug | undefined> {
@@ -154,9 +157,17 @@ export async function updatePlayerAddresses(db: SlugDatabase): Promise<number> {
   return changed
 }
 
-/** Whether the person has a row in `players`: only those have a page. */
+/**
+ * Whether the person has a row in `players` of a season in which he took part: only those have
+ * a page (issue 2412).
+ */
 function hasPlayer() {
-  return sql`exists (select 1 from ${players} where ${players.personId} = ${persons.id})`
+  return exists(
+    new QueryBuilder()
+      .select({ one: sql`1` })
+      .from(players)
+      .where(and(eq(players.personId, persons.id), tookPart())),
+  )
 }
 
 /** The most players `searchPlayers` gives back. */
@@ -213,7 +224,7 @@ export async function searchPlayers(
       total: sql<number>`count(*) over ()`.as('total'),
     })
     .from(persons)
-    .where(and(isNotNull(persons.slug), ...conditions))
+    .where(and(isNotNull(persons.slug), not(neverTookPart()), ...conditions))
     .orderBy(
       asc(sql`coalesce(nullif(${persons.familyName}, ''), nullif(${persons.givenName}, ''), ${persons.name})`),
       asc(persons.givenName),
@@ -227,9 +238,12 @@ export async function searchPlayers(
           .select({ personId: players.personId, season: players.season })
           .from(players)
           .where(
-            inArray(
-              players.personId,
-              found.map((row) => row.id),
+            and(
+              inArray(
+                players.personId,
+                found.map((row) => row.id),
+              ),
+              tookPart(),
             ),
           )
 

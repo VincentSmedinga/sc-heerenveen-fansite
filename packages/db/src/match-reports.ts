@@ -42,6 +42,7 @@ import {
 } from './schema.ts'
 import { utcToAmsterdam } from './season.ts'
 import { shownAppearanceName, shownGoalName, shownPlayerName, shownSearchTerm } from './shown-name.ts'
+import { publicSlug, tookPart } from './took-part.ts'
 
 // What the pages read of the match reports (see `match_reports` in schema.ts). Writing a report
 // is the work of the admin, and the rules that say whether a report is right are in
@@ -793,7 +794,7 @@ export async function readSeasonLineUps(db: ReportDatabase, season: string): Pro
       rowId: players.id,
       savedBy: matchReports.savedBy,
       searchTerm: shownSearchTerm(),
-      slug: persons.slug,
+      slug: publicSlug(),
       source: matchReports.source,
     })
     .from(matches)
@@ -809,7 +810,7 @@ export async function readSeasonLineUps(db: ReportDatabase, season: string): Pro
     .leftJoin(players, eq(players.id, matchAppearances.playerId))
     .leftJoin(persons, eq(persons.id, players.personId))
     .leftJoin(relative, and(eq(relative.familyName, persons.familyName), ne(persons.familyName, '')))
-    .leftJoin(relativeRow, eq(relativeRow.personId, relative.id))
+    .leftJoin(relativeRow, and(eq(relativeRow.personId, relative.id), tookPart(relativeRow)))
     .where(and(eq(matches.season, season), eq(matches.status, 'played')))
     .orderBy(
       asc(matches.matchDate),
@@ -1015,7 +1016,7 @@ async function readReportedPlayerNames(db: ReportDatabase, reports: Iterable<Sto
       id: players.id,
       personId: players.personId,
       searchTerm: shownSearchTerm(),
-      slug: persons.slug,
+      slug: publicSlug(),
     })
     .from(players)
     .leftJoin(persons, eq(persons.id, players.personId))
@@ -1097,7 +1098,7 @@ async function readFamilies(db: ReportDatabase, familyNames: string[]) {
         season: players.season,
       })
       .from(persons)
-      .innerJoin(players, eq(players.personId, persons.id))
+      .innerJoin(players, and(eq(players.personId, persons.id), tookPart()))
       .where(inArray(persons.familyName, [...new Set(familyNames)]))
 
     for (const row of rows) {

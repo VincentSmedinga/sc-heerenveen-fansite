@@ -2715,6 +2715,7 @@
     **Later:** sinds 7 november 2026 is de regel een `PlayerName` met `shirtNumber` in een `ShortFact`; `ShortPlayer` bestaat niet meer (zie _Het rugnummer en een regel achter de naam zijn opties van PlayerName, en ShortPlayer vervalt_ in `designsysteem.md`).
   - **De volgorde:** op rugnummer, spelers zonder rugnummer achteraan, dan op de zoekterm (de achternaam, dus `van Aken` staat onder de V) en de naam.
     De volgorde komt uit de query `listSeasonPlayers` in `packages/db`; die geeft, anders dan `listSquad`, ook spelers die de selectie verlieten.
+    **Later:** zie _Een speler die niet heeft meegedaan, staat voor bezoekers niet bij dat seizoen_ (23 december 2026): wie de selectie verliet zonder mee te doen, geeft de query niet meer.
   - **De zin:** uit `squad_completeness` (de teksten van #747) onder de kop, zonder percentage.
     Bij `onbekend` en bij een seizoen zonder rij staat alleen de kop en de zin, ook als er spelers zijn opgeslagen.
     Een seizoen met alleen `statistieken` zegt dat wie op de bank bleef waarschijnlijk ontbreekt.
@@ -13331,3 +13332,16 @@
 - **Waarom:** dichtgeklapt onder alle kaarten was de actie moeilijk te vinden.
   Via de links kom je vanaf een profiel, en dus vanuit de lijst met ontbrekende rugnummers, bij de actie.
 - **Alternatieven:** dichtgeklapt in dezelfde kolom, zoals andere acties die iets weghalen; onder de kaarten laten staan; de speler in een seizoen alleen via Beheer > Spelers.
+
+## Een speler die niet heeft meegedaan, staat voor bezoekers niet bij dat seizoen
+
+- **Datum:** 23 december 2026
+- **Besluit:** voor bezoekers bestaat een seizoen niet voor een speler die uit de selectie is en er in geen opstelling staat, geen doelpunt heeft en geen wedstrijden of doelpunten in de cijfers van de selectietabel (#2412).
+  Heeft hij geen ander seizoen, dan heeft hij geen pagina, staat hij niet in de sitemap en vindt het zoeken hem niet.
+  - **Eén regel:** `tookPart` in `@fansite/db/took-part`, als voorwaarde in de query, en `publicSlug` voor een link.
+    Elke publieke vraag naar `players` gebruikt ze.
+  - **Geen nieuwe kolom:** wat bezoekers zien, volgt uit de gegevens.
+  - **De persoon houdt zijn slug**, zodat het adres na terugzetten hetzelfde is.
+  - **Terugzetten** staat in het logboek als een wijziging van een speler (`player.edit`), want een eigen actie vraagt een migratie.
+- **Waarom:** iemand die het hele seizoen was verhuurd, hoort niet bij de spelers van dat seizoen.
+- **Alternatieven:** hem laten staan; hem tonen als verhuurd; een eigen merk op het formulier.
