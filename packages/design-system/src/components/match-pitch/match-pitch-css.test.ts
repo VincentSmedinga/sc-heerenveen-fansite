@@ -306,9 +306,9 @@ describe('match-pitch.css on paper', () => {
     expect(screen).toMatch(/\.hf-match-pitch-team > \.hf-pitch-player \{[^{}]*margin-block-end: 0;/u)
   })
 
-  it('centres the shirt numbers of a listed team in a column of 2 rem, as on the bench', () => {
+  it('right-aligns the shirt numbers of a listed team in a column of 2 rem, as wide as on the bench', () => {
     expect(pitch).toMatch(
-      /\.hf-match-pitch-roster-line > \.hf-player-name-number \{\s*inline-size: 2rem;\s*text-align: center;/u,
+      /\.hf-match-pitch-roster-line > \.hf-player-name-number \{\s*inline-size: 2rem;\s*text-align: end;/u,
     )
   })
 })

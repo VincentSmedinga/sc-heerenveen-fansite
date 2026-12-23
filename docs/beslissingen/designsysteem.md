@@ -8436,6 +8436,9 @@
   Het veld zelf blijft "eruit 62’" schrijven.
 - **Waarom:** zo houden de doelpunten en kaarten de regel van de naam, zoals bij de wissels.
 - **Alternatieven:** achter de naam bij de andere tekens (de regel loopt dan eerder door); het woord "eruit" erbij, zoals op het veld (de pijl zegt het al).
+- **Later:** sinds 23 december 2026 staan de rode pijl en de minuut op de regel van de naam, achter de doelpunten en de kaarten, met een punt ervoor (ISSUE).
+  Ze breken alleen samen af als ze niet passen; "aanvoerder" houdt een eigen regel onder de naam.
+  Op een telefoon las de pijl op een eigen regel niet als iets van die speler.
 
 ## Wie op de bank bleef, staat zonder eigen kopje in de lijst van de wissels
 
@@ -8452,3 +8455,5 @@
   Alleen in deze kaart; elders blijft het nummer bij de naam van een speler links staan, en een lijst zonder nummers houdt geen kolom.
 - **Waarom:** zo staan de nummers van de lijst, de bank en de rondjes op één lijn.
 - **Alternatieven:** rechts uitgelijnd (dan staan ze uit de lijn met de nummers in de rondjes).
+- **Later:** sinds 23 december 2026 zijn de rugnummers in de lijst onder het veld rechts uitgelijnd, in dezelfde kolom van 2rem (ISSUE).
+  Bij die lijst staan geen rondjes; op de bank blijven de nummers gecentreerd, onder de rondjes.
