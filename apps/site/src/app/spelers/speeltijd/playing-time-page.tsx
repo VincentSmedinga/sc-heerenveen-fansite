@@ -63,7 +63,7 @@ export function noReportLinks(season: string, query: string, latest: string | un
  * per positie for a season with at least five line-ups and, for a season with ratings and for
  * the running one, Cijfers van de fans, which count all matches and say so. The side column has
  * Minuten, Doelmannen, Kaarten, Negentig minuten, Starters and Finishers. Assists, Betrokken
- * bij doelpunten, Invallers die scoorden and Minuten per doelpunt are on Doelpunten (#2311). A
+ * bij doelpunten, Invallers die scoorden and the minutes per goal are on Doelpunten (#2311). A
  * season that has some reports shows what they count, and every card says of how many matches
  * it misses the report. A season without a report has a sentence and two ways on in place of
  * the figures and the cards. A season without a played match has the sentence of the theme

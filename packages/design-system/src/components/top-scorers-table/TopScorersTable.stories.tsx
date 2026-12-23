@@ -13,10 +13,6 @@ const meta = preview.meta({
   argTypes: {
     caption: { description: 'De tekst van het bijschrift, dat alleen een schermlezer krijgt.' },
     figure: { description: 'De kolom die de lijst telt, uit `tableColumns`: doelpunten, assists of minuten.' },
-    plain: {
-      description:
-        'Laat de balk en de vette kolom weg bij één cijferkolom, voor een lijst waarin een lager cijfer beter is, zoals de minuten per doelpunt. De plaats en het cijfer zeggen dan alles.',
-    },
     rows: {
       description:
         'De plaatsen van boven naar beneden, met de doelpunten en een of meer spelers. Een rij met één speler die `matches` heeft, opent met een pijl aan het einde.',
@@ -29,8 +25,9 @@ const meta = preview.meta({
       description:
         'Een tweede kolom met cijfers na de eerste, uit `tableColumns`, zoals rood naast geel. Elke rij geeft dan haar `second`. De volgorde telt beide samen, dus de tabel heeft geen balk en geen vette kolom.',
     },
-    showGoalsPerMatch: {
-      description: 'Voegt de kolom doelpunten per wedstrijd toe. Elke speler krijgt dan een eigen rij.',
+    showMinutesPerGoal: {
+      description:
+        'Voegt de kolom minuten per doelpunt toe, met de `minutesPerGoal` van elke speler, en maakt beide kolommen te sorteren. De plaats is dan het nummer van de rij, en een speler zonder cijfer staat onderaan.',
     },
     showYears: {
       description: 'Voegt de kolom Jaren toe, met de jaren bij de club. Elke speler krijgt dan een eigen rij.',
@@ -49,7 +46,7 @@ const meta = preview.meta({
           'Spelers met evenveel doelpunten hebben dezelfde plaats; een korte lijst voegt ze samen in één rij, een lange lijst houdt een rij per speler. Met `figure` telt de lijst iets anders, zoals de assists of de minuten.',
           'Met `secondFigure` krijgt de tabel een tweede kolom met cijfers, zoals de gele en de rode kaarten. De plaats volgt dan beide samen, dus er is geen balk en geen vette kolom.',
           'Met `thirdFigure` komt er een derde kolom bij, zoals het totaal van doelpunten en assists. De plaats volgt dat totaal, dus die kolom is vet.',
-          'Met `plain` heeft een lijst met één kolom geen balk en geen vette kolom, zoals de minuten per doelpunt, waar een lager cijfer beter is: een balk zou met het slechtere cijfer langer worden.',
+          'Met `showMinutesPerGoal` staat naast de doelpunten het cijfer minuten per doelpunt, en zijn beide kolommen te sorteren: op doelpunten met het meeste eerst, zo begint de tabel, en op minuten met het minste eerst. Een speler zonder cijfer staat altijd onderaan. De plaats is dan het nummer van de rij. Zonder script zijn de koppen gewone tekst en staat de tabel op doelpunten.',
           'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde. Onder de rij staan dan de wedstrijden waarin hij scoorde, als lijst met lijnen: eerst de korte wedstrijdregel, dan de dag met per doelpunt de minuut en de stand erna. Wat we niet weten, laat de regel weg. Een strafschop heeft "str.", met een legenda. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
           'Gaat een lijst over meer seizoenen, dan zegt de dag niet om welk toernooi het ging. Een wedstrijd kan daarom haar `competition` krijgen: die staat achter de dag. Met `matchesCaption` krijgt de lijst onder de rij een eigen naam voor een schermlezer, zoals voor de zeges die een speler besliste.',
           'De balk is versiering die een schermlezer overslaat, en op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
@@ -146,13 +143,13 @@ const sharedRows: TopScorersTableRow[] = [
   },
 ]
 
-// The same players with their goals per match, one row each: the places stay shared.
-const perMatchRows: TopScorersTableRow[] = [
-  { goals: 8, players: [{ givenName: 'Wouter', goalsPerMatch: '0,32', id: 1, surname: 'Proefman' }], position: 1 },
-  { goals: 4, players: [{ givenName: 'Gerrit', goalsPerMatch: '0,17', id: 2, surname: 'Nepper' }], position: 2 },
-  { goals: 4, players: [{ givenName: 'Joris', goalsPerMatch: '0,50', id: 3, surname: 'Testvoort' }], position: 2 },
-  { goals: 2, players: [{ givenName: 'Rick', goalsPerMatch: '0,09', id: 4, surname: 'Demo' }], position: 4 },
-  { goals: 1, players: [{ givenName: 'Pieter', goalsPerMatch: '1,00', id: 5, surname: 'Voorbeeld' }], position: 5 },
+// The same players with their minutes per goal; one has none.
+const perGoalRows: TopScorersTableRow[] = [
+  { goals: 8, players: [{ givenName: 'Wouter', id: 1, minutesPerGoal: 180, surname: 'Proefman' }], position: 1 },
+  { goals: 4, players: [{ givenName: 'Gerrit', id: 2, minutesPerGoal: 1563, surname: 'Nepper' }], position: 2 },
+  { goals: 4, players: [{ givenName: 'Joris', id: 3, minutesPerGoal: 87, surname: 'Testvoort' }], position: 3 },
+  { goals: 2, players: [{ givenName: 'Rick', id: 4, surname: 'Demo' }], position: 4 },
+  { goals: 1, players: [{ givenName: 'Pieter', id: 5, minutesPerGoal: 245, surname: 'Voorbeeld' }], position: 5 },
 ]
 
 // The same players with the years they were with the club, one row each.
@@ -208,7 +205,7 @@ const render =
   (
     maxInlineSize: string,
     tableRows: TopScorersTableRow[],
-    showGoalsPerMatch = false,
+    showMinutesPerGoal = false,
     figure: TableColumn = tableColumns.goals,
   ) =>
   () => (
@@ -217,13 +214,13 @@ const render =
         <Heading id="doelpuntenmakers-kop" level={2}>
           Doelpuntenmakers
         </Heading>
-        <TopScorersTable caption={caption} figure={figure} rows={tableRows} showGoalsPerMatch={showGoalsPerMatch} />
+        <TopScorersTable caption={caption} figure={figure} rows={tableRows} showMinutesPerGoal={showMinutesPerGoal} />
       </Card>
     </div>
   )
 
 export const Default = meta.story({
-  args: { caption, rows, showGoalsPerMatch: false },
+  args: { caption, rows, showMinutesPerGoal: false },
   name: 'Doelpuntenmakers met balken',
   render: (args) => (
     <div style={{ maxInlineSize: '32rem' }}>
@@ -319,52 +316,6 @@ export const InvolvementDark = meta.story({
   render: involvement,
 })
 
-const minutesPerGoalRows: TopScorersTableRow[] = [
-  { goals: 87, players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }], position: 1, text: '87' },
-  {
-    goals: 180,
-    players: [
-      { givenName: 'Jan', id: 2, surname: 'Voorbeeld' },
-      { id: 3, surname: 'Testvoort' },
-    ],
-    position: 2,
-    text: '180',
-  },
-  { goals: 1563, players: [{ givenName: 'Pieter', id: 4, surname: 'Teststra' }], position: 4, text: '1.563' },
-]
-
-const minutesPerGoal = () => (
-  <div style={{ maxInlineSize: '32rem' }}>
-    <Card aria-labelledby="minuten-per-doelpunt-kop">
-      <Heading id="minuten-per-doelpunt-kop" level={2}>
-        Minuten per doelpunt
-      </Heading>
-      <TopScorersTable
-        caption="De top 5 van de spelers met de beste verhouding minuten per doelpunt bij sc Heerenveen in het seizoen 2026/27"
-        figure={tableColumns.minutesPerGoal}
-        plain
-        rows={minutesPerGoalRows}
-      />
-    </Card>
-  </div>
-)
-
-export const MinutesPerGoal = meta.story({
-  name: 'Eén kolom zonder balk en zonder vet: minuten per doelpunt',
-  play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole('columnheader', { name: 'minuten per doelpunt' })).toBeVisible()
-    await expect(canvasElement.querySelector('.hf-bar')).toBeNull()
-    await expect(canvasElement.querySelector('td.hf-key')).toBeNull()
-  },
-  render: minutesPerGoal,
-})
-
-export const MinutesPerGoalDark = meta.story({
-  globals: { theme: 'dark' },
-  name: 'Eén kolom zonder balk, donker',
-  render: minutesPerGoal,
-})
-
 export const Long = meta.story({
   name: 'Lange lijst, twintig spelers',
   render: render('32rem', longRows),
@@ -380,9 +331,31 @@ export const Shared = meta.story({
   render: render('32rem', sharedRows),
 })
 
-export const PerMatch = meta.story({
-  name: 'Met de kolom doelpunten per wedstrijd, een rij per speler',
-  render: render('32rem', perMatchRows, true),
+export const MinutesPerGoal = meta.story({
+  name: 'Met minuten per doelpunt, te sorteren op beide kolommen',
+  play: async ({ canvas }) => {
+    const names = () => canvas.getAllByRole('rowheader').map((header) => header.textContent)
+    const minutes = canvas.getByRole('button', { name: 'minuten per doelpunt' })
+
+    await userEvent.click(minutes)
+
+    await expect(canvas.getByRole('status')).toHaveTextContent('Gesorteerd op Minuten per doelpunt, van laag naar hoog')
+    await expect(names()).toEqual([
+      'Joris Testvoort',
+      'Wouter Proefman',
+      'Pieter Voorbeeld',
+      'Gerrit Nepper',
+      'Rick Demo',
+    ])
+    await expect(minutes).toHaveFocus()
+  },
+  render: render('32rem', perGoalRows, true),
+})
+
+export const MinutesPerGoalDark = meta.story({
+  globals: { theme: 'dark' },
+  name: 'Met minuten per doelpunt, donker',
+  render: render('32rem', perGoalRows, true),
 })
 
 export const Years = meta.story({
@@ -594,9 +567,9 @@ const matchColumnRows: TopScorersTableRow[] = [
     players: [
       {
         givenName: 'Wouter',
-        goalsPerMatch: '0,50',
         id: 1,
         matches: scorerMatches,
+        minutesPerGoal: 180,
         surname: 'Proefman',
         years: '2024–nu',
       },
@@ -608,22 +581,22 @@ const matchColumnRows: TopScorersTableRow[] = [
     players: [
       {
         givenName: 'Gerrit',
-        goalsPerMatch: '0,25',
         id: 2,
         matches: scorerMatches,
+        minutesPerGoal: 245,
         surname: 'Nepper',
         years: '2012–2014',
       },
-      { givenName: 'Rick', goalsPerMatch: '0,20', id: 3, matches: scorerMatches, surname: 'Demo', years: '2025–nu' },
+      { givenName: 'Rick', id: 3, matches: scorerMatches, minutesPerGoal: 87, surname: 'Demo', years: '2025–nu' },
     ],
     position: 2,
   },
 ]
 
 export const WithMatchesAndColumns = meta.story({
-  name: 'Met een geopende rij, de kolom Jaren en de doelpunten per wedstrijd',
+  name: 'Met een geopende rij, de kolom Jaren en minuten per doelpunt',
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getAllByRole('button')).toHaveLength(3)
+    await expect(canvas.getAllByRole('button', { name: /^Wedstrijden van/u })).toHaveLength(3)
 
     await userEvent.click(canvas.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' }))
 
@@ -639,7 +612,7 @@ export const WithMatchesAndColumns = meta.story({
         <Heading id="doelpuntenmakers-kop" level={2}>
           Topscorers
         </Heading>
-        <TopScorersTable caption={caption} rows={matchColumnRows} showGoalsPerMatch showYears />
+        <TopScorersTable caption={caption} rows={matchColumnRows} showMinutesPerGoal showYears />
       </Card>
     </div>
   ),

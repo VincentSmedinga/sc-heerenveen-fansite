@@ -89,7 +89,6 @@ export const tableColumns = {
   goalInvolvement: { icon: 'goalInvolvement', name: 'doelpunten en assists' },
   goals: { icon: 'goal', name: 'doelpunten' },
   goalsFor: { icon: 'goalsFor', name: 'doelpunten' },
-  goalsPerMatch: { icon: 'goalsPerMatch', name: 'doelpunten per wedstrijd' },
   hattricks: { icon: 'hattricks', name: 'hattricks' },
   home: { icon: 'home', name: 'thuis' },
   lost: { icon: 'lost', name: 'verlies' },

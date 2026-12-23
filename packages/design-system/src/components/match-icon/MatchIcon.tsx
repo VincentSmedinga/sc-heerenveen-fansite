@@ -29,7 +29,6 @@ export const matchIconNames = [
   'goalDifference',
   'goalInvolvement',
   'goalsFor',
-  'goalsPerMatch',
   'hattricks',
   'home',
   'lost',
@@ -238,11 +237,6 @@ const drawings: Record<MatchIconName, () => ReactNode> = {
     <Badged colour="win" sign="plus">
       <Football />
     </Badged>
-  ),
-  goalsPerMatch: () => (
-    <PerMatchOver>
-      <Football />
-    </PerMatchOver>
   ),
   hattricks: () => (
     <>

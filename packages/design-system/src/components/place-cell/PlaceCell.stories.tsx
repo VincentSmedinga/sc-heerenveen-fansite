@@ -47,7 +47,6 @@ const ranking = (offset = 0) => (
       { goals: 2, players: [players[4]], position: 5 + offset },
       { goals: 1, players: [players[5]], position: 6 + offset },
     ]}
-    showGoalsPerMatch={false}
   />
 )
 
