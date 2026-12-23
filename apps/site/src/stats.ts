@@ -21,6 +21,9 @@ export const limits = { atOnce: 10, perAddress: 60, together: 600 }
 /** How long a call to GoatCounter may take. */
 export const goatCounterTimeout = 3000
 
+/** The most characters of the name of a browser that GoatCounter takes. */
+const userAgentLimit = 512
+
 const minute = 60_000
 
 const viewSchema = z.strictObject({
@@ -216,11 +219,12 @@ export function createStatsHandler() {
       ip,
       path: view.path,
       ref: view.referrer,
-      size: [view.width],
+      // GoatCounter takes the width as a string, and refuses an array or a number.
+      size: String(view.width),
       // The title of a search page holds what was typed, so it goes no further. The script
       // leaves it out already.
       title: view.path.endsWith('/zoeken') ? '' : view.title,
-      user_agent: userAgent,
+      user_agent: userAgent.slice(0, userAgentLimit),
     })
 
     return answer()

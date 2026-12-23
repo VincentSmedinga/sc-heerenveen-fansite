@@ -1,11 +1,13 @@
 import { createServer, type IncomingHttpHeaders, type Server } from 'node:http'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { goatCounterRefuses } from './goatcounter-refusal'
 import { bodyLimit, createStatsHandler, goatCounterTimeout, limits, visitorAddress } from './stats'
 
 type Call = { body: { hits: Record<string, unknown>[] }; headers: IncomingHttpHeaders; url: string }
 
-// A fake GoatCounter. `status` is what it answers; with `answers` off it never does.
+// A fake GoatCounter. It answers 400 to a view that the real one refuses, and `status` to any
+// other; with `answers` off it never answers.
 let server: Server
 let calls: Call[] = []
 let status = 202
@@ -19,10 +21,11 @@ beforeEach(async () => {
     let body = ''
     request.on('data', (chunk) => (body += chunk))
     request.on('end', () => {
-      calls.push({ body: JSON.parse(body), headers: request.headers, url: request.url ?? '' })
+      const view = JSON.parse(body)
+      calls.push({ body: view, headers: request.headers, url: request.url ?? '' })
 
       if (answers) {
-        response.writeHead(status).end('{}')
+        response.writeHead(goatCounterRefuses(view) ? 400 : status).end('{}')
       }
     })
   })
@@ -90,12 +93,21 @@ describe('POST /stats', () => {
           ip: '8.8.4.4',
           path: '/wedstrijden',
           ref: 'https://example.org/een',
-          size: [390],
+          size: '390',
           title: 'Wedstrijden',
           user_agent: 'Testbrowser/1.0',
         },
       ],
     })
+    expect(goatCounterRefuses(calls[0]?.body)).toBe(false)
+  })
+
+  it('cuts off a browser name that is longer than GoatCounter takes', async () => {
+    await createStatsHandler()(request(view, { 'user-agent': 'a'.repeat(600) }))
+    await arrived(1)
+
+    expect(calls[0]?.body.hits[0]?.['user_agent']).toBe('a'.repeat(512))
+    expect(goatCounterRefuses(calls[0]?.body)).toBe(false)
   })
 
   it('passes on no title of a search page, which holds what was typed', async () => {
@@ -261,6 +273,25 @@ describe('POST /stats', () => {
     await arrived(limits.atOnce)
     await settle()
     expect(calls).toHaveLength(limits.atOnce)
+  })
+})
+
+describe('the fake GoatCounter', () => {
+  const hit = { ip: '8.8.4.4', path: '/', ref: '', size: '390', title: '', user_agent: 'Testbrowser/1.0' }
+
+  it('takes a view as GoatCounter does', () => {
+    expect(goatCounterRefuses({ hits: [hit] })).toBe(false)
+  })
+
+  it.each([
+    ['a width in a list', { size: [390] }],
+    ['a width as a number', { size: 390 }],
+    ['a long browser name', { user_agent: 'a'.repeat(513) }],
+    ['no browser name', { user_agent: '' }],
+    ['no address', { ip: '' }],
+    ['an unknown field', { account: 'x' }],
+  ])('refuses %s', (_, changed) => {
+    expect(goatCounterRefuses({ hits: [{ ...hit, ...changed }] })).toBe(true)
   })
 })
 
