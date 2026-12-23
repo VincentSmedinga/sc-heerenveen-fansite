@@ -323,7 +323,7 @@ describe('DataTable with groups', () => {
     fireEvent.click(button('Doelpunten'))
 
     expect(legend.querySelector('.hf-data-table-legend-group')?.textContent?.trim()).toBe(
-      'doelpunten assists minuten per doelpunt.',
+      'doelpunten assists minuten per doelpunt',
     )
     expect(document.querySelector('table')?.getAttribute('aria-describedby')).toBe(legend.id)
   })

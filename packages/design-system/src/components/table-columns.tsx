@@ -142,14 +142,24 @@ export const tableLegend = (
     <span className={classNames('hf-table-legend', className)}>
       {columns.map((column, index) => {
         const { more, name } = column
+        // An icon or a drawn mark stays with the first word. A sign of letters is text, which
+        // may be long ("Resultaat: gewonnen–gelijk–verloren") and then breaks like any text.
+        const sign = 'icon' in column ? <MatchIcon name={column.icon} /> : column.abbreviation
+        const isText = typeof sign === 'string'
         const first = name.split(' ', 1)[0] ?? name
 
         return (
           <span className={classNames('hf-table-legend-item', moreColumnClass(more))} key={name}>
-            <span className="hf-table-legend-head">
-              {'icon' in column ? <MatchIcon name={column.icon} /> : column.abbreviation} {first}
-            </span>
-            {name.slice(first.length)}
+            {isText ? (
+              `${sign} ${name}`
+            ) : (
+              <>
+                <span className="hf-table-legend-head">
+                  {sign} {first}
+                </span>
+                {name.slice(first.length)}
+              </>
+            )}
             {'note' in column && column.note !== undefined ? ` (${column.note})` : ''}
             {fullStop && index === columns.length - 1 ? '.' : null}
           </span>

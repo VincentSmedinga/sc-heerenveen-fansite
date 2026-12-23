@@ -35,6 +35,14 @@ describe('tableLegend', () => {
     expect(container.querySelector('.hf-table-legend')?.textContent).not.toContain('.')
   })
 
+  it('lets a sign of letters break as text, so a long one never makes the page wider', () => {
+    const { container } = render(
+      <p>{tableLegend([{ abbreviation: 'Resultaat:', name: 'gewonnen–gelijk–verloren' }])}</p>,
+    )
+
+    expect(container.querySelector('.hf-table-legend-head')).toBeNull()
+  })
+
   it('takes letters and other signs as items of the same legend as the icons', () => {
     const { container } = render(
       <p>{tableLegend([{ abbreviation: 'W', name: 'wedstrijden' }, tableColumns.points])}</p>,
@@ -42,7 +50,6 @@ describe('tableLegend', () => {
     const items = [...container.querySelectorAll('.hf-table-legend-item')]
 
     expect(items.map((item) => item.textContent?.trim())).toEqual(['W wedstrijden', 'punten'])
-    expect(items[0]?.querySelector('.hf-table-legend-head')?.textContent).toBe('W wedstrijden')
   })
 
   it('keeps one full stop for the card "Hoe hij speelde", until that card goes (#2474)', () => {
