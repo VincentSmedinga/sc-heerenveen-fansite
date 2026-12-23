@@ -220,6 +220,22 @@ describe('the actions for a scorer without a line-up (#2392)', () => {
   }
   const scorer = async () => (await database.db.select().from(matchGoals))[0]?.personId
 
+  it('keeps the name of the scorer as a spelling with the choice (#2399)', async () => {
+    await logIn('editor')
+    const goalId = await addScorer()
+    const data = form(String(personId))
+
+    data.append('bewaar', String(personId))
+
+    expect(await to(submitScorerChoice(matchId, goalId, {}, data))).toBe(
+      `${path()}?gedaan=bewaard-doelpunt-schrijfwijze#resultaat`,
+    )
+    expect(await scorer()).toBe(personId)
+    expect((await database.db.select().from(personSpellings)).map((row) => [row.personId, row.name])).toEqual([
+      [personId, 'De Vries'],
+    ])
+  })
+
   it('keeps the choice without a report, shows the match under Tegen ons, and takes it away', async () => {
     await logIn('editor')
     const goalId = await addScorer()
