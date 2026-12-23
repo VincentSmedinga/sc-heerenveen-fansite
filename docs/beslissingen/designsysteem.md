@@ -8408,7 +8408,8 @@
 
 - **Datum:** 23 december 2026
 - **Besluit:** in de lijst onder het veld (`MatchPitch`) en bij de wissels (`MatchSubstitutes`) staan achter de naam eerst elk doelpunt en dan elke kaart, op volgorde van de klok (#2465).
-  Een teken is een punt, het pictogram en de minuut; een benutte strafschop heeft "str." erachter.
+  Een teken is een punt, het pictogram en de minuut; een benutte strafschop heeft "str." erachter en een rode kaart "rood".
+  Een gele en een rode kaart hebben dezelfde vorm, en zonder "rood" is kleur het enige verschil (WCAG 1.4.1).
   De wissels tonen daarmee ook hun kaarten en strafschoppen.
   Beide lijsten tekenen de tekens met `PlayerMarks`.
   In de lijst is alleen de naam de link.

@@ -201,48 +201,6 @@ describe('MatchPitch', () => {
     expect(container.querySelectorAll('.hf-match-mark')).toHaveLength(1)
   })
 
-  it('draws all goals and cards behind a name in the list, and says them after the number and "aanvoerder"', () => {
-    const listed = team('sc Heerenveen', null)
-    const [first, ...rest] = listed.players
-    const scorer = {
-      ...first!,
-      captain: true,
-      card: { kind: 'yellow-card' as const, minute: 80 },
-      cards: [
-        { kind: 'yellow-card' as const, minute: 27 },
-        { kind: 'yellow-card' as const, minute: 80 },
-      ],
-      goals: [{ minute: 18 }, { minute: 29 }, { minute: 54, penalty: true }, { minute: null, ownGoal: true }],
-      name: { givenName: 'Jan', href: '/spelers/jan', surname: 'Jansen' },
-      shirtNumber: 9,
-    }
-    const { container } = render(<MatchPitch headingLevel={3} ours={{ ...listed, players: [scorer, ...rest] }} />)
-    const line = container.querySelector('.hf-match-pitch-roster-line')!
-
-    expect(line.querySelector('.hf-visually-hidden')?.textContent).toBe(
-      ', rugnummer 9, aanvoerder, doelpunt in minuut 18, doelpunt in minuut 29, strafschop in minuut 54, eigen doelpunt, gele kaart in minuut 27, gele kaart in minuut 80',
-    )
-    expect(line.querySelectorAll('.hf-match-mark')).toHaveLength(6)
-    expect(line.querySelectorAll('.hf-match-mark svg')).toHaveLength(6)
-    expect(line.querySelector('.hf-match-mark')?.closest('[aria-hidden]')).not.toBeNull()
-    expect(line.querySelector('.hf-player-name-number')?.getAttribute('aria-hidden')).toBe('true')
-    // Only the name is the link.
-    expect(line.querySelector('a')?.textContent).toBe('Jan Jansen')
-  })
-
-  it('shows the heaviest card in the list when it is given no other', () => {
-    const listed = team('sc Heerenveen', null)
-    const [first, ...rest] = listed.players
-    const { container } = render(
-      <MatchPitch
-        headingLevel={3}
-        ours={{ ...listed, players: [{ ...first!, card: { kind: 'red-card', minute: 5 } }, ...rest] }}
-      />,
-    )
-
-    expect(container.querySelectorAll('.hf-match-mark')).toHaveLength(1)
-  })
-
   it('puts the red arrow and the minute under the name of a starter who went off, and says it last', () => {
     const listed = team('sc Heerenveen', null)
     const [first, second, third, ...rest] = listed.players

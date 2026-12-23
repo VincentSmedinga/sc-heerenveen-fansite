@@ -23,8 +23,8 @@
   }
 
   /*
-   * The bench is a part of its own, and so is the sentence about a bench we do not know: the
-   * space above them is that between the parts of the card (match-pitch.css).
+   * The sentence about a bench we do not know stands further from what is above it: the space
+   * between the parts of the card (match-pitch.css).
    */
   .hf-match-substitutes > .hf-match-substitutes-list + .hf-match-substitutes-none,
   .hf-match-substitutes > .hf-match-substitutes-none + .hf-match-substitutes-none {

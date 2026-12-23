@@ -219,7 +219,7 @@ describe('MatchSubstitutes', () => {
       '· 75’ str.',
       '· str.',
       '· 70’',
-      '·',
+      '· rood',
     ])
     expect(marks.every((mark) => mark.querySelectorAll('svg').length === 1)).toBe(true)
   })
