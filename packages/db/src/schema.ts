@@ -28,7 +28,8 @@ export const sourceKinds = ['news', 'podcast', 'forum', 'club', 'video'] as cons
 /**
  * What the importer thinks of an item: `relevant` is about sc Heerenveen and is shown,
  * `doubtful` waits for a person to look at it, `irrelevant` is not about the club. The site
- * shows only `relevant`; the other two are kept, because nothing is thrown away.
+ * shows only `relevant`. The other two are kept too, but the importer removes a story that is
+ * wholly `irrelevant` two weeks after its feed dropped it.
  */
 export const itemRelevances = ['relevant', 'doubtful', 'irrelevant'] as const
 

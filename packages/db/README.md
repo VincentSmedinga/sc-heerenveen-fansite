@@ -211,6 +211,7 @@ De site toont per bron en sleutel het nieuwste bericht (de nieuwste `published_a
 - een bericht zonder sleutel is zijn eigen verhaal en gaat door de gewone voorwaarde.
 
 De oudere versies blijven in de tabel.
+Alleen een verhaal dat helemaal `irrelevant` is, ruimt de importer op (zie _Irrelevante verhalen opruimen_ in de [README van de importer](../../apps/importer/README.md)).
 Het beheer toont een verhaal op één regel, met elke kop achter "Alle versies" (zie _Berichten verbergen_ in de [README van de site](../../apps/site/README.md)).
 
 ### Eén artikel van twee kranten

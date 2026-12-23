@@ -540,6 +540,7 @@
   "Niets stil weggooien" betekent dat een mens een fout kan zien en herstellen (#76), en dat we regels kunnen verbeteren aan echte gevallen.
 - **Alternatieven:** ook de intro en de categorie van de feed lezen en weer weggooien (nauwkeuriger, maar dan verwerken we meer van de bron dan we tonen); of een taalmodel laten beoordelen (traag, duur, niet te testen).
   Twijfelgevallen tonen met een label (het lijkt dan onze keuze); of afgewezen berichten niet bewaren (geen spoor).
+- **Later:** sinds 23 december 2026 (#2429) bewaren we een irrelevant verhaal niet voor altijd; zie _Een irrelevant verhaal gaat 14 dagen nadat de feed het noemde weg_.
 
 ## De regels van het filter: hele woorden, zonder hoofdletters en accenten
 
@@ -6255,3 +6256,15 @@
 - **Waarom:** bij eerdere samenvoegingen maakte de volgende import de verdwenen naam opnieuw aan, en een cijfer of een keuze ging met de rij verloren.
   Het cijfer met de meeste stemmen zegt het meest, en een fan houdt zo zijn keuze zonder dubbele punten.
 - **Alternatieven:** de twee cijfers middelen (fans die op beide stemden tellen dan dubbel); altijd de rij die blijft; de keuze met een dubbele speler verwijderen, of hem twee keer laten tellen; bij het samenvoegen een van de twee seizoencijfers verwijderen (de volgende import zet het terug).
+
+## Een irrelevant verhaal gaat 14 dagen nadat de feed het noemde weg
+
+- **Datum:** 23 december 2026
+- **Besluit:** de eerste import van de dag verwijdert elk verhaal waarvan alle berichten `irrelevant` zijn en meer dan 14 dagen geleden voor het laatst in de feed stonden (#2429).
+  Alleen hele verhalen gaan weg, en niets waar een redacteur aan zat of dat in een mail stond.
+  Een bron verliest alleen iets als hij aanstaat, geen van zijn feeds nu faalt en elke feed in de laatste 14 dagen nog iets noemde.
+  Een feed die niet verandert, stempelt zijn berichten niet opnieuw, en een bericht in twee feeds staat onder maar een ervan.
+- **Waarom:** de tabel groeide met ongeveer 7.000 berichten per week, waarvan 96% irrelevant, en de queries van de koppen werden daar trager van.
+  Een irrelevante versie van een relevant verhaal is nodig om de versies bij elkaar te houden.
+  Wat de import verwijdert, komt niet terug, dus bij twijfel blijft een verhaal staan.
+- **Alternatieven:** 30 of 60 dagen (een grotere tabel); niets verwijderen; losse irrelevante berichten verwijderen (dat breekt de versies van een verhaal).
