@@ -332,7 +332,8 @@
    * one column, with the links under the text. From 40rem, as in the card, the links are in a second column on the
    * right, level with the top of the text.
    *
-   * From 40rem the lines of text never break inside themselves: a sentence stays on one line. The links are the part that gives
+   * From 40rem the lines of text never break inside themselves: a sentence stays on one line.
+   * The links are the part that gives
    * way. They are loose links, so they
    * may wrap between links. The column of the links takes what is left (1fr) and the column
    * of the text is as wide as its content (auto), so beside the text the links wrap to a
@@ -377,8 +378,8 @@
    * It sits on the right, a column of its own, and the grid puts it level with the two lines of
    * text on a narrow screen, above the links, and in the top right corner on a wide one, beside
    * the links. The links are found by their class (.hf-navigation), and not as the last child.
-   * A footer without the link has no column for it. Beside the link the text has less room, so on a narrow screen
-   * it breaks where it must.
+   * A footer without the link has no column for it. Beside the link the text has less room,
+   * so on a narrow screen    * it breaks where it must.
    */
   .hf-page-footer {
     --hf-stripe-height: 3.5;

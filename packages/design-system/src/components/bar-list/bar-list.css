@@ -68,8 +68,8 @@
   }
 
   /*
-   * With a total after the number (16 / 38), the number and the total each have the width of the
-   * longest one and stand against its end, so both line up from row to row.
+   * With a total after the number (16 / 38), the number and the total each have the width of
+   * the longest one and stand against its end, so both line up from row to row.
    */
   .hf-bar-list-totals .hf-bar-list-row {
     grid-template-columns: 4.5em minmax(0, 1fr) auto;
