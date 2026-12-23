@@ -4367,6 +4367,7 @@
   Elke speler zonder persoon bij het aanpassen een persoon geven (dezelfde oude speler zou in elk seizoen een eigen persoon krijgen).
 - **Later:** zie _De naam van een speler hoort bij de persoon, de tekst op een regel is de naam van de bron_ in `hosting-en-data.md` (26 november 2026): een andere naam gaat alleen naar de persoon, en een speler zonder persoon die een andere naam krijgt, krijgt een persoon.
   Het formulier weigert bij het aanpassen geen naam meer.
+- **Later:** zie _Uit de selectie halen staat in een kaart naast het formulier van een speler_ (23 december 2026): de knop staat open in de kaart "Selectie", zonder uitklapblok.
 
 ## De weg naar een nieuwe speler begint bij de plek waar hij ontbreekt
 
@@ -13329,3 +13330,13 @@
   De import haalt ook spelers uit de selectie die halverwege het seizoen vertrekken.
   Die hebben gespeeld, en hun nummer is te vinden.
 - **Alternatieven:** iedereen die uit de selectie is weglaten.
+
+## Uit de selectie halen staat in een kaart naast het formulier van een speler
+
+- **Datum:** 23 december 2026
+- **Besluit:** de pagina van een speler in een seizoen in Beheer heeft een kolom naast het formulier, met de kaart "Selectie" boven "Dezelfde persoon als" (#2413).
+  De knop "Uit de selectie halen" staat open in de kaart, met de uitleg erboven.
+  In het deel Rugnummers van een profiel heeft elk seizoen een link naar de speler in dat seizoen.
+- **Waarom:** dichtgeklapt onder alle kaarten was de actie moeilijk te vinden.
+  Via de links kom je vanaf een profiel, en dus vanuit de lijst met ontbrekende rugnummers, bij de actie.
+- **Alternatieven:** dichtgeklapt in dezelfde kolom, zoals andere acties die iets weghalen; onder de kaarten laten staan; de speler in een seizoen alleen via Beheer > Spelers.

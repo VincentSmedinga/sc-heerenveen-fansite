@@ -1971,6 +1971,7 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
   Toevoegen en verwijderen schrijven `person.edit`; verwijderen maakt geen koppeling los.
   Zoeken naar een profiel in het beheer en op het koppelscherm vindt ook een schrijfwijze, en noemt die.
 - Het deel Rugnummers (`ShirtNumbersCard.tsx` en `src/beheer/shirt-numbers.ts`, #2401) heeft een veld per seizoen van de persoon, het nieuwste bovenaan, ook voor een seizoen uit de selectie.
+  Elk seizoen heeft een link naar de speler in dat seizoen (#2413).
   Een persoon die in geen seizoen staat, heeft het deel en de kaart niet.
   Alleen een veld dat de redactie veranderde wordt bewaard, met `shirt_number` in `editors_fields`, zodat de import het laat staan, en met een eigen regel `player.edit` in het logboek.
   Is het nummer sinds het openen veranderd, dan weigert de server het en bewaart de volgende keer opslaan de invoer.
@@ -2006,8 +2007,11 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
   Een speler zonder persoon heeft de twee velden niet.
   "Positie" onder "In dit seizoen" is voor een seizoen dat afwijkt: bij "Onbekend" toont de site de linie van de persoon.
   De wijziging staat in het logboek, in de regel van de speler.
-- Het uitklapblok "Uit de selectie halen" zet `in_squad` uit, met het moment; de rij blijft staan.
-  Een speler met een doelpunt, een optreden in een verslag of cijfers in de tabel hoort bij het seizoen: hij heeft het blok niet, en de pagina zegt waarom.
+- Naast het formulier, op een telefoon eronder, staat de kaart "Selectie" (#2413), boven "Dezelfde persoon als".
+  De kaart zegt of de speler in de selectie zit.
+  De knop "Uit de selectie halen" zet `in_squad` uit, met het moment; de rij blijft staan.
+  Kan hij er niet uit, dan staat de reden in de kaart.
+  Een speler met een doelpunt, een optreden in een verslag of cijfers in de tabel hoort bij het seizoen: de kaart heeft voor hem geen knop.
 - Wat de redactie zet, is daarna van de redactie (`players.editors_fields`, #1022): bij toevoegen elk ingevuld veld, bij aanpassen de velden die veranderden.
   De naam hoort daar niet bij: die staat bij de persoon (#1697).
   De import schrijft die velden niet meer, en een andere waarde van de import wacht op `/beheer/spelers/kwaliteit/spelersgegevens/<seizoen>`.
