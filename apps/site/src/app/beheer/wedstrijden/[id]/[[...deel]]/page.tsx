@@ -421,7 +421,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
                     )}
                     {summary.removal && kept !== undefined ? (
                       <Text>
-                        <Strong>De wedstrijd blijft staan tot een redacteur beslist.</Strong> Eraan hangen: {kept}.
+                        <Strong>De wedstrijd blijft staan tot een redacteur beslist.</Strong> Wat eraan hangt: {kept}.
                       </Text>
                     ) : null}
                     <Text appearance="meta">

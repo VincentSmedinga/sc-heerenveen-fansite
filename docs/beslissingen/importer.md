@@ -1395,7 +1395,7 @@
   Een wijziging die daar wacht, neemt de lezing van een week later over als de pagina nog dezelfde waarde toont, zonder `pnpm run import:season`.
 - **Later:** zie _In een seizoen dat voorbij is wint Wikipedia niet vanzelf van de redactie_ (10 november 2026): de zeven dagen gelden alleen nog in het lopende seizoen.
   Een wijziging van een seizoen dat voorbij is wacht tot een mens besluit, ook bij `pnpm run import:season` en bij de lezing van elke week in juli en augustus.
-- **Later:** zie _Een wedstrijd met inbreng van fans gaat alleen na een bevestiging weg, en een andere rondenaam is dezelfde wedstrijd_ (23 december 2026).
+- **Later:** zie _Een wedstrijd met inbreng van fans gaat alleen na een bevestiging weg, en een andere rondenaam is dezelfde wedstrijd_ (23 december 2026): zo'n weghalen telt na zeven dagen niet meer mee voor de grens van zes wedstrijden.
 
 ## De invoer van de redactie staat in de gewone tabellen, met een markering
 
@@ -6228,6 +6228,8 @@
 - **Besluit:** de import haalt een wedstrijd met inbreng van fans nooit zelf weg (#2431).
   Het weghalen wacht op een redacteur, met één mail, en vraagt in het beheer een bevestiging die noemt wat verloren gaat.
   Dat geldt ook voor een wedstrijd met citaten of een verslag, en `import:changes` neemt zo'n weghalen niet over.
+  Zo'n weghalen telt na zeven dagen niet meer mee voor de grens van zes wijzigingen in een lezing, ook in een seizoen dat voorbij is.
+  Het wacht immers altijd op een mens, en zeven zulke wedstrijden zouden anders elke latere lezing tegenhouden.
   Verdwijnt er een wedstrijd en komt er precies één bij op dezelfde dag, tegen dezelfde club en in dezelfde competitie, dan past de import alleen de ronde aan.
 - **Waarom:** wat een fan invulde, komt niet terug.
   Wikipedia hernoemt een ronde vaker dan dat een wedstrijd echt verdwijnt.

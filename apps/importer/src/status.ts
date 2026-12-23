@@ -29,7 +29,7 @@ import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { ImportOptions } from './import-feeds.ts'
 
 import { connect } from './connect.ts'
-import { describeWaitingChange } from './import-changes.ts'
+import { describeWaitingChange, keptRemovals } from './import-changes.ts'
 import { isUnhealthy } from './import-matches.ts'
 import { isGoalOfOurPlayer } from './link-players.ts'
 import { waitingChanges } from './match-changes.ts'
@@ -590,9 +590,11 @@ async function showWaitingChanges(db: Database, now: Date, write: (line: string)
   }
 
   write('')
+  const kept = await keptRemovals(db, waiting)
+
   write(`Changes of matches that wait: ${waiting.length}`)
   for (const change of waiting) {
-    for (const line of describeWaitingChange(change, now)) {
+    for (const line of describeWaitingChange(change, now, kept.has(change.id))) {
       write(`  ${line}`)
     }
   }

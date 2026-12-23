@@ -1941,7 +1941,7 @@ Een wedstrijd met inbreng van fans haalt de import nooit zelf weg, ook niet bij 
 Inbreng van fans is een voorspelling, een keuze in Fjouwer, een cijfer (ook uit het archief van de Fansite), een geteld antwoord van voorspellingen uit dat archief of een verhaal.
 Een verstuurde herinnering telt niet.
 De wijziging wacht tot een mens besluit, en `mailConflicts` mailt de redacteuren er één keer over.
-Na zeven dagen telt ze niet meer mee voor _Veel wijzigingen tegelijk_.
+Na zeven dagen telt ze niet meer mee voor _Veel wijzigingen tegelijk_, ook in een seizoen dat voorbij is.
 Een wedstrijd met citaten, een verslag of inbreng van fans weghalen vraagt een bevestiging in het beheer (`packages/db/src/match-contents.ts`), en `import:changes accept` weigert het.
 Het logboek noemt wat met de wedstrijd wegging.
 

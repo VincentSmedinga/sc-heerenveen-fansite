@@ -2,6 +2,7 @@ import type { Database } from '@fansite/db/client'
 import type { Competition, Match, MatchGoal, MatchImport, WikipediaPageKind } from '@fansite/db/schema'
 
 import { createClubBook, repairClubs } from '@fansite/db/clubs'
+import { conflictStandsMs } from '@fansite/db/match-conflicts'
 import { hasFanInput, readMatchContents } from '@fansite/db/match-contents'
 import { goalFieldsOf, lockedFields, type MatchPart } from '@fansite/db/match-edits'
 import { compareClaim, findMatchByDate } from '@fansite/db/match-lookup'
@@ -1746,9 +1747,9 @@ async function storeMatches(
         } else {
           await noteSeen(db, pending, now)
           counts.held++
-          // A match that stays for its fans, after the seven days, is no sign of an edit of
-          // the page any more, and would hold every later read otherwise.
-          if (!hasStood(pending, now)) {
+          // A match that stays for its fans is no sign of an edit of the page any more after
+          // seven days, also in a season that is over, and would hold every later read.
+          if (!fansStay || now.getTime() < pending.firstSeenAt.getTime() + conflictStandsMs) {
             waiting++
           }
         }

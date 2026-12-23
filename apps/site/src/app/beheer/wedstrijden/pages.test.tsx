@@ -1411,7 +1411,7 @@ describe('the match', () => {
       const html = await form(id)
 
       expect(html).toContain('De wedstrijd blijft staan tot een redacteur beslist.')
-      expect(html).toContain('Eraan hangen: 1 voorspelling.')
+      expect(html).toContain('Wat eraan hangt: 1 voorspelling.')
       expect(html).not.toContain('Zonder besluit neemt de import dit over')
     })
 

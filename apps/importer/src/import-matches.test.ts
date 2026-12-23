@@ -866,6 +866,66 @@ describe('a match the page calls by another round, and one with input of fans (#
     expect(describeWaitingChange(change, inEightDays, true).join(' ')).toContain('decides in the admin')
   })
 
+  it('says in the status that it waits for a person in the admin', async () => {
+    await withoutCupTie()
+
+    const lines: string[] = []
+
+    await showStatus(database.url, { clock: () => inEightDays, write: (line) => void lines.push(line) })
+
+    expect(lines.join('\n')).toContain('decides in the admin')
+  })
+
+  it('does not hold later reads for seven matches that stay, after seven days, also once the season is over', async () => {
+    const { server } = await serve()
+
+    for (const round of ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
+      const id = await addCupTie(`${round} ronde`)
+
+      await database.db.insert(predictions).values({ ...predicted, matchId: id })
+    }
+
+    expect(await importAt(server, first)).toMatchObject({ kind: 'error' })
+    expect(await importAt(server, later)).toMatchObject({ kind: 'error' })
+    expect(await importAt(server, inEightDays)).toMatchObject({ kind: 'imported', matches: { removed: 0 } })
+    expect(
+      await importPastSeason(database.db, fetcherFor([server]), season, {
+        clock: () => new Date('2027-08-10T12:00:00Z'),
+        origin: server.origin,
+      }),
+    ).toMatchObject({ kind: 'imported' })
+  })
+
+  it('takes what was decided along to the new round, but not a removal', async () => {
+    const { match, server } = await readAndRename()
+    const row = {
+      changed: 'result',
+      class: 'suspicious' as const,
+      competition: match.competition,
+      firstSeenAt: first,
+      lastSeenAt: first,
+      matchId: match.id,
+      oldValue: 'iets',
+      reason: 'the result changed',
+      round: 'Elfde ronde',
+      season,
+    }
+
+    await database.db.insert(matchChanges).values([
+      { ...row, newValue: 'afgewezen', resolution: 'person', status: 'rejected' },
+      { ...row, newValue: 'verschil', part: 'result', status: 'pending' },
+      { ...row, changed: 'removed', newValue: null, resolution: 'person', status: 'rejected' },
+    ])
+
+    await importAt(server, later)
+
+    const rounds = (await database.db.select().from(matchChanges).orderBy(asc(matchChanges.id))).map(
+      (change) => change.round,
+    )
+
+    expect(rounds).toEqual(['Speelronde 11', 'Speelronde 11', 'Elfde ronde'])
+  })
+
   it('does not let the command take it away', async () => {
     const { change, id } = await withoutCupTie()
 
