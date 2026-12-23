@@ -890,7 +890,7 @@ function checkShootout(
     if (rounds.some((round, index) => round !== index + 1)) {
       issues.push({
         code: 'shootout-rounds-not-in-order',
-        message: `De rondes van ${sideName(ours)} in de strafschoppenserie beginnen niet bij 1, hebben een gat of een dubbele ronde. Het moeten er ${rounds.length} zijn, genummerd van 1 tot en met ${rounds.length}.`,
+        message: `De rondes van ${sideName(ours)} in de strafschoppenserie beginnen niet bij 1, slaan een ronde over of hebben een ronde dubbel. Het moeten er ${rounds.length} zijn, genummerd van 1 tot en met ${rounds.length}.`,
         place,
         structural: false,
       })
