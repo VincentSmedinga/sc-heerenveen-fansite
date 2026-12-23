@@ -13683,6 +13683,7 @@
   - **Zeker** is een debuut als we van dat seizoen en elk eerder seizoen van elke gespeelde wedstrijd onze elf basisspelers hebben, ook uit verslagen die nog niet klaar zijn; de laatste wedstrijd net zo voor latere seizoenen.
     Het eerste doelpunt vraagt de maker van elk doelpunt tot en met dat seizoen, de eerste nul elk klaar verslag.
     Een seizoen zonder wedstrijden in onze gegevens telt als ontbrekend, behalve het lopende seizoen.
+  - **Speelt nog** is wie in de selectie van dit seizoen staat: wie er tijdens het seizoen uit ging, heeft een laatste wedstrijd.
   - **Niet zeker:** de rij valt weg.
     Ligt het aan opstellingen of verslagen, dan zegt een regel onder de lijst welke rijen en welke seizoenen (tot drie).
     Zonder enige rij is er geen kaart.

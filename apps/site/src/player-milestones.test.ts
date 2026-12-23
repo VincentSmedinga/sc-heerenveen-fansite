@@ -74,7 +74,7 @@ const termsOf = (found: ReturnType<typeof playerMilestonesOf>) => found?.rows.ma
 
 describe('playerMilestonesOf', () => {
   it('names the debut, the first start, the first goal and the last match', () => {
-    const found = playerMilestonesOf(facts(), 'aanvaller', current)
+    const found = playerMilestonesOf(facts(), 'aanvaller', current, false)
 
     expect(found?.rows).toEqual([
       { match: debut, term: 'Debuut' },
@@ -87,30 +87,27 @@ describe('playerMilestonesOf', () => {
   })
 
   it('makes one row of a debut in the line-up', () => {
-    const found = playerMilestonesOf(facts({ everyMatch: [onPitch(debut, true)] }), 'aanvaller', current)
+    const found = playerMilestonesOf(facts({ everyMatch: [onPitch(debut, true)] }), 'aanvaller', current, false)
 
     expect(termsOf(found)).toEqual(['Debuut, meteen in de basis', 'Eerste doelpunt', 'Laatste wedstrijd'])
   })
 
-  it('has no last match for a player of the current season', () => {
-    const found = playerMilestonesOf(
-      facts({ players: [...facts().players, { season: current, shirtNumber: 9 }] }),
-      'aanvaller',
-      current,
-    )
+  it('has no last match for a player in the squad of now, but has one for who left during the season', () => {
+    const withCurrent = facts({ players: [...facts().players, { season: current, shirtNumber: 9 }] })
 
-    expect(termsOf(found)).toEqual(['Debuut', 'Basisdebuut', 'Eerste doelpunt'])
+    expect(termsOf(playerMilestonesOf(withCurrent, 'aanvaller', current, true))).toEqual([
+      'Debuut',
+      'Basisdebuut',
+      'Eerste doelpunt',
+    ])
+    expect(termsOf(playerMilestonesOf(withCurrent, 'aanvaller', current, false))).toContain('Laatste wedstrijd')
   })
 
   it.each([
-    ['Nooit in de basis', []],
-    ['Nog niet in de basis', [{ season: current, shirtNumber: 9 }]],
-  ])('says %s of a player who never started', (text, extra) => {
-    const found = playerMilestonesOf(
-      facts({ everyMatch: [onPitch(debut, false)], players: [...facts().players, ...extra] }),
-      'aanvaller',
-      current,
-    )
+    ['Nooit in de basis', false],
+    ['Nog niet in de basis', true],
+  ])('says %s of a player who never started', (text, playsNow) => {
+    const found = playerMilestonesOf(facts({ everyMatch: [onPitch(debut, false)] }), 'aanvaller', current, playsNow)
 
     expect(found?.rows).toContainEqual({ term: 'Basisdebuut', text })
   })
@@ -120,6 +117,7 @@ describe('playerMilestonesOf', () => {
       facts({ matchCounts: [counts('1998/99', { lineups: 33 }), counts('1999/00')] }),
       'aanvaller',
       current,
+      false,
     )
 
     expect(termsOf(found)).toEqual(['Eerste doelpunt', 'Laatste wedstrijd'])
@@ -135,6 +133,7 @@ describe('playerMilestonesOf', () => {
       }),
       'aanvaller',
       current,
+      false,
     )
 
     expect(termsOf(found)).not.toContain('Laatste wedstrijd')
@@ -150,6 +149,7 @@ describe('playerMilestonesOf', () => {
       }),
       'aanvaller',
       current,
+      false,
     )
 
     expect(found?.note).toContain('van een deel van zijn seizoenen hebben we niet alle opstellingen.')
@@ -157,7 +157,12 @@ describe('playerMilestonesOf', () => {
 
   it('counts a season without any match as missing, but not the season that starts', () => {
     const withSeason = (season: string) =>
-      playerMilestonesOf(facts({ players: [...facts().players, { season, shirtNumber: null }] }), 'aanvaller', current)
+      playerMilestonesOf(
+        facts({ players: [...facts().players, { season, shirtNumber: null }] }),
+        'aanvaller',
+        current,
+        false,
+      )
 
     expect(termsOf(withSeason('1997/98'))).not.toContain('Debuut')
     expect(termsOf(withSeason(current))).toContain('Debuut')
@@ -168,6 +173,7 @@ describe('playerMilestonesOf', () => {
       facts({ matchCounts: [counts('1998/99', { unknownScorers: 1 }), counts('1999/00')] }),
       'aanvaller',
       current,
+      false,
     )
 
     expect(termsOf(found)).toEqual(['Debuut', 'Basisdebuut', 'Laatste wedstrijd'])
@@ -186,6 +192,7 @@ describe('playerMilestonesOf', () => {
       }),
       line,
       current,
+      false,
     )
 
     expect(found?.rows).toContainEqual({ match: goalMatch, term: 'Eerste keer de nul' })
@@ -201,6 +208,7 @@ describe('playerMilestonesOf', () => {
       }),
       'doelman',
       current,
+      false,
     )
 
     expect(termsOf(found)).not.toContain('Eerste keer de nul')
@@ -213,6 +221,7 @@ describe('playerMilestonesOf', () => {
         facts({ goals: [], matchCounts: [counts('1998/99', { lineups: 1 }), counts('1999/00', { lineups: 1 })] }),
         'aanvaller',
         current,
+        false,
       ),
     ).toBeUndefined()
   })

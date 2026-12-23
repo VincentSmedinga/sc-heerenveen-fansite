@@ -31,7 +31,8 @@ const byDay = (first: { match: CareerMatch }, second: { match: CareerMatch }) =>
  * The card Mijlpalen of the page of a player (#2475): his debut, his first start, his first
  * goal (for a goalkeeper or defender: his first clean sheet) and his last match. A row is there
  * only when it is certain, else `undefined` is returned when there is no row at all. `current`
- * is the season that is running: a player with a row in it plays for us now.
+ * is the season that is running, and `playsNow` whether he is in its squad: a player who left
+ * during it has a last match.
  *
  * A debut is certain when we have our line-up of eleven, from a finished report or not, of
  * every match of that season and of each season of his before it. The last match is the same
@@ -42,10 +43,10 @@ export function playerMilestonesOf(
   facts: PlayerSeasonFacts,
   line: PlayerPage['line'],
   current: string,
+  playsNow: boolean,
 ): PlayerMilestones | undefined {
   const seasons = [...new Set(facts.players.map((row) => row.season))].sort()
   const countsOf = (season: string) => facts.matchCounts.find((row) => row.season === season)
-  const playsNow = seasons.includes(current)
   // A season that runs and has no match yet misses nothing.
   const lacksLineups = (season: string) => {
     const counts = countsOf(season)

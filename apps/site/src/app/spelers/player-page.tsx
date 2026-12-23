@@ -130,7 +130,8 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const hasFigures = keyFigures !== undefined && keyFigures.figures.length > 0
   const current = seasonOf(new Date())
   // Mijlpalen counts every competition, like Loopbaan, which leaves out what it says (#2475).
-  const milestones = facts === undefined ? undefined : playerMilestonesOf(facts, page.line, current)
+  const milestones =
+    facts === undefined ? undefined : playerMilestonesOf(facts, page.line, current, page.inSquadNow === true)
   const milestoneAddresses = await readMatchAddresses(
     milestones?.rows.flatMap((row) => ('match' in row ? [row.match.season] : [])) ?? [],
   )
@@ -313,7 +314,8 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
     seasons !== undefined &&
     howHePlayedOf(only === undefined || facts === undefined ? seasons : playerSeasonsOf(facts, only)) !== undefined
   const milestones =
-    facts !== undefined && playerMilestonesOf(facts, loaded.page.line, seasonOf(new Date())) !== undefined
+    facts !== undefined &&
+    playerMilestonesOf(facts, loaded.page.line, seasonOf(new Date()), loaded.page.inSquadNow === true) !== undefined
   const items =
     seasons === undefined
       ? []
