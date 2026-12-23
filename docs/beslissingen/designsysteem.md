@@ -8231,7 +8231,8 @@
   De kleur is nooit het enige teken: elk getal staat in zijn deel en een groter getal is niet alleen een langer deel.
 - **Alternatieven:** een eigen balk voor de kaart (twee balken die op elkaar lijken); de donkere kleuren van het ontwerp (#c8c3b6) als aparte waarde (de schaal heeft grey-300, die dichtbij ligt en een token is).
 - **Later:** zie _In geforceerde kleuren onderscheidt `MatchFigures` de clubs met een zware en een dunne rand_ en _`MatchFigures` houdt clubnamen heel en een label bij zijn balk_ (23 december 2026, #2464).
-- **Later:** zie _De pagina van een wedstrijd heeft meer lucht, een lichter grijs en kleinere uitslagen_ (23 december 2026, #2476): `--hf-colour-club-theirs` is in licht de nieuwe tint grey-550 (`#77726a`). Wit haalt er 4,77:1 op, en het deel 3,9:1 of meer tegen elke kaart.
+- **Later:** zie _De pagina van een wedstrijd heeft meer lucht, een lichter grijs en kleinere uitslagen_ (23 december 2026, #2476): `--hf-colour-club-theirs` is in licht de nieuwe tint grey-550 (`#77726a`).
+  Wit haalt er 4,77:1 op, en het deel 3,9:1 of meer tegen elke kaart.
 
 ## Elke uitslag van een wedstrijd noemt de thuisclub eerst
 

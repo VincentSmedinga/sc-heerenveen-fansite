@@ -37,9 +37,10 @@
   }
 
   /*
-   * Narrower than 15em inside, counted in the small text of the list, the longest word of a name no longer fits beside the score: two
-   * columns of 5.5em, the score and the two gaps. The row is then one line of running
-   * text, left-aligned, that wraps where it doesn't fit. Only the score keeps together.
+   * Narrower than 15em inside, counted in the small text of the list, the longest word of a
+   * name no longer fits beside the score: two columns of 5.5em, the score and the two gaps.
+   * The row is then one line of running text, left-aligned, that wraps where it doesn't fit.
+   * Only the score keeps together.
    */
   @container hf-round-results (inline-size < 15em) {
     .hf-round-results-row {
