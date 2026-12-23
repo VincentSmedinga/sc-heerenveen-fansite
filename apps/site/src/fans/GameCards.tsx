@@ -241,7 +241,10 @@ export function SeasonPointsCard({
 }
 
 /** The legend of the column "Ronde" in the card "Stand". */
-const roundLegend = <>Ronde: de punten van de vorige ronde · {tableLegend([tableColumns.points])}.</>
+const roundLegend = tableLegend([
+  { abbreviation: 'Ronde:', name: 'de punten van de vorige ronde' },
+  tableColumns.points,
+])
 
 /**
  * The card "Stand" in the narrow column of the page of a game: the top five of the season with

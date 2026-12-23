@@ -168,7 +168,7 @@ describe('widenStage', () => {
   })
 
   // jsdom knows no container queries, so a class that the test takes away stands for one.
-  const parts = ['hf-more-column', 'hf-data-table-fold-column', 'hf-table-legend-stop-closed']
+  const parts = ['hf-more-column', 'hf-data-table-fold-column']
   const columns = parts.map((part) => `<p class="${part}">Beker</p>`).join('')
   const narrow = `<style>${parts.map((part) => `.narrow .${part}`).join(', ')} { display: none }</style>`
 

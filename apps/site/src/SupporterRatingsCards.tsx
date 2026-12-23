@@ -1,4 +1,14 @@
-import { Card, CardColumns, CardLink, DataTable, Heading, ShowAll, Text, Winner } from '@fansite/design-system'
+import {
+  Card,
+  CardColumns,
+  CardLink,
+  DataTable,
+  Heading,
+  ShowAll,
+  tableLegend,
+  Text,
+  Winner,
+} from '@fansite/design-system'
 
 import { yearWinnersPath } from './fans-paths'
 import { bestSeasons, type RankedPlayer, ratingsLine, type YearWinner } from './fans/season-ratings'
@@ -53,7 +63,16 @@ export function SeasonRankingCard({
                 { abbreviation: 'W', name: 'Wedstrijden met cijfers' },
                 { abbreviation: 'Gem', key: true, name: 'Gemiddeld cijfer' },
               ]}
-              legend={`W: wedstrijden met ${minimumRatings} cijfers of meer. Gem: gemiddelde van alle cijfers van het seizoen. Een speler staat er vanaf ${minimumMatches} wedstrijden.${seasonOnly ? ' Een streepje: van dat seizoen is alleen het seizoencijfer bekend.' : ''}`}
+              legend={
+                <>
+                  {tableLegend([
+                    { abbreviation: 'W:', name: `wedstrijden met ${minimumRatings} cijfers of meer` },
+                    { abbreviation: 'Gem:', name: 'gemiddelde van alle cijfers van het seizoen' },
+                  ])}
+                  {`Een speler staat er vanaf ${minimumMatches} wedstrijden.`}
+                  {seasonOnly ? ' Een streepje: van dat seizoen is alleen het seizoencijfer bekend.' : ''}
+                </>
+              }
               rows={rows.map((row) => ({
                 cells: [row.matches ?? dash, gradeText(row.average)],
                 header: row.name,

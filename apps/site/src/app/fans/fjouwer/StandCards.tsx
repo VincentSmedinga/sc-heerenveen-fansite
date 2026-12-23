@@ -12,7 +12,10 @@ export const standPath = '/fans/fjouwer/stand'
 
 /** The legend under the table: what the short headers mean, and how a tie is settled. */
 export const standLegend = (
-  <>W wedstrijden · {tableLegend([tableColumns.points])}. Gelijk aantal punten? Dan delen jullie een plaats.</>
+  <>
+    {tableLegend([{ abbreviation: 'W', name: 'wedstrijden' }, tableColumns.points])}
+    Gelijk aantal punten? Dan delen jullie een plaats.
+  </>
 )
 
 /** The caption of the table: how many matches the ranking counts. */

@@ -6,6 +6,7 @@ import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Card } from '../card/Card'
 import { DataTable } from '../data-table/DataTable'
 import { Heading } from '../heading/Heading'
+import { tableLegend } from '../table-columns'
 import { Text } from '../text/Text'
 import { DonutChart, type DonutChartSlice, donutChartTones } from './DonutChart'
 
@@ -416,7 +417,10 @@ export const ScaledBesideTable = meta.story({
             <DataTable
               caption={caption}
               columns={['Maand', 'Aan', 'Af']}
-              legend="Aan: aanmeldingen. Af: afmeldingen."
+              legend={tableLegend([
+                { abbreviation: 'Aan:', name: 'aanmeldingen' },
+                { abbreviation: 'Af:', name: 'afmeldingen' },
+              ])}
               rows={labels.map((label, index) => ({ cells: [positive[index]!, negative[index]!], header: label }))}
               sortable={false}
             />

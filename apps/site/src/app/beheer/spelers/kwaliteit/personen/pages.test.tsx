@@ -10,6 +10,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { submitPerson } from '#src/app/beheer/personen/actions'
 import { createAccount } from '#src/beheer/accounts'
 import { letterFromSlug, letterTablePath, readPersonGaps } from '#src/beheer/person-table'
+import { legendsOf } from '#src/test-legend'
 
 import LetterPage, { metadata as letterMetadata } from './[letter]/page'
 import PersonQualityPage, { metadata } from './page'
@@ -168,7 +169,7 @@ describe('the overview of the persons (#1165)', () => {
     expect(html).not.toContain('aria-current="page"')
     // The way back to the list of lists, which the switch of #1304 left without.
     expect(html).toContain('href="/beheer/spelers"')
-    expect(html).toContain('N Naam, P Wikipedia, B Geboren, L Land, I Linie. ?: ontbreekt. Leeg: compleet.')
+    expect(legendsOf(html)).toEqual(['N Naam, P Wikipedia, B Geboren, L Land, I Linie, ?: ontbreekt, Leeg: compleet'])
     // The order of the source is that of the phone: the lists before the table.
     expect(html.indexOf('Andere lijsten')).toBeLessThan(html.indexOf('Per letter'))
     expect([...html.matchAll(/<h3[^>]*>([^<]+)<\/h3>/gu)].map(([, heading]) => heading)).toEqual([

@@ -146,7 +146,7 @@ describe('StandoutResultsTable', () => {
     const { container } = renderTable()
     const legend = container.querySelector('p.hf-meta.hf-standout-results-legend')!
 
-    expect(legend.textContent?.replaceAll(/\s+/gu, ' ').trim()).toBe('thuis uit ! opvallende uitslag')
+    expect(legend.textContent?.replaceAll(/\s+/gu, ' ').trim()).toBe('thuis uit! opvallende uitslag')
     expect(legend.querySelector('.hf-standout-results-legend-mark')?.getAttribute('aria-hidden')).toBe('true')
   })
 
