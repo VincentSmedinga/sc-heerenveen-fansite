@@ -10919,7 +10919,7 @@
   Bij Leeftijd en Herkomst was één kolom niet genoeg: op 320 pixels was de tabel nog 7 tot 43 pixels te breed.
   Het is hetzelfde middel als bij Per seizoen op de pagina van een speler.
 - **Alternatieven:** kortere koppen, zoals "Bekend" (dat is op 320 pixels niet genoeg); één kolom per tabel, zoals het issue vroeg (de tabel schuift dan nog).
-- **Later:** zie _De tabel van Leeftijd van de selectie heeft geen kolom "Met geboortedatum"_ (23 december 2026): die tabel heeft drie kolommen en geen "Toon meer" meer.
+- **Later:** zie _De tabel van Leeftijd van de selectie heeft geen kolom "Met geboortedatum"_ (23 december 2026): die tabel heeft "Met geboortedatum" niet meer, en alleen "Spelers" gaat op de smalste breedte achter "Toon meer".
 
 ## Elke club in Uitgeschakeld door is een link
 
@@ -13714,7 +13714,8 @@
 ## De tabel van Leeftijd van de selectie heeft geen kolom "Met geboortedatum"
 
 - **Datum:** 23 december 2026
-- **Besluit:** de tabel heeft de kolommen Seizoen, Spelers en Leeftijd, zonder "Toon meer" (#2487).
+- **Besluit:** de tabel heeft de kolommen Seizoen, Spelers en Leeftijd (#2487).
+  Op de smalste breedte staat "Spelers" achter "Toon meer"; breder is er niets verborgen.
 - **Waarom:** de regel onder de kaart zegt al van hoeveel spelers we de geboortedatum niet kennen.
-  Drie kolommen passen ook op 320 pixels.
-- **Alternatieven:** de kolom houden.
+  Met drie kolommen schuift de tabel op 320 pixels nog 23 pixels opzij.
+- **Alternatieven:** de kolom houden; "Toon meer" helemaal weg (de tabel schuift dan opzij).

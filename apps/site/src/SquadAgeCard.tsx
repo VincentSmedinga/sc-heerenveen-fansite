@@ -91,23 +91,27 @@ export function SquadAgeCard({ age }: { age: SquadAge }) {
         </Text>
       )}
       <Disclosure summary="Toon de cijfers per seizoen">
-        <DataTable
-          caption="De gemiddelde leeftijd van de selectie van sc Heerenveen op 1 september per seizoen, met het aantal spelers in de selectie"
-          // The seasons sort from old to new, not on the letters of the row.
-          columns={[{ date: true, name: 'Seizoen' }, 'Spelers', 'Leeftijd']}
-          rows={seasons.toReversed().map(({ average, incomplete: unsure, known, players: squad, season }) => ({
-            cells: [
-              squad,
-              average === undefined
-                ? // Fewer than three birth dates give no age (see `fewestBirthDates`), so a dash.
-                  { sortValue: null, text: known === 0 ? 'Onbekend' : '–' }
-                : { sortValue: average, text: ageText(average) },
-            ],
-            ...(unsure ? { footnote: incompleteFootnote } : {}),
-            header: season,
-            sortHeader: season,
-          }))}
-        />
+        <DataTable.More about="kolommen van Leeftijd van de selectie">
+          <DataTable
+            caption="De gemiddelde leeftijd van de selectie van sc Heerenveen op 1 september per seizoen, met het aantal spelers in de selectie"
+            // The seasons sort from old to new, not on the letters of the row.
+            // On the narrowest screens the players go behind the button, so the table fits
+            // on 320 pixels with the age.
+            columns={[{ date: true, name: 'Seizoen' }, { more: 'narrowest', name: 'Spelers' }, 'Leeftijd']}
+            rows={seasons.toReversed().map(({ average, incomplete: unsure, known, players: squad, season }) => ({
+              cells: [
+                squad,
+                average === undefined
+                  ? // Fewer than three birth dates give no age (see `fewestBirthDates`), so a dash.
+                    { sortValue: null, text: known === 0 ? 'Onbekend' : '–' }
+                  : { sortValue: average, text: ageText(average) },
+              ],
+              ...(unsure ? { footnote: incompleteFootnote } : {}),
+              header: season,
+              sortHeader: season,
+            }))}
+          />
+        </DataTable.More>
       </Disclosure>
       <DataLine missing={[missingData(players - missing, players, 'de volledige geboortedatum', counted.players)]} />
     </Card>
