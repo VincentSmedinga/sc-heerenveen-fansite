@@ -1094,6 +1094,22 @@ describe('BarChart with a min above 0', () => {
     expect(widthsOf(20)).toEqual(['0', '20', '15'])
   })
 
+  it('leaves the numbers at the side their room when it numbers the places itself', () => {
+    const widthsOf = (min?: number) =>
+      [
+        ...render(
+          <BarChart
+            axis={{ labelOf: (slot) => `${1990 + slot}/91` }}
+            bars={Array.from({ length: 12 }, () => null)}
+            max={26}
+            {...(min === undefined ? {} : { min })}
+          />,
+        ).container.querySelectorAll('.hf-bar-chart-number'),
+      ].map((number) => /number-from-(\d+)/.exec(number.className)?.[1] ?? '0')
+
+    expect(widthsOf(20)).not.toEqual(widthsOf())
+  })
+
   it('starts a chart with bars at 0, also when a min gets past the types', () => {
     // @ts-expect-error a chart with bars has no `min`
     const { container } = render(<BarChart bars={[{ tone: 'plain', value: 13 }]} max={26} min={10} />)
