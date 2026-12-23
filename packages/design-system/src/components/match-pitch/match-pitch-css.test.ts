@@ -104,6 +104,18 @@ describe('match-pitch.css', () => {
     expect(screen).toMatch(/\.hf-match-pitch-field \.hf-pitch-player-surname \{\s*padding-inline: 0;/u)
   })
 
+  it('puts the pitch as far under the heading of a card as the heading is under its top', () => {
+    expect(screen).toMatch(
+      /\.hf-card \.hf-match-pitch > \.hf-match-pitch-header:has\(\+ \.hf-match-pitch-field, \+ \.hf-match-pitch-one\) \{\s*margin-block-end: calc\(var\(--hf-card-padding-block\) - var\(--hf-space-s\)\);/u,
+    )
+  })
+
+  it('gives the legend room above it and between its lines, also round the ring of its disc', () => {
+    expect(screen).toMatch(/\.hf-match-pitch-legend \{[^}]*gap: var\(--hf-space-s\) var\(--hf-space-m\);/u)
+    expect(screen).toMatch(/\.hf-match-pitch-legend \{[^}]*margin-block-start: var\(--hf-space-s\);/u)
+    expect(screen).toMatch(/\.hf-match-pitch-legend-disc \{[^}]*margin-block: 4px;/u)
+  })
+
   it('runs a lying pitch in a card to its edges, on the screen only', () => {
     const bleed = screen.match(/@media screen \{[\s\S]*?\.hf-card \.hf-match-pitch \.hf-match-pitch-field \{[^}]*\}/u)
 

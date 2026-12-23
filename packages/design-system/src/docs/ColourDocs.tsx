@@ -275,11 +275,13 @@ const consecutiveRuns = (steps: readonly number[]) =>
 
 /**
  * A compact view of the scales, for the brand page. A partial scale sits under the steps it
- * shares.
+ * shares; a scale with all eleven steps, and grey with one more, fills the line.
  */
 export const PaletteStrip = () => (
   <div className="_hf-docs-stack">
-    {scales.map(({ label, name, steps }) => {
+    {scales.map(({ label, name, steps = scaleSteps }) => {
+      const partial = !scaleSteps.every((step) => steps.includes(step))
+
       const swatches = (run: readonly number[]) =>
         run.map((step) => (
           <span
@@ -294,7 +296,7 @@ export const PaletteStrip = () => (
           <p className="hf-label" style={{ marginBlockEnd: '0.5rem' }}>
             {label}
           </p>
-          {steps ? (
+          {partial ? (
             <div style={{ display: 'grid', gridTemplateColumns: `repeat(${scaleSteps.length}, minmax(0, 1fr))` }}>
               {consecutiveRuns(steps).map((run) => {
                 const [first = 0] = run
@@ -313,7 +315,9 @@ export const PaletteStrip = () => (
               })}
             </div>
           ) : (
-            <div className="_hf-docs-strip">{swatches(scaleSteps)}</div>
+            <div className="_hf-docs-strip" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+              {swatches(steps)}
+            </div>
           )}
         </div>
       )
