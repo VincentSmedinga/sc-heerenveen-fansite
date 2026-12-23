@@ -39,7 +39,7 @@ export default async function MissingShirtNumbersPage() {
           </Link>
         </Text>
         <Heading level={1}>{title}</Heading>
-        <Text>Alleen de seizoenen waarin we van de helft of meer van de spelers een nummer kennen.</Text>
+        <Text>Alleen de seizoenen waarin we van de helft of meer van de spelers die meededen een nummer kennen.</Text>
       </Page.Cell>
       <Page.Cell area="main">
         {seasons.length === 0 ? (
