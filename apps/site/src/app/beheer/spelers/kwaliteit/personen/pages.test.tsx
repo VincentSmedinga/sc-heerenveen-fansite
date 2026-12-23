@@ -1,7 +1,9 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { adminUsers, persons, players } from '@fansite/db/schema'
+import { withClubs } from '@fansite/db/clubs'
+import { adminUsers, matchAppearances, matches, matchReports, persons, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
+import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -74,6 +76,7 @@ const made = [
 beforeEach(async () => {
   requireRole.mockReset()
   await database.pool.query('DELETE FROM audit_log')
+  await database.pool.query('DELETE FROM matches')
   await database.pool.query('DELETE FROM players')
   await database.pool.query('DELETE FROM persons')
   await database.db.delete(adminUsers)
@@ -101,15 +104,15 @@ beforeEach(async () => {
   await database.db.insert(persons).values({ familyName: 'Buiten', name: 'Karel Buiten' })
 })
 
-const overview = async (searchParams: Record<string, string> = {}) =>
-  renderToStaticMarkup(await PersonQualityPage({ searchParams: Promise.resolve(searchParams) })).replaceAll(
-    '<!-- -->',
-    '',
-  )
+const overview = async () => renderToStaticMarkup(await PersonQualityPage()).replaceAll('<!-- -->', '')
 const letterPage = async (letter: string, searchParams: Record<string, string> = {}) =>
   renderToStaticMarkup(
     await LetterPage({ params: Promise.resolve({ letter }), searchParams: Promise.resolve(searchParams) }),
   ).replaceAll('<!-- -->', '')
+
+/** The links of the card Andere lijsten: the address and the words. */
+const linksOf = (html: string) =>
+  [...html.matchAll(/<strong[^>]*><a href="([^"]+)">([^<]+)<\/a><\/strong>/gu)].map(([, href, text]) => [href, text])
 
 /** The row of a letter or a person in a table, from its row header to the end of the row. */
 const rowOf = (html: string, header: string) =>
@@ -158,20 +161,30 @@ describe('the overview of the persons (#1165)', () => {
     expect(letterMetadata.robots).toEqual({ follow: false, index: false })
   })
 
-  it('has no switch to the matches, and the links to the quick list and the names', async () => {
+  it('has no switch to the matches, and the other lists beside the table, in three groups (#2415)', async () => {
     const html = await overview()
 
     expect(html).not.toContain('Welke gegevens')
     expect(html).not.toContain('aria-current="page"')
-    expect(html).toContain('<a href="/beheer/spelers/kwaliteit/personen/snel">Linie en land snel aanvullen</a>')
-    expect(html).toContain(
-      '<a href="/beheer/spelers/kwaliteit/namen">Namen die op elkaar lijken en de lijst van Wikipedia</a>',
-    )
-    expect(html).toContain('<a href="/beheer/spelers/kwaliteit/rugnummers">Rugnummers die ontbreken</a>')
-    expect(html).toContain('<a href="/beheer/spelers/kwaliteit/plaatsen">Vaste plaatsen in een 4-3-3</a>')
     // The way back to the list of lists, which the switch of #1304 left without.
     expect(html).toContain('href="/beheer/spelers"')
     expect(html).toContain('N Naam, P Wikipedia, B Geboren, L Land, I Linie. ?: ontbreekt. Leeg: compleet.')
+    // The order of the source is that of the phone: the lists before the table.
+    expect(html.indexOf('Andere lijsten')).toBeLessThan(html.indexOf('Per letter'))
+    expect([...html.matchAll(/<h3[^>]*>([^<]+)<\/h3>/gu)].map(([, heading]) => heading)).toEqual([
+      'Aanvullen',
+      'Nakijken',
+      'Bekijken',
+    ])
+    expect(linksOf(html)).toEqual([
+      ['/beheer/spelers/kwaliteit/personen/snel', 'Linie en land'],
+      ['/beheer/spelers/kwaliteit/rugnummers', 'Rugnummers die ontbreken'],
+      ['/beheer/spelers/kwaliteit/leeftijd', 'Leeftijd die niet kan'],
+      ['/beheer/spelers/kwaliteit/namen', 'Namen die op elkaar lijken'],
+      ['/beheer/spelers/kwaliteit/niet-beschikbaar', 'Niet beschikbaar'],
+      ['/beheer/spelers/kwaliteit/plaatsen', 'Vaste plaatsen in een 4-3-3'],
+    ])
+    expect(html).not.toContain('Linie en land snel aanvullen')
   })
 
   it('counts the persons of a letter with a gap in each column, each a link to the letter with that column', async () => {
@@ -212,6 +225,168 @@ describe('the overview of the persons (#1165)', () => {
 
     expect(row).toContain('1 persoon, alles compleet')
     expect(signsOf(row)).toEqual(['', '', '', '', ''])
+  })
+})
+
+describe('what waits in the other lists (#2415)', () => {
+  const linesOf = (html: string) =>
+    [...html.matchAll(/<li[^>]*>.*?<p class="hf-meta">(.*?)<\/p><\/li>/gu)].map(([, line]) => line)
+
+  it('says so for each list when nothing waits, and keeps the links', async () => {
+    await database.pool.query('DELETE FROM players')
+    await database.pool.query('DELETE FROM persons')
+
+    const html = await overview()
+
+    expect(linesOf(html)).toEqual([
+      'Iedereen heeft een linie en een land',
+      'In deze seizoenen ontbreekt geen nummer',
+      'Alle leeftijden kunnen kloppen',
+      'Niets na te kijken, wel de lijst van Wikipedia',
+      'Niets gemarkeerd',
+      'Waar spelers meestal stonden in hun rij',
+    ])
+    expect(linksOf(html)).toHaveLength(6)
+  })
+
+  it('counts what the lists count', async () => {
+    // Two players with a number and one without in a season, and a second profile of Dinho,
+    // both under one Wikipedia title apart from a capital: one group in both lists of names.
+    const [{ insertId: twin }] = await database.db
+      .insert(persons)
+      .values({ familyName: 'Dinho', name: 'Dinho', wikipediaPage: 'Dinho' })
+    await database.db.update(persons).set({ wikipediaPage: 'dinho' }).where(eq(persons.id, ids['dinho']!))
+    await database.db.insert(players).values([
+      { personId: twin, searchTerm: 'Dinho', season: '2010/11', shirtNumber: 8, sourceName: 'Dinho' },
+      { personId: ids['bos'], searchTerm: 'Bos', season: '2010/11', shirtNumber: 1, sourceName: 'Tom Bos' },
+      { personId: ids['berg'], searchTerm: 'Berg', season: '2010/11', sourceName: 'Pieter van den Berg' },
+    ])
+    await database.pool.query('DELETE FROM unavailable_marks')
+    await database.pool.query(
+      "INSERT INTO unavailable_marks (subject, subject_id, field, checked_on) VALUES ('person', ?, 'geboren', '2026-03-02')",
+      [ids['berg']],
+    )
+
+    expect(linesOf(await overview())).toEqual([
+      // Berg and Dinho have no line, Bakker and Dinho no country, and so do the second Dinho
+      // and Karel Buiten.
+      '4 zonder linie, 4 zonder land',
+      '1 nummer ontbreekt in 1 seizoen',
+      'Alle leeftijden kunnen kloppen',
+      '1 groep namen, en de lijst van Wikipedia',
+      '1 gat dat niemand kan vullen',
+      'Waar spelers meestal stonden in hun rij',
+    ])
+  })
+
+  it('names only the line or the country when the other is complete, and writes more than one', async () => {
+    await database.db.update(persons).set({ line: 'doelman' })
+    await database.pool.query('DELETE FROM unavailable_marks')
+    await database.pool.query(
+      "INSERT INTO unavailable_marks (subject, subject_id, field, checked_on) VALUES ('person', ?, 'geboren', '2026-03-02'), ('person', ?, 'wikipedia', '2026-03-02')",
+      [ids['berg'], ids['berg']],
+    )
+
+    const lines = linesOf(await overview())
+
+    expect(lines[0]).toBe('3 zonder land')
+    expect(lines[4]).toBe('2 gaten die niemand kan vullen')
+  })
+
+  /** A match of the opponent in which persons of ours played at an impossible age. */
+  const addImpossibleAges = async (count: number) => {
+    const [values] = await withClubs(database.db, [
+      {
+        competition: 'Eredivisie',
+        goalsAgainst: 0,
+        goalsFor: 0,
+        home: true,
+        kickoffAt: new Date('2001-09-01T12:00:00Z'),
+        matchDate: '2001-09-01',
+        opponent: 'SV Proefdorp',
+        round: 'Speelronde 1',
+        season: '2001/02',
+        status: 'played',
+      },
+    ])
+    const [match] = await database.db.insert(matches).values(values!).$returningId()
+
+    await database.db.insert(matchReports).values({ matchId: match!.id, status: 'klaar' })
+
+    for (let place = 1; place <= count; place++) {
+      const [{ insertId }] = await database.db
+        .insert(persons)
+        .values({ birthDate: '1999-01-01', familyName: `Jong${place}`, name: `Jan Jong${place}` })
+
+      await database.db
+        .insert(matchAppearances)
+        .values({ matchId: match!.id, ours: false, personId: insertId, place, sourceName: 'Jong', starter: true })
+    }
+  }
+
+  it('writes one link at an impossible age', async () => {
+    await addImpossibleAges(1)
+
+    expect(linesOf(await overview())[2]).toBe('1 koppeling om na te kijken')
+  })
+
+  it('writes more links, numbers, seasons and groups of names', async () => {
+    await addImpossibleAges(2)
+
+    // Two seasons with two numbers known and one missing each.
+    await database.db.insert(players).values(
+      ['2010/11', '2011/12'].flatMap((season) =>
+        [7, 8, null].map((shirtNumber, index) => ({
+          searchTerm: `Proef${index}`,
+          season,
+          shirtNumber,
+          sourceName: `Proef ${index}`,
+        })),
+      ),
+    )
+    await database.db
+      .insert(persons)
+      .values(['Kees Twee', 'Kees Twee', 'Piet Twee', 'Piet Twee'].map((name) => ({ familyName: 'Twee', name })))
+
+    const lines = linesOf(await overview())
+
+    expect(lines[1]).toBe('2 nummers ontbreken in 2 seizoenen')
+    expect(lines[2]).toBe('2 koppelingen om na te kijken')
+    expect(lines[3]).toBe('2 groepen namen, en de lijst van Wikipedia')
+  })
+
+  it('asks the database as many times for many rows as for few', async () => {
+    const pool = database.pool.pool
+    const getConnection = pool.getConnection.bind(pool)
+    let queries = 0
+
+    pool.getConnection = (callback) => {
+      queries += 1
+      getConnection(callback)
+    }
+
+    try {
+      await overview()
+
+      const few = queries
+
+      for (let index = 0; index < 30; index++) {
+        const [{ insertId }] = await database.db
+          .insert(persons)
+          .values({ birthDate: '2015-01-01', familyName: 'Proef', name: `Proef ${index}` })
+
+        await database.db
+          .insert(players)
+          .values({ personId: insertId, searchTerm: 'Proef', season: '2001/02', sourceName: `Proef ${index}` })
+      }
+      queries = 0
+      await overview()
+
+      expect(few).toBeGreaterThan(0)
+      expect(queries).toBe(few)
+    } finally {
+      pool.getConnection = getConnection
+    }
   })
 })
 

@@ -47,6 +47,7 @@ describe('the screens of the admin', () => {
     ['/beheer/wedstrijden/2025-26', '/beheer/wedstrijden'],
     ['/beheer/wedstrijden/kwaliteit/2005-06', '/beheer/wedstrijden'],
     ['/beheer/spelers/kwaliteit/personen', '/beheer/spelers'],
+    ['/beheer/spelers/kwaliteit/niet-beschikbaar', '/beheer/spelers'],
     ['/beheer/clubs/kwaliteit', '/beheer/clubs'],
     ['/beheer/clubs/sv-proefdorp', '/beheer/clubs'],
     ['/beheer/fantest/4/voorbeeld', '/beheer/fantest'],

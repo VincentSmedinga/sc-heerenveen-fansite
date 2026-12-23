@@ -5552,6 +5552,7 @@
 - **Alternatieven:** een kolom Verschil met de import (er is nog geen telling per persoon); de letter van de hele naam (van den Berg zou bij V staan); een navigatie met alleen de letters die personen hebben (de rij springt dan per letter anders).
 - **Later:** de tabel van de personen staat sinds 16 november 2026 op `/beheer/spelers/kwaliteit/personen` en een letter op `/beheer/spelers/kwaliteit/personen/<letter>`; de snelle lijst op `/beheer/spelers/kwaliteit/personen/snel`; de oude adressen hebben geen doorverwijzing, ook `?lijst=` en `?deel=` op de tabel niet (#1305, zie _De kwaliteit van spelers en personen staat onder Spelers_).
 - **Later:** sinds 16 november 2026 telt een gat in Wikipedia of Geboren niet mee als de redactie het markeerde als niet beschikbaar; zie _Een gat dat niemand kan vullen is te markeren als niet beschikbaar_.
+- **Later:** sinds 23 december 2026 staat de link naar de snelle lijst niet meer boven de tabel, maar in de kaart "Andere lijsten" ernaast; zie _Kwaliteit van personen zet de tabel naast de andere lijsten_.
 
 ## Een fout in het beheer logt geen waarden
 
@@ -6721,6 +6722,7 @@
   Een markering mag een feit nooit verbergen dat er intussen is.
 - **Nadeel:** een markering die niemand terugziet, blijft staan; daarom staat ze in een kaart met de dag van de laatste controle, en bepaalt de redactie zelf wanneer ze nog eens kijkt.
 - **Alternatieven:** een markering per persoon (verbergt alle gaten tegelijk); elk veld te markeren; een markering die na een jaar vanzelf terugkomt in de tabel; ook auteurs laten markeren.
+- **Later:** sinds 23 december 2026 staat de kaart niet meer onder de tabel van de personen, maar als eigen pagina "Niet beschikbaar", met zachte knoppen; zie _Kwaliteit van personen zet de tabel naast de andere lijsten_.
 
 ## Ook de pagina van een club en de eerdere ontmoetingen van een Voorbeschouwing linken naar de wedstrijd
 
@@ -13340,3 +13342,17 @@
 - **Waarom:** dichtgeklapt onder alle kaarten was de actie moeilijk te vinden.
   Via de links kom je vanaf een profiel, en dus vanuit de lijst met ontbrekende rugnummers, bij de actie.
 - **Alternatieven:** dichtgeklapt in dezelfde kolom, zoals andere acties die iets weghalen; onder de kaarten laten staan; de speler in een seizoen alleen via Beheer > Spelers.
+
+## Kwaliteit van personen zet de tabel naast de andere lijsten
+
+- **Datum:** 23 december 2026
+- **Besluit:** `/beheer/spelers/kwaliteit/personen` toont op een breed scherm twee even brede kolommen: de tabel "Per letter" en de kaart "Andere lijsten" (#2415).
+  Op een telefoon, voor het toetsenbord en voor een schermlezer komt "Andere lijsten" eerst.
+  - **Aantallen:** elke lijst zegt wat er wacht, met dezelfde functie als de lijst zelf.
+    Het kost een vast aantal queries, na elkaar (zie #2406).
+  - **Namen:** de groepen van "Personen die op elkaar lijken" en "Profielen met dezelfde naam" tellen samen, en groepen met een persoon gemeen tellen één keer.
+  - **Niet beschikbaar:** krijgt een eigen pagina, `/beheer/spelers/kwaliteit/niet-beschikbaar`, 38rem breed, met korte zachte knoppen "Nog steeds niet" en "Weghalen" naast de persoon.
+- **Waarom:** de tabel en de andere lijsten zijn allebei meteen te zien, en je ziet waar werk is zonder elke lijst te openen.
+  Weghalen zet alleen het gat terug, dus het is niet gevaarlijk.
+  Eén naam in beide lijsten is één ding om na te kijken.
+- **Alternatieven:** vijf tegels boven de tabel; één smalle kolom met de lijsten onderaan; de kaart "Niet beschikbaar" op deze pagina houden; geen aantallen, of alleen de goedkope; een rode knop "Weghalen"; de twee namenaantallen optellen.

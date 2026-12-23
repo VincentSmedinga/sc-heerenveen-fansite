@@ -6,13 +6,13 @@ import { redirect } from 'next/navigation'
 
 import { adminFailure } from '#src/beheer/failure'
 import { parseItemId } from '#src/beheer/items'
-import { personQualityPath } from '#src/beheer/person-table'
+import { unavailablePath } from '#src/beheer/person-table'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 
-// The two buttons of the card Niet beschikbaar (issue 1308). Only an owner or an editor uses
+// The two buttons of the page Niet beschikbaar (issue 1308). Only an owner or an editor uses
 // them; the person and the field are bound to the action and are input from outside all the
-// same, so each action checks them again. Both end on the table of the persons with a notice.
+// same, so each action checks them again. Both end on that page with a notice (issue 2415).
 
 /** Takes a mark away, so the gap is in the table again. */
 export async function submitRemoveMark(personId: number, field: string): Promise<void> {
@@ -34,7 +34,7 @@ async function changeMark(
   const id = parseItemId(personId)
 
   if (id === undefined || !isUnavailableField(field)) {
-    redirect(`${personQualityPath}?gedaan=markering-weg`)
+    redirect(`${unavailablePath}?gedaan=markering-weg`)
   }
 
   let changed: boolean
@@ -43,10 +43,10 @@ async function changeMark(
     changed = await getDatabase().db.transaction((transaction) => change(transaction, userId, id, field))
   } catch (error) {
     console.error(adminFailure(`change the mark of person ${id}`, error))
-    redirect(`${personQualityPath}?gedaan=mislukt`)
+    redirect(`${unavailablePath}?gedaan=mislukt`)
   }
 
-  redirect(`${personQualityPath}?gedaan=${changed ? done : 'markering-weg'}`)
+  redirect(`${unavailablePath}?gedaan=${changed ? done : 'markering-weg'}`)
 }
 
 /** Whether a value from outside is a field that can be marked. */
