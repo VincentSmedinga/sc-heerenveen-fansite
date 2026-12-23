@@ -63,6 +63,19 @@ const vietnam = 'VN'
 export { lostLetters, slugLetters } from './slug-letters.ts'
 
 /**
+ * Whether the person has a row in `players` of a season in which he took part: only those have
+ * a page (issue 2412).
+ */
+export function hasPlayer() {
+  return exists(
+    new QueryBuilder()
+      .select({ one: sql`1` })
+      .from(players)
+      .where(and(eq(players.personId, persons.id), tookPart())),
+  )
+}
+
+/**
  * The slug a name gives before it is checked against the slugs that exist: lowercase letters,
  * digits and single hyphens, without the accents, dots and apostrophes (`Jan de Vries` gives
  * `jan-de-vries`). Letters without a loose accent are written out (see `slugLetters`). An empty
@@ -155,19 +168,6 @@ export async function updatePlayerAddresses(db: SlugDatabase): Promise<number> {
   }
 
   return changed
-}
-
-/**
- * Whether the person has a row in `players` of a season in which he took part: only those have
- * a page (issue 2412).
- */
-function hasPlayer() {
-  return exists(
-    new QueryBuilder()
-      .select({ one: sql`1` })
-      .from(players)
-      .where(and(eq(players.personId, persons.id), tookPart())),
-  )
 }
 
 /** The most players `searchPlayers` gives back. */

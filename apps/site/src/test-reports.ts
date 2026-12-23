@@ -155,6 +155,7 @@ export function reportedMatch(): ReportedMatch {
     names: new Map(names),
     opponentColour: null,
     opponentPersons: new Map(),
+    scorerSlugs: new Map(),
     stored: {
       appearances: appearances(),
       cards: [

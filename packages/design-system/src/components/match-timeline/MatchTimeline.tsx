@@ -11,8 +11,8 @@ export type MatchPlayerName = {
   /** The given name. Leave it out for a player known by one name. */
   givenName?: string | undefined
   /**
-   * The page of the player when he has one: the name is then a link. A player of the opponent,
-   * or a name without a person, has none and stays plain text.
+   * The page of the player when he has one: the name is then a link. A player without one, of
+   * either team, stays plain text.
    */
   href?: string | undefined
   /** The surname. Empty for a name that cannot be split: it is then in `givenName`. */

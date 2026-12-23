@@ -62,7 +62,9 @@ export function matchPageDataOf(
               ownGoal: goal.ownGoal,
               penalty: goal.penalty,
               playerId: goal.appearanceId,
-              ...(goal.appearanceId === null ? { scorerName: nameOfPlayer(goal.name, undefined) } : {}),
+              ...(goal.appearanceId === null
+                ? { scorerName: withPage(nameOfPlayer(goal.name, undefined), reported.scorerSlugs.get(goal.id)) }
+                : {}),
               stoppageMinutes: goal.stoppageMinutes,
             },
           ],
@@ -91,16 +93,20 @@ export function matchPageDataOf(
         : null,
     placesUnknown: reportPlacesUnknown(stored.report),
     ...(phase === undefined ? {} : { phase }),
-    players: stored.appearances.map((player) => ({
-      captain: player.captain,
-      id: player.id,
-      lead: leadOfNamesake(names.get(player.id)),
-      name: nameOfPlayer(player.name, names.get(player.id)),
-      ours: player.ours,
-      person: personOf(reported.opponentPersons.get(player.id)),
-      shirtNumber: player.shirtNumber,
-      starter: player.starter,
-    })),
+    players: stored.appearances.map((player) => {
+      const opponent = reported.opponentPersons.get(player.id)
+
+      return {
+        captain: player.captain,
+        id: player.id,
+        lead: leadOfNamesake(names.get(player.id)),
+        name: withPage(nameOfPlayer(player.name, names.get(player.id)), opponent?.slug),
+        ours: player.ours,
+        person: personOf(opponent),
+        shirtNumber: player.shirtNumber,
+        starter: player.starter,
+      }
+    }),
     substitutions: stored.substitutions.map((substitution) => ({
       inId: substitution.appearanceInId,
       minute: substitution.minute,
@@ -158,4 +164,14 @@ function partsOfPlayer(name: string, known: ReportedPlayerName | undefined): Mat
   }
 
   return whole
+}
+
+/**
+ * The name with the link to the page of a player, for an opponent who has one with us: someone
+ * who played or stood in the squad for us. Ours have their link from `nameOfPlayer`.
+ */
+function withPage(name: MatchPlayerName, slug: null | string | undefined): MatchPlayerName {
+  const href = playerHref(slug)
+
+  return href === undefined ? name : { ...name, href }
 }

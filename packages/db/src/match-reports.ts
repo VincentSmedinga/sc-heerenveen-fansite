@@ -1,7 +1,7 @@
 import type { MatchReport as ReportForRules, ReportMatch } from '@fansite/shared/match-report'
 
 import { minutesPlayed, playedMatch } from '@fansite/shared/match-report'
-import { and, asc, desc, eq, getTableColumns, inArray, isNull, ne, or } from 'drizzle-orm'
+import { and, asc, desc, eq, getTableColumns, inArray, isNull, ne, or, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/mysql-core'
 
 import type { Database } from './client.ts'
@@ -22,6 +22,7 @@ import type {
 
 import { clubColourOf } from './club-colours.ts'
 import { withSeasonNames } from './club-name-periods.ts'
+import { hasPlayer } from './person-slugs.ts'
 import { refereeNameColumns, withRefereeName } from './referees.ts'
 import {
   clubs,
@@ -139,17 +140,27 @@ export type ReportedMatch = {
   opponentColour: null | string
   /** The persons the opponent's players are linked to (#1544), whose names may be empty. */
   opponentPersons: Map<number, ReportedPersonName>
+  /**
+   * The address names of the scorers of goals without a line-up row (#1934) who have a page as
+   * a player of ours, by the id of the goal.
+   */
+  scorerSlugs: Map<number, string>
   stored: StoredMatchReport
 }
 
 /** Another person of ours with the same surname as a reported player. */
 export type ReportedNamesake = { givenName: null | string; seasons: string[] }
 
-/** The parts of the name of a person, as the importer kept them. */
+/** The person of an opponent's player: the parts of the name as the importer kept them. */
 export type ReportedPersonName = {
   familyName: null | string
   familyNamePrefix: null | string
   givenName: null | string
+  /**
+   * The address name of the person (`persons.slug`), for a link to their page: null without a
+   * page, as for someone who never was a player of ours (`hasPlayer`).
+   */
+  slug: null | string
 }
 
 /**
@@ -1117,15 +1128,24 @@ async function readFamilies(db: ReportDatabase, familyNames: string[]) {
   return { byPerson }
 }
 
-/** The names of the persons of the opponent's players, by the id of their row in a report. */
+/**
+ * The persons of the opponent, in one query: those of the players in the line-ups, by the id of
+ * their row in a report, and the slugs of the scorers of goals without such a row, by the id of
+ * the goal.
+ */
 async function readOpponentPersons(db: ReportDatabase, reports: Iterable<StoredMatchReport>) {
-  const linked = [...reports].flatMap((stored) =>
-    stored.appearances.filter((player) => !player.ours && player.personId !== null),
+  const stored = [...reports]
+  const linked = stored.flatMap((report) =>
+    report.appearances.filter((player) => !player.ours && player.personId !== null),
+  )
+  const unlisted = stored.flatMap((report) =>
+    report.goals.filter((goal) => goal.appearanceId === null && goal.personId !== null),
   )
   const names = new Map<number, ReportedPersonName>()
+  const scorerSlugs = new Map<number, string>()
 
-  if (linked.length === 0) {
-    return names
+  if (linked.length === 0 && unlisted.length === 0) {
+    return { names, scorerSlugs }
   }
 
   const found = await db
@@ -1134,9 +1154,10 @@ async function readOpponentPersons(db: ReportDatabase, reports: Iterable<StoredM
       familyNamePrefix: persons.familyNamePrefix,
       givenName: persons.givenName,
       id: persons.id,
+      slug: sql<null | string>`case when ${hasPlayer()} then ${persons.slug} end`,
     })
     .from(persons)
-    .where(inArray(persons.id, [...new Set(linked.map((player) => player.personId!))]))
+    .where(inArray(persons.id, [...new Set([...linked, ...unlisted].map((row) => row.personId!))]))
   const byPerson = new Map(found.map(({ id, ...name }) => [id, name]))
 
   for (const player of linked) {
@@ -1147,7 +1168,15 @@ async function readOpponentPersons(db: ReportDatabase, reports: Iterable<StoredM
     }
   }
 
-  return names
+  for (const goal of unlisted) {
+    const slug = byPerson.get(goal.personId!)?.slug
+
+    if (slug !== null && slug !== undefined) {
+      scorerSlugs.set(goal.id, slug)
+    }
+  }
+
+  return { names, scorerSlugs }
 }
 
 async function reportedMatchesOf(db: ReportDatabase, where: ReturnType<typeof and>): Promise<ReportedMatch[]> {
@@ -1157,12 +1186,14 @@ async function reportedMatchesOf(db: ReportDatabase, where: ReturnType<typeof an
     rows.map((row) => row.match.id),
   )
   const names = await readReportedPlayerNames(db, stored.values())
-  const opponentPersons = await readOpponentPersons(db, stored.values())
+  const opponents = await readOpponentPersons(db, stored.values())
 
   return rows.flatMap((row) => {
     const report = stored.get(row.match.id)
 
-    return report === undefined ? [] : [{ ...row, names, opponentPersons, stored: report }]
+    return report === undefined
+      ? []
+      : [{ ...row, names, opponentPersons: opponents.names, scorerSlugs: opponents.scorerSlugs, stored: report }]
   })
 }
 

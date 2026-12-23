@@ -141,7 +141,10 @@ export type MatchPageGoal = {
    * (#1934): a goal of an opponent whose line-up the report doesn't have.
    */
   playerId: null | number
-  /** The name of the scorer of a goal without a player. The page shows it without a link. */
+  /**
+   * The name of the scorer of a goal without a player, with the link to his page when he has
+   * one as a player of ours.
+   */
   scorerName?: MatchPlayerName
   stoppageMinutes: null | number
 }

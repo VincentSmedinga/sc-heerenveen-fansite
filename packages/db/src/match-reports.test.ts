@@ -1595,8 +1595,95 @@ describe('the matches with a report that is klaar', () => {
     const found = await findReportedMatch(database.db, { clubSlug: 'testdorp-fc', matchDate: '2026-08-08', season })
 
     expect([...(found?.opponentPersons.entries() ?? [])]).toEqual([
-      [found?.stored.appearances[0]?.id, { familyName: 'Proef', familyNamePrefix: 'van', givenName: 'Gijs' }],
+      [
+        found?.stored.appearances[0]?.id,
+        { familyName: 'Proef', familyNamePrefix: 'van', givenName: 'Gijs', slug: null },
+      ],
     ])
+  })
+
+  it('gives the slug of an opponent only when he has a page as a player of ours', async () => {
+    const matchId = await playedMatch()
+    const opponent = async (givenName: string, shirtNumber: number, squad?: { inSquad: boolean }) => {
+      const [person] = await database.db
+        .insert(persons)
+        .values({
+          familyName: 'Proef',
+          givenName,
+          slug: `${givenName.toLowerCase()}-proef`,
+          wikipediaPage: `${givenName} Proef`,
+        })
+        .$returningId()
+
+      if (squad !== undefined) {
+        await database.db.insert(players).values({
+          inSquad: squad.inSquad,
+          personId: person!.id,
+          searchTerm: 'Proef',
+          season,
+          sourceName: `${givenName} Proef`,
+        })
+      }
+
+      await appearance(matchId, { ours: false, personId: person!.id, shirtNumber, sourceName: `${givenName} Proef` })
+    }
+
+    await report(matchId)
+    // In our squad without playing; out of it with nothing of the season; never ours.
+    await opponent('Bram', 1, { inSquad: true })
+    await opponent('Cas', 2, { inSquad: false })
+    await opponent('Daan', 3)
+
+    const found = await findReportedMatch(database.db, { clubSlug: 'testdorp-fc', matchDate: '2026-08-08', season })
+
+    expect(found?.stored.appearances.map((row) => found.opponentPersons.get(row.id)?.slug)).toEqual([
+      'bram-proef',
+      null,
+      null,
+    ])
+  })
+
+  it('gives the slug of a scorer without a line-up row who has a page, and of no other scorer', async () => {
+    const matchId = await playedMatch()
+    const scorer = async (givenName: string, minute: number, inSquad?: boolean) => {
+      const [person] = await database.db
+        .insert(persons)
+        .values({
+          familyName: 'Proef',
+          givenName,
+          slug: `${givenName.toLowerCase()}-proef`,
+          wikipediaPage: `${givenName} Proef`,
+        })
+        .$returningId()
+
+      if (inSquad !== undefined) {
+        await database.db.insert(players).values({
+          inSquad,
+          personId: person!.id,
+          searchTerm: 'Proef',
+          season,
+          sourceName: `${givenName} Proef`,
+        })
+      }
+
+      const [goal] = await database.db
+        .insert(matchGoals)
+        .values({ matchId, minute, ours: false, personId: person!.id, sourceName: `${givenName} Proef` })
+        .$returningId()
+
+      return goal!.id
+    }
+
+    await report(matchId)
+
+    const ours = await scorer('Eli', 10, true)
+
+    await scorer('Fos', 20, false)
+    await scorer('Hidde', 30)
+
+    const found = await findReportedMatch(database.db, { clubSlug: 'testdorp-fc', matchDate: '2026-08-08', season })
+
+    expect([...(found?.scorerSlugs.entries() ?? [])]).toEqual([[ours, 'eli-proef']])
   })
 
   it('gives the other persons with the same surname, each with their seasons', async () => {
