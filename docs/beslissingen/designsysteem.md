@@ -8436,9 +8436,7 @@
   Het veld zelf blijft "eruit 62’" schrijven.
 - **Waarom:** zo houden de doelpunten en kaarten de regel van de naam, zoals bij de wissels.
 - **Alternatieven:** achter de naam bij de andere tekens (de regel loopt dan eerder door); het woord "eruit" erbij, zoals op het veld (de pijl zegt het al).
-- **Later:** sinds 23 december 2026 staan de rode pijl en de minuut op de regel van de naam, achter de doelpunten en de kaarten, met een punt ervoor (ISSUE).
-  Ze breken alleen samen af als ze niet passen; "aanvoerder" houdt een eigen regel onder de naam.
-  Op een telefoon las de pijl op een eigen regel niet als iets van die speler.
+- **Later:** sinds 23 december 2026 staan de rode pijl en de minuut op de regel van de naam, met een punt ervoor (#2468); zie _In de lijst onder het veld staat de rode pijl met de minuut op de regel van de naam_.
 
 ## Wie op de bank bleef, staat zonder eigen kopje in de lijst van de wissels
 
@@ -8455,5 +8453,21 @@
   Alleen in deze kaart; elders blijft het nummer bij de naam van een speler links staan, en een lijst zonder nummers houdt geen kolom.
 - **Waarom:** zo staan de nummers van de lijst, de bank en de rondjes op één lijn.
 - **Alternatieven:** rechts uitgelijnd (dan staan ze uit de lijn met de nummers in de rondjes).
-- **Later:** sinds 23 december 2026 zijn de rugnummers in de lijst onder het veld rechts uitgelijnd, in dezelfde kolom van 2rem (ISSUE).
-  Bij die lijst staan geen rondjes; op de bank blijven de nummers gecentreerd, onder de rondjes.
+- **Later:** sinds 23 december 2026 zijn de rugnummers in de lijst onder het veld rechts uitgelijnd (#2468); zie _In de lijst onder het veld staan de rugnummers rechts uitgelijnd_.
+
+## In de lijst onder het veld staan de rugnummers rechts uitgelijnd
+
+- **Datum:** 23 december 2026
+- **Besluit:** in de lijst onder het veld staan de rugnummers rechts uitgelijnd, in een kolom van 2rem (#2468).
+  Op de bank en in de rondjes van de wissels blijven ze gecentreerd.
+- **Waarom:** bij deze lijst staan geen rondjes ernaast om mee uit te lijnen, en zo staan de eenheden onder elkaar.
+- **Alternatieven:** gecentreerd houden, zoals op de bank (daar staan de nummers onder de rondjes en blijven ze gecentreerd).
+
+## In de lijst onder het veld staat de rode pijl met de minuut op de regel van de naam
+
+- **Datum:** 23 december 2026
+- **Besluit:** bij een basisspeler in de lijst die eruit ging, staan de rode pijl en de minuut achter de doelpunten en de kaarten, met een punt ervoor (#2468).
+  Ze gaan samen naar de volgende regel als ze niet passen.
+  "aanvoerder" houdt een eigen regel onder de naam.
+- **Waarom:** het is een teken zoals de doelpunten en de kaarten, en de rij blijft zo één regel als het past.
+- **Alternatieven:** op de tweede regel houden (een extra regel per gewisselde speler).
