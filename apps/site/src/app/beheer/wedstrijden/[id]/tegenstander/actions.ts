@@ -2,10 +2,13 @@
 
 import { redirect } from 'next/navigation'
 
+import type { Namesake } from '#src/beheer/namesakes'
+
 import { matchesPath, opponentsPath } from '#src/app/beheer/wedstrijden/paths'
 import { parseItemId } from '#src/beheer/items'
 import { namesakeOptions, type NewProfileState, readNewProfile } from '#src/beheer/new-profile'
 import {
+  type ChoiceOutcome,
   type ChoiceTarget,
   chooseNewProfile,
   chooseOpponentPerson,
@@ -33,8 +36,8 @@ export async function submitChoice(
   _previous: ChoiceFormState,
   formData: FormData,
 ): Promise<ChoiceFormState> {
-  return keepChoice(matchId, rowId, formData, 'bewaard', (db, userId, id, row, personId) =>
-    chooseOpponentPerson(db, userId, { matchId: id, personId, rowId: row }),
+  return keepChoice(matchId, rowId, formData, 'bewaard', (db, userId, id, row, personId, keepSpelling) =>
+    chooseOpponentPerson(db, userId, { keepSpelling, matchId: id, personId, rowId: row }),
   )
 }
 
@@ -70,8 +73,8 @@ export async function submitScorerChoice(
   _previous: ChoiceFormState,
   formData: FormData,
 ): Promise<ChoiceFormState> {
-  return keepChoice(matchId, goalId, formData, 'bewaard-doelpunt', (db, userId, id, goal, personId) =>
-    chooseScorerPerson(db, userId, { goalId: goal, matchId: id, personId }),
+  return keepChoice(matchId, goalId, formData, 'bewaard-doelpunt', (db, userId, id, goal, personId, keepSpelling) =>
+    chooseScorerPerson(db, userId, { goalId: goal, keepSpelling, matchId: id, personId }),
   )
 }
 
@@ -81,7 +84,14 @@ async function keepChoice(
   targetId: number,
   formData: FormData,
   done: string,
-  keep: (db: Db, userId: number, matchId: number, targetId: number, personId: null | number) => Promise<string>,
+  keep: (
+    db: Db,
+    userId: number,
+    matchId: number,
+    targetId: number,
+    personId: null | number,
+    keepSpelling: boolean,
+  ) => Promise<ChoiceOutcome>,
 ): Promise<ChoiceFormState> {
   const { userId } = await requireRole('owner', 'editor')
   const id = parseItemId(matchId)
@@ -98,9 +108,15 @@ async function keepChoice(
     return { error: 'Kies een profiel, of "Heeft geen profiel".' }
   }
 
-  const outcome = await forgettingPlayerPages(() => keep(getDatabase().db, userId, id, target, personId))
+  // Only the box of the chosen profile counts: without JavaScript others can be checked too.
+  const keepSpelling = personId !== null && formData.getAll('bewaar').includes(String(personId))
+  const outcome = await forgettingPlayerPages(() => keep(getDatabase().db, userId, id, target, personId, keepSpelling))
 
-  redirect(opponentsPath(id, { done: outcome === 'done' ? done : 'weg' }))
+  redirect(
+    opponentsPath(id, {
+      done: outcome === 'missing' ? 'weg' : outcome === 'done' ? done : `${done}-schrijfwijze`,
+    }),
+  )
 }
 
 /**
@@ -132,7 +148,7 @@ async function keepNewProfile(
   }
 
   const chosen = targetOf(target)
-  const outcome = await forgettingPlayerPages(() =>
+  const outcome = await forgettingPlayerPages<ChoiceOutcome | { namesakes: Namesake[] }>(async () =>
     form.existing === undefined
       ? chooseNewProfile(db, userId, { matchId: id, profile: form.profile, target: chosen })
       : chosen.rowId === undefined
@@ -148,7 +164,7 @@ async function keepNewProfile(
     }
   }
 
-  redirect(opponentsPath(id, { done: outcome === 'done' ? done : 'weg' }))
+  redirect(opponentsPath(id, { done: outcome === 'missing' ? 'weg' : done }))
 }
 
 /** Lets the import choose again for a row or a scorer of this match. */

@@ -13329,3 +13329,27 @@
   De import haalt ook spelers uit de selectie die halverwege het seizoen vertrekken.
   Die hebben gespeeld, en hun nummer is te vinden.
 - **Alternatieven:** iedereen die uit de selectie is weglaten.
+
+## Een schrijfwijze bewaren bij het koppelen is een eigen vakje, dat uit staat
+
+- **Datum:** 22 december 2026
+- **Besluit:** bij het koppelen biedt een vakje aan de naam van de bron als schrijfwijze van het profiel te bewaren (#2399).
+  Het staat uit.
+- **Waarom:** een schrijfwijze geldt bij elke club, dus bewaren is een eigen keuze.
+- **Alternatieven:** aan.
+
+## De lijst met schrijfwijzen om na te kijken vraagt per naam een klik
+
+- **Datum:** 22 december 2026
+- **Besluit:** "Schrijfwijzen om na te kijken" heeft per naam en profiel een eigen knop, en een naam die je niet bewaart, blijft staan (#2399).
+- **Waarom:** een deel van de koppelingen kan fout zijn.
+- **Alternatieven:** alles in één keer overnemen.
+
+## Zonder JavaScript staat het vakje voor een schrijfwijze bij elk profiel
+
+- **Datum:** 23 december 2026
+- **Besluit:** het koppelscherm heeft voor elk profiel waarvoor de naam bewaard kan worden een vakje dat het profiel noemt (#2399).
+  Met JavaScript staat alleen dat van het gekozen profiel er.
+  De server leest alleen het vakje van het gekozen profiel.
+- **Waarom:** zonder JavaScript weet de pagina niet welk keuzerondje de redacteur kiest.
+- **Alternatieven:** een tweede stap na het opslaan; één vakje zonder de naam van het profiel.

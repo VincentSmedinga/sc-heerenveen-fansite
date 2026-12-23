@@ -17,6 +17,7 @@ import {
   personGapColumns,
   readPersonGaps,
   shirtNumberQualityPath,
+  spellingQualityPath,
 } from '#src/beheer/person-table'
 import { plural } from '#src/beheer/plural'
 import { requireRole } from '#src/beheer/require-role'
@@ -133,6 +134,9 @@ export default async function PersonQualityPage({ searchParams }: Props) {
         </Text>
         <Text>
           <Link href={namesQualityPath}>Namen die op elkaar lijken en de lijst van Wikipedia</Link>
+        </Text>
+        <Text>
+          <Link href={spellingQualityPath}>Schrijfwijzen om na te kijken</Link>: namen van bronnen om te bewaren.
         </Text>
       </Page.Cell>
     </Page.Main>

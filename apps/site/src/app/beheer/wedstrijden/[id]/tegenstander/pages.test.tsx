@@ -143,6 +143,19 @@ describe('the screen with the opponent’s players (#2356)', () => {
     expect(text).not.toContain('Nobody Knows door de redactie')
   })
 
+  it('offers a box per profile to keep another full name, unchecked (#2399)', async () => {
+    const row = await addRow(matchId, 'Johan de Vries', 3)
+    const html = await page({ rij: String(row), zoek: 'vries' })
+
+    expect(html).toContain('Bewaar ‘Johan de Vries’ als schrijfwijze van Jan de Vries. Dat geldt bij elke club.')
+    expect(html).toContain(`type="checkbox" name="bewaar" value="${personId}"`)
+    expect(html).not.toContain('checked=""')
+    // One word is no full name.
+    const single = await addRow(matchId, 'Vries', 4)
+
+    expect(await page({ rij: String(single), zoek: 'vries' })).not.toContain('name="bewaar"')
+  })
+
   it('leaves out an empty group', async () => {
     const html = await page()
 

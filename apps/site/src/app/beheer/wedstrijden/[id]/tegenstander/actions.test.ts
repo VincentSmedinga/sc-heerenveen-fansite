@@ -10,6 +10,7 @@ import {
   opponentPersonChoices,
   opponentScorerChoices,
   persons,
+  personSpellings,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
@@ -149,6 +150,26 @@ describe('the actions of the screen with the opponent’s players (#2356)', () =
     expect(await to(submitChoice(matchId, rowId, {}, form('geen')))).toBe(`${path()}?gedaan=bewaard#resultaat`)
     expect(await person()).toBeNull()
     expect(await readAgainstMatches(personId)).toEqual([])
+  })
+
+  it('keeps the name as a spelling with the choice, only with the box of the chosen profile (#2399)', async () => {
+    await logIn('editor')
+    await database.db.update(matchAppearances).set({ sourceName: 'Johan de Vries' })
+    const [other] = await database.db.insert(persons).values({ name: 'Klaas Bakker' }).$returningId()
+    const data = form(String(personId))
+
+    data.append('bewaar', String(other!.id))
+    await to(submitChoice(matchId, rowId, {}, data))
+
+    expect(await database.db.select().from(personSpellings)).toEqual([])
+
+    data.append('bewaar', String(personId))
+
+    expect(await to(submitChoice(matchId, rowId, {}, data))).toBe(`${path()}?gedaan=bewaard-schrijfwijze#resultaat`)
+    expect((await database.db.select().from(personSpellings)).map((row) => [row.personId, row.name])).toEqual([
+      [personId, 'Johan de Vries'],
+    ])
+    expect(await person()).toBe(personId)
   })
 
   it('lets the import choose again', async () => {

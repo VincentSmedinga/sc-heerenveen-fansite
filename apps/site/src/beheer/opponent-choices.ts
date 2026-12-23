@@ -26,12 +26,16 @@ import { and, asc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
 import { findNamesakes, type Namesake } from './namesakes'
 import { type EditorsBirthDate } from './person-checks'
 import { type PersonDetails, readPersonDetails } from './person-details'
+import { addSpellingIn } from './person-spellings'
 
 /** The most persons a search lists: a longer list asks for a longer name. */
 export const searchLimit = 10
 
 /** What the screen sends for "nobody we know". */
 export const nobodyValue = 'geen'
+
+/** How a choice ended: `done-spelling` when the name was kept as a spelling too. */
+export type ChoiceOutcome = 'done' | 'done-spelling' | 'missing'
 
 /** Whom a choice is for: a row of the line-up, or a scorer who is in none. */
 export type ChoiceTarget = { goalId: number; rowId?: undefined } | { goalId?: undefined; rowId: number }
@@ -137,22 +141,31 @@ export async function chooseNewProfile(
 export async function chooseOpponentPerson(
   db: Pick<Database, 'transaction'>,
   userId: number,
-  { matchId, personId, rowId }: { matchId: number; personId: null | number; rowId: number },
+  {
+    keepSpelling = false,
+    matchId,
+    personId,
+    rowId,
+  }: { keepSpelling?: boolean; matchId: number; personId: null | number; rowId: number },
   now = new Date(),
-): Promise<'done' | 'missing'> {
+): Promise<ChoiceOutcome> {
   return db.transaction(async (tx) => {
     const row = await findRow(tx, matchId, rowId)
 
     if (row === undefined) {
       return 'missing'
     }
-    if (personId !== null && !(await personExists(tx, personId))) {
+    const person = personId === null ? null : await findPerson(tx, personId)
+
+    if (person === undefined) {
       return 'missing'
     }
 
     await saveOpponentChoice(tx, { clubId: row.clubId, name: row.name, personId, userId }, now)
 
-    return 'done'
+    return keepSpelling && person !== null && (await addSpellingIn(tx, userId, person, row.name, now)) === 'done'
+      ? 'done-spelling'
+      : 'done'
   })
 }
 
@@ -164,22 +177,31 @@ export async function chooseOpponentPerson(
 export async function chooseScorerPerson(
   db: Pick<Database, 'transaction'>,
   userId: number,
-  { goalId, matchId, personId }: { goalId: number; matchId: number; personId: null | number },
+  {
+    goalId,
+    keepSpelling = false,
+    matchId,
+    personId,
+  }: { goalId: number; keepSpelling?: boolean; matchId: number; personId: null | number },
   now = new Date(),
-): Promise<'done' | 'missing'> {
+): Promise<ChoiceOutcome> {
   return db.transaction(async (tx) => {
     const goal = await findScorer(tx, matchId, goalId)
 
     if (goal === undefined) {
       return 'missing'
     }
-    if (personId !== null && !(await personExists(tx, personId))) {
+    const person = personId === null ? null : await findPerson(tx, personId)
+
+    if (person === undefined) {
       return 'missing'
     }
 
     await saveScorerChoice(tx, { matchId, name: goal.name, personId, userId }, now)
 
-    return 'done'
+    return keepSpelling && person !== null && (await addSpellingIn(tx, userId, person, goal.name, now)) === 'done'
+      ? 'done-spelling'
+      : 'done'
   })
 }
 
@@ -338,6 +360,12 @@ export async function searchPersons(
   }
 }
 
+async function findPerson(db: Pick<Database, 'select'>, personId: number) {
+  const [person] = await db.select().from(persons).where(eq(persons.id, personId))
+
+  return person
+}
+
 /** The name and club of a row of the opponent in a match. */
 async function findRow(db: Pick<Database, 'select'>, matchId: number, rowId: number) {
   const [row] = await db
@@ -362,12 +390,6 @@ async function findScorer(db: Pick<Database, 'select'>, matchId: number, goalId:
 /** The goals of the card with scorers: of the opponent, and on no row of a line-up. */
 function inScorerCard(matchId: number) {
   return and(eq(matchGoals.matchId, matchId), isNull(matchGoals.appearanceId), isOpponentScorer())
-}
-
-async function personExists(db: Pick<Database, 'select'>, personId: number) {
-  const [person] = await db.select({ id: persons.id }).from(persons).where(eq(persons.id, personId))
-
-  return person !== undefined
 }
 
 /**
