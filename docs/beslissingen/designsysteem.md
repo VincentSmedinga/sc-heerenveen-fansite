@@ -8496,7 +8496,7 @@
 ## Een legenda eindigt niet op een punt
 
 - **Datum:** 23 december 2026
-- **Besluit:** geen legenda eindigt op een punt, nergens op de site.
+- **Besluit:** geen legenda eindigt op een punt, nergens op de site (tot #2474 nog wel die van de kaart "Hoe hij speelde").
   - Een zin die erop volgt, begint op een eigen regel en houdt zijn punt.
     De legenda is daarvoor een blok (`.hf-table-legend`), dus een pagina zet de zin er gewoon achter.
   - Letters en andere tekens, zoals "W wedstrijden", "Resultaat:" en de "!" van een opvallende uitslag, zijn items van dezelfde legenda als de pictogrammen (`{ abbreviation, name }`), zonder "·" en zonder punten ertussen.

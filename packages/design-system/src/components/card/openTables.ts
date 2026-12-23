@@ -87,8 +87,7 @@ export function widenStage(stage: HTMLElement) {
 
 /**
  * A card without an opened table keeps the columns it has: in a wider block those that wait
- * behind "Toon meer" would show, a folded column would unfold and the full stop of the legend
- * would move.
+ * behind "Toon meer" would show and a folded column would unfold.
  */
 function keepColumns(copy: HTMLElement) {
   for (const part of copy.querySelectorAll<HTMLElement>(`${moreColumns}, ${otherColumnParts}`)) {
