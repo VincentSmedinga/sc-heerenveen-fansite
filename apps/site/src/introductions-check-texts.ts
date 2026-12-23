@@ -4,6 +4,7 @@ import type { Database } from '@fansite/db/client'
 
 import { checkIntroduction } from './introduction-check'
 import { factsHashOf, readFactSheet } from './player-fact-sheet'
+import { fixedFactsSchema, playerFixedFacts } from './player-fixed-facts'
 import { introductionsSchema, playerIntroductions } from './player-introductions'
 
 /**
@@ -12,9 +13,9 @@ import { introductionsSchema, playerIntroductions } from './player-introductions
  */
 export async function checkTexts(db: Database, slugs: readonly string[], introductions = playerIntroductions) {
   const parsed = introductionsSchema.safeParse(introductions)
-  const findings: string[] = parsed.success
-    ? []
-    : parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+  const findings: string[] = [parsed, fixedFactsSchema.safeParse(playerFixedFacts)].flatMap((result) =>
+    result.success ? [] : result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`),
+  )
   const changed: string[] = []
   const wanted = slugs.length === 0 ? Object.keys(introductions) : slugs
 

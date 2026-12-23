@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { PlayerPage } from './player-page'
 import type { PlayerSeasonFacts } from './player-seasons'
 
-import { factSheetOf } from './player-fact-sheet'
+import { factsHashOf, factSheetOf } from './player-fact-sheet'
 
 const page: PlayerPage = {
   age: 37,
@@ -58,12 +58,49 @@ const facts: PlayerSeasonFacts = {
 }
 
 describe('factSheetOf', () => {
+  const counts = { lineups: 0, played: 1, reported: 1, season: '2020/21' }
+
   it.each([
-    ['every report', [{ lineups: 0, played: 1, reported: 1, season: '2020/21' }], true],
-    ['a missing report', [{ lineups: 0, played: 2, reported: 1, season: '2020/21' }], false],
-    ['a season without a match we know', [], false],
-  ])('says whether we have every report: %s', (_name, matchCounts, expected) => {
-    expect(factSheetOf(page, { ...facts, matchCounts }, []).allReports).toBe(expected)
+    ['everything', [counts], true, true],
+    ['a missing report', [{ ...counts, played: 2 }], false, true],
+    ['a goal of ours without a maker', [{ ...counts, unknownScorers: 1 }], true, false],
+    ['a match without a known result', [{ ...counts, unknownResults: 1 }], false, false],
+    ['a season without a match we know', [], false, false],
+  ])('says what is complete: %s', (_name, matchCounts, reports, scorers) => {
+    const sheet = factSheetOf(page, { ...facts, matchCounts }, [])
+
+    expect([sheet.allReports, sheet.allScorers]).toEqual([reports, scorers])
+    for (const figures of [sheet.totals, sheet.seasons[0]!]) {
+      expect(figures.goals).toBe(scorers ? 1 : undefined)
+      for (const name of ['cleanSheets', 'conceded', 'matches', 'red', 'starts', 'yellow'] as const) {
+        expect(figures[name] !== undefined).toBe(reports)
+      }
+      expect(figures).not.toHaveProperty('assists')
+    }
+  })
+
+  it('leaves a total out when one season lacks it', () => {
+    const sheet = factSheetOf(
+      page,
+      {
+        ...facts,
+        matchCounts: [counts, { ...counts, reported: 0, season: '2021/22' }],
+        players: [...facts.players, { season: '2021/22', shirtNumber: 9 }],
+      },
+      [],
+    )
+
+    expect(sheet.totals).toEqual({ goals: 1, seasons: 2 })
+    expect(sheet.seasons[0]).toHaveProperty('matches', 1)
+    expect(sheet.seasons[1]).not.toHaveProperty('matches')
+  })
+
+  it('has the fixed facts of the player, and they change the hash', () => {
+    const fixedFacts = { prizes: [{ prize: 'Zilveren Schoen', source: 'archive' as const, year: 2021 }] }
+    const sheet = factSheetOf({ ...page, fixedFacts }, facts, [])
+
+    expect(sheet.fixedFacts).toEqual(fixedFacts)
+    expect(factsHashOf(sheet)).not.toBe(factsHashOf(factSheetOf(page, facts, [])))
   })
 
   it('counts as the page does, with the home club first', () => {
@@ -82,9 +119,8 @@ describe('factSheetOf', () => {
         start: 'invaller',
       },
     ])
-    expect(sheet.totals).toMatchObject({ assists: 1, goals: 1, matches: 1, seasons: 1, starts: 0 })
+    expect(sheet.totals).toEqual({ goals: 1, seasons: 1 })
     expect(sheet.seasons[0]).toMatchObject({ missingReports: 2, season: '2020/21', shirtNumber: 9 })
-    expect(sheet.allReports).toBe(false)
     expect(sheet.country).toBe('Nederland')
   })
 

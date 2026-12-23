@@ -5,7 +5,6 @@ import {
   AiLabel,
   Card,
   CountryName,
-  countryName,
   Heading,
   KeyFigures,
   Link,
@@ -28,10 +27,12 @@ import { type AgainstMatch, againstNewestFirst, loadAgainstMatches } from '#src/
 import { type PlayerAside, playerAsideOf } from '#src/player-aside'
 import { type CareerMomentChoice, careerMoments } from '#src/player-career'
 import { goalQuartersOf, howHePlayedOf, howPerMatchOf, playerRecordOf, seasonBarsOf } from '#src/player-charts'
+import { playerDescription } from '#src/player-description'
 import { playerKeyFigures } from '#src/player-key-figures'
-import { lastArchiveSeason, loadPlayerPage, periodsOf, playerAddress, type PlayerPage } from '#src/player-page'
+import { lastArchiveSeason, loadPlayerPage, playerAddress, type PlayerPage } from '#src/player-page'
 import { loadPlayerRatings, type PlayerRatings } from '#src/player-ratings'
 import {
+  completeGoalsOf,
   loadPlayerSeasonFacts,
   loadPlayerSeasons,
   playerCompetitionOptions,
@@ -55,9 +56,9 @@ import { withBranch } from '#src/title'
 import { TribuneCard } from '#src/TribuneCard'
 
 /**
- * The title and description of the page of a player. The description has his line, country
- * and seasons, and never his date of birth. An unknown player has none: the page is "niet
- * gevonden".
+ * The title and description of the page of a player. Code makes the description
+ * (`playerDescription`), and it never has his date of birth. An unknown player has none: the
+ * page is "niet gevonden".
  */
 export async function playerMetadata(slug: string): Promise<Metadata> {
   const loaded = await loadPlayerPage(slug)
@@ -71,17 +72,9 @@ export async function playerMetadata(slug: string): Promise<Metadata> {
   }
 
   const { page } = loaded
-  const periods = periodsOf(page.seasons)
-  const country = page.country === undefined ? undefined : countryName(page.country)
-  const who = [page.line, country === undefined ? undefined : `uit ${country}`]
-    .filter((part) => part !== undefined)
-    .join(' ')
 
   return seasonPageMetadata(playersPath, playerAddress(page.slug), {
-    // With an introduction, its sentence for search engines and for sharing (#2434).
-    description:
-      page.introduction?.summary ??
-      `${page.name}${who === '' ? '' : `, ${who}`}. Bij sc Heerenveen ${periodsText(periods)}. Met de bron erbij.`,
+    description: playerDescription(page, await readCompleteGoals(page)),
     title: `${page.name} – Spelers`,
   })
 }
@@ -313,18 +306,6 @@ function lineName(line: PlayerPage['line']) {
   return line === undefined ? undefined : `${line.charAt(0).toUpperCase()}${line.slice(1)}`
 }
 
-/** Words as a list in Dutch: "a", "a en b", "a, b en c". */
-function listText(words: readonly string[]) {
-  return words.length < 2 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} en ${words.at(-1)}`
-}
-
-/** The seasons in words: "in 2004/05", "van 2002/03 tot en met 2003/04 en in 2007/08". */
-function periodsText(periods: readonly { first: string; last: string }[]) {
-  return listText(
-    periods.map(({ first, last }) => (first === last ? `in ${first}` : `van ${first} tot en met ${last}`)),
-  )
-}
-
 /**
  * The credit: Wikipedia with his article and the licence of our data, with the
  * sc Heerenveen Fansite when he played a season up to 2006/07. For a player whose article was
@@ -457,6 +438,13 @@ async function readCareer(seasons: readonly PlayerSeason[], current: string) {
     moments,
     seasonHref: (season: string) => seasonAddress(playersPath, season, current),
   }
+}
+
+/** His goals for us when we have them all, for the description (#2444). */
+async function readCompleteGoals(page: PlayerPage) {
+  const facts = await readFacts(page)
+
+  return facts === undefined ? undefined : completeGoalsOf(facts)
 }
 
 /** What the side column reads besides the seasons, or undefined when that failed (logged). */

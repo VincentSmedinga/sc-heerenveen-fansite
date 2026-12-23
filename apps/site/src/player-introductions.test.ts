@@ -9,7 +9,7 @@ import {
 } from './player-introductions'
 
 const words = (count: number) => Array.from({ length: count }, () => 'woord').join(' ')
-const entry = { factsHash: 'a'.repeat(64), summary: 'Een zin over sc Heerenveen.', text: words(50) }
+const entry = { factsHash: 'a'.repeat(64), text: words(50) }
 
 describe('player-introductions.json', () => {
   it('holds only whole introductions', () => {
@@ -18,12 +18,11 @@ describe('player-introductions.json', () => {
 
   it.each([
     ['an unknown field', { ...entry, approved: true }],
-    ['a missing field', { factsHash: entry.factsHash, text: entry.text }],
+    ['a missing field', { factsHash: entry.factsHash }],
+    ['the sentence of before', { ...entry, summary: 'Een zin over sc Heerenveen.' }],
     ['a line break in the text', { ...entry, text: `${words(20)}\n${words(20)}` }],
-    ['a line break in the summary', { ...entry, summary: 'Een\u2028zin.' }],
     ['34 words', { ...entry, text: words(34) }],
     ['111 words', { ...entry, text: words(111) }],
-    ['a summary of 156 characters', { ...entry, summary: 'a'.repeat(156) }],
     ['a hash that is none', { ...entry, factsHash: 'abc' }],
   ])('refuses %s', (_name, value) => {
     expect(introductionsSchema.safeParse({ 'piet-test': value }).success).toBe(false)
@@ -31,7 +30,7 @@ describe('player-introductions.json', () => {
 
   it.each([
     ['35 words', { ...entry, text: words(35) }],
-    ['110 words and a summary of 155 characters', { ...entry, summary: 'a'.repeat(155), text: words(110) }],
+    ['110 words', { ...entry, text: words(110) }],
   ])('takes %s', (_name, value) => {
     expect(introductionsSchema.safeParse({ 'piet-test': value }).success).toBe(true)
   })

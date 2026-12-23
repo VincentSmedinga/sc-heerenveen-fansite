@@ -10,6 +10,7 @@
     "e2e",
     "src",
     "src/name-widths.json",
+    "src/player-fixed-facts.json",
     "src/player-introductions.json",
     "next.config.ts",
     "playwright.config.ts",

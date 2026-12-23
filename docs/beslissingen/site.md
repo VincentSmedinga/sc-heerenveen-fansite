@@ -13549,6 +13549,7 @@
 - **Nadeel:** een tekst verandert niet mee met de gegevens.
   De opdracht `introductions check` noemt de teksten van wie het feitenblad is veranderd.
 - **Alternatieven:** zinnen uit sjablonen in code (vlak en steeds hetzelfde); met de hand schrijven; een tabel met een veld in het beheer; de host die zelf de API aanroept.
+- **Later:** zie _Een inleiding noemt alleen volledige totalen_ in `redactie.md` (23 december 2026): het feitenblad heeft alleen nog volledige totalen en ook vaste voetbalfeiten (#2444).
 
 ## De inleiding van een speler staat los, zonder kop of kaart
 
@@ -13560,3 +13561,18 @@
 - **Nadeel:** op een telefoon kan een lange tekst de cijfers deels onder de vouw duwen.
   Een "Lees verder" zou het label verbergen.
 - **Alternatieven:** een kaart met of zonder kop.
+- **Later:** zie _Code maakt de beschrijving van een speler voor zoekmachines_ (23 december 2026): de zin voor zoekmachines is vervallen (#2444).
+
+## Code maakt de beschrijving van een speler voor zoekmachines
+
+- **Datum:** 23 december 2026
+- **Besluit:** code maakt voor elke speler, met of zonder inleiding, de `description` en `og:description` (`player-description.ts`, #2444).
+  De volgorde is naam, nationaliteit en linie, geboorteplaats, seizoenen en jaren, en dan zijn doelpunten en zijn interlands of zijn clubs ervoor en erna.
+  Ze is hooguit 155 tekens en bestaat uit hele zinnen; wat niet past, valt van achteren af.
+  Ze zegt niets over de site, niet "we", en geen geboorteplaats die de pagina niet toont.
+  - **Doelpunten** alleen als we van elk doelpunt van sc Heerenveen in zijn seizoenen de maker kennen, meer dan nul, en niet bij een doelman.
+  - **Interlands of clubs** komen uit de vaste voetbalfeiten; heeft hij interlands, dan noemt ze die en geen clubs.
+  - **Een speler in de selectie van nu** krijgt "sinds" in plaats van een laatste jaar.
+  - **Een land** zonder bijvoeglijk naamwoord in `demonyms.ts` noemt ze niet.
+- **Waarom:** ze typeert de speler, is voor elke speler gelijk van opbouw en hoeft niet nagekeken te worden.
+- **Alternatieven:** een geschreven zin per tekst.

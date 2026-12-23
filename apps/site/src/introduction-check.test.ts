@@ -17,6 +17,7 @@ const sheet: FactSheet = {
     },
   ],
   allReports: false,
+  allScorers: false,
   birthPlace: 'Testdorp',
   birthYear: 1989,
   country: 'Denemarken',
@@ -36,14 +37,19 @@ const sheet: FactSheet = {
     },
   ],
   name: 'Piet de Proef',
-  seasons: [
-    { goals: 1, matches: 1, missingReports: 3, season: '2020/21', shirtNumber: 6, source: 'some-lineups', starts: 1 },
-  ],
+  seasons: [{ missingReports: 3, season: '2020/21', shirtNumber: 6, source: 'some-lineups' }],
+  totals: { seasons: 1 },
+}
+
+/** The same player with every report and every scorer. */
+const complete: FactSheet = {
+  ...sheet,
+  allReports: true,
+  allScorers: true,
   totals: { goals: 1, matches: 21, seasons: 1, starts: 1 },
 }
 
-const summary = 'Piet de Proef speelde in 2020/21 voor sc Heerenveen.'
-const check = (text: string, of = sheet) => checkIntroduction(of, { summary, text })
+const check = (text: string, of = sheet) => checkIntroduction(of, { text })
 
 describe('checkIntroduction', () => {
   it('finds nothing in a text that keeps to the sheet', () => {
@@ -51,24 +57,101 @@ describe('checkIntroduction', () => {
       check(
         'De Deense middenvelder uit Testdorp scoorde op 11 april 2012 drie keer voor FC Voorbeeld en wij verloren met 0–5. ' +
           'Bijna negen jaar later droeg De Proef nummer 6. In de kwartfinale van de KNVB Beker tegen Testclub maakte hij in de 88e minuut de 4–3. ' +
-          'Zijn 21 wedstrijden begonnen in februari 2021, in het seizoen 2020/21, en in de eerste helft niet eerder.',
+          'Zijn wedstrijden begonnen in februari 2021, in het seizoen 2020/21, en in de eerste helft niet eerder.',
       ),
     ).toEqual([])
   })
 
   it('takes a written number or a plain word at the start of a sentence for no name', () => {
-    expect(check('Zeker. Eenentwintig wedstrijden. Verdediger was hij niet.')).toEqual([])
+    expect(check('Eenentwintig wedstrijden. Verdediger was hij niet.', complete)).toEqual([])
   })
 
-  it('counts our goals and matches per opponent', () => {
-    const twice = { ...sheet.matches[0]!, date: '2021-02-20', goals: ['1', '2', '3', '4'] }
-    const of = { ...sheet, matches: [...sheet.matches, twice] }
+  const twice = { ...sheet.matches[0]!, date: '2021-02-20', goals: ['1', '2', '3', '4'] }
+
+  it('counts our goals and matches per opponent when we have them all', () => {
+    const of = { ...complete, matches: [...complete.matches, twice] }
 
     expect(check('Tegen Testclub maakte hij vijf keer een doelpunt.', of)).toEqual([])
   })
 
-  it('refuses "eerst" without every report', () => {
-    expect(check('Toen scoorde hij voor het eerst.')).toEqual([expect.stringContaining('"eerst" can\'t be said')])
+  // Enough matches that their count is no other number on the sheet.
+  const times = <Item>(count: number, item: Item) => Array.from({ length: count }, () => item)
+  const seven = [...complete.matches, ...times(6, { ...sheet.matches[0]!, date: '2021-02-20', goals: [] })]
+
+  it.each([
+    ['his matches', 'Hij speelde zeven wedstrijden.', { allReports: false }],
+    ['his goals per opponent', 'Tegen Testclub maakte hij vijf keer een doelpunt.', { allScorers: false }],
+  ])('reports a count of %s that is not complete', (_name, text, missing) => {
+    const matches = text.includes('wedstrijden') ? seven : [...complete.matches, twice]
+
+    expect(check(text, { ...complete, matches })).toEqual([])
+    expect(check(text, { ...complete, ...missing, matches })).toEqual([expect.stringContaining('is not on the sheet')])
+  })
+
+  it.each([
+    ['the matches against us', 'Zeven wedstrijden kwamen er tegen ons.'],
+    ['his goals against us', 'Hij maakte er vier tegen ons.'],
+  ])('never counts %s', (_name, text) => {
+    const more = times(6, { ...complete.against[0]!, date: '2013-04-11', goals: [] })
+    const against = [
+      ...complete.against,
+      { ...complete.against[0]!, date: '2013-04-12', goals: ['1'] },
+      ...more.slice(1),
+    ]
+
+    expect(check(text, { ...complete, against })).toEqual([expect.stringContaining('is not on the sheet')])
+  })
+
+  it.each([
+    ['Hij maakte zeker 1 doelpunt.', 'zeker'],
+    ['Van de wedstrijden die we kennen won hij.', 'die we kennen'],
+    ['Zijn bekende goal kwam in 2021.', 'bekende'],
+    ['Van dat jaar kennen we de 4–3.', 'kennen we'],
+    ['Meer weten we niet.', 'weten we'],
+    ['In onze gegevens staat de 4–3.', 'In onze gegevens'],
+  ])('refuses the doubt in "%s", also with every report', (text, word) => {
+    expect(check(text, complete)).toContainEqual(expect.stringContaining(`"${word}" can't be said`))
+  })
+
+  it.each(['meestal', 'vaak', 'altijd', 'laatste', 'eerst', 'eerste', 'enige', 'nooit'])(
+    'refuses "%s" without every report',
+    (word) => {
+      expect(check(`Hij scoorde ${word}.`)).toEqual([expect.stringContaining(`"${word}" can't be said`)])
+      expect(check(`Hij scoorde ${word}.`, complete)).toEqual([])
+    },
+  )
+
+  it('takes a set phrase and a word that a fixed fact says', () => {
+    expect(
+      check('Na de laatste speeldag speelde hij nooit in de eerste divisie.', {
+        ...sheet,
+        fixedFacts: { prizes: [{ prize: 'Nooit opgeven', source: 'archive', year: 2021 }] },
+      }),
+    ).toEqual([])
+  })
+
+  const fixedFacts: NonNullable<FactSheet['fixedFacts']> = {
+    clubs: [{ club: 'Voorbeeld Boys', source: 'archive', when: 'after', year: 2023 }],
+    internationals: [{ caps: 17, source: 'archive', team: 'Verzinland' }],
+    matches: [{ date: '2021-02-17', note: 'Zijn moeder Truus zat op de tribune met 31 anderen.', source: 'archive' }],
+    prizes: [{ prize: 'Zilveren Schoen', source: 'archive and Wikipedia', year: 2024 }],
+  }
+
+  it('takes the numbers and names of the fixed facts', () => {
+    const text =
+      'In 2023 ging hij naar Voorbeeld Boys. Hij speelde 17 interlands voor Verzinland. ' +
+      'Met Truus en 31 anderen. In 2024 won hij de Zilveren Schoen.'
+
+    expect(check(text, { ...sheet, fixedFacts })).toEqual([])
+    expect(check(text).length).toBeGreaterThan(5)
+  })
+
+  it('reports a fact of a match that is not on the sheet', () => {
+    const matches = [{ ...fixedFacts.matches![0]!, date: '2021-02-18' }]
+
+    expect(check('Hij speelde.', { ...sheet, fixedFacts: { matches } })).toEqual([
+      'facts: the match of 2021-02-18 is not on the sheet',
+    ])
   })
 
   it.each([
@@ -83,21 +166,8 @@ describe('checkIntroduction', () => {
     ['a score in the wrong order', 'Wij verloren met 5–0.', 'the home club first: 0–5'],
     ['a name', 'Daarna ging hij naar Ajax.', '"Ajax" is no name'],
     ['a name at the start of a sentence', 'Ajax haalde hem.', '"Ajax" is no name'],
-    ['"eerste" with reports missing', 'Het was zijn eerste doelpunt.', '"eerste" can\'t be said'],
-    ['"nooit" with reports missing', 'Hij verloor nooit.', '"nooit" can\'t be said'],
   ])('reports %s', (_name, text, finding) => {
     expect(check(text)).toEqual([expect.stringContaining(finding)])
-  })
-
-  it('allows "eerste" when we have every report', () => {
-    expect(check('Het was zijn eerste doelpunt.', { ...sheet, allReports: true })).toEqual([])
-  })
-
-  it('asks the sentence for search engines to name sc Heerenveen and not to say "we"', () => {
-    expect(checkIntroduction(sheet, { summary: 'Piet speelde bij ons.', text: '' })).toEqual([
-      'summary: does not name "sc Heerenveen"',
-      'summary: says "we" or "ons"',
-    ])
   })
 })
 
@@ -111,5 +181,8 @@ describe('factsHashOf', () => {
   it('changes with a fact', () => {
     expect(factsHashOf(sheet)).toMatch(/^[0-9a-f]{64}$/u)
     expect(factsHashOf({ ...sheet, birthYear: 1990 })).not.toBe(factsHashOf(sheet))
+    expect(
+      factsHashOf({ ...sheet, fixedFacts: { prizes: [{ prize: 'Schoen', source: 'archive', year: 2024 }] } }),
+    ).not.toBe(factsHashOf({ ...sheet, fixedFacts: { prizes: [{ prize: 'Schoen', source: 'archive', year: 2023 }] } }))
   })
 })

@@ -68,7 +68,7 @@ describe('the introductions command', () => {
 
 describe('checkTexts', () => {
   const text = Array.from({ length: 40 }, () => 'woord').join(' ')
-  const entry = { factsHash: 'a'.repeat(64), summary: 'Jan Voorbeeld speelde voor sc Heerenveen.', text }
+  const entry = { factsHash: 'a'.repeat(64), text }
 
   it('names a player whose fact sheet changed since the text was written', async () => {
     const sheet = await readFactSheet(database.db, 'jan-voorbeeld')

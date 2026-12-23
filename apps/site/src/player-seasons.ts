@@ -17,7 +17,7 @@ import {
 import { nameInFront, shownAppearanceName } from '@fansite/db/shown-name'
 import { tookPart } from '@fansite/db/took-part'
 import { minutesPlayed } from '@fansite/shared/match-report'
-import { and, count, countDistinct, eq, inArray, or } from 'drizzle-orm'
+import { and, count, countDistinct, eq, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm'
 import { cache } from 'react'
 
 import { type CompetitionChoice, countsFor, optionsOf } from './competition'
@@ -160,9 +160,19 @@ export type PlayerSeasonFacts = {
   }[]
   /**
    * The played matches of the seasons he has a row in, how many have a report that is
-   * `klaar`, and how many a report with our line-up of eleven, finished or not.
+   * `klaar`, and how many a report with our line-up of eleven, finished or not. For the fact
+   * sheet and the description of his page (#2444) also what we miss: the played matches in
+   * which not every goal of ours has a maker (`unknownScorers`), and the matches that were
+   * played without a known result (`unknownResults`).
    */
-  matchCounts: readonly { lineups: number; played: number; reported: number; season: string }[]
+  matchCounts: readonly {
+    lineups: number
+    played: number
+    reported: number
+    season: string
+    unknownResults?: number
+    unknownScorers?: number
+  }[]
   /** His minutes in each appearance in a report, finished or not (see `minutesPlayed`). */
   minutes: readonly { competition: Competition; matchId: number; minutes: number; season: string }[]
   /** His rows in `players`: the season and the shirt number. */
@@ -203,6 +213,38 @@ export type SeasonAppearance = {
  * The rule is in #785: the line-ups first, then the table, then the line-ups that there are.
  */
 export type SeasonSource = 'lineups' | 'none' | 'some-lineups' | 'wikipedia'
+
+/** His goals for us over all his seasons, or undefined when we may miss one (#2444). */
+export function completeGoalsOf({ goals, matchCounts, players: rows }: PlayerSeasonFacts): number | undefined {
+  const seasons = [...new Set(rows.map((row) => row.season))]
+  const complete =
+    seasons.length > 0 && seasons.every((season) => everyScorer(matchCounts.find((row) => row.season === season)))
+
+  return complete ? goals.filter((goal) => seasons.includes(goal.season)).length : undefined
+}
+
+/**
+ * Whether we have the report of every match of a season, so the matches, line-ups, cards and
+ * clean sheets of a player are complete (#2444).
+ */
+export function everyReport(counts: PlayerSeasonFacts['matchCounts'][number] | undefined) {
+  return (
+    counts !== undefined && counts.played > 0 && counts.reported >= counts.played && (counts.unknownResults ?? 0) === 0
+  )
+}
+
+/**
+ * Whether we know the maker of every goal of ours in a season, so the goals of a player are
+ * complete (#2444). An own goal of an opponent has its maker too.
+ */
+export function everyScorer(counts: PlayerSeasonFacts['matchCounts'][number] | undefined) {
+  return (
+    counts !== undefined &&
+    counts.played > 0 &&
+    (counts.unknownResults ?? 0) === 0 &&
+    (counts.unknownScorers ?? 0) === 0
+  )
+}
 
 /**
  * The part of `PlayedHow` a match he was on the pitch in counts for, in the order of #1880: he
@@ -390,6 +432,7 @@ export async function readPlayerSeasonFacts(
     tables,
     assistGivers,
     clubMatches,
+    gaps,
   ] = await Promise.all([
     // Every report, finished or not: the minutes count both, the other figures only `klaar`.
     db
@@ -503,6 +546,26 @@ export async function readPlayerSeasonFacts(
       .from(matches)
       .leftJoin(matchReports, eq(matchReports.matchId, matches.id))
       .where(played),
+    // The matches that leave a goal of ours without a maker, or their result unknown (#2444).
+    db
+      .select({ goalsFor: matches.goalsFor, season: matches.season })
+      .from(matches)
+      .leftJoin(
+        matchGoals,
+        and(
+          eq(matchGoals.matchId, matches.id),
+          eq(matchGoals.ours, true),
+          or(
+            eq(matchGoals.ownGoal, true),
+            isNotNull(matchGoals.personId),
+            isNotNull(matchGoals.playerId),
+            isNotNull(matchGoals.appearanceId),
+          ),
+        ),
+      )
+      .where(and(inArray(matches.season, seasons), inArray(matches.status, ['played', 'result_unknown'])))
+      .groupBy(matches.id, matches.season, matches.goalsFor)
+      .having(or(isNull(matches.goalsFor), ne(count(matchGoals.id), matches.goalsFor))),
   ])
   const cardsOf = (id: number) => cards.filter((card) => card.appearanceId === id).map((card) => card.kind)
   const wentOff = new Set(substitutions.map((row) => row.outId))
@@ -583,6 +646,8 @@ export async function readPlayerSeasonFacts(
       played: total,
       reported: reportedCounts.find((row) => row.season === season)?.reported ?? 0,
       season,
+      unknownResults: gaps.filter((row) => row.season === season && row.goalsFor === null).length,
+      unknownScorers: gaps.filter((row) => row.season === season && row.goalsFor !== null).length,
     })),
     minutes: appearances.map((appearance) => ({
       competition: appearance.competition,
