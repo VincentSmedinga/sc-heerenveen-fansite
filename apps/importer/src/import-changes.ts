@@ -2,10 +2,12 @@
 // `pnpm run import:changes`, and on the host `import.mjs --changes`. Without an argument it
 // lists them. `accept` and `reject`, with numbers or `all`, decide them (see
 // `match-changes.ts`). It never asks Wikipedia.
+import type { Database } from '@fansite/db/client'
 import type { MatchChange } from '@fansite/db/schema'
 
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { secondSourceOf, takenOverAt } from '@fansite/db/match-conflicts'
+import { needsConfirmation, readMatchContents } from '@fansite/db/match-contents'
 
 import type { ImportOptions } from './import-feeds.ts'
 
@@ -24,10 +26,11 @@ export type ChangesRequest =
 
 /**
  * The lines that show a change that waits: the two values and when it is taken over, or that
- * it waits for a person. A change of a season that is over is never taken over (`takenOverAt`).
+ * it waits for a person. A change of a season that is over is never taken over (`takenOverAt`),
+ * and neither is the removal of a match that `kept` says has input of fans, quotes or a report.
  */
-export function describeWaitingChange(change: MatchChange, now: Date): string[] {
-  const takenOver = takenOverAt(change, now)
+export function describeWaitingChange(change: MatchChange, now: Date, kept = false): string[] {
+  const takenOver = kept ? undefined : takenOverAt(change, now)
   const second = secondSourceOf(change.reason)
   const seen = `first seen ${formatTime(change.firstSeenAt)}, last seen ${formatTime(change.lastSeenAt)}, seen ${change.timesSeen} ${change.timesSeen === 1 ? 'time' : 'times'}`
 
@@ -41,12 +44,36 @@ export function describeWaitingChange(change: MatchChange, now: Date): string[] 
     ]
   }
 
+  const stays = kept
+    ? 'the match has input of fans, quotes or a report, so it waits until a person decides in the admin'
+    : 'the season is over or nearly over, so it waits until a person decides'
+
   return [
     `${nameChange(change)}: ${printable(change.reason)}`,
     `  now: ${printable(change.oldValue)}`,
     `  Wikipedia: ${change.newValue === null ? 'the match is not on the page' : printable(change.newValue)}`,
-    `  ${seen}; ${takenOver === undefined ? 'the season is over or nearly over, so it waits until a person decides' : `taken over from ${formatTime(takenOver)} if it stays`}`,
+    `  ${seen}; ${takenOver === undefined ? stays : `taken over from ${formatTime(takenOver)} if it stays`}`,
   ]
+}
+
+/**
+ * The numbers of the waiting removals the import never takes over, because the match has input
+ * of fans, quotes or a report (issue 2431).
+ */
+export async function keptRemovals(db: Pick<Database, 'select'>, waiting: MatchChange[]): Promise<Set<number>> {
+  const removals = waiting.filter((change) => change.part === null && change.newValue === null)
+  const contents = await readMatchContents(
+    db,
+    removals.flatMap((change) => (change.matchId === null ? [] : [change.matchId])),
+  )
+
+  return new Set(
+    removals.flatMap((change) => {
+      const found = change.matchId === null ? undefined : contents.get(change.matchId)
+
+      return found !== undefined && needsConfirmation(found) ? [change.id] : []
+    }),
+  )
 }
 
 /** One line to name a change: its number, its match and what changed. */
@@ -108,8 +135,10 @@ export async function runChangesCommand(
       const waiting = await waitingChanges(db)
 
       write(waiting.length === 0 ? 'No changes wait.' : `Changes that wait: ${waiting.length}`)
+      const kept = await keptRemovals(db, waiting)
+
       for (const change of waiting) {
-        for (const line of describeWaitingChange(change, clock())) {
+        for (const line of describeWaitingChange(change, clock(), kept.has(change.id))) {
           write(line)
         }
       }

@@ -1,6 +1,7 @@
 'use server'
 
 import { secondSourceOf } from '@fansite/db/match-conflicts'
+import { contentsToken, describeContents, readMatchContents } from '@fansite/db/match-contents'
 import { redirect } from 'next/navigation'
 
 import type { AddFormState } from '#src/beheer/match-add-fields'
@@ -54,7 +55,13 @@ import { backPathOf, matchesPath, matchPartPath, matchPath } from './paths'
 export type ConflictFormState = { error?: string }
 
 /** Where the form that decides a held change of Wikipedia comes back to, with its error. */
-export type HeldChangeFormState = { error?: string }
+export type HeldChangeFormState = {
+  /** What goes with the match when it is taken away, which the editor still has to confirm. */
+  confirm?: { lost: string; token: string }
+  error?: string
+  /** The reason as it was sent, so it stays in the field for the confirmation. */
+  reason?: string | undefined
+}
 
 /** Where the form for removing the entry of a match comes back to, with its error. */
 export type RemoveFormState = { error?: string }
@@ -213,9 +220,28 @@ export async function submitHeldChange(
     }
   }
 
+  const confirmed = formData.get('bevestigd')
   const outcome = await forgettingPlayerPages(() =>
-    decideHeldChange(getDatabase().db, userId, id, decision === 'overnemen' ? 'take-over' : 'keep', reason.reason),
+    decideHeldChange(
+      getDatabase().db,
+      userId,
+      id,
+      decision === 'overnemen' ? 'take-over' : 'keep',
+      reason.reason,
+      new Date(),
+      typeof confirmed === 'string' ? confirmed : undefined,
+    ),
   )
+
+  // Taking the match away also takes what hangs on it: the editor confirms that first, and
+  // once more when something was added since (issue 2431).
+  if (outcome === 'needs-confirmation') {
+    const contents = (await readMatchContents(getDatabase().db, [change.matchId])).get(change.matchId)
+
+    if (contents !== undefined) {
+      return { confirm: { lost: describeContents(contents), token: contentsToken(contents) }, reason: reason.reason }
+    }
+  }
 
   redirect(
     outcome === 'done'

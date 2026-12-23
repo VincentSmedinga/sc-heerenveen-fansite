@@ -230,6 +230,13 @@ async function decideWaiting(
       return { change, message: kind === 'keep' ? 'rejected' : 'accepted', ok: true }
     case 'gone':
       return { change, message: 'the match is not in the database any more', ok: false }
+    case 'needs-confirmation':
+      return {
+        change,
+        message:
+          'the match has input of fans, quotes of the forum or a report, so removing it is confirmed in the admin: open the match there, or reject the change',
+        ok: false,
+      }
     case 'no-proposal':
       return { change, message: 'the change has no proposal to apply', ok: false }
     case 'not-waiting':

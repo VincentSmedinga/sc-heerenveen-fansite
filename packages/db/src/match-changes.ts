@@ -10,6 +10,7 @@ import type { ConflictOutcome } from './match-conflicts.ts'
 import type { Competition, Match, MatchChange, MatchStatus, NewMatchGoal } from './schema.ts'
 
 import { recordAction } from './audit-log.ts'
+import { contentsToken, describeContents, needsConfirmation, readMatchContents } from './match-contents.ts'
 import { dropHalfTimeThatNoLongerFits } from './match-edits.ts'
 import { applyOpponentChoices } from './opponent-choices.ts'
 import { linkMatchToReferee } from './referees.ts'
@@ -21,9 +22,19 @@ import { storeCompleteness } from './store-completeness.ts'
  * A decision about a held change. `take-over` makes the match what the change proposes (or
  * deletes it, when Wikipedia does not name it any more), `keep` leaves the match as it is.
  * `userId` is the account that decided, or `null` for the command. A held change is only ever
- * decided by a person here, so the `resolution` is `person`.
+ * decided by a person here, so the `resolution` is `person`. `confirmed` is the token of what
+ * goes with the match (`contentsToken`) that the person saw and agreed to; the command has
+ * none.
  */
-export type ChangeDecision = { kind: 'keep' | 'take-over'; reason?: string | undefined; userId: null | number }
+export type ChangeDecision = {
+  confirmed?: string | undefined
+  kind: 'keep' | 'take-over'
+  reason?: string | undefined
+  userId: null | number
+}
+
+/** `needs-confirmation`: the removal takes things with it that the person did not confirm. */
+export type ChangeOutcome = 'needs-confirmation' | ConflictOutcome
 
 /** A goal as it is kept: what the page says, and the player of ours it is linked to or null. */
 export type LinkedGoal = ReadGoal & {
@@ -158,13 +169,15 @@ type Writer = Pick<Database, 'delete' | 'insert' | 'select' | 'update'>
  * empty; keeping it leaves the match. Either way the change is decided, with the account and
  * the moment, and `match.take-over` or `match.keep` with the reason goes in the log, in the
  * same transaction. A change that is decided already, or whose match is gone, changes nothing.
+ * A removal of a match with fans' input, quotes or a report changes nothing either unless the
+ * decision confirms exactly what there is now (issue 2431), and the log says what went.
  */
 export async function decideChange(
   db: Writer,
   changeId: number,
   decision: ChangeDecision,
   now: Date,
-): Promise<ConflictOutcome> {
+): Promise<ChangeOutcome> {
   const [change] = await db.select().from(matchChanges).where(eq(matchChanges.id, changeId)).for('update')
 
   if (change === undefined || change.status !== 'pending' || change.part !== null) {
@@ -187,8 +200,18 @@ export async function decideChange(
     return 'gone'
   }
 
+  let lost = ''
+
   if (decision.kind === 'take-over') {
     if (change.newValue === null) {
+      const contents = (await readMatchContents(db, [match.id])).get(match.id)
+
+      if (contents !== undefined && needsConfirmation(contents)) {
+        if (decision.confirmed !== contentsToken(contents)) {
+          return 'needs-confirmation'
+        }
+        lost = `. Weg met de wedstrijd: ${describeContents(contents)}`
+      }
       await db.delete(matches).where(eq(matches.id, match.id))
     } else {
       const proposal = decodeProposal(change.proposal)
@@ -216,7 +239,7 @@ export async function decideChange(
     db,
     {
       action: decision.kind === 'take-over' ? 'match.take-over' : 'match.keep',
-      detail: describeChange(change),
+      detail: `${describeChange(change)}${lost}`,
       itemId: match.id,
       reason: decision.reason,
       userId: decision.userId,

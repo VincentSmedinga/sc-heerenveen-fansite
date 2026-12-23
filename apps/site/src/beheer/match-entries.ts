@@ -2,8 +2,9 @@ import type { Database } from '@fansite/db/client'
 import type { Match, MatchChange, MatchEdit, MatchGoal } from '@fansite/db/schema'
 
 import { updateHalfTimeFromGoals } from '@fansite/db/half-time-from-goals'
-import { decideChange } from '@fansite/db/match-changes'
+import { type ChangeOutcome, decideChange } from '@fansite/db/match-changes'
 import { type ConflictOutcome, decideConflict, partLabels } from '@fansite/db/match-conflicts'
+import { readMatchContents } from '@fansite/db/match-contents'
 import {
   describeEntryFacts,
   describeEntryGoals,
@@ -152,8 +153,10 @@ export async function decideHeldChange(
   kind: 'keep' | 'take-over',
   reason: string | undefined,
   now = new Date(),
-): Promise<ConflictOutcome> {
-  return db.transaction((transaction) => decideChange(transaction, id, { kind, reason, userId }, now))
+  // What goes with a removed match that the editor saw and agreed to (`contentsToken`).
+  confirmed?: string,
+): Promise<ChangeOutcome> {
+  return db.transaction((transaction) => decideChange(transaction, id, { confirmed, kind, reason, userId }, now))
 }
 
 /** The difference with this number if it waits, or undefined. */
@@ -210,6 +213,7 @@ export async function findMatch(db: Pick<Database, 'select'>, id: number) {
     .where(eq(matchReports.matchId, id))
 
   return {
+    contents: (await readMatchContents(db, [id])).get(id),
     differences: await waitingDifferences(db, id),
     edit: edit === undefined ? undefined : { ...edit.row, editedByName: edit.editedByName },
     goals,

@@ -2,6 +2,8 @@ import type { Database } from '@fansite/db/client'
 import type { Competition, Match, MatchGoal, MatchImport, WikipediaPageKind } from '@fansite/db/schema'
 
 import { createClubBook, repairClubs } from '@fansite/db/clubs'
+import { conflictStandsMs } from '@fansite/db/match-conflicts'
+import { hasFanInput, readMatchContents } from '@fansite/db/match-contents'
 import { goalFieldsOf, lockedFields, type MatchPart } from '@fansite/db/match-edits'
 import { compareClaim, findMatchByDate } from '@fansite/db/match-lookup'
 import { readSpelledPersons } from '@fansite/db/person-spellings'
@@ -9,6 +11,7 @@ import { createPersonBook, storePersonNames } from '@fansite/db/persons'
 import { linkMatchToReferee } from '@fansite/db/referees'
 import {
   matchAnnouncements,
+  matchChanges,
   matches,
   matchGoals,
   matchImports,
@@ -22,7 +25,7 @@ import { seasonOf, seasonStart } from '@fansite/db/season'
 import { type NamedPlayer, readNamedPlayers } from '@fansite/db/shown-name'
 import { keepSourceDifferences, readTakenOverParts } from '@fansite/db/source-differences'
 import { linkMatchToStadium } from '@fansite/db/stadiums'
-import { and, asc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm'
 
 import type { Judgement } from './classify-change.ts'
 import type { Fetcher } from './fetcher.ts'
@@ -800,6 +803,94 @@ function goalsOf(
 const playoffCompetitions: Competition[] = ['Play-offs Conference League', 'Play-offs Europa League']
 
 /** Whether the season has a match of the play-offs in the database. */
+/**
+ * Renames the rounds the page calls differently now (#2431). A match of Wikipedia that is no
+ * longer on the page under its round, and a match of the page that the season has no round for,
+ * on the same day, in the same competition and against the same club, are one match when
+ * neither fits another. The row stays, with its address and everything that hangs on it. A
+ * change that waits for the old name is replaced, and what was decided about it moves along.
+ */
+async function followRenamedRounds(
+  db: Pick<Database, 'delete' | 'insert' | 'select' | 'update'>,
+  season: string,
+  found: ReadMatch[],
+  now: Date,
+  {
+    book,
+    leftOut,
+    read,
+  }: {
+    book: Awaited<ReturnType<typeof createClubBook>>
+    leftOut: StoreContext['leftOut']
+    read: { europaLeague: boolean; playoffs: boolean }
+  },
+): Promise<{ clubs: string[]; warnings: string[] }> {
+  const rows = await db.select().from(matches).where(eq(matches.season, season))
+  const stored = new Set(rows.map(key))
+  const onPage = new Set(found.map(key))
+  const gone = rows.filter(
+    (row) =>
+      row.dataSource === 'wikipedia' &&
+      !onPage.has(key(row)) &&
+      leftOut?.has(key(row)) !== true &&
+      !isUnreadCompetition(row, read),
+  )
+  const clubLines: string[] = []
+  const warnings: string[] = []
+
+  if (gone.length === 0) {
+    return { clubs: clubLines, warnings }
+  }
+
+  const appeared: { clubId: number; match: ReadMatch }[] = []
+
+  for (const match of found.filter((one) => !stored.has(key(one)))) {
+    const club = await book.resolve({ name: match.opponent, page: match.opponentPage, season })
+
+    clubLines.push(...club.events)
+    appeared.push({ clubId: club.id, match })
+  }
+
+  const fits = (row: Match, one: { clubId: number; match: ReadMatch }) =>
+    row.competition === one.match.competition && row.matchDate === one.match.matchDate && row.clubId === one.clubId
+
+  for (const row of gone) {
+    const candidates = appeared.filter((one) => fits(row, one))
+    const [only] = candidates
+
+    if (candidates.length !== 1 || only === undefined || gone.filter((other) => fits(other, only)).length !== 1) {
+      continue
+    }
+
+    const { round } = only.match
+    const sameRound = and(
+      eq(matchChanges.season, season),
+      eq(matchChanges.competition, row.competition),
+      eq(matchChanges.round, row.round),
+    )
+
+    // What was decided, and every difference with an entry of the editors, goes with the match.
+    // A removal does not: it was about the old name.
+    await db
+      .update(matchChanges)
+      .set({ round })
+      .where(
+        and(
+          sameRound,
+          or(isNotNull(matchChanges.part), and(ne(matchChanges.status, 'pending'), isNotNull(matchChanges.newValue))),
+        ),
+      )
+    await db
+      .update(matchChanges)
+      .set({ decidedAt: now, resolution: 'replaced', status: 'rejected' })
+      .where(and(sameRound, eq(matchChanges.status, 'pending'), isNull(matchChanges.part)))
+    await db.update(matches).set({ round }).where(eq(matches.id, row.id))
+    warnings.push(`${row.competition} ${row.round} is called ${round} on the page now: the match stays, renamed`)
+  }
+
+  return { clubs: clubLines, warnings }
+}
+
 async function hasPlayoffMatch(db: Pick<Database, 'select'>, season: string): Promise<boolean> {
   const [row] = await db
     .select({ id: matches.id })
@@ -860,6 +951,14 @@ function isSameGoals(before: MatchGoal[], now: LinkedGoal[]): boolean {
 }
 
 /** The round of a competition, which is unique in a season. */
+/** A competition whose page was not read, so a match of it that is not found tells nothing. */
+function isUnreadCompetition(row: Pick<Match, 'competition'>, read: { europaLeague: boolean; playoffs: boolean }) {
+  return (
+    (!read.playoffs && playoffCompetitions.includes(row.competition)) ||
+    (!read.europaLeague && row.competition === 'Europa League')
+  )
+}
+
 function key(match: Pick<ReadMatch, 'competition' | 'round'>): string {
   return `${match.competition}|${match.round}`
 }
@@ -1309,7 +1408,9 @@ async function storeAnnouncements(
  * result), and otherwise it waits: the match and its goals stay as they are, and the change is
  * kept in `match_changes` until it has stood for seven days in the season that is on
  * (`hasStood`), a person decides, or Wikipedia puts the old value back. A match that is no
- * longer on the page waits the same way. More than six matches that overwrite what we have, in
+ * longer on the page waits the same way, and one with input of fans is never removed by the
+ * import (#2431). A round the page calls differently is renamed first (`followRenamedRounds`).
+ * More than six matches that overwrite what we have, in
  * one run, look like an edit of the whole page: then only their changes are kept and `heldAll`
  * is true, so the caller leaves the rest alone. Rows of another season are not touched.
  *
@@ -1340,6 +1441,13 @@ async function storeMatches(
   // This import reads, changes and removes only the matches it made itself. A match of the old
   // fansite or of the editors stays as it is, and a match of Wikipedia on its key is left out
   // (see below).
+  const book = await createClubBook(db, { fullNames: clubFullNames, redirects })
+  // A round that the page calls differently now is renamed first, so the rest of the import
+  // sees one match with its new name (#2431).
+  const renamed = await followRenamedRounds(db, season, found, now, { book, leftOut, read })
+
+  clubLines.push(...renamed.clubs)
+
   const seasonRows = await db.select().from(matches).where(eq(matches.season, season))
   const known = new Map(seasonRows.filter((row) => row.dataSource === 'wikipedia').map((row) => [key(row), row]))
   const otherSources = new Map(
@@ -1398,10 +1506,9 @@ async function storeMatches(
     db,
     [...known.values()].map((row) => row.id),
   )
-  const book = await createClubBook(db, { fullNames: clubFullNames, redirects })
   const changes = await readSeasonChanges(db, season, now)
   const counts = { added: 0, held: 0, removed: 0, unchanged: 0, updated: 0 }
-  const warnings: string[] = []
+  const warnings: string[] = [...renamed.warnings]
   const linkedGoals: LinkedGoal[] = []
   const entries: Entry[] = []
   let waiting = 0
@@ -1599,11 +1706,13 @@ async function storeMatches(
     })
   }
 
+  const contents = await readMatchContents(
+    db,
+    [...known.values()].map((row) => row.id),
+  )
+
   for (const row of known.values()) {
-    if (
-      (!read.playoffs && playoffCompetitions.includes(row.competition)) ||
-      (!read.europaLeague && row.competition === 'Europa League')
-    ) {
+    if (isUnreadCompetition(row, read)) {
       continue
     }
     if (leftOut?.has(key(row)) === true) {
@@ -1612,9 +1721,14 @@ async function storeMatches(
       continue
     }
 
-    if (edits.has(row.id) || reported.has(row.id) || quoted.has(row.id)) {
-      // A match the editors filled in, wrote a report of or gave a quote of the forum, or a fan
-      // wrote a story at, stays, whether the page still has it or not.
+    const found = contents.get(row.id)
+    // What a fan filled in does not come back, so the import never removes such a match: a
+    // person decides, however long it waits (#2431).
+    const fansStay = found !== undefined && hasFanInput(found)
+
+    if (!fansStay && (edits.has(row.id) || reported.has(row.id) || quoted.has(row.id))) {
+      // A match the editors filled in, wrote a report of or gave a quote of the forum stays,
+      // whether the page still has it or not.
       counts.unchanged++
       continue
     }
@@ -1626,14 +1740,18 @@ async function storeMatches(
 
       if (pending.newValue === null) {
         // The page still lacks the match that waits to be removed.
-        if (hasStood(pending, now)) {
+        if (!fansStay && hasStood(pending, now)) {
           await db.delete(matches).where(eq(matches.id, row.id))
           await decide(db, pending, 'accepted', 'stood', now)
           counts.removed++
         } else {
           await noteSeen(db, pending, now)
           counts.held++
-          waiting++
+          // A match that stays for its fans is no sign of an edit of the page any more after
+          // seven days, also in a season that is over, and would hold every later read.
+          if (!fansStay || now.getTime() < pending.firstSeenAt.getTime() + conflictStandsMs) {
+            waiting++
+          }
         }
 
         continue
@@ -1647,7 +1765,8 @@ async function storeMatches(
     }
 
     entries.push({
-      judgement: classifyRemoval(firstRead, pastSeason),
+      // Also in the first read, when a removal is otherwise made at once.
+      judgement: classifyRemoval(firstRead && !fansStay, pastSeason),
       kind: 'remove',
       oldValue: describeState(row, storedStates(row.id)),
       row,
