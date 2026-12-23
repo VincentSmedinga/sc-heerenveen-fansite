@@ -137,25 +137,21 @@ describe('split-bar.css in forced colours', () => {
 
 describe('the colours of the parts', () => {
   const surfaces = ['surface', 'surface-soft', 'surface-warm'] as const
-  // Weggestuurd is the red of a red card.
-  const cardRed = role('card-red')
   const parts = {
     'came-on': role('appearance-came-on'),
     draw: role('outcome-draw'),
     loss: role('outcome-loss'),
-    'sent-off': cardRed,
+    'sent-off': role('appearance-sent-off'),
     substituted: role('appearance-substituted'),
     whole: role('appearance-whole'),
     win: role('outcome-win'),
   }
 
-  it('are one blue from strongest to weakest, and the red of a red card', () => {
+  it('are one blue from strongest to weakest, and a red for sent off', () => {
     expect(role('appearance-whole')).toEqual({ dark: scale('blue-100'), light: scale('blue-900') })
     expect(role('appearance-substituted')).toEqual({ dark: scale('blue-300'), light: scale('blue-700') })
     expect(role('appearance-came-on')).toEqual({ dark: scale('blue-400'), light: scale('blue-500') })
-    expect(readFileSync(join(import.meta.dirname, '../../tokens/colour.css'), 'utf8')).toContain(
-      '--hf-colour-appearance-sent-off: var(--hf-colour-card-red);',
-    )
+    expect(role('appearance-sent-off')).toEqual({ dark: scale('red-400'), light: scale('red-600') })
   })
 
   it('reach 3:1 against every surface they stand on, in light and dark', () => {
@@ -182,6 +178,7 @@ describe('the colours of the parts', () => {
     expect(fallback('appearance-whole')).toBe(scale('blue-900'))
     expect(fallback('appearance-substituted')).toBe(scale('blue-700'))
     expect(fallback('appearance-came-on')).toBe(scale('blue-500'))
+    expect(fallback('appearance-sent-off')).toBe(scale('red-600'))
     expect(fallback('text-on-part')).toBe(scale('white'))
   })
 })

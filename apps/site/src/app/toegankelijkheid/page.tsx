@@ -47,8 +47,8 @@ export default function AccessibilityPage() {
         <Text>
           We vinden toegankelijkheid belangrijk. Alles wat we toevoegen, maken we vanaf het begin toegankelijk. Lopende
           tekst haalt een contrast van 7:1, je ziet altijd waar de focus staat en knoppen zijn minstens 44 pixels hoog.
-          Wat nog niet goed is: in sommige grafieken en bij gele en rode kaarten is kleur nog het enige verschil. De
-          cijfers van grafieken staan ook als tekst.
+          Wat nog niet goed is: in sommige grafieken is kleur nog het enige verschil. De cijfers van grafieken staan ook
+          als tekst.
         </Text>
       </Page.Cell>
       <Page.Cell area="contact">

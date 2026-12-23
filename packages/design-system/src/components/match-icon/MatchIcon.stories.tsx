@@ -23,7 +23,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Het pictogram van een gebeurtenis in een wedstrijd of van een kolom van een tabel, met één tekening voor elke betekenis.',
-          'De gele en de rode kaart verschillen alleen in kleur, dus daar is het woord nodig.',
+          'De gele en de rode kaart verschillen alleen in kleur, en ook in helderheid minstens 3:1, in licht en donker.',
           'Het onderdeel kent zelf geen woorden: zet het woord erbij, of geef een `label` waar geen tekst naast staat.',
           'De kolommen van de tabellen en hun woorden staan in `tableColumns`.',
         ].join('\n'),

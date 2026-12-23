@@ -372,12 +372,12 @@ const drawings: Record<MatchIconName, () => ReactNode> = {
 /**
  * The icon of an event in a match or of a column of a table, one drawing for each meaning: a
  * goal in a report is the ball of the goals column. Most icons have a shape of their own. The
- * yellow and the red card differ only in colour, so there only a word tells them apart without
- * colour. Elsewhere colour repeats a shape (a check, a cross, a minus, the arrow of an own
- * goal). The icon knows no words: the page, the header or the legend writes them, and the icon
- * is hidden from assistive technology. Give it a `label` where no text stands beside it, and
- * it becomes an image with that name. It is as large as the text beside it (in `em`) and
- * turned 8 degrees clockwise.
+ * yellow and the red card differ only in colour, and their fills differ at least 3:1 in
+ * brightness, so they stay apart without seeing the colour. Elsewhere colour repeats a shape
+ * (a check, a cross, a minus, the arrow of an own goal). The icon knows no words: the page,
+ * the header or the legend writes them, and the icon is hidden from assistive technology. Give
+ * it a `label` where no text stands beside it, and it becomes an image with that name. It is
+ * as large as the text beside it (in `em`) and turned 8 degrees clockwise.
  */
 export const MatchIcon = ({ label, name, size = 'text' }: MatchIconProps) => (
   <svg

@@ -298,7 +298,7 @@ describe('the colours of the places', () => {
   const soft = role('background-surface-soft')
 
   it('give the bars 3:1 on the soft surface, in light and dark', () => {
-    for (const tone of ['appearance-whole', 'appearance-substituted', 'appearance-came-on', 'card-red']) {
+    for (const tone of ['appearance-whole', 'appearance-substituted', 'appearance-came-on', 'appearance-sent-off']) {
       const colour = role(tone)
 
       expect(contrast(colour.light, soft.light), `${tone}, light`).toBeGreaterThanOrEqual(3)
