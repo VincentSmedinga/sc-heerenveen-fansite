@@ -1,12 +1,13 @@
 /*
  * The course of a match: the blocks of the two halves and of extra time under each other. From
  * a place of 40 rem the two halves are in two columns of about the same height, read from top
- * to bottom and from left to right, with extra time and Minuut onbekend under both. In a block every event is a line with the minute as a plain number, bold
- * for sc Heerenveen and regular for the opponent, and beside it the icon and the name. The rows
- * are parted by a thin line (row-lines.css). The width is that of the place the timeline is in,
- * such as a card, and not of the screen. Nothing here depends on a colour: the weight of the
- * minute says whose event it is to the eye, and the hidden text says it in words. The score of
- * a goal has a colour, but the figures say who leads.
+ * to bottom and from left to right, with extra time and Minuut onbekend under both. In a block
+ * every event is a line with the minute as a plain number, bold for sc Heerenveen and regular
+ * for the opponent, and beside it the icon and the name. The rows are parted by a thin line
+ * (row-lines.css). The width is that of the place the timeline is in, such as a card, and not
+ * of the screen. Nothing here depends on a colour: the weight of the minute says whose event it
+ * is to the eye, and the hidden text says it in words. The score of a goal has a colour, but
+ * the figures say who leads.
  */
 
 @layer hf.components {
