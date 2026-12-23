@@ -188,7 +188,6 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
                 records={records}
                 reportHrefs={reportHrefs}
                 surface="default"
-                withSeason
               />
             )}
           </>

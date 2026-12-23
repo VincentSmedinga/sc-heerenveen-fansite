@@ -4757,6 +4757,7 @@
   De lijn tussen de groepen van `PickList` is 1 pixel in de lijnkleur van de kaart.
 - **Waarom:** twaalf plekken tekenden de lijn zelf, met drie maten ruimte en met of zonder lijn boven de eerste rij.
 - **Alternatieven:** een klasse die elk onderdeel in zijn markup zet (meer wijzigingen in de onderdelen voor hetzelfde resultaat); een variant van `List` (niet elke rij staat in een `List`).
+- **Later:** zie _Records staan met een groot getal in een `RecordList`_ (23 december 2026): ook tussen records staan de lijnen alleen tussen twee rijen, niet boven de eerste.
 
 ## Elke rij van een lijst met lijnen heeft een lijn erboven, ook de eerste
 
@@ -4766,6 +4767,7 @@
   Een lijn boven elke rij is één regel zonder uitzonderingen en laat zien waar de lijst begint.
 - **Alternatieven:** nooit een lijn boven de eerste rij; alleen een lijn als de lijst op andere inhoud volgt.
 - **Later:** zie _De lijnen onder een doelpuntenmaker volgen het getinte blok, zonder lijn boven de eerste wedstrijd_ (13 december 2026, #2087): in het getinte blok onder een doelpuntenmaker heeft de eerste rij geen lijn.
+- **Later:** zie _Records staan met een groot getal in een `RecordList`_ (23 december 2026): een `RecordList` heeft alleen lijnen tussen twee records, niet boven het eerste.
 
 ## De lijsten met lijnen hebben twee maten
 
@@ -4786,6 +4788,7 @@
 - **Alternatieven:** de waarde zwaar houden; de kleine maat van de wedstrijdkop gebruiken; de nagebouwde lijst houden; "Nog geen" grijs maken met een nieuwe variant van `Text` (breder dan nodig).
 - **Later:** zie _De naam in een beschrijvingslijst heeft gewicht 500_, _De naam in een lijst zegt alleen waar het antwoord over gaat_ en _Korte paren staan ook op een telefoon naast elkaar_: de kaart Strafschoppen zet haar twee paren naast elkaar.
   De waarde blijft in de maat en het gewicht van gewone tekst.
+- **Later:** zie _Records staan met een groot getal in een `RecordList`_ (23 december 2026): "Records" bij de spelers is nu een `RecordList` en geen `DescriptionList`.
 
 ## Een omschrijving in `DescriptionList` heeft het gewone gewicht
 
@@ -8596,6 +8599,17 @@
   De rode pijl blijft.
 - **Waarom:** de pijl zegt het, en de minuut staat bij de wissels en in de zin voor een schermlezer.
 - **Alternatieven:** de regel houden.
+
+## Records staan met een groot getal in een `RecordList`
+
+- **Datum:** 23 december 2026
+- **Besluit:** een nieuw patroon `RecordList` toont bij elk record de naam, links het getal in de letter van `KeyFigures` met het woord eronder, en rechts één regel per naam.
+  Het is een `dl`, met een lijn tussen twee records en geen lijn boven het eerste.
+  In een lijst smaller dan 16 rem staat het getal boven de namen, met het woord ernaast.
+  Een getal dat een schermlezer anders moet lezen, zoals `1’`, krijgt die woorden mee.
+- **Waarom:** de oude lijst met een `DescriptionList` en tekstregels was moeilijk te scannen.
+  Het patroon hoort in het designsysteem, omdat het de letter voor koppen gebruikt.
+- **Alternatieven:** opmaak in de site; een tegel per record; de naam links en het getal rechts op één regel; `KeyFigures` zelf (dat zijn losse kaarten op een pagina).
 
 ## De tekens op het veld zijn overal groter, en de schijven groeien op een middelbreed veld
 

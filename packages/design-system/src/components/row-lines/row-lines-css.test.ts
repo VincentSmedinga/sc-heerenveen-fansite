@@ -60,6 +60,7 @@ const row = new RegExp(
       String.raw`\.hf-description-list-stacked > div[^ >+~]*$`,
       String.raw`\.hf-match-pitch-roster-list > li[^ >+~]*$`,
       String.raw`\.hf-list-lines > li[^ >+~]*$`,
+      String.raw`\.hf-record-list > div[^ >+~]*$`,
     ])
     .join('|'),
 )
@@ -70,7 +71,7 @@ const lineOrSpace =
 // Inside a prediction or a description a match is part of a row, and has no space of its own.
 const inside = ['.hf-prediction-list-text .hf-match', '.hf-description-list dd > .hf-match']
 
-const roomy = ['.hf-match', '.hf-news-item', '.hf-discussion-item']
+const roomy = ['.hf-match', '.hf-news-item', '.hf-discussion-item', '.hf-record-list > div']
 const dense = [
   '.hf-short-line',
   '.hf-prediction-list-item',
@@ -82,6 +83,8 @@ const dense = [
   '.hf-match-pitch-roster-list > li',
   '.hf-list-lines > li',
 ]
+// A record is roomy, and a row in a `dl` of its own.
+const records = '.hf-record-list > div'
 
 describe('the lines between the rows of a list', () => {
   const rules = declarations(shared)
@@ -130,10 +133,13 @@ describe('the lines between the rows of a list', () => {
     expect(lines.map(({ selector }) => selector)).toEqual([
       'li > :is(.hf-match, .hf-news-item, .hf-discussion-item, .hf-short-line)',
       ...dense.slice(1),
+      records,
     ])
     // One first row has no line: under a top scorer the tinted block marks the start.
     expect(rules.filter(({ selector }) => selector.includes('first-child'))).toEqual([
       { property: 'border-block-start-width', selector: '.hf-top-scorers-matches li:first-child', value: '0' },
+      { property: 'border-block-start-width', selector: `${records}:first-child`, value: '0' },
+      { property: 'padding-block-start', selector: `${records}:first-child`, value: '0' },
     ])
   })
 
@@ -142,6 +148,7 @@ describe('the lines between the rows of a list', () => {
       [
         'li:last-child > :is(.hf-match, .hf-news-item, .hf-discussion-item, .hf-short-line)',
         ...dense.slice(1).map((selector) => `${selector}:last-child`),
+        `${records}:last-child`,
       ].map((selector) => [selector, '0']),
     )
   })
