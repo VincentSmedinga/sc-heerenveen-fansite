@@ -44,13 +44,12 @@ export const sideHeadedAreas = {
 } as const satisfies PageAreas
 
 /**
- * The areas of the start of the admin when something waits: the card Te doen comes before the
- * tiles on a phone and stands in the second column on a wide screen, because it says what to do
- * with the tiles.
+ * The areas of the start of the admin for the owner and an editor: the card Te doen over the
+ * whole width, before the cards of the groups.
  */
-export const todoAreas = {
+export const homeAreas = {
   narrow: ['head', 'todo', 'main'],
-  wide: ['head head', 'main todo'],
+  wide: ['head head', 'todo todo', 'main main'],
 } as const satisfies PageAreas
 
 /**
