@@ -6,7 +6,7 @@ import type { OldSiteData } from './old-site-file.ts'
 import type { OldSiteDatabase, OldSiteStepReport } from './old-site-step.ts'
 
 import { deriveOldSiteMatches, matchKey, oldSiteSeason, oldSiteSource } from './old-site-matches.ts'
-import { oldSitePlayerIds, oldSitePlayerKey, resolveOldSiteCode } from './old-site-players.ts'
+import { oldSitePlayerIds, oldSitePlayerKey, oldSitePlayerRows, resolveOldSiteCode } from './old-site-players.ts'
 import { ratedCoaches } from './old-site-ratings-export.ts'
 import { nameKey } from './read-squad.ts'
 
@@ -136,7 +136,9 @@ export async function importOldSiteCoachRatings(db: OldSiteDatabase, data: OldSi
  * corrections of the owner) in `players` for the season of the match. A rating whose match or
  * player is not in the database is skipped, with a line. Every average is kept, also one on
  * fewer than five ratings: the pages apply that threshold. A second run changes nothing, and a
- * row that the files no longer have is removed.
+ * row that the files no longer have is removed. Two names of the files that are one player
+ * after a merge can both have a rating for a match: the one with the most ratings is kept, and
+ * at the same number that under the name of his row, as a merge does (`mergePlayerInto`).
  */
 export async function importOldSiteRatings(db: OldSiteDatabase, data: OldSiteData): Promise<OldSiteStepReport> {
   const report = empty()
@@ -151,8 +153,8 @@ export async function importOldSiteRatings(db: OldSiteDatabase, data: OldSiteDat
   }
 
   const seasons = [...new Set(data.ratings.map((rating) => oldSiteSeason(rating.season)))]
-  const playerIds = await oldSitePlayerIds(db, seasons)
-  const wanted = new Map<string, { matchId: number; playerId: number; values: Values }>()
+  const playerRows = await oldSitePlayerRows(db, seasons)
+  const wanted = new Map<string, { matchId: number; ownName: boolean; playerId: number; values: Values }>()
 
   for (const rating of data.ratings) {
     const one = derived.get(`${rating.season}/${rating.matchCode}`)
@@ -167,17 +169,32 @@ export async function importOldSiteRatings(db: OldSiteDatabase, data: OldSiteDat
     }
 
     const player = resolveOldSiteCode(rating.playerCode, byCode, values.season)
-    const playerId = player === undefined ? undefined : playerIds.get(oldSitePlayerKey(player.season, player.name))
+    const playerKey = player === undefined ? undefined : oldSitePlayerKey(player.season, player.name)
+    const row = playerKey === undefined ? undefined : playerRows.get(playerKey)
 
-    if (playerId === undefined) {
+    if (row === undefined) {
       report.skipped += 1
       report.lines.push(`skipped the rating of ${rating.playerCode} in ${label}: the player is not in the database`)
       continue
     }
 
-    wanted.set(`${matchId}|${playerId}`, {
+    const key = `${matchId}|${row.id}`
+    const ownName = oldSitePlayerKey(row.season, row.sourceName) === playerKey
+    const other = wanted.get(key)
+
+    if (other !== undefined) {
+      report.skipped += 1
+      report.lines.push(`two ratings of ${row.sourceName} in ${label}: the one with the most ratings is kept`)
+
+      if (other.values.count > rating.count || (other.values.count === rating.count && (other.ownName || !ownName))) {
+        continue
+      }
+    }
+
+    wanted.set(key, {
       matchId,
-      playerId,
+      ownName,
+      playerId: row.id,
       values: { average: rating.average, count: rating.count, spread: rating.spread },
     })
   }

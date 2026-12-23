@@ -130,6 +130,19 @@ describe('the card Jouw vier', () => {
     expect(html).not.toContain('Kijk even')
   })
 
+  it('gives a player who is in the saved four twice after a merge one place and one tick (#2430)', () => {
+    const html = render({ choice: choice({ four: [1, 2, 1, 5], saved: true }) })
+
+    expect(sentences(html)).toEqual([
+      'Andries Noppert, keeper, rugnummer 1',
+      'Luca Hilgers, verdediger, rugnummer 2',
+      'Dylan Vente, aanvaller, rugnummer 5',
+      'Plek 4, nog te kiezen',
+    ])
+    expect(html).toContain('3 van 4 gekozen')
+    expect(html.match(/checked=""/g)).toHaveLength(3)
+  })
+
   it('says that an inherited four stays, with the Tag and the dashed disc for a player who has his ten', () => {
     const html = render({ choice: choice({ four: [1, 2, 3, 5], inherited: true, notCounting: [3] }) })
 

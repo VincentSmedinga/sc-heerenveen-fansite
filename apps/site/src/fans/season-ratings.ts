@@ -5,11 +5,11 @@ import { matches, matchPlayerRatings, oldSeasonRatings, players } from '@fansite
 import { seasonOf } from '@fansite/db/season'
 import { nameInFront, shownPlayerName } from '@fansite/db/shown-name'
 import { formatNumber } from '@fansite/design-system/number'
-import { sql } from 'drizzle-orm'
+import { eq, getTableColumns, sql } from 'drizzle-orm'
 
 import { cacheFor } from '#src/cache'
 import { getDatabase } from '#src/database'
-import { minimumMatches, minimumRatings } from '#src/player-ratings'
+import { minimumMatches, minimumRatings, oneSeasonRatingPerPlayer } from '#src/player-ratings'
 
 // The ranking of the season ratings that supporters gave the players (issue 1474): the card
 // "Cijfers van de fans" on Spelers › Cijfers and the page "Uitblinker van het jaar". It
@@ -183,7 +183,10 @@ export async function readRatingFigures(db: Database, now = new Date()): Promise
       .innerJoin(matches, sql`${matches.id} = ${matchPlayerRatings.matchId}`)
       .innerJoin(players, sql`${players.id} = ${matchPlayerRatings.playerId}`)
       .groupBy(matches.season, matchPlayerRatings.playerId, players.sourceName, players.personId),
-    db.select().from(oldSeasonRatings),
+    db
+      .select({ ...getTableColumns(oldSeasonRatings), playerName: players.sourceName })
+      .from(oldSeasonRatings)
+      .leftJoin(players, eq(players.id, oldSeasonRatings.playerId)),
     db
       .select({
         kickoffAt: matches.kickoffAt,
@@ -215,7 +218,7 @@ export async function readRatingFigures(db: Database, now = new Date()): Promise
       season: row.season,
       total: Number(row.total),
     })),
-    oldRatings: oldRatings.map((row) => ({
+    oldRatings: oneSeasonRatingPerPlayer(oldRatings).map((row) => ({
       average: Number(row.average),
       name: row.name,
       playerId: row.playerId,

@@ -1,9 +1,10 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { matchCoachRatings, matchPlayerRatings, oldSeasonRatings, players, staff } from '@fansite/db/schema'
+import { mergeChosenPersons } from '@fansite/db/person-merge'
+import { matchCoachRatings, matchPlayerRatings, oldSeasonRatings, persons, players, staff } from '@fansite/db/schema'
 import { seedStaff } from '@fansite/db/staff-seed'
 import { createTestDatabase } from '@fansite/db/test-database'
-import { asc } from 'drizzle-orm'
+import { asc, eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { OldSiteData, OldSiteMatch, OldSiteRatingOfSeason } from './old-site-file.ts'
@@ -103,6 +104,7 @@ beforeEach(async () => {
     'match_statistics',
     'matches',
     'players',
+    'persons',
     'clubs',
   ]) {
     await database.pool.query(`DELETE FROM ${table}`)
@@ -396,5 +398,70 @@ describe('the step seizoencijfers', () => {
 
     expect(second).toMatchObject({ changed: 0, created: 0, unchanged: 2 })
     expect(await database.db.select().from(oldSeasonRatings).orderBy(asc(oldSeasonRatings.id))).toEqual(rows)
+  })
+})
+
+// Two names of the files that are one player: the editors merge them, and the files still have
+// both (#2430). The names are made up.
+describe('importOldSiteRatings after a merge (#2430)', () => {
+  const merged = async (theirs: OldSiteRatingOfSeason[]) => {
+    const data = dataOf({
+      matches: [
+        oldMatch('nec.thuis', '2001-09-01 20:00:00', 1, ['jan.testman']),
+        oldMatch('ajax.uit', '2001-09-15 20:00:00', 2, ['johan.testman']),
+      ],
+      ratings: theirs,
+    })
+
+    await prepare(data)
+    await importOldSiteRatings(database.db, data)
+
+    const ids: number[] = []
+
+    for (const name of ['Jan Testman', 'Johan Testman']) {
+      const [{ insertId }] = await database.db.insert(persons).values({ name })
+
+      await database.db.update(players).set({ personId: insertId }).where(eq(players.sourceName, name))
+      ids.push(insertId)
+    }
+    await mergeChosenPersons(database.db, { describe: () => '', keptId: ids[0]!, otherId: ids[1]!, userId: null })
+
+    return data
+  }
+  const rows = async () =>
+    (await database.db.select().from(players).orderBy(asc(players.id))).map((row) => row.sourceName)
+
+  it('makes no new player for a name that went, also in a season where its row went', async () => {
+    const data = await merged([
+      rating('nec.thuis', 'jan.testman', 6, 10, 1),
+      rating('ajax.uit', 'johan.testman', 7, 10, 1),
+    ])
+    const before = await stored()
+
+    // Both rows were of one season, so one is left.
+    expect(await rows()).toEqual(['Jan Testman'])
+
+    const report = await importOldSitePlayers(database.db, data.matches, data.players)
+    const again = await importOldSiteRatings(database.db, data)
+
+    expect(report).toMatchObject({ changed: 0, created: 0 })
+    expect(again).toMatchObject({ changed: 0, created: 0, unchanged: 2 })
+    expect(await rows()).toEqual(['Jan Testman'])
+    expect(await stored()).toEqual(before)
+  })
+
+  it.each([
+    ['the most ratings', 5, 9, '7.00'],
+    ['the name of the row, at the same number', 9, 9, '6.00'],
+  ])('keeps of two ratings for one match the one with %s', async (_, ours, theirs, average) => {
+    const data = await merged([
+      rating('nec.thuis', 'jan.testman', 6, ours, 1),
+      rating('nec.thuis', 'johan.testman', 7, theirs, 1),
+    ])
+
+    const again = await importOldSiteRatings(database.db, data)
+
+    expect(again).toMatchObject({ changed: 0, created: 0, skipped: 1, unchanged: 1 })
+    expect((await stored()).map((row) => row.average)).toEqual([average])
   })
 })

@@ -121,6 +121,19 @@ describe('the figures of Fjouwer for a match', () => {
     })
   })
 
+  it('counts a player who is in a four twice after a merge once for that supporter (#2430)', async () => {
+    const match = await addMatch()
+
+    for (let fan = 0; fan < 4; fan += 1) {
+      await choose(match, ['Noppert', 'Wolters', 'Hilgers', 'Sauer'])
+    }
+    await choose(match, ['Vente', 'Proper', 'Vente', 'Smans'])
+
+    const found = await crowd(match)
+
+    expect(found?.players).toContainEqual({ name: 'Vente', percentage: 20 })
+  })
+
   it('goes on past five players when the fifth place is shared', async () => {
     const match = await addMatch()
 

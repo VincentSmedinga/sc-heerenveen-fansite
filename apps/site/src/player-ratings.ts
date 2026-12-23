@@ -2,7 +2,8 @@ import type { Competition, RatingSource } from '@fansite/db/schema'
 
 import { clubs, matchAppearances, matches, matchPlayerRatings, oldSeasonRatings, players } from '@fansite/db/schema'
 import { homeFirst } from '@fansite/design-system/score'
-import { and, asc, eq, gte, inArray } from 'drizzle-orm'
+import { nameKey } from '@fansite/shared/player-name'
+import { and, asc, eq, getTableColumns, gte, inArray } from 'drizzle-orm'
 import { cache } from 'react'
 
 import { getDatabase } from './database'
@@ -75,6 +76,43 @@ export type RatingSeason = {
   /** The matches with at least five ratings, or `undefined` as for `count`. */
   matches: number | undefined
   season: string
+}
+
+/** A stored season rating with the name of the row of the player it points at. */
+type StoredSeasonRating = {
+  id: number
+  name: string
+  playerId: null | number
+  playerName: null | string
+  season: string
+}
+
+/**
+ * One season rating per player and season. After a merge of two rows of a player both ratings
+ * of a season point at the row that stayed (#2430): the one under the name of that row is
+ * shown, and else the oldest. A rating without a player is kept.
+ */
+export function oneSeasonRatingPerPlayer<Row extends StoredSeasonRating>(rows: readonly Row[]): Row[] {
+  const ownName = (row: Row) => (nameKey(row.name) === nameKey(row.playerName ?? '') ? 0 : 1)
+  const seen = new Set<string>()
+
+  return rows
+    .toSorted((a, b) => ownName(a) - ownName(b) || a.id - b.id)
+    .filter((row) => {
+      if (row.playerId === null) {
+        return true
+      }
+
+      const key = `${row.playerId}|${row.season}`
+
+      if (seen.has(key)) {
+        return false
+      }
+
+      seen.add(key)
+
+      return true
+    })
 }
 
 /** A number with one decimal and a comma, as supporters write a rating: `7,2`. */
@@ -204,8 +242,9 @@ export async function readPlayerRatings(personId: number): Promise<PlayerRatings
       .innerJoin(clubs, eq(clubs.id, matches.clubId))
       .where(inArray(matchPlayerRatings.playerId, ids)),
     db
-      .select({ average: oldSeasonRatings.average, season: oldSeasonRatings.season })
+      .select({ ...getTableColumns(oldSeasonRatings), playerName: players.sourceName })
       .from(oldSeasonRatings)
+      .innerJoin(players, eq(players.id, oldSeasonRatings.playerId))
       .where(inArray(oldSeasonRatings.playerId, ids)),
   ])
   const rows: RatingRow[] = found.map((row) => ({
@@ -229,7 +268,7 @@ export async function readPlayerRatings(personId: number): Promise<PlayerRatings
 
   return playerRatingsOf(
     rows,
-    old.map((row) => ({ average: Number(row.average), season: row.season })),
+    oneSeasonRatingPerPlayer(old).map((row) => ({ average: Number(row.average), season: row.season })),
     uitblinker,
   )
 }

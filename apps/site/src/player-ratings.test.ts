@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { gradeText, playerRatingsOf, type RatingRow } from './player-ratings'
+import { gradeText, oneSeasonRatingPerPlayer, playerRatingsOf, type RatingRow } from './player-ratings'
 
 let nextMatch = 1
 
@@ -117,5 +117,32 @@ describe('the ratings of a player', () => {
     expect(ratings?.last.map(({ winner }) => winner)).toEqual([false, false, false, true, false])
     expect(ratings?.last[3]?.label).toBe('Ajax – sc Heerenveen 2–2')
     expect(ratings?.last[0]?.label).toBe('sc Heerenveen – Oefenstad 3–1')
+  })
+})
+
+describe('oneSeasonRatingPerPlayer (#2430)', () => {
+  const stored = (id: number, name: string, playerId: null | number, season = '1999/00') => ({
+    id,
+    name,
+    playerId,
+    playerName: playerId === null ? null : 'Jan Testman',
+    season,
+  })
+
+  it('shows of two ratings of one player and season the one under his name, else the oldest', () => {
+    const rows = [
+      stored(1, 'Johan Testman', 7),
+      stored(2, 'Jan Testman', 7),
+      stored(3, 'Johan Testman', 8, '2000/01'),
+      stored(4, 'J. Testman', 8, '2000/01'),
+      stored(5, 'Onbekend Een', null),
+      stored(6, 'Onbekend Twee', null),
+    ]
+
+    expect(
+      oneSeasonRatingPerPlayer(rows)
+        .map((row) => row.id)
+        .toSorted((a, b) => a - b),
+    ).toEqual([2, 3, 5, 6])
   })
 })

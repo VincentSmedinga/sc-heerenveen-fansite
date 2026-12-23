@@ -98,8 +98,8 @@ export function readFjouwerCard(supporter: CardSupporter | undefined, now = new 
     const lost =
       state === undefined || squad.length === 0
         ? []
-        : state.four.filter((id) => state.notCounting.includes(id) || !inSquad.has(id))
-    const four = named(state?.four ?? [])
+        : [...new Set(state.four)].filter((id) => state.notCounting.includes(id) || !inSquad.has(id))
+    const four = named([...new Set(state?.four)])
     const notCounting = named(lost)
     // A four that is inherited counts, as long as all four of them do.
     const done = state !== undefined && squad.length > 0 && state.four.length === 4 && lost.length === 0
