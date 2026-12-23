@@ -49,6 +49,9 @@ export type PersonGaps = {
 /** The address of the overview of the persons. */
 export const personQualityPath = `${playerQualityPath}/personen`
 
+/** The gaps marked as not available (issue 2415). */
+export const unavailablePath = `${playerQualityPath}/niet-beschikbaar`
+
 /** The address of the page with the names that look alike and the list of Wikipedia. */
 export const namesQualityPath = `${playerQualityPath}/namen`
 

@@ -13,7 +13,7 @@ import { personValuesOf } from '#src/beheer/person-form'
 import { countPersonGapsByLetter, readPersonGaps } from '#src/beheer/person-table'
 
 import { submitRemoveMark, submitRenewMark } from './marks-actions'
-import PersonQualityPage from './page'
+import UnavailablePage, { metadata } from './page'
 
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
 
@@ -146,47 +146,81 @@ describe('the box Niet beschikbaar of the form', () => {
   })
 })
 
-describe('the card Niet beschikbaar', () => {
+describe('the page Niet beschikbaar (issue 2415)', () => {
   const page = async (searchParams: Record<string, string> = {}) =>
-    renderToStaticMarkup(await PersonQualityPage({ searchParams: Promise.resolve(searchParams) })).replaceAll(
+    renderToStaticMarkup(await UnavailablePage({ searchParams: Promise.resolve(searchParams) })).replaceAll(
       '<!-- -->',
       '',
     )
+  const mark = (field: string, checkedOn: string, id = personId) =>
+    database.pool.query(
+      "INSERT INTO unavailable_marks (subject, subject_id, field, checked_on) VALUES ('person', ?, ?, ?)",
+      [id, field, checkedOn],
+    )
 
-  it('is not there without marks', async () => {
-    expect(await page()).not.toContain('Niet beschikbaar')
+  it('is for an editor only, stays out of search engines and leads back to the persons', async () => {
+    const html = await page()
+
+    expect(requireRole).toHaveBeenCalledWith('owner', 'editor')
+    expect(metadata.robots).toEqual({ follow: false, index: false })
+    expect(html).toContain('href="/beheer/spelers/kwaliteit/personen"')
+    expect(html).toContain('Gaten die niemand kan vullen.')
+  })
+
+  it('has one line and no card without marks', async () => {
+    const html = await page()
+
+    expect(html).toContain('Niets is gemarkeerd als niet beschikbaar.')
+    expect(html).not.toContain('Gemarkeerd<')
+    expect(html).not.toContain('<button')
   })
 
   it('lists each mark with the person, the field and the day, and buttons that name the person', async () => {
-    await database.pool.query(
-      "INSERT INTO unavailable_marks (subject, subject_id, field, checked_on) VALUES ('person', ?, 'wikipedia', '2026-03-02')",
-      [personId],
-    )
+    await mark('wikipedia', '2026-03-02')
 
     const html = await page()
 
-    expect(html).toContain('Niet beschikbaar')
+    expect(html).toContain('1 gat, de langst niet gecontroleerde bovenaan')
     expect(html).toContain(`href="/beheer/personen/${personId}/naam"`)
-    expect(html).toContain('Wikipedia-pagina, laatst gecontroleerd op 2 maart 2026')
+    expect(html).toContain('Wikipedia-pagina, gecontroleerd op 2 maart 2026')
     expect(html).toContain('aria-label="Nog steeds niet beschikbaar: Wikipedia-pagina van Tom Bos"')
     expect(html).toContain('aria-label="Markering weghalen: Wikipedia-pagina van Tom Bos"')
-    expect(html).toMatch(/aria-labelledby="niet-beschikbaar-kop"/u)
+    expect(html).toContain('>Nog steeds niet</button>')
+    expect(html).toContain('>Weghalen</button>')
+    expect(html).not.toContain('hf-button-danger')
+    expect(html).toMatch(/aria-labelledby="gemarkeerd-kop"/u)
   })
 
-  it('says what a button did', async () => {
+  it('counts more than one gap, the longest unchecked first', async () => {
+    await mark('wikipedia', '2026-05-02')
+    await mark('geboren', '2026-03-02')
+
+    const html = await page()
+
+    expect(html).toContain('2 gaten, de langst niet gecontroleerde bovenaan')
+    expect(html.indexOf('geboortedatum, gecontroleerd')).toBeLessThan(html.indexOf('Wikipedia-pagina, gecontroleerd'))
+  })
+
+  it('says what a button did, also when the last mark is gone', async () => {
     expect(await page({ gedaan: 'vernieuwd' })).toContain('Nog steeds niet beschikbaar.')
+    expect(await page({ gedaan: 'weggehaald' })).toContain('Markering weggehaald.')
+    expect(await page({ gedaan: 'mislukt' })).toContain('Niet gelukt.')
+    expect(await page({ gedaan: 'markering-weg' })).toContain('Deze markering was er al niet meer.')
   })
 })
 
-describe('the buttons of the card', () => {
+describe('the buttons of the page', () => {
   it('set the day to today and take the mark away, each with the editor in the log', async () => {
     await save('naam', { 'wikipedia-niet-beschikbaar': '1' })
     await database.pool.query("UPDATE unavailable_marks SET checked_on = '2026-01-01'")
 
-    await expect(submitRenewMark(personId, 'wikipedia')).rejects.toThrow('gedaan=vernieuwd')
+    const path = '/beheer/spelers/kwaliteit/niet-beschikbaar'
+
+    await expect(submitRenewMark(personId, 'wikipedia')).rejects.toThrow(`redirect to ${path}?gedaan=vernieuwd`)
     expect((await readPersonMarks(database.db, personId)).wikipedia).toBe(new Date().toISOString().slice(0, 10))
-    await expect(submitRemoveMark(personId, 'wikipedia')).rejects.toThrow('gedaan=weggehaald')
+    await expect(submitRemoveMark(personId, 'wikipedia')).rejects.toThrow(`redirect to ${path}?gedaan=weggehaald`)
     expect(await readPersonMarks(database.db, personId)).toEqual({})
+    await expect(submitRemoveMark(personId, 'wikipedia')).rejects.toThrow(`redirect to ${path}?gedaan=markering-weg`)
     expect(await actions()).toEqual(['gap.mark', 'gap.renew', 'gap.unmark'])
     expect((await database.db.select().from(auditLog)).map((row) => row.userId)).toEqual([userId, userId, userId])
   })
