@@ -104,6 +104,13 @@
     outline-offset: 2px;
   }
 
+  /* The frame around a changed line has no empty room in it: there the space is outside. */
+  .hf-match-timeline-halves > :first-child .hf-match-event-highlighted:last-child {
+    padding-block-end: 0;
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- between two halves */
+    margin-block-end: var(--hf-space-l);
+  }
+
   /*
    * The minute, a plain number in a column of its own: right-aligned in tabular figures, so the
    * apostrophes of a block stand under each other. The column has a least width that fits

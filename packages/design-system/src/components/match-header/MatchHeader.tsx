@@ -179,21 +179,21 @@ function Scorers({ club, scorers }: { club: string; scorers: MatchHeaderScorer[]
 
 /**
  * The head of the page of a match: an optional small line with the day and the competition, the
- * two clubs with the result, the outcome in a pill, the
- * scorers under each club, the way it went on in words when there was extra time or a
- * shoot-out, and, when given, the facts of the match as a `DescriptionList`. The
- * home club is first and the first number is its, as in a `Match`. On a narrow place each club
- * has its name and its goals on a line, and from 40 rem the names stand left and right with the
- * result large in the middle. The result has the colour of the outcome for sc Heerenveen, from
- * the classes of match.css, and the pill says "Gewonnen", "Verloren" or "Gelijkspel", after the
+ * two clubs with the result, the outcome in a pill, the scorers under each club, the way it
+ * went on in words when there was extra time or a shoot-out, and, when given, the facts of the
+ * match as a `DescriptionList`. The home club is first and the first number is its, as in a
+ * `Match`. From 19 rem, a phone, the names stand left and right with the result large in the
+ * middle, and below 40 rem the scorers are in a second row, each club on half of the width. On
+ * a narrower place, as with large text, each club has its name and its goals on a line with its
+ * scorers under it. The result has the colour of the outcome for sc Heerenveen, from the
+ * classes of match.css, and the pill says "Gewonnen", "Verloren" or "Gelijkspel", after the
  * shoot-out if there was one. A screen reader hears "3 tegen 0". The words under the result are
  * written out: "Na verlenging (na 90 minuten 1–1)" or "Na strafschoppen 5–4 (na verlenging
  * 1–1)". A match that is being played (`phase` is `live`) has the stand so far in no colour of
  * an outcome, and the pill says "Live"; a match that has not begun (`upcoming`) has dashes and
  * the pill says "Nog niet begonnen". The words are the sign, not the colour. The heading of the
- * page is not part of it: the page has the `h1`, and may keep it
- * visually hidden, since the names and the result are what the eye sees.
- * match-header.css gives it its look.
+ * page is not part of it: the page has the `h1`, and may keep it visually hidden, since the
+ * names and the result are what the eye sees. match-header.css gives it its look.
  */
 export const MatchHeader = ({
   afterNinetyAgainst,

@@ -57,6 +57,13 @@ describe('match-timeline.css', () => {
     expect(declarationsOf('.hf-match-timeline-halves')).not.toMatch(/display: grid/u)
   })
 
+  it('keeps the space under the first half outside the frame of a changed line', () => {
+    const rule = declarationsOf('.hf-match-timeline-halves > :first-child .hf-match-event-highlighted:last-child')
+
+    expect(rule).toMatch(/padding-block-end: 0;/u)
+    expect(rule).toMatch(/margin-block-end: var\(--hf-space-l\);/u)
+  })
+
   it('splits no event over two columns', () => {
     expect(declarationsOf('.hf-match-event')).toMatch(/break-inside: avoid/u)
   })
