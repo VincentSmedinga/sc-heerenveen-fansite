@@ -1,3 +1,4 @@
+import type { Database } from '@fansite/db/client'
 import type { Person, PlayerPosition } from '@fansite/db/schema'
 
 import { findPlayerBySlug, playerSlugs } from '@fansite/db/person-slugs'
@@ -11,6 +12,7 @@ import { cache } from 'react'
 import { getDatabase } from './database'
 import { reasonOf } from './errors'
 import { playerCache } from './player-cache'
+import { introductionOfPerson, type PlayerIntroduction } from './player-introductions'
 import { type NameParts, personNameParts, splitPersonName } from './player-name'
 
 /**
@@ -42,6 +44,8 @@ export type PlayerPage = {
   deathYear: string | undefined
   /** Whether the editors set his name, line, country or year of death themselves. */
   edited: boolean
+  /** His introduction (#2434), of his slug of now or of an older one. */
+  introduction?: PlayerIntroduction
   /** The line, as `playerPositions` names it. */
   line: PlayerPosition | undefined
   /** The whole name, for the title and the description. */
@@ -73,10 +77,13 @@ export const lastArchiveSeason = '2006/07'
 /**
  * Reads the page of a player at the slug of an address: `moved` for an old slug, which leads to
  * the slug of now, and `unknown` for a slug of no person with a row in `players`. It throws
- * when the database fails.
+ * when the database fails. `db` is for the commands of the introductions, which have their own
+ * connection.
  */
-async function findPlayerPage(slug: string): Promise<Exclude<PlayerPageLoad, { kind: 'error' }>> {
-  const { db } = getDatabase()
+export async function findPlayerPage(
+  slug: string,
+  db: Database = getDatabase().db,
+): Promise<Exclude<PlayerPageLoad, { kind: 'error' }>> {
   const found = await findPlayerBySlug(db, slug)
 
   if (found === undefined) {
@@ -100,11 +107,17 @@ async function findPlayerPage(slug: string): Promise<Exclude<PlayerPageLoad, { k
           .from(wikidataItems)
           .where(eq(wikidataItems.id, person.birthPlaceId))
 
-  return { kind: 'found', page: playerPageOf(person, rows, place?.label) }
+  const page = playerPageOf(person, rows, place?.label)
+  const introduction = await introductionOfPerson(db, person.id, page.slug)
+
+  return { kind: 'found', page: introduction === undefined ? page : { ...page, introduction } }
 }
 
 /** Only a player who exists is kept: a visitor can make up any address. */
-const keptPlayerPage = playerCache(findPlayerPage, (loaded) => loaded.kind === 'found')
+const keptPlayerPage = playerCache(
+  (slug) => findPlayerPage(slug),
+  (loaded) => loaded.kind === 'found',
+)
 
 /** A failed reading as `error`, for the two loaders below. */
 async function loadOrError(load: () => Promise<PlayerPageLoad>): Promise<PlayerPageLoad> {

@@ -1,3 +1,4 @@
+import type { Database } from '@fansite/db/client'
 import type { ShortGoalFacts } from '@fansite/design-system'
 
 import { readMatchReport, reportForRules } from '@fansite/db/match-reports'
@@ -77,8 +78,7 @@ const matchColumns = {
  * goal is not. The score after a goal follows the rule under a top scorer (`toldGoals`). It
  * throws when the database fails, and the block that asks logs it and leaves the card out.
  */
-export async function readAgainstMatches(personId: number): Promise<AgainstMatch[]> {
-  const { db } = getDatabase()
+export async function readAgainstMatches(personId: number, db: Database = getDatabase().db): Promise<AgainstMatch[]> {
   const lineups = await db
     .select({ appearanceId: matchAppearances.id, ...matchColumns })
     .from(matchAppearances)

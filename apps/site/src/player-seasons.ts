@@ -1,3 +1,4 @@
+import type { Database } from '@fansite/db/client'
 import type { Competition } from '@fansite/db/schema'
 import type { MatchReport } from '@fansite/shared/match-report'
 
@@ -141,7 +142,7 @@ export type PlayerSeasonFacts = {
    */
   assistGivers?: readonly { name: string; slug: null | string }[]
   /** The goals he gave an assist for, in the reports (`assist_appearance_id`), by season. */
-  assists: readonly { competition?: Competition; season: string }[]
+  assists: readonly { competition?: Competition; matchId?: number; season: string }[]
   /**
    * The played matches of the club in the seasons he has a row in, a match per place of the
    * card Hoe hij speelde (#2008). A test that doesn't need them leaves them out.
@@ -324,8 +325,10 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
  * `appearance_id`; one query with `or` returns a goal once, whichever of the three ways it
  * matches, and an own goal or a goal against us never matches.
  */
-export async function readPlayerSeasonFacts(personId: number): Promise<PlayerSeasonFacts> {
-  const { db } = getDatabase()
+export async function readPlayerSeasonFacts(
+  personId: number,
+  db: Database = getDatabase().db,
+): Promise<PlayerSeasonFacts> {
   const rows = await db
     .select({ id: players.id, season: players.season, shirtNumber: players.shirtNumber })
     .from(players)
@@ -440,7 +443,7 @@ export async function readPlayerSeasonFacts(personId: number): Promise<PlayerSea
       .innerJoin(clubs, eq(clubs.id, matches.clubId))
       .where(and(inArray(matches.season, seasons), eq(matchGoals.ours, true), eq(matchGoals.ownGoal, false), hisGoal)),
     db
-      .select({ competition: matches.competition, season: matches.season })
+      .select({ competition: matches.competition, matchId: matches.id, season: matches.season })
       .from(matchGoals)
       .innerJoin(matches, eq(matches.id, matchGoals.matchId))
       .where(

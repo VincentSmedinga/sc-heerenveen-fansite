@@ -1,0 +1,215 @@
+// The fact sheet of a player (#2434): everything an introduction may say about him, and nothing
+// else. The figures come from the code of his page (`player-seasons.ts` and
+// `player-against.ts`), so they are the ones a visitor sees. It has no full date of birth and
+// no age.
+import type { Database } from '@fansite/db/client'
+import type { Competition } from '@fansite/db/schema'
+
+import { countryName } from '@fansite/design-system/countries'
+import { homeFirst } from '@fansite/design-system/score'
+import { createHash } from 'node:crypto'
+
+import type { PlayerPage } from './player-page'
+
+import { type AgainstMatch, againstNewestFirst, readAgainstMatches } from './player-against'
+import { findPlayerPage } from './player-page'
+import { type PlayerSeason, type PlayerSeasonFacts, playerSeasonsOf, readPlayerSeasonFacts } from './player-seasons'
+
+const club = 'sc Heerenveen'
+
+export type FactSheet = {
+  /** The matches against us in which he played for another club or scored. */
+  against: readonly (SheetMatch & { club: string; goals: readonly string[]; minutes?: number })[]
+  /** Whether we have the report of every match of his seasons. */
+  allReports: boolean
+  birthPlace?: string
+  birthYear?: number
+  country?: string
+  countryCode?: string
+  deathYear?: number
+  line?: string
+  /** Our matches in which we know he was on the pitch or scored. */
+  matches: readonly (SheetMatch & {
+    assists: number
+    /** His goals, by the minute such as `88` or `90+2`; `?` when we do not know it. */
+    goals: readonly string[]
+    start?: 'basis' | 'invaller'
+  })[]
+  name: string
+  seasons: readonly (SheetFigures & {
+    /** The matches of the season without a report: the figures can miss them. */
+    missingReports: number
+    season: string
+    shirtNumber?: number
+    /** Where the figures come from (`SeasonSource`). */
+    source: PlayerSeason['source']
+  })[]
+  totals: SheetFigures & { seasons: number }
+}
+
+/** The figures of a season or of all seasons. A figure we do not have is left out. */
+export type SheetFigures = {
+  assists?: number
+  cleanSheets?: number
+  conceded?: number
+  goals?: number
+  matches?: number
+  red?: number
+  starts?: number
+  yellow?: number
+}
+
+/** A match with the home club first, as every score on the site is. */
+type SheetMatch = {
+  away: string
+  competition: Competition | string
+  date: string
+  home: string
+  /** The shoot-out, such as `5–4`, the home club first. */
+  penalties?: string
+  round: string
+  /** The score, such as `3–1`, the home club first. */
+  score: string
+}
+
+const figureNames = [
+  ['assists', 'assists'],
+  ['cleanSheets', 'cleanSheets'],
+  ['conceded', 'conceded'],
+  ['goals', 'goals'],
+  ['matches', 'played'],
+  ['red', 'red'],
+  ['starts', 'started'],
+  ['yellow', 'yellow'],
+] as const
+
+const minuteText = (minute: null | number | undefined, stoppage: null | number | undefined) =>
+  minute === null || minute === undefined ? '?' : `${minute}${stoppage ? `+${stoppage}` : ''}`
+
+/** The fact sheet of the readings of a player, without the database. */
+export function factSheetOf(page: PlayerPage, facts: PlayerSeasonFacts, against: readonly AgainstMatch[]): FactSheet {
+  const seasons = playerSeasonsOf(facts).reverse()
+  const figures = (pick: (key: (typeof figureNames)[number][1]) => number | undefined): SheetFigures =>
+    Object.fromEntries(
+      figureNames.flatMap(([name, key]) => {
+        const value = pick(key)
+
+        return value === undefined ? [] : [[name, value]]
+      }),
+    )
+  const country = page.country === undefined ? undefined : countryName(page.country)
+
+  return {
+    against: [...(againstNewestFirst(against) ?? [])].reverse().map((match) => ({
+      ...sheetMatch(match, match.day, match.club),
+      club: match.club,
+      goals: match.goals.map((goal) => minuteText(goal.minute, goal.stoppageMinutes)),
+      ...(match.minutes === undefined ? {} : { minutes: match.minutes }),
+    })),
+    allReports: seasons.every((season) => season.reportedMatches >= season.matchesInSeason),
+    // For someone born more than a hundred years ago the page shows the year only.
+    ...(page.birthPlace === undefined || page.bornLongAgo ? {} : { birthPlace: page.birthPlace }),
+    ...(page.birthYear === undefined ? {} : { birthYear: Number(page.birthYear) }),
+    ...(country === undefined ? {} : { country }),
+    ...(page.country === undefined ? {} : { countryCode: page.country.toUpperCase() }),
+    ...(page.deathYear === undefined ? {} : { deathYear: Number(page.deathYear) }),
+    ...(page.line === undefined ? {} : { line: page.line }),
+    matches: ourMatches(facts),
+    name: page.name,
+    seasons: seasons.map((season) => ({
+      ...figures((key) => season[key]),
+      missingReports: Math.max(season.matchesInSeason - season.reportedMatches, 0),
+      season: season.season,
+      ...(season.shirtNumber === undefined ? {} : { shirtNumber: season.shirtNumber }),
+      source: season.source,
+    })),
+    totals: { ...figures((key) => totalOf(seasons, key)), seasons: seasons.length },
+  }
+}
+
+/** Our matches of the player, the first first: from the line-ups and from his goals. */
+function ourMatches(facts: PlayerSeasonFacts): FactSheet['matches'] {
+  type Row = { goals: { minute: string; order: number }[]; start?: 'basis' | 'invaller' }
+  const rows = new Map<number, Row & { match: PlayerSeasonFacts['goals'][number]['match'] }>()
+  const rowOf = (match: PlayerSeasonFacts['goals'][number]['match']) => {
+    const row = rows.get(match.id) ?? { goals: [], match }
+
+    rows.set(match.id, row)
+
+    return row
+  }
+
+  for (const { cameOn, match, starter } of facts.appearances) {
+    if (starter || cameOn) {
+      rowOf(match).start = starter ? 'basis' : 'invaller'
+    }
+  }
+  for (const { match, minute, stoppage } of facts.goals) {
+    rowOf(match).goals.push({ minute: minuteText(minute, stoppage), order: (minute ?? 999) * 100 + (stoppage ?? 0) })
+  }
+
+  return [...rows.values()]
+    .sort((a, b) => a.match.matchDate.localeCompare(b.match.matchDate) || a.match.id - b.match.id)
+    .map(({ goals, match, start }) => ({
+      ...sheetMatch(match, match.matchDate, match.opponent),
+      assists: facts.assists.filter((assist) => assist.matchId === match.id).length,
+      goals: goals.sort((a, b) => a.order - b.order).map((goal) => goal.minute),
+      ...(start === undefined ? {} : { start }),
+    }))
+}
+
+/** The match as the sheet names it, from our side of the score. */
+function sheetMatch(
+  match: {
+    competition: string
+    goalsAgainst: number
+    goalsFor: number
+    home: boolean
+    penaltiesAgainst?: null | number | undefined
+    penaltiesFor?: null | number | undefined
+    round: string
+  },
+  date: string,
+  opponent: string,
+): SheetMatch {
+  const [home, away] = homeFirst(match.home, club, opponent)
+  const { penaltiesAgainst, penaltiesFor } = match
+
+  return {
+    away,
+    competition: match.competition,
+    date,
+    home,
+    ...(typeof penaltiesFor === 'number' && typeof penaltiesAgainst === 'number'
+      ? { penalties: homeFirst(match.home, penaltiesFor, penaltiesAgainst).join('–') }
+      : {}),
+    round: match.round,
+    score: homeFirst(match.home, match.goalsFor, match.goalsAgainst).join('–'),
+  }
+}
+
+/** The sum of a figure over the seasons that have it, as the key figures of his page count. */
+function totalOf(seasons: readonly PlayerSeason[], key: (typeof figureNames)[number][1]) {
+  const values = seasons.map((season) => season[key]).filter((value) => value !== undefined)
+
+  return values.length === 0 ? undefined : values.reduce((total, value) => total + value, 0)
+}
+
+/** The fingerprint of a fact sheet, which the text is kept with. */
+export const factsHashOf = (sheet: FactSheet) => createHash('sha256').update(JSON.stringify(sheet)).digest('hex')
+
+/** Reads the fact sheet of the player at a slug, of now or old, or undefined for nobody. */
+export async function readFactSheet(db: Database, slug: string): Promise<FactSheet | undefined> {
+  let loaded = await findPlayerPage(slug, db)
+
+  if (loaded.kind === 'moved') {
+    loaded = await findPlayerPage(loaded.slug, db)
+  }
+  if (loaded.kind !== 'found') {
+    return undefined
+  }
+
+  const { page } = loaded
+
+  return factSheetOf(page, await readPlayerSeasonFacts(page.personId, db), await readAgainstMatches(page.personId, db))
+}
