@@ -535,7 +535,7 @@
     }
 
     .hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
-      grid-template-columns: 50% minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
 
       > .hf-match-pitch-team-ours {
         grid-area: 1 / 1;
@@ -689,7 +689,7 @@
   }
 
   @container hf-match-pitch (min-width: 40rem) {
-    /* The half lies down as high as the whole pitch and half as wide, in the card's middle. */
+    /* The half lies down as high as the whole pitch and half as wide, in the middle (at the start, below). */
     .hf-match-pitch-field-half {
       --hf-pitch-landscape-height: 112.5cqw;
 
@@ -804,12 +804,12 @@
   }
 
   /*
-   * A wide screen, where the page has two columns: the discs and the shirt numbers of
-   * an upright `MatchPitch` are larger (#2073). The window decides, with the query of page.css: the pitch
-   * is often no wider there than on a large phone, so its own width can't tell the two apart.
-   * A pitch of 18 rem or less keeps its small disc in a wide window too, since larger ones
-   * would stick out of it. The selectors name the pitch, so they win over the smaller disc of
-   * a crowded field and leave the field of a `PitchSketch` alone. A crowded field has less
+   * A wide screen, where the page has two columns: the discs and the shirt numbers of an
+   * upright `MatchPitch` are larger (#2073). The window decides, with the query of page.css: the
+   * pitch is often no wider there than on a large phone, so its own width can't tell the two
+   * apart. A pitch of 18 rem or less keeps its small disc in a wide window too, since larger
+   * ones would stick out of it. The selectors name the pitch, so they win over the smaller disc
+   * of a crowded field and leave the field of a `PitchSketch` alone. A crowded field has less
    * room for each player: its disc grows less and its number stays as it was. With six or more
    * in a row the disc does not grow at all, or the marks of neighbours would touch.
    */
