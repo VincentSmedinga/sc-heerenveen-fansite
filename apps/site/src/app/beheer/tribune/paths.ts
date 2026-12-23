@@ -8,6 +8,8 @@ export const decisionNotices = {
   afgewezen: 'Afgewezen. Het verhaal komt niet op de site.',
   gehaald: 'Van de site gehaald. Het staat er binnen vijf minuten niet meer.',
   goedgekeurd: 'Goedgekeurd. Staat binnen vijf minuten op de site.',
+  'goedgekeurd-zonder-pagina':
+    'Goedgekeurd. Deze speler heeft geen pagina op de site, dus het verhaal is niet te zien.',
   weg: 'Dit verhaal is al beoordeeld of er niet meer.',
 } as const
 

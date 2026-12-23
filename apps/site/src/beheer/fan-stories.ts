@@ -5,6 +5,7 @@ import { type StoryStatus, supporters, supporterStories } from '@fansite/db/sche
 import { and, count, desc, eq, isNull, ne, or } from 'drizzle-orm'
 import { createHash } from 'node:crypto'
 
+import { isAboutPlayerWithoutPage } from '../fans/story-name'
 import { readStorySubjects, type StorySubject } from '../fans/story-subject'
 import { recordAction } from './audit-log'
 
@@ -141,6 +142,13 @@ export async function decideStory(
 
     return { answer: 'done' }
   })
+}
+
+/** Whether the story is about a player whose page does not exist, so nobody sees it. */
+export async function isHiddenStory(db: Database, id: number) {
+  const [story] = await readStories(db, eq(supporterStories.id, id))
+
+  return story !== undefined && isAboutPlayerWithoutPage(story.subject)
 }
 
 /** The stories of a view: the queue oldest first, the others with the last decision first. */

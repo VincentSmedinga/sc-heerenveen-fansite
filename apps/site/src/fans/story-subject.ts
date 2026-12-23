@@ -2,9 +2,9 @@ import type { Database } from '@fansite/db/client'
 
 import { withSeasonNames } from '@fansite/db/club-name-periods'
 import { clubs, type Match, matches, persons, players } from '@fansite/db/schema'
-import { publicSlug, tookPart } from '@fansite/db/took-part'
-import { capitaliseName } from '@fansite/shared/player-name'
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { tookPart } from '@fansite/db/took-part'
+import { capitaliseName, isNamePrefix } from '@fansite/shared/player-name'
+import { and, desc, eq, inArray, type SQL } from 'drizzle-orm'
 
 import { playerAddress } from '../player-address'
 import { seasonSlug } from '../seasons'
@@ -21,8 +21,11 @@ export type StoryAbout = { matchId: number; personId?: never } | { matchId?: nev
 export type StorySubject =
   /** A match, with the address of its page and of the form. */
   | { formPath: string; kind: 'match'; match: Match; publicPath: string }
-  /** A player, with the number of the person, his name, his page and the form. */
-  | { formPath: string; kind: 'player'; name: string; personId: number; publicPath: string }
+  /**
+   * A player, with the number of the person, his name, the form and his page, which is absent
+   * when `/spelers/<name>` does not exist (issue 2420).
+   */
+  | { formPath: string; kind: 'player'; name: string; personId: number; publicPath: string | undefined }
 
 /**
  * What the stories of the rows are about, one for each row, in the same order. A row has the
@@ -84,7 +87,8 @@ async function readMatches(db: Database, ids: number[]) {
 
 /**
  * The persons by their number. The name is that of the person, or without one that of his
- * newest row in `players`, as on his page.
+ * newest row in `players`, as on his page. A person without a page has a name too: of a season
+ * he did not take part in, of the parts of his name, or else of his slug.
  */
 async function readPlayers(db: Database, ids: number[]) {
   const subjects = new Map<number, StorySubject>()
@@ -93,28 +97,43 @@ async function readPlayers(db: Database, ids: number[]) {
     return subjects
   }
 
-  const found = await db
-    .select({ id: persons.id, name: persons.name, slug: publicSlug() })
-    .from(persons)
-    .where(inArray(persons.id, ids))
-  const rows = await db
-    .select({ name: players.sourceName, personId: players.personId })
-    .from(players)
-    .where(and(inArray(players.personId, ids), tookPart()))
-    .orderBy(desc(players.season), players.id)
+  const found = await db.select().from(persons).where(inArray(persons.id, ids))
+  const readRows = (only?: SQL) =>
+    db
+      .select({ name: players.sourceName, personId: players.personId })
+      .from(players)
+      .where(and(inArray(players.personId, ids), only))
+      .orderBy(desc(players.season), players.id)
+  // A player has a page when he took part in a season, see `findPlayerBySlug`.
+  const [taken, all] = await Promise.all([readRows(tookPart()), readRows()])
 
-  for (const { id, name, slug } of found) {
+  for (const person of found) {
+    const { id } = person
+    const own = taken.find((row) => row.personId === id)
+    // Every person with a story had a page, and a slug stays.
+    const slug = person.slug ?? ''
+
     subjects.set(id, {
-      // Every person with a story had a page, so a slug.
-      formPath: playerStoryPath(slug ?? ''),
+      formPath: playerStoryPath(slug),
       kind: 'player',
-      name: capitaliseName(name || (rows.find((row) => row.personId === id)?.name ?? '')),
+      name: capitaliseName(
+        person.name || (own ?? all.find((row) => row.personId === id))?.name || nameWithoutRow(person),
+      ),
       personId: id,
-      publicPath: playerAddress(slug ?? ''),
+      publicPath: own === undefined ? undefined : playerAddress(slug),
     })
   }
 
   return subjects
 }
+
+/** The parts of the name of a person, or else the words of his slug. */
+const nameWithoutRow = (person: typeof persons.$inferSelect) =>
+  [person.givenName, person.familyNamePrefix, person.familyName].filter(Boolean).join(' ') ||
+  (person.slug ?? '')
+    .replace(/-\d+$/, '')
+    .split('-')
+    .map((word) => (isNamePrefix(word) ? word : capitaliseName(word)))
+    .join(' ')
 
 const unique = (ids: readonly (null | number)[]) => [...new Set(ids.filter((id) => id !== null))]
