@@ -38,7 +38,6 @@ describe('FormationsCard', () => {
   it('explains the two short columns', () => {
     const html = renderToStaticMarkup(<FormationsCard known={13} played={13} rows={rows} />)
 
-    expect(legendsOf(html)).toEqual(['gespeeld'])
-    expect(html).toContain('. Resultaat: gewonnen–gelijk–verloren.')
+    expect(legendsOf(html)).toEqual(['gespeeld, Resultaat: gewonnen–gelijk–verloren'])
   })
 })

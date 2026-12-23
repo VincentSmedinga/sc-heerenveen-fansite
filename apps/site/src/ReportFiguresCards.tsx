@@ -390,7 +390,7 @@ export function GoalkeepersCard({
                 { ...tableColumns.minutes, key: true },
                 tableColumns.cleanSheets,
               ]}
-              legend={tableLegend(goalkeeperColumns, { fullStop: true })}
+              legend={tableLegend(goalkeeperColumns)}
               rows={rows.map((row) => ({
                 cells: [row.matches, row.minutes, row.cleanSheets],
                 display: <PlayerName givenName={row.givenName} href={row.href} surname={row.surname} />,

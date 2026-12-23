@@ -305,7 +305,7 @@ export const SortableDataTable = ({
       {legendParts !== undefined && (
         <p className="hf-meta hf-bar-legend" id={legendParts.id}>
           <span className="hf-data-table-legend-all">{legendParts.text}</span>
-          <span className="hf-data-table-legend-group">{tableLegend(groupItems, { fullStop: true })}</span>
+          <span className="hf-data-table-legend-group">{tableLegend(groupItems)}</span>
           {legendParts.footnotes}
         </p>
       )}

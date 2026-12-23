@@ -69,7 +69,9 @@ De 90 in een ring (1,1), de 11 op het shirt (1,15), de naden van de bal (0,8) en
   Een legenda die op meer regels staat, verdeelt de items gelijk over de regels.
   Een item dat niet op een regel past, breekt tussen zijn woorden, en het pictogram blijft bij het eerste woord.
   `tableLegend` schrijft hem.
-  Volgt er een zin op de legenda, vraag dan om de punt (`fullStop`): die staat achter het laatste woord en nooit alleen op een regel.
+  Een legenda eindigt niet op een punt.
+  Een zin die erop volgt, begint vanzelf op een eigen regel en heeft zijn eigen punt.
+  Voor letters of een ander teken geef je `tableLegend` een item met `abbreviation` en `name`, zoals "W wedstrijden", in dezelfde legenda als de pictogrammen.
   Een `note` staat tussen haakjes, zoals "doelpunten (voor–tegen)".
 - **Punten per wedstrijd staat in een lijst die op dat gemiddelde is geordend** (de top 5 op Tegenstanders), en die heeft geen punten.
   Het woord in de legenda zegt dus welk pictogram het is.

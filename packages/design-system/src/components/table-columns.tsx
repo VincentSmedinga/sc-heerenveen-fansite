@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { formatNumber } from '../number'
 import { classNames } from './classNames'
 import { MatchIcon, type MatchIconName } from './match-icon/MatchIcon'
@@ -109,18 +111,22 @@ export const tableColumns = {
 } as const satisfies Record<string, TableColumn>
 
 /**
- * The legend under a table: the icon and the word of each column, in the order of the columns,
- * with room between the items and no commas. A column can have a `note` in brackets, such as
- * `doelpunten (voor–tegen)`. It is something a page can show, in a `Text` or a paragraph, and
- * more text can follow it. When a sentence follows, ask for the `fullStop` here instead of
- * writing it after the legend: it is part of the last item, so it never stands alone at the
- * start of a line. While the last items are behind the button of `MoreColumns`, it stands
- * after the last item that shows. The icon and the first word of an item stay together; an
- * item longer than the line breaks after that (table-columns.css).
+ * An item of a legend for letters or another sign that a column has no icon for, such as `W`
+ * with `wedstrijden`: the sign stands where an icon would.
+ */
+export type LegendSign = { abbreviation: ReactNode; more?: MoreColumn; name: string }
+
+/**
+ * The legend under a table: the icon (or sign) and the word of each column, in the order of the
+ * columns, with room between the items, no commas and no full stop. A column can have a `note`
+ * in brackets, such as `doelpunten (voor–tegen)`. It is something a page can show, in a `Text`
+ * or a paragraph. The legend is a block, so a sentence that follows it starts on a line of its
+ * own, and a screen reader hears a pause before it. The icon and the first word of an item stay
+ * together; an item longer than the line breaks after that (table-columns.css).
  */
 export const tableLegend = (
-  columns: readonly TableColumn[],
-  { className, fullStop = false }: { className?: string; fullStop?: boolean } = {},
+  columns: readonly (LegendSign | TableColumn)[],
+  { className }: { className?: string } = {},
 ) => {
   // `goals` and `goalsFor` both say `doelpunten`, which is fine alone and beside `conceded`. In
   // one table they need other words (`doelpunten`, `doelpunten voor`, `doelpunten tegen`), and
@@ -129,40 +135,32 @@ export const tableLegend = (
     throw new Error('goals and goalsFor say the same word and cannot share a table without new words')
   }
 
-  const last = columns.length - 1
-  // The last item that is not behind the button, which ends the legend while the others are.
-  const lastShown = columns.findLastIndex((column) => column.more !== true)
-  // With columns that go behind the button only on a narrower place, the last item that stays
-  // differs by how narrow the place is: three steps (data-table.css), each with its own stop.
-  const staged = columns.some((column) => column.more === 'narrow' || column.more === 'narrowest')
-  const hiddenAt = (column: TableColumn, step: 1 | 2 | 3) =>
-    column.more === true || (step >= 2 && column.more === 'narrow') || (step >= 3 && column.more === 'narrowest')
-  const lastAt = ([1, 2, 3] as const).map((step) => columns.findLastIndex((column) => !hiddenAt(column, step)))
-
   return (
     <span className={classNames('hf-table-legend', className)}>
-      {columns.map(({ icon, more, name, note }, index) => (
-        <span className={classNames('hf-table-legend-item', moreColumnClass(more))} key={name}>
-          <span className="hf-table-legend-head">
-            <MatchIcon name={icon} /> {name.split(' ', 1)[0]}
+      {columns.map((column) => {
+        const { more, name } = column
+        // An icon or a drawn mark stays with the first word. A sign of letters is text, which
+        // may be long ("Resultaat: gewonnen–gelijk–verloren") and then breaks like any text.
+        const sign = 'icon' in column ? <MatchIcon name={column.icon} /> : column.abbreviation
+        const isText = typeof sign === 'string'
+        const first = name.split(' ', 1)[0] ?? name
+
+        return (
+          <span className={classNames('hf-table-legend-item', moreColumnClass(more))} key={name}>
+            {isText ? (
+              `${sign} ${name}`
+            ) : (
+              <>
+                <span className="hf-table-legend-head">
+                  {sign} {first}
+                </span>
+                {name.slice(first.length)}
+              </>
+            )}
+            {'note' in column && column.note !== undefined ? ` (${column.note})` : ''}
           </span>
-          {name.slice(name.split(' ', 1)[0]?.length)}
-          {note === undefined ? '' : ` (${note})`}
-          {fullStop && index === last ? <span className="hf-table-legend-stop">.</span> : null}
-          {fullStop && !staged && index === lastShown && index !== last ? (
-            <span className="hf-table-legend-stop-closed">.</span>
-          ) : null}
-          {fullStop && staged && index !== last && lastAt.includes(index) ? (
-            <span
-              className={classNames(
-                ...lastAt.flatMap((at, step) => (at === index ? [`hf-table-legend-stop-${step + 1}`] : [])),
-              )}
-            >
-              .
-            </span>
-          ) : null}
-        </span>
-      ))}
+        )
+      })}
     </span>
   )
 }
