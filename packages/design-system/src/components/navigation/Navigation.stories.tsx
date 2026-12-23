@@ -36,6 +36,11 @@ const meta = preview.meta({
       description:
         'De tekst van de knop die op een smal scherm de middelste onderdelen van een lang hoofdmenu bevat, zoals "Meer".',
     },
+    scrolls: {
+      control: 'boolean',
+      description:
+        'Alleen het hoofdmenu: past de rij niet, dan schuift hij opzij in plaats van door te lopen. De balk met subpagina’s komt dan na alle links.',
+    },
   },
   component: Navigation,
   parameters: {
@@ -44,7 +49,7 @@ const meta = preview.meta({
         component: [
           'Een navigatie: een `nav` met een lijst met links, om van de ene plek van de site naar de andere te gaan. De huidige pagina heeft `aria-current` en is ook zonder kleur te herkennen.',
           'Het hoofdmenu van de site is een `Navigation` met `appearance="header"`, direct na de `Page.Header`. Een onderdeel kan subpagina’s hebben die als balk onder het menu staan, en een lang menu zet op een smal scherm de middelste onderdelen achter een knop.',
-          'Een onderdeel van de site dat niet in het menu staat, zoals het beheer, tekent zijn eigen balk met `NavigationBar`. Die balk schuift niet maar breekt af, en kan een tweede, lichtere regel onder zich hebben (`tone="light"`).',
+          'Een onderdeel van de site dat niet in het menu staat, zoals het beheer, tekent zijn eigen balk met `NavigationBar`. Die balk schuift opzij als hij niet past, en kan een tweede, lichtere regel onder zich hebben (`tone="light"`).',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -118,6 +123,23 @@ export const BarFromCaller = meta.story({
 
     return <Navigation appearance="header" items={items} label="Hoofdmenu" />
   },
+})
+
+export const Scrolls = meta.story({
+  args: {
+    appearance: 'header',
+    items: [
+      ...exampleMenuAt('Nieuws').slice(0, -1),
+      { href: '#beheer', label: 'Beheer' },
+      ...exampleMenuAt('Nieuws').slice(-1),
+    ],
+    scrolls: true,
+  },
+  globals: { viewport: { value: 'mobile2' } },
+  name: 'Hoofdmenu dat schuift',
+  parameters: story(
+    'Met `scrolls` blijft het hoofdmenu één regel die opzij schuift als hij niet past, zoals voor wie is ingelogd en ook "Beheer" ziet. Is er ruimte, dan ziet het eruit zoals zonder.',
+  ),
 })
 
 // The menu of eight items needs the button on a phone, so these two use Storybook's viewport
@@ -201,7 +223,7 @@ const aloneBar = (first: NavigationBarSubitem[], second: NavigationBarSubitem[] 
 export const Alone = meta.story({
   name: 'Losse balk',
   parameters: story(
-    'De balk van een onderdeel op zichzelf, onder het hoofdmenu: een `nav` met de naam "Beheer". Een knop zoals Uitloggen staat met `end` achteraan. Wat niet past, loopt door op een nieuwe regel.',
+    'De balk van een onderdeel op zichzelf, onder het hoofdmenu: een `nav` met de naam "Beheer". Een knop zoals Uitloggen staat met `end` achteraan. Wat niet past, bereik je door de regel opzij te schuiven. Het huidige onderdeel staat dan in beeld. Op 320 pixels en smaller loopt de regel door.',
   ),
   render: aloneBar(
     [

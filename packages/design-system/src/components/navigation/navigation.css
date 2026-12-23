@@ -48,7 +48,8 @@
    * (aria-current="true"). A menu elsewhere, such as the one in the footer, keeps the look above.
    * From 30rem the last link, the forum, is on the right: a link to another site sits apart
    * from the pages of this one. On a window too narrow for all links in one row, it wraps to
-   * a second row and stays on the right. Below 30rem, which is every phone held upright, the
+   * a second row and stays on the right, unless the menu has `scrolls` (see below). Below
+   * 30rem, which is every phone held upright, the
    * links are spread over the width instead: the first at the start of the column, the last at
    * the end, the same room between each pair and at least 0.5rem, so no link sits apart. Where
    * they don't fit in one row they wrap, each row fills the width in the same way, and a link
@@ -137,6 +138,67 @@
   .hf-navigation-header .hf-navigation-list > li:last-child > .hf-navigation-link {
     @media (width >= 30rem) {
       margin-inline-start: auto;
+    }
+  }
+
+  /*
+   * A main menu with `scrolls` (class hf-navigation-scrolls), such as the one with "Beheer" in
+   * it: the links are one row that scrolls sideways, with the row and the fade of the bar "Op
+   * deze pagina" (see ShortcutsRow and shortcuts.css). The bar with the sub-pages comes after
+   * the row, not in it. Where the links fit, they stand where they do without `scrolls`: the
+   * list is at least as wide as the row. The 5px of room round the list keeps the focus ring
+   * whole, and the margins of the row take it back. Below 66rem the row runs on to the edge of
+   * the screen on the end side, apart from a notch, so the last link is cut off and the reader
+   * sees there is more. At 20em and narrower the row and the list take no box of their own, so
+   * the links wrap as without `scrolls` (WCAG 1.4.10).
+   */
+  @media (width <= 20em) {
+    .hf-navigation-scrolls > .hf-page-shortcuts-row {
+      display: contents;
+    }
+  }
+
+  @media (width > 20em) {
+    .hf-navigation-scrolls > .hf-page-shortcuts-row {
+      --hf-navigation-row-end: max(5px, calc(var(--hf-navigation-inset-end) - env(safe-area-inset-right, 0px)));
+
+      flex: 0 0 calc(100% + 5px + var(--hf-navigation-row-end));
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- The row takes back the room round the list for the focus ring, and runs on to the edge on the end side. */
+      margin: -5px calc(-1 * var(--hf-navigation-row-end)) -5px -5px;
+
+      @media (width >= 66rem) {
+        --hf-navigation-row-end: 5px;
+      }
+
+      /*
+       * A browser without scroll-driven animations has a fixed fade at the end, also when all
+       * links fit. Here it takes only the room behind the last link, less the 5px of the focus
+       * ring, so it does not lie over the last link in a menu that fits, or in a row scrolled to
+       * its end. From 66rem that leaves none.
+       */
+      @supports not (animation-timeline: scroll()) {
+        --hf-shortcuts-fade-end: calc(var(--hf-navigation-row-end) - 5px);
+      }
+    }
+
+    .hf-navigation-header.hf-navigation-scrolls .hf-navigation-list {
+      box-sizing: border-box;
+      column-gap: var(--hf-space-m);
+      display: flex;
+      flex-wrap: nowrap;
+      inline-size: max-content;
+      min-inline-size: 100%;
+      padding: 5px var(--hf-navigation-row-end) 5px 5px;
+
+      @media (width < 30rem) {
+        column-gap: var(--hf-space-s);
+        justify-content: space-between;
+      }
+
+      .hf-navigation-link {
+        scroll-snap-align: start;
+        white-space: nowrap;
+      }
     }
   }
 
@@ -258,9 +320,9 @@
    * The bar with the sub-pages of the item the visitor is on (NavigationBar), and the bar on
    * its own, with the screens of a part of the site such as the admin (NavigationBar with a
    * label). Both are a band on a tint of the header (see the roles in colour.css), with no line
-   * between it and the menu above. In the menu the links are a row that scrolls, with the row,
-   * the list and the fade of the bar "Op deze pagina" (see shortcuts.css), so they scroll, snap
-   * and fade alike. On its own the links wrap instead (see below). Unlike that bar neither has
+   * between it and the menu above. In both the links are a row that scrolls, with the row, the
+   * list and the fade of the bar "Op deze pagina" (see shortcuts.css), so they scroll, snap and
+   * fade alike. Unlike that bar neither has
    * a label on the page, is sticky or is gone on a wide screen: sub-pages are navigation, and
    * the bar holds the site together on every width. This rule is what the two have in common;
    * what belongs to one of them is below it. A flex item is not narrower than its content by
@@ -320,14 +382,18 @@
    * which ends in 0.5rem of the blue of the header, so the two meet. It depends on nothing
    * around it but the inset of the page. As in the bar of the menu, the padding on the start
    * side is the inset less the padding of a pill, so the text of the first link is in line with
-   * the menu above. It does not scroll: its links wrap to the next line, so the end side keeps
-   * the margin of the page, or the notch if that is more, and from 66rem the inset, so the
-   * button at the end (below) stands in line with the menu and not at the edge of a wide
-   * screen.
+   * the menu above. Below 66rem the row runs on to the edge of the screen on the end side,
+   * apart from a notch, and the list keeps the margin of the page after its last item (below).
+   * From 66rem the row ends at the inset, so the button at the end stands in line with the menu
+   * and not at the edge of a wide screen. At 20em the links wrap (below).
    */
   .hf-navigation-bar-alone {
     padding-inline: calc(max(var(--hf-page-inset), env(safe-area-inset-left, 0px)) - var(--hf-space-s))
       max(var(--hf-page-margin), env(safe-area-inset-right, 0px));
+
+    @media (20em < width < 66rem) {
+      padding-inline-end: env(safe-area-inset-right, 0);
+    }
 
     @media (width >= 66rem) {
       padding-inline-end: max(var(--hf-page-inset), env(safe-area-inset-right, 0px));
@@ -416,19 +482,26 @@
   }
 
   /*
-   * The list of the bar on its own is as wide as the bar and wraps, with the room of 5px that
-   * the list of a scrolling row has round its links (see shortcuts.css), so it starts where
-   * that one does. At the end it has the same 5px, also where the scrolling row keeps more
-   * room for its fade (a browser without scroll-driven animations). The free room of the last
-   * line goes to the start side of the button, which so comes to rest at the end of the bar.
+   * The list of the bar on its own is at least as wide as the row, so the free room goes to
+   * the start side of the button, which so comes to rest at the end of the bar. It has the
+   * 5px of room round its links of every scrolling row (see shortcuts.css). Where the row runs
+   * on to the edge, the list keeps the margin of the page after the button. A browser without
+   * scroll-driven animations has a fixed fade there, so it keeps room for that.
    */
   .hf-page-shortcuts-list.hf-navigation-bar-list {
-    flex: 1;
-    flex-wrap: wrap;
-    inline-size: auto;
-    margin-inline-start: -5px;
-    min-inline-size: 0;
+    box-sizing: border-box;
+    min-inline-size: 100%;
     padding-inline-end: 5px;
+
+    @media (20em < width < 66rem) {
+      padding-inline-end: var(--hf-page-margin);
+    }
+
+    @supports not (animation-timeline: scroll()) {
+      @media (width > 20em) {
+        padding-inline-end: var(--hf-space-l);
+      }
+    }
   }
 
   .hf-navigation-bar-end {
@@ -455,7 +528,8 @@
   /*
    * At 20em (320px at the usual size, and more with larger text, or at 400% zoom) the page may
    * not scroll sideways (WCAG 1.4.10), so the links wrap, as in the bar "Op deze pagina" (see
-   * shortcuts.css). With no label to line up with, the list is not pulled back: the bar's own
+   * shortcuts.css, which wraps the row and the list). With no label to line up with, the list
+   * is not pulled back: the bar's own
    * padding already puts the text of the first link on the inset. The end side keeps the margin
    * of the page, since the row no longer runs to the edge. A link that doesn't fit on a line,
    * such as "Mijn account" with a first name in large text on a phone, runs over more lines:

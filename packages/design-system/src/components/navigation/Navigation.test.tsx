@@ -638,3 +638,37 @@ describe('Navigation with the button Meer', () => {
     expect(document.querySelectorAll('.hf-navigation-bar')).toHaveLength(1)
   })
 })
+
+describe('a main menu with scrolls', () => {
+  const menu = [
+    { href: '/nieuws', label: 'Nieuws', subitems: [{ current: true, href: '/nieuws/podcasts', label: 'Podcasts' }] },
+    { href: '/beheer', label: 'Beheer' },
+  ]
+  const names = () => screen.getAllByRole('link').map((link) => link.textContent)
+
+  it('has its links in the row that scrolls, and the bar of sub-pages after it', () => {
+    const { container } = render(<Navigation appearance="header" items={menu} label="Hoofdmenu" scrolls />)
+    const nav = screen.getByRole('navigation')
+
+    expect(nav.className).toContain('hf-navigation-scrolls')
+    expect(nav.children[0]!.className).toBe('hf-page-shortcuts-row')
+    expect(nav.children[1]!.className).toBe('hf-navigation-bar')
+    expect(container.querySelector('.hf-navigation-list .hf-navigation-bar')).toBeNull()
+    expect(names()).toEqual(['Nieuws', 'Beheer', 'Podcasts'])
+    expect(screen.getByRole('link', { name: 'Nieuws' }).getAttribute('aria-current')).toBe('true')
+  })
+
+  it('has the sub-pages inside the item of their link without it, and no row', () => {
+    const { container } = render(<Navigation appearance="header" items={menu} label="Hoofdmenu" />)
+
+    expect(container.querySelector('.hf-navigation-list > li > .hf-navigation-bar')).not.toBeNull()
+    expect(screen.getByRole('navigation').children).toHaveLength(1)
+    expect(names()).toEqual(['Nieuws', 'Podcasts', 'Beheer'])
+  })
+
+  it('does nothing outside the header', () => {
+    render(<Navigation items={menu} label="Hoofdmenu" scrolls />)
+
+    expect(screen.getByRole('navigation').className).not.toContain('hf-navigation-scrolls')
+  })
+})

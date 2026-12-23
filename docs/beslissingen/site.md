@@ -2203,6 +2203,7 @@
 - **Alternatieven:** Uitloggen vast in beeld aan het rechteruiteinde, buiten de scrollende rij (neemt op een telefoon ruimte van de schermen); een tweede regel onder de koppelingen (de balk wordt twee regels hoog op elke pagina); een koppeling naar een uitlogpagina (een extra stap en een pagina erbij); het adres als `title` of verborgen tekst bij de knop (een tooltip bestaat niet op een telefoon).
 - **Later:** zie _Eén balk voor de subpagina's van het hoofdmenu en de schermen van een onderdeel_ in `designsysteem.md` (2 november 2026): de prop `end` zit op `NavigationBar`, dat een `label` moet hebben, en `SectionBar` bestaat niet meer.
 - **Later:** zie _Het menu van het beheer heeft vier groepen in twee regels_ (23 december 2026): Uitloggen is de laatste knop van de eerste regel, en die schuift niet meer maar breekt af.
+- **Later:** zie _De regels van het beheer en het hoofdmenu met Beheer schuiven opzij_ (23 december 2026, #2462) in `designsysteem.md`: Uitloggen schuift weer mee met de eerste regel als die niet past.
 
 ## De regel van een wedstrijd zegt niet "Thuis" of "Uit"
 
@@ -13622,6 +13623,7 @@
   - **Breedte:** de regels breken af en schuiven niet; dat geldt alleen voor de losse balk, niet voor het menu van de openbare site.
 - **Waarom:** je ziet waar je bent en komt met één klik bij de andere pagina's van de groep.
 - **Alternatieven:** één knop "Alles" met een paneel (elke stap kost twee klikken en je ziet niet waar je bent); groepen alleen op de startpagina met links naar de andere pagina's in een kaart (veel pagina's veranderen en Stadions is moeilijk te vinden).
+- **Later:** zie _De regels van het beheer en het hoofdmenu met Beheer schuiven opzij_ (23 december 2026, #2462) in `designsysteem.md`: boven 20em schuiven de regels opzij in plaats van af te breken.
 
 ## De startpagina van het beheer toont per groep links, en Te doen in drie delen
 

@@ -1490,6 +1490,9 @@ Daar werkt het beheer lokaal in elke browser, ook in Safari, dat een `Secure`-co
 Een gebouwde site (`pnpm build`, acceptatie en productie) zet het cookie altijd met `Secure`.
 
 Het hoofdmenu toont het item Beheer voor wie ingelogd is.
+Met dat item schuift het menu opzij als het niet past, in plaats van door te lopen (`scrolls` van `Navigation`).
+De balk met subpagina's staat dan in de code na alle links van het menu, en niet direct na de link van zijn onderdeel.
+Voor wie niet is ingelogd, verandert er niets.
 De publieke pagina's zijn voor elke bezoeker hetzelfde en het cookie van het beheer gaat er nooit heen, dus de server weet daar niet wie ingelogd is.
 Daarom bewaart de browser van wie het beheer opent een teken in `localStorage`, onder de sleutel `fansite-beheer`, zoals de themakeuze onder `fansite-theme`:
 
@@ -1530,7 +1533,9 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   De link naar Mijn account heet "Mijn account (Eva)", met de voornaam van het account.
   Uitzondering: bij een redacteur heeft de groep Account één pagina, en heet de link "Account".
   De knop Uitloggen is het laatste item van de eerste regel (de prop `end`): een knop in een formulier met de serveractie `logOut`, dus een POST die ook zonder JavaScript werkt.
-  Past een regel niet, dan loopt hij door op een nieuwe regel.
+  Past een regel niet, dan schuift hij opzij, met dezelfde vervaging als de balken van de openbare site.
+  Het huidige onderdeel staat dan in beeld, ook na een klik op een link binnen de site.
+  Op 320 pixels en smaller (20em) loopt de regel door op een nieuwe regel.
   De kaart "Te doen" staat over de hele breedte in een sectie met een naam (`Page.Section`), vóór de kaarten van de groepen, en heeft drie delen, elk een lijst met zijn kopje als naam.
   Een leeg deel staat er niet, en zonder werk zegt de kaart "Niets te doen. Alles is bij."
   - **Nu:** de stap van de kaart Aan de beurt van de lijst, vet en met de wedstrijd erbij ("Verslag maken: sc Heerenveen - SC Cambuur").

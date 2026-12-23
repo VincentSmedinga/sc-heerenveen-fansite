@@ -1,8 +1,9 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react'
+import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 
 import { classNames } from '../classNames'
 import { Icon } from '../icon/Icon'
 import { Link } from '../link/Link'
+import { ShortcutsRow } from '../page/ShortcutsRow'
 import { NavigationBar } from './NavigationBar'
 import { NavigationMore } from './NavigationMore'
 
@@ -60,6 +61,14 @@ export type NavigationProps = Omit<ComponentPropsWithoutRef<'nav'>, 'aria-label'
    * items, or without this, nothing changes. The text comes from the caller, as `label` does.
    */
   moreLabel?: string
+  /**
+   * The links of the main menu (`appearance="header"`) are a row that scrolls sideways when
+   * they don't fit, instead of going on to a second row. The row brings the current item into
+   * view. The bar with the sub-pages then comes after all the links, in the code too. At 20em
+   * and narrower the links wrap as without it. It does nothing for a menu with the button of
+   * `moreLabel`.
+   */
+  scrolls?: boolean
 }
 
 export type NavigationSubitem = {
@@ -78,7 +87,8 @@ export type NavigationSubitem = {
  * The main menu of the site (`appearance="header"`) can also show the sub-pages of the item the
  * visitor is on. They are a list in the `li` of that item, so one navigation holds both levels
  * and a screen reader finds one landmark. The list is shown as a bar over the whole width under
- * the row of the menu. While the visitor is on a sub-page, the item has `aria-current="true"`
+ * the row of the menu. With `scrolls` the links are a row of their own, and the bar comes after
+ * that row. While the visitor is on a sub-page, the item has `aria-current="true"`
  * and the sub-page has `aria-current="page"`.
  *
  * A main menu of six or more items with a `moreLabel` puts the items between the first and the
@@ -93,18 +103,26 @@ export const Navigation = ({
   items,
   label,
   moreLabel,
+  scrolls = false,
   ...props
 }: NavigationProps) => {
   const header = appearance === 'header'
   const folded = header && moreLabel !== undefined && items.length >= itemsFromMore
   const inner = folded ? items.slice(1, -1) : []
+  const scrolling = header && scrolls && !folded
   // The page the visitor is on, to close the list under the button on a new page.
   const here = items.flatMap((item) => [item, ...(item.subitems ?? [])]).find((item) => item.current)
 
-  const renderItem = (item: NavigationItem, itemClassName?: string) => {
+  // The bar with the sub-pages of an item, only while the visitor is on it or on one of them.
+  const barOf = (item: NavigationItem) => {
     const subitems = header ? (item.subitems ?? []) : []
-    const onSubitem = subitems.some((subitem) => subitem.current)
-    const showSubitems = subitems.length > 0 && (item.current || onSubitem)
+    const showSubitems = subitems.length > 0 && (item.current || subitems.some((subitem) => subitem.current))
+
+    return showSubitems ? (item.bar ?? <NavigationBar subitems={subitems} />) : null
+  }
+
+  const renderItem = (item: NavigationItem, itemClassName?: string) => {
+    const onSubitem = header && item.subitems?.some((subitem) => subitem.current)
 
     return (
       <li className={itemClassName} key={item.href} role={header ? 'listitem' : undefined}>
@@ -116,13 +134,45 @@ export const Navigation = ({
           {item.label}
           {item.external && <Icon name="external-link" />}
         </Link>
-        {showSubitems && (item.bar ?? <NavigationBar subitems={subitems} />)}
+        {!scrolling && barOf(item)}
       </li>
     )
   }
 
   // Whether the visitor is on the item or on one of its sub-pages.
   const isHere = (item: NavigationItem) => item.current || item.subitems?.some((subitem) => subitem.current)
+
+  const list = (
+    <ul className="hf-navigation-list" role={header ? 'list' : undefined}>
+      {folded ? (
+        <>
+          {renderItem(items[0]!)}
+          {inner.map((item) =>
+            renderItem(item, classNames('hf-navigation-wide', isHere(item) && 'hf-navigation-wide-here')),
+          )}
+          <li className="hf-navigation-more" role="listitem">
+            <NavigationMore key={here?.href} label={moreLabel}>
+              {inner.map((item) => (
+                <li className={isHere(item) ? 'hf-navigation-more-here' : undefined} key={item.href} role="listitem">
+                  <Link
+                    aria-current={item.current ? 'page' : isHere(item) ? 'true' : undefined}
+                    className="hf-navigation-link"
+                    href={item.href}
+                  >
+                    {item.label}
+                    {item.external && <Icon name="external-link" />}
+                  </Link>
+                </li>
+              ))}
+            </NavigationMore>
+          </li>
+          {renderItem(items.at(-1)!)}
+        </>
+      ) : (
+        items.map((item) => renderItem(item))
+      )}
+    </ul>
+  )
 
   return (
     <nav
@@ -132,6 +182,7 @@ export const Navigation = ({
         'hf-navigation',
         header && 'hf-navigation-header',
         folded && 'hf-navigation-folded',
+        scrolling && 'hf-navigation-scrolls',
         className,
       )}
     >
@@ -141,35 +192,18 @@ export const Navigation = ({
        * list from the accessibility tree for that gets the roles back. The list in the bar has
        * the roles too: Safari also drops a list without bullets.
        */}
-      <ul className="hf-navigation-list" role={header ? 'list' : undefined}>
-        {folded ? (
-          <>
-            {renderItem(items[0]!)}
-            {inner.map((item) =>
-              renderItem(item, classNames('hf-navigation-wide', isHere(item) && 'hf-navigation-wide-here')),
-            )}
-            <li className="hf-navigation-more" role="listitem">
-              <NavigationMore key={here?.href} label={moreLabel}>
-                {inner.map((item) => (
-                  <li className={isHere(item) ? 'hf-navigation-more-here' : undefined} key={item.href} role="listitem">
-                    <Link
-                      aria-current={item.current ? 'page' : isHere(item) ? 'true' : undefined}
-                      className="hf-navigation-link"
-                      href={item.href}
-                    >
-                      {item.label}
-                      {item.external && <Icon name="external-link" />}
-                    </Link>
-                  </li>
-                ))}
-              </NavigationMore>
-            </li>
-            {renderItem(items.at(-1)!)}
-          </>
-        ) : (
-          items.map((item) => renderItem(item))
-        )}
-      </ul>
+      {scrolling ? (
+        <>
+          <ShortcutsRow current={items.find(isHere)?.href ?? null} follow={false}>
+            {list}
+          </ShortcutsRow>
+          {items.map((item) => (
+            <Fragment key={item.href}>{barOf(item)}</Fragment>
+          ))}
+        </>
+      ) : (
+        list
+      )}
     </nav>
   )
 }

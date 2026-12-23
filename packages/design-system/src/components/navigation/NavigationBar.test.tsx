@@ -35,11 +35,11 @@ describe('a bar on its own', () => {
   })
 })
 
-describe('a bar on its own wraps, and a second one is lighter', () => {
-  it('has no row that scrolls, so nothing is out of sight', () => {
-    const { container } = render(<NavigationBar label="Beheer" subitems={subitems} />)
+describe('a bar on its own scrolls, and a second one is lighter', () => {
+  it('has the row that scrolls round its list, like the bar in the menu', () => {
+    render(<NavigationBar label="Beheer" subitems={subitems} />)
 
-    expect(container.querySelector('.hf-page-shortcuts-row')).toBeNull()
+    expect(screen.getByRole('list').parentElement?.className).toBe('hf-page-shortcuts-row')
     expect(screen.getByRole('list').className).toBe('hf-page-shortcuts-list hf-navigation-bar-list')
   })
 

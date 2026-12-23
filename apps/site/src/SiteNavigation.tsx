@@ -234,7 +234,8 @@ export function seasonOfPath(pathname: string): string | undefined {
  * The main menu of the site, under the header: the news, the matches, the
  * players and the forum, and for somebody who is logged in to the admin Beheer before the
  * forum. The server never renders Beheer: the HTML is the same for every visitor, and the
- * browser adds the item after hydrating when it finds the mark of admin-marker.ts.
+ * browser adds the item after hydrating when it finds the mark of admin-marker.ts. With that
+ * item the menu scrolls sideways instead of wrapping (`scrolls`), so Forum stays on the row.
  *
  * The news and the matches have a bar with their sub-pages under the menu. The menu marks
  * the item the visitor is on, and the bar the sub-page. A layout gets no path, so this is a
@@ -275,6 +276,7 @@ export function SiteNavigation({ subnav }: { subnav?: ReactNode }) {
         }),
       }))}
       label="Hoofdmenu"
+      scrolls={loggedIn}
     />
   )
 }
