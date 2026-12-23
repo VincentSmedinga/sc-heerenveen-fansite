@@ -148,7 +148,7 @@ describe('the page of a person', () => {
 
     expect(await page(personId, ['naam'], from)).toContain('value="volgende"')
     expect(await page(personId, ['naam'], { ...from, gedaan: 'volgende-opgeslagen' })).toContain(
-      'De vorige persoon is opgeslagen. Dit is de volgende persoon met een gat in deze kolom.',
+      'De vorige persoon is opgeslagen. Dit is de volgende persoon die dit gegeven mist.',
     )
     expect(await page(personId, ['leven'], from)).not.toContain('value="volgende"')
     expect(await page(personId, undefined, from)).not.toContain('value="volgende"')
