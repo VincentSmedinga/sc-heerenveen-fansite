@@ -19,6 +19,7 @@ const meta = preview.meta({
           'Een lijst met liggende balken, één regel per naam, zoals de doelpunten van een speler per seizoen.',
           'De naam en het getal zijn de tekst van de lijst; de balk is versiering die een schermlezer overslaat. Zet de lijst in een `Card` onder een kop van niveau 2 die zegt wat de balken tellen.',
           'Staat er een eenheid achter het getal, zoals een procent, geef die dan mee met `unit`; de balken blijven even lang als de getallen.',
+          'Is een getal een deel van iets, zoals de doelpunten in een aantal wedstrijden, geef dat aantal dan mee met `total`, met de zin die een schermlezer in plaats van beide leest, en leg onder de lijst uit wat de twee getallen zijn.',
           'De balken zijn dik, groen en staan op een spoor: groen is hier een aantal, dezelfde kleur als in een tabel en een staafdiagram.',
           'Moet één regel opvallen, markeer die dan met `highlight`, en zeg ook in de naam waarom.',
           'Heeft de lijst weinig ruimte, zoals met grote tekst op een telefoon, dan staat de balk onder de naam en het getal.',

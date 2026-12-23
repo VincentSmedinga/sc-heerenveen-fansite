@@ -268,7 +268,7 @@ describe('the page /spelers/speeltijd', () => {
     // The columns are named for a screen reader by the words of tableColumns.
     expect(
       [...card.matchAll(/<th[^>]*scope="col"[^>]*>(.*?)<\/th>/gs)].map(([, cell]) => cell!.replaceAll(/<[^>]*>/g, '')),
-    ).toEqual(['Doelman', 'gespeeld', 'minuten', 'nul'])
+    ).toEqual(['Doelman', 'gespeeld', 'minuten', 'de nul'])
     // On the narrowest screens the matches go behind Toon meer, so the table fits on 320 px.
     expect(card).toContain('hf-data-table-more')
     expect(card).toMatch(/<th class="[^"]*hf-more-narrowest"[^>]*>.*?gespeeld.*?<\/th>/s)

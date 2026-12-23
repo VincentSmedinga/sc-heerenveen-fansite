@@ -248,7 +248,7 @@ describe('the columns of the other tables that hide some (#1782)', () => {
       'Doelman',
       'gespeeld',
       'minuten',
-      'nul',
+      'de nul',
     ])
     expect(
       [...container.querySelectorAll('thead th.hf-more-narrowest')].map((header) => header.textContent?.trim()),

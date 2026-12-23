@@ -91,7 +91,7 @@
 
   .hf-bar-list-total {
     display: inline-block;
-    font-weight: var(--hf-body-font-weight, 400);
+    font-weight: var(--hf-body-font-weight);
     margin-inline-start: 0.5ch;
     min-inline-size: calc((var(--hf-bar-list-total-digits, 2) + 2) * 1ch);
     text-align: end;
