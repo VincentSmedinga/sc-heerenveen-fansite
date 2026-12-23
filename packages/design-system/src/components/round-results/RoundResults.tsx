@@ -15,6 +15,8 @@ export type RoundResultsMatch = {
 }
 
 export type RoundResultsProps = Omit<ComponentPropsWithoutRef<'section'>, 'children' | 'title'> & {
+  /** The id of the heading, for a link to the card. Made up when left out. */
+  headingId?: string
   /** The matches, in the order of the round: by day, then by the home club. */
   matches: readonly RoundResultsMatch[]
   /** The line under the list, such as `Nog 4 wedstrijden te spelen.`, or nothing. */
@@ -32,12 +34,13 @@ export type RoundResultsProps = Omit<ComponentPropsWithoutRef<'section'>, 'child
  * together. A screen reader hears the home club, the away club and the score, in words. Leave
  * the card out when there is no match to show.
  */
-export const RoundResults = ({ className, matches, note, title, ...props }: RoundResultsProps) => {
-  const headingId = useId()
+export const RoundResults = ({ className, headingId, matches, note, title, ...props }: RoundResultsProps) => {
+  const madeUpId = useId()
+  const id = headingId ?? madeUpId
 
   return (
-    <Card aria-labelledby={headingId} className={classNames('hf-round-results', className)} {...props}>
-      <Heading id={headingId} level={2}>
+    <Card aria-labelledby={id} className={classNames('hf-round-results', className)} {...props}>
+      <Heading id={id} level={2}>
         {title}
       </Heading>
       <List className="hf-round-results-list" plain role="list">

@@ -28,6 +28,7 @@ import { readMatchFigures } from '#src/match-figures-read'
 import { matchMeta } from '#src/match-format'
 import { MatchMetaLine } from '#src/match-meta-line'
 import { getMatchNeighbours } from '#src/match-neighbours'
+import { buildMatchPage } from '#src/match-page'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { sourceOf } from '#src/match-sources'
 import { getEditorSources, getLeagueResults, getMatchData, type MatchData } from '#src/matches'
@@ -42,6 +43,15 @@ import {
 } from '#src/MatchRatingsCard'
 import { EditorSources, SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
+import {
+  cardNodes,
+  contentPage,
+  contentShortcuts,
+  pageCard,
+  pageCards,
+  type PageContent,
+  withoutCards,
+} from '#src/page-cards'
 import {
   OldPredictionCrowdCard,
   PredictionCrowdCard,
@@ -59,7 +69,7 @@ import { readStories } from '#src/stories-read'
 import { withBranch } from '#src/title'
 import { TribuneCard } from '#src/TribuneCard'
 
-import { previewMetadata, PreviewPage } from './preview-page'
+import { previewMetadata, readPreviewPage } from './preview-page'
 import { unknownResultMetadata, UnknownResultPage } from './unknown-result-page'
 
 /**
@@ -162,16 +172,31 @@ export async function reportMetadata(seizoen: string, wedstrijd: string): Promis
  * the answer.
  */
 export async function ReportPage({ season: seizoen, slug }: { season: string; slug: string }) {
+  return contentPage(await readReportPage(seizoen, slug))
+}
+
+/**
+ * The bar of the page of a match, of a report or a Voorbeschouwing (see `cardShortcuts`). A
+ * live refresh leaves the bar as it was, so a card that comes during the match, such as the
+ * penalty shoot-out, gets its link when the page is loaded again.
+ */
+export const matchShortcuts = (seizoen: string, slug: string) =>
+  contentShortcuts(async () => readReportPage(seizoen, slug))
+
+/** The cards and the page of `ReportPage`, read once per request. */
+const readReportPage = cache(async (seizoen: string, slug: string): Promise<PageContent> => {
   const loaded = await loadReport(seizoen, slug)
 
   // A match without a report has a page when it has not begun: its Voorbeschouwing. Any other
   // address is "niet gevonden".
   if (loaded.kind === 'unknown') {
-    return (await UnknownResultPage({ season: seizoen, slug })) ?? PreviewPage({ season: seizoen, slug })
+    const unknownResult = await UnknownResultPage({ season: seizoen, slug })
+
+    return unknownResult === undefined ? readPreviewPage(seizoen, slug) : withoutCards(unknownResult)
   }
 
   if (loaded.kind === 'error') {
-    return <ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />
+    return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
   const { data, editorSources, neighbours, reported, season } = loaded
@@ -215,27 +240,46 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   const liveState = <LiveState {...liveStateOf(reported, phase)} />
   // The cards of the fans that are there, in the order of the row: Uitblinker, Foarsizzing and
   // Fjouwer. Their number sets the columns of the row.
-  const fanCards = [
-    oldRatings === undefined ? null : (
-      <OldMatchRatingsCard key="uitblinker" names={reported.names} ratings={oldRatings} />
-    ),
-    newRatings === undefined ? null : <NewMatchRatingsCard data={newRatings} key="uitblinker" names={reported.names} />,
-    prediction === undefined ? null : (
-      <PredictionCrowdCard
-        data={prediction}
-        key="prognose"
-        matchId={reported.match.id}
-        played={reported.match.status === 'played'}
-      />
-    ),
-    oldPrediction === undefined ? null : <OldPredictionCrowdCard crowd={oldPrediction} key="prognose" />,
-    fjouwer === undefined ? null : <FjouwerCrowdCard crowd={fjouwer} key="fjouwer" />,
-  ].filter((card) => card !== null)
+  const fanCards = pageCards(
+    oldRatings !== undefined &&
+      pageCard(
+        'uitblinker-supporters',
+        'Útblinker',
+        <OldMatchRatingsCard names={reported.names} ratings={oldRatings} />,
+      ),
+    newRatings !== undefined &&
+      pageCard('uitblinker-supporters', 'Útblinker', <NewMatchRatingsCard data={newRatings} names={reported.names} />),
+    prediction !== undefined &&
+      pageCard(
+        'prognose-supporters',
+        'Foarsizzing',
+        <PredictionCrowdCard
+          data={prediction}
+          matchId={reported.match.id}
+          played={reported.match.status === 'played'}
+        />,
+      ),
+    oldPrediction !== undefined &&
+      pageCard('prognose-supporters', 'Foarsizzing', <OldPredictionCrowdCard crowd={oldPrediction} />),
+    fjouwer !== undefined && pageCard('fjouwer-supporters', 'Fjouwer', <FjouwerCrowdCard crowd={fjouwer} />),
+  )
+  // The links of the bar, in the order of a phone: the columns, the fans and their stories.
+  const cards = [
+    { id: 'opstelling', label: 'Opstelling' },
+    { id: 'verloop', label: 'Verloop' },
+    ...(buildMatchPage(page).series.length === 0 ? [] : [{ id: 'strafschoppenserie', label: 'Strafschoppen' }]),
+    ...(quotes === undefined ? [] : [{ id: 'citaten', label: 'Van het forum' }]),
+    ...(page.facts.length === 0 ? [] : [{ id: 'gegevens', label: 'Gegevens' }]),
+    ...(figuresCard === null ? [] : [{ id: 'cijfers', label: 'Cijfers' }]),
+    ...(round === undefined ? [] : [{ id: 'speelronde', label: `Speelronde ${round.round}` }]),
+    ...fanCards,
+    ...(storiesCard === null ? [] : [{ id: 'tribune', label: 'Fan ’e tribune' }]),
+  ]
 
   // The narrow column: the facts, the figures and the round, when there are any.
   const sideCards = page.facts.length > 0 || figuresCard !== null || round !== undefined
 
-  return (
+  const content = (
     <>
       <Page.Main
         areas={areasOf({ fans: fanCards.length > 0, side: sideCards, stories: storiesCard !== null })}
@@ -284,7 +328,12 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
             <MatchFactsCard facts={page.facts} />
             {figuresCard}
             {round === undefined ? null : (
-              <RoundResults matches={round.matches} note={round.note} title={`Speelronde ${round.round}`} />
+              <RoundResults
+                headingId="speelronde"
+                matches={round.matches}
+                note={round.note}
+                title={`Speelronde ${round.round}`}
+              />
             )}
           </Page.Cell>
         ) : null}
@@ -292,7 +341,7 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
           <Page.Section area="fans" aria-label="Van de fans">
             {/* Three cards side by side are as tall as each other (#2016). */}
             <CardColumns columns={fanCards.length === 3 ? 3 : 2} equal={fanCards.length === 3}>
-              {fanCards}
+              {cardNodes(fanCards)}
             </CardColumns>
           </Page.Section>
         )}
@@ -311,7 +360,9 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
       </Page.Main>
     </>
   )
-}
+
+  return { cards, page: content }
+})
 
 /**
  * The areas of the page, in the order of the source: the result, the column with the line-up,

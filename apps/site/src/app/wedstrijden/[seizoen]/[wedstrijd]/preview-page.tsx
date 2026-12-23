@@ -3,7 +3,6 @@ import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
 import { Link, type MatchHeaderFact, Page, Text } from '@fansite/design-system'
-import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
 import { reviewBranch } from '#src/env'
@@ -26,6 +25,7 @@ import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
 import { pageAreas } from '#src/page-areas'
+import { contentPage, type PageContent, withoutCards } from '#src/page-cards'
 import { PredictionCrowdCard, readPredictionCrowd } from '#src/PredictionCrowdCard'
 import { headToHeadOf } from '#src/preview-head-to-head'
 import { scorersOf } from '#src/preview-scorers'
@@ -148,14 +148,19 @@ const clubsOf = (match: ScheduledMatch['match']) =>
  * Onderling, Nieuws and the credit. Any other address is "niet gevonden".
  */
 export async function PreviewPage({ season: seizoen, slug }: { season: string; slug: string }) {
+  return contentPage(await readPreviewPage(seizoen, slug))
+}
+
+/** The cards and the page of `PreviewPage`, read once per request. */
+export const readPreviewPage = cache(async (seizoen: string, slug: string): Promise<PageContent> => {
   const loaded = await loadPreview(seizoen, slug)
 
   if (loaded.kind === 'unknown') {
-    notFound()
+    return undefined
   }
 
   if (loaded.kind === 'error') {
-    return <ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />
+    return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
   const { data, forms, found, headlines, headToHead, pages, place, scorers, season, slice } = loaded
@@ -180,7 +185,18 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
     main: [...(together ? ['headToHead'] : []), ...(news ? ['news'] : []), 'source'],
   })
 
-  return (
+  // The links of the bar, in the order of the source, which is the order on a phone.
+  const cards = [
+    ...(facts.length === 0 ? [] : [{ id: 'gegevens', label: 'Gegevens' }]),
+    ...(standing ? [{ id: 'stand', label: 'Stand' }] : []),
+    ...(form ? [{ id: 'vorm', label: 'Vorm' }] : []),
+    ...(shooters ? [{ id: 'onze-schutters', label: 'Onze schutters' }] : []),
+    ...(prediction === undefined ? [] : [{ id: 'prognose-supporters', label: 'Foarsizzing' }]),
+    ...(stories === undefined ? [] : [{ id: 'tribune', label: 'Fan ’e tribune' }]),
+    ...(together ? [{ id: 'onderling', label: 'Onderling' }] : []),
+    ...(news ? [{ id: 'nieuws', label: 'In het nieuws' }] : []),
+  ]
+  const page = (
     <Page.Main areas={areas}>
       <Page.Cell area="head">
         <Text>
@@ -230,7 +246,9 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
       </Page.Section>
     </Page.Main>
   )
-}
+
+  return { cards, page }
+})
 
 /** The facts of the card Gegevens: the stadium and the referee, when we have them. */
 function factsOf(match: ScheduledMatch['match']): MatchHeaderFact[] {
