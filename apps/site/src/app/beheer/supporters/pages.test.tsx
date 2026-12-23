@@ -1,6 +1,13 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { adminUsers, auditLog, supporterBlockedAddresses, supporters } from '@fansite/db/schema'
+import {
+  adminUsers,
+  auditLog,
+  persons,
+  supporterBlockedAddresses,
+  supporters,
+  supporterStories,
+} from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -176,6 +183,26 @@ describe('the page of one account', () => {
     expect(html).toContain('>Misbruik van een spel<')
     expect(html).toMatch(/>Anders</)
     expect(html).not.toContain('Hef de blokkade')
+  })
+
+  it('has the facts and the stories first, and the name and the block beside them', async () => {
+    const [person] = await database.db.insert(persons).values({ name: 'Jan Verzonnen', slug: 'jan-verzonnen' })
+
+    await database.db.insert(supporterStories).values({
+      personId: person.insertId,
+      submittedAt: new Date('2026-11-22T10:00:00Z'),
+      supporterId: rotzak,
+      text: 'Een verzonnen verhaal.',
+    })
+
+    const html = await one()
+    const at = (part: string) => html.indexOf(part)
+    const side = at('aria-label="Naast de gegevens"')
+
+    expect(side).toBeGreaterThan(at('id="gegevens-kop"'))
+    expect(side).toBeGreaterThan(at('id="tribune-kop"'))
+    expect(at('id="naam-kop"')).toBeGreaterThan(side)
+    expect(at('id="blokkade-kop"')).toBeGreaterThan(at('id="naam-kop"'))
   })
 
   it('offers to lift the block of a blocked account, and says why it is blocked', async () => {

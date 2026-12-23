@@ -16,7 +16,7 @@ import {
 } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
-import { adminAreas } from '#src/beheer/areas'
+import { sideHeadedAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { listStoriesOfSupporter } from '#src/beheer/fan-stories'
 import { parseItemId } from '#src/beheer/items'
@@ -57,9 +57,9 @@ const notices: Readonly<Record<string, { text: string; title: string }>> = {
 }
 
 // The page of one account of a supporter for the editors (issue 1458): what the site keeps of
-// it that an editor needs, and the forms to change the name and to block or unblock it. The
-// e-mail address is only read and shown for the owner, so an editor never gets it, not even in
-// the HTML.
+// it that an editor needs, and beside it the forms to change the name and to block or unblock
+// it (issue 2423). The e-mail address is only read and shown for the owner, so an editor never
+// gets it, not even in the HTML.
 export default async function SupporterPage({ params, searchParams }: Props) {
   const { role } = await requireRole('owner', 'editor')
 
@@ -75,7 +75,7 @@ export default async function SupporterPage({ params, searchParams }: Props) {
   const notice = typeof gedaan === 'string' && Object.hasOwn(notices, gedaan) ? notices[gedaan] : undefined
 
   return (
-    <Page.Main areas={adminAreas} className={compact}>
+    <Page.Main areas={sideHeadedAreas} className={compact}>
       <Page.Cell area="head">
         <Heading level={1}>{supporter.screenName}</Heading>
         <Text appearance="intro">
@@ -144,6 +144,8 @@ export default async function SupporterPage({ params, searchParams }: Props) {
             </List>
           </Card>
         )}
+      </Page.Cell>
+      <Page.Section area="side" aria-label="Naast de gegevens">
         <Card aria-labelledby="naam-kop">
           <Heading id="naam-kop" level={2}>
             Schermnaam aanpassen
@@ -183,7 +185,7 @@ export default async function SupporterPage({ params, searchParams }: Props) {
             </>
           )}
         </Card>
-      </Page.Cell>
+      </Page.Section>
     </Page.Main>
   )
 }

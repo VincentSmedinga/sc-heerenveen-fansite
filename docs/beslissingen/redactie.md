@@ -1140,6 +1140,7 @@
 - **Alternatieven:** een tabel (past bij gegevens in kolommen, maar scrolt op een telefoon opzij); een terugzetknop (meer scherm en meer regels voor wat er met de publicatie gebeurt, nog niet nodig); de versies op een eigen pagina (een klik meer voor wie net iets heeft overschreven).
 - **Een artikel dat alleen met SQL is gemaakt of veranderd** heeft geen versie van die wijziging, want SQL gaat om de site heen (zie `docs/artikelen.md`).
   De pagina zegt dat er nog geen versie is, en de eerstvolgende wijziging in het beheer geeft de eerste.
+- **Later:** sinds 23 december 2026 staat de lijst niet meer onder het formulier, maar in de zijkolom ernaast; op een telefoon komt ze nog steeds na het formulier (#2423, zie _Een artikel en een fan hebben de acties in een kolom ernaast_ in `site.md`).
 
 ## /wedstrijden heeft een zijbalk van 32 rem met de stand en de uitslagen
 
