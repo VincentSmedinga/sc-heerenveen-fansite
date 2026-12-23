@@ -25,11 +25,13 @@ const meta = preview.meta({
 
 export const Default = meta.story({
   name: 'Na een alinea',
-  // The label says who wrote the text, and never breaks over two lines.
+  // With room for it, the label stands on one line.
   play: async ({ canvas }) => {
     const label = canvas.getByText('Gegenereerd door AI')
 
-    await expect(label.getClientRects()).toHaveLength(1)
+    const { height } = label.getBoundingClientRect()
+
+    await expect(height).toBeLessThan(2 * Number.parseFloat(getComputedStyle(label).lineHeight))
   },
   render: () => (
     <Text>

@@ -1,10 +1,14 @@
 /* The label after a text that a language model wrote. */
 
 @layer hf.components {
-  /* The colour of secondary text, which the class of meta text gives, and never two lines. */
+  /*
+   * The colour of secondary text, which the class of meta text gives. An inline block moves to
+   * the next line as a whole, and only breaks when it is wider than a line, such as with large
+   * text on a narrow screen.
+   */
   .hf-ai-label {
     color: var(--hf-colour-text-secondary);
-    white-space: nowrap;
+    display: inline-block;
   }
 
   /* The spark stands in front of the words, in its own colour. */

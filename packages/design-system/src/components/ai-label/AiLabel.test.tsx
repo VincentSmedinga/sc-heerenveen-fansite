@@ -29,8 +29,8 @@ describe('AiLabel', () => {
     expect(fallback('icon-spark')).toBe(role('icon-spark').light)
   })
 
-  it('never breaks over two lines, and has the colour of secondary text', () => {
-    expect(css).toMatch(/\.hf-ai-label \{[^}]*color: var\(--hf-colour-text-secondary\);[^}]*white-space: nowrap;/u)
+  it('moves to the next line as a whole, and has the colour of secondary text', () => {
+    expect(css).toMatch(/\.hf-ai-label \{[^}]*color: var\(--hf-colour-text-secondary\);[^}]*display: inline-block;/u)
     expect(css).toMatch(/\.hf-ai-label > \.hf-icon \{\s*color: var\(--hf-colour-icon-spark\);/u)
   })
 })
