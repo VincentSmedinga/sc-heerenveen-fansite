@@ -195,8 +195,15 @@ function totalOf(seasons: readonly PlayerSeason[], key: (typeof figureNames)[num
   return values.length === 0 ? undefined : values.reduce((total, value) => total + value, 0)
 }
 
+/** The keys of every object in the same order, so the order in the code changes no hash. */
+const sorted = (_key: string, value: unknown) =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
+    : value
+
 /** The fingerprint of a fact sheet, which the text is kept with. */
-export const factsHashOf = (sheet: FactSheet) => createHash('sha256').update(JSON.stringify(sheet)).digest('hex')
+export const factsHashOf = (sheet: FactSheet) =>
+  createHash('sha256').update(JSON.stringify(sheet, sorted)).digest('hex')
 
 /** Reads the fact sheet of the player at a slug, of now or old, or undefined for nobody. */
 export async function readFactSheet(db: Database, slug: string): Promise<FactSheet | undefined> {

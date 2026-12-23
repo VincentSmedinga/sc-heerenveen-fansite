@@ -87,6 +87,12 @@ describe('checkIntroduction', () => {
 })
 
 describe('factsHashOf', () => {
+  it('does not change with the order of the keys', () => {
+    const reversed = Object.fromEntries(Object.entries(sheet).reverse()) as FactSheet
+
+    expect(factsHashOf(reversed)).toBe(factsHashOf(sheet))
+  })
+
   it('changes with a fact', () => {
     expect(factsHashOf(sheet)).toMatch(/^[0-9a-f]{64}$/u)
     expect(factsHashOf({ ...sheet, birthYear: 1990 })).not.toBe(factsHashOf(sheet))
