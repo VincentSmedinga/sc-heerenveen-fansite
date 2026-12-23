@@ -8343,6 +8343,7 @@
   - **De rij** is de `ShortcutsRow` van de balken van de openbare site, met dezelfde vervaging.
     Met `current` brengt hij ook een link met `aria-current="true"` in beeld, en opnieuw na een klik binnen de site.
     De balk met subpagina's en "Op deze pagina" krijgen dat niet en werken zoals eerst.
+    In een browser zonder scroll-gestuurde animaties ligt de vaste vervaging van het hoofdmenu alleen over de ruimte na de laatste link, zodat een link die stilstaat niet vervaagt.
   - **Het hoofdmenu** krijgt `scrolls` op `Navigation`; de site zet hem aan voor wie is ingelogd.
   - **De volgorde in de code:** met `scrolls` komt de balk met subpagina's na alle links van het menu, niet direct na de link van zijn onderdeel.
     Zo volgen het toetsenbord en de schermlezer wat je ziet.
