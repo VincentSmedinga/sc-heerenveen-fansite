@@ -116,9 +116,9 @@ const mostSteps = 6
 
 /**
  * The scale of the chart for these averages, at least one: it starts at the whole year under
- * the lowest and ends at the whole year above the highest, not at 0, so the line shows how
- * the age moves. Each year has a number, or every second or third where they would not fit,
- * and the first and the last always do.
+ * the lowest, not at 0, so the line shows how the age moves. It ends on a number, at the whole
+ * year above the highest or higher. Each year has a number, or every second or third where
+ * they would not fit, and the first and the last always do.
  */
 export function ageScaleOf(averages: readonly number[]): AgeScale {
   const min = Math.ceil(Math.min(...averages)) - 1

@@ -113,10 +113,16 @@ export type BarChartProps = BarChartCommonProps & BarChartScale
  */
 export type BarChartScale =
   | {
+      /**
+       * The bars, one per place from the start side: a bar, or a pair of two that stand side by
+       * side on the place, such as the goals for and against. `null` is a place that has no bar
+       * yet: only the ground shows there. The number of places is the number of bars and pairs.
+       */
       bars: readonly (BarChartBar | BarChartPair | null)[]
       min?: never
     }
   | {
+      /** A `null` per place: a chart without bars, for a line alone. */
       bars: readonly null[]
       /**
        * The value at the ground of a chart without bars, such as 20 for ages from 21 to 25,
@@ -199,9 +205,10 @@ type BarChartCommonProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
    */
   slices?: readonly BarChartSlice[]
   /**
-   * Lines across the chart at these values, and on a chart with room the numbers at the side. A
-   * line at 0 is the ground, which is always there. Give only as many as fit under each other:
-   * at the default height of 4rem that is three.
+   * Lines across the chart at these values, and on a chart with room the numbers at the side;
+   * with a `min` above 0 the numbers show on any width. A line at the ground (0, or `min`) is
+   * the ground, which is always there. Give only as many as fit under each other: at the
+   * default height of 4rem that is three.
    */
   ticks?: readonly number[]
   /**

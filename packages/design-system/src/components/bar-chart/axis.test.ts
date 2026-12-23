@@ -149,14 +149,10 @@ describe('barLabelsFitFrom', () => {
 })
 
 describe('the room of the numbers at the side', () => {
-  it('leaves fewer optional numbers where they take a part of a narrow chart', () => {
-    const labels = Array.from({ length: 7 }, (_, index) => ({ at: index * 5 + 0.5, text: String(1990 + index * 5) }))
+  it('lets the optional numbers show from a wider chart, where they take a part of a narrow one', () => {
+    const labels = [0, 4, 8].map((slot, index) => ({ at: slot + 0.5, text: `${1990 + index}/91` }))
 
-    expect(axisLabelWidths(labels, 34, sideNumbersRoom)[0]).toBe(0)
-    axisLabelWidths(labels, 34, sideNumbersRoom).forEach((width, index) => {
-      const without = axisLabelWidths(labels, 34)[index]!
-
-      expect(width === null || width >= without).toBe(true)
-    })
+    expect(axisLabelWidths(labels, 12)).toEqual([0, 15, 8])
+    expect(axisLabelWidths(labels, 12, sideNumbersRoom)).toEqual([0, 18, 12])
   })
 })

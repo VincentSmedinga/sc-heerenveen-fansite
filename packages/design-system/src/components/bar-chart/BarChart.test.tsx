@@ -1076,6 +1076,24 @@ describe('BarChart with a min above 0', () => {
     expect(draw().querySelector('.hf-bar-chart')?.className).not.toContain('hf-bar-chart-raised')
   })
 
+  it('leaves the numbers at the side their room when it picks the width of a year', () => {
+    const labels = [0, 4, 8].map((slot, index) => ({ at: slot + 0.5, optional: true, text: `${1990 + index}/91` }))
+    const widthsOf = (min?: number) =>
+      [
+        ...render(
+          <BarChart
+            axis={{ labels }}
+            bars={Array.from({ length: 12 }, () => null)}
+            max={26}
+            {...(min === undefined ? {} : { min })}
+          />,
+        ).container.querySelectorAll('.hf-bar-chart-number'),
+      ].map((number) => /number-from-(\d+)/.exec(number.className)?.[1] ?? '0')
+
+    expect(widthsOf()).toEqual(['0', '15', '8'])
+    expect(widthsOf(20)).toEqual(['0', '18', '12'])
+  })
+
   it('starts a chart with bars at 0, also when a min gets past the types', () => {
     // @ts-expect-error a chart with bars has no `min`
     const { container } = render(<BarChart bars={[{ tone: 'plain', value: 13 }]} max={26} min={10} />)

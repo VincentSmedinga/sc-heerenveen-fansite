@@ -13699,7 +13699,8 @@
 ## De as van de leeftijd begint vlak onder het laagste gemiddelde
 
 - **Datum:** 23 december 2026
-- **Besluit:** de as van de grafiek Leeftijd van de selectie begint bij het hele jaar onder het laagste gemiddelde en eindigt bij het hele jaar boven het hoogste (`ageScaleOf`).
+- **Besluit:** de as van de grafiek Leeftijd van de selectie begint bij het hele jaar onder het laagste gemiddelde (`ageScaleOf`).
+  Ze eindigt op een getal, op het hele jaar boven het hoogste gemiddelde of hoger.
   - Elk jaar heeft een getal.
     Zijn het er meer dan zes stappen, dan elk tweede of derde jaar.
     De as eindigt altijd op een getal.
