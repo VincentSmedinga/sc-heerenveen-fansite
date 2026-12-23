@@ -25,16 +25,16 @@ const meta = preview.meta({
 
 export const Default = meta.story({
   name: 'Na een alinea',
+  // The label says who wrote the text, and never breaks over two lines.
+  play: async ({ canvas }) => {
+    const label = canvas.getByText('Gegenereerd door AI')
+
+    await expect(label.getClientRects()).toHaveLength(1)
+  },
   render: () => (
     <Text>
       Testspeler Een kwam in 2020 bij Testclub en speelde daar twee seizoenen. In de beker maakte hij in de 88e minuut
       de winnende treffer. <AiLabel />
     </Text>
   ),
-})
-
-Default.test('says who wrote the text, on one line', async ({ canvas }) => {
-  const label = canvas.getByText('Gegenereerd door AI')
-
-  await expect(label.getClientRects()).toHaveLength(1)
 })
