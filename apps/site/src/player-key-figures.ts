@@ -125,6 +125,8 @@ const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1
 /**
  * The line under the figures: the years, then each limit once. A limit that holds for only
  * some of the counts names them. The seasons are no count of matches, so they stay out of it.
+ * A limit in seasons names them always: under "3 seizoenen" a bare "alleen in 2 van de 3
+ * seizoenen" would read as a limit of that figure.
  */
 function noteOf(seasons: readonly PlayerSeason[], figures: readonly Figure[], line: PlayerPage['line']) {
   const counts = figures.filter((figure) => figure.name !== 'seizoenen')
@@ -132,7 +134,7 @@ function noteOf(seasons: readonly PlayerSeason[], figures: readonly Figure[], li
   const sentences = limits.map((limit) => {
     const limited = counts.filter((figure) => figure.limit === limit)
 
-    return limited.length === counts.length
+    return limited.length === counts.length && !limit.startsWith('alleen in')
       ? `${capital(limit)}.`
       : `${capital(listText(limited.map((figure) => figure.name)))} ${limit}.`
   })

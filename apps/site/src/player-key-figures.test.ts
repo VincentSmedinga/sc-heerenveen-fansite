@@ -75,6 +75,14 @@ describe('the key figures of a player', () => {
     expect(lineOf(seasons, 'aanvaller')).toBe('Tussen 2002 en 2004. Assists alleen in 1 van de 2 seizoenen.')
   })
 
+  it('names the figures for a limit in seasons, also when it holds for all of them', () => {
+    const empty = { assists: undefined, goals: undefined, played: undefined, source: 'none' } as const
+
+    expect(lineOf([season('2003/04'), season('2002/03', empty)], 'aanvaller')).toBe(
+      'Tussen 2002 en 2004. Wedstrijden, doelpunten en assists alleen in 1 van de 2 seizoenen.',
+    )
+  })
+
   it('says a limit of every count without naming them', () => {
     expect(lineOf([season('2001/02', { source: 'some-lineups' })], 'aanvaller')).toBe(
       'In 2001/02. Uit de wedstrijden met een opstelling.',
