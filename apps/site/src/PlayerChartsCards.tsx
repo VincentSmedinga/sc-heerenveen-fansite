@@ -119,8 +119,8 @@ const halves = [
  * The card "Wanneer hij scoort": six bars, one per quarter of an hour, and the same numbers in
  * two tables under them, a half each, for everyone who wants the figures and for a screen
  * reader, which doesn't get the bars. On a narrow chart only every second or fourth quarter
- * has its minutes under it, and the table has them all. A sentence says how many goals have no
- * minute, when there are some.
+ * has its minutes under it, and the tables have them all. A sentence says how many goals
+ * have no minute, when there are some.
  */
 export function PlayerQuartersCard({ quarters: goals }: { quarters: GoalQuarters }) {
   const max = Math.max(1, ...goals.counts)
