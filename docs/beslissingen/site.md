@@ -4781,6 +4781,7 @@
   Een basisspeler die alleen daar een link had, heeft die op de wedstrijdpagina niet meer.
 - **Later:** zie _Op de wedstrijdpagina linkt elke tegenstander met een spelerspagina naar die pagina_ (23 december 2026, #2472): op de wedstrijdpagina is een tegenstander met een spelerspagina wel een link.
   De lijsten met doelpuntenmakers op andere pagina's linken nog alleen onze spelers.
+- **Later:** zie _Records van spelers: het getal groot, één regel per speler met de wedstrijd als link_ (8 december 2026): op de kaart Records van Doelpunten is de naam van de speler tekst.
 
 ## De pagina van een speler begint met een link terug naar Spelers en met zijn kerngetallen
 
@@ -6022,7 +6023,7 @@
   Bij alle seizoenen noemt elke regel ook het seizoen van de wedstrijd.
   Op `/spelers/cijfers/alle` blijft de kaart tot #1890 zoals ze was.
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaart staat op Doelpunten, voor een seizoen en voor alle seizoenen, niet meer op `/spelers/cijfers/alle` (#1885, #1890).
-  Zie ook _Records van spelers: het getal groot, één regel per speler met de wedstrijd als link_ (23 december 2026): de regels met de uitslag, twee links en het seizoen achter de dag zijn vervangen.
+  Zie ook _Records van spelers: het getal groot, één regel per speler met de wedstrijd als link_ (8 december 2026): de regels met de uitslag, twee links en het seizoen achter de dag zijn vervangen.
 
 ## Wedstrijden · Cijfers heeft de kaart Seizoen voor seizoen, met een rij per seizoen
 
