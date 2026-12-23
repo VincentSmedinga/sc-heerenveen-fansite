@@ -4277,6 +4277,7 @@
 - **Later:** zie _Onder 30rem staan de onderdelen van het hoofdmenu gelijk verdeeld over de breedte_ (30 november 2026): 0,5rem is nu de kleinste ruimte, en met meer plek staan de links verder uit elkaar.
   Er blijft geen Meer in het menu, en met Beheer erbij mag Forum naar een tweede regel.
 - **Later:** zie _De regels van het beheer en het hoofdmenu met Beheer schuiven opzij_ (23 december 2026, #2462): met Beheer erbij schuift het menu opzij, en zakt Forum niet naar een tweede regel.
+- **Later:** zie _Onder 30rem staan de links van een schuivend hoofdmenu minstens 1rem uit elkaar_ (23 december 2026, #2464): 0,5rem geldt alleen nog zonder `scrolls`, en op 20em en smaller.
 
 ## De knop voor licht en donker, de knop naar boven en de supporterknop delen één ronde knop, `RoundButton`
 
@@ -8221,6 +8222,7 @@
 - **Waarom:** één balk in het designsysteem, en een paar van twee getallen toont met een weggelaten 0 maar één getal.
   De kleur is nooit het enige teken: elk getal staat in zijn deel en een groter getal is niet alleen een langer deel.
 - **Alternatieven:** een eigen balk voor de kaart (twee balken die op elkaar lijken); de donkere kleuren van het ontwerp (#c8c3b6) als aparte waarde (de schaal heeft grey-300, die dichtbij ligt en een token is).
+- **Later:** zie _In geforceerde kleuren onderscheidt `MatchFigures` de clubs met een zware en een dunne rand_ en _`MatchFigures` houdt clubnamen heel en een label bij zijn balk_ (23 december 2026, #2464).
 
 ## Elke uitslag van een wedstrijd noemt de thuisclub eerst
 
@@ -8370,3 +8372,30 @@
 - **Waarom:** op een telefoon kost een tweede regel ruimte, en de balken van de openbare site schuiven al zo.
   Een rij die schuift, kan de balk met subpagina's niet tussen haar links houden: die zou mee schuiven en mee vervagen.
 - **Alternatieven:** blijven doorlopen (de regels zijn hoger en "Forum" staat alleen op een tweede regel); ook het menu voor bezoekers laten schuiven (dat past nu en hoeft niet te veranderen); de balk in het onderdeel van zijn link laten en hem met absolute positie buiten de rij zetten (de vervaging raakt hem dan ook, en zijn hoogte moet vooraf bekend zijn).
+- **Later:** zie _Onder 30rem staan de links van een schuivend hoofdmenu minstens 1rem uit elkaar_ (23 december 2026, #2464).
+
+## Onder 30rem staan de links van een schuivend hoofdmenu minstens 1rem uit elkaar
+
+- **Datum:** 23 december 2026
+- **Besluit:** in een hoofdmenu met `scrolls`, zoals dat met "Beheer", staan de links onder 30rem minstens 1rem uit elkaar (#2464).
+  Past de rij, dan zijn ze nog steeds over de breedte verdeeld.
+  Het menu zonder `scrolls` houdt 0,5rem, en op 20em en smaller, waar het doorloopt, verandert niets.
+- **Waarom:** in een rij die opzij schuift leest 0,5rem slecht, en ruimte besparen hoeft daar niet.
+- **Alternatieven:** ook het menu voor bezoekers op 1rem (dan passen de vijf links niet op één regel van 360 pixels).
+
+## In geforceerde kleuren onderscheidt `MatchFigures` de clubs met een zware en een dunne rand
+
+- **Datum:** 23 december 2026
+- **Besluit:** in geforceerde kleuren zijn de vlakken en de delen van de balken van beide clubs open, dat van sc Heerenveen met een rand van 3 pixels en dat van de tegenstander met een rand van 1 pixel, ook een deel van 0 (#2464).
+  De regels staan in `match-figures.css`, dus andere balken veranderen niet.
+- **Waarom:** hetzelfde als bij het veld van de opstelling, en zonder kleur zie je welk deel van welke club is.
+- **Alternatieven:** gevuld en open (in een balk met een getal kan een deel niet gevuld zijn).
+
+## `MatchFigures` houdt clubnamen heel en een label bij zijn balk
+
+- **Datum:** 23 december 2026
+- **Besluit:** de twee clubnamen staan naast elkaar als beide op één regel passen, en anders elk op een eigen regel, de uitclub rechts (#2464).
+  Alleen een naam die ook op een eigen regel niet past, loopt door, zonder koppelteken.
+  Op papier blijft een rij met label en balk op één pagina (`break-inside: avoid`).
+- **Waarom:** twee kolommen van gelijke breedte braken "sc Heerenveen" in een smalle kaart, en Chromium zette op liggend papier een label over de balk erboven.
+- **Alternatieven:** de namen in elke smalle kaart onder elkaar, ook als ze naast elkaar passen; de hele kaart niet laten breken (een kaart die hoger is dan een pagina breekt toch).

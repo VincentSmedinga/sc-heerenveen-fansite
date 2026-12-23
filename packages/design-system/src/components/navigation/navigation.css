@@ -190,8 +190,8 @@
       min-inline-size: 100%;
       padding: 5px var(--hf-navigation-row-end) 5px 5px;
 
+      /* Spread as without `scrolls`, but 1rem apart: in a row that scrolls, 0.5rem reads badly. */
       @media (width < 30rem) {
-        column-gap: var(--hf-space-s);
         justify-content: space-between;
       }
 

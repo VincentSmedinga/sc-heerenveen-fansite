@@ -12,10 +12,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /*
+   * Side by side where both names fit on one line, else each club on a line of its own: the home
+   * club on the left, the away club under it on the right.
+   */
   .hf-match-figures-clubs {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--hf-space-xs) var(--hf-space-s);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: space-between;
   }
 
   /* The name breaks as body.css says, and never with a hyphen (#1960). The away club is on the right. */
@@ -30,6 +35,7 @@
 
   .hf-match-figures-club:last-child {
     flex-direction: row-reverse;
+    margin-inline-start: auto;
     text-align: end;
   }
 
@@ -67,9 +73,40 @@
     text-align: center;
   }
 
+  /*
+   * In forced colours the clubs are told apart as on the field of the line-up (match-pitch.css):
+   * both open, sc Heerenveen with a heavy rim and the opponent with a thin one, on the swatches
+   * and on the parts of the bars, also a part of 0. Other bars keep the rim of split-bar.css.
+   */
   @media (forced-colors: active) {
     .hf-match-figures-swatch {
-      background-color: CanvasText;
+      background-color: Canvas;
+      border: 1px solid CanvasText;
+      box-sizing: border-box;
+    }
+
+    .hf-match-figures-swatch-ours {
+      border-width: 3px;
+    }
+
+    .hf-match-figures .hf-split-bar-part.hf-split-bar-tone-ours {
+      border-width: 3px;
+    }
+
+    .hf-match-figures .hf-split-bar-part.hf-split-bar-tone-theirs {
+      border-width: 1px;
+    }
+  }
+}
+
+/*
+ * On paper a label and its bar stay on one page. Without this Chromium can put the bar on the
+ * next page and print its label over the bar above.
+ */
+@layer hf.print {
+  @media print {
+    .hf-match-figures-row {
+      break-inside: avoid;
     }
   }
 }
