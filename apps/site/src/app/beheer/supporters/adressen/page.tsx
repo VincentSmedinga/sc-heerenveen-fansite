@@ -28,7 +28,7 @@ export default async function AllowAddressPage() {
       <Page.Cell area="head">
         <Text>
           <Link href={supportersPath} icon="arrow-left">
-            Fans
+            Fanaccounts
           </Link>
         </Text>
         <Heading level={1}>Een geblokkeerd adres weer toelaten</Heading>

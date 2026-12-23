@@ -43,7 +43,7 @@ describe('prepareDatabaseOnStart', () => {
           connectionLimit: 2,
           connectTimeoutMs: 3000,
           idleTimeoutMs: 30_000,
-          queueLimit: 50,
+          queueLimit: 1000,
         },
         seed: siteEnv,
         url: DATABASE_URL,

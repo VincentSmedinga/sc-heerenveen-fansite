@@ -81,7 +81,7 @@ De eigenaar, een redacteur en een auteur schrijven artikelen (#1156).
 Een auteur ziet alleen de artikelen die hij zelf maakte: een artikel van een ander is voor hem "niet gevonden".
 Zijn eigen artikelen publiceert en trekt hij zelf in, met dezelfde knoppen als een redacteur (#1159).
 Een artikel van een ander publiceren of intrekken weigert de site, ook als een auteur het verzoek zelf maakt.
-Log in zoals bij elke beheerpagina en kies op `/beheer` de tegel "Artikelen".
+Log in zoals bij elke beheerpagina en kies op `/beheer` in de kaart "Redactie" de link "Artikelen".
 
 1. Kies "Nieuw artikel" en vul de velden in.
    Schrijf de tekst met de knoppen van de editor (zie _De opmaak van de tekst_).

@@ -4,10 +4,10 @@ import { countWaitingFieldDifferences } from '@fansite/db/player-field-differenc
 import { countWaitingStatDifferences } from '@fansite/db/player-stat-differences'
 import { adminRoles } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
-import { Card, Heading, Link, List, Page, Strong, Text, Tile } from '@fansite/design-system'
+import { Card, Heading, Link, List, Page, Strong, Text } from '@fansite/design-system'
 
 import { roleLabels } from '#src/beheer/account-fields'
-import { adminAreas, todoAreas } from '#src/beheer/areas'
+import { adminAreas, homeAreas } from '#src/beheer/areas'
 import { clubCountryListPath, countClubsWithoutCountry } from '#src/beheer/club-country'
 import { compact } from '#src/beheer/density'
 import { countFanStories } from '#src/beheer/fan-stories'
@@ -18,12 +18,12 @@ import { plural } from '#src/beheer/plural'
 import { fieldDifferencesPath, matchQualityPath, stadiumQualityPath, statDifferencesPath } from '#src/beheer/quality'
 import { readMatchGaps } from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
+import { screenGroups } from '#src/beheer/screens'
 import { readStadiumGaps } from '#src/beheer/stadium-quality'
 import { readStartWork } from '#src/beheer/up-next'
 import { getDatabase } from '#src/database'
 
-import { quizzesPath } from './fantest/paths'
-import { refereesPath } from './scheidsrechters/paths'
+import { type GroupCard, GroupCards, type LinkRow, linkStyle } from './GroupCards'
 import { tribunePath } from './tribune/paths'
 import { listPath, matchesPath } from './wedstrijden/paths'
 
@@ -34,15 +34,47 @@ export const metadata: Metadata = { robots: { follow: false, index: false }, tit
 
 /**
  * One line of the card Te doen: a link that says what waits, with the number in it. The step of
- * the card Aan de beurt is the first line, in bold.
+ * the card Aan de beurt is in bold and has an arrow.
  */
-type TodoItem = { href: string; strong?: boolean; text: string }
+type TodoItem = { href: string; step?: boolean; text: string }
 
-// The start of the admin: who is logged in, a tile for every screen the role may see, and what
-// is left to do in a card Te doen, which comes before the tiles on a phone. An author sees his
-// articles and his account only. The button to log out is in the bar (AdminScreens). The card
-// is only there when something waits, and a next screen adds a line to it by adding an item to
-// `todo`.
+/** A part of the card Te doen. A part without lines is left out. */
+type TodoPart = { id: string; items: TodoItem[]; title: string }
+
+/** The line under the link of a screen, for an editor. An author has other words for some. */
+const notes: Record<string, string> = {
+  '/beheer/accounts': 'Redacteuren en auteurs',
+  '/beheer/artikelen': 'Schrijven en publiceren',
+  '/beheer/berichten': 'Koppen van de site halen',
+  '/beheer/clubs': 'Namen en landen',
+  '/beheer/fantest': 'De quiz van de maand',
+  '/beheer/mijn-account': 'Je gegevens en mails',
+  '/beheer/scheidsrechters': 'Namen en landen',
+  '/beheer/spelers': 'Selectie en gegevens',
+  '/beheer/stadions': 'Namen, adressen, thuisvelden',
+  '/beheer/supporters': 'Schermnamen en blokkades',
+  '/beheer/tribune': 'Verhalen goedkeuren',
+  '/beheer/wedstrijden': 'Uitslagen, verslagen, citaten',
+}
+
+const authorNotes: Record<string, string> = {
+  ...notes,
+  '/beheer/artikelen': 'Je eigen artikelen schrijven en publiceren',
+  '/beheer/mijn-account': 'Je gegevens',
+}
+
+// The parts of Te doen side by side where there is room, and under each other on a phone.
+const partsStyle = {
+  alignItems: 'start',
+  display: 'grid',
+  gap: 'var(--hf-space-l)',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(min(15rem, 100%), 1fr))',
+} as const
+
+// The start of the admin: who is logged in, the card Te doen with what waits in three parts and
+// a card with links for every group of screens (GroupCards). An author sees one card with
+// his own screens and no Te doen, and nothing is counted for him. The button to log out is in
+// the bar (AdminScreens). A next screen adds a line to Te doen by adding an item to a part.
 export default async function AdminPage() {
   const { email, firstName, role } = await requireRole(...adminRoles)
   const editor = role !== 'author'
@@ -82,28 +114,47 @@ export default async function AdminPage() {
   const withoutCountry = editor ? (await countClubsWithoutCountry(db)).total : 0
   // The stories of fans that wait for a decision (issue 2231).
   const waitingStories = editor ? (await countFanStories(db)).wachtend : 0
-  const todo: TodoItem[] = step === undefined ? [] : [{ href: step.href, strong: true, text: step.label }]
+  const statTotal = [...statWaiting.values()].reduce((sum, total) => sum + total, 0)
+  const statSeason = statWaiting.has(current) ? current : [...statWaiting.keys()].sort().reverse()[0]
+  const fieldTotal = [...fieldWaiting.values()].reduce((sum, total) => sum + total, 0)
+  const fieldSeason = fieldWaiting.has(current) ? current : [...fieldWaiting.keys()].sort().reverse()[0]
+
+  const next: TodoItem[] = step === undefined ? [] : [{ href: step.href, step: true, text: step.label }]
+  const decide: TodoItem[] = []
+  const improve: TodoItem[] = []
 
   if (waitingStories > 0) {
-    todo.push({
+    decide.push({
       href: tribunePath,
-      text: plural(waitingStories, 'verhaal van Fan ’e tribune wacht', 'verhalen van Fan ’e tribune wachten'),
+      text: plural(waitingStories, 'verhaal van Fan ’e tribune', 'verhalen van Fan ’e tribune'),
     })
   }
   if (waiting > 0) {
-    todo.push({
+    decide.push({
       href: season === undefined ? matchesPath : listPath(season, { todo: true }),
-      text: `${plural(waiting, 'afwijking van Wikipedia wacht', 'afwijkingen van Wikipedia wachten')} op een besluit`,
+      text: plural(waiting, 'afwijking van Wikipedia', 'afwijkingen van Wikipedia'),
     })
   }
   if (held > 0) {
-    todo.push({
+    decide.push({
       href: heldSeason === undefined ? matchesPath : listPath(heldSeason, { todo: true }),
-      text: `${plural(held, 'wijziging van Wikipedia wacht', 'wijzigingen van Wikipedia wachten')} op een besluit`,
+      text: plural(held, 'wijziging van Wikipedia', 'wijzigingen van Wikipedia'),
+    })
+  }
+  if (statTotal > 0 && statSeason !== undefined) {
+    decide.push({
+      href: statDifferencesPath(statSeason),
+      text: plural(statTotal, 'spelerscijfer verschilt', 'spelerscijfers verschillen'),
+    })
+  }
+  if (fieldTotal > 0 && fieldSeason !== undefined) {
+    decide.push({
+      href: fieldDifferencesPath(fieldSeason),
+      text: plural(fieldTotal, 'spelersgegeven verschilt', 'spelersgegevens verschillen'),
     })
   }
   if (others > 0) {
-    todo.push({
+    improve.push({
       href: listPath(current, { todo: true }),
       // Besides the match of the step, when there is one.
       text:
@@ -112,137 +163,90 @@ export default async function AdminPage() {
           : plural(others, 'andere wedstrijd waar nog iets ontbreekt', 'andere wedstrijden waar nog iets ontbreekt'),
     })
   }
-
   if (wrong > 0) {
-    todo.push({
+    improve.push({
       href: wrongSeason === undefined ? matchesPath : listPath(wrongSeason, { todo: true }),
       text: plural(wrong, 'verslag klopt niet', 'verslagen kloppen niet'),
     })
   }
 
-  if (gapMatches.length > 0) {
-    todo.push({
-      href: matchQualityPath,
-      text: `${plural(gapTotal, 'ontbrekend gegeven', 'ontbrekende gegevens')} in ${plural(gapMatches.length, 'wedstrijd', 'wedstrijden')}`,
-    })
-  }
+  const parts: TodoPart[] = [
+    { id: 'te-doen-nu', items: next, title: 'Nu' },
+    { id: 'te-doen-besluit', items: decide, title: 'Wacht op jouw besluit' },
+    { id: 'te-doen-aanvullen', items: improve, title: 'Aanvullen en verbeteren' },
+  ].filter((part) => part.items.length > 0)
 
-  if (stadiumGaps !== undefined && stadiumGaps.total > 0) {
-    todo.push({
-      href: stadiumQualityPath,
-      text: `${plural(stadiumGaps.total, 'ontbrekend gegeven', 'ontbrekende gegevens')} bij stadions en clubs`,
-    })
-  }
-
-  if (withoutCountry > 0) {
-    todo.push({
+  // What is missing in the data is no work that waits: it stands with its lists, in Voetbal.
+  const missing = (total: number) =>
+    total === 0 ? 'Niets ontbreekt' : plural(total, 'ontbrekend gegeven', 'ontbrekende gegevens')
+  const quality: LinkRow[] = [
+    { href: matchQualityPath, name: 'Kwaliteit van wedstrijden', note: missing(gapTotal) },
+    { href: personQualityPath, name: 'Kwaliteit van personen', note: missing(personGapTotal) },
+    { href: stadiumQualityPath, name: 'Stadions en clubs', note: missing(stadiumGaps?.total ?? 0) },
+    {
       href: clubCountryListPath,
-      text: plural(withoutCountry, 'club zonder land', 'clubs zonder land'),
-    })
-  }
+      name: 'Clubs zonder land',
+      note: withoutCountry === 0 ? 'Niets ontbreekt' : plural(withoutCountry, 'club', 'clubs'),
+    },
+  ]
 
-  if (personsWithGaps.length > 0) {
-    todo.push({
-      href: personQualityPath,
-      text: `${plural(personGapTotal, 'ontbrekend gegeven', 'ontbrekende gegevens')} bij ${plural(personsWithGaps.length, 'persoon', 'personen')}`,
-    })
-  }
-  const statTotal = [...statWaiting.values()].reduce((sum, total) => sum + total, 0)
-  const statSeason = statWaiting.has(current) ? current : [...statWaiting.keys()].sort().reverse()[0]
-
-  if (statTotal > 0 && statSeason !== undefined) {
-    todo.push({
-      href: statDifferencesPath(statSeason),
-      text:
-        plural(statTotal, 'spelerscijfer verschilt en wacht', 'spelerscijfers verschillen en wachten') +
-        ' op een besluit',
-    })
-  }
-  const fieldTotal = [...fieldWaiting.values()].reduce((sum, total) => sum + total, 0)
-  const fieldSeason = fieldWaiting.has(current) ? current : [...fieldWaiting.keys()].sort().reverse()[0]
-
-  if (fieldTotal > 0 && fieldSeason !== undefined) {
-    todo.push({
-      href: fieldDifferencesPath(fieldSeason),
-      text:
-        plural(fieldTotal, 'spelersgegeven verschilt en wacht', 'spelersgegevens verschillen en wachten') +
-        ' op een besluit',
-    })
-  }
+  const groups: GroupCard[] = screenGroups.map((group) => ({
+    rows: group.screens
+      .filter((screen) => screen.roles.includes(role))
+      .map(({ href, label }) => ({ href, name: label, note: (editor ? notes : authorNotes)[href]! })),
+    title: group.label,
+    ...(group.label === 'Voetbal' && editor ? { quality } : {}),
+  }))
 
   return (
-    <Page.Main areas={todo.length === 0 ? adminAreas : todoAreas} className={compact}>
+    <Page.Main areas={editor ? homeAreas : adminAreas} className={compact}>
       <Page.Cell area="head">
         <Heading level={1}>Beheer</Heading>
         <Text>
-          Je bent ingelogd als {firstName === '' ? email : firstName} ({roleLabels[role]}).
+          Ingelogd als {firstName === '' ? email : firstName} ({roleLabels[role]}).
         </Text>
       </Page.Cell>
-      {todo.length === 0 ? null : (
+      {editor ? (
         <Page.Section area="todo" aria-labelledby="te-doen-kop">
           <Card as="div" surface="soft">
             <Heading id="te-doen-kop" level={2}>
               Te doen
             </Heading>
-            <List role="list">
-              {todo.map((item) => (
-                <List.Item key={item.href + item.text}>
-                  <Link href={item.href}>{item.strong === true ? <Strong>{item.text}</Strong> : item.text}</Link>
-                </List.Item>
-              ))}
-            </List>
+            {parts.length === 0 ? (
+              <Text>Niets te doen. Alles is bij.</Text>
+            ) : (
+              <Page.Cell style={partsStyle}>
+                {parts.map((part) => (
+                  <Page.Cell key={part.id}>
+                    <Heading id={part.id} level={3}>
+                      {part.title}
+                    </Heading>
+                    <List aria-labelledby={part.id} lines role="list">
+                      {part.items.map((item) => (
+                        <List.Item key={item.href + item.text}>
+                          {item.step === true ? (
+                            <Strong>
+                              <Link href={item.href} icon="arrow-right" style={linkStyle}>
+                                {item.text}
+                              </Link>
+                            </Strong>
+                          ) : (
+                            <Link href={item.href} style={linkStyle}>
+                              {item.text}
+                            </Link>
+                          )}
+                        </List.Item>
+                      ))}
+                    </List>
+                  </Page.Cell>
+                ))}
+              </Page.Cell>
+            )}
           </Card>
         </Page.Section>
-      )}
+      ) : null}
       <Page.Cell area="main">
-        <Tile.Grid aria-label="Schermen van het beheer">
-          {editor ? (
-            <Tile href="/beheer/berichten" icon="speech" level={2} title="Berichten">
-              Verberg berichten die niet op de site horen.
-            </Tile>
-          ) : null}
-          <Tile href="/beheer/artikelen" icon="document" level={2} title="Artikelen">
-            {editor ? 'Schrijf artikelen en publiceer ze.' : 'Schrijf je eigen artikelen en publiceer ze.'}
-          </Tile>
-          <Tile href={quizzesPath} icon="document" level={2} title="Fankwis">
-            Schrijf de quiz van een maand, bekijk hem en publiceer hem.
-          </Tile>
-          {editor ? (
-            <>
-              <Tile href={matchesPath} icon="ball" level={2} title="Wedstrijden">
-                Vul wedstrijden in of verbeter ze.
-              </Tile>
-              <Tile href="/beheer/spelers" icon="ball" level={2} title="Spelers">
-                Voeg spelers toe aan een seizoen en verbeter hun gegevens.
-              </Tile>
-              <Tile href="/beheer/stadions" icon="ball" level={2} title="Stadions">
-                Beheer de stadions, hun namen en hun adres, en de thuisvelden van een club.
-              </Tile>
-              <Tile href="/beheer/clubs" icon="ball" level={2} title="Clubs">
-                Houd bij welke namen een club droeg, sinds wanneer, en in welk land hij speelt.
-              </Tile>
-              <Tile href={refereesPath} icon="ball" level={2} title="Scheidsrechters">
-                Verbeter de naam en het land van een scheidsrechter, en voeg twee dezelfde samen.
-              </Tile>
-              <Tile href="/beheer/supporters" icon="star" level={2} title="Fans">
-                Zoek een fan, pas een schermnaam aan of blokkeer een account.
-              </Tile>
-            </>
-          ) : null}
-          {editor ? (
-            <Tile href={tribunePath} icon="speech" level={2} title="Fan ’e tribune">
-              Keur de verhalen van fans goed of wijs ze af.
-            </Tile>
-          ) : null}
-          {role === 'owner' ? (
-            <Tile href="/beheer/accounts" icon="document" level={2} title="Accounts">
-              Voeg redacteuren en auteurs toe, en wijzig hun gegevens.
-            </Tile>
-          ) : null}
-          <Tile href="/beheer/mijn-account" icon="envelope" level={2} title="Mijn account">
-            {editor ? 'Bekijk je gegevens en kies welke mails je krijgt.' : 'Bekijk je gegevens.'}
-          </Tile>
-        </Tile.Grid>
+        <GroupCards grouped={editor} groups={groups} />
       </Page.Cell>
     </Page.Main>
   )

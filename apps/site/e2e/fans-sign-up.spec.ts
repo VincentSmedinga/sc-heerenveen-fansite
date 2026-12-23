@@ -49,7 +49,7 @@ test.describe('without JavaScript', () => {
     await expect(page.getByText(`Welkom, ${name}.`)).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Inloggen' })).toHaveCount(0)
     await expect(page.getByRole('heading', { level: 2, name: 'Foarsizzing' })).toBeVisible()
-    await expect(page.getByText('Je bent ingelogd als')).toHaveCount(0)
+    await expect(page.getByText('Ingelogd als')).toHaveCount(0)
     await page.goto('/fans/mijn-account')
     await expect(page.getByText('Welkom,')).toHaveCount(0)
     await expect(page.getByRole('definition').first()).toContainText(name)

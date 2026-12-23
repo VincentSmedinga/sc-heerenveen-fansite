@@ -30,29 +30,32 @@ beforeEach(() => {
 })
 
 describe('the bar of the admin', () => {
-  it('is a navigation named Beheer, with the screens of the owner and the current one marked', async () => {
+  it('has a row with the groups and a lighter one with the pages of the current group', async () => {
     const html = await render('/beheer/artikelen/nieuw')
 
     expect(html).toContain('aria-label="Beheer"')
+    expect(html).toContain('aria-label="Redactie"')
     expect(links(html)).toEqual([
-      ['/beheer', 'Beheer'],
-      ['/beheer/berichten', 'Berichten'],
+      ['/beheer', 'Overzicht'],
+      ['/beheer/wedstrijden', 'Voetbal'],
+      ['/beheer/artikelen', 'Redactie'],
+      ['/beheer/tribune', 'Fans'],
+      ['/beheer/mijn-account', 'Account'],
       ['/beheer/artikelen', 'Artikelen'],
+      ['/beheer/berichten', 'Berichten'],
       ['/beheer/fantest', 'Fankwis'],
-      ['/beheer/wedstrijden', 'Wedstrijden'],
-      ['/beheer/spelers', 'Spelers'],
-      ['/beheer/stadions', 'Stadions'],
-      ['/beheer/clubs', 'Clubs'],
-      ['/beheer/scheidsrechters', 'Scheidsrechters'],
-      ['/beheer/supporters', 'Fans'],
-      ['/beheer/tribune', 'Fan ’e tribune'],
-      ['/beheer/accounts', 'Accounts'],
-      ['/beheer/mijn-account', 'Mijn account (Sanne)'],
     ])
     expect(html.match(/aria-current="page"/g)).toHaveLength(1)
-    expect(html).toMatch(
-      /aria-current="page"[^>]*href="\/beheer\/artikelen"|href="\/beheer\/artikelen"[^>]*aria-current="page"/,
-    )
+    expect(html.match(/aria-current="true"/g)).toHaveLength(1)
+    expect(html).toMatch(/aria-current="true"[^>]*>Redactie<|>Redactie<\/a>/)
+    // Uitloggen is in the first row, before the second.
+    expect(html.indexOf('Uitloggen')).toBeLessThan(html.indexOf('aria-label="Redactie"'))
+  })
+
+  it('has one row on the overview', async () => {
+    const html = await render('/beheer')
+
+    expect(html.match(/<nav/g)).toHaveLength(1)
   })
 
   it('ends with a button Uitloggen in a form, in the same navigation, for every role', async () => {
@@ -65,7 +68,7 @@ describe('the bar of the admin', () => {
         '<button class="hf-navigation-sublink" type="submit">Uitloggen</button>',
       ])
       expect(html).toMatch(/<nav[^>]*aria-label="Beheer"[\s\S]*<form[^>]*>\s*<button[\s\S]*<\/form>[\s\S]*<\/nav>/)
-      expect(html.lastIndexOf('<a ')).toBeLessThan(html.indexOf('<button'))
+      expect(html.slice(0, html.indexOf('</nav>')).lastIndexOf('<a ')).toBeLessThan(html.indexOf('<button'))
     }
   })
 
@@ -73,7 +76,7 @@ describe('the bar of the admin', () => {
     vi.mocked(findSession).mockResolvedValue({ email: 'jan@example.org', firstName: '', role: 'author', userId: 2 })
 
     expect(links(await render('/beheer/artikelen'))).toEqual([
-      ['/beheer', 'Beheer'],
+      ['/beheer', 'Overzicht'],
       ['/beheer/artikelen', 'Artikelen'],
       ['/beheer/fantest', 'Fankwis'],
       ['/beheer/mijn-account', 'Mijn account'],

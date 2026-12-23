@@ -93,11 +93,12 @@ De waarden hieronder zijn de standaardwaarden, ook als je niets zet:
 | ----------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
 | `DATABASE_POOL_SIZE`          | 2         | Verbindingen van de site in elk appproces.                                                          |
 | `DATABASE_IMPORTER_POOL_SIZE` | 3         | Verbindingen van één opdracht van de importer, ook een handmatige import.                           |
-| `DATABASE_QUEUE_LIMIT`        | 50        | Queries van de site die op een vrije verbinding wachten; de volgende faalt direct. 0 is geen grens. |
+| `DATABASE_QUEUE_LIMIT`        | 1000      | Queries van de site die op een vrije verbinding wachten; de volgende faalt direct. 0 is geen grens. |
 | `DATABASE_ACQUIRE_TIMEOUT_MS` | 3000      | Hoe lang een query van de site op een vrije verbinding wacht voor hij faalt. 0 wacht tot het lukt.  |
 | `DATABASE_CONNECT_TIMEOUT_MS` | 3000      | Hoe lang een nieuwe verbinding mag duren.                                                           |
 | `DATABASE_IDLE_TIMEOUT_MS`    | 30000     | Na hoeveel stilte een verbinding sluit.                                                             |
 
+Een appproces heeft voor de pagina's en de routes samen één pool.
 De migratie bij het starten van de app gebruikt altijd twee verbindingen: één voor het slot (`GET_LOCK`) en één voor de migraties zelf.
 De importer wacht zo lang als nodig op een vrije verbinding en heeft geen grens op de wachtrij: alleen een pagina moet snel falen.
 Een ongeldige waarde stopt de site en elke opdracht van de importer bij het starten, met één melding die de variabele noemt.
@@ -912,7 +913,7 @@ Kijk daarom na zo'n wijziging of de drie regels er nog staan, en zet ze terug al
 
 - `curl -I https://acc.sc.heerenveen.org/beheer/inloggen` toont `x-robots-tag: noindex, nofollow`, `cache-control` met `no-store` erin en `referrer-policy: same-origin`.
   Een bezoeker zonder sessie die `/beheer` opvraagt, krijgt een doorverwijzing (307) naar `/beheer/inloggen`, met dezelfde headers.
-- Het inloggen werkt als je na stap 12 (en na de proefmail) een account maakt voor je eigen adres, naar <https://acc.sc.heerenveen.org/beheer/inloggen> gaat, je adres invult, binnen een paar minuten de mail "Inloggen bij het beheer van de sc Heerenveen Fansite" krijgt en na de link en de knop Inloggen "Je bent ingelogd als <je adres> (<je rol>)." ziet, met een tegel voor elk scherm van je rol.
+- Het inloggen werkt als je na stap 12 (en na de proefmail) een account maakt voor je eigen adres, naar <https://acc.sc.heerenveen.org/beheer/inloggen> gaat, je adres invult, binnen een paar minuten de mail "Inloggen bij het beheer van de sc Heerenveen Fansite" krijgt en na de link en de knop Inloggen "Ingelogd als <voornaam of adres> (<je rol>)." ziet, met een kaart met links per groep van je rol.
   De link werkt maar één keer: opnieuw openen zegt "Deze link werkt niet".
   Uitloggen brengt je terug bij het formulier, en met de terugknop kom je niet meer in het beheer.
   Het cookie `beheer-sessie` zie je in de ontwikkelaarstools van je browser, onder Application → Cookies; het is `HttpOnly` en `Secure`.
