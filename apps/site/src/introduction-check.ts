@@ -1,9 +1,9 @@
-import type { PlayerIntroduction } from './player-introductions'
-
 // The check of an introduction against the fact sheet of the player (#2434): every number,
 // date, score and name in a text has to stand on the sheet or follow from it. It reports what
 // it cannot find, and a person decides. A report that is wrong is solved by another wording,
 // or by a word added to the lists below when it is no name.
+import type { PlayerIntroduction } from './player-introductions'
+
 import { club, type FactSheet, type SheetFigures } from './player-fact-sheet'
 
 const months = [
