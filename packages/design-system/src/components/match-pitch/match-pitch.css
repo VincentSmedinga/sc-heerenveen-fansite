@@ -201,12 +201,16 @@
     --hf-pitch-dot-grown: 2rem;
   }
 
-  /* The name grows along with the disc, and so does the number (below). */
-  .hf-match-pitch-field .hf-pitch-player-surname {
+  /*
+   * The name grows along with the disc, and so does the number (below). Only on the pitch of a
+   * match: the pitch of a season draws the same field and keeps its own sizes. `:where` keeps
+   * the specificity, so the rules of the lying pitch below still win.
+   */
+  :where(.hf-match-pitch) .hf-match-pitch-field .hf-pitch-player-surname {
     font-size: var(--hf-pitch-name-font-size);
   }
 
-  .hf-match-pitch-field .hf-pitch-player-number {
+  :where(.hf-match-pitch) .hf-match-pitch-field .hf-pitch-player-number {
     font-size: var(--hf-pitch-number-font-size);
   }
 

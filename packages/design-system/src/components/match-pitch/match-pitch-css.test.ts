@@ -215,6 +215,20 @@ describe('the size of an upright disc and name', () => {
     expect(screen).toMatch(/\.hf-match-pitch-packed \{\s*--hf-pitch-dot-grown: 2rem;/u)
   })
 
+  it('sizes the name and the number on the pitch of a match only, not on the pitch of a season', () => {
+    for (const part of ['surname', 'number']) {
+      expect(screen).toMatch(
+        new RegExp(
+          `:where\\(\\.hf-match-pitch\\) \\.hf-match-pitch-field \\.hf-pitch-player-${part} \\{\\s*font-size: var\\(`,
+          'u',
+        ),
+      )
+      expect(screen).not.toMatch(
+        new RegExp(`^ {2}\\.hf-match-pitch-field \\.hf-pitch-player-${part} \\{\\s*font-size: var`, 'mu'),
+      )
+    }
+  })
+
   it('is worked out on the field, so that cqw there is the width of the pitch', () => {
     expect(screen).toMatch(/@property --hf-pitch-dot-grown \{[^}]*syntax: '<length>';/u)
     expect(screen).toMatch(/@property --hf-pitch-name-font-size \{[^}]*syntax: '<length>';/u)

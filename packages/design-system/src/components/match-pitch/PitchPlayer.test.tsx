@@ -136,6 +136,38 @@ describe('PitchPlayer', () => {
     expect(container.querySelector('.hf-visually-hidden')?.textContent).toContain('Bram Visser')
   })
 
+  it('names the link of a namesake with what is shown, and says the given name once', () => {
+    const { getByRole } = render(
+      <ol>
+        <PitchPlayer {...visser} lead="B." name={{ ...visser.name, href: '/spelers/bram-visser' }} ours />
+      </ol>,
+    )
+
+    expect(getByRole('link', { name: /^B\. Visser, voornaam Bram, rugnummer/u })).toBeDefined()
+    expect(getByRole('link').textContent).not.toContain('Bram Visser')
+  })
+
+  it('keeps the whole name in the name of a link when it holds what is shown', () => {
+    const { getByRole } = render(
+      <ol>
+        <PitchPlayer {...visser} lead="Bram" name={{ ...visser.name, href: '/spelers/bram-visser' }} ours />
+      </ol>,
+    )
+
+    expect(getByRole('link', { name: /^Bram Visser, rugnummer/u })).toBeDefined()
+  })
+
+  it('keeps the whole name when the shown name only differs in capitals', () => {
+    const name = { givenName: 'Bram', href: '/spelers/bram-ten-visser', surname: 'ten Visser' }
+    const { getByRole } = render(
+      <ol>
+        <PitchPlayer {...visser} name={name} ours shortName="Ten Visser" />
+      </ol>,
+    )
+
+    expect(getByRole('link', { name: /^Bram ten Visser, rugnummer/u })).toBeDefined()
+  })
+
   it('shows the short name with its lead, and keeps the whole name in the sentence', () => {
     const { container } = render(
       <ol>

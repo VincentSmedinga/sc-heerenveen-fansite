@@ -28,7 +28,8 @@ export type PitchPlayerData = {
   /**
    * What stands before the name under the disc, to tell him from a namesake: `J.`, or his
    * given name. It needs a surname or a `shortName`; leave it out for a player whose name
-   * there is enough. The sentence for a screen reader always has the whole name.
+   * there is enough. The sentence for a screen reader always has the whole name, or for a link
+   * the shown name and the given name.
    */
   lead?: string | undefined
   /** The minute he came on. A player of the line-up leaves it out (0). */
@@ -151,9 +152,18 @@ const goalWords = (group: readonly PitchPlayerGoal[]) => {
  * aanvoerder, doelpunt 12', gele kaart 27', eruit 62', 90 minuten". Every mark on the pitch has
  * a word in it, so no mark is the only sign. A player without a shirt number has his name and
  * no word about the number.
+ *
+ * `shownName` is for a player who is a link, whose sentence is its name: what is visible under
+ * the disc has to be in it (WCAG 2.5.3). When the whole name does not hold it, as with `J. de
+ * Vries`, the sentence starts with the shown name and then the given name.
  */
-export function pitchPlayerSentence(player: PitchPlayerData): string {
-  const parts = [pitchFullName(player.name)]
+export function pitchPlayerSentence(player: PitchPlayerData, shownName?: string | undefined): string {
+  const fullName = pitchFullName(player.name)
+  const { givenName, surname } = player.name
+  const parts =
+    shownName === undefined || fullName.toLocaleLowerCase('nl').includes(shownName.toLocaleLowerCase('nl'))
+      ? [fullName]
+      : [shownName, givenName !== undefined && givenName !== '' && surname !== '' ? `voornaam ${givenName}` : fullName]
 
   if (player.shirtNumber !== null) {
     parts.push(`rugnummer ${player.shirtNumber}`)
@@ -277,7 +287,9 @@ export const PitchPlayer = ({
       style={style}
     >
       <Target href={name.href}>
-        <span className="hf-visually-hidden">{pitchPlayerSentence(player)}</span>
+        <span className="hf-visually-hidden">
+          {pitchPlayerSentence(player, name.href === undefined ? undefined : shownName)}
+        </span>
         <span aria-hidden="true" className="hf-pitch-player-drawing">
           <PlayerDisc arc={arc} colour={colour} ours={ours} shirtNumber={shirtNumber}>
             {marks.length > 1 ? (
