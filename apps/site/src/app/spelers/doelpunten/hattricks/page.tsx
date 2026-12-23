@@ -18,6 +18,7 @@ import { getSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { readReportHrefs } from '#src/player-goal-data'
 import { playerGoalsOf } from '#src/player-goals'
+import { hattricksAndPenaltiesCard } from '#src/PlayerGoalsCards'
 import { allHattricksPath, playerGoalsPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
@@ -55,9 +56,9 @@ const loadHattricks = cache(async () => {
 /**
  * Hattricks sinds 1990/91, `/spelers/doelpunten/hattricks` (#2059): every hattrick of all
  * seasons in one table, the newest first, with the day, the player and the match. It counts
- * what the card Hattricks of all seasons counts, which leads here. A value of `?competitie=`
- * that is not known, or given twice, is the page "niet gevonden". It works without JavaScript,
- * which only adds the sorting.
+ * what the part Hattricks of the card Hattricks en strafschoppen of all seasons counts, which
+ * leads here. A value of `?competitie=` that is not known, or given twice, is the page "niet
+ * gevonden". It works without JavaScript, which only adds the sorting.
  */
 export default async function AllHattricksPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams
@@ -77,7 +78,7 @@ export default async function AllHattricksPage({ searchParams }: { searchParams:
   const competition = choiceFor(matches, chosen)
   const layout = {
     address: allHattricksPath,
-    back: { anchor: 'hattricks', label: 'Doelpunten', path: allSeasonsAddress(playerGoalsPath) },
+    back: { anchor: hattricksAndPenaltiesCard.id, label: 'Doelpunten', path: allSeasonsAddress(playerGoalsPath) },
     competition,
     matches,
     title,

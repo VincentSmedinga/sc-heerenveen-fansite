@@ -1853,8 +1853,7 @@ await withEmptyDatabase((database) =>
         'assists',
         'matchwinnaars',
         'records',
-        'hattricks',
-        'strafschoppen',
+        'hattricks-en-strafschoppen',
         'invallers-die-scoorden',
         'doelpunten-per-linie',
       ],
@@ -1869,7 +1868,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       playerGoalsHtml,
-      /style="grid-area:side" aria-label="De matchwinnaars, de records, de hattricks, de strafschoppen, de invallers die scoorden en de doelpunten per linie"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="matchwinnaars">/,
+      /style="grid-area:side" aria-label="De matchwinnaars, de records, de hattricks en strafschoppen, de invallers die scoorden en de doelpunten per linie"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="matchwinnaars">/,
     )
     // Assists is white, after Doelpuntenmakers; Betrokken bij doelpunten is not there, nor the
     // minutes per goal of Doelpuntenmakers, and no season without reports has the line.
@@ -1880,9 +1879,9 @@ await withEmptyDatabase((database) =>
     // The card of the substitutes who scored is soft, as the cards of the goals themselves.
     assert.match(playerGoalsCard(playerGoalsHtml, 'invallers-die-scoorden'), /^<section class="hf-card hf-card-soft/)
     // Records is soft, in the right column, and a season has no record of the most goals in a
-    // season. Hattricks has the players with a hattrick and with two goals in one match (the
-    // made-up season has two doubles and no hattrick), and Strafschoppen has the sentence with
-    // the share and no list of players.
+    // season. Hattricks en strafschoppen has the players with a hattrick and with two goals in
+    // one match (the made-up season has two doubles and no hattrick), and the sentence with the
+    // share of penalties, without a list of players (#2485).
     const recordsCard = playerGoalsCard(playerGoalsHtml, 'records')
     assert.match(recordsCard, /^<section class="hf-card hf-card-soft hf-card-shareable"/)
     assert.match(recordsCard, /Meeste doelpunten in één wedstrijd/)
@@ -1894,27 +1893,27 @@ await withEmptyDatabase((database) =>
     assert.ok(playerGoalsHtml.indexOf('id="assists"') < playerGoalsHtml.indexOf('id="matchwinnaars"'))
     assert.ok(playerGoalsHtml.indexOf('id="matchwinnaars"') < playerGoalsHtml.indexOf('id="records"'))
     // Of the three wins of the made-up season, one is by one goal: the maker of the 2–1 in
-    // extra time is its match winner. A block that is closed has the match, the day, the player
-    // and the minute, and the card says what a match winner is (#2096).
+    // extra time is its match winner. Their row opens to the match, the day, the competition
+    // and the minute, and the card says what a match winner is (#2096, #2485).
     assert.match(
       winnersCard,
       /<p>De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd\.<\/p>/,
     )
     assert.match(winnersCard, /<th class="hf-numeric hf-bar-head" scope="col">.*zeges beslist/s)
-    assert.match(winnersCard, /<details class="hf-disclosure">\s*<summary>.*?Toon de wedstrijden/s)
     assert.match(
       winnersCard,
-      /<ul[^>]* aria-label="De zeges die de spelers in de tabel beslisten, de nieuwste eerst"[^>]*>.*?<span class="hf-short-match">.*?<time [^>]*>.*?Proefman.*?Minuut 105<\/span>/s,
+      /<ul[^>]* aria-label="De zeges die [^"]*Proefman besliste"[^>]*>.*?<span class="hf-short-match">.*?<time [^>]*>.*?Minuut 105<\/span>/s,
     )
+    assert.doesNotMatch(winnersCard, /<details/)
     assert.doesNotMatch(winnersCard, /weten we niet/)
-    const hattricksCard = playerGoalsCard(playerGoalsHtml, 'hattricks')
-    assert.match(hattricksCard, /<dt[^>]*>Hattricks<\/dt><dd[^>]*>.*?Nog geen/s)
-    assert.match(hattricksCard, /<dt[^>]*>Dubbelslagen<\/dt><dd[^>]*>.*?Demo.*?Proefman/s)
+    const specialsCard = playerGoalsCard(playerGoalsHtml, 'hattricks-en-strafschoppen')
+    assert.match(specialsCard, /<dt[^>]*>Hattricks<\/dt><dd[^>]*>.*?Nog geen/s)
+    assert.match(specialsCard, /<dt[^>]*>Dubbelslagen<\/dt><dd[^>]*>.*?Demo.*?Proefman/s)
     assert.match(
-      playerGoalsCard(playerGoalsHtml, 'strafschoppen').replaceAll(/<[^>]*>/g, ''),
+      specialsCard.replaceAll(/<[^>]*>/g, ''),
       /Strafschoppen1 van de \d+ doelpunten was een strafschop \(\d+%\)/,
     )
-    assert.doesNotMatch(playerGoalsCard(playerGoalsHtml, 'strafschoppen'), /<table/)
+    assert.doesNotMatch(specialsCard, /<table/)
     assert.match(playerGoalsHtml, /<form [^>]*action="\/spelers\/doelpunten\/kies"/)
     assert.match(playerGoalsHtml, /<option value="alle">Alle seizoenen<\/option>/)
     assert.match(
@@ -1932,17 +1931,11 @@ await withEmptyDatabase((database) =>
     )
     assert.match(playerGoalsFigures[3], /^\d+ eigen (?:doelpunt|doelpunten), \d+ voor ons, \d+ tegen ons$/)
     assert.match(playerGoalsHtml, closedSourcesDisclosure)
-    // The line under the key figures puts the season next to all seasons, with the way there,
-    // and follows the choice of competition (#1891).
-    const playerSinceOf = (html) =>
-      /<p>(Sinds \d{4}\/\d{2}: \d+ (?:doelpunt|doelpunten) van \d+ spelers?\. )<a href="([^"]+)">Toon alle seizoenen<\/a><\/p>/
-        .exec(html.replaceAll('<!-- -->', ''))
-        ?.slice(1)
-    assert.equal(playerSinceOf(playerGoalsHtml)?.[1], '/spelers/doelpunten/alle')
-    assert.ok(playerGoalsHtml.indexOf('Sinds ') < playerGoalsHtml.indexOf('style="grid-area:main"'))
+    // No line under the key figures puts the season next to all seasons (#2485): the choice of
+    // the season leads there.
+    assert.doesNotMatch(playerGoalsHtml, /<p>Sinds /)
     const playerGoalsLeague = await (await fetch(`${origin}/spelers/doelpunten?competitie=eredivisie`)).text()
     assert.match(keyFiguresOf(playerGoalsLeague)[0], /^\d+ (?:doelpunt|doelpunten) van spelers, in de Eredivisie$/)
-    assert.equal(playerSinceOf(playerGoalsLeague)?.[1], '/spelers/doelpunten/alle?competitie=eredivisie')
     assert.equal((await fetch(`${origin}/spelers/doelpunten?competitie=onzin`)).status, 404)
     assert.equal((await fetch(`${origin}/spelers/doelpunten/2099-00`)).status, 404)
     assert.equal((await fetch(`${origin}/spelers/doelpunten/onzin`)).status, 404)
@@ -1952,7 +1945,8 @@ await withEmptyDatabase((database) =>
     assert.equal(pickedGoals.status, 303)
     assert.equal(pickedGoals.headers.get('location'), '/spelers/doelpunten/alle?competitie=eredivisie')
     // All seasons: the same page with the card of the list of all seasons, which has the years
-    // and the same anchor as the card of a season, and the cards Records and Strafschoppen. Its
+    // and the same anchor as the card of a season, and the cards Records and Hattricks en
+    // strafschoppen. Its
     // key figures count from the first season.
     const allGoalsPage = await fetch(`${origin}/spelers/doelpunten/alle`)
     const allGoalsHtml = await allGoalsPage.text()
@@ -1962,12 +1956,12 @@ await withEmptyDatabase((database) =>
     assert.match(allGoalsHtml, /<option value="alle" selected="">Alle seizoenen<\/option>/)
     assert.deepEqual(
       [...allGoalsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
-      ['doelpuntenmakers', 'matchwinnaars', 'records', 'strafschoppen'],
+      ['doelpuntenmakers', 'matchwinnaars', 'records', 'hattricks-en-strafschoppen'],
     )
     assert.doesNotMatch(allGoalsHtml, /topscorers-sinds-1990-91|Op deze pagina/)
-    // The made-up data has no hattrick, so that card is left out of all seasons. Records has
-    // the most goals in a season too, and every line names the season. Strafschoppen has the
-    // players with the most penalties under its sentence.
+    // The made-up data has no hattrick, so that part is left out of all seasons. Records has
+    // the most goals in a season too, and every line names the season. The part Strafschoppen
+    // has the players with the most penalties above its sentence.
     assert.match(playerGoalsCard(allGoalsHtml, 'records'), /Meeste doelpunten in één seizoen/)
     assert.match(playerGoalsCard(allGoalsHtml, 'records'), /seizoen \d{4}\/\d{2}/)
     // Matchwinnaars of all seasons says what a match winner is, and has no block of matches: it
@@ -1976,7 +1970,7 @@ await withEmptyDatabase((database) =>
     assert.match(allWinners, /De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd\./)
     assert.match(allWinners, /<a href="\/spelers\/doelpunten\/matchwinnaars">/)
     assert.doesNotMatch(allWinners, /<details|Toon de wedstrijden/)
-    assert.match(playerGoalsCard(allGoalsHtml, 'strafschoppen'), /<table/)
+    assert.match(playerGoalsCard(allGoalsHtml, 'hattricks-en-strafschoppen'), /<table/)
     assert.match(allGoalsHtml, /<th class="hf-top-scorers-years-column" scope="col">Jaren<\/th>/)
     assert.match(
       keyFiguresOf(allGoalsHtml)[0],
@@ -2015,7 +2009,7 @@ await withEmptyDatabase((database) =>
     assert.deepEqual(hattricksHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
       '<h1 class="hf-heading-1">Hattricks sinds 1990/91</h1>',
     ])
-    assert.match(hattricksHtml, /href="\/spelers\/doelpunten\/alle#hattricks"/)
+    assert.match(hattricksHtml, /href="\/spelers\/doelpunten\/alle#hattricks-en-strafschoppen"/)
     assert.deepEqual(barOf(hattricksHtml), barOf(allGoalsHtml))
     assert.match(hattricksHtml, /We kennen geen hattrick in deze wedstrijden\./)
     assert.doesNotMatch(hattricksHtml, /<h2|<table/)

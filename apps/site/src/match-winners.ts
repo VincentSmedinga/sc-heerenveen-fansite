@@ -69,11 +69,13 @@ export type WinMatch = Pick<
 >
 
 /**
- * The rows of the table of the list page: every player who decided a win, a row each with the
- * years with the club (`seasonsOfPerson`, as the list of all scorers has them), and under it
- * the wins, the newest first. A win has the day with its year and without the weekday, the
- * competition, the match, with a link when it has a page (`reportHrefs`, by season, competition
- * and round), and the goal that decided it: its minute, when we know it.
+ * The rows of a table of match winners, a row for each of the given ones, with the wins under
+ * it, the newest first. The list page gives every player who decided a win, each with the
+ * years with the club (`seasonsOfPerson`, as the list of all scorers has them). The card of a
+ * season gives its shared first five and no years. A win has the day with its year and
+ * without the weekday, the competition, the match, with a link when it has a page
+ * (`reportHrefs`, by season, competition and round), and the goal that decided it: its minute,
+ * when we know it.
  */
 export function matchWinnerRowsOf(
   { all, winsOf }: Pick<ReturnType<typeof matchWinnersOf>, 'all' | 'winsOf'>,
@@ -128,8 +130,7 @@ export function matchWinnerRowsOf(
  * (`close`) and how many of those we can follow (`followed`), in how many of those an own goal
  * of the opponent decided, and the places of the players who decided a win (equal numbers
  * share a place, then the surname): every place, and the first five. `winsOf` has the wins of
- * every player by the id of a place, and `list` those of the players in the first five places,
- * each the newest first.
+ * every player by the id of a place, each the newest first.
  */
 export function matchWinnersOf(matches: readonly WinMatch[], choice: CompetitionChoice) {
   const perPlayer = new Map<string, { goal: ScorerGoal; times: number }>()
@@ -204,7 +205,6 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
 
   const all = countPlaces(perPlayer, Number.POSITIVE_INFINITY)
   const top = all.filter((place) => place.position <= shortListPlaces)
-  const inTop = new Set(top.map((place) => place.id))
   const newestFirst = decided.toSorted((a, b) => b.match.date.localeCompare(a.match.date))
   const winsOf = new Map<string, DecidedWin[]>(all.map((place) => [place.id, []]))
 
@@ -212,9 +212,7 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
     winsOf.get(win.id)?.push(win)
   }
 
-  const list = newestFirst.filter((win) => inTop.has(win.id))
-
-  return { all, close, followed, list, ownGoals, top, wins, winsOf }
+  return { all, close, followed, ownGoals, top, wins, winsOf }
 }
 
 /**

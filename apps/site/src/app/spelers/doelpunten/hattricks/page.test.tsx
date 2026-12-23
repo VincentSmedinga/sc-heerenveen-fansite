@@ -155,7 +155,7 @@ describe('the page /spelers/doelpunten/hattricks', () => {
     expect(html.match(/<h[1-6]/g)).toEqual(['<h1'])
     expect(html).toContain('<h1 class="hf-heading-1">Hattricks sinds 1990/91</h1>')
     expect(text(html)).toContain('4 hattricks voor ons, de nieuwste bovenaan.')
-    expect(backLinkOf(html).map(text)).toEqual(['/spelers/doelpunten/alle#hattricks', 'Doelpunten'])
+    expect(backLinkOf(html).map(text)).toEqual(['/spelers/doelpunten/alle#hattricks-en-strafschoppen', 'Doelpunten'])
     expect(html.indexOf('hf-page-back')).toBeLessThan(html.indexOf('<h1'))
   })
 
@@ -262,7 +262,7 @@ describe('the page /spelers/doelpunten/hattricks', () => {
     expect(rowsOf(cup)).toHaveLength(1)
     expect(text(cup)).toContain('1 hattrick voor ons.')
     expect(text(cup)).not.toContain('de nieuwste bovenaan.')
-    expect(backLinkOf(cup)[0]).toBe('/spelers/doelpunten/alle?competitie=beker#hattricks')
+    expect(backLinkOf(cup)[0]).toBe('/spelers/doelpunten/alle?competitie=beker#hattricks-en-strafschoppen')
     expect(cup).toContain('hf-page-toolbar')
   })
 
@@ -272,7 +272,7 @@ describe('the page /spelers/doelpunten/hattricks', () => {
     expect(html).toContain('<div class="hf-card"><p>We kennen geen hattrick in deze wedstrijden.</p></div>')
     expect(html).not.toContain('<table')
     expect(html).not.toContain('voor ons')
-    expect(backLinkOf(html)[0]).toBe('/spelers/doelpunten/alle?competitie=europa#hattricks')
+    expect(backLinkOf(html)[0]).toBe('/spelers/doelpunten/alle?competitie=europa#hattricks-en-strafschoppen')
     expect(html).toContain('hf-page-toolbar')
   })
 

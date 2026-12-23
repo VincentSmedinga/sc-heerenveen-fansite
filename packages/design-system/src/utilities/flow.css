@@ -85,6 +85,14 @@
       margin-block-end: var(--hf-space-l);
     }
 
+    /*
+     * A wrapper of `display: contents` (Contents) has no box, so the step before a heading
+     * goes to its last child, such as the link to a list above the next part of a card.
+     */
+    > .hf-contents:has(+ :is(h1, h2, h3, h4, h5, h6)) > :last-child {
+      margin-block-end: var(--hf-space-l);
+    }
+
     > :last-child,
     > :has(+ .hf-visually-hidden:last-child) {
       margin-block-end: 0;
