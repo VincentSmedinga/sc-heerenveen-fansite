@@ -3,8 +3,9 @@ import type { Person, PlayerPosition } from '@fansite/db/schema'
 import { findPlayerBySlug, playerSlugs } from '@fansite/db/person-slugs'
 import { players, wikidataItems } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
+import { tookPart } from '@fansite/db/took-part'
 import { capitaliseName } from '@fansite/shared/player-name'
-import { asc, desc, eq } from 'drizzle-orm'
+import { and, asc, desc, eq } from 'drizzle-orm'
 import { cache } from 'react'
 
 import { getDatabase } from './database'
@@ -89,7 +90,7 @@ async function findPlayerPage(slug: string): Promise<Exclude<PlayerPageLoad, { k
   const rows = await db
     .select({ season: players.season, sourceName: players.sourceName })
     .from(players)
-    .where(eq(players.personId, person.id))
+    .where(and(eq(players.personId, person.id), tookPart()))
     .orderBy(desc(players.season), asc(players.id))
   const [place] =
     person.birthPlaceId === null

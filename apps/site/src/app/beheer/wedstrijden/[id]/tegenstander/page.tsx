@@ -25,6 +25,7 @@ import {
 import { describeDetails, profileLabels } from '#src/beheer/person-details'
 import { nameValuesOf } from '#src/beheer/players'
 import { requireRole } from '#src/beheer/require-role'
+import { readSpellingOffers } from '#src/beheer/spelling-candidates'
 import { getDatabase } from '#src/database'
 
 import {
@@ -67,6 +68,10 @@ type Target = {
 const notices: Record<string, string> = {
   bewaard: 'De keuze is bewaard. Zij geldt in elke wedstrijd met deze naam bij deze club.',
   'bewaard-doelpunt': 'De keuze is bewaard. Zij geldt voor de doelpunten met deze naam in deze wedstrijd.',
+  'bewaard-doelpunt-schrijfwijze':
+    'De keuze en de schrijfwijze zijn bewaard. De keuze geldt voor de doelpunten met deze naam in deze wedstrijd, de schrijfwijze bij elke club.',
+  'bewaard-schrijfwijze':
+    'De keuze en de schrijfwijze zijn bewaard. De keuze geldt in elke wedstrijd met deze naam bij deze club, de schrijfwijze bij elke club.',
   import: 'De keuze is weg. De regels van de import beslissen weer.',
   weg: 'Deze speler of dit profiel bestaat niet meer. Er is niets veranderd.',
 }
@@ -261,6 +266,12 @@ async function renderChooser(match: OpponentScreen['match'], target: Target, sea
   // Only what an editor chose is filled in: a rule's link is what they came to judge.
   const value = player.chosen ? (player.personId === null ? nobodyValue : String(player.personId)) : undefined
   const name = shownName(player)
+  const offers = await readSpellingOffers(db, player.name, found.persons)
+  const spellings = offers.map(({ others, personId }) => ({
+    ...(others ? { hint: 'Ook een ander profiel heet zo: de import koppelt deze naam dan niet vanzelf.' } : {}),
+    label: `Bewaar ‘${player.name}’ als schrijfwijze van ${labels[found.persons.findIndex((one) => one.id === personId)]}. Dat geldt bij elke club.`,
+    value: String(personId),
+  }))
 
   return (
     <Card aria-labelledby="kies-kop">
@@ -302,6 +313,7 @@ async function renderChooser(match: OpponentScreen['match'], target: Target, sea
         key={`${target.parameter}-${player.id}-${search}`}
         name={name}
         options={options}
+        spellings={spellings}
         value={value}
       />
       <Heading appearance={4} level={3}>

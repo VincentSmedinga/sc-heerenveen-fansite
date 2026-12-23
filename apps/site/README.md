@@ -773,10 +773,18 @@ De delen staan naast elkaar als de kaart breed genoeg is, en anders onder elkaar
 Elke lijst staat op achternaam zonder voorvoegsel en dan op voornaam (`compareByName` in `src/player-name.ts`, dezelfde regel als de lijst op naam); een deel zonder spelers zegt "Niemand.".
 De kaart is er alleen als het opgeslagen niveau van het seizoen en van het seizoen ervoor `bijna` of `compleet` is.
 Nieuw of weg is wie op de kaart Selectie van het ene seizoen staat en in geen enkele rij van het andere: een speler volgen we op zijn persoon, en op zijn naam als een van de twee rijen geen persoon heeft.
-`in_squad` en `left_squad_at` tellen niet, en de kaart toont geen datum, bestemming of reden.
+Wie vertrok en wel meedeed, staat er gewoon op (zie hieronder), en de kaart toont geen datum, bestemming of reden.
 Is een van de twee seizoenen `bijna`, dan zegt de laatste regel dat een naam er ten onrechte kan staan.
 Zolang de kaart er staat, noemt de bronvermelding ook de pagina's van de selectie van het seizoen ervoor, en Wikidata als die daaruit komt.
 Kan dat seizoen niet worden gelezen, dan valt alleen deze kaart weg en logt de site de fout.
+
+Voor bezoekers bestaat een seizoen niet voor een speler die er niet aan heeft meegedaan (#2412): hij is uit de selectie en staat in dat seizoen in geen opstelling, heeft geen doelpunt en geen wedstrijden of doelpunten in de cijfers van de selectietabel.
+De publieke vragen naar de selecties gebruiken daarvoor `tookPart`, en een link naar een speler neemt `publicSlug` (`@fansite/db/took-part`).
+Wie alleen vraagt naar wie in de selectie zit (`in_squad`), zoals `listSquad`, heeft ze niet nodig.
+Eerdere rondes van Fjouwer houden de namen die een fan koos.
+Zo'n speler staat niet bij dat seizoen op Spelers, op zijn eigen pagina, in de overzichten, in het zoeken of in een telling van seizoenen.
+Heeft hij geen ander seizoen, dan heeft hij geen pagina en staat hij niet in de sitemap.
+Het beheer toont hem wel, en de redactie kan hem terugzetten.
 De zijkolom begint met de zachte kaart "In het kort" (`SquadSummaryCard` in `src/SquadSummaryCard.tsx`, de cijfers uit `getSquadSummary` in `src/squad-summary.ts`): het aantal spelers van de kaart Selectie, het aantal landen en, alleen in het lopende seizoen, de gemiddelde, jongste en oudste leeftijd van vandaag (`ageOf`, alleen bij minstens drie kwart van de spelers).
 De regel heet "Gemiddelde leeftijd nu", want Leeftijd van de selectie op Historie toont de leeftijd op 1 september.
 Missen we van een speler de leeftijd of het land, dan zegt een zin onder de regels van hoeveel spelers (zie `DataLine`); kent de pagina de selectie niet, dan is er geen kaart, en een geboortedatum verlaat de server niet.
@@ -1806,6 +1814,14 @@ Daaronder staan het zoeken op naam (`?zoek=`, een formulier met GET, hoogstens 1
 Bij een keuze staat ook "Laat de import weer kiezen".
 Alles werkt zonder JavaScript.
 
+Verschilt de naam van de bron van die van een profiel, dan staat er onder de keuzerondjes een vakje "Bewaar ‘<naam>’ als schrijfwijze van <profiel>. Dat geldt bij elke club." (#2399).
+Het staat uit.
+Het staat er niet bij een naam die volgens de regels van een schrijfwijze niet kan (`refuseSpelling`), en niet als het profiel de schrijfwijze al heeft (`readSpellingOffers` in `src/beheer/spelling-candidates.ts`).
+Past de naam ook bij een ander profiel, dan zegt de regel onder het vakje dat de import dan niet vanzelf koppelt.
+Met JavaScript staat alleen het vakje van het gekozen profiel er.
+Zonder JavaScript staan ze er voor elk profiel, elk met de naam van het profiel, en telt alleen dat van de keuze.
+Opslaan bewaart de keuze en de schrijfwijze in één transactie, met `person.edit` in het logboek.
+
 Onder de keuze staat "Nieuw profiel maken" (#2397): voornaam, tussenvoegsel en achternaam, ingevuld met de naam uit de opstelling, en een geboortedatum of -jaar.
 Alleen de achternaam is verplicht.
 Na het opslaan is de speler gekoppeld, zoals bij een gewone keuze (`chooseNewProfile` in `src/beheer/opponent-choices.ts`).
@@ -2011,6 +2027,7 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
   De kaart zegt of de speler in de selectie zit.
   De knop "Uit de selectie halen" zet `in_squad` uit, met het moment; de rij blijft staan.
   Kan hij er niet uit, dan staat de reden in de kaart.
+  Is hij eruit, dan staat daar de knop "Weer in de selectie zetten" (#2412): `restorePlayer` zet `in_squad` weer aan en schrijft `player.edit` in het logboek.
   Een speler met een doelpunt, een optreden in een verslag of cijfers in de tabel hoort bij het seizoen: de kaart heeft voor hem geen knop.
 - Wat de redactie zet, is daarna van de redactie (`players.editors_fields`, #1022): bij toevoegen elk ingevuld veld, bij aanpassen de velden die veranderden.
   De naam hoort daar niet bij: die staat bij de persoon (#1697).
@@ -2077,6 +2094,12 @@ Een seizoen doet mee als minstens de helft van de overige spelers een rugnummer 
 Ze toont per seizoen, het nieuwste bovenaan, het aantal en de spelers zonder nummer; een seizoen waarin niets ontbreekt, staat er niet in.
 De naam leidt naar het deel Rugnummers van het profiel, met de weg terug naar de lijst, of zonder profiel naar de speler in dat seizoen.
 De lijst verandert niets.
+
+`/beheer/spelers/kwaliteit/schrijfwijzen` (`spellingQualityPath` in `person-table.ts`, #2399) is de lijst "Schrijfwijzen om na te kijken", met een link in de kaart "Andere lijsten"; alleen de eigenaar en de redacteuren komen erin.
+Ze heeft elke combinatie van een naam van een bron en een profiel, uit alle opstellingen en doelpunten, waarvan de naam nog geen naam of schrijfwijze van het profiel is en er wel een kan zijn.
+Per regel staan de naam, het profiel met wat naamgenoten onderscheidt, de clubs en de knop "Bewaar ‘<naam>’ als schrijfwijze van <profiel>".
+Na het bewaren zegt een melding wat er gebeurd is, en de regel is weg.
+Een regel die je niet bewaart, blijft staan en doet niets.
 
 `/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link bovenaan de lijst van clubs en een regel in de kaart Te doen.
 `kwaliteit` is een vaste naam naast het deel van een club, en een club heet nooit zo.

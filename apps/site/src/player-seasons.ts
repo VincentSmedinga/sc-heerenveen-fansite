@@ -14,6 +14,7 @@ import {
   playerSeasonStats,
 } from '@fansite/db/schema'
 import { nameInFront, shownAppearanceName } from '@fansite/db/shown-name'
+import { tookPart } from '@fansite/db/took-part'
 import { minutesPlayed } from '@fansite/shared/match-report'
 import { and, count, countDistinct, eq, inArray, or } from 'drizzle-orm'
 import { cache } from 'react'
@@ -328,7 +329,7 @@ export async function readPlayerSeasonFacts(personId: number): Promise<PlayerSea
   const rows = await db
     .select({ id: players.id, season: players.season, shirtNumber: players.shirtNumber })
     .from(players)
-    .where(eq(players.personId, personId))
+    .where(and(eq(players.personId, personId), tookPart()))
 
   if (rows.length === 0) {
     return {

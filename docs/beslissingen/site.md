@@ -2715,6 +2715,7 @@
     **Later:** sinds 7 november 2026 is de regel een `PlayerName` met `shirtNumber` in een `ShortFact`; `ShortPlayer` bestaat niet meer (zie _Het rugnummer en een regel achter de naam zijn opties van PlayerName, en ShortPlayer vervalt_ in `designsysteem.md`).
   - **De volgorde:** op rugnummer, spelers zonder rugnummer achteraan, dan op de zoekterm (de achternaam, dus `van Aken` staat onder de V) en de naam.
     De volgorde komt uit de query `listSeasonPlayers` in `packages/db`; die geeft, anders dan `listSquad`, ook spelers die de selectie verlieten.
+    **Later:** zie _Een speler die niet heeft meegedaan, staat voor bezoekers niet bij dat seizoen_ (23 december 2026): wie de selectie verliet zonder mee te doen, geeft de query niet meer.
   - **De zin:** uit `squad_completeness` (de teksten van #747) onder de kop, zonder percentage.
     Bij `onbekend` en bij een seizoen zonder rij staat alleen de kop en de zin, ook als er spelers zijn opgeslagen.
     Een seizoen met alleen `statistieken` zegt dat wie op de bank bleef waarschijnlijk ontbreekt.
@@ -4365,6 +4366,7 @@
   Elke persoon in één lijst (duizenden keuzes).
   Bij het aanpassen een speler naar de persoon van een andere pagina verplaatsen (een stille samenvoeging).
   Elke speler zonder persoon bij het aanpassen een persoon geven (dezelfde oude speler zou in elk seizoen een eigen persoon krijgen).
+- **Later:** sinds 23 december 2026 kan de redactie een speler die uit de selectie is terugzetten, en staat wie niet heeft meegedaan voor bezoekers niet bij dat seizoen; zie _Een speler die niet heeft meegedaan, staat voor bezoekers niet bij dat seizoen_ (#2412).
 - **Later:** zie _De naam van een speler hoort bij de persoon, de tekst op een regel is de naam van de bron_ in `hosting-en-data.md` (26 november 2026): een andere naam gaat alleen naar de persoon, en een speler zonder persoon die een andere naam krijgt, krijgt een persoon.
   Het formulier weigert bij het aanpassen geen naam meer.
 - **Later:** zie _Uit de selectie halen staat in een kaart naast het formulier van een speler_ (23 december 2026): de knop staat open in de kaart "Selectie", zonder uitklapblok.
@@ -13343,6 +13345,21 @@
   Via de links kom je vanaf een profiel, en dus vanuit de lijst met ontbrekende rugnummers, bij de actie.
 - **Alternatieven:** dichtgeklapt in dezelfde kolom, zoals andere acties die iets weghalen; onder de kaarten laten staan; de speler in een seizoen alleen via Beheer > Spelers.
 
+## Een speler die niet heeft meegedaan, staat voor bezoekers niet bij dat seizoen
+
+- **Datum:** 23 december 2026
+- **Besluit:** voor bezoekers bestaat een seizoen niet voor een speler die uit de selectie is en er in geen opstelling staat, geen doelpunt heeft en geen wedstrijden of doelpunten in de cijfers van de selectietabel (#2412).
+  Heeft hij geen ander seizoen, dan heeft hij geen pagina, staat hij niet in de sitemap en vindt het zoeken hem niet.
+  - **Eén regel:** `tookPart` in `@fansite/db/took-part`, als voorwaarde in de query, en `publicSlug` voor een link.
+    De publieke vragen naar de selecties gebruiken ze.
+    Wie alleen vraagt naar wie in de selectie zit, heeft ze niet nodig, en eerdere rondes van Fjouwer houden hun namen.
+  - **Geen nieuwe kolom:** wat bezoekers zien, volgt uit de gegevens.
+  - **De persoon houdt zijn slug**, zodat het adres na terugzetten hetzelfde is.
+  - **Terugzetten** gaat met de knop "Weer in de selectie zetten" in de kaart "Selectie".
+    Het staat in het logboek als een wijziging van een speler (`player.edit`), want een eigen actie vraagt een migratie.
+- **Waarom:** iemand die het hele seizoen was verhuurd, hoort niet bij de spelers van dat seizoen.
+- **Alternatieven:** hem laten staan; hem tonen als verhuurd; een eigen merk op het formulier.
+
 ## Kwaliteit van personen zet de tabel naast de andere lijsten
 
 - **Datum:** 23 december 2026
@@ -13356,3 +13373,27 @@
   Weghalen zet alleen het gat terug, dus het is niet gevaarlijk.
   Eén naam in beide lijsten is één ding om na te kijken.
 - **Alternatieven:** vijf tegels boven de tabel; één smalle kolom met de lijsten onderaan; de kaart "Niet beschikbaar" op deze pagina houden; geen aantallen, of alleen de goedkope; een rode knop "Weghalen"; de twee namenaantallen optellen.
+
+## Een schrijfwijze bewaren bij het koppelen is een eigen vakje, dat uit staat
+
+- **Datum:** 22 december 2026
+- **Besluit:** bij het koppelen biedt een vakje aan de naam van de bron als schrijfwijze van het profiel te bewaren (#2399).
+  Het staat uit.
+- **Waarom:** een schrijfwijze geldt bij elke club, dus bewaren is een eigen keuze.
+- **Alternatieven:** aan.
+
+## De lijst met schrijfwijzen om na te kijken vraagt per naam een klik
+
+- **Datum:** 22 december 2026
+- **Besluit:** "Schrijfwijzen om na te kijken" heeft per naam en profiel een eigen knop, en een naam die je niet bewaart, blijft staan (#2399).
+- **Waarom:** een deel van de koppelingen kan fout zijn.
+- **Alternatieven:** alles in één keer overnemen.
+
+## Zonder JavaScript staat het vakje voor een schrijfwijze bij elk profiel
+
+- **Datum:** 23 december 2026
+- **Besluit:** het koppelscherm heeft voor elk profiel waarvoor de naam bewaard kan worden een vakje dat het profiel noemt (#2399).
+  Met JavaScript staat alleen dat van het gekozen profiel er.
+  De server leest alleen het vakje van het gekozen profiel.
+- **Waarom:** zonder JavaScript weet de pagina niet welk keuzerondje de redacteur kiest.
+- **Alternatieven:** een tweede stap na het opslaan; één vakje zonder de naam van het profiel.

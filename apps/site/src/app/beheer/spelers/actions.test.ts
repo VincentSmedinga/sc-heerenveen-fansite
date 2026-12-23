@@ -29,6 +29,7 @@ import {
   submitMergePersons,
   submitPlayer,
   submitRemovePlayer,
+  submitRestorePlayer,
   submitUnmarkSquad,
 } from './actions'
 
@@ -141,6 +142,7 @@ const add = (formData: FormData, ofSeason: unknown = season, from?: unknown) =>
   resultOf(() => submitAddPlayer(ofSeason as string, from as number | undefined, false, initial, formData))
 const edit = (id: unknown, formData: FormData) => resultOf(() => submitPlayer(id as number, initial, formData))
 const remove = (id: unknown) => resultOf(() => submitRemovePlayer(id as number))
+const restore = (id: unknown) => resultOf(() => submitRestorePlayer(id as number))
 const stored = () => database.db.select().from(players).orderBy(asc(players.id))
 const log = () => database.db.select().from(auditLog).orderBy(asc(auditLog.id))
 const firstId = async () => (await stored())[0]?.id ?? 0
@@ -390,6 +392,40 @@ describe('submitRemovePlayer', () => {
     jar.clear()
     expect(await remove(id)).toEqual({ redirect: '/beheer/inloggen' })
     expect(await stored()).toMatchObject([{ inSquad: true }])
+  })
+})
+
+describe('submitRestorePlayer', () => {
+  beforeEach(async () => {
+    await add(form())
+    await remove(await firstId())
+    await database.pool.query('DELETE FROM audit_log')
+  })
+
+  it('puts the player back in the squad, writes the log, and ends on his form', async () => {
+    const id = await firstId()
+
+    expect(await restore(id)).toEqual({ redirect: `/beheer/spelers/${id}?gedaan=teruggezet` })
+    expect(await stored()).toMatchObject([{ inSquad: true, leftSquadAt: null }])
+    expect(await log()).toMatchObject([{ action: 'player.edit', itemId: id, userId }])
+    expect(await restore(id)).toEqual({ redirect: `/beheer/spelers/${id}?gedaan=al-terug` })
+    expect(await log()).toHaveLength(1)
+  })
+
+  it('ends on the list with a notice for a player that does not exist', async () => {
+    expect(await restore((await firstId()) + 100)).toEqual({ redirect: '/beheer/spelers?fout=weg' })
+    expect(await restore('abc')).toEqual({ redirect: '/beheer/spelers?fout=weg' })
+  })
+
+  it('is for the editor, and sends somebody without a session to the login page', async () => {
+    const id = await firstId()
+
+    jar.set(sessionCookieName, await startSession(database.db, authorId))
+    await expect(restore(id)).rejects.toThrow('not found')
+
+    jar.clear()
+    expect(await restore(id)).toEqual({ redirect: '/beheer/inloggen' })
+    expect(await stored()).toMatchObject([{ inSquad: false }])
   })
 })
 

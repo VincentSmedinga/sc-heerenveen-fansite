@@ -728,6 +728,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // letter without persons and an address that is no letter, the quick list of the line and
   // the country at `snel`, and the page with the names.
   { admin: 'editor', path: '/beheer/spelers/kwaliteit/personen', status: 200 },
+  { admin: 'editor', path: '/beheer/spelers/kwaliteit/schrijfwijzen', status: 200 },
   { admin: 'editor', path: '/beheer/spelers/kwaliteit/personen/b', status: 200 },
   { admin: 'editor', path: '/beheer/spelers/kwaliteit/personen/b?kolom=land', status: 200 },
   { admin: 'editor', path: '/beheer/spelers/kwaliteit/personen/q', status: 200 },

@@ -2,8 +2,9 @@ import type { Database } from '@fansite/db/client'
 
 import { withSeasonNames } from '@fansite/db/club-name-periods'
 import { clubs, type Match, matches, persons, players } from '@fansite/db/schema'
+import { publicSlug, tookPart } from '@fansite/db/took-part'
 import { capitaliseName } from '@fansite/shared/player-name'
-import { desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq, inArray } from 'drizzle-orm'
 
 import { playerAddress } from '../player-address'
 import { seasonSlug } from '../seasons'
@@ -93,13 +94,13 @@ async function readPlayers(db: Database, ids: number[]) {
   }
 
   const found = await db
-    .select({ id: persons.id, name: persons.name, slug: persons.slug })
+    .select({ id: persons.id, name: persons.name, slug: publicSlug() })
     .from(persons)
     .where(inArray(persons.id, ids))
   const rows = await db
     .select({ name: players.sourceName, personId: players.personId })
     .from(players)
-    .where(inArray(players.personId, ids))
+    .where(and(inArray(players.personId, ids), tookPart()))
     .orderBy(desc(players.season), players.id)
 
   for (const { id, name, slug } of found) {

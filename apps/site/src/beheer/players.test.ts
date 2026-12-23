@@ -37,6 +37,7 @@ import {
   playerValuesOf,
   readPlayerValues,
   removePlayer,
+  restorePlayer,
   searchPersons,
   validatePlayer,
 } from './players'
@@ -1023,6 +1024,28 @@ describe('the completeness of the season (#1040)', () => {
       await database.pool.query('RENAME TABLE squad_completeness_away TO squad_completeness')
       warn.mockRestore()
     }
+  })
+})
+
+describe('restorePlayer', () => {
+  it('puts a player back in the squad, without the moment he left, and writes the log', async () => {
+    const outcome = await addPlayer(database.db, userId, season, entry(), t0)
+    const id = 'id' in outcome ? outcome.id : 0
+    const later = new Date('2026-11-10T13:00:00Z')
+
+    await removePlayer(database.db, userId, id, t0)
+
+    expect(await restorePlayer(database.db, userId, id, later)).toBe('done')
+    expect(await allPlayers()).toMatchObject([{ id, inSquad: true, leftSquadAt: null }])
+    expect((await log()).at(-1)).toMatchObject({
+      action: 'player.edit',
+      detail: 'Weer in de selectie gezet: Pelle van Amersfoort, 2019/20',
+      itemId: id,
+      userId,
+    })
+    expect(await restorePlayer(database.db, userId, id)).toBe('unchanged')
+    expect(await restorePlayer(database.db, userId, id + 100)).toBe('missing')
+    expect(await log()).toHaveLength(3)
   })
 })
 

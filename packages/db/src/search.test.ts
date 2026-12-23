@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { TestDatabase } from './test-database.ts'
@@ -13,7 +14,17 @@ import {
   listSquadPages,
   searchPublic,
 } from './queries.ts'
-import { adminUsers, articles, feeds, items, persons, players, sources, wikipediaPages } from './schema.ts'
+import {
+  adminUsers,
+  articles,
+  feeds,
+  items,
+  persons,
+  players,
+  playerSeasonStats,
+  sources,
+  wikipediaPages,
+} from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
 
 let database: TestDatabase
@@ -474,7 +485,23 @@ describe('listSeasonPlayers', () => {
         sourceName: 'Vertrokken Speler',
       },
       { position: 'aanvaller', searchTerm: 'Oud', season: '2025/26', shirtNumber: 9, sourceName: 'Oud Speler' },
+      // On loan the whole season: out of the squad with nothing of it (issue 2412).
+      { inSquad: false, searchTerm: 'Verhuurd', season: '2026/27', sourceName: 'Verhuurde Speler' },
     ])
+    const [departed] = await database.db
+      .select({ id: players.id })
+      .from(players)
+      .where(eq(players.sourceName, 'Vertrokken Speler'))
+
+    // He left in the winter and played before he did.
+    await database.db.insert(playerSeasonStats).values({
+      appearances: 4,
+      assists: 0,
+      competition: 'Eredivisie',
+      goals: 0,
+      playerId: departed!.id,
+      season: '2026/27',
+    })
 
     const found = await listSeasonPlayers(database.db, '2026/27')
 

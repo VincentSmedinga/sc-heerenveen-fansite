@@ -10,6 +10,7 @@ import {
   opponentPersonChoices,
   opponentScorerChoices,
   persons,
+  personSpellings,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
@@ -151,6 +152,26 @@ describe('the actions of the screen with the opponent’s players (#2356)', () =
     expect(await readAgainstMatches(personId)).toEqual([])
   })
 
+  it('keeps the name as a spelling with the choice, only with the box of the chosen profile (#2399)', async () => {
+    await logIn('editor')
+    await database.db.update(matchAppearances).set({ sourceName: 'Johan de Vries' })
+    const [other] = await database.db.insert(persons).values({ name: 'Klaas Bakker' }).$returningId()
+    const data = form(String(personId))
+
+    data.append('bewaar', String(other!.id))
+    await to(submitChoice(matchId, rowId, {}, data))
+
+    expect(await database.db.select().from(personSpellings)).toEqual([])
+
+    data.append('bewaar', String(personId))
+
+    expect(await to(submitChoice(matchId, rowId, {}, data))).toBe(`${path()}?gedaan=bewaard-schrijfwijze#resultaat`)
+    expect((await database.db.select().from(personSpellings)).map((row) => [row.personId, row.name])).toEqual([
+      [personId, 'Johan de Vries'],
+    ])
+    expect(await person()).toBe(personId)
+  })
+
   it('lets the import choose again', async () => {
     await logIn('editor')
     await to(submitChoice(matchId, rowId, {}, form('geen')))
@@ -198,6 +219,22 @@ describe('the actions for a scorer without a line-up (#2392)', () => {
     return goal!.id
   }
   const scorer = async () => (await database.db.select().from(matchGoals))[0]?.personId
+
+  it('keeps the name of the scorer as a spelling with the choice (#2399)', async () => {
+    await logIn('editor')
+    const goalId = await addScorer()
+    const data = form(String(personId))
+
+    data.append('bewaar', String(personId))
+
+    expect(await to(submitScorerChoice(matchId, goalId, {}, data))).toBe(
+      `${path()}?gedaan=bewaard-doelpunt-schrijfwijze#resultaat`,
+    )
+    expect(await scorer()).toBe(personId)
+    expect((await database.db.select().from(personSpellings)).map((row) => [row.personId, row.name])).toEqual([
+      [personId, 'De Vries'],
+    ])
+  })
 
   it('keeps the choice without a report, shows the match under Tegen ons, and takes it away', async () => {
     await logIn('editor')

@@ -26,15 +26,24 @@ export async function addSpelling(
   spelling: string,
   now = new Date(),
 ): Promise<'done' | SpellingRefusal> {
-  return db.transaction(async (tx) => {
-    const outcome = await addPersonSpelling(tx, person, spelling)
+  return db.transaction((tx) => addSpellingIn(tx, userId, person, spelling, now))
+}
 
-    if (outcome === 'done') {
-      await record(tx, userId, person, `toegevoegd: ${spelling.trim().replace(/\s+/gu, ' ')}`, now)
-    }
+/** `addSpelling` as a step of a larger change, a choice (#2399). Use its transaction. */
+export async function addSpellingIn(
+  db: Pick<Database, 'insert' | 'select'>,
+  userId: number,
+  person: Person,
+  spelling: string,
+  now: Date,
+): Promise<'done' | SpellingRefusal> {
+  const outcome = await addPersonSpelling(db, person, spelling)
 
-    return outcome
-  })
+  if (outcome === 'done') {
+    await record(db, userId, person, `toegevoegd: ${spelling.trim().replace(/\s+/gu, ' ')}`, now)
+  }
+
+  return outcome
 }
 
 /**

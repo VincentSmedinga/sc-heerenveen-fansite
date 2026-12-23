@@ -2,12 +2,17 @@
 
 import { decidePlayerFieldDifference } from '@fansite/db/player-field-differences'
 import { decidePlayerStatDifference } from '@fansite/db/player-stat-differences'
+import { persons } from '@fansite/db/schema'
+import { nameKey } from '@fansite/shared/player-name'
+import { eq } from 'drizzle-orm'
 import { redirect } from 'next/navigation'
 
 import type { ConflictFormState } from '#src/app/beheer/wedstrijden/actions'
 
 import { playersPath } from '#src/app/beheer/spelers/paths'
 import { parseItemId, parseReason } from '#src/beheer/items'
+import { addSpelling } from '#src/beheer/person-spellings'
+import { spellingQualityPath } from '#src/beheer/person-table'
 import { fieldDifferencesPath, statDifferencesPath } from '#src/beheer/quality'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
@@ -70,6 +75,28 @@ export async function submitFieldDifference(
     outcome === 'done'
       ? `${page}?gedaan=${decision === 'overnemen' ? 'overgenomen' : 'gehouden'}`
       : `${page}?fout=${outcome === 'taken' ? 'bezet' : 'besloten'}`,
+  )
+}
+
+/**
+ * Keeps a name of a source as a spelling of a profile (#2399), from the list of names to
+ * check. The number and the name are bound to the button and checked again; the rules of a
+ * spelling are those of the profile.
+ */
+export async function submitKeepSpelling(personId: number, name: string): Promise<void> {
+  const { userId } = await requireRole('owner', 'editor')
+  const id = parseItemId(personId)
+  const { db } = getDatabase()
+  const person =
+    id === undefined || typeof name !== 'string'
+      ? undefined
+      : (await db.select().from(persons).where(eq(persons.id, id)))[0]
+  const outcome = person === undefined ? undefined : await addSpelling(db, userId, person, name)
+
+  redirect(
+    outcome === 'done'
+      ? `${spellingQualityPath}?${new URLSearchParams({ profiel: String(id), schrijfwijze: nameKey(name) })}#resultaat`
+      : `${spellingQualityPath}?fout=niet-bewaard#resultaat`,
   )
 }
 

@@ -181,6 +181,7 @@ describe('the overview of the persons (#1165)', () => {
       ['/beheer/spelers/kwaliteit/rugnummers', 'Rugnummers die ontbreken'],
       ['/beheer/spelers/kwaliteit/leeftijd', 'Leeftijd die niet kan'],
       ['/beheer/spelers/kwaliteit/namen', 'Namen die op elkaar lijken'],
+      ['/beheer/spelers/kwaliteit/schrijfwijzen', 'Schrijfwijzen om na te kijken'],
       ['/beheer/spelers/kwaliteit/niet-beschikbaar', 'Niet beschikbaar'],
       ['/beheer/spelers/kwaliteit/plaatsen', 'Vaste plaatsen in een 4-3-3'],
     ])
@@ -243,10 +244,11 @@ describe('what waits in the other lists (#2415)', () => {
       'In deze seizoenen ontbreekt geen nummer',
       'Alle leeftijden kunnen kloppen',
       'Niets na te kijken, wel de lijst van Wikipedia',
+      'Niets na te kijken',
       'Niets gemarkeerd',
       'Waar spelers meestal stonden in hun rij',
     ])
-    expect(linksOf(html)).toHaveLength(6)
+    expect(linksOf(html)).toHaveLength(7)
   })
 
   it('counts what the lists count', async () => {
@@ -274,6 +276,7 @@ describe('what waits in the other lists (#2415)', () => {
       '1 nummer ontbreekt in 1 seizoen',
       'Alle leeftijden kunnen kloppen',
       '1 groep namen, en de lijst van Wikipedia',
+      'Niets na te kijken',
       '1 gat dat niemand kan vullen',
       'Waar spelers meestal stonden in hun rij',
     ])
@@ -290,7 +293,7 @@ describe('what waits in the other lists (#2415)', () => {
     const lines = linesOf(await overview())
 
     expect(lines[0]).toBe('3 zonder land')
-    expect(lines[4]).toBe('2 gaten die niemand kan vullen')
+    expect(lines[5]).toBe('2 gaten die niemand kan vullen')
   })
 
   /** A match of the opponent in which persons of ours played at an impossible age. */
@@ -323,6 +326,13 @@ describe('what waits in the other lists (#2415)', () => {
         .values({ matchId: match!.id, ours: false, personId: insertId, place, sourceName: 'Jong', starter: true })
     }
   }
+
+  it('counts the names that can be kept as a spelling (#2399)', async () => {
+    await addImpossibleAges(1)
+    await database.db.update(matchAppearances).set({ sourceName: 'Jantje Jong1' })
+
+    expect(linesOf(await overview())[4]).toBe('1 naam om te bewaren')
+  })
 
   it('writes one link at an impossible age', async () => {
     await addImpossibleAges(1)
