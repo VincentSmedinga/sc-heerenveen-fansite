@@ -15,17 +15,17 @@
     line-height: var(--hf-meta-line-height);
 
     /*
-     * A full bar is as high as the SplitBar with numbers at the normal size of the text: its
-     * line of the small text and a little room above and below. It is in pixels, so the bars
-     * keep their height when the text grows.
+     * A full bar is a little lower than the line of the small text beside it, with room
+     * between the rows. Both are in pixels, so the bars keep their height when the text grows.
      */
-    --hf-match-bars-height: 28px;
+    --hf-match-bars-height: 22px;
+    --hf-match-bars-row-gap: 11px;
   }
 
   /* The labels share a column as wide as the widest, so the places of all rows line up. */
   .hf-match-bars-rows {
     align-items: center;
-    gap: calc(var(--hf-space-xs) * 1.5) var(--hf-space-s);
+    gap: var(--hf-match-bars-row-gap) var(--hf-space-s);
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
   }
@@ -135,7 +135,7 @@
       align-items: stretch;
       display: flex;
       flex-direction: column;
-      row-gap: var(--hf-space-s);
+      row-gap: var(--hf-match-bars-row-gap);
     }
 
     .hf-match-bars-row {
@@ -228,7 +228,7 @@
   }
 }
 
-/* On paper the bars stay whole, with their label above and their legend under them. */
+/* On paper the bars stay whole, with a paragraph right above them and their legend under them. */
 @layer hf.print {
   @media print {
     p:has(+ .hf-match-bars) {

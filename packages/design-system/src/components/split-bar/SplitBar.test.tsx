@@ -108,7 +108,9 @@ describe('split-bar.css', () => {
   it('takes the strength of a tone without numbers, and the full colour with numbers', () => {
     expect(rule('.hf-split-bar-part')).toContain('var(--hf-chart-strength, 100%)')
     expect(rule('.hf-split-bar-numbers .hf-split-bar-part')).toContain('background-color: var(--hf-chart-colour);')
-    expect(rule('.hf-split-bar-numbers .hf-split-bar-part')).toContain('color: var(--hf-colour-text-on-part);')
+    expect(rule('.hf-split-bar-numbers .hf-split-bar-part')).toContain(
+      'color: var(--hf-split-bar-text, var(--hf-colour-text-on-part));',
+    )
   })
 
   it('takes the colours of how a player played from their role tokens, never the scales', () => {
@@ -117,6 +119,8 @@ describe('split-bar.css', () => {
     expect(rule('.hf-split-bar-tone-came-on')).toContain('var(--hf-colour-appearance-came-on)')
     expect(rule('.hf-split-bar-tone-sent-off')).toContain('var(--hf-colour-appearance-sent-off)')
     expect(css).not.toMatch(/--hf-colour-(?:blue|red|green|grey|sand)-\d/u)
+    // The light blue of Came on has a number colour of its own (#2474).
+    expect(rule('.hf-split-bar-tone-came-on')).toContain('--hf-split-bar-text: var(--hf-colour-text-on-came-on)')
   })
 })
 
@@ -148,9 +152,9 @@ describe('the colours of the parts', () => {
   }
 
   it('are one blue from strongest to weakest, and a red for sent off', () => {
-    expect(role('appearance-whole')).toEqual({ dark: scale('blue-100'), light: scale('blue-900') })
-    expect(role('appearance-substituted')).toEqual({ dark: scale('blue-300'), light: scale('blue-700') })
-    expect(role('appearance-came-on')).toEqual({ dark: scale('blue-400'), light: scale('blue-500') })
+    expect(role('appearance-whole')).toEqual({ dark: scale('blue-100'), light: scale('blue-700') })
+    expect(role('appearance-substituted')).toEqual({ dark: scale('blue-300'), light: scale('blue-500') })
+    expect(role('appearance-came-on')).toEqual({ dark: scale('blue-400'), light: scale('blue-450') })
     expect(role('appearance-sent-off')).toEqual({ dark: scale('red-400'), light: scale('red-600') })
   })
 
@@ -168,16 +172,21 @@ describe('the colours of the parts', () => {
   it('give their number 4.5:1, in light and dark', () => {
     const ink = role('text-on-part')
 
+    // Came on has its own number colour, the same in light and dark.
+    const onCameOn = scale('blue-950')
+
     for (const [name, colour] of Object.entries(parts)) {
-      expect(contrast(ink.light, colour.light), `${name}, light`).toBeGreaterThanOrEqual(4.5)
-      expect(contrast(ink.dark, colour.dark), `${name}, dark`).toBeGreaterThanOrEqual(4.5)
+      const own = name === 'came-on' ? { dark: onCameOn, light: onCameOn } : ink
+
+      expect(contrast(own.light, colour.light), `${name}, light`).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(own.dark, colour.dark), `${name}, dark`).toBeGreaterThanOrEqual(4.5)
     }
   })
 
   it('are the light ones in a browser without light-dark()', () => {
-    expect(fallback('appearance-whole')).toBe(scale('blue-900'))
-    expect(fallback('appearance-substituted')).toBe(scale('blue-700'))
-    expect(fallback('appearance-came-on')).toBe(scale('blue-500'))
+    expect(fallback('appearance-whole')).toBe(scale('blue-700'))
+    expect(fallback('appearance-substituted')).toBe(scale('blue-500'))
+    expect(fallback('appearance-came-on')).toBe(scale('blue-450'))
     expect(fallback('appearance-sent-off')).toBe(scale('red-600'))
     expect(fallback('text-on-part')).toBe(scale('white'))
   })

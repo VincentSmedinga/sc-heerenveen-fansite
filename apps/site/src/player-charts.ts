@@ -10,7 +10,9 @@ import { playedPartOf, playerSeasonsOf } from './player-seasons'
 /** The fewest goals (with a minute) that make a chart worth drawing. */
 const fewestGoals = 5
 
-/** The fewest matches with a line-up that make the card Hoe hij speelde worth showing. */
+/**
+ * The fewest matches with a line-up that make the card Wedstrijd voor wedstrijd worth showing.
+ */
 const fewestLineupMatches = 5
 
 /** The six quarters of a match, as the labels of the chart and the card. */
@@ -27,8 +29,8 @@ export type GoalQuarters = {
 }
 
 /**
- * The card Hoe hij speelde: how he played the matches with a line-up, and how many of his
- * matches those are.
+ * The card Wedstrijd voor wedstrijd: how he played the matches with a line-up, and how many of
+ * his matches those are.
  */
 export type HowHePlayed = PlayedHow & {
   /** The matches with a line-up, which the card counts: the parts add up to it. */
@@ -38,15 +40,12 @@ export type HowHePlayed = PlayedHow & {
 }
 
 /**
- * The card Hoe hij speelde, per match (#2008): a row per season, the oldest on top, and the
- * table In cijfers per seizoen with the seasons that have places.
+ * The card Wedstrijd voor wedstrijd, per match (#2008): a row per season, the oldest on top.
  */
 export type HowPerMatch = {
   /** How many places every row has: his longest season, and at least `fewestPlaces`. */
   places: number
   rows: MatchBarsRow[]
-  /** The seasons of the table, the oldest first, with the parts as `PlayedHow` counts them. */
-  seasons: { how: PlayedHow; season: string; someLineups: boolean }[]
 }
 
 /** The card Uitslagen: the matches he was in, won, drawn and lost. */
@@ -180,15 +179,15 @@ export const playedTones: Record<PlayedPart, MatchBarsTone> = {
 const fewestPlaces = (choice: CompetitionChoice) => (choice === 'all' || choice === 'league' ? 34 : 12)
 
 /**
- * The rows of the card Hoe hij speelde (#2008), a row per season, the oldest on top, with a
- * place per played match of the club in the competitions of the choice, by day. A match with a
- * report that is `klaar` is a bar when he was on the pitch, as high as his minutes against the
- * length of the match (90, or 120 with extra time), in the tone of the part he counts for in
- * `PlayedHow`; else it is `not-played`, the bench and not in the squad alike. A match without
- * such a report is `no-line-up`. A season whose figures don't come from the line-ups
- * (`wikipedia` or `none`) has the text "geen opstellingen", only after a season with places. A
- * season without a match of the club in the choice has no row. There are no rows without a
- * season with places.
+ * The rows of the card Wedstrijd voor wedstrijd (#2008), a row per season, the oldest on top,
+ * with a place per played match of the club in the competitions of the choice, by day. A match
+ * with a report that is `klaar` is a bar when he was on the pitch, as high as his minutes
+ * against the length of the match (90, or 120 with extra time), in the tone of the part he
+ * counts for in `PlayedHow`; else it is `not-played`, the bench and not in the squad alike. A
+ * match without such a report is `no-line-up`. A season whose figures don't come from the
+ * line-ups (`wikipedia` or `none`) has the text "geen opstellingen", only after a season with
+ * places. A season without a match of the club in the choice has no row. There are no rows
+ * without a season with places.
  */
 export function howPerMatchOf(facts: PlayerSeasonFacts, choice: CompetitionChoice): HowPerMatch | undefined {
   const seasons = [...playerSeasonsOf(facts, competitionMembers(choice))].reverse()
@@ -202,7 +201,6 @@ export function howPerMatchOf(facts: PlayerSeasonFacts, choice: CompetitionChoic
   )
   const minutes = new Map(facts.minutes.map((row) => [row.matchId, row.minutes]))
   const rows: MatchBarsRow[] = []
-  const table: HowPerMatch['seasons'] = []
 
   for (const season of seasons) {
     const inSeason = clubMatches.filter((match) => match.season === season.season)
@@ -211,7 +209,7 @@ export function howPerMatchOf(facts: PlayerSeasonFacts, choice: CompetitionChoic
       continue
     }
     if (season.playedHow === undefined) {
-      if (table.length > 0) {
+      if (rows.length > 0) {
         rows.push({ label: season.season, text: 'geen opstellingen' })
       }
 
@@ -235,16 +233,14 @@ export function howPerMatchOf(facts: PlayerSeasonFacts, choice: CompetitionChoic
     })
 
     rows.push({ label: season.season, places })
-    table.push({ how: season.playedHow, season: season.season, someLineups: places.includes('no-line-up') })
   }
 
-  if (table.length === 0) {
+  if (rows.length === 0) {
     return undefined
   }
 
   return {
     places: Math.max(fewestPlaces(choice), ...rows.map((row) => ('places' in row ? row.places.length : 0))),
     rows,
-    seasons: table,
   }
 }

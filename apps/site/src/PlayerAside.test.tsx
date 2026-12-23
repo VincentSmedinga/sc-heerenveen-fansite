@@ -64,6 +64,14 @@ describe('the side column of a player', () => {
     expect(html).toMatch(/^<section[^>]*aria-label="Meer cijfers en verhalen over deze speler"/)
   })
 
+  it('puts the card with the results above the other cards (#2474)', () => {
+    const html = renderToStaticMarkup(
+      <PlayerAside aside={full} credit={null} matchHref={() => undefined} record={<p>Uitslagen</p>} />,
+    )
+
+    expect(html.indexOf('<p>Uitslagen</p>')).toBeLessThan(html.indexOf('>Doelpunten per competitie<'))
+  })
+
   it('is a named section with every card, and the credit last', () => {
     const html = render(full)
 
