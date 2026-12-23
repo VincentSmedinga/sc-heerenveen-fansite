@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import Shortcuts from '#src/app/@shortcuts/wedstrijden/[seizoen]/[wedstrijd]/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import {
@@ -398,6 +400,8 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(text.indexOf('Vorm')).toBeLessThan(text.indexOf('Onze schutters in'))
     expect(text.indexOf('Onze schutters in')).toBeLessThan(text.indexOf('Onderling in'))
     expect(text.indexOf('Onderling in')).toBeLessThan(text.indexOf('Nieuws over'))
+    // With Onze schutters and Onderling the page has six cards, so the bar links to each.
+    expect(expectShortcuts(await Shortcuts({ params: params() }), html)).toBe(6)
     // Bo Bakker is not in the squad, so the box holds Ada alone.
     expect(text.slice(text.indexOf('Uit de selectie van nu'), text.indexOf('Het vaakst'))).not.toContain('Bo Bakker')
   })
@@ -480,5 +484,15 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     const html = await render()
 
     expect(html).not.toMatch(/<(img|script|iframe|link)[^>]*(src|href)="https?:\/\/(?!nl\.wikipedia\.org)/u)
+  })
+})
+
+describe('the bar "Op deze pagina:"', () => {
+  it('is not there with four cards', async () => {
+    expect(expectShortcuts(await Shortcuts({ params: params() }), await render())).toBe(4)
+  })
+
+  it('is not there for an address that is not a match', async () => {
+    expect(await Shortcuts({ params: params('1234') })).toBeNull()
   })
 })

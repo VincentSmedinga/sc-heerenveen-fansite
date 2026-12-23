@@ -370,4 +370,24 @@ describe('the bar "Op deze pagina:" of another season', () => {
 
     expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(2)
   })
+
+  it('has the bar with five cards, and not for a competition with fewer', async () => {
+    const european = {
+      ...earlier.matches[0]!,
+      competition: 'UEFA Cup' as const,
+      referee: 'Test Fluiter',
+      refereeCountry: 'AT',
+      refereeFamilyName: 'Fluiter',
+      refereeGivenName: 'Test',
+    }
+    vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: [...earlier.matches, european] })
+    vi.mocked(getAwayStadiumMatches).mockResolvedValue([
+      { ...earlier.matches[0]!, competition: 'Eredivisie', name: 'Teststadion', place: 'Testdorp', stadiumId: 1 },
+    ] as never)
+    const bar = (searchParams: Record<string, string>) =>
+      Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }), searchParams: Promise.resolve(searchParams) })
+
+    expect(expectShortcuts(await bar({}), await render())).toBe(5)
+    expect(expectShortcuts(await bar({ competitie: 'eredivisie' }), await render({ competitie: 'eredivisie' }))).toBe(4)
+  })
 })

@@ -3,6 +3,9 @@ import type { PublicDiscussion, PublicEpisode, PublicItem, PublicMatch } from '@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import Shortcuts from '#src/app/@shortcuts/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
+
 import { getNewestArticle } from '../articles'
 import { getDiscussions } from '../discussions'
 import { loadMonthQuiz } from '../fans/fantest-entry'
@@ -1481,5 +1484,20 @@ describe('the cards of the open games on the homepage', () => {
     expect(html).toContain('hf-card-game-prognose')
     expect(html).not.toContain('hf-card-game-uitblinker')
     expect(log).toHaveBeenCalledOnce()
+  })
+})
+
+describe('the bar "Op deze pagina:"', () => {
+  it('has a link to each card of the homepage, in the order of a phone', async () => {
+    vi.mocked(getHeadlines).mockResolvedValue(headlines)
+
+    expect(expectShortcuts(await Shortcuts(), await render())).toBe(5)
+  })
+
+  it('is not there when the database can not be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(getHeadlines).mockRejectedValue(new Error('down'))
+
+    expect(await Shortcuts()).toBeNull()
   })
 })

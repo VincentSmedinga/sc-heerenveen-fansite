@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import Shortcuts from '#src/app/@shortcuts/spelers/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import { readSeasonUitblinker } from '#src/fans/season-uitblinker'
 import { getMatchData, getMatchSeasons } from '#src/matches'
 import { getSeasonReportFigures } from '#src/season-report-figures'
@@ -100,13 +102,6 @@ describe('the page /spelers', () => {
       '<h3 class="hf-heading-3" id="kort-de-nul-gehouden-thuis">Thuis</h3>',
       '<h3 class="hf-heading-3" id="kort-de-nul-gehouden-uit">Uit</h3>',
     ])
-  })
-
-  it('has no bar "Op deze pagina:", for the page has one card', async () => {
-    const html = await render()
-
-    expect(html).not.toContain('hf-page-shortcuts')
-    expect(html).toContain('id="selectie"')
   })
 
   it('has the white card Selectie in the main column, and the small cards and the credit in the side section', async () => {
@@ -747,5 +742,18 @@ describe('the card Mutaties on /spelers', () => {
     expect(error).toHaveBeenCalledWith(
       'Could not read the changes of the squad for /spelers: connect ECONNREFUSED 127.0.0.1:3306',
     )
+  })
+})
+
+describe('the bar "Op deze pagina:"', () => {
+  it('has a link to each card of the page, in its order', async () => {
+    expect(expectShortcuts(await Shortcuts(), await render())).toBe(5)
+  })
+
+  it('is not there when the database can not be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(getMatchSeasons).mockRejectedValue(new Error('down'))
+
+    expect(await Shortcuts()).toBeNull()
   })
 })

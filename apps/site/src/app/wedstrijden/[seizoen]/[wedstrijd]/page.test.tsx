@@ -2,6 +2,8 @@ import { oldSiteReportSource, statsApiReportSource, wikipediaReportSource } from
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import Shortcuts from '#src/app/@shortcuts/wedstrijden/[seizoen]/[wedstrijd]/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { getPublicReport } from '#src/report-data'
@@ -843,6 +845,14 @@ describe('the card Speelronde on the page of a match', () => {
     expect(vi.mocked(getLeagueResults)).toHaveBeenCalledWith('2026/27')
   })
 
+  it('counts for the bar, which links to each card from five cards on, in the order of a phone', async () => {
+    const reported = reportedMatch()
+    reported.stored.shootout = [{ appearanceId: 9, id: 1, matchId: 7, ours: true, outcome: 'raak', round: 1 }]
+    vi.mocked(getPublicReport).mockResolvedValue(reported)
+
+    expect(expectShortcuts(await Shortcuts({ params: params() }), await render())).toBe(5)
+  })
+
   it('stands under Verloop, before the credit, and outside the part a refresh replaces', async () => {
     const html = await render()
     const course = /<div class="hf-page-cell" data-live-region="course">.*?(?=<section[^>]*hf-round-results)/su.exec(
@@ -899,5 +909,15 @@ describe('the card Speelronde on the page of a match', () => {
     expect(html).not.toContain('hf-round-results')
     expect(plain(html)).toContain('Verloop')
     expect(log).toHaveBeenCalledWith(expect.stringContaining('Could not read the league results'))
+  })
+})
+
+describe('the bar "Op deze pagina:"', () => {
+  it('is not there with three cards', async () => {
+    expect(expectShortcuts(await Shortcuts({ params: params() }), await render())).toBe(3)
+  })
+
+  it('is not there for an address that is not a match', async () => {
+    expect(await Shortcuts({ params: params('1234') })).toBeNull()
   })
 })
