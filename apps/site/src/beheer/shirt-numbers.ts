@@ -7,6 +7,7 @@ import type { Database } from '@fansite/db/client'
 import { recordAction } from '@fansite/db/audit-log'
 import { matchAppearances, players } from '@fansite/db/schema'
 import { shownPlayerName, shownSearchTerm } from '@fansite/db/shown-name'
+import { tookPart } from '@fansite/db/took-part'
 import { and, asc, count, desc, eq, inArray, isNotNull } from 'drizzle-orm'
 
 import type { PersonErrors, ShirtNumberInput, ShirtSeason } from './person-fields'
@@ -23,10 +24,11 @@ export type ShirtNumberEntry = { number: null | number; playerId: number; was: s
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
 
 /**
- * The players without a number, by season, the newest first (issue 2402). A season counts when
- * at least half of its players have a number, also those who left the squad: in a season where
- * we know few, a missing number says little. A season with nothing missing is left out. One
- * query, whatever the number of seasons.
+ * The players without a number, by season, the newest first (issue 2402). Who did not take part
+ * in a season is left out, of the list and of the count (`tookPart`, issue 2411). A season
+ * counts when at least half of its players have a number, also those who left the squad and
+ * did take part: in a season where we know few, a missing number says little. A season with
+ * nothing missing is left out. One query, whatever the number of seasons.
  */
 export async function listMissingShirtNumbers(db: Pick<Database, 'select'>): Promise<SeasonWithMissingNumbers[]> {
   const rows = await db
@@ -38,6 +40,7 @@ export async function listMissingShirtNumbers(db: Pick<Database, 'select'>): Pro
       shirtNumber: players.shirtNumber,
     })
     .from(players)
+    .where(tookPart(db))
     .orderBy(desc(players.season), asc(shownSearchTerm()), asc(shownPlayerName()), asc(players.id))
   const seasons = new Map<string, typeof rows>()
 

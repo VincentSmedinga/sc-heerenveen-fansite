@@ -1,6 +1,15 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { persons, players } from '@fansite/db/schema'
+import { withClubs } from '@fansite/db/clubs'
+import {
+  matchAppearances,
+  matches,
+  matchGoals,
+  matchReports,
+  persons,
+  players,
+  playerSeasonStats,
+} from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -26,6 +35,7 @@ afterAll(async () => {
 beforeEach(async () => {
   requireRole.mockReset()
   requireRole.mockResolvedValue({ email: 'sanne@example.org', role: 'editor', userId: 1 })
+  await database.pool.query('DELETE FROM matches')
   await database.pool.query('DELETE FROM players')
   await database.pool.query('DELETE FROM persons')
 })
@@ -38,6 +48,36 @@ const add = async (season: string, name: string, shirtNumber: null | number, val
     .values({ searchTerm: name, season, shirtNumber, sourceName: name, ...values })
 
   return insertId
+}
+
+const match = async (season: string) => {
+  const [{ insertId }] = await database.db.insert(matches).values(
+    await withClubs(database.db, [
+      {
+        competition: 'Eredivisie',
+        goalsAgainst: 0,
+        goalsFor: 1,
+        home: true,
+        kickoffAt: new Date('2004-09-01T12:30:00Z'),
+        matchDate: '2004-09-01',
+        opponent: 'Oefenstad AZ',
+        round: 'Speelronde 5',
+        season,
+        status: 'played',
+      },
+    ]),
+  )
+
+  return insertId
+}
+
+/** A player who left the squad, with no number: out of it, and nothing else yet. */
+const gone = (season: string, name: string) => add(season, name, null, { inSquad: false })
+
+const counted = async (playerId: number, season: string, appearances: number, goals: number) => {
+  await database.db
+    .insert(playerSeasonStats)
+    .values({ appearances, assists: 0, competition: 'Eredivisie', goals, playerId, season })
 }
 
 const profile = async (name: string) => (await database.db.insert(persons).values({ name }))[0].insertId
@@ -66,17 +106,64 @@ describe('the page with the missing shirt numbers', () => {
     expect(html).not.toContain('2003/04')
   })
 
-  it('counts a player out of the squad, in the half and in the list, newest season first', async () => {
-    await add('2004/05', 'Jan Binnen', 1)
-    await add('2004/05', 'Piet Vertrokken', null, { inSquad: false })
+  it('keeps a player out of the squad who took part, in the half and the list', async () => {
+    const matchId = await match('2004/05')
+    const lineUp = await gone('2004/05', 'Piet Opgesteld')
+    const scorer = await gone('2004/05', 'Kees Schutter')
+    const played = await gone('2004/05', 'Wim Gespeeld')
+    const netted = await gone('2004/05', 'Arie Gescoord')
+
+    await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+    await database.db.insert(matchAppearances).values({
+      matchId,
+      ours: true,
+      place: 1,
+      playerId: lineUp,
+      sourceName: 'Piet Opgesteld',
+      starter: true,
+    })
+    await database.db
+      .insert(matchGoals)
+      .values({ matchId, minute: 12, ours: true, playerId: scorer, sourceName: 'Schutter' })
+    await counted(played, '2004/05', 3, 0)
+    await counted(netted, '2004/05', 0, 1)
+    for (const name of ['Jan Een', 'Jan Twee', 'Jan Drie', 'Jan Vier']) {
+      await add('2004/05', name, 1)
+    }
     await add('2005/06', 'Kees Vertrokken', 2, { inSquad: false })
     await add('2005/06', 'Wim Nieuw', null)
 
     const html = await page()
 
+    for (const name of ['Piet Opgesteld', 'Kees Schutter', 'Wim Gespeeld', 'Arie Gescoord']) {
+      expect(html).toContain(name)
+    }
+    expect(html).toContain('4 nummers ontbreken')
+
     expect([...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/gu)].map(([, text]) => text)).toEqual(['2005/06', '2004/05'])
-    expect(html).toContain('Piet Vertrokken')
     expect(html).toContain('Wim Nieuw')
+  })
+
+  it('leaves out who did not take part, also with figures of zero', async () => {
+    const loaned = await gone('2004/05', 'Piet Verhuurd')
+
+    await counted(loaned, '2004/05', 0, 0)
+    await add('2004/05', 'Jan Een', 1)
+    await add('2004/05', 'Wim Zonder', null)
+
+    const html = await page()
+
+    expect(html).toContain('Wim Zonder')
+    expect(html).not.toContain('Verhuurd')
+    expect(html).toContain('1 nummer ontbreekt')
+  })
+
+  it('does not count who did not take part for the half of a season', async () => {
+    await add('2004/05', 'Jan Half', 1)
+    await add('2004/05', 'Piet Half', null)
+    await gone('2004/05', 'Kees Verhuurd')
+
+    expect(await page()).toContain('Piet Half')
   })
 
   it('orders the players of a season by surname, as the page Spelers does', async () => {
