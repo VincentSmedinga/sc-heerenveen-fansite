@@ -4,7 +4,12 @@ import { userEvent } from 'storybook/test'
 import { describe, expect, it } from 'vitest'
 
 import { tableColumns } from '../table-columns'
-import { TopScorersTable, type TopScorersTableGoal, type TopScorersTableRow } from './TopScorersTable'
+import {
+  TopScorersTable,
+  type TopScorersTableGoal,
+  type TopScorersTableMatch,
+  type TopScorersTableRow,
+} from './TopScorersTable'
 
 const rows: TopScorersTableRow[] = [
   { goals: 8, players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }], position: 1 },
@@ -16,6 +21,13 @@ const rows: TopScorersTableRow[] = [
 const props = { caption: 'Doelpuntenmakers van sc Heerenveen in het seizoen 2026/27', rows }
 
 /** The length of the bars, in the order of the rows. */
+const withMatch = ([first, ...others]: TopScorersTableRow['players'], match: TopScorersTableMatch) => {
+  const players: TopScorersTableRow['players'] = [{ ...first, matches: [match] }]
+  players.push(...others.map((player) => ({ ...player, matches: [match] })))
+
+  return players
+}
+
 const barLengths = (container: HTMLElement) =>
   [...container.querySelectorAll<HTMLElement>('.hf-bar')].map((bar) => bar.style.getPropertyValue('--hf-bar-share'))
 
@@ -407,7 +419,7 @@ describe('TopScorersTable', () => {
     })
 
     it('keeps a row open with its player when the order changes', () => {
-      const match = {
+      const match: TopScorersTableMatch = {
         date: '2026-10-24',
         dateText: '24 okt',
         goals: [],
@@ -419,7 +431,7 @@ describe('TopScorersTable', () => {
       }
       const rowsWithMatches: TopScorersTableRow[] = minutesRows.map((row) => ({
         ...row,
-        players: row.players.map((player) => ({ ...player, matches: [match] })) as TopScorersTableRow['players'],
+        players: withMatch(row.players, match),
       }))
 
       render(<TopScorersTable {...props} rows={rowsWithMatches} showMinutesPerGoal />)
