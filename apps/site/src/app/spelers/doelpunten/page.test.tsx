@@ -543,10 +543,11 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
     const card = cardOf(await render(), 'records')
 
     expect(card).toContain('Meeste doelpunten in één wedstrijd 3 doelpunten Speler A')
-    expect(card).toContain('Snelste doelpunt minuut 3 Speler B')
+    expect(card).toContain('Snelste doelpunt 3’ minuut 3 Speler B')
     expect(card).not.toContain('Meeste doelpunten in één seizoen')
-    // The line of a record names the match, and a season without a link of the match has none.
-    expect(card).toContain('sc Heerenveen 3–0 Oud Resultaat')
+    // The line of a record names the opponent and the day, and no score.
+    expect(card).toContain('tegen Oud Resultaat, ')
+    expect(card).not.toContain('3–0')
   })
 
   it('leaves a goal without a minute out of the fastest goal, and still counts it as a goal', async () => {

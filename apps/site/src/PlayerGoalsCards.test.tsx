@@ -51,7 +51,7 @@ describe('PlayerRecordsCard', () => {
   const entry = (id: string, surname: string, where?: ReturnType<typeof match>) => ({
     id,
     ...(where === undefined ? {} : { match: where }),
-    scorer: { givenName: 'Test', href: `/spelers/${id}`, surname },
+    scorer: { givenName: 'Test', href: `/spelers/${id}`, player: `Test ${surname}`, surname },
     season: '1999/00',
   })
   const records: PlayerRecords = {
