@@ -37,7 +37,7 @@
 
   /* Long values, such as a day with a match: two columns only where there is room. */
   .hf-description-list-long {
-    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   }
 
   /* One pair on each row. row-lines.css draws the lines between the pairs. */
