@@ -74,3 +74,13 @@ export const singleHeadedAreas = {
   narrow: ['head', 'main'],
   wide: ['head head', 'main .'],
 } as const satisfies PageAreas
+
+/**
+ * The areas of a short list with a toolbar, such as the clubs (issue 2422): the card with the
+ * other lists comes before the list on a phone and stands in the second column on a wide
+ * screen.
+ */
+export const shortListAreas = {
+  narrow: ['head', 'toolbar', 'lists', 'main'],
+  wide: ['head head', 'toolbar toolbar', 'main lists'],
+} as const satisfies PageAreas

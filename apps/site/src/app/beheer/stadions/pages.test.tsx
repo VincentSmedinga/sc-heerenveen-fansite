@@ -11,6 +11,7 @@ import { createAccount } from '#src/beheer/accounts'
 
 import ClubPage, { metadata as clubMetadata } from './[club]/page'
 import ListPage, { metadata as listMetadata } from './clubs/page'
+import StadiumsPage from './page'
 
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
 
@@ -129,6 +130,19 @@ describe('the pages of the stadiums', () => {
 
     await expect(render()).rejects.toThrow('not found')
     expect(requireRole).toHaveBeenCalledWith('owner', 'editor')
+  })
+})
+
+describe('the list of the stadiums', () => {
+  it('has the other lists in a card before the table, and the link to a new stadium under the heading', async () => {
+    const html = renderToStaticMarkup(await StadiumsPage({ searchParams: Promise.resolve({}) }))
+
+    expect(html).toContain('href="/beheer/stadions/clubs">Clubs en hun stadions</a>')
+    expect(html).toContain('Welke club waar speelde')
+    expect(html).toContain('href="/beheer/stadions/kwaliteit">Wat ontbreekt</a>')
+    expect(html).toContain('Ontbrekende gegevens van stadions en wedstrijden')
+    expect(html.indexOf('Nieuw stadion')).toBeLessThan(html.indexOf('Andere lijsten'))
+    expect(html.indexOf('Andere lijsten')).toBeLessThan(html.indexOf('id="stadions-kop"'))
   })
 })
 
