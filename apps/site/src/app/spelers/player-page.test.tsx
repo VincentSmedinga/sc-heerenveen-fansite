@@ -289,7 +289,6 @@ describe('the page of a player', () => {
 
   const introduction = {
     factsHash: 'a'.repeat(64),
-    summary: 'Jan de Vries speelde in 2003/04 voor sc Heerenveen.',
     text: 'Jan de Vries won op 11 oktober 2003 met 1–0 van Testclub.',
   }
 
@@ -547,28 +546,55 @@ describe('the page of a player', () => {
     ).toContain('href="/spelers/jan-de-vries"')
   })
 
-  it('describes him with the sentence of his introduction, also for sharing', async () => {
-    const summary = 'Jan de Vries speelde in 2003/04 voor sc Heerenveen.'
-    vi.mocked(loadPlayerPage).mockResolvedValue({
-      kind: 'found',
-      page: { ...player, introduction: { factsHash: 'a'.repeat(64), summary, text: 'Een tekst.' } },
-    })
-    const metadata = await playerMetadata('jan-de-vries')
-
-    expect(metadata.description).toBe(summary)
-    expect(metadata.openGraph?.description).toBe(summary)
-  })
-
-  it('has a title and a description without the date of birth', async () => {
+  it('has a title and a description without the date of birth, also for sharing', async () => {
     vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
 
     const metadata = await playerMetadata('jan-de-vries')
+    const description =
+      'Jan de Vries, Nederlandse aanvaller uit Emmen. Drie seizoenen bij sc Heerenveen, van 2002 tot 2004 en in 2007/08.'
 
     expect(metadata.title).toBe('Jan de Vries – Spelers')
-    expect(metadata.description).toBe(
-      'Jan de Vries, aanvaller uit Nederland. Bij sc Heerenveen van 2002/03 tot en met 2003/04 en in 2007/08. Met de bron erbij.',
-    )
+    expect(metadata.description).toBe(description)
+    expect(metadata.openGraph?.description).toBe(description)
+    expect(metadata.description).not.toContain('1974')
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/jan-de-vries')
+  })
+
+  it('names his goals in the description only when we have every scorer', async () => {
+    const counts = { lineups: 0, played: 1, reported: 0, season: '2002/03' }
+    const facts = {
+      appearances: [],
+      assists: [],
+      goals: [
+        {
+          competition: 'Eredivisie' as const,
+          match: matchOf(1, 'Eredivisie'),
+          minute: 3,
+          season: '2002/03',
+          stoppage: null,
+        },
+      ],
+      matchCounts: [counts],
+      minutes: [],
+      players: [{ season: '2002/03', shirtNumber: 9 }],
+      tables: [],
+    }
+    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue(facts)
+
+    expect((await playerMetadata('jan-de-vries')).description).toContain('Hij maakte er één doelpunt.')
+
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({ ...facts, matchCounts: [{ ...counts, unknownScorers: 1 }] })
+
+    expect((await playerMetadata('jan-de-vries')).description).not.toContain('doelpunt')
+  })
+
+  it('leaves the goals out of the description when they cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
+    vi.mocked(loadPlayerSeasonFacts).mockRejectedValue(new Error('connect ECONNREFUSED'))
+
+    expect((await playerMetadata('jan-de-vries')).description).not.toContain('doelpunt')
   })
 })
 

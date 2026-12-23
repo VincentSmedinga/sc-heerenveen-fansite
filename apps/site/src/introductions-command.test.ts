@@ -10,12 +10,19 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
+import type * as FixedFacts from './player-fixed-facts'
+
 import { checkTexts } from './introductions-check-texts'
 import { factsHashOf, readFactSheet } from './player-fact-sheet'
 
 let database: TestDatabase
 
 vi.mock('./database', () => ({ getDatabase: () => ({ db: database.db }) }))
+// A made-up fact of the made-up player, in place of the file.
+vi.mock('./player-fixed-facts', async (importOriginal) => ({
+  ...(await importOriginal<typeof FixedFacts>()),
+  playerFixedFacts: { 'jan-voorbeeld': { prizes: [{ prize: 'Zilveren Schoen', source: 'archive', year: 2011 }] } },
+}))
 
 beforeAll(async () => {
   database = await createTestDatabase()
@@ -66,9 +73,17 @@ describe('the introductions command', () => {
   })
 })
 
+describe('the fact sheet from the database', () => {
+  it('has the fixed facts of the player, through his page', async () => {
+    const sheet = await readFactSheet(database.db, 'jan-voorbeeld')
+
+    expect(sheet?.fixedFacts?.prizes).toEqual([{ prize: 'Zilveren Schoen', source: 'archive', year: 2011 }])
+  })
+})
+
 describe('checkTexts', () => {
   const text = Array.from({ length: 40 }, () => 'woord').join(' ')
-  const entry = { factsHash: 'a'.repeat(64), summary: 'Jan Voorbeeld speelde voor sc Heerenveen.', text }
+  const entry = { factsHash: 'a'.repeat(64), text }
 
   it('names a player whose fact sheet changed since the text was written', async () => {
     const sheet = await readFactSheet(database.db, 'jan-voorbeeld')

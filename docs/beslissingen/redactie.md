@@ -3937,3 +3937,28 @@
 - **Waarom:** de lezer weet wie de tekst schreef, en bij één alinea geldt het label zichtbaar voor alles.
   De projecteigenaar leest elke tekst op de pagina zelf.
 - **Alternatieven:** een voetnoot; alleen "AI"; een label in paars of een kleurverloop; de pull request zelf als goedkeuring.
+- **Later:** zie _Een inleiding noemt alleen volledige totalen_ en _Vaste voetbalfeiten uit de levensverhalen in het archief mogen in een inleiding_ (23 december 2026): de feiten komen ook uit het archief, en een onvolledig totaal valt weg (#2444).
+
+## Een inleiding noemt alleen volledige totalen
+
+- **Datum:** 23 december 2026
+- **Besluit:** een inleiding noemt een totaal of een telling alleen als die volledig is, en benoemt niet wat we niet weten (#2444).
+  - **Doelpunten** tellen als we van elk doelpunt van sc Heerenveen in die seizoenen de maker kennen.
+    Een eigen doelpunt van een tegenstander heeft een maker; een doelpunt met alleen een naam, zonder koppeling met een speler of een plek in de opstelling, niet.
+  - **Wedstrijden, basisplaatsen, kaarten, keren de nul en tegendoelpunten** tellen als we van elke gespeelde wedstrijd het verslag hebben.
+  - **Een wedstrijd zonder bekende uitslag** maakt zijn seizoen voor beide onvolledig.
+  - **Assists en doelpunten tegen ons** tellen we nooit op.
+  - Losse gebeurtenissen blijven: een wedstrijd, een uitslag, een datum en de doelpunten in één wedstrijd.
+- **Waarom:** een woord als "zeker" maakt de lezer onzeker en legt de nadruk op wat ontbreekt, en een kaal onvolledig totaal is niet waar.
+- **Alternatieven:** een minimum met "zeker", of het onvolledige totaal zonder voorbehoud.
+
+## Vaste voetbalfeiten uit de levensverhalen in het archief mogen in een inleiding
+
+- **Datum:** 23 december 2026
+- **Besluit:** `player-fixed-facts.json` bewaart per speler losse voetbalfeiten in eigen woorden, met hun herkomst (#2444).
+  Het zijn clubs ervoor en erna, interlands van het eerste elftal, prijzen en een bijzonderheid van een wedstrijd die op het feitenblad staat.
+  `apps/site/src/player-introductions.md` zegt welke feiten mogen en hoe een sessie ze nakijkt tegen de Nederlandse Wikipedia.
+  De tekst van een levensverhaal zelf komt niet in de repository.
+- **Waarom:** ze vertellen wat onze wedstrijdgegevens niet weten.
+  De verhalen dateren van 2001 tot 2006 en bevatten citaten en oordelen, dus we nemen alleen losse feiten over, na een controle.
+- **Alternatieven:** de verhalen niet gebruiken, of ze tonen zoals ze zijn.

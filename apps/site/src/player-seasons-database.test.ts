@@ -118,7 +118,9 @@ describe('reading the seasons of a person', () => {
     const facts = await readPlayerSeasonFacts(personId)
 
     expect(facts.players).toEqual([{ season: '2003/04', shirtNumber: 9 }])
-    expect(facts.matchCounts).toEqual([{ lineups: 0, played: 4, reported: 2, season: '2003/04' }])
+    expect(facts.matchCounts).toEqual([
+      { lineups: 0, played: 4, reported: 2, season: '2003/04', unknownResults: 0, unknownScorers: 4 },
+    ])
     // The appearance in the report that is bezig is left out.
     expect(facts.appearances).toEqual([
       expect.objectContaining({ goalsAgainst: 0, red: true, season: '2003/04', starter: true, yellow: true }),
@@ -249,6 +251,47 @@ describe('reading the seasons of a person', () => {
   })
 })
 
+describe('reading what is complete of a season (#2444)', () => {
+  it('counts the matches that lack a maker of a goal or a result', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Spits' })
+    const [{ insertId: playerId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'spits', season: '2003/04', sourceName: 'Verzonnen Spits' })
+    const known = await match('2003/04', 1, 0)
+    const own = await match('2003/04', 2, 0)
+    const named = await match('2003/04', 3, 0)
+
+    await database.db.insert(matchGoals).values([
+      { matchId: known, ours: true, playerId, sourceName: 'Spits' },
+      // An own goal of an opponent has its maker too.
+      { matchId: own, ours: true, ownGoal: true, sourceName: 'Tegenstander' },
+      // A goal with only a name, which may be his.
+      { matchId: named, ours: true, sourceName: 'Spits' },
+    ])
+
+    expect((await readPlayerSeasonFacts(personId)).matchCounts).toEqual([
+      { lineups: 0, played: 3, reported: 3, season: '2003/04', unknownResults: 0, unknownScorers: 1 },
+    ])
+
+    await database.db.insert(matches).values(
+      await withClubs(database.db, [
+        {
+          competition: 'Eredivisie' as const,
+          dateText: 'september 2003',
+          home: true,
+          matchDate: '2003-09-20',
+          opponent: 'Oefenstad AZ',
+          round: 'Speelronde 20',
+          season: '2003/04',
+          status: 'result_unknown' as const,
+        },
+      ]),
+    )
+
+    expect((await readPlayerSeasonFacts(personId)).matchCounts).toMatchObject([{ unknownResults: 1 }])
+  })
+})
+
 describe('reading the minutes of a person', () => {
   it('counts them from every report with our line-up of eleven, finished or not', async () => {
     const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Minuut' })
@@ -293,7 +336,9 @@ describe('reading the minutes of a person', () => {
 
     const complete = await readPlayerSeasonFacts(personId)
 
-    expect(complete.matchCounts).toEqual([{ lineups: 2, played: 2, reported: 1, season: '2003/04' }])
+    expect(complete.matchCounts).toEqual([
+      { lineups: 2, played: 2, reported: 1, season: '2003/04', unknownResults: 0, unknownScorers: 2 },
+    ])
     expect(complete.minutes.map(({ matchId, minutes }) => [matchId, minutes])).toEqual(
       expect.arrayContaining([
         [first, 60],
@@ -311,7 +356,9 @@ describe('reading the minutes of a person', () => {
 
     const missing = await readPlayerSeasonFacts(personId)
 
-    expect(missing.matchCounts).toEqual([{ lineups: 2, played: 3, reported: 1, season: '2003/04' }])
+    expect(missing.matchCounts).toEqual([
+      { lineups: 2, played: 3, reported: 1, season: '2003/04', unknownResults: 0, unknownScorers: 3 },
+    ])
     expect(playerSeasonsOf(missing)[0]?.minutes).toBeUndefined()
   })
 })

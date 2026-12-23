@@ -1,7 +1,7 @@
 // The fact sheet of a player (#2434): everything an introduction may say about him, and nothing
 // else. The figures come from the code of his page (`player-seasons.ts` and
-// `player-against.ts`), so they are the ones a visitor sees. It has no full date of birth and
-// no age.
+// `player-against.ts`), and only those that are complete are on it (#2444). The fixed football
+// facts of `player-fixed-facts.json` are on it too. It has no full date of birth and no age.
 import type { Database } from '@fansite/db/client'
 import type { Competition } from '@fansite/db/schema'
 
@@ -9,11 +9,19 @@ import { countryName } from '@fansite/design-system/countries'
 import { homeFirst } from '@fansite/design-system/score'
 import { createHash } from 'node:crypto'
 
+import type { PlayerFixedFacts } from './player-fixed-facts'
 import type { PlayerPage } from './player-page'
 
 import { type AgainstMatch, againstNewestFirst, readAgainstMatches } from './player-against'
 import { findPlayerPage } from './player-page'
-import { type PlayerSeason, type PlayerSeasonFacts, playerSeasonsOf, readPlayerSeasonFacts } from './player-seasons'
+import {
+  everyReport,
+  everyScorer,
+  type PlayerSeason,
+  type PlayerSeasonFacts,
+  playerSeasonsOf,
+  readPlayerSeasonFacts,
+} from './player-seasons'
 
 /** Our name on a fact sheet. */
 export const club = 'sc Heerenveen'
@@ -23,11 +31,15 @@ export type FactSheet = {
   against: readonly (SheetMatch & { club: string; goals: readonly string[]; minutes?: number })[]
   /** Whether we have the report of every match of his seasons. */
   allReports: boolean
+  /** Whether we know the maker of every goal of ours in his seasons. */
+  allScorers: boolean
   birthPlace?: string
   birthYear?: number
   country?: string
   countryCode?: string
   deathYear?: number
+  /** Fixed football facts from the life stories in our archive (#2444). */
+  fixedFacts?: PlayerFixedFacts
   line?: string
   /** Our matches in which we know he was on the pitch or scored. */
   matches: readonly (SheetMatch & {
@@ -48,9 +60,12 @@ export type FactSheet = {
   totals: SheetFigures & { seasons: number }
 }
 
-/** The figures of a season or of all seasons. A figure we do not have is left out. */
+/**
+ * The figures of a season or of all seasons. A figure we do not have completely is left out:
+ * the goals without the maker of every goal of ours, the others without every report. Assists
+ * are never here, for we can't know that we have them all.
+ */
 export type SheetFigures = {
-  assists?: number
   cleanSheets?: number
   conceded?: number
   goals?: number
@@ -74,7 +89,6 @@ type SheetMatch = {
 }
 
 const figureNames = [
-  ['assists', 'assists'],
   ['cleanSheets', 'cleanSheets'],
   ['conceded', 'conceded'],
   ['goals', 'goals'],
@@ -99,6 +113,19 @@ export function factSheetOf(page: PlayerPage, facts: PlayerSeasonFacts, against:
       }),
     )
   const country = page.country === undefined ? undefined : countryName(page.country)
+  const countsOf = (season: string) => facts.matchCounts.find((row) => row.season === season)
+  // A season of which we know no match has not every report or scorer either.
+  const allReports = seasons.length > 0 && seasons.every(({ season }) => everyReport(countsOf(season)))
+  const allScorers = seasons.length > 0 && seasons.every(({ season }) => everyScorer(countsOf(season)))
+  /** The figure of a season, when it is complete. */
+  const complete = (season: PlayerSeason, key: (typeof figureNames)[number][1]) => {
+    if (key === 'goals') {
+      // With the maker of every goal known, no goal of his means that he did not score.
+      return everyScorer(countsOf(season.season)) ? season.goalMoments.length : undefined
+    }
+
+    return everyReport(countsOf(season.season)) ? season[key] : undefined
+  }
 
   return {
     against: [...(againstNewestFirst(against) ?? [])].reverse().map((match) => ({
@@ -107,27 +134,26 @@ export function factSheetOf(page: PlayerPage, facts: PlayerSeasonFacts, against:
       goals: match.goals.map((goal) => minuteText(goal.minute, goal.stoppageMinutes)),
       ...(match.minutes === undefined ? {} : { minutes: match.minutes }),
     })),
-    // A season of which we know no match has not every report either.
-    allReports:
-      seasons.length > 0 &&
-      seasons.every((season) => season.matchesInSeason > 0 && season.reportedMatches >= season.matchesInSeason),
+    allReports,
+    allScorers,
     // For someone born more than a hundred years ago the page shows the year only.
     ...(page.birthPlace === undefined || page.bornLongAgo ? {} : { birthPlace: page.birthPlace }),
     ...(page.birthYear === undefined ? {} : { birthYear: Number(page.birthYear) }),
     ...(country === undefined ? {} : { country }),
     ...(page.country === undefined ? {} : { countryCode: page.country.toUpperCase() }),
     ...(page.deathYear === undefined ? {} : { deathYear: Number(page.deathYear) }),
+    ...(page.fixedFacts === undefined ? {} : { fixedFacts: page.fixedFacts }),
     ...(page.line === undefined ? {} : { line: page.line }),
     matches: ourMatches(facts),
     name: page.name,
     seasons: seasons.map((season) => ({
-      ...figures((key) => season[key]),
+      ...figures((key) => complete(season, key)),
       missingReports: Math.max(season.matchesInSeason - season.reportedMatches, 0),
       season: season.season,
       ...(season.shirtNumber === undefined ? {} : { shirtNumber: season.shirtNumber }),
       source: season.source,
     })),
-    totals: { ...figures((key) => totalOf(seasons, key)), seasons: seasons.length },
+    totals: { ...figures((key) => totalOf(seasons.map((season) => complete(season, key)))), seasons: seasons.length },
   }
 }
 
@@ -192,11 +218,11 @@ function sheetMatch(
   }
 }
 
-/** The sum of a figure over the seasons that have it, as the key figures of his page count. */
-function totalOf(seasons: readonly PlayerSeason[], key: (typeof figureNames)[number][1]) {
-  const values = seasons.map((season) => season[key]).filter((value) => value !== undefined)
-
-  return values.length === 0 ? undefined : values.reduce((total, value) => total + value, 0)
+/** The sum of a figure over all the seasons, or undefined when one of them has none. */
+function totalOf(values: readonly (number | undefined)[]) {
+  return values.length === 0 || values.includes(undefined)
+    ? undefined
+    : values.reduce<number>((total, value) => total + (value ?? 0), 0)
 }
 
 /** The keys of every object in the same order, so the order in the code changes no hash. */

@@ -12,6 +12,8 @@ import { cache } from 'react'
 import { getDatabase } from './database'
 import { reasonOf } from './errors'
 import { playerCache } from './player-cache'
+import { entryOfPerson } from './player-entries'
+import { type PlayerFixedFacts, playerFixedFacts } from './player-fixed-facts'
 import { introductionOfPerson, type PlayerIntroduction } from './player-introductions'
 import { type NameParts, personNameParts, splitPersonName } from './player-name'
 
@@ -44,6 +46,10 @@ export type PlayerPage = {
   deathYear: string | undefined
   /** Whether the editors set his name, line, country or year of death themselves. */
   edited: boolean
+  /** The fixed football facts about him (#2444), of his slug of now or of an older one. */
+  fixedFacts?: PlayerFixedFacts
+  /** Whether he is in the squad of the current season (#2444). */
+  inSquadNow?: boolean
   /** His introduction (#2434), of his slug of now or of an older one. */
   introduction?: PlayerIntroduction
   /** The line, as `playerPositions` names it. */
@@ -95,7 +101,7 @@ export async function findPlayerPage(
 
   const { person } = found
   const rows = await db
-    .select({ season: players.season, sourceName: players.sourceName })
+    .select({ inSquad: players.inSquad, season: players.season, sourceName: players.sourceName })
     .from(players)
     .where(and(eq(players.personId, person.id), tookPart()))
     .orderBy(desc(players.season), asc(players.id))
@@ -109,8 +115,16 @@ export async function findPlayerPage(
 
   const page = playerPageOf(person, rows, place?.label)
   const introduction = await introductionOfPerson(db, person.id, page.slug)
+  const fixedFacts = await entryOfPerson(db, person.id, page.slug, playerFixedFacts)
 
-  return { kind: 'found', page: introduction === undefined ? page : { ...page, introduction } }
+  return {
+    kind: 'found',
+    page: {
+      ...page,
+      ...(fixedFacts === undefined ? {} : { fixedFacts }),
+      ...(introduction === undefined ? {} : { introduction }),
+    },
+  }
 }
 
 /** Only a player who exists is kept: a visitor can make up any address. */
@@ -178,7 +192,7 @@ export function periodsOf(seasons: readonly string[]): { first: string; last: st
  */
 export function playerPageOf(
   person: Person,
-  rows: readonly { season: string; sourceName: string }[],
+  rows: readonly { inSquad?: boolean; season: string; sourceName: string }[],
   birthPlace: string | undefined,
   today = new Date(),
 ): PlayerPage {
@@ -191,6 +205,7 @@ export function playerPageOf(
 
   return {
     ...lifeOf(person, { birthPlace, inCurrentSeason: rows.some((row) => row.season === seasonOf(today)), today }),
+    ...(rows.some((row) => row.season === seasonOf(today) && row.inSquad === true) ? { inSquadNow: true } : {}),
     country: person.country ?? undefined,
     edited:
       person.nameSource === 'redactie' ||

@@ -1,9 +1,12 @@
 // The check of an introduction against the fact sheet of the player (#2434): every number,
-// date, score and name in a text has to stand on the sheet or follow from it. It reports what
-// it cannot find, and a person decides. A report that is wrong is solved by another wording,
-// or by a word added to the lists below when it is no name.
+// date, score and name in a text has to stand on the sheet or follow from it, and a count only
+// when it is complete (#2444). It reports what it cannot find, and a person decides. A report
+// that is wrong is solved by another wording, or by a word added to the lists below when it is
+// no name.
+import type { PlayerFixedFacts } from './player-fixed-facts'
 import type { PlayerIntroduction } from './player-introductions'
 
+import { demonyms } from './demonyms'
 import { club, type FactSheet, type SheetFigures } from './player-fact-sheet'
 
 const months = [
@@ -34,55 +37,6 @@ const sentenceWords = new Set(
 
 /** Words with a capital that every text may use. */
 const knownWords = ['Heerenveen', 'Eredivisie', 'KNVB', 'AI']
-
-/** The adjective and the noun of a country, such as "Deense" and "Deen". */
-const demonyms: Readonly<Record<string, readonly string[]>> = {
-  AR: ['Argentijnse', 'Argentijn'],
-  AT: ['Oostenrijkse', 'Oostenrijker'],
-  AU: ['Australische', 'Australiër'],
-  BA: ['Bosnische', 'Bosniër'],
-  BE: ['Belgische', 'Belg'],
-  BR: ['Braziliaanse', 'Braziliaan'],
-  CA: ['Canadese', 'Canadees'],
-  CH: ['Zwitserse', 'Zwitser'],
-  CL: ['Chileense', 'Chileen'],
-  CZ: ['Tsjechische', 'Tsjech'],
-  DE: ['Duitse', 'Duitser'],
-  DK: ['Deense', 'Deen'],
-  EG: ['Egyptische', 'Egyptenaar'],
-  ES: ['Spaanse', 'Spanjaard'],
-  FI: ['Finse', 'Fin'],
-  FR: ['Franse', 'Fransman'],
-  GB: ['Britse', 'Engelse', 'Engelsman', 'Schotse', 'Schot'],
-  GH: ['Ghanese', 'Ghanees'],
-  GR: ['Griekse', 'Griek'],
-  HR: ['Kroatische', 'Kroaat'],
-  HU: ['Hongaarse', 'Hongaar'],
-  IE: ['Ierse', 'Ier'],
-  IR: ['Iraanse', 'Iraniër'],
-  IS: ['IJslandse', 'IJslander'],
-  IT: ['Italiaanse', 'Italiaan'],
-  JP: ['Japanse', 'Japanner'],
-  LV: ['Letse', 'Let'],
-  MA: ['Marokkaanse', 'Marokkaan'],
-  MK: ['Macedonische', 'Macedoniër'],
-  NG: ['Nigeriaanse', 'Nigeriaan'],
-  NL: ['Nederlandse', 'Nederlander', 'Fries', 'Friese'],
-  NO: ['Noorse', 'Noor'],
-  NZ: ['Nieuw-Zeelandse'],
-  PL: ['Poolse', 'Pool'],
-  PT: ['Portugese', 'Portugees'],
-  RO: ['Roemeense', 'Roemeen'],
-  RS: ['Servische', 'Serviër'],
-  SE: ['Zweedse', 'Zweed'],
-  SI: ['Sloveense', 'Sloveen'],
-  SK: ['Slowaakse', 'Slowaak'],
-  SR: ['Surinaamse', 'Surinamer'],
-  TR: ['Turkse', 'Turk'],
-  US: ['Amerikaanse', 'Amerikaan'],
-  UY: ['Uruguayaanse', 'Uruguayaan'],
-  ZA: ['Zuid-Afrikaanse'],
-}
 
 const units = [
   'nul',
@@ -166,16 +120,12 @@ function countsPer<Item>(items: readonly Item[], key: (item: Item) => string, va
   return [...counts.values()]
 }
 
-const sum = <Item>(items: readonly Item[], value: (item: Item) => number) =>
-  items.reduce((total, item) => total + value(item), 0)
-
 /** The club we played against in one of our matches. */
 const opponentOf = (match: FactSheet['matches'][number]) => (match.home === club ? match.away : match.home)
 
 /** Every number that is on the sheet or counts something on it, dates and scores apart. */
 function numbersOf(sheet: FactSheet) {
   const figures = (row: SheetFigures) => [
-    row.assists,
     row.cleanSheets,
     row.conceded,
     row.goals,
@@ -190,6 +140,28 @@ function numbersOf(sheet: FactSheet) {
   const substitutes = matches.filter((match) => match.start === 'invaller')
   const minutes = [...matches, ...against].flatMap((match) => match.goals.flatMap((goal) => goal.split('+')))
 
+  // A count over the lists is a total too: it is only complete with every report, or for his
+  // goals with every maker of ours. A count of matches or goals against us never is.
+  const matchCounts = sheet.allReports
+    ? [
+        matches.length,
+        starts.length,
+        substitutes.length,
+        ...countsPer(matches, (match) => match.competition),
+        ...countsPer(matches, opponentOf),
+      ]
+    : []
+  const goalCounts = sheet.allScorers
+    ? [
+        ...countsPer(
+          matches,
+          (match) => match.competition,
+          (match) => match.goals.length,
+        ),
+        ...countsPer(matches, opponentOf, (match) => match.goals.length),
+      ]
+    : []
+
   return new Set<number | undefined>([
     ...figures(sheet.totals),
     sheet.totals.seasons,
@@ -198,30 +170,30 @@ function numbersOf(sheet: FactSheet) {
     sheet.birthYear,
     sheet.deathYear,
     ...matchesOf(sheet).map((match) => Number(match.date.slice(0, 4))),
-    against.length,
-    matches.length,
-    starts.length,
-    substitutes.length,
-    sum(against, (match) => match.goals.length),
+    ...matchCounts,
+    ...goalCounts,
     ...against.map((match) => match.minutes),
     ...[...matches, ...against].map((match) => match.goals.length),
     ...matches.map((match) => match.assists),
-    ...countsPer(matches, (match) => match.competition),
-    ...countsPer(
-      matches,
-      (match) => match.competition,
-      (match) => match.goals.length,
-    ),
-    ...countsPer(matches, opponentOf),
-    ...countsPer(matches, opponentOf, (match) => match.goals.length),
-    ...countsPer(against, (match) => match.club),
-    ...countsPer(
-      against,
-      (match) => match.club,
-      (match) => match.goals.length,
-    ),
     ...minutes.map(Number),
+    ...numbersOfFacts(sheet.fixedFacts),
   ])
+}
+
+/** The years, the counts and the numbers in the notes of the fixed facts. */
+function numbersOfFacts(facts: PlayerFixedFacts | undefined) {
+  const notes = facts?.matches?.map(({ note }) => note) ?? []
+
+  return [
+    ...(facts?.clubs ?? []).map(({ year }) => year),
+    ...(facts?.internationals ?? []).flatMap(({ caps, year }) => [caps, year]),
+    ...(facts?.prizes ?? []).map(({ year }) => year),
+    ...notes.flatMap((note) =>
+      [...note.matchAll(/\d+|\p{L}+/gu)].map(([word]) =>
+        /^\d/u.test(word) ? Number(word) : writtenNumbers.get(word.toLowerCase()),
+      ),
+    ),
+  ]
 }
 
 /** The whole years between two matches, rounded down and up: "bijna negen jaar later". */
@@ -246,18 +218,28 @@ const plain = (word: string) => word.replaceAll(/[.'’]/gu, '')
 
 const partsOf = (name: string) => name.split(/[\s\-/()]+/u).map(plain)
 
-/** Everything the check finds in the text and in the sentence for search engines. */
-export function checkIntroduction(
-  sheet: FactSheet,
-  { summary, text }: Pick<PlayerIntroduction, 'summary' | 'text'>,
-): string[] {
+/** Everything the check finds in the text, and in the fixed facts of the sheet. */
+export function checkIntroduction(sheet: FactSheet, { text }: Pick<PlayerIntroduction, 'text'>): string[] {
+  const days = new Set(matchesOf(sheet).map(({ date }) => date))
+
   return [
     ...findingsOf(sheet, text).map((finding) => `text: ${finding}`),
-    ...findingsOf(sheet, summary).map((finding) => `summary: ${finding}`),
-    ...(summary.includes('sc Heerenveen') ? [] : ['summary: does not name "sc Heerenveen"']),
-    ...(/(?<!\p{L})(?:we|wij|ons|onze)(?!\p{L})/iu.test(summary) ? ['summary: says "we" or "ons"'] : []),
+    ...(sheet.fixedFacts?.matches ?? [])
+      .filter(({ date }) => !days.has(date))
+      .map(({ date }) => `facts: the match of ${date} is not on the sheet`),
   ]
 }
+
+/** Words that say what we don't know, which no text may use. */
+const doubtWords =
+  /(?<!\p{L})(?:zeker|die\s+(?:we|wij)\s+kennen|bekende|kennen\s+(?:we|wij)|weten\s+(?:we|wij)|in\s+onze\s+gegevens)(?!\p{L})/giu
+
+/** Words that need every report of his seasons, unless a fixed fact says them. */
+const completeWords = /(?<!\p{L})(?:meestal|vaak|altijd|laatste|eerst|eerste|enige|nooit)(?!\p{L})/giu
+
+/** Set phrases that say nothing about the player. */
+const setPhrases =
+  /(?<!\p{L})(?:eerste\s+(?:divisie|helft|klasse|ronde|speeldag|speelronde|minuut)|laatste\s+(?:speeldag|speelronde|minuut|minuten))(?!\p{L})/giu
 
 /** What a text says that the sheet doesn't have, in words of the report. */
 function findingsOf(sheet: FactSheet, text: string): string[] {
@@ -355,15 +337,31 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
     findings.push(`"${word}" is no name on the sheet${starts ? ' (or a word the check does not know yet)' : ''}`)
   }
 
-  if (!sheet.allReports) {
-    const without = text.replaceAll(/eerste (?:divisie|helft)/giu, '')
+  for (const [word] of text.matchAll(doubtWords)) {
+    findings.push(`"${word}" can't be said: say what we know, or leave it out`)
+  }
 
-    for (const [word] of without.matchAll(/(?<!\p{L})(?:eerst|eerste|enige|nooit)(?!\p{L})/giu)) {
-      findings.push(`"${word}" can't be said: we don't have every report of his seasons`)
+  if (!sheet.allReports) {
+    const facts = JSON.stringify(sheet.fixedFacts ?? {}).toLowerCase()
+
+    for (const [word] of text.replaceAll(setPhrases, '').matchAll(completeWords)) {
+      if (!new RegExp(String.raw`(?<!\p{L})${word}(?!\p{L})`, 'iu').test(facts)) {
+        findings.push(`"${word}" can't be said: we don't have every report of his seasons`)
+      }
     }
   }
 
   return findings
+}
+
+/** The names in the fixed facts, and the words of their notes. */
+function namesOfFacts(facts: PlayerFixedFacts | undefined) {
+  return [
+    ...(facts?.clubs ?? []).map(({ club: name }) => name),
+    ...(facts?.internationals ?? []).map(({ team }) => team),
+    ...(facts?.matches ?? []).map(({ note }) => note.replaceAll(/[.,;:!?]/gu, ' ')),
+    ...(facts?.prizes ?? []).flatMap(({ club: name, prize }) => [name ?? '', prize]),
+  ]
 }
 
 /** Whether a day falls in a season, which runs from July to June. */
@@ -382,6 +380,7 @@ function vocabularyOf(sheet: FactSheet) {
       sheet.birthPlace ?? '',
       sheet.country ?? '',
       ...(demonyms[sheet.countryCode ?? ''] ?? []),
+      ...namesOfFacts(sheet.fixedFacts),
       ...matchesOf(sheet).flatMap((match) => [match.home, match.away, match.competition, match.round]),
     ]
       .flatMap(partsOf)
