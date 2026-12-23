@@ -628,7 +628,7 @@ describe('the card Aan de beurt', () => {
     expect(headings(withoutCard(html))).toContain('h2 Te doen (1)')
   })
 
-  it('takes two thirds beside the cards that add a match and lead to the quality', async () => {
+  it('takes the wide column beside the cards that add a match and lead to the quality', async () => {
     await addMatch(coming('12-12T17:45:00'))
 
     const html = await list()
@@ -640,6 +640,15 @@ describe('the card Aan de beurt', () => {
     expect(html.indexOf('aan-de-beurt-kop')).toBeLessThan(html.indexOf('nieuwe-wedstrijd-kop'))
     expect(html.indexOf('nieuwe-wedstrijd-kop')).toBeLessThan(html.indexOf('kwaliteit-kop'))
     expect(html.indexOf('kwaliteit-kop')).toBeLessThan(html.indexOf('wedstrijden-kop'))
+  })
+
+  it('gives the notice of an action a row of its own, above the cards', async () => {
+    await addMatch(coming('12-12T17:45:00'))
+
+    const html = await list({ gedaan: 'wedstrijd-weg' })
+
+    expect(html).toContain('&quot;head head&quot; &quot;notice notice&quot; &quot;next more&quot;')
+    expect(html.indexOf('De wedstrijd is verwijderd')).toBeLessThan(html.indexOf('aan-de-beurt-kop'))
   })
 
   it('leaves the two cards side by side where there is no Aan de beurt', async () => {

@@ -4360,7 +4360,6 @@
   **Later:** sinds 10 november 2026 voegt de redactie twee personen samen in het beheer (#977); zie _De redactie voegt twee personen samen in het beheer_.
   Een speler met doelpunten hoort bij het seizoen: zijn vertrek uit de selectie leest de import.
 - **Gevolg:** wat de import doet met een speler die de redactie toevoegde of aanpaste, regelt #1022; tot dan kan een run een aangepast veld van een speler uit Wikipedia overschrijven.
-- **Later:** sinds 23 december 2026 is het rugnummer in de kolom een kaal getal, en staat er alleen onder de naam "nr." voor; zie _De lijsten van Wedstrijden en Spelers houden de volle breedte, met hun links in kaarten_.
   De link vanuit een doelpunt en vanuit de werklijst naar dit formulier komt met #1021.
 - **Later:** die link is er: zie _De weg naar een nieuwe speler begint bij de plek waar hij ontbreekt_ (9 november 2026) en _De link naar een nieuwe speler opent een nieuw tabblad_ (10 november 2026).
 - **Alternatieven:** een `datalist` bij een tekstveld (schermlezers lezen de suggesties niet overal voor).
@@ -4371,6 +4370,7 @@
 - **Later:** zie _De naam van een speler hoort bij de persoon, de tekst op een regel is de naam van de bron_ in `hosting-en-data.md` (26 november 2026): een andere naam gaat alleen naar de persoon, en een speler zonder persoon die een andere naam krijgt, krijgt een persoon.
   Het formulier weigert bij het aanpassen geen naam meer.
 - **Later:** zie _Uit de selectie halen staat in een kaart naast het formulier van een speler_ (23 december 2026): de knop staat open in de kaart "Selectie", zonder uitklapblok.
+- **Later:** sinds 23 december 2026 is het rugnummer in de kolom een kaal getal, en staat er alleen onder de naam "nr." voor; zie _De lijsten van Wedstrijden en Spelers houden de volle breedte, met hun links in kaarten_.
 
 ## De weg naar een nieuwe speler begint bij de plek waar hij ontbreekt
 
@@ -12685,6 +12685,7 @@
 - **Waarom:** de regels voor de tekst, de grens per dag, het beoordelen en het opheffen van een account gelden zo vanzelf voor beide.
   Een persoon blijft dezelfde over seizoenen heen en na een nieuwe naam.
 - **Alternatieven:** een eigen tabel voor spelers (alles twee keer: opslaan, beoordelen, gegevens en opheffen); het verhaal aan de naam in het adres hangen (raakt los bij een nieuwe naam); bij samenvoegen allebei houden (kan niet met één verhaal per speler).
+- **Later:** zie _Een fan kan een verhaal over een speler zonder pagina lezen en verwijderen, niet wijzigen_ en _Bezoekers zien een verhaal over een speler zonder pagina nergens_ (23 december 2026, #2420).
 
 ## Van de tribune heeft een eigen pagina, `/fans/tribune`, en een plek in de balk van Fans
 
@@ -12708,6 +12709,7 @@
 - **Alternatieven:** "Je verhalen" op Mijn account laten staan (dan zoekt een fan zijn verhalen op een andere plek dan waar hij ze schrijft); de pagina uit de sitemap laten (de pagina is voor iedereen gelijk en heeft een eigen beschrijving).
 - **Keuze bij het bouwen:** "Over een speler" gaat naar de lijst met spelers, want een verhaal over een speler begint op de pagina van die speler.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** zie _Een fan kan een verhaal over een speler zonder pagina lezen en verwijderen, niet wijzigen_ en _Bezoekers zien een verhaal over een speler zonder pagina nergens_ (23 december 2026, #2420).
 
 ## De site neemt de naam van een scheidsrechter uit zijn eigen gegeven
 
@@ -13401,11 +13403,28 @@
 - **Waarom:** zonder JavaScript weet de pagina niet welk keuzerondje de redacteur kiest.
 - **Alternatieven:** een tweede stap na het opslaan; één vakje zonder de naam van het profiel.
 
+## Een fan kan een verhaal over een speler zonder pagina lezen en verwijderen, niet wijzigen
+
+- **Datum:** 23 december 2026
+- **Besluit:** bestaat `/spelers/<naam>` niet, dan is de naam bij een verhaal overal gewone tekst en houdt het formulier zijn adres (#2420).
+  De fan kan het verhaal openen en verwijderen.
+  Bij "Alles wat we van je bewaren", dat je vanaf Mijn account opent, staat een aparte link "Bekijken", en een goedgekeurd verhaal heeft niet de Tag "Staat op de site", ook niet in het beheer.
+- **Waarom:** een nieuwe tekst gaat opnieuw naar de redactie, terwijl niemand het verhaal kan lezen.
+- **Alternatieven:** wijzigen toestaan.
+
+## Bezoekers zien een verhaal over een speler zonder pagina nergens
+
+- **Datum:** 23 december 2026
+- **Besluit:** het staat niet onder "Nieuwste verhalen" en telt niet in "In cijfers" (#2420).
+  Komt de speler terug in de selectie, dan staat het er weer.
+- **Waarom:** voor bezoekers is hij dan geen speler van ons (#2412), en zijn eigen pagina met verhalen bestaat niet.
+- **Alternatieven:** het verhaal tonen met zijn naam zonder link.
+
 ## De lijsten van Wedstrijden en Spelers houden de volle breedte, met hun links in kaarten
 
 - **Datum:** 23 december 2026
 - **Besluit:** Wedstrijden en Spelers zijn werklijsten en houden de volle breedte (#2424, onderdeel van #2421).
-  Boven de lijst van de wedstrijden staan blauwe kaarten voor wat je nu kunt doen: "Aan de beurt" over twee derde, met "Nieuwe wedstrijd" en "Kwaliteit" onder elkaar ernaast.
+  Boven de lijst van de wedstrijden staan blauwe kaarten voor wat je nu kunt doen: "Aan de beurt" in de brede kolom (ongeveer 70%), met "Nieuwe wedstrijd" en "Kwaliteit" onder elkaar ernaast.
   Onder de lijst van de spelers staan de witte kaarten "Andere lijsten" en "Selectie compleet" naast elkaar.
   "Speler toevoegen" blijft onder de inleiding.
   Een telefoon, het toetsenbord en de schermlezer volgen de volgorde van de code.

@@ -5,6 +5,7 @@ import { createServer, type Server } from 'node:http'
 import net from 'node:net'
 import path from 'node:path'
 
+import { goatCounterRefuses } from '../src/goatcounter-refusal'
 import { checkPage, watchRequests } from './check-page'
 
 // The counting of page views (#2371), on a copy of the site of its own that has the settings of
@@ -15,7 +16,7 @@ const folder = path.resolve(app, process.env['SITE_FOLDER'] ?? '.next/a11y')
 
 type View = { hits: Record<string, unknown>[] }
 
-const arrived: { authorization: string | undefined; view: View }[] = []
+const arrived: { authorization: string | undefined; refused: boolean; view: View }[] = []
 let goatCounter: Server
 let site: ChildProcess
 let origin: string
@@ -70,8 +71,10 @@ test.describe('with the settings of GoatCounter', () => {
       let body = ''
       request.on('data', (chunk) => (body += chunk))
       request.on('end', () => {
-        arrived.push({ authorization: request.headers.authorization, view: JSON.parse(body) as View })
-        response.writeHead(202).end()
+        const view = JSON.parse(body) as View
+        const refused = goatCounterRefuses(view)
+        arrived.push({ authorization: request.headers.authorization, refused, view })
+        response.writeHead(refused ? 400 : 202).end()
       })
     }).listen(0, '127.0.0.1')
     await once(goatCounter, 'listening')
@@ -98,6 +101,7 @@ test.describe('with the settings of GoatCounter', () => {
 
     await expect.poll(() => arrived.length).toBe(1)
     expect(arrived[0]?.authorization).toBe('Bearer made-up-key')
+    expect(arrived[0]?.refused).toBe(false)
     expect(arrived[0]?.view.hits).toEqual([
       expect.objectContaining({
         ip: '8.8.4.4',

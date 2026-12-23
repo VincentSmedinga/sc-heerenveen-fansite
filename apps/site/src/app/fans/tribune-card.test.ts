@@ -15,13 +15,13 @@ describe('what the card of Fan ’e tribune says', () => {
     [['waiting', 'waiting'], 'Je hebt nog geen verhaal op de site. 2 wachten op de redactie.'],
     [['rejected'], 'Je hebt nog geen verhaal geschreven. Dat kan bij een wedstrijd of een speler.'],
   ])('for the stories %j', (statuses, line) => {
-    expect(storyLines(statuses.map((status) => ({ status })))).toEqual([line])
+    expect(storyLines(statuses.map((status) => ({ status, subject: { kind: 'match' } }) as never))).toEqual([line])
   })
 })
 
 describe('the card of Fan ’e tribune on the page Fans', () => {
   beforeEach(() => {
-    listStories.mockReset().mockResolvedValue([{ status: 'approved' }])
+    listStories.mockReset().mockResolvedValue([{ status: 'approved', subject: { kind: 'match' } }])
   })
 
   it('has a soft button to write and a link to "Je verhalen", and no tag', async () => {

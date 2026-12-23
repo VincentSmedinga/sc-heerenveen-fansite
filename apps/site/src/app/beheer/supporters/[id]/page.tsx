@@ -25,6 +25,7 @@ import { AboutPersonLine, StorySubjectLink } from '#src/beheer/StorySubjectLink'
 import { findSupporter } from '#src/beheer/supporter-management'
 import { getDatabase } from '#src/database'
 import { storyDay, storyStates } from '#src/fans/stories-form'
+import { isAboutPlayerWithoutPage } from '#src/fans/story-name'
 import { FocusOnLoad } from '#src/FocusOnLoad'
 
 import { blockAccount, renameAccount, unblockAccount } from '../actions'
@@ -126,9 +127,12 @@ export default async function SupporterPage({ params, searchParams }: Props) {
             <List lines loose role="list">
               {stories.map((story) => (
                 <List.Item key={story.id} style={{ display: 'grid', gap: 'var(--hf-space-s)' }}>
-                  <Text>
-                    <Tag tone={storyStates[story.status].tone}>{storyStates[story.status].label}</Tag>
-                  </Text>
+                  {/* An approved story about a player without a page is not on the site. */}
+                  {story.status === 'approved' && isAboutPlayerWithoutPage(story.subject) ? null : (
+                    <Text>
+                      <Tag tone={storyStates[story.status].tone}>{storyStates[story.status].label}</Tag>
+                    </Text>
+                  )}
                   <Text appearance="meta">
                     <StorySubjectLink subject={story.subject} />
                     {` · ${storyDay(story.submittedAt)}`}

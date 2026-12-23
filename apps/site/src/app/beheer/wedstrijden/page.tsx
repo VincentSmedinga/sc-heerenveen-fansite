@@ -162,9 +162,9 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
 
 /**
  * The areas of the page (issue 2424): the cards say what to do next, so they stand above the
- * list, which keeps the whole width. With Aan de beurt it takes two thirds, and the two other
- * cards stand beside it; without it they stand side by side. A row without a cell is left out,
- * or the grid would keep its space.
+ * list, which keeps the whole width. With Aan de beurt it takes the wide column, and the two
+ * other cards stand beside it; without it they stand side by side. A row without a cell is left
+ * out, or the grid would keep its space.
  */
 function areasOf({ notice, upNext }: { notice: boolean; upNext: boolean }): NonNullable<PageMainProps['areas']> {
   const noticeRow = notice ? ['notice'] : []

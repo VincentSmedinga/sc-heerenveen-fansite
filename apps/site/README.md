@@ -1712,8 +1712,8 @@ De kolom Uitslag heeft een label met de toon `attention` per punt: "Uitslag ontb
 In de kolom Verslag zijn "Geen" en "Niet af" in het lopende seizoen een label met de toon `todo`, en "Klopt niet" een label met de toon `attention`.
 Een oud adres met `?tonen=` toont de lijst: de parameter doet niets meer.
 Boven de lijst staan kaarten, na de melding van een actie (#2424): in het lopende seizoen **Aan de beurt** (`UpNextCard.tsx`), en altijd "Nieuwe wedstrijd" (de link "Wedstrijd toevoegen") en "Kwaliteit" (de link "Kwaliteit van wedstrijden").
-Vanaf 52rem neemt Aan de beurt twee derde en staan de andere twee onder elkaar ernaast; zonder Aan de beurt staan die twee naast elkaar (`areasOf` in `page.tsx`).
-Ze toont één wedstrijd met één stap: een `Link` met een pijl, op een eigen regel, met de wedstrijd in zijn naam voor een schermlezer.
+Vanaf 52rem staat Aan de beurt in de brede kolom (ongeveer 70%) en staan de andere twee onder elkaar ernaast; zonder Aan de beurt staan die twee naast elkaar (`areasOf` in `page.tsx`).
+Aan de beurt toont één wedstrijd met één stap: een `Link` met een pijl, op een eigen regel, met de wedstrijd in zijn naam voor een schermlezer.
 `upNextOf` in `src/beheer/up-next.ts` kiest ze, en de startpagina gebruikt dezelfde functie.
 De volgorde: een wedstrijd die bezig is ("Bijhouden", met de stand uit de doelpunten van het verslag), de wedstrijd van vandaag voor de aftrap ("Opstelling klaarzetten"), en dan de laatste wedstrijd die voorbij is, als hij iets mist.
 De link hoort dan bij het eerste wat hij mist: "Uitslag invullen" (deel `uitslag`), "Verslag maken", "Verslag afmaken", "Verslag nakijken" of "Ruststand invullen" (het verslag), of "Toeschouwers invullen" (deel `gegevens`).
@@ -1944,10 +1944,10 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
 
 - De lijst toont de spelers van een seizoen met rugnummer, positie, bron en of ze in de selectie staan.
   Het rugnummer is een kaal getal, of een "–" die een schermlezer als "geen rugnummer" leest; waar de kolom onder de naam vouwt, staat er "nr. 2" of "geen nr." (`folded` van een cel van `DataTable`, #2424).
-- Onder de lijst staan de kaarten "Andere lijsten", met "Kwaliteit van personen", en, als die er is, "Selectie compleet" (#2424).
   Hebben twee of meer spelers die nog in de selectie staan hetzelfde nummer, dan zegt een `Notice` boven de tabel welk nummer en van wie (`doubleShirtNumbers`, #1076).
   Een vertrokken speler en een vorig nummer tellen niet mee, en opslaan wordt niet geweigerd.
   Ze opent op het lopende seizoen; de seizoenkiezer heeft elk seizoen met een wedstrijd (`listPlayerSeasons` in `src/beheer/players.ts`).
+- Onder de lijst staan de kaarten "Andere lijsten", met "Kwaliteit van personen", en, als die er is, "Selectie compleet" (#2424).
 - Bij een afgelopen seizoen met minstens één speler staat onder de lijst de kaart "Selectie compleet" (`SquadMarkCard.tsx`, de acties in `src/beheer/squad-mark.ts`, #1675).
   Eigenaar en redacteur markeren de selectie daar als compleet, of trekken de markering in; elke knop noemt het seizoen.
   De kaart toont wie de markering zette en wanneer, en noemt de doelpuntenmakers die ontbreken en de markering daarom laten wegvallen.
@@ -2394,6 +2394,8 @@ Op `/fans/fan-e-tribune/spelers/<naam>` doet een fan hetzelfde bij een speler va
 Een fan heeft hoogstens één verhaal per wedstrijd en één per speler.
 Beide formulieren delen `StoryPageView.tsx` en `story-send.ts`.
 Waar een verhaal bij hoort, leest `story-subject.ts`.
+Bestaat `/spelers/<naam>` niet, omdat de speler niet meedeed of er geen speler uit een selectie meer aan de persoon hangt, dan heeft het onderwerp geen `publicPath` en houdt het formulier zijn adres (#2420).
+Zijn naam is dan overal gewone tekst, de fan kan het verhaal alleen lezen en verwijderen, en `stories.ts` laat het weg uit de nieuwste verhalen en uit "In cijfers".
 Het verhaal staat pas op de site als de redactie het op `/beheer/tribune` goedkeurt.
 Bij een verhaal over een speler zegt het beheer dat het over een persoon gaat (`src/beheer/StorySubjectLink.tsx`).
 Voegt de redactie twee personen samen, dan gaan de verhalen mee (zie het [databasepakket](../../packages/db/README.md)).
@@ -2404,7 +2406,7 @@ De verhalen staan in de tabel `supporter_stories`, op de pagina Fan ’e tribune
 
 `/fans/fan-e-tribune` (`app/fans/fan-e-tribune/page.tsx`, #2275) is de start van de verhalen en het vijfde onderdeel in de balk van Fans, met een eigen kleur: blauwgroen (`game="tribune"` op `Card`).
 Een bezoeker leest wat Fan ’e tribune is, kan inloggen (`PageLogIn`) en leest de drie nieuwste verhalen van iedereen, met links "In cijfers" en de spelregels.
-Een fan die is ingelogd, krijgt een kaart om te schrijven, "Je verhalen" met een kaart per verhaal (met de Tag en de link "Wijzigen" naar het formulier) en de nieuwste verhalen.
+Een fan die is ingelogd, krijgt een kaart om te schrijven, "Je verhalen" met een kaart per verhaal (met de Tag en de link "Wijzigen" naar het formulier, of "Bekijken" bij een speler zonder pagina) en de nieuwste verhalen.
 De kaart om te schrijven heeft twee links in een balk: "Over de laatste wedstrijd" gaat naar het formulier van de nieuwste gespeelde wedstrijd met een pagina (`latestStoryMatchPath`), "Over een speler" naar de lijst met spelers.
 Een geblokkeerd account ziet "Je verhalen" om ze te lezen en te verwijderen, en geen kaart om te schrijven.
 De pagina is voor een bezoeker gelijk voor iedereen: hij staat in de sitemap en `robots.txt` staat hem toe, en voor een fan zegt hij `noindex`.

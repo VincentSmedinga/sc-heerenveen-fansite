@@ -1,7 +1,8 @@
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
 import { tribunePath } from '#src/fans-paths'
-import { listStories } from '#src/fans/stories'
+import { listStories, type OwnStory } from '#src/fans/stories'
+import { isAboutPlayerWithoutPage } from '#src/fans/story-name'
 
 import type { TribuneCardData } from './game-card-data'
 
@@ -40,12 +41,14 @@ export async function readTribuneCard(
 }
 
 /** "Je hebt 2 verhalen op de site. 1 wacht op de redactie." */
-export function storyLines(stories: readonly { status: string }[]) {
-  const onSite = stories.filter((story) => story.status === 'approved').length
+export function storyLines(stories: readonly Pick<OwnStory, 'status' | 'subject'>[]) {
+  const approved = stories.filter((story) => story.status === 'approved')
+  // A story about a player without a page is not on the site (issue 2420).
+  const onSite = approved.filter((story) => !isAboutPlayerWithoutPage(story.subject)).length
   const waiting = stories.filter((story) => story.status === 'waiting').length
   const noun = (count: number) => (count === 1 ? 'verhaal' : 'verhalen')
 
-  if (onSite === 0 && waiting === 0) {
+  if (approved.length === 0 && waiting === 0) {
     return ['Je hebt nog geen verhaal geschreven. Dat kan bij een wedstrijd of een speler.']
   }
 
