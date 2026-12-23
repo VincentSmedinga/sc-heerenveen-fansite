@@ -5,6 +5,7 @@ import preview from '#.storybook/preview'
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { Card } from '../card/Card'
+import { Heading } from '../heading/Heading'
 import { MatchSubstitutes } from '../match-substitutes/MatchSubstitutes'
 import { Text } from '../text/Text'
 import { MatchPitch, type MatchPitchTeam } from './MatchPitch'
@@ -13,6 +14,11 @@ import { type PitchPlayerData } from './PitchPlayer'
 const meta = preview.meta({
   argTypes: {
     extraTime: { description: 'Of de wedstrijd in verlenging ging. De ringen lopen dan tot 120 minuten.' },
+    heading: {
+      control: false,
+      description:
+        'De kop van de kaart. Hij staat links op de regel van de clubs en hun formaties, die dan rechts staan.',
+    },
     headingLevel: { description: 'Het niveau van de kop van een team dat niet op het veld staat, boven zijn lijst.' },
     note: {
       control: false,
@@ -27,11 +33,15 @@ const meta = preview.meta({
   },
   component: MatchPitch,
   decorators: [
-    (Story) => (
-      <Card>
+    // A story about the pitch in a card of a certain width draws its own card.
+    (Story, { parameters }) =>
+      parameters['ownCard'] === true ? (
         <Story />
-      </Card>
-    ),
+      ) : (
+        <Card>
+          <Story />
+        </Card>
+      ),
   ],
   parameters: {
     docs: {
@@ -40,6 +50,7 @@ const meta = preview.meta({
           'De opstelling van beide teams op een veld, getekend uit de formatie en de volgorde van de spelers; een ring om elke speler toont de minuten die hij speelde, en merken tonen doelpunten, kaarten, wissels en de aanvoerder.',
           'Het veld is zo groot als er teams op staan: beide teams, de helft van één team, of geen veld als er van geen van beide een bruikbare formatie is.',
           'Zet `placesUnknown` als de volgorde van de spelers niet zegt waar ze stonden: het team krijgt dan een lijst in plaats van een plaats op het veld.',
+          'In een `Card` loopt een liggend veld tot de randen van de kaart, en een half veld staat links met wat onder het veld hoort ernaast. Geef de kop van de kaart mee als `heading`, dan staat hij op de regel van de clubs.',
           'Onder elke speler staat zijn hele naam. Een lange naam loopt door op een volgende regel, en dan wordt het veld hoger waar dat nodig is.',
           'Een schermlezer hoort per team op het veld een lijst met één zin per speler. Alleen een team dat niet op het veld staat, heeft eronder een zin, een kop en zijn spelers als lijst, met boven elke naam een dunne lijn.',
           'Hij is gebouwd uit `PitchPlayer`, `PlayerName`, `MatchIcon`, `Heading` en `Tag`.',
@@ -711,11 +722,112 @@ export const ExtraTime = meta.story({
   name: 'Met verlenging',
 })
 
+const heading = <Heading level={2}>Opstelling</Heading>
+
+/** A card of 696 pixels, as wide as the column beside the facts of a match. */
+const wideCard = (Story: () => React.JSX.Element) => (
+  <Card style={{ inlineSize: '43.5rem', maxInlineSize: '100%' }}>
+    <Story />
+  </Card>
+)
+
+// Surnames as wide as the longest of real squads, all made up, on the places with the least
+// room: the attacking midfielders and the strikers.
+const widePlayers = (): PitchPlayerData[] =>
+  [
+    'Demostra',
+    'Sjabloonsma',
+    'Wimmelsma',
+    'Waddensma',
+    'Maquettehof',
+    'Kwelderman',
+    'Testdorpsma',
+    'Sjabloonman',
+    'Couwenproef',
+    'Monsterman',
+    'Demorooster',
+  ].map((surname, index) =>
+    player(index + 1, surname, 'Sam', {
+      captain: index === 0,
+      ...(index % 3 === 1 ? { card: { kind: 'yellow-card', minute: 27 } } : {}),
+      ...(index % 4 === 2 ? { goals: [{ minute: 12 }] } : {}),
+      ...(index % 3 === 0 ? { minutesPlayed: 62, substitutedOffAt: 62 } : {}),
+    }),
+  )
+
+/** Checks that no name under a player runs over more than one line. */
+const expectNamesOnOneLine = async (box: Element) => {
+  const broken = [...box.querySelectorAll('.hf-pitch-player-surname')]
+    .filter((name) => name.getBoundingClientRect().height > 1.5 * Number.parseFloat(getComputedStyle(name).lineHeight))
+    .map((name) => name.textContent)
+
+  await expect(broken).toEqual([])
+}
+
 export const LyingDown = meta.story({
   args: {
+    heading,
     headingLevel: 3,
     opponent: opponent('4-4-2'),
     ours: ours('4-2-3-1'),
   },
-  name: 'Het veld liggend',
+  decorators: [wideCard],
+  name: 'Het veld liggend in een kaart',
+  parameters: { ownCard: true },
+})
+
+export const LyingDownLongNames = meta.story({
+  args: {
+    heading,
+    headingLevel: 3,
+    opponent: opponent('4-2-3-1', widePlayers()),
+    ours: ours('4-2-3-1', widePlayers()),
+  },
+  decorators: [wideCard],
+  name: 'Liggend met lange namen',
+  parameters: { ownCard: true },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+    await expectPlayersApart(canvasElement)
+    await expectNamesOnOneLine(canvasElement)
+  },
+  render: (args) => (
+    <div className="hf-flow">
+      <MatchPitch {...args} />
+      <MatchPitch {...args} opponent={opponent('3-5-2', widePlayers())} ours={ours('3-5-2', widePlayers())} />
+      <MatchPitch {...args} opponent={opponent('5-3-2', widePlayers())} ours={ours('5-3-2', widePlayers())} />
+    </div>
+  ),
+})
+
+export const HalfPitchInCard = meta.story({
+  args: {
+    heading,
+    headingLevel: 3,
+    opponent: opponent(null),
+    ours: ours('4-4-2'),
+  },
+  decorators: [wideCard],
+  name: 'Het halve veld in een kaart, met de wissels ernaast',
+  parameters: { ownCard: true },
+  render: (args) => (
+    <MatchPitch {...args}>
+      <MatchSubstitutes.Group>
+        <MatchSubstitutes
+          headingLevel={3}
+          ours
+          substitutes={[
+            {
+              minute: 62,
+              minutesPlayed: 28,
+              name: { givenName: 'Gerrit', surname: 'Nepper' },
+              playerOut: { givenName: 'Thijs', surname: 'Idzenga' },
+              shirtNumber: 12,
+            },
+          ]}
+          team="sc Heerenveen"
+        />
+      </MatchSubstitutes.Group>
+    </MatchPitch>
+  ),
 })
