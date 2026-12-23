@@ -22,6 +22,16 @@
     margin: 0;
   }
 
+  /*
+   * The bench is a part of its own, and so is the sentence about a bench we do not know: the
+   * space above them is that between the parts of the card (match-pitch.css).
+   */
+  .hf-match-substitutes > .hf-match-substitutes-list + .hf-match-substitutes-none,
+  .hf-match-substitutes > .hf-match-substitutes-none + .hf-match-substitutes-none {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- more room between the parts than within one */
+    margin-block-start: calc(var(--hf-space-m) - var(--hf-space-s));
+  }
+
   .hf-match-substitutes-list {
     display: grid;
     gap: var(--hf-space-s);
@@ -53,6 +63,8 @@
   .hf-match-substitutes-bench {
     display: grid;
     gap: var(--hf-space-xs);
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- more room between the parts than within one */
+    margin-block-start: calc(var(--hf-space-m) - var(--hf-space-s));
   }
 
   .hf-match-substitutes-bench-label {
@@ -100,16 +112,9 @@
     }
   }
 
-  /*
-   * The line of the name, with his goals after it. It breaks between goals and never between
-   * an icon and its minute.
-   */
+  /* The line of the name, with his marks after it. */
   .hf-match-substitutes-title {
     display: block;
-  }
-
-  .hf-match-substitutes-goal {
-    white-space: nowrap;
   }
 
   /* The small line under the name: the icon "erin", the minute and "voor <name>". */
@@ -179,6 +184,12 @@
         }
       }
 
+      .hf-match-substitutes > .hf-match-substitutes-list + .hf-match-substitutes-none,
+      .hf-match-substitutes > .hf-match-substitutes-none + .hf-match-substitutes-none {
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- more room between the parts than within one */
+        margin-block-start: var(--hf-space-m);
+      }
+
       .hf-match-substitutes-bench {
         display: block;
 
@@ -186,6 +197,9 @@
           /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
           margin-block-start: var(--hf-space-xs);
         }
+
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- more room between the parts than within one */
+        margin-block-start: var(--hf-space-m);
       }
 
       @container hf-match-substitutes (min-width: 22rem) {

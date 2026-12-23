@@ -406,8 +406,8 @@ const added = (stoppageMinutes: null | number) => (stoppageMinutes === null ? un
 
 /**
  * What the page makes of the data, for each team: the line-up with the minutes each player
- * played, his goals and his heaviest card, the substitutes who came on, and the bench that did
- * not.
+ * played, his goals, his heaviest card for the pitch and all his cards for the lists, the
+ * substitutes who came on, and the bench that did not.
  */
 function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, ours: boolean) {
   const players = [...byId.values()].filter((player) => player.ours === ours)
@@ -447,15 +447,29 @@ function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, our
     data.goals
       .filter((goal) => goal.playerId === player.id)
       .toSorted(byClock)
-      .map((goal) => ({ minute: goal.minute, ownGoal: goal.ownGoal, stoppageMinutes: added(goal.stoppageMinutes) }))
+      .map((goal) => ({
+        minute: goal.minute,
+        ownGoal: goal.ownGoal,
+        ...(goal.penalty ? { penalty: true } : {}),
+        stoppageMinutes: added(goal.stoppageMinutes),
+      }))
+  const shownCard = (card: MatchPageCard) => ({
+    kind: cardKinds[card.kind],
+    minute: card.minute,
+    stoppageMinutes: added(card.stoppageMinutes),
+  })
+  /** All his cards in the order of the clock, for the lists. */
+  const cardsOf = (player: MatchPagePlayer) =>
+    data.cards
+      .filter((card) => card.playerId === player.id)
+      .toSorted(byClock)
+      .map(shownCard)
   const cardOf = (player: MatchPagePlayer) => {
     const [heaviest] = data.cards
       .filter((card) => card.playerId === player.id)
       .toSorted((a, b) => cardWeight[b.kind] - cardWeight[a.kind])
 
-    return heaviest === undefined
-      ? undefined
-      : { kind: cardKinds[heaviest.kind], minute: heaviest.minute, stoppageMinutes: added(heaviest.stoppageMinutes) }
+    return heaviest === undefined ? undefined : shownCard(heaviest)
   }
   // The pitch needs the shirt number of a player to be his alone in his team: a report that is
   // not finished may have a number twice, and then the first is on the pitch. Players without a
@@ -480,6 +494,7 @@ function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, our
       return {
         captain: player.captain,
         card: cardOf(player),
+        cards: cardsOf(player),
         goals: goalsOf(player),
         minutesPlayed: minutes.played,
         name: player.name,
@@ -497,6 +512,7 @@ function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, our
 
     return [
       {
+        cards: cardsOf(player),
         goals: goalsOf(player).filter((goal) => goal.minute === null || goal.minute >= substitution.minute),
         minute: substitution.minute,
         minutesPlayed: minutesOf(player).played,

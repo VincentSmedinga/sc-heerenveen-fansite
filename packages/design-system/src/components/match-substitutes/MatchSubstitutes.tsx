@@ -1,10 +1,11 @@
-import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
+import { type ComponentPropsWithoutRef, type ReactNode } from 'react'
 
 import { classNames } from '../classNames'
 import { Heading, type HeadingLevel } from '../heading/Heading'
 import { MatchIcon } from '../match-icon/MatchIcon'
-import { pitchMinute, type PitchPlayerGoal, pitchRingArc } from '../match-pitch/PitchPlayer'
+import { pitchMinute, type PitchPlayerCard, type PitchPlayerGoal, pitchRingArc } from '../match-pitch/PitchPlayer'
 import { PlayerDisc } from '../match-pitch/PlayerDisc'
+import { markWords, PlayerMarks } from '../match-pitch/PlayerMarks'
 import { type MatchPlayerName } from '../match-timeline/MatchTimeline'
 import { PlayerName } from '../player-name/PlayerName'
 
@@ -17,6 +18,8 @@ export type MatchBenchPlayer = {
 
 /** A substitute who came on, with what he did. */
 export type MatchSubstitute = {
+  /** All his cards, in the order of the clock. Leave it out for none. */
+  cards?: readonly PitchPlayerCard[] | undefined
   /** His goals after he came on, in the order of the clock. Leave it out for none. */
   goals?: readonly PitchPlayerGoal[] | undefined
   /** The minute he came on. */
@@ -88,7 +91,8 @@ export function benchSentence(player: MatchBenchPlayer): string {
 /**
  * The sentence a screen reader hears for a substitute, such as "Sven Kuipers, rugnummer 2,
  * doelpunt in minuut 85, erin in minuut 62 voor Lars Dijkstra". The order is the one of the
- * drawing: the name and his goals first, the substitution last, so a goal can only be his.
+ * drawing: the name, his goals and his cards first, the substitution last, so a mark can only
+ * be his.
  * Every mark in the line has a word in it, so no mark is the only sign.
  */
 export function substituteSentence(substitute: MatchSubstitute): string {
@@ -98,11 +102,7 @@ export function substituteSentence(substitute: MatchSubstitute): string {
     parts.push(`rugnummer ${substitute.shirtNumber}`)
   }
 
-  for (const goal of substitute.goals ?? []) {
-    const word = goal.ownGoal === true ? 'eigen doelpunt' : 'doelpunt'
-
-    parts.push(goal.minute === null ? word : `${word} in minuut ${minuteWords(goal.minute, goal.stoppageMinutes)}`)
-  }
+  parts.push(...markWords({ cards: substitute.cards ?? [], goals: substitute.goals ?? [] }))
 
   parts.push(
     `erin in minuut ${minuteWords(substitute.minute, substitute.stoppageMinutes)} voor ${fullName(substitute.playerOut)}`,
@@ -129,13 +129,14 @@ const Line = ({ children, href }: { children: ReactNode; href: string | undefine
 /**
  * The substitutes of one team who came on, under a heading "Wissels <team>". Each has a
  * disc with the shirt number and a ring that starts at the minute he came on (the same as
- * on the pitch, without the quiet track under it) and his name. When he scored, his goals
- * follow the name on the same line, each as an icon with its minute, after a dot. Under
- * that, in small letters, is the substitution: the icon "erin", the minute and "voor <name>".
- * A team without substitutes says "Geen wissels." With `benchUnknown` it says under them that
- * we don't know who stayed on the bench. Under them, when some players on the bench
- * did not come on, is the list "Op de bank": a label in small letters and a line for each
- * player with his shirt number and name, without a disc, a ring or minutes, since he did not
+ * on the pitch, without the quiet track under it) and his name. His goals and his cards
+ * follow the name on the same line (`PlayerMarks`), each as an icon with its minute, after a
+ * dot. Under that, in small letters, is the substitution: the icon "erin", the minute and
+ * "voor <name>". A team without substitutes says "Geen wissels." With `benchUnknown` it says
+ * under them that we don't know who stayed on the bench. Under them, when some players on
+ * the bench did not come on, is the list "Op de bank": a label in small letters and a line
+ * for each player with his shirt number and name, without a disc, a ring or minutes, since
+ * he did not
  * play. Each list has a name for a screen reader and one sentence for each line
  * (`substituteSentence`, `benchSentence`); everything drawn is hidden from it. Put the lists of
  * the two teams in `MatchSubstitutes.Group`, which puts them side by side from 22 rem wide.
@@ -188,15 +189,7 @@ export const MatchSubstitutes = ({
                   <span className="hf-match-substitutes-text">
                     <span className="hf-match-substitutes-title">
                       <PlayerName givenName={substitute.name.givenName} surname={substitute.name.surname} />
-                      {substitute.goals?.map((goal, goalIndex) => (
-                        <Fragment key={`${goal.minute ?? 'unknown'}-${goal.stoppageMinutes ?? 0}-${goalIndex}`}>
-                          {' '}
-                          <span className="hf-meta hf-match-substitutes-goal">
-                            · <MatchIcon name={goal.ownGoal === true ? 'ownGoal' : 'goal'} />{' '}
-                            {pitchMinute(goal.minute, goal.stoppageMinutes)}
-                          </span>
-                        </Fragment>
-                      ))}
+                      <PlayerMarks cards={substitute.cards ?? []} goals={substitute.goals ?? []} />
                     </span>
                     <span className="hf-meta hf-match-substitutes-detail">
                       <MatchIcon name="in" /> {pitchMinute(substitute.minute, substitute.stoppageMinutes)} voor{' '}

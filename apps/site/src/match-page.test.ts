@@ -291,6 +291,35 @@ describe('the pitch', () => {
     expect(three?.goals).toEqual([{ minute: 78, ownGoal: true, stoppageMinutes: undefined }])
   })
 
+  it('gives each starter and substitute all his cards in the order of the clock, and a penalty as one', () => {
+    const changed = data()
+    const four = changed.players.find((one) => one.ours && one.shirtNumber === 4)!
+    const on = changed.players.find((one) => one.ours && one.shirtNumber === 12)!
+
+    changed.cards = [
+      { kind: 'geel-rood', minute: 80, playerId: four.id, stoppageMinutes: null },
+      { kind: 'geel', minute: 20, playerId: four.id, stoppageMinutes: null },
+      { kind: 'geel', minute: 70, playerId: on.id, stoppageMinutes: null },
+    ]
+    changed.goals = [
+      { assistId: null, minute: 75, ours: true, ownGoal: false, penalty: true, playerId: on.id, stoppageMinutes: null },
+    ]
+
+    const result = buildMatchPage(changed)
+    const starter = result.pitch.ours.players.find((one) => one.shirtNumber === 4)
+
+    expect(starter?.cards?.map((card) => [card.kind, card.minute])).toEqual([
+      ['yellow-card', 20],
+      ['yellow-red-card', 80],
+    ])
+    // The pitch still draws the heaviest.
+    expect(starter?.card?.kind).toBe('yellow-red-card')
+    expect(result.substitutes.ours[0]?.cards?.map((card) => card.minute)).toEqual([70])
+    expect(result.substitutes.ours[0]?.goals).toEqual([
+      { minute: 75, ownGoal: false, penalty: true, stoppageMinutes: undefined },
+    ])
+  })
+
   it('has no opponent on the pitch when his side of the report is not complete', () => {
     const open = { ...data(), opponentComplete: false }
     const result = buildMatchPage(open)
@@ -316,6 +345,7 @@ describe('the substitutes', () => {
 
     expect(substitutes.ours).toEqual([
       {
+        cards: [],
         goals: [],
         minute: 60,
         minutesPlayed: 30,

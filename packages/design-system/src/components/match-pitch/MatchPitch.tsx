@@ -17,6 +17,7 @@ import {
 } from './pitch-layout'
 import { PitchLines } from './PitchLines'
 import { PitchPlayer, type PitchPlayerData, pitchShownName } from './PitchPlayer'
+import { markWords, PlayerMarks } from './PlayerMarks'
 
 export type MatchPitchProps = ComponentPropsWithoutRef<'div'> & {
   /**
@@ -104,19 +105,45 @@ function Roster({ headingLevel, placed }: { headingLevel: Exclude<HeadingLevel, 
       </Heading>
       <ol className="hf-match-pitch-roster-list" role="list">
         {team.players.map((player, index) => (
-          <li key={player.shirtNumber ?? `no-number-${index}`}>
-            <PlayerName
-              givenName={player.name.givenName}
-              href={player.name.href}
-              shirtNumber={numbered ? player.shirtNumber : undefined}
-              surname={player.name.surname}
-            >
-              {player.captain === true ? 'aanvoerder' : undefined}
-            </PlayerName>
+          <li className="hf-match-pitch-roster-line" key={player.shirtNumber ?? `no-number-${index}`}>
+            <RosterLine numbered={numbered} player={player} />
           </li>
         ))}
       </ol>
     </div>
+  )
+}
+
+/**
+ * The line of a player in the list of a team that is not on the pitch: his number, his name,
+ * which alone is the link, his goals and cards behind it, and "aanvoerder" under it. A screen
+ * reader hears the name, then the number, "aanvoerder" and the marks as words
+ * (`markWords`); the drawing of the number, the marks and "aanvoerder" is hidden from it.
+ */
+function RosterLine({ numbered, player }: { numbered: boolean; player: PitchPlayerData }) {
+  const marks = { cards: player.cards ?? (player.card === undefined ? [] : [player.card]), goals: player.goals ?? [] }
+  const words = [
+    ...(player.shirtNumber === null ? [] : [`rugnummer ${player.shirtNumber}`]),
+    ...(player.captain === true ? ['aanvoerder'] : []),
+    ...markWords(marks),
+  ]
+
+  return (
+    <>
+      {numbered ? (
+        <span aria-hidden="true" className="hf-player-name-number">
+          {player.shirtNumber}
+        </span>
+      ) : null}
+      <span className="hf-match-pitch-roster-text">
+        <PlayerName givenName={player.name.givenName} href={player.name.href} surname={player.name.surname} />
+        {words.length === 0 ? null : <span className="hf-visually-hidden">, {words.join(', ')}</span>}
+        <span aria-hidden="true">
+          <PlayerMarks {...marks} />
+          {player.captain === true ? <span className="hf-meta hf-player-name-meta">aanvoerder</span> : null}
+        </span>
+      </span>
+    </>
   )
 }
 

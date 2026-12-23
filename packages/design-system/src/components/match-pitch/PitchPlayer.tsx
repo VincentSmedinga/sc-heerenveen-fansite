@@ -18,6 +18,11 @@ export type PitchPlayerData = {
   /** Whether he is the captain: a mark and the word in the sentence. */
   captain?: boolean | undefined
   card?: PitchPlayerCard | undefined
+  /**
+   * All his cards, in the order of the clock, for a list of players: the pitch draws `card`
+   * only. Without it a list shows `card`.
+   */
+  cards?: readonly PitchPlayerCard[] | undefined
   /** His goals, in the order of the clock. A player without any leaves it out. */
   goals?: readonly PitchPlayerGoal[] | undefined
   /**
@@ -48,6 +53,8 @@ export type PitchPlayerGoal = {
   /** Empty when nobody knows the minute: the sentence then has the goal and no minute. */
   minute: null | number
   ownGoal?: boolean | undefined
+  /** Whether it was scored from the penalty spot: a list of players then writes "str.". */
+  penalty?: boolean | undefined
   /** The minutes of added time after `minute`, as the 2 of 90+2. */
   stoppageMinutes?: number | undefined
 }
@@ -77,13 +84,13 @@ export const pitchMinute = (minute: null | number, stoppageMinutes?: number | un
 const withMinute = (word: string, minute: null | number, stoppageMinutes?: number | undefined) =>
   minute === null ? word : `${word} ${pitchMinute(minute, stoppageMinutes)}`
 
-const cardWords: Record<PitchPlayerCard['kind'], string> = {
+export const cardWords: Record<PitchPlayerCard['kind'], string> = {
   'red-card': 'rode kaart',
   'yellow-card': 'gele kaart',
   'yellow-red-card': 'geel-rode kaart',
 }
 
-const cardIcons: Record<PitchPlayerCard['kind'], MatchIconName> = {
+export const cardIcons: Record<PitchPlayerCard['kind'], MatchIconName> = {
   'red-card': 'redCard',
   'yellow-card': 'yellowCard',
   'yellow-red-card': 'yellowRedCard',
@@ -208,6 +215,7 @@ const GoalMark = ({ group }: { group: readonly PitchPlayerGoal[] }) => (
 export const PitchPlayer = ({
   captain,
   card,
+  cards,
   className,
   colour,
   extraTime = false,
@@ -226,6 +234,7 @@ export const PitchPlayer = ({
   const player: PitchPlayerData = {
     captain,
     card,
+    cards,
     goals,
     minutesFrom,
     minutesPlayed,

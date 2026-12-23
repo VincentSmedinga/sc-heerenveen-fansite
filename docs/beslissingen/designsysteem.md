@@ -3147,6 +3147,7 @@
   De zin voor een schermlezer begint dus met de naam en de doelpunten en eindigt met "erin in minuut 62 voor Lars Dijkstra".
 - **Later:** zie _De wissels staan eerder naast elkaar, met de thuisclub links_ (30 november 2026): de twee teams staan naast elkaar vanaf 22 rem in plaats van 40 rem.
 - **Later:** zie _De bank die niet inviel staat als lijst onder de wissels_ (17 december 2026): een speler op de bank die niet inviel staat er wel bij, in een eigen lijst "Op de bank" onder de wissels (#855).
+- **Later:** zie _De lijst van een team dat niet op het veld staat, toont doelpunten en kaarten in de vorm van de wissels_ (23 december 2026): de wissels tonen ook hun kaarten, en "str." bij een benutte strafschop.
 
 ## Bij een invaller staan zijn doelpunten bij zijn naam en de wissel op een eigen regel
 
@@ -3157,6 +3158,7 @@
 - **Waarom:** de doelpunten stonden direct achter de naam van de vervangen speler en leken van hem te zijn, terwijl ze van de invaller zijn.
 - **Alternatieven:** de doelpunten op één regel met de wissel laten staan, maar vóór "voor" (de naam van de ander staat dan nog op dezelfde regel, en een rij met veel doelpunten wordt lang); de naam van de vervangen speler weglaten (dan zegt de lijst niet meer voor wie hij kwam, wat #849 juist wilde); de kaarten er meteen bij zetten (de lijst toont er nu geen, dat is een eigen issue).
 - **Later:** vervangt de volgorde van de kleine regel in _De wissels per team tonen alleen wie speelde, en delen de stip en de boog met het veld_ (7 november 2026).
+- **Later:** zie _De lijst van een team dat niet op het veld staat, toont doelpunten en kaarten in de vorm van de wissels_ (23 december 2026): achter de naam staan na de doelpunten ook de kaarten.
 
 ## `SideBySide` zet twee delen van één taak naast elkaar, en `MatchTimeline` kan een regel omkaderen
 
@@ -5319,6 +5321,7 @@
 - **Waarom:** het veld noemt elke speler al, ook voor een schermlezer.
   Wie een doelpunt of kaart had of inviel, houdt elders op de pagina zijn link.
 - **Alternatieven:** de lijst houden; onze spelers op het veld een link naar hun pagina geven.
+- **Later:** zie _De lijst van een team dat niet op het veld staat, toont doelpunten en kaarten in de vorm van de wissels_ (23 december 2026): de lijst toont bij elke speler zijn doelpunten en kaarten.
 
 ## De wissels staan eerder naast elkaar, met de thuisclub links
 
@@ -8370,3 +8373,25 @@
 - **Waarom:** op een telefoon kost een tweede regel ruimte, en de balken van de openbare site schuiven al zo.
   Een rij die schuift, kan de balk met subpagina's niet tussen haar links houden: die zou mee schuiven en mee vervagen.
 - **Alternatieven:** blijven doorlopen (de regels zijn hoger en "Forum" staat alleen op een tweede regel); ook het menu voor bezoekers laten schuiven (dat past nu en hoeft niet te veranderen); de balk in het onderdeel van zijn link laten en hem met absolute positie buiten de rij zetten (de vervaging raakt hem dan ook, en zijn hoogte moet vooraf bekend zijn).
+
+## De lijst van een team dat niet op het veld staat, toont doelpunten en kaarten in de vorm van de wissels
+
+- **Datum:** 23 december 2026
+- **Besluit:** in de lijst onder het veld (`MatchPitch`) en bij de wissels (`MatchSubstitutes`) staan achter de naam eerst elk doelpunt en dan elke kaart, op volgorde van de klok (#2465).
+  Een teken is een punt, het pictogram en de minuut; een benutte strafschop heeft "str." erachter.
+  De wissels tonen daarmee ook hun kaarten en strafschoppen.
+  Beide lijsten tekenen de tekens met `PlayerMarks`.
+  In de lijst is alleen de naam de link.
+  Een schermlezer hoort per regel de naam, het rugnummer, "aanvoerder" en dan de tekens in woorden.
+  Het veld zelf toont zoals eerst alleen de zwaarste kaart.
+- **Waarom:** wie scoorde of een kaart kreeg, hoort niet weg te vallen omdat de formatie niet getekend kan worden, en twee lijsten in dezelfde kaart zien er hetzelfde uit.
+- **Alternatieven:** één bal met vier minuten erachter (wijkt af van de wissels); de tekens alleen in de nieuwe lijst (dan verschillen de twee lijsten).
+
+## Tussen de onderdelen van de kaart "Opstelling" staat `--hf-space-m`
+
+- **Datum:** 23 december 2026
+- **Besluit:** onder het veld en zijn uitleg staat tussen de onderdelen van de kaart (de opmerkingen, de lijst van elk team, de wissels van elk team en "Op de bank") `--hf-space-m` (#2465).
+  Tussen een kop en wat erbij hoort, staat `--hf-space-s`, en onder "Op de bank" `--hf-space-xs`.
+  Het veld en wat erboven staat, veranderen niet.
+- **Waarom:** een kop hoort bij wat eronder staat, en niet bij de naam erboven.
+- **Alternatieven:** alleen boven "Wissels" meer ruimte (dan verschillen de onderdelen onderling).

@@ -18,7 +18,8 @@ const meta = preview.meta({
     headingLevel: { description: 'Het niveau van de kop "Wissels <team>" in de opbouw van de pagina.' },
     ours: { description: 'Of het team sc Heerenveen is: het vlak is dan gevuld, bij de tegenstander open.' },
     substitutes: {
-      description: 'De spelers die erin kwamen, met de minuut, voor wie, de minuten die ze speelden en hun doelpunten.',
+      description:
+        'De spelers die erin kwamen, met de minuut, voor wie, de minuten die ze speelden, hun doelpunten en hun kaarten.',
     },
     team: { description: 'De naam van het team, in de kop.' },
   },
@@ -34,7 +35,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'De wissels van één team: wie erin kwam, met zijn doelpunten achter zijn naam, en onder de naam in welke minuut en voor wie.',
+          'De wissels van één team: wie erin kwam, met zijn doelpunten en kaarten achter zijn naam, en onder de naam in welke minuut en voor wie.',
           'Elke speler heeft een stip met het rugnummer en een boog die begint bij de minuut van invallen, zoals op het veld. Onder de wissels staat, als we het weten, de lijst "Op de bank": de spelers die op de bank zaten en niet inviellen, met rugnummer en naam. Ze hebben geen stip, boog of minuten, want ze speelden niet. Een team waarvan we de bank niet kennen, heeft de lijst niet en zegt ook niet dat de bank leeg was.',
           'Zet twee teams in `MatchSubstitutes.Group`: ze staan naast elkaar waar daar ruimte voor is, en anders onder elkaar, in de volgorde die je geeft. Zet de thuisclub eerst.',
           'Hij is gebouwd uit `PitchPlayer`, `PlayerDisc`, `MatchIcon`, `PlayerName` en `Heading`.',
@@ -238,6 +239,29 @@ export const OpponentLightColour = meta.story({
 export const OpponentDarkColour = meta.story({
   args: { colour: '#111111', headingLevel: 3, ours: false, substitutes: theirs, team: 'Testdorp FC' },
   name: 'Een tegenstander met een donkere clubkleur',
+})
+
+export const CardsAndPenalty = meta.story({
+  args: {
+    headingLevel: 3,
+    ours: true,
+    substitutes: [
+      {
+        cards: [
+          { kind: 'yellow-card', minute: 71 },
+          { kind: 'yellow-red-card', minute: 88 },
+        ],
+        goals: [{ minute: 75, penalty: true }],
+        minute: 60,
+        minutesPlayed: 28,
+        name: name('Maquette', 'Wim'),
+        playerOut: name('Voorbeeld', 'Jelle'),
+        shirtNumber: 15,
+      },
+    ],
+    team: 'sc Heerenveen',
+  },
+  name: 'Een wissel met kaarten en een strafschop',
 })
 
 export const GoalWithoutMinute = meta.story({
