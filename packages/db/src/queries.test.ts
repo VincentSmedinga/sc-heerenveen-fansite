@@ -1492,6 +1492,25 @@ describe('the podcasts', () => {
     }
   }
 
+  // Which query may read the items in order of date (#2428): a plan on a few made-up rows says
+  // nothing, so this reads the hint in the query.
+  describe('the index on the date of the items', () => {
+    const hint = 'from `items` IGNORE INDEX (items_published_at_id_idx)'
+    const until = new Date()
+
+    it('is left to the headlines of the homepage and the first news page', () => {
+      expect(listRecentItems(database.db, { limit: 5, until }).toSQL().sql).not.toContain(hint)
+      expect(listArchivePage(database.db, { limit: 5, until }).toSQL().sql).not.toContain(hint)
+      expect(listArchivePage(database.db, { limit: 5, sources: [], until }).toSQL().sql).not.toContain(hint)
+    })
+
+    it('is not for a later page, a choice of sources or the podcasts', () => {
+      expect(listArchivePage(database.db, { limit: 5, offset: 5, until }).toSQL().sql).toContain(hint)
+      expect(listArchivePage(database.db, { limit: 5, sources: ['krant'], until }).toSQL().sql).toContain(hint)
+      expect(listPodcastEpisodes(database.db, { limit: 5, until }).toSQL().sql).toContain(hint)
+    })
+  })
+
   describe('listPodcastEpisodes', () => {
     it('gives the episodes of the podcasts and no news, newest first, with the name of the podcast', async () => {
       const ids = await fill()
