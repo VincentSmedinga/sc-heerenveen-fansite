@@ -11,6 +11,9 @@ import { Fragment } from 'react'
  */
 export type PageCard = { id: string; label: string; node: ReactNode }
 
+/** What the bar needs of a card: a page that draws its cards itself gives no more than this. */
+export type PageCardLink = Pick<PageCard, 'id' | 'label'>
+
 /** A page with this many cards or more has the bar (#2489). */
 export const cardsForShortcuts = 5
 
@@ -36,13 +39,13 @@ export const cardNodes = (cards: readonly PageCard[]) =>
  * "niet gevonden". The function that returns it is wrapped in `cache`, so the page and the slot
  * of the bar read it once per request.
  */
-export type PageContent = undefined | { cards: readonly PageCard[]; page: ReactElement }
+export type PageContent = undefined | { cards: readonly PageCardLink[]; page: ReactElement }
 
 /**
  * The bar "Op deze pagina:" of a page with these cards, or nothing with too few of them. It
  * reads its links once, so the key makes a new list of cards a new bar.
  */
-export function cardShortcuts(cards: readonly PageCard[]) {
+export function cardShortcuts(cards: readonly PageCardLink[]) {
   return cards.length < cardsForShortcuts ? null : (
     <Page.Shortcuts
       items={cards.map(({ id, label }) => ({ href: `#${id}`, label }))}

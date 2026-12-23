@@ -17,8 +17,8 @@ export function DiscussionsCard({
   now: Date
 }) {
   return (
-    <Card aria-labelledby="discussions-heading">
-      <Heading id="discussions-heading" level={2}>
+    <Card aria-labelledby="discussies">
+      <Heading id="discussies" level={2}>
         Nieuwste discussies
       </Heading>
       {discussions.length === 0 ? (
@@ -99,8 +99,8 @@ export function EpisodesCard({
   const fresh = episodes.filter((episode) => episode.publishedAt.getTime() >= now.getTime() - episodeWindow)
 
   return (
-    <Card aria-labelledby="episodes-heading">
-      <Heading id="episodes-heading" level={2}>
+    <Card aria-labelledby="nieuwste-podcasts">
+      <Heading id="nieuwste-podcasts" level={2}>
         {heading}
       </Heading>
       {fresh.length === 0 ? (

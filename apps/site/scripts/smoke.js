@@ -1089,12 +1089,12 @@ await withEmptyDatabase((database) =>
     assert.match(uefaSeasonHtml, /<h2[^>]*id="uitslagen-uefa-cup">/)
     assert.match(uefaSeasonHtml, /<time dateTime="2004-09-16">16 sep 2004<\/time>/)
     assert.doesNotMatch(uefaSeasonHtml, /Bron: sc Heerenveen Fansite/)
-    assert.match(html, /id="matches-heading">Wedstrijden<\/h2>/)
+    assert.match(html, /id="uitslag-en-programma">Wedstrijden<\/h2>/)
     assert.match(html, /<a href="\/wedstrijden#stand">De volledige /)
     // One credit for the two cards, under the table: the card Wedstrijden has none of its own.
     assert.match(html, /<p class="hf-meta hf-sources-disclosure">Wedstrijden en stand: Wikipedia/)
     assert.doesNotMatch(
-      html.slice(html.indexOf('id="matches-heading"'), html.indexOf('id="standings-heading"')),
+      html.slice(html.indexOf('id="uitslag-en-programma"'), html.indexOf('id="stand-kort"')),
       /hf-sources-disclosure/,
     )
 

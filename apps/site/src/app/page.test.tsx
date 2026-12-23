@@ -130,7 +130,7 @@ async function render() {
 /** The card with the discussions of the forum alone. */
 async function renderDiscussions() {
   const html = await renderSidebar()
-  const start = html.indexOf('<section class="hf-card" aria-labelledby="discussions-heading">')
+  const start = html.indexOf('<section class="hf-card" aria-labelledby="discussies">')
 
   return html.slice(start, html.indexOf('</section>', start) + '</section>'.length)
 }
@@ -209,7 +209,7 @@ describe('the homepage', () => {
 
     const html = await render()
 
-    expect(html).toContain('id="matches-heading"')
+    expect(html).toContain('id="uitslag-en-programma"')
     expect(html).not.toContain('Excelsior')
     expect(html).not.toContain('Achtste finale')
   })
@@ -223,11 +223,11 @@ describe('the homepage', () => {
     // from a screen reader.
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)).toEqual([
       '<h1 class="hf-heading-1 hf-visually-hidden">sc Heerenveen Fansite</h1>',
-      '<h2 class="hf-heading-2" id="media-heading">Laatste nieuws</h2>',
-      '<h2 class="hf-heading-2" id="episodes-heading">Nieuwste podcasts</h2>',
-      '<h2 class="hf-heading-2" id="matches-heading">Wedstrijden</h2>',
-      '<h2 class="hf-heading-2" id="standings-heading">Stand</h2>',
-      '<h2 class="hf-heading-2" id="discussions-heading">Nieuwste discussies</h2>',
+      '<h2 class="hf-heading-2" id="laatste-nieuws">Laatste nieuws</h2>',
+      '<h2 class="hf-heading-2" id="nieuwste-podcasts">Nieuwste podcasts</h2>',
+      '<h2 class="hf-heading-2" id="uitslag-en-programma">Wedstrijden</h2>',
+      '<h2 class="hf-heading-2" id="stand-kort">Stand</h2>',
+      '<h2 class="hf-heading-2" id="discussies">Nieuwste discussies</h2>',
     ])
   })
 
@@ -238,7 +238,7 @@ describe('the homepage', () => {
 
     expect(html.match(/<main/g)).toHaveLength(1)
     expect(html).toMatch(
-      /^<main class="hf-page-main hf-page-main-grid"[^>]*><div class="hf-page-cell" style="grid-area:news"><h1 class="hf-heading-1 hf-visually-hidden">sc Heerenveen Fansite<\/h1><section class="hf-card" aria-labelledby="media-heading">.*<\/section><\/div><section class="hf-page-section" style="grid-area:side"/,
+      /^<main class="hf-page-main hf-page-main-grid"[^>]*><div class="hf-page-cell" style="grid-area:news"><h1 class="hf-heading-1 hf-visually-hidden">sc Heerenveen Fansite<\/h1><section class="hf-card" aria-labelledby="laatste-nieuws">.*<\/section><\/div><section class="hf-page-section" style="grid-area:side"/,
     )
   })
 
@@ -249,7 +249,7 @@ describe('the homepage', () => {
     const cards = html.match(/<section.*?<\/section>/g) ?? []
 
     expect(cards).toHaveLength(1)
-    expect(cards[0]).toContain('<h2 class="hf-heading-2" id="media-heading">Laatste nieuws</h2>')
+    expect(cards[0]).toContain('<h2 class="hf-heading-2" id="laatste-nieuws">Laatste nieuws</h2>')
     expect(cards[0]?.match(/<li>/g)).toHaveLength(3)
     // The h1 is a cell of its own, outside the card.
     expect(cards[0]).not.toContain('<h1')
@@ -411,7 +411,7 @@ describe('the homepage', () => {
 
     // The oldest of the three is 52 hours and 40 minutes old, so 3 days.
     expect(html).toContain(
-      '<h2 class="hf-heading-2" id="media-heading">Laatste nieuws</h2><p class="hf-meta">3 artikelen over de laatste 3 dagen</p><ul',
+      '<h2 class="hf-heading-2" id="laatste-nieuws">Laatste nieuws</h2><p class="hf-meta">3 artikelen over de laatste 3 dagen</p><ul',
     )
   })
 
@@ -426,7 +426,7 @@ describe('the homepage', () => {
 
     const html = await renderMain()
 
-    expect(html).toContain('<h2 class="hf-heading-2" id="media-heading">Laatste nieuws</h2>')
+    expect(html).toContain('<h2 class="hf-heading-2" id="laatste-nieuws">Laatste nieuws</h2>')
     expect(html).toContain('<p>We hebben nog geen nieuws gevonden. Kijk straks nog eens.</p>')
     expect(html.match(/<section/g)).toHaveLength(1)
     expect(html).not.toContain('<h3')
@@ -516,7 +516,7 @@ const episodes: PublicEpisode[] = [
 /** The block of podcasts alone, under the news in the main column. */
 async function renderEpisodes() {
   const html = await render()
-  const start = html.indexOf('<section class="hf-card" aria-labelledby="episodes-heading">')
+  const start = html.indexOf('<section class="hf-card" aria-labelledby="nieuwste-podcasts">')
 
   return html.slice(start, html.indexOf('</section>', start) + '</section>'.length)
 }
@@ -532,12 +532,12 @@ describe('the podcast episodes on the homepage', () => {
     const html = await render()
 
     expect(html).toContain(
-      '</section></div><div class="hf-page-cell" style="grid-area:podcasts"><section class="hf-card" aria-labelledby="episodes-heading">',
+      '</section></div><div class="hf-page-cell" style="grid-area:podcasts"><section class="hf-card" aria-labelledby="nieuwste-podcasts">',
     )
-    expect(html.indexOf('media-heading')).toBeLessThan(html.indexOf('episodes-heading'))
-    expect(html.indexOf('episodes-heading')).toBeLessThan(html.indexOf(sidebarStart))
+    expect(html.indexOf('laatste-nieuws')).toBeLessThan(html.indexOf('nieuwste-podcasts'))
+    expect(html.indexOf('nieuwste-podcasts')).toBeLessThan(html.indexOf(sidebarStart))
     expect(await renderEpisodes()).toMatch(
-      /^<section class="hf-card" aria-labelledby="episodes-heading"><h2 class="hf-heading-2" id="episodes-heading">Nieuwste podcasts<\/h2><ul role="list">.*<\/ul><p><a href="\/nieuws\/podcasts">Alle <span class="hf-icon-word">podcast<span class="hf-icon-tail">s<svg [^>]*class="hf-icon"[^>]*>.*?<\/svg><\/span><\/span><\/a><\/p><\/section>$/,
+      /^<section class="hf-card" aria-labelledby="nieuwste-podcasts"><h2 class="hf-heading-2" id="nieuwste-podcasts">Nieuwste podcasts<\/h2><ul role="list">.*<\/ul><p><a href="\/nieuws\/podcasts">Alle <span class="hf-icon-word">podcast<span class="hf-icon-tail">s<svg [^>]*class="hf-icon"[^>]*>.*?<\/svg><\/span><\/span><\/a><\/p><\/section>$/,
     )
   })
 
@@ -670,9 +670,9 @@ describe('the discussions in the sidebar of the homepage', () => {
 
     expect(html).not.toContain('<aside')
     expect(html.match(/<section class="hf-page-section"/g)).toHaveLength(1)
-    expect(html.indexOf('media-heading')).toBeLessThan(html.indexOf(sidebarStart))
+    expect(html.indexOf('laatste-nieuws')).toBeLessThan(html.indexOf(sidebarStart))
     expect(withoutIcons(await renderSidebar())).toMatch(
-      /^<section class="hf-page-section" style="grid-area:side" aria-label="De wedstrijden, de stand en het forum"><section class="hf-card hf-card-soft" aria-labelledby="matches-heading">.*<\/section><section class="hf-card hf-card-soft" aria-labelledby="standings-heading">.*<\/section><section class="hf-card" aria-labelledby="discussions-heading"><h2 class="hf-heading-2" id="discussions-heading">Nieuwste discussies<\/h2><ul role="list">.*<\/ul><p><a href="https:\/\/forum.heerenveen.org">Naar het forum <span class="hf-visually-hidden">\(externe site\)<\/span><\/a><\/p><\/section><\/section><\/main>$/,
+      /^<section class="hf-page-section" style="grid-area:side" aria-label="De wedstrijden, de stand en het forum"><section class="hf-card hf-card-soft" aria-labelledby="uitslag-en-programma">.*<\/section><section class="hf-card hf-card-soft" aria-labelledby="stand-kort">.*<\/section><section class="hf-card" aria-labelledby="discussies"><h2 class="hf-heading-2" id="discussies">Nieuwste discussies<\/h2><ul role="list">.*<\/ul><p><a href="https:\/\/forum.heerenveen.org">Naar het forum <span class="hf-visually-hidden">\(externe site\)<\/span><\/a><\/p><\/section><\/section><\/main>$/,
     )
   })
 
@@ -754,7 +754,7 @@ describe('the discussions in the sidebar of the homepage', () => {
 
     const html = withoutIcons(await renderDiscussions())
 
-    expect(html).toContain('<h2 class="hf-heading-2" id="discussions-heading">Nieuwste discussies</h2>')
+    expect(html).toContain('<h2 class="hf-heading-2" id="discussies">Nieuwste discussies</h2>')
     expect(html).toContain('<p>We hebben nog geen discussies van het forum.</p>')
     expect(html).not.toContain('<ul')
     expect(html.indexOf('nog geen discussies')).toBeLessThan(html.indexOf('Naar het forum'))
@@ -791,7 +791,7 @@ describe('the card with the newest article of the editors', () => {
     const html = await renderMain()
 
     expect(html).toMatch(
-      /^<main class="hf-page-main hf-page-main-grid"[^>]*><div class="hf-page-cell" style="grid-area:article"><h1 [^>]*>sc Heerenveen Fansite<\/h1><section class="hf-card hf-card-warm hf-article-card" aria-labelledby="[^"]+">.*?<\/section><\/div><div class="hf-page-cell" style="grid-area:news"><section class="hf-card" aria-labelledby="media-heading">/,
+      /^<main class="hf-page-main hf-page-main-grid"[^>]*><div class="hf-page-cell" style="grid-area:article"><h1 [^>]*>sc Heerenveen Fansite<\/h1><section class="hf-card hf-card-warm hf-article-card" aria-labelledby="[^"]+">.*?<\/section><\/div><div class="hf-page-cell" style="grid-area:news"><section class="hf-card" aria-labelledby="laatste-nieuws">/,
     )
     expect(html.indexOf('Van de redactie')).toBeLessThan(html.indexOf('Laatste nieuws'))
   })
@@ -904,16 +904,16 @@ describe('the homepage when the database can not be read', () => {
 /** The card with the matches alone. */
 async function renderMatchesCard() {
   const html = await renderSidebar()
-  const start = html.indexOf('<section class="hf-card hf-card-soft" aria-labelledby="matches-heading">')
+  const start = html.indexOf('<section class="hf-card hf-card-soft" aria-labelledby="uitslag-en-programma">')
 
-  return html.slice(start, html.indexOf('<section class="hf-card hf-card-soft" aria-labelledby="standings-heading">'))
+  return html.slice(start, html.indexOf('<section class="hf-card hf-card-soft" aria-labelledby="stand-kort">'))
 }
 
 /** The card with the table alone, the last of the sidebar. */
 async function renderStandingsCard() {
   const html = await renderSidebar()
 
-  return html.slice(html.indexOf('<section class="hf-card hf-card-soft" aria-labelledby="standings-heading">'))
+  return html.slice(html.indexOf('<section class="hf-card hf-card-soft" aria-labelledby="stand-kort">'))
 }
 
 describe('the matches and the table in the sidebar of the homepage', () => {
@@ -934,15 +934,13 @@ describe('the matches and the table in the sidebar of the homepage', () => {
   it('puts the two cards at the top of the sidebar, above the discussions, and after the news', async () => {
     const html = await render()
 
-    expect(html.indexOf('media-heading')).toBeLessThan(html.indexOf('matches-heading'))
-    expect(html.indexOf('matches-heading')).toBeLessThan(html.indexOf('standings-heading'))
-    expect(html.indexOf('standings-heading')).toBeLessThan(html.indexOf('discussions-heading'))
-    expect(html.indexOf('episodes-heading')).toBeLessThan(html.indexOf('matches-heading'))
+    expect(html.indexOf('laatste-nieuws')).toBeLessThan(html.indexOf('uitslag-en-programma'))
+    expect(html.indexOf('uitslag-en-programma')).toBeLessThan(html.indexOf('stand-kort'))
+    expect(html.indexOf('stand-kort')).toBeLessThan(html.indexOf('discussies'))
+    expect(html.indexOf('nieuwste-podcasts')).toBeLessThan(html.indexOf('uitslag-en-programma'))
     expect(html).not.toContain('<aside')
     expect(html.match(/<section class="hf-page-section"/g)).toHaveLength(1)
-    expect(html.lastIndexOf('<section')).toBe(
-      html.indexOf('<section class="hf-card" aria-labelledby="discussions-heading">'),
-    )
+    expect(html.lastIndexOf('<section')).toBe(html.indexOf('<section class="hf-card" aria-labelledby="discussies">'))
   })
 
   it('shows the previous and the next match in one list of two, the previous first, with no h3', async () => {
@@ -1318,8 +1316,8 @@ describe('the matches and the table in the sidebar of the homepage', () => {
 
     expect(html).toContain('Laatste nieuws')
     expect(html).toContain('Nieuwste discussies')
-    expect(html).not.toContain('matches-heading')
-    expect(html).not.toContain('standings-heading')
+    expect(html).not.toContain('uitslag-en-programma')
+    expect(html).not.toContain('stand-kort')
     expect(error).toHaveBeenCalledExactlyOnceWith(
       'Could not read the matches and the table for the homepage: Failed query: select 1 (boom)',
     )
@@ -1451,7 +1449,7 @@ describe('the cards of the open games on the homepage', () => {
     const html = withoutIcons(await renderSidebar())
     const cards = html.slice(html.indexOf('<div class="hf-open-game-cards">'))
 
-    expect(html.indexOf('discussions-heading')).toBeLessThan(html.indexOf('hf-open-game-cards'))
+    expect(html.indexOf('discussies')).toBeLessThan(html.indexOf('hf-open-game-cards'))
     expect([...cards.matchAll(/<h2 [^>]*>(.*?)<\/h2>/g)].map(([, name]) => name)).toEqual([
       'Foarsizzing',
       'Útblinker',
@@ -1466,7 +1464,7 @@ describe('the cards of the open games on the homepage', () => {
 
   it('leaves the podcasts above the matches, which gives a phone the order of the code', async () => {
     const html = await render()
-    const places = ['media-heading', 'episodes-heading', 'matches-heading', 'standings-heading', 'discussions-heading']
+    const places = ['laatste-nieuws', 'nieuwste-podcasts', 'uitslag-en-programma', 'stand-kort', 'discussies']
       .map((id) => html.indexOf(id))
       .concat(html.indexOf('hf-open-game-cards'))
 
