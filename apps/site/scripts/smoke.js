@@ -966,7 +966,7 @@ await withEmptyDatabase((database) =>
       /<h2[^>]*id="hoofdtrainer">.*?href="#hoofdtrainer">Hoofdtraine.*?<\/h2><ul role="list"><li><div class="hf-short-line hf-short-staff"><span class="hf-short-line-main"><span class="hf-player-name"><span class="hf-player-name-given">Robin<\/span> <span class="hf-player-name-surname">Veldman<\/span><\/span><\/span><\/div><\/li><\/ul><\/section>/s,
     )
     // The main menu is its own nav right after the header, and the bar with a link to each card
-    // comes after it, outside the main; none on the home.
+    // comes after it, outside the main.
     assert.match(matchesHtml, /<\/header><nav aria-label="Hoofdmenu" class="hf-navigation hf-navigation-header">/)
     assert.doesNotMatch(matchesHtml.slice(0, matchesHtml.indexOf('</header>')), /<nav/)
     assert.match(
@@ -982,9 +982,11 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(matchesHtml, /verloop-op-de-ranglijst|onze-plek-door-de-jaren/)
     // The card with how often each score was played is on Resultaten.
     assert.doesNotMatch(matchesHtml, /uitslagen-geteld/)
-    // The home page has no bar of shortcuts and no bar of sub-pages, and no item of the menu is
-    // current. The news page has the bar of Nieuws: the podcasts, the editors and the search.
-    assert.doesNotMatch(html, /class="hf-page-shortcuts"|class="hf-navigation-bar"| aria-current="/)
+    // The home page has the bar of shortcuts, with a link to each of its cards, and no bar of
+    // sub-pages, and no item of the menu is current. The news page has the bar of Nieuws: the
+    // podcasts, the editors and the search.
+    assertCardShortcuts(html)
+    assert.doesNotMatch(html, /class="hf-navigation-bar"| aria-current="/)
     assert.match(html, /<nav aria-label="Hoofdmenu".*?<a class="hf-navigation-link" href="\/nieuws">Nieuws<\/a>/s)
     assert.match(
       archiveHtml,
@@ -1052,6 +1054,7 @@ await withEmptyDatabase((database) =>
     assert.match(previewHtml, /class="hf-match-header-outcome">Voorbeschouwing</)
     assert.match(previewHtml, /Nog niet gespeeld: /)
     assert.match(previewHtml, /<meta name="robots" content="noindex/)
+    assertCardShortcuts(previewHtml)
     // It is the first match to come with a kick-off, so the form of the Foarsizzing is open for
     // it, and nobody predicted it in this database: the card Foarsizzing invites the visitor to
     // be the first (#1906), with a link to the card of this match on the page of the game
@@ -1739,8 +1742,8 @@ await withEmptyDatabase((database) =>
       playersHtml,
       /class="hf-navigation-sublink" aria-current|aria-current="page" class="hf-navigation-sublink"/,
     )
-    // /spelers has the squad alone (#1218): one card, so no bar "Op deze pagina:".
-    assert.doesNotMatch(playersHtml, /class="hf-page-shortcuts"|Op deze pagina:/)
+    // The bar of /spelers follows its cards (#2489).
+    assertCardShortcuts(playersHtml)
     for (const id of [
       'doelpuntenmakers',
       'sinds-1990-91',
@@ -1793,10 +1796,10 @@ await withEmptyDatabase((database) =>
     // says it counts every match. The made-up season has goals and a whole squad, but a report
     // of fewer than half of its matches, so there is no fact or link of Speeltijd (#1861).
     const moreCard =
-      /<section class="hf-card hf-card-soft" aria-labelledby="more-of-players-heading">.*?<\/section>/s.exec(
+      /<section class="hf-card hf-card-soft" aria-labelledby="meer-van-het-seizoen">.*?<\/section>/s.exec(
         playersHtml,
       )?.[0] ?? ''
-    assert.match(moreCard, /<h2[^>]*id="more-of-players-heading">Meer van \d{4}\/\d{2}<\/h2>/)
+    assert.match(moreCard, /<h2[^>]*id="meer-van-het-seizoen">Meer van \d{4}\/\d{2}<\/h2>/)
     assert.deepEqual(
       [...moreCard.matchAll(/<a href="([^"]+)">([^<]*)<\/a>/g)].map(([, href, name]) => [
         href,
@@ -1811,8 +1814,8 @@ await withEmptyDatabase((database) =>
       moreCard.replaceAll('<!-- -->', '').replaceAll(/<[^>]*>/g, ''),
       /\d+ spelers? scoorde[n]?, .+ \d+ keer\..*(?:Dit seizoen|In \d{4}\/\d{2}): \d+ van \d+ spelers? buitenlands\..*Alle wedstrijden van het seizoen\./s,
     )
-    assert.ok(playersHtml.indexOf('id="in-het-kort"') < playersHtml.indexOf('id="more-of-players-heading"'))
-    assert.ok(playersHtml.indexOf('id="more-of-players-heading"') < playersHtml.indexOf('id="kort-topscorers"'))
+    assert.ok(playersHtml.indexOf('id="in-het-kort"') < playersHtml.indexOf('id="meer-van-het-seizoen"'))
+    assert.ok(playersHtml.indexOf('id="meer-van-het-seizoen"') < playersHtml.indexOf('id="kort-topscorers"'))
     // Below it are the small cards of the top of the season: Topscorers links to its large
     // card, and De nul gehouden lists its matches instead (#2002).
     assert.doesNotMatch(playersHtml, /cijfers-van-dit-seizoen/)
