@@ -140,6 +140,18 @@ describe('the moment of a season', () => {
   })
 })
 
+describe('a moment that the card Mijlpalen shows', () => {
+  it('is not chosen, so the season takes the next one or none', () => {
+    const first = matchIn('2003/04', '2003-08-16')
+    const scored = matchIn('2003/04', '2003-09-13')
+    const seasons = [seasonOf('2003/04', { goalMoments: [goalIn(scored)], lineupMatches: [first, scored] })]
+
+    expect(careerMoments(seasons, new Set(['first-match'])).get('2003/04')?.kind).toBe('first-goal')
+    expect(careerMoments(seasons, new Set(['first-goal', 'first-match'])).get('2003/04')?.kind).toBe('last-goal')
+    expect(careerMoments(seasons, new Set(['first-goal', 'first-match', 'last-goal', 'last-match'])).size).toBe(0)
+  })
+})
+
 describe('what a moment says', () => {
   const goal = (minute?: number, stoppage?: number) => ({ match: matchIn('2003/04', '08-10'), minute, stoppage })
 

@@ -149,6 +149,11 @@ export type PlayerSeasonFacts = {
    * card Wedstrijd voor wedstrijd (#2008). A test that doesn't need them leaves them out.
    */
   clubMatches?: readonly ClubMatch[]
+  /**
+   * The matches he was on the pitch in by every report with a line-up, finished or not, for the
+   * card Mijlpalen (#2475). A test that doesn't need them leaves them out.
+   */
+  everyMatch?: readonly { match: CareerMatch; season: string; starter: boolean }[]
   /** Whether any of his appearances in a report comes from a report of TheStatsAPI. */
   fromStatsApi?: boolean
   /** His goals for us, without own goals: each goal once, whichever way it belongs to him. */
@@ -382,6 +387,7 @@ export async function readPlayerSeasonFacts(
       appearances: [],
       assists: [],
       clubMatches: [],
+      everyMatch: [],
       goals: [],
       matchCounts: [],
       minutes: [],
@@ -635,6 +641,9 @@ export async function readPlayerSeasonFacts(
     assistGivers,
     assists,
     clubMatches: clubMatches.map(({ status, ...match }) => ({ ...match, finished: status === 'klaar' })),
+    everyMatch: appearances
+      .filter((appearance) => appearance.starter || cameOnIds.has(appearance.id))
+      .map((appearance) => ({ match: matchOf(appearance), season: appearance.season, starter: appearance.starter })),
     fromStatsApi: hasStatsApiReport(appearances.map((appearance) => appearance.source)),
     goals: goals.map((goal) => ({
       competition: goal.competition,
