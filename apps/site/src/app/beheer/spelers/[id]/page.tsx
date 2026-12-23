@@ -30,7 +30,7 @@ import { getDatabase } from '#src/database'
 import { FocusOnLoad } from '#src/FocusOnLoad'
 import { describeShowDelay } from '#src/matches'
 
-import { submitPlayer, submitRemovePlayer } from '../actions'
+import { submitPlayer, submitRemovePlayer, submitRestorePlayer } from '../actions'
 import { listPath, mergePagePath, playerPath } from '../paths'
 import { PlayerForm } from '../PlayerForm'
 
@@ -46,13 +46,14 @@ type Props = {
 
 // The form of one player of a season: his name, Wikipedia page, shirt number and position, and
 // the line and the country of his person. Beside it, and below it on a phone, is the card
-// Selectie (issue 2413), which says whether he is in the squad and takes him out of it. A
-// player with a goal or an appearance belongs to the season, so the card has no button and says
-// why. The page tells what the last action did from the word in the address. Below that card is
-// "Dezelfde persoon als" (issue 977), for a player whose person is there twice: a search with
-// method GET (`zoek`), and the list of what it found, which leads to the page that merges the
-// two persons. Both are forms of their own, and work without JavaScript. After a search the
-// focus is on the list, or on the search field when nobody was found.
+// Selectie (issue 2413), which says whether he is in the squad and takes him out of it, or puts
+// him back (issue 2412). A player with a goal or an appearance belongs to the season, so the
+// card has no button to take him out and says why. The page tells what the last action did from
+// the word in the address. Below that card is "Dezelfde persoon als" (issue 977), for a player
+// whose person is there twice: a search with method GET (`zoek`), and the list of what it
+// found, which leads to the page that merges the two persons. Both are forms of their own, and
+// work without JavaScript. After a search the focus is on the list, or on the search field when
+// nobody was found.
 export default async function PlayerPage({ params, searchParams }: Props) {
   await requireRole('owner', 'editor')
 
@@ -71,12 +72,17 @@ export default async function PlayerPage({ params, searchParams }: Props) {
   const inUse = appearances > 0 || goals > 0
   const stays = `${player.name} heeft in ${player.season} doelpunten of wedstrijden op zijn naam. Hij hoort dus bij het seizoen en blijft in de selectie.`
   const notices: Record<string, { text: string; title: string }> = {
+    'al-terug': { text: 'Deze speler zat al in de selectie.', title: 'Niets veranderd' },
     blijft: { text: stays, title: 'Niet weggehaald' },
     ongewijzigd: { text: 'Je hebt niets veranderd, dus er is niets opgeslagen.', title: 'Niets veranderd' },
     opgeslagen: { text: `De speler is bewaard. Staat ${showDelay} op de site.`, title: 'Opgeslagen' },
     samengevoegd: {
       text: `De twee personen zijn één persoon. Staat ${showDelay} op de site.`,
       title: 'Samengevoegd',
+    },
+    teruggezet: {
+      text: `${player.name} zit weer in de selectie van ${player.season}. Staat ${showDelay} op de site.`,
+      title: 'Teruggezet',
     },
     'was-al-weg': { text: 'Deze speler was al uit de selectie.', title: 'Niets veranderd' },
   }
@@ -130,9 +136,16 @@ export default async function PlayerPage({ params, searchParams }: Props) {
             Selectie
           </Heading>
           {!player.inSquad ? (
-            <Text>
-              {player.name} is uit de selectie van {player.season}.
-            </Text>
+            <>
+              <Text>
+                {player.name} is uit de selectie van {player.season}.
+              </Text>
+              <Form action={submitRestorePlayer.bind(null, id)}>
+                <Button appearance="soft" aria-label={`${player.name} weer in de selectie zetten`} type="submit">
+                  Weer in de selectie zetten
+                </Button>
+              </Form>
+            </>
           ) : inUse ? (
             <>
               <Text>
@@ -148,8 +161,9 @@ export default async function PlayerPage({ params, searchParams }: Props) {
                 {player.name} zit in de selectie van {player.season}.
               </Text>
               <Text>
-                Dit haalt {player.name} uit de selectie van {player.season}. Hij blijft in de lijst van het seizoen
-                staan, als speler die is vertrokken. Doe dit alleen als hij niet in de selectie hoort.
+                Dit haalt {player.name} uit de selectie van {player.season}. Hij heeft dan niet meegedaan en staat voor
+                bezoekers niet meer bij dit seizoen. Heeft hij geen ander seizoen, dan verdwijnt ook zijn pagina. In het
+                beheer blijft hij staan, en hier kun je hem terugzetten.
               </Text>
               <Form action={submitRemovePlayer.bind(null, id)}>
                 <Button appearance="danger" aria-label={`${player.name} uit de selectie halen`} type="submit">

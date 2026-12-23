@@ -44,6 +44,7 @@ import { nameInFront, shownGoalName, shownPlayerName, shownSearchTerm } from './
 import { squadSeasonNumber } from './squad-season-number.ts'
 import { stadiumOnTheDay } from './stadiums.ts'
 import { servedInSeason, type StaffOnDay, staffOnDay } from './staff.ts'
+import { publicSlug, tookPart } from './took-part.ts'
 
 export type MatchInSequence = Awaited<ReturnType<typeof listMatchSequence>>[number]
 
@@ -886,7 +887,7 @@ export async function listPersonSeasons(db: Database) {
       source: players.source,
     })
     .from(players)
-    .where(isNotNull(players.personId))
+    .where(and(isNotNull(players.personId), tookPart()))
     .orderBy(asc(players.season), asc(sql`${players.personId}`), asc(players.source))
 }
 
@@ -1123,8 +1124,8 @@ export async function listSeasonNumbers(db: Database, season: string): Promise<M
     db
       .select({ name: shown.sourceName, season: players.season })
       .from(shown)
-      .innerJoin(players, and(eq(players.personId, shown.personId), lte(players.season, season)))
-      .where(eq(shown.season, season)),
+      .innerJoin(players, and(eq(players.personId, shown.personId), lte(players.season, season), tookPart()))
+      .where(and(eq(shown.season, season), tookPart(shown))),
     db
       .select({ season: squadCompleteness.season })
       .from(squadCompleteness)
@@ -1162,7 +1163,7 @@ export function listSeasonPlayerBirths(db: Database, season: string) {
     })
     .from(players)
     .leftJoin(persons, eq(players.personId, persons.id))
-    .where(eq(players.season, season))
+    .where(and(eq(players.season, season), tookPart()))
     .orderBy(asc(players.sourceName))
 }
 
@@ -1175,7 +1176,7 @@ export function listSeasonPlayerPersons(db: Database, season: string) {
   return db
     .select({ name: shownPlayerName(), personId: players.personId, sourceName: players.sourceName })
     .from(players)
-    .where(eq(players.season, season))
+    .where(and(eq(players.season, season), tookPart()))
 }
 
 /**
@@ -1209,7 +1210,7 @@ export function listSeasonPlayers(db: Database, season: string) {
     })
     .from(players)
     .leftJoin(persons, eq(players.personId, persons.id))
-    .where(eq(players.season, season))
+    .where(and(eq(players.season, season), tookPart()))
     .orderBy(
       asc(sql`${players.shirtNumber} is null`),
       asc(players.shirtNumber),
@@ -1243,7 +1244,7 @@ export function listSeasonPlayerStats(db: Database, season: string) {
     })
     .from(playerSeasonStats)
     .innerJoin(players, eq(playerSeasonStats.playerId, players.id))
-    .where(eq(playerSeasonStats.season, season))
+    .where(and(eq(playerSeasonStats.season, season), tookPart()))
     .orderBy(asc(shownPlayerName()), asc(players.id), asc(playerSeasonStats.competition))
 }
 
@@ -1349,6 +1350,7 @@ export async function listSquadPeople(db: Database) {
     })
     .from(persons)
     .innerJoin(players, eq(players.personId, persons.id))
+    .where(tookPart())
     .orderBy(asc(persons.id))
 }
 
@@ -1624,7 +1626,7 @@ async function withGoals<T extends { id: number }>(db: Database, rows: T[], wher
       personFamilyNamePrefix: persons.familyNamePrefix,
       personGivenName: persons.givenName,
       personId: sql<null | number>`coalesce(${matchGoals.personId}, ${players.personId})`,
-      personSlug: persons.slug,
+      personSlug: publicSlug(),
       playerId: matchGoals.playerId,
       playerPage: matchGoals.wikipediaPage,
       stoppageMinutes: matchGoals.stoppageMinutes,

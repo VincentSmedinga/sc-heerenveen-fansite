@@ -4,6 +4,7 @@ import type { MatchPlayerName } from '@fansite/design-system'
 
 import { persons, players } from '@fansite/db/schema'
 import { shownSearchTerm } from '@fansite/db/shown-name'
+import { publicSlug } from '@fansite/db/took-part'
 import { eq, inArray } from 'drizzle-orm'
 
 import { nameOfPlayer } from '#src/report-view'
@@ -30,7 +31,7 @@ export async function readPlayerNames(
       givenName: persons.givenName,
       id: players.id,
       searchTerm: shownSearchTerm(),
-      slug: persons.slug,
+      slug: publicSlug(),
     })
     .from(players)
     .leftJoin(persons, eq(persons.id, players.personId))

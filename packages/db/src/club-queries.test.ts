@@ -13,7 +13,7 @@ import {
   listSeasonPlayerPersons,
   listSquadPersonIds,
 } from './queries.ts'
-import { clubNames, clubs, matches, matchGoals, persons, players, stadiums } from './schema.ts'
+import { clubNames, clubs, matches, matchGoals, persons, players, playerSeasonStats, stadiums } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
 
 let database: TestDatabase
@@ -366,14 +366,26 @@ describe('listSeasonPlayerPersons', () => {
       .values({ familyName: 'Gebleven', givenName: 'Test', name: 'Test Gebleven', slug: 'test-gebleven-788' })
       .$returningId()
 
+    const [{ insertId: departed }] = await database.db.insert(players).values({
+      inSquad: false,
+      personId: person!.id,
+      searchTerm: 'Test Gebleven',
+      season: '2026/27',
+      sourceName: 'Test Gebleven',
+    })
+
+    // He left during the season and played before he did.
+    await database.db.insert(playerSeasonStats).values({
+      appearances: 1,
+      assists: 0,
+      competition: 'Eredivisie',
+      goals: 0,
+      playerId: departed,
+      season: '2026/27',
+    })
     await database.db.insert(players).values([
-      {
-        inSquad: false,
-        personId: person!.id,
-        searchTerm: 'Test Gebleven',
-        season: '2026/27',
-        sourceName: 'Test Gebleven',
-      },
+      // Out of the squad and with nothing of this season: he did not take part (issue 2412).
+      { inSquad: false, searchTerm: 'Test Verhuurd', season: '2026/27', sourceName: 'Test Verhuurd' },
       { searchTerm: 'Test Naamloos', season: '2026/27', source: 'verslag', sourceName: 'Test Naamloos' },
       { searchTerm: 'Test Vorig', season: '2025/26', sourceName: 'Test Vorig' },
     ])

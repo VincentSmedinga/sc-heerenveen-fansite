@@ -1,8 +1,9 @@
 import { persons, players } from '@fansite/db/schema'
 import { foldLetters } from '@fansite/db/slug-letters'
+import { tookPart } from '@fansite/db/took-part'
 import { countryName } from '@fansite/design-system'
 import { splitStoredName } from '@fansite/shared/player-name'
-import { eq, isNotNull } from 'drizzle-orm'
+import { and, eq, isNotNull } from 'drizzle-orm'
 
 import { cacheFor } from './cache'
 import { getDatabase } from './database'
@@ -239,7 +240,7 @@ export const getPlayersOverview = cacheFor(5 * 60 * 1000, async (): Promise<Play
     })
     .from(players)
     .innerJoin(persons, eq(persons.id, players.personId))
-    .where(isNotNull(players.personId))
+    .where(and(isNotNull(players.personId), tookPart()))
 
   return overviewOf(rows)
 })

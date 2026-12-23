@@ -288,6 +288,24 @@ describe('the weekly read of the season that has just ended', () => {
     ).toContainEqual({ appearances: 10 })
   })
 
+  it('does not put a player back in the squad of the season that has ended (issue 2412)', async () => {
+    await rereadAt(await serve({ [season]: { pages: ended, squad } }), firstOfJuly)
+    await database.db
+      .update(players)
+      .set({ inSquad: false, leftSquadAt: firstOfJuly })
+      .where(eq(players.sourceName, 'Bernt Klaverboer'))
+
+    const lines = await rereadAt(
+      await serve({ [season]: { pages: ended, squad } }),
+      new Date(firstOfJuly.getTime() + rereadEveryMs),
+    )
+
+    expect(lines).toContain('Squad 2025/26: 0 new, 0 updated, 25 unchanged, 0 left the squad')
+    expect(await database.db.select().from(players).where(eq(players.sourceName, 'Bernt Klaverboer'))).toMatchObject([
+      { inSquad: false, leftSquadAt: firstOfJuly },
+    ])
+  })
+
   it('keeps the players of a season it reads for the first time, and makes a warning of a missing page', async () => {
     await database.db
       .insert(players)

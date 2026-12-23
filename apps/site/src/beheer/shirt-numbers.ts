@@ -40,7 +40,7 @@ export async function listMissingShirtNumbers(db: Pick<Database, 'select'>): Pro
       shirtNumber: players.shirtNumber,
     })
     .from(players)
-    .where(tookPart(db))
+    .where(tookPart())
     .orderBy(desc(players.season), asc(shownSearchTerm()), asc(shownPlayerName()), asc(players.id))
   const seasons = new Map<string, typeof rows>()
 

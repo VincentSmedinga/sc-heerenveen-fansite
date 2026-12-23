@@ -971,6 +971,7 @@
   Staat hij later wel in de tabel, dan houdt hij zijn `id` en wordt zijn bron `selectie`.
   Zie _Een doelpuntenmaker met een eigen pagina wordt een speler van het seizoen_.
 - **Later:** de import werkt sinds 10 november 2026 een veld dat de redactie zette niet meer bij, en een speler met de bron `redactie` krijgt niet "niet meer in de selectie"; zie _Wat de redactie van een speler zette, schrijft de import niet over_.
+- **Later:** sinds 23 december 2026 zet de import in een afgelopen seizoen niemand terug in de selectie; zie _Een import zet in een afgelopen seizoen niemand terug in de selectie_ (#2412).
 
 ## De Wikipedia-pagina van een speler is de sleutel, de naam is de reserve
 
@@ -6211,3 +6212,11 @@
   Een andere speler met die achternaam is waarschijnlijk iemand anders.
 - **Alternatieven:** elke naam die bij één profiel past koppelen (dan krijgt een nieuwe "Smit" ook de naamgenoten bij andere clubs).
 - **Later:** sinds 22 december 2026 (#2398) koppelt zo'n profiel wel op een schrijfwijze van twee woorden of meer die de redactie erop zet, niet op zijn eigen naam of op één woord.
+
+## Een import zet in een afgelopen seizoen niemand terug in de selectie
+
+- **Datum:** 23 december 2026
+- **Besluit:** leest de import de selectie van een seizoen dat voorbij is, dan blijft een speler die uit de selectie is eruit, ook als de tabel hem noemt (#2412).
+- **Waarom:** de redactie kan hem eruit gehaald hebben, en zijn seizoen verandert niet meer.
+  In het lopende seizoen verandert er niets.
+- **Alternatieven:** een eigen merk voor wat de redactie deed (vraagt een migratie).
