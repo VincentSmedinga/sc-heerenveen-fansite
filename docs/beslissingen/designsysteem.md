@@ -3027,6 +3027,7 @@
   Het veld heeft geen vaste verhouding meer: 5 bij 11, 16 bij 9 en 3 bij 2 zijn de maten als alle namen passen.
   Rechtop en liggend, de grens van 40 rem en "eruit 62'" onder de naam blijven.
 - **Later:** sinds 13 december 2026 zijn de rondjes op een breed scherm groter, behalve op een veld van hoogstens 18 rem (#2073); zie _Op een breed scherm zijn de rondjes op het veld van een wedstrijd 48 pixels_.
+- **Later:** zie _Het liggende veld loopt in een kaart tot de randen en toont namen in vakken van 76 pixels_ (23 december 2026): in een kaart heeft het liggende veld geen zijranden, een naam heeft een vak van hoogstens 76 pixels en de rijen staan verder uit elkaar.
 
 ## Het veld heeft twee eigen kleurtokens voor de grasmat
 
@@ -3202,6 +3203,7 @@
 - **Later:** zie _De opstelling als lijst staat er alleen voor een team dat niet op het veld staat_ (30 november 2026): "Opstelling als lijst" bestaat niet meer.
   Een team dat niet op het veld staat, heeft zijn zin, kop en spelers direct onder het veld.
 - **Later:** zie _Elke rij op het veld is even hoog als eerst, en groeit alleen als een naam meer vraagt_ (30 november 2026): de functie heet nu `pitchLayout` en heeft geen waarde `half` meer, want de indeling van een team is op het hele en het halve veld dezelfde.
+- **Later:** zie _Het liggende veld loopt in een kaart tot de randen en toont namen in vakken van 76 pixels_ (23 december 2026): liggend staat het halve veld links tegen de rand, met de wissels ernaast.
 
 ## Een half veld heeft rechte hoeken op de middenlijn
 
@@ -6969,6 +6971,7 @@
   Nagekeken in Storybook op vensters van 832 en 1280 pixels, met 4-2-3-1, 5-3-2 en 4-1-2-1-2: geen rondje of merk raakt een ander, ook niet met alle merken bij elke speler.
 - **Alternatieven:** 44 pixels; een regel op de breedte van het veld (een container query); bij een drukke formatie 32 pixels houden, of ook 48; 40 pixels ook bij 6 of meer in een rij en de uitzondering noemen.
 - **Later:** zie _Met 6 of meer spelers in een rij steken de merken op een smal veld minder uit_ (20 december 2026, #2236): merken van buren raken elkaar niet meer met 7 in een rij op een telefoon van 390 pixels.
+- **Later:** zie _Het liggende veld loopt in een kaart tot de randen en toont namen in vakken van 76 pixels_ (23 december 2026): de grotere rondjes gelden alleen nog op het rechtopstaande veld; liggend zijn ze 40 pixels.
 
 ## Een rustige rijkop houdt geen ruimte voor zeven tekens
 
@@ -8268,3 +8271,25 @@
   De vonk heeft het token `--hf-colour-icon-spark`: `#6d28d9` in licht en `#c4b5fd` in donker.
 - **Waarom:** de woorden zijn rustig tekst, en de vonk maakt het label herkenbaar.
 - **Alternatieven:** een voetnoot; alleen "AI"; de woorden ook in paars of in een kleurverloop.
+
+## Het liggende veld loopt in een kaart tot de randen en toont namen in vakken van 76 pixels
+
+- **Datum:** 23 december 2026
+- **Besluit:** `MatchPitch` past liggend in een kaart van 696 pixels (#2451).
+  - In een `Card` loopt het liggende veld op het scherm tot de zijranden van de kaart, zonder zijlijnen en ronde hoeken.
+    Op papier blijft het binnen de tekst.
+  - Een naam heeft een vak van hoogstens 4,75 rem (76 pixels).
+    Met vijf rijen is dat minder, omdat de rijen daar dichter op elkaar staan.
+    De keeper staat op 0,056 van de lengte van zijn doellijn en de rijen beslaan 0,389 (rechtop blijft het 0,075 en 0,365).
+  - De rondjes zijn liggend 2,5 rem, ook in een breed venster.
+  - Staan twee spelers van een team op dezelfde hoogte in rijen die naast elkaar liggen, zoals de middelste aanvallende middenvelder en de spits in 4-2-3-1, en zijn beide namen lang, dan staat een van de twee 1 rem lager.
+    Dat is zo tot een veld van 50 rem, waar de rijen te dicht op elkaar staan.
+    Lang is: de breedste regels van beide namen tellen samen 19 letters of meer.
+    Een naam breekt na een spatie of streepje, en alleen als hij niet in het vak past (ongeveer 11 letters).
+  - Staat er één ploeg op het veld, dan staat het halve veld liggend links, met wat onder het veld hoort (de wissels) ernaast.
+    Onder dat veld en ernaast staan de uitleg, en daaronder de zin en de lijst van de andere ploeg.
+  - `MatchPitch` heeft `heading` voor de kop van de kaart, op de regel van de clubs en formaties.
+- **Waarom:** naast de zijkolom van een wedstrijd is er 694 pixels.
+  Met het oude naamvak van ongeveer 56 pixels braken namen midden in een woord.
+  Het veld houdt zijn verhouding 16 bij 9 (3 bij 2 bij een volle formatie).
+- **Alternatieven:** het veld over de volle breedte met de zijkolom eronder; een vaste hoogte van 400 pixels; rondjes van 48 pixels met een hoger veld; de tegenstander rechts op het halve veld; de rijen verder uit elkaar in plaats van een speler lager (de afstand is dan niet genoeg zonder het veld breder te maken); de namen afbreken.

@@ -10,12 +10,13 @@ import {
   hasFiveInARow,
   isCrowdedFormation,
   isPackedFormation,
+  loweredSpots,
   parseFormation,
   pitchLayout,
   type PitchTeamLayout,
 } from './pitch-layout'
 import { PitchLines } from './PitchLines'
-import { PitchPlayer, type PitchPlayerData } from './PitchPlayer'
+import { PitchPlayer, type PitchPlayerData, pitchShownName } from './PitchPlayer'
 
 export type MatchPitchProps = ComponentPropsWithoutRef<'div'> & {
   /**
@@ -25,6 +26,12 @@ export type MatchPitchProps = ComponentPropsWithoutRef<'div'> & {
   children?: ReactNode
   /** Whether the match went into extra time: the rings then run to 120 minutes, not 90. */
   extraTime?: boolean | undefined
+  /**
+   * The heading of the card the line-up stands in, such as a `Heading`: it stands on the line
+   * of the clubs and their formations, which then stand on the right. It is also there when no
+   * team is on the pitch.
+   */
+  heading?: ReactNode
   /**
    * The level of the heading of a team that is not on the pitch, above the list of its players.
    */
@@ -123,6 +130,11 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
   // The lines of a too narrow pitch under which a row of the formation ends and another begins.
   const rowEnds = new Set(layout.spots.filter((spot) => spot.narrow.rowEnd).map((spot) => spot.narrow.row))
 
+  const lowered = loweredSpots(
+    placed.formation,
+    team.players.map((player) => pitchShownName(player.name, player.lead, player.shortName)),
+  )
+
   return (
     <ol
       aria-label={`Opstelling ${team.name}, ${placed.formation}`}
@@ -141,7 +153,12 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
         return (
           <PitchPlayer
             {...player}
-            className={spot?.attack === true ? 'hf-match-pitch-attack' : undefined}
+            className={
+              classNames(
+                spot?.attack === true && 'hf-match-pitch-attack',
+                lowered.has(index) && 'hf-match-pitch-lowered',
+              ) || undefined
+            }
             colour={team.colour}
             extraTime={extraTime}
             key={player.shirtNumber ?? `no-number-${index}`}
@@ -185,14 +202,18 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
  * under it the explanation of the marks.
  *
  * Every player on the pitch has the name under the disc, whole, at every width. A long name
- * runs over more lines, and the pitch is then higher where it needs to be. On a wide screen,
- * where a page has two columns, the discs and the shirt numbers are larger. With five in a row
- * or five rows only the discs are, and with six or more in a row neither is.
+ * runs over more lines, and the pitch is then higher where it needs to be. On an upright pitch
+ * in a wide window, where a page has two columns, the discs and the shirt numbers are larger.
+ * With five in a row or five rows only the discs are, and with six or more in a row neither is.
  *
  * Where the upright pitch is too narrow for the formations, as with large text on a phone,
  * each row of three or more breaks into lines of two, so no player covers another, and a short
  * line across the middle stands between two rows of a team. A screen reader doesn't hear that
  * line: the lists stay in the order of the line-up.
+ *
+ * A `heading` stands on the line of the teams and their formations. In a `Card`, a pitch that
+ * lies down runs to the edges of the card. A half pitch stands at the start of the line there,
+ * with `children` beside it.
  *
  * The pitch is as big as the number of teams on it. With two teams it is the whole pitch. With
  * one it is the half of that team, at the same scale, so the players are as big and as far
@@ -211,6 +232,7 @@ export const MatchPitch = ({
   children,
   className,
   extraTime = false,
+  heading,
   headingLevel,
   note,
   opponent,
@@ -235,72 +257,99 @@ export const MatchPitch = ({
   // Five in a row needs a wider pitch than four before the rows break into lines of two.
   const five = drawn.some(({ placed }) => hasFiveInARow(parseFormation(placed.formation) ?? []))
 
+  const teamNames =
+    drawn.length === 0 ? null : (
+      <div className="hf-match-pitch-teams">
+        {drawn.map(({ ours: isOurs, placed }) => {
+          const club = isOurs ? undefined : checkedClubColour(placed.team.colour)
+
+          return (
+            <span className="hf-match-pitch-team-name" key={placed.team.name}>
+              <span className="hf-match-pitch-team-club">
+                <span
+                  aria-hidden="true"
+                  className={classNames(
+                    'hf-match-pitch-swatch',
+                    isOurs && 'hf-match-pitch-swatch-ours',
+                    club !== undefined && 'hf-match-pitch-swatch-club',
+                  )}
+                  style={club === undefined ? undefined : ({ '--hf-club-colour': club } as CSSProperties)}
+                />
+                {placed.team.name}
+              </span>
+              <Tag className="hf-match-pitch-formation">{placed.formation ?? ''}</Tag>
+            </span>
+          )
+        })}
+      </div>
+    )
+  const field =
+    drawn.length === 0 ? null : (
+      <div
+        className={classNames(
+          'hf-match-pitch-field',
+          half && 'hf-match-pitch-field-half',
+          half && (drawn[0]?.ours === true ? 'hf-match-pitch-field-ours' : 'hf-match-pitch-field-theirs'),
+          crowded && 'hf-match-pitch-crowded',
+          packed && 'hf-match-pitch-packed',
+          five && 'hf-match-pitch-five',
+        )}
+      >
+        <PitchLines ends={['first', 'second']} />
+        {drawn.map(({ ours: isOurs, placed }) => (
+          <Team extraTime={extraTime} key={placed.team.name} ours={isOurs} placed={placed} />
+        ))}
+      </div>
+    )
+  const legend =
+    drawn.length === 0 ? null : (
+      <ul aria-label="Uitleg van de merken" className="hf-match-pitch-legend" role="list">
+        <li>
+          <span aria-hidden="true" className="hf-match-pitch-legend-disc">
+            9
+          </span>
+          Rugnummer
+        </li>
+        <li>Ring: minuten gespeeld</li>
+        <li>
+          <MatchIcon name="goal" /> Doelpunt
+        </li>
+        <li>
+          <MatchIcon name="yellowCard" /> Kaart
+        </li>
+        <li>
+          <MatchIcon name="out" /> Eruit gewisseld
+        </li>
+        <li>
+          <b aria-hidden="true">A</b> Aanvoerder
+        </li>
+      </ul>
+    )
+  // Beside a half pitch that lies down, what stands under everything else stands next to it.
+  const beside = half && children !== undefined && children !== null
+
   return (
     <div {...props} className={classNames('hf-match-pitch', className)}>
-      {drawn.length === 0 ? null : (
-        <>
-          <div className="hf-match-pitch-teams">
-            {drawn.map(({ ours: isOurs, placed }) => {
-              const club = isOurs ? undefined : checkedClubColour(placed.team.colour)
-
-              return (
-                <span className="hf-match-pitch-team-name" key={placed.team.name}>
-                  <span className="hf-match-pitch-team-club">
-                    <span
-                      aria-hidden="true"
-                      className={classNames(
-                        'hf-match-pitch-swatch',
-                        isOurs && 'hf-match-pitch-swatch-ours',
-                        club !== undefined && 'hf-match-pitch-swatch-club',
-                      )}
-                      style={club === undefined ? undefined : ({ '--hf-club-colour': club } as CSSProperties)}
-                    />
-                    {placed.team.name}
-                  </span>
-                  <Tag className="hf-match-pitch-formation">{placed.formation ?? ''}</Tag>
-                </span>
-              )
-            })}
-          </div>
-          <div
-            className={classNames(
-              'hf-match-pitch-field',
-              half && 'hf-match-pitch-field-half',
-              half && (drawn[0]?.ours === true ? 'hf-match-pitch-field-ours' : 'hf-match-pitch-field-theirs'),
-              crowded && 'hf-match-pitch-crowded',
-              packed && 'hf-match-pitch-packed',
-              five && 'hf-match-pitch-five',
-            )}
-          >
-            <PitchLines ends={['first', 'second']} />
-            {drawn.map(({ ours: isOurs, placed }) => (
-              <Team extraTime={extraTime} key={placed.team.name} ours={isOurs} placed={placed} />
-            ))}
-          </div>
-        </>
+      {heading === undefined || heading === null ? (
+        teamNames
+      ) : (
+        <div className="hf-match-pitch-header">
+          {heading}
+          {teamNames}
+        </div>
       )}
-      {drawn.length === 0 ? null : (
-        <ul aria-label="Uitleg van de merken" className="hf-match-pitch-legend" role="list">
-          <li>
-            <span aria-hidden="true" className="hf-match-pitch-legend-disc">
-              9
-            </span>
-            Rugnummer
-          </li>
-          <li>Ring: minuten gespeeld</li>
-          <li>
-            <MatchIcon name="goal" /> Doelpunt
-          </li>
-          <li>
-            <MatchIcon name="yellowCard" /> Kaart
-          </li>
-          <li>
-            <MatchIcon name="out" /> Eruit gewisseld
-          </li>
-          <li>
-            <b aria-hidden="true">A</b> Aanvoerder
-          </li>
-        </ul>
+      {half ? (
+        // A wrapper, because a container query can't place what is in its own container.
+        <div className="hf-match-pitch-one">
+          {field}
+          {legend}
+          {beside ? <div className="hf-match-pitch-beside">{children}</div> : null}
+        </div>
+      ) : (
+        <>
+          {field}
+          {legend}
+        </>
       )}
       {note}
       {withoutPitch.length === 0 ? null : (
@@ -310,7 +359,7 @@ export const MatchPitch = ({
           ))}
         </div>
       )}
-      {children}
+      {beside ? null : children}
     </div>
   )
 }

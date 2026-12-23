@@ -10,7 +10,8 @@
  * names fit, the whole pitch is 5 wide by 11 high when upright, and 16 by 9 when it lies down
  * (3 by 2 with a crowded formation). Heights are in `cqw`, hundredths of the width of the
  * pitch. No position of a player is stored: the formation and the order of the players are all
- * there is.
+ * there is. Only which of two players stands a line lower also depends on their names
+ * (`loweredSpots`).
  *
  * On a pitch too narrow for the formations, as on a phone with large text, the upright grid
  * breaks each row into lines of two. Every spot has its place in those lines too; the CSS of
@@ -30,6 +31,28 @@ export const lineUpSize = fieldPlayers + 1
 const keeperDepth = 0.075
 const rowsDepth = 0.365
 
+/**
+ * The same two distances on the pitch that lies down, along its width: the rows stand a little
+ * further apart there, so a name of 76 pixels has room in a pitch of 694 pixels.
+ */
+const lyingKeeperDepth = 0.056
+const lyingRowsDepth = 0.389
+
+/**
+ * The room a name may take along the pitch that lies down, as a share of its length: the room
+ * between the attacks of the two teams. With five rows the rows are closer and it is less.
+ */
+const lyingNameRoom = 1 - 2 * (lyingKeeperDepth + lyingRowsDepth)
+
+/**
+ * From this many letters two names at the same height, in rows that are closer than a name is
+ * wide, would touch: one of the two players then stands a line lower.
+ */
+const lettersThatTouch = 19
+
+/** About as many letters as fit on one line of a name box of 76 pixels. */
+const lettersPerLine = 11
+
 /** The length of the upright pitch when its names fit, in `cqw`: 11 for every 5 of width. */
 const uprightLength = 220
 
@@ -44,7 +67,7 @@ export type PitchSpot = {
   landscape: { row: string; x: number }
   /**
    * The share of the width of the half of the team that the name may use when the pitch lies
-   * down: the room between two rows, because the rows stand side by side there.
+   * down, where the rows stand side by side. The pitch also holds it to 76 pixels.
    */
   landscapeShare: number
   /**
@@ -142,13 +165,16 @@ const uprightTracks = (rows: number, ours: boolean) => {
     : `calc(${goal} - ${halfDisc}) ${row} minmax(calc(${halfway} + ${halfDisc}), auto)`
 }
 
+/** The part of the height of the pitch a row is spread over when the pitch lies down. */
+const lyingSpread = (rows: readonly number[]) => (Math.max(...rows) >= 5 ? 0.88 : 0.8)
+
 /**
  * The tracks of the lying grid of a team: the same room above and below, and between them
  * tracks that every row of the formation shares out evenly. A row of five or more uses more of
  * the height of the pitch.
  */
 const lyingTracks = (rows: readonly number[], tracks: number) => {
-  const spread = Math.max(...rows) >= 5 ? 0.88 : 0.8
+  const spread = lyingSpread(rows)
   const height = (share: number) => `calc(var(--hf-pitch-landscape-height) * ${round(share, 5)})`
   const room = height((1 - spread) / 2)
 
@@ -190,14 +216,9 @@ export function pitchLayout(
 
   const lines = [1, ...rows]
   const tracks = commonTracks(lines)
-  // The room between two rows, as a share of the length of the pitch.
-  const rowGap = rowsDepth / rows.length
-  // The attacks of the two teams are closer to each other than 0.13 of the length, so a name
-  // that lies down is never wider than that, also with only two rows.
-  const widest = 1 - 2 * (keeperDepth + rowsDepth)
-  // With five rows the columns stand so close that a name keeps more clear of the marks beside
-  // the discs of the next column.
-  const lyingShare = rows.length >= maxRows ? 0.85 : 0.95
+  const lyingRowGap = lyingRowsDepth / rows.length
+  // With five rows the columns stand closer than a name is wide.
+  const lyingName = rows.length >= maxRows ? lyingRowGap * 0.9 : lyingNameRoom
   const spots: PitchSpot[] = []
   // The rows from the top of the screen: ours attacks up, so its goalkeeper is at the bottom.
   const fromTopOfScreen = ours ? [...lines.keys()].reverse() : [...lines.keys()]
@@ -212,7 +233,7 @@ export function pitchLayout(
 
   lines.forEach((size, index) => {
     // The distance from the own goal line, as a share of the half of the team.
-    const depth = (keeperDepth + index * rowGap) * 2
+    const depth = (lyingKeeperDepth + index * lyingRowGap) * 2
     const span = tracks / size
 
     for (let position = 0; position < size; position++) {
@@ -227,7 +248,7 @@ export function pitchLayout(
         attack: index === rows.length,
         // The first track is the room above the players, so the players start at line 2.
         landscape: { row: `${2 + fromTop * span} / span ${span}`, x: percent(ours ? depth : 1 - depth) },
-        landscapeShare: percent(Math.min(rowGap, widest) * lyingShare * 2),
+        landscapeShare: percent(lyingName * 2),
         narrow: {
           column: alone ? '2 / span 2' : fromTop % 2 === 0 ? '1 / span 2' : '3 / span 2',
           row: firstLine[index]! + pair,
@@ -243,4 +264,69 @@ export function pitchLayout(
   })
 
   return { landscapeRows: lyingTracks(rows, tracks), portraitRows: uprightTracks(rows.length, ours), spots }
+}
+
+/**
+ * The letters of the widest line of a name in its box. A name breaks after a space or a hyphen,
+ * and only where the next word no longer fits: a short name of three words stays on one line.
+ */
+const widestLine = (name: string) => {
+  const lines = ['']
+
+  for (const word of name.split(/(?<=[ -])/)) {
+    const line = lines.at(-1)!
+
+    if (line !== '' && `${line}${word}`.trimEnd().length > lettersPerLine) {
+      lines.push(word)
+    } else {
+      lines[lines.length - 1] = `${line}${word}`
+    }
+  }
+
+  return Math.max(...lines.map((line) => line.trimEnd().length))
+}
+
+/**
+ * The players who stand a line lower on the pitch that lies down, as indexes in the line-up.
+ * With four or more rows the columns are closer than a long name is wide, so two players of
+ * neighbouring rows at the same height, such as an attacking midfielder and a lone striker,
+ * would have their names over each other. When both names are long, the player of the row with
+ * the fewest players stands lower, and of two rows as large the one further forward.
+ */
+export function loweredSpots(formation: null | string | undefined, names: readonly string[]): ReadonlySet<number> {
+  const rows = parseFormation(formation)
+  const lowered = new Set<number>()
+
+  if (rows === null || rows.length < 4 || names.length !== lineUpSize) {
+    return lowered
+  }
+
+  const spread = lyingSpread(rows)
+  let first = 0
+  // For each line, from the goalkeeper: who stands in it and at what height.
+  const lines = [1, ...rows].map((size) => {
+    const line = Array.from({ length: size }, (_, position) => ({
+      height: (1 - spread) / 2 + (spread * (position + 0.5)) / size,
+      index: first + position,
+      size,
+    }))
+    first += size
+
+    return line
+  })
+
+  for (const [number, line] of lines.slice(1).entries()) {
+    for (const forward of line) {
+      for (const back of lines[number]!) {
+        if (
+          Math.abs(forward.height - back.height) < 0.001 &&
+          widestLine(names[forward.index]!) + widestLine(names[back.index]!) >= lettersThatTouch
+        ) {
+          lowered.add(back.size < forward.size ? back.index : forward.index)
+        }
+      }
+    }
+  }
+
+  return lowered
 }

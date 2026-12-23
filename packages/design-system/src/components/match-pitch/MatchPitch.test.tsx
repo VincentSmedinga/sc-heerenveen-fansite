@@ -360,17 +360,94 @@ describe('MatchPitch', () => {
     expect(container.querySelector('.hf-match-pitch-note, .hf-match-pitch-rosters')).toBeNull()
   })
 
-  it('puts its children under the explanation of the marks and the lists', () => {
+  /** The classes, or the text, of what stands in the pitch and in the wrapper of a half. */
+  const partsOf = (container: HTMLElement) =>
+    [...container.querySelector('.hf-match-pitch')!.children].flatMap((child) =>
+      child.classList.contains('hf-match-pitch-one') ? [...child.children] : [child],
+    )
+
+  it('puts what stands beside a half pitch after the explanation of the marks, before the lists', () => {
     const { container } = render(
       <MatchPitch headingLevel={3} opponent={team('Testdorp FC', null)} ours={team('sc Heerenveen', '4-3-3')}>
+        <p>Wissels</p>
+      </MatchPitch>,
+    )
+    const children = partsOf(container)
+
+    expect(children.at(-1)?.classList.contains('hf-match-pitch-rosters')).toBe(true)
+    expect(children.at(-2)?.textContent).toBe('Wissels')
+    expect(children.at(-3)?.classList.contains('hf-match-pitch-legend')).toBe(true)
+  })
+
+  it('puts its children under the explanation of the marks of a whole pitch', () => {
+    const { container } = render(
+      <MatchPitch headingLevel={3} opponent={team('Testdorp FC', '4-4-2')} ours={team('sc Heerenveen', '4-3-3')}>
         <p>Wissels</p>
       </MatchPitch>,
     )
     const children = [...container.querySelector('.hf-match-pitch')!.children]
 
     expect(children.at(-1)?.textContent).toBe('Wissels')
-    expect(children.at(-2)?.classList.contains('hf-match-pitch-rosters')).toBe(true)
-    expect(children.at(-3)?.classList.contains('hf-match-pitch-legend')).toBe(true)
+    expect(children.at(-2)?.classList.contains('hf-match-pitch-legend')).toBe(true)
+    expect(container.querySelector('.hf-match-pitch-one, .hf-match-pitch-beside')).toBeNull()
+  })
+
+  it('marks a half pitch, and holds what stands beside it together', () => {
+    const { container } = render(
+      <MatchPitch headingLevel={3} ours={team('sc Heerenveen', '4-3-3')}>
+        <p>Wissels</p>
+      </MatchPitch>,
+    )
+
+    expect(container.querySelector('.hf-match-pitch > .hf-match-pitch-one > .hf-match-pitch-field-half')).not.toBeNull()
+    expect(container.querySelector('.hf-match-pitch-beside')?.textContent).toBe('Wissels')
+  })
+
+  it('puts the heading of the card on the line of the teams, before them', () => {
+    const { container } = render(
+      <MatchPitch
+        heading={<h2>Opstelling</h2>}
+        headingLevel={3}
+        opponent={team('Testdorp FC', '4-4-2')}
+        ours={team('sc Heerenveen', '4-3-3')}
+      />,
+    )
+    const header = container.querySelector('.hf-match-pitch-header')!
+
+    expect(header.children[0]?.textContent).toBe('Opstelling')
+    expect(header.children[1]?.classList.contains('hf-match-pitch-teams')).toBe(true)
+  })
+
+  it('keeps the heading when no team is on the pitch', () => {
+    const { container } = render(
+      <MatchPitch
+        heading={<h2>Opstelling</h2>}
+        headingLevel={3}
+        opponent={team('Testdorp FC', null)}
+        ours={team('sc Heerenveen', null)}
+      />,
+    )
+
+    expect(container.querySelector('.hf-match-pitch-header h2')?.textContent).toBe('Opstelling')
+    expect(container.querySelector('.hf-match-pitch-teams')).toBeNull()
+  })
+
+  it('adds no header without a heading', () => {
+    const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
+
+    expect(container.querySelector('.hf-match-pitch-header')).toBeNull()
+  })
+
+  it('marks the player who stands a line lower when two long names are level', () => {
+    const long = team('sc Heerenveen', '4-2-3-1')
+    const players = long.players.map((player, index) =>
+      index === 8 || index === 10 ? { ...player, name: { surname: 'Voorbeeldstra' } } : player,
+    )
+    const { container } = renderPitch({ ...long, players }, team('Testdorp FC', '4-4-2'))
+    const lowered = container.querySelectorAll('.hf-match-pitch-lowered')
+
+    expect(lowered).toHaveLength(1)
+    expect(lowered[0]?.textContent).toContain('Voorbeeldstra')
   })
 
   it('puts its note under the explanation of the marks and above the list of a team that is not on it', () => {
@@ -384,12 +461,12 @@ describe('MatchPitch', () => {
         <p>Wissels</p>
       </MatchPitch>,
     )
-    const children = [...container.querySelector('.hf-match-pitch')!.children]
+    const children = partsOf(container)
 
     expect(children.at(-4)?.classList.contains('hf-match-pitch-legend')).toBe(true)
-    expect(children.at(-3)?.textContent).toBe('Een opmerking')
-    expect(children.at(-2)?.classList.contains('hf-match-pitch-rosters')).toBe(true)
-    expect(children.at(-1)?.textContent).toBe('Wissels')
+    expect(children.at(-3)?.textContent).toBe('Wissels')
+    expect(children.at(-2)?.textContent).toBe('Een opmerking')
+    expect(children.at(-1)?.classList.contains('hf-match-pitch-rosters')).toBe(true)
   })
 
   it('puts the heading of a team that is not on the pitch at the level it is given', () => {

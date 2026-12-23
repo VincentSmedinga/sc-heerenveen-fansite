@@ -66,11 +66,14 @@ describe('the wide forms of a match on paper in Firefox', () => {
 
   it('lays the pitch down as its queries do, with the height in rem instead of cqw', () => {
     const file = 'match-pitch/match-pitch.css'
-    const wide = queriedIn(file, '@container hf-match-pitch (min-width: 40rem)')
+    // What is for the screen only, the pitch that runs to the edges of its card, has no copy.
+    const wide = queriedIn(file, '@container hf-match-pitch (min-width: 40rem)').filter(
+      ({ conditions }) => !conditions.includes('@media screen'),
+    )
     const rosters = wide.filter((rule) => rule.selector === '.hf-match-pitch-rosters')
     const pitch = wide.filter((rule) => rule.selector !== '.hf-match-pitch-rosters')
-    // A wide window: the larger discs, under the same media query on paper.
-    const discs = queriedIn(file, '@container hf-match-pitch not (max-width: 18rem)')
+    // A player who stands a line lower, up to a width that paper does not reach.
+    const lowered = queriedIn(file, '@container hf-match-pitch (min-width: 40rem) and (max-width: 50rem)')
 
     // Without a query Firefox does not know the width of the field: the pitch on paper is
     // about 40 rem wide, and half of that with one team.
@@ -83,15 +86,15 @@ describe('the wide forms of a match on paper in Firefox', () => {
 
     // The sketch of a formation and the pitch of a season have the same classes but are no
     // container of this name, so each copy names the pitch of a match.
-    const expected = [...pitch, ...rosters, ...discs].map((rule) => ({
+    const expected = [...pitch, ...rosters, ...lowered].map((rule) => ({
       ...rule,
       declaration: height(rule),
-      selector: rule.selector.startsWith('.hf-match-pitch >') ? rule.selector : `.hf-match-pitch ${rule.selector}`,
+      selector: rule.selector.startsWith('.hf-match-pitch ') ? rule.selector : `.hf-match-pitch ${rule.selector}`,
     }))
 
     expect(pitch.length).toBeGreaterThan(50)
     expect(rosters).toHaveLength(1)
-    expect(discs.length).toBeGreaterThan(0)
+    expect(lowered.length).toBeGreaterThan(0)
     expect(written(copiesOf(file))).toEqual(written(expected))
   })
 })
