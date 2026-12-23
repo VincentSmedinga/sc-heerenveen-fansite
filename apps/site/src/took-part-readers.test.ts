@@ -77,8 +77,13 @@ describe('what the site reads of a season in which a player did not take part', 
     expect(names.get(back.rowId)?.href).toContain('lars-leen')
     expect(names.get(away.rowId)?.href).toBeUndefined()
 
-    const [subject] = await readStorySubjects(database.db, [{ matchId: null, personId: away.personId }])
+    const [subject, own] = await readStorySubjects(database.db, [
+      { matchId: null, personId: away.personId },
+      { matchId: null, personId: back.personId },
+    ])
 
-    expect(subject).not.toMatchObject({ publicPath: expect.stringContaining('bram-bank') })
+    expect(subject).toMatchObject({ formPath: '/fans/fan-e-tribune/spelers/bram-bank', name: 'Bram Bank' })
+    expect(subject).toHaveProperty('publicPath', undefined)
+    expect(own).toMatchObject({ formPath: '/fans/fan-e-tribune/spelers/lars-leen', publicPath: '/spelers/lars-leen' })
   })
 })

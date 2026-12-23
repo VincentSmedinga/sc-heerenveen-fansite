@@ -1,6 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { clubs, matches, persons, supporters, supporterStories } from '@fansite/db/schema'
+import { clubs, matches, persons, players, supporters, supporterStories } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -80,6 +80,10 @@ const send = (text: string, match = 0, at = now, mode: 'change' | 'create' = 'cr
   saveStory(database.db, { matchId: matchIds[match]!, mode, now: at, supporterId: fan, text })
 
 const stories = () => database.db.select().from(supporterStories)
+
+/** A person has a page when he is in a squad. */
+const addSquadRow = (personId: number, name: string) =>
+  database.db.insert(players).values({ personId, searchTerm: name, season: '2026/27', sourceName: name })
 
 describe('a story of a fan', () => {
   it('waits for the editors, and is listed with its match and the address of its form', async () => {
@@ -254,10 +258,12 @@ describe('a story of a fan at a player (#2233)', () => {
     saveStory(database.db, { mode, now, personId, supporterId: fan, text })
 
   beforeEach(async () => {
+    await database.db.delete(players)
     await database.db.delete(persons)
     const [person] = await database.db.insert(persons).values({ name: 'Jan de Vries', slug: 'jan-de-vries' })
 
     personId = person.insertId
+    await addSquadRow(personId, 'Jan de Vries')
   })
 
   it('is one for each player, beside the stories at matches', async () => {
@@ -328,6 +334,7 @@ describe('the stories of Fan ’e tribune as a whole (#2275)', () => {
   it('counts the approved stories and the matches and players they are about', async () => {
     const [person] = await database.db.insert(persons).values({ name: 'Dylan Vente', slug: 'dylan-vente' })
 
+    await addSquadRow(person.insertId, 'Dylan Vente')
     await add('Een', { matchId: matchIds[0]! })
     await add('Twee', { matchId: matchIds[0]! })
     await add('Drie', { matchId: matchIds[1]! })

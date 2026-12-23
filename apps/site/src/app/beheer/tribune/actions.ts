@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 
 import {
   decideStory,
+  isHiddenStory,
   type StoryDecision,
   type StoryView,
   storyViewOf,
@@ -61,5 +62,8 @@ async function decide(
     redirect(tribuneViewPath(viewOfStatus[result.status], { gewijzigd: id }))
   }
 
-  redirect(tribuneViewPath(back, { melding: result.answer === 'gone' ? 'weg' : notice, verhaal: id }))
+  const hidden = notice === 'goedgekeurd' && result.answer === 'done' && (await isHiddenStory(getDatabase().db, id))
+  const melding = hidden ? 'goedgekeurd-zonder-pagina' : notice
+
+  redirect(tribuneViewPath(back, { melding: result.answer === 'gone' ? 'weg' : melding, verhaal: id }))
 }

@@ -5,9 +5,9 @@ import type { LatestStory, OwnStory } from '#src/fans/stories'
 import type { StorySubject } from '#src/fans/story-subject'
 
 import { tribunePath } from '#src/fans-paths'
-import { storyDay } from '#src/fans/stories-form'
+import { noPlayerPageText, storyDay } from '#src/fans/stories-form'
 import { storyMatchMoment } from '#src/fans/story-match'
-import { storySubjectName } from '#src/fans/story-name'
+import { isAboutPlayerWithoutPage, storySubjectName } from '#src/fans/story-name'
 import { StoryState } from '#src/fans/StoryBits'
 
 import { PageLogIn } from '../inloggen/PageLogIn'
@@ -75,22 +75,29 @@ export function OwnStories({ stories }: { stories: readonly OwnStory[] }) {
         </Card>
       ) : (
         <List loose plain role="list">
-          {stories.map((story) => (
-            <List.Item key={story.path}>
-              <Card as="div">
-                <StoryQuote source={<Source name="Jij" subject={story.subject} submittedAt={story.submittedAt} />}>
-                  {story.text}
-                </StoryQuote>
-                <StoryState status={story.status} />
-                <CardLink
-                  aria-label={`Wijzigen: het verhaal over ${storySubjectName(story.subject)}`}
-                  href={story.path}
-                >
-                  Wijzigen
-                </CardLink>
-              </Card>
-            </List.Item>
-          ))}
+          {stories.map((story) => {
+            const withoutPage = isAboutPlayerWithoutPage(story.subject)
+            // Without a page the fan can only read and delete the story (issue 2420).
+            const action = withoutPage ? 'Bekijken' : 'Wijzigen'
+
+            return (
+              <List.Item key={story.path}>
+                <Card as="div">
+                  <StoryQuote source={<Source name="Jij" subject={story.subject} submittedAt={story.submittedAt} />}>
+                    {story.text}
+                  </StoryQuote>
+                  <StoryState status={story.status} withoutPage={withoutPage} />
+                  {withoutPage ? <Text>{noPlayerPageText}</Text> : null}
+                  <CardLink
+                    aria-label={`${action}: het verhaal over ${storySubjectName(story.subject)}`}
+                    href={story.path}
+                  >
+                    {action}
+                  </CardLink>
+                </Card>
+              </List.Item>
+            )
+          })}
         </List>
       )}
     </>
@@ -145,8 +152,12 @@ function Source({ name, subject, submittedAt }: { name: string; subject: StorySu
   )
 }
 
-/** The subject of a story as a link to the page of the match or the player. */
+/** The subject of a story as a link to the page of the match or the player, when it has one. */
 function SubjectLink({ subject }: { subject: StorySubject }) {
+  if (subject.publicPath === undefined) {
+    return storySubjectName(subject)
+  }
+
   return (
     <Link href={subject.publicPath}>
       {storySubjectName(subject)}
