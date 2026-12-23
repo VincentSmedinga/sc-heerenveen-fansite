@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { rulesOf } from '../../css-rules'
 import { MatchHeader, type MatchHeaderProps } from './MatchHeader'
 
 const props: MatchHeaderProps = {
@@ -194,6 +197,22 @@ describe('MatchHeader', () => {
     expect(seen(container.querySelector('.hf-match-header-scorers')!)).toContain(
       '12’\u00a0Hoekstra\u00a0· 58’\u00a0Wiersma',
     )
+  })
+
+  it('gives each goal a line without a dot, and puts them beside each other where there is room', () => {
+    const css = readFileSync(join(import.meta.dirname, 'match-header.css'), 'utf8')
+    const wide = '@container hf-match-header (inline-size >= 40rem)'
+    const displayOf = (selector: string, inWide: boolean) =>
+      rulesOf(css)
+        .filter((rule) => rule.selector.split(/,\s*/).includes(selector) && rule.declaration.startsWith('display:'))
+        .filter((rule) => !rule.conditions.includes('@layer hf.print'))
+        .filter((rule) => rule.conditions.includes(wide) === inWide)
+        .map((rule) => rule.declaration)
+
+    expect(displayOf('.hf-match-header-goal', false)).toEqual(['display: block'])
+    expect(displayOf('.hf-match-header-separator', false)).toEqual(['display: none'])
+    expect(displayOf('.hf-match-header-goal', true)).toEqual(['display: inline'])
+    expect(displayOf('.hf-match-header-separator', true)).toEqual(['display: inline'])
   })
 
   it('writes "str." and "e.d." as abbreviations, and in full for a screen reader', () => {

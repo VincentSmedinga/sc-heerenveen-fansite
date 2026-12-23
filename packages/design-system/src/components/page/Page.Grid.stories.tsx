@@ -240,6 +240,19 @@ const layouts = {
       </>
     ),
   },
+  wideMain: {
+    areas: { narrow: ['head', 'main', 'side'], wide: ['head head', 'main side'] },
+    columns: 'wide-main',
+    render: () => (
+      <>
+        <Head />
+        <MainCell />
+        <Page.Section area="side" aria-labelledby="wide-main-side-title">
+          <Card id="wide-main-side-title" title="Smalle kolom" />
+        </Page.Section>
+      </>
+    ),
+  },
 } satisfies Record<string, Layout>
 
 const page = ({ areas, columns, render }: Layout) => (
@@ -260,6 +273,10 @@ export const FirstOnly = meta.story({
 })
 export const EqualOnly = meta.story({ name: 'Met twee gelijke kolommen', render: () => page(layouts.equal) })
 export const StartOnly = meta.story({ name: 'Met een zijkolom links', render: () => page(layouts.start) })
+export const WideMain = meta.story({
+  name: 'Met een brede hoofdkolom en een smalle zijkolom',
+  render: () => page(layouts.wideMain),
+})
 export const ToolbarOnly = meta.story({
   name: 'Met een werkbalk naast de kop, met twee bedieningselementen',
   render: () => page(layouts.toolbar),

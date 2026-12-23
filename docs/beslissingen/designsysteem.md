@@ -8328,6 +8328,7 @@
   Een kaart met een `MatchHeader` heeft boven en onder de helft van de grote ruimte (12 pixels), en de balk staat er een kleine stap onder.
   De namen staan vanaf 19 rem links en rechts met de uitslag in het midden, dus ook op een telefoon.
   Onder 40 rem staan de doelpuntenmakers onder de namen en de uitslag, elke club op de helft van de breedte.
+  Daar heeft elk doelpunt een eigen regel, zonder punt erachter; vanaf 40 rem staan ze naast elkaar met een punt ertussen (#2453).
   De pil staat daar op een eigen regel onder de namen, zodat een lange pil als "Voorbeschouwing" een naam niet breekt.
   Smaller, zoals met grote tekst, staat elke club met zijn doelpunten op een eigen regel.
 - **Waarom:** de opstelling komt zo op het eerste scherm.
