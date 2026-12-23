@@ -881,6 +881,9 @@ Slaat de redactie een verslag als `klaar` op, dan bewaart `saveReport` elke spel
 De redactie beslist erover op `/beheer/spelers/kwaliteit/spelerscijfers/<seizoen>` (zie _De kwaliteit van de gegevens_).
 Kan de database niet worden gelezen, dan blijven de kaarten weg en houdt de rest van de pagina zijn inhoud.
 
+De kerngetallen van een speler zijn klein, met één regel eronder die de jaren noemt en wat de telling beperkt (`playerKeyFigures` in `src/player-key-figures.ts`).
+Een oud-speler kan boven die cijfers een inleiding hebben die een taalmodel schreef: [`src/player-introductions.md`](src/player-introductions.md) zegt hoe je er een maakt en controleert.
+
 ### Lijstpagina's
 
 Een lijst over alle seizoenen waarvan een kaart op een themapagina alleen het begin toont, staat heel op een eigen pagina onder die themapagina (#2055), met een adres van haar thema en één Nederlands woord, zoals `/spelers/doelpunten/doelpuntenmakers`, ook als de lijst alle seizoenen telt (#2076).

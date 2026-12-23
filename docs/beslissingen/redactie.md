@@ -3925,3 +3925,14 @@
 - **Besluit:** er komt geen bewaartijd, en "individuele paginaweergaven bewaren" blijft uit.
 - **Waarom:** totalen zeggen niets over een persoon, en een lange reeks toont het verloop.
 - **Alternatieven:** een bewaartijd instellen.
+
+## De inleiding van een speler mag langer dan één zin, met het label en na goedkeuring
+
+- **Datum:** 23 december 2026
+- **Besluit:** de inleiding van een speler is een uitzondering op regel 1 van _Inleidingen en toelichtingen_ (#2434).
+  Ze heeft alleen feiten uit onze gegevens, zonder oordeel en zonder reden, en altijd het label "Gegenereerd door AI" direct erna.
+  De tekst wordt na de review samengevoegd, en de projecteigenaar keurt haar goed op acceptatie vóór ze ergens anders online staat.
+  Wie haar wil laten verbeteren of weghalen, gebruikt het contactformulier.
+- **Waarom:** de lezer weet wie de tekst schreef, en bij één alinea geldt het label zichtbaar voor alles.
+  De projecteigenaar leest elke tekst op de pagina zelf.
+- **Alternatieven:** een voetnoot; alleen "AI"; een label in paars of een kleurverloop; de pull request zelf als goedkeuring.
