@@ -22,8 +22,6 @@ import {
   figureRows,
   goalkeeperRows,
   maxMinutesSentence,
-  minutesPerGoalMinGoals,
-  minutesPerGoalSentence,
   type RankedFigure,
   rankedPlaces,
   reportPlaces,
@@ -52,9 +50,7 @@ type Ranking = {
   heading: string
   line: (total: number, figures: ReportFigures) => string
   /** A sentence under the table that says how the list counts, when it needs one. */
-  note?: (figures: ReportFigures, allGoals: number) => string
-  /** The table has no bar and no bold column: a lower figure is better. */
-  plain?: true
+  note?: (figures: ReportFigures) => string
   /** The second column of figures, beside `column`. */
   second?: TableColumn
   /** The places show their minutes as a share of the most a player could have played. */
@@ -70,7 +66,7 @@ type Ranking = {
  * of the card, with the season and the chosen competition kept. It is no part of the image of
  * the share button. `figure` is the card, so the link goes where the card goes.
  */
-function AllPlayersLink({
+export function AllPlayersLink({
   competition,
   figure,
   season,
@@ -152,23 +148,6 @@ const rankings = {
     shares: true,
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die speelden`,
     unknown: 'de minuten',
-  },
-  minutesPerGoal: {
-    anchor: 'minuten-per-doelpunt',
-    caption: 'spelers met de beste verhouding minuten per doelpunt bij sc Heerenveen',
-    column: tableColumns.minutesPerGoal,
-    empty: `Nog niemand maakte ${minutesPerGoalMinGoals} doelpunten in de verslagen.`,
-    emptyOver: (season: string) => `In de verslagen van ${season} maakte niemand ${minutesPerGoalMinGoals} doelpunten.`,
-    heading: 'Minuten per doelpunt',
-    line: (total: number) =>
-      total === 1
-        ? `1 speler maakte minstens ${minutesPerGoalMinGoals} doelpunten`
-        : `${total} spelers maakten minstens ${minutesPerGoalMinGoals} doelpunten`,
-    note: minutesPerGoalSentence,
-    plain: true,
-    topLine: (total: number) =>
-      `De top ${reportPlaces} van ${total} spelers met minstens ${minutesPerGoalMinGoals} doelpunten`,
-    unknown: 'de minuten en doelpunten',
   },
   substituted: {
     anchor: 'finishers',
@@ -280,16 +259,14 @@ export function AllPlayersCard({
  * A card with the top five of a figure (the assists, the minutes, the goals of substitutes, the
  * whole matches, the times off, the times on or the cards): a line under the heading for how
  * many players it is, the table with equal places shared, and under it what the figures rest
- * on. Minuten per doelpunt (#2292) has one column without a bar, the lowest figure first, and a
- * line that says which goals and matches it counts. The cards have two columns, the yellow and
- * the red, and a sentence under the table that says how a yellow-red card counts. Betrokken bij
- * doelpunten (#2289) has three: the goals, the assists and their total, which the places
- * follow. The card is soft, unless `surface` says otherwise, and has the button for an image.
+ * on. The cards have two columns, the yellow and the red, and a sentence under the table that
+ * says how a yellow-red card counts. Betrokken bij doelpunten (#2289) has three: the goals, the
+ * assists and their total, which the places follow. The card is soft, unless `surface` says
+ * otherwise, and has the button for an image.
  * The card Invallers die scoorden differs (#2098): its line counts goals, and each player has a
  * row of their own, that opens to the matches in which the player scored after coming on.
  */
 export function RankingCard({
-  allGoals = 0,
   competition,
   competitions,
   figure,
@@ -299,11 +276,6 @@ export function RankingCard({
   substituteMatches,
   surface = 'soft',
 }: {
-  /**
-   * The goals the list of scorers counts for the choice, in all the played matches: what the
-   * line of Minuten per doelpunt sets its goals against.
-   */
-  allGoals?: number
   competition: CompetitionChoice
   /** The competitions of the matches of the season, which name the league. */
   competitions: readonly string[]
@@ -349,12 +321,11 @@ export function RankingCard({
           <TopScorersTable
             caption={`De top ${reportPlaces} van de ${words.caption} in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
             figure={words.column}
-            plain={words.plain}
             rows={rows}
             secondFigure={words.second}
             thirdFigure={words.third}
           />
-          {words.note === undefined ? null : <Text appearance="meta">{words.note(figures, allGoals)}</Text>}
+          {words.note === undefined ? null : <Text appearance="meta">{words.note(figures)}</Text>}
         </>
       )}
       <Footing figures={figures} what={words.unknown} />
