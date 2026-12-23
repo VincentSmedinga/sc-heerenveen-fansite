@@ -19,6 +19,7 @@ import {
   listPlayerSeasons,
   readPlayerValues,
   removePlayer,
+  restorePlayer,
   validatePlayer,
 } from '#src/beheer/players'
 import { requireRole } from '#src/beheer/require-role'
@@ -246,6 +247,23 @@ export async function submitRemovePlayer(playerId: number): Promise<void> {
       : outcome === 'done'
         ? listPath(found.player.season, 'weggehaald')
         : playerPath(id, outcome === 'in-use' ? 'blijft' : 'was-al-weg'),
+  )
+}
+
+/** Puts a player who is out of the squad of his season back in it (issue 2412). */
+export async function submitRestorePlayer(playerId: number): Promise<void> {
+  const { userId } = await requireRole('owner', 'editor')
+  const { db } = getDatabase()
+  const id = parseItemId(playerId)
+
+  if (id === undefined) {
+    redirect(`${playersPath}?fout=weg`)
+  }
+
+  const outcome = await forgettingPlayerPages(() => restorePlayer(db, userId, id))
+
+  redirect(
+    outcome === 'missing' ? `${playersPath}?fout=weg` : playerPath(id, outcome === 'done' ? 'teruggezet' : 'al-terug'),
   )
 }
 

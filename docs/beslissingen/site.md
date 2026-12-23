@@ -4366,6 +4366,7 @@
   Elke persoon in één lijst (duizenden keuzes).
   Bij het aanpassen een speler naar de persoon van een andere pagina verplaatsen (een stille samenvoeging).
   Elke speler zonder persoon bij het aanpassen een persoon geven (dezelfde oude speler zou in elk seizoen een eigen persoon krijgen).
+- **Later:** sinds 23 december 2026 kan de redactie een speler die uit de selectie is terugzetten, en staat wie niet heeft meegedaan voor bezoekers niet bij dat seizoen; zie _Een speler die niet heeft meegedaan, staat voor bezoekers niet bij dat seizoen_ (#2412).
 - **Later:** zie _De naam van een speler hoort bij de persoon, de tekst op een regel is de naam van de bron_ in `hosting-en-data.md` (26 november 2026): een andere naam gaat alleen naar de persoon, en een speler zonder persoon die een andere naam krijgt, krijgt een persoon.
   Het formulier weigert bij het aanpassen geen naam meer.
 - **Later:** zie _Uit de selectie halen staat in een kaart naast het formulier van een speler_ (23 december 2026): de knop staat open in de kaart "Selectie", zonder uitklapblok.
@@ -13342,6 +13343,7 @@
     Elke publieke vraag naar `players` gebruikt ze.
   - **Geen nieuwe kolom:** wat bezoekers zien, volgt uit de gegevens.
   - **De persoon houdt zijn slug**, zodat het adres na terugzetten hetzelfde is.
-  - **Terugzetten** staat in het logboek als een wijziging van een speler (`player.edit`), want een eigen actie vraagt een migratie.
+  - **Terugzetten** gaat met de knop "Weer in de selectie zetten" in de kaart "Selectie".
+    Het staat in het logboek als een wijziging van een speler (`player.edit`), want een eigen actie vraagt een migratie.
 - **Waarom:** iemand die het hele seizoen was verhuurd, hoort niet bij de spelers van dat seizoen.
 - **Alternatieven:** hem laten staan; hem tonen als verhuurd; een eigen merk op het formulier.

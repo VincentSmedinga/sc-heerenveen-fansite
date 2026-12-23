@@ -514,6 +514,7 @@ describe('the form of a player', () => {
 
     expect(card).toContain('zit in de selectie van 2019/20.')
     expect(card).toContain('Dit haalt Pelle van Amersfoort uit de selectie')
+    expect(card).toContain('staat voor bezoekers niet meer bij dit seizoen')
     expect(card).toContain('aria-label="Pelle van Amersfoort uit de selectie halen"')
     expect(card).not.toContain('<summary')
   })
@@ -537,12 +538,13 @@ describe('the form of a player', () => {
     expect(card).toContain('heeft in 2019/20 doelpunten of wedstrijden op zijn naam')
   })
 
-  it('says in the card that a player is out of the squad already', async () => {
+  it('says in the card that a player is out of the squad, and has a button to put him back', async () => {
     const html = await playerForm(await idOf('Jan Vos'))
     const card = squadCard(html)
 
     expect(card).toContain('Jan Vos is uit de selectie van 2019/20.')
-    expect(card).not.toContain('<button')
+    expect(card).toContain('aria-label="Jan Vos weer in de selectie zetten"')
+    expect(card).not.toContain('uit de selectie halen')
     expect(html).toContain('Hij heeft nog geen persoon')
   })
 
@@ -551,6 +553,8 @@ describe('the form of a player', () => {
     ['ongewijzigd', 'Niets veranderd'],
     ['blijft', 'Niet weggehaald'],
     ['was-al-weg', 'Niets veranderd'],
+    ['teruggezet', 'Teruggezet'],
+    ['al-terug', 'Niets veranderd'],
   ])('says what the last action did: %s', async (word, title) => {
     expect(await playerForm(pelleId, { gedaan: word })).toMatch(
       new RegExp(`<p[^>]*role="status"[^>]*><strong[^>]*>${title}\\.</strong>`, 'u'),
