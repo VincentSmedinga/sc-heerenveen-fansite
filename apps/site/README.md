@@ -1550,6 +1550,9 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
     Een volgend scherm voegt een regel toe door een item aan een deel in `src/app/beheer/page.tsx` toe te voegen.
 - `/beheer/berichten` is alleen voor de eigenaar en de redacteuren: de 50 nieuwste verhalen van alle bronnen die op de site staan of die er niet op staan, met bronnen, kop als link, tijd en wie een verhaal verborg (zie _Berichten verbergen_).
 - `/beheer/berichten/mail/<nummer>` is alleen voor de eigenaar en de redacteuren: de regels van één mail over twijfelgevallen (zie _De pagina van een mail over twijfelgevallen_).
+- `/beheer/inleidingen` is alleen voor de eigenaar en de redacteuren: alle inleidingen van spelers uit `src/player-introductions.json` met hun hele tekst, per ronde (het nummer van het issue), de nieuwste bovenaan, en binnen een ronde op achternaam.
+  Bovenaan staan links naar de rondes.
+  De pagina leest alleen: een tekst verander je in het bestand (zie [`src/player-introductions.md`](src/player-introductions.md)).
 - `/beheer/artikelen` is voor elke rol: de artikelen van de redactie schrijven, bekijken, publiceren en intrekken (zie _Artikelen schrijven_).
   Een auteur ziet alleen de artikelen die hij maakte (`created_by`), en publiceert en trekt alleen die in (#1159); de serveracties weigeren een artikel van een ander.
 - `/beheer/fantest` is voor elke rol: de maandelijkse quiz van de redactie (zie _De Fankwis van de redactie_).
