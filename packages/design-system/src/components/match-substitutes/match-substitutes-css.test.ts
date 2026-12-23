@@ -27,9 +27,9 @@ describe('match-substitutes.css', () => {
     expect(css).toMatch(/\.hf-pitch-player-disc \{\s*flex: none/u)
   })
 
-  it('gives the bench the space between the parts of the card above it', () => {
+  it('gives the sentence about the bench the space between the parts of the card above it', () => {
     expect(css).toMatch(
-      /\.hf-match-substitutes-bench \{[^}]*margin-block-start: calc\(var\(--hf-space-m\) - var\(--hf-space-s\)\)/u,
+      /\.hf-match-substitutes-none \{[^}]*margin-block-start: calc\(var\(--hf-space-m\) - var\(--hf-space-s\)\)/u,
     )
   })
 })

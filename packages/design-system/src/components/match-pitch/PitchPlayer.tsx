@@ -44,8 +44,11 @@ export type PitchPlayerData = {
    * reader and the list of a team that is not on the pitch keep `name`.
    */
   shortName?: string | undefined
-  /** The minute he was substituted. Leave it out for a player who stayed on or was sent off. */
-  substitutedOffAt?: number | undefined
+  /**
+   * The minute he was substituted, or `null` when nobody knows it. Leave it out for a player
+   * who stayed on or was sent off.
+   */
+  substitutedOffAt?: null | number | undefined
 }
 
 /** A goal of the player. `ownGoal` is a goal against his own team. */
@@ -167,7 +170,7 @@ export function pitchPlayerSentence(player: PitchPlayerData): string {
   }
 
   if (player.substitutedOffAt !== undefined) {
-    parts.push(`eruit ${pitchMinute(player.substitutedOffAt)}`)
+    parts.push(withMinute('eruit', player.substitutedOffAt))
   }
 
   parts.push(`${player.minutesPlayed} ${player.minutesPlayed === 1 ? 'minuut' : 'minuten'}`)

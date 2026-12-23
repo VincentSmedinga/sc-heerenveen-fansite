@@ -7766,6 +7766,7 @@
   Bij de meeste wedstrijden kennen we de bank niet, dus een zin als "Geen spelers op de bank" zou daar onjuist zijn.
   Een stip met een lege ring zou een speler die niet speelde op een wisselaar laten lijken.
 - **Alternatieven:** de bank alleen in Beheer houden; een zin als "De bank is niet bekend", die overal zou staan; de stip met een lege ring.
+- **Later:** zie _Wie op de bank bleef, staat zonder eigen kopje in de lijst van de wissels_ (23 december 2026): het label "Op de bank" en de aparte lijst zijn weg.
 
 ## Een sorteerknop staat met zijn focusrand binnen het vlak van de tabel
 
@@ -8390,8 +8391,26 @@
 ## Tussen de onderdelen van de kaart "Opstelling" staat `--hf-space-m`
 
 - **Datum:** 23 december 2026
-- **Besluit:** onder het veld en zijn uitleg staat tussen de onderdelen van de kaart (de opmerkingen, de lijst van elk team, de wissels van elk team en "Op de bank") `--hf-space-m` (#2465).
-  Tussen een kop en wat erbij hoort, staat `--hf-space-s`, en onder "Op de bank" `--hf-space-xs`.
+- **Besluit:** onder het veld en zijn uitleg staat tussen de onderdelen van de kaart (de opmerkingen, de lijst van elk team, de wissels van elk team met de bank) `--hf-space-m` (#2465).
+  Tussen een kop en wat erbij hoort, staat `--hf-space-s`.
   Het veld en wat erboven staat, veranderen niet.
 - **Waarom:** een kop hoort bij wat eronder staat, en niet bij de naam erboven.
 - **Alternatieven:** alleen boven "Wissels" meer ruimte (dan verschillen de onderdelen onderling).
+
+## Een basisspeler in de lijst die eruit ging, heeft de rode pijl onder zijn naam
+
+- **Datum:** 23 december 2026
+- **Besluit:** in de lijst onder het veld staat bij een basisspeler die eruit ging op de tweede regel onder zijn naam de rode pijl omlaag en de minuut, zonder het woord "eruit" (#2465).
+  Is hij ook aanvoerder, dan staan "aanvoerder" en de pijl op die regel, met een punt ertussen.
+  Een schermlezer hoort "eruit in minuut 74" na de doelpunten en de kaarten.
+  Het veld zelf blijft "eruit 62’" schrijven.
+- **Waarom:** zo houden de doelpunten en kaarten de regel van de naam, zoals bij de wissels.
+- **Alternatieven:** achter de naam bij de andere tekens (de regel loopt dan eerder door); het woord "eruit" erbij, zoals op het veld (de pijl zegt het al).
+
+## Wie op de bank bleef, staat zonder eigen kopje in de lijst van de wissels
+
+- **Datum:** 23 december 2026
+- **Besluit:** onder "Wissels `<team>`" staan in één lijst eerst wie erin kwam en direct daarna wie op de bank bleef, op rugnummer, zonder kopje "Op de bank" (#2465).
+  Een schermlezer hoort één lijst, met bij wie niet speelde "niet ingevallen".
+- **Waarom:** de ring, de pijl en de minuut zeggen al wie erin kwam, en de kaart heeft zo een onderdeel minder.
+- **Alternatieven:** het kopje "Op de bank" houden (een extra onderdeel in een volle kaart).

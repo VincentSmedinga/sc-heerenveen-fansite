@@ -16,7 +16,7 @@ import {
   type PitchTeamLayout,
 } from './pitch-layout'
 import { PitchLines } from './PitchLines'
-import { PitchPlayer, type PitchPlayerData, pitchShownName } from './PitchPlayer'
+import { pitchMinute, PitchPlayer, type PitchPlayerData, pitchShownName } from './PitchPlayer'
 import { markWords, PlayerMarks } from './PlayerMarks'
 
 export type MatchPitchProps = ComponentPropsWithoutRef<'div'> & {
@@ -116,16 +116,19 @@ function Roster({ headingLevel, placed }: { headingLevel: Exclude<HeadingLevel, 
 
 /**
  * The line of a player in the list of a team that is not on the pitch: his number, his name,
- * which alone is the link, his goals and cards behind it, and "aanvoerder" under it. A screen
- * reader hears the name, then the number, "aanvoerder" and the marks as words
- * (`markWords`); the drawing of the number, the marks and "aanvoerder" is hidden from it.
+ * which alone is the link, his goals and cards behind it, and under it "aanvoerder" and, when
+ * he was substituted, the red arrow of "eruit" with the minute. A screen reader hears the name,
+ * then the number, "aanvoerder", the marks as words (`markWords`) and "eruit in minuut 74";
+ * the drawing of the number, the marks and the line under the name is hidden from it.
  */
 function RosterLine({ numbered, player }: { numbered: boolean; player: PitchPlayerData }) {
+  const off = player.substitutedOffAt
   const marks = { cards: player.cards ?? (player.card === undefined ? [] : [player.card]), goals: player.goals ?? [] }
   const words = [
     ...(player.shirtNumber === null ? [] : [`rugnummer ${player.shirtNumber}`]),
     ...(player.captain === true ? ['aanvoerder'] : []),
     ...markWords(marks),
+    ...(off === undefined ? [] : [off === null ? 'eruit' : `eruit in minuut ${off}`]),
   ]
 
   return (
@@ -140,7 +143,17 @@ function RosterLine({ numbered, player }: { numbered: boolean; player: PitchPlay
         {words.length === 0 ? null : <span className="hf-visually-hidden">, {words.join(', ')}</span>}
         <span aria-hidden="true">
           <PlayerMarks {...marks} />
-          {player.captain === true ? <span className="hf-meta hf-player-name-meta">aanvoerder</span> : null}
+          {player.captain === true || off !== undefined ? (
+            <span className="hf-meta hf-player-name-meta">
+              {player.captain === true ? 'aanvoerder' : null}
+              {player.captain === true && off !== undefined ? ' · ' : null}
+              {off === undefined ? null : (
+                <span className="hf-match-mark">
+                  <MatchIcon name="out" /> {pitchMinute(off)}
+                </span>
+              )}
+            </span>
+          ) : null}
         </span>
       </span>
     </>

@@ -8,7 +8,7 @@ const meta = preview.meta({
   argTypes: {
     bench: {
       description:
-        'De spelers op de bank die niet inviellen, met rugnummer en naam, in de volgorde waarin ze staan. Zonder deze eigenschap, of met een lege lijst, staat er niets.',
+        'De spelers die op de bank bleven, met rugnummer en naam, in de volgorde waarin ze staan. Ze volgen in dezelfde lijst op wie erin kwam.',
     },
     benchUnknown: {
       description:
@@ -36,7 +36,7 @@ const meta = preview.meta({
       description: {
         component: [
           'De wissels van één team: wie erin kwam, met zijn doelpunten en kaarten achter zijn naam, en onder de naam in welke minuut en voor wie.',
-          'Elke speler heeft een stip met het rugnummer en een boog die begint bij de minuut van invallen, zoals op het veld. Onder de wissels staat, als we het weten, de lijst "Op de bank": de spelers die op de bank zaten en niet inviellen, met rugnummer en naam. Ze hebben geen stip, boog of minuten, want ze speelden niet. Een team waarvan we de bank niet kennen, heeft de lijst niet en zegt ook niet dat de bank leeg was.',
+          'Elke speler heeft een stip met het rugnummer en een boog die begint bij de minuut van invallen, zoals op het veld. In dezelfde lijst volgen, als we het weten, de spelers die op de bank bleven, met alleen rugnummer en naam: ze speelden niet. Een team waarvan we de bank niet kennen, zegt niet dat de bank leeg was.',
           'Zet twee teams in `MatchSubstitutes.Group`: ze staan naast elkaar waar daar ruimte voor is, en anders onder elkaar, in de volgorde die je geeft. Zet de thuisclub eerst.',
           'Hij is gebouwd uit `PitchPlayer`, `PlayerDisc`, `MatchIcon`, `PlayerName` en `Heading`.',
         ].join('\n'),
@@ -310,7 +310,7 @@ export const WithBench = meta.story({
     docs: {
       description: {
         story:
-          'De spelers die op de bank zaten en niet inviellen staan onder de wissels, op rugnummer. Een speler met een pagina is een link, zoals een wissel.',
+          'De spelers die op de bank bleven, staan in de lijst na de wissels, op rugnummer. Een speler met een pagina is een link, zoals een wissel.',
       },
     },
   },

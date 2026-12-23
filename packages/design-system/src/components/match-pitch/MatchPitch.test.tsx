@@ -243,6 +243,37 @@ describe('MatchPitch', () => {
     expect(container.querySelectorAll('.hf-match-mark')).toHaveLength(1)
   })
 
+  it('puts the red arrow and the minute under the name of a starter who went off, and says it last', () => {
+    const listed = team('sc Heerenveen', null)
+    const [first, second, third, ...rest] = listed.players
+    const { container } = render(
+      <MatchPitch
+        headingLevel={3}
+        ours={{
+          ...listed,
+          players: [
+            { ...first!, captain: true, goals: [{ minute: 3 }], substitutedOffAt: 74 },
+            { ...second!, substitutedOffAt: null },
+            third!,
+            ...rest,
+          ],
+        }}
+      />,
+    )
+    const lines = container.querySelectorAll('.hf-match-pitch-roster-line')
+    const meta = lines[0]?.querySelector('.hf-player-name-meta')
+
+    expect(lines[0]?.querySelector('.hf-visually-hidden')?.textContent).toMatch(
+      /aanvoerder, doelpunt in minuut 3, eruit in minuut 74$/u,
+    )
+    expect(meta?.textContent).toBe('aanvoerder ·  74’')
+    expect(meta?.querySelectorAll('svg')).toHaveLength(1)
+    expect(container.textContent).not.toContain('eruit 74’')
+    expect(lines[1]?.querySelector('.hf-visually-hidden')?.textContent).toMatch(/eruit$/u)
+    expect(lines[1]?.querySelector('.hf-player-name-meta')?.textContent?.trim()).toBe('')
+    expect(lines[2]?.querySelector('.hf-player-name-meta')).toBeNull()
+  })
+
   it('lists a team whose places are not known, with its formation, and draws no pitch', () => {
     const { container } = render(
       <MatchPitch headingLevel={3} ours={{ ...team('sc Heerenveen', '4-3-3'), placesUnknown: true }} />,

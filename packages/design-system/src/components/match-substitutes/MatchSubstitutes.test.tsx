@@ -302,11 +302,13 @@ describe('MatchSubstitutes', () => {
 
 describe('benchSentence', () => {
   it('says the name and the shirt number', () => {
-    expect(benchSentence({ name: name('Jansen', 'Jan'), shirtNumber: 12 })).toBe('Jan Jansen, rugnummer 12')
+    expect(benchSentence({ name: name('Jansen', 'Jan'), shirtNumber: 12 })).toBe(
+      'Jan Jansen, rugnummer 12, niet ingevallen',
+    )
   })
 
   it('has no word about the number for a player without one', () => {
-    expect(benchSentence({ name: name('Jansen', 'Jan'), shirtNumber: null })).toBe('Jan Jansen')
+    expect(benchSentence({ name: name('Jansen', 'Jan'), shirtNumber: null })).toBe('Jan Jansen, niet ingevallen')
   })
 })
 
@@ -322,28 +324,26 @@ describe('the bench that did not come on', () => {
       <MatchSubstitutes bench={bench} headingLevel={3} ours substitutes={[kuipers]} team="sc Heerenveen" {...props} />,
     )
 
-  it('is a list named "Op de bank <team>" with a label and a line for each player, in the order given', () => {
+  it('stands in the list of the substitutes, after them, in the order given, without a label', () => {
     const { container } = renderBench()
-    const list = container.querySelector('ul[aria-label="Op de bank sc Heerenveen"]')
+    const lists = container.querySelectorAll('ul')
+    const items = [...(lists[0]?.querySelectorAll('li') ?? [])]
 
-    expect(container.querySelector('.hf-match-substitutes-bench-label')?.textContent).toBe('Op de bank')
-    expect(
-      [...(list?.querySelectorAll('li') ?? [])].map((item) => item.querySelector('.hf-visually-hidden')?.textContent),
-    ).toEqual(['Ties Proefveld, rugnummer 16', 'Gerrit Nepper, rugnummer 21', 'Schijn'])
-  })
-
-  it('stands after the substitutes and has no disc, ring or minutes', () => {
-    const { container } = renderBench()
-    const bench$ = container.querySelector('.hf-match-substitutes-bench')
-
-    expect(bench$?.previousElementSibling?.getAttribute('aria-label')).toBe('Wissels sc Heerenveen')
-    expect(bench$?.querySelector('.hf-pitch-player-disc, .hf-pitch-player-ring')).toBeNull()
-    expect(bench$?.textContent).not.toMatch(/erin|voor/)
+    expect(lists).toHaveLength(1)
+    expect(lists[0]?.getAttribute('aria-label')).toBe('Wissels sc Heerenveen')
+    expect(items.map((item) => item.querySelector('.hf-visually-hidden')?.textContent)).toEqual([
+      substituteSentence(kuipers),
+      'Ties Proefveld, rugnummer 16, niet ingevallen',
+      'Gerrit Nepper, rugnummer 21, niet ingevallen',
+      'Schijn, niet ingevallen',
+    ])
+    expect(container.textContent).not.toContain('Op de bank')
+    expect(items[1]?.querySelector('.hf-pitch-player-disc, .hf-pitch-player-ring')).toBeNull()
   })
 
   it('draws a player without a shirt number with an empty number and no word about it', () => {
     const { container } = renderBench()
-    const last = container.querySelectorAll('.hf-match-substitutes-bench li')[2]
+    const last = container.querySelectorAll('.hf-match-substitutes-bench')[2]
 
     expect(last?.querySelector('.hf-match-substitutes-bench-number')?.textContent).toBe('')
     expect(last?.textContent).not.toMatch(/rugnummer|null/)
@@ -360,7 +360,6 @@ describe('the bench that did not come on', () => {
   it('hides the drawing from a screen reader', () => {
     const { container } = renderBench()
 
-    expect(container.querySelector('.hf-match-substitutes-bench-label')?.getAttribute('aria-hidden')).toBe('true')
     expect(container.querySelector('.hf-match-substitutes-bench-line')?.getAttribute('aria-hidden')).toBe('true')
   })
 
@@ -379,7 +378,7 @@ describe('the bench that did not come on', () => {
     const plain = (html: string) => html.replaceAll(/_r_[a-z0-9]+_/gu, '_id_')
 
     expect(plain(withEmpty.container.innerHTML)).toBe(plain(without.container.innerHTML))
-    expect(withEmpty.container.textContent).not.toContain('Op de bank')
+    expect(withEmpty.container.textContent).not.toContain('niet ingevallen')
   })
 })
 
