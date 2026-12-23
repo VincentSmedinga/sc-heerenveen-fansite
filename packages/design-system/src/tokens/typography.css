@@ -142,6 +142,9 @@
     /* The number in a row of key figures, the largest figure */
     --hf-key-figure-font-size: 3.25rem;
 
+    /* A figure of a compact row (KeyFigures `compact`), such as on the page of a player. */
+    --hf-key-figure-compact-font-size: 2rem;
+
     /*
      * A short number, up to 4 characters, has the full size. Each one has a width of its own,
      * so key-figures.css sets this again on the number, to fit it in a card that is too

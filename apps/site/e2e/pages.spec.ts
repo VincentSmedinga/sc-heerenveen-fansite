@@ -865,6 +865,25 @@ for (const { admin, path, status } of pages) {
   }
 }
 
+// The introductions of players are built into the site, and the file holds none yet, so this
+// check puts a made-up one where the page would, with the classes of the page (#2434). What
+// the server renders is tested without a browser.
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`the page of a player with an introduction in ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.goto(playerPages.forward)
+    await page.getByRole('heading', { level: 1 }).evaluate((heading) => {
+      heading.parentElement?.insertAdjacentHTML(
+        'beforeend',
+        '<p>Testspeler Een speelde in 2002/03 achtentwintig wedstrijden bij Testclub en won met 3\u2060–\u20601 van Testdorp. <span class="hf-meta hf-ai-label"><svg aria-hidden="true" class="hf-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M6.5 3.5 8 7.5l4 1.5-4 1.5"></path></svg>Gegenereerd door AI</span></p>',
+      )
+    })
+
+    await expect(page.getByText('Gegenereerd door AI')).toBeVisible()
+    expect(await checkPage(page)).toEqual([])
+  })
+}
+
 // An old address of a player leads to his page of now, for good (#1079): the browser follows
 // the 308, so the request asks without following it.
 test('an old address of a player answers 308 with the address of now', async ({ request }) => {

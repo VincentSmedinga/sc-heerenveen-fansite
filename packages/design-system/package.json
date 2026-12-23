@@ -15,6 +15,7 @@
     "./number": "./src/number.ts",
     "./rich-text-editor": "./src/rich-text-editor.ts",
     "./score": "./src/score.ts",
+    "./countries": "./src/components/player-name/flags.ts",
     "./assets/*": "./src/assets/*",
     "./fonts/*": "./src/fonts/*"
   },

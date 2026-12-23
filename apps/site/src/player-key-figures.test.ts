@@ -26,37 +26,70 @@ const season = (name: string, extra: Partial<PlayerSeason> = {}): PlayerSeason =
   ...extra,
 })
 
-const text = (figures: ReturnType<typeof playerKeyFigures>) =>
-  figures.map(({ figure, label, note }) => `${figure} ${label}, ${note}`)
+const text = ({ figures }: ReturnType<typeof playerKeyFigures>) =>
+  figures.map(({ figure, label }) => `${figure} ${label.replaceAll('\u00ad', '')}`)
+
+const lineOf = (seasons: PlayerSeason[], line?: Parameters<typeof playerKeyFigures>[1]) =>
+  playerKeyFigures(seasons, line).note
 
 describe('the key figures of a player', () => {
   it('has the seasons, matches, goals and assists of a forward, in that order', () => {
     const seasons = [season('2003/04', { goals: 19 }), season('2002/03', { goals: 5 })]
 
     expect(text(playerKeyFigures(seasons, 'aanvaller'))).toEqual([
-      '2 seizoenen, tussen 2002 en 2004',
-      '60 wedstrijden, in alle competities',
-      '24 doelpunten, in alle competities',
-      '2 assists, in alle competities',
+      '2 seizoenen',
+      '60 wedstrijden',
+      '24 doelpunten',
+      '2 assists',
     ])
+    expect(lineOf(seasons, 'aanvaller')).toBe('Tussen 2002 en 2004.')
   })
 
-  it('drops the matches and assists of a forward without line-ups and says what the goals count', () => {
+  it('has no note under a figure', () => {
+    const { figures } = playerKeyFigures([season('2001/02')], 'aanvaller')
+
+    expect(figures.every((figure) => figure.note === undefined)).toBe(true)
+  })
+
+  it('drops the matches and assists of a forward without line-ups', () => {
     const seasons = [
       season('2009/10', { assists: undefined, played: undefined, source: 'none' }),
       season('2003/04', { assists: undefined, played: undefined, source: 'none' }),
     ]
 
-    expect(text(playerKeyFigures(seasons, 'aanvaller'))).toEqual([
-      '2 seizoenen, tussen 2003 en 2010',
-      '8 doelpunten, in alle competities',
-    ])
+    expect(text(playerKeyFigures(seasons, 'aanvaller'))).toEqual(['2 seizoenen', '8 doelpunten'])
+    expect(lineOf(seasons, 'aanvaller')).toBe('Tussen 2003 en 2010.')
   })
 
-  it('says in how many seasons a figure is known when not every season has it', () => {
-    const seasons = [season('2003/04'), season('2002/03', { played: undefined, source: 'none' })]
+  it('names the figures that not every season has', () => {
+    const seasons = [season('2003/04'), season('2002/03', { assists: undefined, played: undefined, source: 'none' })]
 
-    expect(text(playerKeyFigures(seasons, 'aanvaller'))).toContain('30 wedstrijden, in 1 van de 2 seizoenen')
+    expect(lineOf(seasons, 'aanvaller')).toBe(
+      'Tussen 2002 en 2004. Wedstrijden en assists alleen in 1 van de 2 seizoenen.',
+    )
+  })
+
+  it('names one figure that alone is limited', () => {
+    const seasons = [season('2003/04'), season('2002/03', { assists: undefined })]
+
+    expect(lineOf(seasons, 'aanvaller')).toBe('Tussen 2002 en 2004. Assists alleen in 1 van de 2 seizoenen.')
+  })
+
+  it('names the figures for a limit in seasons, also when it holds for all of them', () => {
+    const empty = { assists: undefined, goals: undefined, played: undefined, source: 'none' } as const
+
+    expect(lineOf([season('2003/04'), season('2002/03', empty)], 'aanvaller')).toBe(
+      'Tussen 2002 en 2004. Wedstrijden, doelpunten en assists alleen in 1 van de 2 seizoenen.',
+    )
+  })
+
+  it('says a limit of every count without naming them', () => {
+    expect(lineOf([season('2001/02', { source: 'some-lineups' })], 'aanvaller')).toBe(
+      'In 2001/02. Uit de wedstrijden met een opstelling.',
+    )
+    expect(lineOf([season('2026/27', { source: 'wikipedia' })], 'middenvelder')).toBe(
+      'In 2026/27. Uit de tabel van Wikipedia, niet alle competities.',
+    )
   })
 
   it('has the seasons, matches, clean sheets and goals against per match of a goalkeeper', () => {
@@ -66,56 +99,50 @@ describe('the key figures of a player', () => {
     ]
 
     expect(text(playerKeyFigures(seasons, 'doelman'))).toEqual([
-      '2 seizoenen, tussen 2002 en 2004',
-      '81 wedstrijden, in alle competities',
-      '25 keer de nul, in alle competities',
-      '1,26 tegendoelpunten, per wedstrijd, in alle competities',
+      '2 seizoenen',
+      '81 wedstrijden',
+      '25 keer de nul',
+      '1,26 tegendoelpunten per wedstrijd',
     ])
+    expect(lineOf(seasons, 'doelman')).toBe('Tussen 2002 en 2004.')
   })
 
-  it('has the seasons, matches, clean sheets with him in the line-up and goals of a defender', () => {
+  it('says of a defender that a clean sheet counts with him in the line-up', () => {
     const seasons = [season('2001/02', { cleanSheets: 17 })]
 
     expect(text(playerKeyFigures(seasons, 'verdediger'))).toEqual([
-      '1 seizoen, in 2001/02',
-      '30 wedstrijden, in alle competities',
-      '17 keer de nul, met hem in de basis, in alle competities',
-      '4 doelpunten, in alle competities',
+      '1 seizoen',
+      '30 wedstrijden',
+      '17 keer de nul',
+      '4 doelpunten',
     ])
+    expect(lineOf(seasons, 'verdediger')).toBe('In 2001/02. Keer de nul telt met hem in de basis.')
   })
 
   it('has the seasons, matches, goals and assists of a midfielder', () => {
     expect(text(playerKeyFigures([season('2001/02')], 'middenvelder')).map((line) => line.split(' ')[1])).toEqual([
-      'seizoen,',
-      'wedstrijden,',
-      'doelpunten,',
-      'assist,',
+      'seizoen',
+      'wedstrijden',
+      'doelpunten',
+      'assist',
     ])
-  })
-
-  it('says that the table of Wikipedia leaves competitions out', () => {
-    const seasons = [season('2026/27', { played: 7, source: 'wikipedia' })]
-
-    expect(text(playerKeyFigures(seasons, 'middenvelder'))[1]).toBe(
-      '7 wedstrijden, uit de tabel van Wikipedia, niet alle competities',
-    )
   })
 
   it('has the seasons, matches, goals and assists of a player without a line', () => {
     expect(text(playerKeyFigures([season('2001/02')], undefined))).toEqual([
-      '1 seizoen, in 2001/02',
-      '30 wedstrijden, in alle competities',
-      '4 doelpunten, in alle competities',
-      '1 assist, in alle competities',
+      '1 seizoen',
+      '30 wedstrijden',
+      '4 doelpunten',
+      '1 assist',
     ])
   })
 
-  it('shows no row when fewer than two figures are known', () => {
+  it('shows no row and no line when fewer than two figures are known', () => {
     expect(
       playerKeyFigures(
         [season('2001/02', { assists: undefined, goals: undefined, played: undefined, source: 'none' })],
         undefined,
       ),
-    ).toEqual([])
+    ).toEqual({ figures: [], note: '' })
   })
 })

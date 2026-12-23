@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
 import {
+  AiLabel,
   Card,
   CountryName,
   countryName,
@@ -77,7 +78,10 @@ export async function playerMetadata(slug: string): Promise<Metadata> {
     .join(' ')
 
   return seasonPageMetadata(playersPath, playerAddress(page.slug), {
-    description: `${page.name}${who === '' ? '' : `, ${who}`}. Bij sc Heerenveen ${periodsText(periods)}. Met de bron erbij.`,
+    // With an introduction, its sentence for search engines and for sharing (#2434).
+    description:
+      page.introduction?.summary ??
+      `${page.name}${who === '' ? '' : `, ${who}`}. Bij sc Heerenveen ${periodsText(periods)}. Met de bron erbij.`,
     title: `${page.name} – Spelers`,
   })
 }
@@ -126,7 +130,8 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
     ...(facts?.goals.map(({ competition: name }) => name) ?? []),
   ]
   const tableSeasons = only !== undefined && facts !== undefined ? playerSeasonsOf(facts, only) : seasons
-  const keyFigures = seasons === undefined ? [] : playerKeyFigures(seasons, page.line)
+  const keyFigures = seasons === undefined ? undefined : playerKeyFigures(seasons, page.line)
+  const hasFigures = keyFigures !== undefined && keyFigures.figures.length > 0
   const current = seasonOf(new Date())
   const career = seasons === undefined ? undefined : await readCareer(seasons, current)
   const ratings = seasons === undefined ? undefined : await readRatings(page)
@@ -155,7 +160,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
           after: ['side'],
           back: true,
           main: [
-            ...(keyFigures.length === 0 ? [] : ['figures']),
+            ...(hasFigures ? ['figures'] : []),
             ...(seasons === undefined ? [] : ['seasons']),
             ...(ratings === undefined ? [] : ['ratings']),
             ...(seasons === undefined || career === undefined ? [] : ['career']),
@@ -176,7 +181,12 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
           <Heading className="hf-space-end-s" level={1}>
             <PlayerName givenName={page.nameParts.givenName} surname={page.nameParts.surname} />
           </Heading>
-          <PlayerFacts page={page} />
+          <PlayerFacts className={page.introduction === undefined ? undefined : 'hf-space-end-s'} page={page} />
+          {page.introduction === undefined ? null : (
+            <Text>
+              {unbroken(page.introduction.text)} <AiLabel />
+            </Text>
+          )}
         </Page.Cell>
         {switchAddress === undefined ? null : (
           <Page.Toolbar>
@@ -188,9 +198,10 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
             />
           </Page.Toolbar>
         )}
-        {keyFigures.length === 0 ? null : (
+        {!hasFigures ? null : (
           <Page.Cell area="figures">
-            <KeyFigures aria-label="Kerngetallen" figures={keyFigures} />
+            <KeyFigures aria-label="Kerngetallen" compact figures={keyFigures.figures} />
+            <Text appearance="meta">{keyFigures.note}</Text>
           </Page.Cell>
         )}
         {seasons === undefined ? null : (
@@ -348,7 +359,7 @@ function PlayerCredit({ fromStatsApi, page }: { fromStatsApi: boolean; page: Pla
  * the place, year and age: "Herten, 2003 · 22 jaar". A part we do not know is left out with
  * its separator.
  */
-function PlayerFacts({ page }: { page: PlayerPage }) {
+function PlayerFacts({ className, page }: { className?: string | undefined; page: PlayerPage }) {
   // "Herten, 2003 · 22 jaar": the place and the year together, then the age. The full date of
   // birth is never shown. A death is plain: "Herten, 1950–2020", and a screen reader hears
   // the words and not the dash (#1147).
@@ -403,7 +414,7 @@ function PlayerFacts({ page }: { page: PlayerPage }) {
   }
 
   return (
-    <Text>
+    <Text className={className}>
       {parts.map((part, index) => (
         <Fragment key={index}>
           {index > 0 && ' · '}
@@ -502,4 +513,12 @@ async function readSeasons(page: PlayerPage): Promise<PlayerSeason[] | undefined
 
     return undefined
   }
+}
+
+/**
+ * A text with its scores held together: a word joiner on both sides of a dash between two
+ * figures, so "3–1" never breaks.
+ */
+function unbroken(text: string) {
+  return text.replaceAll(/(\d)([-–])(?=\d)/gu, '$1\u2060$2\u2060')
 }
