@@ -4360,6 +4360,7 @@
   **Later:** sinds 10 november 2026 voegt de redactie twee personen samen in het beheer (#977); zie _De redactie voegt twee personen samen in het beheer_.
   Een speler met doelpunten hoort bij het seizoen: zijn vertrek uit de selectie leest de import.
 - **Gevolg:** wat de import doet met een speler die de redactie toevoegde of aanpaste, regelt #1022; tot dan kan een run een aangepast veld van een speler uit Wikipedia overschrijven.
+- **Later:** sinds 23 december 2026 is het rugnummer in de kolom een kaal getal, en staat er alleen onder de naam "nr." voor; zie _De lijsten van Wedstrijden en Spelers houden de volle breedte, met hun links in kaarten_.
   De link vanuit een doelpunt en vanuit de werklijst naar dit formulier komt met #1021.
 - **Later:** die link is er: zie _De weg naar een nieuwe speler begint bij de plek waar hij ontbreekt_ (9 november 2026) en _De link naar een nieuwe speler opent een nieuw tabblad_ (10 november 2026).
 - **Alternatieven:** een `datalist` bij een tekstveld (schermlezers lezen de suggesties niet overal voor).
@@ -6479,6 +6480,7 @@
   De lijsten staan onder `/beheer/spelers/kwaliteit` en niet naast `[id]`, zodat een vaste naam als `personen` of `namen` geen dynamisch deel van het niveau van een speler overlapt.
   Het seizoen staat achter de naam van de lijst, zodat een seizoen en een vaste naam (`snel`, een letter) nooit op één niveau staan.
 - **Alternatieven:** `/beheer/spelers/personen` en `/beheer/spelers/namen` zonder `kwaliteit` (dichter bij Spelers, maar naast `[id]` en `nieuw`, en minder duidelijk dat het een lijst met gaten is); het seizoen voor de naam van de lijst, zoals het was.
+- **Later:** sinds 23 december 2026 staat de link naar de tabel van de personen niet meer boven de lijst van spelers, maar in de kaart "Andere lijsten" eronder; zie _De lijsten van Wedstrijden en Spelers houden de volle breedte, met hun links in kaarten_.
 
 ## De redactie beheert stadions apart van de clubs, en vult het adres in met één klik
 
@@ -11100,6 +11102,7 @@
 - **Alternatieven:** twee filters, "Te doen" (standaard) en "Alles": de kleinste wijziging, maar de volgende stap blijft een regel in een tabel.
   Alleen de startpagina laat het werk zien en de lijst verliest alleen zijn filters: wie Wedstrijden direct opent, ziet dan niets bijzonders.
 - **Later:** zie _De stap op de kaart Aan de beurt is een link met een pijl, geen knop_ (7 december 2026): de knop van de kaart is een link met een pijl; de rest van dit besluit blijft gelden.
+- **Later:** sinds 23 december 2026 staan naast Aan de beurt de kaarten "Nieuwe wedstrijd" en "Kwaliteit", in plaats van twee losse links onder de inleiding; zie _De lijsten van Wedstrijden en Spelers houden de volle breedte, met hun links in kaarten_.
 
 ## Wat een wedstrijd mist, bepaalt één functie, voor de lijst, de startpagina en de kaart Aan de beurt
 
@@ -13397,3 +13400,23 @@
   De server leest alleen het vakje van het gekozen profiel.
 - **Waarom:** zonder JavaScript weet de pagina niet welk keuzerondje de redacteur kiest.
 - **Alternatieven:** een tweede stap na het opslaan; één vakje zonder de naam van het profiel.
+
+## De lijsten van Wedstrijden en Spelers houden de volle breedte, met hun links in kaarten
+
+- **Datum:** 23 december 2026
+- **Besluit:** Wedstrijden en Spelers zijn werklijsten en houden de volle breedte (#2424, onderdeel van #2421).
+  Boven de lijst van de wedstrijden staan blauwe kaarten voor wat je nu kunt doen: "Aan de beurt" over twee derde, met "Nieuwe wedstrijd" en "Kwaliteit" onder elkaar ernaast.
+  Onder de lijst van de spelers staan de witte kaarten "Andere lijsten" en "Selectie compleet" naast elkaar.
+  "Speler toevoegen" blijft onder de inleiding.
+  Een telefoon, het toetsenbord en de schermlezer volgen de volgorde van de code.
+- **Waarom:** een kolom naast de tabel maakt de tabel te smal.
+  Je komt voor de lijst, en "Andere lijsten" en "Selectie compleet" zeggen niet wat er nu moet gebeuren.
+- **Alternatieven:** een zijkolom naast de tabel; de twee kaarten boven de lijst van de spelers.
+
+## Een cel van een tabel met tekst kan onder de naam een eigen tekst tonen
+
+- **Datum:** 23 december 2026
+- **Besluit:** `DataTable` krijgt `folded` op een cel `{ content, sortValue }`: de tekst in de regel onder de naam, waar de kolom vouwt (#2424).
+  De kolom Rugnummer toont zo "2", en onder de naam "nr. 2".
+- **Waarom:** in de kolom zegt de kop wat het getal is, en elke rij hoeft dat niet te herhalen; onder de naam is de kop weg.
+- **Alternatieven:** "Rugnummer 2" in de kolom laten staan; de kolom altijd onder de naam vouwen.

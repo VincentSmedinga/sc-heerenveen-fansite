@@ -1711,7 +1711,8 @@ Een ruststand die uit de doelpunten volgt, staat bij de wedstrijd bewaard (bron 
 De kolom Uitslag heeft een label met de toon `attention` per punt: "Uitslag ontbreekt", "Ruststand ontbreekt", "Toeschouwers ontbreken", "Wikipedia wacht" en "Wikipedia wijkt af".
 In de kolom Verslag zijn "Geen" en "Niet af" in het lopende seizoen een label met de toon `todo`, en "Klopt niet" een label met de toon `attention`.
 Een oud adres met `?tonen=` toont de lijst: de parameter doet niets meer.
-Boven de lijst van het lopende seizoen staat de kaart **Aan de beurt** (`UpNextCard.tsx`), na de melding van een actie en voor de lijst.
+Boven de lijst staan kaarten, na de melding van een actie (#2424): in het lopende seizoen **Aan de beurt** (`UpNextCard.tsx`), en altijd "Nieuwe wedstrijd" (de link "Wedstrijd toevoegen") en "Kwaliteit" (de link "Kwaliteit van wedstrijden").
+Vanaf 52rem neemt Aan de beurt twee derde en staan de andere twee onder elkaar ernaast; zonder Aan de beurt staan die twee naast elkaar (`areasOf` in `page.tsx`).
 Ze toont één wedstrijd met één stap: een `Link` met een pijl, op een eigen regel, met de wedstrijd in zijn naam voor een schermlezer.
 `upNextOf` in `src/beheer/up-next.ts` kiest ze, en de startpagina gebruikt dezelfde functie.
 De volgorde: een wedstrijd die bezig is ("Bijhouden", met de stand uit de doelpunten van het verslag), de wedstrijd van vandaag voor de aftrap ("Opstelling klaarzetten"), en dan de laatste wedstrijd die voorbij is, als hij iets mist.
@@ -1941,7 +1942,9 @@ De lijst is alleen voor de weergave: de import bepaalt de naam in de kop en het 
 `/beheer/spelers` (`src/app/beheer/spelers`) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden" (#1020).
 Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hier voegt ze een speler toe die daar ontbreekt, of verbetert ze er een.
 
-- De lijst toont de spelers van een seizoen met rugnummer, positie, bron en of ze in de selectie staan, in woorden.
+- De lijst toont de spelers van een seizoen met rugnummer, positie, bron en of ze in de selectie staan.
+  Het rugnummer is een kaal getal, of een "–" die een schermlezer als "geen rugnummer" leest; waar de kolom onder de naam vouwt, staat er "nr. 2" of "geen nr." (`folded` van een cel van `DataTable`, #2424).
+- Onder de lijst staan de kaarten "Andere lijsten", met "Kwaliteit van personen", en, als die er is, "Selectie compleet" (#2424).
   Hebben twee of meer spelers die nog in de selectie staan hetzelfde nummer, dan zegt een `Notice` boven de tabel welk nummer en van wie (`doubleShirtNumbers`, #1076).
   Een vertrokken speler en een vorig nummer tellen niet mee, en opslaan wordt niet geweigerd.
   Ze opent op het lopende seizoen; de seizoenkiezer heeft elk seizoen met een wedstrijd (`listPlayerSeasons` in `src/beheer/players.ts`).
@@ -2078,7 +2081,7 @@ Elke afwijking heeft een formulier met een reden (die mag leeg) en twee knoppen:
 Het besluit staat in het logboek als `player.field-take-over` of `player.field-keep`.
 Heeft een andere speler van het seizoen de naam of de pagina van de import al, dan verandert er niets en zegt de pagina dat.
 
-De tabel van de personen, `/beheer/spelers/kwaliteit/personen` (#1165), staat onder Spelers sinds #1305 (`src/app/beheer/spelers/kwaliteit`) en is te bereiken met een link boven de lijst van spelers; elke pagina eronder heeft een link terug naar Spelers.
+De tabel van de personen, `/beheer/spelers/kwaliteit/personen` (#1165), staat onder Spelers sinds #1305 (`src/app/beheer/spelers/kwaliteit`) en is te bereiken vanuit de kaart "Andere lijsten" onder de lijst van spelers (#2424); elke pagina eronder heeft een link terug naar Spelers.
 De schakelaar tussen de wedstrijden en de personen is weg (#1304), en de oude adressen onder `/beheer/kwaliteit` sturen niet meer door.
 Het scherm Kwaliteit is weg uit de balk en de startpagina (#1306).
 `/beheer/spelers/kwaliteit` zelf is geen pagina.
