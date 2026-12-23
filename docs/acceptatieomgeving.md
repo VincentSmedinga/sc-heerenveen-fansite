@@ -93,11 +93,12 @@ De waarden hieronder zijn de standaardwaarden, ook als je niets zet:
 | ----------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
 | `DATABASE_POOL_SIZE`          | 2         | Verbindingen van de site in elk appproces.                                                          |
 | `DATABASE_IMPORTER_POOL_SIZE` | 3         | Verbindingen van één opdracht van de importer, ook een handmatige import.                           |
-| `DATABASE_QUEUE_LIMIT`        | 50        | Queries van de site die op een vrije verbinding wachten; de volgende faalt direct. 0 is geen grens. |
+| `DATABASE_QUEUE_LIMIT`        | 1000      | Queries van de site die op een vrije verbinding wachten; de volgende faalt direct. 0 is geen grens. |
 | `DATABASE_ACQUIRE_TIMEOUT_MS` | 3000      | Hoe lang een query van de site op een vrije verbinding wacht voor hij faalt. 0 wacht tot het lukt.  |
 | `DATABASE_CONNECT_TIMEOUT_MS` | 3000      | Hoe lang een nieuwe verbinding mag duren.                                                           |
 | `DATABASE_IDLE_TIMEOUT_MS`    | 30000     | Na hoeveel stilte een verbinding sluit.                                                             |
 
+Een appproces heeft voor de pagina's en de routes samen één pool.
 De migratie bij het starten van de app gebruikt altijd twee verbindingen: één voor het slot (`GET_LOCK`) en één voor de migraties zelf.
 De importer wacht zo lang als nodig op een vrije verbinding en heeft geen grens op de wachtrij: alleen een pagina moet snel falen.
 Een ongeldige waarde stopt de site en elke opdracht van de importer bij het starten, met één melding die de variabele noemt.
