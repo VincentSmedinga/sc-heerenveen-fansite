@@ -2151,6 +2151,7 @@
 - **Later:** zie _De balk komt via een slot in de layout, een parallelle route_ (27 oktober 2026): ook `/beheer` vult het slot `@shortcuts`, met een route voor de startpagina en een voor alles eronder.
 - **Later:** zie _Uitloggen is de laatste knop van de balk van het beheer_ (2 november 2026): Uitloggen staat niet op de startpagina maar in de balk, op elke pagina; wie is ingelogd (het adres en de rol) blijft onder de kop op de startpagina.
 - **Later:** zie _Eén balk voor de subpagina's van het hoofdmenu en de schermen van een onderdeel_ in `designsysteem.md` (2 november 2026): `SectionBar` bestaat niet meer; het beheer gebruikt `NavigationBar` met een `label`, en die balk eindigt vanaf 66rem aan de rand van de kolom.
+- **Later:** zie _Het menu van het beheer heeft vier groepen in twee regels_ (23 december 2026): de ene rij met alle schermen is nu twee regels met groepen, die afbreken en niet schuiven; "Beheer" heet daarin Overzicht.
 
 ## Een ontwerp voor een telefoon is het ontwerp voor het hele beheer
 
@@ -2186,6 +2187,7 @@
 - **Later:** zie _Een kaart Aan de beurt boven de lijst, een lijst zonder filters, en de actie van de kaart als eerste regel op de startpagina_ (7 december 2026): de regels over afwijkingen, vastgehouden wijzigingen en verslagen die niet kloppen gaan naar de groep Te doen van de lijst (`#te-doen`), niet meer naar "Aangepast", "Wikipedia wacht" of "Alles".
   De regel "wedstrijden zonder uitslag" heet nu "wedstrijden waar nog iets ontbreekt" (#1991).
 - **Later:** zie _De kaart Aan de beurt kiest één wedstrijd, en de startpagina toont dezelfde stap als eerste regel_ (7 december 2026): heeft de kaart Aan de beurt een stap, dan is die stap de eerste, vette regel van Te doen, en telt de regel "andere wedstrijden waar nog iets ontbreekt" de wedstrijd van die stap niet mee.
+- **Later:** zie _De startpagina van het beheer toont per groep links, en Te doen in drie delen_ (23 december 2026): de tegels zijn links per groep, en de kaart Te doen staat er voor de eigenaar en de redacteuren altijd.
 
 ## Uitloggen is de laatste knop van de balk van het beheer
 
@@ -2200,6 +2202,7 @@
   In de balk passen het adres en de rol niet op een telefoon, en wie wil weten met welk account hij is ingelogd, vindt het op de startpagina.
 - **Alternatieven:** Uitloggen vast in beeld aan het rechteruiteinde, buiten de scrollende rij (neemt op een telefoon ruimte van de schermen); een tweede regel onder de koppelingen (de balk wordt twee regels hoog op elke pagina); een koppeling naar een uitlogpagina (een extra stap en een pagina erbij); het adres als `title` of verborgen tekst bij de knop (een tooltip bestaat niet op een telefoon).
 - **Later:** zie _Eén balk voor de subpagina's van het hoofdmenu en de schermen van een onderdeel_ in `designsysteem.md` (2 november 2026): de prop `end` zit op `NavigationBar`, dat een `label` moet hebben, en `SectionBar` bestaat niet meer.
+- **Later:** zie _Het menu van het beheer heeft vier groepen in twee regels_ (23 december 2026): Uitloggen is de laatste knop van de eerste regel, en die schuift niet meer maar breekt af.
 
 ## De regel van een wedstrijd zegt niet "Thuis" of "Uit"
 
@@ -5618,6 +5621,7 @@
 - **Later:** de pagina's met `wide` zijn gemeten in #1182: geen enkele scrolt opzij, bij 320 pixels en bij 400% zoom ook niet (zie _De oude opbouw van een pagina is weg_ in `designsysteem.md`).
 - **Alternatieven:** een plakkende rij onderaan het scherm; de knoppen alleen in de werkbalk (dan is het einde van een lang formulier leeg); "Live" en "Plakken" als links in de werkbalk.
 - **Later:** zie _Het formulier van het verslag is één compacte pagina, en het voorbeeld zit achter een schakelaar_ (19 december 2026): het scherm van het verslag heeft het voorbeeld niet meer naast het formulier.
+- **Later:** zie _De startpagina van het beheer toont per groep links, en Te doen in drie delen_ (23 december 2026): de kaart Te doen op `/beheer` staat over de hele breedte in plaats van in de tweede kolom.
 
 ## De melding bij een andere Wikipedia-pagina van een persoon zegt wat je dan doet
 
@@ -6438,6 +6442,7 @@
 - **Alternatieven:** een overzicht dat alle gaten telt.
 - **Tot dan:** zolang de lijsten van spelers en clubs niet verhuisd waren, leidde `/beheer/kwaliteit` nog naar die lijsten, met een korte pagina zonder tellers; #1306 haalde de pagina weg.
 - **Later:** sinds 23 december 2026 zegt de regel "4 ontbrekende gegevens in 2 wedstrijden"; zie _Het beheer zegt "ontbrekende gegevens" in plaats van "gat"_.
+- **Later:** zie _De startpagina van het beheer toont per groep links, en Te doen in drie delen_ (23 december 2026): de aantallen ontbrekende gegevens staan niet meer in Te doen maar in de kaart Voetbal, onder Kwaliteit.
 
 ## De oude adressen onder `/beheer/kwaliteit` krijgen geen doorverwijzing
 
@@ -13600,3 +13605,33 @@
 - **Waarom:** de gegevens en cijfers blijven naast de opstelling staan, en het veld ligt op elk breed scherm.
   Onder de uitslag duwen de kaarten van de fans het veld van het eerste scherm.
 - **Alternatieven:** het veld over de volle breedte met de zijkolom eronder; de kaarten van de fans onder de uitslag of in de zijkolom; de citaten onder de opstelling; tussen 52 en 66 rem de volle paginabreedte.
+
+## Het menu van het beheer heeft vier groepen in twee regels
+
+- **Datum:** 23 december 2026
+- **Besluit:** het menu van het beheer heeft een eerste regel met Overzicht, Voetbal, Redactie, Fans, Account en Uitloggen, en daaronder op een lichter vlak de pagina's van de groep waarin je bent (#2455).
+  - **De groepen:** Voetbal (Wedstrijden, Spelers, Clubs, Stadions, Scheidsrechters), Redactie (Artikelen, Berichten, Fankwis), Fans (Fan ’e tribune, Fanaccounts) en Account (Mijn account, Accounts).
+    Een groep opent zijn eerste pagina.
+  - **Geen tweede regel** op Overzicht en bij een groep met één pagina; de groeplink is dan de huidige pagina.
+    Een auteur heeft één regel met zijn pagina's.
+  - **De huidige groep** heeft `aria-current="true"` en ziet eruit als de huidige pagina.
+  - **Een pagina onder `/beheer/personen`** hoort bij Spelers.
+  - **Het scherm Fans heet Fanaccounts**, omdat de groep Fans heet.
+    Het adres blijft.
+  - **Breedte:** de regels breken af en schuiven niet; dat geldt alleen voor de losse balk, niet voor het menu van de openbare site.
+- **Waarom:** je ziet waar je bent en komt met één klik bij de andere pagina's van de groep.
+- **Alternatieven:** één knop "Alles" met een paneel (elke stap kost twee klikken en je ziet niet waar je bent); groepen alleen op de startpagina met links naar de andere pagina's in een kaart (veel pagina's veranderen en Stadions is moeilijk te vinden).
+
+## De startpagina van het beheer toont per groep links, en Te doen in drie delen
+
+- **Datum:** 23 december 2026
+- **Besluit:** de startpagina van het beheer heeft een kaart "Te doen" over de hele breedte en daaronder per groep van het menu een witte kaart met een lijst van links, elk met een regel eronder (#2456).
+  - **Te doen** heeft de delen "Nu", "Wacht op jouw besluit" en "Aanvullen en verbeteren".
+    Een leeg deel staat er niet, en zonder werk blijft de kaart staan met "Niets te doen. Alles is bij."
+  - **Aantallen ontbrekende gegevens** zijn geen taak.
+    Ze staan bij hun lijsten, in de kaart Voetbal onder Kwaliteit.
+  - **Een auteur** ziet één kaart zonder groepen en geen Te doen, en de pagina telt voor hem niets.
+  - **De kolommen:** twee paren kaarten naast elkaar als dat past, anders onder elkaar, dus vier kolommen, twee of één en nooit drie.
+- **Waarom:** de tegels zijn groot en ongeordend.
+  De aantallen ontbrekende gegevens staan er altijd, waardoor je in Te doen niet ziet wat nu wacht.
+- **Alternatieven:** de tegels houden; de aantallen in Te doen houden.

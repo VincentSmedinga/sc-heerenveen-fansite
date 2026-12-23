@@ -248,18 +248,20 @@ function Event({ event }: { event: MatchTimelineEvent }) {
 }
 
 /**
- * The course of a played match in two halves next to each other, and a third block, Verlenging,
- * under them after extra time. Events without a minute stand in a last block, Minuut onbekend,
- * with a dash for the minute that a screen reader skips, and the team and kind of event only.
- * In a block every event is one line: the minute as a plain number, written 45+2’, bold for
- * sc Heerenveen and regular for the opponent, then the icon and the name of the player. A goal
- * from a penalty or an own goal says so after the name, a substitution names the player who
- * comes on, and "voor" and the player who goes off are on a line of their own, like an assist,
- * in small letters. A word beside an icon that says the same is
- * left out for the eye. A screen reader hears the team, the minute and the kind of event first:
- * "sc Heerenveen: Minuut 45 plus 2, Doelpunt (strafschop): ...". Each block is a numbered list
- * with a name, under a heading of the level given. The blocks stand next to each other from a
- * container of 40 rem and under each other below. match-timeline.css gives it its look.
+ * The course of a played match in blocks: the two halves, after extra time a third block,
+ * Verlenging, and the events without a minute in a last block, Minuut onbekend, with a dash for
+ * the minute that a screen reader skips, and the team and kind of event only. In a block every
+ * event is one line: the minute as a plain number, written 45+2’, bold for sc Heerenveen and
+ * regular for the opponent, then the icon and the name of the player. A goal from a penalty or
+ * an own goal says so after the name, a substitution names the player who comes on, and "voor"
+ * and the player who goes off are on a line of their own, like an assist, in small letters. A
+ * word beside an icon that says the same is left out for the eye. A screen reader hears the
+ * team, the minute and the kind of event first: "sc Heerenveen: Minuut 45 plus 2, Doelpunt
+ * (strafschop): ...". Each block is a numbered list with a name, under a heading of the level
+ * given. From a container of 40 rem the two halves flow through two columns of about the same
+ * height, so the second half often starts low on the left and goes on at the right. Extra time
+ * and Minuut onbekend stand under both columns. A column does not end on a heading and an event
+ * is not split. match-timeline.css gives it its look.
  */
 export const MatchTimeline = ({
   className,
@@ -267,39 +269,39 @@ export const MatchTimeline = ({
   extraTime = false,
   headingLevel = 3,
   ...props
-}: MatchTimelineProps) => (
-  <div {...props} className={classNames('hf-match-timeline', className)} role="group">
-    <div className="hf-match-timeline-blocks">
-      {matchHalves
-        .filter(
-          (half) =>
-            (half !== 'extra-time' || extraTime) &&
-            (half !== 'unknown' || events.some((event) => event.minute === null)),
-        )
-        .map((half) => {
-          const inBlock = events.filter((event) => halfOf(event.minute, extraTime) === half)
+}: MatchTimelineProps) => {
+  const block = (half: MatchHalf) => {
+    const inBlock = events.filter((event) => halfOf(event.minute, extraTime) === half)
 
-          return (
-            <div
-              className={classNames(
-                'hf-match-timeline-block',
-                (half === 'extra-time' || half === 'unknown') && 'hf-match-timeline-extra-time',
-              )}
-              key={half}
-            >
-              <Heading level={headingLevel}>{blockNames[half]}</Heading>
-              {inBlock.length === 0 ? (
-                <p className="hf-match-timeline-empty">Niets wat we bijhouden.</p>
-              ) : (
-                <ol aria-label={blockNames[half]} className="hf-match-timeline-list" role="list">
-                  {inBlock.map((event, index) => (
-                    <Event event={event} key={index} />
-                  ))}
-                </ol>
-              )}
-            </div>
-          )
-        })}
+    return (
+      <div className="hf-match-timeline-block" key={half}>
+        <Heading level={headingLevel}>{blockNames[half]}</Heading>
+        {inBlock.length === 0 ? (
+          <p className="hf-match-timeline-empty">Niets wat we bijhouden.</p>
+        ) : (
+          <ol aria-label={blockNames[half]} className="hf-match-timeline-list" role="list">
+            {inBlock.map((event, index) => (
+              <Event event={event} key={index} />
+            ))}
+          </ol>
+        )}
+      </div>
+    )
+  }
+  const after = matchHalves.filter(
+    (half) =>
+      (half === 'extra-time' && extraTime) || (half === 'unknown' && events.some((event) => event.minute === null)),
+  )
+
+  return (
+    <div {...props} className={classNames('hf-match-timeline', className)} role="group">
+      <div className="hf-match-timeline-blocks">
+        <div className="hf-match-timeline-halves">
+          {block('first')}
+          {block('second')}
+        </div>
+        {after.map(block)}
+      </div>
     </div>
-  </div>
-)
+  )
+}

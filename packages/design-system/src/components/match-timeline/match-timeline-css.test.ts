@@ -49,4 +49,27 @@ describe('match-timeline.css', () => {
   it('makes no colour of its own for the score', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/iu)
   })
+
+  it('flows the blocks through two columns from 40 rem, and not below it', () => {
+    expect(css).toMatch(
+      /@container hf-match-timeline \(inline-size >= 40rem\) \{\s*\.hf-match-timeline-halves \{[^}]*columns: 2;/u,
+    )
+    expect(declarationsOf('.hf-match-timeline-halves')).not.toMatch(/display: grid/u)
+  })
+
+  it('splits no event over two columns', () => {
+    expect(declarationsOf('.hf-match-event')).toMatch(/break-inside: avoid/u)
+  })
+
+  it('keeps a heading with what follows, also where break-after is ignored', () => {
+    const heading = declarationsOf('.hf-match-timeline-block:has(li:nth-child(3)) > :first-child')
+
+    expect(heading).toMatch(/break-inside: avoid/u)
+    expect(heading).toMatch(/padding-block-end: 4.5em/u)
+    expect(heading).toMatch(/margin-block-end: -4.5em/u)
+  })
+
+  it('keeps a short block whole', () => {
+    expect(declarationsOf('.hf-match-timeline-block:not(:has(li:nth-child(3)))')).toMatch(/break-inside: avoid/u)
+  })
 })

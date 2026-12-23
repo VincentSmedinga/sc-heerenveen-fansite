@@ -83,7 +83,7 @@ export default async function SupporterPage({ params, searchParams }: Props) {
           {supporter.blocked ? ' Het account is geblokkeerd.' : ''}
         </Text>
         <Text>
-          <Link href={supportersPath}>Terug naar de fans</Link>
+          <Link href={supportersPath}>Terug naar de fanaccounts</Link>
         </Text>
       </Page.Cell>
       <Page.Cell area="main">

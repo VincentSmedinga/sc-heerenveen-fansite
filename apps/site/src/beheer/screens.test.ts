@@ -1,7 +1,7 @@
 import { adminRoles, editorRoles } from '@fansite/db/schema'
 import { describe, expect, it } from 'vitest'
 
-import { allRoles, currentScreen, isLoginPage, screens, screensFor, workRoles } from './screens'
+import { allRoles, currentScreen, isLoginPage, menuFor, screens, workRoles } from './screens'
 
 describe('the screens of the admin', () => {
   it('knows the roles of the schema', () => {
@@ -9,29 +9,78 @@ describe('the screens of the admin', () => {
     expect(workRoles).toEqual(editorRoles)
   })
 
-  it('shows an author the start, the articles and his own account', () => {
-    expect(screensFor('author').map(({ label }) => label)).toEqual(['Beheer', 'Artikelen', 'Fankwis', 'Mijn account'])
+  const labels = (items: { label: string }[] = []) => items.map(({ label }) => label)
+
+  it('has the start and four groups, with the pages of the current group below', () => {
+    const owner = menuFor('owner', '/beheer/stadions', 'Eva')
+
+    expect(labels(owner.first)).toEqual(['Overzicht', 'Voetbal', 'Redactie', 'Fans', 'Account'])
+    expect(owner.second?.label).toBe('Voetbal')
+    expect(labels(owner.second?.items)).toEqual(['Wedstrijden', 'Spelers', 'Clubs', 'Stadions', 'Scheidsrechters'])
+    expect(owner.first.map(({ current }) => current)).toEqual([false, 'section', false, false, false])
+    expect(owner.second?.items.map(({ current }) => current)).toEqual([false, false, false, true, false])
   })
 
-  const work = [
-    'Beheer',
-    'Berichten',
-    'Artikelen',
-    'Fankwis',
-    'Wedstrijden',
-    'Spelers',
-    'Stadions',
-    'Clubs',
-    'Scheidsrechters',
-  ]
-  const withSupporters = [...work, 'Fans', 'Fan ’e tribune']
+  it('opens the first page of a group, and names Mijn account by the first name', () => {
+    const owner = menuFor('owner', '/beheer/mijn-account', 'Eva')
 
-  it('shows an editor every screen but the accounts', () => {
-    expect(screensFor('editor').map(({ label }) => label)).toEqual([...withSupporters, 'Mijn account'])
+    expect(owner.first.map(({ href }) => href)).toEqual([
+      '/beheer',
+      '/beheer/wedstrijden',
+      '/beheer/artikelen',
+      '/beheer/tribune',
+      '/beheer/mijn-account',
+    ])
+    expect(labels(owner.second?.items)).toEqual(['Mijn account (Eva)', 'Accounts'])
+    expect(labels(menuFor('owner', '/beheer/accounts', '').second?.items)).toEqual(['Mijn account', 'Accounts'])
   })
 
-  it('shows the owner every screen, the accounts too', () => {
-    expect(screensFor('owner').map(({ label }) => label)).toEqual([...withSupporters, 'Accounts', 'Mijn account'])
+  it('has the pages of Redactie and Fans', () => {
+    expect(labels(menuFor('editor', '/beheer/berichten', '').second?.items)).toEqual([
+      'Artikelen',
+      'Berichten',
+      'Fankwis',
+    ])
+    expect(labels(menuFor('editor', '/beheer/supporters', '').second?.items)).toEqual(['Fan ’e tribune', 'Fanaccounts'])
+  })
+
+  it('has no second row on the overview, and none for a group with one page', () => {
+    const start = menuFor('owner', '/beheer', 'Eva')
+
+    expect(start.second).toBeUndefined()
+    expect(start.first.map(({ current }) => current)).toEqual([true, false, false, false, false])
+
+    const editor = menuFor('editor', '/beheer/mijn-account', 'Eva')
+
+    expect(editor.second).toBeUndefined()
+    // The group's link is the page itself then.
+    expect(editor.first.at(-1)).toEqual({ current: true, href: '/beheer/mijn-account', label: 'Account' })
+  })
+
+  it('gives an author one row with his own screens and no groups', () => {
+    const author = menuFor('author', '/beheer/fantest/4', 'Jan')
+
+    expect(author.second).toBeUndefined()
+    expect(labels(author.first)).toEqual(['Overzicht', 'Artikelen', 'Fankwis', 'Mijn account (Jan)'])
+    expect(author.first.map(({ current }) => current)).toEqual([false, false, true, false])
+  })
+
+  it('shows an editor no accounts anywhere', () => {
+    for (const { href } of screens) {
+      const menu = menuFor('editor', href, '')
+
+      expect([...menu.first, ...(menu.second?.items ?? [])].map((item) => item.href)).not.toContain('/beheer/accounts')
+    }
+  })
+
+  it('has a screen for every role that may open it', () => {
+    expect(screens.filter((screen) => !screen.roles.includes('owner'))).toEqual([])
+    expect(screens.filter((screen) => screen.roles.includes('author')).map(({ label }) => label)).toEqual([
+      'Overzicht',
+      'Artikelen',
+      'Fankwis',
+      'Mijn account',
+    ])
   })
 
   it('has every address once, below /beheer', () => {
@@ -49,6 +98,10 @@ describe('the screens of the admin', () => {
     ['/beheer/spelers/kwaliteit/personen', '/beheer/spelers'],
     ['/beheer/spelers/kwaliteit/niet-beschikbaar', '/beheer/spelers'],
     ['/beheer/clubs/kwaliteit', '/beheer/clubs'],
+    ['/beheer/clubs/samenvoegen', '/beheer/clubs'],
+    ['/beheer/supporters/adressen', '/beheer/supporters'],
+    ['/beheer/stadions/kwaliteit', '/beheer/stadions'],
+    ['/beheer/personen/12', '/beheer/spelers'],
     ['/beheer/clubs/sv-proefdorp', '/beheer/clubs'],
     ['/beheer/fantest/4/voorbeeld', '/beheer/fantest'],
     ['/beheer/supporters/4', '/beheer/supporters'],
@@ -62,6 +115,7 @@ describe('the screens of the admin', () => {
     expect(currentScreen('/beheer/onbekend')).toBeUndefined()
     expect(currentScreen('/beheer/berichtenlijst')).toBeUndefined()
     expect(currentScreen('/over-ons')).toBeUndefined()
+    expect(currentScreen('/beheer/personenlijst')).toBeUndefined()
   })
 
   it('knows the login pages, and no other page', () => {

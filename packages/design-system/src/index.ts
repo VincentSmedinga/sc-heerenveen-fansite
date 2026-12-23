@@ -219,7 +219,7 @@ export type { MatchGoal, MatchProps, MatchStatus } from './components/match/Matc
 export { Navigation } from './components/navigation/Navigation'
 export type { NavigationItem, NavigationProps, NavigationSubitem } from './components/navigation/Navigation'
 export { NavigationBar } from './components/navigation/NavigationBar'
-export type { NavigationBarEnd, NavigationBarProps } from './components/navigation/NavigationBar'
+export type { NavigationBarEnd, NavigationBarProps, NavigationBarSubitem } from './components/navigation/NavigationBar'
 export { NewsItem } from './components/news-item/NewsItem'
 export type { NewsItemProps } from './components/news-item/NewsItem'
 export { Notice } from './components/notice/Notice'

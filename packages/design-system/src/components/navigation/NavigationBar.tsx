@@ -29,16 +29,30 @@ export type NavigationBarProps = (
        * stands on its own, outside the main menu, so the name differs from the one of the menu.
        */
       label: string
+      /**
+       * `light` is a second bar under the first, on a lighter surface, with the pages of the
+       * part that is current in the first.
+       */
+      tone?: 'light'
     }
   | {
       /** Only a bar on its own has a button at the end. */
       end?: undefined
       /** Without a name the bar is the one in the main menu, and `Navigation` draws it. */
       label?: undefined
+      tone?: undefined
     }
 ) & {
   /** The screens or pages of the bar, in the order they are shown. */
-  subitems: readonly NavigationSubitem[]
+  subitems: readonly NavigationBarSubitem[]
+}
+
+export type NavigationBarSubitem = Omit<NavigationSubitem, 'current'> & {
+  /**
+   * `true` on the page the visitor is on (`aria-current="page"`), `'section'` on a link to the
+   * part of the site that page is in (`aria-current="true"`). Both look the same.
+   */
+  current?: 'section' | boolean
 }
 
 /**
@@ -50,41 +64,45 @@ export type NavigationBarProps = (
  * With a `label` the bar stands on its own: a `nav` of its own between the main menu and the
  * Page.Body, outside the Page.Body, for a part of the site that has several screens but is not
  * an item of the main menu on every page, such as the admin. It looks like the bar in the menu,
- * and may have an `end` button in the same `nav`.
+ * may have an `end` button in the same `nav`, and never scrolls: what doesn't fit goes on to
+ * the next line. A second bar with `tone="light"` goes under it.
  */
-export const NavigationBar = ({ end, label, subitems }: NavigationBarProps) => {
-  const row = (
-    <ShortcutsRow follow={false}>
-      <ul className={`hf-page-shortcuts-list${end ? ' hf-navigation-bar-list' : ''}`} role="list">
-        {subitems.map((subitem) => (
-          <li key={subitem.href} role="listitem">
-            <Link
-              aria-current={subitem.current ? 'page' : undefined}
-              className="hf-navigation-sublink"
-              href={subitem.href}
-            >
-              {subitem.label}
-            </Link>
-          </li>
-        ))}
-        {end ? (
-          <li className="hf-navigation-bar-end" role="listitem">
-            <Form action={end.action}>
-              <button className="hf-navigation-sublink" type="submit">
-                {end.label}
-              </button>
-            </Form>
-          </li>
-        ) : null}
-      </ul>
-    </ShortcutsRow>
+export const NavigationBar = ({ end, label, subitems, tone }: NavigationBarProps) => {
+  const list = (
+    <ul className={`hf-page-shortcuts-list${label === undefined ? '' : ' hf-navigation-bar-list'}`} role="list">
+      {subitems.map((subitem) => (
+        <li key={subitem.href} role="listitem">
+          <Link
+            aria-current={subitem.current === 'section' ? 'true' : subitem.current ? 'page' : undefined}
+            className="hf-navigation-sublink"
+            href={subitem.href}
+          >
+            {subitem.label}
+          </Link>
+        </li>
+      ))}
+      {end ? (
+        <li className="hf-navigation-bar-end" role="listitem">
+          <Form action={end.action}>
+            <button className="hf-navigation-sublink" type="submit">
+              {end.label}
+            </button>
+          </Form>
+        </li>
+      ) : null}
+    </ul>
   )
 
   return label === undefined ? (
-    <div className="hf-navigation-bar">{row}</div>
+    <div className="hf-navigation-bar">
+      <ShortcutsRow follow={false}>{list}</ShortcutsRow>
+    </div>
   ) : (
-    <nav aria-label={label} className="hf-navigation-bar hf-navigation-bar-alone">
-      {row}
+    <nav
+      aria-label={label}
+      className={`hf-navigation-bar hf-navigation-bar-alone${tone === 'light' ? ' hf-navigation-bar-light' : ''}`}
+    >
+      {list}
     </nav>
   )
 }

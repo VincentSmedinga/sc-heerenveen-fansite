@@ -64,7 +64,8 @@ describe('MatchTimeline', () => {
     expect(minutes(blocks(container)[1])).toEqual(['46’', '90+3’'])
     expect(minutes(blocks(container)[2])).toEqual(['91’', '118’'])
     expect(blocks(container)[2]?.querySelector('h3')?.textContent).toBe('Verlenging')
-    expect(blocks(container)[2]?.className).toContain('hf-match-timeline-extra-time')
+    // It is not in the columns of the two halves, so it stands under both.
+    expect(container.querySelector('.hf-match-timeline-halves')?.contains(blocks(container)[2] ?? null)).toBe(false)
   })
 
   it('has no block for extra time, and keeps a late minute in the second half, without extra time', () => {
