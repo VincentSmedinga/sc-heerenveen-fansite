@@ -13,6 +13,7 @@ import { screenNameKey } from '#src/fans/screen-name'
 import SupporterPage from './[id]/page'
 import { blockAccount, renameAccount, unblockAccount } from './actions'
 import { forgetAddress } from './adressen/actions'
+import AllowAddressPage, { metadata as addressMetadata } from './adressen/page'
 import SupportersPage, { metadata } from './page'
 
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
@@ -116,12 +117,42 @@ describe('the screen of the supporters', () => {
     expect(await list({ zoek: 'zzz' })).toContain('Geen enkele schermnaam bevat dit.')
   })
 
-  it('shows the form to let a blocked address in only to the owner', async () => {
-    expect(await list()).not.toContain('Laat dit adres weer aanmelden')
+  it('links the owner, and no editor, to the page that lets a blocked address in', async () => {
+    const editor = await list()
+
+    expect(editor).not.toContain('Andere lijsten')
+    expect(editor).not.toContain('/beheer/supporters/adressen')
+    expect(editor).not.toContain('E-mailadres')
 
     as('owner')
 
-    expect(await list()).toContain('Laat dit adres weer aanmelden')
+    const owner = await list()
+
+    expect(owner).toContain('Andere lijsten')
+    expect(owner).toContain('href="/beheer/supporters/adressen">Een geblokkeerd adres weer toelaten</a>')
+    expect(owner).toContain('Alleen voor de eigenaar')
+    expect(owner).not.toContain('Laat dit adres weer aanmelden')
+    // On a phone the card comes first, so it is also first in the source.
+    expect(owner.indexOf('Andere lijsten')).toBeLessThan(owner.indexOf('Zoek op schermnaam'))
+  })
+
+  it('has the form of the address page for the owner only, hidden from search engines', async () => {
+    requireRole.mockImplementation(async (...roles: string[]) => {
+      if (!roles.includes('editor')) {
+        throw new Error('not found')
+      }
+    })
+    await expect(AllowAddressPage()).rejects.toThrow('not found')
+    expect(requireRole).toHaveBeenCalledWith('owner')
+
+    requireRole.mockReset()
+    as('owner')
+
+    const html = renderToStaticMarkup(await AllowAddressPage())
+
+    expect(html).toContain('Laat dit adres weer aanmelden')
+    expect(html).toContain('href="/beheer/supporters"')
+    expect(addressMetadata.robots).toEqual({ follow: false, index: false })
   })
 })
 

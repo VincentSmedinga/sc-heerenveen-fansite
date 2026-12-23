@@ -86,7 +86,7 @@ export function ForgetAddressForm({
 
   return (
     <Form action={formAction}>
-      <ErrorSummary errors={summary} id="adres-fouten" level={3} tabIndex={-1} />
+      <ErrorSummary errors={summary} id="adres-fouten" level={2} tabIndex={-1} />
       {/* The notice is in the page before the action, so a screen reader reads it. */}
       <Notice>
         {state.done === 'removed'

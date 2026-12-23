@@ -143,7 +143,18 @@ describe('the list of the clubs', () => {
     const html = await list()
 
     expect(html).toContain('href="/beheer/clubs/kwaliteit"')
-    expect(html).toContain('Clubs zonder land (3)')
+    expect(html).toContain('>Clubs zonder land</a>')
+    expect(html).toContain('3 clubs zonder land')
+  })
+
+  it.each([
+    ['no club', 0, 'Elke club heeft een land'],
+    ['one club', 1, '1 club zonder land'],
+  ])('says it in words for %s without a country', async (_name, without, sentence) => {
+    await database.pool.query("UPDATE clubs SET country = 'NL'")
+    await database.pool.query('UPDATE clubs SET country = NULL ORDER BY id LIMIT ?', [without])
+
+    expect(await list()).toContain(sentence)
   })
 
   it('filters on the clubs with a list of their own, and says so when there is none', async () => {

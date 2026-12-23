@@ -42,6 +42,7 @@ const notInSitemap: string[] = [
   '/beheer/mijn-account',
   '/beheer/supporters',
   '/beheer/supporters/[id]',
+  '/beheer/supporters/adressen',
   '/beheer/tribune',
   '/beheer/artikelen',
   '/beheer/artikelen/[id]',
