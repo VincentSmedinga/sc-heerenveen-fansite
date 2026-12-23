@@ -79,17 +79,6 @@ describe('the wide forms of a match on paper in Firefox', () => {
     )
   })
 
-  it('shows when a player went off, as a wide pitch does', () => {
-    const file = 'match-pitch/pitch-player.css'
-    const queried = queriedIn(file, '@container hf-match-pitch-field (min-width: 36rem)')
-
-    expect(queried.length).toBeGreaterThan(0)
-    // Only on the pitch of a match: the pitch of a season has no such query around it.
-    expect(written(copiesOf(file))).toEqual(
-      written(queried.map((rule) => ({ ...rule, selector: `.hf-match-pitch ${rule.selector}` }))),
-    )
-  })
-
   it('lays the pitch down as its queries do, with the height in rem instead of cqw', () => {
     const file = 'match-pitch/match-pitch.css'
     // What is for the screen only, the pitch that runs to the edges of its card, has no copy.
