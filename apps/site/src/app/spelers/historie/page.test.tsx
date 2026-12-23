@@ -345,16 +345,19 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(card).toContain(
       'Leeftijd van de selectie De gemiddelde leeftijd op 1 september, per seizoen. 23,0 jaar in 1998/99.',
     )
-    // A chart without bars, with lines at 10, 20 and 30 years. The line itself is a picture,
+    // A chart without bars, on a scale from just under the lowest age to just above the
+    // highest. The line itself is a picture,
     // which `withoutIcons` takes out: see SquadAgeCard.test.tsx.
     const start = html.indexOf('class="hf-bar-chart', html.indexOf('id="leeftijd-van-de-selectie"'))
     const chart = html.slice(start, html.indexOf('Gestippeld', start))
 
     expect(chart).not.toMatch(/hf-bar-chart-bar[ "]/)
     expect([...chart.matchAll(/hf-bar-chart-scale-number[^>]*>(\d+)</g)].map(([, tick]) => tick)).toEqual([
-      '10',
-      '20',
-      '30',
+      '22',
+      '23',
+      '24',
+      '25',
+      '26',
     ])
     expect(card).toContain('Gestippeld: een seizoen waarvan de selectie waarschijnlijk niet compleet is. 1 van de 4.')
     // Every season in the table behind the fold, the newest first, with a footnote at 2003/04:
