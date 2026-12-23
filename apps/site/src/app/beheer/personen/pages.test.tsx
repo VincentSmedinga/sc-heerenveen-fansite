@@ -287,6 +287,19 @@ describe('the shirt numbers of all seasons', () => {
     expect(await page(personId, ['rugnummers'])).toContain('Rugnummers</a>')
   })
 
+  it('links every season to the player in it, with a field or with a fixed number', async () => {
+    await set(0, { shirtNumber: 7 })
+    await lineUp(0, 7)
+
+    const html = await page(personId, ['rugnummers'])
+
+    expect(html).toMatch(
+      new RegExp(`href="/beheer/spelers/${playerIds[0]}"[^>]*>Rugnummer 2004/05 wijzigen bij het seizoen</a>`, 'u'),
+    )
+    expect(html).toMatch(new RegExp(`href="/beheer/spelers/${playerIds[1]}"[^>]*>Naar de speler in 2005/06</a>`, 'u'))
+    expect(html).not.toContain('Naar de speler in 2004/05')
+  })
+
   it('has no card and no part for a person who is in no season', async () => {
     await database.pool.query('DELETE FROM players')
 

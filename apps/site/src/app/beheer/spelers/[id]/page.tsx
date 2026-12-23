@@ -3,7 +3,6 @@ import type { Metadata } from 'next'
 import {
   Button,
   Card,
-  Disclosure,
   Field,
   Form,
   Heading,
@@ -19,7 +18,7 @@ import {
 import { notFound } from 'next/navigation'
 
 import { personPartPath, personPath } from '#src/app/beheer/personen/paths'
-import { toolbarAreas } from '#src/beheer/areas'
+import { sideAreas } from '#src/beheer/areas'
 import { countryChoices } from '#src/beheer/countries'
 import { compact } from '#src/beheer/density'
 import { playerFormId } from '#src/beheer/form-ids'
@@ -46,13 +45,14 @@ type Props = {
 }
 
 // The form of one player of a season: his name, Wikipedia page, shirt number and position, and
-// the line and the country of his person. Below it is the block that takes him out of the
-// squad. A player with a goal or an appearance belongs to the season, so he has no such block
-// and the page says why. The page tells what the last action did from the word in the address.
-// Between the two is "Dezelfde persoon als" (issue 977), for a player whose person is there
-// twice: a search with method GET (`zoek`), and the list of what it found, which leads to the
-// page that merges the two persons. Both are forms of their own, and work without JavaScript.
-// After a search the focus is on the list, or on the search field when nobody was found.
+// the line and the country of his person. Beside it, and below it on a phone, is the card
+// Selectie (issue 2413), which says whether he is in the squad and takes him out of it. A
+// player with a goal or an appearance belongs to the season, so the card has no button and says
+// why. The page tells what the last action did from the word in the address. Below that card is
+// "Dezelfde persoon als" (issue 977), for a player whose person is there twice: a search with
+// method GET (`zoek`), and the list of what it found, which leads to the page that merges the
+// two persons. Both are forms of their own, and work without JavaScript. After a search the
+// focus is on the list, or on the search field when nobody was found.
 export default async function PlayerPage({ params, searchParams }: Props) {
   await requireRole('owner', 'editor')
 
@@ -84,7 +84,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
   const notice = typeof gedaan === 'string' && Object.hasOwn(notices, gedaan) ? notices[gedaan] : undefined
 
   return (
-    <Page.Main areas={toolbarAreas} className={compact}>
+    <Page.Main areas={sideAreas} className={compact}>
       <Page.Cell area="head">
         <Text>
           <Link href={listPath(player.season)} icon="arrow-left">
@@ -123,6 +123,42 @@ export default async function PlayerPage({ params, searchParams }: Props) {
           submitLabel="Opslaan"
           withoutPerson={person === undefined}
         />
+      </Page.Cell>
+      <Page.Section area="side" aria-label={person === undefined ? 'Selectie' : 'Selectie en samenvoegen'}>
+        <Card aria-labelledby="selectie-kop">
+          <Heading id="selectie-kop" level={2}>
+            Selectie
+          </Heading>
+          {!player.inSquad ? (
+            <Text>
+              {player.name} is uit de selectie van {player.season}.
+            </Text>
+          ) : inUse ? (
+            <>
+              <Text>
+                {player.name} zit in de selectie van {player.season}.
+              </Text>
+              <Text>
+                <Strong>Uit de selectie halen kan niet.</Strong> {stays}
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text>
+                {player.name} zit in de selectie van {player.season}.
+              </Text>
+              <Text>
+                Dit haalt {player.name} uit de selectie van {player.season}. Hij blijft in de lijst van het seizoen
+                staan, als speler die is vertrokken. Doe dit alleen als hij niet in de selectie hoort.
+              </Text>
+              <Form action={submitRemovePlayer.bind(null, id)}>
+                <Button appearance="danger" aria-label={`${player.name} uit de selectie halen`} type="submit">
+                  Uit de selectie halen
+                </Button>
+              </Form>
+            </>
+          )}
+        </Card>
         {person === undefined ? null : (
           <Card aria-labelledby="zelfde-persoon-kop">
             <Heading id="zelfde-persoon-kop" level={2}>
@@ -176,24 +212,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
             )}
           </Card>
         )}
-        {!player.inSquad ? null : inUse ? (
-          <Text>
-            <Strong>Uit de selectie halen kan niet.</Strong> {stays}
-          </Text>
-        ) : (
-          <Disclosure summary="Uit de selectie halen">
-            <Text>
-              Dit haalt {player.name} uit de selectie van {player.season}. Hij blijft in de lijst van het seizoen staan,
-              als speler die is vertrokken. Doe dit alleen als hij niet in de selectie hoort.
-            </Text>
-            <Form action={submitRemovePlayer.bind(null, id)}>
-              <Button appearance="danger" aria-label={`${player.name} uit de selectie halen`} type="submit">
-                Uit de selectie halen
-              </Button>
-            </Form>
-          </Disclosure>
-        )}
-      </Page.Cell>
+      </Page.Section>
     </Page.Main>
   )
 }

@@ -506,33 +506,43 @@ describe('the form of a player', () => {
     expect(html).not.toContain('id="persoon"')
   })
 
-  it('has the block that takes him out of the squad, with a button that names him', async () => {
-    const html = await playerForm(pelleId)
+  /** The card Selectie beside the form. */
+  const squadCard = (html: string) => /<h2[^>]*id="selectie-kop"[\s\S]*?(?=<h2|<\/section>)/u.exec(html)?.[0] ?? ''
 
-    expect(html).toContain('<summary')
-    expect(html).toContain('Uit de selectie halen')
-    expect(html).toContain('aria-label="Pelle van Amersfoort uit de selectie halen"')
-    expect(html).toContain('Redactie')
+  it('says in the card Selectie that he is in the squad, with the explanation and a button in view', async () => {
+    const card = squadCard(await playerForm(pelleId))
+
+    expect(card).toContain('zit in de selectie van 2019/20.')
+    expect(card).toContain('Dit haalt Pelle van Amersfoort uit de selectie')
+    expect(card).toContain('aria-label="Pelle van Amersfoort uit de selectie halen"')
+    expect(card).not.toContain('<summary')
   })
 
-  it('has no such block for a player with a goal, and says why', async () => {
+  it('has the card Selectie before "Dezelfde persoon als", both after the form', async () => {
+    const html = await playerForm(await idOf('Luca Oyen'))
+
+    expect(html.indexOf('<form')).toBeLessThan(html.indexOf('id="selectie-kop"'))
+    expect(html.indexOf('id="selectie-kop"')).toBeLessThan(html.indexOf('id="zelfde-persoon-kop"'))
+  })
+
+  it('has no button for a player with a goal, and says why in the card', async () => {
     await database.db
       .insert(matchGoals)
       .values({ matchId, minute: 12, ours: true, playerId: pelleId, sourceName: 'Van Amersfoort' })
 
-    const html = await playerForm(pelleId)
+    const card = squadCard(await playerForm(pelleId))
 
-    expect(html).not.toContain('<summary')
-    expect(html).toContain('Uit de selectie halen kan niet.')
-    expect(html).toContain('heeft in 2019/20 doelpunten of wedstrijden op zijn naam')
+    expect(card).not.toContain('<button')
+    expect(card).toContain('Uit de selectie halen kan niet.')
+    expect(card).toContain('heeft in 2019/20 doelpunten of wedstrijden op zijn naam')
   })
 
-  it('has no such block for a player who is out of the squad already', async () => {
+  it('says in the card that a player is out of the squad already', async () => {
     const html = await playerForm(await idOf('Jan Vos'))
+    const card = squadCard(html)
 
-    expect(html).not.toContain('<summary')
-    expect(html).not.toContain('Uit de selectie halen')
-    expect(html).toContain('uit de selectie')
+    expect(card).toContain('Jan Vos is uit de selectie van 2019/20.')
+    expect(card).not.toContain('<button')
     expect(html).toContain('Hij heeft nog geen persoon')
   })
 
