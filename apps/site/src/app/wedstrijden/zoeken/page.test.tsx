@@ -134,6 +134,8 @@ describe('the page Zoeken in wedstrijden', () => {
     }
     expect(html).toContain('2 clubs, op naam. Typ de eerste letters om te springen.')
     expect(html).toContain('href="/wedstrijden/zoeken">Wis alles</a>')
+    // Side by side where there is room, not in columns of one width, which broke the text.
+    expect(html).toMatch(/<div class="hf-form-actions"><button[^]*?Toon wedstrijden[^]*?Wis alles<\/a><\/div>/u)
     expect(html).toContain('>Begin met een vraag</h2>')
     expect(html).toContain('Bron: Wikipedia en het archief van de Fansite.')
     expect(html).not.toContain('id="resultaten"')

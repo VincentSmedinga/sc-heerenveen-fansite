@@ -230,10 +230,10 @@ export function MatchSearchFilters({
       {filters.penalties && <Input name="strafschoppen" type="hidden" value="ja" />}
       {filters.date !== undefined && <Input name="maand" type="hidden" value={filters.date.month} />}
       {filters.date?.day !== undefined && <Input name="op" type="hidden" value={filters.date.day} />}
-      <Form.Buttons>
+      <Form.Actions>
         <Button type="submit">Toon wedstrijden</Button>
         <Link href={matchSearchPath}>Wis alles</Link>
-      </Form.Buttons>
+      </Form.Actions>
     </Form>
   )
 }

@@ -131,6 +131,13 @@
     --hf-season-pitch-figure-font-size: 0.8125rem;
     --hf-season-pitch-disc-font-size: var(--hf-season-pitch-figure-font-size);
     --hf-season-pitch-share-font-size: 1em;
+
+    /*
+     * The name and the number on the pitch of a match, at their smallest: an upright pitch wider
+     * than a phone makes them larger (match-pitch.css).
+     */
+    --hf-pitch-name-font-size: 0.75rem;
+    --hf-pitch-number-font-size: 0.875rem;
     --hf-season-pitch-second-font-size: var(--hf-season-pitch-share-font-size);
 
     /*

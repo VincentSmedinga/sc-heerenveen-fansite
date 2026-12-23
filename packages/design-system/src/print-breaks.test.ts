@@ -126,7 +126,12 @@ describe('where a sheet breaks', () => {
     const upright = ['@container hf-match-pitch not (min-width: 40rem)']
     const field = '.hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-field-half)'
 
-    expect(onPaper('components/match-pitch/match-pitch.css', field, upright)).toEqual(['max-inline-size: 20rem'])
+    expect(onPaper('components/match-pitch/match-pitch.css', field, upright)).toEqual([
+      'max-inline-size: 20rem',
+      // The sizes of a phone: the sizes would follow the sheet, not this narrower pitch.
+      '--hf-pitch-dot: 2.25rem',
+      '--hf-pitch-name-font-size: 0.75rem',
+    ])
   })
 
   it('keeps a line of the substitutes whole in Safari, with two teams side by side as a table', () => {

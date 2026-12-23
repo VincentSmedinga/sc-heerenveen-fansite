@@ -50,7 +50,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'De warme kaart met de wedstrijden die op de datum van vandaag in eerdere jaren zijn gespeeld: het jaar, de clubs en de uitslag, en een link naar meer. De uitslag aan het eind van de rij staat op het gewicht van een getal, in de kleur van de uitkomst voor ons: groen, grijs of rood. De kleur is niet het enige teken: de clubs en de uitslag staan erbij, na strafschoppen ook de stand daarvan, zoals "(5–4 n.s.)", en de inleiding telt de uitkomsten.',
+          'De zachte kaart met de wedstrijden die op de datum van vandaag in eerdere jaren zijn gespeeld: het jaar, de clubs en de uitslag, en een link naar meer. De uitslag aan het eind van de rij staat op het gewicht van een getal, in de kleur van de uitkomst voor ons: groen, grijs of rood. De kleur is niet het enige teken: de clubs en de uitslag staan erbij, na strafschoppen ook de stand daarvan, zoals "(5–4 n.s.)", en de inleiding telt de uitkomsten.',
           'Kies hem om een bezoeker een reden te geven om terug te kijken; op een dag zonder wedstrijden laat je de kaart weg.',
           'Boven elke wedstrijd staat een dunne lijn, ook boven de eerste, met de krappe maat van de meeste lijsten.',
           'Op een smalle plek breken de namen van de clubs eerst af. Past de uitslag dan nog niet naast de namen, dan staat hij eronder. De uitslag breekt nooit af.',

@@ -3600,6 +3600,8 @@
 - **Alternatieven:** de kaarten in `apps/site` houden; `Tile` met een getal in de beschrijving; `KeyFigures` (dat is geen link).
 - **Later:** de tekst van de vraag is in rust onderstreept, en niet alleen zolang de kaart onder de muis staat: zie _Links in de inhoud zijn onderstreept in rust en worden onder de muis altijd dikker_ (17 november 2026).
 - **Later:** zie _De uitslagen van Op deze dag hebben de kleur van de uitkomst_ (30 november 2026): de inleiding kan uit meer zinnen bestaan, en de uitslagen hebben een kleur.
+- **Later:** `OnThisDay` staat op het zachte vlak in plaats van het warme (23 december 2026, #2488).
+  Zo volgt de kaart _Op een zoekpagina is wat filters of een zoekveld bevat warm_: daar zijn de andere kaarten nooit warm.
 
 ## De filters zijn een lijst van rijen, en een `Disclosure` zegt wat erin gekozen is
 
@@ -5326,6 +5328,7 @@
   Wie een doelpunt of kaart had of inviel, houdt elders op de pagina zijn link.
 - **Alternatieven:** de lijst houden; onze spelers op het veld een link naar hun pagina geven.
 - **Later:** zie _De lijst van een team dat niet op het veld staat, toont doelpunten en kaarten in de vorm van de wissels_ (23 december 2026): de lijst toont bij elke speler zijn doelpunten en kaarten.
+- **Later:** zie _De spelers op het veld zijn links, met een streep onder de naam die er altijd is_ (23 december 2026): een speler op het veld met een pagina is nu wel een link.
 
 ## De wissels staan eerder naast elkaar, met de thuisclub links
 
@@ -6356,6 +6359,7 @@
   "Tegen" tussen de doelpunten volgt hoe `Match` een uitslag laat voorlezen, en het woord "uitslag" volgt _De rij van de gespeelde score zegt "uitslag" alleen voor een schermlezer_.
 - **Alternatieven:** `Match` uitbreiden met een wedstrijd zonder sc Heerenveen (een component met twee rollen); `OnThisDay` hergebruiken (verkeerd vlak en kleuren).
 - **Later:** zie _De pagina van een wedstrijd heeft meer lucht, een lichter grijs en kleinere uitslagen_ (23 december 2026, #2476): de rijen staan in de kleine tekst.
+- **Later:** `OnThisDay` heeft sinds 23 december 2026 het zachte vlak, niet meer het warme (#2488).
 
 ## Bij grote tekst breekt tekst af of komt onder elkaar, en verdwijnt niets
 
@@ -8563,6 +8567,48 @@
   - De optie `fullStop` van `tableLegend` is weg: haar laatste gebruiker verdween met #2474.
   - De legenda's met letters boven en onder de cijfers van de fans en de tabellen in Beheer zijn ook items van `tableLegend`.
   - Uitleg in hele zinnen houdt haar punt: die van het veld per seizoen, en die onder de grafieken over een selectie die waarschijnlijk niet compleet is.
+
+## De spelers op het veld zijn links, met een streep onder de naam die er altijd is
+
+- **Datum:** 23 december 2026
+- **Besluit:** een speler op het veld met een pagina is één link, van ons en van de tegenstander: de schijf met haar tekens en de naam samen (#2480).
+  Alleen de naam is onderstreept, altijd, en de streep is dikker onder de muis en met de focus.
+  De link heet de zin die een schermlezer per speler hoort, zoals bij de wissels, omdat de tekening voor hem verborgen is.
+  Staat onder de schijf een beginletter voor een naamgenoot, dan begint die zin bij een link met "J. de Vries, voornaam Jan", zodat de zichtbare tekst in de naam van de link staat (WCAG 2.5.3).
+  Een tegenstander heeft zijn hele naam in één stuk: zijn voornaam is dan wat vóór de getoonde achternaam staat.
+  Eindigt de hele naam niet op die achternaam, dan volgt de hele naam.
+- **Waarom:** een basisspeler zonder doelpunt of kaart had geen link meer, en je ziet zo welke tegenstander een pagina heeft.
+  De regel van 17 november over onderstrepen blijft gelden.
+- **Alternatieven:** de streep alleen onder de muis (een telefoon heeft die niet); de lijst met basisspelers weer onder het veld (lang, en elke naam twee keer).
+
+## De naam van een speler op het veld houdt de kleur van de tekst
+
+- **Datum:** 23 december 2026
+- **Besluit:** de naam van een link op het veld heeft de kleur van de tekst, niet die van een link.
+- **Waarom:** de kleur voor links haalt op het gras niet genoeg contrast.
+- **Alternatieven:** de kleur voor links.
+
+## De minuut van een wissel staat niet meer onder de naam op het veld
+
+- **Datum:** 23 december 2026
+- **Besluit:** de regel "eruit 61’" onder een naam op het liggende veld vervalt.
+  De rode pijl blijft.
+- **Waarom:** de pijl zegt het, en de minuut staat bij de wissels en in de zin voor een schermlezer.
+- **Alternatieven:** de regel houden.
+
+## De tekens op het veld zijn overal groter, en de schijven groeien op een middelbreed veld
+
+- **Datum:** 23 december 2026
+- **Besluit:** de tekens bij de schijf zijn 1,15 rem in plaats van 1 rem.
+  Een rechtop veld dat breder is dan 25 rem heeft grotere schijven, die vloeiend groeien tot 3 rem bij 32,5 rem; de naam en het nummer groeien mee.
+  Een vol veld (vijf op een rij of vijf rijen) groeit tot 2,5 rem, en met zes of meer op een rij niet.
+  Op een telefoon en op het liggende veld houdt de schijf haar maat.
+- **Waarom:** ze zijn dan beter te zien.
+  Op het liggende veld staan de spelers te dicht op elkaar om de schijven te laten groeien.
+  De maat volgt de breedte van het veld, niet die van het venster, en staat in een geregistreerde eigenschap (`@property`), omdat `cqw` anders de breedte van het vak van de speler zou zijn.
+  Een browser zonder `@property` houdt de maten van een telefoon.
+  Waar weinig ruimte is, zijn de tekens met een getal iets smaller, zodat ze naast de kaart passen.
+- **Alternatieven:** de maten houden; ook op een telefoon grotere schijven; een sprong bij een vaste breedte; de maat van het venster (`vw`).
 
 ## Records staan met een groot getal in een `RecordList`
 

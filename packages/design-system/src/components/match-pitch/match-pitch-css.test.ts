@@ -101,7 +101,9 @@ describe('match-pitch.css', () => {
 
   it('gives a name on a lying pitch a box of at most 4.75 rem, with hardly any room beside it', () => {
     expect(screen).toContain('--hf-pitch-name-box: min(4.75rem, var(--hf-pitch-landscape-share));')
-    expect(screen).toMatch(/\.hf-match-pitch-field \.hf-pitch-player-surname \{\s*padding-inline: 0;/u)
+    expect(screen).toMatch(
+      /\.hf-match-pitch-field \.hf-pitch-player-surname \{\s*font-size: 0\.75em;\s*padding-inline: 0;/u,
+    )
   })
 
   it('puts the pitch as far under the heading of a card as the heading is under its top', () => {
@@ -205,9 +207,53 @@ describe('match-pitch.css', () => {
   })
 })
 
+describe('the size of an upright disc and name', () => {
+  it('grows with the width of the pitch from 25 rem, without a step, and less in a crowded formation', () => {
+    expect(screen).toContain('--hf-pitch-dot-grown: clamp(2.25rem, 2.25rem + (100cqw - 25rem) * 0.1, 3rem);')
+    expect(screen).toContain('--hf-pitch-dot-grown: clamp(2rem, 2rem + (100cqw - 25rem) * 0.07, 2.5rem);')
+    expect(screen).toContain('--hf-pitch-name-font-size: clamp(0.75rem, 0.75rem + (100cqw - 25rem) * 0.015, 0.875rem);')
+    expect(screen).toMatch(/\.hf-match-pitch-packed \{\s*--hf-pitch-dot-grown: 2rem;/u)
+  })
+
+  it('sizes the name and the number on the pitch of a match only, not on the pitch of a season', () => {
+    for (const part of ['surname', 'number']) {
+      expect(screen).toMatch(
+        new RegExp(
+          `:where\\(\\.hf-match-pitch\\) \\.hf-match-pitch-field \\.hf-pitch-player-${part} \\{\\s*font-size: var\\(`,
+          'u',
+        ),
+      )
+      expect(screen).not.toMatch(
+        new RegExp(`^ {2}\\.hf-match-pitch-field \\.hf-pitch-player-${part} \\{\\s*font-size: var`, 'mu'),
+      )
+    }
+  })
+
+  it('is worked out on the field, so that cqw there is the width of the pitch', () => {
+    expect(screen).toMatch(/@property --hf-pitch-dot-grown \{[^}]*syntax: '<length>';/u)
+    expect(screen).toMatch(/@property --hf-pitch-name-font-size \{[^}]*syntax: '<length>';/u)
+  })
+})
+
 describe('pitch-player.css', () => {
-  it('shows "eruit" under the name only on a pitch wider than 36 rem', () => {
-    expect(player).toMatch(/@container hf-match-pitch-field \(min-width: 36rem\) \{\s*display: block/u)
+  it('has no line "eruit" under the name: the red arrow is the mark', () => {
+    expect(player).not.toContain('hf-pitch-player-off')
+    expect(pitch).not.toContain('hf-pitch-player-off')
+  })
+
+  it('underlines only the name of a player who is a link, thicker under the mouse and with the focus', () => {
+    const link = player.match(/\.hf-pitch-player-link \{[\s\S]*?\n {2}\}/u)?.[0] ?? ''
+
+    expect(link).toMatch(/color: inherit;/u)
+    expect(link).toMatch(/text-decoration: none;/u)
+    expect(link).toMatch(/& \.hf-pitch-player-surname \{\s*text-decoration: underline;/u)
+    expect(link).toMatch(
+      /&:is\(:hover, :focus-visible\) \.hf-pitch-player-surname \{\s*text-decoration-thickness: var\(--hf-link-underline-thickness-hover\);/u,
+    )
+  })
+
+  it('draws the marks at 1.15 rem', () => {
+    expect(player).toMatch(/\.hf-pitch-player-mark \{[^}]*block-size: 1\.15rem;[^}]*inline-size: 1\.15rem;/u)
   })
 
   it('colours the ring with the colour of a win, on a see-through track, and leaves a gap round the disc', () => {
@@ -221,8 +267,8 @@ describe('pitch-player.css', () => {
     expect(player).not.toMatch(/--hf-pitch-dot:/u)
     expect(player).toMatch(/block-size: var\(--hf-pitch-dot, 2\.25rem\)/u)
     expect(player).toMatch(/inline-size: var\(--hf-pitch-dot, 2\.25rem\)/u)
-    // The pitch sets it: upright, crowded, very narrow, lying down and thrice on a wide screen.
-    expect(screen.match(/--hf-pitch-dot: [\d.]+rem/gu)).toHaveLength(7)
+    // The pitch sets a fixed size very narrow, lying down and thrice on a wide screen.
+    expect(screen.match(/--hf-pitch-dot: [\d.]+rem/gu)).toHaveLength(5)
   })
 
   it('never cuts off a long name: no clamp, no ellipsis, no hidden overflow', () => {

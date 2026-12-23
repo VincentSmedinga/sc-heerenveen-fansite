@@ -1,6 +1,7 @@
 /*
  * A player on the pitch: a round disc with the shirt number, a ring round it for the minutes he
- * played, marks in the corners of the disc and the surname under it. With goals and own goals
+ * played, marks in the corners of the disc and the surname under it. A player with a page is one
+ * link, with only the surname underlined. With goals and own goals
  * their two marks stand above the disc instead. All of it is drawing, hidden from a screen
  * reader (aria-hidden), which hears one sentence instead. The size of the disc (--hf-pitch-dot)
  * is set by the pitch; alone, a player has a size of its own.
@@ -129,12 +130,12 @@
   .hf-pitch-player-mark {
     align-items: center;
     background-color: var(--hf-colour-background-surface);
-    block-size: 1rem;
+    block-size: 1.15rem;
     border-radius: 50%;
     box-shadow: 0 0 0 1px var(--hf-colour-border-surface);
     display: grid;
-    font-size: 0.75em;
-    inline-size: 1rem;
+    font-size: 0.875em;
+    inline-size: 1.15rem;
     justify-content: center;
     line-height: 1;
     position: absolute;
@@ -151,7 +152,7 @@
    * short of the card on the other corner.
    */
   .hf-pitch-player-mark-count {
-    border-radius: 0.5rem;
+    border-radius: 0.575rem;
     color: var(--hf-colour-text-default);
     display: flex;
     font-variant-numeric: tabular-nums;
@@ -178,8 +179,14 @@
     position: static;
   }
 
-  :has(> .hf-pitch-player-both-goals) > .hf-pitch-player > .hf-pitch-player-drawing {
-    padding-block-start: calc(var(--hf-space-m) + 0.125rem);
+  /* Two marks with a number beside each other are tighter, so both fit on a narrow line. */
+  .hf-pitch-player-goals > .hf-pitch-player-mark-count {
+    font-size: 0.8125em;
+    padding-inline-end: 0;
+  }
+
+  :has(> .hf-pitch-player-both-goals) > .hf-pitch-player .hf-pitch-player-drawing {
+    padding-block-start: calc(var(--hf-space-m) + var(--hf-space-xs));
   }
 
   .hf-pitch-player-mark-card {
@@ -193,7 +200,7 @@
   }
 
   .hf-pitch-player-mark-captain {
-    font-size: 0.6875em;
+    font-size: 0.8125em;
     font-weight: var(--hf-strong-font-weight);
     inset-block-end: -0.2rem;
     inset-inline-start: -0.4rem;
@@ -223,6 +230,30 @@
   }
 
   /*
+   * A player with a page: the disc and the name are one link, in the colour of the text, because
+   * the colour of a link does not reach enough contrast on the grass. Only the name is underlined,
+   * always, and thicker under the mouse and with the focus, as every link in the content.
+   */
+  .hf-pitch-player-link {
+    align-items: center;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    max-inline-size: 100%;
+    text-decoration: none;
+
+    & .hf-pitch-player-surname {
+      text-decoration: underline;
+      text-decoration-thickness: var(--hf-link-underline-thickness);
+      text-underline-offset: var(--hf-link-underline-offset);
+    }
+
+    &:is(:hover, :focus-visible) .hf-pitch-player-surname {
+      text-decoration-thickness: var(--hf-link-underline-thickness-hover);
+    }
+  }
+
+  /*
    * With very little room on the pitch, as in a row of six, a long name breaks anywhere and
    * without a hyphen: WebKit lets a word with no place for a hyphen in the room stick out. It
    * has no room beside it then, so it breaks less often, and it stands a little lower, clear of
@@ -236,18 +267,6 @@
     .hf-pitch-player .hf-pitch-player-surname {
       hyphens: manual;
       padding-inline: 0;
-    }
-  }
-
-  /* "eruit 62’" under the name, only where the pitch is wide enough for a third line. */
-  .hf-pitch-player-off {
-    color: var(--hf-colour-text-secondary);
-    display: none;
-    font-size: 0.75em;
-    line-height: 1.1;
-
-    @container hf-match-pitch-field (min-width: 36rem) {
-      display: block;
     }
   }
 
@@ -309,20 +328,6 @@
       content: '';
       inset: var(--hf-pitch-ring);
       position: absolute;
-    }
-  }
-}
-
-/*
- * Firefox does not lay paper out again after a container query: on paper of 40 rem or more the
- * lying pitch of a match is wide enough for "eruit 62'" (see match-header.css).
- */
-@layer hf.print {
-  @media print and (width >= 40rem) {
-    @supports (-moz-appearance: none) {
-      .hf-match-pitch .hf-pitch-player-off {
-        display: block;
-      }
     }
   }
 }
