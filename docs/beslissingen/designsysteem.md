@@ -8600,6 +8600,17 @@
 - **Waarom:** de pijl zegt het, en de minuut staat bij de wissels en in de zin voor een schermlezer.
 - **Alternatieven:** de regel houden.
 
+## Records staan met een groot getal in een `RecordList`
+
+- **Datum:** 23 december 2026
+- **Besluit:** een nieuw patroon `RecordList` toont bij elk record de naam, links het getal in de letter van `KeyFigures` met het woord eronder, en rechts één regel per naam.
+  Het is een `dl`, met een lijn tussen twee records en geen lijn boven het eerste.
+  In een lijst smaller dan 16 rem staat het getal boven de namen, met het woord ernaast.
+  Een getal dat een schermlezer anders moet lezen, zoals `1’`, krijgt die woorden mee.
+- **Waarom:** de oude lijst met een `DescriptionList` en tekstregels was moeilijk te scannen.
+  Het patroon hoort in het designsysteem, omdat het de letter voor koppen gebruikt.
+- **Alternatieven:** opmaak in de site; een tegel per record; de naam links en het getal rechts op één regel; `KeyFigures` zelf (dat zijn losse kaarten op een pagina).
+
 ## De tekens op het veld zijn overal groter, en de schijven groeien op een middelbreed veld
 
 - **Datum:** 23 december 2026
@@ -8627,13 +8638,14 @@
   Zonder de optie verandert er niets aan de andere lijsten.
 - **Alternatieven:** `DataTable` rijen laten openklappen (een veel grotere wijziging aan een gedeeld onderdeel); een nieuw onderdeel (twee keer dezelfde rijen).
 
-## Records staan met een groot getal in een `RecordList`
+## Alleen een grafiek zonder staafjes mag hoger beginnen dan 0
 
 - **Datum:** 23 december 2026
-- **Besluit:** een nieuw patroon `RecordList` toont bij elk record de naam, links het getal in de letter van `KeyFigures` met het woord eronder, en rechts één regel per naam.
-  Het is een `dl`, met een lijn tussen twee records en geen lijn boven het eerste.
-  In een lijst smaller dan 16 rem staat het getal boven de namen, met het woord ernaast.
-  Een getal dat een schermlezer anders moet lezen, zoals `1’`, krijgt die woorden mee.
-- **Waarom:** de oude lijst met een `DescriptionList` en tekstregels was moeilijk te scannen.
-  Het patroon hoort in het designsysteem, omdat het de letter voor koppen gebruikt.
-- **Alternatieven:** opmaak in de site; een tegel per record; de naam links en het getal rechts op één regel; `KeyFigures` zelf (dat zijn losse kaarten op een pagina).
+- **Besluit:** `BarChart` krijgt `min`, de waarde op de grond.
+  De types staan die alleen toe als elke plek van `bars` `null` is, en het onderdeel negeert hem anders.
+  Met een `min` boven 0 staan de getallen aan de zijkant op elke breedte van de grafiek, en niet pas vanaf 24 rem.
+  `axis.ts` rekent hun ruimte (2 rem) mee bij de jaartallen onder de grafiek.
+- **Waarom:** een staafje dat niet bij 0 begint, liegt over de verhouding.
+  Een lijn die weinig beweegt, is vanaf 0 vlak.
+  Zonder getallen zou de grond voor 0 worden gelezen.
+- **Alternatieven:** `min` voor elke grafiek (staafjes kunnen dan misleiden); een los lijncomponent (veel dubbele code); een gebroken as met een teken (meer ontwerp, en op een smalle kaart nog steeds geen getallen).

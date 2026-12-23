@@ -96,6 +96,14 @@ describe('the flow', () => {
     )
   })
 
+  it('gives the last child of a box-less wrapper the large step when a heading follows it', () => {
+    const wrapped = containerRules.find((rule) =>
+      rule.selectors.includes(`> .hf-contents:has(+ ${headings}) > :last-child`),
+    )
+
+    expect(wrapped?.body).toBe('margin-block-end: var(--hf-space-l);')
+  })
+
   it('gives the last child no space, also when only a hidden line for the screen reader follows it', () => {
     expect(last?.body).toBe('margin-block-end: 0;')
     expect(last?.selectors).toContain('> :has(+ .hf-visually-hidden:last-child)')

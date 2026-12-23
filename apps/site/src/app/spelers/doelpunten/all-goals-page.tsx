@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
 import { allTimeScorersOf, hattricksOf, penaltiesOf, playerRecordsOf } from '#src/all-time-players'
-import { AllTimeScorersCard, HattricksCard, PlayerRecordsCard } from '#src/AllTimePlayersCards'
+import { AllTimeScorersCard, PlayerRecordsCard } from '#src/AllTimePlayersCards'
 import { parseCompetition } from '#src/competition'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
@@ -28,7 +28,7 @@ import { getSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { readBirthDates, readReportHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
-import { PlayerPenaltiesCard } from '#src/PlayerGoalsCards'
+import { AllTimeHattricksAndPenaltiesCard } from '#src/PlayerGoalsCards'
 import { playerGoalsPath, type SearchParams } from '#src/season-page'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { playerGoalsKeyFigures } from '#src/statistics-key-figures'
@@ -79,7 +79,7 @@ export async function allPlayerGoalsMetadata(): Promise<Metadata> {
  * Doelpunten of the players over all seasons since 1990/91, `/spelers/doelpunten/alle`: the
  * theme page of a season (see PlayerGoalsPage) with every card counting every match. The card
  * Doelpuntenmakers is the list of all seasons, with the years each player was with the club;
- * Matchwinnaars and Records stand under it. The side column has Hattricks, Strafschoppen,
+ * Matchwinnaars and Records stand under it. The side column has Hattricks en strafschoppen,
  * Doelpunten per linie and, only here, Doelpunten per land. A line under the key figures says
  * where they start and links to the season going on (see `latestSeasonLine`). A card without a
  * goal to show is left out. A value of `?competitie=` that is not known, or given twice, is the
@@ -126,23 +126,15 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
   const goalsPerLine = goalsByLineOf(matches, competition, traits)
   const goalsPerCountry = goalsByCountryOf(matches, competition, traits)
   const side = [
-    hattricks.total > 0 && (
-      <HattricksCard
-        competition={competition}
-        coverage={coverage}
-        hattricks={hattricks}
-        key="hattricks"
-        matches={matches}
-      />
-    ),
     goals.goals > 0 && (
-      <PlayerPenaltiesCard
+      <AllTimeHattricksAndPenaltiesCard
         competition={competition}
         competitions={competitions}
         goals={goals}
-        key="strafschoppen"
+        hattricks={hattricks}
+        key="hattricks-en-strafschoppen"
         matches={matches}
-        top={penalties.top}
+        penaltyScorers={penalties.top}
       />
     ),
     goalsPerLine.groups.length > 0 && (
@@ -205,7 +197,7 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
       side={
         side.length === 0
           ? undefined
-          : { cards: side, label: 'De hattricks, de strafschoppen en de doelpunten per linie en per land' }
+          : { cards: side, label: 'De hattricks en strafschoppen, en de doelpunten per linie en per land' }
       }
       theme="Doelpunten"
     />

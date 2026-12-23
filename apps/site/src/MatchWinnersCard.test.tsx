@@ -7,6 +7,7 @@ import { withoutIcons } from './without-icons'
 // The sentences of the card Matchwinnaars and its list of matches. The card is made up: the
 // count itself is tested with `matchWinnersOf`.
 
+type Win = Winners['winsOf'] extends Map<string, (infer Item)[]> ? Item : never
 type Winners = Parameters<typeof MatchWinnersCard>[0]['winners']
 
 /** Three wins, two of them by one goal, which we can't follow. */
@@ -14,7 +15,6 @@ const noPlayer: Winners = {
   all: [],
   close: 2,
   followed: 0,
-  list: [],
   ownGoals: 0,
   top: [],
   wins: 3,
@@ -117,14 +117,13 @@ describe('MatchWinnersCard', () => {
 
     expect(text).toContain('Dader')
     expect(text).not.toContain('weten we niet')
-    expect(text).not.toContain('Toon de wedstrijden')
     // A card of a season leads nowhere.
     expect(text).not.toContain('matchwinnaars')
   })
 
   const scorer = { givenName: 'Pier', player: 'Pier Dader', surname: 'Dader' }
   const placeOf = (id: string) => ({ id, position: 1, scorer, times: 1 })
-  const win: Winners['list'][number] = {
+  const win: Win = {
     id: 'name:dader',
     match: {
       competition: 'Eredivisie',
@@ -144,7 +143,7 @@ describe('MatchWinnersCard', () => {
   }
   const htmlOf = (count: number, competition: 'all' | 'cup' = 'all') => {
     const all = Array.from({ length: count }, (_, index) => placeOf(`player:${index}`))
-    const winners = { ...followed, all, list: [win], top: all.slice(0, 1) }
+    const winners = { ...followed, all, top: all.slice(0, 1), winsOf: new Map([['player:0', [win]]]) }
 
     return renderToStaticMarkup(
       <MatchWinnersCard allSeasons competition={competition} matches={[]} reportHrefs={new Map()} winners={winners} />,
@@ -161,8 +160,8 @@ describe('MatchWinnersCard', () => {
     expect(words(htmlOf(1))).not.toContain('Alle 1 ')
   })
 
-  it('has no block with the wins on the card of all seasons', () => {
-    expect(htmlOf(2)).not.toContain('Toon de wedstrijden')
+  it('has no rows that open on the card of all seasons', () => {
+    expect(htmlOf(2)).not.toContain('hf-top-scorers-panel')
     expect(htmlOf(2)).not.toContain('<details')
   })
 
@@ -175,7 +174,7 @@ describe('MatchWinnersCard', () => {
   })
 
   describe('the list of matches on the card of a season', () => {
-    const later: Winners['list'][number] = {
+    const later: Win = {
       ...win,
       match: { ...win.match, date: '2025-11-08', goalsAgainst: 1, goalsFor: 2, home: false, round: 'Speelronde 12' },
       minute: 90,
@@ -183,14 +182,19 @@ describe('MatchWinnersCard', () => {
       scorer: { givenName: 'Wouter', href: '/spelers/wouter-proefman', player: 'Wouter Proefman', surname: 'Proefman' },
       stoppage: 2,
     }
-    const listOf = (list: Winners['list'], reportHrefs = new Map<string, string>()) =>
+    const listOf = (wins: Win[], reportHrefs = new Map<string, string>()) =>
       withoutIcons(
         renderToStaticMarkup(
           <MatchWinnersCard
             competition="all"
             matches={[]}
             reportHrefs={reportHrefs}
-            winners={{ ...followed, all: [placeOf('name:dader')], list, top: [placeOf('name:dader')] }}
+            winners={{
+              ...followed,
+              all: [placeOf('name:dader')],
+              top: [placeOf('name:dader')],
+              winsOf: new Map([['name:dader', wins]]),
+            }}
           />,
         ),
       ).replaceAll('<!-- -->', '')
@@ -221,50 +225,53 @@ describe('MatchWinnersCard', () => {
     const heard = (html: string) =>
       itemsOf(html, /<span aria-hidden="true">(?:(?!<\/span>).)*<\/span>|<span aria-hidden="true"><\/span>/g)
 
-    it('is a named list with lines, each win with the match and under it the day, the player and the goal', () => {
+    it('gives every player of a shared place a row of their own, which opens', () => {
+      const places = [placeOf('name:dader'), placeOf('name:ander')]
+      const html = renderToStaticMarkup(
+        <MatchWinnersCard
+          competition="all"
+          matches={[]}
+          reportHrefs={new Map()}
+          winners={{
+            ...followed,
+            all: places,
+            top: places,
+            winsOf: new Map([
+              ['name:ander', [later]],
+              ['name:dader', [win]],
+            ]),
+          }}
+        />,
+      )
+
+      expect(html.match(/<th scope="row">/g)).toHaveLength(2)
+      expect(html.match(/class="hf-top-scorers-panel" hidden=""/g)).toHaveLength(2)
+    })
+
+    it('is a named list with lines, each win with the match and under it the day, the competition and the goal', () => {
       const html = listOf([later, win])
 
-      expect(html).toContain(
-        '<ul class="hf-list-lines" aria-label="De zeges die de spelers in de tabel beslisten, de nieuwste eerst" role="list">',
-      )
+      expect(html).toContain('<ul class="hf-list-lines" aria-label="De zeges die Pier Dader besliste" role="list">')
       expect(seen(html)).toEqual([
-        expect.stringMatching(/^FC Proef uit 1–2 8 nov 2025 · Wouter Proefman · 90\+2’ str\.$/),
-        expect.stringMatching(/^FC Proef thuis 1–0 12 sep 2025 · Pier Dader · 12’$/),
+        expect.stringMatching(/^FC Proef uit 1–2 8 nov 2025 · Eredivisie · 90\+2’ str\.$/),
+        expect.stringMatching(/^FC Proef thuis 1–0 12 sep 2025 · Eredivisie · 12’$/),
       ])
-      expect(heard(html)[0]).toContain('8 nov 2025, Wouter Proefman, Minuut 90 plus 2, strafschop')
-      expect(heard(html)[1]).toContain('12 sep 2025, Pier Dader, Minuut 12')
+      expect(heard(html)[0]).toContain('8 nov 2025, Eredivisie, Minuut 90 plus 2, strafschop')
+      expect(heard(html)[1]).toContain('12 sep 2025, Eredivisie, Minuut 12')
       expect(heard(html)[1]).not.toContain('strafschop')
       expect(html).toContain('<time dateTime="2025-11-08">8 nov 2025</time>')
     })
 
-    it('keeps each part and its dot together, also a linked name', () => {
-      const html = listOf([later])
-      const part = '<span style="align-items:last baseline;display:inline-flex;max-inline-size:100%">'
-
-      // The day, the player and the goal: a box each, with its content and mostly a dot.
-      expect(html.split(part)).toHaveLength(4)
-      expect(html).toContain('</a></span></span><span aria-hidden="true">')
-    })
-
-    it('has no score after the minute and no competition', () => {
-      const [item] = seen(listOf([win]))
-
-      expect(item).not.toContain('Eredivisie')
-      expect(item?.match(/1–0/g)).toHaveLength(1)
-    })
-
-    it('links the match and the player when they have a page', () => {
+    it('links the match when it has a page', () => {
       const html = listOf([later], new Map([['2025/26|Eredivisie|Speelronde 12', '/wedstrijden/2025-26/proef']]))
 
       expect(html).toContain('href="/wedstrijden/2025-26/proef"')
-      expect(html).toContain('href="/spelers/wouter-proefman"')
     })
 
     it('leaves the minute out of a goal that has none, without a loose dot', () => {
       const html = listOf([{ ...win, minute: null }])
 
-      expect(seen(html)).toEqual(['FC Proef thuis 1–0 12 sep 2025 · Pier Dader'])
-      expect(html).not.toContain('0e minuut')
+      expect(seen(html)).toEqual(['FC Proef thuis 1–0 12 sep 2025 · Eredivisie'])
       expect(html).not.toMatch(/minuut/i)
       expect(html).not.toContain('str.')
     })
@@ -272,9 +279,8 @@ describe('MatchWinnersCard', () => {
     it('keeps "str." for a penalty without a minute', () => {
       const html = listOf([{ ...win, minute: null, penalty: true }])
 
-      expect(seen(html)).toEqual(['FC Proef thuis 1–0 12 sep 2025 · Pier Dader · str.'])
-      expect(heard(html)[0]).toContain('Pier Dader, Strafschop')
-      expect(html).not.toMatch(/minuut/i)
+      expect(seen(html)).toEqual(['FC Proef thuis 1–0 12 sep 2025 · Eredivisie · str.'])
+      expect(heard(html)[0]).toContain('Eredivisie, Strafschop')
     })
 
     it('says what "str." is under the list when a penalty is in it, and only then', () => {

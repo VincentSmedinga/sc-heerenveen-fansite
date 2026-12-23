@@ -542,6 +542,39 @@
   }
 
   /*
+   * A chart whose ground is not 0 (`min`) has the numbers at the side on any width: without
+   * them the ground would be read as 0. `axis.ts` counts the room they take.
+   */
+  .hf-bar-chart-raised .hf-bar-chart-frame {
+    grid-template-columns: minmax(1.25rem, max-content) minmax(0, 1fr);
+  }
+
+  /* The top number sticks out above the plot; a chart with slices has room of its own there. */
+  .hf-bar-chart-raised:not(.hf-bar-chart-sliced) .hf-bar-chart-frame {
+    padding-block-start: var(--hf-space-s);
+  }
+
+  .hf-bar-chart-raised .hf-bar-chart-scale {
+    align-self: start;
+    block-size: calc(100% - 0.125rem);
+    display: grid;
+    font-variant-numeric: tabular-nums;
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .hf-bar-chart-raised .hf-bar-chart-scale-number {
+    place-self: end end;
+    grid-area: 1 / 1;
+    inset-block-end: calc(var(--hf-bar-chart-at) * 1%);
+    line-height: 1;
+    position: relative;
+    transform: translateY(50%);
+    white-space: nowrap;
+  }
+
+  /*
    * A chart with room has the numbers at the side, more numbers under the places and a wider
    * gap round each bar. The width is that of the chart, which is a card of about 28rem or
    * wider; a card of a narrow column stays with the small chart. The column of the numbers at

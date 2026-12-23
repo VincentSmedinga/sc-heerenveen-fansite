@@ -32,6 +32,10 @@ const meta = preview.meta({
         'Gestreepte verticale lijnen waar iets verandert, zoals een nieuwe trainer: 12 is de lijn tussen de twaalfde en de dertiende plek.',
     },
     max: { description: 'De waarde van een vol staafje. Ook de schaal van de lijn.' },
+    min: {
+      description:
+        'De waarde op de grond van een grafiek zonder staafjes, zodat een lijn die weinig beweegt niet vlak is. Met een `min` boven 0 staan de getallen aan de zijkant op elke breedte. Een grafiek met staafjes begint altijd bij 0.',
+    },
     slices: {
       description:
         'Vlakken met een tint en een naam over de plekken, zoals de periodes van de hoofdtrainers. De pagina geeft per naam de rij op elke breedtestap van de grafiek, want het onderdeel meet geen tekst.',
@@ -61,6 +65,7 @@ const meta = preview.meta({
           'Een staafje kan gearceerd zijn, voor een getal dat minder zeker is; zeg in woorden naast de grafiek wat het patroon betekent.',
           'Het onderdeel weet niets over wat de staafjes meten: de tonen, de schaal en de nummers zijn van de pagina.',
           'Een `BarChart.Trend` tekent er een vloeiende lijn overheen, op dezelfde schaal.',
+          'Zonder staafjes mag de as met `min` hoger beginnen dan 0; het getal bij de grond zegt dan waar ze begint.',
           'Met `slices` snijden vlakken met een naam de grafiek in stukken, zoals de periodes van de hoofdtrainers: de lijn loopt eroverheen, en de pagina zegt in welke rij van de zone erboven elke naam staat.',
           'Met `labels` op de lijn volgt een tooltip de aanwijzer en toont de tekst van het dichtstbijzijnde punt; een tik of sleep met de vinger doet hetzelfde.',
           'De grafiek is een plaatje van getallen en daarom verborgen voor een schermlezer: zet dezelfde getallen als tekst of in een `DataTable` ernaast.',
@@ -340,6 +345,46 @@ export const PlaceOpenPlace = meta.story({
   name: 'Lijn met omgekeerde as: een open plek in de lijn',
   render: () => (
     <PlaceLine rounds={places.map((place, index) => (index === 14 || index === 15 || index > 29 ? null : place))} />
+  ),
+})
+
+/** Made-up average ages per season, on a scale that starts above 0. */
+const ages = [24.3, 23.8, 23.1, 22.4, 22.9, 23.6, 24.1, 23.2, 22.5, 21.9, 22.8, 23.5]
+const ageSeasons = ages.map((_, index) => `${1990 + index}/${String(91 + index).slice(-2)}`)
+
+export const RaisedScale = meta.story({
+  name: 'Lijn met een eigen begin: een as die niet bij 0 begint, met de getallen ook op een smalle kaart',
+  render: () => (
+    <div style={{ maxInlineSize: '20rem' }}>
+      <Card aria-labelledby="leeftijd-kop">
+        <Heading id="leeftijd-kop" level={2}>
+          Gemiddelde leeftijd
+        </Heading>
+        <Text>
+          Van {formatNumber(ages[0]!, 1)} jaar in {ageSeasons[0]} tot {formatNumber(ages.at(-1)!, 1)} in{' '}
+          {ageSeasons.at(-1)}.
+        </Text>
+        <BarChart
+          axis={{
+            labels: [0, 5, 11].map((index) => ({ at: index + 0.5, optional: true, text: ageSeasons[index]! })),
+          }}
+          bars={ages.map(() => null)}
+          max={25}
+          min={21}
+          style={{ '--hf-bar-chart-height': '8rem' } as CSSProperties}
+          ticks={[21, 22, 23, 24, 25]}
+        >
+          <BarChart.Trend
+            labels={ages.map((age, index) => (
+              <>
+                {ageSeasons[index]}: <Strong>{formatNumber(age, 1)} jaar</Strong>
+              </>
+            ))}
+            values={ages}
+          />
+        </BarChart>
+      </Card>
+    </div>
   ),
 })
 

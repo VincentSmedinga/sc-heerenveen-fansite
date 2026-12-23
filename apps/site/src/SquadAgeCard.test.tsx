@@ -54,6 +54,13 @@ describe('SquadAgeCard', () => {
     expect(container.querySelector('.hf-bar-chart-trend-apart')?.getAttribute('d')).toMatch(/^M1\.5 [^M]*$/)
   })
 
+  it('starts the axis just under the lowest average, with that number at the ground', () => {
+    const numbers = [...card().querySelectorAll<HTMLElement>('.hf-bar-chart-scale-number')]
+
+    expect(numbers.map((number) => number.textContent)).toEqual(['21', '22', '23', '24', '25'])
+    expect(numbers[0]?.style.getPropertyValue('--hf-bar-chart-at')).toBe('0')
+  })
+
   it('has a tooltip with the season and the age, and none at a season without an age', () => {
     const container = card()
 
@@ -69,7 +76,7 @@ describe('SquadAgeCard', () => {
   })
 
   it('says Onbekend in the table for a season without an age', () => {
-    expect(card().querySelector('tbody')?.textContent).toContain('1993/9402Onbekend')
+    expect(card().querySelector('tbody')?.textContent).toContain('1993/942Onbekend')
   })
 
   it('has a dash in the table for a season with one or two known birth dates, and no point', () => {
@@ -82,15 +89,20 @@ describe('SquadAgeCard', () => {
       />,
     ).container
 
-    expect(container.querySelector('tbody')?.textContent).toContain('1995/9623–')
-    expect(container.querySelector('tbody')?.textContent).not.toContain('1995/9623Onbekend')
+    expect(container.querySelector('tbody')?.textContent).toContain('1995/963–')
+    expect(container.querySelector('tbody')?.textContent).not.toContain('1995/963Onbekend')
   })
 
-  it('puts the columns Met geboortedatum and Spelers behind Toon meer on narrow screens', () => {
+  it('has the columns Seizoen, Spelers and Leeftijd, with Spelers behind Toon meer on the narrowest screens', () => {
     const container = card()
 
+    expect([...container.querySelectorAll('thead th')].map((header) => header.textContent)).toEqual([
+      'Seizoen',
+      'Spelers',
+      'Leeftijd',
+    ])
     expect(container.querySelector('.hf-data-table-more')).not.toBeNull()
-    expect(container.querySelector('th.hf-more-narrow')?.textContent).toBe('Met geboortedatum')
+    expect(container.querySelector('th.hf-more-narrow')).toBeNull()
     expect(container.querySelector('th.hf-more-narrowest')?.textContent).toBe('Spelers')
   })
 

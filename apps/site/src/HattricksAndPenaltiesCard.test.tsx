@@ -1,0 +1,48 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+
+import { AllTimeHattricksAndPenaltiesCard } from './PlayerGoalsCards'
+
+// The part Hattricks of the card Hattricks en strafschoppen of all seasons has a link to the
+// page that has them all (#2059, #2485). The card is made up.
+
+const goals = { goals: 9, known: 3, ownGoalsAgainst: 0, ownGoalsFor: 0, penalties: 0, played: 4, scorers: 2 }
+
+const cardOf = (total: number, competition: 'all' | 'cup' = 'all') =>
+  renderToStaticMarkup(
+    <AllTimeHattricksAndPenaltiesCard
+      competition={competition}
+      competitions={[]}
+      goals={goals}
+      hattricks={{ top: [], total }}
+      matches={[]}
+      penaltyScorers={[]}
+    />,
+  )
+
+const linkOf = (html: string) => {
+  const [, href, words] = /<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/s.exec(html.split('</h3>')[1] ?? '') ?? []
+
+  return [href, words?.replaceAll(/<[^>]*>/g, '')]
+}
+
+describe('AllTimeHattricksAndPenaltiesCard', () => {
+  it('names the link after the one hattrick, or after all of them', () => {
+    expect(linkOf(cardOf(1))).toEqual(['/spelers/doelpunten/hattricks', 'De hattrick'])
+    expect(linkOf(cardOf(33))).toEqual(['/spelers/doelpunten/hattricks', 'Alle 33 hattricks'])
+  })
+
+  it('keeps the chosen competition on the link', () => {
+    expect(linkOf(cardOf(2, 'cup'))[0]).toBe('/spelers/doelpunten/hattricks?competitie=beker')
+  })
+
+  it('has no closed block with every hattrick', () => {
+    expect(cardOf(33)).not.toContain('<details')
+  })
+
+  it('leaves out the part without a hattrick, and says the coverage once, at the foot', () => {
+    expect(cardOf(0)).not.toContain('Hattricks</h3>')
+    expect(cardOf(0)).toContain('Strafschoppen</h3>')
+    expect(cardOf(2).match(/kennen we de doelpunten niet/g)).toHaveLength(1)
+  })
+})

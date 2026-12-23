@@ -3,7 +3,6 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { AllTimeMatch } from '#src/all-time-players'
 import type { ReportFigures } from '#src/report-figures'
 
 import {
@@ -74,13 +73,6 @@ const withGoals = (goals: PublicMatch['goals']): PublicMatch[] => [
   },
 ]
 
-/** The line "Sinds …" under the key figures: its text and the address of its link. */
-const sinceOf = (html: string) => {
-  const line = /<p[^>]*>(Sinds .*?)<\/p>/.exec(html)?.[1]
-
-  return { href: /<a href="([^"]+)"/.exec(line ?? '')?.[1], text: (line ?? '').replaceAll(/<[^>]*>/g, '') }
-}
-
 const render = async (searchParams: Record<string, string> = {}) =>
   withoutIcons(renderToStaticMarkup(await CurrentPlayerGoalsPage({ searchParams: Promise.resolve(searchParams) })))
 
@@ -94,50 +86,8 @@ const figuresOf = (html: string) =>
       .trim(),
   )
 
-type AllTimeGoal = AllTimeMatch['goals'][number]
-
-/** A played match of any season with these scorers, one goal each, for the line "Sinds …". */
-const allTimeMatch = (season: string, scorers: string[], options: Partial<AllTimeMatch> = {}): AllTimeMatch => ({
-  competition: 'Eredivisie',
-  dataSource: 'wikipedia',
-  goals: scorers.map((player): AllTimeGoal => ({
-    minute: 10,
-    ours: true,
-    ownGoal: false,
-    penalty: false,
-    personFamilyName: player,
-    personFamilyNamePrefix: null,
-    personGivenName: null,
-    personId: [...player].reduce((sum, letter) => sum + letter.charCodeAt(0), 0),
-    personSlug: null,
-    player,
-    playerId: null,
-    playerPage: null,
-    stoppageMinutes: null,
-  })),
-  goalsAgainst: 0,
-  goalsFor: scorers.length,
-  home: true,
-  matchDate: `${season.slice(0, 4)}-09-12`,
-  neutral: false,
-  opponent: 'FC Proef',
-  penaltiesAgainst: null,
-  penaltiesFor: null,
-  round: 'Speelronde 1',
-  season,
-  status: 'played',
-  ...options,
-})
-
-// Every season since 2024/25: three goals of two players in the league and one in the cup.
-const allTimeMatches = [
-  allTimeMatch('2024/25', ['Speler A', 'Speler A', 'Speler B']),
-  allTimeMatch('2025/26', ['Speler C'], { competition: 'KNVB Beker' }),
-]
-
 beforeEach(() => {
   vi.mocked(getAllTimeMatches).mockReset()
-  vi.mocked(getAllTimeMatches).mockResolvedValue(allTimeMatches)
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
@@ -169,8 +119,7 @@ describe('the page /spelers/doelpunten', () => {
       'doelpuntenmakers',
       'matchwinnaars',
       'records',
-      'hattricks',
-      'strafschoppen',
+      'hattricks-en-strafschoppen',
       'doelpunten-per-linie',
     ])
     expect(html).not.toContain('Op deze pagina')
@@ -188,7 +137,7 @@ describe('the page /spelers/doelpunten', () => {
         .replaceAll(/\s+/g, ' ')
         .trim()
 
-    it('stands between Doelpuntenmakers and Records, as a soft card with the players, how many wins we can’t follow and a closed block with the matches', async () => {
+    it('stands between Doelpuntenmakers and Records, as a soft card with the players, how many wins we can’t follow and a row that opens to the matches', async () => {
       vi.mocked(getMatchData).mockResolvedValue({
         ...matchData,
         // 2–1 by the last goal of the match; and a 2–1 with a goal that has no minute.
@@ -223,8 +172,11 @@ describe('the page /spelers/doelpunten', () => {
       expect(textOf(html)).toContain(
         'Van 1 van de 2 zeges met één doelpunt verschil weten we niet of er een matchwinnaar was.',
       )
-      expect(card).toMatch(/<details(?![^>]*\bopen\b)[^>]*><summary>Toon de wedstrijden<\/summary>/)
+      // The button that opens the row comes with JavaScript; the server sends the closed panel.
+      expect(card).toContain('<tr class="hf-top-scorers-panel" hidden=""')
+      expect(card).toContain('aria-label="De zeges die Speler B besliste"')
       expect(card).toContain('Minuut 70')
+      expect(card).not.toContain('<details')
     })
 
     it('says in how many wins an own goal of the opponent decided, and that no player of ours was the match winner', async () => {
@@ -237,7 +189,6 @@ describe('the page /spelers/doelpunten', () => {
 
       expect(text).toContain('Dit seizoen had nog geen zege een matchwinnaar.')
       expect(text).toContain('Bij 1 zege was een eigen doelpunt van de tegenstander beslissend.')
-      expect(text).not.toContain('Toon de wedstrijden')
     })
 
     it('counts the wins of the choice of competition only', async () => {
@@ -272,8 +223,7 @@ describe('the page /spelers/doelpunten', () => {
     expect(html.indexOf('Seizoen kiezen')).toBeLessThan(html.indexOf('aria-label="Kerngetallen"'))
     expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(html.indexOf('id="doelpuntenmakers"'))
     expect(html.indexOf('id="doelpuntenmakers"')).toBeLessThan(html.indexOf('id="records"'))
-    expect(html.indexOf('id="hattricks"')).toBeLessThan(html.indexOf('id="strafschoppen"'))
-    expect(html.indexOf('id="strafschoppen"')).toBeLessThan(html.indexOf('id="doelpunten-per-linie"'))
+    expect(html.indexOf('id="hattricks-en-strafschoppen"')).toBeLessThan(html.indexOf('id="doelpunten-per-linie"'))
     // The two columns are as wide as each other (#2311).
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
     expect(html.slice(html.indexOf('style="grid-area:main"'), html.indexOf('style="grid-area:side"'))).toContain(
@@ -342,8 +292,7 @@ describe('the page /spelers/doelpunten', () => {
     expect(html).not.toContain('Op basis van')
     // Nothing to say about records, hattricks or penalties without a goal.
     expect(html).not.toContain('id="records"')
-    expect(html).not.toContain('id="hattricks"')
-    expect(html).not.toContain('id="strafschoppen"')
+    expect(html).not.toContain('id="hattricks-en-strafschoppen"')
     // A season without a win has no card Matchwinnaars.
     expect(html).not.toContain('id="matchwinnaars"')
   })
@@ -372,50 +321,8 @@ describe('the page /spelers/doelpunten', () => {
     expect(metadata.description!.length).toBeLessThanOrEqual(160)
   })
 
-  it('has under the key figures the line "Sinds …", with the goals of every season and a link to all seasons that keeps the choice', async () => {
-    const all = sinceOf(await render())
-    const league = sinceOf(await render({ competitie: 'eredivisie' }))
-
-    expect(all).toEqual({
-      href: '/spelers/doelpunten/alle',
-      text: 'Sinds 2024/25: 4 doelpunten van 3 spelers. Toon alle seizoenen',
-    })
-    expect(league).toEqual({
-      href: '/spelers/doelpunten/alle?competitie=eredivisie',
-      text: 'Sinds 2024/25: 3 doelpunten van 2 spelers. Toon alle seizoenen',
-    })
-  })
-
-  it('puts the line "Sinds …" after the key figures and the sentence of the matches it rests on', async () => {
-    const html = await render()
-
-    expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(html.indexOf('Op basis van'))
-    expect(html.indexOf('Op basis van')).toBeLessThan(html.indexOf('Sinds 2024/25'))
-    expect(html.indexOf('Sinds 2024/25')).toBeLessThan(html.indexOf('id="doelpuntenmakers"'))
-  })
-
-  it('says "1 doelpunt van 1 speler" in the line "Sinds …" for one goal', async () => {
-    vi.mocked(getAllTimeMatches).mockResolvedValue([allTimeMatch('2024/25', ['Speler A'])])
-
-    expect(sinceOf(await render()).text).toBe('Sinds 2024/25: 1 doelpunt van 1 speler. Toon alle seizoenen')
-  })
-
-  it('has no line "Sinds …" without a goal in any season, or when the goals of all seasons can not be read, and logs it', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-
-    vi.mocked(getAllTimeMatches).mockResolvedValue([])
-
+  it('has no line under the key figures that puts the season next to all seasons (#2485)', async () => {
     expect(await render()).not.toContain('Sinds')
-
-    vi.mocked(getAllTimeMatches).mockRejectedValue(new Error('connect ECONNREFUSED 127.0.0.1:3306'))
-
-    const html = await render()
-
-    expect(html).not.toContain('Sinds')
-    expect(html).toContain('id="doelpuntenmakers"')
-    expect(error).toHaveBeenCalledWith(
-      'Could not read the goals of all seasons for /spelers/doelpunten: connect ECONNREFUSED 127.0.0.1:3306',
-    )
   })
 
   it('is the page "niet gevonden" for a choice of competition that is not known', async () => {
@@ -466,7 +373,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
       ),
     })
 
-    const card = cardOf(await render(), 'hattricks')
+    const card = cardOf(await render(), 'hattricks-en-strafschoppen')
 
     expect(card).toContain('Hattricks Speler A')
     expect(card).toContain('Dubbelslagen Speler B 2×, Speler C')
@@ -479,7 +386,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
       matches: twoMatches([goal('Speler A'), goal('Speler A'), goal('Speler A')], [goal('Speler A'), goal('Speler A')]),
     })
 
-    const card = cardOf(await render(), 'hattricks')
+    const card = cardOf(await render(), 'hattricks-en-strafschoppen')
 
     expect(card).toContain('Hattricks Speler A')
     expect(card).toContain('Dubbelslagen Speler A')
@@ -491,7 +398,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
       matches: withGoals([goal('Speler A'), goal('Speler B')]),
     })
 
-    expect(cardOf(await render(), 'hattricks')).toContain('Hattricks Nog geen Dubbelslagen Nog geen')
+    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Hattricks Nog geen Dubbelslagen Nog geen')
   })
 
   it('says how many of the goals were a penalty, with the share, and keeps a zero as a number', async () => {
@@ -500,7 +407,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
       matches: withGoals([goal('Speler A'), goal('Speler A', { penalty: true }), goal('Speler B'), goal('Speler C')]),
     })
 
-    const withPenalty = cardOf(await render(), 'strafschoppen')
+    const withPenalty = cardOf(await render(), 'hattricks-en-strafschoppen')
 
     expect(withPenalty).toContain('1 van de 4 doelpunten was een strafschop (25%)')
     // A season has no list of the players who took them.
@@ -511,7 +418,9 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
       matches: withGoals([goal('Speler A'), goal('Speler B')]),
     })
 
-    expect(cardOf(await render(), 'strafschoppen')).toContain('0 van de 2 doelpunten was een strafschop (0%)')
+    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain(
+      '0 van de 2 doelpunten was een strafschop (0%)',
+    )
   })
 
   it('says it in words when the one goal of the season was, or was not, a penalty', async () => {
@@ -520,11 +429,11 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
       matches: withGoals([goal('Speler A', { penalty: true })]),
     })
 
-    expect(cardOf(await render(), 'strafschoppen')).toContain('Ons enige doelpunt was een strafschop')
+    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Ons enige doelpunt was een strafschop')
 
     vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: withGoals([goal('Speler A')]) })
 
-    expect(cardOf(await render(), 'strafschoppen')).toContain('Ons enige doelpunt was geen strafschop')
+    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Ons enige doelpunt was geen strafschop')
   })
 
   it('has under Records the most goals in a match and the fastest goal, and no most goals in a season', async () => {
@@ -687,9 +596,9 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
     const all = await render()
     const league = await render({ competitie: 'eredivisie' })
 
-    expect(cardOf(all, 'strafschoppen')).toContain('1 van de 5 doelpunten was een strafschop (20%)')
-    expect(cardOf(league, 'strafschoppen')).toContain('0 van de 4 doelpunten was een strafschop (0%)')
-    for (const id of ['records', 'hattricks', 'strafschoppen']) {
+    expect(cardOf(all, 'hattricks-en-strafschoppen')).toContain('1 van de 5 doelpunten was een strafschop (20%)')
+    expect(cardOf(league, 'hattricks-en-strafschoppen')).toContain('0 van de 4 doelpunten was een strafschop (0%)')
+    for (const id of ['records', 'hattricks-en-strafschoppen']) {
       expect(cardOf(league, id)).toContain('Van 1 van de 3 wedstrijden kennen we de doelpunten niet.')
     }
   })
@@ -744,8 +653,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
         right: [
           'matchwinnaars',
           'records',
-          'hattricks',
-          'strafschoppen',
+          'hattricks-en-strafschoppen',
           'invallers-die-scoorden',
           'doelpunten-per-linie',
         ],
@@ -754,7 +662,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
       for (const id of ['doelpuntenmakers', 'assists']) {
         expect(html).toMatch(new RegExp(`class="hf-card hf-card-shareable" aria-labelledby="${id}"`))
       }
-      for (const id of ['matchwinnaars', 'records', 'hattricks', 'strafschoppen', 'invallers-die-scoorden']) {
+      for (const id of ['matchwinnaars', 'records', 'hattricks-en-strafschoppen', 'invallers-die-scoorden']) {
         expect(html).toMatch(new RegExp(`class="hf-card hf-card-soft[^"]*" aria-labelledby="${id}"`))
       }
       // Each moved card keeps its link to the table of all the players, and its picture button.
@@ -769,7 +677,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
 
       expect(html).toContain('aria-label="De doelpuntenmakers en de assists van het seizoen"')
       expect(html).toContain(
-        'aria-label="De matchwinnaars, de records, de hattricks, de strafschoppen, de invallers die scoorden en de doelpunten per linie"',
+        'aria-label="De matchwinnaars, de records, de hattricks en strafschoppen, de invallers die scoorden en de doelpunten per linie"',
       )
     })
 
@@ -1009,8 +917,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
       expect(html).toContain('<a href="/spelers/speeltijd/2005-06?competitie=beker">Bekijk Speeltijd van 2005/06</a>')
       expect(cardsOf(html)).not.toContain('assists')
       expect(cardsOf(html)).not.toContain('invallers-die-scoorden')
-      // The line comes after the line "Sinds …" and the key figures are those of before.
-      expect(html.indexOf('Sinds ')).toBeLessThan(html.indexOf('hebben we geen opstellingen'))
+      // The key figures are those of before.
       expect(figuresOf(html)[2]).toMatch(/^\d+ strafschoppen? benut/)
     })
 
@@ -1046,8 +953,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
         'doelpuntenmakers',
         'matchwinnaars',
         'records',
-        'hattricks',
-        'strafschoppen',
+        'hattricks-en-strafschoppen',
         'doelpunten-per-linie',
       ])
       expect(html).not.toContain('hebben we geen opstellingen')

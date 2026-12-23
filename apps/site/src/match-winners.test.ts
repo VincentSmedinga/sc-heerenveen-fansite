@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { AllTimeMatch } from './all-time-players'
+import type { CompetitionChoice } from './competition'
 
 import { matchWinnerRowsOf, matchWinnersOf } from './match-winners'
 
@@ -44,7 +45,13 @@ const played = (goals: Goal[], options: Partial<AllTimeMatch> = {}): AllTimeMatc
   ...options,
 })
 
-const deciders = (matches: AllTimeMatch[]) => matchWinnersOf(matches, 'all').list.map((win) => win.scorer.surname)
+/** The wins of every player, the newest first. */
+const winsIn = (matches: AllTimeMatch[], choice: CompetitionChoice = 'all') =>
+  [...matchWinnersOf(matches, choice).winsOf.values()]
+    .flat()
+    .toSorted((a, b) => b.match.date.localeCompare(a.match.date))
+
+const deciders = (matches: AllTimeMatch[]) => winsIn(matches).map((win) => win.scorer.surname)
 
 describe('matchWinnersOf', () => {
   /** The goals in the order of the report, one minute apart: true is ours, false theirs. */
@@ -63,20 +70,20 @@ describe('matchWinnersOf', () => {
   it('gives a 2–1 after 1–0 and 2–0 to nobody: the 2–0 fell when we led', () => {
     const result = matchWinnersOf([played(inTurn(true, true, false))], 'all')
 
-    expect(result).toMatchObject({ close: 1, followed: 1, list: [], ownGoals: 0, wins: 1 })
+    expect(result).toMatchObject({ close: 1, followed: 1, ownGoals: 0, wins: 1 })
   })
 
   it('gives a 3–2 to nobody when the opponent scored after our last goal', () => {
     const result = matchWinnersOf([played(inTurn(true, true, false, true, false))], 'all')
 
-    expect(result).toMatchObject({ close: 1, followed: 1, list: [], wins: 1 })
+    expect(result).toMatchObject({ close: 1, followed: 1, wins: 1 })
   })
 
   it('gives a win by two goals or more to nobody, and leaves it out of the wins by one goal', () => {
     const three = played(inTurn(true, true, true))
     const two = played(inTurn(false, true, true, true))
 
-    expect(matchWinnersOf([three, two], 'all')).toMatchObject({ close: 0, followed: 0, list: [], wins: 2 })
+    expect(matchWinnersOf([three, two], 'all')).toMatchObject({ close: 0, followed: 0, wins: 2 })
   })
 
   it('gives our last goal of a 3–2 that fell at a level score to its maker', () => {
@@ -103,7 +110,7 @@ describe('matchWinnersOf', () => {
     const opponent = [goal('Eerder', 20), goal('Later', 70), theirs(70)]
 
     expect(deciders([played(ours)])).toEqual(['Winnend'])
-    expect(matchWinnersOf([played(opponent)], 'all')).toMatchObject({ followed: 1, list: [] })
+    expect(matchWinnersOf([played(opponent)], 'all')).toMatchObject({ followed: 1 })
   })
 
   it('does not count a draw that a shoot-out decided, nor a draw or a loss', () => {
@@ -118,7 +125,7 @@ describe('matchWinnersOf', () => {
     const own = played([theirs(10), goal('Eerste', 20), goal('Hij', 80, { ownGoal: true, personId: null })])
     const result = matchWinnersOf([own], 'all')
 
-    expect(result).toMatchObject({ close: 1, followed: 1, list: [], ownGoals: 1, top: [], wins: 1 })
+    expect(result).toMatchObject({ close: 1, followed: 1, ownGoals: 1, top: [], wins: 1 })
   })
 
   it('does not count an own goal of the opponent that did not decide', () => {
@@ -126,21 +133,21 @@ describe('matchWinnersOf', () => {
     const result = matchWinnersOf([own], 'all')
 
     expect(result.ownGoals).toBe(0)
-    expect(result.list.map((win) => win.scorer.surname)).toEqual(['Winnend'])
+    expect(deciders([own])).toEqual(['Winnend'])
   })
 
   it('follows a 1–0 without a minute', () => {
     const result = matchWinnersOf([played([goal('Zonder', null)])], 'all')
 
     expect(result).toMatchObject({ close: 1, followed: 1 })
-    expect(result.list).toMatchObject([{ minute: null, scorer: { surname: 'Zonder' } }])
+    expect(winsIn([played([goal('Zonder', null)])])).toMatchObject([{ minute: null, scorer: { surname: 'Zonder' } }])
   })
 
   it.each([
     ['a goal of ours', [goal('Een', null), theirs(30), goal('Twee', 60)]],
     ['a goal of the opponent', [goal('Een', 10), theirs(null), goal('Twee', 60)]],
   ])('cannot follow a 2–1 in which %s has no minute', (_, goals) => {
-    expect(matchWinnersOf([played(goals)], 'all')).toMatchObject({ close: 1, followed: 0, list: [], wins: 1 })
+    expect(matchWinnersOf([played(goals)], 'all')).toMatchObject({ close: 1, followed: 0, wins: 1 })
   })
 
   it.each([
@@ -149,7 +156,7 @@ describe('matchWinnersOf', () => {
     ['has no goals', [], { goalsFor: 1 }],
     ['has a goal of the opponent in a 1–0', [goal('Een', 20), theirs(30)], { goalsAgainst: 0 }],
   ])('cannot follow a win whose report %s', (_, goals, options) => {
-    expect(matchWinnersOf([played(goals, options)], 'all')).toMatchObject({ close: 1, followed: 0, list: [] })
+    expect(matchWinnersOf([played(goals, options)], 'all')).toMatchObject({ close: 1, followed: 0 })
   })
 
   it('leaves out a match that is not played yet', () => {
@@ -164,11 +171,11 @@ describe('matchWinnersOf', () => {
     expect(matchWinnersOf([cup, league, unknown], 'league')).toMatchObject({ close: 1, followed: 1, wins: 1 })
     expect(matchWinnersOf([cup, league, unknown], 'cup')).toMatchObject({ close: 2, followed: 1, wins: 2 })
     expect(matchWinnersOf([cup, league, unknown], 'all')).toMatchObject({ close: 3, followed: 2, wins: 3 })
-    expect(matchWinnersOf([cup, league], 'league').list.map((win) => win.scorer.surname)).toEqual(['Competitie'])
-    expect(matchWinnersOf([cup, league], 'cup').list.map((win) => win.scorer.surname)).toEqual(['Beker'])
+    expect(winsIn([cup, league], 'league').map((win) => win.scorer.surname)).toEqual(['Competitie'])
+    expect(winsIn([cup, league], 'cup').map((win) => win.scorer.surname)).toEqual(['Beker'])
   })
 
-  it('ranks the players, shares a place on the surname, and lists the wins newest first over all players', () => {
+  it('ranks the players, shares a place on the surname, and keeps the wins of each player newest first', () => {
     const win = (player: string, matchDate: string) => played([goal(player, 30)], { matchDate })
     const result = matchWinnersOf(
       [
@@ -186,12 +193,10 @@ describe('matchWinnersOf', () => {
       ['Bakker', 2, 1],
       ['Zwart', 2, 1],
     ])
-    expect(result.list.map((item) => [item.scorer.surname, item.match.date])).toEqual([
-      ['Meest', '2025-04-01'],
-      ['Bakker', '2025-02-01'],
-      ['Zwart', '2025-01-01'],
-      ['Meest', '2024-03-01'],
-      ['Meest', '2023-05-01'],
+    expect(result.winsOf.get(result.top[0]!.id)?.map((item) => item.match.date)).toEqual([
+      '2025-04-01',
+      '2024-03-01',
+      '2023-05-01',
     ])
   })
 
@@ -201,7 +206,7 @@ describe('matchWinnersOf', () => {
 
     // Aa has two; the other five share the second place, so none is cut.
     expect(result.top.map((place) => place.position)).toEqual([1, 2, 2, 2, 2, 2])
-    expect(result.list).toHaveLength(7)
+    expect([...result.winsOf.values()].flat()).toHaveLength(7)
   })
 
   it('gives every place, past the fifth too, with each player’s wins, newest first', () => {
@@ -217,7 +222,6 @@ describe('matchWinnersOf', () => {
       names.map((name, index) => [name, index + 1, names.length - index]),
     )
     expect(result.top).toHaveLength(5)
-    expect(result.list).toHaveLength(7 + 6 + 5 + 4 + 3)
     expect(result.winsOf.get(result.all.at(-1)!.id)?.map((win) => win.match.date)).toEqual(['2010-01-07'])
     expect(result.winsOf.get(result.all[5]!.id)?.map((win) => win.match.date)).toEqual(['2011-01-06', '2010-01-06'])
   })

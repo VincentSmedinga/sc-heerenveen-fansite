@@ -1,9 +1,10 @@
 import { BarChart, Card, DataTable, Disclosure, Heading, Strong, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
+import { type CSSProperties } from 'react'
 
 import { counted, DataLine, missingData } from './DataLine'
 import { axisLabelsOf } from './OriginBySeasonCard'
-import { ageText, type SquadAge, squadAgeSentenceOf, squadAgeStoryOf } from './squad-age'
+import { ageScaleOf, ageText, type SquadAge, squadAgeSentenceOf, squadAgeStoryOf } from './squad-age'
 
 /** The sentence of the card when we know the full birth date of no player of a squad. */
 export const noBirthDates = 'We kennen de geboortedatum van de spelers van de selectie nog niet.'
@@ -18,13 +19,11 @@ export const tooFewBirthDates =
 /** The footnote of a season in the table whose squad is probably not complete. */
 const incompleteFootnote = 'De selectie is waarschijnlijk niet compleet.'
 
-/** The lines across the chart, in years. The scale starts at 0, as on every `BarChart`. */
-const ticks = [10, 20, 30]
-
 /**
  * The card Leeftijd van de selectie, in the second column of Historie of Spelers: a line
  * through the average age of the squad on 1 September of each season, over a `BarChart` without
- * bars on a scale from 0, with lines at 10, 20 and 30 years. A season whose squad is probably
+ * bars whose scale starts just under the lowest average and ends just above the highest, with a
+ * number at each line across (`ageScaleOf`). A season whose squad is probably
  * not complete is a dotted stretch of the line (`apart`), and the legend under the chart counts
  * them; a season with fewer than three known birth dates has no point, and a dash in the table.
  * The chart is hidden from a screen reader: the sentence above it tells the first season and
@@ -59,7 +58,7 @@ export function SquadAgeCard({ age }: { age: SquadAge }) {
   }
 
   const incomplete = seasons.filter((season) => season.incomplete).length
-  const highest = Math.max(...seasons.map(({ average }) => average ?? 0))
+  const scale = ageScaleOf(seasons.flatMap(({ average }) => average ?? []))
 
   return (
     <Card aria-labelledby="leeftijd-van-de-selectie">
@@ -68,8 +67,10 @@ export function SquadAgeCard({ age }: { age: SquadAge }) {
       <BarChart
         axis={{ labels: axisLabelsOf(seasons.map(({ season }) => season)) }}
         bars={seasons.map(() => null)}
-        max={Math.max(30, Math.ceil(highest))}
-        ticks={ticks}
+        max={scale.max}
+        min={scale.min}
+        style={{ '--hf-bar-chart-height': '8rem' } as CSSProperties}
+        ticks={scale.ticks}
       >
         <BarChart.Trend
           apart={seasons.map(({ average, incomplete: dotted }) => (dotted ? (average ?? null) : null))}
@@ -92,19 +93,13 @@ export function SquadAgeCard({ age }: { age: SquadAge }) {
       <Disclosure summary="Toon de cijfers per seizoen">
         <DataTable.More about="kolommen van Leeftijd van de selectie">
           <DataTable
-            caption="De gemiddelde leeftijd van de selectie van sc Heerenveen op 1 september per seizoen, met het aantal spelers van wie we de geboortedatum kennen en het aantal spelers in de selectie"
+            caption="De gemiddelde leeftijd van de selectie van sc Heerenveen op 1 september per seizoen, met het aantal spelers in de selectie"
             // The seasons sort from old to new, not on the letters of the row.
-            // On narrow screens the birth dates go behind the button, and on the narrowest the
-            // players too, so the table fits on 320 pixels with the age.
-            columns={[
-              { date: true, name: 'Seizoen' },
-              { more: 'narrow', name: 'Met geboortedatum' },
-              { more: 'narrowest', name: 'Spelers' },
-              'Leeftijd',
-            ]}
+            // On the narrowest screens the players go behind the button, so the table fits
+            // on 320 pixels with the age.
+            columns={[{ date: true, name: 'Seizoen' }, { more: 'narrowest', name: 'Spelers' }, 'Leeftijd']}
             rows={seasons.toReversed().map(({ average, incomplete: unsure, known, players: squad, season }) => ({
               cells: [
-                known,
                 squad,
                 average === undefined
                   ? // Fewer than three birth dates give no age (see `fewestBirthDates`), so a dash.
