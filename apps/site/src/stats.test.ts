@@ -287,6 +287,8 @@ describe('the fake GoatCounter', () => {
     ['a width in a list', { size: [390] }],
     ['a width as a number', { size: 390 }],
     ['a long browser name', { user_agent: 'a'.repeat(513) }],
+    ['no browser name', { user_agent: '' }],
+    ['no address', { ip: '' }],
     ['an unknown field', { account: 'x' }],
   ])('refuses %s', (_, changed) => {
     expect(goatCounterRefuses({ hits: [{ ...hit, ...changed }] })).toBe(true)

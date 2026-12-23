@@ -12,12 +12,12 @@ const viewSchema = z.strictObject({
   hits: z
     .array(
       z.strictObject({
-        ip: z.string(),
+        ip: z.string().min(1),
         path: text(2048).min(1),
         ref: text(2048),
         size: z.string().regex(/^\d+(,\d+)*$/),
         title: text(1024),
-        user_agent: text(512),
+        user_agent: text(512).min(1),
       }),
     )
     .min(1)
