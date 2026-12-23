@@ -24,6 +24,12 @@ export type BarListRow = {
    * whole as `87,5%`. The bar still follows `value`, and `unit` is not added.
    */
   text?: string | undefined
+  /**
+   * The number that `value` is a part of, such as the matches behind the goals: the row then
+   * shows `16 / 38`, the total in the weight of running text. The page says under the list what
+   * the two numbers are. `spoken` is what a screen reader reads in place of both.
+   */
+  total?: undefined | { count: number; spoken: string }
   /** The number the bar is as long as, and the number the row shows as text. */
   value: number
   /** The row is only there on a wide screen, so a narrow one gets a shorter list. */
@@ -45,15 +51,29 @@ export const BarList = ({ className, rows, unit = '', wide = false, ...props }: 
   const shares = sharesOf(rows.map(({ value }) => value))
   // The number column is as wide as the longest number, so four digits (minutes) don't spill.
   const digits = Math.max(0, ...rows.map((row) => shownValue(row, unit).length))
+  // With a total, the numbers and the totals each have a width of their own, so both stand
+  // straight under each other.
+  const totalDigits = Math.max(0, ...rows.map(({ total }) => (total ? formatNumber(total.count).length : 0)))
 
   return (
     <ul
       {...props}
-      className={classNames('hf-bar-list', wide && 'hf-bar-list-wide', className)}
+      className={classNames(
+        'hf-bar-list',
+        wide && 'hf-bar-list-wide',
+        totalDigits > 0 && 'hf-bar-list-totals',
+        className,
+      )}
       role="list"
-      style={{ '--hf-bar-list-digits': digits, ...props.style } as CSSProperties}
+      style={
+        {
+          '--hf-bar-list-digits': digits,
+          ...(totalDigits > 0 ? { '--hf-bar-list-total-digits': totalDigits } : {}),
+          ...props.style,
+        } as CSSProperties
+      }
     >
-      {rows.map(({ highlight, label, text, value, wideOnly }, index) => (
+      {rows.map(({ highlight, label, text, total, value, wideOnly }, index) => (
         <li
           className={classNames(
             'hf-bar-list-row',
@@ -69,7 +89,21 @@ export const BarList = ({ className, rows, unit = '', wide = false, ...props }: 
               style={{ '--hf-bar-list-share': shares?.[index] ?? 0 } as CSSProperties}
             />
           </span>
-          <span className="hf-bar-list-value">{shownValue({ text, value }, unit)}</span>
+          <span className="hf-bar-list-value">
+            {totalDigits === 0 ? (
+              shownValue({ text, value }, unit)
+            ) : (
+              <>
+                <span aria-hidden={total ? true : undefined} className="hf-bar-list-number">
+                  {shownValue({ text, value }, unit)}
+                </span>
+                <span aria-hidden="true" className="hf-bar-list-total">
+                  {total ? `/\u00a0${formatNumber(total.count)}` : ''}
+                </span>
+                {total ? <span className="hf-visually-hidden">{total.spoken}</span> : null}
+              </>
+            )}
+          </span>
         </li>
       ))}
     </ul>

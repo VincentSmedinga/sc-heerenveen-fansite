@@ -2102,7 +2102,7 @@ await withEmptyDatabase((database) =>
       assert.ok(!playingTimeHtml.includes(`aria-labelledby="${id}"`), `${id} is on Doelpunten`)
     }
     // Doelmannen (#1894): the made-up goalkeeper in the line-up has a row, and so has the one
-    // on the bench, under the columns gespeeld, minuten and nul.
+    // on the bench, under the columns gespeeld, minuten and de nul.
     const goalkeepersCard = playingTimeHtml.slice(
       playingTimeHtml.indexOf('aria-labelledby="doelmannen"'),
       playingTimeHtml.indexOf('aria-labelledby="kaarten"'),

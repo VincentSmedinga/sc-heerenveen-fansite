@@ -61,8 +61,20 @@ describe('seasonBarsOf', () => {
 
     expect(bars?.title).toBe('Doelpunten per seizoen')
     expect(bars?.rows).toEqual([
-      { season: '2003/04', value: 2 },
-      { season: '2004/05', value: 3 },
+      { matches: 20, season: '2003/04', value: 2 },
+      { matches: 20, season: '2004/05', value: 3 },
+    ])
+  })
+
+  it('gives the clean sheets the matches played, and none when we do not know them', () => {
+    const bars = seasonBarsOf(
+      [season('2004/05', { cleanSheets: 9, played: 30 }), season('2003/04', { cleanSheets: 4, played: undefined })],
+      'doelman',
+    )
+
+    expect(bars?.rows).toEqual([
+      { matches: undefined, season: '2003/04', value: 4 },
+      { matches: 30, season: '2004/05', value: 9 },
     ])
   })
 

@@ -67,6 +67,36 @@
     text-align: end;
   }
 
+  /*
+   * With a total after the number (16 / 38), the number and the total each have the width of the
+   * longest one and stand against its end, so both line up from row to row.
+   */
+  .hf-bar-list-totals .hf-bar-list-row {
+    grid-template-columns: 4.5em minmax(0, 1fr) auto;
+  }
+
+  .hf-bar-list-wide.hf-bar-list-totals .hf-bar-list-row {
+    grid-template-columns: 8em minmax(0, 1fr) auto;
+  }
+
+  .hf-bar-list-totals .hf-bar-list-value {
+    white-space: nowrap;
+  }
+
+  .hf-bar-list-number {
+    display: inline-block;
+    min-inline-size: calc(var(--hf-bar-list-digits, 2) * 1ch);
+    text-align: end;
+  }
+
+  .hf-bar-list-total {
+    display: inline-block;
+    font-weight: var(--hf-body-font-weight, 400);
+    margin-inline-start: 0.5ch;
+    min-inline-size: calc((var(--hf-bar-list-total-digits, 2) + 2) * 1ch);
+    text-align: end;
+  }
+
   .hf-bar-list-track {
     background-color: var(--hf-card-track, var(--hf-colour-background-bar-track));
     block-size: var(--hf-size-bar-thick);
@@ -96,7 +126,7 @@
    * and its bar.
    */
   @container hf-bar-list (inline-size < 13rem) {
-    .hf-bar-list .hf-bar-list-row {
+    .hf-bar-list.hf-bar-list .hf-bar-list-row {
       align-items: baseline;
       gap: var(--hf-space-xs) var(--hf-space-s);
       grid-template-columns: minmax(0, 1fr) fit-content(50%);
@@ -111,6 +141,24 @@
     .hf-bar-list-track {
       grid-column: 1 / -1;
       grid-row: 2;
+    }
+
+    /*
+     * With a total the number is too long to share a line with the name, so it has a line of
+     * its own between the name and the bar.
+     */
+    .hf-bar-list.hf-bar-list-totals .hf-bar-list-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hf-bar-list-totals .hf-bar-list-value {
+      grid-column: 1;
+      grid-row: 2;
+      text-align: start;
+    }
+
+    .hf-bar-list-totals .hf-bar-list-track {
+      grid-row: 3;
     }
   }
 

@@ -208,6 +208,9 @@ describe('the career as periods', () => {
       number: '9',
       season: '2003/04',
     })
+    expect(
+      careerPeriods([seasonOf('2026/27', { previousShirtNumber: 22, shirtNumber: 1 })], options)[0]?.seasons[0],
+    ).toMatchObject({ number: '1', previousNumber: '22' })
     expect(period?.seasons[1]).toMatchObject({ remark: 'Geen opstellingen van dit seizoen.' })
     expect(period?.seasons[2]).toMatchObject({ remark: 'Nog niet alle wedstrijden van dit seizoen staan op de site.' })
   })

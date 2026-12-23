@@ -4,6 +4,7 @@ import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Card } from '../card/Card'
 import { Heading } from '../heading/Heading'
 import { Link } from '../link/Link'
+import { Text } from '../text/Text'
 import { BarList } from './BarList'
 
 const meta = preview.meta({
@@ -155,5 +156,29 @@ export const LittleRoom = meta.story({
         <BarList {...args} />
       </Card>
     </div>
+  ),
+})
+
+export const WithTotals = meta.story({
+  args: {
+    rows: [
+      {
+        label: <Link href="#">2023/24</Link>,
+        total: { count: 38, spoken: '16 doelpunten in 38 wedstrijden' },
+        value: 16,
+      },
+      { label: <Link href="#">2024/25</Link>, total: { count: 9, spoken: '6 doelpunten in 9 wedstrijden' }, value: 6 },
+      { label: <Link href="#">2025/26</Link>, value: 3 },
+    ],
+  },
+  name: 'Met het aantal erachter',
+  render: (args) => (
+    <Card aria-labelledby="balken-totaal">
+      <Heading id="balken-totaal" level={2}>
+        Doelpunten per seizoen
+      </Heading>
+      <BarList {...args} />
+      <Text appearance="meta">Doelpunten / gespeelde wedstrijden</Text>
+    </Card>
   ),
 })

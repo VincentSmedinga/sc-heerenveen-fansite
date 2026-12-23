@@ -3,6 +3,7 @@ import {
   DataTable,
   Heading,
   type MoreColumn,
+  ShirtNumber,
   type TableColumn,
   tableColumns,
   tableLegend,
@@ -59,6 +60,7 @@ export type PlayerSeasonsTable = {
     cells: (number | string)[]
     gap?: true
     header: string
+    previousShirtNumber?: number
     season?: string
     shirtNumber?: number
   }[]
@@ -120,7 +122,9 @@ export function PlayerSeasonsCard({
         ...(row.gap === true ? { gap: true } : {}),
         header: row.header,
         ...(row.season === undefined ? (row.gap === true ? {} : { total: true }) : { href: address(row.season) }),
-        ...(row.shirtNumber === undefined ? {} : { aside: `nr. ${row.shirtNumber}` }),
+        ...(row.shirtNumber === undefined
+          ? {}
+          : { aside: <ShirtNumber number={row.shirtNumber} previous={row.previousShirtNumber} /> }),
       }))}
       // The total stays at the bottom and a gap where it is, so the table does not sort.
       sortable={false}
@@ -161,7 +165,7 @@ export function playerSeasonsNotes(
   )
 
   if (goalkeeper) {
-    notes.push('Nul en tegendoelpunten tellen alleen de wedstrijden die hij van begin tot eind speelde.')
+    notes.push('De nul en tegendoelpunten tellen alleen de wedstrijden die hij van begin tot eind speelde.')
   }
   if (dashed.length > 0) {
     notes.push(
@@ -239,6 +243,7 @@ export function playerSeasonsTable(seasons: readonly PlayerSeason[], goalkeeper:
           header: season.season,
           season: season.season,
           ...(season.shirtNumber === undefined ? {} : { shirtNumber: season.shirtNumber }),
+          ...(season.previousShirtNumber === undefined ? {} : { previousShirtNumber: season.previousShirtNumber }),
         }
 
         // A season that does not follow the one before it (they run newest first): he was away.

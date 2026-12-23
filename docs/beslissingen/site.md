@@ -4699,6 +4699,7 @@
   Die staan in de tabel erboven.
 - **Waarom:** het gekozen ontwerp combineert de cijfers van de ene variant met het verhaal van de andere, en twee keer hetzelfde getal maakt de pagina lang.
 - **Alternatieven:** de getallen ook in de loopbaan.
+- **Later:** zie _"Per seizoen" en "Loopbaan" tonen beide rugnummers van een seizoen_ (23 december 2026, #2493).
 
 ## De namen in het adres van een speler staan in een eigen tabel, en één functie houdt ze bij
 
@@ -4854,6 +4855,7 @@
 - **Later:** zie _`OutcomeBar` wordt `SplitBar`, een balk in delen die zijn getallen kan tonen_ in `designsysteem.md` (4 december 2026): de balk van de uitslagen is een `SplitBar` met de aantallen erin.
 - **Later:** zie _De regels voor grafieken staan in een hoofdstuk van de checklist, en een test meet de tonen_ in `designsysteem.md` (2 december 2026): de getallen per kwartier staan in een zichtbare tabel onder de grafiek, en de verborgen tekst is weg.
 - **Alternatieven:** altijd alle drie de kaarten tonen; de kwartieren als tabel; de getallen als zichtbare regel onder de grafiek; het groen van een winst voor de balken (het ontwerp heeft blauw, en groen betekent winst).
+- **Later:** zie _De kaarten per seizoen tonen de gespeelde wedstrijden, en de kwartieren staan in twee tabellen_ (23 december 2026, #2493).
 
 ## Een wedstrijd telt voor een speler alleen als hij op het veld stond
 
@@ -10502,6 +10504,7 @@
   In die kopie staat in twee verslagen dat de doelman in de 90e minuut het veld verliet, dus telt de kaart 153 keer de nul, tot die verslagen zijn verbeterd.
 - **Alternatieven:** de nul ook voor een doelman die gewisseld werd of inviel (dan krijgen twee doelmannen in één wedstrijd de nul); een top 5 op de keren de nul (de bank en de weinig gebruikte doelmannen vallen dan weg); nieuwe woorden "Wedstrijden" en "Nul gehouden" in `tableColumns` (dan heeft dezelfde kolom op twee pagina's twee namen).
 - **Later:** zie _Speeltijd begint met Alle spelers, en Wie stond waar? heet Basisspelers per positie_ (21 december 2026): Doelmannen staat tweede in de smalle kolom, na Minuten en voor Kaarten.
+- **Later:** zie _De kolom heet "de nul"_ (23 december 2026, #2493): de kolom heet nu "de nul".
 
 ## De kaart Prognose staat op de pagina van een komende wedstrijd zolang het formulier openstaat, ook zonder voorspellingen
 
@@ -12977,6 +12980,7 @@
   De berekening zegt alleen dát een kolom ontbreekt en waarom; de pagina bepaalt hoe ze dat laat zien.
 - **Alternatieven:** de kolom altijd tonen en vol streepjes laten staan, zonder reden.
   Of een kolom "doelman" in plaats van "geen keeper" bij Nul; de keeperskaart blijft ook bestaan.
+- **Later:** zie _De kolom heet "de nul"_ (23 december 2026, #2493): de kolom heet nu "de nul".
 
 ## Alle spelers, alle cijfers is een pagina per seizoen onder Speeltijd, zonder eigen item in de balk
 
@@ -13094,6 +13098,7 @@
   Samenvoegen van de drie kaarten over wissels bespaarde ongeveer 800 pixels, en dat woog niet op tegen een kaart die de drie lijsten stapelt.
   "Keer de nul gehouden" is een uitslag, een getal dat fans herkennen; op de kopie van acceptatie (20 december 2026) heeft elke gespeelde wedstrijd met een verslag dat `klaar` is en zonder tegendoelpunt precies één doelman met een nul, dus de som is gelijk aan het aantal wedstrijden zonder tegendoelpunt.
 - **Alternatieven:** de drie kaarten samenvoegen als één kaart met gestapelde lijsten, met tabbladen of als één tabel; "wissels" of "volle wedstrijden" als kerngetal (een tel van gebeurtenissen); het label "keer de nul gehouden door een doelman" (niet nodig zolang elk team-nul één doelman heeft).
+- **Later:** zie _De kolom heet "de nul"_ (23 december 2026, #2493): de kolom heet nu "de nul".
 
 ## Stand Foarsizzing, Stand Fjouwer en Útblinker van het jaar hebben een link terug naar hun spel
 
@@ -13695,3 +13700,31 @@
   Alleen klare verslagen gebruiken zou het debuut bij veel minder spelers zeker maken, terwijl de regel zegt dat opstellingen ontbreken.
   Een kaart met alleen de zin "dit weten we niet" helpt niemand, en een wedstrijd twee keer lezen ook niet.
 - **Alternatieven:** de eerste keren in "Meer cijfers" houden; alleen klare verslagen, zoals Loopbaan; de kaart met alleen de regel tonen; de herhaling in Loopbaan laten staan.
+
+## "Per seizoen" en "Loopbaan" tonen beide rugnummers van een seizoen
+
+- **Datum:** 23 december 2026
+- **Besluit:** kreeg een speler tijdens een seizoen een ander rugnummer, dan staan in de kaarten "Per seizoen" en "Loopbaan" beide nummers, zoals "nr. 22 → 1" (#2493).
+  `ShirtNumber` in het designsysteem schrijft het, en zegt tegen een schermlezer "rugnummer 22, daarna 1".
+  De selectie en een wedstrijd houden één nummer.
+- **Waarom:** de speler droeg ze allebei.
+  De selectie houdt het nummer van nu, omdat je het daar opzoekt.
+- **Alternatieven:** alleen het laatste nummer.
+
+## De kolom heet "de nul"
+
+- **Datum:** 23 december 2026
+- **Besluit:** de kolom met wedstrijden zonder tegendoelpunt heet in elke tabel en legenda "de nul" (#2493).
+  Adressen zoals `?sorteer=nul` blijven.
+- **Waarom:** zo zeggen supporters het; "nul" alleen leest als een getal.
+- **Alternatieven:** "nul" houden.
+
+## De kaarten per seizoen tonen de gespeelde wedstrijden, en de kwartieren staan in twee tabellen
+
+- **Datum:** 23 december 2026
+- **Besluit:** "Doelpunten per seizoen" en "De nul per seizoen" tonen achter elk getal de gespeelde wedstrijden, zoals "16 / 38", met een regel eronder die de twee getallen noemt (#2493).
+  "Wanneer hij scoort" heeft een tabel per helft, naast elkaar waar dat past (`CardColumns` met `compact`).
+  Is er weinig plaats, zoals bij grote tekst op een smalle telefoon, dan krijgen de twee getallen een eigen regel tussen het seizoen en de balk.
+- **Waarom:** 16 doelpunten zegt meer als je weet in hoeveel wedstrijden, en de kaart met de kwartieren wordt half zo lang.
+  Naast het seizoen drukten de twee getallen het seizoen in drie stukken.
+- **Alternatieven:** het aantal in een eigen kolom met een kop; één lange tabel.

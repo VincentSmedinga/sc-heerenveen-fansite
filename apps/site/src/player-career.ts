@@ -259,6 +259,7 @@ function careerSeason(season: PlayerSeason, { current, matchHref, moments, seaso
           },
         }),
     ...(season.shirtNumber === undefined ? {} : { number: String(season.shirtNumber) }),
+    ...(season.previousShirtNumber === undefined ? {} : { previousNumber: String(season.previousShirtNumber) }),
     ...(remark === undefined ? {} : { remark }),
     season: season.season,
   }

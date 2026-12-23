@@ -118,6 +118,8 @@ export type PlayerSeason = {
    * season whose figures come from them (`lineups` or `some-lineups`), else `undefined`.
    */
   playedHow: PlayedHow | undefined
+  /** The number he wore before `shirtNumber`, when it changed during the season. */
+  previousShirtNumber?: number | undefined
   /** The red cards, and the yellow-red cards. */
   red: number | undefined
   /** The matches of the season that have a report with a line-up. */
@@ -181,8 +183,8 @@ export type PlayerSeasonFacts = {
   }[]
   /** His minutes in each appearance in a report, finished or not (see `minutesPlayed`). */
   minutes: readonly { competition: Competition; matchId: number; minutes: number; season: string }[]
-  /** His rows in `players`: the season and the shirt number. */
-  players: readonly { season: string; shirtNumber: null | number }[]
+  /** His rows in `players`: the season, the shirt number and the one before it that season. */
+  players: readonly { previousShirtNumber?: null | number; season: string; shirtNumber: null | number }[]
   /** The table of the Dutch Wikipedia: the matches and assists, over its competitions. */
   tables: readonly { appearances: number; assists: number; season: string }[]
 }
@@ -300,7 +302,9 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
     const table = facts.tables.find((row) => row.season === season)
     const lineups = facts.appearances.filter((appearance) => appearance.season === season)
     const goals = facts.goals.filter((goal) => goal.season === season)
-    const shirtNumber = facts.players.find((row) => row.season === season && row.shirtNumber !== null)?.shirtNumber
+    const numbered = facts.players.find((row) => row.season === season && row.shirtNumber !== null)
+    const shirtNumber = numbered?.shirtNumber
+    const previous = numbered?.previousShirtNumber
 
     const source: SeasonSource =
       reportedMatches > 0 && reportedMatches >= matchesInSeason
@@ -354,6 +358,7 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
           : undefined,
       played: fromLineups ? onPitch.length : only === undefined ? table?.appearances : undefined,
       playedHow: fromLineups ? playedHowOf(onPitch) : undefined,
+      previousShirtNumber: previous === shirtNumber ? undefined : (previous ?? undefined),
       red: fromLineups ? sum(lineups, (appearance) => appearance.red) : undefined,
       reportedMatches,
       season,
@@ -378,7 +383,12 @@ export async function readPlayerSeasonFacts(
   db: Database = getDatabase().db,
 ): Promise<PlayerSeasonFacts> {
   const rows = await db
-    .select({ id: players.id, season: players.season, shirtNumber: players.shirtNumber })
+    .select({
+      id: players.id,
+      previousShirtNumber: players.previousShirtNumber,
+      season: players.season,
+      shirtNumber: players.shirtNumber,
+    })
     .from(players)
     .where(and(eq(players.personId, personId), tookPart()))
 
@@ -666,7 +676,11 @@ export async function readPlayerSeasonFacts(
       minutes: minutesOf(appearance, [...substitutions, ...cameOn], cards),
       season: appearance.season,
     })),
-    players: rows.map(({ season, shirtNumber }) => ({ season, shirtNumber })),
+    players: rows.map(({ previousShirtNumber, season, shirtNumber }) => ({
+      previousShirtNumber,
+      season,
+      shirtNumber,
+    })),
     tables: [...tableSeasons.values()],
   }
 }

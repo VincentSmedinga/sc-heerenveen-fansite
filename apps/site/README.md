@@ -820,6 +820,8 @@ Een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
 `/spelers` heeft één kaart en dus geen balk "Op deze pagina:": het slot `app/@shortcuts/spelers` is leeg.
 De pagina van een speler heeft die balk wel (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Mijlpalen, Loopbaan, Wedstrijd voor wedstrijd, Record, de grafiek per seizoen en Wanneer hij scoort, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
 De kaart Mijlpalen (`PlayerMilestonesCard`, #2475) staat na Per seizoen.
+Droeg een speler in een seizoen twee rugnummers, dan tonen Per seizoen en Loopbaan beide (`ShirtNumber`, #2493).
+De grafiek per seizoen toont achter elk getal de gespeelde wedstrijden, behalve bij een verdediger, en Wanneer hij scoort heeft een tabel per helft (#2493).
 `src/player-milestones.ts` kiest het debuut, het basisdebuut, het eerste doelpunt (keeper en verdediger: de eerste keer de nul) en de laatste wedstrijd, en alleen wat zeker is.
 De regels staan in `docs/beslissingen/site.md`, en Loopbaan laat die momenten weg.
 
@@ -981,7 +983,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
 - **Cijfers van de fans** telt alle wedstrijden, ook bij een gekozen competitie, en zegt dat in de regel over de gegevens onderaan de kaart, niet onder de kop.
   De kaart staat er bij een seizoen met cijfers en bij het lopende seizoen, dat zegt dat er nog geen zijn.
   Een ander seizoen laat haar weg.
-- **De kerngetallen** komen uit `playerPlayingTimeKeyFigures` (`src/statistics-key-figures.ts`): de spelers in de verslagen (ook wie op de bank bleef), hoe vaak een doelman de nul hield (de som van de kolom "nul" van Doelmannen, "keer de nul gehouden"), de kaarten met de verdeling in de naam, en hoeveel van de gespeelde wedstrijden een verslag hebben dat klaar is.
+- **De kerngetallen** komen uit `playerPlayingTimeKeyFigures` (`src/statistics-key-figures.ts`): de spelers in de verslagen (ook wie op de bank bleef), hoe vaak een doelman de nul hield (de som van de kolom "de nul" van Doelmannen, "keer de nul gehouden"), de kaarten met de verdeling in de naam, en hoeveel van de gespeelde wedstrijden een verslag hebben dat klaar is.
   Heeft geen enkele gespeelde wedstrijd van de gekozen competitie zo'n verslag, dan blijft alleen dat laatste kerngetal over, bijvoorbeeld "0 van 5 wedstrijden met een verslag".
   Een geel-rode kaart telt in beide mee, zoals de kolommen Geel en Rood van Alle spelers.
 - **De regel eronder** zegt van welke seizoenen we opstellingen hebben, uit de gegevens (`lineupLine` in `src/all-time-players.ts`).

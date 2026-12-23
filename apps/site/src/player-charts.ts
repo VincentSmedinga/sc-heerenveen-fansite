@@ -54,7 +54,8 @@ export type PlayerRecord = { draws: number; losses: number; title: string; wins:
 /** The card with a bar per season: what it counts and the rows, the oldest season first. */
 export type SeasonBars = {
   kind: SeasonBarsKind
-  rows: { season: string; value: number }[]
+  /** `matches` is the number of matches he played that season, as far as we know it. */
+  rows: { matches?: number | undefined; season: string; value: number }[]
   title: string
 }
 
@@ -154,7 +155,11 @@ export function seasonBarsOf(seasons: readonly PlayerSeason[], line: PlayerPage[
   const kind: SeasonBarsKind = line === 'verdediger' ? 'played' : line === 'doelman' ? 'cleanSheets' : 'goals'
   const rows = [...seasons]
     .reverse()
-    .flatMap((season) => (season[kind] === undefined ? [] : [{ season: season.season, value: season[kind] }]))
+    .flatMap((season) =>
+      season[kind] === undefined
+        ? []
+        : [{ ...(kind === 'played' ? {} : { matches: season.played }), season: season.season, value: season[kind] }],
+    )
 
   if (kind === 'goals' ? rows.reduce((total, { value }) => total + value, 0) < fewestGoals : rows.length < 2) {
     return undefined

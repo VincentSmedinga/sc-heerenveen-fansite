@@ -824,6 +824,7 @@
   Heeft de footer die knop, dan breken de zinnen pas af onder 22,25rem in plaats van 19,5rem, en staan de links in de tweede kolom van drie.
 - **Later:** sinds 30 november 2026 staat `text-wrap: balance` niet meer in `@supports`, want het is 'widely available' (zie _Functies die nog niet zover zijn: `@supports`, of een tijdelijke uitzondering_ in `werkruimte.md`).
   Ook een browser die het niet kent, krijgt in de footer nu de lijst van `inline-block`-elementen, zonder verdeling over de rijen, en niet meer de flexbox.
+- **Later:** zie _De zinnen van de footer breken onder 40rem af waar ze niet passen_ in `designsysteem.md` (23 december 2026, #2493).
 
 ## Artikelen van de redactie staan in de database
 
@@ -3839,6 +3840,7 @@
     Het is de som van de kolom "nul" van de kaart Doelmannen, en dus gelijk aan wat die kaart zegt.
 - **Waarom:** de kaart toont geen wie-stond-waar van een wedstrijd maar wie er per plek het vaakst in de basis stond; en een nul is een uitslag die fans herkennen, geen telling van gebeurtenissen.
 - **Alternatieven:** "Wie stond waar?" houden; "wissels" of "volle wedstrijden" als kerngetal; "keer de nul gehouden door een doelman".
+- **Later:** zie _De kolom heet "de nul"_ in `site.md` (23 december 2026, #2493).
 
 ## De site telt zelf geen bezoeken meer
 

@@ -753,10 +753,10 @@ export const MoreColumnsSteps = meta.story({
 
     // The columns that show at each width, from wide to narrow.
     const shown = {
-      'stappen-15': ['gespeeld', 'nul', 'tegendoelpunten'],
-      'stappen-19': ['gespeeld', 'nul', 'tegendoelpunten', 'geel'],
-      'stappen-23': ['gespeeld', 'minuten', 'nul', 'tegendoelpunten', 'geel'],
-      'stappen-25': ['gespeeld', 'minuten', 'nul', 'tegendoelpunten', 'geel', 'rood'],
+      'stappen-15': ['gespeeld', 'de nul', 'tegendoelpunten'],
+      'stappen-19': ['gespeeld', 'de nul', 'tegendoelpunten', 'geel'],
+      'stappen-23': ['gespeeld', 'minuten', 'de nul', 'tegendoelpunten', 'geel'],
+      'stappen-25': ['gespeeld', 'minuten', 'de nul', 'tegendoelpunten', 'geel', 'rood'],
     }
 
     for (const [id, names] of Object.entries(shown)) {
@@ -807,7 +807,7 @@ export const MoreColumnsPhones = meta.story({
     docs: {
       description: {
         story:
-          'De kaart van een telefoon van 320 pixels en die van 390 pixels, op hun eigen breedte. Op de smalste staan alleen gespeeld, nul en tegendoelpunten, op de andere ook geel, en de minuten staan achter de knop. De tabel past op beide zonder opzij te schuiven.',
+          'De kaart van een telefoon van 320 pixels en die van 390 pixels, op hun eigen breedte. Op de smalste staan alleen gespeeld, de nul en tegendoelpunten, op de andere ook geel, en de minuten staan achter de knop. De tabel past op beide zonder opzij te schuiven.',
       },
     },
   },
@@ -815,8 +815,8 @@ export const MoreColumnsPhones = meta.story({
     await document.fonts.ready
 
     for (const [id, names] of Object.entries({
-      'telefoon-320': ['gespeeld', 'nul', 'tegendoelpunten'],
-      'telefoon-390': ['gespeeld', 'nul', 'tegendoelpunten', 'geel'],
+      'telefoon-320': ['gespeeld', 'de nul', 'tegendoelpunten'],
+      'telefoon-390': ['gespeeld', 'de nul', 'tegendoelpunten', 'geel'],
     })) {
       const card = within(canvasElement.querySelector<HTMLElement>(`[aria-labelledby="${id}"]`)!)
       const block = card.getByRole('table').closest<HTMLElement>('.hf-table-scroll')!
@@ -2444,7 +2444,7 @@ const playerGroups = [
   { columns: ['gespeeld', 'minuten'], name: 'Speeltijd' },
   { columns: ['basis', 'gewisseld', 'ingevallen'], name: 'Wissels' },
   { columns: ['doelpunten', 'assists', 'doelpunten en assists', 'minuten per doelpunt'], name: 'Doelpunten' },
-  { columns: ['geel', 'rood', 'nul'], name: 'Kaarten en keepers' },
+  { columns: ['geel', 'rood', 'de nul'], name: 'Kaarten en keepers' },
 ]
 
 const renderPlayers = (maxInlineSize: string, id: string, title: string, args: Partial<DataTableProps> = {}) => (

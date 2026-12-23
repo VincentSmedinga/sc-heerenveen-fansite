@@ -183,9 +183,9 @@ describe('the card Wedstrijd voor wedstrijd (#1880, #2474)', () => {
       renderToStaticMarkup(await playerShortcuts({ searchParams: Promise.resolve({}), slug: 'jan-de-vries' })),
     )
 
-    expect(html).toMatch(/<h2[^>]*id="wedstrijd-voor-wedstrijd"[^>]*>Wedstrijd voor wedstrijd<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*id="wedstrijd-voor-wedstrijd"[^>]*>Wed\u00ADstrijd voor wed\u00ADstrijd<\/h2>/)
     // Last in the main column, so before the side column, which starts with the results.
-    const card = html.indexOf('>Wedstrijd voor wedstrijd</h2>')
+    const card = html.indexOf('>Wed\u00ADstrijd voor wed\u00ADstrijd</h2>')
     const side = html.search(/aria-label="Meer cijfers[^"]* over deze speler"/)
 
     expect(html.indexOf('>Loopbaan</h2>')).toBeLessThan(card)
@@ -208,7 +208,7 @@ describe('the card Wedstrijd voor wedstrijd (#1880, #2474)', () => {
       ),
     )
 
-    expect(html).not.toContain('Wedstrijd voor wedstrijd')
+    expect(html).not.toContain('Wed\u00ADstrijd voor wed\u00ADstrijd')
     expect(bar).not.toContain('Wedstrijd voor wedstrijd')
   })
 })

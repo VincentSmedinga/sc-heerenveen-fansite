@@ -214,6 +214,17 @@ describe('the seasons of a player', () => {
   })
 })
 
+describe('the shirt number he changed during a season', () => {
+  const of = (previousShirtNumber: null | number, shirtNumber: null | number) =>
+    playerSeasonsOf({ ...none, players: [{ previousShirtNumber, season: '2026/27', shirtNumber }] })[0]
+
+  it('keeps the number he wore before, when it differs from the number now', () => {
+    expect(of(22, 1)).toMatchObject({ previousShirtNumber: 22, shirtNumber: 1 })
+    expect(of(8, 8)?.previousShirtNumber).toBeUndefined()
+    expect(of(null, 8)?.previousShirtNumber).toBeUndefined()
+  })
+})
+
 describe('the minutes of a season', () => {
   const minutes = (season: string, count: number, competition: 'Eredivisie' | 'KNVB Beker' = 'Eredivisie') => ({
     competition,

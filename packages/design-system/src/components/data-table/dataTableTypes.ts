@@ -148,7 +148,7 @@ export type DataTableRow = {
    * after a season (`nr. 35`). A screen reader reads them as part of the row header. Keep them
    * short: on a phone they wrap under the header. Use `secondary` for a line of its own.
    */
-  aside?: string
+  aside?: ReactNode
   /**
    * The numbers of the row, one for each column after the first. A number is written the Dutch
    * way, with a point between the thousands. Text is shown as it is. A cell as `{ sortValue,

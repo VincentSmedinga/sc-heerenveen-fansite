@@ -35,6 +35,52 @@ describe('PlayerChartsCards', () => {
     expect(html).toContain('<span class="hf-bar-list-value">19</span>')
   })
 
+  it('puts the matches behind each number, says what both are and reads them as one sentence', () => {
+    const html = renderToStaticMarkup(
+      <PlayerSeasonBarsCard
+        address={() => '#'}
+        bars={{
+          kind: 'goals',
+          rows: [
+            { matches: 38, season: '2003/04', value: 16 },
+            { season: '2004/05', value: 1 },
+          ],
+          title: 'Doelpunten per seizoen',
+        }}
+      />,
+    )
+
+    expect(html).toContain('<span aria-hidden="true" class="hf-bar-list-total">/\u00a038</span>')
+    expect(html).toContain('<span class="hf-visually-hidden">16 doelpunten in 38 wedstrijden</span>')
+    expect(html).toContain('Doelpunten / gespeelde wedstrijden')
+  })
+
+  it('reads the clean sheets as keer de nul, and has no line without a total', () => {
+    const card = (matches: number | undefined) =>
+      renderToStaticMarkup(
+        <PlayerSeasonBarsCard
+          address={() => '#'}
+          bars={{ kind: 'cleanSheets', rows: [{ matches, season: '2003/04', value: 6 }], title: 'De nul per seizoen' }}
+        />,
+      )
+
+    expect(card(33)).toContain('6 keer de nul in 33 wedstrijden')
+    expect(card(33)).toContain('De nul / gespeelde wedstrijden')
+    expect(card(undefined)).not.toContain('gespeelde wedstrijden')
+  })
+
+  it('splits the quarters over two tables, a half each, with one legend under them', () => {
+    const html = renderToStaticMarkup(
+      <PlayerQuartersCard quarters={{ counts: [1, 1, 1, 1, 1, 0], total: 5, unknown: 0 }} />,
+    )
+
+    expect(html.match(/<table/gu)).toHaveLength(2)
+    expect(html).toContain('de eerste helft</caption>')
+    expect(html).toContain('de tweede helft</caption>')
+    expect(html.match(/hf-bar-legend/gu)).toHaveLength(1)
+    expect(html).toContain('hf-card-columns-compact')
+  })
+
   it('gives the goals per quarter in a table to see and says how many have no minute', () => {
     const html = withoutIcons(
       renderToStaticMarkup(<PlayerQuartersCard quarters={{ counts: [12, 10, 10, 6, 5, 7], total: 52, unknown: 2 }} />),
@@ -115,7 +161,7 @@ describe('the card Wedstrijd voor wedstrijd', () => {
   it('has a bar with numbers and a legend, both hidden from a screen reader, and a sentence with every number', () => {
     const html = renderToStaticMarkup(<PlayerHowCard how={how({ cameOn: 9, sentOff: 2, whole: 71 })} />)
 
-    expect(html).toMatch(/<h2[^>]*id="wedstrijd-voor-wedstrijd"[^>]*>Wedstrijd voor wedstrijd<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*id="wedstrijd-voor-wedstrijd"[^>]*>Wed\u00ADstrijd voor wed\u00ADstrijd<\/h2>/)
     expect(html).toContain('<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers">')
     expect(
       [...html.matchAll(/class="hf-split-bar-part ([^"]+)"[^>]*>(\d+)</g)].map(([, tone, n]) => `${tone} ${n}`),

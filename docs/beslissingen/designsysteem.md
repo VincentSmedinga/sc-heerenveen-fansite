@@ -1497,6 +1497,7 @@
   De knop hoort bij het eind van de pagina, dus bij de laatste plek in de volgorde.
   De knop ligt over de strepen: de kinderen van de footer zijn gepositioneerd en liggen daarom boven het deel van de strepen over de footer.
 - **Alternatieven:** de kleuren van de themaknop (die zijn gemaakt voor het donkerblauw van de header); nieuwe rollen voor rand en vulling in de footer (meer tokens voor dezelfde tinten); de knop in een hoek van de footer met `position: absolute` (hij schuift dan over de tekst of de links); de knop vóór het menu in de code (de volgorde van het toetsenbord volgt dan het scherm, maar de bezoeker die onderaan komt, tabt eerst door de knop).
+- **Later:** zie _De zinnen van de footer breken onder 40rem af waar ze niet passen_ (23 december 2026, #2493): de grenzen 19,5rem en 22,25rem zijn weg.
 
 ## Eén stel regels voor het gewicht van letters, met tokens die een bedoeling uitdrukken
 
@@ -2227,6 +2228,7 @@
 - **Later:** zie _De tabel Per seizoen heeft kolommen naar de linie van de speler_ in `site.md` (11 november 2026): `tableColumns` heeft ook N nul en T tegendoelpunten, voor de tabel van een doelman.
   Het blijft één letter per kolom, en N en T waren vrij.
 - **Later:** zie _De kolommen van de tabellen hebben een pictogram in plaats van een letter_ (17 november 2026): `tableColumns` heeft pictogrammen en geen letters meer, en de regel dat G, D en P twee woorden hebben vervalt.
+- **Later:** zie _De kolom heet "de nul"_ in `site.md` (23 december 2026, #2493).
 
 ## Een donutdiagram heeft een plak per uitslag, en de tabel is de legenda
 
@@ -8608,3 +8610,11 @@
   Een browser zonder `@property` houdt de maten van een telefoon.
   Waar weinig ruimte is, zijn de tekens met een getal iets smaller, zodat ze naast de kaart passen.
 - **Alternatieven:** de maten houden; ook op een telefoon grotere schijven; een sprong bij een vaste breedte; de maat van het venster (`vw`).
+
+## De zinnen van de footer breken onder 40rem af waar ze niet passen
+
+- **Datum:** 23 december 2026
+- **Besluit:** de twee regels tekst van de footer krijgen `white-space: nowrap` pas vanaf 40rem (#2493).
+- **Waarom:** onder die breedte staat de tekst in de brede kolom en breekt hij alleen af als er geen plaats is.
+  Een grens in een media query groeit niet mee met een grotere lettermaat van de pagina, dus de footer werd te breed.
+- **Alternatieven:** een container query (vraagt een container om de footer heen); een hogere grens (schuift het probleem op).

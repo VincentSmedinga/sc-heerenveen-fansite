@@ -3,6 +3,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 import { classNames } from '../classNames'
 import { Heading } from '../heading/Heading'
 import { Link } from '../link/Link'
+import { ShirtNumber } from '../shirt-number/ShirtNumber'
 import { Tag } from '../tag/Tag'
 
 /** A moment of a season: a link to a match, and a line below it. */
@@ -41,8 +42,10 @@ export type CareerSeason = {
   href: string
   /** A moment worth a link, such as a hat-trick. */
   moment?: CareerMoment
-  /** The shirt number, such as `35`. The component writes "rugnummer" before it. */
+  /** The shirt number, such as `35`. The component writes it as a `ShirtNumber`. */
   number?: string
+  /** The number he wore before it, when it changed during the season. */
+  previousNumber?: string
   /** A short remark, such as `Geen opstellingen van dit seizoen.` */
   remark?: string
   /** The season as it is shown, such as `2007/08`. It is the text of the link. */
@@ -71,13 +74,17 @@ export const CareerTimeline = ({ className, level, periods, ...props }: CareerTi
           {years}
         </Heading>
         <ol className="hf-career-seasons">
-          {seasons.map(({ competitions, current, href, moment, number, remark, season }) => (
+          {seasons.map(({ competitions, current, href, moment, number, previousNumber, remark, season }) => (
             <li className="hf-career-season" key={season}>
               <div className="hf-career-head">
                 <Heading className="hf-career-season-heading" level={(level + 1) as 3 | 4}>
                   <Link href={href}>{season}</Link>
                 </Heading>
-                {number === undefined ? null : <span className="hf-meta hf-career-number">rugnummer {number}</span>}
+                {number === undefined ? null : (
+                  <span className="hf-meta hf-career-number">
+                    <ShirtNumber number={number} previous={previousNumber} />
+                  </span>
+                )}
                 {current ? <Tag tone="highlight">Dit seizoen</Tag> : null}
               </div>
               {competitions === undefined ? null : <p className="hf-meta hf-career-competitions">{competitions}</p>}
