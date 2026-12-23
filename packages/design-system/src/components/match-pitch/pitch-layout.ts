@@ -50,6 +50,9 @@ const lyingNameRoom = 1 - 2 * (lyingKeeperDepth + lyingRowsDepth)
  */
 const lettersThatTouch = 19
 
+/** About as many letters as fit on one line of a name box of 76 pixels. */
+const lettersPerLine = 11
+
 /** The length of the upright pitch when its names fit, in `cqw`: 11 for every 5 of width. */
 const uprightLength = 220
 
@@ -263,8 +266,25 @@ export function pitchLayout(
   return { landscapeRows: lyingTracks(rows, tracks), portraitRows: uprightTracks(rows.length, ours), spots }
 }
 
-/** The letters of the longest word of a name: the name breaks between words. */
-const longestWord = (name: string) => Math.max(...name.split(' ').map((word) => word.length))
+/**
+ * The letters of the widest line of a name in its box. A name breaks after a space or a hyphen,
+ * and only where the next word no longer fits: a short name of three words stays on one line.
+ */
+const widestLine = (name: string) => {
+  const lines = ['']
+
+  for (const word of name.split(/(?<=[ -])/)) {
+    const line = lines.at(-1)!
+
+    if (line !== '' && `${line}${word}`.trimEnd().length > lettersPerLine) {
+      lines.push(word)
+    } else {
+      lines[lines.length - 1] = `${line}${word}`
+    }
+  }
+
+  return Math.max(...lines.map((line) => line.trimEnd().length))
+}
 
 /**
  * The players who stand a line lower on the pitch that lies down, as indexes in the line-up.
@@ -300,7 +320,7 @@ export function loweredSpots(formation: null | string | undefined, names: readon
       for (const back of lines[number]!) {
         if (
           Math.abs(forward.height - back.height) < 0.001 &&
-          longestWord(names[forward.index]!) + longestWord(names[back.index]!) >= lettersThatTouch
+          widestLine(names[forward.index]!) + widestLine(names[back.index]!) >= lettersThatTouch
         ) {
           lowered.add(back.size < forward.size ? back.index : forward.index)
         }

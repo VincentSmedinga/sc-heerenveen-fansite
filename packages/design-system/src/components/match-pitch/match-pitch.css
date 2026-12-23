@@ -1051,7 +1051,8 @@
     }
 
     /* The names of the teams go with the pitch, so that no heading is left behind with them. */
-    .hf-match-pitch-teams {
+    .hf-match-pitch-teams,
+    .hf-match-pitch-header {
       /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
       break-after: avoid;
     }

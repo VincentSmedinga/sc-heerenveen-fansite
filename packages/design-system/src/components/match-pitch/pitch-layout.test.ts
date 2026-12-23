@@ -312,12 +312,19 @@ describe('loweredSpots', () => {
     expect(lowered('4-2-3-1', 7, 10)).toEqual([])
   })
 
-  it('measures the longest word of a name, which breaks between words', () => {
+  it('measures the widest line of a long name, which breaks between words', () => {
     const list = names()
     list[8] = 'van der Meulen'
     list[10] = 'de Vries'
 
     expect([...loweredSpots('4-2-3-1', list)]).toEqual([])
+  })
+
+  it('counts a short name of more words whole, as it stays on one line', () => {
+    const list = names(8)
+    list[10] = 'van de Ven'
+
+    expect([...loweredSpots('4-2-3-1', list)]).toEqual([10])
   })
 
   it('lowers the goalkeeper behind a middle defender, who has others above and below him', () => {

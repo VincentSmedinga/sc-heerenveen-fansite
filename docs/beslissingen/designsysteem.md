@@ -8282,7 +8282,8 @@
   - De rondjes zijn liggend 2,5 rem, ook in een breed venster.
   - Staan twee spelers van een team op dezelfde hoogte in rijen die naast elkaar liggen, zoals de middelste aanvallende middenvelder en de spits in 4-2-3-1, en zijn beide namen lang, dan staat een van de twee 1 rem lager.
     Dat is zo tot een veld van 50 rem, waar de rijen te dicht op elkaar staan.
-    Lang is: de langste woorden van beide namen tellen samen 19 letters of meer.
+    Lang is: de breedste regels van beide namen tellen samen 19 letters of meer.
+    Een naam breekt na een spatie of streepje, en alleen als hij niet in het vak past (ongeveer 11 letters).
   - Staat er één ploeg op het veld, dan staat het halve veld liggend links, met wat onder het veld hoort (de wissels) ernaast.
     Onder dat veld en ernaast staan de uitleg, en daaronder de zin en de lijst van de andere ploeg.
   - `MatchPitch` heeft `heading` voor de kop van de kaart, op de regel van de clubs en formaties.
