@@ -24,7 +24,8 @@ export type ScaleName =
 
 /**
  * The scales: a colour in one strength (vivid, muted or neutral), numbered from light to dark.
- * A scale without steps has all eleven; a partial scale lists the steps it has.
+ * A scale without steps has all eleven; any other scale lists the steps it has: a partial one,
+ * or grey with its step 550 between the eleven.
  */
 export const scales: { description: string; label: string; name: ScaleName; steps?: readonly number[] }[] = [
   { description: 'Helder blauw, tint 255°: van sterk vlak tot nachtblauw.', label: 'Blauw', name: 'blue' },
@@ -101,6 +102,7 @@ export const scales: { description: string; label: string; name: ScaleName; step
     description: 'Neutraal zand, tint 85° met hooguit 0,017 chroma: warm en nooit helemaal neutraal.',
     label: 'Grijs',
     name: 'grey',
+    steps: [50, 100, 200, 300, 400, 500, 550, 600, 700, 800, 900, 950],
   },
 ]
 

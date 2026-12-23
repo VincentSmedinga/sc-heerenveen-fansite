@@ -199,6 +199,19 @@ describe('MatchHeader', () => {
     )
   })
 
+  it('gives a card with the head the medium step above and below it, on every screen', () => {
+    const css = readFileSync(join(import.meta.dirname, 'match-header.css'), 'utf8')
+
+    expect(css).toMatch(/\.hf-card:has\(> \.hf-match-header\) \{\s*--hf-card-padding-block: var\(--hf-space-m\);\s*\}/u)
+  })
+
+  it('gives the line above the clubs more room, and leaves the bar under the head to the flow', () => {
+    const css = readFileSync(join(import.meta.dirname, 'match-header.css'), 'utf8')
+
+    expect(css).toMatch(/\.hf-match-header-line \{[^}]*padding-block-end: var\(--hf-space-xs\);/u)
+    expect(css).not.toContain('hf-match-score-bar')
+  })
+
   it('gives each goal a line without a dot, and puts them beside each other where there is room', () => {
     const css = readFileSync(join(import.meta.dirname, 'match-header.css'), 'utf8')
     const wide = '@container hf-match-header (inline-size >= 40rem)'

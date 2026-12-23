@@ -58,7 +58,12 @@ describe('RoundResults', () => {
   })
 
   it('makes the list the container of its own width, by a name', () => {
-    expect(css).toMatch(/\.hf-round-results-list \{\s*container: hf-round-results \/ inline-size;\s*\}/u)
+    expect(css).toMatch(/\.hf-round-results-list \{\s*container: hf-round-results \/ inline-size;/u)
+  })
+
+  it('has the rows in the small text, with a narrow gap beside the score', () => {
+    expect(css).toMatch(/\.hf-round-results-list \{[^}]*font-size: var\(--hf-meta-font-size\);/u)
+    expect(css).toMatch(/\.hf-round-results-row \{[^}]*column-gap: var\(--hf-space-xs\);/u)
   })
 
   it('turns a row into running text below 15em of the list, and never by the width of the window', () => {
