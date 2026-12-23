@@ -13637,6 +13637,7 @@
 - **Waarom:** je ziet waar je bent en komt met één klik bij de andere pagina's van de groep.
 - **Alternatieven:** één knop "Alles" met een paneel (elke stap kost twee klikken en je ziet niet waar je bent); groepen alleen op de startpagina met links naar de andere pagina's in een kaart (veel pagina's veranderen en Stadions is moeilijk te vinden).
 - **Later:** zie _De regels van het beheer en het hoofdmenu met Beheer schuiven opzij_ (23 december 2026, #2462) in `designsysteem.md`: boven 20em schuiven de regels opzij in plaats van af te breken.
+- **Later:** sinds 23 december 2026 staat onder Redactie ook Inleidingen; zie _Het beheer heeft een pagina met alle inleidingen, per ronde_.
 
 ## De startpagina van het beheer toont per groep links, en Te doen in drie delen
 
@@ -13651,6 +13652,18 @@
 - **Waarom:** de tegels zijn groot en ongeordend.
   De aantallen ontbrekende gegevens staan er altijd, waardoor je in Te doen niet ziet wat nu wacht.
 - **Alternatieven:** de tegels houden; de aantallen in Te doen houden.
+
+## Het beheer heeft een pagina met alle inleidingen, per ronde
+
+- **Datum:** 23 december 2026
+- **Besluit:** `/beheer/inleidingen` toont elke inleiding van een speler onder elkaar, per ronde, de nieuwste bovenaan (#2502).
+  Het bestand `player-introductions.json` bewaart bij elke tekst `round`: het nummer van het issue waarin ze het laatst is geschreven.
+  De pagina staat in het menu en op de startpagina onder Redactie, voor de eigenaar en de redacteuren.
+  Ze leest alleen.
+- **Waarom:** de projecteigenaar leest een ronde in één keer en opent alleen de pagina's waar hij twijfelt.
+  Met de ronde in het bestand staan nieuwe en herschreven teksten bovenaan, zonder database.
+  Het is redactiewerk, teksten lezen, en daarom staat het onder Redactie en niet onder Spelers in Voetbal.
+- **Alternatieven:** de pagina's van de spelers openen, of een steekproef per ronde; alle teksten op alfabet, zonder te zien wat nieuw is; een link op de pagina Spelers (niet in het menu); een zesde scherm in Voetbal (een volle tweede rij).
 
 ## Op de wedstrijdpagina linkt elke tegenstander met een spelerspagina naar die pagina
 
@@ -13728,15 +13741,3 @@
   In 1996/97 zit bijvoorbeeld van een speler met 22 doelpunten er 16 in de verslagen.
   Een gedeelde plaats past niet bij twee sorteringen.
 - **Alternatieven:** de eigen kaart houden; een schakelaar op de kaart; een drempel van 3 doelpunten (dan veel streepjes); een cijfer alleen als de helft van de doelpunten van een speler in de verslagen zit; de kolom alleen bij volledige verslagen (dan valt ze in de meeste oude seizoenen weg); gedeelde plaatsen houden.
-
-## Het beheer heeft een pagina met alle inleidingen, per ronde
-
-- **Datum:** 23 december 2026
-- **Besluit:** `/beheer/inleidingen` toont elke inleiding van een speler onder elkaar, per ronde, de nieuwste bovenaan (#2502).
-  Het bestand `player-introductions.json` bewaart bij elke tekst `round`: het nummer van het issue waarin ze het laatst is geschreven.
-  De pagina staat in het menu en op de startpagina onder Redactie, voor de eigenaar en de redacteuren.
-  Ze leest alleen.
-- **Waarom:** de projecteigenaar leest een ronde in één keer en opent alleen de pagina's waar hij twijfelt.
-  Met de ronde in het bestand staan nieuwe en herschreven teksten bovenaan, zonder database.
-  Het is redactiewerk, teksten lezen, en daarom staat het onder Redactie en niet onder Spelers in Voetbal.
-- **Alternatieven:** de pagina's van de spelers openen, of een steekproef per ronde; alle teksten op alfabet, zonder te zien wat nieuw is; een link op de pagina Spelers (niet in het menu); een zesde scherm in Voetbal (een volle tweede rij).

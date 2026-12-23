@@ -58,7 +58,7 @@ export default async function IntroductionsPage() {
             {introductions.map(({ inSquadNow, key, name, slug, text }) => (
               <Page.Cell key={key}>
                 <Heading level={3}>{slug === undefined ? name : <Link href={`/spelers/${slug}`}>{name}</Link>}</Heading>
-                {slug === undefined ? <Text appearance="meta">Geen speler met dit adres.</Text> : null}
+                {slug === undefined ? <Text appearance="meta">Geen pagina voor deze speler.</Text> : null}
                 {inSquadNow ? <Text appearance="meta">In de huidige selectie</Text> : null}
                 <Text>{text}</Text>
               </Page.Cell>

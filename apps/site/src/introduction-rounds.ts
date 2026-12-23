@@ -4,6 +4,8 @@ import type { Database } from '@fansite/db/client'
 
 import { persons, personSlugs, players } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
+import { publicSlug } from '@fansite/db/took-part'
+import { capitaliseName } from '@fansite/shared/player-name'
 import { desc, eq, inArray } from 'drizzle-orm'
 
 import { playerIntroductions } from './player-introductions'
@@ -17,7 +19,7 @@ export type ShownIntroduction = {
   /** The address the file keeps the text under. */
   key: string
   name: string
-  /** His address of now; undefined when no person has the address of the text. */
+  /** His address of now; undefined without a person at the address, or without a page. */
   slug: string | undefined
   text: string
 }
@@ -50,7 +52,7 @@ export async function readIntroductionRounds(
             key: personSlugs.slug,
             name: persons.name,
             season: players.season,
-            slug: persons.slug,
+            slug: publicSlug(),
             sourceName: players.sourceName,
           })
           .from(personSlugs)
@@ -65,7 +67,9 @@ export async function readIntroductionRounds(
     // The first row is that of his newest season, whose name counts when the person has none.
     const found = rows.filter((row) => row.key === key)
     const person = found[0]
-    const name = person?.name || person?.sourceName || key
+    // Written as on his page.
+    const stored = person?.name || person?.sourceName
+    const name = stored ? capitaliseName(stored) : key
     const list = rounds.get(round) ?? []
 
     list.push({
