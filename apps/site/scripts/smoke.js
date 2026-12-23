@@ -340,6 +340,7 @@ async function checkAdmin() {
     '/beheer/spelers/kwaliteit/personen/b',
     '/beheer/spelers/kwaliteit/personen/snel',
     '/beheer/spelers/kwaliteit/namen',
+    '/beheer/spelers/kwaliteit/niet-beschikbaar',
     '/beheer/wedstrijden/kwaliteit/formaties',
     '/beheer/spelers/kwaliteit/plaatsen',
     '/beheer/spelers/kwaliteit/plaatsen/vragen',

@@ -1524,7 +1524,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
 - `/beheer/clubs` is alleen voor de eigenaar en de redacteuren: bijhouden welke namen een club droeg en sinds wanneer, met een toelichting, en het land en de kleur van een club (zie _De namen van een club_).
 - `/beheer/scheidsrechters` is alleen voor de eigenaar en de redacteuren: de naam en het land van een scheidsrechter verbeteren en twee dezelfde samenvoegen (zie _De scheidsrechters_).
 - `/beheer/wedstrijden/kwaliteit` is alleen voor de eigenaar en de redacteuren: wat er van elk seizoen ontbreekt, in een tabel met een kolom per deel van een wedstrijd (zie _De kwaliteit van de gegevens_).
-- `/beheer/spelers/kwaliteit/personen` is alleen voor de eigenaar en de redacteuren: wat we van personen missen, per letter, met de snelle lijst, de namen, de vaste plaatsen en de verschillen in spelerscijfers en spelersgegevens eronder (zie _De kwaliteit van de gegevens_).
+- `/beheer/spelers/kwaliteit/personen` is alleen voor de eigenaar en de redacteuren: wat we van personen missen, per letter, met ernaast de andere lijsten en hun aantallen (zie _De kwaliteit van de gegevens_).
 - `/beheer/stadions/kwaliteit` is alleen voor de eigenaar en de redacteuren: wat de stadions en de clubs nog missen, met de wedstrijden zonder stadion in de tabel bij Wedstrijden (zie _De kwaliteit van de gegevens_).
 - `/beheer/clubs/kwaliteit` is alleen voor de eigenaar en de redacteuren: de clubs zonder land, met een keuze per club (zie _De kwaliteit van de gegevens_).
 - `/beheer/accounts` is alleen voor de eigenaar: de accounts met voornaam, adres, rol en aan of uit (zie _De accounts beheren_).
@@ -2055,12 +2055,12 @@ De schakelaar tussen de wedstrijden en de personen is weg (#1304), en de oude ad
 Het scherm Kwaliteit is weg uit de balk en de startpagina (#1306).
 `/beheer/spelers/kwaliteit` zelf is geen pagina.
 
-`/beheer/spelers/kwaliteit/leeftijd` (`ageQualityPath` in `person-table.ts`, #2396) is de lijst "Leeftijd die niet kan", met een link op de tabel van de personen; alleen de eigenaar en de redacteuren komen erin.
+`/beheer/spelers/kwaliteit/leeftijd` (`ageQualityPath` in `person-table.ts`, #2396) is de lijst "Leeftijd die niet kan", met een link in de kaart "Andere lijsten" bij de tabel van de personen; alleen de eigenaar en de redacteuren komen erin.
 Ze toont van beide kanten de opstellingen en doelpunten waarvan de persoon op de wedstrijddag jonger dan 15 of 41 of ouder is (`listImpossibleAges` in `@fansite/db/impossible-ages`), de nieuwste wedstrijd eerst, één regel per persoon en wedstrijd.
 Een koppeling die de redactie koos, staat er niet in, en de lijst verandert niets.
 De naam leidt naar het scherm van de tegenstander, met de keuze voor die speler al open, of naar onze speler van dat seizoen.
 
-`/beheer/spelers/kwaliteit/rugnummers` (`shirtNumberQualityPath` in `person-table.ts`, #2402) is de lijst "Rugnummers die ontbreken", met een link op de tabel van de personen; alleen de eigenaar en de redacteuren komen erin.
+`/beheer/spelers/kwaliteit/rugnummers` (`shirtNumberQualityPath` in `person-table.ts`, #2402) is de lijst "Rugnummers die ontbreken", met een link in de kaart "Andere lijsten"; alleen de eigenaar en de redacteuren komen erin.
 Wie niet heeft meegedaan aan een seizoen, blijft weg uit de lijst en uit de telling (#2411): een speler uit de selectie die in geen opstelling staat, geen doelpunt heeft en geen wedstrijden of doelpunten in de cijfers van de selectietabel (`tookPart` in `@fansite/db/took-part`).
 Een seizoen doet mee als minstens de helft van de overige spelers een rugnummer heeft, ook wie uit de selectie is en wel meedeed (`listMissingShirtNumbers` in `src/beheer/shirt-numbers.ts`, een query).
 Ze toont per seizoen, het nieuwste bovenaan, het aantal en de spelers zonder nummer; een seizoen waarin niets ontbreekt, staat er niet in.
@@ -2071,7 +2071,10 @@ De lijst verandert niets.
 `kwaliteit` is een vaste naam naast het deel van een club, en een club heet nooit zo.
 Een keuze bewaart `submitClubCountryFromList` (`actions.ts` ernaast).
 De kaart Te doen op de startpagina telt de personen met een gat en de spelerscijfers en spelersgegevens die op een besluit wachten.
-Die heeft een rij per letter van de achternaam zonder voorvoegsel, zoals de lijst van alle spelers (`letterOf`), en een kolom per gegeven: Naam (geen voornaam), Wikipedia, Geboren, Land en Linie.
+Naast de tabel staat de kaart "Andere lijsten" (`OtherListsCard.tsx`, #2415), op een telefoon erboven: elke andere lijst van de personen met een regel die zegt wat er wacht.
+De aantallen komen uit dezelfde functies als de lijsten, na elkaar en in een vast aantal queries.
+Bij de namen tellen de groepen van beide lijsten samen, en groepen met een persoon gemeen tellen één keer (`countNameGroups` in `src/beheer/namesakes.ts`).
+De tabel heeft een rij per letter van de achternaam zonder voorvoegsel, zoals de lijst van alle spelers (`letterOf`), en een kolom per gegeven: Naam (geen voornaam), Wikipedia, Geboren, Land en Linie.
 Een getal leidt naar de letter, `/beheer/spelers/kwaliteit/personen/<letter>` (`overig` voor een naam zonder letter), met `?kolom=` voor één kolom.
 Daar staat een rij per persoon met een gat; een `?` leidt naar het deel van zijn formulier, met "Opslaan en volgende" binnen de letter en de kolom (`src/beheer/person-table.ts`).
 `/beheer/spelers/kwaliteit/namen` toont de personen die op elkaar lijken en wat de lijst van spelers van Wikipedia over onze namen zegt.
@@ -2081,7 +2084,7 @@ De link naar die pagina staat boven de tabel van de wedstrijden.
 De plaats komt uit de volgorde van de opstelling; er verandert niets in de gegevens.
 `/beheer/spelers/kwaliteit/plaatsen/vragen` is de quiz (#1194): een speler tegelijk zonder kant, met drie knoppen Links, Midden en Rechts en een knop Overslaan.
 Het antwoord is de kant van de persoon (`persons.side`), zoals het formulier van een persoon hem heeft, in het deel Linie en kant; geen import leest of vervangt hem.
-Boven de tabel van de personen staat een link naar `/beheer/spelers/kwaliteit/personen/snel` (`src/app/beheer/spelers/kwaliteit/personen/snel`, #1053).
+De rij "Linie en land" van de kaart leidt naar `/beheer/spelers/kwaliteit/personen/snel` (`src/app/beheer/spelers/kwaliteit/personen/snel`, #1053).
 Die pagina heeft twee lijsten, `?lijst=land` voor de tweede, elk in delen van 50 (`?deel=2`), de personen van de nieuwste seizoenen eerst.
 Een rij toont de naam, het eerste en het laatste seizoen en een link naar het artikel op Wikipedia.
 Voor de linie heeft ze vier knoppen, voor het land een keuzelijst met eerst de landen die onze personen al hebben, en een knop.
@@ -2091,7 +2094,9 @@ Een regel boven de lijst zegt wat er is opgeslagen en hoeveel er nog zijn, en "S
 Heeft de persoon de waarde intussen al, dan verandert er niets en staat dat als fout bij de rij.
 
 Een gat dat niemand kan vullen (een persoon zonder Wikipedia-pagina of zonder bekende geboortedatum) markeert de redactie in het formulier van de persoon met het vakje "Niet beschikbaar" onder het lege veld (#1308).
-Het gat is dan uit de tabel, en onder de tabel staat een warme kaart "Niet beschikbaar" met de persoon, het veld en de dag van de laatste controle, een knop "Nog steeds niet beschikbaar" en een knop "Markering weghalen" (`UnavailableCard.tsx` en `marks-actions.ts`).
+Het gat is dan uit de tabel en staat op `/beheer/spelers/kwaliteit/niet-beschikbaar` (`unavailablePath`, #2415; alleen de eigenaar en de redacteuren komen erin).
+Die pagina heeft een kaart "Gemarkeerd" met per rij de persoon, het veld en de dag van de laatste controle, de langst niet gecontroleerde bovenaan, en de knoppen "Nog steeds niet" en "Weghalen" (`UnavailableCard.tsx` en `marks-actions.ts`).
+De namen van de knoppen voor een schermlezer noemen het veld en de persoon.
 De tabel (`readPersonGaps`) negeert een markering op een veld met een waarde, de import haalt een markering weg als hij het feit vindt, en elke wijziging staat in `audit_log` als `gap.mark`, `gap.renew` of `gap.unmark`.
 De knoppen en velden van de lijst zijn 44 pixels hoog, ook al is het beheer compact: de kaarten zetten het token `--hf-size-control` terug.
 

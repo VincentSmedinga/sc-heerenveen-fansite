@@ -2,7 +2,7 @@
 // of Kwaliteit that leads to the page that merges two.
 import type { Database } from '@fansite/db/client'
 
-import { personsWhoDiffer } from '@fansite/db/persons'
+import { personsWhoDiffer, similarPersons } from '@fansite/db/persons'
 import { persons } from '@fansite/db/schema'
 import { nameKey } from '@fansite/shared/player-name'
 import { asc } from 'drizzle-orm'
@@ -10,6 +10,32 @@ import { asc } from 'drizzle-orm'
 import { groupBy, type PersonDetails, readPersonDetails } from './person-details'
 
 export type Namesake = { details: PersonDetails; id: number; name: string }
+
+/**
+ * How many groups of names there are to check (issue 2415): the groups of `similarPersons`
+ * and of `findSameNames` together, where groups with a person in common count once.
+ */
+export async function countNameGroups(
+  db: Pick<Database, 'select'>,
+  differ: readonly (readonly string[])[] = personsWhoDiffer,
+): Promise<number> {
+  const alike = await similarPersons(db, differ)
+  const same = await sameNameGroups(db, differ)
+  // A person is the title where it has one, as `similarPersons` names it, and else the number.
+  const groups = [...alike, ...same.map((group) => group.map(({ id, page }) => page ?? id))]
+  let joined: Set<number | string>[] = []
+
+  for (const group of groups) {
+    const touching = joined.filter((other) => group.some((person) => other.has(person)))
+
+    joined = [
+      ...joined.filter((other) => !touching.includes(other)),
+      new Set([...group, ...touching.flatMap((other) => [...other])]),
+    ]
+  }
+
+  return joined.length
+}
 
 /** The profiles with this name: capitals, accents and punctuation aside. */
 export async function findNamesakes(db: Pick<Database, 'select' | 'selectDistinct'>, name: string) {
@@ -30,10 +56,7 @@ export async function findSameNames(
   db: Pick<Database, 'select' | 'selectDistinct'>,
   differ: readonly (readonly string[])[] = personsWhoDiffer,
 ): Promise<Namesake[][]> {
-  const groups = [...groupBy(await readProfiles(db), (person) => nameKey(person.name)).values()]
-    .filter((group) => group.length > 1)
-    .filter((group) => !differ.some((titles) => group.every(({ page }) => page !== null && titles.includes(page))))
-    .toSorted((a, b) => a[0]!.name.localeCompare(b[0]!.name, 'nl'))
+  const groups = await sameNameGroups(db, differ)
   const read = await withDetails(db, groups.flat())
   const byId = new Map(read.map((one) => [one.id, one]))
 
@@ -52,6 +75,14 @@ async function readProfiles(db: Pick<Database, 'select'>) {
 
     return shown === undefined ? [] : [{ id, name: shown, page }]
   })
+}
+
+/** The groups of `findSameNames`, without the details of the profiles. */
+async function sameNameGroups(db: Pick<Database, 'select'>, differ: readonly (readonly string[])[]) {
+  return [...groupBy(await readProfiles(db), (person) => nameKey(person.name)).values()]
+    .filter((group) => group.length > 1)
+    .filter((group) => !differ.some((titles) => group.every(({ page }) => page !== null && titles.includes(page))))
+    .toSorted((a, b) => a[0]!.name.localeCompare(b[0]!.name, 'nl'))
 }
 
 async function withDetails(
