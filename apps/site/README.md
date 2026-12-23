@@ -1521,6 +1521,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   De tweede, lichtere regel (`tone="light"`) heeft de pagina's van de groep waarin je bent; op Overzicht en bij een groep met één pagina is hij er niet, en een auteur heeft één regel met zijn pagina's.
   `menuFor` in `src/beheer/screens.ts` maakt beide regels uit `screenGroups`.
   De link naar Mijn account heet "Mijn account (Eva)", met de voornaam van het account.
+  Uitzondering: bij een redacteur heeft de groep Account één pagina, en heet de link "Account".
   De knop Uitloggen is het laatste item van de eerste regel (de prop `end`): een knop in een formulier met de serveractie `logOut`, dus een POST die ook zonder JavaScript werkt.
   Past een regel niet, dan loopt hij door op een nieuwe regel.
   De kaart "Te doen" staat in een sectie met een naam naast de tegels (`Page.Section`) en er alleen als er iets wacht: afwijkingen van Wikipedia op een besluit, vastgehouden wijzigingen van Wikipedia op een besluit (`countHeldChanges`), wedstrijden van het lopende seizoen waar een uitslag, een verslag, een ruststand of de toeschouwers ontbreken (`readStartWork` in `src/beheer/up-next.ts`, met `lacksOf`) en verslagen die klaar waren en niet meer kloppen (`countReportsToCheck`, alleen verslagen die een redacteur opsloeg), elk een koppeling naar de groep Te doen van de lijst.
