@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest'
 
 import type { PersonSeason, SquadSources } from './season-squad'
 
-import { ageOnFirstSeptember, squadAgeOf, type SquadAgeSeason, squadAgeSentenceOf, squadAgeStoryOf } from './squad-age'
+import {
+  ageOnFirstSeptember,
+  ageScaleOf,
+  squadAgeOf,
+  type SquadAgeSeason,
+  squadAgeSentenceOf,
+  squadAgeStoryOf,
+} from './squad-age'
 
 /** The rows of `getPersonSeasonSources` for seasons per person, all from one source. */
 const rowsOf = (seasons: ReadonlyMap<number, readonly string[]>, source: PersonSeason['source'] = 'selectie') =>
@@ -193,5 +200,20 @@ describe('squadAgeSentenceOf', () => {
     expect(squadAgeSentenceOf([season('1990/91', 24)])).toBe(
       'De gemiddelde leeftijd op 1 september, per seizoen. 24,0 jaar in 1990/91.',
     )
+  })
+})
+
+describe('ageScaleOf', () => {
+  it('starts at the whole year under the lowest and ends at the one above the highest', () => {
+    expect(ageScaleOf([24.3, 21.7, 23])).toEqual({ max: 25, min: 21, ticks: [21, 22, 23, 24, 25] })
+  })
+
+  it('leaves room under and over an average on a whole year', () => {
+    expect(ageScaleOf([22])).toEqual({ max: 23, min: 21, ticks: [21, 22, 23] })
+  })
+
+  it('numbers every second year where every year would not fit, and ends on a number', () => {
+    expect(ageScaleOf([19.5, 27.5])).toEqual({ max: 29, min: 19, ticks: [19, 21, 23, 25, 27, 29] })
+    expect(ageScaleOf([20.5, 26.5])).toEqual({ max: 28, min: 20, ticks: [20, 22, 24, 26, 28] })
   })
 })

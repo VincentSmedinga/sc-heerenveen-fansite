@@ -1050,3 +1050,39 @@ describe('BarChart slices', () => {
     expect(container.querySelector('.hf-bar-chart')?.className).toContain('hf-bar-chart-sliced')
   })
 })
+
+describe('BarChart with a min above 0', () => {
+  const places = [null, null, null]
+  const atOf = (element: Element) => Number((element as HTMLElement).style.getPropertyValue('--hf-bar-chart-at'))
+  const draw = (min?: number) =>
+    render(
+      <BarChart bars={places} max={26} {...(min === undefined ? {} : { min })} ticks={[20, 23, 26]}>
+        <BarChart.Trend values={[23, 20, 26]} />
+      </BarChart>,
+    ).container
+
+  it('puts the numbers, the lines and the trend on a scale from the min', () => {
+    const container = draw(20)
+
+    expect([...container.querySelectorAll('.hf-bar-chart-scale-number')].map(atOf)).toEqual([0, 50, 100])
+    // The line at the min is the ground.
+    expect([...container.querySelectorAll('.hf-bar-chart-guide')].map(atOf)).toEqual([50, 100])
+    expect(atOf(container.querySelector('.hf-bar-chart-trend-dot')!)).toBe(100)
+    expect(container.querySelector('.hf-bar-chart-trend-line')?.getAttribute('d')).toMatch(/^M0\.5 50 C.* 2\.5 0$/)
+  })
+
+  it('shows the numbers at the side on any width, and only with a min', () => {
+    expect(draw(20).querySelector('.hf-bar-chart')?.className).toContain('hf-bar-chart-raised')
+    expect(draw().querySelector('.hf-bar-chart')?.className).not.toContain('hf-bar-chart-raised')
+  })
+
+  it('starts a chart with bars at 0, also when a min gets past the types', () => {
+    // @ts-expect-error a chart with bars has no `min`
+    const { container } = render(<BarChart bars={[{ tone: 'plain', value: 13 }]} max={26} min={10} />)
+
+    expect(
+      container.querySelector<HTMLElement>('.hf-bar-chart-bar')?.style.getPropertyValue('--hf-bar-chart-share'),
+    ).toBe('50')
+    expect(container.querySelector('.hf-bar-chart')?.className).not.toContain('hf-bar-chart-raised')
+  })
+})

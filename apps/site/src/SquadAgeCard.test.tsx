@@ -54,6 +54,13 @@ describe('SquadAgeCard', () => {
     expect(container.querySelector('.hf-bar-chart-trend-apart')?.getAttribute('d')).toMatch(/^M1\.5 [^M]*$/)
   })
 
+  it('starts the axis just under the lowest average, with that number at the ground', () => {
+    const numbers = [...card().querySelectorAll<HTMLElement>('.hf-bar-chart-scale-number')]
+
+    expect(numbers.map((number) => number.textContent)).toEqual(['21', '22', '23', '24', '25'])
+    expect(numbers[0]?.style.getPropertyValue('--hf-bar-chart-at')).toBe('0')
+  })
+
   it('has a tooltip with the season and the age, and none at a season without an age', () => {
     const container = card()
 

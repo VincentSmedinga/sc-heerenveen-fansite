@@ -12,7 +12,7 @@ import type { ChartTone } from '../chart/tones'
 import { formatNumber } from '../../number'
 import { monotonePath, type TrendCurve } from '../chart/trend'
 import { classNames } from '../classNames'
-import { axisLabels, axisLabelsFitFrom, axisLabelWidths, barLabelsFitFrom } from './axis'
+import { axisLabels, axisLabelsFitFrom, axisLabelWidths, barLabelsFitFrom, sideNumbersRoom } from './axis'
 import { type BarChartSlice, type BarChartSliceStep, barChartSliceSteps, drawnSlices, isRowOf } from './slices'
 import { TrendPointer } from './TrendPointer'
 
@@ -105,56 +105,27 @@ export type BarChartBar = {
  */
 export type BarChartPair = readonly [BarChartBar, BarChartBar]
 
-export type BarChartProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
-  /**
-   * The numbers under the ground: a chart of a place per match, say. `false` has none. Without
-   * it the places are numbered from 1. Each number has a short stroke above it, that marks the
-   * place it belongs to.
-   */
-  axis?: BarChartAxis | false
-  /**
-   * The bars, one per place from the start side: a bar, or a pair of two that stand side by
-   * side on the place, such as the goals for and against. `null` is a place that has no bar
-   * yet: only the ground shows there. The number of places is the number of bars and pairs.
-   */
-  bars: readonly (BarChartBar | BarChartPair | null)[]
-  /** Layers on the same chart, such as a `BarChart.Trend`. They sit right on the places. */
-  children?: ReactNode
-  /**
-   * Dashed vertical lines across the plot, where something changes, such as a new coach. Each
-   * is a number of places from the start side: 12 is the line between the twelfth and the
-   * thirteenth place. A number outside the chart is left out. The lines are part of the
-   * picture, so give what they mean as text next to the chart.
-   */
-  dividers?: readonly number[]
-  /** The value of a full bar. It is the scale of the chart, and of a trend on it. */
-  max: number
-  /**
-   * Stretches of the plot with a tint and a name, such as the periods of the head coaches: from
-   * the ground up to a name zone above the plot, with a hairline at each change. A line over
-   * the chart runs over them, and a stretch of it under the ground stays outside. The names
-   * stand in rows of the zone, and the page says which: the chart measures no text. Without
-   * slices the chart is as it was. Slices and names are part of the picture, so give what they
-   * mean as text next to the chart. See `barChartSliceSteps` for the widths and the rows.
-   */
-  slices?: readonly BarChartSlice[]
-  /**
-   * Lines across the chart at these values, and on a chart with room the numbers at the side. A
-   * line at 0 is the ground, which is always there. Give only as many as fit under each other:
-   * at the default height of 4rem that is three.
-   */
-  ticks?: readonly number[]
-  /**
-   * The text of a number at the side, from its value. The default writes it the Dutch way,
-   * such as `5.000`; a page passes a function of its own for another text, such as a place.
-   */
-  tickText?: (value: number) => string
-  /**
-   * What a bar of value 0 looks like: `stub` (the default) is a small bar on the ground, so it
-   * can be told from a place with no bar; `none` shows nothing.
-   */
-  zero?: 'none' | 'stub'
-}
+export type BarChartProps = BarChartCommonProps & BarChartScale
+
+/**
+ * The bars and where the scale starts. A bar must start at 0, or its height says something else
+ * than its value, so only a chart without bars, a line alone, can start higher.
+ */
+export type BarChartScale =
+  | {
+      bars: readonly (BarChartBar | BarChartPair | null)[]
+      min?: never
+    }
+  | {
+      bars: readonly null[]
+      /**
+       * The value at the ground of a chart without bars, such as 20 for ages from 21 to 25,
+       * so a line that moves a little is not flat. The default is 0. With a `min` above 0 the
+       * numbers at the side show on a chart of any width: give the value of `min` as the
+       * lowest of the `ticks`, so the ground is not taken for 0.
+       */
+      min?: number
+    }
 
 export type BarChartTrendProps = {
   /**
@@ -194,8 +165,55 @@ export type BarChartTrendProps = {
    * outside a chart, where it is the largest value if you don't.
    */
   max?: number
+  /** The value at the ground. The `BarChart` it sits in gives it. The default is 0. */
+  min?: number
   /** One value per place, on the scale of the chart. `null` is a gap, where the line stops. */
   values: readonly (null | number)[]
+}
+
+type BarChartCommonProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
+  /**
+   * The numbers under the ground: a chart of a place per match, say. `false` has none. Without
+   * it the places are numbered from 1. Each number has a short stroke above it, that marks the
+   * place it belongs to.
+   */
+  axis?: BarChartAxis | false
+  /** Layers on the same chart, such as a `BarChart.Trend`. They sit right on the places. */
+  children?: ReactNode
+  /**
+   * Dashed vertical lines across the plot, where something changes, such as a new coach. Each
+   * is a number of places from the start side: 12 is the line between the twelfth and the
+   * thirteenth place. A number outside the chart is left out. The lines are part of the
+   * picture, so give what they mean as text next to the chart.
+   */
+  dividers?: readonly number[]
+  /** The value of a full bar. It is the scale of the chart, and of a trend on it. */
+  max: number
+  /**
+   * Stretches of the plot with a tint and a name, such as the periods of the head coaches: from
+   * the ground up to a name zone above the plot, with a hairline at each change. A line over
+   * the chart runs over them, and a stretch of it under the ground stays outside. The names
+   * stand in rows of the zone, and the page says which: the chart measures no text. Without
+   * slices the chart is as it was. Slices and names are part of the picture, so give what they
+   * mean as text next to the chart. See `barChartSliceSteps` for the widths and the rows.
+   */
+  slices?: readonly BarChartSlice[]
+  /**
+   * Lines across the chart at these values, and on a chart with room the numbers at the side. A
+   * line at 0 is the ground, which is always there. Give only as many as fit under each other:
+   * at the default height of 4rem that is three.
+   */
+  ticks?: readonly number[]
+  /**
+   * The text of a number at the side, from its value. The default writes it the Dutch way,
+   * such as `5.000`; a page passes a function of its own for another text, such as a place.
+   */
+  tickText?: (value: number) => string
+  /**
+   * What a bar of value 0 looks like: `stub` (the default) is a small bar on the ground, so it
+   * can be told from a place with no bar; `none` shows nothing.
+   */
+  zero?: 'none' | 'stub'
 }
 
 const barChartSliceStepList = Object.keys(barChartSliceSteps) as BarChartSliceStep[]
@@ -226,25 +244,32 @@ const Trend = ({
   endDot = true,
   labels,
   max,
-  values,
+  min = 0,
+  values: given,
 }: BarChartTrendProps) => {
+  // All values are drawn from the ground up, so `min` is taken off every one of them.
+  const fromGround = (list: readonly (null | number)[]) => list.map((value) => (value === null ? null : value - min))
+  const values = fromGround(given)
   const scale =
-    max ??
-    Math.max(
-      1,
-      ...values.map((value) => value ?? 0),
-      ...(apart ?? []).map((value) => value ?? 0),
-      ...(compare ?? []).map((value) => value ?? 0),
-    )
+    max === undefined
+      ? Math.max(
+          1,
+          ...values.map((value) => value ?? 0),
+          ...fromGround(apart ?? []).map((value) => value ?? 0),
+          ...fromGround(compare ?? []).map((value) => value ?? 0),
+        )
+      : max - min
+  const apartValues = apart && fromGround(apart)
+  const compareValues = compare && fromGround(compare)
   const path = monotonePath(values, scale, curve)
-  const comparePath = compare ? monotonePath(compare, scale, curve) : ''
+  const comparePath = compareValues ? monotonePath(compareValues, scale, curve) : ''
   // The dotted stretch joins the places on both sides of it, so the line does not break.
   const apartPath = monotonePath(
     values.map((value, index) => {
-      const own = apart?.[index] ?? null
+      const own = apartValues?.[index] ?? null
 
       return own !== null ||
-        (value !== null && ((apart?.[index - 1] ?? null) !== null || (apart?.[index + 1] ?? null) !== null))
+        (value !== null && ((apartValues?.[index - 1] ?? null) !== null || (apartValues?.[index + 1] ?? null) !== null))
         ? (own ?? value)
         : null
     }),
@@ -253,13 +278,13 @@ const Trend = ({
     { underGround: true },
   )
   // How far that stretch goes under the ground, as a share of the height of the chart.
-  const under = Math.max(0, ...(apart ?? []).map((value) => -underPercentOf(value ?? 0, scale)))
+  const under = Math.max(0, ...(apartValues ?? []).map((value) => -underPercentOf(value ?? 0, scale)))
   const last = values.findLastIndex((value) => value !== null)
   const lastValue = values[last] ?? null
   // A value between two gaps has no line, so it gets a dot of its own.
   const lone = values.flatMap((value, index) =>
     value !== null &&
-    [values[index - 1], values[index + 1], apart?.[index - 1], apart?.[index + 1]].every(
+    [values[index - 1], values[index + 1], apartValues?.[index - 1], apartValues?.[index + 1]].every(
       (next) => (next ?? null) === null,
     ) &&
     index !== last
@@ -273,8 +298,8 @@ const Trend = ({
     }) as CSSProperties
   const points = labels
     ? values.map((value, index) => {
-        const other = apart?.[index] ?? null
-        const own = value ?? other ?? compare?.[index] ?? null
+        const other = apartValues?.[index] ?? null
+        const own = value ?? other ?? compareValues?.[index] ?? null
         const label = labels[index]
 
         return own === null || label === null || label === undefined || label === false
@@ -342,7 +367,7 @@ const textOf = (text: BarChartAxisText) =>
  * have no room side by side, the chart shows fewer: every second of the first and every tenth,
  * and so on, and every fifth only from the width at which they all have room.
  */
-function defaultNumbers(slots: number, from: number, labelOf: (slot: number) => BarChartAxisText) {
+function defaultNumbers(slots: number, from: number, labelOf: (slot: number) => BarChartAxisText, taken: number) {
   const all = axisLabels(slots, from).map(({ narrow, slot }) => ({
     at: slot + 0.5,
     narrow,
@@ -351,8 +376,8 @@ function defaultNumbers(slots: number, from: number, labelOf: (slot: number) => 
   }))
   const room = (label: (typeof all)[number]) => ({ at: label.at, start: label.start, text: longTextOf(label.text) })
   const narrow = all.filter((label) => label.narrow)
-  const narrowWidths = axisLabelWidths(narrow.map(room), slots)
-  const fifthFrom = axisLabelsFitFrom(all.map(room), slots, 24)
+  const narrowWidths = axisLabelWidths(narrow.map(room), slots, taken)
+  const fifthFrom = axisLabelsFitFrom(all.map(room), slots, 24, taken)
 
   return all.flatMap((label) => {
     const width = label.narrow ? narrowWidths[narrow.indexOf(label)] : fifthFrom
@@ -398,6 +423,7 @@ export const BarChart = ({
   className,
   dividers = [],
   max,
+  min = 0,
   slices = [],
   style,
   ticks = [],
@@ -405,7 +431,12 @@ export const BarChart = ({
   zero = 'stub',
   ...props
 }: BarChartProps) => {
-  const slots = bars.length
+  const places: readonly (BarChartBar | BarChartPair | null)[] = bars
+  const slots = places.length
+  // The types keep a `min` off a chart with bars; this keeps it off one without types.
+  const floor = places.every((place) => place === null) ? min : 0
+  // Where a value sits between the ground and the top, in percent.
+  const heightOf = (value: number) => percentOf(value - floor, max - floor)
   const labelOf = (axis ? axis.labelOf : undefined) ?? ((slot: number) => String(slot + 1))
   const from = (axis ? axis.from : undefined) ?? 0
   // The numbers under the ground: the ones the page picks, or every fifth place by default.
@@ -417,6 +448,7 @@ export const BarChart = ({
       text: longTextOf(label.text),
     })),
     slots,
+    floor > 0 ? sideNumbersRoom : 0,
   )
   const numbers = axis
     ? (axis.labels?.flatMap((label) => {
@@ -435,23 +467,25 @@ export const BarChart = ({
         return width === null || width === undefined
           ? []
           : [{ at: label.at, edge, start: false, text: label.text, width }]
-      }) ?? defaultNumbers(slots, from, labelOf))
+      }) ?? defaultNumbers(slots, from, labelOf, floor > 0 ? sideNumbersRoom : 0))
     : []
   const drawn = drawnSlices(slices, slots)
   // The tooltips of the bars, at the top of each bar that has one.
-  const barPoints = bars.some((slot) => slot !== null && !isPair(slot) && slot.tooltip !== undefined)
-    ? bars.map((slot, index) =>
+  const barPoints = places.some((slot) => slot !== null && !isPair(slot) && slot.tooltip !== undefined)
+    ? places.map((slot, index) =>
         slot === null || isPair(slot) || slot.tooltip === undefined
           ? null
-          : { across: acrossOf(index + 0.5, slots), at: percentOf(slot.value, max), label: slot.tooltip },
+          : { across: acrossOf(index + 0.5, slots), at: heightOf(slot.value), label: slot.tooltip },
       )
     : null
   // The texts above the bars show from the width of the chart at which they have room.
-  const barLabels = bars.flatMap((slot) => (isPair(slot) ? slot : [slot]).flatMap((bar) => bar?.label ?? []))
+  const barLabels = places.flatMap((slot) => (isPair(slot) ? slot : [slot]).flatMap((bar) => bar?.label ?? []))
   const barLabelsFrom =
-    barLabels.length === 0 ? 0 : barLabelsFitFrom(barLabels, slots, bars.some(isPair) ? 'pair' : 'single')
+    barLabels.length === 0 ? 0 : barLabelsFitFrom(barLabels, slots, places.some(isPair) ? 'pair' : 'single')
   const layers = Children.map(children, (child) =>
-    isValidElement<BarChartTrendProps>(child) && child.type === Trend ? cloneElement(child, { max }) : child,
+    isValidElement<BarChartTrendProps>(child) && child.type === Trend
+      ? cloneElement(child, { max, min: floor })
+      : child,
   )
 
   return (
@@ -465,6 +499,7 @@ export const BarChart = ({
           ? 'hf-bar-chart-labels-none'
           : barLabelsFrom > 0 && `hf-bar-chart-labels-from-${barLabelsFrom}`,
         drawn.length > 0 && 'hf-bar-chart-sliced',
+        floor > 0 && 'hf-bar-chart-raised',
         className,
       )}
       style={{ ...style, '--hf-bar-chart-slots': slots } as CSSProperties}
@@ -475,7 +510,7 @@ export const BarChart = ({
             <span
               className="hf-bar-chart-scale-number"
               key={tick}
-              style={{ '--hf-bar-chart-at': percentOf(tick, max) } as CSSProperties}
+              style={{ '--hf-bar-chart-at': heightOf(tick) } as CSSProperties}
             >
               {tickText(tick)}
             </span>
@@ -502,12 +537,12 @@ export const BarChart = ({
             </div>
           )}
           {ticks
-            .filter((tick) => tick > 0)
+            .filter((tick) => tick > floor)
             .map((tick) => (
               <span
                 className="hf-bar-chart-guide"
                 key={tick}
-                style={{ '--hf-bar-chart-at': percentOf(tick, max) } as CSSProperties}
+                style={{ '--hf-bar-chart-at': heightOf(tick) } as CSSProperties}
               />
             ))}
           {dividers
@@ -520,7 +555,7 @@ export const BarChart = ({
               />
             ))}
           <div className="hf-bar-chart-bars">
-            {bars.map((slot, index) => (
+            {places.map((slot, index) => (
               // The places never change order, so the number of the place is its key.
               <div className={classNames('hf-bar-chart-slot', isPair(slot) && 'hf-bar-chart-slot-pair')} key={index}>
                 {isPair(slot) ? (

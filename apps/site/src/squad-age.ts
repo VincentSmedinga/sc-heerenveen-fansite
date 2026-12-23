@@ -56,6 +56,9 @@ const dayNumber = (date: string) => {
   return Date.UTC(year, month - 1, day) / 86_400_000
 }
 
+/** The scale of the line: the ages at the ground and the top, and the ones with a number. */
+export type AgeScale = { max: number; min: number; ticks: number[] }
+
 /**
  * The age on 1 September of the first year of `season`, such as `1990/91`, of a player born on
  * `birthDate` (`YYYY-MM-DD`): the days since the birth divided by 365,2425.
@@ -106,6 +109,24 @@ export function squadAgeOf(
   const missing = [...persons].filter((person) => !births.has(person)).length
 
   return { missing, players: persons.size, seasons }
+}
+
+/** The most steps between the numbers at the side of the chart. */
+const mostSteps = 6
+
+/**
+ * The scale of the chart for these averages, at least one: it starts at the whole year under
+ * the lowest and ends at the whole year above the highest, not at 0, so the line shows how
+ * the age moves. Each year has a number, or every second or third where they would not fit,
+ * and the first and the last always do.
+ */
+export function ageScaleOf(averages: readonly number[]): AgeScale {
+  const min = Math.ceil(Math.min(...averages)) - 1
+  const top = Math.floor(Math.max(...averages)) + 1
+  const step = Math.ceil((top - min) / mostSteps)
+  const steps = Math.ceil((top - min) / step)
+
+  return { max: min + steps * step, min, ticks: Array.from({ length: steps + 1 }, (_, index) => min + index * step) }
 }
 
 /** An age as the card writes it, on one decimal: `24,3`. */

@@ -10461,6 +10461,7 @@
 - **Later:** zie _Leeftijd van de selectie toont een leeftijd pas vanaf drie bekende geboortedata_ (5 december 2026).
   Afronden op één decimaal is niet genoeg: een seizoen met minder dan drie bekende geboortedata heeft geen punt en geen leeftijd.
   De rest blijft gelden.
+- **Later:** zie _De as van de leeftijd begint vlak onder het laagste gemiddelde_ (23 december 2026).
 
 ## Geen kaart met verjaardagen
 
@@ -13692,3 +13693,18 @@
   Alleen klare verslagen gebruiken zou het debuut bij veel minder spelers zeker maken, terwijl de regel zegt dat opstellingen ontbreken.
   Een kaart met alleen de zin "dit weten we niet" helpt niemand, en een wedstrijd twee keer lezen ook niet.
 - **Alternatieven:** de eerste keren in "Meer cijfers" houden; alleen klare verslagen, zoals Loopbaan; de kaart met alleen de regel tonen; de herhaling in Loopbaan laten staan.
+
+## De as van de leeftijd begint vlak onder het laagste gemiddelde
+
+- **Datum:** 23 december 2026
+- **Besluit:** de as van de grafiek Leeftijd van de selectie begint bij het hele jaar onder het laagste gemiddelde en eindigt bij het hele jaar boven het hoogste (`ageScaleOf`).
+  - Elk jaar heeft een getal.
+    Zijn het er meer dan zes stappen, dan elk tweede of derde jaar.
+    De as eindigt altijd op een getal.
+  - De getallen staan op elke breedte opzij, ook het getal bij de grond.
+    Er staat geen zin dat de as niet bij 0 begint: de getallen zeggen het.
+  - De grafiek is 8 rem hoog in plaats van 4 rem, op een telefoon en breed.
+- **Waarom:** de gemiddelden liggen een paar jaar uit elkaar.
+  Op een as vanaf 0 is de lijn bijna vlak en zegt ze niets.
+  De as wordt uit de gegevens berekend, zodat een nieuw seizoen er niet buiten kan vallen.
+- **Alternatieven:** een vaste as van 20 tot 26 (een seizoen kan erbuiten vallen); een zin onder de grafiek over de as (de getallen zeggen het al).
