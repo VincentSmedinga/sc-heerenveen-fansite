@@ -1806,6 +1806,14 @@ Daaronder staan het zoeken op naam (`?zoek=`, een formulier met GET, hoogstens 1
 Bij een keuze staat ook "Laat de import weer kiezen".
 Alles werkt zonder JavaScript.
 
+Verschilt de naam van de bron van die van een profiel, dan staat er onder de keuzerondjes een vakje "Bewaar ‘<naam>’ als schrijfwijze van <profiel>. Dat geldt bij elke club." (#2399).
+Het staat uit.
+Het staat er niet bij een naam die volgens de regels van een schrijfwijze niet kan (`refuseSpelling`), en niet als het profiel de schrijfwijze al heeft (`readSpellingOffers` in `src/beheer/spelling-candidates.ts`).
+Past de naam ook bij een ander profiel, dan zegt de regel onder het vakje dat de import dan niet vanzelf koppelt.
+Met JavaScript staat alleen het vakje van het gekozen profiel er.
+Zonder JavaScript staan ze er voor elk profiel, elk met de naam van het profiel, en telt alleen dat van de keuze.
+Opslaan bewaart de keuze en de schrijfwijze in één transactie, met `person.edit` in het logboek.
+
 Onder de keuze staat "Nieuw profiel maken" (#2397): voornaam, tussenvoegsel en achternaam, ingevuld met de naam uit de opstelling, en een geboortedatum of -jaar.
 Alleen de achternaam is verplicht.
 Na het opslaan is de speler gekoppeld, zoals bij een gewone keuze (`chooseNewProfile` in `src/beheer/opponent-choices.ts`).
@@ -2077,6 +2085,12 @@ Een seizoen doet mee als minstens de helft van de overige spelers een rugnummer 
 Ze toont per seizoen, het nieuwste bovenaan, het aantal en de spelers zonder nummer; een seizoen waarin niets ontbreekt, staat er niet in.
 De naam leidt naar het deel Rugnummers van het profiel, met de weg terug naar de lijst, of zonder profiel naar de speler in dat seizoen.
 De lijst verandert niets.
+
+`/beheer/spelers/kwaliteit/schrijfwijzen` (`spellingQualityPath` in `person-table.ts`, #2399) is de lijst "Schrijfwijzen om na te kijken", met een link in de kaart "Andere lijsten"; alleen de eigenaar en de redacteuren komen erin.
+Ze heeft elke combinatie van een naam van een bron en een profiel, uit alle opstellingen en doelpunten, waarvan de naam nog geen naam of schrijfwijze van het profiel is en er wel een kan zijn.
+Per regel staan de naam, het profiel met wat naamgenoten onderscheidt, de clubs en de knop "Bewaar ‘<naam>’ als schrijfwijze van <profiel>".
+Na het bewaren zegt een melding wat er gebeurd is, en de regel is weg.
+Een regel die je niet bewaart, blijft staan en doet niets.
 
 `/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link bovenaan de lijst van clubs en een regel in de kaart Te doen.
 `kwaliteit` is een vaste naam naast het deel van een club, en een club heet nooit zo.

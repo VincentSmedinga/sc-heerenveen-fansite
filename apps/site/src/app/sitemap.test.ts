@@ -91,6 +91,7 @@ const notInSitemap: string[] = [
   '/beheer/spelers/kwaliteit/niet-beschikbaar',
   '/beheer/spelers/kwaliteit/leeftijd',
   '/beheer/spelers/kwaliteit/rugnummers',
+  '/beheer/spelers/kwaliteit/schrijfwijzen',
   '/beheer/spelers/kwaliteit/plaatsen',
   '/beheer/spelers/kwaliteit/plaatsen/vragen',
   '/beheer/berichten',

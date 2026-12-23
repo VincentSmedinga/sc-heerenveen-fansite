@@ -15,6 +15,7 @@ import { countPersonGapsByLetter, letterTablePath, personGapColumns, readPersonG
 import { plural } from '#src/beheer/plural'
 import { requireRole } from '#src/beheer/require-role'
 import { listMissingShirtNumbers } from '#src/beheer/shirt-numbers'
+import { readSpellingCandidates } from '#src/beheer/spelling-candidates'
 import { getDatabase } from '#src/database'
 
 import { OtherListsCard } from './OtherListsCard'
@@ -41,6 +42,7 @@ export default async function PersonQualityPage() {
   const shirtSeasons = await listMissingShirtNumbers(db)
   const impossibleAges = await listImpossibleAges(db)
   const nameGroups = await countNameGroups(db)
+  const spellings = await readSpellingCandidates(db)
   const marks = await listPersonMarks(db)
   const counts = countPersonGapsByLetter(all)
   const withGaps = all.filter((person) => Object.keys(person.gaps).length > 0)
@@ -68,6 +70,7 @@ export default async function PersonQualityPage() {
           names={nameGroups}
           shirtNumbers={shirtSeasons.reduce((sum, season) => sum + season.missing.length, 0)}
           shirtSeasons={shirtSeasons.length}
+          spellings={spellings.length}
           without={without}
         />
       </Page.Cell>

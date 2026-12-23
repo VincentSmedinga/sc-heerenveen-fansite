@@ -13356,3 +13356,27 @@
   Weghalen zet alleen het gat terug, dus het is niet gevaarlijk.
   Eén naam in beide lijsten is één ding om na te kijken.
 - **Alternatieven:** vijf tegels boven de tabel; één smalle kolom met de lijsten onderaan; de kaart "Niet beschikbaar" op deze pagina houden; geen aantallen, of alleen de goedkope; een rode knop "Weghalen"; de twee namenaantallen optellen.
+
+## Een schrijfwijze bewaren bij het koppelen is een eigen vakje, dat uit staat
+
+- **Datum:** 22 december 2026
+- **Besluit:** bij het koppelen biedt een vakje aan de naam van de bron als schrijfwijze van het profiel te bewaren (#2399).
+  Het staat uit.
+- **Waarom:** een schrijfwijze geldt bij elke club, dus bewaren is een eigen keuze.
+- **Alternatieven:** aan.
+
+## De lijst met schrijfwijzen om na te kijken vraagt per naam een klik
+
+- **Datum:** 22 december 2026
+- **Besluit:** "Schrijfwijzen om na te kijken" heeft per naam en profiel een eigen knop, en een naam die je niet bewaart, blijft staan (#2399).
+- **Waarom:** een deel van de koppelingen kan fout zijn.
+- **Alternatieven:** alles in één keer overnemen.
+
+## Zonder JavaScript staat het vakje voor een schrijfwijze bij elk profiel
+
+- **Datum:** 23 december 2026
+- **Besluit:** het koppelscherm heeft voor elk profiel waarvoor de naam bewaard kan worden een vakje dat het profiel noemt (#2399).
+  Met JavaScript staat alleen dat van het gekozen profiel er.
+  De server leest alleen het vakje van het gekozen profiel.
+- **Waarom:** zonder JavaScript weet de pagina niet welk keuzerondje de redacteur kiest.
+- **Alternatieven:** een tweede stap na het opslaan; één vakje zonder de naam van het profiel.
