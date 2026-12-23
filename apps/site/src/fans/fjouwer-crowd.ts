@@ -99,7 +99,8 @@ export async function loadFjouwerCrowd(db: Database, matchId: number): Promise<F
 
     const notCounting = have.inherited ? playersNotCounting(have.four, usesBefore(ids, saved, matchId)) : []
 
-    for (const player of have.four) {
+    // A player who is in a four twice, after a merge, is chosen once.
+    for (const player of new Set(have.four)) {
       if (!notCounting.includes(player)) {
         tally.set(player, (tally.get(player) ?? 0) + 1)
       }

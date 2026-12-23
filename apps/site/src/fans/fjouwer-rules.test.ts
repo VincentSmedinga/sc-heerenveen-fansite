@@ -99,6 +99,13 @@ describe('usesBefore', () => {
     expect(playersNotCounting([1, 3, 6, 9], uses)).toEqual([1, 3, 6, 9])
   })
 
+  it('counts a player who is in a four twice after a merge once a match (#2430)', () => {
+    const uses = usesBefore(ids, new Map([[1, [1, 3, 1, 9]]]), 3)
+
+    expect(uses.get(1)).toBe(2)
+    expect(playersNotCounting([1, 3, 1, 9], new Map([[1, 10]]))).toEqual([1])
+  })
+
   it('lists the inherited players who have their ten', () => {
     const rows = new Map<number, readonly number[]>([
       [1, [1, 3, 6, 9]],

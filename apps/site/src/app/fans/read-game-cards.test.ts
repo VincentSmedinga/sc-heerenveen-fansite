@@ -242,6 +242,14 @@ describe('the card of Fjouwer', () => {
     expect(card?.action.label).toBe('Kies je vier')
   })
 
+  it('names a player who is in the four twice after a merge once (#2430)', async () => {
+    mocks.fjouwerState.mockResolvedValue({ four: [1, 5, 2, 5], inherited: false, notCounting: [], saved: true })
+
+    const card = await readFjouwerCard(supporter, now)
+
+    expect(card?.lines).toEqual(['Jouw vier: Jansen, Vertrokken, Veerman.', 'Vertrokken telt niet mee.'])
+  })
+
   it('names all four and asks for a new choice when a player left the squad', async () => {
     mocks.fjouwerState.mockResolvedValue({ four: [1, 2, 3, 5], inherited: false, notCounting: [], saved: true })
 

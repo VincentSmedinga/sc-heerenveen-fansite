@@ -74,7 +74,9 @@ export function FjouwerForm({
   /** The ids in the four who have their ten and do not count. */
   struck: readonly number[]
 }) {
-  const ticked = startFour.filter((id) => !struck.includes(id)).map(String)
+  // A player can be in a four twice after a merge of two rows; he has one place and one tick.
+  const four = [...new Set(startFour)]
+  const ticked = four.filter((id) => !struck.includes(id)).map(String)
   const [state, action] = useActionState<FjouwerFormState, FormData>(saveFjouwerAction, emptyFjouwerState(ticked))
   // What is ticked now, when it differs from what the last answer of the server says.
   const [edited, setEdited] = useState<undefined | { answer: FjouwerFormState; values: string[] }>()
@@ -88,7 +90,7 @@ export function FjouwerForm({
   // Always the four the server knows, never what is ticked: after a save the action refreshes
   // the page, and after a refusal nothing has changed.
   const places = Array.from({ length: picksPerMatch }, (_, index): null | PitchSketchPlayer => {
-    const id = startFour[index]
+    const id = four[index]
     const player = id === undefined ? undefined : byId.get(String(id))
 
     return player === undefined

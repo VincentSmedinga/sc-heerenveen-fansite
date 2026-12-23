@@ -1,14 +1,21 @@
-import { and, asc, count, eq, getTableColumns, inArray, notInArray, or } from 'drizzle-orm'
+import { nameKey } from '@fansite/shared/player-name'
+import { and, asc, count, eq, getTableColumns, inArray, notInArray, or, sql } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
 import type { PersonName } from './persons.ts'
 
 import { type AuditEntry, recordAction } from './audit-log.ts'
-import { moveSpellings } from './person-spellings.ts'
+import { moveSpellings, refuseSpelling } from './person-spellings.ts'
 import { isOfEditors } from './player-field-differences.ts'
 import {
+  clubSquadPlayers,
+  fantasyPicks,
+  fantasyPlayerLines,
   matchAppearances,
   matchGoals,
+  matchPenaltyMisses,
+  matchPlayerRatings,
+  oldSeasonRatings,
   opponentPersonChoices,
   opponentScorerChoices,
   type Person,
@@ -17,6 +24,7 @@ import {
   personPositions,
   persons,
   personSlugs,
+  personSpellings,
   personSportCountries,
   type Player,
   players,
@@ -217,8 +225,9 @@ export async function mergeEditorsPersonInto(db: MergeDatabase, fromId: number, 
 
 /**
  * Moves everything of `other` to `kept` and removes `other`: whatever points to the other
- * person points to the one that stays (the rows of the opponent, the choices of the editors
- * and the stories of fans too, see `moveStories`), his title
+ * person points to the one that stays (the rows of the opponent, the missed penalties, the
+ * squads of other clubs, the choices of the editors and the stories of fans too, see
+ * `moveStories`), his title
  * is remembered in `person_pages`, his slugs go to the person that stays in `person_slugs`, the
  * person that stays gets `mergedPersonValues`, and two rows of one season become one. Returns
  * the warnings. Use the transaction of the step.
@@ -232,6 +241,8 @@ export async function mergePersonInto(tx: MergeDatabase, other: Person, kept: Pe
   // The rows of the opponent and the choices of the editors for them (#2356): both would go
   // with the person that goes.
   await tx.update(matchAppearances).set({ personId: kept.id }).where(eq(matchAppearances.personId, other.id))
+  await tx.update(matchPenaltyMisses).set({ personId: kept.id }).where(eq(matchPenaltyMisses.personId, other.id))
+  await tx.update(clubSquadPlayers).set({ personId: kept.id }).where(eq(clubSquadPlayers.personId, other.id))
   await tx.update(opponentPersonChoices).set({ personId: kept.id }).where(eq(opponentPersonChoices.personId, other.id))
   // The choices for a scorer of an opponent in one match (#2392) would go with him too.
   await tx.update(opponentScorerChoices).set({ personId: kept.id }).where(eq(opponentScorerChoices.personId, other.id))
@@ -371,10 +382,12 @@ export async function mergePersons(
 /**
  * Points whatever points to the player `fromId` to the player `intoId`, a row of the same
  * season, and removes the first: the goals, the appearances, the numbers of the season and the
- * differences in those numbers. A match or a competition the player that stays has already
- * keeps its own row: the other appearance stays in the report without a player, and the other
- * numbers go with the row. Returns the competitions whose numbers went and were not the same,
- * so the run can say so. Use the transaction of the step.
+ * differences in those numbers, and the grades, the choices and the line of the games of fans.
+ * A match or a competition the player that stays has already keeps its own row: the other
+ * appearance stays in the report without a player, and the other numbers go with the row. The
+ * name of the row that goes becomes a spelling of the person (`rememberName`). Returns the
+ * competitions whose numbers went and were not the same, so the run can say so. Use the
+ * transaction of the step.
  */
 export async function mergePlayerInto(db: MergeDatabase, fromId: number, intoId: number): Promise<string[]> {
   await db.update(matchGoals).set({ playerId: intoId }).where(eq(matchGoals.playerId, fromId))
@@ -420,6 +433,9 @@ export async function mergePlayerInto(db: MergeDatabase, fromId: number, intoId:
       ),
     )
   await db.update(playerStatDifferences).set({ playerId: intoId }).where(eq(playerStatDifferences.playerId, fromId))
+  await moveRatings(db, fromId, intoId)
+  await moveFjouwer(db, fromId, intoId)
+  await rememberName(db, fromId, intoId)
   await db.delete(players).where(eq(players.id, fromId))
 
   return dropped.map((row) => row.competition)
@@ -530,6 +546,56 @@ function doubleRows<Row extends Player>(rows: readonly Row[], title: null | stri
 }
 
 /**
+ * Points the choices of the game Fjouwer at the row that stays, in each of their four places,
+ * so no supporter loses a choice: a choice that had both rows holds the player twice, and the
+ * site counts him once. The line kept for the game is that of the row that stays; without one
+ * it takes that of the row that goes. They would go with that row.
+ */
+async function moveFjouwer(db: MergeDatabase, fromId: number, intoId: number) {
+  for (const column of ['player1Id', 'player2Id', 'player3Id', 'player4Id'] as const) {
+    await db
+      .update(fantasyPicks)
+      .set({ [column]: intoId })
+      .where(eq(fantasyPicks[column], fromId))
+  }
+
+  const [kept] = await db.select().from(fantasyPlayerLines).where(eq(fantasyPlayerLines.playerId, intoId))
+
+  if (kept === undefined) {
+    await db.update(fantasyPlayerLines).set({ playerId: intoId }).where(eq(fantasyPlayerLines.playerId, fromId))
+  }
+}
+
+/**
+ * Moves the grades of the matches and the season ratings to the row that stays. A match has one
+ * grade per source for a player: when both rows have one, the grade with the most ratings
+ * stays, and at the same number that of the row that stays. Both season ratings of a season are
+ * kept, and the site shows one (`oneSeasonRatingPerPlayer`).
+ */
+async function moveRatings(db: MergeDatabase, fromId: number, intoId: number) {
+  const grades = await db
+    .select()
+    .from(matchPlayerRatings)
+    .where(inArray(matchPlayerRatings.playerId, [fromId, intoId]))
+  const key = (grade: (typeof grades)[number]) => `${grade.matchId}|${grade.source}`
+  const held = new Map(grades.filter((grade) => grade.playerId === intoId).map((grade) => [key(grade), grade]))
+  const fewer = grades
+    .filter((grade) => grade.playerId === fromId)
+    .flatMap((grade) => {
+      const other = held.get(key(grade))
+
+      return other === undefined ? [] : [grade.ratingCount > other.ratingCount ? other.id : grade.id]
+    })
+
+  if (fewer.length > 0) {
+    await db.delete(matchPlayerRatings).where(inArray(matchPlayerRatings.id, fewer))
+  }
+
+  await db.update(matchPlayerRatings).set({ playerId: intoId }).where(eq(matchPlayerRatings.playerId, fromId))
+  await db.update(oldSeasonRatings).set({ playerId: intoId }).where(eq(oldSeasonRatings.playerId, fromId))
+}
+
+/**
  * Moves the stories of fans (#2233) at the person that goes to the one that stays, before he is
  * removed, which would take them with him. A fan has one story for a person: when there is one
  * at both, the one sent or changed last stays, and at the same moment that of the person that
@@ -566,6 +632,42 @@ function rank(row: Player, title: null | string): number {
     (title !== null && row.wikipediaPage === title ? 0 : playerSources.length) +
     playerSources.indexOf(row.source)
   )
+}
+
+/**
+ * Keeps the name of a row that goes as a spelling of the person, when it is another full name
+ * (`refuseSpelling`), so the import of the old fansite finds the row that stays by it and makes
+ * no second row and no second person. A spelling the editors took away stays away. Nothing for
+ * rows without a person.
+ */
+async function rememberName(db: MergeDatabase, fromId: number, intoId: number) {
+  const rows = await db
+    .select()
+    .from(players)
+    .where(inArray(players.id, [fromId, intoId]))
+  const gone = rows.find((row) => row.id === fromId)
+  const stays = rows.find((row) => row.id === intoId)
+  const personId = stays?.personId ?? gone?.personId ?? null
+
+  if (gone === undefined || stays === undefined || personId === null) {
+    return
+  }
+
+  const name = gone.sourceName.trim().replace(/\s+/gu, ' ')
+  const [person] = await db.select({ name: persons.name }).from(persons).where(eq(persons.id, personId))
+
+  if (
+    person === undefined ||
+    nameKey(name) === nameKey(stays.sourceName) ||
+    refuseSpelling(name, person.name) !== null
+  ) {
+    return
+  }
+
+  await db
+    .insert(personSpellings)
+    .values({ name, nameKey: nameKey(name), personId, removedAt: null })
+    .onDuplicateKeyUpdate({ set: { removedAt: sql`${personSpellings.removedAt}` } })
 }
 
 /**

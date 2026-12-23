@@ -10,19 +10,28 @@ import {
   mergeChosenPersons,
   mergeEditorsPersonInto,
   mergePersons,
+  mergePlayerInto,
   planPersonMerge,
 } from './person-merge.ts'
 import { createPersonBook, type PersonName } from './persons.ts'
 import {
   auditLog,
+  clubs,
+  clubSquadPlayers,
+  fantasyPicks,
+  fantasyPlayerLines,
   matchAppearances,
   matches,
   matchGoals,
+  matchPenaltyMisses,
+  matchPlayerRatings,
   matchReports,
+  oldSeasonRatings,
   personNationalities,
   personPages,
   personPositions,
   persons,
+  personSpellings,
   personSportCountries,
   players,
   playerSeasonStats,
@@ -44,7 +53,7 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  for (const table of ['supporters', 'matches', 'players', 'persons', 'wikidata_items']) {
+  for (const table of ['supporters', 'matches', 'old_season_ratings', 'players', 'persons', 'wikidata_items']) {
     await database.pool.query(`DELETE FROM ${table}`)
   }
 })
@@ -950,6 +959,149 @@ describe('mergeChosenPersons', () => {
     expect(await planPersonMerge(database.db, old, 0)).toBe('missing')
     expect(await personRows()).toHaveLength(2)
     expect(await database.db.select().from(auditLog)).toEqual([])
+  })
+})
+
+// Everything below is made up: two persons who are one, each with a row in 2004/05.
+describe('what hangs at a player and a person who go (#2430)', () => {
+  async function doubled() {
+    const kept = await addPerson({ name: 'Jan Testman', wikipediaPage: 'Jan Testman' })
+    const gone = await addPerson({ name: 'Johan Testman', wikipediaPage: 'Johan Testman' })
+    const stays = await addPlayer({ personId: kept, season: '2004/05', sourceName: 'Jan Testman' })
+    const goes = await addPlayer({ personId: gone, season: '2004/05', sourceName: 'Johannes Testman' })
+
+    return { goes, gone, kept, stays }
+  }
+  const merge = (keptId: number, otherId: number) =>
+    mergeChosenPersons(database.db, { describe: () => '', keptId, otherId, userId: null })
+
+  it('keeps the grades, and of two for one match and source that with the most ratings', async () => {
+    const { goes, gone, kept, stays } = await doubled()
+    const [first, second, third, fourth] = [
+      await addMatch('2004-10-01'),
+      await addMatch('2004-10-08'),
+      await addMatch('2004-10-15'),
+      await addMatch('2004-10-22'),
+    ]
+    const grade = (playerId: number, matchId: number, average: string, ratingCount: number) => ({
+      average,
+      matchId,
+      playerId,
+      ratingCount,
+      source: 'oude-fansite' as const,
+      spread: '0.50',
+    })
+
+    await database.db
+      .insert(matchPlayerRatings)
+      .values([
+        grade(goes, first, '6.00', 5),
+        grade(stays, second, '6.10', 5),
+        grade(goes, second, '7.10', 9),
+        grade(stays, third, '6.20', 9),
+        grade(goes, third, '7.20', 5),
+        grade(stays, fourth, '6.30', 7),
+        grade(goes, fourth, '7.30', 7),
+      ])
+
+    await merge(kept, gone)
+
+    const rows = await database.db.select().from(matchPlayerRatings).orderBy(asc(matchPlayerRatings.matchId))
+
+    expect(rows.map((row) => [row.matchId, row.playerId, row.average])).toEqual([
+      [first, stays, '6.00'],
+      [second, stays, '7.10'],
+      [third, stays, '6.20'],
+      [fourth, stays, '6.30'],
+    ])
+  })
+
+  it('keeps the four places of a choice in Fjouwer, the line and the season ratings', async () => {
+    const { goes, gone, kept, stays } = await doubled()
+    const [other, another] = [
+      await addPlayer({ season: '2004/05', sourceName: 'Testspeler Een' }),
+      await addPlayer({ season: '2004/05', sourceName: 'Testspeler Twee' }),
+    ]
+    const matchId = await addMatch('2004-10-24')
+
+    await database.db.insert(fantasyPicks).values([
+      { matchId, player1Id: other, player2Id: goes, player3Id: another, player4Id: stays },
+      { matchId, player1Id: goes, player2Id: other, player3Id: another, player4Id: other },
+    ])
+    await database.db.insert(fantasyPlayerLines).values({ line: 'aanvaller', playerId: goes })
+    await database.db.insert(oldSeasonRatings).values([
+      { average: '6.00', name: 'Jan Testman', playerId: stays, season: '2004/05' },
+      { average: '7.00', name: 'Johannes Testman', playerId: goes, season: '2004/05' },
+    ])
+
+    await merge(kept, gone)
+
+    const picks = await database.db.select().from(fantasyPicks).orderBy(asc(fantasyPicks.id))
+
+    expect(picks.map((row) => [row.player1Id, row.player2Id, row.player3Id, row.player4Id])).toEqual([
+      [other, stays, another, stays],
+      [stays, other, another, other],
+    ])
+    expect(await database.db.select().from(fantasyPlayerLines)).toMatchObject([{ line: 'aanvaller', playerId: stays }])
+    expect((await database.db.select().from(oldSeasonRatings)).map((row) => row.playerId)).toEqual([stays, stays])
+  })
+
+  it('leaves the line of the row that stays', async () => {
+    const { goes, gone, kept, stays } = await doubled()
+
+    await database.db.insert(fantasyPlayerLines).values([
+      { line: 'verdediger', playerId: stays },
+      { line: 'aanvaller', playerId: goes },
+    ])
+
+    await merge(kept, gone)
+
+    expect(await database.db.select().from(fantasyPlayerLines)).toMatchObject([{ line: 'verdediger', playerId: stays }])
+  })
+
+  it('takes the missed penalties and the squads of other clubs along', async () => {
+    const { gone, kept } = await doubled()
+    const matchId = await addMatch('2004-10-24')
+    const [club] = await database.db.select().from(clubs).limit(1)
+
+    await database.db
+      .insert(matchPenaltyMisses)
+      .values({ createdAt: new Date(), matchId, name: 'Johan Testman', ours: false, personId: gone })
+    await database.db
+      .insert(clubSquadPlayers)
+      .values({ clubId: club!.id, personId: gone, readAt: new Date(), sourceName: 'Johan Testman' })
+
+    await merge(kept, gone)
+
+    expect(await database.db.select().from(matchPenaltyMisses)).toMatchObject([{ personId: kept }])
+    expect(await database.db.select().from(clubSquadPlayers)).toMatchObject([{ personId: kept }])
+  })
+
+  it('keeps the name of a row that goes as a spelling, and not one the editors took away', async () => {
+    const { gone, kept } = await doubled()
+    const names = async () =>
+      (await database.db.select().from(personSpellings).orderBy(asc(personSpellings.name))).map((row) => [
+        row.name,
+        row.removedAt === null,
+      ])
+
+    await merge(kept, gone)
+
+    expect(await names()).toEqual([
+      ['Johan Testman', true],
+      ['Johannes Testman', true],
+    ])
+
+    await database.db.update(personSpellings).set({ removedAt: new Date('2026-11-01T00:00:00Z') })
+    const again = await addPlayer({ personId: kept, season: '2005/06', sourceName: 'Johannes Testman' })
+    const first = await addPlayer({ personId: kept, season: '2005/06', sourceName: 'Jan Testman' })
+
+    await mergePlayerInto(database.db, again, first)
+
+    expect(await names()).toEqual([
+      ['Johan Testman', false],
+      ['Johannes Testman', false],
+    ])
   })
 })
 
