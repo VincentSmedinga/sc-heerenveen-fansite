@@ -4766,6 +4766,7 @@
   Een lijn boven elke rij is één regel zonder uitzonderingen en laat zien waar de lijst begint.
 - **Alternatieven:** nooit een lijn boven de eerste rij; alleen een lijn als de lijst op andere inhoud volgt.
 - **Later:** zie _De lijnen onder een doelpuntenmaker volgen het getinte blok, zonder lijn boven de eerste wedstrijd_ (13 december 2026, #2087): in het getinte blok onder een doelpuntenmaker heeft de eerste rij geen lijn.
+- **Later:** zie _Records staan met een groot getal in een `RecordList`_ (23 december 2026): een `RecordList` heeft alleen lijnen tussen twee records, niet boven het eerste.
 
 ## De lijsten met lijnen hebben twee maten
 
@@ -4786,6 +4787,7 @@
 - **Alternatieven:** de waarde zwaar houden; de kleine maat van de wedstrijdkop gebruiken; de nagebouwde lijst houden; "Nog geen" grijs maken met een nieuwe variant van `Text` (breder dan nodig).
 - **Later:** zie _De naam in een beschrijvingslijst heeft gewicht 500_, _De naam in een lijst zegt alleen waar het antwoord over gaat_ en _Korte paren staan ook op een telefoon naast elkaar_: de kaart Strafschoppen zet haar twee paren naast elkaar.
   De waarde blijft in de maat en het gewicht van gewone tekst.
+- **Later:** zie _Records staan met een groot getal in een `RecordList`_ (23 december 2026): "Records" bij de spelers is nu een `RecordList` en geen `DescriptionList`.
 
 ## Een omschrijving in `DescriptionList` heeft het gewone gewicht
 
