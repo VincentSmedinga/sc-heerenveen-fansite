@@ -386,6 +386,7 @@ export const TopScorersTable = ({
         'hf-top-scorers hf-bar-place',
         showYears && 'hf-top-scorers-years',
         expandable && 'hf-top-scorers-expandable',
+        showMinutesPerGoal && 'hf-top-scorers-per-goal',
         className,
       )}
     >
