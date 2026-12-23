@@ -38,11 +38,14 @@ export const cardNodes = (cards: readonly PageCard[]) =>
  */
 export type PageContent = undefined | { cards: readonly PageCard[]; page: ReactElement }
 
-/** The bar "Op deze pagina:" of a page with these cards, or nothing with too few of them. */
+/**
+ * The bar "Op deze pagina:" of a page with these cards, or nothing with too few of them. It
+ * reads its links once, so the key makes a new list of cards a new bar.
+ */
 export function cardShortcuts(cards: readonly PageCard[]) {
   return cards.length < cardsForShortcuts ? null : (
     <Page.Shortcuts
-      items={cards.map(({ id, label }) => ({ href: `#${id}`, label }))} // A new list of cards is a new bar, which then follows every link of it.
+      items={cards.map(({ id, label }) => ({ href: `#${id}`, label }))}
       key={cards.map((card) => card.id).join()}
       label="Op deze pagina:"
     />
