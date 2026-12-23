@@ -2857,6 +2857,7 @@
   Een regel achter de naam, zoals bij de hoofdtrainers (#812), die de gedeelde rijen laat staan.
 - **Later:** dit vult _Alle tabellen gebruiken één stel afkortingen voor hun kolommen_ (2 november 2026) aan met één afkorting van twee letters, en vervangt voor tabellen met de kolom het deel van _Een rij van de tabel met doelpuntenmakers heeft een of meer spelers_ (4 november 2026) dat rijen met meer dan één speler toestaat.
 - **Later:** zie _De kolommen van de tabellen hebben een pictogram in plaats van een letter_ (17 november 2026): `goalsPerMatch` heeft een eigen pictogram, en de zin onder de tabel begint met "Doelpunten per wedstrijd" in plaats van "D/W".
+- **Later:** zie _`TopScorersTable` sorteert op doelpunten en minuten per doelpunt_ (23 december 2026): `showGoalsPerMatch`, `goalsPerMatch` en het pictogram ervan zijn weg.
 
 ## De lettertypes zijn kleiner gemaakt en laden zonder verspringen
 
@@ -8068,6 +8069,7 @@
   - Zonder `plain` is de tabel zoals hij was.
 - **Waarom:** het is de kleinste wijziging aan een onderdeel dat al tabellen zonder balk kent (`secondFigure` en `thirdFigure`), en de eerste lijst waarin de beste bovenaan staat met het laagste getal.
 - **Alternatieven:** een omgekeerde balk (de beste de langste balk, maar de lengte betekent dan iets anders dan het getal); een nieuw onderdeel (twee tabellen die hetzelfde doen); `DataTable` met plekken (een andere look dan de lijsten ernaast).
+- **Later:** zie _`TopScorersTable` sorteert op doelpunten en minuten per doelpunt_ (23 december 2026): `plain` is weg, want de kaart die hem gebruikte vervalt.
 
 ## Het pictogram voor minuten per doelpunt is de klok met een kleine bal erin
 
@@ -8608,6 +8610,19 @@
   Een browser zonder `@property` houdt de maten van een telefoon.
   Waar weinig ruimte is, zijn de tekens met een getal iets smaller, zodat ze naast de kaart passen.
 - **Alternatieven:** de maten houden; ook op een telefoon grotere schijven; een sprong bij een vaste breedte; de maat van het venster (`vw`).
+
+## `TopScorersTable` sorteert op doelpunten en minuten per doelpunt
+
+- **Datum:** 23 december 2026
+- **Besluit:** `TopScorersTable` krijgt `showMinutesPerGoal` en een getal `minutesPerGoal` bij elke speler (#2484).
+  Met de optie zijn beide cijferkolommen te sorteren, met de knoppen, pijlen en melding van `DataTable` (`sortRows`, `nextSorting`).
+  De tabel begint op doelpunten, en bij minuten per doelpunt komt eerst het laagste getal.
+  Een speler zonder cijfer staat altijd onderaan, de plaats is het nummer van de rij en een geopende rij blijft open.
+  Zonder script zijn de koppen gewone tekst.
+  De sorteerknop en zijn pijl komen uit `data-table.css`, ook voor deze tabel.
+- **Waarom:** de rijen die opengaan staan in `TopScorersTable`, en `DataTable` kent die niet.
+  Zonder de optie verandert er niets aan de andere lijsten.
+- **Alternatieven:** `DataTable` rijen laten openklappen (een veel grotere wijziging aan een gedeeld onderdeel); een nieuw onderdeel (twee keer dezelfde rijen).
 
 ## Alleen een grafiek zonder staafjes mag hoger beginnen dan 0
 

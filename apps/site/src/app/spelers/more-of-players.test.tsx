@@ -10,7 +10,6 @@ import {
   getReportSeasons,
 } from '#src/matches'
 import { getReportAddresses } from '#src/report-data'
-import { getSeasonPlayerStats } from '#src/season-player-stats'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { getSeasonSquad } from '#src/season-squad'
 import { getSquadChanges } from '#src/squad-changes'
@@ -36,7 +35,6 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getReportSeasons: vi.fn(),
 }))
 vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
-vi.mock('#src/season-player-stats', () => ({ getSeasonPlayerStats: vi.fn() }))
 vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
 vi.mock('#src/season-squad', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -101,7 +99,6 @@ beforeEach(() => {
   vi.mocked(getPersonTraits).mockResolvedValue(new Map())
   vi.mocked(getReportSeasons).mockResolvedValue(['2025/26', '2026/27'])
   vi.mocked(getReportAddresses).mockResolvedValue(new Map())
-  vi.mocked(getSeasonPlayerStats).mockResolvedValue([])
   vi.mocked(getSeasonReportFigures).mockImplementation((season) => Promise.resolve(figuresOf[season] ?? noReports))
   vi.mocked(getSeasonSquad).mockResolvedValue(squadData)
   vi.mocked(getSquadSummary).mockResolvedValue(undefined)
@@ -123,7 +120,9 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
     // Doelpunten: how many players scored, and the first place of Doelpuntenmakers.
     expect(more).toContain('Doelpunten 3 spelers scoorden, Proefman 2 keer.')
     expect(text(goals)).toContain('3 spelers scoorden, in alle competities')
-    expect(cardText(goals, 'doelpuntenmakers')).toContain('plaats Speler doelpunten Wedstrijden 1 Proefman 2 ')
+    expect(cardText(goals, 'doelpuntenmakers')).toContain(
+      'plaats Speler doelpunten minuten per doelpunt Wedstrijden 1 Proefman 2 ',
+    )
     // Speeltijd: the first place of Minuten; the card shows his share of the minutes (#1998).
     expect(more).toContain('Speeltijd De meeste minuten: Luca Oyen, 930.')
     expect(cardText(time, 'minuten')).toContain('plaats Speler aandeel speeltijd 1 Luca Oyen 86,1% ')

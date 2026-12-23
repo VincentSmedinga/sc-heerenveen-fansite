@@ -3167,6 +3167,7 @@
   Alle tijden alleen over de seizoenen met cijfers ("sinds 2023/24", met twee beginjaren op één kaart).
   Een regel achter de naam, zoals bij de hoofdtrainers in #812, die de gedeelde rijen laat staan.
 - **Later:** dit vervangt voor kaarten met D/W het besluit van 4 november 2026 dat spelers met evenveel doelpunten één rij delen (_Spelers met evenveel doelpunten delen één rij in de korte tabel met doelpuntenmakers_).
+- **Later:** zie _De doelpuntenmakers van een seizoen tonen minuten per doelpunt in een kolom die te sorteren is_ (23 december 2026): de kolom doelpunten per wedstrijd is weg.
 
 ## Geen frames en geen vensters met een opener: `frame-ancestors 'none'`, `X-Frame-Options: DENY` en COOP `same-origin`
 
@@ -12946,6 +12947,7 @@
   Een lijst aller tijden is er niet, volgens _Geen lijst aller tijden van wedstrijden, minuten, assists en kaarten per speler_ (14 november 2026), en een versie voor assists wacht tot de assists compleet zijn, net als Betrokken bij doelpunten.
 - **Alternatieven:** een schakelaar op Doelpuntenmakers (`SwitchLinks`); een kolom naast de doelpunten; een drempel van een kwart van de speeltijd; "per 90"; een omgekeerde balk.
 - **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de kaart staat op Doelpunten, onder Betrokken bij doelpunten, en niet meer direct na Minuten.
+- **Later:** zie _De doelpuntenmakers van een seizoen tonen minuten per doelpunt in een kolom die te sorteren is_ (23 december 2026): de kaart vervalt, en de drempel van 3 doelpunten geldt alleen nog voor de tabel met alle spelers.
 
 ## De adressen van de onderdelen van Fans volgen hun Friese namen
 
@@ -13067,6 +13069,7 @@
   De kaarten gaan over doelpunten, dus wie ze zoekt, kijkt op Doelpunten.
   Twee gelijke kolommen laten elk onderwerp bij elkaar.
 - **Alternatieven:** kolommen van 60 en 40 procent met Assists in de brede kolom (verschil van ongeveer 40 pixels, maar de doelpunten en de assists staan dan uit elkaar); alleen Assists en Betrokken bij doelpunten laten verhuizen; niets verplaatsen en alleen Speeltijd korter maken.
+- **Later:** zie _De doelpuntenmakers van een seizoen tonen minuten per doelpunt in een kolom die te sorteren is_ (23 december 2026): Minuten per doelpunt is geen kaart meer, maar een kolom van Doelpuntenmakers, en het anker `#minuten-per-doelpunt` is weg.
 
 ## Een seizoen zonder verslagen zegt het op Doelpunten in één regel, met een link naar het laatste seizoen met opstellingen
 
@@ -13709,6 +13712,25 @@
 - **Waarom:** de regel heeft ook de dag en de speeltijd, dus zonder teken is niet te zien wat het doelpunt is.
   De andere lijsten hebben alleen doelpunten.
 - **Alternatieven:** het woord "doelpunt" schrijven; het balletje in alle lijsten; het balletje in `ShortGoal` zelf zetten (dan verandert elke lijst, of komt er een keuze in het designsysteem die één kaart gebruikt).
+
+## De doelpuntenmakers van een seizoen tonen minuten per doelpunt in een kolom die te sorteren is
+
+- **Datum:** 23 december 2026
+- **Besluit:** de kaart Doelpuntenmakers van een seizoen toont naast de doelpunten de minuten per doelpunt, in plaats van de doelpunten per wedstrijd, en de eigen kaart Minuten per doelpunt vervalt (#2484).
+  - **Wie een cijfer krijgt:** elke speler met een doelpunt in een verslag dat `klaar` is, ook met 1 of 2.
+    Het telt de minuten en de doelpunten uit dezelfde wedstrijden (`scorerMinutesOf`, `wholeMinutesPerGoal`); zonder cijfer staat er een streepje, voor een schermlezer "niet bekend".
+  - **Wanneer de kolom er is:** als de verslagen minstens de helft van de wedstrijden van de keuze dekken (`reportsCoverSeason`).
+    Anders staan er alleen de doelpunten, zonder sorteren.
+  - **Plaats:** het nummer van de rij, ook zonder de kolom; gedeelde plaatsen vervallen op deze kaart.
+  - **Ontbrekende verslagen:** een regel onder de tabel zegt hoeveel doelpunten en wedstrijden het cijfer telt, zonder strengere regel.
+    Zijn alle wedstrijden en doelpunten bekend, dan staat er geen regel.
+  - **Link:** "Alle spelers op minuten per doelpunt" staat onder de tabel als de kolom er is.
+- **Waarom:** één lijst met beide cijfers, en minuten zeggen meer dan wedstrijden.
+  De doelpunten staan ernaast, dus je ziet hoe zwaar een cijfer weegt.
+  Doelpunten en minuten komen uit dezelfde wedstrijden, dus het cijfer klopt ook als er verslagen ontbreken.
+  In 1996/97 zit bijvoorbeeld van een speler met 22 doelpunten er 16 in de verslagen.
+  Een gedeelde plaats past niet bij twee sorteringen.
+- **Alternatieven:** de eigen kaart houden; een schakelaar op de kaart; een drempel van 3 doelpunten (dan veel streepjes); een cijfer alleen als de helft van de doelpunten van een speler in de verslagen zit; de kolom alleen bij volledige verslagen (dan valt ze in de meeste oude seizoenen weg); gedeelde plaatsen houden.
 
 ## De as van de leeftijd begint vlak onder het laagste gemiddelde
 

@@ -149,6 +149,21 @@
   }
 
   /*
+   * With the two columns that sort there are five on a phone: in a narrow place the cells take
+   * less space, so a long name still fits.
+   */
+  @container hf-bar-place (inline-size < 18rem) {
+    .hf-top-scorers-per-goal .hf-top-scorers-table > thead > tr > :not(.hf-top-scorers-toggle),
+    .hf-top-scorers-per-goal
+      .hf-top-scorers-table
+      > tbody
+      > tr:not(.hf-top-scorers-panel)
+      > :not(.hf-top-scorers-toggle) {
+      padding-inline: var(--hf-space-xs);
+    }
+  }
+
+  /*
    * With very little room, as with large text, there is none to indent: the column of the
    * places takes the width of its content and the block takes the whole width.
    */
