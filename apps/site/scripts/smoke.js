@@ -2774,7 +2774,7 @@ await withEmptyDatabase((database) =>
     assert.match(scorersCard, />minuten per doelpunt</)
     assert.match(scorersCard, /Spits/)
     assert.doesNotMatch(textOf(scorersCard), /Minuten per doelpunt telt/)
-    assert.match(textOf(scorersCard), /Alle spelers op minuten per doelpunt/)
+    assert.match(scorersCard, /href="\/spelers\/speeltijd\/alle-spelers[^"]*sorteer=minuten-per-doelpunt"/)
     const involvementLeague = await (await fetch(`${goalsPage}?competitie=eredivisie`)).text()
     assert.ok(involvementLeague.includes('aria-labelledby="betrokken"'), 'the switch must not take the card away')
 
