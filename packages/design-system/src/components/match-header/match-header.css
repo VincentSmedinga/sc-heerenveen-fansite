@@ -163,8 +163,8 @@
 
   /*
    * On a phone the column of a name is too narrow for the scorers under it. So the clubs let
-   * the board place their parts, and each list of scorers has half of the board, in a second
-   * row on its own side of the middle.
+   * the board place their parts, and each list of scorers has half of the board, in a row
+   * under the names and the pill, on its own side of the middle.
    */
   @container hf-match-header (19rem <= inline-size < 40rem) {
     .hf-match-header-board {
@@ -190,12 +190,36 @@
       padding-inline-start: var(--hf-space-m);
     }
 
+    /*
+     * Only the result stands between the names. A wide pill, such as "Voorbeschouwing", would
+     * leave a name too little room, so it has a row of its own under them.
+     */
     .hf-match-header-summary {
+      display: contents;
+    }
+
+    .hf-match-header-result {
       grid-column: 2 / span 2;
+      grid-row: 1;
+      justify-self: center;
+    }
+
+    .hf-match-header-outcome,
+    .hf-match-header-how {
+      grid-column: 1 / -1;
+      justify-self: center;
+    }
+
+    .hf-match-header-outcome {
+      grid-row: 2;
+    }
+
+    .hf-match-header-how {
+      grid-row: 3;
     }
 
     .hf-match-header-scorers {
-      grid-row: 2;
+      grid-row: 4;
     }
 
     .hf-match-header-first .hf-match-header-scorers {
@@ -230,10 +254,11 @@
 
 /*
  * Firefox applies a container query on paper but does not lay the page out again, so the head
- * above comes out blank. On paper of 40 rem or more Firefox therefore gets the wide form from
- * the start, with the same rules as the query. A media query counts 40 rem in the text size
- * of the reader, and paper has its text at 87.5%: there the place is 40 rem wide at least. On
- * narrower paper, such as A5, nothing changes. Other browsers never read this.
+ * above comes out blank. On paper the head is therefore no container in Firefox: no query
+ * applies, and on narrow paper, such as A5, it has the stacked form. On paper of 40 rem or
+ * more Firefox gets the wide form from the start, with the same rules as the two queries. A
+ * media query counts 40 rem in the text size of the reader, and paper has its text at 87.5%:
+ * there the place is 40 rem wide at least. Other browsers never read this.
  */
 @layer hf.print {
   @media print {
@@ -248,11 +273,19 @@
     }
   }
 
+  @media print {
+    @supports (-moz-appearance: none) {
+      .hf-match-header {
+        container-type: normal;
+      }
+    }
+  }
+
   @media print and (width >= 40rem) {
     @supports (-moz-appearance: none) {
       .hf-match-header-board {
         align-items: start;
-        column-gap: var(--hf-space-m);
+        column-gap: var(--hf-space-xl);
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       }
 
