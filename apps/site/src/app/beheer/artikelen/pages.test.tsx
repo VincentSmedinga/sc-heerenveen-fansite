@@ -456,7 +456,7 @@ describe('the earlier versions on the page of the article', () => {
     return id
   }
 
-  it('lists every version under the form, the newest first and marked as current, with time and account', async () => {
+  it('lists every version after the form, the newest first and marked as current, with time and account', async () => {
     const id = await editedArticle()
     const html = await edit(id)
 
