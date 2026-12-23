@@ -138,7 +138,6 @@ export function PlayerAgainstCard({
 function AgainstMeta({ match: { day, goals, home, minutes } }: { match: AgainstMatch }) {
   const played = `${minutes} ${minutes === 1 ? 'minuut' : 'minuten'}`
   const counted = goals.some(({ minute, score }) => minute === undefined && score === undefined)
-  const countedWords = `${goals.length} ${goals.length === 1 ? 'doelpunt' : 'doelpunten'}`
   const parts = [
     <Time dateTime={day}>{formatShortDay(day)}</Time>,
     ...(minutes === undefined
@@ -151,7 +150,14 @@ function AgainstMeta({ match: { day, goals, home, minutes } }: { match: AgainstM
             <Text as="span" className="hf-visually-hidden">{`${played} gespeeld`}</Text>
           </>,
         ]),
-    ...(counted ? [<WithBall>{countedWords}</WithBall>] : []),
+    ...(counted
+      ? [
+          // Only the number stays with the ball: with large text the word may wrap.
+          <>
+            <WithBall>{goals.length}</WithBall> {goals.length === 1 ? 'doelpunt' : 'doelpunten'}
+          </>,
+        ]
+      : []),
     ...goals.filter(hasShortGoal).map((goal) => {
       // A goal with only "str." has no minute or score to put a ball before. The number of
       // goals, which has a ball, counts it.
@@ -175,7 +181,7 @@ function AgainstMeta({ match: { day, goals, home, minutes } }: { match: AgainstM
   return <MetaLine parts={parts} />
 }
 
-/** A goal, or the words for the goals, with the ball before it on the same line. */
+/** A goal, or the number of goals, with the ball before it on the same line. */
 function WithBall({ children }: { children: ReactNode }) {
   return (
     <Text as="span" style={{ whiteSpace: 'nowrap' }}>

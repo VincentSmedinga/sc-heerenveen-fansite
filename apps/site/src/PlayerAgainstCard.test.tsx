@@ -215,7 +215,13 @@ describe('the card Tegen ons', () => {
           expect(svg).not.toContain('aria-label')
 
           // The last hidden words lose their closing tag to the end of the match above.
-          return after.replace(/<span class="hf-visually-hidden">.*?(<\/span>|$)/g, '').replace(/<[^>]*>/g, '')
+          return (
+            after
+              .replace(/<span class="hf-visually-hidden">.*?(<\/span>|$)/g, '')
+              .replace(/<[^>]*>/g, '')
+              // The dot before a next part of the line.
+              .replace(/ ·$/, '')
+          )
         },
       )
     }
