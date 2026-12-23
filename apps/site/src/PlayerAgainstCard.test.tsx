@@ -220,7 +220,7 @@ describe('the card Tegen ons', () => {
               .replace(/<span class="hf-visually-hidden">.*?(<\/span>|$)/g, '')
               .replace(/<[^>]*>/g, '')
               // The dot before a next part of the line.
-              .replace(/ ·$/, '')
+              .replace(/\s·$/u, '')
           )
         },
       )
