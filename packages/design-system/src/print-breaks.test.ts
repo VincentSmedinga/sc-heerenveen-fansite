@@ -47,6 +47,7 @@ describe('where a sheet breaks', () => {
 
   it.each([
     ['components/match-pitch/match-pitch.css', '.hf-match-pitch-teams'],
+    ['components/match-pitch/match-pitch.css', '.hf-match-pitch-header'],
     ['components/tag/tag.css', '.hf-tag:not(:last-child)'],
     ['components/mark-row/mark-row.css', '.hf-mark-row:not(:last-child)'],
   ])('keeps a row between a heading and its block with what follows: %s, %s', (file, selector) => {
