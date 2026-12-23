@@ -5867,6 +5867,7 @@
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): `/spelers/cijfers` en alles eronder zijn "niet gevonden" (#1885, #1890).
   `cijfers` blijft een gereserveerd adres.
   De cijfers staan op Doelpunten, Speeltijd en Historie, en de balk van Spelers heeft vijf links in plaats van Cijfers, Overzicht en Zoeken.
+- **Later:** zie _Elke pagina met vijf kaarten of meer heeft de balk "Op deze pagina:"_ (23 december 2026, #2489): `/spelers` heeft meer kaarten en dus de balk.
 
 ## Spelers · Cijfers telt ook alle seizoenen, met de topscorers sinds 1990/91
 
@@ -13798,6 +13799,15 @@
 - **Waarom:** een tweede lijst naast de pagina loopt vroeg of laat achter.
   De hele wijziging past niet in één pull request dat nog te controleren is.
 - **Alternatieven:** een eigen lijst met links per pagina, met een test die hem naast de pagina legt; de balk in de browser opbouwen uit de koppen (dan verspringt de pagina, en zonder JavaScript is er geen balk).
+
+## De balk van een wedstrijd telt de kaarten bij het laden
+
+- **Datum:** 23 december 2026
+- **Besluit:** de balk "Op deze pagina:" van een wedstrijd volgt de kaarten die er bij het laden van de pagina zijn (#2489).
+  Een kaart die tijdens een live wedstrijd verschijnt, zoals de strafschoppenserie, krijgt haar link na opnieuw laden.
+- **Waarom:** het live verversen vervangt alleen de kop, de opstelling en het verloop.
+  Die verschijnen en verdwijnen niet tijdens een wedstrijd, dus de balk linkt nooit naar een kaart die er niet is.
+- **Alternatieven:** de balk mee verversen (dat vraagt meer JavaScript en de balk verspringt onder de vinger van de lezer).
 
 ## In de kaart Tegen ons staat het balletje bij elk doelpunt
 
