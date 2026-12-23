@@ -284,7 +284,34 @@ describe('the page of a player', () => {
     expect(html).toMatch(
       /aria-label="Kerngetallen".*?5<\/span> <span class="hf-key-figure-label">doelpunten.*?Per seizoen/s,
     )
-    expect(html).toContain('in alle competities')
+    expect(html).toContain('<p class="hf-meta">In 2003/04.</p>')
+  })
+
+  const introduction = {
+    factsHash: 'a'.repeat(64),
+    summary: 'Jan de Vries speelde in 2003/04 voor sc Heerenveen.',
+    text: 'Jan de Vries won op 11 oktober 2003 met 1–0 van Testclub.',
+  }
+
+  it('has the introduction under his facts, with the label of AI and a score that does not break', async () => {
+    const html = await render({ introduction })
+
+    expect(html).toContain('<p class="hf-space-end-s">Aanvaller · ')
+    expect(html).toContain(
+      '</p><p>Jan de Vries won op 11 oktober 2003 met 1–0 van Testclub. <span class="hf-meta hf-ai-label">',
+    )
+    expect(html).toContain('Gegenereerd door AI</span></p></div><div class="hf-page-cell" style="grid-area:figures">')
+    // `withoutIcons` takes the word joiners out, so look at the markup as it is for them.
+    const raw = renderToStaticMarkup(await PlayerPageView({ searchParams: Promise.resolve({}), slug: 'jan-de-vries' }))
+
+    expect(raw).toContain('met 1\u2060–\u20600 van')
+  })
+
+  it('has nothing between his facts and the figures without an introduction', async () => {
+    const html = await render()
+
+    expect(html).not.toContain('hf-ai-label')
+    expect(html).toContain('52 jaar</p></div><div class="hf-page-cell" style="grid-area:figures">')
   })
 
   it('has no row of key figures when the seasons could not be read', async () => {
@@ -518,6 +545,18 @@ describe('the page of a player', () => {
     expect(
       renderToStaticMarkup(await PlayerPageView({ searchParams: Promise.resolve({}), slug: 'jan-de-vries' })),
     ).toContain('href="/spelers/jan-de-vries"')
+  })
+
+  it('describes him with the sentence of his introduction, also for sharing', async () => {
+    const summary = 'Jan de Vries speelde in 2003/04 voor sc Heerenveen.'
+    vi.mocked(loadPlayerPage).mockResolvedValue({
+      kind: 'found',
+      page: { ...player, introduction: { factsHash: 'a'.repeat(64), summary, text: 'Een tekst.' } },
+    })
+    const metadata = await playerMetadata('jan-de-vries')
+
+    expect(metadata.description).toBe(summary)
+    expect(metadata.openGraph?.description).toBe(summary)
   })
 
   it('has a title and a description without the date of birth', async () => {

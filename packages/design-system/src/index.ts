@@ -6,6 +6,8 @@
 export { AccountButton, accountButtonTargets } from './components/account-button/AccountButton'
 export type { AccountButtonProps } from './components/account-button/AccountButton'
 export { screenNameInitials } from './components/account-button/initials'
+export { AiLabel } from './components/ai-label/AiLabel'
+export type { AiLabelProps } from './components/ai-label/AiLabel'
 export { ArticleCard } from './components/article-card/ArticleCard'
 export type { ArticleCardProps } from './components/article-card/ArticleCard'
 export { Article } from './components/article/Article'

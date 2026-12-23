@@ -94,6 +94,10 @@
     --hf-colour-game-purple-200: #dccbf2;
     --hf-colour-game-purple-700: #592f80;
     --hf-colour-game-purple-800: #442064;
+
+    /* Violet: only the spark of a text that a language model wrote (AiLabel). */
+    --hf-colour-violet-300: #c4b5fd;
+    --hf-colour-violet-700: #6d28d9;
     --hf-colour-game-green-50: #eff8f0;
     --hf-colour-game-green-200: #bbdfc1;
     --hf-colour-game-green-700: #015825;
@@ -276,6 +280,9 @@
     --hf-colour-text-link-hover: light-dark(var(--hf-colour-blue-800), var(--hf-colour-blue-200));
     --hf-colour-text-link-visited: light-dark(var(--hf-colour-grey-600), var(--hf-colour-grey-300));
     --hf-colour-text-accent: light-dark(var(--hf-colour-red-700), var(--hf-colour-red-300));
+
+    /* The spark of AiLabel, 6.7:1 or more on the page and on a card. */
+    --hf-colour-icon-spark: light-dark(var(--hf-colour-violet-700), var(--hf-colour-violet-300));
 
     /* Says that an answer is right (QuizQuestion): green text, 4,5:1 on every surface. */
     --hf-colour-text-correct: light-dark(var(--hf-colour-green-800), var(--hf-colour-green-300));
@@ -666,6 +673,7 @@
       --hf-colour-text-heading-fantest: var(--hf-colour-game-gold-700);
       --hf-colour-text-heading-tribune: var(--hf-colour-game-teal-700);
       --hf-colour-text-secondary: var(--hf-colour-grey-600);
+      --hf-colour-icon-spark: var(--hf-colour-violet-700);
       --hf-colour-text-link: var(--hf-colour-blue-700);
       --hf-colour-text-link-hover: var(--hf-colour-blue-800);
       --hf-colour-text-link-visited: var(--hf-colour-grey-600);

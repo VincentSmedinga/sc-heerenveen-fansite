@@ -23,6 +23,7 @@ export const iconNames = [
   'plus',
   'save',
   'search',
+  'spark',
   'speech',
   'star',
   'sun',
@@ -199,6 +200,13 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
       <path d="m5.75 10.25-3.25 3.25" />
     </>
   ),
+  // A spark of four points with a small plus at the top right: a language model wrote it.
+  spark: (
+    <>
+      <path d="M6.5 3.5 8 7.5l4 1.5-4 1.5-1.5 4-1.5-4L1 9l4-1.5z" />
+      <path d="M12.5 1.5v4M10.5 3.5h4" />
+    </>
+  ),
   // A speech bubble with a tail at the bottom left and two lines in it: a message.
   speech: (
     <>
@@ -250,7 +258,7 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
  * button is named by its own text alone, so the icon is hidden from assistive technology and is
  * never the only sign of something. The size, the space beside it and its place in the line are
  * in icon.css. It is not exported from the package: Link, Button, IconButton, SegmentedControl,
- * NewsItem, Navigation, a Heading with an anchor, the button for an image of a Card,
+ * NewsItem, Navigation, AiLabel, a Heading with an anchor, the button for an image of a Card,
  * Page.TopLink, Tile and SourcesDisclosure draw it for the visitor. ThemeButton draws
  * its own sun and moon, because they turn into each other.
  */

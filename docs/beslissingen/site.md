@@ -4790,6 +4790,7 @@
   Een link terug is genoeg, en een latere overzichtspagina van alle spelers kan het doel van die link worden.
   Een supporter wil in één blik zien wat een speler voor de club betekende: een aanvaller meet je aan zijn doelpunten, een doelman aan zijn wedstrijden en de nul.
 - **Alternatieven:** het kruimelpad houden (#1079); de regel altijd rechts laten staan, ook onder de naam (het ontwerp zet hem links); een datum van geboorte tonen (te persoonlijk, en we hebben vaak alleen het jaar).
+- **Later:** zie _De kerngetallen van een speler zijn klein, met één regel eronder_ (23 december 2026): een getal heeft geen eigen regel meer, en de grote kaarten zijn op deze pagina vervallen.
 
 ## De loopbaan van een speler heeft periodes, gaten en één moment per seizoen
 
@@ -4917,6 +4918,7 @@
 - **Alternatieven:** de leeftijd uit het jaar rekenen (kan een jaar fout zijn); de leeftijd weglaten (de projecteigenaar wil hem); een speler ouder dan honderd jaar als overleden zien (een gok); nu een datum van overlijden toevoegen aan het schema en de import (te groot voor dit issue).
 - **Later:** vervangt "geboren in 1974 in Emmen" uit "De pagina toont het geboortejaar en de geboorteplaats, niet de geboortedatum" en de volgorde per linie en de regel met het geboortejaar uit "De pagina van een speler begint met een link terug naar Spelers en met zijn kerngetallen".
 - **Later:** zie _De regel onder de naam van een overleden speler toont de jaren, zonder leeftijd_ (11 november 2026, #1147): we hebben nu wel een datum van overlijden, en een leeftijd staat er alleen in het lopende seizoen of na een lezing van Wikidata van de laatste 60 dagen.
+- **Later:** zie _De kerngetallen van een speler zijn klein, met één regel eronder_ (23 december 2026): de volgorde per linie blijft, de regel onder elk getal is vervallen.
 
 ## De kaart Per seizoen van een speler laat kiezen tussen alle wedstrijden en de Eredivisie
 
@@ -13520,3 +13522,41 @@
   - **Fan:** "Gegevens" en "Fan ’e tribune" staan in de brede kolom, "Schermnaam aanpassen" en de blokkade ernaast.
 - **Waarom:** zie _Elke pagina van het beheer volgt dezelfde indeling_: de acties zijn zichtbaar zonder langs het hele formulier te scrollen.
 - **Alternatieven:** alles onder elkaar houden; het formulier van een artikel los op de pagina laten.
+
+## De kerngetallen van een speler zijn klein, met één regel eronder
+
+- **Datum:** 23 december 2026
+- **Besluit:** op de pagina van elke speler staan de kerngetallen klein (`compact` van `KeyFigures`), ook zonder inleiding (#2434).
+  Onder de rij staat één regel: eerst de jaren, dan alleen wat de telling beperkt.
+  - **Wat beperkt** is een opstelling die we niet van elke wedstrijd hebben, de tabel van Wikipedia en een cijfer dat we niet van elk seizoen kennen.
+    "In alle competities" beperkt niets en staat er niet.
+  - **Geldt een beperking niet voor alle cijfers,** dan noemt de zin de cijfers waarvoor ze wel geldt.
+  - **Een beperking in seizoenen** noemt de cijfers altijd, want onder "3 seizoenen" lijkt een kale zin over dat cijfer te gaan.
+  - **Keer de nul** bij een verdediger telt met hem in de basis; dat zegt de regel.
+    Bij een doelman heet het cijfer "tegendoelpunten per wedstrijd".
+- **Waarom:** één uiterlijk voor elke speler, en de pagina wordt op een telefoon ongeveer 150 pixels korter.
+- **Alternatieven:** alleen klein bij een speler met een inleiding.
+
+## Een oud-speler kan een inleiding hebben die een taalmodel uit een feitenblad schreef
+
+- **Datum:** 23 december 2026
+- **Besluit:** boven de cijfers van een speler staat een inleiding als `apps/site/src/player-introductions.json` er een heeft voor zijn adres of een ouder adres (#2434).
+  Een sessie schrijft haar uit een feitenblad dat code uit de database berekent, met dezelfde code als de pagina.
+  Code controleert de getallen, datums, uitslagen en namen.
+  `apps/site/src/player-introductions.md` zegt hoe.
+- **Waarom:** het geeft een speler met een verhaal meer dan cijfers, en code kan de feiten controleren.
+  Een tabel, een beheerscherm of een sleutel voor een API is niet nodig.
+- **Nadeel:** een tekst verandert niet mee met de gegevens.
+  De opdracht `introductions check` noemt de teksten van wie het feitenblad is veranderd.
+- **Alternatieven:** zinnen uit sjablonen in code (vlak en steeds hetzelfde); met de hand schrijven; een tabel met een veld in het beheer; de host die zelf de API aanroept.
+
+## De inleiding van een speler staat los, zonder kop of kaart
+
+- **Datum:** 23 december 2026
+- **Besluit:** de inleiding is één alinea onder de regel met feiten, zonder kop en zonder kaart (#2434).
+  Met een inleiding is haar zin voor zoekmachines ook de `description` van de pagina.
+  De afbeelding bij het delen blijft.
+- **Waarom:** een kop "Over <naam>" herhaalt de kop van de pagina en kost ongeveer 70 pixels.
+- **Nadeel:** op een telefoon kan een lange tekst de cijfers deels onder de vouw duwen.
+  Een "Lees verder" zou het label verbergen.
+- **Alternatieven:** een kaart met of zonder kop.
