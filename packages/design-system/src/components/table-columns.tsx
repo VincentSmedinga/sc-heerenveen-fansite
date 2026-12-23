@@ -124,12 +124,10 @@ export type LegendSign = { abbreviation: ReactNode; more?: MoreColumn; name: str
  * or a paragraph. The legend is a block, so a sentence that follows it starts on a line of its
  * own, and a screen reader hears a pause before it. The icon and the first word of an item stay
  * together; an item longer than the line breaks after that (table-columns.css).
- *
- * `fullStop` is only for the legend of the card "Hoe hij speelde" and goes with it (#2474).
  */
 export const tableLegend = (
   columns: readonly (LegendSign | TableColumn)[],
-  { className, fullStop = false }: { className?: string; fullStop?: boolean } = {},
+  { className }: { className?: string } = {},
 ) => {
   // `goals` and `goalsFor` both say `doelpunten`, which is fine alone and beside `conceded`. In
   // one table they need other words (`doelpunten`, `doelpunten voor`, `doelpunten tegen`), and
@@ -140,7 +138,7 @@ export const tableLegend = (
 
   return (
     <span className={classNames('hf-table-legend', className)}>
-      {columns.map((column, index) => {
+      {columns.map((column) => {
         const { more, name } = column
         // An icon or a drawn mark stays with the first word. A sign of letters is text, which
         // may be long ("Resultaat: gewonnen–gelijk–verloren") and then breaks like any text.
@@ -161,7 +159,6 @@ export const tableLegend = (
               </>
             )}
             {'note' in column && column.note !== undefined ? ` (${column.note})` : ''}
-            {fullStop && index === columns.length - 1 ? '.' : null}
           </span>
         )
       })}

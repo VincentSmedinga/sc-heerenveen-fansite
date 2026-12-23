@@ -17,17 +17,19 @@ export const playerAsideIds = {
 } as const
 
 /**
- * The side column of the page of a player (#1086): the goals or matches by competition, the
- * three charts (#1117), the clubs he scored against most, more figures, the stories of fans
- * (#2233) and the credit at the bottom. The goals against us are in the card Tegen ons of the
- * main column (#1545). A card with nothing to show is left out. `matchHref` gives the page of a
- * match, or `undefined` for a match that has none, which is then plain text.
+ * The side column of the page of a player (#1086): the results with him on top (#2474), the
+ * goals or matches by competition, the two charts (#1117), the clubs he scored against most,
+ * more figures, the stories of fans (#2233) and the credit at the bottom. The goals against us
+ * are in the card Tegen ons of the main column (#1545). A card with nothing to show is left
+ * out. `matchHref` gives the page of a match, or `undefined` for a match that has none, which
+ * is then plain text.
  */
 export function PlayerAside({
   aside,
   charts,
   credit,
   matchHref,
+  record,
   stories,
 }: {
   aside: PlayerAsideData
@@ -35,6 +37,8 @@ export function PlayerAside({
   charts?: ReactNode
   credit: ReactNode
   matchHref: (match: CareerMatch) => string | undefined
+  /** The card with the results of his matches, on top. */
+  record?: ReactNode
   /** The card Fan ’e tribune (#2233), after the other cards and above the credit. */
   stories?: ReactNode
 }) {
@@ -48,6 +52,7 @@ export function PlayerAside({
       area="side"
       aria-label={stories ? 'Meer cijfers en verhalen over deze speler' : 'Meer cijfers over deze speler'}
     >
+      {record}
       {competitions === undefined ? null : (
         <Card aria-labelledby={playerAsideIds.competitions} surface="soft">
           <Heading id={playerAsideIds.competitions} level={2}>

@@ -6199,6 +6199,7 @@
   Het blauw van Ingevallen blijft blauw 500 in licht: blauw 400 haalt maar 2,7:1 op het zachte vlak.
 - **Alternatieven:** een eigen onderdeel naast `OutcomeBar`; meer props op `OutcomeBar`; de namen `StackedBar` en `PartsBar`; blauw voor een start en zand voor invallen (zand lijkt op het grijs van gelijk in de kaart erboven); de getallen alleen in de zin.
 - **Later:** sinds 23 december 2026 heeft `-sent-off` in donker een eigen waarde, rood 400 (#2470); zie _De rode kaart is in donker donkerrood, en "rood" vervalt_.
+- **Later:** in licht zijn de drie blauwen lichter en heeft Ingevallen een donker getal (_De delen van een speler zijn in licht een tint lichter, en Ingevallen heeft een donker getal_, 23 december 2026).
 
 ## Namen met een komma ertussen houden de komma bij de naam ervoor, met `JoinedNames`
 
@@ -6567,6 +6568,8 @@
   De arcering van Geen opstelling is weg, en ook de `forced-color-adjust: none` die erbij hoorde.
   De rol `--hf-colour-chart-hatch` heet nu `--hf-colour-chart-unknown`, met dezelfde kleuren.
   De rijen, de balkjes, Niet gespeeld en het label boven de rij blijven zoals hierboven.
+- **Later:** zie _De balkjes van `MatchBars` zijn 22 pixels hoog, met 11 pixels tussen de rijen_ (23 december 2026).
+  De pagina zegt de aantallen niet meer in een tabel maar in een verborgen zin per rij.
 
 ## Een smalle kolom van `InputTable` is zo breed als het woord van zijn label
 
@@ -8517,10 +8520,31 @@
   Met 8 pixels naast de stand waren dat er 3.
 - **Alternatieven:** grey-500 (wit haalt daar 4,21:1); 8 pixels naast de stand; alleen de ruimte naast de stand smaller maken; 24 pixels boven en onder de kop op een breed scherm (twee keer zo veel als nu).
 
+## De delen van een speler zijn in licht een tint lichter, en Ingevallen heeft een donker getal
+
+- **Datum:** 23 december 2026
+- **Besluit:** in licht is De hele wedstrijd blauw 700, Gewisseld blauw 500 en Ingevallen de nieuwe stap blauw 450 (`#5287d0`) (#2474).
+  Het getal in het deel Ingevallen is blauw 950, met de nieuwe rol `--hf-colour-text-on-came-on`.
+  Donker en Weggestuurd veranderen niet.
+  - Blauw 450 haalt 3:1 op alle vlakken (3,02:1 op het warme vlak).
+    Blauw 950 haalt 4,97:1 op blauw 450, en wit haalt daar geen 4,5:1.
+  - Gewisseld en Ingevallen verschillen 1,28:1.
+    In de rijen helpen de hoogte en de uitleg, in de balk de volgorde, de getallen en de zin.
+- **Waarom:** de kaart oogt rustiger.
+- **Alternatieven:** de kleuren houden.
+
+## De balkjes van `MatchBars` zijn 22 pixels hoog, met 11 pixels tussen de rijen
+
+- **Datum:** 23 december 2026
+- **Besluit:** een vol balkje is 22 pixels hoog in plaats van 28, en tussen de rijen staat 11 pixels (#2474).
+  De hoogte blijft de gespeelde minuten.
+- **Waarom:** zo zijn de minuten te zien en blijft de kaart compact.
+- **Alternatieven:** gelijke vierkantjes, in één rij of doorlopend (dan vallen de minuten weg).
+
 ## Een legenda eindigt niet op een punt
 
 - **Datum:** 23 december 2026
-- **Besluit:** geen legenda eindigt op een punt, nergens op de site (tot #2474 nog wel die van de kaart "Hoe hij speelde").
+- **Besluit:** geen legenda eindigt op een punt, nergens op de site.
   - Een zin die erop volgt, begint op een eigen regel en houdt zijn punt.
     De legenda is daarvoor een blok (`.hf-table-legend`), dus een pagina zet de zin er gewoon achter.
   - Letters en andere tekens, zoals "W wedstrijden", "Resultaat:" en de "!" van een opvallende uitslag, zijn items van dezelfde legenda als de pictogrammen (`{ abbreviation, name }`), zonder "·" en zonder punten ertussen.
@@ -8528,6 +8552,6 @@
   Op een eigen regel lopen de legenda en de zin niet in elkaar over, en een schermlezer hoort een pauze.
 - **Alternatieven:** de punt overal (sommige legenda's kregen er dan een zonder zin erachter); de zin achter de legenda zonder punt (dan lopen ze in elkaar over); de letters als losse tekst met "·" naast de pictogrammen houden (een blok zet de pictogrammen dan op een eigen regel achter een los "·").
 - **Keuzes bij het bouwen:**
-  - De kaart "Hoe hij speelde" houdt haar punt tot ze verdwijnt (#2474); daarvoor blijft de optie `fullStop` van `tableLegend` bestaan.
+  - De optie `fullStop` van `tableLegend` is weg: haar laatste gebruiker verdween met #2474.
   - De legenda's met letters boven en onder de cijfers van de fans en de tabellen in Beheer zijn ook items van `tableLegend`.
   - Uitleg in hele zinnen houdt haar punt: die van het veld per seizoen, en die onder de grafieken over een selectie die waarschijnlijk niet compleet is.

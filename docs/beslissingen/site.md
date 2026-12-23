@@ -4904,6 +4904,7 @@
 - **Later:** sinds 20 december 2026 heet de zijkolom "Meer cijfers en verhalen over deze speler" als de kaart Van de tribune erin staat (#2233).
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 - **Later:** `loadPlayerSeasonFacts` bewaart de lezing nu ook 5 minuten in het geheugen (#2367, zie _De gegevens van de spelerspagina staan vijf minuten in het geheugen, met een grens van 100 spelers per lezing_).
+- **Later:** de kaart met de uitslagen staat bovenaan de zijkolom, en de kaart over hoe hij speelde staat in de hoofdkolom (_De kaart heet Wedstrijd voor wedstrijd, staat laatst in de hoofdkolom en heeft geen tabel meer_, 23 december 2026).
 
 ## De regel onder de naam is plaats, jaar en leeftijd, en de kerngetallen beginnen met seizoenen en wedstrijden
 
@@ -10867,6 +10868,7 @@
 - **Alternatieven:** twee kolommen erbij in Per seizoen (te breed op 320 pixels); alleen een zin onder de kerngetallen (zegt niets over invallen); percentages in plaats van aantallen (aantallen kan iedereen narekenen); een balk per seizoen (een nieuw grafiekpatroon, kan later); het groen en rood van de uitslagen hergebruiken; een legenda zonder zin.
 - **Later:** de legenda staat niet meer onder de balk maar onder de rijen per wedstrijd, en geldt voor allebei (_De kaart Hoe hij speelde toont per seizoen een balkje per wedstrijd_, 7 december 2026).
   De rest van deze beslissing geldt nog.
+- **Later:** de kaart heet nu Wedstrijd voor wedstrijd en staat in de hoofdkolom (_De kaart heet Wedstrijd voor wedstrijd, staat laatst in de hoofdkolom en heeft geen tabel meer_, 23 december 2026).
 
 ## Een seizoen met 2 punten voor winst zegt onder het kerngetal wat het met 3 punten zou zijn
 
@@ -11402,6 +11404,8 @@
   - Een seizoen met een deel van de opstellingen krijgt in de tabel een sterretje, met de voetnoot "Telt alleen de wedstrijden met een opstelling."
     Zo noemt de regel geen lange rij seizoenen bij een speler uit de jaren negentig.
   - Een seizoen zonder enige wedstrijd van de club in de database krijgt ook bij Alles geen rij: er is niets om te tekenen.
+- **Later:** zie _De kaart heet Wedstrijd voor wedstrijd, staat laatst in de hoofdkolom en heeft geen tabel meer_ (23 december 2026).
+  Het label "Per wedstrijd" en de uitklapper met de tabel zijn weg, en de zin staat boven de rijen.
 
 ## Historie toont de zegereeksen: het record met zijn naaste belager
 
@@ -13652,3 +13656,18 @@
 - **Waarom:** wie die speler wil opzoeken, kan dat meteen, en de pagina is er al.
   De link betekent dat we een pagina hebben, niet dat de speler voor ons speelde.
 - **Alternatieven:** alleen wie echt voor ons gespeeld heeft (dan krijgt een speler met een pagina toch geen link); geen links voor tegenstanders, zoals tot nu toe.
+
+## De kaart heet Wedstrijd voor wedstrijd, staat laatst in de hoofdkolom en heeft geen tabel meer
+
+- **Datum:** 23 december 2026
+- **Besluit:** de kaart Hoe hij speelde heet "Wedstrijd voor wedstrijd" en staat als laatste in de hoofdkolom van de pagina van een speler (#2474).
+  De kaart met de uitslagen staat bovenaan de zijkolom.
+  De links "Op deze pagina:" volgen die volgorde, en het anker is `#wedstrijd-voor-wedstrijd`, zonder oud anker ernaast.
+  - **In de kaart:** de kop, de balk met de aantallen, de zin, de rijen, de legenda en de regel over de dekking.
+  - **Zonder tabel:** elk seizoen heeft een verborgen zin voor een schermlezer met de aantallen van zijn balkjes, zoals "2004/05: 20 keer de hele wedstrijd, 10 keer gewisseld, 6 keer ingevallen, 8 keer niet gespeeld."
+    Weggestuurd en "van 3 wedstrijden geen opstelling" staan erbij als dat zo is, en een deel van 0 valt weg.
+  - **Gevolg:** wie kijkt, leest de totalen in de zin, maar per seizoen geen getallen: die zie je alleen als balkjes.
+    De projecteigenaar koos daarvoor een uitzondering op de regel dat de cijfers van een grafiek zichtbaar zijn (`docs/toegankelijkheid.md`, _Grafieken_).
+- **Waarom:** de rijen zijn in de brede kolom beter te lezen.
+  De zin boven de rijen zegt de totalen, en per seizoen hoort een schermlezer een eigen zin.
+- **Alternatieven:** de namen "Op het veld en op de bank" en "Basis of bank"; de kaart in de zijkolom houden; de tabel houden (een extra blok in een volle kaart).

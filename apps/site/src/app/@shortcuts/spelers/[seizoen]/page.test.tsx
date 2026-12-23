@@ -125,9 +125,9 @@ describe('the bar of the page of a player', () => {
     expect(hrefs(markup)).toEqual([
       '#per-seizoen',
       '#loopbaan',
+      '#uitslagen',
       '#grafiek-per-seizoen',
       '#wanneer-hij-scoort',
-      '#uitslagen',
     ])
     expect(markup).toContain('>Per seizoen<')
     expect(markup).toContain('>Loopbaan<')

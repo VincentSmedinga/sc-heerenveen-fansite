@@ -9,10 +9,11 @@ import {
   PlayerQuartersCard,
   PlayerRecordCard,
   PlayerSeasonBarsCard,
+  rowSentence,
 } from './PlayerChartsCards'
 import { withoutIcons } from './without-icons'
 
-/** The words of the legend of the card Hoe hij speelde, in their order. */
+/** The words of the legend of the card Wedstrijd voor wedstrijd, in their order. */
 const legendOf = (html: string) =>
   [...html.matchAll(/<span class="hf-match-bars-legend-item"><span [^>]*><\/span>([^<]+)<\/span>/g)].map(
     ([, word]) => word,
@@ -110,11 +111,11 @@ const how = (extra: Partial<HowHePlayed>): HowHePlayed => ({
   ...extra,
 })
 
-describe('the card Hoe hij speelde', () => {
+describe('the card Wedstrijd voor wedstrijd', () => {
   it('has a bar with numbers and a legend, both hidden from a screen reader, and a sentence with every number', () => {
     const html = renderToStaticMarkup(<PlayerHowCard how={how({ cameOn: 9, sentOff: 2, whole: 71 })} />)
 
-    expect(html).toMatch(/<h2[^>]*id="hoe-hij-speelde"[^>]*>Hoe hij speelde<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*id="wedstrijd-voor-wedstrijd"[^>]*>Wedstrijd voor wedstrijd<\/h2>/)
     expect(html).toContain('<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers">')
     expect(
       [...html.matchAll(/class="hf-split-bar-part ([^"]+)"[^>]*>(\d+)</g)].map(([, tone, n]) => `${tone} ${n}`),
@@ -167,7 +168,7 @@ describe('the card Hoe hij speelde', () => {
   })
 })
 
-describe('the rows per match of the card Hoe hij speelde', () => {
+describe('the rows per match of the card Wedstrijd voor wedstrijd', () => {
   const perMatch: HowPerMatch = {
     places: 34,
     rows: [
@@ -175,21 +176,44 @@ describe('the rows per match of the card Hoe hij speelde', () => {
       { label: '2007/08', text: 'geen opstellingen' },
       { label: '2026/27', places: [{ height: 0.5, tone: 'came-on' }] },
     ],
-    seasons: [
-      { how: { cameOn: 0, sentOff: 0, substituted: 18, whole: 70 }, season: '2005/06', someLineups: true },
-      { how: { cameOn: 8, sentOff: 0, substituted: 0, whole: 4 }, season: '2026/27', someLineups: false },
-    ],
   }
 
-  it('puts the rows under the bar with "Per wedstrijd" above them, all hidden from a screen reader', () => {
+  it('puts the rows between the sentence and the legend, hidden from a screen reader, with no label or table', () => {
     const html = renderToStaticMarkup(<PlayerHowCard how={how({})} perMatch={perMatch} />)
 
-    expect(html).toContain('<p class="hf-meta" aria-hidden="true"><strong>Per wedstrijd</strong></p>')
     expect(html).toMatch(/<div aria-hidden="true" class="hf-match-bars" style="--hf-match-bars-places:34">/)
-    expect(html.indexOf('hf-split-bar-numbers')).toBeLessThan(html.indexOf('Per wedstrijd'))
+    expect(html.indexOf('hf-split-bar-numbers')).toBeLessThan(html.indexOf('In 74 van zijn'))
+    expect(html.indexOf('In 74 van zijn')).toBeLessThan(html.indexOf('hf-match-bars"'))
     expect(html.indexOf('hf-match-bars"')).toBeLessThan(html.indexOf('hf-match-bars-legend'))
-    expect(html.indexOf('hf-match-bars-legend')).toBeLessThan(html.indexOf('In 74 van zijn'))
-    expect(html).toContain('geen opstellingen')
+    expect(html).not.toContain('Per wedstrijd')
+    expect(html).not.toContain('In cijfers per seizoen')
+    expect(html).not.toMatch(/<table|<details/)
+  })
+
+  it('gives a screen reader a sentence per season with the numbers of its bars', () => {
+    const html = renderToStaticMarkup(<PlayerHowCard how={how({})} perMatch={perMatch} />)
+    const list = html.match(/<ul class="[^"]*hf-visually-hidden[^"]*">(.*?)<\/ul>/)?.[1] ?? ''
+
+    expect([...list.matchAll(/<li>(.*?)<\/li>/g)].map(([, text]) => text)).toEqual([
+      '2005/06: 1 keer de hele wedstrijd, 1 keer niet gespeeld, van 1 wedstrijd geen opstelling.',
+      '2007/08: geen opstellingen.',
+      '2026/27: 1 keer ingevallen.',
+    ])
+  })
+
+  it('names the parts of a season in the order of the bar, and leaves a part of 0 out', () => {
+    const whole = { height: 1, tone: 'whole' } as const
+    const substituted = { height: 0.8, tone: 'substituted' } as const
+    const sentOff = { height: 0.3, tone: 'sent-off' } as const
+
+    expect(
+      rowSentence({
+        label: '2004/05',
+        places: ['no-line-up', sentOff, substituted, whole, whole, 'no-line-up', 'no-line-up'],
+      }),
+    ).toBe(
+      '2004/05: 2 keer de hele wedstrijd, 1 keer gewisseld, 1 keer weggestuurd, van 3 wedstrijden geen opstelling.',
+    )
   })
 
   it('names Niet gespeeld and Geen opstelling in the legend only when the rows have them', () => {
@@ -204,40 +228,5 @@ describe('the rows per match of the card Hoe hij speelde', () => {
       'Gewisseld',
       'Ingevallen',
     ])
-  })
-
-  it('has a closed block with the parts per season, the oldest first, the total of the bar, and a footnote', () => {
-    const full = renderToStaticMarkup(
-      <PlayerHowCard how={how({ counted: 100, substituted: 18, whole: 74 })} perMatch={perMatch} />,
-    )
-    const html = withoutIcons(full)
-    const rows = [...html.matchAll(/<tr[^>]*><th scope="row"[^>]*>(.*?)<\/th>(.*?)<\/tr>/g)].map(
-      ([, header, cells]) => [
-        header?.replace(/<[^>]+>/g, ''),
-        ...[...(cells ?? '').matchAll(/<td[^>]*>(.*?)<\/td>/g)].map(([, cell]) => cell),
-      ],
-    )
-
-    expect(html).toMatch(/<details class="hf-disclosure"><summary>In cijfers per seizoen/)
-    expect(html).not.toMatch(/<details[^>]* open/)
-    expect(rows).toEqual([
-      ['2005/06*, Telt alleen de wedstrijden met een opstelling.', '70', '18', '0', '0'],
-      ['2026/27', '4', '0', '8', '0'],
-      ['Totaal', '74', '18', '8', '0'],
-    ])
-    // Gewisseld and Ingevallen are the columns of tableColumns, with their icons and words.
-    const head = full.slice(full.indexOf('<thead'), full.indexOf('</thead>'))
-
-    expect([...head.matchAll(/<th[^>]*>(.*?)<\/th>/g)].map(([, cell]) => cell?.replace(/<[^>]+>/g, ''))).toEqual([
-      'Seizoen',
-      'Hde hele wedstrijd',
-      'gewisseld',
-      'ingevallen',
-      'Wgweggestuurd',
-    ])
-    expect(head).toContain('hf-match-icon-arrow-out')
-    expect(head).toContain('hf-match-icon-arrow-in')
-    expect(full.replace(/<[^>]+>/g, '')).toContain(' gewisseld ingevallen. H: de hele wedstrijd · Wg: weggestuurd.')
-    expect(html).toContain('Telt alleen de wedstrijden met een opstelling.')
   })
 })

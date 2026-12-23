@@ -52,12 +52,6 @@ describe('tableLegend', () => {
     expect(items.map((item) => item.textContent?.trim())).toEqual(['W wedstrijden', 'punten'])
   })
 
-  it('keeps one full stop for the card "Hoe hij speelde", until that card goes (#2474)', () => {
-    const { container } = render(<p>{tableLegend([tableColumns.played, tableColumns.goals], { fullStop: true })}</p>)
-
-    expect(container.querySelector('.hf-table-legend-item:last-child')?.textContent?.trim()).toBe('doelpunten.')
-  })
-
   it('keeps the icon with the first word of an item, and the rest of the item after it', () => {
     const { container } = render(
       <p>{tableLegend([{ ...tableColumns.points, note: '3 per winst, 1 per gelijkspel' }])}</p>,

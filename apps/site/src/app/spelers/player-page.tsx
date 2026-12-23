@@ -110,8 +110,8 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
 
   const { page } = loaded
   const seasons = await readSeasons(page)
-  // The table Per seizoen and the card Hoe hij speelde follow the choice (#1103, #1880); a page
-  // with nothing to choose counts the same under both.
+  // The table Per seizoen and the card Wedstrijd voor wedstrijd follow the choice (#1103,
+  // #1880); a page with nothing to choose counts the same under both.
   const facts = seasons === undefined ? undefined : await readFacts(page)
   const options = facts === undefined ? [] : playerCompetitionOptions(facts)
   // A choice he has nothing in counts as `all`, so the card never shows an empty table.
@@ -141,7 +141,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const seasonBars = seasons === undefined ? undefined : seasonBarsOf(seasons, page.line)
   const goalQuarters = seasons === undefined ? undefined : goalQuartersOf(seasons)
   const record = seasons === undefined ? undefined : playerRecordOf(seasons, page.line === 'doelman')
-  // Hoe hij speelde follows the choice, like the table Per seizoen (#1880).
+  // Wedstrijd voor wedstrijd follows the choice, like the table Per seizoen (#1880).
   const how = tableSeasons === undefined ? undefined : howHePlayedOf(tableSeasons)
   // Its rows with a bar per match follow the choice too (#2008).
   const perMatch = how === undefined || facts === undefined ? undefined : howPerMatchOf(facts, chosen)
@@ -158,6 +158,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
             ...(ratings === undefined ? [] : ['ratings']),
             ...(seasons === undefined || career === undefined ? [] : ['career']),
             ...(against === undefined ? [] : ['against']),
+            ...(how === undefined ? [] : ['how']),
           ],
           toolbar: switchAddress !== undefined,
         })}
@@ -237,6 +238,11 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
             />
           </Page.Cell>
         )}
+        {how === undefined ? null : (
+          <Page.Cell area="how">
+            <PlayerHowCard how={how} perMatch={perMatch} />
+          </Page.Cell>
+        )}
         <PlayerAsideColumn
           aside={aside}
           charts={
@@ -248,12 +254,11 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
                 />
               )}
               {goalQuarters === undefined ? null : <PlayerQuartersCard quarters={goalQuarters} />}
-              {record === undefined ? null : <PlayerRecordCard record={record} />}
-              {how === undefined ? null : <PlayerHowCard how={how} perMatch={perMatch} />}
             </>
           }
           credit={<PlayerCredit fromStatsApi={facts?.fromStatsApi === true} page={page} />}
           matchHref={({ competition, round, season }) => asideAddresses.get(season)?.get(`${competition}|${round}`)}
+          record={record === undefined ? null : <PlayerRecordCard record={record} />}
           stories={stories === undefined ? null : <TribuneCard place={{ player: page.slug }} stories={stories} />}
         />
       </Page.Main>
@@ -284,7 +289,7 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
   const ratings = seasons === undefined ? undefined : await readRatings(loaded.page)
   const facts = seasons === undefined ? undefined : await readFacts(loaded.page)
   const against = (await readAgainst(loaded.page)) !== undefined
-  // The card Hoe hij speelde follows the choice, as on the page.
+  // The card Wedstrijd voor wedstrijd follows the choice, as on the page.
   const options = facts === undefined ? [] : playerCompetitionOptions(facts)
   const only = competitionMembers(options.includes(competition) ? competition : 'all')
   const how =
