@@ -8,8 +8,11 @@ export type KeyFigure = {
   figure: string
   /** What the number counts, in one word or two, such as `doelpunten`. */
   label: string
-  /** A short line that says what the number covers, such as `in alle competities`. */
-  note: string
+  /**
+   * A short line that says what the number covers, such as `in alle competities`. A compact
+   * row shows none: say under the row what limits the figures.
+   */
+  note?: string
 }
 
 export type KeyFiguresProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> & {
@@ -18,6 +21,12 @@ export type KeyFiguresProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> &
    * four stand two by two at every width. Two or three are not changed by it.
    */
   across?: boolean
+  /**
+   * Small figures with only the word under them: four stand in one row from 28rem of column,
+   * and two by two below it. Such as on the page of a player, where the figures are a summary
+   * above the tables.
+   */
+  compact?: boolean
   /** Two to four figures. */
   figures: readonly KeyFigure[]
 }
@@ -59,13 +68,14 @@ const widthInEm = (figure: string) =>
  * the other. Two or three share the row when they fit, and otherwise wrap: three become two
  * and one, never three and one.
  */
-export const KeyFigures = ({ across = false, className, figures, ...props }: KeyFiguresProps) => (
+export const KeyFigures = ({ across = false, className, compact = false, figures, ...props }: KeyFiguresProps) => (
   <ul
     {...props}
     className={classNames(
       'hf-key-figures',
       figures.length === 4 && 'hf-key-figures-four',
       figures.length === 4 && across && 'hf-key-figures-across',
+      compact && 'hf-key-figures-compact',
       className,
     )}
     role="list"
@@ -85,8 +95,12 @@ export const KeyFigures = ({ across = false, className, figures, ...props }: Key
             {figure}
           </span>{' '}
           <span className="hf-key-figure-label">{label}</span>
-          <span className="hf-key-figure-stop">, </span>
-          <span className="hf-meta hf-key-figure-note">{note}</span>
+          {compact || note === undefined ? null : (
+            <>
+              <span className="hf-key-figure-stop">, </span>
+              <span className="hf-meta hf-key-figure-note">{note}</span>
+            </>
+          )}
         </div>
       </li>
     ))}

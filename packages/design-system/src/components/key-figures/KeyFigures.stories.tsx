@@ -4,14 +4,15 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Heading } from '../heading/Heading'
+import { Text } from '../text/Text'
 import { KeyFigures } from './KeyFigures'
 
 const meta = preview.meta({
   argTypes: {
     figures: {
       description:
-        'Twee tot vier getallen. Elk getal heeft het getal zelf (`figure`), het woord erbij (`label`) en een korte regel die zegt wat het telt (`note`).',
-      table: { type: { summary: '{ figure: string; label: string; note: string }[]' } },
+        'Twee tot vier getallen. Elk getal heeft het getal zelf (`figure`), het woord erbij (`label`) en mag een korte regel hebben die zegt wat het telt (`note`).',
+      table: { type: { summary: '{ figure: string; label: string; note?: string }[]' } },
     },
   },
   component: KeyFigures,
@@ -22,6 +23,7 @@ const meta = preview.meta({
           'Een rij kerngetallen zet twee tot vier grote getallen bovenaan een pagina, zoals bij een speler, zodat de bezoeker in één blik ziet waar het over gaat.',
           'Elk getal staat in een eigen kaart, met een woord en een korte regel die zegt wat het telt; een schermlezer leest elk getal als één zin. Voor feiten met een naam onder elkaar is een `DescriptionList` onder elkaar er.',
           'Een getal blijft op één regel: in een smalle kaart worden de cijfers kleiner.',
+          'Met `compact` zijn de getallen klein, met alleen het woord eronder, voor een samenvatting boven tabellen. Zet dan onder de rij wat de telling beperkt.',
           'Hij is gebouwd uit `Card` en `Text`.',
         ].join('\n'),
       },
@@ -190,4 +192,23 @@ export const FourInNarrowestColumn = meta.story({
       />
     </div>
   ),
+})
+
+export const Compact = meta.story({
+  name: 'Klein, voor een samenvatting',
+  render: () =>
+    onPage(
+      <>
+        <KeyFigures
+          compact
+          figures={[
+            { figure: '2', label: 'seizoenen' },
+            { figure: '44', label: 'wedstrijden' },
+            { figure: '6', label: 'doelpunten' },
+            { figure: '3', label: 'assists' },
+          ]}
+        />
+        <Text appearance="meta">Tussen 2020 en 2022. Uit de wedstrijden met een opstelling.</Text>
+      </>,
+    ),
 })

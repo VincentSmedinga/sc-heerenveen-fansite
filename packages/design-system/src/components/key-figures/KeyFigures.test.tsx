@@ -130,3 +130,26 @@ describe('KeyFigures', () => {
     expect(container.querySelector('ul.hf-key-figures-across')).toBeNull()
   })
 })
+
+describe('a compact row of KeyFigures', () => {
+  const figures = [
+    { figure: '2', label: 'seizoenen', note: 'tussen 2020 en 2022' },
+    { figure: '44', label: 'wedstrijden' },
+  ]
+
+  it('shows each figure with its word and no note', () => {
+    render(<KeyFigures compact figures={figures} />)
+
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['2 seizoenen', '44 wedstrijden'])
+    expect(screen.getByRole('list').classList.contains('hf-key-figures-compact')).toBe(true)
+  })
+
+  it('leaves the comma out for a figure without a note', () => {
+    render(<KeyFigures figures={figures} />)
+
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      '2 seizoenen, tussen 2020 en 2022',
+      '44 wedstrijden',
+    ])
+  })
+})

@@ -1,0 +1,15 @@
+/* The label after a text that a language model wrote. */
+
+@layer hf.components {
+  /* The colour of secondary text, which the class of meta text gives, and never two lines. */
+  .hf-ai-label {
+    color: var(--hf-colour-text-secondary);
+    white-space: nowrap;
+  }
+
+  /* The spark stands in front of the words, in its own colour. */
+  .hf-ai-label > .hf-icon {
+    color: var(--hf-colour-icon-spark);
+    margin-inline: 0 0.3em;
+  }
+}
