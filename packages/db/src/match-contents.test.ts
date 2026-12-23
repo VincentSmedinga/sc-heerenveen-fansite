@@ -10,6 +10,7 @@ import {
   matches,
   matchPlayerRatings,
   matchPredictionCounts,
+  matchReports,
   players,
   staff,
 } from './schema.ts'
@@ -36,6 +37,7 @@ beforeEach(async () => {
     {
       competition: 'Eredivisie' as const,
       home: true,
+      kickoffAt: new Date('2026-10-31T17:45:00Z'),
       matchDate: '2026-10-31',
       opponent: 'N.E.C.',
       round: 'Speelronde 11',
@@ -78,6 +80,8 @@ describe('what goes with a match (#2431)', () => {
   })
 
   it('counts the grades of the archive, and the fans’ grades once: live or as an average', async () => {
+    await database.db.insert(matchReports).values({ matchId, opponentComplete: true, status: 'klaar' })
+
     const [appearance] = await database.db
       .insert(matchAppearances)
       .values({ matchId, ours: true, place: 1, playerId, shirtNumber: 1, sourceName: 'Speler', starter: true })
