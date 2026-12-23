@@ -1,6 +1,15 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { adminUsers, auditLog, clubs, matches, persons, supporters, supporterStories } from '@fansite/db/schema'
+import {
+  adminUsers,
+  auditLog,
+  clubs,
+  matches,
+  persons,
+  players,
+  supporters,
+  supporterStories,
+} from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -48,6 +57,7 @@ beforeEach(async () => {
   await database.db.delete(supporters)
   await database.db.delete(matches)
   await database.db.delete(clubs)
+  await database.db.delete(players)
   await database.db.delete(adminUsers)
   await createAccount(database.db, 'redacteur@example.test', 'editor', 'Ruben')
   editor = (await database.db.select().from(adminUsers))[0]!.id
@@ -262,6 +272,10 @@ describe('a story about a player (#2233)', () => {
     await database.db.delete(persons)
     const [person] = await database.db.insert(persons).values({ name: 'Jan de Vries', slug: 'jan-de-vries' })
 
+    // In a squad, so he has a page.
+    await database.db
+      .insert(players)
+      .values({ personId: person.insertId, searchTerm: 'Jan de Vries', season: '2026/27', sourceName: 'Jan de Vries' })
     await database.db.insert(supporterStories).values({
       personId: person.insertId,
       submittedAt: new Date('2026-11-02T10:00:00Z'),
@@ -287,5 +301,22 @@ describe('a story about a player (#2233)', () => {
 
     expect(html).toContain('Over een persoon.')
     expect(html).toContain('href="/spelers/jan-de-vries"')
+  })
+
+  it('says on both screens that a player without a page is not to be seen, without "Staat op de site"', async () => {
+    await database.db.delete(players)
+    await database.db.update(supporterStories).set({ status: 'approved' })
+
+    const list = await page({ toon: 'op-de-site' })
+    const account = renderToStaticMarkup(
+      await SupporterPage({ params: Promise.resolve({ id: String(fan) }), searchParams: Promise.resolve({}) }),
+    )
+
+    for (const html of [list, account]) {
+      expect(html).toContain('Deze speler heeft geen pagina op de site. Het verhaal is daarom niet te zien.')
+      expect(html).not.toContain('href="/spelers/')
+    }
+    expect(list).toContain('Van de site halen')
+    expect(account).not.toContain('Staat op de site')
   })
 })

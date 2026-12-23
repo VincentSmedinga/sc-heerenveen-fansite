@@ -14,11 +14,13 @@ import { isAtLimit, type OwnStory } from './stories'
 import {
   changeStep,
   deleteStep,
+  noPlayerPageText,
   stepParameter,
   type StoryFormState,
   storyNoticeOf,
   storyNoticeText,
 } from './stories-form'
+import { isAboutPlayerWithoutPage } from './story-name'
 import { Story, StoryState } from './StoryBits'
 import { StoryForm } from './StoryForm'
 
@@ -77,20 +79,21 @@ export async function StoryPageView({
     }
 
     const blocked = supporter.disabledAt !== null
+    const mayWrite = !blocked && open
+    const withoutPage = story !== undefined && isAboutPlayerWithoutPage(story.subject)
 
     if (story !== undefined && step === deleteStep) {
       return (
         <ConfirmDelete
           action={deleteAction}
           intro={intro}
+          mayWrite={mayWrite}
           path={path}
           screenName={supporter.screenName}
           story={story}
         />
       )
     }
-
-    const mayWrite = !blocked && open
 
     if (mayWrite && (story === undefined || step === changeStep)) {
       const mode = story === undefined ? 'create' : 'change'
@@ -114,11 +117,12 @@ export async function StoryPageView({
         {blocked ? <Text>Je account is geblokkeerd. Je kunt niets insturen of wijzigen.</Text> : null}
         {story === undefined ? null : (
           <>
-            {blocked ? null : <StoryState status={story.status} />}
-            {!blocked && story.status === 'rejected' ? (
+            {blocked ? null : <StoryState status={story.status} withoutPage={withoutPage} />}
+            {mayWrite && story.status === 'rejected' ? (
               <Text appearance="meta">Pas je verhaal aan, dan gaat het opnieuw naar de redactie.</Text>
             ) : null}
             <Story screenName={supporter.screenName} submittedAt={story.submittedAt} text={story.text} />
+            {withoutPage ? <Text>{noPlayerPageText}</Text> : null}
             {/* A form that only goes to the next step: the design system has no link as a
                 button. */}
             <Form action={path}>
@@ -160,12 +164,15 @@ export async function StoryPageView({
 function ConfirmDelete({
   action,
   intro,
+  mayWrite,
   path,
   screenName,
   story,
 }: {
   action: () => Promise<void>
   intro: ReactNode
+  /** Whether the fan can write a new story after this one. */
+  mayWrite: boolean
   path: string
   screenName: string
   story: OwnStory
@@ -177,7 +184,16 @@ function ConfirmDelete({
         Verhaal verwijderen?
       </Heading>
       <Story screenName={screenName} submittedAt={story.submittedAt} text={story.text} />
-      <Text>Je verhaal gaat meteen van de site. Daarna kun je een nieuw verhaal schrijven.</Text>
+      {isAboutPlayerWithoutPage(story.subject) ? (
+        <>
+          <Text>{noPlayerPageText}</Text>
+          <Text>Je verhaal gaat meteen weg.</Text>
+        </>
+      ) : (
+        <Text>
+          {`Je verhaal gaat meteen van de site.${mayWrite ? ' Daarna kun je een nieuw verhaal schrijven.' : ''}`}
+        </Text>
+      )}
       <Form action={action}>
         <Form.Actions>
           <Button appearance="danger" type="submit">
