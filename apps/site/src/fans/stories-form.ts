@@ -59,6 +59,9 @@ export function storyNoticeOf(value: unknown): StoryNotice | undefined {
   return typeof value === 'string' && Object.hasOwn(storyNotices, value) ? (value as StoryNotice) : undefined
 }
 
+/** What a fan reads with a story about a player whose page does not exist (issue 2420). */
+export const noPlayerPageText = 'Deze speler heeft nu geen pagina op de site. Je verhaal is daarom niet te zien.'
+
 /** How a story stands, in words: the colour of the tag only adds to them. */
 export const storyStates = {
   approved: { label: 'Staat op de site', tone: 'open' },

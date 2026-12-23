@@ -12687,6 +12687,7 @@
 - **Waarom:** de regels voor de tekst, de grens per dag, het beoordelen en het opheffen van een account gelden zo vanzelf voor beide.
   Een persoon blijft dezelfde over seizoenen heen en na een nieuwe naam.
 - **Alternatieven:** een eigen tabel voor spelers (alles twee keer: opslaan, beoordelen, gegevens en opheffen); het verhaal aan de naam in het adres hangen (raakt los bij een nieuwe naam); bij samenvoegen allebei houden (kan niet met één verhaal per speler).
+- **Later:** zie _Een fan kan een verhaal over een speler zonder pagina lezen en verwijderen, niet wijzigen_ en _Bezoekers zien een verhaal over een speler zonder pagina nergens_ (23 december 2026, #2420).
 
 ## Van de tribune heeft een eigen pagina, `/fans/tribune`, en een plek in de balk van Fans
 
@@ -12710,6 +12711,7 @@
 - **Alternatieven:** "Je verhalen" op Mijn account laten staan (dan zoekt een fan zijn verhalen op een andere plek dan waar hij ze schrijft); de pagina uit de sitemap laten (de pagina is voor iedereen gelijk en heeft een eigen beschrijving).
 - **Keuze bij het bouwen:** "Over een speler" gaat naar de lijst met spelers, want een verhaal over een speler begint op de pagina van die speler.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** zie _Een fan kan een verhaal over een speler zonder pagina lezen en verwijderen, niet wijzigen_ en _Bezoekers zien een verhaal over een speler zonder pagina nergens_ (23 december 2026, #2420).
 
 ## De site neemt de naam van een scheidsrechter uit zijn eigen gegeven
 
@@ -13402,6 +13404,23 @@
   De server leest alleen het vakje van het gekozen profiel.
 - **Waarom:** zonder JavaScript weet de pagina niet welk keuzerondje de redacteur kiest.
 - **Alternatieven:** een tweede stap na het opslaan; één vakje zonder de naam van het profiel.
+
+## Een fan kan een verhaal over een speler zonder pagina lezen en verwijderen, niet wijzigen
+
+- **Datum:** 23 december 2026
+- **Besluit:** bestaat `/spelers/<naam>` niet, dan is de naam bij een verhaal overal gewone tekst en houdt het formulier zijn adres (#2420).
+  De fan kan het verhaal openen en verwijderen.
+  Bij "Alles wat we van je bewaren", dat je vanaf Mijn account opent, staat een aparte link "Bekijken", en een goedgekeurd verhaal heeft niet de Tag "Staat op de site", ook niet in het beheer.
+- **Waarom:** een nieuwe tekst gaat opnieuw naar de redactie, terwijl niemand het verhaal kan lezen.
+- **Alternatieven:** wijzigen toestaan.
+
+## Bezoekers zien een verhaal over een speler zonder pagina nergens
+
+- **Datum:** 23 december 2026
+- **Besluit:** het staat niet onder "Nieuwste verhalen" en telt niet in "In cijfers" (#2420).
+  Komt de speler terug in de selectie, dan staat het er weer.
+- **Waarom:** voor bezoekers is hij dan geen speler van ons (#2412), en zijn eigen pagina met verhalen bestaat niet.
+- **Alternatieven:** het verhaal tonen met zijn naam zonder link.
 
 ## Het beheer zegt "ontbrekende gegevens" in plaats van "gat"
 

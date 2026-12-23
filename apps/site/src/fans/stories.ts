@@ -1,9 +1,11 @@
 import type { Database } from '@fansite/db/client'
 
 import { phaseOf } from '@fansite/db/match-reports'
-import { clubs, type Match, matches, type StoryStatus, supporters, supporterStories } from '@fansite/db/schema'
+import { clubs, type Match, matches, players, type StoryStatus, supporters, supporterStories } from '@fansite/db/schema'
 import { utcToAmsterdam } from '@fansite/db/season'
-import { and, count, countDistinct, desc, eq, inArray } from 'drizzle-orm'
+import { tookPart } from '@fansite/db/took-part'
+import { and, count, countDistinct, desc, eq, exists, inArray, isNull, or, sql } from 'drizzle-orm'
+import { QueryBuilder } from 'drizzle-orm/mysql-core'
 
 import { getPreviewMatch, getPublicReport, getUnknownResultMatch, parseReportSlug } from '../report-data'
 import { seasonSlug } from '../seasons'
@@ -33,6 +35,20 @@ export type OwnStory = {
 export type PublicStory = { id: number; screenName: string; submittedAt: Date; text: string }
 
 export type SaveResult = 'blocked' | 'exists' | 'limited' | 'saved' | 'unchanged'
+
+/**
+ * The condition for what visitors may see: a story at a match, or at a player with a page, so
+ * one who took part in a season (issue 2420).
+ */
+const aboutMatchOrPlayerWithPage = or(
+  isNull(supporterStories.personId),
+  exists(
+    new QueryBuilder()
+      .select({ one: sql`1` })
+      .from(players)
+      .where(and(eq(players.personId, supporterStories.personId), tookPart())),
+  ),
+)
 
 /** The stories about one match or one person. */
 const isAbout = (about: StoryAbout) =>
@@ -125,8 +141,8 @@ export async function latestStoryMatchPath(db: Database, now = new Date()) {
 }
 
 /**
- * The newest stories the public may read, of every match and every player: what the editors
- * approved, of an account that is not blocked, the newest first (#2275).
+ * The newest stories the public may read, of every match and every player with a page: what the
+ * editors approved, of an account that is not blocked, the newest first (#2275).
  */
 export async function listLatestStories(db: Database, limit: number): Promise<LatestStory[]> {
   const rows = await db
@@ -140,7 +156,7 @@ export async function listLatestStories(db: Database, limit: number): Promise<La
     })
     .from(supporterStories)
     .innerJoin(supporters, eq(supporters.id, supporterStories.supporterId))
-    .where(and(eq(supporterStories.status, 'approved'), mayTakePartCondition))
+    .where(and(eq(supporterStories.status, 'approved'), mayTakePartCondition, aboutMatchOrPlayerWithPage))
     .orderBy(desc(supporterStories.submittedAt), desc(supporterStories.id))
     .limit(limit)
   const subjects = await readStorySubjects(db, rows)
@@ -267,7 +283,7 @@ export async function storyFigures(db: Database) {
     })
     .from(supporterStories)
     .innerJoin(supporters, eq(supporters.id, supporterStories.supporterId))
-    .where(and(eq(supporterStories.status, 'approved'), mayTakePartCondition))
+    .where(and(eq(supporterStories.status, 'approved'), mayTakePartCondition, aboutMatchOrPlayerWithPage))
 
   return { matches: row?.matches ?? 0, players: row?.players ?? 0, stories: row?.stories ?? 0 }
 }

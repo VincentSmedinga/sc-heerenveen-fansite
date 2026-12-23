@@ -2394,6 +2394,8 @@ Op `/fans/fan-e-tribune/spelers/<naam>` doet een fan hetzelfde bij een speler va
 Een fan heeft hoogstens één verhaal per wedstrijd en één per speler.
 Beide formulieren delen `StoryPageView.tsx` en `story-send.ts`.
 Waar een verhaal bij hoort, leest `story-subject.ts`.
+Bestaat `/spelers/<naam>` niet, omdat de speler niet meedeed of er geen speler uit een selectie meer aan de persoon hangt, dan heeft het onderwerp geen `publicPath` en houdt het formulier zijn adres (#2420).
+Zijn naam is dan overal gewone tekst, de fan kan het verhaal alleen lezen en verwijderen, en `stories.ts` laat het weg uit de nieuwste verhalen en uit "In cijfers".
 Het verhaal staat pas op de site als de redactie het op `/beheer/tribune` goedkeurt.
 Bij een verhaal over een speler zegt het beheer dat het over een persoon gaat (`src/beheer/StorySubjectLink.tsx`).
 Voegt de redactie twee personen samen, dan gaan de verhalen mee (zie het [databasepakket](../../packages/db/README.md)).
@@ -2404,7 +2406,7 @@ De verhalen staan in de tabel `supporter_stories`, op de pagina Fan ’e tribune
 
 `/fans/fan-e-tribune` (`app/fans/fan-e-tribune/page.tsx`, #2275) is de start van de verhalen en het vijfde onderdeel in de balk van Fans, met een eigen kleur: blauwgroen (`game="tribune"` op `Card`).
 Een bezoeker leest wat Fan ’e tribune is, kan inloggen (`PageLogIn`) en leest de drie nieuwste verhalen van iedereen, met links "In cijfers" en de spelregels.
-Een fan die is ingelogd, krijgt een kaart om te schrijven, "Je verhalen" met een kaart per verhaal (met de Tag en de link "Wijzigen" naar het formulier) en de nieuwste verhalen.
+Een fan die is ingelogd, krijgt een kaart om te schrijven, "Je verhalen" met een kaart per verhaal (met de Tag en de link "Wijzigen" naar het formulier, of "Bekijken" bij een speler zonder pagina) en de nieuwste verhalen.
 De kaart om te schrijven heeft twee links in een balk: "Over de laatste wedstrijd" gaat naar het formulier van de nieuwste gespeelde wedstrijd met een pagina (`latestStoryMatchPath`), "Over een speler" naar de lijst met spelers.
 Een geblokkeerd account ziet "Je verhalen" om ze te lezen en te verwijderen, en geen kaart om te schrijven.
 De pagina is voor een bezoeker gelijk voor iedereen: hij staat in de sitemap en `robots.txt` staat hem toe, en voor een fan zegt hij `noindex`.
