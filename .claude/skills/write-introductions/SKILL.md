@@ -1,0 +1,158 @@
+---
+name: write-introductions
+description: Write or refresh a round of player introductions, from the fact sheets to a reviewed pull request. Use as the Builder when an issue asks for introductions of players, when `introductions check` names changed fact sheets, or when the owner has remarks on the texts.
+argument-hint: <issue number>
+---
+
+# Write introductions
+
+You are the Builder of issue $ARGUMENTS, a round of player introductions.
+Follow the Builder role (`roles:build`, or _Without the plugin_ in `AGENTS.md`) for the rest of the work; this skill only holds what is specific to a round.
+
+**Read `apps/site/src/player-introductions.md` in full first.**
+It holds the rules for the texts and the fixed facts; this skill doesn't repeat them.
+The texts are in `player-introductions.json` and the facts in `player-fixed-facts.json`, beside it.
+The owner approves every text on acceptance, after the merge.
+
+No fact sheet, text of a life story or other data from a database goes into the repository or an issue.
+The pull request lists only what step 6 names.
+
+## 1. What has to be there
+
+You only read both databases.
+
+- `fansite_acc`, the copy of acceptance. Its age, in UTC:
+
+  ```sh
+  docker compose exec -T mariadb mariadb fansite_acc -e 'SELECT dumped_at, loaded_at FROM acceptance_copy'
+  ```
+
+- `oldsite_fansitedb`, the old database with the life stories (`speler.bio`).
+
+A copy that is missing, or older than a data fix the round depends on: ask the owner for a new one.
+Never fetch one yourself.
+
+Set this in the shell of every command below, run from the root of your worktree:
+
+```sh
+export DATABASE_URL=mysql://root@127.0.0.1:3306/fansite_acc
+```
+
+`../../.env not found` on stderr is harmless.
+
+## 2. Choose the players
+
+- Take the players the issue names, or choose by its criteria.
+- Skip whoever already has a text.
+- Skip the current squad unless the issue asks for it: their texts go stale within weeks.
+  They are the rows of `players` with the latest `season`.
+- `persons` has the slug, the Wikipedia title (`wikipedia_page`) and the birth date.
+- A player whose sheet has too little for a text that says more than the figures gets none.
+  Name them in the pull request, and don't fill up the number with a weak text.
+
+## 3. Sheets and fixed facts
+
+Fetch the sheets into your scratchpad, never into the repository:
+
+```sh
+pnpm --silent --filter site introductions facts <slug>
+```
+
+A player's life story is in `oldsite_fansitedb`.
+Match on name and birth date, then read one story at a time.
+The table also holds e-mail addresses, so never `SELECT *`.
+
+```sh
+docker compose exec -T mariadb mariadb oldsite_fansitedb -e "SELECT code, voornaam, tussenvoegsel, achternaam, geb_dt, CHAR_LENGTH(bio) FROM speler WHERE achternaam='<name>'"
+docker compose exec -T mariadb mariadb oldsite_fansitedb -e "SELECT bio FROM speler WHERE code='<code>'"
+```
+
+Take single lasting football facts, in your own words, and check each against the Dutch Wikipedia.
+Ask for the pages in batches, about 25 titles a request, with a pause of some seconds between requests: one request per page gets refused.
+
+```sh
+curl -sS -G https://nl.wikipedia.org/w/api.php -A 'football-fact-check/1.0' --data-urlencode 'titles=<title>|<title>' -d action=query -d prop=revisions -d rvprop=content -d rvslots=main -d redirects=1 -d maxlag=5 -d format=json -d formatversion=2
+```
+
+**Differences don't disappear.**
+Where our data, the archive and Wikipedia disagree, such as a season we miss, another birthplace or another year, list it apart for the owner, and keep the doubtful fact out of the text.
+Don't correct the data yourself.
+Look for missing seasons before you write: a text that counts seasons is wrong when one is missing.
+
+## 4. Write in groups of about twelve
+
+Put each text and its `factsHash` in `player-introductions.json`.
+Take the hashes from a branch that is up to date with `main`, because a change to the sheet's code changes them.
+Run the check after each group, so a fault in your way of working shows early:
+
+```sh
+pnpm --silent --filter site introductions check <slug> <slug>
+```
+
+It exits with an error for a finding and for a changed sheet alike.
+A word it takes for a name: rewrite the sentence, or add the word to the lists in `introduction-check.ts`.
+
+- Tell what the player did: a match, a goal, a move.
+  A text that leans on figures repeats the page.
+- Vary the openings over all texts, those of earlier rounds too.
+  This lists them:
+
+  ```sh
+  node -e 'for (const [slug, { text }] of Object.entries(require("./apps/site/src/player-introductions.json"))) console.log(text.split(" ").slice(0, 5).join(" "), " ·", slug)' | sort
+  ```
+
+## 5. Read every text beside its sheet
+
+The check knows whether a number or a name is on the sheet, not whether the sentence is true.
+The Reviewer found these, which the check let through:
+
+- a judgement or a reason ("we had a hard time against him", "that was because of");
+- a word that says more than the fact: "straight away", "in the starting line-up" where the fact only says he played, a month where it gives a year;
+- a claim about a first time, in other words than "first", without every report;
+- a private fact, such as one about a twin's birth, also in the fixed facts;
+- a total or count that isn't complete, or that sits beside the wrong noun ("often as a substitute" read as how he scored).
+
+Read for each sentence: which line of the sheet or which fixed fact says this?
+
+## 6. The pull request
+
+Run the whole check once more without slugs.
+The Reviewer can't use `fansite_acc`, so the list below is all they can verify against.
+The description names:
+
+- the date of the copy and the outcome of the check;
+- per player the text, the search description, every match and fixed fact the text rests on, and which facts are "alleen uit het archief";
+- the players you left out, and why;
+- the differences between sources;
+- that there are no screenshots, because only texts about real players change.
+
+A description takes 65,536 characters: put the rest in a comment and say so in the description.
+
+The search descriptions come from the site's own code:
+
+```sh
+cd apps/site && node --import ./scripts/register-ts.js --input-type=module -e "
+import { connect } from '@fansite/db/client'
+import { playerDescription } from './src/player-description.ts'
+import { findPlayerPage } from './src/player-page.ts'
+import { readFactSheet } from './src/player-fact-sheet.ts'
+const { db, close } = connect(process.env.DATABASE_URL)
+for (const slug of process.argv.slice(1)) {
+  const found = await findPlayerPage(slug, db)
+  const sheet = await readFactSheet(db, slug)
+  console.log(slug, '|', playerDescription(found.page, sheet.totals.goals))
+}
+await close()
+" <slug> <slug>
+```
+
+## Refresh changed facts
+
+`introductions check` names the players whose sheet changed since their text was written.
+Read the new sheet beside the old text, rewrite what no longer holds or misses the story, and set the new `factsHash`.
+Change only those texts, in a pull request of their own.
+
+## Remarks of the owner
+
+Change the texts the owner names.
+A remark that holds for more texts goes into the rules in `player-introductions.md`, and into the check where code can see it, before you write new texts.
