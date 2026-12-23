@@ -28,6 +28,11 @@ describe('the colours of the bar of sub-pages', () => {
     expect(sub.match(/var\(--hf-colour-[a-z-]+\)/g)?.sort()).toEqual(
       [
         'var(--hf-colour-accent-on-header)',
+        'var(--hf-colour-accent-shortcuts)',
+        'var(--hf-colour-background-surface)',
+        'var(--hf-colour-background-surface-strong)',
+        'var(--hf-colour-text-link)',
+        'var(--hf-colour-text-link-hover)',
         'var(--hf-colour-background-submenu)',
         'var(--hf-colour-background-submenu)',
         'var(--hf-colour-background-submenu-pressed)',
@@ -163,10 +168,28 @@ describe('the bar on its own in navigation.css', () => {
     expect(alone).toContain(
       'padding-inline: calc(max(var(--hf-page-inset), env(safe-area-inset-left, 0px)) - var(--hf-space-s))',
     )
-    expect(alone).toContain('env(safe-area-inset-right, 0);')
+    expect(alone).toContain('env(safe-area-inset-right, 0px)')
   })
 
-  it('runs on to the edge of the screen under 66rem and ends at the edge of the column from 66rem', () => {
+  it('wraps its links at any width, so no row scrolls', () => {
+    const list = rule('.hf-page-shortcuts-list.hf-navigation-bar-list')
+
+    expect(list).toContain('flex-wrap: wrap;')
+    expect(list).toContain('inline-size: auto;')
+    expect(list).toContain('min-inline-size: 0;')
+  })
+
+  it('has a lighter second bar: the strong surface, links in the colour of links, its own ring and line', () => {
+    expect(rule('.hf-navigation-bar-light')).toContain('background-color: var(--hf-colour-background-surface-strong);')
+    expect(rule('.hf-navigation-bar-light')).toContain('--hf-colour-focus: revert-layer;')
+    const link = rule('.hf-navigation-bar-light')
+
+    expect(link).toContain('--hf-colour-text-on-header: var(--hf-colour-text-link);')
+    expect(link).toContain('--hf-colour-accent-on-header: var(--hf-colour-accent-shortcuts);')
+  })
+
+  it('keeps the margin of the page at the end under 66rem and ends at the edge of the column from 66rem', () => {
+    expect(alone).toContain('max(var(--hf-page-margin), env(safe-area-inset-right, 0px))')
     expect(alone).toMatch(
       /@media \(width >= 66rem\) \{\s*padding-inline-end: max\(var\(--hf-page-inset\), env\(safe-area-inset-right, 0px\)\);/,
     )
@@ -189,8 +212,7 @@ describe('the bar on its own in navigation.css', () => {
     expect(link).toContain('min-block-size: 2.25rem;')
   })
 
-  it('puts the button at the end of a bar that is wider than the row, and keeps it a pill', () => {
-    expect(css).toMatch(/\.hf-navigation-bar-list \{[^}]*min-inline-size: 100%/)
+  it('puts the button at the end of the last line, and keeps it a pill', () => {
     expect(css).toMatch(/\.hf-navigation-bar-end \{[^}]*margin-inline-start: auto/)
     expect(css).toMatch(/:where\(\.hf-navigation-bar-end \.hf-navigation-sublink\) \{[^}]*border: 0/)
   })
@@ -232,7 +254,7 @@ describe('a sub-page link in navigation.css', () => {
     expect(css).not.toMatch(/outline|:focus/)
   })
 
-  const current = link.match(/&\[aria-current='page'\] \{(.*)\n {4}\}/s)?.[1] ?? ''
+  const current = link.match(/&:is\(\[aria-current='page'\], \[aria-current='true'\]\) \{(.*)\n {4}\}/s)?.[1] ?? ''
 
   it('tells the current page by the heavier submenu weight and the red line of the menu, 3px thick, and not by colour alone', () => {
     expect(current).toContain('font-weight: var(--hf-submenu-current-font-weight);')
@@ -249,8 +271,8 @@ describe('a sub-page link in navigation.css', () => {
   })
 
   it('keeps its line under the mouse, because the rule of the current page comes after the one of the mouse', () => {
-    expect(link.indexOf("&[aria-current='page']")).toBeGreaterThan(link.indexOf('&:hover'))
-    expect(link.indexOf("&[aria-current='page']")).toBeGreaterThan(link.indexOf('&:active'))
+    expect(link.indexOf("&:is([aria-current='page'], [aria-current='true'])")).toBeGreaterThan(link.indexOf('&:hover'))
+    expect(link.indexOf("&:is([aria-current='page'], [aria-current='true'])")).toBeGreaterThan(link.indexOf('&:active'))
   })
 
   it('has no pill when pressed on the current page, where the line would drop under 3:1', () => {

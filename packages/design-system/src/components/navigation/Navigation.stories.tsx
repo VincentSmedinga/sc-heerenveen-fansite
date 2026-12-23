@@ -11,7 +11,7 @@ import {
   exampleMenuWithSubpages,
 } from '../../docs/ExamplePage'
 import { Navigation } from './Navigation'
-import { NavigationBar } from './NavigationBar'
+import { NavigationBar, type NavigationBarSubitem } from './NavigationBar'
 
 const meta = preview.meta({
   args: { items: exampleMenu, label: 'Hoofdmenu' },
@@ -170,39 +170,52 @@ export const MoreEscape = meta.story({
   },
 })
 
-const screens = [
-  { href: '#beheer', label: 'Beheer' },
-  { href: '#berichten', label: 'Berichten' },
-  { current: true, href: '#artikelen', label: 'Artikelen' },
+const firstRow = [
+  { href: '#overzicht', label: 'Overzicht' },
+  { current: 'section' as const, href: '#voetbal', label: 'Voetbal' },
+  { href: '#redactie', label: 'Redactie' },
+  { href: '#fans', label: 'Fans' },
+  { href: '#account', label: 'Account' },
+]
+
+const secondRow = [
   { href: '#wedstrijden', label: 'Wedstrijden' },
-  { href: '#bezoek', label: 'Bezoek' },
+  { href: '#spelers', label: 'Spelers' },
+  { href: '#clubs', label: 'Clubs' },
+  { current: true, href: '#stadions', label: 'Stadions' },
+  { href: '#scheidsrechters', label: 'Scheidsrechters' },
 ]
 
 // A function as the action keeps the story on the page; the site passes a server action.
 const logOut = () => undefined
 
 // The bar on its own goes under the main menu, so the stories show it there.
-const aloneBar = (subitems: typeof screens, button: boolean) => () => (
+const aloneBar = (first: NavigationBarSubitem[], second: NavigationBarSubitem[] | undefined) => () => (
   <>
     <Navigation appearance="header" items={exampleMenuAt('Forum')} label="Hoofdmenu" />
-    <NavigationBar
-      {...(button ? { end: { action: logOut, label: 'Uitloggen' } } : {})}
-      label="Beheer"
-      subitems={subitems}
-    />
+    <NavigationBar end={{ action: logOut, label: 'Uitloggen' }} label="Beheer" subitems={first} />
+    {second ? <NavigationBar label="Voetbal" subitems={second} tone="light" /> : null}
   </>
 )
 
 export const Alone = meta.story({
   name: 'Losse balk',
   parameters: story(
-    'De balk van een onderdeel op zichzelf, onder het hoofdmenu: een `nav` met de naam "Beheer". Een knop zoals Uitloggen staat met `end` achteraan in de rij.',
+    'De balk van een onderdeel op zichzelf, onder het hoofdmenu: een `nav` met de naam "Beheer". Een knop zoals Uitloggen staat met `end` achteraan. Wat niet past, loopt door op een nieuwe regel.',
   ),
-  render: aloneBar(screens, true),
+  render: aloneBar(
+    [
+      { current: true, href: '#overzicht', label: 'Overzicht' },
+      { href: '#artikelen', label: 'Artikelen' },
+    ],
+    undefined,
+  ),
 })
 
-export const AloneOne = meta.story({
-  name: 'Losse balk: één scherm',
-  parameters: story('Heeft het onderdeel één scherm voor deze rol, dan is de balk een rij van één link.'),
-  render: aloneBar([screens[1]!], false),
+export const AloneTwoRows = meta.story({
+  name: 'Losse balk: twee regels',
+  parameters: story(
+    'Een tweede balk met `tone="light"` staat eronder, op een lichter vlak, met de pagina’s van het onderdeel dat in de eerste balk huidig is (`current: \'section\'`). Elke balk is een `nav` met een eigen naam.',
+  ),
+  render: aloneBar(firstRow, secondRow),
 })

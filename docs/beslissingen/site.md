@@ -2151,6 +2151,7 @@
 - **Later:** zie _De balk komt via een slot in de layout, een parallelle route_ (27 oktober 2026): ook `/beheer` vult het slot `@shortcuts`, met een route voor de startpagina en een voor alles eronder.
 - **Later:** zie _Uitloggen is de laatste knop van de balk van het beheer_ (2 november 2026): Uitloggen staat niet op de startpagina maar in de balk, op elke pagina; wie is ingelogd (het adres en de rol) blijft onder de kop op de startpagina.
 - **Later:** zie _Eén balk voor de subpagina's van het hoofdmenu en de schermen van een onderdeel_ in `designsysteem.md` (2 november 2026): `SectionBar` bestaat niet meer; het beheer gebruikt `NavigationBar` met een `label`, en die balk eindigt vanaf 66rem aan de rand van de kolom.
+- **Later:** zie _Het menu van het beheer heeft vier groepen in twee regels_ (23 december 2026): de ene rij met alle schermen is nu twee regels met groepen, die afbreken en niet schuiven; "Beheer" heet daarin Overzicht.
 
 ## Een ontwerp voor een telefoon is het ontwerp voor het hele beheer
 
@@ -2200,6 +2201,7 @@
   In de balk passen het adres en de rol niet op een telefoon, en wie wil weten met welk account hij is ingelogd, vindt het op de startpagina.
 - **Alternatieven:** Uitloggen vast in beeld aan het rechteruiteinde, buiten de scrollende rij (neemt op een telefoon ruimte van de schermen); een tweede regel onder de koppelingen (de balk wordt twee regels hoog op elke pagina); een koppeling naar een uitlogpagina (een extra stap en een pagina erbij); het adres als `title` of verborgen tekst bij de knop (een tooltip bestaat niet op een telefoon).
 - **Later:** zie _Eén balk voor de subpagina's van het hoofdmenu en de schermen van een onderdeel_ in `designsysteem.md` (2 november 2026): de prop `end` zit op `NavigationBar`, dat een `label` moet hebben, en `SectionBar` bestaat niet meer.
+- **Later:** zie _Het menu van het beheer heeft vier groepen in twee regels_ (23 december 2026): Uitloggen is de laatste knop van de eerste regel, en die schuift niet meer maar breekt af.
 
 ## De regel van een wedstrijd zegt niet "Thuis" of "Uit"
 
@@ -13576,3 +13578,19 @@
   - **Een land** zonder bijvoeglijk naamwoord in `demonyms.ts` noemt ze niet.
 - **Waarom:** ze typeert de speler, is voor elke speler gelijk van opbouw en hoeft niet nagekeken te worden.
 - **Alternatieven:** een geschreven zin per tekst.
+
+## Het menu van het beheer heeft vier groepen in twee regels
+
+- **Datum:** 23 december 2026
+- **Besluit:** het menu van het beheer heeft een eerste regel met Overzicht, Voetbal, Redactie, Fans, Account en Uitloggen, en daaronder op een lichter vlak de pagina's van de groep waarin je bent (#2455).
+  - **De groepen:** Voetbal (Wedstrijden, Spelers, Clubs, Stadions, Scheidsrechters), Redactie (Artikelen, Berichten, Fankwis), Fans (Fan ’e tribune, Fanaccounts) en Account (Mijn account, Accounts).
+    Een groep opent zijn eerste pagina.
+  - **Geen tweede regel** op Overzicht en bij een groep met één pagina; de groeplink is dan de huidige pagina.
+    Een auteur heeft één regel met zijn pagina's.
+  - **De huidige groep** heeft `aria-current="true"` en ziet eruit als de huidige pagina.
+  - **Een pagina onder `/beheer/personen`** hoort bij Spelers.
+  - **Het scherm Fans heet Fanaccounts**, omdat de groep Fans heet.
+    Het adres blijft.
+  - **Breedte:** de regels breken af en schuiven niet; dat geldt alleen voor de losse balk, niet voor het menu van de openbare site.
+- **Waarom:** je ziet waar je bent en komt met één klik bij de andere pagina's van de groep.
+- **Alternatieven:** één knop "Alles" met een paneel (elke stap kost twee klikken en je ziet niet waar je bent); groepen alleen op de startpagina met links naar de andere pagina's in een kaart (veel pagina's veranderen en Stadions is moeilijk te vinden).

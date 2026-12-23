@@ -19,40 +19,40 @@ test('gives an author the start, the articles and his account, by his first name
 
   const bar = page.getByRole('navigation', { name: 'Beheer' })
 
-  await expect(bar.getByRole('link')).toHaveText(['Beheer', 'Artikelen', 'Fankwis', 'Mijn account (Auteur)'])
+  await expect(bar.getByRole('link')).toHaveText(['Overzicht', 'Artikelen', 'Fankwis', 'Mijn account (Auteur)'])
   await expect(bar.getByRole('button')).toHaveText(['Uitloggen'])
   await expect(bar.getByRole('link', { name: 'Artikelen' })).toHaveAttribute('aria-current', 'page')
   expect(await checkPage(page)).toEqual([])
 })
 
-test('gives the owner every screen and marks the one below which the page is', async ({ baseURL, context, page }) => {
+test('gives the owner the groups, and marks the page and its group', async ({ baseURL, context, page }) => {
   await context.addCookies([adminCookie(host(baseURL), 'owner')])
   await page.goto('/beheer/artikelen/nieuw')
 
   const bar = page.getByRole('navigation', { name: 'Beheer' })
 
-  await expect(bar.getByRole('link')).toHaveText([
-    'Beheer',
-    'Berichten',
-    'Artikelen',
-    'Fankwis',
-    'Wedstrijden',
-    'Spelers',
-    'Stadions',
-    'Clubs',
-    'Scheidsrechters',
-    'Fans',
-    'Fan ’e tribune',
-    'Accounts',
-    'Mijn account (Eigenaar)',
-  ])
-  await expect(bar.locator('[aria-current="page"]')).toHaveText('Artikelen')
+  await expect(bar.getByRole('link')).toHaveText(['Overzicht', 'Voetbal', 'Redactie', 'Fans', 'Account'])
   await expect(bar.getByRole('button')).toHaveText(['Uitloggen'])
 
+  const editorial = page.getByRole('navigation', { name: 'Redactie' })
+
+  await expect(editorial.getByRole('link')).toHaveText(['Artikelen', 'Berichten', 'Fankwis'])
+  await expect(editorial.locator('[aria-current="page"]')).toHaveText('Artikelen')
+  await expect(bar.locator('[aria-current="true"]')).toHaveText('Redactie')
+
   await bar.getByRole('link', { name: 'Fans' }).click()
-  await expect(page).toHaveURL(/\/beheer\/supporters$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Fans' })).toBeVisible()
-  await expect(bar.locator('[aria-current="page"]')).toHaveText('Fans')
+  await expect(page).toHaveURL(/\/beheer\/tribune$/)
+  await page.getByRole('navigation', { name: 'Fans' }).getByRole('link', { name: 'Fanaccounts' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Fanaccounts' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Fans' }).locator('[aria-current="page"]')).toHaveText(
+    'Fanaccounts',
+  )
+
+  await bar.getByRole('link', { name: 'Account' }).click()
+  await expect(page.getByRole('navigation', { name: 'Account' }).getByRole('link')).toHaveText([
+    'Mijn account (Eigenaar)',
+    'Accounts',
+  ])
 })
 
 test('is no longer on the start page of the admin, which keeps the first name and the role', async ({
@@ -68,13 +68,13 @@ test('is no longer on the start page of the admin, which keeps the first name an
   await expect(page.getByRole('main').getByRole('button', { name: 'Uitloggen' })).toHaveCount(0)
 })
 
-test('has Uitloggen at the right on a desktop, after the screens', async ({ baseURL, context, page }) => {
+test('has Uitloggen at the right on a desktop, after the groups', async ({ baseURL, context, page }) => {
   await context.addCookies([adminCookie(host(baseURL), 'editor')])
   await page.setViewportSize({ height: 800, width: 900 })
   await page.goto('/beheer/supporters')
 
   const bar = page.getByRole('navigation', { name: 'Beheer' })
-  const last = await bar.getByRole('link', { name: 'Mijn account (Redacteur)' }).boundingBox()
+  const last = await bar.getByRole('link', { name: 'Account' }).boundingBox()
   const logOut = await bar.getByRole('button', { name: 'Uitloggen' }).boundingBox()
   const barBox = await bar.boundingBox()
 
@@ -84,35 +84,63 @@ test('has Uitloggen at the right on a desktop, after the screens', async ({ base
   expect(logOut!.height).toBeGreaterThanOrEqual(24)
 })
 
-for (const width of [390, 320]) {
-  // At 320 pixels the links wrap instead of scrolling (WCAG 1.4.10), so the bar is no longer
-  // one row there; Uitloggen is then the last one that wraps.
-  test(`reaches Uitloggen with the keyboard after the links on ${width} pixels, with no sideways page scroll`, async ({
+// The rows wrap instead of scrolling, so nothing is out of sight (WCAG 1.4.10).
+for (const width of [1280, 900, 390, 320]) {
+  test(`has no row that scrolls on ${width} pixels, and tabs from Uitloggen to the second row`, async ({
     baseURL,
     context,
     page,
   }) => {
-    await context.addCookies([adminCookie(host(baseURL), 'editor')])
+    await context.addCookies([adminCookie(host(baseURL), 'owner')])
     await page.setViewportSize({ height: 800, width })
-    await page.goto('/beheer/berichten')
+    await page.goto('/beheer/stadions')
 
     const bar = page.getByRole('navigation', { name: 'Beheer' })
+    const pages = page.getByRole('navigation', { name: 'Voetbal' })
 
-    // The last link is Mijn account, by the first name of the account.
-    await bar.getByRole('link', { name: 'Mijn account (Redacteur)' }).focus()
+    await bar.getByRole('button', { name: 'Uitloggen' }).focus()
     await page.keyboard.press('Tab')
+    await expect(pages.getByRole('link', { name: 'Wedstrijden' })).toBeFocused()
 
-    const logOut = bar.getByRole('button', { name: 'Uitloggen' })
+    for (const row of [bar, pages]) {
+      expect(
+        await row.evaluate((nav) =>
+          [nav, ...nav.querySelectorAll('*')].every((el) => el.scrollWidth <= el.clientWidth || el.clientWidth === 0),
+        ),
+      ).toBe(true)
 
-    await expect(logOut).toBeFocused()
-    await expect(logOut).toBeInViewport()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-
-    if (width > 320) {
-      expect((await bar.boundingBox())!.height).toBeLessThan(60)
+      for (const item of await row.locator('a, button').all()) {
+        await expect(item).toBeInViewport()
+        expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(24)
+      }
     }
+
+    if (width >= 900) {
+      expect((await bar.boundingBox())!.height).toBeLessThan(60)
+      expect((await pages.boundingBox())!.height).toBeLessThan(60)
+    }
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    expect(await checkPage(page)).toEqual([])
   })
 }
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('has both rows as plain links', async ({ baseURL, context, page }) => {
+    await context.addCookies([adminCookie(host(baseURL), 'editor')])
+    await page.goto('/beheer/berichten')
+
+    await expect(page.getByRole('navigation', { name: 'Redactie' }).getByRole('link')).toHaveText([
+      'Artikelen',
+      'Berichten',
+      'Fankwis',
+    ])
+    await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Voetbal' }).click()
+    await expect(page).toHaveURL(/\/beheer\/wedstrijden/)
+  })
+})
 
 // The session is the test's own: logging out ends it, and the shared session of the global
 // setup must stay.

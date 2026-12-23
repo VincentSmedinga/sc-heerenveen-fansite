@@ -1516,10 +1516,13 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   Staat een nieuwe pagina bedoeld open, dan noem je haar in `open` in die test.
 - `/beheer` is de startpagina: wie is ingelogd (de voornaam, of het adres zonder voornaam, en de rol), een tegel (`Tile` van het designsysteem) voor elk scherm van die rol in de hoofdkolom.
   `src/beheer/screens.ts` zegt welke rol welk scherm ziet; `src/beheer/routes.test.ts` controleert dat elke pagina en actie de rol vraagt die erbij hoort.
-  In de balk heet de link naar Mijn account "Mijn account (Eva)", met de voornaam van het account.
-  Onder het hoofdmenu staat op elke pagina onder `/beheer` (behalve de inlogpagina's) de balk met de schermen van de rol: `NavigationBar` van het designsysteem, met een `label`, getekend door `AdminBar` in het slot `@shortcuts` (`app/@shortcuts/beheer`).
-  De knop Uitloggen is het laatste item van die balk (de prop `end`): een knop in een formulier met de serveractie `logOut`, dus een POST die ook zonder JavaScript werkt.
-  Op een bureaublad staat hij rechts in de balk; op een telefoon schuift hij mee met de schermen.
+  Onder het hoofdmenu staat op elke pagina onder `/beheer` (behalve de inlogpagina's) het menu van het beheer: `NavigationBar` van het designsysteem, met een `label`, getekend door `AdminBar` in het slot `@shortcuts` (`app/@shortcuts/beheer`).
+  De eerste regel heeft Overzicht, de groepen Voetbal, Redactie, Fans en Account, en rechts Uitloggen.
+  De tweede, lichtere regel (`tone="light"`) heeft de pagina's van de groep waarin je bent; op Overzicht en bij een groep met één pagina is hij er niet, en een auteur heeft één regel met zijn pagina's.
+  `menuFor` in `src/beheer/screens.ts` maakt beide regels uit `screenGroups`.
+  De link naar Mijn account heet "Mijn account (Eva)", met de voornaam van het account.
+  De knop Uitloggen is het laatste item van de eerste regel (de prop `end`): een knop in een formulier met de serveractie `logOut`, dus een POST die ook zonder JavaScript werkt.
+  Past een regel niet, dan loopt hij door op een nieuwe regel.
   De kaart "Te doen" staat in een sectie met een naam naast de tegels (`Page.Section`) en er alleen als er iets wacht: afwijkingen van Wikipedia op een besluit, vastgehouden wijzigingen van Wikipedia op een besluit (`countHeldChanges`), wedstrijden van het lopende seizoen waar een uitslag, een verslag, een ruststand of de toeschouwers ontbreken (`readStartWork` in `src/beheer/up-next.ts`, met `lacksOf`) en verslagen die klaar waren en niet meer kloppen (`countReportsToCheck`, alleen verslagen die een redacteur opsloeg), elk een koppeling naar de groep Te doen van de lijst.
   Heeft de kaart Aan de beurt van de lijst een stap, dan is die stap de eerste regel, vet en met de wedstrijd erbij ("Verslag maken: sc Heerenveen - SC Cambuur"), en heet de regel over de wedstrijden "n andere wedstrijden waar nog iets ontbreekt": hij telt de wedstrijd van de stap niet mee.
   Een volgend scherm voegt een regel toe door een item aan `todo` in `src/app/beheer/page.tsx` toe te voegen.
@@ -2391,7 +2394,7 @@ Op `/fans/mijn-account/gegevens` ziet hij alles wat de site van hem bewaart, en 
 Lokaal, zonder mailserver, staat de mail met de link en de code in het logboek van `pnpm dev`.
 De code staat in `src/fans`: de regels van de schermnaam in `screen-name.ts`, het aanmelden in `sign-up.ts`, het inloggen, het plafond van de mails en het adres om naar terug te gaan in `log-in.ts`, het wijzigen in `change-name.ts` en `change-email.ts`, de gegevens per spel in `my-data.ts`, het opheffen in `close-account.ts`, de keuze voor de standen in `rankings.ts`, de instelling voor de gedeelde code van het inloggen in `supporter-login.ts`, en `requireSupporter()` in `require-supporter.ts`.
 Elke persoonlijke pagina en actie onder `/fans` begint met `requireSupporter()`; `src/fans/routes.test.ts` faalt voor een die dat niet doet.
-De redactie beheert de accounts op `/beheer/supporters` (alleen eigenaar en redacteur): zoeken op schermnaam, een naam aanpassen, een account blokkeren of de blokkade opheffen.
+De redactie beheert de accounts op `/beheer/supporters`, het scherm Fanaccounts (alleen eigenaar en redacteur): zoeken op schermnaam, een naam aanpassen, een account blokkeren of de blokkade opheffen.
 Op de pagina van een account staan de gegevens en de verhalen links, en de schermnaam en de blokkade in een kolom ernaast (#2423); op een telefoon komen die erna.
 De code staat in `src/beheer/supporter-management.ts`; het adres van een fan ziet alleen de eigenaar, op de pagina van één account.
 Van een geblokkeerd account dat verdwijnt, bewaart `supporter_blocked_addresses` 12 maanden de hash van het adres, en `src/fans/take-part.ts` zegt of een account mag meedoen.
