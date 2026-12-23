@@ -2381,8 +2381,8 @@ De code staat in `src/fans`: de regels van de schermnaam in `screen-name.ts`, he
 Elke persoonlijke pagina en actie onder `/fans` begint met `requireSupporter()`; `src/fans/routes.test.ts` faalt voor een die dat niet doet.
 De redactie beheert de accounts op `/beheer/supporters` (alleen eigenaar en redacteur): zoeken op schermnaam, een naam aanpassen, een account blokkeren of de blokkade opheffen.
 De code staat in `src/beheer/supporter-management.ts`; het adres van een fan ziet alleen de eigenaar, op de pagina van één account.
-De eigenaar laat zo'n adres eerder weer toe op `/beheer/supporters/adressen`, alleen voor de eigenaar; de lijst linkt ernaartoe.
 Van een geblokkeerd account dat verdwijnt, bewaart `supporter_blocked_addresses` 12 maanden de hash van het adres, en `src/fans/take-part.ts` zegt of een account mag meedoen.
+De eigenaar laat een geblokkeerd adres eerder weer toe op `/beheer/supporters/adressen`; de lijst van accounts linkt ernaartoe.
 De tabellen zijn `supporters`, `supporter_login_links`, `supporter_email_changes`, `supporter_sessions`, `supporter_login_attempts`, `supporter_blocked_addresses` en `supporter_reminders`, los van die van het beheer.
 Het cookie heet `fans-sessie` en gaat alleen mee naar de pagina's onder `/fans`.
 De proxy geeft Mijn account en zijn pagina's de header `X-Robots-Tag: noindex, nofollow`, op elke omgeving.
