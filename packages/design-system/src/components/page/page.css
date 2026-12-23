@@ -379,7 +379,7 @@
    * text on a narrow screen, above the links, and in the top right corner on a wide one, beside
    * the links. The links are found by their class (.hf-navigation), and not as the last child.
    * A footer without the link has no column for it. Beside the link the text has less room,
-   * so on a narrow screen    * it breaks where it must.
+   * so on a narrow screen it breaks where it must.
    */
   .hf-page-footer {
     --hf-stripe-height: 3.5;

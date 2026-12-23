@@ -78,6 +78,12 @@ describe('seasonBarsOf', () => {
     ])
   })
 
+  it('leaves the matches off the goals of a season with only part of the line-ups', () => {
+    const seasons = [season('2003/04', { goals: 6, played: 5, source: 'some-lineups' })]
+
+    expect(seasonBarsOf(seasons, 'aanvaller')?.rows).toEqual([{ season: '2003/04', value: 6 }])
+  })
+
   it('has no card with fewer than 5 goals, and gives a player without a line the goals too', () => {
     expect(seasonBarsOf([season('2003/04', { goals: 4 })], 'middenvelder')).toBeUndefined()
     expect(seasonBarsOf([season('2003/04', { goals: 5 })], undefined)?.title).toBe('Doelpunten per seizoen')
