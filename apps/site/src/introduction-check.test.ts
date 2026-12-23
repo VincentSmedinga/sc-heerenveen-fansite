@@ -56,6 +56,21 @@ describe('checkIntroduction', () => {
     ).toEqual([])
   })
 
+  it('takes a written number or a plain word at the start of a sentence for no name', () => {
+    expect(check('Zeker. Eenentwintig wedstrijden. Verdediger was hij niet.')).toEqual([])
+  })
+
+  it('counts our goals and matches per opponent', () => {
+    const twice = { ...sheet.matches[0]!, date: '2021-02-20', goals: ['1', '2', '3', '4'] }
+    const of = { ...sheet, matches: [...sheet.matches, twice] }
+
+    expect(check('Tegen Testclub maakte hij vijf keer een doelpunt.', of)).toEqual([])
+  })
+
+  it('refuses "eerst" without every report', () => {
+    expect(check('Toen scoorde hij voor het eerst.')).toEqual([expect.stringContaining('"eerst" can\'t be said')])
+  })
+
   it.each([
     ['a number', 'Hij speelde 93 wedstrijden.', 'the number "93"'],
     ['a number in words', 'Hij speelde veertien wedstrijden.', 'the number "veertien"'],

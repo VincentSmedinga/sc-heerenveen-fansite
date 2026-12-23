@@ -53,7 +53,7 @@ DATABASE_URL=mysql://root@127.0.0.1:3306/fansite_acc pnpm --silent --filter site
 - Eén alinea, zonder regeleinde.
 - Alleen feiten van het blad, zonder oordeel en zonder reden.
 - Een uitslag met de thuisclub eerst, met een streepje: 3–1.
-- "eerste", "enige" en "nooit" alleen als we van al zijn seizoenen elk verslag hebben (`allReports`).
+- "eerst", "eerste", "enige" en "nooit" alleen als we van al zijn seizoenen elk verslag hebben (`allReports`).
 - De schrijfwijzer van het hoofdstuk Redactie in Storybook.
 - De zin voor zoekmachines noemt "sc Heerenveen" en niet "we".
 

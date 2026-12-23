@@ -58,6 +58,14 @@ const facts: PlayerSeasonFacts = {
 }
 
 describe('factSheetOf', () => {
+  it.each([
+    ['every report', [{ lineups: 0, played: 1, reported: 1, season: '2020/21' }], true],
+    ['a missing report', [{ lineups: 0, played: 2, reported: 1, season: '2020/21' }], false],
+    ['a season without a match we know', [], false],
+  ])('says whether we have every report: %s', (_name, matchCounts, expected) => {
+    expect(factSheetOf(page, { ...facts, matchCounts }, []).allReports).toBe(expected)
+  })
+
   it('counts as the page does, with the home club first', () => {
     const sheet = factSheetOf(page, facts, [])
 

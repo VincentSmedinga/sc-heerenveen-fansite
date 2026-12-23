@@ -15,7 +15,8 @@ import { type AgainstMatch, againstNewestFirst, readAgainstMatches } from './pla
 import { findPlayerPage } from './player-page'
 import { type PlayerSeason, type PlayerSeasonFacts, playerSeasonsOf, readPlayerSeasonFacts } from './player-seasons'
 
-const club = 'sc Heerenveen'
+/** Our name on a fact sheet. */
+export const club = 'sc Heerenveen'
 
 export type FactSheet = {
   /** The matches against us in which he played for another club or scored. */
@@ -106,7 +107,10 @@ export function factSheetOf(page: PlayerPage, facts: PlayerSeasonFacts, against:
       goals: match.goals.map((goal) => minuteText(goal.minute, goal.stoppageMinutes)),
       ...(match.minutes === undefined ? {} : { minutes: match.minutes }),
     })),
-    allReports: seasons.every((season) => season.reportedMatches >= season.matchesInSeason),
+    // A season of which we know no match has not every report either.
+    allReports:
+      seasons.length > 0 &&
+      seasons.every((season) => season.matchesInSeason > 0 && season.reportedMatches >= season.matchesInSeason),
     // For someone born more than a hundred years ago the page shows the year only.
     ...(page.birthPlace === undefined || page.bornLongAgo ? {} : { birthPlace: page.birthPlace }),
     ...(page.birthYear === undefined ? {} : { birthYear: Number(page.birthYear) }),

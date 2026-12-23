@@ -1,9 +1,10 @@
+import type { PlayerIntroduction } from './player-introductions'
+
 // The check of an introduction against the fact sheet of the player (#2434): every number,
 // date, score and name in a text has to stand on the sheet or follow from it. It reports what
 // it cannot find, and a person decides. A report that is wrong is solved by another wording,
 // or by a word added to the lists below when it is no name.
-import type { FactSheet, SheetFigures } from './player-fact-sheet'
-import type { PlayerIntroduction } from './player-introductions'
+import { club, type FactSheet, type SheetFigures } from './player-fact-sheet'
 
 const months = [
   'januari',
@@ -23,11 +24,11 @@ const months = [
 /** Words that may start a sentence with a capital and are no name. */
 const sentenceWords = new Set(
   (
-    'aan acht al als alleen alles ander anders bij bijna binnen daar daarin daarmee daarna daarnaast daarvoor dan dat de deze die dit door drie dus een één eerst eerste eind er even geen halverwege ' +
+    'aan aangeven aanvaller acht al als alleen alles ander anders bij bijna binnen daar daarin daarmee daarna daarnaast daarvoor dan dat de deze die dit door drie dus een één eerst eerste eind er even geen halverwege ' +
     'hier het hij hoewel hun ' +
     'in invallen jaren kort later maar met midden na naast negen net niet nog nu om onder ons ondanks onze ook op over pas precies rond samen sinds soms speelde speelt tegen ' +
     'terug thuis tien toch toen tot tussen twee uit uiteindelijk van vanaf vanuit veel verder vier vijf volgde voor vooral vorig want was we weer wel ' +
-    'werd wie wij zeven zelfs zes zijn zo zonder'
+    'werd wie wij zeven zelfs zes zijn zo zonder deed doelman keer middenvelder verdediger zeker'
   ).split(' '),
 )
 
@@ -168,6 +169,9 @@ function countsPer<Item>(items: readonly Item[], key: (item: Item) => string, va
 const sum = <Item>(items: readonly Item[], value: (item: Item) => number) =>
   items.reduce((total, item) => total + value(item), 0)
 
+/** The club we played against in one of our matches. */
+const opponentOf = (match: FactSheet['matches'][number]) => (match.home === club ? match.away : match.home)
+
 /** Every number that is on the sheet or counts something on it, dates and scores apart. */
 function numbersOf(sheet: FactSheet) {
   const figures = (row: SheetFigures) => [
@@ -208,6 +212,8 @@ function numbersOf(sheet: FactSheet) {
       (match) => match.competition,
       (match) => match.goals.length,
     ),
+    ...countsPer(matches, opponentOf),
+    ...countsPer(matches, opponentOf, (match) => match.goals.length),
     ...countsPer(against, (match) => match.club),
     ...countsPer(
       against,
@@ -340,7 +346,8 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
     if (
       vocabulary.has(name) ||
       vocabulary.has(name.replace(/s$/u, '')) ||
-      (starts && sentenceWords.has(name.toLowerCase()))
+      // A written number that starts a sentence is no name; the numbers are checked above.
+      (starts && (sentenceWords.has(name.toLowerCase()) || writtenNumbers.has(name.toLowerCase())))
     ) {
       continue
     }
@@ -351,7 +358,7 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
   if (!sheet.allReports) {
     const without = text.replaceAll(/eerste (?:divisie|helft)/giu, '')
 
-    for (const [word] of without.matchAll(/(?<!\p{L})(?:eerste|enige|nooit)(?!\p{L})/giu)) {
+    for (const [word] of without.matchAll(/(?<!\p{L})(?:eerst|eerste|enige|nooit)(?!\p{L})/giu)) {
       findings.push(`"${word}" can't be said: we don't have every report of his seasons`)
     }
   }
