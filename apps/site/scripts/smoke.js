@@ -2010,7 +2010,7 @@ await withEmptyDatabase((database) =>
     assert.deepEqual(hattricksHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
       '<h1 class="hf-heading-1">Hattricks sinds 1990/91</h1>',
     ])
-    assert.match(hattricksHtml, /href="\/spelers\/doelpunten\/alle#hattricks"/)
+    assert.match(hattricksHtml, /href="\/spelers\/doelpunten\/alle#hattricks-en-strafschoppen"/)
     assert.deepEqual(barOf(hattricksHtml), barOf(allGoalsHtml))
     assert.match(hattricksHtml, /We kennen geen hattrick in deze wedstrijden\./)
     assert.doesNotMatch(hattricksHtml, /<h2|<table/)
