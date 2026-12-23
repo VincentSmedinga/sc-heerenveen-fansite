@@ -2957,6 +2957,7 @@
   Een stuk van een tiende blijft de ondergrens.
 - **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ (22 december 2026): de stand boven de balk en in de zin noemt de thuisclub eerst, en de zin noemt de clubs.
   De stukken, de kleuren en de breedte waarop de stand verschijnt, blijven zoals ze zijn.
+- **Later:** 23 december 2026 (#2452): de kop "Wedstrijdverloop" boven de balk is alleen nog voor een schermlezer.
 
 ## De balk Wedstrijdverloop loopt bij een verlenging door tot 120 minuten
 
@@ -3123,6 +3124,7 @@
 - **Alternatieven:** de helft als eigenschap van elke gebeurtenis (de pagina moet dan zelf de minuut uitzoeken), en de doelpuntenmakers uit de gebeurtenissen van het verloop halen (`MatchHeader` kent het verloop niet).
 - **Later:** zie _De minuut van een doelpunt of een gele kaart mag onbekend zijn, die van een rode kaart niet_ in `hosting-en-data.md` (8 november 2026): een gebeurtenis zonder minuut staat in een vierde blok, _Minuut onbekend_, onder de andere, en `MatchHeader`, `Match`, `MatchSubstitutes` en `PitchPlayer` laten de minuut dan weg.
 - **Later:** 29 november 2026 (#1718): "(e.d.)" en "(str.)" zijn "e.d." en "str." zonder haakjes, en de minuut staat vóór de naam, zie _De doelpuntenmakers boven de score volgen de doelpuntenregel_.
+- **Later:** 23 december 2026 (#2452): de helften staan niet meer elk in een eigen kolom, maar lopen samen in twee even hoge kolommen, en de kop krijgt een regel en kan zonder feiten, zie _De kop van een wedstrijd is laag, met een regel boven de uitslag_ en _Het verloop loopt in twee even hoge kolommen_.
 
 ## De wissels per team tonen alleen wie speelde, en delen de stip en de boog met het veld
 
@@ -7581,6 +7583,7 @@
 - **Later:** het verloop staat niet meer in deze kopie (14 december 2026, #2113).
   Firefox maakt er op papier geen container van, ook niet op smaller papier zoals A5, en zet de helften vanaf 40 rem met floats naast elkaar.
   Zie _In Firefox staan de helften van het verloop op papier met floats naast elkaar_.
+- **Later:** 23 december 2026 (#2452): de kop is in Firefox op papier geen container meer, en staat daar op smal papier zoals A5 onder elkaar, terwijl de namen elders vanaf 19 rem links en rechts staan.
 
 ## In Firefox is de hoogte van het liggende veld op papier een maat in rem
 
@@ -7659,6 +7662,8 @@
 - **Alternatieven:** één kolom op papier (meer vellen); de regels voor alle browsers (Chrome deelt een grid wel).
 - **Later:** Chrome en Safari krijgen het verloop op papier nu ook zonder grid, maar met een float en een blok ernaast (15 december 2026, #2141).
   Firefox houdt de eigen vorm met twee floats.
+- **Later:** 23 december 2026 (#2452): de floats zijn weg.
+  Firefox maakt van het verloop op papier nog steeds geen container, en geeft het vanaf 40 rem papier twee kolommen.
 
 ## Op papier staan de helften van het verloop en de wissels niet in een grid
 
@@ -7678,6 +7683,9 @@
   Op acceptatie ging dat om 1 van de 19 pagina's, in Safari, en minder in Chrome.
   Een nieuw blok met regels dat naast een ander staat, moet dit ook doen, en geen test ziet of het ontbreekt.
 - **Alternatieven:** alles onder elkaar (kostte in de proef 2 van 6 pagina's een vel meer); alleen de kop Verloop bij het grid houden (Safari sneed dan nog steeds); Firefox dezelfde regels geven (de tabel van de wissels sneed daar nog een keer, terwijl Firefox nu schoon afdrukt).
+- **Later:** 23 december 2026 (#2452): voor het verloop is er geen float en geen eigen vorm voor papier meer: het zijn de kolommen van het scherm.
+  Safari drukt geen CSS-kolommen af en geeft daar één kolom.
+  De regels voor de wissels blijven.
 
 ## In Firefox mag de koprij van een tabel alleen onderaan staan
 
@@ -8296,6 +8304,35 @@
   Met het oude naamvak van ongeveer 56 pixels braken namen midden in een woord.
   Het veld houdt zijn verhouding 16 bij 9 (3 bij 2 bij een volle formatie).
 - **Alternatieven:** het veld over de volle breedte met de zijkolom eronder; een vaste hoogte van 400 pixels; rondjes van 48 pixels met een hoger veld; de tegenstander rechts op het halve veld; de rijen verder uit elkaar in plaats van een speler lager (de afstand is dan niet genoeg zonder het veld breder te maken); de namen afbreken.
+
+## De kop van een wedstrijd is laag, met een regel boven de uitslag
+
+- **Datum:** 23 december 2026
+- **Besluit:** `MatchHeader` kan met `meta` een kleine, gecentreerde regel boven de clubs tonen, en de feiten zijn optioneel (#2452).
+  De kop "Wedstrijdverloop" boven de balk is alleen voor een schermlezer.
+  Een kaart met een `MatchHeader` heeft boven en onder de helft van de grote ruimte (12 pixels), en de balk staat er een kleine stap onder.
+  De namen staan vanaf 19 rem links en rechts met de uitslag in het midden, dus ook op een telefoon.
+  Onder 40 rem staan de doelpuntenmakers onder de namen en de uitslag, elke club op de helft van de breedte.
+  De pil staat daar op een eigen regel onder de namen, zodat een lange pil als "Voorbeschouwing" een naam niet breekt.
+  Smaller, zoals met grote tekst, staat elke club met zijn doelpunten op een eigen regel.
+- **Waarom:** de opstelling komt zo op het eerste scherm.
+  Met de uitslag tussen de namen is de kaart op 390 pixels ongeveer 200 pixels hoog in plaats van 263.
+  In de smalle kolom van een naam braken hele namen op een telefoon over twee regels.
+- **Alternatieven:** alle feiten in de kop houden; op een telefoon de clubs onder elkaar, zoals eerst; alleen achternamen (`MatchHeader` krijgt de naam als één tekst).
+
+## Het verloop loopt in twee even hoge kolommen
+
+- **Datum:** 23 december 2026
+- **Besluit:** vanaf 40 rem lopen de twee helften van `MatchTimeline` als één lijst door twee CSS-kolommen van ongeveer even hoog (#2452).
+  "Verlenging" en "Minuut onbekend" staan er, zoals eerst, over de volle breedte onder.
+  De volgorde in de HTML verandert niet.
+  Een gebeurtenis breekt niet, en een kop blijft bij wat erop volgt.
+  Een blok met hoogstens twee gebeurtenissen blijft heel.
+  In een langer blok is de kop een ondeelbaar vak met ruimte eronder, en een negatieve marge trekt de lijst erin.
+  Op papier geldt hetzelfde; Safari drukt geen CSS-kolommen af en geeft daar één kolom.
+- **Waarom:** de kaart wordt korter, zonder lege plek onder de kortste helft.
+  Firefox en Safari negeren `break-after: avoid` op een kop.
+- **Alternatieven:** een kolom per helft, met een lege plek onder de kortste; verlenging mee laten lopen in de kolommen; alleen `break-after: avoid` (dan eindigt in Safari en Firefox soms een kolom op een kop); een kop en de eerste regel samen in een vak (dat verandert de HTML).
 
 ## De regels van het beheer en het hoofdmenu met Beheer schuiven opzij
 

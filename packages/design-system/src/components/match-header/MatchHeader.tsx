@@ -77,15 +77,21 @@ export type MatchHeaderScorer = {
 type MatchHeaderBase = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
    * The facts under the result, in the order they are shown. Leave out a fact that is not
-   * known.
+   * known. Without facts, nothing stands under the result.
    */
-  facts: MatchHeaderFact[]
+  facts?: MatchHeaderFact[] | undefined
   /** The goals of the opponent, also when sc Heerenveen plays away. */
   goalsAgainst: number
   /** The goals of sc Heerenveen. */
   goalsFor: number
   /** Whether sc Heerenveen plays at home. The home club is named first. */
   home: boolean
+  /**
+   * A small centred line above the result, such as "za 12 dec 2026 · Eredivisie, speelronde
+   * 16", for a match that is still to be played or running with the time of the kick-off. A
+   * screen reader hears it before the clubs. Plain text or a `Time`.
+   */
+  meta?: ReactNode
   /** The club sc Heerenveen played, as plain text. */
   opponent: string
 }
@@ -172,21 +178,22 @@ function Scorers({ club, scorers }: { club: string; scorers: MatchHeaderScorer[]
 }
 
 /**
- * The head of the page of a match: the two clubs with the result, the outcome in a pill, the
- * scorers under each club, the way it went on in words when there was extra time or a
- * shoot-out, and the facts of the match as a `DescriptionList`. The
- * home club is first and the first number is its, as in a `Match`. On a narrow place each club
- * has its name and its goals on a line, and from 40 rem the names stand left and right with the
- * result large in the middle. The result has the colour of the outcome for sc Heerenveen, from
- * the classes of match.css, and the pill says "Gewonnen", "Verloren" or "Gelijkspel", after the
+ * The head of the page of a match: an optional small line with the day and the competition, the
+ * two clubs with the result, the outcome in a pill, the scorers under each club, the way it
+ * went on in words when there was extra time or a shoot-out, and, when given, the facts of the
+ * match as a `DescriptionList`. The home club is first and the first number is its, as in a
+ * `Match`. From 19 rem, a phone, the names stand left and right with the result large in the
+ * middle, and below 40 rem the scorers are in a second row, each club on half of the width. On
+ * a narrower place, as with large text, each club has its name and its goals on a line with its
+ * scorers under it. The result has the colour of the outcome for sc Heerenveen, from the
+ * classes of match.css, and the pill says "Gewonnen", "Verloren" or "Gelijkspel", after the
  * shoot-out if there was one. A screen reader hears "3 tegen 0". The words under the result are
  * written out: "Na verlenging (na 90 minuten 1–1)" or "Na strafschoppen 5–4 (na verlenging
  * 1–1)". A match that is being played (`phase` is `live`) has the stand so far in no colour of
  * an outcome, and the pill says "Live"; a match that has not begun (`upcoming`) has dashes and
  * the pill says "Nog niet begonnen". The words are the sign, not the colour. The heading of the
- * page is not part of it: the page has the `h1`, and may keep it
- * visually hidden, since the names and the result are what the eye sees.
- * match-header.css gives it its look.
+ * page is not part of it: the page has the `h1`, and may keep it visually hidden, since the
+ * names and the result are what the eye sees. match-header.css gives it its look.
  */
 export const MatchHeader = ({
   afterNinetyAgainst,
@@ -197,6 +204,7 @@ export const MatchHeader = ({
   goalsAgainst,
   goalsFor,
   home,
+  meta,
   opponent,
   penaltiesAgainst,
   penaltiesFor,
@@ -232,6 +240,7 @@ export const MatchHeader = ({
 
   return (
     <div {...props} className={classNames('hf-match-header', className)}>
+      {meta === undefined || meta === null ? null : <p className="hf-meta hf-match-header-line">{meta}</p>}
       <div className="hf-match-header-board">
         {clubs.map((club, index) => (
           <div
@@ -278,13 +287,15 @@ export const MatchHeader = ({
           {how === undefined ? null : <p className="hf-meta hf-match-header-how">{how}</p>}
         </div>
       </div>
-      <DescriptionList>
-        {facts.map((fact) => (
-          <DescriptionList.Item key={fact.label} term={fact.label}>
-            {fact.value}
-          </DescriptionList.Item>
-        ))}
-      </DescriptionList>
+      {facts === undefined || facts.length === 0 ? null : (
+        <DescriptionList>
+          {facts.map((fact) => (
+            <DescriptionList.Item key={fact.label} term={fact.label}>
+              {fact.value}
+            </DescriptionList.Item>
+          ))}
+        </DescriptionList>
+      )}
     </div>
   )
 }

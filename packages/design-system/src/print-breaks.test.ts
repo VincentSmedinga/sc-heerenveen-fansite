@@ -100,7 +100,6 @@ describe('where a sheet breaks', () => {
     ['components/match-header/match-header.css', '.hf-match-header'],
     ['components/match-pitch/match-pitch.css', '.hf-match-pitch'],
     ['components/match-substitutes/match-substitutes.css', '.hf-match-substitutes-list'],
-    ['components/match-timeline/match-timeline.css', '.hf-match-timeline-list'],
   ])('is no grid where a browser would cut or move it whole: %s, %s', (file, selector) => {
     expect(onPaper(file, selector)).toContain('display: block')
   })
@@ -130,20 +129,6 @@ describe('where a sheet breaks', () => {
     expect(onPaper('components/match-pitch/match-pitch.css', field, upright)).toEqual(['max-inline-size: 20rem'])
   })
 
-  it('keeps a line of the course of a match whole in Safari, with the halves beside each other where it is wide', () => {
-    const file = 'components/match-timeline/match-timeline.css'
-    const notFirefox = ['@supports not (-moz-appearance: none)']
-    const wide = [...notFirefox, '@container hf-match-timeline (inline-size >= 40rem)']
-
-    expect(onPaper(file, '.hf-match-timeline-blocks', notFirefox)).toContain('display: flow-root')
-    expect(onPaper(file, '.hf-match-timeline-block', notFirefox)).toContain('display: block')
-    expect(onPaper(file, '.hf-match-timeline-block:first-child', wide)).toContain('float: inline-start')
-    expect(onPaper(file, '.hf-match-timeline-block:nth-child(2)', wide)).toContain('margin-inline-start: 50%')
-    expect(onPaper(file, '.hf-match-timeline-extra-time', wide)).toContain('clear: both')
-    // Only the first half floats, the second stands beside it: two floats cut a line in Safari.
-    expect(onPaper(file, '.hf-match-timeline-block:nth-child(2)', wide)).not.toContain('float: inline-end')
-  })
-
   it('keeps a line of the substitutes whole in Safari, with two teams side by side as a table', () => {
     const file = 'components/match-substitutes/match-substitutes.css'
     const notFirefox = ['@supports not (-moz-appearance: none)']
@@ -162,18 +147,11 @@ describe('where a sheet breaks', () => {
     )
   })
 
-  it('lets the course of a match break between two lines in Firefox', () => {
+  it('gives Firefox the columns of the course of a match by the width of the paper', () => {
     const file = 'components/match-timeline/match-timeline.css'
     const firefox = ['@supports (-moz-appearance: none)']
-    const wide = [...firefox, '@media (width >= 40rem)']
 
     expect(onPaper(file, '.hf-match-timeline', firefox)).toContain('container-type: normal')
-    expect(onPaper(file, '.hf-match-timeline-blocks', firefox)).toContain('display: flow-root')
-    expect(onPaper(file, '.hf-match-timeline-block', firefox)).toContain('display: block')
-    expect(onPaper(file, '.hf-match-timeline-block', wide)).toContain('float: inline-start')
-    expect(onPaper(file, '.hf-match-timeline-block:nth-child(2)', wide)).toContain('float: inline-end')
-    expect(onPaper(file, '.hf-match-timeline-extra-time', wide)).toEqual(
-      expect.arrayContaining(['clear: both', 'float: none']),
-    )
+    expect(onPaper(file, '.hf-match-timeline-halves', [...firefox, '@media (width >= 40rem)'])).toContain('columns: 2')
   })
 })

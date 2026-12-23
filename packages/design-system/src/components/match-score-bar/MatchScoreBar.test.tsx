@@ -24,6 +24,8 @@ describe('MatchScoreBar', () => {
     const { container } = render(<Bar goals={[]} headingLevel={3} />)
 
     expect(container.querySelector('h3')?.textContent).toBe('Wedstrijdverloop')
+    // The bar says what it is: the heading is for a screen reader.
+    expect(container.querySelector('h3')?.className).toContain('hf-visually-hidden')
   })
 
   it('colours a piece green while sc Heerenveen is ahead, grey when level and red when behind', () => {
@@ -41,7 +43,7 @@ describe('MatchScoreBar', () => {
   it('writes the score of every piece for a screen reader, with its minutes', () => {
     const { container } = render(<Bar goals={[goal(12, true), goal(34, false)]} headingLevel={2} />)
 
-    expect(container.querySelector('.hf-visually-hidden')?.textContent).toBe(
+    expect(container.querySelector('p.hf-visually-hidden')?.textContent).toBe(
       'Stand per moment, sc Heerenveen tegen Testdorp FC: 0 tegen 0 van minuut 0 tot 12; 1 tegen 0 van minuut 12 tot 34; 1 tegen 1 van minuut 34 tot 90.',
     )
   })
@@ -51,7 +53,7 @@ describe('MatchScoreBar', () => {
       <Bar goals={[goal(47, false), goal(70, true), goal(80, true)]} headingLevel={2} home={false} />,
     )
 
-    expect(container.querySelector('.hf-visually-hidden')?.textContent).toBe(
+    expect(container.querySelector('p.hf-visually-hidden')?.textContent).toBe(
       'Stand per moment, Testdorp FC tegen sc Heerenveen: 0 tegen 0 van minuut 0 tot 47; 1 tegen 0 van minuut 47 tot 70; 1 tegen 1 van minuut 70 tot 80; 1 tegen 2 van minuut 80 tot 90.',
     )
     expect([...container.querySelectorAll('.hf-match-score-bar-score')].map((score) => score.textContent)).toEqual([
@@ -76,7 +78,7 @@ describe('MatchScoreBar', () => {
   it('writes added time as "45+2" in the text for a screen reader', () => {
     const { container } = render(<Bar goals={[goal(45, true, 2)]} headingLevel={2} />)
 
-    expect(container.querySelector('.hf-visually-hidden')?.textContent).toContain(
+    expect(container.querySelector('p.hf-visually-hidden')?.textContent).toContain(
       '0 tegen 0 van minuut 0 tot 45+2; 1 tegen 0 van minuut 45+2 tot 90',
     )
   })
@@ -84,7 +86,7 @@ describe('MatchScoreBar', () => {
   it('writes two goals in the same minute as one change of the score', () => {
     const { container } = render(<Bar goals={[goal(30, true), goal(30, true)]} headingLevel={2} />)
 
-    expect(container.querySelector('.hf-visually-hidden')?.textContent).toBe(
+    expect(container.querySelector('p.hf-visually-hidden')?.textContent).toBe(
       'Stand per moment, sc Heerenveen tegen Testdorp FC: 0 tegen 0 van minuut 0 tot 30; 2 tegen 0 van minuut 30 tot 90.',
     )
     expect(pieces(container)).toEqual(['draw', 'win'])
@@ -94,7 +96,7 @@ describe('MatchScoreBar', () => {
     const { container } = render(<Bar goals={[goal(12, true)]} headingLevel={2} />)
 
     expect(container.querySelector('.hf-match-score-bar-graphic')?.getAttribute('aria-hidden')).toBe('true')
-    expect(container.querySelector('.hf-visually-hidden')?.closest('[aria-hidden="true"]')).toBeNull()
+    expect(container.querySelector('p.hf-visually-hidden')?.closest('[aria-hidden="true"]')).toBeNull()
   })
 
   it('writes the score above a piece only where the piece is wide enough', () => {
@@ -159,7 +161,7 @@ describe('MatchScoreBar', () => {
       '120',
     )
     expect(container.querySelectorAll('.hf-match-score-bar-extra-time')).toHaveLength(1)
-    expect(container.querySelector('.hf-visually-hidden')?.textContent).toContain('tot 120')
+    expect(container.querySelector('p.hf-visually-hidden')?.textContent).toContain('tot 120')
   })
 
   it('has no line for extra time in a match without it', () => {
