@@ -4,7 +4,7 @@ import { adminRoles } from '@fansite/db/schema'
 import { Button, Card, Form, Heading, Link, List, Page, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
-import { toolbarAreas } from '#src/beheer/areas'
+import { sideAreas } from '#src/beheer/areas'
 import { listVersions } from '#src/beheer/article-versions'
 import { findArticleFor } from '#src/beheer/articles'
 import { compact } from '#src/beheer/density'
@@ -33,9 +33,9 @@ type Props = {
 /** How recent a save must be for the notice "Opgeslagen" to be true. */
 const freshFor = 5 * 60 * 1000
 
-// The form of one article, with where it stands, a link to the preview and, for a published
-// article, the button to withdraw it, and under them the earlier versions of the text. The page
-// tells the editor what the last action did from what the database says now.
+// The form of one article, with where it stands and a link to the preview. Beside it stand the
+// earlier versions of the text and, for a published article, the button to withdraw it (issue
+// 2423). The page tells the editor what the last action did from what the database says now.
 export default async function ArticlePage({ params, searchParams }: Props) {
   // An author gets only the articles he made, and publishes and withdraws them himself.
   const reader = await requireRole(...adminRoles)
@@ -53,7 +53,7 @@ export default async function ArticlePage({ params, searchParams }: Props) {
   const status = article.publishedAt === null ? 'draft' : 'published'
 
   return (
-    <Page.Main areas={toolbarAreas} className={compact}>
+    <Page.Main areas={sideAreas} className={compact}>
       <Page.Cell area="head">
         <Heading level={1}>Artikel bewerken</Heading>
         <Text appearance="intro">{article.title}</Text>
@@ -85,35 +85,23 @@ export default async function ArticlePage({ params, searchParams }: Props) {
             <Text>{notice.text}</Text>
           </Card>
         )}
-        <ArticleForm
-          action={submitArticle.bind(null, article.id)}
-          initial={{
-            adres: article.slug,
-            auteur: article.author,
-            intro: article.intro,
-            tekst: article.body,
-            titel: article.title,
-          }}
-          key={`${article.id}-${article.updatedAt.getTime()}-${article.publishedAt?.getTime() ?? 0}`}
-          limits={formLimits}
-          status={status}
-        />
-        {article.publishedAt === null ? null : (
-          <Card aria-labelledby="intrekken-kop" surface="soft">
-            <Heading id="intrekken-kop" level={2}>
-              Van de site halen
-            </Heading>
-            <Text>
-              Intrekken haalt het artikel meteen van de site en maakt er weer een concept van. Er wordt niets
-              verwijderd. Publiceer je het later opnieuw, dan krijgt het de datum van dat moment.
-            </Text>
-            <Form action={submitWithdraw.bind(null, article.id)}>
-              <Button appearance="soft" type="submit">
-                Intrekken
-              </Button>
-            </Form>
-          </Card>
-        )}
+        <Card as="div">
+          <ArticleForm
+            action={submitArticle.bind(null, article.id)}
+            initial={{
+              adres: article.slug,
+              auteur: article.author,
+              intro: article.intro,
+              tekst: article.body,
+              titel: article.title,
+            }}
+            key={`${article.id}-${article.updatedAt.getTime()}-${article.publishedAt?.getTime() ?? 0}`}
+            limits={formLimits}
+            status={status}
+          />
+        </Card>
+      </Page.Cell>
+      <Page.Section area="side" aria-label="Naast het artikel">
         <Card aria-labelledby="versies-kop">
           <Heading id="versies-kop" level={2}>
             Eerdere versies
@@ -146,10 +134,23 @@ export default async function ArticlePage({ params, searchParams }: Props) {
             </>
           )}
         </Card>
-        <Text>
-          <Link href={articlesPath}>Terug naar de artikelen</Link>
-        </Text>
-      </Page.Cell>
+        {article.publishedAt === null ? null : (
+          <Card aria-labelledby="intrekken-kop" surface="soft">
+            <Heading id="intrekken-kop" level={2}>
+              Van de site halen
+            </Heading>
+            <Text>
+              Intrekken haalt het artikel meteen van de site en maakt er weer een concept van. Er wordt niets
+              verwijderd. Publiceer je het later opnieuw, dan krijgt het de datum van dat moment.
+            </Text>
+            <Form action={submitWithdraw.bind(null, article.id)}>
+              <Button appearance="soft" type="submit">
+                Intrekken
+              </Button>
+            </Form>
+          </Card>
+        )}
+      </Page.Section>
     </Page.Main>
   )
 }

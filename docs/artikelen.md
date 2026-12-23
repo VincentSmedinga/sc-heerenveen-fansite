@@ -114,7 +114,7 @@ Wat verder goed is om te weten:
   Er staat niets van de tekst in.
   `article.update` staat er alleen als er iets veranderde.
   Lees het logboek in phpMyAdmin met `SELECT created_at, user_id, action, item_id FROM audit_log WHERE action LIKE 'article.%' ORDER BY id;`.
-- Onder het formulier staat "Eerdere versies" (zie _Wat het beheer bewaart_).
+- Naast het formulier staat "Eerdere versies", op een telefoon erna (zie _Wat het beheer bewaart_).
 - Een artikel met een datum in de toekomst, dat alleen met SQL kan, staat in de lijst als "Gepland voor …".
   Wil je het nu publiceren, trek het dan eerst in.
 - De velden hebben deze grenzen: een titel van 120 tekens, een intro van 300, een auteur van 100, een adres van 80 en een tekst van 20.000 tekens.
@@ -138,7 +138,7 @@ Het beheer bewaart elke versie van de tekst van een artikel, en wie het artikel 
   Dat staat in het logboek, bij `article.publish` en `article.unpublish`.
 - **Wie wat deed:** `updated_by` in `articles` is het account dat het artikel het laatst veranderde, ook bij publiceren en intrekken.
   `saved_by` in `article_versions` is het account dat die versie opsloeg.
-- **Lezen:** onder het formulier staat de lijst "Eerdere versies", de nieuwste bovenaan, met het nummer, de tijd en de voornaam van het account, of het e-mailadres zolang het geen voornaam heeft.
+- **Lezen:** naast het formulier, op een telefoon erna, staat de lijst "Eerdere versies", de nieuwste bovenaan, met het nummer, de tijd en de voornaam van het account, of het e-mailadres zolang het geen voornaam heeft.
   Een versie opent op `/beheer/artikelen/<nummer>/versies/<versienummer>`, zoals een bezoeker de tekst zou zien.
   Alleen wie is ingelogd opent de lijst en die pagina's, en een auteur alleen die van zijn eigen artikel.
 - **Terugzetten:** daar is geen knop voor.
