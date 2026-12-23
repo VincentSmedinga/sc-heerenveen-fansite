@@ -1,9 +1,10 @@
 import type { Database } from '@fansite/db/client'
 
+import { listLoggedActions } from '@fansite/db/audit-log'
 import { problemCode } from '@fansite/db/doubtful-mail'
 import { lockEveryHiddenStory, sourcesOfStory } from '@fansite/db/hidden-stories'
-import { auditLog, doubtfulMailItems, feeds, hiddenStories, items, sources } from '@fansite/db/schema'
-import { and, eq, gte, inArray, isNull, like, lt, or, sql } from 'drizzle-orm'
+import { auditActions, doubtfulMailItems, feeds, hiddenStories, items, sources } from '@fansite/db/schema'
+import { and, eq, gte, inArray, isNull, lt, or } from 'drizzle-orm'
 
 // The clean-up of irrelevant stories (issue 2429), a step of the first import of the day. It
 // removes rows for good, so it keeps a story whenever there is a doubt: a story goes only when
@@ -178,14 +179,15 @@ async function listTouched(transaction: Transaction, ids: number[]) {
     .select({ id: doubtfulMailItems.itemId })
     .from(doubtfulMailItems)
     .where(inArray(doubtfulMailItems.itemId, ids))
-  // Every action on an item, also the ones of the import itself: `item_id` is the number of an
+  // Every action on an item, also the ones of the import itself. `item_id` is the number of an
   // item only for these.
-  const logged = await transaction
-    .select({ id: auditLog.itemId })
-    .from(auditLog)
-    .where(and(inArray(auditLog.itemId, ids), like(sql`${auditLog.action}`, 'item.%')))
+  const logged = await listLoggedActions(
+    transaction,
+    ids,
+    auditActions.filter((action) => action.startsWith('item.')),
+  )
 
-  return new Set([...mailed, ...logged].map((row) => row.id))
+  return new Set([...mailed.map((row) => row.id), ...logged.map((row) => row.itemId)])
 }
 
 /** Removes those of these stories that can go, in one transaction. */

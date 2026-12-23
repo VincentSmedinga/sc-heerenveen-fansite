@@ -181,15 +181,13 @@ describe('the clean-up of irrelevant stories', () => {
     const national = await addSource('landelijk.test', { publisher: 'uitgever' })
     const kept = await addItem(local, { threadKey: 'hidden-story' })
 
-    await database.db
-      .insert(hiddenStories)
-      .values({
-        hiddenAt: old,
-        hiddenBy: userId,
-        hiddenReason: '',
-        sourceId: national.sourceId,
-        threadKey: 'hidden-story',
-      })
+    await database.db.insert(hiddenStories).values({
+      hiddenAt: old,
+      hiddenBy: userId,
+      hiddenReason: '',
+      sourceId: national.sourceId,
+      threadKey: 'hidden-story',
+    })
 
     expect(await cleanUp()).toEqual({ items: 0, stories: 0 })
     expect(await left()).toEqual([kept])
