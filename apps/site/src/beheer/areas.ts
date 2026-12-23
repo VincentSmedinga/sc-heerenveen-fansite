@@ -37,6 +37,12 @@ export const sideAreas = {
   wide: ['head head', 'toolbar toolbar', 'main side'],
 } as const satisfies PageAreas
 
+/** The same as `sideAreas` without a toolbar, such as the page of a fan (issue 2423). */
+export const sideHeadedAreas = {
+  narrow: ['head', 'main', 'side'],
+  wide: ['head head', 'main side'],
+} as const satisfies PageAreas
+
 /**
  * The areas of the start of the admin when something waits: the card Te doen comes before the
  * tiles on a phone and stands in the second column on a wide screen, because it says what to do

@@ -265,9 +265,9 @@ describe('the article', () => {
 
     expect(headings(html)).toEqual([
       'h1 Artikel bewerken',
-      'h2 Van de site halen',
       'h2 Eerdere versies',
       `h3 <a href="/beheer/artikelen/${id}/versies/1">Versie 1</a>`,
+      'h2 Van de site halen',
     ])
     expect(html).toContain('staat sinds 21 oktober 2026 op de site')
     expect(html).toMatch(/<input[^>]*name="adres"[^>]*readOnly=""|<input[^>]*readOnly=""[^>]*name="adres"/u)
@@ -275,6 +275,32 @@ describe('the article', () => {
       '<button class="hf-space-end-0" type="submit">Opslaan</button>',
       '<button class="hf-button-soft" type="submit">Intrekken</button>',
     ])
+  })
+
+  it('has the form in a card, and the versions and the withdrawal beside it, after it in the source', async () => {
+    const id = await addArticle({}, new Date('2026-10-21T09:00:00Z'))
+    const html = await edit(id)
+    const side = html.indexOf('aria-label="Naast het artikel"')
+
+    expect(html).toMatch(/<div class="hf-card"><form[^>]*id="artikel-formulier"/u)
+    expect(side).toBeGreaterThan(html.indexOf('id="artikel-formulier"'))
+    expect(html.indexOf('id="versies-kop"')).toBeGreaterThan(side)
+    expect(html.indexOf('id="intrekken-kop"')).toBeGreaterThan(html.indexOf('id="versies-kop"'))
+    expect(html).not.toContain('Terug naar de artikelen')
+  })
+
+  it('puts the notice above the form, in the first column', async () => {
+    const id = await addArticle()
+    const html = await edit(id, { gedaan: 'ongewijzigd' })
+
+    expect(html.indexOf('id="gedaan-kop"')).toBeLessThan(html.indexOf('id="artikel-formulier"'))
+  })
+
+  it('has only the earlier versions beside a draft', async () => {
+    const html = await edit(await addArticle())
+
+    expect(html.slice(html.indexOf('aria-label="Naast het artikel"'))).toContain('id="versies-kop"')
+    expect(html).not.toContain('intrekken-kop')
   })
 
   it('has the text in the hidden field of the editor as it was stored, with its special characters', async () => {

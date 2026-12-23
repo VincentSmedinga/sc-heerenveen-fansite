@@ -1694,7 +1694,9 @@ De fouten staan in een `ErrorSummary` en bij het veld, en met JavaScript krijgt 
 - Het voorbeeld (`/beheer/artikelen/<nummer>/voorbeeld`) gebruikt `Article` en `ArticleText`, net als de pagina voor bezoekers.
   Het valt onder `/beheer`, dus het krijgt `noindex` en `no-store` van de proxy.
 - Een wijziging van de tekst voegt in dezelfde transactie een versie toe (`src/beheer/article-versions.ts`), en elke wijziging zet `updated_by`.
-  Onder het formulier staat de lijst "Eerdere versies", en `/beheer/artikelen/<nummer>/versies/<versienummer>` toont een versie met dezelfde onderdelen als het voorbeeld.
+  Naast het formulier, dat in een kaart staat, staat de kaart "Eerdere versies", met daaronder bij een gepubliceerd artikel "Van de site halen" (#2423).
+  Op een telefoon komen die na het formulier.
+  `/beheer/artikelen/<nummer>/versies/<versienummer>` toont een versie met dezelfde onderdelen als het voorbeeld.
   Er is geen knop om terug te zetten of te verwijderen.
 - De opmaak en de werkwijze voor wie schrijft, staan in [`docs/artikelen.md`](../../docs/artikelen.md).
 
@@ -2383,6 +2385,7 @@ Lokaal, zonder mailserver, staat de mail met de link en de code in het logboek v
 De code staat in `src/fans`: de regels van de schermnaam in `screen-name.ts`, het aanmelden in `sign-up.ts`, het inloggen, het plafond van de mails en het adres om naar terug te gaan in `log-in.ts`, het wijzigen in `change-name.ts` en `change-email.ts`, de gegevens per spel in `my-data.ts`, het opheffen in `close-account.ts`, de keuze voor de standen in `rankings.ts`, de instelling voor de gedeelde code van het inloggen in `supporter-login.ts`, en `requireSupporter()` in `require-supporter.ts`.
 Elke persoonlijke pagina en actie onder `/fans` begint met `requireSupporter()`; `src/fans/routes.test.ts` faalt voor een die dat niet doet.
 De redactie beheert de accounts op `/beheer/supporters` (alleen eigenaar en redacteur): zoeken op schermnaam, een naam aanpassen, een account blokkeren of de blokkade opheffen.
+Op de pagina van een account staan de gegevens en de verhalen links, en de schermnaam en de blokkade in een kolom ernaast (#2423); op een telefoon komen die erna.
 De code staat in `src/beheer/supporter-management.ts`; het adres van een fan ziet alleen de eigenaar, op de pagina van één account.
 Van een geblokkeerd account dat verdwijnt, bewaart `supporter_blocked_addresses` 12 maanden de hash van het adres, en `src/fans/take-part.ts` zegt of een account mag meedoen.
 De eigenaar laat een geblokkeerd adres eerder weer toe op `/beheer/supporters/adressen`; de lijst van accounts linkt ernaartoe.
