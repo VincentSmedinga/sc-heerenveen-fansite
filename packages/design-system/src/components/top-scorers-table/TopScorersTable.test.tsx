@@ -419,7 +419,7 @@ describe('TopScorersTable', () => {
       }
       const rowsWithMatches: TopScorersTableRow[] = minutesRows.map((row) => ({
         ...row,
-        players: row.players.map((player) => ({ ...player, matches: [match] })) as [TopScorersTableRow['players'][0]],
+        players: row.players.map((player) => ({ ...player, matches: [match] })) as TopScorersTableRow['players'],
       }))
 
       render(<TopScorersTable {...props} rows={rowsWithMatches} showMinutesPerGoal />)
