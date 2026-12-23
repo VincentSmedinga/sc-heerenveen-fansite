@@ -1,4 +1,18 @@
-import { Card, hasShortGoal, Heading, List, ShortGoal, ShortMatch, ShowAll, Text, Time } from '@fansite/design-system'
+import type { ReactNode } from 'react'
+import type { ReactNode } from 'react'
+
+import {
+  Card,
+  hasShortGoal,
+  Heading,
+  List,
+  MatchIcon,
+  ShortGoal,
+  ShortMatch,
+  ShowAll,
+  Text,
+  Time,
+} from '@fansite/design-system'
 
 import type { AgainstMatch } from './player-against'
 
@@ -118,11 +132,14 @@ export function PlayerAgainstCard({
  * The second line of a match: the day without a weekday and with its year, the minutes he
  * played when we know them and then a part per goal (`ShortGoal`), with a middle dot between
  * them. When a goal has no minute and no score, the number of goals comes before the others, so
- * no goal is lost. A screen reader hears the minutes with "gespeeld" and no dots.
+ * no goal is lost. The ball stands before each goal and before that number (issue 2490). A
+ * screen reader hears the minutes with "gespeeld" and no dots, and "doelpunt" once for each
+ * goal: before a goal, unless the number of goals has already said it.
  */
 function AgainstMeta({ match: { day, goals, home, minutes } }: { match: AgainstMatch }) {
   const played = `${minutes} ${minutes === 1 ? 'minuut' : 'minuten'}`
   const counted = goals.some(({ minute, score }) => minute === undefined && score === undefined)
+  const countedWords = `${goals.length} ${goals.length === 1 ? 'doelpunt' : 'doelpunten'}`
   const parts = [
     <Time dateTime={day}>{formatShortDay(day)}</Time>,
     ...(minutes === undefined
@@ -135,9 +152,35 @@ function AgainstMeta({ match: { day, goals, home, minutes } }: { match: AgainstM
             <Text as="span" className="hf-visually-hidden">{`${played} gespeeld`}</Text>
           </>,
         ]),
-    ...(counted ? [`${goals.length} ${goals.length === 1 ? 'doelpunt' : 'doelpunten'}`] : []),
-    ...goals.filter(hasShortGoal).map((goal) => <ShortGoal {...goal} home={home} />),
+    ...(counted ? [<WithBall>{countedWords}</WithBall>] : []),
+    ...goals.filter(hasShortGoal).map((goal) => {
+      // A goal with only "str." has no minute or score to put a ball before. The number of
+      // goals, which has a ball, counts it.
+      if (goal.minute === undefined && goal.score === undefined) {
+        return <ShortGoal {...goal} home={home} />
+      }
+
+      return (
+        <WithBall>
+          {counted ? null : (
+            <Text as="span" className="hf-visually-hidden">
+              {'Doelpunt, '}
+            </Text>
+          )}
+          <ShortGoal {...goal} home={home} />
+        </WithBall>
+      )
+    }),
   ]
 
   return <MetaLine parts={parts} />
+}
+
+/** A goal, or the words for the goals, with the ball before it on the same line. */
+function WithBall({ children }: { children: ReactNode }) {
+  return (
+    <Text as="span" style={{ whiteSpace: 'nowrap' }}>
+      <MatchIcon name="goal" /> {children}
+    </Text>
+  )
 }
