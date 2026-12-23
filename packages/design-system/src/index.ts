@@ -353,7 +353,7 @@ export type { StreakTableProps, StreakTableRow } from './components/streak-table
 export { Strong } from './components/strong/Strong'
 export { Switch } from './components/switch/Switch'
 export type { SwitchProps } from './components/switch/Switch'
-export { signedNumber, tableColumns, tableLegend } from './components/table-columns'
+export { type LegendSign, signedNumber, tableColumns, tableLegend } from './components/table-columns'
 export type { MoreColumn, TableColumn } from './components/table-columns'
 export { Tag, tagTones } from './components/tag/Tag'
 export type { TagProps } from './components/tag/Tag'

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { type FourRanking, rankingOf } from '#src/fans/fjouwer-ranking'
+import { legendsOf } from '#src/test-legend'
 
 import { StandCard, StandTable } from './StandCards'
 
@@ -23,7 +24,7 @@ describe('the table of the ranking', () => {
     expect(html).toContain('Stand na 13 wedstrijden')
     expect(html).toContain('>W<')
     expect(html).toContain('title="Punten"')
-    expect(html).toContain('W wedstrijden · ')
+    expect(legendsOf(html)).toEqual(['W wedstrijden, punten'])
     expect(html).toContain('Gelijk aantal punten? Dan delen jullie een plaats.')
   })
 

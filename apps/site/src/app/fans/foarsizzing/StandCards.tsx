@@ -13,8 +13,12 @@ export const standPath = '/fans/foarsizzing/stand'
 /** The legend under the table: what the short headers mean, and how a tie is broken. */
 export const standLegend = (
   <>
-    V voorspellingen · Gem punten per voorspelling · {tableLegend([tableColumns.points])}. Gelijk? Meer precieze
-    eindstanden eerst.
+    {tableLegend([
+      { abbreviation: 'V', name: 'voorspellingen' },
+      { abbreviation: 'Gem', name: 'punten per voorspelling' },
+      tableColumns.points,
+    ])}
+    Gelijk? Meer precieze eindstanden eerst.
   </>
 )
 

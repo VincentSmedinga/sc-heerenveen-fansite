@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 
 import type { Ranking } from '#src/fans/prediction-ranking'
 
+import { legendsOf } from '#src/test-legend'
+
 import { StandCard, StandTable } from './StandCards'
 
 const names = Array.from({ length: 60 }, (_, index) => `supporter${index + 1}`)
@@ -32,8 +34,8 @@ describe('the table of the ranking', () => {
     expect(html).toContain('>Gem<')
     expect(html).toContain('title="Punten"')
     expect(html).toContain('20,0')
-    expect(html).toContain('V voorspellingen · Gem punten per voorspelling')
-    expect(html).toMatch(/<p class="hf-meta hf-bar-legend" id="[^"]+">V voorspellingen/)
+    expect(legendsOf(html)).toEqual(['V voorspellingen, Gem punten per voorspelling, punten'])
+    expect(html).toMatch(/<p class="hf-meta hf-bar-legend" id="[^"]+"><span class="hf-table-legend">/)
     expect(html).toMatch(/<table aria-describedby="([^"]+)"[^>]*>/)
   })
 
@@ -75,7 +77,7 @@ describe('the card Stand', () => {
     expect(html).toContain('+30')
     expect(html).toContain('+12')
     expect(html).toContain('–')
-    expect(html).toContain('Ronde: de punten van de vorige ronde')
+    expect(legendsOf(html)).toEqual(['Ronde: de punten van de vorige ronde, punten'])
     expect(html).toContain('supporter5')
     expect(html).not.toContain('supporter6<')
     expect(html).toContain('supporter30')
