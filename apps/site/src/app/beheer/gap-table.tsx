@@ -1,6 +1,6 @@
 import type { DataTableTextColumn, DataTableTextRow } from '@fansite/design-system'
 
-import { DataTable } from '@fansite/design-system'
+import { DataTable, tableLegend } from '@fansite/design-system'
 
 import { personPartPath } from '#src/app/beheer/personen/paths'
 import { matchPartPath, reportPath } from '#src/app/beheer/wedstrijden/paths'
@@ -31,7 +31,11 @@ export function personGapTableColumns(first: string): (DataTableTextColumn | str
 }
 
 /** The line above a table of persons that explains the letters of the headers and the sign. */
-export const personGapLegend = `${personGapColumns.map(({ letter, name }) => `${letter} ${name}`).join(', ')}. ?: ontbreekt. Leeg: compleet.`
+export const personGapLegend = tableLegend([
+  ...personGapColumns.map(({ letter, name }) => ({ abbreviation: letter, name })),
+  { abbreviation: '?:', name: 'ontbreekt' },
+  { abbreviation: 'Leeg:', name: 'compleet' },
+])
 
 /** What a gap of a person says after his name for a screen reader, by column. */
 const personGapWords: Record<PersonGapColumn, string> = {
@@ -77,7 +81,14 @@ export function personGapRow(person: PersonGaps, back: string): DataTableTextRow
 }
 
 /** The line above a table that explains the letters of the headers and the signs. */
-export const gapLegend = `${gapColumns.map(({ letter, name }) => `${letter} ${name}`).join(', ')}. Een getal: zoveel ontbreekt. ?: ontbreekt. …: niet af. !: nakijken. Leeg: compleet.`
+export const gapLegend = tableLegend([
+  ...gapColumns.map(({ letter, name }) => ({ abbreviation: letter, name })),
+  { abbreviation: 'Een getal:', name: 'zoveel ontbreekt' },
+  { abbreviation: '?:', name: 'ontbreekt' },
+  { abbreviation: '…:', name: 'niet af' },
+  { abbreviation: '!:', name: 'nakijken' },
+  { abbreviation: 'Leeg:', name: 'compleet' },
+])
 
 const dayFormat = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const longDayFormat = new Intl.DateTimeFormat('nl-NL', {

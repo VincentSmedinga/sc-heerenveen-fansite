@@ -34,7 +34,7 @@ export function FormationsCard({
       <DataTable
         caption="Hoe vaak sc Heerenveen met welke formatie speelde, en hoe die wedstrijden eindigden"
         columns={columns}
-        legend={<>{tableLegend([tableColumns.played])}. Resultaat: gewonnen–gelijk–verloren.</>}
+        legend={tableLegend([tableColumns.played, { abbreviation: 'Resultaat:', name: 'gewonnen–gelijk–verloren' }])}
         rows={rows.map(({ drawn, formation, lost, played: matches, won }) => ({
           cells: [matches, { sortValue: won - lost, text: `${won}–${drawn}–${lost}` }],
           header: formation,

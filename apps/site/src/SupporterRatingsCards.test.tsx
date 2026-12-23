@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { legendsOf } from '#src/test-legend'
 import { withoutIcons } from '#src/without-icons'
 
 import { yearWinnersPath } from './fans-paths'
@@ -49,7 +50,9 @@ describe('the card Cijfers van de fans', () => {
   it('says in the legend what W is and from how many matches a player stands there', () => {
     const html = card()
 
-    expect(html).toContain('W: wedstrijden met 5 cijfers of meer.')
+    expect(legendsOf(html)).toEqual([
+      'W: wedstrijden met 5 cijfers of meer, Gem: gemiddelde van alle cijfers van het seizoen',
+    ])
     expect(html).toContain('Een speler staat er vanaf 3 wedstrijden.')
     expect(html).not.toContain('alleen het seizoencijfer bekend')
   })

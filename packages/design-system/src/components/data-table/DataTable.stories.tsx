@@ -397,7 +397,7 @@ export const SeasonsWithTotal = meta.story({
         <DataTable
           caption="De cijfers van een speler per seizoen, het nieuwste seizoen eerst, met het totaal onderaan"
           columns={['Seizoen', ...seasonColumns]}
-          legend={<>{tableLegend(seasonColumns)}.</>}
+          legend={tableLegend(seasonColumns)}
           rows={[
             { aside: 'nr. 35', cells: [28, 24, 9, 4], header: '2025/26', href: '/spelers/2025-26' },
             { cells: [30, 26, 12, '–'], header: '2024/25', href: '/spelers/2024-25' },
@@ -711,9 +711,7 @@ const stepColumns = [
   { ...tableColumns.yellow, more: 'narrowest' as const },
   { ...tableColumns.red, more: true },
 ]
-const stepLegend = tableLegend(stepColumns.slice(1) as (typeof tableColumns)[keyof typeof tableColumns][], {
-  fullStop: true,
-})
+const stepLegend = tableLegend(stepColumns.slice(1) as (typeof tableColumns)[keyof typeof tableColumns][])
 
 const renderSteps = (maxInlineSize: string, id: string, title: string, fixed = false) => (
   <div style={fixed ? { inlineSize: maxInlineSize } : { maxInlineSize }}>
@@ -746,7 +744,7 @@ export const MoreColumnsSteps = meta.story({
     docs: {
       description: {
         story:
-          'Een kolom met `more: "narrow"` of `more: "narrowest"` gaat pas achter de knop waar het blok nog smaller is dan waar `more: true` ingaat, zodat een tabel die te breed is een kolom per keer verliest, en niet meer dan nodig. Eerst gaat rood, dan de minuten en dan geel. De punt van de legenda staat steeds achter het laatste item dat er nog is.',
+          'Een kolom met `more: "narrow"` of `more: "narrowest"` gaat pas achter de knop waar het blok nog smaller is dan waar `more: true` ingaat, zodat een tabel die te breed is een kolom per keer verliest, en niet meer dan nodig. Eerst gaat rood, dan de minuten en dan geel. De legenda volgt de kolommen, en de zin eronder begint op een eigen regel.',
       },
     },
   },
@@ -771,11 +769,18 @@ export const MoreColumnsSteps = meta.story({
       const block = card.getByRole('table').closest<HTMLElement>('.hf-table-scroll')!
       await expect(block.scrollWidth, id).toBeLessThanOrEqual(block.clientWidth)
 
-      // The full stop stays with the last item that is left, and shows once.
-      const stops = [...block.parentElement!.querySelectorAll<HTMLElement>('[class*="hf-table-legend-stop"]')]
-      const visible = stops.filter((stop) => stop.offsetParent !== null)
-      await expect(visible, id).toHaveLength(1)
-      await expect(visible[0]!.parentElement!.textContent?.trim(), id).toMatch(new RegExp(`${names.at(-1)}\\.$`, 'u'))
+      // The legend has the items of the columns that show, and the sentence starts under it.
+      const legend = block.parentElement!.querySelector<HTMLElement>('.hf-table-legend')!
+      const items = [...legend.querySelectorAll<HTMLElement>('.hf-table-legend-item')]
+      await expect(
+        items.filter((item) => item.offsetParent !== null).map((item) => item.textContent?.trim()),
+        id,
+      ).toEqual(names)
+      const sentence = document.createRange()
+      sentence.selectNodeContents(legend.nextSibling!)
+      await expect(sentence.getClientRects()[0]!.top, id).toBeGreaterThanOrEqual(
+        legend.getBoundingClientRect().bottom - 1,
+      )
     }
 
     // The button shows the rest: all columns again.
