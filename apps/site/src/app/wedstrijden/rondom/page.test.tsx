@@ -108,7 +108,7 @@ describe('the page /wedstrijden/rondom', () => {
 })
 
 describe('the bar "Op deze pagina:"', () => {
-  it('has a link to each card of the page, in its order', async () => {
-    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBeGreaterThan(0)
+  it('is not there with one card', async () => {
+    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(1)
   })
 })

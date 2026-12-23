@@ -160,7 +160,15 @@ describe('the page /wedstrijden/seizoen', () => {
 })
 
 describe('the bar "Op deze pagina:"', () => {
-  it('has a link to each card of the page, in its order', async () => {
-    expect(expectShortcuts(await Shortcuts(), await render())).toBeGreaterThan(0)
+  it('is not there with four cards', async () => {
+    expect(expectShortcuts(await Shortcuts(), await render())).toBe(4)
+  })
+
+  it('has a link to each card of the page, in its order, with five cards', async () => {
+    vi.mocked(getPlacePerRound).mockResolvedValue(
+      Array.from({ length: 34 }, (_, index) => ({ points: index, position: 8, round: index + 1 })),
+    )
+
+    expect(expectShortcuts(await Shortcuts(), await render())).toBe(5)
   })
 })

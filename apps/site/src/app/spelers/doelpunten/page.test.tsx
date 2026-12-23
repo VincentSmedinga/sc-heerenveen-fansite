@@ -968,6 +968,8 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
 
 describe('the bar "Op deze pagina:"', () => {
   it('has a link to each card of the page, in its order', async () => {
-    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBeGreaterThan(0)
+    expect(
+      expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render()),
+    ).toBeGreaterThanOrEqual(5)
   })
 })
