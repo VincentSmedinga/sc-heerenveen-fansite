@@ -141,7 +141,7 @@ Kies een andere map met `--out <map>`.
 
 De homepage (met de kaart van het artikel), `/redactie/e2e-artikel`, `/nieuws`, `/nieuws/podcasts` en de pagina van een eerder seizoen, `/wedstrijden/<seizoen>`, hebben de verzonnen gegevens van de toegankelijkheidscontrole nodig (zie _Toegankelijkheid controleren_), en `pnpm test:a11y` haalt ze er na afloop weer uit.
 De kaart "Mutaties" op `/spelers` heeft de verzonnen selectie van het seizoen ervoor nodig (`e2e/earlier-squad.ts`).
-De kaart "Basisspelers per positie" op `/spelers/speeltijd/2009-10` en de kaarten "Minuten per doelpunt" en "Betrokken bij doelpunten" op `/spelers/doelpunten/2009-10` hebben de verzonnen opstellingen en doelpunten van dat seizoen nodig (`e2e/season-line-ups.ts`).
+De kaart "Basisspelers per positie" op `/spelers/speeltijd/2009-10` en de kolom minuten per doelpunt en de kaart "Betrokken bij doelpunten" op `/spelers/doelpunten/2009-10` hebben de verzonnen opstellingen en doelpunten van dat seizoen nodig (`e2e/season-line-ups.ts`).
 De werklijst `/beheer/spelers/kwaliteit/personen/snel` heeft de verzonnen personen zonder linie of land nodig (`e2e/persons.ts`).
 `pnpm --filter site test-data` zet ze in de database van je `.env`, en `pnpm --filter site test-data --remove` haalt ze er weer uit.
 Gebruik daarvoor de database waarmee je ontwikkelt, niet die van de controle of van de hosting.
@@ -757,7 +757,6 @@ Onder de tabel staan dezelfde regels als op de kaart, over alle seizoenen.
   Het gemiddelde en het hoogste aantal staan in één alinea, met de aantallen vet.
   De bijschriften van de kaarten noemen wat meetelt: "de Eredivisie en de play-offs", of met beide "de Eredivisie, de KNVB Beker en de play-offs" (`competitionNames`).
   Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt Alles alleen de wedstrijden die er zijn.
-  De cijfers van Wikipedia per speler (`player_season_stats`) kennen alleen de Eredivisie en de KNVB Beker: bij Europa hebben de kaarten die daarop rusten, zoals de kolom W bij de doelpuntenmakers, die kolom niet (`goalsPerMatchOf`).
 
 De bronvermelding staat onderaan de pagina, onder beide kolommen.
 `pnpm test:a11y` gebruikt dezelfde verzonnen wedstrijden en stand van de seed.
@@ -830,11 +829,11 @@ De naam van een speler is hier een link naar zijn pagina als hij er een heeft.
 De kaart Doelpuntenmakers heeft het anker `#doelpuntenmakers`, zonder het oude anker `#topscorers`.
 Dit is de enige plek voor de doelpuntenmakers: de top 5 bij de cijfers van de wedstrijden is vervallen (#774).
 De kaart komt uit `TopScorersCard` in `src/MatchViews.tsx`, op het witte vlak (`surface="default"`), met een rij per speler.
-De kaart heeft een kolom D/W, de doelpunten per wedstrijd, alleen als voor elke speler in de lijst vaststaat hoeveel wedstrijden hij speelde en de cijfers kloppen; anders heeft hij geen D/W, ook geen streepje en geen uitleg (alles of niets).
-`goalsPerMatchOf` in `src/goals-per-match.ts` beslist dat, zonder database, uit de wedstrijden en de optredens van het seizoen (`listSeasonPlayerStats`, via `getSeasonPlayerStats` in `src/season-player-stats.ts`).
-De regel: elke gespeelde wedstrijd die de kaart telt is van de Eredivisie of de KNVB Beker (bij Alles dus niet in een seizoen met een gespeelde wedstrijd van de play-offs of van Europa), elke speler heeft minstens één optreden in die competities, en zijn doelpunten in de selectietabel zijn die van de kaart.
-De cijfers zijn er alleen voor een paar seizoenen, dus de kolom ook.
-De kaart op de pagina van een club heeft de kolom ook niet.
+De kaart toont naast de doelpunten de minuten per doelpunt (#2484), als de verslagen minstens de helft van de gespeelde wedstrijden van de gekozen competitie dekken (`reportsCoverSeason`).
+Elke speler met een doelpunt in een verslag dat `klaar` is, heeft een cijfer (`scorerMinutesOf` in `src/scorer-minutes.ts`); zonder cijfer staat er een streepje.
+Beide kolommen zijn te sorteren (`showMinutesPerGoal` van `TopScorersTable`), de tabel begint op doelpunten, en de plaats is het nummer van de rij.
+Onder de tabel staat, alleen als wedstrijden of doelpunten ontbreken, hoeveel doelpunten het cijfer telt (`minutesPerGoalSentence`), en de link "Alle spelers op minuten per doelpunt".
+De kaart op de pagina van een club heeft de kolom niet.
 De pagina van een club heeft er een korte vorm van, de eerste vijf plaatsen (`topFiveOf` in `src/matches.ts`, met spelers met evenveel doelpunten op één rij), en linkt naar een pagina met alle spelers die tegen de club scoorden (zie _De pagina met alle doelpuntenmakers tegen een club_).
 
 - **De lijst:** `topScorersOf` in `src/matches.ts` telt de doelpunten uit de doelpuntenmakers die bij de wedstrijden horen (`match_goals`), dus er is geen eigen vraag voor.
@@ -864,16 +863,13 @@ De kaart Records (`#records`, `PlayerRecordsCard`, met `playerRecordsOf` in `src
 Delen spelers een record, dan staan ze allemaal op de regel, en de wedstrijd is een link als ze een pagina heeft.
 De kaarten Hattricks en strafschoppen (`#hattricks-en-strafschoppen`, zie _Doelpunten van de spelers_) en Meeste seizoenen in de selectie (`#meeste-seizoenen-in-de-selectie`, `SquadSeasonsCard`: de eerste vijf plaatsen met de jaren bij de club en het aantal seizoenen, uit `getPersonSeasons` en `getSquadPeople`; ze volgt de keuze van competitie niet), dan de kaarten Doelpunten per linie (`#doelpunten-per-linie`) en Doelpunten per land (`#doelpunten-per-land`, de vijf landen met de meeste doelpunten; `GoalGroupsCards`, geteld door `goalsByLineOf` en `goalsByCountryOf` met `getPersonTraits`; ze volgen de keuze van competitie en laten een doelpunt zonder persoon, linie of land buiten de staven, met een zin die zegt van hoeveel doelpunten we de linie of het land niet kennen), en de bronvermelding.
 Een kaart zonder inhoud in de gekozen competitie ontbreekt.
-De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan hier niet: we hebben de opstellingen van alle seizoenen niet, en `/spelers/doelpunten/alle` leest de verslagen niet.
+De kaarten Assists, Betrokken bij doelpunten en Invallers die scoorden staan hier niet: we hebben de opstellingen van alle seizoenen niet, en `/spelers/doelpunten/alle` leest de verslagen niet.
 De kaarten Alle spelers, Minuten, Kaarten, Doelmannen, Negentig minuten, Starters en Finishers (`AllPlayersCard`, `RankingCard` en `GoalkeepersCard` in `src/ReportFiguresCards.tsx`, #832, #1224, #1881, #1893 en #1894) staan op Speeltijd, alleen bij een seizoen met minstens één verslag dat `klaar` is (zie hieronder).
 Doelpunten van een seizoen (`PlayerGoalsPage` in `app/spelers/doelpunten/goals-page.tsx`) heeft twee kolommen van gelijke breedte (`columns="equal"` van `ThemePage`, #2311): links de spelers, op het witte vlak, rechts de doelpunten zelf, op het zachte.
-Links staan Doelpuntenmakers, Assists, Betrokken bij doelpunten en Minuten per doelpunt, rechts Matchwinnaars, Records, Hattricks en strafschoppen, Invallers die scoorden en Doelpunten per linie.
+Links staan Doelpuntenmakers, Assists en Betrokken bij doelpunten, rechts Matchwinnaars, Records, Hattricks en strafschoppen, Invallers die scoorden en Doelpunten per linie.
 `RankingCard` en `MatchWinnersCard` hebben daarvoor een prop `surface`.
-De vier kaarten van de verslagen lezen de verslagen van het seizoen en de gekozen competitie (`loadReportFigures` in `src/report-page-data.ts`, dat Speeltijd deelt).
+De drie kaarten en de kolom minuten per doelpunt uit de verslagen lezen de verslagen van het seizoen en de gekozen competitie (`loadReportFigures` in `src/report-page-data.ts`, dat Speeltijd deelt).
 Assists en Invallers die scoorden staan er bij elk seizoen met minstens één verslag dat `klaar` is, ook als de gekozen competitie er geen heeft.
-Minuten per doelpunt (`#minuten-per-doelpunt`, #2292) deelt de minuten van een speler door zijn doelpunten in de verslagen, voor spelers met minstens 3 doelpunten, het laagste getal bovenaan, zonder balk (`plain` van `TopScorersTable`, `minutesPerGoalPlaces` in `src/report-figures.ts`).
-De kaart staat er als minstens de helft van de gespeelde wedstrijden van de gekozen competitie een verslag heeft (`reportsCoverSeason`); haalt niemand 3 doelpunten, dan staat er een zin.
-Het seizoen van de opstellingen (`e2e/season-line-ups.ts`) heeft drie spelers met 3 of meer doelpunten.
 Betrokken bij doelpunten (`#betrokken`, #2289) telt de doelpunten en assists samen, met de kolommen Doelpunten, Assists en een derde kolom "doelpunten en assists" (`thirdFigure` van `TopScorersTable`).
 De kaart staat alleen bij een seizoen waarvan de verslagen genoeg zeggen: ze dekken het seizoen (`reportsCoverSeason`), hebben minstens 10 doelpunten van onze spelers en minstens 70% daarvan heeft een assist (`hasGoalInvolvement` in `src/report-figures.ts`).
 Die doelpunten zijn zonder strafschoppen (#2299), want een strafschop heeft nooit een assist, en eigen doelpunten tellen voor geen speler.
@@ -971,7 +967,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
 
 - **De pagina van een seizoen** is `PlayerPlayingTimePage` in `app/spelers/speeltijd/playing-time-page.tsx`.
   De brede kolom heeft Alle spelers (`AllPlayersCard`), Basisspelers per positie (`SeasonPitchCard`) en Cijfers van de fans (`SeasonRankingCard`), de smalle kolom Minuten, Doelmannen (`GoalkeepersCard`), Kaarten, Negentig minuten, Starters en Finishers (`RankingCard`).
-  Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten (#2311, zie _Doelpunten van de spelers_), en hun ankers op Speeltijd zijn weg, zonder alias.
+  Assists, Betrokken bij doelpunten, Invallers die scoorden en de minuten per doelpunt staan op Doelpunten (#2311, zie _Doelpunten van de spelers_), en hun ankers op Speeltijd zijn weg, zonder alias.
   De kaarten hebben de ankers die ze op de pagina Cijfers hadden, en tellen de verslagen van de gekozen competitie (`getSeasonReportFigures`).
   Kaarten (`#kaarten`, #1893) staat op het totaal van geel en rood, met een geel-rode kaart als een van elk, en heeft de kolommen Geel en Rood (`secondFigure` van `TopScorersTable`).
   Doelmannen (`#doelmannen`, #1894) heeft een rij voor elke speler met de linie `doelman` die in een verslag stond, ook op de bank, met zijn wedstrijden, minuten en keren de nul gehouden (`cleanSheets` van `readPlayerReportStats`).
@@ -1229,7 +1225,6 @@ Een tekst die bij die keuze wedstrijden telt, noemt de competitie naar die wedst
 Een kaart die alleen de Eredivisie telt, zegt "de Eredivisie".
 De bijschriften van de kaarten noemen wat meetelt: "de Eredivisie en de play-offs", of met beide "de Eredivisie, de KNVB Beker en de play-offs" (`competitionNames`).
 Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt Alles alleen de wedstrijden die er zijn.
-De cijfers van Wikipedia per speler (`player_season_stats`) kennen alleen de Eredivisie en de KNVB Beker: bij Europa hebben de kaarten die daarop rusten, zoals de kolom W bij de doelpuntenmakers, die kolom niet (`goalsPerMatchOf`).
 
 De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Per dag en tijd, Toeschouwers, Uitslagen geteld, Doelpuntenmakers, Hattricks en strafschoppen, Doelpunten per linie, Doelpunten per land (op `/spelers/doelpunten/alle`), Matchwinnaars, De nul gehouden, Doelpunten per kwartier, Doelpunten in een wedstrijd en Records.
 De kaarten Verloop van het seizoen en Hoe de wedstrijden verlopen tellen alleen de competitie van het seizoen, omdat ze op de speelrondes en de stand na 90 minuten rusten.

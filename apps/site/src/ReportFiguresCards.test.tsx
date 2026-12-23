@@ -13,7 +13,8 @@ const hrefsOf = (html: string) =>
 
 const cards = (competition: 'all' | 'league' = 'all') => [
   ...(Object.keys(allPlayersCardLinks) as (keyof typeof allPlayersCardLinks)[])
-    .filter((figure) => figure !== 'cleanSheets')
+    // The minutes per goal are a column of Doelpuntenmakers, not a card of their own (#2484).
+    .filter((figure) => figure !== 'cleanSheets' && figure !== 'minutesPerGoal')
     .map((figure) => ({
       figure,
       html: withoutIcons(

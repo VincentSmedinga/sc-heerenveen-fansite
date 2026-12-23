@@ -79,7 +79,8 @@ const unknown: SeasonFigure = { status: 'unknown' }
  * season:
  * the column Totaal follows it, because the card Betrokken bij doelpunten does (#2289), so
  * it is there only when `hasGoalInvolvement(season)`. Minuten per doelpunt follows the choice
- * as its card does (`minutesPerGoalOf`, `reportsCoverSeason`). Rows are the most minutes
+ * as the column of Doelpuntenmakers does (`reportsCoverSeason`), from 3 goals on
+ * (`minutesPerGoalOf`). Rows are the most minutes
  * first, then by name, as the table has them now.
  */
 export function seasonFigureTable(

@@ -77,6 +77,30 @@ export const sortKindOf = (rows: readonly SortableRow[], column: number, date = 
 export const firstDirection = (kind: SortKind, startLow = false): SortDirection =>
   kind === 'numbers' && !startLow ? 'descending' : 'ascending'
 
+/**
+ * The sorting after a click on a column: the first click sorts in `first`, the second turns
+ * round and the third gives `start` back. When the column already is in its starting direction,
+ * the click turns it round.
+ */
+export function nextSorting(
+  sorting: Sorting | undefined,
+  column: number,
+  first: SortDirection,
+  start: Sorting | undefined,
+): Sorting | undefined {
+  const second = first === 'ascending' ? 'descending' : 'ascending'
+  const next: Sorting | undefined =
+    sorting?.column !== column
+      ? { column, direction: first }
+      : sorting.direction === first
+        ? { column, direction: second }
+        : start
+
+  return next?.column === sorting?.column && next?.direction === sorting?.direction
+    ? { column, direction: sorting?.direction === 'ascending' ? 'descending' : 'ascending' }
+    : next
+}
+
 /** The words for each direction of a kind of column. */
 const ways: Record<SortKind, Record<SortDirection, string>> = {
   date: { ascending: 'van oud naar nieuw', descending: 'van nieuw naar oud' },

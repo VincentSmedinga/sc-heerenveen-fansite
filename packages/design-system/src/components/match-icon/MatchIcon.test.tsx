@@ -279,15 +279,7 @@ describe('the shirt and the overlays', () => {
   })
 
   it('cuts the drawing away round a badge and the small pitch instead of drawing a border', () => {
-    for (const name of [
-      'won',
-      'drawn',
-      'lost',
-      'goalDifference',
-      'conceded',
-      'pointsPerMatch',
-      'goalsPerMatch',
-    ] as const) {
+    for (const name of ['won', 'drawn', 'lost', 'goalDifference', 'conceded', 'pointsPerMatch'] as const) {
       expect(draw(<MatchIcon name={name} />)?.querySelector('mask')).toBeTruthy()
     }
     expect(css).not.toMatch(/\.hf-match-icon-(badge|halo)\s*\{/u)
