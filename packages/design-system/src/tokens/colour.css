@@ -342,10 +342,11 @@
 
     /*
      * The parts of a bar that shows how a player played his matches (SplitBar): one blue, the
-     * strongest for the most playing time (the whole match, substituted, came on), and the red
-     * of a red card for a player who was sent off, lighter in dark than the card itself. Each
-     * part reaches 3:1 on every surface, in light and dark. The number on a part is --hf-colour-text-on-part, which reaches 4.5:1 on
-     * every part of a bar with numbers, the colours of the results included.
+     * strongest for the most playing time (the whole match, substituted, came on), and red for a
+     * player who was sent off: the red of a red card in light, a lighter red in dark. Each part
+     * reaches 3:1 on every surface, in light and dark. The number on a part is
+     * --hf-colour-text-on-part, which reaches 4.5:1 on every part of a bar with numbers, the
+     * colours of the results included.
      */
     --hf-colour-appearance-whole: light-dark(var(--hf-colour-blue-900), var(--hf-colour-blue-100));
     --hf-colour-appearance-substituted: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
