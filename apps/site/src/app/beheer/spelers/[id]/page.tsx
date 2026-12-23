@@ -130,7 +130,7 @@ export default async function PlayerPage({ params, searchParams }: Props) {
           withoutPerson={person === undefined}
         />
       </Page.Cell>
-      <Page.Section area="side" aria-label={person === undefined ? 'Selectie' : 'Selectie en samenvoegen'}>
+      <Page.Section area="side" aria-label="Naast het formulier">
         <Card aria-labelledby="selectie-kop">
           <Heading id="selectie-kop" level={2}>
             Selectie
