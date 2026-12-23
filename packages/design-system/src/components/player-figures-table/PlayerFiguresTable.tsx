@@ -74,7 +74,7 @@ const columns = [
  * yellow-red card counts as a yellow and a red card.
  * The table has no bars: it is for looking a player up. Put it in `DataTable.More`: where it
  * has little room, the line-ups, the substitutions and the cards then wait behind the button.
- * That sentence stands on a line of its own under the legend.
+ * The sentence about the yellow-red card stands on a line of its own under the legend.
  * player-figures.css gives the look.
  */
 export const PlayerFiguresTable = ({ caption, className, rows, ...props }: PlayerFiguresTableProps) => (

@@ -8529,3 +8529,5 @@
 - **Alternatieven:** de punt overal (sommige legenda's kregen er dan een zonder zin erachter); de zin achter de legenda zonder punt (dan lopen ze in elkaar over); de letters als losse tekst met "·" naast de pictogrammen houden (een blok zet de pictogrammen dan op een eigen regel achter een los "·").
 - **Keuzes bij het bouwen:**
   - De kaart "Hoe hij speelde" houdt haar punt tot ze verdwijnt (#2474); daarvoor blijft de optie `fullStop` van `tableLegend` bestaan.
+  - De legenda's met letters boven en onder de cijfers van de fans en de tabellen in Beheer zijn ook items van `tableLegend`.
+  - Uitleg in hele zinnen houdt haar punt: die van het veld per seizoen, en die onder de grafieken over een selectie die waarschijnlijk niet compleet is.
