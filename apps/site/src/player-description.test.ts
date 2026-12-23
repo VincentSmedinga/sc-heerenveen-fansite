@@ -1,9 +1,12 @@
+import type { Person } from '@fansite/db/schema'
+
 import { describe, expect, it } from 'vitest'
 
 import type { PlayerPage } from './player-page'
 
 import { descriptionLength, playerDescription } from './player-description'
 import { fixedFactsSchema, playerFixedFacts, type PlayerFixedFacts } from './player-fixed-facts'
+import { playerPageOf } from './player-page'
 
 const player: Parameters<typeof playerDescription>[0] = {
   birthPlace: 'Sneek',
@@ -30,6 +33,19 @@ describe('playerDescription', () => {
     expect(describing({ fixedFacts }, 12)).toBe(`${opening} ${seasons} Hij maakte er twaalf doelpunten.`)
     expect(describing({ fixedFacts, seasons: ['1990/91'] })).toBe(
       `${opening} Eén seizoen bij sc Heerenveen, in 1990/91. Hij speelde drie interlands voor Verzinland.`,
+    )
+  })
+
+  it('names every national team he played for', () => {
+    const fixedFacts: PlayerFixedFacts = {
+      internationals: [
+        { caps: 2, source: 'archive', team: 'Verzinland' },
+        { source: 'archive', team: 'Fantasia' },
+      ],
+    }
+
+    expect(describing({ birthPlace: undefined, fixedFacts, line: undefined, seasons: [] })).toBe(
+      'Piet Test, Nederlandse voetballer. Hij speelde twee interlands voor Verzinland. Hij speelde interlands voor Fantasia.',
     )
   })
 
@@ -102,6 +118,27 @@ describe('playerDescription', () => {
 
   it('says nothing about the site', () => {
     expect(describing({}, 1)).not.toMatch(/bron|site|pagina| we |Met de/u)
+  })
+})
+
+describe('playerPageOf, for the description', () => {
+  const person = {
+    birthDate: null,
+    birthDatePrecision: null,
+    deathDate: null,
+    name: 'Piet Test',
+    slug: 'piet-test',
+    wikidataReadAt: null,
+    wikipediaPage: null,
+  } as Person
+  const today = new Date('2026-10-23T12:00:00Z')
+
+  it.each([
+    ['in the squad of this season', { inSquad: true, season: '2026/27' }, true],
+    ['gone from the squad', { inSquad: false, season: '2026/27' }, undefined],
+    ['of an earlier season', { inSquad: true, season: '2025/26' }, undefined],
+  ])('says whether he is in the squad of now: %s', (_name, row, expected) => {
+    expect(playerPageOf(person, [{ ...row, sourceName: 'Test' }], undefined, today).inSquadNow).toBe(expected)
   })
 })
 

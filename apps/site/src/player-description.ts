@@ -98,16 +98,14 @@ function append(start: string, sentences: readonly string[]) {
 
 /** His internationals, or else the clubs before and after ours, each a sentence. */
 function careerText(facts: PlayerFixedFacts | undefined) {
-  const [international] = facts?.internationals ?? []
+  const internationals = facts?.internationals ?? []
 
-  if (international !== undefined) {
-    const { caps, team } = international
-
-    return [
+  if (internationals.length > 0) {
+    return internationals.map(({ caps, team }) =>
       caps === undefined
         ? `Hij speelde interlands voor ${team}.`
         : `Hij speelde ${written(caps)} ${caps === 1 ? 'interland' : 'interlands'} voor ${team}.`,
-    ]
+    )
   }
 
   const clubs = (when: 'after' | 'before') =>
