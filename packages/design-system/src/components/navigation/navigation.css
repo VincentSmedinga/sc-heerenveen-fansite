@@ -419,8 +419,8 @@
    * The list of the bar on its own is as wide as the bar and wraps, with the room of 5px that
    * the list of a scrolling row has round its links (see shortcuts.css), so it starts where
    * that one does. At the end it has the same 5px, also where the scrolling row keeps more
-   * room for its fade (a browser without scroll-driven animations). The free room of the last line goes to the start side of the button, which
-   * so comes to rest at the end of the bar.
+   * room for its fade (a browser without scroll-driven animations). The free room of the last
+   * line goes to the start side of the button, which so comes to rest at the end of the bar.
    */
   .hf-page-shortcuts-list.hf-navigation-bar-list {
     flex: 1;
