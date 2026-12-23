@@ -358,6 +358,8 @@ async function checkAdmin() {
     '/beheer/scheidsrechters',
     '/beheer/scheidsrechters/1',
     '/beheer/scheidsrechters/samenvoegen',
+    '/beheer/clubs/samenvoegen',
+    '/beheer/supporters/adressen',
   ]) {
     const response = await fetch(origin + path, { redirect: 'manual' })
     assert.equal(response.status, 307, path)
