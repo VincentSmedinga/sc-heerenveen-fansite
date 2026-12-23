@@ -2,7 +2,15 @@ import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
 import { saveOpponentChoice, saveScorerChoice } from '@fansite/db/opponent-choices'
-import { adminUsers, matchAppearances, matches, matchGoals, matchReports, persons } from '@fansite/db/schema'
+import {
+  adminUsers,
+  matchAppearances,
+  matches,
+  matchGoals,
+  matchReports,
+  persons,
+  personSpellings,
+} from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -218,6 +226,19 @@ describe('the screen with the opponent’s players (#2356)', () => {
 
     expect(html).toContain('11 profielen gevonden met “vries”. Je ziet de eerste 10: zoek op een langere naam.')
     expect(radios(html)).toHaveLength(11)
+  })
+
+  it('finds a profile by a spelling and says which (#2398)', async () => {
+    const [{ insertId }] = await database.db.insert(persons).values({ name: 'Jan Verzonnen' })
+
+    await database.db
+      .insert(personSpellings)
+      .values({ name: 'Johnny Verzonnen', nameKey: 'johnny verzonnen', personId: insertId })
+
+    const html = await page({ rij: String(rowId), zoek: 'johnny' })
+
+    expect(html).toContain('1 profiel gevonden met “johnny”.')
+    expect(html).toContain('Ook gespeld als Johnny Verzonnen.')
   })
 
   it('says when nothing is found, and still offers nobody', async () => {

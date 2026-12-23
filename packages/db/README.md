@@ -916,6 +916,13 @@ Ze zet `editors_fields` voor wat de redactie sinds #1020 deed: bij een speler me
 Ze kan opnieuw draaien; hoe je haar terugdraait, staat bovenaan het bestand.
 Terugdraaien op de host kan zonder gegevens te verliezen: haal de foreign keys `match_goals_person_id_persons_id_fk` en `players_person_id_persons_id_fk` weg, dan de kolommen `person_id` van `match_goals` en `players`, en dan `person_pages` en `persons`.
 
+### De tabel `person_spellings`
+
+Andere spellingen van de naam van een persoon die bronnen gebruiken (#2398), een rij per persoon en spelling: `name` zoals de redacteur haar typte en `name_key`, wat `nameKey` ervan maakt.
+`removed_at` is leeg zolang de spelling in gebruik is; een weggehaalde spelling maakt geen nieuwe koppeling.
+`@fansite/db/person-spellings` leest ze voor de import, en bij samenvoegen verhuizen ze mee.
+De rijen gaan weg met hun persoon.
+
 ### De adressen van de pagina's van spelers
 
 Elke persoon met een rij in `players` heeft een pagina op `/spelers/<slug>` (#1079).

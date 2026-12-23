@@ -4,6 +4,7 @@ import type { Database } from './client.ts'
 import type { PersonName } from './persons.ts'
 
 import { type AuditEntry, recordAction } from './audit-log.ts'
+import { moveSpellings } from './person-spellings.ts'
 import { isOfEditors } from './player-field-differences.ts'
 import {
   matchAppearances,
@@ -254,6 +255,8 @@ export async function mergePersonInto(tx: MergeDatabase, other: Person, kept: Pe
   }
 
   await moveStories(tx, other.id, kept.id)
+  // His spellings, and his name as one (#2398), before they would go with him.
+  await moveSpellings(tx, other, { id: kept.id, name: values.name })
 
   // The other person goes first: the Q-number and the title are unique, so two persons cannot
   // have them at once.

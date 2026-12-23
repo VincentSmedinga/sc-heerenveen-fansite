@@ -2004,3 +2004,10 @@
 - **Alternatieven:** verslagen één voor één lezen (past in de wachtrij, maar houdt de honderden queries; met 8 milliseconden vertraging per query duurde de startpagina van het beheer dan 5,7 seconden); een ruimere wachtrij (het aantal queries groeit mee); meer verbindingen (de host staat er 20 toe).
 - **Keuze bij het bouwen:** de rij van de seizoenen geldt voor het hele appproces, niet per bezoek, want twee bezoeken tegelijk zouden anders samen over de grens kunnen gaan.
   Een bezoek waarvan de seizoenen al in het geheugen staan, wacht daardoor wel op het seizoen dat een ander bezoek net leest.
+
+## Schrijfwijzen staan in een eigen tabel
+
+- **Datum:** 22 december 2026
+- **Besluit:** `person_spellings` heeft een rij per persoon en schrijfwijze: de tekst zoals de redacteur haar typte, haar `nameKey` en wanneer ze weggehaald is (#2398).
+- **Waarom:** de import vergelijkt op `nameKey`, net als bij de keuzes van de redactie, en een persoon kan er meer hebben.
+- **Alternatieven:** een lijst in een kolom van `persons`.

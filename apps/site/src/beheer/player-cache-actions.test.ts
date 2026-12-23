@@ -21,6 +21,8 @@ const exempt: Record<string, string> = {
   'fantest/actions.ts': 'the quizzes',
   'inloggen/actions.ts': 'logging in',
   'mijn-account/actions.ts': 'the account of the editor',
+  'personen/actions.ts#submitAddSpelling': 'spellings, which no page of a player shows',
+  'personen/actions.ts#submitRemoveSpelling': 'spellings, which no page of a player shows',
   'scheidsrechters/actions.ts': 'referees',
   'spelers/actions.ts#submitMarkSquad': 'the mark of a squad',
   'spelers/actions.ts#submitUnmarkSquad': 'the mark of a squad',

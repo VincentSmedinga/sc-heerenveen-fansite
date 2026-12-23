@@ -1002,6 +1002,13 @@
       "when": 1797973210008,
       "tag": "0142_add_opponent_scorer_choices",
       "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "5",
+      "when": 1797980397523,
+      "tag": "0143_add_person_spellings",
+      "breakpoints": true
     }
   ]
 }

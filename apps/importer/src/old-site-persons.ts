@@ -2,6 +2,7 @@
 // `verslag`, no person yet) to a person, which is a title of the Dutch Wikipedia. It links only
 // when it is certain, and says why when it is not. It reuses `createPersonBook`, so the titles
 // and redirects are remembered in `person_pages` like everywhere else.
+import { readSpelledPersons } from '@fansite/db/person-spellings'
 import { createPersonBook } from '@fansite/db/persons'
 import { persons, players } from '@fansite/db/schema'
 import { readNamedPlayers } from '@fansite/db/shown-name'
@@ -151,6 +152,8 @@ export async function linkPersonsByName(
     }
   }
 
+  // A spelling on a profile counts as its name (#2398).
+  const spelled = await readSpelledPersons(db)
   const byName = new Map<string, typeof open>()
 
   for (const row of open) {
@@ -170,7 +173,8 @@ export async function linkPersonsByName(
         `no person for '${printable(name)}' (${rows.length === 1 ? '1 row' : `${rows.length} rows`}): ${reason}`,
       )
     }
-    const ofName = personsOfName.get(key)
+    const fits = spelled.get(key)
+    const ofName = fits === undefined ? personsOfName.get(key) : new Set([...fits, ...(personsOfName.get(key) ?? [])])
 
     if (ofName !== undefined) {
       if (ofName.size === 1) {

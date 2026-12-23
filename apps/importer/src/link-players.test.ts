@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { LinkableGoal, LinkablePlayer } from './link-players.ts'
 
-import { isGoalOfOurPlayer, playerLinker } from './link-players.ts'
+import { isGoalOfOurPlayer, keepSpelledLinks, playerLinker } from './link-players.ts'
 
 const squad: LinkablePlayer[] = [
   { id: 1, sourceName: 'Luca Oyen', wikipediaPage: 'Luca Oyen' },
@@ -31,6 +31,36 @@ describe('a player whose person has another name (#1697)', () => {
   it('is found by the name of the source and by the name of the person, whole or surname', () => {
     expect(['Jan Oudman', 'Oudman', 'Jan Nieuwman', 'Nieuwman'].map((name) => link(goal(name)))).toEqual([1, 1, 1, 1])
     expect(link(goal('Proef'))).toBe(2)
+  })
+})
+
+describe('a spelling on a profile (#2398)', () => {
+  const players: LinkablePlayer[] = [
+    { id: 1, personId: 10, sourceName: 'Jan Jansen', wikipediaPage: null },
+    { id: 2, personId: 11, sourceName: 'Piet Peters', wikipediaPage: null },
+  ]
+  const spelled = new Map([['johnny jansen', new Set([10])]])
+
+  it('places a goal with the spelling on the player', () => {
+    expect(playerLinker(players, spelled)(goal('Johnny Jansen'))).toBe(1)
+  })
+
+  it('places no goal when the goal is of another person, or two fit', () => {
+    expect(playerLinker(players, spelled)(goal('Johnny Jansen', null, { personId: 99 }))).toBeNull()
+    expect(playerLinker(players, new Map([['johnny jansen', new Set([10, 11])]]))(goal('Johnny Jansen'))).toBeNull()
+  })
+})
+
+describe('a goal that a spelling placed, read again (#2398)', () => {
+  const players: LinkablePlayer[] = [{ id: 1, personId: 10, sourceName: 'Jan Jansen', wikipediaPage: null }]
+  const ever = new Map([['johnny jansen', new Set([10])]])
+  const stored = [{ ours: true, ownGoal: false, playerId: 1, sourceName: 'Johnny Jansen' }]
+
+  it('keeps its player when the spelling is gone, and makes no new link', () => {
+    const link = keepSpelledLinks(playerLinker(players), players, ever, stored)
+
+    expect(link(goal('Johnny Jansen'))).toBe(1)
+    expect(keepSpelledLinks(playerLinker(players), players, ever, [])(goal('Johnny Jansen'))).toBeNull()
   })
 })
 

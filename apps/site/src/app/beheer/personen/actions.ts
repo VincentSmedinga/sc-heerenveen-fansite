@@ -11,6 +11,7 @@ import { parseItemId } from '#src/beheer/items'
 import { birthDateText } from '#src/beheer/person-checks'
 import { isPersonPart } from '#src/beheer/person-fields'
 import { editPerson, findAdminPerson, readPersonValues, validatePerson } from '#src/beheer/person-form'
+import { addSpelling, removeSpelling, spellingErrors } from '#src/beheer/person-spellings'
 import {
   isPersonGapColumn,
   letterTablePath,
@@ -23,7 +24,47 @@ import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 import { forgettingPlayerPages } from '#src/player-cache'
 
+import type { SpellingFormState } from './SpellingsCard'
+
 import { personPartPath, personPath } from './paths'
+
+/**
+ * Gives a person a spelling (issue 2398). One that is refused comes back with the error at the
+ * field, and one that is added ends on the person with a notice in the card.
+ */
+export async function submitAddSpelling(
+  personId: number,
+  back: string | undefined,
+  _previous: SpellingFormState,
+  formData: FormData,
+): Promise<SpellingFormState> {
+  const { userId } = await requireRole('owner', 'editor')
+  const { db } = getDatabase()
+  const id = parseItemId(personId)
+  const found = id === undefined ? undefined : await findAdminPerson(db, id)
+
+  if (id === undefined || found === undefined) {
+    redirect(`${playersPath}?fout=persoon-weg`)
+  }
+
+  const raw = formData.get('schrijfwijze')
+  const value = typeof raw === 'string' ? raw : ''
+  let outcome: Awaited<ReturnType<typeof addSpelling>>
+
+  try {
+    outcome = await addSpelling(db, userId, found.person, value)
+  } catch (error) {
+    console.error(adminFailure(`add a spelling to person ${id}`, error))
+
+    return { error: 'De schrijfwijze is niet opgeslagen. Probeer het nog eens.', value }
+  }
+
+  if (outcome !== 'done') {
+    return { error: spellingErrors[outcome], value }
+  }
+
+  redirect(`${personPath(id, { back: backPathOf(back), done: 'schrijfwijze-toegevoegd' })}#schrijfwijzen-melding`)
+}
 
 /**
  * Changes a person (issue 1164): the whole form, or one part (`part`), which saves only its own
@@ -124,4 +165,22 @@ export async function submitPerson(
   }
 
   redirect(shown === undefined ? personPath(id, way) : personPartPath(id, shown, way))
+}
+
+/** Takes a spelling of a person away (issue 2398). The form has only a button. */
+export async function submitRemoveSpelling(personId: number, back: string | undefined, formData: FormData) {
+  const { userId } = await requireRole('owner', 'editor')
+  const { db } = getDatabase()
+  const id = parseItemId(personId)
+  const found = id === undefined ? undefined : await findAdminPerson(db, id)
+
+  if (id === undefined || found === undefined) {
+    redirect(`${playersPath}?fout=persoon-weg`)
+  }
+
+  const key = formData.get('sleutel')
+  const outcome = await removeSpelling(db, userId, found.person, typeof key === 'string' ? key : '')
+  const done = outcome === 'done' ? 'schrijfwijze-verwijderd' : 'schrijfwijze-was-weg'
+
+  redirect(`${personPath(id, { back: backPathOf(back), done })}#schrijfwijzen-melding`)
 }

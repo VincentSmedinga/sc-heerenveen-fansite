@@ -1589,6 +1589,15 @@ De koppeling van doelpunten en de zoekactie op Wikipedia slaan zulke regels over
 "Laat de import weer kiezen" haalt de keuze weg (`removeOpponentChoice`): de regels verliezen hun persoon, krijgen die van de regels hieronder terug, en de zoekactie vergeet dat ze de naam al zocht.
 Bij het samenvoegen van personen of clubs verhuist de keuze mee; hebben beide clubs er een voor de naam, dan wint die van de club die blijft.
 
+Op een profiel kunnen ook schrijfwijzen staan (`person_spellings`, #2398): andere spellingen van de naam die bronnen gebruiken.
+Een schrijfwijze telt als de naam van de persoon, bij elke club, in regel 1 en 3 hieronder; de regels 5 tot en met 7 kijken alleen naar namen.
+Past een naam zo bij twee personen, door naam of schrijfwijze, dan koppelt de import niet.
+Ook de stap `doelpunten tegen ons` van `import:old-site` en onze eigen selecties, opstellingen, verslagen en doelpunten gebruiken ze.
+Bij ons wint een rij die al onder precies die naam in de selectie staat, en een rij houdt de persoon die ze heeft.
+Een weggehaalde schrijfwijze blijft bewaard met `removed_at`: ze maakt geen nieuwe koppeling, en `doelpunten tegen ons` haalt een koppeling die ermee gemaakt is niet weg.
+Dat geldt ook voor onze eigen doelpunten bij het opnieuw lezen van een seizoen, en voor een speler van ons in een wedstrijdverslag dat er al staat.
+Een profiel van de redactie met alleen een achternaam koppelt bij tegenstanders alleen op een schrijfwijze van twee woorden of meer.
+
 De regels staan in `linkOpponentPersons` in `packages/db/src/opponent-persons.ts`, in deze volgorde:
 
 1. de selectie van de club (#1542);

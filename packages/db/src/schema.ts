@@ -3127,6 +3127,29 @@ export const opponentScorerChoices = mysqlTable(
   ],
 )
 
+/** The most characters of a spelling: as many as a name in a line-up has. */
+export const personSpellingMaxLength = 100
+
+/**
+ * Other spellings of the name of a person that sources use (#2398). The import links a player
+ * whose name is one of them, at every club, as it does for the name of the person. `name` is
+ * the spelling as the editor typed it, and `name_key` what `nameKey` makes of it. A spelling
+ * the editors take away stays with `removed_at`: it makes no new link, and a link it made
+ * before still holds. The rows go with their person; a merge of two persons moves them first.
+ */
+export const personSpellings = mysqlTable(
+  'person_spellings',
+  {
+    personId: int('person_id', { unsigned: true })
+      .notNull()
+      .references(() => persons.id, { onDelete: 'cascade' }),
+    nameKey: opponentNameKey('name_key').notNull(),
+    name: varchar('name', { length: personSpellingMaxLength }).notNull(),
+    removedAt: datetime('removed_at'),
+  },
+  (table) => [primaryKey({ columns: [table.personId, table.nameKey] })],
+)
+
 /**
  * The checks that every event of a report has on its minute: from 1 to the last minute of extra
  * time, and added time (1 to 15 minutes) only after the end of a half: 45, 90, 105 or 120.

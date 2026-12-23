@@ -198,7 +198,7 @@ function describeLink(row: OpponentPlayerView, persons: readonly FoundPerson[]) 
   }
 
   const person = persons.find(({ id }) => id === row.personId)
-  const details = person === undefined ? '' : describeDetails(person.details)
+  const details = person === undefined ? '' : describePerson(person)
 
   return [`Nu gekoppeld aan het profiel van ${shownName(row)}.`, details].filter(Boolean).join(' ')
 }
@@ -219,6 +219,13 @@ function describeOthers(match: OpponentScreen['match'], others: Awaited<ReturnTy
       </List>
     </>
   )
+}
+
+/** What tells a person apart from a namesake, with the spelling the search found them by. */
+function describePerson({ details, spelling }: FoundPerson) {
+  return [spelling === undefined ? undefined : `Ook gespeld als ${spelling}.`, describeDetails(details)]
+    .filter((part) => part !== undefined)
+    .join(' ')
 }
 
 /** What a search found, in words. */
@@ -245,7 +252,7 @@ async function renderChooser(match: OpponentScreen['match'], target: Target, sea
   const labels = profileLabels(found.persons)
   const options = [
     ...found.persons.map((person, index) => ({
-      hint: describeDetails(person.details),
+      hint: describePerson(person),
       label: labels[index]!,
       value: String(person.id),
     })),

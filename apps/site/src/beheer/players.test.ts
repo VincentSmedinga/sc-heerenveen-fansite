@@ -13,6 +13,7 @@ import {
   personPages,
   persons,
   personSlugs,
+  personSpellings,
   players,
   playerSeasonStats,
   squadCompleteness,
@@ -961,6 +962,25 @@ describe('a name belongs to the person (#1697)', () => {
     expect(await searchPersons(database.db, 'ouder')).toMatchObject([
       { id: personId, label: expect.stringMatching(/^Jan van Nieuw /u) },
     ])
+  })
+})
+
+describe('the search for a person by a spelling (#2398)', () => {
+  it('finds the person, says which spelling, and not one that was taken away', async () => {
+    const [{ insertId }] = await database.db.insert(persons).values({ name: 'Jan Verzonnen' })
+
+    await database.db.insert(personSpellings).values([
+      { name: 'Johnny Verzonnen', nameKey: 'johnny verzonnen', personId: insertId },
+      { name: 'Jantje Verzonnen', nameKey: 'jantje verzonnen', personId: insertId, removedAt: new Date() },
+    ])
+
+    expect(await searchPersons(database.db, 'johnny')).toEqual([
+      {
+        id: insertId,
+        label: 'Jan Verzonnen (nog in geen seizoen, geen Wikipedia-pagina, ook gespeld als Johnny Verzonnen)',
+      },
+    ])
+    expect(await searchPersons(database.db, 'jantje')).toEqual([])
   })
 })
 

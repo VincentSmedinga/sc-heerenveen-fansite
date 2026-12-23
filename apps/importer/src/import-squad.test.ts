@@ -11,6 +11,7 @@ import {
   matchReports,
   personPages,
   persons,
+  personSpellings,
   playerFieldDifferences,
   playerListTitles,
   players,
@@ -279,6 +280,24 @@ describe('reading again', () => {
     expect(later).toMatchObject({ kind: 'imported', players: { added: 0, left: 0, unchanged: 25, updated: 0 } })
     // Only the squad page: every player is known, so he costs no request.
     expect(pageRequests(server)).toHaveLength(27)
+    expect(await database.db.select().from(players)).toHaveLength(25)
+  })
+
+  it('finds a player without a page by a spelling on his profile, and makes no second row (#2398)', async () => {
+    const { page, server } = await serve()
+
+    await importAt(server, first)
+
+    const [player] = await database.db.select().from(players).where(eq(players.sourceName, 'Sten Kremers'))
+
+    await database.db
+      .insert(personSpellings)
+      .values({ name: 'Sten Cremers', nameKey: 'sten cremers', personId: player!.personId! })
+    page.squad = original.replace('[[Sten Kremers]]', 'Sten Cremers')
+
+    const later = await importAt(server, new Date(first.getTime() + hours(1)))
+
+    expect(later).toMatchObject({ players: { added: 0, left: 0 } })
     expect(await database.db.select().from(players)).toHaveLength(25)
   })
 

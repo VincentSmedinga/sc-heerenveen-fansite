@@ -4,6 +4,7 @@ import type { Competition, Match, MatchGoal, MatchImport, WikipediaPageKind } fr
 import { createClubBook, repairClubs } from '@fansite/db/clubs'
 import { goalFieldsOf, lockedFields, type MatchPart } from '@fansite/db/match-edits'
 import { compareClaim, findMatchByDate } from '@fansite/db/match-lookup'
+import { readSpelledPersons } from '@fansite/db/person-spellings'
 import { createPersonBook, storePersonNames } from '@fansite/db/persons'
 import { linkMatchToReferee } from '@fansite/db/referees'
 import {
@@ -49,7 +50,7 @@ import { clubFullNames } from './club-names.ts'
 import { lookUpClubPages, repairClubPagesFromWikipedia } from './club-pages.ts'
 import { importEditedMatch, mergeEntry, readEdits, readQuoted, readReported } from './edited-matches.ts'
 import { matchClubNames, playedWarning, storeResults } from './league-results.ts'
-import { isGoalOfOurPlayer, playerLinker } from './link-players.ts'
+import { isGoalOfOurPlayer, keepSpelledLinks, playerLinker } from './link-players.ts'
 import {
   decide,
   hasStood,
@@ -674,6 +675,7 @@ async function adoptScorers(
   db: Pick<Database, 'insert' | 'select' | 'update'>,
   season: string,
   squad: NamedPlayer[],
+  spelled: ReadonlyMap<string, ReadonlySet<number>>,
   skip: ReadonlySet<number>,
 ): Promise<{ adopted: string[]; left: number; linked: number }> {
   const adopted: string[] = []
@@ -691,7 +693,7 @@ async function adoptScorers(
   for (const goal of goals) {
     const { personId, playerPage } = goal
 
-    if (playerPage === null || personId === null || playerLinker(squad)(goal) !== null) {
+    if (playerPage === null || personId === null || playerLinker(squad, spelled)(goal) !== null) {
       continue
     }
 
@@ -739,7 +741,7 @@ async function adoptScorers(
   // new goal: a squad that grew, or a person that was merged since, finds him now. A goal that
   // has a player is not in `goals`, so what the editors linked stays, and `playerLinker` never
   // guesses: a name that fits two players, or none, leaves the goal as it is.
-  const link = playerLinker(squad)
+  const link = playerLinker(squad, spelled)
   let linked = 0
 
   for (const goal of goals) {
@@ -1387,7 +1389,10 @@ async function storeMatches(
   // A match with a quote of a forum member or a link to its thread stays (#2187): the quotes
   // would go with it.
   const quoted = await readQuoted(db, season)
-  const link = playerLinker(squad)
+  const spelled = await readSpelledPersons(db)
+  const link = playerLinker(squad, spelled)
+  // A goal that a spelling placed keeps its player when the spelling is taken away (#2398).
+  const everSpelled = await readSpelledPersons(db, 'ever')
   // The parts the editors took over from another source (#974) stay as they decided.
   const takenOver = await readTakenOverParts(
     db,
@@ -1415,7 +1420,8 @@ async function storeMatches(
     }
 
     const before = known.get(key(match))
-    const scorers = goalsOf(match, link, personOf)
+    const stored = before === undefined ? [] : (storedGoals.get(before.id) ?? [])
+    const scorers = goalsOf(match, keepSpelledLinks(link, squad, everSpelled, stored), personOf)
     const club = await book.resolve({ name: match.opponent, page: match.opponentPage, season })
 
     clubLines.push(...club.events)
@@ -1773,6 +1779,7 @@ async function storeMatches(
         db,
         season,
         squad,
+        spelled,
         new Set([...reported, ...[...edits].flatMap(([matchId, edit]) => (edit.goalsEdited ? [matchId] : []))]),
       )
 
@@ -1782,7 +1789,7 @@ async function storeMatches(
   // is not written again.
   await storeCompleteness(db, season, undefined, now)
 
-  const linkNow = adopted.length === 0 ? link : playerLinker(squad)
+  const linkNow = adopted.length === 0 ? link : playerLinker(squad, spelled)
   // In a season without players nobody can be linked, which is no news.
   const unlinked =
     squad.length === 0

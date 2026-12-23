@@ -17,6 +17,7 @@ import {
   saveScorerChoice,
 } from '@fansite/db/opponent-choices'
 import { removeOpponentChoice, removeScorerChoice } from '@fansite/db/opponent-persons'
+import { readSpellingsByPerson } from '@fansite/db/person-spellings'
 import { findOrAddEditorsPerson, joinNameParts, setEditorsPersonFacts } from '@fansite/db/persons'
 import { matchAppearances, matches, matchGoals, persons } from '@fansite/db/schema'
 import { nameKey } from '@fansite/shared/player-name'
@@ -36,7 +37,13 @@ export const nobodyValue = 'geen'
 export type ChoiceTarget = { goalId: number; rowId?: undefined } | { goalId?: undefined; rowId: number }
 
 /** A person as a result of the search, with what tells namesakes apart. */
-export type FoundPerson = { details: PersonDetails; id: number; name: string }
+export type FoundPerson = {
+  details: PersonDetails
+  id: number
+  name: string
+  /** The spelling the search found the person by, when not by the name (#2398). */
+  spelling?: string | undefined
+}
 
 /** The new profile an editor fills in while linking (#2397). */
 export type NewProfile = {
@@ -287,7 +294,8 @@ export async function readOpponentScreen(
 }
 
 /**
- * The persons whose name holds the search, capitals, accents and punctuation aside, by name,
+ * The persons whose name or spelling holds the search, capitals, accents and punctuation
+ * aside, by name,
  * with how many there are in all. `include` is a person who is listed first whether or not the
  * search finds them: the one that is chosen now.
  */
@@ -298,11 +306,13 @@ export async function searchPersons(
 ): Promise<{ persons: FoundPerson[]; total: number }> {
   const key = nameKey(search)
   const all = await db.select({ id: persons.id, name: persons.name }).from(persons).where(isNotNull(persons.name))
+  const spellings = await readSpellingsByPerson(db)
+  const spellingOf = (id: number) => spellings.get(id)?.find((spelling) => nameKey(spelling).includes(key))
   const matching =
     key === ''
       ? []
       : all
-          .filter((person) => nameKey(person.name ?? '').includes(key))
+          .filter((person) => nameKey(person.name ?? '').includes(key) || spellingOf(person.id) !== undefined)
           .toSorted((a, b) => (a.name ?? '').localeCompare(b.name ?? '', 'nl') || a.id - b.id)
   const first = all.filter((person) => person.id === include)
   const shown = [...first, ...matching.filter((person) => person.id !== include).slice(0, searchLimit)]
@@ -315,7 +325,15 @@ export async function searchPersons(
   const details = await readPersonDetails(db, ids)
 
   return {
-    persons: shown.map((person) => ({ details: details.get(person.id)!, id: person.id, name: person.name ?? '' })),
+    persons: shown.map((person) => ({
+      details: details.get(person.id)!,
+      id: person.id,
+      name: person.name ?? '',
+      // Found by a spelling and not by the name (#2398).
+      ...(key === '' || nameKey(person.name ?? '').includes(key) || spellingOf(person.id) === undefined
+        ? {}
+        : { spelling: spellingOf(person.id) }),
+    })),
     total: matching.length,
   }
 }
