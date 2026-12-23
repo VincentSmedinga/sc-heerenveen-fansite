@@ -201,7 +201,7 @@ describe('MatchPitch', () => {
     expect(container.querySelectorAll('.hf-match-mark')).toHaveLength(1)
   })
 
-  it('puts the red arrow and the minute under the name of a starter who went off, and says it last', () => {
+  it('puts the red arrow and the minute behind the marks of a starter who went off, and says it last', () => {
     const listed = team('sc Heerenveen', null)
     const [first, second, third, ...rest] = listed.players
     const { container } = render(
@@ -219,17 +219,21 @@ describe('MatchPitch', () => {
       />,
     )
     const lines = container.querySelectorAll('.hf-match-pitch-roster-line')
-    const meta = lines[0]?.querySelector('.hf-player-name-meta')
+    const marks = lines[0]?.querySelectorAll('.hf-match-mark')
+    const out = marks?.[marks.length - 1]
 
     expect(lines[0]?.querySelector('.hf-visually-hidden')?.textContent).toMatch(
       /aanvoerder, doelpunt in minuut 3, eruit in minuut 74$/u,
     )
-    expect(meta?.textContent).toBe('aanvoerder ·  74’')
-    expect(meta?.querySelectorAll('svg')).toHaveLength(1)
+    expect(marks).toHaveLength(2)
+    expect(out?.textContent).toBe('·  74’')
+    expect(out?.closest('.hf-player-name-meta')).toBeNull()
+    expect(lines[0]?.querySelector('.hf-player-name-meta')?.textContent).toBe('aanvoerder')
     expect(container.textContent).not.toContain('eruit 74’')
     expect(lines[1]?.querySelector('.hf-visually-hidden')?.textContent).toMatch(/eruit$/u)
-    expect(lines[1]?.querySelector('.hf-player-name-meta')?.textContent?.trim()).toBe('')
-    expect(lines[2]?.querySelector('.hf-player-name-meta')).toBeNull()
+    expect(lines[1]?.querySelector('.hf-match-mark')?.textContent?.trim()).toBe('·')
+    expect(lines[1]?.querySelector('.hf-player-name-meta')).toBeNull()
+    expect(lines[2]?.querySelector('.hf-match-mark, .hf-player-name-meta')).toBeNull()
   })
 
   it('lists a team whose places are not known, with its formation, and draws no pitch', () => {
