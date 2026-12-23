@@ -16,6 +16,7 @@ import {
   matchQuotes,
   personPages,
   persons,
+  personSpellings,
   playerListTitles,
   players,
   sources,
@@ -3289,6 +3290,33 @@ describe('linking the goals to the players of the squad', () => {
     expect(report).toMatchObject({ kind: 'imported' })
     expect(report.kind === 'imported' && report.matches.updated).toBeGreaterThan(0)
     expect(await linksOf('Speelronde 2')).toContainEqual(['Rivera', 'Maxence Rivera', null])
+  })
+
+  it('keeps the player of a goal when the spelling that placed it is gone (#2398)', async () => {
+    const programme = withoutLinks(original.programme, ['Rivera']).replaceAll('Rivera', 'Max Riverra')
+    const { server } = await serve({ programme })
+    const placed = async () =>
+      (await database.db.select().from(matchGoals).where(eq(matchGoals.sourceName, 'Max Riverra'))).map(
+        (goal) => goal.playerId,
+      )
+
+    await addPlayers([['Maxence Rivera', null]])
+    const [added] = await database.db.insert(persons).values({ name: 'Maxence Rivera' }).$returningId()
+    await database.db.update(players).set({ personId: added!.id }).where(eq(players.sourceName, 'Maxence Rivera'))
+    await database.db
+      .insert(personSpellings)
+      .values({ name: 'Max Riverra', nameKey: 'max riverra', personId: added!.id })
+    await importAt(server, first)
+    const before = await placed()
+    expect(before.length).toBeGreaterThan(0)
+    expect(before).not.toContain(null)
+
+    await database.db.update(personSpellings).set({ removedAt: first })
+    // The page must have changed for the matches to be compared again.
+    await database.db.delete(wikipediaPages)
+    await importAt(server, new Date(first.getTime() + hours(1)))
+
+    expect(await placed()).toEqual(before)
   })
 
   describe('trying again for a goal without a player (#1294)', () => {

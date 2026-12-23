@@ -313,7 +313,7 @@ export async function readOpponentGoals(db: Reader): Promise<OpponentGoal[]> {
   return rows.filter((row) => !edited.has(row.matchId) && !chosen.has(row.id))
 }
 
-/** Whether a spelling of the person, and not their name, is what the source wrote. */
+/** Whether the source wrote a spelling of the person of two words or more, not their name. */
 function linksBySpelling(
   spelled: ReadonlyMap<string, ReadonlySet<number>>,
   written: string,
@@ -321,7 +321,7 @@ function linksBySpelling(
 ): boolean {
   const key = nameKey(written)
 
-  return spelled.get(key)?.has(person.id) === true && key !== nameKey(person.name ?? '')
+  return key.includes(' ') && spelled.get(key)?.has(person.id) === true && key !== nameKey(person.name ?? '')
 }
 
 /** Adds to the persons of each name of a goal those it fits as a spelling (#2398). */

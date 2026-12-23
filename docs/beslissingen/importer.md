@@ -6189,6 +6189,7 @@
 - **Besluit:** weghalen zet `removed_at`.
   Zo'n schrijfwijze maakt geen nieuwe koppeling.
   De stap `doelpunten tegen ons` houdt wel een koppeling die ermee gemaakt is.
+  Dat doen ook de import van de wedstrijden voor onze eigen doelpunten en de wedstrijdverslagen voor een verslag dat er al staat.
 - **Waarom:** die stap haalt een koppeling weg van een persoon die niet meer zo heet, en weghalen mag niets losmaken.
 - **Alternatieven:** de rij verwijderen, dan maakt de volgende import het doelpunt los; bij elk doelpunt bewaren hoe het gekoppeld is.
 
@@ -6209,4 +6210,4 @@
 - **Waarom:** de import koppelt alleen volledige namen (#2394).
   Een andere speler met die achternaam is waarschijnlijk iemand anders.
 - **Alternatieven:** elke naam die bij één profiel past koppelen (dan krijgt een nieuwe "Smit" ook de naamgenoten bij andere clubs).
-- **Later:** sinds 22 december 2026 (#2398) koppelt zo'n profiel wel op een schrijfwijze die de redactie erop zet, niet op zijn eigen naam.
+- **Later:** sinds 22 december 2026 (#2398) koppelt zo'n profiel wel op een schrijfwijze van twee woorden of meer die de redactie erop zet, niet op zijn eigen naam of op één woord.

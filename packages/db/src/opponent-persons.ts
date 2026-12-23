@@ -346,8 +346,8 @@ export async function linkOpponentGoals(
  * 2. the name of the row is exactly the `name` of one person or one of their spellings
  *    (`person_spellings`, #2398), in the words of `nameKey`; two persons make it `several`,
  *    and the row stays empty. The spellings count in rule 0 too, and in no other rule. A
- *    profile of the editors with only a family name (`isEditorsSurname`) links on a spelling,
- *    never on its own name;
+ *    profile of the editors with only a family name (`isEditorsSurname`) links on a spelling of
+ *    two words or more, never on its own name or on one word;
  * 3. when the name is nobody's exactly: another row of the same club, of any season and source,
  *    has the same name and a person, and all such rows share one person (#2355);
  * 4. it differs from the `name` of one person in middle names only (#2204, see
@@ -759,8 +759,6 @@ async function judgeRows(
   const spelledOf = new Map<number, string[]>()
 
   for (const [key, ids] of spellings) {
-    byName.set(key, [...new Set([...(byName.get(key) ?? []), ...ids])])
-
     for (const id of ids) {
       spelledOf.set(id, [...(spelledOf.get(id) ?? []), key])
     }
@@ -859,15 +857,19 @@ async function judgeRows(
       return { outcome: 'excepted', personId: null, row }
     }
 
-    const candidates = byName.get(key) ?? []
+    const candidates = [...new Set([...(byName.get(key) ?? []), ...(spellings.get(key) ?? [])])]
     const [only] = candidates
 
     if (candidates.length > 1) {
       return { outcome: 'several', personId: null, row }
     }
-    // A spelling the editors gave a profile with only a family name does link (#2398).
+    // A spelling of two words or more that the editors gave a profile with only a family name
+    // does link (#2398): one word is no full name either.
     const spelled =
-      only !== undefined && spellings.get(key)?.has(only) === true && key !== nameKey(nameOf.get(only) ?? '')
+      only !== undefined &&
+      key.includes(' ') &&
+      spellings.get(key)?.has(only) === true &&
+      key !== nameKey(nameOf.get(only) ?? '')
 
     if (only !== undefined && (!surnames.has(only) || spelled)) {
       return { outcome: 'name', personId: only, row }

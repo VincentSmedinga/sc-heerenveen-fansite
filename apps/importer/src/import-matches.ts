@@ -50,7 +50,7 @@ import { clubFullNames } from './club-names.ts'
 import { lookUpClubPages, repairClubPagesFromWikipedia } from './club-pages.ts'
 import { importEditedMatch, mergeEntry, readEdits, readQuoted, readReported } from './edited-matches.ts'
 import { matchClubNames, playedWarning, storeResults } from './league-results.ts'
-import { isGoalOfOurPlayer, playerLinker } from './link-players.ts'
+import { isGoalOfOurPlayer, keepSpelledLinks, playerLinker } from './link-players.ts'
 import {
   decide,
   hasStood,
@@ -1391,6 +1391,8 @@ async function storeMatches(
   const quoted = await readQuoted(db, season)
   const spelled = await readSpelledPersons(db)
   const link = playerLinker(squad, spelled)
+  // A goal that a spelling placed keeps its player when the spelling is taken away (#2398).
+  const everSpelled = await readSpelledPersons(db, 'ever')
   // The parts the editors took over from another source (#974) stay as they decided.
   const takenOver = await readTakenOverParts(
     db,
@@ -1418,7 +1420,8 @@ async function storeMatches(
     }
 
     const before = known.get(key(match))
-    const scorers = goalsOf(match, link, personOf)
+    const stored = before === undefined ? [] : (storedGoals.get(before.id) ?? [])
+    const scorers = goalsOf(match, keepSpelledLinks(link, squad, everSpelled, stored), personOf)
     const club = await book.resolve({ name: match.opponent, page: match.opponentPage, season })
 
     clubLines.push(...club.events)

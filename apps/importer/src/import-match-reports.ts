@@ -137,6 +137,8 @@ type PlayerRow = typeof players.$inferSelect
 /** The players of a season, with the persons they point to, by the name of the person. */
 type SeasonSquad = {
   byPerson: Map<string, PlayerRow>
+  /** Also with the spellings the editors took away, for a report that is there already. */
+  everSpelled: Map<string, Set<number>>
   rows: PlayerRow[]
   /** The persons of each spelling (`readSpelledPersons`, #2398). */
   spelled: Map<string, Set<number>>
@@ -283,15 +285,20 @@ export async function runMatchReportsImport(
   }
 }
 
-/** The row of the squad of the season for a name of the files: by name, by person, by alias. */
+/**
+ * The row of the squad of the season for a name of the files: by name, by person, by alias.
+ * With `reported`, a match that has its report, a spelling that was taken away still finds the
+ * row, so the report keeps its player.
+ */
 function findOurPlayer(
   squad: SeasonSquad,
   name: string,
   aliases: Readonly<Record<string, string>>,
+  reported: boolean,
 ): PlayerRow | undefined {
   const key = looseNameKey(name)
   // A spelling on a profile counts as its name (#2398).
-  const spelled = rowOfSpelling(squad.rows, squad.spelled, name)
+  const spelled = rowOfSpelling(squad.rows, reported ? squad.everSpelled : squad.spelled, name)
   const aliasKey = aliases[name] === undefined ? undefined : looseNameKey(aliases[name])
 
   return (
@@ -373,7 +380,18 @@ async function importMatchReports(
     const ours = row.home ? matchFiles.lineups.home : matchFiles.lineups.away
 
     if (match.season < statsApiEditorsSeason) {
-      lines.push(...(await createMissingPlayers(db, squad, ours, matchFiles, aliases, personsByName, match.season)))
+      lines.push(
+        ...(await createMissingPlayers(
+          db,
+          squad,
+          ours,
+          matchFiles,
+          aliases,
+          personsByName,
+          match.season,
+          existing !== undefined,
+        )),
+      )
     }
 
     const byName = new Map<string, OurPlayer>(
@@ -406,7 +424,7 @@ async function importMatchReports(
                 fixedPlaces,
               ),
       findOurs: (name) => {
-        const found = findOurPlayer(squad, name, aliases)
+        const found = findOurPlayer(squad, name, aliases, existing !== undefined)
 
         return found === undefined ? undefined : byName.get(looseNameKey(found.sourceName))
       },
@@ -570,7 +588,12 @@ async function readSeasonSquad(db: Transaction, season: string): Promise<SeasonS
     }
   }
 
-  return { byPerson, rows, spelled: await readSpelledPersons(db) }
+  return {
+    byPerson,
+    everSpelled: await readSpelledPersons(db, 'ever'),
+    rows,
+    spelled: await readSpelledPersons(db),
+  }
 }
 
 const positionNames: Readonly<Record<Position, PlayerPosition>> = {
@@ -593,11 +616,12 @@ async function createMissingPlayers(
   aliases: Readonly<Record<string, string>>,
   personsByName: () => Promise<Map<string, PersonName[]>>,
   season: string,
+  reported: boolean,
 ): Promise<string[]> {
   const lines: string[] = []
 
   for (const { id, name } of [...sheet.starting_xi, ...sheet.substitutes]) {
-    if (findOurPlayer(squad, name, aliases) !== undefined || name.length > playerNameMaxLength) {
+    if (findOurPlayer(squad, name, aliases, reported) !== undefined || name.length > playerNameMaxLength) {
       continue
     }
 

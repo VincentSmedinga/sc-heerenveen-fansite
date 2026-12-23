@@ -353,15 +353,33 @@ describe('a profile of the editors with only a family name (#2397)', () => {
       .values({ familyName: 'Smit', name: 'Smit', nameSource: 'redactie' })
       .$returningId()
 
-    await database.db.insert(personSpellings).values({ name: 'Jan Smit', nameKey: 'jan smit', personId: added!.id })
+    await database.db.insert(personSpellings).values([
+      { name: 'Jan Smit', nameKey: 'jan smit', personId: added!.id },
+      { name: 'Smits', nameKey: 'smits', personId: added!.id },
+    ])
 
     const spelled = await addAppearance('Jan Smit')
     const own = await addAppearance('Smit')
+    const oneWord = await addAppearance('Smits')
 
     await linkOpponentPersons(database.db)
 
     expect(await personOf(spelled)).toBe(added!.id)
     expect(await personOf(own)).toBeNull()
+    expect(await personOf(oneWord)).toBeNull()
+  })
+
+  it('has no spelling that the rule of one letter reads (#2398)', async () => {
+    const added = await addPerson('Jan Smit')
+
+    await database.db.insert(personSpellings).values({ name: 'John Smit', nameKey: 'john smit', personId: added })
+    // A goal of his, so the club knows him.
+    await database.db.insert(matchGoals).values({ matchId, ours: false, personId: added, sourceName: 'Scorer' })
+
+    const row = await addAppearance('John Smith')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ letter: 0, nobody: 1 })
+    expect(await personOf(row)).toBeNull()
   })
 
   it('still counts as a second person of the name', async () => {

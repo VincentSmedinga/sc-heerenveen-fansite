@@ -82,7 +82,6 @@ export function SpellingsCard({
           hint="De volledige naam, zoals een bron hem schrijft."
           id={fieldId}
           label="Nieuwe schrijfwijze"
-          required={false}
         >
           <Input
             autoComplete="off"

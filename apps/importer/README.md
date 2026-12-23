@@ -1595,6 +1595,8 @@ Past een naam zo bij twee personen, door naam of schrijfwijze, dan koppelt de im
 Ook de stap `doelpunten tegen ons` van `import:old-site` en onze eigen selecties, opstellingen, verslagen en doelpunten gebruiken ze.
 Bij ons wint een rij die al onder precies die naam in de selectie staat, en een rij houdt de persoon die ze heeft.
 Een weggehaalde schrijfwijze blijft bewaard met `removed_at`: ze maakt geen nieuwe koppeling, en `doelpunten tegen ons` haalt een koppeling die ermee gemaakt is niet weg.
+Dat geldt ook voor onze eigen doelpunten bij het opnieuw lezen van een seizoen, en voor een speler van ons in een wedstrijdverslag dat er al staat.
+Een profiel van de redactie met alleen een achternaam koppelt bij tegenstanders alleen op een schrijfwijze van twee woorden of meer.
 
 De regels staan in `linkOpponentPersons` in `packages/db/src/opponent-persons.ts`, in deze volgorde:
 

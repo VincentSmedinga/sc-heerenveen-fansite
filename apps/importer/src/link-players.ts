@@ -26,6 +26,9 @@ export type LinkablePlayer = Pick<Player, 'id' | 'sourceName' | 'wikipediaPage'>
   personId?: null | number
 }
 
+/** A stored goal, as far as `keepSpelledLinks` needs it. */
+export type StoredLink = Pick<ReadGoal, 'ours' | 'ownGoal'> & { playerId: null | number; sourceName: string }
+
 /**
  * Whether the goal was scored by a player of ours: a goal of sc Heerenveen that is not an own
  * goal, or an own goal listed under the opponent, who profits from it. A goal of an opponent
@@ -33,6 +36,38 @@ export type LinkablePlayer = Pick<Player, 'id' | 'sourceName' | 'wikipediaPage'>
  */
 export function isGoalOfOurPlayer(goal: Pick<ReadGoal, 'ours' | 'ownGoal'>): boolean {
   return goal.ours !== goal.ownGoal
+}
+
+/**
+ * Wraps `link` for the goals of a match that is read again: a goal that has a player by a
+ * spelling keeps them, also when the editors took the spelling away since (#2398). `ever` is
+ * `readSpelledPersons(db, 'ever')`. A link of the page of the goal still goes first.
+ */
+export function keepSpelledLinks<Goal extends LinkableGoal>(
+  link: (goal: Goal) => null | number,
+  squad: readonly LinkablePlayer[],
+  ever: ReadonlyMap<string, ReadonlySet<number>>,
+  stored: readonly StoredLink[],
+): (goal: Goal) => null | number {
+  return (goal) => {
+    const key = nameKey(goal.player)
+    const held = stored.find((one) => {
+      const personId = squad.find((player) => player.id === one.playerId)?.personId
+
+      return (
+        one.ours === goal.ours &&
+        one.ownGoal === goal.ownGoal &&
+        nameKey(one.sourceName) === key &&
+        ever.get(key)?.has(personId ?? 0) === true
+      )
+    })?.playerId
+
+    if (held === undefined || held === null) {
+      return link(goal)
+    }
+
+    return goal.playerPage === null ? held : (link(goal) ?? held)
+  }
 }
 
 /**

@@ -132,23 +132,27 @@ export async function readPersonSpellings(db: Pick<Database, 'select'>, personId
 /**
  * Every person each spelling in use fits, by a spelling or by name: a spelling that fits two
  * persons links neither. A key that is no spelling is not in it, so for such a name the rules
- * on names stay as they are.
+ * on names stay as they are. `ever` also reads the spellings the editors took away, for a
+ * link that is there already.
  */
-export async function readSpelledPersons(db: Pick<Database, 'select'>): Promise<Map<string, Set<number>>> {
-  const { current } = await readSpellings(db)
+export async function readSpelledPersons(
+  db: Pick<Database, 'select'>,
+  which: keyof Spellings = 'current',
+): Promise<Map<string, Set<number>>> {
+  const spelled = (await readSpellings(db))[which]
 
-  if (current.size === 0) {
-    return current
+  if (spelled.size === 0) {
+    return spelled
   }
 
   for (const person of await db
     .select({ id: persons.id, name: persons.name })
     .from(persons)
     .where(isNotNull(persons.name))) {
-    current.get(nameKey(person.name ?? ''))?.add(person.id)
+    spelled.get(nameKey(person.name ?? ''))?.add(person.id)
   }
 
-  return current
+  return spelled
 }
 
 /** Reads every spelling, for one run of a step of the import. */
