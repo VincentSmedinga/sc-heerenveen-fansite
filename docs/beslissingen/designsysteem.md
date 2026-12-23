@@ -8291,3 +8291,21 @@
   Met het oude naamvak van ongeveer 56 pixels braken namen midden in een woord.
   Het veld houdt zijn verhouding 16 bij 9 (3 bij 2 bij een volle formatie).
 - **Alternatieven:** het veld over de volle breedte met de zijkolom eronder; een vaste hoogte van 400 pixels; rondjes van 48 pixels met een hoger veld; de tegenstander rechts op het halve veld; de rijen verder uit elkaar in plaats van een speler lager (de afstand is dan niet genoeg zonder het veld breder te maken); de namen afbreken.
+
+## Een pagina met iets breeds heeft kolommen van 43,5 en 18,5 rem vanaf 66 rem
+
+- **Datum:** 23 december 2026
+- **Besluit:** `Page.Main` krijgt `columns="wide-main"`: een hoofdkolom van 43,5 rem en een zijkolom van 18,5 rem, met 2 rem ertussen (#2453).
+  Die staan pas naast elkaar vanaf 66 rem.
+  Van 52 tot 66 rem is het één kolom van hoogstens 43,5 rem, links onder het logo.
+- **Waarom:** het liggende veld heeft een kaart van 40 rem of meer nodig.
+  Met de grens van 52 rem staat het naast een zijkolom rechtop en is het ongeveer 550 pixels breed.
+- **Alternatieven:** de bestaande `side` van 38 en 24 rem; eigen CSS in de site.
+
+## Een lijst kan haar items naast elkaar zetten
+
+- **Datum:** 23 december 2026
+- **Besluit:** `List` krijgt `across`: hoogstens drie items naast elkaar, elk minstens 12 rem, en onder elkaar op een smal scherm (#2453).
+  De verhalen van fans op de pagina van een wedstrijd gebruiken het.
+- **Waarom:** over de volle breedte worden de regels van een verhaal anders te lang.
+- **Alternatieven:** `List columns`, dat een verhaal over twee kolommen kan breken; kaarten in `CardColumns`, die geen lijst meer zijn.
