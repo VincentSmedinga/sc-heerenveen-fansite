@@ -3,7 +3,6 @@ import preview from '#.storybook/preview'
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Card } from '../card/Card'
 import { Heading } from '../heading/Heading'
-import { Text } from '../text/Text'
 import { MatchFigures, type MatchFiguresProps, type MatchFiguresRow } from './MatchFigures'
 
 const meta = preview.meta({
@@ -60,7 +59,6 @@ export const Default = meta.story({
         <Heading id="cijfers-een" level={2}>
           Cijfers
         </Heading>
-        <Text>Over de hele wedstrijd.</Text>
         <MatchFigures {...args} />
       </Card>
     </div>
@@ -110,7 +108,6 @@ export const LongName = meta.story({
         <Heading id="cijfers-smal" level={2}>
           Cijfers
         </Heading>
-        <Text>Over de hele wedstrijd.</Text>
         <MatchFigures {...args} />
       </Card>
     </div>

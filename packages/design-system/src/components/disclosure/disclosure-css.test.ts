@@ -11,9 +11,15 @@ describe('disclosure.css', () => {
     )
   })
 
+  it('gives the summary less room at its sides on a phone with larger text, not in the plain look', () => {
+    expect(css).toMatch(
+      /@media \(width < 20em\) \{\s*\.hf-disclosure:not\(\.hf-disclosure-plain\) > summary \{\s*padding-inline: calc\(var\(--hf-space-xs\) \/ 2\);/u,
+    )
+  })
+
   it('gives a list with lines less room at its sides on a phone with larger text, not in the plain look', () => {
     expect(css).toMatch(
-      /@media \(width < 20em\) \{\s*\.hf-disclosure:not\(\.hf-disclosure-plain\) > \.hf-disclosure-content:has\(> \.hf-list-lines\) \{\s*padding-inline: calc\(var\(--hf-space-xs\) \/ 2\);/u,
+      /@media \(width < 20em\) \{[^@]*?\.hf-disclosure:not\(\.hf-disclosure-plain\) > \.hf-disclosure-content:has\(> \.hf-list-lines\) \{\s*padding-inline: calc\(var\(--hf-space-xs\) \/ 2\);/u,
     )
   })
 })
