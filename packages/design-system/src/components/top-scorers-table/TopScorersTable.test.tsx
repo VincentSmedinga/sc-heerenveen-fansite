@@ -375,12 +375,10 @@ describe('TopScorersTable', () => {
     it('says in the legend what doelpunten per wedstrijd is, with the icons of both columns', () => {
       const { container } = render(<TopScorersTable {...props} rows={perMatchRows} showGoalsPerMatch />)
 
-      expect(legendOf(container)).toEqual(['doelpunten', 'doelpunten per wedstrijd.'])
+      expect(legendOf(container)).toEqual(['doelpunten', 'doelpunten per wedstrijd'])
       expect(container.querySelector('.hf-bar-legend')?.textContent).toContain(
-        '. Doelpunten per wedstrijd: de doelpunten gedeeld door de wedstrijden die de speler speelde, ook als invaller, volgens de selectie op Wikipedia.',
+        'wedstrijdDoelpunten per wedstrijd: de doelpunten gedeeld door de wedstrijden die de speler speelde, ook als invaller, volgens de selectie op Wikipedia.',
       )
-      // The full stop is part of the last item, so it never stands alone on a line.
-      expect(container.querySelector('.hf-table-legend-item:last-child .hf-table-legend-stop')?.textContent).toBe('.')
     })
   })
 

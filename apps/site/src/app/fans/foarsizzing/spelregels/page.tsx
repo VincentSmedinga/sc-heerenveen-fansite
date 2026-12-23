@@ -46,12 +46,12 @@ export default function PredictionRulesPage() {
                 { abbreviation: 'E', name: 'punten voor de eindstand' },
                 { ...tableColumns.points, key: true },
               ]}
-              legend={
-                <>
-                  Jij: je voorspelling, rust en eind. R: punten voor de rust. E: punten voor de eind.{' '}
-                  {tableLegend([tableColumns.points])}.
-                </>
-              }
+              legend={tableLegend([
+                { abbreviation: 'Jij:', name: 'je voorspelling, rust en eind' },
+                { abbreviation: 'R:', name: 'punten voor de rust' },
+                { abbreviation: 'E:', name: 'punten voor de eind' },
+                tableColumns.points,
+              ])}
               rows={examplePoints.map(({ fullTime, guess, halfTime, total }) => ({
                 cells: [halfTime, fullTime, total],
                 header: `${scoreText(guess.halfTime)}, ${scoreText(guess.fullTime)}`,

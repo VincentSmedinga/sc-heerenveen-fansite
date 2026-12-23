@@ -163,16 +163,17 @@ export const StandoutResultsTable = ({ caption, className, rows, ...props }: Sta
         </table>
       </TableScroll>
       <p className="hf-meta hf-standout-results-legend">
-        {tableLegend(legendColumns)}{' '}
-        <span className="hf-table-legend-item">
-          <span className="hf-table-legend-head">
-            <span aria-hidden="true" className="hf-standout-results-legend-mark">
-              !
-            </span>{' '}
-            opvallende
-          </span>{' '}
-          uitslag
-        </span>
+        {tableLegend([
+          ...legendColumns,
+          {
+            abbreviation: (
+              <span aria-hidden="true" className="hf-standout-results-legend-mark">
+                !
+              </span>
+            ),
+            name: 'opvallende uitslag',
+          },
+        ])}
       </p>
     </div>
   )

@@ -14,8 +14,8 @@ export const wideTableClass = 'hf-card-share-wide-table'
 /** The columns that may wait behind "Toon meer". */
 const moreColumns = '.hf-more-column, .hf-more-narrow, .hf-more-narrowest'
 
-/** What a wider card would change besides: a folding column and the full stop of a legend. */
-const otherColumnParts = '.hf-data-table-fold-column, .hf-data-table-folded, [class*="hf-table-legend-stop"]'
+/** What a wider card would change besides: a folding column. */
+const otherColumnParts = '.hf-data-table-fold-column, .hf-data-table-folded'
 
 /** The card may stand in a fold of its own, which doesn't count. */
 const within = (card: Element, element: Element | null) => element !== null && card.contains(element)

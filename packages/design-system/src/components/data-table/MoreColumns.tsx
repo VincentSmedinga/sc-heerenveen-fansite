@@ -25,7 +25,7 @@ import { classNames } from '../classNames'
  * with an opened table it gets wider (see openTables.ts). Not with columns behind the button.
  * A column with `more: 'narrow'` or `more: 'narrowest'` goes behind the button only where the
  * block is narrower still (see data-table.css), so a table that is too wide for a phone loses
- * one column at a time and no more than it must; the legend and its full stop follow.
+ * one column at a time and no more than it must; the legend follows.
  * The button says whether the columns are shown with `aria-expanded`, its arrow points
  * sideways (`widens`), and the hidden columns
  * are gone for a screen reader as well, so the table reads as the table that is shown.
