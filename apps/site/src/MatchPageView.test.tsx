@@ -46,7 +46,9 @@ describe('the sentence under the pitch about a formation that was derived', () =
     expect(place).toBeGreaterThan(html.indexOf('Uitleg van de merken'))
     expect(html.indexOf('Van Testdorp FC hebben we de formatie niet')).toBeGreaterThan(place)
     expect(html.indexOf('hf-match-pitch-roster-list')).toBeGreaterThan(place)
-    expect(html.indexOf('hf-match-substitutes-group')).toBeGreaterThan(html.indexOf('hf-match-pitch-roster-list'))
+    // The substitutes stand beside the half pitch, so they come before that list.
+    expect(html.indexOf('hf-match-substitutes-group')).toBeGreaterThan(place)
+    expect(html.indexOf('hf-match-substitutes-group')).toBeLessThan(html.indexOf('hf-match-pitch-roster-list'))
   })
 
   it('is not there for a formation that the editors saved', () => {
