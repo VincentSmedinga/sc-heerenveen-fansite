@@ -21,7 +21,8 @@ The pull request lists only what step 6 names.
 
 You only read both databases.
 
-- `fansite_acc`, the copy of acceptance. Its age, in UTC:
+- `fansite_acc`, the copy of acceptance.
+  Its age, in UTC:
 
   ```sh
   docker compose exec -T mariadb mariadb fansite_acc -e 'SELECT dumped_at, loaded_at FROM acceptance_copy'
@@ -32,11 +33,9 @@ You only read both databases.
 A copy that is missing, or older than a data fix the round depends on: ask the owner for a new one.
 Never fetch one yourself.
 
-Set this in the shell of every command below, run from the root of your worktree:
-
-```sh
-export DATABASE_URL=mysql://root@127.0.0.1:3306/fansite_acc
-```
+Run the commands below from the root of your worktree.
+Those that read the copy get `DATABASE_URL` in front of them.
+Never `export` it, because later commands, such as tests, would use the copy too.
 
 `../../.env not found` on stderr is harmless.
 
@@ -55,7 +54,7 @@ export DATABASE_URL=mysql://root@127.0.0.1:3306/fansite_acc
 Fetch the sheets into your scratchpad, never into the repository:
 
 ```sh
-pnpm --silent --filter site introductions facts <slug>
+DATABASE_URL=mysql://root@127.0.0.1:3306/fansite_acc pnpm --silent --filter site introductions facts <slug>
 ```
 
 A player's life story is in `oldsite_fansitedb`.
@@ -79,6 +78,9 @@ Where our data, the archive and Wikipedia disagree, such as a season we miss, an
 Don't correct the data yourself.
 Look for missing seasons before you write: a text that counts seasons is wrong when one is missing.
 
+Put the facts that hold in `player-fixed-facts.json`, each with its `source`.
+Then run `facts` again for those players and write from that sheet: fixed facts are on the sheet and change its `factsHash`.
+
 ## 4. Write in groups of about twelve
 
 Put each text and its `factsHash` in `player-introductions.json`.
@@ -86,7 +88,7 @@ Take the hashes from a branch that is up to date with `main`, because a change t
 Run the check after each group, so a fault in your way of working shows early:
 
 ```sh
-pnpm --silent --filter site introductions check <slug> <slug>
+DATABASE_URL=mysql://root@127.0.0.1:3306/fansite_acc pnpm --silent --filter site introductions check <slug> <slug>
 ```
 
 It exits with an error for a finding and for a changed sheet alike.
@@ -116,7 +118,12 @@ Read for each sentence: which line of the sheet or which fixed fact says this?
 
 ## 6. The pull request
 
-Run the whole check once more without slugs.
+Run the whole check once more, without slugs:
+
+```sh
+DATABASE_URL=mysql://root@127.0.0.1:3306/fansite_acc pnpm --silent --filter site introductions check
+```
+
 The Reviewer can't use `fansite_acc`, so the list below is all they can verify against.
 The description names:
 
@@ -131,7 +138,7 @@ A description takes 65,536 characters: put the rest in a comment and say so in t
 The search descriptions come from the site's own code:
 
 ```sh
-cd apps/site && node --import ./scripts/register-ts.js --input-type=module -e "
+(cd apps/site && DATABASE_URL=mysql://root@127.0.0.1:3306/fansite_acc node --import ./scripts/register-ts.js --input-type=module -e "
 import { connect } from '@fansite/db/client'
 import { playerDescription } from './src/player-description.ts'
 import { findPlayerPage } from './src/player-page.ts'
@@ -143,12 +150,12 @@ for (const slug of process.argv.slice(1)) {
   console.log(slug, '|', playerDescription(found.page, sheet.totals.goals))
 }
 await close()
-" <slug> <slug>
+" <slug> <slug>)
 ```
 
 ## Refresh changed facts
 
-`introductions check` names the players whose sheet changed since their text was written.
+`introductions check`, without slugs, names the players whose sheet changed since their text was written.
 Read the new sheet beside the old text, rewrite what no longer holds or misses the story, and set the new `factsHash`.
 Change only those texts, in a pull request of their own.
 
