@@ -57,6 +57,41 @@
     }
   }
 
+  /*
+   * Compact: small figures with their word, for a summary above the tables. The columns are
+   * 1rem apart, and 0.75rem in a row of 28rem or more: the percentage is the width of the list
+   * itself, which a container query on the list can't set.
+   */
+  .hf-key-figures-compact {
+    --hf-key-figure-font-size: var(--hf-key-figure-compact-font-size);
+    --hf-key-figures-pair-gap: var(--hf-space-m);
+    --hf-key-figures-row: 28rem;
+    --hf-key-figures-row-gap: calc(var(--hf-space-m) * 0.75);
+
+    gap: var(--hf-space-m)
+      clamp(var(--hf-key-figures-row-gap), (var(--hf-key-figures-row) - 100%) * 999, var(--hf-key-figures-pair-gap));
+  }
+
+  .hf-key-figures-compact > .hf-key-figure {
+    padding: var(--hf-space-s);
+  }
+
+  .hf-key-figures-compact:not(.hf-key-figures-four) > .hf-key-figure {
+    flex-basis: 6rem;
+  }
+
+  @container hf-key-figures (inline-size >= 14rem) {
+    .hf-key-figures-compact.hf-key-figures-four > .hf-key-figure {
+      flex-basis: calc((100% - var(--hf-key-figures-pair-gap)) / 2);
+    }
+  }
+
+  @container hf-key-figures (inline-size >= 28rem) {
+    .hf-key-figures-compact.hf-key-figures-four > .hf-key-figure {
+      flex-basis: calc((100% - 3 * var(--hf-key-figures-row-gap)) / 4);
+    }
+  }
+
   /* The parts have an element of their own, so the flow of the card adds no space to them. */
   .hf-key-figure-parts {
     display: flex;
@@ -106,6 +141,11 @@
     font-size: var(--hf-body-font-size);
     font-weight: var(--hf-name-font-weight);
     line-height: var(--hf-body-line-height);
+  }
+
+  .hf-key-figures-compact .hf-key-figure-label {
+    font-size: var(--hf-meta-font-size);
+    overflow-wrap: anywhere;
   }
 
   .hf-key-figure-note {

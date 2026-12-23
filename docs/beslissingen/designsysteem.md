@@ -3423,6 +3423,7 @@
 - **Later:** vervangt de lijst zonder kaarten en het vaste raster uit de beslissing hierboven, "Kerngetallen zijn een lijst met één zin per getal, en alleen het getal is groot".
   Het gewicht 800 komt erbij naast de gewichten 400 tot 700 en 900 uit de beslissing over de gewichten per bedoeling; `weight-css.test.ts` staat het toe, en het lettertype heeft het gewicht al.
 - **Later:** zie _Elk groot getal is 700, en het gewicht 800 verdwijnt_: het getal is 700, `--hf-key-figure-font-weight` bestaat niet meer en `weight-css.test.ts` staat 800 niet meer toe.
+- **Later:** zie _Een compacte rij kerngetallen zet er vier naast elkaar vanaf 28 rem_ (23 december 2026).
 
 ## `DataTable` heeft een rij Totaal en woorden achter de rijkop
 
@@ -3487,6 +3488,7 @@
 - **Alternatieven:** vier naast elkaar tot een grens en dan twee aan twee (de grens is een keuze van de pagina, niet van het component); een raster van drie kolommen (dan staat er één alleen).
 - **Later:** vervangt "vier naast elkaar op een breed scherm" uit de beslissing "Elk kerngetal staat in een eigen kaart, en de kaarten wrappen", en "vanaf een breder scherm naast elkaar" uit "Kerngetallen zijn een lijst met één zin per getal, en alleen het getal is groot".
 - **Later:** zie _Vier kerngetallen staan onder elkaar in een kolom die te smal is voor twee_ (1 december 2026): in een kolom onder 14 rem staan ze een per rij.
+- **Later:** zie _Een compacte rij kerngetallen zet er vier naast elkaar vanaf 28 rem_ (23 december 2026): met `compact` staan er vier op één rij vanaf 28 rem.
 
 ## `DataTable` heeft een rij voor een onderbreking
 
@@ -8245,3 +8247,22 @@
   Een kolom met een datum, een seizoen, een uitslag, gemengde gegevens of tekens (`mark`) krijgt het niet.
 - **Waarom:** zonder dat staan de eenheden van punten, aantallen en gemiddeldes niet onder elkaar.
 - **Alternatieven:** de tabel zelf laten raden aan de hand van de cellen (een cel is vaak al opgemaakte tekst, en een lege of nieuwe rij zou de kolom laten verspringen); per pagina CSS.
+
+## Een compacte rij kerngetallen zet er vier naast elkaar vanaf 28 rem
+
+- **Datum:** 23 december 2026
+- **Besluit:** `KeyFigures` heeft `compact` (#2434): een getal van 2 rem met alleen het woord eronder, met minder binnenruimte.
+  Vier staan op één rij vanaf 28 rem van de rij, en anders twee aan twee; de kolommen staan 1 rem uit elkaar, op één rij 0,75 rem.
+  De korte regel per getal (`note`) is daarom niet meer verplicht.
+- **Waarom:** boven een tabel zijn de cijfers een samenvatting, en de kolom van een speler is hoogstens 38 rem, zodat `across` (42 rem) er nooit geldt.
+- **Alternatieven:** `across` een lagere grens geven (dat verandert de andere pagina's); een eigen component.
+
+## Het label van een tekst van een taalmodel is een eigen component, met een paarse vonk
+
+- **Datum:** 23 december 2026
+- **Besluit:** `AiLabel` zet "Gegenereerd door AI" met het teken `spark` direct na een tekst (#2434).
+  Het is klein en in de kleur van secundaire tekst.
+  Past het niet op de regel, dan gaat het in zijn geheel naar de volgende; alleen als het breder is dan een regel, breekt het.
+  De vonk heeft het token `--hf-colour-icon-spark`: `#6d28d9` in licht en `#c4b5fd` in donker.
+- **Waarom:** de woorden zijn rustig tekst, en de vonk maakt het label herkenbaar.
+- **Alternatieven:** een voetnoot; alleen "AI"; de woorden ook in paars of in een kleurverloop.

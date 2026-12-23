@@ -482,7 +482,7 @@ describe('more places that write a count', () => {
     const seasons = [{ assists: 1002, goals: 1001, played: 1200, season: '2001/02' }]
     const player = playerKeyFigures(seasons as unknown as Parameters<typeof playerKeyFigures>[0], 'aanvaller')
 
-    expect(player.map(({ figure }) => figure)).toEqual(['1', '1.200', '1.001', '1.002'])
+    expect(player.figures.map(({ figure }) => figure)).toEqual(['1', '1.200', '1.001', '1.002'])
 
     const total = { drawn: 1001, goalsAgainst: 1600, goalsFor: 1700, lost: 1002, played: 3103, won: 1100 }
     const allSeasons = allSeasonsKeyFigures(total as never, 'all', '1993/94', ['Eredivisie'])

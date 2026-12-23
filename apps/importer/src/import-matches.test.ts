@@ -1,8 +1,11 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
+import { decideChange } from '@fansite/db/match-changes'
 import { sourceDifferenceReasons } from '@fansite/db/match-conflicts'
+import { contentsToken, readMatchContents } from '@fansite/db/match-contents'
 import {
+  auditLog,
   clubNames,
   clubs,
   feeds,
@@ -19,6 +22,7 @@ import {
   personSpellings,
   playerListTitles,
   players,
+  predictions,
   sources,
   squadCompleteness,
   squadImports,
@@ -752,6 +756,220 @@ describe('a match with a quote of a forum member or a link to a thread (#2187)',
 
     expect(after).toMatchObject({ forumThread: thread })
     expect(await database.db.select().from(matchQuotes)).toMatchObject([{ matchId: match!.id, ...quote }])
+  })
+})
+
+describe('a match the page calls by another round, and one with input of fans (#2431)', () => {
+  const later = new Date(first.getTime() + hours(1))
+  const inEightDays = new Date(first.getTime() + hours(8 * 24))
+  const predicted = { fullTimeAway: 0, fullTimeHome: 2, halftimeAway: 0, halftimeHome: 1 }
+
+  const stored = async (round: string) => (await database.db.select().from(matches).where(eq(matches.round, round)))[0]!
+
+  /** Reads the season, then gives the match of speelronde 11 an older name in the database. */
+  async function readAndRename() {
+    const { pages, server } = await serve()
+
+    await importAt(server, first)
+
+    const match = await stored('Speelronde 11')
+
+    await database.db.update(matches).set({ round: 'Elfde ronde' }).where(eq(matches.id, match.id))
+    await database.db.insert(predictions).values({ ...predicted, matchId: match.id })
+
+    return { match, pages, server }
+  }
+
+  /** A cup tie the page of the cup does not have. */
+  async function addCupTie(round = 'Tweede ronde') {
+    const [values] = await withClubs(database.db, [
+      {
+        competition: 'KNVB Beker' as const,
+        home: false,
+        kickoffAt: first,
+        matchDate: '2026-10-25',
+        opponent: 'SV Proefdorp',
+        round,
+        season,
+        status: 'scheduled' as const,
+      },
+    ])
+
+    return (await database.db.insert(matches).values(values!).$returningId())[0]!.id
+  }
+
+  /** Reads the season with a cup tie that is gone and has a prediction. */
+  async function withoutCupTie() {
+    const { server } = await serve()
+    const id = await addCupTie()
+
+    await database.db.insert(predictions).values({ ...predicted, matchId: id })
+    await importAt(server, first)
+
+    const [change] = await database.db.select().from(matchChanges).where(eq(matchChanges.matchId, id))
+
+    return { change: change!, id, server }
+  }
+
+  const rowOf = (id: number) => database.db.select().from(matches).where(eq(matches.id, id))
+
+  it('renames the round, and keeps the row and what hangs on it', async () => {
+    const { match, server } = await readAndRename()
+
+    await database.db.insert(matchChanges).values({
+      changed: 'result',
+      class: 'suspicious',
+      competition: match.competition,
+      firstSeenAt: first,
+      lastSeenAt: first,
+      matchId: match.id,
+      newValue: 'iets anders',
+      oldValue: 'iets',
+      reason: 'the result changed',
+      round: 'Elfde ronde',
+      season,
+      status: 'pending',
+    })
+
+    const report = await importAt(server, later)
+
+    expect(report).toMatchObject({ kind: 'imported', matches: { added: 0, held: 0, removed: 0 } })
+    expect(await rowOf(match.id)).toMatchObject([{ round: 'Speelronde 11' }])
+    expect(await database.db.select().from(matches)).toHaveLength(35)
+    expect(await database.db.select().from(predictions)).toMatchObject([{ matchId: match.id }])
+    expect(await database.db.select().from(matchChanges)).toMatchObject([
+      { resolution: 'replaced', status: 'rejected' },
+    ])
+  })
+
+  it('links nothing when two stored matches fit the new one', async () => {
+    const { match, server } = await readAndRename()
+    const [row] = (await rowOf(match.id)) as [typeof match]
+
+    await database.db.insert(matches).values({ ...row, id: undefined, round: 'Een andere ronde' })
+
+    const report = await importAt(server, later)
+
+    expect(report).toMatchObject({ matches: { added: 1, held: 2, removed: 0 } })
+    expect(await rowOf(match.id)).toMatchObject([{ round: 'Elfde ronde' }])
+  })
+
+  it('never removes a match with input of fans, also not after seven days', async () => {
+    const { change, id, server } = await withoutCupTie()
+
+    expect(change).toMatchObject({ newValue: null, status: 'pending' })
+
+    const report = await importAt(server, inEightDays)
+
+    expect(report).toMatchObject({ matches: { held: 1, removed: 0 } })
+    expect(await rowOf(id)).toHaveLength(1)
+    expect(describeWaitingChange(change, inEightDays, true).join(' ')).toContain('decides in the admin')
+  })
+
+  it('says in the status that it waits for a person in the admin', async () => {
+    await withoutCupTie()
+
+    const lines: string[] = []
+
+    await showStatus(database.url, { clock: () => inEightDays, write: (line) => void lines.push(line) })
+
+    expect(lines.join('\n')).toContain('decides in the admin')
+  })
+
+  it('does not hold later reads for seven matches that stay, after seven days, also once the season is over', async () => {
+    const { server } = await serve()
+
+    for (const round of ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
+      const id = await addCupTie(`${round} ronde`)
+
+      await database.db.insert(predictions).values({ ...predicted, matchId: id })
+    }
+
+    expect(await importAt(server, first)).toMatchObject({ kind: 'error' })
+    expect(await importAt(server, later)).toMatchObject({ kind: 'error' })
+    expect(await importAt(server, inEightDays)).toMatchObject({ kind: 'imported', matches: { removed: 0 } })
+    expect(
+      await importPastSeason(database.db, fetcherFor([server]), season, {
+        clock: () => new Date('2027-08-10T12:00:00Z'),
+        origin: server.origin,
+      }),
+    ).toMatchObject({ kind: 'imported' })
+  })
+
+  it('takes what was decided along to the new round, but not a removal', async () => {
+    const { match, server } = await readAndRename()
+    const row = {
+      changed: 'result',
+      class: 'suspicious' as const,
+      competition: match.competition,
+      firstSeenAt: first,
+      lastSeenAt: first,
+      matchId: match.id,
+      oldValue: 'iets',
+      reason: 'the result changed',
+      round: 'Elfde ronde',
+      season,
+    }
+
+    await database.db.insert(matchChanges).values([
+      { ...row, newValue: 'afgewezen', resolution: 'person', status: 'rejected' },
+      { ...row, newValue: 'verschil', part: 'result', status: 'pending' },
+      { ...row, changed: 'removed', newValue: null, resolution: 'person', status: 'rejected' },
+    ])
+
+    await importAt(server, later)
+
+    const rounds = (await database.db.select().from(matchChanges).orderBy(asc(matchChanges.id))).map(
+      (change) => change.round,
+    )
+
+    expect(rounds).toEqual(['Speelronde 11', 'Speelronde 11', 'Elfde ronde'])
+  })
+
+  it('does not let the command take it away', async () => {
+    const { change, id } = await withoutCupTie()
+
+    expect(await acceptChanges(database.db, [change.id], later)).toMatchObject([{ ok: false }])
+    expect(await rowOf(id)).toHaveLength(1)
+  })
+
+  it('takes it away once a person confirms what is lost, and logs the counts', async () => {
+    const { change, id } = await withoutCupTie()
+    const decide = (confirmed?: string) =>
+      database.db.transaction((transaction) =>
+        decideChange(transaction, change.id, { confirmed, kind: 'take-over', userId: null }, later),
+      )
+
+    expect(await decide()).toBe('needs-confirmation')
+
+    const before = contentsToken((await readMatchContents(database.db, [id])).get(id)!)
+
+    // A story that came after the editor saw the counts asks for a new confirmation.
+    const [fan] = await database.db
+      .insert(supporters)
+      .values({ email: 'fan2@example.test', screenName: 'Testfan twee', screenNameKey: 'testfan twee' })
+      .$returningId()
+
+    await database.db
+      .insert(supporterStories)
+      .values({ matchId: id, submittedAt: first, supporterId: fan!.id, text: 'Een verzonnen verhaal.' })
+
+    expect(await decide(before)).toBe('needs-confirmation')
+    expect(await decide(contentsToken((await readMatchContents(database.db, [id])).get(id)!))).toBe('done')
+    expect(await rowOf(id)).toEqual([])
+
+    const [logged] = await database.db.select().from(auditLog).where(eq(auditLog.itemId, id))
+
+    expect(logged?.detail).toContain('1 voorspelling en 1 verhaal van een fan')
+  })
+
+  it('does not ask again once a person kept it', async () => {
+    const { change, id, server } = await withoutCupTie()
+
+    await rejectChanges(database.db, [change.id], later)
+
+    expect(await importAt(server, inEightDays)).toMatchObject({ matches: { held: 0, removed: 0 } })
+    expect(await rowOf(id)).toHaveLength(1)
   })
 })
 

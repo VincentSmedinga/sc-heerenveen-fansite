@@ -23,41 +23,26 @@ const figuresByLine: Record<'none' | NonNullable<PlayerPage['line']>, readonly F
 /** A noun in the singular or the plural. */
 const noun = (count: number, one: string, many: string) => (count === 1 ? one : many)
 
+/** The row under the name of a player and the line under it. */
+export type PlayerKeyFigures = { figures: KeyFigure[]; note: string }
+
+/** A figure of the row, with what limits its count, in words. `name` names it in the line. */
+type Figure = KeyFigure & { limit: string | undefined; name: string }
+
 /**
  * The key figures of a player for the row under his name (#1083): three or four, by his line,
- * from the seasons of `loadPlayerSeasons`. A figure we have of no season falls away, and the
- * line under a figure says what it counts. Fewer than two figures is no row.
+ * from the seasons of `loadPlayerSeasons`, with one line under them (#2434). A figure we have
+ * of no season falls away. Fewer than two figures is no row and no line. The line names the
+ * years and then only what limits the counts: a figure of every match and every season has no
+ * limit.
  */
-export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerPage['line']): KeyFigure[] {
-  const goalkeeper = line === 'doelman'
-  const figures = (figuresByLine[line ?? 'none'] as readonly FigureId[]).flatMap((id): KeyFigure[] => {
+export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerPage['line']): PlayerKeyFigures {
+  const figures = (figuresByLine[line ?? 'none'] as readonly FigureId[]).flatMap((id): Figure[] => {
     switch (id) {
-      case 'assists': {
-        const total = sumOf(seasons, (season) => season.assists)
-
-        return total === undefined
-          ? []
-          : [
-              {
-                figure: formatNumber(total, 0),
-                label: noun(total, 'assist', 'assists'),
-                note: scopeNote(seasons, (s) => s.assists),
-              },
-            ]
-      }
-      case 'cleanSheets': {
-        const total = sumOf(seasons, (season) => season.cleanSheets)
-
-        return total === undefined
-          ? []
-          : [
-              {
-                figure: formatNumber(total, 0),
-                label: 'keer de nul',
-                note: `${goalkeeper ? '' : 'met hem in de basis, '}${scopeNote(seasons, (s) => s.cleanSheets)}`,
-              },
-            ]
-      }
+      case 'assists':
+        return counted(seasons, (season) => season.assists, 'assist', 'assists', 'assists')
+      case 'cleanSheets':
+        return counted(seasons, (season) => season.cleanSheets, 'keer de nul', 'keer de nul', 'keer de nul')
       case 'concededPerMatch': {
         // The matches that the goals conceded belong to: only the seasons that have both.
         const both = seasons.filter((season) => season.conceded !== undefined && season.played !== undefined)
@@ -69,37 +54,17 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
           : [
               {
                 figure: formatNumber(conceded / matches, 2),
-                label: 'tegendoelpunten',
-                note: `per wedstrijd, ${scopeNote(seasons, (s) => s.conceded)}`,
+                // A soft hyphen: the long word may break in a narrow card.
+                label: 'tegen\u00addoelpunten per wedstrijd',
+                limit: limitOf(seasons, (season) => season.conceded),
+                name: 'tegendoelpunten',
               },
             ]
       }
-      case 'goals': {
-        const total = sumOf(seasons, (season) => season.goals)
-
-        return total === undefined
-          ? []
-          : [
-              {
-                figure: formatNumber(total, 0),
-                label: noun(total, 'doelpunt', 'doelpunten'),
-                note: scopeNote(seasons, (s) => s.goals),
-              },
-            ]
-      }
-      case 'matches': {
-        const total = sumOf(seasons, (season) => season.played)
-
-        return total === undefined
-          ? []
-          : [
-              {
-                figure: formatNumber(total, 0),
-                label: noun(total, 'wedstrijd', 'wedstrijden'),
-                note: scopeNote(seasons, (s) => s.played),
-              },
-            ]
-      }
+      case 'goals':
+        return counted(seasons, (season) => season.goals, 'doelpunt', 'doelpunten', 'doelpunten')
+      case 'matches':
+        return counted(seasons, (season) => season.played, 'wedstrijd', 'wedstrijden', 'wedstrijden')
       case 'seasons':
         return seasons.length === 0
           ? []
@@ -107,46 +72,92 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
               {
                 figure: formatNumber(seasons.length, 0),
                 label: noun(seasons.length, 'seizoen', 'seizoenen'),
-                note: periodNote(seasons),
+                limit: undefined,
+                name: 'seizoenen',
               },
             ]
     }
   })
 
-  return figures.length < 2 ? [] : figures
+  return figures.length < 2
+    ? { figures: [], note: '' }
+    : {
+        figures: figures.map(({ figure, label }) => ({ figure, label })),
+        note: noteOf(seasons, figures, line),
+      }
+}
+
+/** A figure that is the sum over the seasons that have it, or nothing when none has it. */
+function counted(
+  seasons: readonly PlayerSeason[],
+  pick: (season: PlayerSeason) => number | undefined,
+  one: string,
+  many: string,
+  name: string,
+): Figure[] {
+  const total = sumOf(seasons, pick)
+
+  return total === undefined
+    ? []
+    : [{ figure: formatNumber(total, 0), label: noun(total, one, many), limit: limitOf(seasons, pick), name }]
+}
+
+/** What limits a figure, in words, or nothing when it counts all matches of all seasons. */
+function limitOf(seasons: readonly PlayerSeason[], pick: (season: PlayerSeason) => number | undefined) {
+  const known = seasons.filter((season) => pick(season) !== undefined)
+
+  if (known.length < seasons.length) {
+    return `alleen in ${known.length} van de ${seasons.length} seizoenen`
+  }
+  if (known.some((season) => season.source === 'wikipedia')) {
+    return 'uit de tabel van Wikipedia, niet alle competities'
+  }
+
+  return known.some((season) => season.source === 'some-lineups') ? 'uit de wedstrijden met een opstelling' : undefined
+}
+
+/** Words as a list in Dutch: "a", "a en b", "a, b en c". */
+const listText = (words: readonly string[]) =>
+  words.length < 2 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} en ${words.at(-1)}`
+
+const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`
+
+/**
+ * The line under the figures: the years, then each limit once. A limit that holds for only
+ * some of the counts names them. The seasons are no count of matches, so they stay out of it.
+ * A limit in seasons names them always: under "3 seizoenen" a bare "alleen in 2 van de 3
+ * seizoenen" would read as a limit of that figure.
+ */
+function noteOf(seasons: readonly PlayerSeason[], figures: readonly Figure[], line: PlayerPage['line']) {
+  const counts = figures.filter((figure) => figure.name !== 'seizoenen')
+  const limits = [...new Set(counts.flatMap(({ limit }) => (limit === undefined ? [] : [limit])))]
+  const sentences = limits.map((limit) => {
+    const limited = counts.filter((figure) => figure.limit === limit)
+
+    return limited.length === counts.length && !limit.startsWith('alleen in')
+      ? `${capital(limit)}.`
+      : `${capital(listText(limited.map((figure) => figure.name)))} ${limit}.`
+  })
+
+  return [
+    `${capital(periodText(seasons))}.`,
+    ...sentences,
+    ...(line === 'verdediger' && counts.some((figure) => figure.name === 'keer de nul')
+      ? ['Keer de nul telt met hem in de basis.']
+      : []),
+  ].join(' ')
 }
 
 /**
  * The first and last year of the seasons, as "tussen 2002 en 2012", or "in 2004/05" for one
- * season. The seasons are newest first, as the module has them.
+ * season.
  */
-function periodNote(seasons: readonly PlayerSeason[]) {
+function periodText(seasons: readonly PlayerSeason[]) {
   const names = seasons.map((season) => season.season).sort()
   const first = names[0] ?? ''
   const last = names.at(-1) ?? ''
 
   return first === last ? `in ${first}` : `tussen ${first.slice(0, 4)} en ${(Number(last.slice(0, 4)) + 1).toString()}`
-}
-
-/**
- * What a figure that is not known of every season counts, in words. A figure that every season
- * has says "in alle competities" when the line-ups give it, and what the table of Wikipedia
- * leaves out when that gives it; a figure that only some seasons have says which.
- */
-function scopeNote(seasons: readonly PlayerSeason[], pick: (season: PlayerSeason) => number | undefined) {
-  const known = seasons.filter((season) => pick(season) !== undefined)
-
-  if (known.length < seasons.length) {
-    return `in ${known.length} van de ${seasons.length} seizoenen`
-  }
-  if (known.some((season) => season.source === 'wikipedia')) {
-    return 'uit de tabel van Wikipedia, niet alle competities'
-  }
-  if (known.some((season) => season.source === 'some-lineups')) {
-    return 'uit de wedstrijden met een opstelling'
-  }
-
-  return 'in alle competities'
 }
 
 /** The sum of a figure over the seasons that have it, or `undefined` when none has it. */

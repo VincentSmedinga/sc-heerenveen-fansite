@@ -14,6 +14,15 @@ describe('the CSS of the container queries of #1421', () => {
     expect(css).not.toMatch(/@media \(width/u)
   })
 
+  it('puts four compact figures in one row from 28rem of the list', () => {
+    const css = read('key-figures.css')
+
+    expect(css).toContain('--hf-key-figures-row: 28rem;')
+    expect(css).toMatch(
+      /@container hf-key-figures \(inline-size >= 28rem\) \{\s*\.hf-key-figures-compact\.hf-key-figures-four > /u,
+    )
+  })
+
   it('puts four key figures one under the other in a column that is too narrow for two', () => {
     const css = read('key-figures.css')
 

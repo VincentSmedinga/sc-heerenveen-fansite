@@ -24,6 +24,7 @@
     "./lock": "./src/lock.ts",
     "./match-changes": "./src/match-changes.ts",
     "./match-conflict-mail": "./src/match-conflict-mail.ts",
+    "./match-contents": "./src/match-contents.ts",
     "./match-conflicts": "./src/match-conflicts.ts",
     "./half-time-from-goals": "./src/half-time-from-goals.ts",
     "./match-edits": "./src/match-edits.ts",
