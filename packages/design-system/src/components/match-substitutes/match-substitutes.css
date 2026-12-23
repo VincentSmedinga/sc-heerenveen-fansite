@@ -28,7 +28,7 @@
    */
   .hf-match-substitutes > .hf-match-substitutes-list + .hf-match-substitutes-none,
   .hf-match-substitutes > .hf-match-substitutes-none + .hf-match-substitutes-none {
-    /* stylelint-disable-next-line declaration-property-value-allowed-list -- more room between the parts than within one */
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- parts apart */
     margin-block-start: calc(var(--hf-space-m) - var(--hf-space-s));
   }
 
@@ -63,7 +63,7 @@
   .hf-match-substitutes-bench {
     display: grid;
     gap: var(--hf-space-xs);
-    /* stylelint-disable-next-line declaration-property-value-allowed-list -- more room between the parts than within one */
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- parts apart */
     margin-block-start: calc(var(--hf-space-m) - var(--hf-space-s));
   }
 
@@ -186,7 +186,7 @@
 
       .hf-match-substitutes > .hf-match-substitutes-list + .hf-match-substitutes-none,
       .hf-match-substitutes > .hf-match-substitutes-none + .hf-match-substitutes-none {
-        /* stylelint-disable-next-line declaration-property-value-allowed-list -- more room between the parts than within one */
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- parts apart */
         margin-block-start: var(--hf-space-m);
       }
 
@@ -198,7 +198,7 @@
           margin-block-start: var(--hf-space-xs);
         }
 
-        /* stylelint-disable-next-line declaration-property-value-allowed-list -- more room between the parts than within one */
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- parts apart */
         margin-block-start: var(--hf-space-m);
       }
 

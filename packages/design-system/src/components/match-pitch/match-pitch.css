@@ -43,7 +43,7 @@
     + :not(.hf-match-pitch-teams, .hf-match-pitch-field, .hf-match-pitch-legend, .hf-match-pitch-one),
   .hf-match-pitch-beside,
   .hf-match-pitch-roster > .hf-match-pitch-note + * {
-    /* stylelint-disable-next-line declaration-property-value-allowed-list -- more room between the parts than within one */
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- parts apart */
     margin-block-start: calc(var(--hf-space-m) - var(--hf-space-s));
   }
 
