@@ -1,9 +1,9 @@
 import type { PlayerSource } from '@fansite/db/schema'
+import type { PageMainProps } from '@fansite/design-system'
 import type { Metadata } from 'next'
 
 import { Card, DataTable, Heading, Link, Notice, Page, SeasonPicker, Tag, Text } from '@fansite/design-system'
 
-import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { personQualityPath } from '#src/beheer/person-table'
 import { positionChoices } from '#src/beheer/player-fields'
@@ -16,6 +16,7 @@ import { describePeriod, describeShowDelay } from '#src/matches'
 import { squadKeptFor } from '#src/season-squad'
 import { seasonChoices, seasonFromSlug, seasonSlug } from '#src/seasons'
 
+import { ListsCard } from '../ListsCard'
 import { addPlayerPath, playerPath, playersPath } from './paths'
 import { SquadMarkCard } from './SquadMarkCard'
 
@@ -61,6 +62,38 @@ const errors: Record<string, string> = {
   weg: 'Deze speler bestaat niet. Er is niets veranderd. Kies hieronder een speler.',
 }
 
+/**
+ * The areas of the page (issue 2424): the list keeps the whole width, and the cards that say
+ * nothing to do now stand under it, side by side. Without Selectie compleet the other lists
+ * keep their half. A row without a cell is left out, or the grid would keep its space.
+ */
+function areasOf(mark: boolean): NonNullable<PageMainProps['areas']> {
+  return {
+    narrow: ['head', 'main', 'lists', ...(mark ? ['mark'] : [])],
+    wide: ['head head', 'main main', mark ? 'lists mark' : 'lists .'],
+  }
+}
+
+/** The shirt number in the column: the bare number, or a dash that a screen reader says. */
+function shirtNumberCell(number: null | number) {
+  return number === null
+    ? {
+        content: (
+          <>
+            <Text aria-hidden="true" as="span">
+              –
+            </Text>
+            <Text as="span" className="hf-visually-hidden">
+              geen rugnummer
+            </Text>
+          </>
+        ),
+        folded: 'geen nr.',
+        sortValue: null,
+      }
+    : { content: String(number), folded: `nr. ${number}`, sortValue: number }
+}
+
 /** The words of the address after an action on the mark: their notice gets the focus. */
 const markWords = ['compleet', 'ingetrokken', 'markeren', 'was-al-compleet', 'was-al-ingetrokken']
 
@@ -68,7 +101,8 @@ const markWords = ['compleet', 'ingetrokken', 'markeren', 'was-al-compleet', 'wa
 // opens on the current season, and the season picker is a form with method GET, so the page
 // works without JavaScript. A player who left the squad says so in words. Every column but the
 // name folds under the name where the table has no room, as on a phone, and its header is gone
-// then: so a cell says in words what it holds, such as "Rugnummer 7".
+// then: so a cell says in words what it holds, and the shirt number, a bare number in its
+// column, says "nr. 7" there.
 export default async function PlayersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireRole('owner', 'editor')
 
@@ -100,10 +134,13 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
   const known = (texts: Record<string, string>, word: string | string[] | undefined) =>
     typeof word === 'string' && Object.hasOwn(texts, word) ? texts[word] : undefined
   const notice = known(errors, fout) ?? known(notices, gedaan)
+  // The card is not there for a season without a mark that can't get one (`SquadMarkCard`).
+  const hasMarkCard = squad.mark !== undefined || squad.canMark
+  const areas = areasOf(hasMarkCard)
   const word = [fout, gedaan].find((value) => typeof value === 'string' && markWords.includes(value))
 
   return (
-    <Page.Main areas={adminAreas} className={compact}>
+    <Page.Main areas={areas} className={compact} columns="equal">
       <Page.Cell area="head">
         <Page.Title>
           <Heading level={1}>Spelers</Heading>
@@ -115,9 +152,6 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
         </Text>
         <Text>
           <Link href={addPlayerPath(season)}>Speler toevoegen aan {season}</Link>
-        </Text>
-        <Text>
-          <Link href={personQualityPath}>Kwaliteit van spelers en personen</Link>: wat we missen, per letter.
         </Text>
       </Page.Cell>
       <Page.Cell area="main">
@@ -157,9 +191,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
               ]}
               rows={rows.map((player) => ({
                 cells: [
-                  player.shirtNumber === null
-                    ? { content: 'Geen rugnummer', sortValue: null }
-                    : { content: `Rugnummer ${player.shirtNumber}`, sortValue: player.shirtNumber },
+                  shirtNumberCell(player.shirtNumber),
                   positionText(player),
                   player.source === 'redactie'
                     ? { content: <Tag tone="highlight">Redactie</Tag>, sortValue: 'Redactie' }
@@ -172,8 +204,24 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
             />
           </Card>
         )}
-        <SquadMarkCard season={season} squad={squad} />
       </Page.Cell>
+      {/* A grid stretches each card over the height of the other. */}
+      <Page.Cell area="lists" style={{ display: 'grid' }}>
+        <ListsCard
+          lists={[
+            {
+              href: personQualityPath,
+              name: 'Kwaliteit van personen',
+              note: 'Wat we missen, per letter',
+            },
+          ]}
+        />
+      </Page.Cell>
+      {hasMarkCard ? (
+        <Page.Cell area="mark" style={{ display: 'grid' }}>
+          <SquadMarkCard season={season} squad={squad} />
+        </Page.Cell>
+      ) : null}
     </Page.Main>
   )
 }

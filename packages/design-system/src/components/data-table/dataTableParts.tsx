@@ -486,7 +486,7 @@ export const TextTableRows = ({
             <Folded
               cells={folded.map((cell) => (
                 <>
-                  {textOfNode(cell)}
+                  {isValueCell(cell) && cell.folded !== undefined ? textOfNode(cell.folded) : textOfNode(cell)}
                   {footnoteOfText(cell, footnotes)}
                 </>
               ))}
