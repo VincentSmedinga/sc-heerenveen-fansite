@@ -9,8 +9,9 @@ import { playerPath } from '#src/app/beheer/spelers/paths'
  * The card Rugnummers of the form of a person (issue 2401): one line for each season, the
  * newest first, with a field for the number. Each label names the season, and the field sends
  * what it opened with beside it, so only a field the editor changed is saved. A number that
- * belongs to the form of the season is text with a link there. A number another player in the
- * squad wears too is a warning, which belongs to its field.
+ * belongs to the form of the season is text. Every season has a link to the player in that
+ * season (issue 2413), and a number another player in the squad wears too is a warning, which
+ * belongs to its field.
  */
 export function ShirtNumbersCard({
   errors,
@@ -57,6 +58,9 @@ export function ShirtNumbersCard({
                 width="narrow"
               />
             </Field>
+            <Text>
+              <Link href={playerPath(season.id)}>{`Naar de speler in ${season.season}`}</Link>
+            </Text>
           </Fragment>
         ) : (
           <Fragment key={season.id}>
