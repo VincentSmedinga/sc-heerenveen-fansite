@@ -7,7 +7,8 @@
  * - Muted: steel, a muted blue (chroma 0.030 to 0.075, steps 200 to 600), and sand (chroma 0.030 and 0.042,
  *   steps 100, 300, 400, 500 and 700). Steel and sand steps are as light as the grey step with
  *   the same number, except sand-100, which is as light as blue-100.
- * - Neutral: grey, a neutral sand (chroma 0.006 to 0.017), 11 steps: warm and never fully neutral.
+ * - Neutral: grey, a neutral sand (chroma 0.006 to 0.017), 11 steps and 550, between 500 and 600,
+ *   for the opponent in a match: warm and never fully neutral.
  * - Game: red (hue 27), purple (hue 305), green (hue 150) and gold (hue 92) for the Fans games,
  *   steps 50, 200, 700 and 800, as light as the blue steps with the same number.
  * Roles: the semantic tokens. They have names, never numbers.
