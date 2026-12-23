@@ -67,6 +67,6 @@ describe('the page Kwaliteit van stadions (#1307)', () => {
     expect(html.match(/<section class="hf-card/g)).toHaveLength(4)
     expect(html).not.toContain('hf-card-warm')
     expect(html).toContain(`<a href="/beheer/stadions/stadion/${insertId}">Kaal Veld</a>`)
-    expect(html).toContain('Nog 3 gaten bij de stadions en de clubs.')
+    expect(html).toContain('Nog 3 ontbrekende gegevens bij de stadions en de clubs.')
   })
 })

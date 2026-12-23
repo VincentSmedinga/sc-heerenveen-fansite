@@ -26,7 +26,7 @@ const notices: Record<string, { text: string; title: string }> = {
   'markering-weg': { text: 'Deze markering was er al niet meer.', title: 'Niets veranderd.' },
   mislukt: { text: 'Er is niets veranderd. Probeer het nog eens.', title: 'Niet gelukt.' },
   vernieuwd: { text: 'De dag van de laatste controle is vandaag.', title: 'Nog steeds niet beschikbaar.' },
-  weggehaald: { text: 'Het gat staat weer in de tabel, als het er nog is.', title: 'Markering weggehaald.' },
+  weggehaald: { text: 'Het gegeven staat weer in de tabel, als het nog ontbreekt.', title: 'Markering weggehaald.' },
 }
 
 /**
@@ -50,8 +50,8 @@ export default async function UnavailablePage({ searchParams }: Props) {
         </Text>
         <Heading level={1}>{title}</Heading>
         <Text appearance="intro">
-          Gaten die niemand kan vullen. Ze staan niet in de tabel van de personen. Komt het feit er alsnog, dan gaat de
-          markering vanzelf weg.
+          Ontbrekende gegevens die niemand kan vullen. Ze staan niet in de tabel van de personen. Komt het feit er
+          alsnog, dan gaat de markering vanzelf weg.
         </Text>
       </Page.Cell>
       <Page.Cell area="main">

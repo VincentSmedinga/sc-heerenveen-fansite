@@ -207,6 +207,30 @@ describe('the page with the fields of players where the import says something el
     expect(fieldMetadata.robots).toEqual({ follow: false, index: false })
   })
 
+  it('has both kinds of difference in one row under the head, above the legend (#2425)', async () => {
+    const [player] = await database.db.select().from(players)
+
+    await addDifference()
+    await database.db.insert(playerStatDifferences).values({
+      comparedWith: 'matches',
+      competition: 'Eredivisie',
+      firstSeenAt: new Date('2026-11-09T10:00:00Z'),
+      lastSeenAt: new Date('2026-11-09T10:00:00Z'),
+      otherGoals: 2,
+      playerId: player!.id,
+      season: '2005/06',
+      status: 'pending',
+      tableGoals: 1,
+    })
+
+    const html = await seasonPage('2005-06')
+    const row = /<p [^>]*><a [^>]*>1 spelerscijfer verschilt<\/a><a [^>]*>1 spelersgegeven verschilt<\/a><\/p>/u
+
+    expect(html).toMatch(row)
+    expect(html.search(row)).toBeGreaterThan(html.indexOf('Volgend seizoen'))
+    expect(html.search(row)).toBeLessThan(html.indexOf('U Uitslag'))
+  })
+
   it('has a link on the page of the season with a difference, and none without', async () => {
     expect(await seasonPage('2005-06')).not.toContain('spelersgegeven')
 

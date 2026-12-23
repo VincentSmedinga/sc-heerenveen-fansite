@@ -195,9 +195,9 @@ describe('the overview of the persons (#1165)', () => {
     expect(row).toContain('<span class="hf-meta hf-data-table-secondary">3 personen</span>')
     expect(signsOf(row)).toEqual(['', '2', '2', '1', '1'])
     expect(row).toContain(
-      '<a href="/beheer/spelers/kwaliteit/personen/b?kolom=wikipedia" class="hf-data-table-mark">2 <span class="hf-visually-hidden">personen met een gat in Wikipedia bij de letter B</span></a>',
+      '<a href="/beheer/spelers/kwaliteit/personen/b?kolom=wikipedia" class="hf-data-table-mark">2 <span class="hf-visually-hidden">personen missen het gegeven Wikipedia bij de letter B</span></a>',
     )
-    expect(html).toContain('Nog 11 gaten bij 3 personen van de 4.')
+    expect(html).toContain('Nog 11 ontbrekende gegevens bij 3 personen van de 4.')
   })
 
   it('writes the number of persons from 1.000 with a point (#1760)', async () => {
@@ -214,7 +214,7 @@ describe('the overview of the persons (#1165)', () => {
           .map(({ id }) => ({ personId: id, searchTerm: 'Proef', season: '2001/02', sourceName: `Proef ${id}` })),
       )
 
-    expect(await overview()).toMatch(/Nog \d\.\d{3} gaten bij 1\.00\d personen van de 1\.004\./)
+    expect(await overview()).toMatch(/Nog \d\.\d{3} ontbrekende gegevens bij 1\.00\d personen van de 1\.004\./)
   })
 
   it('says a letter without gaps is complete', async () => {
@@ -277,7 +277,7 @@ describe('what waits in the other lists (#2415)', () => {
       'Alle leeftijden kunnen kloppen',
       '1 groep namen, en de lijst van Wikipedia',
       'Niets na te kijken',
-      '1 gat dat niemand kan vullen',
+      '1 ontbrekend gegeven dat niemand kan vullen',
       'Waar spelers meestal stonden in hun rij',
     ])
   })
@@ -293,7 +293,7 @@ describe('what waits in the other lists (#2415)', () => {
     const lines = linesOf(await overview())
 
     expect(lines[0]).toBe('3 zonder land')
-    expect(lines[5]).toBe('2 gaten die niemand kan vullen')
+    expect(lines[5]).toBe('2 ontbrekende gegevens die niemand kan vullen')
   })
 
   /** A match of the opponent in which persons of ours played at an impossible age. */
@@ -427,19 +427,31 @@ describe('the table of a letter (#1165)', () => {
     expect(html).toMatch(/<\/a> C <a /u)
   })
 
+  it('has the two other lists in one row under the letters, and no other links to them (#2425)', async () => {
+    const html = await letterPage('b')
+    const row =
+      /<p [^>]*><a href="\/beheer\/spelers\/kwaliteit\/personen\/snel">Linie en land<\/a><a href="\/beheer\/spelers\/kwaliteit\/namen">Namen die op elkaar lijken<\/a><\/p>/u
+
+    expect(html).toMatch(row)
+    expect(html.search(row)).toBeLessThan(html.indexOf('<table'))
+    expect(html.match(/href="\/beheer\/spelers\/kwaliteit\/(?:personen\/snel|namen)"/gu)).toHaveLength(2)
+  })
+
   it('keeps only the persons with a gap in one column, and links to all columns', async () => {
     const html = await letterPage('b', { kolom: 'land' })
 
     expect([...html.matchAll(/<tr><th scope="row">/gu)]).toHaveLength(1)
     expect(html).toContain('Bakker, Jan')
     expect(html).toContain('<a href="/beheer/spelers/kwaliteit/personen/b">Alle kolommen</a>')
-    expect(html).toContain('1 persoon van de 3 heeft een gat in de kolom Land.')
+    expect(html).toContain('1 van de 3 personen mist het gegeven Land.')
+    expect(html).toContain('1 persoon met ontbrekende gegevens')
+    expect(html).toContain('Personen bij B die het gegeven Land missen, op achternaam')
   })
 
   it('says when a letter or a column is complete', async () => {
     expect(await letterPage('a')).toContain('Alles compleet.')
     expect(await letterPage('b', { gedaan: 'kolom-compleet', kolom: 'naam' })).toContain(
-      'Er is geen andere persoon bij B met een gat in deze kolom.',
+      'Er is geen andere persoon bij B die dit gegeven mist.',
     )
   })
 

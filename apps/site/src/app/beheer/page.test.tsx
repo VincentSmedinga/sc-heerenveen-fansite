@@ -351,9 +351,9 @@ describe('the admin', () => {
     expect(calm).toContain('>1 wedstrijd waar nog iets ontbreekt</a>')
   })
 
-  it('tells an editor how many gaps the matches have, with a link to the table, and nobody else (#1304)', async () => {
+  it('tells an editor how many facts the matches miss, with a link to the table, and nobody else (#1304)', async () => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
-    expect(renderToStaticMarkup(await AdminPage())).not.toContain('gat')
+    expect(renderToStaticMarkup(await AdminPage())).not.toContain('ontbrekende gegevens')
 
     readMatchGaps.mockResolvedValue([
       { gaps: { doelpunten: { sign: '2', total: 2 }, verslag: { sign: '?', total: 1 } }, id: 1 },
@@ -363,11 +363,11 @@ describe('the admin', () => {
 
     const html = renderToStaticMarkup(await AdminPage())
 
-    expect(html).toContain('<a href="/beheer/wedstrijden/kwaliteit">4 gaten in 2 wedstrijden</a>')
+    expect(html).toContain('<a href="/beheer/wedstrijden/kwaliteit">4 ontbrekende gegevens in 2 wedstrijden</a>')
 
     requireRole.mockResolvedValue({ email: 'sanne@example.org', role: 'author', userId: 2 })
     readMatchGaps.mockClear()
-    expect(renderToStaticMarkup(await AdminPage())).not.toContain('gaten')
+    expect(renderToStaticMarkup(await AdminPage())).not.toContain('ontbrekende gegevens')
     expect(readMatchGaps).not.toHaveBeenCalled()
   })
 
@@ -393,14 +393,14 @@ describe('the admin', () => {
     expect(countClubsWithoutCountry).not.toHaveBeenCalled()
   })
 
-  it('tells an editor how many gaps the stadiums and clubs have, with a link to the list, and nobody else (#1307)', async () => {
+  it('tells an editor how many facts the stadiums and clubs miss, with a link to the list, and nobody else (#1307)', async () => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
     expect(renderToStaticMarkup(await AdminPage())).not.toContain('stadions en clubs')
 
     readStadiumGaps.mockResolvedValue({ total: 5 })
 
     expect(renderToStaticMarkup(await AdminPage())).toContain(
-      '<a href="/beheer/stadions/kwaliteit">5 gaten bij stadions en clubs</a>',
+      '<a href="/beheer/stadions/kwaliteit">5 ontbrekende gegevens bij stadions en clubs</a>',
     )
 
     requireRole.mockResolvedValue({ email: 'sanne@example.org', role: 'author', userId: 2 })
@@ -409,7 +409,7 @@ describe('the admin', () => {
     expect(readStadiumGaps).not.toHaveBeenCalled()
   })
 
-  it('tells an editor how many persons have a gap, and which player differences wait, and nobody else (#1305)', async () => {
+  it('tells an editor how many facts the persons miss, and which player differences wait, and nobody else (#1305)', async () => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
     expect(renderToStaticMarkup(await AdminPage())).not.toContain('persoon')
 
@@ -428,7 +428,7 @@ describe('the admin', () => {
 
     const html = renderToStaticMarkup(await AdminPage())
 
-    expect(html).toContain('<a href="/beheer/spelers/kwaliteit/personen">3 gaten bij 2 personen</a>')
+    expect(html).toContain('<a href="/beheer/spelers/kwaliteit/personen">3 ontbrekende gegevens bij 2 personen</a>')
     expect(html).toContain(
       '<a href="/beheer/spelers/kwaliteit/spelerscijfers/2024-25">2 spelerscijfers verschillen en wachten op een besluit</a>',
     )
