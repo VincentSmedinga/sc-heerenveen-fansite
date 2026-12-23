@@ -130,7 +130,7 @@ describe('the page with the missing shirt numbers', () => {
     for (const name of ['Jan Een', 'Jan Twee', 'Jan Drie', 'Jan Vier']) {
       await add('2004/05', name, 1)
     }
-    await add('2005/06', 'Kees Vertrokken', 2, { inSquad: false })
+    await counted(await add('2005/06', 'Kees Vertrokken', 2, { inSquad: false }), '2005/06', 1, 0)
     await add('2005/06', 'Wim Nieuw', null)
 
     const html = await page()
