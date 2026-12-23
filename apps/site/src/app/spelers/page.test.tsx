@@ -94,7 +94,7 @@ describe('the page /spelers', () => {
       '<h3 class="hf-heading-3">Middenvelders</h3>',
       '<h3 class="hf-heading-3">Aanvallers</h3>',
       '<h2 class="hf-heading-2" id="in-het-kort">In het kort</h2>',
-      '<h2 class="hf-heading-2" id="more-of-players-heading">Meer van 2026/27</h2>',
+      '<h2 class="hf-heading-2" id="meer-van-het-seizoen">Meer van 2026/27</h2>',
       '<h2 class="hf-heading-2" id="kort-topscorers">Topscorers</h2>',
       '<h2 class="hf-heading-2" id="kort-de-nul-gehouden">De nul gehouden</h2>',
       '<h3 class="hf-heading-3" id="kort-de-nul-gehouden-thuis">Thuis</h3>',
@@ -193,11 +193,9 @@ describe('the page /spelers', () => {
     const html = await render()
     const sidebar = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
 
-    expect(sidebar).toMatch(
-      /^[^>]*>\s*<section class="hf-card hf-card-soft" aria-labelledby="more-of-players-heading">/u,
-    )
+    expect(sidebar).toMatch(/^[^>]*>\s*<section class="hf-card hf-card-soft" aria-labelledby="meer-van-het-seizoen">/u)
     expect(sidebar).toContain('hf-card hf-card-game hf-card-game-uitblinker')
-    expect(sidebar.indexOf('id="more-of-players-heading"')).toBeLessThan(sidebar.indexOf('id="uitblinker"'))
+    expect(sidebar.indexOf('id="meer-van-het-seizoen"')).toBeLessThan(sidebar.indexOf('id="uitblinker"'))
     expect(sidebar.indexOf('id="uitblinker"')).toBeLessThan(sidebar.indexOf('kort-topscorers'))
     expect(readSeasonUitblinker).toHaveBeenCalledWith('2026/27')
   })
@@ -209,7 +207,7 @@ describe('the page /spelers', () => {
 
     expect(html).not.toContain('hf-card-game-uitblinker')
     expect(html).toMatch(
-      /aria-label="Meer over de spelers"><section class="hf-card hf-card-soft" aria-labelledby="more-of-players-heading">/u,
+      /aria-label="Meer over de spelers"><section class="hf-card hf-card-soft" aria-labelledby="meer-van-het-seizoen">/u,
     )
   })
 
@@ -219,8 +217,8 @@ describe('the page /spelers', () => {
     const html = await render()
     const sidebar = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
 
-    expect(sidebar.indexOf('id="in-het-kort"')).toBeLessThan(sidebar.indexOf('id="more-of-players-heading"'))
-    expect(sidebar.indexOf('id="more-of-players-heading"')).toBeLessThan(sidebar.indexOf('id="uitblinker"'))
+    expect(sidebar.indexOf('id="in-het-kort"')).toBeLessThan(sidebar.indexOf('id="meer-van-het-seizoen"'))
+    expect(sidebar.indexOf('id="meer-van-het-seizoen"')).toBeLessThan(sidebar.indexOf('id="uitblinker"'))
     expect(sidebar.indexOf('id="uitblinker"')).toBeLessThan(sidebar.indexOf('id="kort-topscorers"'))
     // The small cards stay beside it, and point to the same pages.
     expect(sidebar).toContain('<a href="/spelers/doelpunten#doelpuntenmakers">Alle doelpuntenmakers</a>')
@@ -269,7 +267,7 @@ describe('the page /spelers', () => {
       matches: matchData.matches.map((item) => ({ ...item, goals: [] })),
     })
 
-    expect(await render()).not.toContain('more-of-players-heading')
+    expect(await render()).not.toContain('meer-van-het-seizoen')
   })
 
   it('has no date of birth anywhere in the page', async () => {

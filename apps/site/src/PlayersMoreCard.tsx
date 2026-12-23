@@ -46,8 +46,8 @@ export function PlayersMoreCard({
   }
 
   return (
-    <Card aria-labelledby="more-of-players-heading" surface="soft">
-      <Heading id="more-of-players-heading" level={2}>
+    <Card aria-labelledby="meer-van-het-seizoen" surface="soft">
+      <Heading id="meer-van-het-seizoen" level={2}>
         {`Meer van ${season}`}
       </Heading>
       <DescriptionList stacked>

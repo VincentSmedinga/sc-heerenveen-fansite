@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
 import { Heading, Page, SeasonPicker } from '@fansite/design-system'
-import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
@@ -11,6 +11,15 @@ import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
 import { SourceCredit } from '#src/MatchViews'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
+import {
+  cardNodes,
+  contentPage,
+  contentShortcuts,
+  pageCard,
+  pageCards,
+  type PageContent,
+  withoutCards,
+} from '#src/page-cards'
 import { PlayersMoreCard } from '#src/PlayersMoreCard'
 import { CleanSheetsShortCard, ReportShortCard, TopScorersShortCard } from '#src/PlayersTopCards'
 import { reportsCoverSeason } from '#src/report-figures'
@@ -73,24 +82,33 @@ export async function playersMetadata(season: string): Promise<Metadata> {
  * before while the changes are shown. A card without figures is left out, and so
  * are Assists and Minuten when less than half of the played matches of the season have a match
  * report that is `klaar` (`reportsCoverSeason`). The sidebar follows the main column on a
- * phone, so the squad comes first there. The page has no bar "Op deze pagina:". A season that
- * has no matches in the database is the page "niet gevonden".
+ * phone, so the squad comes first there. With five cards or more the page has the bar "Op deze
+ * pagina:" (see `playersShortcuts`). A season that has no matches in the database is the page
+ * "niet gevonden".
  */
 export async function PlayersPage({ season }: { season: string }) {
+  return contentPage(await readPlayersPage(season))
+}
+
+/** The bar of the page Spelers of a season (see `cardShortcuts`). */
+export const playersShortcuts = (season: string) => contentShortcuts(async () => readPlayersPage(season))
+
+/** The cards and the page of `PlayersPage`, read once per request. */
+const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
   const loaded = await loadSeasonPage(season, playersPath)
 
   if (loaded.kind === 'unknown') {
-    notFound()
+    return undefined
   }
 
   if (loaded.kind === 'error') {
-    return <ServerError retryHref={seasonAddress(playersPath, season, seasonOf(new Date()))} />
+    return withoutCards(<ServerError retryHref={seasonAddress(playersPath, season, seasonOf(new Date()))} />)
   }
 
   const squad = await loadSquad(season)
 
   if (squad === undefined) {
-    return <ServerError retryHref={seasonAddress(playersPath, season, seasonOf(new Date()))} />
+    return withoutCards(<ServerError retryHref={seasonAddress(playersPath, season, seasonOf(new Date()))} />)
   }
 
   const { data, seasons } = loaded
@@ -109,7 +127,42 @@ export async function PlayersPage({ season }: { season: string }) {
     wikidata: squad.players.some((player) => player.source === 'wikidata') || changes?.source.wikidata === true,
   }
 
-  return (
+  const main = pageCards(
+    pageCard('selectie', 'Selectie', <SeasonSquadCard over={over} squad={squad} />),
+    changes !== undefined && pageCard('mutaties', 'Mutaties', <SquadChangesCard changes={changes} />),
+  )
+  const side = pageCards(
+    summary !== undefined && pageCard('in-het-kort', 'In het kort', <SquadSummaryCard summary={summary} />),
+    pageCard(
+      'meer-van-het-seizoen',
+      `Meer van ${season}`,
+      PlayersMoreCard({ current, figures, matches: data.matches, season, squad }),
+    ),
+    uitblinker !== undefined && pageCard('uitblinker', 'Útblinker', <SeasonUitblinkerCard uitblinker={uitblinker} />),
+    pageCard(
+      'kort-topscorers',
+      'Topscorers',
+      TopScorersShortCard({ href: `${playerGoals}#doelpuntenmakers`, matches: data.matches }),
+    ),
+    showsReports &&
+      pageCard(
+        'kort-assists',
+        'Assists',
+        ReportShortCard({ figure: 'assists', figures, href: `${playerGoals}#assists` }),
+      ),
+    showsReports &&
+      pageCard(
+        'kort-minuten',
+        'Minuten',
+        ReportShortCard({ figure: 'minutes', figures, href: `${playingTime}#minuten` }),
+      ),
+    pageCard(
+      'kort-de-nul-gehouden',
+      'De nul gehouden',
+      CleanSheetsShortCard({ matches: data.matches, over, reportAddresses }),
+    ),
+  )
+  const page = (
     <Page.Main areas={pageAreas({ after: ['side'], toolbar: true })}>
       <Page.Cell area="head">
         <Heading level={1}>Spelers</Heading>
@@ -118,17 +171,10 @@ export async function PlayersPage({ season }: { season: string }) {
         <SeasonPicker action={pickerPath} options={seasonChoices(seasons)} size="small" value={seasonSlug(season)} />
       </Page.Toolbar>
       <Page.Section area="main" aria-label="De selectie van het seizoen">
-        <SeasonSquadCard over={over} squad={squad} />
-        {changes === undefined ? null : <SquadChangesCard changes={changes} />}
+        {cardNodes(main)}
       </Page.Section>
       <Page.Section area="side" aria-label="Meer over de spelers">
-        {summary === undefined ? null : <SquadSummaryCard summary={summary} />}
-        <PlayersMoreCard current={current} figures={figures} matches={data.matches} season={season} squad={squad} />
-        {uitblinker === undefined ? null : <SeasonUitblinkerCard uitblinker={uitblinker} />}
-        <TopScorersShortCard href={`${playerGoals}#doelpuntenmakers`} matches={data.matches} />
-        {showsReports && <ReportShortCard figure="assists" figures={figures} href={`${playerGoals}#assists`} />}
-        {showsReports && <ReportShortCard figure="minutes" figures={figures} href={`${playingTime}#minuten`} />}
-        <CleanSheetsShortCard matches={data.matches} over={over} reportAddresses={reportAddresses} />
+        {cardNodes(side)}
         {(data.matches.length > 0 || data.standings.length > 0 || squad.pages.length > 0) && (
           <SourceCredit
             edited={data.edited}
@@ -142,7 +188,9 @@ export async function PlayersPage({ season }: { season: string }) {
       </Page.Section>
     </Page.Main>
   )
-}
+
+  return { cards: [...main, ...side], page }
+})
 
 /**
  * The changes compared with the season before, or undefined: no card, also when they could not
