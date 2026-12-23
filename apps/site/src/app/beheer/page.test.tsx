@@ -130,7 +130,7 @@ describe('the admin', () => {
 
   const screens = {
     account: ['/beheer/mijn-account'],
-    editorial: ['/beheer/artikelen', '/beheer/berichten', '/beheer/fantest'],
+    editorial: ['/beheer/artikelen', '/beheer/berichten', '/beheer/fantest', '/beheer/inleidingen'],
     fans: ['/beheer/tribune', '/beheer/supporters'],
     football: [
       '/beheer/wedstrijden',

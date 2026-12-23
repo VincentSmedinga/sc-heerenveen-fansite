@@ -83,7 +83,7 @@ describe('the fact sheet from the database', () => {
 
 describe('checkTexts', () => {
   const text = Array.from({ length: 40 }, () => 'woord').join(' ')
-  const entry = { factsHash: 'a'.repeat(64), text }
+  const entry = { factsHash: 'a'.repeat(64), round: 1, text }
 
   it('names a player whose fact sheet changed since the text was written', async () => {
     const sheet = await readFactSheet(database.db, 'jan-voorbeeld')

@@ -470,6 +470,8 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // a search with a result and without one. An author has the start page, and gets "niet
   // gevonden" for the items.
   { admin: 'author', path: '/beheer', status: 200 },
+  { admin: 'author', path: '/beheer/inleidingen', status: 404 },
+  { admin: 'editor', path: '/beheer/inleidingen', status: 200 },
   { admin: 'author', path: '/beheer/berichten', status: 404 },
   { admin: 'editor', path: '/beheer/berichten', status: 200 },
   { admin: 'editor', path: '/beheer/berichten?q=Verzonnen', status: 200 },

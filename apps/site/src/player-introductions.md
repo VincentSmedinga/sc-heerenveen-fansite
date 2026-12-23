@@ -6,16 +6,21 @@ De projecteigenaar leest elke tekst op acceptatie en keurt haar daar goed, vóó
 
 ## Het bestand
 
-`player-introductions.json` is een object met per adres van een speler (`/spelers/<slug>`) twee velden, en niets anders:
+`player-introductions.json` is een object met per adres van een speler (`/spelers/<slug>`) drie velden, en niets anders:
 
 ```json
 {
   "<slug>": {
     "factsHash": "<de factsHash van het feitenblad>",
+    "round": <nummer van het issue>,
     "text": "<één alinea van 35 tot en met 110 woorden>"
   }
 }
 ```
+
+`round` is het nummer van het issue waarin de tekst het laatst is geschreven.
+Een nieuwe of herschreven tekst krijgt het nummer van haar issue.
+De pagina Inleidingen in het beheer zet de teksten per ronde onder elkaar.
 
 Een speler die een nieuw adres krijgt, houdt zijn tekst: de site zoekt ook onder zijn oude adressen.
 De beschrijving voor zoekmachines schrijf je niet: code maakt die voor elke speler (`player-description.ts`).
@@ -85,7 +90,7 @@ Noem het in de beschrijving van de pull request als "alleen uit het archief".
 
 1. Zet eerst de vaste voetbalfeiten van de speler in `player-fixed-facts.json`, als er zijn.
 2. Draai `facts` en schrijf alleen uit wat op het blad staat.
-3. Zet de tekst en de `factsHash` in het bestand.
+3. Zet de tekst, de `factsHash` en als `round` het nummer van het issue in het bestand.
 4. Draai `check` voor die speler en herschrijf tot er niets meer staat.
 5. Lees de tekst zelf nog eens naast het blad.
    De controle weet niet of een getal bij het goede woord staat.

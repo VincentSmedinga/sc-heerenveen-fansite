@@ -83,7 +83,7 @@ Then run `facts` again for those players and write from that sheet: fixed facts 
 
 ## 4. Write in groups of about twelve
 
-Put each text and its `factsHash` in `player-introductions.json`.
+Put each text, its `factsHash` and as `round` the number of the issue ($ARGUMENTS) in `player-introductions.json`.
 Take the hashes from a branch that is up to date with `main`, because a change to the sheet's code changes them.
 Run the check after each group, so a fault in your way of working shows early:
 
@@ -156,10 +156,10 @@ await close()
 ## Refresh changed facts
 
 `introductions check`, without slugs, names the players whose sheet changed since their text was written.
-Read the new sheet beside the old text, rewrite what no longer holds or misses the story, and set the new `factsHash`.
+Read the new sheet beside the old text, rewrite what no longer holds or misses the story, set the new `factsHash`, and set `round` to the number of this issue.
 Change only those texts, in a pull request of their own.
 
 ## Remarks of the owner
 
-Change the texts the owner names.
+Change the texts the owner names, and give each rewritten text the number of this issue as `round`.
 A remark that holds for more texts goes into the rules in `player-introductions.md`, and into the check where code can see it, before you write new texts.

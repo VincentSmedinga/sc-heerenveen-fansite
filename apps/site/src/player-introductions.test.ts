@@ -9,7 +9,7 @@ import {
 } from './player-introductions'
 
 const words = (count: number) => Array.from({ length: count }, () => 'woord').join(' ')
-const entry = { factsHash: 'a'.repeat(64), text: words(50) }
+const entry = { factsHash: 'a'.repeat(64), round: 7, text: words(50) }
 
 describe('player-introductions.json', () => {
   it('holds only whole introductions', () => {
@@ -19,6 +19,8 @@ describe('player-introductions.json', () => {
   it.each([
     ['an unknown field', { ...entry, approved: true }],
     ['a missing field', { factsHash: entry.factsHash }],
+    ['a text without a round', { factsHash: entry.factsHash, text: entry.text }],
+    ['a round that is no number of an issue', { ...entry, round: 0 }],
     ['the sentence of before', { ...entry, summary: 'Een zin over sc Heerenveen.' }],
     ['a line break in the text', { ...entry, text: `${words(20)}\n${words(20)}` }],
     ['34 words', { ...entry, text: words(34) }],

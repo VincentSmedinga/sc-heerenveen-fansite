@@ -23,6 +23,8 @@ const oneLine = z
 const introductionSchema = z.strictObject({
   /** The hash of the fact sheet the text was written from (`factsHashOf`). */
   factsHash: z.string().regex(/^[0-9a-f]{64}$/u, 'is no SHA-256 in hexadecimals'),
+  /** The number of the issue of the round in which the text was last written (#2502). */
+  round: z.int().positive(),
   /** The text on his page: one paragraph. */
   text: oneLine.refine((value) => {
     const count = wordsOf(value).length

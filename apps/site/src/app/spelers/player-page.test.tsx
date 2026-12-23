@@ -298,6 +298,7 @@ describe('the page of a player', () => {
 
   const introduction = {
     factsHash: 'a'.repeat(64),
+    round: 1,
     text: 'Jan de Vries won op 11 oktober 2003 met 1–0 van Testclub.',
   }
 
