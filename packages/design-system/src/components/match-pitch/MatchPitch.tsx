@@ -240,9 +240,11 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
  * under it the explanation of the marks.
  *
  * Every player on the pitch has the name under the disc, whole, at every width. A long name
- * runs over more lines, and the pitch is then higher where it needs to be. On an upright pitch
- * in a wide window, where a page has two columns, the discs and the shirt numbers are larger.
- * With five in a row or five rows only the discs are, and with six or more in a row neither is.
+ * runs over more lines, and the pitch is then higher where it needs to be. An upright pitch
+ * wider than a phone has larger discs, numbers and names, which grow with the pitch, and in a
+ * wide window, where a page has two columns, the discs and the shirt numbers are at their
+ * largest. With five in a row or five rows the discs grow less, and with six or more in a row
+ * not at all.
  *
  * Where the upright pitch is too narrow for the formations, as with large text on a phone,
  * each row of three or more breaks into lines of two, so no player covers another, and a short
@@ -260,7 +262,8 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
  *
  * For a screen reader the pitch is a list for each team, "Opstelling <team>, <formation>", with
  * one sentence for each player in the order of the formation; everything drawn is hidden from
- * it. The pitch has no controls of its own. A team that was given but is not on the pitch has
+ * it. A player whose `name` has an `href` is a link, named by that sentence; the pitch has no
+ * other controls. A team that was given but is not on the pitch has
  * a block under it: one sentence (the formation is not known, it does not fit the number of
  * players, or the places of the players are not known),
  * a heading and the list of its players, with a link for a player who has a page.

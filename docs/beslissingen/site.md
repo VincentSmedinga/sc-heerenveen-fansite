@@ -4781,6 +4781,7 @@
   Een basisspeler die alleen daar een link had, heeft die op de wedstrijdpagina niet meer.
 - **Later:** zie _Op de wedstrijdpagina linkt elke tegenstander met een spelerspagina naar die pagina_ (23 december 2026, #2472): op de wedstrijdpagina is een tegenstander met een spelerspagina wel een link.
   De lijsten met doelpuntenmakers op andere pagina's linken nog alleen onze spelers.
+- **Later:** sinds #2480 (23 december 2026) zijn de spelers op het veld ook links; zie _De spelers op het veld zijn links, met een streep onder de naam die er altijd is_ in `designsysteem.md`.
 
 ## De pagina van een speler begint met een link terug naar Spelers en met zijn kerngetallen
 
@@ -13661,6 +13662,8 @@
 - **Waarom:** wie die speler wil opzoeken, kan dat meteen, en de pagina is er al.
   De link betekent dat we een pagina hebben, niet dat de speler voor ons speelde.
 - **Alternatieven:** alleen wie echt voor ons gespeeld heeft (dan krijgt een speler met een pagina toch geen link); geen links voor tegenstanders, zoals tot nu toe.
+- **Later:** sinds #2480 (23 december 2026) is een speler op het veld met een pagina een link, ook van de tegenstander (`designsysteem.md`).
+  In het voorbeeld in het beheer verandert niets.
 
 ## De kaart heet Wedstrijd voor wedstrijd, staat laatst in de hoofdkolom en heeft geen tabel meer
 
@@ -13695,6 +13698,17 @@
   Alleen klare verslagen gebruiken zou het debuut bij veel minder spelers zeker maken, terwijl de regel zegt dat opstellingen ontbreken.
   Een kaart met alleen de zin "dit weten we niet" helpt niemand, en een wedstrijd twee keer lezen ook niet.
 - **Alternatieven:** de eerste keren in "Meer cijfers" houden; alleen klare verslagen, zoals Loopbaan; de kaart met alleen de regel tonen; de herhaling in Loopbaan laten staan.
+
+## In de kaart Tegen ons staat het balletje bij elk doelpunt
+
+- **Datum:** 23 december 2026
+- **Besluit:** in "Tegen ons" staat het balletje van de site (`MatchIcon` met de naam `goal`) voor de minuut of de stand van elk doelpunt, en één keer voor "2 doelpunten" (#2490).
+  Een schermlezer hoort "Doelpunt" voor elk doelpunt, en het teken niet.
+  Staat er al "2 doelpunten", dan komt dat woord niet nog eens.
+  De lijsten onder Doelpuntenmakers en Matchwinnaars houden hun vorm.
+- **Waarom:** de regel heeft ook de dag en de speeltijd, dus zonder teken is niet te zien wat het doelpunt is.
+  De andere lijsten hebben alleen doelpunten.
+- **Alternatieven:** het woord "doelpunt" schrijven; het balletje in alle lijsten; het balletje in `ShortGoal` zelf zetten (dan verandert elke lijst, of komt er een keuze in het designsysteem die één kaart gebruikt).
 
 ## De as van de leeftijd begint vlak onder het laagste gemiddelde
 

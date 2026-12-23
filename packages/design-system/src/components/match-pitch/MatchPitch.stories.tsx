@@ -51,6 +51,8 @@ const meta = preview.meta({
           'Het veld is zo groot als er teams op staan: beide teams, de helft van één team, of geen veld als er van geen van beide een bruikbare formatie is.',
           'Zet `placesUnknown` als de volgorde van de spelers niet zegt waar ze stonden: het team krijgt dan een lijst in plaats van een plaats op het veld.',
           'In een `Card` loopt een liggend veld tot de randen van de kaart, en een half veld staat links met wat onder het veld hoort ernaast. Geef de kop van de kaart mee als `heading`, dan staat hij op de regel van de clubs.',
+          'Een speler met een pagina (een `href` bij zijn naam) is één link: de schijf en de naam samen, met alleen de naam onderstreept, in de kleur van de tekst.',
+          'Een rechtop veld dat breder is dan een telefoon heeft grotere schijven en namen.',
           'Onder elke speler staat zijn hele naam. Een lange naam loopt door op een volgende regel, en dan wordt het veld hoger waar dat nodig is.',
           'Een schermlezer hoort per team op het veld een lijst met één zin per speler. Alleen een team dat niet op het veld staat, heeft eronder een zin, een kop en zijn spelers als lijst, met boven elke naam een dunne lijn.',
           'Achter een naam in die lijst staan zijn doelpunten en kaarten, zoals bij de wissels; een benutte strafschop heeft "str.".',
@@ -428,6 +430,95 @@ const allWithGoals = (own: boolean): PitchPlayerData[] =>
     ...one,
     goals: [12, 18, 29, 34].map((minute, goal) => ({ minute, ownGoal: own && goal > 1 })),
   }))
+
+// Every player with a page, ours and the opponent's: the disc and the name are one link.
+const linked = (players: PitchPlayerData[]): PitchPlayerData[] =>
+  players.map((one) => ({ ...one, name: { ...one.name, href: `/spelers/${one.name.surname.toLowerCase()}` } }))
+
+/** The width of the first disc and of the first mark on the pitch in the box, in pixels. */
+const sizesIn = (box: Element) => ({
+  disc: box.querySelector('.hf-match-pitch-field .hf-pitch-player-disc')!.getBoundingClientRect().width,
+  mark: box.querySelector('.hf-match-pitch-field .hf-pitch-player-mark')!.getBoundingClientRect().height,
+})
+
+/** Checks that every link to a player is at least 24 by 24 pixels and lies over no other. */
+const expectLinksApart = async (box: Element) => {
+  const links = [...box.querySelectorAll('.hf-match-pitch-field a')].map((link) => link.getBoundingClientRect())
+  const small = links.filter(({ height, width }) => width < 24 || height < 24)
+  const over = links.filter((link, index) =>
+    links
+      .slice(index + 1)
+      .some(
+        (other) =>
+          Math.min(link.right, other.right) - Math.max(link.left, other.left) > 0.5 &&
+          Math.min(link.bottom, other.bottom) - Math.max(link.top, other.top) > 0.5,
+      ),
+  )
+
+  await expect({ over: over.length, small: small.length }).toEqual({ over: 0, small: 0 })
+}
+
+export const PlayersWithPages = meta.story({
+  args: {
+    headingLevel: 3,
+    opponent: opponent('4-4-2', linked(theirPlayers())),
+    ours: ours('5-3-2', linked(ourPlayers())),
+  },
+  decorators: [phone],
+  name: 'Spelers met een pagina',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Een speler met een pagina is één link: de schijf en de naam samen. Alleen de naam is onderstreept, altijd, in de kleur van de tekst. Een speler zonder pagina blijft gewoon.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+    await expect(canvasElement.querySelectorAll('.hf-match-pitch-field a')).toHaveLength(22)
+    await expectLinksApart(canvasElement)
+  },
+})
+
+// An upright pitch in a wide card, as on a small laptop or a tablet: larger discs and names.
+export const MediumWidth = meta.story({
+  args: {
+    headingLevel: 3,
+    opponent: opponent('4-4-2', linked(theirPlayers())),
+    ours: ours('4-2-3-1', linked(ourPlayers())),
+  },
+  // A window narrower than the two columns of a page, where only the pitch decides the sizes.
+  globals: { viewport: { value: 'mobile2' } },
+  name: 'Een middelbreed veld: grotere schijven',
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+    const [phoneWide, medium] = [...canvasElement.querySelectorAll('[data-width]')]
+
+    await expect(sizesIn(phoneWide!).disc).toBeCloseTo(36, 0)
+    await expect(sizesIn(medium!).disc).toBeCloseTo(48, 0)
+    // The marks are 1.15 rem at every width.
+    await expect(sizesIn(phoneWide!).mark).toBeCloseTo(18.4, 0)
+    await expect(sizesIn(medium!).mark).toBeCloseTo(18.4, 0)
+    await expectPlayersApart(canvasElement)
+    await expectLinksApart(canvasElement)
+  },
+  render: (args) => (
+    <div className="hf-flow">
+      <div data-width="phone" style={{ inlineSize: '20.25rem' }}>
+        <MatchPitch {...args} />
+      </div>
+      <div data-width="medium" style={{ inlineSize: '36rem' }}>
+        <MatchPitch {...args} />
+      </div>
+      {/* As wide as the pitch on a screen of 320 pixels, with five and six in a row. */}
+      <div style={{ inlineSize: '15.875rem' }}>
+        <MatchPitch {...args} ours={ours('5-3-2', linked(ourPlayers()))} />
+        <MatchPitch {...args} ours={ours('6-3-1', linked(ourPlayers()))} />
+      </div>
+    </div>
+  ),
+})
 
 export const PhoneAllMarks = meta.story({
   args: { headingLevel: 3, opponent: opponent('4-3-3', allWithGoals(true)), ours: ours('5-3-2', allWithGoals(true)) },
