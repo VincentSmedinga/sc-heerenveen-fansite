@@ -499,6 +499,9 @@ Historie, Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijden
 Tot 4 december 2026 waren Beker en Europa één pagina, op `/wedstrijden/beker-en-europa`.
 Dat adres is nu "niet gevonden", zonder omleiding (#1938).
 
+- **De balk "Op deze pagina:":** een themapagina met vijf kaarten of meer heeft hem, ook die van Spelers (#2489).
+  De pagina maakt één lijst van haar kaarten (`pageCards` in `src/page-cards.tsx`), en het slot `app/@shortcuts` maakt de balk uit dezelfde lijst.
+  Een nieuwe kaart komt in die lijst, met een anker op haar kop en een korte naam.
 - **De opbouw** staat in `ThemePage` (`src/ThemePage.tsx`), en elke themapagina gebruikt haar: het thema als enige kop van niveau 1, de keuzes ernaast, de kerngetallen met desgewenst een regel eronder (`line`), desgewenst een kaart over de hele breedte (`full`), twee kolommen en de bronvermelding.
   `columns="side"` geeft een brede en een smalle kolom, `columns="equal"` twee even brede.
   Elke kolom is een sectie met een naam, en elke kaart een kop van niveau 2.

@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import Shortcuts from '#src/app/@shortcuts/wedstrijden/resultaten/[seizoen]/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import { getSearchWorld } from '#src/match-search-data'
 import { getAllMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import { matchData } from '#src/test-matches'
@@ -82,7 +84,7 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
       '2 per-dag-en-tijd',
       '2 thuis-en-uit',
       '2 records',
-      '2 opponents-link-heading',
+      '2 tegen-wie',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Resultaten</h1>')
     expect(html).not.toContain('hf-card-group')
@@ -308,5 +310,22 @@ describe('the title, description and canonical address of Resultaten of a season
     vi.mocked(getMatchSeasons).mockRejectedValue(new Error('down'))
 
     expect(await metadataOf('2025-26')).toEqual({ robots: { index: false }, title: 'Er ging iets mis' })
+  })
+})
+
+describe('the bar "Op deze pagina:" of another season', () => {
+  it('follows the cards of the season', async () => {
+    const bar = await Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }), searchParams: Promise.resolve({}) })
+
+    expect(expectShortcuts(bar, await render())).toBe(5)
+  })
+
+  it('counts the cards of the chosen competition', async () => {
+    const bar = await Shortcuts({
+      params: Promise.resolve({ seizoen: '2025-26' }),
+      searchParams: Promise.resolve({ competitie: 'beker' }),
+    })
+
+    expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(5)
   })
 })

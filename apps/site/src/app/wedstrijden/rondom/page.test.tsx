@@ -3,6 +3,8 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import Shortcuts from '#src/app/@shortcuts/wedstrijden/rondom/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import { getAllMatches, getMatchData, getMatchSeasons, getSeasonFormations } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
@@ -102,5 +104,11 @@ describe('the page /wedstrijden/rondom', () => {
 
     expect(html).toContain('Er ging iets mis')
     expect(html).toContain('href="/wedstrijden/rondom"')
+  })
+})
+
+describe('the bar "Op deze pagina:"', () => {
+  it('is not there with one card', async () => {
+    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(1)
   })
 })

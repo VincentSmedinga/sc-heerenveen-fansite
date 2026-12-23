@@ -92,8 +92,8 @@ export function MoreOfSeasonCard({ matches, now, season }: { matches: PublicMatc
   const facts = seasonFactsOf(matches, season, season === seasonOf(now))
 
   return facts.length === 0 ? null : (
-    <Card aria-labelledby="more-of-season-heading" surface="soft">
-      <Heading id="more-of-season-heading" level={2}>
+    <Card aria-labelledby="meer-van-het-seizoen" surface="soft">
+      <Heading id="meer-van-het-seizoen" level={2}>
         {`Meer van ${season}`}
       </Heading>
       <DescriptionList stacked>
@@ -121,7 +121,7 @@ export function OpponentsLinkCard({ competition }: { competition: CompetitionCho
     <LinkCard
       heading="Tegen wie?"
       href={`${opponentsPath}${competitionQuery(competition)}`}
-      id="opponents-link-heading"
+      id="tegen-wie"
       link="Naar Tegenstanders"
     >
       Het makkelijkst, het moeilijkst en elke club apart.
@@ -138,7 +138,7 @@ export function RecordsLinkCard({ competition }: { competition: CompetitionChoic
     <LinkCard
       heading="Records"
       href={`${allSeasonsAddress(resultsPath)}${competitionQuery(competition)}#records`}
-      id="records-link-heading"
+      id="records"
       link="Naar de records van alle seizoenen"
       surface="default"
     >
@@ -176,7 +176,7 @@ export function ScorersLinkCard({
     <LinkCard
       heading="Wie scoorden?"
       href={`${address}${competitionQuery(competition)}`}
-      id="scorers-link-heading"
+      id="wie-scoorden"
       link="Naar de doelpuntenmakers"
     >
       {season === undefined

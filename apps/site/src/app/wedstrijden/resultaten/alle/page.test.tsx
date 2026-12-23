@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AllMatch } from '#src/matches'
 
+import Shortcuts from '#src/app/@shortcuts/wedstrijden/resultaten/alle/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import { getSearchWorld } from '#src/match-search-data'
 import { getAllMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
@@ -79,7 +81,7 @@ describe('the page /wedstrijden/resultaten/alle', () => {
       '2 per-dag-en-tijd',
       '2 thuis-en-uit',
       '2 records',
-      '2 opponents-link-heading',
+      '2 tegen-wie',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Resultaten</h1>')
     expect(html).toMatch(/<option value="alle" selected="">Alle seizoenen<\/option>/)
@@ -195,5 +197,11 @@ describe('the page /wedstrijden/resultaten/alle', () => {
     expect(metadata.title).toBe('Resultaten sinds 1990/91')
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/resultaten/alle')
     expect(metadata.description).toContain('sinds 1990/91')
+  })
+})
+
+describe('the bar "Op deze pagina:"', () => {
+  it('has a link to each card of the page, in its order', async () => {
+    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(5)
   })
 })

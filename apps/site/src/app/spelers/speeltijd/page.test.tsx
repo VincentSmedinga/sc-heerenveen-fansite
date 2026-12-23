@@ -3,6 +3,8 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import Shortcuts from '#src/app/@shortcuts/spelers/speeltijd/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import { ratingFigures, type RatingFigures } from '#src/fans/season-ratings'
 import { getMatchData, getMatchSeasons, getReportSeasons } from '#src/matches'
 import { getReportAddresses } from '#src/report-data'
@@ -442,5 +444,13 @@ describe('the page /spelers/speeltijd', () => {
 
     expect(html).toContain('Er ging iets mis')
     expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the match reports'))
+  })
+})
+
+describe('the bar "Op deze pagina:"', () => {
+  it('has a link to each card of the page, in its order', async () => {
+    expect(
+      expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render()),
+    ).toBeGreaterThanOrEqual(5)
   })
 })

@@ -7,7 +7,7 @@ export const scoreCountsCard = { id: 'uitslagen-geteld', name: 'Uitslagen geteld
  * The links in the bar under the header of /wedstrijden: each goes to the heading of a card, in
  * the order the cards have on a narrow screen. The ids are those of the headings in
  * app/wedstrijden/matches-page.tsx (a test checks it). The cards with figures are on the theme
- * pages, which have no such bar.
+ * pages, which make their bar from their own cards (page-cards.tsx).
  */
 export const matchShortcuts = [
   { href: '#programma', label: 'Programma' },

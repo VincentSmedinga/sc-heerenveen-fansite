@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
 import { Link, Text } from '@fansite/design-system'
-import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
 import { playerRecordsOf } from '#src/all-time-players'
 import { PlayerRecordsCard } from '#src/AllTimePlayersCards'
-import { competitionQuery, parseCompetition } from '#src/competition'
+import { type CompetitionChoice, competitionParam, competitionQuery, parseCompetition } from '#src/competition'
 import { reasonOf } from '#src/errors'
 import { goalsByLineOf, type PersonTraits } from '#src/goal-groups'
 import { GoalsPerLineCard } from '#src/GoalGroupsCards'
@@ -15,9 +15,18 @@ import { matchWinnersOf } from '#src/match-winners'
 import { choiceFor, getPersonTraits, homeAwayOf, specialGoalsOf } from '#src/matches'
 import { SourceCredit, TopScorersCard } from '#src/MatchViews'
 import { MatchWinnersCard } from '#src/MatchWinnersCard'
+import {
+  cardNodes,
+  contentPage,
+  contentShortcuts,
+  pageCard,
+  pageCards,
+  type PageContent,
+  withoutCards,
+} from '#src/page-cards'
 import { keyedBySeason, readBirthDates, readSeasonReportHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
-import { SeasonHattricksAndPenaltiesCard } from '#src/PlayerGoalsCards'
+import { hattricksAndPenaltiesCard, SeasonHattricksAndPenaltiesCard } from '#src/PlayerGoalsCards'
 import { reportsCoverSeason } from '#src/report-figures'
 import { loadReportFigures, loadReportSeasons, seasonHasGoalInvolvement } from '#src/report-page-data'
 import { RankingCard } from '#src/ReportFiguresCards'
@@ -74,184 +83,207 @@ export async function PlayerGoalsPage({
   searchParams: Promise<SearchParams>
   season: string
 }) {
-  const { competitie } = await searchParams
-  const chosen = parseCompetition(competitie)
-  const loaded = await loadSeasonPage(season, playerGoalsPath)
+  return contentPage(await readPlayerGoalsPage(season, parseCompetition((await searchParams)[competitionParam])))
+}
 
-  if (chosen === undefined || loaded.kind === 'unknown') {
-    notFound()
-  }
+/** The bar of Doelpunten of the players of a season (see `cardShortcuts`). */
+export const playerGoalsShortcuts = (season: string, searchParams: Promise<SearchParams>) =>
+  contentShortcuts(async () => readPlayerGoalsPage(season, parseCompetition((await searchParams)[competitionParam])))
 
-  if (loaded.kind === 'error') {
-    return <ServerError retryHref={seasonAddress(playerGoalsPath, season, seasonOf(new Date()))} />
-  }
+/** The cards and the page of `PlayerGoalsPage`, read once per request. */
+const readPlayerGoalsPage = cache(
+  async (season: string, chosen: CompetitionChoice | undefined): Promise<PageContent> => {
+    const loaded = await loadSeasonPage(season, playerGoalsPath)
 
-  const { data, seasons } = loaded
+    if (chosen === undefined || loaded.kind === 'unknown') {
+      return undefined
+    }
 
-  if (homeAwayOf(data.matches, 'all').total.played === 0) {
-    return (
+    if (loaded.kind === 'error') {
+      return withoutCards(<ServerError retryHref={seasonAddress(playerGoalsPath, season, seasonOf(new Date()))} />)
+    }
+
+    const { data, seasons } = loaded
+
+    if (homeAwayOf(data.matches, 'all').total.played === 0) {
+      return withoutCards(
+        <ThemePage
+          choices={
+            <ThemeChoices
+              competition={chosen}
+              matches={data.matches}
+              path={playerGoalsPath}
+              season={season}
+              seasons={seasons}
+            />
+          }
+          notice={
+            <NoMatchesYet
+              competition={chosen}
+              path={playerGoalsPath}
+              season={season}
+              seasons={seasons}
+              theme="Doelpunten"
+            />
+          }
+          theme="Doelpunten"
+        />,
+      )
+    }
+
+    const competition = choiceFor(data.matches, chosen)
+    const competitions = data.matches.map((match) => match.competition)
+    const goals = playerGoalsOf(data.matches, competition)
+    const basedOn = basedOnSentence(goals)
+    // The cards of a season that is over say which one on their image.
+    const imageSeason = season === seasonOf(new Date()) ? undefined : season
+    const [traits, birthDates, matchHrefs] = await Promise.all([
+      loadTraits(),
+      readBirthDates(playerGoalsPath),
+      readSeasonReportHrefs(playerGoalsPath, data.season),
+    ])
+    // The cards with the assists and the substitutes come from the match reports (#2311). They
+    // are an extra: when the reports can't be read, the page has the cards it had without them.
+    const figures = await loadReportFigures(playerGoalsPath, season, competition)
+    const withReports = figures !== undefined && figures.seasonHasReports
+    const involvement = withReports && (await seasonHasGoalInvolvement(playerGoalsPath, season, competition, figures))
+    const reportSeasons =
+      figures !== undefined && !figures.seasonHasReports ? await loadReportSeasons(playerGoalsPath) : undefined
+    const { doubles, hattricks } = specialGoalsOf(data.matches, competition)
+    // The most goals in a season is the first place of Doelpuntenmakers: not a record here.
+    const seasonMatches = data.matches.map((match) => ({ ...match, season: data.season }))
+    const records = playerRecordsOf(seasonMatches, competition, birthDates, 'season')
+    const winners = matchWinnersOf(seasonMatches, competition)
+    const reportHrefs = keyedBySeason(data.season, matchHrefs)
+    const coverage = { known: goals.known, played: goals.played }
+    const ranking = (figure: Parameters<typeof RankingCard>[0]['figure'], surface: 'default' | 'soft') =>
+      figures === undefined
+        ? null
+        : RankingCard({
+            competition,
+            competitions,
+            figure,
+            figures,
+            season,
+            seasonOnImage: imageSeason,
+            substituteMatches: { matches: data.matches, reportHrefs: matchHrefs },
+            surface,
+          })
+    const hasRecords = Object.keys(records).length > 0
+    const withMinutes = withReports && reportsCoverSeason(figures)
+    const left = [
+      'de doelpuntenmakers',
+      ...(withReports ? ['de assists'] : []),
+      ...(involvement ? ['wie bij doelpunten betrokken was'] : []),
+    ]
+    const right = [
+      'de matchwinnaars',
+      ...(hasRecords ? ['de records'] : []),
+      ...(goals.goals > 0 ? ['de hattricks en strafschoppen'] : []),
+      ...(withReports ? ['de invallers die scoorden'] : []),
+      'de doelpunten per linie',
+    ]
+
+    const main = pageCards(
+      pageCard(
+        'doelpuntenmakers',
+        'Doelpuntenmakers',
+        TopScorersCard({
+          competition,
+          figures: withMinutes ? figures : undefined,
+          matches: data.matches,
+          scorerMatches: scorerMatchesOf(data.matches, competition, matchHrefs),
+          season: data.season,
+          seasonOnImage: imageSeason,
+          surface: 'default',
+        }),
+      ),
+      pageCard('assists', 'Assists', withReports ? ranking('assists', 'default') : null),
+      pageCard('betrokken', 'Betrokken', involvement ? ranking('goalInvolvement', 'default') : null),
+    )
+    const side = pageCards(
+      pageCard(
+        'matchwinnaars',
+        'Matchwinnaars',
+        MatchWinnersCard({
+          competition,
+          matches: data.matches,
+          reportHrefs,
+          seasonOnImage: imageSeason,
+          surface: 'soft',
+          winners,
+        }),
+      ),
+      pageCard(
+        'records',
+        'Records',
+        hasRecords
+          ? PlayerRecordsCard({
+              coverage,
+              matches: seasonMatches,
+              records,
+              reportHrefs,
+              seasonOnImage: imageSeason,
+              surface: 'soft',
+            })
+          : null,
+      ),
+      pageCard(
+        hattricksAndPenaltiesCard.id,
+        'Hattricks',
+        SeasonHattricksAndPenaltiesCard({
+          doubles,
+          goals,
+          hattricks,
+          matches: data.matches,
+          seasonOnImage: imageSeason,
+        }),
+      ),
+      pageCard('invallers-die-scoorden', 'Invallers', withReports ? ranking('substituteGoals', 'soft') : null),
+      pageCard(
+        'doelpunten-per-linie',
+        'Per linie',
+        GoalsPerLineCard({
+          competition,
+          competitions,
+          groups: goalsByLineOf(data.matches, competition, traits),
+          over: imageSeason,
+        }),
+      ),
+    )
+    const page = (
       <ThemePage
         choices={
           <ThemeChoices
-            competition={chosen}
+            competition={competition}
             matches={data.matches}
             path={playerGoalsPath}
             season={season}
             seasons={seasons}
           />
         }
-        notice={
-          <NoMatchesYet
-            competition={chosen}
-            path={playerGoalsPath}
-            season={season}
-            seasons={seasons}
-            theme="Doelpunten"
-          />
+        columns="equal"
+        credit={
+          <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
         }
+        figures={playerGoalsKeyFigures(goals, competition, competitions, undefined, figures)}
+        line={
+          <>
+            {basedOn === undefined ? null : <Text appearance="meta">{basedOn}</Text>}
+            {figures === undefined || figures.seasonHasReports ? null : (
+              <NoReportsLine competition={competition} latest={reportSeasons?.at(-1)} season={season} />
+            )}
+          </>
+        }
+        main={{ cards: cardNodes(main), label: `${capitalised(listOf(left))} van het seizoen` }}
+        side={{ cards: cardNodes(side), label: capitalised(listOf(right)) }}
         theme="Doelpunten"
       />
     )
-  }
 
-  const competition = choiceFor(data.matches, chosen)
-  const competitions = data.matches.map((match) => match.competition)
-  const goals = playerGoalsOf(data.matches, competition)
-  const basedOn = basedOnSentence(goals)
-  // The cards of a season that is over say which one on their image.
-  const imageSeason = season === seasonOf(new Date()) ? undefined : season
-  const [traits, birthDates, matchHrefs] = await Promise.all([
-    loadTraits(),
-    readBirthDates(playerGoalsPath),
-    readSeasonReportHrefs(playerGoalsPath, data.season),
-  ])
-  // The cards with the assists and the substitutes come from the match reports (#2311). They
-  // are an extra: when the reports can't be read, the page has the cards it had without them.
-  const figures = await loadReportFigures(playerGoalsPath, season, competition)
-  const withReports = figures !== undefined && figures.seasonHasReports
-  const involvement = withReports && (await seasonHasGoalInvolvement(playerGoalsPath, season, competition, figures))
-  const reportSeasons =
-    figures !== undefined && !figures.seasonHasReports ? await loadReportSeasons(playerGoalsPath) : undefined
-  const { doubles, hattricks } = specialGoalsOf(data.matches, competition)
-  // The most goals in a season is the first place of Doelpuntenmakers: not a record here.
-  const seasonMatches = data.matches.map((match) => ({ ...match, season: data.season }))
-  const records = playerRecordsOf(seasonMatches, competition, birthDates, 'season')
-  const winners = matchWinnersOf(seasonMatches, competition)
-  const reportHrefs = keyedBySeason(data.season, matchHrefs)
-  const coverage = { known: goals.known, played: goals.played }
-  const ranking = (figure: Parameters<typeof RankingCard>[0]['figure'], surface: 'default' | 'soft') =>
-    figures === undefined ? null : (
-      <RankingCard
-        competition={competition}
-        competitions={competitions}
-        figure={figure}
-        figures={figures}
-        season={season}
-        seasonOnImage={imageSeason}
-        substituteMatches={{ matches: data.matches, reportHrefs: matchHrefs }}
-        surface={surface}
-      />
-    )
-  const hasRecords = Object.keys(records).length > 0
-  const withMinutes = withReports && reportsCoverSeason(figures)
-  const left = [
-    'de doelpuntenmakers',
-    ...(withReports ? ['de assists'] : []),
-    ...(involvement ? ['wie bij doelpunten betrokken was'] : []),
-  ]
-  const right = [
-    'de matchwinnaars',
-    ...(hasRecords ? ['de records'] : []),
-    ...(goals.goals > 0 ? ['de hattricks en strafschoppen'] : []),
-    ...(withReports ? ['de invallers die scoorden'] : []),
-    'de doelpunten per linie',
-  ]
-
-  return (
-    <ThemePage
-      choices={
-        <ThemeChoices
-          competition={competition}
-          matches={data.matches}
-          path={playerGoalsPath}
-          season={season}
-          seasons={seasons}
-        />
-      }
-      columns="equal"
-      credit={
-        <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
-      }
-      figures={playerGoalsKeyFigures(goals, competition, competitions, undefined, figures)}
-      line={
-        <>
-          {basedOn === undefined ? null : <Text appearance="meta">{basedOn}</Text>}
-          {figures === undefined || figures.seasonHasReports ? null : (
-            <NoReportsLine competition={competition} latest={reportSeasons?.at(-1)} season={season} />
-          )}
-        </>
-      }
-      main={{
-        cards: (
-          <>
-            <TopScorersCard
-              competition={competition}
-              figures={withMinutes ? figures : undefined}
-              matches={data.matches}
-              scorerMatches={scorerMatchesOf(data.matches, competition, matchHrefs)}
-              season={data.season}
-              seasonOnImage={imageSeason}
-              surface="default"
-            />
-            {withReports ? ranking('assists', 'default') : null}
-            {involvement ? ranking('goalInvolvement', 'default') : null}
-          </>
-        ),
-        label: `${capitalised(listOf(left))} van het seizoen`,
-      }}
-      side={{
-        cards: (
-          <>
-            <MatchWinnersCard
-              competition={competition}
-              matches={data.matches}
-              reportHrefs={reportHrefs}
-              seasonOnImage={imageSeason}
-              surface="soft"
-              winners={winners}
-            />
-            {hasRecords && (
-              <PlayerRecordsCard
-                coverage={coverage}
-                matches={seasonMatches}
-                records={records}
-                reportHrefs={reportHrefs}
-                seasonOnImage={imageSeason}
-                surface="soft"
-              />
-            )}
-            <SeasonHattricksAndPenaltiesCard
-              doubles={doubles}
-              goals={goals}
-              hattricks={hattricks}
-              matches={data.matches}
-              seasonOnImage={imageSeason}
-            />
-            {withReports ? ranking('substituteGoals', 'soft') : null}
-            <GoalsPerLineCard
-              competition={competition}
-              competitions={competitions}
-              groups={goalsByLineOf(data.matches, competition, traits)}
-              over={imageSeason}
-            />
-          </>
-        ),
-        label: capitalised(listOf(right)),
-      }}
-      theme="Doelpunten"
-    />
-  )
-}
+    return { cards: [...main, ...side], page }
+  },
+)
 
 /** "a, b en c": the words of a label, as a sentence has them. */
 const listOf = (words: readonly string[]) =>

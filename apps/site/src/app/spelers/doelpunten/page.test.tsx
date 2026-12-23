@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ReportFigures } from '#src/report-figures'
 
+import Shortcuts from '#src/app/@shortcuts/spelers/doelpunten/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import {
   getAllTimeMatches,
   getMatchData,
@@ -962,5 +964,13 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
         expect.stringContaining('Could not read the match reports for /spelers/doelpunten'),
       )
     })
+  })
+})
+
+describe('the bar "Op deze pagina:"', () => {
+  it('has a link to each card of the page, in its order', async () => {
+    expect(
+      expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render()),
+    ).toBeGreaterThanOrEqual(5)
   })
 })

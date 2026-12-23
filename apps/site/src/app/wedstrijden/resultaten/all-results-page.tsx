@@ -1,14 +1,24 @@
 import type { Metadata } from 'next'
 
-import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
 import { RecordsCard } from '#src/AllSeasonsCards'
-import { parseCompetition } from '#src/competition'
+import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, homeAwayOf, playedMatchesOf } from '#src/matches'
+import { scoreCountsCard } from '#src/matchShortcuts'
 import { HomeAwayCard, ScoreCountsCard } from '#src/MatchViews'
 import { OpponentsCredit } from '#src/OpponentViews'
+import {
+  cardNodes,
+  contentPage,
+  contentShortcuts,
+  pageCard,
+  pageCards,
+  type PageContent,
+  withoutCards,
+} from '#src/page-cards'
 import { pointsOverSeasons } from '#src/points'
 import { resultsPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
@@ -33,17 +43,23 @@ export const allResultsMetadata = (): Promise<Metadata> =>
  * gevonden".
  */
 export async function AllResultsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const { competitie } = await searchParams
-  const chosen = parseCompetition(competitie)
+  return contentPage(await readAllResultsPage(parseCompetition((await searchParams)[competitionParam])))
+}
 
+/** The bar of Resultaten of all seasons (see `cardShortcuts`). */
+export const allResultsShortcuts = (searchParams: Promise<SearchParams>) =>
+  contentShortcuts(async () => readAllResultsPage(parseCompetition((await searchParams)[competitionParam])))
+
+/** The cards and the page of `AllResultsPage`, read once per request. */
+const readAllResultsPage = cache(async (chosen: CompetitionChoice | undefined): Promise<PageContent> => {
   if (chosen === undefined) {
-    notFound()
+    return undefined
   }
 
   const loaded = await loadAllSeasons(allResultsPath)
 
   if (loaded.kind === 'error') {
-    return <ServerError retryHref={allSeasonsAddress(resultsPath)} />
+    return withoutCards(<ServerError retryHref={allSeasonsAddress(resultsPath)} />)
   }
 
   const { edited, matches, pages, seasons } = loaded
@@ -51,12 +67,12 @@ export async function AllResultsPage({ searchParams }: { searchParams: Promise<S
   const choices = <ThemeChoices competition={competition} matches={matches} path={resultsPath} seasons={seasons} />
 
   if (homeAwayOf(matches, 'all').total.played === 0) {
-    return (
+    return withoutCards(
       <ThemePage
         choices={choices}
         notice={<ThemeNotice>We hebben nog geen uitslagen.</ThemeNotice>}
         theme="Resultaten"
-      />
+      />,
     )
   }
 
@@ -64,8 +80,28 @@ export async function AllResultsPage({ searchParams }: { searchParams: Promise<S
   const search = matchLinksOf(await readSearchableMatches(allResultsPath), { competition })
   // Three points for a win in every season, and the cards say so when one gave two.
   const points = pointsOverSeasons(playedMatchesOf(matches, competition))
-
-  return (
+  const main = pageCards(
+    pageCard(
+      scoreCountsCard.id,
+      scoreCountsCard.name,
+      ScoreCountsCard({ beside: true, competition, matches, search, since, surface: 'default' }),
+    ),
+    pageCard(
+      'per-dag-en-tijd',
+      'Per dag en tijd',
+      WeekdaysCard({ competition, matches, points, since, surface: 'default' }),
+    ),
+  )
+  const side = pageCards(
+    pageCard(
+      'thuis-en-uit',
+      'Thuis en uit',
+      HomeAwayCard({ competition, matches, points, search, since, surface: 'soft' }),
+    ),
+    pageCard('records', 'Records', RecordsCard({ competition, matches, now: new Date(), since })),
+    pageCard('tegen-wie', 'Tegen wie?', OpponentsLinkCard({ competition })),
+  )
+  const page = (
     <ThemePage
       choices={choices}
       credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={sourceOf(matches)} />}
@@ -75,40 +111,11 @@ export async function AllResultsPage({ searchParams }: { searchParams: Promise<S
         matches.map((match) => match.competition),
         { points, since },
       )}
-      main={{
-        cards: (
-          <>
-            <ScoreCountsCard
-              beside
-              competition={competition}
-              matches={matches}
-              search={search}
-              since={since}
-              surface="default"
-            />
-            <WeekdaysCard competition={competition} matches={matches} points={points} since={since} surface="default" />
-          </>
-        ),
-        label: 'De uitslagen en de dagen en tijden',
-      }}
-      side={{
-        cards: (
-          <>
-            <HomeAwayCard
-              competition={competition}
-              matches={matches}
-              points={points}
-              search={search}
-              since={since}
-              surface="soft"
-            />
-            <RecordsCard competition={competition} matches={matches} now={new Date()} since={since} />
-            <OpponentsLinkCard competition={competition} />
-          </>
-        ),
-        label: 'Thuis en uit, de records en de tegenstanders',
-      }}
+      main={{ cards: cardNodes(main), label: 'De uitslagen en de dagen en tijden' }}
+      side={{ cards: cardNodes(side), label: 'Thuis en uit, de records en de tegenstanders' }}
       theme="Resultaten"
     />
   )
-}
+
+  return { cards: [...main, ...side], page }
+})

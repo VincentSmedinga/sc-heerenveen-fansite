@@ -2,12 +2,23 @@ import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
 import { SeasonPicker } from '@fansite/design-system'
-import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
 import { reasonOf } from '#src/errors'
 import { sourceOf } from '#src/match-sources'
 import { getMatchData, getPlacePerRound, homeAwayOf, leagueOf, type MatchData } from '#src/matches'
+import { placePerRoundCard } from '#src/matchShortcuts'
 import { MatchFlowCard, SeasonCard, SourceCredit, StreaksCard } from '#src/MatchViews'
+import {
+  cardNodes,
+  contentPage,
+  contentShortcuts,
+  pageCard,
+  pageCards,
+  type PageContent,
+  withoutCards,
+} from '#src/page-cards'
+import { placeLines } from '#src/placeHistory'
 import { PlacePerRoundCard } from '#src/PlacePerRoundCard'
 import { pointsOfSeason } from '#src/points'
 import { seasonBefore, seasonComparisonOf } from '#src/season-comparison'
@@ -48,17 +59,25 @@ export const seasonThemeMetadata = (season: string): Promise<Metadata> =>
  * cards. A season that we have no matches of is the page "niet gevonden".
  */
 export async function SeasonThemePage({ season }: { season: string }) {
+  return contentPage(await readSeasonThemePage(season))
+}
+
+/** The bar of Seizoen (see `cardShortcuts`). */
+export const seasonThemeShortcuts = (season: string) => contentShortcuts(() => readSeasonThemePage(season))
+
+/** The cards and the page of `SeasonThemePage`, read once per request. */
+const readSeasonThemePage = cache(async (season: string): Promise<PageContent> => {
   const loaded = await loadSeasonPage(season, seasonThemePath)
 
   if (loaded.kind === 'unknown') {
-    notFound()
+    return undefined
   }
 
   const now = new Date()
   const current = season === seasonOf(now)
 
   if (loaded.kind === 'error') {
-    return <ServerError retryHref={seasonAddress(seasonThemePath, season, seasonOf(now))} />
+    return withoutCards(<ServerError retryHref={seasonAddress(seasonThemePath, season, seasonOf(now))} />)
   }
 
   const { data, seasons } = loaded
@@ -72,7 +91,7 @@ export async function SeasonThemePage({ season }: { season: string }) {
   )
 
   if (homeAwayOf(data.matches, 'all').total.played === 0) {
-    return (
+    return withoutCards(
       <ThemePage
         choices={choices}
         notice={
@@ -86,7 +105,7 @@ export async function SeasonThemePage({ season }: { season: string }) {
           />
         }
         theme="Seizoen"
-      />
+      />,
     )
   }
 
@@ -95,8 +114,35 @@ export async function SeasonThemePage({ season }: { season: string }) {
   const placePerRound = await readPlacePerRound(season)
   const comparison = await readComparison({ current, data, season, seasons })
   const points = pointsOfSeason(season)
-
-  return (
+  const main = pageCards(
+    pageCard(
+      'verloop-van-het-seizoen',
+      'Verloop',
+      SeasonCard({ comparison, matches: data.matches, points, season: imageSeason, surface: 'default' }),
+    ),
+    // The card has a hook, so it is an element here: `placeLines` is its rule for being there.
+    placePerRound !== undefined && placeLines(placePerRound).length > 0
+      ? pageCard(
+          placePerRoundCard.id,
+          'Ranglijst',
+          <PlacePerRoundCard coaches={data.coaches} matches={data.matches} over={!current} places={placePerRound} />,
+        )
+      : undefined,
+    pageCard(
+      'hoe-de-wedstrijden-verlopen',
+      'Wedstrijdverloop',
+      MatchFlowCard({ matches: data.matches, points, season: imageSeason, surface: 'default' }),
+    ),
+  )
+  const side = pageCards(
+    pageCard(
+      'reeksen',
+      'Reeksen',
+      StreaksCard({ competition: 'all', matches: data.matches, now, saysEveryMatch: true, season: imageSeason }),
+    ),
+    pageCard('meer-van-het-seizoen', `Meer van ${season}`, MoreOfSeasonCard({ matches: data.matches, now, season })),
+  )
+  const page = (
     <ThemePage
       choices={choices}
       credit={
@@ -108,37 +154,14 @@ export async function SeasonThemePage({ season }: { season: string }) {
         leagueOf(data.matches),
         { current, season },
       )}
-      main={{
-        cards: (
-          <>
-            <SeasonCard
-              comparison={comparison}
-              matches={data.matches}
-              points={points}
-              season={imageSeason}
-              surface="default"
-            />
-            {placePerRound !== undefined && (
-              <PlacePerRoundCard coaches={data.coaches} matches={data.matches} over={!current} places={placePerRound} />
-            )}
-            <MatchFlowCard matches={data.matches} points={points} season={imageSeason} surface="default" />
-          </>
-        ),
-        label: 'Het seizoen in de competitie',
-      }}
-      side={{
-        cards: (
-          <>
-            <StreaksCard competition="all" matches={data.matches} now={now} saysEveryMatch season={imageSeason} />
-            <MoreOfSeasonCard matches={data.matches} now={now} season={season} />
-          </>
-        ),
-        label: 'De reeksen en meer van het seizoen',
-      }}
+      main={{ cards: cardNodes(main), label: 'Het seizoen in de competitie' }}
+      side={{ cards: cardNodes(side), label: 'De reeksen en meer van het seizoen' }}
       theme="Seizoen"
     />
   )
-}
+
+  return { cards: [...main, ...side], page }
+})
 
 /**
  * The season before, held against this one in the chart of Verloop van het seizoen. It is no

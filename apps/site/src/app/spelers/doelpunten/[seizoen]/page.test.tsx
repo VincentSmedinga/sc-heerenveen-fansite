@@ -3,6 +3,8 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import Shortcuts from '#src/app/@shortcuts/spelers/doelpunten/[seizoen]/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import {
   getAllTimeMatches,
   getMatchData,
@@ -231,5 +233,22 @@ describe('the page /spelers/doelpunten/2025-26', () => {
     expect(html).toContain('Er ging iets mis')
     expect(html).toContain('href="/spelers/doelpunten/2025-26"')
     expect(error).toHaveBeenCalledOnce()
+  })
+})
+
+describe('the bar "Op deze pagina:" of another season', () => {
+  it('follows the cards of the season', async () => {
+    const bar = await Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }), searchParams: Promise.resolve({}) })
+
+    expect(expectShortcuts(bar, await render())).toBe(5)
+  })
+
+  it('counts the cards of the chosen competition', async () => {
+    const bar = await Shortcuts({
+      params: Promise.resolve({ seizoen: '2025-26' }),
+      searchParams: Promise.resolve({ competitie: 'beker' }),
+    })
+
+    expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(5)
   })
 })
