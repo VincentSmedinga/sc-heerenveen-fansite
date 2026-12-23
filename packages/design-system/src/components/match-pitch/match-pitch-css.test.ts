@@ -93,6 +93,26 @@ describe('match-pitch.css', () => {
     )
   })
 
+  it('keeps the discs of a lying pitch at 40 pixels: the larger ones are for an upright pitch', () => {
+    expect(screen).toMatch(
+      /@container hf-match-pitch not \(max-width: 18rem\) \{\s*@container hf-match-pitch not \(min-width: 40rem\) \{\s*\.hf-match-pitch \.hf-match-pitch-field \{\s*--hf-pitch-dot: 3rem;/u,
+    )
+  })
+
+  it('gives a name on a lying pitch a box of at most 4.75 rem, with hardly any room beside it', () => {
+    expect(screen).toContain('--hf-pitch-name-box: min(4.75rem, var(--hf-pitch-landscape-share));')
+    expect(screen).toMatch(/\.hf-match-pitch-field \.hf-pitch-player-surname \{\s*padding-inline: 0;/u)
+  })
+
+  it('runs a lying pitch in a card to its edges, on the screen only', () => {
+    const bleed = screen.match(/@media screen \{[\s\S]*?\.hf-card \.hf-match-pitch \.hf-match-pitch-field \{[^}]*\}/u)
+
+    expect(bleed?.[0]).toMatch(/@container hf-match-pitch \(min-width: 40rem\)/u)
+    expect(bleed?.[0]).toMatch(
+      /border-inline-width: 0;\s*border-radius: 0;\s*margin-inline: calc\(-1 \* var\(--hf-card-padding-inline\)\);/u,
+    )
+  })
+
   it('has larger discs and numbers on a wide screen, decided by the window as the columns of a page', () => {
     const wide = screen.match(/@media \(width >= 52rem\) and \(height >= 32rem\) \{[\s\S]*/u)?.[0]
     const page = read('../page/page.css')
@@ -100,17 +120,17 @@ describe('match-pitch.css', () => {
     expect(page).toContain('@media (width >= 52rem) and (height >= 32rem)')
     // A very narrow pitch keeps its small disc, or the players would stick out of it.
     expect(wide).toMatch(/^[^{]*\{\s*@container hf-match-pitch not \(max-width: 18rem\) \{/u)
-    expect(wide).toMatch(/\.hf-match-pitch > \.hf-match-pitch-field \{\s*--hf-pitch-dot: 3rem;/u)
+    expect(wide).toMatch(/\.hf-match-pitch \.hf-match-pitch-field \{\s*--hf-pitch-dot: 3rem;/u)
     expect(wide).toMatch(
-      /\.hf-match-pitch > \.hf-match-pitch-field:not\(\.hf-match-pitch-crowded\) \.hf-pitch-player-number \{\s*font-size: var\(--hf-body-font-size\);/u,
+      /\.hf-match-pitch \.hf-match-pitch-field:not\(\.hf-match-pitch-crowded\) \.hf-pitch-player-number \{\s*font-size: var\(--hf-body-font-size\);/u,
     )
     // After the rule for every field, so it wins: a crowded one has a disc of 40 pixels.
     expect(wide).toMatch(
-      /\.hf-match-pitch-field \{[^}]*\}\s*\.hf-match-pitch > \.hf-match-pitch-crowded \{\s*--hf-pitch-dot: 2\.5rem;/u,
+      /\.hf-match-pitch-field \{[^}]*\}\s*\.hf-match-pitch \.hf-match-pitch-crowded \{\s*--hf-pitch-dot: 2\.5rem;/u,
     )
     // Six or more in a row is crowded too, so this comes later and wins: 32 pixels.
     expect(wide).toMatch(
-      /\.hf-match-pitch-crowded \{[^}]*\}\s*\.hf-match-pitch > \.hf-match-pitch-packed \{\s*--hf-pitch-dot: 2rem;/u,
+      /\.hf-match-pitch-crowded \{[^}]*\}\s*\.hf-match-pitch \.hf-match-pitch-packed \{\s*--hf-pitch-dot: 2rem;/u,
     )
     // Nothing else changes there: the names, the marks and the ring are as on a phone.
     expect(wide?.match(/[\w-]+(?=: [^;{}]+;)/gu)).toEqual([
@@ -127,8 +147,8 @@ describe('match-pitch.css', () => {
     ]
 
     expect(rules.map(([, width, selector]) => [width, selector?.trim()])).toEqual([
-      ['12', '.hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-five)'],
-      ['15', '.hf-match-pitch > .hf-match-pitch-field.hf-match-pitch-five'],
+      ['12', '.hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-five)'],
+      ['15', '.hf-match-pitch .hf-match-pitch-field.hf-match-pitch-five'],
     ])
   })
 
@@ -164,7 +184,7 @@ describe('match-pitch.css', () => {
 
   it('lets the marks stick out less on a pitch that is just wide enough for four in a row', () => {
     expect(pitch).toMatch(
-      /@container hf-match-pitch-field \(min-width: 12rem\) and \(max-width: 13rem\) \{\s*\.hf-match-pitch > \.hf-match-pitch-field:not\(\.hf-match-pitch-five\) \.hf-pitch-player-disc \{/u,
+      /@container hf-match-pitch-field \(min-width: 12rem\) and \(max-width: 13rem\) \{\s*\.hf-match-pitch \.hf-match-pitch-field:not\(\.hf-match-pitch-five\) \.hf-pitch-player-disc \{/u,
     )
   })
 
@@ -276,7 +296,7 @@ describe('pitch-player.css on paper', () => {
 describe('match-pitch.css on paper', () => {
   it('puts theirs above ours without a container query, after which Firefox lays no paper out', () => {
     expect(pitch).toMatch(
-      /@media print \{\s*:where\(\.hf-match-pitch > \.hf-match-pitch-field:not\(\.hf-match-pitch-field-half\)\) \{\s*> \.hf-match-pitch-team-theirs \{\s*grid-row: 1;\s*\}\s*> \.hf-match-pitch-team-ours,\s*> \.hf-match-pitch-line-half,\s*> \.hf-match-pitch-line-circle \{\s*grid-row: 2;/u,
+      /@media print \{\s*:where\(\.hf-match-pitch \.hf-match-pitch-field:not\(\.hf-match-pitch-field-half\)\) \{\s*> \.hf-match-pitch-team-theirs \{\s*grid-row: 1;\s*\}\s*> \.hf-match-pitch-team-ours,\s*> \.hf-match-pitch-line-half,\s*> \.hf-match-pitch-line-circle \{\s*grid-row: 2;/u,
     )
   })
 

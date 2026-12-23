@@ -17,7 +17,11 @@
  * With one team on it the pitch is cut in half, at the same scale as the whole pitch: the half
  * of that team, with the halfway line and half the centre circle on its edge. Upright it is as
  * wide as the whole pitch and half as high; lying down it is as high as the whole pitch and
- * half as wide, in the middle of the card.
+ * half as wide, at the start of the line, with what stands under everything else beside it.
+ *
+ * In a card a pitch that lies down runs to the edges of the card, without side lines or round
+ * corners. A name under it has a box of at most 4.75 rem, and the discs are 2.5 rem, also in a
+ * wide window.
  */
 
 @layer hf.components {
@@ -34,6 +38,22 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--hf-space-xs) var(--hf-space-m);
+    justify-content: space-between;
+  }
+
+  /* A half pitch with its legend, and what stands beside it when it lies down. */
+  .hf-match-pitch-one {
+    display: grid;
+    gap: var(--hf-space-s);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The heading of the card on the line of the teams, which stand at the end of it. */
+  .hf-match-pitch-header {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hf-space-xs) var(--hf-space-l);
     justify-content: space-between;
   }
 
@@ -219,7 +239,7 @@
    * On paper of 40 rem or more, Firefox gets the lying pitch from hf.print at the end.
    */
   @media print {
-    :where(.hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-field-half)) {
+    :where(.hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-field-half)) {
       > .hf-match-pitch-team-theirs {
         grid-row: 1;
       }
@@ -250,7 +270,7 @@
    * the edge between the two grids, wherever that is when one grid is higher than the other.
    */
   @container hf-match-pitch not (min-width: 40rem) {
-    .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
+    .hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
       > .hf-match-pitch-team-theirs {
         grid-row: 1;
       }
@@ -301,7 +321,7 @@
    * narrow.
    */
   @container hf-match-pitch-field not (min-width: 12rem) {
-    .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-five) {
+    .hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-five) {
       > .hf-match-pitch-team {
         grid-auto-rows: auto;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -333,7 +353,7 @@
 
   /* The same lines of two, on a wider pitch: five in a row needs more room than four. */
   @container hf-match-pitch-field not (min-width: 15rem) {
-    .hf-match-pitch > .hf-match-pitch-field.hf-match-pitch-five {
+    .hf-match-pitch .hf-match-pitch-field.hf-match-pitch-five {
       > .hf-match-pitch-team {
         grid-auto-rows: auto;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -368,7 +388,7 @@
    * marks stick out a little less there, so those of two neighbours don't touch.
    */
   @container hf-match-pitch-field (min-width: 12rem) and (max-width: 13rem) {
-    .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-five) .hf-pitch-player-disc {
+    .hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-five) .hf-pitch-player-disc {
       > .hf-pitch-player-mark-goal,
       > .hf-pitch-player-mark-out {
         inset-inline-end: -0.3rem;
@@ -387,7 +407,7 @@
    * or down, so they stay as clear of the shirt number.
    */
   @container hf-match-pitch-field (max-width: 24rem) {
-    .hf-match-pitch > .hf-match-pitch-field.hf-match-pitch-packed .hf-pitch-player-disc {
+    .hf-match-pitch .hf-match-pitch-field.hf-match-pitch-packed .hf-pitch-player-disc {
       > .hf-pitch-player-mark-goal,
       > .hf-pitch-player-mark-card {
         inset-block-start: -0.35rem;
@@ -514,7 +534,7 @@
       --hf-pitch-landscape-height: 66.667cqw;
     }
 
-    .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
+    .hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
 
       > .hf-match-pitch-team-ours {
@@ -591,11 +611,29 @@
 
     /* The players of a row stand under each other, each in the middle of its own tracks. */
     .hf-match-pitch-team > .hf-pitch-player {
+      --hf-pitch-name-box: min(4.75rem, var(--hf-pitch-landscape-share));
+
       align-self: center;
       grid-row: var(--hf-pitch-landscape-row);
-      inline-size: var(--hf-pitch-landscape-share);
+      inline-size: var(--hf-pitch-name-box);
       margin-block-end: 0;
-      margin-inline-start: calc(var(--hf-pitch-landscape-x) - var(--hf-pitch-landscape-share) / 2);
+      margin-inline-start: calc(var(--hf-pitch-landscape-x) - var(--hf-pitch-name-box) / 2);
+    }
+
+    /* The label of a name keeps hardly any room beside it, so a long surname stays whole. */
+    .hf-match-pitch-field .hf-pitch-player-surname {
+      padding-inline: 0;
+    }
+  }
+
+  /*
+   * Where the columns are closer than two long names are wide, one of the two players at the
+   * same height stands a line lower (see `loweredSpots`).
+   */
+  @container hf-match-pitch (min-width: 40rem) and (max-width: 50rem) {
+    .hf-match-pitch-team > .hf-pitch-player.hf-match-pitch-lowered {
+      inset-block-start: 1rem;
+      position: relative;
     }
   }
 
@@ -651,7 +689,7 @@
   }
 
   @container hf-match-pitch (min-width: 40rem) {
-    /* The half lies down as high as the whole pitch and half as wide, in the card's middle. */
+    /* The half lies down as high as the whole pitch and half as wide (placed: see below). */
     .hf-match-pitch-field-half {
       --hf-pitch-landscape-height: 112.5cqw;
 
@@ -726,31 +764,74 @@
   }
 
   /*
-   * A wide screen, where the page has two columns: the discs and the shirt numbers of
-   * `MatchPitch` are larger (#2073). The window decides, with the query of page.css: the pitch
-   * is often no wider there than on a large phone, so its own width can't tell the two apart.
-   * A pitch of 18 rem or less keeps its small disc in a wide window too, since larger ones
-   * would stick out of it. The selectors name the pitch, so they win over the smaller disc of
-   * a crowded field and leave the field of a `PitchSketch` alone. A crowded field has less
-   * room for each player: its disc grows less and its number stays as it was. With six or more
-   * in a row the disc does not grow at all, or the marks of neighbours would touch.
+   * On the screen, a pitch that lies down runs to the edges of its card, and a half stands at
+   * the start of the line, with what stands under everything else beside it. On paper it stays
+   * within the text.
+   */
+  @media screen {
+    @container hf-match-pitch (min-width: 40rem) {
+      .hf-match-pitch-one {
+        column-gap: var(--hf-space-l);
+        grid-template-columns: 50% minmax(0, 1fr);
+
+        > .hf-match-pitch-field {
+          grid-area: 1 / 1;
+          inline-size: auto;
+          justify-self: stretch;
+        }
+
+        > .hf-match-pitch-legend {
+          align-self: start;
+          grid-area: 2 / 1;
+        }
+
+        > .hf-match-pitch-beside {
+          align-self: start;
+          grid-area: 1 / 2 / span 2;
+        }
+      }
+
+      .hf-card .hf-match-pitch .hf-match-pitch-field {
+        border-inline-width: 0;
+        border-radius: 0;
+        margin-inline: calc(-1 * var(--hf-card-padding-inline));
+      }
+
+      .hf-card .hf-match-pitch .hf-match-pitch-field-half {
+        margin-inline: calc(-1 * var(--hf-card-padding-inline)) 0;
+      }
+    }
+  }
+
+  /*
+   * A wide screen, where the page has two columns: the discs and the shirt numbers of an
+   * upright `MatchPitch` are larger (#2073). The window decides, with the query of page.css:
+   * the pitch is often no wider there than on a large phone, so its own width can't tell the
+   * two apart. A pitch of 18 rem or less keeps its small disc in a wide window too, since
+   * larger ones would stick out of it. The selectors name the pitch, so they win over the
+   * smaller disc of a crowded field and leave the field of a `PitchSketch` alone. A crowded
+   * field has less room for each player: its disc grows less and its number stays as it was.
+   * With six or more in a row the disc does not grow at all, or the marks of neighbours would
+   * touch.
    */
   @media (width >= 52rem) and (height >= 32rem) {
     @container hf-match-pitch not (max-width: 18rem) {
-      .hf-match-pitch > .hf-match-pitch-field {
-        --hf-pitch-dot: 3rem;
-      }
+      @container hf-match-pitch not (min-width: 40rem) {
+        .hf-match-pitch .hf-match-pitch-field {
+          --hf-pitch-dot: 3rem;
+        }
 
-      .hf-match-pitch > .hf-match-pitch-crowded {
-        --hf-pitch-dot: 2.5rem;
-      }
+        .hf-match-pitch .hf-match-pitch-crowded {
+          --hf-pitch-dot: 2.5rem;
+        }
 
-      .hf-match-pitch > .hf-match-pitch-packed {
-        --hf-pitch-dot: 2rem;
-      }
+        .hf-match-pitch .hf-match-pitch-packed {
+          --hf-pitch-dot: 2rem;
+        }
 
-      .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-crowded) .hf-pitch-player-number {
-        font-size: var(--hf-body-font-size);
+        .hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-crowded) .hf-pitch-player-number {
+          font-size: var(--hf-body-font-size);
+        }
       }
     }
   }
@@ -783,7 +864,7 @@
         --hf-pitch-landscape-height: calc(40rem * 0.6667);
       }
 
-      .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
+      .hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
 
         > .hf-match-pitch-team-ours {
@@ -860,11 +941,17 @@
 
       /* The players of a row stand under each other, each in the middle of its own tracks. */
       .hf-match-pitch .hf-match-pitch-team > .hf-pitch-player {
+        --hf-pitch-name-box: min(4.75rem, var(--hf-pitch-landscape-share));
+
         align-self: center;
         grid-row: var(--hf-pitch-landscape-row);
-        inline-size: var(--hf-pitch-landscape-share);
+        inline-size: var(--hf-pitch-name-box);
         margin-block-end: 0;
-        margin-inline-start: calc(var(--hf-pitch-landscape-x) - var(--hf-pitch-landscape-share) / 2);
+        margin-inline-start: calc(var(--hf-pitch-landscape-x) - var(--hf-pitch-name-box) / 2);
+      }
+
+      .hf-match-pitch .hf-match-pitch-field .hf-pitch-player-surname {
+        padding-inline: 0;
       }
 
       /* The half lies down as high as the whole pitch and half as wide, in the middle. */
@@ -944,23 +1031,9 @@
         grid-template-columns: 1fr 1fr;
       }
 
-      /* Paper on its side is a wide window too: the larger discs of the screen (see above). */
-      @media (width >= 52rem) and (height >= 32rem) {
-        .hf-match-pitch > .hf-match-pitch-field {
-          --hf-pitch-dot: 3rem;
-        }
-
-        .hf-match-pitch > .hf-match-pitch-crowded {
-          --hf-pitch-dot: 2.5rem;
-        }
-
-        .hf-match-pitch > .hf-match-pitch-packed {
-          --hf-pitch-dot: 2rem;
-        }
-
-        .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-crowded) .hf-pitch-player-number {
-          font-size: var(--hf-body-font-size);
-        }
+      .hf-match-pitch .hf-match-pitch-team > .hf-pitch-player.hf-match-pitch-lowered {
+        inset-block-start: 1rem;
+        position: relative;
       }
     }
   }
@@ -978,12 +1051,14 @@
     }
 
     /* The names of the teams go with the pitch, so that no heading is left behind with them. */
-    .hf-match-pitch-teams {
+    .hf-match-pitch-teams,
+    .hf-match-pitch-header {
       /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
       break-after: avoid;
     }
 
-    .hf-match-pitch {
+    .hf-match-pitch,
+    .hf-match-pitch-one {
       display: block;
 
       > * + * {
@@ -1005,7 +1080,7 @@
     }
 
     @container hf-match-pitch not (min-width: 40rem) {
-      .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
+      .hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
         max-inline-size: 20rem;
       }
     }

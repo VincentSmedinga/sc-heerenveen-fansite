@@ -47,6 +47,7 @@ describe('where a sheet breaks', () => {
 
   it.each([
     ['components/match-pitch/match-pitch.css', '.hf-match-pitch-teams'],
+    ['components/match-pitch/match-pitch.css', '.hf-match-pitch-header'],
     ['components/tag/tag.css', '.hf-tag:not(:last-child)'],
     ['components/mark-row/mark-row.css', '.hf-mark-row:not(:last-child)'],
   ])('keeps a row between a heading and its block with what follows: %s, %s', (file, selector) => {
@@ -123,7 +124,7 @@ describe('where a sheet breaks', () => {
 
   it('prints an upright pitch with two teams narrow enough for one sheet, and a half as wide as it is', () => {
     const upright = ['@container hf-match-pitch not (min-width: 40rem)']
-    const field = '.hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-field-half)'
+    const field = '.hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-field-half)'
 
     expect(onPaper('components/match-pitch/match-pitch.css', field, upright)).toEqual(['max-inline-size: 20rem'])
   })

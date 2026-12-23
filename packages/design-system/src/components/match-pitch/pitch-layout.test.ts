@@ -5,6 +5,7 @@ import {
   isCrowdedFormation,
   isPackedFormation,
   lineUpSize,
+  loweredSpots,
   parseFormation,
   pitchLayout,
   type PitchSpot,
@@ -140,8 +141,8 @@ describe('pitchLayout', () => {
     expect(theirs[1]?.portrait.x).toBeGreaterThan(theirs[4]?.portrait.x ?? 0)
     expect(lyingTracks(theirs[1]!).first).toBeGreaterThan(lyingTracks(theirs[4]!).first)
     // Lying down each team has its own half: ours runs to the right, theirs to the left.
-    expect(ours[0]?.landscape.x).toBe(15)
-    expect(theirs[0]?.landscape.x).toBe(85)
+    expect(ours[0]?.landscape.x).toBe(11.2)
+    expect(theirs[0]?.landscape.x).toBe(88.8)
   })
 
   it('shares out the lying tracks so that every row of the formation fits them evenly', () => {
@@ -179,7 +180,7 @@ describe('pitchLayout', () => {
     // The narrowest pitch that lies down, its distance between two columns of five rows, and
     // the half of a disc of 40 pixels with a mark that sticks out 6,4 pixels, in pixels.
     const width = 640
-    const columns = (0.365 / 5) * width
+    const columns = (0.389 / 5) * width
     const discWithMark = 20 + 6.4
     const halfName = (((spotsOf('4-1-2-1-2', true)[0]?.landscapeShare ?? 0) / 100) * (width / 2)) / 2
 
@@ -266,26 +267,73 @@ describe('pitchLayout', () => {
       })
     })
 
-    it.each([true, false])('keeps every player in his own part of the pitch that lies down (%s)', (ours) => {
+    it.each([true, false])('keeps every disc and name on its half of the pitch that lies down (%s)', (ours) => {
       const spots = spotsOf(formation, ours)
+      // A disc of 40 pixels on the half of a pitch of 694 pixels, in percent of the half.
+      const disc = (40 / 347) * 100
       const boxes = spots.map((spot) => {
         const { first, span } = lyingTracks(spot)
 
         return {
-          across: { from: spot.landscape.x - spot.landscapeShare / 2, to: spot.landscape.x + spot.landscapeShare / 2 },
+          across: { from: spot.landscape.x - disc / 2, to: spot.landscape.x + disc / 2 },
           down: { from: first, to: first + span },
+          name: { from: spot.landscape.x - spot.landscapeShare / 2, to: spot.landscape.x + spot.landscapeShare / 2 },
         }
       })
 
       expect(boxes).toHaveLength(lineUpSize)
       boxes.forEach((box, index) => {
         // Inside the half of the team. A percentage is rounded to a tenth.
-        expect(box.across.from).toBeGreaterThanOrEqual(-0.1)
-        expect(box.across.to).toBeLessThanOrEqual(100.1)
+        expect(box.name.from).toBeGreaterThanOrEqual(-0.1)
+        expect(box.name.to).toBeLessThanOrEqual(100.1)
         boxes.slice(index + 1).forEach((other) => {
           expect(share(box.across, other.across) && share(box.down, other.down)).toBe(false)
         })
       })
     })
+  })
+})
+
+describe('loweredSpots', () => {
+  /** The names of a line-up with a long name for each of the players given, short elsewhere. */
+  const names = (...long: number[]): string[] =>
+    Array.from({ length: lineUpSize }, (_, index) => (long.includes(index) ? 'Voorbeeldstra' : 'Bos'))
+  const lowered = (formation: string, ...long: number[]) => [...loweredSpots(formation, names(...long))]
+
+  it('lowers the lone striker behind a long name at the same height', () => {
+    // 4-2-3-1: the middle attacking midfielder is player 8 and the striker player 10.
+    expect(lowered('4-2-3-1', 8, 10)).toEqual([10])
+    expect(lowered('4-4-1-1', 9, 10)).toEqual([10])
+  })
+
+  it('leaves both where one name is short, or the two are at another height', () => {
+    expect(lowered('4-2-3-1', 8)).toEqual([])
+    expect(lowered('4-2-3-1', 10)).toEqual([])
+    expect(lowered('4-2-3-1', 7, 10)).toEqual([])
+  })
+
+  it('measures the widest line of a long name, which breaks between words', () => {
+    const list = names()
+    list[8] = 'van der Meulen'
+    list[10] = 'de Vries'
+
+    expect([...loweredSpots('4-2-3-1', list)]).toEqual([])
+  })
+
+  it('counts a short name of more words whole, as it stays on one line', () => {
+    const list = names(8)
+    list[10] = 'van de Ven'
+
+    expect([...loweredSpots('4-2-3-1', list)]).toEqual([10])
+  })
+
+  it('lowers the goalkeeper behind a middle defender, who has others above and below him', () => {
+    expect(lowered('3-4-2-1', 0, 2)).toEqual([0])
+  })
+
+  it('lowers nobody with three rows or fewer, where the columns are far enough apart', () => {
+    expect(lowered('3-5-2', ...Array(lineUpSize).keys())).toEqual([])
+    expect(lowered('5-3-2', ...Array(lineUpSize).keys())).toEqual([])
+    expect(lowered('4-4', 0)).toEqual([])
   })
 })
