@@ -3600,6 +3600,8 @@
 - **Alternatieven:** de kaarten in `apps/site` houden; `Tile` met een getal in de beschrijving; `KeyFigures` (dat is geen link).
 - **Later:** de tekst van de vraag is in rust onderstreept, en niet alleen zolang de kaart onder de muis staat: zie _Links in de inhoud zijn onderstreept in rust en worden onder de muis altijd dikker_ (17 november 2026).
 - **Later:** zie _De uitslagen van Op deze dag hebben de kleur van de uitkomst_ (30 november 2026): de inleiding kan uit meer zinnen bestaan, en de uitslagen hebben een kleur.
+- **Later:** `OnThisDay` staat op het zachte vlak in plaats van het warme (23 december 2026, #2488).
+  Een lijst die bij de pagina hoort krijgt het zachte vlak; warm is op een zoekpagina voor de filters en het zoekveld.
 
 ## De filters zijn een lijst van rijen, en een `Disclosure` zegt wat erin gekozen is
 
