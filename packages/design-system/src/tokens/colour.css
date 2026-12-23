@@ -334,23 +334,24 @@
      * The fill of the yellow and the red card in the icons of a match (MatchIcon). The card is
      * a shape with a rim in the colour of the text (--hf-colour-text-default), and the rim is
      * what reaches 3:1 against the surfaces in both themes: the yellow alone would not (1,7:1
-     * on white). So the fill only says which card it is, and the word beside the icon says so
-     * too.
+     * on white). So the fill only says which card it is. The two fills reach 3:1 against each
+     * other in light and dark (the red is darker in dark), so they stay apart without colour.
      */
     --hf-colour-card-yellow: light-dark(var(--hf-colour-yellow-400), var(--hf-colour-yellow-300));
-    --hf-colour-card-red: light-dark(var(--hf-colour-red-600), var(--hf-colour-red-400));
+    --hf-colour-card-red: light-dark(var(--hf-colour-red-600), var(--hf-colour-red-700));
 
     /*
      * The parts of a bar that shows how a player played his matches (SplitBar): one blue, the
-     * strongest for the most playing time (the whole match, substituted, came on), and the red
-     * of a red card for a player who was sent off. Each part reaches 3:1 on every surface, in
-     * light and dark. The number on a part is --hf-colour-text-on-part, which reaches 4.5:1 on
-     * every part of a bar with numbers, the colours of the results included.
+     * strongest for the most playing time (the whole match, substituted, came on), and red
+     * for a player who was sent off: the red of a red card in light, a lighter red in dark.
+     * Each part reaches 3:1 on every surface, in light and dark. The number on a part is
+     * --hf-colour-text-on-part, which reaches 4.5:1 on every part of a bar with numbers, the
+     * colours of the results included.
      */
     --hf-colour-appearance-whole: light-dark(var(--hf-colour-blue-900), var(--hf-colour-blue-100));
     --hf-colour-appearance-substituted: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
     --hf-colour-appearance-came-on: light-dark(var(--hf-colour-blue-500), var(--hf-colour-blue-400));
-    --hf-colour-appearance-sent-off: var(--hf-colour-card-red);
+    --hf-colour-appearance-sent-off: light-dark(var(--hf-colour-red-600), var(--hf-colour-red-400));
     --hf-colour-text-on-part: light-dark(var(--hf-colour-white), var(--hf-colour-blue-950));
 
     /*
@@ -698,6 +699,7 @@
       --hf-colour-appearance-whole: var(--hf-colour-blue-900);
       --hf-colour-appearance-substituted: var(--hf-colour-blue-700);
       --hf-colour-appearance-came-on: var(--hf-colour-blue-500);
+      --hf-colour-appearance-sent-off: var(--hf-colour-red-600);
       --hf-colour-text-on-part: var(--hf-colour-white);
       --hf-colour-club-ours: var(--hf-colour-blue-700);
       --hf-colour-club-theirs: var(--hf-colour-grey-600);

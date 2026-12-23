@@ -34,10 +34,10 @@ export const markWords = ({ cards, goals }: Marks) => [
 
 /**
  * The marks behind a name in a list of players: first each goal, then each card, each after a
- * dot as its icon and its minute, "str." for a goal from the penalty spot and "rood" for a
- * red card: a yellow and a red card have the same shape, so colour is not the only sign. Each
- * mark stays on one line, and the line can break between two. It is drawing only: the list
- * hides it from a screen reader and says `markWords`.
+ * dot as its icon and its minute, and "str." for a goal from the penalty spot. A card has no
+ * word: the fills of a yellow and a red card differ enough in brightness (see `MatchIcon`).
+ * Each mark stays on one line, and the line can break between two. It is drawing only: the
+ * list hides it from a screen reader and says `markWords`.
  */
 export const PlayerMarks = ({ cards, goals }: Marks) => (
   <>
@@ -56,7 +56,6 @@ export const PlayerMarks = ({ cards, goals }: Marks) => (
         {' '}
         <span className="hf-meta hf-match-mark">
           · <MatchIcon name={cardIcons[card.kind]} /> {pitchMinute(card.minute, card.stoppageMinutes)}
-          {card.kind === 'red-card' ? (card.minute === null ? 'rood' : ' rood') : null}
         </span>
       </Fragment>
     ))}

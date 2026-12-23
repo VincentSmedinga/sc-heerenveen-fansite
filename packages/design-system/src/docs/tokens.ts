@@ -259,7 +259,7 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       { name: '--hf-colour-appearance-came-on', use: 'Deel van een balk: hij viel in' },
       {
         name: '--hf-colour-appearance-sent-off',
-        use: 'Deel van een balk: hij werd weggestuurd, het rood van een rode kaart',
+        use: 'Deel van een balk: hij werd weggestuurd, in rood',
       },
       { name: '--hf-colour-text-on-part', use: 'Getal in een deel van een balk met getallen' },
       { name: '--hf-colour-chart-baseline', use: 'Grondlijn onder een wedstrijd die hij niet speelde' },

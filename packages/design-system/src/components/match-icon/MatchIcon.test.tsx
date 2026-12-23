@@ -380,6 +380,11 @@ describe('the colours of the cards', () => {
     expect(contrast(red, rim[theme])).toBeGreaterThanOrEqual(1.2)
   })
 
+  // The two cards have one shape, so their fills alone must differ without seeing the colour.
+  it.each(['light', 'dark'] as const)('has a yellow and a red card that differ 3:1 in %s', (theme) => {
+    expect(contrast(role('card-yellow')[theme], role('card-red')[theme])).toBeGreaterThanOrEqual(3)
+  })
+
   it('has a pair for light and one for dark, and a fallback for a browser without light-dark()', () => {
     const tokens = readFileSync(join(import.meta.dirname, '../../tokens/colour.css'), 'utf8')
 
@@ -387,7 +392,7 @@ describe('the colours of the cards', () => {
       /--hf-colour-card-yellow: light-dark\(var\(--hf-colour-yellow-400\), var\(--hf-colour-yellow-300\)\)/u,
     )
     expect(tokens).toMatch(
-      /--hf-colour-card-red: light-dark\(var\(--hf-colour-red-600\), var\(--hf-colour-red-400\)\)/u,
+      /--hf-colour-card-red: light-dark\(var\(--hf-colour-red-600\), var\(--hf-colour-red-700\)\)/u,
     )
     expect(tokens).toMatch(/ {6}--hf-colour-card-yellow: var\(--hf-colour-yellow-400\);/u)
     expect(tokens).toMatch(/ {6}--hf-colour-card-red: var\(--hf-colour-red-600\);/u)

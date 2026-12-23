@@ -7,7 +7,7 @@ import { classNames } from '../classNames'
 /**
  * The tones a part of the bar can have: the tones of a chart (a win, a draw and a loss), and
  * the four parts of how a player played his matches, from the most playing time to the least:
- * the whole match, substituted, came on, and sent off in the red of a red card. `ours` and
+ * the whole match, substituted, came on, and sent off in red. `ours` and
  * `theirs` are the two clubs of a match: sc Heerenveen is always blue and the opponent always
  * grey.
  */

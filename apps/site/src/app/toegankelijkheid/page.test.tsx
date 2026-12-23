@@ -104,7 +104,7 @@ describe('the page Toegankelijkheid', () => {
   })
 
   it('says where colour is still the only difference, and that the figures of a chart are text too', () => {
-    expect(html).toContain('in sommige grafieken en bij gele en rode kaarten is kleur nog het enige verschil.')
+    expect(html).toContain('in sommige grafieken is kleur nog het enige verschil.')
     expect(html).toContain('De cijfers van grafieken staan ook als tekst.')
   })
 

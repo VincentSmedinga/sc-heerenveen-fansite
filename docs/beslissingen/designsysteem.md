@@ -2940,6 +2940,7 @@
   De tokens staan in `colour.css`, met een terugval voor een browser zonder `light-dark()`, en in de documentatie van de tokens.
 - **Waarom:** de kaarten zijn de enige kleuren die het ontwerp nieuw vraagt.
 - **Alternatieven:** de kleuren in het onderdeel zelf zetten (dan zijn ze niet te hergebruiken en staan ze niet in de tokens die de MCP-server laat zien).
+- **Later:** sinds 23 december 2026 is de rode kaart in donker rood-700 (#2470); zie _De rode kaart is in donker donkerrood, en "rood" vervalt_.
 
 ## De balk Wedstrijdverloop toont de stand als gewone kleine tekst boven de balk
 
@@ -5261,6 +5262,7 @@
   Alleen de gele en de rode kaart houden hun kleur, met een rand in de tekstkleur, ook in de tabellen.
 - **Waarom:** de twee kaarten verschillen alleen in kleur, en als lege vakjes zijn ze niet uit elkaar te houden.
 - **Alternatieven:** de regel van de tabellen overal (ook op de wedstrijdpagina zijn de kaarten dan gelijk); per plek het oude uiterlijk houden (één pictogram ziet er dan op twee manieren uit).
+- **Later:** sinds 23 december 2026 verschillen geel en rood ook 3:1 in helderheid (#2470); zie _De rode kaart is in donker donkerrood, en "rood" vervalt_.
 
 ## Een eigen doelpunt heeft een pijl die terugdraait
 
@@ -6194,6 +6196,7 @@
   De afwijking van de verhouding is gemeten op de kopie van acceptatie van 25 november 2026: de gemiddelde speler klopt precies, en alleen een lange loopbaan met bijna alleen hele wedstrijden en een paar kleine delen wijkt veel af.
   Het blauw van Ingevallen blijft blauw 500 in licht: blauw 400 haalt maar 2,7:1 op het zachte vlak.
 - **Alternatieven:** een eigen onderdeel naast `OutcomeBar`; meer props op `OutcomeBar`; de namen `StackedBar` en `PartsBar`; blauw voor een start en zand voor invallen (zand lijkt op het grijs van gelijk in de kaart erboven); de getallen alleen in de zin.
+- **Later:** sinds 23 december 2026 heeft `-sent-off` in donker een eigen waarde, rood 400 (#2470); zie _De rode kaart is in donker donkerrood, en "rood" vervalt_.
 
 ## Namen met een komma ertussen houden de komma bij de naam ervoor, met `JoinedNames`
 
@@ -8417,6 +8420,7 @@
   Het veld zelf toont zoals eerst alleen de zwaarste kaart.
 - **Waarom:** wie scoorde of een kaart kreeg, hoort niet weg te vallen omdat de formatie niet getekend kan worden, en twee lijsten in dezelfde kaart zien er hetzelfde uit.
 - **Alternatieven:** één bal met vier minuten erachter (wijkt af van de wissels); de tekens alleen in de nieuwe lijst (dan verschillen de twee lijsten).
+- **Later:** sinds 23 december 2026 staat er geen "rood" meer achter een rode kaart (#2470); zie _De rode kaart is in donker donkerrood, en "rood" vervalt_.
 
 ## Tussen de onderdelen van de kaart "Opstelling" staat `--hf-space-m`
 
@@ -8471,3 +8475,18 @@
   "aanvoerder" houdt een eigen regel onder de naam.
 - **Waarom:** het is een teken zoals de doelpunten en de kaarten, en de rij blijft zo één regel als het past.
 - **Alternatieven:** op de tweede regel houden (een extra regel per gewisselde speler).
+
+## De rode kaart is in donker donkerrood, en "rood" vervalt
+
+- **Datum:** 23 december 2026
+- **Besluit:** de rode kaart is in het donkere thema donkerrood (rood-700), en het woord "rood" erachter vervalt in beide thema's (#2470).
+  In licht, op papier en in een browser zonder `light-dark()` blijft ze rood-600, en het geel verandert niet.
+- **Waarom:** rood en geel verschillen dan in licht (3,45:1) en donker (4,86:1) minstens 3:1 in helderheid, dus ook wie de kleuren niet ziet, houdt ze uit elkaar.
+- **Alternatieven:** donkerrood in beide thema's (licht voldoet al); een kruis op de rode kaart; het woord houden (een extra woord achter elke rode kaart).
+
+## Het deel "Weggestuurd" van een balk houdt zijn kleuren
+
+- **Datum:** 23 december 2026
+- **Besluit:** `--hf-colour-appearance-sent-off` blijft rood-600 in licht en rood-400 in donker, met een eigen waarde in plaats van `--hf-colour-card-red` (#2470).
+- **Waarom:** het deel heeft geen rand, en rood-700 haalt op een donker vlak geen 3:1.
+- **Alternatieven:** de balk mee donkerder maken (te weinig contrast in donker).

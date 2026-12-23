@@ -182,8 +182,8 @@
    * text colour, so each shape stays readable: a badge is a filled disc with a sign in the
    * background colour, a shirt is outlined with its 11 in the text colour, and a boot is
    * outlined. A card
-   * keeps its yellow or red, with its rim in the text colour: only its colour says which card
-   * it is.
+   * keeps its yellow or red, with its rim in the text colour: its colour says which card it
+   * is, and the two differ at least 3:1 in brightness.
    */
   @media (forced-colors: active) {
     .hf-match-icon,
