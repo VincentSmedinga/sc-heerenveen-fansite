@@ -157,6 +157,17 @@ describe('PitchPlayer', () => {
     expect(getByRole('link', { name: /^Bram Visser, rugnummer/u })).toBeDefined()
   })
 
+  it('says an opponent with a namesake once: the shown name and his given name', () => {
+    const name = { givenName: 'Jan de Vries', href: '/spelers/jan-de-vries', surname: '' }
+    const { getByRole } = render(
+      <ol>
+        <PitchPlayer {...visser} lead="J." name={name} ours={false} shortName="de Vries" />
+      </ol>,
+    )
+
+    expect(getByRole('link', { name: /^J\. de Vries, voornaam Jan, rugnummer/u })).toBeDefined()
+  })
+
   it('keeps the whole name when the shown name only differs in capitals', () => {
     const name = { givenName: 'Bram', href: '/spelers/bram-ten-visser', surname: 'ten Visser' }
     const { getByRole } = render(

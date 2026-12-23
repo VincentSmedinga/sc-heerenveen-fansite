@@ -148,6 +148,21 @@ const goalWords = (group: readonly PitchPlayerGoal[]) => {
 }
 
 /**
+ * What follows a shown name that the whole name does not hold, without saying the player twice:
+ * `voornaam Jan`. The whole name only when the two cannot be told apart.
+ */
+const givenNameSaid = ({ name, shortName }: PitchPlayerData, fullName: string) => {
+  const { givenName = '', surname } = name
+  const beforeShortName =
+    shortName !== undefined && fullName.toLocaleLowerCase('nl').endsWith(` ${shortName.toLocaleLowerCase('nl')}`)
+      ? fullName.slice(0, -shortName.length).trim()
+      : ''
+  const given = surname === '' ? beforeShortName : givenName
+
+  return given === '' ? fullName : `voornaam ${given}`
+}
+
+/**
  * The sentence a screen reader hears for a player, such as "Bram Visser, rugnummer 1,
  * aanvoerder, doelpunt 12', gele kaart 27', eruit 62', 90 minuten". Every mark on the pitch has
  * a word in it, so no mark is the only sign. A player without a shirt number has his name and
@@ -155,15 +170,17 @@ const goalWords = (group: readonly PitchPlayerGoal[]) => {
  *
  * `shownName` is for a player who is a link, whose sentence is its name: what is visible under
  * the disc has to be in it (WCAG 2.5.3). When the whole name does not hold it, as with `J. de
- * Vries`, the sentence starts with the shown name and then the given name.
+ * Vries`, the sentence starts with the shown name and then the given name. An opponent has his
+ * whole name as `givenName` and no surname: his given name is what stands before the
+ * `shortName`.
  */
 export function pitchPlayerSentence(player: PitchPlayerData, shownName?: string | undefined): string {
   const fullName = pitchFullName(player.name)
-  const { givenName, surname } = player.name
+  const lower = (text: string) => text.toLocaleLowerCase('nl')
   const parts =
-    shownName === undefined || fullName.toLocaleLowerCase('nl').includes(shownName.toLocaleLowerCase('nl'))
+    shownName === undefined || lower(fullName).includes(lower(shownName))
       ? [fullName]
-      : [shownName, givenName !== undefined && givenName !== '' && surname !== '' ? `voornaam ${givenName}` : fullName]
+      : [shownName, givenNameSaid(player, fullName)]
 
   if (player.shirtNumber !== null) {
     parts.push(`rugnummer ${player.shirtNumber}`)
@@ -269,6 +286,7 @@ export const PitchPlayer = ({
     minutesPlayed,
     name,
     shirtNumber,
+    shortName,
     substitutedOffAt,
   }
   const arc = pitchRingArc(player, extraTime)
