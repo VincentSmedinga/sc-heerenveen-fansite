@@ -117,7 +117,7 @@ describe('reading the seasons of a person', () => {
 
     const facts = await readPlayerSeasonFacts(personId)
 
-    expect(facts.players).toEqual([{ season: '2003/04', shirtNumber: 9 }])
+    expect(facts.players).toEqual([{ previousShirtNumber: null, season: '2003/04', shirtNumber: 9 }])
     expect(facts.matchCounts).toEqual([
       { lineups: 0, played: 4, reported: 2, season: '2003/04', unknownResults: 0, unknownScorers: 4 },
     ])

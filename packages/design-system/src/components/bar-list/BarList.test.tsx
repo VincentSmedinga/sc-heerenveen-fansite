@@ -104,3 +104,31 @@ describe('BarList', () => {
     expect(rows.map((row) => row.classList.contains('hf-bar-list-highlight'))).toEqual([false, true, false])
   })
 })
+
+describe('BarList with totals', () => {
+  const rows = [
+    { label: '2003/04', total: { count: 38, spoken: '16 doelpunten in 38 wedstrijden' }, value: 16 },
+    { label: '2004/05', value: 4 },
+  ]
+
+  it('shows the total after the number and says the sentence in place of both', () => {
+    const { container } = render(<BarList rows={rows} />)
+    const [first, second] = [...container.querySelectorAll('.hf-bar-list-value')]
+
+    expect(first?.querySelector('.hf-bar-list-total')?.textContent).toBe('/\u00a038')
+    expect(first?.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2)
+    expect(first?.querySelector('.hf-visually-hidden')?.textContent).toBe('16 doelpunten in 38 wedstrijden')
+    // A row without a total shows its number alone, to a screen reader too.
+    expect(second?.querySelector('.hf-bar-list-number')?.getAttribute('aria-hidden')).toBeNull()
+    expect(second?.textContent).toBe('4')
+  })
+
+  it('gives the numbers and the totals a width each, so both line up', () => {
+    const { container } = render(<BarList rows={rows} />)
+    const list = container.querySelector<HTMLElement>('.hf-bar-list')
+
+    expect(list?.classList.contains('hf-bar-list-totals')).toBe(true)
+    expect(list?.style.getPropertyValue('--hf-bar-list-digits')).toBe('2')
+    expect(list?.style.getPropertyValue('--hf-bar-list-total-digits')).toBe('2')
+  })
+})

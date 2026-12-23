@@ -82,7 +82,7 @@ export const tableColumns = {
   assists: { icon: 'assists', name: 'assists' },
   average: { icon: 'average', name: 'gemiddelde score' },
   away: { icon: 'away', name: 'uit' },
-  cleanSheets: { icon: 'cleanSheets', name: 'nul' },
+  cleanSheets: { icon: 'cleanSheets', name: 'de nul' },
   conceded: { icon: 'conceded', name: 'tegendoelpunten' },
   drawn: { icon: 'drawn', name: 'gelijk' },
   goalDifference: { icon: 'goalDifference', name: 'doelsaldo' },

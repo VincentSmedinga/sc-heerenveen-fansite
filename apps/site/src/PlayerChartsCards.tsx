@@ -2,6 +2,7 @@ import {
   BarChart,
   BarList,
   Card,
+  CardColumns,
   DataTable,
   Heading,
   Link,
@@ -16,7 +17,7 @@ import {
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
-import type { GoalQuarters, HowHePlayed, HowPerMatch, PlayerRecord, SeasonBars } from './player-charts'
+import type { GoalQuarters, HowHePlayed, HowPerMatch, PlayerRecord, SeasonBars, SeasonBarsKind } from './player-charts'
 
 import { counted, DataLine, missingData } from './DataLine'
 import { quarters } from './player-charts'
@@ -87,7 +88,8 @@ export function PlayerHowCard({ how, perMatch }: { how: HowHePlayed; perMatch?: 
   return (
     <Card aria-labelledby={ids.how} surface="soft">
       <Heading id={ids.how} level={2}>
-        Wedstrijd voor wedstrijd
+        {/* A word that does not fit, as with large text, breaks between its two parts. */}
+        Wed&shy;strijd voor wed&shy;strijd
       </Heading>
       <SplitBar numbers parts={parts} />
       <Text>{howSentence(how)}</Text>
@@ -107,12 +109,18 @@ export function PlayerHowCard({ how, perMatch }: { how: HowHePlayed; perMatch?: 
   )
 }
 
+/** The two tables of Wanneer hij scoort: three quarters each, a half in each. */
+const halves = [
+  { caption: 'Zijn doelpunten per kwartier, de eerste helft', from: 0 },
+  { caption: 'Zijn doelpunten per kwartier, de tweede helft', from: 3 },
+] as const
+
 /**
  * The card "Wanneer hij scoort": six bars, one per quarter of an hour, and the same numbers in
- * a table under them, for everyone who wants the figures and for a screen reader, which doesn't
- * get the bars. On a narrow chart only every second or fourth quarter has its minutes under it,
- * and the table has them all. A sentence says how many goals have no minute, when there are
- * some.
+ * two tables under them, a half each, for everyone who wants the figures and for a screen
+ * reader, which doesn't get the bars. On a narrow chart only every second or fourth quarter
+ * has its minutes under it, and the tables have them all. A sentence says how many goals
+ * have no minute, when there are some.
  */
 export function PlayerQuartersCard({ quarters: goals }: { quarters: GoalQuarters }) {
   const max = Math.max(1, ...goals.counts)
@@ -128,14 +136,24 @@ export function PlayerQuartersCard({ quarters: goals }: { quarters: GoalQuarters
         bars={goals.counts.map((value) => ({ label: String(value), tone: 'plain', value }))}
         max={max}
       />
-      <DataTable
-        caption="Zijn doelpunten per kwartier van de wedstrijd"
-        columns={['Kwartier', tableColumns.goals]}
-        legend={tableLegend([tableColumns.goals])}
-        rows={quarters.map((quarter, index) => ({ cells: [goals.counts[index] ?? 0], header: quarter }))}
-        // A fixed series in its own order, from the first quarter to the last: no sorting.
-        sortable={false}
-      />
+      {/* Two halves side by side; where they don't fit, one under the other. */}
+      <CardColumns compact>
+        {halves.map(({ caption, from }) => (
+          <DataTable
+            caption={caption}
+            columns={['Kwartier', tableColumns.goals]}
+            key={caption}
+            rows={quarters
+              .slice(from, from + 3)
+              .map((quarter, index) => ({ cells: [goals.counts[from + index] ?? 0], header: quarter }))}
+            // A fixed series in its own order, from the first quarter to the last: no sorting.
+            sortable={false}
+          />
+        ))}
+      </CardColumns>
+      <Text appearance="meta" className="hf-bar-legend">
+        {tableLegend([tableColumns.goals])}
+      </Text>
       <DataLine missing={[missingData(goals.total - goals.unknown, goals.total, 'de minuut', counted.goals)]} />
     </Card>
   )
@@ -192,6 +210,13 @@ export function rowSentence(row: MatchBarsRow) {
 /** A range that does not break after its dash: a narrow phone would put "90" alone. */
 const joined = (range: string) => range.replace('–', '–\u2060')
 
+/** What the number in bold counts, in the line under the bars. */
+const totalWords: Record<SeasonBarsKind, string> = {
+  cleanSheets: 'De nul',
+  goals: 'Doelpunten',
+  played: 'Wedstrijden',
+}
+
 /**
  * The card with a bar per season (#1085): the oldest season on top, the number beside the bar,
  * and the season as a link to its page Spelers. The heading says what the bars count. The bars
@@ -211,8 +236,24 @@ export function PlayerSeasonBarsCard({
         {bars.title}
       </Heading>
       <BarList
-        rows={bars.rows.map(({ season, value }) => ({ label: <Link href={address(season)}>{season}</Link>, value }))}
+        rows={bars.rows.map(({ matches, season, value }) => ({
+          label: <Link href={address(season)}>{season}</Link>,
+          ...(matches === undefined
+            ? {}
+            : { total: { count: matches, spoken: spokenTotal(bars.kind, value, matches) } }),
+          value,
+        }))}
       />
+      {bars.rows.some(({ matches }) => matches !== undefined) ? (
+        <Text appearance="meta">{`${totalWords[bars.kind]} / gespeelde wedstrijden`}</Text>
+      ) : null}
     </Card>
   )
+}
+
+/** What a screen reader reads for "16 / 38": "16 doelpunten in 38 wedstrijden". */
+function spokenTotal(kind: SeasonBarsKind, value: number, matches: number) {
+  const what = kind === 'cleanSheets' ? 'keer de nul' : value === 1 ? 'doelpunt' : 'doelpunten'
+
+  return `${formatNumber(value)} ${what} in ${formatNumber(matches)} ${matches === 1 ? 'wedstrijd' : 'wedstrijden'}`
 }

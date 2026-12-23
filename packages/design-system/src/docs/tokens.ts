@@ -51,10 +51,10 @@ export const scales: { description: string; label: string; name: ScaleName; step
     steps: [100, 300, 400, 500, 700],
   },
   {
-    description: 'Helder geel, in twee stappen: alleen voor de gele kaart bij een wedstrijd.',
+    description: 'Helder geel: voor de gele kaart bij een wedstrijd en het label voor wat nog te doen is.',
     label: 'Geel',
     name: 'yellow',
-    steps: [300, 400],
+    steps: [100, 200, 300, 400, 800, 900],
   },
   {
     description: 'De kleur van de Foarsizzing op de kaarten van het spel: watermerk en koppen.',

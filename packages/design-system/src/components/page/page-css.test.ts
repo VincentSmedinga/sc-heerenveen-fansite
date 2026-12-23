@@ -175,18 +175,14 @@ describe('the text in the footer in page.css', () => {
   const media = (query: string) =>
     footer.match(new RegExp(String.raw`@media \(${query}\) \{(.*?\n    \})\n`, 's'))?.[1] ?? ''
 
-  const nowrap = media('width >= 19\\.5rem')
   const columns = media('width >= 40rem')
 
-  it('keeps every line of text of the footer on one line, but not the links', () => {
-    expect(nowrap).toMatch(/> :not\(\.hf-navigation, \.hf-page-top-link\) \{\s*white-space: nowrap;\s*\}/)
+  it('keeps every line of text of the footer on one line from 40rem, but not the links', () => {
+    expect(columns).toMatch(/> :not\(\.hf-navigation, \.hf-page-top-link\) \{\s*white-space: nowrap;\s*\}/)
   })
 
-  it('does so only above a width where it fits, so a line that does not break cannot make the page scroll sideways', () => {
-    // 17rem of text with the spacing of WCAG 1.4.12 and 2rem of margin is 19rem, under 320px.
-    expect(footer.match(/^\.hf-page-footer \{[^@]*/)?.[0]).not.toContain('nowrap')
+  it('lets a line break under that width, so a larger text size cannot make the page wider', () => {
     expect(footer.match(/white-space: nowrap;/g)).toHaveLength(1)
-    expect(nowrap).toContain('white-space: nowrap;')
   })
 
   it('lets the column of the links take what is left, so the links wrap before the text does', () => {
@@ -240,13 +236,8 @@ describe('the footer with a link to the top in page.css', () => {
     expect(wide).toMatch(/> \.hf-navigation \{\s*grid-column: 2;/)
   })
 
-  it('leaves room for the link beside the text, and lets the text break again where there is none', () => {
-    // 14,1rem of text, 0,5rem, 2,75rem of link and 2rem of margin: 19,35rem. With the text
-    // spacing of WCAG 1.4.12 the text is 17rem wide: 22,25rem.
+  it('leaves less space between the text and the link on a narrow screen than on a wide one', () => {
     expect(own).toContain('column-gap: var(--hf-space-s);')
-    expect(withLink).toMatch(
-      /@media \(width < 22\.25rem\) \{\s*> :not\(\.hf-navigation, \.hf-page-top-link\) \{\s*white-space: normal;/,
-    )
     expect(wide).toContain('column-gap: var(--hf-space-xl);')
   })
 

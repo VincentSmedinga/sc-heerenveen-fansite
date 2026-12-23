@@ -54,7 +54,8 @@ export type PlayerRecord = { draws: number; losses: number; title: string; wins:
 /** The card with a bar per season: what it counts and the rows, the oldest season first. */
 export type SeasonBars = {
   kind: SeasonBarsKind
-  rows: { season: string; value: number }[]
+  /** `matches` is the number of matches he played that season, as far as we know it. */
+  rows: { matches?: number | undefined; season: string; value: number }[]
   title: string
 }
 
@@ -145,6 +146,13 @@ export function playerRecordOf(seasons: readonly PlayerSeason[], goalkeeper: boo
 }
 
 /**
+ * The matches behind the number of a season, when we know them. With only part of the
+ * line-ups, the goals count every match and the matches played do not: "6 in 5 wedstrijden".
+ */
+const matchesBehind = ({ played, source }: PlayerSeason, kind: SeasonBarsKind) =>
+  kind === 'played' || (kind === 'goals' && source === 'some-lineups') ? {} : { matches: played }
+
+/**
  * The bars per season, the oldest first. An attacker, a midfielder and a player without a line
  * get his goals, when there are 5 or more in all. A defender gets the matches he played (as the
  * table Per seizoen counts them) and a goalkeeper the clean sheets,
@@ -154,7 +162,11 @@ export function seasonBarsOf(seasons: readonly PlayerSeason[], line: PlayerPage[
   const kind: SeasonBarsKind = line === 'verdediger' ? 'played' : line === 'doelman' ? 'cleanSheets' : 'goals'
   const rows = [...seasons]
     .reverse()
-    .flatMap((season) => (season[kind] === undefined ? [] : [{ season: season.season, value: season[kind] }]))
+    .flatMap((season) =>
+      season[kind] === undefined
+        ? []
+        : [{ ...matchesBehind(season, kind), season: season.season, value: season[kind] }],
+    )
 
   if (kind === 'goals' ? rows.reduce((total, { value }) => total + value, 0) < fewestGoals : rows.length < 2) {
     return undefined

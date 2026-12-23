@@ -11,7 +11,7 @@ describe('tableColumns', () => {
       assists: 'assists assists',
       average: 'average gemiddelde score',
       away: 'away uit',
-      cleanSheets: 'cleanSheets nul',
+      cleanSheets: 'cleanSheets de nul',
       conceded: 'conceded tegendoelpunten',
       drawn: 'drawn gelijk',
       goalDifference: 'goalDifference doelsaldo',

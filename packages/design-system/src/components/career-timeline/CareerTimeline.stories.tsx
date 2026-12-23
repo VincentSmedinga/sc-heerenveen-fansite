@@ -14,7 +14,7 @@ const meta = preview.meta({
     },
     periods: {
       description:
-        'De periodes, de nieuwste eerst. Elke periode heeft de jaren (`years`), de seizoenen (`seasons`) en eventueel een regel voor het gat erna (`gap`). Een seizoen heeft het seizoen (`season`) en het adres (`href`), en eventueel een rugnummer (`number`), `current`, de competities (`competitions`), een moment (`moment`) en een opmerking (`remark`).',
+        'De periodes, de nieuwste eerst. Elke periode heeft de jaren (`years`), de seizoenen (`seasons`) en eventueel een regel voor het gat erna (`gap`). Een seizoen heeft het seizoen (`season`) en het adres (`href`), en eventueel een rugnummer (`number`) met het nummer dat hij eerder dat seizoen droeg (`previousNumber`), `current`, de competities (`competitions`), een moment (`moment`) en een opmerking (`remark`).',
       table: { type: { summary: 'CareerPeriod[]' } },
     },
   },
@@ -63,7 +63,7 @@ export const Default = meta.story({
             number: '35',
             season: '2009/10',
           },
-          { competitions: 'Eredivisie', href: '#2008-09', number: '35', season: '2008/09' },
+          { competitions: 'Eredivisie', href: '#2008-09', number: '35', previousNumber: '18', season: '2008/09' },
           { href: '#2007-08', remark: 'Geen opstellingen van dit seizoen.', season: '2007/08' },
         ],
         years: '2007–2010',

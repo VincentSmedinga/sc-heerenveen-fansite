@@ -2111,13 +2111,13 @@ await withEmptyDatabase((database) =>
       assert.ok(!playingTimeHtml.includes(`aria-labelledby="${id}"`), `${id} is on Doelpunten`)
     }
     // Doelmannen (#1894): the made-up goalkeeper in the line-up has a row, and so has the one
-    // on the bench, under the columns gespeeld, minuten and nul.
+    // on the bench, under the columns gespeeld, minuten and de nul.
     const goalkeepersCard = playingTimeHtml.slice(
       playingTimeHtml.indexOf('aria-labelledby="doelmannen"'),
       playingTimeHtml.indexOf('aria-labelledby="kaarten"'),
     )
     assert.match(goalkeepersCard, /<caption class="hf-visually-hidden">De doelmannen van sc Heerenveen in het seizoen/)
-    assert.match(goalkeepersCard, />gespeeld<.*?>minuten<.*?>nul</s)
+    assert.match(goalkeepersCard, />gespeeld<.*?>minuten<.*?>de nul</s)
     assert.match(goalkeepersCard, /<th scope="row">.*?Brandsma.*?<th scope="row">.*?Oosting/s)
     assert.match(playingTimeHtml, /<form [^>]*action="\/spelers\/speeltijd\/kies"/)
     assert.doesNotMatch(playingTimeHtml, /Alle seizoenen/)

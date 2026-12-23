@@ -102,7 +102,7 @@ describe('the cards in the table Per seizoen', () => {
 
     // The last item ends on its word, and the legend closes before the sentences (no stop).
     expect(html).toMatch(/ rood<\/span><\/span><\/span>[^<.]/u)
-    expect(legendsOf(html)).toEqual(['gespeeld, minuten, nul, tegendoelpunten, geel, rood'])
+    expect(legendsOf(html)).toEqual(['gespeeld, minuten, de nul, tegendoelpunten, geel, rood'])
   })
 
   it('puts the narrow classes on the header, the cells and the legend of the minutes and of geel', () => {
@@ -170,11 +170,20 @@ describe('the table Per seizoen', () => {
     ])
     expect(html.indexOf('2004/05')).toBeLessThan(html.indexOf('2003/04'))
     expect(html).toContain('<a href="/spelers/2004-05"><span class="hf-data-table-whole">2004/05</span></a>')
-    expect(html).toContain('<span class="hf-meta hf-data-table-aside">nr. 35</span>')
+    expect(html).toContain(
+      '<span class="hf-meta hf-data-table-aside"><span aria-hidden="true">nr.\u00a035</span><span class="hf-visually-hidden">rugnummer 35</span></span>',
+    )
     expect(html).toContain('<tr class="hf-data-table-total"><th scope="row">Totaal</th>')
     expect(html).toMatch(
       /<th scope="row">Totaal<\/th><td class="hf-numeric">60<\/td><td class="hf-numeric hf-more-narrowest">5\.000<\/td><td class="hf-numeric hf-more-column">56<\/td><td class="hf-numeric">10<\/td><td class="hf-numeric">2<\/td><td class="hf-numeric hf-more-column">4<\/td><td class="hf-numeric hf-more-column">0<\/td>/,
     )
+  })
+
+  it('gives both shirt numbers of a season in which he changed, in words for a screen reader', () => {
+    const html = render([season('2026/27', { previousShirtNumber: 22, shirtNumber: 1 })])
+
+    expect(html).toContain('<span aria-hidden="true">nr.\u00a022\u00a0→\u00a01</span>')
+    expect(html).toContain('<span class="hf-visually-hidden">rugnummer 22, daarna 1</span>')
   })
 
   it('has a row with a sign between two spells, read as "niet bij sc Heerenveen", and none between seasons that follow', () => {
@@ -191,19 +200,19 @@ describe('the table Per seizoen', () => {
     expect(render([season('2004/05'), season('2003/04')])).not.toContain('hf-data-table-gap')
   })
 
-  it('has gespeeld, nul, tegendoelpunten, geel and rood for a goalkeeper, and not the matches he started or his goals', () => {
+  it('has gespeeld, de nul, tegendoelpunten, geel and rood for a goalkeeper, and not the matches he started or his goals', () => {
     const keeper = { assists: undefined, cleanSheets: 9, conceded: 30, goals: 0, started: 30 }
     const html = render([season('2004/05', keeper)], true)
 
     expect(html.match(/<span title="[^"]+">/g)).toEqual([
       '<span title="Gespeeld">',
       '<span title="Minuten">',
-      '<span title="Nul">',
+      '<span title="De nul">',
       '<span title="Tegendoelpunten">',
       '<span title="Geel">',
       '<span title="Rood">',
     ])
-    expect(legendsOf(html)).toEqual(['gespeeld, minuten, nul, tegendoelpunten, geel, rood'])
+    expect(legendsOf(html)).toEqual(['gespeeld, minuten, de nul, tegendoelpunten, geel, rood'])
     expect(html).toContain('van begin tot eind')
   })
 

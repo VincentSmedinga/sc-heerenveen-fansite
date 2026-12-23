@@ -90,7 +90,7 @@ export const allPlayersGroups = [
   { columns: ['gespeeld', 'minuten', 'aandeel speeltijd', 'volle wedstrijden'], name: 'Speeltijd' },
   { columns: ['basis', 'gewisseld', 'ingevallen', 'doelpunten als invaller'], name: 'Wissels' },
   { columns: ['doelpunten', 'assists', 'doelpunten en assists', 'minuten per doelpunt'], name: 'Doelpunten' },
-  { columns: ['geel', 'rood', 'nul'], name: 'Kaarten en keepers' },
+  { columns: ['geel', 'rood', 'de nul'], name: 'Kaarten en keepers' },
 ] as const
 
 /** The order the table starts in when the address says nothing: the minutes, the most first. */

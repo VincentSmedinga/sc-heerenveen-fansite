@@ -119,7 +119,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
       'minuten per doelpunt',
       'geel',
       'rood',
-      'nul',
+      'de nul',
     ])
     expect(html).toMatch(/<th[^>]*aria-sort="descending"[^>]*>.*?minuten/s)
     // Vos and Mees have the same minutes: the one with the earlier surname stands first.

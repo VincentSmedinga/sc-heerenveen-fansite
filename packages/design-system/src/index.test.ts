@@ -59,6 +59,7 @@ const components = [
   'RoundButton',
   'RoundResults',
   'ScoreGrid',
+  'ShirtNumber',
   'Select',
   'SourcesDisclosure',
   'StandingsTable',
