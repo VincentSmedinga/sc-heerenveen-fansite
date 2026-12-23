@@ -2,19 +2,7 @@ import type { PlayerSource } from '@fansite/db/schema'
 import type { PageMainProps } from '@fansite/design-system'
 import type { Metadata } from 'next'
 
-import {
-  Card,
-  DataTable,
-  Heading,
-  Link,
-  List,
-  Notice,
-  Page,
-  SeasonPicker,
-  Strong,
-  Tag,
-  Text,
-} from '@fansite/design-system'
+import { Card, DataTable, Heading, Link, Notice, Page, SeasonPicker, Tag, Text } from '@fansite/design-system'
 
 import { compact } from '#src/beheer/density'
 import { personQualityPath } from '#src/beheer/person-table'
@@ -28,6 +16,7 @@ import { describePeriod, describeShowDelay } from '#src/matches'
 import { squadKeptFor } from '#src/season-squad'
 import { seasonChoices, seasonFromSlug, seasonSlug } from '#src/seasons'
 
+import { ListsCard } from '../ListsCard'
 import { addPlayerPath, playerPath, playersPath } from './paths'
 import { SquadMarkCard } from './SquadMarkCard'
 
@@ -218,19 +207,15 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
       </Page.Cell>
       {/* A grid stretches each card over the height of the other. */}
       <Page.Cell area="lists" style={{ display: 'grid' }}>
-        <Card aria-labelledby="andere-lijsten-kop">
-          <Heading id="andere-lijsten-kop" level={2}>
-            Andere lijsten
-          </Heading>
-          <List lines role="list">
-            <List.Item>
-              <Strong>
-                <Link href={personQualityPath}>Kwaliteit van personen</Link>
-              </Strong>
-              <Text appearance="meta">Wat we missen, per letter</Text>
-            </List.Item>
-          </List>
-        </Card>
+        <ListsCard
+          lists={[
+            {
+              href: personQualityPath,
+              name: 'Kwaliteit van personen',
+              note: 'Wat we missen, per letter',
+            },
+          ]}
+        />
       </Page.Cell>
       {hasMarkCard ? (
         <Page.Cell area="mark" style={{ display: 'grid' }}>

@@ -15,7 +15,8 @@ import {
   Text,
 } from '@fansite/design-system'
 
-import { adminAreas } from '#src/beheer/areas'
+import { ListsCard } from '#src/app/beheer/ListsCard'
+import { adminAreas, listsAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { plural } from '#src/beheer/plural'
 import { requireRole } from '#src/beheer/require-role'
@@ -23,9 +24,7 @@ import { listSupporters } from '#src/beheer/supporter-management'
 import { getDatabase } from '#src/database'
 import { FocusOnLoad } from '#src/FocusOnLoad'
 
-import { forgetAddress } from './adressen/actions'
-import { listPath, supporterPath, supportersPath } from './paths'
-import { ForgetAddressForm } from './SupporterForms'
+import { addressPath, listPath, supporterPath, supportersPath } from './paths'
 
 // Render on each request: who is logged in and which accounts exist are not known when the site
 // is built.
@@ -43,8 +42,8 @@ const first = (value: string | string[] | undefined) => (typeof value === 'strin
 
 // The accounts of supporters for the editors (issue 1458): the newest first, a search on a part
 // of the screen name, and a page at a time. The list has no e-mail address, for any role. The
-// owner also has the form to let a blocked address sign up again. The screen name is text,
-// never HTML.
+// owner also has a link to the page that lets a blocked address sign up again. The screen name
+// is text, never HTML.
 export default async function SupportersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { role } = await requireRole('owner', 'editor')
 
@@ -53,7 +52,7 @@ export default async function SupportersPage({ searchParams }: { searchParams: P
   const result = await listSupporters(getDatabase().db, query, Number.parseInt(first(pagina), 10))
 
   return (
-    <Page.Main areas={adminAreas} className={compact}>
+    <Page.Main areas={role === 'owner' ? listsAreas : adminAreas} className={compact}>
       <Page.Cell area="head">
         <Heading level={1}>Fans</Heading>
         <Text appearance="intro">
@@ -61,6 +60,15 @@ export default async function SupportersPage({ searchParams }: { searchParams: P
           melden zo&apos;n naam via Contact.
         </Text>
       </Page.Cell>
+      {role === 'owner' ? (
+        <Page.Cell area="lists">
+          <ListsCard
+            lists={[
+              { href: addressPath, name: 'Een geblokkeerd adres weer toelaten', note: 'Alleen voor de eigenaar' },
+            ]}
+          />
+        </Page.Cell>
+      ) : null}
       <Page.Cell area="main">
         {fout === 'weg' ? (
           <>
@@ -124,18 +132,6 @@ export default async function SupportersPage({ searchParams }: { searchParams: P
             />
           ) : null}
         </Card>
-        {role === 'owner' ? (
-          <Card aria-labelledby="adres-kop" surface="soft">
-            <Heading id="adres-kop" level={2}>
-              Een geblokkeerd adres weer toelaten
-            </Heading>
-            <Text>
-              Als een geblokkeerd account verdwijnt, bewaart de site 12 maanden de hash van het adres, zodat het niet
-              opnieuw kan aanmelden. Hier haal je die eerder weg.
-            </Text>
-            <ForgetAddressForm action={forgetAddress} />
-          </Card>
-        ) : null}
       </Page.Cell>
     </Page.Main>
   )

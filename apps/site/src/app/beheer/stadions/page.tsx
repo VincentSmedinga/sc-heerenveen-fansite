@@ -3,7 +3,8 @@ import type { Metadata } from 'next'
 import { listAdminStadiums } from '@fansite/db/stadium-admin'
 import { Card, DataTable, Heading, Link, Notice, Page, Tag, Text } from '@fansite/design-system'
 
-import { toolbarAreas } from '#src/beheer/areas'
+import { ListsCard } from '#src/app/beheer/ListsCard'
+import { shortListAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { stadiumQualityPath } from '#src/beheer/quality'
 import { requireRole } from '#src/beheer/require-role'
@@ -33,7 +34,7 @@ export default async function StadiumsPage({ searchParams }: { searchParams: Pro
   const notice = typeof fout === 'string' ? notices[fout] : undefined
 
   return (
-    <Page.Main areas={toolbarAreas} className={compact}>
+    <Page.Main areas={shortListAreas} className={compact}>
       <Page.Cell area="head">
         <Heading level={1}>Stadions</Heading>
         <Text appearance="intro">
@@ -45,13 +46,19 @@ export default async function StadiumsPage({ searchParams }: { searchParams: Pro
         <Text>
           <Link href={groundPath('nieuw')}>Nieuw stadion</Link>
         </Text>
-        <Text>
-          <Link href={clubsPath}>Clubs en hun stadions</Link>
-        </Text>
-        <Text>
-          <Link href={stadiumQualityPath}>Wat ontbreekt</Link>
-        </Text>
       </Page.Toolbar>
+      <Page.Cell area="lists">
+        <ListsCard
+          lists={[
+            { href: clubsPath, name: 'Clubs en hun stadions', note: 'Welke club waar speelde' },
+            {
+              href: stadiumQualityPath,
+              name: 'Wat ontbreekt',
+              note: 'Ontbrekende gegevens van stadions en wedstrijden',
+            },
+          ]}
+        />
+      </Page.Cell>
       <Page.Cell area="main">
         {notice === undefined ? null : <Notice>{notice}</Notice>}
         <Card aria-labelledby="stadions-kop">

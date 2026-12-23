@@ -6681,6 +6681,7 @@
   De controle van `e2e/admin-phone.spec.ts` kijkt of de pagina niet breder wordt dan het scherm.
 - **Alternatieven:** het stadion in Gegevens laten tellen, zoals eerst (de tabel blijft op zeven kolommen, maar een gat in het stadion valt weg tussen toeschouwers en scheidsrechter); een lijst van wedstrijden zonder stadion onder Stadions (een plek meer om te zoeken, naast de tabel van de seizoenen).
 - **Later:** vervangt de regel in _Een naam van een stadion is niet uniek, en een wedstrijd wordt gekoppeld met naam, dag en thuisclub_ (`hosting-en-data.md`) dat de wedstrijd zonder stadion als gat in Gegevens staat.
+- **Later:** sinds 23 december 2026 staat de link "Wat ontbreekt" niet meer in de balk, maar in de kaart "Andere lijsten" naast de lijst (#2422, zie _Elke pagina van het beheer volgt dezelfde indeling_).
 
 ## De clubs staan onder `/beheer/clubs`, met de clubs zonder land eronder, en Kwaliteit is uit de balk
 
@@ -6695,6 +6696,7 @@
   De rollen blijven: de eigenaar en de redacteuren zien de pagina's, een auteur krijgt "niet gevonden".
 - **Waarom:** de redactie zoekt het land van een club bij de clubs, en met de laatste lijst verhuisd heeft Kwaliteit geen reden meer (#1303).
 - **Alternatieven:** `/beheer/clubs/land` (een club die zo heet botst dan met zijn eigen adres; `kwaliteit` heet geen club, en het is de naam die Stadions en Wedstrijden ook gebruiken); een doorverwijzing van `/beheer/clubnamen` (zie _De oude adressen onder `/beheer/kwaliteit` krijgen geen doorverwijzing_).
+- **Later:** sinds 23 december 2026 staat de link naar de clubs zonder land in de kaart "Andere lijsten" naast de lijst, met het aantal eronder (#2422, zie _Elke pagina van het beheer volgt dezelfde indeling_).
 
 ## Een gat dat niemand kan vullen is te markeren als niet beschikbaar
 
@@ -6804,6 +6806,9 @@
   Een nummer is een club, zoals de importer ook twee artikelen als twee clubs ziet.
   Een eerdere naam hoort bij zijn jaren, maar niet elke redacteur weet ze, dus het seizoen is vrij.
 - **Alternatieven:** altijd de club met een nummer laten blijven, zonder keuze; het nummer van de club die blijft houden en dat van de ander weggooien; de oude slug omleiden; een eigen tabel met samenvoegingen; altijd alleen een andere naam, de jaren later invullen in het formulier van de club.
+- **Later:** sinds 23 december 2026 staat ook de keuze van de twee clubs op deze pagina, en niet meer onder de lijst van clubs (#2422).
+  De lijst linkt ernaartoe vanuit de kaart "Andere lijsten".
+  Zonder `club` en `met` toont de pagina alleen de keuze; een keuze die niet kan toont de melding met de keuze eronder (zie _Elke pagina van het beheer volgt dezelfde indeling_).
 
 ## De kaart Per competitie toont elke Europese competitie op een eigen regel
 
@@ -7584,6 +7589,7 @@
 - **Waarom:** een blokkade is anders te ontlopen door op te heffen en opnieuw aan te melden.
   Een hash vertelt niet wie het was, en 12 maanden is lang genoeg om misbruik te ontmoedigen en kort genoeg om niet te blijven staan.
 - **Alternatieven:** het adres zelf bewaren (een lijst van mensen die we niet willen); een aparte taak die oude rijen opruimt (een taak meer om te laten draaien, voor een tabel die zelden een rij heeft); de naam bewaren (dezelfde naam is voor een ander weer vrij).
+- **Later:** sinds 23 december 2026 vult de eigenaar het adres in op een eigen pagina, `/beheer/supporters/adressen`, en niet meer onder de lijst van accounts (#2422, zie _Elke pagina van het beheer volgt dezelfde indeling_).
 
 - **Datum:** 21 november 2026
 - **Besluit:** elke aanpassing, blokkade, opheffing van een blokkade en het weghalen van een hash komt in het logboek van het beheer als `supporter.rename`, `supporter.block`, `supporter.unblock` of `supporter.forget-address`, met wie het deed, het nummer van het account en bij een blokkade de reden.
@@ -13420,6 +13426,41 @@
 - **Waarom:** voor bezoekers is hij dan geen speler van ons (#2412), en zijn eigen pagina met verhalen bestaat niet.
 - **Alternatieven:** het verhaal tonen met zijn naam zonder link.
 
+## Elke pagina van het beheer volgt dezelfde indeling
+
+- **Datum:** 23 december 2026
+- **Besluit:** elke pagina van het beheer volgt deze regels (#2421).
+  - **Hoofdkolom:** daarin staat waarvoor je kwam, het formulier of de lijst.
+    Een formulier staat in een kaart.
+    Wat je eerst moet beslissen (verschillen, wachtende wijzigingen, waarschuwingen) staat erboven.
+  - **Werklijst:** een lijst waarin je werkt (wedstrijden, spelers, de kwaliteitstabellen) houdt de volle breedte.
+    Kaarten die zeggen wat je nu kunt doen staan erboven, blauw en naast elkaar.
+    Andere kaarten staan eronder.
+  - **Korte lijst en bewerkpagina:** een korte lijst (clubs, stadions, fans) en een bewerkpagina hebben een zijkolom met feiten, acties op het geheel (wat iets weghaalt als laatste) en andere lijsten.
+  - **Links naar andere lijsten:** die staan in een kaart, nooit los rond een tabel.
+    Onder een brede tabel zonder kaarten staan ze op één rij onder de kop.
+    "Terug" staat boven de titel.
+  - **Tweede formulier:** een tweede formulier naast een lijst krijgt een eigen pagina met een link ernaartoe.
+  - **Telefoon:** de volgorde van de pagina telt.
+    Een korte lijst toont eerst de zijkaart, een bewerkpagina eerst het formulier, en een werklijst houdt de kaarten boven en onder zoals op een breed scherm.
+    We herschikken niet met alleen CSS.
+  - **Niet:** de pagina van een wedstrijd, het wedstrijdverslag en de pagina van een persoon veranderen niet van indeling.
+- **Waarom:** de pagina's groeiden een voor een, waardoor links en formulieren onder lange tabellen terechtkwamen.
+- **Alternatieven:** een zijkolom naast brede tabellen (de namen en letters worden dan te krap), of het tweede formulier in de zijkolom (op een telefoon zakt het dan onder de tabel).
+
+## Clubs, Stadions en Fans zetten de andere lijsten in een kaart naast de lijst
+
+- **Datum:** 23 december 2026
+- **Besluit:** op Clubs, Stadions en Fans staat rechts van de lijst de kaart "Andere lijsten" (`src/app/beheer/ListsCard.tsx`), op een telefoon erboven (#2422).
+  - **Clubs:** "Clubs zonder land", met het aantal eronder, en "Twee clubs samenvoegen".
+  - **Stadions:** "Clubs en hun stadions" en "Wat ontbreekt".
+    "Nieuw stadion" blijft een link onder de inleiding.
+  - **Fans:** "Een geblokkeerd adres weer toelaten", alleen voor de eigenaar.
+    Een redacteur ziet geen kaart en geen lege kolom.
+  - **Nieuwe pagina:** `/beheer/supporters/adressen` heeft het formulier voor een geblokkeerd adres, alleen voor de eigenaar.
+- **Waarom:** zie _Elke pagina van het beheer volgt dezelfde indeling_.
+- **Alternatieven:** de links boven de lijst laten staan en de formulieren eronder.
+
 ## De lijsten van Wedstrijden en Spelers houden de volle breedte, met hun links in kaarten
 
 - **Datum:** 23 december 2026
@@ -13428,7 +13469,7 @@
   Onder de lijst van de spelers staan de witte kaarten "Andere lijsten" en "Selectie compleet" naast elkaar.
   "Speler toevoegen" blijft onder de inleiding.
   Een telefoon, het toetsenbord en de schermlezer volgen de volgorde van de code.
-- **Waarom:** een kolom naast de tabel maakt de tabel te smal.
+- **Waarom:** zie _Elke pagina van het beheer volgt dezelfde indeling_: een kolom naast de tabel maakt de tabel te smal.
   Je komt voor de lijst, en "Andere lijsten" en "Selectie compleet" zeggen niet wat er nu moet gebeuren.
 - **Alternatieven:** een zijkolom naast de tabel; de twee kaarten boven de lijst van de spelers.
 
