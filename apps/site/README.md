@@ -614,7 +614,7 @@ Tot en met 1994/95 gaf een overwinning 2 punten, en vanaf 1995/96 geeft ze er 3 
 
 De themapagina's wijzen naar elkaar (`src/ThemeLinks.tsx`, #1818).
 
-- **De regel "Sinds 1990/91"** staat bij een seizoen op Resultaten, Doelpunten en Rondom, onder de kerngetallen (`sinceLine`).
+- **De regel "Sinds 1990/91"** staat bij een seizoen op Resultaten, Doelpunten en Rondom van Wedstrijden, onder de kerngetallen (`sinceLine`).
   Hij zet het seizoen naast alle seizoenen: "Sinds 1990/91: 580–320–500 in 1.400 wedstrijden.", met de doelpunten op Doelpunten en het gemiddelde thuis op Rondom.
   De getallen zijn die van de pagina van alle seizoenen, bij de keuze die de pagina telt, en "Toon alle seizoenen" gaat daarheen met die keuze.
   Het eerste seizoen is het eerste waarvan we wedstrijden hebben.
@@ -823,6 +823,7 @@ Droeg een speler in een seizoen twee rugnummers, dan tonen Per seizoen en Loopba
 De grafiek per seizoen toont achter elk getal de gespeelde wedstrijden, behalve bij een verdediger en bij de doelpunten van een seizoen met maar een deel van de opstellingen, en Wanneer hij scoort heeft een tabel per helft (#2493).
 `src/player-milestones.ts` kiest het debuut, het basisdebuut, het eerste doelpunt (keeper en verdediger: de eerste keer de nul) en de laatste wedstrijd, en alleen wat zeker is.
 De regels staan in `docs/beslissingen/site.md`, en Loopbaan laat die momenten weg.
+In de kaart "Tegen ons" (`PlayerAgainstCard`) staat een balletje voor elk doelpunt.
 
 De pagina Cijfers van Spelers en alles eronder bestaan niet meer, zonder omleiding (#1890): het adres `cijfers` onder `/spelers`, met een seizoen, met `alle` en met `kies`, is "niet gevonden" (de smoke test controleert dat).
 `cijfers` blijft een gereserveerd adres onder `/spelers` (`reservedPlayerSlugs`), net als `doelpunten`, `speeltijd`, `historie`, `kies`, `overzicht` en `zoeken`, zodat het nooit de pagina van een speler wordt.
@@ -862,12 +863,12 @@ De jaren bij de club komen uit de seizoenen in de selectie (`getPersonSeasons`, 
 Onder de kaart staat van hoeveel gespeelde wedstrijden we de doelpuntenmakers niet kennen.
 De kaart Records (`#records`, `PlayerRecordsCard`, met `playerRecordsOf` in `src/all-time-players.ts`): de meeste doelpunten in één seizoen (de eerste plaats van Clubtopscorer per seizoen) en in één wedstrijd, de jongste en de oudste doelpuntenmaker (de leeftijd in jaren en dagen op de dag van de wedstrijd, uit `getPersonBirthDates`; een speler zonder volledige geboortedatum telt niet mee, en de datum zelf staat nooit op de pagina) en het snelste doelpunt (alleen met een minuut van 1 tot en met 90).
 Delen spelers een record, dan staan ze allemaal op de regel, en de wedstrijd is een link als ze een pagina heeft.
-De kaarten Hattricks (`#hattricks`: het aantal en de eerste vijf plaatsen, met onder aan de link naar de lijstpagina met alle hattricks), Strafschoppen benut (`#strafschoppen`: de eerste vijf plaatsen en het totaal) en Meeste seizoenen in de selectie (`#meeste-seizoenen-in-de-selectie`, `SquadSeasonsCard`: de eerste vijf plaatsen met de jaren bij de club en het aantal seizoenen, uit `getPersonSeasons` en `getSquadPeople`; ze volgt de keuze van competitie niet), dan de kaarten Doelpunten per linie (`#doelpunten-per-linie`) en Doelpunten per land (`#doelpunten-per-land`, de vijf landen met de meeste doelpunten; `GoalGroupsCards`, geteld door `goalsByLineOf` en `goalsByCountryOf` met `getPersonTraits`; ze volgen de keuze van competitie en laten een doelpunt zonder persoon, linie of land buiten de staven, met een zin die zegt van hoeveel doelpunten we de linie of het land niet kennen), en de bronvermelding.
+De kaarten Hattricks en strafschoppen (`#hattricks-en-strafschoppen`, zie _Doelpunten van de spelers_) en Meeste seizoenen in de selectie (`#meeste-seizoenen-in-de-selectie`, `SquadSeasonsCard`: de eerste vijf plaatsen met de jaren bij de club en het aantal seizoenen, uit `getPersonSeasons` en `getSquadPeople`; ze volgt de keuze van competitie niet), dan de kaarten Doelpunten per linie (`#doelpunten-per-linie`) en Doelpunten per land (`#doelpunten-per-land`, de vijf landen met de meeste doelpunten; `GoalGroupsCards`, geteld door `goalsByLineOf` en `goalsByCountryOf` met `getPersonTraits`; ze volgen de keuze van competitie en laten een doelpunt zonder persoon, linie of land buiten de staven, met een zin die zegt van hoeveel doelpunten we de linie of het land niet kennen), en de bronvermelding.
 Een kaart zonder inhoud in de gekozen competitie ontbreekt.
 De kaarten Assists, Betrokken bij doelpunten en Invallers die scoorden staan hier niet: we hebben de opstellingen van alle seizoenen niet, en `/spelers/doelpunten/alle` leest de verslagen niet.
 De kaarten Alle spelers, Minuten, Kaarten, Doelmannen, Negentig minuten, Starters en Finishers (`AllPlayersCard`, `RankingCard` en `GoalkeepersCard` in `src/ReportFiguresCards.tsx`, #832, #1224, #1881, #1893 en #1894) staan op Speeltijd, alleen bij een seizoen met minstens één verslag dat `klaar` is (zie hieronder).
 Doelpunten van een seizoen (`PlayerGoalsPage` in `app/spelers/doelpunten/goals-page.tsx`) heeft twee kolommen van gelijke breedte (`columns="equal"` van `ThemePage`, #2311): links de spelers, op het witte vlak, rechts de doelpunten zelf, op het zachte.
-Links staan Doelpuntenmakers, Assists en Betrokken bij doelpunten, rechts Matchwinnaars, Records, Hattricks, Strafschoppen, Invallers die scoorden en Doelpunten per linie.
+Links staan Doelpuntenmakers, Assists en Betrokken bij doelpunten, rechts Matchwinnaars, Records, Hattricks en strafschoppen, Invallers die scoorden en Doelpunten per linie.
 `RankingCard` en `MatchWinnersCard` hebben daarvoor een prop `surface`.
 De drie kaarten en de kolom minuten per doelpunt uit de verslagen lezen de verslagen van het seizoen en de gekozen competitie (`loadReportFigures` in `src/report-page-data.ts`, dat Speeltijd deelt).
 Assists en Invallers die scoorden staan er bij elk seizoen met minstens één verslag dat `klaar` is, ook als de gekozen competitie er geen heeft.
@@ -918,15 +919,15 @@ Het is een themapagina zoals die van Wedstrijden (zie `ThemePage`), met de adres
 De link staat in de balk van Spelers (zie _De balk van Spelers_).
 
 - **De pagina van een seizoen** is `PlayerGoalsPage` in `app/spelers/doelpunten/goals-page.tsx`: de brede kolom heeft Doelpuntenmakers (`TopScorersCard`, zonder het oude anker `#topscorers`), Matchwinnaars (zie hieronder) en Records (`PlayerRecordsCard`, zonder de meeste doelpunten in een seizoen).
-  De smalle kolom heeft Hattricks met de dubbelslagen (`SeasonHattricksCard`, uit `specialGoalsOf`), Strafschoppen (`PlayerPenaltiesCard`) en Doelpunten per linie.
+  De smalle kolom heeft Hattricks en strafschoppen (zie hieronder) en Doelpunten per linie.
 - **Alle seizoenen** is `AllPlayerGoalsPage` in `app/spelers/doelpunten/all-goals-page.tsx`: de kaart Doelpuntenmakers is hier de lijst van alle seizoenen met de jaren bij de club (`AllTimeScorersCard`, met hetzelfde anker `#doelpuntenmakers`), met Matchwinnaars en Records eronder (Records met het seizoen bij elke regel).
-  De smalle kolom heeft Hattricks (`HattricksCard`), Strafschoppen met de top 5, Doelpunten per linie en Doelpunten per land.
+  De smalle kolom heeft Hattricks en strafschoppen, Doelpunten per linie en Doelpunten per land.
   Een kaart zonder doelpunt om te tonen staat er niet.
 - **De lijstpagina met alle doelpuntenmakers** (`app/spelers/doelpunten/doelpuntenmakers`, #2056) toont elke speler met een doelpunt in één `TopScorersTable` met `showYears` (zie _Lijstpagina's_).
 - **De lijstpagina met alle hattricks** (`app/spelers/doelpunten/hattricks`, #2059) toont elke hattrick in een `DataTable` met tekst: de datum, de speler en de wedstrijd als `ShortMatch`, de nieuwste bovenaan.
   De wedstrijd is een link als ze een pagina heeft, en vanaf vier doelpunten staat het aantal achter de naam.
   De datum sorteert op de dag, de speler op de achternaam en de wedstrijd op de tegenstander.
-  De kaart Hattricks van alle seizoenen linkt er altijd heen.
+  De kaart Hattricks en strafschoppen van alle seizoenen linkt er altijd heen.
 - **De lijstpagina met alle matchwinnaars** (`app/spelers/doelpunten/matchwinnaars`, #2060) toont elke matchwinnaar in één `TopScorersTable` met `showYears`.
   Onder de kop staan de uitleg van het woord en het aantal spelers.
   Een rij klapt open en toont de zeges, met bij elke zege de wedstrijd, de datum, de competitie en de minuut.
@@ -940,15 +941,18 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   We volgen zo'n zege als de doelpunten in het verslag samen de uitslag zijn, en bij een andere uitslag dan 1–0 elk doelpunt een minuut heeft.
   Was het beslissende doelpunt een eigen doelpunt van de tegenstander, dan is er geen matchwinnaar van ons.
   De regel over de gegevens zegt van hoeveel zeges met één doelpunt verschil we niet weten of er een matchwinnaar was, en in hoeveel zeges een eigen doelpunt beslissend was.
-  Bij een seizoen heeft het gesloten blok "Toon de wedstrijden" de zeges van de spelers in de tabel, de nieuwste eerst, als `List` met `lines`.
-  Elke zege is een `ShortMatch`, met daaronder de datum, de speler en de minuut (`MetaLine` en `ShortGoal`, ook bij "Tegen ons", waar een balletje voor elk doelpunt staat).
-  Kennen we de minuut niet, dan staan er de datum en de speler; een strafschop houdt "str.", met "str.: strafschop" onder de lijst.
-  De kaart van alle seizoenen heeft dat blok niet, en linkt naar de lijstpagina als er een speler op staat.
+  Bij een seizoen heeft elke speler een eigen rij, ook op een gedeelde plaats, die opent met de zeges die de speler besliste, de nieuwste eerst, zoals op de lijstpagina (#2485).
+  De kaart van alle seizoenen opent geen rijen, en linkt naar de lijstpagina als er een speler op staat.
   Een seizoen zonder zege heeft de kaart niet.
   Heeft een seizoen of keuze wel zeges maar geen matchwinnaar, dan zegt een zin dat (`noMatchWinnerSentence`).
   Volgen we elke zege met één doelpunt verschil, dan had geen zege een matchwinnaar; anders kennen we er geen.
   De kaart volgt de keuze van de competitie, en de beslissingen staan in `docs/beslissingen/redactie.md`.
-- **De kaarten Records, Hattricks en Strafschoppen** nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden (`playerRecordsOf`, `hattricksOf` en `penaltiesOf` in `src/all-time-players.ts`).
+- **De kaart Hattricks en strafschoppen** (`#hattricks-en-strafschoppen`, `src/PlayerGoalsCards.tsx`, #2485) staat zacht in de smalle kolom.
+  Bij een seizoen (`SeasonHattricksAndPenaltiesCard`) zijn de delen Hattricks, Dubbelslagen (uit `specialGoalsOf`) en Strafschoppen.
+  Bij alle seizoenen (`AllTimeHattricksAndPenaltiesCard`) zijn het Hattricks (het aantal, de eerste vijf en de link naar de lijstpagina) en Strafschoppen (de eerste vijf en de zin).
+  Zonder hattrick valt dat deel weg, zonder doelpunt de hele kaart.
+  De regel over de gegevens staat één keer, onderaan.
+- **De kaarten Records, Hattricks en strafschoppen** nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden (`playerRecordsOf`, `hattricksOf` en `penaltiesOf` in `src/all-time-players.ts`).
   De geboortedatums en de adressen van de pagina's van de wedstrijden komen uit `src/player-goal-data.ts`.
   Kan de pagina ze niet lezen, dan toont ze de kaarten zonder, en logt ze de fout.
 - **De kerngetallen** komen uit `playerGoalsOf` (`src/player-goals.ts`) en `playerGoalsKeyFigures` (`src/statistics-key-figures.ts`): de doelpunten van de spelers, hoeveel spelers scoorden (geteld zoals `topScorersOf` telt), de benutte strafschoppen en de eigen doelpunten, met in de naam hoeveel er voor en tegen ons waren.
@@ -1224,7 +1228,7 @@ Een kaart die alleen de Eredivisie telt, zegt "de Eredivisie".
 De bijschriften van de kaarten noemen wat meetelt: "de Eredivisie en de play-offs", of met beide "de Eredivisie, de KNVB Beker en de play-offs" (`competitionNames`).
 Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt Alles alleen de wedstrijden die er zijn.
 
-De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Per dag en tijd, Toeschouwers, Uitslagen geteld, Doelpuntenmakers, Hattricks, Doelpunten per linie, Doelpunten per land (op `/spelers/doelpunten/alle`), Matchwinnaars, De nul gehouden, Doelpunten per kwartier, Doelpunten in een wedstrijd en Records.
+De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Per dag en tijd, Toeschouwers, Uitslagen geteld, Doelpuntenmakers, Hattricks en strafschoppen, Doelpunten per linie, Doelpunten per land (op `/spelers/doelpunten/alle`), Matchwinnaars, De nul gehouden, Doelpunten per kwartier, Doelpunten in een wedstrijd en Records.
 De kaarten Verloop van het seizoen en Hoe de wedstrijden verlopen tellen alleen de competitie van het seizoen, omdat ze op de speelrondes en de stand na 90 minuten rusten.
 Dat is de Eredivisie, of de Eerste divisie in een seizoen met wedstrijden daarvan (`leagueOf` in `src/matches.ts`).
 Ze staan op Seizoen, dat geen schakelaar heeft, en elk noemt de competitie in zijn label en in zijn laatste regel, zoals "Alleen de Eerste divisie".

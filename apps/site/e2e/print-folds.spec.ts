@@ -13,7 +13,7 @@ const rows = [
 ].join(', ')
 
 /** A theme page each with folds and the full credit; Historie also has a list cut short. */
-const paths = ['/wedstrijden/historie', '/wedstrijden/seizoen', '/spelers/doelpunten']
+const paths = ['/wedstrijden/historie', '/wedstrijden/seizoen', '/spelers/historie']
 
 /** How many folds there are, and how many of them don't show what is behind them. */
 const foldsOf = (page: Page) =>

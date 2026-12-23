@@ -37,7 +37,7 @@ import { formatTableDay } from './match-format'
 import { scorersCoverage } from './matches'
 import { imageCredit } from './MatchViews'
 import { textSortName } from './player-name'
-import { allHattricksPath, allScorersPath, clubTopScorersPath } from './season-page'
+import { allScorersPath, clubTopScorersPath } from './season-page'
 import { seasonAddress } from './seasons'
 
 // The cards of the page Spelers · Cijfers with the choice "Alle seizoenen" (#1219). They count
@@ -240,44 +240,6 @@ export function ClubTopScorersTable({
       }))}
       sortable={sortable}
     />
-  )
-}
-
-/**
- * The card Hattricks: how many there are and the players with the most of them, from the first
- * five places. It ends with a link to the page that has every hattrick with its match, always,
- * because the matches are only there. The card is soft, in the sidebar.
- */
-export function HattricksCard({
-  competition,
-  coverage,
-  hattricks,
-  matches,
-}: {
-  competition: CompetitionChoice
-  /** The played matches of the card, and of them the ones whose goals we know. */
-  coverage?: { known: number; played: number }
-  hattricks: { top: CountPlace[]; total: number }
-  matches: readonly AllTimeMatch[]
-}) {
-  const { top, total } = hattricks
-
-  return (
-    <Card aria-labelledby="hattricks" shareable={imageCredit(true, undefined, [...matches])} surface="soft">
-      <Heading anchor id="hattricks" level={2}>
-        Hattricks
-      </Heading>
-      <Text>{total === 1 ? '1 hattrick' : `${formatNumber(total)} hattricks`}</Text>
-      <TopScorersTable
-        caption={`De top ${shortListPlaces} van de spelers met de meeste hattricks voor sc Heerenveen, in ${wordsOf(competition, matches)}`}
-        figure={tableColumns.hattricks}
-        rows={countRows(top)}
-      />
-      {coverage !== undefined && <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpunten')]} />}
-      <ListLink competition={competition} path={allHattricksPath}>
-        {total === 1 ? 'De hattrick' : `Alle ${formatNumber(total)} hattricks`}
-      </ListLink>
-    </Card>
   )
 }
 

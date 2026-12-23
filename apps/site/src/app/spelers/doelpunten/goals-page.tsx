@@ -17,7 +17,7 @@ import { SourceCredit, TopScorersCard } from '#src/MatchViews'
 import { MatchWinnersCard } from '#src/MatchWinnersCard'
 import { keyedBySeason, readBirthDates, readSeasonReportHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
-import { PlayerPenaltiesCard, SeasonHattricksCard } from '#src/PlayerGoalsCards'
+import { SeasonHattricksAndPenaltiesCard } from '#src/PlayerGoalsCards'
 import { reportsCoverSeason } from '#src/report-figures'
 import { loadReportFigures, loadReportSeasons, seasonHasGoalInvolvement } from '#src/report-page-data'
 import { RankingCard } from '#src/ReportFiguresCards'
@@ -26,8 +26,7 @@ import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchPara
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { playerGoalsKeyFigures } from '#src/statistics-key-figures'
-import { readAllTimeMatches, themeSeasonMetadata } from '#src/theme-data'
-import { playerGoalsSince, sinceLine } from '#src/ThemeLinks'
+import { themeSeasonMetadata } from '#src/theme-data'
 import { NoMatchesYet, ThemeChoices, ThemePage } from '#src/ThemePage'
 
 /** The title, description and canonical address of Doelpunten of Spelers of a season. */
@@ -46,11 +45,11 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
  * page (see ThemePage), the first of Spelers: the choices are the season and the competition,
  * the key figures count the goals of the players, and the two columns are as wide as each
  * other (#2311). The left column is the players: Doelpuntenmakers, Assists and Betrokken bij
- * doelpunten, all white. The right one is the goals themselves, all
- * soft: Matchwinnaars, Records, Hattricks, Strafschoppen, Invallers die scoorden and Doelpunten
- * per linie. Doelpunten per land counts all seasons, so a season has no such card. Records has
- * no most goals in a season, and a season without a known goal has no Records, Hattricks or
- * Strafschoppen; one without a win has no Matchwinnaars. The key figures and the cards count
+ * doelpunten, all white. The right one is the goals themselves, all soft: Matchwinnaars,
+ * Records, Hattricks en strafschoppen, Invallers die scoorden and Doelpunten per linie.
+ * Doelpunten per land counts all seasons, so a season has no such card. Records has no most
+ * goals in a season, and a season without a known goal has no Records and no Hattricks en
+ * strafschoppen; one without a win has no Matchwinnaars. The key figures and the cards count
  * all the matches, or those of one choice of competition; a choice without a match in the
  * season counts them all. A season that is over has its cards put the season on the image.
  *
@@ -64,9 +63,8 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
  * has none of these, no such line and the key figures of before: they are an extra.
  *
  * We know the scorers of some matches only, in some seasons: a line under the key figures says
- * from how many matches the numbers come. Under it stands the line "Sinds 1990/91: …", which
- * sets the season next to all seasons (see `sinceLine`). A season without a played match has a
- * sentence in place of the figures and the cards. A season that we have no matches of and a
+ * from how many matches the numbers come. A season without a played match has a sentence in
+ * place of the figures and the cards. A season that we have no matches of and a
  * value of `?competitie=` that is not known, or given twice, are the page "niet gevonden".
  */
 export async function PlayerGoalsPage({
@@ -122,10 +120,9 @@ export async function PlayerGoalsPage({
   const basedOn = basedOnSentence(goals)
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(new Date()) ? undefined : season
-  const [traits, birthDates, allMatches, matchHrefs] = await Promise.all([
+  const [traits, birthDates, matchHrefs] = await Promise.all([
     loadTraits(),
     readBirthDates(playerGoalsPath),
-    readAllTimeMatches(playerGoalsPath),
     readSeasonReportHrefs(playerGoalsPath, data.season),
   ])
   // The cards with the assists and the substitutes come from the match reports (#2311). They
@@ -156,7 +153,6 @@ export async function PlayerGoalsPage({
       />
     )
   const hasRecords = Object.keys(records).length > 0
-  const hasHattricks = goals.goals > 0
   const withMinutes = withReports && reportsCoverSeason(figures)
   const left = [
     'de doelpuntenmakers',
@@ -166,8 +162,7 @@ export async function PlayerGoalsPage({
   const right = [
     'de matchwinnaars',
     ...(hasRecords ? ['de records'] : []),
-    ...(hasHattricks ? ['de hattricks'] : []),
-    'de strafschoppen',
+    ...(goals.goals > 0 ? ['de hattricks en strafschoppen'] : []),
     ...(withReports ? ['de invallers die scoorden'] : []),
     'de doelpunten per linie',
   ]
@@ -191,12 +186,6 @@ export async function PlayerGoalsPage({
       line={
         <>
           {basedOn === undefined ? null : <Text appearance="meta">{basedOn}</Text>}
-          {sinceLine({
-            competition,
-            fact: playerGoalsSince(allMatches, competition),
-            path: playerGoalsPath,
-            since: seasons.at(-1) ?? season,
-          })}
           {figures === undefined || figures.seasonHasReports ? null : (
             <NoReportsLine competition={competition} latest={reportSeasons?.at(-1)} season={season} />
           )}
@@ -241,19 +230,10 @@ export async function PlayerGoalsPage({
                 surface="soft"
               />
             )}
-            {hasHattricks && (
-              <SeasonHattricksCard
-                coverage={coverage}
-                doubles={doubles}
-                hattricks={hattricks}
-                matches={data.matches}
-                seasonOnImage={imageSeason}
-              />
-            )}
-            <PlayerPenaltiesCard
-              competition={competition}
-              competitions={competitions}
+            <SeasonHattricksAndPenaltiesCard
+              doubles={doubles}
               goals={goals}
+              hattricks={hattricks}
               matches={data.matches}
               seasonOnImage={imageSeason}
             />
