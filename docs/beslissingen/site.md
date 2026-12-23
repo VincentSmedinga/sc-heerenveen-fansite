@@ -9678,7 +9678,8 @@
 - **Later:** zie _De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet_ (13 december 2026, #2057): onder de grafiek van Historie linkt "De seizoenen" nu naar de pagina met alle seizoenen, en de zin zegt dat de cijfers van alle seizoenen daar staan.
 - **Later:** zie _Europese scheidsrechters hebben op Rondom een eigen kaart en pagina_ (20 december 2026, #2243): op Rondom van alle seizoenen staat de kaart Scheidsrechters in de eerste kolom, en Scheidsrechters in Europa boven Toeschouwers in de tweede.
 - **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem.md` (22 december 2026): "Grootste zege" op de kaart "Meer van …" noemt de thuisclub eerst, met "uit" ervoor bij een uitwedstrijd (#2374).
-- **Later:** zie _Doelpunten van een seizoen heeft geen regel "Sinds …" onder de kerngetallen_ (23 december 2026, #2485): op Doelpunten van Spelers vervalt de regel. De themapagina's van Wedstrijden houden hem.
+- **Later:** zie _Doelpunten van een seizoen heeft geen regel "Sinds …" onder de kerngetallen_ (23 december 2026, #2485): op Doelpunten van Spelers vervalt de regel.
+  De themapagina's van Wedstrijden houden hem.
 
 ## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa
 
