@@ -143,7 +143,8 @@ describe('the list of the clubs', () => {
     const html = await list()
 
     expect(html).toContain('href="/beheer/clubs/kwaliteit"')
-    expect(html).toContain('Clubs zonder land (3)')
+    expect(html).toContain('>Clubs zonder land</a>')
+    expect(html).toContain('3 clubs zonder land')
   })
 
   it('filters on the clubs with a list of their own, and says so when there is none', async () => {

@@ -9,20 +9,19 @@ import {
   Form,
   Heading,
   Input,
-  Link,
   Notice,
   Page,
-  Select,
   Tag,
   Text,
 } from '@fansite/design-system'
 
-import { toolbarAreas } from '#src/beheer/areas'
+import { ListsCard } from '#src/app/beheer/ListsCard'
+import { shortListAreas } from '#src/beheer/areas'
 import { clubCountryListPath, countClubsWithoutCountry } from '#src/beheer/club-country'
-import { listMergeChoices } from '#src/beheer/club-merge'
 import { listAdminClubs, type NamesShow, searchClubs } from '#src/beheer/club-names'
 import { compact } from '#src/beheer/density'
 import { parseSearch, searchMaxLength } from '#src/beheer/items'
+import { plural } from '#src/beheer/plural'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 
@@ -56,19 +55,15 @@ export default async function ClubNamesPage({ searchParams }: { searchParams: Pr
   const shown = show === 'eigen-lijst' ? own : found
   const address = (choice: NamesShow) => listPath(choice === 'alles' ? undefined : choice, search)
   const withoutCountry = await countClubsWithoutCountry(getDatabase().db)
-  const choices = await listMergeChoices(getDatabase().db, 0)
   const notice = typeof fout === 'string' ? notices[fout] : undefined
 
   return (
-    <Page.Main areas={toolbarAreas} className={compact}>
+    <Page.Main areas={shortListAreas} className={compact}>
       <Page.Cell area="head">
         <Heading level={1}>Clubs</Heading>
         <Text appearance="intro">
           De pagina van een club zegt "Eerder" met de namen die de club droeg, als je hier de lijst invult. Een club
           zonder lijst heeft die regel niet.
-        </Text>
-        <Text>
-          <Link href={clubCountryListPath}>Clubs zonder land ({withoutCountry.total})</Link>
         </Text>
       </Page.Cell>
       <Page.Toolbar>
@@ -86,6 +81,21 @@ export default async function ClubNamesPage({ searchParams }: { searchParams: Pr
           </Button>
         </Form>
       </Page.Toolbar>
+      <Page.Cell area="lists">
+        <ListsCard
+          lists={[
+            {
+              href: clubCountryListPath,
+              name: 'Clubs zonder land',
+              note:
+                withoutCountry.total === 0
+                  ? 'Elke club heeft een land'
+                  : `${plural(withoutCountry.total, 'club', 'clubs')} zonder land`,
+            },
+            { href: mergePagePath, name: 'Twee clubs samenvoegen', note: 'Staat dezelfde club twee keer in de lijst?' },
+          ]}
+        />
+      </Page.Cell>
       <Page.Cell area="main">
         {notice === undefined ? null : <Notice>{notice}</Notice>}
         <Card aria-labelledby="clubs-kop">
@@ -122,38 +132,6 @@ export default async function ClubNamesPage({ searchParams }: { searchParams: Pr
               }))}
             />
           )}
-        </Card>
-        <Card aria-labelledby="samenvoegen-kop">
-          <Heading id="samenvoegen-kop" level={2}>
-            Twee clubs samenvoegen
-          </Heading>
-          <Text>
-            Staat dezelfde club twee keer in de lijst? Kies de twee. Je leest eerst wat samenvoegen doet; er verandert
-            niets voor je daar op de knop drukt.
-          </Text>
-          <Form action={mergePagePath} method="get">
-            <Field id="club" label="Eerste club">
-              <Select name="club">
-                {choices.map((choice) => (
-                  <Select.Option key={choice.id} value={String(choice.id)}>
-                    {choice.label}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Field>
-            <Field id="met" label="Dezelfde club als">
-              <Select name="met">
-                {choices.map((choice) => (
-                  <Select.Option key={choice.id} value={String(choice.id)}>
-                    {choice.label}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Field>
-            <Button appearance="soft" type="submit">
-              Bekijk wat samenvoegen doet
-            </Button>
-          </Form>
         </Card>
       </Page.Cell>
     </Page.Main>

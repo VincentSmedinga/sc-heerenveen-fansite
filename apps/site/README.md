@@ -1537,6 +1537,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
 - `/beheer/clubs/kwaliteit` is alleen voor de eigenaar en de redacteuren: de clubs zonder land, met een keuze per club (zie _De kwaliteit van de gegevens_).
 - `/beheer/accounts` is alleen voor de eigenaar: de accounts met voornaam, adres, rol en aan of uit (zie _De accounts beheren_).
 - `/beheer/mijn-account` is voor elke rol: de eigen voornaam, het adres en de rol, en voor de eigenaar en een redacteur de keuzes voor de mail over afwijkingen van Wikipedia en de mail over twijfelgevallen.
+- Een korte lijst (clubs, stadions, fans) heeft rechts de kaart "Andere lijsten" (`src/app/beheer/ListsCard.tsx`), op een telefoon erboven; een tweede formulier krijgt een eigen pagina (zie _Elke pagina van het beheer volgt dezelfde indeling_ in `docs/beslissingen/site.md`).
 - Het beheer is compact: kleinere letters en kortere afstanden dan de publieke pagina's.
   Elke pagina onder `/beheer` zet de klasse `compact` uit `src/beheer/density.ts` op zijn `Page.Main`, en `src/beheer/density.test.ts` zoekt de pagina's zelf op en faalt voor een pagina die haar vergeet (zie _Dichtheid_ in Storybook).
 - De proxy (`src/proxy.ts`) geeft elk antwoord onder `/beheer` de headers `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store` en `Referrer-Policy: same-origin`, op elke omgeving.
@@ -1855,6 +1856,7 @@ Een stadion is het veld zelf (zie _Stadions worden een eigen gegeven_ in `docs/b
 De clubs, met hun thuisvelden, staan onder `/beheer/stadions/clubs` (zie _De stadions van een club_).
 
 - De lijst (`page.tsx`) heeft elk stadion met de naam van nu, de plaats en in woorden of er coördinaten en een adres zijn, en een link naar een nieuw stadion.
+  De kaart "Andere lijsten" linkt naar de clubs met hun thuisvelden en naar wat ontbreekt.
 - `/beheer/stadions/stadion/<nummer>` (of `nieuw`) is het scherm van één stadion: een pagina met twee kolommen en een werkbalk.
   De hoofdkolom heeft het formulier (`stadion/GroundForm.tsx`) met drie kaarten: plaats en coördinaten, het adres met de knop die het invult, en de namen met een begin.
   De namen volgen de regels van de namen van een club: een seizoen of een dag, oplopend, en alleen de eerste naam zonder begin (`stadium-form.ts`).
@@ -1931,7 +1933,8 @@ De lijst is alleen voor de weergave: de import bepaalt de naam in de kop en het 
 - `e2e/club-names.ts` geeft SV Proefdorp een verzonnen lijst met een toelichting, voor `pnpm test:a11y` en `pnpm --filter site test-data`.
 
 - `/beheer/clubs/samenvoegen?club=<nummer>&met=<nummer>&blijft=<nummer>` (`samenvoegen/page.tsx`) is de bevestigingspagina waar de redactie twee clubs samenvoegt (#1345), en de enige plek waar het beheer dat doet.
-  Het formulier van een club (het uitklapblok "Samenvoegen met een andere club") en de lijst van clubs leiden ernaartoe.
+  Het formulier van een club (het uitklapblok "Samenvoegen met een andere club") en de kaart "Andere lijsten" op de lijst van clubs leiden ernaartoe.
+  Zonder `club` en `met` heeft de pagina alleen de keuze van de twee clubs; een keuze die niet kan krijgt de melding met de keuze eronder.
   De pagina toont de twee clubs naast elkaar, welke blijft en waarom, en wat er verhuist; het veld "De blijvende naam heet sinds seizoen" (`2002/03`, vrij) bepaalt de jaren van de eerdere naam.
   De samenvoeging is één transactie in `mergeChosenClubs` (`@fansite/db/club-merge`), schrijft `club.merge` in het logboek en eindigt op het formulier van de club die bleef.
   Twee clubs met een Wikidata-nummer zijn twee clubs en worden niet samengevoegd.
@@ -2062,7 +2065,7 @@ De tellingen van de doelpunten en de verslagen zijn die van `readSeasonCoverage`
 Een adres zonder seizoen sinds 1990/91 geeft "niet gevonden".
 
 `/beheer/stadions/kwaliteit` (`src/app/beheer/stadions/kwaliteit`, `stadiumQualityPath` in `quality.ts`) is alleen voor de eigenaar en de redacteuren: wat de stadions en de clubs nog missen (#1307).
-Een link "Wat ontbreekt" staat in de balk bovenaan Stadions, en de kaart Te doen telt de gaten.
+Een link "Wat ontbreekt" staat in de kaart "Andere lijsten" op Stadions, en de kaart Te doen telt de gaten.
 Elk van de vier soorten heeft een warme kaart met een lijst van links naar het scherm van het stadion of de club: stadions zonder Wikidata-nummer, zonder coördinaten, zonder adres (straat en postcode), en clubs zonder thuisveld.
 Een club mist een thuisveld als hij thuis speelde tegen ons en geen thuisveld heeft, of zijn eerste thuisveld begon na zijn eerste thuiswedstrijd; de thuisvelden van sc Heerenveen tellen niet.
 `readStadiumGaps` in `src/beheer/stadium-quality.ts` leest de vier lijsten.
@@ -2101,7 +2104,7 @@ Per regel staan de naam, het profiel met wat naamgenoten onderscheidt, de clubs 
 Na het bewaren zegt een melding wat er gebeurd is, en de regel is weg.
 Een regel die je niet bewaart, blijft staan en doet niets.
 
-`/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link bovenaan de lijst van clubs en een regel in de kaart Te doen.
+`/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link in de kaart "Andere lijsten" op de lijst van clubs en een regel in de kaart Te doen.
 `kwaliteit` is een vaste naam naast het deel van een club, en een club heet nooit zo.
 Een keuze bewaart `submitClubCountryFromList` (`actions.ts` ernaast).
 De kaart Te doen op de startpagina telt de personen met een gat en de spelerscijfers en spelersgegevens die op een besluit wachten.
@@ -2378,6 +2381,7 @@ De code staat in `src/fans`: de regels van de schermnaam in `screen-name.ts`, he
 Elke persoonlijke pagina en actie onder `/fans` begint met `requireSupporter()`; `src/fans/routes.test.ts` faalt voor een die dat niet doet.
 De redactie beheert de accounts op `/beheer/supporters` (alleen eigenaar en redacteur): zoeken op schermnaam, een naam aanpassen, een account blokkeren of de blokkade opheffen.
 De code staat in `src/beheer/supporter-management.ts`; het adres van een fan ziet alleen de eigenaar, op de pagina van één account.
+De eigenaar laat zo'n adres eerder weer toe op `/beheer/supporters/adressen`, alleen voor de eigenaar; de lijst linkt ernaartoe.
 Van een geblokkeerd account dat verdwijnt, bewaart `supporter_blocked_addresses` 12 maanden de hash van het adres, en `src/fans/take-part.ts` zegt of een account mag meedoen.
 De tabellen zijn `supporters`, `supporter_login_links`, `supporter_email_changes`, `supporter_sessions`, `supporter_login_attempts`, `supporter_blocked_addresses` en `supporter_reminders`, los van die van het beheer.
 Het cookie heet `fans-sessie` en gaat alleen mee naar de pagina's onder `/fans`.

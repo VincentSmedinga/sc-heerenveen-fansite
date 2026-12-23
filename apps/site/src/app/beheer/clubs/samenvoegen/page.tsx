@@ -2,10 +2,23 @@ import type { ClubMergePlan } from '@fansite/db/club-merge'
 import type { Metadata } from 'next'
 
 import { defaultKeptClub } from '@fansite/db/club-merge'
-import { Card, DataTable, Heading, Link, List, Page, Strong, Text } from '@fansite/design-system'
+import {
+  Button,
+  Card,
+  DataTable,
+  Field,
+  Form,
+  Heading,
+  Link,
+  List,
+  Page,
+  Select,
+  Strong,
+  Text,
+} from '@fansite/design-system'
 
 import { adminAreas } from '#src/beheer/areas'
-import { clubFacts, findClubMerge } from '#src/beheer/club-merge'
+import { type ClubChoice, clubFacts, findClubMerge, listMergeChoices } from '#src/beheer/club-merge'
 import { compact } from '#src/beheer/density'
 import { parseItemId } from '#src/beheer/items'
 import { plural } from '#src/beheer/plural'
@@ -13,7 +26,7 @@ import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 
 import { submitMergeClubs } from '../actions'
-import { clubPath, clubsPath, mergePath } from '../paths'
+import { clubPath, clubsPath, mergePagePath, mergePath } from '../paths'
 import { ClubMergeForm } from './ClubMergeForm'
 
 // Render on each request: the clubs change with every import.
@@ -24,38 +37,35 @@ export const metadata: Metadata = { robots: { follow: false, index: false }, tit
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
 // The page that merges two clubs that are one club (#1345), and the only place where it can be
-// done: the form of a club leads here, with the two clubs in the address (`club` and `met`) and
-// which of them stays (`blijft`, none for the default). It shows the two clubs next to each
-// other, which stays and why, and what moves in numbers. Nothing changes before the button is
-// pressed. Everything in the address is input: two numbers that are no two clubs that can be
-// merged get a sentence that says so, and no button.
+// done: the list of clubs and the form of a club lead here. Without `club` and `met` in the
+// address it has the form to choose the two (issue 2422). With them, and which of them stays
+// (`blijft`, none for the default), it shows the two clubs next to each other, which stays and
+// why, and what moves in numbers. Nothing changes before the button is pressed. Everything in
+// the address is input: two numbers that are no two clubs that can be merged get a sentence
+// that says so, with the form to choose again.
 export default async function MergeClubsPage({ searchParams }: Props) {
   await requireRole('owner', 'editor')
 
   const { blijft, club, met } = await searchParams
   const clubId = parseItemId(club)
   const withId = parseItemId(met)
+  const chosen = club !== undefined || met !== undefined
   const view =
     clubId === undefined || withId === undefined
       ? 'missing'
       : await findClubMerge(getDatabase().db, clubId, withId, parseItemId(blijft))
-  const plan = typeof view === 'string' ? undefined : view
 
-  return (
-    <Page.Main areas={adminAreas} className={compact}>
-      <Page.Cell area="head">
-        <Heading level={1}>Clubs samenvoegen</Heading>
-        {plan === undefined ? null : (
-          <Text appearance="intro">
-            Je maakt van twee clubs één club. {plan.kept.name} blijft en {plan.other.name} verdwijnt: alles van{' '}
-            {plan.other.name} gaat naar {plan.kept.name}. Dat kun je niet terugdraaien. Lees daarom eerst wat er
-            gebeurt.
-          </Text>
-        )}
-      </Page.Cell>
-      <Page.Cell area="main">
-        {plan === undefined ? (
-          <>
+  if (typeof view === 'string') {
+    const choices = await listMergeChoices(getDatabase().db, 0)
+
+    return (
+      <Page.Main className={compact}>
+        <Page.Cell>
+          <BackToClubs />
+          <Heading level={1}>Clubs samenvoegen</Heading>
+        </Page.Cell>
+        <Page.Cell>
+          {chosen ? (
             <Text>
               <Strong>Samenvoegen kan niet.</Strong>{' '}
               {view === 'same'
@@ -64,15 +74,83 @@ export default async function MergeClubsPage({ searchParams }: Props) {
                   ? 'Beide clubs hebben een Wikidata-nummer, dus het zijn twee clubs. Een club met een nummer gaat niet op in een andere.'
                   : 'Een van de twee clubs bestaat niet meer. Misschien zijn ze al samengevoegd. Zoek de club opnieuw op en kijk wat er nu staat.'}
             </Text>
-            <Text>
-              <Link href={clubsPath}>Terug naar de clubs</Link>
-            </Text>
-          </>
-        ) : (
-          <MergePlan plan={plan} reason={await keptReason(plan)} />
-        )}
+          ) : null}
+          <ChoiceCard choices={choices} clubId={clubId} withId={withId} />
+        </Page.Cell>
+      </Page.Main>
+    )
+  }
+
+  return (
+    <Page.Main areas={adminAreas} className={compact}>
+      <Page.Cell area="head">
+        <BackToClubs />
+        <Heading level={1}>Clubs samenvoegen</Heading>
+        <Text appearance="intro">
+          Je maakt van twee clubs één club. {view.kept.name} blijft en {view.other.name} verdwijnt: alles van{' '}
+          {view.other.name} gaat naar {view.kept.name}. Dat kun je niet terugdraaien. Lees daarom eerst wat er gebeurt.
+        </Text>
+      </Page.Cell>
+      <Page.Cell area="main">
+        <MergePlan plan={view} reason={await keptReason(view)} />
       </Page.Cell>
     </Page.Main>
+  )
+}
+
+function BackToClubs() {
+  return (
+    <Text>
+      <Link href={clubsPath} icon="arrow-left">
+        Clubs
+      </Link>
+    </Text>
+  )
+}
+
+/**
+ * The form that chooses the two clubs, with the method GET, so it works without JavaScript. A
+ * choice that could not be merged stays filled in.
+ */
+function ChoiceCard({
+  choices,
+  clubId,
+  withId,
+}: {
+  choices: ClubChoice[]
+  clubId: number | undefined
+  withId: number | undefined
+}) {
+  return (
+    <Card as="div">
+      <Text>
+        Staat dezelfde club twee keer in de lijst? Kies de twee. Je leest eerst wat samenvoegen doet; er verandert niets
+        voor je daar op de knop drukt.
+      </Text>
+      <Form action={mergePagePath} method="get">
+        <Field id="club" label="Eerste club">
+          <Select defaultValue={clubId === undefined ? undefined : String(clubId)} name="club">
+            {choices.map((choice) => (
+              <Select.Option key={choice.id} value={String(choice.id)}>
+                {choice.label}
+              </Select.Option>
+            ))}
+          </Select>
+        </Field>
+        <Field id="met" label="Dezelfde club als">
+          <Select defaultValue={withId === undefined ? undefined : String(withId)} name="met">
+            {choices.map((choice) => (
+              <Select.Option key={choice.id} value={String(choice.id)}>
+                {choice.label}
+              </Select.Option>
+            ))}
+          </Select>
+        </Field>
+        <Button appearance="soft" type="submit">
+          Bekijk wat samenvoegen doet
+        </Button>
+      </Form>
+    </Card>
   )
 }
 

@@ -1,5 +1,8 @@
 export const supportersPath = '/beheer/supporters'
 
+/** The page of the owner that lets a blocked address sign up again. */
+export const addressPath = `${supportersPath}/adressen`
+
 /** The address of the list, with a search and a page. Both are left out when they are empty. */
 export function listPath(query = '', page = 1) {
   const parameters = new URLSearchParams()

@@ -125,24 +125,41 @@ describe('the page that merges two clubs', () => {
     expect(await database.db.select().from(auditLog)).toHaveLength(0)
   })
 
+  it('shows only the choice without `club` and `met`, without a message', async () => {
+    const html = await page({})
+
+    expect(text(html)).not.toContain('Samenvoegen kan niet.')
+    expect(html).toContain('action="/beheer/clubs/samenvoegen"')
+    expect(text(html)).toContain('Bekijk wat samenvoegen doet')
+    expect(html).toContain('href="/beheer/clubs"')
+  })
+
+  it('keeps the choice that could not be merged, under the message', async () => {
+    const html = await page({ club: String(dordrecht), met: String(venlo) })
+
+    expect(html).toMatch(new RegExp(`value="${dordrecht}" selected=""`, 'u'))
+    expect(html).toMatch(new RegExp(`value="${venlo}" selected=""`, 'u'))
+    expect(html.indexOf('Samenvoegen kan niet.')).toBeLessThan(html.indexOf('<form'))
+  })
+
   it.each([
     ['one club twice', () => ({ club: String(venlo), met: String(venlo) }), 'Je koos twee keer dezelfde club.'],
     ['a club that is gone', () => ({ club: String(venlo), met: '99999999' }), 'bestaat niet meer'],
-    ['no clubs', () => ({}), 'bestaat niet meer'],
+    ['only one of the two', () => ({ club: String(venlo) }), 'bestaat niet meer'],
     ['a number that is no number', () => ({ club: 'abc', met: 'x' }), 'bestaat niet meer'],
-  ])('says that merging is not possible for %s, and has no button', async (_name, params, sentence) => {
+  ])('says that merging is not possible for %s, and has no button to merge', async (_name, params, sentence) => {
     const html = await page(params())
 
     expect(text(html)).toContain('Samenvoegen kan niet.')
     expect(text(html)).toContain(sentence)
-    expect(html).not.toContain('type="submit"')
+    expect(html).not.toContain('hf-button--danger')
   })
 
   it('refuses two clubs with a Wikidata number, and has no button', async () => {
     const html = await page({ club: String(dordrecht), met: String(venlo) })
 
     expect(text(html)).toContain('Beide clubs hebben een Wikidata-nummer')
-    expect(html).not.toContain('type="submit"')
+    expect(html).not.toContain('De blijvende naam heet sinds seizoen')
   })
 })
 
@@ -172,8 +189,8 @@ describe('the way in from the form of a club and the list', () => {
   it('leads from the list to the page', async () => {
     const html = renderToStaticMarkup(await ListPage({ searchParams: Promise.resolve({}) }))
 
-    expect(html).toContain('Twee clubs samenvoegen')
-    expect(html).toContain('action="/beheer/clubs/samenvoegen"')
+    expect(html).toContain('href="/beheer/clubs/samenvoegen">Twee clubs samenvoegen</a>')
+    expect(html).not.toContain('action="/beheer/clubs/samenvoegen"')
   })
 })
 
