@@ -228,7 +228,7 @@
   }
 }
 
-/* On paper the bars stay whole, with their label above and their legend under them. */
+/* On paper the bars stay whole, with a paragraph right above them and their legend under them. */
 @layer hf.print {
   @media print {
     p:has(+ .hf-match-bars) {
