@@ -1938,6 +1938,7 @@
 - **Later:** mijn.host bevestigde op 22 december 2026 dat de 20 per databasegebruiker geldt en op gedeelde hosting vaststaat.
   Productie krijgt dus geen hogere limiet, maar met een eigen databasegebruiker wel een eigen 20.
   Meer geeft alleen een VPS (zie _De verbindingen met de database_ in [`acceptatieomgeving.md`](../acceptatieomgeving.md)).
+- **Later:** sinds 23 december 2026 is de wachtrij standaard 1000 en heeft een appproces één pool (zie _De wachtrij van de database is 1000 en een appproces heeft één pool_).
 
 ## Een pagina faalt snel
 
@@ -1952,6 +1953,7 @@
   De rij is daardoor kort bezet, en de grens van de wachtrij houdt hem klein.
   De wachtrij is op 50 gezet en niet op 8: een pagina stelt zelf al tot een stuk of tien queries tegelijk, dus bij 8 viel een pagina om bij twee gelijktijdige bezoekers (gezien in de e2e-tests van CI).
   De tijd om te wachten (3 seconden) is de eigenlijke bescherming.
+- **Later:** sinds 23 december 2026 is de wachtrij standaard 1000 (zie _De wachtrij van de database is 1000 en een appproces heeft één pool_): de grens van 50 was bij een handvol pagina's tegelijk al vol.
 
 ## De teller van bezoeken geeft voorrang aan pagina's
 
@@ -2023,3 +2025,15 @@
 - **Waarom:** op een kopie van acceptatie (41.754 berichten) ging de homepage van 229 naar 43 milliseconden en de eerste nieuwspagina van 230 naar 70.
   Zonder de hints nam MariaDB de index ook elders, en dat was trager: de lijst van podcasts ging van 2 naar 287 milliseconden en de laatste pagina van het archief van 219 naar 340.
 - **Alternatieven:** de index zonder hints (maakt andere pagina's trager); de hint ook weglaten op de tweede tot en met vierde nieuwspagina, die iets sneller zouden zijn (de grens schuift met de gegevens); de queries herschrijven of per bericht bewaren of het getoond wordt (veel groter).
+
+## De wachtrij van de database is 1000 en een appproces heeft één pool
+
+- **Datum:** 23 december 2026
+- **Besluit:** `DATABASE_QUEUE_LIMIT` is standaard 1000 (was 50), en een appproces heeft voor pagina's en routes samen één pool (#2448).
+  De pool staat op `globalThis`, want de build zet de module in meer dan één bundel.
+  De pool van de migratie bij het starten blijft apart.
+- **Waarom:** een spelerspagina die niet in het geheugen staat, zet tot 11 queries in de wachtrij.
+  Een handvol pagina's tegelijk vulde de wachtrij van 50, en elke volgende query faalde direct.
+  De tijd die een query mag wachten (3 seconden) is al de rem.
+  Twee pools per proces maakten de rekensom met de 20 van de host fout.
+- **Alternatieven:** geen grens (bij een database die blijft hangen groeit de wachtrij zonder eind); een grotere pool (hielp niet, en past niet in de 20 bij 6 processen); minder queries tegelijk per pagina (meer code, en bij 100 pagina's zit 50 dan nog vol); lezingen delen tussen verzoeken (gebeurt al per speler, maar een piek vraagt verschillende spelers); de som op 4 per proces zetten met `DATABASE_POOL_SIZE=1` (halveert wat pagina's krijgen).

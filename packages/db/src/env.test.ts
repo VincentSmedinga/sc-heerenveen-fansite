@@ -37,7 +37,7 @@ describe('readPoolEnv', () => {
     DATABASE_IDLE_TIMEOUT_MS: 30_000,
     DATABASE_IMPORTER_POOL_SIZE: 3,
     DATABASE_POOL_SIZE: 2,
-    DATABASE_QUEUE_LIMIT: 50,
+    DATABASE_QUEUE_LIMIT: 1000,
   }
 
   it('has defaults that fit the 20 connections of the host', () => {
@@ -86,7 +86,7 @@ describe('poolSettingsFor', () => {
       connectionLimit: 2,
       connectTimeoutMs: 3000,
       idleTimeoutMs: 30_000,
-      queueLimit: 50,
+      queueLimit: 1000,
     })
   })
 
