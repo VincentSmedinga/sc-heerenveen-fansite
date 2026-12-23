@@ -818,7 +818,7 @@ Een kaart zonder gegevens staat er niet.
 Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstrijden van het seizoen een verslag heeft dat klaar is (`reportsCoverSeason` in `src/report-figures.ts`), en hetzelfde geldt voor het feit over de minuten in "Meer van".
 Een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
 `/spelers` heeft één kaart en dus geen balk "Op deze pagina:": het slot `app/@shortcuts/spelers` is leeg.
-De pagina van een speler heeft die balk wel (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Loopbaan, de grafiek per seizoen, Wanneer hij scoort, Record en Hoe hij speelde, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
+De pagina van een speler heeft die balk wel (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Loopbaan, Wedstrijd voor wedstrijd, Record, de grafiek per seizoen en Wanneer hij scoort, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
 
 De pagina Cijfers van Spelers en alles eronder bestaan niet meer, zonder omleiding (#1890): het adres `cijfers` onder `/spelers`, met een seizoen, met `alle` en met `kies`, is "niet gevonden" (de smoke test controleert dat).
 `cijfers` blijft een gereserveerd adres onder `/spelers` (`reservedPlayerSlugs`), net als `doelpunten`, `speeltijd`, `historie`, `kies`, `overzicht` en `zoeken`, zodat het nooit de pagina van een speler wordt.

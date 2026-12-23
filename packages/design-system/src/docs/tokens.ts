@@ -257,6 +257,7 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       { name: '--hf-colour-appearance-whole', use: 'Deel van een balk: hij speelde de hele wedstrijd' },
       { name: '--hf-colour-appearance-substituted', use: 'Deel van een balk: hij werd gewisseld' },
       { name: '--hf-colour-appearance-came-on', use: 'Deel van een balk: hij viel in' },
+      { name: '--hf-colour-text-on-came-on', use: 'Getal in het deel Ingevallen van een balk met getallen' },
       {
         name: '--hf-colour-appearance-sent-off',
         use: 'Deel van een balk: hij werd weggestuurd, in rood',
@@ -575,7 +576,10 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       onPart('outcome-loss', 'verloren'),
       onPart('appearance-whole', 'De hele wedstrijd'),
       onPart('appearance-substituted', 'Gewisseld'),
-      onPart('appearance-came-on', 'Ingevallen'),
+      {
+        ...onPart('appearance-came-on', 'Ingevallen'),
+        foreground: '--hf-colour-text-on-came-on',
+      },
       onPart('appearance-sent-off', 'Weggestuurd'),
       pair('text-default', 'thumb', 'Gekozen keuze van de schakelaar, op de knop', 'AA'),
       pair('text-secondary', 'track', 'Andere keuzes van de schakelaar, op de baan op de pagina', 'AA', 'page'),

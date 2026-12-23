@@ -31,6 +31,7 @@
     --hf-colour-blue-200: #bbd7f8;
     --hf-colour-blue-300: #8fbbf0;
     --hf-colour-blue-400: #6098de;
+    --hf-colour-blue-450: #5287d0;
     --hf-colour-blue-500: #3575c4;
     --hf-colour-blue-600: #1559aa;
     --hf-colour-blue-700: #07458e;
@@ -346,11 +347,14 @@
      * for a player who was sent off: the red of a red card in light, a lighter red in dark.
      * Each part reaches 3:1 on every surface, in light and dark. The number on a part is
      * --hf-colour-text-on-part, which reaches 4.5:1 on every part of a bar with numbers, the
-     * colours of the results included.
+     * colours of the results included. Only Came on has its own, --hf-colour-text-on-came-on:
+     * its blue is light, so white doesn't reach 4.5:1 on it and the number is dark in light
+     * too.
      */
-    --hf-colour-appearance-whole: light-dark(var(--hf-colour-blue-900), var(--hf-colour-blue-100));
-    --hf-colour-appearance-substituted: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
-    --hf-colour-appearance-came-on: light-dark(var(--hf-colour-blue-500), var(--hf-colour-blue-400));
+    --hf-colour-appearance-whole: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-100));
+    --hf-colour-appearance-substituted: light-dark(var(--hf-colour-blue-500), var(--hf-colour-blue-300));
+    --hf-colour-appearance-came-on: light-dark(var(--hf-colour-blue-450), var(--hf-colour-blue-400));
+    --hf-colour-text-on-came-on: var(--hf-colour-blue-950);
     --hf-colour-appearance-sent-off: light-dark(var(--hf-colour-red-600), var(--hf-colour-red-400));
     --hf-colour-text-on-part: light-dark(var(--hf-colour-white), var(--hf-colour-blue-950));
 
@@ -696,9 +700,9 @@
       --hf-colour-background-outcome-draw: var(--hf-colour-grey-100);
       --hf-colour-card-yellow: var(--hf-colour-yellow-400);
       --hf-colour-card-red: var(--hf-colour-red-600);
-      --hf-colour-appearance-whole: var(--hf-colour-blue-900);
-      --hf-colour-appearance-substituted: var(--hf-colour-blue-700);
-      --hf-colour-appearance-came-on: var(--hf-colour-blue-500);
+      --hf-colour-appearance-whole: var(--hf-colour-blue-700);
+      --hf-colour-appearance-substituted: var(--hf-colour-blue-500);
+      --hf-colour-appearance-came-on: var(--hf-colour-blue-450);
       --hf-colour-appearance-sent-off: var(--hf-colour-red-600);
       --hf-colour-text-on-part: var(--hf-colour-white);
       --hf-colour-club-ours: var(--hf-colour-blue-700);

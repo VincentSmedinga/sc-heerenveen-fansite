@@ -79,9 +79,9 @@ const Place = ({ place }: { place: Drawn }) => {
  * each other are one run: a grey line on the ground, with a small question mark above it where
  * the run is wide enough. A row can have a short text in place of its bars.
  *
- * It is decoration (`aria-hidden`), like `SplitBar`: the page says the same in a sentence and a
- * table. match-bars.css gives the look: the label goes above its row where it doesn't fit
- * beside the bars.
+ * It is decoration (`aria-hidden`), like `SplitBar`: the page says the same in words, such as a
+ * sentence per row for a screen reader. match-bars.css gives the look: the label goes above its
+ * row where it doesn't fit beside the bars.
  */
 export const MatchBars = ({ className, places, rows, style, ...props }: MatchBarsProps) => {
   const count = Math.max(1, places, ...rows.map((row) => ('places' in row ? row.places.length : 0)))

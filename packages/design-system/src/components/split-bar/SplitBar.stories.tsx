@@ -69,12 +69,12 @@ const played = [
 
 export const HowHePlayed = meta.story({
   args: { numbers: true, parts: played },
-  name: 'Hoe hij speelde, met legenda',
+  name: 'Wedstrijd voor wedstrijd, met legenda',
   render: (args) => (
     <div style={{ maxInlineSize: '24rem' }}>
       <Card aria-labelledby="speelde-een" surface="soft">
         <Heading id="speelde-een" level={2}>
-          Hoe hij speelde
+          Wedstrijd voor wedstrijd
         </Heading>
         <SplitBar {...args} />
         <SplitBar.Legend parts={played} />

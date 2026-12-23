@@ -156,7 +156,7 @@ const cupFacts = {
   tables: [],
 }
 
-describe('the card Hoe hij speelde (#1880)', () => {
+describe('the card Wedstrijd voor wedstrijd (#1880, #2474)', () => {
   // Four matches in the Eredivisie and two in the cup: six in all, four in the Eredivisie.
   const competitions = ['Eredivisie', 'Eredivisie', 'Eredivisie', 'Eredivisie', 'KNVB Beker', 'KNVB Beker'] as const
   const facts = {
@@ -177,18 +177,27 @@ describe('the card Hoe hij speelde (#1880)', () => {
     vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
   })
 
-  it('stands after the results in the side column, with the numbers in words and in the bar Op deze pagina', async () => {
+  it('stands last in the main column, with the results on top of the side column, as the bar Op deze pagina does', async () => {
     const html = await render()
     const bar = withoutIcons(
       renderToStaticMarkup(await playerShortcuts({ searchParams: Promise.resolve({}), slug: 'jan-de-vries' })),
     )
 
-    expect(html).toMatch(/<h2[^>]*id="hoe-hij-speelde"[^>]*>Hoe hij speelde<\/h2>/)
-    expect(html.indexOf('>Uitslagen met hem in het veld<')).toBeLessThan(html.indexOf('>Hoe hij speelde<'))
+    expect(html).toMatch(/<h2[^>]*id="wedstrijd-voor-wedstrijd"[^>]*>Wedstrijd voor wedstrijd<\/h2>/)
+    // Last in the main column, so before the side column, which starts with the results.
+    const card = html.indexOf('>Wedstrijd voor wedstrijd</h2>')
+    const side = html.search(/aria-label="Meer cijfers[^"]* over deze speler"/)
+
+    expect(html.indexOf('>Loopbaan</h2>')).toBeLessThan(card)
+    expect(card).toBeLessThan(side)
+    expect(html.slice(side).match(/<h2[^>]*id="([^"]+)"/)?.[1]).toBe('uitslagen')
     expect(html).toContain(
       'In 4 van zijn 6 wedstrijden speelde hij de hele wedstrijd. 1 keer werd hij gewisseld en 1 keer viel hij in.',
     )
-    expect(bar).toContain('href="#hoe-hij-speelde"')
+    const links = [...bar.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id)
+
+    expect(links.indexOf('wedstrijd-voor-wedstrijd')).toBeGreaterThan(links.indexOf('loopbaan'))
+    expect(links.indexOf('uitslagen')).toBe(links.indexOf('wedstrijd-voor-wedstrijd') + 1)
   })
 
   it('follows the choice of competition, and is not there with fewer than 5 matches', async () => {
@@ -199,8 +208,8 @@ describe('the card Hoe hij speelde (#1880)', () => {
       ),
     )
 
-    expect(html).not.toContain('Hoe hij speelde')
-    expect(bar).not.toContain('Hoe hij speelde')
+    expect(html).not.toContain('Wedstrijd voor wedstrijd')
+    expect(bar).not.toContain('Wedstrijd voor wedstrijd')
   })
 })
 

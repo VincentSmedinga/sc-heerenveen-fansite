@@ -60,7 +60,7 @@ const meta = preview.meta({
           'Rijen van smalle balkjes, een rij per seizoen en een plaats per wedstrijd, zodat je een loopbaan in één blik ziet: wanneer een speler vaste basisspeler was, invaller of er niet bij.',
           'Een balkje staat op de grond, zo hoog als zijn minuten, in de kleur van hoe hij speelde, zoals in de `SplitBar`; een lege plaats is alleen de grondlijn, en wedstrijden zonder opstelling na elkaar zijn samen één grijze lijn met een klein vraagteken erboven, als er ruimte is.',
           'Kies het onder een `SplitBar` met de aantallen, als het verloop over de wedstrijden telt; voor één reeks getallen met een as is er de `BarChart`.',
-          'De rijen en de legenda (`MatchBars.Legend`) zijn versiering: zet de aantallen ook in een zin en een tabel bij de rijen.',
+          'De rijen en de legenda (`MatchBars.Legend`) zijn versiering: zet de aantallen ook in een zin bij de rijen, en per rij in een verborgen zin voor een schermlezer.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -77,7 +77,7 @@ export const Default = meta.story({
     <div style={{ maxInlineSize: '24rem' }}>
       <Card aria-labelledby="loopbaan-een" surface="soft">
         <Heading id="loopbaan-een" level={2}>
-          Hoe hij speelde
+          Wedstrijd voor wedstrijd
         </Heading>
         <MatchBars {...args} />
         <MatchBars.Legend
@@ -113,7 +113,7 @@ export const FewPlaces = meta.story({
     <div style={{ maxInlineSize: '24rem' }}>
       <Card aria-labelledby="beker-een" surface="soft">
         <Heading id="beker-een" level={2}>
-          Hoe hij speelde
+          Wedstrijd voor wedstrijd
         </Heading>
         <MatchBars {...args} />
         <MatchBars.Legend

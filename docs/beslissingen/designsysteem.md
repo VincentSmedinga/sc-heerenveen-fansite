@@ -6197,6 +6197,7 @@
   Het blauw van Ingevallen blijft blauw 500 in licht: blauw 400 haalt maar 2,7:1 op het zachte vlak.
 - **Alternatieven:** een eigen onderdeel naast `OutcomeBar`; meer props op `OutcomeBar`; de namen `StackedBar` en `PartsBar`; blauw voor een start en zand voor invallen (zand lijkt op het grijs van gelijk in de kaart erboven); de getallen alleen in de zin.
 - **Later:** sinds 23 december 2026 heeft `-sent-off` in donker een eigen waarde, rood 400 (#2470); zie _De rode kaart is in donker donkerrood, en "rood" vervalt_.
+- **Later:** in licht zijn de drie blauwen lichter en heeft Ingevallen een donker getal (_De delen van een speler zijn in licht een tint lichter, en Ingevallen heeft een donker getal_, 23 december 2026).
 
 ## Namen met een komma ertussen houden de komma bij de naam ervoor, met `JoinedNames`
 
@@ -6564,6 +6565,8 @@
   De arcering van Geen opstelling is weg, en ook de `forced-color-adjust: none` die erbij hoorde.
   De rol `--hf-colour-chart-hatch` heet nu `--hf-colour-chart-unknown`, met dezelfde kleuren.
   De rijen, de balkjes, Niet gespeeld en het label boven de rij blijven zoals hierboven.
+- **Later:** zie _De balkjes van `MatchBars` zijn 22 pixels hoog, met 11 pixels tussen de rijen_ (23 december 2026).
+  De pagina zegt de aantallen niet meer in een tabel maar in een verborgen zin per rij.
 
 ## Een smalle kolom van `InputTable` is zo breed als het woord van zijn label
 
@@ -8490,3 +8493,24 @@
 - **Besluit:** `--hf-colour-appearance-sent-off` blijft rood-600 in licht en rood-400 in donker, met een eigen waarde in plaats van `--hf-colour-card-red` (#2470).
 - **Waarom:** het deel heeft geen rand, en rood-700 haalt op een donker vlak geen 3:1.
 - **Alternatieven:** de balk mee donkerder maken (te weinig contrast in donker).
+
+## De delen van een speler zijn in licht een tint lichter, en Ingevallen heeft een donker getal
+
+- **Datum:** 23 december 2026
+- **Besluit:** in licht is De hele wedstrijd blauw 700, Gewisseld blauw 500 en Ingevallen de nieuwe stap blauw 450 (`#5287d0`) (#2474).
+  Het getal in het deel Ingevallen is blauw 950, met de nieuwe rol `--hf-colour-text-on-came-on`.
+  Donker en Weggestuurd veranderen niet.
+  - Blauw 450 haalt 3:1 op alle vlakken (3,02:1 op het warme vlak).
+    Blauw 950 haalt 4,97:1 op blauw 450, en wit haalt daar geen 4,5:1.
+  - Gewisseld en Ingevallen verschillen 1,28:1.
+    In de rijen helpen de hoogte en de uitleg, in de balk de volgorde, de getallen en de zin.
+- **Waarom:** de kaart oogt rustiger.
+- **Alternatieven:** de kleuren houden.
+
+## De balkjes van `MatchBars` zijn 22 pixels hoog, met 11 pixels tussen de rijen
+
+- **Datum:** 23 december 2026
+- **Besluit:** een vol balkje is 22 pixels hoog in plaats van 28, en tussen de rijen staat 11 pixels (#2474).
+  De hoogte blijft de gespeelde minuten.
+- **Waarom:** zo zijn de minuten te zien en blijft de kaart compact.
+- **Alternatieven:** gelijke vierkantjes, in één rij of doorlopend (dan vallen de minuten weg).
