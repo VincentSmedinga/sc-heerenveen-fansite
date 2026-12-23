@@ -2,7 +2,8 @@
  * The head of the page of a match. From 19 rem, a phone, the names stand left and right, the
  * home club on the left, and the result is large in the middle with the outcome under it. On a
  * narrower place, as with large text, each club has its name and its goals on a line with its
- * scorers under it, and the outcome and the words about extra time come after both. The width is that of the place the header
+ * scorers under it, and the outcome and the words about extra time come after both. Below
+ * 40 rem the scorers are under the names and the result, each list on half of the width. The width is that of the place the header
  * is in, such as a card, and not of the screen. The result takes the colour of the outcome from
  * the classes of match.css (.hf-match-win, .hf-match-loss and .hf-match-draw). The line with
  * the day and the competition is above the clubs, centred. The facts are a DescriptionList,
@@ -68,6 +69,11 @@
   .hf-match-header-scorers {
     grid-column: 1 / -1;
     hyphens: manual;
+  }
+
+  /* A goal is on one line with its minute and name, when the line holds it. */
+  .hf-match-header-scorer {
+    display: inline-block;
   }
 
   /* The dotted line under an abbreviation has the colour of the text beside it. */
@@ -152,6 +158,54 @@
       font-variant-numeric: tabular-nums;
       font-weight: var(--hf-heading-1-font-weight);
       line-height: 1;
+    }
+  }
+
+  /*
+   * On a phone the column of a name is too narrow for the scorers under it. So the clubs let
+   * the board place their parts, and each list of scorers has half of the board, in a second
+   * row on its own side of the middle.
+   */
+  @container hf-match-header (19rem <= inline-size < 40rem) {
+    .hf-match-header-board {
+      gap: var(--hf-space-xs) 0;
+      grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    }
+
+    .hf-match-header-club {
+      display: contents;
+    }
+
+    .hf-match-header-name {
+      grid-row: 1;
+    }
+
+    .hf-match-header-first .hf-match-header-name {
+      grid-column: 1;
+      padding-inline-end: var(--hf-space-m);
+    }
+
+    .hf-match-header-second .hf-match-header-name {
+      grid-column: 4;
+      padding-inline-start: var(--hf-space-m);
+    }
+
+    .hf-match-header-summary {
+      grid-column: 2 / span 2;
+    }
+
+    .hf-match-header-scorers {
+      grid-row: 2;
+    }
+
+    .hf-match-header-first .hf-match-header-scorers {
+      grid-column: 1 / span 2;
+      padding-inline-end: var(--hf-space-s);
+    }
+
+    .hf-match-header-second .hf-match-header-scorers {
+      grid-column: 3 / span 2;
+      padding-inline-start: var(--hf-space-s);
     }
   }
 
