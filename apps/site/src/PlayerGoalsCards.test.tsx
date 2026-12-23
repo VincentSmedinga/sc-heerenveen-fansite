@@ -1,6 +1,9 @@
 import type { ReactElement } from 'react'
 
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+
+import type { PlayerRecords } from './all-time-players'
 
 import { PlayerRecordsCard } from './AllTimePlayersCards'
 import { penaltiesSentence } from './PlayerGoalsCards'
@@ -36,5 +39,59 @@ describe('PlayerRecordsCard', () => {
   it('puts the season of a season that is over on the image, and none for the current season', () => {
     expect(card('2025/26').props.shareable?.season).toBe('2025/26')
     expect(card().props.shareable?.season).toBeUndefined()
+  })
+
+  const match = (round: string, date: string, opponent: string) => ({
+    competition: 'Eredivisie',
+    date,
+    opponent,
+    round,
+    season: '1993/94',
+  })
+  const entry = (id: string, surname: string, where?: ReturnType<typeof match>) => ({
+    id,
+    ...(where === undefined ? {} : { match: where }),
+    scorer: { givenName: 'Test', href: `/spelers/${id}`, surname },
+    season: '1999/00',
+  })
+  const records: PlayerRecords = {
+    fastest: { entries: [entry('a', 'Speler', match('2', '1994-03-12', 'Testclub'))], value: 1 },
+    mostInMatch: { entries: [entry('a', 'Speler', match('1', '1993-08-15', 'Proefclub'))], value: 1 },
+    mostInSeason: { entries: [entry('b', 'Veld')], value: 31 },
+    youngest: {
+      entries: [{ ...entry('a', 'Speler', match('1', '1993-08-15', 'Proefclub')), age: { days: 1, years: 16 } }],
+      value: 0,
+    },
+  }
+  const html = renderToStaticMarkup(
+    <PlayerRecordsCard
+      matches={[]}
+      records={records}
+      reportHrefs={new Map([['1993/94|Eredivisie|1', '/wedstrijden/x']])}
+    />,
+  )
+  // The text of each definition: the figure, its word and the players, without tags.
+  const definitions = [...html.matchAll(/<dd>(.*?)<\/dd>/g)].map(([, inner = '']) => inner)
+  const text = (inner: string) => inner.replace(/<[^>]+>/g, '')
+
+  it('shows each figure with its word, a season record with its season and a match with its day', () => {
+    expect(definitions.map(text)).toEqual([
+      '31 doelpuntenTest Veld seizoen 1999/00',
+      '1 doelpuntTest Speler tegen Proefclub, 15 aug 1993',
+      '16 jaar en 1 dagTest Speler tegen Proefclub, 15 aug 1993',
+      '1’minuut 1 Test Speler tegen Testclub, 12 mrt 1994',
+    ])
+  })
+
+  it('links the match when it has a page, and never the player', () => {
+    const links = [...html.matchAll(/<a [^>]*href="([^"#][^"]*)"[^>]*>(.*?)<\/a>/g)].map(([, href, words = '']) => [
+      text(words),
+      href,
+    ])
+
+    expect(links).toEqual([
+      ['tegen Proefclub, 15 aug 1993', '/wedstrijden/x'],
+      ['tegen Proefclub, 15 aug 1993', '/wedstrijden/x'],
+    ])
   })
 })

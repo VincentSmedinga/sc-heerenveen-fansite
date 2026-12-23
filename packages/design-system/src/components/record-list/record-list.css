@@ -1,0 +1,88 @@
+/*
+ * The records of a card. Each one has its name on top, and under it the figure on the left and
+ * those who hold it on the right. The width that counts is that of the list, not of the screen.
+ * row-lines.css sets the space of a record and the line between two.
+ */
+
+@layer hf.components {
+  .hf-record-list {
+    container-name: hf-record-list;
+    container-type: inline-size;
+  }
+
+  .hf-record-list > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hf-space-s);
+  }
+
+  /* This layer comes after hf.typography, so this wins over the weight of `.hf-meta`. */
+  .hf-record-list dt {
+    font-weight: var(--hf-term-font-weight);
+  }
+
+  .hf-record-list dd {
+    align-items: start;
+    display: grid;
+    gap: var(--hf-space-s) var(--hf-space-m);
+    grid-template-columns: 6rem minmax(0, 1fr);
+    margin-inline-start: 0;
+  }
+
+  .hf-record-list-figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hf-space-xs);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hf-record-list-number {
+    color: var(--hf-colour-text-heading);
+    font-family: var(--hf-font-family-display);
+    font-size: var(--hf-record-figure-font-size);
+    font-stretch: 125%;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-figure-font-weight);
+    line-height: 1;
+  }
+
+  .hf-record-list ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--hf-space-s);
+    list-style: none;
+    margin: 0;
+    overflow-wrap: anywhere;
+    padding: 0;
+  }
+
+  .hf-record-list-detail {
+    color: var(--hf-colour-text-secondary);
+  }
+
+  /*
+   * A narrow list, such as in a card on a phone with large text: the figure stands above the
+   * holders, with its word beside it on the baseline.
+   */
+  @container hf-record-list (inline-size < 16rem) {
+    .hf-record-list dd {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hf-record-list-figure {
+      align-items: baseline;
+      flex-flow: row wrap;
+      gap: 0 var(--hf-space-s);
+    }
+  }
+}
+
+/* On paper a record stays whole. */
+@layer hf.print {
+  @media print {
+    .hf-record-list > div {
+      break-inside: avoid;
+    }
+  }
+}

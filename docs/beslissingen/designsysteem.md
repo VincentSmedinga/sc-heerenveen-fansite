@@ -4754,6 +4754,7 @@
   De lijn tussen de groepen van `PickList` is 1 pixel in de lijnkleur van de kaart.
 - **Waarom:** twaalf plekken tekenden de lijn zelf, met drie maten ruimte en met of zonder lijn boven de eerste rij.
 - **Alternatieven:** een klasse die elk onderdeel in zijn markup zet (meer wijzigingen in de onderdelen voor hetzelfde resultaat); een variant van `List` (niet elke rij staat in een `List`).
+- **Later:** zie _Records staan met een groot getal in een `RecordList`_ (23 december 2026): ook tussen records staan de lijnen alleen tussen twee rijen, niet boven de eerste.
 
 ## Elke rij van een lijst met lijnen heeft een lijn erboven, ook de eerste
 
@@ -8545,3 +8546,14 @@
 - **Besluit:** `DescriptionList` krijgt `long`: zonder `stacked` zijn de kolommen dan minstens 12 rem, zodat een smalle kaart er één heeft en de hoofdkolom van een pagina twee (#2475).
 - **Waarom:** een dag met een wedstrijd past niet in een kolom van 8 rem, en de kaart Mijlpalen van een speler wil twee kolommen in de brede kolom en één op een telefoon.
 - **Alternatieven:** `stacked` (lijnen tussen de paren en altijd één kolom); de standaard van 8 rem (vier smalle kolommen).
+
+## Records staan met een groot getal in een `RecordList`
+
+- **Datum:** 23 december 2026
+- **Besluit:** een nieuw patroon `RecordList` toont bij elk record de naam, links het getal in de letter van `KeyFigures` met het woord eronder, en rechts één regel per naam.
+  Het is een `dl`, met een lijn tussen twee records en geen lijn boven het eerste.
+  In een lijst smaller dan 16 rem staat het getal boven de namen, met het woord ernaast.
+  Een getal dat een schermlezer anders moet lezen, zoals `1’`, krijgt die woorden mee.
+- **Waarom:** de oude lijst met een `DescriptionList` en tekstregels was moeilijk te scannen.
+  Het patroon hoort in het designsysteem, omdat het de letter voor koppen gebruikt.
+- **Alternatieven:** opmaak in de site; een tegel per record; de naam links en het getal rechts op één regel; `KeyFigures` zelf (dat zijn losse kaarten op een pagina).

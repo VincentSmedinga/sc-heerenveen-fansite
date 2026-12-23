@@ -1967,7 +1967,7 @@ await withEmptyDatabase((database) =>
     )
     assert.doesNotMatch(allGoalsHtml, /topscorers-sinds-1990-91|Op deze pagina/)
     // The made-up data has no hattrick, so that card is left out of all seasons. Records has
-    // the most goals in a season too, and every line names the season. Strafschoppen has the
+    // the most goals in a season too, with its season. Strafschoppen has the
     // players with the most penalties under its sentence.
     assert.match(playerGoalsCard(allGoalsHtml, 'records'), /Meeste doelpunten in één seizoen/)
     assert.match(playerGoalsCard(allGoalsHtml, 'records'), /seizoen \d{4}\/\d{2}/)
