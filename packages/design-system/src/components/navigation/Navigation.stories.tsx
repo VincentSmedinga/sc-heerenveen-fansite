@@ -44,7 +44,7 @@ const meta = preview.meta({
         component: [
           'Een navigatie: een `nav` met een lijst met links, om van de ene plek van de site naar de andere te gaan. De huidige pagina heeft `aria-current` en is ook zonder kleur te herkennen.',
           'Het hoofdmenu van de site is een `Navigation` met `appearance="header"`, direct na de `Page.Header`. Een onderdeel kan subpagina’s hebben die als balk onder het menu staan, en een lang menu zet op een smal scherm de middelste onderdelen achter een knop.',
-          'Een onderdeel van de site dat niet in het menu staat, zoals het beheer, tekent zijn eigen balk met `NavigationBar`.',
+          'Een onderdeel van de site dat niet in het menu staat, zoals het beheer, tekent zijn eigen balk met `NavigationBar`. Die balk schuift niet maar breekt af, en kan een tweede, lichtere regel onder zich hebben (`tone="light"`).',
         ].join('\n'),
       },
       page: ControlsDocsPage,
