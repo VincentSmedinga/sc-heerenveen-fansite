@@ -18,8 +18,8 @@ export type UnavailableMark = { checkedOn: string; field: UnavailableField; name
 
 /** The person on the left and the buttons on the right, or under the person on a phone. */
 const row = { alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 'var(--hf-space-s)' } as const
-const person = { flex: '1 1 16rem' } as const
-const buttons = { flex: '0 1 18rem' } as const
+const person = { flex: '1 1 11rem' } as const
+const buttons = { flex: '0 1 auto' } as const
 const line = { display: 'block' } as const
 
 /**
@@ -48,25 +48,23 @@ export function UnavailableCard({ marks }: { marks: readonly UnavailableMark[] }
                   {name}, gecontroleerd op {longDayOf(mark.checkedOn)}
                 </Text>
               </Text>
-              <Form style={buttons}>
-                <Form.Buttons>
-                  <Button
-                    appearance="soft"
-                    aria-label={`Nog steeds niet beschikbaar: ${about}`}
-                    formAction={submitRenewMark.bind(null, mark.personId, mark.field)}
-                    type="submit"
-                  >
-                    Nog steeds niet
-                  </Button>
-                  <Button
-                    appearance="soft"
-                    aria-label={`Markering weghalen: ${about}`}
-                    formAction={submitRemoveMark.bind(null, mark.personId, mark.field)}
-                    type="submit"
-                  >
-                    Weghalen
-                  </Button>
-                </Form.Buttons>
+              <Form inline style={buttons}>
+                <Button
+                  appearance="soft"
+                  aria-label={`Nog steeds niet beschikbaar: ${about}`}
+                  formAction={submitRenewMark.bind(null, mark.personId, mark.field)}
+                  type="submit"
+                >
+                  Nog steeds niet
+                </Button>
+                <Button
+                  appearance="soft"
+                  aria-label={`Markering weghalen: ${about}`}
+                  formAction={submitRemoveMark.bind(null, mark.personId, mark.field)}
+                  type="submit"
+                >
+                  Weghalen
+                </Button>
               </Form>
             </List.Item>
           )
