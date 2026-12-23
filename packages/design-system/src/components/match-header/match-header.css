@@ -20,13 +20,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* A card with the head has less room above and below it: the result comes first. */
+  /* A card with the head has the medium step above and below it, also on a wide screen. */
   .hf-card:has(> .hf-match-header) {
-    --hf-card-padding-block: calc(var(--hf-space-l) / 2);
+    --hf-card-padding-block: var(--hf-space-m);
   }
 
+  /* The line stands a small step above the clubs: the gap of the grid and this padding. */
   .hf-match-header-line {
     line-height: 1.35;
+    padding-block-end: var(--hf-space-xs);
     text-align: center;
   }
 
@@ -255,17 +257,6 @@
     .hf-match-header-board {
       column-gap: var(--hf-space-xl);
     }
-  }
-}
-
-/*
- * The bar with the course of the score belongs to the head, so it stands closer under it than
- * the medium step of the flow. A rule of the components would lose to the flow (see flow.css).
- */
-@layer hf.flow {
-  .hf-match-header:has(+ .hf-match-score-bar) {
-    /* stylelint-disable-next-line declaration-property-value-allowed-list -- between two parts */
-    margin-block-end: var(--hf-space-s);
   }
 }
 

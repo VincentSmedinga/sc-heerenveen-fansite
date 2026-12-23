@@ -72,6 +72,15 @@
   }
 
   /*
+   * The heading in a card: the pitch stands as far under it, and under the teams when they
+   * wrap, as the heading stands under the top of the card. The gap of the grid is in that room.
+   */
+  .hf-card .hf-match-pitch > .hf-match-pitch-header:has(+ .hf-match-pitch-field, + .hf-match-pitch-one) {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- as above it */
+    margin-block-end: calc(var(--hf-card-padding-block) - var(--hf-space-s));
+  }
+
+  /*
    * The club and its formation on a line. The formation stays on one line, so "4-2-3-1" never
    * breaks at a dash; when it does not fit beside the name, as with large text, it stands under
    * it. The swatch stays with the name, and a name longer than the line breaks.
@@ -453,9 +462,13 @@
     display: flex;
     flex-wrap: wrap;
     font-size: var(--hf-meta-font-size);
-    gap: var(--hf-space-xs) var(--hf-space-m);
+    gap: var(--hf-space-s) var(--hf-space-m);
     list-style: none;
     margin: 0;
+
+    /* With the gap of the grid above, a medium step from the pitch. */
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- under the pitch */
+    margin-block-start: var(--hf-space-s);
     padding: 0;
 
     /*
@@ -489,6 +502,8 @@
     justify-content: center;
 
     /* The ring is 4px outside the disc; the margin makes room, more before the word. */
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- room for the ring */
+    margin-block: 4px;
     margin-inline: 4px calc(4px + var(--hf-space-xs));
   }
 

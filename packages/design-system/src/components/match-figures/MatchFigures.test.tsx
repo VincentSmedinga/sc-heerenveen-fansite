@@ -89,6 +89,14 @@ describe('the colours of the clubs', () => {
     }
   })
 
+  it('gives the opponent the lighter grey of the light theme, 3:1 on every surface of a card', () => {
+    expect(clubs.theirs.light).toBe('#77726a')
+
+    for (const surface of [...surfaces, 'surface-strong'] as const) {
+      expect(contrast(clubs.theirs.light, role(`background-${surface}`).light), surface).toBeGreaterThanOrEqual(3)
+    }
+  })
+
   it('give their number 4.5:1, in light and dark', () => {
     const ink = role('text-on-part')
 
