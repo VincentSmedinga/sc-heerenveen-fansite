@@ -27,6 +27,7 @@ import {
 import {
   describeSorting,
   firstDirection,
+  nextSorting,
   type SortableRow,
   type Sorting,
   sortKindOf,
@@ -154,28 +155,15 @@ export const SortableDataTable = ({
   const sortOn = (column: number) => {
     const kind = sortKindOf(rows as readonly SortableRow[], column, columns[column]?.date)
     const first = firstDirection(kind, !text && (columns[column] as DataTableColumn).startLow === true)
-    const second = first === 'ascending' ? 'descending' : 'ascending'
-    // The first click sorts, the second turns round, the third gives the starting order back.
-    let next: Sorting | undefined =
-      sorting?.column !== column
-        ? { column, direction: first }
-        : sorting.direction === first
-          ? { column, direction: second }
-          : defaultSorting
-
-    // At the start the column is already in its starting direction: the click turns it round.
-    if (next?.column === sorting?.column && next?.direction === sorting?.direction) {
-      next = { column, direction: sorting?.direction === 'ascending' ? 'descending' : 'ascending' }
-    }
+    const next = nextSorting(sorting, column, first, defaultSorting)
 
     const back =
       defaultSorting !== undefined &&
       next?.column === defaultSorting.column &&
       next.direction === defaultSorting.direction
-    const shown = next ?? undefined
 
-    setSorting(shown)
-    setAnnouncement(describeSorting(columns[column]?.name ?? '', shown?.direction, kind, back))
+    setSorting(next)
+    setAnnouncement(describeSorting(columns[column]?.name ?? '', next?.direction, kind, back))
   }
 
   const header = (column: DataTableColumn | DataTableTextColumn, index: number) => {

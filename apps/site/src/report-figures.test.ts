@@ -5,114 +5,47 @@ import {
   goalkeeperRows,
   hasGoalInvolvement,
   involvementMinGoals,
-  minutesPerGoalPlaces,
+  minutesPerGoalOf,
   minutesPerGoalSentence,
   playingTimeShare,
   rankedPlaces,
   substituteGoalsSentence,
+  wholeMinutesPerGoal,
   withSubstituteMatches,
 } from './report-figures'
 import { reportPlayer, reportPlayers } from './test-report-figures'
 
 describe('the minutes per goal', () => {
-  const player = (id: number, family: string, goals: number, minutes: number) =>
-    reportPlayer(id, `Jan ${family}`, { goals, minutes, personFamilyName: family, personGivenName: 'Jan' })
-  const rows = (players: Parameters<typeof minutesPerGoalPlaces>[0], top = false) =>
-    minutesPerGoalPlaces(players, top).rows.map((row) => ({
-      figure: row.goals,
-      place: row.position,
-      surnames: row.players.map((one) => one.surname),
-      text: row.text,
-    }))
-
-  it('divides the minutes by the goals, rounds to whole minutes and puts the lowest first', () => {
-    // 347 / 4 = 86.75 is 87, 1000 / 3 = 333.3 is 333 and 4000 / 3 = 1333.3 is 1.333 with a dot.
-    expect(rows([player(1, 'Traag', 3, 4000), player(2, 'Snel', 4, 347), player(3, 'Midden', 3, 1000)])).toEqual([
-      { figure: 87, place: 1, surnames: ['Snel'], text: '87' },
-      { figure: 333, place: 2, surnames: ['Midden'], text: '333' },
-      { figure: 1333, place: 3, surnames: ['Traag'], text: '1.333' },
-    ])
+  it('divides the minutes by the goals in whole minutes, from one goal on', () => {
+    expect(wholeMinutesPerGoal({ goals: 4, minutes: 347 })).toBe(87)
+    expect(wholeMinutesPerGoal({ goals: 1, minutes: 90 })).toBe(90)
+    expect(wholeMinutesPerGoal({ goals: 0, minutes: 900 })).toBeUndefined()
+    expect(wholeMinutesPerGoal({ goals: 2, minutes: 0 })).toBeUndefined()
   })
 
-  it('lists a player with exactly 3 goals, and leaves out one with 2, with one, or without minutes', () => {
-    const ranked = rows([
-      player(1, 'Drie', 3, 300),
-      player(2, 'Twee', 2, 10),
-      player(3, 'Een', 1, 10),
-      player(4, 'Zonder', 5, 0),
-      player(5, 'Niets', 0, 900),
-    ])
-
-    expect(ranked.map((row) => row.surnames)).toEqual([['Drie']])
-    expect(minutesPerGoalPlaces([player(2, 'Twee', 2, 10)], false).total).toBe(0)
-    expect(minutesPerGoalPlaces([player(1, 'Drie', 3, 300), player(3, 'Een', 1, 10)], false).total).toBe(1)
-  })
-
-  it('shares a place between equal rounded figures, skips the next place and orders them by surname', () => {
-    // 100.2 and 99.8 both round to 100, so Aal and Cel share the place, and Bok is third.
-    const ranked = rows([
-      player(1, 'Cel', 5, 499),
-      player(2, 'Bok', 3, 310),
-      player(3, 'Aal', 5, 501),
-      player(4, 'Dom', 3, 90),
-    ])
-
-    expect(ranked.map((row) => [row.place, row.surnames, row.figure])).toEqual([
-      [1, ['Dom'], 30],
-      [2, ['Aal', 'Cel'], 100],
-      [4, ['Bok'], 103],
-    ])
-  })
-
-  it('stops at five places and keeps everybody of the last place', () => {
-    const players = [
-      player(1, 'A', 3, 30),
-      player(2, 'B', 3, 60),
-      player(3, 'C', 3, 90),
-      player(4, 'D', 3, 120),
-      player(5, 'E', 3, 150),
-      player(6, 'F', 3, 150),
-      player(7, 'G', 3, 180),
-    ]
-
-    expect(minutesPerGoalPlaces(players, true).rows.map((row) => row.players.map((one) => one.surname))).toEqual([
-      ['A'],
-      ['B'],
-      ['C'],
-      ['D'],
-      ['E', 'F'],
-    ])
-    expect(minutesPerGoalPlaces(players, true).total).toBe(7)
-    expect(minutesPerGoalPlaces(players, false).rows).toHaveLength(6)
-  })
-
-  it('is the list rankedPlaces gives for the figure minutesPerGoal', () => {
-    const players = [player(1, 'Snel', 4, 347), player(2, 'Midden', 3, 1000)]
-
-    expect(rankedPlaces(players, 'minutesPerGoal', true)).toEqual(minutesPerGoalPlaces(players, true))
+  it('starts at 3 goals for the table of all the players', () => {
+    expect(minutesPerGoalOf({ goals: 2, minutes: 100 })).toBeUndefined()
+    expect(minutesPerGoalOf({ goals: 3, minutes: 100 })).toBe(33)
   })
 
   describe('minutesPerGoalSentence', () => {
+    const player = (id: number, family: string, goals: number, minutes: number) =>
+      reportPlayer(id, `Jan ${family}`, { goals, minutes, personFamilyName: family, personGivenName: 'Jan' })
     const players = [player(1, 'Aal', 20, 900), player(2, 'Bok', 35, 900)]
 
     it('says which goals and matches it counts, out of all of them', () => {
       expect(minutesPerGoalSentence({ known: 33, played: 45, players }, 82)).toBe(
-        'Telt 55 van de 82 doelpunten, uit 33 van de 45 wedstrijden.',
+        'Minuten per doelpunt telt 55 van de 82 doelpunten, uit 33 van de 45 wedstrijden.',
       )
     })
 
-    it('says only that it counts all the goals when every match has a report and no goal is missing', () => {
-      expect(minutesPerGoalSentence({ known: 31, played: 31, players: [player(1, 'Aal', 31, 900)] }, 31)).toBe(
-        'Telt alle 31 doelpunten.',
-      )
-      expect(minutesPerGoalSentence({ known: 1, played: 1, players: [player(1, 'Aal', 1, 90)] }, 1)).toBe(
-        'Telt het enige doelpunt.',
-      )
+    it('says nothing when every match has a report and no goal is missing', () => {
+      expect(minutesPerGoalSentence({ known: 31, played: 31, players }, 55)).toBeUndefined()
     })
 
-    it('keeps the long form when every match has a report but a goal is still missing', () => {
+    it('says it when every match has a report but a goal is still missing', () => {
       expect(minutesPerGoalSentence({ known: 31, played: 31, players }, 60)).toBe(
-        'Telt 55 van de 60 doelpunten, uit 31 van de 31 wedstrijden.',
+        'Minuten per doelpunt telt 55 van de 60 doelpunten, uit 31 van de 31 wedstrijden.',
       )
     })
   })

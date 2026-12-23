@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { readSeasonUitblinker } from '#src/fans/season-uitblinker'
 import { getMatchData, getMatchSeasons } from '#src/matches'
-import { getSeasonPlayerStats } from '#src/season-player-stats'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { getSeasonSquad } from '#src/season-squad'
 import { getSquadChanges } from '#src/squad-changes'
@@ -45,7 +44,6 @@ vi.mock('#src/squad-changes', () => ({ getSquadChanges: vi.fn() }))
 vi.mock('#src/fans/season-uitblinker', () => ({ readSeasonUitblinker: vi.fn() }))
 
 // The appearances are made up too: the page reads them from the database.
-vi.mock('#src/season-player-stats', () => ({ getSeasonPlayerStats: vi.fn() }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands.
 const now = new Date('2026-10-23T13:40:00Z')
@@ -61,8 +59,6 @@ beforeEach(() => {
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchSeasons).mockReset()
-  vi.mocked(getSeasonPlayerStats).mockReset()
-  vi.mocked(getSeasonPlayerStats).mockResolvedValue([])
   vi.mocked(getSeasonReportFigures).mockReset()
   vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
   vi.mocked(getSeasonSquad).mockReset()

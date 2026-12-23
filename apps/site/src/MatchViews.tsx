@@ -1,7 +1,6 @@
 import type {
   PublicMatch,
   PublicMatchAnnouncement,
-  PublicPlayerStats,
   PublicStaff,
   PublicStandingsRow,
   PublicWikipediaPage,
@@ -45,7 +44,6 @@ import type { FlowRow, HomeAwayTally, MatchData } from './matches'
 import { CleanSheetLists } from './CleanSheetLists'
 import { type CompetitionChoice, countsFor } from './competition'
 import { type Counted, counted, DataLine, missingData } from './DataLine'
-import { goalsPerMatchOf } from './goals-per-match'
 import { coachPeriods, creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
 import { shootOutOf } from './match-result'
 import { type MatchSource, sourceOf } from './match-sources'
@@ -86,6 +84,9 @@ import { splitPersonName } from './player-name'
 import { cleanSheetsSentence, noCleanSheetSentence } from './players-top'
 import { type PointsCount, threePoints } from './points'
 import { PointsLine } from './PointsLine'
+import { minutesPerGoalSentence, type ReportFigures } from './report-figures'
+import { AllPlayersLink } from './ReportFiguresCards'
+import { scorerMinutesOf } from './scorer-minutes'
 import { comparisonSentence, type SeasonComparison } from './season-comparison'
 import { isEnglishPage, squadPageName } from './season-squad'
 import { statsApiCreditProps } from './stats-api-credit'
@@ -1630,27 +1631,25 @@ export function TopScorers({
   competition,
   empty = 'We hebben nog geen doelpuntenmakers van dit seizoen. Kijk straks nog eens.',
   matches,
+  minutes,
   scope,
   scorerMatches,
   season,
-  stats,
   topOnly = false,
 }: {
   competition: CompetitionChoice
   empty?: string
   matches: ScoredMatch[]
   /**
+   * The minutes per goal of the scorers, by their id (see `scorerMinutesOf`), for the column
+   * with that figure, which also makes the table sort. Without it the table has the goals only.
+   */
+  minutes?: ReadonlyMap<string, number> | undefined
+  /**
    * The matches each scorer scored in, by the id of the scorer (see `scorerMatchesOf`).
    * A row of a player who has some opens to show them; without this, no row opens.
    */
   scorerMatches?: ReadonlyMap<string, TopScorersTableMatch[]> | undefined
-  /**
-   * The appearances of the players of the season (`player_season_stats`), for the column of the
-   * goals per match.
-   * The column is there when `goalsPerMatchOf` says every scorer's figures are known and agree
-   * with the goals; without this, or without agreement, the table has no column.
-   */
-  stats?: PublicPlayerStats[] | undefined
   /** Only the first five places. */
   topOnly?: boolean
 } & ({ scope: string; season?: undefined } | { scope?: undefined; season: string })) {
@@ -1658,7 +1657,6 @@ export function TopScorers({
   const shown = topOnly ? topFiveOf(scorers) : scorers
   const cut = shown.length < scorers.length
   const { known, played } = scorersCoverage(matches, competition)
-  const goalsPerMatch = stats === undefined || topOnly ? undefined : goalsPerMatchOf(matches, competition, stats)
 
   if (scorers.length === 0) {
     return <Text>{empty}</Text>
@@ -1678,15 +1676,13 @@ export function TopScorers({
         rows={
           topOnly
             ? scorersByPlace(shown)
-            : shown.map((scorer) =>
-                onePlayerPlace(
-                  scorer,
-                  goalsPerMatch && perMatch(goalsPerMatch.get(scorer.id)),
-                  scorerMatches?.get(scorer.id),
-                ),
-              )
+            : shown.map((scorer, index) => ({
+                ...onePlayerPlace(scorer, minutes?.get(scorer.id), scorerMatches?.get(scorer.id)),
+                // The number of the row is the place (#2484): no place is shared.
+                position: index + 1,
+              }))
         }
-        showGoalsPerMatch={goalsPerMatch !== undefined}
+        showMinutesPerGoal={minutes !== undefined && !topOnly}
       />
       <DataLine missing={[missingData(known, played, 'de doelpuntenmakers')]} />
     </>
@@ -1696,14 +1692,14 @@ export function TopScorers({
 /** A row of the table for one player, as on the page Spelers, which has a row per player. */
 export const onePlayerPlace = (
   scorer: TopScorer,
-  goalsPerMatch?: string,
+  minutesPerGoal?: number,
   matches?: TopScorersTableMatch[],
 ): ScorerPlace => ({
   goals: scorer.goals,
   players: [
     {
       ...scorer,
-      ...(goalsPerMatch === undefined ? {} : { goalsPerMatch }),
+      ...(minutesPerGoal === undefined ? {} : { minutesPerGoal }),
       ...(matches === undefined ? {} : { matches }),
     },
   ],
@@ -1717,27 +1713,35 @@ export const onePlayerPlace = (
  */
 export function TopScorersCard({
   competition,
+  figures,
   matches,
   scorerMatches,
   season,
   seasonOnImage,
-  stats,
   surface,
 }: {
   competition: CompetitionChoice
+  /**
+   * The figures of the match reports, when they cover enough of the matches of the choice
+   * (`reportsCoverSeason`): the card then has the minutes per goal.
+   */
+  figures?: ReportFigures | undefined
   matches: PublicMatch[]
   /** The matches each scorer scored in, for the rows that open (see `TopScorers`). */
   scorerMatches?: ReadonlyMap<string, TopScorersTableMatch[]> | undefined
   season: string
   seasonOnImage?: string | undefined
-  /** The appearances of the season, for the goals per match (see `TopScorers`). */
-  stats?: PublicPlayerStats[] | undefined
   surface: 'default' | 'soft'
 }) {
+  const scorers = topScorersOf(matches, competition)
+  const minutes = figures === undefined ? undefined : scorerMinutesOf(matches, competition, figures.players)
+  const allGoals = scorers.reduce((total, scorer) => total + scorer.goals, 0)
+  const sentence = figures === undefined ? undefined : minutesPerGoalSentence(figures, allGoals)
+
   return (
     <Card
       aria-labelledby="doelpuntenmakers"
-      shareable={imageCredit(topScorersOf(matches, competition).length > 0, seasonOnImage, matches)}
+      shareable={imageCredit(scorers.length > 0, seasonOnImage, matches)}
       surface={surface}
     >
       <Heading anchor id="doelpuntenmakers" level={2}>
@@ -1748,10 +1752,16 @@ export function TopScorersCard({
         // Only a season that is over has its name on the image, and it gets no more goals.
         {...(seasonOnImage === undefined ? {} : { empty: `Van ${seasonOnImage} kennen we geen doelpuntenmakers.` })}
         matches={matches}
+        minutes={minutes}
         scorerMatches={scorerMatches}
         season={season}
-        stats={stats}
       />
+      {minutes !== undefined && scorers.length > 0 && (
+        <>
+          {sentence === undefined ? null : <Text appearance="meta">{sentence}</Text>}
+          <AllPlayersLink competition={competition} figure="minutesPerGoal" season={season} />
+        </>
+      )}
     </Card>
   )
 }
