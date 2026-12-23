@@ -1,4 +1,30 @@
 {
+  "abdelkarim-kissi": {
+    "clubs": [
+      {
+        "club": "Litex Lovech",
+        "when": "before",
+        "year": 2005,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "abgar-barsom": {
+    "clubs": [
+      {
+        "club": "Djurgårdens IF",
+        "when": "before",
+        "year": 2002,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Djurgårdens IF",
+        "when": "after",
+        "year": 2003,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
   "alex-pastoor": {
     "clubs": [
       {
@@ -44,6 +70,32 @@
       }
     ]
   },
+  "allan-bak-jensen": {
+    "clubs": [
+      {
+        "club": "FC Midtjylland",
+        "when": "before",
+        "year": 2001,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "allan-jepsen": {
+    "clubs": [
+      {
+        "club": "Hamburger SV",
+        "when": "before",
+        "year": 1999,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "AaB Aalborg",
+        "when": "after",
+        "year": 2000,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
   "anthony-lurling": {
     "clubs": [
       {
@@ -56,6 +108,26 @@
         "club": "Feyenoord",
         "when": "after",
         "year": 2002,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "antonio-correia": {
+    "clubs": [
+      {
+        "club": "FC Emmen",
+        "when": "after",
+        "year": 2004,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "antoon-kuil": {
+    "clubs": [
+      {
+        "club": "BV Veendam",
+        "when": "after",
+        "year": 1993,
         "source": "archive and Wikipedia"
       }
     ]
@@ -98,6 +170,22 @@
       }
     ]
   },
+  "arnold-bruggink": {
+    "clubs": [
+      {
+        "club": "Real Mallorca",
+        "when": "before",
+        "year": 2004,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Hannover 96",
+        "when": "after",
+        "year": 2006,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
   "arnold-oosterveer": {
     "clubs": [
       {
@@ -122,6 +210,54 @@
         "club": "Valenciennes",
         "when": "before",
         "year": 1992,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "barry-ditewig": {
+    "clubs": [
+      {
+        "club": "DOVO",
+        "when": "before",
+        "year": 1999,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "FC Emmen",
+        "when": "after",
+        "year": 2002,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "bert-zuurman": {
+    "clubs": [
+      {
+        "club": "FC Groningen",
+        "when": "before",
+        "year": 1993,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "BV Veendam",
+        "when": "after",
+        "year": 1996,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "boudewijn-pahlplatz": {
+    "clubs": [
+      {
+        "club": "PSV",
+        "when": "before",
+        "year": 1997,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "FC Twente",
+        "when": "after",
+        "year": 2000,
         "source": "archive and Wikipedia"
       }
     ]
@@ -158,6 +294,44 @@
       }
     ]
   },
+  "david-damman": {
+    "clubs": [
+      {
+        "club": "KSK Beveren",
+        "when": "before",
+        "year": 1997,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "KSK Beveren",
+        "when": "after",
+        "year": 1998,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "denis-calincov": {
+    "clubs": [
+      {
+        "club": "RSC Anderlecht",
+        "when": "before",
+        "year": 2004,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Heracles",
+        "when": "after",
+        "year": 2005,
+        "source": "archive and Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "Moldavië",
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
   "dennis-de-nooijer": {
     "clubs": [
       {
@@ -178,6 +352,37 @@
         "date": "1998-08-20",
         "note": "Hij speelde samen met zijn tweelingbroer Gérard.",
         "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "dumitru-mitrita": {
+    "internationals": [
+      {
+        "team": "Roemenië",
+        "source": "archive"
+      }
+    ]
+  },
+  "emmanuel-ebiede": {
+    "clubs": [
+      {
+        "club": "Eendracht Aalst",
+        "when": "before",
+        "year": 1997,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Al-Jazira",
+        "when": "after",
+        "year": 1999,
+        "source": "archive and Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "Nigeria",
+        "caps": 2,
+        "source": "archive"
       }
     ]
   },
@@ -310,6 +515,38 @@
       }
     ]
   },
+  "godfrey-nwankpa": {
+    "clubs": [
+      {
+        "club": "Jasper United",
+        "when": "before",
+        "year": 1997,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "MVV",
+        "when": "after",
+        "year": 2001,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "hannu-haarala": {
+    "clubs": [
+      {
+        "club": "HJK Helsinki",
+        "when": "before",
+        "year": 2002,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "FC Honka",
+        "when": "after",
+        "year": 2005,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
   "hans-vonk": {
     "internationals": [
       {
@@ -408,6 +645,16 @@
       }
     ]
   },
+  "henry-onwuzuruike": {
+    "clubs": [
+      {
+        "club": "SpVgg Greuther Fürth",
+        "when": "after",
+        "year": 1999,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
   "igor-korneev": {
     "clubs": [
       {
@@ -430,6 +677,22 @@
       }
     ]
   },
+  "ivan-tsvetkov": {
+    "clubs": [
+      {
+        "club": "FK Pirin",
+        "when": "before",
+        "year": 1998,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "BV Veendam",
+        "when": "after",
+        "year": 2000,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
   "jan-de-visser": {
     "clubs": [
       {
@@ -442,6 +705,16 @@
         "club": "Feyenoord",
         "when": "after",
         "year": 1999,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "jeffrey-kooistra": {
+    "clubs": [
+      {
+        "club": "Haarlem",
+        "when": "before",
+        "year": 1993,
         "source": "archive and Wikipedia"
       }
     ]
@@ -464,12 +737,50 @@
       }
     ]
   },
+  "jesper-hakansson": {
+    "clubs": [
+      {
+        "club": "BK Frem",
+        "when": "before",
+        "year": 1999,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "RBC Roosendaal",
+        "when": "after",
+        "year": 2004,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
   "johan-hansma": {
     "clubs": [
       {
         "club": "FC Zwolle",
         "when": "before",
         "year": 1994,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "john-de-jong": {
+    "clubs": [
+      {
+        "club": "FC Utrecht",
+        "when": "before",
+        "year": 1998,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "PSV",
+        "when": "before",
+        "year": 2002,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "PSV",
+        "when": "after",
+        "year": 2003,
         "source": "archive and Wikipedia"
       }
     ]
@@ -516,6 +827,16 @@
       }
     ]
   },
+  "jos-hooiveld": {
+    "clubs": [
+      {
+        "club": "FC Emmen",
+        "when": "before",
+        "year": 2001,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
   "klaas-jan-huntelaar": {
     "clubs": [
       {
@@ -542,6 +863,48 @@
         "prize": "topscorer van de Eerste divisie",
         "club": "AGOVV",
         "year": 2004,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "lionel-lord": {
+    "clubs": [
+      {
+        "club": "Veere",
+        "when": "before",
+        "year": 2000,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Cambuur",
+        "when": "after",
+        "year": 2002,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "lubbe-van-dijk": {
+    "clubs": [
+      {
+        "club": "BV Veendam",
+        "when": "before",
+        "year": 1989,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "marc-hegeman": {
+    "clubs": [
+      {
+        "club": "Emmen",
+        "when": "before",
+        "year": 2001,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Heracles Almelo",
+        "when": "after",
+        "year": 2002,
         "source": "archive and Wikipedia"
       }
     ]
@@ -662,6 +1025,38 @@
       }
     ]
   },
+  "milan-blagojevic": {
+    "clubs": [
+      {
+        "club": "Germinal Ekeren",
+        "when": "before",
+        "year": 1993,
+        "source": "archive and Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "Australië",
+        "source": "archive"
+      }
+    ]
+  },
+  "mile-krstev": {
+    "clubs": [
+      {
+        "club": "Athinaikos",
+        "when": "before",
+        "year": 1998,
+        "source": "archive and Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "Noord-Macedonië",
+        "source": "archive"
+      }
+    ]
+  },
   "ole-tobiasen": {
     "clubs": [
       {
@@ -716,6 +1111,22 @@
       }
     ]
   },
+  "paul-de-lange": {
+    "clubs": [
+      {
+        "club": "Telstar",
+        "when": "before",
+        "year": 2003,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "RBC Roosendaal",
+        "when": "after",
+        "year": 2004,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
   "petter-hansson": {
     "clubs": [
       {
@@ -745,6 +1156,44 @@
       }
     ]
   },
+  "pieter-bijl": {
+    "clubs": [
+      {
+        "club": "FC Utrecht",
+        "when": "after",
+        "year": 1990,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "FC Utrecht",
+        "when": "before",
+        "year": 1994,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Go Ahead Eagles",
+        "when": "after",
+        "year": 1995,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "prince-polley": {
+    "clubs": [
+      {
+        "club": "FC Twente",
+        "when": "before",
+        "year": 1994,
+        "source": "archive and Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "Ghana",
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
   "radoslav-samardzic": {
     "clubs": [
       {
@@ -763,6 +1212,62 @@
         "club": "Feyenoord",
         "when": "after",
         "year": 1999,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "rafael-vieira-pires-2211": {
+    "clubs": [
+      {
+        "club": "HJK Helsinki",
+        "when": "before",
+        "year": 2000,
+        "source": "archive and Wikipedia"
+      }
+    ],
+    "prizes": [
+      {
+        "prize": "Fins landskampioen",
+        "club": "HJK Helsinki",
+        "year": 1997,
+        "source": "archive"
+      },
+      {
+        "prize": "Topscorer van de Finse competitie",
+        "club": "HJK Helsinki",
+        "year": 1997,
+        "source": "archive"
+      }
+    ]
+  },
+  "ralph-bove": {
+    "clubs": [
+      {
+        "club": "Dundee United",
+        "when": "after",
+        "year": 1999,
+        "source": "archive and Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "Australië",
+        "source": "archive"
+      }
+    ]
+  },
+  "richard-knopper": {
+    "clubs": [
+      {
+        "club": "Ajax",
+        "when": "before",
+        "year": 2003,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Vitesse",
+        "when": "after",
+        "year": 2004,
         "source": "archive and Wikipedia"
       }
     ]
@@ -810,6 +1315,16 @@
       }
     ]
   },
+  "romano-denneboom": {
+    "clubs": [
+      {
+        "club": "N.E.C.",
+        "when": "after",
+        "year": 2004,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
   "romeo-wouden": {
     "clubs": [
       {
@@ -839,6 +1354,54 @@
       {
         "date": "1995-04-02",
         "note": "Hij debuteerde en speelde tegenover Marc Overmars.",
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "sander-van-gessel": {
+    "clubs": [
+      {
+        "club": "FC Groningen",
+        "when": "before",
+        "year": 2000,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "FC Groningen",
+        "when": "after",
+        "year": 2001,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "santi-kolk": {
+    "clubs": [
+      {
+        "club": "FC Den Haag",
+        "when": "before",
+        "year": 2000,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Feyenoord",
+        "when": "after",
+        "year": 2004,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "simon-karkov": {
+    "clubs": [
+      {
+        "club": "Esbjerg fB",
+        "when": "before",
+        "year": 1996,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Esbjerg fB",
+        "when": "after",
+        "year": 1998,
         "source": "archive and Wikipedia"
       }
     ]
@@ -879,12 +1442,64 @@
       }
     ]
   },
+  "thomas-holm": {
+    "clubs": [
+      {
+        "club": "Vålerenga IF",
+        "when": "before",
+        "year": 1998,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "BV Veendam",
+        "when": "after",
+        "year": 2002,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Vålerenga IF",
+        "when": "after",
+        "year": 2002,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
   "tieme-klompe": {
     "matches": [
       {
         "date": "1997-03-01",
         "note": "Hij kwam uit het tweede elftal en stond voor het eerst in de basis.",
         "source": "archive"
+      }
+    ]
+  },
+  "tomasz-rzasa": {
+    "clubs": [
+      {
+        "club": "Partizan Belgrado",
+        "when": "before",
+        "year": 2004,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "ADO Den Haag",
+        "when": "after",
+        "year": 2005,
+        "source": "archive and Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "Polen",
+        "source": "archive and Wikipedia"
+      }
+    ],
+    "prizes": [
+      {
+        "prize": "UEFA Cup",
+        "club": "Feyenoord",
+        "year": 2002,
+        "source": "archive and Wikipedia"
       }
     ]
   },
@@ -901,6 +1516,22 @@
       {
         "team": "Nederland",
         "caps": 1,
+        "year": 2005,
+        "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "yuri-rose": {
+    "clubs": [
+      {
+        "club": "Heracles",
+        "when": "before",
+        "year": 2004,
+        "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Sparta",
+        "when": "after",
         "year": 2005,
         "source": "archive and Wikipedia"
       }
