@@ -10463,6 +10463,8 @@
 - **Later:** zie _Leeftijd van de selectie toont een leeftijd pas vanaf drie bekende geboortedata_ (5 december 2026).
   Afronden op één decimaal is niet genoeg: een seizoen met minder dan drie bekende geboortedata heeft geen punt en geen leeftijd.
   De rest blijft gelden.
+- **Later:** zie _De as van de leeftijd begint vlak onder het laagste gemiddelde_ (23 december 2026).
+- **Later:** zie _De tabel van Leeftijd van de selectie heeft geen kolom "Met geboortedatum"_ (23 december 2026).
 
 ## Geen kaart met verjaardagen
 
@@ -10919,6 +10921,7 @@
   Bij Leeftijd en Herkomst was één kolom niet genoeg: op 320 pixels was de tabel nog 7 tot 43 pixels te breed.
   Het is hetzelfde middel als bij Per seizoen op de pagina van een speler.
 - **Alternatieven:** kortere koppen, zoals "Bekend" (dat is op 320 pixels niet genoeg); één kolom per tabel, zoals het issue vroeg (de tabel schuift dan nog).
+- **Later:** zie _De tabel van Leeftijd van de selectie heeft geen kolom "Met geboortedatum"_ (23 december 2026): die tabel heeft "Met geboortedatum" niet meer, en alleen "Spelers" gaat op de smalste breedte achter "Toon meer".
 
 ## Elke club in Uitgeschakeld door is een link
 
@@ -13728,3 +13731,28 @@
   In 1996/97 zit bijvoorbeeld van een speler met 22 doelpunten er 16 in de verslagen.
   Een gedeelde plaats past niet bij twee sorteringen.
 - **Alternatieven:** de eigen kaart houden; een schakelaar op de kaart; een drempel van 3 doelpunten (dan veel streepjes); een cijfer alleen als de helft van de doelpunten van een speler in de verslagen zit; de kolom alleen bij volledige verslagen (dan valt ze in de meeste oude seizoenen weg); gedeelde plaatsen houden.
+
+## De as van de leeftijd begint vlak onder het laagste gemiddelde
+
+- **Datum:** 23 december 2026
+- **Besluit:** de as van de grafiek Leeftijd van de selectie begint bij het hele jaar onder het laagste gemiddelde (`ageScaleOf`).
+  Ze eindigt op een getal, op het hele jaar boven het hoogste gemiddelde of hoger.
+  - Elk jaar heeft een getal.
+    Zijn het er meer dan zes stappen, dan elk tweede of derde jaar.
+    De as eindigt altijd op een getal.
+  - De getallen staan op elke breedte opzij, ook het getal bij de grond.
+    Er staat geen zin dat de as niet bij 0 begint: de getallen zeggen het.
+  - De grafiek is 8 rem hoog in plaats van 4 rem, op een telefoon en breed.
+- **Waarom:** de gemiddelden liggen een paar jaar uit elkaar.
+  Op een as vanaf 0 is de lijn bijna vlak en zegt ze niets.
+  De as wordt uit de gegevens berekend, zodat een nieuw seizoen er niet buiten kan vallen.
+- **Alternatieven:** een vaste as van 20 tot 26 (een seizoen kan erbuiten vallen); een zin onder de grafiek over de as (de getallen zeggen het al).
+
+## De tabel van Leeftijd van de selectie heeft geen kolom "Met geboortedatum"
+
+- **Datum:** 23 december 2026
+- **Besluit:** de tabel heeft de kolommen Seizoen, Spelers en Leeftijd (#2487).
+  Op de smalste breedte staat "Spelers" achter "Toon meer"; breder is er niets verborgen.
+- **Waarom:** de regel onder de kaart zegt al van hoeveel spelers we de geboortedatum niet kennen.
+  Met drie kolommen schuift de tabel op 320 pixels nog 23 pixels opzij.
+- **Alternatieven:** de kolom houden; "Toon meer" helemaal weg (de tabel schuift dan opzij).

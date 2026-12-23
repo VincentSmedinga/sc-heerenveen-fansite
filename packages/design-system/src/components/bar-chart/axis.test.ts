@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { axisLabels, axisLabelsFitFrom, axisLabelWidths, barLabelsFitFrom } from './axis'
+import { axisLabels, axisLabelsFitFrom, axisLabelWidths, barLabelsFitFrom, sideNumbersRoom } from './axis'
 
 /** The numbers (counted from 1) a narrow and a wide chart show. */
 const numbersOf = (slots: number) => {
@@ -145,5 +145,14 @@ describe('barLabelsFitFrom', () => {
 
   it('never shows a text above a pair that is wider than two bars', () => {
     expect(barLabelsFitFrom(['12345', '1'], 5, 'pair')).toBeNull()
+  })
+})
+
+describe('the room of the numbers at the side', () => {
+  it('lets the optional numbers show from a wider chart, where they take a part of a narrow one', () => {
+    const labels = [0, 4, 8].map((slot, index) => ({ at: slot + 0.5, text: `${1990 + index}/91` }))
+
+    expect(axisLabelWidths(labels, 12)).toEqual([0, 15, 8])
+    expect(axisLabelWidths(labels, 12, sideNumbersRoom)).toEqual([0, 18, 12])
   })
 })
