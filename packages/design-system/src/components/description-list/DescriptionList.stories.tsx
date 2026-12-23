@@ -17,6 +17,7 @@ const meta = preview.meta({
           'De term is klein, grijs en medium, en de omschrijving heeft het gewicht van gewone tekst. Alleen in de variant met de term links en de waarde rechts is de waarde een getal aan het eind van een rij, en dus op het gewicht van een getal.',
           'Een term zegt alleen waar het antwoord over gaat: een getal, een datum of een speler staat in de omschrijving.',
           'Kies de variant voor korte paren, zoals twee cijfers, als ze ook op een telefoon naast elkaar moeten staan.',
+          'Kies de variant voor lange waarden, zoals een dag met een wedstrijd, als er hoogstens een paar kolommen naast elkaar passen.',
           'Onder elkaar staat boven elk paar een dunne lijn, ook boven het eerste, met de krappe maat van de meeste lijsten.',
           'Kies hem onder elkaar voor een naam boven een waarde, ook als de waarde een zin, een speler of een wedstrijd is: zo hoort een schermlezer wat bij elkaar hoort. Zet een waarde in de maat van gewone tekst in een `Text`, en geef een paar dat niets te tonen heeft, zoals "Nog geen", de eigenschap `empty`. `ShortFact` is er voor een regel zonder naam.',
           'Elk paar is een `DescriptionList.Item`, dat alleen in een beschrijvingslijst werkt.',
@@ -59,6 +60,23 @@ export const Short = meta.story({
       </DescriptionList.Item>
       <DescriptionList.Item term="Tegen ons, benut">
         <Text>7</Text>
+      </DescriptionList.Item>
+    </DescriptionList>
+  ),
+})
+
+export const Long = meta.story({
+  name: 'Lange waarden in twee kolommen, op een telefoon in één',
+  render: () => (
+    <DescriptionList long>
+      <DescriptionList.Item term="Debuut">
+        22 aug 1998 · <a href="#debuut">Testclub uit 3–0</a>
+      </DescriptionList.Item>
+      <DescriptionList.Item term="Basisdebuut">
+        14 nov 1998 · <a href="#basisdebuut">Voorbeeld United thuis 1–1</a>
+      </DescriptionList.Item>
+      <DescriptionList.Item term="Laatste wedstrijd">
+        28 mei 2006 · <a href="#laatste">Testdorp FC thuis 1–3</a>
       </DescriptionList.Item>
     </DescriptionList>
   ),

@@ -28,8 +28,6 @@ export type PlayerAside = {
       }
   /** The matches in Europe, from the line-ups, and how many of them in the Champions League. */
   europe: undefined | { championsLeague: number; matches: number; partial: boolean }
-  /** The Dutch day of the first goal he scored for us, with the goal. */
-  firstGoal: AsideGoal | undefined
   /** The clubs he scored against most, at most four, each with at least two goals. */
   opponents: readonly AsideOpponent[]
 }
@@ -69,7 +67,6 @@ export function playerAsideOf(
             matches: european.length,
             partial: seasons.some((season) => season.source !== 'lineups'),
           },
-    firstGoal: goals[0],
     opponents: opponentsOf(goals),
   }
 }

@@ -75,7 +75,7 @@ describe('where a sheet breaks', () => {
     expect(onPaper(file, selector)).toContain('break-inside: avoid')
   })
 
-  it('keeps the label and the legend of the bars per match with the bars', () => {
+  it('keeps the paragraph above and the legend of the bars per match with the bars', () => {
     const file = 'components/match-bars/match-bars.css'
 
     expect(onPaper(file, 'p:has(+ .hf-match-bars)')).toContain('break-after: avoid')

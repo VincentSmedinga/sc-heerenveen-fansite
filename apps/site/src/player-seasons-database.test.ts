@@ -218,6 +218,7 @@ describe('reading the seasons of a person', () => {
       appearances: [],
       assists: [],
       clubMatches: [],
+      everyMatch: [],
       goals: [],
       matchCounts: [],
       minutes: [],
@@ -248,6 +249,7 @@ describe('reading the seasons of a person', () => {
     expect(facts.appearances.map(({ cameOn: came }) => came).sort()).toEqual([false, true])
     expect(benched).not.toBe(cameOn)
     expect(playerSeasonsOf(facts)[0]).toMatchObject({ played: 1, source: 'lineups' })
+    expect(facts.everyMatch?.map(({ match: { id }, starter }) => [id, starter])).toEqual([[second, false]])
   })
 })
 
@@ -347,6 +349,8 @@ describe('reading the minutes of a person', () => {
     )
     // The other figures still count the finished report only.
     expect(complete.appearances).toHaveLength(1)
+    // The card Mijlpalen counts both (#2475).
+    expect(complete.everyMatch?.map(({ match: { id } }) => id).sort()).toEqual([first, second].sort())
     expect(playerSeasonsOf(complete)[0]).toMatchObject({ minutes: 90, source: 'some-lineups' })
 
     // A match with ten of our line-up, and so without it: the season has no minutes.

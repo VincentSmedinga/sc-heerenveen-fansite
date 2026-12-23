@@ -2,31 +2,14 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import type { PlayerAside as PlayerAsideData } from './player-aside'
-import type { CareerMatch } from './player-seasons'
 
 import { PlayerAside } from './PlayerAside'
 import { withoutIcons } from './without-icons'
-
-const match = (id: number, extra: Partial<CareerMatch> = {}): CareerMatch => ({
-  clubSlug: 'testdorp-fc',
-  competition: 'Eredivisie',
-  goalsAgainst: 3,
-  goalsFor: 1,
-  home: false,
-  id,
-  matchDate: '2003-02-04',
-  neutral: false,
-  opponent: 'Stormvogels Testdorp',
-  round: String(id),
-  season: '2002/03',
-  ...extra,
-})
 
 const empty: PlayerAsideData = {
   assistGiver: undefined,
   competitions: undefined,
   europe: undefined,
-  firstGoal: undefined,
   opponents: [],
 }
 
@@ -40,28 +23,23 @@ const full: PlayerAsideData = {
     title: 'Doelpunten per competitie',
   },
   europe: { championsLeague: 2, matches: 5, partial: true },
-  firstGoal: { match: match(1), minute: 12, stoppage: undefined },
   opponents: [{ goals: 6, name: 'Testdorp FC', slug: 'testdorp-fc' }],
 }
 
-const render = (aside: PlayerAsideData, hrefs = true) =>
-  withoutIcons(
-    renderToStaticMarkup(
-      <PlayerAside
-        aside={aside}
-        credit={<p>Bron: de bron</p>}
-        matchHref={({ id }) => (hrefs ? `/wedstrijden/2002-03/wedstrijd-${id}` : undefined)}
-      />,
-    ),
-  )
+const render = (aside: PlayerAsideData) =>
+  withoutIcons(renderToStaticMarkup(<PlayerAside aside={aside} credit={<p>Bron: de bron</p>} />))
 
 describe('the side column of a player', () => {
   it('names the stories too when the card Fan ’e tribune is in it (#2233)', () => {
-    const html = renderToStaticMarkup(
-      <PlayerAside aside={full} credit={null} matchHref={() => undefined} stories={<p>Verhalen</p>} />,
-    )
+    const html = renderToStaticMarkup(<PlayerAside aside={full} credit={null} stories={<p>Verhalen</p>} />)
 
     expect(html).toMatch(/^<section[^>]*aria-label="Meer cijfers en verhalen over deze speler"/)
+  })
+
+  it('puts the card with the results above the other cards (#2474)', () => {
+    const html = renderToStaticMarkup(<PlayerAside aside={full} credit={null} record={<p>Uitslagen</p>} />)
+
+    expect(html.indexOf('<p>Uitslagen</p>')).toBeLessThan(html.indexOf('>Doelpunten per competitie<'))
   })
 
   it('is a named section with every card, and the credit last', () => {
@@ -110,12 +88,10 @@ describe('the side column of a player', () => {
     expect(html).toContain('<ol class="hf-figure-list"')
   })
 
-  it('has the facts that we know, with links to the match and to the player who gave the assist', () => {
+  it('has the facts that we know, with a link to the player who gave the assist, and no first goal', () => {
     const html = render(full)
 
-    expect(html).toContain(
-      '4 februari 2003, uit bij <a href="/wedstrijden/2002-03/wedstrijd-1">Stormvogels Testdorp (3–1)</a>',
-    )
+    expect(html).not.toContain('Eerste doelpunt')
     expect(html).toContain('<a href="/spelers/ad-maat">Ad Maat</a>, 3 assists')
     expect(html).toContain('5, waarvan 2 in de Champions League (volgens de opstellingen die we hebben)')
   })

@@ -7,6 +7,7 @@ import { goalQuartersOf, playerRecordOf, seasonBarsOf } from './player-charts'
 import { playerAgainstCardId } from './PlayerAgainstCard'
 import { playerCareerCardId } from './PlayerCareerCard'
 import { playerChartIds } from './PlayerChartsCards'
+import { playerMilestonesCardId } from './PlayerMilestonesCard'
 import { playerRatingsCardId } from './PlayerRatingsCard'
 import { playerSeasonsCardId, playerSeasonsTable } from './PlayerSeasonsCard'
 
@@ -17,8 +18,10 @@ import { playerSeasonsCardId, playerSeasonsTable } from './PlayerSeasonsCard'
  * than two links there is no bar. The ids are those of the headings (a test checks it). The
  * card Cijfers van de fans (#1466) is there when the page has it (`ratings`), between Per
  * seizoen and Loopbaan, as on the page. The card Tegen ons (#1545) stands after Loopbaan
- * (`against`). The card Hoe hij speelde (#1880) stands last, after the results, when the page
- * has it (`how`): it follows the choice of competition, which this function doesn't know.
+ * (`against`). The card Wedstrijd voor wedstrijd (#1880) stands after it, last in the main
+ * column, when the page has it (`how`): it follows the choice of competition, which this
+ * function doesn't know. The cards of the side column come last, the results first. The card
+ * Mijlpalen (#2475) stands after Per seizoen, when the page has it (`milestones`).
  */
 export function playerShortcutsOf(
   seasons: readonly PlayerSeason[],
@@ -26,6 +29,7 @@ export function playerShortcutsOf(
   ratings = false,
   against = false,
   how = false,
+  milestones = false,
 ): PageShortcutsItem[] {
   const goalkeeper = line === 'doelman'
   const bars = seasonBarsOf(seasons, line)
@@ -33,17 +37,18 @@ export function playerShortcutsOf(
     ...(seasons.length > 0 && playerSeasonsTable(seasons, goalkeeper).columns.length > 0
       ? [{ href: `#${playerSeasonsCardId}`, label: 'Per seizoen' }]
       : []),
+    ...(milestones ? [{ href: `#${playerMilestonesCardId}`, label: 'Mijlpalen' }] : []),
     ...(seasons.length > 0 && ratings ? [{ href: `#${playerRatingsCardId}`, label: 'Cijfers van de fans' }] : []),
     ...(seasons.length > 0 ? [{ href: `#${playerCareerCardId}`, label: 'Loopbaan' }] : []),
     ...(against ? [{ href: `#${playerAgainstCardId}`, label: 'Tegen ons' }] : []),
+    ...(how ? [{ href: `#${playerChartIds.how}`, label: 'Wedstrijd voor wedstrijd' }] : []),
+    ...(playerRecordOf(seasons, goalkeeper) === undefined
+      ? []
+      : [{ href: `#${playerChartIds.record}`, label: 'Record' }]),
     ...(bars === undefined ? [] : [{ href: `#${playerChartIds.seasons}`, label: bars.title }]),
     ...(goalQuartersOf(seasons) === undefined
       ? []
       : [{ href: `#${playerChartIds.quarters}`, label: 'Wanneer hij scoort' }]),
-    ...(playerRecordOf(seasons, goalkeeper) === undefined
-      ? []
-      : [{ href: `#${playerChartIds.record}`, label: 'Record' }]),
-    ...(how ? [{ href: `#${playerChartIds.how}`, label: 'Hoe hij speelde' }] : []),
   ]
 
   return items.length < 2 ? [] : items

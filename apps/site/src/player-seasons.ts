@@ -56,8 +56,9 @@ export type CareerMatch = {
 }
 
 /**
- * A played match of the club in a season of the player, for the card Hoe hij speelde (#2008):
- * whether it went to extra time, and whether its report is `klaar`, so its line-up counts.
+ * A played match of the club in a season of the player, for the card Wedstrijd voor wedstrijd
+ * (#2008): whether it went to extra time, and whether its report is `klaar`, so its line-up
+ * counts.
  */
 export type ClubMatch = {
   competition: Competition
@@ -145,9 +146,14 @@ export type PlayerSeasonFacts = {
   assists: readonly { competition?: Competition; matchId?: number; season: string }[]
   /**
    * The played matches of the club in the seasons he has a row in, a match per place of the
-   * card Hoe hij speelde (#2008). A test that doesn't need them leaves them out.
+   * card Wedstrijd voor wedstrijd (#2008). A test that doesn't need them leaves them out.
    */
   clubMatches?: readonly ClubMatch[]
+  /**
+   * The matches he was on the pitch in by every report with a line-up, finished or not, for the
+   * card Mijlpalen (#2475). A test that doesn't need them leaves them out.
+   */
+  everyMatch?: readonly { match: CareerMatch; season: string; starter: boolean }[]
   /** Whether any of his appearances in a report comes from a report of TheStatsAPI. */
   fromStatsApi?: boolean
   /** His goals for us, without own goals: each goal once, whichever way it belongs to him. */
@@ -381,6 +387,7 @@ export async function readPlayerSeasonFacts(
       appearances: [],
       assists: [],
       clubMatches: [],
+      everyMatch: [],
       goals: [],
       matchCounts: [],
       minutes: [],
@@ -533,7 +540,8 @@ export async function readPlayerSeasonFacts(
       .leftJoin(players, eq(players.id, matchAppearances.playerId))
       .leftJoin(persons, eq(persons.id, players.personId))
       .where(and(eq(matchGoals.ours, true), eq(matchGoals.ownGoal, false), hisGoal)),
-    // The played matches of his seasons, with the status of the report, for Hoe hij speelde.
+    // The played matches of his seasons, with the status of the report, for Wedstrijd voor
+    // wedstrijd.
     db
       .select({
         competition: matches.competition,
@@ -633,6 +641,9 @@ export async function readPlayerSeasonFacts(
     assistGivers,
     assists,
     clubMatches: clubMatches.map(({ status, ...match }) => ({ ...match, finished: status === 'klaar' })),
+    everyMatch: appearances
+      .filter((appearance) => appearance.starter || cameOnIds.has(appearance.id))
+      .map((appearance) => ({ match: matchOf(appearance), season: appearance.season, starter: appearance.starter })),
     fromStatsApi: hasStatsApiReport(appearances.map((appearance) => appearance.source)),
     goals: goals.map((goal) => ({
       competition: goal.competition,

@@ -330,7 +330,7 @@ describe('howPerMatchOf', () => {
     expect(howPerMatchOf(long, 'league')?.places).toBe(40)
   })
 
-  it('gives the table the parts of each season with places, and says which have only some line-ups', () => {
+  it('has a row per season, with "geen opstellingen" for one without line-ups after one with places', () => {
     const facts = factsOf(
       [
         { him: whole, season: '2002/03' },
@@ -342,9 +342,12 @@ describe('howPerMatchOf', () => {
       ['2003/04'],
     )
 
-    expect(howPerMatchOf(facts, 'all')?.seasons).toEqual([
-      { how: { cameOn: 1, sentOff: 0, substituted: 0, whole: 1 }, season: '2002/03', someLineups: true },
-      { how: { cameOn: 0, sentOff: 0, substituted: 1, whole: 0 }, season: '2004/05', someLineups: false },
+    expect(
+      howPerMatchOf(facts, 'all')?.rows.map((row) => [row.label, 'places' in row ? row.places.length : row.text]),
+    ).toEqual([
+      ['2002/03', 3],
+      ['2003/04', 'geen opstellingen'],
+      ['2004/05', 1],
     ])
   })
 })
