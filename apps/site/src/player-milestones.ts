@@ -166,5 +166,6 @@ export const shortDayText = (day: string) => shortDayFormat.format(new Date(`${d
 export function milestoneMatchText({ goalsAgainst, goalsFor, home, neutral, opponent }: CareerMatch) {
   const venue = neutral ? 'neutraal' : home ? 'thuis' : 'uit'
 
-  return `${opponent} ${venue} ${homeFirst(home, goalsFor, goalsAgainst).join('–')}`
+  // The word joiners keep a score on one line.
+  return `${opponent} ${venue} ${homeFirst(home, goalsFor, goalsAgainst).join('\u2060–\u2060')}`
 }

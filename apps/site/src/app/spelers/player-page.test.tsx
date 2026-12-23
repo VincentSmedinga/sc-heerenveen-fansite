@@ -901,3 +901,43 @@ describe('the addresses of the matches (#2406)', () => {
     expect(most).toBe(1)
   })
 })
+
+describe('the card Mijlpalen (#2475)', () => {
+  const match = matchOf(1, 'Eredivisie')
+  const facts = {
+    ...cupFacts,
+    everyMatch: [{ match, season: '2003/04', starter: true }],
+  }
+  const bar = async () =>
+    withoutIcons(
+      renderToStaticMarkup(await playerShortcuts({ searchParams: Promise.resolve({}), slug: 'jan-de-vries' })),
+    )
+
+  beforeEach(() => {
+    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
+    vi.mocked(loadPlayerSeasons).mockResolvedValue([
+      { ...madeUpSeason, goalMoments: [{ match, minute: 10, stoppage: undefined }], lineupMatches: [match] },
+    ])
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue(facts)
+    vi.mocked(getReportAddresses).mockResolvedValue(new Map())
+  })
+
+  it('stands after Per seizoen, as in the bar Op deze pagina, and Loopbaan does not repeat it', async () => {
+    const html = await render()
+    const card = html.indexOf('>Mijlpalen</h2>')
+
+    expect(html.indexOf('>Per seizoen</h2>')).toBeLessThan(card)
+    expect(card).toBeLessThan(html.indexOf('>Loopbaan bij sc Heerenveen</h2>'))
+    expect(html).toContain('Debuut, meteen in de basis')
+    expect(html).not.toContain('· eerste wedstrijd')
+    expect(html).not.toContain('· eerste doelpunt')
+    expect(await bar()).toContain('href="#mijlpalen"')
+  })
+
+  it('is not there, nor in the bar, without a certain row', async () => {
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({ ...facts, everyMatch: [], goals: [] })
+
+    expect(await render()).not.toContain('>Mijlpalen<')
+    expect(await bar()).not.toContain('#mijlpalen')
+  })
+})

@@ -224,9 +224,9 @@ describe('the value of a milestone', () => {
   })
 
   it.each([
-    [{}, 'Vitesse thuis 1–0'],
-    [{ home: false }, 'Vitesse uit 0–1'],
-    [{ home: false, neutral: true }, 'Vitesse neutraal 0–1'],
+    [{}, 'Vitesse thuis 1\u2060–\u20600'],
+    [{ home: false }, 'Vitesse uit 0\u2060–\u20601'],
+    [{ home: false, neutral: true }, 'Vitesse neutraal 0\u2060–\u20601'],
   ])('has the home club first (%o)', (change, text) => {
     expect(milestoneMatchText(match(1, '1998/99', '1998-08-22', change))).toBe(text)
   })

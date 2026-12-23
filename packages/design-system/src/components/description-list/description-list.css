@@ -35,6 +35,11 @@
     grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr));
   }
 
+  /* Long values, such as a day with a match: two columns only where there is room. */
+  .hf-description-list-long {
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  }
+
   /* One pair on each row. row-lines.css draws the lines between the pairs. */
   .hf-description-list-stacked {
     gap: 0;

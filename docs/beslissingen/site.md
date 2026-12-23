@@ -4827,6 +4827,7 @@
 - **Alternatieven:** het aantal wedstrijden en doelpunten per seizoen in de loopbaan herhalen (staat in de tabel); een moment voor elke wedstrijd waarin hij scoorde, en mijlpalen als zijn 100e wedstrijd (niet in dit issue).
 - **Later:** zie _De zin op de kaart Loopbaan telt alleen opstellingen, helemaal of voor een deel_ (16 december 2026, #2167).
   De zin boven de lijst telt nu ook de seizoenen met een deel van de opstellingen.
+- **Later:** zie _De eerste keren en de laatste wedstrijd van een speler staan in de kaart Mijlpalen_ (23 december 2026).
 
 ## De pagina van een speler heeft tot drie kleine grafieken, en een grafiek met te weinig te zeggen ontbreekt
 
@@ -4905,6 +4906,7 @@
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 - **Later:** `loadPlayerSeasonFacts` bewaart de lezing nu ook 5 minuten in het geheugen (#2367, zie _De gegevens van de spelerspagina staan vijf minuten in het geheugen, met een grens van 100 spelers per lezing_).
 - **Later:** de kaart met de uitslagen staat bovenaan de zijkolom, en de kaart over hoe hij speelde staat in de hoofdkolom (_De kaart heet Wedstrijd voor wedstrijd, staat laatst in de hoofdkolom en heeft geen tabel meer_, 23 december 2026).
+- **Later:** zie _De eerste keren en de laatste wedstrijd van een speler staan in de kaart Mijlpalen_ (23 december 2026).
 
 ## De regel onder de naam is plaats, jaar en leeftijd, en de kerngetallen beginnen met seizoenen en wedstrijden
 
@@ -13671,3 +13673,21 @@
 - **Waarom:** de rijen zijn in de brede kolom beter te lezen.
   De zin boven de rijen zegt de totalen, en per seizoen hoort een schermlezer een eigen zin.
 - **Alternatieven:** de namen "Op het veld en op de bank" en "Basis of bank"; de kaart in de zijkolom houden; de tabel houden (een extra blok in een volle kaart).
+
+## De eerste keren en de laatste wedstrijd van een speler staan in de kaart Mijlpalen
+
+- **Datum:** 23 december 2026
+- **Besluit:** de pagina van een speler krijgt na Per seizoen de kaart "Mijlpalen" met zijn debuut, basisdebuut, eerste doelpunt en laatste wedstrijd (#2475).
+  Een doelman en een verdediger krijgen "Eerste keer de nul" in plaats van het eerste doelpunt.
+  "Meer cijfers" houdt de vaste aangever en Europa.
+  - **Zeker** is een debuut als we van dat seizoen en elk eerder seizoen van elke gespeelde wedstrijd onze elf basisspelers hebben, ook uit verslagen die nog niet klaar zijn; de laatste wedstrijd net zo voor latere seizoenen.
+    Het eerste doelpunt vraagt de maker van elk doelpunt tot en met dat seizoen, de eerste nul elk klaar verslag.
+    Een seizoen zonder wedstrijden in onze gegevens telt als ontbrekend, behalve het lopende seizoen.
+  - **Niet zeker:** de rij valt weg.
+    Ligt het aan opstellingen of verslagen, dan zegt een regel onder de lijst welke rijen en welke seizoenen (tot drie).
+    Zonder enige rij is er geen kaart.
+  - **Loopbaan** kiest geen moment dat in Mijlpalen staat: het seizoen krijgt het volgende moment, of geen.
+- **Waarom:** deze eerste keren horen bij de loopbaan en niet bij losse cijfers in de zijkolom.
+  Alleen klare verslagen gebruiken zou het debuut bij veel minder spelers zeker maken, terwijl de regel zegt dat opstellingen ontbreken.
+  Een kaart met alleen de zin "dit weten we niet" helpt niemand, en een wedstrijd twee keer lezen ook niet.
+- **Alternatieven:** de eerste keren in "Meer cijfers" houden; alleen klare verslagen, zoals Loopbaan; de kaart met alleen de regel tonen; de herhaling in Loopbaan laten staan.

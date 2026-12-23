@@ -24,11 +24,12 @@ import { formatReadAt, wikipediaUrl } from '#src/match-format'
 import { seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import { type AgainstMatch, againstNewestFirst, loadAgainstMatches } from '#src/player-against'
-import { type PlayerAside, playerAsideOf } from '#src/player-aside'
+import { playerAsideOf } from '#src/player-aside'
 import { type CareerMomentChoice, careerMoments } from '#src/player-career'
 import { goalQuartersOf, howHePlayedOf, howPerMatchOf, playerRecordOf, seasonBarsOf } from '#src/player-charts'
 import { playerDescription } from '#src/player-description'
 import { playerKeyFigures } from '#src/player-key-figures'
+import { type PlayerMilestones, playerMilestonesOf } from '#src/player-milestones'
 import { lastArchiveSeason, loadPlayerPage, playerAddress, type PlayerPage } from '#src/player-page'
 import { loadPlayerRatings, type PlayerRatings } from '#src/player-ratings'
 import {
@@ -44,6 +45,7 @@ import { PlayerAgainstCard } from '#src/PlayerAgainstCard'
 import { PlayerAside as PlayerAsideColumn } from '#src/PlayerAside'
 import { PlayerCareerCard } from '#src/PlayerCareerCard'
 import { PlayerHowCard, PlayerQuartersCard, PlayerRecordCard, PlayerSeasonBarsCard } from '#src/PlayerChartsCards'
+import { PlayerMilestonesCard } from '#src/PlayerMilestonesCard'
 import { PlayerRatingsCard } from '#src/PlayerRatingsCard'
 import { PlayerSeasonsCard } from '#src/PlayerSeasonsCard'
 import { getReportAddressesInTurn } from '#src/report-addresses-in-turn'
@@ -88,6 +90,7 @@ export async function playerMetadata(slug: string): Promise<Metadata> {
  * blocks of #1082 to #1085 come between the seasons and the end of the column. The side column
  * (#1086) has more figures, the card Fan ’e tribune (#2233) and, at the bottom, the credit. The
  * card Cijfers van de fans (#1466) stands after the seasons, when he has ratings to show.
+ * The card Mijlpalen (#2475) stands right after Per seizoen, when it has a certain row.
  */
 export async function PlayerPageView({ searchParams, slug }: { searchParams: Promise<SearchParams>; slug: string }) {
   const competition = parseCompetition((await searchParams)[competitionParam])
@@ -126,14 +129,18 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const keyFigures = seasons === undefined ? undefined : playerKeyFigures(seasons, page.line)
   const hasFigures = keyFigures !== undefined && keyFigures.figures.length > 0
   const current = seasonOf(new Date())
-  const career = seasons === undefined ? undefined : await readCareer(seasons, current)
+  // Mijlpalen counts every competition, like Loopbaan, which leaves out what it says (#2475).
+  const milestones = facts === undefined ? undefined : playerMilestonesOf(facts, page.line, current)
+  const milestoneAddresses = await readMatchAddresses(
+    milestones?.rows.flatMap((row) => ('match' in row ? [row.match.season] : [])) ?? [],
+  )
+  const career = seasons === undefined ? undefined : await readCareer(seasons, current, milestones?.shown)
   const ratings = seasons === undefined ? undefined : await readRatings(page)
   const ratingAddresses = await readMatchAddresses(ratings?.last.map(({ season }) => season) ?? [])
   const against = await readAgainst(page)
   const againstAddresses = await readMatchAddresses(against?.map(({ season }) => season) ?? [])
   const stories = await readFanStories({ personId: page.personId })
   const aside = playerAsideOf(seasons ?? [], facts ?? {}, page.line === 'doelman')
-  const asideAddresses = await readMatchAddresses(asideSeasons(aside))
 
   // The choice between all the matches and the Eredivisie, only where there is one to make.
   const switchAddress = options.length > 0 ? playerAddress(page.slug) : undefined
@@ -155,6 +162,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
           main: [
             ...(hasFigures ? ['figures'] : []),
             ...(seasons === undefined ? [] : ['seasons']),
+            ...(milestones === undefined ? [] : ['milestones']),
             ...(ratings === undefined ? [] : ['ratings']),
             ...(seasons === undefined || career === undefined ? [] : ['career']),
             ...(against === undefined ? [] : ['against']),
@@ -210,6 +218,16 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
             />
           </Page.Cell>
         )}
+        {milestones === undefined ? null : (
+          <Page.Cell area="milestones">
+            <PlayerMilestonesCard
+              matchHref={({ competition, round, season }) =>
+                milestoneAddresses.get(season)?.get(`${competition}|${round}`)
+              }
+              milestones={milestones}
+            />
+          </Page.Cell>
+        )}
         {ratings === undefined ? null : (
           <Page.Cell area="ratings">
             <PlayerRatingsCard
@@ -257,7 +275,6 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
             </>
           }
           credit={<PlayerCredit fromStatsApi={facts?.fromStatsApi === true} page={page} />}
-          matchHref={({ competition, round, season }) => asideAddresses.get(season)?.get(`${competition}|${round}`)}
           record={record === undefined ? null : <PlayerRecordCard record={record} />}
           stories={stories === undefined ? null : <TribuneCard place={{ player: page.slug }} stories={stories} />}
         />
@@ -295,15 +312,14 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
   const how =
     seasons !== undefined &&
     howHePlayedOf(only === undefined || facts === undefined ? seasons : playerSeasonsOf(facts, only)) !== undefined
+  const milestones =
+    facts !== undefined && playerMilestonesOf(facts, loaded.page.line, seasonOf(new Date())) !== undefined
   const items =
-    seasons === undefined ? [] : playerShortcutsOf(seasons, loaded.page.line, ratings !== undefined, against, how)
+    seasons === undefined
+      ? []
+      : playerShortcutsOf(seasons, loaded.page.line, ratings !== undefined, against, how, milestones)
 
   return items.length === 0 ? null : <Page.Shortcuts items={items} label="Op deze pagina:" />
-}
-
-/** The seasons of the matches the side column shows. */
-function asideSeasons({ firstGoal }: PlayerAside) {
-  return firstGoal === undefined ? [] : [firstGoal.match.season]
 }
 
 /** The line of a player as a word with a capital, such as `Aanvaller`. */
@@ -432,8 +448,12 @@ async function readAgainst(page: PlayerPage): Promise<AgainstMatch[] | undefined
  * where it has one. A season whose matches could not be read has moments without a link, so
  * the career still shows (the error is logged).
  */
-async function readCareer(seasons: readonly PlayerSeason[], current: string) {
-  const moments = careerMoments(seasons)
+async function readCareer(
+  seasons: readonly PlayerSeason[],
+  current: string,
+  shownElsewhere?: PlayerMilestones['shown'],
+) {
+  const moments = careerMoments(seasons, shownElsewhere)
   const addresses = await readMatchAddresses(moments.keys())
 
   return {
