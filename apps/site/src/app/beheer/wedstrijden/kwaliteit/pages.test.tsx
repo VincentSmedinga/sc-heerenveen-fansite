@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { addQualitySeason } from '#src/beheer/quality-fixtures'
+import { legendsOf } from '#src/test-legend'
 
 import SeasonPage, { metadata as seasonMetadata } from './[seizoen]/page'
 import QualityPage, { metadata } from './page'
@@ -96,9 +97,9 @@ describe('the page Kwaliteit van wedstrijden', () => {
       'Stadion',
       'Wacht',
     ])
-    expect(html).toContain(
-      'U Uitslag, A Aftrap, D Doelpunten, O Opstelling, P Plaatsen, V Verslag, G Gegevens, S Stadion, W Wacht.',
-    )
+    expect(legendsOf(html)).toEqual([
+      'U Uitslag, A Aftrap, D Doelpunten, O Opstelling, P Plaatsen, V Verslag, G Gegevens, S Stadion, W Wacht, Een getal: zoveel ontbreekt, ?: ontbreekt, …: niet af, !: nakijken, Leeg: compleet',
+    ])
     expect(seasons.at(-1)).toBe('1990/91')
     expect(seasons).toEqual(seasons.toSorted().reverse())
   })
@@ -205,7 +206,7 @@ describe('the table of a season (#1163)', () => {
 
       expect([...html.matchAll(/<tr><th scope="row">/g)]).toHaveLength(1)
       expect(html).toContain('1 van de 6 wedstrijden mist gegevens in de kolom Plaatsen.')
-      expect(html).toContain('!: nakijken.')
+      expect(legendsOf(html)[0]).toContain('!: nakijken, Leeg: compleet')
       expect(html).toContain(
         `href="/beheer/wedstrijden/${ids.complete}/verslag" class="hf-data-table-mark">! <span class="hf-visually-hidden">plaatsen nakijken bij `,
       )
