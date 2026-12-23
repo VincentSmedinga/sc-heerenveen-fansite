@@ -159,7 +159,34 @@ describe('PitchPlayer', () => {
     expect(item?.querySelector('.hf-pitch-player-drawing')?.getAttribute('aria-hidden')).toBe('true')
   })
 
-  it('draws the number, the surname and "eruit" under it, and the marks', () => {
+  it('makes a player with a page one link, named by the sentence alone', () => {
+    const { container } = render(
+      <ol>
+        <PitchPlayer {...visser} name={{ ...visser.name, href: '/spelers/bram-visser' }} ours />
+      </ol>,
+    )
+    const links = container.querySelectorAll('a')
+
+    expect(links).toHaveLength(1)
+    expect(links[0]?.getAttribute('href')).toBe('/spelers/bram-visser')
+    expect(links[0]?.querySelector('.hf-pitch-player-disc')).not.toBeNull()
+    expect(links[0]?.querySelector('.hf-pitch-player-surname')).not.toBeNull()
+    // The drawing is hidden, so the link is named by the sentence and it is said once.
+    expect(links[0]?.querySelector('.hf-pitch-player-drawing')?.getAttribute('aria-hidden')).toBe('true')
+    expect(links[0]?.querySelector('.hf-visually-hidden')?.textContent).toBe(pitchPlayerSentence(visser))
+  })
+
+  it('has no link for a player without a page', () => {
+    const { container } = render(
+      <ol>
+        <PitchPlayer {...visser} ours />
+      </ol>,
+    )
+
+    expect(container.querySelector('a')).toBeNull()
+  })
+
+  it('draws the number, the surname and the marks, and no line "eruit" under the name', () => {
     const { container } = render(
       <ol>
         <PitchPlayer {...visser} ours />
@@ -168,7 +195,7 @@ describe('PitchPlayer', () => {
 
     expect(container.querySelector('.hf-pitch-player-number')?.textContent).toContain('1')
     expect(container.querySelector('.hf-pitch-player-surname')?.textContent).toBe('Visser')
-    expect(container.querySelector('.hf-pitch-player-off')?.textContent).toBe('eruit 62’')
+    expect(container.querySelector('.hf-pitch-player-name')?.textContent).toBe('Visser')
     expect(container.querySelector('.hf-pitch-player-mark-goal')).not.toBeNull()
     expect(container.querySelector('.hf-pitch-player-mark-card')).not.toBeNull()
     expect(container.querySelector('.hf-pitch-player-mark-out')).not.toBeNull()
@@ -196,7 +223,6 @@ describe('PitchPlayer', () => {
     )
 
     expect(container.querySelector('.hf-pitch-player-mark')).toBeNull()
-    expect(container.querySelector('.hf-pitch-player-off')).toBeNull()
   })
 
   it('shows the number beside the ball from two goals on, and none for one', () => {

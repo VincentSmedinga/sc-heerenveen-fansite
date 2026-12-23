@@ -157,10 +157,11 @@ describe('the links to the pages of players on the page of a match', () => {
     expect(links).toContain('/spelers/ruben-ten-hove')
   })
 
-  it('does not link a starter who is only on the pitch', () => {
+  it('links a starter who is only on the pitch, by the sentence about him', () => {
     // Brandsma has a page, but played the whole match without a goal or a card.
-    expect(html).toContain('Tjerk Brandsma')
-    expect(links).not.toContain('/spelers/tjerk-brandsma')
+    expect(html).toMatch(
+      /<a class="hf-pitch-player-link" href="\/spelers\/tjerk-brandsma"><span class="hf-visually-hidden">Tjerk Brandsma,/,
+    )
   })
 
   it('links a player of ours who has a page in the list of a team that is not on the pitch', () => {
@@ -172,7 +173,7 @@ describe('the links to the pages of players on the page of a match', () => {
   })
 
   it('leaves a player of the opponent and a player of ours without a page as plain text', () => {
-    expect(new Set(links)).toEqual(new Set(['/spelers/ruben-ten-hove']))
+    expect(new Set(links)).toEqual(new Set(['/spelers/ruben-ten-hove', '/spelers/tjerk-brandsma']))
     expect(html).toContain('Dirk Proefland')
     expect(html).not.toMatch(/<a [^>]*>[^<]*Dirk Proefland/)
   })

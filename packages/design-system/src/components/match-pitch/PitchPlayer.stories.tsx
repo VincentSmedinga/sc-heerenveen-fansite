@@ -48,6 +48,7 @@ const meta = preview.meta({
         component: [
           'Eén speler op het veld: een rond vlak met het rugnummer, een ring met de minuten die hij speelde, merken voor zijn doelpunten (vanaf twee met het aantal), een kaart, een wissel en de aanvoerder, en de achternaam eronder.',
           'Het veld (`MatchPitch`) zet de spelers op hun plek. Een schermlezer hoort één zin per speler en slaat de tekening over.',
+          'Heeft zijn naam een `href`, dan is de speler één link met die zin als naam. Alleen de achternaam is onderstreept, en de streep is dikker onder de muis en met de focus.',
           'Hij is gebouwd uit `PlayerDisc`, `MatchIcon` en `PlayerName`.',
         ].join('\n'),
       },

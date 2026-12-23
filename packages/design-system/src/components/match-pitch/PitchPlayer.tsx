@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 
 import { classNames } from '../classNames'
 import { MatchIcon, type MatchIconName } from '../match-icon/MatchIcon'
@@ -204,6 +204,20 @@ const GoalMark = ({ group }: { group: readonly PitchPlayerGoal[] }) => (
 )
 
 /**
+ * What holds a player: one link to his page when he has one, for the disc with its marks and
+ * the name together. The drawing is hidden from a screen reader, so the link is named by the
+ * sentence beside it. Only the name is underlined (pitch-player.css).
+ */
+const Target = ({ children, href }: { children: ReactNode; href: string | undefined }) =>
+  href === undefined ? (
+    children
+  ) : (
+    <a className="hf-pitch-player-link" href={href}>
+      {children}
+    </a>
+  )
+
+/**
  * A player on the pitch: a round disc with the shirt number, a ring round it that shows the
  * minutes he played (an arc that starts at the minute he came on, with a gap between disc and
  * ring), a mark for his goals (top right, with their number from two on; own goals have a red
@@ -212,8 +226,10 @@ const GoalMark = ({ group }: { group: readonly PitchPlayerGoal[] }) => (
  * (top left), being substituted (bottom right) and the captain (an "A", bottom left), and his
  * surname in small letters under it. A long surname runs over as many lines as it needs, with
  * hyphens, and is never cut off. It is a list item with one sentence for a screen reader
- * (`pitchPlayerSentence`); everything drawn is hidden from it. The pitch (`MatchPitch`) puts
- * it in place; on its own it is a column of disc and name. pitch-player.css gives it its look.
+ * (`pitchPlayerSentence`); everything drawn is hidden from it. A player whose `name` has an
+ * `href` is one link, named by that sentence, with only the name underlined. The pitch
+ * (`MatchPitch`) puts it in place; on its own it is a column of disc and name. pitch-player.css
+ * gives it its look.
  */
 export const PitchPlayer = ({
   captain,
@@ -260,37 +276,36 @@ export const PitchPlayer = ({
       )}
       style={style}
     >
-      <span className="hf-visually-hidden">{pitchPlayerSentence(player)}</span>
-      <span aria-hidden="true" className="hf-pitch-player-drawing">
-        <PlayerDisc arc={arc} colour={colour} ours={ours} shirtNumber={shirtNumber}>
-          {marks.length > 1 ? (
-            <span className="hf-pitch-player-goals">
-              {marks.map((group) => (
-                <GoalMark group={group} key={String(group[0]?.ownGoal === true)} />
-              ))}
-            </span>
-          ) : (
-            marks.map((group) => <GoalMark group={group} key="goals" />)
-          )}
-          {card === undefined ? null : (
-            <span className="hf-pitch-player-mark hf-pitch-player-mark-card">
-              <MatchIcon name={cardIcons[card.kind]} />
-            </span>
-          )}
-          {substitutedOffAt === undefined ? null : (
-            <span className="hf-pitch-player-mark hf-pitch-player-mark-out">
-              <MatchIcon name="out" />
-            </span>
-          )}
-          {captain === true ? <span className="hf-pitch-player-mark hf-pitch-player-mark-captain">A</span> : null}
-        </PlayerDisc>
-        <span className="hf-pitch-player-name">
-          <span className="hf-pitch-player-surname">{shownName}</span>
-          {substitutedOffAt === undefined ? null : (
-            <span className="hf-pitch-player-off">eruit {pitchMinute(substitutedOffAt)}</span>
-          )}
+      <Target href={name.href}>
+        <span className="hf-visually-hidden">{pitchPlayerSentence(player)}</span>
+        <span aria-hidden="true" className="hf-pitch-player-drawing">
+          <PlayerDisc arc={arc} colour={colour} ours={ours} shirtNumber={shirtNumber}>
+            {marks.length > 1 ? (
+              <span className="hf-pitch-player-goals">
+                {marks.map((group) => (
+                  <GoalMark group={group} key={String(group[0]?.ownGoal === true)} />
+                ))}
+              </span>
+            ) : (
+              marks.map((group) => <GoalMark group={group} key="goals" />)
+            )}
+            {card === undefined ? null : (
+              <span className="hf-pitch-player-mark hf-pitch-player-mark-card">
+                <MatchIcon name={cardIcons[card.kind]} />
+              </span>
+            )}
+            {substitutedOffAt === undefined ? null : (
+              <span className="hf-pitch-player-mark hf-pitch-player-mark-out">
+                <MatchIcon name="out" />
+              </span>
+            )}
+            {captain === true ? <span className="hf-pitch-player-mark hf-pitch-player-mark-captain">A</span> : null}
+          </PlayerDisc>
+          <span className="hf-pitch-player-name">
+            <span className="hf-pitch-player-surname">{shownName}</span>
+          </span>
         </span>
-      </span>
+      </Target>
     </li>
   )
 }

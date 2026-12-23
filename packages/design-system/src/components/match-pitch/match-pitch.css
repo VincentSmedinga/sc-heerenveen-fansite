@@ -19,10 +19,34 @@
  * wide as the whole pitch and half as high; lying down it is as high as the whole pitch and
  * half as wide, at the start of the line, with what stands under everything else beside it.
  *
+ * An upright pitch wider than a phone has larger discs and names: they grow with the pitch,
+ * from 25 rem of width, to 3 rem at 32.5 rem and wider, without a step (2.5 rem in a crowded
+ * formation, and no growth with six or more in a row).
+ *
  * In a card a pitch that lies down runs to the edges of the card, without side lines or round
  * corners. A name under it has a box of at most 4.75 rem, and the discs are 2.5 rem, also in a
  * wide window.
  */
+
+/*
+ * The size of a disc and of a name, as lengths that are worked out on the field: there `cqw` is
+ * a hundredth of the width of the pitch. An unregistered property is worked out where it is
+ * used, inside the box of a player, where `cqw` is the width of the player. A browser that can't
+ * register one gets that small box, so the smallest size of each `clamp()` below.
+ */
+/* stylelint-disable plugin/use-baseline -- @property is new; a browser without it falls back */
+@property --hf-pitch-dot-grown {
+  inherits: true;
+  initial-value: 0;
+  syntax: '<length>';
+}
+
+@property --hf-pitch-name-font-size {
+  inherits: true;
+  initial-value: 0;
+  syntax: '<length>';
+}
+/* stylelint-enable plugin/use-baseline */
 
 @layer hf.components {
   /* As wide as its place and never wider, also with large text: what is in it wraps. */
@@ -145,7 +169,10 @@
    * graphic line colour of the surface, which reaches 3:1 on the grass in light and in dark.
    */
   .hf-match-pitch-field {
-    --hf-pitch-dot: 2.25rem;
+    --hf-pitch-dot-grown: clamp(2.25rem, 2.25rem + (100cqw - 25rem) * 0.1, 3rem);
+    --hf-pitch-dot: var(--hf-pitch-dot-grown);
+    --hf-pitch-number-font-size: clamp(0.875rem, var(--hf-pitch-dot) / 3, 1rem);
+    --hf-pitch-name-font-size: clamp(0.75rem, 0.75rem + (100cqw - 25rem) * 0.015, 0.875rem);
 
     /* From the halfway line to the discs of our attack: 6% of the upright pitch's length. */
     --hf-pitch-halfway-room: 13.2cqw;
@@ -166,7 +193,21 @@
   }
 
   .hf-match-pitch-crowded {
-    --hf-pitch-dot: 2rem;
+    --hf-pitch-dot-grown: clamp(2rem, 2rem + (100cqw - 25rem) * 0.07, 2.5rem);
+  }
+
+  /* Six or more in a row: the discs of neighbours have no room to grow into. */
+  .hf-match-pitch-packed {
+    --hf-pitch-dot-grown: 2rem;
+  }
+
+  /* The name grows along with the disc, and so does the number (below). */
+  .hf-match-pitch-field .hf-pitch-player-surname {
+    font-size: var(--hf-pitch-name-font-size);
+  }
+
+  .hf-match-pitch-field .hf-pitch-player-number {
+    font-size: var(--hf-pitch-number-font-size);
   }
 
   /* On a very narrow pitch the discs are smaller, so each row needs less height. */
@@ -443,12 +484,18 @@
 
       > .hf-pitch-player-mark-goal,
       > .hf-pitch-player-mark-out {
-        inset-inline-end: -0.2rem;
+        inset-inline-end: -0.25rem;
       }
 
       > .hf-pitch-player-mark-card,
       > .hf-pitch-player-mark-captain {
-        inset-inline-start: -0.2rem;
+        inset-inline-start: -0.25rem;
+      }
+
+      /* A mark with a number is tighter, so it stays clear of the card on the other corner. */
+      > .hf-pitch-player-mark-count {
+        font-size: 0.8125em;
+        padding-inline-end: 0;
       }
     }
   }
@@ -681,8 +728,12 @@
       margin-inline-start: calc(var(--hf-pitch-landscape-x) - var(--hf-pitch-name-box) / 2);
     }
 
-    /* The label of a name keeps hardly any room beside it, so a long surname stays whole. */
+    /*
+     * The label of a name keeps hardly any room beside it, so a long surname stays whole, and
+     * the names keep their size: the rows stand side by side (see `loweredSpots`).
+     */
     .hf-match-pitch-field .hf-pitch-player-surname {
+      font-size: 0.75em;
       padding-inline: 0;
     }
   }
@@ -816,11 +867,6 @@
 
     .hf-match-pitch-field-theirs .hf-match-pitch-line-circle {
       inset-inline-start: 0;
-    }
-
-    /* The half is only half as wide, but the player has the room of the whole pitch. */
-    .hf-match-pitch-field-half .hf-pitch-player-off {
-      display: block;
     }
   }
 
@@ -1013,6 +1059,7 @@
       }
 
       .hf-match-pitch .hf-match-pitch-field .hf-pitch-player-surname {
+        font-size: 0.75em;
         padding-inline: 0;
       }
 
@@ -1084,11 +1131,6 @@
         inset-inline-start: 0;
       }
 
-      /* The half is only half as wide, but the player has the room of the whole pitch. */
-      .hf-match-pitch .hf-match-pitch-field-half .hf-pitch-player-off {
-        display: block;
-      }
-
       .hf-match-pitch .hf-match-pitch-rosters {
         grid-template-columns: 1fr 1fr;
       }
@@ -1144,6 +1186,14 @@
     @container hf-match-pitch not (min-width: 40rem) {
       .hf-match-pitch .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
         max-inline-size: 20rem;
+
+        /* As on a phone: the sizes would follow the sheet, not this narrower pitch. */
+        --hf-pitch-dot: 2.25rem;
+        --hf-pitch-name-font-size: 0.75rem;
+      }
+
+      .hf-match-pitch .hf-match-pitch-field.hf-match-pitch-crowded:not(.hf-match-pitch-field-half) {
+        --hf-pitch-dot: 2rem;
       }
     }
   }
