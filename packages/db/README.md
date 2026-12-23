@@ -173,6 +173,11 @@ De importer verwijdert geen berichten.
 Een bericht met `hidden_at` laat hij ongemoeid, ook als de bron het opnieuw aanbiedt of verandert (zie _Een bericht verbergen_).
 Een bericht dat bij een verborgen verhaal komt, verbergt hij meteen.
 
+De index `items_published_at_id_idx` op `published_at` en `id` is voor de koppen op de homepage en op de eerste pagina van `/nieuws` (#2428): die lezen vanaf het nieuwste bericht tot ze er genoeg hebben.
+Voor andere lijsten is hij trager, en MariaDB kiest hem daar toch.
+Die queries in `queries.ts` zeggen daarom `IGNORE INDEX` (`withoutDateIndex`, en `aliasWithoutDateIndex` in de subqueries).
+Een nieuwe query op `items` die op `published_at` sorteert of filtert, kiest dat ook: meet met en zonder.
+
 ### Het relevantiefilter
 
 `items.relevance` is wat de importer van de kop vindt, voor een feed met `feeds.filter` gelijk aan `club`: `relevant` is over sc Heerenveen, `doubtful` wacht op iemand die ernaar kijkt, `irrelevant` is niet over de club.

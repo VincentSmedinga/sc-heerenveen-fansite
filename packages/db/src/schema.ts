@@ -250,6 +250,9 @@ export const items = mysqlTable(
   (table) => [
     unique('items_source_id_item_key_unique').on(table.sourceId, table.key),
     index('items_source_id_thread_key_idx').on(table.sourceId, table.threadKey),
+    // The headlines come newest first, a few at a time (#2428). With this index MariaDB reads
+    // them in that order and stops when it has enough, instead of sorting every item.
+    index('items_published_at_id_idx').on(table.publishedAt, table.id),
   ],
 )
 
@@ -3280,7 +3283,6 @@ export const matchIncidents = mysqlTable(
       name: 'match_incidents_appearance_fk',
     }).onDelete('cascade'),
     index('match_incidents_match_id_idx').on(table.matchId),
-    index('match_incidents_appearance_id_idx').on(table.appearanceId),
     ...minuteChecks('match_incidents', table.minute, table.stoppageMinutes),
   ],
 )
@@ -3327,7 +3329,6 @@ export const matchShootoutKicks = mysqlTable(
       name: 'match_shootout_kicks_appearance_fk',
     }).onDelete('cascade'),
     unique('match_shootout_kicks_match_side_round_unique').on(table.matchId, table.ours, table.round),
-    index('match_shootout_kicks_appearance_id_idx').on(table.appearanceId),
     check(
       'match_shootout_kicks_round_range',
       sql`${table.round} between 1 and ${sql.raw(String(shootoutLimits.lastRound))}`,
