@@ -12,6 +12,7 @@ const meta = preview.meta({
     goalsAgainst: { description: 'De doelpunten van de tegenstander, ook bij een uitwedstrijd.' },
     goalsFor: { description: 'De doelpunten van sc Heerenveen.' },
     home: { description: 'Of sc Heerenveen thuis speelt. De thuisclub staat vooraan.' },
+    meta: { description: 'De regel boven de uitslag met de dag, de competitie en de ronde.' },
     phase: {
       description:
         '`live` voor een wedstrijd die wordt gespeeld, `upcoming` voor een wedstrijd die nog niet begonnen is. Laat het weg voor een wedstrijd die is gespeeld.',
@@ -35,6 +36,7 @@ const meta = preview.meta({
       description: {
         component: [
           'De kop van de pagina van een wedstrijd: de twee clubs met de uitslag, de uitkomst in een pil en onder elke club zijn doelpuntenmakers.',
+          'Met `meta` staat boven de uitslag een kleine regel met de dag, de competitie en de ronde. De lijst met feiten is optioneel.',
           'Kies hem alleen voor de pagina van één wedstrijd; een regel in een lijst is een `Match`. Na een verlenging of strafschoppen staat dat in woorden onder de uitslag, een wedstrijd die nog wordt gespeeld zegt "Live" (`phase`), en een wedstrijd die nog niet begon heeft streepjes in plaats van een stand.',
           'De uitslag heeft de kleur van de uitkomst voor sc Heerenveen, en het woord in de pil is het teken: een schermlezer hoort "6 tegen 0". De `h1` van de pagina hoort er niet bij.',
           'De ruststand is een feit en geen tweede uitslag: hij staat als "Ruststand" in de lijst met feiten, met de thuisclub vooraan, en ontbreekt als niemand hem kent.',
@@ -80,6 +82,45 @@ export const Default = meta.story({
     ],
   },
   name: 'Een wedstrijd van 90 minuten',
+})
+
+// What the head looks like without facts: the line above the result says the day and the
+// competition.
+export const WithLine = meta.story({
+  args: {
+    goalsAgainst: 0,
+    goalsFor: 3,
+    home: true,
+    meta: (
+      <>
+        <Time dateTime="2026-12-12">za 12 dec 2026</Time> · Eredivisie, speelronde 16
+      </>
+    ),
+    opponent: 'Testdorp FC',
+    scorersFor: [
+      { minute: 56, player: 'Hidde Hoekstra' },
+      { minute: 77, player: 'Wiebe Wiersma' },
+      { minute: 88, penalty: true, player: 'Daan Dummydijk' },
+    ],
+  },
+  name: 'Met de regel en zonder feiten',
+})
+
+// A match that is still to be played has the time of the kick-off in the line.
+export const WithLineBeforeKickoff = meta.story({
+  args: {
+    goalsAgainst: 0,
+    goalsFor: 0,
+    home: true,
+    meta: (
+      <>
+        <Time dateTime="2027-01-09T20:00:00Z">za 9 jan 2027</Time> · Eredivisie, speelronde 18 · 21:00
+      </>
+    ),
+    opponent: 'Testdorp FC',
+    phase: 'upcoming',
+  },
+  name: 'Een wedstrijd die nog komt, zonder feiten',
 })
 
 // The score at half-time is a fact like the stadium, not a second score: written home first,

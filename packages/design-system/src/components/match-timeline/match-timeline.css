@@ -1,13 +1,12 @@
 /*
- * The course of a match: two blocks next to each other, the first and the second half, and a
- * third over the full width for extra time. In a block every event is a line with the minute as
- * a plain number, bold for sc Heerenveen and regular for the opponent, and beside it the icon
- * and the name. The rows are parted by a thin line (row-lines.css). The blocks sit next to each
- * other when the place they are in is wide enough, and under each other when it is not: the
- * width is that of the place the timeline is in, such as a card, and not of the screen. Nothing
- * here depends on a colour: the weight of the minute says whose event it is to the eye, and the
- * hidden text says it in words. The score of a goal has a colour, but the figures say who
- * leads.
+ * The course of a match: the blocks of the two halves and of extra time under each other. From
+ * a place of 40 rem the two halves are in two columns of about the same height, read from top
+ * to bottom and from left to right, with extra time and Minuut onbekend under both. In a block every event is a line with the minute as a plain number, bold
+ * for sc Heerenveen and regular for the opponent, and beside it the icon and the name. The rows
+ * are parted by a thin line (row-lines.css). The width is that of the place the timeline is in,
+ * such as a card, and not of the screen. Nothing here depends on a colour: the weight of the
+ * minute says whose event it is to the eye, and the hidden text says it in words. The score of
+ * a goal has a colour, but the figures say who leads.
  */
 
 @layer hf.components {
@@ -16,28 +15,61 @@
     container-type: inline-size;
   }
 
-  .hf-match-timeline-blocks {
-    display: grid;
-    gap: var(--hf-space-l) var(--hf-space-xl);
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   @container hf-match-timeline (inline-size >= 40rem) {
-    .hf-match-timeline-blocks {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .hf-match-timeline-extra-time {
-      grid-column: 1 / -1;
+    .hf-match-timeline-halves {
+      column-gap: var(--hf-space-xl);
+      columns: 2;
     }
   }
 
-  /* The rows keep their own height: a block shorter than its neighbour does not stretch. */
+  /* Plain blocks, so that a column can end between two lines of a list. */
   .hf-match-timeline-block {
-    align-content: start;
-    display: grid;
-    gap: var(--hf-space-s);
     min-inline-size: 0;
+  }
+
+  /*
+   * The space between the halves is inside the last line of the first one: Safari keeps a
+   * margin that falls on a column break at the top of the next column. The longer selector
+   * wins over the last row without space in row-lines.css.
+   */
+  .hf-match-timeline-halves > :first-child :is(.hf-match-event:last-child, .hf-match-timeline-empty) {
+    padding-block-end: var(--hf-space-l);
+  }
+
+  .hf-match-timeline-blocks > * + * {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+    margin-block-start: var(--hf-space-l);
+  }
+
+  .hf-match-timeline-block > * + * {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+    margin-block-start: var(--hf-space-s);
+  }
+
+  /*
+   * A column or a sheet never ends on a heading. Firefox and Safari ignore break-after on a
+   * heading, so in a block that can break, the heading is an unbreakable box with room under it
+   * for a line of up to three rows, and the same negative margin pulls what follows up into
+   * that room. It moves to the next column or sheet when the room is not there.
+   */
+  .hf-match-timeline-block:has(li:nth-child(3)) > :first-child {
+    /* stylelint-disable-next-line plugin/use-baseline -- Chrome reads it */
+    break-after: avoid;
+    break-inside: avoid;
+    padding-block-end: 4.5em;
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- not spacing */
+    margin-block-end: -4.5em;
+  }
+
+  /*
+   * A block of at most two events, and an empty one, stays whole: what follows its heading is
+   * lower than the room a heading would keep under it.
+   */
+  .hf-match-timeline-block:not(:has(li:nth-child(3))) {
+    break-inside: avoid;
+
+    /* Safari ignores break-inside inside columns. */
+    -webkit-column-break-inside: avoid;
   }
 
   .hf-match-timeline-empty {
@@ -45,8 +77,6 @@
   }
 
   .hf-match-timeline-list {
-    display: grid;
-    gap: 0;
     list-style: none;
     padding-inline-start: 0;
   }
@@ -54,6 +84,7 @@
   /* The minute sits on the baseline of the first line of the event. */
   .hf-match-event {
     align-items: baseline;
+    break-inside: avoid;
     column-gap: var(--hf-space-s);
     display: flex;
 
@@ -145,121 +176,21 @@
 }
 
 /*
- * Firefox does not lay paper out again after a container query (see match-header.css), so what
- * it gets for paper here does not depend on one.
+ * Paper has the columns of the screen. Safari prints no CSS columns, so there the course is one
+ * column. Firefox keeps a size container whole on paper (see match-header.css): the timeline is
+ * none there, and the columns depend on the width of the paper instead.
  */
 @layer hf.print {
   @media print {
-    /* Safari only keeps a line whole outside a grid. */
-    .hf-match-timeline-list {
-      display: block;
-    }
-
-    /*
-     * Safari does not keep a line whole in a grid, and Chrome moves a grid with two columns
-     * whole to the next sheet and leaves the heading of the card behind. So the blocks are no
-     * grid items: under each other they are blocks, and where the course is wide the first half
-     * floats and the second stands beside it in the normal flow. Both break between two lines.
-     * Firefox has its own form below.
-     */
-    @supports not (-moz-appearance: none) {
-      .hf-match-timeline-blocks {
-        display: flow-root;
-      }
-
-      .hf-match-timeline-block {
-        box-sizing: border-box;
-        display: block;
-
-        > * + * {
-          /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
-          margin-block-start: var(--hf-space-s);
-        }
-      }
-
-      .hf-match-timeline-block + .hf-match-timeline-block {
-        /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
-        margin-block-start: var(--hf-space-l);
-      }
-
-      @container hf-match-timeline (inline-size >= 40rem) {
-        .hf-match-timeline-block:first-child {
-          float: inline-start;
-          inline-size: 50%;
-          padding-inline-end: calc(var(--hf-space-xl) / 2);
-        }
-
-        .hf-match-timeline-block:nth-child(2) {
-          margin-block-start: 0;
-          margin-inline-start: 50%;
-          padding-inline-start: calc(var(--hf-space-xl) / 2);
-        }
-
-        .hf-match-timeline-extra-time {
-          clear: both;
-          margin-inline-start: 0;
-          padding-inline: 0;
-        }
-
-        /*
-         * Padding: a margin above a block that clears the floats is swallowed by the
-         * clearance.
-         */
-        .hf-match-timeline-block + .hf-match-timeline-extra-time {
-          margin-block-start: 0;
-          padding-block-start: var(--hf-space-l);
-        }
-      }
-    }
-
-    /*
-     * Firefox keeps a size container and a grid with two columns whole on paper: a course
-     * higher than the room that is left moved to the next sheet, and one higher than a sheet
-     * was drawn over its own lines. So for Firefox the timeline is no container there, and the
-     * halves float next to each other, which breaks between two lines.
-     */
     @supports (-moz-appearance: none) {
       .hf-match-timeline {
         container-type: normal;
       }
 
-      .hf-match-timeline-blocks {
-        display: flow-root;
-      }
-
-      .hf-match-timeline-block {
-        display: block;
-        /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
-        margin-block-end: var(--hf-space-l);
-
-        > * + * {
-          /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
-          margin-block-start: var(--hf-space-s);
-        }
-
-        &:last-child {
-          margin-block-end: 0;
-        }
-      }
-
       @media (width >= 40rem) {
-        .hf-match-timeline-block {
-          box-sizing: border-box;
-          float: inline-start;
-          inline-size: 50%;
-          padding-inline-end: calc(var(--hf-space-xl) / 2);
-        }
-
-        .hf-match-timeline-block:nth-child(2) {
-          float: inline-end;
-          padding-inline: calc(var(--hf-space-xl) / 2) 0;
-        }
-
-        .hf-match-timeline-extra-time {
-          clear: both;
-          float: none;
-          inline-size: auto;
-          padding-inline-end: 0;
+        .hf-match-timeline-halves {
+          column-gap: var(--hf-space-xl);
+          columns: 2;
         }
       }
     }

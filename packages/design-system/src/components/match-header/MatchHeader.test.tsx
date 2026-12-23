@@ -260,6 +260,28 @@ describe('MatchHeader', () => {
 })
 
 describe('MatchHeader for a match without a result', () => {
+  it('writes the line with the day and the competition before the clubs', () => {
+    const { container } = render(<MatchHeader {...props} meta="za 12 dec 2026 · Eredivisie, speelronde 16" />)
+    const line = container.querySelector('.hf-match-header-line')
+
+    expect(line?.textContent).toBe('za 12 dec 2026 · Eredivisie, speelronde 16')
+    expect(line?.className).toContain('hf-meta')
+    // A screen reader reads in the order of the document, so the line comes first.
+    expect(container.querySelector('.hf-match-header')?.firstElementChild).toBe(line)
+  })
+
+  it('has no line and no list of facts when it is given neither, nor an empty one', () => {
+    const { container, rerender } = render(<MatchHeader {...props} facts={undefined} />)
+
+    expect(container.querySelector('.hf-match-header-line')).toBeNull()
+    expect(container.querySelector('dl')).toBeNull()
+    expect(container.querySelector('.hf-match-header')?.children).toHaveLength(1)
+
+    rerender(<MatchHeader {...props} facts={[]} />)
+
+    expect(container.querySelector('dl')).toBeNull()
+  })
+
   it('says "Live" in the pill and "Tussenstand" for a screen reader, with no outcome and no colour of one', () => {
     const { container } = render(<MatchHeader {...props} goalsAgainst={1} goalsFor={2} phase="live" />)
 

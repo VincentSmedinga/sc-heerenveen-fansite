@@ -1,11 +1,12 @@
 /*
- * The head of the page of a match. On a narrow place each club has its name and its goals on a
- * line with its scorers under it, and the outcome and the words about extra time come after
- * both. From 40 rem the names stand left and right, the home club on the left, and the result
- * is large in the middle with the outcome under it. The width is that of the place the header
+ * The head of the page of a match. From 19 rem, a phone, the names stand left and right, the
+ * home club on the left, and the result is large in the middle with the outcome under it. On a
+ * narrower place, as with large text, each club has its name and its goals on a line with its
+ * scorers under it, and the outcome and the words about extra time come after both. The width is that of the place the header
  * is in, such as a card, and not of the screen. The result takes the colour of the outcome from
- * the classes of match.css (.hf-match-win, .hf-match-loss and .hf-match-draw). The facts are a
- * DescriptionList, which has its own look.
+ * the classes of match.css (.hf-match-win, .hf-match-loss and .hf-match-draw). The line with
+ * the day and the competition is above the clubs, centred. The facts are a DescriptionList,
+ * which has its own look.
  */
 
 @layer hf.components {
@@ -14,8 +15,24 @@
     container-name: hf-match-header;
     container-type: inline-size;
     display: grid;
-    gap: var(--hf-space-m);
+    gap: var(--hf-space-xs);
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* A card with the head has less room above and below it: the result comes first. */
+  .hf-card:has(> .hf-match-header) {
+    --hf-card-padding-block: calc(var(--hf-space-l) / 2);
+  }
+
+  .hf-match-header-line {
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  /* The facts stand further from the result than the line above it. */
+  .hf-match-header > dl {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- between two parts */
+    margin-block-start: var(--hf-space-s);
   }
 
   .hf-match-header-board {
@@ -60,11 +77,11 @@
 
   .hf-match-header-summary {
     display: grid;
-    gap: var(--hf-space-s);
+    gap: var(--hf-space-xs);
     justify-items: start;
   }
 
-  /* The large result is for a wide place; on a narrow one the goals by the names do it. */
+  /* The large result is for a place of 19 rem; on a narrower one the goals by the names do it. */
   .hf-match-header-result {
     display: none;
   }
@@ -94,10 +111,10 @@
     color: var(--hf-colour-text-accent);
   }
 
-  @container hf-match-header (inline-size >= 40rem) {
+  @container hf-match-header (inline-size >= 19rem) {
     .hf-match-header-board {
       align-items: start;
-      column-gap: var(--hf-space-xl);
+      column-gap: var(--hf-space-m);
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     }
 
@@ -137,6 +154,24 @@
       line-height: 1;
     }
   }
+
+  /* A wide place gives the result more air. */
+  @container hf-match-header (inline-size >= 40rem) {
+    .hf-match-header-board {
+      column-gap: var(--hf-space-xl);
+    }
+  }
+}
+
+/*
+ * The bar with the course of the score belongs to the head, so it stands closer under it than
+ * the medium step of the flow. A rule of the components would lose to the flow (see flow.css).
+ */
+@layer hf.flow {
+  .hf-match-header:has(+ .hf-match-score-bar) {
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- between two parts */
+    margin-block-end: var(--hf-space-s);
+  }
 }
 
 /*
@@ -163,7 +198,7 @@
     @supports (-moz-appearance: none) {
       .hf-match-header-board {
         align-items: start;
-        column-gap: var(--hf-space-xl);
+        column-gap: var(--hf-space-m);
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       }
 
