@@ -2068,7 +2068,8 @@ Een koppeling die de redactie koos, staat er niet in, en de lijst verandert niet
 De naam leidt naar het scherm van de tegenstander, met de keuze voor die speler al open, of naar onze speler van dat seizoen.
 
 `/beheer/spelers/kwaliteit/rugnummers` (`shirtNumberQualityPath` in `person-table.ts`, #2402) is de lijst "Rugnummers die ontbreken", met een link op de tabel van de personen; alleen de eigenaar en de redacteuren komen erin.
-Een seizoen doet mee als minstens de helft van zijn spelers een rugnummer heeft, ook de spelers uit de selectie (`listMissingShirtNumbers` in `src/beheer/shirt-numbers.ts`, een query).
+Wie niet heeft meegedaan aan een seizoen, blijft weg uit de lijst en uit de telling (#2411): een speler uit de selectie die in geen opstelling staat, geen doelpunt heeft en geen wedstrijden of doelpunten in de cijfers van de selectietabel (`tookPart` in `@fansite/db/took-part`).
+Een seizoen doet mee als minstens de helft van de overige spelers een rugnummer heeft, ook wie uit de selectie is en wel meedeed (`listMissingShirtNumbers` in `src/beheer/shirt-numbers.ts`, een query).
 Ze toont per seizoen, het nieuwste bovenaan, het aantal en de spelers zonder nummer; een seizoen waarin niets ontbreekt, staat er niet in.
 De naam leidt naar het deel Rugnummers van het profiel, met de weg terug naar de lijst, of zonder profiel naar de speler in dat seizoen.
 De lijst verandert niets.
