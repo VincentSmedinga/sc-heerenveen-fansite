@@ -53,7 +53,7 @@ export const RecordList = ({ className, records, ...props }: RecordListProps) =>
                 </>
               )}
             </span>{' '}
-            {word === undefined ? null : <span className="hf-meta">{word}</span>}
+            {word === undefined ? null : <span className="hf-meta hf-record-list-word">{word}</span>}
           </div>
           <ul role="list">
             {holders.map((holder) => (
