@@ -484,6 +484,12 @@ describe('the main menu that scrolls in navigation.css', () => {
     expect(block).toContain('margin: -5px calc(-1 * var(--hf-navigation-row-end)) -5px -5px;')
   })
 
+  it('keeps the fixed fade of a browser without scroll animations behind the last link', () => {
+    expect(block).toMatch(
+      /@supports not \(animation-timeline: scroll\(\)\) \{\s*--hf-shortcuts-fade-end: calc\(var\(--hf-navigation-row-end\) - 5px\);/,
+    )
+  })
+
   it('takes the box of the row away at 20em, so the links wrap as in any menu', () => {
     expect(css).toMatch(
       /@media \(width <= 20em\) \{\s*\.hf-navigation-scrolls > \.hf-page-shortcuts-row \{\s*display: contents;/,

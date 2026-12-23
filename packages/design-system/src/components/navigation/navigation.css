@@ -169,6 +169,15 @@
       @media (width >= 66rem) {
         --hf-navigation-row-end: 5px;
       }
+
+      /*
+       * A browser without scroll-driven animations has a fixed fade at the end, also when all
+       * links fit. Here it takes only the room behind the last link, less the 5px of the focus
+       * ring, so it never lies over a link that is at rest. From 66rem that leaves none.
+       */
+      @supports not (animation-timeline: scroll()) {
+        --hf-shortcuts-fade-end: calc(var(--hf-navigation-row-end) - 5px);
+      }
     }
 
     .hf-navigation-header.hf-navigation-scrolls .hf-navigation-list {
