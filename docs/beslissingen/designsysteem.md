@@ -3600,6 +3600,8 @@
 - **Alternatieven:** de kaarten in `apps/site` houden; `Tile` met een getal in de beschrijving; `KeyFigures` (dat is geen link).
 - **Later:** de tekst van de vraag is in rust onderstreept, en niet alleen zolang de kaart onder de muis staat: zie _Links in de inhoud zijn onderstreept in rust en worden onder de muis altijd dikker_ (17 november 2026).
 - **Later:** zie _De uitslagen van Op deze dag hebben de kleur van de uitkomst_ (30 november 2026): de inleiding kan uit meer zinnen bestaan, en de uitslagen hebben een kleur.
+- **Later:** `OnThisDay` staat op het zachte vlak in plaats van het warme (23 december 2026, #2488).
+  Zo volgt de kaart _Op een zoekpagina is wat filters of een zoekveld bevat warm_: daar zijn de andere kaarten nooit warm.
 
 ## De filters zijn een lijst van rijen, en een `Disclosure` zegt wat erin gekozen is
 
@@ -6355,6 +6357,7 @@
   "Tegen" tussen de doelpunten volgt hoe `Match` een uitslag laat voorlezen, en het woord "uitslag" volgt _De rij van de gespeelde score zegt "uitslag" alleen voor een schermlezer_.
 - **Alternatieven:** `Match` uitbreiden met een wedstrijd zonder sc Heerenveen (een component met twee rollen); `OnThisDay` hergebruiken (verkeerd vlak en kleuren).
 - **Later:** zie _De pagina van een wedstrijd heeft meer lucht, een lichter grijs en kleinere uitslagen_ (23 december 2026, #2476): de rijen staan in de kleine tekst.
+- **Later:** `OnThisDay` heeft sinds 23 december 2026 het zachte vlak, niet meer het warme (#2488).
 
 ## Bij grote tekst breekt tekst af of komt onder elkaar, en verdwijnt niets
 
