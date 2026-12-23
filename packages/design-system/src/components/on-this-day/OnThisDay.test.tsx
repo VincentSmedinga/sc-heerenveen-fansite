@@ -12,6 +12,12 @@ const matches: OnThisDayMatch[] = [
 ]
 
 describe('OnThisDay', () => {
+  it('is on the soft surface', () => {
+    render(<OnThisDay intro="Twee keer." matches={matches} title="Titel" />)
+
+    expect(screen.getByRole('region', { name: 'Titel' }).className).toBe('hf-card hf-card-soft hf-on-this-day')
+  })
+
   it('has the date as an h2 that names the card', () => {
     render(<OnThisDay intro="Twee keer." matches={matches} title="Op deze dag: 11 november" />)
 
