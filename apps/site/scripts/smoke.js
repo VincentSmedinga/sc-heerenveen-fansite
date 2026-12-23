@@ -2902,6 +2902,8 @@ await withEmptyDatabase((database) =>
     assert.match(html, /<h1[^>]*>Fans<\/h1>/)
     assert.match(html, /<a [^>]*href="\/fans"[^>]*>Fans<\/a>/, 'the main menu must have Fans')
     assert.equal(response.headers.get('cache-control'), 'no-store')
+    // The way in and the games are five cards or more, so there is a bar (#2489).
+    assertCardShortcuts(html)
 
     // The game Foarsizzing: a visitor sees the page, and no search engine may index it.
     const prediction = await fetch(`${origin}/fans/foarsizzing`)

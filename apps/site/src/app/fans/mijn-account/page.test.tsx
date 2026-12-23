@@ -3,6 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { OwnStory } from '#src/fans/stories'
 
+import DataShortcuts from '#src/app/@shortcuts/fans/mijn-account/gegevens/page'
+import AccountShortcuts from '#src/app/@shortcuts/fans/mijn-account/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
+
 import ChangeEmailPage from './e-mailadres/page'
 import MyDataPage from './gegevens/page'
 import ClosedPage from './opgeheven/page'
@@ -513,5 +517,36 @@ describe('Mijn account, with cards and short texts (#2276)', () => {
     })
 
     expect(await render()).not.toContain('id="instellingen-kop"')
+  })
+})
+
+describe('the bar "Op deze pagina:" of Mijn account', () => {
+  const bar = () => AccountShortcuts({ searchParams: Promise.resolve({}) })
+
+  it('links to each of the five cards, and is gone for a blocked account with four', async () => {
+    expect(expectShortcuts(await bar(), await render())).toBe(5)
+
+    blocked.value = true
+    requireSupporter.mockResolvedValue({
+      blocked: true,
+      email: 'tjalle@example.org',
+      screenName: 'Tjalle99',
+      supporterId: 1,
+    })
+
+    expect(expectShortcuts(await bar(), await render())).toBe(4)
+  })
+
+  it('follows the cards of all the data', async () => {
+    stories.value = []
+
+    expect(expectShortcuts(await DataShortcuts(), renderToStaticMarkup(await MyDataPage()))).toBeLessThan(5)
+  })
+
+  it('is not there when the visitor is not logged in', async () => {
+    requireSupporter.mockRejectedValue(new Error('NEXT_REDIRECT'))
+
+    expect(await bar()).toBeNull()
+    expect(await DataShortcuts()).toBeNull()
   })
 })

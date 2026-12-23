@@ -5,6 +5,7 @@ import { countWaitingStatDifferences } from '@fansite/db/player-stat-differences
 import { adminRoles } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { Card, Heading, Link, List, Page, Strong, Text } from '@fansite/design-system'
+import { cache } from 'react'
 
 import { roleLabels } from '#src/beheer/account-fields'
 import { adminAreas, homeAreas } from '#src/beheer/areas'
@@ -22,8 +23,9 @@ import { screenGroups } from '#src/beheer/screens'
 import { readStadiumGaps } from '#src/beheer/stadium-quality'
 import { readStartWork } from '#src/beheer/up-next'
 import { getDatabase } from '#src/database'
+import { contentPage, contentShortcuts, type PageContent } from '#src/page-cards'
 
-import { type GroupCard, GroupCards, type LinkRow, linkStyle } from './GroupCards'
+import { type GroupCard, GroupCards, groupId, type LinkRow, linkStyle } from './GroupCards'
 import { tribunePath } from './tribune/paths'
 import { listPath, matchesPath } from './wedstrijden/paths'
 
@@ -77,6 +79,14 @@ const partsStyle = {
 // his own screens and no Te doen, and nothing is counted for him. The button to log out is in
 // the bar (AdminScreens). A next screen adds a line to Te doen by adding an item to a part.
 export default async function AdminPage() {
+  return contentPage(await readAdminPage())
+}
+
+/** The bar of the start of the admin (see `cardShortcuts`): an author has one card and none. */
+export const adminStartShortcuts = () => contentShortcuts(readAdminPage)
+
+/** The cards and the page of `AdminPage`, read once per request. */
+const readAdminPage = cache(async (): Promise<PageContent> => {
   const { email, firstName, role } = await requireRole(...adminRoles)
   const editor = role !== 'author'
   const now = new Date()
@@ -199,56 +209,61 @@ export default async function AdminPage() {
     ...(group.label === 'Voetbal' && editor ? { quality } : {}),
   }))
 
-  return (
-    <Page.Main areas={editor ? homeAreas : adminAreas} className={compact}>
-      <Page.Cell area="head">
-        <Heading level={1}>Beheer</Heading>
-        <Text>
-          Ingelogd als {firstName === '' ? email : firstName} ({roleLabels[role]}).
-        </Text>
-      </Page.Cell>
-      {editor ? (
-        <Page.Section area="todo" aria-labelledby="te-doen-kop">
-          <Card as="div" surface="soft">
-            <Heading id="te-doen-kop" level={2}>
-              Te doen
-            </Heading>
-            {parts.length === 0 ? (
-              <Text>Niets te doen. Alles is bij.</Text>
-            ) : (
-              <Page.Cell style={partsStyle}>
-                {parts.map((part) => (
-                  <Page.Cell key={part.id}>
-                    <Heading id={part.id} level={3}>
-                      {part.title}
-                    </Heading>
-                    <List aria-labelledby={part.id} lines role="list">
-                      {part.items.map((item) => (
-                        <List.Item key={item.href + item.text}>
-                          {item.step === true ? (
-                            <Strong>
-                              <Link href={item.href} icon="arrow-right" style={linkStyle}>
+  return {
+    cards: editor
+      ? [{ id: 'te-doen-kop', label: 'Te doen' }, ...groups.map(({ title }) => ({ id: groupId(title), label: title }))]
+      : [],
+    page: (
+      <Page.Main areas={editor ? homeAreas : adminAreas} className={compact}>
+        <Page.Cell area="head">
+          <Heading level={1}>Beheer</Heading>
+          <Text>
+            Ingelogd als {firstName === '' ? email : firstName} ({roleLabels[role]}).
+          </Text>
+        </Page.Cell>
+        {editor ? (
+          <Page.Section area="todo" aria-labelledby="te-doen-kop">
+            <Card as="div" surface="soft">
+              <Heading id="te-doen-kop" level={2}>
+                Te doen
+              </Heading>
+              {parts.length === 0 ? (
+                <Text>Niets te doen. Alles is bij.</Text>
+              ) : (
+                <Page.Cell style={partsStyle}>
+                  {parts.map((part) => (
+                    <Page.Cell key={part.id}>
+                      <Heading id={part.id} level={3}>
+                        {part.title}
+                      </Heading>
+                      <List aria-labelledby={part.id} lines role="list">
+                        {part.items.map((item) => (
+                          <List.Item key={item.href + item.text}>
+                            {item.step === true ? (
+                              <Strong>
+                                <Link href={item.href} icon="arrow-right" style={linkStyle}>
+                                  {item.text}
+                                </Link>
+                              </Strong>
+                            ) : (
+                              <Link href={item.href} style={linkStyle}>
                                 {item.text}
                               </Link>
-                            </Strong>
-                          ) : (
-                            <Link href={item.href} style={linkStyle}>
-                              {item.text}
-                            </Link>
-                          )}
-                        </List.Item>
-                      ))}
-                    </List>
-                  </Page.Cell>
-                ))}
-              </Page.Cell>
-            )}
-          </Card>
-        </Page.Section>
-      ) : null}
-      <Page.Cell area="main">
-        <GroupCards grouped={editor} groups={groups} />
-      </Page.Cell>
-    </Page.Main>
-  )
-}
+                            )}
+                          </List.Item>
+                        ))}
+                      </List>
+                    </Page.Cell>
+                  ))}
+                </Page.Cell>
+              )}
+            </Card>
+          </Page.Section>
+        ) : null}
+        <Page.Cell area="main">
+          <GroupCards grouped={editor} groups={groups} />
+        </Page.Cell>
+      </Page.Main>
+    ),
+  }
+})

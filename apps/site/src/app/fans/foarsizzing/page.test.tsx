@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Ranking } from '#src/fans/prediction-ranking'
 
+import Shortcuts from '#src/app/@shortcuts/fans/foarsizzing/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
+
 import PredictionPage from './page'
 
 const { currentSupporter, matchRanking, predictionMatches, rankedMatches, scoredPredictions, seasonRanking } =
@@ -226,5 +229,21 @@ describe('the figure of this season in "In cijfers"', () => {
     counted.season = 0
     expect(await render()).toContain('fans voorspelden dit seizoen')
     counted.season = usual
+  })
+})
+
+describe('the bar "Op deze pagina:" of Foarsizzing', () => {
+  it('has none for a visitor, with fewer than five cards', async () => {
+    expect(expectShortcuts(await Shortcuts(), await render())).toBeLessThan(5)
+  })
+
+  it('links to each card of a supporter, in the order of a phone', async () => {
+    currentSupporter.mockResolvedValue({ disabledAt: null, id: 7 })
+    predictionMatches.mockResolvedValue({
+      started: undefined,
+      upcoming: [upcomingMatch(1, 'Ajax'), upcomingMatch(2, 'PSV')],
+    })
+
+    expect(expectShortcuts(await Shortcuts(), await render())).toBeGreaterThanOrEqual(5)
   })
 })

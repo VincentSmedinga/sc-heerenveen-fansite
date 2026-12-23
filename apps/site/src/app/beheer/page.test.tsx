@@ -1,6 +1,11 @@
+import type { ReactElement } from 'react'
+
 import { seasonOf } from '@fansite/db/season'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import Shortcuts from '#src/app/@shortcuts/beheer/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 
 import ConfirmPage, { metadata as confirmMetadata } from './inloggen/bevestigen/page'
 import LoginPage, { metadata as loginMetadata } from './inloggen/page'
@@ -605,5 +610,32 @@ describe('the page of the link', () => {
     await render()
 
     expect(loginLinkWorks).not.toHaveBeenCalled()
+  })
+})
+
+describe('the bar "Op deze pagina:" of the start of the admin', () => {
+  // The slot has the bar of the screens first, and under it the bar of the cards.
+  const bar = async () => {
+    const [, cards] = (await Shortcuts()).props.children as [unknown, Promise<null | ReactElement>]
+
+    return cards
+  }
+  const account = (role: string) => ({ email: 'ferdi@example.org', firstName: 'Ferdi', role, userId: 1 })
+  const page = async () => renderToStaticMarkup(await AdminPage())
+
+  it('links to each of the five cards of an editor', async () => {
+    requireRole.mockResolvedValue(account('editor'))
+
+    expect(expectShortcuts(await bar(), await page())).toBe(5)
+  })
+
+  it('is not there for an author, who has one card, nor without a login', async () => {
+    requireRole.mockResolvedValue(account('author'))
+
+    expect(await bar()).toBeNull()
+
+    requireRole.mockRejectedValue(new Error('redirect to /beheer/inloggen'))
+
+    expect(await bar()).toBeNull()
   })
 })

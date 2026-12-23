@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import Shortcuts from '#src/app/@shortcuts/fans/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
+
 import FansPage from './page'
 
 const { currentSupporter } = vi.hoisted(() => ({
@@ -423,5 +426,25 @@ describe('FansPage, the cards of a supporter', () => {
     // Each card stands in a cell of the grid itself: no column around it and no new landmarks.
     expect(html).not.toContain('hf-page-section')
     expect(html).not.toContain('hf-card-columns')
+  })
+})
+
+describe('the bar "Op deze pagina:" of Fans', () => {
+  const bar = () => Shortcuts({ searchParams: Promise.resolve({}) })
+
+  afterEach(() => currentSupporter.mockResolvedValue(undefined))
+
+  it('links to each card for a visitor: the way in, and each game with its figures', async () => {
+    expect(expectShortcuts(await bar(), await render())).toBe(9)
+  })
+
+  it('links to each card of a supporter, and is gone with fewer than five', async () => {
+    currentSupporter.mockResolvedValue({ createdAt: new Date('2026-12-01T00:00:00Z'), screenName: 'Tjalle99' })
+
+    expect(expectShortcuts(await bar(), await render())).toBe(5)
+
+    readTribuneCard.mockResolvedValue(undefined)
+
+    expect(expectShortcuts(await bar(), await render())).toBe(4)
   })
 })

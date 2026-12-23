@@ -2,10 +2,12 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
 import { Heading, Link, Notice, Page, Text } from '@fansite/design-system'
+import { cache } from 'react'
 
 import { logInPaths } from '#src/fans/log-in'
 import { currentSupporter } from '#src/fans/require-supporter'
 import { pageMetadata } from '#src/metadata'
+import { contentPage, contentShortcuts, type PageCardLink, type PageContent } from '#src/page-cards'
 
 import { GameCard, GameIntroCard } from './GameCard'
 import { PageLogIn } from './inloggen/PageLogIn'
@@ -13,6 +15,9 @@ import { invitations, readRatingInvitation, readStatisticsCard } from './logged-
 import { readFantestCard, readFjouwerCard, readPrognoseCard } from './read-game-cards'
 import { readTribuneCard } from './tribune-card'
 import { readUitblinkerCard } from './uitblinker-card'
+
+type SearchParams = Record<string, SearchValue>
+type SearchValue = string | string[] | undefined
 
 // Render on each request: the canonical URL comes from SITE_ENV, which the build doesn't know,
 // and the page shows who is logged in.
@@ -75,25 +80,38 @@ const justCreated = (createdAt: Date) => Date.now() - createdAt.getTime() < welc
  * account was made, so the address of the page doesn't show it again later. The page never
  * comes in a cache.
  */
-export default async function FansPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-}) {
+export default async function FansPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const { uitgelogd, welkom } = await searchParams
+
+  return contentPage(await readFansPage(uitgelogd, welkom))
+}
+
+/** The bar of the page Fans (see `cardShortcuts`). */
+export const fansShortcuts = (searchParams: Promise<SearchParams>) =>
+  contentShortcuts(async () => {
+    const { uitgelogd, welkom } = await searchParams
+
+    return readFansPage(uitgelogd, welkom)
+  })
+
+/** The cards and the page of `FansPage`, read once per request. */
+const readFansPage = cache(async (uitgelogd: SearchValue, welkom: SearchValue): Promise<PageContent> => {
   // A visit of a supporter who is logged in counts: the session stays open another 90 days, and
   // the account keeps the day of the visit. The session also decides what the page shows: the
   // way in and the figures for a visitor, and what is theirs on the cards for a supporter.
   const supporter = await currentSupporter()
 
-  const { uitgelogd, welkom } = await searchParams
   // A visitor gets the way in and then a row for each game: the card of the game and, beside
   // it, the card "In cijfers". A supporter gets one grid of cards that say where they stand.
   const rows: Row[] = []
   const cells = new Map<string, ReactNode>()
+  // The links of the bar, one for each card in the order of the cells.
+  const links: PageCardLink[] = []
 
   if (supporter === undefined) {
     rows.push({ full: true, names: ['login'] })
     cells.set('login', <PageLogIn level={2} message="Log in om mee te doen." returnTo={logInPaths.home} />)
+    links.push({ id: 'inloggen-kop', label: 'Inloggen' })
 
     const [figures, texts] = await Promise.all([
       Promise.all(invitations.map(({ game, heading }) => readStatisticsCard(game, heading))),
@@ -112,7 +130,10 @@ export default async function FansPage({
       })
       cells.set(game.game, <GameIntroCard {...game} invitation={texts[index] ?? invitation} />)
 
+      links.push({ id: `spel-${game.game}`, label: game.heading })
+
       if (statistics !== null && statistics !== undefined) {
+        links.push({ id: `in-cijfers-${game.game}`, label: `${game.heading} in cijfers` })
         cells.set(`${game.game}-cijfers`, statistics)
       }
     }
@@ -129,30 +150,34 @@ export default async function FansPage({
 
       for (const card of pair) {
         cells.set(card.game, <GameCard {...card} />)
+        links.push({ id: `spel-${card.game}`, label: card.heading })
       }
     }
   }
 
-  return (
-    <Page.Main areas={areasOf(rows)} columns="equal">
-      <Page.Cell area="head">
-        <Heading level={1}>Fans</Heading>
-        <Text appearance="intro">{introOf(games.map(({ invitation }) => invitation))}</Text>
-        {uitgelogd === '1' ? <Notice>Je bent uitgelogd.</Notice> : null}
-        {welkom === '1' && supporter !== undefined && justCreated(supporter.createdAt) ? (
-          <Notice>Welkom, {supporter.screenName}. Je account is klaar en je blijft op dit apparaat ingelogd.</Notice>
-        ) : null}
-      </Page.Cell>
-      {[...cells].map(([name, card]) => (
-        <Page.Cell area={name} key={name}>
-          {card}
+  return {
+    cards: links,
+    page: (
+      <Page.Main areas={areasOf(rows)} columns="equal">
+        <Page.Cell area="head">
+          <Heading level={1}>Fans</Heading>
+          <Text appearance="intro">{introOf(games.map(({ invitation }) => invitation))}</Text>
+          {uitgelogd === '1' ? <Notice>Je bent uitgelogd.</Notice> : null}
+          {welkom === '1' && supporter !== undefined && justCreated(supporter.createdAt) ? (
+            <Notice>Welkom, {supporter.screenName}. Je account is klaar en je blijft op dit apparaat ingelogd.</Notice>
+          ) : null}
         </Page.Cell>
-      ))}
-      <Page.Cell area="links">
-        <Text appearance="meta">
-          <Link href="/privacy#account">Wat we bewaren als je een account hebt</Link>
-        </Text>
-      </Page.Cell>
-    </Page.Main>
-  )
-}
+        {[...cells].map(([name, card]) => (
+          <Page.Cell area={name} key={name}>
+            {card}
+          </Page.Cell>
+        ))}
+        <Page.Cell area="links">
+          <Text appearance="meta">
+            <Link href="/privacy#account">Wat we bewaren als je een account hebt</Link>
+          </Text>
+        </Page.Cell>
+      </Page.Main>
+    ),
+  }
+})
