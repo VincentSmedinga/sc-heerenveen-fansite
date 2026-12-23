@@ -41,7 +41,11 @@ export type PageContent = undefined | { cards: readonly PageCard[]; page: ReactE
 /** The bar "Op deze pagina:" of a page with these cards, or nothing with too few of them. */
 export function cardShortcuts(cards: readonly PageCard[]) {
   return cards.length < cardsForShortcuts ? null : (
-    <Page.Shortcuts items={cards.map(({ id, label }) => ({ href: `#${id}`, label }))} label="Op deze pagina:" />
+    <Page.Shortcuts
+      items={cards.map(({ id, label }) => ({ href: `#${id}`, label }))} // A new list of cards is a new bar, which then follows every link of it.
+      key={cards.map((card) => card.id).join()}
+      label="Op deze pagina:"
+    />
   )
 }
 

@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PlaceInRound } from '#src/matches'
 
+import Shortcuts from '#src/app/@shortcuts/wedstrijden/seizoen/[seizoen]/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchData, getMatchSeasons, getPlacePerRound } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
@@ -278,5 +280,13 @@ describe('the title, description and canonical address of Seizoen of a season', 
     vi.mocked(getMatchSeasons).mockRejectedValue(new Error('down'))
 
     expect(await metadataOf('2025-26')).toEqual({ robots: { index: false }, title: 'Er ging iets mis' })
+  })
+})
+
+describe('the bar "Op deze pagina:" of another season', () => {
+  it('follows the cards of the season', async () => {
+    const bar = await Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }) })
+
+    expect(expectShortcuts(bar, await render())).toBe(5)
   })
 })

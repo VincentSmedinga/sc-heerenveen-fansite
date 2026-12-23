@@ -3,6 +3,8 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import Shortcuts from '#src/app/@shortcuts/spelers/speeltijd/[seizoen]/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
 import { ratingFigures, type RatingFigures } from '#src/fans/season-ratings'
 import { getMatchData, getMatchSeasons, getReportSeasons } from '#src/matches'
 import { getSeasonReportFigures } from '#src/season-report-figures'
@@ -180,5 +182,22 @@ describe('the page /spelers/speeltijd/<season>', () => {
 
   it('sends the current season to /spelers/speeltijd, which is its address', async () => {
     expect(await digestOf(render('2026-27'))).toContain('/spelers/speeltijd')
+  })
+})
+
+describe('the bar "Op deze pagina:" of another season', () => {
+  it('follows the cards of the season', async () => {
+    const bar = await Shortcuts({ params: Promise.resolve({ seizoen: '2005-06' }), searchParams: Promise.resolve({}) })
+
+    expect(expectShortcuts(bar, await render('2005-06'))).toBe(8)
+  })
+
+  it('counts the cards of the chosen competition', async () => {
+    const bar = await Shortcuts({
+      params: Promise.resolve({ seizoen: '2005-06' }),
+      searchParams: Promise.resolve({ competitie: 'beker' }),
+    })
+
+    expect(expectShortcuts(bar, await render('2005-06', { competitie: 'beker' }))).toBe(8)
   })
 })

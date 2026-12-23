@@ -130,7 +130,7 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
       : undefined,
     pageCard(
       'hoe-de-wedstrijden-verlopen',
-      'Wedstrijden',
+      'Wedstrijdverloop',
       MatchFlowCard({ matches: data.matches, points, season: imageSeason, surface: 'default' }),
     ),
   )
