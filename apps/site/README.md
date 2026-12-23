@@ -2124,7 +2124,7 @@ Per regel staan de naam, het profiel met wat naamgenoten onderscheidt, de clubs 
 Na het bewaren zegt een melding wat er gebeurd is, en de regel is weg.
 Een regel die je niet bewaart, blijft staan en doet niets.
 
-`/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link in de kaart "Andere lijsten" op de lijst van clubs en een regel in de kaart Te doen.
+`/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link in de kaart "Andere lijsten" op de lijst van clubs en onder Voetbal, Kwaliteit, op de startpagina.
 `kwaliteit` is een vaste naam naast het deel van een club, en een club heet nooit zo.
 Een keuze bewaart `submitClubCountryFromList` (`actions.ts` ernaast).
 De startpagina telt de ontbrekende gegevens van personen onder Voetbal, Kwaliteit, en de spelerscijfers en spelersgegevens die op een besluit wachten in de kaart Te doen.
