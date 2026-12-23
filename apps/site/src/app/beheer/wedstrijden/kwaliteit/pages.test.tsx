@@ -84,7 +84,7 @@ describe('the page Kwaliteit van wedstrijden', () => {
       ([, season]) => season,
     )
 
-    expect(html).toContain('<caption class="hf-visually-hidden">Wedstrijden met een gat per seizoen')
+    expect(html).toContain('<caption class="hf-visually-hidden">Wedstrijden met ontbrekende gegevens per seizoen')
     expect([...html.matchAll(/<abbr title="([^"]+)">/g)].map(([, name]) => name)).toEqual([
       'Uitslag',
       'Aftrap',
@@ -124,7 +124,7 @@ describe('the page Kwaliteit van wedstrijden', () => {
 
     try {
       expect(renderToStaticMarkup(await QualityPage())).toMatch(
-        /Nog \d\.\d{3} gaten in 1\.007 wedstrijden van de 1\.007\./,
+        /Nog \d\.\d{3} ontbrekende gegevens in 1\.007 wedstrijden van de 1\.007\./,
       )
     } finally {
       await database.db.delete(matches).where(like(matches.round, 'Proefronde %'))
@@ -138,9 +138,18 @@ describe('the page Kwaliteit van wedstrijden', () => {
     expect(row).toContain('<span class="hf-meta hf-data-table-secondary">6 wedstrijden</span>')
     expect(signsOf(row)).toEqual(['', '6', '2', '6', '', '5', '6', '6', '1'])
     expect(row).toContain(
-      '<a href="/beheer/wedstrijden/kwaliteit/2005-06?kolom=doelpunten" class="hf-data-table-mark">2 <span class="hf-visually-hidden">wedstrijden met een gat in Doelpunten in 2005/06</span></a>',
+      '<a href="/beheer/wedstrijden/kwaliteit/2005-06?kolom=doelpunten" class="hf-data-table-mark">2 <span class="hf-visually-hidden">wedstrijden missen gegevens in de kolom Doelpunten in 2005/06</span></a>',
     )
-    expect(html).toMatch(/Nog \d+ gaten in 7 wedstrijden van de 7\./)
+    expect(html).toMatch(/Nog \d+ ontbrekende gegevens in 7 wedstrijden van de 7\./)
+  })
+
+  it('has the way back above the heading, and the unusual formations above the table (#2425)', async () => {
+    const html = renderToStaticMarkup(await QualityPage())
+
+    expect(html.indexOf('href="/beheer/wedstrijden"')).toBeLessThan(html.indexOf('<h1'))
+    expect(html).toMatch(/<a href="\/beheer\/wedstrijden\/kwaliteit\/formaties">Afwijkende formaties<\/a><\/p>/u)
+    expect(html.indexOf('Afwijkende formaties')).toBeLessThan(html.indexOf('<table'))
+    expect(html).not.toContain('4-2-3-1')
   })
 
   it('says a season without gaps is complete, with no sign', async () => {
@@ -183,7 +192,7 @@ describe('the table of a season (#1163)', () => {
     expect([...html.matchAll(/<tr><th scope="row">/g)]).toHaveLength(1)
     expect(signsOf(rowOf(html, '24 sep')).at(-1)).toBe('2')
     expect(html).toContain('<a href="/beheer/wedstrijden/kwaliteit/2005-06">Alle kolommen</a>')
-    expect(html).toContain('1 wedstrijd van de 6 heeft een gat in de kolom Wacht.')
+    expect(html).toContain('1 van de 6 wedstrijden mist gegevens in de kolom Wacht.')
   })
 
   it('has ! for places to check, with a link to the report and a count for the season (#2201)', async () => {
@@ -195,7 +204,7 @@ describe('the table of a season (#1163)', () => {
       const html = await seasonPage('2005-06', { kolom: 'plaatsen' })
 
       expect([...html.matchAll(/<tr><th scope="row">/g)]).toHaveLength(1)
-      expect(html).toContain('1 wedstrijd van de 6 heeft een gat in de kolom Plaatsen.')
+      expect(html).toContain('1 van de 6 wedstrijden mist gegevens in de kolom Plaatsen.')
       expect(html).toContain('!: nakijken.')
       expect(html).toContain(
         `href="/beheer/wedstrijden/${ids.complete}/verslag" class="hf-data-table-mark">! <span class="hf-visually-hidden">plaatsen nakijken bij `,
@@ -210,7 +219,7 @@ describe('the table of a season (#1163)', () => {
     const html = await seasonPage('2005-06', { gedaan: 'kolom-compleet', kolom: 'uitslag' })
 
     expect(html).toContain('Alles compleet in de kolom Uitslag.')
-    expect(html).toContain('Er is geen andere wedstrijd van 2005/06 met een gat in deze kolom.')
+    expect(html).toContain('Er is geen andere wedstrijd van 2005/06 die dit gegeven mist.')
   })
 
   it('links to the seasons before and after', async () => {

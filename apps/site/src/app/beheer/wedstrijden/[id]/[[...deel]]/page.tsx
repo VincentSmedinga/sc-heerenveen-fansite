@@ -128,11 +128,11 @@ const notices: Record<string, { text: string; title: string }> = {
     title: 'Niet overgenomen',
   },
   'volgende-ongewijzigd': {
-    text: 'Bij de vorige wedstrijd had je niets veranderd. Dit is de volgende wedstrijd met een gat in deze kolom.',
+    text: 'Bij de vorige wedstrijd had je niets veranderd. Dit is de volgende wedstrijd die dit gegeven mist.',
     title: 'Volgende',
   },
   'volgende-opgeslagen': {
-    text: 'De vorige wedstrijd is opgeslagen. Dit is de volgende wedstrijd met een gat in deze kolom.',
+    text: 'De vorige wedstrijd is opgeslagen. Dit is de volgende wedstrijd die dit gegeven mist.',
     title: 'Volgende',
   },
   weggehaald: {

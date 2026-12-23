@@ -41,23 +41,22 @@ export default async function MatchQualityPage() {
   return (
     <Page.Main areas={adminAreas} className={compact}>
       <Page.Cell area="head">
-        <Heading level={1}>Kwaliteit van wedstrijden</Heading>
-        <Text appearance="intro">
-          {withGaps.length === 0
-            ? 'Alle wedstrijden zijn compleet.'
-            : `Nog ${plural(total, 'gat', 'gaten')} in ${plural(withGaps.length, 'wedstrijd', 'wedstrijden')} van de ${formatNumber(matchGaps.length)}. Een getal in de tabel leidt naar de wedstrijden van dat seizoen met een gat in die kolom.`}
-        </Text>
         <Text>
           <Link href={matchesPath} icon="arrow-left">
             Wedstrijden
           </Link>
         </Text>
+        <Heading level={1}>Kwaliteit van wedstrijden</Heading>
+        <Text appearance="intro">
+          {withGaps.length === 0
+            ? 'Alle wedstrijden zijn compleet.'
+            : `Nog ${plural(total, 'ontbrekend gegeven', 'ontbrekende gegevens')} in ${plural(withGaps.length, 'wedstrijd', 'wedstrijden')} van de ${formatNumber(matchGaps.length)}. Een getal in de tabel leidt naar de wedstrijden van dat seizoen die dat gegeven missen.`}
+        </Text>
+        <Text>
+          <Link href={unusualFormationsPath}>Afwijkende formaties</Link>
+        </Text>
       </Page.Cell>
       <Page.Cell area="main">
-        <Text>
-          <Link href={unusualFormationsPath}>Afwijkende formaties</Link>: de wedstrijden waarvan de formatie niet 4-3-3
-          of 4-2-3-1 is.
-        </Text>
         <Card aria-labelledby="seizoenen-kop">
           <Heading id="seizoenen-kop" level={2}>
             Per seizoen
@@ -65,7 +64,7 @@ export default async function MatchQualityPage() {
           <Text appearance="meta">{gapLegend}</Text>
           <DataTable
             appearance="text"
-            caption="Wedstrijden met een gat per seizoen en per deel, het nieuwste seizoen bovenaan"
+            caption="Wedstrijden met ontbrekende gegevens per seizoen en per deel, het nieuwste seizoen bovenaan"
             columns={gapTableColumns({ date: true, name: 'Seizoen' })}
             rows={coverage.map((row) => {
               const counts = gaps.get(row.season)
@@ -81,7 +80,7 @@ export default async function MatchQualityPage() {
                     : {
                         content: (
                           <DataTable.Mark
-                            description={`${total === 1 ? 'wedstrijd' : 'wedstrijden'} met een gat in ${name} in ${row.season}`}
+                            description={`${total === 1 ? 'wedstrijd mist' : 'wedstrijden missen'} gegevens in de kolom ${name} in ${row.season}`}
                             href={seasonTablePath(row.season, key)}
                             key={key}
                           >
