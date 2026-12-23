@@ -1407,6 +1407,18 @@ describe('the line under the table in the sidebar of the homepage', () => {
 })
 
 describe('the cards of the open games on the homepage', () => {
+  it('each have a link in the bar "Op deze pagina:", like the card of the editors', async () => {
+    vi.mocked(getNewestArticle).mockResolvedValue({
+      intro: 'Een inleiding.',
+      publishedAt: new Date('2026-10-22T08:00:00Z'),
+      slug: 'een-artikel',
+      title: 'Een artikel',
+    })
+
+    // The article, the four other cards of every day, the discussions and the four games.
+    expect(expectShortcuts(await Shortcuts(), await render())).toBe(10)
+  })
+
   const match = {
     clubSlug: 'fc-twente',
     competition: 'Eredivisie' as const,
