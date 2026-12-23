@@ -29,7 +29,16 @@ export function RemoveStoryLine() {
  * The card for a match or a player. `stories` holds every story that may show, the newest
  * first: the card takes the first three and counts them all.
  */
-export function TribuneCard({ place, stories }: { place: TribunePlace; stories: readonly PublicStory[] }) {
+export function TribuneCard({
+  across = false,
+  place,
+  stories,
+}: {
+  /** The stories side by side, where the card is as wide as the page. */
+  across?: boolean
+  place: TribunePlace
+  stories: readonly PublicStory[]
+}) {
   const player = 'player' in place
   const write = player ? playerStoryPath(place.player) : storyPath(place.season, place.slug)
   const all = player ? allPlayerStoriesPath(place.player) : allStoriesPath(place.season, place.slug)
@@ -46,7 +55,7 @@ export function TribuneCard({ place, stories }: { place: TribunePlace; stories: 
         </>
       ) : (
         <>
-          <List loose plain role="list">
+          <List across={across} loose plain role="list">
             {stories.slice(0, storiesOnCard).map((story) => (
               <List.Item key={story.id}>
                 <Story screenName={story.screenName} submittedAt={story.submittedAt} text={story.text} />

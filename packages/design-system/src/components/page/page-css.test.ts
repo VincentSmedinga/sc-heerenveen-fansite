@@ -283,6 +283,14 @@ describe('the body in page.css', () => {
     expect(body).toContain('padding-block: var(--hf-page-body-cell-gap) var(--hf-page-body-end-space);')
   })
 
+  it('is one column of 43.5rem from 52rem to 66rem for a wide main beside a narrow sidebar', () => {
+    const rule = css.slice(css.indexOf('.hf-page-main-grid.hf-page-columns-wide-main {'))
+
+    expect(rule).toContain('@media (width >= 52rem) and (width < 66rem) and (height >= 32rem)')
+    expect(rule).toContain('grid-template-areas: var(--hf-page-areas-narrow);')
+    expect(rule).toContain('grid-template-columns: minmax(0, 43.5rem);')
+  })
+
   it('leaves no trace of the old layout: no sidebar, introduction, wide page or subgrid', () => {
     const layoutCss = readFileSync(join(import.meta.dirname, '../../tokens/layout.css'), 'utf8')
 

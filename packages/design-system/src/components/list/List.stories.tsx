@@ -96,6 +96,17 @@ export const Columns = meta.story({
   ),
 })
 
+export const Across = meta.story({
+  args: {},
+  render: () => (
+    <List across loose plain role="list">
+      <List.Item>Na rust stond er een ander elftal. Die tweede goal was de mooiste van het seizoen.</List.Item>
+      <List.Item>Achterin stond het als een huis. Zo win je wedstrijden in december.</List.Item>
+      <List.Item>Haar eerste wedstrijd. Ze wilde al weten wanneer we weer gaan.</List.Item>
+    </List>
+  ),
+})
+
 export const Lines = meta.story({
   name: 'Met lijnen',
   render: () => (

@@ -156,6 +156,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
 
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)?.map((heading) => plain(heading))).toEqual([
       'Testdorp FC – sc Heerenveen',
+      'Gegevens',
       'Stand',
       'Vorm',
       'Nieuws over Testdorp FC',

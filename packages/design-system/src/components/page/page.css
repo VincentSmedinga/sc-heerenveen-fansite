@@ -217,6 +217,21 @@
     }
   }
 
+  /*
+   * A main of 43.5rem beside a sidebar of 18.5rem (columns "wide-main") fits from 66rem. From
+   * 52rem to there the page is one column in the order of the source, no wider than the main is
+   * beside the sidebar, so a pitch in it lies down and text keeps its length.
+   */
+  .hf-page-main-grid.hf-page-columns-wide-main {
+    @media (width >= 52rem) and (width < 66rem) and (height >= 32rem) {
+      /* stylelint-disable declaration-block-no-redundant-longhand-properties -- As above. */
+      grid-template-areas: var(--hf-page-areas-narrow);
+      grid-template-columns: minmax(0, 43.5rem);
+      grid-template-rows: none;
+      /* stylelint-enable declaration-block-no-redundant-longhand-properties */
+    }
+  }
+
   /* The main content stretches over the rows of the sidebar, and the cells beside it do not. */
   .hf-page-main-grid > .hf-page-cell {
     align-self: stretch;

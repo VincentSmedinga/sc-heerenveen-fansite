@@ -32,7 +32,7 @@ import { readMatchQuotes } from '#src/match-quotes-read'
 import { sourceOf } from '#src/match-sources'
 import { getEditorSources, getLeagueResults, getMatchData, type MatchData } from '#src/matches'
 import { MatchFiguresCard } from '#src/MatchFiguresCard'
-import { MatchCourseCards, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
+import { detailsOf, MatchCourseCards, MatchFactsCard, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
 import { MatchQuotesCard } from '#src/MatchQuotesCard'
 import {
   NewMatchRatingsCard,
@@ -48,7 +48,7 @@ import {
   readOldPredictionCrowd,
   readPredictionCrowd,
 } from '#src/PredictionCrowdCard'
-import { getPublicReport, halfTimeOf, isCompleteReport, reportAddress } from '#src/report-data'
+import { getPublicReport, isCompleteReport, reportAddress } from '#src/report-data'
 import { matchPageDataOf, ourClub } from '#src/report-view'
 import { roundResultsOf } from '#src/round-results'
 import { matchesPath } from '#src/season-page'
@@ -147,13 +147,13 @@ export async function reportMetadata(seizoen: string, wedstrijd: string): Promis
 
 /**
  * The page of one match, built from the data of the report with the parts of `MatchPageView`:
- * the clubs with the result, the scorers and the facts, the score bar, the cards of the fans in
- * a row, the line-up on the pitch with the substitutes, and beside it the course of the match
- * in the halves and, after a shoot-out, its series. Under the line-up stands the card of the
- * quotes of forum members, when an editor entered any. The line-up of the opponent is there
- * when its side of the report is complete, and otherwise one sentence says so. The credit
- * closes the page: it names Wikipedia for the result and the goals, and our own records for the
- * rest. A match without a page, and an address that is not one, are the page "niet gevonden".
+ * the clubs with the result, the scorers and the score bar, then two columns (see `areasOf`)
+ * with the line-up on the pitch, the course of the match and the quotes of forum members, when
+ * an editor entered any, beside the facts, the figures and the round. Under them stand the
+ * cards of the fans and their stories. The line-up of the opponent is there when its side of
+ * the report is complete, and otherwise one sentence says so. The credit closes the page: it
+ * names Wikipedia for the result and the goals, and our own records for the rest. A match
+ * without a page, and an address that is not one, are the page "niet gevonden".
  *
  * The result with its notice, the line-up and the course are the parts that a refresh replaces
  * (`data-live-region`, see `LiveRefresh`). Every page of a report marks them, also one that
@@ -195,7 +195,8 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   // The stories of fans (#2232), from the kick-off on: only then can a fan write one. Like the
   // quotes they are read on every request, so what the editors approve or block shows at once.
   const stories = hasBegun(reported.match, now) ? await readStories({ matchId: reported.match.id }) : undefined
-  const storiesCard = stories === undefined ? null : <TribuneCard place={{ season: seizoen, slug }} stories={stories} />
+  const storiesCard =
+    stories === undefined ? null : <TribuneCard across place={{ season: seizoen, slug }} stories={stories} />
   const page = matchPageDataOf(reported, factsOf(reported, now, phase), isCompleteReport(reported), phase)
   const live = phase === 'live'
   // The other results of the round, from the kick-off on: the Voorbeschouwing has none.
@@ -227,9 +228,15 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
     fjouwer === undefined ? null : <FjouwerCrowdCard crowd={fjouwer} key="fjouwer" />,
   ].filter((card) => card !== null)
 
+  // The narrow column: the facts, the figures and the round, when there are any.
+  const sideCards = detailsOf(page.facts).length > 0 || figuresCard !== null || round !== undefined
+
   return (
     <>
-      <Page.Main areas={areasOf(fanCards.length > 0)} columns="equal">
+      <Page.Main
+        areas={areasOf({ fans: fanCards.length > 0, side: sideCards, stories: storiesCard !== null })}
+        columns="wide-main"
+      >
         <Page.Cell area="head">
           <Text>
             <Link href={seasonAddress(matchesPath, season, seasonOf(now))} icon="arrow-left">
@@ -255,6 +262,28 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
             />
           )}
         </Page.Cell>
+        {/* The line-up, the course and the quotes are one cell, so they stack by their own
+            height. The inner cells are the live parts, and the outer cell spaces them and the
+            card of the quotes as it spaces cards. */}
+        <Page.Cell area="main">
+          <Page.Cell data-live-region="lineup">
+            <MatchLineupCard data={page} />
+          </Page.Cell>
+          <Page.Cell data-live-region="course">
+            <MatchCourseCards data={page} />
+          </Page.Cell>
+          {quotes === undefined ? null : <MatchQuotesCard data={quotes} />}
+        </Page.Cell>
+        {/* Outside the live regions: these cards change when the page is loaded again. */}
+        {sideCards ? (
+          <Page.Cell area="side">
+            <MatchFactsCard facts={page.facts} />
+            {figuresCard}
+            {round === undefined ? null : (
+              <RoundResults matches={round.matches} note={round.note} title={`Speelronde ${round.round}`} />
+            )}
+          </Page.Cell>
+        ) : null}
         {fanCards.length === 0 ? null : (
           <Page.Section area="fans" aria-label="Van de fans">
             {/* Three cards side by side are as tall as each other (#2016). */}
@@ -263,41 +292,7 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
             </CardColumns>
           </Page.Section>
         )}
-        {quotes === undefined ? (
-          <Page.Cell area="lineup" data-live-region="lineup">
-            <MatchLineupCard data={page} />
-          </Page.Cell>
-        ) : (
-          // As the cell of the course: the inner cell is the live part, and the outer cell
-          // spaces it and the card of the quotes as it spaces two cards.
-          <Page.Cell area="lineup">
-            <Page.Cell data-live-region="lineup">
-              <MatchLineupCard data={page} />
-            </Page.Cell>
-            <MatchQuotesCard data={quotes} />
-          </Page.Cell>
-        )}
-        {round === undefined && storiesCard === null && figuresCard === null ? (
-          <Page.Cell area="course" data-live-region="course">
-            <MatchCourseCards data={page} />
-          </Page.Cell>
-        ) : (
-          // The card Cijfers and the card Speelronde stand under the course in its column, so
-          // they fill the place beside the tall line-up, and the stories of fans close that
-          // column. All are outside the live region: they change when the page is loaded again.
-          // The inner cell is a block with a flow of its own, so the outer cell spaces the
-          // course and the cards as it spaces two cards.
-          <Page.Cell area="course">
-            <Page.Cell data-live-region="course">
-              <MatchCourseCards data={page} />
-            </Page.Cell>
-            {figuresCard}
-            {round === undefined ? null : (
-              <RoundResults matches={round.matches} note={round.note} title={`Speelronde ${round.round}`} />
-            )}
-            {storiesCard}
-          </Page.Cell>
-        )}
+        {storiesCard === null ? null : <Page.Cell area="stories">{storiesCard}</Page.Cell>}
         <Page.Cell area="neighbours">
           <MatchNeighbours next={neighbours.next} previous={neighbours.previous} />
         </Page.Cell>
@@ -315,21 +310,27 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
 }
 
 /**
- * The areas of the page: the result across the page, the row of the cards of the fans when
- * there are any, the line-up and the course in two columns of the same width
- * (`columns="equal"`), the previous and next match across the page, and the credit in the first
- * column. Under 52rem they stand under each other in the order of the source. A row without a
- * cell would still take space, so a page without cards of the fans has no row for them. The
- * card Speelronde is in the cell of the course, not in a row of its own: a row beside the tall
- * line-up would take a share of its height, and leave a gap under the course.
- * `pageAreas` knows only a main column with cells beside it, so the page names its own.
+ * The areas of the page, in the order of the source: the result, the column with the line-up,
+ * the course and the quotes, the narrow column with the facts, the figures and the round, the
+ * cards of the fans, their stories, the previous and next match and the credit. From 66rem the
+ * two columns stand side by side (`columns="wide-main"`), and the rest is as wide as the page.
+ * A row without a cell would still take space, so a part that is not there has no row.
  */
-function areasOf(fans: boolean): NonNullable<ComponentProps<typeof Page.Main>['areas']> {
-  const top = ['head', ...(fans ? ['fans'] : [])]
+function areasOf({
+  fans,
+  side,
+  stories,
+}: {
+  fans: boolean
+  side: boolean
+  stories: boolean
+}): NonNullable<ComponentProps<typeof Page.Main>['areas']> {
+  const columns = side ? ['main', 'side'] : ['main']
+  const under = [...(fans ? ['fans'] : []), ...(stories ? ['stories'] : []), 'neighbours']
 
   return {
-    narrow: [...top, 'lineup', 'course', 'neighbours', 'source'],
-    wide: [...top.map((area) => `${area} ${area}`), 'lineup course', 'neighbours neighbours', 'source .'],
+    narrow: ['head', ...columns, ...under, 'source'],
+    wide: ['head head', side ? 'main side' : 'main .', ...under.map((area) => `${area} ${area}`), 'source .'],
   }
 }
 
@@ -388,16 +389,6 @@ function factsOf(reported: ReportedMatch, now: Date, phase: ReturnType<typeof ph
     { label: 'Ronde', value: match.round },
     { label: 'Datum', value: <Time dateTime={day.dateTime}>{day.time}</Time> },
   ]
-  const halfTime = halfTimeOf(reported)
-
-  // Not a second score but a fact, written home first like the result.
-  if (halfTime !== null) {
-    facts.push({
-      label: 'Ruststand',
-      value: homeFirst(match.home, halfTime.for, halfTime.against).join('–'),
-    })
-  }
-
   if (match.stadium !== null) {
     facts.push({ label: 'Stadion', value: match.stadium })
   }

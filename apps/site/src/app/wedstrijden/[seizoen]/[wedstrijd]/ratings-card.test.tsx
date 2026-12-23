@@ -251,11 +251,11 @@ describe('the card Útblinker on the page of an old match', () => {
     expect(headings(html)).toContain('Opstelling')
   })
 
-  it('stands before the card Foarsizzing and the line-ups', async () => {
+  it('stands before the card Foarsizzing, after the line-ups', async () => {
     const found = headings(await render())
 
     expect(found.indexOf('Útblinker')).toBeGreaterThanOrEqual(0)
-    expect(found.indexOf('Foarsizzing')).toBeLessThan(found.indexOf('Opstelling'))
+    expect(found.indexOf('Foarsizzing')).toBeGreaterThan(found.indexOf('Opstelling'))
     expect(found.indexOf('Útblinker')).toBeLessThan(found.indexOf('Foarsizzing'))
     expect(found.filter((heading) => heading === 'Útblinker')).toHaveLength(1)
   })
@@ -377,13 +377,13 @@ describe('the card Útblinker on the page of a new match', () => {
     expect(headings(html)).toContain('Opstelling')
   })
 
-  it('stands before the line-ups, in the row of the cards of the fans', async () => {
+  it('stands after the line-ups, in the row of the cards of the fans', async () => {
     vi.mocked(fansMatchRatings).mockResolvedValue(ratings())
 
     const found = headings(await render())
 
     expect(found.indexOf('Útblinker')).toBeGreaterThanOrEqual(0)
-    expect(found.indexOf('Útblinker')).toBeLessThan(found.indexOf('Opstelling'))
+    expect(found.indexOf('Útblinker')).toBeGreaterThan(found.indexOf('Opstelling'))
     expect(found.filter((heading) => heading === 'Útblinker')).toHaveLength(1)
   })
 

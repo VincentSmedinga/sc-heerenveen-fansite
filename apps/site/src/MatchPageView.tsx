@@ -1,8 +1,10 @@
 import {
   Card,
+  DescriptionList,
   Heading,
   type HeadingLevel,
   MatchHeader,
+  type MatchHeaderFact,
   MatchPenaltySeries,
   MatchPitch,
   MatchScoreBar,
@@ -38,6 +40,13 @@ type PartProps = {
 /** A heading level of the page, one lower in a preview. The deepest level stays the deepest. */
 const levelOf = (level: Exclude<HeadingLevel, 1>, preview: boolean): Exclude<HeadingLevel, 1> =>
   preview && level < 4 ? ((level + 1) as Exclude<HeadingLevel, 1>) : level
+
+/** The facts of the card Gegevens, in the order they are shown. */
+const detailLabels = ['Stadion', 'Toeschouwers', 'Scheidsrechter']
+
+/** Those of the facts of a match that belong in the card Gegevens. */
+export const detailsOf = (facts: readonly MatchHeaderFact[]) =>
+  facts.filter((fact) => detailLabels.includes(fact.label))
 
 /**
  * The card Verloop and, with a shoot-out, the card Strafschoppenserie under it. A match whose
@@ -75,6 +84,36 @@ export function MatchCourseCards({ data, preview = false }: PartProps) {
   )
 }
 
+/** The card Gegevens: the stadium, the crowd and the referee. Without any there is no card. */
+export function MatchFactsCard({ facts, preview = false }: { facts: readonly MatchHeaderFact[]; preview?: boolean }) {
+  const details = detailsOf(facts)
+
+  if (details.length === 0) {
+    return null
+  }
+
+  return (
+    <Card aria-labelledby={preview ? 'voorbeeld-gegevens' : 'gegevens'}>
+      {preview ? (
+        <Heading id="voorbeeld-gegevens" level={levelOf(2, preview)}>
+          Gegevens
+        </Heading>
+      ) : (
+        <Heading anchor id="gegevens" level={2}>
+          Gegevens
+        </Heading>
+      )}
+      <DescriptionList short>
+        {details.map((fact) => (
+          <DescriptionList.Item key={fact.label} term={fact.label}>
+            {fact.value}
+          </DescriptionList.Item>
+        ))}
+      </DescriptionList>
+    </Card>
+  )
+}
+
 /**
  * The card Opstelling: the pitch, the explanation of the marks, the list of a team that is not
  * on the pitch and the substitutes. A team that is not complete has no line-up and no
@@ -87,17 +126,19 @@ export function MatchLineupCard({ data, preview = false }: PartProps) {
 
   return (
     <Card aria-labelledby={preview ? 'voorbeeld-opstelling' : 'opstelling'}>
-      {preview ? (
-        <Heading id="voorbeeld-opstelling" level={card}>
-          Opstelling
-        </Heading>
-      ) : (
-        <Heading anchor id="opstelling" level={2}>
-          Opstelling
-        </Heading>
-      )}
       <MatchPitch
         extraTime={data.extraTime}
+        heading={
+          preview ? (
+            <Heading id="voorbeeld-opstelling" level={card}>
+              Opstelling
+            </Heading>
+          ) : (
+            <Heading anchor id="opstelling" level={2}>
+              Opstelling
+            </Heading>
+          )
+        }
         headingLevel={below}
         note={
           data.formationOursDerived ? (
@@ -195,6 +236,7 @@ export function MatchPageView({ data, preview = false }: PartProps) {
       <MatchLineupCard data={data} preview={preview} />
       <MatchCourseCards data={data} preview={preview} />
       {data.quotes === undefined ? null : <MatchQuotesCard data={data.quotes} preview={preview} />}
+      <MatchFactsCard facts={data.facts} preview={preview} />
     </>
   )
 }
