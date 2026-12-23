@@ -2071,7 +2071,7 @@ De lijst verandert niets.
 `kwaliteit` is een vaste naam naast het deel van een club, en een club heet nooit zo.
 Een keuze bewaart `submitClubCountryFromList` (`actions.ts` ernaast).
 De kaart Te doen op de startpagina telt de personen met een gat en de spelerscijfers en spelersgegevens die op een besluit wachten.
-Naast de tabel staat de kaart "Andere lijsten" (`OtherListsCard.tsx`, #2415), op een telefoon erboven: elke andere lijst van de personen met een regel die zegt wat er wacht.
+Naast de tabel staat de kaart "Andere lijsten" (`OtherListsCard.tsx`, #2415), op een telefoon erboven: de andere lijsten van de personen, elk met een regel die zegt wat er wacht.
 De aantallen komen uit dezelfde functies als de lijsten, na elkaar en in een vast aantal queries.
 Bij de namen tellen de groepen van beide lijsten samen, en groepen met een persoon gemeen tellen één keer (`countNameGroups` in `src/beheer/namesakes.ts`).
 De tabel heeft een rij per letter van de achternaam zonder voorvoegsel, zoals de lijst van alle spelers (`letterOf`), en een kolom per gegeven: Naam (geen voornaam), Wikipedia, Geboren, Land en Linie.

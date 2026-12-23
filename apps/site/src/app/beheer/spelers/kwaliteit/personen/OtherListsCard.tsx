@@ -22,7 +22,7 @@ export type OtherListsProps = {
 }
 
 /**
- * Every other list of the persons, each with one line that says what waits in it (issue 2415).
+ * The other lists of the persons, each with one line that says what waits in it (issue 2415).
  * The links stay when nothing waits.
  */
 export function OtherListsCard({ ages, marks, names, shirtNumbers, shirtSeasons, without }: OtherListsProps) {
