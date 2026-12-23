@@ -76,7 +76,7 @@ describe('SquadAgeCard', () => {
   })
 
   it('says Onbekend in the table for a season without an age', () => {
-    expect(card().querySelector('tbody')?.textContent).toContain('1993/9402Onbekend')
+    expect(card().querySelector('tbody')?.textContent).toContain('1993/942Onbekend')
   })
 
   it('has a dash in the table for a season with one or two known birth dates, and no point', () => {
@@ -89,16 +89,19 @@ describe('SquadAgeCard', () => {
       />,
     ).container
 
-    expect(container.querySelector('tbody')?.textContent).toContain('1995/9623–')
-    expect(container.querySelector('tbody')?.textContent).not.toContain('1995/9623Onbekend')
+    expect(container.querySelector('tbody')?.textContent).toContain('1995/963–')
+    expect(container.querySelector('tbody')?.textContent).not.toContain('1995/963Onbekend')
   })
 
-  it('puts the columns Met geboortedatum and Spelers behind Toon meer on narrow screens', () => {
+  it('has the columns Seizoen, Spelers and Leeftijd, all in view without Toon meer', () => {
     const container = card()
 
-    expect(container.querySelector('.hf-data-table-more')).not.toBeNull()
-    expect(container.querySelector('th.hf-more-narrow')?.textContent).toBe('Met geboortedatum')
-    expect(container.querySelector('th.hf-more-narrowest')?.textContent).toBe('Spelers')
+    expect([...container.querySelectorAll('thead th')].map((header) => header.textContent)).toEqual([
+      'Seizoen',
+      'Spelers',
+      'Leeftijd',
+    ])
+    expect(container.querySelector('.hf-data-table-more')).toBeNull()
   })
 
   it('says that we know too few birth dates when no squad has three, and that we know none without one', () => {

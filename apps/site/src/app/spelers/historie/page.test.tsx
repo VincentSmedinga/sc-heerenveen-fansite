@@ -361,16 +361,12 @@ describe('Historie of the players, /spelers/historie', () => {
     ])
     expect(card).toContain('Gestippeld: een seizoen waarvan de selectie waarschijnlijk niet compleet is. 1 van de 4.')
     // Every season in the table behind the fold, the newest first, with a footnote at 2003/04:
-    // the players with a known birth date, the players of the squad and the average age.
+    // the players of the squad and the average age.
     expect(card).toContain('Toon de cijfers per seizoen')
-    expect(card).toMatch(/2026\/27 1 1 – .*2004\/05 3 4 25,8 .*2003\/04 .*2 2 – .*1998\/99 3 3 23,0/)
+    expect(card).toMatch(/2026\/27 1 – .*2004\/05 4 25,8 .*2003\/04 .*2 – .*1998\/99 3 23,0/)
     expect(card).toContain('De selectie is waarschijnlijk niet compleet.')
     // Of Drie we don't know the full birth date.
     expect(card).toContain('Van 1 van de 5 spelers kennen we de volledige geboortedatum niet.')
-    // On narrow screens the birth dates go behind Toon meer, and on the narrowest the players
-    // too, so the table fits.
-    expect(html).toMatch(/<th class="[^"]*hf-more-narrow"[^>]*>Met geboortedatum<\/th>/)
-    expect(html).toMatch(/<th class="[^"]*hf-more-narrowest"[^>]*>Spelers<\/th>/)
     // No name and no birth date, also not in a tooltip.
     expect(card).not.toContain('Pier')
     expect(card).not.toMatch(/1975|1985|09-01|03-01/)

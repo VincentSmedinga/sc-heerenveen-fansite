@@ -91,33 +91,23 @@ export function SquadAgeCard({ age }: { age: SquadAge }) {
         </Text>
       )}
       <Disclosure summary="Toon de cijfers per seizoen">
-        <DataTable.More about="kolommen van Leeftijd van de selectie">
-          <DataTable
-            caption="De gemiddelde leeftijd van de selectie van sc Heerenveen op 1 september per seizoen, met het aantal spelers van wie we de geboortedatum kennen en het aantal spelers in de selectie"
-            // The seasons sort from old to new, not on the letters of the row.
-            // On narrow screens the birth dates go behind the button, and on the narrowest the
-            // players too, so the table fits on 320 pixels with the age.
-            columns={[
-              { date: true, name: 'Seizoen' },
-              { more: 'narrow', name: 'Met geboortedatum' },
-              { more: 'narrowest', name: 'Spelers' },
-              'Leeftijd',
-            ]}
-            rows={seasons.toReversed().map(({ average, incomplete: unsure, known, players: squad, season }) => ({
-              cells: [
-                known,
-                squad,
-                average === undefined
-                  ? // Fewer than three birth dates give no age (see `fewestBirthDates`), so a dash.
-                    { sortValue: null, text: known === 0 ? 'Onbekend' : '–' }
-                  : { sortValue: average, text: ageText(average) },
-              ],
-              ...(unsure ? { footnote: incompleteFootnote } : {}),
-              header: season,
-              sortHeader: season,
-            }))}
-          />
-        </DataTable.More>
+        <DataTable
+          caption="De gemiddelde leeftijd van de selectie van sc Heerenveen op 1 september per seizoen, met het aantal spelers in de selectie"
+          // The seasons sort from old to new, not on the letters of the row.
+          columns={[{ date: true, name: 'Seizoen' }, 'Spelers', 'Leeftijd']}
+          rows={seasons.toReversed().map(({ average, incomplete: unsure, known, players: squad, season }) => ({
+            cells: [
+              squad,
+              average === undefined
+                ? // Fewer than three birth dates give no age (see `fewestBirthDates`), so a dash.
+                  { sortValue: null, text: known === 0 ? 'Onbekend' : '–' }
+                : { sortValue: average, text: ageText(average) },
+            ],
+            ...(unsure ? { footnote: incompleteFootnote } : {}),
+            header: season,
+            sortHeader: season,
+          }))}
+        />
       </Disclosure>
       <DataLine missing={[missingData(players - missing, players, 'de volledige geboortedatum', counted.players)]} />
     </Card>
