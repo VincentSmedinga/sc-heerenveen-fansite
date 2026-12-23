@@ -102,6 +102,15 @@ export type PublicStandingsRow = Awaited<ReturnType<typeof listSeasonStandings>>
 
 export type PublicWikipediaPage = Awaited<ReturnType<typeof listWikipediaPages>>[number]
 
+// The index on `items (published_at, id)` is for the headlines of the homepage and of the first
+// page of the news (#2428): those read the dates from the newest one and stop when they have
+// enough. MariaDB takes it for other lists too, where that is slower, up to a hundred times
+// for the podcasts, so they say not to. A new query that sorts items by date has to choose.
+const withoutDateIndex = { ignoreIndex: ['items_published_at_id_idx'] }
+// The same for the subqueries on the other items of a story, which are found by source and key.
+// Without it MariaDB builds a filter of all dates for some of them.
+const aliasWithoutDateIndex = sql.raw(`ignore index (${withoutDateIndex.ignoreIndex.join()})`)
+
 /**
  * How many headlines `listArchivePage` gives in all, with the same `until` and `sources`.
  */
@@ -111,7 +120,7 @@ export async function countArchiveItems(
 ) {
   const [row] = await db
     .select({ total: count() })
-    .from(items)
+    .from(items, withoutDateIndex)
     .innerJoin(sources, eq(items.sourceId, sources.id))
     .where(newsFilter(until, slugs))
 
@@ -127,7 +136,7 @@ export async function countPodcastEpisodes(
 ) {
   const [row] = await db
     .select({ total: count() })
-    .from(items)
+    .from(items, withoutDateIndex)
     .innerJoin(sources, eq(items.sourceId, sources.id))
     .where(episodeFilter(until, slugs))
 
@@ -416,9 +425,13 @@ export function listArchivePage(
     until,
   }: { limit: number; offset?: number; sources?: readonly string[]; until: Date },
 ) {
+  // Only the first page of all sources starts at the newest item and soon has enough. A later
+  // page or a choice of sources has to read far down the dates, which is slower than by source.
+  const readsByDate = offset === 0 && (slugs === undefined || slugs.length === 0)
+
   return db
     .select(newsColumns)
-    .from(items)
+    .from(items, readsByDate ? undefined : withoutDateIndex)
     .innerJoin(sources, eq(items.sourceId, sources.id))
     .where(newsFilter(until, slugs))
     .orderBy(desc(items.publishedAt), desc(items.id))
@@ -444,7 +457,7 @@ export function listArchiveSources(db: Database, until: Date) {
         exists(
           db
             .select({ one: sql`1` })
-            .from(items)
+            .from(items, withoutDateIndex)
             .where(and(eq(items.sourceId, sources.id), lte(items.publishedAt, until), isShown(until))),
         ),
         eq(sources.enabled, true),
@@ -579,7 +592,7 @@ export async function listClubNews(
 
   return db
     .select(newsColumns)
-    .from(items)
+    .from(items, withoutDateIndex)
     .innerJoin(sources, eq(items.sourceId, sources.id))
     .where(
       and(
@@ -934,7 +947,7 @@ export function listPodcastEpisodes(
       title: items.title,
       url: items.url,
     })
-    .from(items)
+    .from(items, withoutDateIndex)
     .innerJoin(sources, eq(items.sourceId, sources.id))
     .where(episodeFilter(until, slugs))
     .orderBy(desc(items.publishedAt), desc(items.id))
@@ -962,7 +975,7 @@ export function listPodcasts(db: Database) {
         exists(
           db
             .select({ one: sql`1` })
-            .from(items)
+            .from(items, withoutDateIndex)
             .where(and(eq(items.sourceId, sources.id), isShown())),
         ),
       ),
@@ -1487,7 +1500,7 @@ export async function searchPublic(
         total: sql<number>`count(*) over ()`.as('total'),
         url: items.url,
       })
-      .from(items)
+      .from(items, withoutDateIndex)
       .innerJoin(sources, eq(items.sourceId, sources.id))
       .where(
         and(
@@ -1852,8 +1865,8 @@ function isShown(until?: Date, { merge = false }: { merge?: boolean } = {}) {
       and(isNull(items.threadKey), or(eq(items.relevance, 'relevant'), isNotNull(items.approvedAt))),
       and(
         isNotNull(items.threadKey),
-        sql`not exists (select 1 from items sibling where ${sameStory} and (${sibling.publishedAt} > ${items.publishedAt} or (${sibling.publishedAt} = ${items.publishedAt} and ${sibling.id} > ${items.id})))`,
-        sql`exists (select 1 from items sibling where ${sameStory} and (${sibling.relevance} = 'relevant' or ${sibling.approvedAt} is not null))`,
+        sql`not exists (select 1 from items sibling ${aliasWithoutDateIndex} where ${sameStory} and (${sibling.publishedAt} > ${items.publishedAt} or (${sibling.publishedAt} = ${items.publishedAt} and ${sibling.id} > ${items.id})))`,
+        sql`exists (select 1 from items sibling ${aliasWithoutDateIndex} where ${sameStory} and (${sibling.relevance} = 'relevant' or ${sibling.approvedAt} is not null))`,
       ),
     ),
   )
@@ -1889,13 +1902,13 @@ function isShownOnce(until?: Date) {
   // The newest item of its source that no editor hid: no item of the same key that is not
   // hidden is later (or of the same time and a higher id).
   const newestOf = (item: Record<'id' | 'publishedAt' | 'sourceId' | 'threadKey', AnyMySqlColumn>) =>
-    sql`not exists (select 1 from items later where ${later.sourceId} = ${item.sourceId} and ${later.threadKey} = ${item.threadKey} and ${later.hiddenAt} is null${dated(later)} and (${later.publishedAt} > ${item.publishedAt} or (${later.publishedAt} = ${item.publishedAt} and ${later.id} > ${item.id})))`
+    sql`not exists (select 1 from items later ${aliasWithoutDateIndex} where ${later.sourceId} = ${item.sourceId} and ${later.threadKey} = ${item.threadKey} and ${later.hiddenAt} is null${dated(later)} and (${later.publishedAt} > ${item.publishedAt} or (${later.publishedAt} = ${item.publishedAt} and ${later.id} > ${item.id})))`
   const ofStory = sql`${otherSource.id} = ${other.sourceId} and ${otherSource.publisher} = ${sources.publisher} and ${otherSource.enabled} = true and ${otherSource.kind} <> 'podcast' and ${other.threadKey} = ${items.threadKey} and ${other.hiddenAt} is null${dated(other)}`
   // 2 when the source is regional for this story (local, and a headline names a club it
   // follows), 1 when it is not local, and 0 when it is local but the story is about another
   // club.
   const regional = (source: Record<'id' | 'local' | 'publisher', AnyMySqlColumn>) =>
-    sql`(case when ${source.local} = false then 1 when exists (select 1 from source_clubs followed where followed.source_id = ${source.id} and followed.club = ${everyStory}) or exists (select 1 from source_clubs followed, sources of_publisher, items of_story, item_clubs named where followed.source_id = ${source.id} and of_publisher.publisher = ${source.publisher} and of_publisher.enabled = true and of_publisher.kind <> 'podcast' and of_story.source_id = of_publisher.id and of_story.thread_key = ${items.threadKey} and of_story.hidden_at is null${dated(named)} and named.item_id = of_story.id and named.club = followed.club) then 2 else 0 end)`
+    sql`(case when ${source.local} = false then 1 when exists (select 1 from source_clubs followed where followed.source_id = ${source.id} and followed.club = ${everyStory}) or exists (select 1 from source_clubs followed, sources of_publisher, items of_story ${aliasWithoutDateIndex}, item_clubs named where followed.source_id = ${source.id} and of_publisher.publisher = ${source.publisher} and of_publisher.enabled = true and of_publisher.kind <> 'podcast' and of_story.source_id = of_publisher.id and of_story.thread_key = ${items.threadKey} and of_story.hidden_at is null${dated(named)} and named.item_id = of_story.id and named.club = followed.club) then 2 else 0 end)`
   const beats = sql`(${regional(otherSource)} > ${regional(sources)} or (${regional(otherSource)} = ${regional(sources)} and (${other.publishedAt} < ${items.publishedAt} or (${other.publishedAt} = ${items.publishedAt} and ${other.id} < ${items.id}))))`
 
   return and(
@@ -1903,8 +1916,8 @@ function isShownOnce(until?: Date) {
     isNotNull(items.threadKey),
     isNull(items.hiddenAt),
     newestOf(items),
-    sql`exists (select 1 from items other, sources other_source where ${ofStory} and (${other.relevance} = 'relevant' or ${other.approvedAt} is not null))`,
-    sql`not exists (select 1 from items other, sources other_source where ${ofStory} and ${other.sourceId} <> ${items.sourceId} and ${newestOf(other)} and ${beats})`,
+    sql`exists (select 1 from items other ${aliasWithoutDateIndex}, sources other_source where ${ofStory} and (${other.relevance} = 'relevant' or ${other.approvedAt} is not null))`,
+    sql`not exists (select 1 from items other ${aliasWithoutDateIndex}, sources other_source where ${ofStory} and ${other.sourceId} <> ${items.sourceId} and ${newestOf(other)} and ${beats})`,
   )
 }
 
