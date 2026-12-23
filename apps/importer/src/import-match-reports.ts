@@ -298,7 +298,11 @@ function findOurPlayer(
 ): PlayerRow | undefined {
   const key = looseNameKey(name)
   // A spelling on a profile counts as its name (#2398).
-  const spelled = rowOfSpelling(squad.rows, reported ? squad.everSpelled : squad.spelled, name)
+  // The spellings in use go first: one that moved to another profile fits two persons in
+  // `everSpelled`.
+  const spelled =
+    rowOfSpelling(squad.rows, squad.spelled, name) ??
+    (reported ? rowOfSpelling(squad.rows, squad.everSpelled, name) : undefined)
   const aliasKey = aliases[name] === undefined ? undefined : looseNameKey(aliases[name])
 
   return (

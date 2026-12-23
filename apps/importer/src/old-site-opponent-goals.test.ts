@@ -159,16 +159,17 @@ describe('linking the goals against us to a person', () => {
     expect((await goalRows()).map((row) => row.personId)).toEqual([null, null])
   })
 
-  it('links a profile with only a family name on a spelling, not on its own name (#2398)', async () => {
+  it('links a profile with only a family name on a spelling of two words, not of one (#2398)', async () => {
     const [added] = await database.db
       .insert(persons)
       .values({ familyName: 'Pietersen', name: 'Pietersen', nameSource: 'redactie' })
       .$returningId()
 
-    await database.db
-      .insert(personSpellings)
-      .values({ name: 'Piet Pietersen', nameKey: 'piet pietersen', personId: added!.id })
-    await load([lost('nec.thuis', ['Piet Pietersen', 'Pietersen'])])
+    await database.db.insert(personSpellings).values([
+      { name: 'Piet Pietersen', nameKey: 'piet pietersen', personId: added!.id },
+      { name: 'Pietersens', nameKey: 'pietersens', personId: added!.id },
+    ])
+    await load([lost('nec.thuis', ['Piet Pietersen', 'Pietersens'])])
 
     await importOldSiteOpponentGoals(database.db, none)
 

@@ -572,6 +572,33 @@ describe('the import of the match reports of TheStatsAPI (#2174)', () => {
     expect((await appearancesOf(matchId))[5]?.playerId).toBe(player!.id)
   })
 
+  it('finds a player of ours by a spelling that moved to their profile, in a report that is there (#2398)', async () => {
+    await addSquad()
+    const matchId = await playedMatch()
+    const [player] = await database.db
+      .select()
+      .from(players)
+      .where(eq(players.sourceName, ourName(5)))
+    const [added] = await database.db
+      .insert(persons)
+      .values({ name: ourName(5) })
+      .$returningId()
+    const [former] = await database.db.insert(persons).values({ name: 'Iemand Anders' }).$returningId()
+
+    await database.db.update(players).set({ personId: added!.id }).where(eq(players.id, player!.id))
+    await writeFiles(filesOf())
+    expect(await run()).toBe(0)
+
+    await database.db.insert(personSpellings).values([
+      { name: 'Fokke Fries', nameKey: 'fokke fries', personId: former!.id, removedAt: new Date() },
+      { name: 'Fokke Fries', nameKey: 'fokke fries', personId: added!.id },
+    ])
+    await writeFiles(filesOf({ formation: '4-4-2', ourNames: { 5: 'Fokke Fries' } }))
+
+    expect(await run()).toBe(0)
+    expect((await appearancesOf(matchId))[5]?.playerId).toBe(player!.id)
+  })
+
   it('takes the previous shirt number before the day a number changed, and never one twice', async () => {
     await addSquad((n) => (n === 1 ? 1 : n + 1))
     await database.db
