@@ -181,7 +181,7 @@ describe('the bar on its own in navigation.css', () => {
   })
 
   it('runs its row on to the edge under 66rem, with the margin of the page after the button', () => {
-    expect(alone).toMatch(/@media \(20em < width < 66rem\) \{\s*padding-inline-end: env\(safe-area-inset-right, 0px\);/)
+    expect(alone).toMatch(/@media \(20em < width < 66rem\) \{\s*padding-inline-end: env\(safe-area-inset-right, 0\);/)
     expect(rule('.hf-page-shortcuts-list.hf-navigation-bar-list')).toMatch(
       /@media \(20em < width < 66rem\) \{\s*padding-inline-end: var\(--hf-page-margin\);/,
     )
