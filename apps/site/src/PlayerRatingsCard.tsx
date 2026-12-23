@@ -1,4 +1,4 @@
-import { Card, DataTable, Heading, Tag, Text } from '@fansite/design-system'
+import { Card, DataTable, Heading, tableLegend, Tag, Text } from '@fansite/design-system'
 
 import { minimumMatches, minimumRatings, oldSourceLine, type PlayerRatings } from './player-ratings'
 
@@ -77,7 +77,12 @@ export function PlayerRatingsCard({
         </>
       )}
       <Text appearance="meta">
-        {`W: wedstrijden met ${minimumRatings} cijfers of meer. C: aantal cijfers. Gem: gemiddelde van alle cijfers. Een seizoen staat er vanaf ${minimumMatches} wedstrijden.`}
+        {tableLegend([
+          { abbreviation: 'W:', name: `wedstrijden met ${minimumRatings} cijfers of meer` },
+          { abbreviation: 'C:', name: 'aantal cijfers' },
+          { abbreviation: 'Gem:', name: 'gemiddelde van alle cijfers' },
+        ])}
+        {`Een seizoen staat er vanaf ${minimumMatches} wedstrijden.`}
         {ratings.seasonOnly ? ` Een streepje: van dat seizoen is alleen het seizoencijfer bekend.` : ''}
       </Text>
       {ratings.oldSource ? <Text appearance="meta">{oldSourceLine}</Text> : null}

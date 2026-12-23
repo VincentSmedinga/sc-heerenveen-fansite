@@ -7,15 +7,15 @@
    * whole. An item longer than the line, such as "punten (3 per winst, 1 per gelijkspel)" with
    * large text on a phone, breaks between its words; its icon stays with the first word. The
    * lines of a legend that wraps are balanced, so a legend is not five items on the first line
-   * and one on the second. Balancing needs a block, so the legend is an inline block.
+   * and one on the second. The legend is a block: balancing needs one, and a sentence after it
+   * starts on a line of its own.
    *
-   * An item is as wide as its words, up to the width of the legend, and the legend is at most
-   * as wide as its paragraph. A width that the item finds itself would leave out the room
-   * behind it, and break an item that still fits on the line.
+   * An item is as wide as its words, up to the width of the legend. A width that the item
+   * finds itself would leave out the room behind it, and break an item that still fits on the
+   * line.
    */
   .hf-table-legend {
-    display: inline-block;
-    max-inline-size: 100%;
+    display: block;
     text-wrap: balance;
   }
 
@@ -32,17 +32,6 @@
 
   .hf-table-legend-item:last-child {
     margin-inline-end: 0;
-  }
-
-  /*
-   * The full stop for a legend whose last items are behind the button "Toon meer": it shows
-   * only while they are hidden (see data-table.css).
-   */
-  .hf-table-legend-stop-closed,
-  .hf-table-legend-stop-1,
-  .hf-table-legend-stop-2,
-  .hf-table-legend-stop-3 {
-    display: none;
   }
 
   /*

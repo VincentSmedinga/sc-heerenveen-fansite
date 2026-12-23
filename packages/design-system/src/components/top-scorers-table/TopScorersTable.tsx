@@ -464,7 +464,8 @@ export const TopScorersTable = ({
       <p className="hf-meta hf-bar-legend">
         {showGoalsPerMatch ? (
           <>
-            {tableLegend([...figures, tableColumns.goalsPerMatch], { fullStop: true })} {goalsPerMatchSentence}
+            {tableLegend([...figures, tableColumns.goalsPerMatch])}
+            {goalsPerMatchSentence}
           </>
         ) : (
           tableLegend(figures)

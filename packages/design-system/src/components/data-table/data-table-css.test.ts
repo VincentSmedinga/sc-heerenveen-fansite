@@ -246,15 +246,7 @@ describe('data-table.css', () => {
     expect(css).toMatch(/\.hf-table-scroll > \.hf-data-table-status \{\s*inset-block-start: 0;\s*\}/u)
   })
 
-  it('shows the full stop after the legend behind the last item that is left, while the others are hidden', () => {
-    const closed = css.slice(css.indexOf('@container hf-data-table-more (inline-size < 25rem)'))
-
-    expect(closed).toMatch(
-      /\.hf-data-table-more\[data-ready\]:not\(\[data-open\]\) \.hf-table-legend-stop-closed \{\s*display: inline;/u,
-    )
-  })
-
-  it('hides the columns that go on a narrower block one step at a time, each with the full stop of its step', () => {
+  it('hides the columns that go on a narrower block one step at a time', () => {
     const step = (width: string) => {
       const start = css.indexOf(`@container hf-data-table-more (inline-size < ${width})`)
 
@@ -269,18 +261,6 @@ describe('data-table.css', () => {
     // where the button shows, so a column that goes here always has it.
     expect(step('21rem')).toMatch(new RegExp(`${closed} \\.hf-more-narrow \\{\\s*display: none;`, 'u'))
     expect(step('18rem')).toMatch(new RegExp(`${closed} \\.hf-more-narrowest \\{\\s*display: none;`, 'u'))
-    for (const [width, hide, show] of [
-      ['25rem', null, '1'],
-      ['21rem', '1', '2'],
-      ['18rem', '2', '3'],
-    ] as const) {
-      const rules = step(width)
-
-      expect(rules).toMatch(new RegExp(`${closed} \\.hf-table-legend-stop-${show} \\{\\s*display: inline;`, 'u'))
-      if (hide !== null) {
-        expect(rules).toMatch(new RegExp(`${closed} \\.hf-table-legend-stop-${hide} \\{\\s*display: none;`, 'u'))
-      }
-    }
   })
 
   it('keeps a season whole', () => {

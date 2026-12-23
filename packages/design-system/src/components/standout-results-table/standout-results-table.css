@@ -122,11 +122,6 @@
     color: var(--hf-colour-text-secondary);
   }
 
-  /* The third item of the legend keeps the room between items that the legend has. */
-  .hf-standout-results-legend > .hf-table-legend {
-    margin-inline-end: 1.25em;
-  }
-
   /* The mark in the legend: the same circle, in the colour of the text. */
   .hf-standout-results-legend-mark {
     background-color: var(--hf-colour-text-default);
