@@ -76,12 +76,10 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   ]
   const notice = typeof fout === 'string' ? notices[fout] : typeof gedaan === 'string' ? done[gedaan] : undefined
 
+  const areas = areasOf({ notice: notice !== undefined, upNext: upNext !== undefined })
+
   return (
-    <Page.Main
-      areas={areasOf({ notice: notice !== undefined, upNext: upNext !== undefined })}
-      className={compact}
-      columns="narrow-side"
-    >
+    <Page.Main areas={areas} className={compact} columns="narrow-side">
       <Page.Cell area="head">
         <Page.Title>
           <Heading level={1}>Wedstrijden</Heading>

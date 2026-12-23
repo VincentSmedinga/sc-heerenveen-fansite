@@ -147,10 +147,11 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
   const notice = known(errors, fout) ?? known(notices, gedaan)
   // The card is not there for a season without a mark that can't get one (`SquadMarkCard`).
   const hasMarkCard = squad.mark !== undefined || squad.canMark
+  const areas = areasOf(hasMarkCard)
   const word = [fout, gedaan].find((value) => typeof value === 'string' && markWords.includes(value))
 
   return (
-    <Page.Main areas={areasOf(hasMarkCard)} className={compact} columns="equal">
+    <Page.Main areas={areas} className={compact} columns="equal">
       <Page.Cell area="head">
         <Page.Title>
           <Heading level={1}>Spelers</Heading>
