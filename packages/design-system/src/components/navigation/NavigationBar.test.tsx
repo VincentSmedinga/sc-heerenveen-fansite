@@ -35,6 +35,27 @@ describe('a bar on its own', () => {
   })
 })
 
+describe('a bar on its own wraps, and a second one is lighter', () => {
+  it('has no row that scrolls, so nothing is out of sight', () => {
+    const { container } = render(<NavigationBar label="Beheer" subitems={subitems} />)
+
+    expect(container.querySelector('.hf-page-shortcuts-row')).toBeNull()
+    expect(screen.getByRole('list').className).toBe('hf-page-shortcuts-list hf-navigation-bar-list')
+  })
+
+  it('is light with tone="light", and a nav with its own name', () => {
+    render(<NavigationBar label="Voetbal" subitems={subitems} tone="light" />)
+
+    expect(screen.getByRole('navigation', { name: 'Voetbal' }).className).toContain('hf-navigation-bar-light')
+  })
+
+  it('marks a link to the part of the site the page is in with aria-current="true"', () => {
+    render(<NavigationBar label="Beheer" subitems={[{ current: 'section', href: '/a', label: 'Voetbal' }]} />)
+
+    expect(screen.getByRole('link', { name: 'Voetbal' }).getAttribute('aria-current')).toBe('true')
+  })
+})
+
 describe('the bar in the menu', () => {
   it('is a div without a name and not a landmark, so the menu keeps its one navigation', () => {
     const { container } = render(<NavigationBar subitems={subitems} />)

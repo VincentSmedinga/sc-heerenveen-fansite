@@ -258,13 +258,13 @@
    * The bar with the sub-pages of the item the visitor is on (NavigationBar), and the bar on
    * its own, with the screens of a part of the site such as the admin (NavigationBar with a
    * label). Both are a band on a tint of the header (see the roles in colour.css), with no line
-   * between it and the menu above. It is a flex row of the row of links, which scrolls. The
-   * row, the list and the fade are the ones of the bar "Op deze pagina" (see shortcuts.css), so
-   * they scroll, snap and fade alike. Unlike that bar it has no label on the page, is never
-   * sticky and is not gone on a wide screen: sub-pages are navigation, and the bar holds the
-   * site together on every width. This rule is what the two have in common; what belongs to one
-   * of them is below it. A flex item is not narrower than its content by default, and the row
-   * of links is long, so the bar may shrink to the width it is given.
+   * between it and the menu above. In the menu the links are a row that scrolls, with the row,
+   * the list and the fade of the bar "Op deze pagina" (see shortcuts.css), so they scroll, snap
+   * and fade alike. On its own the links wrap instead (see below). Unlike that bar neither has
+   * a label on the page, is sticky or is gone on a wide screen: sub-pages are navigation, and
+   * the bar holds the site together on every width. This rule is what the two have in common;
+   * what belongs to one of them is below it. A flex item is not narrower than its content by
+   * default, and the row of links is long, so the bar may shrink to the width it is given.
    */
   .hf-navigation-bar {
     --hf-colour-focus: var(--hf-colour-focus-on-header);
@@ -320,18 +320,36 @@
    * which ends in 0.5rem of the blue of the header, so the two meet. It depends on nothing
    * around it but the inset of the page. As in the bar of the menu, the padding on the start
    * side is the inset less the padding of a pill, so the text of the first link is in line with
-   * the menu above, and the row runs on to the edge of the screen on the end side, apart from a
-   * notch. From 66rem it ends at the edge of the column, in line with the menu. The button at
-   * the end (below) then stands there too, and not far from everything else at the edge of a
-   * wide screen.
+   * the menu above. It does not scroll: its links wrap to the next line, so the end side keeps
+   * the margin of the page, or the notch if that is more, and from 66rem the inset, so the
+   * button at the end (below) stands in line with the menu and not at the edge of a wide
+   * screen.
    */
   .hf-navigation-bar-alone {
     padding-inline: calc(max(var(--hf-page-inset), env(safe-area-inset-left, 0px)) - var(--hf-space-s))
-      env(safe-area-inset-right, 0);
+      max(var(--hf-page-margin), env(safe-area-inset-right, 0px));
 
     @media (width >= 66rem) {
       padding-inline-end: max(var(--hf-page-inset), env(safe-area-inset-right, 0px));
     }
+  }
+
+  /*
+   * The second bar, with the pages of the part of the site that is current in the first, is on
+   * the strong surface. Its links have the colour of links (over 4,5:1 on it in both
+   * themes), the line under the current page is the red that reaches 3:1 on a light surface
+   * (the one of the bar "Op deze pagina"). The ring is the ordinary one again: revert-layer
+   * takes back the ring of the header that every bar gets above. Pressed, a link gets the
+   * plain surface.
+   */
+  .hf-navigation-bar-light {
+    --hf-colour-focus: revert-layer;
+    --hf-colour-accent-on-header: var(--hf-colour-accent-shortcuts);
+    --hf-colour-background-submenu-pressed: var(--hf-colour-background-surface);
+    --hf-colour-text-on-header: var(--hf-colour-text-link);
+    --hf-colour-text-submenu-link-hover: var(--hf-colour-text-link-hover);
+
+    background-color: var(--hf-colour-background-surface-strong);
   }
 
   /*
@@ -383,7 +401,7 @@
      * It has no pill when pressed: the red reaches 3,16:1 on the bar in dark but only 2,2:1 on
      * the pill, and a press on the page you are on goes nowhere.
      */
-    &[aria-current='page'] {
+    &:is([aria-current='page'], [aria-current='true']) {
       font-weight: var(--hf-submenu-current-font-weight);
       text-decoration-color: var(--hf-colour-accent-on-header);
       text-decoration-line: underline;
@@ -398,15 +416,19 @@
   }
 
   /*
-   * The row is as wide as the bar when its items are fewer than fit, so the button comes to
-   * rest at the end of the bar (the start side of its margin takes the free room). When the
-   * items are wider than the bar, the list is as wide as they are and the button is the last
-   * thing the row scrolls to. The list counts its padding in its width, or it would be 10px
-   * wider than the row and scroll for nothing.
+   * The list of the bar on its own is as wide as the bar and wraps, with the room of 5px that
+   * the list of a scrolling row has round its links (see shortcuts.css), so it starts where
+   * that one does. At the end it has the same 5px, also where the scrolling row keeps more
+   * room for its fade (a browser without scroll-driven animations). The free room of the last
+   * line goes to the start side of the button, which so comes to rest at the end of the bar.
    */
-  .hf-navigation-bar-list {
-    box-sizing: border-box;
-    min-inline-size: 100%;
+  .hf-page-shortcuts-list.hf-navigation-bar-list {
+    flex: 1;
+    flex-wrap: wrap;
+    inline-size: auto;
+    margin-inline-start: -5px;
+    min-inline-size: 0;
+    padding-inline-end: 5px;
   }
 
   .hf-navigation-bar-end {

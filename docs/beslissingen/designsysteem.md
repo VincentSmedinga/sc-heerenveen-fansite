@@ -2476,6 +2476,8 @@
   `SectionBar` laten staan en alleen zijn CSS naar die van `NavigationBar` verhuizen (de twee verschillen in HTML en rol blijven op twee plekken staan).
   `Navigation` zelf een losse balk laten tekenen (het menu kent het onderdeel niet en heeft er geen reden voor).
   De rij van het beheer tot de rand van het scherm laten lopen (dan blijft er een extra stand voor de breedte in de ene balk, en een deel van de dubbele stijl).
+- **Later:** 23 december 2026 (#2455): de balk op zichzelf schuift niet meer en is geen `ShortcutsRow`; zijn links breken af, aan het einde houdt hij de marge van de pagina, en met `tone="light"` is er een tweede, lichtere balk (zie _Het menu van het beheer heeft vier groepen in twee regels_ in `site.md`).
+  De balk in het menu schuift zoals eerst.
 
 ## Het menu van een keuzelijst met de opmaak van de site blijft binnen het scherm
 

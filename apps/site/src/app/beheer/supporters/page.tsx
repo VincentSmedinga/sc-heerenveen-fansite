@@ -30,7 +30,7 @@ import { addressPath, listPath, supporterPath, supportersPath } from './paths'
 // is built.
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Fans' }
+export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Fanaccounts' }
 
 type SearchParams = Record<string, string | string[] | undefined>
 
@@ -54,7 +54,7 @@ export default async function SupportersPage({ searchParams }: { searchParams: P
   return (
     <Page.Main areas={role === 'owner' ? listsAreas : adminAreas} className={compact}>
       <Page.Cell area="head">
-        <Heading level={1}>Fans</Heading>
+        <Heading level={1}>Fanaccounts</Heading>
         <Text appearance="intro">
           Zoek een fan op de schermnaam, pas een naam aan die niet kan, of blokkeer een account dat misbruik maakt. Fans
           melden zo&apos;n naam via Contact.

@@ -7,16 +7,15 @@ import { usePathname } from 'next/navigation'
 
 import { logOut } from '#src/app/beheer/actions'
 
-import { currentScreen, isLoginPage, myAccountHref, screensFor } from './screens'
+import { isLoginPage, menuFor } from './screens'
 
 /**
- * The bar of the admin for the page the visitor is on. The server decides who gets it and with
- * which role (AdminBar); the browser's path tells which screen is the current one, as it does
- * for the main menu, and the HTML of the server already has it. On a login page there is no
- * bar. Logging out is the last item of the bar: a button in a form with the server action. The
- * link to Mijn account has the first name of the account after it, "Mijn account (Eva)", so
- * the bar says who is logged in and the link still says where it goes; an account without a
- * first name has "Mijn account" alone.
+ * The menu of the admin for the page the visitor is on: a row with the groups, and below it
+ * a lighter row with the pages of the group (see menuFor). The server decides who gets it
+ * and with which role (AdminBar); the browser's path tells which page is the current one,
+ * as it does for the main menu, and the HTML of the server already has it. On a login page
+ * there is no menu. Logging out is the last item of the first row: a button in a form with
+ * the server action.
  */
 export function AdminScreens({ firstName, role }: { firstName: string; role: AdminRole }) {
   const pathname = usePathname()
@@ -25,17 +24,12 @@ export function AdminScreens({ firstName, role }: { firstName: string; role: Adm
     return null
   }
 
-  const current = currentScreen(pathname)
+  const { first, second } = menuFor(role, pathname, firstName)
 
   return (
-    <NavigationBar
-      end={{ action: logOut, label: 'Uitloggen' }}
-      label="Beheer"
-      subitems={screensFor(role).map(({ href, label }) => ({
-        current: href === current,
-        href,
-        label: href === myAccountHref && firstName !== '' ? `${label} (${firstName})` : label,
-      }))}
-    />
+    <>
+      <NavigationBar end={{ action: logOut, label: 'Uitloggen' }} label="Beheer" subitems={first} />
+      {second ? <NavigationBar label={second.label} subitems={second.items} tone="light" /> : null}
+    </>
   )
 }
