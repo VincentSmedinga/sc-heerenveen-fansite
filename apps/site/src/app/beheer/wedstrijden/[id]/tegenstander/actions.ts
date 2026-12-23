@@ -148,7 +148,7 @@ async function keepNewProfile(
   }
 
   const chosen = targetOf(target)
-  const outcome = await forgettingPlayerPages<ChoiceOutcome | { namesakes: Namesake[] }>(async () =>
+  const outcome = await forgettingPlayerPages(async (): Promise<ChoiceOutcome | { namesakes: Namesake[] }> =>
     form.existing === undefined
       ? chooseNewProfile(db, userId, { matchId: id, profile: form.profile, target: chosen })
       : chosen.rowId === undefined
