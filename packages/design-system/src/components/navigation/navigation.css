@@ -322,7 +322,8 @@
    * side is the inset less the padding of a pill, so the text of the first link is in line with
    * the menu above. It does not scroll: its links wrap to the next line, so the end side keeps
    * the margin of the page, or the notch if that is more, and from 66rem the inset, so the
-   * button at the end (below) stands in line with the menu and not at the edge of a wide screen.
+   * button at the end (below) stands in line with the menu and not at the edge of a wide
+   * screen.
    */
   .hf-navigation-bar-alone {
     padding-inline: calc(max(var(--hf-page-inset), env(safe-area-inset-left, 0px)) - var(--hf-space-s))
