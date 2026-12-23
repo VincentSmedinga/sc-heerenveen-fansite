@@ -3024,7 +3024,7 @@ Hij doet dit:
 De stap `spelers` ([`src/old-site-players.ts`](src/old-site-players.ts)) maakt een rij in `players` voor elke speler van ons in een doelpunt, een assist met een code of een opstelling, voor het seizoen van de wedstrijd, met de bron `verslag` en zonder rugnummer, positie, pagina en persoon.
 Een rij die er al is voor dat seizoen en die naam, van welke bron ook, blijft zoals ze is.
 De naam mag ook een andere naam van het profiel van de rij zijn, of een schrijfwijze die daarbij geldt (#2430).
-Zo maakt de import na een samenvoeging geen rij en geen profiel voor de naam die verdween.
+Zo maakt de import na een samenvoeging geen rij en geen profiel voor de volledige naam die verdween.
 Hebben twee namen uit de bestanden nu één speler, dan houdt de stap `cijfers` het cijfer met de meeste stemmen, en krijgt in een opstelling alleen de eerste de speler.
 Een rij die deze stap zelf onder een oude schrijfwijze maakte (`Ger Schaap`, bron `verslag`, geen pagina en geen persoon) voegt hij samen met de rij van de gekozen schrijfwijze (`Gerrie Schaap`) en haalt hij weg; de doelpunten, opstellingen en cijfers gaan mee.
 Het aantal staat bij de gewijzigde rijen, en elke rij heeft een regel in het logboek.
