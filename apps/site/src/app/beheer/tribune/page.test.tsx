@@ -319,4 +319,19 @@ describe('a story about a player (#2233)', () => {
     expect(list).toContain('Van de site halen')
     expect(account).not.toContain('Staat op de site')
   })
+
+  it('does not promise the site when the editor approves a story about a player without a page', async () => {
+    await database.db.delete(players)
+    const [story] = await database.db.select().from(supporterStories)
+    const id = story!.id
+
+    await expect(approveStory('wachtend', id, storyVersion(story!.text))).rejects.toThrow(
+      `redirect to /beheer/tribune?melding=goedgekeurd-zonder-pagina&verhaal=${id}`,
+    )
+
+    const html = await page({ melding: 'goedgekeurd-zonder-pagina', verhaal: String(id) })
+
+    expect(html).toContain('Goedgekeurd. Deze speler heeft geen pagina op de site, dus het verhaal is niet te zien.')
+    expect(html).not.toContain('Staat binnen vijf minuten')
+  })
 })
