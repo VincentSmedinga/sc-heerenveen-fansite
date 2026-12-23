@@ -2101,7 +2101,7 @@ await withEmptyDatabase((database) =>
       playingTimeHtml.indexOf('aria-labelledby="kaarten"'),
     )
     assert.match(goalkeepersCard, /<caption class="hf-visually-hidden">De doelmannen van sc Heerenveen in het seizoen/)
-    assert.match(goalkeepersCard, />gespeeld<.*?>minuten<.*?>nul</s)
+    assert.match(goalkeepersCard, />gespeeld<.*?>minuten<.*?>de nul</s)
     assert.match(goalkeepersCard, /<th scope="row">.*?Brandsma.*?<th scope="row">.*?Oosting/s)
     assert.match(playingTimeHtml, /<form [^>]*action="\/spelers\/speeltijd\/kies"/)
     assert.doesNotMatch(playingTimeHtml, /Alle seizoenen/)
