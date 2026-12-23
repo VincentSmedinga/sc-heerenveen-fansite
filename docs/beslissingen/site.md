@@ -6804,7 +6804,9 @@
   Een nummer is een club, zoals de importer ook twee artikelen als twee clubs ziet.
   Een eerdere naam hoort bij zijn jaren, maar niet elke redacteur weet ze, dus het seizoen is vrij.
 - **Alternatieven:** altijd de club met een nummer laten blijven, zonder keuze; het nummer van de club die blijft houden en dat van de ander weggooien; de oude slug omleiden; een eigen tabel met samenvoegingen; altijd alleen een andere naam, de jaren later invullen in het formulier van de club.
-- **Later:** sinds 23 december 2026 staat ook de keuze van de twee clubs op deze pagina, en niet meer onder de lijst van clubs (#2422). De lijst linkt ernaartoe vanuit de kaart "Andere lijsten". Zonder `club` en `met` toont de pagina alleen de keuze; een keuze die niet kan toont de melding met de keuze eronder (zie _Elke pagina van het beheer volgt dezelfde indeling_).
+- **Later:** sinds 23 december 2026 staat ook de keuze van de twee clubs op deze pagina, en niet meer onder de lijst van clubs (#2422).
+  De lijst linkt ernaartoe vanuit de kaart "Andere lijsten".
+  Zonder `club` en `met` toont de pagina alleen de keuze; een keuze die niet kan toont de melding met de keuze eronder (zie _Elke pagina van het beheer volgt dezelfde indeling_).
 
 ## De kaart Per competitie toont elke Europese competitie op een eigen regel
 
