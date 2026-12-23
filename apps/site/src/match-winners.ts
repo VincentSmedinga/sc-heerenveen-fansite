@@ -72,7 +72,7 @@ export type WinMatch = Pick<
  * The rows of a table of match winners, a row for each of the given ones, with the wins under
  * it, the newest first. The list page gives every player who decided a win, each with the
  * years with the club (`seasonsOfPerson`, as the list of all scorers has them). The card of a
- * season gives its shared first three and no years. A win has the day with its year and
+ * season gives its shared first five and no years. A win has the day with its year and
  * without the weekday, the competition, the match, with a link when it has a page
  * (`reportHrefs`, by season, competition and round), and the goal that decided it: its minute,
  * when we know it.
