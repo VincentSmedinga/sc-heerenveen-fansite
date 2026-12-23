@@ -22,6 +22,11 @@ export type DescriptionListProps = ComponentPropsWithoutRef<'dl'> & {
    */
   aligned?: boolean
   /**
+   * Without `stacked`: wider columns, for long values such as a day with a match. A narrow
+   * card then has one column, and the main column of a page two.
+   */
+  long?: boolean
+  /**
    * Without `stacked`: narrower columns, for a few short terms with short values, such as two
    * figures. They then stand next to each other also in a card on a phone.
    */
@@ -58,12 +63,13 @@ Item.displayName = 'DescriptionList.Item'
  * It does not know where it stands: the head of a match and a card with figures both use it.
  * description-list.css gives it its look.
  */
-export const DescriptionList = ({ aligned, className, short, stacked, ...props }: DescriptionListProps) => (
+export const DescriptionList = ({ aligned, className, long, short, stacked, ...props }: DescriptionListProps) => (
   <dl
     {...props}
     className={classNames(
       'hf-description-list',
       !stacked && short && 'hf-description-list-short',
+      !stacked && long && 'hf-description-list-long',
       stacked && 'hf-description-list-stacked',
       stacked && aligned && 'hf-description-list-aligned',
       className,

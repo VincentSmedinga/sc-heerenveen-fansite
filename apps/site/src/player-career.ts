@@ -40,8 +40,13 @@ const previousSeason = (season: string) => {
  * The first and the last match and goal are those of his whole career, so they belong to one
  * season. A match is the moment of one season only: the seasons are handled from the oldest,
  * and a match that an older season took is not a candidate for a newer one.
+ *
+ * A kind in `shownElsewhere` is not chosen: the card Mijlpalen (#2475) already says it.
  */
-export function careerMoments(seasons: readonly PlayerSeason[]): Map<string, CareerMomentChoice> {
+export function careerMoments(
+  seasons: readonly PlayerSeason[],
+  shownElsewhere: ReadonlySet<MomentKind> = new Set(),
+): Map<string, CareerMomentChoice> {
   const oldestFirst = [...seasons].sort((first, second) => first.season.localeCompare(second.season))
   const complete = (season: PlayerSeason) => season.source === 'lineups'
   const firstMatchSeason = oldestFirst.find((season) => season.lineupMatches.length > 0)
@@ -95,7 +100,9 @@ export function careerMoments(seasons: readonly PlayerSeason[]): Map<string, Car
     )
 
     // A match that an older season has is skipped, but never one that this season only plays.
-    const found = candidates.find((candidate) => candidate !== undefined && !taken.has(candidate.match.id))
+    const found = candidates.find(
+      (candidate) => candidate !== undefined && !shownElsewhere.has(candidate.kind) && !taken.has(candidate.match.id),
+    )
 
     if (found !== undefined) {
       chosen.set(season.season, found)

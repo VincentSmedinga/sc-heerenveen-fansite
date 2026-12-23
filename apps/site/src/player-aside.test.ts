@@ -51,7 +51,6 @@ describe('the side column of a player', () => {
       assistGiver: undefined,
       competitions: undefined,
       europe: undefined,
-      firstGoal: undefined,
       opponents: [],
     })
     expect(playerAsideOf([seasonOf('2003/04')], {}, false).competitions).toBeUndefined()
@@ -189,20 +188,6 @@ describe('the side column of a player', () => {
     expect(
       playerAsideOf([seasonOf('2004/05', { goalMoments: [goalIn(matchOf(1, '2004/05'))] })], nothing, false).opponents,
     ).toEqual([])
-  })
-
-  it('has his first goal for us, over all his seasons', () => {
-    const early = goalIn(matchOf(5, '2002/03'))
-    const aside = playerAsideOf(
-      [
-        seasonOf('2003/04', { goalMoments: [goalIn(matchOf(1, '2003/04'))] }),
-        seasonOf('2002/03', { goalMoments: [early] }),
-      ],
-      nothing,
-      false,
-    )
-
-    expect(aside.firstGoal).toBe(early)
   })
 
   it('names who gave him the most assists, with at least two, and nobody when two tie', () => {
