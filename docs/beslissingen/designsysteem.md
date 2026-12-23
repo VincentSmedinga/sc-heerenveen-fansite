@@ -7577,6 +7577,7 @@
 - **Later:** het verloop staat niet meer in deze kopie (14 december 2026, #2113).
   Firefox maakt er op papier geen container van, ook niet op smaller papier zoals A5, en zet de helften vanaf 40 rem met floats naast elkaar.
   Zie _In Firefox staan de helften van het verloop op papier met floats naast elkaar_.
+- **Later:** 23 december 2026 (#2452): de kop is in Firefox op papier geen container meer, en staat daar op smal papier zoals A5 onder elkaar, terwijl de namen elders vanaf 19 rem links en rechts staan.
 
 ## In Firefox is de hoogte van het liggende veld op papier een maat in rem
 
