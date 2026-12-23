@@ -122,43 +122,6 @@ async function listCandidates(db: Database, cutoff: Date, feedIds: number[]): Pr
 }
 
 /**
- * The stories with an item that could go, each once. Whether the whole story can is looked at
- * later, inside the transaction that removes it.
- */
-async function listCandidates(db: Database, cutoff: Date, feedIds: number[]): Promise<Story[]> {
-  const found = await db
-    .select({ id: items.id, publisher: sources.publisher, sourceId: items.sourceId, threadKey: items.threadKey })
-    .from(items)
-    .innerJoin(sources, eq(items.sourceId, sources.id))
-    .where(
-      and(
-        eq(items.relevance, 'irrelevant'),
-        isNull(items.approvedAt),
-        isNull(items.hiddenAt),
-        lt(items.lastSeenAt, cutoff),
-        inArray(items.feedId, feedIds),
-      ),
-    )
-    .orderBy(items.id)
-
-  const sourcesOf = new Map<number, number[]>()
-  const stories = new Map<string, Story>()
-
-  for (const { id, publisher, sourceId, threadKey } of found) {
-    let sourceIds = sourcesOf.get(sourceId)
-
-    if (sourceIds === undefined) {
-      sourceIds = await sourcesOfStory(db, { publisher, sourceId })
-      sourcesOf.set(sourceId, sourceIds)
-    }
-
-    stories.set(storyKey({ id, sourceIds, threadKey }), { id, sourceIds, threadKey })
-  }
-
-  return [...stories.values()]
-}
-
-/**
  * The feeds that may lose items: those of a source that is switched on and of which no feed
  * fails or listed nothing since `cutoff`. An item of such a feed that was last listed before
  * then was left out by a later read that listed others. It looks at every feed of the source,
@@ -184,27 +147,6 @@ async function listListingFeeds(db: Database, cutoff: Date) {
   )
 
   return found.filter((feed) => !doubted.has(feed.sourceId)).map((feed) => feed.id)
-}
-
-/**
- * The feeds that may lose items: of a source that is switched on, not failing, and with an item
- * it listed since `cutoff`. An item of such a feed that was last listed before then was left
- * out by a later read that listed others.
- */
-async function listListingFeeds(db: Database, cutoff: Date) {
-  const found = await db
-    .select({ id: feeds.id })
-    .from(feeds)
-    .innerJoin(sources, eq(feeds.sourceId, sources.id))
-    .where(
-      and(
-        eq(sources.enabled, true),
-        eq(feeds.failuresInARow, 0),
-        inArray(feeds.id, db.select({ feedId: items.feedId }).from(items).where(gte(items.lastSeenAt, cutoff))),
-      ),
-    )
-
-  return found.map((feed) => feed.id)
 }
 
 /** The numbers of every item of these stories, also of the ones that make a story stay. */
