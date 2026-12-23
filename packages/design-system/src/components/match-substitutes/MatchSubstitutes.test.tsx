@@ -202,6 +202,7 @@ describe('MatchSubstitutes', () => {
             ...kuipers,
             cards: [
               { kind: 'yellow-card', minute: 70 },
+              { kind: 'red-card', minute: 80 },
               { kind: 'red-card', minute: null },
             ],
             goals: [
@@ -219,6 +220,7 @@ describe('MatchSubstitutes', () => {
       '· 75’ str.',
       '· str.',
       '· 70’',
+      '· 80’ rood',
       '· rood',
     ])
     expect(marks.every((mark) => mark.querySelectorAll('svg').length === 1)).toBe(true)

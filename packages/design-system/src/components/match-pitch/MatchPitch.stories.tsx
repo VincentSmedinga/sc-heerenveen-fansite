@@ -54,7 +54,7 @@ const meta = preview.meta({
           'Onder elke speler staat zijn hele naam. Een lange naam loopt door op een volgende regel, en dan wordt het veld hoger waar dat nodig is.',
           'Een schermlezer hoort per team op het veld een lijst met één zin per speler. Alleen een team dat niet op het veld staat, heeft eronder een zin, een kop en zijn spelers als lijst, met boven elke naam een dunne lijn.',
           'Achter een naam in die lijst staan zijn doelpunten en kaarten, zoals bij de wissels; een benutte strafschop heeft "str." en een rode kaart "rood".',
-          'Wie daar uit de basis eruit ging, heeft onder zijn naam de rode pijl met de minuut.',
+          'Ging een basisspeler uit die lijst eruit, dan staat onder zijn naam de rode pijl met de minuut.',
           'Hij is gebouwd uit `PitchPlayer`, `PlayerName`, `MatchIcon`, `Heading` en `Tag`.',
         ].join('\n'),
       },
