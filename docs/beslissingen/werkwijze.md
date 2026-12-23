@@ -1429,3 +1429,12 @@
   Waarom 60 minuten: drie stappen van hoogstens 15 minuten en ongeveer tien minuten gewoon werk is 55, dus de grens van het script komt altijd vóór de time-out van de taak, en een vastgelopen taak houdt de wachtrij niet urenlang vast.
   De pauze en de duur staan in `RETRY_PAUSE` en `RETRY_DEADLINE`, die alleen de tests zetten.
   Alternatieven: 10 minuten (minder ruimte bij een langere storing); één tijdsgrens voor de hele taak (een lange storing bij de kopie laat dan geen tijd voor de herstart).
+
+## Een projectskill voor een ronde inleidingen van spelers
+
+- **Datum:** 23 december 2026
+- **Besluit:** de skill `write-introductions` in `.claude/skills/` legt vast hoe een ronde inleidingen van spelers gaat (#2499).
+  Voor de regels van de teksten verwijst ze naar `apps/site/src/player-introductions.md`.
+- **Waarom:** de werkwijze zat alleen in de sessies van de eerste twee rondes.
+  Regels op twee plaatsen lopen uit elkaar.
+- **Alternatieven:** alles in `player-introductions.md` zetten, of elke ronde in de opdracht van de sessie uitleggen.
