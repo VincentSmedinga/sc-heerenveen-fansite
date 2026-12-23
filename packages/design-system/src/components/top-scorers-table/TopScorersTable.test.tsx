@@ -325,73 +325,137 @@ describe('TopScorersTable', () => {
     })
   })
 
-  describe('with showGoalsPerMatch', () => {
-    const perMatchRows: TopScorersTableRow[] = [
-      { goals: 8, players: [{ givenName: 'Wouter', goalsPerMatch: '0,32', id: 1, surname: 'Proefman' }], position: 1 },
+  describe('with showMinutesPerGoal', () => {
+    const minutesRows: TopScorersTableRow[] = [
+      { goals: 8, players: [{ givenName: 'Wouter', id: 1, minutesPerGoal: 1563, surname: 'Proefman' }], position: 1 },
       {
         goals: 4,
         players: [
-          { givenName: 'Gerrit', goalsPerMatch: '0,17', id: 2, surname: 'Nepper' },
-          { givenName: 'Joris', goalsPerMatch: '0,50', id: 3, surname: 'Testvoort' },
+          { givenName: 'Gerrit', id: 2, surname: 'Nepper' },
+          { givenName: 'Joris', id: 3, minutesPerGoal: 87, surname: 'Testvoort' },
         ],
         position: 2,
       },
     ]
+    const table = () => render(<TopScorersTable {...props} rows={minutesRows} showMinutesPerGoal />)
+    const cells = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => [
+          within(row).getByRole('rowheader').textContent,
+          ...within(row)
+            .getAllByRole('cell')
+            .map((cell) => cell.textContent),
+        ])
+    const sortHeader = (name: string) => screen.getByRole('columnheader', { name })
 
-    it('adds the column doelpunten per wedstrijd after the goals, named "doelpunten per wedstrijd" for a screen reader', () => {
-      render(<TopScorersTable {...props} rows={perMatchRows} showGoalsPerMatch />)
+    it('adds the column after the goals, gives every player a numbered row and says a missing figure', () => {
+      table()
 
       expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
         '#plaats',
         'Speler',
         'doelpunten',
-        'doelpunten per wedstrijd',
+        'minuten per doelpunt',
       ])
-      expect(screen.getByRole('columnheader', { name: 'doelpunten per wedstrijd' }).getAttribute('scope')).toBe('col')
+      expect(cells()).toEqual([
+        ['Wouter Proefman', '1', '8', '1.563'],
+        ['Gerrit Nepper', '2', '4', '–niet bekend'],
+        ['Joris Testvoort', '3', '4', '87'],
+      ])
+      expect(sortHeader('doelpunten').getAttribute('aria-sort')).toBe('descending')
+      expect(sortHeader('minuten per doelpunt').getAttribute('aria-sort')).toBe('none')
     })
 
-    it('gives every player a row of their own, with the place they share, and the figure as text', () => {
-      render(<TopScorersTable {...props} rows={perMatchRows} showGoalsPerMatch />)
-      const row = (name: RegExp) =>
-        within(screen.getByRole('row', { name }))
-          .getAllByRole('cell')
-          .map((cell) => cell.textContent)
+    it('sorts on the minutes, the fewest first, with a missing figure last in both directions, and renumbers', () => {
+      table()
+      const button = screen.getByRole('button', { name: 'minuten per doelpunt' })
 
-      expect(screen.getAllByRole('rowheader').map((header) => header.textContent)).toEqual([
-        'Wouter Proefman',
-        'Gerrit Nepper',
-        'Joris Testvoort',
+      fireEvent.click(button)
+
+      expect(cells()).toEqual([
+        ['Joris Testvoort', '1', '4', '87'],
+        ['Wouter Proefman', '2', '8', '1.563'],
+        ['Gerrit Nepper', '3', '4', '–niet bekend'],
       ])
-      expect(row(/Gerrit Nepper/)).toEqual(['2', '4', '0,17'])
-      expect(row(/Joris Testvoort/)).toEqual(['⋮gedeeld 2', '4', '0,50'])
+      expect(screen.getByRole('status').textContent).toBe('Gesorteerd op Minuten per doelpunt, van laag naar hoog')
+
+      fireEvent.click(button)
+
+      expect(cells().map((row) => row[0])).toEqual(['Wouter Proefman', 'Joris Testvoort', 'Gerrit Nepper'])
+      expect(screen.getByRole('status').textContent).toBe('Gesorteerd op Minuten per doelpunt, van hoog naar laag')
+
+      fireEvent.click(button)
+
+      expect(sortHeader('doelpunten').getAttribute('aria-sort')).toBe('descending')
+      expect(screen.getByRole('status').textContent).toBe('De tabel staat weer in de beginvolgorde')
     })
 
-    it('keeps the bars a share of the top scorer', () => {
-      const { container } = render(<TopScorersTable {...props} rows={perMatchRows} showGoalsPerMatch />)
+    it('turns the goals round on their own button, and makes the sorted column bold', () => {
+      const { container } = table()
+
+      fireEvent.click(screen.getByRole('button', { name: 'doelpunten' }))
+
+      expect(cells().map((row) => row[0])).toEqual(['Gerrit Nepper', 'Joris Testvoort', 'Wouter Proefman'])
+      expect(sortHeader('doelpunten').getAttribute('aria-sort')).toBe('ascending')
+      expect([...container.querySelectorAll('td.hf-key')].map((cell) => cell.textContent?.slice(0, 1))).toEqual([
+        '4',
+        '4',
+        '8',
+      ])
+    })
+
+    it('keeps a row open with its player when the order changes', () => {
+      const match = {
+        date: '2026-10-24',
+        dateText: '24 okt',
+        goals: [],
+        goalsAgainst: 0,
+        goalsFor: 1,
+        home: true,
+        id: 'a',
+        opponent: 'Testdorp FC',
+      }
+      const rowsWithMatches: TopScorersTableRow[] = minutesRows.map((row) => ({
+        ...row,
+        players: row.players.map((player) => ({ ...player, matches: [match] })) as [TopScorersTableRow['players'][0]],
+      }))
+
+      render(<TopScorersTable {...props} rows={rowsWithMatches} showMinutesPerGoal />)
+      fireEvent.click(screen.getByRole('button', { name: 'Wedstrijden van Joris Testvoort' }))
+      fireEvent.click(screen.getByRole('button', { name: 'minuten per doelpunt' }))
+
+      expect(
+        screen.getByRole('button', { name: 'Wedstrijden van Joris Testvoort' }).getAttribute('aria-expanded'),
+      ).toBe('true')
+    })
+
+    it('has no button and the goals order in the HTML of the server', () => {
+      const html = renderToString(<TopScorersTable {...props} rows={minutesRows} showMinutesPerGoal />)
+
+      expect(html).not.toContain('<button')
+      expect(html).not.toContain('role="status"')
+      expect(html).toContain('aria-sort="descending"')
+      expect(html.indexOf('Proefman')).toBeLessThan(html.indexOf('Testvoort'))
+    })
+
+    it('keeps the bars a share of the top scorer and names both columns in the legend', () => {
+      const { container } = table()
 
       expect(barLengths(container)).toEqual(['100', '50', '50'])
-    })
-
-    it('says in the legend what doelpunten per wedstrijd is, with the icons of both columns', () => {
-      const { container } = render(<TopScorersTable {...props} rows={perMatchRows} showGoalsPerMatch />)
-
-      expect(legendOf(container)).toEqual(['doelpunten', 'doelpunten per wedstrijd.'])
-      expect(container.querySelector('.hf-bar-legend')?.textContent).toContain(
-        '. Doelpunten per wedstrijd: de doelpunten gedeeld door de wedstrijden die de speler speelde, ook als invaller, volgens de selectie op Wikipedia.',
-      )
-      // The full stop is part of the last item, so it never stands alone on a line.
-      expect(container.querySelector('.hf-table-legend-item:last-child .hf-table-legend-stop')?.textContent).toBe('.')
+      expect(legendOf(container)).toEqual(['doelpunten', 'minuten per doelpunt'])
     })
   })
 
-  describe('without showGoalsPerMatch', () => {
-    it('is as it was: no column per match, shared rows stay shared and the legend is the goals alone', () => {
+  describe('without showMinutesPerGoal', () => {
+    it('is as it was: no second column, shared rows stay shared and the legend is the goals alone', () => {
       const shared: TopScorersTableRow[] = [
         {
           goals: 4,
           players: [
-            { givenName: 'Gerrit', goalsPerMatch: '0,17', id: 2, surname: 'Nepper' },
-            { givenName: 'Joris', goalsPerMatch: '0,50', id: 3, surname: 'Testvoort' },
+            { givenName: 'Gerrit', id: 2, minutesPerGoal: 245, surname: 'Nepper' },
+            { givenName: 'Joris', id: 3, minutesPerGoal: 87, surname: 'Testvoort' },
           ],
           position: 1,
         },
@@ -822,41 +886,12 @@ describe('TopScorersTable with matches', () => {
     expect(container.querySelector('.hf-bar-legend')?.textContent).toContain('doelpunten en assists')
   })
 
-  it('leaves out the bar and the bold column with plain, and shows the text of each row', () => {
-    const { container } = render(
-      <TopScorersTable
-        {...props}
-        figure={tableColumns.minutesPerGoal}
-        plain
-        rows={[
-          { goals: 87, players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }], position: 1, text: '87' },
-          { goals: 1563, players: [{ id: 3, surname: 'Testvoort' }], position: 2, text: '1.563' },
-        ]}
-      />,
-    )
-
-    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
-      '#plaats',
-      'Speler',
-      'minuten per doelpunt',
-    ])
-    expect(
-      screen
-        .getAllByRole('row')
-        .slice(1)
-        .map((row) => within(row).getAllByRole('cell').at(-1)?.textContent),
-    ).toEqual(['87', '1.563'])
-    expect(container.querySelector('.hf-bar')).toBeNull()
-    expect(container.querySelector('td.hf-key')).toBeNull()
-    expect(container.querySelector('.hf-bar-legend')?.textContent).toContain('minuten per doelpunt')
-  })
-
   it.each([
     ['showYears', { showYears: true }, 5],
     ['thirdFigure', { secondFigure: tableColumns.assists, thirdFigure: tableColumns.goalInvolvement }, 6],
-    ['showGoalsPerMatch', { showGoalsPerMatch: true }, 5],
+    ['showMinutesPerGoal', { showMinutesPerGoal: true }, 5],
     ['secondFigure', { secondFigure: tableColumns.red }, 5],
-    ['showYears and showGoalsPerMatch', { showGoalsPerMatch: true, showYears: true }, 6],
+    ['showYears and showMinutesPerGoal', { showMinutesPerGoal: true, showYears: true }, 6],
   ])('lets the row of the matches span every column with %s', (_, options, columns) => {
     const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} {...options} />)
 
@@ -864,16 +899,14 @@ describe('TopScorersTable with matches', () => {
     expect(container.querySelector('.hf-top-scorers-panel > td')?.getAttribute('colspan')).toBe(String(columns))
   })
 
-  it.each([['showYears' as const], ['showGoalsPerMatch' as const]])(
+  it.each([['showYears' as const], ['showMinutesPerGoal' as const]])(
     'gives each player of a shared place an arrow with %s, because each has a row',
     (option) => {
       render(<TopScorersTable caption={props.caption} rows={withMatches} {...{ [option]: true }} />)
 
-      expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
-        'Wedstrijden van Wouter Proefman',
-        'Wedstrijden van Rick Demo',
-        'Wedstrijden van Pieter Voorbeeld',
-      ])
+      expect(
+        screen.getAllByRole('button', { name: /^Wedstrijden van/u }).map((button) => button.getAttribute('aria-label')),
+      ).toEqual(['Wedstrijden van Wouter Proefman', 'Wedstrijden van Rick Demo', 'Wedstrijden van Pieter Voorbeeld'])
     },
   )
 

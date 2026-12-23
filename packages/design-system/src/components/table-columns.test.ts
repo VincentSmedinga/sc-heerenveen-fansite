@@ -18,7 +18,6 @@ describe('tableColumns', () => {
       goalInvolvement: 'goalInvolvement doelpunten en assists',
       goals: 'goal doelpunten',
       goalsFor: 'goalsFor doelpunten',
-      goalsPerMatch: 'goalsPerMatch doelpunten per wedstrijd',
       hattricks: 'hattricks hattricks',
       home: 'home thuis',
       lost: 'lost verlies',

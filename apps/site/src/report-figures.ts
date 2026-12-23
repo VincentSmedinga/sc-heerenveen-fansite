@@ -20,15 +20,13 @@ export const reportPlaces = 5
  * A figure the lists are for. `substituted` is the times a player came on (the column
  * `substituted`, ingevallen) and `substitutedOff` the times he went off for another player.
  * `cards` is the yellow and the red cards together, and `goalInvolvement` the goals and the
- * assists together (#2289). `minutesPerGoal` (#2292) is the minutes of a player divided by his
- * goals, the one list in which a lower figure is better (`minutesPerGoalPlaces`).
+ * assists together (#2289).
  */
 export type RankedFigure =
   | 'assists'
   | 'cards'
   | 'goalInvolvement'
   | 'minutes'
-  | 'minutesPerGoal'
   | 'substituted'
   | 'substitutedOff'
   | 'substituteGoals'
@@ -125,75 +123,40 @@ export function hasGoalInvolvement(figures: Pick<ReportFigures, 'known' | 'playe
 }
 
 /**
- * How many goals a player needs in the reports before the card Minuten per doelpunt (#2292)
- * lists him: with one or two goals the figure is a coincidence of the minutes.
+ * How many goals a player needs in the reports before the table of all the players has his
+ * minutes per goal: with one or two goals the figure is a coincidence of the minutes.
  */
 export const minutesPerGoalMinGoals = 3
 
 /**
- * The minutes per goal of a player, in whole minutes, or undefined when he has fewer goals than
- * `minutesPerGoalMinGoals` or no minutes: the one place this figure is worked out.
+ * The minutes per goal of a player, in whole minutes, or undefined without a goal or minutes:
+ * the one place this figure is worked out.
  */
+export const wholeMinutesPerGoal = (stats: Pick<PlayerReportStats, 'goals' | 'minutes'>) =>
+  stats.goals > 0 && stats.minutes > 0 ? Math.round(stats.minutes / stats.goals) : undefined
+
+/** `wholeMinutesPerGoal` for a list that starts at `minutesPerGoalMinGoals` goals (#2308). */
 export const minutesPerGoalOf = (stats: Pick<PlayerReportStats, 'goals' | 'minutes'>) =>
-  stats.goals >= minutesPerGoalMinGoals && stats.minutes > 0 ? Math.round(stats.minutes / stats.goals) : undefined
+  stats.goals >= minutesPerGoalMinGoals ? wholeMinutesPerGoal(stats) : undefined
 
 /**
- * The places of the card Minuten per doelpunt (#2292): the players with at least
- * `minutesPerGoalMinGoals` goals and some minutes, by their minutes divided by their goals,
- * rounded to whole minutes, the lowest first. Equal rounded figures share a place and the next
- * place is skipped, and players of a place are in order of name. With `top` the list stops at
- * the places `reportPlaces`, keeping everybody of the last place. A row's `goals` is the figure
- * and its `text` is the figure with a dot at the thousands. `total` is how many players have a
- * figure.
- */
-export function minutesPerGoalPlaces(
-  players: readonly PlayerReportStats[],
-  top: boolean,
-): { rows: TopScorersTableRow[]; total: number } {
-  const counted = players
-    .map((stats) => ({ figure: minutesPerGoalOf(stats), stats }))
-    .filter((one): one is { figure: number; stats: PlayerReportStats } => one.figure !== undefined)
-    .toSorted((a, b) => a.figure - b.figure || byName(a.stats, b.stats))
-  const rows: TopScorersTableRow[] = []
-
-  for (const { figure, stats } of counted) {
-    const position = counted.findIndex((other) => other.figure === figure) + 1
-
-    if (top && position > reportPlaces) {
-      continue
-    }
-
-    const player = { id: stats.playerId, ...nameOf(stats), ...hrefOf(stats) }
-    const same = rows.find((row) => row.position === position)
-
-    if (same === undefined) {
-      rows.push({ goals: figure, players: [player], position, text: formatNumber(figure) })
-    } else {
-      same.players.push(player)
-    }
-  }
-
-  return { rows, total: counted.length }
-}
-
-/**
- * The line under the card Minuten per doelpunt (#2292) that says what it counts: the goals of
- * our players in the matches with a report (`goals`, own goals of the opponent and ours not
+ * The line under the card Doelpuntenmakers (#2484) that says which goals the minutes per goal
+ * count: the goals of our players in the matches with a report (`goals`, own goals not
  * included) out of all the goals the list of scorers counts for the choice (`allGoals`), and
- * the matches with a report out of the played ones. When the reports have every match and every
- * goal, it says only that it counts all of them.
+ * the matches with a report out of the played ones. Undefined when the reports have every match
+ * and every goal: then there is nothing to say.
  */
 export function minutesPerGoalSentence(
   { known, played, players }: Pick<ReportFigures, 'known' | 'played' | 'players'>,
   allGoals: number,
-): string {
+): string | undefined {
   const goals = players.reduce((total, player) => total + player.goals, 0)
 
   if (known === played && goals === allGoals) {
-    return allGoals === 1 ? 'Telt het enige doelpunt.' : `Telt alle ${formatNumber(allGoals)} doelpunten.`
+    return undefined
   }
 
-  return `Telt ${formatNumber(goals)} van de ${formatNumber(allGoals)} ${allGoals === 1 ? 'doelpunt' : 'doelpunten'}, uit ${formatNumber(known)} van de ${formatNumber(played)} wedstrijden.`
+  return `Minuten per doelpunt telt ${formatNumber(goals)} van de ${formatNumber(allGoals)} ${allGoals === 1 ? 'doelpunt' : 'doelpunten'}, uit ${formatNumber(known)} van de ${formatNumber(played)} wedstrijden.`
 }
 
 /**
@@ -278,10 +241,6 @@ export function rankedPlaces(
   figure: RankedFigure,
   top: boolean,
 ): { rows: TopScorersTableRow[]; total: number } {
-  if (figure === 'minutesPerGoal') {
-    return minutesPerGoalPlaces(players, top)
-  }
-
   // The goals and the assists together put the player with more goals first at the same total,
   // and only players with the same goals and assists share a place.
   const tieBreak = (stats: PlayerReportStats) => (figure === 'goalInvolvement' ? stats.goals : 0)
@@ -377,10 +336,6 @@ function rankedCount(stats: PlayerReportStats, figure: RankedFigure) {
 
   if (figure === 'goalInvolvement') {
     return stats.goals + stats.assists
-  }
-
-  if (figure === 'minutesPerGoal') {
-    return minutesPerGoalOf(stats) ?? 0
   }
 
   return figure === 'substituted' ? stats.substitutions : stats[figure]

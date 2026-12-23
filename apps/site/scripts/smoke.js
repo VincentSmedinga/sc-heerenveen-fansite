@@ -24,7 +24,6 @@ import {
   playerPageAnchors,
   publishedAnchors,
   seasonInvolvementAnchors,
-  seasonMinutesPerGoalAnchors,
   seasonPitchAnchors,
 } from '../src/anchors.ts'
 import { iconCache, themeScriptCache } from '../src/cache-headers.ts'
@@ -1829,7 +1828,7 @@ await withEmptyDatabase((database) =>
     // has Doelpuntenmakers and Assists, white, and the right one Matchwinnaars, Records,
     // Hattricks, Strafschoppen, Invallers die scoorden and Doelpunten per linie, soft, all with
     // an anchor; the old anchor `topscorers` is not on this new page. Betrokken bij doelpunten
-    // and Minuten per doelpunt need more reports than the made-up season has. The four key
+    // and the minutes per goal need more reports than the made-up season has. The four key
     // figures count the goals of the players, and the route behind the season picker keeps the
     // choice of competition.
     const keyFiguresOf = (html) =>
@@ -1872,11 +1871,11 @@ await withEmptyDatabase((database) =>
       playerGoalsHtml,
       /style="grid-area:side" aria-label="De matchwinnaars, de records, de hattricks, de strafschoppen, de invallers die scoorden en de doelpunten per linie"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="matchwinnaars">/,
     )
-    // Assists is white, after Doelpuntenmakers; Betrokken bij doelpunten and Minuten per
-    // doelpunt are not there, and no season without reports has the line about them.
+    // Assists is white, after Doelpuntenmakers; Betrokken bij doelpunten is not there, nor the
+    // minutes per goal of Doelpuntenmakers, and no season without reports has the line.
     assert.match(playerGoalsCard(playerGoalsHtml, 'assists'), /^<section class="hf-card hf-card-shareable"/)
     assert.ok(!playerGoalsHtml.includes('aria-labelledby="betrokken"'), 'the made-up season has too few goals')
-    assert.ok(!playerGoalsHtml.includes('aria-labelledby="minuten-per-doelpunt"'), 'too few reports')
+    assert.doesNotMatch(playerGoalsCard(playerGoalsHtml, 'doelpuntenmakers'), /minuten per doelpunt/)
     assert.doesNotMatch(playerGoalsHtml, /hebben we geen opstellingen, dus er staan geen assists en invallers/)
     // The card of the substitutes who scored is soft, as the cards of the goals themselves.
     assert.match(playerGoalsCard(playerGoalsHtml, 'invallers-die-scoorden'), /^<section class="hf-card hf-card-soft/)
@@ -2062,7 +2061,7 @@ await withEmptyDatabase((database) =>
     // the reports are there (Alle spelers white in the wide column; Minuten, Kaarten (#1893),
     // Doelmannen (#1894), Negentig minuten, Starters and Finishers soft in the side column),
     // there is no bar "Op deze pagina", and the season picker has no "Alle seizoenen". Assists,
-    // Betrokken bij doelpunten, Invallers die scoorden and Minuten per doelpunt moved to
+    // Betrokken bij doelpunten, Invallers die scoorden and the minutes per goal moved to
     // Doelpunten (#2311), and left no anchor behind.
     const playingTimePage = await fetch(`${origin}/spelers/speeltijd`)
     const playingTimeHtml = await playingTimePage.text()
@@ -2097,8 +2096,8 @@ await withEmptyDatabase((database) =>
     )
     assert.match(cardsCard, /<th scope="row">.*?Boerema/s)
     assert.match(cardsCard, /Een geel-rode kaart telt als een gele en een rode\./)
-    // The four cards of the goals are on Doelpunten, not here (#2311).
-    for (const id of ['assists', 'invallers-die-scoorden', 'betrokken', 'minuten-per-doelpunt']) {
+    // The three cards of the goals are on Doelpunten, not here (#2311).
+    for (const id of ['assists', 'invallers-die-scoorden', 'betrokken']) {
       assert.ok(!playingTimeHtml.includes(`aria-labelledby="${id}"`), `${id} is on Doelpunten`)
     }
     // Doelmannen (#1894): the made-up goalkeeper in the line-up has a row, and so has the one
@@ -2719,20 +2718,16 @@ await withEmptyDatabase((database) =>
     assert.match(html, /<details [^>]*data-hf-card-share-skip/)
     // The anchor of the card, with those every season with line-ups has (see src/anchors.ts).
     assert.deepEqual(anchorProblems(page, html, [...seasonPitchAnchors, ...publishedAnchors['/spelers/speeltijd']]), [])
-    for (const id of ['assists', 'betrokken', 'invallers-die-scoorden', 'minuten-per-doelpunt']) {
+    for (const id of ['assists', 'betrokken', 'invallers-die-scoorden']) {
       assert.ok(!html.includes(`aria-labelledby="${id}"`), `${id} is on Doelpunten, not here`)
     }
 
-    // The four cards of the goals are on Doelpunten of that season (#2311), whose anchors are
-    // every season with reports, and the two that need more reports.
+    // The three cards of the goals are on Doelpunten of that season (#2311), whose anchors are
+    // every season with reports, and the one that needs more reports.
     const goalsPage = `${origin}/spelers/doelpunten/${lineUpSeasonSlug}`
     const goalsHtml = await (await fetch(goalsPage)).text()
     assert.deepEqual(
-      anchorProblems(goalsPage, goalsHtml, [
-        ...seasonInvolvementAnchors,
-        ...seasonMinutesPerGoalAnchors,
-        ...publishedAnchors['/spelers/doelpunten'],
-      ]),
+      anchorProblems(goalsPage, goalsHtml, [...seasonInvolvementAnchors, ...publishedAnchors['/spelers/doelpunten']]),
       [],
     )
     assert.doesNotMatch(goalsHtml, /geen opstellingen, dus er staan geen assists/)
@@ -2744,7 +2739,7 @@ await withEmptyDatabase((database) =>
     )
     assert.deepEqual(
       [...leftColumn.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
-      ['doelpuntenmakers', 'assists', 'betrokken', 'minuten-per-doelpunt'],
+      ['doelpuntenmakers', 'assists', 'betrokken'],
     )
     assert.ok(
       goalsHtml.indexOf('aria-labelledby="strafschoppen"') <
@@ -2760,7 +2755,7 @@ await withEmptyDatabase((database) =>
     // made-up season has too few goals, so its page has no card.
     const involvementCard = goalsHtml.slice(
       goalsHtml.indexOf('aria-labelledby="betrokken"'),
-      goalsHtml.indexOf('aria-labelledby="minuten-per-doelpunt"'),
+      goalsHtml.indexOf('style="grid-area:side"'),
     )
     assert.ok(goalsHtml.indexOf('aria-labelledby="assists"') < goalsHtml.indexOf('aria-labelledby="betrokken"'))
     assert.match(
@@ -2770,24 +2765,16 @@ await withEmptyDatabase((database) =>
     assert.match(involvementCard, />doelpunten<.*?>assists<.*?>doelpunten en assists</s)
     assert.match(involvementCard, /Spits.*?Tussenin.*?Balafpakker.*?Voorbeeldstraat/s)
     assert.match(involvementCard, /Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf/)
-    // Minuten per doelpunt (#2292): the last card of the left column, after Betrokken bij
-    // doelpunten, the three players with 3 or more goals by their minutes per goal with no bar,
-    // and what the card counts.
-    const minutesPerGoalCard = goalsHtml.slice(
-      goalsHtml.indexOf('aria-labelledby="minuten-per-doelpunt"'),
-      goalsHtml.indexOf('style="grid-area:side"'),
+    // Minuten per doelpunt (#2484): a column of Doelpuntenmakers, whose card says nothing about
+    // missing goals because the reports have all 12, and links to all the players.
+    const scorersCard = goalsHtml.slice(
+      goalsHtml.indexOf('aria-labelledby="doelpuntenmakers"'),
+      goalsHtml.indexOf('aria-labelledby="assists"'),
     )
-    assert.ok(
-      goalsHtml.indexOf('aria-labelledby="betrokken"') < goalsHtml.indexOf('aria-labelledby="minuten-per-doelpunt"'),
-    )
-    assert.match(
-      minutesPerGoalCard,
-      /<caption class="hf-visually-hidden">De top 5 van de spelers met de beste verhouding minuten per doelpunt/,
-    )
-    assert.match(minutesPerGoalCard, />minuten per doelpunt</)
-    assert.match(minutesPerGoalCard, /Spits.*?Voorbeeldstraat.*?Tussenin/s)
-    assert.doesNotMatch(minutesPerGoalCard, /hf-bar"|hf-key/)
-    assert.match(textOf(minutesPerGoalCard), /Telt alle 12 doelpunten\./)
+    assert.match(scorersCard, />minuten per doelpunt</)
+    assert.match(scorersCard, /Spits/)
+    assert.doesNotMatch(textOf(scorersCard), /Minuten per doelpunt telt/)
+    assert.match(textOf(scorersCard), /Alle spelers op minuten per doelpunt/)
     const involvementLeague = await (await fetch(`${goalsPage}?competitie=eredivisie`)).text()
     assert.ok(involvementLeague.includes('aria-labelledby="betrokken"'), 'the switch must not take the card away')
 

@@ -12,7 +12,7 @@ import { goalsByLineOf, type PersonTraits } from '#src/goal-groups'
 import { GoalsPerLineCard } from '#src/GoalGroupsCards'
 import { sourceOf } from '#src/match-sources'
 import { matchWinnersOf } from '#src/match-winners'
-import { choiceFor, getPersonTraits, homeAwayOf, specialGoalsOf, topScorersOf } from '#src/matches'
+import { choiceFor, getPersonTraits, homeAwayOf, specialGoalsOf } from '#src/matches'
 import { SourceCredit, TopScorersCard } from '#src/MatchViews'
 import { MatchWinnersCard } from '#src/MatchWinnersCard'
 import { keyedBySeason, readBirthDates, readSeasonReportHrefs } from '#src/player-goal-data'
@@ -23,7 +23,6 @@ import { loadReportFigures, loadReportSeasons, seasonHasGoalInvolvement } from '
 import { RankingCard } from '#src/ReportFiguresCards'
 import { scorerMatchesOf } from '#src/scorer-matches'
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
-import { getSeasonPlayerStats } from '#src/season-player-stats'
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { playerGoalsKeyFigures } from '#src/statistics-key-figures'
@@ -46,8 +45,8 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
  * `/spelers/doelpunten/2025-26` for another, which is what the two routes render. It is a theme
  * page (see ThemePage), the first of Spelers: the choices are the season and the competition,
  * the key figures count the goals of the players, and the two columns are as wide as each
- * other (#2311). The left column is the players: Doelpuntenmakers, Assists, Betrokken bij
- * doelpunten and Minuten per doelpunt, all white. The right one is the goals themselves, all
+ * other (#2311). The left column is the players: Doelpuntenmakers, Assists and Betrokken bij
+ * doelpunten, all white. The right one is the goals themselves, all
  * soft: Matchwinnaars, Records, Hattricks, Strafschoppen, Invallers die scoorden and Doelpunten
  * per linie. Doelpunten per land counts all seasons, so a season has no such card. Records has
  * no most goals in a season, and a season without a known goal has no Records, Hattricks or
@@ -55,14 +54,14 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
  * all the matches, or those of one choice of competition; a choice without a match in the
  * season counts them all. A season that is over has its cards put the season on the image.
  *
- * Assists, Betrokken bij doelpunten, Invallers die scoorden and Minuten per doelpunt come from
- * the match reports of the season, which the page reads once more. Assists and Invallers die
- * scoorden are there for a season with a report that is `klaar`; Betrokken bij doelpunten for
- * a season with enough assists (`hasGoalInvolvement`), judged on the whole season; Minuten per
- * doelpunt when the reports cover half of the matches of the choice. A season without a report
- * says so in a line under the key figures, with a link to the latest season with line-ups.
- * When the reports can't be read (the error is logged) the page has none of these cards, no
- * such line and the key figures of before: they are an extra.
+ * Assists, Betrokken bij doelpunten, Invallers die scoorden and the column minutes per goal of
+ * Doelpuntenmakers come from the match reports of the season, which the page reads once more.
+ * Assists and Invallers die scoorden are there for a season with a report that is `klaar`;
+ * Betrokken bij doelpunten for a season with enough assists (`hasGoalInvolvement`), judged on
+ * the whole season; the minutes per goal when the reports cover half of the matches of the
+ * choice. A season without a report says so in a line under the key figures, with a link to the
+ * latest season with line-ups. When the reports can't be read (the error is logged) the page
+ * has none of these, no such line and the key figures of before: they are an extra.
  *
  * We know the scorers of some matches only, in some seasons: a line under the key figures says
  * from how many matches the numbers come. Under it stands the line "Sinds 1990/91: …", which
@@ -123,8 +122,7 @@ export async function PlayerGoalsPage({
   const basedOn = basedOnSentence(goals)
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(new Date()) ? undefined : season
-  const [stats, traits, birthDates, allMatches, matchHrefs] = await Promise.all([
-    loadStats(season),
+  const [traits, birthDates, allMatches, matchHrefs] = await Promise.all([
     loadTraits(),
     readBirthDates(playerGoalsPath),
     readAllTimeMatches(playerGoalsPath),
@@ -144,11 +142,9 @@ export async function PlayerGoalsPage({
   const winners = matchWinnersOf(seasonMatches, competition)
   const reportHrefs = keyedBySeason(data.season, matchHrefs)
   const coverage = { known: goals.known, played: goals.played }
-  const allGoals = topScorersOf(data.matches, competition).reduce((total, scorer) => total + scorer.goals, 0)
   const ranking = (figure: Parameters<typeof RankingCard>[0]['figure'], surface: 'default' | 'soft') =>
     figures === undefined ? null : (
       <RankingCard
-        allGoals={allGoals}
         competition={competition}
         competitions={competitions}
         figure={figure}
@@ -161,11 +157,11 @@ export async function PlayerGoalsPage({
     )
   const hasRecords = Object.keys(records).length > 0
   const hasHattricks = goals.goals > 0
+  const withMinutes = withReports && reportsCoverSeason(figures)
   const left = [
     'de doelpuntenmakers',
     ...(withReports ? ['de assists'] : []),
     ...(involvement ? ['wie bij doelpunten betrokken was'] : []),
-    ...(withReports && reportsCoverSeason(figures) ? ['de minuten per doelpunt'] : []),
   ]
   const right = [
     'de matchwinnaars',
@@ -211,16 +207,15 @@ export async function PlayerGoalsPage({
           <>
             <TopScorersCard
               competition={competition}
+              figures={withMinutes ? figures : undefined}
               matches={data.matches}
               scorerMatches={scorerMatchesOf(data.matches, competition, matchHrefs)}
               season={data.season}
               seasonOnImage={imageSeason}
-              stats={stats}
               surface="default"
             />
             {withReports ? ranking('assists', 'default') : null}
             {involvement ? ranking('goalInvolvement', 'default') : null}
-            {withReports && reportsCoverSeason(figures) ? ranking('minutesPerGoal', 'default') : null}
           </>
         ),
         label: `${capitalised(listOf(left))} van het seizoen`,
@@ -283,21 +278,6 @@ const listOf = (words: readonly string[]) =>
   words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} en ${words.at(-1)}`
 
 const capitalised = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`
-
-/**
- * The figures of the players of the season for the column of the goals per match, or undefined
- * when they could not be read (the error is logged). The column is an extra: the card shows the
- * goals without it.
- */
-async function loadStats(season: string) {
-  try {
-    return await getSeasonPlayerStats(season)
-  } catch (error) {
-    console.error(`Could not read the appearances of the players for ${playerGoalsPath}: ${reasonOf(error)}`)
-
-    return undefined
-  }
-}
 
 /**
  * The line of the people for the card Doelpunten per linie. When they could not be read (the
