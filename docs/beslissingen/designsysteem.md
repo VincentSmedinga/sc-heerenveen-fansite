@@ -2478,6 +2478,7 @@
   De rij van het beheer tot de rand van het scherm laten lopen (dan blijft er een extra stand voor de breedte in de ene balk, en een deel van de dubbele stijl).
 - **Later:** 23 december 2026 (#2455): de balk op zichzelf schuift niet meer en is geen `ShortcutsRow`; zijn links breken af, aan het einde houdt hij de marge van de pagina, en met `tone="light"` is er een tweede, lichtere balk (zie _Het menu van het beheer heeft vier groepen in twee regels_ in `site.md`).
   De balk in het menu schuift zoals eerst.
+- **Later:** zie _De regels van het beheer en het hoofdmenu met Beheer schuiven opzij_ (23 december 2026, #2462): de balk op zichzelf schuift weer, in een `ShortcutsRow`.
 
 ## Het menu van een keuzelijst met de opmaak van de site blijft binnen het scherm
 
@@ -4273,6 +4274,7 @@
 - **Alternatieven:** Fans op 360 pixels onder Meer zetten (dan valt Fans weg uit de balk, en de regel vouwt dan ook Wedstrijden en Spelers weg); Forum op een tweede regel laten staan.
 - **Later:** zie _Onder 30rem staan de onderdelen van het hoofdmenu gelijk verdeeld over de breedte_ (30 november 2026): 0,5rem is nu de kleinste ruimte, en met meer plek staan de links verder uit elkaar.
   Er blijft geen Meer in het menu, en met Beheer erbij mag Forum naar een tweede regel.
+- **Later:** zie _De regels van het beheer en het hoofdmenu met Beheer schuiven opzij_ (23 december 2026, #2462): met Beheer erbij schuift het menu opzij, en zakt Forum niet naar een tweede regel.
 
 ## De knop voor licht en donker, de knop naar boven en de supporterknop delen één ronde knop, `RoundButton`
 
@@ -5354,6 +5356,7 @@
   Alleen redacteuren zien Beheer.
 - **Alternatieven:** de rijen links aansluiten en Forum rechts op de tweede rij zetten, zoals eerst.
   Dan is een extra breekpunt nodig, dat bij elke andere naam opnieuw gemeten moet worden.
+- **Later:** zie _De regels van het beheer en het hoofdmenu met Beheer schuiven opzij_ (23 december 2026, #2462): een menu met `scrolls`, zoals dat met Beheer, loopt boven 20em niet door.
 
 ## "Sinds 1997" staat achter het motto in de footer, niet meer in het logo
 
@@ -8293,3 +8296,19 @@
   Met het oude naamvak van ongeveer 56 pixels braken namen midden in een woord.
   Het veld houdt zijn verhouding 16 bij 9 (3 bij 2 bij een volle formatie).
 - **Alternatieven:** het veld over de volle breedte met de zijkolom eronder; een vaste hoogte van 400 pixels; rondjes van 48 pixels met een hoger veld; de tegenstander rechts op het halve veld; de rijen verder uit elkaar in plaats van een speler lager (de afstand is dan niet genoeg zonder het veld breder te maken); de namen afbreken.
+
+## De regels van het beheer en het hoofdmenu met Beheer schuiven opzij
+
+- **Datum:** 23 december 2026
+- **Besluit:** de regels van het menu van het beheer en het hoofdmenu met "Beheer" schuiven opzij in plaats van door te lopen (#2462).
+  Op 20em en smaller lopen ze door op een nieuwe regel.
+  Voor wie niet is ingelogd, verandert het hoofdmenu niet.
+  - **De rij** is de `ShortcutsRow` van de balken van de openbare site, met dezelfde vervaging.
+    Met `current` brengt hij ook een link met `aria-current="true"` in beeld, en opnieuw na een klik binnen de site.
+    De balk met subpagina's en "Op deze pagina" krijgen dat niet en werken zoals eerst.
+  - **Het hoofdmenu** krijgt `scrolls` op `Navigation`; de site zet hem aan voor wie is ingelogd.
+  - **De volgorde in de code:** met `scrolls` komt de balk met subpagina's na alle links van het menu, niet direct na de link van zijn onderdeel.
+    Zo volgen het toetsenbord en de schermlezer wat je ziet.
+- **Waarom:** op een telefoon kost een tweede regel ruimte, en de balken van de openbare site schuiven al zo.
+  Een rij die schuift, kan de balk met subpagina's niet tussen haar links houden: die zou mee schuiven en mee vervagen.
+- **Alternatieven:** blijven doorlopen (de regels zijn hoger en "Forum" staat alleen op een tweede regel); ook het menu voor bezoekers laten schuiven (dat past nu en hoeft niet te veranderen); de balk in het onderdeel van zijn link laten en hem met absolute positie buiten de rij zetten (de vervaging raakt hem dan ook, en zijn hoogte moet vooraf bekend zijn).
