@@ -2041,28 +2041,30 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
 
 `/beheer/wedstrijden/kwaliteit` (`src/app/beheer/wedstrijden/kwaliteit`, onder Wedstrijden sinds #1304) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
 De adressen staan als constanten in `src/beheer/quality.ts` (`matchQualityPath`), `quality-table.ts` (`seasonTablePath`) en `formations.ts` (`unusualFormationsPath`); `playerQualityPath` (`quality.ts`) is het begin van de kwaliteit van spelers en personen (#1305), en `clubCountryListPath` (`club-country.ts`) is die van de clubs zonder land (#1306).
-Bovenaan de lijst van wedstrijden staat een link naar deze pagina, en de kaart Te doen op de startpagina telt de gaten en leidt erheen.
+Bovenaan de lijst van wedstrijden staat een link naar deze pagina, en de kaart Te doen op de startpagina telt de ontbrekende gegevens en leidt erheen.
+De link terug naar Wedstrijden staat boven de titel, en onder de inleiding staat de link "Afwijkende formaties".
 De pagina toont een tabel met een rij per seizoen sinds 1990/91, het nieuwste bovenaan, en een kolom voor elk deel van een wedstrijd (#1163): Uitslag, Aftrap, Doelpunten, Opstelling, Plaatsen, Verslag, Gegevens, Stadion en Wacht.
 Plaatsen (P) is een `!` bij een gespeelde wedstrijd met een verslag dat de redactie niet opsloeg en waarvan de plaatsen een schatting zijn: een verslag van TheStatsAPI (`reportPlacesUnknown`) of een formatie die uit het archief van de Fansite is afgeleid (`reportFormationDerived`) (#2201).
 De link leidt naar het verslag, dat dan de melding "Plaatsen nakijken" toont; opslaan haalt het teken en de melding weg, ook als de redactie niets verandert.
 Stadion (S) is een `?` bij een gespeelde wedstrijd zonder stadion (#1307): de import was er niet zeker van, of de wedstrijd is neutraal, en de redactie koos er nog geen.
 Het stadion telt dus niet meer mee in Gegevens, dat alleen het aantal toeschouwers en de scheidsrechter telt.
 De link in de kolom leidt naar het deel Gegevens van de wedstrijd, waar de keuzelijst Stadion staat.
-`readMatchGaps` in `src/beheer/quality-table.ts` bepaalt per wedstrijd wat er ontbreekt, en `countGapsBySeason` telt per seizoen de wedstrijden met een gat in elke kolom.
+`readMatchGaps` in `src/beheer/quality-table.ts` bepaalt per wedstrijd wat er ontbreekt, en `countGapsBySeason` telt per seizoen de wedstrijden waaraan in een kolom iets ontbreekt.
 Een getal in de tabel is een link naar het seizoen met die kolom gekozen; een leeg vak is compleet.
 Op een telefoon is de kop van een kolom een letter (`abbreviation` van `DataTable`), en een regel boven de tabel zegt wat de letters en de tekens betekenen.
 
-`/beheer/wedstrijden/kwaliteit/<seizoen>` (`src/app/beheer/wedstrijden/kwaliteit/[seizoen]/page.tsx`) toont de wedstrijden van het seizoen met een gat, de oudste eerst, in een kaart per competitie.
+`/beheer/wedstrijden/kwaliteit/<seizoen>` (`src/app/beheer/wedstrijden/kwaliteit/[seizoen]/page.tsx`) toont de wedstrijden van het seizoen met ontbrekende gegevens, de oudste eerst, in een kaart per competitie.
+Wachten er verschillen in spelerscijfers of spelersgegevens, dan staan de links daarheen op één rij onder "Vorig seizoen · Volgend seizoen".
 Een vak toont een getal (zoveel ontbreekt), `?` (het hele deel ontbreekt), `…` (het verslag is niet af) of `!` (de plaatsen zijn na te kijken), als `DataTable.Mark`, een link naar het deel van de wedstrijd of naar het verslag.
-`?kolom=<kolom>` houdt alleen de wedstrijden met een gat in die kolom over.
-De link naar een deel heeft `terug` en `kolom`, zodat het deel de knop "Opslaan en volgende" heeft: die slaat op en opent het volgende gat in die kolom (`nextWithGap`), of keert terug naar de tabel als de kolom compleet is.
+`?kolom=<kolom>` houdt alleen de wedstrijden over die in die kolom gegevens missen.
+De link naar een deel heeft `terug` en `kolom`, zodat het deel de knop "Opslaan en volgende" heeft: die slaat op en opent de volgende wedstrijd die daar iets mist (`nextWithGap`), of keert terug naar de tabel als de kolom compleet is.
 Heeft het seizoen geen enkele speler (`seasonHasPlayers`), dan staat dat in een zin boven de tabel, met een link naar `/beheer/spelers?seizoen=<seizoen>`.
 De oude werklijsten, zoals `/beheer/kwaliteit/<seizoen>/zonder-doelpunten`, en de oude adressen onder `/beheer/kwaliteit` sturen niet meer door (#1304, #1306).
 De tellingen van de doelpunten en de verslagen zijn die van `readSeasonCoverage`; `src/beheer/quality.test.ts` houdt ze daaraan.
 Een adres zonder seizoen sinds 1990/91 geeft "niet gevonden".
 
 `/beheer/stadions/kwaliteit` (`src/app/beheer/stadions/kwaliteit`, `stadiumQualityPath` in `quality.ts`) is alleen voor de eigenaar en de redacteuren: wat de stadions en de clubs nog missen (#1307).
-Een link "Wat ontbreekt" staat in de balk bovenaan Stadions, en de kaart Te doen telt de gaten.
+Een link "Wat ontbreekt" staat in de balk bovenaan Stadions, en de kaart Te doen telt de ontbrekende gegevens.
 Elk van de vier soorten heeft een warme kaart met een lijst van links naar het scherm van het stadion of de club: stadions zonder Wikidata-nummer, zonder coördinaten, zonder adres (straat en postcode), en clubs zonder thuisveld.
 Een club mist een thuisveld als hij thuis speelde tegen ons en geen thuisveld heeft, of zijn eerste thuisveld begon na zijn eerste thuiswedstrijd; de thuisvelden van sc Heerenveen tellen niet.
 `readStadiumGaps` in `src/beheer/stadium-quality.ts` leest de vier lijsten.
@@ -2104,13 +2106,14 @@ Een regel die je niet bewaart, blijft staan en doet niets.
 `/beheer/clubs/kwaliteit` (`src/app/beheer/clubs/kwaliteit`, `clubCountryListPath`) toont de clubs zonder land (#1265), die van de wedstrijden in Europa eerst, met een link bovenaan de lijst van clubs en een regel in de kaart Te doen.
 `kwaliteit` is een vaste naam naast het deel van een club, en een club heet nooit zo.
 Een keuze bewaart `submitClubCountryFromList` (`actions.ts` ernaast).
-De kaart Te doen op de startpagina telt de personen met een gat en de spelerscijfers en spelersgegevens die op een besluit wachten.
+De kaart Te doen op de startpagina telt de ontbrekende gegevens van personen en de spelerscijfers en spelersgegevens die op een besluit wachten.
 Naast de tabel staat de kaart "Andere lijsten" (`OtherListsCard.tsx`, #2415), op een telefoon erboven: de andere lijsten van de personen, elk met een regel die zegt wat er wacht.
 De aantallen komen uit dezelfde functies als de lijsten, na elkaar en in een vast aantal queries.
 Bij de namen tellen de groepen van beide lijsten samen, en groepen met een persoon gemeen tellen één keer (`countNameGroups` in `src/beheer/namesakes.ts`).
 De tabel heeft een rij per letter van de achternaam zonder voorvoegsel, zoals de lijst van alle spelers (`letterOf`), en een kolom per gegeven: Naam (geen voornaam), Wikipedia, Geboren, Land en Linie.
 Een getal leidt naar de letter, `/beheer/spelers/kwaliteit/personen/<letter>` (`overig` voor een naam zonder letter), met `?kolom=` voor één kolom.
-Daar staat een rij per persoon met een gat; een `?` leidt naar het deel van zijn formulier, met "Opslaan en volgende" binnen de letter en de kolom (`src/beheer/person-table.ts`).
+Daar staat een rij per persoon met ontbrekende gegevens; een `?` leidt naar het deel van zijn formulier, met "Opslaan en volgende" binnen de letter en de kolom (`src/beheer/person-table.ts`).
+Onder de rij letters staan op één rij de links "Linie en land" en "Namen die op elkaar lijken".
 `/beheer/spelers/kwaliteit/namen` toont de personen die op elkaar lijken en wat de lijst van spelers van Wikipedia over onze namen zegt.
 `/beheer/wedstrijden/kwaliteit/formaties` toont per seizoen de wedstrijden waarvan de formatie van ons niet 4-3-3 of 4-2-3-1 is (`usualFormations` in `src/beheer/formations.ts`, #1191), met een link naar het verslag.
 De link naar die pagina staat boven de tabel van de wedstrijden.
@@ -2127,8 +2130,8 @@ Een regel boven de lijst zegt wat er is opgeslagen en hoeveel er nog zijn, en "S
 `choosePersonFact` in `src/beheer/person-facts.ts` zet de waarde met de bron `manual`, die geen import vervangt, en schrijft `person.edit` in het logboek, in één transactie.
 Heeft de persoon de waarde intussen al, dan verandert er niets en staat dat als fout bij de rij.
 
-Een gat dat niemand kan vullen (een persoon zonder Wikipedia-pagina of zonder bekende geboortedatum) markeert de redactie in het formulier van de persoon met het vakje "Niet beschikbaar" onder het lege veld (#1308).
-Het gat is dan uit de tabel en staat op `/beheer/spelers/kwaliteit/niet-beschikbaar` (`unavailablePath`, #2415; alleen de eigenaar en de redacteuren komen erin).
+Een ontbrekend gegeven dat niemand kan vullen (een persoon zonder Wikipedia-pagina of zonder bekende geboortedatum) markeert de redactie in het formulier van de persoon met het vakje "Niet beschikbaar" onder het lege veld (#1308).
+Het gegeven is dan uit de tabel en staat op `/beheer/spelers/kwaliteit/niet-beschikbaar` (`unavailablePath`, #2415; alleen de eigenaar en de redacteuren komen erin).
 Die pagina heeft een kaart "Gemarkeerd" met per rij de persoon, het veld en de dag van de laatste controle, de langst niet gecontroleerde bovenaan, en de knoppen "Nog steeds niet" en "Weghalen" (`UnavailableCard.tsx` en `marks-actions.ts`).
 De namen van de knoppen voor een schermlezer noemen het veld en de persoon.
 De tabel (`readPersonGaps`) negeert een markering op een veld met een waarde, de import haalt een markering weg als hij het feit vindt, en elke wijziging staat in `audit_log` als `gap.mark`, `gap.renew` of `gap.unmark`.

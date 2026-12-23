@@ -5452,6 +5452,7 @@
 - **Waarom:** het zijn lijsten om te lezen, geen gaten om in te vullen.
 - **Alternatieven:** ze onder de tabel laten staan.
 - **Later:** de pagina met de namen staat sinds 16 november 2026 op `/beheer/spelers/kwaliteit/namen`, en de link boven de tabel van de personen blijft (#1305, zie _De kwaliteit van spelers en personen staat onder Spelers_).
+- **Later:** sinds 23 december 2026 staat de link op de pagina van een letter onder de rij letters en heet hij "Namen die op elkaar lijken"; zie _De links van de kwaliteitspagina's staan bij elkaar onder de titel_.
 
 ## De delen van het formulier van een wedstrijd
 
@@ -5509,6 +5510,7 @@
 - **Alternatieven:** een cel over de hele breedte en een tussenkop per competitie (een nieuw onderdeel voor één pagina).
   De werklijsten houden naast de tabel (twee wegen naar hetzelfde).
 - **Later:** de tabel staat sinds 16 november 2026 op `/beheer/wedstrijden/kwaliteit` en de tabel van een seizoen op `/beheer/wedstrijden/kwaliteit/<seizoen>`; de oude adressen hebben geen doorverwijzing (#1304, zie _De kwaliteit van wedstrijden staat onder Wedstrijden, en elk onderwerp krijgt zijn eigen kwaliteitslijst_).
+- **Later:** sinds 23 december 2026 zegt de kaart van een competitie "met ontbrekende gegevens", en staan de links naar de verschillen onder de titel; zie _Het beheer zegt "ontbrekende gegevens" in plaats van "gat"_ en _De links van de kwaliteitspagina's staan bij elkaar onder de titel_.
 
 ## Het formulier van een persoon geeft een nieuwe naam aan elk seizoen
 
@@ -5655,6 +5657,7 @@
   Dat past bij de lijsten om te lezen, zoals die van de namen, en houdt de tabel met gaten kort.
 - **Alternatieven:** een kolom in de tabel (een formatie is geen gat, en de kolom is bijna overal leeg); een instelling in het beheer voor de gewone formaties (niemand vraagt erom).
 - **Later:** de pagina staat sinds 16 november 2026 op `/beheer/wedstrijden/kwaliteit/formaties`, onder Wedstrijden (#1304, zie _De kwaliteit van wedstrijden staat onder Wedstrijden, en elk onderwerp krijgt zijn eigen kwaliteitslijst_).
+- **Later:** sinds 23 december 2026 staat de link onder de inleiding, zonder uitleg erachter; zie _De links van de kwaliteitspagina's staan bij elkaar onder de titel_.
 
 ## De vaste plaatsen van spelers in een 4-3-3 staan op een eigen pagina van Kwaliteit
 
@@ -6429,6 +6432,7 @@
 - **Waarom:** de startpagina telt al wat te doen is, en een tweede teller zou ze dubbel houden.
 - **Alternatieven:** een overzicht dat alle gaten telt.
 - **Tot dan:** zolang de lijsten van spelers en clubs niet verhuisd waren, leidde `/beheer/kwaliteit` nog naar die lijsten, met een korte pagina zonder tellers; #1306 haalde de pagina weg.
+- **Later:** sinds 23 december 2026 zegt de regel "4 ontbrekende gegevens in 2 wedstrijden"; zie _Het beheer zegt "ontbrekende gegevens" in plaats van "gat"_.
 
 ## De oude adressen onder `/beheer/kwaliteit` krijgen geen doorverwijzing
 
@@ -6679,6 +6683,7 @@
   De controle van `e2e/admin-phone.spec.ts` kijkt of de pagina niet breder wordt dan het scherm.
 - **Alternatieven:** het stadion in Gegevens laten tellen, zoals eerst (de tabel blijft op zeven kolommen, maar een gat in het stadion valt weg tussen toeschouwers en scheidsrechter); een lijst van wedstrijden zonder stadion onder Stadions (een plek meer om te zoeken, naast de tabel van de seizoenen).
 - **Later:** vervangt de regel in _Een naam van een stadion is niet uniek, en een wedstrijd wordt gekoppeld met naam, dag en thuisclub_ (`hosting-en-data.md`) dat de wedstrijd zonder stadion als gat in Gegevens staat.
+- **Later:** sinds 23 december 2026 zegt de regel "N ontbrekende gegevens bij stadions en clubs"; zie _Het beheer zegt "ontbrekende gegevens" in plaats van "gat"_.
 
 ## De clubs staan onder `/beheer/clubs`, met de clubs zonder land eronder, en Kwaliteit is uit de balk
 
@@ -13397,3 +13402,26 @@
   De server leest alleen het vakje van het gekozen profiel.
 - **Waarom:** zonder JavaScript weet de pagina niet welk keuzerondje de redacteur kiest.
 - **Alternatieven:** een tweede stap na het opslaan; één vakje zonder de naam van het profiel.
+
+## Het beheer zegt "ontbrekende gegevens" in plaats van "gat"
+
+- **Datum:** 23 december 2026
+- **Besluit:** geen tekst in het beheer zegt nog "gat" of "gaten", ook niet voor een schermlezer (#2425).
+  Een getal heet "ontbrekende gegevens" (bij één "1 ontbrekend gegeven"), en een wedstrijd of persoon "mist gegevens".
+  Bij een kolom van een persoon staat er "het gegeven Land", bij een kolom van een wedstrijd "gegevens in de kolom Doelpunten".
+  In de openbare pagina's, Storybook, de documentatie van de importer en de code blijft het woord zoals het is.
+- **Waarom:** "gat" is vaktaal die niet zegt wat je moet doen.
+  Kolommen als "Gegevens" en "Wacht" zijn geen gegeven, dus "het gegeven Wacht" klopt niet.
+- **Alternatieven:** "met een gat" houden; bij elke kolom "het gegeven …".
+
+## De links van de kwaliteitspagina's staan bij elkaar onder de titel
+
+- **Datum:** 23 december 2026
+- **Besluit:** de links naar andere lijsten staan niet meer los boven of onder de tabellen (#2425, onderdeel van #2421).
+  - **Wedstrijden:** de link terug staat boven de titel, en onder de inleiding de link "Afwijkende formaties".
+  - **Een seizoen:** onder "Vorig seizoen · Volgend seizoen · Alle kolommen" staan de verschillen in spelerscijfers en spelersgegevens op één rij.
+  - **Een letter:** onder de rij letters staan "Linie en land" en "Namen die op elkaar lijken" op één rij.
+  - Een rij zonder links wordt niet getoond, en de tabellen houden de volle breedte.
+    De rij is `linkRow` in `src/beheer/link-row.ts`.
+- **Waarom:** onder een lange tabel vind je een link niet, en tussen de titel en de tabel staat hij op een vaste plek.
+- **Alternatieven:** een zijkolom naast een brede tabel; een kaart met de links boven de tabel.

@@ -34,7 +34,9 @@ export function UnavailableCard({ marks }: { marks: readonly UnavailableMark[] }
       <Heading id="gemarkeerd-kop" level={2}>
         Gemarkeerd
       </Heading>
-      <Text appearance="meta">{plural(marks.length, 'gat', 'gaten')}, de langst niet gecontroleerde bovenaan</Text>
+      <Text appearance="meta">
+        {plural(marks.length, 'ontbrekend gegeven', 'ontbrekende gegevens')}, de langst niet gecontroleerde bovenaan
+      </Text>
       <List lines role="list">
         {marks.map((mark) => {
           const { name, part } = fields[mark.field]

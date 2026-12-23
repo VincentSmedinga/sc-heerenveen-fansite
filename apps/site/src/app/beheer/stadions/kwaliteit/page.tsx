@@ -69,7 +69,7 @@ export default async function StadiumQualityPage() {
         <Text appearance="intro">
           {gaps.total === 0
             ? 'Alle stadions en clubs zijn compleet.'
-            : `Nog ${plural(gaps.total, 'gat', 'gaten')} bij de stadions en de clubs. Een rij leidt naar het scherm waar je het invult. De wedstrijden zonder stadion staan in de tabel bij Wedstrijden, in de kolom S.`}
+            : `Nog ${plural(gaps.total, 'ontbrekend gegeven', 'ontbrekende gegevens')} bij de stadions en de clubs. Een rij leidt naar het scherm waar je het invult. De wedstrijden zonder stadion staan in de tabel bij Wedstrijden, in de kolom S.`}
         </Text>
       </Page.Cell>
       <Page.Cell area="main">

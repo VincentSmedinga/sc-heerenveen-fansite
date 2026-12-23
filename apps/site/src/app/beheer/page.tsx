@@ -123,14 +123,14 @@ export default async function AdminPage() {
   if (gapMatches.length > 0) {
     todo.push({
       href: matchQualityPath,
-      text: `${plural(gapTotal, 'gat', 'gaten')} in ${plural(gapMatches.length, 'wedstrijd', 'wedstrijden')}`,
+      text: `${plural(gapTotal, 'ontbrekend gegeven', 'ontbrekende gegevens')} in ${plural(gapMatches.length, 'wedstrijd', 'wedstrijden')}`,
     })
   }
 
   if (stadiumGaps !== undefined && stadiumGaps.total > 0) {
     todo.push({
       href: stadiumQualityPath,
-      text: `${plural(stadiumGaps.total, 'gat', 'gaten')} bij stadions en clubs`,
+      text: `${plural(stadiumGaps.total, 'ontbrekend gegeven', 'ontbrekende gegevens')} bij stadions en clubs`,
     })
   }
 
@@ -144,7 +144,7 @@ export default async function AdminPage() {
   if (personsWithGaps.length > 0) {
     todo.push({
       href: personQualityPath,
-      text: `${plural(personGapTotal, 'gat', 'gaten')} bij ${plural(personsWithGaps.length, 'persoon', 'personen')}`,
+      text: `${plural(personGapTotal, 'ontbrekend gegeven', 'ontbrekende gegevens')} bij ${plural(personsWithGaps.length, 'persoon', 'personen')}`,
     })
   }
   const statTotal = [...statWaiting.values()].reduce((sum, total) => sum + total, 0)
