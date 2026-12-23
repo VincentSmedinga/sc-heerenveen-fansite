@@ -93,6 +93,22 @@ describe('DescriptionList', () => {
     expect(container.querySelector('#onder')?.className).toBe('hf-description-list hf-description-list-stacked')
   })
 
+  it('has wider columns for long values, and ignores long when stacked', () => {
+    const { container } = render(
+      <>
+        <DescriptionList id="naast" long>
+          <DescriptionList.Item term="Debuut">22 aug 1998</DescriptionList.Item>
+        </DescriptionList>
+        <DescriptionList id="onder" long stacked>
+          <DescriptionList.Item term="Debuut">22 aug 1998</DescriptionList.Item>
+        </DescriptionList>
+      </>,
+    )
+
+    expect(container.querySelector('#naast')?.className).toBe('hf-description-list hf-description-list-long')
+    expect(container.querySelector('#onder')?.className).toBe('hf-description-list hf-description-list-stacked')
+  })
+
   it('marks a description that says there is nothing as empty, and no other', () => {
     const { container } = render(
       <DescriptionList stacked>
