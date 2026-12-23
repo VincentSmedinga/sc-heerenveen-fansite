@@ -64,6 +64,13 @@ const widths = [
   { from: 48, plot: 44 },
 ] as const
 
+/**
+ * The room, in rem, that the numbers at the side take from the plot of a chart that shows them
+ * under 24rem as well, one with a `min` above 0: their column and the gap next to it. From
+ * 24rem every chart has them, and the widths above count them already.
+ */
+export const sideNumbersRoom = 2
+
 /** The size of the numbers under the ground, in rem: the size of meta text. */
 const numberSize = 0.875
 
@@ -109,6 +116,9 @@ const reachOf = (label: AxisLabelRoom) => {
   return { end: half, start: half }
 }
 
+/** The room of the plot at a width, less what the numbers at the side take under 24rem. */
+const roomOf = (from: number, plot: number, taken: number) => (from < 24 ? plot - taken : plot)
+
 /** Whether every number of the list has room next to the next one, in a plot of this width. */
 const allFit = (labels: readonly AxisLabelRoom[], slots: number, plot: number) =>
   labels.every((label, index) => {
@@ -125,8 +135,11 @@ export function axisLabelsFitFrom(
   labels: readonly AxisLabelRoom[],
   slots: number,
   atLeast: AxisLabelWidth = 0,
+  taken = 0,
 ): AxisLabelWidth | null {
-  return widths.find(({ from, plot }) => from >= atLeast && allFit(labels, slots, plot))?.from ?? null
+  return (
+    widths.find(({ from, plot }) => from >= atLeast && allFit(labels, slots, roomOf(from, plot, taken)))?.from ?? null
+  )
 }
 
 /**
@@ -136,7 +149,7 @@ export function axisLabelsFitFrom(
  * first, so the first always shows. A number that shows on a narrow chart shows on every
  * wider one too. The width of a text counts the letter spacing a reader may set.
  */
-export function axisLabelWidths(labels: readonly AxisLabelRoom[], slots: number): (AxisLabelWidth | null)[] {
+export function axisLabelWidths(labels: readonly AxisLabelRoom[], slots: number, taken = 0): (AxisLabelWidth | null)[] {
   // The stride at each width. It is a power of two, so a wider chart keeps every number that a
   // narrower one shows.
   const strides = widths.map(({ from, plot }) => {
@@ -146,7 +159,7 @@ export function axisLabelWidths(labels: readonly AxisLabelRoom[], slots: number)
       !allFit(
         labels.filter((_, index) => index % stride === 0),
         slots,
-        plot,
+        roomOf(from, plot, taken),
       )
     )
       stride *= 2
