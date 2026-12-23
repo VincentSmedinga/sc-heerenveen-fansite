@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { Card, Heading, Link, Page, Text } from '@fansite/design-system'
 
+import { singleHeadedAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { requireRole } from '#src/beheer/require-role'
 
@@ -23,8 +24,8 @@ export default async function AllowAddressPage() {
   await requireRole('owner')
 
   return (
-    <Page.Main className={compact}>
-      <Page.Cell>
+    <Page.Main areas={singleHeadedAreas} className={compact}>
+      <Page.Cell area="head">
         <Text>
           <Link href={supportersPath} icon="arrow-left">
             Fans
@@ -32,7 +33,7 @@ export default async function AllowAddressPage() {
         </Text>
         <Heading level={1}>Een geblokkeerd adres weer toelaten</Heading>
       </Page.Cell>
-      <Page.Cell>
+      <Page.Cell area="main">
         <Card as="div">
           <Text>
             Als een geblokkeerd account verdwijnt, bewaart de site 12 maanden de hash van het adres, zodat het niet

@@ -17,7 +17,7 @@ import {
   Text,
 } from '@fansite/design-system'
 
-import { adminAreas } from '#src/beheer/areas'
+import { adminAreas, singleHeadedAreas } from '#src/beheer/areas'
 import { type ClubChoice, clubFacts, findClubMerge, listMergeChoices } from '#src/beheer/club-merge'
 import { compact } from '#src/beheer/density'
 import { parseItemId } from '#src/beheer/items'
@@ -55,44 +55,41 @@ export default async function MergeClubsPage({ searchParams }: Props) {
       ? 'missing'
       : await findClubMerge(getDatabase().db, clubId, withId, parseItemId(blijft))
 
-  if (typeof view === 'string') {
-    const choices = await listMergeChoices(getDatabase().db, 0)
-
-    return (
-      <Page.Main className={compact}>
-        <Page.Cell>
-          <BackToClubs />
-          <Heading level={1}>Clubs samenvoegen</Heading>
-        </Page.Cell>
-        <Page.Cell>
-          {chosen ? (
-            <Text>
-              <Strong>Samenvoegen kan niet.</Strong>{' '}
-              {view === 'same'
-                ? 'Je koos twee keer dezelfde club. Kies een andere club om mee samen te voegen.'
-                : view === 'both-wikidata'
-                  ? 'Beide clubs hebben een Wikidata-nummer, dus het zijn twee clubs. Een club met een nummer gaat niet op in een andere.'
-                  : 'Een van de twee clubs bestaat niet meer. Misschien zijn ze al samengevoegd. Zoek de club opnieuw op en kijk wat er nu staat.'}
-            </Text>
-          ) : null}
-          <ChoiceCard choices={choices} clubId={clubId} withId={withId} />
-        </Page.Cell>
-      </Page.Main>
-    )
-  }
+  const plan = typeof view === 'string' ? undefined : view
+  // The choice of the two clubs is one narrow column; the proposal is as wide as the page.
+  const choices = plan === undefined ? await listMergeChoices(getDatabase().db, 0) : []
 
   return (
-    <Page.Main areas={adminAreas} className={compact}>
+    <Page.Main areas={plan === undefined ? singleHeadedAreas : adminAreas} className={compact}>
       <Page.Cell area="head">
         <BackToClubs />
         <Heading level={1}>Clubs samenvoegen</Heading>
-        <Text appearance="intro">
-          Je maakt van twee clubs één club. {view.kept.name} blijft en {view.other.name} verdwijnt: alles van{' '}
-          {view.other.name} gaat naar {view.kept.name}. Dat kun je niet terugdraaien. Lees daarom eerst wat er gebeurt.
-        </Text>
+        {plan === undefined ? null : (
+          <Text appearance="intro">
+            Je maakt van twee clubs één club. {plan.kept.name} blijft en {plan.other.name} verdwijnt: alles van{' '}
+            {plan.other.name} gaat naar {plan.kept.name}. Dat kun je niet terugdraaien. Lees daarom eerst wat er
+            gebeurt.
+          </Text>
+        )}
       </Page.Cell>
       <Page.Cell area="main">
-        <MergePlan plan={view} reason={await keptReason(view)} />
+        {plan === undefined ? (
+          <>
+            {chosen ? (
+              <Text>
+                <Strong>Samenvoegen kan niet.</Strong>{' '}
+                {view === 'same'
+                  ? 'Je koos twee keer dezelfde club. Kies een andere club om mee samen te voegen.'
+                  : view === 'both-wikidata'
+                    ? 'Beide clubs hebben een Wikidata-nummer, dus het zijn twee clubs. Een club met een nummer gaat niet op in een andere.'
+                    : 'Een van de twee clubs bestaat niet meer. Misschien zijn ze al samengevoegd. Zoek de club opnieuw op en kijk wat er nu staat.'}
+              </Text>
+            ) : null}
+            <ChoiceCard choices={choices} clubId={clubId} withId={withId} />
+          </>
+        ) : (
+          <MergePlan plan={plan} reason={await keptReason(plan)} />
+        )}
       </Page.Cell>
     </Page.Main>
   )
