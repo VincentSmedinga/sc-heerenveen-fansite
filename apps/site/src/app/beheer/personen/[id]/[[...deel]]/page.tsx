@@ -48,11 +48,11 @@ const notices: Record<string, { text: string; title: string }> = {
   ongewijzigd: { text: 'Je had niets veranderd, dus er is niets opgeslagen.', title: 'Niets veranderd' },
   opgeslagen: { text: 'Je invoer is bewaard.', title: 'Opgeslagen' },
   'volgende-ongewijzigd': {
-    text: 'Bij de vorige persoon had je niets veranderd. Dit is de volgende persoon met een gat in deze kolom.',
+    text: 'Bij de vorige persoon had je niets veranderd. Dit is de volgende persoon die dit gegeven mist.',
     title: 'Volgende',
   },
   'volgende-opgeslagen': {
-    text: 'De vorige persoon is opgeslagen. Dit is de volgende persoon met een gat in deze kolom.',
+    text: 'De vorige persoon is opgeslagen. Dit is de volgende persoon die dit gegeven mist.',
     title: 'Volgende',
   },
 }

@@ -92,7 +92,10 @@ export function OtherListsCard({
         {
           href: unavailablePath,
           name: 'Niet beschikbaar',
-          waiting: marks === 0 ? 'Niets gemarkeerd' : `${plural(marks, 'gat dat', 'gaten die')} niemand kan vullen`,
+          waiting:
+            marks === 0
+              ? 'Niets gemarkeerd'
+              : `${plural(marks, 'ontbrekend gegeven dat', 'ontbrekende gegevens die')} niemand kan vullen`,
         },
       ],
     },

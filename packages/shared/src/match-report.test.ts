@@ -162,6 +162,9 @@ describe('the shoot-out', () => {
     })
 
     expect(codes(start, cupMatch)).toEqual(['shootout-rounds-not-in-order'])
+    expect(checkMatchReport(start, cupMatch).errors[0]?.message).toContain(
+      'in de strafschoppenserie beginnen niet bij 1, slaan een ronde over of hebben een ronde dubbel. ',
+    )
     expect(codes(gap, cupMatch)).toEqual(['shootout-rounds-not-in-order'])
     expect(codes(repeat, cupMatch)).toEqual(['shootout-rounds-not-in-order'])
   })

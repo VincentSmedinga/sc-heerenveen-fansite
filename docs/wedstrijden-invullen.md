@@ -23,7 +23,7 @@ Bij een wedstrijd uit een eerder seizoen duurt dat hoogstens een uur, want de si
    Bij de KNVB Beker en de Johan Cruijff Schaal tellen de toeschouwers niet.
    Een verslag dat er in het lopende seizoen niet is of niet af is, staat in de kolom Verslag als label "Geen" of "Niet af".
    In een ouder seizoen telt alleen een uitslag die ontbreekt, een verslag dat niet meer klopt en Wikipedia.
-   De andere gaten van een ouder seizoen staan op Kwaliteit van wedstrijden.
+   Wat er verder ontbreekt in een ouder seizoen, staat op Kwaliteit van wedstrijden.
    Een ouder seizoen kies je naast de titel.
 2. Kies de wedstrijd.
    De naam in de eerste kolom is de enige koppeling in een regel, en onder de naam staan de dag, de tijd en de competitie.

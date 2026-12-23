@@ -60,7 +60,7 @@ export default async function PersonQualityPage() {
         <Text appearance="intro">
           {withGaps.length === 0
             ? 'Alle personen zijn compleet.'
-            : `Nog ${plural(total, 'gat', 'gaten')} bij ${plural(withGaps.length, 'persoon', 'personen')} van de ${formatNumber(all.length)}. Een getal in de tabel leidt naar de personen van die letter met een gat in die kolom.`}
+            : `Nog ${plural(total, 'ontbrekend gegeven', 'ontbrekende gegevens')} bij ${plural(withGaps.length, 'persoon', 'personen')} van de ${formatNumber(all.length)}. Een getal in de tabel leidt naar de personen van die letter die dat gegeven missen.`}
         </Text>
       </Page.Cell>
       <Page.Cell area="lists">
@@ -82,7 +82,7 @@ export default async function PersonQualityPage() {
           <Text appearance="meta">{personGapLegend}</Text>
           <DataTable
             appearance="text"
-            caption="Personen met een gat per letter van de achternaam en per gegeven"
+            caption="Personen met ontbrekende gegevens per letter van de achternaam en per gegeven"
             columns={personGapTableColumns('Letter')}
             rows={[...counts].map(([letter, count]) => {
               const complete = personGapColumns.every(({ key }) => count.columns[key] === 0)
@@ -98,7 +98,7 @@ export default async function PersonQualityPage() {
                     : {
                         content: (
                           <DataTable.Mark
-                            description={`${gaps === 1 ? 'persoon' : 'personen'} met een gat in ${name} bij de letter ${shown}`}
+                            description={`${gaps === 1 ? 'persoon mist' : 'personen missen'} het gegeven ${name} bij de letter ${shown}`}
                             href={letterTablePath(letter, key)}
                             key={key}
                           >

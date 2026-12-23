@@ -1,12 +1,14 @@
 import type { Metadata } from 'next'
 
 import { Card, DataTable, Heading, Link, Notice, Page, Strong, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/design-system/number'
 import { notFound } from 'next/navigation'
 import { Fragment } from 'react'
 
 import { personGapLegend, personGapRow, personGapTableColumns } from '#src/app/beheer/gap-table'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
+import { linkRow } from '#src/beheer/link-row'
 import { personFactsPath } from '#src/beheer/person-facts'
 import {
   isPersonGapColumn,
@@ -75,7 +77,7 @@ export default async function LetterQualityPage({ params, searchParams }: Props)
         <Text appearance="intro">
           {withGaps.length === 0
             ? `Alles compleet${columnName === undefined ? '' : ` in de kolom ${columnName}`}.`
-            : `${plural(withGaps.length, 'persoon', 'personen')} van de ${inLetter.length} ${withGaps.length === 1 ? 'heeft' : 'hebben'} een gat${columnName === undefined ? '' : ` in de kolom ${columnName}`}.`}
+            : `${formatNumber(withGaps.length)} van de ${plural(inLetter.length, 'persoon', 'personen')} ${withGaps.length === 1 ? 'mist' : 'missen'} ${columnName === undefined ? 'gegevens' : `het gegeven ${columnName}`}.`}
         </Text>
         <Text>
           {letters.map((candidate, index) => {
@@ -97,6 +99,10 @@ export default async function LetterQualityPage({ params, searchParams }: Props)
             )
           })}
         </Text>
+        <Text style={linkRow}>
+          <Link href={personFactsPath}>Linie en land</Link>
+          <Link href={namesQualityPath}>Namen die op elkaar lijken</Link>
+        </Text>
         {column === undefined ? null : (
           <Text>
             <Link href={letterTablePath(letter)}>Alle kolommen</Link>
@@ -106,29 +112,23 @@ export default async function LetterQualityPage({ params, searchParams }: Props)
       <Page.Cell area="main">
         {gedaan === 'kolom-compleet' ? (
           <Notice>
-            <Strong>Opgeslagen.</Strong> Er is geen andere persoon bij {shown} met een gat in deze kolom.
+            <Strong>Opgeslagen.</Strong> Er is geen andere persoon bij {shown} die dit gegeven mist.
           </Notice>
         ) : null}
-        <Text>
-          <Link href={personFactsPath}>Linie en land snel aanvullen</Link>
-        </Text>
         {withGaps.length === 0 ? null : (
           <Card aria-labelledby="personen-kop">
             <Heading id="personen-kop" level={2}>
-              {plural(withGaps.length, 'persoon', 'personen')} met een gat
+              {plural(withGaps.length, 'persoon', 'personen')} met ontbrekende gegevens
             </Heading>
             <Text appearance="meta">{personGapLegend}</Text>
             <DataTable
               appearance="text"
-              caption={`Personen bij ${shown} met een gat${columnName === undefined ? '' : ` in de kolom ${columnName}`}, op achternaam`}
+              caption={`Personen bij ${shown} ${columnName === undefined ? 'met ontbrekende gegevens' : `die het gegeven ${columnName} missen`}, op achternaam`}
               columns={personGapTableColumns('Persoon')}
               rows={withGaps.map((person) => personGapRow(person, back))}
             />
           </Card>
         )}
-        <Text>
-          <Link href={namesQualityPath}>Namen die op elkaar lijken en de lijst van Wikipedia</Link>
-        </Text>
       </Page.Cell>
     </Page.Main>
   )

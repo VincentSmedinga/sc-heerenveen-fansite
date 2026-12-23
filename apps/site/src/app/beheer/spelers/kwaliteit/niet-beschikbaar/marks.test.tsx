@@ -164,7 +164,7 @@ describe('the page Niet beschikbaar (issue 2415)', () => {
     expect(requireRole).toHaveBeenCalledWith('owner', 'editor')
     expect(metadata.robots).toEqual({ follow: false, index: false })
     expect(html).toContain('href="/beheer/spelers/kwaliteit/personen"')
-    expect(html).toContain('Gaten die niemand kan vullen.')
+    expect(html).toContain('Ontbrekende gegevens die niemand kan vullen.')
   })
 
   it('has one line and no card without marks', async () => {
@@ -180,7 +180,7 @@ describe('the page Niet beschikbaar (issue 2415)', () => {
 
     const html = await page()
 
-    expect(html).toContain('1 gat, de langst niet gecontroleerde bovenaan')
+    expect(html).toContain('1 ontbrekend gegeven, de langst niet gecontroleerde bovenaan')
     expect(html).toContain(`href="/beheer/personen/${personId}/naam"`)
     expect(html).toContain('Wikipedia-pagina, gecontroleerd op 2 maart 2026')
     expect(html).toContain('aria-label="Nog steeds niet beschikbaar: Wikipedia-pagina van Tom Bos"')
@@ -197,7 +197,7 @@ describe('the page Niet beschikbaar (issue 2415)', () => {
 
     const html = await page()
 
-    expect(html).toContain('2 gaten, de langst niet gecontroleerde bovenaan')
+    expect(html).toContain('2 ontbrekende gegevens, de langst niet gecontroleerde bovenaan')
     expect(html.indexOf('geboortedatum, gecontroleerd')).toBeLessThan(html.indexOf('Wikipedia-pagina, gecontroleerd'))
   })
 
