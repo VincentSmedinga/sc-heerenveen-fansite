@@ -563,6 +563,37 @@ describe('DataTable with text', () => {
       ).toEqual(['Eigen regel', '1 november · Eredivisie'])
     })
 
+    it('shows the folded text of a cell under the name, and its content in the column', () => {
+      render(
+        <DataTable
+          {...foldProps}
+          rows={[
+            {
+              cells: [{ content: '2', folded: 'nr. 2', sortValue: 2 }, 'Eredivisie', '2 - 1'],
+              header: 'Rij',
+            },
+          ]}
+        />,
+      )
+
+      expect(document.querySelector('.hf-data-table-folded')?.textContent).toBe('nr. 2 · Eredivisie')
+      expect(document.querySelector('tbody td')?.textContent).toBe('2')
+    })
+
+    it('leaves the folded text of a cell alone in a column that does not fold', () => {
+      render(
+        <DataTable
+          {...foldProps}
+          rows={[
+            { cells: ['1 november', 'Eredivisie', { content: '3', folded: 'nr. 3', sortValue: 3 }], header: 'Rij' },
+          ]}
+        />,
+      )
+
+      expect(document.querySelector('.hf-data-table-folded')?.textContent).toBe('1 november · Eredivisie')
+      expect(screen.getByRole('table').textContent).not.toContain('nr. 3')
+    })
+
     it('changes nothing for a table without a column that folds', () => {
       render(<DataTable {...textProps} />)
 

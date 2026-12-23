@@ -347,6 +347,12 @@ export type DataTableTextRow = {
 /** A cell of a table with text that holds more than text, with the value to sort on. */
 export type DataTableTextValueCell = {
   content: ReactNode
+  /**
+   * What the line under the row header shows in place of `content`, where the column folds
+   * (`fold`): a short text that says what it is about without the header, such as `nr. 2` for a
+   * shirt number. Without it the line shows `content`. A column that does not fold ignores it.
+   */
+  folded?: ReactNode
   /** An explanation of this cell, as in a table of numbers (see `DataTableRow.footnote`). */
   footnote?: string | undefined
   /**

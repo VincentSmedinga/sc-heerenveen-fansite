@@ -6,8 +6,8 @@ export type ListsCardProps = {
 }
 
 /**
- * The card "Andere lijsten" beside a short list of the admin (issue 2422): the other lists and
- * actions, so no link or form stands loose around the list.
+ * The card "Andere lijsten" of a list of the admin, beside a short list (issue 2422) or under a
+ * working list (issue 2424): the other lists and actions, so no link or form stands loose.
  */
 export function ListsCard({ lists }: ListsCardProps) {
   return (
