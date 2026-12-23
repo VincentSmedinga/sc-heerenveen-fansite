@@ -112,6 +112,7 @@
    * only sign. An unsorted header has no arrow and no room kept for one: a slot for each of
    * seven columns would not fit a phone.
    */
+  .hf-top-scorers-table .hf-data-table-sort,
   .hf-data-table .hf-data-table-sort {
     align-items: center;
     background-color: transparent;
@@ -188,6 +189,7 @@
    * leaves free, so the columns keep their width when the sort changes, except where the header
    * and the arrow are wider than the numbers and the button.
    */
+  .hf-top-scorers-table .hf-numeric .hf-data-table-sort,
   .hf-data-table .hf-numeric .hf-data-table-sort {
     justify-content: flex-end;
   }
@@ -850,6 +852,7 @@
     }
 
     /* The header of a column that sorts looks like any header: there is nothing to press. */
+    .hf-top-scorers-table .hf-data-table-sort,
     .hf-data-table .hf-data-table-sort {
       text-decoration: none;
     }

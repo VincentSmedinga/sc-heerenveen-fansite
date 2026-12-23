@@ -47,14 +47,6 @@ export const seasonPitchAnchors: readonly string[] = ['basisspelers-per-positie'
  */
 export const seasonInvolvementAnchors: readonly string[] = ['betrokken']
 
-/**
- * The anchor of Doelpunten of Spelers for a season with line-ups whose reports cover half of
- * its matches: the card "Minuten per doelpunt" (#2292, on Doelpunten since #2311). The made-up
- * season of the smoke test has too few reports, so the smoke test checks it on the season that
- * has the line-ups too.
- */
-export const seasonMinutesPerGoalAnchors: readonly string[] = ['minuten-per-doelpunt']
-
 /** The anchors per page, as the address of the page without the part after the hash. */
 export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/bronnen': ['nieuws', 'podcasts', 'forum', 'wedstrijden-en-spelers', 'voorstellen', 'uitgever', 'nieuwsbrief-lc'],
@@ -76,8 +68,9 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // goals. Matchwinnaars (#1892) is on both: the made-up data has wins with their minutes.
   // Assists and Invallers die scoorden came from Speeltijd (#2311): a season with a report
   // has them, all seasons does not, and the made-up season has a report. Betrokken bij
-  // doelpunten and Minuten per doelpunt need more reports: see `seasonInvolvementAnchors` and
-  // `seasonMinutesPerGoalAnchors`. Their old anchors on Speeltijd are gone, without an alias.
+  // doelpunten needs more reports: see `seasonInvolvementAnchors`. The old anchors on
+  // Speeltijd are gone, without an alias, and so is `minuten-per-doelpunt`, the card that
+  // became a column of Doelpuntenmakers (#2484).
   '/spelers/doelpunten': [
     'doelpuntenmakers',
     'assists',

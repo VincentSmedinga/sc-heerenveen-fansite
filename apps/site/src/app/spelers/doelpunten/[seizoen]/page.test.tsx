@@ -14,7 +14,6 @@ import {
   getReportSeasons,
 } from '#src/matches'
 import { getReportAddresses } from '#src/report-data'
-import { getSeasonPlayerStats } from '#src/season-player-stats'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
 import { figuresData, noReports } from '#src/test-report-figures'
@@ -33,7 +32,6 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getReportSeasons: vi.fn(),
 }))
 vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
-vi.mock('#src/season-player-stats', () => ({ getSeasonPlayerStats: vi.fn() }))
 vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
@@ -159,7 +157,6 @@ beforeEach(() => {
   vi.mocked(getPersonBirthDates).mockResolvedValue(new Map())
   vi.mocked(getReportSeasons).mockResolvedValue([])
   vi.mocked(getReportAddresses).mockResolvedValue(new Map())
-  vi.mocked(getSeasonPlayerStats).mockResolvedValue([])
   vi.mocked(getSeasonReportFigures).mockReset()
   vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
 })

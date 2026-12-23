@@ -6,7 +6,6 @@ import {
   matchPageAnchors,
   publishedAnchors,
   seasonInvolvementAnchors,
-  seasonMinutesPerGoalAnchors,
   seasonPitchAnchors,
 } from './anchors'
 
@@ -45,24 +44,14 @@ describe('the published anchors', () => {
     ).toEqual([])
   })
 
-  it('are on Doelpunten for a season with enough reports too, in Dutch and apart from the other anchors there', () => {
-    expect(seasonMinutesPerGoalAnchors.every((anchor) => isAnchorId(anchor))).toBe(true)
-    expect(
-      seasonMinutesPerGoalAnchors.filter(
-        (anchor) =>
-          publishedAnchors['/spelers/doelpunten']!.includes(anchor) || seasonInvolvementAnchors.includes(anchor),
-      ),
-    ).toEqual([])
-  })
-
-  it('has Assists and Invallers die scoorden on Doelpunten, no longer on Speeltijd, and none of the four on both', () => {
+  it('has Assists and Invallers die scoorden on Doelpunten, no longer on Speeltijd, and none of the three on both', () => {
     const goals = publishedAnchors['/spelers/doelpunten']!
     const playingTime = publishedAnchors['/spelers/speeltijd']!
 
     expect(goals).toEqual(expect.arrayContaining(['assists', 'invallers-die-scoorden']))
     expect(
-      [...seasonInvolvementAnchors, ...seasonMinutesPerGoalAnchors, 'assists', 'invallers-die-scoorden'].filter(
-        (anchor) => playingTime.includes(anchor),
+      [...seasonInvolvementAnchors, 'assists', 'invallers-die-scoorden'].filter((anchor) =>
+        playingTime.includes(anchor),
       ),
     ).toEqual([])
   })

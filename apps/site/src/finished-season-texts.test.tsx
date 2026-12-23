@@ -232,11 +232,6 @@ describe('the cards with the figures of the reports in a season that is over', (
     ['substituted', 'Nog niemand viel in.', 'In 2007/08 viel niemand in.'],
     ['cards', 'Nog geen kaarten.', 'In 2007/08 kreeg niemand een kaart.'],
     [
-      'minutesPerGoal',
-      'Nog niemand maakte 3 doelpunten in de verslagen.',
-      'In de verslagen van 2007/08 maakte niemand 3 doelpunten.',
-    ],
-    [
       'goalInvolvement',
       'Er is nog geen doelpunt of assist in de verslagen.',
       'In de verslagen van 2007/08 staat geen doelpunt of assist.',
