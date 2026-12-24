@@ -222,8 +222,8 @@ Dit mag een tekst zeggen, in gewone woorden, als het bij de speler past:
   De vijftien jaar daarna waren minder goed.
 - We waren een kleine club uit een kleine plaats, dus de komst van een grote naam was bijzonder.
 
-Geen bedragen.
-Zegt Wikipedia hoeveel meer een club voor hem betaalde dan wij, dan mag de verhouding als vast feit.
+Geen bedragen, en ook geen verhouding tussen bedragen.
+Dat een club een recordbedrag voor hem betaalde, mag als vast feit.
 
 ## Voorbeelden
 
