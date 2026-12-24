@@ -9,13 +9,27 @@ import {
   isPlayerSlug,
   lostLetters,
   personSlug,
+  playerAssistSlugs,
+  playerCardSlugs,
+  playerCleanSheetSlugs,
   playerGoalSlugs,
   playerSlugs,
   searchPlayers,
   slugLetters,
   updatePlayerAddresses,
 } from './person-slugs.ts'
-import { clubs, matchAppearances, matches, matchGoals, matchReports, persons, personSlugs, players } from './schema.ts'
+import {
+  clubs,
+  matchAppearances,
+  matchCards,
+  matches,
+  matchGoals,
+  matchReports,
+  matchSubstitutions,
+  persons,
+  personSlugs,
+  players,
+} from './schema.ts'
 import { madeUpSquad } from './seed.ts'
 import { createTestDatabase } from './test-database.ts'
 
@@ -208,6 +222,126 @@ describe('playerGoalSlugs', () => {
     await addGoal(season, {}, lineUpRow!.id)
 
     expect(await playerGoalSlugs(database.db)).toEqual(['jan-de-vries', 'klaas-kuipers', 'piet-pietersen'])
+  })
+})
+
+describe('the list pages besides the goals (#2526)', () => {
+  let clubNumber = 0
+
+  beforeEach(async () => {
+    for (const table of ['match_goals', 'matches', 'clubs']) {
+      await database.pool.query(`DELETE FROM ${table}`)
+    }
+  })
+
+  /** A played match of 2004/05 with a report, and the appearance of each player in it. */
+  async function addMatch(playerIds: number[], { goalsAgainst = 0, status = 'klaar' as 'bezig' | 'klaar' } = {}) {
+    clubNumber += 1
+    const [club] = await database.db
+      .insert(clubs)
+      .values({ name: `Proefclub ${clubNumber}`, slug: `proefclub-${clubNumber}` })
+      .$returningId()
+    const [match] = await database.db
+      .insert(matches)
+      .values({
+        clubId: club!.id,
+        competition: 'Eredivisie',
+        dateText: '1 september',
+        goalsAgainst,
+        goalsFor: 1,
+        home: true,
+        matchDate: '2004-09-01',
+        opponent: 'Proefclub',
+        round: `Speelronde ${clubNumber}`,
+        season: '2004/05',
+        status: 'played',
+      })
+      .$returningId()
+    const matchId = match!.id
+
+    await database.db.insert(matchReports).values({ matchId, status })
+
+    const appearances = []
+
+    for (const [index, playerId] of playerIds.entries()) {
+      const [appearance] = await database.db
+        .insert(matchAppearances)
+        .values({
+          matchId,
+          ours: true,
+          place: index + 1,
+          playerId,
+          shirtNumber: index + 2,
+          sourceName: 'Speler',
+          starter: true,
+        })
+        .$returningId()
+
+      appearances.push(appearance!.id)
+    }
+
+    return { appearances, matchId }
+  }
+
+  async function addPlayer(name: string, line: 'aanvaller' | 'verdediger') {
+    const id = await addPerson(name)
+
+    await database.db.update(persons).set({ line }).where(eq(persons.id, id))
+
+    const [row] = await database.db.select({ id: players.id }).from(players).where(eq(players.personId, id))
+
+    return row!.id
+  }
+
+  it('lists who gave an assist, and who has a card in a finished report', async () => {
+    const jan = await addPlayer('Jan de Vries', 'aanvaller')
+    const piet = await addPlayer('Piet Pietersen', 'aanvaller')
+    const open = await addPlayer('Kees Keizer', 'aanvaller')
+
+    await updatePlayerAddresses(database.db)
+
+    const done = await addMatch([jan, piet])
+    const busy = await addMatch([open], { status: 'bezig' })
+
+    await database.db.insert(matchGoals).values({
+      assistAppearanceId: done.appearances[0],
+      matchId: done.matchId,
+      ours: true,
+      sourceName: 'Ander',
+    })
+    await database.db.insert(matchCards).values([
+      { appearanceId: done.appearances[1]!, kind: 'geel', matchId: done.matchId, ours: true },
+      { appearanceId: busy.appearances[0]!, kind: 'geel', matchId: busy.matchId, ours: true },
+    ])
+
+    expect(await playerAssistSlugs(database.db)).toEqual(['jan-de-vries'])
+    expect(await playerCardSlugs(database.db)).toEqual(['piet-pietersen'])
+  })
+
+  it('lists a defender who played a clean sheet from start to end', async () => {
+    const whole = await addPlayer('Jan de Vries', 'verdediger')
+    const off = await addPlayer('Piet Pietersen', 'verdediger')
+    const sentOff = await addPlayer('Kees Keizer', 'verdediger')
+    const forward = await addPlayer('Aad Aanvaller', 'aanvaller')
+    const conceded = await addPlayer('Bert Bakker', 'verdediger')
+
+    await updatePlayerAddresses(database.db)
+
+    const clean = await addMatch([whole, off, sentOff, forward])
+
+    await addMatch([conceded], { goalsAgainst: 1 })
+    await database.db.insert(matchSubstitutions).values({
+      appearanceInId: clean.appearances[3]!,
+      appearanceOutId: clean.appearances[1]!,
+      matchId: clean.matchId,
+      minute: 60,
+      ours: true,
+    })
+    await database.db
+      .insert(matchCards)
+      .values({ appearanceId: clean.appearances[2]!, kind: 'rood', matchId: clean.matchId, minute: 70, ours: true })
+
+    expect(await playerCleanSheetSlugs(database.db)).toEqual(['jan-de-vries'])
   })
 })
 

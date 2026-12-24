@@ -264,9 +264,52 @@ async function addProefmanPage(database) {
       "UPDATE match_goals g JOIN matches m ON m.id = g.match_id SET g.person_id = ? WHERE g.wikipedia_page = 'Wouter Proefman' AND g.ours = 1 AND m.season = ?",
       [insertId, seasonsAgo(1)],
     )
+    await addProefmanReport(pool, insertId)
   } finally {
     await close()
   }
+}
+
+/**
+ * A finished report of the match of last season that ended without a goal against: the made-up
+ * scorer with a yellow card and an assist, and a made-up goalkeeper who played it whole, so
+ * the pages with assists, cards and clean sheets exist (#2526).
+ */
+async function addProefmanReport(pool, personId) {
+  const [[{ id }]] = await pool.query(
+    'SELECT m.id FROM matches m JOIN match_goals g ON g.match_id = m.id WHERE m.season = ? AND m.goals_against = 0 AND g.person_id = ?',
+    [seasonsAgo(1), personId],
+  )
+  const [[{ playerId }]] = await pool.query('SELECT id AS playerId FROM players WHERE person_id = ?', [personId])
+  const [{ insertId: keeper }] = await pool.query(
+    "INSERT INTO persons (name, given_name, family_name, line, country, slug) VALUES ('Wouter Proefkeeper', 'Wouter', 'Proefkeeper', 'doelman', 'NL', 'wouter-proefkeeper')",
+  )
+
+  await pool.query("INSERT INTO person_slugs (slug, person_id) VALUES ('wouter-proefkeeper', ?)", [keeper])
+
+  const [{ insertId: keeperRow }] = await pool.query(
+    "INSERT INTO players (season, name, search_term, person_id) VALUES (?, 'Wouter Proefkeeper', 'proefkeeper', ?)",
+    [seasonsAgo(1), keeper],
+  )
+
+  await pool.query("INSERT INTO match_reports (match_id, status) VALUES (?, 'klaar')", [id])
+
+  const appear = async (player, name, place) => {
+    const [{ insertId }] = await pool.query(
+      'INSERT INTO match_appearances (match_id, ours, player_id, name, starter, place) VALUES (?, 1, ?, ?, 1, ?)',
+      [id, player, name, place],
+    )
+
+    return insertId
+  }
+  const scorer = await appear(playerId, 'Wouter Proefman', 1)
+
+  await appear(keeperRow, 'Wouter Proefkeeper', 2)
+  await pool.query(
+    "INSERT INTO match_cards (match_id, ours, appearance_id, kind, minute) VALUES (?, 1, ?, 'geel', 33)",
+    [id, scorer],
+  )
+  await pool.query('UPDATE match_goals SET assist_appearance_id = ? WHERE match_id = ? AND minute = 60', [scorer, id])
 }
 
 /**
@@ -682,7 +725,8 @@ async function checkSitemap(siteOrigin, { clubs: hasClubs }) {
   const reports = rest.filter((location) => location.startsWith(`${siteOrigin}/wedstrijden/`))
   const players = rest.filter((location) => /\/spelers\/[a-z0-9-]+$/u.test(location))
   const goalPages = rest.filter((location) => /\/spelers\/[a-z0-9-]+\/doelpunten$/u.test(location))
-  assert.equal(rest.length, clubs.length + reports.length + players.length + goalPages.length)
+  const listPages = rest.filter((location) => /\/spelers\/[a-z0-9-]+\/(assists|kaarten|de-nul)$/u.test(location))
+  assert.equal(rest.length, clubs.length + reports.length + players.length + goalPages.length + listPages.length)
   assert.equal(
     clubs.includes(`${siteOrigin}/tegenstanders/testdorp-fc`),
     hasClubs,
@@ -1712,6 +1756,20 @@ await withEmptyDatabase((database) =>
     assert.match(scoredHtml, /<h1[^>]*>Doelpunten van (<!-- -->)?Wouter Proefman<\/h1>/)
     assert.match(scoredHtml, /<title>Doelpunten van Wouter Proefman – Spelers – sc Heerenveen Fansite<\/title>/)
     assertOneCredit(scoredHtml, 'the page of the goals of a player')
+
+    // The pages with assists, cards and clean sheets (#2526).
+    for (const [address, heading] of [
+      ['wouter-proefman/assists', 'Assists van'],
+      ['wouter-proefman/kaarten', 'Kaarten van'],
+      ['wouter-proefkeeper/de-nul', 'Keer de nul van'],
+    ]) {
+      const listPage = await fetch(`${origin}/spelers/${address}`)
+      const listHtml = await listPage.text()
+      assert.equal(listPage.status, 200, address)
+      assert.match(listHtml, new RegExp(`<h1[^>]*>${heading} (<!-- -->)?Wouter Proef`), address)
+      assertOneCredit(listHtml, address)
+    }
+    assert.equal((await fetch(`${origin}/spelers/wouter-proefman/de-nul`)).status, 404)
 
     // The overview of all players (#1138), by name and by country: each its own address with
     // Spelers as the current part of the menu, the made-up player from the seed under his

@@ -8,8 +8,20 @@ import { loadArchive } from '../fans/fantest-months'
 import { urlOf } from '../metadata'
 import { clubScorersAddress, clubScorersMinimum, getClubRecords, opponentsPath } from '../opponents'
 import { pages } from '../pages'
-import { playerGoalsListAddress } from '../player-address'
-import { getPlayerGoalSlugs, getPlayerSlugs, playerAddress } from '../player-page'
+import {
+  playerAssistsListAddress,
+  playerCardsListAddress,
+  playerCleanSheetsListAddress,
+  playerGoalsListAddress,
+} from '../player-address'
+import {
+  getPlayerAssistSlugs,
+  getPlayerCardSlugs,
+  getPlayerCleanSheetSlugs,
+  getPlayerGoalSlugs,
+  getPlayerSlugs,
+  playerAddress,
+} from '../player-page'
 import { getAllReportAddresses } from '../report-data'
 
 // Reads SITE_ENV on every request, like robots.txt. Without this, Next.js builds sitemap.xml
@@ -19,8 +31,8 @@ export const dynamic = 'force-dynamic'
 /**
  * The pages of the site, the published articles, the page of each club we played and, for a
  * club we played at least `clubScorersMinimum` times, its page of scorers, the page of
- * each match that has one, the page of each player of ours (#1079), that of the goals of each
- * player who has one (#2525) and the months of the
+ * each match that has one, the page of each player of ours (#1079), the list pages of each
+ * player who has one (#2525, #2526) and the months of the
  * Fankwis (#1480), as addresses and nothing else. Without the database the sitemap
  * has the pages alone, and the log says why: a search engine that finds no articles in it
  * doesn't drop them, but a sitemap that fails could be read as a site that is gone.
@@ -65,12 +77,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error(`Could not read the players for the sitemap: ${reasonOf(error)}`)
   }
 
-  try {
-    for (const slug of await getPlayerGoalSlugs()) {
-      entries.push({ url: urlOf(playerGoalsListAddress(slug)) })
+  const playerLists = [
+    ['goals', getPlayerGoalSlugs, playerGoalsListAddress],
+    ['assists', getPlayerAssistSlugs, playerAssistsListAddress],
+    ['cards', getPlayerCardSlugs, playerCardsListAddress],
+    ['clean sheets', getPlayerCleanSheetSlugs, playerCleanSheetsListAddress],
+  ] as const
+
+  for (const [what, slugs, address] of playerLists) {
+    try {
+      for (const slug of await slugs()) {
+        entries.push({ url: urlOf(address(slug)) })
+      }
+    } catch (error) {
+      console.error(`Could not read the players with ${what} for the sitemap: ${reasonOf(error)}`)
     }
-  } catch (error) {
-    console.error(`Could not read the players with goals for the sitemap: ${reasonOf(error)}`)
   }
 
   // The months of the Fankwis that are over are public: for a visitor the same for everyone.

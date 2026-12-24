@@ -1,33 +1,59 @@
-import { MatchIcon, Text } from '@fansite/design-system'
+import { MatchIcon, type MatchIconName, Text } from '@fansite/design-system'
 
 import type { ListedGoal } from './player-goal-list'
 
 import { MetaLine } from './MetaLine'
 
+/** What stands under a match for one thing he did: its icon, its name and the minute. */
+export type PlayerEvent = {
+  icon: MatchIconName
+  /** What a screen reader calls the icon, such as `Assist`. */
+  label: string
+  minute: number | undefined
+  stoppage: number | undefined
+  /** A word after the minute, such as `strafschop`. */
+  word?: string | undefined
+}
+
 /**
- * The line under a match on the page of his goals: the ball and the minute for each goal, in
- * the order of the clock, with "strafschop" after a penalty. A screen reader hears the icon as
- * "Doelpunt" and the minute as a minute.
+ * The line under a match on a list page of a player: the icon and the minute of each thing he
+ * did, in the order of the clock. A screen reader hears the icon by its name and the minute as
+ * a minute.
  */
-export function PlayerGoalLine({ goals }: { goals: readonly ListedGoal[] }) {
+export function PlayerEventLine({ events }: { events: readonly PlayerEvent[] }) {
   return (
     <MetaLine
-      parts={goals.map((goal, index) => (
-        <Goal goal={goal} key={index} />
+      parts={events.map((event, index) => (
+        <Event event={event} key={index} />
       ))}
     />
   )
 }
 
-function Goal({ goal: { minute, penalty, stoppage } }: { goal: ListedGoal }) {
+/** The line of his goals: the ball and the minute, with "strafschop" after a penalty. */
+export function PlayerGoalLine({ goals }: { goals: readonly ListedGoal[] }) {
+  return (
+    <PlayerEventLine
+      events={goals.map(({ minute, penalty, stoppage }) => ({
+        icon: 'goal',
+        label: 'Doelpunt',
+        minute,
+        stoppage,
+        word: penalty ? 'strafschop' : undefined,
+      }))}
+    />
+  )
+}
+
+function Event({ event: { icon, label, minute, stoppage, word } }: { event: PlayerEvent }) {
   const added = stoppage === undefined || stoppage === 0 ? '' : `+${stoppage}`
 
-  // Only the ball and the first word after it stay together: the rest may wrap, so a long line
+  // Only the icon and the first word after it stay together: the rest may wrap, so a long line
   // fits a narrow screen with large text.
   return (
     <Text as="span">
       <Text as="span" style={{ whiteSpace: 'nowrap' }}>
-        <MatchIcon label="Doelpunt" name="goal" />{' '}
+        <MatchIcon label={label} name={icon} />{' '}
         {minute === undefined ? (
           'minuut'
         ) : (
@@ -40,7 +66,7 @@ function Goal({ goal: { minute, penalty, stoppage } }: { goal: ListedGoal }) {
         )}
       </Text>
       {minute === undefined ? ' onbekend' : null}
-      {penalty ? ' strafschop' : null}
+      {word === undefined ? null : ` ${word}`}
     </Text>
   )
 }

@@ -136,7 +136,15 @@ describe('reading the seasons of a person', () => {
     ])
     expect(facts.appearances[0]?.match).toMatchObject({ opponent: expect.any(String), season: '2003/04' })
     expect(facts.goals).toHaveLength(4)
-    expect(facts.assists).toHaveLength(1)
+    // With the match and the minute of the goal, for the page of his assists (#2526).
+    expect(facts.assists).toEqual([
+      expect.objectContaining({ match: expect.objectContaining({ id: second }), minute: null }),
+    ])
+    // Every assisted goal of ours counts as known; the share is over the finished reports.
+    expect(facts.teamAssists).toEqual([
+      { assisted: 2, competition: 'Eredivisie', goals: 5, known: 2, season: '2003/04' },
+    ])
+    expect(facts.appearances[0]?.cards).toEqual([{ kind: 'geel-rood', minute: 80, stoppage: null }])
     // The assists of his goals, with the page of the player who gave it.
     expect(facts.assistGivers).toEqual([{ name: 'Verzonnen Maat', slug: 'verzonnen-maat' }])
     expect(facts.tables).toEqual([{ appearances: 30, assists: 4, season: '2003/04' }])
@@ -232,6 +240,7 @@ describe('reading the seasons of a person', () => {
       minutes: [],
       players: [],
       tables: [],
+      teamAssists: [],
     })
   })
 

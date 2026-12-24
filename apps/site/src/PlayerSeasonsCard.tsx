@@ -79,7 +79,7 @@ export function PlayerSeasonsCard({
   competition = 'all',
   competitions,
   goalkeeper,
-  goalsHref,
+  links = [],
   name,
   seasons,
 }: {
@@ -90,8 +90,8 @@ export function PlayerSeasonsCard({
   /** The competitions he played or scored in, which name the league. */
   competitions: readonly string[]
   goalkeeper: boolean
-  /** The page with all his goals (#2525), if he has one: the strip at the foot links to it. */
-  goalsHref?: string | undefined
+  /** The list pages he has (#2525, #2526): the strip at the foot links to each. */
+  links?: readonly { href: string; label: string }[]
   name: string
   seasons: readonly PlayerSeason[]
 }) {
@@ -141,9 +141,13 @@ export function PlayerSeasonsCard({
         Per seizoen
       </Heading>
       {hasMore ? <DataTable.More about="kolommen van Per seizoen">{dataTable}</DataTable.More> : dataTable}
-      {goalsHref === undefined ? null : (
+      {links.length === 0 ? null : (
         <Card.Strip tone="blue">
-          <CardLink href={goalsHref}>Alle doelpunten</CardLink>
+          {links.map((link) => (
+            <CardLink href={link.href} key={link.href}>
+              {link.label}
+            </CardLink>
+          ))}
         </Card.Strip>
       )}
     </Card>

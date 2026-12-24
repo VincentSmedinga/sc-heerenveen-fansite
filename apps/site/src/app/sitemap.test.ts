@@ -4,15 +4,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { pages } from '../pages'
 import sitemap from './sitemap'
 
-const { getAllReportAddresses, getClubRecords, getPlayerGoalSlugs, getPlayerSlugs, getPublishedArticles, loadArchive } =
-  vi.hoisted(() => ({
-    getAllReportAddresses: vi.fn(),
-    getClubRecords: vi.fn(),
-    getPlayerGoalSlugs: vi.fn(),
-    getPlayerSlugs: vi.fn(),
-    getPublishedArticles: vi.fn(),
-    loadArchive: vi.fn(),
-  }))
+const {
+  getAllReportAddresses,
+  getClubRecords,
+  getPlayerAssistSlugs,
+  getPlayerCardSlugs,
+  getPlayerCleanSheetSlugs,
+  getPlayerGoalSlugs,
+  getPlayerSlugs,
+  getPublishedArticles,
+  loadArchive,
+} = vi.hoisted(() => ({
+  getAllReportAddresses: vi.fn(),
+  getClubRecords: vi.fn(),
+  getPlayerAssistSlugs: vi.fn(),
+  getPlayerCardSlugs: vi.fn(),
+  getPlayerCleanSheetSlugs: vi.fn(),
+  getPlayerGoalSlugs: vi.fn(),
+  getPlayerSlugs: vi.fn(),
+  getPublishedArticles: vi.fn(),
+  loadArchive: vi.fn(),
+}))
 
 vi.mock('../articles', () => ({ getPublishedArticles }))
 vi.mock('../database', () => ({ getDatabase: () => ({ db: {} }) }))
@@ -25,6 +37,9 @@ vi.mock('../opponents', () => ({
 }))
 vi.mock('../report-data', () => ({ getAllReportAddresses }))
 vi.mock('../player-page', () => ({
+  getPlayerAssistSlugs,
+  getPlayerCardSlugs,
+  getPlayerCleanSheetSlugs,
   getPlayerGoalSlugs,
   getPlayerSlugs,
   playerAddress: (slug: string) => `/spelers/${slug}`,
@@ -40,8 +55,11 @@ const notInSitemap: string[] = [
   // The form of a fan's story at a player and the stories at a player (#2233): as above.
   '/fans/fan-e-tribune/spelers/[speler]',
   '/spelers/[seizoen]/tribune',
-  // The goals of a player (#2525): the sitemap lists them from the database.
+  // The lists of a player (#2525, #2526): the sitemap lists them from the database.
   '/spelers/[seizoen]/doelpunten',
+  '/spelers/[seizoen]/assists',
+  '/spelers/[seizoen]/kaarten',
+  '/spelers/[seizoen]/de-nul',
   '/wedstrijden/[seizoen]/[wedstrijd]/tribune',
   '/beheer',
   '/beheer/accounts',
@@ -196,8 +214,10 @@ beforeEach(() => {
   getAllReportAddresses.mockResolvedValue([])
   getPlayerSlugs.mockReset()
   getPlayerSlugs.mockResolvedValue([])
-  getPlayerGoalSlugs.mockReset()
-  getPlayerGoalSlugs.mockResolvedValue([])
+  for (const slugs of [getPlayerGoalSlugs, getPlayerAssistSlugs, getPlayerCardSlugs, getPlayerCleanSheetSlugs]) {
+    slugs.mockReset()
+    slugs.mockResolvedValue([])
+  }
 })
 
 afterEach(() => {
@@ -321,13 +341,31 @@ describe('sitemap', () => {
     ])
   })
 
-  it('lists the page of the goals of each player who has one', async () => {
+  it('lists each list page of each player who has one', async () => {
     vi.stubEnv('SITE_ENV', 'production')
     getPlayerGoalSlugs.mockResolvedValue(['jan-de-vries'])
+    getPlayerAssistSlugs.mockResolvedValue(['piet-pietersen'])
+    getPlayerCardSlugs.mockResolvedValue(['jan-de-vries'])
+    getPlayerCleanSheetSlugs.mockResolvedValue(['kees-keeper'])
 
     expect((await sitemap()).slice(pages.length)).toEqual([
       { url: 'https://sc.heerenveen.org/spelers/jan-de-vries/doelpunten' },
+      { url: 'https://sc.heerenveen.org/spelers/piet-pietersen/assists' },
+      { url: 'https://sc.heerenveen.org/spelers/jan-de-vries/kaarten' },
+      { url: 'https://sc.heerenveen.org/spelers/kees-keeper/de-nul' },
     ])
+  })
+
+  it('goes on with the other lists when one of them cannot be read', async () => {
+    vi.stubEnv('SITE_ENV', 'production')
+    getPlayerAssistSlugs.mockRejectedValue(new Error('connect ECONNREFUSED 127.0.0.1:3306'))
+    getPlayerCardSlugs.mockResolvedValue(['jan-de-vries'])
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    expect((await sitemap()).slice(pages.length)).toEqual([
+      { url: 'https://sc.heerenveen.org/spelers/jan-de-vries/kaarten' },
+    ])
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('the players with assists'))
   })
 
   it('still lists the pages, and says why in the log, when the database cannot give the players', async () => {
