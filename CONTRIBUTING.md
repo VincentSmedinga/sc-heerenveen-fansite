@@ -270,7 +270,8 @@ printf '%s\n' '<titel>' | pnpm exec commitlint
   Nooit "ingestion".
 - **Beslissingen:** een echte keuze tussen alternatieven komt in een eigen bestand in de map van het onderdeel in [`docs/beslissingen/`](docs/beslissingen/), in het Nederlands en in het vaste formaat: datum, besluit, waarom en alternatieven.
   [`index.md`](docs/beslissingen/index.md) noemt de onderdelen, de bestandsnaam en het formaat.
-  Zoek de beslissingen over je onderwerp met `git grep` en lees die; de reviewer doet dat ook.
+  Zoek de beslissingen over je onderwerp met `git grep` en lees die.
+  De reviewer doet dat ook, met de opdracht onder _Reviews_ in [`AGENTS.md`](AGENTS.md).
 - **Dependencies:** alleen exacte versies.
   Voeg er geen toe als een paar regels code genoeg zijn.
 
