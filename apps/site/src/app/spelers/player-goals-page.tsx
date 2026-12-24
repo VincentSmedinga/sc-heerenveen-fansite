@@ -25,9 +25,6 @@ import { readMatchAddresses, readPlayerCredit } from './player-page'
 /** The line under the list of a season in which not every goal of ours has its maker. */
 export const unknownScorersNote = 'Niet van elke wedstrijd van dit seizoen kennen we de doelpuntenmakers.'
 
-/** What a season says when we don't know of any match in which he scored. */
-export const noKnownGoalsNote = 'Van dit seizoen weten we niet in welke wedstrijden hij scoorde.'
-
 /** The line at the foot of the page. */
 export const leftOutNote = 'Eigen doelpunten en doelpunten tegen ons tellen niet mee.'
 
@@ -126,7 +123,7 @@ export async function PlayerGoalsPageView({
         matchHref={({ competition, round, season }) => addresses.get(season)?.get(`${competition}|${round}`)}
         missing={unknownScorersNote}
         name={`De doelpunten van ${page.name}`}
-        nothing={noKnownGoalsNote}
+        nothing={unknownScorersNote}
         seasons={seasons}
       />
       <Page.Cell area="note">

@@ -6,13 +6,7 @@ import { loadPlayerSeasonFacts, type PlayerSeasonFacts } from '#src/player-seaso
 import { getReportAddresses } from '#src/report-data'
 import { withoutIcons } from '#src/without-icons'
 
-import {
-  leftOutNote,
-  noKnownGoalsNote,
-  playerGoalsMetadata,
-  PlayerGoalsPageView,
-  unknownScorersNote,
-} from './player-goals-page'
+import { leftOutNote, playerGoalsMetadata, PlayerGoalsPageView, unknownScorersNote } from './player-goals-page'
 
 vi.mock('#src/player-page', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -124,11 +118,11 @@ describe('the page of the goals of a player', () => {
     expect(html.indexOf('2003/04</h2>')).toBeLessThan(html.indexOf('2002/03</h2>'))
     expect(html).toContain('2 doelpunten')
     expect(html).toContain('niet bekend')
-    expect(html).toContain(noKnownGoalsNote)
-    expect(html).not.toContain(unknownScorersNote)
+    // 2002/03 has no goal of his and misses a maker: "niet bekend" and the sentence.
+    expect(html.slice(html.indexOf('2002/03</h2>'))).toContain(unknownScorersNote)
     expect(html).toContain('minuut 12')
-    expect(html).toContain('minuut onbekend')
-    expect(html).toContain('strafschop')
+    // Only the first word is bound to the ball, so the rest of the line can wrap.
+    expect(html).toContain('minuut</span> onbekend strafschop')
     expect(html).toContain('href="/wedstrijden/2003-04/x"')
     expect(html).toContain('Testclub 2')
     expect(html).toContain(leftOutNote)

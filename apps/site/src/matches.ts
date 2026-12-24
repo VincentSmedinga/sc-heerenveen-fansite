@@ -1563,7 +1563,12 @@ export type SpecialGoals = {
 }
 
 /** A player of a place, with the goals per match and the matches scored in, when known. */
-type ScorerOfPlace = TopScorer & { goalsPerMatch?: string; matches?: TopScorersTableMatch[] }
+type ScorerOfPlace = TopScorer & {
+  goalsPerMatch?: string
+  matches?: TopScorersTableMatch[]
+  /** The way to all his goals, under an opened row (#2525). */
+  matchesLink?: { href: string; label: string }
+}
 
 /**
  * What a goal counts for: the person behind it, else the player it is linked to, else the
