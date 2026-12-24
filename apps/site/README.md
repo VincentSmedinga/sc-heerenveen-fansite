@@ -522,7 +522,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Per dag en tijd heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
   Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
-- **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabel waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
+- **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabellen (een per helft) waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
   De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in de lijsten Thuis en Uit (`CleanSheetLists`, zie _De spelers_).
 - **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen, bij een seizoen met links Toeschouwers en rechts Scheidsrechters in Nederland, Scheidsrechters in Europa, Stadions en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het aantal scheidsrechters, het gemiddelde thuis en de drukste thuiswedstrijd.
   Een kerngetal zonder gegevens ontbreekt.
@@ -827,6 +827,8 @@ De pagina van een speler heeft die balk ook (`playerShortcutsOf` in `src/player-
 De kaart Mijlpalen (`PlayerMilestonesCard`, #2475) staat na Per seizoen.
 Droeg een speler in een seizoen twee rugnummers, dan tonen Per seizoen en Loopbaan beide (`ShirtNumber`, #2493).
 De grafiek per seizoen toont achter elk getal de gespeelde wedstrijden, behalve bij een verdediger en bij de doelpunten van een seizoen met maar een deel van de opstellingen, en Wanneer hij scoort heeft een tabel per helft (#2493).
+De eerste kolom van die tabellen heet "Eerste helft" of "Tweede helft", ook bij Doelpunten per kwartier (#2498).
+De nul per seizoen laat een seizoen zonder gespeelde wedstrijd weg.
 `src/player-milestones.ts` kiest het debuut, het basisdebuut, het eerste doelpunt (keeper en verdediger: de eerste keer de nul) en de laatste wedstrijd, en alleen wat zeker is.
 De regels staan in `docs/beslissingen/site.md`, en Loopbaan laat die momenten weg.
 In de kaart "Tegen ons" (`PlayerAgainstCard`) staat een balletje voor elk doelpunt.
@@ -1244,7 +1246,7 @@ Hebben sommige doelpunten wel een minuut, maar telt de kaart zo geen doelpunt, d
 Op de pagina van een club volgt de kaart Resultaten sinds de schakelaar ook niet: hij telt de Eredivisie, omdat de grafiek twee wedstrijden per seizoen kan tonen en een bekerwedstrijd of play-offwedstrijd geen vaste plek in een seizoen heeft.
 Een bekerwedstrijd en een play-offwedstrijd tellen met de score na de verlenging.
 Een strafschoppenserie telt niet mee in de doelpunten, maar wel in de uitkomst: een wedstrijd die gelijk eindigt en op strafschoppen wordt beslist, is een winst of een verlies.
-Doelpunten in de verlenging blijven buiten de tabel van Doelpunten per kwartier, met de zin die dat zegt; de twee zinnen eronder tellen ze wel.
+Doelpunten in de verlenging blijven buiten de tabellen van Doelpunten per kwartier, met de zin die dat zegt; de twee zinnen eronder tellen ze wel.
 Die kaart en de twee zinnen tellen een wedstrijd alleen als we van elk doelpunt de minuut kennen, of als hij in 0–0 eindigde (`goalsPerQuarter` in `src/matches.ts`).
 De hulpfuncties in `src/matches.ts` krijgen de keuze als laatste argument (`CompetitionChoice`); wie het weglaat, krijgt wat de kaart tot nu toe deed.
 

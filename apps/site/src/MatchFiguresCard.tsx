@@ -1,4 +1,4 @@
-import { Card, Heading, MatchFigures, type MatchFiguresRow, Text } from '@fansite/design-system'
+import { Card, Heading, MatchFigures, type MatchFiguresRow } from '@fansite/design-system'
 import { homeFirst } from '@fansite/design-system/score'
 
 import { ourClub } from '#src/match-page'
@@ -27,7 +27,6 @@ export function MatchFiguresCard({
       <Heading id="cijfers" level={2}>
         Cijfers
       </Heading>
-      <Text>Over de hele wedstrijd.</Text>
       <MatchFigures away={away} home={atHome} rows={rows} />
     </Card>
   )

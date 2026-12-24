@@ -3168,6 +3168,7 @@
   Een regel achter de naam, zoals bij de hoofdtrainers in #812, die de gedeelde rijen laat staan.
 - **Later:** dit vervangt voor kaarten met D/W het besluit van 4 november 2026 dat spelers met evenveel doelpunten één rij delen (_Spelers met evenveel doelpunten delen één rij in de korte tabel met doelpuntenmakers_).
 - **Later:** zie _De doelpuntenmakers van een seizoen tonen minuten per doelpunt in een kolom die te sorteren is_ (23 december 2026): de kolom doelpunten per wedstrijd is weg.
+- **Later:** `listSeasonPlayerStats` is weg, want niets gebruikte haar meer (24 december 2026, #2498).
 
 ## Geen frames en geen vensters met een opener: `frame-ancestors 'none'`, `X-Frame-Options: DENY` en COOP `same-origin`
 
@@ -13224,6 +13225,7 @@
 - **Alternatieven:** een gewone tabel met het hogere getal vet (goedkoopst, maar het slechtst te overzien); drie balken en de rest achter "Meer cijfers" (korter, maar verbergt getallen); de kaart over de volle breedte onder de wedstrijd; een bronregel onder de kaart; geen kaart voor de oude wedstrijden.
 - **Niet nu:** getallen per helft en statistieken per speler per wedstrijd: de kaart blijft kort, en beide kunnen later in een eigen issue.
 - **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): de kaart staat in de rechterkolom, onder Gegevens.
+- **Later:** de zin "Over de hele wedstrijd." staat niet meer onder de kop (24 december 2026, #2498); zie _De tabellen per kwartier heten "Eerste helft" en "Tweede helft", en een seizoen zonder wedstrijd heeft geen balk_.
 
 ## De uitslag op het verslagformulier en bij Verslag plakken staat in de volgorde van de kop
 
@@ -13898,6 +13900,21 @@
 - **Waarom:** 16 doelpunten zegt meer als je weet in hoeveel wedstrijden, en de kaart met de kwartieren wordt half zo lang.
   Naast het seizoen drukten de twee getallen het seizoen in drie stukken.
 - **Alternatieven:** het aantal in een eigen kolom met een kop; één lange tabel.
+- **Later:** zie _De tabellen per kwartier heten "Eerste helft" en "Tweede helft", en een seizoen zonder wedstrijd heeft geen balk_ (24 december 2026).
+
+## De tabellen per kwartier heten "Eerste helft" en "Tweede helft", en een seizoen zonder wedstrijd heeft geen balk
+
+- **Datum:** 24 december 2026
+- **Besluit:** vier kleine wensen (#2498).
+  - **Kwartieren:** "Doelpunten per kwartier" en "Wanneer hij scoort" hebben elk een tabel per helft, met de legenda één keer eronder.
+    De kop van de eerste kolom is "Eerste helft" of "Tweede helft" in plaats van "Kwartier" (`quarter-halves.ts`), en het bijschrift noemt de helft en de minuten.
+  - **De nul per seizoen:** een seizoen waarin de doelman niet speelde, heeft geen balk.
+    "Per seizoen" houdt alle seizoenen.
+  - **Cijfers:** de kaart op de pagina van een wedstrijd heeft geen zin meer onder haar kop.
+  - **Opruimen:** `listSeasonPlayerStats` in `packages/db` is weg.
+- **Waarom:** de kop zegt meer dan "Kwartier" en de tabel wordt half zo lang.
+  "0 / 0" met een lege balk zegt niets.
+- **Alternatieven:** "Kwartier" houden; de kop van de helft boven de tabel zetten; het seizoen met 0 wedstrijden tonen als "niet gespeeld".
 
 ## Fans en Beheer hebben de balk "Op deze pagina:" vanaf vijf kaarten
 

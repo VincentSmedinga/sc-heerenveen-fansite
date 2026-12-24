@@ -21,6 +21,7 @@ import type { GoalQuarters, HowHePlayed, HowPerMatch, PlayerRecord, SeasonBars, 
 
 import { counted, DataLine, missingData } from './DataLine'
 import { quarters } from './player-charts'
+import { quarterHalves } from './quarter-halves'
 
 /** The ids of the cards, for the headings that name them and the bar "Op deze pagina:". */
 export const playerChartIds = {
@@ -109,12 +110,6 @@ export function PlayerHowCard({ how, perMatch }: { how: HowHePlayed; perMatch?: 
   )
 }
 
-/** The two tables of Wanneer hij scoort: three quarters each, a half in each. */
-const halves = [
-  { caption: 'Zijn doelpunten per kwartier, de eerste helft', from: 0 },
-  { caption: 'Zijn doelpunten per kwartier, de tweede helft', from: 3 },
-] as const
-
 /**
  * The card "Wanneer hij scoort": six bars, one per quarter of an hour, and the same numbers in
  * two tables under them, a half each, for everyone who wants the figures and for a screen
@@ -138,11 +133,11 @@ export function PlayerQuartersCard({ quarters: goals }: { quarters: GoalQuarters
       />
       {/* Two halves side by side; where they don't fit, one under the other. */}
       <CardColumns compact>
-        {halves.map(({ caption, from }) => (
+        {quarterHalves.map(({ from, half, name }) => (
           <DataTable
-            caption={caption}
-            columns={['Kwartier', tableColumns.goals]}
-            key={caption}
+            caption={`Zijn doelpunten per kwartier, ${half}`}
+            columns={[name, tableColumns.goals]}
+            key={name}
             rows={quarters
               .slice(from, from + 3)
               .map((quarter, index) => ({ cells: [goals.counts[from + index] ?? 0], header: quarter }))}
