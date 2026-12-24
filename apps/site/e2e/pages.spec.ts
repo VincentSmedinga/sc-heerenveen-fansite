@@ -302,7 +302,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: `${playerPages.forward}/assists`, status: 200 },
   { path: `${playerPages.forward}/kaarten`, status: 200 },
   { path: `${playerPages.forward}/de-nul`, status: 404 },
-  { path: `${playerPages.goalkeeper}/de-nul`, status: 200 },
+  { path: `${playerPages.defender}/de-nul`, status: 200 },
   { path: `${playerPages.goalkeeper}/kaarten`, status: 404 },
   // The page Tegenstanders, a sub-page of Wedstrijden: the list, a club met in the league
   // (Testdorp FC), one with two names of its stadium (Voorbeeld United) and one met in the cup

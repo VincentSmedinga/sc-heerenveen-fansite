@@ -34,6 +34,8 @@ const people = [
   // A goalkeeper and a forward with figures (see playerFigures): complete, so the lists of the
   // admin that look for a missing line or country do not hold them.
   { country: 'NL', line: 'doelman', name: 'Verzonnen Doelman', page: null, seasons: ['2001/02', '2002/03'] },
+  // A defender with a clean sheet, whose row `addCleanSheet` puts in.
+  { country: 'NL', line: 'verdediger', name: 'Verzonnen Verdediger', page: null, seasons: [] },
   {
     birthDate: '1999-06-15',
     country: 'NL',
@@ -165,7 +167,7 @@ async function addFigures(db: ReturnType<typeof connect>['db']) {
 const forwardGoalName = 'Verzonnen Aanvaller (doelpunt)'
 
 /**
- * A report of one played match of last season without a goal against, with the goalkeeper from
+ * A report of one played match of last season without a goal against, with the defender from
  * start to end, so he has the page of clean sheets (#2526). Nothing is added when no such match
  * is free, as in a development database without the made-up season.
  */
@@ -173,7 +175,7 @@ async function addCleanSheet(db: ReturnType<typeof connect>['db']) {
   const now = new Date()
   // The season of `earlierSeason()` in earlier-season.ts, which this file does not import.
   const season = seasonOf(new Date(Date.UTC(now.getUTCFullYear() - 1, now.getUTCMonth(), now.getUTCDate())))
-  const [person] = await db.select({ id: persons.id }).from(persons).where(eq(persons.name, 'Verzonnen Doelman'))
+  const [person] = await db.select({ id: persons.id }).from(persons).where(eq(persons.name, 'Verzonnen Verdediger'))
   const [match] = await db
     .select({ id: matches.id })
     .from(matches)
@@ -195,7 +197,7 @@ async function addCleanSheet(db: ReturnType<typeof connect>['db']) {
 
   const [player] = await db
     .insert(players)
-    .values({ personId: person.id, searchTerm: 'doelman', season, sourceName: 'Verzonnen Doelman' })
+    .values({ personId: person.id, searchTerm: 'verdediger', season, sourceName: 'Verzonnen Verdediger' })
     .$returningId()
 
   await db.insert(matchReports).values({ matchId: match.id, source: lineupReportSource, status: 'klaar' })
@@ -205,8 +207,8 @@ async function addCleanSheet(db: ReturnType<typeof connect>['db']) {
     personId: person.id,
     place: 1,
     playerId: player?.id,
-    shirtNumber: 1,
-    sourceName: 'Verzonnen Doelman',
+    shirtNumber: 3,
+    sourceName: 'Verzonnen Verdediger',
     starter: true,
   })
 }
@@ -426,6 +428,7 @@ async function addLineups(db: ReturnType<typeof connect>['db']) {
  * his, and the address of a person in no squad of ours, which is "niet gevonden".
  */
 export const playerPages = {
+  defender: '/spelers/verzonnen-verdediger',
   forward: '/spelers/verzonnen-aanvaller',
   goalkeeper: '/spelers/verzonnen-doelman',
   old: '/spelers/proef-keeper',

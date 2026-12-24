@@ -214,7 +214,8 @@ export async function PlayerListPageView({
       </Page.Back>
       <Page.Cell area="head">
         <Heading level={1}>
-          {list.heading} {page.name}
+          {`${list.heading} `}
+          {page.name}
         </Heading>
       </Page.Cell>
       <Page.Toolbar>
