@@ -130,21 +130,53 @@
         "year": 1993,
         "source": "archive and Wikipedia"
       }
+    ],
+    "other": [
+      {
+        "note": "Vertrok in 1993 op huurbasis naar BV Veendam.",
+        "year": 1993,
+        "source": "archive"
+      }
     ]
   },
   "arek-radomski": {
+    "article": "Arkadiusz Radomski",
     "clubs": [
       {
         "club": "BV Veendam",
         "when": "before",
         "year": 1994,
         "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Austria Wien",
+        "when": "after",
+        "year": 2005,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "N.E.C.",
+        "when": "after",
+        "year": 2008,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Cracovia",
+        "when": "after",
+        "year": 2010,
+        "source": "Wikipedia"
       }
     ],
     "internationals": [
       {
         "team": "Polen",
         "source": "archive and Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Speelde voor ons 216 competitiewedstrijden.",
+        "source": "Wikipedia"
       }
     ]
   },
@@ -548,11 +580,39 @@
     ]
   },
   "hans-vonk": {
+    "article": "Hans Vonk (voetballer)",
+    "clubs": [
+      {
+        "club": "RKC Waalwijk",
+        "when": "before",
+        "year": 1993,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Ajax",
+        "when": "after",
+        "year": 2004,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Ajax Cape Town",
+        "when": "after",
+        "year": 2006,
+        "source": "Wikipedia"
+      }
+    ],
     "internationals": [
       {
         "team": "Zuid-Afrika",
         "year": 1998,
         "source": "archive and Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Speelde in 1998 met Zuid-Afrika op het WK.",
+        "year": 1998,
+        "source": "Wikipedia"
       }
     ]
   },
@@ -754,12 +814,20 @@
     ]
   },
   "johan-hansma": {
+    "article": "Johan Hansma",
     "clubs": [
       {
         "club": "FC Zwolle",
         "when": "before",
         "year": 1994,
         "source": "archive and Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Sloot in 2004 zijn loopbaan als speler bij ons af.",
+        "year": 2004,
+        "source": "Wikipedia"
       }
     ]
   },
@@ -786,6 +854,7 @@
     ]
   },
   "jon-dahl-tomasson": {
+    "article": "Jon Dahl Tomasson",
     "clubs": [
       {
         "club": "Køge",
@@ -815,7 +884,9 @@
     "internationals": [
       {
         "team": "Denemarken",
-        "source": "archive and Wikipedia"
+        "source": "archive and Wikipedia",
+        "caps": 112,
+        "year": 1997
       }
     ],
     "prizes": [
@@ -824,6 +895,23 @@
         "club": "sc Heerenveen",
         "year": 1996,
         "source": "archive and Wikipedia"
+      },
+      {
+        "prize": "Champions League",
+        "club": "AC Milan",
+        "year": 2003,
+        "source": "Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Maakte 52 doelpunten voor het nationale elftal van Denemarken.",
+        "source": "Wikipedia"
+      },
+      {
+        "note": "Debuteerde in 1997, als speler van sc Heerenveen, in het nationale elftal van Denemarken.",
+        "year": 1997,
+        "source": "Wikipedia"
       }
     ]
   },
@@ -838,6 +926,7 @@
     ]
   },
   "klaas-jan-huntelaar": {
+    "article": "Klaas-Jan Huntelaar",
     "clubs": [
       {
         "club": "PSV",
@@ -856,6 +945,38 @@
         "when": "before",
         "year": 2003,
         "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Ajax",
+        "when": "after",
+        "year": 2006,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Real Madrid",
+        "when": "after",
+        "year": 2009,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "AC Milan",
+        "when": "after",
+        "year": 2009,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Schalke 04",
+        "when": "after",
+        "year": 2010,
+        "source": "Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "Nederland",
+        "caps": 76,
+        "year": 2006,
+        "source": "Wikipedia"
       }
     ],
     "prizes": [
@@ -864,6 +985,12 @@
         "club": "AGOVV",
         "year": 2004,
         "source": "archive and Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Maakte 42 doelpunten voor het Nederlands elftal.",
+        "source": "Wikipedia"
       }
     ]
   },
@@ -994,18 +1121,27 @@
     ]
   },
   "mika-nurmela": {
+    "article": "Mika Nurmela",
     "clubs": [
       {
         "club": "Emmen",
         "when": "before",
         "year": 1999,
         "source": "archive and Wikipedia"
+      },
+      {
+        "club": "Kaiserslautern",
+        "when": "after",
+        "year": 2003,
+        "source": "Wikipedia"
       }
     ],
     "internationals": [
       {
         "team": "Finland",
-        "source": "archive and Wikipedia"
+        "source": "archive and Wikipedia",
+        "caps": 71,
+        "year": 1992
       }
     ]
   },
@@ -1273,6 +1409,7 @@
     ]
   },
   "rodion-camataru": {
+    "article": "Rodion Cămătaru",
     "clubs": [
       {
         "club": "Dinamo Boekarest",
@@ -1300,6 +1437,12 @@
         "club": "Dinamo Boekarest",
         "year": 1987,
         "source": "archive and Wikipedia"
+      },
+      {
+        "prize": "topschutter van Europa",
+        "club": "Dinamo Boekarest",
+        "year": 1987,
+        "source": "Wikipedia"
       }
     ],
     "matches": [
@@ -1312,6 +1455,12 @@
         "date": "1993-05-20",
         "note": "Hij kopte de bal erin.",
         "source": "archive"
+      }
+    ],
+    "other": [
+      {
+        "note": "Speelde voor ons 72 competitiewedstrijden en maakte 26 doelpunten.",
+        "source": "Wikipedia"
       }
     ]
   },
@@ -1534,6 +1683,455 @@
         "when": "after",
         "year": 2005,
         "source": "archive and Wikipedia"
+      }
+    ]
+  },
+  "ruud-van-nistelrooij": {
+    "article": "Ruud van Nistelrooij",
+    "clubs": [
+      {
+        "club": "FC Den Bosch",
+        "when": "before",
+        "year": 1993,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "PSV",
+        "when": "after",
+        "year": 1998,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Manchester United",
+        "when": "after",
+        "year": 2001,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Real Madrid",
+        "when": "after",
+        "year": 2006,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Hamburger SV",
+        "when": "after",
+        "year": 2010,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Málaga",
+        "when": "after",
+        "year": 2011,
+        "source": "Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "Nederland",
+        "caps": 70,
+        "year": 1998,
+        "source": "Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Speelde voor ons 31 competitiewedstrijden en maakte 13 doelpunten.",
+        "source": "Wikipedia"
+      },
+      {
+        "note": "Maakte 35 doelpunten voor het Nederlands elftal.",
+        "source": "Wikipedia"
+      }
+    ]
+  },
+  "alfred-finnbogason": {
+    "article": "Alfreð Finnbogason",
+    "clubs": [
+      {
+        "club": "Lokeren",
+        "when": "before",
+        "year": 2010,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Real Sociedad",
+        "when": "after",
+        "year": 2014,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "FC Augsburg",
+        "when": "after",
+        "year": 2016,
+        "source": "Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "IJsland",
+        "caps": 73,
+        "year": 2010,
+        "source": "Wikipedia"
+      }
+    ],
+    "prizes": [
+      {
+        "prize": "topscorer van de Eredivisie",
+        "club": "sc Heerenveen",
+        "year": 2014,
+        "source": "Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Maakte in 2013/14 als topscorer van de Eredivisie 29 doelpunten.",
+        "year": 2014,
+        "source": "Wikipedia"
+      }
+    ]
+  },
+  "hakim-ziyech": {
+    "article": "Hakim Ziyech",
+    "clubs": [
+      {
+        "club": "FC Twente",
+        "when": "after",
+        "year": 2014,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Ajax",
+        "when": "after",
+        "year": 2016,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Chelsea",
+        "when": "after",
+        "year": 2020,
+        "source": "Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "Marokko",
+        "year": 2015,
+        "source": "Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Kwam uit de jeugdopleiding van Heerenveen/Emmen.",
+        "source": "Wikipedia"
+      }
+    ]
+  },
+  "martin-odegaard": {
+    "article": "Martin Ødegaard",
+    "clubs": [
+      {
+        "club": "Real Madrid",
+        "when": "before",
+        "year": 2015,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Vitesse",
+        "when": "after",
+        "year": 2018,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Real Sociedad",
+        "when": "after",
+        "year": 2019,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Arsenal",
+        "when": "after",
+        "year": 2021,
+        "source": "Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Speelde anderhalf jaar op huurbasis van Real Madrid bij ons.",
+        "year": 2017,
+        "source": "Wikipedia"
+      },
+      {
+        "note": "Werd aanvoerder van Arsenal.",
+        "year": 2022,
+        "source": "Wikipedia"
+      }
+    ]
+  },
+  "ioan-andone": {
+    "other": [
+      {
+        "note": "Stopte na zijn tweede seizoen bij ons als speler.",
+        "source": "archive"
+      },
+      {
+        "note": "Werd later trainer van Roemeense clubs.",
+        "source": "archive"
+      }
+    ]
+  },
+  "erik-regtop": {
+    "article": "Erik Regtop",
+    "clubs": [
+      {
+        "club": "Ajax",
+        "when": "before",
+        "year": 1985,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Telstar",
+        "when": "before",
+        "year": 1987,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "FC Groningen",
+        "when": "before",
+        "year": 1989,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Bradford City",
+        "when": "after",
+        "year": 1996,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "FC Sankt Gallen",
+        "when": "after",
+        "year": 1997,
+        "source": "Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Promoveerde in 1993 met ons via de nacompetitie naar de Eredivisie.",
+        "year": 1993,
+        "source": "Wikipedia"
+      }
+    ]
+  },
+  "andries-noppert": {
+    "article": "Andries Noppert",
+    "clubs": [
+      {
+        "club": "NAC Breda",
+        "when": "before",
+        "year": 2014,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Foggia",
+        "when": "before",
+        "year": 2018,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "FC Dordrecht",
+        "when": "before",
+        "year": 2019,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Go Ahead Eagles",
+        "when": "before",
+        "year": 2021,
+        "source": "Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "Nederland",
+        "year": 2022,
+        "source": "Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Stond op het WK van 2022 in het doel van Nederland.",
+        "year": 2022,
+        "source": "Wikipedia"
+      },
+      {
+        "note": "Kwam uit de jeugdopleiding van sc Heerenveen.",
+        "source": "Wikipedia"
+      }
+    ]
+  },
+  "dirk-proper": {
+    "article": "Dirk Proper",
+    "clubs": [
+      {
+        "club": "N.E.C.",
+        "when": "before",
+        "year": 2019,
+        "source": "Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Brak bij N.E.C. door uit de eigen jeugdopleiding.",
+        "year": 2019,
+        "source": "Wikipedia"
+      }
+    ]
+  },
+  "sam-kersten": {
+    "article": "Sam Kersten",
+    "clubs": [
+      {
+        "club": "FC Den Bosch",
+        "when": "before",
+        "year": 2016,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "PEC Zwolle",
+        "when": "before",
+        "year": 2019,
+        "source": "Wikipedia"
+      }
+    ],
+    "matches": [
+      {
+        "date": "2025-04-04",
+        "note": "Dit was het eerste doelpunt van zijn loopbaan.",
+        "source": "Wikipedia"
+      }
+    ]
+  },
+  "nordin-bakker": {
+    "article": "Nordin Bakker",
+    "clubs": [
+      {
+        "club": "FC Volendam",
+        "when": "before",
+        "year": 2018,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Beroe Stara Zagora",
+        "when": "before",
+        "year": 2021,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Almere City",
+        "when": "before",
+        "year": 2022,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "FC Midtjylland",
+        "when": "after",
+        "year": 2026,
+        "source": "Wikipedia"
+      }
+    ]
+  },
+  "thomas-prager": {
+    "article": "Thomas Prager",
+    "clubs": [
+      {
+        "club": "LASK Linz",
+        "when": "after",
+        "year": 2008,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "FC Luzern",
+        "when": "after",
+        "year": 2010,
+        "source": "Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "Oostenrijk",
+        "year": 2006,
+        "source": "Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Speelde voor ons 57 competitiewedstrijden.",
+        "source": "Wikipedia"
+      }
+    ]
+  },
+  "morten-thorsby": {
+    "article": "Morten Thorsby",
+    "clubs": [
+      {
+        "club": "Stabæk",
+        "when": "before",
+        "year": 2013,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Sampdoria",
+        "when": "after",
+        "year": 2019,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Union Berlin",
+        "when": "after",
+        "year": 2022,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Genoa",
+        "when": "after",
+        "year": 2023,
+        "source": "Wikipedia"
+      }
+    ],
+    "internationals": [
+      {
+        "team": "Noorwegen",
+        "year": 2017,
+        "source": "Wikipedia"
+      }
+    ]
+  },
+  "lucas-bijker": {
+    "article": "Lucas Bijker",
+    "clubs": [
+      {
+        "club": "SC Cambuur",
+        "when": "before",
+        "year": 2011,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "Cádiz",
+        "when": "after",
+        "year": 2017,
+        "source": "Wikipedia"
+      },
+      {
+        "club": "KV Mechelen",
+        "when": "after",
+        "year": 2018,
+        "source": "Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Speelde voor ons 61 competitiewedstrijden.",
+        "source": "Wikipedia"
       }
     ]
   }
