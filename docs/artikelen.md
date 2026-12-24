@@ -191,7 +191,8 @@ VALUES (
 Het adres moet uniek zijn en mag alleen kleine letters, cijfers en enkele streepjes hebben.
 Wijst de database een deel af, dan zegt ze welk.
 Is een tekst te lang voor `title`, `intro`, `slug` of `author`, dan faalt de opdracht met een foutmelding.
-Dat is de standaardinstelling van MariaDB 10.11.
+Dat is de standaardinstelling van MariaDB op je eigen computer.
+De server van de host staat niet op strikt: daar kapt hij de tekst af en geeft hij alleen een waarschuwing.
 Kijk na of er niets is afgekapt: `SELECT CHAR_LENGTH(intro) FROM articles WHERE slug = '<adres>';`.
 
 Met SQL bewaar je geen versie van de tekst: alleen het beheer doet dat (zie _Wat het beheer bewaart_).

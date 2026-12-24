@@ -24,7 +24,7 @@ export async function connectToServer(databaseUrl: string = readDatabaseEnv().DA
 
     throw new Error(
       `Can't connect to MariaDB at ${url.host} (${code}). The database tests need a server: start it with ` +
-        '`docker compose up -d --wait` and run them again, or point DATABASE_URL at another MariaDB 10.11. ' +
+        '`docker compose up -d --wait` and run them again, or point DATABASE_URL at another MariaDB 11.8. ' +
         'See packages/db/README.md.',
       { cause: error },
     )
@@ -36,8 +36,8 @@ export async function connectToServer(databaseUrl: string = readDatabaseEnv().DA
  * leaves the development database alone. Call `drop()` when the tests are done. With `migrate:
  * false` the database stays empty, for a test that runs the migrations itself.
  *
- * The database starts with the character set latin1, which MariaDB 10.11 uses unless the server
- * says otherwise. Our tables must come out as utf8mb4 anyway.
+ * The database starts with the character set latin1, which a server can have as its default, as
+ * the image of MariaDB 10.11 did. Our tables must come out as utf8mb4 anyway.
  */
 export async function createTestDatabase({ migrate = true }: { migrate?: boolean } = {}) {
   const server = await connectToServer()

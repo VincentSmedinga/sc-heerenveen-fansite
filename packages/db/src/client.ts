@@ -39,11 +39,28 @@ export function connect(url: string, settings?: PoolSettings) {
     uri: url,
   })
 
+  pool.pool.on('connection', keepSnapshotIsolationOff)
+
   if (settings !== undefined && settings.acquireTimeoutMs > 0) {
     limitWaiting(pool, settings.acquireTimeoutMs)
   }
 
   return { close: () => pool.end(), db: drizzle({ client: pool, mode: 'default', schema }), pool }
+}
+
+/**
+ * MariaDB 11.8 has `innodb_snapshot_isolation` on: a transaction that locks or writes a row
+ * that another one changed after its first read then fails with error 1020 (`ER_CHECKREAD`).
+ * Our transactions expect to go on with the newest row, as in 10.11, so each new connection
+ * turns it off. The pool sends this before the first query of whoever asked for the connection.
+ */
+function keepSnapshotIsolationOff(connection: PoolConnection) {
+  connection.query('SET SESSION innodb_snapshot_isolation = OFF', (error) => {
+    // A connection that kept the setting is thrown away, so no transaction runs with it.
+    if (error) {
+      connection.destroy()
+    }
+  })
 }
 
 /**

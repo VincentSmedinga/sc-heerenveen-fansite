@@ -2,7 +2,7 @@ import type { RowDataPacket } from 'mysql2/promise'
 
 import { type AddressInfo, createServer, type Socket } from 'node:net'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { PoolSettings } from './env.ts'
 import type { TestDatabase } from './test-database.ts'
@@ -160,6 +160,45 @@ describe('connect with settings', () => {
 
       expect(new Set(ids).size).toBe(4)
     } finally {
+      await close()
+    }
+  })
+})
+
+describe('connect, the isolation of a transaction', () => {
+  it('throws a connection away when turning the setting off fails', async () => {
+    const { close, pool } = connect(database.url, settings())
+    const destroy = vi.fn<() => void>()
+
+    pool.pool.emit('connection', {
+      destroy,
+      query: (_sql: string, callback: (error: Error) => void) => callback(new Error('refused')),
+    })
+
+    expect(destroy).toHaveBeenCalledOnce()
+
+    await close()
+  })
+
+  it('lets a transaction update a row that another one changed after its first read', async () => {
+    const { close, pool } = connect(database.url, settings())
+    const first = await pool.getConnection()
+
+    try {
+      await pool.query('CREATE TABLE counter (value int) ENGINE=InnoDB')
+      await pool.query('INSERT INTO counter VALUES (0)')
+      await first.beginTransaction()
+      await first.query('SELECT value FROM counter')
+      await pool.query('UPDATE counter SET value = 10')
+      // With `innodb_snapshot_isolation` on, MariaDB fails this with error 1020.
+      await first.query('UPDATE counter SET value = value + 1')
+      await first.commit()
+
+      const [rows] = await pool.query<RowDataPacket[]>('SELECT value FROM counter')
+
+      expect(rows[0]?.['value']).toBe(11)
+    } finally {
+      first.release()
       await close()
     }
   })
