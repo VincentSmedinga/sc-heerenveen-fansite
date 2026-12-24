@@ -199,8 +199,8 @@ describe('the links of the theme pages to the search', () => {
       ),
     )
 
-  it('has no link on the card De nul gehouden of a season: its lists hold every clean sheet', () => {
-    expect(cleanSheets()).toContain('id="de-nul-gehouden-thuis"')
+  it('has no link on the card De nul gehouden of a season: its list holds every clean sheet', () => {
+    expect(cleanSheets()).toContain('aria-labelledby="de-nul-gehouden"')
     expect(cleanSheets()).not.toContain('/wedstrijden/zoeken')
   })
 

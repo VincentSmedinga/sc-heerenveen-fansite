@@ -42,7 +42,7 @@ import { Fragment, type ReactNode } from 'react'
 import type { MatchLinks } from './match-links'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
 
-import { CleanSheetLists } from './CleanSheetLists'
+import { CleanSheetList } from './CleanSheetList'
 import { type CompetitionChoice, competitionQuery, countsFor } from './competition'
 import { type Counted, counted, DataLine, missingData } from './DataLine'
 import { coachPeriods, creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
@@ -216,9 +216,9 @@ const goallessSentence = (count: number) =>
 
 /**
  * The card of a theme page with the matches in which sc Heerenveen kept a clean sheet. For a
- * season it says how many there are in how many matches, and under that the two lists Thuis and
- * Uit with all of them, newest first (`CleanSheetLists`, which the small card on Spelers shows
- * too). Over all seasons (`since`) there are no lists: two sentences say how many there are,
+ * season it says how many there are in how many matches, and under that one list with all of
+ * them, newest first (`CleanSheetList`, which the small card on Spelers shows too). Over all
+ * seasons (`since`) there is no list: two sentences say how many there are,
  * and how many of those ended 0–0, with the link to the search under them.
  */
 export function CleanSheetsCard({
@@ -236,7 +236,7 @@ export function CleanSheetsCard({
   /** The links to the matches behind the figure, in the search of matches. */
   search?: MatchLinks | undefined
   season?: string | undefined
-  /** The first season of a card that counts all seasons, which has no lists. */
+  /** The first season of a card that counts all seasons, which has no list. */
   since?: string | undefined
 }) {
   const { matches: sheets, played } = cleanSheetsOf(matches, competition)
@@ -272,7 +272,7 @@ export function CleanSheetsCard({
       ) : (
         <>
           <Text>{sentenceOf(cleanSheetsSentence({ played, sheets: sheets.length }))}</Text>
-          <CleanSheetLists id="de-nul-gehouden" reportAddresses={reportAddresses} sheets={sheets} />
+          <CleanSheetList id="de-nul-gehouden" reportAddresses={reportAddresses} sheets={sheets} />
         </>
       )}
     </Card>

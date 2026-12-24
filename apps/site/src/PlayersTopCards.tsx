@@ -12,7 +12,7 @@ import {
   type TopScorersTableRow,
 } from '@fansite/design-system'
 
-import { CleanSheetLists } from './CleanSheetLists'
+import { CleanSheetList } from './CleanSheetList'
 import { cleanSheetsOf, scorersByPlace, topScorersOf } from './matches'
 import { cleanSheetsSentence, crowdedLabel, firstPlaces, isCrowded } from './players-top'
 import { maxMinutesSentence, rankedPlaces, type ReportFigures, withPlayingTimeShares } from './report-figures'
@@ -44,8 +44,8 @@ const barRowsOf = (places: readonly TopScorersTableRow[]) =>
 
 /**
  * The card De nul gehouden: the sentence with the number of times in bold, and under it all the
- * clean sheets of the season in the two lists Thuis and Uit, as on the large card on the theme
- * page Doelpunten (`CleanSheetLists`). It has no link to that card: the lists are the whole
+ * clean sheets of the season in one list, as on the large card on the theme page Doelpunten
+ * (`CleanSheetList`). It has no link to that card: the list is the whole
  * season already. It is there once a match is played, also with zero.
  */
 export function CleanSheetsShortCard({
@@ -81,7 +81,7 @@ export function CleanSheetsShortCard({
         {rest}
       </Text>
       {sheets.length === 0 ? null : (
-        <CleanSheetLists id="kort-de-nul-gehouden" reportAddresses={reportAddresses} sheets={sheets} />
+        <CleanSheetList id="kort-de-nul-gehouden" reportAddresses={reportAddresses} sheets={sheets} />
       )}
     </Card>
   )

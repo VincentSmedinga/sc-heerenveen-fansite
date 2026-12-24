@@ -27,7 +27,7 @@ export const noCleanSheetSentence = (over?: string) =>
 /**
  * The sentence of both cards De nul gehouden of a season, in two parts so the small card can
  * bold the number: `count` ("7 keer") and what follows it, "de nul gehouden in 13 wedstrijden".
- * The lists Thuis and Uit under it name the matches (see `CleanSheetLists`). Without a clean
+ * The list under it names the matches (see `CleanSheetList`). Without a clean
  * sheet there is no `count` and the sentence says so (see `noCleanSheetSentence`; `over` is the
  * season when it is over).
  */

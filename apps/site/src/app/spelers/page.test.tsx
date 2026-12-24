@@ -85,7 +85,7 @@ afterEach(() => {
 })
 
 describe('the page /spelers', () => {
-  it('has one h1, Spelers, the h2 Selectie with an h3 for each position, then the h2 of the card with the squad in short and of the small cards, with Thuis and Uit as h3', async () => {
+  it('has one h1, Spelers, the h2 Selectie with an h3 for each position, then the h2 of the card with the squad in short and of the small cards', async () => {
     const html = await render()
 
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)).toEqual([
@@ -99,8 +99,6 @@ describe('the page /spelers', () => {
       '<h2 class="hf-heading-2" id="meer-van-het-seizoen">Meer van 2026/27</h2>',
       '<h2 class="hf-heading-2" id="kort-topscorers">Topscorers</h2>',
       '<h2 class="hf-heading-2" id="kort-de-nul-gehouden">De nul gehouden</h2>',
-      '<h3 class="hf-heading-3" id="kort-de-nul-gehouden-thuis">Thuis</h3>',
-      '<h3 class="hf-heading-3" id="kort-de-nul-gehouden-uit">Uit</h3>',
     ])
   })
 
@@ -116,12 +114,12 @@ describe('the page /spelers', () => {
     expect(sidebar.indexOf('kort-topscorers')).toBeLessThan(sidebar.indexOf('hf-sources-disclosure'))
   })
 
-  it('has the cards Topscorers with a link to its large card and De nul gehouden with its lists, and no Assists or Minuten without a match report', async () => {
+  it('has the cards Topscorers with a link to its large card and De nul gehouden with its list, and no Assists or Minuten without a match report', async () => {
     const html = await render()
     const sidebar = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
 
     expect(sidebar).toContain('<a href="/spelers/doelpunten#doelpuntenmakers">Alle doelpuntenmakers</a>')
-    expect(sidebar).toContain('<ul class="hf-list-lines" aria-labelledby="kort-de-nul-gehouden-thuis" role="list">')
+    expect(sidebar).toContain('<ul class="hf-list-lines" aria-labelledby="kort-de-nul-gehouden" role="list">')
     expect(sidebar).not.toContain('#de-nul-gehouden')
     expect(sidebar).not.toContain('Alle wedstrijden waarin we de nul hielden')
     expect(sidebar.indexOf('kort-topscorers')).toBeLessThan(sidebar.indexOf('kort-de-nul-gehouden'))

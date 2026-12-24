@@ -528,7 +528,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
   Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
 - **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabellen (een per helft) waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
-  De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in de lijsten Thuis en Uit (`CleanSheetLists`, zie _De spelers_).
+  De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in één lijst (`CleanSheetList`, zie _De spelers_).
 - **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen, bij een seizoen met links Toeschouwers en rechts Scheidsrechters in Nederland, Scheidsrechters in Europa en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het aantal scheidsrechters, het gemiddelde thuis en de drukste thuiswedstrijd.
   Een kerngetal zonder gegevens ontbreekt.
   Bij alle seizoenen staat Scheidsrechters in Nederland links, en staan rechts Scheidsrechters in Europa, daaronder Stadions en daaronder Toeschouwers.
@@ -816,13 +816,12 @@ Delen drie of meer spelers een plaats, dan staat er "4 spelers" zonder namen (`s
 De getallen komen uit dezelfde functies als de grote kaarten (`topScorersOf`, `rankedPlaces`), en tellen alle competities van het gekozen seizoen.
 Onder Minuten staat het maximum: 90 minuten voor elke wedstrijd met een verslag dat klaar is, en 120 voor een wedstrijd met verlenging (`maxMinutes` in `getSeasonReportFigures`).
 Topscorers, Assists en Minuten eindigen met een link naar hun grote kaart voor hetzelfde seizoen: `#doelpuntenmakers` op Doelpunten en `#assists` en `#minuten` op Speeltijd.
-De nul gehouden toont de zin met het aantal keren dikgedrukt (`cleanSheetsOf`, `cleanSheetsSentence`), en daaronder alle wedstrijden van het seizoen in twee lijsten, Thuis en Uit (`src/CleanSheetLists.tsx`, #2002).
-De grote kaart op Wedstrijden › Doelpunten toont bij een seizoen dezelfde zin en dezelfde lijsten, dus de kleine kaart heeft geen link.
-Elke lijst heeft een kop van niveau 3 en de nieuwste wedstrijd bovenaan.
-Een regel is de tegenstander met de uitslag, de thuisclub eerst, zoals "Ajax 2–0" onder Thuis en "Ajax 0–2" onder Uit, met "n.v." of "n.s." zoals bij `Match`.
+De nul gehouden toont de zin met het aantal keren dikgedrukt (`cleanSheetsOf`, `cleanSheetsSentence`), en daaronder alle wedstrijden van het seizoen in één lijst (`src/CleanSheetList.tsx`, #2002, #2546).
+De grote kaart op Wedstrijden › Doelpunten toont bij een seizoen dezelfde zin en dezelfde lijst, dus de kleine kaart heeft geen link.
+De nieuwste wedstrijd staat bovenaan.
+Een regel is de tegenstander, "thuis", "uit" of "neutraal" en de uitslag, de thuisclub eerst, zoals "Ajax thuis 2–0" en "Ajax uit 0–2", met "n.v." of "n.s." zoals bij `Match`.
 De regel is een link als de wedstrijd een eigen pagina heeft (`getReportAddresses`), en anders gewone tekst.
 Eronder staan klein en grijs de competitie en de ronde.
-Een kant zonder wedstrijd zegt "Geen.".
 Elke wedstrijd heeft een dunne lijn erboven en geen opsommingsteken (`List` met `lines`).
 De lijsten staan naast elkaar, ook in een smalle kaart en op een telefoon, en alleen bij grote tekst onder elkaar (`CardColumns` met `compact`).
 Een kaart zonder gegevens staat er niet.

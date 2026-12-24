@@ -87,7 +87,7 @@ function section(html: string, id: string) {
   return html.slice(start, end === -1 ? undefined : end)
 }
 
-/** The whole card of the heading with this id, with its headings Thuis and Uit. */
+/** The whole card of the heading with this id, with its list. */
 function wholeCard(html: string, id: string) {
   const start = html.indexOf(`id="${id}"`)
 
@@ -235,17 +235,15 @@ describe('the cards of the theme pages of a season', () => {
     /** The text of some HTML, as a screen reader and a copy have it. */
     const plain = (html: string) => html.replaceAll(/<[^>]*>/g, '').replaceAll('\u2060', '')
 
-    it('shows the count, and under it every clean sheet in the lists Thuis and Uit', async () => {
+    it('shows the count, and under it every clean sheet in one list', async () => {
       const sheets = wholeCard(await render(), 'de-nul-gehouden')
 
       expect(sheets).toContain('<p>2 keer de nul gehouden in 4 wedstrijden</p>')
-      expect(sheets).toContain('<h3 class="hf-heading-3" id="de-nul-gehouden-thuis">Thuis</h3>')
-      expect(sheets).toContain('<h3 class="hf-heading-3" id="de-nul-gehouden-uit">Uit</h3>')
-      expect(sheets.indexOf('id="de-nul-gehouden-thuis"')).toBeLessThan(sheets.indexOf('id="de-nul-gehouden-uit"'))
+      expect(sheets.match(/<ul/g)).toHaveLength(1)
       expect(sheets.match(/<li/g)).toHaveLength(2)
-      // The home club and its goals come first: our 1–0 away is "SV Proefdorp 0–1".
-      expect(plain(sheets)).toContain('Thuis' + 'thuis tegen Testdorp FC 2–0, 2 tegen 0Eredivisie · Speelronde 8')
-      expect(plain(sheets)).toContain('Uit' + 'uit tegen SV Proefdorp 0–1, 0 tegen 1KNVB Beker · Tweede ronde')
+      // The home club and its goals come first: our 1–0 away is "SV Proefdorp uit 0–1".
+      expect(plain(sheets)).toContain('Testdorp FC thuis 2–0, 2 tegen 0Eredivisie · Speelronde 8')
+      expect(plain(sheets)).toContain('SV Proefdorp uit 0–1, 0 tegen 1KNVB Beker · Tweede ronde')
       expect(sheets).not.toContain('hf-match')
       expect(sheets).not.toContain('okt')
       expect(sheets).not.toContain('Stadion Proeflaan')
@@ -260,12 +258,6 @@ describe('the cards of the theme pages of a season', () => {
       expect(league).not.toContain('KNVB Beker')
     })
 
-    it('says "Geen." under a side without a clean sheet', async () => {
-      const league = wholeCard(await render(eredivisie), 'de-nul-gehouden')
-
-      expect(league).toContain('<h3 class="hf-heading-3" id="de-nul-gehouden-uit">Uit</h3><p>Geen.</p>')
-    })
-
     it('counts a 0–0 and a match that went to extra time, and not a match that is postponed or still to come', async () => {
       vi.mocked(getMatchData).mockResolvedValue({
         ...matchData,
@@ -278,7 +270,7 @@ describe('the cards of the theme pages of a season', () => {
       const sheets = wholeCard(await render(), 'de-nul-gehouden')
 
       expect(sheets).toContain('3 keer de nul gehouden in 5 wedstrijden')
-      expect(plain(sheets)).toContain('Nul Nul FC 0–0 n.v.')
+      expect(plain(sheets)).toContain('Nul Nul FC thuis 0–0 n.v.')
       expect(plain(sheets)).toContain('n.v. na verlenging')
       expect(sheets).not.toContain('Demo Boys')
       expect(sheets).not.toContain('Proefstad SV')
