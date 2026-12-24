@@ -1,18 +1,6 @@
 import type { Metadata } from 'next'
 
-import {
-  Button,
-  Card,
-  CheckboxGroup,
-  Form,
-  Heading,
-  Link,
-  List,
-  NewsItem,
-  Page,
-  Pagination,
-  Text,
-} from '@fansite/design-system'
+import { Card, Heading, Link, List, NewsItem, Page, Pagination, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
@@ -20,6 +8,7 @@ import type { SearchParams } from '#src/filter-query'
 
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FilterForm } from '#src/FilterForm'
 import { pageMetadata } from '#src/metadata'
 import { dateTimeOf, episodeDetails, formatEpisodeTime } from '#src/news'
 import { pageAreas } from '#src/page-areas'
@@ -102,29 +91,26 @@ export default async function PodcastsPage({ searchParams }: { searchParams: Pro
           <Heading level={1}>{podcastsHeading(selected.map((item) => item.name))}</Heading>
         </Page.Cell>
         {podcasts.length > 0 && (
-          // The filter and the card about a podcast come before the list in the source, so on a
-          // narrow screen they sit above it, and on a wide screen in the second column. The
-          // form is a GET to this page, so it works without JavaScript and a choice is an
-          // address that can be shared. The button stays with JavaScript too: a page that
-          // reloads at each tick takes the focus with it. On paper a filter does nothing, and
-          // the heading names the chosen podcasts, so that card is on the screen only. The card
-          // about a podcast stays, and without it the section has nothing for paper.
+          // The filter and the card about a podcast come before the list in the source, so on
+          // a narrow screen they sit above it, and on a wide screen in the second column. A
+          // choice applies at once, and without JavaScript the form is a GET to this page. On
+          // paper a filter does nothing, and the heading names the chosen podcasts, so that
+          // card is on the screen only. The card about a podcast stays, and without it the
+          // section has nothing for paper.
           <Page.Section
             area="filter"
             aria-label="Podcasts"
             className={about === undefined ? 'hf-screen-only' : undefined}
           >
             <Card as="div" className="hf-screen-only" surface="soft">
-              <Form action="/nieuws/podcasts" autoComplete="off" method="get">
-                <CheckboxGroup
-                  className="hf-space-end-s"
-                  legend="Podcasts"
-                  name="podcast"
-                  options={podcasts.map((item) => ({ label: item.name, value: item.slug }))}
-                  value={chosen}
-                />
-                <Button type="submit">Toon</Button>
-              </Form>
+              <FilterForm
+                action="/nieuws/podcasts"
+                chosen={chosen}
+                heading={podcastsHeading(selected.map((item) => item.name))}
+                legend="Podcasts"
+                name="podcast"
+                options={podcasts.map((item) => ({ label: item.name, value: item.slug }))}
+              />
             </Card>
             {about !== undefined && (
               <Card aria-labelledby="about-heading" surface="warm">

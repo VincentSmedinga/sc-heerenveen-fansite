@@ -5,7 +5,8 @@ import { checkPage } from './check-page'
 // The podcasts of the filter on /nieuws/podcasts are checkboxes in a form, as the sources on
 // /nieuws.
 // A unit test can't see what the browser sends or where it goes: the addresses of a choice,
-// that the button stays with JavaScript, and that a choice starts at the first page. The
+// the button without JavaScript, that with it a box applies at once without loading the page
+// again, and that a choice starts at the first page. The
 // made-up podcasts are Proefpodcast (12 episodes) and Testpodcast (30), so together they fill
 // two pages.
 const group = (page: Page) => page.getByRole('group', { name: 'Podcasts' })
@@ -21,6 +22,7 @@ test.describe('the podcasts on /nieuws/podcasts without JavaScript', () => {
     await expect(group(page).getByRole('checkbox')).toHaveCount(2)
     await expect(group(page).getByRole('checkbox', { checked: true })).toHaveCount(0)
     await expect(page.getByRole('heading', { level: 2, name: /^Over / })).toHaveCount(0)
+    await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeVisible()
 
     await group(page).getByRole('checkbox', { name: 'Testpodcast' }).check()
     // Nothing changes until the button is pressed.
@@ -77,36 +79,36 @@ test.describe('the podcasts on /nieuws/podcasts without JavaScript', () => {
 })
 
 test.describe('the podcasts on /nieuws/podcasts with JavaScript', () => {
-  test('keep the button Toon, and a tick does not load the page again', async ({ page }) => {
+  test('apply a tick at once, without loading the page again, and keep the focus', async ({ page }) => {
     await page.goto('/nieuws/podcasts')
+    await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toHaveCount(0)
     // A marker on the window is gone after a new load of the page.
     await page.evaluate(() => {
       ;(window as unknown as { marker?: boolean }).marker = true
     })
-    await group(page).getByRole('checkbox', { name: 'Testpodcast' }).check()
 
-    await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeVisible()
-    await expect(page).toHaveURL(/\/nieuws\/podcasts$/)
+    const box = group(page).getByRole('checkbox', { name: 'Testpodcast' })
+
+    await box.check()
+
+    await expect(page).toHaveURL(/\/nieuws\/podcasts\?podcast=testpodcast$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Podcasts van Testpodcast')
+    await expect(page.getByRole('heading', { level: 2, name: 'Over Testpodcast' })).toBeVisible()
+    await expect(page.getByRole('status')).toHaveText('De lijst is bijgewerkt: Podcasts van Testpodcast.')
+    await expect(box).toBeFocused()
     expect(await page.evaluate(() => (window as unknown as { marker?: boolean }).marker)).toBe(true)
   })
 
-  test('can be reached and used with the keyboard alone: Tab to a checkbox, Space to tick, Tab to the button, Enter', async ({
-    page,
-  }) => {
+  test('can be reached and used with the keyboard alone: Tab to a checkbox, Space', async ({ page }) => {
     await page.goto('/nieuws/podcasts?podcast=proefpodcast')
     await group(page).getByRole('checkbox', { name: 'Proefpodcast' }).focus()
-    await expect(group(page).getByRole('checkbox', { name: 'Proefpodcast' })).toBeFocused()
     await page.keyboard.press('Tab')
     await page.keyboard.press('Space')
-    await expect(group(page).getByRole('checkbox', { name: 'Testpodcast' })).toBeChecked()
-    await page.keyboard.press('Tab')
-    await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeFocused()
-    await page.keyboard.press('Enter')
 
-    // The browser sends both, and both checked is every podcast: the heading, the canonical
-    // address and the pagination have none.
+    // Both checked is every podcast: the heading has none.
     await expect(page).toHaveURL(/\/nieuws\/podcasts\?podcast=proefpodcast&podcast=testpodcast$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Podcasts')
+    await expect(group(page).getByRole('checkbox', { name: 'Testpodcast' })).toBeFocused()
   })
 
   test('are checked as the address says, and pass the accessibility check', async ({ page }) => {

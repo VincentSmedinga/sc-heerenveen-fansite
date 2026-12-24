@@ -1,4 +1,4 @@
-import type { PublicArchiveItem, PublicArchiveSource, PublicEpisode } from '@fansite/db/queries'
+import type { PublicArchiveItem, PublicArchiveSource } from '@fansite/db/queries'
 
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,7 +7,6 @@ import type { ArchivePage as Content } from '#src/archive'
 
 import { getArchivePage } from '#src/archive'
 import { getNewestArticle } from '#src/articles'
-import { getLatestEpisodes } from '#src/podcasts'
 import { timesOf } from '#src/test-spoken'
 import { withoutIcons } from '#src/without-icons'
 
@@ -15,7 +14,6 @@ import NewsPage, { generateMetadata } from './page'
 
 vi.mock('#src/archive', () => ({ getArchivePage: vi.fn() }))
 vi.mock('#src/articles', () => ({ getNewestArticle: vi.fn() }))
-vi.mock('#src/podcasts', () => ({ getLatestEpisodes: vi.fn() }))
 
 // The moment of now is the afternoon of Friday 30 October 2026 in the Netherlands.
 const now = new Date('2026-10-30T13:40:00Z')
@@ -56,18 +54,6 @@ const article = {
   title: 'Dit zijn wij',
 }
 
-const episodes: PublicEpisode[] = [
-  {
-    durationSeconds: 2944,
-    episodeNumber: 16,
-    publishedAt: new Date('2026-10-25T10:00:00Z'),
-    seasonNumber: 9,
-    sourceName: 'Testpodcast',
-    title: 'Aflevering 12 & <b>de winterstop</b>',
-    url: 'https://testpodcast.test/e/12',
-  },
-]
-
 const everything: Content = { headlines, pageCount: 1, selected: [], sources }
 
 type Query = Record<string, string | string[] | undefined>
@@ -99,8 +85,6 @@ beforeEach(() => {
   vi.mocked(getArchivePage).mockResolvedValue(everything)
   vi.mocked(getNewestArticle).mockReset()
   vi.mocked(getNewestArticle).mockResolvedValue(undefined)
-  vi.mocked(getLatestEpisodes).mockReset()
-  vi.mocked(getLatestEpisodes).mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -110,13 +94,10 @@ afterEach(() => {
 })
 
 describe('the page Nieuws', () => {
-  it('has one h1, Nieuws, and the h2 of the podcasts: the filter is named by its legend', async () => {
+  it('has one h1, Nieuws, and no other heading: the filter is named by its legend', async () => {
     const html = await render()
 
-    expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)).toEqual([
-      '<h1 class="hf-heading-1">Nieuws</h1>',
-      '<h2 class="hf-heading-2" id="nieuwste-podcasts">Podcasts</h2>',
-    ])
+    expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)).toEqual(['<h1 class="hf-heading-1">Nieuws</h1>'])
   })
 
   it('is the one main of the page, with the h1 in a cell of its own and the list in a card', async () => {
@@ -126,7 +107,7 @@ describe('the page Nieuws', () => {
     expect(html).toMatch(
       /<main class="hf-page-main hf-page-main-grid"[^>]*><div class="hf-page-cell" style="grid-area:head"><h1[^>]*>Nieuws<\/h1><\/div>/,
     )
-    expect(html).toMatch(/<div class="hf-card"><ul role="list">/)
+    expect(html).toMatch(/<div class="hf-card"><ul class="hf-list-open-top" role="list">/)
     expect(listOf(html)).not.toContain('<form')
   })
 
@@ -223,7 +204,7 @@ describe('the page Nieuws', () => {
     expect(form).toContain('<fieldset')
     expect(form.match(/<legend[^>]*>Bronnen<\/legend>/)).not.toBeNull()
     expect(form).toMatch(/<button type="submit">Toon<\/button><\/form>$/)
-    expect(form).not.toContain('hidden')
+    expect(form).not.toMatch(/\shidden[=\s>]/)
     expect(form).not.toContain('<script')
   })
 
@@ -464,16 +445,22 @@ describe('an address that is wrong', () => {
 describe('the cards beside the list of the news page', () => {
   beforeEach(() => {
     vi.mocked(getNewestArticle).mockResolvedValue(article)
-    vi.mocked(getLatestEpisodes).mockResolvedValue(episodes)
   })
 
-  it('has the filter, then the article of the editors, then the podcasts, in the order of the keyboard', async () => {
+  it('has the filter, then the list, then the article of the editors, in the order of the keyboard', async () => {
     const html = await render()
 
-    // The filter stands before the list, and the article and the podcasts after it.
     expect(html.indexOf('<form')).toBeLessThan(html.indexOf('grid-area:main'))
     expect(html.indexOf('grid-area:main')).toBeLessThan(html.indexOf('id="editors-heading"'))
-    expect(html.indexOf('id="editors-heading"')).toBeLessThan(html.indexOf('id="nieuwste-podcasts"'))
+    expect(html).toContain('<section class="hf-page-section" style="grid-area:side" aria-label="De redactie">')
+  })
+
+  it('has no card with the podcasts', async () => {
+    const html = await render()
+
+    expect(html).not.toContain('nieuwste-podcasts')
+    expect(html).not.toContain('/nieuws/podcasts')
+    expect(html).not.toContain('Testpodcast')
   })
 
   it('shows the article as one news line: the title as a link, the day, "Van de redactie" as the source and no intro', async () => {
@@ -511,30 +498,7 @@ describe('the cards beside the list of the news page', () => {
     const html = await render()
 
     expect(html).not.toContain('Van de redactie')
-    expect(html).toContain('id="nieuwste-podcasts"')
-  })
-
-  it('shows the newest episodes under the heading Podcasts, with the link to all podcasts', async () => {
-    const html = withoutIcons(await render())
-    const card = html.match(/<section class="hf-card" aria-labelledby="nieuwste-podcasts">.*?<\/section>/)?.[0] ?? ''
-
-    expect(card).toContain('<h2 class="hf-heading-2" id="nieuwste-podcasts">Podcasts</h2>')
-    expect(card).toContain('href="https://testpodcast.test/e/12"')
-    expect(card).toContain('Aflevering 12 &amp; &lt;b&gt;de winterstop&lt;/b&gt;')
-    expect(card).toContain('<a href="/nieuws/podcasts">Alle podcasts</a>')
-  })
-
-  it('shows a sentence instead of the list when the newest episode is older than 8 days, with the link under it', async () => {
-    vi.mocked(getLatestEpisodes).mockResolvedValue([
-      { ...episodes[0]!, publishedAt: new Date(now.getTime() - 9 * 24 * 60 * 60 * 1000) },
-    ])
-
-    const html = withoutIcons(await render())
-    const card = html.match(/<section class="hf-card" aria-labelledby="nieuwste-podcasts">.*?<\/section>/)?.[0] ?? ''
-
-    expect(card).toContain('<p>We hebben de laatste 8 dagen geen podcastafleveringen gevonden.</p>')
-    expect(card).not.toContain('<li>')
-    expect(card).toContain('<a href="/nieuws/podcasts">Alle podcasts</a>')
+    expect(html).not.toContain('grid-area:side')
   })
 
   it('has no card with matches or the table', async () => {
@@ -555,17 +519,6 @@ describe('the cards beside the list of the news page', () => {
     expect(html).toContain('Heerenveen houdt Testclub op afstand')
     expect(html).not.toContain('Van de redactie')
     expect(log).toHaveBeenCalledWith(expect.stringContaining('the newest article for /nieuws'))
-  })
-
-  it('shows the headlines without the podcasts, and logs why, when only the episodes can not be read', async () => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    vi.mocked(getLatestEpisodes).mockRejectedValue(new Error('Failed query: select 1 (connect ECONNREFUSED)'))
-
-    const html = await render()
-
-    expect(html).toContain('Heerenveen houdt Testclub op afstand')
-    expect(html).not.toContain('nieuwste-podcasts')
-    expect(log).toHaveBeenCalledWith(expect.stringContaining('the newest podcast episodes for /nieuws'))
   })
 })
 

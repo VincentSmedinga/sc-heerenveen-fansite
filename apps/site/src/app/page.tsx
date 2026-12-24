@@ -186,7 +186,7 @@ export default async function HomePage() {
           </Card>
         </Page.Cell>
         <Page.Cell area="podcasts">
-          <EpisodesCard episodes={episodes} heading="Nieuwste podcasts" now={now} />
+          <EpisodesCard episodes={episodes} now={now} />
         </Page.Cell>
         <Page.Section area="side" aria-label={sideLabel(matches !== undefined, games.length > 0)}>
           {matches !== undefined && (

@@ -1,17 +1,6 @@
 import type { Metadata } from 'next'
 
-import {
-  Button,
-  Card,
-  CheckboxGroup,
-  Form,
-  Heading,
-  List,
-  NewsItem,
-  Page,
-  Pagination,
-  Text,
-} from '@fansite/design-system'
+import { Card, Heading, List, NewsItem, Page, Pagination, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
@@ -26,9 +15,10 @@ import {
 } from '#src/archive-query'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
+import { FilterForm } from '#src/FilterForm'
 import { pageMetadata } from '#src/metadata'
 import { dateTimeOf, formatNewsTime } from '#src/news'
-import { EditorsCard, EpisodesCard, loadArticle, loadEpisodes } from '#src/NewsCards'
+import { EditorsCard, loadArticle } from '#src/NewsCards'
 import { pageAreas } from '#src/page-areas'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { withBranch } from '#src/title'
@@ -37,24 +27,26 @@ import { withBranch } from '#src/title'
 // lists itself.
 export const dynamic = 'force-dynamic'
 
+// The two Frisian sources, which are chosen most; the others wait in "Meer bronnen" (#2546).
+const firstSources = ['leeuwarder-courant', 'omrop-fryslan']
+
 /**
  * The page that the address asks for, undefined when the database can't give it, or 'unknown'
  * when there is no such page. A page that throws gets an empty page with a 500 from Next.js,
  * and the text only after JavaScript runs. So this page catches the error and shows the error
  * page itself, in the HTML. `cache` makes the page and its metadata share one call per request;
  * its arguments are plain values, because `cache` compares objects by identity: the slugs are
- * a JSON text, so that an empty slug stays one. The article of the editors and the podcast
- * episodes are extras: when one is missing, the page shows the headlines without its card.
+ * a JSON text, so that an empty slug stays one. The article of the editors is an extra: when
+ * it is missing, the page shows the headlines without its card.
  */
 const loadPage = cache(async (sources: string, page: number) => {
   try {
-    const [archive, article, episodes] = await Promise.all([
+    const [archive, article] = await Promise.all([
       getArchivePage(JSON.parse(sources) as string[], page),
       loadArticle('/nieuws'),
-      loadEpisodes('/nieuws'),
     ])
 
-    return archive === undefined ? 'unknown' : { ...archive, article, episodes }
+    return archive === undefined ? 'unknown' : { ...archive, article }
   } catch (error) {
     console.error(`Could not read the headlines for /nieuws: ${reasonOf(error)}`)
 
@@ -88,7 +80,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
     return <ServerError retryHref={archiveHref(chosen, page)} />
   }
 
-  const { article, episodes, headlines, pageCount, selected, sources } = content
+  const { article, headlines, pageCount, selected, sources } = content
   const now = new Date()
   // The addresses of the pages are those of the sources that limit the list: all sources have
   // none, so the address of the list is the same however the visitor reached it.
@@ -97,9 +89,9 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
   const showSource = selected.length !== 1
 
   const hasFilter = sources.length > 0
-  const hasSide = article !== undefined || episodes !== undefined
+  const hasSide = article !== undefined
   // The filter stands before the list in the source, so on a narrow screen it sits above it.
-  // The article and the podcasts come after the list.
+  // The article comes after the list.
   const areas = pageAreas({ after: hasSide ? ['side'] : [], before: hasFilter ? ['filter'] : [] })
 
   return (
@@ -109,22 +101,20 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
           <Heading level={1}>{archiveHeading(selected.map((item) => item.name))}</Heading>
         </Page.Cell>
         {hasFilter && (
-          // The form is a GET to this page, so it works without JavaScript and a choice is an
-          // address that can be shared. The button stays with JavaScript too: a page that
-          // reloads at each tick takes the focus with it. On paper a filter does nothing, and
-          // the heading names the chosen sources, so the card is on the screen only.
+          // A choice applies at once, and without JavaScript the form is a GET to this page. On
+          // paper a filter does nothing, and the heading names the chosen sources, so the card
+          // is on the screen only.
           <Page.Section area="filter" aria-label="Filter" className="hf-screen-only">
             <Card as="div" surface="soft">
-              <Form action="/nieuws" autoComplete="off" method="get">
-                <CheckboxGroup
-                  className="hf-space-end-s"
-                  legend="Bronnen"
-                  name="bron"
-                  options={sources.map((item) => ({ label: item.name, value: item.slug }))}
-                  value={chosen}
-                />
-                <Button type="submit">Toon</Button>
-              </Form>
+              <FilterForm
+                action="/nieuws"
+                chosen={chosen}
+                first={firstSources}
+                heading={archiveHeading(selected.map((item) => item.name))}
+                legend="Bronnen"
+                name="bron"
+                options={sources.map((item) => ({ label: item.name, value: item.slug }))}
+              />
             </Card>
           </Page.Section>
         )}
@@ -133,7 +123,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
             {headlines.length === 0 ? (
               <Text>We hebben nog geen nieuws gevonden.</Text>
             ) : (
-              <List role="list">
+              <List openTop role="list">
                 {headlines.map((item, index) => (
                   <List.Item key={index}>
                     <NewsItem
@@ -160,10 +150,9 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
             )}
           </Card>
         </Page.Cell>
-        {hasSide && (
-          <Page.Section area="side" aria-label="De redactie en de podcasts">
-            {article !== undefined && <EditorsCard article={article} now={now} />}
-            {episodes !== undefined && <EpisodesCard episodes={episodes} heading="Podcasts" now={now} />}
+        {article !== undefined && (
+          <Page.Section area="side" aria-label="De redactie">
+            <EditorsCard article={article} now={now} />
           </Page.Section>
         )}
       </Page.Main>

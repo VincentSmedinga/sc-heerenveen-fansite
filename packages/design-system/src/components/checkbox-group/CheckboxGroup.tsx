@@ -2,6 +2,7 @@ import { type ComponentPropsWithoutRef, useId } from 'react'
 
 import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
+import { Disclosure } from '../disclosure/Disclosure'
 
 export type CheckboxGroupOption = {
   /**
@@ -23,6 +24,13 @@ export type CheckboxGroupOption = {
 export type CheckboxGroupProps = Omit<ComponentPropsWithoutRef<'fieldset'>, 'children' | 'name'> & {
   /** The name of the group, which a screen reader reads before each checkbox: a `legend`. */
   legend: string
+  /**
+   * Checkboxes that wait behind a fold under the others, for the ones that are seldom chosen.
+   * The form sends them too, and `value` checks them like the others. `open` shows the fold
+   * open when the page opens, such as when one of its boxes is checked; give it a value that
+   * stays the same, or the fold closes under the visitor.
+   */
+  more?: { open?: boolean | undefined; options: readonly CheckboxGroupOption[]; summary: string }
   /** The name the form sends each checked value under. A box that is not checked sends none. */
   name: string
   /** The checkboxes, in the order shown. */
@@ -69,11 +77,20 @@ const Box = ({ checked, name, option }: { checked: boolean; name: string; option
  * Form, with a Button that sends it. The group has no state of its own: the browser keeps what
  * the visitor checks, and the form sends it.
  */
-export const CheckboxGroup = ({ className, legend, name, options, value = [], ...props }: CheckboxGroupProps) => (
-  <fieldset {...props} className={classNames('hf-checkbox-group', className)}>
-    <legend className="hf-heading-2">{legend}</legend>
-    {options.map((option) => (
-      <Box checked={value.includes(option.value)} key={option.value} name={name} option={option} />
-    ))}
-  </fieldset>
-)
+export const CheckboxGroup = ({ className, legend, more, name, options, value = [], ...props }: CheckboxGroupProps) => {
+  const box = (option: CheckboxGroupOption) => (
+    <Box checked={value.includes(option.value)} key={option.value} name={name} option={option} />
+  )
+
+  return (
+    <fieldset {...props} className={classNames('hf-checkbox-group', className)}>
+      <legend className="hf-heading-2">{legend}</legend>
+      {options.map(box)}
+      {more !== undefined && more.options.length > 0 && (
+        <Disclosure appearance="plain" open={more.open} summary={more.summary}>
+          {more.options.map(box)}
+        </Disclosure>
+      )}
+    </fieldset>
+  )
+}

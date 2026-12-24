@@ -1020,7 +1020,7 @@ await withEmptyDatabase((database) =>
     assert.equal((await fetch(`${origin}/redactie?pagina=2`)).status, 404)
 
     // The news page reads the headlines, and the seed has none, so there is no filter. It has
-    // the card with the podcasts, and no card with matches. A source, several sources or a page
+    // no card with the podcasts and none with matches. A source, several sources or a page
     // that doesn't exist is a 404, and so is a source given twice.
     const archivePage = await fetch(`${origin}/nieuws`)
     const archiveHtml = await archivePage.text()
@@ -1028,8 +1028,7 @@ await withEmptyDatabase((database) =>
     assert.match(archiveHtml, /<h1[^>]*>Nieuws<\/h1>/)
     assert.match(archiveHtml, /We hebben nog geen nieuws gevonden\./)
     assert.doesNotMatch(archiveHtml, /<fieldset|type="checkbox"/)
-    assert.match(archiveHtml, /<section class="hf-page-section"[^>]*>.*<h2[^>]*>Podcasts<\/h2>.*<\/section>/s)
-    assert.doesNotMatch(archiveHtml, /Wedstrijden<\/h2>|Stand<\/h2>|Nieuwste discussies/)
+    assert.doesNotMatch(archiveHtml, /Podcasts<\/h2>|Wedstrijden<\/h2>|Stand<\/h2>|Nieuwste discussies/)
     assert.match(html, /<a href="\/nieuws">Al het <span class="hf-icon-word">nieuw<span class="hf-icon-tail">s</)
     assert.equal((await fetch(`${origin}/nieuws?bron=leeuwarder-courant`)).status, 404)
     assert.equal((await fetch(`${origin}/nieuws?bron=bestaat-niet`)).status, 404)
@@ -1081,7 +1080,7 @@ await withEmptyDatabase((database) =>
     assert.match(html, /<nav aria-label="Hoofdmenu".*?<a class="hf-navigation-link" href="\/nieuws">Nieuws<\/a>/s)
     assert.match(
       archiveHtml,
-      /<nav aria-label="Hoofdmenu".*?<a aria-current="page" class="hf-navigation-link" href="\/nieuws">Nieuws<\/a><div class="hf-navigation-bar">.*?href="\/nieuws\/podcasts">Podcasts<\/a>.*?href="\/redactie">Redactie<\/a>.*?href="\/nieuws\/zoeken">Zoeken<\/a>/s,
+      /<nav aria-label="Hoofdmenu".*?<a aria-current="page" class="hf-navigation-link" href="\/nieuws">Nieuws<\/a><div class="hf-navigation-bar">.*?href="\/nieuws\/podcasts">Podcasts<\/a>.*?href="\/redactie">Van de redactie<\/a>.*?href="\/nieuws\/zoeken">Zoeken<\/a>/s,
     )
     assert.doesNotMatch(archiveHtml, /Archief/)
     assert.match(matchesHtml, /Testdorp FC/)
