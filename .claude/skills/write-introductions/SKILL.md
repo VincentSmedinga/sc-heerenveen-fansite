@@ -140,7 +140,7 @@ The Reviewer can't use `fansite_acc`, so the list below is all they can verify a
 The description names:
 
 - the date of the copy and the outcome of the check;
-- per player the text, the search description, every match and fixed fact the text rests on, and which facts are "alleen uit het archief";
+- per player the text, the search description, every match and fixed fact the text rests on, which facts are "alleen uit het archief" and which come from Wikipedia alone;
 - the players you left out, and why;
 - per player with hints which you used, which you didn't and why, in your own words, with nothing private and no hint quoted; name the facts that are "alleen uit een steekwoord";
 - the differences between sources;

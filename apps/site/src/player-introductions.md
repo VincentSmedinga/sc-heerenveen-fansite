@@ -211,18 +211,45 @@ Dit zijn voorbeelden voor de regels, geen teksten die al zijn nagekeken.
 Elk feit erin moet bij het schrijven op het blad staan of een vast voetbalfeit zijn.
 Is dat niet zo, dan verandert de zin.
 
-> Verdediger Lucas Bijker, geboren in São Paulo, kwam in 2015 van SC Cambuur naar ons. Hij speelde twee seizoenen en 61 competitiewedstrijden. In zijn eerste seizoen stond hij 22 keer in de basis. In het tweede haalde hij met ons de kwartfinale van de beker. Daarna vertrok hij naar het Spaanse Cádiz, en later speelde hij voor KV Mechelen.
+> Verdediger Lucas Bijker, geboren in São Paulo, kwam in 2015 van SC Cambuur naar ons.
+> Hij speelde twee seizoenen en 61 competitiewedstrijden.
+> In zijn eerste seizoen stond hij 22 keer in de basis.
+> In het tweede haalde hij met ons de kwartfinale van de beker.
+> Daarna vertrok hij naar het Spaanse Cádiz, en later speelde hij voor KV Mechelen.
 
-> Middenvelder Branco van den Boomen uit Veldhoven kwam in 2015 van FC Eindhoven. In 2015/16 speelde hij voor ons 23 wedstrijden, waarvan zestien in de basis. Zijn enige doelpunt voor ons was het winnende, in de blessuretijd bij Roda JC (1–2). Daarna verhuurden we hem aan Willem II. Later speelde hij voor Toulouse en Ajax.
+> Middenvelder Branco van den Boomen uit Veldhoven kwam in 2015 van FC Eindhoven.
+> In 2015/16 speelde hij voor ons 23 wedstrijden, waarvan zestien in de basis.
+> Zijn enige doelpunt voor ons was het winnende, in de blessuretijd bij Roda JC (1–2).
+> Daarna verhuurden we hem aan Willem II. Later speelde hij voor Toulouse en Ajax.
 
-> De Belg Antoine Colassin kwam in 2022/23 op huurbasis van Anderlecht. Hij speelde dat seizoen 24 competitiewedstrijden en maakte drie doelpunten. Twee daarvan vielen in de uitwedstrijd bij PSV, die in 3–3 eindigde. Met ons speelde hij ook in de play-offs tegen FC Twente. Later kwam hij uit voor Beerschot en Sporting Charleroi.
+> De Belg Antoine Colassin kwam in 2022/23 op huurbasis van Anderlecht.
+> Hij speelde dat seizoen 24 competitiewedstrijden en maakte drie doelpunten.
+> Twee daarvan vielen in de uitwedstrijd bij PSV, die in 3–3 eindigde.
+> Met ons speelde hij ook in de play-offs tegen FC Twente.
+> Later kwam hij uit voor Beerschot en Sporting Charleroi.
 
-> Aanvaller Gerald Sibon uit Emmen speelde drie periodes bij ons, de eerste vanaf 2003, toen hij van Sheffield Wednesday kwam. In 2003/04 maakte hij negentien doelpunten, waarna PSV hem haalde. In 2007 keerde hij terug. In 2009 schoot hij in de bekerfinale tegen FC Twente de beslissende strafschop binnen, en de club had haar eerste KNVB Beker. Na een seizoen in Australië kwam hij in 2011 nog een keer terug.
+> Aanvaller Gerald Sibon uit Emmen speelde drie periodes bij ons, de eerste vanaf 2003, toen hij van Sheffield Wednesday kwam.
+> In 2003/04 maakte hij negentien doelpunten, waarna PSV hem haalde.
+> In 2007 keerde hij terug.
+> In 2009 schoot hij in de bekerfinale tegen FC Twente de beslissende strafschop binnen, en de club had haar eerste KNVB Beker.
+> Na een seizoen in Australië kwam hij in 2011 nog een keer terug.
 
-> De Deense middenvelder Daniel Jensen kwam in 1998 van B93 en speelde vijf seizoenen bij ons. In 1999/00 werden we met hem tweede in de Eredivisie. In het seizoen daarna scoorde hij in de Champions League tegen Olympiakos Piraeus (1–0), onze enige zege in dat toernooi. Bij ons werd hij ook international van Denemarken. Later speelde hij voor Real Murcia en Werder Bremen.
+> De Deense middenvelder Daniel Jensen kwam in 1998 van B93 en speelde vijf seizoenen bij ons.
+> In 1999/00 werden we met hem tweede in de Eredivisie.
+> In het seizoen daarna scoorde hij in de Champions League tegen Olympiakos Piraeus (1–0), onze enige zege in dat toernooi.
+> Bij ons werd hij ook international van Denemarken.
+> Later speelde hij voor Real Murcia en Werder Bremen.
 
-> Doelman Erwin Mulder uit Pannerden kwam in 2015 van Feyenoord. In 2015/16 stond hij in al zijn 37 wedstrijden in de basis. Na drie jaar bij Swansea City keerde hij in 2020 terug, en in zijn tweede seizoen daarna werd hij aanvoerder. Met ons haalde hij de halve finale van de beker in 2021 en de play-offs in 2022. In vier seizoenen speelde hij 121 competitiewedstrijden voor ons.
+> Doelman Erwin Mulder uit Pannerden kwam in 2015 van Feyenoord.
+> In 2015/16 stond hij in al zijn 37 wedstrijden in de basis.
+> Na drie jaar bij Swansea City keerde hij in 2020 terug, en in zijn tweede seizoen daarna werd hij aanvoerder.
+> Met ons haalde hij de halve finale van de beker in 2021 en de play-offs in 2022.
+> In vier seizoenen speelde hij 121 competitiewedstrijden voor ons.
 
-> De Australische verdediger Milan Blagojevic kwam in 1993 van Germinal Ekeren naar Heerenveen. Hij bleef één seizoen. Hij was international van Australië.
+> De Australische verdediger Milan Blagojevic kwam in 1993 van Germinal Ekeren naar Heerenveen.
+> Hij bleef één seizoen.
+> Hij was international van Australië.
 
-> De Deense aanvaller Jacob Trenskow uit Aarhus kwam in 2024 van het Zweedse Kalmar FF. In zijn eerste seizoen maakte hij zeven doelpunten voor ons. In 2025/26 waren het er zestien, en hij stond in 37 van zijn 38 wedstrijden in de basis. In mei 2026 scoorde hij ook in de play-offs, bij FC Utrecht.
+> De Deense aanvaller Jacob Trenskow uit Aarhus kwam in 2024 van het Zweedse Kalmar FF. In zijn eerste seizoen maakte hij zeven doelpunten voor ons.
+> In 2025/26 waren het er zestien, en hij stond in 37 van zijn 38 wedstrijden in de basis.
+> In mei 2026 scoorde hij ook in de play-offs, bij FC Utrecht.
