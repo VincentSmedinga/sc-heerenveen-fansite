@@ -171,7 +171,8 @@ describe('the card Steekwoorden biografie (#2507)', () => {
   }
   const stored = async () => (await database.db.select().from(persons).where(eq(persons.id, personId)))[0]
   const log = async () => (await database.db.select().from(auditLog)).map((row) => row.detail)
-  const way = (done: string) => `redirect to /beheer/personen/${personId}?gedaan=${done}#steekwoorden-melding`
+  const way = (done: string) =>
+    new RegExp(`redirect to /beheer/personen/${personId}\\?gedaan=${done}&keer=\\d+#steekwoorden-melding`, 'u')
 
   it('has a box with a label and the explanation, on the whole form of a person of ours only', async () => {
     const html = await page(personId)
@@ -201,6 +202,24 @@ describe('the card Steekwoorden biografie (#2507)', () => {
     expect(html).toContain('De steekwoorden zijn opgeslagen.')
     expect(html).toContain('id="steekwoorden-melding"')
     expect(html).toContain('kopsterk\nbegon als spits</textarea>')
+  })
+
+  it('gives each save an address of its own, so the card starts anew', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+
+    try {
+      const addresses = []
+
+      for (const now of [1000, 2000]) {
+        vi.setSystemTime(now)
+        addresses.push(await save('kopsterk').catch((error: Error) => error.message))
+      }
+
+      expect(addresses[0]).toContain('&keer=1000#')
+      expect(addresses[1]).toContain('&keer=2000#')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('logs nothing for the same text, and an empty box takes the hints away', async () => {

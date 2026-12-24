@@ -107,7 +107,8 @@ export async function submitBiographyHints(
 
   const done = outcome === 'done' ? 'steekwoorden-opgeslagen' : 'steekwoorden-ongewijzigd'
 
-  redirect(`${personPath(id, { back: backPathOf(back), done })}#steekwoorden-melding`)
+  // `keer` is new after each save, so the card starts anew and moves the focus again.
+  redirect(`${personPath(id, { back: backPathOf(back), done })}&keer=${Date.now()}#steekwoorden-melding`)
 }
 
 /**

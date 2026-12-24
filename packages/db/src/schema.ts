@@ -1303,6 +1303,9 @@ export type NewWikidataItem = typeof wikidataItems.$inferInsert
 
 export type WikidataItem = typeof wikidataItems.$inferSelect
 
+/** The most characters the editors can write in the hints for a biography (#2507). */
+export const biographyHintsMaxLength = 2000
+
 /**
  * A person who scored a goal or stood in the squad of a match, ours or an opponent's: one row
  * for each article about a player on the Dutch Wikipedia, with an `id` that never changes. The
@@ -1319,9 +1322,6 @@ export type WikidataItem = typeof wikidataItems.$inferSelect
  * no row in `person_pages`, and the importer never asks Wikidata about him. He gets a title
  * when the editors give his player one.
  */
-/** The most characters the editors can write in the hints for a biography (#2507). */
-export const biographyHintsMaxLength = 2000
-
 export const persons = mysqlTable('persons', {
   id: int('id', { unsigned: true }).autoincrement().primaryKey(),
   wikipediaPage: articleTitle('wikipedia_page').unique(),

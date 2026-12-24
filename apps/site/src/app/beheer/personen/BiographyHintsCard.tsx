@@ -7,6 +7,7 @@ import { useActionState, useEffect } from 'react'
 export type HintsFormState = { error?: string; value?: string }
 
 const fieldId = 'steekwoorden'
+const noticeId = 'steekwoorden-melding'
 
 /** The box is as wide as the card (issue 2507), past the widest a form and a field are. */
 const wide = { maxInlineSize: 'none' }
@@ -31,19 +32,24 @@ export function BiographyHintsCard({
   const [state, action, pending] = useActionState(save, {})
   const value = state.value ?? hints
 
+  // The page gives the card a new key after each save, so a second save with the same outcome
+  // moves the focus to the notice again.
   useEffect(() => {
-    if (state.error !== undefined) {
-      document.getElementById(fieldId)?.focus()
+    const target = state.error !== undefined ? fieldId : notice !== undefined ? noticeId : undefined
+
+    if (target !== undefined) {
+      document.getElementById(target)?.focus()
     }
-  }, [state])
+  }, [notice, state])
 
   return (
     <Card aria-labelledby="steekwoorden-kop">
       <Heading id="steekwoorden-kop" level={2}>
         Steekwoorden biografie
       </Heading>
-      {notice === undefined ? null : (
-        <Notice id="steekwoorden-melding" tabIndex={-1}>
+      {/* A refused text is not saved, so the notice of the save before it goes. */}
+      {notice === undefined || state.error !== undefined ? null : (
+        <Notice id={noticeId} tabIndex={-1}>
           {notice}
         </Notice>
       )}

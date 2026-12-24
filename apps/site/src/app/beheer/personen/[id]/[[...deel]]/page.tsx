@@ -101,7 +101,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
     notFound()
   }
 
-  const { gedaan, kolom, terug } = await searchParams
+  const { gedaan, keer, kolom, terug } = await searchParams
   const back = backPathOf(terug)
   // The column of the table of Kwaliteit the editor works through, when it leads to this part.
   const column = isPersonGapColumn(kolom) && part === personColumnParts[kolom] ? kolom : undefined
@@ -191,7 +191,8 @@ export default async function PersonPage({ params, searchParams }: Props) {
         {part !== undefined || found.seasons.length === 0 ? null : (
           <BiographyHintsCard
             hints={found.person.biographyHints ?? ''}
-            key={`steekwoorden-${id}-${gedaan ?? ''}`}
+            // A new key after each save: see the card.
+            key={`steekwoorden-${id}-${keer ?? ''}`}
             notice={hintsNotice}
             save={submitBiographyHints.bind(null, id, back)}
           />
@@ -205,7 +206,6 @@ export default async function PersonPage({ params, searchParams }: Props) {
           />
         )}
         {spellingNotice === undefined ? null : <FocusOnLoad id="schrijfwijzen-melding" />}
-        {hintsNotice === undefined ? null : <FocusOnLoad id="steekwoorden-melding" />}
       </Page.Cell>
     </Page.Main>
   )
