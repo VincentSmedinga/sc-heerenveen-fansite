@@ -4,18 +4,20 @@ import type { ReactNode } from 'react'
 import { seasonOf } from '@fansite/db/season'
 import { Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
+import { cache } from 'react'
 
 import { getDatabase } from '#src/database'
 import { fansPath } from '#src/fans-paths'
 import { BackLink } from '#src/fans/BackLink'
 import { ratingFigures } from '#src/fans/game-figures'
 import { GameStatisticsCard } from '#src/fans/GameCards'
-import { gameAreas, GameHead, GameSide } from '#src/fans/GameLayout'
+import { gameAreas, GameHead, GameSide, type GameSideCards, gameSideLinks } from '#src/fans/GameLayout'
 import { logInPaths } from '#src/fans/log-in'
 import { fansMatchRatings, loadOwnGrades, seasonWinners } from '#src/fans/match-ratings'
 import { readPlayerNames } from '#src/fans/player-names'
 import { chosenOf, findOwnCoachRating, findOwnRatings, findRatingWindow, ratingPath } from '#src/fans/rating'
 import { currentSupporter } from '#src/fans/require-supporter'
+import { contentPage, contentShortcuts, type PageCardLink, type PageContent } from '#src/page-cards'
 
 import { PageLogIn } from '../inloggen/PageLogIn'
 import {
@@ -30,6 +32,8 @@ import {
 } from './RatingCards'
 import { RatingForm } from './RatingForm'
 import { LastRound } from './SideCards'
+
+type SearchParams = Record<string, string | string[] | undefined>
 
 // The card with the form stands in the wide column, the cards beside the game in the narrow one
 // (`GameSide`); on a phone the narrow column comes last.
@@ -50,28 +54,38 @@ export const generateMetadata = (): Metadata => ({ robots: { follow: false, inde
  * shows its result to everyone, and a supporter who gave all the grades sees the standing so
  * far while it is open (issue 1472). The earlier winners of the season are always there.
  */
-export default async function RatingPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-}) {
+export default async function RatingPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  return contentPage(await readRatingPage((await searchParams)['wijzigen']))
+}
+
+/** The bar of the page of Útblinker (see `cardShortcuts`). */
+export const ratingShortcuts = (searchParams: Promise<SearchParams>) =>
+  contentShortcuts(async () => readRatingPage((await searchParams)['wijzigen']))
+
+/** The cards and the page of `RatingPage`, read once per request. */
+const readRatingPage = cache(async (wijzigen: string | string[] | undefined): Promise<PageContent> => {
   const supporter = await currentSupporter()
 
   if (supporter !== undefined && supporter.disabledAt !== null) {
     redirect(logInPaths.blocked)
   }
 
-  const { wijzigen } = await searchParams
   const now = new Date()
   const { db } = getDatabase()
   const window = await findRatingWindow(db, now)
 
   let card: ReactNode
+  // The links of the bar to the cards in the wide column.
+  let cardLinks: PageCardLink[] = [{ id: 'geef-je-cijfers', label: 'Je cijfers' }]
 
   if (window.state === 'none' || window.state === 'closed') {
     // A window that closed shows its result to everyone, under the card for the next match.
     const result = window.state === 'closed' ? await fansMatchRatings(window.match.id) : undefined
 
+    cardLinks = [
+      { id: 'volgende-wedstrijd', label: 'Volgende wedstrijd' },
+      ...(result === undefined ? [] : [{ id: 'uitslag', label: 'Uitslag' }]),
+    ]
     card = (
       <>
         <NextMatchCard beforeStart={window.state === 'none'} next={window.next} />
@@ -141,37 +155,40 @@ export default async function RatingPage({
       : await loadOwnGrades(db, supporter.id, lastWinner.matchId)
   const figures = supporter === undefined ? await ratingFigures(season) : undefined
 
-  return (
-    <Page.Main areas={areas}>
-      <BackLink href={fansPath}>Fans</BackLink>
-      <GameHead
-        intro="Geef de spelers en de trainer van de laatste wedstrijd van sc Heerenveen een cijfer."
-        title="Útblinker"
-      />
-      <Page.Cell area="rate">{card}</Page.Cell>
-      <GameSide
-        cards={{
-          lastRound: lastWinner === undefined ? null : <LastRound own={own} winner={lastWinner} />,
-          more: <EarlierWinnersCard season={season} winners={winners} />,
-          rules: <RulesCard />,
-          statistics:
-            figures === undefined ? null : (
-              <GameStatisticsCard
-                figures={{
-                  archive: { count: figures.archive, label: 'cijfers in het archief van de Fansite, 2001 tot 2007' },
-                  season: {
-                    count: figures.season,
-                    label: 'fans gaven dit seizoen cijfers',
-                    labelOne: 'fan gaf dit seizoen cijfers',
-                  },
-                }}
-                game="uitblinker"
-              />
-            ),
-        }}
-        label="De cijfers en de spelregels"
-        loggedIn={supporter !== undefined}
-      />
-    </Page.Main>
-  )
-}
+  const side: GameSideCards = {
+    lastRound: lastWinner === undefined ? null : <LastRound own={own} winner={lastWinner} />,
+    more: <EarlierWinnersCard season={season} winners={winners} />,
+    rules: <RulesCard />,
+    statistics:
+      figures === undefined ? null : (
+        <GameStatisticsCard
+          figures={{
+            archive: { count: figures.archive, label: 'cijfers in het archief van de Fansite, 2001 tot 2007' },
+            season: {
+              count: figures.season,
+              label: 'fans gaven dit seizoen cijfers',
+              labelOne: 'fan gaf dit seizoen cijfers',
+            },
+          }}
+          game="uitblinker"
+        />
+      ),
+  }
+  return {
+    cards: [
+      ...cardLinks,
+      ...gameSideLinks(side, supporter !== undefined, { id: 'eerdere-winnaars', label: 'Uitblinkers' }),
+    ],
+    page: (
+      <Page.Main areas={areas}>
+        <BackLink href={fansPath}>Fans</BackLink>
+        <GameHead
+          intro="Geef de spelers en de trainer van de laatste wedstrijd van sc Heerenveen een cijfer."
+          title="Útblinker"
+        />
+        <Page.Cell area="rate">{card}</Page.Cell>
+        <GameSide cards={side} label="De cijfers en de spelregels" loggedIn={supporter !== undefined} />
+      </Page.Main>
+    ),
+  }
+})

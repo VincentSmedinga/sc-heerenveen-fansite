@@ -1464,6 +1464,10 @@ Zonder ze, alleen lokaal, schrijft `sendMail` de mail in het logboek van `pnpm d
 
 Wie het beheer in mag, logt in met een link die de site per e-mail stuurt, zonder wachtwoord (zie `src/beheer` en `src/app/beheer`).
 Er is geen aanmeldpagina.
+Op een telefoon hebben de startpagina en het voorbeeld van een verslag vanaf vijf kaarten de balk "Op deze pagina:", onder de balk met de schermen (`app/@shortcuts/beheer`, #2489).
+Het voorbeeld loopt mee met het formulier, en de balk ook (`ReportWindowShortcuts`).
+De balk tekent niets voor wie de pagina niet mag zien.
+
 Het beheer kent drie rollen (#1156):
 
 - De eigenaar (`owner`) mag alles, ook de accounts beheren op `/beheer/accounts`.
@@ -2285,6 +2289,10 @@ Het hoofdstuk Fans staat op elke omgeving aan: er is geen instelling per onderde
 De lay-out rekent per verzoek (`connection()`), dus geen pagina wordt tijdens de build gemaakt.
 Het hoofdmenu (`src/SiteNavigation.tsx`) zet Fans tussen Spelers en Forum, met de spellen uit `src/fans-paths.ts` in de balk eronder.
 De pagina's van het account hebben die balk niet.
+
+`/fans`, de pagina's van Foarsizzing, Fjouwer en Útblinker en Mijn account met "Alles wat we van je bewaren" hebben vanaf vijf kaarten de balk "Op deze pagina:" (`app/@shortcuts/fans`, #2489).
+Elke pagina leest haar kaarten en haar balk in één keer, dus de balk doet dezelfde controle van de sessie als de pagina.
+De kaarten naast een spel staan voor de balk in `gameSideLinks` (`src/fans/GameLayout.tsx`).
 
 ### De herinnering voor de Foarsizzing
 

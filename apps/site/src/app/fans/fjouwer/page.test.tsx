@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { FourRanking } from '#src/fans/fjouwer-ranking'
 
+import Shortcuts from '#src/app/@shortcuts/fans/fjouwer/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
+
 import FjouwerPage from './page'
 
 const { cachedStanding, currentSupporter, supporterFours } = vi.hoisted(() => ({
@@ -154,5 +157,18 @@ describe('the figure of this season in "In cijfers"', () => {
     counted.season = 0
     expect(await render()).toContain('fans kozen dit seizoen hun vier')
     counted.season = usual
+  })
+})
+
+describe('the bar "Op deze pagina:" of Fjouwer', () => {
+  it('has none for a visitor, with fewer than five cards', async () => {
+    expect(expectShortcuts(await Shortcuts(), await render())).toBeLessThan(5)
+  })
+
+  it('links to each card of a supporter, in the order of a phone', async () => {
+    currentSupporter.mockResolvedValue({ disabledAt: null, id: 7 })
+    supporterFours.mockResolvedValue([lastFour])
+
+    expect(expectShortcuts(await Shortcuts(), await render())).toBeGreaterThanOrEqual(5)
   })
 })
