@@ -330,6 +330,19 @@ describe('the page of a player', () => {
     text: 'Jan de Vries won op 11 oktober 2003 met 1–0 van Testclub.',
   }
 
+  it('keeps a large space above the introduction without a line of facts', async () => {
+    const html = await render({
+      birthPlace: undefined,
+      birthYear: undefined,
+      country: undefined,
+      deathYear: undefined,
+      introduction,
+      line: undefined,
+    })
+
+    expect(html).toContain('<h1 class="hf-heading-1 hf-space-end-l">')
+  })
+
   it('has the introduction under his facts, with the label of AI and a score that does not break', async () => {
     const html = await render({ introduction })
 
