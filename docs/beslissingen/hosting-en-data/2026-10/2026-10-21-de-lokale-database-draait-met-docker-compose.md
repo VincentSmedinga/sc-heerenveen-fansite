@@ -8,3 +8,4 @@
   De database `fansite` en de server zelf zijn gelijk gebleven.
 - **Alternatieven:** alleen een gids voor `mariadb@10.11` met Homebrew.
   Dat vraagt geen Docker, maar werkt alleen op macOS en is lastiger gelijk te houden met CI.
+- **Later:** sinds 24 december 2026 is de image `mariadb:11.8`, met een eigen volume; zie _Lokaal en in CI draait MariaDB 11.8, de versie van de host_.

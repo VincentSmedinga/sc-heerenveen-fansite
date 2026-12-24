@@ -17,3 +17,4 @@
   Of de major-updates van deze pakketten uitzetten; dat werkt ook, maar de grens zegt dan niet welke versie de host heeft, en de regel voor TypeScript noemt de versie wel.
 - **Later:** vanaf de overstap op Dependabot staat de grens voor `@types/node` in `.github/dependabot.yml` (zie _Dependabot in plaats van Renovate_).
   MariaDB, `.nvmrc` en `engines` werken we dan met de hand bij.
+- **Later:** de host draait MariaDB 11.8, en we zijn verhuisd; zie _Lokaal en in CI draait MariaDB 11.8, de versie van de host_. De grens voor Node blijft.

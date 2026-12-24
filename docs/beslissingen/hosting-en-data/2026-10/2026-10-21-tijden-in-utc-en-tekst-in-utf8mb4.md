@@ -9,3 +9,4 @@
   drizzle-kit laat de tekenset weg, dus zetten we hem met de hand in de migratie, en een test controleert elke tabel.
 - **Alternatieven:** de tekenset van de database of van de server instellen.
   Dat staat niet in de repository, en bij een servicecontainer in CI kunnen we de instelling niet meegeven.
+- **Later:** sinds 24 december 2026 draait MariaDB 11.8 (zie _Lokaal en in CI draait MariaDB 11.8, de versie van de host_). De tijden en de tekenset blijven zoals hier.
