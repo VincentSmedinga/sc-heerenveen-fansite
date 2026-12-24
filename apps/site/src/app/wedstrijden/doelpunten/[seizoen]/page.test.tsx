@@ -139,13 +139,13 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
     expect(cardOf(html, 'strafschoppen')).toContain('Geen strafschoppen')
   })
 
-  it('puts the two charts beside their table, which stays the text of the numbers', async () => {
+  it('puts the two charts side by side with their tables under them, the text of the numbers', async () => {
     const card = cardOf(await render(), 'doelpunten-per-kwartier')
 
-    expect(card).toContain('<div class="hf-donut-chart-with-tables"><div class="hf-donut-chart-group')
     expect(card).toContain(
-      '<div class="hf-donut-chart-table hf-flow"><div class="hf-card-columns hf-card-columns-compact">',
+      '<div class="hf-donut-chart-group hf-donut-chart-group-scaled hf-donut-chart-group-side-by-side">',
     )
+    expect(card).not.toContain('hf-donut-chart-with-tables')
     // Each chart keeps its name, and the charts stay hidden from a screen reader.
     expect(card.match(/aria-hidden="true" class="hf-donut-chart /g)).toHaveLength(2)
     expect(card).toContain('>Voor</p>')

@@ -346,6 +346,11 @@ export type DonutChartGroupProps = ComponentPropsWithoutRef<'div'> & {
    * chart.
    */
   scaled?: boolean
+  /**
+   * Two charts stay side by side at every width, also on a phone, each in half of the width.
+   * Choose it for two rings that are read against each other, with few values round them.
+   */
+  sideBySide?: boolean
 }
 
 /**
@@ -353,14 +358,22 @@ export type DonutChartGroupProps = ComponentPropsWithoutRef<'div'> & {
  * phone shows them under each other. It only works around DonutChart elements, so it is written
  * as DonutChart.Group.
  */
-const Group = ({ children, className, scaled = false, ...props }: DonutChartGroupProps) => {
+const Group = ({ children, className, scaled = false, sideBySide = false, ...props }: DonutChartGroupProps) => {
   const charts = Children.toArray(children)
   const scales = scaled
     ? scalesOf(charts.map((chart) => (isValidElement<DonutChartProps>(chart) ? totalOf(chart.props.slices) : 0)))
     : []
 
   return (
-    <div {...props} className={classNames('hf-donut-chart-group', scaled && 'hf-donut-chart-group-scaled', className)}>
+    <div
+      {...props}
+      className={classNames(
+        'hf-donut-chart-group',
+        scaled && 'hf-donut-chart-group-scaled',
+        sideBySide && 'hf-donut-chart-group-side-by-side',
+        className,
+      )}
+    >
       {scaled
         ? charts.map((chart, index) =>
             isValidElement<DonutChartProps>(chart)

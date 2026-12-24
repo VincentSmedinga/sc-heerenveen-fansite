@@ -56,7 +56,7 @@ const meta = preview.meta({
           'De plakken zijn groen voor iets positiefs, rood voor iets negatiefs en grijs voor gelijk, zoals de uitkomst van een wedstrijd. De pagina bepaalt welke getallen positief zijn: het onderdeel kent de betekenis niet.',
           'Met `ranked` gaan de plakken van goed naar slecht en krijgen de uitersten de sterkste kleur. Een `DonutChart.Swatch` geeft een rij van een tabel precies de kleur van de plak.',
           'Staat het diagram in een brede kolom, zet het dan met zijn tabellen in een `DonutChart.WithTables`: de ring staat naast de tabellen waar daar plaats voor is, en anders erboven. Twee ringen in een `DonutChart.Group` gaan zo naast één tabel; zet die tabel met haar legenda in een `DonutChart.Table`.',
-          'Meer diagrammen naast elkaar zet je in een `DonutChart.Group`. Tellen de diagrammen hetzelfde, zoals de doelpunten voor en tegen, kies dan `scaled`: elke ring is zo groot als zijn totaal, zodat je het verschil in één blik ziet.',
+          'Meer diagrammen naast elkaar zet je in een `DonutChart.Group`. Tellen de diagrammen hetzelfde, zoals de doelpunten voor en tegen, kies dan `scaled`: elke ring is zo groot als zijn totaal, zodat je het verschil in één blik ziet. Moeten twee ringen ook op een telefoon naast elkaar blijven, kies dan `sideBySide`.',
           'Het diagram is een plaatje van getallen en daarom verborgen voor een schermlezer: zet dezelfde getallen in een `DataTable` ernaast, want het diagram is nooit de enige plek voor de getallen.',
         ].join('\n'),
       },

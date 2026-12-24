@@ -352,30 +352,25 @@ export function ExtremesCard({
 
 /**
  * The card of a theme page with the goals of sc Heerenveen and of its opponents per
- * quarter of an hour: two donut charts, for and against, with the same numbers in two tables
- * under them, a half each, which is what a screen reader gets, because the charts are hidden
- * from it. Under the tables a sentence says of how many matches we don't know the minutes,
- * because a match without known goals has none, and, when a match went to extra time, a line
- * that extra time is left out. Without a goal in the matches we count, it is a sentence for
- * visitors and no empty
- * charts (see `noTimedGoals`).
+ * quarter of an hour: two donut charts side by side, for and against, also on a phone, with
+ * the same numbers in two tables under them at every width (#2546), a half each, which is
+ * what a screen reader gets, because the charts are hidden from it. Under the tables a
+ * sentence says of how many matches we don't know the minutes, because a match without known
+ * goals has none, and, when a match went to extra time, a line that extra time is left out.
+ * Without a goal in the matches we count, it is a sentence for visitors and no empty charts
+ * (see `noTimedGoals`).
  *
  * Under the tables are two lines with the goals after the 80th minute and in stoppage time, for
  * and against (see `lateGoalsOf`), which count in the same matches and follow the switch. They
  * are plain text, in the order a screen reader reads them, and say 0 when there is none.
- *
- * With `beside`, as on the theme page Doelpunten, the two charts stand beside the tables where
- * the card is wide enough (`DonutChart.WithTables`), and above it where it is not.
  */
 export function GoalsPerQuarterCard({
-  beside = false,
   competition,
   matches,
   season,
   since,
   surface,
 }: {
-  beside?: boolean
   competition: CompetitionChoice
   matches: PublicMatch[]
   season?: string | undefined
@@ -408,7 +403,6 @@ export function GoalsPerQuarterCard({
       </Text>
     </>
   )
-  const Layout = beside ? DonutChart.WithTables : Fragment
 
   return (
     <Card
@@ -427,14 +421,11 @@ export function GoalsPerQuarterCard({
         <Text>{noTimedGoals({ known, played, season, timed: hasTimedGoals(matches, competition) })}</Text>
       ) : (
         <>
-          <Layout>
-            <DonutChart.Group scaled>
-              <DonutChart slices={slices(scored)} title="Voor" tone="positive" />
-              <DonutChart slices={slices(conceded)} title="Tegen" tone="negative" />
-            </DonutChart.Group>
-            {/* Beside the charts the tables and their legend are one block. */}
-            {beside ? <DonutChart.Table>{tables}</DonutChart.Table> : tables}
-          </Layout>
+          <DonutChart.Group scaled sideBySide>
+            <DonutChart slices={slices(scored)} title="Voor" tone="positive" />
+            <DonutChart slices={slices(conceded)} title="Tegen" tone="negative" />
+          </DonutChart.Group>
+          {tables}
           <Text>
             {`Na de 80e minuut: ${formatNumber(late.scored)} voor, ${formatNumber(late.conceded)} tegen. `}
             {`In blessuretijd: ${formatNumber(stoppage.scored)} voor, ${formatNumber(stoppage.conceded)} tegen.`}
