@@ -30,7 +30,6 @@ import {
   matchReports,
   persons,
   players,
-  playerSeasonStats,
   referees,
   sources,
   squadCompleteMarks,
@@ -83,8 +82,6 @@ export type PublicMatch = Awaited<ReturnType<typeof listSeasonMatches>>[number]
 export type PublicMatchAnnouncement = Awaited<ReturnType<typeof listSeasonAnnouncements>>[number]
 
 export type PublicPlayer = Awaited<ReturnType<typeof listSquad>>[number]
-
-export type PublicPlayerStats = Awaited<ReturnType<typeof listSeasonPlayerStats>>[number]
 
 export type PublicPodcast = Awaited<ReturnType<typeof listPodcasts>>[number]
 
@@ -1243,35 +1240,6 @@ export function listSeasonPlayers(db: Database, season: string) {
       asc(shownSearchTerm()),
       asc(shownPlayerName()),
     )
-}
-
-/**
- * The numbers of the players in a season, such as `2026/27`: one row per player and
- * competition, with the appearances (also as a substitute), goals and assists the squad table
- * of the Dutch Wikipedia gives. The rows come in the order of the player's name and then the
- * competition (Eredivisie before KNVB Beker). A player without numbers in a competition has no
- * row for it, and a player who left the squad keeps his rows (`inSquad` says whether he is
- * still in it). There is no total over the competitions: whoever shows one adds the rows. The
- * player is given by `playerId`, the same `id` as `match_goals.player_id`, with the name, the
- * position and the Wikipedia page of the player.
- */
-export function listSeasonPlayerStats(db: Database, season: string) {
-  return db
-    .select({
-      appearances: playerSeasonStats.appearances,
-      assists: playerSeasonStats.assists,
-      competition: playerSeasonStats.competition,
-      goals: playerSeasonStats.goals,
-      inSquad: players.inSquad,
-      name: nameInFront(shownPlayerName()),
-      playerId: players.id,
-      position: players.position,
-      wikipediaPage: players.wikipediaPage,
-    })
-    .from(playerSeasonStats)
-    .innerJoin(players, eq(playerSeasonStats.playerId, players.id))
-    .where(and(eq(playerSeasonStats.season, season), tookPart()))
-    .orderBy(asc(shownPlayerName()), asc(players.id), asc(playerSeasonStats.competition))
 }
 
 /**

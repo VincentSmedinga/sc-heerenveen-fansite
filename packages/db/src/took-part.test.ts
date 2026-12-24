@@ -4,13 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { TestDatabase } from './test-database.ts'
 
 import { findPlayerBySlug, playerSlugs, searchPlayers } from './person-slugs.ts'
-import {
-  listPersonSeasons,
-  listSeasonNumbers,
-  listSeasonPlayers,
-  listSeasonPlayerStats,
-  listSquadPeople,
-} from './queries.ts'
+import { listPersonSeasons, listSeasonNumbers, listSeasonPlayers, listSquadPeople } from './queries.ts'
 import { persons, personSlugs, players, playerSeasonStats, squadCompleteness } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
 
@@ -60,7 +54,6 @@ describe('a season in which a player did not take part', () => {
     await played(row, '2004/05', 0)
 
     expect(await names('2004/05')).toEqual([])
-    expect(await listSeasonPlayerStats(database.db, '2004/05')).toEqual([])
     expect(await listPersonSeasons(database.db)).toEqual([])
     expect(await listSquadPeople(database.db)).toEqual([])
   })

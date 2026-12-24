@@ -1356,12 +1356,15 @@ await withEmptyDatabase((database) =>
       assert.equal(pickedTheme.headers.get('location'), `/wedstrijden/${theme}/alle?competitie=eredivisie`)
       assert.equal((await fetch(`${origin}/wedstrijden/${theme}?competitie=onzin`)).status, 404)
     }
-    // The charts of Doelpunten per kwartier stand in one wrapper with their table.
+    // The charts of Doelpunten per kwartier stand in one wrapper with their tables.
     const goalsHtml = await (await fetch(`${origin}/wedstrijden/doelpunten`)).text()
     assert.deepEqual(wayOf(goalsHtml, 'wie-scoorden')[0], '/spelers/doelpunten')
     assert.match(wayOf(goalsHtml, 'wie-scoorden')[1], /Naar de doelpuntenmakers$/)
     assert.match(goalsHtml, /<div class="hf-donut-chart-with-tables"><div class="hf-donut-chart-group/)
-    assert.match(goalsHtml, /<div class="hf-donut-chart-table hf-flow"><div class="hf-table-container hf-table-scroll"/)
+    assert.match(
+      goalsHtml,
+      /<div class="hf-donut-chart-table hf-flow"><div class="hf-card-columns hf-card-columns-compact">/,
+    )
     assert.match(goalsHtml, /Een gemiste strafschop kennen we alleen als Wikipedia of een verslag hem noemt\./)
     // Doelpunten in een wedstrijd (#1823): the chart with two bars on each of five places, and
     // its table with the same two squares in the headers as the legend.
@@ -1379,10 +1382,14 @@ await withEmptyDatabase((database) =>
       goalsHtml,
       /<h2[^>]*id="doelpunten-per-kwartier">(?:<span class="hf-heading-target">.*?<\/span>)?<a class="hf-heading-link" href="#doelpunten-per-kwartier">Doelpunten per kwartie/,
     )
-    assert.match(
-      goalsHtml,
-      /<caption class="hf-visually-hidden">Doelpunten van sc Heerenveen en van de tegenstanders per kwartier van de wedstrijd<\/caption>/,
-    )
+    for (const half of [
+      'de eerste helft, van minuut 1 tot en met 45',
+      'de tweede helft, van minuut 46 tot en met 90',
+    ]) {
+      assert.ok(
+        quarters.includes(`>Doelpunten van sc Heerenveen en van de tegenstanders per kwartier, ${half}</caption>`),
+      )
+    }
     // The card Doelpuntenmakers is on the figures of the players alone (#774): no heading, no
     // anchor and no link to it on this page.
     assert.doesNotMatch(

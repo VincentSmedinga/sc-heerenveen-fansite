@@ -808,7 +808,7 @@ describe('the cards of the theme pages of a season', () => {
       const card = section(await render(), 'doelpunten-per-kwartier')
 
       expect(card.match(/class="hf-donut-chart /g)).toHaveLength(2)
-      expect(card.match(/<table/g)).toHaveLength(1)
+      expect(card.match(/<table/g)).toHaveLength(2)
       expect(card.indexOf('hf-donut-chart-group')).toBeLessThan(card.indexOf('<table'))
     })
 
@@ -831,6 +831,10 @@ describe('the cards of the theme pages of a season', () => {
 
     it('has the goals for and against per quarter in the table, the six quarters in order', async () => {
       const table = section(await render(), 'doelpunten-per-kwartier').match(/<table.*<\/table>/s)?.[0] ?? ''
+
+      expect(table.match(/<table/g)).toHaveLength(2)
+      expect(table).toContain('>Eerste helft</th>')
+      expect(table).toContain('>Tweede helft</th>')
       const rows = [
         ...table.matchAll(/<tr><th scope="row">([^<]*)<\/th><td[^>]*>(\d+)<\/td><td[^>]*>(\d+)<\/td><\/tr>/g),
       ]
@@ -849,9 +853,16 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('gives the table a caption for a screen reader', async () => {
-      expect(section(await render(), 'doelpunten-per-kwartier')).toContain(
-        '<caption class="hf-visually-hidden">Doelpunten van sc Heerenveen en van de tegenstanders per kwartier van de wedstrijd</caption>',
-      )
+      const card = section(await render(), 'doelpunten-per-kwartier')
+
+      for (const half of [
+        'de eerste helft, van minuut 1 tot en met 45',
+        'de tweede helft, van minuut 46 tot en met 90',
+      ]) {
+        expect(card).toContain(
+          `<caption class="hf-visually-hidden">Doelpunten van sc Heerenveen en van de tegenstanders per kwartier, ${half}</caption>`,
+        )
+      }
     })
 
     it('says how many of the played matches the count is based on', async () => {
@@ -867,7 +878,7 @@ describe('the cards of the theme pages of a season', () => {
       })
 
       expect(section(await render(), 'doelpunten-per-kwartier')).toContain(
-        '<p class="hf-meta">Doelpunten in de verlenging tellen niet mee in de tabel, wel in de twee zinnen erboven.</p>',
+        '<p class="hf-meta">Doelpunten in de verlenging tellen niet mee in de tabellen, wel in de twee zinnen erboven.</p>',
       )
     })
 

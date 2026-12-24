@@ -98,6 +98,22 @@ describe('seasonBarsOf', () => {
     expect(bars?.rows.map(({ season: name }) => name)).toEqual(['2003/04', '2005/06'])
   })
 
+  it('has no bar for a season in which a goalkeeper did not play, and keeps 0 clean sheets in 5 matches', () => {
+    const seasons = [
+      season('2005/06', { cleanSheets: 0, played: 0 }),
+      season('2004/05', { cleanSheets: 0, played: 5 }),
+      season('2003/04', { cleanSheets: 4, played: 20 }),
+    ]
+
+    expect(seasonBarsOf(seasons, 'doelman')?.rows.map(({ season: name }) => name)).toEqual(['2003/04', '2004/05'])
+    expect(
+      seasonBarsOf(
+        seasons.filter(({ season: name }) => name !== '2004/05'),
+        'doelman',
+      ),
+    ).toBeUndefined()
+  })
+
   it('shows the matches for a defender and the clean sheets for a goalkeeper, from two seasons on', () => {
     const seasons = [
       season('2004/05', { cleanSheets: 9, played: 30 }),

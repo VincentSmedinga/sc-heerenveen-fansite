@@ -702,9 +702,6 @@ Een competitie waarvoor de tabel geen cijfers geeft (een lege cel) heeft geen ri
 Een speler die de selectie verlaat, houdt zijn laatste cijfers, want de importer haalt geen rij weg.
 De tabel wordt met de hand bijgehouden en loopt soms een speelronde achter.
 De importer vergelijkt de doelpunten met die in `match_goals` en bewaart een verschil voor de redactie (zie `player_stat_differences` hieronder), maar verbetert zelf niets.
-`listSeasonPlayerStats(db, season)` in `queries.ts` geeft de cijfers van een seizoen, per speler en competitie.
-Bij elke rij staan de naam, de positie, de pagina op Wikipedia en of de speler in de selectie staat.
-De rijen komen op naam en dan competitie.
 
 `player_stat_differences` bewaart een verschil tussen de doelpunten in deze tabel en die uit de wedstrijden of de verslagen, tot de redactie beslist (#974).
 
@@ -1279,7 +1276,6 @@ De exports zijn TypeScript-bronnen, zoals bij de andere packages:
   `listPodcastEpisodes(db, { limit, offset, podcast, until })` geeft juist de afleveringen van de podcasts die aanstaan, het nieuwste eerst, met alleen de titel, de link, de tijd, de naam van de podcast en de duur, het seizoen en het nummer van de aflevering, en `countPodcastEpisodes` geeft het totaal; `podcast` is de `slug` van één podcast;
   `listArchivePage(db, { limit, offset, source, until })` geeft dezelfde berichten als `listRecentItems`, maar vanaf `offset` en zonder grens in leeftijd, voor het nieuwsarchief op `/nieuws`; `countArchiveItems` geeft het totaal, en `listArchiveSources` de bronnen met een `slug` en minstens één bericht voor het filter; `source` is de `slug` van één bron;
   `findPublishedArticle(db, slug, until)`, `findNewestArticle(db, until)` en `listPublishedArticles(db, until)` geven de gepubliceerde artikelen van de redactie (zie _De tabel `articles`_);
-  `listSeasonPlayerStats(db, season)` geeft de optredens, doelpunten en assists van de spelers van een seizoen, een rij per speler en competitie (zie _De wedstrijden en de stand_);
   `listClubRecords(db, { competition, venue })`, `findClubBySlug(db, slug)` en `listClubMatches(db, clubId, { competition })` geven de clubs met hun cijfers, één club en de wedstrijden tegen een club (zie _De tabellen `clubs` en `club_names`_);
   `listSeasonMatches(db, season)`, `listSeasonStandings(db, season)` en `listWikipediaPages(db, season)` geven de wedstrijden op volgorde van spelen, de stand van boven naar beneden en de pagina's van Wikipedia die de import las, voor één seizoen, met alleen de velden die een pagina toont;
   `listPodcasts(db)` geeft de podcasts met een `slug` en minstens één aflevering, voor het filter, en `findPodcast(db, slug)` geeft de naam, de beschrijving en de adressen bij Apple Podcasts en Spotify van één podcast;

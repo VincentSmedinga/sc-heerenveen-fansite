@@ -11,6 +11,7 @@ import {
   averagesOf,
   BarChart,
   Card,
+  CardColumns,
   CardLink,
   DataTable,
   DescriptionList,
@@ -84,6 +85,7 @@ import { splitPersonName } from './player-name'
 import { cleanSheetsSentence, noCleanSheetSentence } from './players-top'
 import { type PointsCount, threePoints } from './points'
 import { PointsLine } from './PointsLine'
+import { quarterHalves } from './quarter-halves'
 import { minutesPerGoalSentence, type ReportFigures } from './report-figures'
 import { AllPlayersLink } from './ReportFiguresCards'
 import { scorerMinutesOf } from './scorer-minutes'
@@ -351,18 +353,19 @@ export function ExtremesCard({
 
 /**
  * The card of a theme page with the goals of sc Heerenveen and of its opponents per
- * quarter of an hour: two donut charts, for and against, with the same numbers in a table under
- * them, which is what a screen reader gets, because the charts are hidden from it. Under the
- * table a sentence says of how many matches we don't know the minutes, because a match without
- * known goals has none, and, when a match went to extra time, a line that extra time is left
- * out. Without a goal in the matches we count, it is a sentence for visitors and no empty
+ * quarter of an hour: two donut charts, for and against, with the same numbers in two tables
+ * under them, a half each, which is what a screen reader gets, because the charts are hidden
+ * from it. Under the tables a sentence says of how many matches we don't know the minutes,
+ * because a match without known goals has none, and, when a match went to extra time, a line
+ * that extra time is left out. Without a goal in the matches we count, it is a sentence for
+ * visitors and no empty
  * charts (see `noTimedGoals`).
  *
- * Under the table are two lines with the goals after the 80th minute and in stoppage time, for
+ * Under the tables are two lines with the goals after the 80th minute and in stoppage time, for
  * and against (see `lateGoalsOf`), which count in the same matches and follow the switch. They
  * are plain text, in the order a screen reader reads them, and say 0 when there is none.
  *
- * With `beside`, as on the theme page Doelpunten, the two charts stand beside the table where
+ * With `beside`, as on the theme page Doelpunten, the two charts stand beside the tables where
  * the card is wide enough (`DonutChart.WithTables`), and above it where it is not.
  */
 export function GoalsPerQuarterCard({
@@ -383,18 +386,28 @@ export function GoalsPerQuarterCard({
   const { conceded, extraTime, known, played, scored } = goalsPerQuarter(matches, competition)
   const { late, stoppage } = lateGoalsOf(matches, competition)
   const slices = (counts: number[]) => quarterLabels.map((label, index) => ({ label, value: counts[index] ?? 0 }))
-  const table = (
-    <DataTable
-      caption="Doelpunten van sc Heerenveen en van de tegenstanders per kwartier van de wedstrijd"
-      columns={['Kwartier', tableColumns.goalsFor, tableColumns.conceded]}
-      // A fixed series in its own order, from the first quarter to the last: no sorting.
-      legend={tableLegend([tableColumns.goalsFor, tableColumns.conceded])}
-      rows={quarterLabels.map((label, index) => ({
-        cells: [scored[index] ?? 0, conceded[index] ?? 0],
-        header: label,
-      }))}
-      sortable={false}
-    />
+  const tables = (
+    <>
+      {/* Two halves side by side; where they don't fit, one under the other. */}
+      <CardColumns compact>
+        {quarterHalves.map(({ from, half, name }) => (
+          <DataTable
+            caption={`Doelpunten van sc Heerenveen en van de tegenstanders per kwartier, ${half}`}
+            columns={[name, tableColumns.goalsFor, tableColumns.conceded]}
+            key={name}
+            rows={quarterLabels.slice(from, from + 3).map((label, index) => ({
+              cells: [scored[from + index] ?? 0, conceded[from + index] ?? 0],
+              header: label,
+            }))}
+            // A fixed series in its own order, from the first quarter to the last: no sorting.
+            sortable={false}
+          />
+        ))}
+      </CardColumns>
+      <Text appearance="meta" className="hf-bar-legend">
+        {tableLegend([tableColumns.goalsFor, tableColumns.conceded])}
+      </Text>
+    </>
   )
   const Layout = beside ? DonutChart.WithTables : Fragment
 
@@ -420,8 +433,8 @@ export function GoalsPerQuarterCard({
               <DonutChart slices={slices(scored)} title="Voor" tone="positive" />
               <DonutChart slices={slices(conceded)} title="Tegen" tone="negative" />
             </DonutChart.Group>
-            {/* Beside the charts the table and its legend are one block. */}
-            {beside ? <DonutChart.Table>{table}</DonutChart.Table> : table}
+            {/* Beside the charts the tables and their legend are one block. */}
+            {beside ? <DonutChart.Table>{tables}</DonutChart.Table> : tables}
           </Layout>
           <Text>
             {`Na de 80e minuut: ${formatNumber(late.scored)} voor, ${formatNumber(late.conceded)} tegen. `}
@@ -430,7 +443,7 @@ export function GoalsPerQuarterCard({
           <BasedOn known={known} played={played} what="de minuten van de doelpunten" />
           {extraTime && (
             <Text appearance="meta">
-              Doelpunten in de verlenging tellen niet mee in de tabel, wel in de twee zinnen erboven.
+              Doelpunten in de verlenging tellen niet mee in de tabellen, wel in de twee zinnen erboven.
             </Text>
           )}
         </>
