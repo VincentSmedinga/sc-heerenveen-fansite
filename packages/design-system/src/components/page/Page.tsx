@@ -43,7 +43,7 @@ export type PageFooterProps = ComponentPropsWithoutRef<'footer'>
 
 export type PageHeaderProps = ComponentPropsWithoutRef<'header'>
 
-export type PageInvitationProps = Omit<ComponentPropsWithoutRef<'aside'>, 'aria-label' | 'children'> & {
+export type PageInvitationProps = Omit<ComponentPropsWithoutRef<'section'>, 'aria-label' | 'children'> & {
   /** Where the line goes, such as the form to tell the editors something. */
   href: string
   /** The name of the landmark for a screen reader, such as "Help mee". */
@@ -270,19 +270,19 @@ const Title = ({ className, wrapped = 'end', ...props }: PageTitleProps) => (
 /**
  * One quiet line that invites the visitor to add something, between the Page.Body and the
  * Page.Footer: a link in sand, with an arrow behind its last word, at the start of the same
- * column as the cards. The whole line is the link. It is an `aside` with a name, a landmark,
+ * column as the cards. The whole line is the link. It is a `section` with a name, a region,
  * so it stands in none of the other landmarks and still is in one. It is not on paper. A page
  * that must not have it, such as an error page, puts an element with `data-hf-no-invitation`
  * in the Page.Body.
  */
 const Invitation = ({ className, href, label, text, ...props }: PageInvitationProps) => (
-  <aside {...props} aria-label={label} className={classNames('hf-page-invitation', 'hf-screen-only', className)}>
+  <section {...props} aria-label={label} className={classNames('hf-page-invitation', 'hf-screen-only', className)}>
     <p>
       <Link href={href} icon="arrow-right">
         {text}
       </Link>
     </p>
-  </aside>
+  </section>
 )
 
 /**

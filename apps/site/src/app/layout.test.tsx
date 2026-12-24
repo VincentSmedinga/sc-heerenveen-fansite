@@ -23,7 +23,7 @@ describe('RootLayout', () => {
     )
 
     expect(html).toMatch(
-      /<\/nav><div class="hf-page-body">Inhoud<\/div><aside aria-label="Help mee"[^>]*>.*?<\/aside><footer/,
+      /<\/nav><div class="hf-page-body">Inhoud<\/div><section aria-label="Help mee"[^>]*>.*?<\/section><footer/,
     )
     expect(html).not.toContain('<main')
   })
@@ -67,7 +67,7 @@ describe('RootLayout', () => {
       </RootLayout>,
     )
 
-    expect(html).toMatch(/<\/nav><nav aria-label="Balk">Links<\/nav><div class="hf-page-body">Inhoud<\/div><aside /)
+    expect(html).toMatch(/<\/nav><nav aria-label="Balk">Links<\/nav><div class="hf-page-body">Inhoud<\/div><section /)
     expect(without).not.toContain('aria-label="Balk"')
   })
 
