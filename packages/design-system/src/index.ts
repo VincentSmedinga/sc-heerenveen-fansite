@@ -238,6 +238,7 @@ export type {
   PageCellProps,
   PageFooterProps,
   PageHeaderProps,
+  PageInvitationProps,
   PageMainProps,
   PageProps,
   PageShortcutsItem,

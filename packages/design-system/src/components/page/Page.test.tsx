@@ -432,3 +432,18 @@ describe('the order of the top of a page', () => {
     expect(screen.getByRole('main').contains(menu)).toBe(false)
   })
 })
+
+describe('Page.Invitation', () => {
+  it('is a named complementary landmark with one link, the whole line, and an arrow behind the last word', () => {
+    render(<Page.Invitation href="/meehelpen?pagina=%2F" label="Help mee" text="Weet je meer? Help mee" />)
+
+    const aside = screen.getByRole('complementary', { name: 'Help mee' })
+    const link = screen.getByRole('link', { name: 'Weet je meer? Help mee' })
+
+    expect(aside.contains(link)).toBe(true)
+    expect(link.getAttribute('href')).toBe('/meehelpen?pagina=%2F')
+    expect(link.querySelector('.hf-icon-word')?.textContent).toBe('mee')
+    expect(link.querySelector('.hf-icon-word svg')).not.toBeNull()
+    expect(aside.className).toContain('hf-screen-only')
+  })
+})

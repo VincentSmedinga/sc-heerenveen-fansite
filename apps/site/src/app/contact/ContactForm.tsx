@@ -1,46 +1,15 @@
 'use client'
 
-import {
-  Button,
-  Card,
-  ErrorSummary,
-  Field,
-  Form,
-  Heading,
-  Honeypot,
-  Input,
-  Link,
-  Select,
-  Text,
-  Textarea,
-} from '@fansite/design-system'
+import { Button, Card, ErrorSummary, Field, Form, Honeypot, Input, Select, Textarea } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { useActionState, useEffect } from 'react'
 
-import { email } from '#src/contact'
 import { type ContactState, emptyState, fieldNames, honeypotName, maxLengths, subjects } from '#src/contact-message'
+import { failureId, SendFailure } from '#src/SendFailure'
 
 import { sendContactMessage } from './actions'
 
 const summaryId = 'fouten'
-const failureId = 'mislukt'
-
-/**
- * The failure that is not about one field: the mail did not go, or too many messages came in.
- */
-const Failure = ({ failure }: { failure: 'limit' | 'send' }) => (
-  <Card aria-labelledby={`${failureId}-kop`} className="hf-screen-only" id={failureId} surface="soft" tabIndex={-1}>
-    <Heading id={`${failureId}-kop`} level={2}>
-      {failure === 'send' ? 'Het versturen is niet gelukt.' : 'Er komen nu veel berichten binnen.'}
-    </Heading>
-    <Text>
-      {failure === 'send' ? 'Mail ons zelf: ' : 'Probeer het later nog eens, of mail ons zelf: '}
-      <Link href={`mailto:${email}`} icon="envelope">
-        {email}
-      </Link>
-    </Text>
-  </Card>
-)
 
 // The form of the page Contact. It is a client component only to show what the server says: the
 // form is a plain POST that works without JavaScript, and with JavaScript the page doesn't
@@ -74,53 +43,55 @@ export function ContactForm({ subject = '' }: { subject?: string }) {
   return (
     <>
       <ErrorSummary className="hf-screen-only" errors={summary} id={summaryId} level={2} tabIndex={-1} />
-      {failure === undefined ? null : <Failure failure={failure} />}
-      <Form action={action} className="hf-screen-only">
-        <Field error={errors.naam} id="naam" label="Naam" required={false}>
-          <Input autoComplete="name" autoCorrect="off" defaultValue={values.naam} name="naam" spellCheck={false} />
-        </Field>
-        <Field error={errors['e-mail']} hint="Hierop antwoorden we." id="e-mail" label="E-mailadres">
-          <Input
-            autoComplete="email"
-            autoCorrect="off"
-            defaultValue={values['e-mail']}
-            name="e-mail"
-            spellCheck={false}
-            type="email"
-          />
-        </Field>
-        <Field error={errors.onderwerp} id="onderwerp" label="Onderwerp">
-          <Select defaultValue={values.onderwerp} name="onderwerp">
-            <Select.Option value="">Kies een onderwerp</Select.Option>
-            {subjects.map(({ label, value }) => (
-              <Select.Option key={value} value={value}>
-                {label}
-              </Select.Option>
-            ))}
-          </Select>
-        </Field>
-        <Field
-          error={errors.link}
-          hint="Het adres van de pagina waar het over gaat."
-          id="link"
-          label="Link naar het bericht"
-          required={false}
-        >
-          <Input defaultValue={values.link} name="link" type="url" />
-        </Field>
-        <Field
-          error={errors.bericht}
-          hint={`Hoogstens ${formatNumber(maxLengths.bericht)} tekens.`}
-          id="bericht"
-          label="Bericht"
-        >
-          <Textarea defaultValue={values.bericht} name="bericht" rows={8} />
-        </Field>
-        <Honeypot name={honeypotName} />
-        <Button icon="envelope" type="submit">
-          Versturen
-        </Button>
-      </Form>
+      {failure === undefined ? null : <SendFailure failure={failure} />}
+      <Card as="div" className="hf-screen-only" surface="warm">
+        <Form action={action}>
+          <Field error={errors.naam} id="naam" label="Naam" required={false}>
+            <Input autoComplete="name" autoCorrect="off" defaultValue={values.naam} name="naam" spellCheck={false} />
+          </Field>
+          <Field error={errors['e-mail']} hint="Hierop antwoorden we." id="e-mail" label="E-mailadres">
+            <Input
+              autoComplete="email"
+              autoCorrect="off"
+              defaultValue={values['e-mail']}
+              name="e-mail"
+              spellCheck={false}
+              type="email"
+            />
+          </Field>
+          <Field error={errors.onderwerp} id="onderwerp" label="Onderwerp">
+            <Select defaultValue={values.onderwerp} name="onderwerp">
+              <Select.Option value="">Kies een onderwerp</Select.Option>
+              {subjects.map(({ label, value }) => (
+                <Select.Option key={value} value={value}>
+                  {label}
+                </Select.Option>
+              ))}
+            </Select>
+          </Field>
+          <Field
+            error={errors.link}
+            hint="Het adres van de pagina waar het over gaat."
+            id="link"
+            label="Link naar het bericht"
+            required={false}
+          >
+            <Input defaultValue={values.link} name="link" type="url" />
+          </Field>
+          <Field
+            error={errors.bericht}
+            hint={`Hoogstens ${formatNumber(maxLengths.bericht)} tekens.`}
+            id="bericht"
+            label="Bericht"
+          >
+            <Textarea defaultValue={values.bericht} name="bericht" rows={8} />
+          </Field>
+          <Honeypot name={honeypotName} />
+          <Button icon="envelope" type="submit">
+            Versturen
+          </Button>
+        </Form>
+      </Card>
     </>
   )
 }

@@ -142,6 +142,10 @@ export default function PrivacyPage() {
             het in de mailbox van de redactie. We gebruiken het om te antwoorden en bewaren het tot de zaak is
             afgehandeld, hoogstens een jaar. Het formulier slaat niets op de site zelf op.
           </Text>
+          <Text>
+            Stuur je ons iets via een pagina, dan mailen we je bericht en het adres van die pagina naar de redactie. Je
+            e-mailadres hoef je niet te geven. We bewaren het hoogstens een jaar, en de site slaat niets op.
+          </Text>
         </Card>
       </Page.Cell>
       <Page.Section area="side" aria-label="Wat de hosting en je browser bewaren, andere sites en vragen">

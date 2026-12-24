@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest'
+
+import { readHelpValues, toHelpMail, validateHelp } from './help-message'
+
+const valid = { bericht: 'Hij speelde ook voor Testclub.', 'e-mail': 'jan@example.org' }
+
+describe('readHelpValues', () => {
+  it('reads both fields as text, and an empty string for what is missing', () => {
+    const formData = new FormData()
+    formData.set('bericht', 'a\r\nb')
+
+    expect(readHelpValues(formData)).toEqual({ bericht: 'a\nb', 'e-mail': '' })
+  })
+})
+
+describe('validateHelp', () => {
+  it('asks only for the message', () => {
+    expect(validateHelp(valid)).toEqual({})
+    expect(validateHelp({ ...valid, 'e-mail': '' })).toEqual({})
+    expect(validateHelp({ bericht: ' ', 'e-mail': '' })).toEqual({ bericht: 'Schrijf wat je weet.' })
+  })
+
+  it.each(['jan', 'jan@example', 'Jan <jan@example.org>', 'jan@example.org\nBcc: a@example.org'])(
+    'refuses %j as an email address',
+    (mail) => {
+      expect(validateHelp({ ...valid, 'e-mail': mail })['e-mail']).toBe(
+        'Dit is geen e-mailadres. Schrijf het zo: naam@voorbeeld.nl.',
+      )
+    },
+  )
+
+  it('accepts 2000 characters and refuses 2001', () => {
+    expect(validateHelp({ ...valid, bericht: 'a'.repeat(2000) })).toEqual({})
+    expect(validateHelp({ ...valid, bericht: 'a'.repeat(2001) }).bericht).toBe(
+      'Je bericht is te lang. Het mag hoogstens 2.000 tekens zijn, en nu zijn het er 2.001.',
+    )
+  })
+})
+
+describe('toHelpMail', () => {
+  const page = { address: 'https://acc.sc.heerenveen.org/spelers/jan-de-vries', name: 'Jan de Vries' }
+
+  it('goes to the editors with the page, its full address, the message and the reply address', () => {
+    expect(toHelpMail(valid, page)).toEqual({
+      replyTo: 'jan@example.org',
+      subject: 'Help mee: Jan de Vries',
+      text: [
+        'Pagina: Jan de Vries',
+        `Adres: ${page.address}`,
+        'E-mailadres: jan@example.org',
+        '',
+        'Hij speelde ook voor Testclub.',
+      ].join('\n'),
+      to: 'fansite@heerenveen.org',
+    })
+  })
+
+  it('has no reply address without an email address, and no page when none is known', () => {
+    const mail = toHelpMail({ ...valid, 'e-mail': '' }, undefined)
+
+    expect(mail).not.toHaveProperty('replyTo')
+    expect(mail.subject).toBe('Help mee')
+    expect(mail.text).toContain('Pagina: onbekend')
+    expect(mail.text).toContain('E-mailadres: (niet ingevuld)')
+  })
+
+  it('keeps the subject on one line', () => {
+    expect(toHelpMail(valid, { ...page, name: 'Jan\r\nBcc: x' }).subject).toBe('Help mee: Jan  Bcc: x')
+  })
+})

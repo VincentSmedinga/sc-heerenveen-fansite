@@ -1,0 +1,7 @@
+# De hele regel is de link, en onder elke pagina staat dezelfde
+
+- **Datum:** 24 december 2026
+- **Besluit:** De hele zin is één link in zand, met een pijl erachter, en is op elke pagina hetzelfde.
+- **Waarom:** een link zegt waar hij heen gaat, ook los van de zin eromheen.
+  Eén korte zin is rustiger, en het formulier zegt al om welke pagina het gaat.
+- **Alternatieven:** alleen "Help mee" als link, of een eigen tekst bij een speler, een wedstrijd en een tegenstander.
