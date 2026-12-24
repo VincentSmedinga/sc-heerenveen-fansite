@@ -1,8 +1,9 @@
 /*
- * Which addresses of the site are a page that a visitor can say something about (#2537): every
- * public page but the admin, Fans, Contact and Help mee itself. It reads only the shape of the
- * address; whether the season, match, player or club of it exists is for help-page.ts. This
- * module needs no server, so the line above the footer uses it in the browser too.
+ * Which addresses of the site are a page that a visitor can say something about (#2537): the
+ * pages of Wedstrijden, Spelers and Tegenstanders, where our own content is (#2546). It
+ * reads only the shape of the address; whether the season, match, player or club of it
+ * exists is for help-page.ts. This module needs no server, so the line above the footer
+ * uses it in the browser too.
  */
 
 import { pages } from './pages'
@@ -12,7 +13,6 @@ export const helpPath = '/meehelpen'
 
 /** The page an address belongs to, with the parts of it that name something. */
 export type HelpRoute =
-  | { kind: 'article'; slug: string }
   | { kind: 'club'; slug: string }
   | { kind: 'club-scorers'; slug: string }
   | { kind: 'match'; match: string; season: string }
@@ -34,11 +34,14 @@ export function parsePagePath(value: unknown): string | undefined {
   return typeof value === 'string' && value.length <= longestPath && pathShape.test(value) ? value : undefined
 }
 
+// The sections with the line. The other pages, such as the homepage, Nieuws, Redactie and the
+// pages of the footer, have none.
+const sections = ['/wedstrijden', '/spelers', '/tegenstanders']
+
 const staticPaths = new Set<string>([
   ...pages
     .map(({ path }) => path as string)
-    .filter((path) => path !== '/contact' && path !== '/fans' && !path.startsWith('/fans/')),
-  '/nieuws/zoeken',
+    .filter((path) => sections.some((section) => path === section || path.startsWith(`${section}/`))),
   '/spelers/zoeken',
   '/wedstrijden/zoeken',
 ])
@@ -106,11 +109,7 @@ export function helpRouteOf(path: string): HelpRoute | undefined {
 
   const ofClub = new RegExp(String.raw`^/tegenstanders/${name}(/doelpuntenmakers)?$`).exec(path)
 
-  if (ofClub?.[1] !== undefined) {
-    return { kind: ofClub[2] === undefined ? 'club' : 'club-scorers', slug: ofClub[1] }
-  }
-
-  const ofArticle = new RegExp(String.raw`^/redactie/${name}$`).exec(path)
-
-  return ofArticle?.[1] === undefined ? undefined : { kind: 'article', slug: ofArticle[1] }
+  return ofClub?.[1] === undefined
+    ? undefined
+    : { kind: ofClub[2] === undefined ? 'club' : 'club-scorers', slug: ofClub[1] }
 }

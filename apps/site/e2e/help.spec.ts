@@ -9,16 +9,16 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
   test('leads from the line above the footer to Help mee, and mails the message with the page', async ({ page }) => {
-    await page.goto('/over-ons')
+    await page.goto('/wedstrijden/beker')
     await page.getByRole('link', { name: 'Weet je meer? Help mee' }).click()
 
-    await expect(page).toHaveURL(/\/meehelpen\?pagina=%2Fover-ons$/)
+    await expect(page).toHaveURL(/\/meehelpen\?pagina=%2Fwedstrijden%2Fbeker$/)
     await page.getByLabel('Wat weet je?').fill('Een verhaal. help-zonder-javascript')
     await page.getByLabel('Naam').fill('Jan Jansen')
     await page.getByRole('button', { name: 'Stuur naar de redactie' }).click()
 
-    await expect(page).toHaveURL(/\/meehelpen\/verstuurd\?pagina=%2Fover-ons$/)
-    await expect(page.getByRole('link', { name: 'de pagina' })).toHaveAttribute('href', '/over-ons')
+    await expect(page).toHaveURL(/\/meehelpen\/verstuurd\?pagina=%2Fwedstrijden%2Fbeker$/)
+    await expect(page.getByRole('link', { name: 'de pagina' })).toHaveAttribute('href', '/wedstrijden/beker')
 
     const [mail, ...others] = mailsWith('help-zonder-javascript')
 

@@ -1439,7 +1439,7 @@ De pagina's delen één verbinding met de database (`src/database.ts`).
 
 ## Help mee
 
-Onder elke openbare pagina staat de regel "Weet je meer? Help mee" (`HelpInvitation.tsx`), niet onder `/beheer`, `/fans`, `/contact` en `/meehelpen`.
+Onder elke openbare pagina van Wedstrijden, Spelers en Tegenstanders staat de regel "Weet je meer? Help mee" (`HelpInvitation.tsx`), en onder geen andere.
 De foutpagina en "niet gevonden" zetten hem uit met `data-hf-no-invitation`.
 De link geeft het pad van de pagina mee in `?pagina=`.
 `help-routes.ts` zegt welke adressen een pagina zijn, en `help-page.ts` leest de naam van een speler, wedstrijd of club.
