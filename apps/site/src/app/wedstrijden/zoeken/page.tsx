@@ -117,7 +117,7 @@ export default async function MatchSearchPage({ searchParams }: { searchParams: 
   }
 
   const { allClubs, allReferees, filters, reportAddresses, seasons, start, view } = loaded
-  const credit = await seasonsCredit({ seasons })
+  const credit = await seasonsCredit({ seasons, squadSeasons: [] })
 
   return (
     <>

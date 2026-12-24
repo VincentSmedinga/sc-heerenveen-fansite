@@ -28,7 +28,9 @@ vi.mock('#src/opponents', async (importOriginal) => ({
       title: 'Eredivisie 2026/27',
     },
   ]),
-  getSquadSourcePages: vi.fn(async () => []),
+  getSquadSourcePages: vi.fn(async () => [
+    { readAt: new Date('2026-10-25T12:00:00Z'), season: '2026/27', title: 'Selectie van dit seizoen' },
+  ]),
 }))
 
 let nextId = 1
@@ -156,6 +158,9 @@ describe('the page Zoeken in wedstrijden', () => {
     expect(html).toContain('>Begin met een vraag</h2>')
     expect(html).toContain('Van 1990 tot 2006 missen we bij een deel van de wedstrijden de doelpuntenmakers.')
     expect(html).not.toContain('Bron:')
+    // The page shows matches and no squad, so the fold names no page of a squad.
+    expect(html).toContain('Eredivisie_2026/27')
+    expect(html).not.toContain('Selectie_van_dit_seizoen')
     expect(html).not.toContain('id="resultaten"')
     // One level: ten rows, and only Tegenstander and Seizoenen are open.
     expect(html).not.toContain('Meer filters')

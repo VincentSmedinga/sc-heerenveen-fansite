@@ -18,6 +18,31 @@ vi.mock('#src/player-page', async (importOriginal) => ({
   loadPlayerPage: vi.fn(),
 }))
 
+vi.mock('#src/matches', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getEditedMatches: vi.fn(async () => false),
+}))
+
+// The pages of Wikipedia of two seasons of the player, and of one he has no part in.
+vi.mock('#src/opponents', async (importOriginal) => {
+  const readAt = new Date('2026-11-10T12:00:00Z')
+  const seasons = ['2003/04', '2007/08', '2012/13']
+
+  return {
+    ...(await importOriginal<object>()),
+    getSourcePages: vi.fn(async () =>
+      seasons.map((season) => ({
+        kind: 'standings',
+        language: 'nl',
+        readAt,
+        season,
+        title: `Eredivisie ${season}`,
+      })),
+    ),
+    getSquadSourcePages: vi.fn(async () => seasons.map((season) => ({ readAt, season, title: `Selectie ${season}` }))),
+  }
+})
+
 vi.mock('#src/player-against', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   loadAgainstMatches: vi.fn(),
@@ -517,8 +542,16 @@ describe('the page of a player', () => {
     expect(await render({ seasons: ['2007/08'] })).not.toContain('archief')
   })
 
-  it('has no credit for a player without an article, whose data is all ours', async () => {
-    expect(await render({ wikipedia: undefined })).not.toContain('Bronnen')
+  it('names the pages of the matches and of the squads of the seasons on the page', async () => {
+    const html = await render()
+
+    for (const title of ['Eredivisie_2003/04', 'Selectie_2003/04', 'Eredivisie_2007/08', 'Selectie_2007/08']) {
+      expect(html).toContain(title)
+    }
+    expect(html).not.toContain('2012/13')
+  })
+
+  it('has no credit for a player without an article or a page of his seasons', async () => {
     expect(await render({ seasons: ['2025/26'], wikipedia: undefined })).not.toContain('Bronnen')
     const unread = await render({ readAt: undefined, seasons: ['2025/26'] })
 
