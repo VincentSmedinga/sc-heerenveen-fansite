@@ -33,7 +33,6 @@ Heeft het feitenblad te weinig voor een tekst die meer zegt dan de cijfers, dan 
 
 `round` is het nummer van het issue waarin de tekst het laatst is geschreven.
 Een nieuwe of herschreven tekst krijgt het nummer van haar issue.
-De pagina Inleidingen in het beheer zet de teksten per ronde onder elkaar.
 
 Een speler die een nieuw adres krijgt, houdt zijn tekst: de site zoekt ook onder zijn oude adressen.
 De beschrijving voor zoekmachines schrijf je niet: code maakt die voor elke speler (`player-description.ts`).

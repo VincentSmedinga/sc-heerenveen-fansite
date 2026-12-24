@@ -15,3 +15,4 @@
 - **Alternatieven:** één knop "Alles" met een paneel (elke stap kost twee klikken en je ziet niet waar je bent); groepen alleen op de startpagina met links naar de andere pagina's in een kaart (veel pagina's veranderen en Stadions is moeilijk te vinden).
 - **Later:** zie _De regels van het beheer en het hoofdmenu met Beheer schuiven opzij_ (23 december 2026, #2462) in `designsysteem/`: boven 20em schuiven de regels opzij in plaats van af te breken.
 - **Later:** sinds 23 december 2026 staat onder Redactie ook Inleidingen; zie _Het beheer heeft een pagina met alle inleidingen, per ronde_.
+- **Later:** sinds 24 december 2026 staat Inleidingen niet meer onder Redactie; zie _De pagina met alle inleidingen verdwijnt uit het beheer_.
