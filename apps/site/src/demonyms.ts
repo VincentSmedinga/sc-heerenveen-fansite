@@ -72,3 +72,16 @@ export const demonyms: Readonly<Record<string, readonly string[]>> = {
   XK: ['Kosovaarse', 'Kosovaar'],
   ZA: ['Zuid-Afrikaanse'],
 }
+
+/** What someone from a town or city is called, by the birthplace as the sheet has it. */
+export const townsfolk: Readonly<Record<string, readonly string[]>> = {
+  Amersfoort: ['Amersfoortse', 'Amersfoorter'],
+  Amsterdam: ['Amsterdamse', 'Amsterdammer'],
+  Brussel: ['Brusselse', 'Brusselaar'],
+  Drachten: ['Drachtster'],
+  Heerenveen: ['Heerenveense', 'Heerenvener'],
+  Sneek: ['Sneker'],
+  Volendam: ['Volendamse', 'Volendammer'],
+  Zaanstad: ['Zaanse', 'Zaankanter'],
+  Zwolle: ['Zwolse', 'Zwollenaar'],
+}

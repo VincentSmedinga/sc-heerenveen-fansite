@@ -193,7 +193,8 @@ Een tekst vertelt over de tijd van de speler bij ons (#2553), en plaatst hem in 
   Een beetje verwondering mag, als het feit haar draagt: "zowaar op huurbasis van het grote Real Madrid".
   Geen oordeel over hoe goed iemand was dat niet uit een feit volgt.
 - Noem de geboorteplaats als ze opvalt: in een ander land dan je verwacht, een hoofdstad, een bekende of juist heel onbekende plaats, of bij een Fries.
-  Anders niet.
+  Anders niet: de geboorteplaats staat al in de regel erboven.
+  Wissel af: "uit Sneek", "de in Dronten geboren" of "Brusselaar" (de namen staan in `demonyms.ts`).
 - Kwam hij van SC Cambuur, onze rivaal, dan zegt de tekst dat.
 - Gebruik "ons" niet in twee zinnen achter elkaar.
 - Geen datum tot op de dag.

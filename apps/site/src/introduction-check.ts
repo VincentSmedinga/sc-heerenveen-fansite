@@ -6,7 +6,7 @@
 import type { PlayerFixedFacts } from './player-fixed-facts'
 import type { PlayerIntroduction } from './player-introductions'
 
-import { demonyms } from './demonyms'
+import { demonyms, townsfolk } from './demonyms'
 import { club, type FactSheet, type SheetFigures } from './player-fact-sheet'
 
 const months = [
@@ -433,6 +433,7 @@ function vocabularyOf(sheet: FactSheet) {
       sheet.birthPlace ?? '',
       sheet.country ?? '',
       ...(demonyms[sheet.countryCode ?? ''] ?? []),
+      ...(townsfolk[sheet.birthPlace ?? ''] ?? []),
       ...namesOfFacts(sheet.fixedFacts),
       ...matchesOf(sheet).flatMap((match) => [match.home, match.away, match.competition, match.round]),
       ...sheet.seasons.map((season) => season.finish?.competition ?? ''),

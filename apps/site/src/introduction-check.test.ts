@@ -248,6 +248,13 @@ describe('the rules of the introductions of #2553', () => {
     )
   })
 
+  it('takes what someone from his birthplace is called, and nobody else', () => {
+    const born = { ...sheet, birthPlace: 'Brussel' }
+
+    expect(check('Toen kwam Brusselaar Piet de Proef.', born)).toEqual([])
+    expect(check('Toen kwam Brusselaar Piet de Proef.')).toEqual([expect.stringContaining('Brusselaar')])
+  })
+
   it.each([
     'Zijn enige doelpunt viel in de 88e minuut.',
     'Zijn eerste twee doelpunten vielen in februari.',
