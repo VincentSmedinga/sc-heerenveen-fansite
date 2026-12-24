@@ -129,6 +129,26 @@ describe('the page of the goals of a player', () => {
     expect(html).toContain('KNVB Beker')
   })
 
+  it('says under the matches of a season that a maker is missing, and not for a complete one', async () => {
+    /** The card of 2003/04, with two goals of his: it ends where that of 2002/03 starts. */
+    const cardOf2003 = (html: string) => html.slice(html.indexOf('2003/04</h2>'), html.indexOf('2002/03</h2>'))
+
+    expect(cardOf2003(await render())).toContain('Testclub 1')
+    expect(cardOf2003(await render())).not.toContain(unknownScorersNote)
+
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({
+      ...facts,
+      matchCounts: facts.matchCounts.map((counts) => ({
+        ...counts,
+        gapCompetitions: ['Eredivisie'],
+        unknownScorers: 1,
+      })),
+    })
+    const card = cardOf2003(await render())
+
+    expect(card.indexOf(unknownScorersNote)).toBeGreaterThan(card.indexOf('Testclub 1'))
+  })
+
   it('follows the choice of competition, and counts an unknown choice as everything', async () => {
     const cup = await render({ competitie: 'beker' })
 
