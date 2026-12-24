@@ -88,6 +88,7 @@ import {
   readStandings,
 } from './read-wikipedia.ts'
 import { retryUnhealthyAfterMs, unhealthyAfter, waitLimits } from './run-log.ts'
+import { skippedCupWarnings } from './skipped-cup-matches.ts'
 import { storeCompleteness } from './store-completeness.ts'
 import { storePenaltyMisses } from './store-penalty-misses.ts'
 import { describeError, formatTime, printable } from './text.ts'
@@ -1129,6 +1130,8 @@ async function readAndStore(
   const personNames = await storePersonNames(db, personLookup.names)
   const alikeWarning = similarPersonsWarning(await similarPersons(db))
   const alike = alikeWarning === undefined ? [] : [alikeWarning]
+  const cupPage = pages.find((page) => page.kind === 'cup')
+  const skipped = cupPage === undefined ? [] : await skippedCupWarnings(db, season, cupPage)
 
   return {
     clubs: stored.clubs,
@@ -1141,6 +1144,7 @@ async function readAndStore(
     validOn,
     warnings: [
       ...leftOut.map(({ message }) => `left out, no score yet: ${message}`),
+      ...skipped,
       ...stored.warnings,
       ...personLookup.warnings,
       ...guessedNameWarnings(personNames.guessed),
@@ -1290,6 +1294,12 @@ async function readAndStoreFootballBoxes(
 
   const personNames = await storePersonNames(db, asked.personLookup.names)
   const alikeWarning = similarPersonsWarning(await similarPersons(db))
+  // The cup page of these seasons is the page of the KNVB Beker itself.
+  const skipped: string[] = []
+
+  for (const page of pages.filter(({ title }) => title.startsWith('KNVB Beker '))) {
+    skipped.push(...(await skippedCupWarnings(db, season, page)))
+  }
 
   return {
     clubs: stored.clubs,
@@ -1301,6 +1311,7 @@ async function readAndStoreFootballBoxes(
     standings: 0,
     validOn: seasonStart(season),
     warnings: [
+      ...skipped,
       ...stored.warnings,
       ...asked.personLookup.warnings,
       ...guessedNameWarnings(personNames.guessed),
