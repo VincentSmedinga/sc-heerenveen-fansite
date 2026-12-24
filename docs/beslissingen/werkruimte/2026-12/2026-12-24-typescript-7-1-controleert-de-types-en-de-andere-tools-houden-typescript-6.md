@@ -11,7 +11,7 @@
   TypeScript 7.1 heeft een nieuwe API voor tools, maar typescript-eslint gebruikt die nog niet.
   `PWD` valt weg omdat `tsc` 7.1.2 anders faalt als je de map via een snelkoppeling (symlink) opent.
   Het ziet dan twee paden voor dezelfde bestanden en controleert ze in het verkeerde project.
-- **Nadeel:** twee compilers moeten de code goedkeuren: `tsc` met 7.1, en `next build`, lint en de editor met 6.
+- **Nadeel:** twee compilers moeten de code goedkeuren: `tsc` met 7.1, en `next build` en lint met 6.
   Wie `tsc` zelf draait via zo'n snelkoppeling, kan valse fouten zien.
   Het is niet getest of Dependabot met de aliassen werkt, dus misschien werken we 7.x met de hand bij.
   `env -u` bestaat niet in de opdrachtprompt van Windows.
