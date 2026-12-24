@@ -13,6 +13,7 @@ import {
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
+import { isValidElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -21,6 +22,7 @@ import { getSeasonSquad } from '#src/season-squad'
 
 import PersonPage, { generateMetadata } from './[id]/[[...deel]]/page'
 import { submitAddSpelling, submitBiographyHints, submitPerson, submitRemoveSpelling } from './actions'
+import { BiographyHintsCard } from './BiographyHintsCard'
 
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
 
@@ -220,6 +222,30 @@ describe('the card Steekwoorden biografie (#2507)', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('gives the card a new key for each save, so it starts anew', async () => {
+    // Walks the elements the page returns, without rendering them.
+    const keyOfCard = (node: unknown): null | string | undefined => {
+      if (Array.isArray(node)) {
+        return node.map(keyOfCard).find((key) => key !== undefined)
+      }
+      if (!isValidElement<{ children?: unknown }>(node)) {
+        return undefined
+      }
+
+      return node.type === BiographyHintsCard ? node.key : keyOfCard(node.props.children)
+    }
+    const keyFor = async (keer: string) =>
+      keyOfCard(
+        await PersonPage({
+          params: Promise.resolve({ id: String(personId) }),
+          searchParams: Promise.resolve({ gedaan: 'steekwoorden-opgeslagen', keer }),
+        }),
+      )
+
+    expect(await keyFor('1')).toEqual(expect.any(String))
+    expect(await keyFor('1')).not.toBe(await keyFor('2'))
   })
 
   it('logs nothing for the same text, and an empty box takes the hints away', async () => {
