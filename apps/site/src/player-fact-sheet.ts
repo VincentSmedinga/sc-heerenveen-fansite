@@ -13,6 +13,7 @@ import type { PlayerFixedFacts } from './player-fixed-facts'
 import type { PlayerPage } from './player-page'
 
 import { type AgainstMatch, againstNewestFirst, readAgainstMatches } from './player-against'
+import { readBiographyHints } from './player-hints'
 import { findPlayerPage } from './player-page'
 import {
   everyReport,
@@ -231,12 +232,28 @@ const sorted = (_key: string, value: unknown) =>
     ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
     : value
 
-/** The fingerprint of a fact sheet, which the text is kept with. */
-export const factsHashOf = (sheet: FactSheet) =>
-  createHash('sha256').update(JSON.stringify(sheet, sorted)).digest('hex')
+/**
+ * The fingerprint of a fact sheet and the hints of the editors (#2507), which the text is kept
+ * with. Without hints it is that of the sheet alone, as it was before there were hints.
+ */
+export const factsHashOf = (sheet: FactSheet, hints: readonly string[] = []) =>
+  createHash('sha256')
+    .update(JSON.stringify(hints.length === 0 ? sheet : { ...sheet, hints }, sorted))
+    .digest('hex')
 
 /** Reads the fact sheet of the player at a slug, of now or old, or undefined for nobody. */
 export async function readFactSheet(db: Database, slug: string): Promise<FactSheet | undefined> {
+  return (await readSheetAndHints(db, slug))?.sheet
+}
+
+/**
+ * The fact sheet of a player with the hints of the editors (#2507) beside it: they are no
+ * facts, so they are never on the sheet and the check never allows a number or a name for them.
+ */
+export async function readSheetAndHints(
+  db: Database,
+  slug: string,
+): Promise<undefined | { hints: string[]; sheet: FactSheet }> {
   let loaded = await findPlayerPage(slug, db)
 
   if (loaded.kind === 'moved') {
@@ -248,5 +265,11 @@ export async function readFactSheet(db: Database, slug: string): Promise<FactShe
 
   const { page } = loaded
 
-  return factSheetOf(page, await readPlayerSeasonFacts(page.personId, db), await readAgainstMatches(page.personId, db))
+  const sheet = factSheetOf(
+    page,
+    await readPlayerSeasonFacts(page.personId, db),
+    await readAgainstMatches(page.personId, db),
+  )
+
+  return { hints: await readBiographyHints(db, page.personId), sheet }
 }

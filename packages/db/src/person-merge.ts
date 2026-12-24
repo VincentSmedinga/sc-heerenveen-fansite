@@ -162,6 +162,7 @@ export async function mergeChosenPersons(
  *   (`manual`) goes before one from another source (#1051, #1147, #1164).
  * - The name is that of the person that stays, but a name the editors gave the other person
  *   (`redactie`) stays when the first has none of theirs.
+ * - The hints for the biography (#2507) of both stay, those of the person that stays first.
  */
 export function mergedPersonValues(other: Person, kept: Person) {
   const editorsOnly = (mine: null | string, theirs: null | string) => theirs === 'manual' && mine !== 'manual'
@@ -176,6 +177,7 @@ export function mergedPersonValues(other: Person, kept: Person) {
   const pageFrom = kept.wikipediaPage === null ? other : kept
 
   return {
+    biographyHints: [kept.biographyHints, other.biographyHints].filter(Boolean).join('\n') || null,
     birthCountryId: kept.birthCountryId ?? other.birthCountryId,
     birthDate: birthFrom.birthDate,
     birthDatePrecision: birthFrom.birthDatePrecision,

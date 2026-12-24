@@ -3,16 +3,22 @@
 //
 //   pnpm --filter site introductions facts <slug>
 //   pnpm --filter site introductions check [<slug>...]
+//   pnpm --filter site introductions hinted
 import { connect } from '@fansite/db/client'
 import { readDatabaseEnv } from '@fansite/db/env'
 
 import { checkTexts } from './introductions-check-texts'
-import { factsHashOf, readFactSheet } from './player-fact-sheet'
+import { factsHashOf, readSheetAndHints } from './player-fact-sheet'
+import { readHintedWithoutText } from './player-hints'
 
-const usage = 'Use: facts <slug>, or check [<slug>...].'
+const usage = 'Use: facts <slug>, check [<slug>...], or hinted.'
 const [command, ...slugs] = process.argv.slice(2)
 
-if ((command !== 'facts' && command !== 'check') || (command === 'facts' && slugs.length !== 1)) {
+if (
+  !['check', 'facts', 'hinted'].includes(command ?? '') ||
+  (command === 'facts' && slugs.length !== 1) ||
+  (command === 'hinted' && slugs.length !== 0)
+) {
   console.error(usage)
   process.exit(2)
 }
@@ -21,14 +27,24 @@ async function run() {
   const { close, db } = connect(readDatabaseEnv().DATABASE_URL)
 
   try {
-    if (command === 'facts') {
-      const sheet = await readFactSheet(db, slugs[0] ?? '')
+    if (command === 'hinted') {
+      const waiting = await readHintedWithoutText(db)
 
-      if (sheet === undefined) {
+      console.log(
+        waiting.length === 0
+          ? 'No player with hints lacks a text.'
+          : `Players with hints and without a text: ${waiting.join(', ')}.`,
+      )
+    } else if (command === 'facts') {
+      const read = await readSheetAndHints(db, slugs[0] ?? '')
+
+      if (read === undefined) {
         console.error(`There is no player at /spelers/${slugs[0]}.`)
         process.exitCode = 1
       } else {
-        console.log(JSON.stringify({ factsHash: factsHashOf(sheet), sheet }, null, 2))
+        const { hints, sheet } = read
+
+        console.log(JSON.stringify({ factsHash: factsHashOf(sheet, hints), hints, sheet }, null, 2))
       }
     } else {
       const { changed, checked, findings } = await checkTexts(db, slugs)

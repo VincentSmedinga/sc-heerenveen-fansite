@@ -1,7 +1,8 @@
 import { isPlayerSlug } from '@fansite/db/person-slugs'
 // Fixed football facts about players (#2444), taken in our own words from the life stories in
-// the archive of the Fansite, by the slug of the player in `player-fixed-facts.json`.
-// player-introductions.md says which facts may be there and how a session checks them.
+// the archive of the Fansite or checked from a hint of the editors, by the slug of the player
+// in `player-fixed-facts.json`. player-introductions.md says which facts may be there and how a
+// session checks them.
 import * as z from 'zod'
 
 import file from './player-fixed-facts.json' with { type: 'json' }
@@ -11,8 +12,11 @@ const oneLine = z
   .min(1)
   .refine((value) => !/[\n\r\u2028\u2029]/u.test(value), 'has a line break')
 const year = z.int().min(1900).max(2100)
-/** Where a fact comes from: the archive alone, or the archive with the Dutch Wikipedia. */
-const source = z.enum(['archive', 'archive and Wikipedia'])
+/**
+ * Where a fact comes from: the archive or a hint of the editors (#2507), each alone or with the
+ * Dutch Wikipedia.
+ */
+const source = z.enum(['archive', 'archive and Wikipedia', 'hint', 'hint and Wikipedia'])
 
 const factsSchema = z
   .strictObject({
@@ -29,6 +33,11 @@ const factsSchema = z
     /** Something that happened in a match that is on his fact sheet, in our own words. */
     matches: z
       .array(z.strictObject({ date: z.iso.date(), note: oneLine.max(160), source }))
+      .min(1)
+      .optional(),
+    /** A fact that is no club, international, prize or match, in our own words (#2507). */
+    other: z
+      .array(z.strictObject({ note: oneLine.max(160), source, year: year.optional() }))
       .min(1)
       .optional(),
     prizes: z

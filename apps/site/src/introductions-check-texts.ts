@@ -3,7 +3,7 @@
 import type { Database } from '@fansite/db/client'
 
 import { checkIntroduction } from './introduction-check'
-import { factsHashOf, readFactSheet } from './player-fact-sheet'
+import { factsHashOf, readSheetAndHints } from './player-fact-sheet'
 import { fixedFactsSchema, playerFixedFacts } from './player-fixed-facts'
 import { introductionsSchema, playerIntroductions } from './player-introductions'
 
@@ -21,13 +21,15 @@ export async function checkTexts(db: Database, slugs: readonly string[], introdu
 
   for (const slug of wanted) {
     const introduction = introductions[slug]
-    const sheet = introduction === undefined ? undefined : await readFactSheet(db, slug)
+    const read = introduction === undefined ? undefined : await readSheetAndHints(db, slug)
 
-    if (introduction === undefined || sheet === undefined) {
+    if (introduction === undefined || read === undefined) {
       findings.push(`${slug}: ${introduction === undefined ? 'has no text in the file' : 'is no player here'}`)
       continue
     }
-    if (factsHashOf(sheet) !== introduction.factsHash) {
+    const { hints, sheet } = read
+
+    if (factsHashOf(sheet, hints) !== introduction.factsHash) {
       changed.push(slug)
     }
 

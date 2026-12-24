@@ -5,7 +5,13 @@ import { Filter, Heading, Link, Notice, Page, Strong, Text } from '@fansite/desi
 import { notFound } from 'next/navigation'
 import { Fragment } from 'react'
 
-import { submitAddSpelling, submitPerson, submitRemoveSpelling } from '#src/app/beheer/personen/actions'
+import {
+  submitAddSpelling,
+  submitBiographyHints,
+  submitPerson,
+  submitRemoveSpelling,
+} from '#src/app/beheer/personen/actions'
+import { BiographyHintsCard } from '#src/app/beheer/personen/BiographyHintsCard'
 import { personPartPath, personPath } from '#src/app/beheer/personen/paths'
 import { PersonForm } from '#src/app/beheer/personen/PersonForm'
 import { SpellingsCard } from '#src/app/beheer/personen/SpellingsCard'
@@ -64,6 +70,12 @@ const spellingNotices: Record<string, string> = {
   'schrijfwijze-was-weg': 'Die schrijfwijze was al verwijderd.',
 }
 
+/** What the last save of the hints says, by the word in the address. */
+const hintsNotices: Record<string, string> = {
+  'steekwoorden-ongewijzigd': 'Je had niets veranderd, dus er is niets opgeslagen.',
+  'steekwoorden-opgeslagen': 'De steekwoorden zijn opgeslagen.',
+}
+
 /**
  * The form of one person in one column (issue 1164): his name as the heading, the seasons he
  * played in as links to the form of his player in that season, a navigation to the parts, and
@@ -98,7 +110,10 @@ export default async function PersonPage({ params, searchParams }: Props) {
   const notice = typeof gedaan === 'string' && Object.hasOwn(notices, gedaan) ? notices[gedaan] : undefined
   const spellingNotice =
     typeof gedaan === 'string' && Object.hasOwn(spellingNotices, gedaan) ? spellingNotices[gedaan] : undefined
-  // The card with the spellings is on the whole form only.
+  const hintsNotice =
+    typeof gedaan === 'string' && Object.hasOwn(hintsNotices, gedaan) ? hintsNotices[gedaan] : undefined
+  // The cards with the hints and the spellings are on the whole form only, the hints for a
+  // person in one of our seasons.
   const spellings = part === undefined ? await readPersonSpellings(getDatabase().db, id) : undefined
   const navigation = [
     { current: part === undefined, href: personPath(id, { back }), label: 'Alles' },
@@ -173,6 +188,14 @@ export default async function PersonPage({ params, searchParams }: Props) {
           part={part}
           shirtSeasons={shirtSeasons}
         />
+        {part !== undefined || found.seasons.length === 0 ? null : (
+          <BiographyHintsCard
+            hints={found.person.biographyHints ?? ''}
+            key={`steekwoorden-${id}-${gedaan ?? ''}`}
+            notice={hintsNotice}
+            save={submitBiographyHints.bind(null, id, back)}
+          />
+        )}
         {spellings === undefined ? null : (
           <SpellingsCard
             add={submitAddSpelling.bind(null, id, back)}
@@ -182,6 +205,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
           />
         )}
         {spellingNotice === undefined ? null : <FocusOnLoad id="schrijfwijzen-melding" />}
+        {hintsNotice === undefined ? null : <FocusOnLoad id="steekwoorden-melding" />}
       </Page.Cell>
     </Page.Main>
   )

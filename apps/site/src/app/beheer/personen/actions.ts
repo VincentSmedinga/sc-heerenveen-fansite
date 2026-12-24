@@ -6,6 +6,7 @@ import type { PersonFormState } from '#src/beheer/person-fields'
 
 import { mergePath, playersPath } from '#src/app/beheer/spelers/paths'
 import { backPathOf } from '#src/app/beheer/wedstrijden/paths'
+import { hintsTooLong, saveBiographyHints } from '#src/beheer/biography-hints'
 import { adminFailure } from '#src/beheer/failure'
 import { parseItemId } from '#src/beheer/items'
 import { birthDateText } from '#src/beheer/person-checks'
@@ -24,6 +25,7 @@ import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 import { forgettingPlayerPages } from '#src/player-cache'
 
+import type { HintsFormState } from './BiographyHintsCard'
 import type { SpellingFormState } from './SpellingsCard'
 
 import { personPartPath, personPath } from './paths'
@@ -64,6 +66,48 @@ export async function submitAddSpelling(
   }
 
   redirect(`${personPath(id, { back: backPathOf(back), done: 'schrijfwijze-toegevoegd' })}#schrijfwijzen-melding`)
+}
+
+/**
+ * Saves the hints for the biography of a person (issue 2507), and nothing else of him. A text
+ * that is too long comes back with the error at the box, and one that works ends on the person
+ * with a notice in the card. Only a person in one of our seasons has the card.
+ */
+export async function submitBiographyHints(
+  personId: number,
+  back: string | undefined,
+  _previous: HintsFormState,
+  formData: FormData,
+): Promise<HintsFormState> {
+  const { userId } = await requireRole('owner', 'editor')
+  const { db } = getDatabase()
+  const id = parseItemId(personId)
+  const found = id === undefined ? undefined : await findAdminPerson(db, id)
+
+  if (id === undefined || found === undefined || found.seasons.length === 0) {
+    redirect(`${playersPath}?fout=persoon-weg`)
+  }
+
+  const raw = formData.get('steekwoorden')
+  const value = typeof raw === 'string' ? raw : ''
+  let outcome: Awaited<ReturnType<typeof saveBiographyHints>>
+
+  try {
+    outcome = await saveBiographyHints(db, userId, found.person, value)
+  } catch {
+    // The error of a failed write can hold the text, which the log of the server never gets.
+    console.error(`save the biography hints of person ${id} failed`)
+
+    return { error: 'De steekwoorden zijn niet opgeslagen. Probeer het nog eens.', value }
+  }
+
+  if (outcome === 'long') {
+    return { error: hintsTooLong, value }
+  }
+
+  const done = outcome === 'done' ? 'steekwoorden-opgeslagen' : 'steekwoorden-ongewijzigd'
+
+  redirect(`${personPath(id, { back: backPathOf(back), done })}#steekwoorden-melding`)
 }
 
 /**

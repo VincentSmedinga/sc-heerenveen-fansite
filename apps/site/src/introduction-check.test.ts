@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { checkIntroduction } from './introduction-check'
 import { factsHashOf, type FactSheet } from './player-fact-sheet'
+import { fixedFactsSchema } from './player-fixed-facts'
 
 const sheet: FactSheet = {
   against: [
@@ -136,6 +137,20 @@ describe('checkIntroduction', () => {
     matches: [{ date: '2021-02-17', note: 'Zijn moeder Truus zat op de tribune met 31 anderen.', source: 'archive' }],
     prizes: [{ prize: 'Zilveren Schoen', source: 'archive and Wikipedia', year: 2024 }],
   }
+
+  it('takes the numbers and names of a fact from a hint that fits no other kind (#2507)', () => {
+    const other = [
+      { note: 'Zijn bijnaam was Kwispel, met 87 goals voor de jeugd.', source: 'hint' as const, year: 2019 },
+    ]
+    const text = 'Kwispel maakte in 2019 al 87 goals.'
+
+    expect(check(text, { ...sheet, fixedFacts: { other } })).toEqual([])
+    expect(check(text).length).toBeGreaterThan(2)
+    expect(fixedFactsSchema.safeParse({ 'piet-de-proef': { other } }).success).toBe(true)
+    expect(
+      fixedFactsSchema.safeParse({ 'piet-de-proef': { other: [{ note: 'x', source: 'hint and Wikipedia' }] } }).success,
+    ).toBe(true)
+  })
 
   it('takes the numbers and names of the fixed facts', () => {
     const text =
