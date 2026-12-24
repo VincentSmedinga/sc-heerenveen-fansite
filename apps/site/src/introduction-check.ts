@@ -35,8 +35,16 @@ const sentenceWords = new Set(
   ).split(' '),
 )
 
-/** Words with a capital that every text may use. */
-const knownWords = ['Heerenveen', 'Eredivisie', 'KNVB', 'AI']
+/**
+ * Words with a capital that every text may use. The second line is the story of the club
+ * (#2554), which no fact sheet holds.
+ */
+const knownWords = [
+  ...['Heerenveen', 'Eredivisie', 'KNVB', 'AI'],
+  ...'Tomasson Nistelrooij Huntelaar Allbäck Dost Finnbogason Scandinavië Scandinaviërs Scandinavische Friesland Friese Friezen Europa Europese'.split(
+    ' ',
+  ),
+]
 
 const units = [
   'nul',
@@ -259,6 +267,13 @@ const goalFirsts =
 /** "de" before a position without an adjective, right before a name (#2553). */
 const bareArticle = /(?<!\p{L})[Dd]e\s+(?:doelman|keeper|verdediger|middenvelder|aanvaller|spits)\s+(?=\p{Lu})/gu
 
+/** "ons" reads badly in two sentences in a row (#2554). */
+const hasOnsTwice = (text: string) => {
+  const ons = text.split(/(?<=[.!?])\s+(?=\p{Lu})/u).map((sentence) => /(?<!\p{L})ons(?!\p{L})/iu.test(sentence))
+
+  return ons.some((found, index) => found && ons[index + 1])
+}
+
 /** What a text says that the sheet doesn't have, in words of the report. */
 function findingsOf(sheet: FactSheet, text: string): string[] {
   const findings: string[] = []
@@ -354,6 +369,10 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
 
   for (const [found] of text.matchAll(bareArticle)) {
     findings.push(`"${found.trim()}" has no "de" without an adjective before a name`)
+  }
+
+  if (hasOnsTwice(text)) {
+    findings.push('"ons" is in two sentences in a row')
   }
 
   for (const [word] of text.matchAll(doubtWords)) {

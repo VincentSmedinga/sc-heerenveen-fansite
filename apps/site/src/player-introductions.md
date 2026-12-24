@@ -26,7 +26,7 @@ Heeft het feitenblad te weinig voor een tekst die meer zegt dan de cijfers, dan 
   "<slug>": {
     "factsHash": "<de factsHash van het feitenblad>",
     "round": <nummer van het issue>,
-    "text": "<één alinea van 15 tot en met 110 woorden>"
+    "text": "<één alinea van 15 tot en met 130 woorden>"
   }
 }
 ```
@@ -178,17 +178,23 @@ Noem het in de beschrijving van de pull request als "alleen uit het archief".
 
 ## Regels voor de tekst
 
-Een tekst vertelt over de tijd van de speler bij ons (#2553).
+Een tekst vertelt over de tijd van de speler bij ons (#2553), en plaatst hem in het verhaal van de club (#2554).
 
-- Ongeveer vijf zinnen.
+- Zes of zeven zinnen.
   Weten we weinig, dan twee of drie.
 - De volgorde: wie hij is en waar hij vandaan kwam, hoe lang hij bij ons was, wat hij bij ons deed en waar hij daarna speelde.
 - Eén alinea, zonder regeleinde.
-- Alleen feiten van het blad, zonder oordeel en zonder reden.
-- Een cijfer of wedstrijd hoort erin als het iets zegt over zijn tijd bij ons: een seizoen, een finale, een grote zege of de strijd om een plek.
-  Een losse wedstrijd niet.
-- Hoogstens twee wedstrijden, en de zin zegt waarom ze ertoe doen.
-  Is het een debuut, een finale, een grote zege of een Europese wedstrijd, dan zegt de zin dat.
+- Alleen feiten van het blad.
+- Geef het meeste gewicht aan zijn tijd bij ons.
+  Zoek wat boven het gewone uitsteekt: veel doelpunten, keren de nul of wedstrijden, juist weinig wedstrijden in veel seizoenen, een mijlpaal of een record dat vaststaat.
+- Noem af en toe een bijzondere wedstrijd: een doelpunt of grote zege tegen SC Cambuur, FC Groningen, Ajax, PSV of Feyenoord, een finale of een Europese wedstrijd.
+  Hoogstens twee wedstrijden, en de zin zegt waarom ze ertoe doen.
+- Wat de club in die jaren was, mag de tekst kleuren (zie _Het verhaal van de club_).
+  Een beetje verwondering mag, als het feit haar draagt: "zowaar op huurbasis van het grote Real Madrid".
+  Geen oordeel over hoe goed iemand was dat niet uit een feit volgt.
+- Noem de geboorteplaats alleen als ze iets zegt, zoals bij een Fries.
+- Kwam hij van SC Cambuur, onze rivaal, dan zegt de tekst dat.
+- Gebruik "ons" niet in twee zinnen achter elkaar.
 - Geen datum tot op de dag.
 - Een positie zonder bijvoeglijk naamwoord krijgt geen lidwoord: "Verdediger Lucas Bijker", maar "De Deense middenvelder Daniel Jensen".
 - Een medespeler noemt de tekst alleen als de assists dat duidelijk laten zien, en zonder aantal.
@@ -201,9 +207,23 @@ Een tekst vertelt over de tijd van de speler bij ons (#2553).
 - Een uitslag met de thuisclub eerst, met een streepje: 3–1.
 - De schrijfwijzer van het hoofdstuk Redactie in Storybook.
 
-De controle meldt een datum tot op de dag, "de" voor een positie zonder bijvoeglijk naamwoord direct vóór een naam, en de woorden hierboven.
+De controle meldt een datum tot op de dag, "de" voor een positie zonder bijvoeglijk naamwoord direct vóór een naam, "ons" in twee zinnen achter elkaar, en de woorden hierboven.
 Staat er een woord bij de bevindingen dat geen naam is, herschrijf de zin dan.
 Of voeg het woord toe aan de lijst in `introduction-check.ts`.
+
+## Het verhaal van de club
+
+Dit mag een tekst zeggen, in gewone woorden, als het bij de speler past:
+
+- Heerenveen staat bekend om het beter maken van jonge spelers, die daarna voor veel meer geld naar een grotere club gaan.
+- We hadden een reeks uitzonderlijke spitsen, zoals Tomasson, Van Nistelrooij, Huntelaar, Allbäck, Dost en Finnbogason.
+- Een jaar of tien speelden hier veel Scandinaviërs.
+- De beste jaren lagen rond 1995 tot 2010: we speelden bijna elk jaar Europees, werden in 2000 tweede, speelden in de Champions League en wonnen in 2009 de KNVB Beker.
+  De vijftien jaar daarna waren minder goed.
+- We waren een kleine club uit een kleine plaats, dus de komst van een grote naam was bijzonder.
+
+Geen bedragen.
+Zegt Wikipedia hoeveel meer een club voor hem betaalde dan wij, dan mag de verhouding als vast feit.
 
 ## Voorbeelden
 
