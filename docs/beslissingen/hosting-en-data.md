@@ -2044,7 +2044,7 @@
 
 - **Datum:** 24 december 2026
 - **Besluit:** de steekwoorden staan in `persons.biography_hints`, met `NULL` voor niets (#2507).
-  - Geen import schrijft de kolom, en bij het samenvoegen van twee personen blijven de regels van beide, die van de blijvende persoon eerst.
+  - Geen import vult of wist de kolom, en bij het samenvoegen van twee personen blijven de regels van beide, die van de blijvende persoon eerst.
   - Ze komen mee in de kopie van acceptatie, zoals de rest van `persons`.
   - `introductions facts` toont ze naast het feitenblad, en `introductions hinted` noemt de spelers met steekwoorden en zonder tekst.
   - De `factsHash` neemt ze alleen mee als ze er zijn.

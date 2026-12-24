@@ -2038,7 +2038,7 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
   Opslaan vraagt geen reden (die mag leeg), en schrijft `person.edit` met wat er veranderde, zonder de geboortedatum zelf.
 - Onder het hele formulier van een persoon met een seizoen bij ons staat de kaart Steekwoorden biografie (`BiographyHintsCard.tsx` en `src/beheer/biography-hints.ts`, #2507).
   De redactie schrijft er één steekwoord per regel voor de inleiding, hoogstens 2000 tekens, en ze staan in `persons.biography_hints`.
-  Geen openbare pagina leest ze en geen import schrijft ze; alleen `introductions` leest ze.
+  Geen openbare pagina leest ze: naast het beheer leest `introductions` ze, en een samenvoeging van twee personen houdt die van beide.
   Opslaan schrijft `person.edit` zonder de tekst.
 - Onder het hele formulier staat de kaart Schrijfwijzen (`SpellingsCard.tsx` en `src/beheer/person-spellings.ts`, #2398), ook bij een persoon zonder seizoen bij ons.
   Een schrijfwijze is een volledige naam: minstens twee woorden, behalve als de naam van het profiel zelf één woord is.
