@@ -49,7 +49,7 @@ export const statsApiMatchCreditProps = ({ figures, report }: StatsApiMatchParts
  * had for its own data, kept in front when it has one, such as `selectiegegevens`. Without such
  * a report the page keeps its text, so no props are returned.
  */
-export const statsApiCreditProps = (fromStatsApi: boolean, data?: string) =>
+export const statsApiCreditProps = (fromStatsApi: boolean, data?: string): { data?: string; otherSource?: string } =>
   fromStatsApi
     ? { data: data === undefined ? 'uitslagen en doelpunten' : `${data}, uitslagen en doelpunten`, otherSource }
     : {}

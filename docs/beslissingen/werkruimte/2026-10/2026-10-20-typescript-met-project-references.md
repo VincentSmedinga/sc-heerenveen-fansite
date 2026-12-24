@@ -13,3 +13,4 @@
 - **Alternatieven:** `tsc --noEmit` per package, zoals eerst.
   Dat controleert elk package los en elke keer helemaal.
   Of een echte build per package naar `dist`, die we niet nodig hebben zolang niets gepubliceerd wordt.
+- **Later:** zie _TypeScript 7.1 controleert de types, en de andere tools houden TypeScript 6_: de scripts draaien `tsc -b` nu zonder de variabele `PWD`; de rest blijft gelden.

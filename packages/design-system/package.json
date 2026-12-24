@@ -27,7 +27,7 @@
     "storybook": "node ../../scripts/worktree-env.js run --ports storybook -- storybook dev --port {STORYBOOK_PORT} --no-version-updates",
     "test": "vitest run --project unit",
     "test:stories": "node ../../scripts/heavy-lock.js -- sh -c 'STORYBOOK_THEME=light vitest run --project stories && STORYBOOK_THEME=dark vitest run --project stories'",
-    "typecheck": "tsc -b"
+    "typecheck": "env -u PWD tsc -b"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "5.3.1",

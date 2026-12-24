@@ -42,8 +42,9 @@ updates:
         dependency-type: development
         update-types: [minor, patch]
     ignore:
-      # TypeScript 7 has no JavaScript API yet; see "TypeScript 6 in plaats van 7" in
-      # docs/beslissingen/designsysteem/.
+      # "typescript" is what the tools load: an alias for TypeScript 6, until typescript-eslint
+      # supports 7.1. "tsc" comes from the alias "@typescript/native". See "TypeScript 7.1
+      # controleert de types" in docs/beslissingen/werkruimte/.
       - dependency-name: typescript
         versions: ['>=7']
       # The host runs Node 24; see "Renovate blijft bij MariaDB 10.11 en Node 24" in

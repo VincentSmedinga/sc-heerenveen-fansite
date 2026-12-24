@@ -25,7 +25,7 @@
     "import:tables": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --tables",
     "import:status": "node --env-file-if-exists=../../.env src/import.ts --status",
     "test": "node ../../scripts/worktree-env.js run -- vitest run",
-    "typecheck": "tsc -b"
+    "typecheck": "env -u PWD tsc -b"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

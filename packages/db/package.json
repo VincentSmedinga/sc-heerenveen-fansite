@@ -74,7 +74,7 @@
     "db:restore": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/backup-command.ts restore",
     "db:seed": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/seed.ts",
     "test": "node ../../scripts/worktree-env.js run -- vitest run",
-    "typecheck": "tsc -b"
+    "typecheck": "env -u PWD tsc -b"
   },
   "dependencies": {
     "@fansite/design-system": "workspace:*",

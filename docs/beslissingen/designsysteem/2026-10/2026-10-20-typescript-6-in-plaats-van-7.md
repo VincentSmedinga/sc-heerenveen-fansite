@@ -6,3 +6,4 @@
   We stappen over zodra die tools TypeScript 7 ondersteunen.
 - **Alternatieven:** TypeScript 7 alleen voor de typecontrole en TypeScript 6 voor de tools.
   Dat zijn twee compilers naast elkaar, voor weinig winst.
+- **Later:** zie _TypeScript 7.1 controleert de types, en de andere tools houden TypeScript 6_.

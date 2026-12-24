@@ -10,7 +10,7 @@
     "smoke": "node scripts/smoke.js",
     "start": "node --env-file-if-exists=../../.env src/main.ts",
     "test": "vitest run",
-    "typecheck": "tsc -b"
+    "typecheck": "env -u PWD tsc -b"
   },
   "dependencies": {
     "@storybook/mcp": "11.0.7"

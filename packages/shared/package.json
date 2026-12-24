@@ -28,7 +28,7 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -b"
+    "typecheck": "env -u PWD tsc -b"
   },
   "dependencies": {
     "@fansite/design-system": "workspace:*",
