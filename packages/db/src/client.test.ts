@@ -207,17 +207,23 @@ describe('connect, the SQL mode', () => {
 
     // The server refuses the settings: the statement gets a variable it doesn't know.
     beforeSetUp(failing.pool, (connection) => {
-      const query = connection.query.bind(connection)
+      const query = connection.query.bind(connection) as (...args: unknown[]) => unknown
 
-      connection.query = ((sql: string, callback: (error: Error | null) => void) =>
+      // The pool gives the caller's own query as an object, so only text is changed.
+      connection.query = ((sql: unknown, ...rest: unknown[]) =>
         query(
-          sql.startsWith('SET SESSION sql_mode') ? `${sql}, SESSION unknown_variable = 1` : sql,
-          callback,
+          typeof sql === 'string' && sql.startsWith('SET SESSION sql_mode')
+            ? `${sql}, SESSION unknown_variable = 1`
+            : sql,
+          ...rest,
         )) as typeof connection.query
     })
 
     try {
-      await expect(failing.pool.query('INSERT INTO untouched VALUES (1)')).rejects.toThrow()
+      // The driver refuses to send it, because the connection is closed by then.
+      await expect(failing.pool.query('INSERT INTO untouched VALUES (1)')).rejects.toMatchObject({
+        code: 'ERR_STREAM_WRITE_AFTER_END',
+      })
 
       const [rows] = await pool.query<RowDataPacket[]>('SELECT value FROM untouched')
 
