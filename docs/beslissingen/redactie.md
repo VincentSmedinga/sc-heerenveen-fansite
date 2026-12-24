@@ -3957,6 +3957,7 @@
   - Losse gebeurtenissen blijven: een wedstrijd, een uitslag, een datum en de doelpunten in één wedstrijd.
 - **Waarom:** een woord als "zeker" maakt de lezer onzeker en legt de nadruk op wat ontbreekt, en een kaal onvolledig totaal is niet waar.
 - **Alternatieven:** een minimum met "zeker", of het onvolledige totaal zonder voorbehoud.
+- **Later:** zie _Ook de huidige selectie krijgt een inleiding, die elk kwartaal wordt ververst_ (24 december 2026): voor de huidige selectie valt elk totaal weg.
 
 ## Vaste voetbalfeiten uit de levensverhalen in het archief mogen in een inleiding
 
@@ -4023,3 +4024,20 @@
 - **Besluit:** de rondes gaan door zonder steekwoorden; wat later wordt ingevuld, komt bij een verversing (#2507).
 - **Waarom:** de rondes hoeven zo niet te wachten.
 - **Alternatieven:** eerst het veld bouwen en invullen.
+
+## Ook de huidige selectie krijgt een inleiding, die elk kwartaal wordt ververst
+
+- **Datum:** 23 december 2026
+- **Besluit:** ook een speler van de huidige selectie die de grens haalt, krijgt een inleiding (#2501).
+  Elk kwartaal, in de eerste week van maart, juni, september en december, worden de teksten ververst.
+  Op zijn feitenblad staan van het lopende seizoen geen cijfers, en er staan geen totalen over al zijn seizoenen op (#2506).
+  De controle meldt woorden als "nu" en "dit seizoen", en woorden als "nooit" en "laatste".
+- **Waarom:** bezoekers kijken het meest naar de spelers van nu, en hun tekst mag niet verouderen met de volgende wedstrijd.
+- **Alternatieven:** een speler pas een tekst geven als hij weg is; alleen over afgesloten seizoenen schrijven; totalen tot en met het vorige seizoen op het blad zetten (die lezen als een totaal van nu).
+
+## De inleidingen komen in rondes van 64
+
+- **Datum:** 23 december 2026
+- **Besluit:** een ronde heeft 64 teksten (#2501).
+- **Waarom:** dat is ongeveer een uur lezen, en het zijn vier rondes in plaats van zes of negen.
+- **Alternatieven:** 24 of 40 per ronde.

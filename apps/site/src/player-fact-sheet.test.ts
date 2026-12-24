@@ -118,6 +118,27 @@ describe('factSheetOf', () => {
     expect(factsHashOf(sheet)).not.toBe(factsHashOf(factSheetOf(page, facts, [])))
   })
 
+  it('has no figure that still grows for a player of the current squad', () => {
+    const seasons = {
+      ...facts,
+      matchCounts: [counts, { ...counts, season: '2021/22' }],
+      players: [...facts.players, { season: '2021/22', shirtNumber: 10 }],
+    }
+    const sheet = factSheetOf({ ...page, inSquadNow: true }, seasons, [])
+
+    expect(sheet.runningSeason).toBe('2021/22')
+    expect(sheet.totals).toEqual({})
+    expect(sheet.seasons[0]).toHaveProperty('matches', 1)
+    expect(sheet.seasons[1]).toEqual({
+      missingReports: expect.any(Number) as number,
+      season: '2021/22',
+      shirtNumber: 10,
+      source: expect.any(String) as string,
+    })
+    expect(factSheetOf(page, seasons, []).runningSeason).toBeUndefined()
+    expect(factSheetOf(page, seasons, []).totals).toHaveProperty('seasons', 2)
+  })
+
   it('counts as the page does, with the home club first', () => {
     const sheet = factSheetOf(page, facts, [])
 

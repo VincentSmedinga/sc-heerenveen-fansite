@@ -45,8 +45,8 @@ Never `export` it, because later commands, such as tests, would use the copy too
 - Skip whoever already has a text.
 - Run `introductions hinted`: it names the players with hints of the editors and without a text.
   Such a player qualifies even below the threshold, if the text says more than the figures.
-- Skip the current squad unless the issue asks for it: their texts go stale within weeks.
-  They are the rows of `players` with the latest `season`.
+- A player of the current squad follows _De huidige selectie_ in `player-introductions.md`: his text must not go stale with the next match.
+  His sheet has `runningSeason`.
 - `persons` has the slug, the Wikipedia title (`wikipedia_page`) and the birth date.
 - A player whose sheet has too little for a text that says more than the figures gets none.
   Name them in the pull request, and don't fill up the number with a weak text.
@@ -152,12 +152,12 @@ The search descriptions come from the site's own code:
 import { connect } from '@fansite/db/client'
 import { playerDescription } from './src/player-description.ts'
 import { findPlayerPage } from './src/player-page.ts'
-import { readFactSheet } from './src/player-fact-sheet.ts'
+import { completeGoalsOf, readPlayerSeasonFacts } from './src/player-seasons.ts'
 const { db, close } = connect(process.env.DATABASE_URL)
 for (const slug of process.argv.slice(1)) {
   const found = await findPlayerPage(slug, db)
-  const sheet = await readFactSheet(db, slug)
-  console.log(slug, '|', playerDescription(found.page, sheet.totals.goals))
+  const goals = completeGoalsOf(await readPlayerSeasonFacts(found.page.personId, db))
+  console.log(slug, '|', playerDescription(found.page, goals))
 }
 await close()
 " <slug> <slug>)
@@ -166,6 +166,8 @@ await close()
 ## Refresh changed facts
 
 `introductions check`, without slugs, names the players whose sheet changed since their text was written.
+The sheet of a player of the current squad changes as he plays.
+Those texts are refreshed every quarter, in the first week of March, June, September and December (#2501).
 Read the new sheet beside the old text, rewrite what no longer holds or misses the story, set the new `factsHash`, and set `round` to the number of this issue.
 Change only those texts, in a pull request of their own.
 

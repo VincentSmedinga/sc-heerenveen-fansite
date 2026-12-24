@@ -904,7 +904,7 @@ De redactie beslist erover op `/beheer/spelers/kwaliteit/spelerscijfers/<seizoen
 Kan de database niet worden gelezen, dan blijven de kaarten weg en houdt de rest van de pagina zijn inhoud.
 
 De kerngetallen van een speler zijn klein, met één regel eronder die de jaren noemt en wat de telling beperkt (`playerKeyFigures` in `src/player-key-figures.ts`).
-Een oud-speler kan boven die cijfers een inleiding hebben die een taalmodel schreef: [`src/player-introductions.md`](src/player-introductions.md) zegt hoe je er een maakt en controleert.
+Een speler kan boven die cijfers een inleiding hebben die een taalmodel schreef: [`src/player-introductions.md`](src/player-introductions.md) zegt hoe je er een maakt en controleert.
 De beschrijving van de pagina voor zoekmachines maakt code voor elke speler (`src/player-description.ts`).
 
 ### Lijstpagina's

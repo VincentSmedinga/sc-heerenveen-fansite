@@ -2,6 +2,7 @@
 // else. The figures come from the code of his page (`player-seasons.ts` and
 // `player-against.ts`), and only those that are complete are on it (#2444). The fixed football
 // facts of `player-fixed-facts.json` are on it too. It has no full date of birth and no age.
+// For a player of the current squad it has no figure that still grows (#2506).
 import type { Database } from '@fansite/db/client'
 import type { Competition } from '@fansite/db/schema'
 
@@ -50,6 +51,11 @@ export type FactSheet = {
     start?: 'basis' | 'invaller'
   })[]
   name: string
+  /**
+   * The season still being played, for a player of the current squad (#2506): its figures and
+   * the totals are not on the sheet, for they change with the next match.
+   */
+  runningSeason?: string
   seasons: readonly (SheetFigures & {
     /** The matches of the season without a report: the figures can miss them. */
     missingReports: number
@@ -58,7 +64,7 @@ export type FactSheet = {
     /** Where the figures come from (`SeasonSource`). */
     source: PlayerSeason['source']
   })[]
-  totals: SheetFigures & { seasons: number }
+  totals: SheetFigures & { seasons?: number }
 }
 
 /**
@@ -128,6 +134,10 @@ export function factSheetOf(page: PlayerPage, facts: PlayerSeasonFacts, against:
     return everyReport(countsOf(season.season)) ? season[key] : undefined
   }
 
+  // The newest season is the running one for a player of the current squad: its row is in
+  // `players`, or the page would not call him part of it.
+  const running = page.inSquadNow === true ? seasons.at(-1)?.season : undefined
+
   return {
     against: [...(againstNewestFirst(against) ?? [])].reverse().map((match) => ({
       ...sheetMatch(match, match.day, match.club),
@@ -147,14 +157,18 @@ export function factSheetOf(page: PlayerPage, facts: PlayerSeasonFacts, against:
     ...(page.line === undefined ? {} : { line: page.line }),
     matches: ourMatches(facts),
     name: page.name,
+    ...(running === undefined ? {} : { runningSeason: running }),
     seasons: seasons.map((season) => ({
-      ...figures((key) => complete(season, key)),
+      ...(season.season === running ? {} : figures((key) => complete(season, key))),
       missingReports: Math.max(season.matchesInSeason - season.reportedMatches, 0),
       season: season.season,
       ...(season.shirtNumber === undefined ? {} : { shirtNumber: season.shirtNumber }),
       source: season.source,
     })),
-    totals: { ...figures((key) => totalOf(seasons.map((season) => complete(season, key)))), seasons: seasons.length },
+    totals:
+      running === undefined
+        ? { ...figures((key) => totalOf(seasons.map((season) => complete(season, key)))), seasons: seasons.length }
+        : {},
   }
 }
 
