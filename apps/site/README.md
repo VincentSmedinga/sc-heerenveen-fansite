@@ -3,7 +3,7 @@
 De site van de sc Heerenveen Fansite.
 De site heeft deze pagina's, en een pagina per tegenstander: de homepage met het nieuwste artikel van de redactie, de nieuwste koppen, de wedstrijden en het forum, `/nieuws` met alle koppen en een filter per bron, `/wedstrijden` met het programma, de uitslagen en de stand, de zes themapagina's van Wedstrijden met de cijfers over de wedstrijden (zoals `/wedstrijden/resultaten`), `/spelers` met de selectie, `/spelers/doelpunten` met de doelpunten en assists van de spelers en `/spelers/speeltijd` met de minuten, wissels en kaarten uit de verslagen en `/spelers/historie` met wat alle seizoenen vertellen, `/tegenstanders` met de onderlinge resultaten (en een pagina per club), `/nieuws/podcasts` met de afleveringen van de podcasts, `/nieuws/zoeken` om te zoeken in onze koppen, `/spelers/zoeken` om een speler op zijn naam te zoeken, `/redactie` met alle artikelen van de redactie, tien per pagina, `/bronnen` met de bronnen uit het register, `/over-ons` over de site, `/privacy` met de privacyverklaring, `/contact` met het contactformulier (`?onderwerp=bron` kiest het onderwerp "Een bron voorstellen" vooraf, zoals de kaart op `/bronnen` doet), en `/updates` met wat er per versie veranderd is, met een RSS-feed.
 De andere pagina's komen met de volgende issues.
-De keuzes over de site staan in [`docs/beslissingen/site.md`](../../docs/beslissingen/site.md).
+De keuzes over de site staan in [`docs/beslissingen/site/`](../../docs/beslissingen/site/).
 
 ## Draaien
 
@@ -197,7 +197,7 @@ Een bestand in `src` noem je met het voorvoegsel `#src/`, zodra het pad twee of 
 Een bestand in dezelfde map (`./page`) of in de map erboven (`../matches-page`) schrijf je zoals je gewend bent.
 Dit geldt in `src` en in `e2e`, niet in `apps/importer` en de pakketten.
 `pnpm lint` faalt op een nieuwe import van `../../`, ook in `vi.mock`.
-Het voorvoegsel staat in `package.json` (`imports`, voor Node en Vitest) en in `tsconfig.json` (`paths`, voor TypeScript), en `docs/beslissingen/site.md` zegt waarom.
+Het voorvoegsel staat in `package.json` (`imports`, voor Node en Vitest) en in `tsconfig.json` (`paths`, voor TypeScript), en `docs/beslissingen/site/` zegt waarom.
 
 Een bestand dat Node zelf laadt, zoals `src/icon-sets.ts` voor de scripts in `scripts`, schrijft de extensie erbij: `#src/icon-sets.ts`.
 Een branch met oude imports zet je om met het script:
@@ -230,7 +230,7 @@ Op de pagina van alle seizoenen van Resultaten, Doelpunten, Rondom of Spelers �
 Op een lijstpagina daaronder doet hij hetzelfde (zie _Lijstpagina's_).
 Een pad zonder seizoen, of met een waarde die geen seizoen is (`seasonFromSlug`), laat de adressen zoals ze zijn.
 
-De oude adressen `/podcasts` en `/zoeken` bestaan niet meer en hebben geen omleiding: er waren nog geen openbare links (zie de beslissing in `docs/beslissingen/site.md`).
+De oude adressen `/podcasts` en `/zoeken` bestaan niet meer en hebben geen omleiding: er waren nog geen openbare links (zie de beslissing in `docs/beslissingen/site/`).
 De footer heeft geen link naar Zoeken meer; Zoeken staat in de balk van Nieuws.
 De laatste link van de footer is Beheer, naar `/beheer/inloggen`, voor iedereen zichtbaar: de app op het beginscherm van een iPhone heeft geen adresbalk.
 
@@ -269,7 +269,7 @@ De toegestane maten staan op één plek, `listSizes`: 5, 10, 20 en 50, en elk aa
 Een bezoeker kiest geen maat.
 De hoofdkolom en de smalle kolom zijn niet op gelijke lengte gebracht.
 
-In de smalle kolom naast het nieuws staat na Wedstrijden en Stand het blok "Nieuwste discussies" (zie _Op de homepage staat Wedstrijden boven het forum_ in `docs/beslissingen/site.md`), want het forum is onze zustersite: de vijf discussies van het forum waar het laatst op is gereageerd.
+In de smalle kolom naast het nieuws staat na Wedstrijden en Stand het blok "Nieuwste discussies" (zie _Op de homepage staat Wedstrijden boven het forum_ in `docs/beslissingen/site/`), want het forum is onze zustersite: de vijf discussies van het forum waar het laatst op is gereageerd.
 Een discussie is een `DiscussionItem` uit het designsysteem: de titel als link naar het laatste bericht van de discussie op het forum, en daaronder het aantal reacties, de schermnaam van de laatste reageerder als gewone tekst en de tijd, zoals "83 reacties · laatst Buffon1 · 13:28".
 Van vandaag staat alleen de tijd, van de zes dagen ervoor de korte dag en de tijd, en daarvoor de datum.
 Onder de discussies staat de link "Naar het forum"; zijn er geen discussies, dan staat er een tekst voor bezoekers boven die link.
@@ -366,7 +366,7 @@ Een live verversing laat de balk staan, dus een kaart die erbij komt, krijgt haa
 Een wedstrijd die `scheduled` is, een club heeft en geen verslag, heeft de Voorbeschouwing op hetzelfde adres, tot er uitslaggegevens zijn (een verslag, of een andere status), dus ook na de aftrap (`getPreviewMatch` in `src/report-data.ts`, `listScheduledMatches` van `@fansite/db/match-reports`, de pagina in `preview-page.tsx`).
 De kop is `MatchHeader` met fase `upcoming` en de pil "Voorbeschouwing", daaronder staat de kaart Nieuws over de tegenstander (hoogstens drie koppen uit `getClubNews`) en de Bron.
 De kaarten van de smalle kolom staan samen in één `Page.Section`.
-Op een telefoon staan de kaarten in de volgorde van de HTML (zie _De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie_ in `docs/beslissingen/site.md`).
+Op een telefoon staan de kaarten in de volgorde van de HTML (zie _De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie_ in `docs/beslissingen/site/`).
 De pagina heeft `noindex` en staat niet in de sitemap, en in Programma en in de kaart Wedstrijden op de homepage is de regel met de twee clubs de link ernaar (`getPreviewAddresses`).
 Een wedstrijd met een verslag toont altijd het verslag, ook de geplande wedstrijd met een verslag.
 `src/report-view.ts` zet een verslag om in gewone gegevens (`matchPageDataOf`, het type `MatchPageData` van `src/match-page.ts`), en `buildMatchPage` maakt daar de eigenschappen van de onderdelen van: de gebeurtenissen voor `MatchTimeline`, het veld met de spelers en hun minuten voor `MatchPitch`, de wissels, de doelpuntenmakers van de kop, de balk Wedstrijdverloop en de rondes van de strafschoppenserie.
@@ -449,7 +449,7 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   De kaarten die wedstrijden uitkiezen (Records, Reeksen en de ontmoetingen op de pagina van een club) tonen ook een `Match`, zonder de scheidsrechter.
   De nul gehouden toont geen `Match` maar een korte regel per wedstrijd (zie _De spelers_).
   Waar de kaart een wedstrijd een naam geeft (Records en "Onze uitslagen tegen …"), is de lijst een `DescriptionList` met `stacked`: de naam is de `dt` en de `Match` of de tekst staat in de `dd`, zodat een schermlezer de naam bij de wedstrijd hoort.
-  Ze geven `competition` alleen door bij de keuze "alle competities" (zie de beslissing van 14 november 2026 in `docs/beslissingen/site.md`).
+  Ze geven `competition` alleen door bij de keuze "alle competities" (zie de beslissing van 14 november 2026 in `docs/beslissingen/site/`).
   De `dt` zegt alleen de naam.
   Op Records van een seizoen staan in de `dd` eerst de clubs (`detailsBelow`), dan bij een doelpunt de minuut en de speler, en dan de competitie, de ronde en de dag.
   De kaart Strafschoppen zet haar twee cijfers naast elkaar, met `short`, en de gemiste strafschoppen als een tweede paar eronder.
@@ -835,7 +835,7 @@ De grafiek per seizoen toont achter elk getal de gespeelde wedstrijden, behalve 
 De eerste kolom van die tabellen heet "Eerste helft" of "Tweede helft", ook bij Doelpunten per kwartier (#2498).
 De nul per seizoen laat een seizoen zonder gespeelde wedstrijd weg.
 `src/player-milestones.ts` kiest het debuut, het basisdebuut, het eerste doelpunt (keeper en verdediger: de eerste keer de nul) en de laatste wedstrijd, en alleen wat zeker is.
-De regels staan in `docs/beslissingen/site.md`, en Loopbaan laat die momenten weg.
+De regels staan in `docs/beslissingen/site/`, en Loopbaan laat die momenten weg.
 In de kaart "Tegen ons" (`PlayerAgainstCard`) staat een balletje voor elk doelpunt.
 
 De pagina Cijfers van Spelers en alles eronder bestaan niet meer, zonder omleiding (#1890): het adres `cijfers` onder `/spelers`, met een seizoen, met `alle` en met `kies`, is "niet gevonden" (de smoke test controleert dat).
@@ -853,7 +853,7 @@ De pagina van een club heeft er een korte vorm van, de eerste vijf plaatsen (`to
 
 - **De lijst:** `topScorersOf` in `src/matches.ts` telt de doelpunten uit de doelpuntenmakers die bij de wedstrijden horen (`match_goals`), dus er is geen eigen vraag voor.
   Een strafschop telt mee; een eigen doelpunt niet, ook niet dat van een tegenstander dat voor ons telt, en een doelpunt van de tegenstander ook niet.
-  Een doelpunt telt voor de persoon erachter (`person_id`, zie _Een speler is een persoon met een eigen `id`_ in `docs/beslissingen/hosting-en-data.md`), dus twee titels van één artikel zijn één rij ("Alfreð Finnbogason" en "Alfred Finnbogason"), en twee personen met dezelfde achternaam zijn twee rijen.
+  Een doelpunt telt voor de persoon erachter (`person_id`, zie _Een speler is een persoon met een eigen `id`_ in `docs/beslissingen/hosting-en-data/`), dus twee titels van één artikel zijn één rij ("Alfreð Finnbogason" en "Alfred Finnbogason"), en twee personen met dezelfde achternaam zijn twee rijen.
   Heeft het doelpunt geen persoon, dan telt het voor de speler (`player_id`), anders voor de titel van de pagina (`playerPage`), anders voor de naam zoals de wedstrijdpagina hem toont, als een rij van zichzelf, zodat er geen doelpunt verloren gaat, ook niet als het opvragen van een titel mislukte.
   De naam komt uit `persons`: de voornaam gewoon en het voorvoegsel met de achternaam halfvet, met `PlayerName` (`personNameParts` in `src/player-name.ts`).
   Heeft de persoon geen achternaam, dan staat de hele naam gewoon; heeft het doelpunt geen persoon, dan staat de naam van de wedstrijdpagina, gesplitst door `splitPersonName`: het eerste woord is de voornaam en de achternaam begint bij het eerste voorvoegsel, zonder verder te raden.
@@ -959,7 +959,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Een seizoen zonder zege heeft de kaart niet.
   Heeft een seizoen of keuze wel zeges maar geen matchwinnaar, dan zegt een zin dat (`noMatchWinnerSentence`).
   Volgen we elke zege met één doelpunt verschil, dan had geen zege een matchwinnaar; anders kennen we er geen.
-  De kaart volgt de keuze van de competitie, en de beslissingen staan in `docs/beslissingen/redactie.md`.
+  De kaart volgt de keuze van de competitie, en de beslissingen staan in `docs/beslissingen/redactie/`.
 - **De kaart Hattricks en strafschoppen** (`#hattricks-en-strafschoppen`, `src/PlayerGoalsCards.tsx`, #2485) staat zacht in de smalle kolom.
   Bij een seizoen (`SeasonHattricksAndPenaltiesCard`) zijn de delen Hattricks, Dubbelslagen (uit `specialGoalsOf`) en Strafschoppen.
   Bij alle seizoenen (`AllTimeHattricksAndPenaltiesCard`) zijn het Hattricks (het aantal, de eerste vijf en de link naar de lijstpagina) en Strafschoppen (de eerste vijf en de zin).
@@ -1586,7 +1586,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
 - `/beheer/clubs/kwaliteit` is alleen voor de eigenaar en de redacteuren: de clubs zonder land, met een keuze per club (zie _De kwaliteit van de gegevens_).
 - `/beheer/accounts` is alleen voor de eigenaar: de accounts met voornaam, adres, rol en aan of uit (zie _De accounts beheren_).
 - `/beheer/mijn-account` is voor elke rol: de eigen voornaam, het adres en de rol, en voor de eigenaar en een redacteur de keuzes voor de mail over afwijkingen van Wikipedia en de mail over twijfelgevallen.
-- Een korte lijst (clubs, stadions, fans) heeft rechts de kaart "Andere lijsten" (`src/app/beheer/ListsCard.tsx`), op een telefoon erboven; een tweede formulier krijgt een eigen pagina (zie _Elke pagina van het beheer volgt dezelfde indeling_ in `docs/beslissingen/site.md`).
+- Een korte lijst (clubs, stadions, fans) heeft rechts de kaart "Andere lijsten" (`src/app/beheer/ListsCard.tsx`), op een telefoon erboven; een tweede formulier krijgt een eigen pagina (zie _Elke pagina van het beheer volgt dezelfde indeling_ in `docs/beslissingen/site/`).
 - Het beheer is compact: kleinere letters en kortere afstanden dan de publieke pagina's.
   Elke pagina onder `/beheer` zet de klasse `compact` uit `src/beheer/density.ts` op zijn `Page.Main`, en `src/beheer/density.test.ts` zoekt de pagina's zelf op en faalt voor een pagina die haar vergeet (zie _Dichtheid_ in Storybook).
 - De proxy (`src/proxy.ts`) geeft elk antwoord onder `/beheer` de headers `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store` en `Referrer-Policy: same-origin`, op elke omgeving.
@@ -1904,7 +1904,7 @@ Het formulier van het verslag weigert een opslag als een speler of scorer van de
 ### De stadions
 
 `/beheer/stadions` (`src/app/beheer/stadions`) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
-Een stadion is het veld zelf (zie _Stadions worden een eigen gegeven_ in `docs/beslissingen/hosting-en-data.md`), en de redactie beheert het hier.
+Een stadion is het veld zelf (zie _Stadions worden een eigen gegeven_ in `docs/beslissingen/hosting-en-data/`), en de redactie beheert het hier.
 De clubs, met hun thuisvelden, staan onder `/beheer/stadions/clubs` (zie _De stadions van een club_).
 
 - De lijst (`page.tsx`) heeft elk stadion met de naam van nu, de plaats en in woorden of er coördinaten en een adres zijn, en een link naar een nieuw stadion.
@@ -1919,7 +1919,7 @@ De clubs, met hun thuisvelden, staan onder `/beheer/stadions/clubs` (zie _De sta
 - "Vul het adres in vanaf de coördinaten" vraagt PDOK om het dichtstbijzijnde adres en zet het als voorstel in de velden; pas Opslaan bewaart het.
   De knop is uit, met een zin die zegt waarom, zonder beide coördinaten of buiten Nederland.
   Het verzoek doet de server (`src/beheer/pdok.ts`), met alleen de coördinaten, naar één vast adres, met een time-out van 5 seconden, en het antwoord wordt gecontroleerd voordat het in een veld komt.
-  De beslissing en de uitzondering op "geen verzoeken aan derden" staan in `docs/beslissingen/site.md` (_De redactie beheert stadions apart van de clubs_).
+  De beslissing en de uitzondering op "geen verzoeken aan derden" staan in `docs/beslissingen/site/` (_De redactie beheert stadions apart van de clubs_).
   De tests zetten `fetch` neer, dus er gaat nooit een verzoek naar PDOK uit een test, ook niet uit `pnpm test:a11y`.
 - `saveStadium` en `resetStadiumToWikidata` uit `@fansite/db/stadium-admin` schrijven het stadion en `ground.create`, `ground.edit` en `ground-name.save` in het logboek, in één transactie, met het nummer van het stadion en zonder de tekst van een toelichting.
 
@@ -1939,7 +1939,7 @@ De namen en perioden van een stadion zelf staan bij het stadion (zie _De stadion
   Het Wikidata-nummer (`ClubWikidataForm.tsx`, `club-wikidata.ts`) laat de import de club lezen; zonder nummer slaat de import hem over.
   Bij 60 van de 91 clubs van de oude wedstrijden ontbrak het nummer (16 november 2026).
   Het schrijft `home-ground.save` en `club.edit` in het logboek, met aantallen en zonder de tekst van een toelichting.
-- `/beheer/stadions/<club>` is een pagina met één kolom en een werkbalk (zie _De pagina's van het beheer gebruiken het raster_ in `docs/beslissingen/site.md`) met de thuisvelden en het Wikidata-nummer.
+- `/beheer/stadions/<club>` is een pagina met één kolom en een werkbalk (zie _De pagina's van het beheer gebruiken het raster_ in `docs/beslissingen/site/`) met de thuisvelden en het Wikidata-nummer.
   De tabel `club_stadiums` en het formulier van een eigen lijst zijn weg (#1301): de kaart leest de velden en namen uit de tabellen van de stadions.
 - Een opslag staat binnen vijf minuten op de pagina van de club: dat is de tijd die `getClubPage` zijn gegevens bewaart.
 - sc Heerenveen is geen club in `clubs`, dus zijn thuisvelden staan er niet in dit scherm.
@@ -2249,7 +2249,7 @@ Daarom vangt een pagina die een fout verwacht, hem zelf op en toont `ServerError
 Dat antwoord is een 200, met `noindex` in de HTML, zodat zoekmachines de pagina niet bewaren.
 Een fout die niemand opvangt, valt terug op `app/error.tsx`, met dezelfde tekst en een 500, maar alleen met JavaScript.
 Een nieuwe pagina die de database leest, doet wat `src/app/bronnen/page.tsx` doet: de query vangen, de reden loggen met `reasonOf`, en `ServerError` tonen, met `robots: { index: false }` in de metadata.
-De beslissing en de alternatieven staan in `docs/beslissingen/site.md`.
+De beslissing en de alternatieven staan in `docs/beslissingen/site/`.
 
 ## Content Security Policy
 

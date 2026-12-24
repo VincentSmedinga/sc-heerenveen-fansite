@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   // themselves get the ICO. The PNGs for the home screen of an iPhone and for the manifest are
   // in app/manifest.ts. All are made by scripts/make-icons.js. The status bar of the app is
   // see-through, so the header runs under it (see the decision in
-  // docs/beslissingen/redactie.md).
+  // docs/beslissingen/redactie/).
   appleWebApp: { statusBarStyle: 'black-translucent', title: 'Fansite' },
   icons: {
     apple: { sizes: '180x180', type: 'image/png', url: '/apple-touch-icon.png' },

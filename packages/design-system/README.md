@@ -84,7 +84,7 @@ Schrijf een uitslag nooit zonder die functie: `apps/site/src/score-order.test.ts
   Geen Sass, CSS-in-JS of Tailwind.
 - **Container query of media query:** een regel over de ruimte van het component zelf is een container query, met een naam; een regel over het scherm of de pagina (de pagina met zijn kolommen, de balk, de navigatie) is een media query.
   De twee kolommen van de pagina beginnen bij een breedte van minstens 52 rem én een hoogte van minstens 32 rem.
-  De afspraak staat in _Een regel over de ruimte van het component is een container query_ in `docs/beslissingen/designsysteem.md`.
+  De afspraak staat in _Een regel over de ruimte van het component is een container query_ in `docs/beslissingen/designsysteem/`.
 - **Voorvoegsel `hf-`** (Heerenveen Fansite) voor klassen en custom properties: `.hf-heading-3`, `--hf-colour-text-default`.
 - **Lagen:** `hf.tokens`, `hf.base`, `hf.typography`, `hf.components`, `hf.flow`, `hf.print`, `hf.utilities`.
   Een hulpklasse zit in `hf.utilities`, de sterkste laag, zodat een component of typestijl haar niet ongedaan maakt.
@@ -124,7 +124,7 @@ Schrijf een uitslag nooit zonder die functie: `apps/site/src/score-order.test.ts
   Elk component heeft in zijn map een eigen CSS-bestand (`heading/heading.css`), stories, een pagina in Storybook en tests met Vitest en Testing Library.
 - **Taal:** code en commentaar in Brits Engels (`colour`, `initialise`); alles wat bezoekers en lezers van Storybook zien in het Nederlands.
 
-De keuzes en hun redenen staan in [`docs/beslissingen/designsysteem.md`](../../docs/beslissingen/designsysteem.md).
+De keuzes en hun redenen staan in [`docs/beslissingen/designsysteem/`](../../docs/beslissingen/designsysteem/).
 
 ## Papier
 
@@ -152,7 +152,7 @@ De grafiek zelf blijft verborgen voor een schermlezer, dus de pagina zet dezelfd
 ## Een pagina in Storybook
 
 De pagina van een component is kort: een titel, een alinea, het voorbeeld met controls en de stories die nodig zijn.
-Wat de code en [`docs/beslissingen/designsysteem.md`](../../docs/beslissingen/designsysteem.md) al zeggen, staat er niet nog eens.
+Wat de code en [`docs/beslissingen/designsysteem/`](../../docs/beslissingen/designsysteem/) al zeggen, staat er niet nog eens.
 
 - **Tekst:** één alinea over waarom het component er is en wanneer je het kiest.
   Geen regels over marges, maten of afstanden, en geen waarden in rem, pixels of breakpoints: die horen in de code.

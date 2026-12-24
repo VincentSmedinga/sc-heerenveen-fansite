@@ -40,7 +40,7 @@ export default {
     // margin-block, margin-block-start and margin-block-end may only be 0 anywhere else. A
     // margin that has to stay, such as a negative one that makes room for a focus ring, gets a
     // stylelint-disable-next-line with the reason; reportNeedlessDisables reports one that is
-    // no longer needed. The decision is in docs/beslissingen/designsysteem.md, under "Alleen
+    // no longer needed. The decision is in docs/beslissingen/designsysteem/, under "Alleen
     // de stroom en de hulpklassen zetten een marge; stylelint bewaakt dat".
     'declaration-property-value-allowed-list': [
       {

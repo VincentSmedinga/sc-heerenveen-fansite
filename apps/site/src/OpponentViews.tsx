@@ -169,7 +169,7 @@ const clubLegend = tableLegend(
  * no result, which is what sets it apart, so there are no subheadings. The legend of the
  * abbreviations is under the list. The list has all the matches, not a selection, only
  * spread over pages, so it has one kind of line (see the decision of 4 November 2026 in
- * `docs/beslissingen/site.md`). It is the main content of the page, so it has the white
+ * `docs/beslissingen/site/`). It is the main content of the page, so it has the white
  * surface.
  */
 export function ClubMeetingsCard({

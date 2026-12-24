@@ -1,0 +1,9 @@
+# Elke rij van een lijst met lijnen heeft een lijn erboven, ook de eerste
+
+- **Datum:** 25 november 2026
+- **Besluit:** elke rij van een lijst met lijnen heeft een lijn erboven, ook de eerste.
+- **Waarom:** de componenten deden het verschillend.
+  Een lijn boven elke rij is één regel zonder uitzonderingen en laat zien waar de lijst begint.
+- **Alternatieven:** nooit een lijn boven de eerste rij; alleen een lijn als de lijst op andere inhoud volgt.
+- **Later:** zie _De lijnen onder een doelpuntenmaker volgen het getinte blok, zonder lijn boven de eerste wedstrijd_ (13 december 2026, #2087): in het getinte blok onder een doelpuntenmaker heeft de eerste rij geen lijn.
+- **Later:** zie _Records staan met een groot getal in een `RecordList`_ (23 december 2026): een `RecordList` heeft alleen lijnen tussen twee records, niet boven het eerste.

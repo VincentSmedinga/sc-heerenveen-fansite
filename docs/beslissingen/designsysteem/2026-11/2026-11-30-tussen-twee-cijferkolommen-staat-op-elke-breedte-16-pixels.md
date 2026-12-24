@@ -1,0 +1,12 @@
+# Tussen twee cijferkolommen staat op elke breedte 16 pixels
+
+- **Datum:** 30 november 2026
+- **Besluit:** elke cijferkolom houdt op elke breedte `--hf-space-s` aan beide kanten (#1782).
+- **Waarom:** twee getallen naast elkaar houd je zo in één oogopslag uit elkaar.
+  Het is de basiswaarde van de tabel, dus de uitzonderingen vervallen.
+- **Alternatieven:** 8 pixels (lange getallen blijven dicht op elkaar, en op een breed scherm is het minder dan nu); 12 pixels (twee stappen in plaats van één); de krapte op smalle tabellen houden.
+- **Gevolg:** meer namen en woorden breken af.
+- **Keuzes bij het bouwen:**
+  - Alleen de tabellen van `DataTable.Group` en de kolommen met tekens in het beheer houden hun ruimte.
+    In de tabel van een strafschoppenserie houden de namen hun ruimte; de kolommen Nr. en Stand krijgen die van een cijferkolom.
+    Een test leest elk CSS-bestand en faalt als een regel voor een cel opzij minder dan `--hf-space-s` zet, buiten die uitzonderingen.

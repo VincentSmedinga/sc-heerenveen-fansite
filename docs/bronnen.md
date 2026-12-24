@@ -7,7 +7,7 @@ Dit document is de enige plek met de lijst; de andere documenten verwijzen hiern
 Ons eigen forum, sc Heerenveen Forum, staat ook in het register (#15); het is geen nieuwsbron en valt buiten deze beoordeling.
 
 De besluiten zijn voorstellen, tot de projecteigenaar de pull request samenvoegt.
-Het beleid erachter staat in _Een bron nemen we als zijn feed over de club gaat en `robots.txt` ons toelaat_ in [`beslissingen/importer.md`](beslissingen/importer.md).
+Het beleid erachter staat in _Een bron nemen we als zijn feed over de club gaat en `robots.txt` ons toelaat_ in [`beslissingen/importer/`](beslissingen/importer/).
 
 ## De controle van 24 oktober 2026
 
@@ -104,7 +104,7 @@ Al in het register (#72).
     Het filter gaf 10 keer `relevant` (de 7 gedeelde en 3 nieuwe, waaronder het artikel over Foppe de Haan), 2 keer `doubtful` en 38 keer `irrelevant`; de importer sloeg niets over.
     Van de 43 nieuwe berichten staan er 15 achter de betaalmuur (`<premium>`, per domein al ingesteld).
     Dat zijn zo'n drie nieuwe berichten in tien dagen op de site.
-  - Een bericht dat beide feeds hebben, is één rij, en blijft `relevant` in welke volgorde de feeds ook draaien (zie _Een bericht dat een feed zonder filter aanbiedt, blijft `relevant`_ in [`beslissingen/importer.md`](beslissingen/importer.md)).
+  - Een bericht dat beide feeds hebben, is één rij, en blijft `relevant` in welke volgorde de feeds ook draaien (zie _Een bericht dat een feed zonder filter aanbiedt, blijft `relevant`_ in [`beslissingen/importer/`](beslissingen/importer/)).
 - **`robots.txt`:** laat ons de feed toe, ook `/sport/rss/` (op 17 november 2026 gelezen, met onze user agent).
   Bovenaan staat een voorbehoud: alle rechten zijn voorbehouden, de inhoud is alleen voor persoonlijk gebruik, en de site mag niet worden gebruikt voor tekst- en datamining, scrapen of het automatisch verzamelen van gegevens.
   Het verwijst daarvoor naar artikel 4 van de Europese richtlijn voor auteursrecht in de digitale eengemaakte markt en naar de voorwaarden van de site.
@@ -777,7 +777,7 @@ De kranten delen wel artikelen: in een kopie van de database van acceptatie van 
 Daarom hebben alle elf kranten van Mediahuis, ook de Leeuwarder Courant en De Telegraaf, `publisher` `mediahuis`, en komt de sleutel uit de kop en de dag (#1711).
 Een artikel van meer kranten tonen we één keer: bij de Leeuwarder Courant als zij het heeft, en anders bij de krant die het eerst publiceerde.
 Een kop die per krant anders is geschreven, of een artikel dat een krant op een andere dag plaatst, blijft dubbel.
-Zie _Mediahuis krijgt één uitgever, met een sleutel uit de kop en de dag_ in [`beslissingen/importer.md`](beslissingen/importer.md).
+Zie _Mediahuis krijgt één uitgever, met een sleutel uit de kop en de dag_ in [`beslissingen/importer/`](beslissingen/importer/).
 
 ### De Stentor
 
@@ -1292,7 +1292,7 @@ De pagina's met voorwaarden van de makers hebben we niet gelezen.
   - Link: de pagina van de aflevering op `omny.fm`, zoals `https://omny.fm/shows/omroep-abe/<aflevering>`.
   - Verzoeken: de feed stuurt een `ETag`, dus een run zonder nieuwe aflevering krijgt "niet gewijzigd" in plaats van de feed van bijna 1 MB.
 - **`robots.txt`:** op `www.omnycontent.com` staat `Allow: /` voor iedereen.
-- **Beschrijving:** in het register staat de tekst van de maker uit het kanaal van de feed, zonder de HTML (zie _De beschrijving van een podcast is die van de maker_ in [`beslissingen/importer.md`](beslissingen/importer.md)).
+- **Beschrijving:** in het register staat de tekst van de maker uit het kanaal van de feed, zonder de HTML (zie _De beschrijving van een podcast is die van de maker_ in [`beslissingen/importer/`](beslissingen/importer/)).
 - **Meer tonen:** alleen met toestemming van de Leeuwarder Courant; het artwork en de beschrijving of shownotes van een aflevering bewaren we niet.
 - **Besluit: nemen.**
   De podcast gaat bijna helemaal over de club, heeft een pagina per aflevering en laat ons de feed lezen.
@@ -1320,7 +1320,7 @@ De pagina's met voorwaarden van de makers hebben we niet gelezen.
   We lezen hem met de YouTube Data API (`playlistItems.list` en `videos.list`), met een sleutel, en niet als feed (zie _De YouTube-lezer_ in de [README van de importer](../apps/importer/README.md)).
   - De afspeellijst loopt sinds 18 oktober 2022, ongeveer elke maandag een aflevering van zo'n 59 minuten.
   - Over sc Heerenveen: op 17 november 2026 noemden 5 van de 15 nieuwste titels de club, de rest gaat over Cambuur of het voetbal in het algemeen.
-    We tonen toch elke aflevering, zonder filter (zie _De Sportcast komt als podcast uit de YouTube Data API_ in [`beslissingen/importer.md`](beslissingen/importer.md)).
+    We tonen toch elke aflevering, zonder filter (zie _De Sportcast komt als podcast uit de YouTube Data API_ in [`beslissingen/importer/`](beslissingen/importer/)).
   - Link: elke aflevering heeft een eigen pagina op YouTube, `https://www.youtube.com/watch?v=<id>`.
   - De beschrijving in het register is de tekst van de maker, van de pagina van het programma bij Omrop Fryslân (`https://www.omropfryslan.nl/fy/podcast/sportcast`), letterlijk en in het Fries.
 - **De podcastfeed zonder sleutel:** `https://tydlik.omropfryslan.nl/xml/podcast/788619` mag de fetcher niet lezen.
@@ -1347,14 +1347,14 @@ De pagina's met voorwaarden van de makers hebben we niet gelezen.
   - Werkt: ja, RSS 2.0 met 54 afleveringen op 19 december 2026; de nieuwste is van 15 december 2026, de oudste van 15 september 2025 (tijden in UTC).
     De importer las ze op die dag alle 54, zonder er een over te slaan.
   - Over sc Heerenveen: 1 van de 54 titels noemt de club, en 49 afleveringen noemen haar in de titel of de beschrijving, vooral doordat de vaste inleiding de bestuurders opsomt.
-    We tonen toch elke aflevering, zonder filter (zie _We nemen De Bestuurskamer met elke aflevering_ in [`beslissingen/importer.md`](beslissingen/importer.md)).
+    We tonen toch elke aflevering, zonder filter (zie _We nemen De Bestuurskamer met elke aflevering_ in [`beslissingen/importer/`](beslissingen/importer/)).
   - Link: de pagina van de aflevering op `omny.fm`, zoals `https://omny.fm/shows/de-bestuurskamer/<aflevering>`.
   - Betaalmuur: de feed markeert niets als betaald.
   - Verzoeken: de feed stuurt een `ETag`.
 - **`robots.txt`:** op `www.omnycontent.com` staat `Allow: /` voor iedereen.
 - **Voorwaarden:** de voorwaarden van Omny Studio (artikel 7.1) verbieden "data mining" en "scraping" van hun diensten.
   De voorwaarden van Audiohuis verbieden geautomatiseerd ophalen zonder toestemming.
-  Of dit voor een openbare RSS-feed geldt, is niet duidelijk (zie _We nemen de feed van De Bestuurskamer ondanks de voorwaarden_ in [`beslissingen/importer.md`](beslissingen/importer.md)).
+  Of dit voor een openbare RSS-feed geldt, is niet duidelijk (zie _We nemen de feed van De Bestuurskamer ondanks de voorwaarden_ in [`beslissingen/importer/`](beslissingen/importer/)).
 - **Beschrijving:** in het register staat de eerste zin van de tekst van de maker uit het kanaal van de feed, zonder de HTML; de hele tekst is langer dan 300 tekens.
 - **Meer tonen:** alleen met toestemming van de maker; het artwork en de beschrijving of shownotes van een aflevering bewaren we niet.
 - **Besluit: nemen.**
@@ -1385,7 +1385,7 @@ De pagina's met voorwaarden van de makers hebben we niet gelezen.
 
 ## Wikipedia, voor de wedstrijden
 
-De wedstrijden en de stand komen niet van een mediabron maar van Wikipedia, vooral de Nederlandse, onder CC BY-SA 4.0 (zie [`beslissingen/importer.md`](beslissingen/importer.md)).
+De wedstrijden en de stand komen niet van een mediabron maar van Wikipedia, vooral de Nederlandse, onder CC BY-SA 4.0 (zie [`beslissingen/importer/`](beslissingen/importer/)).
 De import leest per seizoen vier pagina's van de Nederlandse Wikipedia, en de bronvermelding op de pagina's met wedstrijden noemt elke pagina die hij las:
 
 - `Eredivisie <seizoen> (mannenvoetbal)`: de stand;

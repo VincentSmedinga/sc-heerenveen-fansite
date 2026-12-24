@@ -3,7 +3,7 @@ import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 // Public copy calls the Fansite of 1997 to 2006 "de Fansite" or "het archief van de Fansite",
-// never "de oude Fansite" (docs/beslissingen/redactie.md). The stored value `Oude fansite` and
+// never "de oude Fansite" (docs/beslissingen/redactie/). The stored value `Oude fansite` and
 // the folder names stay, so only the lines below may say it.
 const repositoryRoot = join(import.meta.dirname, '..', '..', '..')
 const roots = ['apps/site/src', 'packages/design-system/src']

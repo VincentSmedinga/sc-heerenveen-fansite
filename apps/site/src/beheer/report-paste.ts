@@ -15,7 +15,7 @@ import {
 // Reads the text an editor pasted into the values of the form of a report (see report-form.ts).
 // It has no database and writes nothing: the form it gives back is checked and saved by the
 // same code as a form typed by hand. The format is in the decision _Het formaat is een tekst
-// met kopjes_ in docs/beslissingen/site.md.
+// met kopjes_ in docs/beslissingen/site/.
 
 /** The most lines that are read. A text can not be made long with short lines. */
 export const pasteMaxLines = 500

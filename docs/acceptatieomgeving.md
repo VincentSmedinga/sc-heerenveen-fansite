@@ -1088,7 +1088,7 @@ Zo weet je dat de site ook van buiten bereikbaar is, bijvoorbeeld via de DNS en 
 
 ## Bezoekers tellen
 
-De site telt met GoatCounter, via een eigen baken (zie _De site telt met GoatCounter, via een eigen baken_ in [`beslissingen/redactie.md`](beslissingen/redactie.md)).
+De site telt met GoatCounter, via een eigen baken (zie _De site telt met GoatCounter, via een eigen baken_ in [`beslissingen/redactie/`](beslissingen/redactie/)).
 De browser stuurt per pagina één bericht naar `/stats`, en onze server geeft het door.
 Wij bewaren niets: er is geen tabel en geen pagina in het beheer.
 
@@ -1137,7 +1137,7 @@ De eerste deploy, op 21 oktober 2026, en de eerste run van de importer, op 23 ok
   Node laadt op de host één bestand van Next.js via het pad van de link, en zoekt de pakketten naast Next.js dan op de verkeerde plek.
   Lokaal en in CI gebeurt dat niet, dus de rooktest zag het niet.
   Waarom Node dat op de host doet, is niet uitgezocht.
-  `assemble` maakt daarom een platte `node_modules` van echte mappen (zie `docs/beslissingen/hosting-en-data.md`).
+  `assemble` maakt daarom een platte `node_modules` van echte mappen (zie `docs/beslissingen/hosting-en-data/`).
 - Een bestand in `public_html` gaat voor de app.
   De plaatsvervangende pagina `index.html` verborg daarom de site op `/`, tot we hem verwijderden.
 

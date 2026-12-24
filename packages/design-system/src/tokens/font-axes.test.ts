@@ -22,7 +22,7 @@ const range = (descriptor: string): [number, number] => {
   return ranges[0] as [number, number]
 }
 
-describe('the axes of our own Truculenta (see "De lettertypes zijn kleiner gemaakt" in docs/beslissingen/designsysteem.md)', () => {
+describe('the axes of our own Truculenta (see "De lettertypes zijn kleiner gemaakt" in docs/beslissingen/designsysteem/)', () => {
   it('has a range of weights and widths that holds every weight and width a type style sets', () => {
     const [weightFrom, weightTo] = range('font-weight')
     const [widthFrom, widthTo] = range('font-stretch')

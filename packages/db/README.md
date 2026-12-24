@@ -3,7 +3,7 @@
 De database van de site en de importer: het schema in TypeScript, de migraties en een seed met testbronnen voor lokaal gebruik en de echte bronnen.
 De database is MariaDB 10.11, met Drizzle.
 De naam is voorlopig.
-De keuzes over de database staan in [`docs/beslissingen/hosting-en-data.md`](../../docs/beslissingen/hosting-en-data.md).
+De keuzes over de database staan in [`docs/beslissingen/hosting-en-data/`](../../docs/beslissingen/hosting-en-data/).
 
 ## Aan de slag
 
@@ -380,7 +380,7 @@ Een tweede verzonnen verslag hoort bij de bekerwedstrijd van de achtste finale: 
 Vier spelers van ons staan er zonder rugnummer in, twee in de basis en twee op de bank, zoals in de oude opstellingen.
 `readMatchReport` geeft de schoten van de serie mee als `shootout`, en `listReportedMatches` en `findReportedMatch` ook, voor de pagina van de wedstrijd.
 Die twee geven met `opponentPersons` ook de naam van de persoon van elke gekoppelde speler van de tegenstander, op het id van zijn regel in het verslag.
-Die twee geven ook een wedstrijd die nog `scheduled` is, als hij een verslag heeft (zie _Een wedstrijd die nog wordt gespeeld blijft "gepland", met een verslag dat `bezig` is_ in `docs/beslissingen/hosting-en-data.md`).
+Die twee geven ook een wedstrijd die nog `scheduled` is, als hij een verslag heeft (zie _Een wedstrijd die nog wordt gespeeld blijft "gepland", met een verslag dat `bezig` is_ in `docs/beslissingen/hosting-en-data/`).
 De doelpunten van zo'n wedstrijd staan in `match_goals` en in het verslag, maar de lijsten van de site lezen alleen de doelpunten van een gespeelde wedstrijd (`withGoals` in `queries.ts`).
 
 ## De tabel `articles`
@@ -948,7 +948,7 @@ Elke persoon met een rij in `players` heeft een pagina op `/spelers/<slug>` (#10
 - `reservedPlayerSlugs` zijn de adressen onder `/spelers` die een pagina van zichzelf zijn (`cijfers`, `doelpunten`, `historie`, `kies`, `overzicht`, `speeltijd` en `zoeken`), zodat geen persoon ze als naam krijgt.
 
 Bij het samenvoegen gaan de namen van de persoon die verdwijnt mee naar de persoon die blijft (`mergePersonInto`).
-De regels staan in `docs/beslissingen/site.md`, onder _De namen in het adres van een speler staan in een eigen tabel, en één functie houdt ze bij_.
+De regels staan in `docs/beslissingen/site/`, onder _De namen in het adres van een speler staan in een eigen tabel, en één functie houdt ze bij_.
 De migratie `0069_add_person_slugs` voegt alleen toe en kan opnieuw draaien; hoe je haar terugdraait, staat bovenaan het bestand.
 
 ### De gegevens van Wikidata
@@ -1085,7 +1085,7 @@ De dump van `pnpm db:backup` neemt de tabel mee met haar rijen.
 
 ### De tabellen van de stadions
 
-Een stadion is het veld zelf (#1297, de beslissingen staan in `hosting-en-data.md`).
+Een stadion is het veld zelf (#1297, de beslissingen staan in `hosting-en-data/`).
 De tabel `club_stadiums` is weg (#1301): de kaart op de pagina van een club leest de velden en namen uit deze tabellen.
 
 | Tabel                | Betekenis                                                                                                                                                                                          |
@@ -1179,7 +1179,7 @@ De slug van de club die weggaat, werkt dan niet meer; de slug van de club die bl
 
 ### De tabellen van de scheidsrechters
 
-Een scheidsrechter is een eigen gegeven (#2240, de beslissingen staan in `hosting-en-data.md`).
+Een scheidsrechter is een eigen gegeven (#2240, de beslissingen staan in `hosting-en-data/`).
 
 | Tabel of kolom       | Wat erin staat                                                                                                                                      |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -2,7 +2,7 @@
  * The scoring of the game Foarsizzing, which is the scoring of the old Fansite, unchanged. One
  * function scores one prediction, and the constants that it uses are the ones the page shows
  * in its card "Punten", so the table and the sum cannot drift apart. It needs no database.
- * The decisions are in docs/beslissingen/site.md, under _De telling van de Prognose is die van
+ * The decisions are in docs/beslissingen/site/, under _De telling van de Prognose is die van
  * de oude Fansite_.
  */
 

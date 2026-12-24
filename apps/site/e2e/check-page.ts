@@ -140,7 +140,7 @@ function tooWideBy(page: Page) {
 /**
  * Measures the sideways scrolling with the browser's text size at 200% (32 pixels), and then
  * with the text spacing of WCAG 1.4.12, and puts both back. The two are not set together (see
- * docs/beslissingen/werkwijze.md). The size is set in the browser, as a visitor does, so
+ * docs/beslissingen/werkwijze/). The size is set in the browser, as a visitor does, so
  * limits in rem and em move along; font-size on the html element would not move them.
  */
 async function tooWideWithLargeText(page: Page) {

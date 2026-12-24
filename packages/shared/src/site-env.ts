@@ -6,7 +6,7 @@ export const siteEnvSchema = z.object({
 })
 
 // The address of each environment (see the decision Adressen in
-// docs/beslissingen/hosting-en-data.md). Locally it is `next dev`.
+// docs/beslissingen/hosting-en-data/). Locally it is `next dev`.
 export const siteOrigins = {
   acceptance: 'https://acc.sc.heerenveen.org',
   local: 'http://localhost:3000',

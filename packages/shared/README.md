@@ -2,7 +2,7 @@
 
 Hulpfuncties die de site en de importer allebei gebruiken.
 De naam is voorlopig.
-De keuzes over de hosting en de adressen staan in [`docs/beslissingen/hosting-en-data.md`](../../docs/beslissingen/hosting-en-data.md).
+De keuzes over de hosting en de adressen staan in [`docs/beslissingen/hosting-en-data/`](../../docs/beslissingen/hosting-en-data/).
 
 ## Omgevingsvariabelen controleren
 
@@ -44,7 +44,7 @@ De README van de site beschrijft hoe `sendMail` werkt.
 `minutesPlayed` rekent de minuten van een speler uit de wissels en de rode kaarten, en `playedMatch` zegt of hij speelde.
 `formationProblem` keurt een formatie, zoals `4-3-3`: getallen met een koppelteken ertussen die samen tien zijn, en `formationChoices` is de lijst met de gebruikelijke formaties.
 De functies gebruiken geen database; `@fansite/db/match-reports` (`reportForRules`, `matchForRules`) zet een opgeslagen verslag in de vorm die ze lezen.
-De regels staan in _De regels voor een verslag staan op één plek, in `packages/shared`_ in [`docs/beslissingen/hosting-en-data.md`](../../docs/beslissingen/hosting-en-data.md).
+De regels staan in _De regels voor een verslag staan op één plek, in `packages/shared`_ in [`docs/beslissingen/hosting-en-data/`](../../docs/beslissingen/hosting-en-data/).
 
 ## De landcodes
 

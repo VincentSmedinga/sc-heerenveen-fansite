@@ -118,7 +118,7 @@ export async function importOldSitePersons(db: OldSiteDatabase, lookup: TitleLoo
  * alone, with no title and so no link to Wikipedia. A disambiguation page, an article about
  * someone else and a question that could not be asked link nothing and become a line, because
  * the rules can't tell whether the player has an article under another title. A date of birth
- * is not in the files (see `docs/beslissingen/importer.md`), so there is none to compare. It
+ * is not in the files (see `docs/beslissingen/importer/`), so there is none to compare. It
  * asks Wikipedia only through `lookup`.
  */
 export async function linkPersonsByName(

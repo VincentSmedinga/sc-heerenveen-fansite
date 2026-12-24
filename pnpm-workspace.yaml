@@ -24,7 +24,7 @@ allowBuilds:
   esbuild: false
 
 # Transitive dependencies Dependabot can't update itself, because a parent pins an
-# older range. Each override has an exact version (see `docs/beslissingen/werkruimte.md`).
+# older range. Each override has an exact version (see `docs/beslissingen/werkruimte/`).
 overrides:
   # Dependabot alert 1 (esbuild): drizzle-kit depends on @esbuild-kit/core-utils, which pins
   # esbuild ~0.18. Remove it once drizzle-kit no longer depends on @esbuild-kit.
