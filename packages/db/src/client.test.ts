@@ -165,8 +165,70 @@ describe('connect with settings', () => {
   })
 })
 
-describe('connect, the isolation of a transaction', () => {
-  it('throws a connection away when turning the setting off fails', async () => {
+/**
+ * Runs `change` on each new connection of the pool before `connect` sets it up: for a test that
+ * needs a server that differs, on its own connections only.
+ */
+const beforeSetUp = (
+  pool: ReturnType<typeof connect>['pool'],
+  change: Parameters<ReturnType<typeof connect>['pool']['pool']['prependListener']>[1],
+) => pool.pool.prependListener('connection', change)
+
+describe('connect, the SQL mode', () => {
+  it('is strict on a server that is not: a value that is too long is an error', async () => {
+    const { close, pool } = connect(database.url, settings())
+
+    // The session starts as on the server of the host, whatever the server of this test has.
+    beforeSetUp(pool, (connection) => {
+      connection.query("SET SESSION sql_mode = 'ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION'")
+    })
+
+    try {
+      await pool.query('CREATE TABLE short (value varchar(3))')
+
+      await expect(pool.query("INSERT INTO short VALUES ('abcd')")).rejects.toMatchObject({ code: 'ER_DATA_TOO_LONG' })
+
+      const [rows] = await pool.query<RowDataPacket[]>('SELECT @@SESSION.sql_mode AS mode')
+
+      expect(rows[0]?.['mode']).toBe(
+        'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION',
+      )
+    } finally {
+      await close()
+    }
+  })
+
+  it('runs no query on a connection where setting it up fails', async () => {
+    const { close, pool } = connect(database.url, settings())
+
+    await pool.query('CREATE TABLE untouched (value int)')
+
+    const failing = connect(database.url, settings())
+
+    // The server refuses the settings: the statement gets a variable it doesn't know.
+    beforeSetUp(failing.pool, (connection) => {
+      const query = connection.query.bind(connection)
+
+      connection.query = ((sql: string, callback: (error: Error | null) => void) =>
+        query(
+          sql.startsWith('SET SESSION sql_mode') ? `${sql}, SESSION unknown_variable = 1` : sql,
+          callback,
+        )) as typeof connection.query
+    })
+
+    try {
+      await expect(failing.pool.query('INSERT INTO untouched VALUES (1)')).rejects.toThrow()
+
+      const [rows] = await pool.query<RowDataPacket[]>('SELECT value FROM untouched')
+
+      expect(rows).toHaveLength(0)
+    } finally {
+      await failing.close()
+      await close()
+    }
+  })
+
+  it('throws a connection away when setting it up fails', async () => {
     const { close, pool } = connect(database.url, settings())
     const destroy = vi.fn<() => void>()
 
@@ -179,7 +241,9 @@ describe('connect, the isolation of a transaction', () => {
 
     await close()
   })
+})
 
+describe('connect, the isolation of a transaction', () => {
   it('lets a transaction update a row that another one changed after its first read', async () => {
     const { close, pool } = connect(database.url, settings())
     const first = await pool.getConnection()

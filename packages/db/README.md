@@ -1305,6 +1305,25 @@ De vragen staan in `queries.ts`, met de rol als invoer, en rekenen met de dagen 
 De einddatum is de laatste dag.
 Een einde in een maand of jaar telt als "in die maand gestopt", dus de laatste dag die zeker is, is de dag ervoor.
 
+## Instellingen van elke verbinding
+
+`connect` in `@fansite/db/client` zet op elke nieuwe verbinding twee instellingen, wat de server zelf ook heeft.
+Mislukt dat, dan wordt de verbinding niet gebruikt.
+
+- **De SQL-modus** `STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION`, die van de image van MariaDB in Docker en CI.
+  Past een waarde niet in een kolom, dan geeft dat een fout.
+  De server van de host staat niet in strict mode: die kapt de waarde af of verandert haar, met alleen een waarschuwing.
+- **`innodb_snapshot_isolation` uit**, zodat een transactie doorgaat met de nieuwste rij, zoals in 10.11.
+
+Verbind daarom met `connect`.
+Wat nu zonder verbindt, krijgt de modus van de server:
+
+- `mysqldump` bij een back-up en een export leest alleen.
+- `mysql` of `mariadb` bij het terugzetten laadt een dump, en die zet zijn eigen SQL-modus voor gegevens die al passen.
+- `src/backup.ts` telt de tabellen en leest ze voor de export, en `export-old-site` in de importer leest de database van de Fansite.
+  Ze schrijven niets.
+- De hulpjes van de tests, zoals `src/test-database.ts` en `src/row-dump.ts`, en het kopiëren van acceptatie naar je eigen computer draaien tegen een server die al strikt is.
+
 ## Tijden
 
 Tijden staan in UTC, als `datetime`.
