@@ -579,6 +579,21 @@ describe('pnpm run import:season for 2007/08, 2008/09 and 2009/10', () => {
     }
   })
 
+  it.each(['2007/08', '2008/09'])(
+    'warns about a cup match of ours in a table that is not read, in %s (#2562)',
+    async (season) => {
+      const title = `KNVB Beker ${season} (mannen)`
+      const day = `3 februari ${season.slice(0, 2)}${season.slice(-2)}`
+      const row = `{|\n|-\n| ${day}\n| [[sc Heerenveen]] – [[SDC Putten]]\n| 1 – 0\n|}`
+      const { code, lines } = await run(await serve({ [title]: (text) => `${text}\n${row}` }), season)
+
+      expect(code).toBe(0)
+      expect(lines).toContain(
+        `Matches ${season}: warning, KNVB Beker: the page '${title}' has a match of ours that we did not read and do not have: ${day}, sc Heerenveen – SDC Putten`,
+      )
+    },
+  )
+
   it('warns when the results do not agree with the table of the page', async () => {
     const wikipedia = await serve({
       'Eredivisie 2007/08 (mannenvoetbal)': (text) => text.replace('|4-0\n', '|\n'),

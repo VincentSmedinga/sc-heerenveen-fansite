@@ -672,6 +672,19 @@ describe('a cup match of ours in a table that is not read (#2562)', () => {
     })
   })
 
+  it.each(['2026-09-22', '2026-09-24'])('takes a match of ours a day away, on %s, as the same', async (matchDate) => {
+    const { pages, server } = await serve()
+
+    await importAt(server, first)
+    await database.db
+      .update(matches)
+      .set({ dataSource: 'redactie', matchDate, sourceLine: 'Verzonnen bron' })
+      .where(eq(matches.competition, 'KNVB Beker'))
+    pages.cup = `${pages.cup.replaceAll('Footballbox2', 'Wedstrijd')}\n${row}`
+
+    expect(await importAt(server, new Date(first.getTime() + hours(1)))).toMatchObject({ warnings: [] })
+  })
+
   it('gives no warning when we have a cup match of that day from another source', async () => {
     const { pages, server } = await serve()
 

@@ -28,4 +28,20 @@ describe('the matches of ours in the tables of a cup page', () => {
 
     expect(readCupRows(text)).toEqual([])
   })
+
+  it('keeps the day of a rowspan for the rows under it, and no longer', () => {
+    const text = table(
+      '| rowspan="2" | 24 september 2008\n| [[FC Oss]] – [[FC Eindhoven]]\n| 1 – 0',
+      '| [[MVV Maastricht|MVV]] – [[sc Heerenveen]]<sup>1</sup>\n| 0 – 3',
+      '| [[sc Heerenveen]] – [[FC Volendam]]\n| 1 – 0',
+    )
+
+    expect(readCupRows(text)).toEqual([
+      { day: '24 september 2008', matchDate: '2008-09-24', teams: 'MVV – sc Heerenveen' },
+    ])
+  })
+
+  it('reads a long line of attributes without a bar at once', () => {
+    expect(readCupRows(table(`| ${'a=1'.repeat(50_000)}`))).toEqual([])
+  })
 })

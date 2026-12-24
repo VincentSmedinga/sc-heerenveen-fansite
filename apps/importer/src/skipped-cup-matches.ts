@@ -1,11 +1,12 @@
 import type { Database } from '@fansite/db/client'
 
-// The cup page can have a match of ours in a table that the readers do not read, such as an
-// early round in a table of rows. The import then stores nothing for it, so it warns (#2562).
 import { matches } from '@fansite/db/schema'
 import { and, eq } from 'drizzle-orm'
 
-import { clean, months, plain, withoutRefn } from './read-wikipedia.ts'
+import { clean, clubName, months, withoutRefn } from './read-wikipedia.ts'
+
+// The cup page can have a match of ours in a table that the readers do not read, such as an
+// early round in a table of rows. The import then stores nothing for it, so it warns (#2562).
 
 /** A row of a table of the cup page with a day and a match of sc Heerenveen. */
 export type CupRow = { day: string; matchDate: string; teams: string }
@@ -13,34 +14,57 @@ export type CupRow = { day: string; matchDate: string; teams: string }
 /** A day as the cup page writes it: `24 september 2008`. */
 const writtenDay = new RegExp(`^(\\d{1,2}) (${months.join('|')}) (\\d{4})$`, 'u')
 
-/** The attributes in front of a cell: `align="center" |`. */
-const attributes = /^(?:[a-z-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s|]+)\s*)+\|/iu
+/**
+ * The attributes in front of a cell: `align="center" |`. One run without a choice of where to
+ * stop, because anyone can edit the page.
+ */
+const attributes = /^[a-z-]+\s*=[^|[\]{}]*\|/iu
+
+/** A cell that reaches over more rows, such as a day for two matches. */
+const rowspan = /\browspan\s*=\s*["']?(\d{1,2})/iu
 
 const oneDay = 24 * 60 * 60 * 1000
 
 /**
  * The rows of the tables of a page with a day and a cell `A – B` where one side is
- * sc Heerenveen. "Jong sc Heerenveen" is not us. A list of clubs or a draw has no such cell.
+ * sc Heerenveen. A day with a `rowspan` counts for the rows it reaches over.
+ * "Jong sc Heerenveen" is not us. A list of clubs or a draw has no such cell.
  */
 export function readCupRows(text: string): CupRow[] {
   const rows: CupRow[] = []
+  let spanned: undefined | { day: RegExpExecArray; rows: number }
 
   // A new row, and the start or end of a table.
   for (const row of withoutRefn(clean(text)).split(/^(?:\|-|\{\||\|\}).*$/mu)) {
-    const cells = row.split(/\n|\|\|/u).map((line) =>
-      plain(
-        line
-          .trim()
-          .replace(/^[|!]\s*/u, '')
-          .replace(attributes, ''),
-      ),
-    )
-    const day = cells.map((cell) => writtenDay.exec(cell)).find((found) => found !== null)
-    const teams = cells.find((cell) =>
-      cell.split(/\s[–-]\s/u).some((side) => side.replace(/\s*\*+$/u, '').toLowerCase() === 'sc heerenveen'),
-    )
+    const lines = row.split(/\n|\|\|/u).map((line) => line.trim().replace(/^[|!]\s*/u, ''))
 
-    if (day !== undefined && day !== null && teams !== undefined && /\s[–-]\s/u.test(teams)) {
+    if (lines.every((line) => line === '')) {
+      continue
+    }
+
+    const cells = lines.map((line) => clubName(line.replace(attributes, '')))
+    const teams = cells.find((cell) => {
+      const sides = cell.split(/\s[–-]\s/u)
+
+      return sides.length > 1 && sides.some((side) => side.replace(/\s*\*+$/u, '').toLowerCase() === 'sc heerenveen')
+    })
+    let day = spanned !== undefined && spanned.rows > 0 ? spanned.day : null
+
+    if (spanned !== undefined) {
+      spanned.rows -= 1
+    }
+    for (const [index, cell] of cells.entries()) {
+      const found = writtenDay.exec(cell)
+
+      if (found !== null) {
+        const reach = Number(rowspan.exec(lines[index] ?? '')?.[1] ?? 1)
+
+        day = found
+        spanned = { day: found, rows: reach - 1 }
+      }
+    }
+
+    if (day !== null && teams !== undefined) {
       const [written, date = '', month = '', year = ''] = day
       const number = String(months.indexOf(month) + 1).padStart(2, '0')
 
