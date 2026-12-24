@@ -47,7 +47,7 @@ Het log zegt na elke mislukte poging welke het was en hoeveel seconden er nog zi
 Zijn de 15 minuten om, dan is de stap rood en draaien de stappen erna niet.
 Start de run dan met de hand opnieuw met _Re-run failed jobs_.
 
-De pogingen staan in `scripts/retry.sh`, dat ook `acceptance.yml` gebruikt.
+De pogingen staan in `scripts/retry.sh`, dat ook de deploys van acceptatie en productie gebruiken.
 De taak _Deploy to ds.heerenveen.org_ stopt na 60 minuten (`timeout-minutes`).
 De taak haalt dat bestand samen met de controles op, vóór de eerste kopie.
 

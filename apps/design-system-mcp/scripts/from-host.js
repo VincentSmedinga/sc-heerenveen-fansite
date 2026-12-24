@@ -128,6 +128,13 @@ export function readAnswer({ problem, stdout }) {
       server: header('server'),
       status: Number(status),
     }
+
+    // Only when it was sent. Several headers count as one list.
+    const robots = [...head.matchAll(/^x-robots-tag:[ \t]*(.*?)[ \t\r]*$/gim)].map((match) => match[1])
+
+    if (robots.length > 0) {
+      answer.robotsTag = robots.join(', ')
+    }
   }
 
   if (answer !== undefined) {

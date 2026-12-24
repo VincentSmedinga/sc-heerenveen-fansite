@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs a command that puts something on the host, again and again until it works or 15 minutes
 # have passed since the first attempt, with 30 seconds between attempts, because the runner of a
-# deploy sometimes can't reach the host for about five minutes (#2263, #2287). acceptance.yml and
-# storybook.yml use it as `bash scripts/retry.sh <command> [argument ...]`, only for a command
+# deploy sometimes can't reach the host for about five minutes (#2263, #2287). The deploy steps of
+# acceptance and production (.github/actions/deploy) and storybook.yml use it as `bash scripts/retry.sh <command> [argument ...]`, only for a command
 # that can run twice without harm. The log names each failed attempt and never the command: its
 # arguments hold secrets, and the log is public. Only the tests set RETRY_PAUSE and RETRY_DEADLINE
 # (in seconds).

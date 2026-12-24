@@ -1,9 +1,8 @@
-# Puts every merge to main on the acceptance environment, https://acc.sc.heerenveen.org. It builds the site and the
-# importer, starts the build the way the host does to check it, runs the importer once, copies both over SSH, puts the
-# error page storing.html in the document root and checks the sources page. The site makes its own tables and puts the
-# real sources in them when the host starts it, and cron starts the importer there. docs/acceptatieomgeving.md says what
-# the owner sets up on the host and in GitHub. Until the secrets are there, the job builds and checks, and skips the
-# copy and the last check with a notice, so main stays green.
+# Puts every merge to main on the acceptance environment, https://acc.sc.heerenveen.org. The steps it shares with
+# production are in .github/actions/deploy: build, check, copy over SSH, restart and check the sources page. The site
+# makes its own tables and puts the real sources in them when the host starts it, and cron starts the importer there.
+# docs/acceptatieomgeving.md says what the owner sets up on the host and in GitHub. Until the secrets are there, the job
+# builds and checks, and skips the copy and the last check with a notice, so main stays green.
 
 name: Acceptance
 
@@ -53,148 +52,13 @@ jobs:
         with:
           persist-credentials: false
 
-      # The pnpm version comes from packageManager in package.json.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/deploy
         with:
-          cache: pnpm
-          node-version-file: .nvmrc
-
-      - run: pnpm install --frozen-lockfile
-
-      - run: pnpm --filter site build
-
-      # Copies the build, the static files and the migrations, which Next.js leaves out of the standalone folder, to one folder,
-      # with the importer as one file, and starts it on an empty database.
-      - name: Assemble the folder for the host and check what it serves
-        run: |
-          pnpm --filter site assemble "$RUNNER_TEMP/site"
-          pnpm --filter site smoke "$RUNNER_TEMP/site"
-
-      # Runs the importer from the folder once, as cron does on the host. The database in DATABASE_URL gets the tables but
-      # not the seed, so it has no feeds and the importer asks no real site. If it doesn't start or can't reach the
-      # database, it exits with an error, and the run turns red before anything is copied. `shell: bash` sets pipefail, so
-      # tee doesn't hide that error.
-      - name: Run the importer from the folder
-        shell: bash
-        run: |
-          pnpm db:migrate
-          node "$RUNNER_TEMP/site/apps/importer/import.mjs" | tee "$RUNNER_TEMP/import.txt"
-          grep -q 'There are no feeds to read' "$RUNNER_TEMP/import.txt"
-
-      # DOCUMENT_ROOT is checked here, before anything is copied, as in storybook.yml: a path that is not the document
-      # root of acc.sc.heerenveen.org stops the run before the copy of the folder, so it can't stop the deploy halfway.
-      # Only the document root of this subdomain is allowed: absolute, without .., and ending in
-      # /domains/acc.sc.heerenveen.org/public_html. Without DOCUMENT_ROOT the deploy goes on, and the step of the error
-      # page says it skipped it.
-      - id: secrets
-        name: Check the secrets
-        env:
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          DOCUMENT_ROOT: ${{ secrets.DOCUMENT_ROOT }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-        run: |
-          for name in DEPLOY_PATH SSH_HOST SSH_KNOWN_HOSTS SSH_PRIVATE_KEY SSH_USER; do
-            if [ -z "${!name}" ]; then
-              echo "::notice title=Deploy skipped::$name is not set in the environment acceptatie. See docs/acceptatieomgeving.md."
-              echo "ready=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          done
-          if [ -n "$DOCUMENT_ROOT" ] && {
-            ! printf '%s\n' "$DOCUMENT_ROOT" | grep -Eq '^/[A-Za-z0-9._/-]+/domains/acc\.sc\.heerenveen\.org/public_html$' \
-              || printf '%s\n' "$DOCUMENT_ROOT" | grep -Fq '..'
-          }; then
-            echo "::error title=Deploy stopped::DOCUMENT_ROOT in the environment acceptatie is not the document root of acc.sc.heerenveen.org (an absolute path that ends in /domains/acc.sc.heerenveen.org/public_html). See docs/acceptatieomgeving.md."
-            exit 1
-          fi
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-
-      - name: Set up SSH
-        if: steps.secrets.outputs.ready == 'true'
-        env:
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-        run: |
-          umask 077
-          mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/acceptance_key
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-
-      # The three steps that put something on the host try again every 30 seconds for 15
-      # minutes at most, with scripts/retry.sh, and an attempt to connect stops after 30
-      # seconds: the runner sometimes can't reach the host for about five minutes. The step is
-      # red after the last attempt, and the steps after it don't run.
-      #
-      # --delete removes files that are gone from the build. tmp/ holds the restart file of the host, and stderr.log the
-      # log of the app, so they stay. The file with DATABASE_URL for cron and the log of the import are in the home folder,
-      # outside this folder, so the copy doesn't touch them.
-      - name: Copy the folder to the host
-        if: steps.secrets.outputs.ready == 'true'
-        env:
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-        run: |
-          bash scripts/retry.sh rsync -az --delete --exclude=/tmp/ --exclude=/.htaccess --exclude=/stderr.log \
-            -e "ssh -p 26 -i $HOME/.ssh/acceptance_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
-            "$RUNNER_TEMP/site/" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
-
-      # The page that the web server shows when the app doesn't answer, through the ErrorDocument lines that the owner put
-      # in the .htaccess of the document root (see docs/acceptatieomgeving.md). It is the one file this step writes there:
-      # it copies that file by its name, deletes nothing and never reads or writes the .htaccess. It comes before the
-      # restart, so the page is there if the new app doesn't start. Without the secret DOCUMENT_ROOT the step says so and
-      # the run goes on. "Check the secrets" has already stopped the run for a path that is not the document root of
-      # acc.sc.heerenveen.org, before the first copy.
-      - name: Copy the error page to the document root
-        if: steps.secrets.outputs.ready == 'true'
-        env:
-          DOCUMENT_ROOT: ${{ secrets.DOCUMENT_ROOT }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-        run: |
-          if [ -z "$DOCUMENT_ROOT" ]; then
-            echo "::notice title=Error page skipped::DOCUMENT_ROOT is not set in the environment acceptatie. See docs/acceptatieomgeving.md."
-            exit 0
-          fi
-          if [ ! -s apps/site/public/storing.html ]; then
-            echo "::error title=Error page stopped::apps/site/public/storing.html is missing or empty, so nothing is copied."
-            exit 1
-          fi
-          bash scripts/retry.sh rsync -tz --chmod=F644 \
-            -e "ssh -p 26 -i $HOME/.ssh/acceptance_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
-            apps/site/public/storing.html "$SSH_USER@$SSH_HOST:$DOCUMENT_ROOT/storing.html"
-
-      # The host starts the app again when tmp/restart.txt changes.
-      - name: Restart the app
-        if: steps.secrets.outputs.ready == 'true'
-        env:
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-        run: |
-          bash scripts/retry.sh ssh -p 26 -i "$HOME/.ssh/acceptance_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
-            "$SSH_USER@$SSH_HOST" "mkdir -p $(printf '%q' "$DEPLOY_PATH")/tmp && touch $(printf '%q' "$DEPLOY_PATH")/tmp/restart.txt"
-
-      # The site migrates the database and puts the real sources in it when the host starts the app, and takes out the test
-      # sources it had, so a page that reads the register shows whether that worked. The check looks for the link to the
-      # site of the Leeuwarder Courant, not for its name, because the icon sits inside the last word of the name. A
-      # migration that fails turns this run red. The host starts the app on the first request after the restart, so the
-      # check asks with curl for a minute. A red check logs what the host answered, and then asks for the page from the
-      # host over SSH too. That only reports: the run stays red.
-      #
-      # The one exception is the wait page of the host against bots, "One moment, please...". When that is the last
-      # answer the runner got, the check asks from the host over SSH, with curl, the same requirements and a minute
-      # again. If that passes, the step passes with the warning "Checked from the host only": nobody checked the site
-      # from outside, so open the page in your browser. If it fails, or SSH does, the step is red. Nothing gets past the
-      # wait page.
-      - name: Check the sources page on acceptance
-        if: steps.secrets.outputs.ready == 'true'
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-        run: node apps/site/scripts/check-sources.js https://acc.sc.heerenveen.org/bronnen 60
+          environment: acceptatie
+          guide: docs/acceptatieomgeving.md
+          deploy-path: ${{ secrets.DEPLOY_PATH }}
+          document-root: ${{ secrets.DOCUMENT_ROOT }}
+          ssh-host: ${{ secrets.SSH_HOST }}
+          ssh-known-hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          ssh-user: ${{ secrets.SSH_USER }}

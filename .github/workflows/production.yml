@@ -1,0 +1,72 @@
+# Puts a release on production, https://sc.heerenveen.org. It runs for a tag v*, by hand, and release.yml starts it
+# after it made a release: a tag made with the token of a workflow starts no workflow itself. Before anything is built
+# or connected to, it refuses a ref that is not a tag vX.Y.Z on main with the version of package.json. The steps it
+# shares with acceptance are in .github/actions/deploy. The secrets are those of the GitHub environment productie, which
+# only tags may use. docs/productie.md says what the owner sets up. Until the secrets are there, the job builds and
+# checks, and skips the copy and the last check with a notice.
+
+name: Production
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time, and a running deploy finishes: a half-copied folder would break the site.
+concurrency:
+  cancel-in-progress: false
+  group: production
+
+jobs:
+  deploy:
+    name: Deploy to production
+    runs-on: ubuntu-latest
+    # Three steps try for 15 minutes each at most (scripts/retry.sh), and the rest takes about ten.
+    timeout-minutes: 60
+    environment:
+      name: productie
+      url: https://sc.heerenveen.org
+    env:
+      # The database below, for the smoke test only. The site on the host uses its own DATABASE_URL.
+      DATABASE_URL: mysql://root@127.0.0.1:3306/fansite
+      NEXT_TELEMETRY_DISABLED: '1'
+    # The smoke test starts the site on empty databases that it makes on this server. The site migrates them itself, so
+    # nothing here does. This MariaDB is gone after the run, as in CI, so it has no password.
+    services:
+      mariadb:
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+          MARIADB_DATABASE: fansite
+        image: mariadb:10.11
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-retries=20
+          --health-timeout=5s
+        ports:
+          - 3306:3306
+    steps:
+      # The whole history, so the check can tell whether the tag is on main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Before anything is built, and long before anything connects to the host.
+      - name: Check that this is a release on main
+        run: node scripts/deploy-guard.js ref
+
+      - uses: ./.github/actions/deploy
+        with:
+          environment: productie
+          guide: docs/productie.md
+          launched: ${{ vars.LANCERING }}
+          deploy-path: ${{ secrets.DEPLOY_PATH }}
+          document-root: ${{ secrets.DOCUMENT_ROOT }}
+          ssh-host: ${{ secrets.SSH_HOST }}
+          ssh-known-hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          ssh-user: ${{ secrets.SSH_USER }}

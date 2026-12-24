@@ -3,7 +3,7 @@
 De acceptatieomgeving staat op <https://acc.sc.heerenveen.org>.
 Het is een tweede website op de gedeelde hosting van mijn.host, naast het forum.
 Elke merge naar `main` zet er een nieuwe versie van de site op.
-Zo kijkt de groep een versie na voordat hij live gaat (productie komt met #33).
+Zo kijkt de groep een versie na voordat hij live gaat (productie krijgt alleen een release, zie [`productie.md`](productie.md)).
 
 Op de host haalt de importer elke 15 minuten de koppen op van de bronnen.
 Dit bestand zegt hoe dat werkt, wat de eigenaar eenmalig zelf instelt, en hoe je controleert dat het klopt.
@@ -11,7 +11,8 @@ Elke nacht maakt cron ook een dump van de database, en [`back-ups.md`](back-ups.
 
 ## Zo werkt het
 
-De workflow [`acceptance.yml`](../.github/workflows/acceptance.yml) doet bij elke merge naar `main` zes dingen:
+De workflow [`acceptance.yml`](../.github/workflows/acceptance.yml) doet bij elke merge naar `main` zes dingen.
+De stappen die hij met productie deelt, staan in [`.github/actions/deploy`](../.github/actions/deploy/action.yml).
 
 1. Hij bouwt de site (`pnpm --filter site build`) en zet het resultaat in één map (`pnpm --filter site assemble`), met de migraties en de importer erbij.
    De importer is één JavaScript-bestand, `apps/importer/import.mjs`, dat `esbuild` maakt.
@@ -117,7 +118,7 @@ Met meer processen past het niet meer, en dan moet de pool van de site kleiner (
 Tel dus eerst hoeveel processen er zijn (zie _Meten op de host_).
 
 **Productie en een VPS.**
-Productie krijgt een eigen databasegebruiker (#33), en daarmee zijn eigen 20.
+Productie heeft een eigen databasegebruiker, en daarmee haar eigen 20 (zie [`productie.md`](productie.md)).
 De som is daar dezelfde.
 Op een VPS kan de limiet hoger zijn, en dan reken je opnieuw.
 Bij 40 kun je met 6 processen `DATABASE_POOL_SIZE` op 4 zetten: 24 + 3 + 3 + 2 = 32.
@@ -868,7 +869,7 @@ Kijk daarom na zo'n wijziging of de drie regels er nog staan, en zet ze terug al
 - `curl -I https://acc.sc.heerenveen.org` toont `x-robots-tag: noindex, nofollow`.
   Die header staat ook bij `/robots.txt` en bij een pagina die niet bestaat.
 - <https://acc.sc.heerenveen.org/robots.txt> toont `Disallow: /` en `Disallow: /beheer`.
-  Op productie toont hij alleen `Disallow: /beheer`, met de sitemap.
+  Productie doet hetzelfde tot de lancering, en toont daarna `Disallow: /beheer` en `Disallow: /fans/`, met de sitemap.
 - <https://acc.sc.heerenveen.org/bestaat-niet> toont de Nederlandse 404-pagina "Pagina niet gevonden".
 - <https://acc.sc.heerenveen.org/bronnen> toont "Onze bronnen" met de echte bronnen uit de seed, zoals de Leeuwarder Courant, en onder Forum sc Heerenveen Forum.
   Er staan geen testbronnen, zoals Testkrant.
@@ -1143,7 +1144,6 @@ De eerste deploy, op 21 oktober 2026, en de eerste run van de importer, op 23 ok
 
 ## Productie
 
-Productie komt met #33, met een eigen omgeving in GitHub en een eigen app op de hosting.
-Die app krijgt `SITE_ENV=production`; zonder die waarde blijft de site uit de zoekmachines.
-De back-ups van productie gaan zoals in [`back-ups.md`](back-ups.md), met een eigen bestand met instellingen en een eigen map.
-De storingspagina krijgt op productie dezelfde stap in de workflow, met een eigen geheim `DOCUMENT_ROOT`, en dezelfde regels in de eigen `.htaccess` (zie _De storingspagina_).
+Productie heeft een eigen omgeving in GitHub en een eigen app op de hosting.
+Een nieuwe versie komt er alleen met een release-tag.
+Hoe dat werkt en wat de eigenaar daarvoor instelt, staat in [`productie.md`](productie.md).

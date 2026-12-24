@@ -67,7 +67,7 @@ Zo kan geen ander account op de host het wachtwoord zien met `ps`.
 De eigenaar doet dit zelf, met SSH en in DirectAdmin.
 Een agent heeft daar geen toegang.
 De stappen gaan uit van acceptatie, met de paden uit [`acceptatieomgeving.md`](acceptatieomgeving.md).
-Productie (#33) krijgt zijn eigen bestand met instellingen en zijn eigen map.
+Productie heeft haar eigen bestand met instellingen en haar eigen map (zie [`productie.md`](productie.md)).
 
 1. **De programma's.**
    De opdracht heeft `mysqldump` nodig, en `mysql` voor het terugzetten.

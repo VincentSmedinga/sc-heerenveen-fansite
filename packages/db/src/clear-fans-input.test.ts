@@ -5,33 +5,21 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { TestDatabase } from './test-database.ts'
 
-import {
-  clearedAuditActions,
-  clearFansInput,
-  clearSteps,
-  describeClear,
-  keptSupporterTables,
-} from './clear-fans-input.ts'
-import { withClubs } from './clubs.ts'
+import { clearFansInput, clearSteps, describeClear, keptSupporterTables } from './clear-fans-input.ts'
 import {
   adminUsers,
   auditLog,
   coachRatings,
   fantasyPicks,
   fantasyPlayerLines,
-  matchAppearances,
   matchCoachRatings,
-  matches,
   matchPlayerRatings,
   matchPredictionCounts,
-  matchReports,
   playerRatings,
-  players,
   predictions,
   quizEntries,
   quizQuestions,
   quizzes,
-  staff,
   supporterBlockedAddresses,
   supporterLoginLinks,
   supporterReminders,
@@ -40,6 +28,7 @@ import {
   supporterStories,
 } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
+import { fillFansInput } from './test-fans-input.ts'
 
 const acceptance = { SITE_ENV: 'acceptance' }
 
@@ -60,159 +49,6 @@ beforeEach(async () => {
 
   await database.pool.query('DELETE FROM supporter_blocked_addresses')
 })
-
-/** One row in every table the command touches, and one in everything it must leave alone. */
-async function fill() {
-  const { db } = database
-  const [fan] = await db
-    .insert(supporters)
-    .values({ email: 'fan@example.org', remindByEmail: true, screenName: 'Fan', screenNameKey: 'fan' })
-    .$returningId()
-  const [editor] = await db.insert(adminUsers).values({ email: 'editor@example.org', role: 'editor' }).$returningId()
-  const [row] = await withClubs(db, [
-    {
-      competition: 'Eredivisie',
-      goalsAgainst: 0,
-      goalsFor: 1,
-      home: true,
-      kickoffAt: new Date('2026-12-19T19:30:00Z'),
-      matchDate: '2026-12-19',
-      opponent: 'Testdorp FC',
-      round: 'Speelronde 1',
-      season: '2026/27',
-      status: 'played',
-    },
-  ])
-  const [match] = await db.insert(matches).values(row!).$returningId()
-  await db.insert(matchReports).values({ matchId: match!.id, opponentComplete: true, status: 'klaar' })
-
-  const [player] = await db
-    .insert(players)
-    .values({
-      position: 'doelman',
-      searchTerm: 'Zeno Keeper',
-      season: '2026/27',
-      source: 'selectie',
-      sourceName: 'Zeno',
-    })
-    .$returningId()
-  const [appearance] = await db
-    .insert(matchAppearances)
-    .values({
-      matchId: match!.id,
-      ours: true,
-      place: 1,
-      playerId: player!.id,
-      shirtNumber: 1,
-      sourceName: 'Zeno',
-      starter: true,
-    })
-    .$returningId()
-  const [coach] = await db
-    .insert(staff)
-    .values({ name: 'Test Trainer', role: 'coach', startDate: '2026-01-01', startPrecision: 'day' })
-    .$returningId()
-  const matchId = match!.id
-  const supporterId = fan!.id
-
-  await db.insert(predictions).values({
-    fullTimeAway: 0,
-    fullTimeHome: 1,
-    halftimeAway: 0,
-    halftimeHome: 0,
-    matchId,
-    supporterId,
-  })
-  await db.insert(fantasyPicks).values({
-    matchId,
-    player1Id: player!.id,
-    player2Id: player!.id,
-    player3Id: player!.id,
-    player4Id: player!.id,
-    supporterId,
-  })
-  await db.insert(fantasyPlayerLines).values({ line: 'doelman', playerId: player!.id })
-  await db.insert(playerRatings).values({ appearanceId: appearance!.id, grade: 7, supporterId })
-  await db.insert(coachRatings).values({ grade: 6.5, matchId, staffId: coach!.id, supporterId })
-  await db.insert(matchPlayerRatings).values([
-    { average: '7.00', matchId, playerId: player!.id, ratingCount: 3, source: 'fans', spread: '0.50' },
-    { average: '6.00', matchId, playerId: player!.id, ratingCount: 9, source: 'oude-fansite', spread: '0.50' },
-  ])
-  await db.insert(matchCoachRatings).values([
-    { average: '7.00', matchId, ratingCount: 3, source: 'fans', spread: '0.50', staffId: coach!.id },
-    { average: '6.00', matchId, ratingCount: 9, source: 'oude-fansite', spread: '0.50', staffId: coach!.id },
-  ])
-
-  const [editorsQuiz] = await db
-    .insert(quizzes)
-    .values({ averageScoreTenths: 61, month: 11, participants: 4, source: 'redactie', status: 'published', year: 2026 })
-    .$returningId()
-  const [oldQuiz] = await db
-    .insert(quizzes)
-    .values({
-      averageScoreTenths: 55,
-      month: 3,
-      participants: 800,
-      source: 'oude-fansite',
-      status: 'published',
-      year: 2003,
-    })
-    .$returningId()
-
-  await db.insert(quizQuestions).values({
-    allCorrect: false,
-    answers: ['a', 'b', 'c', 'd'],
-    correctAnswer: 1,
-    position: 1,
-    quizId: editorsQuiz!.id,
-    text: 'Vraag?',
-  })
-  await db.insert(quizEntries).values({
-    answers: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    quizId: editorsQuiz!.id,
-    score: 10,
-    submittedAt: new Date('2026-11-20T10:00:00Z'),
-    supporterId,
-  })
-  await db.insert(supporterStories).values({
-    matchId,
-    status: 'approved',
-    submittedAt: new Date('2026-12-19T20:00:00Z'),
-    supporterId,
-    text: 'Een verhaal.',
-  })
-  await db.insert(supporterReminders).values({ matchId, supporterId })
-  await db.insert(auditLog).values(
-    [...clearedAuditActions, 'article.publish' as const].map((action) => ({
-      action,
-      createdAt: new Date('2026-12-19T21:00:00Z'),
-      itemId: 1,
-      userId: editor!.id,
-    })),
-  )
-
-  // What stays.
-  await db.insert(supporterBlockedAddresses).values({ addressHash: 'a'.repeat(64), blockedAt: new Date() })
-  await db.insert(supporterSessions).values({
-    createdAt: new Date(),
-    lastSeenAt: new Date(),
-    tokenHash: 'b'.repeat(64),
-    userId: supporterId,
-  })
-  await db
-    .insert(supporterLoginLinks)
-    .values({ expiresAt: new Date(Date.now() + 3600_000), tokenHash: 'c'.repeat(64), userId: supporterId })
-  await db.insert(matchPredictionCounts).values({
-    away: 0,
-    home: 1,
-    kind: 'full_time',
-    matchId,
-    predictionCount: 3,
-    source: 'oude-fansite',
-  })
-
-  return { editorsQuiz: editorsQuiz!.id, oldQuiz: oldQuiz!.id }
-}
 
 /** The number of rows of every table of the database, to compare before and after. */
 async function snapshot() {
@@ -235,7 +71,7 @@ const counts = (report: Awaited<ReturnType<typeof clearFansInput>>) =>
 
 describe('clearFansInput', () => {
   it('counts per table in a dry run and changes nothing, anywhere', async () => {
-    await fill()
+    await fillFansInput(database.db)
 
     const before = await snapshot()
     const report = await clearFansInput(database.pool, acceptance)
@@ -259,7 +95,7 @@ describe('clearFansInput', () => {
   })
 
   it('removes exactly the named rows and leaves everything else as it was', async () => {
-    const { editorsQuiz, oldQuiz } = await fill()
+    const { editorsQuiz, oldQuiz } = await fillFansInput(database.db)
     const before = await snapshot()
     const report = await clearFansInput(database.pool, acceptance, { apply: true })
     const after = await snapshot()
@@ -325,7 +161,7 @@ describe('clearFansInput', () => {
   })
 
   it('does nothing the second time, and does not fail', async () => {
-    await fill()
+    await fillFansInput(database.db)
     await clearFansInput(database.pool, acceptance, { apply: true })
 
     const report = await clearFansInput(database.pool, acceptance, { apply: true })
@@ -335,7 +171,7 @@ describe('clearFansInput', () => {
   })
 
   it('puts everything back when a removal fails halfway', async () => {
-    await fill()
+    await fillFansInput(database.db)
     await database.pool.query(
       "CREATE TRIGGER stop_quiz_entries BEFORE DELETE ON quiz_entries FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'stop'",
     )
@@ -353,7 +189,7 @@ describe('clearFansInput', () => {
   it.each([{ SITE_ENV: 'production' }, { SITE_ENV: 'local' }, { SITE_ENV: '' }, {}])(
     'refuses with %j and leaves the database alone',
     async (env) => {
-      await fill()
+      await fillFansInput(database.db)
 
       const before = await snapshot()
 
@@ -364,7 +200,7 @@ describe('clearFansInput', () => {
   )
 
   it('names no screen name and no address in what it writes', async () => {
-    await fill()
+    await fillFansInput(database.db)
 
     const lines = describeClear(await clearFansInput(database.pool, acceptance)).join('\n')
 
