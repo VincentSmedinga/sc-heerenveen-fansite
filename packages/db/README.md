@@ -29,6 +29,10 @@ Had je de database al met MariaDB 10.11, dan staat die in het volume `sc-heerenv
 Het oude volume blijft zoals het is, dus je kunt altijd terug.
 Draai dit als er niets anders met de database werkt, vanuit de root van een checkout met de nieuwe `compose.yaml`.
 
+Alle worktrees delen één container.
+Draait iemand na het overzetten `docker compose up` in een worktree met de oude `compose.yaml`, dan vervangt 10.11 met de oude gegevens die container, voor alle sessies.
+`docker compose up -d --wait` vanuit een bijgewerkte checkout zet 11.8 terug.
+
 1. Haal de oude container weg (het volume blijft) en start een tijdelijke met 10.11 op het oude volume:
 
    ```sh

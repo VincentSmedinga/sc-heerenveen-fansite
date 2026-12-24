@@ -2,7 +2,7 @@ import type { RowDataPacket } from 'mysql2/promise'
 
 import { type AddressInfo, createServer, type Socket } from 'node:net'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { PoolSettings } from './env.ts'
 import type { TestDatabase } from './test-database.ts'
@@ -166,6 +166,20 @@ describe('connect with settings', () => {
 })
 
 describe('connect, the isolation of a transaction', () => {
+  it('throws a connection away when turning the setting off fails', async () => {
+    const { close, pool } = connect(database.url, settings())
+    const destroy = vi.fn<() => void>()
+
+    pool.pool.emit('connection', {
+      destroy,
+      query: (_sql: string, callback: (error: Error) => void) => callback(new Error('refused')),
+    })
+
+    expect(destroy).toHaveBeenCalledOnce()
+
+    await close()
+  })
+
   it('lets a transaction update a row that another one changed after its first read', async () => {
     const { close, pool } = connect(database.url, settings())
     const first = await pool.getConnection()
