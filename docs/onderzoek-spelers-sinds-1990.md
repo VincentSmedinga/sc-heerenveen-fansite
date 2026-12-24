@@ -19,9 +19,9 @@ Er is niets opgeslagen in de database en er is geen code van de importer verande
   De pagina's van 1990/91 tot en met 1999/00 noemen wie speelde.
   De andere seizoenen hebben een deel van de selectie, uit transfers en doelpunten.
 - **Het datamodel:** houd voor de eerste versie `players` als een rij per speler en seizoen (keuze a).
-  De projecteigenaar koos dit op 5 november 2026; het besluit _Een rij in `players` blijft een speler in een seizoen, met een bron en soms zonder positie_ in `docs/beslissingen/hosting-en-data.md` legt het vast (#738).
+  De projecteigenaar koos dit op 5 november 2026; het besluit _Een rij in `players` blijft een speler in een seizoen, met een bron en soms zonder positie_ in `docs/beslissingen/hosting-en-data/` legt het vast (#738).
   Een tabel per persoon (keuze b) is later toe te voegen zonder die rijen te veranderen.
-  Het besluit _Een speler is een persoon met een eigen `id`, en elke titel van zijn artikel hoort erbij_ (4 november 2026, #714, in `docs/beslissingen/hosting-en-data.md`) haalt keuze b naar voren, naast `players`.
+  Het besluit _Een speler is een persoon met een eigen `id`, en elke titel van zijn artikel hoort erbij_ (4 november 2026, #714, in `docs/beslissingen/hosting-en-data/`) haalt keuze b naar voren, naast `players`.
 - **De opdeling:** 7 pull requests, drie kleine, drie middelgrote en één grote.
   De import van alle namen kost ongeveer 35 verzoeken aan Wikipedia, eenmalig.
 - **Wat de projecteigenaar moet kiezen:** de Engelse Wikipedia ook voor selecties, wat we met Wikidata doen (de `robots.txt` van Wikidata weert ons) en het datamodel.
@@ -45,7 +45,7 @@ Of Wikidata in de importer mag, beslist de projecteigenaar (zie _De open vragen_
 
 **Later (8 november 2026):** de `robots.txt` van Wikidata weert de API onder `/w/` en `/sparql`, maar laat `/wiki/Special:EntityData/Q….json` toe (`Allow: /wiki/Special:EntityData/*.`, een langere regel dan `Disallow: /wiki/Special:`).
 Onze eigen `parseRobots` bevestigt dat voor het item van één persoon.
-De importer leest daarom sinds #898 het item van elke persoon met de fetcher, zie _Wikidata is de bron voor de gegevens van een persoon_ in `docs/beslissingen/importer.md`.
+De importer leest daarom sinds #898 het item van elke persoon met de fetcher, zie _Wikidata is de bron voor de gegevens van een persoon_ in `docs/beslissingen/importer/`.
 Voor de selecties per seizoen blijft Wikidata ongeschikt: de lijst van alle spelers van sc Heerenveen vraagt de SPARQL-dienst, en die blijft geweigerd.
 
 ### Zo herhaal je de proef
@@ -297,7 +297,7 @@ Het item van één persoon op `Special:EntityData` mag wel, en de importer leest
 Een naam is een feit en geen werk van een journalist, dus de regel "alleen kop, link en bronnaam" van het hoofdstuk Redactie geldt hier niet.
 De bronvermelding van de site noemt per seizoen de pagina's waar de gegevens vandaan komen.
 Bij 36 seizoenen worden dat er veel, want elk seizoen heeft tot vijf pagina's.
-Het besluit over de lijst met clubs noemt dat al als nadeel (_Tegenstanders is een lijst van alle clubs en een pagina per club, onder Statistieken_ in `site.md`).
+Het besluit over de lijst met clubs noemt dat al als nadeel (_Tegenstanders is een lijst van alle clubs en een pagina per club, onder Statistieken_ in `site/`).
 Hoe de site het toont, beslist de pull request die de namen toont.
 
 ### De oude fansite-database

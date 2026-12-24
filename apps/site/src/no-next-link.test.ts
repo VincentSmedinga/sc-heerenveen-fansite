@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-// The site has no link of Next.js (docs/beslissingen/site.md, decision of 4 November 2026): it
+// The site has no link of Next.js (docs/beslissingen/site/, decision of 4 November 2026): it
 // would preload pages that a visitor never opens.
 describe('links', () => {
   it('are not links of Next.js, which preload pages that a visitor never opens', () => {

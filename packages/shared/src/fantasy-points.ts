@@ -3,7 +3,7 @@
  * each part. The facts of a player come from a finished match report (`fantasyFacts`), and
  * `fantasyPoints` turns them into points. The numbers stand in one place, `fantasyScoring`,
  * which the card "Punten" and the rules page show, so the table and the sum cannot drift apart.
- * It needs no database. The decisions are in docs/beslissingen/site.md, under _De punten van
+ * It needs no database. The decisions are in docs/beslissingen/site/, under _De punten van
  * Fjouwer worden bij het lezen berekend_.
  */
 

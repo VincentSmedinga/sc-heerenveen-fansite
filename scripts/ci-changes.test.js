@@ -19,7 +19,7 @@ const pullRequest = (files, forced = false) => decide({ event: 'pull_request', f
 const storiesFor = (files, forced = false) => decideStories({ event: 'pull_request', files, forced })
 
 test('skips the checks of the site for a pull request that only changes documentation', () => {
-  assert.deepEqual(pullRequest(['docs/beslissingen/werkwijze.md', 'docs/bronnen.md']), {
+  assert.deepEqual(pullRequest(['docs/beslissingen/werkwijze/2026-12/2026-12-24-example.md', 'docs/bronnen.md']), {
     reason: 'Controles van de site overgeslagen: alleen docs/ gewijzigd',
     site: false,
   })
@@ -250,7 +250,7 @@ test('the e2e tests run in parts that together hold every test, and each part is
   const shards = parts.filter(({ args }) => args.includes('--shard='))
   const total = Number(/--shard=1\/(\d+)/.exec(shards[0]?.args ?? '')?.[1])
 
-  // Five parts: the number is a decision (docs/beslissingen/werkwijze.md).
+  // Five parts: the number is a decision (docs/beslissingen/werkwijze/).
   assert.equal(total, 5)
   // The parts 1/n to n/n of the project chromium, each once, and the writing project alone.
   // A project with `dependencies` can't be sharded: Playwright keeps all its tests in part 1.

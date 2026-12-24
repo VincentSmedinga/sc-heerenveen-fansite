@@ -205,7 +205,7 @@ CI draait die controles in jobs naast elkaar, zodat een run niet langer duurt da
   Hij wordt rood door drie dingen:
   een job die niet draaide terwijl hij had moeten draaien, een deel dat geen test draaide en een run die is afgebroken.
   De regels staan in `scripts/ci-gate.js`, `scripts/ci-test.js` en `scripts/ci-e2e-report.js`.
-  De beslissing _CI draait in parallelle jobs, met één afsluitende controle_ in `docs/beslissingen/werkwijze.md` zegt waarom.
+  De beslissing _CI draait in parallelle jobs, met één afsluitende controle_ in `docs/beslissingen/werkwijze/` zegt waarom.
 
 Hernoem je een job, dan hoeft alleen de naam van de laatste te blijven kloppen met de regels voor `main`.
 
@@ -268,7 +268,9 @@ printf '%s\n' '<titel>' | pnpm exec commitlint
   De opgeslagen waarde `Oude fansite`, mapnamen en namen in de code blijven ook zoals ze zijn.
 - **Woorden:** zeg "import" of "importer".
   Nooit "ingestion".
-- **Beslissingen:** een echte keuze tussen alternatieven komt in het bestand van het onderdeel in [`docs/beslissingen/`](docs/beslissingen/) (`index.md` noemt ze), in het Nederlands en in het vaste formaat: datum, besluit, waarom en alternatieven.
+- **Beslissingen:** een echte keuze tussen alternatieven komt in een eigen bestand in de map van het onderdeel in [`docs/beslissingen/`](docs/beslissingen/), in het Nederlands en in het vaste formaat: datum, besluit, waarom en alternatieven.
+  [`index.md`](docs/beslissingen/index.md) noemt de onderdelen, de bestandsnaam en het formaat.
+  Zoek de beslissingen over je onderwerp met `git grep` en lees die; de reviewer doet dat ook.
 - **Dependencies:** alleen exacte versies.
   Voeg er geen toe als een paar regels code genoeg zijn.
 

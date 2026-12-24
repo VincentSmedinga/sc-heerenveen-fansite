@@ -36,6 +36,7 @@ describe('BiographyHintsCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Steekwoorden opslaan' }))
 
     await waitFor(() => expect(screen.queryByText(saved)).toBeNull())
-    expect(document.activeElement).toBe(screen.getByRole('textbox'))
+    // The card moves the focus in an effect, which runs after the notice has gone.
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('textbox')))
   })
 })

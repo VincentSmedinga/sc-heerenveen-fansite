@@ -7,7 +7,7 @@ import { homeFirst } from '@fansite/design-system/score'
  * cards, the missed penalties and the goals, with a number for each player (`id`) that the
  * events point to. `checkMatchReport` gives the errors and the warnings, each with a code, the
  * place and a Dutch sentence; `minutesPlayed` works out the minutes of a player from the same
- * events. The decisions are in docs/beslissingen/hosting-en-data.md, under the heading _De
+ * events. The decisions are in docs/beslissingen/hosting-en-data/, under the heading _De
  * regels voor een verslag staan op één plek_.
  *
  * Time is the minute on the clock and the minutes of added time after it, as `45` and `2` for

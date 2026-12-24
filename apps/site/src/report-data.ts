@@ -20,7 +20,7 @@ import { seasonSlug } from './seasons'
 // is complete; any other report (`bezig`, or one that no longer follows the rules) has a page
 // with a notice that it is still being filled in, which search engines do not index and the
 // sitemap does not list. A match without a report has no page (see _De pagina bestaat ook voor
-// een verslag dat nog niet klaar is_ in docs/beslissingen/site.md). A match that is still being
+// een verslag dat nog niet klaar is_ in docs/beslissingen/site/). A match that is still being
 // played (`scheduled`) has a page too once it has a report, and it is "Live" from its kick-off
 // (see `phaseOf`). A match that is still `scheduled` and has no report has a page too, the
 // Voorbeschouwing, until there is result data: a report, or another status (see

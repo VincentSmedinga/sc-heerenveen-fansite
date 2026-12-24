@@ -5,7 +5,7 @@ Hij bevat de fetcher, de ene HTTP-client voor alle adapters, de adapter voor RSS
 Welke nieuwsbronnen en podcasts we lezen en waarom, staat in [`docs/bronnen.md`](../../docs/bronnen.md).
 Op acceptatie start cron de import elke 15 minuten (zie _De import op acceptatie_).
 Een run neemt een lock, schrijft een logboek, houdt de gezondheid van elke feed bij en wacht als een bron daarom vraagt (zie _Het logboek en de gezondheid_).
-De keuzes over de importer staan in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
+De keuzes over de importer staan in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
 ## De import draaien
 
@@ -344,7 +344,7 @@ Dat is een kop met een woord uit `dartsWords`, of met de volledige naam van een 
 Een kop over de tegenstander van een wedstrijd rond de publicatie is ook `relevant` (zie _Koppen over de tegenstander_).
 Hoofdletters en accenten tellen niet, en alleen hele woorden: "Heerenveenseweg" is niet "Heerenveen" en "wandelwedstrijd" is geen "wedstrijd".
 Het filter kent ook de Friese schrijfwijze (zie _Friese woorden_).
-De keuzes staan in `docs/beslissingen/importer.md`, onder _De regels van het filter_.
+De keuzes staan in `docs/beslissingen/importer/`, onder _De regels van het filter_.
 De importer bewaart elk bericht, ook `doubtful` en `irrelevant`, maar een irrelevant verhaal niet voor altijd (zie _Irrelevante verhalen opruimen_).
 Het beheer (`/beheer/berichten`) toont ze wel, met een woord erbij, zodat een redacteur ze kan vinden en verbergen.
 Een scherm om twijfelgevallen te beoordelen, en het met de hand corrigeren van een uitkomst (#76), komen later.
@@ -485,7 +485,7 @@ Dat zijn nu de sportfeed van de Leeuwarder Courant (zie _De sportfeed van de Lee
 De feed `https://www.lc.nl/sport/rss/` gaat over de hele sportrubriek van de krant, en dezelfde bron heeft ook de feed over sc Heerenveen.
 De seed zet hem op `club`; de feed over de club blijft op `none`.
 Hij heeft dezelfde opbouw als die van de club (zie _De velden van de feed van de Leeuwarder Courant_), en `<premium>` telt ook hier als betaalmuur.
-Een bericht dat in beide feeds staat, is één rij, en blijft `relevant`: een feed op `club` beoordeelt een bericht niet opnieuw als het bij een feed op `none` van dezelfde bron hoort (zie _We volgen de sportfeed van de Leeuwarder Courant ook_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)).
+Een bericht dat in beide feeds staat, is één rij, en blijft `relevant`: een feed op `club` beoordeelt een bericht niet opnieuw als het bij een feed op `none` van dezelfde bron hoort (zie _We volgen de sportfeed van de Leeuwarder Courant ook_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/)).
 Een run van 17 november 2026 las 50 berichten: 10 `relevant`, 2 `doubtful` en 38 `irrelevant`.
 De sportfeed brengt berichten over mensen van de club die de krant buiten zijn clubrubriek zet, zoals het artikel over Foppe de Haan als bondscoach van Tuvalu; daarom staan Foppe de Haan, Riemer van der Velde, Martin Koopman en de hoofdtrainers sinds 1990/91 op de lijst met namen.
 
@@ -571,7 +571,7 @@ Een kop erbij zetten gaat zo:
    Zet een kop in `knownFalsePositives` als het filter de kop toont en de projecteigenaar dat niet wil, en schrijf in een commentaar waarom we dat accepteren.
 2. Draai `pnpm --filter importer test`.
    Geeft het filter een andere waarde, dan staat de kop in de melding van de test.
-3. Past de kop niet bij de regels of de lijsten, verander die dan niet in dezelfde pull request: leg het de projecteigenaar voor, en schrijf een besluit in `docs/beslissingen/importer.md`.
+3. Past de kop niet bij de regels of de lijsten, verander die dan niet in dezelfde pull request: leg het de projecteigenaar voor, en schrijf een besluit in `docs/beslissingen/importer/`.
 
 ## De regionale feed van Omrop Fryslân
 
@@ -579,7 +579,7 @@ Omrop Fryslân is een bron met de feed `https://www.omropfryslan.nl/rss/index.xm
 De club is er een klein deel van, dus de feed staat in de seed op `club`.
 De adapter leest hem zonder aanpassing: RSS 2.0, tijden met een zone, geen teken voor een betaalmuur.
 Een run van 25 oktober 2026 bewaarde alle 50 berichten, en het filter vond er 2 `relevant`, 4 `doubtful` en 44 `irrelevant`.
-Na de run veranderden de regels (zie _Een volledige naam is genoeg, en "wint" en "verliest" zijn voetbalwoorden_ in `docs/beslissingen/importer.md`), en dezelfde 50 koppen geven nu 4, 2 en 44 (zie [`docs/bronnen.md`](../../docs/bronnen.md)).
+Na de run veranderden de regels (zie _Een volledige naam is genoeg, en "wint" en "verliest" zijn voetbalwoorden_ in `docs/beslissingen/importer/`), en dezelfde 50 koppen geven nu 4, 2 en 44 (zie [`docs/bronnen.md`](../../docs/bronnen.md)).
 De Friese schrijfwijze en de Friese voetbalwoorden (#270) veranderden daar niets aan, want de feed had op die dag geen Friestalige kop over de club.
 De test in `src/import-feeds.test.ts` ("importing a regional feed, the way the register has it") leest een verzonnen feed in deze vorm, [`src/fixtures/regional-sample.xml`](src/fixtures/regional-sample.xml), via de bron zoals de seed hem in het register zet.
 De fixture heeft per bericht ook een intro, een categorie en een foto, om te laten zien dat de adapter ze niet bewaart.
@@ -702,7 +702,7 @@ Een rubriek die niet bestaat, geeft een 404 met een lege RSS-tekst: de fetcher m
 Een run van 18 november 2026 las 16 feeds van 10 kranten: 720 berichten, waarvan er 4 bij de kranten van het noorden en AZ `relevant` of `doubtful` waren; zie [`docs/bronnen.md`](../../docs/bronnen.md) voor de cijfers per feed.
 De Flevopost (Mediahuis Noord) heeft dezelfde opbouw, zonder `<premium>`, en staat met `/sport/rss/` in de seed.
 Geen artikelcode stond bij twee kranten, maar de kranten delen wel artikelen met dezelfde kop.
-Alle elf kranten van Mediahuis, ook de Leeuwarder Courant en De Telegraaf, staan daarom in `threadRules` met een sleutel uit de kop en de dag, en hebben `publisher` `mediahuis` (zie _Versies van een verhaal_ en _Mediahuis krijgt één uitgever, met een sleutel uit de kop en de dag_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)).
+Alle elf kranten van Mediahuis, ook de Leeuwarder Courant en De Telegraaf, staan daarom in `threadRules` met een sleutel uit de kop en de dag, en hebben `publisher` `mediahuis` (zie _Versies van een verhaal_ en _Mediahuis krijgt één uitgever, met een sleutel uit de kop en de dag_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/)).
 De tests in `src/import-feeds.test.ts` ("importing the dailies of Mediahuis, the way the register has them") lezen een verzonnen feed in deze vorm, [`src/fixtures/mediahuis-sport-sample.xml`](src/fixtures/mediahuis-sport-sample.xml).
 
 ## De kranten van DPG Media
@@ -716,7 +716,7 @@ De gevolgde clubs (`followedClubs`) zijn: De Stentor PEC Zwolle en Go Ahead Eagl
 De PZC volgt geen club, en de landelijke kranten ook niet.
 Het Nederlands Dagblad (`/sport/rss`) is de algemene feed van de krant, met het filter `club`, en heeft geen regel: de tijden met `Z` worden als UTC gelezen.
 Een run van 18 november 2026 bewaarde 30 of 31 berichten per regionale krant, 38 van de Volkskrant, 35 van Trouw, 41 van Het Parool en 50 van het Nederlands Dagblad; geen enkel bericht was `relevant` of `doubtful`.
-Zie [`docs/bronnen.md`](../../docs/bronnen.md) voor de cijfers per feed, en _We nemen de DPG-kranten met een sportfeed, NRC niet, en we geven ze één uitgever_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
+Zie [`docs/bronnen.md`](../../docs/bronnen.md) voor de cijfers per feed, en _We nemen de DPG-kranten met een sportfeed, NRC niet, en we geven ze één uitgever_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 De tests in `src/import-feeds.test.ts` ("importing the dailies of DPG Media, the way the register has them") lezen een verzonnen feed in deze vorm, [`src/fixtures/dpg-regional-sample.xml`](src/fixtures/dpg-regional-sample.xml).
 
 ## De velden van de feed van de Leeuwarder Courant
@@ -875,7 +875,7 @@ De Sportcast heeft een eigen lezer, voor de API van YouTube (zie _De YouTube-lez
   Een duur van meer dan een dag, een nummer of seizoen van 0 of boven 99999, en een waarde die geen geheel getal is, telt als "niet gegeven": de aflevering blijft staan, zonder dat feit.
   De import leest dit uit elke feed, ook uit een nieuwsfeed, die ze niet heeft.
 - **Niets extra:** geen artwork, beschrijving of shownotes van een aflevering, geen soort aflevering (`episodeType`) en geen adres van het MP3-bestand.
-  De beschrijving van de podcast zelf staat in de seed, als tekst van de maker (zie _De beschrijving van een podcast is die van de maker_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)); de import leest hem niet.
+  De beschrijving van de podcast zelf staat in de seed, als tekst van de maker (zie _De beschrijving van een podcast is die van de maker_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/)); de import leest hem niet.
 - **Rooster:** podcasts hebben geen rooster van zichzelf.
   Ze gaan mee in de run van elke 15 minuten, de feeds van Omroep Abe, Radio Camataru en De Bestuurskamer met de `ETag` die hun bronnen sturen, dus `pnpm run import:status` toont ze zoals de andere feeds.
   De Sportcast vraagt de API elke run opnieuw, zonder `ETag`.
@@ -894,7 +894,7 @@ Een aflevering is een item: de sleutel is het id van de video, de link `https://
   Een redirect naar een andere host laat hem weg.
 - **Zonder sleutel:** de import slaat deze bron over en zet de reden in het logboek (`YOUTUBE_API_KEY is not set, so the YouTube Data API is not read`).
   De andere bronnen lopen door.
-  Dat telt niet als een mislukte run en geeft geen mail (zie _Een bron zonder sleutel is overgeslagen en geen mislukte run_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)); `pnpm run import:status` toont de reden bij de feed.
+  Dat telt niet als een mislukte run en geeft geen mail (zie _Een bron zonder sleutel is overgeslagen en geen mislukte run_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/)); `pnpm run import:status` toont de reden bij de feed.
 - **Het quotum:** `playlistItems.list` en `videos.list` kosten elk 1 punt per verzoek, bij een standaardquotum van 10.000 per dag.
   Een gewone run is 2 punten: de nieuwste 50 van de lijst en hun duur.
   Een hele ronde van een lijst van zo'n 220 afleveringen is 10 punten.
@@ -965,7 +965,7 @@ De fetcher hoefde niet te veranderen: hij leest elk soort antwoord als bytes, en
 ## De wedstrijden en de stand
 
 De import leest het programma, de uitslagen en de stand van sc Heerenveen 1 (mannen) bij de Nederlandse Wikipedia, en bewaart ze in `matches`, `standings`, `league_results`, `wikipedia_pages` en `match_imports` (zie de [README van `@fansite/db`](../../packages/db/README.md)).
-Waarom Wikipedia en niet de club of een betaalde dienst, staat in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
+Waarom Wikipedia en niet de club of een betaalde dienst, staat in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 De gegevens vallen onder CC BY-SA 4.0, behalve de wedstrijdverslagen met de bron TheStatsAPI (zie _De wedstrijdverslagen van TheStatsAPI_).
 Het gaat om de Eredivisie, de KNVB Beker en de play-offs voor de Conference League van het lopende seizoen, om de play-offs voor de Europa League van 2010/11 tot en met 2019/20 (zie _De play-offs_), om de Europa League van 2012/13 (zie _De Europa League van 2012/13_), om 133 wedstrijden van 2007/08 tot en met 2009/10 (zie _De wedstrijden van 2007/08 tot en met 2009/10_) en om de vier wedstrijden van de nacompetitie van 1993 (zie _De nacompetitie van 1992/93_).
 Een seizoen begint op 1 juli en heet `2026/27`.
@@ -1058,7 +1058,7 @@ De Engelse heeft er een: `2018–19 SC Heerenveen season`, met een lange streep 
 `readEnglishSquad` in hetzelfde bestand leest de pagina in de vorm `SeasonSquad`, met de bron `engels`.
 Het is een tekstlezer: ze doet zelf geen verzoek en schrijft niets.
 Het verzoek gaat met dezelfde fetcher en regels als bij de Europa League-wedstrijden van 2012/13 (zie _De Europa League van 2012/13_): `pageUrl(englishWikipediaOrigin, titel)` geeft `https://en.wikipedia.org/wiki/<titel>?action=raw`.
-De beslissing is _De Engelse Wikipedia is een bron voor de selectie van vijf seizoenen zonder Nederlandse pagina_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
+De beslissing is _De Engelse Wikipedia is een bron voor de selectie van vijf seizoenen zonder Nederlandse pagina_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
 De pagina's hebben twee vormen, en een pagina kan beide hebben:
 
@@ -2180,7 +2180,7 @@ De lezer kent deze vormen:
 ### De oudere seizoenen (2010/11 tot en met 2019/20)
 
 Voor deze seizoenen kent de lezer meer titels en meer vormen.
-De beslissing is _De lezer kent de oudere vormen van de stand, de beker en de titels_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
+De beslissing is _De lezer kent de oudere vormen van de stand, de beker en de titels_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
 - **De titels:** `pageCandidates` in [`src/read-wikipedia.ts`](src/read-wikipedia.ts) geeft per pagina de titels in volgorde, en de import neemt de eerste die bestaat.
   De pagina's van 2012/13 tot en met 2014/15 hebben geen `(mannenvoetbal)`.
@@ -2207,7 +2207,7 @@ De beslissing is _De lezer kent de oudere vormen van de stand, de beker en de ti
 
 De Nederlandse Wikipedia heeft van de vier Europa League-wedstrijden van 2012/13 alleen de scores, zonder datum of stadion.
 Voor dit seizoen leest de import ze van de Engelse Wikipedia, met dezelfde fetcher en regels: dezelfde user agent, `robots.txt` en alleen `/wiki/<pagina>?action=raw`.
-De beslissing is _De vier Europa League-wedstrijden van 2012/13 komen van de Engelse Wikipedia_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
+De beslissing is _De vier Europa League-wedstrijden van 2012/13 komen van de Engelse Wikipedia_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
 - **De pagina:** `2012–13 UEFA Europa League qualifying (third and play-off round matches)` op `en.wikipedia.org`.
   `europaLeaguePage` in [`src/read-wikipedia.ts`](src/read-wikipedia.ts) zegt voor welk seizoen er zo'n pagina is.
@@ -2233,7 +2233,7 @@ De 34 competitiewedstrijden van 2008/09 komen uit een tabel op de seizoenspagina
 De 34 competitiewedstrijden en de 2 bekerwedstrijden van 2007/08 komen uit tabellen per ronde op twee pagina's (zie hieronder).
 Samen zijn het 133 wedstrijden.
 Het onderzoek staat in [`docs/onderzoek-wedstrijden-2007-2010.md`](../../docs/onderzoek-wedstrijden-2007-2010.md).
-De beslissingen zijn _De wedstrijden van 2007/08 tot en met 2009/10 komen uit de blokken `football box`_, _De competitie van 2008/09 komt uit de tabel op de seizoenspagina van de club_, _De competitie van 2007/08 komt uit het programma op de pagina van de Eredivisie_ en _De bekerwedstrijden van 2007/08 komen uit de pagina van de KNVB Beker_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
+De beslissingen zijn _De wedstrijden van 2007/08 tot en met 2009/10 komen uit de blokken `football box`_, _De competitie van 2008/09 komt uit de tabel op de seizoenspagina van de club_, _De competitie van 2007/08 komt uit het programma op de pagina van de Eredivisie_ en _De bekerwedstrijden van 2007/08 komen uit de pagina van de KNVB Beker_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
 | Seizoen | Pagina                                          | Wikipedia | Wedstrijden | Competitie                                                                           |
 | ------- | ----------------------------------------------- | --------- | ----------- | ------------------------------------------------------------------------------------ |
@@ -2316,7 +2316,7 @@ De rest van het seizoen komt uit het archief van de Fansite.
   De wedstrijden van de andere clubs leest hij niet, en de competitie telt hij hier niet: die staat op geen van deze pagina's.
 - **Wat blijft:** de wedstrijden van het archief, de eindstand en de selectie verandert deze opdracht niet, en een tweede run verandert niets.
 - **De fixture:** `wikipedia-football-box-nacompetitie-1992-93.wiki` is een stuk van de echte pagina van 30 november 2026: onze blokken en van elke groep één blok van andere clubs.
-- **De beslissingen:** _De nacompetitie van 1993 komt van haar eigen pagina op Wikipedia_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
+- **De beslissingen:** _De nacompetitie van 1993 komt van haar eigen pagina op Wikipedia_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
 ### Een afgelopen seizoen
 
@@ -2441,7 +2441,7 @@ pnpm run import:seasons 2020/21
 
 #### De eindstanden van 1990/91 tot en met 2009/10
 
-Deze twintig seizoenen hebben op de Nederlandse Wikipedia geen pagina met wedstrijden die de lezer van een seizoen kent, maar wel een pagina van de competitie met de eindstand (zie _De eindstand van 1990/91 tot en met 2009/10 komt van de Nederlandse Wikipedia, per seizoen uit een lijst_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)):
+Deze twintig seizoenen hebben op de Nederlandse Wikipedia geen pagina met wedstrijden die de lezer van een seizoen kent, maar wel een pagina van de competitie met de eindstand (zie _De eindstand van 1990/91 tot en met 2009/10 komt van de Nederlandse Wikipedia, per seizoen uit een lijst_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/)):
 
 ```sh
 pnpm run import:tables
@@ -2463,7 +2463,7 @@ Op de host is het de optie `--tables` van `import.mjs`; op acceptatie start je h
 #### De selectie van afgelopen seizoenen
 
 De uurlijkse import leest de selectie van het lopende seizoen.
-Die van afgelopen seizoenen leest een opdracht, eenmalig (zie _De selectie van eerdere seizoenen komt in een eerste versie met gaten, en een tweede lezing haalt niemand weg_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)):
+Die van afgelopen seizoenen leest een opdracht, eenmalig (zie _De selectie van eerdere seizoenen komt in een eerste versie met gaten, en een tweede lezing haalt niemand weg_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/)):
 
 ```sh
 pnpm run import:squad 2007/08
@@ -2544,7 +2544,7 @@ De tests staan in [`src/store-completeness.test.ts`](src/store-completeness.test
 
 De pagina van 2025/26 heeft voor NAC Breda – sc Heerenveen (speelronde 33) twee blokken.
 Het eerste heeft de score "Gestaakt 82' (2 – 0)" op 10 mei 2026 in Breda, het tweede de definitieve uitslag 2–0 op 11 mei in het Abe Lenstra Stadion, met een voetnoot bij de datum.
-De reader werkt zo (zie _Een gestaakte wedstrijd telt voor zijn begin, het restant geeft de uitslag en een regel_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)):
+De reader werkt zo (zie _Een gestaakte wedstrijd telt voor zijn begin, het restant geeft de uitslag en een regel_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/)):
 
 - Een blok waarvan de score met "Gestaakt" begint, is de wedstrijd.
   Dat kan ook in de twee andere schrijfwijzen van de pagina's van 2010/11 en 2018/19: de afkorting met de minuut en daarachter de stand, `Gest. 57' (0 – 0)`, en de stand eerst en dan het woord, `(0 – 0)<br />Gestaakt 1'`.
@@ -2577,7 +2577,7 @@ De reader werkt zo (zie _Een gestaakte wedstrijd telt voor zijn begin, het resta
   De reader telt hem met 4 – 0, op de dag van het blok, bij de uitslagen van de competitie, zolang de score precies zo staat en er geen later blok voor dezelfde twee clubs is.
   De wedstrijd staat als gegevens in `officialStoppedResults` in `src/read-wikipedia.ts`, met een opmerking `ONE-OFF (#736)`.
   Meestal wordt het restant van een gestaakte wedstrijd alsnog gespeeld, en leest de import dat al.
-  Wordt nog een gestaakte wedstrijd de officiële uitslag, overweeg dan een algemene regel en haal de uitzondering weg (zie _Een gestaakte wedstrijd met een officiële einduitslag is een uitzondering voor één wedstrijd_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)).
+  Wordt nog een gestaakte wedstrijd de officiële uitslag, overweeg dan een algemene regel en haal de uitzondering weg (zie _Een gestaakte wedstrijd met een officiële einduitslag is een uitzondering voor één wedstrijd_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/)).
 - Een voetnoot (`<ref>...</ref>`) haalt hij weg voordat hij de pagina leest, dus een datum met een voetnoot leest als de datum.
 - Een rode kaart met een VAR-controle (`{{rode kaart VAR|...}}`) is net als een andere rode kaart geen doelpunt.
 
@@ -2587,7 +2587,7 @@ Een wedstrijd die is uitgesteld en later gespeeld, staat op de pagina twee keer.
 Het eerste blok staat in de oorspronkelijke ronde en heeft geen score, of de score "Afgelast" of "Uitgesteld".
 Het tweede staat onder een kop `Inhaalronde <nummer>` en heeft de uitslag.
 In 2022/23 zijn dat RKC Waalwijk – Go Ahead Eagles (`Inhaalronde 17`) en Go Ahead Eagles – RKC Waalwijk (`Inhaalronde 25`).
-De reader werkt zo (zie _Een wedstrijd onder Inhaalronde telt voor de ronde waaruit hij is uitgesteld, en vervangt het blok zonder uitslag_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)):
+De reader werkt zo (zie _Een wedstrijd onder Inhaalronde telt voor de ronde waaruit hij is uitgesteld, en vervangt het blok zonder uitslag_ in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/)):
 
 - Een kop `Inhaalronde <nummer>` is een ronde van de competitie, en het nummer is de ronde van de wedstrijd.
   Een wedstrijd van sc Heerenveen onder `Inhaalronde 17` heeft dus de ronde `Speelronde 17`, dezelfde sleutel als het blok in de oorspronkelijke ronde.
@@ -2616,7 +2616,7 @@ De reader werkt zo (zie _Een wedstrijd onder Inhaalronde telt voor de ronde waar
 De import leest ook de selectie van sc Heerenveen 1 (mannen) bij de Nederlandse Wikipedia, voor de lijst met spelers op de zoekpagina (#107) en voor de optredens, doelpunten en assists per speler (#407).
 Hij bewaart haar in `players`, de cijfers in `player_season_stats`, de gezondheid in `squad_imports` en de pagina in `wikipedia_pages` (zie de [README van `@fansite/db`](../../packages/db/README.md)).
 De bron, de licentie (CC BY-SA 4.0), de controles en het uur tussen twee lezingen zijn die van de wedstrijden.
-Waarom dezelfde bron en waarom de zoekterm een eigen kolom is, staat in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
+Waarom dezelfde bron en waarom de zoekterm een eigen kolom is, staat in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
 ### Welke pagina
 
@@ -3049,7 +3049,7 @@ Hij doet dit:
   Twee regels hebben een `correction`: de groepswedstrijd tegen Emmen (12 augustus 1995) en de achtste finale bij NEC (11 februari 1998) staan in het bestand met de verkeerde kant, en de stap leest ze zoals Wikipedia ze heeft (thuis, 2-1; uit, 3-1).
   Zeven datums van bekerwedstrijden zijn in de bestanden hersteld en staan met hun oude datum in `oldSiteDateCorrections`.
   De migratie `0122_set_old_cup_round_names` zet de 58 opgeslagen rijen bij de deploy op hun naam, en de eerste import daarna past negen rijen aan: de zeven datums en de kant en de uitslag van Emmen en NEC.
-- De opmerking van de uitslag geeft verlenging en strafschoppen (zie de beslissing in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)).
+- De opmerking van de uitslag geeft verlenging en strafschoppen (zie de beslissing in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/)).
 - `dt` is Amsterdamse tijd.
   Bij `00:00` blijft `kickoff_at` leeg en is het een datum zonder tijd.
 - `note` krijgt alleen de opmerkingen van de oude redactie die een feit zijn voor een bezoeker; de rest staat in de beslissing en wordt niet gekopieerd.
@@ -3091,7 +3091,7 @@ Dezelfde lijst geeft bij een tweede run geen tweede wijziging, en een lijst die 
 Over zo'n wijziging gaat geen mail uit, en de import neemt haar nooit zelf over.
 Een eigen doelpunt telt voor de club die ervan profiteert, de minuut 0 is een lege minuut en `penalty` is waar bij `strafschop`, `srafschop` en `penalty`.
 De stap raakt alleen wedstrijden met de bron `oude-fansite` en laat een wedstrijd met doelpunten van de redactie of een opgeslagen verslag zoals hij is.
-De redenen staan in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
+De redenen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
 #### De stap opstellingen
 
@@ -3241,7 +3241,7 @@ Op acceptatie start je de opdracht in GitHub met de workflow _Import old site_, 
 `pnpm --filter @fansite/importer import:match-reports` (op de host `import.mjs --match-reports`) geeft de wedstrijden van 2020/21 tot en met 2025/26 zonder verslag een verslag met opstelling, wissels, kaarten en gemiste strafschoppen.
 Wikipedia heeft die gegevens niet, en TheStatsAPI is hiervoor eenmalig de bron.
 De service heeft sc Heerenveen pas vanaf september 2020, dus eerdere seizoenen kunnen hier niet bij.
-De beslissingen staan in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
+De beslissingen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
 **De licentie:** verslagen en statistieken per wedstrijd met de bron TheStatsAPI vallen niet onder CC BY-SA 4.0.
 We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie van TheStatsAPI voor nodig.
@@ -3332,7 +3332,7 @@ De opdracht vervangt haar eigen verslagen bij een volgende run, dus draai haar o
 `pnpm --filter @fansite/importer import:match-statistics` (op de host `import.mjs --match-statistics`) schrijft per wedstrijd één rij in `match_statistics`, uit de bestanden `<id>-stats.json` van TheStatsAPI.
 De opdracht draait los van die van de verslagen: ze heeft geen verslag nodig, en ze raakt er geen (#2344).
 Op de wedstrijdpagina staan ze pas met #2345.
-De beslissingen staan in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
+De beslissingen staan in [`docs/beslissingen/importer/`](../../docs/beslissingen/importer/).
 
 **De licentie:** de statistieken met de bron TheStatsAPI vallen niet onder CC BY-SA 4.0, zoals de verslagen met die bron.
 

@@ -1,5 +1,5 @@
 # Dependabot keeps the dependencies and the GitHub Actions up to date, once a week. Why, and what it
-# doesn't update, is in docs/beslissingen/werkruimte.md, under "Dependabot in plaats van Renovate".
+# doesn't update, is in docs/beslissingen/werkruimte/, under "Dependabot in plaats van Renovate".
 #
 # Updates are Conventional Commits, since their titles land on main as squash commits: fix(deps) for
 # what runs in production, which release-please releases, and chore for everything else.
@@ -43,11 +43,11 @@ updates:
         update-types: [minor, patch]
     ignore:
       # TypeScript 7 has no JavaScript API yet; see "TypeScript 6 in plaats van 7" in
-      # docs/beslissingen/designsysteem.md.
+      # docs/beslissingen/designsysteem/.
       - dependency-name: typescript
         versions: ['>=7']
       # The host runs Node 24; see "Renovate blijft bij MariaDB 10.11 en Node 24" in
-      # docs/beslissingen/werkruimte.md.
+      # docs/beslissingen/werkruimte/.
       - dependency-name: '@types/node'
         versions: ['>=25']
 

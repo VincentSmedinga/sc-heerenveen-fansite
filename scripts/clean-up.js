@@ -1,7 +1,7 @@
 // Cleans up what sessions leave behind on this computer: worktrees, local and remote branches,
 // the databases `fansite_<name>` and a stale slot of the heavy checks.
 // The decision "Eén opdracht met vaste controles ruimt op, droog tenzij `--yes`" in
-// docs/beslissingen/werkwijze.md says why.
+// docs/beslissingen/werkwijze/ says why.
 //
 //   node scripts/clean-up.js         shows what would be removed and what stays, and why
 //   node scripts/clean-up.js --yes   removes it, and prints every removal

@@ -64,7 +64,7 @@ Voor een artikel betekent het:
 - **Schrijf in eigen woorden.**
   Neem geen alinea's over van een ander.
   Een korte zin tussen aanhalingstekens kan, met de naam van de bron erbij.
-  Een kop van een ander citeer je zoals hij is gepubliceerd, ook met SC Heerenveen met hoofdletters (zie _sc Heerenveen met kleine letters_ in `beslissingen/redactie.md`).
+  Een kop van een ander citeer je zoals hij is gepubliceerd, ook met SC Heerenveen met hoofdletters (zie _sc Heerenveen met kleine letters_ in `beslissingen/redactie/`).
 - **Eigen tekst schrijft de club als sc Heerenveen**, met een kleine s en c, ook aan het begin van een zin.
 - **Alles komt van onze server** (principe 3).
   Een link naar een andere site mag, want die volgt de lezer pas na een klik.
@@ -157,7 +157,7 @@ Lokaal werkt `docker compose exec mariadb mariadb fansite`, en dan eerst `SET NA
 
 ### 1. Zoek het nummer van je account
 
-Het artikel hoort bij een account van het beheer (zie _Inloggen voor het beheer met een link per e-mail, zonder wachtwoord_ en _Accounts voor het beheer maken we met een opdracht op de host_ in `beslissingen/site.md`).
+Het artikel hoort bij een account van het beheer (zie _Inloggen voor het beheer met een link per e-mail, zonder wachtwoord_ en _Accounts voor het beheer maken we met een opdracht op de host_ in `beslissingen/site/`).
 Zoek het nummer op:
 
 ```sql
@@ -279,7 +279,7 @@ Artikelen en versies die er nog mee zijn opgeslagen, zijn bij het starten van de
   Een artikel is gepubliceerd als `published_at` gevuld is en niet na het moment van nu ligt.
 - `readArticleDocument` in `packages/shared/src/article-document.ts` controleert de JSON van de tekst tegen de lijst met wat mag, en `apps/site/src/ArticleText.tsx` maakt er elementen van.
   Er is geen `dangerouslySetInnerHTML`, en de tests (`article-document.test.ts` en `ArticleText.test.tsx`) proberen HTML, `javascript:`-adressen, `//evil.example`, een diepe nesting en teksten van een miljoen tekens.
-- `migrateArticleBodies` in `packages/db/src/article-body-migration.ts` heeft de artikelen en versies in de oude opmaak omgezet naar JSON (zie _Artikelen schrijven vraagt JavaScript, lezen niet_ en de beslissing erboven in `beslissingen/redactie.md`).
+- `migrateArticleBodies` in `packages/db/src/article-body-migration.ts` heeft de artikelen en versies in de oude opmaak omgezet naar JSON (zie _Artikelen schrijven vraagt JavaScript, lezen niet_ en de beslissing erboven in `beslissingen/redactie/`).
 - Het beheer staat in `apps/site/src/app/beheer/artikelen` (de lijst, het formulier, de serveracties en het voorbeeld).
   De queries en de wijzigingen staan in `apps/site/src/beheer/articles.ts`, de controle van het formulier in `article-form.ts`.
   Elke serveractie begint met `requireRole` voor elke rol; een auteur slaat alleen zijn eigen artikel op, publiceert het en trekt het in, en elke wijziging schrijft met `recordAction` in dezelfde transactie een regel in het logboek.
