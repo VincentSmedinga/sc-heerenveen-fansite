@@ -26,3 +26,4 @@
 - **Later:** zie _Op /wedstrijden hebben de kaarten met cijfers een zacht en een warm vlak, en de uitslagen staan in de hoofdkolom_.
   De uitslagen staan nu in de hoofdkolom na het programma, en de volgorde op een telefoon is Programma, Uitslagen, Stand, Doelpuntenmakers, De nul gehouden en Doelpunten per kwartier; de breedtes blijven.
 - **Later:** zie _De site heeft vier onderdelen: Nieuws, Wedstrijden, Statistieken en Forum_ (31 oktober 2026): de kaarten met cijfers verhuizen naar `/statistieken`, dus de zijbalk van `/wedstrijden` houdt van die kaarten alleen de Stand.
+- **Later:** zie _In het lopende seizoen staat de stand onder het programma_ (24 december 2026, #2546).

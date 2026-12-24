@@ -15,3 +15,4 @@
 - **Later:** vult _Het hoofdmenu kiest het onderdeel en de subpagina uit het pad_ (31 oktober 2026) aan: op een artikel van de redactie is Nieuws niet meer `aria-current="page"`, maar `aria-current="true"`, en Redactie is de huidige subpagina.
   Dat verkleint ook het nadeel dat daar stond.
   Het vult _De homepage en het nieuws zijn twee pagina's, en het forum staat bovenaan de zijbalk van de homepage_ (1 november 2026) aan: de balk van Nieuws heeft ook Redactie.
+- **Later:** (24 december 2026, #2546) in de balk heet Redactie nu "Van de redactie"; de kop van de pagina blijft Redactie.
