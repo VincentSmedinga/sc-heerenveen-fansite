@@ -56,8 +56,16 @@ export function readValues(formData: FormData): ContactValues {
   }
 }
 
-const newLine = /[\r\n\u2028\u2029]/
-const lengthOf = (value: string) => [...value].length
+export const newLine = /[\r\n\u2028\u2029]/
+export const lengthOf = (value: string) => [...value].length
+
+/**
+ * An address, without a name in front of it: the visitor gives their address, and nobody
+ * else's.
+ */
+export function isAddress(value: string) {
+  return isMailbox(value) && !/[<>]/.test(value)
+}
 
 /**
  * The mail for the editors: the visitor's address as the reply address, and their answers in
@@ -119,14 +127,6 @@ export function validate(values: ContactValues): ContactErrors {
   }
 
   return errors
-}
-
-/**
- * An address, without a name in front of it: the visitor gives their address, and nobody
- * else's.
- */
-function isAddress(value: string) {
-  return isMailbox(value) && !/[<>]/.test(value)
 }
 
 function isLink(value: string) {

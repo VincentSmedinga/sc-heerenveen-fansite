@@ -129,6 +129,32 @@ const lists = {
   },
 }
 
+/**
+ * The player and the list of the address, or how it ends: not found, moved or a failed reading.
+ * The form Help mee reads it too, to know whether the address is a page.
+ */
+export async function loadList(kind: ListKind, slug: string) {
+  const loaded = await loadPlayerPage(slug)
+
+  if (loaded.kind !== 'found') {
+    return loaded
+  }
+
+  let facts: PlayerSeasonFacts
+
+  try {
+    facts = await loadPlayerSeasonFacts(loaded.page.personId)
+  } catch (error) {
+    console.error(`Could not read the list of a player for ${lists[kind].address(slug)}: ${reasonOf(error)}`)
+
+    return { kind: 'error' as const, reason: reasonOf(error) }
+  }
+
+  return hasList(facts, loaded.page.line, kind)
+    ? { facts, kind: 'found' as const, page: loaded.page }
+    : { kind: 'unknown' as const }
+}
+
 export async function playerListMetadata(kind: ListKind, slug: string): Promise<Metadata> {
   const loaded = await loadList(kind, slug)
 
@@ -238,27 +264,4 @@ export async function PlayerListPageView({
       <Page.Cell area="credit">{credit}</Page.Cell>
     </Page.Main>
   )
-}
-
-/** What the page reads of a player, or how it ends: not found, moved or a failed reading. */
-async function loadList(kind: ListKind, slug: string) {
-  const loaded = await loadPlayerPage(slug)
-
-  if (loaded.kind !== 'found') {
-    return loaded
-  }
-
-  let facts: PlayerSeasonFacts
-
-  try {
-    facts = await loadPlayerSeasonFacts(loaded.page.personId)
-  } catch (error) {
-    console.error(`Could not read the list of a player for ${lists[kind].address(slug)}: ${reasonOf(error)}`)
-
-    return { kind: 'error' as const, reason: reasonOf(error) }
-  }
-
-  return hasList(facts, loaded.page.line, kind)
-    ? { facts, kind: 'found' as const, page: loaded.page }
-    : { kind: 'unknown' as const }
 }

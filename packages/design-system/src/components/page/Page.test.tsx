@@ -432,3 +432,20 @@ describe('the order of the top of a page', () => {
     expect(screen.getByRole('main').contains(menu)).toBe(false)
   })
 })
+
+describe('Page.Invitation', () => {
+  it('is a named region with one link, the whole line, and an arrow behind the last word', () => {
+    render(<Page.Invitation href="/meehelpen?pagina=%2F" label="Help mee" text="Weet je meer? Help mee" />)
+
+    const region = screen.getByRole('region', { name: 'Help mee' })
+    const link = screen.getByRole('link', { name: 'Weet je meer? Help mee' })
+
+    expect(region.contains(link)).toBe(true)
+    expect(link.getAttribute('href')).toBe('/meehelpen?pagina=%2F')
+    expect(link.querySelector('.hf-icon-word')?.textContent).toBe('mee')
+    expect(link.querySelector('.hf-icon-word svg')).not.toBeNull()
+    expect(region.className).toContain('hf-screen-only')
+    // Not an aside: the public pages have no complementary landmark (docs/toegankelijkheid.md).
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+})
