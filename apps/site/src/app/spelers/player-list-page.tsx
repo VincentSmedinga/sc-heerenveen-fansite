@@ -48,19 +48,13 @@ import { readMatchAddresses, readPlayerCredit } from './player-page'
 /** The line under the list of a season in which not every goal of ours has its maker. */
 export const unknownScorersNote = 'Niet van elke wedstrijd van dit seizoen kennen we de doelpuntenmakers.'
 
-/** What a season says when we don't know of any match in which he scored. */
-export const noKnownGoalsNote = 'Van dit seizoen weten we niet in welke wedstrijden hij scoorde.'
-
 /** The line at the foot of the page of his goals. */
 export const leftOutNote = 'Eigen doelpunten en doelpunten tegen ons tellen niet mee.'
 
 /** The lines of the other lists (#2526). */
 export const unknownAssistsNote = 'Niet van elk doelpunt van dit seizoen weten we wie de assist gaf.'
-export const noKnownAssistsNote = 'Van dit seizoen weten we niet in welke wedstrijden hij een assist gaf.'
 export const unknownCardsNote = 'Niet van elke wedstrijd van dit seizoen kennen we de kaarten.'
-export const noKnownCardsNote = 'Van dit seizoen weten we niet in welke wedstrijden hij een kaart kreeg.'
 export const unknownLineUpsNote = 'Niet van elke wedstrijd van dit seizoen kennen we de opstellingen.'
-export const noKnownCleanSheetsNote = 'Van dit seizoen weten we niet in welke wedstrijden hij de nul hield.'
 
 const cardIcons = {
   geel: { icon: 'yellowCard', label: 'Gele kaart' },
@@ -90,7 +84,6 @@ const lists = {
     heading: 'Assists van',
     listName: 'De assists van',
     missing: unknownAssistsNote,
-    nothing: noKnownAssistsNote,
     read: (facts: PlayerSeasonFacts, choice: CompetitionChoice) =>
       listWith(assistSeasonsOf(facts, choice), (done) => (
         <PlayerEventLine events={done.map((assist) => ({ ...assist, icon: 'assists', label: 'Assist' }))} />
@@ -104,7 +97,6 @@ const lists = {
     heading: 'Kaarten van',
     listName: 'De kaarten van',
     missing: unknownCardsNote,
-    nothing: noKnownCardsNote,
     read: (facts: PlayerSeasonFacts, choice: CompetitionChoice) =>
       listWith(cardSeasonsOf(facts, choice), (done: readonly ListedCard[]) => (
         <PlayerEventLine
@@ -120,7 +112,6 @@ const lists = {
     heading: 'Keer de nul van',
     listName: 'Keer de nul van',
     missing: unknownLineUpsNote,
-    nothing: noKnownCleanSheetsNote,
     read: (facts: PlayerSeasonFacts, choice: CompetitionChoice) =>
       listWith(cleanSheetSeasonsOf(facts, choice), () => null),
     switchLabel: 'De nul',
@@ -132,7 +123,6 @@ const lists = {
     heading: 'Doelpunten van',
     listName: 'De doelpunten van',
     missing: unknownScorersNote,
-    nothing: noKnownGoalsNote,
     read: (facts: PlayerSeasonFacts, choice: CompetitionChoice) =>
       listWith(goalSeasonsOf(facts, choice), (done) => <PlayerGoalLine goals={done} />),
     switchLabel: 'Doelpunten',
@@ -238,7 +228,7 @@ export async function PlayerListPageView({
         matchHref: ({ competition, round, season }) => addresses.get(season)?.get(`${competition}|${round}`),
         missing: list.missing,
         name: `${list.listName} ${page.name}`,
-        nothing: list.nothing,
+        nothing: list.missing,
       })}
       {kind === 'goals' ? (
         <Page.Cell area="note">
