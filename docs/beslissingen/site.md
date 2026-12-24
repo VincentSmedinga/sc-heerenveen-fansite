@@ -13603,6 +13603,7 @@
   De opdracht `introductions check` noemt de teksten van wie het feitenblad is veranderd.
 - **Alternatieven:** zinnen uit sjablonen in code (vlak en steeds hetzelfde); met de hand schrijven; een tabel met een veld in het beheer; de host die zelf de API aanroept.
 - **Later:** zie _Een inleiding noemt alleen volledige totalen_ in `redactie.md` (23 december 2026): het feitenblad heeft alleen nog volledige totalen en ook vaste voetbalfeiten (#2444).
+- **Later:** zie _Ook de huidige selectie krijgt een inleiding, die elk kwartaal wordt ververst_ in `redactie.md` (24 december 2026): niet alleen een oud-speler.
 
 ## De inleiding van een speler staat los, zonder kop of kaart
 

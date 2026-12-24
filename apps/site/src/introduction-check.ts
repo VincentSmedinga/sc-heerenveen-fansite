@@ -141,26 +141,30 @@ function numbersOf(sheet: FactSheet) {
   const minutes = [...matches, ...against].flatMap((match) => match.goals.flatMap((goal) => goal.split('+')))
 
   // A count over the lists is a total too: it is only complete with every report, or for his
-  // goals with every maker of ours. A count of matches or goals against us never is.
-  const matchCounts = sheet.allReports
-    ? [
-        matches.length,
-        starts.length,
-        substitutes.length,
-        ...countsPer(matches, (match) => match.competition),
-        ...countsPer(matches, opponentOf),
-      ]
-    : []
-  const goalCounts = sheet.allScorers
-    ? [
-        ...countsPer(
-          matches,
-          (match) => match.competition,
-          (match) => match.goals.length,
-        ),
-        ...countsPer(matches, opponentOf, (match) => match.goals.length),
-      ]
-    : []
+  // goals with every maker of ours. A count of matches or goals against us never is. For a
+  // player of the current squad the lists still grow, so they are not counted at all (#2506).
+  const growing = sheet.runningSeason !== undefined
+  const matchCounts =
+    sheet.allReports && !growing
+      ? [
+          matches.length,
+          starts.length,
+          substitutes.length,
+          ...countsPer(matches, (match) => match.competition),
+          ...countsPer(matches, opponentOf),
+        ]
+      : []
+  const goalCounts =
+    sheet.allScorers && !growing
+      ? [
+          ...countsPer(
+            matches,
+            (match) => match.competition,
+            (match) => match.goals.length,
+          ),
+          ...countsPer(matches, opponentOf, (match) => match.goals.length),
+        ]
+      : []
 
   return new Set<number | undefined>([
     ...figures(sheet.totals),
@@ -237,6 +241,12 @@ const doubtWords =
 
 /** Words that need every report of his seasons, unless a fixed fact says them. */
 const completeWords = /(?<!\p{L})(?:meestal|vaak|altijd|laatste|eerst|eerste|enige|nooit)(?!\p{L})/giu
+
+/** Words that say when "now" is, which a text of the current squad may not use (#2506). */
+const nowWords = /(?<!\p{L})(?:tot\s+nu\s+toe|dit\s+seizoen|nu)(?!\p{L})/giu
+
+/** Words that stop being true when a player of the current squad plays again. */
+const ageingWords = /(?<!\p{L})(?:meestal|vaak|altijd|laatste|enige|nooit)(?!\p{L})/giu
 
 /** Set phrases that say nothing about the player. */
 const setPhrases =
@@ -340,6 +350,15 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
 
   for (const [word] of text.matchAll(doubtWords)) {
     findings.push(`"${word}" can't be said: say what we know, or leave it out`)
+  }
+
+  if (sheet.runningSeason !== undefined) {
+    for (const [word] of text.matchAll(nowWords)) {
+      findings.push(`"${word}" can't be said of the current squad: name the date or the season`)
+    }
+    for (const [word] of text.replaceAll(setPhrases, '').matchAll(ageingWords)) {
+      findings.push(`"${word}" can't be said of the current squad: it stops being true when he plays again`)
+    }
   }
 
   if (!sheet.allReports) {
