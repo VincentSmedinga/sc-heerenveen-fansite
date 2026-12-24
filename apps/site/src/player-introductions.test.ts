@@ -23,7 +23,7 @@ describe('player-introductions.json', () => {
     ['a round that is no number of an issue', { ...entry, round: 0 }],
     ['the sentence of before', { ...entry, summary: 'Een zin over sc Heerenveen.' }],
     ['a line break in the text', { ...entry, text: `${words(20)}\n${words(20)}` }],
-    ['34 words', { ...entry, text: words(34) }],
+    ['14 words', { ...entry, text: words(14) }],
     ['111 words', { ...entry, text: words(111) }],
     ['a hash that is none', { ...entry, factsHash: 'abc' }],
   ])('refuses %s', (_name, value) => {
@@ -31,7 +31,7 @@ describe('player-introductions.json', () => {
   })
 
   it.each([
-    ['35 words', { ...entry, text: words(35) }],
+    ['15 words', { ...entry, text: words(15) }],
     ['110 words', { ...entry, text: words(110) }],
   ])('takes %s', (_name, value) => {
     expect(introductionsSchema.safeParse({ 'piet-test': value }).success).toBe(true)

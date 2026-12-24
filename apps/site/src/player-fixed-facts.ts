@@ -14,12 +14,17 @@ const oneLine = z
 const year = z.int().min(1900).max(2100)
 /**
  * Where a fact comes from: the archive or a hint of the editors (#2507), each alone or with the
- * Dutch Wikipedia.
+ * Dutch Wikipedia, or the Dutch Wikipedia alone (#2553).
  */
-const source = z.enum(['archive', 'archive and Wikipedia', 'hint', 'hint and Wikipedia'])
+const source = z.enum(['archive', 'archive and Wikipedia', 'hint', 'hint and Wikipedia', 'Wikipedia'])
 
 const factsSchema = z
   .strictObject({
+    /**
+     * The title of his article on the Dutch Wikipedia, which his page credits when a fact of
+     * him comes from Wikipedia alone (#2553).
+     */
+    article: oneLine.optional(),
     /** The clubs he played for before or after ours, with the year he came or went. */
     clubs: z
       .array(z.strictObject({ club: oneLine, source, when: z.enum(['before', 'after']), year }))
@@ -45,7 +50,14 @@ const factsSchema = z
       .min(1)
       .optional(),
   })
-  .refine((facts) => Object.keys(facts).length > 0, 'holds no fact')
+  .refine((facts) => Object.keys(facts).some((key) => key !== 'article'), 'holds no fact')
+  .refine((facts) => facts.article !== undefined || !hasWikipediaFact(facts), 'has a fact of Wikipedia and no article')
+
+/** Whether one of the facts comes from the Dutch Wikipedia alone. */
+export const hasWikipediaFact = (facts: object) =>
+  Object.values(facts).some(
+    (list) => Array.isArray(list) && list.some((fact: { source?: string }) => fact.source === 'Wikipedia'),
+  )
 
 /** What the file holds: the facts for each slug. */
 export const fixedFactsSchema = z.record(z.string().refine(isPlayerSlug, 'is no address of a player'), factsSchema)

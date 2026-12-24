@@ -11,3 +11,4 @@
 - **Waarom:** een woord als "zeker" maakt de lezer onzeker en legt de nadruk op wat ontbreekt, en een kaal onvolledig totaal is niet waar.
 - **Alternatieven:** een minimum met "zeker", of het onvolledige totaal zonder voorbehoud.
 - **Later:** zie _Ook de huidige selectie krijgt een inleiding, die elk kwartaal wordt ververst_ (24 december 2026): voor de huidige selectie valt elk totaal weg.
+- **Later:** zie _De Nederlandse Wikipedia mag een bron zijn voor vaste voetbalfeiten_ (24 december 2026): aantallen voor ons uit Wikipedia mogen als vast feit, tenzij onze gegevens ze tegenspreken (#2553).

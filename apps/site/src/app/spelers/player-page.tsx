@@ -20,6 +20,7 @@ import { playerAsideOf } from '#src/player-aside'
 import { type CareerMomentChoice, careerMoments } from '#src/player-career'
 import { goalQuartersOf, howHePlayedOf, howPerMatchOf, playerRecordOf, seasonBarsOf } from '#src/player-charts'
 import { playerDescription } from '#src/player-description'
+import { hasWikipediaFact } from '#src/player-fixed-facts'
 import { playerKeyFigures } from '#src/player-key-figures'
 import { playerListLinks } from '#src/player-lists'
 import { type PlayerMilestones, playerMilestonesOf } from '#src/player-milestones'
@@ -134,7 +135,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const againstAddresses = await readMatchAddresses(against?.map(({ season }) => season) ?? [])
   const stories = await readFanStories({ personId: page.personId })
   const aside = playerAsideOf(seasons ?? [], facts ?? {}, page.line === 'doelman')
-  const credit = await readPlayerCredit(page, against, facts?.fromStatsApi === true)
+  const credit = await readPlayerCredit(page, against, facts?.fromStatsApi === true, factsArticleOf(page))
 
   // The choice between all the matches and the Eredivisie, only where there is one to make.
   const switchAddress = options.length > 0 ? playerAddress(page.slug) : undefined
@@ -346,8 +347,14 @@ export async function readMatchAddresses(seasons: Iterable<string>) {
  * TheStatsAPI the credit names it, and the licence is only for the results and goals (#2177).
  * Without an article the seasons alone are credited, and without any page there is no credit.
  * When the pages of the seasons can't be read, his article is credited and the log says so.
+ * `factsArticle` is the Dutch article behind a fact of his text (#2553), credited once.
  */
-export async function readPlayerCredit(page: PlayerPage, against: AgainstMatch[] | undefined, fromStatsApi: boolean) {
+export async function readPlayerCredit(
+  page: PlayerPage,
+  against: AgainstMatch[] | undefined,
+  fromStatsApi: boolean,
+  factsArticle?: string,
+) {
   const seasons = [...new Set([...page.seasons, ...(against?.map(({ season }) => season) ?? [])])]
   const { readAt, wikipedia } = page
   let pages: PublicSeasonWikipediaPage[] = []
@@ -359,13 +366,25 @@ export async function readPlayerCredit(page: PlayerPage, against: AgainstMatch[]
     console.error(`Could not read the pages of the seasons for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
   }
 
+  const articles =
+    wikipedia === undefined
+      ? []
+      : [{ href: wikipediaUrl(wikipedia.title, wikipedia.language), name: wikipedia.title, readAt }]
+
+  if (factsArticle !== undefined) {
+    const href = wikipediaUrl(factsArticle, 'nl')
+
+    if (articles.every((article) => article.href !== href)) {
+      // Two links with the same words to two pages need telling apart.
+      const clash = articles.some((article) => article.name === factsArticle)
+
+      articles.push({ href, name: clash ? `${factsArticle} (Nederlandse Wikipedia)` : factsArticle, readAt: undefined })
+    }
+  }
+
   return (
     <OpponentsCredit
-      article={
-        wikipedia === undefined
-          ? undefined
-          : { href: wikipediaUrl(wikipedia.title, wikipedia.language), name: wikipedia.title, readAt }
-      }
+      articles={articles}
       data="spelersgegevens"
       edited={page.edited}
       fromStatsApi={fromStatsApi}
@@ -375,6 +394,16 @@ export async function readPlayerCredit(page: PlayerPage, against: AgainstMatch[]
       squad={{ pages: squadPages, seasons: page.seasons }}
     />
   )
+}
+
+/**
+ * The Dutch article his page has to credit for its text: that of his fixed facts, when he has a
+ * text and one of them comes from Wikipedia alone (#2553).
+ */
+function factsArticleOf({ fixedFacts, introduction }: PlayerPage) {
+  return introduction !== undefined && fixedFacts !== undefined && hasWikipediaFact(fixedFacts)
+    ? fixedFacts.article
+    : undefined
 }
 
 /** The line of a player as a word with a capital, such as `Aanvaller`. */

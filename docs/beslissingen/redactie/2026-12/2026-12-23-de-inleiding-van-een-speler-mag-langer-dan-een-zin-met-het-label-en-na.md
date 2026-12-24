@@ -9,3 +9,4 @@
   De projecteigenaar leest elke tekst op de pagina zelf.
 - **Alternatieven:** een voetnoot; alleen "AI"; een label in paars of een kleurverloop; de pull request zelf als goedkeuring.
 - **Later:** zie _Een inleiding noemt alleen volledige totalen_ en _Vaste voetbalfeiten uit de levensverhalen in het archief mogen in een inleiding_ (23 december 2026): de feiten komen ook uit het archief, en een onvolledig totaal valt weg (#2444).
+- **Later:** zie _Een inleiding van ongeveer vijf zinnen over zijn tijd bij ons_ (24 december 2026): de lengte en de opzet staan daar (#2553).

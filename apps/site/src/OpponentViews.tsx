@@ -739,7 +739,7 @@ export function competitionCounts(meetings: readonly Meeting[]) {
  * importer has read none of them.
  */
 export function OpponentsCredit({
-  article,
+  articles = [],
   data,
   edited,
   fromStatsApi = false,
@@ -749,8 +749,8 @@ export function OpponentsCredit({
   squad,
   wikidata = false,
 }: {
-  /** The article of a player, which stands in front of the pages of the seasons. */
-  article?: undefined | { href: string; name: string; readAt: Date | undefined }
+  /** The articles of a player, which stand in front of the pages of the seasons. */
+  articles?: readonly { href: string; name: string; readAt: Date | undefined }[]
   /** What of the page is under the licence, when it is not all of the match data. */
   data?: string | undefined
   edited: boolean
@@ -771,7 +771,7 @@ export function OpponentsCredit({
   const dutchPagesOf = (season: string) =>
     squadPages.filter((page) => page.season === season && !isEnglishPage(page.title)).length
   const listed = [
-    ...(article === undefined ? [] : [article]),
+    ...articles,
     ...pages
       .filter((page) => seasons.includes(page.season))
       .map((page) => ({

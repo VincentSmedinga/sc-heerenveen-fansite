@@ -26,7 +26,7 @@ Heeft het feitenblad te weinig voor een tekst die meer zegt dan de cijfers, dan 
   "<slug>": {
     "factsHash": "<de factsHash van het feitenblad>",
     "round": <nummer van het issue>,
-    "text": "<één alinea van 35 tot en met 110 woorden>"
+    "text": "<één alinea van 15 tot en met 110 woorden>"
   }
 }
 ```
@@ -86,6 +86,8 @@ Nieuwe of gewijzigde steekwoorden veranderen de `factsHash`, dus `check` noemt d
 
 ## Wat op het blad staat
 
+Het blad noemt per seizoen dat voorbij is op welke plaats we eindigden (`finish`, met de competitie).
+
 Het blad geeft alleen totalen die volledig zijn:
 
 - doelpunten, per seizoen en in totaal, alleen als van elk doelpunt van sc Heerenveen in die seizoenen de maker bekend is (`allScorers`);
@@ -106,7 +108,7 @@ De wedstrijden zelf staan er wel op, en de cijfers van afgeronde seizoenen ook.
 
 - Niet: "nu", "dit seizoen" en "tot nu toe".
 - Ook niet: "meestal", "vaak", "altijd", "laatste", "enige" en "nooit".
-  Vaste woorden zoals "de laatste speeldag" mogen wel, en "eerste" mag als het blad elk verslag heeft.
+  Vaste woorden zoals "de laatste speeldag" mogen wel, en "eerste" mag volgens _Regels voor de tekst_.
 - Niet tellen over de lijsten, ook niet "drie keer tegen Ajax".
 - Geen "speelt", "is" of "draagt" over iets wat morgen anders kan zijn, zoals zijn rugnummer of zijn plek in het elftal.
   Schrijf in de verleden tijd.
@@ -120,12 +122,14 @@ De teksten van de huidige selectie worden elk kwartaal ververst, in de eerste we
 
 ## Vaste voetbalfeiten
 
-`player-fixed-facts.json` bewaart per speler voetbalfeiten uit de levensverhalen in het archief van de Fansite en uit steekwoorden van de redactie, in eigen woorden.
+`player-fixed-facts.json` bewaart per speler voetbalfeiten in eigen woorden.
+Ze komen uit de levensverhalen in het archief van de Fansite, uit steekwoorden van de redactie of uit de Nederlandse Wikipedia.
 De tekst van een levensverhaal komt nooit in de repository.
 
 ```json
 {
   "<slug>": {
+    "article": "<titel van zijn artikel op de Nederlandse Wikipedia>",
     "clubs": [{ "club": "<naam>", "when": "before", "year": 1990, "source": "archive" }],
     "internationals": [{ "team": "<land>", "caps": 12, "year": 1995, "source": "archive" }],
     "prizes": [{ "prize": "<prijs>", "club": "<club>", "year": 1996, "source": "archive and Wikipedia" }],
@@ -136,18 +140,30 @@ De tekst van een levensverhaal komt nooit in de repository.
 ```
 
 - Elk soort feit mag ontbreken, en `caps`, `year` bij een interland en `club` bij een prijs ook.
+- `article` is verplicht als een feit `source` `Wikipedia` heeft.
+  De pagina van de speler noemt dat artikel dan onder Bronnen, als hij een tekst heeft.
+  Neem de titel precies over, zoals die in `persons.wikipedia_page` staat als dat een Nederlands artikel is, dan staat het er niet twee keer.
 - `when` is `before` of `after`: een club waar hij voor of na sc Heerenveen speelde, met het jaar waarin hij kwam of ging.
 - `internationals` zijn interlands van het eerste nationale elftal; `team` is het land, zoals "Denemarken".
 - `matches` is een bijzonderheid van een wedstrijd die op het blad staat, met de dag van die wedstrijd.
 - `other` is een feit dat niet bij een club, interland, prijs of wedstrijd past; `year` mag ontbreken.
 - `source` is `archive and Wikipedia` als Wikipedia het feit bevestigt, en anders `archive`.
   Voor een feit uit een steekwoord is dat `hint and Wikipedia` of `hint`.
+  Een feit dat alleen uit de Nederlandse Wikipedia komt, krijgt `Wikipedia`.
+
+**Uit Wikipedia mogen:** clubs, interlands, prijzen, het aanvoerderschap, een bijzonderheid van een wedstrijd en zijn competitiewedstrijden en -doelpunten voor ons.
+Aanvoerderschap en aantallen zijn een feit onder `other`, in woorden: "Speelde voor ons 61 competitiewedstrijden".
+Leg aantallen eerst naast onze gegevens.
+Spreken ze elkaar tegen, dan vallen ze weg.
+
+**Een record dat kan veranderen komt niet in een tekst**, zoals "topschutter aller tijden".
 
 **Welke feiten mogen:** alleen voetbalfeiten die waar blijven.
 Niet: citaten, oordelen, uiterlijk, privéleven, blessures en gezondheid, geld, contracten en alles wat alleen "nu" gold toen het verhaal werd geschreven.
 
 **Zo kijk je een feit na:** vergelijk het met de Nederlandse Wikipedia.
 Spreken die twee elkaar tegen, dan valt het feit weg.
+Ook wat ons blad en Wikipedia anders zeggen, zoals over zijn positie, blijft weg.
 Zegt Wikipedia er niets over, dan blijft het feit, met `source` `archive`.
 Noem het in de beschrijving van de pull request als "alleen uit het archief".
 
@@ -162,15 +178,80 @@ Noem het in de beschrijving van de pull request als "alleen uit het archief".
 
 ## Regels voor de tekst
 
-- Ongeveer 50 woorden, en tot ongeveer 100 als het verhaal dat draagt.
+Een tekst vertelt over de tijd van de speler bij ons (#2553).
+
+- Ongeveer vijf zinnen.
+  Weten we weinig, dan twee of drie.
+- De volgorde: wie hij is en waar hij vandaan kwam, hoe lang hij bij ons was, wat hij bij ons deed en waar hij daarna speelde.
 - Eén alinea, zonder regeleinde.
 - Alleen feiten van het blad, zonder oordeel en zonder reden.
+- Een cijfer of wedstrijd hoort erin als het iets zegt over zijn tijd bij ons: een seizoen, een finale, een grote zege of de strijd om een plek.
+  Een losse wedstrijd niet.
+- Hoogstens twee wedstrijden, en de zin zegt waarom ze ertoe doen.
+  Is het een debuut, een finale, een grote zege of een Europese wedstrijd, dan zegt de zin dat.
+- Geen datum tot op de dag.
+- Een positie zonder bijvoeglijk naamwoord krijgt geen lidwoord: "Verdediger Lucas Bijker", maar "De Deense middenvelder Daniel Jensen".
+- Een medespeler noemt de tekst alleen als de assists dat duidelijk laten zien, en zonder aantal.
+  Bijvoorbeeld: "Met Anthony Lurling legde Mika Nurmela over en weer doelpunten klaar."
 - Zeg wat we weten, en benoem niet wat we niet weten.
   Niet: "zeker", "die we kennen", "bekende", "kennen we", "weten we" en "in onze gegevens".
 - Heeft het blad niet elk verslag (`allReports` is `false`), dan ook niet "meestal", "vaak", "altijd", "laatste", "eerst", "eerste", "enige" en "nooit" over de speler, tenzij een vast voetbalfeit het zegt.
-  Vaste woorden zoals "Eerste divisie" en "de laatste speeldag" mogen wel.
+  Vaste woorden zoals "Eerste divisie", "de laatste speeldag" en "zijn eerste seizoen" mogen wel.
+  Kent het blad van elk doelpunt de maker (`allScorers`), dan mogen "enige" en "eerste" vlak vóór zijn doelpunten, zoals "zijn enige doelpunt".
 - Een uitslag met de thuisclub eerst, met een streepje: 3–1.
 - De schrijfwijzer van het hoofdstuk Redactie in Storybook.
 
+De controle meldt een datum tot op de dag, "de" voor een positie zonder bijvoeglijk naamwoord direct vóór een naam, en de woorden hierboven.
 Staat er een woord bij de bevindingen dat geen naam is, herschrijf de zin dan.
 Of voeg het woord toe aan de lijst in `introduction-check.ts`.
+
+## Voorbeelden
+
+Dit zijn voorbeelden voor de regels, geen teksten die al zijn nagekeken.
+Elk feit erin moet bij het schrijven op het blad staan of een vast voetbalfeit zijn.
+Is dat niet zo, dan verandert de zin.
+
+> Verdediger Lucas Bijker, geboren in São Paulo, kwam in 2015 van SC Cambuur naar ons.
+> Hij speelde twee seizoenen en 61 competitiewedstrijden.
+> In zijn eerste seizoen stond hij 22 keer in de basis.
+> In het tweede haalde hij met ons de kwartfinale van de beker.
+> Daarna vertrok hij naar het Spaanse Cádiz, en later speelde hij voor KV Mechelen.
+
+> Middenvelder Branco van den Boomen uit Veldhoven kwam in 2015 van FC Eindhoven.
+> In 2015/16 speelde hij voor ons 23 wedstrijden, waarvan zestien in de basis.
+> Zijn enige doelpunt voor ons was het winnende, in de blessuretijd bij Roda JC (1–2).
+> Daarna verhuurden we hem aan Willem II.
+> Later speelde hij voor Toulouse en Ajax.
+
+> De Belg Antoine Colassin kwam in 2022/23 op huurbasis van Anderlecht.
+> Hij speelde dat seizoen 24 competitiewedstrijden en maakte drie doelpunten.
+> Twee daarvan vielen in de uitwedstrijd bij PSV, die in 3–3 eindigde.
+> Met ons speelde hij ook in de play-offs tegen FC Twente.
+> Later kwam hij uit voor Beerschot en Sporting Charleroi.
+
+> Aanvaller Gerald Sibon uit Emmen speelde drie periodes bij ons, de eerste vanaf 2003, toen hij van Sheffield Wednesday kwam.
+> In 2003/04 maakte hij negentien doelpunten, waarna PSV hem haalde.
+> In 2007 keerde hij terug.
+> In 2009 schoot hij in de bekerfinale tegen FC Twente de beslissende strafschop binnen, en de club had haar eerste KNVB Beker.
+> Na een seizoen in Australië kwam hij in 2011 nog een keer terug.
+
+> De Deense middenvelder Daniel Jensen kwam in 1998 van B93 en speelde vijf seizoenen bij ons.
+> In 1999/00 werden we met hem tweede in de Eredivisie.
+> In het seizoen daarna scoorde hij in de Champions League tegen Olympiakos Piraeus (1–0), onze enige zege in dat toernooi.
+> Bij ons werd hij ook international van Denemarken.
+> Later speelde hij voor Real Murcia en Werder Bremen.
+
+> Doelman Erwin Mulder uit Pannerden kwam in 2015 van Feyenoord.
+> In 2015/16 stond hij in al zijn 37 wedstrijden in de basis.
+> Na drie jaar bij Swansea City keerde hij in 2020 terug, en in zijn tweede seizoen daarna werd hij aanvoerder.
+> Met ons haalde hij de halve finale van de beker in 2021 en de play-offs in 2022.
+> In vier seizoenen speelde hij 121 competitiewedstrijden voor ons.
+
+> De Australische verdediger Milan Blagojevic kwam in 1993 van Germinal Ekeren naar Heerenveen.
+> Hij bleef één seizoen.
+> Hij was international van Australië.
+
+> De Deense aanvaller Jacob Trenskow uit Aarhus kwam in 2024 van het Zweedse Kalmar FF.
+> In zijn eerste seizoen maakte hij zeven doelpunten voor ons.
+> In 2025/26 waren het er zestien, en hij stond in 37 van zijn 38 wedstrijden in de basis.
+> In mei 2026 scoorde hij ook in de play-offs, bij FC Utrecht.

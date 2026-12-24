@@ -139,6 +139,15 @@ describe('factSheetOf', () => {
     expect(factSheetOf(page, seasons, []).totals).toHaveProperty('seasons', 2)
   })
 
+  it('names our place in the league for a season that is over, and for no other', () => {
+    const standings = [{ competition: 'Eredivisie', position: 4, season: '2020/21' }]
+    const sheetAt = (now: string) => factSheetOf(page, facts, [], standings, new Date(now))
+
+    expect(sheetAt('2021-07-01').seasons[0]?.finish).toEqual({ competition: 'Eredivisie', position: 4 })
+    expect(sheetAt('2021-06-30').seasons[0]).not.toHaveProperty('finish')
+    expect(factSheetOf(page, facts, [], []).seasons[0]).not.toHaveProperty('finish')
+  })
+
   it('counts as the page does, with the home club first', () => {
     const sheet = factSheetOf(page, facts, [])
 
