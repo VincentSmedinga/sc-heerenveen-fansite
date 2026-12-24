@@ -13,6 +13,7 @@ import { RemoveStoryLine } from './TribuneCard'
 
 export function AllStoriesPage({
   back,
+  credit,
   line,
   nothing,
   stories,
@@ -20,6 +21,8 @@ export function AllStoriesPage({
 }: {
   /** The way back to the page of the match or the player, when there is one. */
   back: undefined | { href: string; label: string }
+  /** The fold "Bronnen", for a line with data of Wikipedia, at the end of the page. */
+  credit?: ReactNode
   /** The match or the name of the player, under the heading. */
   line: ReactNode
   /** What the page says without stories. */
@@ -29,8 +32,10 @@ export function AllStoriesPage({
   /** The address of the form. */
   write: string
 }) {
+  const main = stories === undefined ? ['stories'] : ['stories', 'write']
+
   return (
-    <Page.Main areas={pageAreas({ main: stories === undefined ? ['stories'] : ['stories', 'write'] })}>
+    <Page.Main areas={pageAreas({ main: credit ? [...main, 'source'] : main })}>
       <Page.Cell area="head">
         {back === undefined ? null : (
           <Text>
@@ -73,6 +78,7 @@ export function AllStoriesPage({
           </Page.Cell>
         </>
       )}
+      {credit ? <Page.Cell area="source">{credit}</Page.Cell> : null}
     </Page.Main>
   )
 }

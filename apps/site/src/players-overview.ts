@@ -41,6 +41,8 @@ export type PlayersOverview = {
   players: OverviewPlayer[]
   /** The first year of the oldest season of any player, such as `1990`. */
   since: string
+  /** Whether a player comes from Wikidata, which the credit then names. Absent: none does. */
+  wikidata?: true
 }
 
 type Row = {
@@ -237,10 +239,13 @@ export const getPlayersOverview = cacheFor(5 * 60 * 1000, async (): Promise<Play
       rowName: players.sourceName,
       season: players.season,
       slug: persons.slug,
+      source: players.source,
     })
     .from(players)
     .innerJoin(persons, eq(persons.id, players.personId))
     .where(and(isNotNull(players.personId), tookPart()))
 
-  return overviewOf(rows)
+  const overview = overviewOf(rows)
+
+  return rows.some((row) => row.source === 'wikidata') ? { ...overview, wikidata: true } : overview
 })

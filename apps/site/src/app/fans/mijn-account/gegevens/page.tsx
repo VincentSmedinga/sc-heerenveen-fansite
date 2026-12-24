@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { Card, DataTable, DescriptionList, Heading, Link, Page, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { getDatabase } from '#src/database'
 import { BackLink } from '#src/fans/BackLink'
 import { accountData, myDataPath, playedGames, slugOf } from '#src/fans/my-data'
@@ -41,6 +42,12 @@ export default async function MyDataPage() {
   const stories = await listStories(db, supporterId)
   const first = games[0]
   const played = games.filter((game) => game.data !== undefined)
+  // The tables name the matches of the games, and a story can be about any match.
+  const storySeasons = stories.flatMap(({ subject }) => (subject.kind === 'match' ? [subject.match.season] : []))
+  const credit =
+    played.length === 0 && storySeasons.length === 0
+      ? null
+      : await seasonsCredit({ also: storySeasons, seasons: played.length > 0 ? 'games' : [], squadSeasons: [] })
 
   return (
     <Page.Main areas={backAreas}>
@@ -122,6 +129,7 @@ export default async function MyDataPage() {
             </Card>
           ))
         )}
+        {credit}
         <Text appearance="meta">
           Geen IP-adres, geen browser, geen echte naam: die bewaren we niet.{' '}
           <Link href="/privacy#account">Privacy</Link>

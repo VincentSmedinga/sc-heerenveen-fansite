@@ -5,6 +5,7 @@ import { homeFirst } from '@fansite/design-system/score'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { AllStoriesPage } from '#src/AllStories'
 import { reasonOf } from '#src/errors'
 import { findStoryMatch } from '#src/fans/stories'
@@ -71,6 +72,8 @@ export default async function MatchStoriesPage({ params }: { params: Promise<Par
   const found = loaded.kind === 'found' ? loaded : undefined
   const clubSlug = wedstrijd.slice('yyyy-mm-dd-'.length)
 
+  const credit = found === undefined ? null : await seasonsCredit({ seasons: [found.season], squadSeasons: [] })
+
   return (
     <AllStoriesPage
       back={
@@ -78,6 +81,7 @@ export default async function MatchStoriesPage({ params }: { params: Promise<Par
           ? undefined
           : { href: reportAddress(found.season, found.match.matchDate, clubSlug), label: 'Terug naar de wedstrijd' }
       }
+      credit={credit}
       line={found === undefined ? undefined : matchLine(found.match)}
       nothing="Nog geen verhalen bij deze wedstrijd."
       stories={found === undefined ? undefined : await readStories({ matchId: found.match.id })}

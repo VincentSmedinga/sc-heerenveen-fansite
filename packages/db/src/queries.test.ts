@@ -11,6 +11,7 @@ import {
   listAllMatchDays,
   listAllMatches,
   listAllMatchGoals,
+  listAllSquadPages,
   listAllWikipediaPages,
   listArchivePage,
   listArchiveSources,
@@ -2897,6 +2898,20 @@ describe('the matches and the table of a season', () => {
 
     it('gives nothing while no page was read', async () => {
       expect(await listAllWikipediaPages(database.db)).toEqual([])
+    })
+  })
+
+  describe('listAllSquadPages', () => {
+    it('gives the pages of every squad, the newest season first, and no page of the matches', async () => {
+      await database.db
+        .insert(wikipediaPages)
+        .values([
+          ...madeUpWikipediaPages(now),
+          { ...madeUpSquadPage(now), season: '2025/26', title: 'Selectie 2025/26' },
+          madeUpSquadPage(now),
+        ])
+
+      expect((await listAllSquadPages(database.db)).map((page) => page.season)).toEqual(['2026/27', '2025/26'])
     })
   })
 

@@ -378,6 +378,19 @@ export async function listAllMatchGoals(db: Database) {
 }
 
 /**
+ * The Wikipedia pages of the squads of every season, newest season first and by title within
+ * a season, for the credit of a page that counts across squads. The matches have their own
+ * pages (`listAllWikipediaPages`).
+ */
+export function listAllSquadPages(db: Database) {
+  return db
+    .select({ readAt: wikipediaPages.readAt, season: wikipediaPages.season, title: wikipediaPages.title })
+    .from(wikipediaPages)
+    .where(eq(wikipediaPages.kind, 'squad'))
+    .orderBy(desc(wikipediaPages.season), asc(wikipediaPages.title))
+}
+
+/**
  * Every period of the staff with a role, whatever the season, in the order the periods began
  * (see `listStaffInSeason` for what a row holds). The seed holds some twenty rows per role.
  */

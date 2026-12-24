@@ -4,6 +4,7 @@ import { seasonOf } from '@fansite/db/season'
 import { CardLink, Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { getDatabase } from '#src/database'
 import { fansPath } from '#src/fans-paths'
 import { BackLink } from '#src/fans/BackLink'
@@ -113,6 +114,7 @@ export default async function PredictionPage() {
             ) : null}
           </>
         )}
+        {await seasonsCredit({ seasons: 'games' })}
       </Page.Cell>
       <GameSide
         cards={{

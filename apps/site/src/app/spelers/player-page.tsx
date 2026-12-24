@@ -1,18 +1,8 @@
+import type { PublicSeasonWikipediaPage } from '@fansite/db/queries'
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import {
-  AiLabel,
-  Card,
-  CountryName,
-  Heading,
-  KeyFigures,
-  Link,
-  Page,
-  PlayerName,
-  SourcesDisclosure,
-  Text,
-} from '@fansite/design-system'
+import { AiLabel, CountryName, Heading, KeyFigures, Link, Page, PlayerName, Text } from '@fansite/design-system'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { Fragment, type ReactNode } from 'react'
 
@@ -20,8 +10,10 @@ import { competitionMembers, competitionParam, leagueLabel, parseCompetition } f
 import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
-import { formatReadAt, wikipediaUrl } from '#src/match-format'
+import { wikipediaUrl } from '#src/match-format'
 import { seasonPageMetadata } from '#src/metadata'
+import { getSourcePages, getSquadSourcePages, type SquadSourcePage } from '#src/opponents'
+import { OpponentsCredit } from '#src/OpponentViews'
 import { pageAreas } from '#src/page-areas'
 import { type AgainstMatch, againstNewestFirst, loadAgainstMatches } from '#src/player-against'
 import { playerAsideOf } from '#src/player-aside'
@@ -52,7 +44,6 @@ import { getReportAddressesInTurn } from '#src/report-addresses-in-turn'
 import { playersPath, type SearchParams } from '#src/season-page'
 import { seasonAddress } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
-import { statsApiCreditProps } from '#src/stats-api-credit'
 import { readStories as readFanStories } from '#src/stories-read'
 import { withBranch } from '#src/title'
 import { TribuneCard } from '#src/TribuneCard'
@@ -142,6 +133,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const againstAddresses = await readMatchAddresses(against?.map(({ season }) => season) ?? [])
   const stories = await readFanStories({ personId: page.personId })
   const aside = playerAsideOf(seasons ?? [], facts ?? {}, page.line === 'doelman')
+  const credit = await readPlayerCredit(page, against, facts?.fromStatsApi === true)
 
   // The choice between all the matches and the Eredivisie, only where there is one to make.
   const switchAddress = options.length > 0 ? playerAddress(page.slug) : undefined
@@ -275,7 +267,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
               {goalQuarters === undefined ? null : <PlayerQuartersCard quarters={goalQuarters} />}
             </>
           }
-          credit={<PlayerCredit fromStatsApi={facts?.fromStatsApi === true} page={page} />}
+          credit={credit}
           record={record === undefined ? null : <PlayerRecordCard record={record} />}
           stories={stories === undefined ? null : <TribuneCard place={{ player: page.slug }} stories={stories} />}
         />
@@ -327,35 +319,6 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
 /** The line of a player as a word with a capital, such as `Aanvaller`. */
 function lineName(line: PlayerPage['line']) {
   return line === undefined ? undefined : `${line.charAt(0).toUpperCase()}${line.slice(1)}`
-}
-
-/**
- * The credit: Wikipedia with his article and the licence of our data, with the
- * sc Heerenveen Fansite when he played a season up to 2006/07. For a player whose article was
- * not read yet the time of reading falls away. When he stood in a report of TheStatsAPI
- * the credit names it, and the licence is only for the results and goals (#2177). A player
- * without an article has only our own data, so there is no credit.
- */
-function PlayerCredit({ fromStatsApi, page }: { fromStatsApi: boolean; page: PlayerPage }) {
-  const archive = page.seasons.some((season) => season <= lastArchiveSeason)
-  const { readAt, wikipedia } = page
-
-  if (wikipedia === undefined) {
-    return null
-  }
-
-  return (
-    <Card as="div" surface="transparent">
-      <SourcesDisclosure
-        archive={archive}
-        data="spelersgegevens"
-        edited={page.edited}
-        pages={[{ href: wikipediaUrl(wikipedia.title, wikipedia.language), name: wikipedia.title }]}
-        {...statsApiCreditProps(fromStatsApi)}
-        {...(readAt === undefined ? {} : { readAt: formatReadAt(readAt), readAtDateTime: readAt.toISOString() })}
-      />
-    </Card>
-  )
 }
 
 /**
@@ -503,6 +466,45 @@ async function readMatchAddresses(seasons: Iterable<string>) {
   )
 
   return addresses
+}
+
+/**
+ * The credit: Wikipedia with his article and the pages of the matches and the squads of his
+ * seasons, and of the seasons he played against us (#2168), with the licence of our data and
+ * the sc Heerenveen Fansite when one of them is up to 2006/07. For a player whose article was
+ * not read yet the time of reading is that of the other pages. When he stood in a report of
+ * TheStatsAPI the credit names it, and the licence is only for the results and goals (#2177).
+ * Without an article the seasons alone are credited, and without any page there is no credit.
+ * When the pages of the seasons can't be read, his article is credited and the log says so.
+ */
+async function readPlayerCredit(page: PlayerPage, against: AgainstMatch[] | undefined, fromStatsApi: boolean) {
+  const seasons = [...new Set([...page.seasons, ...(against?.map(({ season }) => season) ?? [])])]
+  const { readAt, wikipedia } = page
+  let pages: PublicSeasonWikipediaPage[] = []
+  let squadPages: SquadSourcePage[] = []
+
+  try {
+    ;[pages, squadPages] = await Promise.all([getSourcePages(), getSquadSourcePages()])
+  } catch (error) {
+    console.error(`Could not read the pages of the seasons for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
+  }
+
+  return (
+    <OpponentsCredit
+      article={
+        wikipedia === undefined
+          ? undefined
+          : { href: wikipediaUrl(wikipedia.title, wikipedia.language), name: wikipedia.title, readAt }
+      }
+      data="spelersgegevens"
+      edited={page.edited}
+      fromStatsApi={fromStatsApi}
+      pages={pages}
+      seasons={seasons}
+      source={seasons.some((season) => season <= lastArchiveSeason) ? 'both' : 'wikipedia'}
+      squad={{ pages: squadPages, seasons: page.seasons }}
+    />
+  )
 }
 
 /**

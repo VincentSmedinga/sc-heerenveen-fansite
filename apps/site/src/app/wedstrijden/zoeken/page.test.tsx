@@ -13,6 +13,23 @@ import MatchSearchPage, { generateMetadata } from './page'
 // Only the reading of the database is replaced: the search, the filters and the lines are real.
 vi.mock('#src/match-search-data', () => ({ findScorerMatches: vi.fn(), getSearchWorld: vi.fn() }))
 vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/matches', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getEditedMatches: vi.fn(async () => false),
+}))
+vi.mock('#src/opponents', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getSourcePages: vi.fn(async () => [
+    {
+      kind: 'standings',
+      language: 'nl',
+      readAt: new Date('2026-10-25T12:00:00Z'),
+      season: '2026/27',
+      title: 'Eredivisie 2026/27',
+    },
+  ]),
+  getSquadSourcePages: vi.fn(async () => []),
+}))
 
 let nextId = 1
 
@@ -137,7 +154,8 @@ describe('the page Zoeken in wedstrijden', () => {
     // Side by side where there is room, not in columns of one width, which broke the text.
     expect(html).toMatch(/<div class="hf-form-actions"><button[^]*?Toon wedstrijden[^]*?Wis alles<\/a><\/div>/u)
     expect(html).toContain('>Begin met een vraag</h2>')
-    expect(html).toContain('Bron: Wikipedia en het archief van de Fansite.')
+    expect(html).toContain('Van 1990 tot 2006 missen we bij een deel van de wedstrijden de doelpuntenmakers.')
+    expect(html).not.toContain('Bron:')
     expect(html).not.toContain('id="resultaten"')
     // One level: ten rows, and only Tegenstander and Seizoenen are open.
     expect(html).not.toContain('Meer filters')

@@ -4,6 +4,7 @@ import { seasonOf } from '@fansite/db/season'
 import { Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { getDatabase } from '#src/database'
 import { fansPath } from '#src/fans-paths'
 import { BackLink } from '#src/fans/BackLink'
@@ -96,6 +97,7 @@ export default async function FjouwerPage() {
         {supporter === undefined || last === undefined ? null : (
           <LastMatchCard item={last} now={now} standing={standing} supporterId={supporter.id} />
         )}
+        {await seasonsCredit({ seasons: 'games' })}
       </Page.Cell>
       <GameSide
         cards={{

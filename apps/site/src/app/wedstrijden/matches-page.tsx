@@ -213,7 +213,12 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
       )}
       <CoachesCard coaches={data.coaches} />
       {(data.matches.length > 0 || data.standings.length > 0 || announcements.length > 0) && (
-        <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
+        <SourceCredit
+          edited={data.edited}
+          pages={withGroupPages(data)}
+          season={data.season}
+          source={sourceOf(data.matches)}
+        />
       )}
       <EditorSources sources={editorSources} />
     </Page.Section>
@@ -380,4 +385,22 @@ function SeasonCourseLink({ href }: { href: string }) {
 /** The text with a capital at the start. */
 function sentenceStart(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/**
+ * The pages of the season with the page of each table of a group stage, which is credited under
+ * the whole page and not under its table (#2168).
+ */
+function withGroupPages({ groupStandings, pages }: MatchData): MatchData['pages'] {
+  const listed = new Set(pages.map((page) => page.title))
+  const groups = new Map(
+    groupStandings
+      .filter((row) => !listed.has(row.sourcePage))
+      .map((row) => [
+        row.sourcePage,
+        { kind: 'matches' as const, language: row.language, readAt: row.readAt, title: row.sourcePage },
+      ]),
+  )
+
+  return [...pages, ...groups.values()]
 }

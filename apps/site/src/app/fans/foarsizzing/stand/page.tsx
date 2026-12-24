@@ -4,6 +4,7 @@ import { seasonOf } from '@fansite/db/season'
 import { Button, Card, Field, Form, Heading, Page, SeasonPicker, Select, Text } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { fansPath } from '#src/fans-paths'
 import { BackLink } from '#src/fans/BackLink'
 import { logInPaths } from '#src/fans/log-in'
@@ -129,6 +130,7 @@ export default async function StandPage({
             <StandTable caption={caption} ranking={ranking} supporterId={supporterId} />
           )}
         </Card>
+        {await seasonsCredit({ seasons: 'games', squadSeasons: [] })}
       </Page.Cell>
     </Page.Main>
   )

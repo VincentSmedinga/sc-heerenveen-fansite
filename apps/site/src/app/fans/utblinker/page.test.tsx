@@ -35,6 +35,11 @@ const {
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof React>()), useActionState }))
 vi.mock('./actions', () => ({ saveRatingsAction: vi.fn() }))
+vi.mock('#src/all-seasons-credit', () => ({ seasonsCredit: vi.fn(async () => null) }))
+vi.mock('@fansite/db/match-reports', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  readMatchReport: vi.fn(async () => undefined),
+}))
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/fans/match-ratings', async (importOriginal) => ({
   ...(await importOriginal<object>()),

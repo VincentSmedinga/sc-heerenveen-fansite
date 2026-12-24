@@ -4693,6 +4693,7 @@
   Naam, geboortejaar, plaats, land en linie komen van Wikipedia en Wikidata, de wedstrijden voor 2007 uit het archief.
 - **Alternatieven:** een credit per blok (te veel herhaling).
 - **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
+- **Later:** de uitklap noemt naast het artikel van de speler ook de artikelen van de seizoenen op de pagina (24 december 2026, _Elke pagina met gegevens van Wikipedia noemt al haar artikelen_ in `redactie.md`).
 
 ## De getallen van een speler staan in de tabel Per seizoen, niet nog een keer in de loopbaan
 
@@ -7000,6 +7001,7 @@
 - **Waarom:** de bezoeker ziet daar al de wedstrijden van het toernooi, en een tabel eronder legt uit hoe de groep eindigde.
   Eén tabel voor alle standen houdt de koppen, de markering van onze club en de uitleg van de afkortingen gelijk.
 - **Alternatieven:** een eigen pagina (te veel voor zes wedstrijden); de wedstrijdpagina (de tabel hoort bij de competitie, niet bij één wedstrijd); een eigen component met alle kolommen (veel breedte voor een kaart die al smal is).
+- **Later:** de tabel heeft geen eigen bronvermelding meer: haar artikel staat in de uitklap van de pagina (24 december 2026, _Elke pagina met gegevens van Wikipedia noemt al haar artikelen_ in `redactie.md`).
 
 ## De kaart Verloop toont de stand bij een doelpunt alleen als hij zeker is
 
@@ -9975,6 +9977,7 @@
   - **Hoofdletter:** "Ons enige doelpunt" en "Geen" beginnen met een hoofdletter, zoals "Nog geen" daarnaast, omdat de waarde op zichzelf staat.
   - **Niet veranderd, want het gaat niet over het seizoen:** "Gegevens nog niet beschikbaar" bij een wedstrijd zonder uitslag (het gaat over de gegevens van die wedstrijd, en op de kopie van acceptatie van 25 november 2026 heeft geen afgelopen seizoen een wedstrijd die nog moet komen), de zinnen op de pagina van een speler en van een verslag, en de voetnoot "van dit seizoen" bij een seizoen in Clubtopscorer per seizoen op de pagina van alle seizoenen.
   - **Een kaart zonder pagina:** `LeaguePlaceCard` staat op geen enkele pagina en blijft zoals ze was; #1854 ruimt ze op.
+- **Later:** de regel "Bron: …" van de zoekpagina is weg: ze heeft de uitklap met alle artikelen (24 december 2026, _Elke pagina met gegevens van Wikipedia noemt al haar artikelen_ in `redactie.md`).
 
 ## Na het einde van Cijfers heeft de site geen oude namen en ongebruikte code meer
 

@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
+import { readMatchReport } from '@fansite/db/match-reports'
 import { seasonOf } from '@fansite/db/season'
 import { Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { getDatabase } from '#src/database'
 import { fansPath } from '#src/fans-paths'
 import { BackLink } from '#src/fans/BackLink'
@@ -16,6 +18,7 @@ import { fansMatchRatings, loadOwnGrades, seasonWinners } from '#src/fans/match-
 import { readPlayerNames } from '#src/fans/player-names'
 import { chosenOf, findOwnCoachRating, findOwnRatings, findRatingWindow, ratingPath } from '#src/fans/rating'
 import { currentSupporter } from '#src/fans/require-supporter'
+import { hasStatsApiReport } from '#src/stats-api-credit'
 
 import { PageLogIn } from '../inloggen/PageLogIn'
 import {
@@ -141,6 +144,12 @@ export default async function RatingPage({
       : await loadOwnGrades(db, supporter.id, lastWinner.matchId)
   const figures = supporter === undefined ? await ratingFigures(season) : undefined
 
+  // The line-up of the match to rate comes from its report, which may be of TheStatsAPI
+  // (#2177).
+  const rated = window.state === 'none' ? undefined : window.match.id
+  const report = rated === undefined ? undefined : await readMatchReport(db, rated)
+  const fromStatsApi = hasStatsApiReport([report?.report.source ?? null])
+
   return (
     <Page.Main areas={areas}>
       <BackLink href={fansPath}>Fans</BackLink>
@@ -148,7 +157,10 @@ export default async function RatingPage({
         intro="Geef de spelers en de trainer van de laatste wedstrijd van sc Heerenveen een cijfer."
         title="Útblinker"
       />
-      <Page.Cell area="rate">{card}</Page.Cell>
+      <Page.Cell area="rate">
+        {card}
+        {await seasonsCredit({ fromStatsApi, seasons: 'games' })}
+      </Page.Cell>
       <GameSide
         cards={{
           lastRound: lastWinner === undefined ? null : <LastRound own={own} winner={lastWinner} />,

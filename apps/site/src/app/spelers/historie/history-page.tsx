@@ -21,7 +21,7 @@ import {
   getSquadPeople,
 } from '#src/matches'
 import { pageMetadata } from '#src/metadata'
-import { getSourcePages } from '#src/opponents'
+import { getSourcePages, getSquadSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { originBySeasonOf } from '#src/origin-by-season'
 import { OriginBySeasonCard } from '#src/OriginBySeasonCard'
@@ -51,6 +51,7 @@ const load = cache(async () => {
       births,
       seasons,
       pages,
+      squadPages,
       edited,
       source,
     ] = await Promise.all([
@@ -63,6 +64,7 @@ const load = cache(async () => {
       getPersonBirthDates(),
       getMatchSeasons(),
       getSourcePages(),
+      getSquadSourcePages(),
       getEditedMatches(),
       getMatchSource(),
     ])
@@ -77,6 +79,7 @@ const load = cache(async () => {
       personSeasons,
       seasons,
       source,
+      squadPages,
       squadPeople,
       squadRows,
       traits,
@@ -126,6 +129,7 @@ export async function PlayerHistoryPage() {
     personSeasons,
     seasons,
     source,
+    squadPages,
     squadPeople,
     squadRows,
     traits,
@@ -158,7 +162,16 @@ export async function PlayerHistoryPage() {
   return (
     <ThemePage
       columns="equal"
-      credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={source} />}
+      credit={
+        <OpponentsCredit
+          edited={edited}
+          pages={pages}
+          seasons={seasons}
+          source={source}
+          squad={{ pages: squadPages, seasons: squadPages.map((page) => page.season) }}
+          wikidata={squadRows.some((row) => row.source === 'wikidata')}
+        />
+      }
       figures={playerHistoryKeyFigures({ ...history, since: history.since })}
       full={<OriginBySeasonCard origin={originBySeasonOf(squadRows, traits, completeness)} />}
       main={{

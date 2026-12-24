@@ -3188,6 +3188,7 @@
 - **Later:** de regel erboven zegt niet meer "Bron: Wikipedia" of "Bron: Wikipedia en sc Heerenveen Fansite", maar alleen "Bronnen", en de uitklap noemt elke bron bij naam (17 december 2026, _De regel van de bronvermelding zegt "Bronnen", en de uitklap noemt elke bron_).
   De korte vorm op een kaart blijft zoals hij was.
 - **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
+- **Later:** ook de pagina's over alle seizoenen, de zoekpagina's en de pagina's van Fans hebben de uitklap met alle artikelen; de korte regel staat alleen nog op de homepage (24 december 2026, _Elke pagina met gegevens van Wikipedia noemt al haar artikelen_).
 
 ## De kaart "Laatste overwinning" heeft geen bronvermelding van zichzelf
 
@@ -3967,3 +3968,23 @@
 - **Waarom:** ze vertellen wat onze wedstrijdgegevens niet weten.
   De verhalen dateren van 2001 tot 2006 en bevatten citaten en oordelen, dus we nemen alleen losse feiten over, na een controle.
 - **Alternatieven:** de verhalen niet gebruiken, of ze tonen zoals ze zijn.
+
+## Elke pagina met gegevens van Wikipedia noemt al haar artikelen
+
+- **Datum:** 16 december 2026
+- **Besluit:** elke pagina met gegevens van Wikipedia heeft de volledige bronvermelding (`SourcesDisclosure`), ook de zoekpagina's en de pagina's van Fans (#2168).
+  De korte regel staat alleen op de homepage, en de afbeelding van een kaart houdt haar strook.
+  Een pagina over alle seizoenen noemt elk artikel in de uitklap.
+  De pagina van een speler noemt zijn eigen artikel en de artikelen van de seizoenen op de pagina.
+  De tabel van een groepsfase heeft haar artikel in de uitklap van de pagina.
+- **Waarom:** de licentie vraagt een link naar wat we gebruikten, en de bezoeker vindt de bronnen overal op dezelfde plek.
+- **Alternatieven:** alleen de drie pagina's waar het het eerst opviel; de pagina's van Fans later; een link naar een aparte pagina met alle artikelen.
+
+## De spellen van Fans noemen de artikelen van alle seizoenen met spellen
+
+- **Datum:** 24 december 2026
+- **Besluit:** de pagina's van Fans met spellen noemen de artikelen van alle seizoenen vanaf 2026/27, niet alleen die van de getoonde wedstrijden (#2168).
+  Een pagina met alleen namen van spelers of alleen punten heeft geen bronvermelding.
+- **Waarom:** een spel telt wedstrijden uit het hele seizoen en uit eerdere seizoenen met spellen, en één regel voor alle spellen is eenvoudig na te kijken.
+  De lijst groeit met een paar artikelen per seizoen.
+- **Alternatieven:** per pagina precies de getoonde wedstrijden (meer code op elke pagina, met de kans dat een artikel ontbreekt).
