@@ -22,6 +22,7 @@ import MatchPage, { generateMetadata } from './page'
 
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  getEditedMatches: vi.fn(async () => false),
   getEditorSources: vi.fn(() => Promise.resolve([])),
   getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
@@ -31,7 +32,31 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getClubNews: vi.fn(),
   getClubPage: vi.fn(),
+  getSourcePages: vi.fn(async () => [
+    {
+      kind: 'standings',
+      language: 'nl',
+      readAt: new Date('2026-10-25T12:00:00Z'),
+      season: '2026/27',
+      title: 'Eredivisie 2026/27',
+    },
+    {
+      kind: 'standings',
+      language: 'nl',
+      readAt: new Date('2026-10-25T12:00:00Z'),
+      season: '2023/24',
+      title: 'Eredivisie 2023/24',
+    },
+    {
+      kind: 'standings',
+      language: 'nl',
+      readAt: new Date('2026-10-25T12:00:00Z'),
+      season: '2012/13',
+      title: 'Eredivisie 2012/13',
+    },
+  ]),
   getSquadPersonIds: vi.fn(),
+  getSquadSourcePages: vi.fn(async () => []),
   getStadiumPlace: vi.fn(),
 }))
 vi.mock('#src/report-data', async (importOriginal) => ({
@@ -329,6 +354,9 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(text).toContain('Onderling in Heerenveen')
     expect(text).toContain('1 keer thuis tegen Testdorp FC sinds 2023/24')
     expect(text).toContain('De wedstrijd in Heerenveen')
+    // The fold names the pages of the earlier seasons of the meetings shown, and no other.
+    expect(html).toContain('Eredivisie_2023/24')
+    expect(html).not.toContain('Eredivisie_2012/13')
     expect(text).not.toContain('Alle 1 wedstrijden')
     expect(html).toContain('waar=thuis')
     expect(getStadiumPlace).not.toHaveBeenCalled()

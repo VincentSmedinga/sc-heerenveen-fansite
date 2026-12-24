@@ -35,6 +35,7 @@ vi.mock('#src/PredictionCrowdCard', async (importOriginal) => ({
 vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  getEditedMatches: vi.fn(async () => false),
   getEditorSources: vi.fn(() => Promise.resolve([])),
   getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
@@ -43,7 +44,17 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getClubNews: vi.fn(),
   getClubPage: vi.fn(),
+  getSourcePages: vi.fn(async () => [
+    {
+      kind: 'standings',
+      language: 'nl',
+      readAt: new Date('2026-10-25T12:00:00Z'),
+      season: '2026/27',
+      title: 'Eredivisie 2026/27',
+    },
+  ]),
   getSquadPersonIds: vi.fn(),
+  getSquadSourcePages: vi.fn(async () => []),
   getStadiumPlace: vi.fn(),
 }))
 vi.mock('#src/report-data', async (importOriginal) => ({

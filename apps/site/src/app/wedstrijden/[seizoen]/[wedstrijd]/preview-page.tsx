@@ -5,6 +5,7 @@ import { seasonOf } from '@fansite/db/season'
 import { Link, type MatchHeaderFact, Page, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { hasBegun } from '#src/fans/stories'
@@ -21,7 +22,6 @@ import {
   PreviewScorersCard,
   PreviewStandingCard,
 } from '#src/MatchPreviewViews'
-import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
 import { pageAreas } from '#src/page-areas'
@@ -98,6 +98,8 @@ const loadPreview = cache(async (seizoen: string, wedstrijd: string) => {
       place,
       scorers,
       season,
+      // The matches on this side, which Onderling and Onze schutters count.
+      shownMatches: club?.matches.filter((counted) => counted.home === found.match.home),
       slice,
     } as const
   } catch (error) {
@@ -163,7 +165,7 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
     return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
-  const { data, forms, found, headlines, headToHead, pages, place, scorers, season, slice } = loaded
+  const { data, forms, found, headlines, headToHead, pages, place, scorers, season, shownMatches, slice } = loaded
   const { match } = found
   const now = new Date()
   const prediction = await readPredictionCrowd(match)
@@ -196,6 +198,12 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
     ...(together ? [{ id: 'onderling', label: 'Onderling' }] : []),
     ...(news ? [{ id: 'nieuws', label: 'In het nieuws' }] : []),
   ]
+  // Onderling and Onze schutters count back over earlier seasons, which are credited as well.
+  const credit = await seasonsCredit({
+    seasons: [season, ...(shownMatches?.map((counted) => counted.season) ?? [])],
+    // Onze schutters marks who is in the squad of this season.
+    squadSeasons: [seasonOf(now)],
+  })
   const page = (
     <Page.Main areas={areas}>
       <Page.Cell area="head">
@@ -242,7 +250,7 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
         </Page.Cell>
       )}
       <Page.Section area="source" aria-label="De bron">
-        <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source="both" />
+        {credit}
       </Page.Section>
     </Page.Main>
   )

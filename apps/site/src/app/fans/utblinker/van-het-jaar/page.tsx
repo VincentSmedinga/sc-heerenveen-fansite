@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { seasonOf } from '@fansite/db/season'
 import { Heading, Page, Text } from '@fansite/design-system'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { getDatabase } from '#src/database'
 import { fansPath } from '#src/fans-paths'
 import { BackLink } from '#src/fans/BackLink'
@@ -50,6 +51,10 @@ export default async function YearWinnersPage() {
       <Page.Cell area="winners">
         <YearWinnerCards winners={winners} />
         {winners.length === 0 ? null : <Text appearance="meta">{yearWinnersSource}</Text>}
+        {await seasonsCredit({
+          seasons: [seasonOf(now), ...winners.map((winner) => winner.season)],
+          squadSeasons: [seasonOf(now), ...winners.map((winner) => winner.season)],
+        })}
       </Page.Cell>
     </Page.Main>
   )

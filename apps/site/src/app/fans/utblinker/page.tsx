@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
+import { readMatchReport } from '@fansite/db/match-reports'
 import { seasonOf } from '@fansite/db/season'
 import { Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { getDatabase } from '#src/database'
 import { fansPath } from '#src/fans-paths'
 import { BackLink } from '#src/fans/BackLink'
@@ -18,6 +20,7 @@ import { readPlayerNames } from '#src/fans/player-names'
 import { chosenOf, findOwnCoachRating, findOwnRatings, findRatingWindow, ratingPath } from '#src/fans/rating'
 import { currentSupporter } from '#src/fans/require-supporter'
 import { contentPage, contentShortcuts, type PageCardLink, type PageContent } from '#src/page-cards'
+import { hasStatsApiReport } from '#src/stats-api-credit'
 
 import { PageLogIn } from '../inloggen/PageLogIn'
 import {
@@ -155,6 +158,12 @@ const readRatingPage = cache(async (wijzigen: string | string[] | undefined): Pr
       : await loadOwnGrades(db, supporter.id, lastWinner.matchId)
   const figures = supporter === undefined ? await ratingFigures(season) : undefined
 
+  // The line-up of the match to rate comes from its report, which may be of TheStatsAPI
+  // (#2177).
+  const rated = window.state === 'none' ? undefined : window.match.id
+  const report = rated === undefined ? undefined : await readMatchReport(db, rated)
+  const fromStatsApi = hasStatsApiReport([report?.report.source ?? null])
+
   const side: GameSideCards = {
     lastRound: lastWinner === undefined ? null : <LastRound own={own} winner={lastWinner} />,
     more: <EarlierWinnersCard season={season} winners={winners} />,
@@ -186,7 +195,10 @@ const readRatingPage = cache(async (wijzigen: string | string[] | undefined): Pr
           intro="Geef de spelers en de trainer van de laatste wedstrijd van sc Heerenveen een cijfer."
           title="Útblinker"
         />
-        <Page.Cell area="rate">{card}</Page.Cell>
+        <Page.Cell area="rate">
+          {card}
+          {await seasonsCredit({ fromStatsApi, seasons: 'games' })}
+        </Page.Cell>
         <GameSide cards={side} label="De cijfers en de spelregels" loggedIn={supporter !== undefined} />
       </Page.Main>
     ),

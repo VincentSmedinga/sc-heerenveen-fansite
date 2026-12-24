@@ -1407,6 +1407,10 @@ export function ScoreCountsView({
   )
 }
 
+/** The address of a Wikipedia page of a squad, on the Dutch or the English Wikipedia. */
+export const squadPageHref = (title: string) =>
+  `https://${isEnglishPage(title) ? 'en' : 'nl'}.wikipedia.org/wiki/${encodeURI(title.replaceAll(' ', '_'))}`
+
 /**
  * The full credit for the page of the matches: the pages of Wikipedia the importer read, and
  * the last time it read them, in a card without a border or background to see, so its text
@@ -1459,7 +1463,7 @@ export function SourceCredit({
       readAt: page.readAt,
     })),
     ...squadPages.map((page) => ({
-      href: `https://${isEnglishPage(page.title) ? 'en' : 'nl'}.wikipedia.org/wiki/${encodeURI(page.title.replaceAll(' ', '_'))}`,
+      href: squadPageHref(page.title),
       name: squadPageName(page.title, page.season, dutchPagesOf(page.season)),
       readAt: page.readAt,
     })),

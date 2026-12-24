@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { Strong, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { getDatabase } from '#src/database'
 import { currentSupporter } from '#src/fans/require-supporter'
 import { findOwnStory, findStoryMatch } from '#src/fans/stories'
@@ -52,6 +53,7 @@ export default async function StoryPage({
   return StoryPageView({
     back:
       open === undefined ? undefined : { href: reportAddress(season, match.matchDate, clubSlug), label: 'Wedstrijd' },
+    credit: await seasonsCredit({ seasons: [season], squadSeasons: [] }),
     deleteAction: deleteStoryAction.bind(null, seizoen, wedstrijd),
     intro: <MatchIntro match={match} />,
     kind: 'match',

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { Heading, Link, Notice, Page, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { logInPaths } from '#src/fans/log-in'
 import { currentSupporter } from '#src/fans/require-supporter'
 import { pageMetadata } from '#src/metadata'
@@ -173,6 +174,7 @@ const readFansPage = cache(async (uitgelogd: SearchValue, welkom: SearchValue): 
           </Page.Cell>
         ))}
         <Page.Cell area="links">
+          {await seasonsCredit({ seasons: 'games' })}
           <Text appearance="meta">
             <Link href="/privacy#account">Wat we bewaren als je een account hebt</Link>
           </Text>

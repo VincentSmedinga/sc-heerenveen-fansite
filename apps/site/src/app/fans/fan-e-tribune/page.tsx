@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 
 import { Page, Text } from '@fansite/design-system'
 
+import type { StorySubject } from '#src/fans/story-subject'
+
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { getDatabase } from '#src/database'
 import { fansPath, storyRulesPath, tribunePath } from '#src/fans-paths'
 import { BackLink } from '#src/fans/BackLink'
@@ -67,6 +70,7 @@ export default async function TribunePage() {
         </Page.Cell>
         <Page.Cell area="latest">
           <LatestStories stories={latest} />
+          {await matchCredit(latest)}
         </Page.Cell>
         <GameSide
           cards={{ rules, statistics: <StoryStatisticsCard figures={figures} /> }}
@@ -95,8 +99,16 @@ export default async function TribunePage() {
       </Page.Cell>
       <Page.Cell area="latest">
         <LatestStories stories={latest} />
+        {await matchCredit([...own, ...latest])}
       </Page.Cell>
       <GameSide cards={{ rules }} label="De spelregels" loggedIn />
     </Page.Main>
   )
+}
+
+/** The fold "Bronnen" for the matches of the stories, or nothing when none is about a match. */
+async function matchCredit(stories: readonly { subject: StorySubject }[]) {
+  const seasons = stories.flatMap(({ subject }) => (subject.kind === 'match' ? [subject.match.season] : []))
+
+  return seasons.length === 0 ? null : seasonsCredit({ seasons, squadSeasons: [] })
 }

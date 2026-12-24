@@ -40,7 +40,16 @@ import { type MatchPage, matchPageKey, pageProps } from './match-pages'
 import { shootOutOf } from './match-result'
 import { type MatchSource, sourceOf } from './match-sources'
 import { competitionNames, countScores, topFiveOf, topScorersOf } from './matches'
-import { EredivisieOnly, imageCredit, markOf, MatchLegend, MatchLine, ScoreCountsView, TopScorers } from './MatchViews'
+import {
+  EredivisieOnly,
+  imageCredit,
+  markOf,
+  MatchLegend,
+  MatchLine,
+  ScoreCountsView,
+  squadPageHref,
+  TopScorers,
+} from './MatchViews'
 import { dateTimeOf, formatNewsTime } from './news'
 import {
   type ClubAttendance,
@@ -64,6 +73,7 @@ import {
   type PointsPlace,
   pointsSortValues,
   recordsCountTwoPointSeason,
+  type SquadSourcePage,
   type StadiumView,
   startYearOf,
   timelineOf,
@@ -75,7 +85,9 @@ import {
 } from './opponents'
 import { countsTwoPointSeason, type PointsCount, stillThreePoints, threePoints } from './points'
 import { PointsLine } from './PointsLine'
+import { isEnglishPage, squadPageName } from './season-squad'
 import { placeCell } from './SeasonBySeasonCard'
+import { statsApiCreditProps } from './stats-api-credit'
 import { SwitchLinks } from './SwitchLinks'
 import { VenueSwitch } from './VenueSwitch'
 
@@ -724,45 +736,81 @@ export function competitionCounts(meetings: readonly Meeting[]) {
 
 /**
  * The credit of Wikipedia for a page that counts across seasons: a link to each page of each
- * season in `seasons`, with the moment the importer last read any of them, in a card without a
+ * season in `seasons`, to the page of each squad in `squad` and to the `article` of a player,
+ * each address once, with the moment the importer last read any of them, in a card without a
  * border or background, so its text lines up with the cards above. It is nothing when the
  * importer has read none of them.
  */
 export function OpponentsCredit({
+  article,
+  data,
   edited,
+  fromStatsApi = false,
   pages,
   seasons,
   source = 'wikipedia',
+  squad,
+  wikidata = false,
 }: {
+  /** The article of a player, which stands in front of the pages of the seasons. */
+  article?: undefined | { href: string; name: string; readAt: Date | undefined }
+  /** What of the page is under the licence, when it is not all of the match data. */
+  data?: string | undefined
   edited: boolean
+  /**
+   *  Whether the page adds up figures from a report of TheStatsAPI, as `SourceCredit` has it.
+   */
+  fromStatsApi?: boolean
   pages: PublicSeasonWikipediaPage[]
   seasons: readonly string[]
   /** Where the matches on the page come from (see `sourceOf`), as `SourceCredit` has it. */
   source?: MatchSource
+  /** The pages of the squads and the seasons of the squads the page counts. */
+  squad?: undefined | { pages: readonly SquadSourcePage[]; seasons: readonly string[] }
+  /** Whether a player on the page comes from Wikidata, which the fold then names. */
+  wikidata?: boolean
 }) {
-  const credited = pages
-    .filter((page) => seasons.includes(page.season))
-    .map((page) => ({
-      href: wikipediaUrl(page.title, page.language),
-      name: creditName(page, page.season),
+  const squadPages = squad === undefined ? [] : squad.pages.filter((page) => squad.seasons.includes(page.season))
+  const dutchPagesOf = (season: string) =>
+    squadPages.filter((page) => page.season === season && !isEnglishPage(page.title)).length
+  const listed = [
+    ...(article === undefined ? [] : [article]),
+    ...pages
+      .filter((page) => seasons.includes(page.season))
+      .map((page) => ({
+        href: wikipediaUrl(page.title, page.language),
+        name: creditName(page, page.season),
+        readAt: page.readAt,
+      })),
+    ...squadPages.map((page) => ({
+      href: squadPageHref(page.title),
+      name: squadPageName(page.title, page.season, dutchPagesOf(page.season)),
       readAt: page.readAt,
-    }))
+    })),
+  ]
+  // A page can be a page of the matches and of the squad at once: it is credited once.
+  const credited = listed.filter((page, index) => listed.findIndex((other) => other.href === page.href) === index)
   const [first, ...rest] = credited
 
   if (first === undefined) {
     return null
   }
 
-  const readAt = new Date(Math.max(...credited.map((page) => page.readAt.getTime())))
+  const read = credited.flatMap(({ readAt }) => (readAt === undefined ? [] : [readAt.getTime()]))
+  const readAt = read.length === 0 ? undefined : new Date(Math.max(...read))
+  const squadData = squadPages.length > 0 ? 'gegevens' : undefined
 
   return (
     <Card as="div" surface="transparent">
       <SourcesDisclosure
+        {...(squadData === undefined ? {} : { data: squadData })}
+        {...(data === undefined ? {} : { data })}
+        {...statsApiCreditProps(fromStatsApi, squadPages.length > 0 ? 'selectiegegevens' : undefined)}
         archive={source !== 'wikipedia'}
         edited={edited}
         pages={[first, ...rest]}
-        readAt={formatReadAt(readAt)}
-        readAtDateTime={readAt.toISOString()}
+        {...(readAt === undefined ? {} : { readAt: formatReadAt(readAt), readAtDateTime: readAt.toISOString() })}
+        wikidata={wikidata}
       />
     </Card>
   )

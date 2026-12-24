@@ -128,6 +128,30 @@ describe('SourcesDisclosure', () => {
     expect(container.querySelectorAll('details p a')).toHaveLength(13)
   })
 
+  it('puts a page without a season in front and keeps what follows the season in the label', () => {
+    const seasons = Array.from({ length: 10 }, (_, index) => `${2010 + index}/${11 + index}`)
+    const pages = seasons.map((name) => ({
+      href: `https://nl.wikipedia.org/wiki/E_${name}`,
+      name: `Eredivisie ${name}`,
+    }))
+    const { container } = render(
+      <SourcesDisclosure
+        {...props}
+        pages={[
+          ...(pages as [(typeof pages)[number], ...typeof pages]),
+          { href: 'https://nl.wikipedia.org/wiki/Jan_Proef', name: 'Jan Proef' },
+          { href: 'https://en.wikipedia.org/wiki/S', name: 'Selectie 2019/20 (Engelse Wikipedia)' },
+          { href: 'https://en.wikipedia.org/wiki/C', name: 'UEFA Cup 2019/20, groepsfase' },
+        ]}
+      />,
+    )
+    const text = container.querySelector('details p')?.textContent ?? ''
+
+    expect(text).toContain('Pagina’s: Jan Proef; 2010/11: Eredivisie; 2011/12: Eredivisie;')
+    expect(text).toContain('2019/20: Eredivisie, Selectie (Engelse Wikipedia), UEFA Cup, groepsfase.')
+    expect(screen.getByRole('link', { name: 'Selectie 2019/20 (Engelse Wikipedia)' })).not.toBeNull()
+  })
+
   it('keeps a flat list for ten pages or fewer, and for names without a season', () => {
     const flat = Array.from({ length: 11 }, (_, index) => ({
       href: `https://nl.wikipedia.org/wiki/P${index}`,

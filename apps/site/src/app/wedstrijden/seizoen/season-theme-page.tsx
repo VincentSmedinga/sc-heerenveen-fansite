@@ -4,6 +4,7 @@ import { seasonOf } from '@fansite/db/season'
 import { SeasonPicker } from '@fansite/design-system'
 import { cache } from 'react'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { reasonOf } from '#src/errors'
 import { sourceOf } from '#src/match-sources'
 import { getMatchData, getPlacePerRound, homeAwayOf, leagueOf, type MatchData } from '#src/matches'
@@ -142,12 +143,17 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
     ),
     pageCard('meer-van-het-seizoen', `Meer van ${season}`, MoreOfSeasonCard({ matches: data.matches, now, season })),
   )
+  // The chart of Verloop draws the season before too, so its pages are credited.
+  const credit =
+    comparison === undefined ? (
+      <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
+    ) : (
+      await seasonsCredit({ seasons: [seasonBefore(season), season], squadSeasons: [] })
+    )
   const page = (
     <ThemePage
       choices={choices}
-      credit={
-        <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
-      }
+      credit={credit}
       figures={seasonKeyFigures(
         data.standings,
         homeAwayOf(data.matches, 'league', points.perWin).total,

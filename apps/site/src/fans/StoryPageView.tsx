@@ -24,9 +24,6 @@ import { isAboutPlayerWithoutPage } from './story-name'
 import { Story, StoryState } from './StoryBits'
 import { StoryForm } from './StoryForm'
 
-const plainAreas = pageAreas({ head: false })
-const backAreas = pageAreas({ back: true, head: false })
-
 // The page of a fan's own story at one match (#2230) or player (#2233), under /fans, where the
 // cookie goes. It reads first: a fan who wrote one sees it with the way it stands, and chooses
 // to change or to delete it. Those steps are in the address, so they work without JavaScript.
@@ -38,6 +35,7 @@ type Supporter = Awaited<ReturnType<typeof currentSupporter>>
 
 export async function StoryPageView({
   back,
+  credit,
   deleteAction,
   intro,
   kind,
@@ -51,6 +49,8 @@ export async function StoryPageView({
 }: {
   /** The way back to the page of the match or the player, when there is one. */
   back: undefined | { href: string; label: string }
+  /** The fold "Bronnen", for a match or player with data of Wikipedia. */
+  credit?: ReactNode
   deleteAction: () => Promise<void>
   /** The match or the player, at the top of the card. */
   intro: ReactNode
@@ -145,7 +145,13 @@ export async function StoryPageView({
   }
 
   return (
-    <Page.Main areas={back === undefined ? plainAreas : backAreas}>
+    <Page.Main
+      areas={pageAreas({
+        back: back !== undefined,
+        head: false,
+        main: credit ? ['main', 'source'] : ['main'],
+      })}
+    >
       {back === undefined ? null : <BackLink href={back.href}>{back.label}</BackLink>}
       <Page.Cell area="main">
         <Heading level={1}>Jouw verhaal</Heading>
@@ -156,6 +162,7 @@ export async function StoryPageView({
         {notice === undefined ? null : <FocusOnLoad id={noticeId} key={notice} />}
         {await content()}
       </Page.Cell>
+      {credit ? <Page.Cell area="source">{credit}</Page.Cell> : null}
     </Page.Main>
   )
 }

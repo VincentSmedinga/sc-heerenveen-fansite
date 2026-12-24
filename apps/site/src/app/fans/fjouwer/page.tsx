@@ -5,6 +5,7 @@ import { Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { getDatabase } from '#src/database'
 import { fansPath } from '#src/fans-paths'
 import { BackLink } from '#src/fans/BackLink'
@@ -143,6 +144,7 @@ const readFjouwerPage = cache(async (): Promise<PageContent> => {
           {supporter === undefined || last === undefined ? null : (
             <LastMatchCard item={last} now={now} standing={standing} supporterId={supporter.id} />
           )}
+          {await seasonsCredit({ seasons: 'games' })}
         </Page.Cell>
         <GameSide cards={side} loggedIn={supporter !== undefined} />
       </Page.Main>

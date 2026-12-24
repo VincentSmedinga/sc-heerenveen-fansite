@@ -73,11 +73,50 @@ const releases = releasesOf(existsSync(changelogFile) ? readFileSync(changelogFi
 const closedSourcesDisclosure =
   /<details class="hf-meta hf-sources-disclosure"><summary>Bronnen<svg.*?<\/svg><\/summary><p>Wikipedia, licentie .*CC BY-SA 4\.0.*Laatst gelezen op/s
 
+/** A page with data of Wikipedia has one closed fold "Bronnen", and no line "Bron:" (#2168). */
+function assertOneCredit(html, path) {
+  const folds = html.match(/<details class="hf-meta hf-sources-disclosure">/g) ?? []
+
+  assert.equal(folds.length, 1, `${path} must have one fold "Bronnen"`)
+  // The descriptions for search engines keep their "Bron: …", also in the data of the scripts.
+  const visible = html.replace(/<meta [^>]*>|<script\b.*?<\/script>/gs, '')
+
+  assert.doesNotMatch(visible, /Bron: Wikipedia/, path)
+}
+
 // The layers of the design system, from weak to strong, as layers.css declares them. The build
 // must keep that order.
 const layersFile = path.resolve(import.meta.dirname, '../../../packages/design-system/src/layers.css')
 const declaredLayers = layersIn(readFileSync(layersFile, 'utf8'))
 assert.ok(declaredLayers.length > 0, 'layers.css declares no layers')
+
+/** The page of the squad of last season, which the credit of the pages with players names. */
+async function addSquadPage(database) {
+  const { close, pool } = connect(database)
+
+  try {
+    await pool.query(
+      "INSERT INTO wikipedia_pages (season, kind, title, read_at) VALUES (?, 'squad', 'Selectie van vorig seizoen', ?)",
+      [seasonsAgo(1), new Date()],
+    )
+  } finally {
+    await close()
+  }
+}
+
+/** The page of Wikipedia of this season, which the credit of the pages of Fans needs. */
+async function addWikipediaPage(database) {
+  const { close, pool } = connect(database)
+
+  try {
+    await pool.query(
+      "INSERT INTO wikipedia_pages (season, kind, title, read_at) VALUES (?, 'standings', 'Eredivisie van dit seizoen', ?)",
+      [seasonOf(new Date()), new Date()],
+    )
+  } finally {
+    await close()
+  }
+}
 
 /**
  * The bar "Op deze pagina:" links to the heading of each card from five cards on, in the order
@@ -806,6 +845,8 @@ await withEmptyDatabase((database) =>
     // Also before the first page: the card Resultaten per hoofdtrainer on Historie counts these
     // matches of earlier seasons, and the site keeps that for five minutes too.
     await addTestdorpMeetings(database)
+    // And the pages of the squads, which the credits keep for five minutes (#2168).
+    await addSquadPage(database)
 
     const home = await fetch(origin)
     const html = await home.text()
@@ -1052,6 +1093,7 @@ await withEmptyDatabase((database) =>
     assert.match(previewHtml, /class="hf-match-header-outcome">Voorbeschouwing</)
     assert.match(previewHtml, /Nog niet gespeeld: /)
     assert.match(previewHtml, /<meta name="robots" content="noindex/)
+    assertOneCredit(previewHtml, 'the preview of a match')
     assertCardShortcuts(previewHtml)
     // It is the first match to come with a kick-off, so the form of the Foarsizzing is open for
     // it, and nobody predicted it in this database: the card Foarsizzing invites the visitor to
@@ -1654,6 +1696,7 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(playerHtml, /\d+ jaar/)
     assert.doesNotMatch(playerHtml, /1990-03-14|14 maart 1990/)
     assert.match(playerHtml, /<a aria-current="page" class="hf-navigation-link" href="\/spelers">Spelers<\/a>/)
+    assertOneCredit(playerHtml, 'the page of a player')
 
     // The overview of all players (#1138), by name and by country: each its own address with
     // Spelers as the current part of the menu, the made-up player from the seed under his
@@ -1679,6 +1722,7 @@ await withEmptyDatabase((database) =>
         path,
       )
       assert.match(overviewHtml, /Wouter|Proefman/, path)
+      assertOneCredit(overviewHtml, path)
       assert.doesNotMatch(overviewHtml, /noindex/, path)
     }
 
@@ -1698,6 +1742,7 @@ await withEmptyDatabase((database) =>
       assert.equal(found.status, 200, q)
       assert.match(foundHtml, />1 speler(<!-- -->)? voor/, q)
       assert.match(foundHtml, /href="\/spelers\/wouter-proefman"/, q)
+      assertOneCredit(foundHtml, `/spelers/zoeken?q=${q}`)
     }
 
     const nobody = await (await fetch(`${searchBase}?q=bestaat+echt+niet`)).text()
@@ -1711,6 +1756,7 @@ await withEmptyDatabase((database) =>
     const matchSearchHtml = await (await fetch(matchSearchBase)).text()
     assert.match(matchSearchHtml, /<h1[^>]*>Zoeken in wedstrijden<\/h1>/)
     assert.match(matchSearchHtml, /noindex/)
+    assertOneCredit(matchSearchHtml, '/wedstrijden/zoeken')
     assert.match(matchSearchHtml, /<a aria-current="page"[^>]*href="\/wedstrijden\/zoeken"[^>]*>Zoeken</)
     assert.doesNotMatch(matchSearchHtml, /id="resultaten"/)
 
@@ -2330,6 +2376,7 @@ await withEmptyDatabase((database) =>
     assert.match(playerHistoryFigures.at(-1), /^\d+ seizoen(?:en)?: de langste tijd bij de club, van één speler$/)
     assert.ok(playerHistoryFigures.length >= 3 && playerHistoryFigures.length <= 4)
     assert.match(playerHistoryHtml, closedSourcesDisclosure)
+    assertOneCredit(playerHistoryHtml, '/spelers/historie')
     // The page does not read the choice of competition, so a value that is not known is no
     // reason for "niet gevonden".
     assert.equal((await fetch(`${origin}/spelers/historie?competitie=onzin`)).status, 200)
@@ -2900,6 +2947,7 @@ await withServer({ database: unreachable.href, siteEnv: 'acceptance' }, async (s
 await withEmptyDatabase((database) =>
   withServer({ database, siteEnv: 'acceptance' }, async (server) => {
     await waitUntilUp(server)
+    await addWikipediaPage(database)
     const response = await fetch(`${origin}/fans`)
     const html = await response.text()
 
@@ -2909,6 +2957,17 @@ await withEmptyDatabase((database) =>
     assert.equal(response.headers.get('cache-control'), 'no-store')
     // The way in and the games are five cards or more, so there is a bar (#2489).
     assertCardShortcuts(html)
+    // The pages of Fans with data of Wikipedia have the fold with its pages (#2168).
+    for (const path of [
+      '/fans',
+      '/fans/foarsizzing',
+      '/fans/foarsizzing/stand',
+      '/fans/fjouwer',
+      '/fans/utblinker',
+      '/fans/utblinker/van-het-jaar',
+    ]) {
+      assertOneCredit(await (await fetch(`${origin}${path}`)).text(), path)
+    }
 
     // The game Foarsizzing: a visitor sees the page, and no search engine may index it.
     const prediction = await fetch(`${origin}/fans/foarsizzing`)
