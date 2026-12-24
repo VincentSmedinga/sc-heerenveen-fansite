@@ -1068,6 +1068,7 @@
 - **Later:** zie _De kaarten Assists, Minuten en Alle spelers lezen alleen de verslagen_ in `site.md` (7 november 2026): de kaarten die #493 vroeg, komen uit de verslagen en niet uit deze tabel.
   Deze tabel blijft staan, maar de pagina's tonen hem niet; de doelpunten ervan worden vergeleken met die van de verslagen, en een verschil gaat in het logboek van het beheer (`player.stats-differ`, zie dezelfde beslissing in `site.md`).
 - **Later:** sinds #974 is zo'n verschil een rij in `player_stat_differences` en geen waarschuwing of regel in het logboek; zie _Een verschil in de cijfers van een speler staat in een eigen tabel_.
+- **Later:** `listSeasonPlayerStats` is weg, want niets gebruikte haar meer (24 december 2026, #2498).
 
 ## De bekerpagina's van eerdere seizoenen schrijven de score met de stand bij de rust, en de lezer kent die vorm
 
