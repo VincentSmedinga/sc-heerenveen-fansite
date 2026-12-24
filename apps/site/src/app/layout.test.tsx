@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { headerColour } from '../colours'
 import RootLayout, { metadata, viewport } from './layout'
 
-vi.mock('next/navigation', () => ({ usePathname: vi.fn(() => '/') }))
+// A page under Wedstrijden, which has the line "Help mee".
+vi.mock('next/navigation', () => ({ usePathname: vi.fn(() => '/wedstrijden') }))
 vi.mock('next/server', () => ({ connection: vi.fn(async () => undefined) }))
 
 /** Renders the layout, which is an async component, to markup. */

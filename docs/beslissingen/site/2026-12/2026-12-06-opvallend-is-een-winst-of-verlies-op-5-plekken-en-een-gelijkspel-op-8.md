@@ -9,3 +9,4 @@
   Op de kopie van acceptatie van 25 november 2026 zijn het er 2 tot 9 per seizoen.
   Een regel die pas later in het seizoen begint, maakt de kaart ingewikkelder voor weinig winst.
 - **Alternatieven:** een gelijkspel op 5 plekken (4,5 per seizoen meer, tot 11 van de 34 in 2014/15); alleen een gelijkspel tegen een club ver boven ons; 4 plekken voor winst en 6 voor verlies (een op de vier wedstrijden); elke winst boven ons en elk verlies onder ons; vaste zones voor de bovenste en onderste vier; markeringen in het lopende seizoen pas na 17 wedstrijden.
+- **Later:** zie _Een kaart Opvallende uitslagen onder Stand of Eindstand_: de legenda zegt sinds 24 december 2026 de regel (#2546).

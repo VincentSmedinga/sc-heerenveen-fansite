@@ -136,6 +136,12 @@ describe('donut-chart.css', () => {
     expect(typography).toMatch(/--hf-figure-large-font-size: [\d.]+rem;/u)
   })
 
+  it('keeps a group side by side in two equal columns at every width', () => {
+    expect(declarationsOf('.hf-donut-chart-group-side-by-side')).toMatch(
+      /grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/u,
+    )
+  })
+
   it('sizes the ring of a scaled group by its own scale and puts the titles and the centres on one line', () => {
     expect(declarationsOf('.hf-donut-chart-group-scaled > .hf-donut-chart')).toMatch(
       /grid-row: span 2;\s*grid-template-rows: subgrid/u,

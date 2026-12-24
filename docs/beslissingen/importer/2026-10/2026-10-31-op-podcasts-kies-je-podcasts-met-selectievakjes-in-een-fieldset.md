@@ -28,3 +28,4 @@
 - **Later:** zie _De vier vlakken van een kaart hebben een betekenis, en elke kaart volgt de eerste regel die past_ (1 november 2026): de kaart "Over A" blijft warm, maar niet meer om de twee kaarten uit elkaar te houden: een beschrijving van de maker met links om te luisteren is een uitnodiging.
 - **Later:** op papier is de kaart met de vakjes er niet, en de kaart "Over" wel (14 december 2026, #2111).
   De kop van de pagina noemt de gekozen podcasts; zie _Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst_ in `designsysteem/`.
+- **Later:** zie _Een vinkje bij de bronnen of podcasts past het filter meteen toe_ (24 december 2026, #2546): met JavaScript is er geen knop "Toon" meer.

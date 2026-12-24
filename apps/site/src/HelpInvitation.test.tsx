@@ -21,10 +21,15 @@ describe('HelpInvitation', () => {
     expect(withoutIcons(render('/spelers/jan-de-vries'))).toContain(
       '<a href="/meehelpen?pagina=%2Fspelers%2Fjan-de-vries">Weet je meer? Help mee</a>',
     )
-    expect(render('/')).toContain('pagina=%2F"')
+    expect(render('/wedstrijden')).toContain('pagina=%2Fwedstrijden"')
+    expect(render('/tegenstanders')).toContain('pagina=%2Ftegenstanders"')
   })
 
   it.each([
+    '/',
+    '/nieuws',
+    '/redactie',
+    '/over-ons',
     '/beheer',
     '/beheer/wedstrijden',
     '/fans',

@@ -265,6 +265,40 @@ const page = ({ areas, columns, render }: Layout) => (
   </Page>
 )
 
+export const Columns = meta.story({
+  name: 'Met twee kolommen die elk voor zich doorlopen',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'In `Page.Columns` staat elke `Page.Column` op een breed scherm aan zijn kant, direct onder het vorige deel van die kant. De volgorde van de code is die op een telefoon en van het toetsenbord.',
+      },
+    },
+  },
+  render: () => (
+    <Page>
+      <Page.Body>
+        <Page.Main areas={{ narrow: ['head', 'main'], wide: ['head', 'main'] }}>
+          <Head />
+          <Page.Columns area="main">
+            <Page.Column side="start">
+              <Card id="columns-first" title="Eerst, links" />
+            </Page.Column>
+            <Page.Column side="end">
+              <Card id="columns-second" title="Daarna, rechts" />
+              <Card id="columns-third" title="Een lange rechterkolom" />
+              <Card id="columns-fourth" title="Nog een kaart" />
+            </Page.Column>
+            <Page.Column aria-label="Onder de eerste" side="start">
+              <Card id="columns-fifth" title="Als laatste, links onder de eerste" />
+            </Page.Column>
+          </Page.Columns>
+        </Page.Main>
+      </Page.Body>
+    </Page>
+  ),
+})
+
 export const MainOnly = meta.story({ name: 'Alleen een hoofdkolom', render: () => page(layouts.main) })
 export const SideOnly = meta.story({ name: 'Met een zijkolom', render: () => page(layouts.side) })
 export const FirstOnly = meta.story({

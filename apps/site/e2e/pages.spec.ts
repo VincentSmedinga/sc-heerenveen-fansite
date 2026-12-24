@@ -384,7 +384,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // Help mee (#2537): without a page, with one, and with an address that is none; and the
   // confirmation.
   { path: '/meehelpen', status: 200 },
-  { path: '/meehelpen?pagina=%2Fover-ons', status: 200 },
+  { path: '/meehelpen?pagina=%2Fwedstrijden%2Fbeker', status: 200 },
   { path: '/meehelpen?pagina=https%3A%2F%2Fexample.org', status: 200 },
   { path: '/meehelpen/verstuurd', status: 200 },
   { path: '/privacy', status: 200 },

@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const {
   findStoryMatch,
-  getArticle,
   getClubPage,
   getMatchSeasons,
   getPreviewMatch,
@@ -12,7 +11,6 @@ const {
   loadPlayerPage,
 } = vi.hoisted(() => ({
   findStoryMatch: vi.fn(),
-  getArticle: vi.fn(),
   getClubPage: vi.fn(),
   getMatchSeasons: vi.fn(),
   getPreviewMatch: vi.fn(),
@@ -23,7 +21,6 @@ const {
 }))
 
 vi.mock('./app/spelers/player-list-page', () => ({ loadList }))
-vi.mock('./articles', () => ({ getArticle }))
 vi.mock('./fans/stories', () => ({ findStoryMatch }))
 vi.mock('./matches', () => ({ getMatchSeasons }))
 vi.mock('./opponents', () => ({ getClubPage, hasClubScorers: (matches: unknown[]) => matches.length > 0 }))
@@ -75,11 +72,8 @@ describe('findHelpPage', () => {
   })
 
   it('gives no name to any other page', async () => {
-    getArticle.mockResolvedValue({})
-
     await expect(findHelpPage('/wedstrijden/2004-05')).resolves.toEqual({ path: '/wedstrijden/2004-05' })
-    await expect(findHelpPage('/redactie/een-artikel')).resolves.toEqual({ path: '/redactie/een-artikel' })
-    await expect(findHelpPage('/over-ons')).resolves.toEqual({ path: '/over-ons' })
+    await expect(findHelpPage('/wedstrijden/beker')).resolves.toEqual({ path: '/wedstrijden/beker' })
   })
 
   it.each([
@@ -89,7 +83,8 @@ describe('findHelpPage', () => {
     '/wedstrijden/2026-27/2026-11-01-niemand',
     '/wedstrijden/2026-27/2026-11-01-niemand/tribune',
     '/tegenstanders/niemand',
-    '/redactie/niemand',
+    '/redactie/een-artikel',
+    '/over-ons',
     '/beheer',
     'https://example.org',
   ])('has no page for %s, which is not there', async (path) => {

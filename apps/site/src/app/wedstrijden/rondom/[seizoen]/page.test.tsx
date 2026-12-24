@@ -146,39 +146,29 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
     expect(sectionsOf(cup).map(([, label]) => label)).toEqual(['De toeschouwers', 'De scheidsrechters'])
   })
 
-  it('has Stadions in the second column with every stadium of the season, and sorts', async () => {
-    const away = (number: number, season: string) => ({
-      competition: 'Eredivisie',
-      goalsAgainst: 0,
-      goalsFor: 1,
-      name: `Stadion ${number}`,
-      penaltiesAgainst: null,
-      penaltiesFor: null,
-      place: `Plaats ${number}`,
-      season,
-      stadiumId: number,
-    })
-
+  it('has no card Stadions, also with away matches of which we know the stadium', async () => {
     vi.mocked(getAwayStadiumMatches).mockResolvedValue([
-      away(1, '2025/26'),
-      away(2, '2025/26'),
-      away(2, '2025/26'),
-      away(3, '2024/25'),
+      {
+        competition: 'Eredivisie',
+        goalsAgainst: 0,
+        goalsFor: 1,
+        name: 'Teststadion',
+        penaltiesAgainst: null,
+        penaltiesFor: null,
+        place: 'Testdorp',
+        season: '2025/26',
+        stadiumId: 1,
+      },
     ])
 
     const html = await render()
-    const card = cardOf(html, 'stadions')
 
-    expect(headingsOf(html)).toContain('2 stadions')
+    expect(headingsOf(html).join()).not.toContain('stadions')
+    expect(html).not.toContain('Teststadion')
     expect(sectionsOf(html).map(([, label]) => label)).toEqual([
       'De toeschouwers',
-      'De scheidsrechters, de stadions en de formaties',
+      'De scheidsrechters en de formaties',
     ])
-    expect(card).toContain('Stadion 1, Plaats 1')
-    expect(card).toContain('Stadion 2, Plaats 2')
-    expect(card).not.toContain('Stadion 3,')
-    expect(card).toContain('hf-data-table-sortable')
-    expect(card).not.toContain('Alle ')
   })
 
   it('names the second column after the formations when there is no referee', async () => {
@@ -371,7 +361,7 @@ describe('the bar "Op deze pagina:" of another season', () => {
     expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(2)
   })
 
-  it('has the bar with five cards, and not for a competition with fewer', async () => {
+  it('has the bar with four cards, and not for a competition with fewer', async () => {
     const european = {
       ...earlier.matches[0]!,
       competition: 'UEFA Cup' as const,
@@ -381,13 +371,10 @@ describe('the bar "Op deze pagina:" of another season', () => {
       refereeGivenName: 'Test',
     }
     vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: [...earlier.matches, european] })
-    vi.mocked(getAwayStadiumMatches).mockResolvedValue([
-      { ...earlier.matches[0]!, competition: 'Eredivisie', name: 'Teststadion', place: 'Testdorp', stadiumId: 1 },
-    ] as never)
     const bar = (searchParams: Record<string, string>) =>
       Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }), searchParams: Promise.resolve(searchParams) })
 
-    expect(expectShortcuts(await bar({}), await render())).toBe(5)
-    expect(expectShortcuts(await bar({ competitie: 'eredivisie' }), await render({ competitie: 'eredivisie' }))).toBe(4)
+    expect(expectShortcuts(await bar({}), await render())).toBe(4)
+    expect(expectShortcuts(await bar({ competitie: 'eredivisie' }), await render({ competitie: 'eredivisie' }))).toBe(3)
   })
 })

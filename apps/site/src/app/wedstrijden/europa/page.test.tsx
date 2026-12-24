@@ -141,7 +141,7 @@ describe('the page /wedstrijden/europa', () => {
   })
 
   it('has our European seasons under Per seizoen', async () => {
-    expect(rowLinksOf(cardOf(await render(), 'per-seizoen'))).toEqual(['/wedstrijden/seizoen/2001-02'])
+    expect(rowLinksOf(cardOf(await render(), 'per-seizoen'))).toEqual(['/wedstrijden/2001-02#uitslagen-uefa-cup'])
   })
 
   it('has the seasons alone when no European match is played yet', async () => {

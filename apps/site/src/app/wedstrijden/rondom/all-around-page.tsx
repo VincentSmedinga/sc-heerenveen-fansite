@@ -84,7 +84,7 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
   const stadiums = awayStadiumsOf(awayMatches, competition, { top: topStadiumCount })
   const stadiumsCard =
     stadiums.known > 0 ? (
-      <StadiumsCard {...stadiums} surface="default" top total={awayStadiumsOf(awayMatches, 'all').stadiums} />
+      <StadiumsCard {...stadiums} surface="default" total={awayStadiumsOf(awayMatches, 'all').stadiums} />
     ) : undefined
   // The Dutch referees stand in the first column, or else the cards of Europe or the crowds.
   // Stadions stands under the referees of Europe, in the second column.

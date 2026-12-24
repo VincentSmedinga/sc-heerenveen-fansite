@@ -28,6 +28,11 @@ const meta = preview.meta({
       control: 'boolean',
       description: 'Een ruime lijst, zoals Markdown die kent: elk item heeft ruimte onder zich.',
     },
+    openTop: {
+      control: 'boolean',
+      description:
+        'Geen lijn en geen ruimte boven het eerste item, voor een lijst met lijnen die bovenaan haar kaart staat.',
+    },
     plain: {
       control: 'boolean',
       description: 'Een lijst zonder opsommingstekens en inspringing, voor korte regels op een telefoon.',
@@ -212,5 +217,15 @@ export const Loose = meta.story({
       </List>
       <Text>Onder de lijst staat evenveel ruimte als onder een gewone lijst.</Text>
     </div>
+  ),
+})
+
+export const OpenTop = meta.story({
+  name: 'Zonder lijn boven het eerste item',
+  render: () => (
+    <List lines openTop role="list">
+      <List.Item>Nieuws over sc Heerenveen uit de media</List.Item>
+      <List.Item>De nieuwste discussies op het forum</List.Item>
+    </List>
   ),
 })

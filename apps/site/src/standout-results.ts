@@ -50,6 +50,9 @@ export async function getStandoutRows(data: MatchData): Promise<StandoutResultsT
   }
 }
 
+/** The rule of `isStandout` in the words of the legend of the card (#2546). */
+export const standoutLegend = 'opvallend: winst 5+ plekken hoger, verlies 5+ lager, gelijk bij 8+ verschil'
+
 /**
  * Whether a result stands out from the places of the two clubs: a win against a club 5 or more
  * places above us, a loss against a club 5 or more places below us, or a draw against a club 8

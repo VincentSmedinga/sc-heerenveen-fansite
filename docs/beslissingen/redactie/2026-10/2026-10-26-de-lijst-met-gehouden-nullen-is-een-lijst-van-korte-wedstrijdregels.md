@@ -17,3 +17,4 @@
   De keuze voor de korte regel hier blijft; de reden is nu de regel voor selecties en niet alleen dat de uitslag genoeg is.
 - **Later:** sinds 30 november 2026 heeft de kaart bij alle seizoenen geen lijst meer, maar twee zinnen en de zoeklink (#1769).
   Zie _De nul gehouden toont bij alle seizoenen twee zinnen_ in `site/`.
+- **Later:** zie _De nul gehouden is een lijst met thuis of uit op de regel_ (24 december 2026, #2546).

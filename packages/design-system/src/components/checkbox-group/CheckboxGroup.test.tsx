@@ -121,4 +121,34 @@ describe('CheckboxGroup', () => {
     )
     expect(screen.getByRole('checkbox', { name: 'Zonder hint' }).getAttribute('aria-describedby')).toBeNull()
   })
+
+  it('keeps the boxes of more behind a fold, checks and sends them like the others', () => {
+    const rest = [{ label: 'Testkrant', value: 'testkrant' }]
+
+    render(
+      <form>
+        <CheckboxGroup
+          legend="Bronnen"
+          more={{ open: true, options: rest, summary: 'Meer bronnen' }}
+          name="bron"
+          options={options}
+          value={['testkrant']}
+        />
+      </form>,
+    )
+    const fold = screen.getByText('Meer bronnen').closest('details') as HTMLDetailsElement
+    const box = screen.getByRole('checkbox', { name: 'Testkrant' }) as HTMLInputElement
+
+    expect(fold.open).toBe(true)
+    expect(fold.contains(box)).toBe(true)
+    expect(fold.contains(screen.getByRole('checkbox', { name: 'Leeuwarder Courant' }))).toBe(false)
+    expect(box.checked).toBe(true)
+    expect(new FormData(document.querySelector('form') as HTMLFormElement).getAll('bron')).toEqual(['testkrant'])
+  })
+
+  it('has no fold without boxes for it', () => {
+    render(<CheckboxGroup legend="Bronnen" more={{ options: [], summary: 'Meer' }} name="bron" options={options} />)
+
+    expect(document.querySelector('details')).toBeNull()
+  })
 })

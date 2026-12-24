@@ -10,3 +10,4 @@
     Zo blijft het woord binnen zijn keuze; elders staat een pictogram nooit alleen op een regel.
 - **Waarom:** je herkent ze meteen, en de smalle koppen geven op een telefoon meer ruimte.
 - **Alternatieven:** alleen woorden houden; de pictogrammen ook in filters, formulieren en zinnen.
+- **Later:** zie _Keuzes en rijen voor thuis en uit zijn alleen tekst_ (24 december 2026, #2546).

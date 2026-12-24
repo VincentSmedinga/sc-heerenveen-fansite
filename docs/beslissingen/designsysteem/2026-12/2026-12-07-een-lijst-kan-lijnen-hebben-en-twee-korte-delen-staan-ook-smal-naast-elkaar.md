@@ -9,3 +9,4 @@
 - **Waarom:** de projecteigenaar wil de wedstrijden als rijen met lijnen, zoals in een tabel, en Thuis en Uit naast elkaar, ook in de smalle zijkolom van Spelers (ongeveer 18rem breed) en op een telefoon van 390 pixels.
   Een lijst met lijnen kon alleen met een onderdeel als `ShortFact`, dat de tekst vet zet en geen tweede alinea toelaat.
 - **Alternatieven:** een nieuw onderdeel voor de lijsten van De nul gehouden (het issue vraagt er geen); `List` met `columns` (één lijst in twee kolommen, zonder de koppen Thuis en Uit); twee tabellen naast elkaar (een tweede regel onder een link past niet in een cel).
+- **Later:** zie _De nul gehouden is een lijst met thuis of uit op de regel_ (24 december 2026, #2546): De nul gehouden heeft geen twee delen meer.

@@ -3,7 +3,6 @@ import type { Metadata } from 'next'
 import { seasonOf } from '@fansite/db/season'
 import { cache } from 'react'
 
-import { awayStadiumsOf } from '#src/away-stadiums'
 import { type CompetitionChoice, competitionParam, competitionQuery, parseCompetition } from '#src/competition'
 import { reasonOf } from '#src/errors'
 import { europeanRefereesOf } from '#src/european-referees'
@@ -13,7 +12,7 @@ import { FormationsCard } from '#src/FormationsCard'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { attendanceOf, choiceFor, getSeasonFormations, homeAwayOf } from '#src/matches'
-import { europeanRefereesCard, refereesCard, stadiumsCard } from '#src/matchShortcuts'
+import { europeanRefereesCard, refereesCard } from '#src/matchShortcuts'
 import { AttendanceCard, SourceCredit } from '#src/MatchViews'
 import {
   cardNodes,
@@ -30,9 +29,8 @@ import { RefereesCard } from '#src/RefereesCard'
 import { aroundPath, loadSeasonPage, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress, seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
-import { StadiumsCard } from '#src/StadiumsCard'
 import { aroundKeyFigures } from '#src/statistics-key-figures'
-import { readAllMatches, readAwayStadiumMatches, readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
+import { readAllMatches, readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
 import { aroundSince, sinceLine } from '#src/ThemeLinks'
 import { NoMatchesYet, ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 
@@ -146,7 +144,6 @@ const readAroundPage = cache(async (season: string, chosen: CompetitionChoice | 
   const matches = data.matches.map((match) => ({ ...match, season }))
   const { known: refereesKnown, referees: refereeCount } = refereeCountOf(data.matches, competition)
   const referees = dutchRefereesOf(matches, competition)
-  const stadiums = awayStadiumsOf(await readAwayStadiumMatches(aroundPath), competition, { season })
   const formations = formationsOf(data.matches, seasonFormations, competition)
   const europe = europeanRefereesOf(matches, competition)
   const reportHrefs =
@@ -156,7 +153,6 @@ const readAroundPage = cache(async (season: string, chosen: CompetitionChoice | 
   // The name of the second column says which of its cards are there.
   const sideCards = [
     ...(refereesKnown === 0 ? [] : ['de scheidsrechters']),
-    ...(stadiums.known === 0 ? [] : ['de stadions']),
     ...(formations.rows.length === 0 ? [] : ['de formaties']),
   ]
   const main = pageCards(
@@ -180,7 +176,6 @@ const readAroundPage = cache(async (season: string, chosen: CompetitionChoice | 
             'Scheidsrechters in Europa',
             EuropeanRefereesCard({ ...europe, reportHrefs }),
           ),
-          pageCard(stadiumsCard.id, stadiumsCard.name, StadiumsCard({ ...stadiums, surface: 'default' })),
           pageCard('formaties', 'Formaties', FormationsCard(formations)),
         )
   const page = (

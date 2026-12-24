@@ -150,6 +150,20 @@ describe('StandoutResultsTable', () => {
     expect(legend.querySelector('.hf-standout-results-legend-mark')?.getAttribute('aria-hidden')).toBe('true')
   })
 
+  it('says in the legend what the caller calls a result that stands out', () => {
+    const { container } = render(
+      <StandoutResultsTable
+        caption="Eredivisie 2025/26"
+        rows={rows}
+        standoutName="opvallend: winst 5+ plekken hoger"
+      />,
+    )
+
+    expect(container.querySelector('.hf-standout-results-legend')?.textContent).toContain(
+      '! opvallend: winst 5+ plekken hoger',
+    )
+  })
+
   it('has nothing to click: only the block that scrolls can take the focus, to scroll it', () => {
     const { container } = renderTable()
 

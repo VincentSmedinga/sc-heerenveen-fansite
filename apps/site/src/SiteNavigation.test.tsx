@@ -103,7 +103,7 @@ describe('SiteNavigation', () => {
 
     expect(barLinks(html)).toEqual([
       ['/nieuws/podcasts', 'Podcasts'],
-      ['/redactie', 'Redactie'],
+      ['/redactie', 'Van de redactie'],
       ['/nieuws/zoeken', 'Zoeken'],
     ])
     expect(currentLinks(html)).toEqual(['Nieuws'])
@@ -120,21 +120,21 @@ describe('SiteNavigation', () => {
 
   it.each([
     ['/nieuws/podcasts', 'Podcasts'],
-    ['/redactie', 'Redactie'],
+    ['/redactie', 'Van de redactie'],
     ['/nieuws/zoeken', 'Zoeken'],
   ])('marks %s as the current sub-page in the bar, and Nieuws as the item that holds it', (path, label) => {
     const html = render(path)
 
-    expect(barLinks(html).map(([, text]) => text)).toEqual(['Podcasts', 'Redactie', 'Zoeken'])
+    expect(barLinks(html).map(([, text]) => text)).toEqual(['Podcasts', 'Van de redactie', 'Zoeken'])
     expect(currentLinks(html)).toEqual([label])
     expect(linksWith(html, 'true')).toEqual(['Nieuws'])
   })
 
-  it('shows the bar on an article of the editors, with Redactie as the current sub-page and Nieuws as the item that holds it', () => {
+  it('shows the bar on an article of the editors, with Van de redactie as the current sub-page and Nieuws as the item that holds it', () => {
     const html = render('/redactie/een-artikel')
 
-    expect(barLinks(html).map(([, text]) => text)).toEqual(['Podcasts', 'Redactie', 'Zoeken'])
-    expect(currentLinks(html)).toEqual(['Redactie'])
+    expect(barLinks(html).map(([, text]) => text)).toEqual(['Podcasts', 'Van de redactie', 'Zoeken'])
+    expect(currentLinks(html)).toEqual(['Van de redactie'])
     expect(linksWith(html, 'true')).toEqual(['Nieuws'])
   })
 

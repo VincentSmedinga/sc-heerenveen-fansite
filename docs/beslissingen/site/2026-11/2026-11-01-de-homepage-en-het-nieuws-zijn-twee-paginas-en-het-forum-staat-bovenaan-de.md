@@ -40,3 +40,4 @@
 - **Later:** zie _Op de homepage staat Wedstrijden boven het forum_ (6 november 2026): de zijbalk van de homepage begint met Wedstrijden en Stand, dan het forum, dan de podcasts.
 - **Later:** zie _De kaart Laatste nieuws toont de koppen van de laatste 3 dagen, minstens 5 en hoogstens 20_ (9 november 2026): de link heet "Al het nieuws", en "Laatste nieuws" toont geen vaste tien koppen (`firstHeadlines`) meer.
 - **Later:** op 25 november 2026 staat "Nieuwste podcasts" niet meer in de zijbalk, maar in de hoofdkolom onder "Laatste nieuws" (zie _Elk open spel heeft een kleine kaart op de voorpagina, onder het forum_, #1645).
+- **Later:** zie _Op Nieuws staat geen kaart met podcasts_ (24 december 2026, #2546): `/nieuws` heeft die kaart niet meer.
