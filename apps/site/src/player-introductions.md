@@ -1,8 +1,20 @@
 # Inleidingen van spelers
 
-Een oud-speler met een verhaal krijgt boven zijn cijfers een korte inleiding (#2434).
+Een oud-speler kan boven zijn cijfers een korte inleiding krijgen (#2434).
 Een sessie schrijft haar uit het feitenblad van de speler en zet haar in `player-introductions.json`.
 De projecteigenaar leest elke tekst op acceptatie en keurt haar daar goed, vóór ze ergens anders online staat.
+
+## Wie een tekst krijgt
+
+Een oud-speler krijgt een tekst in een van deze twee gevallen (#2501):
+
+- het archief van de Fansite heeft een levensverhaal over hem;
+- hij speelde minstens één bekende wedstrijd voor ons en heeft minstens drie opvallende wedstrijden.
+
+Opvallend is een wedstrijd waarin hij scoorde, een bekerwedstrijd vanaf de achtste finale of een Europese wedstrijd.
+Ook een wedstrijd in de nacompetitie of play-offs, om de Johan Cruijff Schaal of tegen ons telt.
+Elke wedstrijd telt één keer.
+Heeft het feitenblad te weinig voor een tekst die meer zegt dan de cijfers, dan krijgt hij geen tekst.
 
 ## Het bestand
 
