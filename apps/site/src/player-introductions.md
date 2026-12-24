@@ -206,8 +206,9 @@ Een tekst vertelt over de tijd van de speler bij ons (#2553), en plaatst hem in 
   Kent het blad van elk doelpunt de maker (`allScorers`), dan mogen "enige" en "eerste" vlak vóór zijn doelpunten, zoals "zijn enige doelpunt".
 - Een uitslag met de thuisclub eerst, met een streepje: 3–1.
 - De schrijfwijzer van het hoofdstuk Redactie in Storybook.
+- Gekrulde apostrofs en aanhalingstekens (’ ‘ “ ”), een streepje (–) in uitslagen en namen met hun accenten.
 
-De controle meldt een datum tot op de dag, "de" voor een positie zonder bijvoeglijk naamwoord direct vóór een naam, "ons" in twee zinnen achter elkaar, en de woorden hierboven.
+De controle meldt een datum tot op de dag, "de" voor een positie zonder bijvoeglijk naamwoord direct vóór een naam, "ons" in twee zinnen achter elkaar, een recht aanhalingsteken of rechte apostrof, en de woorden hierboven.
 Staat er een woord bij de bevindingen dat geen naam is, herschrijf de zin dan.
 Of voeg het woord toe aan de lijst in `introduction-check.ts`.
 

@@ -63,6 +63,11 @@ describe('checkIntroduction', () => {
     ).toEqual([])
   })
 
+  it('refuses a straight quote or apostrophe', () => {
+    expect(check("Hij kwam van FC l'Ami.")).toContain('text: a straight quote or apostrophe; write ’ ‘ “ ”')
+    expect(check('Hij kwam van FC Voorbeeld.')).toEqual([])
+  })
+
   it('refuses "ons" in two sentences in a row', () => {
     expect(check('Hij kwam bij ons. Bij ons bleef hij.')).toEqual(['text: "ons" is in two sentences in a row'])
     expect(check('Hij kwam bij ons. Daarna bleef hij. Bij ons dus.')).toEqual([])

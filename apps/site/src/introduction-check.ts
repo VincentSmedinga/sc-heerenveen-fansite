@@ -371,6 +371,10 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
     findings.push(`"${found.trim()}" has no "de" without an adjective before a name`)
   }
 
+  if (/['"]/u.test(text)) {
+    findings.push('a straight quote or apostrophe; write ’ ‘ “ ”')
+  }
+
   if (hasOnsTwice(text)) {
     findings.push('"ons" is in two sentences in a row')
   }
