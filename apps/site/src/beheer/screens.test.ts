@@ -40,7 +40,6 @@ describe('the screens of the admin', () => {
       'Artikelen',
       'Berichten',
       'Fankwis',
-      'Inleidingen',
     ])
     expect(labels(menuFor('editor', '/beheer/supporters', '').second?.items)).toEqual(['Fan ’e tribune', 'Fanaccounts'])
   })
@@ -105,7 +104,6 @@ describe('the screens of the admin', () => {
     ['/beheer/personen/12', '/beheer/spelers'],
     ['/beheer/clubs/sv-proefdorp', '/beheer/clubs'],
     ['/beheer/fantest/4/voorbeeld', '/beheer/fantest'],
-    ['/beheer/inleidingen', '/beheer/inleidingen'],
     ['/beheer/supporters/4', '/beheer/supporters'],
     ['/beheer/accounts/4', '/beheer/accounts'],
     ['/beheer/mijn-account', '/beheer/mijn-account'],

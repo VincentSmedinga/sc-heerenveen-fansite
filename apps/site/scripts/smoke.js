@@ -426,7 +426,6 @@ async function checkAdmin() {
     '/beheer/berichten',
     '/beheer/berichten?toon=niet-op-de-site&redactie=1&q=kop',
     '/beheer/berichten/mail/1',
-    '/beheer/inleidingen',
     '/beheer/artikelen',
     '/beheer/artikelen/nieuw',
     '/beheer/artikelen/1',

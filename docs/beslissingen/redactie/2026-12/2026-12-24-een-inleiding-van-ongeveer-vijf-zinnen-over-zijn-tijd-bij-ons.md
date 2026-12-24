@@ -7,3 +7,4 @@
   `apps/site/src/player-introductions.md` zegt de regels en de voorbeelden.
 - **Waarom:** losse wedstrijden zeggen een lezer weinig.
 - **Alternatieven:** een korte samenvatting van twee of drie zinnen, dan blijft te weinig over van wat hij bij ons deed.
+- **Later:** de lengte en de toon zijn veranderd, zie "Een inleiding krijgt zes of zeven zinnen en het verhaal van de club" (#2554).

@@ -26,14 +26,13 @@ Heeft het feitenblad te weinig voor een tekst die meer zegt dan de cijfers, dan 
   "<slug>": {
     "factsHash": "<de factsHash van het feitenblad>",
     "round": <nummer van het issue>,
-    "text": "<één alinea van 15 tot en met 110 woorden>"
+    "text": "<één alinea van 15 tot en met 130 woorden>"
   }
 }
 ```
 
 `round` is het nummer van het issue waarin de tekst het laatst is geschreven.
 Een nieuwe of herschreven tekst krijgt het nummer van haar issue.
-De pagina Inleidingen in het beheer zet de teksten per ronde onder elkaar.
 
 Een speler die een nieuw adres krijgt, houdt zijn tekst: de site zoekt ook onder zijn oude adressen.
 De beschrijving voor zoekmachines schrijf je niet: code maakt die voor elke speler (`player-description.ts`).
@@ -159,7 +158,7 @@ Spreken ze elkaar tegen, dan vallen ze weg.
 **Een record dat kan veranderen komt niet in een tekst**, zoals "topschutter aller tijden".
 
 **Welke feiten mogen:** alleen voetbalfeiten die waar blijven.
-Niet: citaten, oordelen, uiterlijk, privéleven, blessures en gezondheid, geld, contracten en alles wat alleen "nu" gold toen het verhaal werd geschreven.
+Niet: citaten, oordelen, uiterlijk, privéleven, blessures en gezondheid, geld (behalve dat een club een recordbedrag voor hem betaalde), contracten en alles wat alleen "nu" gold toen het verhaal werd geschreven.
 
 **Zo kijk je een feit na:** vergelijk het met de Nederlandse Wikipedia.
 Spreken die twee elkaar tegen, dan valt het feit weg.
@@ -178,17 +177,26 @@ Noem het in de beschrijving van de pull request als "alleen uit het archief".
 
 ## Regels voor de tekst
 
-Een tekst vertelt over de tijd van de speler bij ons (#2553).
+Een tekst vertelt over de tijd van de speler bij ons (#2553), en plaatst hem in het verhaal van de club (#2554).
 
-- Ongeveer vijf zinnen.
+- Zes of zeven zinnen.
   Weten we weinig, dan twee of drie.
 - De volgorde: wie hij is en waar hij vandaan kwam, hoe lang hij bij ons was, wat hij bij ons deed en waar hij daarna speelde.
 - Eén alinea, zonder regeleinde.
-- Alleen feiten van het blad, zonder oordeel en zonder reden.
-- Een cijfer of wedstrijd hoort erin als het iets zegt over zijn tijd bij ons: een seizoen, een finale, een grote zege of de strijd om een plek.
-  Een losse wedstrijd niet.
-- Hoogstens twee wedstrijden, en de zin zegt waarom ze ertoe doen.
-  Is het een debuut, een finale, een grote zege of een Europese wedstrijd, dan zegt de zin dat.
+- Alleen feiten van het blad.
+- Geef het meeste gewicht aan zijn tijd bij ons.
+  Zoek wat boven het gewone uitsteekt: veel doelpunten, keren de nul of wedstrijden, juist weinig wedstrijden in veel seizoenen, een mijlpaal of een record dat vaststaat.
+- Noem af en toe een bijzondere wedstrijd: een doelpunt of grote zege tegen SC Cambuur, FC Groningen, Ajax, PSV of Feyenoord, een finale of een Europese wedstrijd.
+  Meestal hoogstens twee wedstrijden, en de zin zegt waarom ze ertoe doen.
+  Dat is een richtlijn: meer mag als elke wedstrijd de moeite waard is.
+- Wat de club in die jaren was, mag de tekst kleuren (zie _Het verhaal van de club_).
+  Een beetje verwondering mag, als het feit haar draagt: "zowaar op huurbasis van het grote Real Madrid".
+  Geen oordeel over hoe goed iemand was dat niet uit een feit volgt.
+- Noem de geboorteplaats als ze opvalt: in een ander land dan je verwacht, een hoofdstad, een bekende of juist heel onbekende plaats, of bij een Fries.
+  Anders niet: de geboorteplaats staat al in de regel erboven.
+  Wissel af: "uit Sneek", "de in Dronten geboren" of "Brusselaar" (de namen staan in `demonyms.ts`).
+- Kwam hij van SC Cambuur, onze rivaal, dan zegt de tekst dat.
+- Gebruik "ons" niet in twee zinnen achter elkaar.
 - Geen datum tot op de dag.
 - Een positie zonder bijvoeglijk naamwoord krijgt geen lidwoord: "Verdediger Lucas Bijker", maar "De Deense middenvelder Daniel Jensen".
 - Een medespeler noemt de tekst alleen als de assists dat duidelijk laten zien, en zonder aantal.
@@ -200,10 +208,27 @@ Een tekst vertelt over de tijd van de speler bij ons (#2553).
   Kent het blad van elk doelpunt de maker (`allScorers`), dan mogen "enige" en "eerste" vlak vóór zijn doelpunten, zoals "zijn enige doelpunt".
 - Een uitslag met de thuisclub eerst, met een streepje: 3–1.
 - De schrijfwijzer van het hoofdstuk Redactie in Storybook.
+- Gekrulde apostrofs en aanhalingstekens (’ ‘ “ ”), een streepje (–) in uitslagen en namen met hun accenten.
 
-De controle meldt een datum tot op de dag, "de" voor een positie zonder bijvoeglijk naamwoord direct vóór een naam, en de woorden hierboven.
+De controle meldt een datum tot op de dag, "de" voor een positie zonder bijvoeglijk naamwoord direct vóór een naam, "ons" in twee zinnen achter elkaar, een recht aanhalingsteken of rechte apostrof, en de woorden hierboven.
+De namen uit _Het verhaal van de club_, zoals Huntelaar en Tomasson, neemt de controle bij elke speler aan.
+Dat een medespeler echt met hem speelde, moet de lezer van de tekst dus zelf nakijken.
 Staat er een woord bij de bevindingen dat geen naam is, herschrijf de zin dan.
 Of voeg het woord toe aan de lijst in `introduction-check.ts`.
+
+## Het verhaal van de club
+
+Dit mag een tekst zeggen, in gewone woorden, als het bij de speler past:
+
+- Heerenveen staat bekend om het beter maken van jonge spelers, die daarna voor veel meer geld naar een grotere club gaan.
+- We hadden een reeks uitzonderlijke spitsen, zoals Tomasson, Van Nistelrooij, Huntelaar, Allbäck, Dost en Finnbogason.
+- Een jaar of tien speelden hier veel Scandinaviërs.
+- De beste jaren lagen rond 1995 tot 2010: we speelden bijna elk jaar Europees, werden in 2000 tweede, speelden in de Champions League en wonnen in 2009 de KNVB Beker.
+  De vijftien jaar daarna waren minder goed.
+- We waren een kleine club uit een kleine plaats, dus de komst van een grote naam was bijzonder.
+
+Geen bedragen, en ook geen verhouding tussen bedragen.
+Dat een club een recordbedrag voor hem betaalde, mag als vast feit.
 
 ## Voorbeelden
 
@@ -211,13 +236,13 @@ Dit zijn voorbeelden voor de regels, geen teksten die al zijn nagekeken.
 Elk feit erin moet bij het schrijven op het blad staan of een vast voetbalfeit zijn.
 Is dat niet zo, dan verandert de zin.
 
-> Verdediger Lucas Bijker, geboren in São Paulo, kwam in 2015 van SC Cambuur naar ons.
+> Verdediger Lucas Bijker kwam in 2015 van SC Cambuur, onze rivaal.
 > Hij speelde twee seizoenen en 61 competitiewedstrijden.
 > In zijn eerste seizoen stond hij 22 keer in de basis.
 > In het tweede haalde hij met ons de kwartfinale van de beker.
 > Daarna vertrok hij naar het Spaanse Cádiz, en later speelde hij voor KV Mechelen.
 
-> Middenvelder Branco van den Boomen uit Veldhoven kwam in 2015 van FC Eindhoven.
+> Middenvelder Branco van den Boomen kwam in 2015 van FC Eindhoven.
 > In 2015/16 speelde hij voor ons 23 wedstrijden, waarvan zestien in de basis.
 > Zijn enige doelpunt voor ons was het winnende, in de blessuretijd bij Roda JC (1–2).
 > Daarna verhuurden we hem aan Willem II.
@@ -229,7 +254,7 @@ Is dat niet zo, dan verandert de zin.
 > Met ons speelde hij ook in de play-offs tegen FC Twente.
 > Later kwam hij uit voor Beerschot en Sporting Charleroi.
 
-> Aanvaller Gerald Sibon uit Emmen speelde drie periodes bij ons, de eerste vanaf 2003, toen hij van Sheffield Wednesday kwam.
+> Aanvaller Gerald Sibon speelde drie periodes bij ons, de eerste vanaf 2003, toen hij van Sheffield Wednesday kwam.
 > In 2003/04 maakte hij negentien doelpunten, waarna PSV hem haalde.
 > In 2007 keerde hij terug.
 > In 2009 schoot hij in de bekerfinale tegen FC Twente de beslissende strafschop binnen, en de club had haar eerste KNVB Beker.
@@ -241,7 +266,7 @@ Is dat niet zo, dan verandert de zin.
 > Bij ons werd hij ook international van Denemarken.
 > Later speelde hij voor Real Murcia en Werder Bremen.
 
-> Doelman Erwin Mulder uit Pannerden kwam in 2015 van Feyenoord.
+> Doelman Erwin Mulder kwam in 2015 van Feyenoord.
 > In 2015/16 stond hij in al zijn 37 wedstrijden in de basis.
 > Na drie jaar bij Swansea City keerde hij in 2020 terug, en in zijn tweede seizoen daarna werd hij aanvoerder.
 > Met ons haalde hij de halve finale van de beker in 2021 en de play-offs in 2022.
@@ -251,7 +276,7 @@ Is dat niet zo, dan verandert de zin.
 > Hij bleef één seizoen.
 > Hij was international van Australië.
 
-> De Deense aanvaller Jacob Trenskow uit Aarhus kwam in 2024 van het Zweedse Kalmar FF.
+> De Deense aanvaller Jacob Trenskow kwam in 2024 van het Zweedse Kalmar FF.
 > In zijn eerste seizoen maakte hij zeven doelpunten voor ons.
 > In 2025/26 waren het er zestien, en hij stond in 37 van zijn 38 wedstrijden in de basis.
 > In mei 2026 scoorde hij ook in de play-offs, bij FC Utrecht.

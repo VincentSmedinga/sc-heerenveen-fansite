@@ -63,6 +63,20 @@ describe('checkIntroduction', () => {
     ).toEqual([])
   })
 
+  it('refuses a straight quote or apostrophe', () => {
+    expect(check("Hij kwam van FC l'Ami.")).toContain('text: a straight quote or apostrophe; write ’ ‘ “ ”')
+    expect(check('Hij kwam van FC Voorbeeld.')).toEqual([])
+  })
+
+  it('refuses "ons" in two sentences in a row', () => {
+    expect(check('Hij kwam bij ons. Bij ons bleef hij.')).toEqual(['text: "ons" is in two sentences in a row'])
+    expect(check('Hij kwam bij ons. Daarna bleef hij. Bij ons dus.')).toEqual([])
+  })
+
+  it('takes a word of the story of the club for no other name', () => {
+    expect(check('Na Tomasson en Huntelaar kwam hij, een van de Scandinaviërs.')).toEqual([])
+  })
+
   it('takes a written number or a plain word at the start of a sentence for no name', () => {
     expect(check('Eenentwintig wedstrijden. Verdediger was hij niet.', complete)).toEqual([])
   })
@@ -232,6 +246,13 @@ describe('the rules of the introductions of #2553', () => {
     expect(check('Verdediger Piet de Proef was de Deense middenvelder Piet. Hij was de doelman uit Testdorp.')).toEqual(
       [],
     )
+  })
+
+  it('takes what someone from his birthplace is called, and nobody else', () => {
+    const born = { ...sheet, birthPlace: 'Brussel' }
+
+    expect(check('Toen kwam Brusselaar Piet de Proef.', born)).toEqual([])
+    expect(check('Toen kwam Brusselaar Piet de Proef.')).toEqual([expect.stringContaining('Brusselaar')])
   })
 
   it.each([

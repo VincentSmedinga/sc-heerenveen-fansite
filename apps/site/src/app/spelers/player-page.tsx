@@ -148,12 +148,15 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   // Its rows with a bar per match follow the choice too (#2008).
   const perMatch = how === undefined || facts === undefined ? undefined : howPerMatchOf(facts, chosen)
 
+  const line = factParts(page)
+
   return (
     <>
       <Page.Main
         areas={pageAreas({
           after: ['side'],
           back: true,
+          headInMain: true,
           main: [
             ...(hasFigures ? ['figures'] : []),
             ...(seasons === undefined ? [] : ['seasons']),
@@ -174,11 +177,15 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
           </Text>
         </Page.Back>
         <Page.Cell area="head">
-          {/* The facts stand close under the name, as the meta of the page does. */}
-          <Heading className="hf-space-end-s" level={1}>
+          {/* The facts stand close under the name, as the meta of the page does. The introduction
+              keeps a large space above it, under the facts or else under the name. */}
+          <Heading
+            className={line.length === 0 && page.introduction !== undefined ? 'hf-space-end-l' : 'hf-space-end-s'}
+            level={1}
+          >
             <PlayerName givenName={page.nameParts.givenName} surname={page.nameParts.surname} />
           </Heading>
-          <PlayerFacts className={page.introduction === undefined ? undefined : 'hf-space-end-s'} page={page} />
+          <PlayerFacts className={page.introduction === undefined ? undefined : 'hf-space-end-l'} parts={line} />
           {page.introduction === undefined ? null : (
             <Text>
               {unbroken(page.introduction.text)} <AiLabel />
@@ -397,26 +404,11 @@ export async function readPlayerCredit(
 }
 
 /**
- * The Dutch article his page has to credit for its text: that of his fixed facts, when he has a
- * text and one of them comes from Wikipedia alone (#2553).
- */
-function factsArticleOf({ fixedFacts, introduction }: PlayerPage) {
-  return introduction !== undefined && fixedFacts !== undefined && hasWikipediaFact(fixedFacts)
-    ? fixedFacts.article
-    : undefined
-}
-
-/** The line of a player as a word with a capital, such as `Aanvaller`. */
-function lineName(line: PlayerPage['line']) {
-  return line === undefined ? undefined : `${line.charAt(0).toUpperCase()}${line.slice(1)}`
-}
-
-/**
  * One line under the name: the line, the flag with the country in words (`CountryName`), and
  * the place, year and age: "Herten, 2003 · 22 jaar". A part we do not know is left out with
  * its separator.
  */
-function PlayerFacts({ className, page }: { className?: string | undefined; page: PlayerPage }) {
+function factParts(page: PlayerPage): ReactNode[] {
   // "Herten, 2003 · 22 jaar": the place and the year together, then the age. The full date of
   // birth is never shown. A death is plain: "Herten, 1950–2020", and a screen reader hears
   // the words and not the dash (#1147).
@@ -461,16 +453,31 @@ function PlayerFacts({ className, page }: { className?: string | undefined; page
     page.birthYear === undefined || page.age === undefined ? undefined : `${page.age} jaar`,
   ].filter((part) => part !== undefined)
 
-  if (parts.length === 0) {
-    return null
-  }
-
   // Only the first part starts with a capital: "Aanvaller" or, alone, the place.
   if (typeof parts[0] === 'string') {
     parts[0] = `${parts[0].charAt(0).toUpperCase()}${parts[0].slice(1)}`
   }
 
-  return (
+  return parts
+}
+
+/**
+ * The Dutch article his page has to credit for its text: that of his fixed facts, when he has a
+ * text and one of them comes from Wikipedia alone (#2553).
+ */
+function factsArticleOf({ fixedFacts, introduction }: PlayerPage) {
+  return introduction !== undefined && fixedFacts !== undefined && hasWikipediaFact(fixedFacts)
+    ? fixedFacts.article
+    : undefined
+}
+
+/** The line of a player as a word with a capital, such as `Aanvaller`. */
+function lineName(line: PlayerPage['line']) {
+  return line === undefined ? undefined : `${line.charAt(0).toUpperCase()}${line.slice(1)}`
+}
+
+function PlayerFacts({ className, parts }: { className?: string | undefined; parts: ReactNode[] }) {
+  return parts.length === 0 ? null : (
     <Text className={className}>
       {parts.map((part, index) => (
         <Fragment key={index}>

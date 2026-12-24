@@ -24,7 +24,7 @@ describe('player-introductions.json', () => {
     ['the sentence of before', { ...entry, summary: 'Een zin over sc Heerenveen.' }],
     ['a line break in the text', { ...entry, text: `${words(20)}\n${words(20)}` }],
     ['14 words', { ...entry, text: words(14) }],
-    ['111 words', { ...entry, text: words(111) }],
+    ['131 words', { ...entry, text: words(131) }],
     ['a hash that is none', { ...entry, factsHash: 'abc' }],
   ])('refuses %s', (_name, value) => {
     expect(introductionsSchema.safeParse({ 'piet-test': value }).success).toBe(false)
@@ -32,7 +32,7 @@ describe('player-introductions.json', () => {
 
   it.each([
     ['15 words', { ...entry, text: words(15) }],
-    ['110 words', { ...entry, text: words(110) }],
+    ['130 words', { ...entry, text: words(130) }],
   ])('takes %s', (_name, value) => {
     expect(introductionsSchema.safeParse({ 'piet-test': value }).success).toBe(true)
   })

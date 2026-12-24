@@ -9,3 +9,4 @@
   Met de ronde in het bestand staan nieuwe en herschreven teksten bovenaan, zonder database.
   Het is redactiewerk, teksten lezen, en daarom staat het onder Redactie en niet onder Spelers in Voetbal.
 - **Alternatieven:** de pagina's van de spelers openen, of een steekproef per ronde; alle teksten op alfabet, zonder te zien wat nieuw is; een link op de pagina Spelers (niet in het menu); een zesde scherm in Voetbal (een volle tweede rij).
+- **Later:** de pagina is op 24 december 2026 vervallen; zie _De pagina met alle inleidingen verdwijnt uit het beheer_.

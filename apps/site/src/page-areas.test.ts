@@ -7,6 +7,10 @@ describe('pageAreas', () => {
     expect(pageAreas({})).toEqual({ narrow: ['head', 'main'], wide: ['head head', 'main main'] })
   })
 
+  it('keeps the heading to the column of the main content when asked', () => {
+    expect(pageAreas({ after: ['side'], headInMain: true }).wide).toEqual(['head .', 'main side'])
+  })
+
   it('puts the cells that stand before the main content first on a phone and in the second column on a wide screen', () => {
     expect(pageAreas({ after: ['side'], before: ['filter'] })).toEqual({
       narrow: ['head', 'filter', 'main', 'side'],
