@@ -342,31 +342,32 @@ describe('the cards of the theme pages of a season', () => {
       matchDate,
       round,
     })
-    const rows = (card: string) =>
-      [...card.matchAll(/<tr><th scope="row">([^<]*)<\/th><td[^>]*>(\d+)<\/td><td[^>]*>(\d+)<\/td><\/tr>/g)].map(
-        ([, result, matches, points]) => [result, matches, points],
+    /** The result and the points of each row of the table per round. */
+    const results = (card: string) =>
+      [...card.matchAll(/<tr><th scope="row">\d+<\/th><td[^>]*>([^<]*)<\/td><td[^>]*>(\d+)<\/td>/g)].map(
+        ([, result, points]) => [result, points],
       )
 
-    it('shows the chart, with the form and the key, and a table with the numbers of the chart', async () => {
+    it('shows the chart, with the form and the key, and one table with the numbers of the chart', async () => {
       const card = section(await render(), 'verloop-van-het-seizoen')
 
       expect(card).toContain('hf-form-chart')
       expect(card).toContain('<b>W</b> winst (3 punten), <b>G</b> gelijk (1), <b>V</b> verlies (0).')
-      expect(card.match(/<table/g)).toHaveLength(2)
+      expect(card.match(/<table/g)).toHaveLength(1)
       expect(card.indexOf('hf-form-chart')).toBeLessThan(card.indexOf('<table'))
-      expect(card).toContain('Uitslagen van sc Heerenveen dit seizoen, met de punten')
-      expect(rows(card)).toEqual([
-        ['Winst', '2', '6'],
-        ['Gelijk', '1', '1'],
-        ['Verlies', '0', '0'],
-        ['Totaal', '3', '7'],
+      expect(card).toContain('Uitslagen van sc Heerenveen dit seizoen per speelronde, met de punten')
+      expect(results(card)).toEqual([
+        ['Winst', '3'],
+        ['Winst', '3'],
+        ['Gelijk', '1'],
       ])
+      expect(card).not.toContain('Totaal')
     })
 
     it('leaves out the cup tie, in the chart and in the table', async () => {
       const card = section(await render(), 'verloop-van-het-seizoen')
 
-      expect(rows(card).at(-1)).toEqual(['Totaal', '3', '7'])
+      expect(results(card)).toHaveLength(3)
       expect(card).not.toContain('KNVB Beker')
     })
 
@@ -385,11 +386,13 @@ describe('the cards of the theme pages of a season', () => {
 
       const card = section(await render(), 'verloop-van-het-seizoen')
 
-      expect(rows(card)).toEqual([
-        ['Winst', '2', '6'],
-        ['Gelijk', '2', '2'],
-        ['Verlies', '2', '0'],
-        ['Totaal', '6', '8'],
+      expect(results(card).map(([result]) => result)).toEqual([
+        'Verlies',
+        'Gelijk',
+        'Winst',
+        'Winst',
+        'Gelijk',
+        'Verlies',
       ])
       expect(card).toContain('over 5 wedstrijden')
     })
@@ -416,14 +419,14 @@ describe('the cards of the theme pages of a season', () => {
           ),
         ].map(([, ...cells]) => cells)
 
-      it('is a closed fold under the totals, with a row for every round played', async () => {
+      it('is a closed fold under the chart, with a row for every round played', async () => {
         six()
 
         const card = section(await render(), 'verloop-van-het-seizoen')
 
         expect(card).toMatch(/<details class="hf-disclosure"><summary>Per speelronde/)
         expect(card).not.toMatch(/<details[^>]* open/)
-        expect(card.indexOf('Totaal')).toBeLessThan(card.indexOf('<details'))
+        expect(card.indexOf('hf-form-chart')).toBeLessThan(card.indexOf('<details'))
         expect(roundRows(card)).toHaveLength(6)
       })
 
@@ -447,7 +450,9 @@ describe('the cards of the theme pages of a season', () => {
 
         const card = section(await render(), 'verloop-van-het-seizoen')
 
-        expect(card).toContain('Uitslagen van sc Heerenveen per speelronde, met de punten en het gemiddelde')
+        expect(card).toContain(
+          'Uitslagen van sc Heerenveen dit seizoen per speelronde, met de punten en het gemiddelde',
+        )
         for (const column of ['Ronde', 'Uitslag']) {
           expect(card).toContain(`>${column}</`)
         }
@@ -476,9 +481,8 @@ describe('the cards of the theme pages of a season', () => {
       const card = section(await render(), 'verloop-van-het-seizoen')
 
       expect(card).toContain('aria-hidden="true"')
-      // The tables and the fold are for a screen reader: only the chart is hidden.
+      // The table and the fold are for a screen reader: only the chart is hidden.
       expect(card).not.toMatch(/<(?:table|details|summary)[^>]*aria-hidden/)
-      expect(card.match(/<table[^>]*>.*?<\/table>/s)?.[0]).not.toContain('aria-hidden')
     })
 
     it('says so in a sentence, with no chart or table, when no match of the Eredivisie is played', async () => {
@@ -712,11 +716,11 @@ describe('the cards of the theme pages of a season', () => {
 
     it('has home and away that add up to the total of the table of the season', async () => {
       const html = await render(eredivisie)
-      const season = [
+      const points = [
         ...section(html, 'verloop-van-het-seizoen').matchAll(
-          /<th scope="row">Totaal<\/th><td[^>]*>(\d+)<\/td><td[^>]*>(\d+)<\/td>/g,
+          /<tr><th scope="row">\d+<\/th><td[^>]*>[^<]*<\/td><td[^>]*>(\d+)<\/td>/g,
         ),
-      ][0]
+      ].map(([, value]) => Number(value))
       const split = rows(section(html, 'thuis-en-uit'))
       const sum = (name: string) => {
         const [, home, away] = split.find(([header]) => header === name) ?? []
@@ -724,8 +728,8 @@ describe('the cards of the theme pages of a season', () => {
         return String(Number(home) + Number(away))
       }
 
-      expect(sum('Gespeeld')).toBe(season?.[1])
-      expect(sum('Punten')).toBe(season?.[2])
+      expect(sum('Gespeeld')).toBe(String(points.length))
+      expect(sum('Punten')).toBe(String(points.reduce((total, value) => total + value, 0)))
     })
 
     it('says on how many matches it is based on', async () => {

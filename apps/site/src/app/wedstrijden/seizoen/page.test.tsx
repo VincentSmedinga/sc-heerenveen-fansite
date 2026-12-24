@@ -10,6 +10,7 @@ import { matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
 
 import CurrentSeasonThemePage, { generateMetadata } from './page'
+import { SeasonThemePage } from './season-theme-page'
 
 // Only the queries are replaced: the page and its counting are the real ones.
 vi.mock('#src/matches', async (importOriginal) => ({
@@ -51,8 +52,8 @@ describe('the page /wedstrijden/seizoen', () => {
   it('shows the current season, with its cards and the season chosen', async () => {
     const html = await render()
 
-    // The season itself and the season before it, for the dotted line of the first card.
-    expect(vi.mocked(getMatchData).mock.calls.map(([season]) => season)).toEqual(['2026/27', '2025/26'])
+    // The current season stands alone: the season before it is not read (#2546).
+    expect(vi.mocked(getMatchData).mock.calls.map(([season]) => season)).toEqual(['2026/27'])
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'verloop-van-het-seizoen',
       'hoe-de-wedstrijden-verlopen',
@@ -90,37 +91,46 @@ describe('the page /wedstrijden/seizoen', () => {
   })
 
   describe('the season before, as the dotted line of Verloop van het seizoen', () => {
-    // The season before has the same made-up matches, and a row of ours in its table for each.
-    const before = (played = leagueResultsOf(matchData.matches).length) => ({
+    // Each season has the same made-up matches, and a row of ours in its table for each.
+    const data = (season: string, played = leagueResultsOf(matchData.matches).length) => ({
       ...matchData,
-      season: '2025/26',
+      season,
       standings: [{ ...matchData.standings[0]!, club: 'sc Heerenveen', competition: 'Eredivisie' as const, played }],
     })
-    const serve = (previous: Error | ReturnType<typeof before>) =>
+    const serve = (previous: Error | ReturnType<typeof data>) =>
       vi
         .mocked(getMatchData)
         .mockImplementation(async (season) =>
-          season === '2025/26'
-            ? previous instanceof Error
-              ? Promise.reject(previous)
-              : previous
-            : { ...matchData, season: season ?? '' },
+          season === '2024/25' ? (previous instanceof Error ? Promise.reject(previous) : previous) : data(season ?? ''),
         )
+    /** The page of a season that is over. */
+    const renderFinished = async () => withoutIcons(renderToStaticMarkup(await SeasonThemePage({ season: '2025/26' })))
 
-    it('is held against this season when we have every result of it', async () => {
-      serve(before())
+    it('is held against a season that is over when we have every result of both', async () => {
+      serve(data('2024/25'))
+
+      const html = await renderFinished()
+
+      expect(html).toContain('<b>Stippellijn</b> 2024/25.')
+      expect(html).toMatch(/Na \d+ wedstrijd(en)?: \d+ punt(en)?\. In 2024\/25 (was|waren) dat er \d+\./)
+      expect(html).toContain('Gemiddelde in 2024/25')
+    })
+
+    it('is not on the current season, also with every result of both', async () => {
+      serve(data('2024/25'))
 
       const html = await render()
 
-      expect(html).toContain('<b>Stippellijn</b> 2025/26.')
-      expect(html).toMatch(/Na \d+ wedstrijd(en)?: \d+ punt(en)?\. In 2025\/26 (was|waren) dat er \d+\./)
-      expect(html).toContain('Gemiddelde in 2025/26')
+      expect(html).toContain('id="verloop-van-het-seizoen"')
+      expect(html).not.toContain('Stippellijn')
+      expect(html).not.toContain('Gemiddelde in')
+      expect(html).not.toContain('dat er')
     })
 
     it('is left out when the table says we played more than we have results of', async () => {
-      serve(before(38))
+      serve(data('2024/25', 38))
 
-      const html = await render()
+      const html = await renderFinished()
 
       expect(html).not.toContain('Stippellijn')
       expect(html).not.toContain('Gemiddelde in')
@@ -131,11 +141,11 @@ describe('the page /wedstrijden/seizoen', () => {
 
       serve(new Error('down'))
 
-      const html = await render()
+      const html = await renderFinished()
 
       expect(html).toContain('id="verloop-van-het-seizoen"')
       expect(html).not.toContain('Stippellijn')
-      expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the season before 2026/27'))
+      expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the season before 2025/26'))
     })
   })
 

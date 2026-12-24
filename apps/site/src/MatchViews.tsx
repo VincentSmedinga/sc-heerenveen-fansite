@@ -32,7 +32,6 @@ import {
   Strong,
   tableColumns,
   tableLegend,
-  Tag,
   Text,
   TopScorersTable,
 } from '@fansite/design-system'
@@ -793,7 +792,6 @@ export function MatchFlowCard({
       <Heading anchor id="hoe-de-wedstrijden-verlopen" level={2}>
         Hoe de wedstrijden verlopen
       </Heading>
-      <Tag>{league}</Tag>
       {known === 0 ? (
         <Text>{noTimedGoals({ known, played, season, timed: hasTimedGoals(matches, 'league') })}</Text>
       ) : (
@@ -977,14 +975,14 @@ export function MatchLines({
 const outcomeWord: Record<FormResult, string> = { G: 'Gelijk', V: 'Verlies', W: 'Winst' }
 
 /**
- * The card of a theme page with the season in the league as a chart of bars, one for
- * each match played, and under it the same numbers in tables, which is what a screen reader
- * gets, because the chart is hidden from it: the totals, and in a fold the points and the
- * average of each round, which are the numbers the tooltip of the line gives. The cup ties
- * don't count. Without a result it is a sentence for visitors and no chart. `points` is how
- * the season counted them: the chart, its key and the tables follow it. With a `comparison` the
- * season before is the dotted line of the chart, and its numbers are text too: a sentence with
- * the points after the same number of matches, and a column of the table per round.
+ * The card of a theme page with the season in the league as a chart of bars, one for each
+ * match played. The chart is hidden from a screen reader, which gets the same numbers in the
+ * table per round, in a fold: the result, the points and the average of each round, which are
+ * the numbers the tooltip of the line gives. The cup ties don't count. Without a result it is a
+ * sentence for visitors and no chart. `points` is how the season counted them: the chart, its
+ * key and the table follow it. With a `comparison`, only of a season that is over, the season
+ * before is the dotted line of the chart, and its numbers are text too: a sentence with the
+ * points after the same number of matches, and a column of the table.
  */
 export function SeasonCard({
   comparison,
@@ -1015,10 +1013,8 @@ export function SeasonCard({
   // The season before is counted with the points of this season, as its dotted line is.
   const before = comparison === undefined ? [] : averagesOf(comparison.previousResults, undefined, perWin)
   const rounds = Math.max(results.length, comparison?.previousResults.length ?? 0)
-  // What a round of this season that is not in the table yet is called: it may be played still.
-  const notPlayed = season === undefined ? 'nog niet gespeeld' : 'geen wedstrijd'
-  const count = (result: FormResult) => results.filter((item) => item === result).length
-  const [won, drawn, lost] = [count('W'), count('G'), count('V')]
+  // A round that one of the two seasons has no match for.
+  const none = noMatch('geen wedstrijd')
 
   return (
     <Card
@@ -1029,7 +1025,6 @@ export function SeasonCard({
       <Heading anchor id="verloop-van-het-seizoen" level={2}>
         Verloop van het seizoen
       </Heading>
-      <Tag>{league}</Tag>
       {results.length === 0 ? (
         <Text>{noResultsSentence(season, ' van de competitie')}</Text>
       ) : (
@@ -1046,22 +1041,9 @@ export function SeasonCard({
             season={comparison?.season}
           />
           {comparison !== undefined && <Text>{comparisonSentence(results, comparison, perWin)}</Text>}
-          <DataTable
-            caption={`Uitslagen van sc Heerenveen ${whenOf(season)}, met de punten`}
-            columns={['Uitslag', tableColumns.played, tableColumns.points]}
-            // The results with the points are a short series in their own order: no sorting.
-            legend={tableLegend([tableColumns.played, tableColumns.points])}
-            rows={[
-              { cells: [won, won * perWin], header: 'Winst' },
-              { cells: [drawn, drawn], header: 'Gelijk' },
-              { cells: [lost, 0], header: 'Verlies' },
-              { cells: [results.length, won * perWin + drawn], header: 'Totaal' },
-            ]}
-            sortable={false}
-          />
           <Disclosure summary="Per speelronde">
             <DataTable
-              caption={`Uitslagen van sc Heerenveen per speelronde, met de punten en het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden${comparison === undefined ? '' : `, en dat gemiddelde in ${comparison.previous}`}`}
+              caption={`Uitslagen van sc Heerenveen ${whenOf(season)} per speelronde, met de punten en het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden${comparison === undefined ? '' : `, en dat gemiddelde in ${comparison.previous}`}`}
               columns={[
                 'Ronde',
                 'Uitslag',
@@ -1079,16 +1061,12 @@ export function SeasonCard({
 
                 return {
                   cells: [
-                    result === undefined ? noMatch(notPlayed) : outcomeWord[result],
-                    result === undefined ? noMatch(notPlayed) : pointsOf(result, perWin),
-                    average === undefined ? noMatch(notPlayed) : figureCell(average, formatAverage(average)),
+                    result === undefined ? none : outcomeWord[result],
+                    result === undefined ? none : pointsOf(result, perWin),
+                    average === undefined ? none : figureCell(average, formatAverage(average)),
                     ...(comparison === undefined
                       ? []
-                      : [
-                          earlier === undefined
-                            ? noMatch('geen wedstrijd')
-                            : figureCell(earlier, formatAverage(earlier)),
-                        ]),
+                      : [earlier === undefined ? none : figureCell(earlier, formatAverage(earlier))]),
                   ],
                   header: String(index + 1),
                 }
@@ -1100,9 +1078,7 @@ export function SeasonCard({
                 ` ${comparison.previous.slice(2)} is hetzelfde gemiddelde in ${comparison.previous}, zoals de stippellijn.`}
               {comparison !== undefined &&
                 rounds > Math.min(results.length, comparison.previousResults.length) &&
-                (season === undefined
-                  ? ' Een streepje betekent dat die ronde nog niet gespeeld is, of geen wedstrijd had.'
-                  : ' Een streepje betekent dat er in die ronde geen wedstrijd was.')}
+                ' Een streepje betekent dat er in die ronde geen wedstrijd was.'}
             </Text>
           </Disclosure>
           {comparison?.includesTwoPointSeasons === true && (
@@ -1110,7 +1086,13 @@ export function SeasonCard({
           )}
         </>
       )}
-      <DataLine limits={[comparison?.league === undefined ? `alleen de ${league}` : 'alleen de competitie']} />
+      <DataLine
+        limits={[
+          comparison?.league === undefined
+            ? `alleen de ${league}`
+            : `alleen de competitie: de ${league}, in ${comparison.previous} de ${comparison.league}`,
+        ]}
+      />
     </Card>
   )
 }

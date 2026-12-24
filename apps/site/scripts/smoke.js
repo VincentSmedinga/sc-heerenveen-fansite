@@ -1528,10 +1528,10 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(seasonThemeHtml, /Alle seizoenen|aria-label="Welke wedstrijden"/)
     assertCardShortcuts(seasonThemeHtml)
     assert.ok(barOf(seasonThemeHtml).includes('Seizoen /wedstrijden/seizoen (current)'))
-    // The card of the season: the chart, and the table of the Eredivisie results under it.
+    // The card of the season: the chart, and the table per round of the Eredivisie under it.
     assert.match(
       seasonThemeHtml,
-      /<caption class="hf-visually-hidden">Uitslagen van sc Heerenveen dit seizoen, met de punten<\/caption>/,
+      /<caption class="hf-visually-hidden">Uitslagen van sc Heerenveen dit seizoen per speelronde, met de punten[^<]*<\/caption>/,
     )
     // The card of the streaks counts every match: the table, and the latest matches under it.
     assert.match(seasonThemeHtml, /<h2[^>]*id="reeksen">.*?href="#reeksen">Reeks/s)

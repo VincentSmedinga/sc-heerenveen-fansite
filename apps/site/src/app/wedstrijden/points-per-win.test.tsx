@@ -157,7 +157,7 @@ describe('the pages of a season until 1994/95', () => {
     serve(seasonData('1994/95', 3))
   })
 
-  it('draws Verloop van het seizoen with two points for a win, in the chart and in both tables', async () => {
+  it('draws Verloop van het seizoen with two points for a win, in the chart and in the table', async () => {
     const card = cardOf(await seasonPage.season('1994/95'), 'verloop-van-het-seizoen')
     const scale = [...card.matchAll(/class="hf-bar-chart-scale-number"[^>]*>(\d+)</g)].map(([, tick]) => tick)
     const bars = [...card.matchAll(/--hf-bar-chart-share:([\d.]+)/g)].map(([, share]) => Number(share))
@@ -167,14 +167,10 @@ describe('the pages of a season until 1994/95', () => {
     expect(textOf(card)).toContain('W winst (2 punten), G gelijk (1), V verlies (0).')
     expect(textOf(card)).toContain('nu 1,5.')
     expect(rowsOf(card)).toEqual([
-      ['Winst', '1', '2'],
-      ['Gelijk', '1', '1'],
-      ['Verlies', '0', '0'],
-      ['Totaal', '2', '3'],
       ['1', 'Winst', '2', '2,0'],
       ['2', 'Gelijk', '1', '1,5'],
     ])
-    // The chart stays hidden from a screen reader, which gets the tables.
+    // The chart stays hidden from a screen reader, which gets the table.
     expect(card).toMatch(/class="hf-bar-chart[^"]*"[^>]*aria-hidden="true"|aria-hidden="true"[^>]*class="hf-bar-chart/)
   })
 
@@ -182,11 +178,10 @@ describe('the pages of a season until 1994/95', () => {
     const html = await seasonPage.season('1994/95')
 
     expect(keyFiguresOf(html).at(-1)).toBe('3 punten, Met 3 voor winst: 4, in de Eredivisie')
+    // The points per round add up to the figure.
     expect(
-      rowsOf(cardOf(html, 'verloop-van-het-seizoen'))
-        .find(([name]) => name === 'Totaal')
-        ?.at(-1),
-    ).toBe('3')
+      rowsOf(cardOf(html, 'verloop-van-het-seizoen')).reduce((total, [, , points]) => total + Number(points), 0),
+    ).toBe(3)
   })
 
   it('counts the same points in the key figure when the table has no row of ours', async () => {
@@ -240,7 +235,7 @@ describe('the pages of a season from 1995/96 on', () => {
       '3',
     ])
     expect(textOf(chart)).toContain('W winst (3 punten)')
-    expect(rowsOf(chart)).toContainEqual(['Totaal', '2', '4'])
+    expect(rowsOf(chart).map(([, , points]) => points)).toEqual(['3', '1'])
     expect(keyFiguresOf(season).at(-1)).toBe('4 punten, in de Eredivisie')
     expect(rowsOf(cardOf(season, 'hoe-de-wedstrijden-verlopen'))[0]).toEqual(['Wij', '2', '1', '1', '0', '4'])
     expect(keyFiguresOf(results)).toContain(
