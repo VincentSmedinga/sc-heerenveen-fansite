@@ -122,6 +122,35 @@ describe('checkIntroduction', () => {
     },
   )
 
+  const current: FactSheet = { ...complete, runningSeason: '2020/21', totals: {} }
+
+  it.each(['Nu', 'dit seizoen', 'tot nu toe'])('refuses "%s" for a player of the current squad', (words) => {
+    const text = `Hij scoorde ${words === 'Nu' ? 'nu' : words} in de 88e minuut.`
+
+    expect(check(text, current)).toContainEqual(expect.stringContaining('of the current squad'))
+    expect(check(text, complete)).toEqual([])
+  })
+
+  it.each(['meestal', 'vaak', 'altijd', 'laatste', 'enige', 'nooit'])(
+    'refuses "%s" for a player of the current squad',
+    (word) => {
+      expect(check(`Hij scoorde ${word}.`, current)).toEqual([expect.stringContaining('when he plays again')])
+    },
+  )
+
+  it('takes a first time and a set phrase of a player of the current squad', () => {
+    expect(check('Hij scoorde eerst op de laatste speeldag.', current)).toEqual([])
+  })
+
+  it('does not count the lists of a player of the current squad', () => {
+    const of = { ...current, matches: seven }
+
+    expect(check('Hij speelde zeven wedstrijden.', of)).toEqual([expect.stringContaining('is not on the sheet')])
+    expect(
+      check('Tegen Testclub maakte hij vijf keer een doelpunt.', { ...current, matches: [...complete.matches, twice] }),
+    ).toEqual([expect.stringContaining('is not on the sheet')])
+  })
+
   it('takes a set phrase and a word that a fixed fact says', () => {
     expect(
       check('Na de laatste speeldag speelde hij nooit in de eerste divisie.', {

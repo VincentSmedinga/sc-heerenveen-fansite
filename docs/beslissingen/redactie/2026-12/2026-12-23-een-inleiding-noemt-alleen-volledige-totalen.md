@@ -10,3 +10,4 @@
   - Losse gebeurtenissen blijven: een wedstrijd, een uitslag, een datum en de doelpunten in één wedstrijd.
 - **Waarom:** een woord als "zeker" maakt de lezer onzeker en legt de nadruk op wat ontbreekt, en een kaal onvolledig totaal is niet waar.
 - **Alternatieven:** een minimum met "zeker", of het onvolledige totaal zonder voorbehoud.
+- **Later:** zie _Ook de huidige selectie krijgt een inleiding, die elk kwartaal wordt ververst_ (24 december 2026): voor de huidige selectie valt elk totaal weg.

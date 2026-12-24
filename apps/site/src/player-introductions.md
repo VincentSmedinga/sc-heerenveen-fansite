@@ -1,12 +1,12 @@
 # Inleidingen van spelers
 
-Een oud-speler kan boven zijn cijfers een korte inleiding krijgen (#2434).
+Een speler kan boven zijn cijfers een korte inleiding krijgen, een oud-speler en een speler van de huidige selectie (#2434, #2501).
 Een sessie schrijft haar uit het feitenblad van de speler en zet haar in `player-introductions.json`.
 De projecteigenaar leest elke tekst op acceptatie en keurt haar daar goed, vóór ze ergens anders online staat.
 
 ## Wie een tekst krijgt
 
-Een oud-speler krijgt een tekst in een van deze twee gevallen (#2501):
+Een speler krijgt een tekst in een van deze twee gevallen (#2501):
 
 - het archief van de Fansite heeft een levensverhaal over hem;
 - hij speelde minstens één bekende wedstrijd voor ons en heeft minstens drie opvallende wedstrijden.
@@ -94,6 +94,29 @@ Het blad geeft alleen totalen die volledig zijn:
 
 Losse gebeurtenissen staan er wel altijd op: een wedstrijd, een uitslag, een datum en de doelpunten in één wedstrijd.
 Staat een totaal niet op het blad, noem het dan niet, ook niet als je het uit de lijst met wedstrijden kunt tellen.
+
+## De huidige selectie
+
+Een speler van de huidige selectie is een speler die op zijn pagina bij de selectie van dit seizoen staat.
+Zijn tekst veroudert, dus ze zegt niets wat niet meer klopt zodra hij weer speelt (#2506).
+
+Zijn feitenblad noemt het lopende seizoen (`runningSeason`).
+Van dat seizoen staan er geen cijfers op, en er zijn geen totalen over al zijn seizoenen.
+De wedstrijden zelf staan er wel op, en de cijfers van afgeronde seizoenen ook.
+
+- Niet: "nu", "dit seizoen" en "tot nu toe".
+- Ook niet: "meestal", "vaak", "altijd", "laatste", "enige" en "nooit".
+  Vaste woorden zoals "de laatste speeldag" mogen wel, en "eerste" mag als het blad elk verslag heeft.
+- Niet tellen over de lijsten, ook niet "drie keer tegen Ajax".
+- Geen "speelt", "is" of "draagt" over iets wat morgen anders kan zijn, zoals zijn rugnummer of zijn plek in het elftal.
+  Schrijf in de verleden tijd.
+- Bij alles uit dit seizoen staat een datum of het seizoen.
+- Geen "nog" en "al": "hij scoorde al twee keer" veroudert ook.
+
+De controle meldt de woorden uit de eerste twee punten en de tellingen.
+De andere punten lees je zelf na.
+
+De teksten van de huidige selectie worden elk kwartaal ververst, in de eerste week van maart, juni, september en december.
 
 ## Vaste voetbalfeiten
 
