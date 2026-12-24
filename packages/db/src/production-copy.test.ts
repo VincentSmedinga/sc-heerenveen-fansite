@@ -37,8 +37,6 @@ const kept = {
   supporter_email_changes: 'the account of a fan',
   supporter_login_links: 'the login of a fan',
   supporter_sessions: 'the login of a fan',
-  // A story is no entry of a game.
-  supporter_stories: 'the stories of a fan',
 }
 
 const page = readFileSync(new URL('../../../docs/productie.md', import.meta.url), 'utf8')
@@ -80,7 +78,7 @@ describe('the SQL of docs/productie.md', () => {
     expect(statements.at(-1)).toBe('COMMIT')
   })
 
-  it('removes what fans filled in, and keeps the accounts and what is of the Fansite', async () => {
+  it('removes what fans filled in and their stories, and keeps the accounts and what is of the Fansite', async () => {
     const { db } = database
     const { editorsQuiz, oldQuiz } = await fillFansInput(db)
 
@@ -94,6 +92,7 @@ describe('the SQL of docs/productie.md', () => {
       coachRatings,
       quizEntries,
       supporterReminders,
+      supporterStories,
     ]) {
       expect(await db.select().from(table)).toHaveLength(0)
     }
@@ -117,7 +116,6 @@ describe('the SQL of docs/productie.md', () => {
       supporterSessions,
       supporterLoginLinks,
       supporterBlockedAddresses,
-      supporterStories,
       adminUsers,
     ]) {
       expect(await db.select().from(table)).toHaveLength(1)
