@@ -1362,7 +1362,7 @@ await withEmptyDatabase((database) =>
         title: 'Doelpunten',
       },
       {
-        cards: ['toeschouwers', 'scheidsrechters-in-nederland', 'stadions', 'formaties'],
+        cards: ['toeschouwers', 'scheidsrechters-in-nederland', 'formaties'],
         figures: ['scheidsrechters', 'toeschouwers', 'het meest thuis'],
         theme: 'rondom',
         title: 'Rondom',
@@ -1373,11 +1373,8 @@ await withEmptyDatabase((database) =>
       assert.equal(themePage.status, 200)
       assert.match(themeHtml, new RegExp(`<title>${title} \\d{4}/\\d{2}[^<]*</title>`))
       assert.match(themeHtml, new RegExp(`<h1 class="hf-heading-1">${title}</h1></div><div class="hf-page-toolbar"`))
-      // The lists Thuis and Uit of De nul gehouden have headings of their own (#2002).
       assert.deepEqual(
-        [...themeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)]
-          .filter(([, , id]) => !/^de-nul-gehouden-(thuis|uit)$/.test(id))
-          .map(([, level, id]) => `${level} ${id}`),
+        [...themeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
         cards.map((id) => `2 ${id}`),
       )
       assert.deepEqual(
@@ -1405,14 +1402,13 @@ await withEmptyDatabase((database) =>
       assert.equal(pickedTheme.headers.get('location'), `/wedstrijden/${theme}/alle?competitie=eredivisie`)
       assert.equal((await fetch(`${origin}/wedstrijden/${theme}?competitie=onzin`)).status, 404)
     }
-    // The charts of Doelpunten per kwartier stand in one wrapper with their tables.
+    // The two charts of Doelpunten per kwartier stand side by side, above their tables (#2546).
     const goalsHtml = await (await fetch(`${origin}/wedstrijden/doelpunten`)).text()
     assert.deepEqual(wayOf(goalsHtml, 'wie-scoorden')[0], '/spelers/doelpunten')
     assert.match(wayOf(goalsHtml, 'wie-scoorden')[1], /Naar de doelpuntenmakers$/)
-    assert.match(goalsHtml, /<div class="hf-donut-chart-with-tables"><div class="hf-donut-chart-group/)
     assert.match(
       goalsHtml,
-      /<div class="hf-donut-chart-table hf-flow"><div class="hf-card-columns hf-card-columns-compact">/,
+      /<div class="hf-donut-chart-group hf-donut-chart-group-scaled hf-donut-chart-group-side-by-side">/,
     )
     assert.match(goalsHtml, /Een gemiste strafschop kennen we alleen als Wikipedia of een verslag hem noemt\./)
     // Doelpunten in een wedstrijd (#1823): the chart with two bars on each of five places, and
