@@ -387,7 +387,7 @@ describe('page.css on paper', () => {
 
   it('stacks the page as blocks, so Firefox starts the content on the first sheet', () => {
     expect(paper).toMatch(
-      /\.hf-page,\s*\.hf-page-body,\s*\.hf-page-main,\s*\.hf-page-section \{\s*display: block;\s*\}/u,
+      /\.hf-page,\s*\.hf-page-body,\s*\.hf-page-main,\s*\.hf-page-section,\s*\.hf-page-flow,\s*\.hf-page-flow-item \{\s*display: block;\s*\}/u,
     )
     expect(paper).toMatch(/\.hf-page \{\s*min-block-size: 0;\s*\}/u)
   })
@@ -398,7 +398,7 @@ describe('page.css on paper', () => {
 
   it('puts space between the blocks, and keeps the link back above the title', () => {
     expect(paper).toMatch(
-      /\.hf-page-section > :not\(:last-child\) \{\s*margin-block: 0 var\(--hf-page-body-cell-gap\);/u,
+      /\.hf-page-section > :not\(:last-child\),\s*\.hf-page-flow > :not\(:last-child\),\s*\.hf-page-flow-item > :not\(:last-child\) \{\s*margin-block: 0 var\(--hf-page-body-cell-gap\);/u,
     )
     expect(paper).toMatch(/\.hf-page-main > \.hf-page-back \{\s*margin-block-end: var\(--hf-space-m\);/u)
     expect(paper).toContain('padding-block-end: var(--hf-page-body-cell-gap);')
@@ -434,5 +434,17 @@ describe('the invitation above the footer', () => {
     expect(rule).toContain('--hf-colour-text-link: var(--hf-colour-text-invitation);')
     expect(rule).toContain('grid-template-columns: minmax(0, var(--hf-content-max-width));')
     expect(css).toMatch(/\.hf-page:has\(\[data-hf-no-invitation\]\) \.hf-page-invitation \{\s*display: none;/)
+  })
+})
+
+describe('Page.Columns in page.css', () => {
+  const screen =
+    css.match(/@media screen and \(width >= 52rem\) and \(height >= 32rem\) \{[\s\S]*?\n {2}\}\n/)?.[0] ?? ''
+
+  it('floats each item to its side, under the earlier item of that side, only on a wide screen', () => {
+    expect(screen).toMatch(/\.hf-page-flow-start \{\s*clear: inline-start;\s*float: inline-start;\s*\}/)
+    expect(screen).toMatch(/\.hf-page-flow-end \{\s*clear: inline-end;\s*float: inline-end;\s*\}/)
+    expect(screen).toContain('inline-size: calc((100% - var(--hf-page-body-cell-gap)) / 2);')
+    expect(css.replace(screen, '')).not.toMatch(/float: inline-(start|end)/)
   })
 })

@@ -3,7 +3,6 @@ import type { Metadata } from 'next'
 import { Heading, Link, Page, Text } from '@fansite/design-system'
 
 import { findHelpPage } from '#src/help-page'
-import { helpRouteOf } from '#src/help-routes'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,8 +16,7 @@ export default async function HelpSentPage({
   searchParams: Promise<{ pagina?: string | string[] }>
 }) {
   const page = await findHelpPage((await searchParams).pagina)
-  const route = page === undefined ? undefined : helpRouteOf(page.path)
-  const named = page?.name !== undefined && route !== undefined && route.kind !== 'article'
+  const named = page?.name !== undefined
 
   return (
     <Page.Main>
