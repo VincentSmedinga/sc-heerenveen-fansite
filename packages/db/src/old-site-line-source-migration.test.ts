@@ -66,11 +66,13 @@ describe(`the migration ${migration}`, () => {
     await prepareDatabase({ migrationsFolder, seed: false, url: database.url })
 
     // Later migrations add `slug` (#1079), the date of death (#1147), the source of the birth
-    // date (#1164), the side (#1194) and the birth country and the date of the country facts
-    // (#1289), which stay empty here: these persons have none.
+    // date (#1164), the side (#1194), the birth country and the date of the country facts
+    // (#1289) and the hints for a biography (#2507), which stay empty here: these persons have
+    // none.
     expect(await rows('SELECT * FROM persons ORDER BY id')).toEqual(
       before.map((row) => ({
         ...row,
+        biography_hints: null,
         birth_country_id: null,
         birth_date_source: null,
         country_facts_read_at: null,
