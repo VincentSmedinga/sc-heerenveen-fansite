@@ -395,6 +395,19 @@ export const ScaledEmpty = meta.story({
   render: scaledCard([6, 8, 7, 9, 5, 10], [0, 0, 0, 0, 0, 0], '40rem'),
 })
 
+export const SideBySide = meta.story({
+  name: 'Twee ringen naast elkaar, ook op een telefoon',
+  render: () => (
+    <Card style={{ maxInlineSize: '20rem' }} surface="warm">
+      <Heading level={2}>Doelpunten per kwartier</Heading>
+      <DonutChart.Group scaled sideBySide>
+        <DonutChart slices={slicesOf([6, 8, 7, 9, 5, 10])} title="Voor" tone="positive" />
+        <DonutChart slices={slicesOf([2, 3, 1, 4, 2, 1])} title="Tegen" tone="negative" />
+      </DonutChart.Group>
+    </Card>
+  ),
+})
+
 export const ScaledNarrow = meta.story({
   name: 'Onder elkaar op een smalle plek houdt elke ring zijn grootte naar verhouding',
   render: scaledCard([6, 8, 7, 9, 5, 10], [2, 3, 1, 4, 2, 1], '20rem'),

@@ -183,6 +183,24 @@ describe('List.Item', () => {
     expect([...container.querySelectorAll('li')].map((item) => item.textContent)).toEqual(['Een', 'Twee'])
   })
 
+  it('has no line above its first item when openTop, as ul and as ol', () => {
+    const { container, rerender } = render(
+      <List lines openTop role="list">
+        <List.Item>Een</List.Item>
+      </List>,
+    )
+
+    expect(container.firstElementChild?.className).toBe('hf-list-lines hf-list-open-top')
+
+    rerender(
+      <List as="ol" openTop>
+        <List.Item>Een</List.Item>
+      </List>,
+    )
+
+    expect(container.firstElementChild?.className).toBe('hf-list-open-top')
+  })
+
   it('has lines between its items, without markers, when lines', () => {
     const { container } = render(
       <List lines role="list">

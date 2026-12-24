@@ -19,6 +19,10 @@ const meta = preview.meta({
   args: { legend: 'Bronnen', name: 'bron', options },
   argTypes: {
     legend: { description: 'De naam van de groep. Een schermlezer leest hem voor elk vakje voor.' },
+    more: {
+      description:
+        'Vakjes die zelden worden gekozen, achter een uitklapper onder de andere: `summary` is de naam van de uitklapper, `options` de vakjes en `open` toont hem open als de pagina opent.',
+    },
     name: { description: 'De naam waaronder het formulier elke aangevinkte waarde verstuurt.' },
     options: {
       description:
@@ -99,6 +103,24 @@ export const WithAHint = meta.story({
     await expect(canvas.getByRole('checkbox', { name: 'Gespeeld op neutraal terrein' })).toHaveAccessibleDescription(
       'Bijvoorbeeld een finale. De wedstrijd telt dan niet bij thuis of uit.',
     )
+  },
+  render: inCard,
+})
+
+export const More = meta.story({
+  args: {
+    more: { options: options.slice(2), summary: 'Meer bronnen' },
+    options: options.slice(0, 2),
+  },
+  name: 'Met vakjes achter een uitklapper',
+  play: async ({ canvas }) => {
+    const box = canvas.getByLabelText('Testkrant')
+
+    await expect(box).not.toBeVisible()
+    await userEvent.click(canvas.getByText('Meer bronnen'))
+    await expect(box).toBeVisible()
+    await userEvent.click(box)
+    await expect(box).toBeChecked()
   },
   render: inCard,
 })
