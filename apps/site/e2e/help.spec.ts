@@ -14,6 +14,7 @@ test.describe('without JavaScript', () => {
 
     await expect(page).toHaveURL(/\/meehelpen\?pagina=%2Fover-ons$/)
     await page.getByLabel('Wat weet je?').fill('Een verhaal. help-zonder-javascript')
+    await page.getByLabel('Naam').fill('Jan Jansen')
     await page.getByRole('button', { name: 'Stuur naar de redactie' }).click()
 
     await expect(page).toHaveURL(/\/meehelpen\/verstuurd\?pagina=%2Fover-ons$/)
@@ -23,6 +24,7 @@ test.describe('without JavaScript', () => {
 
     expect(others).toEqual([])
     expect(mail).toMatch(/^To: fansite@heerenveen\.org$/m)
+    expect(mail).toContain('Naam: Jan Jansen')
     expect(mail).not.toMatch(/^Reply-To:/m)
     expect(await page.context().cookies()).toEqual([])
 

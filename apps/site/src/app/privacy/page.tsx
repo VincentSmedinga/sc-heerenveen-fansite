@@ -144,7 +144,7 @@ export default function PrivacyPage() {
           </Text>
           <Text>
             Stuur je ons iets via een pagina, dan mailen we je bericht en het adres van die pagina naar de redactie. Je
-            e-mailadres hoef je niet te geven. We bewaren het hoogstens een jaar, en de site slaat niets op.
+            naam en e-mailadres hoef je niet te geven. We bewaren het hoogstens een jaar, en de site slaat niets op.
           </Text>
         </Card>
       </Page.Cell>

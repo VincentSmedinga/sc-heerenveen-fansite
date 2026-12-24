@@ -26,6 +26,7 @@ function formWith(values: Record<string, string> = {}) {
   for (const [name, value] of Object.entries({
     bericht: 'Hij speelde ook voor Testclub.',
     'e-mail': '',
+    naam: '',
     pagina: '/spelers/jan-de-vries',
     website: '',
     ...values,

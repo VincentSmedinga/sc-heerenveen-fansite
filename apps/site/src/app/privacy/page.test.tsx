@@ -180,7 +180,7 @@ describe('the page Privacy', () => {
     expect(paragraphs[16]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
     expect(paragraphs[16]).toContain('Het formulier slaat niets op de site zelf op.')
     expect(paragraphs[17]).toContain('Stuur je ons iets via een pagina, dan mailen we je bericht en het adres')
-    expect(paragraphs[17]).toContain('Je e-mailadres hoef je niet te geven. We bewaren het hoogstens een jaar')
+    expect(paragraphs[17]).toContain('Je naam en e-mailadres hoef je niet te geven. We bewaren het hoogstens een jaar')
     expect(paragraphs[18]).toContain('logbestanden bij, met onder meer je IP-adres')
     expect(paragraphs[19]).toContain('Kies je met de knop bovenaan een licht of donker thema')
     expect(paragraphs[20]).toContain('Een redacteur die inlogt')

@@ -6,7 +6,7 @@ import { email } from './contact'
 import { isAddress, lengthOf, maxLengths, newLine } from './contact-message'
 
 /** The names of the fields, which are also their `id`: an error links to the field with it. */
-export const helpFieldNames = ['bericht', 'e-mail'] as const
+export const helpFieldNames = ['bericht', 'naam', 'e-mail'] as const
 
 export type HelpErrors = Partial<Record<(typeof helpFieldNames)[number], string>>
 
@@ -15,7 +15,7 @@ export type HelpState = { errors: HelpErrors; failure?: 'limit' | 'send'; values
 
 export type HelpValues = Record<(typeof helpFieldNames)[number], string>
 
-export const emptyHelpState: HelpState = { errors: {}, values: { bericht: '', 'e-mail': '' } }
+export const emptyHelpState: HelpState = { errors: {}, values: { bericht: '', 'e-mail': '', naam: '' } }
 
 export function readHelpValues(formData: FormData): HelpValues {
   const text = (name: string) => {
@@ -24,7 +24,7 @@ export function readHelpValues(formData: FormData): HelpValues {
     return typeof value === 'string' ? value : ''
   }
 
-  return { bericht: text('bericht').replaceAll('\r\n', '\n'), 'e-mail': text('e-mail') }
+  return { bericht: text('bericht').replaceAll('\r\n', '\n'), 'e-mail': text('e-mail'), naam: text('naam') }
 }
 
 /**
@@ -32,6 +32,7 @@ export function readHelpValues(formData: FormData): HelpValues {
  * address) and its full address, and undefined when it is not known. Values must be valid.
  */
 export function toHelpMail(values: HelpValues, page: undefined | { address: string; name: string }): Mail {
+  const naam = values.naam.trim()
   const replyTo = values['e-mail'].trim()
 
   return {
@@ -41,6 +42,7 @@ export function toHelpMail(values: HelpValues, page: undefined | { address: stri
     text: [
       `Pagina: ${page?.name ?? 'onbekend'}`,
       `Adres: ${page?.address ?? 'onbekend'}`,
+      `Naam: ${naam === '' ? '(niet ingevuld)' : naam}`,
       `E-mailadres: ${replyTo === '' ? '(niet ingevuld)' : replyTo}`,
       '',
       values.bericht.trim(),
@@ -49,14 +51,20 @@ export function toHelpMail(values: HelpValues, page: undefined | { address: stri
   }
 }
 
-/** Only the message is required; an address that is filled in has to be one. */
-export function validateHelp({ bericht, 'e-mail': mail }: HelpValues): HelpErrors {
+/** Only the message is required; a name is one short line, and an address has to be one. */
+export function validateHelp({ bericht, 'e-mail': mail, naam }: HelpValues): HelpErrors {
   const errors: HelpErrors = {}
 
   if (bericht.trim() === '') {
     errors.bericht = 'Schrijf wat je weet.'
   } else if (lengthOf(bericht.trim()) > maxLengths.bericht) {
     errors.bericht = `Je bericht is te lang. Het mag hoogstens ${formatNumber(maxLengths.bericht)} tekens zijn, en nu zijn het er ${formatNumber(lengthOf(bericht.trim()))}.`
+  }
+
+  if (newLine.test(naam)) {
+    errors.naam = 'Schrijf je naam op één regel.'
+  } else if (lengthOf(naam.trim()) > maxLengths.naam) {
+    errors.naam = `Je naam is te lang. Gebruik hoogstens ${maxLengths.naam} tekens.`
   }
 
   if (

@@ -61,6 +61,7 @@ describe('the page Help mee', () => {
 
     expect(html).toContain('<div class="hf-card hf-card-warm hf-screen-only"><form')
     expect(html).toMatch(/<label[^>]*for="bericht"[^>]*>Wat weet je\?</)
+    expect(html).toMatch(/<label[^>]*for="naam"[^>]*>Naam/)
     expect(html).toMatch(/<label[^>]*for="e-mail"[^>]*>E-mailadres.*niet verplicht/)
     expect(html).toContain('Alleen als je antwoord wilt.')
     expect(withoutIcons(html)).toMatch(/<button [^>]*type="submit"[^>]*>Stuur naar de redactie<\/button>/)

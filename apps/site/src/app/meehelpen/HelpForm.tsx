@@ -48,6 +48,9 @@ export function HelpForm({ page }: { page?: string | undefined }) {
           >
             <Textarea defaultValue={values.bericht} name="bericht" rows={8} />
           </Field>
+          <Field error={errors.naam} id="naam" label="Naam" required={false}>
+            <Input autoComplete="name" autoCorrect="off" defaultValue={values.naam} name="naam" spellCheck={false} />
+          </Field>
           <Field
             error={errors['e-mail']}
             hint="Alleen als je antwoord wilt."
