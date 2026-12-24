@@ -5,6 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { RatingMatch, RatingPlayer, RatingWindow } from '#src/fans/rating'
 
+import Shortcuts from '#src/app/@shortcuts/fans/utblinker/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
+
 import RatingPage from './page'
 
 /** The words of the link to `href`, without the tags around its last word and its arrow. */
@@ -485,5 +488,35 @@ describe('the figure of this season in "In cijfers"', () => {
     counted.season = 0
     expect(await render()).toContain('fans gaven dit seizoen cijfers')
     counted.season = usual
+  })
+})
+
+describe('the bar "Op deze pagina:" of Útblinker', () => {
+  const bar = () => Shortcuts({ searchParams: Promise.resolve({}) })
+
+  it('has none for a visitor, with fewer than five cards', async () => {
+    expect(expectShortcuts(await bar(), await render())).toBeLessThan(5)
+  })
+})
+
+describe('the bar "Op deze pagina:" of Útblinker, with a closed window', () => {
+  it('links to each card of a supporter: the next match, its result and the side cards', async () => {
+    currentSupporter.mockResolvedValue(supporter)
+    findRatingWindow.mockResolvedValue({ ...base, coach: null, players, state: 'closed' })
+    fansMatchRatings.mockResolvedValue({ coach: null, players: [], supporters: 1 })
+    seasonWinners.mockResolvedValue([
+      {
+        average: 7,
+        clubSlug: 'testclub',
+        matchDate: '2026-11-21',
+        matchId: 1,
+        name: 'Wiersma',
+        opponent: 'Testclub',
+        season: '2026/27',
+      },
+    ])
+    loadOwnGrades.mockResolvedValue([])
+
+    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(5)
   })
 })

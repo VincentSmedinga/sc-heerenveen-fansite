@@ -17,6 +17,7 @@ import { homeFirst } from '@fansite/design-system/score'
 
 import { buildMatchPage, type BuiltMatchPage, type MatchPageData, ourClub } from './match-page'
 import { MatchQuotesCard } from './MatchQuotesCard'
+import { type PageCardLink } from './page-cards'
 
 // The page of a match as the design has it, made from plain data (`MatchPageData`), so the page
 // of a match and the preview in the admin (#851) show the same thing. The header comes first,
@@ -41,6 +42,18 @@ type PartProps = {
 /** A heading level of the page, one lower in a preview. The deepest level stays the deepest. */
 const levelOf = (level: Exclude<HeadingLevel, 1>, preview: boolean): Exclude<HeadingLevel, 1> =>
   preview && level < 4 ? ((level + 1) as Exclude<HeadingLevel, 1>) : level
+
+/**
+ * The cards of `MatchPageView` as a preview, with the anchor on each heading and the name of
+ * its link in the bar "Op deze pagina:". The header has no heading, so it has no link.
+ */
+export const previewCardsOf = (data: MatchPageData): PageCardLink[] => [
+  { id: 'voorbeeld-opstelling', label: 'Opstelling' },
+  { id: 'voorbeeld-verloop', label: 'Verloop' },
+  ...(buildMatchPage(data).series.length === 0 ? [] : [{ id: 'voorbeeld-strafschoppenserie', label: 'Strafschoppen' }]),
+  ...(data.quotes === undefined ? [] : [{ id: 'voorbeeld-citaten', label: 'Van het forum' }]),
+  ...(data.facts.length === 0 ? [] : [{ id: 'voorbeeld-gegevens', label: 'Gegevens' }]),
+]
 
 /**
  * The card Verloop and, with a shoot-out, the card Strafschoppenserie under it. A match whose

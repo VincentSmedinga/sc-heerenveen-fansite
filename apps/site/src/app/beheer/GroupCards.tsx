@@ -26,6 +26,9 @@ const pairStyle = {
   gridTemplateColumns: 'repeat(auto-fit, minmax(min(13rem, 100%), 1fr))',
 } as const
 
+/** The anchor on the heading of the card of a group. */
+export const groupId = (title: string) => `groep-${title.toLowerCase()}`
+
 /**
  * The screens of the admin as lists of links, one white card for each group of the menu.
  * Without `grouped`, as for an author, all screens stand in one card without headings.
@@ -44,7 +47,7 @@ export function GroupCards({ grouped, groups }: { grouped: boolean; groups: read
       {[groups.slice(0, 2), groups.slice(2)].map((pair) => (
         <Page.Cell key={pair[0]?.title} style={pairStyle}>
           {pair.map(({ quality, rows, title }) => {
-            const id = `groep-${title.toLowerCase()}`
+            const id = groupId(title)
 
             return (
               <Card aria-labelledby={id} key={title}>

@@ -18,7 +18,7 @@ import { reportChannelName } from '#src/beheer/report-window'
 
 import { ReportDraftNotice, ReportFormProvider } from './ReportForm'
 import { ReportWorkspace } from './ReportPreview'
-import { ReportWindowLink, ReportWindowPreview } from './ReportWindow'
+import { ReportWindowLink, ReportWindowPreview, ReportWindowShortcuts } from './ReportWindow'
 
 afterEach(() => {
   cleanup()
@@ -266,5 +266,54 @@ describe('the preview in a window of its own', () => {
 
   it('takes a channel with the number of the match in its name', () => {
     expect(reportChannelName(7)).not.toBe(reportChannelName(8))
+  })
+})
+
+describe('the bar "Op deze pagina:" of the window of the preview', () => {
+  const full: ReportPreviewMatch = {
+    ...preview,
+    penalties: { against: 0, for: 1 },
+    quotes: {
+      quotes: [{ screenName: 'Fan1', text: 'Verzonnen.', url: 'https://forum.heerenveen.org/1' }],
+      thread: null,
+    },
+  }
+  const shootout: ReportValues = {
+    ...values,
+    wij: { ...values.wij, serie: [{ ...emptyRow('serie'), uitkomst: 'raak' }] },
+  }
+  const window = (saved: ReportValues) => (
+    <>
+      <ReportWindowShortcuts formHref="/f" match={full} matchId={7} saved={saved} squad={squad} />
+      <ReportWindowPreview formHref="/f" match={full} matchId={7} saved={saved} squad={squad} />
+    </>
+  )
+  const links = (view: { container: HTMLElement }) =>
+    [...view.container.querySelectorAll('a.hf-page-shortcuts-link')].map((link) => link.getAttribute('href') ?? '')
+
+  it('links to each card of the preview from five cards on, and follows the form', async () => {
+    const view = render(window(shootout))
+
+    expect(links(view)).toEqual([
+      '#voorbeeld-opstelling',
+      '#voorbeeld-verloop',
+      '#voorbeeld-strafschoppenserie',
+      '#voorbeeld-citaten',
+      '#voorbeeld-gegevens',
+    ])
+
+    for (const link of links(view)) {
+      expect(view.container.querySelector(link)).not.toBeNull()
+    }
+
+    const channel = new BroadcastChannel(reportChannelName(7))
+
+    channel.postMessage({ changed: undefined, type: 'values', values })
+    await waitFor(() => expect(links(view)).toEqual([]))
+    channel.close()
+  })
+
+  it('has no bar with fewer than five cards', () => {
+    expect(links(render(window(values)))).toEqual([])
   })
 })

@@ -7,9 +7,20 @@ import type { ReportSquadPlayer, ReportValues } from '#src/beheer/report-fields'
 
 import { type ChangedRow, previewDataOf, type ReportPreviewMatch } from '#src/beheer/report-preview'
 import { openReportChannel, type ToForm, type ToWindow } from '#src/beheer/report-window'
-import { matchPageTitle, MatchPageView } from '#src/MatchPageView'
+import { matchPageTitle, MatchPageView, previewCardsOf } from '#src/MatchPageView'
+import { cardShortcuts } from '#src/page-cards'
 
 import { useReportForm } from './ReportForm'
+
+/** What the window of the preview needs to draw the report and follow the form. */
+export type ReportWindowProps = {
+  formHref: string
+  match: ReportPreviewMatch
+  matchId: number
+  /** The report as the server has it, for when no form is open. */
+  saved: ReportValues
+  squad: readonly ReportSquadPlayer[]
+}
 
 /**
  * The link at the end of the toolbar to the preview in a window of its own, which follows the
@@ -57,49 +68,9 @@ export function ReportWindowLink({ href }: { href: string }) {
  * open in this browser, and shows the saved report otherwise. The line that says which is no
  * live region, and closing the window changes nothing in the form.
  */
-export function ReportWindowPreview({
-  formHref,
-  match,
-  matchId,
-  saved,
-  squad,
-}: {
-  formHref: string
-  match: ReportPreviewMatch
-  matchId: number
-  /** The report as the server has it, for when no form is open. */
-  saved: ReportValues
-  squad: readonly ReportSquadPlayer[]
-}) {
-  const [followed, setFollowed] = useState<{ changed?: ChangedRow | undefined; open: boolean; values: ReportValues }>({
-    open: false,
-    values: saved,
-  })
-  const shown = useDeferredValue(followed)
+export function ReportWindowPreview({ formHref, match, matchId, saved, squad }: ReportWindowProps) {
+  const { followed, shown } = useFollowedReport(matchId, saved)
   const data = previewDataOf(shown.values, match, squad, shown.changed)
-
-  useEffect(() => {
-    const channel = openReportChannel(matchId)
-
-    if (channel === undefined) {
-      return
-    }
-
-    const ask = () => channel.postMessage({ type: 'hello' } satisfies ToForm)
-
-    channel.onmessage = ({ data }: MessageEvent<ToWindow>) => {
-      if (data.type === 'values') {
-        setFollowed({ changed: data.changed, open: true, values: data.values })
-      } else {
-        // Another window may still have the form of this match open.
-        setFollowed({ open: false, values: data.saved })
-        ask()
-      }
-    }
-    ask()
-
-    return () => channel.close()
-  }, [matchId])
 
   return (
     <>
@@ -125,6 +96,54 @@ export function ReportWindowPreview({
       </Page.Cell>
     </>
   )
+}
+
+/**
+ * The bar "Op deze pagina:" of the window of the preview. It follows the form as the preview
+ * does, so a card that comes or goes while the report is filled in gets or loses its link.
+ */
+export function ReportWindowShortcuts({ match, matchId, saved, squad }: ReportWindowProps) {
+  const { shown } = useFollowedReport(matchId, saved)
+
+  return cardShortcuts(previewCardsOf(previewDataOf(shown.values, match, squad, shown.changed)))
+}
+
+/**
+ * What the form of this match holds while one is open in this browser, and otherwise the saved
+ * report. `shown` follows `followed` when the browser has time for it.
+ */
+function useFollowedReport(matchId: number, saved: ReportValues) {
+  const [followed, setFollowed] = useState<{ changed?: ChangedRow | undefined; open: boolean; values: ReportValues }>({
+    open: false,
+    values: saved,
+  })
+  const shown = useDeferredValue(followed)
+
+  useEffect(() => {
+    const channel = openReportChannel(matchId)
+
+    if (channel === undefined) {
+      return
+    }
+
+    const ask = () => channel.postMessage({ type: 'hello' } satisfies ToForm)
+
+    channel.onmessage = ({ data }: MessageEvent<ToForm | ToWindow>) => {
+      if (data.type === 'values') {
+        setFollowed({ changed: data.changed, open: true, values: data.values })
+      } else if (data.type === 'closed') {
+        // Another window may still have the form of this match open.
+        setFollowed({ open: false, values: data.saved })
+        ask()
+      }
+      // A 'hello' is the question of the other listener in this window.
+    }
+    ask()
+
+    return () => channel.close()
+  }, [matchId])
+
+  return { followed, shown }
 }
 
 /**

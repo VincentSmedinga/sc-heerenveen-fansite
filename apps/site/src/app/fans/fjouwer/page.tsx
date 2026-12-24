@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { seasonOf } from '@fansite/db/season'
 import { Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
+import { cache } from 'react'
 
 import { seasonsCredit } from '#src/all-seasons-credit'
 import { getDatabase } from '#src/database'
@@ -13,10 +14,11 @@ import { cachedStanding, seasonPoints, supporterFours } from '#src/fans/fjouwer-
 import { usesLeft } from '#src/fans/fjouwer-rules'
 import { fourFigures } from '#src/fans/game-figures'
 import { GameStatisticsCard, SeasonPointsCard } from '#src/fans/GameCards'
-import { gameAreas, GameHead, GameSide } from '#src/fans/GameLayout'
+import { gameAreas, GameHead, GameSide, type GameSideCards, gameSideLinks } from '#src/fans/GameLayout'
 import { logInPaths } from '#src/fans/log-in'
 import { placeText } from '#src/fans/prediction-ranking'
 import { currentSupporter } from '#src/fans/require-supporter'
+import { contentPage, contentShortcuts, type PageContent } from '#src/page-cards'
 
 import { type FjouwerChoice, JouwVierCard, NoMatchCard } from './FjouwerCards'
 import { ownStanding } from './own-points'
@@ -42,6 +44,14 @@ export const generateMetadata = (): Metadata => ({ robots: { follow: false, inde
  * page that says so.
  */
 export default async function FjouwerPage() {
+  return contentPage(await readFjouwerPage())
+}
+
+/** The bar of the page of Fjouwer (see `cardShortcuts`). */
+export const fjouwerShortcuts = () => contentShortcuts(readFjouwerPage)
+
+/** The cards and the page of `FjouwerPage`, read once per request. */
+const readFjouwerPage = cache(async (): Promise<PageContent> => {
   const supporter = await currentSupporter()
 
   if (supporter !== undefined && supporter.disabledAt !== null) {
@@ -86,51 +96,58 @@ export default async function FjouwerPage() {
   const { own, ranking } = await ownStanding(season, supporter?.id)
   const figures = supporter === undefined ? await fourFigures(season) : undefined
 
-  return (
-    <Page.Main areas={areas}>
-      <BackLink href={fansPath}>Fans</BackLink>
-      <GameHead intro="Kies vier spelers voor de volgende wedstrijd van sc Heerenveen." title="Fjouwer" />
-      <Page.Cell area="four">
-        {match === undefined ? <NoMatchCard /> : <JouwVierCard choice={choice} match={match} now={now} />}
-      </Page.Cell>
-      <Page.Cell area="last">
-        {supporter === undefined || last === undefined ? null : (
-          <LastMatchCard item={last} now={now} standing={standing} supporterId={supporter.id} />
-        )}
-        {await seasonsCredit({ seasons: 'games' })}
-      </Page.Cell>
-      <GameSide
-        cards={{
-          lastRound:
-            last === undefined ? null : <LastRound earlier={before.some((item) => item.ready)} item={last} now={now} />,
-          points: (
-            <SeasonPointsCard
-              game="fjouwer"
-              place={own === undefined ? undefined : placeText(own.place)}
-              points={own?.total ?? 0}
-            />
-          ),
-          rules: <RulesCard />,
-          standing: (
-            <StandCard ranking={ranking} round={roundPointsOf(standing)} season={season} supporterId={supporter?.id} />
-          ),
-          statistics:
-            figures === undefined ? null : (
-              <GameStatisticsCard
-                extra={[{ figure: 'Nieuw', label: 'dit seizoen: de eerste stand is van jou en de anderen' }]}
-                figures={{
-                  season: {
-                    count: figures.season,
-                    label: 'fans kozen dit seizoen hun vier',
-                    labelOne: 'fan koos dit seizoen zijn vier',
-                  },
-                }}
-                game="fjouwer"
-              />
-            ),
-        }}
-        loggedIn={supporter !== undefined}
+  const side: GameSideCards = {
+    lastRound:
+      last === undefined ? null : <LastRound earlier={before.some((item) => item.ready)} item={last} now={now} />,
+    points: (
+      <SeasonPointsCard
+        game="fjouwer"
+        place={own === undefined ? undefined : placeText(own.place)}
+        points={own?.total ?? 0}
       />
-    </Page.Main>
-  )
-}
+    ),
+    rules: <RulesCard />,
+    standing: (
+      <StandCard ranking={ranking} round={roundPointsOf(standing)} season={season} supporterId={supporter?.id} />
+    ),
+    statistics:
+      figures === undefined ? null : (
+        <GameStatisticsCard
+          extra={[{ figure: 'Nieuw', label: 'dit seizoen: de eerste stand is van jou en de anderen' }]}
+          figures={{
+            season: {
+              count: figures.season,
+              label: 'fans kozen dit seizoen hun vier',
+              labelOne: 'fan koos dit seizoen zijn vier',
+            },
+          }}
+          game="fjouwer"
+        />
+      ),
+  }
+  return {
+    cards: [
+      { id: 'jouw-vier', label: 'Jouw vier' },
+      ...(supporter === undefined || last === undefined
+        ? []
+        : [{ id: `punten-${last.match.id}`, label: 'Wedstrijdpunten' }]),
+      ...gameSideLinks(side, supporter !== undefined),
+    ],
+    page: (
+      <Page.Main areas={areas}>
+        <BackLink href={fansPath}>Fans</BackLink>
+        <GameHead intro="Kies vier spelers voor de volgende wedstrijd van sc Heerenveen." title="Fjouwer" />
+        <Page.Cell area="four">
+          {match === undefined ? <NoMatchCard /> : <JouwVierCard choice={choice} match={match} now={now} />}
+        </Page.Cell>
+        <Page.Cell area="last">
+          {supporter === undefined || last === undefined ? null : (
+            <LastMatchCard item={last} now={now} standing={standing} supporterId={supporter.id} />
+          )}
+          {await seasonsCredit({ seasons: 'games' })}
+        </Page.Cell>
+        <GameSide cards={side} loggedIn={supporter !== undefined} />
+      </Page.Main>
+    ),
+  }
+})

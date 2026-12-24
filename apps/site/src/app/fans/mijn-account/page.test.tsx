@@ -3,6 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { OwnStory } from '#src/fans/stories'
 
+import DataShortcuts from '#src/app/@shortcuts/fans/mijn-account/gegevens/page'
+import AccountShortcuts from '#src/app/@shortcuts/fans/mijn-account/page'
+import { expectShortcuts } from '#src/expect-shortcuts'
+
 import ChangeEmailPage from './e-mailadres/page'
 import MyDataPage from './gegevens/page'
 import ClosedPage from './opgeheven/page'
@@ -29,6 +33,10 @@ const edited = { value: false }
 const sent = { value: 0 }
 const stories: { value: OwnStory[] } = { value: [] }
 const updates: unknown[] = []
+// What the game of the ratings keeps of this supporter, for the pages that show it.
+const rated: {
+  value: undefined | { columns: string[]; rows: { cells: string[]; header: string }[]; summary: string }
+} = { value: undefined }
 const query = {
   from: () => query,
   innerJoin: () => query,
@@ -58,8 +66,8 @@ const query = {
 }
 
 vi.mock('#src/fans/require-supporter', () => ({ requireSupporter, supporterToken: () => Promise.resolve('sessie') }))
-// What the games keep is tested with their readers; here nothing was played.
-vi.mock('#src/fans/rating-data', () => ({ ratingData: () => Promise.resolve(undefined) }))
+// What the games keep is tested with their readers; here nothing was played, but for `rated`.
+vi.mock('#src/fans/rating-data', () => ({ ratingData: () => Promise.resolve(rated.value) }))
 vi.mock('#src/fans/fjouwer', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   fjouwerData: () => Promise.resolve(undefined),
@@ -98,6 +106,7 @@ beforeEach(() => {
   edited.value = false
   updates.length = 0
   stories.value = []
+  rated.value = undefined
   vi.useFakeTimers({ now: new Date('2026-12-20T12:00:00Z'), toFake: ['Date'] })
 })
 
@@ -457,6 +466,18 @@ describe('the stories with the data, and no longer on Mijn account (issues 2230 
     expect(renderToStaticMarkup(await MyDataPage())).not.toContain('Je verhalen</h2>')
   })
 
+  it('links in the bar to the stories and to each game of all the data, once something was played', async () => {
+    stories.value = [story]
+    rated.value = {
+      columns: ['Wedstrijd', 'Cijfer'],
+      rows: [{ cells: ['8'], header: 'Testclub' }],
+      summary: '1 cijfer',
+    }
+
+    // The account, the stories and the four games.
+    expect(expectShortcuts(await DataShortcuts(), renderToStaticMarkup(await MyDataPage()))).toBe(6)
+  })
+
   it('shows with the data how often a story was sent on the last day', async () => {
     stories.value = [story]
 
@@ -513,5 +534,36 @@ describe('Mijn account, with cards and short texts (#2276)', () => {
     })
 
     expect(await render()).not.toContain('id="instellingen-kop"')
+  })
+})
+
+describe('the bar "Op deze pagina:" of Mijn account', () => {
+  const bar = () => AccountShortcuts({ searchParams: Promise.resolve({}) })
+
+  it('links to each of the five cards, and is gone for a blocked account with four', async () => {
+    expect(expectShortcuts(await bar(), await render())).toBe(5)
+
+    blocked.value = true
+    requireSupporter.mockResolvedValue({
+      blocked: true,
+      email: 'tjalle@example.org',
+      screenName: 'Tjalle99',
+      supporterId: 1,
+    })
+
+    expect(expectShortcuts(await bar(), await render())).toBe(4)
+  })
+
+  it('follows the cards of all the data', async () => {
+    stories.value = []
+
+    expect(expectShortcuts(await DataShortcuts(), renderToStaticMarkup(await MyDataPage()))).toBeLessThan(5)
+  })
+
+  it('is not there when the visitor is not logged in', async () => {
+    requireSupporter.mockRejectedValue(new Error('NEXT_REDIRECT'))
+
+    expect(await bar()).toBeNull()
+    expect(await DataShortcuts()).toBeNull()
   })
 })
