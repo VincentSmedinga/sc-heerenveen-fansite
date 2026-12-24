@@ -20,11 +20,6 @@ export type OpenGameCardItem = {
 }
 
 export type OpenGameCardsProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
-  /**
-   * What the ids of the headings start with, for a link to a card: with `spel` the card of the
-   * Fankwis has the id `spel-fankwis`. Made up when left out.
-   */
-  idPrefix?: string
   items: readonly OpenGameCardItem[]
 }
 
@@ -34,9 +29,8 @@ export type OpenGameCardsProps = Omit<ComponentPropsWithoutRef<'div'>, 'children
  * card only stands there while its game is open. Without a game there is nothing.
  * open-game-cards.css gives it its look.
  */
-export function OpenGameCards({ className, idPrefix, items, ...props }: OpenGameCardsProps) {
-  const madeUpId = useId()
-  const id = idPrefix ?? madeUpId
+export function OpenGameCards({ className, items, ...props }: OpenGameCardsProps) {
+  const id = useId()
 
   if (items.length === 0) {
     return null

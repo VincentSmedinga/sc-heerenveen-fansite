@@ -4,7 +4,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import Shortcuts from '#src/app/@shortcuts/page'
-import { expectShortcuts } from '#src/expect-shortcuts'
 
 import { getNewestArticle } from '../articles'
 import { getDiscussions } from '../discussions'
@@ -1407,18 +1406,6 @@ describe('the line under the table in the sidebar of the homepage', () => {
 })
 
 describe('the cards of the open games on the homepage', () => {
-  it('each have a link in the bar "Op deze pagina:", like the card of the editors', async () => {
-    vi.mocked(getNewestArticle).mockResolvedValue({
-      intro: 'Een inleiding.',
-      publishedAt: new Date('2026-10-22T08:00:00Z'),
-      slug: 'een-artikel',
-      title: 'Een artikel',
-    })
-
-    // The article, the four other cards of every day, the discussions and the four games.
-    expect(expectShortcuts(await Shortcuts(), await render())).toBe(10)
-  })
-
   const match = {
     clubSlug: 'fc-twente',
     competition: 'Eredivisie' as const,
@@ -1500,16 +1487,10 @@ describe('the cards of the open games on the homepage', () => {
 })
 
 describe('the bar "Op deze pagina:"', () => {
-  it('has a link to each card of the homepage, in the order of a phone', async () => {
+  it('is not on the homepage, with five cards or more', async () => {
     vi.mocked(getHeadlines).mockResolvedValue(headlines)
 
-    expect(expectShortcuts(await Shortcuts(), await render())).toBe(5)
-  })
-
-  it('is not there when the database can not be read', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    vi.mocked(getHeadlines).mockRejectedValue(new Error('down'))
-
-    expect(await Shortcuts()).toBeNull()
+    expect((await render()).match(/<h2 /g)?.length).toBeGreaterThanOrEqual(5)
+    expect(Shortcuts()).toBeNull()
   })
 })

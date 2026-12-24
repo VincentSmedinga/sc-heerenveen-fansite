@@ -69,11 +69,4 @@ describe('ArticleCard', () => {
 
     expect(screen.getAllByRole('region', { name: 'Van de redactie' })).toHaveLength(2)
   })
-
-  it('has the id it is given on the heading "Van de redactie", which names the card', () => {
-    render(<ArticleCard {...props} headingId="van-de-redactie" />)
-
-    expect(screen.getByRole('heading', { level: 2 }).id).toBe('van-de-redactie')
-    expect(screen.getByRole('region', { name: 'Van de redactie' })).not.toBeNull()
-  })
 })
