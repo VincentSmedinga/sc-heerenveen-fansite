@@ -164,3 +164,28 @@ describe('connect with settings', () => {
     }
   })
 })
+
+describe('connect, the isolation of a transaction', () => {
+  it('lets a transaction update a row that another one changed after its first read', async () => {
+    const { close, pool } = connect(database.url, settings())
+    const first = await pool.getConnection()
+
+    try {
+      await pool.query('CREATE TABLE counter (value int) ENGINE=InnoDB')
+      await pool.query('INSERT INTO counter VALUES (0)')
+      await first.beginTransaction()
+      await first.query('SELECT value FROM counter')
+      await pool.query('UPDATE counter SET value = 10')
+      // With `innodb_snapshot_isolation` on, MariaDB fails this with error 1020.
+      await first.query('UPDATE counter SET value = value + 1')
+      await first.commit()
+
+      const [rows] = await pool.query<RowDataPacket[]>('SELECT value FROM counter')
+
+      expect(rows[0]?.['value']).toBe(11)
+    } finally {
+      first.release()
+      await close()
+    }
+  })
+})
