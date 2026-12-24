@@ -39,7 +39,7 @@ export type FactSheet = {
   country?: string
   countryCode?: string
   deathYear?: number
-  /** Fixed football facts from the life stories in our archive (#2444). */
+  /** Fixed football facts from our archive (#2444) or from hints (#2507). */
   fixedFacts?: PlayerFixedFacts
   line?: string
   /** Our matches in which we know he was on the pitch or scored. */

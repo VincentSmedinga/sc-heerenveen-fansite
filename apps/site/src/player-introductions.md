@@ -97,7 +97,7 @@ Staat een totaal niet op het blad, noem het dan niet, ook niet als je het uit de
 
 ## Vaste voetbalfeiten
 
-`player-fixed-facts.json` bewaart per speler voetbalfeiten uit de levensverhalen in het archief van de Fansite, in eigen woorden.
+`player-fixed-facts.json` bewaart per speler voetbalfeiten uit de levensverhalen in het archief van de Fansite en uit steekwoorden van de redactie, in eigen woorden.
 De tekst van een levensverhaal komt nooit in de repository.
 
 ```json
