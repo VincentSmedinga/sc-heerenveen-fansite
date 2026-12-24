@@ -14,7 +14,7 @@
 /*
  * Truculenta: our own smaller file, made from the Fontsource file with the axes cut down to what the type styles
  * use: wght 700–900, wdth 115–125 and an optical size fixed at 24 (see "De lettertypes zijn kleiner gemaakt" in
- * docs/beslissingen/designsysteem.md for the command). The OFL-1.1 licence is next to the files, in fonts/OFL.txt.
+ * docs/beslissingen/designsysteem/ for the command). The OFL-1.1 licence is next to the files, in fonts/OFL.txt.
  * The font has no Reserved Font Name, so the family keeps its name.
  */
 @font-face {

@@ -2,7 +2,7 @@
  * The counting of page views (#2371). The browser sends one view to our own `/stats`, and this
  * module passes it on to GoatCounter, with the IP address and the name of the browser. It keeps
  * nothing: no database, no queue and no second try. Only the limits below keep the addresses of
- * the last minute in memory. See docs/beslissingen/redactie.md.
+ * the last minute in memory. See docs/beslissingen/redactie/.
  */
 import { BlockList, isIP } from 'node:net'
 import * as z from 'zod'

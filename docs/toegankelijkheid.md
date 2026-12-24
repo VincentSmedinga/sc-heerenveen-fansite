@@ -165,7 +165,7 @@ Op de donkerblauwe header en wedstrijdband gelden eigen tokens voor de focusrand
 ### Grafieken
 
 Een grafiek is een onderdeel dat getallen of een verloop tekent, zoals staven, een taartdiagram, een lijn van uitslagen of een veld met spelers.
-Waarom deze regels er zijn, staat in [de beslissingen over het designsysteem](beslissingen/designsysteem.md): _De tooltip is voor de aanwijzer en aanraking, de grafiek blijft verborgen voor een schermlezer_, _Grafiekassen volgen een eigen waarde van 3:1_ en _Een gebeurtenis in een wedstrijd heeft een vorm én een woord, nooit alleen een kleur_.
+Waarom deze regels er zijn, staat in [de beslissingen over het designsysteem](beslissingen/designsysteem/): _De tooltip is voor de aanwijzer en aanraking, de grafiek blijft verborgen voor een schermlezer_, _Grafiekassen volgen een eigen waarde van 3:1_ en _Een gebeurtenis in een wedstrijd heeft een vorm én een woord, nooit alleen een kleur_.
 
 - [ ] Kleur is nooit het enige verschil (1.4.1).
       Twee delen die alleen in kleur verschillen, hebben een tweede teken, zoals een vorm, een patroon, een letter of een tekst bij het deel.

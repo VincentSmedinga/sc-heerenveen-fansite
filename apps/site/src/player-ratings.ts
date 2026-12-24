@@ -13,7 +13,7 @@ import { inLineUpOrder, uitblinkerOf } from './fans/match-ratings'
 // numbers of a match come from `match_player_ratings`, the season ratings of 1998/99 to
 // 2000/01 from `old_season_ratings`. This module is the one place that works the figures out,
 // so the card only shows them (see _De spelerspagina toont de cijfers van de fans, per
-// seizoen en per wedstrijd_ in docs/beslissingen/site.md).
+// seizoen en per wedstrijd_ in docs/beslissingen/site/).
 
 /** A match counts for the card from this number of ratings. */
 export const minimumRatings = 5

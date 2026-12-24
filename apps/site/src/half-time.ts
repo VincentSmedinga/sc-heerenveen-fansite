@@ -25,7 +25,7 @@ export function isCompleteReport(reported: Pick<ReportedMatch, 'match' | 'stored
  * has (the old fansite, or the goals as the import worked them out, #2360). A match that is
  * still being played has none: its goals are not the whole first half yet. `stored` may be
  * missing for a match without a report. The editors' form shows this and saves against it
- * (#2360). The decision is in docs/beslissingen/hosting-en-data.md, under _De ruststand
+ * (#2360). The decision is in docs/beslissingen/hosting-en-data/, under _De ruststand
  * heeft drie bronnen_ and its **Later:** lines.
  */
 export function shownHalfTime(reported: {

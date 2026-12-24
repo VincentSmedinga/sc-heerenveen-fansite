@@ -31,7 +31,7 @@ Dezelfde meting op productie volgt zodra die er is.
   De tabel toont de middelste run: die met de middelste prestatiescore, en bij gelijke score die met de middelste LCP.
   Alle cijfers komen uit die ene run, zodat ze bij elkaar horen.
 - **Pagina's:** de homepage, `/nieuws`, het artikel [`/redactie/we-zijn-terug`](https://acc.sc.heerenveen.org/redactie/we-zijn-terug), `/spelers`, het archief en `/bronnen`.
-  Het archief is `/nieuws` zelf, want het nieuwsarchief staat op `/nieuws` (zie _Het nieuwsarchief staat op `/nieuws`, met 50 koppen per pagina en een filter per bron_ in `docs/beslissingen/site.md`).
+  Het archief is `/nieuws` zelf, want het nieuwsarchief staat op `/nieuws` (zie _Het nieuwsarchief staat op `/nieuws`, met 50 koppen per pagina en een filter per bron_ in `docs/beslissingen/site/`).
   Daarom staat het archief er twee keer in: pagina 1 en pagina 2 (`/nieuws?pagina=2`), een pagina verder terug.
 
 ### De opdracht
@@ -184,7 +184,7 @@ De TBT is 2 ms, voor en na.
 - **`sideEffects` helpt wel:** `package.json` van het ontwerpsysteem zegt dat alleen CSS bijwerkingen heeft, en daardoor laadt een pagina de client-code van onderdelen die ze niet gebruikt niet meer.
   Dat is 5,3 KiB minder op de homepage, 3,3%.
 
-De beslissing staat in _De bouw weet welke browsers we ondersteunen: een `browserslist` gelijk aan Baseline 'widely available'_ in `docs/beslissingen/site.md`.
+De beslissing staat in _De bouw weet welke browsers we ondersteunen: een `browserslist` gelijk aan Baseline 'widely available'_ in `docs/beslissingen/site/`.
 
 ## Zo meet je opnieuw
 
@@ -200,7 +200,7 @@ De samenvatting van elke run staat bij de run in GitHub, met de laatste zeven ru
 De JSON-rapporten blijven 30 dagen als artifact, behalve na de wachtpagina van de host (zie hieronder).
 Vaste controles laten de run falen, en GitHub mailt de eigenaar: geen verzoek naar derden, toegankelijkheid en best practices 100, en gewicht, JavaScript en lettertypes niet meer dan de basiswaarden in het bestand plus 5% (zie _De basiswaarden_ hieronder).
 De tijdcontroles melden alleen, tot de eigenaar de budgetten vaststelt (`decideOn` in het bestand).
-De beslissing en de redenen staan in `docs/beslissingen/werkwijze.md`, onder _We meten zelf, elke dag, met een vast budget voor wat kan en een melding voor tijd_.
+De beslissing en de redenen staan in `docs/beslissingen/werkwijze/`, onder _We meten zelf, elke dag, met een vast budget voor wat kan en een melding voor tijd_.
 Een runner van GitHub meet niet vanuit Nederland en niet op dezelfde machine, dus de tijden wijken af van de nulmeting.
 Vergelijk de tijden van de runs met elkaar, en de nulmeting met de runs alleen voor gewicht en aantallen.
 
@@ -312,7 +312,7 @@ Elke waarde is de middelste van 15 verzoeken, in milliseconden na het aankomen v
 - **Afstand:** de verbinding opzetten kost 20 ms (en 20 ms voor TLS) vanuit Nederland.
   Vanuit de VS zijn dat drie of vier keer zoveel rondjes van ongeveer 150 ms, dus afstand verklaart de 800 ms bijna helemaal.
 - **De applicatie:** een pagina komt ongeveer 10 tot 15 ms later dan een bestand van dezelfde host.
-  Dat is het maken van de pagina, met de koppen uit het geheugen van de server (vijf minuten, zie _De koppen staan vijf minuten in het geheugen van de server_ in `docs/beslissingen/site.md`).
+  Dat is het maken van de pagina, met de koppen uit het geheugen van de server (vijf minuten, zie _De koppen staan vijf minuten in het geheugen van de server_ in `docs/beslissingen/site/`).
 - **Het tellen van bezoeken:** een verzoek met `DNT: 1` telt niet, en een zonder wel.
   De eerste byte is bij beide gelijk (41 en 42 ms voor de homepage, 43 en 44 ms voor `/nieuws`), want het tellen gebeurt na het antwoord.
 - **De proxy:** het zetten van de headers is niet te meten naast de rest.

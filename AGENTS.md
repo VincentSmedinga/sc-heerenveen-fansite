@@ -21,8 +21,9 @@ AI agents write most of the code; the project owner directs.
   `apps/importer` is the importer: the fetcher, the RSS and Atom adapter, and the import command that cron runs on acceptance, with a lock, a run log and feed health.
   `apps/design-system-mcp` is the public MCP server of the design system, at `https://ds.heerenveen.org/mcp/`.
 - The site will run on shared web hosting at mijn.host, so there is no preview per pull request.
-- [`docs/beslissingen/`](docs/beslissingen/) records what we decided and why, in a file for each section; `index.md` lists them.
-  Read the file of the section that touches your issue, not the whole folder: `designsysteem.md` for `packages/design-system`, `hosting-en-data.md` for `packages/db`, `packages/shared` and `apps/design-system-mcp`, `site.md` for `apps/site`, `importer.md` for `apps/importer`, and `redactie.md` for what visitors read and see.
+- [`docs/beslissingen/`](docs/beslissingen/) records what we decided and why, in a folder for each section with a file for each decision; `index.md` gives the sections and the format.
+  Search for the decisions on your topic and read those, not the whole folder: `git grep -i <word> -- docs/beslissingen/<section>/` for the text, `git grep '^# ' -- docs/beslissingen/<section>/` for the titles.
+  The sections that go with a folder: `designsysteem/` for `packages/design-system`, `hosting-en-data/` for `packages/db`, `packages/shared` and `apps/design-system-mcp`, `site/` for `apps/site`, `importer/` for `apps/importer`, and `redactie/` for what visitors read and see.
 - The editorial principles are in the Redactie chapter of Storybook: by default only the headline, the link and the source name; intros and photos only with permission; no requests to third parties (one exception, see _Agents never_); always credit the source.
 
 Keep it light.
@@ -85,7 +86,7 @@ The plugin is private; without it, _Without the plugin_ below holds.
 - **Builders at once:** at most four at work, planned on the load of the computer (_Builders on the load_ below).
 - **Designer:** private canvases (Claude artifacts of the Design type); handover notes in `design-notes/` in this project's Claude Code memory folder, outside the repository.
   An issue or pull request never links or names a canvas.
-- **Decision log:** [`docs/beslissingen/`](docs/beslissingen/), a file per section; `index.md` lists the files and gives the format.
+- **Decision log:** [`docs/beslissingen/`](docs/beslissingen/), a folder per section, a file per decision; `index.md` gives the sections and the format.
 - **Screenshots:** _Screenshots_ below.
 - **Action List:** a private page for the Coordinator; its address is in the Coordinator's memory, never in the repository.
 - **Clean-up:** `pnpm clean-up` lists, `pnpm clean-up --yes` removes, and `--keep <folder>` (repeatable) keeps the folder of a live session.
@@ -155,7 +156,7 @@ It takes its rules from this file on `main`, next to the three checklists; which
 - **Screenshots:** a change that alters what visitors see needs screenshots in the description, or the line that nobody sees it (see _Screenshots_).
   The Reviewer can't look at an image, so it checks that they are there, that each has Dutch alt text that says what it shows, and that the file names and the alt text give no sign of real data, such as a member's screen name.
   Missing screenshots are a Klein finding, under code and security; the looking is the owner's own check, not an open point.
-- **Decisions:** the Reviewer reads only the file in `docs/beslissingen/` of the section the change touches.
+- **Decisions:** the Reviewer searches `docs/beslissingen/` for the decisions on what the change touches, and reads those.
 - **Checks:** it takes the results from CI: the jobs "Lint", "Typecheck and build", "Migrate, seed and test" (four parts), "Check the stories with axe" and "Check the site" (six parts), the closing check "Lint, typecheck, test and build", and "Build Storybook" and "Conventional Commits title".
   It runs a command from `.claude/reviewer-commands.json` only to confirm a suspected finding, with at most the tests of the one package, or when CI skipped a check that the change can still affect (_De controles_ in `CONTRIBUTING.md` says what CI skips).
   A check that fails because the database or a browser is missing is an open point, not a failed check.
@@ -215,7 +216,7 @@ A pull request is done when:
 
 - CI passes;
 - the Reviewer has checked all three checklists, with evidence, and its report says so (or the pull request has no Reviewer, see _Reviews_ in `CONTRIBUTING.md`);
-- the decisions it makes are in the file of their section in `docs/beslissingen/`;
+- each decision it makes is in a file of its own, in the folder of its section in `docs/beslissingen/`;
 - it meets the acceptance criteria, or its description names each difference under _Verschil met het issue_ (_The final check_).
 
 ## Heavy checks
@@ -226,7 +227,7 @@ They run one at a time, over all worktrees: the scripts take a slot first (`scri
 Don't work around it, and don't kill the process that holds the slot.
 A slot that is held for more than 30 minutes, or whose process has gone, is taken over.
 The other checks are capped too, so they can run next to a heavy one: `pnpm test` runs at most two packages at a time with two test processes each, Playwright uses two, and the commit hook runs two tasks at a time.
-The decision is in `docs/beslissingen/werkwijze.md`, under _De zware controles delen de machine_.
+The decision is in `docs/beslissingen/werkwijze/`, under _De zware controles delen de machine_.
 
 CI skips the slot and keeps the default number of test processes of Vitest and Playwright, because a runner has one job (`CI` is set).
 The limit of two packages at a time in `pnpm build`, and the time-out of 30 seconds for the database tests, apply in CI too.
@@ -236,7 +237,7 @@ The limit of two packages at a time in `pnpm build`, and the time-out of 30 seco
 A pull request that changes what visitors see shows it in its description, so the owner and the Reviewer see the change at a glance.
 They are one to three images, not a gallery.
 The Builder makes them right after it opens the pull request.
-The decisions are in `docs/beslissingen/werkwijze.md`, under _Screenshots staan op een eigen branch, niet in de repository_ and the three decisions after it.
+The decisions are in `docs/beslissingen/werkwijze/`, under _Screenshots staan op een eigen branch, niet in de repository_ and the three decisions after it.
 
 - **What:** light, on a phone (390 pixels wide) and on a small desktop (900 pixels wide), at one device pixel per CSS pixel.
   Take only the widths that show the change.
@@ -343,7 +344,7 @@ The first run that needs the database makes it and runs the migrations (`pnpm de
 - Never drop or empty another worktree's database, and never stop another worktree's servers.
 - In a worktree, the commands that write to the database but don't go through the wrapper (`pnpm db:migrate`, `db:seed`, `db:restore`, `pnpm import`, `pnpm --filter site admin` and `test-data`) refuse to start when `DATABASE_URL` is the shared `fansite`, and the message names the command to use instead: `node scripts/worktree-env.js run --database -- <command>`.
 - No worktree is called `acc`: its database would be `fansite_acc`, which holds the copy of acceptance, and the script refuses it.
-- `packages/db/README.md` has the details and the decision is in `docs/beslissingen/werkwijze.md`.
+- `packages/db/README.md` has the details and the decision is in `docs/beslissingen/werkwijze/`.
 
 ## The copy of the acceptance database
 
@@ -419,7 +420,7 @@ Each point is an action, not a reminder.
   Update every hit, or know why it stays.
   `git grep` doesn't find a sentence that describes the old behaviour in other words.
   So also read the README, the MDX page, the stories and the comments of each component or page you changed; `git diff --name-only origin/main...HEAD` lists your files.
-- **Decisions:** the decisions from the issue and your own are in the file of their section in `docs/beslissingen/`, in the fixed format, with the date of the decision.
+- **Decisions:** the decisions from the issue and your own are each in a new file in `docs/beslissingen/<section>/<year>-<month>/`, in the fixed format, with the date of the decision (`index.md` gives the file name).
   Search for the older decisions on what you changed, with the old names, the component or the page:
 
   ```sh
@@ -427,7 +428,7 @@ Each point is an action, not a reminder.
   ```
 
   Read each one.
-  Where it says something the code no longer does, add a **Later:** line at the end of that decision: after _Alternatieven_ and after earlier **Later:** lines, never inside a list.
+  Where it says something the code no longer does, add a **Later:** line at the end of that decision, in its own file: after _Alternatieven_ and after earlier **Later:** lines, never inside a list.
 
 - **Claims:** check the file names, test names, numbers and words like "every" or "always" in the documentation, comments, stories and release notes you wrote against the code.
   This command prints the added lines with such a word; check each sentence, and skip code such as `.every(`:
@@ -455,7 +456,7 @@ Each point is an action, not a reminder.
 
 - put secrets in the repository: tokens, passwords, a real `.env` or personal data;
 - add requests from a visitor's browser to another domain: no fonts, scripts, images, embeds, analytics or CDNs.
-  The one exception is the visit statistics: the browser calls only our own `/stats`, and our server passes the view on to GoatCounter (see _De uitzondering op "geen verzoeken aan derden" geldt voor één aanroep van onze server_ in `docs/beslissingen/redactie.md`);
+  The one exception is the visit statistics: the browser calls only our own `/stats`, and our server passes the view on to GoatCounter (see _De uitzondering op "geen verzoeken aan derden" geldt voor één aanroep van onze server_ in `docs/beslissingen/redactie/`);
 - take content from journalists beyond the source policy: the principles in the Redactie chapter, and per source the source register (#9);
 - merge a pull request: the owner does that, the Coordinator on the owner's standing approval (see _Roles_), or the Operator for Dependabot's minor and patch updates when the Coordinator asks (see _Dependabot updates_);
 - push the prototype, link to it or copy files from it: it stays local, so describe what you take from it in your own words;

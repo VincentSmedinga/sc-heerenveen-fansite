@@ -10,7 +10,7 @@ const read = (file: string) =>
 
 // The oldest versions of the four browsers in Baseline 'widely available' on 7 November 2026:
 // the versions that came out at least 30 months before (before 7 May 2024). See "De bouw weet
-// welke browsers we ondersteunen" in docs/beslissingen/site.md.
+// welke browsers we ondersteunen" in docs/beslissingen/site/.
 describe('the browsers the build targets', () => {
   it('are the oldest versions of Chrome, Edge, Firefox and Safari that are in Baseline widely available', () => {
     expect(read('apps/site/package.json').browserslist).toEqual([
