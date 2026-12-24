@@ -24,6 +24,7 @@ export const rulesTests = [
   'src/error-page.test.ts',
   'src/fans/routes.test.ts',
   'src/header-colour.test.ts',
+  'src/help-routes.test.ts',
   'src/icons.test.ts',
   'src/instrumentation-node.test.ts',
   'src/no-next-link.test.ts',

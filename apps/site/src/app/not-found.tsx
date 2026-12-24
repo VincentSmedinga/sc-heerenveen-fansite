@@ -13,8 +13,8 @@ export default function NotFound() {
       <Page.Cell>
         <Heading level={1}>Pagina niet gevonden</Heading>
         <Text appearance="intro">Deze pagina bestaat niet.</Text>
-        {/* public/stats.js doesn't count a page with this mark (#2371). */}
-        <Text as="span" data-uncounted hidden />
+        {/* public/stats.js doesn't count this page (#2371), and it has no Help mee (#2537). */}
+        <Text as="span" data-hf-no-invitation data-uncounted hidden />
       </Page.Cell>
     </Page.Main>
   )

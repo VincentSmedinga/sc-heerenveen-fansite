@@ -426,3 +426,13 @@ describe('the footer of page.css on paper', () => {
     expect(line).toContain('white-space: normal;')
   })
 })
+
+describe('the invitation above the footer', () => {
+  it('takes the column of the body, and is gone on a page that asks for none', () => {
+    const rule = css.match(/\.hf-page-invitation \{([^{}]*)/)?.[1] ?? ''
+
+    expect(rule).toContain('--hf-colour-text-link: var(--hf-colour-text-invitation);')
+    expect(rule).toContain('grid-template-columns: minmax(0, var(--hf-content-max-width));')
+    expect(css).toMatch(/\.hf-page:has\(\[data-hf-no-invitation\]\) \.hf-page-invitation \{\s*display: none;/)
+  })
+})

@@ -10,6 +10,7 @@ import { preload } from 'react-dom'
 
 import { headerColour } from '../colours'
 import { reviewBranch, statsSettings } from '../env'
+import { HelpInvitation } from '../HelpInvitation'
 import { PrintSource } from '../PrintSource'
 import { ServiceWorker } from '../ServiceWorker'
 import { SiteNavigation } from '../SiteNavigation'
@@ -131,6 +132,7 @@ export default async function RootLayout({
           <SiteNavigation subnav={subnav} />
           {shortcuts}
           <Page.Body>{children}</Page.Body>
+          <HelpInvitation />
           <Page.Footer>
             <Text appearance="meta">Alles over onze club op één plek.</Text>
             <Text appearance="meta">Voor fans door fans, sinds 1997.</Text>

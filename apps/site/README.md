@@ -1,7 +1,7 @@
 # @fansite/site
 
 De site van de sc Heerenveen Fansite.
-De site heeft deze pagina's, en een pagina per tegenstander: de homepage met het nieuwste artikel van de redactie, de nieuwste koppen, de wedstrijden en het forum, `/nieuws` met alle koppen en een filter per bron, `/wedstrijden` met het programma, de uitslagen en de stand, de zes themapagina's van Wedstrijden met de cijfers over de wedstrijden (zoals `/wedstrijden/resultaten`), `/spelers` met de selectie, `/spelers/doelpunten` met de doelpunten en assists van de spelers en `/spelers/speeltijd` met de minuten, wissels en kaarten uit de verslagen en `/spelers/historie` met wat alle seizoenen vertellen, `/tegenstanders` met de onderlinge resultaten (en een pagina per club), `/nieuws/podcasts` met de afleveringen van de podcasts, `/nieuws/zoeken` om te zoeken in onze koppen, `/spelers/zoeken` om een speler op zijn naam te zoeken, `/redactie` met alle artikelen van de redactie, tien per pagina, `/bronnen` met de bronnen uit het register, `/over-ons` over de site, `/privacy` met de privacyverklaring, `/contact` met het contactformulier (`?onderwerp=bron` kiest het onderwerp "Een bron voorstellen" vooraf, zoals de kaart op `/bronnen` doet), en `/updates` met wat er per versie veranderd is, met een RSS-feed.
+De site heeft deze pagina's, en een pagina per tegenstander: de homepage met het nieuwste artikel van de redactie, de nieuwste koppen, de wedstrijden en het forum, `/nieuws` met alle koppen en een filter per bron, `/wedstrijden` met het programma, de uitslagen en de stand, de zes themapagina's van Wedstrijden met de cijfers over de wedstrijden (zoals `/wedstrijden/resultaten`), `/spelers` met de selectie, `/spelers/doelpunten` met de doelpunten en assists van de spelers en `/spelers/speeltijd` met de minuten, wissels en kaarten uit de verslagen en `/spelers/historie` met wat alle seizoenen vertellen, `/tegenstanders` met de onderlinge resultaten (en een pagina per club), `/nieuws/podcasts` met de afleveringen van de podcasts, `/nieuws/zoeken` om te zoeken in onze koppen, `/spelers/zoeken` om een speler op zijn naam te zoeken, `/redactie` met alle artikelen van de redactie, tien per pagina, `/bronnen` met de bronnen uit het register, `/over-ons` over de site, `/privacy` met de privacyverklaring, `/contact` met het contactformulier (`?onderwerp=bron` kiest het onderwerp "Een bron voorstellen" vooraf, zoals de kaart op `/bronnen` doet), `/meehelpen` met het korte formulier van _Help mee_, en `/updates` met wat er per versie veranderd is, met een RSS-feed.
 De andere pagina's komen met de volgende issues.
 De keuzes over de site staan in [`docs/beslissingen/site/`](../../docs/beslissingen/site/).
 
@@ -115,7 +115,7 @@ Dit moet eerst draaien, vanuit de root:
 
 De opdracht zet de build zelf klaar in `.next/a11y`, zoals `assemble` dat doet, en start die.
 Hij start de site een tweede keer, zonder bereikbare database, voor de foutpagina (`e2e/error-page.spec.ts`): in licht en donker, en zonder JavaScript.
-Eerst start hij `scripts/fake-smtp.js`, een nepmailserver voor `e2e/contact.spec.ts`.
+Eerst start hij `scripts/fake-smtp.js`, een nepmailserver voor `e2e/contact.spec.ts` en `e2e/help.spec.ts`.
 Die zet elke mail in `.next/fake-smtp`, en maakt zijn certificaat met `openssl`, dat dus op je computer moet staan (op macOS en op de runner van CI staat het er al).
 CI geeft de map die de job _Typecheck and build_ maakte mee in `SITE_FOLDER`, zodat dezelfde map wordt getoetst als bij de rooktest.
 CI draait de tests in zes delen, elk op een eigen runner met een eigen database: `--project=chromium --shard=1/5` tot `5/5`, en `--project=chromium-writing --no-deps` voor de tests die een artikel schrijven, samen met de rooktest.
@@ -1436,6 +1436,16 @@ De test in `e2e/sources.spec.ts` meet dat een bron op 320 pixels hoogstens drie 
 De koppen van de soorten staan in `src/register.ts`.
 De server bewaart de lijst een uur (`src/sources.ts`), dus een wijziging in het register staat binnen een uur op de pagina.
 De pagina's delen één verbinding met de database (`src/database.ts`).
+
+## Help mee
+
+Onder elke openbare pagina staat de regel "Weet je meer? Help mee" (`HelpInvitation.tsx`), niet onder `/beheer`, `/fans`, `/contact` en `/meehelpen`.
+De foutpagina en "niet gevonden" zetten hem uit met `data-hf-no-invitation`.
+De link geeft het pad van de pagina mee in `?pagina=`.
+`help-routes.ts` zegt welke adressen een pagina zijn, en `help-page.ts` leest de naam van een speler, wedstrijd of club.
+Alles wat geen pagina is, telt niet mee.
+Een nieuwe openbare pagina met een eigen soort adres krijgt daar een regel: `help-routes.test.ts` faalt tot hij er is.
+Het formulier mailt de redactie, met een eigen grens van tien berichten per uur, en slaat niets op.
 
 ## De database bij het starten
 

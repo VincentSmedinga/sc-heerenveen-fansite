@@ -128,6 +128,9 @@ const notInSitemap: string[] = [
   '/beheer/inloggen/bevestigen',
   '/beheer/inloggen/verstuurd',
   '/contact/verstuurd',
+  // The form Help mee and its confirmation (#2537): never indexed.
+  '/meehelpen',
+  '/meehelpen/verstuurd',
   // The pages of the accounts of supporters, which say noindex.
   '/fans/aanmelden',
   '/fans/aanmelden/bevestigen',

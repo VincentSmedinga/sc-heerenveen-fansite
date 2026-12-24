@@ -29,6 +29,7 @@ export const reservedSlugs: readonly string[] = [
   'fans',
   'icon',
   'manifest',
+  'meehelpen',
   'nieuws',
   'over-ons',
   'podcasts',
