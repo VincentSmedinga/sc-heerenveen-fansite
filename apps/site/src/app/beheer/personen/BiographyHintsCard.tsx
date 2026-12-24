@@ -8,6 +8,9 @@ export type HintsFormState = { error?: string; value?: string }
 
 const fieldId = 'steekwoorden'
 
+/** The box is as wide as the card (issue 2507), past the widest a form and a field are. */
+const wide = { maxInlineSize: 'none' }
+
 /**
  * The card Steekwoorden biografie of the form of a person (issue 2507): one box with a hint on
  * each line, which the next round of introductions reads. It works without JavaScript. A text
@@ -44,7 +47,7 @@ export function BiographyHintsCard({
           {notice}
         </Notice>
       )}
-      <Form action={action} noValidate>
+      <Form action={action} noValidate style={wide}>
         <Field
           error={state.error}
           hideOptional
@@ -53,7 +56,7 @@ export function BiographyHintsCard({
           label="Steekwoorden"
           required={false}
         >
-          <Textarea defaultValue={value} key={value} name={fieldId} rows={6} />
+          <Textarea defaultValue={value} key={value} name={fieldId} rows={6} style={wide} />
         </Field>
         <Button appearance="soft" disabled={pending} type="submit">
           Steekwoorden opslaan
