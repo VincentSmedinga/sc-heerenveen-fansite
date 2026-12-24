@@ -145,7 +145,9 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
     const card = cardOf(await render(), 'doelpunten-per-kwartier')
 
     expect(card).toContain('<div class="hf-donut-chart-with-tables"><div class="hf-donut-chart-group')
-    expect(card).toContain('<div class="hf-donut-chart-table hf-flow"><div class="hf-table-container hf-table-scroll"')
+    expect(card).toContain(
+      '<div class="hf-donut-chart-table hf-flow"><div class="hf-card-columns hf-card-columns-compact">',
+    )
     // Each chart keeps its name, and the charts stay hidden from a screen reader.
     expect(card.match(/aria-hidden="true" class="hf-donut-chart /g)).toHaveLength(2)
     expect(card).toContain('>Voor</p>')

@@ -156,17 +156,17 @@ const matchesBehind = ({ played, source }: PlayerSeason, kind: SeasonBarsKind) =
  * The bars per season, the oldest first. An attacker, a midfielder and a player without a line
  * get his goals, when there are 5 or more in all. A defender gets the matches he played (as the
  * table Per seizoen counts them) and a goalkeeper the clean sheets,
- * both only with numbers from at least two seasons. A season without a number is left out.
+ * both only with numbers from at least two seasons. A season without a number is left out, and
+ * for a goalkeeper a season in which he did not play.
  */
 export function seasonBarsOf(seasons: readonly PlayerSeason[], line: PlayerPage['line']): SeasonBars | undefined {
   const kind: SeasonBarsKind = line === 'verdediger' ? 'played' : line === 'doelman' ? 'cleanSheets' : 'goals'
-  const rows = [...seasons]
-    .reverse()
-    .flatMap((season) =>
-      season[kind] === undefined
-        ? []
-        : [{ ...matchesBehind(season, kind), season: season.season, value: season[kind] }],
-    )
+  const rows = [...seasons].reverse().flatMap((season) =>
+    // A goalkeeper has no bar for a season in which he did not play: "0 / 0" says nothing.
+    season[kind] === undefined || (kind === 'cleanSheets' && season.played === 0)
+      ? []
+      : [{ ...matchesBehind(season, kind), season: season.season, value: season[kind] }],
+  )
 
   if (kind === 'goals' ? rows.reduce((total, { value }) => total + value, 0) < fewestGoals : rows.length < 2) {
     return undefined

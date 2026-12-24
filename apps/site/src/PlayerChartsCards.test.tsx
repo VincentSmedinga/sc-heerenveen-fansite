@@ -75,8 +75,8 @@ describe('PlayerChartsCards', () => {
     )
 
     expect(html.match(/<table/gu)).toHaveLength(2)
-    expect(html).toContain('de eerste helft</caption>')
-    expect(html).toContain('de tweede helft</caption>')
+    expect(html).toContain('de eerste helft, van minuut 1 tot en met 45</caption>')
+    expect(html).toContain('de tweede helft, van minuut 46 tot en met 90</caption>')
     expect(html.match(/hf-bar-legend/gu)).toHaveLength(1)
     expect(html).toContain('hf-card-columns-compact')
   })
