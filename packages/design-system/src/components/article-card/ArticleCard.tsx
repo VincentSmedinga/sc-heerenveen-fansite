@@ -17,8 +17,6 @@ export type ArticleCardProps = Omit<ComponentPropsWithoutRef<'section'>, 'childr
   date: string
   /** The date in the format of the `datetime` attribute, such as `2026-10-25`. */
   dateTime: string
-  /** The id of the heading "Van de redactie", for a link to the card. Made up when left out. */
-  headingId?: string
   /** Where the article is. The link opens in the same tab. */
   href: string
   /** The introduction of the article, as the editors wrote it. */
@@ -36,22 +34,12 @@ export type ArticleCardProps = Omit<ComponentPropsWithoutRef<'section'>, 'childr
  * with its text, so a speech control that says "Lees verder" finds it. Card, Heading and the
  * classes of the space give it its look.
  */
-export const ArticleCard = ({
-  className,
-  date,
-  dateTime,
-  headingId,
-  href,
-  intro,
-  title,
-  ...props
-}: ArticleCardProps) => {
-  const madeUpId = useId()
-  const id = headingId ?? madeUpId
+export const ArticleCard = ({ className, date, dateTime, href, intro, title, ...props }: ArticleCardProps) => {
+  const headingId = useId()
 
   return (
-    <Card aria-labelledby={id} surface="warm" {...props} className={classNames('hf-article-card', className)}>
-      <Heading id={id} level={2}>
+    <Card aria-labelledby={headingId} surface="warm" {...props} className={classNames('hf-article-card', className)}>
+      <Heading id={headingId} level={2}>
         Van de redactie
       </Heading>
       <Heading appearance={3} className="hf-article-card-title hf-space-end-xs" level={3}>

@@ -71,7 +71,7 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
   test('is not on the other pages', async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 390 })
 
-    for (const path of ['/nieuws', '/nieuws/podcasts', '/bronnen']) {
+    for (const path of ['/', '/nieuws', '/nieuws/podcasts', '/bronnen']) {
       await page.goto(path)
 
       await expect(page.locator('.hf-page-shortcuts')).toHaveCount(0)
@@ -94,6 +94,11 @@ test.describe('how the bar under the header of /wedstrijden behaves', () => {
     await expect(page).toHaveURL(/\/spelers$/)
     await expect(bar.getByRole('link', { name: 'Selectie' })).toBeVisible()
     await expect(bar.getByRole('link', { name: 'Eredivisie' })).toHaveCount(0)
+
+    // The homepage has no bar, also after a click from a page that has one.
+    await page.getByRole('banner').locator('a[href="/"]').click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.locator('.hf-page-shortcuts')).toHaveCount(0)
 
     await menu.getByRole('link', { name: 'Wedstrijden' }).click()
     await expect(page).toHaveURL(/\/wedstrijden$/)

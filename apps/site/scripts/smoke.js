@@ -966,7 +966,7 @@ await withEmptyDatabase((database) =>
       /<h2[^>]*id="hoofdtrainer">.*?href="#hoofdtrainer">Hoofdtraine.*?<\/h2><ul role="list"><li><div class="hf-short-line hf-short-staff"><span class="hf-short-line-main"><span class="hf-player-name"><span class="hf-player-name-given">Robin<\/span> <span class="hf-player-name-surname">Veldman<\/span><\/span><\/span><\/div><\/li><\/ul><\/section>/s,
     )
     // The main menu is its own nav right after the header, and the bar with a link to each card
-    // comes after it, outside the main.
+    // comes after it, outside the main; none on the home.
     assert.match(matchesHtml, /<\/header><nav aria-label="Hoofdmenu" class="hf-navigation hf-navigation-header">/)
     assert.doesNotMatch(matchesHtml.slice(0, matchesHtml.indexOf('</header>')), /<nav/)
     assert.match(
@@ -982,11 +982,9 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(matchesHtml, /verloop-op-de-ranglijst|onze-plek-door-de-jaren/)
     // The card with how often each score was played is on Resultaten.
     assert.doesNotMatch(matchesHtml, /uitslagen-geteld/)
-    // The home page has the bar of shortcuts, with a link to each of its cards, and no bar of
-    // sub-pages, and no item of the menu is current. The news page has the bar of Nieuws: the
-    // podcasts, the editors and the search.
-    assertCardShortcuts(html)
-    assert.doesNotMatch(html, /class="hf-navigation-bar"| aria-current="/)
+    // The home page has no bar of shortcuts and no bar of sub-pages, and no item of the menu is
+    // current. The news page has the bar of Nieuws: the podcasts, the editors and the search.
+    assert.doesNotMatch(html, /class="hf-page-shortcuts"|class="hf-navigation-bar"| aria-current="/)
     assert.match(html, /<nav aria-label="Hoofdmenu".*?<a class="hf-navigation-link" href="\/nieuws">Nieuws<\/a>/s)
     assert.match(
       archiveHtml,

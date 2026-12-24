@@ -13785,6 +13785,7 @@
 - **Waarom:** op een telefoon zijn zulke pagina's lang.
   Met de balk ga je in één keer naar de kaart die je zoekt.
 - **Alternatieven:** alleen de langste pagina's; geen balk op de homepage.
+- **Later:** zie _De homepage heeft geen balk "Op deze pagina:"_ (24 december 2026, #2515): de homepage is de enige uitzondering.
 
 ## Het aantal kaarten van het gekozen seizoen beslist over de balk
 
@@ -13935,3 +13936,12 @@
 - **Besluit:** het venster met het voorbeeld van een verslag maakt de balk in de browser, uit dezelfde gegevens als het voorbeeld (#2489).
 - **Waarom:** een kaart zoals de strafschoppenserie komt en gaat terwijl de redacteur typt, en een link naar niets mag niet.
 - **Alternatieven:** de balk volgt de kaarten bij het laden, zoals bij een wedstrijd (daar verdwijnt nooit een kaart, hier wel); geen balk in dit venster.
+
+## De homepage heeft geen balk "Op deze pagina:"
+
+- **Datum:** 24 december 2026
+- **Besluit:** de homepage heeft geen balk "Op deze pagina:", op geen enkele breedte en met geen enkel aantal kaarten (#2515).
+  Ze is de uitzondering op de regel dat elke pagina met vijf kaarten of meer de balk heeft.
+  Dit vervangt voor een deel de beslissing _Elke pagina met vijf kaarten of meer heeft de balk "Op deze pagina:"_ van 23 december 2026.
+- **Waarom:** de projecteigenaar wil de balk niet op de homepage.
+- **Alternatieven:** de balk ook op de homepage.
