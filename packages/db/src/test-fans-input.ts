@@ -1,10 +1,8 @@
 import type { Database } from './client.ts'
 
-import { clearedAuditActions } from './clear-fans-input.ts'
 import { withClubs } from './clubs.ts'
 import {
   adminUsers,
-  auditLog,
   coachRatings,
   fantasyPicks,
   fantasyPlayerLines,
@@ -153,15 +151,6 @@ export async function fillFansInput(db: Database) {
     text: 'Een verhaal.',
   })
   await db.insert(supporterReminders).values({ matchId, supporterId })
-  await db.insert(auditLog).values(
-    [...clearedAuditActions, 'article.publish' as const].map((action) => ({
-      action,
-      createdAt: new Date('2026-12-19T21:00:00Z'),
-      itemId: 1,
-      userId: editor!.id,
-    })),
-  )
-
   // What stays.
   await db.insert(supporterBlockedAddresses).values({ addressHash: 'a'.repeat(64), blockedAt: new Date() })
   await db.insert(supporterSessions).values({
@@ -182,5 +171,5 @@ export async function fillFansInput(db: Database) {
     source: 'oude-fansite',
   })
 
-  return { editorsQuiz: editorsQuiz!.id, oldQuiz: oldQuiz!.id }
+  return { editor: editor!.id, editorsQuiz: editorsQuiz!.id, oldQuiz: oldQuiz!.id }
 }

@@ -5,7 +5,13 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { TestDatabase } from './test-database.ts'
 
-import { clearFansInput, clearSteps, describeClear, keptSupporterTables } from './clear-fans-input.ts'
+import {
+  clearedAuditActions,
+  clearFansInput,
+  clearSteps,
+  describeClear,
+  keptSupporterTables,
+} from './clear-fans-input.ts'
 import {
   adminUsers,
   auditLog,
@@ -50,6 +56,22 @@ beforeEach(async () => {
   await database.pool.query('DELETE FROM supporter_blocked_addresses')
 })
 
+/** The rows of every game, and in the log each line that goes and one that stays. */
+async function fill() {
+  const ids = await fillFansInput(database.db)
+
+  await database.db.insert(auditLog).values(
+    [...clearedAuditActions, 'article.publish' as const].map((action) => ({
+      action,
+      createdAt: new Date('2026-12-19T21:00:00Z'),
+      itemId: 1,
+      userId: ids.editor,
+    })),
+  )
+
+  return ids
+}
+
 /** The number of rows of every table of the database, to compare before and after. */
 async function snapshot() {
   const [tables] = await database.pool.query<RowDataPacket[] & { TABLE_NAME: string }[]>(
@@ -71,7 +93,7 @@ const counts = (report: Awaited<ReturnType<typeof clearFansInput>>) =>
 
 describe('clearFansInput', () => {
   it('counts per table in a dry run and changes nothing, anywhere', async () => {
-    await fillFansInput(database.db)
+    await fill()
 
     const before = await snapshot()
     const report = await clearFansInput(database.pool, acceptance)
@@ -95,7 +117,7 @@ describe('clearFansInput', () => {
   })
 
   it('removes exactly the named rows and leaves everything else as it was', async () => {
-    const { editorsQuiz, oldQuiz } = await fillFansInput(database.db)
+    const { editorsQuiz, oldQuiz } = await fill()
     const before = await snapshot()
     const report = await clearFansInput(database.pool, acceptance, { apply: true })
     const after = await snapshot()
@@ -161,7 +183,7 @@ describe('clearFansInput', () => {
   })
 
   it('does nothing the second time, and does not fail', async () => {
-    await fillFansInput(database.db)
+    await fill()
     await clearFansInput(database.pool, acceptance, { apply: true })
 
     const report = await clearFansInput(database.pool, acceptance, { apply: true })
@@ -171,7 +193,7 @@ describe('clearFansInput', () => {
   })
 
   it('puts everything back when a removal fails halfway', async () => {
-    await fillFansInput(database.db)
+    await fill()
     await database.pool.query(
       "CREATE TRIGGER stop_quiz_entries BEFORE DELETE ON quiz_entries FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'stop'",
     )
@@ -189,7 +211,7 @@ describe('clearFansInput', () => {
   it.each([{ SITE_ENV: 'production' }, { SITE_ENV: 'local' }, { SITE_ENV: '' }, {}])(
     'refuses with %j and leaves the database alone',
     async (env) => {
-      await fillFansInput(database.db)
+      await fill()
 
       const before = await snapshot()
 
@@ -200,7 +222,7 @@ describe('clearFansInput', () => {
   )
 
   it('names no screen name and no address in what it writes', async () => {
-    await fillFansInput(database.db)
+    await fill()
 
     const lines = describeClear(await clearFansInput(database.pool, acceptance)).join('\n')
 
