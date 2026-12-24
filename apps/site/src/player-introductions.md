@@ -188,11 +188,13 @@ Een tekst vertelt over de tijd van de speler bij ons (#2553), en plaatst hem in 
 - Geef het meeste gewicht aan zijn tijd bij ons.
   Zoek wat boven het gewone uitsteekt: veel doelpunten, keren de nul of wedstrijden, juist weinig wedstrijden in veel seizoenen, een mijlpaal of een record dat vaststaat.
 - Noem af en toe een bijzondere wedstrijd: een doelpunt of grote zege tegen SC Cambuur, FC Groningen, Ajax, PSV of Feyenoord, een finale of een Europese wedstrijd.
-  Hoogstens twee wedstrijden, en de zin zegt waarom ze ertoe doen.
+  Meestal hoogstens twee wedstrijden, en de zin zegt waarom ze ertoe doen.
+  Dat is een richtlijn: meer mag als elke wedstrijd de moeite waard is.
 - Wat de club in die jaren was, mag de tekst kleuren (zie _Het verhaal van de club_).
   Een beetje verwondering mag, als het feit haar draagt: "zowaar op huurbasis van het grote Real Madrid".
   Geen oordeel over hoe goed iemand was dat niet uit een feit volgt.
-- Noem de geboorteplaats alleen als ze iets zegt, zoals bij een Fries.
+- Noem de geboorteplaats als ze opvalt: in een ander land dan je verwacht, een hoofdstad, een bekende of juist heel onbekende plaats, of bij een Fries.
+  Anders niet.
 - Kwam hij van SC Cambuur, onze rivaal, dan zegt de tekst dat.
 - Gebruik "ons" niet in twee zinnen achter elkaar.
 - Geen datum tot op de dag.
