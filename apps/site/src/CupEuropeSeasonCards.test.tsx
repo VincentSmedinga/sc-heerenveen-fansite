@@ -246,11 +246,14 @@ describe('the card Per seizoen on Beker', () => {
 })
 
 describe('the card Per seizoen on Europa', () => {
-  it('has the heading Per seizoen of level 2 with its anchor, and a link to Seizoen per season', () => {
+  it('has the heading Per seizoen of level 2 with its anchor, and a link per season to the results of the tournament we played first', () => {
     const html = europeCard()
 
     expect(html).toMatch(/<h2[^>]* id="per-seizoen"[^>]*>(?:<[^>]+>)*Per seizoen/)
-    expect(rowLinksOf(html)).toEqual(['/wedstrijden/seizoen/2008-09', '/wedstrijden/seizoen/2000-01'])
+    expect(rowLinksOf(html)).toEqual([
+      '/wedstrijden/2008-09#uitslagen-intertoto-cup',
+      '/wedstrijden/2000-01#uitslagen-champions-league',
+    ])
   })
 
   it('says the tournaments and how far we got, with the footnote for a round without a name', () => {

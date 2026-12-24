@@ -41,21 +41,16 @@ describe('StadiumsCard', () => {
     expect(renderToStaticMarkup(card()).match(/<tbody>.*<\/tbody>/s)?.[0]).not.toContain('<a ')
   })
 
-  it('has for a season a button and sort buttons, for all seasons neither', () => {
-    expect(render(card()).container.querySelector('.hf-data-table-more-button')).not.toBeNull()
-    cleanup()
-
-    const { container } = render(card({ top: true, total: 3 }))
-
-    expect(container.querySelector('button')).toBeNull()
+  it('has no button and no sort buttons', () => {
+    expect(render(card({ total: 3 })).container.querySelector('button')).toBeNull()
   })
 
   it('ends the top with a link to the page with the number of every stadium, and only when it leaves some out', () => {
     const plain = (html: string) => html.replaceAll(/<[^>]*>/g, '')
 
-    expect(renderToStaticMarkup(card({ top: true, total: 89 }))).toContain('<a href="/wedstrijden/rondom/stadions">')
-    expect(plain(renderToStaticMarkup(card({ top: true, total: 89 })))).toContain('Alle 89 stadions')
-    expect(plain(renderToStaticMarkup(card({ top: true, total: 3 })))).not.toContain('Alle 3 stadions')
+    expect(renderToStaticMarkup(card({ total: 89 }))).toContain('<a href="/wedstrijden/rondom/stadions">')
+    expect(plain(renderToStaticMarkup(card({ total: 89 })))).toContain('Alle 89 stadions')
+    expect(plain(renderToStaticMarkup(card({ total: 3 })))).not.toContain('Alle 3 stadions')
     expect(plain(renderToStaticMarkup(card()))).not.toContain('Alle ')
   })
 

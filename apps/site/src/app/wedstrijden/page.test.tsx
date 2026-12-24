@@ -1436,6 +1436,9 @@ describe('the card Opvallende uitslagen of the current season', () => {
     expect(html.indexOf('id="opvallende-uitslagen"')).toBeGreaterThan(html.indexOf('id="stand"'))
     expect(html).toContain('aria-label="De opvallende uitslagen"')
     expect(card).toContain('op volgorde van de stand van nu</caption>')
+    expect(card.replaceAll(/<[^>]+>/g, '')).toContain(
+      '! opvallend: winst 5+ plekken hoger, verlies 5+ lager, gelijk bij 8+ verschil',
+    )
     expect(card).toContain('<span class="hf-visually-hidden">nog te spelen</span>')
     expect(clubsOf(card)).toEqual(['Demo Boys', 'sc Heerenveen', 'Testdorp FC'])
   })

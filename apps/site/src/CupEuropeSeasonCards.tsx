@@ -7,8 +7,8 @@ import type { AllMatch } from './matches'
 
 import { matchPageKey } from './match-pages'
 import { listOf } from './match-search'
-import { bySeasonCard } from './matchShortcuts'
-import { seasonThemePath } from './season-page'
+import { bySeasonCard, resultsCardOf } from './matchShortcuts'
+import { matchesPath, seasonThemePath } from './season-page'
 import { seasonAddress } from './seasons'
 
 type Cell = DataTableTextRow['cells'][number]
@@ -87,8 +87,9 @@ export function CupBySeasonCard({
 /**
  * The card "Per seizoen" of the theme page Europa: a row for each season with a
  * European match, the newest first, with the tournament and how far we got. The season links
- * to its page Seizoen. Where the card is narrow, the tournament waits behind the button Toon
- * meer. Without a European match there is no card.
+ * to the card with its European results on Wedstrijden, of the tournament we played first
+ * (#2546). Where the card is narrow, the tournament waits behind the button Toon meer. Without
+ * a European match there is no card.
  */
 export function EuropeBySeasonCard({ current, seasons }: { current: string; seasons: readonly EuropeSeason[] }) {
   if (seasons.length === 0) {
@@ -109,7 +110,7 @@ export function EuropeBySeasonCard({ current, seasons }: { current: string; seas
             const row = {
               cells: [tournaments.join(', '), progressCell(progress)],
               header: season,
-              href: seasonAddress(seasonThemePath, season, current),
+              href: europeanResultsOf(season, current, tournaments[0]!),
             }
             const older = seasons[index + 1]?.season
 
@@ -125,6 +126,10 @@ export function EuropeBySeasonCard({ current, seasons }: { current: string; seas
     </Card>
   )
 }
+
+/** The address of the card with our results of a European tournament on Wedstrijden. */
+const europeanResultsOf = (season: string, current: string, tournament: EuropeSeason['tournaments'][number]) =>
+  `${seasonAddress(matchesPath, season, current)}#${resultsCardOf(tournament).id}`
 
 /**
  * The last match of a season: a link to its page when it has one. A screen reader also hears

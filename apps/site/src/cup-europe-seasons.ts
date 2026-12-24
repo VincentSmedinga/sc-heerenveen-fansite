@@ -31,7 +31,7 @@ export type EuropeSeason = {
   progress: SeasonProgress
   season: string
   /** The European competitions of the season, in the order we played them. */
-  tournaments: string[]
+  tournaments: AllMatch['competition'][]
 }
 
 /**

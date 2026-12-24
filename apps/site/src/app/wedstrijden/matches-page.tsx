@@ -54,7 +54,7 @@ import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { parseStandingsView, standingsViewParam } from '#src/standings-view'
 import { StandingsSwitch } from '#src/StandingsSwitch'
-import { getStandoutRows } from '#src/standout-results'
+import { getStandoutRows, standoutLegend } from '#src/standout-results'
 import { withBranch } from '#src/title'
 
 /** The route that sends the season picker on to its season (app/wedstrijden/kies). */
@@ -216,6 +216,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
           <StandoutResultsTable
             caption={`Onze uitslagen tegen elke club in de ${data.standings[0]?.competition ?? ''} ${season}, op volgorde van de ${current ? 'stand van nu' : 'eindstand'}`}
             rows={standoutRows}
+            standoutName={standoutLegend}
           />
         </Card>
       )}
