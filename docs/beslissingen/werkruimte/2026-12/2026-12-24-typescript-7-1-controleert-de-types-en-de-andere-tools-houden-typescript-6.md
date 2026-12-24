@@ -4,7 +4,7 @@
 - **Besluit:** we zetten beide versies naast elkaar, met twee aliassen in `package.json`.
   - `@typescript/native` is `typescript` 7.1.2 en levert de opdracht `tsc`.
   - `typescript` is `@typescript/typescript6` 6.0.2, dat TypeScript 6.0.3 meebrengt. De tools laden die.
-  - `pnpm typecheck` draait `tsc -b` zonder de variabele `PWD`.
+  - Elk script met `tsc -b`, zoals `pnpm typecheck` en de build van de site, draait zonder de variabele `PWD`.
   - TypeScript 6 kan weg zodra typescript-eslint TypeScript 7.1 ondersteunt.
 - **Waarom:** een volledige typecontrole duurt met 6 24,5 seconden en met 7.1 2,8 seconden, op een laptop met 10 kernen.
   Het geheugen daalt van ongeveer 3,0 naar 1,3 GB.

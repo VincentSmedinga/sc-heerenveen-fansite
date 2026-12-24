@@ -18,7 +18,7 @@
   "scripts": {
     "admin": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/admin.ts",
     "assemble": "node scripts/assemble.js",
-    "build": "node ../../scripts/heavy-lock.js -- sh -c 'tsc -b && next build'",
+    "build": "node ../../scripts/heavy-lock.js -- sh -c 'env -u PWD tsc -b && next build'",
     "dev": "node ../../scripts/worktree-env.js run --database --seed --ports site -- next dev --port {SITE_PORT}",
     "error-pages": "node scripts/make-error-pages.js",
     "icons": "node scripts/make-icons.js",
@@ -31,7 +31,7 @@
     "test-data": "node ../../scripts/worktree-env.js guard -- node scripts/test-data.js",
     "test:a11y": "node ../../scripts/heavy-lock.js -- node ../../scripts/worktree-env.js run --database --ports e2e,e2e-without-database,mail -- playwright test",
     "test:rules": "node ../../scripts/worktree-env.js run -- vitest run --config vitest.rules.config.ts",
-    "typecheck": "tsc -b"
+    "typecheck": "env -u PWD tsc -b"
   },
   "dependencies": {
     "@fansite/db": "workspace:*",
