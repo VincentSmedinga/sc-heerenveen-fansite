@@ -31,7 +31,7 @@ const sentenceWords = new Set(
     'hier het hij hoewel hun ' +
     'in invallen jaren kort later maar met midden na naast negen net niet nog nu om onder ons ondanks onze ook op over pas precies rond samen sinds soms speelde speelt tegen ' +
     'terug thuis tien toch toen tot tussen twee uit uiteindelijk van vanaf vanuit veel verder vier vijf volgde voor vooral vorig want was we weer wel ' +
-    'werd wie wij zeven zelfs zes zijn zo zonder deed doelman keer middenvelder verdediger zeker'
+    'werd wie wij zeven zelfs zes zijn zo zonder deed doelman keeper keer middenvelder spits verdediger zeker'
   ).split(' '),
 )
 
@@ -169,7 +169,7 @@ function numbersOf(sheet: FactSheet) {
   return new Set<number | undefined>([
     ...figures(sheet.totals),
     sheet.totals.seasons,
-    ...sheet.seasons.flatMap((season) => [...figures(season), season.shirtNumber, season.finish?.position]),
+    ...sheet.seasons.flatMap((season) => [...figures(season), season.shirtNumber]),
     ...sheet.seasons.flatMap(({ season }) => [Number(season.slice(0, 4)), Number(season.slice(0, 4)) + 1]),
     sheet.birthYear,
     sheet.deathYear,
@@ -250,7 +250,7 @@ const ageingWords = /(?<!\p{L})(?:meestal|vaak|altijd|laatste|enige|nooit)(?!\p{
 
 /** Set phrases that say nothing about the player that the reports could miss. */
 const setPhrases =
-  /(?<!\p{L})(?:eerste\s+(?:divisie|helft|klasse|ronde|seizoen|speeldag|speelronde|minuut)|laatste\s+(?:speeldag|speelronde|minuut|minuten))(?!\p{L})/giu
+  /(?<!\p{L})(?:eerste\s+(?:divisie|helft|klasse|ronde|speeldag|speelronde|minuut)|zijn\s+eerste\s+seizoen|laatste\s+(?:speeldag|speelronde|minuut|minuten))(?!\p{L})/giu
 
 /** "enige" and "eerste" before goals, which every maker of our goals is enough for (#2553). */
 const goalFirsts =
@@ -306,6 +306,8 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
   })
 
   const numbers = numbersOf(sheet)
+  // Our final place of a season is no count: it only allows the ordinal (#2553).
+  const finishes = new Set(sheet.seasons.map((season) => season.finish?.position))
   const years = yearsBetween(sheet)
 
   for (const [, word = '', next = ''] of rest.matchAll(/(\d+(?:[.,]\d+)?|\p{L}+)(?=(\s+jaar\b)?)/gu)) {
@@ -318,7 +320,9 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
     if (value === undefined || fixed || word.toLowerCase() === 'eerste') {
       continue
     }
-    if (!numbers.has(value) && !(next !== '' && years.has(value))) {
+    const place = /(?:de|ste)$/iu.test(word) && finishes.has(value)
+
+    if (!numbers.has(value) && !place && !(next !== '' && years.has(value))) {
       findings.push(`the number "${word}" is not on the sheet`)
     }
   }

@@ -250,8 +250,15 @@ describe('the rules of the introductions of #2553', () => {
     ])
   })
 
-  it('takes a first season without every report', () => {
+  it('takes his first season without every report, and no other first season', () => {
     expect(check('In zijn eerste seizoen speelde hij in de KNVB Beker.')).toEqual([])
+    expect(check('Het was het eerste seizoen in de KNVB Beker.')).toEqual([
+      expect.stringContaining(`"eerste" can't be said`),
+    ])
+  })
+
+  it.each(['Keeper', 'Spits'])('takes "%s" before a name at the start of a sentence', (word) => {
+    expect(check(`${word} Piet de Proef kwam.`)).toEqual([])
   })
 
   const finished: FactSheet = {
@@ -262,6 +269,7 @@ describe('the rules of the introductions of #2553', () => {
   it('takes our place of a season from the sheet, with its league', () => {
     expect(check('Hij werd met ons veertiende in de Eerste divisie.', finished)).toEqual([])
     expect(check('Hij werd met ons veertiende in de Eerste divisie.').length).toBeGreaterThan(0)
+    expect(check('Hij speelde veertien wedstrijden.', finished)).toEqual([expect.stringContaining('"veertien"')])
   })
 
   const fact = { note: 'Was aanvoerder', source: 'Wikipedia' as const }

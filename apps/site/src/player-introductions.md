@@ -220,7 +220,8 @@ Is dat niet zo, dan verandert de zin.
 > Middenvelder Branco van den Boomen uit Veldhoven kwam in 2015 van FC Eindhoven.
 > In 2015/16 speelde hij voor ons 23 wedstrijden, waarvan zestien in de basis.
 > Zijn enige doelpunt voor ons was het winnende, in de blessuretijd bij Roda JC (1–2).
-> Daarna verhuurden we hem aan Willem II. Later speelde hij voor Toulouse en Ajax.
+> Daarna verhuurden we hem aan Willem II.
+> Later speelde hij voor Toulouse en Ajax.
 
 > De Belg Antoine Colassin kwam in 2022/23 op huurbasis van Anderlecht.
 > Hij speelde dat seizoen 24 competitiewedstrijden en maakte drie doelpunten.
@@ -250,6 +251,7 @@ Is dat niet zo, dan verandert de zin.
 > Hij bleef één seizoen.
 > Hij was international van Australië.
 
-> De Deense aanvaller Jacob Trenskow uit Aarhus kwam in 2024 van het Zweedse Kalmar FF. In zijn eerste seizoen maakte hij zeven doelpunten voor ons.
+> De Deense aanvaller Jacob Trenskow uit Aarhus kwam in 2024 van het Zweedse Kalmar FF.
+> In zijn eerste seizoen maakte hij zeven doelpunten voor ons.
 > In 2025/26 waren het er zestien, en hij stond in 37 van zijn 38 wedstrijden in de basis.
 > In mei 2026 scoorde hij ook in de play-offs, bij FC Utrecht.
