@@ -29,6 +29,7 @@ export const rulesTests = [
   'src/no-next-link.test.ts',
   'src/no-old-fansite.test.ts',
   'src/player-cache-rules.test.ts',
+  'src/player-hints.test.ts',
   'src/public-pages.test.ts',
   'src/rules-tests.test.ts',
   'src/score-order.test.ts',

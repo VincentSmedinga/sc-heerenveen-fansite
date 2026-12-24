@@ -8,3 +8,4 @@
   Ook een speler wiens feitenblad te weinig zegt, krijgt niets.
 - **Waarom:** een inleiding moet meer vertellen dan de cijfers op de pagina.
 - **Alternatieven:** een tekst voor elke speler; alleen spelers met een levensverhaal; een grens bij één of pas bij vijf opvallende wedstrijden.
+- **Later:** zie _Een feit uit een steekwoord mag in een inleiding, tenzij iets het tegenspreekt_ (23 december 2026): een speler met steekwoorden komt ook onder de grens in aanmerking (#2507).

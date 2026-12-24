@@ -13,6 +13,7 @@ import {
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
+import { isValidElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -20,7 +21,8 @@ import { createAccount } from '#src/beheer/accounts'
 import { getSeasonSquad } from '#src/season-squad'
 
 import PersonPage, { generateMetadata } from './[id]/[[...deel]]/page'
-import { submitAddSpelling, submitPerson, submitRemoveSpelling } from './actions'
+import { submitAddSpelling, submitBiographyHints, submitPerson, submitRemoveSpelling } from './actions'
+import { BiographyHintsCard } from './BiographyHintsCard'
 
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
 
@@ -112,6 +114,7 @@ describe('the page of a person', () => {
       '2 Linie en kant',
       '2 Rugnummers',
       '2 Opslaan',
+      '2 Steekwoorden biografie',
       '2 Schrijfwijzen',
     ])
     expect(html).toContain(`In onze selectie: <a href="/beheer/spelers/${playerIds[0]}"`)
@@ -157,6 +160,118 @@ describe('the page of a person', () => {
 
   it('says what the last save did', async () => {
     expect(await page(personId, undefined, { gedaan: 'opgeslagen' })).toContain('Opgeslagen.')
+  })
+})
+
+describe('the card Steekwoorden biografie (#2507)', () => {
+  const save = (value: string, id = personId) => {
+    const data = new FormData()
+
+    data.set('steekwoorden', value)
+
+    return submitBiographyHints(id, undefined, {}, data)
+  }
+  const stored = async () => (await database.db.select().from(persons).where(eq(persons.id, personId)))[0]
+  const log = async () => (await database.db.select().from(auditLog)).map((row) => row.detail)
+  const way = (done: string) =>
+    new RegExp(`redirect to /beheer/personen/${personId}\\?gedaan=${done}&keer=\\d+#steekwoorden-melding`, 'u')
+
+  it('has a box with a label and the explanation, on the whole form of a person of ours only', async () => {
+    const html = await page(personId)
+
+    expect(html).toMatch(/<label[^>]*for="steekwoorden"[^>]*>Steekwoorden<\/label>/u)
+    expect(html).toContain('Eén steekwoord per regel. Niet op de site te zien.')
+    expect(html).toMatch(/<textarea[^>]*aria-describedby="steekwoorden-hint"/u)
+    expect(html).not.toMatch(/<textarea[^>]*required/u)
+    expect(await page(personId, ['leven'])).not.toContain('Steekwoorden')
+
+    const [{ insertId: stranger }] = await database.db.insert(persons).values({ name: 'Piet Verzonnen' })
+
+    expect(await page(stranger)).not.toContain('Steekwoorden')
+    await expect(save('iets', stranger)).rejects.toThrow('redirect to /beheer/spelers?fout=persoon-weg')
+  })
+
+  it('stores only the hints, and logs who and not what', async () => {
+    const before = await stored()
+
+    await expect(save('  kopsterk\r\nbegon als spits \r\n')).rejects.toThrow(way('steekwoorden-opgeslagen'))
+
+    expect(await stored()).toEqual({ ...before, biographyHints: 'kopsterk\nbegon als spits' })
+    expect(await log()).toEqual(['Aangepast: Jan Verzonnen. Steekwoorden biografie gewijzigd.'])
+
+    const html = await page(personId, undefined, { gedaan: 'steekwoorden-opgeslagen' })
+
+    expect(html).toContain('De steekwoorden zijn opgeslagen.')
+    expect(html).toContain('id="steekwoorden-melding"')
+    expect(html).toContain('kopsterk\nbegon als spits</textarea>')
+  })
+
+  it('gives each save an address of its own, so the card starts anew', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+
+    try {
+      const addresses = []
+
+      for (const now of [1000, 2000]) {
+        vi.setSystemTime(now)
+        addresses.push(await save('kopsterk').catch((error: Error) => error.message))
+      }
+
+      expect(addresses[0]).toContain('&keer=1000#')
+      expect(addresses[1]).toContain('&keer=2000#')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('gives the card a new key for each save, so it starts anew', async () => {
+    // Walks the elements the page returns, without rendering them.
+    const keyOfCard = (node: unknown): null | string | undefined => {
+      if (Array.isArray(node)) {
+        return node.map(keyOfCard).find((key) => key !== undefined)
+      }
+      if (!isValidElement<{ children?: unknown }>(node)) {
+        return undefined
+      }
+
+      return node.type === BiographyHintsCard ? node.key : keyOfCard(node.props.children)
+    }
+    const keyFor = async (keer: string) =>
+      keyOfCard(
+        await PersonPage({
+          params: Promise.resolve({ id: String(personId) }),
+          searchParams: Promise.resolve({ gedaan: 'steekwoorden-opgeslagen', keer }),
+        }),
+      )
+
+    expect(await keyFor('1')).toEqual(expect.any(String))
+    expect(await keyFor('1')).not.toBe(await keyFor('2'))
+  })
+
+  it('logs nothing for the same text, and an empty box takes the hints away', async () => {
+    await expect(save('kopsterk')).rejects.toThrow(way('steekwoorden-opgeslagen'))
+    await expect(save('kopsterk')).rejects.toThrow(way('steekwoorden-ongewijzigd'))
+    await expect(save('  ')).rejects.toThrow(way('steekwoorden-opgeslagen'))
+
+    expect((await stored())?.biographyHints).toBeNull()
+    expect(await log()).toHaveLength(2)
+  })
+
+  it('refuses more than 2000 characters and keeps what was typed', async () => {
+    const long = 'a'.repeat(2001)
+
+    expect(await save(long)).toEqual({ error: 'Schrijf hoogstens 2000 tekens.', value: long })
+    expect((await stored())?.biographyHints).toBeNull()
+
+    // A new line counts once, however the browser sends it.
+    await expect(save(`${'a'.repeat(999)}\r\n${'b'.repeat(1000)}`)).rejects.toThrow(way('steekwoorden-opgeslagen'))
+  })
+
+  it('is for the editor and not for the author', async () => {
+    requireRole.mockRejectedValue(new Error('not found'))
+
+    await expect(save('iets')).rejects.toThrow('not found')
+    expect((await stored())?.biographyHints).toBeNull()
   })
 })
 

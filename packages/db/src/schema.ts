@@ -1303,6 +1303,9 @@ export type NewWikidataItem = typeof wikidataItems.$inferInsert
 
 export type WikidataItem = typeof wikidataItems.$inferSelect
 
+/** The most characters the editors can write in the hints for a biography (#2507). */
+export const biographyHintsMaxLength = 2000
+
 /**
  * A person who scored a goal or stood in the squad of a match, ours or an opponent's: one row
  * for each article about a player on the Dutch Wikipedia, with an `id` that never changes. The
@@ -1360,6 +1363,11 @@ export const persons = mysqlTable('persons', {
   // `rechts`, seen in the direction of the attack. Only the editors set it, in the form of the
   // person, so there is no source: no import reads or replaces it. Empty until someone says.
   side: mysqlEnum('side', playerSides),
+  // What an editor wrote down for the introduction of the person (#2507), one hint on each
+  // line. It is never public: only the admin and the introductions commands read it. No import
+  // writes it, and a merge keeps the lines of both persons (`mergedPersonValues`). Empty is
+  // NULL.
+  biographyHints: text('biography_hints'),
   // The country of the person (#1051): the code in capitals (`NL`, or `GB-WLS`, six
   // characters at most, #1277), and where it came from. Both are empty for a person whose
   // country we do not know. It is the country of the player in every season: `players.country`

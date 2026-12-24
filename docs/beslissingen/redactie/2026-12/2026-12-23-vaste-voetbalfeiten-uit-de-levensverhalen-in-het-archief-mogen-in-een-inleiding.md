@@ -8,3 +8,4 @@
 - **Waarom:** ze vertellen wat onze wedstrijdgegevens niet weten.
   De verhalen dateren van 2001 tot 2006 en bevatten citaten en oordelen, dus we nemen alleen losse feiten over, na een controle.
 - **Alternatieven:** de verhalen niet gebruiken, of ze tonen zoals ze zijn.
+- **Later:** zie _Een feit uit een steekwoord mag in een inleiding, tenzij iets het tegenspreekt_ (23 december 2026): vaste feiten komen ook uit steekwoorden van de redactie, en er is een soort voor een feit dat nergens anders past (#2507).

@@ -5,15 +5,18 @@ import type { TestDatabase } from '@fansite/db/test-database'
 
 import { persons, personSlugs, players } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
+import { eq } from 'drizzle-orm'
 import { execFile } from 'node:child_process'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type * as FixedFacts from './player-fixed-facts'
 
 import { checkTexts } from './introductions-check-texts'
-import { factsHashOf, readFactSheet } from './player-fact-sheet'
+import { factsHashOf, type FactSheet, readFactSheet, readSheetAndHints } from './player-fact-sheet'
+import { readHintedWithoutText } from './player-hints'
+import { findPlayerPage } from './player-page'
 
 let database: TestDatabase
 
@@ -99,5 +102,71 @@ describe('checkTexts', () => {
     await expect(checkTexts(database.db, [], { 'piet-test': entry })).resolves.toMatchObject({
       findings: ['piet-test: is no player here'],
     })
+  })
+})
+
+describe('the hints of the editors (#2507)', () => {
+  // Made-up words and a number that no sheet has.
+  const hints = 'Verzonnen bijnaam Kwispel\n\n  droeg nummer 87  '
+  const write = (biographyHints: null | string) =>
+    database.db.update(persons).set({ biographyHints }).where(eq(persons.slug, 'jan-voorbeeld'))
+  const hashNow = async () => {
+    const read = await readSheetAndHints(database.db, 'jan-voorbeeld')
+
+    return factsHashOf(read!.sheet, read!.hints)
+  }
+
+  afterEach(async () => {
+    await write(null)
+  })
+
+  it('stand beside the sheet in the command facts, and are no part of it', async () => {
+    await write(hints)
+
+    const { stdout } = await run('facts', 'jan-voorbeeld')
+    const printed = JSON.parse(stdout) as { factsHash: string; hints: string[]; sheet: FactSheet }
+
+    expect(printed.hints).toEqual(['Verzonnen bijnaam Kwispel', 'droeg nummer 87'])
+    expect(JSON.stringify(printed.sheet)).not.toContain('Kwispel')
+    // The command runs without the made-up fixed fact, so compare with what it printed.
+    expect(printed.factsHash).toBe(factsHashOf(printed.sheet, printed.hints))
+  })
+
+  it('change the fingerprint, so check names the player, and allow no number or name', async () => {
+    const sheet = await readFactSheet(database.db, 'jan-voorbeeld')
+    const text = `Hij heette Kwispel en droeg 87. ${Array.from({ length: 40 }, () => 'woord').join(' ')}`
+    const introductions = { 'jan-voorbeeld': { factsHash: factsHashOf(sheet!), round: 1, text } }
+
+    await expect(hashNow()).resolves.toBe(factsHashOf(sheet!))
+    await write(hints)
+
+    const { changed, findings } = await checkTexts(database.db, [], introductions)
+
+    expect(changed).toEqual(['jan-voorbeeld'])
+    expect(findings.join()).toContain('the number "87"')
+    expect(findings.join()).toContain('"Kwispel" is no name')
+  })
+
+  it('names the players with hints and without a text', async () => {
+    await expect(readHintedWithoutText(database.db, {})).resolves.toEqual([])
+    await write(hints)
+
+    await expect(readHintedWithoutText(database.db, {})).resolves.toEqual(['jan-voorbeeld'])
+    await expect(
+      readHintedWithoutText(database.db, { 'jan-voorbeeld': { factsHash: 'a'.repeat(64), round: 1, text: 'x' } }),
+    ).resolves.toEqual([])
+    await expect(run('hinted')).resolves.toMatchObject({
+      code: 0,
+      stdout: 'Players with hints and without a text: jan-voorbeeld.\n',
+    })
+  })
+
+  it('are not in what the page of a player reads', async () => {
+    await write(hints)
+
+    const found = await findPlayerPage('jan-voorbeeld', database.db)
+
+    expect(found.kind).toBe('found')
+    expect(JSON.stringify(found)).not.toContain('Kwispel')
   })
 })

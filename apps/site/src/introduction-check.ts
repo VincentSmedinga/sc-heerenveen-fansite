@@ -182,9 +182,10 @@ function numbersOf(sheet: FactSheet) {
 
 /** The years, the counts and the numbers in the notes of the fixed facts. */
 function numbersOfFacts(facts: PlayerFixedFacts | undefined) {
-  const notes = facts?.matches?.map(({ note }) => note) ?? []
+  const notes = [...(facts?.matches ?? []), ...(facts?.other ?? [])].map(({ note }) => note)
 
   return [
+    ...(facts?.other ?? []).map(({ year }) => year),
     ...(facts?.clubs ?? []).map(({ year }) => year),
     ...(facts?.internationals ?? []).flatMap(({ caps, year }) => [caps, year]),
     ...(facts?.prizes ?? []).map(({ year }) => year),
@@ -359,7 +360,7 @@ function namesOfFacts(facts: PlayerFixedFacts | undefined) {
   return [
     ...(facts?.clubs ?? []).map(({ club: name }) => name),
     ...(facts?.internationals ?? []).map(({ team }) => team),
-    ...(facts?.matches ?? []).map(({ note }) => note.replaceAll(/[.,;:!?]/gu, ' ')),
+    ...[...(facts?.matches ?? []), ...(facts?.other ?? [])].map(({ note }) => note.replaceAll(/[.,;:!?]/gu, ' ')),
     ...(facts?.prizes ?? []).flatMap(({ club: name, prize }) => [name ?? '', prize]),
   ]
 }
