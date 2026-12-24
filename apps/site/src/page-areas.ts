@@ -13,6 +13,11 @@ type PageAreasOptions = {
   /** The page has no visible heading cell, such as the homepage, so it has no row for it. */
   head?: boolean
   /**
+   * The heading keeps to the column of the main content on a page without a toolbar, so a text
+   * under it is as wide as the cards. The page has no `start` cells.
+   */
+  headInMain?: boolean
+  /**
    * The cells of the main content, one for each card, from top to bottom. Defaults to a single
    * cell called `main`.
    */
@@ -37,6 +42,7 @@ export const pageAreas = ({
   back = false,
   before = [],
   head = true,
+  headInMain = false,
   main = ['main'],
   start = false,
   toolbar = false,
@@ -46,7 +52,13 @@ export const pageAreas = ({
   // has a row of its own.
   const topWide = [
     ...(back ? ['back back'] : []),
-    ...(head && toolbar ? ['head toolbar'] : head ? ['head head'] : toolbar ? ['toolbar toolbar'] : []),
+    ...(head && toolbar
+      ? ['head toolbar']
+      : head
+        ? [headInMain ? 'head .' : 'head head']
+        : toolbar
+          ? ['toolbar toolbar']
+          : []),
   ]
 
   const beside = [...before, ...after]

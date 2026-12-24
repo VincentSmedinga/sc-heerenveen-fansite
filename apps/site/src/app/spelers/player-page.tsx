@@ -154,6 +154,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
         areas={pageAreas({
           after: ['side'],
           back: true,
+          headInMain: true,
           main: [
             ...(hasFigures ? ['figures'] : []),
             ...(seasons === undefined ? [] : ['seasons']),
@@ -178,7 +179,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
           <Heading className="hf-space-end-s" level={1}>
             <PlayerName givenName={page.nameParts.givenName} surname={page.nameParts.surname} />
           </Heading>
-          <PlayerFacts className={page.introduction === undefined ? undefined : 'hf-space-end-s'} page={page} />
+          <PlayerFacts className={page.introduction === undefined ? undefined : 'hf-space-end-l'} page={page} />
           {page.introduction === undefined ? null : (
             <Text>
               {unbroken(page.introduction.text)} <AiLabel />

@@ -268,6 +268,9 @@ describe('the switch of the table Per seizoen', () => {
   it('is left out when nothing was played outside the Eredivisie, and the choice still works', async () => {
     const html = await render({}, { competitie: 'eredivisie' })
 
+    // The heading and the text under it stay as wide as the cards.
+    expect(html).toContain('&quot;head .&quot;')
+
     expect(html).not.toContain('Welke wedstrijden')
     expect(html).toContain('Per seizoen')
   })
@@ -330,7 +333,7 @@ describe('the page of a player', () => {
   it('has the introduction under his facts, with the label of AI and a score that does not break', async () => {
     const html = await render({ introduction })
 
-    expect(html).toContain('<p class="hf-space-end-s">Aanvaller · ')
+    expect(html).toContain('<p class="hf-space-end-l">Aanvaller · ')
     expect(html).toContain(
       '</p><p>Jan de Vries won op 11 oktober 2003 met 1–0 van Testclub. <span class="hf-meta hf-ai-label">',
     )
