@@ -686,6 +686,30 @@ describe('TopScorersTable with matches', () => {
     expect(items(container)).toHaveLength(2)
   })
 
+  it('puts the link of the player under his opened matches, and none without one', () => {
+    const row = (matchesLink?: { href: string; label: string }) => [
+      {
+        goals: 3,
+        players: [{ givenName: 'Wouter', id: 1, matches, matchesLink, surname: 'Proefman' }] as const,
+        position: 1,
+      },
+    ]
+    const { container, rerender } = render(<TopScorersTable caption={props.caption} rows={row() as never} />)
+
+    expect(container.querySelector('.hf-top-scorers-panel a[href="#alles"]')).toBeNull()
+
+    rerender(
+      <TopScorersTable
+        caption={props.caption}
+        rows={row({ href: '#alles', label: 'Alle doelpunten van Wouter Proefman' }) as never}
+      />,
+    )
+
+    const link = container.querySelector('.hf-top-scorers-panel a[href="#alles"]')
+
+    expect(link?.textContent).toBe('Alle doelpunten van Wouter Proefman')
+  })
+
   it('passes a match on neutral ground on to the short match (#1855)', () => {
     const final = matches.map((match, index) => (index === 0 ? { ...match, neutral: true } : match))
     const { container } = render(

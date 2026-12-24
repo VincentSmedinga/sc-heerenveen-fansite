@@ -119,7 +119,15 @@ describe('reading the seasons of a person', () => {
 
     expect(facts.players).toEqual([{ previousShirtNumber: null, season: '2003/04', shirtNumber: 9 }])
     expect(facts.matchCounts).toEqual([
-      { lineups: 0, played: 4, reported: 2, season: '2003/04', unknownResults: 0, unknownScorers: 4 },
+      {
+        gapCompetitions: ['Eredivisie'],
+        lineups: 0,
+        played: 4,
+        reported: 2,
+        season: '2003/04',
+        unknownResults: 0,
+        unknownScorers: 4,
+      },
     ])
     // The appearance in the report that is bezig is left out.
     expect(facts.appearances).toEqual([
@@ -272,7 +280,15 @@ describe('reading what is complete of a season (#2444)', () => {
     ])
 
     expect((await readPlayerSeasonFacts(personId)).matchCounts).toEqual([
-      { lineups: 0, played: 3, reported: 3, season: '2003/04', unknownResults: 0, unknownScorers: 1 },
+      {
+        gapCompetitions: ['Eredivisie'],
+        lineups: 0,
+        played: 3,
+        reported: 3,
+        season: '2003/04',
+        unknownResults: 0,
+        unknownScorers: 1,
+      },
     ])
 
     await database.db.insert(matches).values(
@@ -339,7 +355,15 @@ describe('reading the minutes of a person', () => {
     const complete = await readPlayerSeasonFacts(personId)
 
     expect(complete.matchCounts).toEqual([
-      { lineups: 2, played: 2, reported: 1, season: '2003/04', unknownResults: 0, unknownScorers: 2 },
+      {
+        gapCompetitions: ['Eredivisie'],
+        lineups: 2,
+        played: 2,
+        reported: 1,
+        season: '2003/04',
+        unknownResults: 0,
+        unknownScorers: 2,
+      },
     ])
     expect(complete.minutes.map(({ matchId, minutes }) => [matchId, minutes])).toEqual(
       expect.arrayContaining([
@@ -361,7 +385,15 @@ describe('reading the minutes of a person', () => {
     const missing = await readPlayerSeasonFacts(personId)
 
     expect(missing.matchCounts).toEqual([
-      { lineups: 2, played: 3, reported: 1, season: '2003/04', unknownResults: 0, unknownScorers: 3 },
+      {
+        gapCompetitions: ['Eredivisie'],
+        lineups: 2,
+        played: 3,
+        reported: 1,
+        season: '2003/04',
+        unknownResults: 0,
+        unknownScorers: 3,
+      },
     ])
     expect(playerSeasonsOf(missing)[0]?.minutes).toBeUndefined()
   })

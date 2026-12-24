@@ -486,7 +486,15 @@ const scorerMatches = [
 const matchRows: TopScorersTableRow[] = [
   {
     goals: 8,
-    players: [{ givenName: 'Wouter', id: 1, matches: scorerMatches, surname: 'Proefman' }],
+    players: [
+      {
+        givenName: 'Wouter',
+        id: 1,
+        matches: scorerMatches,
+        matchesLink: { href: '#alle-doelpunten', label: 'Alle doelpunten van Wouter Proefman' },
+        surname: 'Proefman',
+      },
+    ],
     position: 1,
   },
   ...rows.slice(1),

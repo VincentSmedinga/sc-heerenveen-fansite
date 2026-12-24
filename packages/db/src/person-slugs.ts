@@ -1,9 +1,18 @@
 import { and, asc, desc, eq, exists, inArray, isNotNull, not, or, sql } from 'drizzle-orm'
-import { QueryBuilder } from 'drizzle-orm/mysql-core'
+import { QueryBuilder, union } from 'drizzle-orm/mysql-core'
 
 import type { Database } from './client.ts'
 
-import { type Person, persons, personSlugLength, personSlugs, players } from './schema.ts'
+import {
+  matchAppearances,
+  matches,
+  matchGoals,
+  type Person,
+  persons,
+  personSlugLength,
+  personSlugs,
+  players,
+} from './schema.ts'
 import { foldLetters } from './slug-letters.ts'
 import { neverTookPart, tookPart } from './took-part.ts'
 
@@ -88,6 +97,34 @@ export function personSlug(name: string, country?: null | string): string {
     .replace(/^-+|-+$/gu, '')
     .slice(0, personSlugLength - 12)
     .replace(/-+$/u, '')
+}
+
+/**
+ * The slugs of now of every person with a page of goals (#2525): at least one goal for us that
+ * is not an own goal, in a season he has a row in, matched by his person, his row in `players`
+ * or his appearance. One query, for the sitemap.
+ */
+export async function playerGoalSlugs(db: Pick<Database, 'select'>): Promise<string[]> {
+  const hisGoal = and(eq(matchGoals.ours, true), eq(matchGoals.ownGoal, false))
+  // The goals reach a row of `players` in three ways: each is a query of its own, so each can
+  // use its index.
+  const scored = (on: ReturnType<typeof and>) =>
+    db
+      .select({ slug: persons.slug })
+      .from(matchGoals)
+      .innerJoin(matches, eq(matches.id, matchGoals.matchId))
+      .leftJoin(matchAppearances, eq(matchAppearances.id, matchGoals.appearanceId))
+      .innerJoin(players, and(eq(players.season, matches.season), on))
+      .innerJoin(persons, eq(persons.id, players.personId))
+      .where(and(hisGoal, isNotNull(persons.slug), tookPart()))
+
+  const rows = await union(
+    scored(eq(players.personId, matchGoals.personId)),
+    scored(eq(players.id, matchGoals.playerId)),
+    scored(eq(players.id, matchAppearances.playerId)),
+  )
+
+  return rows.flatMap((row) => (row.slug === null ? [] : [row.slug])).sort()
 }
 
 /** The slugs of now of every person with a page, for the sitemap. */

@@ -436,3 +436,24 @@ describe('the lines under the table for a season with minutes and reports that a
     expect(html).not.toContain('de minuten uit alle')
   })
 })
+
+describe('the strip at the foot of the card (#2525)', () => {
+  const withLink = (goalsHref?: string) =>
+    renderToStaticMarkup(
+      <PlayerSeasonsCard
+        address={(value) => `/spelers/${value}`}
+        competitions={['Eredivisie']}
+        goalkeeper={false}
+        goalsHref={goalsHref}
+        name="Jan de Vries"
+        seasons={[season('2003/04')]}
+      />,
+    )
+
+  it('links to all his goals only when there is such a page', () => {
+    expect(withLink('/spelers/jan-de-vries/doelpunten')).toContain('href="/spelers/jan-de-vries/doelpunten"')
+    // The arrow of the link stands inside its last word, so read the text without the tags.
+    expect(withLink('/spelers/jan-de-vries/doelpunten').replace(/<[^>]+>/g, '')).toContain('Alle doelpunten')
+    expect(withLink()).not.toContain('hf-card-strip')
+  })
+})

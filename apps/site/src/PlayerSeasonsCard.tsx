@@ -1,5 +1,6 @@
 import {
   Card,
+  CardLink,
   DataTable,
   Heading,
   type MoreColumn,
@@ -78,6 +79,7 @@ export function PlayerSeasonsCard({
   competition = 'all',
   competitions,
   goalkeeper,
+  goalsHref,
   name,
   seasons,
 }: {
@@ -88,6 +90,8 @@ export function PlayerSeasonsCard({
   /** The competitions he played or scored in, which name the league. */
   competitions: readonly string[]
   goalkeeper: boolean
+  /** The page with all his goals (#2525), if he has one: the strip at the foot links to it. */
+  goalsHref?: string | undefined
   name: string
   seasons: readonly PlayerSeason[]
 }) {
@@ -137,6 +141,11 @@ export function PlayerSeasonsCard({
         Per seizoen
       </Heading>
       {hasMore ? <DataTable.More about="kolommen van Per seizoen">{dataTable}</DataTable.More> : dataTable}
+      {goalsHref === undefined ? null : (
+        <Card.Strip tone="blue">
+          <CardLink href={goalsHref}>Alle doelpunten</CardLink>
+        </Card.Strip>
+      )}
     </Card>
   )
 }

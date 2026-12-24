@@ -118,6 +118,17 @@
   }
 }
 
+/*
+ * Short items, such as matches: two side by side already on a phone of 375 pixels, three at
+ * most. With large text the 9rem grows with it, so they stand under each other.
+ */
+@layer hf.components {
+  .hf-list-across.hf-list-across-short {
+    gap: 0 var(--hf-space-m);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(9rem, 30%)), 1fr));
+  }
+}
+
 /* Safari only keeps an item whole on paper outside a grid. */
 @layer hf.print {
   @media print {

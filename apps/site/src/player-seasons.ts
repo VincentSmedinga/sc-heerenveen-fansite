@@ -38,6 +38,8 @@ export type CareerMatch = {
   /** The slug of the club of the opponent: its page is `/tegenstanders/<slug>`. */
   clubSlug?: string
   competition: Competition
+  /** Whether the match went to extra time; left out when it did not. */
+  extraTime?: boolean
   goalsAgainst: number
   goalsFor: number
   /** Whether we played at home: the order of the clubs. */
@@ -163,6 +165,8 @@ export type PlayerSeasonFacts = {
     competition: Competition
     match: CareerMatch
     minute: null | number
+    /** Whether he scored it from the penalty spot; left out when he did not. */
+    penalty?: boolean
     season: string
     stoppage: null | number
   }[]
@@ -174,6 +178,8 @@ export type PlayerSeasonFacts = {
    * played without a known result (`unknownResults`).
    */
   matchCounts: readonly {
+    /** The competitions of the matches in `unknownScorers` and `unknownResults`. */
+    gapCompetitions?: readonly Competition[]
     lineups: number
     played: number
     reported: number
@@ -412,6 +418,7 @@ export async function readPlayerSeasonFacts(
   const matchColumns = {
     clubSlug: clubs.slug,
     competition: matches.competition,
+    extraTime: matches.extraTime,
     goalsAgainst: matches.goalsAgainst,
     goalsFor: matches.goalsFor,
     home: matches.home,
@@ -455,7 +462,6 @@ export async function readPlayerSeasonFacts(
     db
       .select({
         ...matchColumns,
-        extraTime: matches.extraTime,
         id: matchAppearances.id,
         source: matchReports.source,
         starter: matchAppearances.starter,
@@ -497,7 +503,12 @@ export async function readPlayerSeasonFacts(
       .innerJoin(matchAppearances, eq(matchAppearances.id, matchSubstitutions.appearanceInId))
       .where(inArray(matchAppearances.playerId, playerIds)),
     db
-      .select({ ...matchColumns, minute: matchGoals.minute, stoppage: matchGoals.stoppageMinutes })
+      .select({
+        ...matchColumns,
+        minute: matchGoals.minute,
+        penalty: matchGoals.penalty,
+        stoppage: matchGoals.stoppageMinutes,
+      })
       .from(matchGoals)
       .innerJoin(matches, eq(matches.id, matchGoals.matchId))
       .innerJoin(clubs, eq(clubs.id, matches.clubId))
@@ -566,7 +577,7 @@ export async function readPlayerSeasonFacts(
       .where(played),
     // The matches that leave a goal of ours without a maker, or their result unknown (#2444).
     db
-      .select({ goalsFor: matches.goalsFor, season: matches.season })
+      .select({ competition: matches.competition, goalsFor: matches.goalsFor, season: matches.season })
       .from(matches)
       .leftJoin(
         matchGoals,
@@ -582,7 +593,7 @@ export async function readPlayerSeasonFacts(
         ),
       )
       .where(and(inArray(matches.season, seasons), inArray(matches.status, ['played', 'result_unknown'])))
-      .groupBy(matches.id, matches.season, matches.goalsFor)
+      .groupBy(matches.id, matches.season, matches.goalsFor, matches.competition)
       .having(or(isNull(matches.goalsFor), ne(count(matchGoals.id), matches.goalsFor))),
   ])
   const cardsOf = (id: number) => cards.filter((card) => card.appearanceId === id).map((card) => card.kind)
@@ -605,6 +616,7 @@ export async function readPlayerSeasonFacts(
   const matchOf = (row: {
     clubSlug: string
     competition: Competition
+    extraTime: boolean
     goalsAgainst: null | number
     goalsFor: null | number
     home: boolean
@@ -619,6 +631,7 @@ export async function readPlayerSeasonFacts(
   }): CareerMatch => ({
     clubSlug: row.clubSlug,
     competition: row.competition,
+    ...(row.extraTime ? { extraTime: true } : {}),
     goalsAgainst: row.goalsAgainst ?? 0,
     goalsFor: row.goalsFor ?? 0,
     home: row.home,
@@ -659,10 +672,14 @@ export async function readPlayerSeasonFacts(
       competition: goal.competition,
       match: matchOf(goal),
       minute: goal.minute,
+      ...(goal.penalty ? { penalty: true } : {}),
       season: goal.season,
       stoppage: goal.stoppage,
     })),
     matchCounts: playedCounts.map(({ played: total, season }) => ({
+      ...(gaps.some((row) => row.season === season)
+        ? { gapCompetitions: [...new Set(gaps.filter((row) => row.season === season).map((row) => row.competition))] }
+        : {}),
       lineups: fullLineups.filter((row) => row.season === season).length,
       played: total,
       reported: reportedCounts.find((row) => row.season === season)?.reported ?? 0,

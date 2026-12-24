@@ -9,12 +9,13 @@ import {
   isPlayerSlug,
   lostLetters,
   personSlug,
+  playerGoalSlugs,
   playerSlugs,
   searchPlayers,
   slugLetters,
   updatePlayerAddresses,
 } from './person-slugs.ts'
-import { persons, personSlugs, players } from './schema.ts'
+import { clubs, matches, matchGoals, persons, personSlugs, players } from './schema.ts'
 import { madeUpSquad } from './seed.ts'
 import { createTestDatabase } from './test-database.ts'
 
@@ -131,6 +132,62 @@ describe('isPlayerSlug', () => {
     expect(isPlayerSlug('zoeken')).toBe(false)
     expect(isPlayerSlug('2025-26')).toBe(false)
     expect(isPlayerSlug('Jan')).toBe(false)
+  })
+})
+
+describe('playerGoalSlugs', () => {
+  let clubNumber = 0
+
+  beforeEach(async () => {
+    for (const table of ['match_goals', 'matches', 'clubs']) {
+      await database.pool.query(`DELETE FROM ${table}`)
+    }
+  })
+
+  /** A played match of a season with one goal of ours, scored the way `goal` says. */
+  async function addGoal(season: string, goal: Partial<typeof matchGoals.$inferInsert>) {
+    clubNumber += 1
+    const [club] = await database.db
+      .insert(clubs)
+      .values({ name: `Testclub ${clubNumber}`, slug: `testclub-${clubNumber}` })
+      .$returningId()
+    const [match] = await database.db
+      .insert(matches)
+      .values({
+        clubId: club!.id,
+        competition: 'Eredivisie',
+        dateText: '1 september',
+        goalsAgainst: 0,
+        goalsFor: 1,
+        home: true,
+        matchDate: `${season.slice(0, 4)}-09-01`,
+        opponent: 'Testclub',
+        round: `Speelronde ${clubNumber}`,
+        season,
+        status: 'played',
+      })
+      .$returningId()
+
+    await database.db
+      .insert(matchGoals)
+      .values({ matchId: match!.id, minute: 10, ours: true, sourceName: 'Vries', ...goal })
+  }
+
+  it('lists each player with a goal for us, and nobody with only an own goal or none', async () => {
+    const jan = await addPerson('Jan de Vries')
+    const piet = await addPerson('Piet Pietersen')
+    const kees = await addPerson('Kees Keizer')
+    const [row] = await database.db.select({ id: players.id }).from(players).where(eq(players.personId, piet))
+
+    await updatePlayerAddresses(database.db)
+    const season = (await database.db.select({ season: players.season }).from(players).limit(1))[0]!.season
+
+    // By his person, by his row, and an own goal for the third.
+    await addGoal(season, { personId: jan })
+    await addGoal(season, { playerId: row!.id })
+    await addGoal(season, { ownGoal: true, personId: kees })
+
+    expect(await playerGoalSlugs(database.db)).toEqual(['jan-de-vries', 'piet-pietersen'])
   })
 })
 

@@ -7,3 +7,6 @@ export const playerAddress = (slug: string) => `/spelers/${slug}`
 /** The address of a player's page, or nothing for a person who has none (`slug` is null). */
 export const playerHref = (slug: null | string | undefined) =>
   slug === null || slug === undefined ? undefined : playerAddress(slug)
+
+/** The page with every goal he scored for us (#2525), from the slug of his person. */
+export const playerGoalsListAddress = (slug: string) => `${playerAddress(slug)}/doelpunten`

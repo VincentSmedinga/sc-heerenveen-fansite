@@ -3,6 +3,7 @@ import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 import { formatNumber } from '../../number'
 import { Bar, sharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
+import { Link } from '../link/Link'
 import { List } from '../list/List'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { JoinedNames } from '../player-name/JoinedNames'
@@ -80,6 +81,11 @@ export type TopScorersTablePlayer = {
    * Proefman besliste`. Without it, the name says in which matches the player scored.
    */
   matchesCaption?: string | undefined
+  /**
+   * A link under the matches of an opened row, such as `Alle doelpunten van Wouter Proefman`
+   * to the page with all of them. Only shown with `matches`.
+   */
+  matchesLink?: undefined | { href: string; label: string }
   /**
    * The whole minutes the player needed for a goal: the page works it out, because it knows the
    * line-ups. Leave it out when it is not known. Only shown with `showMinutesPerGoal`.
@@ -232,7 +238,15 @@ const MatchMeta = ({ match }: { match: TopScorersTableMatch }) => {
  * the day, when the player came on if the page gives that, and what we know of his goals. With
  * a penalty among the goals a legend under the list says what "str." is.
  */
-const ScorerMatches = ({ label, matches }: { label: string; matches: TopScorersTableMatch[] }) => (
+const ScorerMatches = ({
+  label,
+  link,
+  matches,
+}: {
+  label: string
+  link: TopScorersTablePlayer['matchesLink']
+  matches: TopScorersTableMatch[]
+}) => (
   <div className="hf-top-scorers-matches">
     <List aria-label={label} lines role="list">
       {matches.map((match) => (
@@ -255,6 +269,11 @@ const ScorerMatches = ({ label, matches }: { label: string; matches: TopScorersT
     {matches.some((match) => match.goals.some((goal) => goal.penalty)) ? (
       <p className="hf-meta hf-top-scorers-penalty-legend">str.: strafschop</p>
     ) : null}
+    {link === undefined ? null : (
+      <Text>
+        <Link href={link.href}>{link.label}</Link>
+      </Text>
+    )}
   </div>
 )
 
@@ -264,7 +283,13 @@ const openingOf = (player: TopScorersTablePlayer, matches: TopScorersTableMatch[
 
   return {
     label: `Wedstrijden van ${name}`,
-    panel: <ScorerMatches label={player.matchesCaption ?? `De wedstrijden waarin ${name} scoorde`} matches={matches} />,
+    panel: (
+      <ScorerMatches
+        label={player.matchesCaption ?? `De wedstrijden waarin ${name} scoorde`}
+        link={player.matchesLink}
+        matches={matches}
+      />
+    ),
   }
 }
 
