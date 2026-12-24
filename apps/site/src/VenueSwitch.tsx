@@ -7,8 +7,8 @@ import type { Venue } from './opponents'
 
 const options = [
   { label: 'Alle', value: 'all' },
-  { icon: 'house', label: 'Thuis', value: 'home' },
-  { icon: 'bus', label: 'Uit', value: 'away' },
+  { label: 'Thuis', value: 'home' },
+  { label: 'Uit', value: 'away' },
 ] as const
 
 /**

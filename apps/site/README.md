@@ -1081,7 +1081,7 @@ De kaart toont de clubs waartegen we gemiddeld de meeste punten per wedstrijd ha
 Hij telt dezelfde wedstrijden als de lijst en volgt dus de schakelaar.
 Het is een `DataTable` met `sortable={false}`: de plaats komt uit `position` van een rij en het gemiddelde is de `key`-kolom, het kerngetal van de tabel.
 Onder de kop staat "Gemiddeld aantal punten per wedstrijd" en een keuze Alle, Thuis en Uit (`VenueSwitch`, een `SegmentedControl` in de browser).
-Thuis heeft een huis voor het woord en Uit een bus, gevuld bij de gekozen keuze; Alle heeft geen pictogram.
+De drie knoppen hebben alleen een woord, zonder pictogram (#2546).
 De server bouwt de drie panelen, ook de records van thuis en uit (`getClubRecords(choice, venue)`), en zonder JavaScript staat Alle er zonder knoppen.
 Hoeveel gespeelde wedstrijden genoeg zijn, hangt af van de competitie van de pagina (`topPointsMinimum` in `src/opponents.ts`):
 5 bij Alles en bij Competitie (of Eredivisie), 3 bij Beker en 2 bij Play-offs en bij Europa.

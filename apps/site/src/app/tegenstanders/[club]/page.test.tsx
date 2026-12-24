@@ -81,19 +81,16 @@ const summaryOf = (page: string): [string, number[]][] => {
   // The rows of the table of competitions of the card Uitslagen geteld look the same.
   const html = page.includes('id="uitslagen-geteld"') ? page.slice(0, page.indexOf('id="uitslagen-geteld"')) : page
 
-  // A row of the summary has the place of an icon, here without its icon, before its name.
-  return [
-    ...html.matchAll(
-      /<tr><th scope="row">(?:<span class="hf-record-table-icon"><\/span>)?([^<]*)<\/th>((?:<td[^>]*>[^<]*<\/td>)+)<\/tr>/g,
-    ),
-  ].map(([, name, cells]) => [
-    name ?? '',
-    [...(cells ?? '').matchAll(/>([^<]*)<\/td/g)].map(([, cell]) => Number((cell ?? '').replace('\u2212', '-'))),
-  ])
+  return [...html.matchAll(/<tr><th scope="row">([^<]*)<\/th>((?:<td[^>]*>[^<]*<\/td>)+)<\/tr>/g)].map(
+    ([, name, cells]) => [
+      name ?? '',
+      [...(cells ?? '').matchAll(/>([^<]*)<\/td/g)].map(([, cell]) => Number((cell ?? '').replace('\u2212', '-'))),
+    ],
+  )
 }
 
-/** The row header of Totaal in the summary, with the empty place where an icon would be. */
-const totalHeader = '<th scope="row"><span class="hf-record-table-icon"></span>Totaal</th>'
+/** The row header of Totaal in the summary. */
+const totalHeader = '<th scope="row">Totaal</th>'
 
 /** The card Uitslagen geteld, from its heading to the end of the card. */
 const scoreCardOf = (html: string) => {
@@ -301,18 +298,13 @@ describe('the page of a club', () => {
     expect(html).not.toMatch(/<tbody>(?:(?!<\/tbody>).)*Totaal/)
   })
 
-  it('has a house before Thuis and a bus before Uit, and an empty place of the same width before Totaal', async () => {
+  it('starts the rows with Thuis, Uit and Totaal as text, without an icon or an empty place', async () => {
     const html = await renderWithIcons()
-    const headerOf = (name: string) =>
-      new RegExp(`<th scope="row"><span class="hf-record-table-icon">((?:(?!</th>).)*?)</span>${name}</th>`).exec(
-        html,
-      )?.[1]
 
-    expect(headerOf('Thuis')).toContain('d="M1.5 7.8L8 2.1l6.5 5.7M3.4 6.4v7.5h9.2V6.4M6.5 13.9V9.7h3v4.2"')
-    expect(headerOf('Uit')).toContain('d="M3 8h10M6.3 3.8h3.4M1.4 5v2.6M14.6 5v2.6"')
-    expect(headerOf('Thuis')).toContain('aria-hidden="true"')
-    expect(headerOf('Uit')).toContain('aria-hidden="true"')
-    expect(headerOf('Totaal')).toBe('')
+    for (const name of ['Thuis', 'Uit', 'Totaal']) {
+      expect(html).toContain(`<th scope="row">${name}</th>`)
+    }
+    expect(html).not.toContain('hf-record-table-icon')
   })
 
   it('writes the goal difference with its sign', async () => {
@@ -539,17 +531,13 @@ describe('the page of a club', () => {
       expect(card).toContain('href="/tegenstanders/testclub?waar=uit"')
     })
 
-    it('has an icon before Thuis and Uit, filled on the current choice, and none before Alle', async () => {
+    it('has no icons on Alle, Thuis and Uit', async () => {
       const html = await renderWithIcons('testclub', { waar: 'thuis' })
       const card = html.slice(html.indexOf('aria-label="Waar we speelden"'))
-      const linkOf = (label: string) =>
-        [...card.matchAll(/<a [^>]*>(?:(?!<\/a>).)*<\/a>/g)]
-          .map(([link]) => link)
-          .find((link) => plain(withoutIcons(link)) === label) ?? ''
+      const links = [...card.matchAll(/<a [^>]*>(?:(?!<\/a>).)*<\/a>/g)].slice(0, 3).map(([link]) => link)
 
-      expect(linkOf('Alle')).not.toContain('<svg')
-      expect(linkOf('Thuis')).toMatch(/<svg [^>]*fill="currentColor"/)
-      expect(linkOf('Uit')).toMatch(/<svg [^>]*fill="none"/)
+      expect(links.map((link) => plain(link))).toEqual(['Alle', 'Thuis', 'Uit'])
+      expect(links.join('')).not.toContain('<svg')
     })
 
     it('shows only the matches at home with ?waar=thuis, and says so above the list', async () => {

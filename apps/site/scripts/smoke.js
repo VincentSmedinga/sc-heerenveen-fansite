@@ -2569,8 +2569,8 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       clubHtml,
-      // A house before Thuis, a bus before Uit and an empty place as wide before Totaal.
-      /<th scope="row"><span class="hf-record-table-icon"><svg [^>]*class="hf-match-icon".*?<\/svg><\/span>Thuis<\/th>.*<th scope="row"><span class="hf-record-table-icon"><svg .*?<\/svg><\/span>Uit<\/th>.*<tfoot><tr><th scope="row"><span class="hf-record-table-icon"><\/span>Totaal<\/th>/,
+      // The rows start with their word, without an icon or an empty place (#2546).
+      /<th scope="row">Thuis<\/th>.*<th scope="row">Uit<\/th>.*<tfoot><tr><th scope="row">Totaal<\/th>/,
     )
     assert.match(clubHtml, /<h2[^>]*id="wedstrijden">/)
     // The summary stands before the matches, so on a phone it is first. Testdorp FC was
