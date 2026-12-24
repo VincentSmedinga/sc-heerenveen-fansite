@@ -34,6 +34,8 @@ const people = [
   // A goalkeeper and a forward with figures (see playerFigures): complete, so the lists of the
   // admin that look for a missing line or country do not hold them.
   { country: 'NL', line: 'doelman', name: 'Verzonnen Doelman', page: null, seasons: ['2001/02', '2002/03'] },
+  // A defender with a clean sheet, whose row `addCleanSheet` puts in.
+  { country: 'NL', line: 'verdediger', name: 'Verzonnen Verdediger', page: null, seasons: [] },
   {
     birthDate: '1999-06-15',
     country: 'NL',
@@ -123,6 +125,7 @@ export async function addPersons() {
     await addGoals(db)
     await addAgainst(db)
     await addLineups(db)
+    await addCleanSheet(db)
     // The site gives the addresses when it starts, before these persons were there.
     await updatePlayerAddresses(db)
   } finally {
@@ -162,6 +165,53 @@ async function addFigures(db: ReturnType<typeof connect>['db']) {
 
 /** The name the made-up goals of the forward carry, so they can be taken out again. */
 const forwardGoalName = 'Verzonnen Aanvaller (doelpunt)'
+
+/**
+ * A report of one played match of last season without a goal against, with the defender from
+ * start to end, so he has the page of clean sheets (#2526). Nothing is added when no such match
+ * is free, as in a development database without the made-up season.
+ */
+async function addCleanSheet(db: ReturnType<typeof connect>['db']) {
+  const now = new Date()
+  // The season of `earlierSeason()` in earlier-season.ts, which this file does not import.
+  const season = seasonOf(new Date(Date.UTC(now.getUTCFullYear() - 1, now.getUTCMonth(), now.getUTCDate())))
+  const [person] = await db.select({ id: persons.id }).from(persons).where(eq(persons.name, 'Verzonnen Verdediger'))
+  const [match] = await db
+    .select({ id: matches.id })
+    .from(matches)
+    .leftJoin(matchReports, eq(matchReports.matchId, matches.id))
+    .where(
+      and(
+        eq(matches.season, season),
+        eq(matches.status, 'played'),
+        eq(matches.goalsAgainst, 0),
+        isNull(matchReports.matchId),
+      ),
+    )
+    .orderBy(asc(matches.id))
+    .limit(1)
+
+  if (person === undefined || match === undefined) {
+    return
+  }
+
+  const [player] = await db
+    .insert(players)
+    .values({ personId: person.id, searchTerm: 'verdediger', season, sourceName: 'Verzonnen Verdediger' })
+    .$returningId()
+
+  await db.insert(matchReports).values({ matchId: match.id, source: lineupReportSource, status: 'klaar' })
+  await db.insert(matchAppearances).values({
+    matchId: match.id,
+    ours: true,
+    personId: person.id,
+    place: 1,
+    playerId: player?.id,
+    shirtNumber: 3,
+    sourceName: 'Verzonnen Verdediger',
+    starter: true,
+  })
+}
 
 /**
  * Goals of the forward in the matches of the season before the current one (the made-up season
@@ -337,6 +387,13 @@ async function addLineups(db: ReturnType<typeof connect>['db']) {
     if (forward === undefined) {
       continue
     }
+    // His assist and his yellow card, for the pages with his lists (#2526).
+    if (index === 0) {
+      await db.insert(matchCards).values({ appearanceId: forward.id, kind: 'geel', matchId, minute: 25, ours: true })
+      await db
+        .insert(matchGoals)
+        .values({ assistAppearanceId: forward.id, matchId, minute: 30, ours: true, sourceName: forwardGoalName })
+    }
     if (way === 'sent-off') {
       await db.insert(matchCards).values({ appearanceId: forward.id, kind: 'rood', matchId, minute: 70, ours: true })
     }
@@ -371,6 +428,7 @@ async function addLineups(db: ReturnType<typeof connect>['db']) {
  * his, and the address of a person in no squad of ours, which is "niet gevonden".
  */
 export const playerPages = {
+  defender: '/spelers/verzonnen-verdediger',
   forward: '/spelers/verzonnen-aanvaller',
   goalkeeper: '/spelers/verzonnen-doelman',
   old: '/spelers/proef-keeper',

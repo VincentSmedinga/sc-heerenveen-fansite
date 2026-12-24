@@ -838,7 +838,8 @@ De nul per seizoen laat een seizoen zonder gespeelde wedstrijd weg.
 De regels staan in `docs/beslissingen/site/`, en Loopbaan laat die momenten weg.
 Een speler met een bekend doelpunt voor ons heeft daarnaast de pagina `/spelers/<speler>/doelpunten` (`app/spelers/player-goals-page.tsx`, #2525), met onder Per seizoen een strook "Alle doelpunten" en dezelfde link in zijn opengeklapte regel op Doelpunten van een seizoen.
 Per seizoen een kaart met zijn wedstrijden (`PlayerMatchSeasons`) en onder elke wedstrijd zijn minuten; `src/player-goal-list.ts` rekent uit wat erop staat.
-De andere lijsten van een speler (#2526) gebruiken dezelfde kaarten.
+Op dezelfde manier heeft hij `/assists`, `/kaarten` en, als doelman of verdediger, `/de-nul` (#2526), elk alleen bij een bekend geval.
+Alle vier staan in `app/spelers/player-list-page.tsx`; `src/player-lists.ts` rekent de laatste drie uit, en onder Per seizoen en in de sitemap staat elke pagina die er is.
 In de kaart "Tegen ons" (`PlayerAgainstCard`) staat een balletje voor elk doelpunt.
 
 De pagina Cijfers van Spelers en alles eronder bestaan niet meer, zonder omleiding (#1890): het adres `cijfers` onder `/spelers`, met een seizoen, met `alle` en met `kies`, is "niet gevonden" (de smoke test controleert dat).

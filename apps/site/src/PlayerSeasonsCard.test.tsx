@@ -438,22 +438,30 @@ describe('the lines under the table for a season with minutes and reports that a
 })
 
 describe('the strip at the foot of the card (#2525)', () => {
-  const withLink = (goalsHref?: string) =>
+  const withLinks = (...links: { href: string; label: string }[]) =>
     renderToStaticMarkup(
       <PlayerSeasonsCard
         address={(value) => `/spelers/${value}`}
         competitions={['Eredivisie']}
         goalkeeper={false}
-        goalsHref={goalsHref}
+        links={links}
         name="Jan de Vries"
         seasons={[season('2003/04')]}
       />,
     )
 
-  it('links to all his goals only when there is such a page', () => {
-    expect(withLink('/spelers/jan-de-vries/doelpunten')).toContain('href="/spelers/jan-de-vries/doelpunten"')
+  it('links to each list page he has, and has no strip without one', () => {
+    const html = withLinks(
+      { href: '/spelers/jan-de-vries/doelpunten', label: 'Alle doelpunten' },
+      { href: '/spelers/jan-de-vries/kaarten', label: 'Alle kaarten' },
+    )
     // The arrow of the link stands inside its last word, so read the text without the tags.
-    expect(withLink('/spelers/jan-de-vries/doelpunten').replace(/<[^>]+>/g, '')).toContain('Alle doelpunten')
-    expect(withLink()).not.toContain('hf-card-strip')
+    const text = html.replace(/<[^>]+>/g, '')
+
+    expect(html).toContain('href="/spelers/jan-de-vries/doelpunten"')
+    expect(html).toContain('href="/spelers/jan-de-vries/kaarten"')
+    expect(text).toContain('Alle doelpunten')
+    expect(text).toContain('Alle kaarten')
+    expect(withLinks()).not.toContain('hf-card-strip')
   })
 })

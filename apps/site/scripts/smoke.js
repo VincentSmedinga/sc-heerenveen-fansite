@@ -242,6 +242,51 @@ async function addProefdorpStadiums(database) {
 }
 
 /**
+ * A finished report of the match of last season that ended without a goal against, with a
+ * made-up goalkeeper who played it whole, got a yellow card and gave an assist, so he has the
+ * pages with assists, cards and clean sheets (#2526). He is new, so the site has not read his
+ * seasons before.
+ */
+async function addProefkeeper(database) {
+  const { close, pool } = connect(database)
+
+  try {
+    const [[{ id }]] = await pool.query(
+      "SELECT m.id FROM matches m JOIN match_goals g ON g.match_id = m.id WHERE m.season = ? AND m.goals_against = 0 AND g.wikipedia_page = 'Wouter Proefman'",
+      [seasonsAgo(1)],
+    )
+    const [{ insertId: keeper }] = await pool.query(
+      "INSERT INTO persons (name, given_name, family_name, line, country, slug) VALUES ('Wouter Proefkeeper', 'Wouter', 'Proefkeeper', 'doelman', 'NL', 'wouter-proefkeeper')",
+    )
+
+    await pool.query("INSERT INTO person_slugs (slug, person_id) VALUES ('wouter-proefkeeper', ?)", [keeper])
+
+    const [{ insertId: playerId }] = await pool.query(
+      "INSERT INTO players (season, name, search_term, person_id) VALUES (?, 'Wouter Proefkeeper', 'proefkeeper', ?)",
+      [seasonsAgo(1), keeper],
+    )
+
+    await pool.query("INSERT INTO match_reports (match_id, status) VALUES (?, 'klaar')", [id])
+
+    const [{ insertId: appearance }] = await pool.query(
+      "INSERT INTO match_appearances (match_id, ours, player_id, name, starter, place) VALUES (?, 1, ?, 'Wouter Proefkeeper', 1, 1)",
+      [id, playerId],
+    )
+
+    await pool.query(
+      "INSERT INTO match_cards (match_id, ours, appearance_id, kind, minute) VALUES (?, 1, ?, 'geel', 33)",
+      [id, appearance],
+    )
+    await pool.query('UPDATE match_goals SET assist_appearance_id = ? WHERE match_id = ? AND minute = 60', [
+      appearance,
+      id,
+    ])
+  } finally {
+    await close()
+  }
+}
+
+/**
  * Gives the made-up scorer Wouter Proefman a person with a row in the squad of last season and
  * the address of his page, as the site gives it when it starts (see `updatePlayerAddresses`),
  * so the check can open the page of a player (#1079).
@@ -682,7 +727,8 @@ async function checkSitemap(siteOrigin, { clubs: hasClubs }) {
   const reports = rest.filter((location) => location.startsWith(`${siteOrigin}/wedstrijden/`))
   const players = rest.filter((location) => /\/spelers\/[a-z0-9-]+$/u.test(location))
   const goalPages = rest.filter((location) => /\/spelers\/[a-z0-9-]+\/doelpunten$/u.test(location))
-  assert.equal(rest.length, clubs.length + reports.length + players.length + goalPages.length)
+  const listPages = rest.filter((location) => /\/spelers\/[a-z0-9-]+\/(assists|kaarten|de-nul)$/u.test(location))
+  assert.equal(rest.length, clubs.length + reports.length + players.length + goalPages.length + listPages.length)
   assert.equal(
     clubs.includes(`${siteOrigin}/tegenstanders/testdorp-fc`),
     hasClubs,
@@ -2733,6 +2779,22 @@ await withEmptyDatabase((database) =>
     assert.equal(missing.status, 404)
     assert.match(missingHtml, /Pagina niet gevonden/)
     assert.doesNotMatch(missingHtml, /could not be found/)
+
+    // The pages with assists, cards and clean sheets (#2526). Their made-up report comes last:
+    // the checks above count on a season without one.
+    await addProefkeeper(database)
+    for (const [address, heading] of [
+      ['wouter-proefkeeper/assists', 'Assists van'],
+      ['wouter-proefkeeper/kaarten', 'Kaarten van'],
+      ['wouter-proefkeeper/de-nul', 'Keer de nul van'],
+    ]) {
+      const listPage = await fetch(`${origin}/spelers/${address}`)
+      const listHtml = await listPage.text()
+      assert.equal(listPage.status, 200, address)
+      assert.match(listHtml, new RegExp(`<h1[^>]*>${heading} (<!-- -->)?Wouter Proef`), address)
+      assertOneCredit(listHtml, address)
+    }
+    assert.equal((await fetch(`${origin}/spelers/wouter-proefman/de-nul`)).status, 404)
   }),
 )
 

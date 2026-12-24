@@ -6,7 +6,7 @@ import { AiLabel, CountryName, Heading, KeyFigures, Link, Page, PlayerName, Text
 import { notFound, permanentRedirect } from 'next/navigation'
 import { Fragment, type ReactNode } from 'react'
 
-import { competitionMembers, competitionParam, competitionQuery, leagueLabel, parseCompetition } from '#src/competition'
+import { competitionMembers, competitionParam, leagueLabel, parseCompetition } from '#src/competition'
 import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
@@ -15,14 +15,13 @@ import { seasonPageMetadata } from '#src/metadata'
 import { getSourcePages, getSquadSourcePages, type SquadSourcePage } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { pageAreas } from '#src/page-areas'
-import { playerGoalsListAddress } from '#src/player-address'
 import { type AgainstMatch, againstNewestFirst, loadAgainstMatches } from '#src/player-against'
 import { playerAsideOf } from '#src/player-aside'
 import { type CareerMomentChoice, careerMoments } from '#src/player-career'
 import { goalQuartersOf, howHePlayedOf, howPerMatchOf, playerRecordOf, seasonBarsOf } from '#src/player-charts'
 import { playerDescription } from '#src/player-description'
-import { hasGoalsPage } from '#src/player-goal-list'
 import { playerKeyFigures } from '#src/player-key-figures'
+import { playerListLinks } from '#src/player-lists'
 import { type PlayerMilestones, playerMilestonesOf } from '#src/player-milestones'
 import { lastArchiveSeason, loadPlayerPage, playerAddress, type PlayerPage } from '#src/player-page'
 import { loadPlayerRatings, type PlayerRatings } from '#src/player-ratings'
@@ -208,11 +207,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
               competition={chosen}
               competitions={competitions}
               goalkeeper={page.line === 'doelman'}
-              goalsHref={
-                facts !== undefined && hasGoalsPage(facts)
-                  ? `${playerGoalsListAddress(page.slug)}${competitionQuery(chosen)}`
-                  : undefined
-              }
+              links={facts === undefined ? [] : playerListLinks(facts, page.line, page.slug, chosen)}
               name={page.name}
               seasons={tableSeasons ?? seasons}
             />

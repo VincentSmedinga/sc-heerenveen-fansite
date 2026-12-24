@@ -10,3 +10,8 @@ export const playerHref = (slug: null | string | undefined) =>
 
 /** The page with every goal he scored for us (#2525), from the slug of his person. */
 export const playerGoalsListAddress = (slug: string) => `${playerAddress(slug)}/doelpunten`
+
+/** The pages with his assists, his cards and his clean sheets (#2526). */
+export const playerAssistsListAddress = (slug: string) => `${playerAddress(slug)}/assists`
+export const playerCardsListAddress = (slug: string) => `${playerAddress(slug)}/kaarten`
+export const playerCleanSheetsListAddress = (slug: string) => `${playerAddress(slug)}/de-nul`

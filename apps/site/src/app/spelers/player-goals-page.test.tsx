@@ -7,6 +7,7 @@ import { getReportAddresses } from '#src/report-data'
 import { withoutIcons } from '#src/without-icons'
 
 import { leftOutNote, playerGoalsMetadata, PlayerGoalsPageView, unknownScorersNote } from './player-goals-page'
+import { playerListMetadata, PlayerListPageView, unknownAssistsNote, unknownCardsNote } from './player-list-page'
 
 vi.mock('#src/player-page', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -181,6 +182,82 @@ describe('the page of the goals of a player', () => {
       alternates: { canonical: 'https://sc.heerenveen.org/spelers/jan-de-vries/doelpunten' },
       description: 'De doelpunten van Jan de Vries voor sc Heerenveen, per seizoen en per wedstrijd.',
       title: expect.stringContaining('Doelpunten van Jan de Vries – Spelers'),
+    })
+  })
+})
+
+describe('the other lists of a player (#2526)', () => {
+  const keeper: PlayerPage = { ...player, line: 'doelman' }
+  const match = matchOf(1, 'Eredivisie')
+  const withLists: PlayerSeasonFacts = {
+    ...facts,
+    appearances: [
+      {
+        cameOn: false,
+        cards: [{ kind: 'geel-rood', minute: 80, stoppage: null }],
+        goalsAgainst: 0,
+        match,
+        red: false,
+        season: '2003/04',
+        starter: true,
+        substituted: false,
+        yellow: true,
+      },
+    ],
+    assists: [{ competition: 'Eredivisie', match, matchId: 1, minute: 33, season: '2003/04', stoppage: null }],
+  }
+
+  beforeEach(() => {
+    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: keeper })
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue(withLists)
+  })
+
+  const renderList = async (kind: 'assists' | 'cards' | 'cleanSheets') =>
+    renderToStaticMarkup(await PlayerListPageView({ kind, searchParams: Promise.resolve({}), slug: 'jan-de-vries' }))
+
+  it('has the four lists in the switch, each with its count', async () => {
+    const html = withoutIcons(await renderList('assists'))
+
+    expect(html).toContain('Doelpunten 2')
+    expect(html).toContain('Assists 1')
+    expect(html).toContain('Kaarten 1')
+    expect(html).toContain('De nul 1')
+    expect(html).toContain('href="/spelers/jan-de-vries/de-nul"')
+    expect(html).not.toContain(leftOutNote)
+  })
+
+  it('shows the assist, the card and the clean sheet with their names and sentences', async () => {
+    const assists = await renderList('assists')
+    const cards = await renderList('cards')
+    const sheets = await renderList('cleanSheets')
+
+    expect(assists).toContain('Assists van ')
+    expect(assists).toContain('aria-label="Assist"')
+    expect(assists).toContain('minuut 33')
+    expect(assists).toContain(unknownAssistsNote)
+    expect(cards).toContain('Kaarten van ')
+    expect(cards).toContain('aria-label="Gele en rode kaart"')
+    expect(cards).toContain('1 kaart<')
+    // The season without a report has no card of his, and says what we miss.
+    expect(cards).toContain(unknownCardsNote)
+    expect(sheets).toContain('Keer de nul van ')
+    expect(sheets).toContain('1 keer<')
+    expect(sheets).not.toContain('minuut')
+  })
+
+  it('has no clean sheets for a forward, and no page without a case', async () => {
+    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
+    expect(await digestOf(renderList('cleanSheets'))).toContain('404')
+    expect(withoutIcons(await renderList('cards'))).not.toContain('De nul')
+
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue(facts)
+    expect(await digestOf(renderList('assists'))).toContain('404')
+  })
+
+  it('has its own title and canonical address', async () => {
+    expect(await playerListMetadata('cards', 'jan-de-vries')).toMatchObject({
+      alternates: { canonical: 'https://sc.heerenveen.org/spelers/jan-de-vries/kaarten' },
+      title: expect.stringContaining('Kaarten van Jan de Vries – Spelers'),
     })
   })
 })

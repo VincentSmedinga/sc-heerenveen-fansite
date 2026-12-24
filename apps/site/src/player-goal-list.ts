@@ -34,6 +34,31 @@ function hisGoals(facts: PlayerSeasonFacts) {
 /** Whether he has a page of goals: at least one goal of his for us that we know of. */
 export const hasGoalsPage = (facts: PlayerSeasonFacts) => hisGoals(facts).length > 0
 
+/**
+ * The matches of a season with what he did in each, the newest match first: the events of one
+ * match stay together, in the order `sort` gives.
+ */
+export function byMatch<Event>(
+  found: readonly { event: Event; match: CareerMatch }[],
+  sort: (first: Event, second: Event) => number = () => 0,
+): PlayerListSeason<Event>['matches'] {
+  const matches = new Map<number, { events: Event[]; match: CareerMatch }>()
+
+  for (const { event, match } of found) {
+    const entry = matches.get(match.id) ?? { events: [], match }
+
+    entry.events.push(event)
+    matches.set(match.id, entry)
+  }
+
+  return [...matches.values()]
+    .map((entry) => ({ ...entry, events: entry.events.sort(sort) }))
+    .sort(
+      (first, second) =>
+        second.match.matchDate.localeCompare(first.match.matchDate) || second.match.id - first.match.id,
+    )
+}
+
 /** The choices of the switch of the page: `all` and the competitions he scored in. */
 export function goalCompetitionOptions(facts: PlayerSeasonFacts): CompetitionChoice[] {
   const goals = hisGoals(facts)
@@ -45,9 +70,11 @@ export function goalCompetitionOptions(facts: PlayerSeasonFacts): CompetitionCho
   )
 }
 
-/** The clock order of the goals of one match; a goal without a minute comes last. */
-const byClock = (first: ListedGoal, second: ListedGoal) =>
-  (first.minute ?? Infinity) - (second.minute ?? Infinity) || (first.stoppage ?? 0) - (second.stoppage ?? 0)
+/** The clock order of events with a minute; one without a minute comes last. */
+export const byClock = (
+  first: { minute: number | undefined; stoppage: number | undefined },
+  second: { minute: number | undefined; stoppage: number | undefined },
+) => (first.minute ?? Infinity) - (second.minute ?? Infinity) || (first.stoppage ?? 0) - (second.stoppage ?? 0)
 
 /**
  * The seasons of the page of his goals. A season with a goal of his is there, and so is a
@@ -70,21 +97,13 @@ export function goalSeasonsOf(
       !everyScorer(counts) &&
       (only === undefined || (counts.gapCompetitions ?? []).some((competition) => only.includes(competition)))
     const found = goals.filter((goal) => goal.season === season)
-    const byMatch = new Map<number, { events: ListedGoal[]; match: CareerMatch }>()
-
-    for (const { match, minute, penalty, stoppage } of found) {
-      const entry = byMatch.get(match.id) ?? { events: [], match }
-
-      entry.events.push({ minute: minute ?? undefined, penalty: penalty === true, stoppage: stoppage ?? undefined })
-      byMatch.set(match.id, entry)
-    }
-
-    const matches = [...byMatch.values()]
-      .map((entry) => ({ ...entry, events: entry.events.sort(byClock) }))
-      .sort(
-        (first, second) =>
-          second.match.matchDate.localeCompare(first.match.matchDate) || second.match.id - first.match.id,
-      )
+    const matches = byMatch(
+      found.map(({ match, minute, penalty, stoppage }) => ({
+        event: { minute: minute ?? undefined, penalty: penalty === true, stoppage: stoppage ?? undefined },
+        match,
+      })),
+      byClock,
+    )
 
     return found.length === 0 && !incomplete ? [] : [{ count: found.length, incomplete, matches, season }]
   })

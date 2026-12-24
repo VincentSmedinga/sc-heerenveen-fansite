@@ -1,12 +1,15 @@
-import { and, asc, desc, eq, exists, inArray, isNotNull, not, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, exists, inArray, isNotNull, not, notExists, or, sql } from 'drizzle-orm'
 import { QueryBuilder, union } from 'drizzle-orm/mysql-core'
 
 import type { Database } from './client.ts'
 
 import {
   matchAppearances,
+  matchCards,
   matches,
   matchGoals,
+  matchReports,
+  matchSubstitutions,
   type Person,
   persons,
   personSlugLength,
@@ -125,6 +128,87 @@ export async function playerGoalSlugs(db: Pick<Database, 'select'>): Promise<str
   )
 
   return rows.flatMap((row) => (row.slug === null ? [] : [row.slug])).sort()
+}
+
+/** The slugs of a query that selects the slug of a person, each once and in order. */
+const slugsOf = (rows: readonly { slug: null | string }[]) =>
+  [...new Set(rows.flatMap((row) => (row.slug === null ? [] : [row.slug])))].sort()
+
+/**
+ * The slugs of now of every person with a page of assists (#2526): at least one assist in a
+ * goal that is no own goal. One query, for the sitemap.
+ */
+export async function playerAssistSlugs(db: Pick<Database, 'select'>): Promise<string[]> {
+  const rows = await db
+    .select({ slug: persons.slug })
+    .from(matchGoals)
+    .innerJoin(matches, eq(matches.id, matchGoals.matchId))
+    .innerJoin(matchAppearances, eq(matchAppearances.id, matchGoals.assistAppearanceId))
+    .innerJoin(players, and(eq(players.id, matchAppearances.playerId), eq(players.season, matches.season)))
+    .innerJoin(persons, eq(persons.id, players.personId))
+    .where(and(eq(matchGoals.ownGoal, false), isNotNull(persons.slug), tookPart()))
+
+  return slugsOf(rows)
+}
+
+/**
+ * The slugs of now of every person with a page of cards (#2526): at least one card in a played
+ * match with a report that is `klaar`. One query, for the sitemap.
+ */
+export async function playerCardSlugs(db: Pick<Database, 'select'>): Promise<string[]> {
+  const rows = await db
+    .select({ slug: persons.slug })
+    .from(matchCards)
+    .innerJoin(matchAppearances, eq(matchAppearances.id, matchCards.appearanceId))
+    .innerJoin(matches, and(eq(matches.id, matchAppearances.matchId), eq(matches.status, 'played')))
+    .innerJoin(matchReports, and(eq(matchReports.matchId, matches.id), eq(matchReports.status, 'klaar')))
+    .innerJoin(players, and(eq(players.id, matchAppearances.playerId), eq(players.season, matches.season)))
+    .innerJoin(persons, eq(persons.id, players.personId))
+    .where(and(isNotNull(persons.slug), tookPart()))
+
+  return slugsOf(rows)
+}
+
+/**
+ * The slugs of now of every goalkeeper and defender with a page of clean sheets (#2526): at
+ * least one played match with a report that is `klaar` in which we conceded no goal and he
+ * played from start to end. One query, for the sitemap.
+ */
+export async function playerCleanSheetSlugs(db: Pick<Database, 'select'>): Promise<string[]> {
+  const rows = await db
+    .select({ slug: persons.slug })
+    .from(matchAppearances)
+    .innerJoin(
+      matches,
+      and(eq(matches.id, matchAppearances.matchId), eq(matches.status, 'played'), eq(matches.goalsAgainst, 0)),
+    )
+    .innerJoin(matchReports, and(eq(matchReports.matchId, matches.id), eq(matchReports.status, 'klaar')))
+    .innerJoin(players, and(eq(players.id, matchAppearances.playerId), eq(players.season, matches.season)))
+    .innerJoin(persons, eq(persons.id, players.personId))
+    .where(
+      and(
+        eq(matchAppearances.starter, true),
+        inArray(persons.line, ['doelman', 'verdediger']),
+        isNotNull(persons.slug),
+        tookPart(),
+        notExists(
+          new QueryBuilder()
+            .select({ id: matchSubstitutions.appearanceOutId })
+            .from(matchSubstitutions)
+            .where(eq(matchSubstitutions.appearanceOutId, matchAppearances.id)),
+        ),
+        notExists(
+          new QueryBuilder()
+            .select({ id: matchCards.appearanceId })
+            .from(matchCards)
+            .where(
+              and(eq(matchCards.appearanceId, matchAppearances.id), inArray(matchCards.kind, ['rood', 'geel-rood'])),
+            ),
+        ),
+      ),
+    )
+
+  return slugsOf(rows)
 }
 
 /** The slugs of now of every person with a page, for the sitemap. */
