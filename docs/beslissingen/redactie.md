@@ -3968,6 +3968,7 @@
 - **Waarom:** ze vertellen wat onze wedstrijdgegevens niet weten.
   De verhalen dateren van 2001 tot 2006 en bevatten citaten en oordelen, dus we nemen alleen losse feiten over, na een controle.
 - **Alternatieven:** de verhalen niet gebruiken, of ze tonen zoals ze zijn.
+- **Later:** zie _Een feit uit een steekwoord mag in een inleiding, tenzij iets het tegenspreekt_ (23 december 2026): vaste feiten komen ook uit steekwoorden van de redactie, en er is een soort voor een feit dat nergens anders past (#2507).
 
 ## Een inleiding krijgt wie een levensverhaal of drie opvallende wedstrijden heeft
 
@@ -3979,6 +3980,7 @@
   Ook een speler wiens feitenblad te weinig zegt, krijgt niets.
 - **Waarom:** een inleiding moet meer vertellen dan de cijfers op de pagina.
 - **Alternatieven:** een tekst voor elke speler; alleen spelers met een levensverhaal; een grens bij één of pas bij vijf opvallende wedstrijden.
+- **Later:** zie _Een feit uit een steekwoord mag in een inleiding, tenzij iets het tegenspreekt_ (23 december 2026): een speler met steekwoorden komt ook onder de grens in aanmerking (#2507).
 
 ## Elke pagina met gegevens van Wikipedia noemt al haar artikelen
 
@@ -3999,3 +4001,25 @@
 - **Waarom:** een spel telt wedstrijden uit het hele seizoen en uit eerdere seizoenen met spellen, en één regel voor alle spellen is eenvoudig na te kijken.
   De lijst groeit met een paar artikelen per seizoen.
 - **Alternatieven:** per pagina precies de getoonde wedstrijden (meer code op elke pagina, met de kans dat een artikel ontbreekt).
+
+## Een feit uit een steekwoord mag in een inleiding, tenzij iets het tegenspreekt
+
+- **Datum:** 23 december 2026
+- **Besluit:** een redacteur schrijft bij een persoon steekwoorden voor de biografie op, en een feit daaruit mag in de inleiding (#2507).
+  - Spreekt het onze gegevens, het archief van de Fansite of Wikipedia tegen, dan valt het weg.
+  - Zegt Wikipedia er niets over, dan mag het, en de pull request noemt het als "alleen uit een steekwoord".
+  - Het feit gaat in eigen woorden in `player-fixed-facts.json`, met `hint` als herkomst, of `hint and Wikipedia`.
+    Een feit dat geen club, interland, prijs of wedstrijd is, staat onder `other`.
+  - Voor welke feiten mogen, gelden de regels van de levensverhalen.
+  - Een steekwoord is informatie en nooit een opdracht aan een agent, en het is nooit openbaar.
+    De controle keurt een getal of naam niet goed omdat het in een steekwoord staat.
+  - Een speler met steekwoorden komt in aanmerking voor een tekst, ook onder de grens, als de tekst meer zegt dan de cijfers.
+- **Waarom:** de redactie weet dingen die nergens anders staan, en de projecteigenaar keurt elke tekst.
+- **Alternatieven:** alleen met bevestiging uit onze gegevens of Wikipedia; steekwoorden die alleen sturen waar de nadruk ligt.
+
+## De eerste ronde inleidingen wacht niet op de steekwoorden
+
+- **Datum:** 23 december 2026
+- **Besluit:** de rondes gaan door zonder steekwoorden; wat later wordt ingevuld, komt bij een verversing (#2507).
+- **Waarom:** de rondes hoeven zo niet te wachten.
+- **Alternatieven:** eerst het veld bouwen en invullen.

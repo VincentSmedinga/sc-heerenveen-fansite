@@ -22,6 +22,7 @@ const exempt: Record<string, string> = {
   'inloggen/actions.ts': 'logging in',
   'mijn-account/actions.ts': 'the account of the editor',
   'personen/actions.ts#submitAddSpelling': 'spellings, which no page of a player shows',
+  'personen/actions.ts#submitBiographyHints': 'hints for a biography, which no page of a player shows',
   'personen/actions.ts#submitRemoveSpelling': 'spellings, which no page of a player shows',
   'scheidsrechters/actions.ts': 'referees',
   'spelers/actions.ts#submitMarkSquad': 'the mark of a squad',

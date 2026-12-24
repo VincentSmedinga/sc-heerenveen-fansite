@@ -1016,6 +1016,13 @@
       "when": 1797991439923,
       "tag": "0144_index_items_published_at",
       "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "5",
+      "when": 1798073579024,
+      "tag": "0145_add_person_biography_hints",
+      "breakpoints": true
     }
   ]
 }

@@ -95,6 +95,21 @@ describe('factSheetOf', () => {
     expect(sheet.seasons[1]).not.toHaveProperty('matches')
   })
 
+  // Taken from the code before the hints (#2507): the texts are kept with these fingerprints.
+  it('keeps the fingerprint of a player without hints', () => {
+    const before = 'ed04020cc607c7bd1841767814e7d31a3cca620b86a4802c27c92a99a03794f2'
+
+    expect(factsHashOf(factSheetOf(page, facts, []))).toBe(before)
+    expect(factsHashOf(factSheetOf(page, facts, []), [])).toBe(before)
+  })
+
+  it('takes new and changed hints into the fingerprint', () => {
+    const sheet = factSheetOf(page, facts, [])
+    const hashes = [[], ['verzonnen feit'], ['ander verzonnen feit']].map((hints) => factsHashOf(sheet, hints))
+
+    expect(new Set(hashes).size).toBe(3)
+  })
+
   it('has the fixed facts of the player, and they change the hash', () => {
     const fixedFacts = { prizes: [{ prize: 'Zilveren Schoen', source: 'archive' as const, year: 2021 }] }
     const sheet = factSheetOf({ ...page, fixedFacts }, facts, [])

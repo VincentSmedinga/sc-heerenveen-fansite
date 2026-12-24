@@ -902,6 +902,16 @@ describe('mergeChosenPersons', () => {
     expect(book.counts).toEqual({ people: 0, titles: 0 })
   })
 
+  it('keeps the hints for the biography of both, the one that stays first (#2507)', async () => {
+    const { old, renamed } = await twoPersons()
+
+    await database.db.update(persons).set({ biographyHints: 'van de een\nnog een' }).where(eq(persons.id, old))
+    await database.db.update(persons).set({ biographyHints: 'van de ander' }).where(eq(persons.id, renamed))
+    await mergeChosenPersons(database.db, { describe: describePlan, keptId: renamed, otherId: old, userId: null }, t0)
+
+    expect(await personRows()).toMatchObject([{ biographyHints: 'van de ander\nvan de een\nnog een', id: renamed }])
+  })
+
   it('makes the two rows of a season one row, and keeps the row of the editors', async () => {
     const { old, renamed } = await twoPersons()
     const ofImport = await addPlayer({
