@@ -39,7 +39,7 @@ export function connect(url: string, settings?: PoolSettings) {
     uri: url,
   })
 
-  pool.pool.on('connection', keepSnapshotIsolationOff)
+  pool.pool.on('connection', setSession)
 
   if (settings !== undefined && settings.acquireTimeoutMs > 0) {
     limitWaiting(pool, settings.acquireTimeoutMs)
@@ -49,19 +49,27 @@ export function connect(url: string, settings?: PoolSettings) {
 }
 
 /**
- * MariaDB 11.8 has `innodb_snapshot_isolation` on: a transaction that locks or writes a row
- * that another one changed after its first read then fails with error 1020 (`ER_CHECKREAD`).
- * Our transactions expect to go on with the newest row, as in 10.11, so each new connection
- * turns it off. The pool sends this before the first query of whoever asked for the connection.
+ * Gives each new connection the settings we build and test with, whatever the server has. The
+ * pool sends this before the first query of whoever asked for the connection.
+ *
+ * - The SQL mode of the MariaDB image in Docker and CI, which is strict: a value that doesn't
+ *   fit a column is an error. The server of the host isn't strict, and would cut it off with
+ *   only a warning (#2544).
+ * - `innodb_snapshot_isolation` off. MariaDB 11.8 has it on: a transaction that locks or
+ *   writes a row that another one changed after its first read then fails with error 1020
+ *   (`ER_CHECKREAD`). Our transactions expect to go on with the newest row, as in 10.11.
  */
-function keepSnapshotIsolationOff(connection: PoolConnection) {
-  connection.query('SET SESSION innodb_snapshot_isolation = OFF', (error) => {
-    // A connection that kept the setting is thrown away, so no transaction runs with it.
+function setSession(connection: PoolConnection) {
+  connection.query(sessionSettings, (error) => {
+    // A connection that kept a setting of the server is thrown away, so no query runs on it.
     if (error) {
       connection.destroy()
     }
   })
 }
+
+const sqlMode = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION'
+const sessionSettings = `SET SESSION sql_mode = '${sqlMode}', SESSION innodb_snapshot_isolation = OFF`
 
 /**
  * Makes a request for a connection fail after `milliseconds`. The driver's pool only knows a
