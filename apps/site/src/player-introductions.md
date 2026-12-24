@@ -159,7 +159,7 @@ Spreken ze elkaar tegen, dan vallen ze weg.
 **Een record dat kan veranderen komt niet in een tekst**, zoals "topschutter aller tijden".
 
 **Welke feiten mogen:** alleen voetbalfeiten die waar blijven.
-Niet: citaten, oordelen, uiterlijk, privéleven, blessures en gezondheid, geld, contracten en alles wat alleen "nu" gold toen het verhaal werd geschreven.
+Niet: citaten, oordelen, uiterlijk, privéleven, blessures en gezondheid, geld (behalve dat een club een recordbedrag voor hem betaalde), contracten en alles wat alleen "nu" gold toen het verhaal werd geschreven.
 
 **Zo kijk je een feit na:** vergelijk het met de Nederlandse Wikipedia.
 Spreken die twee elkaar tegen, dan valt het feit weg.
@@ -209,6 +209,8 @@ Een tekst vertelt over de tijd van de speler bij ons (#2553), en plaatst hem in 
 - Gekrulde apostrofs en aanhalingstekens (’ ‘ “ ”), een streepje (–) in uitslagen en namen met hun accenten.
 
 De controle meldt een datum tot op de dag, "de" voor een positie zonder bijvoeglijk naamwoord direct vóór een naam, "ons" in twee zinnen achter elkaar, een recht aanhalingsteken of rechte apostrof, en de woorden hierboven.
+De namen uit _Het verhaal van de club_, zoals Huntelaar en Tomasson, neemt de controle bij elke speler aan.
+Dat een medespeler echt met hem speelde, moet de lezer van de tekst dus zelf nakijken.
 Staat er een woord bij de bevindingen dat geen naam is, herschrijf de zin dan.
 Of voeg het woord toe aan de lijst in `introduction-check.ts`.
 
@@ -232,13 +234,13 @@ Dit zijn voorbeelden voor de regels, geen teksten die al zijn nagekeken.
 Elk feit erin moet bij het schrijven op het blad staan of een vast voetbalfeit zijn.
 Is dat niet zo, dan verandert de zin.
 
-> Verdediger Lucas Bijker, geboren in São Paulo, kwam in 2015 van SC Cambuur naar ons.
+> Verdediger Lucas Bijker kwam in 2015 van SC Cambuur, onze rivaal.
 > Hij speelde twee seizoenen en 61 competitiewedstrijden.
 > In zijn eerste seizoen stond hij 22 keer in de basis.
 > In het tweede haalde hij met ons de kwartfinale van de beker.
 > Daarna vertrok hij naar het Spaanse Cádiz, en later speelde hij voor KV Mechelen.
 
-> Middenvelder Branco van den Boomen uit Veldhoven kwam in 2015 van FC Eindhoven.
+> Middenvelder Branco van den Boomen kwam in 2015 van FC Eindhoven.
 > In 2015/16 speelde hij voor ons 23 wedstrijden, waarvan zestien in de basis.
 > Zijn enige doelpunt voor ons was het winnende, in de blessuretijd bij Roda JC (1–2).
 > Daarna verhuurden we hem aan Willem II.
@@ -250,7 +252,7 @@ Is dat niet zo, dan verandert de zin.
 > Met ons speelde hij ook in de play-offs tegen FC Twente.
 > Later kwam hij uit voor Beerschot en Sporting Charleroi.
 
-> Aanvaller Gerald Sibon uit Emmen speelde drie periodes bij ons, de eerste vanaf 2003, toen hij van Sheffield Wednesday kwam.
+> Aanvaller Gerald Sibon speelde drie periodes bij ons, de eerste vanaf 2003, toen hij van Sheffield Wednesday kwam.
 > In 2003/04 maakte hij negentien doelpunten, waarna PSV hem haalde.
 > In 2007 keerde hij terug.
 > In 2009 schoot hij in de bekerfinale tegen FC Twente de beslissende strafschop binnen, en de club had haar eerste KNVB Beker.
@@ -262,7 +264,7 @@ Is dat niet zo, dan verandert de zin.
 > Bij ons werd hij ook international van Denemarken.
 > Later speelde hij voor Real Murcia en Werder Bremen.
 
-> Doelman Erwin Mulder uit Pannerden kwam in 2015 van Feyenoord.
+> Doelman Erwin Mulder kwam in 2015 van Feyenoord.
 > In 2015/16 stond hij in al zijn 37 wedstrijden in de basis.
 > Na drie jaar bij Swansea City keerde hij in 2020 terug, en in zijn tweede seizoen daarna werd hij aanvoerder.
 > Met ons haalde hij de halve finale van de beker in 2021 en de play-offs in 2022.
@@ -272,7 +274,7 @@ Is dat niet zo, dan verandert de zin.
 > Hij bleef één seizoen.
 > Hij was international van Australië.
 
-> De Deense aanvaller Jacob Trenskow uit Aarhus kwam in 2024 van het Zweedse Kalmar FF.
+> De Deense aanvaller Jacob Trenskow kwam in 2024 van het Zweedse Kalmar FF.
 > In zijn eerste seizoen maakte hij zeven doelpunten voor ons.
 > In 2025/26 waren het er zestien, en hij stond in 37 van zijn 38 wedstrijden in de basis.
 > In mei 2026 scoorde hij ook in de play-offs, bij FC Utrecht.
