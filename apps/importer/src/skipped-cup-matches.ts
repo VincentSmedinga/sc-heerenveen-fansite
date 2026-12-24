@@ -1,4 +1,4 @@
-import type { Database } from '@fansite/db'
+import type { Database } from '@fansite/db/client'
 
 // The cup page can have a match of ours in a table that the readers do not read, such as an
 // early round in a table of rows. The import then stores nothing for it, so it warns (#2562).
