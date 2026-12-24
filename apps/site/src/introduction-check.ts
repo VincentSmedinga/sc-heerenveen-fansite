@@ -169,7 +169,7 @@ function numbersOf(sheet: FactSheet) {
   return new Set<number | undefined>([
     ...figures(sheet.totals),
     sheet.totals.seasons,
-    ...sheet.seasons.flatMap((season) => [...figures(season), season.shirtNumber]),
+    ...sheet.seasons.flatMap((season) => [...figures(season), season.shirtNumber, season.finish?.position]),
     ...sheet.seasons.flatMap(({ season }) => [Number(season.slice(0, 4)), Number(season.slice(0, 4)) + 1]),
     sheet.birthYear,
     sheet.deathYear,
@@ -248,9 +248,16 @@ const nowWords = /(?<!\p{L})(?:tot\s+nu\s+toe|dit\s+seizoen|nu)(?!\p{L})/giu
 /** Words that stop being true when a player of the current squad plays again. */
 const ageingWords = /(?<!\p{L})(?:meestal|vaak|altijd|laatste|enige|nooit)(?!\p{L})/giu
 
-/** Set phrases that say nothing about the player. */
+/** Set phrases that say nothing about the player that the reports could miss. */
 const setPhrases =
-  /(?<!\p{L})(?:eerste\s+(?:divisie|helft|klasse|ronde|speeldag|speelronde|minuut)|laatste\s+(?:speeldag|speelronde|minuut|minuten))(?!\p{L})/giu
+  /(?<!\p{L})(?:eerste\s+(?:divisie|helft|klasse|ronde|seizoen|speeldag|speelronde|minuut)|laatste\s+(?:speeldag|speelronde|minuut|minuten))(?!\p{L})/giu
+
+/** "enige" and "eerste" before goals, which every maker of our goals is enough for (#2553). */
+const goalFirsts =
+  /(?<!\p{L})(?:enige|eerste)\s+(?:(?:en\s+enige|officiële|twee|drie|vier)\s+)?\p{L}*(?:doelpunt(?:en)?|goals?|treffers?)(?!\p{L})/giu
+
+/** "de" before a position without an adjective, right before a name (#2553). */
+const bareArticle = /(?<!\p{L})[Dd]e\s+(?:doelman|keeper|verdediger|middenvelder|aanvaller|spits)\s+(?=\p{Lu})/gu
 
 /** What a text says that the sheet doesn't have, in words of the report. */
 function findingsOf(sheet: FactSheet, text: string): string[] {
@@ -270,16 +277,9 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
   const month = `(${months.join('|')})`
   const monthNumber = (name: string) => String(months.indexOf(name.toLowerCase()) + 1).padStart(2, '0')
 
-  take(
-    new RegExp(String.raw`\b(\d{1,2}) ${month}\b(?: (\d{4}))?`, 'giu'),
-    ([found = '', day = '', name = '', year]) => {
-      const end = `${monthNumber(name)}-${day.padStart(2, '0')}`
-
-      if (!all.some(({ date }) => date.endsWith(end) && (year === undefined || date.startsWith(year)))) {
-        findings.push(`the date "${found}" is no day of a match on the sheet`)
-      }
-    },
-  )
+  take(new RegExp(String.raw`\b\d{1,2} ${month}\b(?: \d{4})?`, 'giu'), ([found = '']) => {
+    findings.push(`the date "${found}" is to the day: name the month or the season`)
+  })
   take(new RegExp(String.raw`\b${month}\b(?: (\d{4}))?`, 'giu'), ([found = '', name = '', year]) => {
     const middle = `-${monthNumber(name)}-`
 
@@ -348,6 +348,10 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
     findings.push(`"${word}" is no name on the sheet${starts ? ' (or a word the check does not know yet)' : ''}`)
   }
 
+  for (const [found] of text.matchAll(bareArticle)) {
+    findings.push(`"${found.trim()}" has no "de" without an adjective before a name`)
+  }
+
   for (const [word] of text.matchAll(doubtWords)) {
     findings.push(`"${word}" can't be said: say what we know, or leave it out`)
   }
@@ -364,7 +368,9 @@ function findingsOf(sheet: FactSheet, text: string): string[] {
   if (!sheet.allReports) {
     const facts = JSON.stringify(sheet.fixedFacts ?? {}).toLowerCase()
 
-    for (const [word] of text.replaceAll(setPhrases, '').matchAll(completeWords)) {
+    const unknowable = sheet.allScorers ? text.replaceAll(goalFirsts, '') : text
+
+    for (const [word] of unknowable.replaceAll(setPhrases, '').matchAll(completeWords)) {
       if (!new RegExp(String.raw`(?<!\p{L})${word}(?!\p{L})`, 'iu').test(facts)) {
         findings.push(`"${word}" can't be said: we don't have every report of his seasons`)
       }
@@ -402,6 +408,7 @@ function vocabularyOf(sheet: FactSheet) {
       ...(demonyms[sheet.countryCode ?? ''] ?? []),
       ...namesOfFacts(sheet.fixedFacts),
       ...matchesOf(sheet).flatMap((match) => [match.home, match.away, match.competition, match.round]),
+      ...sheet.seasons.map((season) => season.finish?.competition ?? ''),
     ]
       .flatMap(partsOf)
       // "De Proef" at the start of a name has a capital the full name doesn't have.

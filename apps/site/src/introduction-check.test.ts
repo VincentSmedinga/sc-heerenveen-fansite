@@ -56,7 +56,7 @@ describe('checkIntroduction', () => {
   it('finds nothing in a text that keeps to the sheet', () => {
     expect(
       check(
-        'De Deense middenvelder uit Testdorp scoorde op 11 april 2012 drie keer voor FC Voorbeeld en wij verloren met 0–5. ' +
+        'De Deense middenvelder uit Testdorp scoorde in april 2012 drie keer voor FC Voorbeeld en wij verloren met 0–5. ' +
           'Bijna negen jaar later droeg De Proef nummer 6. In de kwartfinale van de KNVB Beker tegen Testclub maakte hij in de 88e minuut de 4–3. ' +
           'Zijn wedstrijden begonnen in februari 2021, in het seizoen 2020/21, en in de eerste helft niet eerder.',
       ),
@@ -212,6 +212,67 @@ describe('checkIntroduction', () => {
     ['a name at the start of a sentence', 'Ajax haalde hem.', '"Ajax" is no name'],
   ])('reports %s', (_name, text, finding) => {
     expect(check(text)).toEqual([expect.stringContaining(finding)])
+  })
+})
+
+describe('the rules of the introductions of #2553', () => {
+  it('refuses a date to the day, also of a match on the sheet', () => {
+    expect(check('Hij scoorde op 17 februari.')).toEqual([expect.stringContaining('is to the day')])
+    expect(check('Hij scoorde in februari 2021.')).toEqual([])
+  })
+
+  it.each(['De verdediger', 'de doelman', 'De middenvelder', 'de aanvaller'])(
+    'refuses "%s" right before a name',
+    (words) => {
+      expect(check(`Toen kwam ${words} Piet de Proef.`)).toEqual([expect.stringContaining('has no "de"')])
+    },
+  )
+
+  it('takes a position with an adjective, without the article, or without a name', () => {
+    expect(check('Verdediger Piet de Proef was de Deense middenvelder Piet. Hij was de doelman uit Testdorp.')).toEqual(
+      [],
+    )
+  })
+
+  it.each([
+    'Zijn enige doelpunt viel in de 88e minuut.',
+    'Zijn eerste twee doelpunten vielen in februari.',
+    'Zijn enige competitiedoelpunt viel in februari.',
+    'Zijn eerste en enige goal viel in februari.',
+  ])('takes "%s" with every maker of our goals, and only then', (text) => {
+    expect(check(text, { ...sheet, allScorers: true })).toEqual([])
+    expect(check(text)).not.toEqual([])
+  })
+
+  it('takes no "eerste" of anything else with every maker of our goals', () => {
+    expect(check('Zijn eerste wedstrijd was in februari.', { ...sheet, allScorers: true })).toEqual([
+      expect.stringContaining(`"eerste" can't be said`),
+    ])
+  })
+
+  it('takes a first season without every report', () => {
+    expect(check('In zijn eerste seizoen speelde hij in de KNVB Beker.')).toEqual([])
+  })
+
+  const finished: FactSheet = {
+    ...sheet,
+    seasons: [{ ...sheet.seasons[0]!, finish: { competition: 'Eerste divisie', position: 14 } }],
+  }
+
+  it('takes our place of a season from the sheet, with its league', () => {
+    expect(check('Hij werd met ons veertiende in de Eerste divisie.', finished)).toEqual([])
+    expect(check('Hij werd met ons veertiende in de Eerste divisie.').length).toBeGreaterThan(0)
+  })
+
+  const fact = { note: 'Was aanvoerder', source: 'Wikipedia' as const }
+
+  it('takes Wikipedia alone as a source, with the title of his article', () => {
+    const facts = (value: object) => fixedFactsSchema.safeParse({ 'piet-de-proef': value }).success
+
+    expect(facts({ article: 'Piet de Proef', other: [fact] })).toBe(true)
+    expect(facts({ other: [fact] })).toBe(false)
+    expect(facts({ article: 'Piet de Proef' })).toBe(false)
+    expect(facts({ other: [{ ...fact, source: 'archive' }] })).toBe(true)
   })
 })
 

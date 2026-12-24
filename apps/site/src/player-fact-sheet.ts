@@ -6,6 +6,8 @@
 import type { Database } from '@fansite/db/client'
 import type { Competition } from '@fansite/db/schema'
 
+import { listClubStandings } from '@fansite/db/queries'
+import { seasonOf } from '@fansite/db/season'
 import { countryName } from '@fansite/design-system/countries'
 import { homeFirst } from '@fansite/design-system/score'
 import { createHash } from 'node:crypto'
@@ -57,6 +59,8 @@ export type FactSheet = {
    */
   runningSeason?: string
   seasons: readonly (SheetFigures & {
+    /** Where we ended in the league, for a season that is over (#2553). */
+    finish?: { competition: string; position: number }
     /** The matches of the season without a report: the figures can miss them. */
     missingReports: number
     season: string
@@ -108,8 +112,21 @@ const figureNames = [
 const minuteText = (minute: null | number | undefined, stoppage: null | number | undefined) =>
   minute === null || minute === undefined ? '?' : `${minute}${stoppage ? `+${stoppage}` : ''}`
 
-/** The fact sheet of the readings of a player, without the database. */
-export function factSheetOf(page: PlayerPage, facts: PlayerSeasonFacts, against: readonly AgainstMatch[]): FactSheet {
+/** Our row in the league table of a season, of which the sheet takes the place. */
+export type SheetStanding = { competition: string; position: number; season: string }
+
+/**
+ * The fact sheet of the readings of a player, without the database. `standings` are our rows
+ * in the league tables; the table of the season of `now` and later is not final, so it is left
+ * out.
+ */
+export function factSheetOf(
+  page: PlayerPage,
+  facts: PlayerSeasonFacts,
+  against: readonly AgainstMatch[],
+  standings: readonly SheetStanding[] = [],
+  now = new Date(),
+): FactSheet {
   const seasons = playerSeasonsOf(facts).reverse()
   const figures = (pick: (key: (typeof figureNames)[number][1]) => number | undefined): SheetFigures =>
     Object.fromEntries(
@@ -132,6 +149,12 @@ export function factSheetOf(page: PlayerPage, facts: PlayerSeasonFacts, against:
     }
 
     return everyReport(countsOf(season.season)) ? season[key] : undefined
+  }
+
+  const finishOf = (season: string) => {
+    const row = season < seasonOf(now) ? standings.find((standing) => standing.season === season) : undefined
+
+    return row === undefined ? {} : { finish: { competition: row.competition, position: row.position } }
   }
 
   // The newest season is the running one for a player of the current squad: its row is in
@@ -160,6 +183,7 @@ export function factSheetOf(page: PlayerPage, facts: PlayerSeasonFacts, against:
     ...(running === undefined ? {} : { runningSeason: running }),
     seasons: seasons.map((season) => ({
       ...(season.season === running ? {} : figures((key) => complete(season, key))),
+      ...finishOf(season.season),
       missingReports: Math.max(season.matchesInSeason - season.reportedMatches, 0),
       season: season.season,
       ...(season.shirtNumber === undefined ? {} : { shirtNumber: season.shirtNumber }),
@@ -283,6 +307,7 @@ export async function readSheetAndHints(
     page,
     await readPlayerSeasonFacts(page.personId, db),
     await readAgainstMatches(page.personId, db),
+    await listClubStandings(db, club),
   )
 
   return { hints: await readBiographyHints(db, page.personId), sheet }

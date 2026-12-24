@@ -3,7 +3,7 @@
 // here.
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { persons, personSlugs, players } from '@fansite/db/schema'
+import { persons, personSlugs, players, standings } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { execFile } from 'node:child_process'
@@ -81,6 +81,30 @@ describe('the fact sheet from the database', () => {
     const sheet = await readFactSheet(database.db, 'jan-voorbeeld')
 
     expect(sheet?.fixedFacts?.prizes).toEqual([{ prize: 'Zilveren Schoen', source: 'archive', year: 2011 }])
+  })
+})
+
+describe('our place on the fact sheet', () => {
+  it('comes from the league table of his season', async () => {
+    await database.db.insert(standings).values({
+      club: 'sc Heerenveen',
+      competition: 'Eredivisie',
+      drawn: 10,
+      goalDifference: 5,
+      goalsAgainst: 40,
+      goalsFor: 45,
+      lost: 10,
+      played: 34,
+      points: 52,
+      position: 7,
+      season: '2010/11',
+      validOn: '2011-05-15',
+      won: 14,
+    })
+
+    const sheet = await readFactSheet(database.db, 'jan-voorbeeld')
+
+    expect(sheet?.seasons[0]?.finish).toEqual({ competition: 'Eredivisie', position: 7 })
   })
 })
 

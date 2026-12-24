@@ -341,6 +341,34 @@ describe('the page of a player', () => {
     expect(raw).toContain('met 1\u2060–\u20600 van')
   })
 
+  const fixedFacts = {
+    article: 'Jan de Vries (Nederlands)',
+    other: [{ note: 'Was aanvoerder', source: 'Wikipedia' as const }],
+  }
+  const articleHref = 'href="https://nl.wikipedia.org/wiki/Jan_de_Vries_(Nederlands)"'
+
+  it('credits the Dutch article when his text rests on a fact of Wikipedia', async () => {
+    expect(await render({ fixedFacts, introduction })).toContain(articleHref)
+    expect(await render({ fixedFacts })).not.toContain(articleHref)
+    expect(
+      await render({ fixedFacts: { ...fixedFacts, other: [{ note: 'x', source: 'archive' }] }, introduction }),
+    ).not.toContain(articleHref)
+  })
+
+  it('names that article once, and tells two of one name apart', async () => {
+    const same = await render({ fixedFacts: { ...fixedFacts, article: 'Jan de Vries (voetballer)' }, introduction })
+
+    expect(same.split('href="https://nl.wikipedia.org/wiki/Jan_de_Vries_(voetballer)"')).toHaveLength(2)
+
+    const english = await render({
+      fixedFacts: { ...fixedFacts, article: 'Jan de Vries (voetballer)' },
+      introduction,
+      wikipedia: { language: 'en', title: 'Jan de Vries (voetballer)' },
+    })
+
+    expect(english).toContain('>Jan de Vries (voetballer) (Nederlandse Wikipedia)<')
+  })
+
   it('has nothing between his facts and the figures without an introduction', async () => {
     const html = await render()
 
