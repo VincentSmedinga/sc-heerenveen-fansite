@@ -157,6 +157,7 @@ It takes its rules from this file on `main`, next to the three checklists; which
   The Reviewer can't look at an image, so it checks that they are there, that each has Dutch alt text that says what it shows, and that the file names and the alt text give no sign of real data, such as a member's screen name.
   Missing screenshots are a Klein finding, under code and security; the looking is the owner's own check, not an open point.
 - **Decisions:** the Reviewer searches `docs/beslissingen/` for the decisions on what the change touches, and reads those.
+  It searches with its Grep tool, not with `git grep`, which its command guard blocks.
 - **Checks:** it takes the results from CI: the jobs "Lint", "Typecheck and build", "Migrate, seed and test" (four parts), "Check the stories with axe" and "Check the site" (six parts), the closing check "Lint, typecheck, test and build", and "Build Storybook" and "Conventional Commits title".
   It runs a command from `.claude/reviewer-commands.json` only to confirm a suspected finding, with at most the tests of the one package, or when CI skipped a check that the change can still affect (_De controles_ in `CONTRIBUTING.md` says what CI skips).
   A check that fails because the database or a browser is missing is an open point, not a failed check.
