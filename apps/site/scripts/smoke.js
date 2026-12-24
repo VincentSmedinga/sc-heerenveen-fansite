@@ -259,6 +259,11 @@ async function addProefmanPage(database) {
       "INSERT INTO players (season, name, search_term, person_id) VALUES (?, 'Wouter Proefman', 'proefman', ?)",
       [seasonsAgo(1), insertId],
     )
+    // His goal of last season is his by the person too, so he has the page of goals (#2525).
+    await pool.query(
+      "UPDATE match_goals g JOIN matches m ON m.id = g.match_id SET g.person_id = ? WHERE g.wikipedia_page = 'Wouter Proefman' AND g.ours = 1 AND m.season = ?",
+      [insertId, seasonsAgo(1)],
+    )
   } finally {
     await close()
   }
@@ -676,7 +681,8 @@ async function checkSitemap(siteOrigin, { clubs: hasClubs }) {
   const clubs = rest.filter((location) => location.startsWith(`${siteOrigin}/tegenstanders/`))
   const reports = rest.filter((location) => location.startsWith(`${siteOrigin}/wedstrijden/`))
   const players = rest.filter((location) => /\/spelers\/[a-z0-9-]+$/u.test(location))
-  assert.equal(rest.length, clubs.length + reports.length + players.length)
+  const goalPages = rest.filter((location) => /\/spelers\/[a-z0-9-]+\/doelpunten$/u.test(location))
+  assert.equal(rest.length, clubs.length + reports.length + players.length + goalPages.length)
   assert.equal(
     clubs.includes(`${siteOrigin}/tegenstanders/testdorp-fc`),
     hasClubs,
@@ -1697,6 +1703,15 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(playerHtml, /1990-03-14|14 maart 1990/)
     assert.match(playerHtml, /<a aria-current="page" class="hf-navigation-link" href="\/spelers">Spelers<\/a>/)
     assertOneCredit(playerHtml, 'the page of a player')
+
+    // The page with all his goals (#2525), linked from the foot of Per seizoen.
+    assert.match(playerHtml, /href="\/spelers\/wouter-proefman\/doelpunten"/)
+    const goalsPage = await fetch(`${origin}/spelers/wouter-proefman/doelpunten`)
+    const scoredHtml = await goalsPage.text()
+    assert.equal(goalsPage.status, 200)
+    assert.match(scoredHtml, /<h1[^>]*>Doelpunten van (<!-- -->)?Wouter Proefman<\/h1>/)
+    assert.match(scoredHtml, /<title>Doelpunten van Wouter Proefman – Spelers – sc Heerenveen Fansite<\/title>/)
+    assertOneCredit(scoredHtml, 'the page of the goals of a player')
 
     // The overview of all players (#1138), by name and by country: each its own address with
     // Spelers as the current part of the menu, the made-up player from the seed under his

@@ -4,13 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { pages } from '../pages'
 import sitemap from './sitemap'
 
-const { getAllReportAddresses, getClubRecords, getPlayerSlugs, getPublishedArticles, loadArchive } = vi.hoisted(() => ({
-  getAllReportAddresses: vi.fn(),
-  getClubRecords: vi.fn(),
-  getPlayerSlugs: vi.fn(),
-  getPublishedArticles: vi.fn(),
-  loadArchive: vi.fn(),
-}))
+const { getAllReportAddresses, getClubRecords, getPlayerGoalSlugs, getPlayerSlugs, getPublishedArticles, loadArchive } =
+  vi.hoisted(() => ({
+    getAllReportAddresses: vi.fn(),
+    getClubRecords: vi.fn(),
+    getPlayerGoalSlugs: vi.fn(),
+    getPlayerSlugs: vi.fn(),
+    getPublishedArticles: vi.fn(),
+    loadArchive: vi.fn(),
+  }))
 
 vi.mock('../articles', () => ({ getPublishedArticles }))
 vi.mock('../database', () => ({ getDatabase: () => ({ db: {} }) }))
@@ -22,7 +24,11 @@ vi.mock('../opponents', () => ({
   opponentsPath: '/tegenstanders',
 }))
 vi.mock('../report-data', () => ({ getAllReportAddresses }))
-vi.mock('../player-page', () => ({ getPlayerSlugs, playerAddress: (slug: string) => `/spelers/${slug}` }))
+vi.mock('../player-page', () => ({
+  getPlayerGoalSlugs,
+  getPlayerSlugs,
+  playerAddress: (slug: string) => `/spelers/${slug}`,
+}))
 
 // The pages that are not in the sitemap on purpose, as paths such as '/beheer'. A new page.tsx
 // that isn't in the list of pages in pages.ts must be named here, so a new page doesn't forget
@@ -34,6 +40,8 @@ const notInSitemap: string[] = [
   // The form of a fan's story at a player and the stories at a player (#2233): as above.
   '/fans/fan-e-tribune/spelers/[speler]',
   '/spelers/[seizoen]/tribune',
+  // The goals of a player (#2525): the sitemap lists them from the database.
+  '/spelers/[seizoen]/doelpunten',
   '/wedstrijden/[seizoen]/[wedstrijd]/tribune',
   '/beheer',
   '/beheer/accounts',
@@ -188,6 +196,8 @@ beforeEach(() => {
   getAllReportAddresses.mockResolvedValue([])
   getPlayerSlugs.mockReset()
   getPlayerSlugs.mockResolvedValue([])
+  getPlayerGoalSlugs.mockReset()
+  getPlayerGoalSlugs.mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -308,6 +318,15 @@ describe('sitemap', () => {
     expect((await sitemap()).slice(pages.length)).toEqual([
       { url: 'https://sc.heerenveen.org/spelers/jan-de-vries' },
       { url: 'https://sc.heerenveen.org/spelers/jan-jansen-1975' },
+    ])
+  })
+
+  it('lists the page of the goals of each player who has one', async () => {
+    vi.stubEnv('SITE_ENV', 'production')
+    getPlayerGoalSlugs.mockResolvedValue(['jan-de-vries'])
+
+    expect((await sitemap()).slice(pages.length)).toEqual([
+      { url: 'https://sc.heerenveen.org/spelers/jan-de-vries/doelpunten' },
     ])
   })
 

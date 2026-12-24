@@ -6,7 +6,7 @@ import { AiLabel, CountryName, Heading, KeyFigures, Link, Page, PlayerName, Text
 import { notFound, permanentRedirect } from 'next/navigation'
 import { Fragment, type ReactNode } from 'react'
 
-import { competitionMembers, competitionParam, leagueLabel, parseCompetition } from '#src/competition'
+import { competitionMembers, competitionParam, competitionQuery, leagueLabel, parseCompetition } from '#src/competition'
 import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
@@ -15,11 +15,13 @@ import { seasonPageMetadata } from '#src/metadata'
 import { getSourcePages, getSquadSourcePages, type SquadSourcePage } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { pageAreas } from '#src/page-areas'
+import { playerGoalsListAddress } from '#src/player-address'
 import { type AgainstMatch, againstNewestFirst, loadAgainstMatches } from '#src/player-against'
 import { playerAsideOf } from '#src/player-aside'
 import { type CareerMomentChoice, careerMoments } from '#src/player-career'
 import { goalQuartersOf, howHePlayedOf, howPerMatchOf, playerRecordOf, seasonBarsOf } from '#src/player-charts'
 import { playerDescription } from '#src/player-description'
+import { hasGoalsPage } from '#src/player-goal-list'
 import { playerKeyFigures } from '#src/player-key-figures'
 import { type PlayerMilestones, playerMilestonesOf } from '#src/player-milestones'
 import { lastArchiveSeason, loadPlayerPage, playerAddress, type PlayerPage } from '#src/player-page'
@@ -206,6 +208,11 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
               competition={chosen}
               competitions={competitions}
               goalkeeper={page.line === 'doelman'}
+              goalsHref={
+                facts !== undefined && hasGoalsPage(facts)
+                  ? `${playerGoalsListAddress(page.slug)}${competitionQuery(chosen)}`
+                  : undefined
+              }
               name={page.name}
               seasons={tableSeasons ?? seasons}
             />
@@ -314,6 +321,65 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
       : playerShortcutsOf(seasons, loaded.page.line, ratings !== undefined, against, how, milestones)
 
   return items.length === 0 ? null : <Page.Shortcuts items={items} label="Op deze pagina:" />
+}
+
+/**
+ * The addresses of the matches of some seasons, by season. A season whose matches could not be
+ * read has none, so its matches show without a link (the error is logged).
+ */
+export async function readMatchAddresses(seasons: Iterable<string>) {
+  const addresses = new Map<string, ReadonlyMap<string, string>>()
+
+  await Promise.all(
+    [...new Set(seasons)].map(async (season) => {
+      try {
+        addresses.set(season, await getReportAddressesInTurn(season))
+      } catch (error) {
+        console.error(`Could not read the matches of ${season} for the page of a player: ${reasonOf(error)}`)
+      }
+    }),
+  )
+
+  return addresses
+}
+
+/**
+ * The credit: Wikipedia with his article and the pages of the matches and the squads of his
+ * seasons, and of the seasons he played against us (#2168), with the licence of our data and
+ * the sc Heerenveen Fansite when one of them is up to 2006/07. For a player whose article was
+ * not read yet the time of reading is that of the other pages. When he stood in a report of
+ * TheStatsAPI the credit names it, and the licence is only for the results and goals (#2177).
+ * Without an article the seasons alone are credited, and without any page there is no credit.
+ * When the pages of the seasons can't be read, his article is credited and the log says so.
+ */
+export async function readPlayerCredit(page: PlayerPage, against: AgainstMatch[] | undefined, fromStatsApi: boolean) {
+  const seasons = [...new Set([...page.seasons, ...(against?.map(({ season }) => season) ?? [])])]
+  const { readAt, wikipedia } = page
+  let pages: PublicSeasonWikipediaPage[] = []
+  let squadPages: SquadSourcePage[] = []
+
+  try {
+    ;[pages, squadPages] = await Promise.all([getSourcePages(), getSquadSourcePages()])
+  } catch (error) {
+    console.error(`Could not read the pages of the seasons for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
+  }
+
+  return (
+    <OpponentsCredit
+      article={
+        wikipedia === undefined
+          ? undefined
+          : { href: wikipediaUrl(wikipedia.title, wikipedia.language), name: wikipedia.title, readAt }
+      }
+      data="spelersgegevens"
+      edited={page.edited}
+      fromStatsApi={fromStatsApi}
+      pages={pages}
+      seasons={seasons}
+      source={seasons.some((season) => season <= lastArchiveSeason) ? 'both' : 'wikipedia'}
+      squad={{ pages: squadPages, seasons: page.seasons }}
+    />
+  )
 }
 
 /** The line of a player as a word with a capital, such as `Aanvaller`. */
@@ -446,65 +512,6 @@ async function readFacts(page: PlayerPage) {
 
     return undefined
   }
-}
-
-/**
- * The addresses of the matches of some seasons, by season. A season whose matches could not be
- * read has none, so its matches show without a link (the error is logged).
- */
-async function readMatchAddresses(seasons: Iterable<string>) {
-  const addresses = new Map<string, ReadonlyMap<string, string>>()
-
-  await Promise.all(
-    [...new Set(seasons)].map(async (season) => {
-      try {
-        addresses.set(season, await getReportAddressesInTurn(season))
-      } catch (error) {
-        console.error(`Could not read the matches of ${season} for the page of a player: ${reasonOf(error)}`)
-      }
-    }),
-  )
-
-  return addresses
-}
-
-/**
- * The credit: Wikipedia with his article and the pages of the matches and the squads of his
- * seasons, and of the seasons he played against us (#2168), with the licence of our data and
- * the sc Heerenveen Fansite when one of them is up to 2006/07. For a player whose article was
- * not read yet the time of reading is that of the other pages. When he stood in a report of
- * TheStatsAPI the credit names it, and the licence is only for the results and goals (#2177).
- * Without an article the seasons alone are credited, and without any page there is no credit.
- * When the pages of the seasons can't be read, his article is credited and the log says so.
- */
-async function readPlayerCredit(page: PlayerPage, against: AgainstMatch[] | undefined, fromStatsApi: boolean) {
-  const seasons = [...new Set([...page.seasons, ...(against?.map(({ season }) => season) ?? [])])]
-  const { readAt, wikipedia } = page
-  let pages: PublicSeasonWikipediaPage[] = []
-  let squadPages: SquadSourcePage[] = []
-
-  try {
-    ;[pages, squadPages] = await Promise.all([getSourcePages(), getSquadSourcePages()])
-  } catch (error) {
-    console.error(`Could not read the pages of the seasons for ${playerAddress(page.slug)}: ${reasonOf(error)}`)
-  }
-
-  return (
-    <OpponentsCredit
-      article={
-        wikipedia === undefined
-          ? undefined
-          : { href: wikipediaUrl(wikipedia.title, wikipedia.language), name: wikipedia.title, readAt }
-      }
-      data="spelersgegevens"
-      edited={page.edited}
-      fromStatsApi={fromStatsApi}
-      pages={pages}
-      seasons={seasons}
-      source={seasons.some((season) => season <= lastArchiveSeason) ? 'both' : 'wikipedia'}
-      squad={{ pages: squadPages, seasons: page.seasons }}
-    />
-  )
 }
 
 /**

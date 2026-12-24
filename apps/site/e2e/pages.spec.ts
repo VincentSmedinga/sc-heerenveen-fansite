@@ -292,6 +292,11 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // A made-up goalkeeper and a made-up forward, with the table Per seizoen (#1082).
   { path: playerPages.goalkeeper, status: 200 },
   { path: playerPages.forward, status: 200 },
+  // The page with all goals of a player (#2525): only for a player with a known goal.
+  { path: `${playerPages.forward}/doelpunten`, status: 200 },
+  { path: `${playerPages.forward}/doelpunten?competitie=eredivisie`, status: 200 },
+  { path: `${playerPages.goalkeeper}/doelpunten`, status: 404 },
+  { path: `${playerPages.opponent}/doelpunten`, status: 404 },
   // The page Tegenstanders, a sub-page of Wedstrijden: the list, a club met in the league
   // (Testdorp FC), one with two names of its stadium (Voorbeeld United) and one met in the cup
   // only (FC Maquette, who is not in the list with the choice Eredivisie and has a sentence on

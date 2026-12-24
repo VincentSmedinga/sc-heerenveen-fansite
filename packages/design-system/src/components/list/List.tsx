@@ -25,8 +25,10 @@ type LooseProps = {
    * The items side by side, three at most, where each has the room of a short text, and under
    * each other where the list is narrow. The order in the code stays the order of reading. Use
    * it for a few items of running text, such as stories. Give it `plain` and `role="list"`.
+   * With `short` the items are short, such as a match of one player: two stand side by side on
+   * a phone already, and one under the other with large text.
    */
-  across?: boolean
+  across?: 'short' | boolean
   /**
    * The items in two columns, one after the other with CSS multi-column: the first half down
    * the first column, then the rest down the second. The order in the code stays the order of
@@ -71,6 +73,7 @@ export const List = (props: ListProps) => {
       <Element
         className={classNames(
           across && 'hf-list-across',
+          across === 'short' && 'hf-list-across-short',
           loose && 'hf-list-loose',
           plain && 'hf-list-plain',
           columns && 'hf-list-columns',
@@ -88,6 +91,7 @@ export const List = (props: ListProps) => {
     <Element
       className={classNames(
         across && 'hf-list-across',
+        across === 'short' && 'hf-list-across-short',
         loose && 'hf-list-loose',
         plain && 'hf-list-plain',
         columns && 'hf-list-columns',

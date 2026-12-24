@@ -43,7 +43,7 @@ import type { MatchLinks } from './match-links'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
 
 import { CleanSheetLists } from './CleanSheetLists'
-import { type CompetitionChoice, countsFor } from './competition'
+import { type CompetitionChoice, competitionQuery, countsFor } from './competition'
 import { type Counted, counted, DataLine, missingData } from './DataLine'
 import { coachPeriods, creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
 import { shootOutOf } from './match-result'
@@ -1694,7 +1694,7 @@ export function TopScorers({
           topOnly
             ? scorersByPlace(shown)
             : shown.map((scorer, index) => ({
-                ...onePlayerPlace(scorer, minutes?.get(scorer.id), scorerMatches?.get(scorer.id)),
+                ...onePlayerPlace(scorer, minutes?.get(scorer.id), scorerMatches?.get(scorer.id), competition),
                 // The number of the row is the place (#2484): no place is shared.
                 position: index + 1,
               }))
@@ -1711,6 +1711,7 @@ export const onePlayerPlace = (
   scorer: TopScorer,
   minutesPerGoal?: number,
   matches?: TopScorersTableMatch[],
+  competition: CompetitionChoice = 'all',
 ): ScorerPlace => ({
   goals: scorer.goals,
   players: [
@@ -1718,6 +1719,15 @@ export const onePlayerPlace = (
       ...scorer,
       ...(minutesPerGoal === undefined ? {} : { minutesPerGoal }),
       ...(matches === undefined ? {} : { matches }),
+      // Under his opened row, the way to every goal of his (#2525).
+      ...(matches === undefined || scorer.href === undefined
+        ? {}
+        : {
+            matchesLink: {
+              href: `${scorer.href}/doelpunten${competitionQuery(competition)}`,
+              label: `Alle doelpunten van ${[scorer.givenName, scorer.surname].filter(Boolean).join(' ')}`,
+            },
+          }),
     },
   ],
   position: scorer.position,

@@ -160,6 +160,16 @@ describe('List.Item', () => {
     expect(container.textContent).toBe('EenTwee')
   })
 
+  it('adds the class of short items to a list across with them', () => {
+    const { container } = render(
+      <List across="short" plain role="list">
+        <List.Item>Een</List.Item>
+      </List>,
+    )
+
+    expect(container.firstElementChild?.className).toBe('hf-list-across hf-list-across-short hf-list-plain')
+  })
+
   it('is a list in two columns when columns, and the items keep their order', () => {
     const { container } = render(
       <List columns plain role="list">

@@ -2,6 +2,7 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Link } from '../link/Link'
+import { Match } from '../match/Match'
 import { Text } from '../text/Text'
 import { List, listElements } from './List'
 
@@ -103,6 +104,53 @@ export const Across = meta.story({
       <List.Item>Na rust stond er een ander elftal. Die tweede goal was de mooiste van het seizoen.</List.Item>
       <List.Item>Achterin stond het als een huis. Zo win je wedstrijden in december.</List.Item>
       <List.Item>Haar eerste wedstrijd. Ze wilde al weten wanneer we weer gaan.</List.Item>
+    </List>
+  ),
+})
+
+export const AcrossShort = meta.story({
+  name: 'Korte items naast elkaar',
+  render: () => (
+    <List across="short" plain role="list">
+      <List.Item>
+        <Match
+          competition="Eredivisie"
+          dateTime="2026-10-24"
+          goalsAgainst={1}
+          goalsFor={3}
+          home
+          opponent="Testclub"
+          round="Speelronde 9"
+          status="played"
+          time="24 okt 2026"
+        />
+      </List.Item>
+      <List.Item>
+        <Match
+          competition="Eredivisie"
+          dateTime="2026-10-17"
+          goalsAgainst={2}
+          goalsFor={2}
+          home={false}
+          opponent="Voorbeeld United"
+          round="Speelronde 8"
+          status="played"
+          time="17 okt 2026"
+        />
+      </List.Item>
+      <List.Item>
+        <Match
+          competition="KNVB Beker"
+          dateTime="2026-10-03"
+          goalsAgainst={0}
+          goalsFor={1}
+          home
+          opponent="SV Proefdorp"
+          round="Eerste ronde"
+          status="played"
+          time="3 okt 2026"
+        />
+      </List.Item>
     </List>
   ),
 })

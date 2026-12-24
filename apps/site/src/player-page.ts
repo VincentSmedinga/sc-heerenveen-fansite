@@ -1,7 +1,7 @@
 import type { Database } from '@fansite/db/client'
 import type { Person, PlayerPosition } from '@fansite/db/schema'
 
-import { findPlayerBySlug, playerSlugs } from '@fansite/db/person-slugs'
+import { findPlayerBySlug, playerGoalSlugs, playerSlugs } from '@fansite/db/person-slugs'
 import { players, wikidataItems } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { tookPart } from '@fansite/db/took-part'
@@ -151,6 +151,11 @@ export const loadPlayerPage = cache((slug: string) => loadOrError(() => keptPlay
 
 /** The same, read from the database every time, for Fans. */
 export const readPlayerPage = cache((slug: string) => loadOrError(() => findPlayerPage(slug)))
+
+/** The slugs of now of every player with a page of goals (#2525), for the sitemap. */
+export async function getPlayerGoalSlugs(): Promise<string[]> {
+  return playerGoalSlugs(getDatabase().db)
+}
 
 /** The slugs of now of every player with a page, for the sitemap. */
 export async function getPlayerSlugs(): Promise<string[]> {
