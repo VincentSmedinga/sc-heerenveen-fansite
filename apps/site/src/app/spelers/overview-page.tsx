@@ -11,12 +11,12 @@ import {
   Page,
   PlayerList,
   SegmentedLinks,
-  SourcesDisclosure,
   Text,
 } from '@fansite/design-system'
 import { countByContinent } from '@fansite/shared/continents'
 import { Fragment } from 'react'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { pageMetadata } from '#src/metadata'
@@ -212,9 +212,7 @@ export async function OverviewPage({ view }: { view: OverviewView }) {
                   </Section>
                 ))
               : countries.filter((group) => group !== dutch).map(countrySection)}
-            <Card as="div" surface="transparent">
-              <SourcesDisclosure archive compact />
-            </Card>
+            {await seasonsCredit({ wikidata: loaded.overview.wikidata === true })}
           </CardColumns>
         </Page.Section>
       </Page.Main>

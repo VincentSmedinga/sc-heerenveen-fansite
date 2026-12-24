@@ -4,6 +4,7 @@ import { seasonOf } from '@fansite/db/season'
 import { Heading, Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { PageLogIn } from '#src/app/fans/inloggen/PageLogIn'
 import { getDatabase } from '#src/database'
 import { fansPath, fjouwerEarlierPath } from '#src/fans-paths'
@@ -58,6 +59,7 @@ export default async function EarlierMatchesPage() {
         ) : (
           <EarlierMatchesCard items={before} now={now} />
         )}
+        {before.length > 0 ? await seasonsCredit({ seasons: 'games' }) : null}
       </Page.Cell>
       <Page.Section area="side" aria-label={supporter === undefined ? 'De spelregels' : 'Je punten en de spelregels'}>
         {supporter === undefined ? null : (

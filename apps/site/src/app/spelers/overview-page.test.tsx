@@ -11,6 +11,25 @@ vi.mock('#src/players-overview', async (importOriginal) => ({
   getPlayersOverview: vi.fn(),
 }))
 
+vi.mock('#src/matches', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getEditedMatches: vi.fn(async () => false),
+}))
+vi.mock('#src/opponents', () => ({
+  getSourcePages: vi.fn(async () => [
+    {
+      kind: 'standings',
+      language: 'nl',
+      readAt: new Date('2026-10-25T12:00:00Z'),
+      season: '2013/14',
+      title: 'Eredivisie 2013/14',
+    },
+  ]),
+  getSquadSourcePages: vi.fn(async () => [
+    { readAt: new Date('2026-10-25T12:00:00Z'), season: '2013/14', title: 'Selectie in het seizoen 2013/14' },
+  ]),
+}))
+
 const row = (id: number, family: string, extra: { country?: string; prefix?: string; slug?: string } = {}) => ({
   country: extra.country ?? null,
   familyName: family,
@@ -63,8 +82,8 @@ describe('the overview by name', () => {
 
     expect(html).toContain('hf-card-columns-three')
     expect([...columns.matchAll(/<h2[^>]*id="letter-(\w)"/g)].map(([, letter]) => letter)).toEqual(['a', 'b', 'd'])
-    expect(columns.indexOf('id="letter-d"')).toBeLessThan(columns.indexOf('Bron: Wikipedia'))
-    expect(columns.indexOf('Bron: Wikipedia')).toBeGreaterThan(columns.lastIndexOf('id="letter-'))
+    expect(columns.indexOf('id="letter-d"')).toBeLessThan(columns.indexOf('hf-sources-disclosure'))
+    expect(columns.indexOf('hf-sources-disclosure')).toBeGreaterThan(columns.lastIndexOf('id="letter-'))
     expect(html).not.toContain('grid-area:side')
   })
 
@@ -73,7 +92,11 @@ describe('the overview by name', () => {
 
     expect(html).toMatch(/<a href="\/spelers\/jan-van-aken"><span[^>]*>Aken<\/span>, Jan van<\/a>/)
     expect(html).toContain('Verdediger · 2013/14')
-    expect(html).toContain('Bron: Wikipedia en sc Heerenveen Fansite')
+    // One fold, with the articles of the matches and of the squads, and no short line.
+    expect(html.match(/<details class="hf-meta hf-sources-disclosure"/gu)).toHaveLength(1)
+    expect(html).toContain('https://nl.wikipedia.org/wiki/Eredivisie_2013/14')
+    expect(html).toContain('https://nl.wikipedia.org/wiki/Selectie_in_het_seizoen_2013/14')
+    expect(html).not.toContain('Bron: Wikipedia')
   })
 
   it('shows the error page when the players cannot be read', async () => {
@@ -108,8 +131,10 @@ describe('the overview by country', () => {
     expect(at('id="ze-komen-uit-het-noorden"')).toBeLessThan(at('id="werelddelen"'))
     expect(at('id="werelddelen"')).toBeLessThan(at('id="land-nederland"'))
     expect(at('id="land-nederland"')).toBeLessThan(at('id="land-denemarken"'))
-    expect(at('id="land-zweden"')).toBeLessThan(at('Bron: Wikipedia'))
-    expect(html.indexOf('Bron: Wikipedia')).toBe(html.lastIndexOf('Bron: Wikipedia'))
+    expect(at('id="land-zweden"')).toBeLessThan(at('hf-sources-disclosure'))
+    expect(html.indexOf('<details class="hf-meta hf-sources-disclosure"')).toBe(
+      html.lastIndexOf('<details class="hf-meta hf-sources-disclosure"'),
+    )
   })
 
   it('gives the Netherlands a column of its own, before the grid with the other countries', async () => {

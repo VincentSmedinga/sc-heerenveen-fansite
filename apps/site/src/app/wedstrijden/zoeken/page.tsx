@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { Heading, Page, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { matchKey } from '#src/all-time-players'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
@@ -116,6 +117,7 @@ export default async function MatchSearchPage({ searchParams }: { searchParams: 
   }
 
   const { allClubs, allReferees, filters, reportAddresses, seasons, start, view } = loaded
+  const credit = await seasonsCredit({ seasons, squadSeasons: [] })
 
   return (
     <>
@@ -145,9 +147,9 @@ export default async function MatchSearchPage({ searchParams }: { searchParams: 
             <MatchSearchStart onThisDay={start.onThisDay} questions={start.questions} />
           )}
           <Text appearance="meta">
-            Bron: Wikipedia en het archief van de Fansite. Van 1990 tot 2006 missen we bij een deel van de wedstrijden
-            de doelpuntenmakers.
+            Van 1990 tot 2006 missen we bij een deel van de wedstrijden de doelpuntenmakers.
           </Text>
+          {credit}
         </Page.Section>
       </Page.Main>
     </>

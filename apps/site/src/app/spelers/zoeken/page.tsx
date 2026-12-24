@@ -3,10 +3,12 @@ import type { Metadata } from 'next'
 import { Card, Heading, Link, Page, PlayerList, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { pageAreas } from '#src/page-areas'
 import { factsOf, findPlayers, nameOf, playerSearchPath, shownPlayers } from '#src/player-search'
+import { getPlayersOverview } from '#src/players-overview'
 import { parseSearch } from '#src/search'
 import { SearchForm } from '#src/SearchViews'
 import { playersPath } from '#src/season-page'
@@ -73,6 +75,9 @@ export default async function PlayerSearchPage({ searchParams }: { searchParams:
   }
 
   const { found } = content
+  // Only the players it found are data of Wikipedia; the form alone has nothing to credit.
+  const credit =
+    found === undefined || found.total === 0 ? null : await seasonsCredit({ wikidata: await hasWikidata() })
 
   return (
     <Page.Main areas={pageAreas({})}>
@@ -127,7 +132,19 @@ export default async function PlayerSearchPage({ searchParams }: { searchParams:
             </>
           )}
         </Card>
+        {credit}
       </Page.Cell>
     </Page.Main>
   )
+}
+
+/** Whether a player comes from Wikidata; a failed read leaves the sentence about it out. */
+async function hasWikidata() {
+  try {
+    return (await getPlayersOverview()).wikidata === true
+  } catch (error) {
+    console.error(`Could not read the players for ${playerSearchPath}: ${reasonOf(error)}`)
+
+    return false
+  }
 }

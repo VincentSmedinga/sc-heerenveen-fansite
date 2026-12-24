@@ -15,7 +15,7 @@ import {
   getSquadCompleteness,
   getSquadPeople,
 } from '#src/matches'
-import { getSourcePages } from '#src/opponents'
+import { getSourcePages, getSquadSourcePages } from '#src/opponents'
 import { matchSeasons, sourcePages } from '#src/test-opponents'
 import { withoutIcons } from '#src/without-icons'
 
@@ -35,7 +35,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getSquadCompleteness: vi.fn(),
   getSquadPeople: vi.fn(),
 }))
-vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
+vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn(), getSquadSourcePages: vi.fn() }))
 
 type Goal = AllTimeMatch['goals'][number]
 
@@ -166,6 +166,9 @@ beforeEach(() => {
   vi.mocked(getSquadCompleteness).mockResolvedValue(completeness)
   vi.mocked(getSquadPeople).mockResolvedValue(squadPeople)
   vi.mocked(getSourcePages).mockResolvedValue(sourcePages)
+  vi.mocked(getSquadSourcePages).mockResolvedValue([
+    { readAt: new Date('2026-10-25T12:00:00Z'), season: '2026/27', title: 'Sc Heerenveen in het seizoen 2026/27' },
+  ])
 })
 
 afterEach(() => {
@@ -388,6 +391,9 @@ describe('Historie of the players, /spelers/historie', () => {
     const html = await render()
 
     expect(html.indexOf('hf-sources-disclosure')).toBeGreaterThan(html.indexOf('id="meeste-seizoenen-in-de-selectie"'))
+    // The squads count too, so their articles are credited next to those of the matches.
+    expect(html.match(/class="hf-meta hf-sources-disclosure"/gu)).toHaveLength(1)
+    expect(html).toContain('https://nl.wikipedia.org/wiki/Sc_Heerenveen_in_het_seizoen_2026/27')
   })
 
   it('leaves out Clubtopscorer per seizoen when no scorer is known, and keeps the squad card and the figures', async () => {

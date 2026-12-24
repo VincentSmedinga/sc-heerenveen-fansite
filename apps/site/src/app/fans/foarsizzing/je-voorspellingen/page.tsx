@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { seasonOf } from '@fansite/db/season'
 import { CardLink, Heading, Page } from '@fansite/design-system'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { getDatabase } from '#src/database'
 import { BackLink } from '#src/fans/BackLink'
 import { SeasonPointsCard } from '#src/fans/GameCards'
@@ -68,6 +69,7 @@ export default async function PredictionsPage({
             ) : null
           }
         />
+        {blocks.length > 0 ? await seasonsCredit({ seasons: 'games', squadSeasons: [] }) : null}
       </Page.Cell>
       <GameSide
         cards={{

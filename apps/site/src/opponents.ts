@@ -6,6 +6,7 @@ import { normaliseClubName } from '@fansite/db/clubs'
 import {
   findClubBySlug,
   findStadiumPlace,
+  listAllSquadPages,
   listAllWikipediaPages,
   listClubLastWins,
   listClubMatches,
@@ -969,6 +970,16 @@ const sourcePages = cacheFor(period, () => listAllWikipediaPages(getDatabase().d
 /** The Wikipedia pages of every season, for the credit of a page that counts across seasons. */
 export function getSourcePages(): Promise<PublicSeasonWikipediaPage[]> {
   return sourcePages()
+}
+
+const squadSourcePages = cacheFor(period, () => listAllSquadPages(getDatabase().db))
+
+/** A page of a squad as `getSquadSourcePages` gives it. */
+export type SquadSourcePage = { readAt: Date; season: string; title: string }
+
+/** The Wikipedia pages of the squads of every season, for the credit that counts them. */
+export function getSquadSourcePages(): Promise<SquadSourcePage[]> {
+  return squadSourcePages()
 }
 
 /** The ids of the persons in the squad of this season, for the scorers of the preview. */

@@ -104,23 +104,27 @@ type SourcesDisclosureBaseProps<Tag extends 'details' | 'p'> = Omit<ComponentPro
 }
 
 /**
- * The pages grouped by the season their name ends with, in the order of the first page of each
- * season: `Eredivisie 2024/25` and `KNVB Beker 2024/25` become `2024/25` with `Eredivisie` and
- * `KNVB Beker`. It is undefined when a name has no season to end with, so the list stays flat.
+ * The pages grouped by the season in their name, in the order of the first page of each season:
+ * `Eredivisie 2024/25` and `KNVB Beker 2024/25` become `2024/25` with `Eredivisie` and `KNVB
+ * Beker`. What may follow the season, such as `(Engelse Wikipedia)` or `, groepsfase`, stays in
+ * the label. A page without a season, such as the article of a player, goes in `rest`, which
+ * stands in front. It is undefined when no name has a season, so the list stays flat.
  */
 function bySeason(pages: readonly SourcesDisclosurePage[]) {
+  const rest: SourcesDisclosurePage[] = []
   const seasons = new Map<string, { label: string; page: SourcesDisclosurePage }[]>()
 
   for (const page of pages) {
-    const [, label, season] = /^(.*\S) (\d{4}\/\d{2})$/u.exec(page.name) ?? []
+    const [, label, season, suffix = ''] = /^(.*\S) (\d{4}\/\d{2})(, .+| \(.+\))?$/u.exec(page.name) ?? []
 
     if (label === undefined || season === undefined) {
-      return undefined
+      rest.push(page)
+    } else {
+      seasons.set(season, [...(seasons.get(season) ?? []), { label: `${label}${suffix}`, page }])
     }
-    seasons.set(season, [...(seasons.get(season) ?? []), { label, page }])
   }
 
-  return [...seasons]
+  return seasons.size === 0 ? undefined : { rest, seasons: [...seasons] }
 }
 
 /**
@@ -152,8 +156,17 @@ export const SourcesDisclosure = ({
   readAtDateTime,
   wikidata = false,
   ...props
-}: SourcesDisclosureProps) =>
-  compact ? (
+}: SourcesDisclosureProps) => {
+  const groups = pages !== undefined && pages.length > groupFrom ? bySeason(pages) : undefined
+  const listed = (list: readonly SourcesDisclosurePage[]) =>
+    list.map((page, index) => (
+      <span key={page.href}>
+        {index > 0 ? ', ' : ''}
+        <Link href={page.href}>{page.name}</Link>
+      </span>
+    ))
+
+  return compact ? (
     <p
       {...(props as ComponentPropsWithoutRef<'p'>)}
       className={classNames('hf-meta', 'hf-sources-disclosure', className)}
@@ -171,26 +184,27 @@ export const SourcesDisclosure = ({
       </summary>
       <p>
         Wikipedia, licentie <Link href={licenceHref}>CC BY-SA 4.0</Link>. {pages.length === 1 ? 'Pagina' : 'Pagina’s'}:{' '}
-        {(pages.length > groupFrom ? bySeason(pages) : undefined)?.map(([season, group], index) => (
-          <span key={season}>
-            {index > 0 ? '; ' : ''}
-            {season}:{' '}
-            {group.map(({ label, page }, position) => (
-              <span key={page.href}>
-                {position > 0 ? ', ' : ''}
-                <Link aria-label={page.name} href={page.href}>
-                  {label}
-                </Link>
+        {groups === undefined ? (
+          listed(pages)
+        ) : (
+          <>
+            {listed(groups.rest)}
+            {groups.seasons.map(([season, group], index) => (
+              <span key={season}>
+                {index > 0 || groups.rest.length > 0 ? '; ' : ''}
+                {season}:{' '}
+                {group.map(({ label, page }, position) => (
+                  <span key={page.href}>
+                    {position > 0 ? ', ' : ''}
+                    <Link aria-label={page.name} href={page.href}>
+                      {label}
+                    </Link>
+                  </span>
+                ))}
               </span>
             ))}
-          </span>
-        )) ??
-          pages.map((page, index) => (
-            <span key={page.href}>
-              {index > 0 ? ', ' : ''}
-              <Link href={page.href}>{page.name}</Link>
-            </span>
-          ))}
+          </>
+        )}
         .
         {readAt === undefined ? null : (
           <>
@@ -211,3 +225,4 @@ export const SourcesDisclosure = ({
       </p>
     </details>
   )
+}

@@ -716,9 +716,12 @@ describe('the page /wedstrijden', () => {
         /<th scope="row">sc Heerenveen<span class="hf-visually-hidden"> \(onze club\)<\/span><\/th>/u,
       )
       expect(card.indexOf('Groepsfase')).toBeLessThan(card.indexOf('Tabel van groep d'))
-      expect(card).toContain('UEFA Europa League 2009/10')
-      expect(card).toContain('https://nl.wikipedia.org/wiki/UEFA_Europa_League_2009/10')
-      expect(card).toContain('CC BY-SA 4.0')
+      // The page of the table is in the one fold of the page, not under the table (#2168).
+      expect(card).not.toContain('hf-sources-disclosure')
+      const html = await render()
+
+      expect(html.match(/<details class="hf-meta hf-sources-disclosure"/gu)).toHaveLength(1)
+      expect(html).toContain('https://nl.wikipedia.org/wiki/UEFA_Europa_League_2009/10')
     })
 
     it('shows the table in none of the other cards', async () => {

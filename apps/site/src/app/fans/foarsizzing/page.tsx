@@ -5,6 +5,7 @@ import { CardLink, Page } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
 
+import { seasonsCredit } from '#src/all-seasons-credit'
 import { getDatabase } from '#src/database'
 import { fansPath } from '#src/fans-paths'
 import { BackLink } from '#src/fans/BackLink'
@@ -177,6 +178,7 @@ const readPredictionPage = cache(async (): Promise<PageContent> => {
               ) : null}
             </>
           )}
+          {await seasonsCredit({ seasons: 'games' })}
         </Page.Cell>
         <GameSide cards={side} label="De cijfers, je punten en de spelregels" loggedIn={loggedIn} />
       </Page.Main>

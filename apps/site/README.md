@@ -468,6 +468,10 @@ De link naar de pagina van een stand heet "Eerste divisie 1992/93" als de titel 
 Eén klik noemt elke bron: Wikipedia eerst, met de licentie, een link naar elke pagina van Wikipedia die de import las, de tijd van de laatste keer lezen en de zin dat onze wedstrijdgegevens ook CC BY-SA 4.0 zijn.
 De regel "Bronnen" is zonder klik te zien (principe 4 van de Redactie), en de namen van de bronnen zijn één klik verder.
 Een pagina heeft één bronvermelding van wedstrijd- en spelersgegevens: die uitklap, en op de homepage de korte regel (#1120).
+Ook de pagina's over alle seizoenen, de zoekpagina's en de pagina's van Fans hebben die uitklap, met alle artikelen (#2168).
+`seasonsCredit` (`src/all-seasons-credit.tsx`) maakt haar voor de seizoenen die een pagina toont: de artikelen van de wedstrijden en standen, en die van de selecties.
+De pagina's met de spellen van Fans noemen alle seizoenen vanaf 2026/27, het eerste seizoen met spellen.
+Kan het lezen van de artikelen niet, dan staat de pagina er zonder uitklap en komt de fout in het log.
 Wedstrijden uit de gegevens van de sc Heerenveen Fansite zelf (1990 tot 2007, `data_source = 'oude-fansite'`) zijn onze eigen gegevens.
 `sourceOf` (`src/match-sources.ts`) leest de bron van de wedstrijden op de pagina of de kaart: Wikipedia, het archief of allebei.
 Het archief alleen geeft geen bronvermelding, ook niet in de afbeelding van een kaart.
