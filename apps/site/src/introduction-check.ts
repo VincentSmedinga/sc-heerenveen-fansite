@@ -27,11 +27,11 @@ const months = [
 /** Words that may start a sentence with a capital and are no name. */
 const sentenceWords = new Set(
   (
-    'aan aangeven aanvaller acht al als alleen alles ander anders bij bijna binnen daar daarin daarmee daarna daarnaast daarvoor dan dat de deze die dit door drie dus een één eerst eerste eind er even geen halverwege ' +
-    'hier het hij hoewel hun ' +
+    'aan aangeven aanvaller acht al als alleen alles ander anders beide bij bijna binnen daar daarin daarmee daarna daarnaast daarvoor dan dat de desondanks deze die dit door drie dus een één eerst eerste eind er even geen halverwege ' +
+    'hier het hij hoewel hun langer ' +
     'in invallen jaren kort later maar met midden na naast negen net niet nog nu om onder ons ondanks onze ook op over pas precies rond samen sinds soms speelde speelt tegen ' +
-    'terug thuis tien toch toen tot tussen twee uit uiteindelijk van vanaf vanuit veel verder vier vijf volgde voor vooral vorig want was we weer wel ' +
-    'werd wie wij zeven zelfs zes zijn zo zonder deed doelman keeper keer middenvelder spits verdediger zeker'
+    'terug thuis tien toch toen tot tussen twee uit uiteindelijk van vanaf vanuit veel via verder vier vijf volgde voor vooral vorig want was we weer wel ' +
+    'werd wie wij zeven zelf zelfs zes zijn zo zonder deed doelman keeper keer middenvelder spits verdediger zeker'
   ).split(' '),
 )
 
@@ -40,8 +40,8 @@ const sentenceWords = new Set(
  * (#2554), which no fact sheet holds.
  */
 const knownWords = [
-  ...['Heerenveen', 'Eredivisie', 'KNVB', 'AI'],
-  ...'Tomasson Nistelrooij Huntelaar Allbäck Dost Finnbogason Scandinavië Scandinaviërs Scandinavische Friesland Friese Friezen Europa Europese'.split(
+  ...['Heerenveen', 'Eredivisie', 'KNVB', 'AI', 'SC'],
+  ...'Tomasson Nistelrooij Huntelaar Allbäck Dost Finnbogason Scandinavië Scandinaviërs Scandinavische Friesland Friese Friezen Europa Europees Europese'.split(
     ' ',
   ),
 ]

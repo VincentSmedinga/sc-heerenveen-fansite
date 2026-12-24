@@ -608,10 +608,22 @@
         "source": "archive and Wikipedia"
       }
     ],
+    "prizes": [
+      {
+        "prize": "KNVB Beker",
+        "club": "sc Heerenveen",
+        "year": 2009,
+        "source": "Wikipedia"
+      }
+    ],
     "other": [
       {
         "note": "Speelde in 1998 met Zuid-Afrika op het WK.",
         "year": 1998,
+        "source": "Wikipedia"
+      },
+      {
+        "note": "Speelde van 1996 tot 2004 voor ons 263 competitiewedstrijden.",
         "source": "Wikipedia"
       }
     ]
@@ -912,6 +924,10 @@
         "note": "Debuteerde in 1997, als speler van sc Heerenveen, in het nationale elftal van Denemarken.",
         "year": 1997,
         "source": "Wikipedia"
+      },
+      {
+        "note": "Speelde voor ons 78 competitiewedstrijden en maakte 37 doelpunten.",
+        "source": "Wikipedia"
       }
     ]
   },
@@ -990,6 +1006,15 @@
     "other": [
       {
         "note": "Maakte 42 doelpunten voor het Nederlands elftal.",
+        "source": "Wikipedia"
+      },
+      {
+        "note": "Speelde anderhalf seizoen bij ons.",
+        "source": "Wikipedia"
+      },
+      {
+        "note": "Ajax betaalde in 2005 een recordbedrag tussen twee Nederlandse clubs voor hem.",
+        "year": 2005,
         "source": "Wikipedia"
       }
     ]
@@ -1142,6 +1167,12 @@
         "source": "archive and Wikipedia",
         "caps": 71,
         "year": 1992
+      }
+    ],
+    "other": [
+      {
+        "note": "Gaf bij ons veel assists.",
+        "source": "Wikipedia"
       }
     ]
   },
@@ -1742,6 +1773,20 @@
       {
         "note": "Maakte 35 doelpunten voor het Nederlands elftal.",
         "source": "Wikipedia"
+      },
+      {
+        "note": "PSV betaalde in 1998 zo'n tien keer zo veel voor hem als wij aan FC Den Bosch hadden betaald.",
+        "year": 1998,
+        "source": "Wikipedia"
+      },
+      {
+        "note": "De overgang naar PSV was in 1998 een record tussen twee Nederlandse clubs.",
+        "year": 1998,
+        "source": "Wikipedia"
+      },
+      {
+        "note": "Werd een van de grote spitsen van Europa.",
+        "source": "Wikipedia"
       }
     ]
   },
@@ -1865,6 +1910,11 @@
         "note": "Werd aanvoerder van Arsenal.",
         "year": 2022,
         "source": "Wikipedia"
+      },
+      {
+        "note": "Was 18 jaar toen hij in 2017 bij ons kwam.",
+        "year": 2017,
+        "source": "Wikipedia"
       }
     ]
   },
@@ -1876,6 +1926,11 @@
       },
       {
         "note": "Werd later trainer van Roemeense clubs.",
+        "source": "archive"
+      },
+      {
+        "note": "Kwam na de degradatie van 1991.",
+        "year": 1991,
         "source": "archive"
       }
     ]
@@ -1966,23 +2021,10 @@
       {
         "note": "Kwam uit de jeugdopleiding van sc Heerenveen.",
         "source": "Wikipedia"
-      }
-    ]
-  },
-  "dirk-proper": {
-    "article": "Dirk Proper",
-    "clubs": [
+      },
       {
-        "club": "N.E.C.",
-        "when": "before",
-        "year": 2019,
-        "source": "Wikipedia"
-      }
-    ],
-    "other": [
-      {
-        "note": "Brak bij N.E.C. door uit de eigen jeugdopleiding.",
-        "year": 2019,
+        "note": "Was op het WK van 2022, als speler van sc Heerenveen, de eerste keeper van Nederland.",
+        "year": 2022,
         "source": "Wikipedia"
       }
     ]
@@ -2011,6 +2053,29 @@
       }
     ]
   },
+  "dirk-proper": {
+    "article": "Dirk Proper",
+    "clubs": [
+      {
+        "club": "N.E.C.",
+        "when": "before",
+        "year": 2019,
+        "source": "Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Brak bij N.E.C. door uit de eigen jeugdopleiding.",
+        "year": 2019,
+        "source": "Wikipedia"
+      },
+      {
+        "note": "Kwam als opvolger van Joris van Overeem.",
+        "year": 2026,
+        "source": "Wikipedia"
+      }
+    ]
+  },
   "nordin-bakker": {
     "article": "Nordin Bakker",
     "clubs": [
@@ -2035,6 +2100,18 @@
       {
         "club": "FC Midtjylland",
         "when": "after",
+        "year": 2026,
+        "source": "Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Had bij ons concurrentie van Andries Noppert en Bernt Klaverboer.",
+        "year": 2025,
+        "source": "Wikipedia"
+      },
+      {
+        "note": "FC Midtjylland speelde in 2026/27 Europees voetbal.",
         "year": 2026,
         "source": "Wikipedia"
       }
@@ -2102,6 +2179,12 @@
       {
         "team": "Noorwegen",
         "year": 2017,
+        "source": "Wikipedia"
+      }
+    ],
+    "other": [
+      {
+        "note": "Kwam als jonge speler en groeide bij ons uit tot een vaste kracht.",
         "source": "Wikipedia"
       }
     ]
