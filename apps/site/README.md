@@ -261,7 +261,8 @@ Onder de lijst staat de link "Al het nieuws" naar `/nieuws` (zie _De nieuwspagin
 De aantallen staan op één plek in `src/items-per-card.ts`: `fewestHeadlines` (5) en `mostHeadlines` (20), uit `listSizes`, en `headlineWindowDays` (3).
 `getHeadlines` haalt de 20 nieuwste koppen op en staat vijf minuten in het geheugen van de server (`src/headlines.ts`); `headlinesOfTheWindow` kiest daar bij elk bezoek de lijst uit.
 De homepage kent geen parameters, geen filter, geen paginering en geen balk met subpagina's: een adres als `/?nieuws=15`, dat de knop "Laad 5 meer" vroeger maakte, laat gewoon de homepage zien.
-Op een telefoon heeft de homepage de balk "Op deze pagina:" met een link naar elke kaart, ook naar elk spel (`app/@shortcuts/page.tsx`, #2489).
+De homepage heeft ook geen balk "Op deze pagina:", hoeveel kaarten ze ook heeft: ze is de uitzondering op de regel van #2489 (#2515).
+`app/@shortcuts/page.tsx` toont daarom niets.
 
 Elke kaart met een lijst toont standaard vijf items: de discussies en de afleveringen op de homepage en de afleveringen op `/nieuws` (`itemsPerCard` in `src/items-per-card.ts`); het nieuws is de hoofdkaart en toont de koppen van de laatste 3 dagen, minstens 5 en hoogstens 20.
 De toegestane maten staan op één plek, `listSizes`: 5, 10, 20 en 50, en elk aantal in dat bestand komt daaruit; een test (`src/items-per-card.test.ts`) zegt dat.
