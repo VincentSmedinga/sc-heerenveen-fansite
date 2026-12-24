@@ -17,3 +17,4 @@
   Waarom 60 minuten: drie stappen van hoogstens 15 minuten en ongeveer tien minuten gewoon werk is 55, dus de grens van het script komt altijd vóór de time-out van de taak, en een vastgelopen taak houdt de wachtrij niet urenlang vast.
   De pauze en de duur staan in `RETRY_PAUSE` en `RETRY_DEADLINE`, die alleen de tests zetten.
   Alternatieven: 10 minuten (minder ruimte bij een langere storing); één tijdsgrens voor de hele taak (een lange storing bij de kopie laat dan geen tijd voor de herstart).
+- **Later:** zie _De deploys van acceptatie en productie delen hun stappen in een eigen actie_: de drie stappen van de site staan in `.github/actions/deploy`, en de pogingen blijven zoals ze zijn.

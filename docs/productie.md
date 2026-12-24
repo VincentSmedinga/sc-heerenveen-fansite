@@ -17,7 +17,12 @@ Hij start op drie manieren:
 - vanuit [`release.yml`](../.github/workflows/release.yml), nadat die een release maakte.
   Een tag die een workflow maakt, start zelf geen workflow.
 
-Voordat hij iets bouwt of verbinding maakt, weigert hij drie dingen: een verwijzing die geen tag `vX.Y.Z` is, een tag die niet op `main` staat en een tag met een andere versie dan `package.json` (`scripts/deploy-guard.js`).
+Voordat hij iets bouwt of verbinding maakt, controleert hij de verwijzing (`scripts/deploy-guard.js`).
+Hij weigert:
+
+- een verwijzing die geen tag `vX.Y.Z` is;
+- een tag die niet op `main` staat;
+- een tag met een andere versie dan `package.json`.
 
 Daarna doet hij wat acceptatie doet, met dezelfde stappen uit [`.github/actions/deploy`](../.github/actions/deploy/action.yml): bouwen, de map samenstellen, de rooktest, de importer één keer proberen, de geheimen controleren, kopiëren over SSH, de storingspagina in de documentroot zetten en de app herstarten.
 De kopie laat `tmp/`, `.htaccess` en `stderr.log` staan.
