@@ -126,8 +126,7 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
    - Kies **niet** _Run NPM Install_.
      Staat er in de map van de app al een `node_modules` die een symbolische link is, verwijder die link dan.
    - Laat de `DATABASE_`-variabelen voor het aantal verbindingen en de wachttijden weg: dan gelden de standaardwaarden.
-   - `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` komen pas bij de lancering.
-     Productie krijgt in GoatCounter een eigen adres en een eigen sleutel, los van acceptatie.
+   - `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` komen pas bij de lancering (zie stap 12).
 
 6. **Adres en certificaat** (DirectAdmin).
    Haal de doorverwijzing van `sc.heerenveen.org` naar het forum weg.
@@ -187,6 +186,15 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
     Zet in het beheer van acceptatie, onder _Mijn account_, "Mail over afwijkingen van Wikipedia" en "Mail over twijfelgevallen" uit, anders komen ze dubbel.
     Haal de regel `FANS_REMINDER_SECRET` uit `~/fansite-acceptatie.env`, zodat een fan geen twee herinneringen krijgt.
     De redactie werkt vanaf nu op productie.
+
+12. **Acceptatie stopt met tellen** (DirectAdmin en GoatCounter), na de telling van 26 december en de belastingtest, en vóór de lancering.
+    GoatCounter telt vanaf de lancering alleen productie, op het adres dat acceptatie tot dan gebruikt.
+    1. Schrijf het adres op dat bij de app van acceptatie in `GOATCOUNTER_URL` staat.
+    2. Haal in DirectAdmin `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` weg bij de app van acceptatie, en herstart die app.
+    3. Wis in GoatCounter de paginaweergaven: open `<adres>/settings/purge` en zoek op `%`.
+       Dat is niet terug te draaien.
+    4. Kijk op het dashboard of de cijfers weg zijn.
+    5. Verwijder in GoatCounter de sleutel van acceptatie.
 
 ## De kopie van acceptatie
 
@@ -275,6 +283,8 @@ De lancering is #34.
 
 1. Draai het blok SQL van _De kopie van acceptatie_ nog een keer.
 2. Haal in DirectAdmin `NOINDEX` weg.
-3. Zet daar `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` van productie erbij, en herstart de app.
+3. Maak in GoatCounter een nieuwe API-sleutel die alleen weergaven mag registreren.
+   Zet in DirectAdmin bij de app van productie `GOATCOUNTER_URL` met het adres uit stap 12 en `GOATCOUNTER_TOKEN` met die sleutel, en herstart de app.
+   Doe eerst stap 12 van _Wat de eigenaar eenmalig instelt_: anders telt acceptatie mee.
 4. Zet in GitHub, in de omgeving `productie`, de variabele `LANCERING` op `true`.
 5. Start _Production_ opnieuw, op de tag die live staat.

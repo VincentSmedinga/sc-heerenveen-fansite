@@ -21,3 +21,4 @@
 - **Later:** op 22 december 2026 (#2389) gaat de taal van de browser niet meer mee: de route leest `Accept-Language` niet.
   Talen staan uit in de instellingen van GoatCounter, dus de taal voegde niets toe.
   De privacytekst noemt nu ook de titel van de pagina, en daarmee alles wat we doorgeven.
+- **Later:** vanaf de lancering telt alleen productie: zie _GoatCounter telt alleen productie, op het adres dat acceptatie gebruikte_ (24 december 2026).

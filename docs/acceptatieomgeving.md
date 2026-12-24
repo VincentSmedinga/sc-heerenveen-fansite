@@ -1093,6 +1093,13 @@ De site telt met GoatCounter, via een eigen baken (zie _De site telt met GoatCou
 De browser stuurt per pagina één bericht naar `/stats`, en onze server geeft het door.
 Wij bewaren niets: er is geen tabel en geen pagina in het beheer.
 
+Vanaf de lancering telt alleen productie, op het adres dat acceptatie tot dan gebruikt.
+Vóór de lancering haalt de eigenaar de instellingen van acceptatie weg en wist de cijfers (zie stap 12 in [`productie.md`](productie.md)).
+Daarna telt acceptatie niet meer.
+Wil je het tellen op acceptatie toch proberen, gebruik dan het adres van een aparte GoatCounter voor tests, met een eigen sleutel.
+Haal beide na de test weer weg.
+Zo komen proeven niet in de cijfers van de bezoekers.
+
 **De instellingen** staan in de Node.js-app van DirectAdmin, bij de andere variabelen van de site, niet in `~/fansite-acceptatie.env`.
 
 | Variabele           | Waarde                                                                                 |
@@ -1107,7 +1114,7 @@ Wij bewaren niets: er is geen tabel en geen pagina in het beheer.
 
 In GoatCounter staat het dashboard op privé, blijft "individuele paginaweergaven bewaren" uit en is er geen bewaartijd.
 
-**Kijken of het werkt:** open een pagina op acceptatie in een browser zonder Do Not Track of Global Privacy Control.
+**Kijken of het werkt:** open een pagina op een omgeving die telt in een browser zonder Do Not Track of Global Privacy Control.
 Binnen een minuut staat het pad in het dashboard van GoatCounter.
 Staat het er niet, zoek in het logboek van de app naar `Could not count a page view`.
 Een `404` betekent bij GoatCounter een verkeerde sleutel.
