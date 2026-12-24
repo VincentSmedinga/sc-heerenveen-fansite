@@ -1,12 +1,12 @@
 import { Card, CardLink, DiscussionItem, Heading, List, NewsItem, Text } from '@fansite/design-system'
 
 import type { getDiscussions } from './discussions'
+import type { getLatestEpisodes } from './podcasts'
 
 import { getNewestArticle } from './articles'
 import { reasonOf } from './errors'
 import { forumUrl } from './forum'
 import { dateTimeOf, dayOf, episodeDetails, formatArticleDay, formatDiscussionTime, formatEpisodeTime } from './news'
-import { getLatestEpisodes } from './podcasts'
 
 /** The card with the newest discussions of the forum, our sister site, and the link to it. */
 export function DiscussionsCard({
@@ -82,18 +82,14 @@ export function EditorsCard({
 const episodeWindow = 8 * 24 * 60 * 60 * 1000
 
 /**
- * The card with the newest podcast episodes of the last 8 days, counted from `now` (an episode
- * of exactly 8 days old is still in), and the link to all of them. The heading is "Nieuwste
- * podcasts" on the homepage and "Podcasts" on the news page, where the page already says they
- * are the newest.
+ * The card on the homepage with the newest podcast episodes of the last 8 days, counted from
+ * `now` (an episode of exactly 8 days old is still in), and the link to all of them.
  */
 export function EpisodesCard({
   episodes,
-  heading,
   now,
 }: {
   episodes: Awaited<ReturnType<typeof getLatestEpisodes>>
-  heading: string
   now: Date
 }) {
   const fresh = episodes.filter((episode) => episode.publishedAt.getTime() >= now.getTime() - episodeWindow)
@@ -101,7 +97,7 @@ export function EpisodesCard({
   return (
     <Card aria-labelledby="nieuwste-podcasts">
       <Heading id="nieuwste-podcasts" level={2}>
-        {heading}
+        Nieuwste podcasts
       </Heading>
       {fresh.length === 0 ? (
         <Text>We hebben de laatste 8 dagen geen podcastafleveringen gevonden.</Text>
@@ -136,21 +132,6 @@ export async function loadArticle(page: string) {
     return await getNewestArticle()
   } catch (error) {
     console.error(`Could not read the newest article for ${page}: ${reasonOf(error)}`)
-
-    return undefined
-  }
-}
-
-/**
- * The newest podcast episodes, or undefined when the database can't give them. The card is an
- * extra on the page of the news, which shows the headlines without it; the log says why it is
- * missing. `page` names the page for the log.
- */
-export async function loadEpisodes(page: string) {
-  try {
-    return await getLatestEpisodes()
-  } catch (error) {
-    console.error(`Could not read the newest podcast episodes for ${page}: ${reasonOf(error)}`)
 
     return undefined
   }

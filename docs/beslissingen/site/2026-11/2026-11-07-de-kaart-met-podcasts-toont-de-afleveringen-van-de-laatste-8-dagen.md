@@ -10,3 +10,4 @@
 - **Alternatieven:** altijd de vijf nieuwste tonen (zoals eerder).
   Een venster van 7 dagen (mist een wekelijkse aflevering die iets later komt).
 - **Later:** dit vervangt het deel van _De homepage en het nieuws zijn twee pagina's, en het forum staat bovenaan de zijbalk van de homepage_ (1 november 2026) en van _Het blok op de homepage staat in de zijbalk onder het forum_ in `docs/beslissingen/importer/` (24 oktober 2026) dat zegt dat de kaart de nieuwste afleveringen toont zonder grens in de tijd.
+- **Later:** zie _Op Nieuws staat geen kaart met podcasts_ (24 december 2026, #2546): `/nieuws` heeft die kaart niet meer.

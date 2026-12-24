@@ -211,7 +211,7 @@ git diff --name-only -- src e2e | xargs pnpm exec eslint --fix
 
 Het hoofdmenu (`src/SiteNavigation.tsx`) heeft vijf onderdelen: Nieuws (`/nieuws`), Wedstrijden, Spelers (`/spelers`), Fans (`/fans`) en Forum (extern).
 De homepage (`/`) staat niet in het menu: het logo wijst ernaartoe.
-Nieuws heeft een balk met subpagina's onder het menu: Podcasts (`/nieuws/podcasts`), Redactie (`/redactie`) en Zoeken (`/nieuws/zoeken`), in die volgorde en altijd alle drie.
+Nieuws heeft een balk met subpagina's onder het menu: Podcasts (`/nieuws/podcasts`), Van de redactie (`/redactie`) en Zoeken (`/nieuws/zoeken`), in die volgorde en altijd alle drie.
 Nieuws is zelf het overzicht van alle koppen, dus er is geen apart item Archief.
 De balk komt uit `Navigation` van het designsysteem (`subitems`), dus het menu en de balk zijn één navigatie, "Hoofdmenu".
 `currentOf` in hetzelfde bestand kiest uit het pad het huidige onderdeel en de huidige subpagina:
@@ -264,7 +264,7 @@ De homepage kent geen parameters, geen filter, geen paginering en geen balk met 
 De homepage heeft ook geen balk "Op deze pagina:", hoeveel kaarten ze ook heeft: ze is de uitzondering op de regel van #2489 (#2515).
 `app/@shortcuts/page.tsx` toont daarom niets.
 
-Elke kaart met een lijst toont standaard vijf items: de discussies en de afleveringen op de homepage en de afleveringen op `/nieuws` (`itemsPerCard` in `src/items-per-card.ts`); het nieuws is de hoofdkaart en toont de koppen van de laatste 3 dagen, minstens 5 en hoogstens 20.
+Elke kaart met een lijst toont standaard vijf items: de discussies en de afleveringen op de homepage (`itemsPerCard` in `src/items-per-card.ts`); het nieuws is de hoofdkaart en toont de koppen van de laatste 3 dagen, minstens 5 en hoogstens 20.
 De toegestane maten staan op één plek, `listSizes`: 5, 10, 20 en 50, en elk aantal in dat bestand komt daaruit; een test (`src/items-per-card.test.ts`) zegt dat.
 Een bezoeker kiest geen maat.
 De hoofdkolom en de smalle kolom zijn niet op gelijke lengte gebracht.
@@ -288,7 +288,6 @@ De server bewaart ze vijf minuten (`src/podcasts.ts`).
 De afleveringen hebben dezelfde feiten als op `/nieuws/podcasts`.
 De kaart (`EpisodesCard` in `src/NewsCards.tsx`) toont alleen afleveringen van de laatste 8 dagen, gerekend vanaf nu; een aflevering van precies 8 dagen oud staat er nog in.
 Is er geen, dan staat er "We hebben de laatste 8 dagen geen podcastafleveringen gevonden." en blijft de link "Alle podcasts".
-Dit geldt ook voor de kaart "Podcasts" op `/nieuws`, want het is dezelfde kaart.
 
 Onder het forum staat voor elk spel van Fans dat nu open is een kaart (`OpenGameCards`), onder elkaar, in de volgorde Foarsizzing, Útblinker, Fjouwer, Fankwis.
 Een kaart heeft de naam van het spel en een link die zegt wat je kunt doen: "Voorspel de uitslag", "Geef de spelers een cijfer", "Kies jouw fjouwer" en "Doe de test van november".
@@ -317,8 +316,8 @@ Lokaal staan er berichten en discussies na `pnpm run import` (zie de [README van
 
 `/wedstrijden` toont het programma, de uitslagen en de stand van sc Heerenveen 1 (mannen) in het lopende seizoen, en daarnaast de hoofdtrainers.
 De kaarten met cijfers staan op de themapagina's (zie _De themapagina's van Wedstrijden_).
-In het lopende seizoen staat het programma in de eerste van twee gelijke kolommen (`columns="equal"` op `Page.Main`), en in de tweede de uitslagen met daaronder de stand en de hoofdtrainers, die in een sectie met een naam staan die in de bron als laatste komt.
-Op een telefoon staat dus het programma bovenaan, dan de uitslagen en dan de stand.
+In het lopende seizoen zijn er op een breed scherm twee gelijke kolommen die elk voor zich doorlopen (`Page.Columns`, #2546): links het programma met de stand eronder, rechts de uitslagen met daaronder de rest van de stand, zoals "Opvallende uitslagen" en de hoofdtrainers, in een sectie met een naam.
+De volgorde in de bron, en dus op een telefoon en voor het toetsenbord, is het programma, de uitslagen, de stand en de rest.
 In het lopende seizoen staat onder de regel van een wedstrijd waarvoor een spel van Fans open is een link naar dat spel (`GameLinks`, `openGameLinks`): in Programma "Wat denk je dat het wordt?" (Foarsizzing) en "Welke fjouwer stel jij op?", en in de uitslagen "Wie vond jij de besten?" (Útblinker).
 De link staat los van de link naar de pagina van de wedstrijd.
 Een seizoen dat voorbij is, heeft de stand met de hoofdtrainers in de tweede kolom, vóór de uitslagen in de bron, dus op een telefoon bovenaan.
@@ -383,7 +382,7 @@ Ook de lijst met wedstrijden op de pagina van een club en de eerdere ontmoetinge
 In de werkbalk (naast de kop vanaf 52 rem, op een telefoon eronder) staat de seizoenskiezer (`SeasonPicker` in `Page.Toolbar`), zolang er meer dan één seizoen is: een formulier dat zonder JavaScript met de knop "Toon" werkt, via `app/wedstrijden/kies`, die doorverwijst (303).
 Met JavaScript verdwijnen de knop en het zichtbare label en wisselt de pagina bij een keuze, en met het toetsenbord bevestig je een keuze met Enter; een verborgen regel legt dat aan een schermlezer uit.
 Het lopende seizoen en een eerder seizoen tonen hun uitslagen allebei in een kaart per competitie met wedstrijden (Eredivisie met het anker `uitslagen`, KNVB Beker, Johan Cruijff Schaal, Nacompetitie, Play-offs Champions League, Play-offs Conference League, Play-offs Europa League en Europa League, zonder het woord Uitslagen in de kop; `resultsPerCompetition` en `resultsCardOf`).
-Het lopende seizoen heeft de nieuwste uitslag bovenaan en een kaart Programma met alle competities op datum, in de eerste kolom; de kaarten met uitslagen staan bovenaan de tweede kolom, met Stand en het verloop eronder (`currentAreas`), en op een telefoon is de volgorde Programma, Uitslagen, Stand.
+Het lopende seizoen heeft de nieuwste uitslag bovenaan en een kaart Programma met alle competities op datum, in de eerste kolom; Stand staat daaronder en de kaarten met uitslagen staan in de tweede kolom (`Page.Columns`), en op een telefoon is de volgorde Programma, uitslagen, Stand.
 Een eerder seizoen heeft geen kaart Programma, toont elke kaart van de eerste naar de laatste wedstrijd (`resultsOfSeason`), noemt zijn tabel Eindstand (`standingsCardOf`, met het anker `eindstand`), zet het seizoen op de afbeelding van een kaart en staat niet in de sitemap.
 Een pagina met een ander basisadres (zoals `/wedstrijden/resultaten`) gebruikt dezelfde onderdelen: `loadSeasonPage`, `seasonOfAddress` en `pickedSeasonResponse` in `src/season-page.ts`, `seasonFromSlug`, `seasonAddress`, `seasonChoices`, `seasonChoicesWithAll`, `allSeasonsAddress` en `pickedAddress` in `src/seasons.ts`, `getMatchSeasons` en `getMatchData` in `src/matches.ts`, `SeasonPicker` en `Page.Toolbar` uit het designsysteem, en een route naast de pagina die `pickedSeasonResponse` aanroept, zoals `app/wedstrijden/kies/route.ts`.
 Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
@@ -527,9 +526,9 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Per dag en tijd heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
   Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
-- **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabellen (een per helft) waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
-  De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in de lijsten Thuis en Uit (`CleanSheetLists`, zie _De spelers_).
-- **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen, bij een seizoen met links Toeschouwers en rechts Scheidsrechters in Nederland, Scheidsrechters in Europa, Stadions en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het aantal scheidsrechters, het gemiddelde thuis en de drukste thuiswedstrijd.
+- **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast elkaar, ook op een telefoon (`sideBySide` op `DonutChart.Group`), en altijd daaronder de tabellen (een per helft), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
+  De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in één lijst (`CleanSheetList`, zie _De spelers_).
+- **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen, bij een seizoen met links Toeschouwers en rechts Scheidsrechters in Nederland, Scheidsrechters in Europa en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het aantal scheidsrechters, het gemiddelde thuis en de drukste thuiswedstrijd.
   Een kerngetal zonder gegevens ontbreekt.
   Bij alle seizoenen staat Scheidsrechters in Nederland links, en staan rechts Scheidsrechters in Europa, daaronder Stadions en daaronder Toeschouwers.
   Toeschouwers is daar `AttendanceRecordsCard`, met een lijn van het gemiddelde thuis per seizoen, toont Scheidsrechters in Nederland de eerste 20 plaatsen, met een link naar de lijstpagina met alle scheidsrechters in Nederland, en zijn er geen Formaties.
@@ -539,8 +538,10 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
 - **Seizoen** (`app/wedstrijden/seizoen`): in de brede kolom Verloop van het seizoen, Verloop op de ranglijst en Hoe de wedstrijden verlopen, met de twee tabellen van die laatste naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`) en daar met de rijen Wij en Zij onder Eerste doelpunt, en in de zijkolom Reeksen met daaronder "Meer van …".
   De eerste drie tellen de competitie van het seizoen, en Reeksen en "Meer van …" elke wedstrijd.
   Elke kaart zegt dat op haar laatste regel.
-  Verloop van het seizoen houdt het seizoen ervoor als stippellijn in de grafiek, met een zin en een kolom in "Per speelronde" voor wie de grafiek niet ziet (`src/season-comparison.ts`, #1826).
-  Dat gebeurt alleen als we van de seizoenen die voorbij zijn alle uitslagen van de competitie hebben.
+  Verloop van het seizoen houdt bij een afgelopen seizoen het seizoen ervoor als stippellijn in de grafiek, met een zin en een kolom in "Per speelronde" voor wie de grafiek niet ziet (`src/season-comparison.ts`, #1826, #2546).
+  Dat gebeurt alleen als we van beide seizoenen alle uitslagen van de competitie hebben.
+  Het lopende seizoen staat alleen.
+  De cijfers van de grafiek staan als tekst in "Per speelronde".
   De pagina leest `?competitie=` niet.
   De vier kerngetallen (`seasonKeyFigures`) zijn van de competitie: onze plek, de wedstrijden, gewonnen–gelijk–verloren en de punten.
   Ze komen uit onze rij van de stand, die ook de wedstrijden telt waarvan we de uitslag niet kennen en de punten geeft zoals ze waren: 2 voor winst tot 1995, na aftrek.
@@ -588,7 +589,8 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Zonder afgelopen bekerseizoen zijn er geen Hoe ver we kwamen en Uitgeschakeld door, en zonder gespeelde bekerwedstrijd is er geen smalle kolom.
   Europa heeft twee even brede kolommen: links Per seizoen en rechts Europa per land (`CountryTallyCard`), met alle Europese wedstrijden.
   De kaarten Per seizoen van Beker en Europa hebben allebei het anker `#per-seizoen`; ze staan in `src/CupEuropeSeasonCards.tsx` (#1819), het nieuwste seizoen bovenaan, en `src/cup-europe-seasons.ts` rekent ze uit.
-  Een seizoen linkt naar zijn pagina Seizoen.
+  Een seizoen linkt op Beker naar zijn pagina Seizoen.
+  Op Europa linkt het naar de kaart met de uitslagen van dat toernooi op Wedstrijden, bij twee toernooien naar het eerst gespeelde.
   Per seizoen op Beker zegt alleen de ronde waarin we eruit gingen, zoals "Kwartfinale", of "Gewonnen", of "Nog bezig" voor het lopende seizoen (`cupRunningOf`), met de laatste gespeelde wedstrijd, die naar haar pagina linkt als die er is.
   De laatste wedstrijd schrijft "n.v." na verlenging en "(5–4 n.s.)" na strafschoppen, en een regel onder de tabel geeft de volle woorden van de afkortingen die erin staan.
   Een zin onder de tabel noemt de eerdere seizoenen zonder bekerwedstrijden.
@@ -723,8 +725,8 @@ Het aantal in de link is dat van Zoeken, en een scheidsrechter zonder wedstrijd 
 Stadions (`StadiumsCard`, #2245) telt de gespeelde wedstrijden die geen thuiswedstrijd waren, uit en op neutraal terrein, per stadion (`awayStadiumsOf` in `src/away-stadiums.ts`, uit `listAwayStadiumMatches` van `@fansite/db/stadiums`), het stadion met de meeste wedstrijden bovenaan en bij gelijke aantallen op naam.
 Het stadion heet zoals het nu heet, met de plaats erachter, en een stadion van twee clubs is één rij.
 Een wedstrijd zonder bekend stadion staat niet in de tabel; een regel eronder zegt van hoeveel wedstrijden we het stadion niet kennen.
-De kaart staat in de tweede kolom onder de scheidsrechters, bij elke keuze van competitie, en alleen met een wedstrijd met een bekend stadion.
-Bij alle seizoenen toont ze de eerste 10 plaatsen (`topStadiumCount`) zonder sorteerknoppen, met de link "Alle 89 stadions" naar `app/wedstrijden/rondom/stadions`, met het aantal van de pagina; een seizoen toont elk stadion en sorteert.
+De kaart staat alleen op Rondom van alle seizoenen (#2546), in de tweede kolom onder de scheidsrechters, bij elke keuze van competitie, en alleen met een wedstrijd met een bekend stadion.
+Ze toont de eerste 10 plaatsen (`topStadiumCount`) zonder sorteerknoppen, met de link "Alle 89 stadions" naar `app/wedstrijden/rondom/stadions`, met het aantal van de pagina.
 De pagina toont elk stadion in één tabel met alle kolommen (`StadiumsListTable`), zonder keuze van competitie.
 Een rij heeft geen link, omdat Zoeken in wedstrijden niet op stadion kan zoeken.
 
@@ -815,15 +817,13 @@ Delen drie of meer spelers een plaats, dan staat er "4 spelers" zonder namen (`s
 De getallen komen uit dezelfde functies als de grote kaarten (`topScorersOf`, `rankedPlaces`), en tellen alle competities van het gekozen seizoen.
 Onder Minuten staat het maximum: 90 minuten voor elke wedstrijd met een verslag dat klaar is, en 120 voor een wedstrijd met verlenging (`maxMinutes` in `getSeasonReportFigures`).
 Topscorers, Assists en Minuten eindigen met een link naar hun grote kaart voor hetzelfde seizoen: `#doelpuntenmakers` op Doelpunten en `#assists` en `#minuten` op Speeltijd.
-De nul gehouden toont de zin met het aantal keren dikgedrukt (`cleanSheetsOf`, `cleanSheetsSentence`), en daaronder alle wedstrijden van het seizoen in twee lijsten, Thuis en Uit (`src/CleanSheetLists.tsx`, #2002).
-De grote kaart op Wedstrijden › Doelpunten toont bij een seizoen dezelfde zin en dezelfde lijsten, dus de kleine kaart heeft geen link.
-Elke lijst heeft een kop van niveau 3 en de nieuwste wedstrijd bovenaan.
-Een regel is de tegenstander met de uitslag, de thuisclub eerst, zoals "Ajax 2–0" onder Thuis en "Ajax 0–2" onder Uit, met "n.v." of "n.s." zoals bij `Match`.
+De nul gehouden toont de zin met het aantal keren dikgedrukt (`cleanSheetsOf`, `cleanSheetsSentence`), en daaronder alle wedstrijden van het seizoen in één lijst (`src/CleanSheetList.tsx`, #2002, #2546).
+De grote kaart op Wedstrijden › Doelpunten toont bij een seizoen dezelfde zin en dezelfde lijst, dus de kleine kaart heeft geen link.
+De nieuwste wedstrijd staat bovenaan.
+Een regel is de tegenstander, "thuis", "uit" of "neutraal" en de uitslag, de thuisclub eerst, zoals "Ajax thuis 2–0" en "Ajax uit 0–2", met "n.v." of "n.s." zoals bij `Match`.
 De regel is een link als de wedstrijd een eigen pagina heeft (`getReportAddresses`), en anders gewone tekst.
 Eronder staan klein en grijs de competitie en de ronde.
-Een kant zonder wedstrijd zegt "Geen.".
 Elke wedstrijd heeft een dunne lijn erboven en geen opsommingsteken (`List` met `lines`).
-De lijsten staan naast elkaar, ook in een smalle kaart en op een telefoon, en alleen bij grote tekst onder elkaar (`CardColumns` met `compact`).
 Een kaart zonder gegevens staat er niet.
 Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstrijden van het seizoen een verslag heeft dat klaar is (`reportsCoverSeason` in `src/report-figures.ts`), en hetzelfde geldt voor het feit over de minuten in "Meer van".
 Een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
@@ -1080,7 +1080,7 @@ De kaart toont de clubs waartegen we gemiddeld de meeste punten per wedstrijd ha
 Hij telt dezelfde wedstrijden als de lijst en volgt dus de schakelaar.
 Het is een `DataTable` met `sortable={false}`: de plaats komt uit `position` van een rij en het gemiddelde is de `key`-kolom, het kerngetal van de tabel.
 Onder de kop staat "Gemiddeld aantal punten per wedstrijd" en een keuze Alle, Thuis en Uit (`VenueSwitch`, een `SegmentedControl` in de browser).
-Thuis heeft een huis voor het woord en Uit een bus, gevuld bij de gekozen keuze; Alle heeft geen pictogram.
+De drie knoppen hebben alleen een woord, zonder pictogram (#2546).
 De server bouwt de drie panelen, ook de records van thuis en uit (`getClubRecords(choice, venue)`), en zonder JavaScript staat Alle er zonder knoppen.
 Hoeveel gespeelde wedstrijden genoeg zijn, hangt af van de competitie van de pagina (`topPointsMinimum` in `src/opponents.ts`):
 5 bij Alles en bij Competitie (of Eredivisie), 3 bij Beker en 2 bij Play-offs en bij Europa.
@@ -1115,7 +1115,6 @@ De regel noemt de club zoals Wikipedia hem in die wedstrijd schreef, en onder de
 De scorers komen uit dezelfde bron als bij Uitslagen: `listClubMatches` leest ze met dezelfde hulpfunctie als `listSeasonMatches`.
 Staat er een wedstrijd in het programma, dan komt die eerst in dezelfde lijst, de verst weg bovenaan en de eerstvolgende direct boven de gespeelde wedstrijden, zodat de data van boven naar onder van later naar eerder lopen; er zijn geen onderkoppen, want een wedstrijd zonder uitslag spreekt voor zich.
 Onder de kop staat de keuze Alle, Thuis en Uit (`?waar=thuis` of `?waar=uit`, `SegmentedLinks`), alleen als de club in de gekozen competitie zowel thuis als uit een wedstrijd heeft; ze geldt voor de hele kaart (`parseVenue` en `venueMatchesOf` in `src/opponents.ts`).
-Thuis en Uit hebben hier dezelfde pictogrammen als in `VenueSwitch`.
 Wat komt, bepaalt `programmeOf` in `src/matches.ts`, dezelfde regel als Programma (`upcomingOf` in `src/opponents.ts`), en de keuze voor de competitie telt mee.
 Een club die we nog niet speelden maar die een wedstrijd heeft die komt, heeft alleen die wedstrijden in de kaart, geen zijkolom met uitslagen, en alleen de bronvermelding in de zijkolom.
 De gespeelde wedstrijden staan tien per pagina, met `Pagination` en `?pagina=` (`meetingsPerPage` in `src/opponents.ts`); de keuze Eredivisie gaat voor `pagina` in het adres.
@@ -1126,7 +1125,7 @@ De rij gebruikt dezelfde wedstrijden als de lijst, dus de keuze Eredivisie veran
 De zijkolom (een `Page.Section`, zo breed als de hoofdkolom) volgt op een telefoon op de hoofdkolom, behalve de samenvatting, die ervoor staat.
 Ze heeft acht delen:
 
-- De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit, elk met een huis of een bus voor het woord, en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste overwinning en de grootste nederlaag (die twee zijn een `Match`), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
+- De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste overwinning en de grootste nederlaag (die twee zijn een `Match`), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
 - De kaart "Resultaten sinds 2010" op het witte vlak, direct onder de eerste (`ClubTimelineCard` in `src/OpponentViews.tsx`, met het onderdeel `FormTimeline`): hoe het ons verging tegen de club, seizoen na seizoen.
   Het jaar in de kop is het eerste seizoen waarvan we wedstrijden hebben, voor alle clubs samen (nu 2010/11), en schuift mee als er eerdere seizoenen bijkomen (#414).
   De lijn heeft dezelfde tooltip als die van het verloop van het seizoen: het gemiddelde op het dichtstbijzijnde punt.
@@ -1277,23 +1276,25 @@ Het zijn dezelfde koppen als op de homepage, ook met "voor abonnees" bij een kop
 Een intro of foto staat er niet, net als op de homepage.
 De query is `listArchivePage` in `packages/db/src/queries.ts`, met `countArchiveItems` voor het aantal en `listArchiveSources` voor het filter; beide nemen een lijst slugs als `sources`.
 Ze delen met `listRecentItems` de voorwaarden (`newsFilter`): relevant, niet verborgen, van een bron die aanstaat, geen podcast en niet na nu.
-De zijbalk heeft drie kaarten, in deze volgorde, ook op een telefoon:
+De zijbalk heeft twee kaarten, in deze volgorde, ook op een telefoon:
 
 - het filter per bron;
 - "Van de redactie": het nieuwste artikel als één nieuwsregel (`NewsItem`, `EditorsCard` in `src/NewsCards.tsx`): de titel als link naar `/redactie/<naam>`, de dag, en "Van de redactie" als bron, zonder pictogram voor een andere site en zonder inleiding.
-  Is er geen artikel, dan staat er geen kaart;
-- "Podcasts": de nieuwste afleveringen van de laatste 8 dagen, met de link "Alle podcasts" naar `/nieuws/podcasts`.
-  Het artikel en de podcasts zijn extra's: lukt het lezen ervan niet, dan staat de kaart er niet en schrijft de site de reden in het logboek.
+  Is er geen artikel, dan staat er geen kaart.
+  Het artikel is een extra: lukt het lezen ervan niet, dan staat de kaart er niet en schrijft de site de reden in het logboek.
 
-Het filter staat in een lichtblauwe kaart (`surface="soft"`) in de zijbalk: een formulier met een GET naar `/nieuws`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Bronnen") en de knop "Toon".
-Er is een vakje per bron met minstens één kop in het archief, op alfabet, met de `slug` als waarde.
-De knop blijft ook met JavaScript, en het formulier werkt zonder.
+Het filter staat in een lichtblauwe kaart (`surface="soft"`) in de zijbalk: een formulier met een GET naar `/nieuws`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Bronnen").
+Er is een vakje per bron met minstens één kop in het archief, met de `slug` als waarde.
+Leeuwarder Courant en Omrop Fryslân staan direct in de kaart, in die volgorde; de andere staan op alfabet in de uitklapper "Meer bronnen" (#2546).
+Die staat open als bij het laden een bron erin gekozen is.
+Met JavaScript past een vinkje de keuze meteen toe, zonder de pagina opnieuw te laden (`FilterForm`): de focus blijft op het vinkje, de lijst begint op pagina 1 en een schermlezer hoort dat de lijst is bijgewerkt.
+Zonder JavaScript staat de knop "Toon" er.
 Zonder vinkje en met alle vinkjes toont de pagina alle koppen, op het adres zonder `bron`: `/nieuws`.
 Met één of meer vinkjes (maar niet alle) staan er alleen koppen van die bronnen, op `/nieuws?bron=leeuwarder-courant&bron=nos`, in de volgorde van de lijst.
 Met precies één vinkje staat de naam van de bron niet bij elke kop (`showSource` van `NewsItem`), want de kop van de pagina noemt hem al; een schermlezer hoort hem nog wel.
 De functies die het adres lezen en maken staan in `src/archive-query.ts`.
 Op een smal scherm staat de zijbalk onder de lijst en de paginering, want de zijbalk komt na de hoofdkolom in de bron en het designsysteem laat de volgorde van de bron en van het scherm gelijk.
-Zonder bronnen is er geen filter, en zonder artikel en afleveringen geen zijbalk.
+Zonder bronnen is er geen filter, en zonder filter en artikel geen zijbalk.
 De pagina heeft een hoofdkolom van 46 rem, 2 rem ruimte en een kolom van 16 rem voor het filter (`columns="narrow-side"` op `Page.Main`), samen de 64 rem van de pagina.
 Zonder zijbalk heeft de hoofdkolom de gewone breedte van 38 rem.
 De slug komt uit de kolom `slug` van `sources`, die de seed voor elke bron met koppen vastlegt (`packages/db/src/seed.ts`), dus een andere naam verandert het adres niet.
@@ -1313,9 +1314,9 @@ De pagina is het item Nieuws in het hoofdmenu, met de balk van Nieuws eronder (z
 `/nieuws/podcasts` toont de afleveringen van de podcasts die aanstaan, nieuwste eerst, 25 per pagina, elk als `NewsItem`: de titel als link naar de pagina van de aflevering bij de maker (bij de Sportcast de pagina van de video op YouTube), de naam van de podcast en de tijd.
 Achter de naam staan de feiten die de feed geeft, als `details` van de `NewsItem`: het seizoen en het nummer, zoals "seizoen 9, aflevering 16" of "aflevering 120", en de duur, zoals "37 min" of "1 uur 12 min" (`episodeDetails` in `src/news.ts`).
 Een aflevering van deze week heeft de korte dag en de tijd, zoals "wo 14:05"; een oudere heeft de datum, met het jaar als dat niet dit jaar is, want de lijst gaat jaren terug.
-Het filter staat in een lichtblauwe kaart (`surface="soft"`) bovenaan de zijbalk: een formulier met een GET naar `/nieuws/podcasts`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Podcasts") en de knop "Toon".
+Het filter staat in een lichtblauwe kaart (`surface="soft"`) bovenaan de zijbalk: een formulier met een GET naar `/nieuws/podcasts`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Podcasts").
 Er is een vakje per podcast met afleveringen, op alfabet, met de `slug` als waarde, dus een andere naam verandert het adres niet (de kolom `slug` van `sources`).
-De knop blijft ook met JavaScript, en het formulier werkt zonder.
+Met JavaScript past een vinkje de keuze meteen toe, zoals op `/nieuws` (`FilterForm`); zonder JavaScript staat de knop "Toon" er.
 Zonder vinkje en met alle vinkjes toont de pagina alle afleveringen, op het adres zonder `podcast`: `/nieuws/podcasts`.
 Met één of meer vinkjes (maar niet alle) staan er alleen afleveringen van die podcasts, op `/nieuws/podcasts?podcast=omroep-abe&podcast=radio-camataru`, in de volgorde van de lijst.
 De queries nemen de slugs als `podcasts` (`listPodcastEpisodes` en `countPodcastEpisodes` in `packages/db/src/queries.ts`).
@@ -1440,7 +1441,7 @@ De pagina's delen één verbinding met de database (`src/database.ts`).
 
 ## Help mee
 
-Onder elke openbare pagina staat de regel "Weet je meer? Help mee" (`HelpInvitation.tsx`), niet onder `/beheer`, `/fans`, `/contact` en `/meehelpen`.
+Onder elke openbare pagina van Wedstrijden, Spelers en Tegenstanders staat de regel "Weet je meer? Help mee" (`HelpInvitation.tsx`), en onder geen andere.
 De foutpagina en "niet gevonden" zetten hem uit met `data-hf-no-invitation`.
 De link geeft het pad van de pagina mee in `?pagina=`.
 `help-routes.ts` zegt welke adressen een pagina zijn, en `help-page.ts` leest de naam van een speler, wedstrijd of club.

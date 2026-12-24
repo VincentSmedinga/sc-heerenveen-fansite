@@ -62,15 +62,8 @@ describe('seasonBefore', () => {
 describe('seasonComparisonOf', () => {
   const previous = { ...complete('WWGVWGWWGV'), season: '2025/26' }
 
-  it('holds the season going on against the season before, with the matches played so far', () => {
-    expect(
-      seasonComparisonOf({
-        current: true,
-        data: { matches: leagueOf('WGV'), standings: [] },
-        previous,
-        season: '2026/27',
-      }),
-    ).toEqual({
+  it('holds a season against the season before', () => {
+    expect(seasonComparisonOf({ data: complete('WGV'), previous, season: '2026/27' })).toEqual({
       includesTwoPointSeasons: false,
       league: undefined,
       previous: '2025/26',
@@ -82,7 +75,6 @@ describe('seasonComparisonOf', () => {
   it('names the league of the season before when it is another', () => {
     const before = { ...complete('WWGVWG', 'Eerste divisie'), season: '1992/93' }
     const comparison = seasonComparisonOf({
-      current: false,
       data: complete('WGVWG'),
       previous: before,
       season: '1993/94',
@@ -93,7 +85,6 @@ describe('seasonComparisonOf', () => {
 
   it('holds a season against one with another number of matches', () => {
     const comparison = seasonComparisonOf({
-      current: false,
       data: complete('WGVWGWGVWG'),
       previous: { ...complete('WGVWG'), season: '2019/20' },
       season: '2020/21',
@@ -105,13 +96,10 @@ describe('seasonComparisonOf', () => {
   it('has no comparison without a season before or without a result of the league in either season', () => {
     const data = complete('WG')
 
-    expect(seasonComparisonOf({ current: false, data, previous: undefined, season: '2026/27' })).toBeUndefined()
-    expect(
-      seasonComparisonOf({ current: false, data: { matches: [], standings: [] }, previous, season: '2026/27' }),
-    ).toBeUndefined()
+    expect(seasonComparisonOf({ data, previous: undefined, season: '2026/27' })).toBeUndefined()
+    expect(seasonComparisonOf({ data: { matches: [], standings: [] }, previous, season: '2026/27' })).toBeUndefined()
     expect(
       seasonComparisonOf({
-        current: false,
         data,
         previous: { matches: [], season: '2025/26', standings: [] },
         season: '2026/27',
@@ -126,30 +114,24 @@ describe('seasonComparisonOf', () => {
       standings: [rowOf(38, 'Eerste divisie')],
     }
 
-    expect(
-      seasonComparisonOf({ current: false, data: complete('WGV'), previous: missing, season: '1992/93' }),
-    ).toBeUndefined()
+    expect(seasonComparisonOf({ data: complete('WGV'), previous: missing, season: '1992/93' })).toBeUndefined()
   })
 
   it('has no comparison when the table has no row of ours, as in a season we have no results of', () => {
     const unknown = { matches: leagueOf('WGV'), season: '2007/08', standings: [] }
 
-    expect(
-      seasonComparisonOf({ current: false, data: complete('WGV'), previous: unknown, season: '2008/09' }),
-    ).toBeUndefined()
+    expect(seasonComparisonOf({ data: complete('WGV'), previous: unknown, season: '2008/09' })).toBeUndefined()
   })
 
-  it('has no comparison for a season that is over and misses results, but does for the season going on', () => {
+  it('has no comparison for a season that misses results', () => {
     const missing = { matches: leagueOf('WGVW'), standings: [rowOf(38)] }
 
-    expect(seasonComparisonOf({ current: false, data: missing, previous, season: '2026/27' })).toBeUndefined()
-    expect(seasonComparisonOf({ current: true, data: missing, previous, season: '2026/27' })).toBeDefined()
+    expect(seasonComparisonOf({ data: missing, previous, season: '2026/27' })).toBeUndefined()
   })
 
   it('says when it counts a season of two points for a win with three, and only then', () => {
     const run = (season: string, before: string) =>
       seasonComparisonOf({
-        current: false,
         data: complete('WG'),
         previous: { ...complete('WG'), season: before },
         season,
@@ -212,12 +194,11 @@ describe('the card with a season before', () => {
     expect(plain(markup)).toContain('Na 5 wedstrijden: 10 punten. In 2025/26 waren dat er 10.')
   })
 
-  it('names the league of the season before in the key, and says only "de competitie" under the card', () => {
+  it('names the league of the season before in the key and, with that of this season, under the card', () => {
     const markup = card({ comparison: comparison('1992/93', 'Eerste divisie') })
 
     expect(plain(markup)).toContain('Stippellijn 1992/93 (Eerste divisie).')
-    expect(plain(markup)).toMatch(/Alleen de competitie$/)
-    expect(plain(markup)).not.toContain('Alleen de Eredivisie')
+    expect(plain(markup)).toMatch(/Alleen de competitie: de Eredivisie, in 1992\/93 de Eerste divisie$/)
   })
 
   it('adds a column with the average of the season before to the table per round, to its last round', () => {
@@ -230,17 +211,17 @@ describe('the card with a season before', () => {
 
     expect(plain(table)).toContain('25/26')
     expect(table).toContain('Gemiddelde in 2025/26')
-    // The season before has 15 rounds and this season 5: a dash for each round not played.
+    // The season before has 15 rounds and this season 5: a dash for each round without a match.
     expect(rows).toHaveLength(15)
     expect(rows[0]).toEqual(['1', 'Winst', '3', '3,0', '3,0'])
     expect(rows[14]).toEqual([
       '15',
-      '–nog niet gespeeld',
-      '–nog niet gespeeld',
-      '–nog niet gespeeld',
+      '–geen wedstrijd',
+      '–geen wedstrijd',
+      '–geen wedstrijd',
       expect.stringMatching(/^\d,\d$/),
     ])
-    expect(plain(table)).toContain('Een streepje betekent dat die ronde nog niet gespeeld is, of geen wedstrijd had.')
+    expect(plain(table)).toContain('Een streepje betekent dat er in die ronde geen wedstrijd was.')
   })
 
   it('fills the rounds of a longer season, and puts a dash where the season before has ended', () => {
@@ -254,15 +235,6 @@ describe('the card with a season before', () => {
       expect.stringMatching(/^\d,\d$/),
       '–geen wedstrijd',
     ])
-  })
-
-  it('says "geen wedstrijd" for a round of a season that is over, and not "nog niet gespeeld"', () => {
-    const markup = card({ comparison: comparison(), season: '2026/27' })
-    const table = markup.slice(markup.indexOf('Per speelronde'))
-
-    expect(plain(table)).toContain('Een streepje betekent dat er in die ronde geen wedstrijd was.')
-    expect(plain(table)).not.toContain('nog niet')
-    expect(table).toContain('<span class="hf-visually-hidden">geen wedstrijd</span>')
   })
 
   it('says that a season of two points is counted with three, when it is held against a later one', () => {

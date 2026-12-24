@@ -56,12 +56,22 @@ describe('helpRouteOf', () => {
     '/spelers/speeltijd/doelpunten',
     '/stats',
     '/updates/feed.xml',
+    '/',
+    '/nieuws',
+    '/nieuws/podcasts',
+    '/nieuws/zoeken',
+    '/redactie',
+    '/redactie/een-artikel',
+    '/bronnen',
+    '/over-ons',
+    '/privacy',
+    '/toegankelijkheid',
+    '/updates',
   ])('has no page for %s', (path) => {
     expect(helpRouteOf(path)).toBeUndefined()
   })
 
   it.each([
-    ['/', 'static'],
     ['/wedstrijden/beker', 'static'],
     ['/spelers/doelpunten', 'static'],
     ['/wedstrijden/2004-05', 'season'],
@@ -74,13 +84,13 @@ describe('helpRouteOf', () => {
     ['/spelers/jan-de-vries/tribune', 'player-stories'],
     ['/tegenstanders/ado-den-haag', 'club'],
     ['/tegenstanders/ado-den-haag/doelpuntenmakers', 'club-scorers'],
-    ['/redactie/een-artikel', 'article'],
   ])('reads %s as a %s', (path, kind) => {
     expect(helpRouteOf(path)?.kind).toBe(kind)
   })
 
-  // Reads the folders of the app, so a new public page doesn't silently lack the line.
-  it('knows every public page of the app', () => {
+  // Reads the folders of the app, so a new page of Wedstrijden, Spelers or Tegenstanders
+  // doesn't silently lack the line, and no other page gets it.
+  it('knows every page of Wedstrijden, Spelers and Tegenstanders, and no other', () => {
     const app = join(import.meta.dirname, 'app')
     const examples: Record<string, string> = {
       '[club]': 'testclub',
@@ -96,7 +106,10 @@ describe('helpRouteOf', () => {
       .map((folder) => (/^spelers\/\[seizoen\]\/./.test(folder) ? folder.replace('[seizoen]', 'jan-de-vries') : folder))
       .map((folder) => `/${folder.replace(/\[[a-z]+\]/g, (part) => examples[part] ?? part)}`)
 
-    expect(routes.length).toBeGreaterThan(30)
-    expect(routes.filter((path) => helpRouteOf(path) === undefined)).toEqual([])
+    const ofSections = routes.filter((path) => /^\/(wedstrijden|spelers|tegenstanders)(\/|$)/.test(path))
+
+    expect(ofSections.length).toBeGreaterThan(30)
+    expect(ofSections.filter((path) => helpRouteOf(path) === undefined)).toEqual([])
+    expect(routes.filter((path) => !ofSections.includes(path) && helpRouteOf(path) !== undefined)).toEqual([])
   })
 })

@@ -255,6 +255,59 @@
   }
 
   /*
+   * Page.Columns: two columns that each stack their own cards. Under 52rem it is one stack in the
+   * order of the code. From 52rem each item floats to its side, under the earlier item of its own
+   * side, so a tall card in one column leaves no gap in the other. The space under each item is
+   * the gap, and the last margin is taken back, so the columns add no space to the page.
+   */
+  .hf-page-flow {
+    --hf-page-body-cell-gap: var(--hf-space-xl);
+
+    display: grid;
+    gap: var(--hf-page-body-cell-gap);
+    grid-template-columns: minmax(0, 1fr);
+
+    > * {
+      margin: 0;
+    }
+  }
+
+  .hf-page-flow-item {
+    align-content: start;
+    display: grid;
+    gap: var(--hf-page-body-cell-gap);
+    grid-template-columns: minmax(0, 1fr);
+
+    > * {
+      margin: 0;
+    }
+  }
+
+  @media screen and (width >= 52rem) and (height >= 32rem) {
+    .hf-page-main-grid > .hf-page-flow {
+      display: flow-root;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- Takes back the last gap. */
+      margin-block-end: calc(-1 * var(--hf-page-body-cell-gap));
+
+      > .hf-page-flow-item {
+        inline-size: calc((100% - var(--hf-page-body-cell-gap)) / 2);
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- A float has no gap. */
+        margin-block-end: var(--hf-page-body-cell-gap);
+      }
+
+      > .hf-page-flow-start {
+        clear: inline-start;
+        float: inline-start;
+      }
+
+      > .hf-page-flow-end {
+        clear: inline-end;
+        float: inline-end;
+      }
+    }
+  }
+
+  /*
    * The link back: a cell of its own in the first row, so on a wide screen it is a line across
    * the page above the heading and the toolbar. The grid puts the gap of the main under it,
    * which is more than the space between a line and a heading, so the margin takes the
@@ -576,7 +629,9 @@
     .hf-page,
     .hf-page-body,
     .hf-page-main,
-    .hf-page-section {
+    .hf-page-section,
+    .hf-page-flow,
+    .hf-page-flow-item {
       display: block;
     }
 
@@ -604,7 +659,9 @@
     /* stylelint-disable declaration-property-value-allowed-list -- see above */
     .hf-page-body > :not(:last-child),
     .hf-page-main > :not(:last-child),
-    .hf-page-section > :not(:last-child) {
+    .hf-page-section > :not(:last-child),
+    .hf-page-flow > :not(:last-child),
+    .hf-page-flow-item > :not(:last-child) {
       margin-block: 0 var(--hf-page-body-cell-gap);
     }
 

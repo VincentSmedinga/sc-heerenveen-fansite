@@ -48,6 +48,12 @@ type LooseProps = {
    */
   loose?: boolean
   /**
+   * No line above the first item, and no space there, for a list of rows with lines (such as
+   * news items) that stands at the top of its card, where the card already shows where it
+   * starts.
+   */
+  openTop?: boolean
+  /**
    * A list without markers and without the indent, for a few short lines that must fit the
    * width of a phone, such as facts in a card. The list has no markers, so give it
    * `role="list"`: some screen readers then no longer announce it as a list.
@@ -67,7 +73,7 @@ Item.displayName = 'List.Item'
 /** A list of List.Item elements, bulleted or numbered. list.css gives it its look. */
 export const List = (props: ListProps) => {
   if (props.as === 'ol') {
-    const { across, as: Element, className, columns, lines, loose, plain, ...rest } = props
+    const { across, as: Element, className, columns, lines, loose, openTop, plain, ...rest } = props
 
     return (
       <Element
@@ -78,6 +84,7 @@ export const List = (props: ListProps) => {
           plain && 'hf-list-plain',
           columns && 'hf-list-columns',
           lines && 'hf-list-lines',
+          openTop && 'hf-list-open-top',
           className,
         )}
         {...rest}
@@ -85,7 +92,7 @@ export const List = (props: ListProps) => {
     )
   }
 
-  const { across, as: Element = 'ul', className, columns, lines, loose, plain, ...rest } = props
+  const { across, as: Element = 'ul', className, columns, lines, loose, openTop, plain, ...rest } = props
 
   return (
     <Element
@@ -96,6 +103,7 @@ export const List = (props: ListProps) => {
         plain && 'hf-list-plain',
         columns && 'hf-list-columns',
         lines && 'hf-list-lines',
+        openTop && 'hf-list-open-top',
         className,
       )}
       {...rest}

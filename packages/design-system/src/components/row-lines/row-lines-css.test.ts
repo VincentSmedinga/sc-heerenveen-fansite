@@ -83,6 +83,8 @@ const dense = [
   '.hf-match-pitch-roster-list > li',
   '.hf-list-lines > li',
 ]
+// A list at the top of its card starts without a line (#2546).
+const openTop = '.hf-list-open-top > li:first-child > .hf-news-item'
 // A record is roomy, and a row in a `dl` of its own.
 const records = '.hf-record-list > div'
 
@@ -138,6 +140,8 @@ describe('the lines between the rows of a list', () => {
     // One first row has no line: under a top scorer the tinted block marks the start.
     expect(rules.filter(({ selector }) => selector.includes('first-child'))).toEqual([
       { property: 'border-block-start-width', selector: '.hf-top-scorers-matches li:first-child', value: '0' },
+      { property: 'border-block-start-width', selector: openTop, value: '0' },
+      { property: 'padding-block-start', selector: openTop, value: '0' },
       { property: 'border-block-start-width', selector: `${records}:first-child`, value: '0' },
       { property: 'padding-block-start', selector: `${records}:first-child`, value: '0' },
     ])

@@ -14,6 +14,7 @@ import {
   Text,
 } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
+import { type ReactElement } from 'react'
 
 import { cupOutcomeOf } from '#src/cup-outcome'
 import { reviewBranch } from '#src/env'
@@ -53,7 +54,7 @@ import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { parseStandingsView, standingsViewParam } from '#src/standings-view'
 import { StandingsSwitch } from '#src/StandingsSwitch'
-import { getStandoutRows } from '#src/standout-results'
+import { getStandoutRows, standoutLegend } from '#src/standout-results'
 import { withBranch } from '#src/title'
 
 /** The route that sends the season picker on to its season (app/wedstrijden/kies). */
@@ -163,43 +164,50 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   // The course of the season and our place are on the theme page Seizoen of the same season.
   const seasonTheme = seasonAddress(seasonThemePath, season, seasonOf(now))
 
-  const standSection = (
-    <Page.Section area="stand" aria-label={sentenceStart(listOf(standParts))}>
-      <Card
-        aria-labelledby={standingsCard.id}
-        shareable={imageCredit(data.standings.length > 0, imageSeason)}
-        surface="soft"
-      >
-        <Heading anchor id={standingsCard.id} level={2}>
-          {tableName}
-        </Heading>
-        {data.standings.length === 0 ? (
-          <Text>
-            {current
-              ? 'We hebben de stand nog niet gevonden. Kijk straks nog eens.'
-              : `Van ${season} hebben we de eindstand niet.`}
-          </Text>
-        ) : (
-          <>
-            {lastFive !== undefined && (
-              <StandingsSwitch
-                address={seasonAddress(matchesPath, season, seasonOf(now))}
-                anchor={standingsCard.id}
-                view={lastFiveShown ? 'last-five' : 'season'}
-              />
-            )}
-            <StandingsTable
-              caption={
-                lastFiveShown ? lastFiveCaption(lastFive.lastResultOn) : standingsCaption(data.standings, tableName)
-              }
-              rows={lastFiveShown ? lastFive.rows : data.standings}
+  // The table and what belongs under it. A season that is over has them in one section in the
+  // second column; the current season has the table and the rest apart, so the table can stand
+  // under Programma on a wide screen.
+  const standingsCardNode = (
+    <Card
+      aria-labelledby={standingsCard.id}
+      shareable={imageCredit(data.standings.length > 0, imageSeason)}
+      surface="soft"
+    >
+      <Heading anchor id={standingsCard.id} level={2}>
+        {tableName}
+      </Heading>
+      {data.standings.length === 0 ? (
+        <Text>
+          {current
+            ? 'We hebben de stand nog niet gevonden. Kijk straks nog eens.'
+            : `Van ${season} hebben we de eindstand niet.`}
+        </Text>
+      ) : (
+        <>
+          {lastFive !== undefined && (
+            <StandingsSwitch
+              address={seasonAddress(matchesPath, season, seasonOf(now))}
+              anchor={standingsCard.id}
+              view={lastFiveShown ? 'last-five' : 'season'}
             />
-            {/* An Eindstand no longer changes, so only this season can be behind. */}
-            {current && <StandingsBehind matches={data.matches} now={now} />}
-            <CardLink href={seasonTheme}>Onze plek in de competitie</CardLink>
-          </>
-        )}
-      </Card>
+          )}
+          <StandingsTable
+            caption={
+              lastFiveShown ? lastFiveCaption(lastFive.lastResultOn) : standingsCaption(data.standings, tableName)
+            }
+            rows={lastFiveShown ? lastFive.rows : data.standings}
+          />
+          {/* An Eindstand no longer changes, so only this season can be behind. */}
+          {current && <StandingsBehind matches={data.matches} now={now} />}
+          <CardLink href={seasonTheme}>Onze plek in de competitie</CardLink>
+        </>
+      )}
+    </Card>
+  )
+  const hasCredit = data.matches.length > 0 || data.standings.length > 0 || announcements.length > 0
+  const hasRest = standoutRows !== undefined || data.coaches.length > 0 || hasCredit || editorSources.length > 0
+  const restOfStand = (
+    <>
       {standoutRows !== undefined && (
         <Card aria-labelledby={standoutResultsCard.id}>
           <Heading anchor id={standoutResultsCard.id} level={2}>
@@ -208,11 +216,12 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
           <StandoutResultsTable
             caption={`Onze uitslagen tegen elke club in de ${data.standings[0]?.competition ?? ''} ${season}, op volgorde van de ${current ? 'stand van nu' : 'eindstand'}`}
             rows={standoutRows}
+            standoutName={standoutLegend}
           />
         </Card>
       )}
       <CoachesCard coaches={data.coaches} />
-      {(data.matches.length > 0 || data.standings.length > 0 || announcements.length > 0) && (
+      {hasCredit && (
         <SourceCredit
           edited={data.edited}
           pages={withGroupPages(data)}
@@ -221,14 +230,68 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
         />
       )}
       <EditorSources sources={editorSources} />
-    </Page.Section>
+    </>
   )
+  // What the part under the results holds in the current season, for its name.
+  const restParts = standParts.slice(1)
 
   const resultAreas = resultCards.length === 0 ? ['results-0'] : resultCards.map((_, index) => `results-${index}`)
   // A season that is over has the table in the second column, before the results in the source.
-  // The current season has Programma in the first column and the results above the table in the
-  // second, which is also the order on a phone: the next match, the previous, then the table.
-  const areas = current ? currentAreas(resultAreas) : pageAreas({ before: ['stand'], main: resultAreas, toolbar: true })
+  // The current season has its two columns in Page.Columns: the order in the source is the
+  // order on a phone (Programma, the results, the table, the rest), and on a wide screen the
+  // table stands under Programma and the rest under the results.
+  const areas = current
+    ? pageAreas({ main: ['columns'], toolbar: true })
+    : pageAreas({ before: ['stand'], main: resultAreas, toolbar: true })
+
+  // The cards with results: in a cell each, or in a column of the current season.
+  const wrapResults = (area: string, card: ReactElement) =>
+    current ? (
+      card
+    ) : (
+      <Page.Cell area={area} key={area}>
+        {card}
+      </Page.Cell>
+    )
+  const resultCardNodes =
+    resultCards.length === 0
+      ? wrapResults(
+          'results-0',
+          <Card aria-labelledby="uitslagen">
+            <Heading anchor id="uitslagen" level={2}>
+              Uitslagen
+            </Heading>
+            <Text>{noResultsSentence(imageSeason)}</Text>
+          </Card>,
+        )
+      : resultCards.map(({ competition, matches }, index) => {
+          const { id, name } = resultsCardOf(competition)
+
+          return wrapResults(
+            `results-${index}`,
+            <Card aria-labelledby={id} key={competition}>
+              <Heading anchor id={id} level={2}>
+                {name}
+              </Heading>
+              <MatchLines
+                gameLinks={gameLinks}
+                liveReports={liveReports}
+                matches={matches}
+                now={now}
+                reportAddresses={reportAddresses}
+                withCompetition={false}
+              />
+              <GroupStageTable
+                rows={data.groupStandings.filter((row) => row.competition === competition)}
+                season={season}
+              />
+              {competition === 'KNVB Beker' && cupOutcome?.kind === 'lost' && <Text>{cupOutcome.line}</Text>}
+              {competition === 'KNVB Beker' && cupOutcome?.kind === 'won' && <Cup />}
+              {competition === 'Eredivisie' && <SeasonCourseLink href={`${seasonTheme}#verloop-van-het-seizoen`} />}
+            </Card>,
+          )
+        })
+  const restLabel = restParts.length > 0 ? sentenceStart(listOf(restParts)) : 'De bron'
 
   return (
     <>
@@ -239,91 +302,51 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
         <Page.Toolbar>
           <SeasonPicker action={pickerPath} options={seasonChoices(seasons)} size="small" value={seasonSlug(season)} />
         </Page.Toolbar>
-        {!current && standSection}
-        {current && (
-          <Page.Cell area="programme">
-            <Card aria-labelledby="programma">
-              <Heading anchor id="programma" level={2}>
-                Programma
-              </Heading>
-              {programme.length === 0 && announcements.length === 0 ? (
-                <Text>
-                  {data.matches.length === 0
-                    ? 'We hebben het programma nog niet gevonden. Kijk straks nog eens.'
-                    : 'Er staan dit seizoen geen wedstrijden meer op het programma.'}
-                </Text>
-              ) : (
-                <MatchLines
-                  announcements={announcements}
-                  gameLinks={gameLinks}
-                  matches={programme}
-                  now={now}
-                  previewAddresses={previewAddresses}
-                  reportAddresses={reportAddresses}
-                />
-              )}
-            </Card>
-          </Page.Cell>
-        )}
-        {resultCards.length === 0 ? (
-          <Page.Cell area="results-0">
-            <Card aria-labelledby="uitslagen">
-              <Heading anchor id="uitslagen" level={2}>
-                Uitslagen
-              </Heading>
-              <Text>{noResultsSentence(imageSeason)}</Text>
-            </Card>
-          </Page.Cell>
-        ) : (
-          resultCards.map(({ competition, matches }, index) => {
-            const { id, name } = resultsCardOf(competition)
-
-            return (
-              <Page.Cell area={`results-${index}`} key={competition}>
-                <Card aria-labelledby={id}>
-                  <Heading anchor id={id} level={2}>
-                    {name}
-                  </Heading>
+        {current ? (
+          <Page.Columns area="columns">
+            <Page.Column side="start">
+              <Card aria-labelledby="programma">
+                <Heading anchor id="programma" level={2}>
+                  Programma
+                </Heading>
+                {programme.length === 0 && announcements.length === 0 ? (
+                  <Text>
+                    {data.matches.length === 0
+                      ? 'We hebben het programma nog niet gevonden. Kijk straks nog eens.'
+                      : 'Er staan dit seizoen geen wedstrijden meer op het programma.'}
+                  </Text>
+                ) : (
                   <MatchLines
+                    announcements={announcements}
                     gameLinks={gameLinks}
-                    liveReports={liveReports}
-                    matches={matches}
+                    matches={programme}
                     now={now}
+                    previewAddresses={previewAddresses}
                     reportAddresses={reportAddresses}
-                    withCompetition={false}
                   />
-                  <GroupStageTable
-                    rows={data.groupStandings.filter((row) => row.competition === competition)}
-                    season={season}
-                  />
-                  {competition === 'KNVB Beker' && cupOutcome?.kind === 'lost' && <Text>{cupOutcome.line}</Text>}
-                  {competition === 'KNVB Beker' && cupOutcome?.kind === 'won' && <Cup />}
-                  {competition === 'Eredivisie' && <SeasonCourseLink href={`${seasonTheme}#verloop-van-het-seizoen`} />}
-                </Card>
-              </Page.Cell>
-            )
-          })
+                )}
+              </Card>
+            </Page.Column>
+            <Page.Column side="end">{resultCardNodes}</Page.Column>
+            <Page.Column side="start">{standingsCardNode}</Page.Column>
+            {hasRest && (
+              <Page.Column aria-label={restLabel} side="end">
+                {restOfStand}
+              </Page.Column>
+            )}
+          </Page.Columns>
+        ) : (
+          <>
+            <Page.Section area="stand" aria-label={sentenceStart(listOf(standParts))}>
+              {standingsCardNode}
+              {restOfStand}
+            </Page.Section>
+            {resultCardNodes}
+          </>
         )}
-        {current && standSection}
       </Page.Main>
     </>
   )
-}
-
-/**
- * The areas of the current season: Programma in the first column, over every row, and in the
- * second the cards with results and under them the table. On a phone the order is Programma,
- * the results, the table (the one the source has).
- */
-function currentAreas(resultAreas: readonly string[]) {
-  const { narrow, wide } = pageAreas({ main: resultAreas, toolbar: true })
-  const top = narrow.slice(0, narrow.indexOf(resultAreas[0] ?? ''))
-  const topWide = wide.slice(0, wide.length - resultAreas.length)
-
-  return {
-    narrow: [...top, 'programme', ...resultAreas, 'stand'],
-    wide: [...topWide, ...[...resultAreas, 'stand'].map((area) => `programme ${area}`)],
-  }
 }
 
 /**

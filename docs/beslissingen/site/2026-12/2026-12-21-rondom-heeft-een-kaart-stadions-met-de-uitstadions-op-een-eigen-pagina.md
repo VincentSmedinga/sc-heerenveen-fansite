@@ -20,3 +20,4 @@
   De kaart rangschikt stadions en geen clubs, en wijkt in opbouw niet af van de scheidsrechters.
   Neutraal terrein hoort bij de plek waar we speelden.
 - **Alternatieven:** alle stadions tellen, ons eigen erbij; eerst een ontwerp dat de kaart van Tegenstanders onderscheidt; alleen de kaart zonder pagina; wedstrijden op neutraal terrein weglaten.
+- **Later:** (24 december 2026, #2546) de kaart staat alleen nog op Rondom van alle seizoenen, niet bij een seizoen.

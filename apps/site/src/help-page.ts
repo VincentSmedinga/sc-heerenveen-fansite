@@ -1,5 +1,4 @@
 import { loadList } from './app/spelers/player-list-page'
-import { getArticle } from './articles'
 import { reasonOf } from './errors'
 import { findStoryMatch } from './fans/stories'
 import { storyMatchName } from './fans/story-match'
@@ -43,8 +42,6 @@ export async function findHelpPage(value: unknown): Promise<HelpPage | undefined
 
 async function lookUp(path: string, route: HelpRoute): Promise<HelpPage | undefined> {
   switch (route.kind) {
-    case 'article':
-      return (await getArticle(route.slug)) === undefined ? undefined : { path }
     case 'club':
     case 'club-scorers': {
       const found = await getClubPage(route.slug)

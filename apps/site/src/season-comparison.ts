@@ -58,17 +58,15 @@ export function comparisonSentence(
 /**
  * The season before a season to hold the chart against, or nothing when it can't be done
  * honestly: there is no season before, either season has no result of the league, or we don't
- * have every result of a season that is over (`current` is the season going on), so that
- * "after the same number of matches" would be no comparison. A season before in another
+ * have every result of one of them, so that "after the same number of matches" would be no
+ * comparison. It is only for a season that is over (#2546). A season before in another
  * league, or with another number of matches, is held against all the same.
  */
 export function seasonComparisonOf({
-  current,
   data,
   previous,
   season,
 }: {
-  current: boolean
   data: SeasonData
   previous: (SeasonData & { season: string }) | undefined
   season: string
@@ -79,7 +77,7 @@ export function seasonComparisonOf({
 
   if (previousResults.length === 0 || leagueResultsOf([...data.matches]).length === 0) return undefined
 
-  if (!knowsEveryResult(previous) || (!current && !knowsEveryResult(data))) return undefined
+  if (!knowsEveryResult(previous) || !knowsEveryResult(data)) return undefined
 
   const league = leagueOf(previous.matches)
 
@@ -94,8 +92,7 @@ export function seasonComparisonOf({
 
 /**
  * Whether we have every result of the league of a season: as many as the table says we played.
- * Without our row in the table we can't tell, so we don't. The season going on is not asked: it
- * has the matches it has played.
+ * Without our row in the table we can't tell, so we don't.
  */
 function knowsEveryResult({ matches, standings }: SeasonData) {
   const league = leagueOf(matches)

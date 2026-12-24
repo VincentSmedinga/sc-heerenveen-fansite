@@ -3,9 +3,19 @@ import { expect, type Page, test } from '@playwright/test'
 import { checkPage } from './check-page'
 
 // The sources of the filter on /nieuws are checkboxes in a form. A unit test can't see what the
-// browser sends or where it goes: the addresses of a choice, that the button stays with
-// JavaScript, that a keyboard can use the group, and that a choice starts at the first page.
+// browser sends or where it goes: the addresses of a choice, the button without JavaScript,
+// that with it a box applies at once without loading the page again, that a keyboard can use
+// the group, and that a choice starts at the first page. None of the made-up sources is
+// Leeuwarder Courant or Omrop Fryslân, so all of them are in "Meer bronnen".
 const group = (page: Page) => page.getByRole('group', { name: 'Bronnen' })
+const more = (page: Page) => group(page).locator('details')
+
+// Opens "Meer bronnen", unless the page opened it because a source in it is chosen.
+async function openMore(page: Page) {
+  if ((await more(page).getAttribute('open')) === null) {
+    await more(page).locator('summary').click()
+  }
+}
 
 test.describe('the sources on /nieuws without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
@@ -14,9 +24,11 @@ test.describe('the sources on /nieuws without JavaScript', () => {
     page,
   }) => {
     await page.goto('/nieuws')
+    await openMore(page)
 
     await expect(group(page).getByRole('checkbox')).toHaveCount(3)
     await expect(group(page).getByRole('checkbox', { checked: true })).toHaveCount(0)
+    await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeVisible()
 
     await group(page).getByRole('checkbox', { name: 'Testkrant' }).check()
     await group(page).getByRole('checkbox', { name: 'Proefnieuws' }).check()
@@ -33,6 +45,7 @@ test.describe('the sources on /nieuws without JavaScript', () => {
 
   test('with one source checked shows the name of the source on no line and in the heading', async ({ page }) => {
     await page.goto('/nieuws')
+    await openMore(page)
     await group(page).getByRole('checkbox', { name: 'Testkrant' }).check()
     await page.getByRole('button', { exact: true, name: 'Toon' }).click()
 
@@ -49,6 +62,7 @@ test.describe('the sources on /nieuws without JavaScript', () => {
 
   test('with every source checked is the page of all sources, and the pagination has no source', async ({ page }) => {
     await page.goto('/nieuws')
+    await openMore(page)
     for (const name of ['Proefnieuws', 'Testkrant', 'Voorbeeldkrant, met dank aan de redactie']) {
       await group(page).getByRole('checkbox', { name }).check()
     }
@@ -67,6 +81,7 @@ test.describe('the sources on /nieuws without JavaScript', () => {
     await page.getByRole('link', { name: 'Volgende' }).click()
     await expect(page).toHaveURL(/\/nieuws\?bron=proefnieuws&bron=testkrant&pagina=2$/)
 
+    await openMore(page)
     await group(page).getByRole('checkbox', { name: 'Proefnieuws' }).uncheck()
     await page.getByRole('button', { exact: true, name: 'Toon' }).click()
 
@@ -75,39 +90,70 @@ test.describe('the sources on /nieuws without JavaScript', () => {
 })
 
 test.describe('the sources on /nieuws with JavaScript', () => {
-  test('keep the button Toon, and a tick does not load the page again', async ({ page }) => {
-    await page.goto('/nieuws')
-    // A marker on the window is gone after a new load of the page.
-    await page.evaluate(() => {
+  // A marker on the window is gone after a new load of the page.
+  const mark = (page: Page) =>
+    page.evaluate(() => {
       ;(window as unknown as { marker?: boolean }).marker = true
     })
-    await group(page).getByRole('checkbox', { name: 'Testkrant' }).check()
+  const marked = (page: Page) => page.evaluate(() => (window as unknown as { marker?: boolean }).marker)
 
-    await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeVisible()
-    await expect(page).toHaveURL(/\/nieuws$/)
-    expect(await page.evaluate(() => (window as unknown as { marker?: boolean }).marker)).toBe(true)
-  })
-
-  test('can be reached and used with the keyboard alone: Tab to a checkbox, Space to tick, Tab to the button, Enter', async ({
+  test('apply a tick at once, without loading or moving the page, and keep the focus and the fold', async ({
     page,
   }) => {
-    await page.goto('/nieuws?bron=proefnieuws')
-    await group(page).getByRole('checkbox', { name: 'Proefnieuws' }).focus()
-    await expect(group(page).getByRole('checkbox', { name: 'Proefnieuws' })).toBeFocused()
+    await page.setViewportSize({ height: 500, width: 390 })
+    await page.goto('/nieuws')
+    await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toHaveCount(0)
+    await openMore(page)
+    await mark(page)
+
+    const box = group(page).getByRole('checkbox', { name: 'Testkrant' })
+
+    await box.scrollIntoViewIfNeeded()
+    const scrolled = await page.evaluate(() => window.scrollY)
+    await box.check()
+
+    await expect(page).toHaveURL(/\/nieuws\?bron=testkrant$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nieuws van Testkrant')
+    await expect(page).toHaveTitle(/^Nieuws van Testkrant/)
+    await expect(page.getByRole('status')).toHaveText('De lijst is bijgewerkt: Nieuws van Testkrant.')
+    await expect(box).toBeFocused()
+    await expect(more(page)).toHaveAttribute('open', '')
+    expect(await marked(page)).toBe(true)
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled)
+  })
+
+  test('start at page 1 again, and follow Back', async ({ page }) => {
+    await page.goto('/nieuws?pagina=2')
+    await openMore(page)
+    await group(page).getByRole('checkbox', { name: 'Testkrant' }).check()
+    await expect(page).toHaveURL(/\/nieuws\?bron=testkrant$/)
+
+    await page.goBack()
+
+    await expect(page).toHaveURL(/\/nieuws\?pagina=2$/)
+    await expect(group(page).getByRole('checkbox', { name: 'Testkrant' })).not.toBeChecked()
+  })
+
+  test('can be reached and used with the keyboard alone: Enter on the fold, Tab to a box, Space', async ({ page }) => {
+    await page.goto('/nieuws')
+    await more(page).locator('summary').focus()
+    await page.keyboard.press('Enter')
     await page.keyboard.press('Tab')
     await page.keyboard.press('Space')
-    await expect(group(page).getByRole('checkbox', { name: 'Testkrant' })).toBeChecked()
+
+    await expect(page).toHaveURL(/\/nieuws\?bron=proefnieuws$/)
+    await expect(group(page).getByRole('checkbox', { name: 'Proefnieuws' })).toBeFocused()
+
     await page.keyboard.press('Tab')
-    await page.keyboard.press('Tab')
-    await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeFocused()
-    await page.keyboard.press('Enter')
+    await page.keyboard.press('Space')
 
     await expect(page).toHaveURL(/\/nieuws\?bron=proefnieuws&bron=testkrant$/)
   })
 
-  test('are checked as the address says, and pass the accessibility check', async ({ page }) => {
+  test('are checked as the address says, with the fold open, and pass the accessibility check', async ({ page }) => {
     await page.goto('/nieuws?bron=testkrant&bron=voorbeeldkrant')
 
+    await expect(more(page)).toHaveAttribute('open', '')
     await expect(group(page).getByRole('checkbox', { name: 'Proefnieuws' })).not.toBeChecked()
     await expect(group(page).getByRole('checkbox', { name: 'Testkrant' })).toBeChecked()
     await expect(group(page).getByRole('checkbox', { name: /^Voorbeeldkrant/ })).toBeChecked()

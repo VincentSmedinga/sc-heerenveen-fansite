@@ -35,6 +35,11 @@ export type StandoutResultsTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'c
   children?: never
   /** Every club of the standings, our own included, in the order of the standings. */
   rows: StandoutResultsTableRow[]
+  /**
+   * The words of the legend after the mark "!": by default "opvallende uitslag". Say here what
+   * makes a result stand out, when the reader should know the rule.
+   */
+  standoutName?: string
 }
 
 export type StandoutResultsTableRow = {
@@ -107,7 +112,13 @@ const Result = ({ cell, side }: { cell: StandoutResultsCell; side: 'away' | 'hom
  * explicitly: a screen reader keeps hearing a table with the same cells. A table that is still
  * wider than its room, with a word of a club longer than the line, scrolls in its own block.
  */
-export const StandoutResultsTable = ({ caption, className, rows, ...props }: StandoutResultsTableProps) => {
+export const StandoutResultsTable = ({
+  caption,
+  className,
+  rows,
+  standoutName = 'opvallende uitslag',
+  ...props
+}: StandoutResultsTableProps) => {
   const shared = sharedPlaces(rows.map((row) => row.position))
 
   return (
@@ -171,7 +182,7 @@ export const StandoutResultsTable = ({ caption, className, rows, ...props }: Sta
                 !
               </span>
             ),
-            name: 'opvallende uitslag',
+            name: standoutName,
           },
         ])}
       </p>

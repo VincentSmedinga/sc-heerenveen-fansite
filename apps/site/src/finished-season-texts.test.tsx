@@ -123,10 +123,10 @@ describe('the captions of tables for a screen reader in a season that is over', 
 
   it('names the season on Verloop van het seizoen', () => {
     expect(html(<SeasonCard matches={matches} season={over} surface="warm" />)).toContain(
-      'Uitslagen van sc Heerenveen in 2007/08, met de punten',
+      'Uitslagen van sc Heerenveen in 2007/08 per speelronde, met de punten',
     )
     expect(html(<SeasonCard matches={matches} surface="warm" />)).toContain(
-      'Uitslagen van sc Heerenveen dit seizoen, met de punten',
+      'Uitslagen van sc Heerenveen dit seizoen per speelronde, met de punten',
     )
   })
 

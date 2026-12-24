@@ -97,16 +97,19 @@ describe('the small card De nul gehouden', () => {
     expect(html).not.toContain('#de-nul-gehouden')
   })
 
-  it('lists every clean sheet of the season under Thuis and Uit, as the large card does', () => {
+  it('lists every clean sheet of the season in one list, as the large card does', () => {
     const html = render()
     const { matches: sheets } = cleanSheetsOf(matchData.matches, 'all')
 
     expect(sheets.length).toBeGreaterThan(0)
-    expect(html).toContain('<h3 class="hf-heading-3" id="kort-de-nul-gehouden-thuis">Thuis</h3>')
-    expect(html).toContain('<h3 class="hf-heading-3" id="kort-de-nul-gehouden-uit">Uit</h3>')
+    expect(html).toContain('<ul class="hf-list-lines" aria-labelledby="kort-de-nul-gehouden" role="list">')
+    expect(html).not.toContain('<h3')
     expect(html.match(/<li/g) ?? []).toHaveLength(sheets.length)
     for (const sheet of sheets) {
-      expect(plain(html)).toContain(`${sheet.opponent} ${sheet.home ? `${sheet.goalsFor}–0` : `0–${sheet.goalsFor}`}`)
+      const side = sheet.neutral ? 'neutraal' : sheet.home ? 'thuis' : 'uit'
+      const score = sheet.home ? `${sheet.goalsFor}–0` : `0–${sheet.goalsFor}`
+
+      expect(plain(html)).toContain(`${sheet.opponent} ${side} ${score}`)
     }
   })
 
@@ -119,12 +122,12 @@ describe('the small card De nul gehouden', () => {
     )
 
     expect(html).toContain(
-      `<a href="/wedstrijden/2026-27/verslag"><span class="hf-visually-hidden">${first!.home ? 'thuis' : 'uit'} tegen </span>${first!.opponent} `,
+      `<a href="/wedstrijden/2026-27/verslag">${first!.opponent} ${first!.home ? 'thuis' : 'uit'} `,
     )
     expect(html.match(/<a /g)).toHaveLength(1)
   })
 
-  it('says "Nog niet", without lists, when we have not kept a clean sheet', () => {
+  it('says "Nog niet", without a list, when we have not kept a clean sheet', () => {
     const conceded = matchData.matches.map((match) => ({
       ...match,
       goalsAgainst: match.status === 'played' ? 1 : null,
@@ -133,7 +136,7 @@ describe('the small card De nul gehouden', () => {
 
     expect(plain(html)).toContain('Nog niet de nul gehouden dit seizoen.')
     expect(html).not.toContain('<strong>')
-    expect(html).not.toContain('<h3')
+    expect(html).not.toContain('<ul')
   })
 
   it('says without "nog" that we did not keep a clean sheet in a season that is over', () => {

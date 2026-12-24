@@ -55,6 +55,12 @@
     border-block-start-width: 0;
   }
 
+  /* A list at the top of its card has no line above its first item (#2546). */
+  .hf-list-open-top > li:first-child > .hf-news-item {
+    border-block-start-width: 0;
+    padding-block-start: 0;
+  }
+
   /* Records have a line between two of them only. */
   .hf-record-list > div:first-child {
     border-block-start-width: 0;

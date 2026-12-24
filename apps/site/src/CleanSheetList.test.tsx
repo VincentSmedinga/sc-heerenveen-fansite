@@ -3,7 +3,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { CleanSheetLists } from './CleanSheetLists'
+import { CleanSheetList } from './CleanSheetList'
 import { matchData } from './test-matches'
 
 /** A played clean sheet, made from the first made-up match. */
@@ -30,76 +30,46 @@ const sheets = [
 ]
 
 const render = (list: PublicMatch[], addresses?: ReadonlyMap<string, string>) =>
-  renderToStaticMarkup(<CleanSheetLists id="de-nul-gehouden" reportAddresses={addresses} sheets={list} />)
+  renderToStaticMarkup(<CleanSheetList id="de-nul-gehouden" reportAddresses={addresses} sheets={list} />)
 
 /** The text of some HTML, as a screen reader and a copy have it. */
 const plain = (html: string) => html.replaceAll(/<[^>]*>/g, '').replaceAll('\u2060', '')
 
-/** The part of the HTML from the heading with this id to the end of its list or sentence. */
-const partOf = (html: string, id: string) => {
-  const from = html.indexOf(`id="${id}"`)
+/** The text of each item of the list, in order. */
+const itemsOf = (html: string) => [...html.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map(([, item]) => plain(item ?? ''))
 
-  return html.slice(from, html.indexOf('</div>', from))
-}
-
-describe('the lists of De nul gehouden', () => {
-  it('have the headings Thuis and Uit, in that order, one level under the card', () => {
+describe('the list of De nul gehouden', () => {
+  it('is one list with lines, named by the heading of the card, without headings of its own', () => {
     const html = render(sheets)
 
-    expect([...html.matchAll(/<h3 class="hf-heading-3" id="([^"]+)">([^<]+)<\/h3>/g)].map((m) => m.slice(1))).toEqual([
-      ['de-nul-gehouden-thuis', 'Thuis'],
-      ['de-nul-gehouden-uit', 'Uit'],
+    expect(html).toMatch(/^<ul class="hf-list-lines" aria-labelledby="de-nul-gehouden" role="list">/)
+    expect(html.match(/<ul/g)).toHaveLength(1)
+    expect(html).not.toContain('<h3')
+  })
+
+  it('has every clean sheet in the order given, newest first, with the side and the score of the home club first', () => {
+    expect(itemsOf(render(sheets))).toEqual([
+      'Ajax thuis 2–0, 2 tegen 0Eredivisie · Speelronde 9',
+      'NEC uit 0–2, 0 tegen 2Eredivisie · Speelronde 8',
+      'Go Ahead Eagles thuis 1–0, 1 tegen 0Eredivisie · Speelronde 6',
     ])
-    expect(html).not.toContain('hf-heading-anchor')
+    expect(render(sheets)).toContain('<p class="hf-meta">Eredivisie <span aria-hidden="true">·</span> Speelronde 9</p>')
+    expect(render(sheets)).not.toContain('sc Heerenveen')
   })
 
-  it('stand side by side also in a narrow card', () => {
-    expect(render(sheets)).toMatch(/^<div class="hf-card-columns hf-card-columns-compact">/)
-  })
-
-  it('hang each list, with lines, on its heading and put every clean sheet on its side, newest first', () => {
-    const html = render(sheets)
-    const home = partOf(html, 'de-nul-gehouden-thuis')
-    const away = partOf(html, 'de-nul-gehouden-uit')
-
-    expect(home).toContain('<ul class="hf-list-lines" aria-labelledby="de-nul-gehouden-thuis" role="list">')
-    expect(away).toContain('aria-labelledby="de-nul-gehouden-uit"')
-    expect(home.match(/<li/g)).toHaveLength(2)
-    expect(home.indexOf('Ajax')).toBeLessThan(home.indexOf('Go Ahead Eagles'))
-    expect(away.match(/<li/g)).toHaveLength(1)
-    expect(away).toContain('NEC')
-  })
-
-  it('write the opponent and the score with the home club first, and the competition and round under it', () => {
-    const html = render(sheets)
-
-    expect(plain(partOf(html, 'de-nul-gehouden-thuis'))).toContain(
-      'thuis tegen Ajax 2–0, 2 tegen 0Eredivisie · Speelronde 9',
-    )
-    expect(plain(partOf(html, 'de-nul-gehouden-uit'))).toContain(
-      'uit tegen NEC 0–2, 0 tegen 2Eredivisie · Speelronde 8',
-    )
-    expect(html).toContain('<p class="hf-meta">Eredivisie <span aria-hidden="true">·</span> Speelronde 9</p>')
-    expect(html).not.toContain('sc Heerenveen')
-    expect(html).not.toMatch(/okt|sep/)
-  })
-
-  it('put a match on neutral ground in neither list, and never call it home or away (#1855)', () => {
+  it('calls a match on neutral ground neutraal (#1855)', () => {
     const html = render([
-      ...sheets,
       sheet({ competition: 'KNVB Beker', home: true, matchDate: '2026-05-01', neutral: true, opponent: 'Finalist' }),
     ])
 
-    expect(html).not.toContain('Finalist')
-    expect(partOf(html, 'de-nul-gehouden-thuis').match(/<li/g)).toHaveLength(2)
-    expect(partOf(html, 'de-nul-gehouden-uit').match(/<li/g)).toHaveLength(1)
+    expect(itemsOf(html)[0]).toContain('Finalist neutraal 2–0, 2 tegen 0')
   })
 
-  it('make a line a link only when its match has a page, with the side first in the name of the link', () => {
+  it('make a line a link only when its match has a page, with the side in the name of the link', () => {
     const html = render(sheets, new Map([['Eredivisie|Speelronde 9', '/wedstrijden/2026-27/2026-10-18-ajax']]))
 
     expect(html).toContain(
-      '<a href="/wedstrijden/2026-27/2026-10-18-ajax"><span class="hf-visually-hidden">thuis tegen </span>Ajax ' +
+      '<a href="/wedstrijden/2026-27/2026-10-18-ajax">Ajax thuis ' +
         '<span aria-hidden="true">2–\u20600</span><span class="hf-visually-hidden">, 2 tegen 0</span>' +
         '<span class="hf-visually-hidden">, verslag</span></a>',
     )
@@ -115,14 +85,7 @@ describe('the lists of De nul gehouden', () => {
     expect(shootOut).toContain('0–\u20600 (4–\u20602\u00a0n.s.)')
   })
 
-  it('say "Geen." under a side without a clean sheet', () => {
-    const html = render(sheets.filter((match) => match.home))
-
-    expect(partOf(html, 'de-nul-gehouden-uit')).toContain('<p>Geen.</p>')
-    expect(partOf(html, 'de-nul-gehouden-uit')).not.toContain('<ul')
-  })
-
-  it('write extra time and a shoot-out as a match does, with the full words for a screen reader and under the lists', () => {
+  it('write extra time and a shoot-out as a match does, with the full words for a screen reader and under the list', () => {
     const cup = { competition: 'KNVB Beker' as const, round: 'Tweede ronde' }
     const extra = render([sheet({ ...cup, extraTime: true, goalsFor: 1, home: true })])
     const shootOut = render([

@@ -24,3 +24,4 @@
   De zin en de kolom zeggen wat de stippellijn laat zien, want de grafiek is voor een schermlezer verborgen.
 - **Let op:** met de kopie van acceptatie van 25 november 2026 krijgen 1990/91, 1991/92, 1992/93 en 2008/09 geen stippellijn.
 - **Alternatieven:** niet vergelijken tussen competities (1993/94 heeft dan niets); de bekende uitslagen toch vergelijken en zeggen dat er ontbreken (de punten kloppen dan niet); alleen de zin, of alleen de kolom (de lijn of de zin staat dan nergens in tekst); "Stippellijn: vorig seizoen" (dat leest bij een oud seizoen als vorig jaar).
+- **Later:** zie _Het lopende seizoen staat alleen in de grafiek, en de tabel met totalen vervalt_ (24 december 2026, #2546).

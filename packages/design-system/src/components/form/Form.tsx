@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import type { ComponentPropsWithoutRef, Ref } from 'react'
 
 import { classNames } from '../classNames'
 
@@ -18,6 +18,8 @@ export type FormProps = ComponentPropsWithoutRef<'form'> & {
    * the form fills its width on a narrow place, such as a phone.
    */
   narrow?: boolean
+  /** A ref to the `form` element, for a script that reads what is filled in. */
+  ref?: Ref<HTMLFormElement>
 }
 
 export type FormRowProps = ComponentPropsWithoutRef<'div'>

@@ -6,3 +6,4 @@
 - **Waarom:** een opmerking over een speler of wedstrijd is het meest waard als ze weinig moeite kost.
   Contact blijft voor verwijderverzoeken, bronnen en vragen.
 - **Alternatieven:** het Contactformulier korter maken, het hele formulier op elke pagina, duimpjes of een zwevende knop.
+- **Later:** zie _Help mee staat alleen onder Wedstrijden, Spelers en Tegenstanders_ (24 december 2026, #2546).

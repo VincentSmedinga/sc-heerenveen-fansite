@@ -38,6 +38,11 @@
       minmax(0, 1fr);
   }
 
+  /* Two rings that are read against each other stay side by side, also on a phone. */
+  .hf-donut-chart-group-side-by-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .hf-donut-chart {
     display: grid;
     gap: var(--hf-space-xs);

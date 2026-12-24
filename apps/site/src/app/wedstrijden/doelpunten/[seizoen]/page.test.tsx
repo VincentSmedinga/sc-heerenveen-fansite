@@ -96,8 +96,6 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
       '2 doelpunten-per-kwartier',
       '2 doelpunten-in-een-wedstrijd',
       '2 de-nul-gehouden',
-      '3 de-nul-gehouden-thuis',
-      '3 de-nul-gehouden-uit',
       '2 strafschoppen',
       '2 wie-scoorden',
     ])
@@ -141,13 +139,13 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
     expect(cardOf(html, 'strafschoppen')).toContain('Geen strafschoppen')
   })
 
-  it('puts the two charts beside their table, which stays the text of the numbers', async () => {
+  it('puts the two charts side by side with their tables under them, the text of the numbers', async () => {
     const card = cardOf(await render(), 'doelpunten-per-kwartier')
 
-    expect(card).toContain('<div class="hf-donut-chart-with-tables"><div class="hf-donut-chart-group')
     expect(card).toContain(
-      '<div class="hf-donut-chart-table hf-flow"><div class="hf-card-columns hf-card-columns-compact">',
+      '<div class="hf-donut-chart-group hf-donut-chart-group-scaled hf-donut-chart-group-side-by-side">',
     )
+    expect(card).not.toContain('hf-donut-chart-with-tables')
     // Each chart keeps its name, and the charts stay hidden from a screen reader.
     expect(card.match(/aria-hidden="true" class="hf-donut-chart /g)).toHaveLength(2)
     expect(card).toContain('>Voor</p>')
@@ -189,14 +187,13 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
     expect(html).toContain('<section class="hf-card hf-card-soft" aria-labelledby="strafschoppen">')
   })
 
-  it('lists all the clean sheets of the season under Thuis and Uit, without a button or a choice in the address', async () => {
+  it('lists all the clean sheets of the season in one list, without a button or a choice in the address', async () => {
     vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: cleanSheets(12) })
 
     const html = await render({ competitie: 'eredivisie', nul: '15' })
     const card = cardOf(html, 'de-nul-gehouden')
 
-    expect(card).toContain('id="de-nul-gehouden-thuis"')
-    expect(card).toContain('id="de-nul-gehouden-uit"')
+    expect(card.match(/<ul/g)).toHaveLength(1)
     expect(card.match(/<li/g)).toHaveLength(12)
     expect(card).toContain('Nul 1 ')
     expect(card).not.toContain('Laad 5 meer')
@@ -213,7 +210,7 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
     )
 
     expect(cardOf(await render(), 'de-nul-gehouden')).toMatch(
-      /<a href="\/wedstrijden\/2025-26\/2025-09-01-nul-1"><span class="hf-visually-hidden">(thuis|uit) tegen <\/span>Nul 1 /,
+      /<a href="\/wedstrijden\/2025-26\/2025-09-01-nul-1">Nul 1 (thuis|uit) /,
     )
     expect(getReportAddresses).toHaveBeenCalledWith('2025/26')
   })
