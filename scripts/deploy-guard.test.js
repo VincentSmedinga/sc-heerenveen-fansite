@@ -59,6 +59,8 @@ describe('the paths of a deploy to production', () => {
     ['one with a slash at the end', `${production}/public_html/`],
     ['another folder of production', `${production}/app`],
     ['a folder below public_html', `${production}/public_html/sub`],
+    ['a folder between the domain and public_html', `${production}/x/sc.heerenveen.org/public_html`],
+    ['a second public_html', `${production}/public_html/sc.heerenveen.org/public_html`],
     ['a way up', `${production}/../sc.heerenveen.org/public_html`],
     ['a name that only starts the same', `${home}/domains/sc.heerenveen.org.old/public_html`],
   ]) {

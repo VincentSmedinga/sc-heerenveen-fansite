@@ -80,7 +80,10 @@ export function pathProblem({ deployPath, documentRoot, environment }) {
     return 'DEPLOY_PATH in the environment productie must be an absolute path inside /domains/sc.heerenveen.org/, outside public_html, without a slash at the end.'
   }
 
-  if (documentRoot && !(isInProduction(documentRoot) && documentRoot.endsWith('/sc.heerenveen.org/public_html'))) {
+  // Nothing may come between the folder of the domain and public_html.
+  const root = /^\/[A-Za-z0-9._/-]+\/domains\/sc\.heerenveen\.org\/public_html$/
+
+  if (documentRoot && !(isInProduction(documentRoot) && root.test(documentRoot))) {
     return 'DOCUMENT_ROOT in the environment productie is not the document root of sc.heerenveen.org (an absolute path that ends in /domains/sc.heerenveen.org/public_html).'
   }
 
