@@ -264,7 +264,7 @@ De homepage kent geen parameters, geen filter, geen paginering en geen balk met 
 De homepage heeft ook geen balk "Op deze pagina:", hoeveel kaarten ze ook heeft: ze is de uitzondering op de regel van #2489 (#2515).
 `app/@shortcuts/page.tsx` toont daarom niets.
 
-Elke kaart met een lijst toont standaard vijf items: de discussies en de afleveringen op de homepage en de afleveringen op `/nieuws` (`itemsPerCard` in `src/items-per-card.ts`); het nieuws is de hoofdkaart en toont de koppen van de laatste 3 dagen, minstens 5 en hoogstens 20.
+Elke kaart met een lijst toont standaard vijf items: de discussies en de afleveringen op de homepage (`itemsPerCard` in `src/items-per-card.ts`); het nieuws is de hoofdkaart en toont de koppen van de laatste 3 dagen, minstens 5 en hoogstens 20.
 De toegestane maten staan op één plek, `listSizes`: 5, 10, 20 en 50, en elk aantal in dat bestand komt daaruit; een test (`src/items-per-card.test.ts`) zegt dat.
 Een bezoeker kiest geen maat.
 De hoofdkolom en de smalle kolom zijn niet op gelijke lengte gebracht.
@@ -317,8 +317,8 @@ Lokaal staan er berichten en discussies na `pnpm run import` (zie de [README van
 
 `/wedstrijden` toont het programma, de uitslagen en de stand van sc Heerenveen 1 (mannen) in het lopende seizoen, en daarnaast de hoofdtrainers.
 De kaarten met cijfers staan op de themapagina's (zie _De themapagina's van Wedstrijden_).
-In het lopende seizoen staat het programma in de eerste van twee gelijke kolommen (`columns="equal"` op `Page.Main`), en in de tweede de uitslagen met daaronder de stand en de hoofdtrainers, die in een sectie met een naam staan die in de bron als laatste komt.
-Op een telefoon staat dus het programma bovenaan, dan de uitslagen en dan de stand.
+In het lopende seizoen zijn er op een breed scherm twee gelijke kolommen die elk voor zich doorlopen (`Page.Columns`, #2546): links het programma met de stand eronder, rechts de uitslagen met daaronder de rest van de stand, zoals "Opvallende uitslagen" en de hoofdtrainers, in een sectie met een naam.
+De volgorde in de bron, en dus op een telefoon en voor het toetsenbord, is het programma, de uitslagen, de stand en de rest.
 In het lopende seizoen staat onder de regel van een wedstrijd waarvoor een spel van Fans open is een link naar dat spel (`GameLinks`, `openGameLinks`): in Programma "Wat denk je dat het wordt?" (Foarsizzing) en "Welke fjouwer stel jij op?", en in de uitslagen "Wie vond jij de besten?" (Útblinker).
 De link staat los van de link naar de pagina van de wedstrijd.
 Een seizoen dat voorbij is, heeft de stand met de hoofdtrainers in de tweede kolom, vóór de uitslagen in de bron, dus op een telefoon bovenaan.
@@ -383,7 +383,7 @@ Ook de lijst met wedstrijden op de pagina van een club en de eerdere ontmoetinge
 In de werkbalk (naast de kop vanaf 52 rem, op een telefoon eronder) staat de seizoenskiezer (`SeasonPicker` in `Page.Toolbar`), zolang er meer dan één seizoen is: een formulier dat zonder JavaScript met de knop "Toon" werkt, via `app/wedstrijden/kies`, die doorverwijst (303).
 Met JavaScript verdwijnen de knop en het zichtbare label en wisselt de pagina bij een keuze, en met het toetsenbord bevestig je een keuze met Enter; een verborgen regel legt dat aan een schermlezer uit.
 Het lopende seizoen en een eerder seizoen tonen hun uitslagen allebei in een kaart per competitie met wedstrijden (Eredivisie met het anker `uitslagen`, KNVB Beker, Johan Cruijff Schaal, Nacompetitie, Play-offs Champions League, Play-offs Conference League, Play-offs Europa League en Europa League, zonder het woord Uitslagen in de kop; `resultsPerCompetition` en `resultsCardOf`).
-Het lopende seizoen heeft de nieuwste uitslag bovenaan en een kaart Programma met alle competities op datum, in de eerste kolom; de kaarten met uitslagen staan bovenaan de tweede kolom, met Stand en het verloop eronder (`currentAreas`), en op een telefoon is de volgorde Programma, Uitslagen, Stand.
+Het lopende seizoen heeft de nieuwste uitslag bovenaan en een kaart Programma met alle competities op datum, in de eerste kolom; Stand staat daaronder en de kaarten met uitslagen staan in de tweede kolom (`Page.Columns`), en op een telefoon is de volgorde Programma, uitslagen, Stand.
 Een eerder seizoen heeft geen kaart Programma, toont elke kaart van de eerste naar de laatste wedstrijd (`resultsOfSeason`), noemt zijn tabel Eindstand (`standingsCardOf`, met het anker `eindstand`), zet het seizoen op de afbeelding van een kaart en staat niet in de sitemap.
 Een pagina met een ander basisadres (zoals `/wedstrijden/resultaten`) gebruikt dezelfde onderdelen: `loadSeasonPage`, `seasonOfAddress` en `pickedSeasonResponse` in `src/season-page.ts`, `seasonFromSlug`, `seasonAddress`, `seasonChoices`, `seasonChoicesWithAll`, `allSeasonsAddress` en `pickedAddress` in `src/seasons.ts`, `getMatchSeasons` en `getMatchData` in `src/matches.ts`, `SeasonPicker` en `Page.Toolbar` uit het designsysteem, en een route naast de pagina die `pickedSeasonResponse` aanroept, zoals `app/wedstrijden/kies/route.ts`.
 Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
@@ -825,7 +825,6 @@ Een regel is de tegenstander, "thuis", "uit" of "neutraal" en de uitslag, de thu
 De regel is een link als de wedstrijd een eigen pagina heeft (`getReportAddresses`), en anders gewone tekst.
 Eronder staan klein en grijs de competitie en de ronde.
 Elke wedstrijd heeft een dunne lijn erboven en geen opsommingsteken (`List` met `lines`).
-De lijsten staan naast elkaar, ook in een smalle kaart en op een telefoon, en alleen bij grote tekst onder elkaar (`CardColumns` met `compact`).
 Een kaart zonder gegevens staat er niet.
 Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstrijden van het seizoen een verslag heeft dat klaar is (`reportsCoverSeason` in `src/report-figures.ts`), en hetzelfde geldt voor het feit over de minuten in "Meer van".
 Een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
@@ -1116,7 +1115,6 @@ De regel noemt de club zoals Wikipedia hem in die wedstrijd schreef, en onder de
 De scorers komen uit dezelfde bron als bij Uitslagen: `listClubMatches` leest ze met dezelfde hulpfunctie als `listSeasonMatches`.
 Staat er een wedstrijd in het programma, dan komt die eerst in dezelfde lijst, de verst weg bovenaan en de eerstvolgende direct boven de gespeelde wedstrijden, zodat de data van boven naar onder van later naar eerder lopen; er zijn geen onderkoppen, want een wedstrijd zonder uitslag spreekt voor zich.
 Onder de kop staat de keuze Alle, Thuis en Uit (`?waar=thuis` of `?waar=uit`, `SegmentedLinks`), alleen als de club in de gekozen competitie zowel thuis als uit een wedstrijd heeft; ze geldt voor de hele kaart (`parseVenue` en `venueMatchesOf` in `src/opponents.ts`).
-Thuis en Uit hebben hier dezelfde pictogrammen als in `VenueSwitch`.
 Wat komt, bepaalt `programmeOf` in `src/matches.ts`, dezelfde regel als Programma (`upcomingOf` in `src/opponents.ts`), en de keuze voor de competitie telt mee.
 Een club die we nog niet speelden maar die een wedstrijd heeft die komt, heeft alleen die wedstrijden in de kaart, geen zijkolom met uitslagen, en alleen de bronvermelding in de zijkolom.
 De gespeelde wedstrijden staan tien per pagina, met `Pagination` en `?pagina=` (`meetingsPerPage` in `src/opponents.ts`); de keuze Eredivisie gaat voor `pagina` in het adres.
@@ -1127,7 +1125,7 @@ De rij gebruikt dezelfde wedstrijden als de lijst, dus de keuze Eredivisie veran
 De zijkolom (een `Page.Section`, zo breed als de hoofdkolom) volgt op een telefoon op de hoofdkolom, behalve de samenvatting, die ervoor staat.
 Ze heeft acht delen:
 
-- De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit, elk met een huis of een bus voor het woord, en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste overwinning en de grootste nederlaag (die twee zijn een `Match`), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
+- De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste overwinning en de grootste nederlaag (die twee zijn een `Match`), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
 - De kaart "Resultaten sinds 2010" op het witte vlak, direct onder de eerste (`ClubTimelineCard` in `src/OpponentViews.tsx`, met het onderdeel `FormTimeline`): hoe het ons verging tegen de club, seizoen na seizoen.
   Het jaar in de kop is het eerste seizoen waarvan we wedstrijden hebben, voor alle clubs samen (nu 2010/11), en schuift mee als er eerdere seizoenen bijkomen (#414).
   De lijn heeft dezelfde tooltip als die van het verloop van het seizoen: het gemiddelde op het dichtstbijzijnde punt.

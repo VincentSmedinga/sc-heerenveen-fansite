@@ -7,10 +7,9 @@ export const listSizes = [5, 10, 20, 50] as const
 
 /**
  * How many items a card with a list shows by default: the discussions and the podcast episodes
- * on the homepage, and the podcast episodes on /nieuws. A card that comes later uses it too, so
- * the cards stay level. The news card is the main card of the page, and cards of their own
- * kind, such as the previous and the next match or the table with three clubs, have their own
- * numbers.
+ * on the homepage. A card that comes later uses it too, so the cards stay level. The news card
+ * is the main card of the page, and cards of their own kind, such as the previous and the next
+ * match or the table with three clubs, have their own numbers.
  */
 export const itemsPerCard = listSizes[0]
 
