@@ -211,7 +211,7 @@ git diff --name-only -- src e2e | xargs pnpm exec eslint --fix
 
 Het hoofdmenu (`src/SiteNavigation.tsx`) heeft vijf onderdelen: Nieuws (`/nieuws`), Wedstrijden, Spelers (`/spelers`), Fans (`/fans`) en Forum (extern).
 De homepage (`/`) staat niet in het menu: het logo wijst ernaartoe.
-Nieuws heeft een balk met subpagina's onder het menu: Podcasts (`/nieuws/podcasts`), Redactie (`/redactie`) en Zoeken (`/nieuws/zoeken`), in die volgorde en altijd alle drie.
+Nieuws heeft een balk met subpagina's onder het menu: Podcasts (`/nieuws/podcasts`), Van de redactie (`/redactie`) en Zoeken (`/nieuws/zoeken`), in die volgorde en altijd alle drie.
 Nieuws is zelf het overzicht van alle koppen, dus er is geen apart item Archief.
 De balk komt uit `Navigation` van het designsysteem (`subitems`), dus het menu en de balk zijn één navigatie, "Hoofdmenu".
 `currentOf` in hetzelfde bestand kiest uit het pad het huidige onderdeel en de huidige subpagina:
@@ -1278,23 +1278,25 @@ Het zijn dezelfde koppen als op de homepage, ook met "voor abonnees" bij een kop
 Een intro of foto staat er niet, net als op de homepage.
 De query is `listArchivePage` in `packages/db/src/queries.ts`, met `countArchiveItems` voor het aantal en `listArchiveSources` voor het filter; beide nemen een lijst slugs als `sources`.
 Ze delen met `listRecentItems` de voorwaarden (`newsFilter`): relevant, niet verborgen, van een bron die aanstaat, geen podcast en niet na nu.
-De zijbalk heeft drie kaarten, in deze volgorde, ook op een telefoon:
+De zijbalk heeft twee kaarten, in deze volgorde, ook op een telefoon:
 
 - het filter per bron;
 - "Van de redactie": het nieuwste artikel als één nieuwsregel (`NewsItem`, `EditorsCard` in `src/NewsCards.tsx`): de titel als link naar `/redactie/<naam>`, de dag, en "Van de redactie" als bron, zonder pictogram voor een andere site en zonder inleiding.
-  Is er geen artikel, dan staat er geen kaart;
-- "Podcasts": de nieuwste afleveringen van de laatste 8 dagen, met de link "Alle podcasts" naar `/nieuws/podcasts`.
-  Het artikel en de podcasts zijn extra's: lukt het lezen ervan niet, dan staat de kaart er niet en schrijft de site de reden in het logboek.
+  Is er geen artikel, dan staat er geen kaart.
+  Het artikel is een extra: lukt het lezen ervan niet, dan staat de kaart er niet en schrijft de site de reden in het logboek.
 
-Het filter staat in een lichtblauwe kaart (`surface="soft"`) in de zijbalk: een formulier met een GET naar `/nieuws`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Bronnen") en de knop "Toon".
-Er is een vakje per bron met minstens één kop in het archief, op alfabet, met de `slug` als waarde.
-De knop blijft ook met JavaScript, en het formulier werkt zonder.
+Het filter staat in een lichtblauwe kaart (`surface="soft"`) in de zijbalk: een formulier met een GET naar `/nieuws`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Bronnen").
+Er is een vakje per bron met minstens één kop in het archief, met de `slug` als waarde.
+Leeuwarder Courant en Omrop Fryslân staan direct in de kaart, in die volgorde; de andere staan op alfabet in de uitklapper "Meer bronnen" (#2546).
+Die staat open als bij het laden een bron erin gekozen is.
+Met JavaScript past een vinkje de keuze meteen toe, zonder de pagina opnieuw te laden (`FilterForm`): de focus blijft op het vinkje, de lijst begint op pagina 1 en een schermlezer hoort dat de lijst is bijgewerkt.
+Zonder JavaScript staat de knop "Toon" er.
 Zonder vinkje en met alle vinkjes toont de pagina alle koppen, op het adres zonder `bron`: `/nieuws`.
 Met één of meer vinkjes (maar niet alle) staan er alleen koppen van die bronnen, op `/nieuws?bron=leeuwarder-courant&bron=nos`, in de volgorde van de lijst.
 Met precies één vinkje staat de naam van de bron niet bij elke kop (`showSource` van `NewsItem`), want de kop van de pagina noemt hem al; een schermlezer hoort hem nog wel.
 De functies die het adres lezen en maken staan in `src/archive-query.ts`.
 Op een smal scherm staat de zijbalk onder de lijst en de paginering, want de zijbalk komt na de hoofdkolom in de bron en het designsysteem laat de volgorde van de bron en van het scherm gelijk.
-Zonder bronnen is er geen filter, en zonder artikel en afleveringen geen zijbalk.
+Zonder bronnen is er geen filter, en zonder filter en artikel geen zijbalk.
 De pagina heeft een hoofdkolom van 46 rem, 2 rem ruimte en een kolom van 16 rem voor het filter (`columns="narrow-side"` op `Page.Main`), samen de 64 rem van de pagina.
 Zonder zijbalk heeft de hoofdkolom de gewone breedte van 38 rem.
 De slug komt uit de kolom `slug` van `sources`, die de seed voor elke bron met koppen vastlegt (`packages/db/src/seed.ts`), dus een andere naam verandert het adres niet.
@@ -1314,9 +1316,9 @@ De pagina is het item Nieuws in het hoofdmenu, met de balk van Nieuws eronder (z
 `/nieuws/podcasts` toont de afleveringen van de podcasts die aanstaan, nieuwste eerst, 25 per pagina, elk als `NewsItem`: de titel als link naar de pagina van de aflevering bij de maker (bij de Sportcast de pagina van de video op YouTube), de naam van de podcast en de tijd.
 Achter de naam staan de feiten die de feed geeft, als `details` van de `NewsItem`: het seizoen en het nummer, zoals "seizoen 9, aflevering 16" of "aflevering 120", en de duur, zoals "37 min" of "1 uur 12 min" (`episodeDetails` in `src/news.ts`).
 Een aflevering van deze week heeft de korte dag en de tijd, zoals "wo 14:05"; een oudere heeft de datum, met het jaar als dat niet dit jaar is, want de lijst gaat jaren terug.
-Het filter staat in een lichtblauwe kaart (`surface="soft"`) bovenaan de zijbalk: een formulier met een GET naar `/nieuws/podcasts`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Podcasts") en de knop "Toon".
+Het filter staat in een lichtblauwe kaart (`surface="soft"`) bovenaan de zijbalk: een formulier met een GET naar `/nieuws/podcasts`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Podcasts").
 Er is een vakje per podcast met afleveringen, op alfabet, met de `slug` als waarde, dus een andere naam verandert het adres niet (de kolom `slug` van `sources`).
-De knop blijft ook met JavaScript, en het formulier werkt zonder.
+Met JavaScript past een vinkje de keuze meteen toe, zoals op `/nieuws` (`FilterForm`); zonder JavaScript staat de knop "Toon" er.
 Zonder vinkje en met alle vinkjes toont de pagina alle afleveringen, op het adres zonder `podcast`: `/nieuws/podcasts`.
 Met één of meer vinkjes (maar niet alle) staan er alleen afleveringen van die podcasts, op `/nieuws/podcasts?podcast=omroep-abe&podcast=radio-camataru`, in de volgorde van de lijst.
 De queries nemen de slugs als `podcasts` (`listPodcastEpisodes` en `countPodcastEpisodes` in `packages/db/src/queries.ts`).
