@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@fansite/design-system": "workspace:*",
-    "nodemailer": "10.6.7",
+    "nodemailer": "10.6.10",
     "zod": "4.6.7"
   },
   "devDependencies": {
