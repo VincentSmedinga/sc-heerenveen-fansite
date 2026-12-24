@@ -28,3 +28,4 @@
 - **Later:** zie _Het blok onder een doelpuntenmaker begint ook op een telefoon bij de naam_ (13 december 2026, #2087): het blok neemt niet meer onder 26 rem de hele breedte, maar pas onder 14 rem.
 - **Later:** op papier staan de pijl en haar kolom er niet (14 december 2026, #2111).
   Een geopende rij staat er wel; zie _Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst_.
+- **Later:** onder de wedstrijden staat sinds 24 december 2026 ook een link naar de pagina met al zijn doelpunten (#2525); zie _Elke soort lijst van een speler heeft een eigen pagina_.
