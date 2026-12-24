@@ -166,7 +166,7 @@ await close()
 ## Refresh changed facts
 
 `introductions check`, without slugs, names the players whose sheet changed since their text was written.
-The sheet of a player of the current squad changes with every match.
+The sheet of a player of the current squad changes as he plays.
 Those texts are refreshed every quarter, in the first week of March, June, September and December (#2501).
 Read the new sheet beside the old text, rewrite what no longer holds or misses the story, set the new `factsHash`, and set `round` to the number of this issue.
 Change only those texts, in a pull request of their own.
