@@ -121,9 +121,9 @@ describe('import.mjs --check-mail', () => {
   })
 
   it('runs from the bundle without a database, and ends with 1 on a refused login', async () => {
-    const { env } = await start()
-    const run = (settings: Record<string, string>) =>
-      promisify(execFile)(process.execPath, [bundle, '--check-mail'], {
+    const { env, received } = await start()
+    const run = (settings: Record<string, string>, mode = '--check-mail') =>
+      promisify(execFile)(process.execPath, [bundle, mode], {
         cwd: folder,
         env: { ...settings, NODE_EXTRA_CA_CERTS: certificate.file, PATH: process.env['PATH'] },
       }).then(
@@ -135,6 +135,9 @@ describe('import.mjs --check-mail', () => {
       )
 
     await expect(run(env)).resolves.toMatchObject({ code: 0 })
+    expect(received).toEqual([])
+    await expect(run(env, '--test-mail')).resolves.toMatchObject({ code: 0 })
+    expect(received).toHaveLength(1)
 
     const refused = await run({ ...env, SMTP_PASSWORD: 'fout-wachtwoord' })
 
