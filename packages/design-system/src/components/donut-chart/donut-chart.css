@@ -48,6 +48,12 @@
     gap: var(--hf-space-xs);
     grid-template-columns: minmax(0, 1fr);
     inline-size: 100%;
+
+    /*
+     * In a grid, `justify-self` centres it, not only `margin-inline`: the image of a card
+     * copies the styles the browser works out, and there an auto margin in a grid is 0.
+     */
+    justify-self: center;
     margin-inline: auto;
     max-inline-size: 20rem;
     min-inline-size: 0;
@@ -275,12 +281,14 @@
     );
     --hf-donut-total-over: calc((var(--hf-donut-total-across) - var(--hf-donut-hole)) * 1000);
 
-    align-self: start;
+    place-self: start center;
     color: var(--hf-colour-text-heading);
     font-size: var(--hf-figure-large-font-size);
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
     inline-size: fit-content;
+
+    /* As for the chart, so the image of a card keeps the total in the middle. */
     line-height: 1;
 
     /* stylelint-disable-next-line declaration-property-value-allowed-list -- it pulls the total up into the hole */
