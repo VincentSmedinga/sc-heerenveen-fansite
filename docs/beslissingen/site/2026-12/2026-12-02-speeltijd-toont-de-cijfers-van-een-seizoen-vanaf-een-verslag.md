@@ -9,3 +9,4 @@
 - **Alternatieven:** een drempel van de helft van de gespeelde wedstrijden, met daaronder de zin zonder opstellingen en een link naar Doelpunten.
 - **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de zin voor een seizoen zonder verslag noemt geen assists meer ("Van 1995/96 hebben we geen opstellingen of minuten."), en Doelpunten heeft een eigen regel.
 - **Later:** zie _Speeltijd begint met Alle spelers, en Wie stond waar? heet Basisspelers per positie_ (21 december 2026): het tweede kerngetal is "keer de nul gehouden" in plaats van "doelpunten met een assist".
+- **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.

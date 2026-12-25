@@ -22,6 +22,7 @@ import type {
 
 import { clubColourOf } from './club-colours.ts'
 import { withSeasonNames } from './club-name-periods.ts'
+import { countsForPlayers } from './counted-reports.ts'
 import { hasPlayer } from './person-slugs.ts'
 import { refereeNameColumns, withRefereeName } from './referees.ts'
 import {
@@ -59,8 +60,6 @@ export type LineUpMatch = {
   placesUnknown: boolean
   /** Our starters in the order of the report; empty without a report. */
   players: LineUpPlayer[]
-  /** Whether it has a report that is `klaar`. */
-  reported: boolean
   /** Where the report comes from (`match_reports.source`), or null. */
   source: null | string
 }
@@ -76,21 +75,21 @@ export type LineUpPlayer = {
 }
 
 /**
- * What a player did in the matches with a report that is `klaar`. `matches` is the number of
- * matches he played (in the line-up or from the bench), `starts` the line-ups, `substitutions`
- * the times he came on, `substitutedOff` the times he went off for another player (not a red
- * card), `wholeMatches` the line-ups in which he was not taken off and not sent off (a red or
- * yellow-red card), as in `wholeMatches` of `playerSeasonsOf` and with extra time counting as
- * part of the match, `minutes` the minutes from `minutesPlayed`, and `goals` the goals he
- * scored without own goals, `penalties` those of them that were penalties (#2299), and
- * `assists` are the goals he gave. `cleanSheets` are the line-ups in
- * which he was not taken off and not sent off and we conceded no goal, extra time included and
- * a penalty shoot-out not (#1894): it is for the goalkeepers, so the pages read it only for a
- * player whose `personLine` is `doelman`. A match that is `bezig` counts for nobody. A player
+ * What a player did in the matches whose report counts (`countsForPlayers`). `matches` is the
+ * number of matches he played (in the line-up or from the bench), `starts` the line-ups,
+ * `substitutions` the times he came on, `substitutedOff` the times he went off for another
+ * player (not a red card), `wholeMatches` the line-ups in which he was not taken off and not
+ * sent off (a red or yellow-red card), as in `wholeMatches` of `playerSeasonsOf` and with extra
+ * time counting as part of the match, `minutes` the minutes from `minutesPlayed`, and `goals`
+ * the goals he scored without own goals, `penalties` those of them that were penalties (#2299),
+ * and `assists` are the goals he gave. `cleanSheets` are the line-ups in which he was not taken
+ * off and not sent off and we conceded no goal, extra time included and a penalty shoot-out not
+ * (#1894): it is for the goalkeepers, so the pages read it only for a player whose `personLine`
+ * is `doelman`. A report that does not count (`countsForPlayers`) counts for nobody. A player
  * of ours who was on the bench and did not come on has an entry with zeros, so he does not
  * disappear from a list of all the players of the reports. `substituteMatches` are the matches
- * of the `substituteGoals` (#2098), in no particular order: their goals by the player add up
- * to that number.
+ * of the `substituteGoals` (#2098), in no particular order: their goals by the player add up to
+ * that number.
  */
 export type PlayerReportStats = {
   assists: number
@@ -215,7 +214,9 @@ export type SeasonLineUps = {
   names: Map<number, ReportedPlayerName>
 }
 
-/** A match of a season with the status of its report: `null` for a match without a report. */
+/**
+ * A match of a season with the status of its report: `null` for a match without a report.
+ */
 export type SeasonMatchReport = Pick<
   Match,
   | 'competition'
@@ -229,7 +230,12 @@ export type SeasonMatchReport = Pick<
   | 'opponent'
   | 'round'
   | 'status'
-> & { reportSource: null | string; reportStatus: MatchReportStatus | null }
+> & {
+  /** Whether it counts for the figures of our players (`countsForPlayers`). */
+  counted: boolean
+  reportSource: null | string
+  reportStatus: MatchReportStatus | null
+}
 
 /**
  * A report as it is stored: the report itself, the players, and the events in the order of the
@@ -413,6 +419,7 @@ export async function listSeasonReports(db: ReportDatabase, season: string): Pro
   return db
     .select({
       competition: matches.competition,
+      counted: sql<boolean>`${countsForPlayers()}`.mapWith(Boolean),
       extraTime: matches.extraTime,
       goalsAgainst: matches.goalsAgainst,
       goalsFor: matches.goalsFor,
@@ -531,16 +538,16 @@ export async function readMatchReport(db: ReportDatabase, matchId: number): Prom
 
 /**
  * The numbers of the players of ours in the reports of a season, one entry for each player who
- * played, by name. With `competition` (one, or a list) only the matches of those competitions
- * count. A player who is no longer in `players` has no entry, since his rows no longer point
- * to him.
+ * played, by name. A report counts by `countsForPlayers`, finished or not. With `competition`
+ * (one, or a list) only the matches of those competitions count. A player who is no longer in
+ * `players` has no entry, since his rows no longer point to him.
  */
 export async function readPlayerReportStats(
   db: ReportDatabase,
   season: string,
   competition?: Competition | readonly Competition[],
 ): Promise<PlayerReportStats[]> {
-  const finished = await db
+  const counted = await db
     .select({
       competition: matches.competition,
       extraTime: matches.extraTime,
@@ -549,12 +556,10 @@ export async function readPlayerReportStats(
       round: matches.round,
     })
     .from(matches)
-    .innerJoin(matchReports, eq(matchReports.matchId, matches.id))
     .where(
       and(
         eq(matches.season, season),
-        eq(matches.status, 'played'),
-        eq(matchReports.status, 'klaar'),
+        countsForPlayers(),
         ...(competition === undefined
           ? []
           : [
@@ -566,11 +571,11 @@ export async function readPlayerReportStats(
       ),
     )
 
-  if (finished.length === 0) {
+  if (counted.length === 0) {
     return []
   }
 
-  const ids = finished.map((match) => match.id)
+  const ids = counted.map((match) => match.id)
   const [appearances, substitutions, cards, goals] = await Promise.all([
     selectReportAppearances(db).where(inArray(matchAppearances.matchId, ids)),
     db.select().from(matchSubstitutions).where(inArray(matchSubstitutions.matchId, ids)),
@@ -579,7 +584,7 @@ export async function readPlayerReportStats(
   ])
   const stats = new Map<number, PlayerReportStats>()
 
-  for (const match of finished) {
+  for (const match of counted) {
     const ofMatch = <T extends { matchId: number }>(rows: T[]) => rows.filter((row) => row.matchId === match.id)
     const players = ofMatch(appearances)
     const report: ReportForRules = {
@@ -843,7 +848,6 @@ export async function readSeasonLineUps(db: ReportDatabase, season: string): Pro
       id: row.id,
       placesUnknown: reportPlacesUnknown(row),
       players: [],
-      reported: row.reportStatus === 'klaar',
       source: row.source,
     }
 

@@ -3,6 +3,7 @@ import type { Competition } from '@fansite/db/schema'
 import type { SeasonPitchPlace, SeasonPitchStarter, SeasonPitchTablePlace } from '@fansite/design-system'
 
 import { parseFormation } from '@fansite/design-system'
+import { lineUpSize } from '@fansite/shared/match-report'
 
 import { type CompetitionChoice, competitionChoices, countsFor, leagueLabel } from './competition'
 import { pitchNameOf } from './match-page'
@@ -23,9 +24,6 @@ export const fewestMatches = 5
 
 /** A second name shows when he began at least one in this many of the matches. */
 const secondNameShare = 5
-
-/** The players of a line-up. */
-const lineUpSize = 11
 
 export type SeasonPitchFigures = {
   /** The line under the heading: the season and the matches it counts. */
@@ -50,8 +48,8 @@ type CountedMatch = LineUpMatch & { formation: string }
 function counted(match: LineUpMatch): CountedMatch[] {
   const rows = parseFormation(match.formation)
 
-  return match.reported &&
-    !match.placesUnknown &&
+  // Eleven of ours in the line-up is the rule of `countsForPlayers`.
+  return !match.placesUnknown &&
     rows !== null &&
     match.players.length === lineUpSize &&
     match.source !== centenaryBookReportSource

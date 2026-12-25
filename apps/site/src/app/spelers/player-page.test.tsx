@@ -175,7 +175,7 @@ const cupFacts = {
     season: '2003/04',
     stoppage: null,
   })),
-  matchCounts: [{ lineups: 2, played: 2, reported: 2, season: '2003/04' }],
+  matchCounts: [{ played: 2, reported: 2, season: '2003/04' }],
   minutes: [],
   players: [{ season: '2003/04', shirtNumber: 9 }],
   tables: [],
@@ -193,7 +193,7 @@ describe('the card Wedstrijd voor wedstrijd (#1880, #2474)', () => {
       starter: index !== 1,
       substituted: index === 2,
     })),
-    matchCounts: [{ lineups: 6, played: 6, reported: 6, season: '2003/04' }],
+    matchCounts: [{ played: 6, reported: 6, season: '2003/04' }],
   }
 
   beforeEach(() => {
@@ -648,7 +648,7 @@ describe('the page of a player', () => {
   })
 
   it('names his goals in the description only when we have every scorer', async () => {
-    const counts = { lineups: 0, played: 1, reported: 0, season: '2002/03' }
+    const counts = { played: 1, reported: 0, season: '2002/03' }
     const facts = {
       appearances: [],
       assists: [],
@@ -984,7 +984,18 @@ describe('the card Mijlpalen (#2475)', () => {
   const match = matchOf(1, 'Eredivisie')
   const facts = {
     ...cupFacts,
-    everyMatch: [{ match, season: '2003/04', starter: true }],
+    appearances: [
+      {
+        cameOn: false,
+        goalsAgainst: 0,
+        match,
+        red: false,
+        season: '2003/04',
+        starter: true,
+        substituted: false,
+        yellow: false,
+      },
+    ],
   }
   const bar = async () =>
     withoutIcons(
@@ -1013,7 +1024,7 @@ describe('the card Mijlpalen (#2475)', () => {
   })
 
   it('is not there, nor in the bar, without a certain row', async () => {
-    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({ ...facts, everyMatch: [], goals: [] })
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({ ...facts, appearances: [], goals: [] })
 
     expect(await render()).not.toContain('>Mijlpalen<')
     expect(await bar()).not.toContain('#mijlpalen')

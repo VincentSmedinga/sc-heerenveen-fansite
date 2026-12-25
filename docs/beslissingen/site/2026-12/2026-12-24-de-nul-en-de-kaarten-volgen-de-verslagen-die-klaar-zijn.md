@@ -8,3 +8,4 @@
 - **Alternatieven:**
   - ook verslagen tellen die nog niet klaar zijn: die kunnen nog veranderen;
   - in een seizoen met de tabel van Wikipedia niets tonen: dan verdwijnen wedstrijden die we wel kennen.
+- **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.

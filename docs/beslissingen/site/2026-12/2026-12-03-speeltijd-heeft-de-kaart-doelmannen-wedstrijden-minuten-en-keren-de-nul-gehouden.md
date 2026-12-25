@@ -30,3 +30,4 @@
 - **Alternatieven:** de nul ook voor een doelman die gewisseld werd of inviel (dan krijgen twee doelmannen in één wedstrijd de nul); een top 5 op de keren de nul (de bank en de weinig gebruikte doelmannen vallen dan weg); nieuwe woorden "Wedstrijden" en "Nul gehouden" in `tableColumns` (dan heeft dezelfde kolom op twee pagina's twee namen).
 - **Later:** zie _Speeltijd begint met Alle spelers, en Wie stond waar? heet Basisspelers per positie_ (21 december 2026): Doelmannen staat tweede in de smalle kolom, na Minuten en voor Kaarten.
 - **Later:** zie _De kolom heet "de nul"_ (23 december 2026, #2493): de kolom heet nu "de nul".
+- **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.

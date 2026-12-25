@@ -3,12 +3,12 @@ import { QueryBuilder, union } from 'drizzle-orm/mysql-core'
 
 import type { Database } from './client.ts'
 
+import { countsForPlayers } from './counted-reports.ts'
 import {
   matchAppearances,
   matchCards,
   matches,
   matchGoals,
-  matchReports,
   matchSubstitutions,
   type Person,
   persons,
@@ -136,13 +136,14 @@ const slugsOf = (rows: readonly { slug: null | string }[]) =>
 
 /**
  * The slugs of now of every person with a page of assists (#2526): at least one assist in a
- * goal that is no own goal. One query, for the sitemap.
+ * goal that is no own goal, in a match whose report counts for our players
+ * (`countsForPlayers`). One query, for the sitemap.
  */
 export async function playerAssistSlugs(db: Pick<Database, 'select'>): Promise<string[]> {
   const rows = await db
     .select({ slug: persons.slug })
     .from(matchGoals)
-    .innerJoin(matches, eq(matches.id, matchGoals.matchId))
+    .innerJoin(matches, and(eq(matches.id, matchGoals.matchId), countsForPlayers()))
     .innerJoin(matchAppearances, eq(matchAppearances.id, matchGoals.assistAppearanceId))
     .innerJoin(players, and(eq(players.id, matchAppearances.playerId), eq(players.season, matches.season)))
     .innerJoin(persons, eq(persons.id, players.personId))
@@ -152,16 +153,15 @@ export async function playerAssistSlugs(db: Pick<Database, 'select'>): Promise<s
 }
 
 /**
- * The slugs of now of every person with a page of cards (#2526): at least one card in a played
- * match with a report that is `klaar`. One query, for the sitemap.
+ * The slugs of now of every person with a page of cards (#2526): at least one card in a match
+ * whose report counts for our players (`countsForPlayers`). One query, for the sitemap.
  */
 export async function playerCardSlugs(db: Pick<Database, 'select'>): Promise<string[]> {
   const rows = await db
     .select({ slug: persons.slug })
     .from(matchCards)
     .innerJoin(matchAppearances, eq(matchAppearances.id, matchCards.appearanceId))
-    .innerJoin(matches, and(eq(matches.id, matchAppearances.matchId), eq(matches.status, 'played')))
-    .innerJoin(matchReports, and(eq(matchReports.matchId, matches.id), eq(matchReports.status, 'klaar')))
+    .innerJoin(matches, and(eq(matches.id, matchAppearances.matchId), countsForPlayers()))
     .innerJoin(players, and(eq(players.id, matchAppearances.playerId), eq(players.season, matches.season)))
     .innerJoin(persons, eq(persons.id, players.personId))
     .where(and(isNotNull(persons.slug), tookPart()))
@@ -171,18 +171,14 @@ export async function playerCardSlugs(db: Pick<Database, 'select'>): Promise<str
 
 /**
  * The slugs of now of every goalkeeper and defender with a page of clean sheets (#2526): at
- * least one played match with a report that is `klaar` in which we conceded no goal and he
- * played from start to end. One query, for the sitemap.
+ * least one match whose report counts for our players (`countsForPlayers`) in which we
+ * conceded no goal and he played from start to end. One query, for the sitemap.
  */
 export async function playerCleanSheetSlugs(db: Pick<Database, 'select'>): Promise<string[]> {
   const rows = await db
     .select({ slug: persons.slug })
     .from(matchAppearances)
-    .innerJoin(
-      matches,
-      and(eq(matches.id, matchAppearances.matchId), eq(matches.status, 'played'), eq(matches.goalsAgainst, 0)),
-    )
-    .innerJoin(matchReports, and(eq(matchReports.matchId, matches.id), eq(matchReports.status, 'klaar')))
+    .innerJoin(matches, and(eq(matches.id, matchAppearances.matchId), countsForPlayers(), eq(matches.goalsAgainst, 0)))
     .innerJoin(players, and(eq(players.id, matchAppearances.playerId), eq(players.season, matches.season)))
     .innerJoin(persons, eq(persons.id, players.personId))
     .where(

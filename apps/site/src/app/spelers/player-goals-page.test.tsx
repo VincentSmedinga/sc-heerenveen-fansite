@@ -74,8 +74,8 @@ const facts: PlayerSeasonFacts = {
     },
   ],
   matchCounts: [
-    { lineups: 0, played: 34, reported: 0, season: '2003/04' },
-    { gapCompetitions: ['Eredivisie'], lineups: 0, played: 34, reported: 0, season: '2002/03', unknownScorers: 3 },
+    { played: 34, reported: 0, season: '2003/04' },
+    { gapCompetitions: ['Eredivisie'], played: 34, reported: 0, season: '2002/03', unknownScorers: 3 },
   ],
   minutes: [],
   players: [

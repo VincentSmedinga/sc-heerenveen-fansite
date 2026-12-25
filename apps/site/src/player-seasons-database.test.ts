@@ -14,9 +14,10 @@ import {
   statsApiReportSource,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
+import { fillLineUps } from '@fansite/db/test-line-ups'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { playerSeasonsOf, readPlayerSeasonFacts } from './player-seasons'
+import { playerSeasonsOf, readPlayerSeasonFacts as readFacts } from './player-seasons'
 
 let database: TestDatabase
 
@@ -30,7 +31,18 @@ afterAll(async () => {
   await database?.drop()
 })
 
+/** The matches whose line-up of ours is left short of eleven. */
+const short: number[] = []
+
+/** What is read of a person, with the other made-up reports filled up to eleven starters. */
+async function readPlayerSeasonFacts(personId: number) {
+  await fillLineUps(database.db, short)
+
+  return readFacts(personId)
+}
+
 beforeEach(async () => {
+  short.length = 0
   await database.pool.query('DELETE FROM matches')
   await database.pool.query('DELETE FROM players')
   await database.pool.query('DELETE FROM persons')
@@ -121,18 +133,18 @@ describe('reading the seasons of a person', () => {
     expect(facts.matchCounts).toEqual([
       {
         gapCompetitions: ['Eredivisie'],
-        lineups: 0,
         played: 4,
-        reported: 2,
+        reported: 3,
         season: '2003/04',
         unknownResults: 0,
         unknownScorers: 4,
       },
     ])
-    // The appearance in the report that is bezig is left out.
+    // The appearance in the report that is bezig counts too.
     expect(facts.appearances).toEqual([
       expect.objectContaining({ goalsAgainst: 0, red: true, season: '2003/04', starter: true, yellow: true }),
       expect.objectContaining({ goalsAgainst: 2, red: false, season: '2003/04', starter: true, yellow: false }),
+      expect.objectContaining({ goalsAgainst: 1, red: false, season: '2003/04', starter: true, yellow: false }),
     ])
     expect(facts.appearances[0]?.match).toMatchObject({ opponent: expect.any(String), season: '2003/04' })
     expect(facts.goals).toHaveLength(4)
@@ -140,7 +152,7 @@ describe('reading the seasons of a person', () => {
     expect(facts.assists).toEqual([
       expect.objectContaining({ match: expect.objectContaining({ id: second }), minute: null }),
     ])
-    // Every assisted goal of ours counts as known; the share is over the finished reports.
+    // The goals of the matches that count, with those that have an assist.
     expect(facts.teamAssists).toEqual([
       { assisted: 2, competition: 'Eredivisie', goals: 5, known: 2, season: '2003/04' },
     ])
@@ -153,32 +165,32 @@ describe('reading the seasons of a person', () => {
     expect([...(facts.clubMatches ?? [])].sort((a, b) => a.id - b.id)).toEqual([
       {
         competition: 'Eredivisie',
+        counted: true,
         extraTime: false,
-        finished: true,
         id: first,
         matchDate: '2003-09-01',
         season: '2003/04',
       },
       {
         competition: 'Eredivisie',
+        counted: true,
         extraTime: false,
-        finished: true,
         id: second,
         matchDate: '2003-09-02',
         season: '2003/04',
       },
       {
         competition: 'Eredivisie',
+        counted: true,
         extraTime: false,
-        finished: false,
         id: third,
         matchDate: '2003-09-03',
         season: '2003/04',
       },
       {
         competition: 'Eredivisie',
+        counted: false,
         extraTime: false,
-        finished: false,
         id: fourth,
         matchDate: '2003-09-04',
         season: '2003/04',
@@ -234,7 +246,6 @@ describe('reading the seasons of a person', () => {
       appearances: [],
       assists: [],
       clubMatches: [],
-      everyMatch: [],
       goals: [],
       matchCounts: [],
       minutes: [],
@@ -266,7 +277,9 @@ describe('reading the seasons of a person', () => {
     expect(facts.appearances.map(({ cameOn: came }) => came).sort()).toEqual([false, true])
     expect(benched).not.toBe(cameOn)
     expect(playerSeasonsOf(facts)[0]).toMatchObject({ played: 1, source: 'lineups' })
-    expect(facts.everyMatch?.map(({ match: { id }, starter }) => [id, starter])).toEqual([[second, false]])
+    expect(facts.appearances.filter((row) => row.cameOn).map(({ match: { id }, starter }) => [id, starter])).toEqual([
+      [second, false],
+    ])
   })
 })
 
@@ -291,7 +304,6 @@ describe('reading what is complete of a season (#2444)', () => {
     expect((await readPlayerSeasonFacts(personId)).matchCounts).toEqual([
       {
         gapCompetitions: ['Eredivisie'],
-        lineups: 0,
         played: 3,
         reported: 3,
         season: '2003/04',
@@ -366,9 +378,8 @@ describe('reading the minutes of a person', () => {
     expect(complete.matchCounts).toEqual([
       {
         gapCompetitions: ['Eredivisie'],
-        lineups: 2,
         played: 2,
-        reported: 1,
+        reported: 2,
         season: '2003/04',
         unknownResults: 0,
         unknownScorers: 2,
@@ -380,25 +391,24 @@ describe('reading the minutes of a person', () => {
         [second, 30],
       ]),
     )
-    // The other figures still count the finished report only.
-    expect(complete.appearances).toHaveLength(1)
-    // The card Mijlpalen counts both (#2475).
-    expect(complete.everyMatch?.map(({ match: { id } }) => id).sort()).toEqual([first, second].sort())
-    expect(playerSeasonsOf(complete)[0]).toMatchObject({ minutes: 90, source: 'some-lineups' })
+    // The other figures count both too, finished or not.
+    expect(complete.appearances.map(({ match: { id } }) => id).sort()).toEqual([first, second].sort())
+    expect(playerSeasonsOf(complete)[0]).toMatchObject({ minutes: 90, played: 2, red: 1, source: 'lineups' })
 
-    // A match with ten of our line-up, and so without it: the season has no minutes.
+    // A match with ten of our line-up counts for nothing, so the season has no minutes.
     const third = await match('2003/04', 3, 0, 'bezig')
 
-    await teamMates(third, 10)
+    await teamMates(third, 9)
+    await appear(third, playerId, 4)
+    short.push(third)
 
     const missing = await readPlayerSeasonFacts(personId)
 
     expect(missing.matchCounts).toEqual([
       {
         gapCompetitions: ['Eredivisie'],
-        lineups: 2,
         played: 3,
-        reported: 1,
+        reported: 2,
         season: '2003/04',
         unknownResults: 0,
         unknownScorers: 3,

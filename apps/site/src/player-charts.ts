@@ -193,7 +193,7 @@ const fewestPlaces = (choice: CompetitionChoice) => (choice === 'all' || choice 
 /**
  * The rows of the card Wedstrijd voor wedstrijd (#2008), a row per season, the oldest on top,
  * with a place per played match of the club in the competitions of the choice, by day. A match
- * with a report that is `klaar` is a bar when he was on the pitch, as high as his minutes
+ * whose report counts is a bar when he was on the pitch, as high as his minutes
  * against the length of the match (90, or 120 with extra time), in the tone of the part he
  * counts for in `PlayedHow`; else it is `not-played`, the bench and not in the squad alike. A
  * match without such a report is `no-line-up`. A season whose figures don't come from the
@@ -231,7 +231,7 @@ export function howPerMatchOf(facts: PlayerSeasonFacts, choice: CompetitionChoic
     const places = inSeason.map((match): MatchBarsPlace => {
       const appearance = onPitch.get(match.id)
 
-      if (!match.finished) {
+      if (!match.counted) {
         return 'no-line-up'
       }
       if (appearance === undefined) {

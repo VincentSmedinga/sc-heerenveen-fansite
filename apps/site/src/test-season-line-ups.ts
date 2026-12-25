@@ -13,7 +13,6 @@ export function lineUps(count: number, competition: LineUpMatch['competition'] =
 
       return { id: index * 100 + place, name: `Voor Speler${playerId}`, playerId }
     }),
-    reported: true,
     source: null,
   }))
 

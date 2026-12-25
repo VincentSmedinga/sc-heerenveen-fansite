@@ -242,10 +242,10 @@ async function addProefdorpStadiums(database) {
 }
 
 /**
- * A finished report of the match of last season that ended without a goal against, with a
- * made-up goalkeeper who played it whole, got a yellow card and gave an assist, so he has the
- * pages with assists, cards and clean sheets (#2526). He is new, so the site has not read his
- * seasons before.
+ * A report of the match of last season that ended without a goal against, with eleven made-up
+ * starters, so it counts for our players. One of them is a made-up goalkeeper who played it
+ * whole, got a yellow card and gave an assist, so he has the pages with assists, cards and
+ * clean sheets (#2526). He is new, so the site has not read his seasons before.
  */
 async function addProefkeeper(database) {
   const { close, pool } = connect(database)
@@ -272,6 +272,15 @@ async function addProefkeeper(database) {
       "INSERT INTO match_appearances (match_id, ours, player_id, name, starter, place) VALUES (?, 1, ?, 'Wouter Proefkeeper', 1, 1)",
       [id, playerId],
     )
+
+    // The other ten starters have no person, so they get no page of their own.
+    for (let place = 2; place <= 11; place += 1) {
+      await pool.query('INSERT INTO match_appearances (match_id, ours, name, starter, place) VALUES (?, 1, ?, 1, ?)', [
+        id,
+        `Proefmaat ${place}`,
+        place,
+      ])
+    }
 
     await pool.query(
       "INSERT INTO match_cards (match_id, ours, appearance_id, kind, minute) VALUES (?, 1, ?, 'geel', 33)",

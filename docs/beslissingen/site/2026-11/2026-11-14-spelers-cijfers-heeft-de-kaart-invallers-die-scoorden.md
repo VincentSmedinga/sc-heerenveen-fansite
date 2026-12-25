@@ -18,3 +18,4 @@
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaart staat op Speeltijd (`/spelers/speeltijd/<seizoen>`), niet meer op `/spelers/cijfers` (#1885, #1890).
 - **Later:** zie _Op de kaart Invallers die scoorden opent elke speler met de wedstrijden_ (13 december 2026, #2098): elke speler heeft een eigen rij die opent, en de zin boven de tabel telt de doelpunten.
 - **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de kaart staat op Doelpunten, in de rechterkolom naast Hattricks en Strafschoppen.
+- **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.

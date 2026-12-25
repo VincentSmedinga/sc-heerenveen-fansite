@@ -14,6 +14,7 @@ import {
   playerSeasonStats,
 } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
+import { fillLineUp } from '@fansite/db/test-line-ups'
 import { and, asc, desc, eq, inArray, isNull, notInArray } from 'drizzle-orm'
 import path from 'node:path'
 
@@ -211,6 +212,7 @@ async function addCleanSheet(db: ReturnType<typeof connect>['db']) {
     sourceName: 'Verzonnen Verdediger',
     starter: true,
   })
+  await fillLineUp(db, match.id)
 }
 
 /**
@@ -420,6 +422,8 @@ async function addLineups(db: ReturnType<typeof connect>['db']) {
         })
       }
     }
+    // Last, so the starter the forward came on for is one of the eleven.
+    await fillLineUp(db, matchId)
   }
 }
 

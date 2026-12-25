@@ -74,6 +74,7 @@ import {
   testSources,
 } from './seed.ts'
 import { createTestDatabase } from './test-database.ts'
+import { fillLineUps } from './test-line-ups.ts'
 
 let database: TestDatabase
 
@@ -2272,7 +2273,7 @@ describe('the matches and the table of a season', () => {
       expect(await listPersonBirthDates(database.db)).toEqual([{ birthDate: '1999-03-04', personId: day }])
     })
 
-    it('gives the seasons that have a finished report of a played match, oldest first', async () => {
+    it('gives the seasons of the played matches whose report has our eleven, oldest first', async () => {
       const [first, second] = madeUpMatches(now)
       const earlier = { ...second!, season: '2010/11' }
 
@@ -2283,10 +2284,12 @@ describe('the matches and the table of a season', () => {
 
       expect(await listReportSeasons(database.db)).toEqual([])
 
-      await database.db.insert(matchReports).values({ matchId: idOf(first!.season), status: 'bezig' })
+      // A report without the eleven of ours counts for nothing, also when it is finished.
+      await database.db.insert(matchReports).values({ matchId: idOf(first!.season), status: 'klaar' })
+      await database.db.insert(matchReports).values({ matchId: idOf('2010/11'), status: 'bezig' })
       expect(await listReportSeasons(database.db)).toEqual([])
 
-      await database.db.insert(matchReports).values({ matchId: idOf('2010/11'), status: 'klaar' })
+      await fillLineUps(database.db, [idOf(first!.season)])
       expect(await listReportSeasons(database.db)).toEqual(['2010/11'])
     })
 

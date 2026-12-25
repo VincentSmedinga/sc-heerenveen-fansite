@@ -43,7 +43,7 @@ const facts = (over: Partial<PlayerSeasonFacts>): PlayerSeasonFacts => ({
   ...over,
 })
 
-const complete = (season: string) => ({ lineups: 0, played: 34, reported: 0, season })
+const complete = (season: string) => ({ played: 34, reported: 0, season })
 const gappy = (season: string, gapCompetitions: Competition[]) => ({
   ...complete(season),
   gapCompetitions,

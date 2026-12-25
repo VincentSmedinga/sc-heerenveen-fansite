@@ -48,16 +48,16 @@ const assist = (of: CareerMatch, minute: null | number = 10) => ({
   stoppage: null,
 })
 
-const clubMatch = (of: CareerMatch, finished: boolean) => ({
+const clubMatch = (of: CareerMatch, counted: boolean) => ({
   competition: of.competition,
+  counted,
   extraTime: false,
-  finished,
   id: of.id,
   matchDate: of.matchDate,
   season: of.season,
 })
 
-const counts = (season: string, reported: number, played = 2) => ({ lineups: 0, played, reported, season })
+const counts = (season: string, reported: number, played = 2) => ({ played, reported, season })
 
 const team = (over: Partial<TeamAssists> = {}): TeamAssists => ({
   assisted: 7,
