@@ -1205,6 +1205,10 @@ export function ScoreCountsCard({
   )
 }
 
+/** The goals of the matches of a card in words. */
+const goalsSentence = (goals: { against: number; for: number }) =>
+  `Doelpunten: ${formatNumber(goals.for)} voor, ${formatNumber(goals.against)} tegen.`
+
 /** How many matches the scores in `counts` come to. */
 export const playedOfCounts = (counts: ScoreCount[]) => counts.reduce((sum, count) => sum + count.count, 0)
 
@@ -1242,6 +1246,7 @@ export function ScoreCountsView({
   counts,
   empty,
   goals,
+  rings = true,
   search,
   season,
   since,
@@ -1254,6 +1259,8 @@ export function ScoreCountsView({
   counts: ScoreCount[]
   empty: string
   goals?: undefined | { against: number; for: number }
+  /** Without rings: the tables alone, with no swatches, and the `goals` as a sentence. */
+  rings?: boolean
   /** The links to the matches behind each score: its row header becomes a link. */
   search?: MatchLinks | undefined
   season?: string | undefined
@@ -1291,7 +1298,11 @@ export function ScoreCountsView({
       ) : (
         <>
           <Layout>
-            {goals === undefined ? (
+            {!rings ? (
+              goals === undefined ? null : (
+                <Text>{goalsSentence(goals)}</Text>
+              )
+            ) : goals === undefined ? (
               <DonutChart ranked slices={slices} />
             ) : (
               <>
@@ -1310,7 +1321,7 @@ export function ScoreCountsView({
                     title="Doelsaldo"
                   />
                 </DonutChart.Group>
-                <Text className="hf-visually-hidden">{`Doelpunten: ${formatNumber(goals.for)} voor, ${formatNumber(goals.against)} tegen.`}</Text>
+                <Text className="hf-visually-hidden">{goalsSentence(goals)}</Text>
               </>
             )}
             <DataTable.Group rowLength={scoreRowLength(counts)}>
@@ -1333,7 +1344,8 @@ export function ScoreCountsView({
                         ...(link === undefined
                           ? {}
                           : { display: rowLinkText(label, link, `met ${label}`), href: link.href }),
-                        marker: <DonutChart.Swatch index={index} ranked slices={slices} />,
+                        // A swatch is the key to the ring, so without rings there is none.
+                        ...(rings ? { marker: <DonutChart.Swatch index={index} ranked slices={slices} /> } : {}),
                         note: outcomeWords[outcome],
                       }
                     })}

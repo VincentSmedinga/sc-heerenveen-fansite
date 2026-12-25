@@ -13,6 +13,9 @@ import { testclub } from './test-opponents'
 // screen reader hears old and new there, not A to Z (#1762).
 const matches = [
   { day: '2025-08-10', opponent: 'Zeeclub', season: '2025/26' },
+  // The card of a club has its table from four known crowds.
+  { day: '2025-08-17', opponent: 'Miclub', season: '2025/26' },
+  { day: '2025-08-31', opponent: 'Noclub', season: '2025/26' },
   { day: '2025-09-14', opponent: 'Aaclub', season: '2025/26' },
 ].map(({ day, opponent, season }, index): PublicClubMatch => ({
   ...testclub.matches[0]!,

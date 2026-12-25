@@ -10,6 +10,7 @@ import {
   getClubNews,
   getClubPage,
   getClubPlaces,
+  hasClubAttendance,
   meetingsOf,
   stadiumViewsOf,
   upcomingOf,
@@ -50,7 +51,7 @@ export default async function ClubShortcuts({
     const { matches } = page
 
     items = clubShortcutsOf({
-      hasAttendance: clubAttendanceOf(matches, competition).known > 0,
+      hasAttendance: hasClubAttendance(clubAttendanceOf(matches, competition)),
       hasNews: (await getClubNews(page)).length > 0,
       hasPlaces: (await getClubPlaces(page)).length > 0,
       hasStadium: stadiumViewsOf(page.stadiums, matches).length > 0,

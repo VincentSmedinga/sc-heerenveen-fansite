@@ -181,3 +181,20 @@ describe('the bar of the page of a club', () => {
     expect(await bar('testclub')).toBeNull()
   })
 })
+
+describe('the link to Toeschouwers', () => {
+  it.each([
+    [0, true],
+    [null, false],
+  ])('follows the card for a home match with %s visitors: %s', async (attendance, linked) => {
+    vi.mocked(getClubPage).mockResolvedValue({
+      ...testclub,
+      matches: testclub.matches.map((match, index) => (index === 1 ? { ...match, attendance, home: true } : match)),
+    })
+
+    const { html, ids } = await compare('testclub')
+
+    expect(hrefs(html).includes('#toeschouwers')).toBe(linked)
+    expect(ids.has('toeschouwers')).toBe(linked)
+  })
+})

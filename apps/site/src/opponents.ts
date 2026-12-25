@@ -99,6 +99,17 @@ export function meetingsOf(matches: readonly PublicClubMatch[], choice: Competit
   )
 }
 
+/**
+ * How much the page of a club needs before a figure takes a shape (the rule "first a lower
+ * limit, then a form" of the page Gegevens tonen). With fewer played matches than
+ * `figuresMinimum` the record is a sentence and there is no card Uitslagen geteld; with fewer
+ * known crowds the card Toeschouwers says each of them in a sentence. A ring and a running
+ * average need `ringMinimum` matches. The played matches are those of the choice of
+ * competition.
+ */
+export const figuresMinimum = 4
+export const ringMinimum = 8
+
 /** How many played matches the card Wedstrijden of a club shows on a page. */
 export const meetingsPerPage = 10
 
@@ -118,9 +129,10 @@ export const clubPlacesId = 'plek-in-de-competitie'
  * in the order of a narrow screen, which is the screen the bar is for. The ids are those of
  * the headings in `OpponentViews.tsx` (a test checks it). The card Wedstrijden is there with a
  * match to show; the cards of the sidebar follow the page (see `ClubPage`): the figures need a
- * played match, the timeline needs `hasTimeline`, Doelpuntenmakers needs `hasClubScorers`, and
- * Stadion needs a stadium, Toeschouwers needs a known number at a home match (`hasAttendance`,
- * between the places and Doelpuntenmakers), and Nieuws needs a headline that names the club
+ * played match and Uitslagen geteld needs `figuresMinimum` of them, the timeline needs
+ * `hasTimeline`, Doelpuntenmakers needs `hasClubScorers`, and Stadion needs a stadium,
+ * Toeschouwers needs a known number at a home match (`hasClubAttendance`, between the places
+ * and Doelpuntenmakers), and Nieuws needs a headline that names the club
  * (between the figures and Stadion). `since` is the first season we have, as on the card.
  */
 export function clubShortcutsOf({
@@ -152,7 +164,7 @@ export function clubShortcutsOf({
           ...(hasTimeline(matches) && Number.isFinite(firstYear)
             ? [{ href: '#resultaten-sinds', label: `Resultaten sinds ${firstYear}` }]
             : []),
-          { href: `#${scoreCountsCard.id}`, label: scoreCountsCard.name },
+          ...(played >= figuresMinimum ? [{ href: `#${scoreCountsCard.id}`, label: scoreCountsCard.name }] : []),
           ...(hasPlaces ? [{ href: `#${clubPlacesId}`, label: 'Plek in de competitie' }] : []),
           ...(hasAttendance ? [{ href: `#${clubAttendanceId}`, label: 'Toeschouwers' }] : []),
           ...(hasClubScorers(matches) ? [{ href: '#doelpuntenmakers', label: 'Doelpuntenmakers' }] : []),
@@ -189,6 +201,9 @@ export type ClubAttendance = Attendance<PublicClubMatch> & {
    */
   labels: { at: number; optional: true; text: string }[]
 }
+
+/** Whether the page of a club has the card Toeschouwers: a home match has a known number. */
+export const hasClubAttendance = ({ slots }: ClubAttendance) => slots.some((slot) => slot.attendance !== null)
 
 /** Every how many seasons the chart of the visitors names a season under its bars. */
 const attendanceLabelEvery = 5
