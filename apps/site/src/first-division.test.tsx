@@ -93,7 +93,7 @@ describe('a season without a goal with a minute', () => {
   it('says so on both cards when the season is over, without asking to look again', () => {
     for (const html of [
       renderToStaticMarkup(<MatchFlowCard matches={matches} season="1992/93" surface="soft" />),
-      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={matches} season="1992/93" surface="warm" />),
+      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={matches} season="1992/93" />),
     ]) {
       expect(html).toContain(over)
       expect(html).not.toContain('Kijk straks')
@@ -106,8 +106,8 @@ describe('a season without a goal with a minute', () => {
 
     for (const html of [
       renderToStaticMarkup(<MatchFlowCard matches={partly} season="1992/93" surface="soft" />),
-      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={partly} season="1992/93" surface="warm" />),
-      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={partly} surface="warm" />),
+      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={partly} season="1992/93" />),
+      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={partly} />),
     ]) {
       expect(html).toContain('Van 2 van de 2 wedstrijden kennen we de minuten van de doelpunten niet.')
       expect(html).not.toContain('geen doelpunten met een minuut')
@@ -117,7 +117,7 @@ describe('a season without a goal with a minute', () => {
   it('asks to look again on both cards in the current season', () => {
     for (const html of [
       renderToStaticMarkup(<MatchFlowCard matches={matches} surface="soft" />),
-      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={matches} surface="warm" />),
+      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={matches} />),
     ]) {
       expect(html).toContain(current)
       expect(html).not.toContain(over)

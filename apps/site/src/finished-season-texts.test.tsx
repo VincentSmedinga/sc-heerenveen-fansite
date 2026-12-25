@@ -90,7 +90,7 @@ describe('a card without a result in a season that is over', () => {
     ],
     [
       'Uitslagen geteld',
-      (season?: string) => <ScoreCountsCard matches={none} season={season} surface="warm" />,
+      (season?: string) => <ScoreCountsCard matches={none} season={season} surface="default" />,
       'We hebben nog geen uitslagen van dit seizoen.',
       'Van 2007/08 hebben we geen uitslagen.',
     ],
