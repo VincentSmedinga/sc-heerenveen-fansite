@@ -24,7 +24,8 @@ jobs:
   deploy:
     name: Deploy to production
     runs-on: ubuntu-latest
-    # Three steps try for 15 minutes each at most and the check of the mail for 5 (scripts/retry.sh); the rest takes about ten.
+    # Three steps try for 15 minutes each at most and the check of the mail for 5 (scripts/retry.sh), and the rest takes
+    # about ten.
     timeout-minutes: 60
     environment:
       name: productie
