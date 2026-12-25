@@ -10,3 +10,4 @@
   De uitleg bij elke kaart zetten (veel herhaling op de pagina, en we hebben net vaste teksten ingekort).
   Een aparte pagina "Hoe het werkt" (een pagina meer om bij te houden, en bezoekers vinden hem minder snel).
   Niets zeggen (de achterstand en de spelling blijven onverklaard).
+- **Later:** zie _Over ons zegt in een korte lijst waar we voor staan_: het deel _Hoe we werken_ bestaat niet meer, de kaart blijft.
