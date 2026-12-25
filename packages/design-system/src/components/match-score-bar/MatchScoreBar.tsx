@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
+import { type ComponentPropsWithoutRef, type CSSProperties, Fragment } from 'react'
 
 import { homeFirst } from '../../score'
 import { classNames } from '../classNames'
@@ -31,6 +31,13 @@ export type MatchScoreBarProps = Omit<ComponentPropsWithoutRef<'div'>, 'children
 
 const ourClub = 'sc Heerenveen'
 
+/** The words of the legend, in its order: from ahead to behind. */
+const legend = [
+  ['win', 'Voorsprong'],
+  ['draw', 'Gelijk'],
+  ['loss', 'Achterstand'],
+] as const
+
 /** Below this share of the bar there is no room for the score in small letters. */
 const labelMinimumShare = 10
 
@@ -52,11 +59,12 @@ const scoreOf = (home: boolean, piece: { goalsAgainst: number; goalsFor: number 
  * where the piece is wide enough for it at the size of the text, and under the bar is a mark
  * every 15 minutes. Where the bar is too narrow for every number under the marks, as with
  * large text, only some marks have one, such as 0, 45 and 90,
- * and no two numbers touch. The bar and its marks are hidden from a screen reader; a text that
- * only they hear names the two clubs, the home club first, and gives the score of every piece
- * with its minutes. The pieces are the only place where colour means something, and the text
- * beside them says the same, so colour is never the only sign. match-score-bar.css gives it its
- * look.
+ * and no two numbers touch. Under the marks is a legend with a square and a word for each
+ * colour in this bar, so a bar without a goal has one word. The bar, its marks and the legend
+ * are hidden from a screen reader; a text that only they hear names the two clubs, the home
+ * club first, and gives the score of every piece with its minutes, so colour is never the only
+ * sign. In forced colours there is no legend, because a lead and a deficit have the same colour
+ * there. match-score-bar.css gives it its look.
  */
 export const MatchScoreBar = ({
   className,
@@ -72,6 +80,7 @@ export const MatchScoreBar = ({
     .map((piece) => `${scoreOf(home, piece, ' tegen ')} van minuut ${piece.minuteStart} tot ${piece.minuteEnd}`)
     .join('; ')
   const clubs = homeFirst(home, ourClub, opponent).join(' tegen ')
+  const outcomes = new Set(segments.map((piece) => outcomeOf(piece.goalsFor, piece.goalsAgainst)))
 
   return (
     <div {...props} className={classNames('hf-match-score-bar', className)}>
@@ -125,6 +134,18 @@ export const MatchScoreBar = ({
           />
         )}
       </div>
+      <p aria-hidden="true" className="hf-meta hf-table-legend hf-match-score-bar-legend">
+        {legend
+          .filter(([outcome]) => outcomes.has(outcome))
+          .map(([outcome, word]) => (
+            <Fragment key={outcome}>
+              <span className="hf-table-legend-item">
+                <span className={classNames('hf-match-score-bar-swatch', `hf-match-score-bar-${outcome}`)} />
+                {word}
+              </span>{' '}
+            </Fragment>
+          ))}
+      </p>
       <p className="hf-visually-hidden">
         Stand per moment, {clubs}: {description}.
       </p>

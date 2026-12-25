@@ -1693,6 +1693,13 @@ describe('the card Toeschouwers', () => {
     expect(league).not.toContain('>Competitie<')
   })
 
+  it('has bars in the green of a count, not in the grey of a draw', () => {
+    const card = section(cardAlone(<AttendanceCard competition="all" matches={[home(1, 20000)]} />), 'toeschouwers')
+
+    expect(card).toContain('hf-chart-tone-plain')
+    expect(card).not.toContain('hf-chart-tone-neutral')
+  })
+
   it('says so in a sentence, and has no chart, without a number, with only zeroes, or without a home match', () => {
     const of = (...matches: PublicMatch[]) =>
       section(cardAlone(<AttendanceCard competition="all" matches={matches} />), 'toeschouwers')

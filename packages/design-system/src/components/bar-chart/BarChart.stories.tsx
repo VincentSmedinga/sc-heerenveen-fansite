@@ -221,7 +221,7 @@ export const LargeNumbers = meta.story({
             })),
             title: 'Seizoen',
           }}
-          bars={crowds.map((value) => ({ tone: 'neutral', value }))}
+          bars={crowds.map((value) => ({ tone: 'plain', value }))}
           max={30000}
           ticks={[10000, 20000, 30000]}
         />

@@ -30,7 +30,9 @@ const meta = preview.meta({
           'Hoe de stand in een wedstrijd liep, als dunne balk met een stuk voor elke stand: groen als sc Heerenveen voor stond, grijs bij gelijkstand en rood bij achterstand.',
           'De balk is dun, met dezelfde afgeronde hoeken als elke balk. Groen is hier een voorsprong; een balk die een aantal telt is ook groen, maar grijs en rood zijn alleen een uitslag.',
           'Elke stand noemt de thuisclub eerst, ook uit; de kleuren blijven van de kant van sc Heerenveen.',
-          'De balk is versiering; een schermlezer hoort de twee clubs en per stuk de stand en de minuten, dus kleur is niet het enige teken.',
+          'Onder de balk staat een legenda met een vierkantje en een woord voor elke kleur in deze balk: bij 0–0 alleen "Gelijk".',
+          'De balk en de legenda zijn versiering; een schermlezer hoort de twee clubs en per stuk de stand en de minuten, dus kleur is niet het enige teken.',
+          'In de modus met gedwongen kleuren is de legenda niet te zien, omdat voorsprong en achterstand daar dezelfde kleur hebben.',
           'Hij is gebouwd uit `Heading` en de kleuren van een uitslag.',
         ].join('\n'),
       },
@@ -72,6 +74,11 @@ export const Away = meta.story({
 export const WithoutGoals = meta.story({
   args: { goals: [], headingLevel: 2, home: true, opponent: 'Testclub' },
   name: 'Zonder doelpunten',
+  play: async ({ canvasElement }) => {
+    const words = [...canvasElement.querySelectorAll('.hf-table-legend-item')].map((item) => item.textContent)
+
+    await expect(words).toEqual(['Gelijk'])
+  },
 })
 
 export const LostLead = meta.story({

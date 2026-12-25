@@ -5,9 +5,11 @@ import type { AllMatch } from '#src/matches'
 
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/resultaten/alle/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
+import { matchPageKey } from '#src/match-pages'
 import { getSearchWorld } from '#src/match-search-data'
 import { getAllMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
+import { getMatchPages } from '#src/report-data'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
 
@@ -20,6 +22,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getEditedMatches: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))
+vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
 vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
 vi.mock('#src/opponents', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -56,6 +59,8 @@ beforeEach(() => {
   vi.mocked(getAllMatches).mockResolvedValue(matches)
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2001/02'])
+  vi.mocked(getMatchPages).mockReset()
+  vi.mocked(getMatchPages).mockResolvedValue(new Map())
   vi.mocked(getSearchWorld).mockResolvedValue({ clubs: [], matches, seasons: [] } as never)
   vi.mocked(getSourcePages).mockResolvedValue([
     { kind: 'results', language: 'nl', readAt: new Date('2026-10-23T10:00:00Z'), season: '2025/26', title: 'x' },
@@ -203,5 +208,30 @@ describe('the page /wedstrijden/resultaten/alle', () => {
 describe('the bar "Op deze pagina:"', () => {
   it('has a link to each card of the page, in its order', async () => {
     expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(5)
+  })
+})
+
+describe('the card Records of /wedstrijden/resultaten/alle and the pages of the matches', () => {
+  // The biggest win and the match with the most goals are one match of 2001/02. The biggest
+  // loss has no page.
+  const older = matches[0]!
+  const href = '/wedstrijden/2001-02/2001-09-01-ouwe-bekende'
+
+  it('links the match that has a page, also of an older season, and leaves the others plain', async () => {
+    vi.mocked(getMatchPages).mockResolvedValue(new Map([[matchPageKey(older), { href, live: false, preview: false }]]))
+    const card = cardOf(await render(), 'records')
+
+    expect(vi.mocked(getMatchPages).mock.calls[0]?.[0]).toContainEqual(older)
+    expect(card.match(/<a [^>]*class="hf-match-link"/g)).toHaveLength(2)
+    expect(card).toContain(`href="${href}"`)
+    expect(card.match(/<p class="hf-match-clubs"/g)!.length).toBeGreaterThan(2)
+    // The name of the link is the line with the two clubs and the result.
+    expect(card.match(/<a class="hf-match-link"[\s\S]*?<\/a>/)?.[0].replaceAll(/<[^>]*>/g, '')).toContain(
+      'Ouwe Bekende',
+    )
+  })
+
+  it('has no links without a page of any match', async () => {
+    expect(cardOf(await render(), 'records')).not.toContain('hf-match-link')
   })
 })

@@ -404,7 +404,7 @@ export function ClubAttendanceCard({
       </Heading>
       <BarChart
         axis={{ labels, title: 'Seizoen' }}
-        bars={slots.map(({ attendance: value }) => (value === null ? null : { tone: 'neutral', value }))}
+        bars={slots.map(({ attendance: value }) => (value === null ? null : { tone: 'plain', value }))}
         max={max}
         ticks={ticks}
         tickText={formatNumber}
@@ -558,6 +558,7 @@ export function ClubSummaryCard({
   competitions,
   name,
   now,
+  pages,
   points = threePoints,
   since,
   source,
@@ -568,6 +569,8 @@ export function ClubSummaryCard({
   competitions: readonly string[]
   name: string
   now: Date
+  /** The pages of the matches that have one (see `getMatchPages`): the records link to them. */
+  pages?: ReadonlyMap<string, MatchPage> | undefined
   points?: PointsCount
   since: string
   /** Where the matches of the summary come from, for the credit under the image. */
@@ -604,7 +607,7 @@ export function ClubSummaryCard({
         <DescriptionList stacked>
           {lines.map(({ label, match }) => (
             <DescriptionList.Item key={label} term={label}>
-              <MeetingLine choice={choice} match={match} now={now} />
+              <MeetingLine choice={choice} match={match} now={now} reportHref={pages?.get(matchPageKey(match))?.href} />
             </DescriptionList.Item>
           ))}
         </DescriptionList>
@@ -1062,7 +1065,17 @@ function LastWinPanel({
  * One played match against the club, for the cards that pick matches out. The competition is
  * on the line only when the choice is all competitions: under one competition it repeats.
  */
-function MeetingLine({ choice, match, now }: { choice: CompetitionChoice; match: Meeting; now: Date }) {
+function MeetingLine({
+  choice,
+  match,
+  now,
+  reportHref,
+}: {
+  choice: CompetitionChoice
+  match: Meeting
+  now: Date
+  reportHref?: string | undefined
+}) {
   return (
     <Match
       competition={choice === 'all' ? match.competition : undefined}
@@ -1072,6 +1085,7 @@ function MeetingLine({ choice, match, now }: { choice: CompetitionChoice; match:
       {...shootOutOf(match)}
       home={match.home}
       opponent={match.opponent}
+      reportHref={reportHref}
       round={match.round}
       status="played"
     />

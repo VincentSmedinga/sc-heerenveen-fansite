@@ -2,9 +2,9 @@
  * How the score stood during a match: a thin bar with a piece for each score, the score as
  * small text above a piece that is wide enough, and a mark every 15 minutes under it, with the
  * minute where there is room. The component gives each element its place as a share of the
- * bar, in custom properties, and the rows stack on top of each other. The bar is decoration for
- * a screen reader (aria-hidden), and the text for a screen reader has the same scores, so
- * colour is never the only sign.
+ * bar, in custom properties, and the rows stack on top of each other, with a legend of the
+ * colours under them. The bar and the legend are decoration for a screen reader (aria-hidden),
+ * and the text for a screen reader has the same scores, so colour is never the only sign.
  */
 
 @layer hf.components {
@@ -104,6 +104,21 @@
     }
   }
 
+  /* The legend is in the Meta style. A square is the colour of its pieces, so 3:1 too. */
+  .hf-match-score-bar-legend {
+    margin-block: 0;
+  }
+
+  .hf-match-score-bar-swatch {
+    background-color: color-mix(in srgb, var(--hf-match-score-bar-colour) 80%, transparent);
+    block-size: 1rem;
+    border-radius: 0.25rem;
+    display: inline-block;
+    inline-size: 1rem;
+    margin-inline-end: var(--hf-space-xs);
+    vertical-align: -0.1875rem;
+  }
+
   .hf-match-score-bar-win {
     --hf-match-score-bar-colour: var(--hf-colour-outcome-win);
   }
@@ -125,6 +140,11 @@
 
     .hf-match-score-bar-draw {
       background-color: GrayText;
+    }
+
+    /* A lead and a deficit have the same colour here, so a legend would say nothing. */
+    .hf-match-score-bar-legend {
+      display: none;
     }
   }
 
