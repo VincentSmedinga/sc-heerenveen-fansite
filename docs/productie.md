@@ -295,6 +295,10 @@ Een agent vraagt eerst.
    Vul bij `environment` `productie` in en vul de rest in zoals op acceptatie.
 4. Kijk in de samenvatting van de run welke dump hij maakte, en lees het logboek van de laatste stap.
 
+Start een import opnieuw met _Run workflow_, niet met _Re-run_.
+Met _Re-run failed jobs_ draait de eerste taak niet opnieuw als ze al geslaagd was.
+Dan kijkt niemand of er een deploy wacht.
+
 - De eerste taak van de run (_Check the environment and the ref_) weigert met een melding, voordat hij een geheim gebruikt:
   een branch, een tag die niet op `main` staat of een andere versie heeft dan `package.json`, en elke tag zolang een deploy van productie draait of wacht.
   Kies bij een branch de tag, en start de import na een deploy opnieuw.

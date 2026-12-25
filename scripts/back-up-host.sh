@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Makes a dump of the database on the host over SSH, with `backup.mjs` of the version of the
 # app that is there now (see docs/back-ups.md). It is the one dump step of the deploys
-# (.github/actions/deploy) and of the workflows that change the data on acceptance. A dump that
+# (.github/actions/deploy) and of the workflows that change the data on a host. A dump that
 # fails, and a host that can't be reached, turn the step red, so nothing after it runs.
 #
 # It takes SSH_USER, SSH_HOST, DEPLOY_PATH, ENV_FILE (the name of the file with settings in the

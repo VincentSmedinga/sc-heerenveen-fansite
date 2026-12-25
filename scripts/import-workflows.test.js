@@ -248,6 +248,7 @@ describe('the steps the imports share', () => {
       const workflow = read('workflows/import-old-site.yml')
       const check = (ACTION) => bash(script(workflow, 'Check the action', 6), { ACTION })
 
+      assert.match(workflow, /\n {6}action:\n {8}default: import\n/u)
       assert.match(workflow, /\n {8}options:\n {10}- import\n {10}- report\n {10}- status\n/u)
       assert.equal(check('import').outputs, 'options=--old-site\nback-up=true\nsummary=\n')
       assert.equal(check('report').outputs, 'options=--old-site --report\nback-up=false\nsummary=markdown\n')
