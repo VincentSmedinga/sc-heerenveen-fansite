@@ -888,10 +888,10 @@ export const MoreColumnsOnlyLater = meta.story({
   },
   render: () => (
     <>
-      {renderLater('23rem', 'breed', 'Zonder knop')}
+      {renderLater('22rem', 'breed', 'Zonder knop')}
       {renderLater('16rem', 'smal', 'Met knop')}
       {renderLater(
-        '23rem',
+        '22rem',
         'uitklapper-breed',
         'Uitklapper zonder knop',
         <Disclosure open summary="Leeftijd per seizoen">
@@ -907,7 +907,7 @@ export const MoreColumnsOnlyLater = meta.story({
         </Disclosure>,
       )}
       {renderLater(
-        '23rem',
+        '22rem',
         'twee-breed',
         'Twee tabellen zonder knop',
         <>
