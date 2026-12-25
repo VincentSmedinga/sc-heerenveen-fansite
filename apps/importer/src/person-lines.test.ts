@@ -13,6 +13,37 @@ describe('the list of lines of persons', () => {
     expect(lines.get('Stanley MacDonald')).toBe('verdediger')
   })
 
+  it('makes the sixteen persons of #2569 whom Wikidata keeps too far back forwards', () => {
+    const lines = lineMap(personLines)
+    const forwards = [
+      'Alireza Jahanbakhsh',
+      'Antoine Colassin',
+      'Bilal Başacıkoğlu',
+      'Filip Stevanović',
+      'Ignacio Tuhuteru',
+      'Loizos Loizou',
+      'Luciano Narsingh',
+      'Marco Rojas',
+      'Patrik Ingelsten',
+      'Rajiv van La Parra',
+      'Reza Ghoochannejhad',
+      'Romeo Wouden',
+      'Sebastiaan Steur',
+      'Tarik Elyounoussi',
+      'Tarik Kada',
+      'Yanic Wildschut',
+    ]
+
+    expect(forwards.map((title) => lines.get(title))).toEqual(forwards.map(() => 'aanvaller'))
+  })
+
+  it('makes Caner Cavlan and Mats Köhlert defenders, as #2569 says', () => {
+    const lines = lineMap(personLines)
+
+    expect(lines.get('Caner Cavlan')).toBe('verdediger')
+    expect(lines.get('Mats Köhlert')).toBe('verdediger')
+  })
+
   it('names each person once, so no entry silently wins over another', () => {
     const titles = personLines.map(({ title }) => title)
 
