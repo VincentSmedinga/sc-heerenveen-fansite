@@ -1,6 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
+import { readPlayerReportStats } from '@fansite/db/match-reports'
 import {
   matchAppearances,
   matchCards,
@@ -415,5 +416,58 @@ describe('reading the minutes of a person', () => {
       },
     ])
     expect(playerSeasonsOf(missing)[0]?.minutes).toBeUndefined()
+  })
+
+  it('gives the same figures as the overview pages, also for a report that is bezig', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Speler' })
+    const [{ insertId: playerId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'speler', season: '2003/04', sourceName: 'Verzonnen Speler' })
+    const first = await match('2003/04', 1, 0)
+    const second = await match('2003/04', 2, 0, 'bezig')
+    const third = await match('2003/04', 3, 2, 'bezig')
+    const inFirst = await appear(first, playerId, 9)
+    const inSecond = await appear(second, playerId, 9)
+    const inThird = await appear(third, playerId, 9, false)
+    // A team-mate who makes way for him in the third match.
+    const [{ insertId: mateOff }] = await database.db
+      .insert(matchAppearances)
+      .values({ matchId: third, ours: true, place: 1, shirtNumber: 8, sourceName: 'Maat', starter: true })
+
+    await database.db
+      .insert(matchSubstitutions)
+      .values({ appearanceInId: inThird, appearanceOutId: mateOff, matchId: third, minute: 70, ours: true })
+    await database.db.insert(matchGoals).values([
+      { appearanceId: inSecond, matchId: second, ours: true, sourceName: 'Speler' },
+      { assistAppearanceId: inThird, matchId: third, ours: true, sourceName: 'Ander' },
+    ])
+    await database.db.insert(matchCards).values([
+      { appearanceId: inFirst, kind: 'geel', matchId: first, minute: 10, ours: true },
+      { appearanceId: inSecond, kind: 'geel-rood', matchId: second, minute: 80, ours: true },
+    ])
+
+    const own = playerSeasonsOf(await readPlayerSeasonFacts(personId))[0]
+    const overview = (await readPlayerReportStats(database.db, '2003/04')).find((row) => row.playerId === playerId)
+
+    expect(overview).toMatchObject({ assists: 1, goals: 1, matches: 3, starts: 2 })
+    expect({
+      assists: own?.assists,
+      cleanSheets: own?.cleanSheets,
+      goals: own?.goals,
+      minutes: own?.minutes,
+      played: own?.played,
+      red: own?.red,
+      started: own?.started,
+      yellow: own?.yellow,
+    }).toEqual({
+      assists: overview?.assists,
+      cleanSheets: overview?.cleanSheets,
+      goals: overview?.goals,
+      minutes: overview?.minutes,
+      played: overview?.matches,
+      red: (overview?.redCards ?? 0) + (overview?.yellowRedCards ?? 0),
+      started: overview?.starts,
+      yellow: (overview?.yellowCards ?? 0) + (overview?.yellowRedCards ?? 0),
+    })
   })
 })
