@@ -5,6 +5,7 @@ import Shortcuts from '#src/app/@shortcuts/wedstrijden/[seizoen]/[wedstrijd]/pag
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { getLeagueResults, getMatchData } from '#src/matches'
+import { getOldAcquaintances } from '#src/old-acquaintances'
 import {
   type ClubHeadline,
   type ClubPage,
@@ -27,6 +28,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchData: vi.fn(),
 }))
 vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
+vi.mock('#src/old-acquaintances', () => ({ getOldAcquaintances: vi.fn() }))
 vi.mock('#src/opponents', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getClubNews: vi.fn(),
@@ -159,6 +161,7 @@ beforeEach(() => {
   vi.mocked(getClubPage).mockResolvedValue({ matches: [] } as unknown as ClubPage)
   vi.mocked(getSquadPersonIds).mockReset()
   vi.mocked(getSquadPersonIds).mockResolvedValue([])
+  vi.mocked(getOldAcquaintances).mockReset()
   vi.mocked(getStadiumPlace).mockReset()
   vi.mocked(getStadiumPlace).mockResolvedValue('Testdorp')
   vi.mocked(getClubNews).mockReset()
@@ -521,5 +524,48 @@ describe('the bar "Op deze pagina:"', () => {
 
   it('is not there for an address that is not a match', async () => {
     expect(await Shortcuts({ params: params('1234') })).toBeNull()
+  })
+})
+
+describe('the card Oude bekenden (#2586)', () => {
+  const card = {
+    article: { readAt: new Date('2026-11-18T12:00:00Z'), title: 'Testdorp FC (voetbalclub)' },
+    players: [{ facts: '2012/13 · 2 doelpunten', href: '/spelers/jan-oud', key: '1', rest: 'Jan', surname: 'Oud' }],
+    seasons: ['2012/13'],
+  }
+
+  it('shows nothing, and no link in the bar, without such a player', async () => {
+    expect(plain(await render())).not.toContain('Oude bekenden')
+  })
+
+  it('stands after Vorm with a list, a link to the player and the line about what counts', async () => {
+    vi.mocked(getOldAcquaintances).mockResolvedValue(card)
+
+    const html = await render()
+    const headings = html.match(/<h2[^>]*>.*?<\/h2>/g)?.map((heading) => plain(heading))
+
+    expect(headings?.slice(headings.indexOf('Vorm'), headings.indexOf('Vorm') + 2)).toEqual(['Vorm', 'Oude bekenden'])
+    expect(html).toMatch(/<ul[^>]*role="list"[^>]*><li[^>]*><a[^>]*href="\/spelers\/jan-oud"/u)
+    expect(plain(html)).toContain('Nu in de selectie van Testdorp FC, eerder bij ons.')
+    expect(plain(html)).toContain('2012/13 · 2 doelpunten')
+    expect(plain(html)).toContain(
+      'Wie in onze eerste selectie zat of voor ons speelde. Doelpunten in alle competities, zonder eigen doelpunten.',
+    )
+  })
+
+  it('credits the article of the club and the pages of the seasons it names', async () => {
+    vi.mocked(getOldAcquaintances).mockResolvedValue(card)
+
+    const html = await render()
+
+    expect(html).toContain('https://nl.wikipedia.org/wiki/Testdorp_FC_(voetbalclub)')
+    expect(plain(html)).toContain('Eredivisie 2012/13')
+  })
+
+  it('has its link in the bar Op deze pagina', async () => {
+    vi.mocked(getOldAcquaintances).mockResolvedValue(card)
+
+    // Gegevens, Stand, Vorm, Oude bekenden and In het nieuws: the bar links to each.
+    expect(expectShortcuts(await Shortcuts({ params: params() }), await render())).toBe(5)
   })
 })

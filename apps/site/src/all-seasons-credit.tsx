@@ -19,6 +19,8 @@ export type CreditSeasons = 'all' | 'games' | readonly string[]
 type SeasonsCreditOptions = {
   /** Seasons the page shows besides `seasons`, such as that of an old match with a story. */
   also?: readonly string[]
+  /** Articles besides the pages of the seasons, such as that of a club (#2586). */
+  articles?: readonly { href: string; name: string; readAt: Date }[]
   /** Whether the page shows figures from a report of TheStatsAPI (see `hasStatsApiReport`). */
   fromStatsApi?: boolean
   seasons?: CreditSeasons
@@ -40,6 +42,7 @@ const includes = (seasons: CreditSeasons, also: readonly string[], season: strin
  */
 export async function seasonsCredit({
   also = [],
+  articles = [],
   fromStatsApi = false,
   seasons = 'all',
   squadSeasons: squads = seasons,
@@ -53,6 +56,7 @@ export async function seasonsCredit({
 
     return (
       <OpponentsCredit
+        articles={articles}
         edited={edited}
         fromStatsApi={fromStatsApi}
         pages={pages}

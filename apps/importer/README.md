@@ -1763,7 +1763,9 @@ Heeft een speler met een artikel nog geen persoon, omdat Wikipedia de titel niet
 `pnpm run import:status` toont een regel met het aantal clubs, en de gebruikelijke regels voor elke club die niet gezond is, zodat een club die steeds faalt opvalt.
 Het maakt de uitkomst van `import:status` niet rood: een artikel zonder selectie komt vaak voor.
 Het wachten is `retry_at`: 7 dagen na een lezing die een antwoord kreeg, een uur na een verzoek dat faalde.
-Geen pagina van de site toont de selectie, en de site vraagt Wikipedia niets.
+De voorbeschouwing toont er de oude bekenden uit, in de kaart _Oude bekenden_ (#2586).
+Die kaart leest alleen de rijen met een persoon, en staat er niet als de selectie langer dan 28 dagen geleden is gelezen.
+De site vraagt Wikipedia zelf niets.
 
 ### Een doorverwijzing is hetzelfde artikel
 
