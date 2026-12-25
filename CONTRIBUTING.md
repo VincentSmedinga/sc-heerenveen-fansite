@@ -341,6 +341,8 @@ Wie een pull request maakt, doet dat zelf al voordat hij hem opent.
   Maten, breedtes en uitlijning krijgen geen e2e-test: die kijk je na in Storybook en in de review.
 - CI slaagt: lint, typecheck, tests, build, de toegankelijkheidscontrole, de Storybook-build en de controle van de titel.
 - De code volgt de afspraken hierboven en die in [`packages/design-system/README.md`](packages/design-system/README.md).
+- Een nieuwe of gewijzigde kaart volgt de pagina [Gegevens tonen](https://ds.heerenveen.org/?path=/docs/gegevens-tonen--documentatie) van Storybook.
+  Leg de kaart ernaast; de tekst staat in [`showing-data.mdx`](packages/design-system/src/docs/showing-data.mdx).
 - Er staan geen geheimen of persoonsgegevens in code, tests, testgegevens of logs.
   Een nieuwe omgevingsvariabele staat in `.env.example` en wordt gecontroleerd met `parseEnv` uit `@fansite/shared/env`.
 - Invoer van buiten, zoals feeds, formulieren en URL's, wordt gecontroleerd, en uitvoer wordt veilig weergegeven (geëscaped).

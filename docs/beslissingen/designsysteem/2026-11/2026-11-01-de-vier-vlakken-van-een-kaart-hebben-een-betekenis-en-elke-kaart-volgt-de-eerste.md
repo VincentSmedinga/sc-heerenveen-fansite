@@ -43,3 +43,5 @@
 - **Later:** zie _De kaart Eredivisie sinds 1990/91 op Historie toont drie clubs met ons in het midden_ (13 december 2026, #2062) in `site/`: de ranglijst in die kaart blijft wit, zoals de kaarten om haar heen (niet zacht, regel 4).
 - **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: regel 7 ("in donker zijn zacht en wit gelijk, en warm en sterk ook") klopt niet meer, want in donker zijn de vier vlakken te onderscheiden aan hun helderheid.
   De regels 1 tot en met 6 blijven.
+- **Later:** zie _Het vlak van een kaart volgt de kolom, en warm is alleen voor de site zelf_ en _Een opvallende kaart met cijfers mag sterk zijn, van een vaste lijst en hoogstens één per pagina_ (25 december 2026): voor een nieuwe of gewijzigde kaart vervallen de regels 1 tot en met 4.
+  De regel over de transparante kaart, over buurkaarten en dat kleur nooit het enige teken is, blijft.

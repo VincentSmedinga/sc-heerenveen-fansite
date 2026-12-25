@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -13,6 +15,7 @@ import { List } from '../list/List'
 import { NewsItem } from '../news-item/NewsItem'
 import { Notice } from '../notice/Notice'
 import { Page } from '../page/Page'
+import { ShortMatch } from '../short-match/ShortMatch'
 import { SourcesDisclosure } from '../sources-disclosure/SourcesDisclosure'
 import { StandingsTable } from '../standings-table/StandingsTable'
 import { Text } from '../text/Text'
@@ -55,8 +58,8 @@ const meta = preview.meta({
       description: {
         component: [
           'Een kaart zet een blok van de pagina op een eigen vlak, met een rand en ronde hoeken. Zo staat elk blok los op de pagina.',
-          'Het vlak zegt wat voor blok het is: wit voor de hoofdinhoud, sterk voor de mensen en organisaties achter de inhoud, zacht voor lijsten en records die erbij horen, warm voor iets opmerkelijks of een uitnodiging, en transparant voor een bronvermelding.',
-          'Op een zoekpagina is wat filters of een zoekveld bevat warm, en zijn de andere kaarten wit, zacht of sterk.',
+          'Welk vlak kies ik? Het vlak volgt de kolom: wit in de brede kolom, zacht in de smalle kolom, sterk voor mensen en plekken, en transparant voor een bronvermelding. Sterk mag ook voor een opvallende kaart met cijfers, maar alleen van de vaste lijst op de pagina Gegevens tonen (nu Doelpunten per kwartier) en hoogstens één per pagina. Warm is alleen voor de site zelf: nieuws van de redactie, inloggen, contact en meehelpen, zoeken en filteren, en een melding. Cijfers over wedstrijden of spelers staan nooit op warm.',
+          'Deze regel geldt voor nieuwe kaarten en voor kaarten die we wijzigen. De homepage en de kaarten van de spellen houden hun eigen regels.',
           'Buurkaarten mogen dezelfde kleur hebben, en kleur is nooit het enige teken: in donker zijn de vier vlakken vier stappen van hetzelfde blauw, en hoe belangrijker het vlak, hoe lichter.',
           'Een kaart van een spel (Foarsizzing, Útblinker, Fjouwer of Fankwis) krijgt met `game` een groot, zacht watermerk van dat spel in de rechterbovenhoek, als de kaart wit is; kies het alleen voor kaarten die bij een spel horen, en niet voor kaarten voor een account, een uitnodiging of een vraag van de Fankwis. Op papier staat het watermerk er niet.',
           'Elk spel heeft een eigen kleur voor het watermerk en de koppen: Foarsizzing rood, Útblinker paars, Fjouwer groen en Fankwis goudgeel. Een kaart van een spel is wit; geef haar alleen het zachte vlak als ze tussen de andere kaarten van haar spel moet opvallen. De naam, de tekening en de linktekst zeggen ook zonder kleur welk spel het is.',
@@ -110,32 +113,71 @@ export const Default = meta.story({
 })
 
 const surfaces: { label: string; purpose: string; surface: CardSurface }[] = [
-  { label: 'Vlak', purpose: 'De hoofdinhoud van de pagina.', surface: 'default' },
+  { label: 'Vlak', purpose: 'Een kaart in de brede kolom.', surface: 'default' },
   {
     label: 'Sterk vlak',
-    purpose: 'De mensen of organisaties achter de inhoud, of een kaart die aan hen gericht is.',
+    purpose: 'Mensen en plekken, of een opvallende kaart met cijfers van de vaste lijst.',
     surface: 'strong',
   },
   {
     label: 'Zacht vlak',
-    purpose: 'Een ranglijst, lijst, record of filter die bij de hoofdinhoud hoort, en wat de pagina aanvult.',
+    purpose: 'Een kaart in de smalle kolom.',
     surface: 'soft',
   },
-  { label: 'Warm vlak', purpose: 'Iets opmerkelijks: iets bijzonders of een uitnodiging.', surface: 'warm' },
+  {
+    label: 'Warm vlak',
+    purpose: 'De site zelf: nieuws van de redactie, inloggen, contact, zoeken of een melding.',
+    surface: 'warm',
+  },
 ]
+
+const surfaceContent: Record<Exclude<CardSurface, 'transparent'>, ReactNode> = {
+  default: newsItems,
+  soft: (
+    <List>
+      <List.Item>
+        <ShortMatch goalsAgainst={0} goalsFor={2} home href="#testclub" opponent="Testclub" />
+      </List.Item>
+      <List.Item>
+        <ShortMatch goalsAgainst={1} goalsFor={1} home={false} href="#proefstad" opponent="Proefstad SV" />
+      </List.Item>
+    </List>
+  ),
+  strong: <Text>Trainer Testman is de hoofdtrainer.</Text>,
+  warm: (
+    <Form action="/#inloggen" method="get">
+      <Text>Log in om mee te doen.</Text>
+      <Button appearance="soft" type="submit">
+        Inloggen
+      </Button>
+    </Form>
+  ),
+}
+
+// Each surface with content that belongs on it: the main column is white, the side column soft.
+const surfaceCard = (surface: Exclude<CardSurface, 'transparent'>) => {
+  const { label, purpose } = surfaces.find((item) => item.surface === surface)!
+
+  return (
+    <Card aria-labelledby={`surface-${surface}`} surface={surface}>
+      <Heading appearance={3} id={`surface-${surface}`} level={2}>
+        {label}
+      </Heading>
+      <Text>{purpose}</Text>
+      {surfaceContent[surface]}
+    </Card>
+  )
+}
 
 const renderSurfaces = () => (
   <Page.Body>
-    <Page.Main>
-      {surfaces.map(({ label, purpose, surface }) => (
-        <Card aria-labelledby={`surface-${surface}`} key={surface} surface={surface}>
-          <Heading appearance={3} id={`surface-${surface}`} level={2}>
-            {label}
-          </Heading>
-          <Text>{purpose}</Text>
-          {newsItems}
-        </Card>
-      ))}
+    <Page.Main areas={{ narrow: ['main', 'side'], wide: ['main side'] }}>
+      <Page.Cell area="main">{surfaceCard('default')}</Page.Cell>
+      <Page.Section area="side" aria-label="Zijkolom">
+        {surfaceCard('soft')}
+        {surfaceCard('strong')}
+        {surfaceCard('warm')}
+      </Page.Section>
     </Page.Main>
   </Page.Body>
 )
@@ -260,12 +302,8 @@ const renderShareable = () => (
           ]}
         />
       </Card>
-      <Card
-        aria-labelledby="share-warm"
-        shareable={{ source: <SourcesDisclosure compact lead="Gegevens van" /> }}
-        surface="warm"
-      >
-        <Heading anchor id="share-warm" level={2}>
+      <Card aria-labelledby="share-default" shareable={{ source: <SourcesDisclosure compact lead="Gegevens van" /> }}>
+        <Heading anchor id="share-default" level={2}>
           Doelpunten per kwartier
         </Heading>
         <DonutChart.Group>

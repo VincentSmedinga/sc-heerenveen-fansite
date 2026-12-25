@@ -215,5 +215,5 @@ Zo blijft een uitzondering niet hangen.
 | `src/components` | De componenten, elk met stories, tests en CSS                                    |
 | `src/utilities`  | Hulpklassen die één ding doen, zoals `hf-visually-hidden`, met stories en tests  |
 | `src/assets`     | Logo's als SVG                                                                   |
-| `src/docs`       | Huisstijl, Redactie en hulpcomponenten voor de documentatie                      |
+| `src/docs`       | Huisstijl, Redactie, Gegevens tonen en hulpcomponenten voor de documentatie      |
 | `.storybook`     | Instellingen van Storybook: themaknop, documentatie en toegankelijkheidscontrole |

@@ -291,4 +291,66 @@
     block-size: var(--hf-docs-space);
     inline-size: var(--hf-docs-space);
   }
+
+  /* The table of the page "Gegevens tonen" (DataFormsTable). */
+  ._hf-docs-forms {
+    container: hf-docs-forms / inline-size;
+
+    table {
+      border-collapse: collapse;
+      font-size: var(--hf-meta-font-size);
+      inline-size: 100%;
+    }
+
+    th,
+    td {
+      border-block-end: 1px solid var(--hf-colour-border-surface);
+      padding-block: var(--hf-space-xs);
+      padding-inline: var(--hf-space-s);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    /* The name of the column before a value shows only where the columns are gone. */
+    td span {
+      display: none;
+      font-weight: var(--hf-strong-font-weight);
+    }
+  }
+
+  @container hf-docs-forms (inline-size < 44rem) {
+    ._hf-docs-forms {
+      table,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block;
+      }
+
+      /* The column headers stay for a screen reader. */
+      thead {
+        block-size: 1px;
+        clip-path: inset(50%);
+        overflow: hidden;
+        position: absolute;
+        inline-size: 1px;
+      }
+
+      tr {
+        border-block-end: 1px solid var(--hf-colour-border-surface);
+        padding-block: var(--hf-space-s);
+      }
+
+      th,
+      td {
+        border: 0;
+        padding-block: 0.125rem;
+      }
+
+      td span {
+        display: inline;
+      }
+    }
+  }
 }

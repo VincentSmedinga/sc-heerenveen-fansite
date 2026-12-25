@@ -1,0 +1,152 @@
+import { Canvas, Meta, Unstyled } from '@storybook/addon-docs/blocks'
+
+import * as CardStories from '../components/card/Card.stories'
+import * as DataTableStories from '../components/data-table/DataTable.stories'
+import * as PlaceCellStories from '../components/place-cell/PlaceCell.stories'
+import * as ShortMatchStories from '../components/short-match/ShortMatch.stories'
+import * as ShowAllStories from '../components/show-all/ShowAll.stories'
+import * as SplitBarStories from '../components/split-bar/SplitBar.stories'
+
+import { DataFormsTable } from './DataFormsTable'
+
+<Meta title="Gegevens tonen" />
+
+# Gegevens tonen
+
+Hoe een kaart gegevens laat zien.
+Deze regels gelden voor nieuwe kaarten en voor kaarten die we wijzigen.
+Niet elke bestaande kaart volgt ze al.
+
+## Eerst vijf vragen over de gegevens
+
+1. Hoeveel waarden heeft het leegste, het gewone en het volste echte geval?
+2. Wat is het: totalen, een ranglijst, gebeurtenissen, een reeks in de tijd, delen van een geheel, een vergelijking van twee, een resultatenoverzicht of veel cijfers per rij?
+3. Hoe volledig is het: welk deel kennen we, en verschilt dat per seizoen?
+4. Hoe liggen de waarden: kleine getallen en gelijke standen, één uitschieter, alles dicht bij het hoogste?
+5. Wat vraagt de fan: een precieze waarde, of de vorm?
+
+## Dan de vorm
+
+<Unstyled>
+  <DataFormsTable />
+</Unstyled>
+
+## Regels voor elke kaart
+
+### 1. Eerst een ondergrens, dan een vorm
+
+- Een staafgrafiek vraagt 4 waarden.
+- Een ring, een verdeling of een lopend gemiddelde vraagt er 8.
+- Een gemiddelde, percentage of verdeelde balk vraagt 4 gebeurtenissen.
+
+Daaronder staat één zin, of is er geen kaart.
+Een tabel van één of twee rijen is een zin, een verdeling van één ding is geen kaart, en een totaalrij vraagt twee rijen.
+
+### 2. Onbekend is nooit nul
+
+Een cel met een cijfer toont het rustige streepje met het verborgen woord.
+Een grafiek tekent onbekend gearceerd (staaf), gestippeld (lijn) of als "?" (één wedstrijd).
+Een cijfer dat we maar voor een deel kennen, zoals assists, tonen we.
+In een ranglijst zetten we het pas vanaf 70 procent.
+Daaronder zegt een zin wat we weten.
+Een groot totaal dat alleen telt wat we kennen, zegt dat ("16 van de 104").
+
+<Canvas of={DataTableStories.MissingData} />
+
+### 3. Een gedeelde plaats
+
+Bij de herhaalde plaats staat "⋮", of de namen staan samen in één rij van een korte kaart.
+Een ranglijst heeft nooit een gewoon rijnummer.
+Een top 5 houdt een gelijke stand op de rand tot drie namen.
+Is de groep groter, dan eindigt de lijst in woorden ("en 26 spelers met één doelpunt").
+
+<Canvas of={PlaceCellStories.SharedPlaces} />
+
+### 4. Eén weg naar meer, als laatste in de kaart
+
+- "Alle N …" alleen als het doel ze allemaal toont.
+- "Naar …" voor een andere plek.
+- "Toon …" alleen op een knop.
+- De uitklapper onder een grafiek heet "Per …".
+
+Geen lijst breekt af zonder weg naar de rest.
+
+<Canvas of={ShowAllStories.Default} />
+
+### 5. Een naam met een pagina is een link
+
+Waar een naam als naam staat, is hij een link: speler, club, wedstrijd en de scheidsrechter (naar het zoeken).
+Een seizoen linkt naar de pagina van het onderwerp van de kaart voor dat seizoen.
+Een link naar een kaart heeft haar anker, het seizoen en de gekozen competitie.
+De link terug brengt je naar de kaart die je verliet.
+
+### 6. Eén wedstrijd, twee vormen
+
+`Match` als de wedstrijd het onderwerp van de regel is.
+`ShortMatch` ("Ajax uit 1–0", gekleurd, een link) als hij een detail is, altijd met "thuis" of "uit".
+Er is geen derde vorm.
+De thuisclub staat eerst.
+
+<Canvas of={ShortMatchStories.Default} />
+
+### 7. Een kaart van boven naar beneden
+
+1. Een titel: een zelfstandig naamwoord.
+2. Hoogstens één regel: een aantal of uitleg.
+3. De knop voor kolommen.
+4. De gegevens.
+5. De legenda.
+6. Voetnoten.
+7. Eén regel over wat er telt en daarna wat mist.
+8. De link.
+
+### 8. Tweelingen zijn één kaart
+
+De kaart voor een seizoen en die voor alle seizoenen hebben dezelfde titel, vorm, kolom en hetzelfde vlak.
+Alleen de snede en de link verschillen.
+
+### 9. Elke kleur heeft één betekenis
+
+- Groen, grijs en rood voor een afloop.
+- Groen en rood voor voor en tegen.
+- Alleen groen voor een aantal.
+- Blauw voor sc Heerenveen en grijs voor de andere club.
+- Tinten blauw voor hoe iemand speelde.
+
+Geen kleur staat alleen: er staat een letter, cijfer of woord bij.
+Bij drie of meer kleuren staat er een legenda.
+
+<Canvas of={SplitBarStories.HowHePlayed} />
+
+### 10. Het vlak volgt de kolom
+
+Wit in de brede kolom, zacht in de smalle kolom, sterk voor mensen en plekken.
+
+Sterk is er ook voor een opvallende kaart met cijfers, maar alleen als die op de vaste lijst staat.
+Dat is hoogstens één kaart per pagina, naast de kaarten over mensen en plekken.
+Alleen de projecteigenaar zet een kaart op de lijst:
+
+- Doelpunten per kwartier
+
+Warm is er alleen voor de site zelf: nieuws van de redactie, inloggen, contact en meehelpen, zoeken en filteren, en een melding.
+Een kaart met cijfers over wedstrijden of spelers is nooit warm.
+
+De homepage en de kaarten van de spellen houden hun eigen regels.
+
+<Canvas of={CardStories.Surfaces} />
+
+## Bij twijfel
+
+Neem het leegste echte geval dat de kaart nog toont.
+Zegt de vorm daar niets, zet dan een ondergrens of kies de vorm die wel bij dat geval past.
+Lees de kaart daarna hardop: zegt één zin alles, schrijf dan de zin.
+Passen er nog twee vormen, neem dan die van de buurkaart met hetzelfde soort gegevens.
+
+## Uitzonderingen
+
+- "Uitslagen geteld" en het filter van het zoeken zetten onze doelpunten eerst: een telling is niet één wedstrijd.
+- In de records van spelers is de wedstrijd de enige link.
+- Hoofdtrainers en stadions linken niet, want ze hebben geen pagina.
+- "Het makkelijkst" en "Het moeilijkst" houden een vaste top 5, met een link naar de hele lijst.
+- Het veld, de tijdlijn van een wedstrijd en de kaarten van de spellen houden hun eigen vormen en kleuren.
+- Een lijstpagina toont alle rijen.
