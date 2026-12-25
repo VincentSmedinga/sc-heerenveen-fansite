@@ -24,6 +24,14 @@ describe('FormTimeline', () => {
     expect(container.querySelectorAll('.hf-bar-chart-stub')).toHaveLength(1)
   })
 
+  it('has the bars alone without the line', () => {
+    const { container } = render(<FormTimeline {...props} line={false} results={places({ 40: 'W', 41: 'G' })} />)
+
+    expect(container.querySelectorAll('.hf-bar-chart-bar')).toHaveLength(2)
+    expect(container.querySelector('.hf-bar-chart-trend-line')).toBeNull()
+    expect(container.querySelector('.hf-bar-chart-trend-dot')).toBeNull()
+  })
+
   it('has the title under the labels', () => {
     const { container } = render(<FormTimeline {...props} results={places({})} />)
 

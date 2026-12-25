@@ -9,7 +9,7 @@ export const failureId = 'mislukt'
  * came in.
  */
 export const SendFailure = ({ failure }: { failure: 'limit' | 'send' }) => (
-  <Card aria-labelledby={`${failureId}-kop`} className="hf-screen-only" id={failureId} surface="soft" tabIndex={-1}>
+  <Card aria-labelledby={`${failureId}-kop`} className="hf-screen-only" id={failureId} surface="warm" tabIndex={-1}>
     <Heading id={`${failureId}-kop`} level={2}>
       {failure === 'send' ? 'Het versturen is niet gelukt.' : 'Er komen nu veel berichten binnen.'}
     </Heading>

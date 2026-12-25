@@ -179,7 +179,7 @@ export function MatchPageHeader({ data, preview = false, titleId = 'titel' }: Pa
   return (
     <>
       {data.complete ? null : <MatchPageNotice />}
-      <Card {...(preview ? { as: 'div' as const } : { 'aria-labelledby': titleId })}>
+      <Card {...(preview ? { as: 'div' as const } : { 'aria-labelledby': titleId })} surface="soft">
         {preview ? null : (
           <Heading className="hf-visually-hidden" id={titleId} level={1}>
             {matchPageTitle(data)}

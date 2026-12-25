@@ -952,12 +952,17 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says so in a sentence for a season without matches', () => {
-      expect(
-        section(
-          cardAlone(<GoalsPerQuarterCard competition="all" matches={[]} surface="warm" />),
-          'doelpunten-per-kwartier',
-        ),
-      ).toContain('We hebben nog geen doelpunten met een minuut')
+      const html = cardAlone(<GoalsPerQuarterCard competition="all" matches={[]} />)
+
+      expect(section(html, 'doelpunten-per-kwartier')).toContain('We hebben nog geen doelpunten met een minuut')
+      // The strong surface is there without a chart too.
+      expect(html).toContain('<section class="hf-card hf-card-strong" aria-labelledby="doelpunten-per-kwartier">')
+    })
+
+    it('has the strong surface with the charts too', async () => {
+      expect(await render()).toContain(
+        '<section class="hf-card hf-card-strong hf-card-shareable" aria-labelledby="doelpunten-per-kwartier">',
+      )
     })
 
     it('is gone, with no card, when the database can not be read', async () => {
@@ -1392,7 +1397,7 @@ describe('the cards of the theme pages of a season', () => {
 
     it('says that there are no results yet, without a chart, when no match is played', () => {
       const html = section(
-        cardAlone(<ScoreCountsCard competition="all" matches={[]} surface="warm" />),
+        cardAlone(<ScoreCountsCard competition="all" matches={[]} surface="default" />),
         'uitslagen-geteld',
       )
 
@@ -1691,6 +1696,13 @@ describe('the card Toeschouwers', () => {
     expect(all).toContain('>Competitie<')
     expect(league.match(/class="hf-bar-chart-slot"/g)).toHaveLength(1)
     expect(league).not.toContain('>Competitie<')
+  })
+
+  it('has bars in the green of a count, not in the grey of a draw', () => {
+    const card = section(cardAlone(<AttendanceCard competition="all" matches={[home(1, 20000)]} />), 'toeschouwers')
+
+    expect(card).toContain('hf-chart-tone-plain')
+    expect(card).not.toContain('hf-chart-tone-neutral')
   })
 
   it('says so in a sentence, and has no chart, without a number, with only zeroes, or without a home match', () => {

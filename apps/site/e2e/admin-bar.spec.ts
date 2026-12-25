@@ -36,7 +36,7 @@ test('gives the owner the groups, and marks the page and its group', async ({ ba
 
   const editorial = page.getByRole('navigation', { name: 'Redactie' })
 
-  await expect(editorial.getByRole('link')).toHaveText(['Artikelen', 'Berichten', 'Fankwis'])
+  await expect(editorial.getByRole('link')).toHaveText(['Artikelen', 'Berichten', 'Fankwis', 'Lezerspost'])
   await expect(editorial.locator('[aria-current="page"]')).toHaveText('Artikelen')
   await expect(bar.locator('[aria-current="true"]')).toHaveText('Redactie')
 
@@ -181,6 +181,7 @@ test.describe('without JavaScript', () => {
       'Artikelen',
       'Berichten',
       'Fankwis',
+      'Lezerspost',
     ])
     await page.getByRole('navigation', { name: 'Beheer' }).getByRole('link', { name: 'Voetbal' }).click()
     await expect(page).toHaveURL(/\/beheer\/wedstrijden/)

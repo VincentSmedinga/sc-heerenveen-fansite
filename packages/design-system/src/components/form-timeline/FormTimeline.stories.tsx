@@ -11,6 +11,7 @@ const meta = preview.meta({
   argTypes: {
     firstYear: { description: 'Het jaar van de eerste plek.' },
     labelEvery: { description: 'Het aantal jaar tussen twee labels.' },
+    line: { description: 'Of de lijn door het gemiddelde erbij staat.' },
     placesPerYear: { description: 'Het aantal plekken dat bij één jaar hoort.' },
     results: {
       description:
@@ -28,6 +29,7 @@ const meta = preview.meta({
       description: {
         component: [
           'De tijdlijn laat uitslagen over de jaren zien als staafjes, met een vloeiende lijn door het gemiddelde.',
+          'Voor een korte reeks laat de pagina de lijn weg: een lopend gemiddelde zegt dan niets.',
           'Elk jaar heeft vaste plekken op de as, ook als er niets is gespeeld: een jaar zonder uitslag is een gat, en de lijn stopt bij een gat.',
           'Kies hem voor een reeks die de tijd volgt, en de vormgrafiek van een seizoen voor een reeks die telt per speelronde.',
           '',
@@ -52,12 +54,20 @@ const places = (from: number, pattern: string): (FormResult | null)[] =>
       : null,
   )
 
-const TimelineCard = ({ limit, results }: { limit: boolean; results: readonly (FormResult | null)[] }) => (
+const TimelineCard = ({
+  limit,
+  line = true,
+  results,
+}: {
+  limit: boolean
+  line?: boolean
+  results: readonly (FormResult | null)[]
+}) => (
   <Card aria-labelledby="resultaten-kop">
     <Heading id="resultaten-kop" level={2}>
       Resultaten sinds 2010
     </Heading>
-    <FormTimeline firstYear={firstYear} results={results} title="Seizoen" />
+    <FormTimeline firstYear={firstYear} line={line} results={results} title="Seizoen" />
     {/* A limit of the data is one line at the end of the card; complete data say nothing. */}
     {limit && <Text appearance="meta">Alleen de Eredivisie</Text>}
   </Card>
@@ -78,4 +88,10 @@ export const OnePiece = meta.story({
   args: { firstYear, results: places(2018, 'WGVWWGVWGWGV'), title: 'Seizoen' },
   name: 'Een club die pas laat in de Eredivisie kwam, de eerste jaren zijn leeg',
   render: (args) => <TimelineCard limit={false} results={args.results} />,
+})
+
+export const WithoutLine = meta.story({
+  args: { firstYear, line: false, results: places(2024, 'WGVWG'), title: 'Seizoen' },
+  name: 'Een korte reeks, zonder de lijn',
+  render: (args) => <TimelineCard limit={false} line={false} results={args.results} />,
 })

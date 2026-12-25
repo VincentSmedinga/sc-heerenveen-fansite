@@ -855,11 +855,11 @@ export const quarterLabels = ['1–15', '16–30', '31–45', '46–60', '61–7
 export type ExtremeGoal = { goal: ScorerGoal; match: PublicMatch }
 
 /** The matches and the goals people remember of a season, and what they are based on. */
-export type Extremes = {
+export type Extremes<Match extends PublicMatch = PublicMatch> = {
   /** The match with the biggest loss, or undefined without a loss. */
-  biggestLoss: PublicMatch | undefined
+  biggestLoss: Match | undefined
   /** The match with the biggest win, or undefined without a win. */
-  biggestWin: PublicMatch | undefined
+  biggestWin: Match | undefined
   /** Our earliest goal, with the stoppage time added to the minute. */
   earliestGoal: ExtremeGoal | undefined
   /** The played matches whose goals are known, so the ones the two goals come from. */
@@ -867,7 +867,7 @@ export type Extremes = {
   /** Our last goal, up to and with the stoppage time of minute 90. */
   latestGoal: ExtremeGoal | undefined
   /** The match with the most goals of both clubs together. */
-  mostGoals: PublicMatch | undefined
+  mostGoals: Match | undefined
   /** The played matches with a score that the choice counts. */
   played: number
 }
@@ -976,7 +976,10 @@ type MatchWithGoals = PublicMatch & { goalsAgainst: number; goalsFor: number }
  * season of draws has neither. The cup is left out, unless the choice is `all`: then a cup tie
  * counts on its score after extra time.
  */
-export function extremesOf(matches: PublicMatch[], choice: CompetitionChoice = 'league'): Extremes {
+export function extremesOf<Match extends PublicMatch>(
+  matches: Match[],
+  choice: CompetitionChoice = 'league',
+): Extremes<Match> {
   const played = playedMatchesOf(matches, choice)
   const known = played.filter(hasKnownGoals)
   const difference = (match: PublicMatch) => (match.goalsFor ?? 0) - (match.goalsAgainst ?? 0)

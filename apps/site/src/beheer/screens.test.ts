@@ -40,6 +40,7 @@ describe('the screens of the admin', () => {
       'Artikelen',
       'Berichten',
       'Fankwis',
+      'Lezerspost',
     ])
     expect(labels(menuFor('editor', '/beheer/supporters', '').second?.items)).toEqual(['Fan ’e tribune', 'Fanaccounts'])
   })

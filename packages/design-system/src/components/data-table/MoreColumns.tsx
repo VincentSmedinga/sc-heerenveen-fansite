@@ -26,6 +26,8 @@ import { classNames } from '../classNames'
  * A column with `more: 'narrow'` or `more: 'narrowest'` goes behind the button only where the
  * block is narrower still (see data-table.css), so a table that is too wide for a phone loses
  * one column at a time and no more than it must; the legend follows.
+ * The button is there only where a column is hidden (see data-table.css), so a table whose only
+ * columns behind it are such narrower ones has none on a wider block.
  * The button says whether the columns are shown with `aria-expanded`, its arrow points
  * sideways (`widens`), and the hidden columns
  * are gone for a screen reader as well, so the table reads as the table that is shown.

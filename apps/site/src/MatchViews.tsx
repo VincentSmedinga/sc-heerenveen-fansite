@@ -294,11 +294,14 @@ export function ExtremesCard({
   competition,
   matches,
   now,
+  reportAddresses,
   season,
 }: {
   competition: CompetitionChoice
   matches: PublicMatch[]
   now: Date
+  /** The pages of the season's matches, by `<competition>|<round>`: the lines link to them. */
+  reportAddresses?: ReadonlyMap<string, string> | undefined
   season?: string | undefined
 }) {
   const { biggestLoss, biggestWin, earliestGoal, known, latestGoal, mostGoals, played } = extremesOf(
@@ -337,6 +340,7 @@ export function ExtremesCard({
                   {...shootOutOf(match)}
                   home={match.home}
                   opponent={match.opponent}
+                  reportHref={reportAddresses?.get(`${match.competition}|${match.round}`)}
                   round={match.round}
                   status="played"
                 />
@@ -369,13 +373,11 @@ export function GoalsPerQuarterCard({
   matches,
   season,
   since,
-  surface,
 }: {
   competition: CompetitionChoice
   matches: PublicMatch[]
   season?: string | undefined
   since?: string | undefined
-  surface: 'default' | 'warm'
 }) {
   const { conceded, extraTime, known, played, scored } = goalsPerQuarter(matches, competition)
   const { late, stoppage } = lateGoalsOf(matches, competition)
@@ -412,7 +414,7 @@ export function GoalsPerQuarterCard({
         scopeOf(season, since),
         matches,
       )}
-      surface={surface}
+      surface="strong"
     >
       <Heading anchor id="doelpunten-per-kwartier" level={2}>
         Doelpunten per kwartier
@@ -562,7 +564,7 @@ export function AttendanceCard({
     <>
       <BarChart
         axis={{ title: 'Thuiswedstrijd' }}
-        bars={slots.map(({ attendance }) => (attendance === null ? null : { tone: 'neutral', value: attendance }))}
+        bars={slots.map(({ attendance }) => (attendance === null ? null : { tone: 'plain', value: attendance }))}
         max={max}
         ticks={ticks}
         tickText={formatNumber}
@@ -1184,7 +1186,7 @@ export function ScoreCountsCard({
   search?: MatchLinks | undefined
   season?: string | undefined
   since?: string | undefined
-  surface: 'default' | 'warm'
+  surface: 'default' | 'soft'
 }) {
   const counts = scoreCountsOf(matches, competition)
 
@@ -1202,6 +1204,10 @@ export function ScoreCountsCard({
     />
   )
 }
+
+/** The goals of the matches of a card in words. */
+const goalsSentence = (goals: { against: number; for: number }) =>
+  `Doelpunten: ${formatNumber(goals.for)} voor, ${formatNumber(goals.against)} tegen.`
 
 /** How many matches the scores in `counts` come to. */
 export const playedOfCounts = (counts: ScoreCount[]) => counts.reduce((sum, count) => sum + count.count, 0)
@@ -1240,11 +1246,12 @@ export function ScoreCountsView({
   counts,
   empty,
   goals,
+  rings = true,
   search,
   season,
   since,
   source,
-  surface = 'warm',
+  surface = 'default',
 }: {
   anchored?: boolean
   beside?: boolean | undefined
@@ -1252,6 +1259,8 @@ export function ScoreCountsView({
   counts: ScoreCount[]
   empty: string
   goals?: undefined | { against: number; for: number }
+  /** Without rings: the tables alone, with no swatches, and the `goals` as a sentence. */
+  rings?: boolean
   /** The links to the matches behind each score: its row header becomes a link. */
   search?: MatchLinks | undefined
   season?: string | undefined
@@ -1259,7 +1268,7 @@ export function ScoreCountsView({
   since?: string | undefined
   /** Where the matches the counts are made from come from, for the credit under the image. */
   source?: MatchSource | undefined
-  surface?: 'default' | 'warm' | undefined
+  surface?: 'default' | 'soft' | undefined
 }) {
   const played = playedOfCounts(counts)
   const slices = counts.map(({ count, goalsAgainst, goalsFor, outcome }) => ({
@@ -1289,7 +1298,11 @@ export function ScoreCountsView({
       ) : (
         <>
           <Layout>
-            {goals === undefined ? (
+            {!rings ? (
+              goals === undefined ? null : (
+                <Text>{goalsSentence(goals)}</Text>
+              )
+            ) : goals === undefined ? (
               <DonutChart ranked slices={slices} />
             ) : (
               <>
@@ -1308,7 +1321,7 @@ export function ScoreCountsView({
                     title="Doelsaldo"
                   />
                 </DonutChart.Group>
-                <Text className="hf-visually-hidden">{`Doelpunten: ${formatNumber(goals.for)} voor, ${formatNumber(goals.against)} tegen.`}</Text>
+                <Text className="hf-visually-hidden">{goalsSentence(goals)}</Text>
               </>
             )}
             <DataTable.Group rowLength={scoreRowLength(counts)}>
@@ -1331,7 +1344,8 @@ export function ScoreCountsView({
                         ...(link === undefined
                           ? {}
                           : { display: rowLinkText(label, link, `met ${label}`), href: link.href }),
-                        marker: <DonutChart.Swatch index={index} ranked slices={slices} />,
+                        // A swatch is the key to the ring, so without rings there is none.
+                        ...(rings ? { marker: <DonutChart.Swatch index={index} ranked slices={slices} /> } : {}),
                         note: outcomeWords[outcome],
                       }
                     })}
@@ -1509,12 +1523,15 @@ export function StreaksCard({
   competition,
   matches,
   now,
+  reportAddresses,
   saysEveryMatch = false,
   season,
 }: {
   competition: CompetitionChoice
   matches: PublicMatch[]
   now: Date
+  /** The pages of the season's matches, by `<competition>|<round>`: the lines link to them. */
+  reportAddresses?: ReadonlyMap<string, string> | undefined
   saysEveryMatch?: boolean
   season?: string | undefined
 }) {
@@ -1554,6 +1571,7 @@ export function StreaksCard({
                       {...shootOutOf(match)}
                       home={match.home}
                       opponent={match.opponent}
+                      reportHref={reportAddresses?.get(`${match.competition}|${match.round}`)}
                       round={match.round}
                       status="played"
                     />

@@ -60,8 +60,10 @@ import {
   clubPlacesId,
   clubScorersAddress,
   type ClubSummary,
+  figuresMinimum,
   goalDifference,
   hardestOf,
+  hasClubAttendance,
   hasTimeline,
   lastResultsOf,
   type LastWinPlace,
@@ -73,6 +75,7 @@ import {
   type PointsPlace,
   pointsSortValues,
   recordsCountTwoPointSeason,
+  ringMinimum,
   type SquadSourcePage,
   type StadiumView,
   startYearOf,
@@ -349,11 +352,15 @@ const pointsIntro = 'Gemiddeld aantal punten per wedstrijd'
  * against it, a bar for each match from the first season to the last, with the average and the
  * largest number (with its season) in two sentences, and under them a table in an uitklapper
  * with the number of every match, as on Rondom: a table that repeats a chart is folded away.
- * The chart is hidden from a screen reader, which gets the sentences and the table. Only the
- * matches at home count, because an away audience is the other club's, and the card follows
- * the choice between all the matches and the Eredivisie. An unknown number is an empty place
- * and a match without an audience a stub. It is soft, with the button for an image, after the
+ * The chart is hidden from a screen reader, which gets the sentences and the table. With fewer
+ * known numbers above zero than `figuresMinimum` there is no chart, average, largest number,
+ * table or button for an image: a sentence for each home match with a known number gives its
+ * day and number, or says it was without an audience. Only the matches at home count, because
+ * an away audience is the other club's, and the card follows the choice between all the matches
+ * and the Eredivisie. In the chart an unknown number is an empty place and a match without an
+ * audience a stub, and that form has the button for an image. The card is soft, after the
  * places and before Doelpuntenmakers. Without a known number there is no card and no sentence.
+ * The line that says what we don't know stays in both forms.
  */
 export function ClubAttendanceCard({
   attendance,
@@ -369,8 +376,45 @@ export function ClubAttendanceCard({
 }) {
   const { average, highest, known, labels, max, slots, ticks } = attendance
 
-  if (known === 0) {
+  if (!hasClubAttendance(attendance)) {
     return null
+  }
+
+  const heading = (
+    <Heading anchor id={clubAttendanceId} level={2}>
+      {`Toeschouwers tegen ${name}`}
+    </Heading>
+  )
+  const missing = (
+    <DataLine
+      missing={[
+        // A match without an audience has a number, 0: only one without a number is unknown.
+        missingData(
+          slots.filter(({ attendance: value }) => value !== null).length,
+          slots.length,
+          'het aantal toeschouwers',
+          counted.homeMatches,
+        ),
+      ]}
+    />
+  )
+
+  if (known < figuresMinimum) {
+    return (
+      <Card aria-labelledby={clubAttendanceId} surface="soft">
+        {heading}
+        {slots.map(({ attendance: value, match }) =>
+          value === null ? null : (
+            <Text key={match.id}>
+              {value === 0
+                ? `Op ${formatTableDay(match.matchDate)} speelden we thuis tegen ${name} zonder publiek.`
+                : `Op ${formatTableDay(match.matchDate)} kwamen ${formatNumber(value)} toeschouwers naar onze thuiswedstrijd tegen ${name}.`}
+            </Text>
+          ),
+        )}
+        {missing}
+      </Card>
+    )
   }
 
   // A match without a number sorts last, whichever way the column is sorted.
@@ -399,12 +443,10 @@ export function ClubAttendanceCard({
 
   return (
     <Card aria-labelledby={clubAttendanceId} shareable={imageCredit(true, undefined, source)} surface="soft">
-      <Heading anchor id={clubAttendanceId} level={2}>
-        {`Toeschouwers tegen ${name}`}
-      </Heading>
+      {heading}
       <BarChart
         axis={{ labels, title: 'Seizoen' }}
-        bars={slots.map(({ attendance: value }) => (value === null ? null : { tone: 'neutral', value }))}
+        bars={slots.map(({ attendance: value }) => (value === null ? null : { tone: 'plain', value }))}
         max={max}
         ticks={ticks}
         tickText={formatNumber}
@@ -429,17 +471,7 @@ export function ClubAttendanceCard({
           crowdTable
         )}
       </Disclosure>
-      <DataLine
-        missing={[
-          // A match without an audience has a number, 0: only one without a number is unknown.
-          missingData(
-            slots.filter(({ attendance: value }) => value !== null).length,
-            slots.length,
-            'het aantal toeschouwers',
-            counted.homeMatches,
-          ),
-        ]}
-      />
+      {missing}
     </Card>
   )
 }
@@ -514,13 +546,17 @@ export function ClubPlacesCard({ name, places }: { name: string; places: readonl
  * the row Totaal of `ClubSummaryCard` for either choice. Unlike Wedstrijden it has a second
  * chart with the goals we scored and conceded in those meetings, and under the tables a table
  * of the competitions they were played in, which follows the switch. It is under the summary,
- * in the sidebar, and nothing without a played match, so a club we only meet in the future has
- * none.
+ * in the sidebar, and nothing with fewer than `figuresMinimum` played matches. With fewer than
+ * `ringMinimum` it has no rings: the goals are a sentence, and the table of competitions is
+ * only there with two competitions or more.
  */
 export function ClubScoreCountsCard({ meetings }: { meetings: readonly Meeting[] }) {
-  if (meetings.length === 0) {
+  if (meetings.length < figuresMinimum) {
     return null
   }
+
+  const rings = meetings.length >= ringMinimum
+  const perCompetition = competitionCounts(meetings)
 
   return (
     <ScoreCountsView
@@ -530,14 +566,18 @@ export function ClubScoreCountsCard({ meetings }: { meetings: readonly Meeting[]
         against: meetings.reduce((sum, meeting) => sum + meeting.goalsAgainst, 0),
         for: meetings.reduce((sum, meeting) => sum + meeting.goalsFor, 0),
       }}
+      rings={rings}
       source={sourceOf(meetings)}
+      surface="soft"
     >
-      <DataTable
-        caption="De competities van deze wedstrijden en hoeveel wedstrijden er in elke werden gespeeld"
-        columns={['Competitie', tableColumns.played]}
-        legend={tableLegend([tableColumns.played])}
-        rows={competitionCounts(meetings).map(({ competition, count }) => ({ cells: [count], header: competition }))}
-      />
+      {rings || perCompetition.length > 1 ? (
+        <DataTable
+          caption="De competities van deze wedstrijden en hoeveel wedstrijden er in elke werden gespeeld"
+          columns={['Competitie', tableColumns.played]}
+          legend={tableLegend([tableColumns.played])}
+          rows={perCompetition.map(({ competition, count }) => ({ cells: [count], header: competition }))}
+        />
+      ) : null}
     </ScoreCountsView>
   )
 }
@@ -552,12 +592,17 @@ export function ClubScoreCountsCard({ meetings }: { meetings: readonly Meeting[]
  * so it has the soft surface, in the sidebar. The points count 3 for a win in every season;
  * `points` says whether one of the meetings is of a season that gave two, and then a line under
  * the table says so.
+ *
+ * With fewer than `figuresMinimum` matches a table of one or two rows says nothing: the card
+ * has one sentence with the record and the goals instead, and the line of what it rests on,
+ * without records, button Toon meer or button for an image.
  */
 export function ClubSummaryCard({
   choice,
   competitions,
   name,
   now,
+  pages,
   points = threePoints,
   since,
   source,
@@ -568,6 +613,8 @@ export function ClubSummaryCard({
   competitions: readonly string[]
   name: string
   now: Date
+  /** The pages of the matches that have one (see `getMatchPages`): the records link to them. */
+  pages?: ReadonlyMap<string, MatchPage> | undefined
   points?: PointsCount
   since: string
   /** Where the matches of the summary come from, for the credit under the image. */
@@ -585,6 +632,22 @@ export function ClubSummaryCard({
     { match: summary.biggestWin, name: 'Grootste overwinning' },
     { match: summary.biggestLoss, name: 'Grootste nederlaag' },
   ].flatMap(({ match, name: label }) => (match === undefined ? [] : [{ label, match }]))
+
+  const { drawn, goalsAgainst, goalsFor, lost, played, won } = summary.total
+
+  if (played < figuresMinimum) {
+    return (
+      <Card aria-labelledby="onze-uitslagen" surface="soft">
+        <Heading id="onze-uitslagen" level={2}>
+          {`Onze uitslagen tegen ${name}`}
+        </Heading>
+        <Text>
+          {`We speelden ${formatNumber(played)} keer tegen ${name}: ${formatNumber(won)} gewonnen, ${formatNumber(drawn)} gelijk en ${formatNumber(lost)} verloren. Doelpunten: ${formatNumber(goalsFor)} voor en ${formatNumber(goalsAgainst)} tegen.`}
+        </Text>
+        <BasedOnSince choice={choice} competitions={competitions} since={since} />
+      </Card>
+    )
+  }
 
   return (
     <Card aria-labelledby="onze-uitslagen" shareable={imageCredit(true, undefined, source)} surface="soft">
@@ -604,7 +667,7 @@ export function ClubSummaryCard({
         <DescriptionList stacked>
           {lines.map(({ label, match }) => (
             <DescriptionList.Item key={label} term={label}>
-              <MeetingLine choice={choice} match={match} now={now} />
+              <MeetingLine choice={choice} match={match} now={now} reportHref={pages?.get(matchPageKey(match))?.href} />
             </DescriptionList.Item>
           ))}
         </DescriptionList>
@@ -617,7 +680,8 @@ export function ClubSummaryCard({
 /**
  * The card "Resultaten sinds <jaar>" of the page of a club: how we did against it, season after
  * season, as bars for a win, a draw and a loss with a line through the average of the points
- * over at most eight matches (see `FormTimeline`). It has two places for each season from the
+ * over at most eight matches (see `FormTimeline`). With fewer than `ringMinimum` matches in
+ * the Eredivisie it has the bars and no line. It has two places for each season from the
  * first season we have matches of, for any club, up to now, so the axis is the same for every
  * club.
  * A season we didn't meet this club in the Eredivisie, a match still to come and a season we
@@ -626,9 +690,9 @@ export function ClubSummaryCard({
  * that gave two, a sentence after the key says so. The card has no other text than the key,
  * that sentence and the line on the Eredivisie, because the page lists every match under
  * Wedstrijden. It is the same kind of figure as the card with the record, on a surface of its
- * own between the soft one above it and the warm one below it, and it has no button for an
- * image. A club we played fewer than `timelineMinimum` times in the Eredivisie has no card,
- * and no sentence that says why.
+ * own between the soft ones above and below it, and it has no button for an image. A club we
+ * played fewer than `timelineMinimum` times in the Eredivisie has no card, and no sentence
+ * that says why.
  */
 export function ClubTimelineCard({
   matches,
@@ -656,6 +720,7 @@ export function ClubTimelineCard({
       </Heading>
       <FormTimeline
         firstYear={firstYear}
+        line={meetingsOf(matches, 'league').length >= ringMinimum}
         results={timelineOf(matches, now, firstYear)}
         {...(early ? { scope: stillThreePoints } : {})}
         title="Seizoen"
@@ -1062,7 +1127,17 @@ function LastWinPanel({
  * One played match against the club, for the cards that pick matches out. The competition is
  * on the line only when the choice is all competitions: under one competition it repeats.
  */
-function MeetingLine({ choice, match, now }: { choice: CompetitionChoice; match: Meeting; now: Date }) {
+function MeetingLine({
+  choice,
+  match,
+  now,
+  reportHref,
+}: {
+  choice: CompetitionChoice
+  match: Meeting
+  now: Date
+  reportHref?: string | undefined
+}) {
   return (
     <Match
       competition={choice === 'all' ? match.competition : undefined}
@@ -1072,6 +1147,7 @@ function MeetingLine({ choice, match, now }: { choice: CompetitionChoice; match:
       {...shootOutOf(match)}
       home={match.home}
       opponent={match.opponent}
+      reportHref={reportHref}
       round={match.round}
       status="played"
     />

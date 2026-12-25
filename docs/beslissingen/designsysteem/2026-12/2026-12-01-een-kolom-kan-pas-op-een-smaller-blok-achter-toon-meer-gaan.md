@@ -18,3 +18,4 @@
 - **Nadeel:** een kolom met een stap heeft de knop alleen als de tabel ook een kolom met `more: true` heeft; zonder zo'n kolom is er geen `DataTable.More`, en zou de knop er al staan waar nog niets verborgen is.
 - **Later:** kolommen gaan alleen op het scherm achter de knop (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 - **Later:** sinds 23 december 2026 heeft de legenda geen punt meer, dus de punt per stap vervalt; zie _Een legenda eindigt niet op een punt_.
+- **Later:** sinds 25 december 2026 geldt het genoemde nadeel niet meer: de knop staat er alleen waar een kolom verborgen is; zie _De knop "Toon meer" staat er alleen waar een kolom verborgen is_.

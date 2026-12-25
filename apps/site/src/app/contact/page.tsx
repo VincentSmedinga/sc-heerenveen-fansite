@@ -13,9 +13,10 @@ export const dynamic = 'force-dynamic'
 
 export const generateMetadata = (): Metadata => pageMetadata('/contact', 'Contact')
 
-// The form to write to the editors, for visitors, publishers and journalists. Nothing is
-// stored: the message is mailed. `?onderwerp=` chooses the subject beforehand, for a link from
-// another page (the card "Mis je een bron?" on /bronnen); an unknown value is ignored.
+// The form to write to the editors, for visitors, publishers and journalists. The message is
+// mailed to the editors and kept for them in Beheer (issue 2579). `?onderwerp=` chooses the
+// subject beforehand, for a link from another page (the card "Mis je een bron?" on /bronnen);
+// an unknown value is ignored.
 export default async function ContactPage({
   searchParams,
 }: {

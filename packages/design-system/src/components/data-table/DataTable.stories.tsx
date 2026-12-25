@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 
 import preview from '#.storybook/preview'
@@ -8,6 +10,7 @@ import { BarChart } from '../bar-chart/BarChart'
 import { Bar, BarPlace } from '../bar/Bar'
 import { Card } from '../card/Card'
 import { keepOpenTables, widenStage } from '../card/openTables'
+import { Disclosure } from '../disclosure/Disclosure'
 import { Heading } from '../heading/Heading'
 import { Link } from '../link/Link'
 import { PlayerName } from '../player-name/PlayerName'
@@ -832,6 +835,99 @@ export const MoreColumnsPhones = meta.story({
     <>
       {renderSteps('18rem', 'telefoon-320', 'Telefoon van 320 pixels', true)}
       {renderSteps('22.4rem', 'telefoon-390', 'Telefoon van 390 pixels', true)}
+    </>
+  ),
+})
+
+// Columns that only go on a narrow block, and none that goes with `more: true`.
+const laterColumns = ['Seizoen', { more: 'narrowest' as const, name: 'Spelers' }, 'Leeftijd']
+const laterRows = [
+  { cells: [24, '25,1'], header: '2025/26' },
+  { cells: [26, '24,8'], header: '2024/25' },
+]
+
+const laterTable = (title: string) => (
+  <DataTable caption={`${title}: de leeftijd van de selectie`} columns={laterColumns} rows={laterRows} />
+)
+
+const renderLater = (inlineSize: string, id: string, title: string, children?: ReactNode, beside = false) => (
+  <div data-later={id} style={{ inlineSize }}>
+    <DataTable.More about={`kolommen van ${title}`} beside={beside}>
+      {children ?? laterTable(title)}
+    </DataTable.More>
+  </div>
+)
+
+export const MoreColumnsOnlyLater = meta.story({
+  name: 'Een kolom die alleen op een smaller blok weggaat',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Heeft een tabel alleen kolommen met `more: "narrowest"` of `more: "narrow"`, dan is er geen knop op een blok waar die kolommen er nog staan. De knop verschijnt pas waar een kolom verborgen is, ook in een uitklapper en boven twee tabellen naast elkaar. Na "Toon meer" blijft "Toon minder" staan.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    const block = (id: string) => within(canvasElement.querySelector<HTMLElement>(`[data-later="${id}"]`)!)
+
+    for (const id of ['breed', 'uitklapper-breed', 'twee-breed']) {
+      await expect(block(id).queryByRole('button', { name: /^Toon m/u }), id).toBeNull()
+      await expect(block(id).getAllByRole('columnheader', { name: 'Spelers' }), id).not.toHaveLength(0)
+    }
+
+    for (const id of ['smal', 'uitklapper-smal', 'twee-smal']) {
+      const card = block(id)
+
+      await expect(card.queryByRole('columnheader', { name: 'Spelers' }), id).toBeNull()
+      await userEvent.click(card.getByRole('button', { name: /^Toon meer/u }))
+      await expect(card.getAllByRole('columnheader', { name: 'Spelers' }), id).not.toHaveLength(0)
+      await userEvent.click(card.getByRole('button', { name: /^Toon minder/u }))
+      await expect(card.queryByRole('columnheader', { name: 'Spelers' }), id).toBeNull()
+    }
+  },
+  render: () => (
+    <>
+      {renderLater('22rem', 'breed', 'Zonder knop')}
+      {renderLater('16rem', 'smal', 'Met knop')}
+      {renderLater(
+        '22rem',
+        'uitklapper-breed',
+        'Uitklapper zonder knop',
+        <Disclosure open summary="Leeftijd per seizoen">
+          {laterTable('Uitklapper zonder knop')}
+        </Disclosure>,
+      )}
+      {renderLater(
+        '16rem',
+        'uitklapper-smal',
+        'Uitklapper met knop',
+        <Disclosure open summary="Leeftijd per seizoen">
+          {laterTable('Uitklapper met knop')}
+        </Disclosure>,
+      )}
+      {renderLater(
+        '22rem',
+        'twee-breed',
+        'Twee tabellen zonder knop',
+        <>
+          {laterTable('Thuis, breed')}
+          {laterTable('Uit, breed')}
+        </>,
+        true,
+      )}
+      {renderLater(
+        '16rem',
+        'twee-smal',
+        'Twee tabellen met knop',
+        <>
+          {laterTable('Thuis, smal')}
+          {laterTable('Uit, smal')}
+        </>,
+        true,
+      )}
     </>
   ),
 })

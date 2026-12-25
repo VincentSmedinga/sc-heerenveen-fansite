@@ -363,7 +363,7 @@ De regel met `role="status"` zegt alleen een nieuw doelpunt en het einde van de 
 Op een telefoon heeft de pagina van een wedstrijd, met of zonder verslag, de balk "Op deze pagina:" vanaf vijf kaarten (`app/@shortcuts/wedstrijden/[seizoen]/[wedstrijd]`, #2489).
 Een live verversing laat de balk staan, dus een kaart die erbij komt, krijgt haar link na opnieuw laden.
 Een wedstrijd die `scheduled` is, een club heeft en geen verslag, heeft de Voorbeschouwing op hetzelfde adres, tot er uitslaggegevens zijn (een verslag, of een andere status), dus ook na de aftrap (`getPreviewMatch` in `src/report-data.ts`, `listScheduledMatches` van `@fansite/db/match-reports`, de pagina in `preview-page.tsx`).
-De kop is `MatchHeader` met fase `upcoming` en de pil "Voorbeschouwing", daaronder staat de kaart Nieuws over de tegenstander (hoogstens drie koppen uit `getClubNews`) en de Bron.
+De kop is `MatchHeader` met fase `upcoming` en de pil "Voorbeschouwing", in een zachte kaart zoals de kop van elke wedstrijd, daaronder staat de kaart Nieuws over de tegenstander (hoogstens drie koppen uit `getClubNews`) en de Bron.
 De kaarten van de smalle kolom staan samen in één `Page.Section`.
 Op een telefoon staan de kaarten in de volgorde van de HTML (zie _De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie_ in `docs/beslissingen/site/`).
 De pagina heeft `noindex` en staat niet in de sitemap, en in Programma en in de kaart Wedstrijden op de homepage is de regel met de twee clubs de link ernaar (`getPreviewAddresses`).
@@ -446,6 +446,8 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   `MatchLine` in `src/MatchViews.tsx` geeft hem door aan `Match`.
   Programma, Uitslagen en de kaart Wedstrijden op de pagina van een club gebruiken dezelfde `MatchLine`.
   De kaarten die wedstrijden uitkiezen (Records, Reeksen en de ontmoetingen op de pagina van een club) tonen ook een `Match`, zonder de scheidsrechter.
+  Bij Records, Reeksen en "Onze uitslagen tegen …" is een wedstrijd met een eigen pagina een link, zoals in het Programma.
+  Een seizoen leest de adressen met `readReportAddresses`, alle seizoenen en de pagina van een club met `getMatchPages`; lukt dat niet, dan staat de kaart er zonder links.
   De nul gehouden toont geen `Match` maar een korte regel per wedstrijd (zie _De spelers_).
   Waar de kaart een wedstrijd een naam geeft (Records en "Onze uitslagen tegen …"), is de lijst een `DescriptionList` met `stacked`: de naam is de `dt` en de `Match` of de tekst staat in de `dd`, zodat een schermlezer de naam bij de wedstrijd hoort.
   Ze geven `competition` alleen door bij de keuze "alle competities" (zie de beslissing van 14 november 2026 in `docs/beslissingen/site/`).
@@ -526,7 +528,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Per dag en tijd heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
   Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
-- **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast elkaar, ook op een telefoon (`sideBySide` op `DonutChart.Group`), en altijd daaronder de tabellen (een per helft), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
+- **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier op het sterke vlak, met de twee ringen naast elkaar, ook op een telefoon (`sideBySide` op `DonutChart.Group`), en altijd daaronder de tabellen (een per helft), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
   De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in één lijst (`CleanSheetList`, zie _De spelers_).
 - **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen, bij een seizoen met links Toeschouwers en rechts Scheidsrechters in Nederland, Scheidsrechters in Europa en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het aantal scheidsrechters, het gemiddelde thuis en de drukste thuiswedstrijd.
   Een kerngetal zonder gegevens ontbreekt.
@@ -1126,6 +1128,8 @@ De zijkolom (een `Page.Section`, zo breed als de hoofdkolom) volgt op een telefo
 Ze heeft acht delen:
 
 - De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste overwinning en de grootste nederlaag (die twee zijn een `Match`), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
+  Bij minder dan vier gespeelde wedstrijden in de gekozen competitie (`figuresMinimum` in `src/opponents.ts`) heeft de kaart in plaats daarvan één zin met de uitslagen en de doelpunten.
+  Daaronder staat de regel waarop de kaart rust, en de kaart heeft geen afbeeldingsknop.
 - De kaart "Resultaten sinds 2010" op het witte vlak, direct onder de eerste (`ClubTimelineCard` in `src/OpponentViews.tsx`, met het onderdeel `FormTimeline`): hoe het ons verging tegen de club, seizoen na seizoen.
   Het jaar in de kop is het eerste seizoen waarvan we wedstrijden hebben, voor alle clubs samen (nu 2010/11), en schuift mee als er eerdere seizoenen bijkomen (#414).
   De lijn heeft dezelfde tooltip als die van het verloop van het seizoen: het gemiddelde op het dichtstbijzijnde punt.
@@ -1138,7 +1142,8 @@ Ze heeft acht delen:
   Onder de grafiek staat één alinea met de sleutel (W, G, V uit `tableColumns`), met erachter "Winst telt hier 3 punten, ook tot en met 1994/95." als de grafiek zo'n seizoen telt, en daaronder "Alleen de Eredivisie".
   De kaart volgt de schakelaar niet en heeft geen afbeeldingsknop.
   Hij is er alleen als we minstens 4 wedstrijden in de Eredivisie tegen de club speelden (`hasTimeline` en `timelineMinimum`), zonder zin die zegt waarom.
-- De kaart "Uitslagen geteld" op het warme vlak, onder "Resultaten sinds": dezelfde kaart als op Wedstrijden (`ScoreCountsView` in `src/MatchViews.tsx`, met `countScores` uit `src/matches.ts`), met een donutgrafiek en de tabellen van de uitslagen, met het aantal in de kop ("Winst 8×").
+  Bij minder dan acht (`ringMinimum`) heeft hij alleen de staafjes, zonder de lijn (de prop `line` van `FormTimeline`).
+- De kaart "Uitslagen geteld" op het zachte vlak, onder "Resultaten sinds": dezelfde kaart als op Wedstrijden (`ScoreCountsView` in `src/MatchViews.tsx`, met `countScores` uit `src/matches.ts`), met een donutgrafiek en de tabellen van de uitslagen, met het aantal in de kop ("Winst 8×").
   `ClubScoreCountsCard` in `src/OpponentViews.tsx` geeft hem dezelfde wedstrijden als de samenvatting (`meetingsOf`), dus de aantallen kloppen met de rij Totaal, voor beide keuzes van de schakelaar; een bekerwedstrijd die door strafschoppen werd beslist, telt als winst of als verlies.
   Anders dan op Wedstrijden heeft de kaart naast het eerste diagram een tweede, kleiner donutdiagram (`DonutChart` met `size="small"`) met de doelpunten die we maakten (groen, links) en de tegendoelpunten (rood, rechts) van dezelfde wedstrijden, met het bijschrift "Doelsaldo" erboven en in het gat de doelpunten als "45–31" (`centre`) in een kleinere letter dan het totaal van het eerste diagram.
   De twee staan naast elkaar in een `DonutChart.Group`, ook op een telefoon van 390 pixels.
@@ -1147,7 +1152,8 @@ Ze heeft acht delen:
   Het diagram is verborgen voor een schermlezer, die direct na de diagrammen de zin hoort "Doelpunten: 45 voor, 31 tegen.".
   Onder de tabellen van de uitslagen staat een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
   Onder de kaart staat niets over het aantal wedstrijden: volledige gegevens zijn stil (zie `DataLine`).
-  Een club zonder gespeelde wedstrijd krijgt de kaart niet.
+  Een club met minder dan vier gespeelde wedstrijden in de gekozen competitie krijgt de kaart niet.
+  Bij vier tot en met zeven heeft ze alleen de tabellen van de uitslagen, zonder diagrammen en blokjes, met de doelpunten als zin, en de tabel met competities alleen bij twee of meer competities.
 - De kaart "De plek van … en de onze" op het zachte vlak, onder "Uitslagen geteld" (`ClubPlacesCard` in `src/OpponentViews.tsx`): een tabel met per seizoen waarin we allebei in dezelfde competitie eindigden onze eindplek en die van de club, de nieuwste eerst.
   Onze plek komt uit `getFinalPlaces`, die van de club uit `listStandingsPlaces`, gekoppeld via de namen van de club (`clubKeysOf` en `clubPlacesOf` in `src/opponents.ts`), dus ook onder een oude naam.
   Het lopende seizoen telt niet mee en de kaart volgt de schakelaar niet; zonder gemeenschappelijk seizoen is er geen kaart.
@@ -1164,6 +1170,7 @@ Ze heeft acht delen:
   De tabel met het aantal per wedstrijd staat in een uitklapper, zoals op Rondom; de grafiek is verborgen voor een schermlezer, die de zinnen en de tabel krijgt.
   De telling is die van Rondom (`attendanceOf` in `src/matches.ts`, nu ook voor `PublicClubMatch`): alleen gespeelde thuiswedstrijden, een onbekend aantal is een lege plek, nul toeschouwers een stompje, en het gemiddelde en het hoogste tellen alleen aantallen boven nul.
   De kaart volgt de schakelaar; zonder een bekend aantal bij een thuiswedstrijd is er geen kaart en geen zin, en dan ook geen link in de balk.
+  Zijn er minder dan vier aantallen boven nul, dan heeft de kaart geen grafiek, zinnen over het gemiddelde en het hoogste, uitklapper en afbeeldingsknop, maar een zin per thuiswedstrijd met een bekend aantal, met de datum en het aantal of "zonder publiek".
   `listClubMatches` geeft daarvoor `attendance` mee.
 - De kaart "Doelpuntenmakers tegen …" op het zachte vlak, met de afbeeldingsknop, onder "Uitslagen geteld" en boven het stadion (`ClubTopScorersCard` in `src/OpponentViews.tsx`).
   Hij toont de top 5 van de spelers van sc Heerenveen die tegen de club scoorden, met de regel "De top 5 van 12 spelers die scoorden" (of "3 spelers hebben gescoord" als niemand wegvalt), de tabel `TopScorersTable` (spelers met evenveel doelpunten delen een rij) en, bij onvolledige gegevens, "Van X van de Y wedstrijden kennen we de doelpuntenmakers niet."
@@ -1283,7 +1290,7 @@ De zijbalk heeft twee kaarten, in deze volgorde, ook op een telefoon:
   Is er geen artikel, dan staat er geen kaart.
   Het artikel is een extra: lukt het lezen ervan niet, dan staat de kaart er niet en schrijft de site de reden in het logboek.
 
-Het filter staat in een lichtblauwe kaart (`surface="soft"`) in de zijbalk: een formulier met een GET naar `/nieuws`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Bronnen").
+Het filter staat in een warme kaart (`surface="warm"`) in de zijbalk: een formulier met een GET naar `/nieuws`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Bronnen").
 Er is een vakje per bron met minstens één kop in het archief, met de `slug` als waarde.
 Leeuwarder Courant en Omrop Fryslân staan direct in de kaart, in die volgorde; de andere staan op alfabet in de uitklapper "Meer bronnen" (#2546).
 Die staat open als bij het laden een bron erin gekozen is.
@@ -1316,7 +1323,7 @@ Achter de naam staan de feiten die de feed geeft, als `details` van de `NewsItem
 Lezen we de aflevering met de YouTube Data API, zoals bij de Sportcast, dan staat daar eerst "YouTube".
 Dat vragen de voorwaarden van YouTube bij elke aflevering, ook in de zoekresultaten en op de homepage.
 Een aflevering van deze week heeft de korte dag en de tijd, zoals "wo 14:05"; een oudere heeft de datum, met het jaar als dat niet dit jaar is, want de lijst gaat jaren terug.
-Het filter staat in een lichtblauwe kaart (`surface="soft"`) bovenaan de zijbalk: een formulier met een GET naar `/nieuws/podcasts`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Podcasts").
+Het filter staat in een warme kaart (`surface="warm"`) bovenaan de zijbalk: een formulier met een GET naar `/nieuws/podcasts`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Podcasts").
 Er is een vakje per podcast met afleveringen, op alfabet, met de `slug` als waarde, dus een andere naam verandert het adres niet (de kolom `slug` van `sources`).
 Met JavaScript past een vinkje de keuze meteen toe, zoals op `/nieuws` (`FilterForm`); zonder JavaScript staat de knop "Toon" er.
 Zonder vinkje en met alle vinkjes toont de pagina alle afleveringen, op het adres zonder `podcast`: `/nieuws/podcasts`.
@@ -1325,7 +1332,7 @@ De queries nemen de slugs als `podcasts` (`listPodcastEpisodes` en `countPodcast
 De functies die het adres lezen en maken staan in `src/podcasts-query.ts`; ze delen hun werk met `/nieuws` in `src/filter-query.ts`.
 Met precies één vinkje staat de naam van de podcast niet bij elke aflevering (`showSource` van `NewsItem`), want de kop van de pagina noemt hem al; een schermlezer hoort hem nog wel.
 De titel en de kop noemen de gekozen podcasts, zoals "Podcasts van Omroep Abe en Radio Camataru".
-Bij precies één vinkje staat onder de kaart met de vakjes een tweede kaart op een warm vlak (`surface="warm"`), met de kop "Over Omroep Abe", de beschrijving van de podcast uit het register (`sources.description`, de tekst van de maker uit zijn feed, dezelfde als op Onze bronnen), en daarna "Luister ook op" met een lijst met een tekstlink per adres dat de podcast heeft.
+Bij precies één vinkje staat onder de kaart met de vakjes een tweede kaart op het zachte vlak (`surface="soft"`), met de kop "Over Omroep Abe", de beschrijving van de podcast uit het register (`sources.description`, de tekst van de maker uit zijn feed, dezelfde als op Onze bronnen), en daarna "Luister ook op" met een lijst met een tekstlink per adres dat de podcast heeft.
 Heeft de podcast geen adressen, dan staat de beschrijving er alleen.
 Bij geen vinkje en bij meer dan één vinkje staat er geen kaart "Over".
 Op een smal scherm staat de zijbalk onder de lijst, zoals bij de andere pagina's.
@@ -1449,7 +1456,16 @@ De link geeft het pad van de pagina mee in `?pagina=`.
 `help-routes.ts` zegt welke adressen een pagina zijn, en `help-page.ts` leest de naam van een speler, wedstrijd of club.
 Alles wat geen pagina is, telt niet mee.
 Een nieuwe openbare pagina met een eigen soort adres krijgt daar een regel: `help-routes.test.ts` faalt tot hij er is.
-Het formulier mailt de redactie, met een eigen grens van tien berichten per uur, en slaat niets op.
+Het formulier mailt de redactie en bewaart het bericht voor haar, met een eigen grens van tien berichten per uur.
+
+### Lezerspost
+
+Een bericht van Help mee of Contact gaat als mail naar de redactie en komt in de tabel `reader_messages` (`src/reader-messages.ts`, #2579).
+De twee gaan tegelijk, en de bezoeker ziet de foutmelding alleen als ze allebei mislukken.
+Het log meldt een mislukte opslag met een foutcode, nooit met wat de bezoeker invulde.
+`/beheer/lezerspost` is voor de eigenaar en de redacteuren: de open berichten bovenaan, met een notitie en de knoppen "Afgehandeld" en "Verwijderen".
+"Kopieer de open berichten" geeft een tekst voor een sessie met een agent, zonder naam en e-mailadres.
+Wat een bezoeker typte, staat daarin achter "> ".
 
 ## De database bij het starten
 
@@ -1580,7 +1596,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   De kaart "Te doen" staat over de hele breedte in een sectie met een naam (`Page.Section`), vóór de kaarten van de groepen, en heeft drie delen, elk een lijst met zijn kopje als naam.
   Een leeg deel staat er niet, en zonder werk zegt de kaart "Niets te doen. Alles is bij."
   - **Nu:** de stap van de kaart Aan de beurt van de lijst, vet en met de wedstrijd erbij ("Verslag maken: sc Heerenveen - SC Cambuur").
-  - **Wacht op jouw besluit:** verhalen van Fan ’e tribune, afwijkingen van Wikipedia, vastgehouden wijzigingen (`countHeldChanges`), spelerscijfers en spelersgegevens die verschillen.
+  - **Wacht op jouw besluit:** verhalen van Fan ’e tribune, afwijkingen van Wikipedia, vastgehouden wijzigingen (`countHeldChanges`), spelerscijfers en spelersgegevens die verschillen, en de open berichten van Lezerspost.
   - **Aanvullen en verbeteren:** wedstrijden van het lopende seizoen waar een uitslag, een verslag, een ruststand of de toeschouwers ontbreken (`readStartWork` in `src/beheer/up-next.ts`, met `lacksOf`), en verslagen die klaar waren en niet meer kloppen (`countReportsToCheck`, alleen verslagen die een redacteur opsloeg).
     Is er een stap bij Nu, dan heet de eerste regel "n andere wedstrijden waar nog iets ontbreekt": hij telt de wedstrijd van de stap niet mee.
     Een volgend scherm voegt een regel toe door een item aan een deel in `src/app/beheer/page.tsx` toe te voegen.
@@ -2252,6 +2268,7 @@ De tokens zijn voor elke run nieuw, staan alleen in het geheugen van de controle
 De opzet weigert elke database die niet op deze computer staat (`127.0.0.1`, `::1` of `localhost`), dus ze kan nooit schrijven in de database van acceptatie of productie.
 De site zelf kent geen route, omgevingsvariabele of token om zo in te loggen, en `e2e/` zit niet in de build.
 `relevance.spec.ts` zet een verzonnen twijfelgeval op de site en haalt het weer terug.
+`admin.ts` zet ook drie verzonnen berichten voor Lezerspost klaar.
 `admin.spec.ts` verbergt en toont een verzonnen bericht van de uitgezette testbron, met en zonder JavaScript, en toetst de staten met axe.
 Het beslist ook zonder JavaScript en met het toetsenbord op de pagina van een verzonnen mail over twijfelgevallen.
 `writing.spec.ts` schrijft met de editor, bekijkt, publiceert, wijzigt en trekt een verzonnen artikel in, en leest het gepubliceerde artikel ook zonder JavaScript.

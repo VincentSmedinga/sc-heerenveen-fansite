@@ -105,7 +105,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
           // paper a filter does nothing, and the heading names the chosen sources, so the card
           // is on the screen only.
           <Page.Section area="filter" aria-label="Filter" className="hf-screen-only">
-            <Card as="div" surface="soft">
+            <Card as="div" surface="warm">
               <FilterForm
                 action="/nieuws"
                 chosen={chosen}

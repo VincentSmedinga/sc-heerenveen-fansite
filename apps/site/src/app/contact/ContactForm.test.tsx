@@ -117,6 +117,8 @@ describe('ContactForm', () => {
     const failure = await screen.findByRole('region', { name: 'Het versturen is niet gelukt.' })
 
     await waitFor(() => expect(document.activeElement).toBe(failure))
+    // A notice of the site itself, so it is warm.
+    expect(failure.classList.contains('hf-card-warm')).toBe(true)
   })
 
   it('says in text that sending failed, with the address to mail, and keeps what was filled in', async () => {

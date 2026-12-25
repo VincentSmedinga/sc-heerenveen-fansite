@@ -1,4 +1,5 @@
-import { expect } from 'storybook/test'
+import { domToForeignObjectSvg } from 'modern-screenshot'
+import { expect, spyOn, userEvent, waitFor } from 'storybook/test'
 
 import preview from '#.storybook/preview'
 
@@ -442,4 +443,107 @@ export const ScaledBesideTable = meta.story({
       </Card>
     </div>
   ),
+})
+
+// The parts whose place the image of a card must keep, in the order they stand in the card.
+const partsOf = (root: ParentNode) =>
+  Array.from(root.querySelectorAll('.hf-donut-chart, .hf-donut-chart-ring, .hf-donut-chart-total'))
+
+// The place of each part, measured from the top left corner of the stage.
+const placesIn = (stage: Element) => {
+  const origin = stage.getBoundingClientRect()
+
+  return partsOf(stage).map((part) => {
+    const { height, width, x, y } = part.getBoundingClientRect()
+
+    return { height, left: x - origin.x, name: part.getAttribute('class'), top: y - origin.y, width }
+  })
+}
+
+export const InCardImage = meta.story({
+  name: 'Op de afbeelding van de kaart staan ringen en totalen op hun plek',
+  play: async ({ canvas, canvasElement }) => {
+    // No file for the runner: the button still draws the image, and the download does nothing.
+    spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    await userEvent.click(await canvas.findByRole('button', { name: /^Maak een afbeelding van/ }))
+
+    // The stage is there only while the button draws, so keep a copy of it to draw ourselves.
+    const stage = await waitFor(() => {
+      const found = canvasElement.querySelector('.hf-card-share-stage')
+
+      if (!found?.querySelector('.hf-donut-chart')) {
+        throw new Error('The stage is not there yet.')
+      }
+
+      return found.cloneNode(true) as HTMLElement
+    })
+    const offscreen = document.createElement('div')
+
+    offscreen.className = 'hf-card-share-offscreen'
+    offscreen.append(stage)
+    canvasElement.append(offscreen)
+
+    // The image goes into a frame of its own, without the styles of the page.
+    const frame = document.createElement('iframe')
+
+    frame.style.cssText = 'border: 0; block-size: 200rem; inline-size: 80rem;'
+    canvasElement.append(frame)
+
+    try {
+      await document.fonts.ready
+
+      const image = await domToForeignObjectSvg(stage)
+      const page = frame.contentDocument!
+
+      page.body.style.margin = '0'
+      page.body.append(page.importNode(image, true))
+      await page.fonts.ready
+
+      const drawn = page.querySelector('foreignObject > *')!
+      const onPage = placesIn(stage)
+      const inImage = placesIn(drawn)
+
+      // Five donuts, each with a chart, a ring and a total.
+      await expect(onPage.length).toBeGreaterThan(12)
+      await expect(inImage).toHaveLength(onPage.length)
+
+      const moved = onPage.flatMap((place, index) => {
+        const copy = inImage[index]!
+        const off = (['left', 'top', 'width', 'height'] as const).filter((key) => Math.abs(copy[key] - place[key]) > 1)
+
+        return off.map((key) => `${index} ${place.name}: ${key} ${place[key]} on the page, ${copy[key]} in the image`)
+      })
+
+      await expect(moved).toEqual([])
+
+      // The fixture holds the case of a total that does not fit in its hole and stands under
+      // its ring, so that case is checked above too.
+      const under = stage.querySelector('[data-testid="total-under"] .hf-donut-chart-plot')!
+      const ring = under.querySelector('.hf-donut-chart-ring')!.getBoundingClientRect()
+      const total = under.querySelector('.hf-donut-chart-total')!.getBoundingClientRect()
+
+      await expect(total.top).toBeGreaterThanOrEqual(ring.bottom)
+    } finally {
+      frame.remove()
+      offscreen.remove()
+    }
+  },
+  render: () => (
+    <Card shareable={{}} style={{ maxInlineSize: '30rem' }} surface="warm">
+      <Heading level={2}>Doelpunten per kwartier</Heading>
+      <DonutChart.Group scaled>
+        <DonutChart slices={slicesOf([6, 8, 7, 9, 5, 10])} title="Voor" tone="positive" />
+        <DonutChart slices={slicesOf([2, 3, 1, 4, 2, 1])} title="Tegen" tone="negative" />
+      </DonutChart.Group>
+      <DonutChart.Group>
+        <DonutChart labels={false} slices={slicesOf(positive)} title="Zonder getallen" />
+        <DonutChart centre="45–31" labels={false} size="small" slices={pairGoals} title="Klein" />
+      </DonutChart.Group>
+      <div data-testid="total-under" style={{ inlineSize: '6rem' }}>
+        <DonutChart labels={false} slices={slicesOf([261, 280, 305, 318, 329, 399])} title="Smal" />
+      </div>
+    </Card>
+  ),
+  // A test of the image, not an example for the page or the sidebar.
+  tags: ['!autodocs', '!dev'],
 })

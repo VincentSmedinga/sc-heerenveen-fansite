@@ -7,3 +7,4 @@
   Er staan geen persoonsgegevens op de site zelf; de mailbox ruimt de redactie zelf op.
   Een belofte van "hoogstens een jaar" kunnen vrijwilligers houden.
 - **Alternatieven:** opslaan in de database en lezen in het beheer (we zien dan ook wat er binnenkwam als mail verloren gaat, maar het hangt af van #30 en voegt een tabel met persoonsgegevens toe); of allebei.
+- **Later:** zie _De site bewaart het hele bericht van Help mee en Contact_.

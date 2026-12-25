@@ -16,6 +16,7 @@ const {
   countClubsWithoutCountry,
   countFanStories,
   countHeldChanges,
+  countOpenReaderMessages,
   countReportsToCheck,
   countWaitingDifferences,
   countWaitingFieldDifferences,
@@ -32,6 +33,7 @@ const {
   countClubsWithoutCountry: vi.fn(),
   countFanStories: vi.fn(),
   countHeldChanges: vi.fn(),
+  countOpenReaderMessages: vi.fn(),
   countReportsToCheck: vi.fn(),
   countWaitingDifferences: vi.fn(),
   countWaitingFieldDifferences: vi.fn(),
@@ -63,6 +65,7 @@ vi.mock('#src/beheer/person-table', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   readPersonGaps,
 }))
+vi.mock('#src/beheer/reader-messages', () => ({ countOpenReaderMessages }))
 vi.mock('#src/beheer/quality-table', () => ({ readMatchGaps }))
 vi.mock('#src/beheer/stadium-quality', () => ({ readStadiumGaps }))
 vi.mock('#src/beheer/up-next', () => ({ readStartWork }))
@@ -79,6 +82,8 @@ beforeEach(() => {
   countClubsWithoutCountry.mockResolvedValue({ europe: 0, total: 0 })
   countFanStories.mockReset()
   countFanStories.mockResolvedValue({ wachtend: 0 })
+  countOpenReaderMessages.mockReset()
+  countOpenReaderMessages.mockResolvedValue(0)
   countHeldChanges.mockReset()
   countHeldChanges.mockResolvedValue({ seasons: [], total: 0 })
   countReportsToCheck.mockReset()
@@ -135,7 +140,7 @@ describe('the admin', () => {
 
   const screens = {
     account: ['/beheer/mijn-account'],
-    editorial: ['/beheer/artikelen', '/beheer/berichten', '/beheer/fantest'],
+    editorial: ['/beheer/artikelen', '/beheer/berichten', '/beheer/fantest', '/beheer/lezerspost'],
     fans: ['/beheer/tribune', '/beheer/supporters'],
     football: [
       '/beheer/wedstrijden',
@@ -260,6 +265,22 @@ describe('the admin', () => {
     expect(headings(html)).toEqual(['h2 Te doen', 'h3 Wacht op jouw besluit'])
     expect(html).toMatch(/<h3[^>]*id="te-doen-besluit"/)
     expect(html).toMatch(/<ul[^>]*aria-labelledby="te-doen-besluit"/)
+  })
+
+  it('tells an editor how many messages of visitors are open, and nobody else (issue 2579)', async () => {
+    countOpenReaderMessages.mockResolvedValue(2)
+    requireRole.mockResolvedValue({ email: '', firstName: 'Ruben', role: 'editor', userId: 1 })
+
+    const html = renderToStaticMarkup(await AdminPage())
+
+    expect(todo(html)).toContain('href="/beheer/lezerspost"')
+    expect(todo(html)).toContain('2 berichten van bezoekers')
+
+    countOpenReaderMessages.mockClear()
+    requireRole.mockResolvedValue({ email: '', firstName: 'Anna', role: 'author', userId: 2 })
+
+    expect(renderToStaticMarkup(await AdminPage())).not.toContain('lezerspost')
+    expect(countOpenReaderMessages).not.toHaveBeenCalled()
   })
 
   it('tells an editor how many stories of fans wait, and nobody else', async () => {

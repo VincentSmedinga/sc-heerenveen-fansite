@@ -17,3 +17,4 @@
 - **Later:** met de kaart "Van de tribune" erin heet die sectie "Stand, vorm, prognose en verhalen" (#2232).
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
 - **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): de sectie van de Voorbeschouwing begint met Gegevens en haar naam noemt die.
+- **Later:** zie _Oude bekenden staat alleen op de voorbeschouwing_ (25 december 2026): op de Voorbeschouwing staat Oude bekenden in die sectie, na Vorm en vóór Onze schutters.

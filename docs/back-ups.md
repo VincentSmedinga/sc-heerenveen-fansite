@@ -37,6 +37,9 @@ De opdracht `backup`:
 2. Draait `mysqldump` met `--single-transaction`, zodat de site tijdens de dump gewoon werkt en er niets vergrendeld wordt.
    Hij draait het twee keer, achter elkaar in hetzelfde bestand: eerst alle tabellen met hun rijen, behalve de tabellen hieronder, en dan alleen de structuur van die tabellen.
    - `discussions`: de schermnaam van de laatste reageerder vervangt de importer bij elke run (zie het hoofdstuk Redactie in Storybook).
+   - `reader_messages`: wat bezoekers met een formulier sturen, soms met hun naam en e-mailadres.
+     Na een jaar, of als een redacteur het verwijdert, is het ook echt weg.
+     Na een terugzetting is Lezerspost leeg.
    - `admin_sessions` en `admin_login_links`: een teruggezette sessie of inloglink zou een toegang herstellen die na de dump is ingetrokken.
    - `supporter_sessions`, `supporter_login_links` en `supporter_email_changes`: hetzelfde voor fans.
      Een inloglink kan ook een aanmelding zijn die niemand bevestigde, met het adres erin, en een adreswijziging bewaart het nieuwe adres tot de bevestiging.
@@ -248,6 +251,7 @@ Agents bevragen de kopie alleen (zie _The copy of the acceptance database_ in `A
 | `supporters`, `supporter_sessions`, `supporter_login_links`, `supporter_login_attempts`, `supporter_email_changes`, `supporter_blocked_addresses` en `supporter_reminders` | Alleen de structuur, zonder rijen: geen account van een fan, ook niet met een verzonnen adres                                                               |
 | `match_quotes`, de citaten van forumleden bij een wedstrijd (schermnamen)                                                                                                  | Alleen de structuur, zonder rijen                                                                                                                           |
 | `supporter_stories`, de verhalen van fans bij een wedstrijd of een speler                                                                                                  | Alleen de structuur, zonder rijen                                                                                                                           |
+| `reader_messages`, de berichten van Help mee en Contact                                                                                                                    | Alleen de structuur, zonder rijen                                                                                                                           |
 | `quiz_entries`, de antwoorden van fans op de Fankwis                                                                                                                       | Alleen de structuur, zonder rijen                                                                                                                           |
 | `admin_users`                                                                                                                                                              | Elk account met het adres `beheerder-<id>@example.invalid` en de voornaam `Account <id>`, en het echte nummer, de rol, de keuzes voor de mails en de tijden |
 | Alle andere tabellen, en `__drizzle_migrations`                                                                                                                            | Alle rijen                                                                                                                                                  |

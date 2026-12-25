@@ -43,6 +43,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
 }))
+vi.mock('#src/old-acquaintances', () => ({ getOldAcquaintances: vi.fn() }))
 vi.mock('#src/opponents', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getClubNews: vi.fn(),

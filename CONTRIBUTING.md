@@ -312,7 +312,7 @@ De toon van de site zelf, van fan tot fan, en de schrijfwijze van spelers, datum
 - Een pull request krijgt geen reviewer als hij alleen Markdown of MDX in `docs/` of `packages/design-system/src/docs/` wijzigt, of verhalen (`*.stories.tsx`) zonder visuele wijziging, zoals een titel, een beschrijving of commentaar.
   Voor die wijzigingen toetst CI de opmaak, de types en de build van Storybook, en dat is alles wat er te controleren valt.
   Een verhaal dat iets visueels verandert, houdt zijn reviewer: geen enkele machine toetst het in licht en donker, op toegankelijkheid of aan de redactieregels.
-  Twee bestanden zijn een uitzondering, omdat het de checklists van de reviewer zelf zijn: `docs/toegankelijkheid.md` en `packages/design-system/src/docs/editorial.mdx`.
+  Drie bestanden zijn een uitzondering, omdat de reviewer er zelf mee controleert: `docs/toegankelijkheid.md`, `packages/design-system/src/docs/editorial.mdx` en `packages/design-system/src/docs/showing-data.mdx`.
   Al het andere houdt zijn reviewer, ook de bestanden voor agents en beveiliging: `.claude/`, `.github/`, `AGENTS.md`, `CONTRIBUTING.md` en `SECURITY.md`.
   Zonder reviewer loopt de maker de drie checklists zelf door en schrijft in de beschrijving "Geen reviewer: de pull request wijzigt alleen verhalen of documentatie." in plaats van de vakjes voor de review.
   De projecteigenaar kan altijd om een reviewer vragen.
@@ -341,6 +341,8 @@ Wie een pull request maakt, doet dat zelf al voordat hij hem opent.
   Maten, breedtes en uitlijning krijgen geen e2e-test: die kijk je na in Storybook en in de review.
 - CI slaagt: lint, typecheck, tests, build, de toegankelijkheidscontrole, de Storybook-build en de controle van de titel.
 - De code volgt de afspraken hierboven en die in [`packages/design-system/README.md`](packages/design-system/README.md).
+- Een nieuwe of gewijzigde kaart volgt de pagina [Gegevens tonen](https://ds.heerenveen.org/?path=/docs/gegevens-tonen--documentatie) van Storybook.
+  Leg de kaart ernaast; de tekst staat in [`showing-data.mdx`](packages/design-system/src/docs/showing-data.mdx).
 - Er staan geen geheimen of persoonsgegevens in code, tests, testgegevens of logs.
   Een nieuwe omgevingsvariabele staat in `.env.example` en wordt gecontroleerd met `parseEnv` uit `@fansite/shared/env`.
 - Invoer van buiten, zoals feeds, formulieren en URL's, wordt gecontroleerd, en uitvoer wordt veilig weergegeven (geëscaped).

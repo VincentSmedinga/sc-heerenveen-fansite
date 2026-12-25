@@ -141,11 +141,15 @@ export default function PrivacyPage() {
           <Text>
             Stuur je ons een bericht, met het formulier bij <Link href="/contact">Contact</Link> of per mail, dan komt
             het in de mailbox van de redactie. We gebruiken het om te antwoorden en bewaren het tot de zaak is
-            afgehandeld, hoogstens een jaar. Het formulier slaat niets op de site zelf op.
+            afgehandeld, hoogstens een jaar.
           </Text>
           <Text>
             Stuur je ons iets via een pagina, dan mailen we je bericht en het adres van die pagina naar de redactie. Je
-            naam en e-mailadres hoef je niet te geven. We bewaren het hoogstens een jaar, en de site slaat niets op.
+            naam en e-mailadres hoef je niet te geven. We bewaren het hoogstens een jaar.
+          </Text>
+          <Text>
+            Een bericht uit een formulier bewaren we ook op de site, hoogstens een jaar, en een AI-assistent (Claude)
+            kan helpen het te verwerken.
           </Text>
         </Card>
       </Page.Cell>
