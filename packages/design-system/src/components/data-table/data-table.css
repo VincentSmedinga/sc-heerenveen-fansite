@@ -578,7 +578,7 @@
    */
   @media screen {
     @container hf-data-table-more (inline-size < 25rem) {
-      .hf-data-table-more[data-ready] .hf-data-table-more-button {
+      .hf-data-table-more[data-ready]:has(th.hf-more-column) .hf-data-table-more-button {
         display: inline-block;
       }
 
@@ -609,16 +609,28 @@
     /*
      * Columns that go behind the button only where the block is narrower still (`more:
      * 'narrow'` and `more: 'narrowest'`): a table that is too wide for a phone then loses a
-     * column at a time and no more than it must, as the card Per seizoen of a player needs. The
-     * button is there from the width above, so a column that goes here always has it.
+     * column at a time and no more than it must, as the card Per seizoen of a player needs.
+     *
+     * The button is there only where a column is hidden: each width shows it for the columns that
+     * go at that width, so a table whose columns go only here has no button above it. It stays
+     * when the table is opened, as long as its width still hides a column when closed. A table
+     * with no header of a column behind the button never has it (`:has`).
      */
     @container hf-data-table-more (inline-size < 21rem) {
+      .hf-data-table-more[data-ready]:has(th.hf-more-narrow) .hf-data-table-more-button {
+        display: inline-block;
+      }
+
       .hf-data-table-more[data-ready]:not([data-open]) .hf-more-narrow {
         display: none;
       }
     }
 
     @container hf-data-table-more (inline-size < 18rem) {
+      .hf-data-table-more[data-ready]:has(th.hf-more-narrowest) .hf-data-table-more-button {
+        display: inline-block;
+      }
+
       .hf-data-table-more[data-ready]:not([data-open]) .hf-more-narrowest {
         display: none;
       }
