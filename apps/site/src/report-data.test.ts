@@ -181,6 +181,27 @@ describe('the addresses of the pages', () => {
   })
 })
 
+describe('the pages of the matches of a list over seasons', () => {
+  const match = { competition: 'Eredivisie', round: 'Speelronde 1' }
+
+  it('leaves out the links of a season that can not be read, logs it and keeps the others', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(listScheduledMatches).mockResolvedValue([])
+    vi.mocked(listReportedMatches).mockImplementation((_db, season) =>
+      season === '2025/26' ? Promise.reject(new Error('no database')) : Promise.resolve([reportedMatch()]),
+    )
+
+    const pages = await getMatchPages([
+      { ...match, season: '2025/26' },
+      { ...match, season: '2026/27' },
+    ])
+
+    expect([...pages.keys()]).toEqual(['2026/27|Eredivisie|Speelronde 1'])
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('2025/26: no database'))
+    error.mockRestore()
+  })
+})
+
 describe('the matches that are live', () => {
   /** A match that is still being played from `kickoffAt`, with a report that is bezig. */
   function scheduled(kickoffAt: Date | null, matchDate = '2026-10-30') {
