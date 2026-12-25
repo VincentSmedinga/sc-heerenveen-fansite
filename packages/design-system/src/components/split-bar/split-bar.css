@@ -37,9 +37,6 @@
 
   .hf-split-bar-tone-came-on {
     --hf-chart-colour: var(--hf-colour-appearance-came-on);
-
-    /* A light blue: its number is dark in light and dark alike. */
-    --hf-split-bar-text: var(--hf-colour-text-on-came-on);
   }
 
   .hf-split-bar-tone-sent-off {
@@ -71,7 +68,7 @@
   .hf-split-bar-numbers .hf-split-bar-part {
     align-items: center;
     background-color: var(--hf-chart-colour);
-    color: var(--hf-split-bar-text, var(--hf-colour-text-on-part));
+    color: var(--hf-colour-text-on-part);
     display: flex;
     font-size: var(--hf-meta-font-size);
     font-variant-numeric: tabular-nums;

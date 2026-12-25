@@ -22,13 +22,13 @@ describe('donut-chart.css', () => {
   it('colours the slices with the outcome tokens, never the scales', () => {
     expect(css).toMatch(/--hf-donut-colour: var\(--hf-colour-outcome-win\)/u)
     expect(css).toMatch(/--hf-donut-colour: var\(--hf-colour-outcome-loss\)/u)
-    expect(css).toMatch(/--hf-donut-colour: var\(--hf-colour-outcome-draw\)/u)
+    expect(css).toMatch(/--hf-donut-colour: var\(--hf-colour-outcome-draw-fill\)/u)
     expect(css).not.toMatch(/--hf-colour-(?:blue|red|green|grey|steel|sand)-\d/u)
   })
 
   it('makes a slice a part of the colour, with a light outline round it and not the colour of the surface', () => {
     expect(declarationsOf('.hf-donut-chart-slice')).toMatch(
-      /fill: color-mix\(\s*in srgb,\s*var\(--hf-colour-text-default\) var\(--hf-donut-deepen, 0%\),\s*color-mix\(in srgb, var\(--hf-donut-colour\) var\(--hf-donut-strength\), transparent\)\s*\)/u,
+      /fill: color-mix\(\s*in srgb,\s*var\(--hf-colour-text-default\) var\(--hf-donut-deepen, 0%\),\s*color-mix\(in srgb, var\(--hf-donut-colour\) max\(var\(--hf-donut-strength\), var\(--hf-donut-floor, 0%\)\), transparent\)\s*\)/u,
     )
     expect(declarationsOf('.hf-donut-chart-slice')).toMatch(/stroke: var\(--hf-colour-border-chart-slice\)/u)
     expect(declarationsOf('.hf-donut-chart-slice')).not.toMatch(/--hf-colour-background-/u)
@@ -39,7 +39,13 @@ describe('donut-chart.css', () => {
     expect(declarationsOf('.hf-donut-chart-slice-neutral')).toMatch(/--hf-colour-outcome-draw/u)
     expect(declarationsOf('.hf-donut-chart-slice-negative')).toMatch(/--hf-colour-outcome-loss/u)
     expect(declarationsOf('.hf-donut-chart-swatch')).toMatch(
-      /background-color: color-mix\(\s*in srgb,\s*var\(--hf-colour-text-default\) var\(--hf-donut-deepen, 0%\),\s*color-mix\(in srgb, var\(--hf-donut-colour\) var\(--hf-donut-strength\), transparent\)\s*\)/u,
+      /background-color: color-mix\(\s*in srgb,\s*var\(--hf-colour-text-default\) var\(--hf-donut-deepen, 0%\),\s*color-mix\(in srgb, var\(--hf-donut-colour\) max\(var\(--hf-donut-strength\), var\(--hf-donut-floor, 0%\)\), transparent\)\s*\)/u,
+    )
+  })
+
+  it('gives a slice of a draw all of its grey in light, and keeps the steps between them in dark', () => {
+    expect(declarationsOf('.hf-donut-chart-slice-neutral')).toMatch(
+      /--hf-donut-floor: var\(--hf-chart-draw-strength, 100%\)/u,
     )
   })
 

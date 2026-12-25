@@ -17,3 +17,4 @@
 - **Later:** zie _Verlenging en strafschoppen worden bewaard en getoond_.
   Bij strafschoppen volgt de kleur de strafschoppen, en een gelijke stand zonder bekende strafschoppen blijft neutraal.
 - **Later:** zie _`ShortMatch` toont de uitkomst met kleur en gewicht, zoals `Match`_ (31 oktober 2026): ook `ShortMatch` gebruikt deze kleuren, met dezelfde regel voor de uitkomst.
+- **Later:** zie _Een gelijkspel is in donker grijs_ (25 december 2026) in `designsysteem/`: in donker is een gelijkspel niet meer de kleur van secundaire tekst, maar grijs-300.
