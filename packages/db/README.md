@@ -751,7 +751,7 @@ De pagina van de selectie geeft `findSquadPage`, voor de bronvermelding onder de
 `squad_imports` heeft per seizoen de gezondheid van de import van de selectie, met dezelfde velden als `match_imports`.
 `club_squad_players` heeft de huidige selectie van elke club die we dit seizoen treffen, zoals het artikel van de club op de Nederlandse Wikipedia haar noemt (#1541): de naam, het rugnummer en de positie als de tabel ze heeft, de persoon (leeg voor een speler zonder artikel) en wanneer de selectie voor het laatst werd gelezen.
 `club_squad_imports` heeft per club de gezondheid van die import, met dezelfde velden als `squad_imports`.
-De importer schrijft ze, en geen pagina toont ze nog.
+De importer schrijft ze, en de voorbeschouwing toont er de oude bekenden uit in de kaart _Oude bekenden_ (#2586).
 `squad_completeness` heeft per seizoen met spelers de kans dat de lijst de hele selectie is, het niveau, het aantal spelers, de beste bron, de som van de wedstrijden en de doelpunten van de tabel, de controles (JSON) en het moment van berekenen (#746).
 De importer schrijft haar, de site leest haar; een seizoen zonder rij is `onbekend`.
 `squad_complete_marks` heeft per seizoen dat de redactie als compleet markeerde wie dat deed (`marked_by`, leeg als het account weg is) en wanneer (`marked_at`, UTC) (#1675).
