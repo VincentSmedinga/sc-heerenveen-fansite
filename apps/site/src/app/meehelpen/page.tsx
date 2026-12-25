@@ -14,7 +14,7 @@ export const metadata: Metadata = { robots: { index: false }, title: 'Help mee' 
 
 // The short form to tell the editors something about a page, from the line above the footer
 // (#2537). `?pagina=` is the path of that page; anything that is not one of our pages is
-// ignored. Nothing is stored: the message is mailed.
+// ignored. The message is mailed to the editors and kept for them in Beheer (issue 2579).
 export default async function HelpPage({ searchParams }: { searchParams: Promise<{ pagina?: string | string[] }> }) {
   const page = await findHelpPage((await searchParams).pagina)
 

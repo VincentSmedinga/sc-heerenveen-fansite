@@ -14,6 +14,7 @@ import {
   matchReports,
   players,
   predictions,
+  readerMessages,
   sources,
   staff,
   supporterLoginAttempts,
@@ -85,6 +86,38 @@ const doubtfulTitles: readonly string[] = [adminItems.approving, adminItems.mail
 const mailMoment = '2000-01-01 07:00'
 
 const sourceDomain = 'uitgezet.test'
+
+/**
+ * Made-up messages for Lezerspost (issue 2579): an open one of each form and a handled one. The
+ * moments are long ago, so they are easy to recognise and to remove, and the importer's
+ * clean-up doesn't matter to a check.
+ */
+export const readerMessageSamples = [
+  {
+    form: 'help' as const,
+    message:
+      'Op de foto bij deze wedstrijd staat volgens mij niet de speler die eronder genoemd wordt.\nIk zat toen zelf op de tribune.',
+    name: 'Jelle Proef',
+    pageName: 'Proefpagina',
+    pagePath: '/spelers/zoeken',
+    sentAt: new Date('2001-01-03T19:12:00Z'),
+  },
+  {
+    email: 'proef@example.test',
+    form: 'contact' as const,
+    link: 'https://voorbeeld.test/een-heel-lang-adres-van-een-bericht-dat-niet-op-een-regel-past-van-een-telefoon',
+    message: 'In dit bericht klopt de uitslag niet.',
+    sentAt: new Date('2001-01-02T08:30:00Z'),
+    subject: 'Een fout in een bericht',
+  },
+  {
+    form: 'help' as const,
+    handledAt: new Date('2001-01-02T09:00:00Z'),
+    message: 'Zijn voornaam schrijf je met een lange ij.',
+    note: 'Nagekeken in de krant en verbeterd.',
+    sentAt: new Date('2001-01-01T17:45:00Z'),
+  },
+]
 
 /**
  * The feeds of the made-up items: easy to recognise, so one that outlasts a run is easy to
@@ -177,6 +210,8 @@ export async function addAdmin() {
     await db
       .insert(doubtfulMailItems)
       .values(mailed.map(({ id, title }) => ({ itemId: id, mailId: mail?.id ?? 0, title })))
+
+    await db.insert(readerMessages).values(readerMessageSamples)
   } finally {
     await close()
   }
@@ -558,6 +593,9 @@ async function remove(pool: ReturnType<typeof connect>['pool']) {
   const emails = Object.values(accounts).map(({ email }) => email)
   const users = 'SELECT id FROM admin_users WHERE email IN (?)'
 
+  await pool.query('DELETE FROM reader_messages WHERE sent_at IN (?)', [
+    readerMessageSamples.map(({ sentAt }) => sentAt.toISOString().slice(0, 19).replace('T', ' ')),
+  ])
   // Its lines go with it.
   await pool.query('DELETE FROM doubtful_mails WHERE moment = ?', [mailMoment])
   await pool.query('DELETE FROM feeds WHERE url LIKE ?', [`https://%${feedPath}`])

@@ -51,6 +51,18 @@ export function toHelpMail(values: HelpValues, page: undefined | { address: stri
   }
 }
 
+/** What the database keeps of a message. Values must be valid. */
+export function toHelpReaderMessage(values: HelpValues, page: undefined | { name?: string; path: string }) {
+  return {
+    email: values['e-mail'].trim() || null,
+    form: 'help' as const,
+    message: values.bericht.trim(),
+    name: values.naam.trim() || null,
+    pageName: page?.name?.slice(0, 255) ?? null,
+    pagePath: page?.path ?? null,
+  }
+}
+
 /** Only the message is required; a name is one short line, and an address has to be one. */
 export function validateHelp({ bericht, 'e-mail': mail, naam }: HelpValues): HelpErrors {
   const errors: HelpErrors = {}

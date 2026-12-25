@@ -449,6 +449,15 @@ Die twee geven met `opponentPersons` ook de naam van de persoon van elke gekoppe
 Die twee geven ook een wedstrijd die nog `scheduled` is, als hij een verslag heeft (zie _Een wedstrijd die nog wordt gespeeld blijft "gepland", met een verslag dat `bezig` is_ in `docs/beslissingen/hosting-en-data/`).
 De doelpunten van zo'n wedstrijd staan in `match_goals` en in het verslag, maar de lijsten van de site lezen alleen de doelpunten van een gespeelde wedstrijd (`withGoals` in `queries.ts`).
 
+## De tabel `reader_messages`
+
+De berichten van de formulieren Help mee en Contact (#2579), voor de pagina Lezerspost in het beheer.
+De site voegt ze toe (`apps/site/src/reader-messages.ts`), de redactie handelt ze af en de importer haalt een bericht een jaar na `sent_at` weg (`src/clean-up-reader-messages.ts`).
+`form` is `help` of `contact`; `page_path` en `page_name` horen bij Help mee, `subject` en `link` bij Contact.
+`name` en `email` zijn leeg als de bezoeker niets invulde.
+`handled_at` is leeg zolang het bericht openstaat, en `note` is de notitie van de redactie (hoogstens 500 tekens).
+De dumps en de kopie van acceptatie hebben de tabel zonder rijen.
+
 ## De tabel `articles`
 
 De artikelen van onze eigen redactie (zie [`docs/artikelen.md`](../../docs/artikelen.md)).
@@ -499,7 +508,7 @@ Elke opdracht ervan kan opnieuw draaien, want MariaDB kan een `ALTER TABLE` niet
 
 `pnpm db:backup` en `pnpm db:restore <bestand>` maken een dump en zetten hem terug (`src/backup.ts`).
 Op de host draait cron elke nacht hetzelfde, als `packages/db/backup.mjs` dat `assemble` maakt.
-De dump bevat van `discussions`, `admin_sessions` en `admin_login_links` alleen de structuur, want die gegevens bewaren we niet 14 dagen (zie `docs/back-ups.md`).
+De dump bevat van `reader_messages`, `discussions`, `admin_sessions` en `admin_login_links` alleen de structuur, want die gegevens bewaren we niet 14 dagen (zie `docs/back-ups.md`).
 Hoe het werkt, hoe je het op de host instelt, hoe je terugzet en wat het aan opslag kost, staat in [`docs/back-ups.md`](../../docs/back-ups.md).
 `BACKUP_FOLDER`, `BACKUP_KEEP_DAYS`, `MYSQLDUMP_COMMAND` en `MYSQL_COMMAND` staan in `.env.example`.
 De tests (`src/backup.test.ts`) geven de opdrachten kleine programma's in plaats van `mysqldump` en `mysql`, en hebben voor het terugzetten een MariaDB nodig.

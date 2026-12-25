@@ -7,10 +7,12 @@ import { MailError } from '#src/mail'
 
 const sendMail = vi.hoisted(() => vi.fn())
 const findHelpPage = vi.hoisted(() => vi.fn())
+const saveReaderMessage = vi.hoisted(() => vi.fn())
 const requestHeaders = vi.hoisted(() => ({ current: new Headers() }))
 
 vi.mock('#src/mail', async (importOriginal) => ({ ...(await importOriginal<typeof MailModule>()), sendMail }))
 vi.mock('#src/help-page', () => ({ findHelpPage }))
+vi.mock('#src/reader-messages', () => ({ saveReaderMessage }))
 vi.mock('next/headers', () => ({ headers: () => Promise.resolve(requestHeaders.current) }))
 vi.mock('next/navigation', () => ({
   redirect: (path: string) => {
@@ -43,6 +45,7 @@ const sent = 'redirect to /meehelpen/verstuurd?pagina=%2Fspelers%2Fjan-de-vries'
 beforeEach(() => {
   vi.stubEnv('SITE_ENV', 'acceptance')
   sendMail.mockReset().mockResolvedValue(undefined)
+  saveReaderMessage.mockReset().mockResolvedValue(true)
   findHelpPage.mockReset().mockResolvedValue({ name: 'Jan de Vries', path: '/spelers/jan-de-vries' })
   requestHeaders.current = new Headers({ host: 'localhost:3000', origin: 'http://localhost:3000' })
   vi.useFakeTimers()
@@ -85,12 +88,14 @@ describe('sendHelpMessage', () => {
 
     await expect(send()).resolves.toMatchObject({ failure: 'send' })
     expect(sendMail).not.toHaveBeenCalled()
+    expect(saveReaderMessage).not.toHaveBeenCalled()
   })
 
   it('drops the message of a robot, without reading the database', async () => {
     await expect(send({ website: 'x' })).rejects.toThrow(sent)
     expect(sendMail).not.toHaveBeenCalled()
     expect(findHelpPage).not.toHaveBeenCalled()
+    expect(saveReaderMessage).not.toHaveBeenCalled()
   })
 
   it('keeps the text when the message is wrong', async () => {
@@ -99,11 +104,44 @@ describe('sendHelpMessage', () => {
       values: { bericht: 'Hij speelde ook voor Testclub.' },
     })
     expect(sendMail).not.toHaveBeenCalled()
+    expect(saveReaderMessage).not.toHaveBeenCalled()
   })
 
-  it('keeps the text and logs none of it when the mail fails', async () => {
+  it('keeps the message with its page, name and address', async () => {
+    await expect(send({ 'e-mail': ' jan@example.org ', naam: ' Jan ' })).rejects.toThrow(sent)
+
+    expect(saveReaderMessage).toHaveBeenCalledWith(
+      {
+        email: 'jan@example.org',
+        form: 'help',
+        message: 'Hij speelde ook voor Testclub.',
+        name: 'Jan',
+        pageName: 'Jan de Vries',
+        pagePath: '/spelers/jan-de-vries',
+      },
+      'The form Help mee',
+    )
+  })
+
+  // Sending and saving are apart: only when both fail does the visitor hear it (issue 2579).
+  it.each([
+    { mailFails: false, saveFails: false },
+    { mailFails: true, saveFails: false },
+    { mailFails: false, saveFails: true },
+  ])('confirms when the mail fails ($mailFails) or saving does ($saveFails), not both', async (outcome) => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    if (outcome.mailFails) sendMail.mockRejectedValue(new MailError('EAUTH'))
+    if (outcome.saveFails) saveReaderMessage.mockResolvedValue(false)
+
+    await expect(send()).rejects.toThrow(sent)
+    expect(sendMail).toHaveBeenCalledTimes(1)
+    expect(saveReaderMessage).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the text and logs none of it when both fail', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     sendMail.mockRejectedValue(new MailError('EAUTH'))
+    saveReaderMessage.mockResolvedValue(false)
 
     await expect(send()).resolves.toMatchObject({ failure: 'send', values: { bericht: expect.any(String) } })
     expect(log.mock.calls.flat().join(' ')).not.toContain('Testclub')
@@ -118,5 +156,6 @@ describe('sendHelpMessage', () => {
 
     await expect(send()).resolves.toMatchObject({ failure: 'limit' })
     expect(sendMail).toHaveBeenCalledTimes(10)
+    expect(saveReaderMessage).toHaveBeenCalledTimes(10)
   })
 })

@@ -70,6 +70,7 @@ const notInSitemap: string[] = [
   '/beheer/supporters/[id]',
   '/beheer/supporters/adressen',
   '/beheer/tribune',
+  '/beheer/lezerspost',
   '/beheer/artikelen',
   '/beheer/artikelen/[id]',
   '/beheer/artikelen/[id]/versies/[nummer]',

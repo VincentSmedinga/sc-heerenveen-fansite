@@ -18,6 +18,7 @@ import { personQualityPath, readPersonGaps } from '#src/beheer/person-table'
 import { plural } from '#src/beheer/plural'
 import { fieldDifferencesPath, matchQualityPath, stadiumQualityPath, statDifferencesPath } from '#src/beheer/quality'
 import { readMatchGaps } from '#src/beheer/quality-table'
+import { countOpenReaderMessages } from '#src/beheer/reader-messages'
 import { requireRole } from '#src/beheer/require-role'
 import { screenGroups } from '#src/beheer/screens'
 import { readStadiumGaps } from '#src/beheer/stadium-quality'
@@ -26,6 +27,7 @@ import { getDatabase } from '#src/database'
 import { contentPage, contentShortcuts, type PageContent } from '#src/page-cards'
 
 import { type GroupCard, GroupCards, groupId, type LinkRow, linkStyle } from './GroupCards'
+import { readerMessagesPath } from './lezerspost/paths'
 import { tribunePath } from './tribune/paths'
 import { listPath, matchesPath } from './wedstrijden/paths'
 
@@ -50,6 +52,7 @@ const notes: Record<string, string> = {
   '/beheer/berichten': 'Koppen van de site halen',
   '/beheer/clubs': 'Namen en landen',
   '/beheer/fantest': 'De quiz van de maand',
+  '/beheer/lezerspost': 'Berichten van bezoekers',
   '/beheer/mijn-account': 'Je gegevens en mails',
   '/beheer/scheidsrechters': 'Namen en landen',
   '/beheer/spelers': 'Selectie en gegevens',
@@ -124,6 +127,8 @@ const readAdminPage = cache(async (): Promise<PageContent> => {
   const withoutCountry = editor ? (await countClubsWithoutCountry(db)).total : 0
   // The stories of fans that wait for a decision (issue 2231).
   const waitingStories = editor ? (await countFanStories(db)).wachtend : 0
+  // The messages of visitors that nobody handled yet (issue 2579).
+  const openMessages = editor ? await countOpenReaderMessages(db) : 0
   const statTotal = [...statWaiting.values()].reduce((sum, total) => sum + total, 0)
   const statSeason = statWaiting.has(current) ? current : [...statWaiting.keys()].sort().reverse()[0]
   const fieldTotal = [...fieldWaiting.values()].reduce((sum, total) => sum + total, 0)
@@ -137,6 +142,12 @@ const readAdminPage = cache(async (): Promise<PageContent> => {
     decide.push({
       href: tribunePath,
       text: plural(waitingStories, 'verhaal van Fan ’e tribune', 'verhalen van Fan ’e tribune'),
+    })
+  }
+  if (openMessages > 0) {
+    decide.push({
+      href: readerMessagesPath,
+      text: plural(openMessages, 'bericht van een bezoeker', 'berichten van bezoekers'),
     })
   }
   if (waiting > 0) {

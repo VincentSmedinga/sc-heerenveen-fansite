@@ -1449,7 +1449,16 @@ De link geeft het pad van de pagina mee in `?pagina=`.
 `help-routes.ts` zegt welke adressen een pagina zijn, en `help-page.ts` leest de naam van een speler, wedstrijd of club.
 Alles wat geen pagina is, telt niet mee.
 Een nieuwe openbare pagina met een eigen soort adres krijgt daar een regel: `help-routes.test.ts` faalt tot hij er is.
-Het formulier mailt de redactie, met een eigen grens van tien berichten per uur, en slaat niets op.
+Het formulier mailt de redactie en bewaart het bericht voor haar, met een eigen grens van tien berichten per uur.
+
+### Lezerspost
+
+Een bericht van Help mee of Contact gaat als mail naar de redactie en komt in de tabel `reader_messages` (`src/reader-messages.ts`, #2579).
+De twee gaan tegelijk, en de bezoeker ziet de foutmelding alleen als ze allebei mislukken.
+Het log meldt een mislukte opslag met een foutcode, nooit met wat de bezoeker invulde.
+`/beheer/lezerspost` is voor de eigenaar en de redacteuren: de open berichten bovenaan, met een notitie en de knoppen "Afgehandeld" en "Verwijderen".
+"Kopieer de open berichten" geeft een tekst voor een sessie met een agent, zonder naam en e-mailadres.
+Wat een bezoeker typte, staat daarin achter "> ".
 
 ## De database bij het starten
 
@@ -1580,7 +1589,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   De kaart "Te doen" staat over de hele breedte in een sectie met een naam (`Page.Section`), vóór de kaarten van de groepen, en heeft drie delen, elk een lijst met zijn kopje als naam.
   Een leeg deel staat er niet, en zonder werk zegt de kaart "Niets te doen. Alles is bij."
   - **Nu:** de stap van de kaart Aan de beurt van de lijst, vet en met de wedstrijd erbij ("Verslag maken: sc Heerenveen - SC Cambuur").
-  - **Wacht op jouw besluit:** verhalen van Fan ’e tribune, afwijkingen van Wikipedia, vastgehouden wijzigingen (`countHeldChanges`), spelerscijfers en spelersgegevens die verschillen.
+  - **Wacht op jouw besluit:** verhalen van Fan ’e tribune, afwijkingen van Wikipedia, vastgehouden wijzigingen (`countHeldChanges`), spelerscijfers en spelersgegevens die verschillen, en de open berichten van Lezerspost.
   - **Aanvullen en verbeteren:** wedstrijden van het lopende seizoen waar een uitslag, een verslag, een ruststand of de toeschouwers ontbreken (`readStartWork` in `src/beheer/up-next.ts`, met `lacksOf`), en verslagen die klaar waren en niet meer kloppen (`countReportsToCheck`, alleen verslagen die een redacteur opsloeg).
     Is er een stap bij Nu, dan heet de eerste regel "n andere wedstrijden waar nog iets ontbreekt": hij telt de wedstrijd van de stap niet mee.
     Een volgend scherm voegt een regel toe door een item aan een deel in `src/app/beheer/page.tsx` toe te voegen.
@@ -2252,6 +2261,7 @@ De tokens zijn voor elke run nieuw, staan alleen in het geheugen van de controle
 De opzet weigert elke database die niet op deze computer staat (`127.0.0.1`, `::1` of `localhost`), dus ze kan nooit schrijven in de database van acceptatie of productie.
 De site zelf kent geen route, omgevingsvariabele of token om zo in te loggen, en `e2e/` zit niet in de build.
 `relevance.spec.ts` zet een verzonnen twijfelgeval op de site en haalt het weer terug.
+`admin.ts` zet ook drie verzonnen berichten voor Lezerspost klaar.
 `admin.spec.ts` verbergt en toont een verzonnen bericht van de uitgezette testbron, met en zonder JavaScript, en toetst de staten met axe.
 Het beslist ook zonder JavaScript en met het toetsenbord op de pagina van een verzonnen mail over twijfelgevallen.
 `writing.spec.ts` schrijft met de editor, bekijkt, publiceert, wijzigt en trekt een verzonnen artikel in, en leest het gepubliceerde artikel ook zonder JavaScript.

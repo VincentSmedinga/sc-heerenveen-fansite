@@ -44,6 +44,7 @@ describe('the bar of the admin', () => {
       ['/beheer/artikelen', 'Artikelen'],
       ['/beheer/berichten', 'Berichten'],
       ['/beheer/fantest', 'Fankwis'],
+      ['/beheer/lezerspost', 'Lezerspost'],
     ])
     expect(html.match(/aria-current="page"/g)).toHaveLength(1)
     expect(html.match(/aria-current="true"/g)).toHaveLength(1)

@@ -182,6 +182,8 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
   quiz_entries: 'structure',
   quiz_questions: 'copy',
   quizzes: 'copy',
+  // What visitors sent with a form (issue 2579): free text with names and addresses.
+  reader_messages: 'structure',
   referee_spellings: 'copy',
   referees: 'copy',
   robots_txt: 'copy',

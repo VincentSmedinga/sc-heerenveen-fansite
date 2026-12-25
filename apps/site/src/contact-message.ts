@@ -91,6 +91,18 @@ export function toMail(values: ContactValues): Mail {
   }
 }
 
+/** What the database keeps of a message: what the mail holds. Values must be valid. */
+export function toReaderMessage(values: ContactValues) {
+  return {
+    email: values['e-mail'].trim(),
+    form: 'contact' as const,
+    link: values.link.trim() || null,
+    message: values.bericht.trim(),
+    name: values.naam.trim() || null,
+    subject: subjects.find(({ value }) => value === values.onderwerp)?.label ?? null,
+  }
+}
+
 /**
  * Checks what the visitor filled in, and returns an error in words for each field that is
  * wrong: what is wrong and how to put it right. No errors means the values are fine to send.

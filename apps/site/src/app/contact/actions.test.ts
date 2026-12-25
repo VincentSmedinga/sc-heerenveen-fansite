@@ -6,12 +6,14 @@ import { emptyState } from '#src/contact-message'
 import { MailError } from '#src/mail'
 
 const sendMail = vi.hoisted(() => vi.fn())
+const saveReaderMessage = vi.hoisted(() => vi.fn())
 const requestHeaders = vi.hoisted(() => ({ current: new Headers() }))
 
 vi.mock('#src/mail', async (importOriginal) => ({
   ...(await importOriginal<typeof MailModule>()),
   sendMail,
 }))
+vi.mock('#src/reader-messages', () => ({ saveReaderMessage }))
 vi.mock('next/headers', () => ({ headers: () => Promise.resolve(requestHeaders.current) }))
 vi.mock('next/navigation', () => ({
   redirect: (path: string) => {
@@ -42,6 +44,7 @@ function formWith(values: Record<string, string> = {}) {
 beforeEach(() => {
   sendMail.mockReset()
   sendMail.mockResolvedValue(undefined)
+  saveReaderMessage.mockReset().mockResolvedValue(true)
   requestHeaders.current = new Headers({ host: 'localhost:3000', origin: 'http://localhost:3000' })
   vi.useFakeTimers()
 })
@@ -89,6 +92,7 @@ describe('sendContactMessage', () => {
     expect((await sendContactMessage(emptyState, formWith())).failure).toBe('send')
 
     expect(sendMail).not.toHaveBeenCalled()
+    expect(saveReaderMessage).not.toHaveBeenCalled()
   })
 
   it('uses the forwarded host when the host sits behind a proxy', async () => {
@@ -101,7 +105,38 @@ describe('sendContactMessage', () => {
     await expect(sendContactMessage(emptyState, formWith())).rejects.toThrow('redirect to /contact/verstuurd')
   })
 
-  it('says it failed, keeps what was filled in and does not redirect when the mail is not sent', async () => {
+  it('keeps the message with the subject as words, the link, the name and the address', async () => {
+    await expect(sendContactMessage(emptyState, formWith())).rejects.toThrow('redirect')
+
+    expect(saveReaderMessage).toHaveBeenCalledWith(
+      {
+        email: 'jan@example.org',
+        form: 'contact',
+        link: 'https://example.org/artikel',
+        message: 'Dit artikel moet weg.',
+        name: 'Jan de Vries',
+        subject: 'Een bericht laten verwijderen',
+      },
+      'The contact form',
+    )
+  })
+
+  // Sending and saving are apart: only when both fail does the visitor hear it (issue 2579).
+  it('confirms when only the mail fails, and when only saving does', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    sendMail.mockRejectedValueOnce(new MailError('Could not send the mail', 'ECONNECTION'))
+
+    await expect(sendContactMessage(emptyState, formWith())).rejects.toThrow('redirect to /contact/verstuurd')
+
+    saveReaderMessage.mockResolvedValueOnce(false)
+
+    await expect(sendContactMessage(emptyState, formWith())).rejects.toThrow('redirect to /contact/verstuurd')
+    expect(sendMail).toHaveBeenCalledTimes(2)
+    expect(saveReaderMessage).toHaveBeenCalledTimes(2)
+  })
+
+  it('says it failed, keeps what was filled in and does not redirect when both fail', async () => {
+    saveReaderMessage.mockResolvedValue(false)
     sendMail.mockRejectedValue(new MailError('Could not send the mail', 'ECONNECTION'))
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
@@ -115,6 +150,7 @@ describe('sendContactMessage', () => {
   })
 
   it('never logs what the visitor wrote, whatever fails', async () => {
+    saveReaderMessage.mockResolvedValue(false)
     sendMail.mockRejectedValue(new Error('550 jan@example.org Dit artikel moet weg.'))
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
@@ -146,6 +182,7 @@ describe('sendContactMessage', () => {
     expect(state.failure).toBe('limit')
     expect(state.values['e-mail']).toBe('jan@example.org')
     expect(sendMail).toHaveBeenCalledTimes(10)
+    expect(saveReaderMessage).toHaveBeenCalledTimes(10)
 
     vi.setSystemTime(new Date('2026-10-24T11:00:01Z'))
 

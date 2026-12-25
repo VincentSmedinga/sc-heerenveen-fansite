@@ -21,6 +21,8 @@ const day = 24 * 60 * 60 * 1000
  *
  * - `discussions`: the screen name of the last commenter, which the importer replaces at every
  *   run (see the Redactie chapter in Storybook);
+ * - `reader_messages`: what visitors send with a form, with a name and an address, which is
+ *   removed after a year or when an editor deletes it (issue 2579);
  * - `admin_sessions` and `admin_login_links`: a restore would bring back a session or a link
  *   that was revoked after the dump;
  * - the same for supporters (issue 1462): `supporter_sessions`, `supporter_login_links` (also
@@ -35,6 +37,7 @@ export const structureOnlyTables = [
   'admin_login_links',
   'admin_sessions',
   'discussions',
+  'reader_messages',
   'supporter_email_changes',
   'supporter_login_attempts',
   'supporter_login_links',
