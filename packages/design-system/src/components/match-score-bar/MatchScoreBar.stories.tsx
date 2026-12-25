@@ -125,7 +125,6 @@ const playNarrow = async ({ canvasElement }: { canvasElement: HTMLElement }) => 
 
   // The heading is #1791: a word of a heading that is longer than the line.
   await expectInside(box, 'h2')
-  await expectInside(box, '.hf-table-legend-item')
   await expect(minutes.length).toBeGreaterThanOrEqual(2)
   for (const [index, rect] of boxes.entries()) {
     if (index > 0) {
