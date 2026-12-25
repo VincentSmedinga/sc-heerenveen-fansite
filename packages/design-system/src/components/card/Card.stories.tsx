@@ -55,8 +55,8 @@ const meta = preview.meta({
       description: {
         component: [
           'Een kaart zet een blok van de pagina op een eigen vlak, met een rand en ronde hoeken. Zo staat elk blok los op de pagina.',
-          'Het vlak zegt wat voor blok het is: wit voor de hoofdinhoud, sterk voor de mensen en organisaties achter de inhoud, zacht voor lijsten en records die erbij horen, warm voor iets opmerkelijks of een uitnodiging, en transparant voor een bronvermelding.',
-          'Op een zoekpagina is wat filters of een zoekveld bevat warm, en zijn de andere kaarten wit, zacht of sterk.',
+          'Welk vlak kies ik? Het vlak volgt de kolom: wit in de brede kolom, zacht in de smalle kolom. Warm is alleen voor een melding, sterk voor mensen en plekken, en transparant voor een bronvermelding.',
+          'Deze regel geldt voor nieuwe kaarten en voor kaarten die we wijzigen. De homepage en de kaarten van de spellen houden hun eigen regels.',
           'Buurkaarten mogen dezelfde kleur hebben, en kleur is nooit het enige teken: in donker zijn de vier vlakken vier stappen van hetzelfde blauw, en hoe belangrijker het vlak, hoe lichter.',
           'Een kaart van een spel (Foarsizzing, Útblinker, Fjouwer of Fankwis) krijgt met `game` een groot, zacht watermerk van dat spel in de rechterbovenhoek, als de kaart wit is; kies het alleen voor kaarten die bij een spel horen, en niet voor kaarten voor een account, een uitnodiging of een vraag van de Fankwis. Op papier staat het watermerk er niet.',
           'Elk spel heeft een eigen kleur voor het watermerk en de koppen: Foarsizzing rood, Útblinker paars, Fjouwer groen en Fankwis goudgeel. Een kaart van een spel is wit; geef haar alleen het zachte vlak als ze tussen de andere kaarten van haar spel moet opvallen. De naam, de tekening en de linktekst zeggen ook zonder kleur welk spel het is.',
@@ -110,18 +110,18 @@ export const Default = meta.story({
 })
 
 const surfaces: { label: string; purpose: string; surface: CardSurface }[] = [
-  { label: 'Vlak', purpose: 'De hoofdinhoud van de pagina.', surface: 'default' },
+  { label: 'Vlak', purpose: 'Een kaart in de brede kolom.', surface: 'default' },
   {
     label: 'Sterk vlak',
-    purpose: 'De mensen of organisaties achter de inhoud, of een kaart die aan hen gericht is.',
+    purpose: 'Mensen en plekken.',
     surface: 'strong',
   },
   {
     label: 'Zacht vlak',
-    purpose: 'Een ranglijst, lijst, record of filter die bij de hoofdinhoud hoort, en wat de pagina aanvult.',
+    purpose: 'Een kaart in de smalle kolom.',
     surface: 'soft',
   },
-  { label: 'Warm vlak', purpose: 'Iets opmerkelijks: iets bijzonders of een uitnodiging.', surface: 'warm' },
+  { label: 'Warm vlak', purpose: 'Een melding.', surface: 'warm' },
 ]
 
 const renderSurfaces = () => (

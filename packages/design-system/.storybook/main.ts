@@ -68,6 +68,7 @@ export default defineMain({
         'Tokens',
         ['Kleur', 'Typografie', 'Beweging'],
         'Redactie',
+        'Gegevens tonen',
         'HTML-elementen',
         ['Koppen', 'Tekst', 'Links', 'Lijsten', 'Citaat', 'Scheidingslijn', 'Figuur', 'Tabel', 'Code', 'Formulier'],
         'Componenten',
