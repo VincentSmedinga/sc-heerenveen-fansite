@@ -1,5 +1,5 @@
 # Puts every merge to main on the acceptance environment, https://acc.sc.heerenveen.org. The steps it shares with
-# production are in .github/actions/deploy: build, check, copy over SSH, restart, check the sources page and check that
+# production are in .github/actions/deploy: build, check, back up the database, copy over SSH, restart, check the sources page and check that
 # the importer can mail. The site makes its own tables and puts the real sources in them when the host starts it, and
 # cron starts the importer there. docs/acceptatieomgeving.md says what the owner sets up on the host and in GitHub. Until
 # the secrets are there, the job builds and checks, and skips the copy and the steps after it with a notice, so main
@@ -24,9 +24,9 @@ jobs:
   deploy:
     name: Deploy to acceptance
     runs-on: ubuntu-latest
-    # Three steps try for 15 minutes each at most and the check of the mail for 5 (scripts/retry.sh), and the rest takes
-    # about ten.
-    timeout-minutes: 60
+    # The dump and three steps after it try for 15 minutes each at most and the check of the mail for 5
+    # (scripts/retry.sh), and the rest takes about ten.
+    timeout-minutes: 75
     environment:
       name: acceptatie
       url: https://acc.sc.heerenveen.org

@@ -124,16 +124,18 @@ test('the deploys put everything on the host through retry.sh, with a connect ti
   }
 })
 
-test('the deploy jobs stop after 60 minutes, so they outlast three retries of 15 minutes and a hung job lets go of the queue', () => {
-  for (const [name, job] of [
-    ['acceptance.yml', 'deploy'],
-    ['production.yml', 'deploy'],
-    ['storybook.yml', 'deploy'],
+test('the deploy jobs stop in time, so they outlast their retries and a hung job lets go of the queue', () => {
+  // The deploys of the site back up first and then retry three steps, Storybook only the steps
+  // that put something on the host.
+  for (const [name, job, minutes] of [
+    ['acceptance.yml', 'deploy', 75],
+    ['production.yml', 'deploy', 75],
+    ['storybook.yml', 'deploy', 60],
   ]) {
     const workflow = readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8')
     const section = workflow.split(new RegExp(`^  ${job}:\\n`, 'mu'))[1]
 
-    assert.match(section.split(/^ {2}\S/mu)[0], /^ {4}timeout-minutes: 60$/mu, name)
+    assert.match(section.split(/^ {2}\S/mu)[0], new RegExp(`^ {4}timeout-minutes: ${minutes}$`, 'mu'), name)
   }
 })
 

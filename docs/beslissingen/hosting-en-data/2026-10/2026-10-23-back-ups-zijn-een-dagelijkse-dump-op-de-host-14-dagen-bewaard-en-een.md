@@ -14,3 +14,5 @@
 - **Gevolg:** de back-up vóór een migratie op productie, die _De site draait de migraties als ze start_ en _De migratie van de versies kan opnieuw draaien, want MariaDB maakt DDL niet ongedaan_ noemen, komt met #347.
 - **Alternatieven:** een kopie buiten de host; alleen de back-ups van mijn.host, die we niet kunnen testen.
   We bekijken het opnieuw als er accounts en berichten bijkomen.
+- **Later:** zie _De kopie van acceptatie naar productie is de proef van het terugzetten op de host_ en _De dump voor een deploy en voor een import is één script, en alleen de deploy slaat over en probeert opnieuw_.
+  De proef op de host is dus geen proef op acceptatie, en de dump voor een deploy is er.

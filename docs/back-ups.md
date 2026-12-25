@@ -148,12 +148,26 @@ Log in met SSH en draai hem, zonder het deel vanaf `>>`:
 
 Hij stopt met code 0 als de dump er is, met 1 als hij mislukte, en met 2 als de opdracht niet klopt.
 Een workflow kan hem dus over SSH aanroepen en niet kopiëren als hij niet met 0 stopt.
-Dat voegt het vervolgissue (#347) toe aan `acceptance.yml` en `production.yml`.
 Een dump op aanvraag past in dezelfde map en telt mee voor het opruimen: na 14 dagen gaat hij weg, net als de nachtelijke.
 Twee dumps in dezelfde seconde krijgen dezelfde naam; de tweede weigert dan, en je probeert het een moment later opnieuw.
 
-De vijf workflows die met de hand een import starten (_Import season_, _Import seasons_, _Import squads_, _Import tables_ en _Import old site_ met de actie `import`) maken zo eerst een dump, met dezelfde Node en hetzelfde bestand met variabelen als de import.
-Faalt de dump, dan importeert de workflow niets.
+### Voor een deploy
+
+`acceptance.yml` en `production.yml` maken vlak voor het kopiëren van een nieuwe versie een dump van de database van hun omgeving, met `backup.mjs` van de versie die dan op de host staat.
+De site draait de migraties als ze start, dus zo staat er een verse dump klaar als een migratie misgaat.
+De samenvatting van de run noemt het bestand.
+Mislukt de dump, ontbreekt `backup.mjs` bij een versie die al op de host staat of is de host niet te bereiken, dan kopieert de workflow niets en is de run rood.
+Een mislukte verbinding probeert hij eerst tot 15 minuten opnieuw.
+De uitzondering is de eerste deploy: staat er op de host geen `packages/db/drizzle` en geen `backup.mjs` in de map van de app, dan slaat hij de dump over en zegt de samenvatting dat.
+
+De stap staat op één plek, `scripts/back-up-host.sh`.
+De workflows hieronder gebruiken hem ook.
+
+### Voor een import
+
+De vijf workflows die met de hand een import starten (_Import season_, _Import seasons_, _Import squads_, _Import tables_ en _Import old site_ met de actie `import`) en _Clear the input of Fans_ voor een echte run maken zo eerst een dump, met dezelfde Node en hetzelfde bestand met variabelen als de import.
+Faalt de dump, dan doet de workflow niets.
+Ze slaan de dump nooit over en proberen een mislukte verbinding niet opnieuw.
 De samenvatting van de run noemt het bestand.
 De acties `report` en `status` maken geen dump.
 De dump telt mee voor het opruimen: hij blijft `BACKUP_KEEP_DAYS` dagen staan, zonder waarde 14, en het gaat om dagen en niet om een aantal bestanden.
@@ -352,6 +366,12 @@ Is het ooit te veel, bijvoorbeeld omdat `du -sh ~/fansite-back-ups` een paar hon
 De volgende dump ruimt de rest op.
 Komen er accounts en berichten bij die de database veel groter maken, bekijk de keuze dan opnieuw.
 
+De dumps van deploys komen daar bovenop, onder dezelfde bewaartermijn van 14 dagen.
+Op 16 december 2026 woog een dump van de kopie van acceptatie 4,4 MB.
+In de veertien dagen daarvoor waren er 143 merges, en elke merge is een deploy van acceptatie.
+Dat is dus hoogstens zo'n 630 MB van de 10 GB die de hosting met het forum deelt.
+Productie krijgt alleen een deploy bij een release, dus daar zijn het er veel minder.
+
 ## De proef van het terugzetten
 
 We hebben het terugzetten één keer echt gedaan, voordat we op de dumps vertrouwden.
@@ -382,7 +402,7 @@ De opdrachten, de rechten, het optiebestand, de compressie en het opruimen zijn 
 
 **Wat de proef niet bewijst:** dat `mysqldump` en `mysql` op de host staan en met onze instellingen werken, en dat de gebruiker van de database er mag dumpen (`SELECT`, en `LOCK TABLES` is niet nodig).
 Dat laat de eenmalige eerste dump met de hand zien (_Eenmalig instellen_, stap 3).
-De proef op de host van acceptatie volgt in het vervolgissue (#347).
+De proef op de host is de eenmalige kopie van acceptatie naar productie (#34, zie [`productie.md`](productie.md)).
 
 ## Als het niet werkt
 

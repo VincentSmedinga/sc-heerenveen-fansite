@@ -1,6 +1,6 @@
 # The steps that the deploys to acceptance (acceptance.yml) and production (production.yml)
 # share. It builds the site and the importer, starts the build the way the host does to check
-# it, runs the importer once, checks the secrets and the paths, copies both over SSH, puts the
+# it, runs the importer once, checks the secrets and the paths, backs up the database, copies both over SSH, puts the
 # error page storing.html in the document root, restarts the app, checks the site and checks
 # that the importer can mail. The
 # workflow checks out the code first, and gives the job a MariaDB and DATABASE_URL for the
@@ -106,7 +106,24 @@ runs:
         printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
         printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-    # The three steps that put something on the host try again every 30 seconds for 15
+    # A dump of the database just before the new version lands, because the site runs its
+    # migrations when it starts (#347). `backup.mjs` of the version that is on the host now makes
+    # it. A dump that fails, or a host that can't be reached, turns the run red before anything
+    # is copied. Only a host without a version of the site skips it: the first deploy.
+    - name: Back up the database on the host
+      if: steps.secrets.outputs.ready == 'true'
+      shell: bash
+      env:
+        BEFORE: deploy
+        DEPLOY_PATH: ${{ inputs.deploy-path }}
+        ENV_FILE: ${{ inputs.env-file }}
+        SKIP_WITHOUT_VERSION: 'true'
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_KEY: deploy_key
+        SSH_USER: ${{ inputs.ssh-user }}
+      run: bash scripts/back-up-host.sh
+
+    # The dump above and the three steps that put something on the host try again every 30 seconds for 15
     # minutes at most, with scripts/retry.sh, and an attempt to connect stops after 30
     # seconds: the runner sometimes can't reach the host for about five minutes. The step is
     # red after the last attempt, and the steps after it don't run.
