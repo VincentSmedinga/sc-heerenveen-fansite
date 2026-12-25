@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, it } from 'node:test'
@@ -27,7 +27,7 @@ afterEach(() => {
  * command on this computer, with a fake Node in place of the one of the host, or fails as SSH
  * does. `version` names what of a version of the site is in the folder of the app.
  */
-function run({ deadline = '0', node, skip = 'true', ssh, version = ['drizzle', 'backup.mjs'] } = {}) {
+function run({ deadline = '0', log, node, skip = 'true', ssh, version = ['drizzle', 'backup.mjs'] } = {}) {
   const fake = (name, body) => {
     writeFileSync(path.join(folder, 'bin', name), `#!/usr/bin/env bash\n${body}\n`)
     chmodSync(path.join(folder, 'bin', name), 0o755)
@@ -57,6 +57,8 @@ function run({ deadline = '0', node, skip = 'true', ssh, version = ['drizzle', '
   )
 
   const summary = path.join(folder, 'summary')
+  // With `log`, the output goes to that file, so the fake `ssh` can read it during the run.
+  const file = log ? openSync(log, 'a') : 'pipe'
   const result = spawnSync('bash', [script], {
     encoding: 'utf8',
     env: {
@@ -67,17 +69,18 @@ function run({ deadline = '0', node, skip = 'true', ssh, version = ['drizzle', '
       HOME: folder,
       PATH: `${path.join(folder, 'bin')}:${process.env.PATH}`,
       RETRY_DEADLINE: deadline,
-      RETRY_PAUSE: '0',
+      RETRY_PAUSE: log ? '1' : '0',
       SKIP_WITHOUT_VERSION: skip,
       SSH_HOST: 'geheime-host.example',
       SSH_KEY: 'deploy_key',
       SSH_USER: 'geheime-gebruiker',
     },
+    stdio: ['ignore', file, file],
   })
 
   return {
     ...result,
-    output: result.stdout + result.stderr,
+    output: log ? readFileSync(log, 'utf8') : result.stdout + result.stderr,
     summary: existsSync(summary) ? readFileSync(summary, 'utf8') : '',
   }
 }
@@ -156,6 +159,18 @@ describe('the back-up on the host', () => {
     assert.match(output, /^::warning title=Attempt failed::/mu)
     // The warning of the attempt is no part of the summary.
     assert.equal(summary, '### Back-up before the deploy\n```text\nDumped fansite.\n```\n')
+  })
+
+  it('shows the warning of a failed attempt before the next one starts', () => {
+    const log = path.join(folder, 'log')
+    const { status } = run({
+      deadline: '30',
+      log,
+      ssh: `if [ ! -e "${folder}/tried" ]; then touch "${folder}/tried"; exit 255; fi\ngrep -q 'Attempt failed' "${log}" && touch "${folder}/seen"\necho 'backup-exit=0'`,
+    })
+
+    assert.equal(status, 0)
+    assert.equal(existsSync(path.join(folder, 'seen')), true)
   })
 
   it('turns red when the connection ends before the dump says how it went', () => {
