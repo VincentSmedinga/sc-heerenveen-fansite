@@ -581,7 +581,7 @@ export const getPersonBirthDates = cacheFor(
 )
 
 /**
- * The seasons whose line-ups we have (they have a finished match report), the oldest first. A
+ * The seasons whose line-ups we have (a report of theirs counts), the oldest first. A
  * report is saved by hand, so the list is kept for five minutes.
  */
 export const getReportSeasons = cacheFor(currentSeasonPeriod, () => listReportSeasons(getDatabase().db))

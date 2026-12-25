@@ -115,6 +115,9 @@ export type ReportShootoutKick = {
 
 export type ReportStatus = 'bezig' | 'klaar'
 
+/** The players of a line-up. */
+export const lineUpSize = 11
+
 export type ReportSubstitution = ReportTime & {
   /** The player who comes on. */
   inId: number
@@ -416,10 +419,10 @@ export function checkMatchReport(report: MatchReport, match: ReportMatch): Repor
       const starters = team.filter((player) => player.starter).length
       const bench = team.length - starters
 
-      if (starters !== 11) {
+      if (starters !== lineUpSize) {
         issues.push({
           code: 'lineup-size',
-          message: `De opstelling van ${sideName(ours)} heeft ${starters} spelers en moet er precies 11 hebben.`,
+          message: `De opstelling van ${sideName(ours)} heeft ${starters} spelers en moet er precies ${lineUpSize} hebben.`,
           place: { part: 'appearances' },
           structural: false,
         })

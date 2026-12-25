@@ -21,7 +21,6 @@ function lineUpsOf(matches: MadeUp[], known: Record<number, Partial<ReportedPlay
       competition: 'Eredivisie',
       formation: '4-2-3-1',
       placesUnknown: false,
-      reported: true,
       source: null,
       ...match,
       id,
@@ -111,7 +110,6 @@ describe('seasonPitchFigures', () => {
   it.each([
     ['the centenary book', { source: centenaryBookReportSource }],
     ['places that are not known, as of TheStatsAPI', { placesUnknown: true }],
-    ['a report that is not klaar', { reported: false }],
     ['a formation the pitch can’t draw', { formation: '4-4' }],
     ['no formation', { formation: null }],
     ['ten players', { lineUp: eleven.slice(1) }],
@@ -164,7 +162,7 @@ describe('seasonPitchFigures', () => {
     expect(figuresOf(times(16, { competition: 'Eerste divisie' }), 'league')!.line).toBe(
       '2026/27, Eerste divisie: 16 wedstrijden.',
     )
-    expect(figuresOf([...times(6), { reported: false }], 'league')!.line).toBe(
+    expect(figuresOf([...times(6), { lineUp: [] }], 'league')!.line).toBe(
       '2026/27, Eredivisie: 6 wedstrijden met een opstelling, van de 7 gespeelde.',
     )
     expect(figuresOf([...times(6), { formation: '4-3-3' }], 'league')!.line).toBe(

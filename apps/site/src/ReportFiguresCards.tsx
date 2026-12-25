@@ -35,7 +35,7 @@ import { allPlayersAddress } from './season-page'
 // The cards of the page Spelers with the figures of the match reports (#832): the lists of the
 // assists, the minutes, the substitutes who scored, the whole matches, the times a player went
 // off and the times he came on (#1881), the cards (#1893), the goalkeepers (#1894), and the
-// table of all the players. They count only the reports that are `klaar`, say of how many
+// table of all the players. They count only the reports with our eleven, say of how many
 // played matches they miss that report, and name no source: they are our own data. Only a
 // season that is over has its name on the image (`seasonOnImage`), and a card of it without
 // anything to show names it and doesn't say "nog".

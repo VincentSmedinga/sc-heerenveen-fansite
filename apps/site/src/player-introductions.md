@@ -90,7 +90,7 @@ Het blad noemt per seizoen dat voorbij is op welke plaats we eindigden (`finish`
 Het blad geeft alleen totalen die volledig zijn:
 
 - doelpunten, per seizoen en in totaal, alleen als van elk doelpunt van sc Heerenveen in die seizoenen de maker bekend is (`allScorers`);
-- wedstrijden, keren in de basis, kaarten, keren de nul en tegendoelpunten alleen als we van elke gespeelde wedstrijd in die seizoenen het verslag hebben (`allReports`);
+- wedstrijden, keren in de basis, kaarten, keren de nul en tegendoelpunten alleen als we van elke gespeelde wedstrijd in die seizoenen een verslag met onze elf basisspelers hebben (`allReports`);
 - nooit een totaal van assists, en nooit een totaal van zijn doelpunten tegen ons.
 
 Losse gebeurtenissen staan er wel altijd op: een wedstrijd, een uitslag, een datum en de doelpunten in één wedstrijd.
@@ -203,7 +203,7 @@ Een tekst vertelt over de tijd van de speler bij ons (#2553), en plaatst hem in 
   Bijvoorbeeld: "Met Anthony Lurling legde Mika Nurmela over en weer doelpunten klaar."
 - Zeg wat we weten, en benoem niet wat we niet weten.
   Niet: "zeker", "die we kennen", "bekende", "kennen we", "weten we" en "in onze gegevens".
-- Heeft het blad niet elk verslag (`allReports` is `false`), dan ook niet "meestal", "vaak", "altijd", "laatste", "eerst", "eerste", "enige" en "nooit" over de speler, tenzij een vast voetbalfeit het zegt.
+- Heeft het blad niet van elke wedstrijd onze elf basisspelers (`allReports` is `false`), dan ook niet "meestal", "vaak", "altijd", "laatste", "eerst", "eerste", "enige" en "nooit" over de speler, tenzij een vast voetbalfeit het zegt.
   Vaste woorden zoals "Eerste divisie", "de laatste speeldag" en "zijn eerste seizoen" mogen wel.
   Kent het blad van elk doelpunt de maker (`allScorers`), dan mogen "enige" en "eerste" vlak vóór zijn doelpunten, zoals "zijn enige doelpunt".
 - Een uitslag met de thuisclub eerst, met een streepje: 3–1.

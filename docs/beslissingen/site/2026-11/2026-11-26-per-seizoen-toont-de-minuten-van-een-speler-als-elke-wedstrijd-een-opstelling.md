@@ -28,3 +28,4 @@
 - **Later:** sinds 30 november 2026 staan de kolommen niet meer dichter op elkaar, en staat basis achter "Toon meer" (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_ in `designsysteem/`.
 - **Later:** sinds 1 december 2026 staan de minuten op een smalle kaart achter "Toon meer", want met het seizoen heel past de tabel anders niet op 320 pixels (#1851); zie _Per seizoen laat op een smalle kaart de minuten en de gele kaarten achter "Toon meer"_.
 - **Later:** zie _De minuten staan direct na gespeeld in elke tabel met cijfers van spelers_ (21 december 2026): bij een veldspeler staan de minuten niet meer na de basis maar direct na gespeeld.
+- **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.

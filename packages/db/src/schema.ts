@@ -2977,17 +2977,14 @@ export function reportPlacesUnknown({ savedBy, source }: { savedBy: null | numbe
  * for each fact, so a number on a page and the report cannot differ.
  *
  * `status` is `bezig` while a person is still filling it in, and `klaar` when it passed the
- * rules
- * of `@fansite/shared/match-report`. Only a report that is `klaar` counts in the numbers of a
- * player. `opponent_complete` says that the side of the opponent is complete too: eleven
- * players,
- * the bench and what happened. `source` is the name of what we typed over, such as a match
- * sheet,
+ * rules of `@fansite/shared/match-report`. The status does not decide what counts in the
+ * numbers of a player: a played match with eleven starters of ours does (`countsForPlayers`).
+ * `opponent_complete` says that the side of the opponent is complete too: eleven players, the
+ * bench and what happened. `source` is the name of what we typed over, such as a match sheet,
  * and empty when there is none. `saved_by` and `saved_at` (UTC) are who saved the report last
- * and
- * when; `audit_log` has every save. There is no column for the minutes a player played: they
- * follow from the substitutions and the red cards (`minutesPlayed`), so they never differ from
- * the events.
+ * and when; `audit_log` has every save. There is no column for the minutes a player played:
+ * they follow from the substitutions and the red cards (`minutesPlayed`), so they never differ
+ * from the events.
  */
 export const matchReports = mysqlTable(
   'match_reports',

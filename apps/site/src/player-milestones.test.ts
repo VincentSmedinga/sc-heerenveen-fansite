@@ -21,7 +21,6 @@ const match = (id: number, season: string, matchDate: string, change: Partial<Ca
 })
 
 const counts = (season: string, change: Partial<PlayerSeasonFacts['matchCounts'][number]> = {}) => ({
-  lineups: 34,
   played: 34,
   reported: 34,
   season,
@@ -53,12 +52,11 @@ const appearance = (found: CareerMatch, change: Partial<SeasonAppearance> = {}):
   ...change,
 })
 
-const onPitch = (found: CareerMatch, starter: boolean) => ({ match: found, season: found.season, starter })
+const onPitch = (found: CareerMatch, starter: boolean) => appearance(found, { cameOn: !starter, starter })
 
 const facts = (change: Partial<PlayerSeasonFacts> = {}): PlayerSeasonFacts => ({
-  appearances: [],
+  appearances: [onPitch(last, true), onPitch(firstStart, true), onPitch(debut, false), onPitch(goalMatch, true)],
   assists: [],
-  everyMatch: [onPitch(last, true), onPitch(firstStart, true), onPitch(debut, false), onPitch(goalMatch, true)],
   goals: [goal(goalMatch)],
   matchCounts: [counts('1998/99'), counts('1999/00')],
   minutes: [],
@@ -87,7 +85,7 @@ describe('playerMilestonesOf', () => {
   })
 
   it('makes one row of a debut in the line-up', () => {
-    const found = playerMilestonesOf(facts({ everyMatch: [onPitch(debut, true)] }), 'aanvaller', current, false)
+    const found = playerMilestonesOf(facts({ appearances: [onPitch(debut, true)] }), 'aanvaller', current, false)
 
     expect(termsOf(found)).toEqual(['Debuut, meteen in de basis', 'Eerste doelpunt', 'Laatste wedstrijd'])
   })
@@ -107,14 +105,14 @@ describe('playerMilestonesOf', () => {
     ['Nooit in de basis', false],
     ['Nog niet in de basis', true],
   ])('says %s of a player who never started', (text, playsNow) => {
-    const found = playerMilestonesOf(facts({ everyMatch: [onPitch(debut, false)] }), 'aanvaller', current, playsNow)
+    const found = playerMilestonesOf(facts({ appearances: [onPitch(debut, false)] }), 'aanvaller', current, playsNow)
 
     expect(found?.rows).toContainEqual({ term: 'Basisdebuut', text })
   })
 
   it('leaves out what an earlier season without every line-up leaves open, and says why', () => {
     const found = playerMilestonesOf(
-      facts({ matchCounts: [counts('1998/99', { lineups: 33 }), counts('1999/00')] }),
+      facts({ matchCounts: [counts('1998/99', { reported: 33 }), counts('1999/00')] }),
       'aanvaller',
       current,
       false,
@@ -128,7 +126,7 @@ describe('playerMilestonesOf', () => {
   it('leaves out the last match when a later season misses a line-up', () => {
     const found = playerMilestonesOf(
       facts({
-        matchCounts: [counts('1998/99'), counts('1999/00'), counts('2000/01', { lineups: 0 })],
+        matchCounts: [counts('1998/99'), counts('1999/00'), counts('2000/01', { reported: 0 })],
         players: [...facts().players, { season: '2000/01', shirtNumber: null }],
       }),
       'aanvaller',
@@ -144,7 +142,7 @@ describe('playerMilestonesOf', () => {
     const early = ['1994/95', '1995/96', '1996/97', '1997/98']
     const found = playerMilestonesOf(
       facts({
-        matchCounts: [...facts().matchCounts, ...early.map((season) => counts(season, { lineups: 1 }))],
+        matchCounts: [...facts().matchCounts, ...early.map((season) => counts(season, { reported: 1 }))],
         players: [...facts().players, ...early.map((season) => ({ season, shirtNumber: null }))],
       }),
       'aanvaller',
@@ -200,10 +198,9 @@ describe('playerMilestonesOf', () => {
     expect(found?.shown.has('first-goal')).toBe(false)
   })
 
-  it('leaves the clean sheet out and names the missing reports', () => {
+  it('leaves the clean sheet out and names the missing line-ups', () => {
     const found = playerMilestonesOf(
       facts({
-        appearances: [appearance(goalMatch)],
         matchCounts: [counts('1998/99', { reported: 30 }), counts('1999/00')],
       }),
       'doelman',
@@ -212,13 +209,14 @@ describe('playerMilestonesOf', () => {
     )
 
     expect(termsOf(found)).not.toContain('Eerste keer de nul')
-    expect(found?.note).toBe('Zijn eerste keer de nul weten we niet: van 1998/99 hebben we niet alle verslagen.')
+    expect(found?.note).toContain('eerste keer de nul')
+    expect(found?.note).toContain('van 1998/99 hebben we niet alle opstellingen.')
   })
 
   it('has no card without a row, even with something to explain', () => {
     expect(
       playerMilestonesOf(
-        facts({ goals: [], matchCounts: [counts('1998/99', { lineups: 1 }), counts('1999/00', { lineups: 1 })] }),
+        facts({ goals: [], matchCounts: [counts('1998/99', { reported: 1 }), counts('1999/00', { reported: 1 })] }),
         'aanvaller',
         current,
         false,

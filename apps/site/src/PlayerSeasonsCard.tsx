@@ -167,10 +167,6 @@ export function playerSeasonsNotes(
 ): string[] {
   const notes: string[] = []
   const shown = table.columns.map(({ id }) => id)
-  // A season with minutes has its line-ups, also when its reports are not all finished (#1674),
-  // so its lines say where the minutes come from.
-  const seasonsFrom = (source: PlayerSeason['source'], withMinutes: boolean) =>
-    seasons.filter((season) => season.source === source && (season.minutes !== undefined) === withMinutes)
   // Under the Eredivisie a season of the Wikipedia table has dashes, for the reason below.
   const dashed = seasons.filter(
     (season) =>
@@ -181,8 +177,9 @@ export function playerSeasonsNotes(
     notes.push('De nul en tegendoelpunten tellen alleen de wedstrijden die hij van begin tot eind speelde.')
   }
   if (dashed.length > 0) {
+    // A season of Wikipedia can have line-ups of some matches: then it is that figure we miss.
     notes.push(
-      dashed.some((season) => season.minutes !== undefined)
+      dashed.some((season) => season.reportedMatches > 0)
         ? 'Een streepje: dat cijfer hebben we niet van dat seizoen.'
         : 'Een streepje: van dat seizoen hebben we geen opstellingen.',
     )
@@ -194,26 +191,14 @@ export function playerSeasonsNotes(
   const some = seasons.filter((season) => season.source === 'some-lineups')
 
   if (some.length > 0) {
-    const counted = ({ matchesInSeason, minutes, reportedMatches }: PlayerSeason) => {
-      // With one competition chosen the minutes count its matches only, so not all of them.
-      const all = league || minutes === undefined ? '' : `, de minuten uit alle ${matchesInSeason}`
-
-      return `${reportedMatches} van ${matchesInSeason}${all}`
-    }
+    const counted = ({ matchesInSeason, reportedMatches }: PlayerSeason) => `${reportedMatches} van ${matchesInSeason}`
 
     notes.push(`Opstellingen: ${some.map((season) => `${season.season} (${counted(season)})`).join(', ')}.`)
   }
-  const wikipedia = league
-    ? ['Geen cijfers per competitie', 'Per competitie alleen de doelpunten en de minuten']
-    : ['Cijfers van Wikipedia', 'Cijfers van Wikipedia, de minuten uit onze opstellingen']
-  // A season without a finished report and without a goal of his has a dash for the goals.
-  const noneWithMinutes = seasonsFrom('none', true)
+  const seasonsFrom = (source: PlayerSeason['source']) => seasons.filter((season) => season.source === source)
   const lines = [
-    ['Alleen de doelpunten', seasonsFrom('none', false)],
-    ['Alleen de doelpunten en de minuten', noneWithMinutes.filter((season) => season.goals !== undefined)],
-    ['Alleen de minuten', noneWithMinutes.filter((season) => season.goals === undefined)],
-    [wikipedia[0], seasonsFrom('wikipedia', false)],
-    [wikipedia[1], seasonsFrom('wikipedia', true)],
+    ['Alleen de doelpunten', seasonsFrom('none')],
+    [league ? 'Geen cijfers per competitie' : 'Cijfers van Wikipedia', seasonsFrom('wikipedia')],
   ] as const
 
   for (const [words, found] of lines) {

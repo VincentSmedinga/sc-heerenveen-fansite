@@ -215,8 +215,8 @@ describe('howPerMatchOf', () => {
   type Played = { cameOn?: boolean; minutes: number; red?: boolean; starter?: boolean; substituted?: boolean }
   type Game = {
     competition?: Competition
+    counted?: boolean
     extraTime?: boolean
-    finished?: boolean
     him?: Played
     season: string
   }
@@ -224,14 +224,14 @@ describe('howPerMatchOf', () => {
   const factsOf = (games: readonly Game[], tables: readonly string[] = []): PlayerSeasonFacts => {
     const clubMatches: ClubMatch[] = games.map((game, index) => ({
       competition: game.competition ?? 'Eredivisie',
+      counted: game.counted ?? true,
       extraTime: game.extraTime ?? false,
-      finished: game.finished ?? true,
       id: index + 1,
       matchDate: `${game.season.slice(0, 4)}-09-${String(index + 1).padStart(2, '0')}`,
       season: game.season,
     }))
     const appearances: SeasonAppearance[] = games.flatMap((game, index) =>
-      game.him === undefined || game.finished === false
+      game.him === undefined || game.counted === false
         ? []
         : [
             {
@@ -257,9 +257,8 @@ describe('howPerMatchOf', () => {
         const inSeason = clubMatches.filter((game) => game.season === name)
 
         return {
-          lineups: 0,
           played: inSeason.length,
-          reported: inSeason.filter(({ finished }) => finished).length,
+          reported: inSeason.filter(({ counted }) => counted).length,
           season: name,
         }
       }),
@@ -322,7 +321,7 @@ describe('howPerMatchOf', () => {
       // On the bench: in the report, but not in the line-up and he didn't come on.
       { him: { minutes: 0, starter: false }, season: '2003/04' },
       { season: '2003/04' },
-      { finished: false, him: whole, season: '2003/04' },
+      { counted: false, him: whole, season: '2003/04' },
     ])
 
     expect(placesOf(facts)?.[0]).toEqual([{ height: 1, tone: 'whole' }, 'not-played', 'not-played', 'no-line-up'])
@@ -331,9 +330,9 @@ describe('howPerMatchOf', () => {
   it('has "geen opstellingen" for a season without line-ups between two with, and none before the first', () => {
     const facts = factsOf(
       [
-        { finished: false, season: '2001/02' },
+        { counted: false, season: '2001/02' },
         { him: whole, season: '2002/03' },
-        { finished: false, season: '2003/04' },
+        { counted: false, season: '2003/04' },
         { him: whole, season: '2004/05' },
       ],
       ['2001/02', '2003/04'],
@@ -369,8 +368,8 @@ describe('howPerMatchOf', () => {
       [
         { him: whole, season: '2002/03' },
         { him: { cameOn: true, minutes: 20 }, season: '2002/03' },
-        { finished: false, season: '2002/03' },
-        { finished: false, season: '2003/04' },
+        { counted: false, season: '2002/03' },
+        { counted: false, season: '2003/04' },
         { him: { minutes: 60, substituted: true }, season: '2004/05' },
       ],
       ['2003/04'],

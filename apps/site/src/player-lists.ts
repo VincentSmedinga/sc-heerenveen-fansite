@@ -59,7 +59,7 @@ function assistsOf(facts: PlayerSeasonFacts): Found<ListedAssist>[] {
 }
 
 /**
- * His cards in the reports that are `klaar`. A yellow-red card takes the yellow card before it
+ * His cards in the reports that count. A yellow-red card takes the yellow card before it
  * with it: the two are one card.
  */
 function cardsOf(facts: PlayerSeasonFacts): Found<ListedCard>[] {
@@ -121,7 +121,7 @@ export function listCompetitionOptions(facts: PlayerSeasonFacts, kind: ListKind)
   )
 }
 
-/** The played matches of a season in the choice, and how many have a report that is `klaar`. */
+/** The played matches of a season in the choice, and how many have a report that counts. */
 function coverage(facts: PlayerSeasonFacts, season: string, choice: CompetitionChoice) {
   const counts = facts.matchCounts.find((row) => row.season === season)
   const only = competitionMembers(choice)
@@ -133,7 +133,7 @@ function coverage(facts: PlayerSeasonFacts, season: string, choice: CompetitionC
   const matches = (facts.clubMatches ?? []).filter(
     (match) => match.season === season && only.includes(match.competition),
   )
-  const known = matches.filter((match) => match.finished).length
+  const known = matches.filter((match) => match.counted).length
   // A match without a known result is no played match, so it is not among `clubMatches`.
   const unknownResult =
     (counts?.unknownResults ?? 0) > 0 && (counts?.gapCompetitions ?? []).some((c) => only.includes(c))

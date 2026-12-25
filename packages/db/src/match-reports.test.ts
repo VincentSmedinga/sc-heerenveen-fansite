@@ -44,6 +44,7 @@ import {
 import { seasonOf } from './season.ts'
 import { madeUpCupReportMatch, madeUpReportMatch, seedMatches, seedSquad } from './seed.ts'
 import { createTestDatabase } from './test-database.ts'
+import { fillLineUps } from './test-line-ups.ts'
 
 let database: TestDatabase
 
@@ -57,6 +58,7 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
+  short.length = 0
   await database.pool.query('DELETE FROM audit_log')
   await database.pool.query('DELETE FROM matches')
   await database.pool.query('DELETE FROM players')
@@ -83,6 +85,9 @@ async function count(table: string) {
 
   return Number(rows[0]?.['n'])
 }
+
+/** The matches whose line-up of ours is left short of eleven. */
+const short: number[] = []
 
 /** A played match against Testdorp FC, and its id. */
 async function playedMatch(values: Partial<NewMatch> = {}) {
@@ -119,6 +124,13 @@ async function player(name: string, shirtNumber: number) {
 /** The report of a match, with the status it is given. */
 async function report(matchId: number, status: 'bezig' | 'klaar' = 'klaar') {
   await database.db.insert(matchReports).values({ matchId, opponentComplete: true, status })
+}
+
+/** The numbers of the players, with the other line-ups filled up to eleven. */
+async function statsOf(season: string, competition?: Parameters<typeof readPlayerReportStats>[2]) {
+  await fillLineUps(database.db, short)
+
+  return readPlayerReportStats(database.db, season, competition)
 }
 
 describe('the tables of a report', () => {
@@ -598,7 +610,6 @@ describe('the line-ups of a season', () => {
         id: early,
         placesUnknown: false,
         players: [],
-        reported: false,
         source: null,
       },
       {
@@ -610,7 +621,6 @@ describe('the line-ups of a season', () => {
           { id: keeper, name: 'Kees Keeper', playerId: null },
           { id: forward, name: 'Luca Oyen', playerId: oyen },
         ],
-        reported: true,
         source: 'Verslag',
       },
     ])
@@ -671,18 +681,10 @@ describe('the line-ups of a season', () => {
       seasons: ['2025/26', season],
     })
   })
-
-  it('does not count a report that is still being written', async () => {
-    const matchId = await playedMatch()
-
-    await report(matchId, 'bezig')
-
-    expect((await readSeasonLineUps(database.db, season)).matches).toMatchObject([{ reported: false }])
-  })
 })
 
 describe('the numbers of the players from the reports', () => {
-  /** Two matches with a report that is klaar, and one that is bezig, for two players. */
+  /** Two matches that count and one that does not, for two players. */
   async function season3() {
     const oyen = await player('Luca Oyen', 9)
     const vos = await player('Sander Vos', 10)
@@ -732,7 +734,8 @@ describe('the numbers of the players from the reports', () => {
       .insert(matchGoals)
       .values({ appearanceId: o2, matchId: second, minute: 30, ours: true, penalty: true, sourceName: 'Oyen' })
 
-    // Third match is bezig and counts for nobody.
+    // The third match has one starter of ours and counts for nobody.
+    short.push(third)
     const o3 = await appearance(third, { playerId: oyen, shirtNumber: 9, sourceName: 'Luca Oyen' })
 
     await database.db
@@ -768,7 +771,7 @@ describe('the numbers of the players from the reports', () => {
   it('adds up the matches, the line-ups, the substitutions, the minutes, the goals, the assists and the cards', async () => {
     const { bank, oyen, vos } = await season3()
 
-    expect(await readPlayerReportStats(database.db, season)).toEqual([
+    expect(await statsOf(season)).toEqual([
       { ...zero, matches: 1, minutes: 30, name: 'Jan Bank', playerId: bank, substitutions: 1, yellowCards: 1 },
       {
         ...zero,
@@ -813,7 +816,7 @@ describe('the numbers of the players from the reports', () => {
       .insert(matchSubstitutions)
       .values({ appearanceInId: replacement, appearanceOutId: onTheBench!.id, matchId: first, minute: 85, ours: true })
 
-    const found = await readPlayerReportStats(database.db, season)
+    const found = await statsOf(season)
 
     expect(found.find((row) => row.name === 'Jan Bank')).toMatchObject({ substitutedOff: 1, substitutions: 1 })
     expect(found.find((row) => row.name === 'Sander Vos')).toMatchObject({ substitutedOff: 1 })
@@ -861,7 +864,7 @@ describe('the numbers of the players from the reports', () => {
       { appearanceId: g, kind: 'geel-rood', matchId: match, minute: 50, ours: true },
     ])
 
-    const found = await readPlayerReportStats(database.db, season)
+    const found = await statsOf(season)
     const whole = (name: string) => found.find((row) => row.name === name)?.wholeMatches
 
     expect(whole('Piet Heel')).toBe(1)
@@ -938,7 +941,7 @@ describe('the numbers of the players from the reports', () => {
       .insert(matchCards)
       .values({ appearanceId: red, kind: 'rood', matchId: redMatch, minute: 85, ours: true })
 
-    const found = await readPlayerReportStats(database.db, season)
+    const found = await statsOf(season)
     const of = (id: number) => found.find((row) => row.playerId === id)
 
     expect(of(heel)).toMatchObject({ cleanSheets: 3, matches: 4, personLine: 'doelman', starts: 4 })
@@ -975,7 +978,7 @@ describe('the numbers of the players from the reports', () => {
       sourceName: 'Bank',
     })
 
-    const found = await readPlayerReportStats(database.db, season)
+    const found = await statsOf(season)
 
     expect(found.find((row) => row.name === 'Jan Bank')).toMatchObject({ goals: 1, substituteGoals: 1 })
     // Oyen started and scored: that is no substitute goal.
@@ -997,7 +1000,7 @@ describe('the numbers of the players from the reports', () => {
       { appearanceId: onTheBench!.id, matchId: first, minute: 80, ours: false, ownGoal: true, sourceName: 'Bank' },
     ])
 
-    const found = await readPlayerReportStats(database.db, season)
+    const found = await statsOf(season)
     const substitute = found.find((row) => row.name === 'Jan Bank')
     const [match] = substitute!.substituteMatches
 
@@ -1018,15 +1021,13 @@ describe('the numbers of the players from the reports', () => {
     // A player who started has no substitute match, also when he scored.
     expect(found.find((row) => row.playerId === oyen)!.substituteMatches).toEqual([])
     // The competition choice holds for the matches too.
-    expect(
-      (await readPlayerReportStats(database.db, season, 'KNVB Beker')).flatMap((row) => row.substituteMatches),
-    ).toEqual([])
+    expect((await statsOf(season, 'KNVB Beker')).flatMap((row) => row.substituteMatches)).toEqual([])
   })
 
   it('counts a competition on its own', async () => {
     const { oyen } = await season3()
 
-    expect(await readPlayerReportStats(database.db, season, 'KNVB Beker')).toEqual([
+    expect(await statsOf(season, 'KNVB Beker')).toEqual([
       {
         ...zero,
         goals: 1,
@@ -1040,18 +1041,50 @@ describe('the numbers of the players from the reports', () => {
         yellowRedCards: 1,
       },
     ])
-    expect(await readPlayerReportStats(database.db, season, 'Play-offs Conference League')).toEqual([])
+    expect(await statsOf(season, 'Play-offs Conference League')).toEqual([])
   })
 
-  it('does not count a match that is bezig, and only the matches of the season', async () => {
+  it('counts a report that is bezig, and only the matches of the season', async () => {
     const { first } = await season3()
 
     await database.db.update(matchReports).set({ status: 'bezig' }).where(eq(matchReports.matchId, first))
 
-    const names = (await readPlayerReportStats(database.db, season)).map((row) => row.name)
+    const names = (await statsOf(season)).map((row) => row.name)
 
-    expect(names).toEqual(['Luca Oyen'])
-    expect(await readPlayerReportStats(database.db, '2025/26')).toEqual([])
+    expect(names).toEqual(['Jan Bank', 'Luca Oyen', 'Sander Vos'])
+    expect(await statsOf('2025/26')).toEqual([])
+  })
+
+  it.each([10, 12])('counts nothing of a report with %d starters of ours, finished or not', async (starters) => {
+    const matchId = await playedMatch()
+
+    await report(matchId)
+
+    for (let number = 1; number <= starters; number += 1) {
+      const playerId = await player(`Speler ${number}`, number)
+
+      await appearance(matchId, { playerId, shirtNumber: number, sourceName: `Speler ${number}` })
+    }
+
+    expect(await readPlayerReportStats(database.db, season)).toEqual([])
+    expect((await listSeasonReports(database.db, season)).map((row) => row.counted)).toEqual([false])
+  })
+
+  it('counts a report with eleven starters of ours, finished or not, but not a match being played', async () => {
+    const played = await playedMatch()
+    const live = await playedMatch({
+      goalsAgainst: null,
+      goalsFor: null,
+      matchDate: '2026-08-15',
+      round: 'Speelronde 2',
+      status: 'scheduled',
+    })
+
+    await report(played, 'bezig')
+    await report(live, 'bezig')
+    await fillLineUps(database.db)
+
+    expect((await listSeasonReports(database.db, season)).map((row) => row.counted)).toEqual([true, false])
   })
 
   it('does not count an own goal as a goal, and leaves out a player who is no longer in players', async () => {
@@ -1069,7 +1102,7 @@ describe('the numbers of the players from the reports', () => {
       .where(eq(matchGoals.id, goal!.id))
     await database.db.delete(players).where(eq(players.id, oyen))
 
-    const found = await readPlayerReportStats(database.db, season)
+    const found = await statsOf(season)
 
     expect(found.map((row) => [row.name, row.goals])).toEqual([
       ['Jan Bank', 0],
@@ -1085,7 +1118,7 @@ describe('the numbers of the players from the reports', () => {
     await appearance(matchId, { playerId: bench, shirtNumber: 14, sourceName: 'Jan Bank', starter: false })
     await appearance(matchId, { ours: false, shirtNumber: 4, sourceName: 'Gijs Test', starter: false })
 
-    expect(await readPlayerReportStats(database.db, season)).toEqual([{ ...zero, name: 'Jan Bank', playerId: bench }])
+    expect(await statsOf(season)).toEqual([{ ...zero, name: 'Jan Bank', playerId: bench }])
   })
 
   it('gives the name of the person behind a player in parts, for the player who has one', async () => {
@@ -1108,7 +1141,7 @@ describe('the numbers of the players from the reports', () => {
     await report(matchId)
     await appearance(matchId, { playerId: inserted!.id, shirtNumber: 4, sourceName: 'Joost van Aken' })
 
-    expect(await readPlayerReportStats(database.db, season)).toMatchObject([
+    expect(await statsOf(season)).toMatchObject([
       {
         personFamilyName: 'Aken',
         personFamilyNamePrefix: 'van',
@@ -1122,7 +1155,7 @@ describe('the numbers of the players from the reports', () => {
   it('gives nothing when no match has a report', async () => {
     await playedMatch()
 
-    expect(await readPlayerReportStats(database.db, season)).toEqual([])
+    expect(await statsOf(season)).toEqual([])
   })
 })
 
@@ -1191,7 +1224,7 @@ describe('the made-up report of the seed', () => {
   it('has numbers for the players from it, and counts only the report that is klaar', async () => {
     await seeded(['matches', 'squad'])
 
-    const stats = await readPlayerReportStats(database.db, seasonOf(new Date()))
+    const stats = await statsOf(seasonOf(new Date()))
     const demo = stats.find((row) => row.name === 'Rick Demo')
 
     expect(demo).toMatchObject({ assists: 1, goals: 2, matches: 1, minutes: 90, starts: 1 })
@@ -1202,9 +1235,7 @@ describe('the made-up report of the seed', () => {
       substitutions: 1,
     })
     expect(
-      (await readPlayerReportStats(database.db, seasonOf(new Date()), 'Eredivisie')).find(
-        (row) => row.name === 'Daan Boerema',
-      ),
+      (await statsOf(seasonOf(new Date()), 'Eredivisie')).find((row) => row.name === 'Daan Boerema'),
     ).toMatchObject({ minutes: 70, yellowCards: 1, yellowRedCards: 1 })
   })
 
@@ -1250,7 +1281,7 @@ describe('the made-up report of the seed', () => {
     await seedMatches(database.db, now)
     await seedSquad(database.db, now)
 
-    const cup = await readPlayerReportStats(database.db, seasonOf(now), 'KNVB Beker')
+    const cup = await statsOf(seasonOf(now), 'KNVB Beker')
 
     // Altena kicks and scores, and came on in minute 62: 58 minutes, and no goal.
     expect(cup.find((row) => row.name === 'Sjoerd Altena')).toMatchObject({ goals: 0, matches: 1, minutes: 58 })
@@ -1337,11 +1368,11 @@ describe('reading the shoot-out of a report', () => {
 
   it('leaves the numbers of the players alone', async () => {
     const { matchId } = await shootoutMatch()
-    const before = await readPlayerReportStats(database.db, season)
+    const before = await statsOf(season)
 
     await database.db.delete(matchShootoutKicks).where(eq(matchShootoutKicks.matchId, matchId))
 
-    expect(await readPlayerReportStats(database.db, season)).toEqual(before)
+    expect(await statsOf(season)).toEqual(before)
     expect(before).toMatchObject([{ goals: 0, name: 'Luca Oyen' }])
   })
 })
@@ -1360,6 +1391,7 @@ describe('the goals of the reports against the squad table of Wikipedia', () => 
     await database.db
       .insert(matchGoals)
       .values({ appearanceId: o, matchId, minute: 12, ours: true, sourceName: 'Oyen' })
+    await fillLineUps(database.db)
 
     return { matchId, oyen, vos }
   }
@@ -1522,7 +1554,7 @@ describe('a match that is still being played', () => {
 
     expect((await listClubMatches(database.db, clubId)).flatMap((match) => match.goals)).toEqual([])
     expect((await listAllMatchGoals(database.db)).flatMap((match) => match.goals)).toEqual([])
-    expect(await readPlayerReportStats(database.db, season)).toEqual([])
+    expect(await statsOf(season)).toEqual([])
     expect(await findReportGoalDifferences(database.db, season)).toEqual([])
   })
 })

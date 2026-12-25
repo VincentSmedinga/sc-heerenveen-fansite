@@ -8,6 +8,7 @@ import type { Database } from './client.ts'
 import type { Competition, MatchPageKind, PlayerPosition, StaffRole } from './schema.ts'
 
 import { listClubNamePeriods, nameOnDay, withSeasonNames } from './club-name-periods.ts'
+import { countsForPlayers } from './counted-reports.ts'
 import { refereeNameColumns, withRefereeName } from './referees.ts'
 import {
   articles,
@@ -1035,15 +1036,14 @@ export function listRecentItems(db: Database, { limit, until }: { limit: number;
 }
 
 /**
- * The seasons that have a match report that is finished (`klaar`) for a played match, which are
+ * The seasons with a match whose report counts for our players (`countsForPlayers`), which are
  * the seasons whose line-ups we have. The oldest first.
  */
 export async function listReportSeasons(db: Database) {
   const rows = await db
     .selectDistinct({ season: matches.season })
-    .from(matchReports)
-    .innerJoin(matches, eq(matchReports.matchId, matches.id))
-    .where(and(eq(matchReports.status, 'klaar'), eq(matches.status, 'played')))
+    .from(matches)
+    .where(countsForPlayers())
     .orderBy(asc(matches.season))
 
   return rows.map((row) => row.season)

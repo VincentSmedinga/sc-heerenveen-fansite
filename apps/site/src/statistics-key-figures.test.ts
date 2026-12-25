@@ -374,7 +374,7 @@ describe('playerGoalsKeyFigures', () => {
       ).toEqual([
         '2.123 doelpunten van spelers, in de Eredivisie',
         '239 spelers scoorden, in de Eredivisie',
-        '10 doelpunten met een assist, in de Eredivisie, uit 7 van 35 wedstrijden met een verslag',
+        '10 doelpunten met een assist, in de Eredivisie, uit 7 van 35 wedstrijden met een opstelling',
         '85 eigen doelpunten, 43 voor ons, 42 tegen ons',
       ])
     })
@@ -390,7 +390,7 @@ describe('playerGoalsKeyFigures', () => {
             players: [{ ...player!, assists: 1 }],
           }),
         )[2],
-      ).toBe('1 doelpunt met een assist, in alle competities, uit 1 van 1 wedstrijd met een verslag')
+      ).toBe('1 doelpunt met een assist, in alle competities, uit 1 van 1 wedstrijd met een opstelling')
     })
 
     it('keeps the penalties without a report, without an assist in the reports, and without reports at all', () => {
@@ -421,7 +421,7 @@ describe('playerPlayingTimeKeyFigures', () => {
       '6 spelers in de verslagen, in alle competities',
       '4 keer de nul gehouden, in alle competities',
       '7 kaarten: 5 geel, 2 rood, in alle competities',
-      '7 van 35 wedstrijden met een verslag, in alle competities',
+      '7 van 35 wedstrijden met een opstelling, in alle competities',
     ])
   })
 
@@ -464,13 +464,13 @@ describe('playerPlayingTimeKeyFigures', () => {
       '1 speler in de verslagen, in de Eredivisie',
       '0 keer de nul gehouden, in de Eredivisie',
       '1 kaart: 1 geel, 0 rood, in de Eredivisie',
-      '1 van 1 wedstrijd met een verslag, in de Eredivisie',
+      '1 van 1 wedstrijd met een opstelling, in de Eredivisie',
     ])
   })
 
   it('keeps only how many matches have a report when none of them has', () => {
     expect(text(playerPlayingTimeKeyFigures({ known: 0, played: 5, players: [] }, 'cup', league))).toEqual([
-      '0 van 5 wedstrijden met een verslag, in de Beker',
+      '0 van 5 wedstrijden met een opstelling, in de Beker',
     ])
   })
 

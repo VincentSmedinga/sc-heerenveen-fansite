@@ -23,6 +23,7 @@ import {
 } from '@fansite/db/schema'
 import { madeUpSquad } from '@fansite/db/seed'
 import { createTestDatabase } from '@fansite/db/test-database'
+import { fillLineUp } from '@fansite/db/test-line-ups'
 import { asc, eq } from 'drizzle-orm'
 import { readFileSync } from 'node:fs'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -1502,6 +1503,8 @@ describe('the numbers of the players', () => {
       appearance?.id,
       oyen?.id,
     ])
+    // A report that is klaar has our eleven; only then do its goals count.
+    await fillLineUp(database.db, matchId)
 
     const later = new Date(first.getTime() + hours(1))
 

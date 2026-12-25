@@ -24,3 +24,4 @@
   Een bestaand patroon houdt de pagina rustig en het werk klein.
 - **Alternatieven:** twee kaarten zonder Starters (de tabel Alle spelers heeft die kolom al, maar daar valt hij niet op); de kaarten rangschikken op het aandeel van zijn wedstrijden met een ondergrens van tien wedstrijden (eerlijker, maar nog een regel om uit te leggen, en een klein seizoen laat de kaart leeg); één kaart met drie lijsten (past niet in `RankingCard`); de kaarten ook bij alle seizoenen (zie hierboven).
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaarten staan op Speeltijd, niet meer op `/spelers/cijfers`, met dezelfde ankers (#1885, #1890).
+- **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.

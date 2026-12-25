@@ -14,6 +14,7 @@ import {
   statsApiReportSource,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
+import { fillLineUps } from '@fansite/db/test-line-ups'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { figureRows, rankedPlaces } from './report-figures'
@@ -59,10 +60,10 @@ async function appearance(matchId: number, name: string, playerId: number, start
 
 /**
  * A season of five played matches: two in the league and one in the cup with a report that
- * is klaar, one in the league that is bezig, and one in the league without a report. Oyen
- * scores in the first with an assist of Vos, who goes off at 60 for Bank, who is booked; in
- * the cup Oyen gets a yellow and a yellow-red card; in the third match Oyen scores again,
- * which does not count.
+ * counts, one in the league whose report has one starter of ours, and one in the league
+ * without a report. Oyen scores in the first with an assist of Vos, who goes off at 60 for
+ * Bank, who is booked; in the cup Oyen gets a yellow and a yellow-red card; in the third match
+ * Oyen scores again, which does not count.
  */
 async function aSeason() {
   const oyen = await player('Luca Oyen', 9)
@@ -111,6 +112,7 @@ async function aSeason() {
   await database.db
     .insert(matchGoals)
     .values({ appearanceId: o3, matchId: third, minute: 5, ours: true, sourceName: 'Oyen' })
+  await fillLineUps(database.db, [third])
 
   return { bank, fourth, oyen, reserve, vos }
 }
@@ -146,7 +148,7 @@ async function player(name: string, shirtNumber: number) {
 }
 
 describe('getSeasonReportFigures', () => {
-  it('gives the figures of the reports that are klaar, the same as the reading function of the database', async () => {
+  it('gives the figures of the reports that count, the same as the reading function of the database', async () => {
     const { bank, oyen, reserve, vos } = await aSeason()
     const figures = await getSeasonReportFigures(season, 'all')
 
@@ -155,7 +157,7 @@ describe('getSeasonReportFigures', () => {
     const byId = new Map(figures.players.map((stats) => [stats.playerId, stats]))
 
     // Oyen: a goal in the first match, in the second a yellow and a yellow-red card, and his
-    // goal in the match that is bezig does not count. He played 90 + 70 minutes.
+    // goal in the match without eleven does not count. He played 90 + 70 minutes.
     expect(byId.get(oyen)).toMatchObject({
       goals: 1,
       matches: 2,
@@ -182,7 +184,7 @@ describe('getSeasonReportFigures', () => {
     await aSeason()
     await database.pool.query("UPDATE matches SET goals_for = 3 WHERE competition = 'KNVB Beker'")
 
-    // The third match is bezig and the last two have no report: their goals don't count.
+    // The third match has one starter and the last two no report: their goals don't count.
     expect(await getSeasonReportFigures(season, 'all')).toMatchObject({ goalsFor: 1 + 3, known: 2 })
     expect(await getSeasonReportFigures(season, 'league')).toMatchObject({ goalsFor: 1, known: 1 })
   })
@@ -231,10 +233,10 @@ describe('getSeasonReportFigures', () => {
     ])
   })
 
-  it('does not count a report that is bezig, so a season with only such reports has none', async () => {
-    const [matchId] = [await match({})]
+  it('has none for a season whose reports have fewer than eleven of ours', async () => {
+    const matchId = await match({})
 
-    await database.db.insert(matchReports).values({ matchId, status: 'bezig' })
+    await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
 
     expect(await getSeasonReportFigures(season, 'all')).toMatchObject({
       known: 0,
@@ -245,20 +247,41 @@ describe('getSeasonReportFigures', () => {
     expect(await seasonHasReports(season)).toBe(false)
   })
 
+  it('counts a report that is bezig and has our eleven, but not a match being played', async () => {
+    const played = await match({})
+    const live = await match({
+      goalsAgainst: null,
+      goalsFor: null,
+      matchDate: '2026-08-15',
+      round: 'Speelronde 2',
+      status: 'scheduled',
+    })
+
+    await database.db.insert(matchReports).values([
+      { matchId: played, status: 'bezig' },
+      { matchId: live, status: 'bezig' },
+    ])
+    await fillLineUps(database.db)
+
+    expect(await getSeasonReportFigures(season, 'all')).toMatchObject({ known: 1, played: 1 })
+  })
+
   it('says whether a report of TheStatsAPI is among the reports it counts', async () => {
     const own = await match({})
     const other = await match({ competition: 'KNVB Beker', matchDate: '2026-08-15', round: 'Eerste ronde' })
     const bezig = await match({ matchDate: '2026-08-22', round: 'Speelronde 3' })
 
     await database.db.insert(matchReports).values({ matchId: own, source: 'Oude fansite', status: 'klaar' })
+    await fillLineUps(database.db)
 
     expect(await getSeasonReportFigures(season, 'all')).toMatchObject({ fromStatsApi: false })
 
     await database.db.insert(matchReports).values({ matchId: other, source: statsApiReportSource, status: 'klaar' })
     await database.db.insert(matchReports).values({ matchId: bezig, source: statsApiReportSource, status: 'bezig' })
+    await fillLineUps(database.db, [bezig])
 
     expect(await getSeasonReportFigures(season, 'all')).toMatchObject({ fromStatsApi: true })
-    // The choice of the league counts neither the cup match nor the report that is bezig.
+    // The league counts neither the cup match nor the report without our eleven.
     expect(await getSeasonReportFigures(season, 'league')).toMatchObject({ fromStatsApi: false })
   })
 
