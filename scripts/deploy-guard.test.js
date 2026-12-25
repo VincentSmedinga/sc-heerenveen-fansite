@@ -235,7 +235,14 @@ describe('the workflows of the deploys', () => {
 
     assert.ok(guard > 0)
 
-    for (const connects of ['~/.ssh/deploy_key', 'rsync -', 'ssh -p', 'check-sources.js h', 'check-production.js h']) {
+    for (const connects of [
+      '~/.ssh/deploy_key',
+      'rsync -',
+      'ssh -p',
+      'check-sources.js h',
+      'check-production.js h',
+      'check-host-mail.sh',
+    ]) {
       assert.ok(action.indexOf(connects) > guard, connects)
     }
   })
@@ -244,11 +251,17 @@ describe('the workflows of the deploys', () => {
     const after = action.slice(action.indexOf('run: node scripts/deploy-guard.js secrets'))
     const steps = after.split(/^ {4}- /mu).slice(1)
 
-    assert.equal(steps.length, 6)
+    assert.equal(steps.length, 7)
 
     for (const step of steps) {
       assert.match(step, /^ {6}if: steps\.secrets\.outputs\.ready == 'true'/mu, step.split('\n')[0])
     }
+  })
+
+  it('check last that the importer can mail, with the file of the cron job of each environment', () => {
+    assert.ok(action.trimEnd().endsWith('run: bash scripts/check-host-mail.sh'))
+    assert.match(read('workflows/acceptance.yml'), /^ {10}env-file: fansite-acceptatie\.env$/mu)
+    assert.match(production, /^ {10}env-file: fansite-productie\.env$/mu)
   })
 
   it('check the ref on production before the build', () => {
@@ -265,7 +278,7 @@ describe('the workflows of the deploys', () => {
     assert.match(production, /^ {4}environment:\n {6}name: productie\n/mu)
     assert.match(
       production,
-      /environment: productie\n {10}guide: docs\/productie\.md\n {10}launched: \$\{\{ vars\.LANCERING \}\}/u,
+      /environment: productie\n {10}guide: docs\/productie\.md\n {10}env-file: fansite-productie\.env\n {10}launched: \$\{\{ vars\.LANCERING \}\}/u,
     )
   })
 

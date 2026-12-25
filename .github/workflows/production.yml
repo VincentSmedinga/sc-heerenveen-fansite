@@ -24,7 +24,7 @@ jobs:
   deploy:
     name: Deploy to production
     runs-on: ubuntu-latest
-    # Three steps try for 15 minutes each at most (scripts/retry.sh), and the rest takes about ten.
+    # Three steps try for 15 minutes each at most and the check of the mail for 5 (scripts/retry.sh); the rest takes about ten.
     timeout-minutes: 60
     environment:
       name: productie
@@ -63,6 +63,7 @@ jobs:
         with:
           environment: productie
           guide: docs/productie.md
+          env-file: fansite-productie.env
           launched: ${{ vars.LANCERING }}
           deploy-path: ${{ secrets.DEPLOY_PATH }}
           document-root: ${{ secrets.DOCUMENT_ROOT }}

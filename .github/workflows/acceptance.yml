@@ -1,5 +1,5 @@
 # Puts every merge to main on the acceptance environment, https://acc.sc.heerenveen.org. The steps it shares with
-# production are in .github/actions/deploy: build, check, copy over SSH, restart and check the sources page. The site
+# production are in .github/actions/deploy: build, check, copy over SSH, restart, check the sources page and check that the importer can mail. The site
 # makes its own tables and puts the real sources in them when the host starts it, and cron starts the importer there.
 # docs/acceptatieomgeving.md says what the owner sets up on the host and in GitHub. Until the secrets are there, the job
 # builds and checks, and skips the copy and the last check with a notice, so main stays green.
@@ -23,7 +23,7 @@ jobs:
   deploy:
     name: Deploy to acceptance
     runs-on: ubuntu-latest
-    # Three steps try for 15 minutes each at most (scripts/retry.sh), and the rest takes about ten.
+    # Three steps try for 15 minutes each at most and the check of the mail for 5 (scripts/retry.sh); the rest takes about ten.
     timeout-minutes: 60
     environment:
       name: acceptatie
@@ -56,6 +56,7 @@ jobs:
         with:
           environment: acceptatie
           guide: docs/acceptatieomgeving.md
+          env-file: fansite-acceptatie.env
           deploy-path: ${{ secrets.DEPLOY_PATH }}
           document-root: ${{ secrets.DOCUMENT_ROOT }}
           ssh-host: ${{ secrets.SSH_HOST }}

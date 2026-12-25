@@ -1,7 +1,8 @@
 # The steps that the deploys to acceptance (acceptance.yml) and production (production.yml)
 # share. It builds the site and the importer, starts the build the way the host does to check
 # it, runs the importer once, checks the secrets and the paths, copies both over SSH, puts the
-# error page storing.html in the document root, restarts the app and checks the site. The
+# error page storing.html in the document root, restarts the app, checks the site and checks
+# that the importer can mail. The
 # workflow checks out the code first, and gives the job a MariaDB and DATABASE_URL for the
 # smoke test. Until the secrets are there, it builds and checks, and skips the copy and the
 # last check with a notice.
@@ -15,6 +16,9 @@ inputs:
     required: true
   guide:
     description: The page that explains the setup of this environment.
+    required: true
+  env-file:
+    description: The file with settings in the home folder on the host that the cron job of the importer reads.
     required: true
   launched:
     description: Only for production. 'true' once search engines may find the site.
@@ -192,3 +196,16 @@ runs:
         SSH_HOST: ${{ inputs.ssh-host }}
         SSH_USER: ${{ inputs.ssh-user }}
       run: node apps/site/scripts/check-production.js https://sc.heerenveen.org 60
+
+    # Whether the importer can mail an alert, with the settings the cron job reads (#1981). It is the last step, so a red
+    # check skips nothing that the deploy had to do, and the new version stays. It sends no mail.
+    - name: Check that the importer can mail
+      if: steps.secrets.outputs.ready == 'true'
+      shell: bash
+      env:
+        DEPLOY_PATH: ${{ inputs.deploy-path }}
+        ENV_FILE: ${{ inputs.env-file }}
+        GUIDE: ${{ inputs.guide }}
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_USER: ${{ inputs.ssh-user }}
+      run: bash scripts/check-host-mail.sh

@@ -74,9 +74,21 @@ export function requireSmtpOutsideLocal(
 // runs without DATABASE_URL.
 const mailSchema = siteEnvSchema.extend(mailEnvSchema.shape).superRefine(requireSmtpOutsideLocal)
 
+// Everything the importer needs to mail an alert, none of it optional, for the check of that
+// (`import.mjs --check-mail`). SITE_ENV doesn't matter here: a host must have all of it.
+const mailCheckSchema = siteEnvSchema.extend(mailEnvSchema.required().shape).extend(alertEnvSchema.required().shape)
+
 /** Reads where alerts go, and checks it. See `alertEnvSchema`. */
 export function readAlertEnv(source: Record<string, string | undefined> = process.env) {
   return parseEnv(alertEnvSchema, source)
+}
+
+/**
+ * Checks that every setting for mailing an alert is there and valid: ALERT_MAIL_TO, SITE_ENV
+ * and the five of the mail server. The error names each one that isn't, without a value.
+ */
+export function readMailCheckEnv(source: Record<string, string | undefined> = process.env) {
+  return parseEnv(mailCheckSchema, source)
 }
 
 /**

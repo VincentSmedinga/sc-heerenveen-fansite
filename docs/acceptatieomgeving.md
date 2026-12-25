@@ -11,7 +11,7 @@ Elke nacht maakt cron ook een dump van de database, en [`back-ups.md`](back-ups.
 
 ## Zo werkt het
 
-De workflow [`acceptance.yml`](../.github/workflows/acceptance.yml) doet bij elke merge naar `main` zes dingen.
+De workflow [`acceptance.yml`](../.github/workflows/acceptance.yml) doet bij elke merge naar `main` zeven dingen.
 De stappen die hij met productie deelt, staan in [`.github/actions/deploy`](../.github/actions/deploy/action.yml).
 
 1. Hij bouwt de site (`pnpm --filter site build`) en zet het resultaat in één map (`pnpm --filter site assemble`), met de migraties en de importer erbij.
@@ -34,6 +34,9 @@ De stappen die hij met productie deelt, staan in [`.github/actions/deploy`](../.
    Na een mislukte aanvraag wacht hij 5 seconden (`apps/site/scripts/check-sources.js`).
    Krijgt de runner de wachtpagina van de host tegen bots, dan controleert hij vanaf de host (zie _Een waarschuwing bij `/bronnen`_).
    _Een rode controle van `/bronnen`_ zegt wat een rode run toont.
+7. Hij controleert op de host of de importer kan mailen, met `import.mjs --check-mail` en `~/fansite-acceptatie.env`, het bestand van de cronjob.
+   Er gaat geen mail weg.
+   Zie _Een rode controle van de mail_.
 
 ### Opnieuw proberen bij een haperende verbinding
 
@@ -48,7 +51,9 @@ Start de run dan met de hand opnieuw met _Re-run failed jobs_.
 Valt een kopie halverwege uit en lukt geen enkele poging, dan staat er een mix van oude en nieuwe bestanden op de host tot een volgende deploy slaagt.
 
 De pogingen staan in `scripts/retry.sh`, dat ook `storybook.yml` gebruikt.
-De taak _Deploy to acceptance_ stopt na 60 minuten (`timeout-minutes`): drie stappen van hoogstens 15 minuten en ongeveer tien minuten gewoon werk.
+De controle of de importer kan mailen probeert een mislukte verbinding ook opnieuw, tot 5 minuten.
+Een controle die iets afkeurt, probeert hij niet opnieuw.
+De taak _Deploy to acceptance_ stopt na 60 minuten (`timeout-minutes`): drie stappen van hoogstens 15 minuten, die controle van hoogstens 5 en ongeveer tien minuten gewoon werk.
 De controles van de pagina's na de deploy proberen op hun eigen manier opnieuw.
 De workflows die met de hand gegevens importeren, proberen niet opnieuw.
 
@@ -439,6 +444,41 @@ Die regel begint met `Alert:` en noemt `ALERT_MAIL_TO` of de brievenbus.
 Mislukt het versturen zelf, dan staat er `Alert: the mail about ... could not be sent` met een code.
 De importer probeert het bij de volgende mislukte run opnieuw.
 De import slaagt of faalt daar niet door.
+
+#### Controleren of de importer kan mailen
+
+`import.mjs --check-mail` controleert of `ALERT_MAIL_TO`, `SITE_ENV` en de vijf instellingen van de mail er staan en geldig zijn, en of de mailserver het inloggen accepteert.
+Hij verstuurt geen mail en leest de database niet.
+Hij toont geen waarde van een instelling, alleen namen en codes, en eindigt met een fout als er iets niet klopt.
+Elke deploy draait hem op de host (zie _Een rode controle van de mail_).
+
+Dat een melding ook aankomt, toon je aan met `--test-mail`.
+Die stuurt een proefmelding naar `ALERT_MAIL_TO`, langs dezelfde weg als een echte melding, met een onderwerp dat begint met `[acceptatie]`.
+Draai hem na elke wijziging van het bestand met instellingen, want de deploy ziet die pas bij de volgende keer:
+
+```sh
+/opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/apps/importer/import.mjs --test-mail
+```
+
+Kijk daarna of de proefmelding aankomt, ook in de map met ongewenste mail.
+
+#### Een rode controle van de mail
+
+De stap _Check that the importer can mail_ is de laatste van de deploy.
+Is hij rood, dan staat de nieuwe versie al op de host en blijft ze staan.
+De melding in de run noemt wat er ontbreekt:
+
+| Wat de melding zegt                                  | Wat je doet                                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `the file with settings ~/… is not there`            | Maak het bestand zoals in stap 8 van _Eenmalig instellen_.                                   |
+| `<naam> is missing` of `<naam>: must be …`           | Zet die regel in het bestand, of verbeter de waarde.                                         |
+| `the mail server refused the login (EAUTH, …)`       | Controleer `SMTP_USER` en `SMTP_PASSWORD`.                                                   |
+| `the mail server did not answer in time (ETIMEDOUT)` | Controleer `SMTP_HOST` en `SMTP_PORT`, en of de brievenbus werkt.                            |
+| `there is no working connection to the mail server`  | Controleer `SMTP_HOST` en `SMTP_PORT`. De code erachter zegt meer.                           |
+| `The host could not be asked`                        | De runner bereikte de host niet. Start de run opnieuw met _Re-run failed jobs_.              |
+| `The check itself did not run on the host`           | De opdracht startte niet. Draai haar zelf met SSH, met `--check-mail`, en lees wat ze toont. |
+
+Start daarna de run opnieuw met _Re-run failed jobs_.
 
 Dit zijn de drie mails, in het Nederlands, en elk onderwerp begint met de omgeving, zoals `[acceptatie]`:
 
