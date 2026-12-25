@@ -330,8 +330,11 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
     notFound()
   }
 
-  // The lines on this page of the list link to the pages of their matches, where there are any.
+  // The lines on this page of the list and the two records of the summary link to the pages of
+  // their matches, where there are any.
+  const summary = summaryOf(meetings)
   const pages = await getMatchPages([
+    ...[summary.biggestWin, summary.biggestLoss].filter((match) => match !== undefined),
     ...(query.page === 1 ? cardUpcoming : []),
     ...meetingsOnPage(cardMeetings, query.page),
   ])
@@ -391,10 +394,11 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
               competitions={meetings.map((match) => match.competition)}
               name={club.name}
               now={now}
+              pages={pages}
               points={pointsOverSeasons(meetings)}
               since={sinceOf(loaded.seasons)}
               source={sourceOf(meetings)}
-              summary={summaryOf(meetings)}
+              summary={summary}
             />
           </Page.Section>
         )}

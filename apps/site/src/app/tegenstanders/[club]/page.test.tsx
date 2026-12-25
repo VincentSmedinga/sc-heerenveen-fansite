@@ -1,8 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { matchPageKey } from '#src/match-pages'
 import { getMatchSeasons } from '#src/matches'
 import { type ClubPage, getClubNews, getClubPage, getClubPlaces, getSourcePages } from '#src/opponents'
+import { getMatchPages } from '#src/report-data'
 import { legendsOf } from '#src/test-legend'
 import { beker, komend, matchSeasons, promovendus, sourcePages, testclub } from '#src/test-opponents'
 import { withoutIcons } from '#src/without-icons'
@@ -21,6 +23,8 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getClubPlaces: vi.fn(),
   getSourcePages: vi.fn(),
 }))
+
+vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
 
 // The afternoon of Friday 30 October 2026 in the Netherlands.
 const now = new Date('2026-10-30T13:40:00Z')
@@ -49,6 +53,8 @@ beforeEach(() => {
   vi.mocked(getMatchSeasons).mockResolvedValue(matchSeasons)
   vi.mocked(getSourcePages).mockReset()
   vi.mocked(getSourcePages).mockResolvedValue(sourcePages)
+  vi.mocked(getMatchPages).mockReset()
+  vi.mocked(getMatchPages).mockResolvedValue(new Map())
 })
 
 afterEach(() => {
@@ -1662,5 +1668,30 @@ describe('the points against a club over seasons that gave two for a win', () =>
 
     expect(plain(html)).not.toContain('ook tot en met')
     expect(cardOf(html, 'resultaten-sinds')).not.toContain('Winst telt hier')
+  })
+})
+
+describe('the biggest win and loss of a club and the pages of the matches', () => {
+  // The biggest win is of 2025/26, a season that is over; the biggest loss is the cup tie.
+  const win = testclub.matches.find((match) => match.goalsFor === 3 && match.goalsAgainst === 0)!
+  const href = '/wedstrijden/2025-26/2025-10-24-testclub'
+  const recordsOf = (html: string) => {
+    const from = html.indexOf('Grootste overwinning')
+
+    return html.slice(from, html.indexOf('</section>', from))
+  }
+
+  it('links the match that has a page and leaves the other plain text', async () => {
+    vi.mocked(getMatchPages).mockResolvedValue(new Map([[matchPageKey(win), { href, live: false, preview: false }]]))
+    const records = recordsOf(await render())
+
+    expect(vi.mocked(getMatchPages).mock.calls[0]?.[0]).toContainEqual(win)
+    expect(records.match(/<a class="hf-match-link"/g)).toHaveLength(1)
+    expect(records.indexOf(`href="${href}"`)).toBeGreaterThan(-1)
+    expect(records.indexOf(`href="${href}"`)).toBeLessThan(records.indexOf('Grootste nederlaag'))
+  })
+
+  it('has no links without a page of either match', async () => {
+    expect(recordsOf(await render())).not.toContain('hf-match-link')
   })
 })

@@ -1,0 +1,8 @@
+# Records, Reeksen en Onze uitslagen linken met de link van `Match`
+
+- **Datum:** 25 december 2026
+- **Besluit:** een wedstrijd met een eigen pagina is op deze kaarten een link, met `reportHref` van `Match` (#2592).
+  De naam van de link is die van elders: de twee clubs, de uitslag en "verslag".
+- **Waarom:** de link ziet er zo uit en werkt zo als in het Programma.
+  De naam zegt welke wedstrijd het is, en de dag staat op de regel erbij.
+- **Alternatieven:** de dag in de naam van de link zetten (dat verandert `Match` op elke pagina); een aparte link "Het verslag" onder de wedstrijd (een tweede vorm naast `Match`).
