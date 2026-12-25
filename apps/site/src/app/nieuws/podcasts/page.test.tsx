@@ -27,6 +27,7 @@ const episodes: PublicEpisode[] = [
     episodeNumber: 120,
     publishedAt: new Date('2026-10-22T10:00:00Z'),
     seasonNumber: null,
+    sourceDomain: 'podcast.test',
     sourceName: 'Omroep Abe',
     title: 'Aflevering 12 & <b>de winterstop</b>',
     url: 'https://omny.test/shows/abe/12',
@@ -36,6 +37,7 @@ const episodes: PublicEpisode[] = [
     episodeNumber: null,
     publishedAt: new Date('2021-10-06T10:00:00Z'),
     seasonNumber: null,
+    sourceDomain: 'podcast.test',
     sourceName: 'Radio Camataru',
     title: 'Aflevering 1',
     url: 'https://camataru.test/e/1/',
@@ -656,6 +658,7 @@ describe('an episode of the Sportcast, read from YouTube', () => {
     episodeNumber: null,
     publishedAt: new Date('2026-10-19T16:00:00Z'),
     seasonNumber: null,
+    sourceDomain: 'www.youtube.com',
     sourceName: 'Sportcast (Omrop Fryslân)',
     title: 'Een verzonnen aflevering van de Sportcast',
     url: 'https://www.youtube.com/watch?v=abcdefghijk',
@@ -673,6 +676,21 @@ describe('an episode of the Sportcast, read from YouTube', () => {
     expect(html).not.toContain('ytimg.com')
     // Only the link to the video is an address of YouTube.
     expect(html.match(/youtube\.com/g)).toHaveLength(1)
+  })
+
+  it('names YouTube after the name of the podcast, at this episode only, also to a screen reader', async () => {
+    vi.mocked(getPodcastPage).mockResolvedValue({ ...everything, episodes: [sportcast, ...episodes] })
+
+    const html = await render()
+
+    // Without the dots, which are hidden from a screen reader, the line reads in words.
+    const text = html
+      .replace(/<span aria-hidden="true">·<\/span>|<svg.*?<\/svg>/g, '')
+      .replace(/<[^>]*>/g, '')
+      .replace(/\s+/g, ' ')
+
+    expect(text).toContain('Sportcast (Omrop Fryslân) YouTube 59 min')
+    expect(html.match(/<span>YouTube<\/span>/g)).toHaveLength(1)
   })
 })
 

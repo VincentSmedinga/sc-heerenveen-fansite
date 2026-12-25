@@ -41,7 +41,7 @@ describe('the page Privacy', () => {
     expect(html).toMatch(/^<main class="hf-page-main hf-page-main-grid"[^>]*><div class="hf-page-cell"[^>]*><h1/)
   })
 
-  it('has the counting, the accounts and the messages in white cards, and the other four in the side column', () => {
+  it('has the counting, the accounts and the messages in white cards, and the other five in the side column', () => {
     const cards = [...html.matchAll(/<section class="(hf-card[^"]*)" aria-labelledby="([^"]+)"/g)].map(
       ([, kind, id]) => [id, kind],
     )
@@ -52,14 +52,15 @@ describe('the page Privacy', () => {
       ['berichten', 'hf-card'],
       ['hosting', 'hf-card'],
       ['cookies', 'hf-card'],
+      ['sportcast', 'hf-card'],
       ['andere-sites', 'hf-card hf-card-soft'],
       ['vragen', 'hf-card hf-card-warm'],
     ])
     // The side column comes after the main column: on a phone the order is that of the code.
-    // Its name for a screen reader covers all four cards.
+    // Its name for a screen reader covers all five cards.
     expect(html.indexOf('class="hf-page-section"')).toBeGreaterThan(html.indexOf('id="berichten"'))
     expect(html.indexOf('class="hf-page-section"')).toBeLessThan(html.indexOf('id="hosting"'))
-    expect(html).toContain('aria-label="Wat de hosting en je browser bewaren, andere sites en vragen"')
+    expect(html).toContain('aria-label="Wat de hosting en je browser bewaren, de Sportcast, andere sites en vragen"')
     expect(html.match(/class="hf-page-section"/g)).toHaveLength(1)
   })
 
@@ -71,6 +72,7 @@ describe('the page Privacy', () => {
       '<h2 class="hf-heading-2 hf-heading-anchored" id="berichten">Als je ons een bericht stuurt</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="hosting">Wat de hosting bewaart</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="cookies">Wat je browser bewaart</h2>',
+      '<h2 class="hf-heading-2 hf-heading-anchored" id="sportcast">De Sportcast en YouTube</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="andere-sites">Andere sites</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="vragen">Vragen en klachten</h2>',
     ])
@@ -83,6 +85,7 @@ describe('the page Privacy', () => {
       ['berichten', 'Als je ons een bericht stuurt'],
       ['hosting', 'Wat de hosting bewaart'],
       ['cookies', 'Wat je browser bewaart'],
+      ['sportcast', 'De Sportcast en YouTube'],
       ['andere-sites', 'Andere sites'],
       ['vragen', 'Vragen en klachten'],
     ])
@@ -167,11 +170,11 @@ describe('the page Privacy', () => {
     expect(paragraph).toContain('Die invoer gaat nergens heen.')
   })
 
-  it('says in paragraphs, not a list, what the counting, the logs, the theme, the cookie of the admin, email, other sites, questions and complaints are about', () => {
+  it('says in paragraphs, not a list, what the counting, the logs, the theme, the cookie of the admin, email, the Sportcast, other sites, questions and complaints are about', () => {
     const paragraphs = [...withoutIcons(plain).matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(([, paragraph]) => paragraph)
 
     expect(html).not.toMatch(/<(ul|ol|li)[ >]/)
-    expect(paragraphs).toHaveLength(25)
+    expect(paragraphs).toHaveLength(27)
     expect(paragraphs[1]).toContain('We tellen hoeveel bezoekers')
     expect(paragraphs[6]).toContain('Met een account bewaren we')
     expect(paragraphs[8]).toContain('Schrijf je een verhaal voor Fan ’e tribune')
@@ -180,7 +183,7 @@ describe('the page Privacy', () => {
     expect(paragraphs[16]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
     expect(paragraphs[16]).not.toContain('slaat niets op')
     expect(paragraphs[17]).toContain('Stuur je ons iets via een pagina, dan mailen we je bericht en het adres')
-    expect(paragraphs[17]).toContain('Je naam en e-mailadres hoef je niet te geven. We bewaren het hoogstens een jaar.')
+    expect(paragraphs[17]).toContain('Je naam en e-mailadres hoef je niet te geven. We bewaren het hoogstens een jaar')
     expect(paragraphs[18]).toContain(
       'Een bericht uit een formulier bewaren we ook op de site, hoogstens een jaar, en een AI-assistent (Claude) kan helpen het te verwerken.',
     )
@@ -188,25 +191,43 @@ describe('the page Privacy', () => {
     expect(paragraphs[20]).toContain('Kies je met de knop bovenaan een licht of donker thema')
     expect(paragraphs[21]).toContain('Een redacteur die inlogt')
     expect(paragraphs[22]).toContain('Een fan die inlogt')
-    expect(paragraphs[23]).toContain('Klik je door naar een medium of naar ons forum, dan verlaat je deze site.')
-    expect(paragraphs[24]).toContain('Vragen over je gegevens stel je aan de redactie')
-    expect(paragraphs[24]).toContain('Autoriteit Persoonsgegevens')
+    expect(paragraphs[23]).toContain('De afleveringen van de Sportcast halen we bij YouTube op')
+    expect(paragraphs[24]).toContain('Klik je op een aflevering, dan ga je naar YouTube.')
+    expect(paragraphs[25]).toContain('Klik je door naar een medium of naar ons forum, dan verlaat je deze site.')
+    expect(paragraphs[26]).toContain('Vragen over je gegevens stel je aan de redactie')
+    expect(paragraphs[26]).toContain('Autoriteit Persoonsgegevens')
+  })
+
+  it('says, word for word, what we do with the Sportcast and YouTube', () => {
+    const card = /<section class="hf-card" aria-labelledby="sportcast">.*?<\/section>/s.exec(plain)?.[0] ?? ''
+    const paragraphs = [...withoutIcons(card).matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(([, paragraph]) =>
+      paragraph!.replace(/<[^>]*>/g, ''),
+    )
+
+    expect(paragraphs).toEqual([
+      'De afleveringen van de Sportcast halen we bij YouTube op, met YouTube API Services. Onze server doet dat. Je browser vraagt niets aan YouTube, en we sturen YouTube niets over jou. We bewaren alleen de titel, de link, de tijd en de duur van een aflevering.',
+      'Klik je op een aflevering, dan ga je naar YouTube. Daar gelden de voorwaarden van YouTube en het privacybeleid van Google.',
+    ])
   })
 
   it('no longer says that we have no data of the visitor', () => {
     expect(html).not.toContain('we hebben geen gegevens van je')
   })
 
-  it('draws the icon for a link to another site behind the Autoriteit Persoonsgegevens only, hidden from screen readers', () => {
+  it('draws the icon for a link to another site behind the links to other sites only, hidden from screen readers', () => {
     const iconLinks = [
       ...plain.matchAll(
         /<a href="([^"]*)">(?:[^<]*)<span class="hf-icon-word">[^<]*<span class="hf-icon-tail">[^<]*<svg aria-hidden="true"/g,
       ),
     ]
 
-    expect(iconLinks.map(([, href]) => href)).toEqual(['https://www.autoriteitpersoonsgegevens.nl'])
+    expect(iconLinks.map(([, href]) => href)).toEqual([
+      'https://www.youtube.com/t/terms',
+      'https://www.google.com/policies/privacy',
+      'https://www.autoriteitpersoonsgegevens.nl',
+    ])
     // The other icon is the envelope before the address.
-    expect(plain.match(/<svg /g)).toHaveLength(2)
+    expect(plain.match(/<svg /g)).toHaveLength(4)
   })
 
   it('draws the envelope in front of the address, hidden from screen readers', () => {
@@ -215,13 +236,15 @@ describe('the page Privacy', () => {
     )
   })
 
-  it('links to the contact form, the editors by email and the Autoriteit Persoonsgegevens, and to nothing else', () => {
+  it('links to the contact form, the editors by email, YouTube, Google and the Autoriteit Persoonsgegevens, and to nothing else', () => {
     expect(links).toEqual([
       // To delete your own story, and to ask for one you can't delete yourself (#2230).
       ['/fans/mijn-account', 'Mijn account'],
       ['/contact?onderwerp=verwijderen', 'het contactformulier'],
       ['/fans/mijn-account', 'Mijn account'],
       ['/contact', 'Contact'],
+      ['https://www.youtube.com/t/terms', 'voorwaarden van YouTube'],
+      ['https://www.google.com/policies/privacy', 'privacybeleid van Google'],
       ['mailto:fansite@heerenveen.org', 'fansite@heerenveen.org'],
       ['https://www.autoriteitpersoonsgegevens.nl', 'Autoriteit Persoonsgegevens'],
     ])
@@ -243,6 +266,7 @@ describe('the part of the page Privacy about accounts', () => {
       'berichten',
       'hosting',
       'cookies',
+      'sportcast',
       'andere-sites',
       'vragen',
     ])

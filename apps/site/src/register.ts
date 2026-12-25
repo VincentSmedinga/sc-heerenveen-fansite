@@ -88,8 +88,8 @@ export function websiteOf({ domain }: Pick<PublicSource, 'domain'>) {
 export const youtubeTermsHref = 'https://www.youtube.com/t/terms'
 
 /**
- * Whether we read a source with the YouTube Data API: the Sportcast of Omrop Fryslân. Its page
- * on Onze bronnen says so in words.
+ * Whether we read a source with the YouTube Data API: the Sportcast of Omrop Fryslân. Onze
+ * bronnen and each of its episodes say so in words.
  */
 export function isYoutubeSource({ domain }: Pick<PublicSource, 'domain'>) {
   return domain === 'www.youtube.com'

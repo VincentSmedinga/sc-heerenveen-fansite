@@ -1584,6 +1584,7 @@ describe('the podcasts', () => {
         'episodeNumber',
         'publishedAt',
         'seasonNumber',
+        'sourceDomain',
         'sourceName',
         'title',
         'url',
