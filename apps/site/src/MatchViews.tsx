@@ -562,7 +562,7 @@ export function AttendanceCard({
     <>
       <BarChart
         axis={{ title: 'Thuiswedstrijd' }}
-        bars={slots.map(({ attendance }) => (attendance === null ? null : { tone: 'neutral', value: attendance }))}
+        bars={slots.map(({ attendance }) => (attendance === null ? null : { tone: 'plain', value: attendance }))}
         max={max}
         ticks={ticks}
         tickText={formatNumber}

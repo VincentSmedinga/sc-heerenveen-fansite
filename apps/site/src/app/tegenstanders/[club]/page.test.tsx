@@ -1560,6 +1560,14 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
     expect(card).toContain('hf-card-shareable')
   })
 
+  it('has bars in the green of a count, not in the grey of the other club', async () => {
+    withCrowds([24000, 20000])
+    const card = cardOf(await render())
+
+    expect(card).toContain('hf-chart-tone-plain')
+    expect(card).not.toContain('hf-chart-tone-neutral')
+  })
+
   it('counts a match without an audience as known, and says nothing with every number', async () => {
     const homes = withCrowds([24000, 0])
     const missing = `Van ${homes - 2} van de ${homes} thuiswedstrijden kennen we het aantal toeschouwers niet.`

@@ -23,6 +23,13 @@ describe('match-score-bar.css', () => {
     )
   })
 
+  it('colours a square of the legend as its pieces, and has no legend in forced colours', () => {
+    expect(css).toMatch(
+      /\.hf-match-score-bar-swatch \{\s*background-color: color-mix\(in srgb, var\(--hf-match-score-bar-colour\) 80%, transparent\)/u,
+    )
+    expect(css).toMatch(/\.hf-match-score-bar-legend \{\s*display: none;/u)
+  })
+
   it('has nothing that scrolls sideways, and no minimum width', () => {
     expect(css).not.toMatch(/overflow-x|scroll|min-inline-size|min-width/u)
   })
