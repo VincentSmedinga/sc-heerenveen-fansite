@@ -54,7 +54,7 @@ beforeAll(async () => {
 
   const league = await match('Eredivisie', 1)
   const cup = await match('KNVB Beker', 2)
-  await database.db.insert(matchReports).values({ matchId: league })
+  await database.db.insert(matchReports).values({ matchId: league, status: 'bezig' })
   const [{ insertId: appearanceId }] = await database.db.insert(matchAppearances).values({
     matchId: league,
     ours: true,

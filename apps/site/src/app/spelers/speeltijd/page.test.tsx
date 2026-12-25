@@ -297,7 +297,7 @@ describe('the page /spelers/speeltijd', () => {
 
   it('names who did not play under Alle spelers, with the squad, and not in the table', async () => {
     vi.mocked(loadSeasonRoster).mockResolvedValue({
-      completeness: { bestSource: 'wikipedia', level: 'compleet', markedComplete: false },
+      completeness: { bestSource: 'selectie', level: 'compleet', markedComplete: false },
       players: [
         {
           id: 9,
@@ -308,7 +308,7 @@ describe('the page /spelers/speeltijd', () => {
           personSlug: 'joost-van-aken',
           position: 'verdediger',
           scored: false,
-          source: 'wikipedia',
+          source: 'selectie',
           tookPart: true,
         },
       ],

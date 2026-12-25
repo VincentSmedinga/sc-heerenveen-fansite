@@ -12,7 +12,7 @@ const row = (id: number, given: string, family: string, values: Partial<RosterPl
   personSlug: `${given}-${family}`.toLowerCase(),
   position: null,
   scored: false,
-  source: 'wikipedia',
+  source: 'selectie',
   tookPart: true,
   ...values,
 })
@@ -21,7 +21,7 @@ const roster = (
   players: RosterPlayer[],
   values: Partial<NonNullable<SeasonRoster['completeness']>> = {},
 ): SeasonRoster => ({
-  completeness: { bestSource: 'wikipedia', level: 'compleet', markedComplete: false, ...values },
+  completeness: { bestSource: 'selectie', level: 'compleet', markedComplete: false, ...values },
   players,
 })
 
