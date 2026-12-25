@@ -36,6 +36,8 @@ Een vaste tijd in een zin, zoals "om 00:00", staat als tekst in de code.
 De site mailt er het contactformulier en de inloglink mee, en de importer de melding dat een import blijft falen (zie de README van de importer).
 `readMailEnv` en `readAlertEnv` (`@fansite/shared/mail-env`) lezen de instellingen: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` en `ALERT_MAIL_TO`.
 De README van de site beschrijft hoe `sendMail` werkt.
+`verifyMail` logt op de mailserver in en sluit de verbinding weer, zonder te mailen; `readMailCheckEnv` eist alle instellingen van een melding.
+De tests van alles wat mailt, gebruiken de mailserver van `@fansite/shared/test-mail-server`.
 
 ## De regels van een wedstrijdverslag
 

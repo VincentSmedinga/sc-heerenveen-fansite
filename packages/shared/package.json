@@ -24,6 +24,7 @@
     "./quiz-score": "./src/quiz-score.ts",
     "./site-env": "./src/site-env.ts",
     "./time": "./src/time.ts",
+    "./test-mail-server": "./src/test-mail-server.ts",
     "./youtube-env": "./src/youtube-env.ts"
   },
   "scripts": {

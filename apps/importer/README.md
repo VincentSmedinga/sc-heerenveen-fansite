@@ -137,6 +137,10 @@ Hij mailt naar `ALERT_MAIL_TO`, via de brievenbus van de site (`sendMail` in `@f
   Weigert de mailserver de mail, dan komt er een regel `Alert: the mail about ... could not be sent`.
   De importer probeert het bij de volgende mislukte run opnieuw.
   De import zelf slaagt of faalt daar niet door, en wacht er niet op.
+- **Vooraf controleren:** `import.mjs --check-mail` controleert de instellingen en het inloggen op de mailserver, zonder mail te versturen.
+  `import.mjs --test-mail` stuurt een proefmelding naar `ALERT_MAIL_TO`.
+  Allebei hebben ze de database niet nodig, en ze tonen geen waarde van een instelling (`src/mail-check.ts`).
+  De deploys draaien de controle op de host en zijn rood als ze faalt (`scripts/check-host-mail.sh`).
 - **De tekst** is Nederlands en bevat geen wachtwoorden of gegevens van personen.
   De foutmelding wordt eerst geschoond.
   Van een webadres blijven de host en het pad over, zonder wachtwoord, query en lange sleutels.

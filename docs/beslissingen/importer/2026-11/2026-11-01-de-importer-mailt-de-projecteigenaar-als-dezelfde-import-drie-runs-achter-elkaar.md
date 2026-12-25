@@ -35,3 +35,4 @@
   Bewaking van de beschikbaarheid van de site hoort bij #172.
   Een mail bij elke fout: te veel mail bij een storing van een uur bij een bron.
   Kolommen bij de bestaande gezondheidstabellen, zonder nieuwe tabel: de back-up heeft er geen.
+- **Later:** de deploy controleert sinds 25 december 2026 of de importer kan mailen, en is rood als dat niet kan (#1981): zie _Een deploy wordt rood als de importer niet kan mailen_.

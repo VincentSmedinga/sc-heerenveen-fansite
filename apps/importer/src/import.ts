@@ -41,6 +41,10 @@
 // Before any of them it checks that the database has every migration of this version (see
 // `checkMigrations`), and stops with exit code 1 and one line when it doesn't.
 //
+// With `--check-mail` it checks that it can mail an alert: the settings are there and valid,
+// and the mail server takes the login. It sends nothing. With `--test-mail` it sends one test
+// mail to ALERT_MAIL_TO. Neither needs or opens the database (see mail-check.ts).
+//
 // With `--match-statistics` it writes the statistics of each match from the files of
 // TheStatsAPI (`pnpm run import:match-statistics`); `--dry-run` writes nothing.
 // With `--match-reports` it writes match reports of 2025/26 from the files of TheStatsAPI in
@@ -65,6 +69,7 @@ import { oldSiteUsage, runOldSiteImport, runOldSiteReport } from './import-old-s
 import { fromSeasonUsage, runSeasonImport, runSeasonsImport, seasonUsage } from './import-season.ts'
 import { fromSquadUsage, runSquadImport, runSquadsImport, squadUsage } from './import-squads.ts'
 import { runTablesImport, tablesUsage } from './import-tables.ts'
+import { runCheckMail, runTestMail } from './mail-check.ts'
 import { showStatus } from './status.ts'
 import { runCompletenessCommand } from './store-completeness.ts'
 import { runItemClubsCommand } from './store-item-clubs.ts'
@@ -73,6 +78,7 @@ const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
     changes: { type: 'boolean' },
+    'check-mail': { type: 'boolean' },
     'club-numbers': { type: 'boolean' },
     completeness: { type: 'boolean' },
     'country-facts': { type: 'boolean' },
@@ -90,12 +96,14 @@ const { positionals, values } = parseArgs({
     stadiums: { type: 'boolean' },
     status: { type: 'boolean' },
     tables: { type: 'boolean' },
+    'test-mail': { type: 'boolean' },
   },
 })
 const fromSeason = values['from-season']
 const fromSquad = values['from-squad']
 const modes = [
   values.changes,
+  values['check-mail'],
   values['club-numbers'],
   values.completeness,
   values['country-facts'],
@@ -111,6 +119,7 @@ const modes = [
   values.stadiums,
   values.status,
   values.tables,
+  values['test-mail'],
 ].filter(Boolean).length
 const wrongArguments =
   modes > 1 ||
@@ -129,9 +138,15 @@ const wrongArguments =
 
 if (wrongArguments) {
   console.error(
-    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${matchReportsUsage}\n${matchStatisticsUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --changes, or no argument for the hourly import.`,
+    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${matchReportsUsage}\n${matchStatisticsUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --check-mail alone, --test-mail alone, --changes, or no argument for the hourly import.`,
   )
   process.exit(2)
+}
+
+// Before anything about the database: these two only ask whether a mail can go out. The exit
+// also ends a connection that the mail server keeps open.
+if (values['check-mail'] || values['test-mail']) {
+  process.exit(values['check-mail'] ? await runCheckMail() : await runTestMail())
 }
 
 const { DATABASE_URL } = readDatabaseEnv()

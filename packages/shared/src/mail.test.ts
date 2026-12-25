@@ -1,56 +1,27 @@
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import net from 'node:net'
-import { tmpdir } from 'node:os'
-import path from 'node:path'
-import tls from 'node:tls'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { MailError, sendMail } from './mail'
+import type { TestCertificate, TestMailServerOptions } from './test-mail-server'
 
-const USER = 'redactie@example.org'
-const PASSWORD = 'zeer-geheim-wachtwoord'
+import { MailError, sendMail, verifyMail } from './mail'
+import { makeTestCertificate, startTestMailServer, testMailPassword, testMailUser } from './test-mail-server'
 
-type FakeServerOptions = {
-  /** The reply to RCPT TO, such as a refusal. */
-  recipientReply?: string
-  /** Whether the server offers STARTTLS. */
-  startTls?: boolean
-}
+const USER = testMailUser
+const PASSWORD = testMailPassword
 
-type Received = { data: string; from: string; secure: boolean; to: string[]; user: string | undefined }
-
-let folder: string
-let key: string
-let certificate: string
-const defaultCertificates = tls.getCACertificates('default')
-const servers: net.Server[] = []
+const stops: (() => Promise<unknown>)[] = []
+let certificate: TestCertificate
 
 beforeAll(() => {
-  // A certificate for 127.0.0.1 that only this test trusts, made here so no private key sits in
-  // the repository.
-  folder = mkdtempSync(path.join(tmpdir(), 'fansite-mail-'))
-  execFileSync(
-    'openssl',
-    [
-      ...['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=127.0.0.1'],
-      ...['-addext', 'subjectAltName=IP:127.0.0.1', '-keyout', 'key.pem', '-out', 'cert.pem'],
-    ],
-    { cwd: folder, stdio: 'ignore' },
-  )
-  key = readFileSync(path.join(folder, 'key.pem'), 'utf8')
-  certificate = readFileSync(path.join(folder, 'cert.pem'), 'utf8')
-  tls.setDefaultCACertificates([...defaultCertificates, certificate])
+  certificate = makeTestCertificate()
 })
 
 afterAll(() => {
-  tls.setDefaultCACertificates(defaultCertificates)
-  rmSync(folder, { force: true, recursive: true })
+  certificate?.remove()
 })
 
 afterEach(async () => {
   vi.restoreAllMocks()
-  await Promise.all(servers.splice(0).map((server) => new Promise((done) => server.close(done))))
+  await Promise.all(stops.splice(0).map((stop) => stop()))
 })
 
 /** The text of a mail body, as the server received it. */
@@ -82,125 +53,12 @@ function headerOf(data: string, name: string) {
   return new RegExp(`^${name}: (.*(?:\\r\\n[ \\t].*)*)$`, 'im').exec(head)?.[1]?.replaceAll(/\r\n[ \t]+/g, ' ')
 }
 
-/**
- * A mail server on this computer that keeps what it is sent, so no real mail leaves the test.
- * It speaks just enough SMTP for sendMail: STARTTLS, AUTH PLAIN and one mail per connection.
- */
-async function startFakeServer({ recipientReply = '250 OK', startTls = true }: FakeServerOptions = {}) {
-  const received: Received[] = []
+async function startFakeServer(options: TestMailServerOptions = {}) {
+  const server = await startTestMailServer(certificate, options)
 
-  const server = net.createServer((plain) => {
-    let stream: net.Socket = plain
-    let buffer = ''
-    let secure = false
-    let inData = false
-    let current: Received = { data: '', from: '', secure: false, to: [], user: undefined }
+  stops.push(server.close)
 
-    const reply = (line: string) => stream.write(`${line}\r\n`)
-
-    const command = (line: string) => {
-      const verb = line.split(' ')[0]?.toUpperCase()
-
-      if (verb === 'EHLO' || verb === 'HELO') {
-        stream.write(
-          [
-            '250-localhost',
-            ...(startTls && !secure ? ['250-STARTTLS'] : []),
-            ...(secure ? ['250-AUTH PLAIN'] : []),
-            '250 8BITMIME',
-          ].join('\r\n') + '\r\n',
-        )
-      } else if (verb === 'STARTTLS' && !startTls) {
-        reply('502 STARTTLS is not supported')
-      } else if (verb === 'STARTTLS') {
-        reply('220 Ready to start TLS')
-        plain.removeListener('data', onData)
-        stream = new tls.TLSSocket(plain, { cert: certificate, isServer: true, key })
-        stream.on('data', onData)
-        secure = true
-      } else if (verb === 'AUTH') {
-        const [user, password] = Buffer.from(line.split(' ')[2] ?? '', 'base64')
-          .toString()
-          .split('\0')
-          .slice(1)
-
-        if (user === USER && password === PASSWORD) {
-          current.user = user
-          reply('235 Authentication succeeded')
-        } else {
-          reply('535 Authentication credentials invalid')
-        }
-      } else if (verb === 'MAIL') {
-        current.from = /<(.*)>/.exec(line)?.[1] ?? ''
-        reply('250 OK')
-      } else if (verb === 'RCPT') {
-        const address = /<(.*)>/.exec(line)?.[1] ?? ''
-
-        if (recipientReply.startsWith('250')) {
-          current.to.push(address)
-        }
-
-        reply(recipientReply.replace('{address}', address))
-      } else if (verb === 'DATA') {
-        inData = true
-        reply('354 End data with <CR><LF>.<CR><LF>')
-      } else if (verb === 'QUIT') {
-        reply('221 Bye')
-        stream.end()
-      } else {
-        reply('250 OK')
-      }
-    }
-
-    const onData = (chunk: Buffer) => {
-      buffer += chunk.toString('latin1')
-
-      for (;;) {
-        if (inData) {
-          const end = buffer.indexOf('\r\n.\r\n')
-
-          if (end === -1) return
-
-          current.data = buffer.slice(0, end).replaceAll('\r\n..', '\r\n.')
-          current.secure = secure
-          buffer = buffer.slice(end + 5)
-          inData = false
-          received.push(current)
-          current = { data: '', from: '', secure: false, to: [], user: current.user }
-          reply('250 OK queued')
-        } else {
-          const end = buffer.indexOf('\r\n')
-
-          if (end === -1) return
-
-          const line = buffer.slice(0, end)
-          buffer = buffer.slice(end + 2)
-          command(line)
-        }
-      }
-    }
-
-    plain.on('error', () => undefined)
-    plain.on('data', onData)
-    reply('220 localhost ESMTP')
-  })
-
-  servers.push(server)
-  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
-
-  const { port } = server.address() as net.AddressInfo
-
-  return {
-    env: {
-      MAIL_FROM: 'sc Heerenveen Fansite <fansite@example.org>',
-      SITE_ENV: 'acceptance',
-      SMTP_HOST: '127.0.0.1',
-      SMTP_PASSWORD: PASSWORD,
-      SMTP_PORT: String(port),
-      SMTP_USER: USER,
-    },
-    received,
-  }
+  return server
 }
 
 const mail = {
@@ -326,14 +184,11 @@ describe('sendMail', () => {
   })
 
   it('fails with a MailError when nothing answers', async () => {
-    const { env } = await startFakeServer()
-    const { port } = servers[0]!.address() as net.AddressInfo
+    const { close, env } = await startFakeServer()
 
-    await Promise.all(servers.splice(0).map((server) => new Promise((done) => server.close(done))))
+    await close()
 
-    await expect(sendMail(mail, { ...env, SMTP_PORT: String(port) })).rejects.toThrow(
-      'Could not send the mail (ESOCKET)',
-    )
+    await expect(sendMail(mail, env)).rejects.toThrow('Could not send the mail (ESOCKET)')
   })
 
   it('writes the mail in the log of the developer, and sends nothing, without SMTP settings on local', async () => {
@@ -362,5 +217,51 @@ describe('sendMail', () => {
 
     await expect(sendMail(mail, { SITE_ENV: siteEnv })).rejects.toThrow('SMTP_HOST is missing')
     expect(log).not.toHaveBeenCalled()
+  })
+})
+
+describe('verifyMail', () => {
+  it('logs in without sending a mail, and closes the connection', async () => {
+    const { connections, env, received } = await startFakeServer()
+
+    await verifyMail(env)
+
+    expect(received).toEqual([])
+    await vi.waitFor(() => expect(connections()).toBe(0))
+  })
+
+  it('says that the server refused the login, without what the server answered', async () => {
+    const { connections, env } = await startFakeServer({
+      loginReply: `535 5.7.8 Wrong password for ${USER} on mail.example.org`,
+    })
+
+    const failure = await verifyMail(env).catch((error: unknown) => error)
+
+    expect(failure).toMatchObject({ code: 'EAUTH', responseCode: 535 })
+    expect(`${(failure as MailError).message} ${(failure as MailError).stack}`).not.toMatch(
+      new RegExp(`${USER}|Wrong password|mail\\.example\\.org`),
+    )
+    await vi.waitFor(() => expect(connections()).toBe(0))
+  })
+
+  it('gives up on a server that does not answer, and closes the connection', async () => {
+    const { connections, env } = await startFakeServer({ silent: true })
+
+    await expect(verifyMail(env, { timeout: 200 })).rejects.toMatchObject({ code: 'ETIMEDOUT' })
+    await vi.waitFor(() => expect(connections()).toBe(0), { timeout: 10_000 })
+  })
+
+  it('says that nothing answers when nothing listens', async () => {
+    const { close, env } = await startFakeServer()
+
+    await close()
+
+    await expect(verifyMail(env)).rejects.toMatchObject({ code: 'ESOCKET' })
+  })
+
+  it('does not log in over a connection it cannot encrypt', async () => {
+    const { env } = await startFakeServer({ startTls: false })
+
+    await expect(verifyMail(env)).rejects.toMatchObject({ code: 'ETLS' })
   })
 })

@@ -24,7 +24,7 @@ Hij weigert:
 - een tag die niet op `main` staat;
 - een tag met een andere versie dan `package.json`.
 
-Daarna doet hij wat acceptatie doet, met dezelfde stappen uit [`.github/actions/deploy`](../.github/actions/deploy/action.yml): bouwen, de map samenstellen, de rooktest, de importer één keer proberen, de geheimen controleren, kopiëren over SSH, de storingspagina in de documentroot zetten en de app herstarten.
+Daarna doet hij wat acceptatie doet, met dezelfde stappen uit [`.github/actions/deploy`](../.github/actions/deploy/action.yml): bouwen, de map samenstellen, de rooktest, de importer één keer proberen, de geheimen controleren, kopiëren over SSH, de storingspagina in de documentroot zetten, de app herstarten, de site controleren en controleren of de importer kan mailen.
 De kopie laat `tmp/`, `.htaccess` en `stderr.log` staan.
 Wat er bij een haperende verbinding gebeurt, staat in _Opnieuw proberen bij een haperende verbinding_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
 
@@ -47,6 +47,12 @@ Na de deploy controleert hij de site (`apps/site/scripts/check-production.js`):
 
 Faalt een controle, dan is de run rood.
 Krijgt de runner de wachtpagina van de host tegen bots, dan controleert hij vanaf de host en waarschuwt hij, net als op acceptatie (zie _Een waarschuwing bij `/bronnen`_ in [`acceptatieomgeving.md`](acceptatieomgeving.md)).
+
+Als laatste controleert hij op de host of de importer kan mailen, met `import.mjs --check-mail` en `~/fansite-productie.env`, het bestand van de cronjob.
+Er gaat geen mail weg.
+Faalt de controle, dan is de run rood en zegt een melding in de run wat er ontbreekt.
+De nieuwe versie blijft staan.
+Wat je dan doet, staat in _Een rode controle van de mail_ in [`acceptatieomgeving.md`](acceptatieomgeving.md), met `fansite-productie.env` in plaats van het bestand van acceptatie.
 
 ### `NOINDEX`
 
@@ -115,6 +121,8 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
    ```
 
    De vijf variabelen van de mail vul je zoals in stap 11 van _Eenmalig instellen_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
+   `ALERT_MAIL_TO` is het adres waar de importer mailt als een import blijft falen: één adres, of een naam gevolgd door een adres in `< >`.
+   Zonder dit adres is de deploy rood.
    `FANS_REMINDER_SECRET` is nieuw, minstens 32 willekeurige tekens, en niet dat van acceptatie.
    `YOUTUBE_API_KEY` neem je over uit `~/fansite-acceptatie.env` als de import de Sportcast moet lezen.
 
@@ -181,6 +189,14 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
     ```sh
     /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/sc.heerenveen.org/app/apps/site/send-test-mail.mjs <jouw adres>
     ```
+
+    Stuur ook een proefmelding van de importer naar `ALERT_MAIL_TO`, en kijk of ze aankomt:
+
+    ```sh
+    /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/sc.heerenveen.org/app/apps/importer/import.mjs --test-mail
+    ```
+
+    Doe dat na elke wijziging van `~/fansite-productie.env` opnieuw: de deploy ziet die pas bij de volgende release.
 
 11. **Acceptatie opruimen** (het beheer en SSH).
     Zet in het beheer van acceptatie, onder _Mijn account_, "Mail over afwijkingen van Wikipedia" en "Mail over twijfelgevallen" uit, anders komen ze dubbel.
@@ -254,7 +270,7 @@ Na de lancering zijn dit de echte inzendingen en verhalen van fans.
 
 ## Controleren
 
-- De run van _Production_ is groen.
+- De run van _Production_ is groen, ook de stap _Check that the importer can mail_.
 - `curl -sI https://sc.heerenveen.org` toont vóór de lancering `x-robots-tag: noindex, nofollow`.
 - <https://sc.heerenveen.org/robots.txt> toont vóór de lancering `Disallow: /`, zonder sitemap.
 - <https://sc.heerenveen.org/bronnen> toont de echte bronnen en geen Testkrant.
