@@ -70,6 +70,7 @@ const screens = [
   '/beheer/supporters/{supporter}',
   '/beheer/supporters/adressen',
   '/beheer/tribune',
+  '/beheer/lezerspost',
   '/beheer/accounts',
   '/beheer/accounts/nieuw',
   '/beheer/mijn-account',

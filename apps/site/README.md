@@ -2259,6 +2259,7 @@ De tokens zijn voor elke run nieuw, staan alleen in het geheugen van de controle
 De opzet weigert elke database die niet op deze computer staat (`127.0.0.1`, `::1` of `localhost`), dus ze kan nooit schrijven in de database van acceptatie of productie.
 De site zelf kent geen route, omgevingsvariabele of token om zo in te loggen, en `e2e/` zit niet in de build.
 `relevance.spec.ts` zet een verzonnen twijfelgeval op de site en haalt het weer terug.
+`admin.ts` zet ook drie verzonnen berichten voor Lezerspost klaar.
 `admin.spec.ts` verbergt en toont een verzonnen bericht van de uitgezette testbron, met en zonder JavaScript, en toetst de staten met axe.
 Het beslist ook zonder JavaScript en met het toetsenbord op de pagina van een verzonnen mail over twijfelgevallen.
 `writing.spec.ts` schrijft met de editor, bekijkt, publiceert, wijzigt en trekt een verzonnen artikel in, en leest het gepubliceerde artikel ook zonder JavaScript.
