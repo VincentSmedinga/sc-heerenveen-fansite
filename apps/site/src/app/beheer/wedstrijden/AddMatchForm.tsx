@@ -202,7 +202,7 @@ export function AddMatchForm({
         </Heading>
         <Field
           error={errors.bron}
-          hint="Waar komt dit vandaan? Zoals Leeuwarder Courant, 12 mei 2009. Komt in het logboek en staat bij de wedstrijd op de site. Alleen feiten, geen tekst van een krant."
+          hint="Waar komt dit vandaan? Zoals Leeuwarder Courant, 12 mei 2009. Komt in het logboek en blijft bij de wedstrijd in het beheer. Alleen feiten, geen tekst van een krant."
           id="bron"
           label="Bron"
         >

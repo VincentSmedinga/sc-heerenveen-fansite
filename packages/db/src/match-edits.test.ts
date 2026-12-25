@@ -127,6 +127,18 @@ describe('the table match_edits', () => {
 
     expect(await hasEditedMatches(database.db)).toBe(false)
   })
+
+  it('counts a match the editors added, without an entry, and no imported one', async () => {
+    const [values] = await withClubs(database.db, [scheduled])
+
+    await database.db.insert(matches).values(values!)
+
+    expect(await hasEditedMatches(database.db)).toBe(false)
+
+    await database.db.update(matches).set({ dataSource: 'redactie', sourceLine: 'Krant, 12 mei 2009' })
+
+    expect(await hasEditedMatches(database.db)).toBe(true)
+  })
 })
 
 describe('clearParts', () => {

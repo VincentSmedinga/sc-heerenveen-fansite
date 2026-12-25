@@ -1729,13 +1729,19 @@ const newsColumns = {
 
 /**
  * Whether the editors filled in or corrected a match that Wikipedia has not taken over yet
- * (a row in `match_edits`). The pages that show match data say so under the credit of
- * Wikipedia for as long as it is true.
+ * (a row in `match_edits`), or added a match themselves (`data_source` is `redactie`). The
+ * pages that show match data say so in the credit of Wikipedia for as long as it is true.
  */
 export async function hasEditedMatches(db: Database): Promise<boolean> {
-  const [row] = await db.select({ matchId: matchEdits.matchId }).from(matchEdits).limit(1)
+  const [edit] = await db.select({ matchId: matchEdits.matchId }).from(matchEdits).limit(1)
 
-  return row !== undefined
+  if (edit !== undefined) {
+    return true
+  }
+
+  const [added] = await db.select({ id: matches.id }).from(matches).where(eq(matches.dataSource, 'redactie')).limit(1)
+
+  return added !== undefined
 }
 
 /**
@@ -1746,30 +1752,6 @@ export async function hasEditedMatches(db: Database): Promise<boolean> {
  */
 export function isShownHeadline(until: Date) {
   return newsFilter(until)
-}
-
-/**
- * The matches of a season that the editors added themselves (`data_source` is `redactie`), with
- * the source they took each from, in the order of the season. The pages say so next to the
- * credit of the matches, because a match without a source to read is credited on its own.
- */
-export async function listEditorSources(db: Database, season: string) {
-  const rows = await db
-    .select({
-      competition: matches.competition,
-      home: matches.home,
-      id: matches.id,
-      matchDate: matches.matchDate,
-      neutral: matches.neutral,
-      opponent: matches.opponent,
-      round: matches.round,
-      sourceLine: matches.sourceLine,
-    })
-    .from(matches)
-    .where(and(eq(matches.season, season), eq(matches.dataSource, 'redactie')))
-    .orderBy(asc(matches.matchDate), asc(matches.id))
-
-  return rows.flatMap(({ sourceLine, ...row }) => (sourceLine === null ? [] : [{ ...row, sourceLine }]))
 }
 
 /**

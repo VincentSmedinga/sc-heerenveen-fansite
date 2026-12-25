@@ -32,11 +32,9 @@ import {
   resultsOfSeason,
   resultsPerCompetition,
 } from '#src/matches'
-import { getEditorSources } from '#src/matches'
 import { coachesCardOf, resultsCardOf, standingsCardOf, standoutResultsCard } from '#src/matchShortcuts'
 import {
   CoachesCard,
-  EditorSources,
   imageCredit,
   lastFiveCaption,
   MatchLines,
@@ -120,7 +118,6 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   }
 
   const { data, seasons } = loaded
-  const editorSources = await getEditorSources(season)
   const now = new Date()
   const current = season === seasonOf(now)
   // The cards of a season that is over say which one on their image. The current season is the
@@ -205,7 +202,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
     </Card>
   )
   const hasCredit = data.matches.length > 0 || data.standings.length > 0 || announcements.length > 0
-  const hasRest = standoutRows !== undefined || data.coaches.length > 0 || hasCredit || editorSources.length > 0
+  const hasRest = standoutRows !== undefined || data.coaches.length > 0 || hasCredit
   const restOfStand = (
     <>
       {standoutRows !== undefined && (
@@ -229,7 +226,6 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
           source={sourceOf(data.matches)}
         />
       )}
-      <EditorSources sources={editorSources} />
     </>
   )
   // What the part under the results holds in the current season, for its name.

@@ -9,7 +9,6 @@ import MatchesShortcuts from './page'
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getAllMatches: vi.fn(() => Promise.resolve([])),
-  getEditorSources: vi.fn(() => Promise.resolve([])),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))

@@ -1216,37 +1216,6 @@ const outcomeColumn = (heading: string, count: number) => ({
 })
 
 /**
- * The credit of the matches the editors added themselves, which no import reads: each with the
- * source the editors took it from, such as a newspaper. Without such a match it shows nothing.
- */
-export function EditorSources({
-  sources,
-}: {
-  sources: readonly { id: number; matchDate: string; opponent: string; round: string; sourceLine: string }[]
-}) {
-  if (sources.length === 0) {
-    return null
-  }
-
-  return (
-    <Card as="div" surface="transparent">
-      <Text appearance="meta">
-        {sources.length === 1
-          ? 'Een wedstrijd heeft onze redactie zelf toegevoegd, met de bron erbij:'
-          : 'Enkele wedstrijden heeft onze redactie zelf toegevoegd, met de bron erbij:'}
-      </Text>
-      <List role="list">
-        {sources.map((source) => (
-          <List.Item key={source.id}>
-            <Text appearance="meta">{`Tegen ${source.opponent}, ${formatTableDay(source.matchDate)}: ${source.sourceLine}`}</Text>
-          </List.Item>
-        ))}
-      </List>
-    </Card>
-  )
-}
-
-/**
  * The characters of the longest score and of the longest count of a score, together: how long
  * a row of the tables of Uitslagen geteld can be, such as "11–0" and "138×".
  */

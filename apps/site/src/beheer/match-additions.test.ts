@@ -1,7 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { listEditorSources } from '@fansite/db/queries'
 import {
   adminUsers,
   auditLog,
@@ -375,28 +374,5 @@ describe('deleteAddedMatch', () => {
     expect(await deleteAddedMatch(database.db, userId, 99_999, 'Waarom', t0)).toBe('missing')
     expect(await database.db.select().from(matches)).toHaveLength(1)
     expect(await log()).toEqual([])
-  })
-})
-
-describe('listEditorSources', () => {
-  it('lists the matches of a season that the editors added, with the source, and no others', async () => {
-    await addMatch(database.db, userId, entry(), t0)
-    await database.db.insert(matches).values({
-      ...(await database.db.select().from(matches).where(eq(matches.round, 'Finale')))[0]!,
-      dataSource: 'wikipedia',
-      id: undefined,
-      kickoffAt: new Date('2009-05-01T18:00:00Z'),
-      round: 'Halve finale',
-      sourceLine: null,
-    })
-
-    expect(await listEditorSources(database.db, '2008/09')).toEqual([
-      expect.objectContaining({
-        opponent: 'FC Groningen',
-        round: 'Finale',
-        sourceLine: 'Leeuwarder Courant, 12 mei 2009',
-      }),
-    ])
-    expect(await listEditorSources(database.db, '2009/10')).toEqual([])
   })
 })
