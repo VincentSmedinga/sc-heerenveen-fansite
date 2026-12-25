@@ -111,7 +111,7 @@ describe('the page Onze bronnen', () => {
       expect(content).toContain('<path d="m2.5 5 5.5 4 5.5-4"></path>')
     }
     expect(
-      html.match(/<section class="hf-card hf-card-strong" aria-labelledby="uitgever">.*?<\/section>/)?.[0],
+      html.match(/<section class="hf-card hf-card-warm" aria-labelledby="uitgever">.*?<\/section>/)?.[0],
     ).toContain('href="mailto:fansite@heerenveen.org"')
   })
 
@@ -119,7 +119,7 @@ describe('the page Onze bronnen', () => {
     vi.mocked(getSources).mockResolvedValue(sources)
 
     const card = (await render()).match(
-      /<section class="hf-card hf-card-soft" aria-labelledby="voorstellen">.*?<\/section>/,
+      /<section class="hf-card hf-card-warm" aria-labelledby="voorstellen">.*?<\/section>/,
     )?.[0]
 
     expect(card).toContain(
@@ -138,7 +138,7 @@ describe('the page Onze bronnen', () => {
     expect(html.match(/<main/g)).toHaveLength(1)
     expect(html).not.toContain('<aside')
     expect(html).toMatch(
-      /^<main class="hf-page-main hf-page-main-grid"[^>]*><div class="hf-page-cell" style="grid-area:head"><h1 class="hf-heading-1">Onze bronnen<\/h1><\/div><div class="hf-page-cell" style="grid-area:news"><section class="hf-card" aria-labelledby="nieuws">.*<\/section><\/div><div class="hf-page-cell" style="grid-area:podcast"><section class="hf-card" aria-labelledby="podcasts">.*<\/section><\/div><div class="hf-page-cell" style="grid-area:data"><section class="hf-card" aria-labelledby="wedstrijden-en-spelers">.*<\/section><\/div><section class="hf-page-section" style="grid-area:side" aria-label="Meer over bronnen"><section class="hf-card hf-card-soft" aria-labelledby="voorstellen">.*<\/section><section class="hf-card hf-card-strong" aria-labelledby="uitgever">.*<\/section><section class="hf-card hf-card-warm" aria-labelledby="nieuwsbrief-lc">.*<\/section><\/section><\/main>$/,
+      /^<main class="hf-page-main hf-page-main-grid"[^>]*><div class="hf-page-cell" style="grid-area:head"><h1 class="hf-heading-1">Onze bronnen<\/h1><\/div><div class="hf-page-cell" style="grid-area:news"><section class="hf-card" aria-labelledby="nieuws">.*<\/section><\/div><div class="hf-page-cell" style="grid-area:podcast"><section class="hf-card" aria-labelledby="podcasts">.*<\/section><\/div><div class="hf-page-cell" style="grid-area:data"><section class="hf-card" aria-labelledby="wedstrijden-en-spelers">.*<\/section><\/div><section class="hf-page-section" style="grid-area:side" aria-label="Meer over bronnen"><section class="hf-card hf-card-warm" aria-labelledby="voorstellen">.*<\/section><section class="hf-card hf-card-warm" aria-labelledby="uitgever">.*<\/section><section class="hf-card hf-card-warm" aria-labelledby="nieuwsbrief-lc">.*<\/section><\/section><\/main>$/,
     )
   })
 
@@ -163,8 +163,8 @@ describe('the page Onze bronnen', () => {
 
     const html = await render()
 
-    expect(html).toContain('hf-card-soft" aria-labelledby="voorstellen"')
-    expect(html).toContain('hf-card-strong" aria-labelledby="uitgever"')
+    expect(html).toContain('hf-card-warm" aria-labelledby="voorstellen"')
+    expect(html).toContain('hf-card-warm" aria-labelledby="uitgever"')
     expect(html.match(/href="mailto:fansite@heerenveen\.org"/g)).toHaveLength(1)
   })
 

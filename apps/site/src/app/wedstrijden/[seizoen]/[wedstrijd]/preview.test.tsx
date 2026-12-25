@@ -191,6 +191,8 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
       'Nieuws over Testdorp FC',
     ])
     expect(html.match(/<h1/g)).toHaveLength(1)
+    // The header of a match is soft, before, during and after it.
+    expect(html).toContain('<section class="hf-card hf-card-soft" aria-labelledby="titel">')
   })
 
   it('shows the pill, the dashes, the day with the kick-off, the stadium and the way back', async () => {

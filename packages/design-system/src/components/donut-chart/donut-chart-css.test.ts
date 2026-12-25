@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { contrast, mixOn, role } from '../../tokens/colourRoles'
+import { strengthsOf } from './DonutChart'
+
 const css = readFileSync(join(import.meta.dirname, 'donut-chart.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 const typography = readFileSync(join(import.meta.dirname, '../../tokens/typography.css'), 'utf8').replaceAll(
   /\/\*.*?\*\//gsu,
@@ -220,5 +223,26 @@ describe('donut-chart.css on paper in Firefox', () => {
         ),
       )
     }
+  })
+})
+
+describe('the donut chart and what stands with it on the strong surface', () => {
+  // The card Doelpunten per kwartier is strong: two rings, its text and links, and the button
+  // for an image.
+  it.each(['light', 'dark'] as const)('keeps its contrast in %s', (theme) => {
+    const background = role('background-surface-strong')[theme]
+
+    for (const tone of ['positive', 'negative'] as const) {
+      const weakest = strengthsOf([tone, tone])[0]!.strength / 100
+      const fill = mixOn(role(tone === 'positive' ? 'outcome-win' : 'outcome-loss')[theme], background, weakest)
+
+      expect(contrast(fill, background), `the weakest ${tone} slice`).toBeGreaterThanOrEqual(3)
+    }
+
+    for (const text of ['text-default', 'text-heading', 'text-secondary', 'text-link', 'text-link-visited']) {
+      expect(contrast(role(text)[theme], background), text).toBeGreaterThanOrEqual(4.5)
+    }
+
+    expect(contrast(role('marker-graphic')[theme], background), 'the image button').toBeGreaterThanOrEqual(3)
   })
 })

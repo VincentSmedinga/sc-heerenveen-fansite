@@ -79,11 +79,7 @@ const readAllGoalsPage = cache(async (chosen: CompetitionChoice | undefined): Pr
   const since = seasons.at(-1) ?? '1990/91'
   const search = matchLinksOf(await readSearchableMatches(allGoalsPath), { competition })
   const main = pageCards(
-    pageCard(
-      'doelpunten-per-kwartier',
-      'Per kwartier',
-      GoalsPerQuarterCard({ competition, matches, since, surface: 'default' }),
-    ),
+    pageCard('doelpunten-per-kwartier', 'Per kwartier', GoalsPerQuarterCard({ competition, matches, since })),
     pageCard('doelpunten-in-een-wedstrijd', 'Per wedstrijd', GoalsInAMatchCard({ competition, matches, since })),
   )
   const side = pageCards(
