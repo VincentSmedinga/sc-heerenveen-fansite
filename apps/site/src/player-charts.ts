@@ -7,8 +7,11 @@ import { type CompetitionChoice, competitionMembers, countsFor } from './competi
 import { resultOf } from './match-result'
 import { playedPartOf, playerSeasonsOf } from './player-seasons'
 
-/** The fewest goals (with a minute) that make a chart worth drawing. */
-const fewestGoals = 5
+/** The fewest goals in all that make the bars of goals per season worth drawing. */
+const fewestSeasonGoals = 5
+
+/** The fewest goals with a minute that make the card Wanneer hij scoort (#2608). */
+const fewestMinuteGoals = 8
 
 /**
  * The fewest matches with a line-up that make the card Wedstrijd voor wedstrijd worth showing.
@@ -54,8 +57,11 @@ export type PlayerRecord = { draws: number; losses: number; title: string; wins:
 /** The card with a bar per season: what it counts and the rows, the oldest season first. */
 export type SeasonBars = {
   kind: SeasonBarsKind
-  /** `matches` is the number of matches he played that season, as far as we know it. */
-  rows: { matches?: number | undefined; season: string; value: number }[]
+  /**
+   * A row per season of the player. `value` is `undefined` when we do not know the figure, and
+   * `matches` is the number of matches he played that season, as far as we know it.
+   */
+  rows: { matches?: number | undefined; season: string; value: number | undefined }[]
   title: string
 }
 
@@ -72,13 +78,13 @@ const seasonTitles: Record<SeasonBarsKind, string> = {
 /**
  * His goals per quarter of an hour. A goal in added time counts in the quarter before it (its
  * minute is the last of the half), and a goal in extra time, after the 90th minute, falls away.
- * There is no card with fewer than 5 goals that have a minute.
+ * There is no card with fewer than 8 goals that have a minute.
  */
 export function goalQuartersOf(seasons: readonly PlayerSeason[]): GoalQuarters | undefined {
   const goals = seasons.flatMap((season) => season.goalMoments)
   const known = goals.filter((goal) => goal.minute !== undefined)
 
-  if (known.length < fewestGoals) {
+  if (known.length < fewestMinuteGoals) {
     return undefined
   }
 
@@ -153,26 +159,31 @@ const matchesBehind = ({ played, source }: PlayerSeason, kind: SeasonBarsKind) =
   kind === 'played' || (kind === 'goals' && source === 'some-lineups') ? {} : { matches: played }
 
 /**
- * The bars per season, the oldest first. An attacker, a midfielder and a player without a line
- * get his goals, when there are 5 or more in all. A defender gets the matches he played (as the
- * table Per seizoen counts them) and a goalkeeper the clean sheets,
- * both only with numbers from at least two seasons. A season without a number is left out, and
- * for a goalkeeper a season in which he did not play.
+ * The bars per season, a row for every season of the player, the oldest first. An attacker, a
+ * midfielder and a player without a line get his goals, when there are 5 or more in all. A
+ * defender gets the matches he played (as the table Per seizoen counts them) and a goalkeeper
+ * the clean sheets, from one season with a figure on (#2608). A season without a figure has no
+ * value, and a season in which a goalkeeper did not play counts as 0.
  */
 export function seasonBarsOf(seasons: readonly PlayerSeason[], line: PlayerPage['line']): SeasonBars | undefined {
   const kind: SeasonBarsKind = line === 'verdediger' ? 'played' : line === 'doelman' ? 'cleanSheets' : 'goals'
-  const rows = [...seasons].reverse().flatMap((season) =>
-    // A goalkeeper has no bar for a season in which he did not play: "0 / 0" says nothing.
-    season[kind] === undefined || (kind === 'cleanSheets' && season.played === 0)
-      ? []
-      : [{ ...matchesBehind(season, kind), season: season.season, value: season[kind] }],
-  )
+  const rows = [...seasons].reverse().map((season) => {
+    // He did not play: no clean sheet, also in a season we have no line-ups of. "0 / 0" says
+    // nothing, so the row has no matches behind it.
+    if (kind === 'cleanSheets' && season.played === 0) {
+      return { season: season.season, value: 0 }
+    }
 
-  if (kind === 'goals' ? rows.reduce((total, { value }) => total + value, 0) < fewestGoals : rows.length < 2) {
-    return undefined
-  }
+    const value = season[kind]
 
-  return { kind, rows, title: seasonTitles[kind] }
+    return { ...(value === undefined ? {} : matchesBehind(season, kind)), season: season.season, value }
+  })
+  const enough =
+    kind === 'goals'
+      ? rows.reduce((total, { value }) => total + (value ?? 0), 0) >= fewestSeasonGoals
+      : rows.some(({ value }) => value !== undefined)
+
+  return enough ? { kind, rows, title: seasonTitles[kind] } : undefined
 }
 
 /** The tone of `MatchBars` for each part of `PlayedHow`, the colours of the `SplitBar`. */

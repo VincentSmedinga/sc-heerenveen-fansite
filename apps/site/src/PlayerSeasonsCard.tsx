@@ -56,7 +56,10 @@ export type PlayerSeasonsTable = {
   columns: (TableColumn & { id: FigureId })[]
   /** Whether a column adds up every season: the total is then complete. */
   complete: Record<FigureId, boolean>
-  /** The seasons, the newest first, and the total. A figure we do not have is a dash. */
+  /**
+   * The seasons, the newest first, and with two or more seasons the total. A figure we do not
+   * have is a dash.
+   */
   rows: {
     cells: (number | string)[]
     gap?: true
@@ -69,10 +72,10 @@ export type PlayerSeasonsTable = {
 
 /**
  * The card "Per seizoen" of the page of a player (#1082): a table with a row for each season,
- * the newest first, and a row Totaal. The season is a link to its page Spelers, with the shirt
- * number under it. The columns follow his line (see `playerSeasonsTable`), and under the table
- * stand the icons with their words and the sentences that say what a dash and the total mean
- * (see `playerSeasonsNotes`).
+ * the newest first, and with two or more seasons a row Totaal. The season is a link to its
+ * page Spelers, with the shirt number under it. The columns follow his line (see
+ * `playerSeasonsTable`), and under the table stand the icons with their words and the
+ * sentences that say what a dash and the total mean (see `playerSeasonsNotes`).
  */
 export function PlayerSeasonsCard({
   address,
@@ -95,7 +98,8 @@ export function PlayerSeasonsCard({
   name: string
   seasons: readonly PlayerSeason[]
 }) {
-  const table = playerSeasonsTable(seasons, goalkeeper)
+  const table = playerSeasonsTable(seasons, goalkeeper, competition !== 'all')
+  const hasTotal = table.rows.some((row) => row.season === undefined && row.gap !== true)
 
   if (seasons.length === 0 || table.columns.length === 0) {
     return null
@@ -106,7 +110,7 @@ export function PlayerSeasonsCard({
   const hasMore = table.columns.some(({ more }) => more === true)
   const dataTable = (
     <DataTable
-      caption={`De cijfers van ${name} per seizoen bij sc Heerenveen, ${competition === 'all' ? '' : `alleen ${competitionWords(competition, competitions)}, `}het nieuwste seizoen eerst, met het totaal onderaan`}
+      caption={`De cijfers van ${name} per seizoen bij sc Heerenveen, ${competition === 'all' ? '' : `alleen ${competitionWords(competition, competitions)}, `}het nieuwste seizoen eerst${hasTotal ? ', met het totaal onderaan' : ''}`}
       columns={[
         'Seizoen',
         ...table.columns.map(({ icon, more, name: word }) => ({
@@ -206,7 +210,9 @@ export function playerSeasonsNotes(
       notes.push(`${words}: ${seasonRanges(found.map(({ season }) => season))}.`)
     }
   }
-  if (shown.some((id) => !table.complete[id])) {
+  const hasTotal = table.rows.some((row) => row.season === undefined && row.gap !== true)
+
+  if (hasTotal && shown.some((id) => !table.complete[id])) {
     notes.push('Het totaal telt alleen de seizoenen met een cijfer.')
   }
 
@@ -215,18 +221,25 @@ export function playerSeasonsNotes(
 
 /**
  * The columns by the line of the player, without the column that has no figure in any season,
- * and a row for each season, the newest first, and a row Totaal. The total adds up the seasons
- * that have a figure; `complete` says for each column whether that is every season. The column
- * of the minutes stands with the others, also when no season has them, and its total is then a
- * dash.
+ * and a row for each season, the newest first, and a row Totaal when two or more seasons count
+ * (#2608). Under a chosen competition (`chosen`) a season in which we know he neither played
+ * nor scored in it does not count. The total adds up the seasons that have a figure; `complete`
+ * says for each column whether that is every season. The column of the minutes stands with the
+ * others, also when no season has them, and its total is then a dash.
  */
-export function playerSeasonsTable(seasons: readonly PlayerSeason[], goalkeeper: boolean): PlayerSeasonsTable {
+export function playerSeasonsTable(
+  seasons: readonly PlayerSeason[],
+  goalkeeper: boolean,
+  chosen = false,
+): PlayerSeasonsTable {
   const wanted = goalkeeper ? goalkeeperColumns : fieldColumns
   const known = (id: FigureId) => seasons.some((season) => season[id] !== undefined)
   const others = wanted.some((id) => id !== 'minutes' && known(id))
   const ids = wanted.filter((id) => known(id) || (id === 'minutes' && others))
   const more = moreColumns(goalkeeper)
   const totals = (id: FigureId) => (known(id) ? seasons.reduce((total, season) => total + (season[id] ?? 0), 0) : dash)
+
+  const counting = chosen ? seasons.filter((season) => !(season.played === 0 && !season.goals)) : seasons
 
   return {
     columns: ids.map((id) => ({ ...tableColumns[id], id, ...(more[id] === undefined ? {} : { more: more[id] }) })),
@@ -249,7 +262,7 @@ export function playerSeasonsTable(seasons: readonly PlayerSeason[], goalkeeper:
           ? [row, { cells: [], gap: true as const, header: gapHeader }]
           : [row]
       }),
-      { cells: ids.map((id) => totals(id)), header: 'Totaal' },
+      ...(counting.length < 2 ? [] : [{ cells: ids.map((id) => totals(id)), header: 'Totaal' }]),
     ],
   }
 }

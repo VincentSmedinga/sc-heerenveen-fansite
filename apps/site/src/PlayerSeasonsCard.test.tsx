@@ -333,11 +333,11 @@ describe('the minutes in the table Per seizoen', () => {
   })
 
   it('keeps the column, with a dash as the total, when no season has every line-up', () => {
-    const seasons = [season('2004/05', { minutes: undefined })]
+    const seasons = [season('2004/05', { minutes: undefined }), season('2003/04', { minutes: undefined })]
     const table = playerSeasonsTable(seasons, false)
     const column = table.columns.findIndex(({ id }) => id === 'minutes')
 
-    expect(table.rows.map((row) => row.cells[column])).toEqual(['–', '–'])
+    expect(table.rows.map((row) => row.cells[column])).toEqual(['–', '–', '–'])
     expect(render(seasons)).toContain(note)
   })
 
@@ -412,5 +412,36 @@ describe('the strip at the foot of the card (#2525)', () => {
     expect(text).toContain('Alle doelpunten')
     expect(text).toContain('Alle kaarten')
     expect(withLinks()).not.toContain('hf-card-strip')
+  })
+})
+
+describe('the row Totaal (#2608)', () => {
+  const headers = (seasons: PlayerSeason[], chosen = false) =>
+    playerSeasonsTable(seasons, false, chosen).rows.map(({ header }) => header)
+
+  it('is not there with one season, nor in the caption or the lines under the table', () => {
+    const one = [season('2004/05', { minutes: undefined })]
+    const html = render(one)
+
+    expect(headers(one)).toEqual(['2004/05'])
+    expect(html).toContain('<table')
+    expect(html).not.toContain('Totaal')
+    expect(html).not.toContain('totaal')
+  })
+
+  it('is there with two seasons, and the caption names it', () => {
+    const two = [season('2004/05'), season('2003/04')]
+
+    expect(headers(two)).toEqual(['2004/05', '2003/04', 'Totaal'])
+    expect(render(two)).toContain('met het totaal onderaan')
+  })
+
+  it('counts under a chosen competition only the seasons he played or scored in, or may have', () => {
+    const seasons = [season('2004/05'), season('2003/04', { goals: 0, played: 0 })]
+
+    expect(headers(seasons, true)).toEqual(['2004/05', '2003/04'])
+    expect(headers(seasons)).toContain('Totaal')
+    expect(headers([season('2004/05'), season('2003/04', { goals: 1, played: 0 })], true)).toContain('Totaal')
+    expect(headers([season('2004/05'), season('2003/04', { played: undefined })], true)).toContain('Totaal')
   })
 })

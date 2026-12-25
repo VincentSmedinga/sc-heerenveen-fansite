@@ -24,3 +24,4 @@
 - **Later:** `loadPlayerSeasonFacts` bewaart de lezing nu ook 5 minuten in het geheugen (#2367, zie _De gegevens van de spelerspagina staan vijf minuten in het geheugen, met een grens van 100 spelers per lezing_).
 - **Later:** de kaart met de uitslagen staat bovenaan de zijkolom, en de kaart over hoe hij speelde staat in de hoofdkolom (_De kaart heet Wedstrijd voor wedstrijd, staat laatst in de hoofdkolom en heeft geen tabel meer_, 23 december 2026).
 - **Later:** zie _De eerste keren en de laatste wedstrijd van een speler staan in de kaart Mijlpalen_ (23 december 2026).
+- **Later:** sinds 25 december 2026 staat de kaart per competitie er alleen bij twee of meer competities (#2608).

@@ -132,3 +132,30 @@ describe('BarList with totals', () => {
     expect(list?.style.getPropertyValue('--hf-bar-list-total-digits')).toBe('2')
   })
 })
+
+describe('BarList with a number we do not know', () => {
+  const rows = [
+    { label: '2002/03', total: { count: 30, spoken: '9 keer de nul in 30 wedstrijden' }, value: 9 },
+    { label: '2003/04', missing: 'niet bekend' },
+    { label: '2004/05', value: 0 },
+  ]
+
+  it('shows a dash and no bar, and says the word, so it differs from a nought', () => {
+    const { container } = render(<BarList rows={rows} />)
+    const [, unknown, nought] = [...container.querySelectorAll('.hf-bar-list-row')]
+
+    expect(unknown?.querySelector('.hf-bar-list-track')).toBeNull()
+    expect(unknown?.querySelector('.hf-bar-list-missing .hf-bar-list-number')?.textContent).toBe('–')
+    expect(unknown?.querySelector('.hf-visually-hidden')?.textContent).toBe('niet bekend')
+    expect(nought?.querySelector('.hf-bar-list-track')).not.toBeNull()
+    expect(nought?.querySelector('.hf-bar-list-value')?.textContent).toBe('0')
+  })
+
+  it('leaves the other bars as long as their share of the largest number', () => {
+    const { container } = render(<BarList rows={rows} />)
+
+    expect(
+      container.querySelector<HTMLElement>('.hf-bar-list-fill')?.style.getPropertyValue('--hf-bar-list-share'),
+    ).toBe('100')
+  })
+})

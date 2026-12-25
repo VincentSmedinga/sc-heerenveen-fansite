@@ -15,7 +15,8 @@ export type PlayerAside = {
   /** Who gave him the most assists, with at least two. */
   assistGiver: undefined | { assists: number; name: string; slug: null | string }
   /**
-   * The competitions with the goals (or, for a goalkeeper, the matches), the most first. Beside
+   * The competitions with the goals (or, for a goalkeeper, the matches), when there are two or
+   * more, the most first. Beside
    * the goals stand the matches from the line-ups (#2016), and `missing` names the seasons of
    * which we lack line-ups, as ranges.
    */
@@ -87,7 +88,8 @@ function assistGiverOf(givers: NonNullable<PlayerSeasonFacts['assistGivers']>): 
 }
 
 /**
- * The goals of each competition (matches for a goalkeeper), the most first, none empty. Beside
+ * The goals of each competition (matches for a goalkeeper), the most first, none empty, or
+ * nothing when there is only one competition. Beside
  * the goals stand the matches he played in that competition, from the line-ups we have (#2016).
  */
 function competitionsOf(
@@ -122,7 +124,8 @@ function competitionsOf(
     })
     .sort((first, second) => second.count - first.count)
 
-  if (rows.length === 0) {
+  // One competition would only repeat the total (#2608).
+  if (rows.length < 2) {
     return undefined
   }
   if (goalkeeper) {
