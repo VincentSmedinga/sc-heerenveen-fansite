@@ -1814,6 +1814,13 @@ describe('the page of a club we played a few times', () => {
     expect(card).not.toContain('hf-card-shareable')
   })
 
+  it('has no chart with exactly three known crowds', async () => {
+    const card = cardOf(await renderPlayed(5, 3), 'toeschouwers')
+
+    expect(card.match(/toeschouwers naar onze thuiswedstrijd/g)).toHaveLength(3)
+    expect(card).not.toContain('hf-bar-chart')
+  })
+
   it('keeps the chart with four known crowds', async () => {
     const card = cardOf(await renderPlayed(5, 4), 'toeschouwers')
 
