@@ -76,3 +76,4 @@
 - **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem/` (22 december 2026): "Grootste zege" op de kaart "Meer van …" noemt de thuisclub eerst, met "uit" ervoor bij een uitwedstrijd (#2374).
 - **Later:** zie _Doelpunten van een seizoen heeft geen regel "Sinds …" onder de kerngetallen_ (23 december 2026, #2485): op Doelpunten van Spelers vervalt de regel.
   De themapagina's van Wedstrijden houden hem.
+- **Later:** zie _De kaarten die de regel voor warm en sterk duidelijk breken, krijgen nu hun vlak_ in `designsysteem/` (25 december 2026, #2597): Doelpunten per kwartier is nu sterk, niet wit, en Uitslagen geteld op de pagina van een club is zacht.

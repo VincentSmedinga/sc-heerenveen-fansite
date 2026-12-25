@@ -212,7 +212,7 @@ describe('the figures of the cards over all seasons', () => {
   it('writes the goals after the 80th minute', () => {
     const goal = { minute: 85, ours: true, ownGoal: false, penalty: false, stoppageMinutes: null }
     const matches = all(() => ({ goals: [goal] as unknown as PublicMatch['goals'], goalsFor: 1 }))
-    const html = textOf(<GoalsPerQuarterCard competition="all" matches={matches} since="2001/02" surface="warm" />)
+    const html = textOf(<GoalsPerQuarterCard competition="all" matches={matches} since="2001/02" />)
 
     expect(html).toContain('Na de 80e minuut: 1.001 voor, 0 tegen')
   })
@@ -360,7 +360,7 @@ describe('more places that write a count', () => {
   it('writes the goals in stoppage time', () => {
     const goal = { minute: 90, ours: false, ownGoal: false, penalty: false, stoppageMinutes: 2 }
     const matches = all(() => ({ goals: [goal] as unknown as PublicMatch['goals'], goalsAgainst: 1 }))
-    const html = textOf(<GoalsPerQuarterCard competition="all" matches={matches} since="2001/02" surface="warm" />)
+    const html = textOf(<GoalsPerQuarterCard competition="all" matches={matches} since="2001/02" />)
 
     expect(html).toContain('In blessuretijd: 0 voor, 1.001 tegen')
   })

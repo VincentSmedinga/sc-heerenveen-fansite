@@ -120,7 +120,7 @@ export default async function SourcesPage() {
           </Card>
         </Page.Cell>
         <Page.Section area="side" aria-label="Meer over bronnen">
-          <Card aria-labelledby="voorstellen" surface="soft">
+          <Card aria-labelledby="voorstellen" surface="warm">
             <Heading anchor id="voorstellen" level={2}>
               Mis je een bron?
             </Heading>
@@ -130,7 +130,7 @@ export default async function SourcesPage() {
               of de podcast als die er is, en waarom de bron past.
             </Text>
           </Card>
-          <Card aria-labelledby="uitgever" surface="strong">
+          <Card aria-labelledby="uitgever" surface="warm">
             <Heading anchor id="uitgever" level={2}>
               Ben je zelf een bron?
             </Heading>

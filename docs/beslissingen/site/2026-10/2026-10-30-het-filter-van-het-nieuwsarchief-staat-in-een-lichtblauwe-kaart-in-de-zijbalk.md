@@ -16,3 +16,4 @@
   De zijbalk met het filter is 16 rem breed en de lijst 46 rem.
 - **Later:** zie _De openbare pagina's gebruiken het raster met benoemde gebieden_ (12 november 2026): het filter staat niet meer in een zijbalk naast de lijst maar in een sectie met een naam die in de bron vóór de lijst staat, zodat het op een telefoon boven de lijst staat en op een breed scherm in de tweede kolom.
   Het nadeel van deze beslissing (scrollen voorbij de lijst) vervalt.
+- **Later:** de kaart met het filter is nu warm, want filteren hoort bij de site zelf (#2597; zie _Het vlak van een kaart volgt de kolom, en warm is alleen voor de site zelf_ in `designsysteem/`, 25 december 2026).

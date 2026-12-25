@@ -363,7 +363,7 @@ De regel met `role="status"` zegt alleen een nieuw doelpunt en het einde van de 
 Op een telefoon heeft de pagina van een wedstrijd, met of zonder verslag, de balk "Op deze pagina:" vanaf vijf kaarten (`app/@shortcuts/wedstrijden/[seizoen]/[wedstrijd]`, #2489).
 Een live verversing laat de balk staan, dus een kaart die erbij komt, krijgt haar link na opnieuw laden.
 Een wedstrijd die `scheduled` is, een club heeft en geen verslag, heeft de Voorbeschouwing op hetzelfde adres, tot er uitslaggegevens zijn (een verslag, of een andere status), dus ook na de aftrap (`getPreviewMatch` in `src/report-data.ts`, `listScheduledMatches` van `@fansite/db/match-reports`, de pagina in `preview-page.tsx`).
-De kop is `MatchHeader` met fase `upcoming` en de pil "Voorbeschouwing", daaronder staat de kaart Nieuws over de tegenstander (hoogstens drie koppen uit `getClubNews`) en de Bron.
+De kop is `MatchHeader` met fase `upcoming` en de pil "Voorbeschouwing", in een zachte kaart zoals de kop van elke wedstrijd, daaronder staat de kaart Nieuws over de tegenstander (hoogstens drie koppen uit `getClubNews`) en de Bron.
 De kaarten van de smalle kolom staan samen in één `Page.Section`.
 Op een telefoon staan de kaarten in de volgorde van de HTML (zie _De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie_ in `docs/beslissingen/site/`).
 De pagina heeft `noindex` en staat niet in de sitemap, en in Programma en in de kaart Wedstrijden op de homepage is de regel met de twee clubs de link ernaar (`getPreviewAddresses`).
@@ -528,7 +528,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Per dag en tijd heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
   Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
-- **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast elkaar, ook op een telefoon (`sideBySide` op `DonutChart.Group`), en altijd daaronder de tabellen (een per helft), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
+- **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier op het sterke vlak, met de twee ringen naast elkaar, ook op een telefoon (`sideBySide` op `DonutChart.Group`), en altijd daaronder de tabellen (een per helft), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
   De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in één lijst (`CleanSheetList`, zie _De spelers_).
 - **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen, bij een seizoen met links Toeschouwers en rechts Scheidsrechters in Nederland, Scheidsrechters in Europa en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het aantal scheidsrechters, het gemiddelde thuis en de drukste thuiswedstrijd.
   Een kerngetal zonder gegevens ontbreekt.
@@ -1140,7 +1140,7 @@ Ze heeft acht delen:
   Onder de grafiek staat één alinea met de sleutel (W, G, V uit `tableColumns`), met erachter "Winst telt hier 3 punten, ook tot en met 1994/95." als de grafiek zo'n seizoen telt, en daaronder "Alleen de Eredivisie".
   De kaart volgt de schakelaar niet en heeft geen afbeeldingsknop.
   Hij is er alleen als we minstens 4 wedstrijden in de Eredivisie tegen de club speelden (`hasTimeline` en `timelineMinimum`), zonder zin die zegt waarom.
-- De kaart "Uitslagen geteld" op het warme vlak, onder "Resultaten sinds": dezelfde kaart als op Wedstrijden (`ScoreCountsView` in `src/MatchViews.tsx`, met `countScores` uit `src/matches.ts`), met een donutgrafiek en de tabellen van de uitslagen, met het aantal in de kop ("Winst 8×").
+- De kaart "Uitslagen geteld" op het zachte vlak, onder "Resultaten sinds": dezelfde kaart als op Wedstrijden (`ScoreCountsView` in `src/MatchViews.tsx`, met `countScores` uit `src/matches.ts`), met een donutgrafiek en de tabellen van de uitslagen, met het aantal in de kop ("Winst 8×").
   `ClubScoreCountsCard` in `src/OpponentViews.tsx` geeft hem dezelfde wedstrijden als de samenvatting (`meetingsOf`), dus de aantallen kloppen met de rij Totaal, voor beide keuzes van de schakelaar; een bekerwedstrijd die door strafschoppen werd beslist, telt als winst of als verlies.
   Anders dan op Wedstrijden heeft de kaart naast het eerste diagram een tweede, kleiner donutdiagram (`DonutChart` met `size="small"`) met de doelpunten die we maakten (groen, links) en de tegendoelpunten (rood, rechts) van dezelfde wedstrijden, met het bijschrift "Doelsaldo" erboven en in het gat de doelpunten als "45–31" (`centre`) in een kleinere letter dan het totaal van het eerste diagram.
   De twee staan naast elkaar in een `DonutChart.Group`, ook op een telefoon van 390 pixels.
@@ -1285,7 +1285,7 @@ De zijbalk heeft twee kaarten, in deze volgorde, ook op een telefoon:
   Is er geen artikel, dan staat er geen kaart.
   Het artikel is een extra: lukt het lezen ervan niet, dan staat de kaart er niet en schrijft de site de reden in het logboek.
 
-Het filter staat in een lichtblauwe kaart (`surface="soft"`) in de zijbalk: een formulier met een GET naar `/nieuws`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Bronnen").
+Het filter staat in een warme kaart (`surface="warm"`) in de zijbalk: een formulier met een GET naar `/nieuws`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Bronnen").
 Er is een vakje per bron met minstens één kop in het archief, met de `slug` als waarde.
 Leeuwarder Courant en Omrop Fryslân staan direct in de kaart, in die volgorde; de andere staan op alfabet in de uitklapper "Meer bronnen" (#2546).
 Die staat open als bij het laden een bron erin gekozen is.
@@ -1318,7 +1318,7 @@ Achter de naam staan de feiten die de feed geeft, als `details` van de `NewsItem
 Lezen we de aflevering met de YouTube Data API, zoals bij de Sportcast, dan staat daar eerst "YouTube".
 Dat vragen de voorwaarden van YouTube bij elke aflevering, ook in de zoekresultaten en op de homepage.
 Een aflevering van deze week heeft de korte dag en de tijd, zoals "wo 14:05"; een oudere heeft de datum, met het jaar als dat niet dit jaar is, want de lijst gaat jaren terug.
-Het filter staat in een lichtblauwe kaart (`surface="soft"`) bovenaan de zijbalk: een formulier met een GET naar `/nieuws/podcasts`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Podcasts").
+Het filter staat in een warme kaart (`surface="warm"`) bovenaan de zijbalk: een formulier met een GET naar `/nieuws/podcasts`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Podcasts").
 Er is een vakje per podcast met afleveringen, op alfabet, met de `slug` als waarde, dus een andere naam verandert het adres niet (de kolom `slug` van `sources`).
 Met JavaScript past een vinkje de keuze meteen toe, zoals op `/nieuws` (`FilterForm`); zonder JavaScript staat de knop "Toon" er.
 Zonder vinkje en met alle vinkjes toont de pagina alle afleveringen, op het adres zonder `podcast`: `/nieuws/podcasts`.
@@ -1327,7 +1327,7 @@ De queries nemen de slugs als `podcasts` (`listPodcastEpisodes` en `countPodcast
 De functies die het adres lezen en maken staan in `src/podcasts-query.ts`; ze delen hun werk met `/nieuws` in `src/filter-query.ts`.
 Met precies één vinkje staat de naam van de podcast niet bij elke aflevering (`showSource` van `NewsItem`), want de kop van de pagina noemt hem al; een schermlezer hoort hem nog wel.
 De titel en de kop noemen de gekozen podcasts, zoals "Podcasts van Omroep Abe en Radio Camataru".
-Bij precies één vinkje staat onder de kaart met de vakjes een tweede kaart op een warm vlak (`surface="warm"`), met de kop "Over Omroep Abe", de beschrijving van de podcast uit het register (`sources.description`, de tekst van de maker uit zijn feed, dezelfde als op Onze bronnen), en daarna "Luister ook op" met een lijst met een tekstlink per adres dat de podcast heeft.
+Bij precies één vinkje staat onder de kaart met de vakjes een tweede kaart op het zachte vlak (`surface="soft"`), met de kop "Over Omroep Abe", de beschrijving van de podcast uit het register (`sources.description`, de tekst van de maker uit zijn feed, dezelfde als op Onze bronnen), en daarna "Luister ook op" met een lijst met een tekstlink per adres dat de podcast heeft.
 Heeft de podcast geen adressen, dan staat de beschrijving er alleen.
 Bij geen vinkje en bij meer dan één vinkje staat er geen kaart "Over".
 Op een smal scherm staat de zijbalk onder de lijst, zoals bij de andere pagina's.

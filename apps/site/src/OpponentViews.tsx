@@ -531,6 +531,7 @@ export function ClubScoreCountsCard({ meetings }: { meetings: readonly Meeting[]
         for: meetings.reduce((sum, meeting) => sum + meeting.goalsFor, 0),
       }}
       source={sourceOf(meetings)}
+      surface="soft"
     >
       <DataTable
         caption="De competities van deze wedstrijden en hoeveel wedstrijden er in elke werden gespeeld"
@@ -629,9 +630,9 @@ export function ClubSummaryCard({
  * that gave two, a sentence after the key says so. The card has no other text than the key,
  * that sentence and the line on the Eredivisie, because the page lists every match under
  * Wedstrijden. It is the same kind of figure as the card with the record, on a surface of its
- * own between the soft one above it and the warm one below it, and it has no button for an
- * image. A club we played fewer than `timelineMinimum` times in the Eredivisie has no card,
- * and no sentence that says why.
+ * own between the soft ones above and below it, and it has no button for an image. A club we
+ * played fewer than `timelineMinimum` times in the Eredivisie has no card, and no sentence
+ * that says why.
  */
 export function ClubTimelineCard({
   matches,

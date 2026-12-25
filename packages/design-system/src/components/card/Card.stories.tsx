@@ -302,8 +302,12 @@ const renderShareable = () => (
           ]}
         />
       </Card>
-      <Card aria-labelledby="share-default" shareable={{ source: <SourcesDisclosure compact lead="Gegevens van" /> }}>
-        <Heading anchor id="share-default" level={2}>
+      <Card
+        aria-labelledby="share-strong"
+        shareable={{ source: <SourcesDisclosure compact lead="Gegevens van" /> }}
+        surface="strong"
+      >
+        <Heading anchor id="share-strong" level={2}>
           Doelpunten per kwartier
         </Heading>
         <DonutChart.Group>

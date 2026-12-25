@@ -32,3 +32,4 @@
 - **Later:** zie _De kop van de Voorbeschouwing schrijft de datum en de tijd als de kop van het verslag_ (16 december 2026, #2169): de kop zegt "za 21 nov 20:00", en zonder aftraptijd niet meer "aftrap volgt".
   De andere feiten blijven.
 - **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
+- **Later:** zie _De kop van een wedstrijd is altijd zacht, ook in de brede kolom_ (25 december 2026, #2597): de kop staat niet meer op de sterke kaart.

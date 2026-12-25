@@ -128,7 +128,7 @@ export function PreviewFormCard({ forms }: { forms: readonly ClubForm[] }): null
 }
 
 /**
- * The header of the page, in the strong card: the title for a screen reader (the `h1`, visually
+ * The header of the page, in the soft card: the title for a screen reader (the `h1`, visually
  * hidden since the clubs are what the eye sees), the clubs with dashes in place of a result,
  * and the facts: the competition and the round, the day with the kick-off, and the stadium.
  */
@@ -151,7 +151,7 @@ export function PreviewHeader({
   title: string
 }) {
   return (
-    <Card aria-labelledby="titel" surface="strong">
+    <Card aria-labelledby="titel" surface="soft">
       <Heading className="hf-visually-hidden" id="titel" level={1}>
         {title}
       </Heading>

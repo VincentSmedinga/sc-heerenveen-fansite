@@ -102,7 +102,7 @@ export default async function PodcastsPage({ searchParams }: { searchParams: Pro
             aria-label="Podcasts"
             className={about === undefined ? 'hf-screen-only' : undefined}
           >
-            <Card as="div" className="hf-screen-only" surface="soft">
+            <Card as="div" className="hf-screen-only" surface="warm">
               <FilterForm
                 action="/nieuws/podcasts"
                 chosen={chosen}
@@ -113,7 +113,7 @@ export default async function PodcastsPage({ searchParams }: { searchParams: Pro
               />
             </Card>
             {about !== undefined && (
-              <Card aria-labelledby="about-heading" surface="warm">
+              <Card aria-labelledby="about-heading" surface="soft">
                 <Heading id="about-heading" level={2}>
                   Over {about.name}
                 </Heading>

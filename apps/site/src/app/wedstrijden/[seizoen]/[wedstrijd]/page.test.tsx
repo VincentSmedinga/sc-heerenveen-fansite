@@ -82,6 +82,8 @@ describe('the page of a match', () => {
     expect(html.match(/<h1/g)).toHaveLength(1)
     // The h1 is for a screen reader: the clubs and the result are what the eye sees.
     expect(html).toMatch(/<h1[^>]*class="[^"]*hf-visually-hidden/u)
+    // The header of a match is soft, before, during and after it.
+    expect(html).toContain('<section class="hf-card hf-card-soft" aria-labelledby="titel">')
   })
 
   it('puts the header, the score bar, the line-up, the course of the match and the credit in this order', async () => {

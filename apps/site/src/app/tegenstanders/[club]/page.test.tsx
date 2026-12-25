@@ -623,13 +623,13 @@ describe('the page of a club', () => {
     expect(main).not.toContain('hf-card-warm')
   })
 
-  it('has the card Uitslagen geteld on the warm surface in the side section, as on Wedstrijden', async () => {
+  it('has the card Uitslagen geteld on the soft surface in the side section, as on Wedstrijden', async () => {
     const html = await render()
     const sidebar = areaOf(html, 'side')
 
     expect(html).toMatch(/<h2[^>]*id="uitslagen-geteld"[^>]*>.*Uitslagen geteld/)
     expect(sidebar).toMatch(
-      /class="hf-card hf-card-warm[^"]*"[^>]*aria-labelledby="uitslagen-geteld"|aria-labelledby="uitslagen-geteld"[^>]*class="hf-card hf-card-warm/,
+      /class="hf-card hf-card-soft[^"]*"[^>]*aria-labelledby="uitslagen-geteld"|aria-labelledby="uitslagen-geteld"[^>]*class="hf-card hf-card-soft/,
     )
     // The page has no link to the heading, so the heading is no anchor (they are a promise).
     expect(html).not.toContain('href="#uitslagen-geteld"')

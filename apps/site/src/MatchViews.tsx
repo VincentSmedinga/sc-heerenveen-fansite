@@ -373,13 +373,11 @@ export function GoalsPerQuarterCard({
   matches,
   season,
   since,
-  surface,
 }: {
   competition: CompetitionChoice
   matches: PublicMatch[]
   season?: string | undefined
   since?: string | undefined
-  surface: 'default' | 'warm'
 }) {
   const { conceded, extraTime, known, played, scored } = goalsPerQuarter(matches, competition)
   const { late, stoppage } = lateGoalsOf(matches, competition)
@@ -416,7 +414,7 @@ export function GoalsPerQuarterCard({
         scopeOf(season, since),
         matches,
       )}
-      surface={surface}
+      surface="strong"
     >
       <Heading anchor id="doelpunten-per-kwartier" level={2}>
         Doelpunten per kwartier
@@ -1188,7 +1186,7 @@ export function ScoreCountsCard({
   search?: MatchLinks | undefined
   season?: string | undefined
   since?: string | undefined
-  surface: 'default' | 'warm'
+  surface: 'default' | 'soft'
 }) {
   const counts = scoreCountsOf(matches, competition)
 
@@ -1248,7 +1246,7 @@ export function ScoreCountsView({
   season,
   since,
   source,
-  surface = 'warm',
+  surface = 'default',
 }: {
   anchored?: boolean
   beside?: boolean | undefined
@@ -1263,7 +1261,7 @@ export function ScoreCountsView({
   since?: string | undefined
   /** Where the matches the counts are made from come from, for the credit under the image. */
   source?: MatchSource | undefined
-  surface?: 'default' | 'warm' | undefined
+  surface?: 'default' | 'soft' | undefined
 }) {
   const played = playedOfCounts(counts)
   const slices = counts.map(({ count, goalsAgainst, goalsFor, outcome }) => ({

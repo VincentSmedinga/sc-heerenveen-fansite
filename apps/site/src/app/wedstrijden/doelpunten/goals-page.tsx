@@ -111,12 +111,7 @@ const readGoalsPage = cache(async (season: string, chosen: CompetitionChoice | u
     pageCard(
       'doelpunten-per-kwartier',
       'Per kwartier',
-      GoalsPerQuarterCard({
-        competition,
-        matches: data.matches,
-        season: imageSeason,
-        surface: 'default',
-      }),
+      GoalsPerQuarterCard({ competition, matches: data.matches, season: imageSeason }),
     ),
     pageCard(
       'doelpunten-in-een-wedstrijd',

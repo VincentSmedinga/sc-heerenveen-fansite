@@ -133,14 +133,14 @@ describe('the page Podcasts', () => {
     expect(html).not.toMatch(/<img|<audio|<iframe|<script|\.mp3/)
   })
 
-  it('puts the filter in a card on a soft surface in a section before the list, with a name for the section', async () => {
+  it('puts the filter in a card on a warm surface in a section before the list, with a name for the section', async () => {
     const html = await render()
 
     expect(html).not.toContain('<aside')
     expect(html.match(/<section class="hf-page-section hf-screen-only"/g)).toHaveLength(1)
     expect(html.indexOf('grid-area:filter"')).toBeLessThan(html.indexOf('grid-area:main"'))
     expect(html.slice(html.indexOf('<section class="hf-page-section hf-screen-only"'))).toMatch(
-      /^<section class="hf-page-section hf-screen-only" style="grid-area:filter" aria-label="Podcasts"><div class="hf-card hf-card-soft hf-screen-only"><form class="hf-form" noValidate="" autoComplete="off" action="\/nieuws\/podcasts" method="get"><fieldset class="hf-checkbox-group hf-space-end-s"><legend class="hf-heading-2">Podcasts<\/legend>/,
+      /^<section class="hf-page-section hf-screen-only" style="grid-area:filter" aria-label="Podcasts"><div class="hf-card hf-card-warm hf-screen-only"><form class="hf-form" noValidate="" autoComplete="off" action="\/nieuws\/podcasts" method="get"><fieldset class="hf-checkbox-group hf-space-end-s"><legend class="hf-heading-2">Podcasts<\/legend>/,
     )
   })
 
@@ -310,7 +310,7 @@ describe('the card about the podcast in the section with the filter', () => {
         )
       : ''
 
-  it('is a card on a warm surface in the section under the card with the filter, named by its h2 "Over" and the name of the podcast', async () => {
+  it('is a card on a soft surface in the section under the card with the filter, named by its h2 "Over" and the name of the podcast', async () => {
     vi.mocked(getPodcastPage).mockResolvedValue({ ...everything, about: bothAddresses, selected: [abe] })
 
     const html = await render({ podcast: 'omroep-abe' })
@@ -318,9 +318,9 @@ describe('the card about the podcast in the section with the filter', () => {
     expect(html.match(/<section class="hf-page-section"/g)).toHaveLength(1)
     expect(html.indexOf('grid-area:main"')).toBeGreaterThan(html.indexOf('about-heading'))
     expect(html.indexOf('<fieldset')).toBeLessThan(html.indexOf('<section class="hf-card'))
-    expect(html).toContain('</p></div><section class="hf-card hf-card-warm" aria-labelledby="about-heading">')
+    expect(html).toContain('</p></div><section class="hf-card hf-card-soft" aria-labelledby="about-heading">')
     expect(sidebarOf(html)).toMatch(
-      /^<section class="hf-card hf-card-warm" aria-labelledby="about-heading"><h2 class="hf-heading-2" id="about-heading">Over Omroep Abe<\/h2>/,
+      /^<section class="hf-card hf-card-soft" aria-labelledby="about-heading"><h2 class="hf-heading-2" id="about-heading">Over Omroep Abe<\/h2>/,
     )
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)).toEqual([
       '<h1 class="hf-heading-1">Podcasts van Omroep Abe</h1>',
@@ -334,7 +334,7 @@ describe('the card about the podcast in the section with the filter', () => {
     const html = await render({ podcast: 'omroep-abe' })
 
     expect(html).toMatch(/<section class="hf-page-section" [^>]*aria-label="Podcasts"/)
-    expect(html).toContain('<div class="hf-card hf-card-soft hf-screen-only">')
+    expect(html).toContain('<div class="hf-card hf-card-warm hf-screen-only">')
     expect(html.match(/hf-screen-only/g)).toHaveLength(1)
   })
 
@@ -342,7 +342,7 @@ describe('the card about the podcast in the section with the filter', () => {
     const html = await render()
 
     expect(html).toMatch(/<section class="hf-page-section hf-screen-only"[^>]*aria-label="Podcasts"/)
-    expect(html).toContain('<div class="hf-card hf-card-soft hf-screen-only">')
+    expect(html).toContain('<div class="hf-card hf-card-warm hf-screen-only">')
   })
 
   it('has the description of the podcast from the register, as text, before the links', async () => {
