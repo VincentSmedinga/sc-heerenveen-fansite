@@ -55,7 +55,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Een kaart zet een blok van de pagina op een eigen vlak, met een rand en ronde hoeken. Zo staat elk blok los op de pagina.',
-          'Welk vlak kies ik? Het vlak volgt de kolom: wit in de brede kolom, zacht in de smalle kolom. Warm is alleen voor een melding, sterk voor mensen en plekken, en transparant voor een bronvermelding.',
+          'Welk vlak kies ik? Het vlak volgt de kolom: wit in de brede kolom, zacht in de smalle kolom, sterk voor mensen en plekken, en transparant voor een bronvermelding. Sterk mag ook voor een opvallende kaart met cijfers, maar alleen van de vaste lijst op de pagina Gegevens tonen (nu Doelpunten per kwartier) en hoogstens één per pagina. Warm is alleen voor de site zelf: nieuws van de redactie, inloggen, contact en meehelpen, zoeken en filteren, en een melding. Cijfers over wedstrijden of spelers staan nooit op warm.',
           'Deze regel geldt voor nieuwe kaarten en voor kaarten die we wijzigen. De homepage en de kaarten van de spellen houden hun eigen regels.',
           'Buurkaarten mogen dezelfde kleur hebben, en kleur is nooit het enige teken: in donker zijn de vier vlakken vier stappen van hetzelfde blauw, en hoe belangrijker het vlak, hoe lichter.',
           'Een kaart van een spel (Foarsizzing, Útblinker, Fjouwer of Fankwis) krijgt met `game` een groot, zacht watermerk van dat spel in de rechterbovenhoek, als de kaart wit is; kies het alleen voor kaarten die bij een spel horen, en niet voor kaarten voor een account, een uitnodiging of een vraag van de Fankwis. Op papier staat het watermerk er niet.',
@@ -113,7 +113,7 @@ const surfaces: { label: string; purpose: string; surface: CardSurface }[] = [
   { label: 'Vlak', purpose: 'Een kaart in de brede kolom.', surface: 'default' },
   {
     label: 'Sterk vlak',
-    purpose: 'Mensen en plekken.',
+    purpose: 'Mensen en plekken, of een opvallende kaart met cijfers van de vaste lijst.',
     surface: 'strong',
   },
   {
@@ -121,7 +121,11 @@ const surfaces: { label: string; purpose: string; surface: CardSurface }[] = [
     purpose: 'Een kaart in de smalle kolom.',
     surface: 'soft',
   },
-  { label: 'Warm vlak', purpose: 'Een melding.', surface: 'warm' },
+  {
+    label: 'Warm vlak',
+    purpose: 'De site zelf: nieuws van de redactie, inloggen, contact, zoeken of een melding.',
+    surface: 'warm',
+  },
 ]
 
 const renderSurfaces = () => (
@@ -260,12 +264,8 @@ const renderShareable = () => (
           ]}
         />
       </Card>
-      <Card
-        aria-labelledby="share-warm"
-        shareable={{ source: <SourcesDisclosure compact lead="Gegevens van" /> }}
-        surface="warm"
-      >
-        <Heading anchor id="share-warm" level={2}>
+      <Card aria-labelledby="share-default" shareable={{ source: <SourcesDisclosure compact lead="Gegevens van" /> }}>
+        <Heading anchor id="share-default" level={2}>
           Doelpunten per kwartier
         </Heading>
         <DonutChart.Group>
