@@ -931,7 +931,8 @@ export async function listPersonTraits(db: Database) {
  * `limit`, with what the pages show of them: the title, the link to the page of the episode,
  * the time, the name of the podcast, and the duration, the season and the number of the
  * episode, which are null when the feed gives none. That name is the way the podcast wants to
- * be credited, or else its own name. Every other column stays internal, so none can reach a
+ * be credited, or else its own name. The domain of the source says where we read the episode,
+ * so the pages can name YouTube. Every other column stays internal, so none can reach a
  * page. Give the slugs of some podcasts as `podcasts` to get the episodes of those podcasts
  * only; without them, or with none, it has those of all podcasts.
  *
@@ -953,6 +954,7 @@ export function listPodcastEpisodes(
       episodeNumber: items.episodeNumber,
       publishedAt: items.publishedAt,
       seasonNumber: items.seasonNumber,
+      sourceDomain: sources.domain,
       sourceName: sql<string>`coalesce(nullif(${sources.attribution}, ''), ${sources.name})`.as('source_name'),
       title: items.title,
       url: items.url,
@@ -1476,6 +1478,7 @@ export async function searchPublic(
         paywalled: items.paywalled,
         publishedAt: items.publishedAt,
         seasonNumber: items.seasonNumber,
+        sourceDomain: sources.domain,
         sourceName: sql<string>`coalesce(nullif(${sources.attribution}, ''), ${sources.name})`.as('source_name'),
         title: items.title,
         total: sql<number>`count(*) over ()`.as('total'),
@@ -1508,7 +1511,18 @@ export async function searchPublic(
 
   const hits = [
     ...found.flatMap(
-      ({ durationSeconds, episodeNumber, kind, paywalled, publishedAt, seasonNumber, sourceName, title, url }) =>
+      ({
+        durationSeconds,
+        episodeNumber,
+        kind,
+        paywalled,
+        publishedAt,
+        seasonNumber,
+        sourceDomain,
+        sourceName,
+        title,
+        url,
+      }) =>
         // Like the homepage, every kind of source that is not a podcast is news.
         [
           {
@@ -1518,6 +1532,7 @@ export async function searchPublic(
             paywalled,
             publishedAt,
             seasonNumber,
+            sourceDomain,
             sourceName,
             title,
             url,

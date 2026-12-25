@@ -51,7 +51,7 @@ export const seasonInvolvementAnchors: readonly string[] = ['betrokken']
 export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/bronnen': ['nieuws', 'podcasts', 'forum', 'wedstrijden-en-spelers', 'voorstellen', 'uitgever', 'nieuwsbrief-lc'],
   '/over-ons': ['wie-we-zijn', 'hoe-we-werken', 'gegevens', 'als-app'],
-  '/privacy': ['tellen', 'hosting', 'cookies', 'account', 'berichten', 'andere-sites', 'vragen'],
+  '/privacy': ['tellen', 'hosting', 'cookies', 'account', 'berichten', 'sportcast', 'andere-sites', 'vragen'],
   // The card Selectie is the only card of the page Spelers (#1218). The cards that were on the
   // page Cijfers of Spelers are on its theme pages below. The anchors of that page are gone on
   // purpose (#1890): /spelers/cijfers and the pages below it ended without a redirect. The

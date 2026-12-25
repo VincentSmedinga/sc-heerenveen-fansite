@@ -5,6 +5,8 @@
 
 import { formatTime } from '@fansite/shared/time'
 
+import { isYoutubeSource } from './register'
+
 const timeZone = 'Europe/Amsterdam'
 
 /**
@@ -60,21 +62,26 @@ export function dayOf(moment: Date) {
 }
 
 /**
- * The facts about an episode as short texts for a `NewsItem`: the season and the number, such
- * as "seizoen 9, aflevering 16" or "aflevering 120", and the duration, such as "37 min". A fact
- * the feed did not give is left out, and so is a season without an episode number, because a
- * season alone says little.
+ * The facts about an episode as short texts for a `NewsItem`: "YouTube" for an episode we read
+ * with the YouTube Data API, the season and the number, such as "seizoen 9, aflevering 16" or
+ * "aflevering 120", and the duration, such as "37 min". A fact the feed did not give is left
+ * out, and so is a season without an episode number, because a season alone says little.
+ * "YouTube" is first, so it follows the name of the podcast. The terms of YouTube ask for it
+ * at each episode (issue 2571).
  */
 export function episodeDetails({
   durationSeconds,
   episodeNumber,
   seasonNumber,
+  sourceDomain,
 }: {
   durationSeconds: null | number
   episodeNumber: null | number
   seasonNumber: null | number
+  sourceDomain: string
 }) {
   return [
+    isYoutubeSource({ domain: sourceDomain }) ? 'YouTube' : undefined,
     episodeNumber === null
       ? undefined
       : `${seasonNumber === null ? '' : `seizoen ${seasonNumber}, `}aflevering ${episodeNumber}`,

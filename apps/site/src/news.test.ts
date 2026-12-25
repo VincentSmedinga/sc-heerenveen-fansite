@@ -323,24 +323,40 @@ describe('formatDuration', () => {
 })
 
 describe('episodeDetails', () => {
+  const sourceDomain = 'podcast.test'
+
   it('gives the season and the number, then the duration', () => {
-    expect(episodeDetails({ durationSeconds: 2216, episodeNumber: 16, seasonNumber: 9 })).toEqual([
+    expect(episodeDetails({ durationSeconds: 2216, episodeNumber: 16, seasonNumber: 9, sourceDomain })).toEqual([
       'seizoen 9, aflevering 16',
       '37 min',
     ])
   })
 
   it('leaves out the season when the feed gave none', () => {
-    expect(episodeDetails({ durationSeconds: 2216, episodeNumber: 120, seasonNumber: null })).toEqual([
+    expect(episodeDetails({ durationSeconds: 2216, episodeNumber: 120, seasonNumber: null, sourceDomain })).toEqual([
       'aflevering 120',
       '37 min',
     ])
   })
 
   it('leaves out a season without an episode number, and gives nothing when the feed gave nothing', () => {
-    expect(episodeDetails({ durationSeconds: 2216, episodeNumber: null, seasonNumber: 9 })).toEqual(['37 min'])
-    expect(episodeDetails({ durationSeconds: null, episodeNumber: null, seasonNumber: null })).toEqual([])
-    expect(episodeDetails({ durationSeconds: null, episodeNumber: 3, seasonNumber: null })).toEqual(['aflevering 3'])
+    expect(episodeDetails({ durationSeconds: 2216, episodeNumber: null, seasonNumber: 9, sourceDomain })).toEqual([
+      '37 min',
+    ])
+    expect(episodeDetails({ durationSeconds: null, episodeNumber: null, seasonNumber: null, sourceDomain })).toEqual([])
+    expect(episodeDetails({ durationSeconds: null, episodeNumber: 3, seasonNumber: null, sourceDomain })).toEqual([
+      'aflevering 3',
+    ])
+  })
+
+  it('names YouTube first for an episode that we read with the YouTube Data API', () => {
+    const episode = { durationSeconds: 2216, episodeNumber: 3, seasonNumber: null }
+
+    expect(episodeDetails({ ...episode, sourceDomain: 'www.youtube.com' })).toEqual([
+      'YouTube',
+      'aflevering 3',
+      '37 min',
+    ])
   })
 })
 
