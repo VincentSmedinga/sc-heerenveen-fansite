@@ -11,7 +11,7 @@ Elke nacht maakt cron ook een dump van de database, en [`back-ups.md`](back-ups.
 
 ## Zo werkt het
 
-De workflow [`acceptance.yml`](../.github/workflows/acceptance.yml) doet bij elke merge naar `main` zeven dingen.
+De workflow [`acceptance.yml`](../.github/workflows/acceptance.yml) doet bij elke merge naar `main` acht dingen.
 De stappen die hij met productie deelt, staan in [`.github/actions/deploy`](../.github/actions/deploy/action.yml).
 
 1. Hij bouwt de site (`pnpm --filter site build`) en zet het resultaat in één map (`pnpm --filter site assemble`), met de migraties en de importer erbij.
@@ -23,27 +23,34 @@ De stappen die hij met productie deelt, staan in [`.github/actions/deploy`](../.
 3. Hij draait de importer één keer uit die map, op dezelfde MariaDB.
    De database krijgt de tabellen maar niet de seed, dus er zijn geen feeds en de importer vraagt geen echte site iets.
    Start de importer niet of bereikt hij de database niet, dan wordt de run rood.
-4. Hij kopieert de map met rsync over SSH, op poort 26, naar de map van de app op de host.
+4. Hij maakt op de host een dump van de database, met `packages/db/backup.mjs` van de versie die daar dan staat (#347).
+   De site draait de migraties als ze start, dus zo staat er een verse dump klaar als een migratie misgaat.
+   De dump komt in dezelfde map als de nachtelijke, en de samenvatting van de run noemt het bestand (zie [Back-ups](back-ups.md)).
+   Mislukt de dump, ontbreekt `backup.mjs` bij een versie die er al staat of is de host niet te bereiken, dan kopieert hij niets en is de run rood.
+   Alleen als er nog geen versie van de site op de host staat, slaat hij de dump over, en de samenvatting zegt dat.
+5. Hij kopieert de map met rsync over SSH, op poort 26, naar de map van de app op de host.
    Daarna kopieert hij de storingspagina `storing.html` naar de documentroot (zie _De storingspagina_).
-5. Hij raakt `tmp/restart.txt` aan, zodat de host de app opnieuw start.
-   De twee kopieën van stap 4 en deze herstart probeert hij zo nodig nog eens (zie _Opnieuw proberen bij een haperende verbinding_).
-6. Hij vraagt <https://acc.sc.heerenveen.org/bronnen> op, tot een minuut lang.
+6. Hij raakt `tmp/restart.txt` aan, zodat de host de app opnieuw start.
+   De twee kopieën van stap 5 en deze herstart probeert hij zo nodig nog eens (zie _Opnieuw proberen bij een haperende verbinding_).
+7. Hij vraagt <https://acc.sc.heerenveen.org/bronnen> op, tot een minuut lang.
    Hij faalt als de pagina niet met 200 antwoordt, geen echte bron toont (de link naar de site van de Leeuwarder Courant, `https://www.lc.nl`) of nog een testbron toont (Testkrant).
    Zo geeft een migratie die op de host mislukt, een rode run.
    Hij vraagt de pagina met `curl` op, volgt geen doorverwijzing en wacht per aanvraag hoogstens 10 seconden.
    Na een mislukte aanvraag wacht hij 5 seconden (`apps/site/scripts/check-sources.js`).
    Krijgt de runner de wachtpagina van de host tegen bots, dan controleert hij vanaf de host (zie _Een waarschuwing bij `/bronnen`_).
    _Een rode controle van `/bronnen`_ zegt wat een rode run toont.
-7. Hij controleert op de host of de importer kan mailen, met `import.mjs --check-mail` en `~/fansite-acceptatie.env`, het bestand van de cronjob.
+8. Hij controleert op de host of de importer kan mailen, met `import.mjs --check-mail` en `~/fansite-acceptatie.env`, het bestand van de cronjob.
    Er gaat geen mail weg.
    Zie _Een rode controle van de mail_.
 
 ### Opnieuw proberen bij een haperende verbinding
 
 De runner van GitHub bereikt de host soms niet.
-Daarom probeert elk van de drie stappen die iets op de host zetten het om de 30 seconden opnieuw, tot 15 minuten na de eerste poging: _Copy the folder to the host_, _Copy the error page to the document root_ en _Restart the app_.
+Daarom probeert elk van de drie stappen die iets op de host zetten, en de dump daarvoor, het om de 30 seconden opnieuw, tot 15 minuten na de eerste poging: _Back up the database on the host_, _Copy the folder to the host_, _Copy the error page to the document root_ en _Restart the app_.
 Een poging om te verbinden stopt na 30 seconden (`ConnectTimeout=30`).
 Ook een andere fout van `rsync` of `ssh` leidt tot een nieuwe poging, want beide opdrachten mogen zonder schade twee keer draaien.
+De dump probeert alleen een mislukte verbinding opnieuw: een dump die de host zelf afkeurt, is meteen rood.
+Valt de verbinding tijdens een dump weg, dan kan er een dump extra in de map komen.
 
 Het log zegt na elke mislukte poging welke het was en hoeveel seconden er nog zijn, bijvoorbeeld "Attempt 1 failed with exit code 255. Trying again in 30 seconds; 870 seconds left", en de run toont dat als waarschuwing.
 Zijn de 15 minuten om, dan is de stap rood en draaien de stappen erna niet.
@@ -53,7 +60,7 @@ Valt een kopie halverwege uit en lukt geen enkele poging, dan staat er een mix v
 De pogingen staan in `scripts/retry.sh`, dat ook `storybook.yml` gebruikt.
 De controle of de importer kan mailen probeert een mislukte verbinding ook opnieuw, tot 5 minuten.
 Een controle die iets afkeurt, probeert hij niet opnieuw.
-De taak _Deploy to acceptance_ stopt na 60 minuten (`timeout-minutes`): drie stappen van hoogstens 15 minuten, die controle van hoogstens 5 en ongeveer tien minuten gewoon werk.
+De taak _Deploy to acceptance_ stopt na 75 minuten (`timeout-minutes`): de dump en drie stappen van hoogstens 15 minuten, die controle van hoogstens 5 en ongeveer tien minuten gewoon werk.
 De controles van de pagina's na de deploy proberen op hun eigen manier opnieuw.
 De workflows die met de hand gegevens importeren, proberen niet opnieuw.
 
@@ -63,7 +70,7 @@ Waarom dat zo is, staat onder _Wat de eerste deploy ons leerde_.
 De importer heeft geen `node_modules` nodig: alles wat hij gebruikt, zit in zijn ene bestand.
 
 Ontbreekt een van de geheimen hieronder, dan doet de workflow alleen stap 1 tot en met 3 en meldt dat het kopiëren is overgeslagen.
-Stap 6 vervalt dan ook.
+Stap 4 tot en met 8 vervallen dan.
 `main` wordt er niet rood van.
 
 De site leest bij het opstarten de variabelen `SITE_ENV` en `DATABASE_URL`, en de vijf van de mail: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` en `MAIL_FROM`.
@@ -255,7 +262,7 @@ Hij gebruikt de omgeving `acceptatie` en dezelfde geheimen als de deploy, dus hi
 Ontbreekt een geheim, dan slaat de workflow de import over met een melding en blijft hij groen.
 
 Elke run van _Import season_, _Import seasons_, _Import squads_, _Import tables_ en _Import old site_ (de actie `import`) maakt eerst een back-up van de database, met `packages/db/backup.mjs backup`.
-Dat gebeurt in de stap _Back up the database on the host_, over SSH, met dezelfde Node en hetzelfde bestand voor `DATABASE_URL` als de import.
+Dat gebeurt in de stap _Back up the database on the host_ (`scripts/back-up-host.sh`, dezelfde stap als bij de deploys), over SSH, met dezelfde Node en hetzelfde bestand voor `DATABASE_URL` als de import.
 Faalt de back-up, dan wordt de run rood en importeert hij niets.
 De samenvatting van de run noemt het bestand van de back-up, zodat je weet wat je kunt terugzetten (zie [Back-ups](back-ups.md)).
 De acties `report` en `status` van _Import old site_ schrijven niets en maken geen back-up.
@@ -665,7 +672,7 @@ Log daarvoor in met SSH: `ssh -p 26 <gebruiker>@<host>`.
 11. **Mail.**
     De site mailt via de mailserver van de hosting, vanaf de brievenbus `fansite@heerenveen.org` (zie `sendMail` in `packages/shared/src/mail.ts`).
     Het contactformulier en het inloggen voor het beheer gebruiken dat later.
-    Zet bij de omgevingsvariabelen van de Node.js-app (stap 2) deze vijf, **voordat** je de versie met `sendMail` samenvoegt: zonder deze vijf start de site niet, en de workflow wordt rood bij stap 6.
+    Zet bij de omgevingsvariabelen van de Node.js-app (stap 2) deze vijf, **voordat** je de versie met `sendMail` samenvoegt: zonder deze vijf start de site niet, en de workflow wordt rood bij stap 7.
 
     | Variabele       | Wat erin staat                                                                                                                                       |
     | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |

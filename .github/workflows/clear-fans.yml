@@ -40,6 +40,10 @@ jobs:
       name: acceptatie
       url: https://acc.sc.heerenveen.org
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - id: secrets
         name: Check the secrets
         env:
@@ -69,28 +73,24 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/acceptance_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-      # Only for a real run. It backs up the database first, with the same Node and the same
-      # file of variables as the command, so the way back exists before anything goes. The step
-      # turns red when the backup fails, and the step after it does not run, so nothing goes
-      # without a backup. The line with the name of the file goes to the summary of the run
-      # (docs/back-ups.md says how to restore it).
+      # Only for a real run. It backs up the database first, so the way back exists before
+      # anything goes. The step turns red when the backup fails, and the step after it does not
+      # run, so nothing goes without a backup. scripts/back-up-host.sh is the same step as in the
+      # deploys and the imports; the line with the name of the file goes to the summary of the
+      # run (docs/back-ups.md says how to restore it).
       - name: Back up the database on the host
         if: steps.secrets.outputs.ready == 'true' && inputs.remove == 'ja'
         shell: bash
         env:
+          BEFORE: removal
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          ENV_FILE: fansite-acceptatie.env
+          # A connection that fails is not tried again: start the run again.
+          RETRY_DEADLINE: '0'
           SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_KEY: acceptance_key
           SSH_USER: ${{ secrets.SSH_USER }}
-        run: |
-          ssh -p 26 -i "$HOME/.ssh/acceptance_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-            "$SSH_USER@$SSH_HOST" "/opt/alt/alt-nodejs24/root/usr/bin/node --env-file=\"\$HOME/fansite-acceptatie.env\" $(printf '%q' "$DEPLOY_PATH")/packages/db/backup.mjs backup" \
-            | tee "$RUNNER_TEMP/backup-output.txt"
-          {
-            echo '### Back-up before the removal'
-            echo '```text'
-            cat "$RUNNER_TEMP/backup-output.txt"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+        run: bash scripts/back-up-host.sh
 
       # Runs the command as the importer runs: the Node 24 of the hosting, by its full path, and
       # DATABASE_URL and SITE_ENV from the file in the home folder. Without `--remove` it only

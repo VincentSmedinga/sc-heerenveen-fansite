@@ -150,6 +150,9 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
    `release.yml` maakt de release en start `production.yml`.
    Kijk in _Actions → Production_ of de run groen is.
    Start de app niet, dan staat de reden in `stderr.log` in de map van de app.
+   Deze eerste run maakt geen dump: er staat nog geen versie op de host, en de samenvatting zegt dat.
+   Elke deploy daarna maakt vlak voor het kopiëren een dump van de database van productie (zie [`back-ups.md`](back-ups.md)).
+   Mislukt die, dan kopieert hij niets en is de run rood.
 
 9. **Cronjobs** (DirectAdmin, _Advanced Features → Cron Jobs_).
    Gebruik andere minuten dan die van acceptatie (import op 7, 22, 37 en 52; back-up om 03:17).
@@ -291,7 +294,10 @@ Is een nieuwe versie stuk, dan zijn er twee wegen.
   Is er wel een migratie bijgekomen, dan kent de oude code de database niet.
   Zet dan een dump van vóór de nieuwe versie terug, zoals _Terugzetten_ in [`back-ups.md`](back-ups.md) zegt, met `~/fansite-productie.env` en de map van de app van productie, en zet daarna de oudere versie neer.
   Alles wat na de dump is gebeurd, is verloren.
-  Een dump vlak voor elke deploy is er nog niet (#347): maak er vóór een release met een migratie zelf een, met de opdracht van de cronjob.
+  Elke deploy maakt vlak voor het kopiëren een dump: de samenvatting van die run in _Actions → Production_ noemt het bestand.
+  Kies die dump.
+  Let op: een run na een mislukte of half afgebroken deploy maakt opnieuw een dump, van de database zoals die dan is.
+  Kies dan de dump van de eerste run van die versie.
 
 ## De lancering
 

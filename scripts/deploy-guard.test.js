@@ -239,6 +239,7 @@ describe('the workflows of the deploys', () => {
       '~/.ssh/deploy_key',
       'rsync -',
       'ssh -p',
+      'back-up-host.sh',
       'check-sources.js h',
       'check-production.js h',
       'check-host-mail.sh',
@@ -251,7 +252,7 @@ describe('the workflows of the deploys', () => {
     const after = action.slice(action.indexOf('run: node scripts/deploy-guard.js secrets'))
     const steps = after.split(/^ {4}- /mu).slice(1)
 
-    assert.equal(steps.length, 7)
+    assert.equal(steps.length, 8)
 
     for (const step of steps) {
       assert.match(step, /^ {6}if: steps\.secrets\.outputs\.ready == 'true'/mu, step.split('\n')[0])
