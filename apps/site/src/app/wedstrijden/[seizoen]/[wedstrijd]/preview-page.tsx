@@ -10,11 +10,12 @@ import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { hasBegun } from '#src/fans/stories'
 import { leagueResultsOfAllClubs } from '#src/last-five'
-import { matchMeta } from '#src/match-format'
+import { matchMeta, wikipediaUrl } from '#src/match-format'
 import { MatchMetaLine } from '#src/match-meta-line'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { MatchFactsCard } from '#src/MatchPageView'
 import {
+  PreviewAcquaintancesCard,
   PreviewFormCard,
   PreviewHeader,
   PreviewHeadToHeadCard,
@@ -23,6 +24,7 @@ import {
   PreviewStandingCard,
 } from '#src/MatchPreviewViews'
 import { seasonPageMetadata } from '#src/metadata'
+import { getOldAcquaintances } from '#src/old-acquaintances'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
 import { pageAreas } from '#src/page-areas'
 import { contentPage, type PageContent, withoutCards } from '#src/page-cards'
@@ -81,6 +83,7 @@ const loadPreview = cache(async (seizoen: string, wedstrijd: string) => {
     const pages = headToHead === undefined ? undefined : await getMatchPages(headToHead.last)
     const scorers =
       club === undefined ? undefined : scorersOf(club.matches, found.match.home, new Set(await getSquadPersonIds()))
+    const acquaintances = await getOldAcquaintances(found.clubSlug)
     const { stadiumId } = found.match
     const place =
       (headToHead === undefined && scorers === undefined) || found.match.home || stadiumId === null
@@ -88,6 +91,7 @@ const loadPreview = cache(async (seizoen: string, wedstrijd: string) => {
         : await getStadiumPlace(String(stadiumId))
 
     return {
+      acquaintances,
       data,
       forms,
       found,
@@ -143,11 +147,12 @@ const clubsOf = (match: ScheduledMatch['match']) =>
   match.home ? ['sc Heerenveen', match.opponent] : [match.opponent, 'sc Heerenveen']
 
 /**
- * The page of the Voorbeschouwing: the header, the table, the form, our scorers against the
- * opponent on this side, the prediction, the earlier matches, the news about the opponent and
- * the credit. On a phone the cards stand under each other in that order, and on a wide screen
- * the section with Stand, Vorm, Onze schutters and Foarsizzing is the narrow column beside
- * Onderling, Nieuws and the credit. Any other address is "niet gevonden".
+ * The page of the Voorbeschouwing: the header, the table, the form, the old acquaintances, our
+ * scorers against the opponent on this side, the prediction, the earlier matches, the news
+ * about the opponent and the credit. On a phone the cards stand under each other in that
+ * order, and on a wide screen the section with Stand, Vorm, Oude bekenden, Onze schutters and
+ * Foarsizzing is the narrow column beside Onderling, Nieuws and the credit. Any other address
+ * is "niet gevonden".
  */
 export async function PreviewPage({ season: seizoen, slug }: { season: string; slug: string }) {
   return contentPage(await readPreviewPage(seizoen, slug))
@@ -165,7 +170,20 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
     return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
-  const { data, forms, found, headlines, headToHead, pages, place, scorers, season, shownMatches, slice } = loaded
+  const {
+    acquaintances,
+    data,
+    forms,
+    found,
+    headlines,
+    headToHead,
+    pages,
+    place,
+    scorers,
+    season,
+    shownMatches,
+    slice,
+  } = loaded
   const { match } = found
   const now = new Date()
   const prediction = await readPredictionCrowd(match)
@@ -179,9 +197,10 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
   const form = forms.length > 0
   const together = headToHead !== undefined
   const shooters = scorers !== undefined
+  const known = acquaintances !== undefined
   // The cards of the narrow column are one section, so they stack by their own height. The
   // source order is the order on a phone: that section, Onderling, Nieuws and the credit.
-  const side = hasDetails || standing || form || shooters || prediction !== undefined || stories !== undefined
+  const side = hasDetails || standing || form || known || shooters || prediction !== undefined || stories !== undefined
   const areas = pageAreas({
     before: side ? ['side'] : [],
     main: [...(together ? ['headToHead'] : []), ...(news ? ['news'] : []), 'source'],
@@ -192,6 +211,7 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
     ...(facts.length === 0 ? [] : [{ id: 'gegevens', label: 'Gegevens' }]),
     ...(standing ? [{ id: 'stand', label: 'Stand' }] : []),
     ...(form ? [{ id: 'vorm', label: 'Vorm' }] : []),
+    ...(known ? [{ id: 'oude-bekenden', label: 'Oude bekenden' }] : []),
     ...(shooters ? [{ id: 'onze-schutters', label: 'Onze schutters' }] : []),
     ...(prediction === undefined ? [] : [{ id: 'prognose-supporters', label: 'Foarsizzing' }]),
     ...(stories === undefined ? [] : [{ id: 'tribune', label: 'Fan ’e tribune' }]),
@@ -200,6 +220,18 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
   ]
   // Onderling and Onze schutters count back over earlier seasons, which are credited as well.
   const credit = await seasonsCredit({
+    // Oude bekenden: the seasons the card names, and the article of the club.
+    also: acquaintances?.seasons ?? [],
+    articles:
+      acquaintances === undefined
+        ? []
+        : [
+            {
+              href: wikipediaUrl(acquaintances.article.title, 'nl'),
+              name: acquaintances.article.title,
+              readAt: acquaintances.article.readAt,
+            },
+          ],
     seasons: [season, ...(shownMatches?.map((counted) => counted.season) ?? [])],
     // Onze schutters marks who is in the squad of this season.
     squadSeasons: [seasonOf(now)],
@@ -224,6 +256,7 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
           <MatchFactsCard facts={facts} />
           {standing && <PreviewStandingCard opponent={match.opponent} slice={slice} standings={data.standings} />}
           {form && <PreviewFormCard forms={forms} />}
+          <PreviewAcquaintancesCard club={match.opponent} players={acquaintances?.players} />
           {shooters && <PreviewScorersCard home={match.home} name={match.opponent} place={place} scorers={scorers} />}
           {prediction === undefined ? null : (
             <PredictionCrowdCard data={prediction} matchId={match.id} played={false} />

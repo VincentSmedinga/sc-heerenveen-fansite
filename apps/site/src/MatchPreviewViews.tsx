@@ -13,6 +13,8 @@ import {
   MatchHeader,
   type MatchHeaderFact,
   NewsItem,
+  PlayerList,
+  type PlayerListItem,
   PlayerName,
   SplitBar,
   tableColumns,
@@ -34,9 +36,9 @@ import { type PreviewScorer, type PreviewScorers } from './preview-scorers'
 import { type ClubForm, standingRoundOf, standingSentenceOf, type StandingSliceItem } from './preview-standing'
 import { meetingScoreOf } from './upcoming-match'
 
-// The parts of the page of the Voorbeschouwing, a scheduled match: the header and the
-// cards Stand, Vorm, Onderling, Onze schutters and Nieuws. They take plain data, so the page
-// and its tests share them.
+// The parts of the page of the Voorbeschouwing, a scheduled match: the header and the cards
+// Stand, Vorm, Oude bekenden, Onderling, Onze schutters and Nieuws. They take plain data, so
+// the page and its tests share them.
 
 /** The id of the card Nieuws. */
 const newsId = 'nieuws'
@@ -53,6 +55,9 @@ const ourClub = 'sc Heerenveen'
 /** The id of the card Onderling. */
 const headToHeadId = 'onderling'
 
+/** The id of the card Oude bekenden. */
+const acquaintancesId = 'oude-bekenden'
+
 /** The id of the card Onze schutters. */
 const scorersId = 'onze-schutters'
 
@@ -62,6 +67,35 @@ const countWords = ['', '', 'twee', 'drie', 'vier', 'vijf']
 /** A goal difference with its sign, as a table shows it: `+8`, `−3` and `0`. */
 const signed = (difference: number) =>
   difference > 0 ? `+${difference}` : difference < 0 ? `−${Math.abs(difference)}` : '0'
+
+/**
+ * The card "Oude bekenden": who in the squad of `club` was with us before, as a list, also
+ * for one player (#2586). Without such a player there is no card.
+ */
+export function PreviewAcquaintancesCard({
+  club,
+  players,
+}: {
+  club: string
+  players: readonly PlayerListItem[] | undefined
+}): null | ReactNode {
+  if (players === undefined || players.length === 0) {
+    return null
+  }
+
+  return (
+    <Card aria-labelledby={acquaintancesId}>
+      <Heading id={acquaintancesId} level={2}>
+        Oude bekenden
+      </Heading>
+      <Text appearance="meta">{`Nu in de selectie van ${club}, eerder bij ons.`}</Text>
+      <PlayerList order="given-first" players={players} />
+      <Text appearance="meta">
+        Wie in onze eerste selectie zat of voor ons speelde. Doelpunten in alle competities, zonder eigen doelpunten.
+      </Text>
+    </Card>
+  )
+}
 
 /**
  * The card "Vorm": for each club a line of its own, under each other, with the last five league

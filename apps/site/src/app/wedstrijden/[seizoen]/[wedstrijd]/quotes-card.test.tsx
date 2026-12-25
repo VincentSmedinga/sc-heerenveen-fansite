@@ -24,6 +24,7 @@ vi.mock('#src/fans/prediction-crowd', async (importOriginal) => ({
   matchCrowd: vi.fn(),
   oldMatchCrowd: vi.fn(),
 }))
+vi.mock('#src/old-acquaintances', () => ({ getOldAcquaintances: vi.fn() }))
 vi.mock('@fansite/db/prediction-matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   predictionMatches: vi.fn(),
