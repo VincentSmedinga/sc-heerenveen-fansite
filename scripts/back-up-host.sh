@@ -34,9 +34,8 @@ fi
 
 connected=0
 bash "$(dirname "$0")/retry.sh" ssh -p 26 -i "$HOME/.ssh/$SSH_KEY" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-  -o ConnectTimeout=30 "$SSH_USER@$SSH_HOST" "$remote" >"$output" || connected=$?
-
-grep -v '^backup-exit=' "$output" || true
+  -o ConnectTimeout=30 "$SSH_USER@$SSH_HOST" "$remote" | tee "$output" | { grep --line-buffered -v '^backup-exit=' || true; } ||
+  connected=$?
 
 result=$(tail -n 1 "$output")
 

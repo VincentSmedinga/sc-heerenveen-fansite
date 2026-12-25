@@ -20,3 +20,6 @@
 - **Later:** zie _De deploys van acceptatie en productie delen hun stappen in een eigen actie_: de drie stappen van de site staan in `.github/actions/deploy`, en de pogingen blijven zoals ze zijn.
 - **Later:** sinds 25 december 2026 (#1981) is er een vierde stap die opnieuw probeert: de controle of de importer kan mailen, tot 5 minuten.
   Met drie keer 15 minuten en ongeveer tien minuten gewoon werk blijft dat binnen de 60 minuten.
+- **Later:** sinds 25 december 2026 (#347) maakt elke deploy van de site eerst een dump, en die probeert een mislukte verbinding ook opnieuw, tot 15 minuten.
+  De taken van `acceptance.yml` en `production.yml` stoppen daarom na 75 minuten; die van `storybook.yml` blijft 60.
+  Zie _De dump voor een deploy en voor een import is één script, en alleen de deploy slaat over en probeert opnieuw_.
