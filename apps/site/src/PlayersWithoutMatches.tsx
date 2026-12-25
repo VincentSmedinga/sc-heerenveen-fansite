@@ -1,5 +1,4 @@
-import { PlayerName, Text } from '@fansite/design-system'
-import { Fragment } from 'react'
+import { JoinedNames, PlayerName, Text } from '@fansite/design-system'
 
 import type { WithoutMatches } from './players-without-matches'
 
@@ -12,16 +11,18 @@ export function PlayersWithoutMatches({ without }: { without: undefined | Withou
     return null
   }
 
+  const names = without.players.map((player) => ({
+    key: player.key,
+    name: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
+  }))
+  const last = names.at(-1)
+
   return (
     <Text>
       {`${without.start} `}
-      {without.players.map((player, index) => (
-        <Fragment key={player.key}>
-          {index === 0 ? null : index === without.players.length - 1 ? ' en ' : ', '}
-          <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />
-        </Fragment>
-      ))}
-      .
+      <JoinedNames names={names.slice(0, -1)} />
+      {names.length > 1 ? ' en ' : null}
+      {last?.name}.
     </Text>
   )
 }
