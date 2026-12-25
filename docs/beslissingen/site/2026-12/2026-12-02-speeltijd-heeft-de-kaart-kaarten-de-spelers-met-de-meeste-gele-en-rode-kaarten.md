@@ -20,3 +20,4 @@
 - **Waarom:** supporters willen weten wie de meeste kaarten kreeg, en de verslagen hebben ze: 760 kaarten van ons in 407 wedstrijden, in de kopie van acceptatie van 25 november 2026.
   Een bestaande kaart met één extra kolom houdt de zijkolom rustig.
 - **Alternatieven:** twee kaarten, een voor geel en een voor rood (de rode lijst is bijna altijd een of twee namen); een kolom met het totaal erbij (drie getallen in een smalle kaart, en het totaal is Geel plus Rood); de geel-rode kaart als derde kolom (zo telt geen andere tabel van de site).
+- **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.

@@ -51,14 +51,14 @@ const facts: PlayerSeasonFacts = {
   ],
   assists: [{ competition: 'Eredivisie', matchId: 7, season: '2020/21' }],
   goals: [{ competition: 'Eredivisie', match, minute: 90, season: '2020/21', stoppage: 2 }],
-  matchCounts: [{ lineups: 0, played: 3, reported: 1, season: '2020/21' }],
+  matchCounts: [{ played: 3, reported: 1, season: '2020/21' }],
   minutes: [],
   players: [{ season: '2020/21', shirtNumber: 9 }],
   tables: [],
 }
 
 describe('factSheetOf', () => {
-  const counts = { lineups: 0, played: 1, reported: 1, season: '2020/21' }
+  const counts = { played: 1, reported: 1, season: '2020/21' }
 
   it.each([
     ['everything', [counts], true, true],

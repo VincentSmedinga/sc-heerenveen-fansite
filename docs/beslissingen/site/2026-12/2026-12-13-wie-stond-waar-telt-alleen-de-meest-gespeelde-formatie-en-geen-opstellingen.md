@@ -13,3 +13,4 @@
 - **Alternatieven:** alle formaties bij elkaar tellen; een veld per formatie; de opstellingen uit het archief laten meetellen met een waarschuwing; alleen de linies tonen.
 - **Later:** op 17 december 2026 tellen ook verslagen van TheStatsAPI die geen redacteur heeft opgeslagen niet mee, want hun volgorde zegt niet wie waar stond (zie _Een verslag van TheStatsAPI toont de opstelling als lijst, zonder veld_).
 - **Later:** sinds 20 december 2026 tellen de opstellingen uit het archief van de Fansite wel mee, want de import zet hun linies van links naar rechts (#2221, zie _Wie stond waar? telt opstellingen uit het archief mee_ in `importer/`).
+- **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.

@@ -81,7 +81,7 @@ export async function playersMetadata(season: string): Promise<Metadata> {
  * Thuis and Uit. It ends with the credit, which also names the pages of the squad of the season
  * before while the changes are shown. A card without figures is left out, and so
  * are Assists and Minuten when less than half of the played matches of the season have a match
- * report that is `klaar` (`reportsCoverSeason`). The sidebar follows the main column on a
+ * report that counts (`reportsCoverSeason`). The sidebar follows the main column on a
  * phone, so the squad comes first there. With five cards or more the page has the bar "Op deze
  * pagina:" (see `playersShortcuts`). A season that has no matches in the database is the page
  * "niet gevonden".

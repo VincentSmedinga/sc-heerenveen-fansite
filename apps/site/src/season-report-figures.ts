@@ -20,7 +20,7 @@ async function loadFigures(key: string): Promise<ReportFigures> {
   const played = reports.filter((report) => report.status === 'played')
   const counted = played.filter((report) => countsFor(report.competition, choice as CompetitionChoice))
 
-  const known = counted.filter((report) => report.reportStatus === 'klaar')
+  const known = counted.filter((report) => report.counted)
 
   return {
     fromStatsApi: hasStatsApiReport(known.map((report) => report.reportSource)),
@@ -29,23 +29,23 @@ async function loadFigures(key: string): Promise<ReportFigures> {
     maxMinutes: known.reduce((total, report) => total + (report.extraTime ? 120 : 90), 0),
     played: counted.length,
     players,
-    seasonHasReports: played.some((report) => report.reportStatus === 'klaar'),
+    seasonHasReports: played.some((report) => report.counted),
   }
 }
 
 const seasonFigures = cacheForKey(keptFor, loadFigures)
 
 /**
- * The figures of the players of a season from the match reports that are `klaar`, for the
- * competitions of the choice, and how many of the played matches they rest on. The page asks
- * only for a season it has found, so the cache holds a few keys.
+ * The figures of the players of a season from the match reports that count
+ * (`countsForPlayers`), for the competitions of the choice, and how many of the played matches
+ * they rest on. The page asks only for a season it has found, so the cache holds a few keys.
  */
 export function getSeasonReportFigures(season: string, competition: CompetitionChoice): Promise<ReportFigures> {
   return seasonFigures(`${season}|${competition}`)
 }
 
 /**
- * Whether the season has a match report that is `klaar`, so the page Spelers has the cards
+ * Whether the season has a match report that counts, so the page Spelers has the cards
  * with the figures of the reports and its bar the links to them. A season whose reports can't
  * be read has none: the page logs the error, and the bar stays as it was without the cards.
  */

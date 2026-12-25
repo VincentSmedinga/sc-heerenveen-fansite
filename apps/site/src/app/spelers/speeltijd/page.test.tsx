@@ -220,7 +220,7 @@ describe('the page /spelers/speeltijd', () => {
       '5 spelers in de verslagen, in alle competities',
       '4 keer de nul gehouden, in alle competities',
       '7 kaarten: 5 geel, 2 rood, in alle competities',
-      '12 van 14 wedstrijden met een verslag, in alle competities',
+      '12 van 14 wedstrijden met een opstelling, in alle competities',
     ])
   })
 

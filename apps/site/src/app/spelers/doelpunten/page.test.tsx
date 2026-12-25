@@ -687,7 +687,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
       expect(figuresOf(await render())).toEqual([
         '4 doelpunten van spelers, in alle competities',
         '3 spelers scoorden, in alle competities',
-        '10 doelpunten met een assist, in alle competities, uit 12 van 14 wedstrijden met een verslag',
+        '10 doelpunten met een assist, in alle competities, uit 12 van 14 wedstrijden met een opstelling',
         '0 eigen doelpunten, 0 voor ons, 0 tegen ons',
       ])
     })

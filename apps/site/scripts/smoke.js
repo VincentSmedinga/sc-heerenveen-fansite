@@ -242,10 +242,10 @@ async function addProefdorpStadiums(database) {
 }
 
 /**
- * A finished report of the match of last season that ended without a goal against, with a
- * made-up goalkeeper who played it whole, got a yellow card and gave an assist, so he has the
- * pages with assists, cards and clean sheets (#2526). He is new, so the site has not read his
- * seasons before.
+ * A report of the match of last season that ended without a goal against, with eleven made-up
+ * starters, so it counts for our players. One of them is a made-up goalkeeper who played it
+ * whole, got a yellow card and gave an assist, so he has the pages with assists, cards and
+ * clean sheets (#2526). He is new, so the site has not read his seasons before.
  */
 async function addProefkeeper(database) {
   const { close, pool } = connect(database)
@@ -272,6 +272,15 @@ async function addProefkeeper(database) {
       "INSERT INTO match_appearances (match_id, ours, player_id, name, starter, place) VALUES (?, 1, ?, 'Wouter Proefkeeper', 1, 1)",
       [id, playerId],
     )
+
+    // The other ten starters have no person, so they get no page of their own.
+    for (let place = 2; place <= 11; place += 1) {
+      await pool.query('INSERT INTO match_appearances (match_id, ours, name, starter, place) VALUES (?, 1, ?, 1, ?)', [
+        id,
+        `Proefmaat ${place}`,
+        place,
+      ])
+    }
 
     await pool.query(
       "INSERT INTO match_cards (match_id, ours, appearance_id, kind, minute) VALUES (?, 1, ?, 'geel', 33)",
@@ -2048,7 +2057,7 @@ await withEmptyDatabase((database) =>
     // The third figure comes from the reports (#2311), so its note says from how many matches.
     assert.match(
       playerGoalsFigures[2],
-      /^\d+ (?:doelpunt|doelpunten) met een assist, in alle competities, uit \d+ van \d+ wedstrijden? met een verslag$/,
+      /^\d+ (?:doelpunt|doelpunten) met een assist, in alle competities, uit \d+ van \d+ wedstrijden? met een opstelling$/,
     )
     assert.match(playerGoalsFigures[3], /^\d+ eigen (?:doelpunt|doelpunten), \d+ voor ons, \d+ tegen ons$/)
     assert.match(playerGoalsHtml, closedSourcesDisclosure)
@@ -2238,7 +2247,7 @@ await withEmptyDatabase((database) =>
     assert.match(playingTimeFigures[0], /^\d+ spelers? in de verslagen, in alle competities$/)
     assert.match(playingTimeFigures[1], /^\d+ keer de nul gehouden, in alle competities$/)
     assert.match(playingTimeFigures[2], /^\d+ kaarten?: \d+ geel, \d+ rood, in alle competities$/)
-    assert.match(playingTimeFigures[3], /^\d+ van \d+ wedstrijden? met een verslag, in alle competities$/)
+    assert.match(playingTimeFigures[3], /^\d+ van \d+ wedstrijden? met een opstelling, in alle competities$/)
     assert.match(
       playingTimeHtml.replaceAll(/<[^>]*>/g, ''),
       /Opstellingen kennen we (?:in|vanaf|van) [^.]*\d{4}\/\d{2}\. Van sommige seizoenen kennen we maar een deel van de wedstrijden\./,
@@ -2832,7 +2841,7 @@ await withEmptyDatabase((database) =>
     const figuresList = /<ul aria-label="Kerngetallen".*?<\/ul>/s.exec(html)?.[0] ?? ''
     assert.match(
       textOf(figuresList),
-      /spelers in de verslagen.*\d+ keer de nul gehouden.*kaarten: \d+ geel, \d+ rood.*\d+ van \d+ wedstrijden met een verslag/,
+      /spelers in de verslagen.*\d+ keer de nul gehouden.*kaarten: \d+ geel, \d+ rood.*\d+ van \d+ wedstrijden met een opstelling/,
     )
     assert.doesNotMatch(textOf(figuresList), /met een assist/)
     assert.deepEqual(

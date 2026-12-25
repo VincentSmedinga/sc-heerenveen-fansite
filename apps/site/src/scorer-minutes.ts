@@ -8,7 +8,7 @@ import { wholeMinutesPerGoal } from './report-figures'
  * The minutes per goal of each scorer of the choice of competition, by the id of the scorer
  * (`keyOf`, the same as `TopScorer.id`), from the match reports (`players`, which already are
  * those of the choice). The goals and the minutes come from the same matches: those with a
- * report that is `klaar`, so the goals here can be fewer than those of the card. A person with
+ * report that counts, so the goals here can be fewer than those of the card. A person with
  * more than one player (title) counts the figures of all of them. A scorer without a goal or
  * minutes in the reports, or with a goal that is not linked to a player, has no figure.
  */

@@ -259,7 +259,7 @@ export function playerGoalsKeyFigures(
       ? {
           figure: formatNumber(assists),
           label: assists === 1 ? 'doelpunt met een assist' : 'doelpunten met een assist',
-          note: `${scope}, uit ${formatNumber(reports.known)} van ${formatNumber(reports.played)} ${reports.played === 1 ? 'wedstrijd' : 'wedstrijden'} met een verslag`,
+          note: `${scope}, uit ${formatNumber(reports.known)} van ${formatNumber(reports.played)} ${reports.played === 1 ? 'wedstrijd' : 'wedstrijden'} met een opstelling`,
         }
       : {
           figure: formatNumber(goals.penalties),
@@ -339,7 +339,7 @@ export function playerHistoryKeyFigures({
 /**
  * The key figures of the theme page Speeltijd of Spelers: the players who stood in a match
  * report, how often a goalkeeper kept a clean sheet (the sum of the card Doelmannen), the
- * cards, and how many of the played matches have a report that is `klaar`. That last one says
+ * cards, and how many of the played matches have a report that counts. That last one says
  * how much of the rest to believe. A card counts as the table Alle spelers counts it: a
  * yellow-red card is both a yellow and a red one, so the yellow and the red add up to the
  * cards. Without a played match there are no figures. When none of the played matches has a
@@ -366,7 +366,7 @@ export function playerPlayingTimeKeyFigures(
   const cards = yellow + red
   const coverage = {
     figure: `${formatNumber(figures.known)} van ${formatNumber(figures.played)}`,
-    label: figures.played === 1 ? 'wedstrijd met een verslag' : 'wedstrijden met een verslag',
+    label: figures.played === 1 ? 'wedstrijd met een opstelling' : 'wedstrijden met een opstelling',
     note: scope,
   }
 

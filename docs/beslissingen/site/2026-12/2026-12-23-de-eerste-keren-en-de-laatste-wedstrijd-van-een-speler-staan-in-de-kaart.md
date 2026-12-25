@@ -16,3 +16,4 @@
   Alleen klare verslagen gebruiken zou het debuut bij veel minder spelers zeker maken, terwijl de regel zegt dat opstellingen ontbreken.
   Een kaart met alleen de zin "dit weten we niet" helpt niemand, en een wedstrijd twee keer lezen ook niet.
 - **Alternatieven:** de eerste keren in "Meer cijfers" houden; alleen klare verslagen, zoals Loopbaan; de kaart met alleen de regel tonen; de herhaling in Loopbaan laten staan.
+- **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): de eerste nul vraagt geen klaar verslag meer, maar onze elf basisspelers, zoals het debuut.

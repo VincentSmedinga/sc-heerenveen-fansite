@@ -34,10 +34,10 @@ const byDay = (first: { match: CareerMatch }, second: { match: CareerMatch }) =>
  * is the season that is running, and `playsNow` whether he is in its squad: a player who left
  * during it has a last match.
  *
- * A debut is certain when we have our line-up of eleven, from a finished report or not, of
- * every match of that season and of each season of his before it. The last match is the same
- * for that season and each later one. A first goal needs the maker of every goal up to that
- * season (`everyScorer`), a first clean sheet every finished report up to it (`everyReport`).
+ * A debut is certain when the report of every match of that season, and of each season of his
+ * before it, counts (`countsForPlayers`: it has our line-up of eleven). The last match is the
+ * same for that season and each later one. A first goal needs the maker of every goal up to
+ * that season (`everyScorer`), a first clean sheet every line-up up to it, as a debut does.
  */
 export function playerMilestonesOf(
   facts: PlayerSeasonFacts,
@@ -48,12 +48,7 @@ export function playerMilestonesOf(
   const seasons = [...new Set(facts.players.map((row) => row.season))].sort()
   const countsOf = (season: string) => facts.matchCounts.find((row) => row.season === season)
   // A season that runs and has no match yet misses nothing.
-  const lacksLineups = (season: string) => {
-    const counts = countsOf(season)
-
-    return counts === undefined ? season < current : counts.lineups < counts.played || (counts.unknownResults ?? 0) > 0
-  }
-  const lacksReports = (season: string) =>
+  const lacksLineups = (season: string) =>
     countsOf(season) === undefined ? season < current : !everyReport(countsOf(season))
   const lacksScorers = (season: string) => {
     const counts = countsOf(season)
@@ -63,7 +58,7 @@ export function playerMilestonesOf(
       : (counts.unknownScorers ?? 0) > 0 || (counts.unknownResults ?? 0) > 0
   }
 
-  const onPitch = [...(facts.everyMatch ?? [])].sort(byDay)
+  const onPitch = facts.appearances.filter(({ cameOn, starter }) => starter || cameOn).sort(byDay)
   const debut = onPitch[0]
   const firstStart = onPitch.find((appearance) => appearance.starter)
   const lastMatch = onPitch.at(-1)
@@ -110,14 +105,14 @@ export function playerMilestonesOf(
     rows.push({ term: 'Basisdebuut', text: playsNow ? 'Nog niet in de basis' : 'Nooit in de basis' })
   }
 
-  let cleanSheetGaps: string[] = []
-
   if (namesCleanSheet(line)) {
     if (firstCleanSheet !== undefined) {
-      cleanSheetGaps = upTo(firstCleanSheet.season, lacksReports)
+      const gaps = upTo(firstCleanSheet.season, lacksLineups)
 
-      if (cleanSheetGaps.length === 0) {
+      if (gaps.length === 0) {
         rows.push({ match: firstCleanSheet.match, term: 'Eerste keer de nul' })
+      } else {
+        missing('eerste keer de nul', gaps)
       }
     }
   } else if (firstGoal !== undefined && upTo(firstGoal.season, lacksScorers).length === 0) {
@@ -138,19 +133,16 @@ export function playerMilestonesOf(
     return undefined
   }
 
-  const notes = [
-    ...(unknown.length === 0 ? [] : [noteText(unknown, [...lineupGaps].sort(), 'opstellingen')]),
-    ...(cleanSheetGaps.length === 0 ? [] : [noteText(['eerste keer de nul'], cleanSheetGaps, 'verslagen')]),
-  ]
+  const note = unknown.length === 0 ? undefined : noteText(unknown, [...lineupGaps].sort())
 
-  return { note: notes.length === 0 ? undefined : notes.join(' '), rows, shown }
+  return { note, rows, shown }
 }
 
 /** "Zijn debuut en basisdebuut weten we niet: van 1993/94 hebben we niet alle opstellingen." */
-function noteText(terms: readonly string[], seasons: readonly string[], what: string) {
+function noteText(terms: readonly string[], seasons: readonly string[]) {
   const which = seasons.length > namedSeasons ? 'een deel van zijn seizoenen' : listText(seasons)
 
-  return `Zijn ${listText(terms)} weten we niet: van ${which} hebben we niet alle ${what}.`
+  return `Zijn ${listText(terms)} weten we niet: van ${which} hebben we niet alle opstellingen.`
 }
 
 const shortDayFormat = new Intl.DateTimeFormat('nl-NL', {

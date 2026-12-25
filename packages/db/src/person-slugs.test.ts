@@ -32,6 +32,7 @@ import {
 } from './schema.ts'
 import { madeUpSquad } from './seed.ts'
 import { createTestDatabase } from './test-database.ts'
+import { fillLineUps } from './test-line-ups.ts'
 
 let database: TestDatabase
 
@@ -283,6 +284,9 @@ describe('the list pages besides the goals (#2526)', () => {
     return { appearances, matchId }
   }
 
+  /** Every made-up report gets its eleven starters, but those of `short`. */
+  const fill = (...short: number[]) => fillLineUps(database.db, short)
+
   async function addPlayer(name: string, line: 'aanvaller' | 'verdediger') {
     const id = await addPerson(name)
 
@@ -293,7 +297,7 @@ describe('the list pages besides the goals (#2526)', () => {
     return row!.id
   }
 
-  it('lists who gave an assist, and who has a card in a finished report', async () => {
+  it('lists who gave an assist, and who has a card in a report with our eleven, finished or not', async () => {
     const jan = await addPlayer('Jan de Vries', 'aanvaller')
     const piet = await addPlayer('Piet Pietersen', 'aanvaller')
     const open = await addPlayer('Kees Keizer', 'aanvaller')
@@ -303,19 +307,23 @@ describe('the list pages besides the goals (#2526)', () => {
     const done = await addMatch([jan, piet])
     const busy = await addMatch([open], { status: 'bezig' })
 
-    await database.db.insert(matchGoals).values({
-      assistAppearanceId: done.appearances[0],
-      matchId: done.matchId,
-      ours: true,
-      sourceName: 'Ander',
-    })
+    await database.db.insert(matchGoals).values([
+      { assistAppearanceId: done.appearances[0], matchId: done.matchId, ours: true, sourceName: 'Ander' },
+      { assistAppearanceId: busy.appearances[0], matchId: busy.matchId, ours: true, sourceName: 'Ander' },
+    ])
     await database.db.insert(matchCards).values([
       { appearanceId: done.appearances[1]!, kind: 'geel', matchId: done.matchId, ours: true },
       { appearanceId: busy.appearances[0]!, kind: 'geel', matchId: busy.matchId, ours: true },
     ])
+    await fill(busy.matchId)
 
     expect(await playerAssistSlugs(database.db)).toEqual(['jan-de-vries'])
     expect(await playerCardSlugs(database.db)).toEqual(['piet-pietersen'])
+
+    // The unfinished report counts too once it has our eleven.
+    await fill()
+    expect(await playerAssistSlugs(database.db)).toEqual(['jan-de-vries', 'kees-keizer'])
+    expect(await playerCardSlugs(database.db)).toEqual(['kees-keizer', 'piet-pietersen'])
   })
 
   it('lists a defender who played a clean sheet from start to end', async () => {
@@ -340,6 +348,7 @@ describe('the list pages besides the goals (#2526)', () => {
     await database.db
       .insert(matchCards)
       .values({ appearanceId: clean.appearances[2]!, kind: 'rood', matchId: clean.matchId, minute: 70, ours: true })
+    await fill()
 
     expect(await playerCleanSheetSlugs(database.db)).toEqual(['jan-de-vries'])
   })

@@ -10,8 +10,9 @@ import { personNameParts, personSortName } from './player-name'
 // What the cards of the page Spelers work out from the match reports (#832): the lists of the
 // assists, the minutes, the substitutes who scored (#1224), the whole matches, the times off
 // and the times on (#1881), the cards (#1893), the goalkeepers (#1894), and the table of all
-// the players. The numbers come from `readPlayerReportStats`, which counts the reports that
-// are `klaar`; this file only puts them in order and in the shape the components show.
+// the players. The numbers come from `readPlayerReportStats`, which reads the reports that
+// count (`countsForPlayers`); this file only puts them in order and in the shape the
+// components show.
 
 /** How many places the lists of the assists and the minutes have, as the goal scorers do. */
 export const reportPlaces = 5
@@ -64,7 +65,7 @@ export type ReportFigures = {
    * the card Invallers die scoorden sets the goals of the substitutes against.
    */
   goalsFor: number
-  /** The played matches of the choice that have a report that is `klaar`. */
+  /** The played matches of the choice that have a report that counts. */
   known: number
   /**
    * The most minutes a player can have in those matches: 90 for each, and 120 for a match that
@@ -74,13 +75,13 @@ export type ReportFigures = {
   /** The played matches of the choice. */
   played: number
   players: PlayerReportStats[]
-  /** Whether any match of the season has a report that is `klaar`, whatever the choice is. */
+  /** Whether any match of the season has a report that counts, whatever the choice is. */
   seasonHasReports: boolean
 }
 
 /**
  * Whether the reports say enough about the season for a fact about minutes or assists: at
- * least half of the played matches have a report that is `klaar`. A fact from 2 of 39 matches
+ * least half of the played matches have a report that counts. A fact from 2 of 39 matches
  * says nothing about the season, and a share grows with it, also for an old season.
  */
 export const reportsCoverSeason = ({ known, played }: Pick<ReportFigures, 'known' | 'played'>) =>
