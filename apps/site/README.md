@@ -1814,8 +1814,9 @@ Wat een redacteur ziet en verwacht, staat in [`docs/wedstrijden-invullen.md`](..
   `addQuote` sluit de rij van de wedstrijd af voordat het telt, zodat er ook bij twee redacteuren tegelijk hoogstens drie citaten komen.
   De knoppen "Haal weg" noemen de schermnaam en het begin van het citaat in hun naam.
   De pagina van de wedstrijd toont ze in de kaart "Wat supporters ervan vonden" (#2188, zie _De wedstrijden_).
-- Zolang minstens één wedstrijd een markering heeft, zetten de pagina's met de volledige bronvermelding (`SourceCredit`, `OpponentsCredit`) in de uitklap van die bronvermelding de zin "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast." (`edited` van `SourcesDisclosure`).
+- Zolang minstens één wedstrijd een markering heeft of door de redactie is toegevoegd, zetten de pagina's met de volledige bronvermelding (`SourceCredit`, `OpponentsCredit`) in de uitklap van die bronvermelding de zin "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast." (`edited` van `SourcesDisclosure`).
   De vlag komt uit `hasEditedMatches` en is zo vers als de gegevens van het seizoen.
+  De bron van een toegevoegde wedstrijd (`matches.source_line`) staat alleen in het beheer, niet op de site (#2566).
 
 ### Het verslag van een wedstrijd invullen
 

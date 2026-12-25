@@ -38,7 +38,6 @@ vi.mock('#src/match-quotes-read', () => ({ readMatchQuotes: vi.fn() }))
 vi.mock('#src/stories-read', () => ({ readStories: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  getEditorSources: vi.fn(() => Promise.resolve([])),
   getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
 }))
