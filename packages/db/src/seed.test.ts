@@ -1077,7 +1077,10 @@ describe('the made-up matches', () => {
     expect(goals.some((goal) => (goal.minute ?? 0) > 90)).toBe(true)
     expect(goals.some((goal) => goal.minute === null)).toBe(true)
     expect(goals.some((goal) => goal.sourceName.length > 25)).toBe(true)
-    expect(goals.filter((goal) => goal.sourceName === 'Proefman' && goal.matchId === goals[0]?.matchId).length).toBe(2)
+    // Named by competition and round: the database gives rows in no promised order.
+    const twice = rows.find((match) => match.competition === 'KNVB Beker' && match.round === 'Eerste ronde')
+
+    expect(goals.filter((goal) => goal.sourceName === 'Proefman' && goal.matchId === twice?.id)).toHaveLength(2)
   })
 
   it('gives at least twelve players a goal for sc Heerenveen, with levels, for a long list of top scorers', async () => {
