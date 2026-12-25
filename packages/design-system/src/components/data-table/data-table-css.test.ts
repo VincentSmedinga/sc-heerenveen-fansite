@@ -188,11 +188,26 @@ describe('data-table.css', () => {
 
     expect(start).not.toBe(-1)
     expect(css.slice(start)).toMatch(
-      /\.hf-data-table-more\[data-ready\] \.hf-data-table-more-button \{\s*display: inline-block;/u,
-    )
-    expect(css.slice(start)).toMatch(
       /\.hf-data-table-more\[data-ready\]:not\(\[data-open\]\) \.hf-more-column \{\s*display: none;/u,
     )
+  })
+
+  it('shows the button only at a width where a column of the table is hidden', () => {
+    const buttons = [
+      ...css
+        .replace(/\s+/gu, ' ')
+        .matchAll(
+          /@container hf-data-table-more \(inline-size < ([\d.]+rem)\) \{ \.hf-data-table-more\[data-ready\]:has\(th\.(hf-more-[a-z]+)\) \.hf-data-table-more-button \{ display: inline-block; \}/gu,
+        ),
+    ].map(([, width, column]) => [width, column])
+
+    expect(buttons).toEqual([
+      ['25rem', 'hf-more-column'],
+      ['21rem', 'hf-more-narrow'],
+      ['18rem', 'hf-more-narrowest'],
+    ])
+    // No other rule shows it.
+    expect(css.match(/\.hf-data-table-more-button \{\s*display: inline-block;/gu)).toHaveLength(3)
   })
 
   it('puts small tables side by side only as far as they fit, by the width of their place and not the screen', () => {
@@ -257,8 +272,7 @@ describe('data-table.css', () => {
     const closed = '\\.hf-data-table-more\\[data-ready\\]:not\\(\\[data-open\\]\\)'
 
     // Under 21rem the minutes of a goalkeeper go, under 18rem the minutes of everyone else and
-    // his yellow cards: a card of a phone is 15.9 to 20.3rem (#1851). Both are under the 25rem
-    // where the button shows, so a column that goes here always has it.
+    // his yellow cards: a card of a phone is 15.9 to 20.3rem (#1851).
     expect(step('21rem')).toMatch(new RegExp(`${closed} \\.hf-more-narrow \\{\\s*display: none;`, 'u'))
     expect(step('18rem')).toMatch(new RegExp(`${closed} \\.hf-more-narrowest \\{\\s*display: none;`, 'u'))
   })
