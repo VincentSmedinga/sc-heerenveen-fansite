@@ -1128,6 +1128,7 @@ De zijkolom (een `Page.Section`, zo breed als de hoofdkolom) volgt op een telefo
 Ze heeft acht delen:
 
 - De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste overwinning en de grootste nederlaag (die twee zijn een `Match`), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
+  Bij minder dan vier gespeelde wedstrijden in de gekozen competitie (`figuresMinimum` in `src/opponents.ts`) heeft de kaart in plaats daarvan één zin, zoals "We speelden 1 keer tegen CSKA Moskva: 0 gewonnen, 1 gelijk en 0 verloren. Doelpunten: 0 voor en 0 tegen.", met daaronder de regel waarop de kaart rust, en geen afbeeldingsknop.
 - De kaart "Resultaten sinds 2010" op het witte vlak, direct onder de eerste (`ClubTimelineCard` in `src/OpponentViews.tsx`, met het onderdeel `FormTimeline`): hoe het ons verging tegen de club, seizoen na seizoen.
   Het jaar in de kop is het eerste seizoen waarvan we wedstrijden hebben, voor alle clubs samen (nu 2010/11), en schuift mee als er eerdere seizoenen bijkomen (#414).
   De lijn heeft dezelfde tooltip als die van het verloop van het seizoen: het gemiddelde op het dichtstbijzijnde punt.
@@ -1140,6 +1141,7 @@ Ze heeft acht delen:
   Onder de grafiek staat één alinea met de sleutel (W, G, V uit `tableColumns`), met erachter "Winst telt hier 3 punten, ook tot en met 1994/95." als de grafiek zo'n seizoen telt, en daaronder "Alleen de Eredivisie".
   De kaart volgt de schakelaar niet en heeft geen afbeeldingsknop.
   Hij is er alleen als we minstens 4 wedstrijden in de Eredivisie tegen de club speelden (`hasTimeline` en `timelineMinimum`), zonder zin die zegt waarom.
+  Bij minder dan acht (`ringMinimum`) heeft hij alleen de staafjes, zonder de lijn (de prop `line` van `FormTimeline`).
 - De kaart "Uitslagen geteld" op het zachte vlak, onder "Resultaten sinds": dezelfde kaart als op Wedstrijden (`ScoreCountsView` in `src/MatchViews.tsx`, met `countScores` uit `src/matches.ts`), met een donutgrafiek en de tabellen van de uitslagen, met het aantal in de kop ("Winst 8×").
   `ClubScoreCountsCard` in `src/OpponentViews.tsx` geeft hem dezelfde wedstrijden als de samenvatting (`meetingsOf`), dus de aantallen kloppen met de rij Totaal, voor beide keuzes van de schakelaar; een bekerwedstrijd die door strafschoppen werd beslist, telt als winst of als verlies.
   Anders dan op Wedstrijden heeft de kaart naast het eerste diagram een tweede, kleiner donutdiagram (`DonutChart` met `size="small"`) met de doelpunten die we maakten (groen, links) en de tegendoelpunten (rood, rechts) van dezelfde wedstrijden, met het bijschrift "Doelsaldo" erboven en in het gat de doelpunten als "45–31" (`centre`) in een kleinere letter dan het totaal van het eerste diagram.
@@ -1149,7 +1151,8 @@ Ze heeft acht delen:
   Het diagram is verborgen voor een schermlezer, die direct na de diagrammen de zin hoort "Doelpunten: 45 voor, 31 tegen.".
   Onder de tabellen van de uitslagen staat een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
   Onder de kaart staat niets over het aantal wedstrijden: volledige gegevens zijn stil (zie `DataLine`).
-  Een club zonder gespeelde wedstrijd krijgt de kaart niet.
+  Een club met minder dan vier gespeelde wedstrijden in de gekozen competitie krijgt de kaart niet.
+  Bij vier tot en met zeven heeft ze alleen de tabellen van de uitslagen, zonder diagrammen en blokjes, met de doelpunten als zin, en de tabel met competities alleen bij twee of meer competities.
 - De kaart "De plek van … en de onze" op het zachte vlak, onder "Uitslagen geteld" (`ClubPlacesCard` in `src/OpponentViews.tsx`): een tabel met per seizoen waarin we allebei in dezelfde competitie eindigden onze eindplek en die van de club, de nieuwste eerst.
   Onze plek komt uit `getFinalPlaces`, die van de club uit `listStandingsPlaces`, gekoppeld via de namen van de club (`clubKeysOf` en `clubPlacesOf` in `src/opponents.ts`), dus ook onder een oude naam.
   Het lopende seizoen telt niet mee en de kaart volgt de schakelaar niet; zonder gemeenschappelijk seizoen is er geen kaart.
@@ -1166,6 +1169,7 @@ Ze heeft acht delen:
   De tabel met het aantal per wedstrijd staat in een uitklapper, zoals op Rondom; de grafiek is verborgen voor een schermlezer, die de zinnen en de tabel krijgt.
   De telling is die van Rondom (`attendanceOf` in `src/matches.ts`, nu ook voor `PublicClubMatch`): alleen gespeelde thuiswedstrijden, een onbekend aantal is een lege plek, nul toeschouwers een stompje, en het gemiddelde en het hoogste tellen alleen aantallen boven nul.
   De kaart volgt de schakelaar; zonder een bekend aantal bij een thuiswedstrijd is er geen kaart en geen zin, en dan ook geen link in de balk.
+  Zijn er minder dan vier aantallen boven nul, dan heeft de kaart geen grafiek, zinnen over het gemiddelde en het hoogste, uitklapper en afbeeldingsknop, maar een zin per thuiswedstrijd met een bekend aantal, met de datum en het aantal of "zonder publiek".
   `listClubMatches` geeft daarvoor `attendance` mee.
 - De kaart "Doelpuntenmakers tegen …" op het zachte vlak, met de afbeeldingsknop, onder "Uitslagen geteld" en boven het stadion (`ClubTopScorersCard` in `src/OpponentViews.tsx`).
   Hij toont de top 5 van de spelers van sc Heerenveen die tegen de club scoorden, met de regel "De top 5 van 12 spelers die scoorden" (of "3 spelers hebben gescoord" als niemand wegvalt), de tabel `TopScorersTable` (spelers met evenveel doelpunten delen een rij) en, bij onvolledige gegevens, "Van X van de Y wedstrijden kennen we de doelpuntenmakers niet."

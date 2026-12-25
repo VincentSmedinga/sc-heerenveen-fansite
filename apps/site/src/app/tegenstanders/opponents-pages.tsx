@@ -28,6 +28,7 @@ import {
   clubNameViewsOf,
   clubQuery,
   earlierNames,
+  figuresMinimum,
   getClubNews,
   getClubPage,
   getClubPlaces,
@@ -35,7 +36,9 @@ import {
   getLastWinPlaces,
   getSourcePages,
   hasBothVenues,
+  hasClubAttendance,
   hasClubScorers,
+  hasTimeline,
   meetingPageCount,
   meetingsOf,
   meetingsOnPage,
@@ -358,6 +361,14 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
   const earlier = earlierNames(loaded.page.names, club.name)
   const stadiums = stadiumViewsOf(loaded.page.stadiums, matches)
   const hasNews = loaded.news.length > 0
+  const attendance = clubAttendanceOf(matches, competition)
+  // Whether the sidebar has a card with figures besides the summary, which its label names.
+  const hasMoreFigures =
+    meetings.length >= figuresMinimum ||
+    hasTimeline(matches) ||
+    loaded.places.length > 0 ||
+    hasClubAttendance(attendance) ||
+    hasClubScorers(matches)
   const hasSide = meetings.length > 0 || upcoming.length > 0 || stadiums.length > 0 || hasNews
 
   return (
@@ -432,7 +443,7 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
           <Page.Section
             area="side"
             aria-label={sidebarLabel([
-              'meer cijfers',
+              hasMoreFigures && 'meer cijfers',
               hasNews && 'het nieuws',
               stadiums.length > 0 && 'het stadion',
               'de bron',
@@ -442,7 +453,7 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
             <ClubScoreCountsCard meetings={meetings} />
             <ClubPlacesCard name={club.name} places={loaded.places} />
             <ClubAttendanceCard
-              attendance={clubAttendanceOf(matches, competition)}
+              attendance={attendance}
               choice={competition}
               name={club.name}
               source={sourceOf(matches)}

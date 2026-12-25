@@ -13,3 +13,4 @@
   Een regel in Verloop sinds 1990.
 - **Later:** dit past bij _Een kaart die een telling van meer wedstrijden is, staat op Cijfers, en de schakelaar staat bovenaan de hoofdkolom_ met een uitzondering: de kaart telt de wedstrijden tegen één club en hoort daarom bij die club.
 - **Later:** zie _Een wedstrijd op neutraal terrein telt bij geen van beide_ (17 december 2026) in `site/`: een wedstrijd op neutraal terrein is geen thuiswedstrijd, dus hij staat niet op deze kaart.
+- **Later:** zie _De toeschouwersgrafiek van een club telt bekende aantallen, niet wedstrijden_ (25 december 2026): onder de vier bekende aantallen zijn er zinnen in plaats van de grafiek en de tabel.

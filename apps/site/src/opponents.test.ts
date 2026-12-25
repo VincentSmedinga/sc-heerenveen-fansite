@@ -17,6 +17,7 @@ import {
   clubQuery,
   clubScorersAddress,
   clubScorersMinimum,
+  clubShortcutsOf,
   daysBetween,
   earlierNames,
   hardestOf,
@@ -1468,5 +1469,15 @@ describe('the choice Alle, Thuis or Uit on the page of a club', () => {
     expect(clubQuery('league', 'away', 1)).toBe('competitie=eredivisie&waar=uit')
     expect(clubQuery('cup', 'home', 3)).toBe('competitie=beker&waar=thuis&pagina=3')
     expect(clubQuery('league', 'all', 2)).toBe('competitie=eredivisie&pagina=2')
+  })
+})
+
+describe('the bar of a club we played a few times', () => {
+  const links = (played: number) =>
+    clubShortcutsOf({ hasStadium: false, matches: [], played, since: '2022/23', upcoming: 0 }).map((item) => item.href)
+
+  it('links to Uitslagen geteld from four played matches', () => {
+    expect(links(3)).toEqual(['#wedstrijden', '#onze-uitslagen'])
+    expect(links(4)).toContain('#uitslagen-geteld')
   })
 })

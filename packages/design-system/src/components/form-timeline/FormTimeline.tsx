@@ -14,6 +14,11 @@ export type FormTimelineProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'
   firstYear: number
   /** How many years there are between two labels, from the first year. The default is 5. */
   labelEvery?: number
+  /**
+   * Whether the chart has the line through the average. Without it there are the bars alone,
+   * for a run too short for a running average. The default is true.
+   */
+  line?: boolean
   /** How many places make one year. The default is 2. */
   placesPerYear?: number
   /**
@@ -55,6 +60,7 @@ export const FormTimeline = ({
   className,
   firstYear,
   labelEvery = 5,
+  line = true,
   placesPerYear = 2,
   results,
   scope,
@@ -74,10 +80,12 @@ export const FormTimeline = ({
         max={3}
         ticks={[0, 1, 3]}
       >
-        <BarChart.Trend
-          labels={values.map((value) => (value === null ? null : formatAverage(value)))}
-          values={values}
-        />
+        {line && (
+          <BarChart.Trend
+            labels={values.map((value) => (value === null ? null : formatAverage(value)))}
+            values={values}
+          />
+        )}
       </BarChart>
       <FormKey className="hf-form-timeline-key">{scope}</FormKey>
     </div>

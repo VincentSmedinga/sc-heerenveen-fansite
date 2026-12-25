@@ -11,3 +11,4 @@
   `runningAverage` staat naast `movingAverage` (dat op een vol venster wacht, zoals de vormgrafiek van het seizoen).
 - **Nadeel:** een punt aan het begin van een reeks middelt over weinig wedstrijden en springt meer; een reeks van één wedstrijd heeft alleen een stip.
 - **Alternatieven:** een vol venster van 8 (een lijn die pas na vier seizoenen achter elkaar begint); een venster van 4, 6 of 10; het gemiddelde over een gat heen trekken.
+- **Later:** zie _De lijn van het gemiddelde in Resultaten sinds komt pas vanaf acht wedstrijden_ (25 december 2026).

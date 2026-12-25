@@ -37,3 +37,4 @@
   Met meer dan 18 uitslagen heeft het geen waarden, en blijven de twee naast elkaar.
   Zie _Een donut toont rond de ring alleen de waarden_ in `designsysteem/`.
 - **Later:** sinds 7 december 2026 hoort een schermlezer bij de ring Doelsaldo "Doelpunten: 45 voor, 31 tegen." (zie _Doelpunten in een wedstrijd en de ring Doelsaldo zeggen Voor en Tegen_).
+- **Later:** zie _Bij weinig wedstrijden toont de pagina van een tegenstander een zin in plaats van een vorm_ (25 december 2026): bij vier tot en met zeven wedstrijden heeft de kaart op de pagina van een club geen diagrammen, en de tabel met competities alleen bij twee of meer competities.
