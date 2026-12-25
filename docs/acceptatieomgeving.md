@@ -250,7 +250,7 @@ Elk ander afgelopen seizoen leest de workflow [`import-season.yml`](../.github/w
 2. Vul het seizoen in zoals `2025/26`: het jaar waarin het begon, een schuine streep en de laatste twee cijfers van het jaar erna.
    De workflow weigert een andere vorm, voordat hij verbinding maakt.
    De opdracht zelf weigert het lopende seizoen, een seizoen dat nog niet begonnen is en twee jaren die niet op elkaar volgen.
-3. Open de run en lees het logboek van de stap _Import the season on the host_.
+3. Open de run en lees het logboek van de stap _Import on the host_.
    Daar staat de uitvoer van de opdracht, in één regel, zoals `Matches 2025/26: 38 new, ...`.
    Een tweede run van hetzelfde seizoen verandert niets en meldt `0 new, 0 updated`.
 
@@ -259,10 +259,12 @@ Het logboek zegt dan `Matches 1992/93: 4 new, ...`.
 
 De workflow draait op de host hetzelfde bestand als cron (`apps/importer/import.mjs`), met dezelfde Node en hetzelfde bestand voor `DATABASE_URL` (stap 8 en 9 van _Eenmalig instellen_).
 Hij gebruikt de omgeving `acceptatie` en dezelfde geheimen als de deploy, dus hij vraagt niets extra's.
+Elke importworkflow heeft ook de keuze `environment`, met `acceptatie` als standaard: laat die staan.
+Voor `productie` zie _Een import op productie_ in [`productie.md`](productie.md).
 Ontbreekt een geheim, dan slaat de workflow de import over met een melding en blijft hij groen.
 
 Elke run van _Import season_, _Import seasons_, _Import squads_, _Import tables_ en _Import old site_ (de actie `import`) maakt eerst een back-up van de database, met `packages/db/backup.mjs backup`.
-Dat gebeurt in de stap _Back up the database on the host_ (`scripts/back-up-host.sh`, dezelfde stap als bij de deploys), over SSH, met dezelfde Node en hetzelfde bestand voor `DATABASE_URL` als de import.
+Dat gebeurt in de stap _Back up the database on the host_ (`scripts/back-up-host.sh`, hetzelfde script als bij de deploys), over SSH, met dezelfde Node en hetzelfde bestand voor `DATABASE_URL` als de import.
 Faalt de back-up, dan wordt de run rood en importeert hij niets.
 De samenvatting van de run noemt het bestand van de back-up, zodat je weet wat je kunt terugzetten (zie [Back-ups](back-ups.md)).
 De acties `report` en `status` van _Import old site_ schrijven niets en maken geen back-up.
@@ -319,7 +321,7 @@ De workflow [`import-seasons.yml`](../.github/workflows/import-seasons.yml) doet
    Hij weigert een andere vorm dan `2025/26`, voordat hij verbinding maakt.
    De opdracht zelf weigert een seizoen dat nog niet begonnen is en het lopende seizoen, want vanaf dat seizoen is er niets te lezen.
    Het lopende seizoen leest de uurlijkse import.
-3. Lees het logboek van de stap _Import the seasons on the host_.
+3. Lees het logboek van de stap _Import on the host_.
    Daar staat per seizoen één regel, zoals `Matches 2025/26: 0 new, 0 updated, 39 unchanged, 0 removed; ...`, en aan het eind een samenvatting: `Seasons: 6 of 6 read.`
    Een tweede run meldt overal `0 new, 0 updated`.
 
@@ -346,7 +348,7 @@ Start hem eenmalig na de deploy van #1402, en opnieuw als een stand fout bleek:
 1. Open in GitHub _Actions → Import tables_ en kies _Run workflow_, met de branch `main`.
 2. Laat het seizoen leeg voor alle twintig, of vul er één in, zoals `1998/99`.
    De workflow weigert een andere vorm dan `1998/99`, voordat hij verbinding maakt, en de opdracht weigert een seizoen dat niet in de lijst staat (`oldStandingsPages` in `apps/importer/src/old-standings.ts`).
-3. Lees het logboek van de stap _Import the final tables on the host_.
+3. Lees het logboek van de stap _Import on the host_.
    Daar staat per seizoen een regel, zoals `Table 1991/92: 20 clubs of the Eerste divisie for 1992-05-24`.
    Aan het eind staat `Tables: 20 of 20 stored.`
    Een tweede run verandert niets.
@@ -365,7 +367,7 @@ Start hem na een wijziging in de lezers van de selectie, en eenmalig vanaf 1990/
 2. Vul het eerste seizoen in, zoals `1990/91`.
    De workflow weigert een andere vorm dan `2025/26`, voordat hij verbinding maakt.
    De opdracht zelf weigert een seizoen dat nog niet begonnen is en het lopende seizoen, want vanaf dat seizoen is er niets te lezen.
-3. Lees het logboek van de stap _Import the squads on the host_.
+3. Lees het logboek van de stap _Import on the host_.
    Daar staat per seizoen een regel, zoals `Squad 2013/14: 16 new, 0 improved, 0 unchanged, from 1 page`, of `Squad 2002/03: no squad page on Wikipedia, so no squad` voor een seizoen zonder pagina.
    Aan het eind staat een samenvatting: `Squads: 36 of 36 read, 6 of them without a page.`
    Een tweede run meldt overal `0 new, 0 improved`.
@@ -387,7 +389,7 @@ Start hem na elke deploy die een stap aan de opdracht toevoegt of wijzigt:
 
 1. Open in GitHub _Actions → Import old site_ en kies _Run workflow_, met de branch `main`.
    De workflow heeft één keuze, `action`: `import` (de standaard) draait de stappen, `report` schrijft alleen het controleverslag en `status` toont de stand van acceptatie (zie hieronder).
-2. Lees het logboek van de stap _Import the old site on the host_.
+2. Lees het logboek van de stap _Import on the host_.
    Daar staat per stap één regel, zoals `Old site, step clubs: 63 new, 6 updated, 22 unchanged, 0 skipped`, met daaronder een regel voor elke nieuwe club en elke club die aan een bestaande is gekoppeld.
    De laatste regel is `Old site: 4 of 4 steps done.`
    Een tweede run meldt overal `0 new, 0 updated`.

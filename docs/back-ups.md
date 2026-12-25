@@ -165,7 +165,7 @@ De workflows hieronder gebruiken hem ook.
 
 ### Voor een import
 
-De vijf workflows die met de hand een import starten (_Import season_, _Import seasons_, _Import squads_, _Import tables_ en _Import old site_ met de actie `import`) en _Clear the input of Fans_ voor een echte run maken zo eerst een dump, met dezelfde Node en hetzelfde bestand met variabelen als de import.
+De vijf workflows die met de hand een import starten (_Import season_, _Import seasons_, _Import squads_, _Import tables_ en _Import old site_ met de actie `import`), op acceptatie en op productie, en _Clear the input of Fans_ voor een echte run maken zo eerst een dump, met dezelfde Node en hetzelfde bestand met variabelen als de import.
 Faalt de dump, dan doet de workflow niets.
 Ze slaan de dump nooit over en proberen een mislukte verbinding niet opnieuw.
 De samenvatting van de run noemt het bestand.

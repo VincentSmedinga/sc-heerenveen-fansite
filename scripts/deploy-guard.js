@@ -4,12 +4,15 @@
 //
 //   node scripts/deploy-guard.js ref       production only: is this a release tag on main?
 //   node scripts/deploy-guard.js secrets   are the secrets there, and do the paths fit?
+//   node scripts/deploy-guard.js import    may an import start on this environment from here?
 //
-// Both read only environment variables: a tag name or a secret never reaches the text of a
+// All read only environment variables: a tag name or a secret never reaches the text of a
 // command. `ref` reads GITHUB_REF and needs the whole history of the repository. `secrets`
-// reads ENVIRONMENT (the name of the GitHub environment), GUIDE (the page that explains it)
-// and the secrets, and writes `ready=true` or `ready=false` to GITHUB_OUTPUT. Nothing here
-// prints a value of a secret: the log is public. Dependency-free.
+// reads ENVIRONMENT (the name of the GitHub environment), GUIDE (the page that explains it),
+// WHAT (`Deploy` or `Import`, for the titles) and the secrets, and writes `ready=true` or
+// `ready=false` to GITHUB_OUTPUT. `import` reads ENVIRONMENT, and for production also what
+// `ref` reads, GITHUB_REPOSITORY and GH_TOKEN. Nothing here prints a value of a secret: the log
+// is public. Dependency-free.
 import { spawnSync } from 'node:child_process'
 import { appendFileSync, readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -22,12 +25,57 @@ const name = String.raw`[A-Za-z0-9_-][A-Za-z0-9._-]*`
 // Folders that the web server publishes. DirectAdmin makes private_html a link to public_html.
 const publicFolders = ['public_html', 'private_html']
 
+/**
+ * Whether an import may start. Acceptance takes every ref that its environment allows.
+ * Production takes a release tag only, and no import while a deploy to production runs or
+ * waits: GitHub keeps one waiting run for each concurrency group, so a newer import would take
+ * the place of a waiting deploy. Returns the lines for the log and the exit code.
+ */
+export function checkImport(env, { cwd = process.cwd() } = {}) {
+  const refuse = (problem) => ({
+    code: 1,
+    lines: [`::error title=Import refused::${problem} Nothing was imported. See docs/productie.md.`],
+  })
+
+  if (env['ENVIRONMENT'] === 'acceptatie') {
+    return { code: 0, lines: [] }
+  }
+
+  if (env['ENVIRONMENT'] !== 'productie') {
+    return refuse('there is no environment with this name.')
+  }
+
+  const { problem, version } = release(env, cwd)
+
+  if (problem !== undefined) {
+    return refuse(`${problem} Choose the tag that is on production under "Use workflow from".`)
+  }
+
+  const runs = spawnSync(
+    'gh',
+    [
+      'api',
+      `repos/${env['GITHUB_REPOSITORY']}/actions/workflows/production.yml/runs?per_page=100`,
+      '--jq',
+      '.workflow_runs[] | select(.status != "completed") | .html_url',
+    ],
+    { encoding: 'utf8', env },
+  )
+
+  if (runs.status !== 0) {
+    return refuse('GitHub did not say whether a deploy to production is running. Start the import again.')
+  }
+
+  if (runs.stdout.trim() !== '') {
+    return refuse('a deploy to production is running or waiting. Start the import again when it has finished.')
+  }
+
+  return { code: 0, lines: [`Version ${version} is a release on main, and no deploy is running.`] }
+}
+
 /** Checks the ref of this run against main and package.json. Returns the lines and the code. */
 export function checkRef(env, { cwd = process.cwd() } = {}) {
-  const onMain =
-    spawnSync('git', ['merge-base', '--is-ancestor', 'HEAD', 'refs/remotes/origin/main'], { cwd }).status === 0
-  const { version } = JSON.parse(readFileSync(`${cwd}/package.json`, 'utf8'))
-  const problem = refProblem({ onMain, ref: env['GITHUB_REF'], version })
+  const { problem, version } = release(env, cwd)
 
   return problem === undefined
     ? { code: 0, lines: [`Version ${version} is a release on main.`] }
@@ -38,18 +86,18 @@ export function checkRef(env, { cwd = process.cwd() } = {}) {
 }
 
 /**
- * Checks the secrets of a deploy. Returns the lines for the log, whether the deploy may copy
- * (`ready`) and the exit code: a missing secret skips the copy and stays green, a wrong path
- * stops the run.
+ * Checks the secrets of a deploy or an import. Returns the lines for the log, whether the run
+ * may connect to the host (`ready`) and the exit code: a missing secret skips that and stays
+ * green, a wrong path stops the run.
  */
 export function checkSecrets(env) {
-  const { ENVIRONMENT: environment, GUIDE: guide } = env
+  const { ENVIRONMENT: environment, GUIDE: guide, WHAT: what = 'Deploy' } = env
   const missing = requiredSecrets.find((secret) => !env[secret])
 
   if (missing !== undefined) {
     return {
       code: 0,
-      lines: [`::notice title=Deploy skipped::${missing} is not set in the environment ${environment}. See ${guide}.`],
+      lines: [`::notice title=${what} skipped::${missing} is not set in the environment ${environment}. See ${guide}.`],
       ready: false,
     }
   }
@@ -58,7 +106,7 @@ export function checkSecrets(env) {
 
   return problem === undefined
     ? { code: 0, lines: [], ready: true }
-    : { code: 1, lines: [`::error title=Deploy stopped::${problem} See ${guide}.`], ready: false }
+    : { code: 1, lines: [`::error title=${what} stopped::${problem} See ${guide}.`], ready: false }
 }
 
 /** Why the paths of a deploy to `environment` are refused, or undefined when they are fine. */
@@ -123,12 +171,21 @@ function isInProduction(path) {
   return inside.test(path) && path.split('/').filter((part) => part === 'domains').length === 1
 }
 
+/** The version of this checkout, and why the ref of this run is no release of it. */
+function release(env, cwd) {
+  const onMain =
+    spawnSync('git', ['merge-base', '--is-ancestor', 'HEAD', 'refs/remotes/origin/main'], { cwd }).status === 0
+  const { version } = JSON.parse(readFileSync(`${cwd}/package.json`, 'utf8'))
+
+  return { problem: refProblem({ onMain, ref: env['GITHUB_REF'], version }), version }
+}
+
 if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [command, ...rest] = process.argv.slice(2)
-  const checks = { ref: checkRef, secrets: checkSecrets }
+  const checks = { import: checkImport, ref: checkRef, secrets: checkSecrets }
 
   if (!Object.hasOwn(checks, command ?? '') || rest.length > 0) {
-    console.error('Usage: node scripts/deploy-guard.js ref|secrets')
+    console.error('Usage: node scripts/deploy-guard.js import|ref|secrets')
     process.exit(2)
   }
 

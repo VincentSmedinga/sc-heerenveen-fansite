@@ -12,3 +12,5 @@
 - **Nadeel:** een lange import houdt de groep `acceptance` vast, dus een deploy wacht tot de import klaar is.
   Een run van één seizoen duurde 10 tot 15 seconden, dus de wachttijd is een paar minuten.
 - **Alternatieven:** een matrix met een run per seizoen (de groep `acceptance` houdt één wachtende run vast, dus runs vervangen elkaar); een lus in bash in de workflow (zonder test); het bestaande `import-season.yml` met een tweede invoer (de workflow voor één seizoen blijft eenvoudig).
+- **Later:** zie _De vijf imports delen een actie, en een eerste taak zonder omgeving mag weigeren_: de workflows kunnen ook op productie.
+  De lus in de importer en de tijdslimiet blijven; de groep staat nu op de taak.

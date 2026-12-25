@@ -281,6 +281,33 @@ Na de lancering zijn dit de echte inzendingen en verhalen van fans.
 - `tail -n 4 ~/fansite-back-up-productie.log` toont na de eerste nacht een regel `Dumped …`.
 - Je logt op `/beheer` in met je eigen account.
 
+## Een import op productie
+
+Na de kopie staan de gegevens van productie los van die van acceptatie.
+Verandert de importer of de wedstrijdgegevens, dan lees je ze op productie opnieuw, na de release met die wijziging.
+Dat doe je met dezelfde vijf workflows als op acceptatie: _Import season_, _Import seasons_, _Import squads_, _Import tables_ en _Import old site_.
+Welke je na welke wijziging start, staat in [`acceptatieomgeving.md`](acceptatieomgeving.md), vanaf _Een afgelopen seizoen importeren_.
+Een agent vraagt eerst.
+
+1. Kijk welke release op productie staat: de tag van de laatste groene run in _Actions → Production_.
+2. Open in GitHub _Actions_, kies de workflow en dan _Run workflow_.
+3. Kies bij _Use workflow from_ die tag, onder _Tags_, en niet de branch `main`.
+   Vul bij `environment` `productie` in en vul de rest in zoals op acceptatie.
+4. Kijk in de samenvatting van de run welke dump hij maakte, en lees het logboek van de laatste stap.
+
+- De eerste taak van de run (_Check the environment and the ref_) weigert met een melding, voordat hij een geheim gebruikt:
+  een branch, een tag die niet op `main` staat of een andere versie heeft dan `package.json`, en elke tag zolang een deploy van productie draait of wacht.
+  Kies bij een branch de tag, en start de import na een deploy opnieuw.
+- Een tag van vóór #2146 kent de keuze `environment` niet: een import op productie kan vanaf de eerste release erna.
+- De import draait op de host met de versie die daar staat, met `~/fansite-productie.env` en de geheimen van de omgeving `productie`.
+  De tag kiest alleen welke versie van de workflow draait.
+- Hij maakt eerst een dump van de database van productie, en importeert niets als die mislukt.
+- Een import en een deploy van productie draaien nooit tegelijk: beide staan in de `concurrency`-groep `production`.
+- GitHub houdt per groep één wachtende run.
+  Start je tijdens een lange import een release, dan wacht de deploy tot de import klaar is.
+  Start je een tweede import terwijl een deploy wacht, dan weigert die, zodat de deploy zijn plek houdt.
+  Een wachtende import kan wel plaatsmaken voor een nieuwere run: staat hij in _Actions_ als geannuleerd, start hem dan opnieuw.
+
 ## Teruggaan
 
 Is een nieuwe versie stuk, dan zijn er twee wegen.
