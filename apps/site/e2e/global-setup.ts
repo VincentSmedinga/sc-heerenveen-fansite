@@ -31,7 +31,7 @@ import { addTestSources } from './test-sources'
 // earlier-squad.ts), and our row in the table of the two seasons before that and of 1990/91
 // (see final-places.ts), and a made-up table of a season with two points for a win (see
 // all-time.ts), and a change of Wikipedia that is held back on one of them (see
-// held-changes.ts), and made-up matches with hattricks (see hattricks.ts), and three older
+// held-changes.ts), and made-up matches with hattricks (see hattricks.ts), and four older
 // matches against Testdorp FC (see older-meetings.ts), with made-up scorers in some of the
 // older seasons (see club-scorers.ts), and
 // a list of stadiums and a list of names of its own for SV Proefdorp (see stadiums.ts and

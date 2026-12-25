@@ -407,7 +407,7 @@ test.describe('the page of a club', () => {
     const group = card.getByRole('group', { name: 'Waar we speelden' })
 
     await expect(group.getByRole('link', { name: 'Alle' })).toHaveAttribute('aria-current', 'page')
-    await expect(card.locator('.hf-match')).toHaveCount(6)
+    await expect(card.locator('.hf-match')).toHaveCount(7)
 
     await group.getByRole('link', { name: 'Uit' }).click()
 
@@ -428,8 +428,8 @@ test.describe('the page of a club', () => {
   test('has the card Doelpuntenmakers for a club with five matches, in both choices, and none for fewer', async ({
     page,
   }) => {
-    // Testdorp FC has five played matches in the league (see older-meetings.ts), so the card is
-    // there with both choices, after Uitslagen geteld. Voorbeeld United has four.
+    // Testdorp FC has at least five played matches in the league (see older-meetings.ts), so
+    // the card is there with both choices, after Uitslagen geteld. Voorbeeld United has four.
     for (const choice of ['', '?competitie=eredivisie']) {
       await page.goto(`/tegenstanders/testdorp-fc${choice}`)
 
