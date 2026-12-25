@@ -5,6 +5,7 @@ import { Card, Heading, Link, Page, Text } from '@fansite/design-system'
 import { email } from '#src/contact'
 import { pageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
+import { youtubeTermsHref } from '#src/register'
 
 // Render on each request: the canonical URL and the Open Graph address come from SITE_ENV,
 // which the build doesn't know.
@@ -148,7 +149,7 @@ export default function PrivacyPage() {
           </Text>
         </Card>
       </Page.Cell>
-      <Page.Section area="side" aria-label="Wat de hosting en je browser bewaren, andere sites en vragen">
+      <Page.Section area="side" aria-label="Wat de hosting en je browser bewaren, de Sportcast, andere sites en vragen">
         <Card aria-labelledby="hosting">
           <Heading anchor id="hosting" level={2}>
             Wat de hosting bewaart
@@ -182,6 +183,27 @@ export default function PrivacyPage() {
             een jaar na het inloggen. Daarnaast bewaart je browser een teken met je schermnaam, zodat de kop op elke
             pagina je initialen toont. Dat teken gaat nergens heen. Een cookiemelding vragen we niet: dit cookie is
             nodig voor iets waar je zelf om vraagt, en het volgt niemand.
+          </Text>
+        </Card>
+        <Card aria-labelledby="sportcast">
+          <Heading anchor id="sportcast" level={2}>
+            De Sportcast en YouTube
+          </Heading>
+          <Text>
+            De afleveringen van de Sportcast halen we bij YouTube op, met YouTube API Services. Onze server doet dat. Je
+            browser vraagt niets aan YouTube, en we sturen YouTube niets over jou. We bewaren alleen de titel, de link,
+            de tijd en de duur van een aflevering.
+          </Text>
+          <Text>
+            Klik je op een aflevering, dan ga je naar YouTube. Daar gelden de{' '}
+            <Link href={youtubeTermsHref} icon="external-link">
+              voorwaarden van YouTube
+            </Link>{' '}
+            en het{' '}
+            <Link href="https://www.google.com/policies/privacy" icon="external-link">
+              privacybeleid van Google
+            </Link>
+            .
           </Text>
         </Card>
         <Card aria-labelledby="andere-sites" surface="soft">

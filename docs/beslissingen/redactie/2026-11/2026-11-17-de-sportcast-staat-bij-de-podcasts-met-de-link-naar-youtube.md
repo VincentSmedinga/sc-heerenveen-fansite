@@ -8,3 +8,5 @@
 - **Waarom:** het volgt de regels voor podcasts in het hoofdstuk Redactie en principe 3 (geen verzoeken naar derden).
   Een eigen soort "video" is meer werk voor één bron.
 - **Alternatieven:** een eigen blok Video met `kind` `video`.
+- **Later:** zie _De Sportcast blijft, via YouTube, met een lichte vorm van de vermeldingen_: "YouTube" staat ook bij elke aflevering, en `/privacy` heeft een kaart.
+  De rest blijft gelden.
