@@ -102,7 +102,14 @@ async function appearanceOf(shirtNumber: number, ours = true) {
   return String(rows.find((row) => row.ours === ours && row.shirtNumber === shirtNumber)?.id ?? 0)
 }
 
-const event = (fields: Partial<LiveEventInput>): LiveEventInput => ({ extra: '', kant: 'wij', minuut: '', ...fields })
+// A goal of ours needs a choice for the assist (#2300): "Onbekend" unless a test says more.
+const event = (fields: Partial<LiveEventInput>): LiveEventInput => ({
+  assist: 'onbekend',
+  extra: '',
+  kant: 'wij',
+  minuut: '',
+  ...fields,
+})
 const add = (kind: 'doelpunt' | 'kaart' | 'wissel', fields: Partial<LiveEventInput>) =>
   addLiveEvent(database.db, userId, matchId, kind, event(fields))
 const log = () => database.db.select().from(auditLog).orderBy(asc(auditLog.id))
@@ -162,6 +169,45 @@ describe('addLiveEvent for a goal', () => {
     // A goal for sc Heerenveen by a player of the opponent that is not an own goal.
     expect(await add('doelpunt', { minuut: '50', speler: await appearanceOf(9) })).toMatchObject({ status: 'saved' })
     expect((await database.db.select().from(matchReports))[0]?.status).toBe('bezig')
+  })
+})
+
+describe('the assist of a goal in the live screen (#2300)', () => {
+  const goalAt = async (minute: number) =>
+    (await database.db.select().from(matchGoals).where(eq(matchGoals.minute, minute)))[0]
+
+  it('refuses a goal of ours without a choice, with the error at the field', async () => {
+    expect(await add('doelpunt', { assist: '', minuut: '23', speler: await appearanceOf(9) })).toEqual({
+      errors: {
+        [liveFieldId('doelpunt', 'assist')]: expect.stringContaining(
+          'kies wie de assist gaf, Geen assist of Onbekend',
+        ) as string,
+      },
+      status: 'refused',
+    })
+    expect(await goalAt(23)).toBeUndefined()
+  })
+
+  it('stores "Geen assist" as no assist and "Onbekend" as neither', async () => {
+    const speler = await appearanceOf(9)
+
+    await add('doelpunt', { assist: 'geen', minuut: '23', speler })
+    await add('doelpunt', { assist: 'onbekend', minuut: '24', speler })
+
+    expect(await goalAt(23)).toMatchObject({ assistAppearanceId: null, noAssist: true })
+    expect(await goalAt(24)).toMatchObject({ assistAppearanceId: null, noAssist: false })
+  })
+
+  it('asks no choice for a penalty, an own goal or a goal of the opponent', async () => {
+    const speler = await appearanceOf(9)
+
+    for (const [minuut, fields] of [
+      ['23', { soort: 'strafschop', speler }],
+      ['24', { naam: 'Sibbing', soort: 'eigen' }],
+      ['25', { kant: 'zij', naam: 'Sibbing' }],
+    ] as const) {
+      expect(await add('doelpunt', { assist: '', minuut, ...fields })).toMatchObject({ status: 'saved' })
+    }
   })
 })
 

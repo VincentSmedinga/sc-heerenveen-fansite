@@ -1030,6 +1030,13 @@
       "when": 1798201301925,
       "tag": "0146_add_reader_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "5",
+      "when": 1798208007749,
+      "tag": "0147_add_goal_no_assist",
+      "breakpoints": true
     }
   ]
 }

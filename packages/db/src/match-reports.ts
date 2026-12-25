@@ -82,6 +82,7 @@ export type LineUpPlayer = {
  * sent off (a red or yellow-red card), as in `wholeMatches` of `playerSeasonsOf` and with extra
  * time counting as part of the match, `minutes` the minutes from `minutesPlayed`, and `goals`
  * the goals he scored without own goals, `penalties` those of them that were penalties (#2299),
+ * `goalsWithoutAssist` those of the others at which the editors chose "Geen assist" (#2300),
  * and `assists` are the goals he gave. `cleanSheets` are the line-ups in which he was not taken
  * off and not sent off and we conceded no goal, extra time included and a penalty shoot-out not
  * (#1894): it is for the goalkeepers, so the pages read it only for a player whose `personLine`
@@ -95,6 +96,7 @@ export type PlayerReportStats = {
   assists: number
   cleanSheets: number
   goals: number
+  goalsWithoutAssist: number
   matches: number
   minutes: number
   name: string
@@ -625,6 +627,7 @@ export async function readPlayerReportStats(
           assists: 0,
           cleanSheets: 0,
           goals: 0,
+          goalsWithoutAssist: 0,
           matches: 0,
           minutes: 0,
           name: appearance.name,
@@ -710,6 +713,8 @@ export async function readPlayerReportStats(
 
         if (goal.penalty) {
           scoring.penalties++
+        } else if (goal.noAssist) {
+          scoring.goalsWithoutAssist++
         }
 
         if (scorer?.starter === false) {

@@ -195,3 +195,14 @@ describe('the name of a scorer on the quick screen', () => {
     expect(field.closest('form')?.getAttribute('autocomplete')).toBe('off')
   })
 })
+
+describe('the field Assist of a goal on the quick screen (#2300)', () => {
+  it('starts on "Kies…" with "Geen assist" and "Onbekend" above the players', () => {
+    render(<LiveEventForm action={action} kind="doelpunt" opponent="N.E.C." players={players} title="Doelpunt" />)
+
+    const assist = screen.getByLabelText<HTMLSelectElement>('Assist')
+
+    expect(assist.value).toBe('')
+    expect([...assist.options].map((option) => option.text)).toEqual(['Kies…', 'Geen assist', 'Onbekend', '9 Speler 9'])
+  })
+})

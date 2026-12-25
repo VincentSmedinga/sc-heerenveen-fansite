@@ -29,7 +29,7 @@ import {
 
 import type { LiveEventInput, LiveEventRow, LiveKind, LiveMoves, LivePlayer } from '#src/beheer/live-report'
 
-import { cardKindChoices, goalKindChoices } from '#src/beheer/report-fields'
+import { assistChoices, cardKindChoices, goalKindChoices } from '#src/beheer/report-fields'
 
 import type { LiveFormState, LiveRemoveState } from './actions'
 
@@ -270,7 +270,24 @@ export function LiveEventForm({
                   spellCheck={false}
                 />
               </Field>
-              {choose('assist', 'Assist', players, undefined, false)}
+              <Field
+                error={errors[fieldId(kind, 'assist')]}
+                hideOptional
+                hint='Kies bij een doelpunt van sc Heerenveen wie de assist gaf, "Geen assist" of "Onbekend". Bij een strafschop of een eigen doelpunt hoeft dat niet.'
+                id={fieldId(kind, 'assist')}
+                label="Assist"
+                required={false}
+              >
+                <Select defaultValue={values.assist ?? ''} name="assist">
+                  <Select.Option value="">Kies…</Select.Option>
+                  {assistChoices.map((choice) => (
+                    <Select.Option key={choice.value} value={choice.value}>
+                      {choice.label}
+                    </Select.Option>
+                  ))}
+                  {players.map((player) => option(player, false))}
+                </Select>
+              </Field>
               <Field error={errors[fieldId(kind, 'soort')]} id={fieldId(kind, 'soort')} label="Soort doelpunt">
                 <Select defaultValue={values.soort ?? 'gewoon'} name="soort" width="natural">
                   {goalKindChoices.map((choice) => (

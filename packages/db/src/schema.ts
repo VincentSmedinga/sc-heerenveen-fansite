@@ -2172,10 +2172,12 @@ export const matchPenaltyMissReasonMaxLength = 100
  * Wikipedia about the title. `wikipedia_page` stays the title as the match page writes it.
  *
  * `appearance_id` is the player who scored and `assist_appearance_id` the player who gave the
- * assist, in the report of the match (`match_appearances`). Both are empty for a goal without a
- * report, and a deleted appearance leaves the goal itself behind. A report is stored with the
- * goals of the match (see `match_reports`), and then `match_edits` marks the goals as the
- * editors', so the import leaves them alone.
+ * assist, in the report of the match (`match_appearances`). Both are empty for a goal without
+ * a report, and a deleted appearance leaves the goal itself behind. `no_assist` is true when
+ * an editor chose "Geen assist" (#2300): where it is false, an empty assist means that we
+ * don't know it. The imports never set it and never give such a goal an assist. A report is
+ * stored with the goals of the match (see `match_reports`), and then `match_edits` marks the
+ * goals as the editors', so the import leaves them alone.
  *
  * The importer stores the rows in the order they are shown, so the order of `id` breaks a tie
  * between two goals in the same minute. A match has none of them when the page did not name
@@ -2204,6 +2206,7 @@ export const matchGoals = mysqlTable(
       (): AnyMySqlColumn => matchAppearances.id,
       { onDelete: 'set null' },
     ),
+    noAssist: boolean('no_assist').notNull().default(false),
   },
   (table) => [
     index('match_goals_match_id_idx').on(table.matchId),

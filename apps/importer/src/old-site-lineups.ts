@@ -441,7 +441,9 @@ async function storeReport(
     const link = aligned ? wanted.goalLinks[index] : undefined
     const appearanceId =
       link?.appearance === undefined || link.appearance === null ? null : (idOf(link.appearance) ?? null)
-    const assistAppearanceId = link?.assist === undefined || link.assist === null ? null : (idOf(link.assist) ?? null)
+    // A goal at which the editors chose "Geen assist" never gets one from an import (#2300).
+    const assist = goal.noAssist ? null : (link?.assist ?? null)
+    const assistAppearanceId = assist === null ? null : (idOf(assist) ?? null)
 
     if (goal.appearanceId !== appearanceId || goal.assistAppearanceId !== assistAppearanceId) {
       await db.update(matchGoals).set({ appearanceId, assistAppearanceId }).where(eq(matchGoals.id, goal.id))

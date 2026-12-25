@@ -58,12 +58,14 @@ import {
   emptySide,
   formationValueOf,
   halfTimeValuesOf,
+  noAssistChoice,
   otherPlayer,
   playerOf,
   type ReportSquadPlayer,
   type ReportValues,
   type Row,
   type Side,
+  unknownAssistChoice,
 } from './report-fields'
 import { checkReportForm } from './report-form'
 
@@ -884,6 +886,7 @@ export async function saveReport(
             assistAppearanceId: goal.assist === null ? null : appearance(goal.assist),
             matchId: id,
             minute: goal.minute,
+            noAssist: goal.noAssist,
             ours: goal.ours,
             ownGoal: goal.ownGoal,
             penalty: goal.penalty,
@@ -1035,7 +1038,8 @@ export function valuesOfReport(
   for (const goal of goals) {
     values[sideOf(goal.ours)].doelpunt.push({
       ...moment(goal),
-      assist: refWithSide(goal.assistAppearanceId),
+      // A goal without an assist that the editors did not mark is "Onbekend" (#2300).
+      assist: goal.noAssist ? noAssistChoice : refWithSide(goal.assistAppearanceId) || unknownAssistChoice,
       naam: goal.appearanceId === null ? goal.name : '',
       soort: goal.ownGoal ? 'eigen' : goal.penalty ? 'strafschop' : 'gewoon',
       speler: refWithSide(goal.appearanceId),
@@ -1085,6 +1089,7 @@ function planSignature(plan: SourcedPlan, known: readonly (undefined | { id: num
       goal.ours,
       goal.appearance,
       goal.assist,
+      goal.noAssist,
       goal.minute,
       goal.stoppageMinutes,
       goal.sourceName,
@@ -1214,6 +1219,7 @@ function storedSignature(stored: StoredMatchReport) {
       goal.ours,
       at(goal.appearanceId),
       at(goal.assistAppearanceId),
+      goal.noAssist,
       goal.minute,
       goal.stoppageMinutes,
       goal.sourceName,

@@ -749,6 +749,7 @@ describe('the numbers of the players from the reports', () => {
     assists: 0,
     cleanSheets: 0,
     goals: 0,
+    goalsWithoutAssist: 0,
     matches: 0,
     minutes: 0,
     penalties: 0,
@@ -767,6 +768,16 @@ describe('the numbers of the players from the reports', () => {
     yellowCards: 0,
     yellowRedCards: 0,
   }
+
+  it('counts the goals with "Geen assist" apart, without the penalties (#2300)', async () => {
+    const { oyen } = await season3()
+    await database.db.update(matchGoals).set({ noAssist: true })
+
+    const found = (await statsOf(season)).find((stats) => stats.playerId === oyen)
+
+    // Two goals, one of them a penalty, which counts as a penalty only.
+    expect(found).toMatchObject({ goals: 2, goalsWithoutAssist: 1, penalties: 1 })
+  })
 
   it('adds up the matches, the line-ups, the substitutions, the minutes, the goals, the assists and the cards', async () => {
     const { bank, oyen, vos } = await season3()

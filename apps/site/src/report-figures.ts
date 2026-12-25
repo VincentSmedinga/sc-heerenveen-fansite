@@ -97,29 +97,32 @@ export const involvementMinGoals = 10
 /**
  * The percentage of those goals that must have an assist: 70. A total of goals and assists puts
  * players in an order, and that order is unfair when the assists are missing. A penalty never
- * has an assist, so the goals this is counted over leave the penalties out (#2299): they say
- * nothing about how complete the assists are. The card Assists has no such limit: its figure
+ * has an assist, and neither has a goal at which the editors chose "Geen assist" (#2300), so
+ * the goals this is counted over leave both out (#2299): they say nothing about how complete
+ * the assists are. The card Assists has no such limit: its figure
  * only says how many assists we know.
  */
 export const involvementMinAssistPercent = 70
 
 /**
  * Whether a season has the card Betrokken bij doelpunten (#2289): the reports cover it
- * (`reportsCoverSeason`), they have at least `involvementMinGoals` goals of our players, and at
- * least `involvementMinAssistPercent` per cent of those goals has an assist. The goals are
- * those that can have an assist: a penalty never has one, and an own goal is not counted for a
- * player at all (#2299). The figures are those of the whole season, whatever competition the
- * reader chose, so the card does not come and go with the switch.
+ * (`reportsCoverSeason`), they have at least `involvementMinGoals` goals of our players, and
+ * at least `involvementMinAssistPercent` per cent of the goals that can have an assist has
+ * one. A penalty never has one, an own goal is not counted for a player at all (#2299), and a
+ * goal with "Geen assist" had none (#2300); the last still counts for `involvementMinGoals`.
+ * The figures are those of the whole season, whatever competition the reader chose, so the
+ * card does not come and go with the switch.
  */
 export function hasGoalInvolvement(figures: Pick<ReportFigures, 'known' | 'played' | 'players'>): boolean {
   const goals = figures.players.reduce((total, player) => total + player.goals - player.penalties, 0)
   const assists = figures.players.reduce((total, player) => total + player.assists, 0)
+  const withoutAssist = figures.players.reduce((total, player) => total + player.goalsWithoutAssist, 0)
 
   return (
     reportsCoverSeason(figures) &&
     goals >= involvementMinGoals &&
     // Whole numbers, so exactly 70% counts and no rounding decides.
-    assists * 100 >= goals * involvementMinAssistPercent
+    assists * 100 >= (goals - withoutAssist) * involvementMinAssistPercent
   )
 }
 

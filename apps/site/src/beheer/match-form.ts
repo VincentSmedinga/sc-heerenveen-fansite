@@ -43,7 +43,7 @@ export const isKnockout = (competition: Match['competition']) => knockoutCompeti
 /** A goal as entered: a row of `match_goals` without its numbers. */
 export type EntryGoal = Omit<
   MatchGoal,
-  'appearanceId' | 'assistAppearanceId' | 'id' | 'matchId' | 'personId' | 'sourceName'
+  'appearanceId' | 'assistAppearanceId' | 'id' | 'matchId' | 'noAssist' | 'personId' | 'sourceName'
 > & {
   /**
    * What the import stored of the goal, and the players of its report; the form can not give
@@ -51,6 +51,7 @@ export type EntryGoal = Omit<
    */
   appearanceId?: null | number
   assistAppearanceId?: null | number
+  noAssist?: boolean
   personId?: null | number
   /** The name that is stored: the one of the source (`match_goals.player`). */
   player: string
