@@ -850,9 +850,11 @@ const laterTable = (title: string) => (
   <DataTable caption={`${title}: de leeftijd van de selectie`} columns={laterColumns} rows={laterRows} />
 )
 
-const renderLater = (inlineSize: string, id: string, title: string, children?: ReactNode) => (
+const renderLater = (inlineSize: string, id: string, title: string, children?: ReactNode, beside = false) => (
   <div data-later={id} style={{ inlineSize }}>
-    <DataTable.More about={`kolommen van ${title}`}>{children ?? laterTable(title)}</DataTable.More>
+    <DataTable.More about={`kolommen van ${title}`} beside={beside}>
+      {children ?? laterTable(title)}
+    </DataTable.More>
   </div>
 )
 
@@ -914,6 +916,7 @@ export const MoreColumnsOnlyLater = meta.story({
           {laterTable('Thuis, breed')}
           {laterTable('Uit, breed')}
         </>,
+        true,
       )}
       {renderLater(
         '16rem',
@@ -923,6 +926,7 @@ export const MoreColumnsOnlyLater = meta.story({
           {laterTable('Thuis, smal')}
           {laterTable('Uit, smal')}
         </>,
+        true,
       )}
     </>
   ),
