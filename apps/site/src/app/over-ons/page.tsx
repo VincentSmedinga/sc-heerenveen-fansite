@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { Card, Heading, Link, Page, Text } from '@fansite/design-system'
+import { Card, Heading, Link, List, Page, Strong, Text } from '@fansite/design-system'
 
 import { email } from '#src/contact'
 import { pageMetadata } from '#src/metadata'
@@ -18,9 +18,9 @@ const EmailLink = () => (
   </Link>
 )
 
-// Who we are and how we work, each in a few sentences, and in the sidebar where the data comes
-// from and what can go wrong with it, and how to put the site on the Home Screen. What we do
-// with data is on its own page, Privacy.
+// Who we are, what we stand for in a short list and where to read more. In the sidebar: where
+// the data comes from and what can go wrong with it, and how to put the site on the Home
+// Screen. What we do with data is on its own page, Privacy.
 export default function AboutPage() {
   return (
     <>
@@ -33,35 +33,53 @@ export default function AboutPage() {
             Wie we zijn
           </Heading>
           <Text appearance="intro">
-            De sc Heerenveen Fansite is een site van fans, voor fans, met de koppen over sc Heerenveen op één plek.
+            De sc Heerenveen Fansite zet de koppen over sc Heerenveen op één plek, met de wedstrijden en de spelers
+            erbij.
           </Text>
           <Text>
-            We schrijven niks over en we passen niks aan. We hebben geen advertenties, geen abonnementen en geen
-            winstoogmerk. Bij de site hoort ook{' '}
+            Vincent Smedinga begon de site in 1997. In die jaren hielpen veel mensen mee, aan de site en aan het forum,
+            en ook nu weer. De laatste versie liep tot 2006, en in 2026 is de site terug. Bij de site hoort ook{' '}
             <Link href="https://forum.heerenveen.org" icon="external-link">
               ons forum
             </Link>
             , waar fans met elkaar praten.
           </Text>
-          <Text>
-            Vincent Smedinga begon de site in 1997. In die jaren hielpen veel mensen mee, aan de site en aan het forum,
-            en ook nu weer. De laatste versie liep tot 2006, en in 2026 is de site terug.
-          </Text>
-          <Heading anchor id="hoe-we-werken" level={2}>
-            Hoe we werken
+          <Heading anchor id="waar-we-voor-staan" level={2}>
+            Waar we voor staan
+          </Heading>
+          <List loose>
+            <List.Item>
+              <Strong>Voor en door fans.</Strong> We doen dit voor niks, omdat we het leuk vinden. Geen advertenties,
+              geen abonnementen en geen cookies die je volgen.
+            </List.Item>
+            <List.Item>
+              <Strong>Het verhaal lees je bij de schrijver.</Strong> We tonen de kop, de link en de naam van de bron. We
+              kopiëren en plakken niks.
+            </List.Item>
+            <List.Item>
+              <Strong>De hele geschiedenis telt.</Strong> Niet alleen de finale, ook die ene invalbeurt in 1998. Weet
+              jij meer? <Link href="/meehelpen">Help gerust mee</Link>.
+            </List.Item>
+            <List.Item>
+              <Strong>Iedereen moet erbij kunnen.</Strong> Ook als je grote letters, duidelijk contrast, een toetsenbord
+              of een schermlezer gebruikt.
+            </List.Item>
+            <List.Item>
+              <Strong>We zijn open over hoe we het doen.</Strong> AI helpt ons bouwen en schrijven, wij kiezen wat erop
+              komt. Een fout? Zeg het, dan zoeken we het uit.
+            </List.Item>
+          </List>
+          <Heading anchor id="goed-om-te-weten" level={2}>
+            Goed om te weten
           </Heading>
           <Text>
-            Van elk bericht tonen we de kop, de link en de naam van de bron. Een intro of een foto alleen als de bron
-            ons daar toestemming voor geeft. Welke media we volgen, lees je bij{' '}
-            <Link href="/bronnen">Onze bronnen</Link>.
+            Welke media we volgen, lees je bij <Link href="/bronnen">Onze bronnen</Link>. Wat we met je gegevens doen,
+            lees je bij <Link href="/privacy">Privacy</Link>.
           </Text>
           <Text>
             Ben je uitgever en wil je dat we iets veranderen of weghalen? Vul het formulier bij{' '}
             <Link href="/contact">Contact</Link> in, of mail naar <EmailLink />. We pakken je verzoek zo snel mogelijk
             op.
-          </Text>
-          <Text>
-            Wat we met je gegevens doen, lees je bij <Link href="/privacy">Privacy</Link>.
           </Text>
         </Page.Cell>
         <Page.Section area="side" aria-label="Over de gegevens">
