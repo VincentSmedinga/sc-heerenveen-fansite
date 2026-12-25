@@ -25,3 +25,4 @@
   Een verhaal met een visuele wijziging houdt zijn Reviewer, want axe ziet geen hover, focus, alt-teksten of de redactieregels.
 - **Later:** sinds 24 november 2026 vraagt niet de Builder maar de Coördinator de projecteigenaar om Fable, bij het goedkeuren van de specificatie, en staat het antwoord in de brief (zie _De reviewer op Fable staat vooraf in de brief_).
 - **Later:** zie _De reviewer komt uit de plugin_ (29 november 2026): Sonnet en de pull requests zonder reviewer blijven, en de reviewer is nu `roles:reviewer`.
+- **Later:** zie _Een wijziging aan de pagina Gegevens tonen krijgt een reviewer_ (25 december 2026): `showing-data.mdx` is een derde uitzondering, de rest blijft gelden.

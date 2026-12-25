@@ -312,7 +312,7 @@ De toon van de site zelf, van fan tot fan, en de schrijfwijze van spelers, datum
 - Een pull request krijgt geen reviewer als hij alleen Markdown of MDX in `docs/` of `packages/design-system/src/docs/` wijzigt, of verhalen (`*.stories.tsx`) zonder visuele wijziging, zoals een titel, een beschrijving of commentaar.
   Voor die wijzigingen toetst CI de opmaak, de types en de build van Storybook, en dat is alles wat er te controleren valt.
   Een verhaal dat iets visueels verandert, houdt zijn reviewer: geen enkele machine toetst het in licht en donker, op toegankelijkheid of aan de redactieregels.
-  Twee bestanden zijn een uitzondering, omdat het de checklists van de reviewer zelf zijn: `docs/toegankelijkheid.md` en `packages/design-system/src/docs/editorial.mdx`.
+  Drie bestanden zijn een uitzondering, omdat de reviewer er zelf mee controleert: `docs/toegankelijkheid.md`, `packages/design-system/src/docs/editorial.mdx` en `packages/design-system/src/docs/showing-data.mdx`.
   Al het andere houdt zijn reviewer, ook de bestanden voor agents en beveiliging: `.claude/`, `.github/`, `AGENTS.md`, `CONTRIBUTING.md` en `SECURITY.md`.
   Zonder reviewer loopt de maker de drie checklists zelf door en schrijft in de beschrijving "Geen reviewer: de pull request wijzigt alleen verhalen of documentatie." in plaats van de vakjes voor de review.
   De projecteigenaar kan altijd om een reviewer vragen.
