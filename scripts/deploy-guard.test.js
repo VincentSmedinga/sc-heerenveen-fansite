@@ -2,12 +2,12 @@
 // the workflows of the deploys use it in the right order.
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 
-import { checkRef, checkSecrets, pathProblem, refProblem, requiredSecrets } from './deploy-guard.js'
+import { checkImport, checkRef, checkSecrets, pathProblem, refProblem, requiredSecrets } from './deploy-guard.js'
 
 const script = path.join(import.meta.dirname, 'deploy-guard.js')
 const read = (file) => readFileSync(new URL(`../.github/${file}`, import.meta.url), 'utf8')
@@ -136,6 +136,15 @@ describe('the secrets of a deploy', () => {
     assert.doesNotMatch(result.lines.join(), /acc\.sc|account|host\.example|made-up/u)
   })
 
+  it('names an import as such, and keeps an import of production to the folder of production', () => {
+    const skipped = checkSecrets({ ...secrets, SSH_HOST: '', WHAT: 'Import' })
+    const stopped = checkSecrets({ ...secrets, DEPLOY_PATH: `${acceptance}/app`, DOCUMENT_ROOT: '', WHAT: 'Import' })
+
+    assert.match(skipped.lines.join(), /^::notice title=Import skipped::/u)
+    assert.match(stopped.lines.join(), /^::error title=Import stopped::DEPLOY_PATH /u)
+    assert.equal(stopped.code, 1)
+  })
+
   it('writes the outcome for the steps after it, as the workflow runs it', () => {
     const folder = mkdtempSync(path.join(tmpdir(), 'guard-'))
     const output = path.join(folder, 'output')
@@ -212,6 +221,61 @@ describe('the ref of a deploy to production', () => {
       git('update-ref', 'refs/remotes/origin/main', 'HEAD')
       git('checkout', '--quiet', 'HEAD~1')
       assert.equal(check().code, 0)
+    })
+
+    describe('and an import', () => {
+      // A `gh` of the test: it writes what it is asked, and answers with the runs or fails.
+      const run = ({ environment = 'productie', gh = 'exit 0', ref = 'refs/tags/v1.2.3' } = {}) => {
+        writeFileSync(path.join(folder, 'gh'), `#!/usr/bin/env bash\necho "$@" > "${folder}/asked"\n${gh}\n`)
+        chmodSync(path.join(folder, 'gh'), 0o755)
+
+        return checkImport(
+          {
+            ENVIRONMENT: environment,
+            GITHUB_REF: ref,
+            GITHUB_REPOSITORY: 'owner/repository',
+            PATH: `${folder}:${process.env.PATH}`,
+          },
+          { cwd: folder },
+        )
+      }
+
+      it('takes every ref on acceptance, and asks GitHub nothing', () => {
+        assert.deepEqual(run({ environment: 'acceptatie', gh: 'exit 1', ref: 'refs/heads/main' }), {
+          code: 0,
+          lines: [],
+        })
+        assert.throws(() => readFileSync(path.join(folder, 'asked')))
+      })
+
+      it('takes a release tag on production while no deploy runs or waits', () => {
+        assert.equal(run().code, 0)
+        assert.match(
+          readFileSync(path.join(folder, 'asked'), 'utf8'),
+          /^api repos\/owner\/repository\/actions\/workflows\/production\.yml\/runs\?per_page=100 --jq .*status != "completed"/u,
+        )
+      })
+
+      it('refuses a branch on production, and says what to choose', () => {
+        const result = run({ ref: 'refs/heads/main' })
+
+        assert.equal(result.code, 1)
+        assert.match(result.lines.join(), /^::error title=Import refused::only a tag vX\.Y\.Z .*Use workflow from/u)
+      })
+
+      it('refuses production while a deploy runs or waits, or when GitHub does not say', () => {
+        const busy = run({ gh: "echo 'https://github.example/run/1'" })
+        const unknown = run({ gh: 'exit 1' })
+
+        assert.equal(busy.code, 1)
+        assert.match(busy.lines.join(), /a deploy to production is running or waiting/u)
+        assert.equal(unknown.code, 1)
+        assert.match(unknown.lines.join(), /did not say/u)
+      })
+
+      it('refuses an environment it does not know', () => {
+        assert.match(run({ environment: 'test' }).lines.join(), /no environment/u)
+      })
     })
 
     it('refuses a commit that main does not have', () => {

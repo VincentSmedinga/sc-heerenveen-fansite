@@ -1,22 +1,29 @@
-# Reads the match data of the old fansite (1990 to 2007) into the database of the acceptance
-# environment, by running `import.mjs --old-site` on the host over SSH. Started by hand, with one
-# input, the action: `import` (the default) runs the steps, `report` runs `--old-site --report`,
-# which writes the check report as Markdown and nothing to the database, and shows it in the
-# summary of the run. `status` runs `--status`, which reads the health of the feeds and the
-# counts of the persons and the formations, writes nothing either, and shows the result in the
-# summary too, so the owner can see what is on acceptance without access to the host. The
-# command reads the files in the repository that were deployed with the app
-# (apps/importer/data/oude-fansite) and runs its steps in a fixed order. A second run changes
-# nothing. It uses the environment and the secrets of acceptance.yml, and
-# docs/acceptatieomgeving.md says how to start it. Until the secrets are there, it skips the
-# import with a notice, so the run stays green. Run it again after a step is added to the
-# command, once the new version is deployed.
+# Reads the match data of the old fansite (1990 to 2007) into the database of acceptance or production, by running
+# `import.mjs --old-site` on the host over SSH. Started by hand, with the environment (acceptatie, the default, or
+# productie) and the action: `import` (the default) runs the steps, `report` runs `--old-site --report`, which writes
+# the check report as Markdown and nothing to the database, and shows it in the summary of the run. `status` runs
+# `--status`, which reads the health of the feeds and the counts of the persons and the formations, writes nothing
+# either, and shows the result in the summary too, so the owner can see what is on the host without access to it. The
+# command reads the files in the repository that were deployed with the app (apps/importer/data/oude-fansite) and runs
+# its steps in a fixed order. A second run changes nothing. Run it again after a step is added to the command, once the
+# new version is deployed.
+# The steps are in .github/actions/import, after the check of
+# .github/workflows/import-guard.yml. docs/acceptatieomgeving.md says how to start it, and docs/productie.md what
+# differs on production. Until the secrets are there, it skips the import with a notice, so the run stays green.
 
 name: Import old site
 
 on:
   workflow_dispatch:
     inputs:
+      environment:
+        default: acceptatie
+        description: acceptatie, or productie from the release tag that is live there
+        options:
+          - acceptatie
+          - productie
+        required: true
+        type: choice
       action:
         default: import
         description: import runs the steps, report only writes the check report, status shows the status of the import
@@ -30,129 +37,63 @@ on:
 permissions:
   contents: read
 
-# The same group as acceptance.yml, so an import never runs next to a deploy, and a running one
-# finishes. GitHub keeps one waiting run per group, so start the import again if a newer run
-# took its place.
-concurrency:
-  cancel-in-progress: false
-  group: acceptance
-
 jobs:
+  check:
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/import-guard.yml
+    with:
+      environment: ${{ inputs.environment }}
+
   import:
-    name: Import the old site on acceptance
+    name: Import the old site on ${{ inputs.environment }}
+    needs: check
     runs-on: ubuntu-latest
     # The files hold 671 matches and 91 clubs. The command writes to the database (the actions
     # report and status do not even write), and asks Wikipedia about the players without a
     # person and, for the report, for the page with the cross table of each season. It takes
     # seconds, and the report under a minute. 30 minutes leaves room for a slow host.
     timeout-minutes: 30
+    # The group of the deploys of the environment, so an import never runs next to a deploy, and a running one
+    # finishes. It is on this job, so a run that the check refuses never takes the waiting place in the group.
+    # GitHub keeps one waiting run per group, so start the import again if a newer run took its place.
+    concurrency:
+      cancel-in-progress: false
+      group: ${{ inputs.environment == 'productie' && 'production' || 'acceptance' }}
     environment:
-      name: acceptatie
-      url: https://acc.sc.heerenveen.org
+      name: ${{ inputs.environment }}
+      url: ${{ inputs.environment == 'productie' && 'https://sc.heerenveen.org' || 'https://acc.sc.heerenveen.org' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # The action reaches the steps only through an environment variable, never in the text of a
-      # command, and it is checked before anything connects. The workflow chooses the arguments
-      # of the command from the three words below, so nothing a person typed ends up on the host.
-      - name: Check the action
+      # command, and it is checked before anything connects. The options of the command come from
+      # the three words below, so nothing a person typed ends up on the host. Only `import` writes,
+      # so only `import` backs up first.
+      - id: action
+        name: Check the action
         shell: bash
         env:
           ACTION: ${{ inputs.action }}
-        run: |
-          if [ "$ACTION" != "import" ] && [ "$ACTION" != "report" ] && [ "$ACTION" != "status" ]; then
-            echo "::error title=Action refused::The action must be import, report or status."
-            exit 1
-          fi
-
-      - id: secrets
-        name: Check the secrets
-        env:
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-        run: |
-          for name in DEPLOY_PATH SSH_HOST SSH_KNOWN_HOSTS SSH_PRIVATE_KEY SSH_USER; do
-            if [ -z "${!name}" ]; then
-              echo "::notice title=Import skipped::$name is not set in the environment acceptatie. See docs/acceptatieomgeving.md."
-              echo "ready=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          done
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-
-      - name: Set up SSH
-        if: steps.secrets.outputs.ready == 'true'
-        env:
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-        run: |
-          umask 077
-          mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/acceptance_key
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-
-      # Backs up the database first, so a mistake in a long run costs nothing. The step turns red
-      # when the backup fails, and the steps after it do not run, so nothing is imported without
-      # a backup. scripts/back-up-host.sh is the same step as in the deploys and the other
-      # workflows; the line with the name of the file goes to the summary of the run
-      # (docs/back-ups.md says how to restore it).
-      - name: Back up the database on the host
-        if: steps.secrets.outputs.ready == 'true' && inputs.action == 'import'
-        shell: bash
-        env:
-          BEFORE: import
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          ENV_FILE: fansite-acceptatie.env
-          # A connection that fails is not tried again: start the run again.
-          RETRY_DEADLINE: '0'
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_KEY: acceptance_key
-          SSH_USER: ${{ secrets.SSH_USER }}
-        run: bash scripts/back-up-host.sh
-
-      # Runs the importer as cron does on the host: the Node 24 of the hosting, by its full
-      # path, and DATABASE_URL from the file in the home folder. The output goes to this log and
-      # not to ~/fansite-import.log. ssh exits with the exit code of the command, so a file that
-      # does not fit, a step that fails and a run of cron that holds the lock turn this step red,
-      # and so does `--status` when a feed is unhealthy: it still shows its output first.
-      # The path goes through printf %q, so the remote shell reads it as one word.
-      - name: Import the old site on the host
-        if: steps.secrets.outputs.ready == 'true'
-        shell: bash
-        env:
-          ACTION: ${{ inputs.action }}
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
         run: |
           case "$ACTION" in
-            import) arguments="--old-site" ;;
-            report) arguments="--old-site --report" ;;
-            status) arguments="--status" ;;
-            *) echo "::error title=Action refused::The action must be import, report or status."; exit 1 ;;
-          esac
-          # The report is Markdown on the standard output, the status is plain text. Both go to this
-          # log and to the summary of the run, the status in a code block; the standard error and
-          # the exit code of the command stay as they are. The exit code is kept while the summary
-          # is written, so a status of an unhealthy feed shows first and then turns the step red.
-          set +e
-          ssh -p 26 -i "$HOME/.ssh/acceptance_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-            "$SSH_USER@$SSH_HOST" "/opt/alt/alt-nodejs24/root/usr/bin/node --env-file=\"\$HOME/fansite-acceptatie.env\" $(printf '%q' "$DEPLOY_PATH")/apps/importer/import.mjs $arguments" \
-            | tee "$RUNNER_TEMP/old-site-output.txt"
-          code=${PIPESTATUS[0]}
-          set -e
-          if [ "$ACTION" = "report" ]; then
-            cat "$RUNNER_TEMP/old-site-output.txt" >> "$GITHUB_STEP_SUMMARY"
-          elif [ "$ACTION" = "status" ]; then
-            {
-              echo '```text'
-              cat "$RUNNER_TEMP/old-site-output.txt"
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-          exit "$code"
+            import) printf '%s\n' 'options=--old-site' 'back-up=true' 'summary=' ;;
+            report) printf '%s\n' 'options=--old-site --report' 'back-up=false' 'summary=markdown' ;;
+            status) printf '%s\n' 'options=--status' 'back-up=false' 'summary=text' ;;
+            *) echo "::error title=Action refused::The action must be import, report or status." >&2; exit 1 ;;
+          esac >> "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/import
+        with:
+          environment: ${{ inputs.environment }}
+          options: ${{ steps.action.outputs.options }}
+          back-up: ${{ steps.action.outputs.back-up }}
+          summary: ${{ steps.action.outputs.summary }}
+          deploy-path: ${{ secrets.DEPLOY_PATH }}
+          ssh-host: ${{ secrets.SSH_HOST }}
+          ssh-known-hosts: ${{ secrets.SSH_KNOWN_HOSTS }}
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          ssh-user: ${{ secrets.SSH_USER }}

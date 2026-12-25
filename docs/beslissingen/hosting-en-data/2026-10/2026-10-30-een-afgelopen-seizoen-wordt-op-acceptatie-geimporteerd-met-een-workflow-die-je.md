@@ -15,3 +15,5 @@
 - **Alternatieven:** de opdracht met de hand over SSH draaien (kost elke keer de stappen en het pad).
   De seizoenen in de deploy meenemen (de deploy leest dan elke keer Wikipedia).
   Een tweede cronjob (leest een afgelopen seizoen steeds opnieuw, zonder reden).
+- **Later:** zie _De vijf imports delen een actie, en een eerste taak zonder omgeving mag weigeren_: de workflows kunnen ook op productie.
+  Acceptatie blijft de standaard; de omgeving en de SSH-opzet zijn niet meer die van de deploy alleen.

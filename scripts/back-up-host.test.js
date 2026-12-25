@@ -182,7 +182,6 @@ describe('the back-up on the host', () => {
 
 describe('the workflows that back up', () => {
   const action = read('actions/deploy/action.yml')
-  const imports = ['import-season', 'import-seasons', 'import-squads', 'import-tables', 'import-old-site', 'clear-fans']
 
   /** The text of the step that backs up, up to the next step or comment. */
   const step = (text) => {
@@ -204,20 +203,19 @@ describe('the workflows that back up', () => {
     assert.match(step(action), /ENV_FILE: \$\{\{ inputs\.env-file \}\}/u)
   })
 
-  it('use the same step before an import or a removal, which never skips and does not try again', () => {
-    for (const name of imports) {
-      const workflow = read(`workflows/${name}.yml`)
+  it('use the same step before a removal, which never skips and does not try again', () => {
+    const workflow = read('workflows/clear-fans.yml')
 
-      assert.ok(workflow.indexOf('actions/checkout@') < workflow.indexOf('name: Back up'), name)
-      assert.match(step(workflow), /run: bash scripts\/back-up-host\.sh$/u, name)
-      assert.match(step(workflow), /ENV_FILE: fansite-acceptatie\.env\n/u, name)
-      assert.match(step(workflow), /SSH_KEY: acceptance_key\n/u, name)
-      assert.match(step(workflow), /RETRY_DEADLINE: '0'\n/u, name)
-      assert.doesNotMatch(workflow, /SKIP_WITHOUT_VERSION|continue-on-error|backup\.mjs backup/u, name)
-    }
+    assert.ok(workflow.indexOf('actions/checkout@') < workflow.indexOf('name: Back up'))
+    assert.match(step(workflow), /run: bash scripts\/back-up-host\.sh$/u)
+    assert.match(step(workflow), /ENV_FILE: fansite-acceptatie\.env\n/u)
+    assert.match(step(workflow), /SSH_KEY: acceptance_key\n/u)
+    assert.match(step(workflow), /RETRY_DEADLINE: '0'\n/u)
+    assert.doesNotMatch(workflow, /SKIP_WITHOUT_VERSION|continue-on-error|backup\.mjs backup/u)
   })
 
   it('keep the dump command in one place', () => {
     assert.doesNotMatch(action, /backup\.mjs backup/u)
+    assert.doesNotMatch(read('actions/import/action.yml'), /backup\.mjs/u)
   })
 })

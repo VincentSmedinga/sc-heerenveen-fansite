@@ -1,0 +1,35 @@
+# The first job of the five import workflows, which call it. It has no environment and no secret, so it can say no
+# before either is used. Acceptance passes. Production passes only from a release tag on main, and only while no deploy
+# to production runs or waits (scripts/deploy-guard.js). GitHub itself refuses a branch for the environment productie
+# too, but with a message that doesn't say what to do.
+
+name: Import guard
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  guard:
+    name: Check the environment and the ref
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The whole history, so the check can tell whether the tag is on main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check that an import may start
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/deploy-guard.js import

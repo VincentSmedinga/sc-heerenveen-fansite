@@ -1,0 +1,155 @@
+# The steps that the five import workflows share, on acceptance and on production. It checks the season a person typed,
+# checks the secrets and the paths, backs up the database and runs `import.mjs` on the host over SSH. A back-up that
+# fails turns the run red, and nothing is imported. The workflow checks out the code first. Its job sets the GitHub
+# environment and the concurrency group, after the job of .github/workflows/import-guard.yml.
+
+name: Import on the host
+description: Back up the database on the host, and run the importer there.
+
+inputs:
+  environment:
+    description: 'The GitHub environment of the job: acceptatie or productie.'
+    required: true
+  options:
+    description: The options of import.mjs, one of the fixed values in the step that runs it.
+    required: true
+  season:
+    description: The season that a person typed. Only used with season-check.
+    default: ''
+  season-check:
+    description: "'required' or 'optional' for a command that takes a season, empty for one that doesn't."
+    default: ''
+  back-up:
+    description: "'false' only for an action that writes nothing."
+    default: 'true'
+  summary:
+    description: "What the summary of the run shows of the output: 'markdown', 'text' or nothing."
+    default: ''
+  deploy-path:
+    description: The secret DEPLOY_PATH.
+    default: ''
+  ssh-host:
+    description: The secret SSH_HOST.
+    default: ''
+  ssh-known-hosts:
+    description: The secret SSH_KNOWN_HOSTS.
+    default: ''
+  ssh-private-key:
+    description: The secret SSH_PRIVATE_KEY.
+    default: ''
+  ssh-user:
+    description: The secret SSH_USER.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    # The season is typed by a person, so it is checked before anything connects, and it reaches the steps only through
+    # an environment variable, never in the text of a command. The command itself refuses a season that it can't read.
+    - name: Check the season
+      if: inputs.season-check != ''
+      shell: bash
+      env:
+        CHECK: ${{ inputs.season-check }}
+        SEASON: ${{ inputs.season }}
+      run: |
+        pattern='^[0-9]{4}/[0-9]{2}$'
+        if [[ "$CHECK" = 'optional' && -z "$SEASON" ]]; then
+          exit 0
+        fi
+        if [[ ! "$SEASON" =~ $pattern ]]; then
+          hint='The season must look like 2025/26.'
+          if [[ "$CHECK" = 'optional' ]]; then
+            hint='The season must look like 1998/99, or be empty.'
+          fi
+          echo "::error title=Season refused::$hint"
+          exit 1
+        fi
+
+    # A missing secret skips the steps after it with a notice, so the run stays green. A path of production that is
+    # wrong stops the run.
+    - id: secrets
+      name: Check the secrets
+      shell: bash
+      env:
+        DEPLOY_PATH: ${{ inputs.deploy-path }}
+        ENVIRONMENT: ${{ inputs.environment }}
+        GUIDE: ${{ inputs.environment == 'productie' && 'docs/productie.md' || 'docs/acceptatieomgeving.md' }}
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_KNOWN_HOSTS: ${{ inputs.ssh-known-hosts }}
+        SSH_PRIVATE_KEY: ${{ inputs.ssh-private-key }}
+        SSH_USER: ${{ inputs.ssh-user }}
+        WHAT: Import
+      run: node scripts/deploy-guard.js secrets
+
+    - name: Set up SSH
+      if: steps.secrets.outputs.ready == 'true'
+      shell: bash
+      env:
+        SSH_KNOWN_HOSTS: ${{ inputs.ssh-known-hosts }}
+        SSH_PRIVATE_KEY: ${{ inputs.ssh-private-key }}
+      run: |
+        umask 077
+        mkdir -p ~/.ssh
+        printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/import_key
+        printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+    # Backs up the database first, so a mistake in a long run costs nothing. The step turns red when the back-up fails,
+    # and the step after it does not run, so nothing is imported without one. It never skips the dump, unlike a deploy.
+    # The line with the name of the file goes to the summary of the run (docs/back-ups.md says how to restore it).
+    - name: Back up the database on the host
+      if: steps.secrets.outputs.ready == 'true' && inputs.back-up != 'false'
+      shell: bash
+      env:
+        BEFORE: import
+        DEPLOY_PATH: ${{ inputs.deploy-path }}
+        ENV_FILE: fansite-${{ inputs.environment }}.env
+        # A connection that fails is not tried again: start the run again.
+        RETRY_DEADLINE: '0'
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_KEY: import_key
+        SSH_USER: ${{ inputs.ssh-user }}
+      run: bash scripts/back-up-host.sh
+
+    # Runs the importer as cron does on the host: the Node 24 of the hosting, by its full path, and DATABASE_URL from
+    # the file in the home folder. The output goes to this log and not to the log of cron. ssh exits with the exit code
+    # of the command, so a refused season, a failed check or a busy lock turns this step red. The path and the season go
+    # through printf %q, so the remote shell reads them as one word each. The exit code is kept while the summary is
+    # written, so the status of an unhealthy feed shows first and then turns the step red.
+    - name: Import on the host
+      if: steps.secrets.outputs.ready == 'true'
+      shell: bash
+      env:
+        DEPLOY_PATH: ${{ inputs.deploy-path }}
+        ENV_FILE: fansite-${{ inputs.environment }}.env
+        OPTIONS: ${{ inputs.options }}
+        SEASON: ${{ inputs.season }}
+        SEASON_CHECK: ${{ inputs.season-check }}
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_USER: ${{ inputs.ssh-user }}
+        SUMMARY: ${{ inputs.summary }}
+      run: |
+        case "$OPTIONS" in
+          --season | --from-season | --from-squad | --tables | --old-site | '--old-site --report' | --status) ;;
+          *) echo '::error title=Import refused::These are no options of this action.'; exit 1 ;;
+        esac
+        arguments="$OPTIONS"
+        if [ -n "$SEASON_CHECK" ]; then
+          arguments="$arguments $(printf '%q' "$SEASON")"
+        fi
+        set +e
+        ssh -p 26 -i "$HOME/.ssh/import_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+          "$SSH_USER@$SSH_HOST" "/opt/alt/alt-nodejs24/root/usr/bin/node --env-file=\"\$HOME/$ENV_FILE\" $(printf '%q' "$DEPLOY_PATH")/apps/importer/import.mjs $arguments" \
+          | tee "$RUNNER_TEMP/import-output.txt"
+        code=${PIPESTATUS[0]}
+        set -e
+        if [ "$SUMMARY" = 'markdown' ]; then
+          cat "$RUNNER_TEMP/import-output.txt" >> "$GITHUB_STEP_SUMMARY"
+        elif [ "$SUMMARY" = 'text' ]; then
+          {
+            echo '```text'
+            cat "$RUNNER_TEMP/import-output.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit "$code"
