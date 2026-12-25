@@ -433,7 +433,7 @@ Zo zet je het aan:
    `ALERT_MAIL_TO` is het adres waar de mail heen gaat: één adres, of een naam gevolgd door een adres in `< >`.
    De andere regels zijn dezelfde als bij de Node.js-app (stap 2 en 11).
    `SITE_ENV` staat erbij, zodat de mail zegt of het acceptatie of productie is.
-   De proefmail onder _Controleren_ gebruikt dezelfde regels, dus als die aankomt, kan de importer ook mailen.
+   Of een melding aankomt, toon je aan met `--test-mail` (zie _Controleren of de importer kan mailen_ hieronder).
 
 2. Er is niets anders om aan te zetten: de volgende run houdt de stand bij, en mailt bij de derde mislukte run.
    De tabel `import_alerts` komt vanzelf, net als de rest van het schema.
@@ -444,6 +444,18 @@ Die regel begint met `Alert:` en noemt `ALERT_MAIL_TO` of de brievenbus.
 Mislukt het versturen zelf, dan staat er `Alert: the mail about ... could not be sent` met een code.
 De importer probeert het bij de volgende mislukte run opnieuw.
 De import slaagt of faalt daar niet door.
+
+Dit zijn de drie mails, in het Nederlands, en elk onderwerp begint met de omgeving, zoals `[acceptatie]`:
+
+| Onderwerp                                                   | Wat het betekent                                                                                                                 |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `De feed van <bron> staat stil sinds <datum>`               | De derde mislukte run in één storing. In de mail staat sinds wanneer, hoe vaak, de laatste foutmelding en het adres van de site. |
+| `Herinnering: <import> staat nog steeds stil sinds <datum>` | Het gaat nog steeds mis. Er komt hoogstens één herinnering per 24 uur.                                                           |
+| `<import> werkt weer`                                       | De eerste run die slaagt na een melding. Er hoeft niets te gebeuren.                                                             |
+
+De mail bevat geen wachtwoorden en geen gegevens van personen.
+Een webadres in de foutmelding verliest zijn wachtwoord, zijn query en lange sleutels, en een e-mailadres wordt `[e-mailadres]`.
+Zoek je meer, kijk dan met SSH naar het overzicht van de gezondheid (zie _Controleren_) en in het logboek van de import.
 
 #### Controleren of de importer kan mailen
 
@@ -479,18 +491,6 @@ De melding in de run noemt wat er ontbreekt:
 | `The check itself did not run on the host`           | De opdracht startte niet. Draai haar zelf met SSH, met `--check-mail`, en lees wat ze toont. |
 
 Start daarna de run opnieuw met _Re-run failed jobs_.
-
-Dit zijn de drie mails, in het Nederlands, en elk onderwerp begint met de omgeving, zoals `[acceptatie]`:
-
-| Onderwerp                                                   | Wat het betekent                                                                                                                 |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `De feed van <bron> staat stil sinds <datum>`               | De derde mislukte run in één storing. In de mail staat sinds wanneer, hoe vaak, de laatste foutmelding en het adres van de site. |
-| `Herinnering: <import> staat nog steeds stil sinds <datum>` | Het gaat nog steeds mis. Er komt hoogstens één herinnering per 24 uur.                                                           |
-| `<import> werkt weer`                                       | De eerste run die slaagt na een melding. Er hoeft niets te gebeuren.                                                             |
-
-De mail bevat geen wachtwoorden en geen gegevens van personen.
-Een webadres in de foutmelding verliest zijn wachtwoord, zijn query en lange sleutels, en een e-mailadres wordt `[e-mailadres]`.
-Zoek je meer, kijk dan met SSH naar het overzicht van de gezondheid (zie _Controleren_) en in het logboek van de import.
 
 ### De mail over twijfelgevallen
 

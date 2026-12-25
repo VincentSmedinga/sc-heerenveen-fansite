@@ -3,7 +3,7 @@
 # or connected to, it refuses a ref that is not a tag vX.Y.Z on main with the version of package.json. The steps it
 # shares with acceptance are in .github/actions/deploy. The secrets are those of the GitHub environment productie, which
 # only tags may use. docs/productie.md says what the owner sets up. Until the secrets are there, the job builds and
-# checks, and skips the copy and the last check with a notice.
+# checks, and skips the copy and the steps after it with a notice.
 
 name: Production
 

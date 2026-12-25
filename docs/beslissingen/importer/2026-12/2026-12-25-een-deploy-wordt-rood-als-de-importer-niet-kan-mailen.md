@@ -8,7 +8,8 @@
   - Alleen een mislukte verbinding over SSH probeert de deploy opnieuw, tot 5 minuten.
     De opdracht op de host slaagt daarom altijd en zet haar uitkomst op de laatste regel.
   - Het log is openbaar.
-    Het toont van de host alleen de regels van de controle, en die hebben namen en codes, geen waarden.
+    Van wat de host antwoordt, toont het alleen de regels van de controle (met namen en codes, geen waarden) en regels die met `::` beginnen.
+    De fouten van de shell op de host gaan nergens heen; wat `ssh` over de verbinding zegt, staat wel in het log, zoals bij de andere stappen.
   - `import.mjs --test-mail` stuurt met de hand een proefmelding naar `ALERT_MAIL_TO`.
 - **Waarom:** `ALERT_MAIL_TO` ontbrak op acceptatie en niemand zag het: de regel stond alleen in het logboek van de import.
   GitHub meldt een rode run vanzelf, de controle leest het bestand dat de cronjob leest en er is geen migratie nodig.

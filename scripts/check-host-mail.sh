@@ -5,8 +5,10 @@
 # SSH_USER, SSH_HOST, DEPLOY_PATH, ENV_FILE (the name of that file in the home folder) and
 # GUIDE from the environment, and the key that the deploy put in ~/.ssh.
 #
-# The log is public, so of everything the host says it shows only the lines of the check itself,
-# which hold no value of a setting. A connection that fails is tried again (retry.sh). A check
+# The log is public. Of what the host answers it shows only the lines of the check itself, which
+# hold no value of a setting, and lines that start with `::`. The shell on the host writes its
+# errors nowhere; what ssh says about the connection shows, as in the other steps of the deploy.
+# A connection that fails is tried again (retry.sh). A check
 # that fails is not: the remote command then still succeeds, and says so in its last line.
 set -euo pipefail
 
@@ -17,7 +19,8 @@ node=/opt/alt/alt-nodejs24/root/usr/bin/node
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 
-remote="file=\"\$HOME\"/$(printf '%q' "$ENV_FILE")
+remote="exec 2>/dev/null
+file=\"\$HOME\"/$(printf '%q' "$ENV_FILE")
 if [ ! -f \"\$file\" ]; then
   echo 'Mail check: the file with settings ~/$(printf '%q' "$ENV_FILE") is not there.'
   echo 'check-mail-exit=1'

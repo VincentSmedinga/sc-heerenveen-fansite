@@ -33,7 +33,7 @@ function run({ file = true, node = 'exit 0', ssh } = {}) {
   fake(
     'ssh',
     ssh ??
-      `command="\${@: -1}"\ncommand="\${command//\\/opt\\/alt\\/alt-nodejs24\\/root\\/usr\\/bin\\/node/node}"\necho "welcome to geheime-host.example"\nHOME="${folder}/home" bash -c "$command"`,
+      `command="\${@: -1}"\nprintf '%s' "$command" > "${folder}/command"\ncommand="\${command//\\/opt\\/alt\\/alt-nodejs24\\/root\\/usr\\/bin\\/node/node}"\necho "welcome to geheime-host.example"\nHOME="${folder}/home" bash -c "$command"`,
   )
 
   if (file) {
@@ -64,6 +64,8 @@ describe('the check of the mail on the host', () => {
 
     assert.equal(status, 0, output)
     assert.equal(output, 'Mail check: all is well.\n')
+    // The errors of the shell on the host could quote a path, and the log is public.
+    assert.ok(readFileSync(path.join(folder, 'command'), 'utf8').startsWith('exec 2>/dev/null\n'))
     assert.equal(
       readFileSync(path.join(folder, 'asked'), 'utf8').trim(),
       `--env-file=${folder}/home/fansite-test.env /home/iemand/app map/apps/importer/import.mjs --check-mail`,

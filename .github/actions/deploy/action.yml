@@ -5,7 +5,7 @@
 # that the importer can mail. The
 # workflow checks out the code first, and gives the job a MariaDB and DATABASE_URL for the
 # smoke test. Until the secrets are there, it builds and checks, and skips the copy and the
-# last check with a notice.
+# steps after it with a notice.
 
 name: Deploy the site
 description: Build the site, check it and put it on the host.
