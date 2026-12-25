@@ -20,6 +20,7 @@ const exempt: Record<string, string> = {
   'clubs/kwaliteit/actions.ts': 'the country of a club',
   'fantest/actions.ts': 'the quizzes',
   'inloggen/actions.ts': 'logging in',
+  'lezerspost/actions.ts': 'messages of visitors',
   'mijn-account/actions.ts': 'the account of the editor',
   'personen/actions.ts#submitAddSpelling': 'spellings, which no page of a player shows',
   'personen/actions.ts#submitBiographyHints': 'hints for a biography, which no page of a player shows',
