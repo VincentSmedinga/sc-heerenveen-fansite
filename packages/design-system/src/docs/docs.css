@@ -305,7 +305,8 @@
     th,
     td {
       border-block-end: 1px solid var(--hf-colour-border-surface);
-      padding: var(--hf-space-xs);
+      padding-block: var(--hf-space-xs);
+      padding-inline: var(--hf-space-s);
       text-align: start;
       vertical-align: top;
     }
@@ -345,7 +346,6 @@
       td {
         border: 0;
         padding-block: 0.125rem;
-        padding-inline: 0;
       }
 
       td span {
