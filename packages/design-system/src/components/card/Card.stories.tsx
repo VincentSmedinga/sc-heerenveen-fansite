@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -13,6 +15,7 @@ import { List } from '../list/List'
 import { NewsItem } from '../news-item/NewsItem'
 import { Notice } from '../notice/Notice'
 import { Page } from '../page/Page'
+import { ShortMatch } from '../short-match/ShortMatch'
 import { SourcesDisclosure } from '../sources-disclosure/SourcesDisclosure'
 import { StandingsTable } from '../standings-table/StandingsTable'
 import { Text } from '../text/Text'
@@ -128,18 +131,53 @@ const surfaces: { label: string; purpose: string; surface: CardSurface }[] = [
   },
 ]
 
+const surfaceContent: Record<Exclude<CardSurface, 'transparent'>, ReactNode> = {
+  default: newsItems,
+  soft: (
+    <List>
+      <List.Item>
+        <ShortMatch goalsAgainst={0} goalsFor={2} home href="#testclub" opponent="Testclub" />
+      </List.Item>
+      <List.Item>
+        <ShortMatch goalsAgainst={1} goalsFor={1} home={false} href="#proefstad" opponent="Proefstad SV" />
+      </List.Item>
+    </List>
+  ),
+  strong: <Text>Trainer Testman is de hoofdtrainer.</Text>,
+  warm: (
+    <Form action="/#inloggen" method="get">
+      <Text>Log in om mee te doen.</Text>
+      <Button appearance="soft" type="submit">
+        Inloggen
+      </Button>
+    </Form>
+  ),
+}
+
+// Each surface with content that belongs on it: the main column is white, the side column soft.
+const surfaceCard = (surface: Exclude<CardSurface, 'transparent'>) => {
+  const { label, purpose } = surfaces.find((item) => item.surface === surface)!
+
+  return (
+    <Card aria-labelledby={`surface-${surface}`} surface={surface}>
+      <Heading appearance={3} id={`surface-${surface}`} level={2}>
+        {label}
+      </Heading>
+      <Text>{purpose}</Text>
+      {surfaceContent[surface]}
+    </Card>
+  )
+}
+
 const renderSurfaces = () => (
   <Page.Body>
-    <Page.Main>
-      {surfaces.map(({ label, purpose, surface }) => (
-        <Card aria-labelledby={`surface-${surface}`} key={surface} surface={surface}>
-          <Heading appearance={3} id={`surface-${surface}`} level={2}>
-            {label}
-          </Heading>
-          <Text>{purpose}</Text>
-          {newsItems}
-        </Card>
-      ))}
+    <Page.Main areas={{ narrow: ['main', 'side'], wide: ['main side'] }}>
+      <Page.Cell area="main">{surfaceCard('default')}</Page.Cell>
+      <Page.Section area="side" aria-label="Zijkolom">
+        {surfaceCard('soft')}
+        {surfaceCard('strong')}
+        {surfaceCard('warm')}
+      </Page.Section>
     </Page.Main>
   </Page.Body>
 )

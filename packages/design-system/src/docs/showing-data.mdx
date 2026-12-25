@@ -2,6 +2,7 @@ import { Canvas, Meta, Unstyled } from '@storybook/addon-docs/blocks'
 
 import * as CardStories from '../components/card/Card.stories'
 import * as DataTableStories from '../components/data-table/DataTable.stories'
+import * as PlaceCellStories from '../components/place-cell/PlaceCell.stories'
 import * as ShortMatchStories from '../components/short-match/ShortMatch.stories'
 import * as ShowAllStories from '../components/show-all/ShowAll.stories'
 import * as SplitBarStories from '../components/split-bar/SplitBar.stories'
@@ -59,7 +60,7 @@ Een ranglijst heeft nooit een gewoon rijnummer.
 Een top 5 houdt een gelijke stand op de rand tot drie namen.
 Is de groep groter, dan eindigt de lijst in woorden ("en 26 spelers met één doelpunt").
 
-<Canvas of={DataTableStories.Ranked} />
+<Canvas of={PlaceCellStories.SharedPlaces} />
 
 ### 4. Eén weg naar meer, als laatste in de kaart
 
@@ -115,7 +116,7 @@ Alleen de snede en de link verschillen.
 Geen kleur staat alleen: er staat een letter, cijfer of woord bij.
 Bij drie of meer kleuren staat er een legenda.
 
-<Canvas of={SplitBarStories.Default} />
+<Canvas of={SplitBarStories.HowHePlayed} />
 
 ### 10. Het vlak volgt de kolom
 
