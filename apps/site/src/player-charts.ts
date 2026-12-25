@@ -159,15 +159,24 @@ const matchesBehind = ({ played, source }: PlayerSeason, kind: SeasonBarsKind) =
   kind === 'played' || (kind === 'goals' && source === 'some-lineups') ? {} : { matches: played }
 
 /**
+ * Whether we cannot say if he played: he is in none of the line-ups we have, and we miss some.
+ */
+export const playedUnknown = ({ played, source }: PlayerSeason) => played === 0 && source === 'some-lineups'
+
+/**
  * The bars per season, a row for every season of the player, the oldest first. An attacker, a
  * midfielder and a player without a line get his goals, when there are 5 or more in all. A
  * defender gets the matches he played (as the table Per seizoen counts them) and a goalkeeper
  * the clean sheets, from one season with a figure on (#2608). A season without a figure has no
- * value, and a season in which a goalkeeper did not play counts as 0.
+ * value, and a season in which a goalkeeper did not play counts as 0. With only part of the
+ * line-ups, a season without a match of his in them is not known (`playedUnknown`).
  */
 export function seasonBarsOf(seasons: readonly PlayerSeason[], line: PlayerPage['line']): SeasonBars | undefined {
   const kind: SeasonBarsKind = line === 'verdediger' ? 'played' : line === 'doelman' ? 'cleanSheets' : 'goals'
   const rows = [...seasons].reverse().map((season) => {
+    if (kind !== 'goals' && playedUnknown(season)) {
+      return { season: season.season, value: undefined }
+    }
     // He did not play: no clean sheet, also in a season we have no line-ups of. "0 / 0" says
     // nothing, so the row has no matches behind it.
     if (kind === 'cleanSheets' && season.played === 0) {

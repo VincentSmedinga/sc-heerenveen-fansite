@@ -443,5 +443,8 @@ describe('the row Totaal (#2608)', () => {
     expect(headers(seasons)).toContain('Totaal')
     expect(headers([season('2004/05'), season('2003/04', { goals: 1, played: 0 })], true)).toContain('Totaal')
     expect(headers([season('2004/05'), season('2003/04', { played: undefined })], true)).toContain('Totaal')
+    expect(
+      headers([season('2004/05'), season('2003/04', { goals: 0, played: 0, source: 'some-lineups' })], true),
+    ).toContain('Totaal')
   })
 })

@@ -119,6 +119,17 @@ describe('seasonBarsOf', () => {
     ])
   })
 
+  it('does not know the figure of a season without a match of his in only part of the line-ups', () => {
+    const seasons = [
+      season('2004/05', { cleanSheets: 3, played: 10 }),
+      season('2003/04', { cleanSheets: 0, played: 0, source: 'some-lineups' }),
+    ]
+
+    for (const line of ['doelman', 'verdediger'] as const) {
+      expect(seasonBarsOf(seasons, line)?.rows[0]).toStrictEqual({ season: '2003/04', value: undefined })
+    }
+  })
+
   it('shows the matches for a defender and the clean sheets for a goalkeeper from one season on', () => {
     const one = [season('2003/04', { cleanSheets: 9, played: 30 })]
 

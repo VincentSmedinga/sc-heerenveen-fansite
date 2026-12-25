@@ -13,6 +13,7 @@ import {
 import type { PlayerSeason } from './player-seasons'
 
 import { type CompetitionChoice, competitionWords } from './competition'
+import { playedUnknown } from './player-charts'
 import { nextSeason } from './player-page'
 import { seasonRanges } from './season-ranges'
 
@@ -239,7 +240,9 @@ export function playerSeasonsTable(
   const more = moreColumns(goalkeeper)
   const totals = (id: FigureId) => (known(id) ? seasons.reduce((total, season) => total + (season[id] ?? 0), 0) : dash)
 
-  const counting = chosen ? seasons.filter((season) => !(season.played === 0 && !season.goals)) : seasons
+  const counting = chosen
+    ? seasons.filter((season) => playedUnknown(season) || !(season.played === 0 && !season.goals))
+    : seasons
 
   return {
     columns: ids.map((id) => ({ ...tableColumns[id], id, ...(more[id] === undefined ? {} : { more: more[id] }) })),
