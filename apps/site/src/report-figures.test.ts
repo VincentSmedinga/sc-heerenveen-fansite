@@ -346,8 +346,8 @@ describe('playingTimeShare', () => {
 })
 
 describe('figureRows', () => {
-  it('gives a row for every player, the most minutes first and then by name, with the bench player last', () => {
-    expect(figureRows(reportPlayers).map((row) => row.surname)).toEqual(['Oyen', 'Mees', 'Vos', 'Bank', 'Reserve'])
+  it('gives a row for every player who played, the most minutes first and then by name', () => {
+    expect(figureRows(reportPlayers).map((row) => row.surname)).toEqual(['Oyen', 'Mees', 'Vos', 'Bank'])
   })
 
   it('has the figures of the table, and counts a yellow-red card as a yellow and a red card', () => {
@@ -365,21 +365,13 @@ describe('figureRows', () => {
     })
     // Vos has one yellow card, one yellow-red card and one red card.
     expect(rows.find((row) => row.surname === 'Vos')).toMatchObject({ red: 2, yellow: 2 })
-    expect(rows.find((row) => row.surname === 'Reserve')).toMatchObject({
-      assists: 0,
-      goals: 0,
-      minutes: 0,
-      red: 0,
-      started: 0,
-      substituted: 0,
-      substitutedOff: 0,
-      yellow: 0,
-    })
+    // Reserve stayed on the bench: the sentence under the table names them.
+    expect(rows.find((row) => row.surname === 'Reserve')).toBeUndefined()
   })
 })
 
 describe('goalkeeperRows', () => {
-  it('has every goalkeeper of the reports, also one on the bench, the most minutes first and then by family name, with a link where he has a page', () => {
+  it('has every goalkeeper who played, not one on the bench, the most minutes first and then by family name, with a link where he has a page', () => {
     const keeper = (id: number, given: string, family: string, values: Parameters<typeof reportPlayer>[2]) =>
       reportPlayer(id, `${given} ${family}`, {
         personFamilyName: family,
@@ -401,9 +393,8 @@ describe('goalkeeperRows', () => {
       ['Aal', 15, 1350, 6, '/spelers/bas-aal'],
       ['Eik', 1, 90, 0, undefined],
       ['Wouda', 1, 90, 0, undefined],
-      ['Bok', 0, 0, 0, undefined],
     ])
     // The column of the names sorts on the family name, as the rows stand.
-    expect(rows.map((row) => row.sortName)).toEqual(['Aal', 'Eik', 'Wouda', 'Bok'])
+    expect(rows.map((row) => row.sortName)).toEqual(['Aal', 'Eik', 'Wouda'])
   })
 })

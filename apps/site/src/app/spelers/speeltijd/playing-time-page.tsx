@@ -20,6 +20,8 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
+import { playersWithoutMatches } from '#src/players-without-matches'
+import { loadSeasonRoster } from '#src/players-without-matches-data'
 import { loadReportFigures, loadReportSeasons } from '#src/report-page-data'
 import { AllPlayersCard, GoalkeepersCard, RankingCard } from '#src/ReportFiguresCards'
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
@@ -66,7 +68,7 @@ export function noReportLinks(season: string, query: string, latest: string | un
  * `/spelers/speeltijd/2025-26` for another, which is what the two routes render. It is a theme
  * page (see ThemePage), the second of Spelers, for what only the seasons with match reports
  * have. The choices are the season, without "Alle seizoenen" because only some seasons have
- * line-ups, and the competition. The key figures count the players of the reports, how often a
+ * line-ups, and the competition. The key figures count the players who played, how often a
  * goalkeeper kept a clean sheet, the cards and how many played matches have a report; the line
  * under them says which seasons have line-ups. The wide column has Alle spelers, Basisspelers
  * per positie for a season with at least five line-ups and, for a season with ratings and for
@@ -167,13 +169,36 @@ const readPlayingTimePage = cache(
     const imageSeason = season === seasonOf(new Date()) ? undefined : season
     const ratings = await loadRatings(season)
     const pitch = await loadPitch(season, competition)
+    const whole = competition === 'all' ? figures : await loadReportFigures(playerPlayingTimePath, season, 'all')
+    const roster = await loadSeasonRoster(playerPlayingTimePath, season, competition)
+    // Who did not play, under the tables of all the players and of the goalkeepers. Without
+    // the squad or the figures of the whole season the page has no sentence.
+    const without = (keepersOnly: boolean) =>
+      roster === undefined || whole === undefined
+        ? undefined
+        : playersWithoutMatches({
+            competition,
+            competitions,
+            current: imageSeason === undefined,
+            figures,
+            keepersOnly,
+            roster,
+            season: whole,
+          })
     const ranking = (figure: Parameters<typeof RankingCard>[0]['figure']) =>
       RankingCard({ competition, competitions, figure, figures, season, seasonOnImage: imageSeason })
     const main = pageCards(
       pageCard(
         'alle-spelers',
         'Alle spelers',
-        AllPlayersCard({ competition, competitions, figures, season, seasonOnImage: imageSeason }),
+        AllPlayersCard({
+          competition,
+          competitions,
+          figures,
+          season,
+          seasonOnImage: imageSeason,
+          without: without(false),
+        }),
       ),
       pageCard(
         'basisspelers-per-positie',
@@ -194,7 +219,14 @@ const readPlayingTimePage = cache(
       pageCard(
         'doelmannen',
         'Doelmannen',
-        GoalkeepersCard({ competition, competitions, figures, season, seasonOnImage: imageSeason }),
+        GoalkeepersCard({
+          competition,
+          competitions,
+          figures,
+          season,
+          seasonOnImage: imageSeason,
+          without: without(true),
+        }),
       ),
       pageCard('kaarten', 'Kaarten', ranking('cards')),
       pageCard('negentig-minuten', 'Negentig minuten', ranking('wholeMatches')),
