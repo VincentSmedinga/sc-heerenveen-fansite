@@ -319,8 +319,9 @@
     /*
      * The result of a match for sc Heerenveen, seen from our side: a win is green, a loss is
      * red and a draw is grey, the quiet colour, because a draw is neither good nor bad. It is
-     * the grey of the opponent too, so a word or a number always goes with it. Colour only adds to the goals: whoever can't see it reads the result in the score
-     * itself. Text, so each reaches 4.5:1 on the surfaces.
+     * the grey of the opponent too, so a word or a number always goes with it. Colour only adds
+     * to the goals: whoever can't see it reads the result in the score itself. Text, so each
+     * reaches 4.5:1 on the surfaces.
      */
     --hf-colour-outcome-win: light-dark(var(--hf-colour-green-700), var(--hf-colour-green-300));
     --hf-colour-outcome-loss: light-dark(var(--hf-colour-red-700), var(--hf-colour-red-300));
