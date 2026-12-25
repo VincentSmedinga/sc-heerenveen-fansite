@@ -294,11 +294,14 @@ export function ExtremesCard({
   competition,
   matches,
   now,
+  reportAddresses,
   season,
 }: {
   competition: CompetitionChoice
   matches: PublicMatch[]
   now: Date
+  /** The pages of the season's matches, by `<competition>|<round>`: the lines link to them. */
+  reportAddresses?: ReadonlyMap<string, string> | undefined
   season?: string | undefined
 }) {
   const { biggestLoss, biggestWin, earliestGoal, known, latestGoal, mostGoals, played } = extremesOf(
@@ -337,6 +340,7 @@ export function ExtremesCard({
                   {...shootOutOf(match)}
                   home={match.home}
                   opponent={match.opponent}
+                  reportHref={reportAddresses?.get(`${match.competition}|${match.round}`)}
                   round={match.round}
                   status="played"
                 />
@@ -1509,12 +1513,15 @@ export function StreaksCard({
   competition,
   matches,
   now,
+  reportAddresses,
   saysEveryMatch = false,
   season,
 }: {
   competition: CompetitionChoice
   matches: PublicMatch[]
   now: Date
+  /** The pages of the season's matches, by `<competition>|<round>`: the lines link to them. */
+  reportAddresses?: ReadonlyMap<string, string> | undefined
   saysEveryMatch?: boolean
   season?: string | undefined
 }) {
@@ -1554,6 +1561,7 @@ export function StreaksCard({
                       {...shootOutOf(match)}
                       home={match.home}
                       opponent={match.opponent}
+                      reportHref={reportAddresses?.get(`${match.competition}|${match.round}`)}
                       round={match.round}
                       status="played"
                     />

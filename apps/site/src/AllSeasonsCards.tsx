@@ -15,6 +15,7 @@ import { formatNumber } from '@fansite/design-system/number'
 
 import { type CompetitionChoice, competitionWords } from './competition'
 import { formatTableDay, matchMoment } from './match-format'
+import { type MatchPage, matchPageKey } from './match-pages'
 import { shootOutOf } from './match-result'
 import {
   type AllMatch,
@@ -45,11 +46,14 @@ export function RecordsCard({
   competition,
   matches,
   now,
+  pages,
   since,
 }: {
   competition: CompetitionChoice
   matches: AllMatch[]
   now: Date
+  /** The pages of the matches that have one (see `getMatchPages`): the lines link to them. */
+  pages?: ReadonlyMap<string, MatchPage> | undefined
   since: string
 }) {
   const { biggestLoss, biggestWin, mostGoals, played } = extremesOf(matches, competition)
@@ -86,6 +90,7 @@ export function RecordsCard({
                   {...shootOutOf(match)}
                   home={match.home}
                   opponent={match.opponent}
+                  reportHref={pages?.get(matchPageKey(match))?.href}
                   round={match.round}
                   status="played"
                 />
