@@ -35,6 +35,7 @@ const hits: PublicSearchHit[] = [
     paywalled: false,
     publishedAt: new Date('2026-10-24T10:00:00Z'),
     seasonNumber: null,
+    sourceDomain: 'podcast.test',
     sourceName: 'Testpodcast',
     title: 'Aflevering met Klaverboer',
     url: 'https://podcast.test/e/120',
@@ -187,6 +188,17 @@ describe('the page Zoeken with a search', () => {
     expect(html).toContain('<span>49 min</span>')
     expect(seen(html)).toContain('za 12:00')
     expect(heard(html)).toContain('zaterdag 12:00')
+  })
+
+  it('names YouTube at an episode that we read from YouTube, and not at another', async () => {
+    expect(await render({ q: 'klaverboer' })).not.toContain('<span>YouTube</span>')
+
+    vi.mocked(searchSite).mockResolvedValue({
+      hits: [{ ...hits[1]!, sourceDomain: 'www.youtube.com' } as PublicSearchHit],
+      total: 1,
+    })
+
+    expect(await render({ q: 'klaverboer' })).toContain('<span>YouTube</span>')
   })
 
   it('shows an article as a line with its title, "Van de redactie" and the date, linking to its own page', async () => {

@@ -1313,6 +1313,8 @@ De pagina is het item Nieuws in het hoofdmenu, met de balk van Nieuws eronder (z
 
 `/nieuws/podcasts` toont de afleveringen van de podcasts die aanstaan, nieuwste eerst, 25 per pagina, elk als `NewsItem`: de titel als link naar de pagina van de aflevering bij de maker (bij de Sportcast de pagina van de video op YouTube), de naam van de podcast en de tijd.
 Achter de naam staan de feiten die de feed geeft, als `details` van de `NewsItem`: het seizoen en het nummer, zoals "seizoen 9, aflevering 16" of "aflevering 120", en de duur, zoals "37 min" of "1 uur 12 min" (`episodeDetails` in `src/news.ts`).
+Lezen we de aflevering met de YouTube Data API, zoals bij de Sportcast, dan staat daar eerst "YouTube".
+Dat vragen de voorwaarden van YouTube bij elke aflevering, ook in de zoekresultaten en op de homepage.
 Een aflevering van deze week heeft de korte dag en de tijd, zoals "wo 14:05"; een oudere heeft de datum, met het jaar als dat niet dit jaar is, want de lijst gaat jaren terug.
 Het filter staat in een lichtblauwe kaart (`surface="soft"`) bovenaan de zijbalk: een formulier met een GET naar `/nieuws/podcasts`, met een groep selectievakjes (`CheckboxGroup`, een `fieldset` met de `legend` "Podcasts").
 Er is een vakje per podcast met afleveringen, op alfabet, met de `slug` als waarde, dus een andere naam verandert het adres niet (de kolom `slug` van `sources`).

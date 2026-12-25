@@ -491,6 +491,7 @@ const episodes: PublicEpisode[] = [
     episodeNumber: 16,
     publishedAt: new Date('2026-10-22T10:00:00Z'),
     seasonNumber: 9,
+    sourceDomain: 'podcast.test',
     sourceName: 'Testpodcast',
     title: 'Aflevering 12 & <b>de winterstop</b>',
     url: 'https://testpodcast.test/e/12',
@@ -500,6 +501,7 @@ const episodes: PublicEpisode[] = [
     episodeNumber: null,
     publishedAt: new Date('2026-10-16T10:00:00Z'),
     seasonNumber: null,
+    sourceDomain: 'podcast.test',
     sourceName: 'Proefpodcast',
     title: 'Aflevering 11',
     url: 'https://proefpodcast.test/e/11',
@@ -509,6 +511,7 @@ const episodes: PublicEpisode[] = [
     episodeNumber: null,
     publishedAt: new Date('2026-10-15T13:40:00Z'),
     seasonNumber: null,
+    sourceDomain: 'podcast.test',
     sourceName: 'Testpodcast',
     title: 'Aflevering 1',
     url: 'https://testpodcast.test/e/1',
@@ -550,6 +553,15 @@ describe('the podcast episodes on the homepage', () => {
     expect(link).toContain('<path d="M2.5 8h11"></path><path d="M9 3.5 13.5 8 9 12.5"></path>')
     expect(link).toContain('aria-hidden="true"')
     expect(link.replace(/<[^>]*>/g, '')).toBe('Alle podcasts')
+  })
+
+  it('names YouTube at an episode that we read from YouTube, and at no other', async () => {
+    vi.mocked(getLatestEpisodes).mockResolvedValue([
+      { ...episodes[0]!, sourceDomain: 'www.youtube.com' },
+      ...episodes.slice(1),
+    ])
+
+    expect((await renderEpisodes()).match(/<span>YouTube<\/span>/g)).toHaveLength(1)
   })
 
   it('shows each episode as a link to its page at the maker, with the name of the podcast', async () => {
@@ -617,6 +629,7 @@ describe('the podcast episodes on the homepage', () => {
       episodeNumber: null,
       publishedAt: new Date(now.getTime() - ago),
       seasonNumber: null,
+      sourceDomain: 'podcast.test',
       sourceName: 'Testpodcast',
       title,
       url: `https://testpodcast.test/e/${title}`,
