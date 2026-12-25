@@ -52,9 +52,8 @@ type BarListNumber =
       value: number
     }
 
-/** The text of the number of a row: its own `text`, or the number and the unit. */
-const shownValue = ({ missing, text, value }: Pick<BarListRow, 'missing' | 'text' | 'value'>, unit: string) =>
-  missing === undefined ? (text ?? `${formatNumber(value)}${unit}`) : '–'
+/** A number of a row as text: its own `text`, or the number and the unit. */
+const numberText = (value: number, text: string | undefined, unit: string) => text ?? `${formatNumber(value)}${unit}`
 
 /**
  * A list of lying bars, one row per name: the name, the bar and the number after it. The name
@@ -67,7 +66,10 @@ const shownValue = ({ missing, text, value }: Pick<BarListRow, 'missing' | 'text
 export const BarList = ({ className, rows, unit = '', wide = false, ...props }: BarListProps) => {
   const shares = sharesOf(rows.map(({ value }) => value ?? 0))
   // The number column is as wide as the longest number, so four digits (minutes) don't spill.
-  const digits = Math.max(0, ...rows.map((row) => shownValue(row, unit).length))
+  const digits = Math.max(
+    0,
+    ...rows.map((row) => (row.missing === undefined ? numberText(row.value, row.text, unit) : '–').length),
+  )
   // With a total, the numbers and the totals each have a width of their own, so both stand
   // straight under each other.
   const totalDigits = Math.max(0, ...rows.map(({ total }) => (total ? formatNumber(total.count).length : 0)))
@@ -121,11 +123,11 @@ export const BarList = ({ className, rows, unit = '', wide = false, ...props }: 
                 <span className="hf-visually-hidden">{missing}</span>
               </>
             ) : totalDigits === 0 ? (
-              shownValue({ text, value }, unit)
+              numberText(value, text, unit)
             ) : (
               <>
                 <span aria-hidden={total ? true : undefined} className="hf-bar-list-number">
-                  {shownValue({ text, value }, unit)}
+                  {numberText(value, text, unit)}
                 </span>
                 <span aria-hidden="true" className="hf-bar-list-total">
                   {total ? `/\u00a0${formatNumber(total.count)}` : ''}

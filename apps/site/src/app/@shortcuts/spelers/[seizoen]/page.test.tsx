@@ -54,9 +54,9 @@ const season = (extra: Partial<PlayerSeason> = {}): PlayerSeason => ({
   ...extra,
 })
 
-/** Two seasons with everything: five goals with a minute and a match in the line-up. */
+/** Two seasons with everything: eight goals with a minute and a match in the line-up. */
 const full = [
-  season({ goalMoments: [10, 20, 30, 40, 50].map((minute) => ({ match, minute, stoppage: undefined })) }),
+  season({ goalMoments: [10, 20, 30, 40, 50, 60, 70, 80].map((minute) => ({ match, minute, stoppage: undefined })) }),
   season({ goals: 1, lineupMatches: [match], season: '2004/05' }),
 ]
 
