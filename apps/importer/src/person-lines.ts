@@ -25,13 +25,16 @@ export const wikidataPositionLines: ReadonlyMap<string, PlayerPosition> = new Ma
 ])
 
 /**
- * The line of a person, by his title, for a line that neither Wikidata nor the squad lists get
- * right. It goes before everything and is never replaced. Add a person after you checked the
+ * The line of a person, by his title, for a line that the import would otherwise get
+ * wrong. It goes before everything and is never replaced. Add a person after you checked the
  * line.
  *
  * The persons of #1941 started more than half of their matches with a formation, over
  * their whole time at the club and with at least five starts, in another line than the one we
  * kept: the line-ups of those matches showed it.
+ *
+ * The persons of #2569 were judged on all sources together: the squad lists, the line-ups, the
+ * old site and Wikipedia, mostly against a Wikidata that calls a winger a wing half.
  */
 export const personLines: readonly PersonLineEntry[] = [
   { line: 'middenvelder', title: 'Harry Decheiver' },
@@ -39,6 +42,24 @@ export const personLines: readonly PersonLineEntry[] = [
   { line: 'middenvelder', title: 'Joop Gall' },
   { line: 'aanvaller', title: 'René van der Gijp' },
   { line: 'verdediger', title: 'Stanley MacDonald' },
+  { line: 'aanvaller', title: 'Alireza Jahanbakhsh' },
+  { line: 'aanvaller', title: 'Antoine Colassin' },
+  { line: 'aanvaller', title: 'Bilal Başacıkoğlu' },
+  { line: 'aanvaller', title: 'Filip Stevanović' },
+  { line: 'aanvaller', title: 'Ignacio Tuhuteru' },
+  { line: 'aanvaller', title: 'Loizos Loizou' },
+  { line: 'aanvaller', title: 'Luciano Narsingh' },
+  { line: 'aanvaller', title: 'Marco Rojas' },
+  { line: 'aanvaller', title: 'Patrik Ingelsten' },
+  { line: 'aanvaller', title: 'Rajiv van La Parra' },
+  { line: 'aanvaller', title: 'Reza Ghoochannejhad' },
+  { line: 'aanvaller', title: 'Romeo Wouden' },
+  { line: 'aanvaller', title: 'Sebastiaan Steur' },
+  { line: 'aanvaller', title: 'Tarik Elyounoussi' },
+  { line: 'aanvaller', title: 'Tarik Kada' },
+  { line: 'aanvaller', title: 'Yanic Wildschut' },
+  { line: 'verdediger', title: 'Caner Cavlan' },
+  { line: 'verdediger', title: 'Mats Köhlert' },
 ]
 
 /** The map for `applyManualLines` and the import: a title to its line. */

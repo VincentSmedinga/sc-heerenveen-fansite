@@ -19,3 +19,5 @@
 - **Later:** zie _De linie van een speler is een uitzondering op acceptatie als leidende omgeving_ in `site/` (5 december 2026).
   Het besluit blijft, maar "twee keer werk" was de verkeerde reden om het beheer af te wijzen: productie start eenmalig met de database van acceptatie.
   De goede reden is dat geen import de lijst overschrijft en dat de geschiedenis in de repository staat.
+- **Later:** zie _Achttien spelers krijgen met de hand de linie die uit alle bronnen samen volgt_.
+  Voor die spelers telt niet alleen de meerderheid van de basisplaatsen; de vijf van #1941 houden hun linie.
