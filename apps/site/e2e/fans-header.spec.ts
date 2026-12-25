@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 import { sentMails } from './fake-mail'
 
@@ -13,6 +13,10 @@ async function codeTo(address: string) {
 
   return /^(\d{6})$/m.exec(sentMails().find((mail) => mail.includes(`To: ${address}`)) ?? '')?.[1] ?? ''
 }
+
+// The mark that makes the header draw the initials. A page under /fans takes it away in an
+// effect, and the link Inloggen is there before that: the server draws it. So poll the mark.
+const supporterMark = (page: Page) => () => page.evaluate(() => localStorage.getItem('fansite-fans'))
 
 test('shows Inloggen for a visitor, Mijn account with a supporter, and Inloggen again after logging out', async ({
   page,
@@ -52,6 +56,7 @@ test('shows Inloggen for a visitor, Mijn account with a supporter, and Inloggen 
   await page.goto('/fans/mijn-account')
   await page.getByRole('button', { exact: true, name: 'Uitloggen' }).click()
   await expect(page).toHaveURL(/\/fans\?uitgelogd=1$/)
+  await expect.poll(supporterMark(page)).toBeNull()
   await expect(button('Inloggen')).toBeVisible()
   await page.goto('/nieuws')
   await expect(button('Inloggen')).toBeVisible()
@@ -75,8 +80,8 @@ test('shows the initials for a mark in the browser and no more than that, as a n
   await button.click()
   await expect(page).toHaveURL(/\/fans\/inloggen\?terug=%2Ffans%2Fmijn-account$/)
   // The page under /fans saw no session and took the mark away.
+  await expect.poll(supporterMark(page)).toBeNull()
   await expect(page.getByRole('banner').getByRole('link', { name: 'Inloggen' })).toBeVisible()
-  expect(await page.evaluate(() => localStorage.getItem('fansite-fans'))).toBeNull()
 })
 
 test.describe('without JavaScript', () => {

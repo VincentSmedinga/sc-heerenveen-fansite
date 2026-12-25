@@ -9,3 +9,4 @@
   De verhalen dateren van 2001 tot 2006 en bevatten citaten en oordelen, dus we nemen alleen losse feiten over, na een controle.
 - **Alternatieven:** de verhalen niet gebruiken, of ze tonen zoals ze zijn.
 - **Later:** zie _Een feit uit een steekwoord mag in een inleiding, tenzij iets het tegenspreekt_ (23 december 2026): vaste feiten komen ook uit steekwoorden van de redactie, en er is een soort voor een feit dat nergens anders past (#2507).
+- **Later:** zie _De Nederlandse Wikipedia mag een bron zijn voor vaste voetbalfeiten_ (24 december 2026): een feit mag ook alleen uit Wikipedia komen (#2553).

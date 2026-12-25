@@ -80,7 +80,8 @@ Dan voeg je hem zelf toe.
 
 De wedstrijd staat daarna op de pagina van de wedstrijd, en je vult er de doelpunten, de gegevens en het verslag in zoals bij elke andere wedstrijd.
 Geen import wijzigt of verwijdert hem.
-De site toont de bron bij de wedstrijd.
+De bron staat in het beheer, op de pagina van de wedstrijd.
+De site noemt hem niet (#2566).
 Het logboek heeft een regel `match.add` met de bron als reden.
 
 Een wedstrijd die je toevoegde, kun je verwijderen met "Wedstrijd verwijderen" op de pagina van de wedstrijd.
@@ -93,7 +94,7 @@ Een wedstrijd uit een import kun je niet verwijderen.
 
 De waarden die je invult, op de plekken waar de waarden van Wikipedia staan.
 "Gegevens nog niet beschikbaar" verdwijnt bij een wedstrijd met uitslag.
-Zolang minstens één wedstrijd van de redactie is, staat in de uitklap van de bronvermelding van Wikipedia: "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast."
+Zolang de redactie bij minstens één wedstrijd iets invulde, of zelf een wedstrijd toevoegde, staat in de uitklap van de bronvermelding van Wikipedia: "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast."
 
 ## Wat de import doet
 

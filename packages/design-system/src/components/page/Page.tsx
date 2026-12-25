@@ -36,12 +36,31 @@ export type PageCellProps = ComponentPropsWithoutRef<'div'> & {
   area?: string
 }
 
+export type PageColumnProps = ComponentPropsWithoutRef<'div'> & {
+  /** The column it stands in from 52rem: `start` is the first, `end` the second. */
+  side: 'end' | 'start'
+}
+
 /** How the page divides its width from 52rem, a set of tokens in layout.css. */
 export type PageColumns = 'equal' | 'narrow-side' | 'side' | 'start-side' | 'wide-main'
+
+export type PageColumnsProps = ComponentPropsWithoutRef<'div'> & {
+  /** The area of the grid of the Page.Main that the columns sit in. */
+  area: string
+}
 
 export type PageFooterProps = ComponentPropsWithoutRef<'footer'>
 
 export type PageHeaderProps = ComponentPropsWithoutRef<'header'>
+
+export type PageInvitationProps = Omit<ComponentPropsWithoutRef<'section'>, 'aria-label' | 'children'> & {
+  /** Where the line goes, such as the form to tell the editors something. */
+  href: string
+  /** The name of the landmark for a screen reader, such as "Help mee". */
+  label: string
+  /** The text of the link: the whole line, which says where it goes on its own. */
+  text: string
+}
 
 export type PageMainProps = ComponentPropsWithoutRef<'main'> & {
   /**
@@ -211,6 +230,28 @@ const Cell = ({ area, className, style, ...props }: PageCellProps) => (
 )
 
 /**
+ * Two columns of the same width that each stack their own cards, for a page whose order on a
+ * phone takes turns between the columns, such as the current season on Wedstrijden. The order
+ * in the code is the order on a phone and of the keyboard. From 52rem each Page.Column floats
+ * to its side, so a card stands right under the card above it in its own column, however tall
+ * the other column is; a column that is shorter leaves room under it. It only works inside a
+ * Page.Main, so it is written as Page.Columns.
+ */
+const Columns = ({ area, className, style, ...props }: PageColumnsProps) => (
+  <div className={classNames('hf-page-flow', className)} style={{ gridArea: area, ...style }} {...props} />
+)
+
+/**
+ * A part of one column of Page.Columns. Its cards stand under each other. With an `aria-label`
+ * it is a section, a landmark with that name.
+ */
+const Column = ({ className, side, ...props }: PageColumnProps) => {
+  const Element = props['aria-label'] === undefined ? 'div' : 'section'
+
+  return <Element className={classNames('hf-page-flow-item', `hf-page-flow-${side}`, className)} {...props} />
+}
+
+/**
  * A cell of a Page.Main with `areas` that is a section with a name, a landmark `region`: for
  * what stands beside the main content, such as a filter or the cards of a sidebar. It has a
  * name, which is `aria-labelledby` pointing to its heading, or `aria-label`. Cards that only
@@ -259,6 +300,24 @@ const Title = ({ className, wrapped = 'end', ...props }: PageTitleProps) => (
 )
 
 /**
+ * One quiet line that invites the visitor to add something, between the Page.Body and the
+ * Page.Footer: a link in sand, with an arrow behind its last word, at the start of the same
+ * column as the cards. The whole line is the link. It is a `section` with a name, a region,
+ * so it stands in none of the other landmarks and still is in one. It is not on paper. A page
+ * that must not have it, such as an error page, puts an element with `data-hf-no-invitation`
+ * in the Page.Body.
+ */
+const Invitation = ({ className, href, label, text, ...props }: PageInvitationProps) => (
+  <section {...props} aria-label={label} className={classNames('hf-page-invitation', 'hf-screen-only', className)}>
+    <p>
+      <Link href={href} icon="arrow-right">
+        {text}
+      </Link>
+    </p>
+  </section>
+)
+
+/**
  * The bottom of the page, on a band of its own that only its colour sets apart from the body: a
  * `footer` element, which is the page's contentinfo landmark. It holds two lines of text, a
  * Text each, and the links: beside the text on a wide screen, under it on a narrow one. If the
@@ -303,9 +362,12 @@ Main.displayName = 'Page.Main'
 Title.displayName = 'Page.Title'
 Cell.displayName = 'Page.Cell'
 Section.displayName = 'Page.Section'
+Columns.displayName = 'Page.Columns'
+Column.displayName = 'Page.Column'
 Toolbar.displayName = 'Page.Toolbar'
 Footer.displayName = 'Page.Footer'
 TopLink.displayName = 'Page.TopLink'
+Invitation.displayName = 'Page.Invitation'
 
 /**
  * The page: as wide as the window. The backgrounds of the Page.Header and the Page.Footer run
@@ -333,6 +395,9 @@ Page.Main = Main
 Page.Title = Title
 Page.Cell = Cell
 Page.Section = Section
+Page.Columns = Columns
+Page.Column = Column
 Page.Toolbar = Toolbar
+Page.Invitation = Invitation
 Page.Footer = Footer
 Page.TopLink = TopLink

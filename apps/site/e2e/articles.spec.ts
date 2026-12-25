@@ -93,11 +93,11 @@ test.describe('the card on the homepage', () => {
 })
 
 test.describe('the card on the news page', () => {
-  test('is one news line in the sidebar, under the filter and above the podcasts', async ({ page }) => {
+  test('is one news line in the sidebar, under the filter, without the podcasts', async ({ page }) => {
     await page.goto('/nieuws')
 
     const card = page.getByRole('region', { name: 'Van de redactie' })
-    const sidebar = page.getByRole('region', { name: 'De redactie en de podcasts' })
+    const sidebar = page.getByRole('region', { exact: true, name: 'De redactie' })
 
     await expect(sidebar.getByRole('region', { name: 'Van de redactie' })).toBeVisible()
     await expect(card.getByRole('link', { name: published.title })).toHaveAttribute('href', address)
@@ -110,10 +110,9 @@ test.describe('the card on the news page', () => {
       .getByRole('group', { name: 'Bronnen' })
       .boundingBox()
     const cardBox = await card.boundingBox()
-    const podcastsBox = await sidebar.getByRole('region', { name: 'Podcasts' }).boundingBox()
 
     expect(filterBox?.y).toBeLessThan(cardBox?.y ?? 0)
-    expect(cardBox?.y).toBeLessThan(podcastsBox?.y ?? 0)
+    await expect(page.getByRole('region', { name: 'Podcasts' })).toHaveCount(0)
   })
 })
 

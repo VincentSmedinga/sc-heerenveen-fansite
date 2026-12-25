@@ -18,7 +18,6 @@ import MatchesPage, { generateMetadata } from './page'
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getAllMatches: vi.fn(() => Promise.resolve([])),
-  getEditorSources: vi.fn(() => Promise.resolve([])),
   getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
@@ -63,8 +62,8 @@ async function render(searchParams: Record<string, string | string[] | undefined
 function resultCards(html: string) {
   const start = html.indexOf('<h2 class="hf-heading-2 hf-heading-anchored" id="uitslagen">')
 
-  // The table is the last card of the page, so the results end where its section begins.
-  return html.slice(start, html.indexOf('<section class="hf-page-section" style="grid-area:stand"'))
+  // The table comes after the results in the source, so the results end at its column.
+  return html.slice(start, html.indexOf('aria-labelledby="stand"'))
 }
 
 /** The part of the page under the h2 with this id, up to the next h2 or the end. */
@@ -212,31 +211,32 @@ describe('the page /wedstrijden', () => {
     expect(matchShortcutsOf(true, 0, ['Eredivisie', 'KNVB Beker']).map((item) => item.href)).toEqual(ids)
   })
 
-  it('has Programma and the results before the table in the source, which is a named section in the same main as the h1', async () => {
+  it('has Programma, the results, the table and the rest in the source in that order, as on a phone', async () => {
     const html = await render()
     const main = html.match(/<main[^>]*>.*<\/main>/s)?.[0] ?? ''
-    const start = main.indexOf('<section class="hf-page-section" style="grid-area:stand"')
-    const side = main.slice(start)
-    const cells = main.slice(0, start)
 
     expect(html.match(/<main/g)).toHaveLength(1)
     expect(html).not.toContain('<aside')
     expect(main).toMatch(
       /^<main class="hf-page-main hf-page-main-grid" style="[^"]*--hf-page-columns:var\(--hf-page-columns-equal\)/,
     )
-    expect(side).toMatch(/^<section class="hf-page-section" style="grid-area:stand" aria-label="De stand">/)
-    // On a phone the order is Programma, the results, the table.
+    expect(main.match(/class="hf-page-flow-item hf-page-flow-(start|end)"/g)).toEqual([
+      'class="hf-page-flow-item hf-page-flow-start"',
+      'class="hf-page-flow-item hf-page-flow-end"',
+      'class="hf-page-flow-item hf-page-flow-start"',
+      'class="hf-page-flow-item hf-page-flow-end"',
+    ])
+    const order = [
+      'id="programma"',
+      'id="uitslagen"',
+      'id="uitslagen-knvb-beker"',
+      'id="stand"',
+      'hf-sources-disclosure',
+    ]
+
+    expect(order.map((id) => main.indexOf(id))).toEqual(order.map((id) => main.indexOf(id)).toSorted((a, b) => a - b))
     expect(main.indexOf('id="programma"')).toBeGreaterThan(main.indexOf('hf-page-toolbar'))
-    expect(main.indexOf('id="programma"')).toBeLessThan(main.indexOf('id="uitslagen"'))
-    expect(main.indexOf('id="uitslagen-knvb-beker"')).toBeLessThan(start)
     expect(main.match(/<h1/g)).toHaveLength(1)
-    expect(cells).toContain('id="programma"')
-    expect(cells.indexOf('id="programma"')).toBeLessThan(cells.indexOf('id="uitslagen"'))
-    expect(cells).not.toContain('id="stand"')
-    expect(side).toContain('id="stand"')
-    expect(side).not.toContain('id="uitslagen"')
-    expect(side).not.toContain('<h1')
-    expect(side).not.toContain('id="programma"')
   })
 
   it('has none of the cards with figures: they are on the page Seizoen', async () => {
@@ -399,7 +399,9 @@ describe('the page /wedstrijden', () => {
     expect(html).toContain('href="#stand">Stand</a>')
     expect(html).not.toContain('Eindstand')
     expect(html).not.toContain('eindstand')
-    expect(html).toContain('aria-label="De stand"')
+    // The table is a card of its own, named by its heading; the rest is named by its content.
+    expect(html).toContain('aria-labelledby="stand"')
+    expect(html).toContain('<section class="hf-page-flow-item hf-page-flow-end" aria-label="De bron">')
   })
 
   describe('a match that is drawn and has two possible opponents', () => {
@@ -1038,8 +1040,8 @@ describe('the page /wedstrijden', () => {
     expect(html).toContain('href="https://nl.wikipedia.org/wiki/KNVB_Beker_2026/27_(mannen)"')
     expect(html).toContain('<time dateTime="2026-10-23T12:05:00.000Z">23 oktober 2026 om 14:05</time>')
     expect(html.lastIndexOf('hf-sources-disclosure')).toBeGreaterThan(html.lastIndexOf('</table>'))
-    // In the section with the table, which comes last in the source.
-    expect(html.indexOf('style="grid-area:stand"')).toBeLessThan(html.lastIndexOf('hf-sources-disclosure'))
+    // In the part after the table, which comes last in the source.
+    expect(html.indexOf('id="stand"')).toBeLessThan(html.lastIndexOf('hf-sources-disclosure'))
   })
 
   it('puts the credit in a card without a border or background to see, and links to no history', async () => {
@@ -1253,14 +1255,14 @@ describe('the head coaches of the season', () => {
     expect(card).not.toContain('wikipedia')
   })
 
-  it('is a card with the strong blue surface in the section with the table, after it, named by its heading, without a source of its own', async () => {
+  it('is a card with the strong blue surface in the part after the table, named by its heading, without a source of its own', async () => {
     withCoaches([veldman])
 
     const { card, html } = await coachesCard()
 
     expect(html).toContain('<section class="hf-card hf-card-strong" aria-labelledby="hoofdtrainer">')
     expect(html.indexOf('id="hoofdtrainer"')).toBeGreaterThan(html.indexOf('id="stand"'))
-    expect(html).toContain('aria-label="De stand en de hoofdtrainer"')
+    expect(html).toContain('aria-label="De hoofdtrainer"')
     expect(html).not.toContain('uitslagen-geteld')
     expect(html.indexOf('id="hoofdtrainer"')).toBeLessThan(html.indexOf('hf-sources-disclosure'))
     expect(card).not.toContain('hf-sources-disclosure')
@@ -1431,8 +1433,11 @@ describe('the card Opvallende uitslagen of the current season', () => {
     const card = section(html, 'opvallende-uitslagen')
 
     expect(html.indexOf('id="opvallende-uitslagen"')).toBeGreaterThan(html.indexOf('id="stand"'))
-    expect(html).toContain('aria-label="De stand en de opvallende uitslagen"')
+    expect(html).toContain('aria-label="De opvallende uitslagen"')
     expect(card).toContain('op volgorde van de stand van nu</caption>')
+    expect(card.replaceAll(/<[^>]+>/g, '')).toContain(
+      '! opvallend: winst 5+ plekken hoger, verlies 5+ lager, gelijk bij 8+ verschil',
+    )
     expect(card).toContain('<span class="hf-visually-hidden">nog te spelen</span>')
     expect(clubsOf(card)).toEqual(['Demo Boys', 'sc Heerenveen', 'Testdorp FC'])
   })
@@ -1476,7 +1481,7 @@ describe('/wedstrijden without the card Verloop op de ranglijst', () => {
     const html = await render()
 
     expect(html.indexOf('id="hoofdtrainer"')).toBeGreaterThan(html.indexOf('id="stand"'))
-    expect(html).toContain('aria-label="De stand en de hoofdtrainer"')
+    expect(html).toContain('aria-label="De hoofdtrainer"')
   })
 
   it('logs and keeps the table, without the switch, when the results can not be read', async () => {
@@ -1506,14 +1511,21 @@ describe('the cards of the current season', () => {
     expect(html.match(/SV Proefdorp/g)).toHaveLength(1)
   })
 
-  it('has Programma in the first column and the results above the table in the second', async () => {
+  it('has Programma and the table in the first column, and the results and the rest in the second', async () => {
     const html = await render()
-    const areas = html.match(/--hf-page-areas-wide:(.*?)"/)?.[1] ?? ''
+    const columns = html.split('class="hf-page-flow-item ').slice(1)
 
-    expect(areas).toContain('&quot;programme results-0&quot;')
-    expect(areas).toContain('&quot;programme results-1&quot;')
-    expect(areas).toContain('&quot;programme stand&quot;')
-    expect(areas.indexOf('programme results-1')).toBeLessThan(areas.indexOf('programme stand'))
+    expect(columns.map((column) => column.slice(0, column.indexOf('"')))).toEqual([
+      'hf-page-flow-start',
+      'hf-page-flow-end',
+      'hf-page-flow-start',
+      'hf-page-flow-end',
+    ])
+    expect(columns[0]).toContain('id="programma"')
+    expect(columns[1]).toContain('id="uitslagen"')
+    expect(columns[1]).toContain('id="uitslagen-knvb-beker"')
+    expect(columns[2]).toContain('id="stand"')
+    expect(columns[3]).toContain('hf-sources-disclosure')
   })
 
   it('has a match with a result as a line that a screen reader hears as "tegen"', async () => {

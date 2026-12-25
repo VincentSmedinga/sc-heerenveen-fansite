@@ -210,8 +210,8 @@ export function ClubMeetingsCard({
             label="Waar we speelden"
             options={[
               { href: venueHrefs.all, label: 'Alle', value: 'all' },
-              { href: venueHrefs.home, icon: 'house', label: 'Thuis', value: 'home' },
-              { href: venueHrefs.away, icon: 'bus', label: 'Uit', value: 'away' },
+              { href: venueHrefs.home, label: 'Thuis', value: 'home' },
+              { href: venueHrefs.away, label: 'Uit', value: 'away' },
             ]}
             size="small"
             value={venue}
@@ -594,10 +594,7 @@ export function ClubSummaryCard({
       <DataTable.More about={`kolommen van Onze uitslagen tegen ${name}`}>
         <RecordTable
           caption={`De uitslagen van sc Heerenveen tegen ${name}${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}, thuis, uit en in totaal`}
-          rows={[
-            { ...row('Thuis', summary.home), icon: 'home' },
-            { ...row('Uit', summary.away), icon: 'away' },
-          ]}
+          rows={[row('Thuis', summary.home), row('Uit', summary.away)]}
           total={row('Totaal', summary.total)}
         />
       </DataTable.More>
@@ -742,7 +739,7 @@ export function competitionCounts(meetings: readonly Meeting[]) {
  * importer has read none of them.
  */
 export function OpponentsCredit({
-  article,
+  articles = [],
   data,
   edited,
   fromStatsApi = false,
@@ -752,8 +749,8 @@ export function OpponentsCredit({
   squad,
   wikidata = false,
 }: {
-  /** The article of a player, which stands in front of the pages of the seasons. */
-  article?: undefined | { href: string; name: string; readAt: Date | undefined }
+  /** The articles of a player, which stand in front of the pages of the seasons. */
+  articles?: readonly { href: string; name: string; readAt: Date | undefined }[]
   /** What of the page is under the licence, when it is not all of the match data. */
   data?: string | undefined
   edited: boolean
@@ -774,7 +771,7 @@ export function OpponentsCredit({
   const dutchPagesOf = (season: string) =>
     squadPages.filter((page) => page.season === season && !isEnglishPage(page.title)).length
   const listed = [
-    ...(article === undefined ? [] : [article]),
+    ...articles,
     ...pages
       .filter((page) => seasons.includes(page.season))
       .map((page) => ({

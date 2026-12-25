@@ -1,12 +1,15 @@
-# The database for local development: MariaDB 10.11, the same version as on the host and in CI.
+# The database for local development: MariaDB 11.8, the same version as on the host and in CI.
 # Start it with `docker compose up -d --wait`, stop it with `docker compose down`, and add `--volumes` to start over.
 # It has no password and only listens on this computer, so it's for local use only.
+#
+# The volume has the version in its name: a volume that a newer MariaDB has opened can't go back, and a branch with an
+# older file then starts its own database. packages/db/README.md says how to move the data over.
 
 name: sc-heerenveen-fansite
 
 services:
   mariadb:
-    image: mariadb:10.11
+    image: mariadb:11.8
     environment:
       MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
       MARIADB_DATABASE: fansite
@@ -19,7 +22,7 @@ services:
       - '127.0.0.1:3306:3306'
     restart: unless-stopped
     volumes:
-      - mariadb-data:/var/lib/mysql
+      - mariadb-11.8-data:/var/lib/mysql
 
 volumes:
-  mariadb-data:
+  mariadb-11.8-data:

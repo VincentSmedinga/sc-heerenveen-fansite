@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { headerColour } from '../colours'
 import RootLayout, { metadata, viewport } from './layout'
 
-vi.mock('next/navigation', () => ({ usePathname: vi.fn(() => '/') }))
+// A page under Wedstrijden, which has the line "Help mee".
+vi.mock('next/navigation', () => ({ usePathname: vi.fn(() => '/wedstrijden') }))
 vi.mock('next/server', () => ({ connection: vi.fn(async () => undefined) }))
 
 /** Renders the layout, which is an async component, to markup. */
@@ -22,7 +23,9 @@ describe('RootLayout', () => {
       </RootLayout>,
     )
 
-    expect(html).toMatch(/<\/nav><div class="hf-page-body">Inhoud<\/div><footer/)
+    expect(html).toMatch(
+      /<\/nav><div class="hf-page-body">Inhoud<\/div><section aria-label="Help mee"[^>]*>.*?<\/section><footer/,
+    )
     expect(html).not.toContain('<main')
   })
 
@@ -65,7 +68,7 @@ describe('RootLayout', () => {
       </RootLayout>,
     )
 
-    expect(html).toMatch(/<\/nav><nav aria-label="Balk">Links<\/nav><div class="hf-page-body">Inhoud<\/div><footer/)
+    expect(html).toMatch(/<\/nav><nav aria-label="Balk">Links<\/nav><div class="hf-page-body">Inhoud<\/div><section /)
     expect(without).not.toContain('aria-label="Balk"')
   })
 

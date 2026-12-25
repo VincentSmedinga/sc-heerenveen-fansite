@@ -429,6 +429,21 @@ describe('DonutChart.Group', () => {
   })
 })
 
+describe('DonutChart.Group sideBySide', () => {
+  it('has the class that keeps the two rings side by side, only when asked', () => {
+    const { container } = render(
+      <DonutChart.Group scaled sideBySide>
+        <DonutChart slices={[{ label: '1–15', value: 2 }]} title="Voor" />
+        <DonutChart slices={[{ label: '1–15', value: 1 }]} title="Tegen" />
+      </DonutChart.Group>,
+    )
+
+    expect(container.firstElementChild?.className).toBe(
+      'hf-donut-chart-group hf-donut-chart-group-scaled hf-donut-chart-group-side-by-side',
+    )
+  })
+})
+
 describe('DonutChart.Group scaled', () => {
   const chart = (values: number[], title: string) => (
     <DonutChart slices={values.map((value, index) => ({ label: `s${index}`, value }))} title={title} tone="positive" />

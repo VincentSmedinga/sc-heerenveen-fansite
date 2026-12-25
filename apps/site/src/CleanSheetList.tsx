@@ -1,7 +1,6 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
-import { isAtHome, isAway } from '@fansite/db/venue'
-import { Card, CardColumns, Heading, Link, List, Text } from '@fansite/design-system'
+import { Link, List, Text } from '@fansite/design-system'
 import { homeFirst } from '@fansite/design-system/score'
 
 /** A clean sheet: a played match with both scores, of which the opponent's is 0. */
@@ -30,21 +29,16 @@ const sides = (home: boolean, ours: number, theirs: number, between: string) =>
   homeFirst(home, ours, theirs).join(between)
 
 /**
- * The two lists of the card De nul gehouden for one season (#2002), Thuis and Uit, which the
- * large card on Wedstrijden › Doelpunten and the small one on Spelers both show. `sheets` are
- * the clean sheets of `cleanSheetsOf`, newest first, and each list keeps that order. Each part
- * has a heading of level 3, under the card's of level 2, and a list that the heading names;
- * a part without a match says "Geen.". A clean sheet on neutral ground (#1855) is in neither
- * part. The ids of the headings start with `id`, the id of the
- * card's heading, so they are unique on the page; they are not anchors to share. The parts
- * stand side by side also in a narrow card and on a phone (`CardColumns` with `compact`), and
- * one under the other only under large text; Thuis is on the left and comes first in the code.
- * A line is the opponent and the score, the home club's goals first, and under it a small line
- * with the competition and the round (see `SheetLine`), in a list with a thin line above each
- * match and no markers (`List` with `lines`). A line under the lists gives the full words of
- * "n.v." and "n.s." when a match uses them, as `MatchLegend` does.
+ * The list of the card De nul gehouden for one season (#2002, #2546), which the large card on
+ * Wedstrijden › Doelpunten and the small one on Spelers both show. `sheets` are the clean
+ * sheets of `cleanSheetsOf`, newest first, and the list keeps that order. The list is named by
+ * `id`, the id of the heading of the card, and has a thin line above each match and no markers
+ * (`List` with `lines`). A line is the opponent, "thuis", "uit" or "neutraal" and the score,
+ * the home club's goals first, and under it a small line with the competition and the round
+ * (see `SheetLine`). A line under the list gives the full words of "n.v." and "n.s." when a
+ * match uses them, as `MatchLegend` does.
  */
-export function CleanSheetLists({
+export function CleanSheetList({
   id,
   reportAddresses,
   sheets,
@@ -55,11 +49,6 @@ export function CleanSheetLists({
   reportAddresses?: ReadonlyMap<string, string> | undefined
   sheets: readonly Sheet[]
 }) {
-  const parts = [
-    { id: `${id}-thuis`, label: 'Thuis', sheets: sheets.filter(isAtHome) },
-    { id: `${id}-uit`, label: 'Uit', sheets: sheets.filter(isAway) },
-  ]
-
   const shootOut = sheets.some((sheet) => sheet.penaltiesFor !== null && sheet.penaltiesAgainst !== null)
   // A shoot-out is written without "n.v.", unless the score after 90 minutes follows it.
   const extraTime = sheets.some(
@@ -73,38 +62,25 @@ export function CleanSheetLists({
 
   return (
     <>
-      <CardColumns compact>
-        {parts.map((part) => (
-          <Card as="div" key={part.id} surface="transparent">
-            <Heading id={part.id} level={3}>
-              {part.label}
-            </Heading>
-            {part.sheets.length === 0 ? (
-              <Text>Geen.</Text>
-            ) : (
-              <List aria-labelledby={part.id} lines role="list">
-                {part.sheets.map((sheet) => (
-                  <List.Item key={`${sheet.matchDate}-${sheet.competition}-${sheet.round}`}>
-                    <SheetLine href={reportAddresses?.get(`${sheet.competition}|${sheet.round}`)} sheet={sheet} />
-                  </List.Item>
-                ))}
-              </List>
-            )}
-          </Card>
+      <List aria-labelledby={id} lines role="list">
+        {sheets.map((sheet) => (
+          <List.Item key={`${sheet.matchDate}-${sheet.competition}-${sheet.round}`}>
+            <SheetLine href={reportAddresses?.get(`${sheet.competition}|${sheet.round}`)} sheet={sheet} />
+          </List.Item>
         ))}
-      </CardColumns>
+      </List>
       {legend.length > 0 ? <Text appearance="meta">{legend.join(', ')}</Text> : null}
     </>
   )
 }
 
 /**
- * One clean sheet: the opponent and the score, as "Ajax 2–0" at home and "Ajax 0–2" away, and
- * after extra time or a shoot-out the same words as `Match` writes, such as "n.v." or
- * "(4–2 n.s.)". A screen reader hears the side before the opponent and the score in words, as
- * "thuis tegen Ajax, 2 tegen 0", so the line says which match it is outside its list too. It
- * is a link only when the match has a page of its own (`href`), whose name ends with "verslag".
- * Under it, small and grey, stand the competition and the round, and no day or stadium.
+ * One clean sheet: the opponent, the side and the score, as "Ajax thuis 2–0", "Ajax uit 0–2"
+ * or "Ajax neutraal 2–0" (#1855), and after extra time or a shoot-out the same words as
+ * `Match` writes, such as "n.v." or "(4–2 n.s.)". A screen reader hears the score in words, as
+ * "Ajax thuis, 2 tegen 0". It is a link only when the match has a page of its own (`href`),
+ * whose name ends with "verslag". Under it, small and grey, stand the competition and the
+ * round, and no day or stadium.
  */
 function SheetLine({ href, sheet }: { href: string | undefined; sheet: Sheet }) {
   const { afterNinetyAgainst, afterNinetyFor, extraTime, home, penaltiesAgainst, penaltiesFor } = sheet
@@ -140,10 +116,7 @@ function SheetLine({ href, sheet }: { href: string | undefined; sheet: Sheet }) 
 
   const line = (
     <>
-      <Text as="span" className="hf-visually-hidden">
-        {`${sheet.neutral ? 'op neutraal terrein' : home ? 'thuis' : 'uit'} tegen `}
-      </Text>
-      {`${sheet.opponent} `}
+      {`${sheet.opponent} ${sheet.neutral ? 'neutraal' : home ? 'thuis' : 'uit'} `}
       <Text aria-hidden="true" as="span">
         {shown}
       </Text>

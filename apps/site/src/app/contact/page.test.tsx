@@ -32,13 +32,17 @@ describe('the page Contact', () => {
     })
   })
 
+  it('has the form in a warm card', () => {
+    expect(html).toContain('<div class="hf-card hf-card-warm hf-screen-only"><form')
+  })
+
   it('has one h1 Contact, two sentences of explanation, and then the form', () => {
     expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Contact</h1>'])
-    expect(html).toMatch(/<\/h1><p class="hf-intro">.*?<\/p><p>.*?<\/p><form/)
+    expect(html).toMatch(/<\/h1><p class="hf-intro">.*?<\/p><p>.*?<\/p><div class="hf-card[^>]*><form/)
   })
 
   it('leaves the form off paper, and keeps the text above it', () => {
-    expect(html).toContain('<form class="hf-form hf-screen-only"')
+    expect(html).toContain('<div class="hf-card hf-card-warm hf-screen-only"><form class="hf-form"')
     expect(html.match(/hf-screen-only/g)).toHaveLength(1)
   })
 

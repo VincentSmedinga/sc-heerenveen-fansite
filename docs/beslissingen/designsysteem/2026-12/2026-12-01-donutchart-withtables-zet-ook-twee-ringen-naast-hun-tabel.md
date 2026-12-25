@@ -12,3 +12,4 @@
   De tabel is nu het hoogste deel, dus half zo hoog vraagt een kleinere tabel of een andere leesvolgorde.
   Zonder blok eromheen komt de legenda als eigen kolom naast de tabel te staan, en de site heeft geen HTML van zichzelf.
 - **Alternatieven:** een eigenschap van `DataTable` die tabel en legenda samenhoudt (verandert elke tabel); de legenda weglaten (dan zegt niets wat de iconen betekenen); de ringen altijd boven de tabel.
+- **Later:** (24 december 2026, #2546) op Doelpunten per kwartier staan de twee ringen naast elkaar en de tabellen er altijd onder (`sideBySide` op `DonutChart.Group`).

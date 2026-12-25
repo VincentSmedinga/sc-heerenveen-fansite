@@ -432,3 +432,44 @@ describe('the order of the top of a page', () => {
     expect(screen.getByRole('main').contains(menu)).toBe(false)
   })
 })
+
+describe('Page.Invitation', () => {
+  it('is a named region with one link, the whole line, and an arrow behind the last word', () => {
+    render(<Page.Invitation href="/meehelpen?pagina=%2F" label="Help mee" text="Weet je meer? Help mee" />)
+
+    const region = screen.getByRole('region', { name: 'Help mee' })
+    const link = screen.getByRole('link', { name: 'Weet je meer? Help mee' })
+
+    expect(region.contains(link)).toBe(true)
+    expect(link.getAttribute('href')).toBe('/meehelpen?pagina=%2F')
+    expect(link.querySelector('.hf-icon-word')?.textContent).toBe('mee')
+    expect(link.querySelector('.hf-icon-word svg')).not.toBeNull()
+    expect(region.className).toContain('hf-screen-only')
+    // Not an aside: the public pages have no complementary landmark (docs/toegankelijkheid.md).
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+})
+
+describe('Page.Columns', () => {
+  it('keeps the order of the code, gives each column its side and makes a named one a region', () => {
+    const { container } = render(
+      <Page.Columns area="main">
+        <Page.Column side="start">Programma</Page.Column>
+        <Page.Column side="end">Uitslagen</Page.Column>
+        <Page.Column aria-label="Stand" side="start">
+          Stand
+        </Page.Column>
+      </Page.Columns>,
+    )
+    const columns = container.firstElementChild as HTMLElement
+
+    expect(columns.className).toBe('hf-page-flow')
+    expect(columns.style.gridArea).toBe('main')
+    expect([...columns.children].map((column) => [column.tagName, column.className, column.textContent])).toEqual([
+      ['DIV', 'hf-page-flow-item hf-page-flow-start', 'Programma'],
+      ['DIV', 'hf-page-flow-item hf-page-flow-end', 'Uitslagen'],
+      ['SECTION', 'hf-page-flow-item hf-page-flow-start', 'Stand'],
+    ])
+    expect(screen.getByRole('region', { name: 'Stand' })).toBe(columns.children[2])
+  })
+})

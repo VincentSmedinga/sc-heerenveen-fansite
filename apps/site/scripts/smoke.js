@@ -426,7 +426,6 @@ async function checkAdmin() {
     '/beheer/berichten',
     '/beheer/berichten?toon=niet-op-de-site&redactie=1&q=kop',
     '/beheer/berichten/mail/1',
-    '/beheer/inleidingen',
     '/beheer/artikelen',
     '/beheer/artikelen/nieuw',
     '/beheer/artikelen/1',
@@ -1020,7 +1019,7 @@ await withEmptyDatabase((database) =>
     assert.equal((await fetch(`${origin}/redactie?pagina=2`)).status, 404)
 
     // The news page reads the headlines, and the seed has none, so there is no filter. It has
-    // the card with the podcasts, and no card with matches. A source, several sources or a page
+    // no card with the podcasts and none with matches. A source, several sources or a page
     // that doesn't exist is a 404, and so is a source given twice.
     const archivePage = await fetch(`${origin}/nieuws`)
     const archiveHtml = await archivePage.text()
@@ -1028,8 +1027,7 @@ await withEmptyDatabase((database) =>
     assert.match(archiveHtml, /<h1[^>]*>Nieuws<\/h1>/)
     assert.match(archiveHtml, /We hebben nog geen nieuws gevonden\./)
     assert.doesNotMatch(archiveHtml, /<fieldset|type="checkbox"/)
-    assert.match(archiveHtml, /<section class="hf-page-section"[^>]*>.*<h2[^>]*>Podcasts<\/h2>.*<\/section>/s)
-    assert.doesNotMatch(archiveHtml, /Wedstrijden<\/h2>|Stand<\/h2>|Nieuwste discussies/)
+    assert.doesNotMatch(archiveHtml, /Podcasts<\/h2>|Wedstrijden<\/h2>|Stand<\/h2>|Nieuwste discussies/)
     assert.match(html, /<a href="\/nieuws">Al het <span class="hf-icon-word">nieuw<span class="hf-icon-tail">s</)
     assert.equal((await fetch(`${origin}/nieuws?bron=leeuwarder-courant`)).status, 404)
     assert.equal((await fetch(`${origin}/nieuws?bron=bestaat-niet`)).status, 404)
@@ -1081,7 +1079,7 @@ await withEmptyDatabase((database) =>
     assert.match(html, /<nav aria-label="Hoofdmenu".*?<a class="hf-navigation-link" href="\/nieuws">Nieuws<\/a>/s)
     assert.match(
       archiveHtml,
-      /<nav aria-label="Hoofdmenu".*?<a aria-current="page" class="hf-navigation-link" href="\/nieuws">Nieuws<\/a><div class="hf-navigation-bar">.*?href="\/nieuws\/podcasts">Podcasts<\/a>.*?href="\/redactie">Redactie<\/a>.*?href="\/nieuws\/zoeken">Zoeken<\/a>/s,
+      /<nav aria-label="Hoofdmenu".*?<a aria-current="page" class="hf-navigation-link" href="\/nieuws">Nieuws<\/a><div class="hf-navigation-bar">.*?href="\/nieuws\/podcasts">Podcasts<\/a>.*?href="\/redactie">Van de redactie<\/a>.*?href="\/nieuws\/zoeken">Zoeken<\/a>/s,
     )
     assert.doesNotMatch(archiveHtml, /Archief/)
     assert.match(matchesHtml, /Testdorp FC/)
@@ -1363,7 +1361,7 @@ await withEmptyDatabase((database) =>
         title: 'Doelpunten',
       },
       {
-        cards: ['toeschouwers', 'scheidsrechters-in-nederland', 'stadions', 'formaties'],
+        cards: ['toeschouwers', 'scheidsrechters-in-nederland', 'formaties'],
         figures: ['scheidsrechters', 'toeschouwers', 'het meest thuis'],
         theme: 'rondom',
         title: 'Rondom',
@@ -1374,11 +1372,8 @@ await withEmptyDatabase((database) =>
       assert.equal(themePage.status, 200)
       assert.match(themeHtml, new RegExp(`<title>${title} \\d{4}/\\d{2}[^<]*</title>`))
       assert.match(themeHtml, new RegExp(`<h1 class="hf-heading-1">${title}</h1></div><div class="hf-page-toolbar"`))
-      // The lists Thuis and Uit of De nul gehouden have headings of their own (#2002).
       assert.deepEqual(
-        [...themeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)]
-          .filter(([, , id]) => !/^de-nul-gehouden-(thuis|uit)$/.test(id))
-          .map(([, level, id]) => `${level} ${id}`),
+        [...themeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
         cards.map((id) => `2 ${id}`),
       )
       assert.deepEqual(
@@ -1406,14 +1401,13 @@ await withEmptyDatabase((database) =>
       assert.equal(pickedTheme.headers.get('location'), `/wedstrijden/${theme}/alle?competitie=eredivisie`)
       assert.equal((await fetch(`${origin}/wedstrijden/${theme}?competitie=onzin`)).status, 404)
     }
-    // The charts of Doelpunten per kwartier stand in one wrapper with their tables.
+    // The two charts of Doelpunten per kwartier stand side by side, above their tables (#2546).
     const goalsHtml = await (await fetch(`${origin}/wedstrijden/doelpunten`)).text()
     assert.deepEqual(wayOf(goalsHtml, 'wie-scoorden')[0], '/spelers/doelpunten')
     assert.match(wayOf(goalsHtml, 'wie-scoorden')[1], /Naar de doelpuntenmakers$/)
-    assert.match(goalsHtml, /<div class="hf-donut-chart-with-tables"><div class="hf-donut-chart-group/)
     assert.match(
       goalsHtml,
-      /<div class="hf-donut-chart-table hf-flow"><div class="hf-card-columns hf-card-columns-compact">/,
+      /<div class="hf-donut-chart-group hf-donut-chart-group-scaled hf-donut-chart-group-side-by-side">/,
     )
     assert.match(goalsHtml, /Een gemiste strafschop kennen we alleen als Wikipedia of een verslag hem noemt\./)
     // Doelpunten in een wedstrijd (#1823): the chart with two bars on each of five places, and
@@ -1529,10 +1523,10 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(seasonThemeHtml, /Alle seizoenen|aria-label="Welke wedstrijden"/)
     assertCardShortcuts(seasonThemeHtml)
     assert.ok(barOf(seasonThemeHtml).includes('Seizoen /wedstrijden/seizoen (current)'))
-    // The card of the season: the chart, and the table of the Eredivisie results under it.
+    // The card of the season: the chart, and the table per round of the Eredivisie under it.
     assert.match(
       seasonThemeHtml,
-      /<caption class="hf-visually-hidden">Uitslagen van sc Heerenveen dit seizoen, met de punten<\/caption>/,
+      /<caption class="hf-visually-hidden">Uitslagen van sc Heerenveen dit seizoen per speelronde, met de punten[^<]*<\/caption>/,
     )
     // The card of the streaks counts every match: the table, and the latest matches under it.
     assert.match(seasonThemeHtml, /<h2[^>]*id="reeksen">.*?href="#reeksen">Reeks/s)
@@ -2570,8 +2564,8 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       clubHtml,
-      // A house before Thuis, a bus before Uit and an empty place as wide before Totaal.
-      /<th scope="row"><span class="hf-record-table-icon"><svg [^>]*class="hf-match-icon".*?<\/svg><\/span>Thuis<\/th>.*<th scope="row"><span class="hf-record-table-icon"><svg .*?<\/svg><\/span>Uit<\/th>.*<tfoot><tr><th scope="row"><span class="hf-record-table-icon"><\/span>Totaal<\/th>/,
+      // The rows start with their word, without an icon or an empty place (#2546).
+      /<th scope="row">Thuis<\/th>.*<th scope="row">Uit<\/th>.*<tfoot><tr><th scope="row">Totaal<\/th>/,
     )
     assert.match(clubHtml, /<h2[^>]*id="wedstrijden">/)
     // The summary stands before the matches, so on a phone it is first. Testdorp FC was

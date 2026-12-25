@@ -163,8 +163,9 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // with an anchor; Per dag en tijd came with #1822, as Per dag van de week, until #2155.
   '/wedstrijden/resultaten': ['uitslagen-geteld', 'per-dag-en-tijd', 'thuis-en-uit', 'records'],
   '/wedstrijden/resultaten/alle': ['uitslagen-geteld', 'per-dag-en-tijd', 'thuis-en-uit', 'records'],
-  // The theme page Rondom (#1815). Of all seasons it has no Formaties.
-  '/wedstrijden/rondom': ['toeschouwers', 'scheidsrechters-in-nederland', 'stadions', 'formaties'],
+  // The theme page Rondom (#1815). Of all seasons it has no Formaties. The card Stadions of a
+  // season is gone on purpose (#2546), so `stadions` is only on Rondom of all seasons.
+  '/wedstrijden/rondom': ['toeschouwers', 'scheidsrechters-in-nederland', 'formaties'],
   '/wedstrijden/rondom/alle': ['scheidsrechters-in-nederland', 'scheidsrechters-in-europa', 'stadions', 'toeschouwers'],
   // The theme page Seizoen (#1816). The card Verloop op de ranglijst (anchor
   // `verloop-op-de-ranglijst`) is only on a season whose results are of all clubs, which the

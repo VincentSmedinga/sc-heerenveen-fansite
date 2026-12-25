@@ -2,7 +2,7 @@ import type { RowDataPacket } from 'mysql2/promise'
 
 import { type AddressInfo, createServer, type Socket } from 'node:net'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { PoolSettings } from './env.ts'
 import type { TestDatabase } from './test-database.ts'
@@ -160,6 +160,115 @@ describe('connect with settings', () => {
 
       expect(new Set(ids).size).toBe(4)
     } finally {
+      await close()
+    }
+  })
+})
+
+/**
+ * Runs `change` on each new connection of the pool before `connect` sets it up: for a test that
+ * needs a server that differs, on its own connections only.
+ */
+const beforeSetUp = (
+  pool: ReturnType<typeof connect>['pool'],
+  change: Parameters<ReturnType<typeof connect>['pool']['pool']['prependListener']>[1],
+) => pool.pool.prependListener('connection', change)
+
+describe('connect, the SQL mode', () => {
+  it('is strict on a server that is not: a value that is too long is an error', async () => {
+    const { close, pool } = connect(database.url, settings())
+
+    // The session starts as on the server of the host, whatever the server of this test has.
+    beforeSetUp(pool, (connection) => {
+      connection.query("SET SESSION sql_mode = 'ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION'")
+    })
+
+    try {
+      await pool.query('CREATE TABLE short (value varchar(3))')
+
+      await expect(pool.query("INSERT INTO short VALUES ('abcd')")).rejects.toMatchObject({ code: 'ER_DATA_TOO_LONG' })
+
+      const [rows] = await pool.query<RowDataPacket[]>('SELECT @@SESSION.sql_mode AS mode')
+
+      expect(rows[0]?.['mode']).toBe(
+        'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION',
+      )
+    } finally {
+      await close()
+    }
+  })
+
+  it('runs no query on a connection where setting it up fails', async () => {
+    const { close, pool } = connect(database.url, settings())
+
+    await pool.query('CREATE TABLE untouched (value int)')
+
+    const failing = connect(database.url, settings())
+
+    // The server refuses the settings: the statement gets a variable it doesn't know.
+    beforeSetUp(failing.pool, (connection) => {
+      const query = connection.query.bind(connection) as (...args: unknown[]) => unknown
+
+      // The pool gives the caller's own query as an object, so only text is changed.
+      connection.query = ((sql: unknown, ...rest: unknown[]) =>
+        query(
+          typeof sql === 'string' && sql.startsWith('SET SESSION sql_mode')
+            ? `${sql}, SESSION unknown_variable = 1`
+            : sql,
+          ...rest,
+        )) as typeof connection.query
+    })
+
+    try {
+      // The driver refuses to send it, because the connection is closed by then.
+      await expect(failing.pool.query('INSERT INTO untouched VALUES (1)')).rejects.toMatchObject({
+        code: 'ERR_STREAM_WRITE_AFTER_END',
+      })
+
+      const [rows] = await pool.query<RowDataPacket[]>('SELECT value FROM untouched')
+
+      expect(rows).toHaveLength(0)
+    } finally {
+      await failing.close()
+      await close()
+    }
+  })
+
+  it('throws a connection away when setting it up fails', async () => {
+    const { close, pool } = connect(database.url, settings())
+    const destroy = vi.fn<() => void>()
+
+    pool.pool.emit('connection', {
+      destroy,
+      query: (_sql: string, callback: (error: Error) => void) => callback(new Error('refused')),
+    })
+
+    expect(destroy).toHaveBeenCalledOnce()
+
+    await close()
+  })
+})
+
+describe('connect, the isolation of a transaction', () => {
+  it('lets a transaction update a row that another one changed after its first read', async () => {
+    const { close, pool } = connect(database.url, settings())
+    const first = await pool.getConnection()
+
+    try {
+      await pool.query('CREATE TABLE counter (value int) ENGINE=InnoDB')
+      await pool.query('INSERT INTO counter VALUES (0)')
+      await first.beginTransaction()
+      await first.query('SELECT value FROM counter')
+      await pool.query('UPDATE counter SET value = 10')
+      // With `innodb_snapshot_isolation` on, MariaDB fails this with error 1020.
+      await first.query('UPDATE counter SET value = value + 1')
+      await first.commit()
+
+      const [rows] = await pool.query<RowDataPacket[]>('SELECT value FROM counter')
+
+      expect(rows[0]?.['value']).toBe(11)
+    } finally {
+      first.release()
       await close()
     }
   })

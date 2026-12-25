@@ -316,7 +316,7 @@ describe('the card about the podcast in the section with the filter', () => {
     expect(html.match(/<section class="hf-page-section"/g)).toHaveLength(1)
     expect(html.indexOf('grid-area:main"')).toBeGreaterThan(html.indexOf('about-heading'))
     expect(html.indexOf('<fieldset')).toBeLessThan(html.indexOf('<section class="hf-card'))
-    expect(html).toContain('</form></div><section class="hf-card hf-card-warm" aria-labelledby="about-heading">')
+    expect(html).toContain('</p></div><section class="hf-card hf-card-warm" aria-labelledby="about-heading">')
     expect(sidebarOf(html)).toMatch(
       /^<section class="hf-card hf-card-warm" aria-labelledby="about-heading"><h2 class="hf-heading-2" id="about-heading">Over Omroep Abe<\/h2>/,
     )

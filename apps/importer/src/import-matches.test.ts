@@ -653,6 +653,54 @@ describe('a cup match of the old fansite on an empty cup page', () => {
   })
 })
 
+describe('a cup match of ours in a table that is not read (#2562)', () => {
+  const row = '{|\n|-\n| 23 september 2026\n| [[MVV Maastricht|MVV]] – [[sc Heerenveen]]\n| 0 – 3\n|}'
+
+  it('gives a warning with the day, the clubs and the page, and stores nothing for it', async () => {
+    const { pages, server } = await serve()
+
+    pages.cup = `${pages.cup}\n${row}`
+
+    const report = await importAt(server, first)
+
+    expect(report).toMatchObject({
+      kind: 'imported',
+      matches: { added: 35 },
+      warnings: [
+        "KNVB Beker: the page 'KNVB Beker 2026/27 (mannen)' has a match of ours that we did not read and do not have: 23 september 2026, MVV – sc Heerenveen",
+      ],
+    })
+  })
+
+  it.each(['2026-09-22', '2026-09-24'])('takes a match of ours a day away, on %s, as the same', async (matchDate) => {
+    const { pages, server } = await serve()
+
+    await importAt(server, first)
+    await database.db
+      .update(matches)
+      .set({ dataSource: 'redactie', matchDate, sourceLine: 'Verzonnen bron' })
+      .where(eq(matches.competition, 'KNVB Beker'))
+    pages.cup = `${pages.cup.replaceAll('Footballbox2', 'Wedstrijd')}\n${row}`
+
+    expect(await importAt(server, new Date(first.getTime() + hours(1)))).toMatchObject({ warnings: [] })
+  })
+
+  it('gives no warning when we have a cup match of that day from another source', async () => {
+    const { pages, server } = await serve()
+
+    await importAt(server, first)
+    await database.db
+      .update(matches)
+      .set({ dataSource: 'redactie', matchDate: '2026-09-23', sourceLine: 'Verzonnen bron' })
+      .where(eq(matches.competition, 'KNVB Beker'))
+    pages.cup = `${pages.cup.replaceAll('Footballbox2', 'Wedstrijd')}\n${row}`
+
+    const report = await importAt(server, new Date(first.getTime() + hours(1)))
+
+    expect(report).toMatchObject({ kind: 'imported', warnings: [] })
+  })
+})
+
 describe('a match with a quote of a forum member or a link to a thread (#2187)', () => {
   const later = new Date(first.getTime() + hours(1))
   const quote = {

@@ -48,7 +48,8 @@ export const seasonThemeMetadata = (season: string): Promise<Metadata> =>
  * seizoenen". The key figures count the league of the season (see `seasonKeyFigures`). The
  * wide column has Verloop van het seizoen, Verloop op de ranglijst and Hoe de wedstrijden
  * verlopen, which all count the league; the chart of the first holds the season before as a
- * dotted line when we have every result of it (see `seasonComparisonOf`). The side column has
+ * dotted line when the season is over and we have every result of both (see
+ * `seasonComparisonOf`). The side column has
  * Reeksen and, under it, "Meer van …", with a link and a fact of the season for each theme that
  * has data of it, ending with Beker (how far we got in the cup) and Europa (in Europe and in
  * the play-offs); both count every match of the season. Each card says on its last line what
@@ -113,7 +114,8 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
   // The cards of a season that is over say which one on their image.
   const imageSeason = current ? undefined : season
   const placePerRound = await readPlacePerRound(season)
-  const comparison = await readComparison({ current, data, season, seasons })
+  // The current season stands alone in its chart (#2546).
+  const comparison = current ? undefined : await readComparison({ data, season, seasons })
   const points = pointsOfSeason(season)
   const main = pageCards(
     pageCard(
@@ -170,17 +172,15 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
 })
 
 /**
- * The season before, held against this one in the chart of Verloop van het seizoen. It is no
- * more than a line in a card: when the season before can't be read, the card is shown without
- * it and the error is logged.
+ * The season before, held against a season that is over in the chart of Verloop van het
+ * seizoen. It is no more than a line in a card: when the season before can't be read, the card
+ * is shown without it and the error is logged.
  */
 async function readComparison({
-  current,
   data,
   season,
   seasons,
 }: {
-  current: boolean
   data: MatchData
   season: string
   seasons: readonly string[]
@@ -190,7 +190,7 @@ async function readComparison({
   if (!seasons.includes(before)) return undefined
 
   try {
-    return seasonComparisonOf({ current, data, previous: await getMatchData(before), season })
+    return seasonComparisonOf({ data, previous: await getMatchData(before), season })
   } catch (error) {
     console.error(`Could not read the season before ${season} for ${seasonThemePath}: ${reasonOf(error)}`)
 

@@ -112,7 +112,6 @@ const readGoalsPage = cache(async (season: string, chosen: CompetitionChoice | u
       'doelpunten-per-kwartier',
       'Per kwartier',
       GoalsPerQuarterCard({
-        beside: true,
         competition,
         matches: data.matches,
         season: imageSeason,

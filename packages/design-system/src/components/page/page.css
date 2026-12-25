@@ -255,6 +255,59 @@
   }
 
   /*
+   * Page.Columns: two columns that each stack their own cards. Under 52rem it is one stack in the
+   * order of the code. From 52rem each item floats to its side, under the earlier item of its own
+   * side, so a tall card in one column leaves no gap in the other. The space under each item is
+   * the gap, and the last margin is taken back, so the columns add no space to the page.
+   */
+  .hf-page-flow {
+    --hf-page-body-cell-gap: var(--hf-space-xl);
+
+    display: grid;
+    gap: var(--hf-page-body-cell-gap);
+    grid-template-columns: minmax(0, 1fr);
+
+    > * {
+      margin: 0;
+    }
+  }
+
+  .hf-page-flow-item {
+    align-content: start;
+    display: grid;
+    gap: var(--hf-page-body-cell-gap);
+    grid-template-columns: minmax(0, 1fr);
+
+    > * {
+      margin: 0;
+    }
+  }
+
+  @media screen and (width >= 52rem) and (height >= 32rem) {
+    .hf-page-main-grid > .hf-page-flow {
+      display: flow-root;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- Takes back the last gap. */
+      margin-block-end: calc(-1 * var(--hf-page-body-cell-gap));
+
+      > .hf-page-flow-item {
+        inline-size: calc((100% - var(--hf-page-body-cell-gap)) / 2);
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- A float has no gap. */
+        margin-block-end: var(--hf-page-body-cell-gap);
+      }
+
+      > .hf-page-flow-start {
+        clear: inline-start;
+        float: inline-start;
+      }
+
+      > .hf-page-flow-end {
+        clear: inline-end;
+        float: inline-end;
+      }
+    }
+  }
+
+  /*
    * The link back: a cell of its own in the first row, so on a wide screen it is a line across
    * the page above the heading and the toolbar. The grid puts the gap of the main under it,
    * which is more than the space between a line and a heading, so the margin takes the
@@ -317,6 +370,40 @@
     &.hf-page-title-start > :not(:first-child) {
       margin-inline-start: 0;
     }
+  }
+
+  /*
+   * The invitation (Page.Invitation): one quiet line in small text under the body, above the
+   * footer. It takes the column of the body (the same margins and track), so it starts where
+   * the cards start. The space above it is the end space of the body; under it is the medium
+   * step, before the footer. The line lies over the stripes above the footer. The link is sand,
+   * with its line, so it is found as a link; the hover keeps the colour. A page that asks for
+   * none (`data-hf-no-invitation`, such as an error page) has no line.
+   */
+  .hf-page-invitation {
+    --hf-colour-text-link: var(--hf-colour-text-invitation);
+    --hf-colour-text-link-hover: var(--hf-colour-text-invitation);
+
+    display: grid;
+    font-size: var(--hf-meta-font-size);
+    grid-template-columns: minmax(0, var(--hf-content-max-width));
+    justify-content: center;
+    line-height: var(--hf-meta-line-height);
+    margin-inline: max(var(--hf-page-inset), env(safe-area-inset-left, 0px))
+      max(var(--hf-page-inset), env(safe-area-inset-right, 0px));
+    padding-block-end: var(--hf-space-l);
+
+    @media (width >= 52rem) and (height >= 32rem) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    > p {
+      margin: 0;
+    }
+  }
+
+  .hf-page:has([data-hf-no-invitation]) .hf-page-invitation {
+    display: none;
   }
 
   /*
@@ -542,7 +629,9 @@
     .hf-page,
     .hf-page-body,
     .hf-page-main,
-    .hf-page-section {
+    .hf-page-section,
+    .hf-page-flow,
+    .hf-page-flow-item {
       display: block;
     }
 
@@ -570,7 +659,9 @@
     /* stylelint-disable declaration-property-value-allowed-list -- see above */
     .hf-page-body > :not(:last-child),
     .hf-page-main > :not(:last-child),
-    .hf-page-section > :not(:last-child) {
+    .hf-page-section > :not(:last-child),
+    .hf-page-flow > :not(:last-child),
+    .hf-page-flow-item > :not(:last-child) {
       margin-block: 0 var(--hf-page-body-cell-gap);
     }
 

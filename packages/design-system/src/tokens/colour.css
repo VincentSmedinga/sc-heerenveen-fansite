@@ -447,6 +447,9 @@
      */
     --hf-colour-border-group: light-dark(var(--hf-colour-sand-700), var(--hf-colour-blue-400));
     --hf-colour-text-shortcuts-label: light-dark(var(--hf-colour-sand-700), var(--hf-colour-blue-200));
+
+    /* The quiet line that invites a visitor to help, above the footer (Page.Invitation). */
+    --hf-colour-text-invitation: light-dark(var(--hf-colour-sand-700), var(--hf-colour-sand-300));
     --hf-colour-text-shortcuts-link: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
     --hf-colour-text-shortcuts-link-hover: light-dark(var(--hf-colour-blue-800), var(--hf-colour-blue-200));
     --hf-colour-background-shortcuts-pressed: light-dark(
@@ -724,6 +727,7 @@
       --hf-colour-border-shortcuts: var(--hf-colour-sand-300);
       --hf-colour-border-group: var(--hf-colour-sand-700);
       --hf-colour-text-shortcuts-label: var(--hf-colour-sand-700);
+      --hf-colour-text-invitation: var(--hf-colour-sand-700);
       --hf-colour-text-shortcuts-link: var(--hf-colour-blue-700);
       --hf-colour-text-shortcuts-link-hover: var(--hf-colour-blue-800);
       --hf-colour-background-shortcuts-pressed: color-mix(

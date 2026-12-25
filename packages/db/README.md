@@ -1,7 +1,7 @@
 # @fansite/db
 
 De database van de site en de importer: het schema in TypeScript, de migraties en een seed met testbronnen voor lokaal gebruik en de echte bronnen.
-De database is MariaDB 10.11, met Drizzle.
+De database is MariaDB 11.8, met Drizzle.
 De naam is voorlopig.
 De keuzes over de database staan in [`docs/beslissingen/hosting-en-data/`](../../docs/beslissingen/hosting-en-data/).
 
@@ -17,10 +17,75 @@ pnpm db:migrate
 pnpm db:seed
 ```
 
-`docker compose up` start MariaDB 10.11 uit [`compose.yaml`](../../compose.yaml), dezelfde versie als op de hosting en in CI.
+`docker compose up` start MariaDB 11.8 uit [`compose.yaml`](../../compose.yaml), dezelfde versie als op de hosting en in CI.
 De database heeft geen wachtwoord en luistert alleen op je eigen computer.
 Stop hem met `docker compose down`.
 Wil je opnieuw beginnen, voeg dan `--volumes` toe: dat wist de gegevens.
+
+## Overstappen van 10.11 naar 11.8
+
+Had je de database al met MariaDB 10.11, dan staat die in het volume `sc-heerenveen-fansite_mariadb-data`.
+`compose.yaml` gebruikt nu het volume `sc-heerenveen-fansite_mariadb-11.8-data`, dat leeg begint.
+Het oude volume blijft zoals het is, dus je kunt altijd terug.
+Draai dit als er niets anders met de database werkt, vanuit de root van een checkout met de nieuwe `compose.yaml`.
+
+Alle worktrees delen één container.
+Draait iemand na het overzetten `docker compose up` in een worktree met de oude `compose.yaml`, dan vervangt 10.11 met de oude gegevens die container, voor alle sessies.
+`docker compose up -d --wait` vanuit een bijgewerkte checkout zet 11.8 terug.
+
+1. Haal de oude container weg (het volume blijft) en start een tijdelijke met 10.11 op het oude volume:
+
+   ```sh
+   docker compose down
+   docker run -d --name mariadb-old -v sc-heerenveen-fansite_mariadb-data:/var/lib/mysql mariadb:10.11
+   until docker exec mariadb-old healthcheck.sh --connect --innodb_initialized; do sleep 2; done
+   ```
+
+2. Maak een dump van elke database die je wilt houden.
+   De map is alleen voor jou leesbaar, want een dump kan persoonsgegevens bevatten.
+
+   ```sh
+   mkdir -m 700 ~/fansite-verhuizing
+   for db in fansite fansite_acc oldsite_fansitedb; do
+     docker exec mariadb-old mariadb-dump --single-transaction --default-character-set=utf8mb4 --hex-blob --routines --databases "$db" > ~/fansite-verhuizing/$db.sql || echo "MISLUKT: $db"
+   done
+   ```
+
+3. Start de nieuwe database en laad de dumps:
+
+   ```sh
+   docker compose up -d --wait
+   for db in fansite fansite_acc oldsite_fansitedb; do
+     docker compose exec -T mariadb mariadb --default-character-set=utf8mb4 < ~/fansite-verhuizing/$db.sql || echo "MISLUKT: $db"
+   done
+   ```
+
+4. Tel in beide de rijen van elke tabel en vergelijk ze.
+   Geen uitvoer van `diff` betekent dat ze gelijk zijn.
+
+   ```sh
+   count() {
+     db=$1
+     shift
+     for table in $("$@" mariadb -N "$db" -e 'SHOW FULL TABLES WHERE Table_type = "BASE TABLE"' | cut -f1); do
+       echo "$db $table $("$@" mariadb -N "$db" -e "SELECT COUNT(*) FROM \`$table\`" < /dev/null)"
+     done
+   }
+   for db in fansite fansite_acc oldsite_fansitedb; do
+     diff <(count "$db" docker exec mariadb-old) <(count "$db" docker compose exec -T mariadb) && echo "gelijk: $db"
+   done
+   ```
+
+5. Is alles gelijk, haal dan de tijdelijke container en de dumps weg:
+
+   ```sh
+   docker stop mariadb-old
+   docker rm mariadb-old
+   rm -r ~/fansite-verhuizing
+   ```
+
+De databases van worktrees (`fansite_<naam van de map>`) maken de scripts zelf opnieuw.
+Het oude volume haal je pas weg als je zeker weet dat je niet terug hoeft.
 
 ## Een database per worktree
 
@@ -88,7 +153,8 @@ Een feed die over meer gaat dan de club, zoals die van Omrop Fryslân, NOS, het 
 2. Draai `pnpm db:generate --name <beschrijving>`.
 3. Controleer de nieuwe SQL in `drizzle/`.
    Eindigt een `CREATE TABLE` niet op `DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`, zet dat er dan zelf achter.
-   drizzle-kit laat het weg, en MariaDB 10.11 gebruikt anders latin1.
+   drizzle-kit laat het weg.
+   De tabel krijgt dan de tekenset en collatie van de database, en die verschillen per server.
    De tests controleren het voor elke tabel.
 4. Zet de SQL en de wijzigingen in `drizzle/meta/` samen met het schema in de commit.
 
@@ -400,6 +466,7 @@ Een artikel staat op `/redactie/<slug>` en het nieuwste als kaart op de homepage
 
 De CHECK-constraint `articles_slug_format` weigert een adres met hoofdletters, een underscore of twee streepjes achter elkaar, in elke tool.
 Is een tekst te lang voor een kolom, dan faalt de opdracht, zolang MariaDB op zijn standaardinstelling staat (strikt).
+De server van de host staat niet op strikt: daar kapt hij de tekst af en geeft hij alleen een waarschuwing.
 Een artikel verwijderen we niet: we trekken het in, door `published_at` leeg te maken.
 `findPublishedArticle`, `findNewestArticle` en `listPublishedArticles` in `queries.ts` geven alleen wat gepubliceerd is.
 
@@ -1237,6 +1304,25 @@ De vragen staan in `queries.ts`, met de rol als invoer, en rekenen met de dagen 
 
 De einddatum is de laatste dag.
 Een einde in een maand of jaar telt als "in die maand gestopt", dus de laatste dag die zeker is, is de dag ervoor.
+
+## Instellingen van elke verbinding
+
+`connect` in `@fansite/db/client` zet op elke nieuwe verbinding twee instellingen, wat de server zelf ook heeft.
+Mislukt dat, dan wordt de verbinding niet gebruikt.
+
+- **De SQL-modus** `STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION`, die van de image van MariaDB in Docker en CI.
+  Past een waarde niet in een kolom, dan geeft dat een fout.
+  De server van de host staat niet in strict mode: die kapt de waarde af of verandert haar, met alleen een waarschuwing.
+- **`innodb_snapshot_isolation` uit**, zodat een transactie doorgaat met de nieuwste rij, zoals in 10.11.
+
+Verbind daarom met `connect`.
+Wat nu zonder verbindt, krijgt de modus van de server:
+
+- `mysqldump` bij een back-up en een export leest alleen.
+- `mysql` of `mariadb` bij het terugzetten laadt een dump, en die zet zijn eigen SQL-modus voor gegevens die al passen.
+- `src/backup.ts` telt de tabellen en leest ze voor de export, en `export-old-site` in de importer leest de database van de Fansite.
+  Ze schrijven niets.
+- De hulpjes van de tests, zoals `src/test-database.ts` en `src/row-dump.ts`, en het kopiëren van acceptatie naar je eigen computer draaien tegen een server die al strikt is.
 
 ## Tijden
 

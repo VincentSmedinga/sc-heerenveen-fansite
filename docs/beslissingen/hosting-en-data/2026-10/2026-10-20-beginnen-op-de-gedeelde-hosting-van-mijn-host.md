@@ -22,3 +22,4 @@
   - een preview per pull request, of zware statistieken.
 - **Alternatieven:** een unmanaged VPS van € 12,50 tot € 25 per maand (zonder btw), met root, Docker, Postgres en workers.
   Dat doen we voorlopig niet, vanwege de kosten en het onderhoud van de server: updates, beveiliging en back-ups.
+- **Later:** de host draait intussen MariaDB 11.8; zie _Lokaal en in CI draait MariaDB 11.8, de versie van de host_.

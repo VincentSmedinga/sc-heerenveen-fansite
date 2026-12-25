@@ -12,3 +12,4 @@
 - **Later:** het nieuws begint sinds 25 oktober 2026 met tien koppen en laadt er vijf bij; de kaarten met discussies en podcasts blijven op vijf.
   Zie _De nieuwskaart begint met tien koppen_.
 - **Later:** zie _De homepage en het nieuws zijn twee pagina's, en het forum staat bovenaan de zijbalk van de homepage_ (1 november 2026): de kaarten met discussies en podcasts op de homepage en de kaart met podcasts op `/nieuws` tonen vijf items, uit `itemsPerCard`; de toegestane maten zijn 5, 10, 20 en 50 (`listSizes`).
+- **Later:** zie _Op Nieuws staat geen kaart met podcasts_ (24 december 2026, #2546): `/nieuws` heeft die kaart niet meer.

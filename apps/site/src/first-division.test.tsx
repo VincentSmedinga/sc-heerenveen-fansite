@@ -49,10 +49,10 @@ describe('the cards of a season in the Eerste divisie', () => {
   it.each([
     ['Verloop van het seizoen', SeasonCard],
     ['Hoe de wedstrijden verlopen', MatchFlowCard],
-  ])('names the Eerste divisie on the card %s, in its label and its last line', (_name, Card) => {
+  ])('names the Eerste divisie on the card %s in its last line, without a label above it', (_name, Card) => {
     const html = renderToStaticMarkup(<Card matches={season(2)} season="1992/93" surface="default" />)
 
-    expect(html).toContain('>Eerste divisie</span>')
+    expect(html).not.toContain('>Eerste divisie</span>')
     expect(html).toMatch(/<p class="hf-meta">Alleen de Eerste divisie<\/p><\/section>$/)
     expect(html).not.toContain('Eredivisie')
   })

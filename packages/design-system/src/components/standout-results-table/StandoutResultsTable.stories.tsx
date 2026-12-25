@@ -71,6 +71,10 @@ const meta = preview.meta({
       description:
         'Alle clubs van de stand op volgorde, onze eigen rij met `own`. Per club de uitslag thuis en uit, `to-play` of `not-played`, en `standout` voor een opvallende uitslag.',
     },
+    standoutName: {
+      control: 'text',
+      description: 'De woorden in de legenda achter het uitroepteken. Standaard "opvallende uitslag".',
+    },
   },
   component: StandoutResultsTable,
   parameters: {

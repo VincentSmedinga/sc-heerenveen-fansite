@@ -50,7 +50,6 @@ const notes: Record<string, string> = {
   '/beheer/berichten': 'Koppen van de site halen',
   '/beheer/clubs': 'Namen en landen',
   '/beheer/fantest': 'De quiz van de maand',
-  '/beheer/inleidingen': 'Teksten over spelers lezen',
   '/beheer/mijn-account': 'Je gegevens en mails',
   '/beheer/scheidsrechters': 'Namen en landen',
   '/beheer/spelers': 'Selectie en gegevens',

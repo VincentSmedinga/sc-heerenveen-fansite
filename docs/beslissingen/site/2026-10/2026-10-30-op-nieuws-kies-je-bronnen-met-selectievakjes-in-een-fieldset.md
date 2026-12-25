@@ -26,3 +26,4 @@
   Een doorverwijzing naar `/nieuws` bij alle vinkjes (een extra stap, en de vakjes staan dan niet aangevinkt zoals de bezoeker koos).
 - **Later:** op papier is de kaart met het filter er niet (14 december 2026, #2111).
   De kop van de pagina noemt de gekozen bronnen; zie _Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst_ in `designsysteem/`.
+- **Later:** zie _Een vinkje bij de bronnen of podcasts past het filter meteen toe_ (24 december 2026, #2546) en _Op Nieuws staan twee bronnen direct in beeld en de andere achter Meer bronnen_.

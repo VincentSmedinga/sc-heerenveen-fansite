@@ -10,7 +10,7 @@ import { entryOf, entryOfPerson } from './player-entries'
 import file from './player-introductions.json' with { type: 'json' }
 
 /** The fewest and most words of a text. */
-export const introductionLimits = { maxWords: 110, minWords: 35 } as const
+export const introductionLimits = { maxWords: 130, minWords: 15 } as const
 
 /** The words of a text: the parts between spaces that hold a letter or a digit. */
 export const wordsOf = (text: string) => text.split(/\s+/u).filter((part) => /[\p{L}\p{N}]/u.test(part))

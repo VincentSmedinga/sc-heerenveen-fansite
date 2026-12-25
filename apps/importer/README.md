@@ -983,6 +983,10 @@ Per seizoen leest de import vier pagina's van de Nederlandse Wikipedia (2012/13 
 | `KNVB Beker 2026/27 (mannen)`                    | De bekerwedstrijden, ook in `Footballbox2`, met een kop per ronde                                      |
 | `Play-offs Nederlands voetbal 2027`              | De play-offs voor de Conference League of de Europa League, ook in `Footballbox2` (zie _De play-offs_) |
 
+De lezer van de beker leest de blokken `Footballbox2`, en voor enkele seizoenen ook bepaalde tabellen.
+Staat er in een andere tabel van de bekerpagina een wedstrijd van ons die we niet hebben, dan geeft de import een waarschuwing met de datum, de clubs en de pagina (#2562).
+De redactie voegt die wedstrijd in het beheer toe.
+
 De titels volgen uit het seizoen, dus een nieuw seizoen kost geen code.
 Alles gaat door de fetcher en alleen naar `/wiki/<pagina>?action=raw`: `robots.txt` van Wikipedia sluit `/w/` en dus `api.php`.
 De fetcher stuurt dan de herkenbare user agent en houdt zich aan 429 en `Retry-After`.

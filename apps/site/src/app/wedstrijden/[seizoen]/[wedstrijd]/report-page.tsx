@@ -31,7 +31,7 @@ import { getMatchNeighbours } from '#src/match-neighbours'
 import { buildMatchPage } from '#src/match-page'
 import { readMatchQuotes } from '#src/match-quotes-read'
 import { sourceOf } from '#src/match-sources'
-import { getEditorSources, getLeagueResults, getMatchData, type MatchData } from '#src/matches'
+import { getLeagueResults, getMatchData, type MatchData } from '#src/matches'
 import { MatchFiguresCard } from '#src/MatchFiguresCard'
 import { MatchCourseCards, MatchFactsCard, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
 import { MatchQuotesCard } from '#src/MatchQuotesCard'
@@ -41,7 +41,7 @@ import {
   readNewMatchRatings,
   readOldMatchRatings,
 } from '#src/MatchRatingsCard'
-import { EditorSources, SourceCredit } from '#src/MatchViews'
+import { SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
 import {
   cardNodes,
@@ -91,13 +91,12 @@ const loadReport = cache(async (seizoen: string, wedstrijd: string) => {
       return { kind: 'unknown' } as const
     }
 
-    const [data, neighbours, editorSources] = await Promise.all([
+    const [data, neighbours] = await Promise.all([
       getMatchData(season),
       getMatchNeighbours(reported.match.id, new Date()),
-      getEditorSources(season),
     ])
 
-    return { data, editorSources, kind: 'found', neighbours, reported, season } as const
+    return { data, kind: 'found', neighbours, reported, season } as const
   } catch (error) {
     console.error(`Could not read the match report for ${matchesPath}/${seizoen}/${wedstrijd}: ${reasonOf(error)}`)
 
@@ -199,7 +198,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
     return withoutCards(<ServerError retryHref={`${matchesPath}/${seizoen}/${slug}`} />)
   }
 
-  const { data, editorSources, neighbours, reported, season } = loaded
+  const { data, neighbours, reported, season } = loaded
   const now = new Date()
   const phase = phaseOf(reported.match, now)
   // The card Foarsizzing, in the row of the cards of the fans; it is not there without figures,
@@ -352,7 +351,6 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
         <Page.Cell area="source">
           <ReportCredit
             data={data}
-            editorSources={editorSources}
             figuresFromStatsApi={figures?.source === statsApiReportSource}
             reported={reported}
           />
@@ -487,12 +485,10 @@ function liveStopAt({ kickoffAt, matchDate }: ReportedMatch['match']) {
  */
 function ReportCredit({
   data,
-  editorSources,
   figuresFromStatsApi,
   reported,
 }: {
   data: MatchData
-  editorSources: Awaited<ReturnType<typeof getEditorSources>>
   /** Whether the card Cijfers shows figures of TheStatsAPI, which the fold then names. */
   figuresFromStatsApi: boolean
   reported: ReportedMatch
@@ -521,7 +517,6 @@ function ReportCredit({
           <Text appearance="meta">{`Bron: ${source}.`}</Text>
         </Card>
       )}
-      <EditorSources sources={editorSources.filter((added) => added.id === reported.match.id)} />
       <SourceCredit
         // The line-ups and the figures of TheStatsAPI are not under the licence of Wikipedia
         // (#2174, #2345), and the fold names it as the credit of the other pages do (#2177).

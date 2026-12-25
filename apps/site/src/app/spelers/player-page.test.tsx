@@ -268,6 +268,9 @@ describe('the switch of the table Per seizoen', () => {
   it('is left out when nothing was played outside the Eredivisie, and the choice still works', async () => {
     const html = await render({}, { competitie: 'eredivisie' })
 
+    // The heading and the text under it stay as wide as the cards.
+    expect(html).toContain('&quot;head .&quot;')
+
     expect(html).not.toContain('Welke wedstrijden')
     expect(html).toContain('Per seizoen')
   })
@@ -327,10 +330,23 @@ describe('the page of a player', () => {
     text: 'Jan de Vries won op 11 oktober 2003 met 1–0 van Testclub.',
   }
 
+  it('keeps a large space above the introduction without a line of facts', async () => {
+    const html = await render({
+      birthPlace: undefined,
+      birthYear: undefined,
+      country: undefined,
+      deathYear: undefined,
+      introduction,
+      line: undefined,
+    })
+
+    expect(html).toContain('<h1 class="hf-heading-1 hf-space-end-l">')
+  })
+
   it('has the introduction under his facts, with the label of AI and a score that does not break', async () => {
     const html = await render({ introduction })
 
-    expect(html).toContain('<p class="hf-space-end-s">Aanvaller · ')
+    expect(html).toContain('<p class="hf-space-end-l">Aanvaller · ')
     expect(html).toContain(
       '</p><p>Jan de Vries won op 11 oktober 2003 met 1–0 van Testclub. <span class="hf-meta hf-ai-label">',
     )
@@ -339,6 +355,34 @@ describe('the page of a player', () => {
     const raw = renderToStaticMarkup(await PlayerPageView({ searchParams: Promise.resolve({}), slug: 'jan-de-vries' }))
 
     expect(raw).toContain('met 1\u2060–\u20600 van')
+  })
+
+  const fixedFacts = {
+    article: 'Jan de Vries (Nederlands)',
+    other: [{ note: 'Was aanvoerder', source: 'Wikipedia' as const }],
+  }
+  const articleHref = 'href="https://nl.wikipedia.org/wiki/Jan_de_Vries_(Nederlands)"'
+
+  it('credits the Dutch article when his text rests on a fact of Wikipedia', async () => {
+    expect(await render({ fixedFacts, introduction })).toContain(articleHref)
+    expect(await render({ fixedFacts })).not.toContain(articleHref)
+    expect(
+      await render({ fixedFacts: { ...fixedFacts, other: [{ note: 'x', source: 'archive' }] }, introduction }),
+    ).not.toContain(articleHref)
+  })
+
+  it('names that article once, and tells two of one name apart', async () => {
+    const same = await render({ fixedFacts: { ...fixedFacts, article: 'Jan de Vries (voetballer)' }, introduction })
+
+    expect(same.split('href="https://nl.wikipedia.org/wiki/Jan_de_Vries_(voetballer)"')).toHaveLength(2)
+
+    const english = await render({
+      fixedFacts: { ...fixedFacts, article: 'Jan de Vries (voetballer)' },
+      introduction,
+      wikipedia: { language: 'en', title: 'Jan de Vries (voetballer)' },
+    })
+
+    expect(english).toContain('>Jan de Vries (voetballer) (Nederlandse Wikipedia)<')
   })
 
   it('has nothing between his facts and the figures without an introduction', async () => {

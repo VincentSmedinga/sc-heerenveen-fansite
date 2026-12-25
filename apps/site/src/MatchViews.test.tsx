@@ -3,7 +3,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { EditorSources, imageCredit, MatchLine, MatchLines, onePlayerPlace, SourceCredit } from './MatchViews'
+import { imageCredit, MatchLine, MatchLines, onePlayerPlace, SourceCredit } from './MatchViews'
 import { OpponentsCredit } from './OpponentViews'
 
 const textOf = (element: Parameters<typeof renderToStaticMarkup>[0]) =>
@@ -264,32 +264,6 @@ describe('the line of a match without a result (#1622)', () => {
     expect(html).not.toMatch(/\d–\d|0 tegen 0/u)
     expect(html).not.toContain('Gegevens nog niet beschikbaar')
     expect(html).not.toContain('<a')
-  })
-})
-
-describe('EditorSources', () => {
-  const added = { id: 5, matchDate: '2009-05-12', opponent: 'FC Groningen', round: 'Finale' }
-
-  it('names the source of a match the editors added, next to the match', () => {
-    const text = textOf(<EditorSources sources={[{ ...added, sourceLine: 'Leeuwarder Courant, 12 mei 2009' }]} />)
-
-    expect(text).toContain('Een wedstrijd heeft onze redactie zelf toegevoegd, met de bron erbij')
-    expect(text).toContain('FC Groningen')
-    expect(text).toContain('Leeuwarder Courant, 12 mei 2009')
-  })
-
-  it('names every source when there are more, and shows nothing without a match of the editors', () => {
-    expect(
-      textOf(
-        <EditorSources
-          sources={[
-            { ...added, sourceLine: 'Krant A' },
-            { ...added, id: 6, sourceLine: 'Krant B' },
-          ]}
-        />,
-      ),
-    ).toContain('Enkele wedstrijden heeft onze redactie zelf toegevoegd')
-    expect(textOf(<EditorSources sources={[]} />)).toBe('')
   })
 })
 

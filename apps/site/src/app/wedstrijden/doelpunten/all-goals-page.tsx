@@ -82,7 +82,7 @@ const readAllGoalsPage = cache(async (chosen: CompetitionChoice | undefined): Pr
     pageCard(
       'doelpunten-per-kwartier',
       'Per kwartier',
-      GoalsPerQuarterCard({ beside: true, competition, matches, since, surface: 'default' }),
+      GoalsPerQuarterCard({ competition, matches, since, surface: 'default' }),
     ),
     pageCard('doelpunten-in-een-wedstrijd', 'Per wedstrijd', GoalsInAMatchCard({ competition, matches, since })),
   )
