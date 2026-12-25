@@ -788,6 +788,20 @@ describe('the step opstellingen', () => {
     ])
   })
 
+  it('gives a goal at which the editors chose "Geen assist" none, and keeps the choice (#2300)', async () => {
+    await run([oldMatch()])
+    const last = (await goalRows())[2]!
+    expect(last.assistAppearanceId).not.toBeNull()
+    await database.db
+      .update(matchGoals)
+      .set({ assistAppearanceId: null, noAssist: true })
+      .where(eq(matchGoals.id, last.id))
+
+    await importOldSiteLineups(database.db, [oldMatch()], oldPlayers)
+
+    expect((await goalRows())[2]).toMatchObject({ assistAppearanceId: null, noAssist: true })
+  })
+
   it('gives a match without a line-up no report, also when it has goals', async () => {
     const result = await run([oldMatch({ lineup: [] })])
 

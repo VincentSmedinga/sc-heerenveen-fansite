@@ -16,6 +16,7 @@ import {
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { fillLineUps } from '@fansite/db/test-line-ups'
+import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { playerSeasonsOf, readPlayerSeasonFacts as readFacts } from './player-seasons'
@@ -156,6 +157,11 @@ describe('reading the seasons of a person', () => {
     // The goals of the matches that count, with those that have an assist.
     expect(facts.teamAssists).toEqual([
       { assisted: 2, competition: 'Eredivisie', goals: 5, known: 2, season: '2003/04' },
+    ])
+    // A goal with "Geen assist" is no goal of which the assist can be missing (#2300).
+    await database.db.update(matchGoals).set({ noAssist: true }).where(eq(matchGoals.playerId, playerId))
+    expect((await readPlayerSeasonFacts(personId)).teamAssists).toEqual([
+      { assisted: 2, competition: 'Eredivisie', goals: 3, known: 2, season: '2003/04' },
     ])
     expect(facts.appearances[0]?.cards).toEqual([{ kind: 'geel-rood', minute: 80, stoppage: null }])
     // The assists of his goals, with the page of the player who gave it.

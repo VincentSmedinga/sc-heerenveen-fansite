@@ -7,3 +7,4 @@
 - **Waarom:** een doelpunt zonder assist is niet te onderscheiden van een assist die we niet kennen.
   De grens is die van de kaart Betrokken bij doelpunten.
 - **Alternatieven:** de zin altijd tonen.
+- **Later:** zie _De grens van 70% telt een doelpunt met "Geen assist" niet mee_ en _"Geen assist" kiest de redactie per doelpunt_ (#2300, 25 december 2026): ook zo'n doelpunt telt niet mee in het aandeel, en er is nu een markering per doelpunt.
