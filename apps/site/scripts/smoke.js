@@ -2057,7 +2057,7 @@ await withEmptyDatabase((database) =>
     // The third figure comes from the reports (#2311), so its note says from how many matches.
     assert.match(
       playerGoalsFigures[2],
-      /^\d+ (?:doelpunt|doelpunten) met een assist, in alle competities, uit \d+ van \d+ wedstrijden? met een verslag$/,
+      /^\d+ (?:doelpunt|doelpunten) met een assist, in alle competities, uit \d+ van \d+ wedstrijden? met een opstelling$/,
     )
     assert.match(playerGoalsFigures[3], /^\d+ eigen (?:doelpunt|doelpunten), \d+ voor ons, \d+ tegen ons$/)
     assert.match(playerGoalsHtml, closedSourcesDisclosure)
@@ -2247,7 +2247,7 @@ await withEmptyDatabase((database) =>
     assert.match(playingTimeFigures[0], /^\d+ spelers? in de verslagen, in alle competities$/)
     assert.match(playingTimeFigures[1], /^\d+ keer de nul gehouden, in alle competities$/)
     assert.match(playingTimeFigures[2], /^\d+ kaarten?: \d+ geel, \d+ rood, in alle competities$/)
-    assert.match(playingTimeFigures[3], /^\d+ van \d+ wedstrijden? met een verslag, in alle competities$/)
+    assert.match(playingTimeFigures[3], /^\d+ van \d+ wedstrijden? met een opstelling, in alle competities$/)
     assert.match(
       playingTimeHtml.replaceAll(/<[^>]*>/g, ''),
       /Opstellingen kennen we (?:in|vanaf|van) [^.]*\d{4}\/\d{2}\. Van sommige seizoenen kennen we maar een deel van de wedstrijden\./,
@@ -2837,7 +2837,7 @@ await withEmptyDatabase((database) =>
     const figuresList = /<ul aria-label="Kerngetallen".*?<\/ul>/s.exec(html)?.[0] ?? ''
     assert.match(
       textOf(figuresList),
-      /spelers in de verslagen.*\d+ keer de nul gehouden.*kaarten: \d+ geel, \d+ rood.*\d+ van \d+ wedstrijden met een verslag/,
+      /spelers in de verslagen.*\d+ keer de nul gehouden.*kaarten: \d+ geel, \d+ rood.*\d+ van \d+ wedstrijden met een opstelling/,
     )
     assert.doesNotMatch(textOf(figuresList), /met een assist/)
     assert.deepEqual(
