@@ -390,6 +390,12 @@ Irrelevant items: warning, clean-up stopped (ER_LOCK_DEADLOCK)
 
 Noemt een feed een verwijderd bericht later weer, dan komt het terug met de datum uit de feed en beoordeelt het filter het opnieuw.
 
+### Berichten van bezoekers opruimen
+
+De eerste run van elke dag (UTC) verwijdert ook de berichten van Help mee en Contact die meer dan een jaar geleden zijn gestuurd, open of afgehandeld (#2579).
+De uitvoer zegt hoeveel er weg zijn, zoals `Reader messages: 2 removed`.
+Mislukt het, dan is dat een waarschuwing met de code van de fout en gaat de import door.
+
 ### Welke clubs een kop noemt
 
 Naast `relevance` bewaart de importer bij elke kop welke andere profclubs hij noemt, voor de kaart "Nieuws over <club>" op de pagina van een club (#777, besluit #794).

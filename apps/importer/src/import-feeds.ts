@@ -4,6 +4,7 @@ import type { Feed, ItemRelevance } from '@fansite/db/schema'
 import type { AnyMySqlColumn } from 'drizzle-orm/mysql-core'
 
 import { recordRun } from '@fansite/db/alerts'
+import { cleanUpReaderMessages } from '@fansite/db/clean-up-reader-messages'
 import { type CleanUpOptions, cleanUpSupporters, describeCleanUp } from '@fansite/db/clean-up-supporters'
 import {
   describeDoubtfulMail,
@@ -413,7 +414,8 @@ export async function runImport(
 
       await removeOldRuns(db, clock())
 
-      // Once a day: the accounts of supporters here, and the irrelevant stories below.
+      // Once a day: the messages of visitors and the accounts of supporters here, and the
+      // irrelevant stories below.
       const firstOfDay = await isFirstRunOfDay(db, runId, clock())
 
       // Accounts of supporters that were not used for two years, and sign-ups nobody confirmed
@@ -425,6 +427,16 @@ export async function runImport(
       }).then(describeCleanUp, (error: unknown) => [
         `Supporter accounts: warning, not cleaned up: ${describeError(error)}`,
       ])
+
+      // The messages of visitors that are a year old (#2579). Before the dump of the night, as
+      // the other clean-ups. A failure is a warning, not a failed import, and its line has an
+      // error code only: a message of the database can quote what a visitor wrote.
+      const messageLines = firstOfDay
+        ? await cleanUpReaderMessages(db, clock()).then(
+            (removed) => (removed === 0 ? [] : [`Reader messages: ${removed} removed`]),
+            (error: unknown) => [`Reader messages: warning, not cleaned up (${problemCode(error)})`],
+          )
+        : []
 
       // The reminders for the game Prognose (#1461), every run: a kick-off is a moment, so the
       // day before it can be any run. Nothing goes twice (see sendReminders). A failure is a
@@ -530,7 +542,7 @@ export async function runImport(
       await finishRun(db, runId, clock())
 
       return {
-        clubLines: [...supporterLines, ...reminderLines, ...ratingLines, ...clubLines],
+        clubLines: [...messageLines, ...supporterLines, ...reminderLines, ...ratingLines, ...clubLines],
         itemLines,
         mailLines,
         personLines: [
@@ -975,8 +987,9 @@ async function importYoutube(
 
 /**
  * Whether no other run that took the lock started yet today (UTC): the accounts of supporters
- * (#1460) and the irrelevant stories (#2429) are handled once a day, by the first run of the
- * day. A run that crashed before it got there leaves them to the next day.
+ * (#1460), the messages of visitors (#2579) and the irrelevant stories (#2429) are handled
+ * once a day, by the first run of the day. A run that crashed before it got there leaves
+ * them to the next day.
  */
 async function isFirstRunOfDay(db: Database, runId: number, now: Date) {
   const startOfDay = new Date(now)

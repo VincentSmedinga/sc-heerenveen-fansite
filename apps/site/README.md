@@ -1447,7 +1447,16 @@ De link geeft het pad van de pagina mee in `?pagina=`.
 `help-routes.ts` zegt welke adressen een pagina zijn, en `help-page.ts` leest de naam van een speler, wedstrijd of club.
 Alles wat geen pagina is, telt niet mee.
 Een nieuwe openbare pagina met een eigen soort adres krijgt daar een regel: `help-routes.test.ts` faalt tot hij er is.
-Het formulier mailt de redactie, met een eigen grens van tien berichten per uur, en slaat niets op.
+Het formulier mailt de redactie en bewaart het bericht voor haar, met een eigen grens van tien berichten per uur.
+
+### Lezerspost
+
+Een bericht van Help mee of Contact gaat als mail naar de redactie en komt in de tabel `reader_messages` (`src/reader-messages.ts`, #2579).
+De twee gaan tegelijk, en de bezoeker ziet de foutmelding alleen als ze allebei mislukken.
+Het log meldt een mislukte opslag met een foutcode, nooit met wat de bezoeker invulde.
+`/beheer/lezerspost` is voor de eigenaar en de redacteuren: de open berichten bovenaan, met een notitie en de knoppen "Afgehandeld" en "Verwijderen".
+"Kopieer de open berichten" geeft een tekst voor een sessie met een agent, zonder naam en e-mailadres.
+Wat een bezoeker typte, staat daarin achter "> ".
 
 ## De database bij het starten
 

@@ -3907,3 +3907,38 @@ export const quizEntries = mysqlTable(
 )
 
 export type QuizEntry = typeof quizEntries.$inferSelect
+
+/** The forms a message of a visitor comes from (issue 2579). */
+export const readerMessageForms = ['help', 'contact'] as const
+
+export type ReaderMessageForm = (typeof readerMessageForms)[number]
+
+/** The most characters of the note of the editors at a message. */
+export const readerMessageNoteMaxLength = 500
+
+/**
+ * What visitors send with the forms Help mee and Contact (issue 2579), for the editors in
+ * Beheer. The site adds the rows and the editors handle them; the importer removes a row a year
+ * after it was sent. It holds what a visitor typed, a name and an address too, so no dump or
+ * copy gets its rows (see `structureOnlyTables` in backup.ts). Times are UTC.
+ */
+export const readerMessages = mysqlTable(
+  'reader_messages',
+  {
+    id: int('id', { unsigned: true }).autoincrement().primaryKey(),
+    form: mysqlEnum('form', readerMessageForms).notNull(),
+    message: varchar('message', { length: 2000 }).notNull(),
+    name: varchar('name', { length: 100 }),
+    email: varchar('email', { length: 254 }),
+    // Of Help mee: the page the message is about, when it is known.
+    pagePath: varchar('page_path', { length: 255 }),
+    pageName: varchar('page_name', { length: 255 }),
+    // Of Contact: the subject as the visitor read it, and the link.
+    subject: varchar('subject', { length: 100 }),
+    link: varchar('link', { length: 2000 }),
+    note: varchar('note', { length: readerMessageNoteMaxLength }).notNull().default(''),
+    sentAt: datetime('sent_at').notNull(),
+    handledAt: datetime('handled_at'),
+  },
+  (table) => [index('reader_messages_sent_at_idx').on(table.sentAt)],
+)

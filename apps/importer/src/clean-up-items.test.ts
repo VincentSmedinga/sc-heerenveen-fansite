@@ -10,6 +10,7 @@ import {
   importRuns,
   itemClubs,
   items,
+  readerMessages,
   sources,
 } from '@fansite/db/schema'
 import { createTestDatabase, untilOneWaits } from '@fansite/db/test-database'
@@ -388,6 +389,10 @@ describe('the clean-up in the import', () => {
   })
 
   async function run(at: Date, ...entries: string[]) {
+    return (await output(at, ...entries)).filter((line) => line.startsWith('Irrelevant items'))
+  }
+
+  async function output(at: Date, ...entries: string[]) {
     const lines: string[] = []
     const server = await startServer({ '/rss/': rss(...entries) })
 
@@ -407,10 +412,28 @@ describe('the clean-up in the import', () => {
       }),
     ).toBe(0)
 
-    return lines.filter((line) => line.startsWith('Irrelevant items'))
+    return lines
   }
 
   const stored = () => database.db.select().from(items).where(eq(items.key, 'transfer'))
+
+  it('removes the messages of visitors of a year old with the first run of the day (issue 2579)', async () => {
+    const add = () =>
+      database.db.insert(readerMessages).values({ form: 'help', message: 'Een oud bericht.', sentAt: daysAgo(400) })
+    const messages = (lines: string[]) => lines.filter((line) => line.startsWith('Reader messages'))
+
+    await database.db.delete(importRuns)
+    await add()
+
+    expect(messages(await output(now, other))).toEqual(['Reader messages: 1 removed'])
+    expect(await database.db.select().from(readerMessages)).toEqual([])
+
+    await add()
+
+    expect(messages(await output(new Date(now.getTime() + 60 * 60 * 1000), other))).toEqual([])
+    expect(await database.db.select().from(readerMessages)).toHaveLength(1)
+    await database.db.delete(readerMessages)
+  })
 
   it('runs once a day, after the feeds, and an item that returns is judged again', async () => {
     expect(await run(daysAgo(20), transfer)).toEqual([])

@@ -221,6 +221,7 @@ describe('backUp', () => {
       'admin_login_links',
       'admin_sessions',
       'discussions',
+      'reader_messages',
       'supporter_email_changes',
       'supporter_login_attempts',
       'supporter_login_links',
