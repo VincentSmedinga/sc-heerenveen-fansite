@@ -2617,13 +2617,17 @@ await withEmptyDatabase((database) =>
     assert.ok(clubPlaces.indexOf(seasonsAgo(2)) < clubPlaces.indexOf(seasonsAgo(3)))
     assert.doesNotMatch(clubPlaces.slice(0, clubPlaces.indexOf('</section>')), new RegExp(`>${seasonOf(new Date())}<`))
     assert.match(clubPlaces, /Alleen de Eredivisie/)
-    // The card has two charts (the scores and the goals, the second small), the sentence of the
-    // goals for a screen reader, the counts in the headers, then the table of the competitions
-    // and last the number of matches, in the short form.
+    // Testdorp FC has five matches, fewer than the eight a ring needs: the card has the goals
+    // in a sentence and the counts in the headers, without charts, and with one competition no
+    // table of competitions.
+    const scoreCard = clubHtml.slice(clubHtml.indexOf('id="uitslagen-geteld"'))
+    const scores = scoreCard.slice(0, scoreCard.indexOf('</section>'))
+
     assert.match(
-      clubHtml,
-      /id="uitslagen-geteld".*?hf-donut-chart-group.*?hf-donut-chart-small.*?Doelpunten: \d+ voor, \d+ tegen\..*?<th scope="col"><span aria-hidden="true">\w+ \d+×.*?<th[^>]* scope="col">Competitie<\/th>/s,
+      scores,
+      /<p>Doelpunten: \d+ voor, \d+ tegen\.<\/p>.*?<th scope="col"><span aria-hidden="true">\w+ \d+×/s,
     )
+    assert.doesNotMatch(scores, /hf-donut-chart|>Competitie</)
     assert.doesNotMatch(clubHtml, /\d+ keer (?:gewonnen|gelijk|verloren)/)
     // Voorbeeld United was visited twice in the league, in a stadium with two names, so it has
     // the card Stadions: the older name with "t/m" and a season, the newer with "vanaf" and a
