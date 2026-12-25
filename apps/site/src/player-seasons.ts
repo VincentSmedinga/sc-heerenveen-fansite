@@ -202,10 +202,10 @@ export type PlayerSeasonFacts = {
   /** The table of the Dutch Wikipedia: the matches and assists, over its competitions. */
   tables: readonly { appearances: number; assists: number; season: string }[]
   /**
-   * What the reports know of the assists of the whole team (#2526), per season and competition:
-   * of the reports that count, the goals with an assist (`known`), the goals of ours
-   * that are no own goal and no penalty (`goals`) and how many of those have an assist
-   * (`assisted`). A test that doesn't need it leaves it out.
+   * What the reports know of the assists of the whole team (#2526), per season and
+   * competition: of the reports that count, the goals with an assist (`known`), the goals of
+   * ours that are no own goal, no penalty and not marked "Geen assist" (`goals`, #2300) and
+   * how many of those have an assist (`assisted`). A test that doesn't need it leaves it out.
    */
   teamAssists?: readonly TeamAssists[]
 }
@@ -624,6 +624,7 @@ export async function readPlayerSeasonFacts(
       .select({
         assist: matchGoals.assistAppearanceId,
         competition: matches.competition,
+        noAssist: matchGoals.noAssist,
         penalty: matchGoals.penalty,
         season: matches.season,
       })
@@ -809,20 +810,21 @@ function teamAssistsOf(
   goals: readonly {
     assist: null | number
     competition: Competition
+    noAssist: boolean
     penalty: boolean
     season: string
   }[],
 ): TeamAssists[] {
   const found = new Map<string, TeamAssists>()
 
-  for (const { assist, competition, penalty, season } of goals) {
+  for (const { assist, competition, noAssist, penalty, season } of goals) {
     const key = `${season}|${competition}`
     const row = found.get(key) ?? { assisted: 0, competition, goals: 0, known: 0, season }
 
     if (assist !== null) {
       row.known += 1
     }
-    if (!penalty) {
+    if (!penalty && !noAssist) {
       row.goals += 1
       row.assisted += assist === null ? 0 : 1
     }

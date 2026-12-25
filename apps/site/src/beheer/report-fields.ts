@@ -135,6 +135,18 @@ export const goalKindChoices = [
   { label: 'Eigen doelpunt', value: 'eigen' },
 ] as const
 
+/** The choice "Geen assist" of the field Assist, next to the players (#2300). */
+export const noAssistChoice = 'geen'
+
+/** The choice "Onbekend" of the field Assist: we don't know who gave it (#2300). */
+export const unknownAssistChoice = 'onbekend'
+
+/** The choices of Assist besides "Kies…" and the players. */
+export const assistChoices = [
+  { label: 'Geen assist', value: noAssistChoice },
+  { label: 'Onbekend', value: unknownAssistChoice },
+] as const
+
 export const cardKindChoices = [
   { label: 'Geel', value: 'geel' },
   { label: 'Geel-rood', value: 'geel-rood' },

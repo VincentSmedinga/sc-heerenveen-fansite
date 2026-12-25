@@ -21,6 +21,7 @@ import {
   incidentKindChoices,
   isUntouchedRow,
   listId,
+  noAssistChoice,
   otherFormation,
   otherPlayer,
   type ReportErrors,
@@ -38,6 +39,7 @@ import {
   sides,
   squadShirtNumberOf,
   statusChoices,
+  unknownAssistChoice,
 } from './report-fields'
 
 // Checking the form of a match report. The checks repeat what the database enforces, so an
@@ -107,6 +109,8 @@ export type ReportPlan = {
     appearance: null | number
     assist: null | number
     name: string
+    /** The editor chose "Geen assist" (#2300). */
+    noAssist: boolean
     ours: boolean
     ownGoal: boolean
     penalty: boolean
@@ -620,14 +624,22 @@ export function checkReportForm(values: ReportValues, context: ReportContext): C
 
       const kind = goalKindChoices.find((choice) => choice.value === row.soort)?.value
       const scorerSide = (row.speler ?? '').startsWith('zij-') ? 'zij' : 'wij'
-      const assistSide = (row.assist ?? '').startsWith('zij-') ? 'zij' : 'wij'
+      // "Geen assist" and "Onbekend" point to no player (#2300).
+      const chosen = row.assist ?? ''
+      const noAssist = chosen === noAssistChoice
+      const assistRef = noAssist || chosen === unknownAssistChoice ? '' : chosen
+      const assistSide = assistRef.startsWith('zij-') ? 'zij' : 'wij'
       const scorer = point('doelpunt', side, number, 'speler', row.speler ?? '', scorerSide, false)
-      const assist = point('doelpunt', side, number, 'assist', row.assist ?? '', assistSide, false)
+      const assist = point('doelpunt', side, number, 'assist', assistRef, assistSide, false)
       const time = moment('doelpunt', side, number, row, true)
       const name = scorer === undefined ? (row.naam ?? '') : (players[scorer]?.name ?? '')
 
       if (kind === undefined) {
         parseFail('doelpunt', side, number, 'soort', 'kies gewoon, strafschop of eigen doelpunt.')
+      }
+      // Only a goal of ours asks for it; a penalty and an own goal never have an assist.
+      if (ours && kind === 'gewoon' && chosen === '') {
+        parseFail('doelpunt', side, number, 'assist', 'kies wie de assist gaf, Geen assist of Onbekend.')
       }
       if (name === '' && (row.speler ?? '') === '') {
         parseFail(
@@ -647,6 +659,7 @@ export function checkReportForm(values: ReportValues, context: ReportContext): C
           appearance: scorer ?? null,
           assist: assist ?? null,
           name,
+          noAssist,
           ours,
           ownGoal: kind === 'eigen',
           penalty: kind === 'strafschop',
