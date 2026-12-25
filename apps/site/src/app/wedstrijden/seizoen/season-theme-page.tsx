@@ -24,6 +24,7 @@ import { PlacePerRoundCard } from '#src/PlacePerRoundCard'
 import { pointsOfSeason } from '#src/points'
 import { seasonBefore, seasonComparisonOf } from '#src/season-comparison'
 import { loadSeasonPage, pickerPathOf, seasonThemePath } from '#src/season-page'
+import { readReportAddresses } from '#src/season-report-addresses'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { seasonKeyFigures } from '#src/statistics-key-figures'
@@ -117,6 +118,8 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
   // The current season stands alone in its chart (#2546).
   const comparison = current ? undefined : await readComparison({ data, season, seasons })
   const points = pointsOfSeason(season)
+  // Only the current season lists its latest matches, which link to their pages.
+  const reportAddresses = current ? await readReportAddresses(seasonThemePath, season) : undefined
   const main = pageCards(
     pageCard(
       'verloop-van-het-seizoen',
@@ -141,7 +144,14 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
     pageCard(
       'reeksen',
       'Reeksen',
-      StreaksCard({ competition: 'all', matches: data.matches, now, saysEveryMatch: true, season: imageSeason }),
+      StreaksCard({
+        competition: 'all',
+        matches: data.matches,
+        now,
+        reportAddresses,
+        saysEveryMatch: true,
+        season: imageSeason,
+      }),
     ),
     pageCard('meer-van-het-seizoen', `Meer van ${season}`, MoreOfSeasonCard({ matches: data.matches, now, season })),
   )

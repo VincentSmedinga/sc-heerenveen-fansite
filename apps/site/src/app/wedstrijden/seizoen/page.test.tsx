@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/seizoen/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchData, getMatchSeasons, getPlacePerRound, leagueResultsOf } from '#src/matches'
+import { getReportAddresses } from '#src/report-data'
 import { matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
 
@@ -19,6 +20,8 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSeasons: vi.fn(),
   getPlacePerRound: vi.fn(),
 }))
+
+vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
 const now = new Date('2026-10-23T13:40:00Z')
@@ -40,6 +43,8 @@ beforeEach(() => {
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2024/25'])
   vi.mocked(getPlacePerRound).mockReset()
   vi.mocked(getPlacePerRound).mockResolvedValue(undefined)
+  vi.mocked(getReportAddresses).mockReset()
+  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
 })
 
 afterEach(() => {
@@ -180,5 +185,34 @@ describe('the bar "Op deze pagina:"', () => {
     )
 
     expect(expectShortcuts(await Shortcuts(), await render())).toBe(5)
+  })
+})
+
+describe('the latest matches of the card Reeksen and their pages', () => {
+  const href = '/wedstrijden/2026-27/een-wedstrijd'
+  const reeksenOf = (html: string) => {
+    const from = html.indexOf('id="reeksen"')
+
+    return html.slice(from, html.indexOf('</section>', from))
+  }
+  const first = matchData.matches.find((match) => match.status === 'played')!
+
+  it('links a match that has a page and leaves the others plain text', async () => {
+    vi.mocked(getReportAddresses).mockResolvedValue(new Map([[`${first.competition}|${first.round}`, href]]))
+    const card = reeksenOf(await render())
+
+    expect(vi.mocked(getReportAddresses)).toHaveBeenCalledWith('2026/27')
+    expect(card.match(/<a class="hf-match-link"/g)).toHaveLength(1)
+    expect(card).toContain(`href="${href}"`)
+    expect(card.match(/<p class="hf-match-clubs"/g)!.length).toBeGreaterThan(1)
+  })
+
+  it('is there without links when the pages can not be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(getReportAddresses).mockRejectedValue(new Error('no database'))
+    const card = reeksenOf(await render())
+
+    expect(card).toContain('hf-match-clubs')
+    expect(card).not.toContain('hf-match-link')
   })
 })
