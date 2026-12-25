@@ -1,7 +1,8 @@
 # Een donut blijft op de afbeelding van een kaart in het midden door zijn eigen stijl
 
 - **Datum:** 25 december 2026
-- **Besluit:** `.hf-donut-chart` en `.hf-donut-chart-total` staan in het midden met `justify-self: center`, naast `margin-inline: auto`.
+- **Besluit:** `.hf-donut-chart` en `.hf-donut-chart-total` krijgen naast `margin-inline: auto` ook een `justify-self` van `center`.
+  Bij het totaal staat die in `place-self: start center`.
 - **Waarom:** de afbeelding van een kaart neemt de stijlen over die de browser uitrekent.
   Voor een vak in een grid met `margin: auto` noemen Chromium en Firefox een marge van 0, dus op de afbeelding viel de centrering weg (#2603).
   Het zijn twee regels, en alleen de donut heeft het probleem.

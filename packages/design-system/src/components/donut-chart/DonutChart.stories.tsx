@@ -503,7 +503,7 @@ export const InCardImage = meta.story({
       const onPage = placesIn(stage)
       const inImage = placesIn(drawn)
 
-      // Charts, rings and totals: three of each in the first group, and more after it.
+      // Five donuts, each with a chart, a ring and a total.
       await expect(onPage.length).toBeGreaterThan(12)
       await expect(inImage).toHaveLength(onPage.length)
 

@@ -281,14 +281,13 @@
     );
     --hf-donut-total-over: calc((var(--hf-donut-total-across) - var(--hf-donut-hole)) * 1000);
 
+    /* Centred as the chart is, so the image of a card keeps the total in the middle. */
     place-self: start center;
     color: var(--hf-colour-text-heading);
     font-size: var(--hf-figure-large-font-size);
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
     inline-size: fit-content;
-
-    /* As for the chart, so the image of a card keeps the total in the middle. */
     line-height: 1;
 
     /* stylelint-disable-next-line declaration-property-value-allowed-list -- it pulls the total up into the hole */
