@@ -273,7 +273,7 @@ export function LiveEventForm({
               <Field
                 error={errors[fieldId(kind, 'assist')]}
                 hideOptional
-                hint='Kies bij een doelpunt van sc Heerenveen wie de assist gaf, "Geen assist" of "Onbekend". Niet bij een strafschop of eigen doelpunt.'
+                hint='Kies bij een doelpunt van sc Heerenveen wie de assist gaf, "Geen assist" of "Onbekend". Bij een strafschop of een eigen doelpunt hoeft dat niet.'
                 id={fieldId(kind, 'assist')}
                 label="Assist"
                 required={false}
