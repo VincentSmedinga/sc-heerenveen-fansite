@@ -179,10 +179,12 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
     expect(cardOf(cup, 'de-nul-gehouden')).toContain('In 2025/26 hebben we de nul niet gehouden.')
   })
 
-  it('has the wide card on the default surface and the side cards soft', async () => {
+  it('has Doelpunten per kwartier strong and the side cards soft', async () => {
     const html = await render()
 
-    expect(html).toContain('<section class="hf-card hf-card-shareable" aria-labelledby="doelpunten-per-kwartier">')
+    expect(html).toContain(
+      '<section class="hf-card hf-card-strong hf-card-shareable" aria-labelledby="doelpunten-per-kwartier">',
+    )
     expect(html).toContain('<section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="de-nul-gehouden">')
     expect(html).toContain('<section class="hf-card hf-card-soft" aria-labelledby="strafschoppen">')
   })
