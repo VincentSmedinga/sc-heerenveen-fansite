@@ -10,6 +10,14 @@ const html = renderToStaticMarkup(<AboutPage />)
 // Without the links that the headings are, for the tests about the other links and icons.
 const plain = withoutHeadingLinks(html)
 
+/** The text as a visitor reads it, one line for each heading, paragraph and item. */
+const readText = (part: string) =>
+  withoutIcons(withoutHeadingLinks(part))
+    .replace(/<\/(h[1-6]|p|li)>/g, '\n')
+    .replace(/<[^>]*>/g, '')
+    .trim()
+    .split('\n')
+
 /** The sidebar, and the main column without it. */
 const [mainHtml = '', sidebarHtml = ''] = html.split('<section class="hf-page-section"')
 
@@ -101,9 +109,38 @@ describe('the page Over ons', () => {
     expect(withoutHeadingLinks(homeScreenHtml)).not.toMatch(/<(a|button|[ou]l|h3)[ >]/)
   })
 
+  it('has exactly the approved text in the main column, in that order', () => {
+    expect(readText(mainHtml)).toEqual([
+      'Over ons',
+      'Wie we zijn',
+      'De sc Heerenveen Fansite zet de koppen over sc Heerenveen op één plek, met de wedstrijden en de spelers erbij.',
+      'Vincent Smedinga begon de site in 1997. In die jaren hielpen veel mensen mee, aan de site en aan het forum, en ook nu weer. De laatste versie liep tot 2006, en in 2026 is de site terug. Bij de site hoort ook ons forum, waar fans met elkaar praten.',
+      'Waar we voor staan',
+      'Voor en door fans. We doen dit voor niks, omdat we het leuk vinden. Geen advertenties, geen abonnementen en geen cookies die je volgen.',
+      'Het verhaal lees je bij de schrijver. We tonen de kop, de link en de naam van de bron. We kopiëren en plakken niks.',
+      'De hele geschiedenis telt. Niet alleen de finale, ook die ene invalbeurt in 1998. Weet jij meer? Help gerust mee.',
+      'Iedereen moet erbij kunnen. Ook als je grote letters, duidelijk contrast, een toetsenbord of een schermlezer gebruikt.',
+      'We zijn open over hoe we het doen. AI helpt ons bouwen en schrijven, wij kiezen wat erop komt. Een fout? Zeg het, dan zoeken we het uit.',
+      'Goed om te weten',
+      'Welke media we volgen, lees je bij Onze bronnen. Wat we met je gegevens doen, lees je bij Privacy.',
+      'Ben je uitgever en wil je dat we iets veranderen of weghalen? Vul het formulier bij Contact in, of mail naar fansite@heerenveen.org. We pakken je verzoek zo snel mogelijk op.',
+    ])
+  })
+
+  it('lists the five principles as a loose list, each with its first sentence in bold', () => {
+    expect(mainHtml.match(/<ul class="[^"]*hf-list-loose/g)).toHaveLength(1)
+    expect([...mainHtml.matchAll(/<li[^>]*><strong>([^<]*)<\/strong>/g)].map(([, sentence]) => sentence)).toEqual([
+      'Voor en door fans.',
+      'Het verhaal lees je bij de schrijver.',
+      'De hele geschiedenis telt.',
+      'Iedereen moet erbij kunnen.',
+      'We zijn open over hoe we het doen.',
+    ])
+  })
+
   it('shows the first paragraph under the h1, below the h2 Wie we zijn, as the intro, and no other paragraph', () => {
     expect(plain).toContain(
-      '<h2 class="hf-heading-2 hf-heading-anchored" id="wie-we-zijn">Wie we zijn</h2><p class="hf-intro"><b>De sc Heerenveen Fansite is een site',
+      '<h2 class="hf-heading-2 hf-heading-anchored" id="wie-we-zijn">Wie we zijn</h2><p class="hf-intro"><b>De sc Heerenveen Fansite zet de koppen',
     )
     expect(html.match(/class="hf-intro"/g)).toHaveLength(1)
     expect(mainHtml.match(/<b>/g)).toHaveLength(1)
@@ -114,7 +151,8 @@ describe('the page Over ons', () => {
     expect(html).not.toContain('id="privacy"')
     expect(plain.match(/<h2[^>]*>.*?<\/h2>/g)).toEqual([
       '<h2 class="hf-heading-2 hf-heading-anchored" id="wie-we-zijn">Wie we zijn</h2>',
-      '<h2 class="hf-heading-2 hf-heading-anchored" id="hoe-we-werken">Hoe we werken</h2>',
+      '<h2 class="hf-heading-2 hf-heading-anchored" id="waar-we-voor-staan">Waar we voor staan</h2>',
+      '<h2 class="hf-heading-2 hf-heading-anchored" id="goed-om-te-weten">Goed om te weten</h2>',
       '<h2 class="hf-heading-3 hf-heading-anchored" id="gegevens">Waar de gegevens vandaan komen</h2>',
       '<h2 class="hf-heading-3 hf-heading-anchored" id="als-app">Als app op je startscherm</h2>',
     ])
@@ -123,19 +161,21 @@ describe('the page Over ons', () => {
   it('makes each h2 a link to itself, with a Dutch anchor that the page chose', () => {
     expect(headingAnchors(html)).toEqual([
       ['wie-we-zijn', 'Wie we zijn'],
-      ['hoe-we-werken', 'Hoe we werken'],
+      ['waar-we-voor-staan', 'Waar we voor staan'],
+      ['goed-om-te-weten', 'Goed om te weten'],
       ['gegevens', 'Waar de gegevens vandaan komen'],
       ['als-app', 'Als app op je startscherm'],
     ])
   })
 
-  it('links to the forum, the sources, the contact form, the editors by email and the page Privacy, and from the sidebar to the contact form', () => {
+  it('links to the forum, Help mee, the sources, the page Privacy, the contact form and the editors by email, and from the sidebar to the contact form', () => {
     expect(links).toEqual([
       ['https://forum.heerenveen.org', 'ons forum'],
+      ['/meehelpen', 'Help gerust mee'],
       ['/bronnen', 'Onze bronnen'],
+      ['/privacy', 'Privacy'],
       ['/contact', 'Contact'],
       ['mailto:fansite@heerenveen.org', 'fansite@heerenveen.org'],
-      ['/privacy', 'Privacy'],
       ['/bronnen#wedstrijden-en-spelers', 'Nederlandse Wikipedia'],
       ['/contact', 'Contact'],
     ])
@@ -156,12 +196,6 @@ describe('the page Over ons', () => {
   it('draws the envelope in front of the address, hidden from screen readers', () => {
     expect(html).toMatch(
       /<a href="mailto:fansite@heerenveen\.org"><span class="hf-icon-head"><svg aria-hidden="true" class="hf-icon"[^>]*>.*?<\/svg>f<\/span>ansite@heerenveen\.org<\/a>/,
-    )
-  })
-
-  it('starts a paragraph of its own at "We schrijven niks over", after the intro', () => {
-    expect(html).toContain(
-      'met de koppen over sc Heerenveen op één plek.</b></p><p>We schrijven niks over en we passen niks aan.',
     )
   })
 

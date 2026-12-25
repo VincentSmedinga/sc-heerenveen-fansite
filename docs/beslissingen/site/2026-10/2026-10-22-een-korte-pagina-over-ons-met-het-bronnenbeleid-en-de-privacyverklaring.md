@@ -13,3 +13,4 @@
   Of één uitgebreide pagina, met de hele geschiedenis, de importer en `robots.txt`, en een privacyverklaring met een vaste bewaartermijn.
 - **Later:** privacy staat niet meer op deze pagina maar op een eigen pagina; zie _Privacy staat op een eigen pagina_.
 - **Later:** de pagina heet nu Updates en staat op `/updates`; zie _De pagina Wat is er nieuw heet Updates, op `/updates`_.
+- **Later:** zie _Over ons zegt in een korte lijst waar we voor staan_: het onderdeel "hoe we werken" is nu een lijst met principes en "Goed om te weten", met de verwijderverzoeken.
