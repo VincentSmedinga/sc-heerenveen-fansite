@@ -1567,6 +1567,12 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
     expect(html).not.toContain('Toeschouwers tegen')
   })
 
+  it('is there with a sentence when the only known number is zero', async () => {
+    withCrowds([0])
+
+    expect(plain(cardOf(await render()))).toContain('tegen Testclub zonder publiek.')
+  })
+
   it('has the heading of the club, the average, the largest number with its season and the button for an image, and no sentence about an estimate', async () => {
     const homes = withCrowds([24000, 20000, null, 18000, 17000])
     const card = cardOf(await render())
