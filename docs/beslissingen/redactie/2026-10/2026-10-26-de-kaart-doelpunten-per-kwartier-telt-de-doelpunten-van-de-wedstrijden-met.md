@@ -36,3 +36,4 @@
   Zie _Een seizoen in de Eerste divisie telt en heet Eerste divisie_ in `site/`.
 - **Later:** zie _Een wedstrijd telt in Doelpunten per kwartier pas als van elk doelpunt de minuut bekend is_ (30 november 2026): één doelpunt in `match_goals` is niet meer genoeg, en de zin "geen doelpunten met een minuut" staat er alleen als geen enkel doelpunt een minuut heeft.
 - **Later:** sinds 1 december 2026 noemt de zin het seizoen: "Van 2007/08 kennen we geen doelpunten met een minuut." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site/`.
+- **Later:** de kaart is sinds 25 december 2026 sterk, niet meer warm (#2597; zie _De kaarten die de regel voor warm en sterk duidelijk breken, krijgen nu hun vlak_ in `designsysteem/`).

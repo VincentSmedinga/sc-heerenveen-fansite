@@ -10,3 +10,4 @@
   Een beker- of play-offwedstrijd heeft geen vaste plek in een jaar en past niet in twee plekken.
   Een label elke vijf jaar vanaf het eerste jaar houdt de as leesbaar op een telefoon.
 - **Alternatieven:** per halfjaar op de datum van de wedstrijd (botst); de schakelaar volgen met een regel voor een derde en vierde wedstrijd in een seizoen (de grafiek kan ze niet tonen); een label op de veelvouden van vijf in plaats van vanaf het eerste jaar (dat eerste jaar heeft dan soms geen label).
+- **Later:** de kaart onder deze, nu Uitslagen geteld, is sinds 25 december 2026 zacht en niet meer warm (#2597).
