@@ -1,0 +1,290 @@
+# Productie
+
+Productie staat op <https://sc.heerenveen.org>, op dezelfde gedeelde hosting van mijn.host als [acceptatie](acceptatieomgeving.md) en het forum.
+Ze draait al vóór de lancering, verborgen voor zoekmachines.
+Een nieuwe versie komt er alleen met een release-tag `vX.Y.Z`.
+
+Dit bestand zegt hoe dat werkt, wat de eigenaar eenmalig zelf instelt, hoe je controleert dat het werkt en hoe je teruggaat.
+Een agent heeft geen toegang tot de host.
+
+## Zo werkt het
+
+De workflow [`production.yml`](../.github/workflows/production.yml) zet een release op productie.
+Hij start op drie manieren:
+
+- op een tag `v*`;
+- met de hand, met _Actions → Production → Run workflow_, waarbij je bij _Use workflow from_ de tag kiest;
+- vanuit [`release.yml`](../.github/workflows/release.yml), nadat die een release maakte.
+  Een tag die een workflow maakt, start zelf geen workflow.
+
+Voordat hij iets bouwt of verbinding maakt, controleert hij de verwijzing (`scripts/deploy-guard.js`).
+Hij weigert:
+
+- een verwijzing die geen tag `vX.Y.Z` is;
+- een tag die niet op `main` staat;
+- een tag met een andere versie dan `package.json`.
+
+Daarna doet hij wat acceptatie doet, met dezelfde stappen uit [`.github/actions/deploy`](../.github/actions/deploy/action.yml): bouwen, de map samenstellen, de rooktest, de importer één keer proberen, de geheimen controleren, kopiëren over SSH, de storingspagina in de documentroot zetten en de app herstarten.
+De kopie laat `tmp/`, `.htaccess` en `stderr.log` staan.
+Wat er bij een haperende verbinding gebeurt, staat in _Opnieuw proberen bij een haperende verbinding_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
+
+Hij gebruikt de GitHub-omgeving `productie` met eigen geheimen.
+Ontbreekt een geheim, dan bouwt en controleert hij alleen, en meldt dat het kopiëren is overgeslagen.
+Ontbreekt alleen `DOCUMENT_ROOT`, dan slaat hij de storingspagina over.
+Vóór de eerste kopie stopt hij als een pad niet klopt:
+
+- `DEPLOY_PATH` is een volledig pad onder `/domains/sc.heerenveen.org/`, niet in `public_html` of `private_html`, zonder slash aan het eind.
+- `DOCUMENT_ROOT` is een volledig pad dat eindigt op `/domains/sc.heerenveen.org/public_html`.
+
+Zo kan `rsync --delete` acceptatie en het forum niet raken.
+Er draait hoogstens één deploy van productie tegelijk, en een draaiende deploy wordt niet afgebroken.
+
+Na de deploy controleert hij de site (`apps/site/scripts/check-production.js`):
+
+- `/` en `/bronnen` antwoorden met 200, en `/bronnen` toont de echte bronnen en geen testbron.
+- Is de variabele `LANCERING` van de omgeving `productie` niet `true`, dan heeft `/` de header `X-Robots-Tag: noindex, nofollow` en weigert `/robots.txt` alles.
+- Is ze `true`, dan ontbreekt de header en weigert `/robots.txt` niet alles.
+
+Faalt een controle, dan is de run rood.
+Krijgt de runner de wachtpagina van de host tegen bots, dan controleert hij vanaf de host en waarschuwt hij, net als op acceptatie (zie _Een waarschuwing bij `/bronnen`_ in [`acceptatieomgeving.md`](acceptatieomgeving.md)).
+
+### `NOINDEX`
+
+De app op productie leest de variabele `NOINDEX`.
+Met `on` krijgt elk antwoord `X-Robots-Tag: noindex, nofollow` en weigert `/robots.txt` alles, zonder sitemap, ook met `SITE_ENV=production`.
+Ontbreekt ze of is ze `off`, dan beslist `SITE_ENV` alleen.
+Met een andere waarde start de site niet.
+`NOINDEX` staat op de host, `LANCERING` in GitHub: bij de lancering verander je ze allebei.
+
+## Wat de eigenaar eenmalig instelt
+
+Doe de stappen in deze volgorde.
+Stap 1 tot en met 4 kunnen al vóór het samenvoegen van de release-pull request.
+Vervang `<gebruiker>` door je gebruikersnaam op de host.
+
+1. **Database** (DirectAdmin, _MySQL Management_).
+   Maak een lege database voor productie met een eigen gebruiker, en bewaar de gegevens in je wachtwoordmanager.
+   Een eigen gebruiker geeft productie haar eigen 20 verbindingen (zie _De verbindingen met de database_ in [`acceptatieomgeving.md`](acceptatieomgeving.md)).
+
+2. **SSH-sleutel** (eigen computer en DirectAdmin).
+   Maak een nieuwe sleutel die alleen voor productie dient, zonder wachtwoord:
+
+   ```sh
+   ssh-keygen -t ed25519 -N '' -C 'fansite productie deploy' -f ~/.ssh/fansite-productie
+   ```
+
+   Zet `fansite-productie.pub` in DirectAdmin bij de SSH-sleutels van het account.
+   De hostsleutel haal je op met `ssh-keyscan -p 26 <host>`, zoals bij acceptatie.
+
+3. **GitHub** (_Settings → Environments_).
+   Maak de omgeving `productie` en beperk _Deployment branches and tags_ tot de tags `v*`.
+   Doe dit vóór de eerste release: anders maakt de eerste run de omgeving zelf, zonder die beperking.
+   Voeg deze geheimen toe aan de omgeving, en laat de variabele `LANCERING` weg:
+
+   | Geheim            | Wat erin staat                                                                                  |
+   | ----------------- | ----------------------------------------------------------------------------------------------- |
+   | `SSH_PRIVATE_KEY` | De hele inhoud van `~/.ssh/fansite-productie`                                                   |
+   | `SSH_KNOWN_HOSTS` | De uitvoer van `ssh-keyscan -p 26 <host>`                                                       |
+   | `SSH_HOST`        | De hostnaam van de SSH-server                                                                   |
+   | `SSH_USER`        | De gebruikersnaam voor SSH                                                                      |
+   | `DEPLOY_PATH`     | `/home/<gebruiker>/domains/sc.heerenveen.org/app`, de map van de app, zonder slash aan het eind |
+   | `DOCUMENT_ROOT`   | `/home/<gebruiker>/domains/sc.heerenveen.org/public_html`, zonder slash aan het eind            |
+
+4. **Het bestand met instellingen** (SSH).
+   Maak `~/fansite-productie.env`, alleen leesbaar voor je account:
+
+   ```sh
+   touch ~/fansite-productie.env
+   chmod 600 ~/fansite-productie.env
+   ```
+
+   Vul het met een editor, niet met `echo`:
+
+   ```sh
+   DATABASE_URL=mysql://gebruiker:wachtwoord@localhost:3306/database
+   SITE_ENV=production
+   SMTP_HOST=
+   SMTP_PORT=
+   SMTP_USER=
+   SMTP_PASSWORD=
+   MAIL_FROM=
+   ALERT_MAIL_TO=
+   FANS_REMINDER_SECRET=
+   BACKUP_FOLDER=/home/<gebruiker>/fansite-back-ups-productie
+   BACKUP_KEEP_DAYS=14
+   ```
+
+   De vijf variabelen van de mail vul je zoals in stap 11 van _Eenmalig instellen_ in [`acceptatieomgeving.md`](acceptatieomgeving.md).
+   `FANS_REMINDER_SECRET` is nieuw, minstens 32 willekeurige tekens, en niet dat van acceptatie.
+   `YOUTUBE_API_KEY` neem je over uit `~/fansite-acceptatie.env` als de import de Sportcast moet lezen.
+
+5. **Node.js-app** (DirectAdmin, _Setup Node.js App_), na het samenvoegen van #33.
+   - Node.js-versie 24, modus Production, adres `sc.heerenveen.org`.
+   - Map van de app: `domains/sc.heerenveen.org/app`, het pad van `DEPLOY_PATH`.
+   - Startbestand: `apps/site/server.js`.
+   - Variabelen: `SITE_ENV` met `production`, `NOINDEX` met `on`, `DATABASE_URL`, de vijf van de mail en hetzelfde `FANS_REMINDER_SECRET` als in stap 4.
+   - Kies **niet** _Run NPM Install_.
+     Staat er in de map van de app al een `node_modules` die een symbolische link is, verwijder die link dan.
+   - Laat de `DATABASE_`-variabelen voor het aantal verbindingen en de wachttijden weg: dan gelden de standaardwaarden.
+   - `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` komen pas bij de lancering (zie stap 12).
+
+6. **Adres en certificaat** (DirectAdmin).
+   Haal de doorverwijzing van `sc.heerenveen.org` naar het forum weg.
+   Kijk of er een certificaat van Let's Encrypt is, zonder wildcard.
+   Verwijder de plaatsvervangende pagina `index.html` in `public_html` van `sc.heerenveen.org`, als die er staat.
+   Blijft de proef zonder HTTP/3 op acceptatie goed gaan, vraag de host dan om HTTP/3 ook voor `sc.heerenveen.org` uit te zetten: alleen de host kan dat, per domein.
+   Het staat uit als de header `alt-svc` ontbreekt in de uitvoer van `curl -sI https://sc.heerenveen.org`.
+
+7. **De gegevens** (SSH en phpMyAdmin), zie _De kopie van acceptatie_ hieronder.
+
+8. **De eerste deploy** (GitHub).
+   Voeg de release-pull request samen die de wijziging van Fans (#2149) en #33 bevat.
+   `release.yml` maakt de release en start `production.yml`.
+   Kijk in _Actions → Production_ of de run groen is.
+   Start de app niet, dan staat de reden in `stderr.log` in de map van de app.
+
+9. **Cronjobs** (DirectAdmin, _Advanced Features → Cron Jobs_).
+   Gebruik andere minuten dan die van acceptatie (import op 7, 22, 37 en 52; back-up om 03:17).
+   - De import, minuut `12,27,42,57`:
+
+     ```sh
+     (date; /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=/home/<gebruiker>/fansite-productie.env /home/<gebruiker>/domains/sc.heerenveen.org/app/apps/importer/import.mjs) >> /home/<gebruiker>/fansite-import-productie.log 2>&1
+     ```
+
+   - De back-up, minuut `47`, uur `3`:
+
+     ```sh
+     (date; /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=/home/<gebruiker>/fansite-productie.env /home/<gebruiker>/domains/sc.heerenveen.org/app/packages/db/backup.mjs backup) >> /home/<gebruiker>/fansite-back-up-productie.log 2>&1
+     ```
+
+   - De app wakker houden, minuut `*/4`:
+
+     ```sh
+     curl -fsS -o /dev/null https://sc.heerenveen.org/robots.txt
+     ```
+
+     De host stopt de app na 300 seconden zonder verzoek.
+     Dit adres leest alleen `SITE_ENV` en `NOINDEX` en vraagt niets aan de database.
+
+10. **De storingspagina en de proefmail** (SSH).
+    Zet in de `.htaccess` van `public_html` van `sc.heerenveen.org`, onder het blok van CloudLinux:
+
+    ```apache
+    ErrorDocument 502 /storing.html
+    ErrorDocument 503 /storing.html
+    ErrorDocument 504 /storing.html
+    ```
+
+    Zie _De storingspagina_ in [`acceptatieomgeving.md`](acceptatieomgeving.md) voor de controle en voor wat er na een wijziging van de app in DirectAdmin gebeurt.
+    Stuur daarna de proefmail:
+
+    ```sh
+    /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/sc.heerenveen.org/app/apps/site/send-test-mail.mjs <jouw adres>
+    ```
+
+11. **Acceptatie opruimen** (het beheer en SSH).
+    Zet in het beheer van acceptatie, onder _Mijn account_, "Mail over afwijkingen van Wikipedia" en "Mail over twijfelgevallen" uit, anders komen ze dubbel.
+    Haal de regel `FANS_REMINDER_SECRET` uit `~/fansite-acceptatie.env`, zodat een fan geen twee herinneringen krijgt.
+    De redactie werkt vanaf nu op productie.
+
+12. **Acceptatie stopt met tellen** (DirectAdmin en GoatCounter), na de telling van 26 december en de belastingtest, en vóór de lancering.
+    GoatCounter telt vanaf de lancering alleen productie, op het adres dat acceptatie tot dan gebruikt.
+    1. Schrijf het adres op dat bij de app van acceptatie in `GOATCOUNTER_URL` staat.
+    2. Haal in DirectAdmin `GOATCOUNTER_URL` en `GOATCOUNTER_TOKEN` weg bij de app van acceptatie, en herstart die app.
+    3. Wis in GoatCounter de paginaweergaven: open `<adres>/settings/purge` en zoek op `%`.
+       Dat is niet terug te draaien.
+    4. Kijk op het dashboard of de cijfers weg zijn.
+    5. Verwijder in GoatCounter de sleutel van acceptatie.
+
+## De kopie van acceptatie
+
+Productie begint met een eenmalige kopie van de database van acceptatie.
+Daarin staan de wijzigingen van de redactie, de verborgen berichten, de artikelen, de accounts en de oudere koppen.
+De accounts van fans gaan mee, wat in de spellen is ingevuld en de verhalen van Fan 'e tribune niet: Fans begint op productie leeg, en alle spellen beginnen in 2027.
+
+**Wanneer:** vlak vóór het samenvoegen van de release-pull request, en zonder andere samenvoegingen ertussen.
+Zo kent de code van productie elke migratie uit de kopie.
+De kopie komt vóór de eerste deploy, in de lege database van stap 1.
+
+1. Maak een dump met het bestand van acceptatie, met `backup.mjs` uit de map van de app van acceptatie:
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/packages/db/backup.mjs backup
+   ```
+
+   De uitvoer noemt het bestand van de dump.
+
+2. Zet die dump terug in de lege database van productie, met het bestand van productie.
+   Vervang `<bestand>` door de naam uit stap 1:
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-productie.env $HOME/domains/acc.sc.heerenveen.org/app/packages/db/backup.mjs restore $HOME/fansite-back-ups/<bestand>
+   ```
+
+   Hij zegt hoeveel tabellen hij terugzette, en weigert een database die niet leeg is.
+   De dump heeft geen sessies en inloglinks (zie [`back-ups.md`](back-ups.md)): iedereen logt op productie opnieuw in.
+
+3. Haal de inzendingen uit de spellen en de verhalen van fans weg.
+   Kies in phpMyAdmin de database van **productie** en niet die van acceptatie, en draai in het tabblad _SQL_ dit blok:
+
+   ```sql
+   START TRANSACTION;
+   DELETE FROM predictions;
+   DELETE FROM fantasy_picks;
+   DELETE FROM fantasy_player_lines;
+   DELETE FROM player_ratings;
+   DELETE FROM coach_ratings;
+   DELETE FROM quiz_entries;
+   DELETE FROM supporter_reminders;
+   DELETE FROM supporter_stories;
+   DELETE FROM match_player_ratings WHERE source = 'fans';
+   DELETE FROM match_coach_ratings WHERE source = 'fans';
+   UPDATE quizzes SET participants = NULL, average_score_tenths = NULL WHERE source = 'redactie';
+   COMMIT;
+   ```
+
+   Alles van de Fansite blijft staan: de quizzen, de aantallen voorspellingen en de cijfers met bron `oude-fansite`.
+   Ook de accounts van fans, de geblokkeerde adressen en de accounts van de redactie blijven.
+   De berichten die de redactie verborg, blijven verborgen.
+   De laatste regel voor `COMMIT` zet bij de quizzen van de redactie de teller van deelnemers terug: die komt uit de inzendingen.
+
+Draai het blok **op de dag van de lancering nog een keer**, en **daarna nooit meer**.
+Productie is vóór de lancering te bereiken, en wat daar dan is ingevuld, telt niet mee.
+Na de lancering zijn dit de echte inzendingen en verhalen van fans.
+
+## Controleren
+
+- De run van _Production_ is groen.
+- `curl -sI https://sc.heerenveen.org` toont vóór de lancering `x-robots-tag: noindex, nofollow`.
+- <https://sc.heerenveen.org/robots.txt> toont vóór de lancering `Disallow: /`, zonder sitemap.
+- <https://sc.heerenveen.org/bronnen> toont de echte bronnen en geen Testkrant.
+- `tail -n 20 ~/fansite-import-productie.log` toont na een kwartier een run met een regel per feed.
+- `tail -n 4 ~/fansite-back-up-productie.log` toont na de eerste nacht een regel `Dumped …`.
+- Je logt op `/beheer` in met je eigen account.
+
+## Teruggaan
+
+Is een nieuwe versie stuk, dan zijn er twee wegen.
+
+- **Een oudere versie, met de hand.**
+  Dit kan alleen als er sinds die tag geen migratie is bijgekomen.
+  Kijk dat na met `git diff --name-only v<oud> v<nieuw> -- packages/db/drizzle`: is de uitvoer leeg, dan mag het.
+  Start daarna _Actions → Production → Run workflow_ en kies bij _Use workflow from_ de oudere tag.
+  Een tag van vóór #33 heeft deze workflow niet.
+- **Een dump terugzetten.**
+  Is er wel een migratie bijgekomen, dan kent de oude code de database niet.
+  Zet dan een dump van vóór de nieuwe versie terug, zoals _Terugzetten_ in [`back-ups.md`](back-ups.md) zegt, met `~/fansite-productie.env` en de map van de app van productie, en zet daarna de oudere versie neer.
+  Alles wat na de dump is gebeurd, is verloren.
+  Een dump vlak voor elke deploy is er nog niet (#347): maak er vóór een release met een migratie zelf een, met de opdracht van de cronjob.
+
+## De lancering
+
+De lancering is #34.
+
+1. Draai het blok SQL van _De kopie van acceptatie_ nog een keer.
+2. Haal in DirectAdmin `NOINDEX` weg.
+3. Maak in GoatCounter een nieuwe API-sleutel die alleen weergaven mag registreren.
+   Zet in DirectAdmin bij de app van productie `GOATCOUNTER_URL` met het adres uit stap 12 en `GOATCOUNTER_TOKEN` met die sleutel, en herstart de app.
+   Doe eerst stap 12 van _Wat de eigenaar eenmalig instelt_: anders telt acceptatie mee.
+4. Zet in GitHub, in de omgeving `productie`, de variabele `LANCERING` op `true`.
+5. Start _Production_ opnieuw, op de tag die live staat.

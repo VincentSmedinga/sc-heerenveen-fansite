@@ -24,6 +24,15 @@ describe('proxy', () => {
     expect(proxy().headers.get('X-Robots-Tag')).toBeNull()
   })
 
+  it('keeps search engines out of every answer on production while NOINDEX is on', () => {
+    vi.stubEnv('SITE_ENV', 'production')
+    vi.stubEnv('NOINDEX', 'on')
+
+    for (const path of ['/', '/sitemap.xml', '/feed.xml', '/_next/static/chunks/app.js', '/fans/fankwis', '/beheer']) {
+      expect(proxy(path).headers.get('X-Robots-Tag'), path).toBe('noindex, nofollow')
+    }
+  })
+
   it.each(['local', 'acceptance', 'production'])('sends the Content Security Policy on %s', (siteEnv) => {
     vi.stubEnv('SITE_ENV', siteEnv)
 

@@ -15,6 +15,12 @@ const statsEnvShape = {
 }
 const statsVariables = Object.keys(statsEnvShape) as (keyof typeof statsEnvShape)[]
 
+// Production runs before the launch, hidden from search engines (#33). Without the variable,
+// or with `off`, only SITE_ENV decides.
+const indexEnvShape = {
+  NOINDEX: z.enum(['on', 'off'], 'must be on or off').optional(),
+}
+
 /** `https`, and `http` only on your own computer, for the tests. No path, query or login. */
 function checkStats(
   env: { GOATCOUNTER_TOKEN?: string | undefined; GOATCOUNTER_URL?: string | undefined; SITE_ENV: string },
@@ -53,8 +59,11 @@ const schema = databaseEnvSchema
   .extend(siteEnvSchema.shape)
   .extend(mailEnvSchema.shape)
   .extend(statsEnvShape)
+  .extend(indexEnvShape)
   .superRefine(requireSmtpOutsideLocal)
   .superRefine(checkStats)
+
+const indexSchema = siteEnvSchema.extend(indexEnvShape)
 
 const statsSchema = siteEnvSchema.extend(statsEnvShape).superRefine(checkStats)
 
@@ -68,12 +77,15 @@ const reviewEnvSchema = z.object({
 })
 
 /**
- * Whether search engines may index this environment. Only production may be found. The same
- * build runs on acceptance and later on production, so this reads the environment when the
- * server runs, not when it's built. It reads only SITE_ENV.
+ * Whether search engines may index this environment. Only production may be found, and not
+ * while NOINDEX is `on`. The same build runs on acceptance and on production, so this reads
+ * the environment when the server runs, not when it's built. It reads only SITE_ENV and
+ * NOINDEX.
  */
 export function isIndexable(source: Record<string, string | undefined> = process.env) {
-  return parseEnv(siteEnvSchema, source).SITE_ENV === 'production'
+  const { NOINDEX, SITE_ENV } = parseEnv(indexSchema, source)
+
+  return SITE_ENV === 'production' && NOINDEX !== 'on'
 }
 
 /**

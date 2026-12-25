@@ -22,6 +22,13 @@ describe('robots', () => {
     })
   })
 
+  it('refuses everything on production while NOINDEX is on, and points to no sitemap', () => {
+    vi.stubEnv('SITE_ENV', 'production')
+    vi.stubEnv('NOINDEX', 'on')
+
+    expect(robots()).toEqual({ rules: { disallow: ['/', '/beheer'], userAgent: '*' } })
+  })
+
   it.each(['local', 'acceptance', 'production'])('refuses /beheer on %s', (siteEnv) => {
     vi.stubEnv('SITE_ENV', siteEnv)
 

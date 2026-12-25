@@ -34,21 +34,30 @@ export const timing = { pause: 5000, seconds: 60 }
 // doesn't change what curl asks. There is no --location. askFromHost() asks the same way.
 const curlOptions = ['--silent', '--show-error', '--max-time', '10', '--include']
 
-// The key of the deploys to acceptance, as the step "Set up SSH" names it.
-const key = 'acceptance_key'
-
-const guide = 'docs/acceptatieomgeving.md'
+// The key of the deploys, as the step "Set up SSH" names it.
+const key = 'deploy_key'
 const messageLength = 500
 const titleLength = 200
 
+// What the check of acceptance requires of /bronnen, and what it says.
+const sourcesOnAcceptance = {
+  failure: 'does not answer 200 with the real sources',
+  guide: 'docs/acceptatieomgeving.md',
+  passed: 'shows the real sources.',
+  title: 'Acceptance check failed',
+  unmet: unmetSources,
+}
+
 /**
- * Asks for the page until it passes, for at most `seconds`, and then from the host if the
- * runner gets the wait page. Returns true when it passed.
+ * The same for any page: `requirement.unmet` says what an answer lacks, or gives an empty list.
+ * check-production.js uses it too.
  */
-export async function checkSources(
+export async function checkPage(
   url,
+  requirement,
   { env = process.env, log = console.log, pause = timing.pause, seconds = timing.seconds } = {},
 ) {
+  const { failure, guide, passed, title, unmet: unmetRequirements } = requirement
   const user = env['SSH_USER'] ?? ''
   const deadline = Date.now() + seconds * 1000
   // The last attempt that got an answer. A later one may time out without one.
@@ -59,7 +68,7 @@ export async function checkSources(
     const unmet = unmetRequirements(answer)
 
     if (unmet.length === 0) {
-      log(`${url} shows the real sources.`)
+      log(`${url} ${passed}`)
 
       return true
     }
@@ -83,32 +92,48 @@ export async function checkSources(
   if (blocked) {
     await logRunnerAddress({ env, key, log })
 
-    if (await checkPageFromHost(url, { env, log, pause, seconds })) {
+    if (await checkPageFromHost(url, requirement, { env, log, pause, seconds })) {
       return true
     }
   } else {
-    await reportFromHost(url, { env, log })
+    await reportFromHost(url, requirement, { env, log })
   }
 
   if (env['GITHUB_ACTIONS'] === 'true') {
     const also = blocked ? `: ${waitPageReason}. The check from the host failed too` : ''
 
-    log(
-      errorAnnotation(
-        'Acceptance check failed',
-        `${url} does not answer 200 with the real sources${also}. See ${guide}.`,
-      ),
-    )
+    log(errorAnnotation(title, `${url} ${failure}${also}. See ${guide}.`))
   }
 
   return false
 }
 
 /**
+ * Asks for the page until it passes, for at most `seconds`, and then from the host if the
+ * runner gets the wait page. Returns true when it passed.
+ */
+export function checkSources(url, options) {
+  return checkPage(url, sourcesOnAcceptance, options)
+}
+
+/** Returns what the sources page lacks, or an empty list when it passes. */
+export function unmetSources({ body, status }) {
+  if (status === undefined) {
+    return ['there is no answer']
+  }
+
+  return [
+    status === 200 ? undefined : 'the status is not 200',
+    body.includes(realSource) ? undefined : 'there is no link to https://www.lc.nl',
+    body.includes(testSource) ? `the test source ${testSource} is on the page` : undefined,
+  ].filter((requirement) => requirement !== undefined)
+}
+
+/**
  * The check from the host, for a runner that gets the wait page. A failure also logs the last
  * page the host sent. Returns true when it passed.
  */
-async function checkPageFromHost(url, { env, log, pause, seconds }) {
+async function checkPageFromHost(url, { guide, unmet: unmetRequirements }, { env, log, pause, seconds }) {
   const user = env['SSH_USER'] ?? ''
   let lastPage
   const attempt = async () => {
@@ -162,7 +187,7 @@ function logPage(body, user, log) {
  * Logs the address this runner comes from, as the host sees it, and what the host answers when
  * it asks for the page. It only reports: the check has failed already.
  */
-async function reportFromHost(url, { env, log }) {
+async function reportFromHost(url, { unmet: unmetRequirements }, { env, log }) {
   const user = env['SSH_USER'] ?? ''
 
   if ((env['SSH_HOST'] ?? '') === '' || user === '') {
@@ -188,19 +213,6 @@ async function reportFromHost(url, { env, log }) {
   if (answer.status !== undefined) {
     logPage(answer.body, user, log)
   }
-}
-
-/** Returns what the page lacks, or an empty list when it passes. */
-function unmetRequirements({ body, status }) {
-  if (status === undefined) {
-    return ['there is no answer']
-  }
-
-  return [
-    status === 200 ? undefined : 'the status is not 200',
-    body.includes(realSource) ? undefined : 'there is no link to https://www.lc.nl',
-    body.includes(testSource) ? `the test source ${testSource} is on the page` : undefined,
-  ].filter((requirement) => requirement !== undefined)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

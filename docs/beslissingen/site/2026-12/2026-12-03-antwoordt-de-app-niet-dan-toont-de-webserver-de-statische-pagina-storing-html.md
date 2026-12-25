@@ -18,3 +18,4 @@
   Op 3 december 2026 toonde de host op acceptatie zo een testbestand, met status 503, toen de app bij het opstarten crashte.
 - **Alternatieven:** de kale pagina van de host laten staan.
   Of ook de lettertypes van de site naar de documentroot kopiëren; dat zijn zo'n 150 kB extra bestanden die de deploy moet bijhouden, voor een pagina die bijna niemand ziet.
+- **Later:** zie _De deploys van acceptatie en productie delen hun stappen in een eigen actie_: de kopie staat in `.github/actions/deploy`, en productie doet hetzelfde.

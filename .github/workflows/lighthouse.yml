@@ -1,6 +1,6 @@
 # Measures the main pages of the site with Lighthouse every day, and by hand, and tells the owner when it gets
 # worse (#803). The pages, the address of the site and the budgets are in .github/lighthouse.json, and the method
-# is the one of docs/prestaties.md. The address is acceptance until production exists (#33): change "address" in
+# is the one of docs/prestaties.md. The address is acceptance until the launch (#34): change "address" in
 # that file, and nothing else. The Lighthouse CLI comes from npm at an exact version, through npx, so the
 # repository has no dependency on it. scripts/lighthouse.js does the work, and its summary shows the last seven
 # runs, which it reads from the metrics that earlier runs left as an artifact. A fixed check that fails makes the

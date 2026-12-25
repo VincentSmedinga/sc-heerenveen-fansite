@@ -135,6 +135,22 @@ describe('isIndexable', () => {
     expect(isIndexable({ SITE_ENV: 'acceptance' })).toBe(false)
     expect(isIndexable({ SITE_ENV: 'local' })).toBe(false)
   })
+
+  it('keeps production out of search engines while NOINDEX is on', () => {
+    expect(isIndexable({ NOINDEX: 'on', SITE_ENV: 'production' })).toBe(false)
+    expect(isIndexable({ NOINDEX: 'off', SITE_ENV: 'production' })).toBe(true)
+    expect(isIndexable({ NOINDEX: '', SITE_ENV: 'production' })).toBe(true)
+  })
+
+  it('never lets NOINDEX=off open another environment', () => {
+    expect(isIndexable({ NOINDEX: 'off', SITE_ENV: 'acceptance' })).toBe(false)
+  })
+
+  it.each(['true', 'ON', '1'])('stops the site on NOINDEX=%s', (NOINDEX) => {
+    const env = { ...SMTP, DATABASE_URL, NOINDEX, SITE_ENV: 'production' }
+
+    expect(() => readEnv(env)).toThrow('NOINDEX: must be on or off')
+  })
 })
 
 describe('originOf', () => {

@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test'
 import { checkSources, timing } from './check-sources.js'
 
 const script = path.join(import.meta.dirname, 'check-sources.js')
-const workflow = readFileSync(path.resolve(import.meta.dirname, '../../../.github/workflows/acceptance.yml'), 'utf8')
+const workflow = readFileSync(path.resolve(import.meta.dirname, '../../../.github/actions/deploy/action.yml'), 'utf8')
 
 const account = 'acct1234'
 const link = '<a href="https://www.lc.nl">Leeuwarder Courant</a>'
@@ -303,14 +303,14 @@ describe('the check of the sources page on acceptance', () => {
 
       const calls = sshCalls()
       const options = [
-        ...['-p', '26', '-i', `${folder}/.ssh/acceptance_key`, '-o', 'IdentitiesOnly=yes'],
+        ...['-p', '26', '-i', `${folder}/.ssh/deploy_key`, '-o', 'IdentitiesOnly=yes'],
         ...['-o', 'StrictHostKeyChecking=yes', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10'],
         `${account}@host.example`,
       ].join('\n')
 
       assert.equal(calls.split(options).length - 1, 2, calls)
       assert.ok(calls.includes(`curl --disable --silent --show-error --max-time 10 --include '${url}'\n`), calls)
-      assert.ok(workflow.includes('~/.ssh/acceptance_key'))
+      assert.ok(workflow.includes('~/.ssh/deploy_key'))
     })
   })
 
@@ -619,14 +619,14 @@ esac
   })
 })
 
-describe('the step in the workflow Acceptance', () => {
-  const step = workflow.split('\n      - ').find((block) => block.startsWith('name: Check the sources page'))
+describe('the step of the check on acceptance', () => {
+  const step = workflow.split('\n    - ').find((block) => block.startsWith('name: Check the sources page'))
 
   it('runs the check on acceptance for a minute, with what SSH needs', () => {
     assert.ok(step.includes('run: node apps/site/scripts/check-sources.js https://acc.sc.heerenveen.org/bronnen 60\n'))
-    assert.ok(step.includes("if: steps.secrets.outputs.ready == 'true'\n"))
-    assert.ok(step.includes('SSH_HOST: ${{ secrets.SSH_HOST }}'))
-    assert.ok(step.includes('SSH_USER: ${{ secrets.SSH_USER }}'))
+    assert.ok(step.includes("if: steps.secrets.outputs.ready == 'true' && inputs.environment == 'acceptatie'\n"))
+    assert.ok(step.includes('SSH_HOST: ${{ inputs.ssh-host }}'))
+    assert.ok(step.includes('SSH_USER: ${{ inputs.ssh-user }}'))
   })
 
   it('turns the run red when the check fails', () => {

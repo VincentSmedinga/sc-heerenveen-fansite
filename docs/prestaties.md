@@ -2,7 +2,7 @@
 
 Dit bestand legt de nulmeting van de snelheid van de site vast (#798).
 #799, #800, #802 en #803 vergelijken hun resultaat hiermee.
-Er is geen productie (#33), dus de meting is van de acceptatieomgeving, <https://acc.sc.heerenveen.org>.
+De site is nog niet gelanceerd, dus de meting is van de acceptatieomgeving, <https://acc.sc.heerenveen.org>.
 Dezelfde meting op productie volgt zodra die er is.
 
 ## Kort

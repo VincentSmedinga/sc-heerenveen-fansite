@@ -1,0 +1,194 @@
+# The steps that the deploys to acceptance (acceptance.yml) and production (production.yml)
+# share. It builds the site and the importer, starts the build the way the host does to check
+# it, runs the importer once, checks the secrets and the paths, copies both over SSH, puts the
+# error page storing.html in the document root, restarts the app and checks the site. The
+# workflow checks out the code first, and gives the job a MariaDB and DATABASE_URL for the
+# smoke test. Until the secrets are there, it builds and checks, and skips the copy and the
+# last check with a notice.
+
+name: Deploy the site
+description: Build the site, check it and put it on the host.
+
+inputs:
+  environment:
+    description: 'The GitHub environment of the job: acceptatie or productie.'
+    required: true
+  guide:
+    description: The page that explains the setup of this environment.
+    required: true
+  launched:
+    description: Only for production. 'true' once search engines may find the site.
+    default: ''
+  deploy-path:
+    description: The secret DEPLOY_PATH.
+    default: ''
+  document-root:
+    description: The secret DOCUMENT_ROOT.
+    default: ''
+  ssh-host:
+    description: The secret SSH_HOST.
+    default: ''
+  ssh-known-hosts:
+    description: The secret SSH_KNOWN_HOSTS.
+    default: ''
+  ssh-private-key:
+    description: The secret SSH_PRIVATE_KEY.
+    default: ''
+  ssh-user:
+    description: The secret SSH_USER.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    # The pnpm version comes from packageManager in package.json.
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        cache: pnpm
+        node-version-file: .nvmrc
+
+    - shell: bash
+      run: pnpm install --frozen-lockfile
+
+    - shell: bash
+      run: pnpm --filter site build
+
+    # Copies the build, the static files and the migrations, which Next.js leaves out of the standalone folder, to one
+    # folder, with the importer as one file, and starts it on an empty database.
+    - name: Assemble the folder for the host and check what it serves
+      shell: bash
+      run: |
+        pnpm --filter site assemble "$RUNNER_TEMP/site"
+        pnpm --filter site smoke "$RUNNER_TEMP/site"
+
+    # Runs the importer from the folder once, as cron does on the host. The database in DATABASE_URL gets the tables but
+    # not the seed, so it has no feeds and the importer asks no real site. If it doesn't start or can't reach the
+    # database, it exits with an error, and the run turns red before anything is copied. `shell: bash` sets pipefail, so
+    # tee doesn't hide that error.
+    - name: Run the importer from the folder
+      shell: bash
+      run: |
+        pnpm db:migrate
+        node "$RUNNER_TEMP/site/apps/importer/import.mjs" | tee "$RUNNER_TEMP/import.txt"
+        grep -q 'There are no feeds to read' "$RUNNER_TEMP/import.txt"
+
+    # scripts/deploy-guard.js checks the secrets and the paths before anything is copied, so a wrong path stops the run
+    # before the first copy and can't stop the deploy halfway. A missing secret skips the copy and the steps after it.
+    - id: secrets
+      name: Check the secrets
+      shell: bash
+      env:
+        DEPLOY_PATH: ${{ inputs.deploy-path }}
+        DOCUMENT_ROOT: ${{ inputs.document-root }}
+        ENVIRONMENT: ${{ inputs.environment }}
+        GUIDE: ${{ inputs.guide }}
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_KNOWN_HOSTS: ${{ inputs.ssh-known-hosts }}
+        SSH_PRIVATE_KEY: ${{ inputs.ssh-private-key }}
+        SSH_USER: ${{ inputs.ssh-user }}
+      run: node scripts/deploy-guard.js secrets
+
+    - name: Set up SSH
+      if: steps.secrets.outputs.ready == 'true'
+      shell: bash
+      env:
+        SSH_KNOWN_HOSTS: ${{ inputs.ssh-known-hosts }}
+        SSH_PRIVATE_KEY: ${{ inputs.ssh-private-key }}
+      run: |
+        umask 077
+        mkdir -p ~/.ssh
+        printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+        printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+    # The three steps that put something on the host try again every 30 seconds for 15
+    # minutes at most, with scripts/retry.sh, and an attempt to connect stops after 30
+    # seconds: the runner sometimes can't reach the host for about five minutes. The step is
+    # red after the last attempt, and the steps after it don't run.
+    #
+    # --delete removes files that are gone from the build. tmp/ holds the restart file of the host, and stderr.log the
+    # log of the app, so they stay. The file with DATABASE_URL for cron and the log of the import are in the home folder,
+    # outside this folder, so the copy doesn't touch them.
+    - name: Copy the folder to the host
+      if: steps.secrets.outputs.ready == 'true'
+      shell: bash
+      env:
+        DEPLOY_PATH: ${{ inputs.deploy-path }}
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_USER: ${{ inputs.ssh-user }}
+      run: |
+        bash scripts/retry.sh rsync -az --delete --exclude=/tmp/ --exclude=/.htaccess --exclude=/stderr.log \
+          -e "ssh -p 26 -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
+          "$RUNNER_TEMP/site/" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+
+    # The page that the web server shows when the app doesn't answer, through the ErrorDocument lines that the owner put
+    # in the .htaccess of the document root (see docs/acceptatieomgeving.md). It is the one file this step writes there:
+    # it copies that file by its name, deletes nothing and never reads or writes the .htaccess. It comes before the
+    # restart, so the page is there if the new app doesn't start. Without the secret DOCUMENT_ROOT the step says so and
+    # the run goes on. "Check the secrets" has already stopped the run for a path that is not the document root of this
+    # environment, before the first copy.
+    - name: Copy the error page to the document root
+      if: steps.secrets.outputs.ready == 'true'
+      shell: bash
+      env:
+        DOCUMENT_ROOT: ${{ inputs.document-root }}
+        ENVIRONMENT: ${{ inputs.environment }}
+        GUIDE: ${{ inputs.guide }}
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_USER: ${{ inputs.ssh-user }}
+      run: |
+        if [ -z "$DOCUMENT_ROOT" ]; then
+          echo "::notice title=Error page skipped::DOCUMENT_ROOT is not set in the environment $ENVIRONMENT. See $GUIDE."
+          exit 0
+        fi
+        if [ ! -s apps/site/public/storing.html ]; then
+          echo "::error title=Error page stopped::apps/site/public/storing.html is missing or empty, so nothing is copied."
+          exit 1
+        fi
+        bash scripts/retry.sh rsync -tz --chmod=F644 \
+          -e "ssh -p 26 -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
+          apps/site/public/storing.html "$SSH_USER@$SSH_HOST:$DOCUMENT_ROOT/storing.html"
+
+    # The host starts the app again when tmp/restart.txt changes.
+    - name: Restart the app
+      if: steps.secrets.outputs.ready == 'true'
+      shell: bash
+      env:
+        DEPLOY_PATH: ${{ inputs.deploy-path }}
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_USER: ${{ inputs.ssh-user }}
+      run: |
+        bash scripts/retry.sh ssh -p 26 -i "$HOME/.ssh/deploy_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
+          "$SSH_USER@$SSH_HOST" "mkdir -p $(printf '%q' "$DEPLOY_PATH")/tmp && touch $(printf '%q' "$DEPLOY_PATH")/tmp/restart.txt"
+
+    # The site migrates the database and puts the real sources in it when the host starts the app, and takes out the test
+    # sources it had, so a page that reads the register shows whether that worked. The check looks for the link to the
+    # site of the Leeuwarder Courant, not for its name, because the icon sits inside the last word of the name. A
+    # migration that fails turns this run red. The host starts the app on the first request after the restart, so the
+    # check asks with curl for a minute. A red check logs what the host answered, and then asks for the page from the
+    # host over SSH too. That only reports: the run stays red.
+    #
+    # The one exception is the wait page of the host against bots, "One moment, please...". When that is the last
+    # answer the runner got, the check asks from the host over SSH, with curl, the same requirements and a minute
+    # again. If that passes, the step passes with the warning "Checked from the host only": nobody checked the site
+    # from outside, so open the page in your browser. If it fails, or SSH does, the step is red. Nothing gets past the
+    # wait page.
+    - name: Check the sources page on acceptance
+      if: steps.secrets.outputs.ready == 'true' && inputs.environment == 'acceptatie'
+      shell: bash
+      env:
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_USER: ${{ inputs.ssh-user }}
+      run: node apps/site/scripts/check-sources.js https://acc.sc.heerenveen.org/bronnen 60
+
+    # Production: / and /bronnen answer 200, /bronnen shows the real sources, and search engines are kept out until the
+    # variable LANCERING of the environment is 'true'. The same rules for the wait page hold.
+    - name: Check the site on production
+      if: steps.secrets.outputs.ready == 'true' && inputs.environment == 'productie'
+      shell: bash
+      env:
+        LANCERING: ${{ inputs.launched }}
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_USER: ${{ inputs.ssh-user }}
+      run: node apps/site/scripts/check-production.js https://sc.heerenveen.org 60
