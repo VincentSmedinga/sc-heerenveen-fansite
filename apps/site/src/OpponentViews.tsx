@@ -404,7 +404,7 @@ export function ClubAttendanceCard({
       </Heading>
       <BarChart
         axis={{ labels, title: 'Seizoen' }}
-        bars={slots.map(({ attendance: value }) => (value === null ? null : { tone: 'neutral', value }))}
+        bars={slots.map(({ attendance: value }) => (value === null ? null : { tone: 'plain', value }))}
         max={max}
         ticks={ticks}
         tickText={formatNumber}

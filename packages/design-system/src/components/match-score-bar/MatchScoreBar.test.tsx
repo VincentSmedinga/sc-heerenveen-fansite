@@ -109,6 +109,38 @@ describe('MatchScoreBar', () => {
     ])
   })
 
+  const words = (container: HTMLElement) =>
+    [...container.querySelectorAll('.hf-match-score-bar-legend .hf-table-legend-item')].map((item) => item.textContent)
+
+  it('has a legend with a word and a square for each colour in the bar, from ahead to behind', () => {
+    const { container } = render(<Bar goals={[goal(10, false), goal(30, true), goal(50, true)]} headingLevel={2} />)
+
+    expect(words(container)).toEqual(['Voorsprong', 'Gelijk', 'Achterstand'])
+    expect([...container.querySelectorAll('.hf-match-score-bar-swatch')].map((swatch) => swatch.classList[1])).toEqual([
+      'hf-match-score-bar-win',
+      'hf-match-score-bar-draw',
+      'hf-match-score-bar-loss',
+    ])
+  })
+
+  it('has only "Gelijk" in the legend of a match without goals', () => {
+    const { container } = render(<Bar goals={[]} headingLevel={2} />)
+
+    expect(words(container)).toEqual(['Gelijk'])
+  })
+
+  it('leaves out of the legend a colour that stood for no time', () => {
+    const { container } = render(<Bar goals={[goal(0, true)]} headingLevel={2} />)
+
+    expect(words(container)).toEqual(['Voorsprong'])
+  })
+
+  it('hides the legend from a screen reader, which gets the score in words', () => {
+    const { container } = render(<Bar goals={[]} headingLevel={2} />)
+
+    expect(container.querySelector('.hf-match-score-bar-legend')?.getAttribute('aria-hidden')).toBe('true')
+  })
+
   it('has a mark with its minute every 15 minutes', () => {
     const { container } = render(<Bar goals={[]} headingLevel={2} />)
 
