@@ -798,6 +798,46 @@ describe('checkReportForm for the shirt number of a player of the squad (#1996)'
   })
 })
 
+describe('checkReportForm for the assist of a goal (#2300)', () => {
+  const ourGoal = (fields: Row) => goal({ minuut: '12', speler: 'wij-9', ...fields })
+  const check = (fields: Row) => checkReportForm(report({ wij: { doelpunt: [ourGoal(fields)] } }), context)
+
+  it('wants a choice for a goal of ours, at the field, and stores nothing', () => {
+    const checked = check({ assist: '' })
+
+    expect(checked.plan).toBeUndefined()
+    expect(checked.errors['doelpunt-wij-1-assist']).toBe(
+      'Doelpunt 1 van sc Heerenveen: kies wie de assist gaf, Geen assist of Onbekend.',
+    )
+  })
+
+  it.each([
+    ['Geen assist', 'geen', true],
+    ['Onbekend', 'onbekend', false],
+  ])('stores %s without an assist', (_name, assist, noAssist) => {
+    const checked = check({ assist })
+
+    expect(checked.errors['doelpunt-wij-1-assist']).toBeUndefined()
+    expect(checked.plan?.goals.find((found) => found.ours)).toMatchObject({ assist: null, noAssist })
+  })
+
+  it.each(['strafschop', 'eigen'])('asks no choice for a goal of the kind %s', (soort) => {
+    const scorer = soort === 'eigen' ? { naam: 'Sibbing', speler: '' } : {}
+    const checked = check({ assist: '', soort, ...scorer })
+
+    expect(checked.errors['doelpunt-wij-1-assist']).toBeUndefined()
+  })
+
+  it('asks no choice for a goal of the opponent', () => {
+    const checked = checkReportForm(
+      report({ zij: { doelpunt: [goal({ assist: '', minuut: '40', naam: 'Sibbing' })] } }),
+      context,
+    )
+
+    expect(checked.errors).toEqual({})
+  })
+})
+
 describe('checkReportForm for the formations', () => {
   const withFormations = (wij: { eigen?: string; keuze: string }, zij = { eigen: '', keuze: '' }) => ({
     ...report(),

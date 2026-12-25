@@ -25,8 +25,11 @@ export function squadOf(first: number): ReportSquadPlayer[] {
   }))
 }
 
-/** A goal row with these fields. */
-export const goal = (fields: Row): Row => ({ ...emptyRow('doelpunt'), ...fields })
+/**
+ * A goal row with these fields. The assist is "Onbekend" unless a test says otherwise, since a
+ * goal of ours needs a choice (#2300).
+ */
+export const goal = (fields: Row): Row => ({ ...emptyRow('doelpunt'), assist: 'onbekend', ...fields })
 
 /** A substitution row with these fields. */
 export const substitution = (fields: Row): Row => ({ ...emptyRow('wissel'), ...fields })

@@ -975,6 +975,65 @@ describe('the formations of a report', () => {
   })
 })
 
+describe('the assist of a goal in the report (#2300)', () => {
+  const reportWith = (assist: string) =>
+    report({
+      wij: {
+        doelpunt: [
+          goal({ assist, minuut: '12', speler: 'wij-9' }),
+          goal({ assist: 'wij-9', minuut: '77', speler: 'wij-10' }),
+        ],
+      },
+    })
+  const formOf = async () => {
+    const screen = (await findReportScreen(database.db, matchId))!
+
+    return valuesOfReport(screen.report, screen.goals, screen.squad, screen.match)
+  }
+
+  it.each(['geen', 'onbekend'])(
+    'gives the choice %s back after a save, and saving again changes nothing',
+    async (assist) => {
+      expect(await save(reportWith(assist))).toEqual({ status: 'saved' })
+
+      const values = await formOf()
+
+      expect(values.wij.doelpunt.map((row) => row.assist)).toEqual([assist, 'wij-9'])
+      expect(await save(values, t1)).toEqual({ status: 'unchanged' })
+    },
+  )
+
+  it('stores "Geen assist" and sees a change of the choice as a change', async () => {
+    await save(reportWith('onbekend'))
+
+    expect(await save(reportWith('geen'), t1)).toEqual({ status: 'saved' })
+    expect((await goalsOf()).map((row) => row.noAssist)).toEqual([true, false, false])
+  })
+
+  it('keeps "Geen assist" when a player moves and when a row of the players goes', async () => {
+    await save(reportWith('geen'))
+
+    const moved = applyReportButton(await formOf(), {
+      direction: 'down',
+      kind: 'move',
+      number: 1,
+      row: 'speler',
+      side: 'wij',
+    })
+    const removed = applyReportButton(moved.values, { kind: 'remove', number: 14, row: 'speler', side: 'wij' })
+
+    expect(removed.values.wij.doelpunt[0]?.assist).toBe('geen')
+    expect(await save(removed.values, t1)).toEqual({ status: 'saved' })
+    expect((await goalsOf())[0]?.noAssist).toBe(true)
+  })
+
+  it('opens a stored goal without an assist and without the mark on "Onbekend"', async () => {
+    await wikipediaGoals()
+
+    expect((await formOf()).wij.doelpunt.map((row) => row.assist)).toEqual(['onbekend', 'onbekend'])
+  })
+})
+
 describe('the report as the form reads it', () => {
   it('gives the stored report back as the form it was saved from, so saving it again changes nothing', async () => {
     await wikipediaGoals()
