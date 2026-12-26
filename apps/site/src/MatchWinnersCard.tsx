@@ -115,6 +115,7 @@ export function MatchWinnersCard({
             caption={`De spelers die ${theWins}`}
             figure={decidedColumn}
             rows={oneEach(matchWinnerRowsOf({ all, winsOf }, new Map(), reportHrefs))}
+            shownRows={shown.length}
           />
         </ShowAll>
       )}
