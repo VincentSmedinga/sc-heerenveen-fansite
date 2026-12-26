@@ -5,7 +5,7 @@ import { formatNumber } from '@fansite/design-system/number'
 import { useActionState, useEffect } from 'react'
 
 import { honeypotName, maxLengths } from '#src/contact-message'
-import { emptyHelpState, helpFieldNames, type HelpState } from '#src/help-message'
+import { emptyHelpState, helpFieldNames, type HelpState, toOwnHelpMail } from '#src/help-message'
 import { failureId, SendFailure } from '#src/SendFailure'
 
 import { sendHelpMessage } from './actions'
@@ -13,9 +13,9 @@ import { sendHelpMessage } from './actions'
 const summaryId = 'fouten'
 
 // The form of the page Help mee: a plain POST that works without JavaScript, like that of
-// Contact (see ContactForm). `page` is the path of the page the message is about. It is left
-// off paper, where it can't be sent.
-export function HelpForm({ page }: { page?: string | undefined }) {
+// Contact (see ContactForm). `page` is the page the message is about, for the hidden field and
+// for the mail of a failure. It is left off paper, where it can't be sent.
+export function HelpForm({ page }: { page?: undefined | { address: string; name: string; path: string } }) {
   const [state, action] = useActionState<HelpState, FormData>(sendHelpMessage, emptyHelpState)
   const { errors, failure, values } = state
   const summary = helpFieldNames.flatMap((name) => {
@@ -36,10 +36,10 @@ export function HelpForm({ page }: { page?: string | undefined }) {
   return (
     <>
       <ErrorSummary className="hf-screen-only" errors={summary} id={summaryId} level={2} tabIndex={-1} />
-      {failure === undefined ? null : <SendFailure failure={failure} />}
+      {failure === undefined ? null : <SendFailure failure={failure} mail={toOwnHelpMail(values, page)} />}
       <Card as="div" className="hf-screen-only" surface="warm">
         <Form action={action}>
-          {page === undefined ? null : <Input name="pagina" type="hidden" value={page} />}
+          {page === undefined ? null : <Input name="pagina" type="hidden" value={page.path} />}
           <Field
             error={errors.bericht}
             hint={`Weet je hoe je het weet, of waar het staat? Schrijf dat erbij. Hoogstens ${formatNumber(maxLengths.bericht)} tekens.`}

@@ -9,6 +9,7 @@ import {
   type MatchPlayerName,
   Notice,
   PlayerName,
+  tableLegend,
   Tag,
   Text,
 } from '@fansite/design-system'
@@ -69,6 +70,7 @@ export function EarlierWinnersCard({ season, winners }: { season: string; winner
         <DataTable
           caption={`Uitblinkers ${season}`}
           columns={['Wedstrijd', 'Uitblinker', { abbreviation: 'Gem', name: 'gemiddeld cijfer' }]}
+          legend={tableLegend([{ abbreviation: 'Gem', name: 'gemiddeld cijfer' }])}
           rows={winners.map((winner) => ({
             cells: [winner.name, gradeText(winner.average)],
             header: winner.opponent,

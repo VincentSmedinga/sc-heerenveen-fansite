@@ -69,7 +69,7 @@ export function MilestonesCard({
       </Heading>
       <DataTable
         appearance="text"
-        caption={`De mijlpalen van sc Heerenveen in de Eredivisie sinds ${since}: de wedstrijd waarin we een rond aantal wedstrijden, overwinningen of doelpunten bereikten`}
+        caption={`De mijlpalen van sc Heerenveen in de Eredivisie sinds ${since}: de wedstrijd waarin we een rond aantal wedstrijden, zeges of doelpunten bereikten`}
         columns={['Mijlpaal', 'Wedstrijd']}
         rows={rows.map((row) => ({
           cells: [cellOf(row, matchPages, now)],

@@ -116,7 +116,7 @@ describe('the page /wedstrijden/resultaten/alle', () => {
     // One description list, also for the lines with text, and no list of items.
     expect(records.match(/<dl /g)).toHaveLength(1)
     expect(records).toContain('<dt class="hf-meta">Langste reeks zonder nederlaag</dt><dd><p>')
-    expect(records).toContain('<dt class="hf-meta">Grootste overwinning</dt><dd><div class="hf-match"')
+    expect(records).toContain('<dt class="hf-meta">Grootste zege</dt><dd><div class="hf-match"')
   })
 
   it('has the card Per dag en tijd, over all seasons, with the button for an image', async () => {

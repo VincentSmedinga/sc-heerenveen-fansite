@@ -10,3 +10,4 @@
 - **Waarom:** de site publiceert dan nooit iets onverwachts van een lid, en een lege kaart zegt niets.
 - **Alternatieven:** een kaart die "Nog geen citaten" zegt.
 - **Later:** zie _De pagina van een wedstrijd heeft de opstelling en het Verloop links en de gegevens en cijfers rechts_ (23 december 2026): de citaten staan na Verloop en Strafschoppenserie.
+- **Later:** sinds 25 december 2026 heet de kaart "Wat fans ervan vonden" (#2590).

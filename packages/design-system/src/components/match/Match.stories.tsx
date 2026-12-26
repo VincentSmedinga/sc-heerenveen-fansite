@@ -1055,7 +1055,7 @@ export const DetailsBelow = meta.story({
   render: () => (
     <div style={{ maxInlineSize: '20rem' }}>
       <DescriptionList stacked>
-        <DescriptionList.Item term="Grootste overwinning">
+        <DescriptionList.Item term="Grootste zege">
           <Match
             competition="Eredivisie"
             dateTime="2026-10-25"

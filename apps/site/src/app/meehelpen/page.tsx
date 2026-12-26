@@ -33,7 +33,7 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
         <Text>
           Wat we met je gegevens doen, lees je bij <Link href="/privacy">Privacy</Link>.
         </Text>
-        <HelpForm page={page?.path} />
+        <HelpForm page={page && { address: urlOf(page.path), name: page.name ?? urlOf(page.path), path: page.path }} />
       </Page.Cell>
     </Page.Main>
   )

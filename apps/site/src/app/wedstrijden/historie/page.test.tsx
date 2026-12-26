@@ -361,7 +361,7 @@ describe('the page /wedstrijden/historie', () => {
     expect(card).toContain('250e wedstrijd')
     expect(card).toContain('Alleen de Eredivisie sinds 1990/91 telt')
     expect(card).toContain('Testdorp FC')
-    expect(card).toContain('Volgende: de 100e overwinning, nog 9 te gaan.')
+    expect(card).toContain('Volgende: de 100e zege, nog 9 te gaan.')
   })
 
   it('counts the Eredivisie alone, whatever the choice, so the card is the same for every choice', async () => {

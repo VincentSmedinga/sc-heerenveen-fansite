@@ -14,7 +14,7 @@ import { withoutIcons } from '#src/without-icons'
 
 import MatchPage from './page'
 
-// The card "Wat supporters ervan vonden" on the page of a match (#2188): quotes of forum
+// The card "Wat fans ervan vonden" on the page of a match (#2188): quotes of forum
 // members that an editor entered, under the line-up, and nothing without a quote.
 
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
@@ -131,8 +131,8 @@ describe('the card of quotes of forum members on the page of a match', () => {
     const html = await report()
     const found = headings(html) ?? []
 
-    expect(found).toContain('Wat supporters ervan vonden')
-    expect(found.indexOf('Wat supporters ervan vonden')).toBeGreaterThan(found.indexOf('Opstelling'))
+    expect(found).toContain('Wat fans ervan vonden')
+    expect(found.indexOf('Wat fans ervan vonden')).toBeGreaterThan(found.indexOf('Opstelling'))
     expect(plain(html)).toContain('‘Wat een tweede helft!’ Zuidtribune Naar het bericht')
     expect(plain(html)).toContain('‘Goeie start […] niet verwacht.’ Thialfjochie Naar het bericht')
     expect(readMatchQuotes).toHaveBeenCalledWith(played().match.id)
@@ -172,7 +172,7 @@ describe('the card of quotes of forum members on the page of a match', () => {
 
     const html = await report()
 
-    expect(headings(html)).not.toContain('Wat supporters ervan vonden')
+    expect(headings(html)).not.toContain('Wat fans ervan vonden')
     expect(plain(html)).not.toContain('contactformulier')
     expect(headings(html)).toContain('Opstelling')
   })

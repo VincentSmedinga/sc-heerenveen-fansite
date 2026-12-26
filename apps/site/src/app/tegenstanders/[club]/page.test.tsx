@@ -392,17 +392,17 @@ describe('the page of a club', () => {
   it('has the biggest win and the biggest loss under the summary, as terms with a match', async () => {
     const html = await render()
 
-    expect(html).toContain('<dt class="hf-meta">Grootste overwinning</dt><dd><div class="hf-match"')
+    expect(html).toContain('<dt class="hf-meta">Grootste zege</dt><dd><div class="hf-match"')
     expect(html).toContain('<dt class="hf-meta">Grootste nederlaag</dt><dd><div class="hf-match"')
-    expect(plain(html.slice(html.indexOf('Grootste overwinning')))).toMatch(
-      /^Grootste overwinning Eredivisie · Speelronde 2 · 24 okt 2025 sc Heerenveen 3–0 3 tegen 0 Testclub.*Grootste nederlaag/,
+    expect(plain(html.slice(html.indexOf('Grootste zege')))).toMatch(
+      /^Grootste zege Eredivisie · Speelronde 2 · 24 okt 2025 sc Heerenveen 3–0 3 tegen 0 Testclub.*Grootste nederlaag/,
     )
   })
 
   it('has no line for a biggest loss when we never lost, in the Eredivisie', async () => {
     const html = await render('testclub', { competitie: 'eredivisie' })
 
-    expect(html).toContain('Grootste overwinning')
+    expect(html).toContain('Grootste zege')
     expect(html).not.toContain('Grootste nederlaag')
   })
 
@@ -1701,7 +1701,7 @@ describe('the biggest win and loss of a club and the pages of the matches', () =
   const win = testclub.matches.find((match) => match.goalsFor === 3 && match.goalsAgainst === 0)!
   const href = '/wedstrijden/2025-26/2025-10-24-testclub'
   const recordsOf = (html: string) => {
-    const from = html.indexOf('Grootste overwinning')
+    const from = html.indexOf('Grootste zege')
 
     return html.slice(from, html.indexOf('</section>', from))
   }

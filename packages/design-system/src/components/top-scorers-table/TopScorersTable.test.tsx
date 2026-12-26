@@ -866,10 +866,10 @@ describe('TopScorersTable with matches', () => {
     expect(heard(line)).toBe('24 okt, 2 doelpunten, Strafschop')
   })
 
-  it('has the legend "str.: strafschop" under the matches of a row with a penalty, and none without', () => {
+  it('has the legend "str. strafschop" under the matches of a row with a penalty, and none without', () => {
     const { container, rerender } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
 
-    expect(container.querySelector('.hf-top-scorers-penalty-legend')?.textContent).toBe('str.: strafschop')
+    expect(container.querySelector('.hf-top-scorers-penalty-legend')?.textContent).toBe('str. strafschop')
 
     rerender(<TopScorersTable caption={props.caption} rows={oneMatch([{ minute: 12 }])} />)
 

@@ -89,7 +89,7 @@ export function OriginBySeasonCard({ origin }: { origin: OriginBySeason }) {
           {`Gearceerd: een seizoen waarvan de selectie waarschijnlijk niet compleet is. ${formatNumber(incomplete)} van de ${formatNumber(seasons.length)}.`}
         </Text>
       )}
-      <Disclosure summary="Toon de cijfers per seizoen">
+      <Disclosure summary="Per seizoen">
         <DataTable.More about="kolommen van Herkomst door de jaren">
           <DataTable
             caption="Het aantal spelers in de selectie van sc Heerenveen per seizoen, hoeveel daarvan buitenlands waren en hun aandeel"

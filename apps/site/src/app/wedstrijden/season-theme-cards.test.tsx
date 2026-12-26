@@ -582,7 +582,7 @@ describe('the cards of the theme pages of a season', () => {
         ['Zonder winst', '1', '1'],
         ['Verloren', '0', '0'],
         ['Gescoord', '0', '5'],
-        ['Zonder tegendoelpunt', '1', '2'],
+        ['De nul gehouden', '1', '2'],
       ])
     })
 
@@ -726,7 +726,7 @@ describe('the cards of the theme pages of a season', () => {
         ['Doelpunten voor', '5', '2'],
         ['Doelpunten tegen', '1', '2'],
         ['Doelpuntengemiddelde', '2,50', '2,00'],
-        ['Zonder tegendoelpunt', '1', '0'],
+        ['De nul gehouden', '1', '0'],
       ])
     })
 
@@ -770,7 +770,7 @@ describe('the cards of the theme pages of a season', () => {
         ['Doelpunten voor', '3', '0'],
         ['Doelpunten tegen', '1', '0'],
         ['Doelpuntengemiddelde', '3,00', '–'],
-        ['Zonder tegendoelpunt', '0', '0'],
+        ['De nul gehouden', '0', '0'],
       ])
       expect(card).not.toContain(' kennen we ')
     })
@@ -1257,7 +1257,7 @@ describe('the cards of the theme pages of a season', () => {
       expect(card.match(/<dl /g)).toHaveLength(1)
       expect(card.match(/<div class="hf-match"/g)).toHaveLength(4)
       expect(lines(card)).toEqual([
-        expect.stringMatching(/^Grootste overwinning .*sc Heerenveen 2–0 2 tegen 0 Testdorp FC Speelronde 8 /),
+        expect.stringMatching(/^Grootste zege .*sc Heerenveen 2–0 2 tegen 0 Testdorp FC Speelronde 8 /),
         expect.stringMatching(/^Meeste doelpunten .*Voorbeeld United 2–2 2 tegen 2 sc Heerenveen Speelronde 9 /),
         expect.stringMatching(
           /^Vroegste doelpunt .*sc Heerenveen 2–0 2 tegen 0 Testdorp FC minuut 34 · Proefman Speelronde 8 /,
@@ -1272,7 +1272,7 @@ describe('the cards of the theme pages of a season', () => {
       const card = section(await render(eredivisie), 'records')
       const terms = [...card.matchAll(/<dt class="hf-meta">(.*?)<\/dt>/g)].map(([, term]) => term)
 
-      expect(terms).toEqual(['Grootste overwinning', 'Meeste doelpunten', 'Vroegste doelpunt', 'Laatste doelpunt'])
+      expect(terms).toEqual(['Grootste zege', 'Meeste doelpunten', 'Vroegste doelpunt', 'Laatste doelpunt'])
       expect(card.match(/<\/dt><dd><div class="hf-match"><p class="hf-match-clubs">/g)).toHaveLength(4)
     })
 
@@ -1325,7 +1325,7 @@ describe('the cards of the theme pages of a season', () => {
       const card = section(await render(eredivisie), 'records')
 
       expect(lines(card)).toEqual([
-        expect.stringMatching(/^Grootste overwinning .*Testdorp FC/),
+        expect.stringMatching(/^Grootste zege .*Testdorp FC/),
         expect.stringMatching(/^Grootste nederlaag .*sc Heerenveen 1–5 1 tegen 5 Oud Resultaat /),
         expect.stringMatching(/^Meeste doelpunten .*Oud Resultaat/),
         expect.stringMatching(/^Vroegste doelpunt .*minuut 34 · Proefman /),
@@ -1369,7 +1369,7 @@ describe('the cards of the theme pages of a season', () => {
       const card = section(await render(eredivisie), 'records')
 
       expect(lines(card)).toEqual([
-        expect.stringContaining('Grootste overwinning'),
+        expect.stringContaining('Grootste zege'),
         expect.stringContaining('Meeste doelpunten'),
       ])
       expect(card).not.toContain('Het vroegste en het laatste doelpunt')
@@ -1628,7 +1628,7 @@ describe('the choice between all the matches and the Eredivisie on the cards of 
       ['Doelpunten voor', '5', '3'],
       ['Doelpunten tegen', '1', '2'],
       ['Doelpuntengemiddelde', '2,50', '1,50'],
-      ['Zonder tegendoelpunt', '1', '1'],
+      ['De nul gehouden', '1', '1'],
     ])
   })
 

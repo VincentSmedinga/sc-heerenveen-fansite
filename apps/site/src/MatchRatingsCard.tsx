@@ -7,6 +7,7 @@ import {
   type DataTableRow,
   GameHeading,
   PlayerName,
+  tableLegend,
   Text,
   Winner,
 } from '@fansite/design-system'
@@ -133,6 +134,7 @@ export function RatingsTable({
       <DataTable
         caption="Cijfers van de fans per speler"
         columns={['Speler', { key: true, name: 'Gem' }, { name: 'Cijfers' }]}
+        legend={tableLegend([{ abbreviation: 'Gem', name: 'gemiddeld cijfer' }])}
         rows={[
           ...players.map((player) => rowOf(player, winner, names)),
           // The head coach is the last row, after a heavier line, and never has the star.

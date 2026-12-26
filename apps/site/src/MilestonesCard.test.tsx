@@ -79,7 +79,7 @@ describe('the card Mijlpalen', () => {
       header?.replaceAll(/<[^>]*>/g, ''),
     )
 
-    expect(headers).toEqual(['1.000e wedstrijd', '300e overwinning', '500e doelpunt'])
+    expect(headers).toEqual(['1.000e wedstrijd', '300e zege', '500e doelpunt'])
   })
 
   it('says the opponent, the score of a match at home, and the day with its year under it', () => {
@@ -123,7 +123,7 @@ describe('the card Mijlpalen', () => {
   })
 
   it('says which milestone is next and how many are to go, one as well', () => {
-    expect(card()).toContain('Volgende: de 500e overwinning, nog 44 te gaan.')
+    expect(card()).toContain('Volgende: de 500e zege, nog 44 te gaan.')
     expect(card({ next: { kind: 'matches', number: 1250, remaining: 1 } })).toContain(
       'Volgende: de 1.250e wedstrijd, nog 1 te gaan.',
     )

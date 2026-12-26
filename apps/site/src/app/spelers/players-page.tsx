@@ -77,11 +77,11 @@ export async function playersMetadata(season: string): Promise<Metadata> {
  * het kort" (`SquadSummaryCard`, when the squad is known), straight after it the soft card
  * "Meer van 2026/27" (`PlayersMoreCard`, one fact and a link for each theme page with data of
  * the season), the card "Uitblinker" (`SeasonUitblinkerCard`, when the season has one or the
- * window is open), the four small soft cards Topscorers, Assists, Minuten and De nul gehouden
- * (`PlayersTopCards`): the first three with the first three places of their figure and a link
- * to their large card for the same season, and De nul gehouden with its matches in the lists
- * Thuis and Uit. It ends with the credit, which also names the pages of the squad of the season
- * before while the changes are shown. A card without figures is left out, and so
+ * window is open), the four small soft cards Doelpuntenmakers, Assists, Minuten and De nul
+ * gehouden (`PlayersTopCards`): the first three with the first three places of their figure
+ * and a link to their large card for the same season, and De nul gehouden with its matches in
+ * the lists Thuis and Uit. It ends with the credit, which also names the pages of the squad of
+ * the season before while the changes are shown. A card without figures is left out, and so
  * are Assists and Minuten when less than half of the played matches of the season have a match
  * report that counts (`reportsCoverSeason`). The sidebar follows the main column on a
  * phone, so the squad comes first there. With five cards or more the page has the bar "Op deze
@@ -141,8 +141,8 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
     ),
     uitblinker !== undefined && pageCard('uitblinker', 'Útblinker', <SeasonUitblinkerCard uitblinker={uitblinker} />),
     pageCard(
-      'kort-topscorers',
-      'Topscorers',
+      'kort-doelpuntenmakers',
+      'Doelpuntenmakers',
       TopScorersShortCard({ href: `${playerGoals}#${scorersCard.id}`, matches: data.matches }),
     ),
     showsReports &&

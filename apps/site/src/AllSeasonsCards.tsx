@@ -59,7 +59,7 @@ export function RecordsCard({
   const { biggestLoss, biggestWin, mostGoals, played } = extremesOf(matches, competition)
   const { shootOuts, unbeaten, winless } = recordsOf(matches, competition)
   const lines = [
-    { match: biggestWin, name: 'Grootste overwinning' },
+    { match: biggestWin, name: 'Grootste zege' },
     { match: biggestLoss, name: 'Grootste nederlaag' },
     { match: mostGoals, name: 'Meeste doelpunten' },
   ]

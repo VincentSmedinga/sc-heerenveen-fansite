@@ -278,7 +278,7 @@ describe('the card "Wie scoorden?"', () => {
   it('goes to the top scorers of all seasons from Doelpunten of all seasons, with the choice', async () => {
     const markup = await html(AllGoalsRoute(query()))
 
-    expect(textOf(cardOf(markup, 'wie-scoorden'))).toBe(`Wie scoorden?De topscorers sinds 2001/02.${name}`)
+    expect(textOf(cardOf(markup, 'wie-scoorden'))).toBe(`Wie scoorden?De doelpuntenmakers sinds 2001/02.${name}`)
     expect(hrefsOf(markup, name)).toEqual(['/spelers/doelpunten/alle#doelpuntenmakers'])
     expect(hrefsOf(await html(AllGoalsRoute(query({ competitie: 'beker' }))), name)).toEqual([
       '/spelers/doelpunten/alle?competitie=beker#doelpuntenmakers',
@@ -295,7 +295,7 @@ describe('the card "Records" of Historie', () => {
     const card = cardOf(markup, 'records')
 
     expect(sideHeadingsOf(markup)).toEqual(['Records'])
-    expect(textOf(card)).toBe(`RecordsDe grootste overwinning, de langste reeks, de meeste doelpunten.${name}`)
+    expect(textOf(card)).toBe(`RecordsDe grootste zege, de langste reeks, de meeste doelpunten.${name}`)
     expect(hrefsOf(card, name)).toEqual(['/wedstrijden/resultaten/alle#records'])
     expect(card).toContain('<section class="hf-card" aria-labelledby="records">')
     expect(card).not.toContain('hf-heading-link')
@@ -349,7 +349,7 @@ describe('the card "Meer van …" of Seizoen', () => {
 
     expect(`Thuis ${home}, uit ${away}`).toBe('Thuis 1–0–1, uit 0–1–0')
     // The biggest win of the card Records, the first of its list: 3–0.
-    expect(textOf(cardOf(resultsPage, 'records'))).toMatch(/Grootste overwinning.*?3–0.*?Grootste nederlaag/s)
+    expect(textOf(cardOf(resultsPage, 'records'))).toMatch(/Grootste zege.*?3–0.*?Grootste nederlaag/s)
 
     const goalsPage = textOf(await goals())
 

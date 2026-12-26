@@ -1,6 +1,6 @@
 import { Card, CardLink, ForumQuote, Heading, Link, List, Text } from '@fansite/design-system'
 
-// The card "Wat supporters ervan vonden" on the page of a match (#2188): the quotes of forum
+// The card "Wat fans ervan vonden" on the page of a match (#2188): the quotes of forum
 // members that an editor entered (#2187), each with its source. We keep and show nothing else
 // of the forum: no avatar, no profile and no text of a post that nobody chose. The page loads
 // nothing from the forum either: the links are plain links. The card is plain data in and
@@ -29,11 +29,11 @@ export function MatchQuotesCard({ data, preview = false }: { data: MatchQuotes; 
     <Card aria-labelledby={id}>
       {preview ? (
         <Heading id={id} level={level}>
-          Wat supporters ervan vonden
+          Wat fans ervan vonden
         </Heading>
       ) : (
         <Heading anchor id={id} level={level}>
-          Wat supporters ervan vonden
+          Wat fans ervan vonden
         </Heading>
       )}
       <List loose plain role="list">

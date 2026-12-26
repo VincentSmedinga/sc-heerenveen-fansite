@@ -645,7 +645,7 @@ export function ClubSummaryCard({
     ...(choice === 'league' ? { points: pointsOf(tally) } : {}),
   })
   const lines = [
-    { match: summary.biggestWin, name: 'Grootste overwinning' },
+    { match: summary.biggestWin, name: 'Grootste zege' },
     { match: summary.biggestLoss, name: 'Grootste nederlaag' },
   ].flatMap(({ match, name: label }) => (match === undefined ? [] : [{ label, match }]))
 
@@ -952,7 +952,7 @@ const venueMatches = {
 } as const
 
 /**
- * The card Laatste overwinning under Het moeilijkst, on the soft surface, with a choice of
+ * The card Laatste zege under Het moeilijkst, on the soft surface, with a choice of
  * Alle, Thuis or Uit (`VenueSwitch`), of which `places` has the clubs for each. Alle is what
  * the card showed before; Thuis and Uit count only the last win at home or away, each in its
  * own order (see `LastWinPanel`). The card does not follow the switch of the page, which is why
@@ -973,12 +973,12 @@ export function LastWinCard({
   }
 
   return (
-    <Card aria-labelledby="laatste-overwinning" surface="soft">
-      <Heading id="laatste-overwinning" level={2}>
-        Laatste overwinning
+    <Card aria-labelledby="laatste-zege" surface="soft">
+      <Heading id="laatste-zege" level={2}>
+        Laatste zege
       </Heading>
       <VenueSwitch
-        label="Laatste overwinning: waar we wonnen"
+        label="Laatste zege: waar we wonnen"
         panels={
           Object.fromEntries(
             venues.map((venue) => [
@@ -1083,7 +1083,7 @@ export function StadiumsCard({ stadiums }: { stadiums: StadiumView[] }) {
 }
 
 /**
- * What the card Laatste overwinning shows for one choice of Alle, Thuis or Uit: the line that
+ * What the card Laatste zege shows for one choice of Alle, Thuis or Uit: the line that
  * says which matches count, and the table of the clubs of the Eredivisie, the one we have not
  * beaten for the longest time (in that choice) first (see `lastWinsOf`). The table has the club
  * as a link and the calendar days since our last win, aligned to the end, with a `Bar` after
@@ -1112,7 +1112,7 @@ function LastWinPanel({
       <BarPlace>
         <DataTable
           appearance="text"
-          caption={`De clubs in de Eredivisie, van de langste tijd sinds onze laatste overwinning tegen hen tot de kortste${only[venue]}`}
+          caption={`De clubs in de Eredivisie, van de langste tijd sinds onze laatste zege tegen hen tot de kortste${only[venue]}`}
           columns={['Club', { bar: true, name: 'Dagen geleden' }]}
           rows={places.map((place, index) => ({
             // A club we never beat has no number, so it stands last in either direction.

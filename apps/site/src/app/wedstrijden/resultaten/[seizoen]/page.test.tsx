@@ -209,7 +209,7 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
     const records = cardOf(await render(), 'records')
 
     expect(records).toContain('Records</a>')
-    expect(records).toContain('Grootste overwinning')
+    expect(records).toContain('Grootste zege')
     expect(records).toContain('Grootste nederlaag')
     expect(records).toContain('Meeste doelpunten')
     expect(records).not.toContain('Langste reeks')

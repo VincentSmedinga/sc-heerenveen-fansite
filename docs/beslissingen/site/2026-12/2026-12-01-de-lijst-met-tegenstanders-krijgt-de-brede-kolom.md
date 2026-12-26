@@ -17,3 +17,4 @@
     De zijkolom, al veel langer dan de hoofdkolom, zou nog langer worden.
   - Een nieuwe verdeling in het designsysteem.
     De bestaande `side` is genoeg.
+- **Later:** sinds 25 december 2026 heet de kaart "Laatste zege", met het anker `laatste-zege` (#2590).
