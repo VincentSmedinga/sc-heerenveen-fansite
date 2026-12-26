@@ -17,6 +17,14 @@ Hij start op drie manieren:
 - vanuit [`release.yml`](../.github/workflows/release.yml), nadat die een release maakte.
   Een tag die een workflow maakt, start zelf geen workflow.
 
+Elke run van Production wacht eerst op de goedkeuring van de projecteigenaar, ook de run die na het samenvoegen van de release-pull request start.
+De release en de tag zijn er dan al.
+Als eigenaar open je de run in _Actions → Production_, kies je _Review deployments_ en keur je de omgeving `productie` goed.
+Zonder die goedkeuring wordt er niets gebouwd of gekopieerd.
+Een run die 30 dagen wacht, faalt.
+Je kunt hem daarna opnieuw starten vanaf de tag, met _Run workflow_.
+Geen agent keurt zo'n run goed, ook niet met het account van de eigenaar.
+
 Voordat hij iets bouwt of verbinding maakt, controleert hij de verwijzing (`scripts/deploy-guard.js`).
 Hij weigert:
 
@@ -85,6 +93,8 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
 3. **GitHub** (_Settings → Environments_).
    Maak de omgeving `productie` en beperk _Deployment branches and tags_ tot de tags `v*`.
    Doe dit vóór de eerste release: anders maakt de eerste run de omgeving zelf, zonder die beperking.
+   Zet ook _Required reviewers_ aan, met de projecteigenaar als reviewer, en laat _Prevent self-review_ uit.
+   Zo kun je een release maken zonder dat productie volgt, en een run die je zelf startte ook zelf goedkeuren.
    Voeg deze geheimen toe aan de omgeving, en laat de variabele `LANCERING` weg:
 
    | Geheim            | Wat erin staat                                                                                  |
@@ -148,6 +158,7 @@ Vervang `<gebruiker>` door je gebruikersnaam op de host.
 8. **De eerste deploy** (GitHub).
    Voeg de release-pull request samen die de wijziging van Fans (#2149) en #33 bevat.
    `release.yml` maakt de release en start `production.yml`.
+   Keur de run goed (zie _Zo werkt het_).
    Kijk in _Actions → Production_ of de run groen is.
    Start de app niet, dan staat de reden in `stderr.log` in de map van de app.
    Deze eerste run maakt geen dump: er staat nog geen versie op de host, en de samenvatting zegt dat.
@@ -293,7 +304,11 @@ Een agent vraagt eerst.
 2. Open in GitHub _Actions_, kies de workflow en dan _Run workflow_.
 3. Kies bij _Use workflow from_ die tag, onder _Tags_, en niet de branch `main`.
    Vul bij `environment` `productie` in en vul de rest in zoals op acceptatie.
-4. Kijk in de samenvatting van de run welke dump hij maakte, en lees het logboek van de laatste stap.
+4. Keur de run goed met _Review deployments_.
+   De taak die importeert, gebruikt de omgeving `productie` en wacht op dezelfde goedkeuring als een deploy.
+   De eerste taak van de run draait al daarvoor.
+   Ook zo'n run keurt geen agent goed.
+5. Kijk in de samenvatting van de run welke dump hij maakte, en lees het logboek van de laatste stap.
 
 Start een import opnieuw met _Run workflow_, niet met _Re-run_.
 Met _Re-run failed jobs_ draait de eerste taak niet opnieuw als ze al geslaagd was.
@@ -302,6 +317,7 @@ Dan kijkt niemand of er een deploy wacht.
 - De eerste taak van de run (_Check the environment and the ref_) weigert met een melding, voordat hij een geheim gebruikt:
   een branch, een tag die niet op `main` staat of een andere versie heeft dan `package.json`, en elke tag zolang een deploy van productie draait of wacht.
   Kies bij een branch de tag, en start de import na een deploy opnieuw.
+  Een deploy die op goedkeuring wacht, telt ook mee: keur die eerst goed of wijs hem af.
 - Een tag van vóór #2146 kent de keuze `environment` niet: een import op productie kan vanaf de eerste release erna.
 - De import draait op de host met de versie die daar staat, met `~/fansite-productie.env` en de geheimen van de omgeving `productie`.
   De tag kiest alleen welke versie van de workflow draait.
