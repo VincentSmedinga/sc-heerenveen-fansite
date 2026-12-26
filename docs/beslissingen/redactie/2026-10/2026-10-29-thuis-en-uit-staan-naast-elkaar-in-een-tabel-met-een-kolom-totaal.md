@@ -16,3 +16,4 @@
   De tabel zelf, het streepje bij een gemiddelde zonder wedstrijd en de rij "Zonder tegendoelpunt" blijven.
 - **Later:** zie _Een wedstrijd op neutraal terrein telt bij geen van beide_ (17 december 2026) in `site/`: een wedstrijd op neutraal terrein telt niet bij Thuis of Uit, en onder de tabel staat dan de zin "Een wedstrijd op neutraal terrein telt bij geen van beide."
 - **Later:** sinds 25 december 2026 heet de rij "De nul gehouden", zoals op de rest van de site (#2590).
+- **Later:** zie _Thuis en uit toont per cijfer een balk_ (26 december 2026, #2690): vanaf 4 wedstrijden thuis en uit zie je balken, en de tabel is er dan alleen voor een schermlezer.
