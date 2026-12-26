@@ -106,7 +106,8 @@ export const SeasonPicker = ({
 }: SeasonPickerProps) => {
   const id = useId()
   const hintId = `${id}-hint`
-  // Whether script runs: only then the button and the label are hidden and the line is there.
+  // Whether script runs: only then the button and the label are hidden and the line loses
+  // `hidden`.
   // The server and the first render of the browser say no, so the page is the same for both.
   const scripted = useSyncExternalStore(
     subscribeToNothing,
