@@ -440,6 +440,12 @@ describe('the limit of the assists of a season (#2609)', () => {
     )
   })
 
+  it('names the matches with a report when those are under half of the season', () => {
+    expect(partlyKnownAssists({ ...of(48), known: 2 })).toBe(
+      'Van de 48 doelpunten zonder strafschop in de 2 wedstrijden met een verslag kennen we er bij 48 de assist.',
+    )
+  })
+
   it('has no sentence above the limit, and none when we know no assist at all', () => {
     expect(partlyKnownAssists(of(34))).toBeUndefined()
     expect(partlyKnownAssists(of(0))).toBeUndefined()

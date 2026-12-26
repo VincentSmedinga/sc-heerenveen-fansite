@@ -64,6 +64,7 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
  *
  * Assists, Betrokken bij doelpunten, Invallers die scoorden and the column minutes per goal of
  * Doelpuntenmakers come from the match reports of the season, which the page reads once more.
+ * Under the limit of the assists (#2609) the card Assists has a sentence in place of its list.
  * Assists and Invallers die scoorden are there for a season with a report that counts;
  * Betrokken bij doelpunten for a season with enough assists (`hasGoalInvolvement`), judged on
  * the whole season; the minutes per goal when the reports cover half of the matches of the

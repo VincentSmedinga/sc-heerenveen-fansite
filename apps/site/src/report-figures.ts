@@ -177,7 +177,13 @@ export function partlyKnownAssists(
 
   const { assisted, goals } = counts
   const marked = figures.players.some((player) => player.goalsWithoutAssist > 0)
-  const where = `${over === undefined ? '' : ` in ${over}`}${wholeOfChoice ? ', alle competities samen,' : ''}`
+  const { known } = figures
+  // Too few reports: the goals are those of the matches we have, and the sentence says so, or
+  // "bij 7 van de 7" would give no reason for the missing list.
+  const reports = reportsCoverSeason(figures)
+    ? ''
+    : ` in de ${known === 1 ? 'ene wedstrijd' : `${known} wedstrijden`} met een verslag`
+  const where = `${over === undefined ? '' : ` in ${over}`}${reports}${wholeOfChoice ? ', alle competities samen,' : ''}`
   const kind = marked ? 'die een assist kunnen hebben' : 'zonder strafschop'
 
   return goals === 1
