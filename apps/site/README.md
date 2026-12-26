@@ -1191,7 +1191,7 @@ Ze heeft acht delen:
   Onder de tabellen van de uitslagen staat, bij twee of meer competities, een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
   Een club met minder dan vier gespeelde wedstrijden in de gekozen competitie krijgt de kaart niet.
 - De kaart "De plek van … en de onze" op het zachte vlak, onder "Uitslagen geteld" (`ClubPlacesCard` in `src/OpponentViews.tsx`): een tabel met per seizoen waarin we allebei in dezelfde competitie eindigden onze eindplek en die van de club, de nieuwste eerst.
-  Elk seizoen linkt naar zijn stand op Wedstrijden.
+  Een seizoen met wedstrijden van ons linkt naar zijn stand op Wedstrijden.
   Onze plek komt uit `getFinalPlaces`, die van de club uit `listStandingsPlaces`, gekoppeld via de namen van de club (`clubKeysOf` en `clubPlacesOf` in `src/opponents.ts`), dus ook onder een oude naam.
   Het lopende seizoen telt niet mee en de kaart volgt de schakelaar niet; zonder gemeenschappelijk seizoen is er geen kaart.
   Eindigden we steeds allebei in de Eredivisie, dan eindigt de kaart met "Alleen de Eredivisie".
