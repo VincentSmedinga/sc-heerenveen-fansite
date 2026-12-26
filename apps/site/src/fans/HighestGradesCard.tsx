@@ -1,4 +1,4 @@
-import { Card, DataTable, Heading, PlayerName, ShortMatch, tableLegend, Text } from '@fansite/design-system'
+import { Card, DataTable, Heading, Link, PlayerName, ShortMatch, tableLegend, Text } from '@fansite/design-system'
 
 import { formatShortDay } from '#src/match-format'
 import { gradeText } from '#src/player-ratings'
@@ -63,8 +63,14 @@ function MatchLine({ row }: { row: HighestGradeRow }) {
       {`${day} · `}
       {known ? (
         <ShortMatch {...shortMatchProps(row)} href={row.href} linkContext={row.href === undefined ? undefined : day} />
-      ) : (
+      ) : row.href === undefined ? (
         resultLine(row)
+      ) : (
+        // Without a score there is no short form; the day still tells the link apart.
+        <Link href={row.href}>
+          {resultLine(row)}
+          <Text as="span" className="hf-visually-hidden">{`, ${day}`}</Text>
+        </Link>
       )}
     </>
   )

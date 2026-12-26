@@ -64,6 +64,14 @@ describe('the card "Hoogste cijfers"', () => {
     expect(words(html)).toContain('VfB Stuttgart')
   })
 
+  it('keeps the link, with the day, for a match without a score', () => {
+    const html = render([{ ...row, goalsAgainst: null, goalsFor: null }])
+
+    expect(words(/<a[^>]*href="\/wedstrijden\/[^"]*"[^>]*>(.*?)<\/a>/s.exec(html)?.[1] ?? '')).toBe(
+      'Uit tegen VfB Stuttgart, 25 nov 2004',
+    )
+  })
+
   it('says from how many ratings someone counts, and whose the old ratings are', () => {
     expect(words(render([row]))).toContain(
       'Iemand telt mee vanaf 5 cijfers. Tot 2006/07: cijfers van bezoekers van de Fansite.',
