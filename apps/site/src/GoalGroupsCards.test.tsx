@@ -90,9 +90,7 @@ describe('GoalsPerLineCard', () => {
   it('says nothing of a first season over all seasons', () => {
     const html = renderLines(lineGroups, {})
 
-    expect(html).toContain(
-      '<p class="hf-text-meta">De linie van de doelpuntenmaker. Eigen doelpunten tellen niet mee.</p>',
-    )
+    expect(html).toContain('<p class="hf-meta">De linie van de doelpuntenmaker. Eigen doelpunten tellen niet mee.</p>')
     expect(html).not.toMatch(/sinds/i)
   })
 
