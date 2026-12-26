@@ -2467,7 +2467,7 @@ await withEmptyDatabase((database) =>
     assert.deepEqual(clubTopScorersHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
       '<h1 class="hf-heading-1">Clubtopscorers sinds 1990/91</h1>',
     ])
-    assert.match(clubTopScorersHtml, /href="\/spelers\/historie#clubtopscorer-per-seizoen"/)
+    assert.match(clubTopScorersHtml, /href="\/spelers\/selecties#clubtopscorer-per-seizoen"/)
     assert.deepEqual(barOf(clubTopScorersHtml), barOf(playerSquadsHtml))
     assert.ok([...clubTopScorersHtml.matchAll(/<th scope="row">/g)].length > 0)
     assert.doesNotMatch(clubTopScorersHtml, /<h2|competitie=/)
