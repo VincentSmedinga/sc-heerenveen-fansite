@@ -222,7 +222,7 @@ describe('the cards of the theme pages of a season', () => {
       'de-nul-gehouden',
       'toeschouwers',
     ])
-    expect(html.match(/data-hf-card-share/g)).toHaveLength(11)
+    expect(html.match(/data-hf-card-share(?!-skip)/g)).toHaveLength(11)
   })
 
   it('has no button for an image on a card that has no facts yet', async () => {

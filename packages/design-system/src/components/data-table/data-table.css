@@ -775,10 +775,11 @@
     }
 
     /*
-     * A header that becomes a button to sort is at least as wide as that button (the next
-     * block with `.hf-data-table-sort`), or the columns shift once the script has run.
+     * A header that becomes a button to sort is at least as wide as that button (the rule of
+     * `.hf-data-table-sort`), or the columns shift once the script has run. Only
+     * SortableDataTable has this class, and after the script its buttons are as wide as this.
      */
-    .hf-data-table thead th.hf-data-table-will-sort:not(:first-child) {
+    .hf-data-table-sortable thead th:not(:first-child) {
       min-inline-size: 1.5rem;
     }
 

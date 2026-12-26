@@ -187,8 +187,6 @@ export const SortableDataTable = ({
         className={classNames(
           text ? textColumnClass(column as DataTableTextColumn) : numberColumnClass(column as DataTableColumn, index),
           groupColumnClass(hiddenColumns, index),
-          // Becomes a button once script runs: it keeps the room of one (data-table.css).
-          !scripted && sortableColumns[index] === true && 'hf-data-table-will-sort',
         )}
         key={column.name}
         scope="col"

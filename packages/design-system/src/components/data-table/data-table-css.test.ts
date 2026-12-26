@@ -213,6 +213,10 @@ describe('data-table.css', () => {
     }
   })
 
+  it('gives a header that will be a button to sort the width of that button, before and after', () => {
+    expect(flat).toContain('.hf-data-table-sortable thead th:not(:first-child) { min-inline-size: 1.5rem; }')
+  })
+
   it('shows the button only at a width where a column of the table is hidden', () => {
     const buttons = [
       ...css
