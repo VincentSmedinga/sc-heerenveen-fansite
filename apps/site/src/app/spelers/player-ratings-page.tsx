@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { Heading, Link, Page, Tag, Text } from '@fansite/design-system'
-import { formatNumber } from '@fansite/design-system/number'
+import { Heading, Link, Page, Text } from '@fansite/design-system'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { cache } from 'react'
 
@@ -21,16 +20,11 @@ import { reasonOf } from '#src/errors'
 import { seasonPageMetadata } from '#src/metadata'
 import { playerRatingsListAddress } from '#src/player-address'
 import { loadPlayerPage, playerAddress } from '#src/player-page'
-import {
-  type MatchGrade,
-  minimumRatings,
-  oldSourceLine,
-  type PlayerRatingList,
-  readPlayerRatingList,
-} from '#src/player-ratings'
+import { minimumRatings, oldSourceLine, type PlayerRatingList, readPlayerRatingList } from '#src/player-ratings'
 import { loadPlayerSeasonFacts } from '#src/player-seasons'
-import { PlayerMatchSeasons, seasonArea } from '#src/PlayerMatchSeasons'
+import { seasonArea } from '#src/PlayerMatchSeasons'
 import { playerRatingsCardId } from '#src/PlayerRatingsCard'
+import { PlayerRatingSeasons } from '#src/PlayerRatingSeasons'
 import { playerPlayingTimePath, playersPath, type SearchParams } from '#src/season-page'
 import { subjectSeasonHref } from '#src/season-subject'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
@@ -40,8 +34,8 @@ import { readMatchAddresses, readPlayerCredit, readSeasonsWithPage } from './pla
 
 const heading = 'Cijfers van de fans voor'
 
-/** The line under the heading: which matches are on the page. */
-export const countedNote = `Een wedstrijd staat erbij vanaf ${minimumRatings} cijfers.`
+/** The line under the heading: which matches are on the page and what an average counts. */
+export const countedNote = `Een wedstrijd staat erbij vanaf ${minimumRatings} cijfers. Het gemiddelde telt elk cijfer.`
 
 /** The player and his ratings, or how it ends. The form Help mee reads it too. */
 export const loadRatingList = cache(async (slug: string) => {
@@ -102,12 +96,14 @@ const inChoice = ({ seasons }: PlayerRatingList, choice: CompetitionChoice) =>
   seasons.flatMap((season) => {
     const matches = season.matches.filter(({ match }) => countsFor(match.competition, choice))
 
-    return matches.length === 0 ? [] : [{ ...season, count: matches.length, matches }]
+    const ratings = season.ratings.filter(({ competition }) => countsFor(competition, choice))
+
+    return matches.length === 0 ? [] : [{ ...season, matches, ratings }]
   })
 
 /**
- * The page with every rating of a player (#2647), the newest first, per season, as the other
- * lists of a player. It names no fan: only the average of each match. A player whose card does
+ * The page with every rating of a player (#2647), the newest first, per season, the grade first
+ * and large (#2672). It names no fan: only the average of each match. A player whose card does
  * not link to it has no such page, and an old address leads to the address of now.
  */
 export async function PlayerRatingsPageView({
@@ -171,26 +167,10 @@ export async function PlayerRatingsPageView({
       <Page.Toolbar>
         <CompetitionLinks address={address} competition={chosen} league={leagueLabel(competitions)} options={options} />
       </Page.Toolbar>
-      <PlayerMatchSeasons
-        amount={(count) => `${formatNumber(count)} ${count === 1 ? 'wedstrijd' : 'wedstrijden'}`}
-        events={(grades: readonly MatchGrade[]) =>
-          grades.map(({ average, winner }) => (
-            <Text as="span" key="grade">
-              {`Cijfer ${average}`}
-              {winner ? (
-                <>
-                  {' '}
-                  <Tag tone="highlight">Uitblinker</Tag>
-                </>
-              ) : null}
-            </Text>
-          ))
-        }
+      <PlayerRatingSeasons
+        choice={chosen}
         matchHref={({ competition, round, season }) => addresses.get(season)?.get(`${competition}|${round}`)}
-        // Every season here has matches and is complete, so neither line shows.
-        missing=""
         name={`De wedstrijden met cijfers van ${page.name}`}
-        nothing=""
         seasonLink={seasonLink}
         seasons={seasons}
       />

@@ -165,16 +165,14 @@ describe('every rating of a player (#2647)', () => {
     const list = playerRatingListOf(rows, new Set([rows[1]!.matchId]))
 
     expect(
-      list?.seasons.map(({ count, matches, season }) => [
+      list?.seasons.map(({ matches, season }) => [
         season,
-        count,
-        matches.map(({ events, match }) => [match.matchDate, events[0]?.average, events[0]?.winner]),
+        matches.map(({ average, match, winner }) => [match.matchDate, average, winner]),
       ]),
     ).toEqual([
-      ['2026/27', 1, [['2026-08-01', '8,0', false]]],
+      ['2026/27', [['2026-08-01', '8,0', false]]],
       [
         '2025/26',
-        2,
         [
           ['2025-10-01', '7,0', true],
           ['2025-09-01', '6,0', false],
@@ -185,6 +183,15 @@ describe('every rating of a player (#2647)', () => {
 
   it('has nothing when no match counts', () => {
     expect(playerRatingListOf([row('2026/27', '2026-08-01', 8, 4)], new Set())).toBeUndefined()
+  })
+
+  it('keeps every rating of a season, also of a match with too few to be shown', () => {
+    const rows = [row('2026/27', '2026-08-01', 8, 10), row('2026/27', '2026-08-02', 5, 2)]
+
+    expect(playerRatingListOf(rows, new Set())?.seasons[0]?.ratings).toEqual([
+      { average: 8, competition: 'Eredivisie', ratingCount: 10 },
+      { average: 5, competition: 'Eredivisie', ratingCount: 2 },
+    ])
   })
 
   it('counts on the card the matches that the page lists', () => {

@@ -186,7 +186,7 @@ describe('reading every rating of a person (#2647)', () => {
     const list = await readPlayerRatingList(him.personId)
     const matches = list?.seasons.flatMap((season) => season.matches)
 
-    expect(matches?.map(({ events }) => events[0]?.winner)).toEqual([true, true, true, true, true, true, false])
+    expect(matches?.map(({ winner }) => winner)).toEqual([true, true, true, true, true, true, false])
     expect(await readPlayerRatingList((await person('Niemand', ['2026/27'])).personId)).toBeUndefined()
   })
 

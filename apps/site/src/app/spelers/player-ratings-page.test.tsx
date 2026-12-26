@@ -7,6 +7,7 @@ import { loadPlayerSeasonFacts } from '#src/player-seasons'
 import { getReportAddresses } from '#src/report-data'
 import { withoutIcons } from '#src/without-icons'
 
+import { readMatchAddresses } from './player-page'
 import { loadRatingList, PlayerRatingsPageView } from './player-ratings-page'
 
 // Only the queries are replaced: the page and its counting are the real ones.
@@ -42,15 +43,27 @@ const match = (id: number, competition: 'Eredivisie' | 'KNVB Beker', season: str
   season,
 })
 
+const graded = (average: string, winner: boolean, ...args: Parameters<typeof match>) => ({
+  average,
+  match: match(...args),
+  winner,
+})
+
 const list: PlayerRatingList = {
   oldSource: true,
   seasons: [
     {
-      count: 2,
-      incomplete: false,
       matches: [
-        { events: [{ average: '8,1', winner: true }], match: match(2, 'Eredivisie', '2003/04', '2003-10-01') },
-        { events: [{ average: '6,4', winner: false }], match: match(1, 'KNVB Beker', '2003/04', '2003-09-01') },
+        graded('8,1', true, 3, 'Eredivisie', '2003/04', '2003-10-01'),
+        graded('6,4', false, 2, 'KNVB Beker', '2003/04', '2003-09-01'),
+        graded('7,0', false, 1, 'Eredivisie', '2003/04', '2003-08-01'),
+      ],
+      // The fourth match has too few ratings to be shown, and counts in the average.
+      ratings: [
+        { average: 8.1, competition: 'Eredivisie', ratingCount: 10 },
+        { average: 6.4, competition: 'KNVB Beker', ratingCount: 10 },
+        { average: 7, competition: 'Eredivisie', ratingCount: 16 },
+        { average: 3, competition: 'Eredivisie', ratingCount: 4 },
       ],
       season: '2003/04',
     },
@@ -73,22 +86,52 @@ beforeEach(() => {
 describe('the page with every rating of a player (#2647)', () => {
   it('has each season with its matches, the grade and the tag, and leads back to the card', async () => {
     const html = await render()
+    const text = html.replace(/<[^>]+>/g, '')
 
     expect(html).toContain('>Cijfers van de fans voor Jan de Vries</h1>')
     expect(html).toContain('href="/spelers/jan-de-vries#cijfers-van-supporters"')
     expect(html).toMatch(/<h2[^>]*>2003\/04<\/h2>/)
-    expect(html).toContain('2 wedstrijden')
-    expect(html.indexOf('Cijfer 8,1')).toBeLessThan(html.indexOf('Cijfer 6,4'))
+    expect(text.indexOf('Cijfer 8,1')).toBeLessThan(text.indexOf('Cijfer 6,4'))
     expect(html.match(/>Uitblinker</g)).toHaveLength(1)
     expect(html).toContain('Cijfers van bezoekers van de Fansite, 2001 tot 2007.')
+    expect(html).not.toContain('Speelronde')
   })
 
-  it('counts only the matches of the chosen competition', async () => {
-    const html = await render({ competitie: 'beker' })
+  it('puts the average of every rating of the season and the number of matches by the heading', async () => {
+    // (8,1 × 10 + 6,4 × 10 + 7 × 16 + 3 × 4) / 40 = 6,725
+    const html = await render()
 
-    expect(html).toContain('Cijfer 6,4')
-    expect(html).not.toContain('Cijfer 8,1')
-    expect(html).toContain('1 wedstrijd')
+    expect(html).toContain('6,7 gemiddeld · 3 wedstrijden')
+    expect(html).toContain('Het gemiddelde telt elk cijfer.')
+  })
+
+  it('has under a match its date, and the competition only after another than the league', async () => {
+    const text = (await render()).replace(/<[^>]+>/g, '|')
+
+    expect(text).toContain('|1 okt 2003|')
+    expect(text).toContain('|Beker · 1 sep 2003|')
+    expect(text).not.toContain('Eredivisie · ')
+  })
+
+  it('ends the name of the link of a match on its date', async () => {
+    vi.mocked(readMatchAddresses).mockResolvedValue(
+      new Map([['2003/04', new Map([['Eredivisie|Speelronde 3', '/wedstrijden/een']])]]),
+    )
+
+    const link = /<a[^>]*href="\/wedstrijden\/een"[^>]*>(.*?)<\/a>/.exec(await render())?.[1]
+
+    expect(link?.replace(/<[^>]+>/g, '')).toMatch(/, gewonnen, 1 okt 2003$/)
+  })
+
+  it('counts only the matches of the chosen competition, with no average under three', async () => {
+    const html = await render({ competitie: 'beker' })
+    const text = html.replace(/<[^>]+>/g, '')
+
+    expect(text).toContain('Cijfer 6,4')
+    expect(text).not.toContain('Cijfer 8,1')
+    expect(html).toContain('>1 wedstrijd<')
+    expect(html).not.toContain('gemiddeld ·')
+    expect(html).not.toContain('Beker · ')
     // The way back keeps the choice, as on the page with the goals (issue 2667).
     expect(html).toContain('href="/spelers/jan-de-vries?competitie=beker#cijfers-van-supporters"')
   })

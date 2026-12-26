@@ -12,6 +12,9 @@ import { shootOutOf } from './match-result'
 /** The area of a season on the grid of a list page, by its place in the list. */
 export const seasonArea = (index: number) => `season-${index}`
 
+/** The id of the heading of a season, which names its card. */
+export const seasonHeadingId = (season: string) => `seizoen-${season.replace('/', '-')}`
+
 /**
  * The seasons of a list of a player (#2525): a card per season with its heading, what the
  * season has at the right, its matches side by side and the line that says what we don't know.
@@ -44,25 +47,16 @@ export function PlayerMatchSeasons<Event>({
   seasons: readonly PlayerListSeason<Event>[]
 }) {
   return seasons.map((season, index) => {
-    const id = `seizoen-${season.season.replace('/', '-')}`
-    const href = seasonLink.href(season.season)
+    const id = seasonHeadingId(season.season)
 
     return (
       <Page.Cell area={seasonArea(index)} key={season.season}>
         <Card aria-labelledby={id}>
-          <Page.Title>
-            <Heading id={id} level={2}>
-              {href === undefined ? (
-                season.season
-              ) : (
-                <Link href={href}>
-                  <Text as="span" className="hf-visually-hidden">{`${seasonLink.prefix} `}</Text>
-                  {season.season}
-                </Link>
-              )}
-            </Heading>
-            <Text appearance="meta">{season.count === 0 ? 'niet bekend' : amount(season.count)}</Text>
-          </Page.Title>
+          <SeasonTitle
+            amount={season.count === 0 ? 'niet bekend' : amount(season.count)}
+            season={season.season}
+            seasonLink={seasonLink}
+          />
           {season.matches.length === 0 ? (
             <Text appearance="meta">{nothing}</Text>
           ) : (
@@ -95,4 +89,33 @@ export function PlayerMatchSeasons<Event>({
       </Page.Cell>
     )
   })
+}
+
+/** The head of the card of a season: its heading, linked to its page, and what it has. */
+export function SeasonTitle({
+  amount,
+  season,
+  seasonLink,
+}: {
+  amount: string
+  season: string
+  seasonLink: SubjectSeasonLink
+}) {
+  const href = seasonLink.href(season)
+
+  return (
+    <Page.Title>
+      <Heading id={seasonHeadingId(season)} level={2}>
+        {href === undefined ? (
+          season
+        ) : (
+          <Link href={href}>
+            <Text as="span" className="hf-visually-hidden">{`${seasonLink.prefix} `}</Text>
+            {season}
+          </Link>
+        )}
+      </Heading>
+      <Text appearance="meta">{amount}</Text>
+    </Page.Title>
+  )
 }
