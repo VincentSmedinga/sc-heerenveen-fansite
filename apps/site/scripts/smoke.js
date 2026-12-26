@@ -1453,7 +1453,7 @@ await withEmptyDatabase((database) =>
     assert.match(allAroundHtml, /class="hf-bar-chart-trend"/)
     assert.match(allAroundHtml, /Gemiddeld aantal toeschouwers per thuiswedstrijd, per seizoen\./)
     assert.match(allAroundHtml, /<summary>Per seizoen/)
-    assert.match(allAroundHtml, /Het meest ooit: /)
+    assert.match(allAroundHtml, /Het meest: /)
     assert.doesNotMatch(allAroundHtml, /id="formaties"/)
     // The list page of the referees in the Netherlands (#2244): over all seasons, with a way
     // back to the card and the bar of the page of all seasons, without a choice of competition.

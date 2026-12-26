@@ -108,7 +108,7 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
     expect(html).not.toContain('Op deze dag')
   })
 
-  it('has two columns of the same width, each a section with a name', async () => {
+  it('has a wide column with Toeschouwers and a narrow one, each a section with a name', async () => {
     const html = await render()
     const sections = sectionsOf(html)
 
@@ -116,7 +116,7 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
     expect(html.indexOf('id="toeschouwers"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="scheidsrechters-in-nederland"')).toBeGreaterThan(sections[1]!.index)
     expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(sections[0]!.index)
-    expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
+    expect(html).not.toContain('--hf-page-columns-equal')
   })
 
   it('has the crowds and the number of referees as its key figures', async () => {

@@ -15,3 +15,4 @@
 - **Waarom:** de meeste Europese scheidsrechters floten ons één keer, en dan zegt een tabel met punten weinig.
 - **Alternatieven:** dezelfde tabel als voor Nederland; de 5 met de meeste wedstrijden (bijna allemaal gedeelde plaatsen); een keuze van competitie op de pagina.
 - **Later:** zie _De scheidsrechters in Nederland staan op aantal wedstrijden, op een eigen kaart en pagina_ (20 december 2026, #2244): de bestaande kaart heet "Scheidsrechters in Nederland".
+- **Later:** zie _Records en Toeschouwers zijn voor elke keuze dezelfde kaart_ (26 december 2026): Toeschouwers staat bovenaan de brede kolom.

@@ -1,4 +1,5 @@
 import type { PublicMatch } from '@fansite/db/queries'
+import type { ReactNode } from 'react'
 
 import { seasonOf } from '@fansite/db/season'
 import {
@@ -16,6 +17,7 @@ import {
 import { formatNumber } from '@fansite/design-system/number'
 
 import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
+import { DataLine } from './DataLine'
 import { formatTableDay, matchMoment } from './match-format'
 import { type MatchPage, matchPageKey } from './match-pages'
 import { shootOutOf } from './match-result'
@@ -28,7 +30,7 @@ import {
   recordsOf,
   type RecordStreak,
 } from './matches'
-import { BasedOn, imageCredit } from './MatchViews'
+import { BasedOn, imageCredit, missingResults, noRecordsSentence } from './MatchViews'
 import { aroundPath, resultsPath } from './season-page'
 import { seasonAddress } from './seasons'
 
@@ -43,7 +45,8 @@ const matchesWord = (count: number) => (count === 1 ? 'wedstrijd' : 'wedstrijden
  * biggest win and loss and the match with the most goals, each a `Match` with its name above it
  * and its year, then the longest run without a loss and without a win with the seasons
  * it ran over, each a link to the records of that season, and how often a shoot-out decided a
- * match. A line without a match is left out.
+ * match. A line without a match is left out, and a line under the list says of how many
+ * matches we don't know the result.
  * The two goals of the card of a season, the earliest and the last, are left out: a record of a
  * goal is the card of the players. `since` is the first season we have matches of.
  */
@@ -90,7 +93,7 @@ export function RecordsCard({
         Records
       </Heading>
       {played === 0 ? (
-        <Text>We hebben geen uitslagen.</Text>
+        <Text>{noRecordsSentence(matches, competition, 'alle seizoenen')}</Text>
       ) : (
         <>
           <DescriptionList stacked>
@@ -100,6 +103,7 @@ export function RecordsCard({
                   // Only played matches with both scores count, so these are numbers.
                   competition={competition === 'all' ? match.competition : undefined}
                   {...matchMoment(match, now)}
+                  detailsBelow
                   goalsAgainst={match.goalsAgainst ?? 0}
                   goalsFor={match.goalsFor ?? 0}
                   {...shootOutOf(match)}
@@ -131,6 +135,7 @@ export function RecordsCard({
               </DescriptionList.Item>
             )}
           </DescriptionList>
+          <DataLine missing={[missingResults(matches, competition, played)]} />
         </>
       )}
     </Card>
@@ -187,11 +192,13 @@ const capitalised = (words: string) => `${words.charAt(0).toUpperCase()}${words.
 const coronaSeasons = new Set(['2020/21', '2021/22'])
 
 /**
- * The card Toeschouwers of the page with all seasons: the average at home of each season (see
- * `CrowdBySeason`), because a bar for each of some seven hundred home matches says nothing,
- * and under it the match with the most visitors, home or away, the home match with the most,
- * and the average at home. Many matches have no number, so the line at the end says of how
- * many we don't know it.
+ * The card Toeschouwers of the page with all seasons, in the order of the card of a season:
+ * the chart, here the average at home of each season (see `CrowdBySeason`), because a bar for
+ * each of some seven hundred home matches says nothing; a sentence with the average at home
+ * and the home match with the most visitors, and the match with the most ever when that was
+ * away; the fold with every season; and the line with what we miss: of how many matches we
+ * don't know the number, which seasons we know too few of and which had matches without an
+ * audience.
  */
 export function AttendanceRecordsCard({
   competition,
@@ -206,6 +213,10 @@ export function AttendanceRecordsCard({
   since: string
 }) {
   const { average, homeKnown, known, mostEver, mostHome, played, unknown } = attendanceRecordsOf(matches, competition)
+  const crowd = attendanceBySeasonOf(matches, competition)
+  // Without a single point there is no chart, and nothing is said about its seasons.
+  const rows = crowd.max === 0 ? [] : crowd.rows
+  const stretches = stretchesOf(rows)
 
   return (
     <Card aria-labelledby="toeschouwers" shareable={imageCredit(known > 0, { since }, matches)}>
@@ -216,25 +227,38 @@ export function AttendanceRecordsCard({
         <Text>{`We kennen geen toeschouwersaantallen in ${competitionNames(matches, competition)}.`}</Text>
       ) : (
         <>
-          <CrowdBySeason competition={competition} current={current} matches={matches} />
-          <Text>
-            {'Het meest ooit: '}
-            <RecordCrowd match={mostEver} />
-            {mostHome !== undefined && mostHome !== mostEver && (
-              <>
-                {' Het meest thuis: '}
-                <RecordCrowd match={mostHome} />
-              </>
-            )}
-            {average !== undefined && (
-              <>
-                {' Gemiddeld '}
-                <Strong>{formatNumber(average)}</Strong>
-                {` toeschouwers per thuiswedstrijd, over ${formatNumber(homeKnown)} ${matchesWord(homeKnown)}.`}
-              </>
-            )}
-          </Text>
-          <BasedOn known={played - unknown} played={played} what="het aantal toeschouwers" />
+          <CrowdBySeason competition={competition} crowd={crowd} current={current} matches={matches}>
+            <Text>
+              {average !== undefined && (
+                <>
+                  {'Gemiddeld '}
+                  <Strong>{formatNumber(average)}</Strong>
+                  {` toeschouwers per thuiswedstrijd, over ${formatNumber(homeKnown)} ${matchesWord(homeKnown)}.`}
+                </>
+              )}
+              {mostHome !== undefined && (
+                <>
+                  {' Het meest: '}
+                  <RecordCrowd match={mostHome} />
+                </>
+              )}
+              {mostHome !== mostEver && (
+                <>
+                  {' Het meest ooit: '}
+                  <RecordCrowd match={mostEver} />
+                </>
+              )}
+            </Text>
+          </CrowdBySeason>
+          <BasedOn
+            known={played - unknown}
+            missing={[
+              stretches !== '' && `${capitalised(stretches)} kennen we te weinig toeschouwersaantallen.`,
+              crowdlessSentencesOf(rows),
+            ]}
+            played={played}
+            what="het aantal toeschouwers"
+          />
         </>
       )}
     </Card>
@@ -243,32 +267,33 @@ export function AttendanceRecordsCard({
 
 /**
  * The average at home of each season, as a line with a gap for a season without a point, and
- * under it what it shows, which seasons we know too few numbers of and which had matches
- * without an audience. The chart is hidden from a screen reader, which gets those sentences
- * and the table with every season we played at home, the newest first (see
- * `attendanceBySeasonOf`), each season a link to its card Toeschouwers.
- * Without a single point there is no chart and none of this, so there
+ * under it what it shows. Then come `children`, the sentence of the card, and the table with
+ * every season we played at home, the newest first (see `attendanceBySeasonOf`), each season a
+ * link to its card Toeschouwers. The chart is hidden from a screen reader, which gets the
+ * sentence and the table. Without a single point there is no chart, legend or table, so there
  * is never an empty axis.
  */
 function CrowdBySeason({
+  children,
   competition,
+  crowd,
   current,
   matches,
 }: {
+  children: ReactNode
   competition: CompetitionChoice
+  crowd: ReturnType<typeof attendanceBySeasonOf>
   current: string
   matches: AllMatch[]
 }) {
-  const { max, rows, ticks } = attendanceBySeasonOf(matches, competition)
+  const { max, rows, ticks } = crowd
 
   if (max === 0) {
-    return null
+    return children
   }
 
   // Without a number of any match of a season, its page has no card Toeschouwers to land on.
   const counted = new Set(matches.filter(({ attendance }) => attendance !== null).map(({ season }) => season))
-  const stretches = stretchesOf(rows)
-  const crowdless = crowdlessSentencesOf(rows)
   const inCompetition =
     competition === 'all'
       ? ''
@@ -303,11 +328,8 @@ function CrowdBySeason({
           values={rows.map(({ average }) => average ?? null)}
         />
       </BarChart>
-      <Text appearance="meta">
-        {`Gemiddeld aantal toeschouwers per thuiswedstrijd, per seizoen${inCompetition}.`}
-        {stretches === '' ? null : ` ${capitalised(stretches)} kennen we te weinig toeschouwersaantallen.`}
-        {crowdless === '' ? null : ` ${crowdless}`}
-      </Text>
+      <Text appearance="meta">{`Gemiddeld aantal toeschouwers per thuiswedstrijd, per seizoen${inCompetition}.`}</Text>
+      {children}
       <Disclosure summary="Per seizoen">
         <DataTable
           caption={`Het gemiddelde aantal toeschouwers bij de thuiswedstrijden van sc Heerenveen per seizoen${inCompetition}`}

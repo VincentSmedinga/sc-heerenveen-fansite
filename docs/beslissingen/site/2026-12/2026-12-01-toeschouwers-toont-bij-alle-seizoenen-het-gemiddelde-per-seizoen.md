@@ -15,3 +15,4 @@
 - **Waarom:** een staaf per thuiswedstrijd zegt over 37 seizoenen niets, maar een gemiddelde per seizoen laat zien hoe de belangstelling veranderde.
   Met minder bekende wedstrijden zegt het gemiddelde vooral iets over de wedstrijden die toevallig bekend zijn.
 - **Alternatieven:** elk seizoen met minstens één bekend aantal; de helft van de thuiswedstrijden als grens.
+- **Later:** zie _Records en Toeschouwers zijn voor elke keuze dezelfde kaart_ (26 december 2026): de wedstrijden en seizoenen die de regel noemt, staan onderaan de kaart.
