@@ -1017,15 +1017,28 @@ describe('Match with a page of its own', () => {
     expect(link?.getAttribute('href')).toBe('/wedstrijden/2026-27/2026-10-11-testdorp-fc')
     expect(link?.className).toBe('hf-match-link')
     expect(link?.parentElement?.className).toBe('hf-match-clubs')
-    expect(link?.textContent).toMatch(/^sc Heerenveen.*2–0.*2 tegen 0.*Testdorp FC, verslag$/)
+    expect(link?.textContent).toMatch(/^sc Heerenveen.*2–0.*2 tegen 0.*Testdorp FC, verslag, zo 11 okt$/)
     expect(link?.querySelector('.hf-match-score')?.className).toContain('hf-match-win')
-    expect(link?.lastElementChild?.textContent).toBe(', verslag')
+    expect(link?.lastElementChild?.textContent).toBe(', verslag, zo 11 okt')
   })
 
   it('names the clubs of a match away in the order they are announced', () => {
     const { container } = render(<Match {...played} home={false} reportHref="#verslag" />)
 
-    expect(container.querySelector('a')?.textContent).toMatch(/^Testdorp FC.*sc Heerenveen, verslag$/)
+    expect(container.querySelector('a')?.textContent).toMatch(/^Testdorp FC.*sc Heerenveen, verslag, zo 11 okt$/)
+  })
+
+  it('tells two like results apart by the day at the end of the name (issue 2667)', () => {
+    const { container } = render(
+      <>
+        <Match {...played} reportHref="#een" />
+        <Match {...played} dateTime="2027-03-07T13:30:00Z" reportHref="#twee" time="zo 7 mrt" />
+      </>,
+    )
+    const names = [...container.querySelectorAll('a')].map((link) => link.textContent)
+
+    expect(names[0]).not.toBe(names[1])
+    expect(names[1]).toMatch(/verslag, zo 7 mrt$/)
   })
 
   it('has no separate line with a link, and no class of one', () => {

@@ -381,7 +381,7 @@ De kleur van de tegenstander (`opponentColour`, uit `clubColourOf` in `@fansite/
 Het voorbeeld bij het formulier van het verslag (`ReportPreview`, `src/beheer/report-preview.ts`) maakt die gegevens uit de waarden van het formulier en gebruikt datzelfde onderdeel, met `preview` aan.
 Het voorbeeld in een eigen venster (`/beheer/wedstrijden/<nummer>/verslag/voorbeeld`, `ReportWindow.tsx`) krijgt de waarden van het formulier over een `BroadcastChannel` van die wedstrijd (`src/beheer/report-window.ts`), zonder opslag of verzoek aan de server.
 In de lijst is de regel met de twee clubs en de uitslag de link naar die pagina (`Match` met `reportHref`); er is geen aparte regel meer met "Het verslag", "Voorbeschouwing" of "Live".
-Een schermlezer hoort waar de link heen gaat aan het einde van zijn naam: "verslag", "voorbeschouwing" of "live verslag" (`Match` met `preview` en `live`, de sleutels uit `getLiveReports`).
+Een schermlezer hoort waar de link heen gaat aan het einde van zijn naam: "verslag" met daarachter de dag van een gespeelde wedstrijd (#2667), "voorbeschouwing" of "live verslag" (`Match` met `preview` en `live`, de sleutels uit `getLiveReports`).
 Ook de lijst met wedstrijden op de pagina van een club en de eerdere ontmoetingen op de pagina van een Voorbeschouwing linken zo, met de adressen uit `getMatchPages`.
 In de werkbalk (naast de kop vanaf 52 rem, op een telefoon eronder) staat de seizoenskiezer (`SeasonPicker` in `Page.Toolbar`), zolang er meer dan één seizoen is: een formulier dat zonder JavaScript met de knop "Toon" werkt, via `app/wedstrijden/kies`, die doorverwijst (303).
 Met JavaScript verdwijnen de knop en het zichtbare label en wisselt de pagina bij een keuze, en met het toetsenbord bevestig je een keuze met Enter; een verborgen regel legt dat aan een schermlezer uit.
@@ -736,6 +736,7 @@ Het stadion heet zoals het nu heet, met de plaats erachter, en een stadion van t
 Een wedstrijd zonder bekend stadion staat niet in de tabel; een regel eronder zegt van hoeveel wedstrijden we het stadion niet kennen.
 De kaart staat alleen op Rondom van alle seizoenen (#2546), in de smalle kolom onder de scheidsrechters, bij elke keuze van competitie, en alleen met een wedstrijd met een bekend stadion.
 Ze toont de eerste 10 plaatsen (`topStadiumCount`) zonder sorteerknoppen, met de link "Alle 89 stadions" naar `app/wedstrijden/rondom/stadions`, met het aantal van de pagina.
+Heeft de kaart weinig ruimte, dan staan winst, gelijk en verlies achter de knop "Toon meer".
 De pagina toont elk stadion in één tabel met alle kolommen (`StadiumsListTable`), zonder keuze van competitie.
 Een rij heeft geen link, omdat Zoeken in wedstrijden niet op stadion kan zoeken.
 
@@ -1165,6 +1166,7 @@ Een regel met het seizoen boven de wedstrijd is er niet meer.
 De regel noemt de club zoals Wikipedia hem in die wedstrijd schreef, en onder de lijst staat de legenda van de afkortingen die erin voorkomen (`MatchLegend`).
 De scorers komen uit dezelfde bron als bij Uitslagen: `listClubMatches` leest ze met dezelfde hulpfunctie als `listSeasonMatches`.
 Staat er een wedstrijd in het programma, dan komt die eerst in dezelfde lijst, de verst weg bovenaan en de eerstvolgende direct boven de gespeelde wedstrijden, zodat de data van boven naar onder van later naar eerder lopen; er zijn geen onderkoppen, want een wedstrijd zonder uitslag spreekt voor zich.
+Hebben we tegen de club alleen wedstrijden zonder bekende uitslag, dan staat er geen kaart maar een zin die dat zegt (`noMeetingsSentence` in `src/opponents.ts`, #2667).
 Onder de kop staat de keuze Alle, Thuis en Uit (`?waar=thuis` of `?waar=uit`, `SegmentedLinks`), alleen als de club in de gekozen competitie zowel thuis als uit een wedstrijd heeft; ze geldt voor de hele kaart (`parseVenue` en `venueMatchesOf` in `src/opponents.ts`).
 Wat komt, bepaalt `programmeOf` in `src/matches.ts`, dezelfde regel als Programma (`upcomingOf` in `src/opponents.ts`), en de keuze voor de competitie telt mee.
 Een club die we nog niet speelden maar die een wedstrijd heeft die komt, heeft alleen die wedstrijden in de kaart, geen zijkolom met uitslagen, en alleen de bronvermelding in de zijkolom.

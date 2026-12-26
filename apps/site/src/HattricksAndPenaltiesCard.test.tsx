@@ -155,4 +155,9 @@ describe('SeasonHattricksAndPenaltiesCard (#2653)', () => {
     expect(html).not.toContain('<button')
     expect(html).toContain('>1 van de 48 doelpunten was een strafschop (2%)</p>')
   })
+
+  it('has no bars while the closed list is one player (issue 2667)', () => {
+    expect(seasonCard({ doubles: [...scorers(1, 9), ...scorers(6, 2)] })).not.toContain('hf-bar-head')
+    expect(seasonCard({ doubles: [...scorers(1, 12), ...scorers(1, 9), ...scorers(6, 2)] })).toContain('hf-bar-head')
+  })
 })

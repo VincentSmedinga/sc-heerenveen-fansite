@@ -270,6 +270,18 @@ describe('TopScorersTable', () => {
     expect(container.firstElementChild?.id).toBe('topscorers')
   })
 
+  it('has no bars when a closed list shows one row (issue 2667)', () => {
+    const { container } = render(<TopScorersTable {...props} shownRows={1} />)
+
+    expect(container.querySelector('.hf-bar')).toBeNull()
+  })
+
+  it('has no bars for a list of one row', () => {
+    const { container } = render(<TopScorersTable {...props} rows={props.rows.slice(0, 1)} />)
+
+    expect(container.querySelector('.hf-bar')).toBeNull()
+  })
+
   describe('with scaleTo', () => {
     it('makes the bars a share of the goals given instead of the top of the rows', () => {
       const later: TopScorersTableRow[] = [

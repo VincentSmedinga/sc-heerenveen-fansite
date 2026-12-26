@@ -12,12 +12,17 @@ import { penaltiesSentence } from './PlayerGoalsCards'
 
 describe('penaltiesSentence', () => {
   it('says how many goals were a penalty, with the share', () => {
-    expect(penaltiesSentence(3, 65)).toBe('3 van de 65 doelpunten was een strafschop (5%)')
-    expect(penaltiesSentence(129, 2123)).toBe('129 van de 2.123 doelpunten was een strafschop (6%)')
+    expect(penaltiesSentence(3, 65)).toBe('3 van de 65 doelpunten waren strafschoppen (5%)')
+    expect(penaltiesSentence(129, 2123)).toBe('129 van de 2.123 doelpunten waren strafschoppen (6%)')
+  })
+
+  it('says "waren strafschoppen" of more than one and "was een strafschop" of one (issue 2667)', () => {
+    expect(penaltiesSentence(6, 100)).toBe('6 van de 100 doelpunten waren strafschoppen (6%)')
+    expect(penaltiesSentence(1, 100)).toBe('1 van de 100 doelpunten was een strafschop (1%)')
   })
 
   it('keeps a zero as a number', () => {
-    expect(penaltiesSentence(0, 65)).toBe('0 van de 65 doelpunten was een strafschop (0%)')
+    expect(penaltiesSentence(0, 65)).toBe('0 van de 65 doelpunten waren strafschoppen (0%)')
   })
 
   it('says "minder dan 1" for a share that rounds to nothing, so a penalty never looks like none', () => {

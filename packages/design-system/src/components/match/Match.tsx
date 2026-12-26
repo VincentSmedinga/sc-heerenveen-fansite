@@ -265,7 +265,8 @@ const separator = (
  * The link has the colour of a link on the names of the clubs and on the dash, so you see
  * which match has a page; the result keeps the colour of the outcome. It is underlined like any
  * other link, thicker under the mouse and with the focus of the keyboard. A screen reader hears
- * what is on the line and then where the link goes, as "sc Heerenveen 2 tegen 0 Ajax, verslag",
+ * what is on the line and then where the link goes, and for a played match the day, which tells
+ * two like results apart, as "sc Heerenveen 2 tegen 0 Ajax, verslag, 24 okt 2015",
  * "Ajax tegen sc Heerenveen, voorbeschouwing" or "sc Heerenveen tegen Ajax, live verslag".
  *
  * A match has at most two small lines of its own, each with a fixed order. A match with a
@@ -482,7 +483,7 @@ export const Match = ({
                   ? ', live verslag'
                   : preview === true
                     ? ', voorbeschouwing'
-                    : ', verslag'}
+                    : `, verslag${status === 'played' ? `, ${time}` : ''}`}
             </span>
           </a>
         )}

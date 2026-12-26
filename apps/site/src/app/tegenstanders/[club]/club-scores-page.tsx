@@ -13,7 +13,7 @@ import { countScores, hasScoreList } from '#src/matches'
 import { scoreCountsCard } from '#src/matchShortcuts'
 import { ScoreCountsBody } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
-import { clubScoresAddress, meetingsOf, opponentsPath, seasonsOf } from '#src/opponents'
+import { clubScoresAddress, meetingsOf, noMeetingsSentence, opponentsPath, seasonsOf } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { ServerError } from '#src/ServerError'
 import { readSearchableMatches } from '#src/theme-data'
@@ -91,7 +91,7 @@ export async function ClubScoresPage({ searchParams, slug }: { searchParams: Pro
       title={`Uitslagen tegen ${club.name}`}
     >
       {counted.length === 0 ? (
-        <Text>{`In ${words} hebben we nog niet tegen deze club gespeeld.`}</Text>
+        <Text>{noMeetingsSentence(matches, competition)}</Text>
       ) : (
         <ScoreCountsBody
           counts={countScores(counted)}
