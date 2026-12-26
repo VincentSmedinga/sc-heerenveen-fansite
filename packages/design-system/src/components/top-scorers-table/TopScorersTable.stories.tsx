@@ -332,16 +332,24 @@ export const CloseNumbers = meta.story({
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('.hf-bar')).toBeNull()
   },
-  render: render(
-    '32rem',
-    [1800, 1764, 1710, 1683, 1656].map((goals, index) => ({
-      goals,
-      players: [rows[index]!.players[0]],
-      position: index + 1,
-      text: `${Math.round(goals / 18)}%`,
-    })),
-    false,
-    tableColumns.playingTimeShare,
+  render: () => (
+    <div style={{ maxInlineSize: '32rem' }}>
+      <Card aria-labelledby="minuten-kop">
+        <Heading id="minuten-kop" level={2}>
+          Minuten
+        </Heading>
+        <TopScorersTable
+          caption="Spelers met de meeste speeltijd bij sc Heerenveen"
+          figure={tableColumns.playingTimeShare}
+          rows={[1800, 1764, 1710, 1683, 1656].map((goals, index) => ({
+            goals,
+            players: [rows[index]!.players[0]],
+            position: index + 1,
+            text: `${Math.round(goals / 18)}%`,
+          }))}
+        />
+      </Card>
+    </div>
   ),
 })
 
