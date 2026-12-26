@@ -317,6 +317,35 @@ describe('SeasonPicker', () => {
       expect(container.querySelector('script')).toBeNull()
     })
 
+    it('tells before a choice that the page changes, also before the script of the site runs', () => {
+      const { list } = serve()
+      const hint = document.getElementById(list.getAttribute('aria-describedby') ?? '')
+
+      expect(hint?.textContent).toContain('De pagina wisselt direct van seizoen.')
+    })
+
+    it('does not describe the list without script, and keeps the line hidden', () => {
+      const html = new DOMParser().parseFromString(
+        renderToString(<SeasonPicker action="/wedstrijden/kies" options={options} value="2026-27" />),
+        'text/html',
+      )
+
+      expect(html.querySelector('select')?.hasAttribute('aria-describedby')).toBe(false)
+      expect(html.getElementById(html.querySelector('form')?.getAttribute('data-hint') ?? '')?.hidden).toBe(true)
+    })
+
+    it('hydrates without a complaint and keeps the description, now in sight of a screen reader', async () => {
+      const complaints = vi.spyOn(console, 'error')
+      const { list, start } = serve()
+
+      await start()
+
+      const hint = document.getElementById(list.getAttribute('aria-describedby') ?? '')
+
+      expect(hint?.hidden).toBe(false)
+      expect(complaints).not.toHaveBeenCalled()
+    })
+
     it('sends a choice that was made before the script started', async () => {
       const { list, sent, start } = serve()
 

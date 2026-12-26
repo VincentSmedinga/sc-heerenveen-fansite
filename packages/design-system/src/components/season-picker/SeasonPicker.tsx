@@ -88,7 +88,8 @@ export const choosesByKey = ({
  * focus, so the list never shows a season the page does not.
  *
  * Before the script has run the list can already be used. A small script in the HTML of the
- * server notes that (`recordEarlyChoice`), and when the picker starts it sends a choice that
+ * server notes that (`recordEarlyChoice`) and describes the list with the line about the page,
+ * so a visitor is told before this choice too. When the picker starts it sends a choice that
  * was made. A choice with a key that still waits for Enter stays and waits. Any other season
  * that the list shows then, such as one the browser filled in after the back button, is put
  * back to the season of the page.
@@ -190,6 +191,7 @@ export const SeasonPicker = ({
         aria-label={`${label} kiezen`}
         autoComplete="off"
         className={classNames('hf-season-picker', className)}
+        data-hint={hintId}
         method="get"
         ref={formRef}
       >
@@ -221,6 +223,8 @@ export const SeasonPicker = ({
                 byKey.current = false
               }}
               size={size}
+              // Before the script has run, `recordEarlyChoice` describes the list itself.
+              suppressHydrationWarning
             >
               {options.map((option) => (
                 <Select.Option key={option.value} value={option.value}>
@@ -241,11 +245,13 @@ export const SeasonPicker = ({
         )}
         {!scripted && <script>{recordEarlyChoice}</script>}
       </form>
-      {scripted && (
-        <Text appearance="meta" className="hf-visually-hidden" id={hintId}>
-          De pagina wisselt direct van seizoen. Kies met de pijltjes en bevestig met Enter.
-        </Text>
-      )}
+      {/*
+       * From the server, hidden and not tied to the list: without script nothing changes at
+       * once. `recordEarlyChoice` ties it to the list where script is on.
+       */}
+      <Text appearance="meta" className="hf-visually-hidden" hidden={!scripted} id={hintId}>
+        De pagina wisselt direct van seizoen. Kies met de pijltjes en bevestig met Enter.
+      </Text>
     </>
   )
 }

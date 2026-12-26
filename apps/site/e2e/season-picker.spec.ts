@@ -33,6 +33,7 @@ for (const { heading, path } of pickerPages) {
       const picker = page.getByRole('form', { name: 'Seizoen kiezen' })
 
       await expect(picker.getByRole('button', { exact: true, name: 'Toon' })).toBeVisible()
+      await expect(listOf(page)).toHaveAccessibleDescription('')
       await listOf(page).selectOption(slug)
       // Nothing changes until the button is pressed.
       await expect(page).toHaveURL(new RegExp(`${path}$`))
@@ -148,6 +149,8 @@ test.describe('the season picker before the script has run', () => {
   test('goes to a season chosen then, once the script starts, and keeps the competition', async ({ page }) => {
     const release = await holdScripts(page)
     await page.goto(address, { waitUntil: 'commit' })
+    // Told before the choice, though the script of the site has yet to run.
+    await expect(listOf(page)).toHaveAccessibleDescription(/De pagina wisselt direct van seizoen/)
     await listOf(page).selectOption(slug)
     release()
 

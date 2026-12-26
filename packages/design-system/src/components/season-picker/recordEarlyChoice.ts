@@ -9,12 +9,17 @@
  * that still waits for Enter, as the picker does. Such a choice is put back when the list
  * loses the focus. It is a property and not an attribute, so React finds the HTML it expects.
  *
+ * It also describes the list with the line that says that the page changes at once (the
+ * form names it in `data-hint`): a choice made now changes the page too (WCAG 3.2.2). Without
+ * script the list has no description.
+ *
  * It is a string, not a function written out with `toString`: the server and the browser would
  * write that out differently. The keys are those of `choosesByKey`.
  */
 export const recordEarlyChoice = `(function (form) {
   var list = form.elements.namedItem('seizoen')
   var byKey = false
+  list.setAttribute('aria-describedby', form.getAttribute('data-hint'))
   list.addEventListener('keydown', function (event) {
     if (event.key === 'Enter') {
       if (list.hfChoice === 'key') list.hfChoice = 'sent'
