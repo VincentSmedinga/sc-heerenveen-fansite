@@ -17,6 +17,7 @@ import {
   parseCompetition,
 } from '#src/competition'
 import { CompetitionLinks } from '#src/CompetitionSwitch'
+import { dutchDay } from '#src/dutch-day'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { filterHref, parseFilterQuery } from '#src/filter-query'
@@ -24,7 +25,6 @@ import { matchLinksOf } from '#src/match-links'
 import { sourceName, sourceOf } from '#src/match-sources'
 import { getEditedMatches, getMatchSeasons, getMatchSource, getPlayedCompetitions } from '#src/matches'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
-import { dutchDay } from '#src/noteworthy'
 import {
   clubAttendanceOf,
   clubNameViewsOf,
