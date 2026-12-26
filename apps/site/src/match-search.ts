@@ -3,7 +3,7 @@ import type { SearchableMatch } from '@fansite/db/match-search'
 import { countryName as nameOfCountry } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
-import { resultOf as matchResultOf } from './match-result'
+import { type MatchResult, resultOf as matchResultOf } from './match-result'
 import { parseSearch } from './search'
 
 /**
@@ -372,12 +372,15 @@ export function searchHref(filters: Filters, { page = filters.page }: { page?: n
   return text === '' ? matchSearchPath : `${matchSearchPath}?${text}`
 }
 
-/** How a match went for us: the score after extra time decides, a shoot-out makes it a draw. */
-export const outcomeOf = ({
-  goalsAgainst,
-  goalsFor,
-}: Pick<SearchableMatch, 'goalsAgainst' | 'goalsFor'>): OutcomeValue =>
-  goalsFor > goalsAgainst ? 'gewonnen' : goalsFor < goalsAgainst ? 'verloren' : 'gelijk'
+const outcomeValues = { draw: 'gelijk', loss: 'verloren', win: 'gewonnen' } as const satisfies Record<
+  MatchResult,
+  OutcomeValue
+>
+
+/** How a match went for us, by `resultOf`, so a shoot-out counts as a win or a loss. */
+export const outcomeOf = (
+  match: Pick<SearchableMatch, 'goalsAgainst' | 'goalsFor' | 'penaltiesAgainst' | 'penaltiesFor'>,
+): OutcomeValue => outcomeValues[matchResultOf(match)]
 
 /**
  * What the shoot-out of a match did for us, or `nee` for a match without one. The winner is
