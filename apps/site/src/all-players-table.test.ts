@@ -6,7 +6,9 @@ import {
   cellsOf,
   missingSentences,
   rowsOf,
+  sortFieldsOf,
   startingOrder,
+  tableSortFields,
 } from './all-players-table'
 import { seasonFigureColumns, seasonFigureTable } from './player-season-figures'
 import { figuresData } from './test-report-figures'
@@ -56,6 +58,41 @@ describe('the order the table starts in', () => {
     expect(startingOrder(['assists', 'rood'], complete)).toEqual(start)
     expect(startingOrder('totaal', table.columns)).toEqual(start)
     expect(startingOrder('minuten-per-doelpunt', thin.columns)).toEqual(start)
+  })
+})
+
+describe('the order that goes to another season', () => {
+  it('turns round with ?richting=omgekeerd, also the names and the lowest first', () => {
+    expect(startingOrder('assists', complete, 'omgekeerd')).toEqual({ column: 'assists', direction: 'ascending' })
+    expect(startingOrder('minuten-per-doelpunt', complete, 'omgekeerd')).toEqual({
+      column: 'minuten per doelpunt',
+      direction: 'descending',
+    })
+    expect(startingOrder('naam', complete)).toEqual({ column: 'Speler', direction: 'ascending' })
+    expect(startingOrder('naam', complete, 'omgekeerd')).toEqual({ column: 'Speler', direction: 'descending' })
+    expect(startingOrder('assists', complete, 'onzin')).toEqual({ column: 'assists', direction: 'descending' })
+  })
+
+  it('keeps only what it knows of the address', () => {
+    expect(sortFieldsOf('assists', undefined)).toEqual({ sorteer: 'assists' })
+    expect(sortFieldsOf('assists', 'omgekeerd')).toEqual({ richting: 'omgekeerd', sorteer: 'assists' })
+    expect(sortFieldsOf('assists', '//evil.example')).toEqual({ sorteer: 'assists' })
+    expect(sortFieldsOf('//evil.example', 'omgekeerd')).toEqual({})
+    expect(sortFieldsOf(['assists', 'rood'], undefined)).toEqual({})
+    expect(sortFieldsOf(undefined, 'omgekeerd')).toEqual({})
+  })
+
+  it('sends nothing for the order the table starts in without an address', () => {
+    const fields = tableSortFields(undefined)
+
+    expect(fields).toMatchObject({
+      assists: { descending: { sorteer: 'assists' } },
+      minuten: { ascending: { richting: 'omgekeerd', sorteer: 'minuten' } },
+      'minuten per doelpunt': { ascending: { sorteer: 'minuten-per-doelpunt' } },
+      Speler: { ascending: { sorteer: 'naam' } },
+    })
+    expect(Object.entries(fields).find(([name]) => name === 'minuten')?.[1]['descending']).toEqual({})
+    expect(tableSortFields('minuten')).toMatchObject({ minuten: { descending: { sorteer: 'minuten' } } })
   })
 })
 

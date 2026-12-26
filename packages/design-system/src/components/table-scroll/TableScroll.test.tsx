@@ -273,6 +273,37 @@ describe('TableScroll', () => {
       expect(container.querySelector('.hf-data-table-more')!.getAttribute('data-open')).toBe(open ?? null)
     })
 
+    it('measures a table with groups of columns with all of them, and leaves one group after', () => {
+      const shown: boolean[] = []
+
+      // One group fits on the sheet, all the columns are too wide for it.
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        const all = this.closest('.hf-data-table-groups')!.hasAttribute('data-all')
+
+        shown.push(all)
+
+        return all ? 765 : 400
+      })
+
+      const { container } = render(
+        <div className="hf-data-table-groups" data-ready="">
+          <TableScroll className="hf-table-container" label="Alle spelers">
+            <table className="hf-data-table" />
+          </TableScroll>
+        </div>,
+      )
+
+      act(() => {
+        window.dispatchEvent(new Event('beforeprint'))
+      })
+
+      const scroller = container.querySelector<HTMLElement>('.hf-table-scroll')!
+
+      expect(shown).toEqual([true])
+      expect(scroller.style.getPropertyValue('--hf-table-paper-zoom')).toBe('0.84')
+      expect(container.querySelector('.hf-data-table-groups')!.hasAttribute('data-all')).toBe(false)
+    })
+
     it.each([
       { expected: '0.99', width: 645 },
       { expected: '0.87', width: 732 },

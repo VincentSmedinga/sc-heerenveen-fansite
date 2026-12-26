@@ -904,6 +904,9 @@ Een kaart zonder inhoud in de gekozen competitie ontbreekt.
 De kaarten Assists, Betrokken bij doelpunten en Invallers die scoorden staan hier niet: we hebben de opstellingen van alle seizoenen niet, en `/spelers/doelpunten/alle` leest de verslagen niet.
 De kaarten Alle spelers, Minuten, Kaarten, Doelmannen, Negentig minuten, Starters en Finishers (`AllPlayersCard`, `RankingCard` en `GoalkeepersCard` in `src/ReportFiguresCards.tsx`, #832, #1224, #1881, #1893 en #1894) staan op Speeltijd, alleen bij een seizoen met minstens één verslag dat telt (zie hieronder).
 De link terug boven de tabel met alle spelers gaat naar de kaart waarvan de link deze `?sorteer=` geeft, op Speeltijd of Doelpunten, met seizoen en competitie (`cardOfSort` en `allPlayersCardLinks`); zonder zo'n kaart naar Alle spelers op Speeltijd (#2588).
+Kies je boven die tabel een ander seizoen, dan gaat de sortering mee als `?sorteer=`, met `&richting=omgekeerd` als de richting niet die van de eerste klik is (`tableSortFields` en `sortFieldsOf`, #2665).
+De kolom Speler heet in het adres `naam`.
+De route `alle-spelers/kies` laat alleen bekende waarden door.
 Doelpunten van een seizoen (`PlayerGoalsPage` in `app/spelers/doelpunten/goals-page.tsx`) heeft twee kolommen van gelijke breedte (`columns="equal"` van `ThemePage`, #2311): links de spelers, op het witte vlak, rechts de doelpunten zelf, op het zachte.
 Links staan Doelpuntenmakers, Assists en Betrokken bij doelpunten, rechts Matchwinnaars, Records, Hattricks en strafschoppen, Invallers die scoorden en Doelpunten per linie.
 `RankingCard` en `MatchWinnersCard` hebben daarvoor een prop `surface`.

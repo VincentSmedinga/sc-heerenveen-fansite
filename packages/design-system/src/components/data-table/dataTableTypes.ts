@@ -230,6 +230,14 @@ export type DataTableRow = {
   total?: boolean
 }
 
+/** What a form takes along of the order of a table (see `sortFields` of `DataTable`). */
+export type DataTableSortFields = {
+  /** For each column, by its `name`, the fields that each direction sends: names and values. */
+  columns: Readonly<Record<string, Partial<Record<'ascending' | 'descending', Readonly<Record<string, string>>>>>>
+  /** The id of the form. */
+  form: string
+}
+
 /**
  * What a cell sorts on: a number, text, or `null` for a cell that counts as empty, such as `?`.
  * An empty cell stands last, whichever way the column is sorted.

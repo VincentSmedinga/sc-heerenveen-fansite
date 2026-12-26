@@ -105,8 +105,9 @@ const leastPaperZoom = 0.8
  * only the rules for paper use (data-table.css). Text on paper is already smaller than on
  * screen (`paperTextShare`), and only what is then still too wide shrinks further. The block
  * gets the room of the paper, counted in the text of the screen, for a moment, so the table
- * folds and wraps as it does there, and the columns behind a button (`DataTable.More`) show,
- * because paper has them all. A table that then fits keeps its size. One that is still wider
+ * folds and wraps as it does there, and the columns behind a button (`DataTable.More`) and of
+ * the groups that are not chosen (`groups` of a `DataTable`) show, because paper has them all.
+ * A table that then fits keeps its size. One that is still wider
  * than that room shrinks to it, but not below `leastPaperZoom`. The names of a ranking with
  * columns that stay, a table with places, keep the least width they have on a phone: it is
  * measured with that width, and `data-paper` gives the names that width on paper. CSS can't
@@ -123,6 +124,9 @@ const fitToPaper = (block: HTMLElement) => {
   // which stays as it is on screen. So it opens for the moment of measuring.
   const more = block.closest('.hf-data-table-more')
 
+  // The same goes for the groups of columns of a table, which show one group at a time.
+  const groups = block.closest('.hf-data-table-groups')
+
   const width = measure(block, () => {
     const { inlineSize } = block.style
     const closed = more?.hasAttribute('data-open') === false
@@ -130,6 +134,8 @@ const fitToPaper = (block: HTMLElement) => {
     if (closed) {
       more.setAttribute('data-open', '')
     }
+
+    groups?.setAttribute('data-all', '')
 
     // Gives the names their least width of paper, while `tableFits` never does.
     block.setAttribute('data-measuring', 'paper')
@@ -140,6 +146,8 @@ const fitToPaper = (block: HTMLElement) => {
     if (closed) {
       more.removeAttribute('data-open')
     }
+
+    groups?.removeAttribute('data-all')
 
     return offsetWidth
   })
