@@ -942,6 +942,7 @@ describe('ClubPlacesCard', () => {
         current="2026/27"
         name="Testclub"
         places={[...places, { competition: 'Eerste divisie', ours: 2, season: '1992/93', theirs: 5 }]}
+        seasons={['2025/26', '2022/23', '1992/93', '1991/92']}
       />,
     )
 
@@ -952,7 +953,14 @@ describe('ClubPlacesCard', () => {
   })
 
   it('sorts the seasons as dates: the oldest first, and says so', () => {
-    render(<ClubPlacesCard current="2026/27" name="Testclub" places={places} />)
+    render(
+      <ClubPlacesCard
+        current="2026/27"
+        name="Testclub"
+        places={places}
+        seasons={['2025/26', '2022/23', '1992/93', '1991/92']}
+      />,
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Seizoen' }))
 
     expect(names()).toEqual(['Eindstand van 2022/23', 'Eindstand van 2025/26'])
@@ -960,7 +968,14 @@ describe('ClubPlacesCard', () => {
   })
 
   it('names the club in the heading and the caption, and says it counts the Eredivisie alone', () => {
-    render(<ClubPlacesCard current="2026/27" name="Testclub" places={places} />)
+    render(
+      <ClubPlacesCard
+        current="2026/27"
+        name="Testclub"
+        places={places}
+        seasons={['2025/26', '2022/23', '1992/93', '1991/92']}
+      />,
+    )
 
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('De plek van Testclub en de onze')
     expect(
@@ -977,6 +992,7 @@ describe('ClubPlacesCard', () => {
         current="2026/27"
         name="Testclub"
         places={[{ competition: 'Eerste divisie', ours: 3, season: '1991/92', theirs: 9 }]}
+        seasons={['2025/26', '2022/23', '1992/93', '1991/92']}
       />,
     )
 
@@ -988,8 +1004,26 @@ describe('ClubPlacesCard', () => {
     expect(screen.queryByText('Alleen de Eredivisie')).toBeNull()
   })
 
+  it('leaves a season without matches of ours as text', () => {
+    render(<ClubPlacesCard current="2026/27" name="Testclub" places={places} seasons={['2025/26']} />)
+
+    expect(
+      within(screen.getByRole('table'))
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Eindstand van 2025/26'])
+    expect(names()).toEqual(['Eindstand van 2025/26', '2022/23'])
+  })
+
   it('has a row for each season with the seasons as row headers, in the order given', () => {
-    render(<ClubPlacesCard current="2026/27" name="Testclub" places={places} />)
+    render(
+      <ClubPlacesCard
+        current="2026/27"
+        name="Testclub"
+        places={places}
+        seasons={['2025/26', '2022/23', '1992/93', '1991/92']}
+      />,
+    )
 
     const table = screen.getByRole('table')
 
@@ -1024,7 +1058,14 @@ describe('ClubPlacesCard', () => {
   })
 
   it('is nothing without a season in which both were in the table', () => {
-    const { container } = render(<ClubPlacesCard current="2026/27" name="Testclub" places={[]} />)
+    const { container } = render(
+      <ClubPlacesCard
+        current="2026/27"
+        name="Testclub"
+        places={[]}
+        seasons={['2025/26', '2022/23', '1992/93', '1991/92']}
+      />,
+    )
 
     expect(container.innerHTML).toBe('')
   })

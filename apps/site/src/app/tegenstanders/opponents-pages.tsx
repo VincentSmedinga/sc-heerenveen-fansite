@@ -466,7 +466,12 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
               search={search}
               slug={slug}
             />
-            <ClubPlacesCard current={seasonOf(new Date())} name={club.name} places={loaded.places} />
+            <ClubPlacesCard
+              current={seasonOf(new Date())}
+              name={club.name}
+              places={loaded.places}
+              seasons={loaded.seasons}
+            />
             <ClubAttendanceCard
               attendance={attendance}
               choice={competition}

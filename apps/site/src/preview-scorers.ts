@@ -3,7 +3,7 @@ import type { PublicClubMatch } from '@fansite/db/queries'
 import { isAtHome, isAway } from '@fansite/db/venue'
 
 import { keyOf, scorerLine, scorerSortName, topScorersOf } from './matches'
-import { meetingsOf } from './opponents'
+import { hasClubScorers, meetingsOf } from './opponents'
 import { cutTopPlaces, type TopCut } from './top-places'
 
 // The card "Onze schutters" of the Voorbeschouwing (#1319): who of ours scored in the played
@@ -101,7 +101,8 @@ export function scorersOf(
   const goalsOf = (rows: readonly { goals: number }[]) => rows.reduce((sum, { goals }) => sum + goals, 0)
 
   return {
-    more: everywhere.length > named.size || goalsOf(everywhere) > goalsOf(ranked),
+    // Without five matches against the club that page does not exist (`hasClubScorers`).
+    more: hasClubScorers(matches) && (everywhere.length > named.size || goalsOf(everywhere) > goalsOf(ranked)),
     mostOften,
     squad,
     total: everywhere.length,

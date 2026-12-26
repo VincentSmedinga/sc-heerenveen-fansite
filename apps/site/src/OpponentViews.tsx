@@ -511,8 +511,8 @@ export function ClubNamesNotes({ names }: { names: ClubNameView[] }) {
 /**
  * The card "De plek van <club> en de onze" of the page of a club: a table with, for every
  * season in which both clubs were in the same table, the place each of us ended in, the newest
- * season first (see `clubPlacesOf`). The season links to its standings on Wedstrijden.
- * A place in the Eerste divisie has a footnote that says so.
+ * season first (see `clubPlacesOf`). A season with matches of ours links to its standings on
+ * Wedstrijden. A place in the Eerste divisie has a footnote that says so.
  * It is a competition table, so it doesn't follow the switch between all the matches and the
  * Eredivisie, and a line says so. It is figures, so it has the soft surface, in the sidebar
  * under "Uitslagen geteld". Without a season in which both were in the table there is no
@@ -522,11 +522,14 @@ export function ClubPlacesCard({
   current,
   name,
   places,
+  seasons,
 }: {
   /** The current season, whose standings are at the address without a season. */
   current: string
   name: string
   places: readonly ClubPlace[]
+  /** The seasons with matches of ours, which have a page to link to. */
+  seasons: readonly string[]
 }) {
   if (places.length === 0) {
     return null
@@ -540,12 +543,17 @@ export function ClubPlacesCard({
       <DataTable
         caption={`De plek in de competitie waarin ${name} en sc Heerenveen eindigden, per seizoen`}
         columns={[{ date: true, name: 'Seizoen' }, 'Onze plek', 'Hun plek']}
-        rows={places.map(({ competition, ours, season, theirs }) => ({
-          cells: [placeCell(ours, competition), placeCell(theirs, competition)],
-          header: season,
-          href: `${seasonAddress(matchesPath, season, current)}#${standingsCardOf(season === current).id}`,
-          linkPrefix: `${standingsCardOf(season === current).name} van`,
-        }))}
+        rows={places.map(({ competition, ours, season, theirs }) => {
+          const { id, name: card } = standingsCardOf(season === current)
+
+          return {
+            cells: [placeCell(ours, competition), placeCell(theirs, competition)],
+            header: season,
+            ...(seasons.includes(season)
+              ? { href: `${seasonAddress(matchesPath, season, current)}#${id}`, linkPrefix: `${card} van` }
+              : {}),
+          }
+        })}
       />
       {places.every(({ competition }) => competition === 'Eredivisie') ? (
         <EredivisieOnly />
