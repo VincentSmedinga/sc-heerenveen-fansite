@@ -6,6 +6,7 @@ import * as PlaceCellStories from '../components/place-cell/PlaceCell.stories'
 import * as ShortMatchStories from '../components/short-match/ShortMatch.stories'
 import * as ShowAllStories from '../components/show-all/ShowAll.stories'
 import * as SplitBarStories from '../components/split-bar/SplitBar.stories'
+import * as TopScorersTableStories from '../components/top-scorers-table/TopScorersTable.stories'
 
 import { DataFormsTable } from './DataFormsTable'
 
@@ -140,6 +141,18 @@ De homepage en de kaarten van de spellen houden hun eigen regels.
 In een tabel met de cijfers van een hele selectie staan geen rijen met alleen nullen.
 Wie niet speelde, staat eronder in een zin met links.
 Ontbreken er opstellingen, dan zegt de zin dat we hun wedstrijden niet kennen.
+
+### 5. Staven in een ranglijst alleen als ze iets zeggen
+
+Een ranglijst van spelers heeft staven als het hoogste getal 6 of meer is **en** het laatste getoonde getal hoogstens driekwart van het hoogste is.
+Anders staan er namen en getallen zonder staaf.
+Een lijst met 16, 9 en 4 doelpunten heeft staven, een lijst met 100%, 98% en 92% speeltijd niet.
+
+Het gaat om de rijen die bij het laden in beeld zijn, dus een kaart kan in het ene seizoen wel en in het andere geen staven hebben.
+`TopScorersTable` en `BarList` met `ranking` doen dit zelf.
+Staven per seizoen en grafieken vallen er niet onder.
+
+<Canvas of={TopScorersTableStories.CloseNumbers} />
 
 ## Bij twijfel
 

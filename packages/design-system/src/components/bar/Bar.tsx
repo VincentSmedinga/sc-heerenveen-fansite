@@ -3,6 +3,19 @@ import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
 import { classNames } from '../classNames'
 
 /**
+ * The shares for the bars of a ranking of players, or `null` when the ranking has no bars:
+ * bars only say something when the largest number is at least 6 and the last one shown is at
+ * most three quarters of it. `values` are the numbers of the rows shown on loading; `largest`
+ * is the top of the whole list when they are only a later part of it. This is the one place
+ * of the rule.
+ */
+export function rankingSharesOf(values: number[], largest = 0): null | number[] {
+  const top = Math.max(largest, ...values)
+
+  return top < 6 || Math.min(...values) > top * 0.75 ? null : sharesOf([top, ...values])!.slice(1)
+}
+
+/**
  * The values as a share of the largest, in percent from 0 to 100, so a bar from zero shows the
  * real proportion. Nobody has a value above zero: no share, so the table has no bars.
  */
