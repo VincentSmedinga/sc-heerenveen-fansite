@@ -38,6 +38,8 @@ describe('ThemeButton', () => {
     const icon = screen.getByRole('button').querySelector('svg')
 
     expect(icon?.getAttribute('fill')).toBe('currentColor')
+    expect(icon?.getAttribute('width')).toBe('1em')
+    expect(icon?.getAttribute('height')).toBe('1em')
     expect(icon?.querySelectorAll('.hf-theme-button-rays path')).toHaveLength(8)
     expect(icon?.querySelectorAll('.hf-theme-button-body')).toHaveLength(1)
     expect(icon?.querySelectorAll('mask .hf-theme-button-dent')).toHaveLength(1)

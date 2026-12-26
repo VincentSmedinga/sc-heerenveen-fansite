@@ -86,25 +86,23 @@
   /*
    * A piece is the colour of the outcome, at 80% so it is calm, but a draw takes all of its
    * grey in light (--hf-chart-draw-strength, colour.css). Each reaches 3:1 on every surface of a
-   * card in light and in dark (1.4.11). The line between two pieces is a transparent border
-   * that the background does not paint under, so the line is the colour of whatever surface the
-   * bar sits on.
+   * card in light and in dark (1.4.11). The line between two pieces is room: a piece after the
+   * first starts 2px late, so the line is the colour of whatever surface the bar sits on and
+   * every corner of a piece has the same radius as those of the other bars.
    */
   .hf-match-score-bar-piece {
-    background-clip: padding-box;
     background-color: color-mix(
       in srgb,
       var(--hf-match-score-bar-colour) var(--hf-match-score-bar-strength, 80%),
       transparent
     );
-    border-inline-start: 2px solid transparent;
     border-radius: var(--hf-radius-bar);
     inset-block: 0;
-    inset-inline: var(--hf-score-start) calc(100% - var(--hf-score-end));
+    inset-inline: calc(var(--hf-score-start) + 2px) calc(100% - var(--hf-score-end));
     position: absolute;
 
     &:first-child {
-      border-inline-start-width: 0;
+      inset-inline-start: var(--hf-score-start);
     }
   }
 
@@ -144,7 +142,6 @@
   @media (forced-colors: active) {
     .hf-match-score-bar-piece {
       background-color: CanvasText;
-      border-inline-start-color: Canvas;
     }
 
     .hf-match-score-bar-draw {

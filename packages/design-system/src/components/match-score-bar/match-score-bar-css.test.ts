@@ -20,9 +20,13 @@ describe('match-score-bar.css', () => {
     expect(css).toMatch(/--hf-match-score-bar-strength: var\(--hf-chart-draw-strength, 100%\);/u)
   })
 
-  it('parts the pieces with a transparent border, so the line is the colour of the surface', () => {
-    expect(css).toMatch(/background-clip: padding-box/u)
-    expect(css).toMatch(/border-inline-start: 2px solid transparent/u)
+  it('parts the pieces with room and no border, so every corner keeps the radius of a bar', () => {
+    const piece = /\.hf-match-score-bar-piece \{[^}]*?\}/u.exec(css)?.[0]
+
+    expect(piece).toMatch(/inset-inline: calc\(var\(--hf-score-start\) \+ 2px\) calc\(100% - var\(--hf-score-end\)\);/u)
+    expect(piece).toMatch(/border-radius: var\(--hf-radius-bar\);/u)
+    expect(css).toMatch(/&:first-child \{\s*inset-inline-start: var\(--hf-score-start\);/u)
+    expect(css).not.toMatch(/border-inline-start: 2px|background-clip/u)
   })
 
   it('keeps the pieces visible in forced colours with a system colour', () => {

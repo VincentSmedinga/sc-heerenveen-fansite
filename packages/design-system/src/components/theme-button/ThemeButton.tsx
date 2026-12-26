@@ -76,11 +76,13 @@ export const ThemeButton = ({
         className="hf-icon"
         fill="currentColor"
         focusable="false"
+        height="1em"
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="1.5"
         viewBox="0 0 16 16"
+        width="1em"
       >
         <defs>
           <mask height="24" id={maskId} maskUnits="userSpaceOnUse" width="24" x="-4" y="-4">

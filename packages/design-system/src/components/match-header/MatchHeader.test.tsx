@@ -228,6 +228,20 @@ describe('MatchHeader', () => {
     expect(displayOf('.hf-match-header-separator', true)).toEqual(['display: inline'])
   })
 
+  it('lets the goals go under the name of a club, so a word of the name does not break', () => {
+    const rules = rulesOf(readFileSync(join(import.meta.dirname, 'match-header.css'), 'utf8'))
+    const declarationsOf = (selector: string) =>
+      rules.filter((rule) => rule.selector === selector).map((rule) => rule.declaration)
+
+    expect(declarationsOf('.hf-match-header-club')).toEqual(
+      expect.arrayContaining(['display: flex', 'flex-wrap: wrap']),
+    )
+    // Without a smallest size of its own the name is never narrower than its longest word.
+    expect(declarationsOf('.hf-match-header-name')).toContain('flex: 1 1 0')
+    expect(declarationsOf('.hf-match-header-name').join()).not.toContain('min-inline-size')
+    expect(declarationsOf('.hf-match-header-scorers')).toContain('flex-basis: 100%')
+  })
+
   it('writes "str." and "e.d." as abbreviations, and in full for a screen reader', () => {
     const { container } = render(
       <MatchHeader
