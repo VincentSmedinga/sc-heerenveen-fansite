@@ -84,9 +84,9 @@
   }
 
   /*
-   * A piece is the colour of the outcome, at 80% so it is calm. Even then each reaches 3:1 on
-   * every surface of a card in light and in dark (1.4.11): the lowest is grey on the warm and
-   * the blue surface in light, at 3.5:1. The line between two pieces is a transparent border
+   * A piece is the colour of the outcome, at 80% so it is calm, but a draw takes all of its
+   * grey in light (--hf-chart-draw-strength, colour.css). Each reaches 3:1 on every surface of a
+   * card in light and in dark (1.4.11). The line between two pieces is a transparent border
    * that the background does not paint under, so the line is the colour of whatever surface the
    * bar sits on.
    */
