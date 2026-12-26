@@ -8,8 +8,9 @@ import { classNames } from '../classNames'
  * The tones a part of the bar can have: the tones of a chart (a win, a draw and a loss), and
  * the four parts of how a player played his matches, from the most playing time to the least:
  * the whole match, substituted, came on, and sent off in red. `ours` and
- * `theirs` are the two clubs of a match: sc Heerenveen is always blue and the opponent always
- * grey. The grey of `theirs` is also the part of a player's matches on the bench.
+ * `theirs` are two sides: the two clubs of a match, sc Heerenveen always blue and the opponent
+ * always grey, or our matches at home and away. The grey of `theirs` is also the part of a
+ * player's matches on the bench.
  */
 export const splitBarTones = [
   'positive',
@@ -72,6 +73,10 @@ export const SplitBar = ({ className, numbers = false, parts, showEmpty = false,
   const shown = parts.filter(({ count }) => showEmpty || count > 0)
   // Parts that are all empty are as long as each other.
   const equal = showEmpty && shown.every(({ count }) => count === 0)
+  const total = shown.reduce((sum, { count }) => sum + count, 0)
+  // The counts are the flex-grow of the parts: together below 1, such as two small averages,
+  // they would fill only that share of the bar. Then each counts its share of the whole.
+  const whole = total > 0 && total < 1 ? total : 1
 
   return (
     <div
@@ -83,7 +88,7 @@ export const SplitBar = ({ className, numbers = false, parts, showEmpty = false,
         <span
           className={classNames('hf-split-bar-part', toneClass(tone), count === 0 && 'hf-split-bar-part-empty')}
           key={tone}
-          style={{ '--hf-split-bar-count': equal ? 1 : count } as CSSProperties}
+          style={{ '--hf-split-bar-count': equal ? 1 : count / whole } as CSSProperties}
         >
           {numbers ? (text ?? formatNumber(count)) : null}
         </span>

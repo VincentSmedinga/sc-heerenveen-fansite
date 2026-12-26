@@ -20,3 +20,5 @@
 - **Later:** zie _In geforceerde kleuren onderscheidt `MatchFigures` de clubs met een zware en een dunne rand_ en _`MatchFigures` houdt clubnamen heel en een label bij zijn balk_ (23 december 2026, #2464).
 - **Later:** zie _De pagina van een wedstrijd heeft meer lucht, een lichter grijs en kleinere uitslagen_ (23 december 2026, #2476): `--hf-colour-club-theirs` is in licht de nieuwe tint grey-550 (`#77726a`).
   Wit haalt er 4,77:1 op, en het deel 3,9:1 of meer tegen elke kaart.
+- **Later:** zie _Thuis en uit toont per cijfer een balk_ (26 december 2026, #2690) in `redactie/`: `MatchFigures` toont ook onze cijfers thuis en uit.
+  Het onderschrift is in te stellen (`caption`), en een getal kan een gemiddelde met twee decimalen zijn (`average`).

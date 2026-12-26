@@ -40,6 +40,27 @@ describe('MatchFigures', () => {
     ])
   })
 
+  it('writes an average with two decimals and a comma', () => {
+    const { container } = render(
+      <MatchFigures
+        away={away}
+        home={home}
+        rows={[{ away: 1, home: 2.1, label: 'Puntengemiddelde', unit: 'average' }]}
+      />,
+    )
+
+    expect([...container.querySelectorAll('.hf-split-bar-part')].map((part) => part.textContent)).toEqual([
+      '2,10',
+      '1,00',
+    ])
+  })
+
+  it('takes another caption for the table of a screen reader', () => {
+    render(<MatchFigures away={away} caption="De uitslagen thuis en uit" home={home} rows={rows} />)
+
+    expect(screen.getByRole('table', { name: 'De uitslagen thuis en uit' })).toBeDefined()
+  })
+
   it('keeps a part of 0 as an empty part with its number', () => {
     const { container } = render(<MatchFigures away={away} home={home} rows={rows} />)
     const empty = container.querySelectorAll('.hf-split-bar-part-empty')
@@ -140,6 +161,11 @@ describe('match-figures.css', () => {
     // The away club stays on the right on a line of its own.
     expect(rule('.hf-match-figures-club:last-child')).toContain('margin-inline-start: auto;')
     expect(rule('.hf-match-figures-club')).toContain('hyphens: manual;')
+  })
+
+  it('lets a long label break rather than widen the card', () => {
+    expect(rule('.hf-match-figures-rows')).toContain('grid-template-columns: minmax(0, 1fr);')
+    expect(rule('.hf-match-figures-row')).toContain('grid-template-columns: minmax(0, 1fr);')
   })
 
   it('tells the clubs apart in forced colours by a heavy and a thin rim, on swatches and parts', () => {

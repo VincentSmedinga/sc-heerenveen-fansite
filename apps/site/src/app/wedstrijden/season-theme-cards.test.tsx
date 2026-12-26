@@ -752,6 +752,65 @@ describe('the cards of the theme pages of a season', () => {
       expect(sum('Punten')).toBe(String(points.reduce((total, value) => total + value, 0)))
     })
 
+    /** `count` matches won 2-0 at home or lost 0-2 away, so away has no win. */
+    const side = (count: number, home: boolean) =>
+      Array.from({ length: count }, (_, index) => ({
+        ...matchData.matches.find((match) => match.status === 'played' && match.competition === 'Eredivisie')!,
+        goalsAgainst: home ? 0 : 2,
+        goalsFor: home ? 2 : 0,
+        home,
+        matchDate: `2025-0${index + 1}-${home ? '10' : '20'}`,
+        neutral: false,
+        round: `Speelronde ${index * 2 + (home ? 1 : 2)}`,
+      }))
+    const cardOfSides = (atHome: number, away: number) =>
+      section(
+        cardAlone(
+          <HomeAwayCard competition="all" matches={[...side(atHome, true), ...side(away, false)]} surface="soft" />,
+        ),
+        'thuis-en-uit',
+      )
+
+    it('has a bar for each figure from 4 played matches on both sides, and the table with 3 on one', () => {
+      expect(cardOfSides(4, 4)).toContain('hf-match-figures')
+      expect(cardOfSides(4, 4)).not.toContain('hf-data-table')
+
+      for (const [atHome, away] of [
+        [3, 4],
+        [4, 3],
+      ] as const) {
+        expect(cardOfSides(atHome, away)).not.toContain('hf-split-bar')
+        expect(cardOfSides(atHome, away)).toContain('hf-data-table')
+      }
+    })
+
+    it('counts in the bars what the table for a screen reader says, a 0 as an empty part', () => {
+      const card = cardOfSides(4, 5)
+      const bars = [
+        ...card.matchAll(/<span class="hf-match-figures-label">([^<]+)<\/span><div[^>]*>(.*?)<\/div>/g),
+      ].map(([, label, parts]) => [label, ...[...parts!.matchAll(/>([^<]*)<\/span>/g)].map(([, text]) => text)])
+
+      expect(bars).toEqual([
+        ['Gespeeld', '4', '5'],
+        ['Gewonnen', '4', '0'],
+        ['Gelijk', '0', '0'],
+        ['Verloren', '0', '5'],
+        ['Punten', '12', '0'],
+        ['Puntengemiddelde', '3,00', '0,00'],
+        ['Doelpunten voor', '8', '0'],
+        ['Doelpunten tegen', '0', '10'],
+        ['Doelpuntengemiddelde', '2,00', '0,00'],
+        ['De nul gehouden', '4', '0'],
+      ])
+      expect(card).toContain('hf-split-bar-part-empty')
+      expect(
+        [...card.matchAll(/<tr><th scope="row">([^<]*)<\/th><td>([^<]*)<\/td><td>([^<]*)<\/td><\/tr>/g)].map(
+          ([, label, atHome, away]) => [label, atHome, away],
+        ),
+      ).toEqual(bars)
+      expect(card).toContain('<caption>De uitslagen van sc Heerenveen thuis en uit dit seizoen</caption>')
+    })
+
     it('says on how many matches it is based on', async () => {
       expect(section(await render(eredivisie), 'thuis-en-uit')).not.toContain(' kennen we ')
     })

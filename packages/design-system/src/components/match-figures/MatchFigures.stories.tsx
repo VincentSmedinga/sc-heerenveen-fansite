@@ -11,10 +11,11 @@ const meta = preview.meta({
       description:
         'De club die uit speelt, rechts, met zijn naam en of het sc Heerenveen is (`ours`) of de tegenstander (`theirs`).',
     },
+    caption: { description: 'Het bijschrift van de tabel voor een schermlezer: welke cijfers erin staan.' },
     home: { description: 'De club die thuis speelt, links, op dezelfde manier.' },
     rows: {
       description:
-        'De rijen in de volgorde waarin ze staan, elk met een label en het getal van de thuisclub en van de uitclub. `unit` zegt hoe de getallen staan: `count` (heel), `percent` of `decimal` (één decimaal).',
+        'De rijen in de volgorde waarin ze staan, elk met een label en het getal van de thuisclub en van de uitclub. `unit` zegt hoe de getallen staan: `count` (heel), `percent`, `decimal` (één decimaal) of `average` (twee decimalen).',
     },
   },
   component: MatchFigures,
@@ -22,7 +23,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'De cijfers van een wedstrijd van de twee clubs naast elkaar: boven de rijen de twee clubs, elk met een vlak in zijn kleur, en per cijfer één balk in twee delen met het getal van elke club erin. sc Heerenveen is altijd blauw en de tegenstander altijd grijs, ook uit.',
+          'Cijfers van twee kanten naast elkaar, zoals de twee clubs van een wedstrijd of onze wedstrijden thuis en uit: boven de rijen de twee namen, elk met een vlak in zijn kleur, en per cijfer één balk in twee delen met het getal van elke kant erin. Bij een wedstrijd is sc Heerenveen altijd blauw en de tegenstander altijd grijs, ook uit; bij thuis en uit is thuis blauw en uit grijs.',
           'De getallen staan in hun deel, dus kleur is nooit het enige teken. Een deel van 0 blijft zichtbaar als lege balk met een rand. De balken zijn versiering: een schermlezer krijgt een tabel met de cijfers.',
           'Zet het in een `Card` onder een eigen kop.',
         ].join('\n'),
@@ -92,6 +93,24 @@ export const Away = meta.story({
     rows,
   },
   name: 'Uitwedstrijd',
+  render: Default.input.render,
+})
+
+export const HomeAndAway = meta.story({
+  args: {
+    away: { name: 'Uit', tone: 'theirs' },
+    caption: 'De uitslagen thuis en uit van Testdorp FC',
+    home: { name: 'Thuis', tone: 'ours' },
+    rows: [
+      { away: 17, home: 17, label: 'Gespeeld' },
+      { away: 6, home: 11, label: 'Gewonnen' },
+      { away: 3, home: 4, label: 'Gelijk' },
+      { away: 8, home: 2, label: 'Verloren' },
+      { away: 1.24, home: 2.18, label: 'Puntengemiddelde', unit: 'average' },
+      { away: 0, home: 5, label: 'De nul gehouden' },
+    ],
+  },
+  name: 'Thuis en uit',
   render: Default.input.render,
 })
 
