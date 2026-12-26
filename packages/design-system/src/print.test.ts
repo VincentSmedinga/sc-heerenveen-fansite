@@ -68,7 +68,7 @@ describe('print.css', () => {
 
   it('makes paper light, also with dark chosen, on a white sheet', () => {
     expect(css).toMatch(
-      /:root,\s*\[data-theme\] \{\s*background-color: var\(--hf-colour-background-surface\);\s*color-scheme: light;\s*\}/u,
+      /:root,\s*\[data-theme\] \{\s*--hf-chart-draw-strength: 100%;\s*background-color: var\(--hf-colour-background-surface\);\s*color-scheme: light;\s*\}/u,
     )
   })
 

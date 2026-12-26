@@ -6,10 +6,18 @@ const css = readFileSync(join(import.meta.dirname, 'match-score-bar.css'), 'utf8
 
 describe('match-score-bar.css', () => {
   it('colours the pieces with the tokens of an outcome, in a calm part', () => {
-    expect(css).toMatch(/color-mix\(in srgb, var\(--hf-match-score-bar-colour\) 80%, transparent\)/u)
+    expect(css).toMatch(
+      /color-mix\(\s*in srgb,\s*var\(--hf-match-score-bar-colour\) var\(--hf-match-score-bar-strength, 80%\),\s*transparent\s*\)/u,
+    )
     expect(css).toMatch(/\.hf-match-score-bar-win \{\s*--hf-match-score-bar-colour: var\(--hf-colour-outcome-win\)/u)
-    expect(css).toMatch(/\.hf-match-score-bar-draw \{\s*--hf-match-score-bar-colour: var\(--hf-colour-outcome-draw\)/u)
+    expect(css).toMatch(
+      /\.hf-match-score-bar-draw \{\s*--hf-match-score-bar-colour: var\(--hf-colour-outcome-draw-fill\)/u,
+    )
     expect(css).toMatch(/\.hf-match-score-bar-loss \{\s*--hf-match-score-bar-colour: var\(--hf-colour-outcome-loss\)/u)
+  })
+
+  it('gives the pieces of a draw the strength of the theme, so all of their grey in light', () => {
+    expect(css).toMatch(/--hf-match-score-bar-strength: var\(--hf-chart-draw-strength, 100%\);/u)
   })
 
   it('parts the pieces with a transparent border, so the line is the colour of the surface', () => {
@@ -25,7 +33,7 @@ describe('match-score-bar.css', () => {
 
   it('colours a square of the legend as its pieces, and has no legend in forced colours', () => {
     expect(css).toMatch(
-      /\.hf-match-score-bar-swatch \{\s*background-color: color-mix\(in srgb, var\(--hf-match-score-bar-colour\) 80%, transparent\)/u,
+      /\.hf-match-score-bar-swatch \{\s*background-color: color-mix\(\s*in srgb,\s*var\(--hf-match-score-bar-colour\) var\(--hf-match-score-bar-strength, 80%\),\s*transparent\s*\)/u,
     )
     expect(css).toMatch(/\.hf-match-score-bar-legend \{\s*display: none;/u)
   })
