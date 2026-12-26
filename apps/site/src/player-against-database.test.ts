@@ -103,6 +103,7 @@ describe('readAgainstMatches (#1545)', () => {
         club: 'Oefenstad AZ',
         competition: 'Eredivisie',
         day: '2026-09-01',
+        extraTime: false,
         goals: [
           { minute: 10, penalty: true, score: { away: 1, home: 0 } },
           { minute: 20, penalty: false, score: { away: 2, home: 0 } },
