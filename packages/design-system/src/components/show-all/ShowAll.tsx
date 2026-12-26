@@ -67,7 +67,7 @@ export const ShowAll = ({
   const block = `[data-show-all="${id}"]`
   const opened = '.hf-top-scorers-panel'
   const tableRows = `tbody > tr:nth-child(n + ${shown + 1} of :not(${opened}))`
-  const rows = `${block} ${tableRows}, ${block} ${tableRows} + ${opened}, ${block} :is(.hf-prediction-list > li, .hf-player-list > li)${later}, ${block} > :is(.hf-figure-list, .hf-list-lines) > li${later}`
+  const rows = `${block} ${tableRows}, ${block} ${tableRows} + ${opened}, ${block} :is(.hf-prediction-list > li, .hf-player-list > li)${later}, ${block} > .hf-figure-list > li${later}, ${block} > .hf-list-lines > li${later}`
   const hide = `${rows} { display: none; }`
 
   const toggle = ({ currentTarget }: MouseEvent<HTMLButtonElement>) => {

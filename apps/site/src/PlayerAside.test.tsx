@@ -150,7 +150,7 @@ describe('Vaakst raak tegen', () => {
       expect(html).toContain(`href="/tegenstanders/${name}"`)
     }
     // The button hides the clubs after the third.
-    expect(html).toContain('.hf-list-lines) > li:nth-child(n + 4)')
+    expect(html).toContain('.hf-figure-list > li:nth-child(n + 4)')
     expect(html).not.toContain('en 5 clubs')
   })
 
