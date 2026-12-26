@@ -532,7 +532,7 @@ describe('the page of a club', () => {
   it('says that we don’t know the result of a club we only have such matches of (issue 2667)', async () => {
     const [cupTie] = beker.matches
     const unknown = { ...cupTie!, goalsAgainst: null, goalsFor: null, status: 'result_unknown' as const }
-    const europe = { ...unknown, competition: 'UEFA Cup', id: unknown.id + 1 }
+    const europe = { ...unknown, competition: 'UEFA Cup' as const, id: unknown.id + 1 }
 
     vi.mocked(getClubPage).mockResolvedValue({ ...beker, matches: [europe] })
 
