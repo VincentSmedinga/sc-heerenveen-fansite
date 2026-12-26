@@ -163,6 +163,11 @@ describe('match-figures.css', () => {
     expect(rule('.hf-match-figures-club')).toContain('hyphens: manual;')
   })
 
+  it('lets a long label break rather than widen the card', () => {
+    expect(rule('.hf-match-figures-rows')).toContain('grid-template-columns: minmax(0, 1fr);')
+    expect(rule('.hf-match-figures-row')).toContain('grid-template-columns: minmax(0, 1fr);')
+  })
+
   it('tells the clubs apart in forced colours by a heavy and a thin rim, on swatches and parts', () => {
     const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
 

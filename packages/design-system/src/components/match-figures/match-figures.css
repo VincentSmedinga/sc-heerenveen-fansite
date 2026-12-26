@@ -57,14 +57,20 @@
     --hf-chart-colour: var(--hf-colour-club-theirs);
   }
 
+  /*
+   * The columns are never wider than the card: a long label, such as Doelpuntengemiddelde in
+   * large letters on a phone, breaks instead, also where the browser can't hyphenate it.
+   */
   .hf-match-figures-rows {
     display: grid;
     gap: var(--hf-space-s);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hf-match-figures-row {
     display: grid;
     gap: var(--hf-space-xs);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hf-match-figures-label {
