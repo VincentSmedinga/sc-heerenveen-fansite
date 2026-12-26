@@ -1,5 +1,3 @@
-import { homeFirst } from '@fansite/design-system/score'
-
 import type { MomentKind } from './player-career'
 import type { PlayerPage } from './player-page'
 import type { CareerMatch, PlayerSeasonFacts } from './player-seasons'
@@ -154,11 +152,3 @@ const shortDayFormat = new Intl.DateTimeFormat('nl-NL', {
 
 /** A day with a short month: `22 aug 1998`. */
 export const shortDayText = (day: string) => shortDayFormat.format(new Date(`${day}T12:00:00Z`))
-
-/** The opponent, where we played and the score with the home club first: `Vitesse uit 3–0`. */
-export function milestoneMatchText({ goalsAgainst, goalsFor, home, neutral, opponent }: CareerMatch) {
-  const venue = neutral ? 'neutraal' : home ? 'thuis' : 'uit'
-
-  // The word joiners keep a score on one line.
-  return `${opponent} ${venue} ${homeFirst(home, goalsFor, goalsAgainst).join('\u2060–\u2060')}`
-}

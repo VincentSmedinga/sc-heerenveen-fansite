@@ -1,12 +1,11 @@
 import type { CareerPeriod, CareerSeason } from '@fansite/design-system'
 
 import { competitions } from '@fansite/db/schema'
-import { homeFirst } from '@fansite/design-system/score'
 
 import type { CareerGoal, CareerMatch, PlayerSeason } from './player-seasons'
 
-import { ourClub } from './match-page'
 import { nextSeason } from './player-page'
+import { shortMatchProps } from './short-match-props'
 
 /** The moment chosen for a season: the match, what happened and his goals in it. */
 export type CareerMomentChoice = {
@@ -210,14 +209,6 @@ export function careerPeriods(seasons: readonly PlayerSeason[], options: CareerO
     .reverse()
 }
 
-/** The two clubs, the home club first, with the score when it is asked for: `A – B 2–1`. */
-export function matchTitle({ goalsAgainst, goalsFor, home, opponent }: CareerMatch, withScore: boolean) {
-  const clubs = homeFirst(home, ourClub, opponent)
-  const score = homeFirst(home, goalsFor, goalsAgainst).join('–')
-
-  return `${clubs.join(' – ')}${withScore ? ` ${score}` : ''}`
-}
-
 /** What happened in the match, with the minutes we know: "hattrick: 25’, 30’ en 32’". */
 export function momentText({ goals, kind }: Pick<CareerMomentChoice, 'goals' | 'kind'>) {
   const minutes = listText(goals.flatMap((goal) => minuteText(goal) ?? []))
@@ -253,9 +244,8 @@ function careerSeason(season: PlayerSeason, { current, matchHref, moments, seaso
       ? {}
       : {
           moment: {
-            ...(href === undefined ? {} : { href }),
+            match: { ...shortMatchProps(choice.match), href },
             note: `${dayText(choice.match.matchDate)} · ${momentText(choice)}`,
-            title: matchTitle(choice.match, href === undefined),
           },
         }),
     ...(season.shirtNumber === undefined ? {} : { number: String(season.shirtNumber) }),

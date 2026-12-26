@@ -107,28 +107,22 @@ describe('the card Zegereeksen', () => {
   it('lists the wins the oldest first, with the score, the day, the competition with the round, and home or away', () => {
     const text = textOf(card())
 
-    expect(text).toContain('Testdorp FC 2–0 19 sep 2026 · Eredivisie, speelronde 6 · thuis')
+    expect(text).toContain('Testdorp FC thuis 2–0 , 2 tegen 0, gewonnen 19 sep 2026 · Eredivisie, speelronde 6')
     // The asterisk of Wikipedia is gone, and the cup tie is away.
-    expect(text).toContain('Voorbeeld United 1–4 30 sep 2026 · KNVB Beker, eerste ronde · uit')
+    expect(text).toContain('Voorbeeld United uit 1–4 , 1 tegen 4, gewonnen 30 sep 2026 · KNVB Beker, eerste ronde')
     expect(text.indexOf('Testdorp FC')).toBeLessThan(text.indexOf('Demo Boys'))
   })
 
-  it('keeps a score on one line with word joiners around its dash', () => {
-    const html = renderToStaticMarkup(
-      <WinStreaksCard
-        choice="all"
-        matches={[]}
-        matchPages={matchPages}
-        now={new Date()}
-        since="1990/91"
-        streaks={streaks}
-      />,
-    )
+  it('says n.v. after a win in extra time, with the legend', () => {
+    const extraTime = win({ extraTime: true, goalsAgainst: 1, goalsFor: 2, matchDate: '2026-10-28', season: '2026/27' })
+    const html = card({ streaks: [{ matches: [first, extraTime], running: false }] })
 
-    expect(html).toContain('<strong>2\u2060–\u20600</strong>')
+    expect(html).toContain('<abbr title="Na verlenging">n.v.</abbr>')
+    expect(html).toContain('<p class="hf-meta">n.v. na verlenging</p></section>')
+    expect(card()).not.toContain('n.v.')
   })
 
-  it('writes a win after a shoot-out as in the clean sheets, with the words for a screen reader and a legend', () => {
+  it('writes a win after a shoot-out with the penalties, the words for a screen reader and a legend', () => {
     const shootOut = win({
       competition: 'KNVB Beker',
       goalsAgainst: 1,
@@ -142,8 +136,9 @@ describe('the card Zegereeksen', () => {
     })
     const html = card({ streaks: [{ matches: [first, shootOut], running: false }] })
 
-    expect(textOf(html)).toContain('Oefenstad FC 1–1 (4–3 n.s.) , na strafschoppen 4 tegen 3 28 okt 2026')
-    expect(html).toContain('<span aria-hidden="true"> (4–3\u00a0n.s.)</span>')
+    expect(textOf(html)).toContain(
+      'Oefenstad FC thuis 1–1 , 1 tegen 1, na strafschoppen 4 tegen 3, gewonnen (4–3 n.s. ) 28 okt 2026',
+    )
     expect(html).toContain('<p class="hf-meta">n.s. na strafschoppen</p></section>')
     // Without a shoot-out in the card there is no legend.
     expect(card()).not.toContain('n.s.')
@@ -164,14 +159,16 @@ describe('the card Zegereeksen', () => {
     })
     const text = textOf(card({ streaks: [{ matches: [first, shootOut], running: false }] }))
 
-    expect(text).toContain('Oefenstad FC 1–1 (3–4 n.s.) , na strafschoppen 3 tegen 4 28 okt 2026')
+    expect(text).toContain(
+      'Oefenstad FC uit 1–1 , 1 tegen 1, na strafschoppen 3 tegen 4, gewonnen (3–4 n.s. ) 28 okt 2026',
+    )
   })
 
   it('links a win with a page of its own, and has the others as text', () => {
     const html = card()
 
-    expect(html).toContain('<a href="/wedstrijden/2026-27/testdorp-fc"')
-    expect(html.match(/<a href="\/wedstrijden/g)).toHaveLength(1)
+    expect(html).toContain('<a class="hf-short-match-link" href="/wedstrijden/2026-27/testdorp-fc"')
+    expect(html.match(/href="\/wedstrijden/g)).toHaveLength(1)
   })
 
   it('says under the table which matches count, and that a shoot-out counts except in the league', () => {

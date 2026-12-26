@@ -1,4 +1,14 @@
-import { Card, DataTable, Heading, tableLegend, Tag, Text } from '@fansite/design-system'
+import {
+  Card,
+  DataTable,
+  Heading,
+  ShortMatch,
+  type ShortMatchProps,
+  tableLegend,
+  Tag,
+  Text,
+} from '@fansite/design-system'
+import { homeFirst } from '@fansite/design-system/score'
 
 import { minimumMatches, minimumRatings, oldSourceLine, type PlayerRatings } from './player-ratings'
 
@@ -7,6 +17,10 @@ export const playerRatingsCardId = 'cijfers-van-supporters'
 
 /** The dash a figure that we do not have shows: a figure we do not have is never a nought. */
 const dash = '–'
+
+/** The match as plain text, the row header behind what `ShortMatch` shows. */
+const labelOf = ({ goalsAgainst, goalsFor, home, neutral, opponent }: ShortMatchProps) =>
+  `${opponent} ${neutral ? 'neutraal' : home ? 'thuis' : 'uit'} ${homeFirst(home, goalsFor, goalsAgainst).join('–')}`
 
 /**
  * The card "Cijfers van de fans" on the page of a player (issue 1466): the table Per
@@ -59,16 +73,18 @@ export function PlayerRatingsCard({
               { fold: true, name: 'Uitblinker' },
             ]}
             rows={ratings.last.map((match) => {
-              // A header must be unique: the same match text twice gets its round.
-              const header = labels.has(match.label) ? `${match.label} (${match.round})` : match.label
-              const href = matchHref(match)
+              const label = labelOf(match.match)
+              // The same match text twice gets its round, to tell the two apart.
+              const twice = labels.has(label)
 
-              labels.add(match.label)
+              labels.add(label)
 
               return {
                 cells: [match.average, match.winner ? <Tag tone="highlight">Uitblinker</Tag> : ''],
-                header,
-                ...(href === undefined ? {} : { href }),
+                display: <ShortMatch {...match.match} href={matchHref(match)} />,
+                header: label,
+                id: String(match.id),
+                ...(twice ? { secondary: match.round } : {}),
               }
             })}
             // The matches stand in the order of the day, the newest first.

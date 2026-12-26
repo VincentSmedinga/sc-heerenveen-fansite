@@ -16,3 +16,4 @@
   Dezelfde korte regel past overal waar de volledige wedstrijd te veel is.
 - **Alternatieven:** een `Match` met een prop `compact` (de hele wedstrijd heeft dan twee heel verschillende vormen); een badge met de uitslag (zwaarder, en de kleur zou dan achter een vlak staan).
 - **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ (13 december 2026, #2087): onder een doelpuntenmaker staat de `ShortMatch` niet meer in een tabelcel maar in een item van een lijst.
+- **Later:** zie _Een wedstrijd als detail van een regel is een `ShortMatch`, altijd met "thuis" of "uit"_ (25 december 2026, in `site/`) en _`ShortMatch` zegt "n.v." na verlenging_ (26 december 2026).

@@ -20,15 +20,17 @@
   }
 
   /*
-   * "(5–4 n.s.)" after the result of a match decided on penalties, lighter than the goals, as
-   * in `Match`. It stays whole, and a narrow line breaks before it.
+   * "n.v." after extra time and "(5–4 n.s.)" after the result of a match decided on penalties,
+   * lighter than the goals, as in `Match`. Each stays whole; a narrow line breaks before the penalties.
    */
+  .hf-short-match-extra-time,
   .hf-short-match-shoot-out {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
-  /* The dotted line under "n.s." has the colour of the result. */
+  /* The dotted line under "n.v." and "n.s." has the colour of the result. */
+  .hf-short-match-extra-time abbr,
   .hf-short-match-shoot-out abbr {
     text-decoration-color: currentcolor;
   }
