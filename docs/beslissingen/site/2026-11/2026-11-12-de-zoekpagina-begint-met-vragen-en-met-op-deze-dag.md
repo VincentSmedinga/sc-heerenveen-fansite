@@ -23,3 +23,4 @@
 - **Nadeel:** een parameter die geen veld heeft, is alleen te veranderen via de chip of het adres.
 - **Later:** zie _De uitslagen van Op deze dag hebben de kleur van de uitkomst_ in `designsysteem/` (30 november 2026): de inleiding is nu een paar hele zinnen, ook over winst, gelijkspel en verlies.
 - **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem/` (22 december 2026): de grootste uitslag in de vragen noemt de thuisclub eerst, met "uit" ervoor bij een uitwedstrijd (#2374).
+- **Later:** zie _Wedstrijden zoeken kiest wie de strafschoppen won, en de links van de standen gebruiken dat_ (26 december 2026, #2630): `strafschoppen` heeft een veld in het formulier en kent ook `gewonnen`, `verloren` en `nee`.

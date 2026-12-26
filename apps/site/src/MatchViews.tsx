@@ -1369,7 +1369,12 @@ export function ScoreCountsBody({
               }
               rows={shown.map((count) => {
                 const label = `${count.goalsFor}–${count.goalsAgainst}`
-                const link = search?.score(count.goalsFor, count.goalsAgainst)
+                const link = search?.score(count.goalsFor, count.goalsAgainst, outcome)
+                // A level score that is a win or a loss was decided by a shoot-out.
+                const words =
+                  outcome !== 'draw' && count.goalsFor === count.goalsAgainst
+                    ? `${outcomeWords[outcome]} na strafschoppen`
+                    : outcomeWords[outcome]
 
                 return {
                   cells: [`${formatNumber(count.count)}×`],
@@ -1377,9 +1382,9 @@ export function ScoreCountsBody({
                   // The outcome belongs to the name of the link, and without one it
                   // follows the score for a screen reader.
                   ...(link === undefined
-                    ? { note: outcomeWords[outcome] }
+                    ? { note: words }
                     : {
-                        display: rowLinkText(label, link, `met ${label}, ${outcomeWords[outcome]}`),
+                        display: rowLinkText(label, link, `met ${label}, ${words}`),
                         href: link.href,
                       }),
                 }

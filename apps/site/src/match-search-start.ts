@@ -11,6 +11,7 @@ import {
   dateLabel,
   dayOf,
   days,
+  decidedPenaltyValues,
   europeValues,
   type Filters,
   findMatches,
@@ -33,7 +34,7 @@ export const nothing: Filters = {
   order: 'nieuwste',
   outcomes: [],
   page: 1,
-  penalties: false,
+  penalties: [],
   venues: [],
 }
 
@@ -111,7 +112,7 @@ export function questionsOf(all: readonly SearchableMatch[], firstSeason: string
     return best === undefined ? undefined : `met ${scoreOf(best)} tegen ${best.clubName} bovenaan`
   })
   add('Alle 0–0’s', { ours: 0, theirs: 0 }, () => undefined)
-  add('Beslist met strafschoppen', { penalties: true }, () => 'na verlenging')
+  add('Beslist met strafschoppen', { penalties: [...decidedPenaltyValues] }, () => 'na verlenging')
   // "The rarest day" is only said when it is true: no other day of the week has fewer matches.
   add('Op een maandag', { days: ['maandag'] }, (found) => {
     const counts = days.map((day) => all.filter((match) => dayOf(match) === day.value).length)

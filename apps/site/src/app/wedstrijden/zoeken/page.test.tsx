@@ -148,7 +148,15 @@ describe('the page Zoeken in wedstrijden', () => {
     ]) {
       expect(html).toContain(label)
     }
-    for (const legend of ['Seizoenen', 'Thuis of uit', 'Competitie', 'Uitslag', 'Dag', 'Exacte uitslag']) {
+    for (const legend of [
+      'Seizoenen',
+      'Thuis of uit',
+      'Competitie',
+      'Uitslag',
+      'Strafschoppen',
+      'Dag',
+      'Exacte uitslag',
+    ]) {
       expect(html).toContain(`>${legend}</legend>`)
     }
     expect(html).toContain('2 clubs, op naam. Typ de eerste letters om te springen.')
@@ -162,7 +170,7 @@ describe('the page Zoeken in wedstrijden', () => {
     expect(html).toContain('Eredivisie_2002/03')
     expect(html).not.toContain('Selectie_van_dat_seizoen')
     expect(html).not.toContain('id="resultaten"')
-    // One level: ten rows, and only Tegenstander and Seizoenen are open.
+    // One level: eleven rows, and only Tegenstander and Seizoenen are open.
     expect(html).not.toContain('Meer filters')
     expect(html).not.toContain('<summary>Filters')
     expect(rowsOf(html)).toEqual([
@@ -173,6 +181,7 @@ describe('the page Zoeken in wedstrijden', () => {
       ['Competitie', false],
       ['Thuis of uit', false],
       ['Uitslag', false],
+      ['Strafschoppen', false],
       ['Doelpuntenmaker', false],
       ['Dag', false],
       ['Exacte uitslag', false],
