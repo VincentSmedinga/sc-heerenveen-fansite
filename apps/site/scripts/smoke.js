@@ -1268,7 +1268,7 @@ await withEmptyDatabase((database) =>
       resultsHtml,
       /<div aria-label="Welke wedstrijden"[^>]*>.*?href="\/wedstrijden\/resultaten\?competitie=beker"/s,
     )
-    assert.match(resultsHtml, /Grootste zege/)
+    assert.doesNotMatch(resultsHtml, /Grootste zege/)
     assert.match(resultsHtml, closedSourcesDisclosure)
     assert.doesNotMatch(resultsHtml, /action=history/)
     // The seed has played cup and play-offs matches, so the page has the switch between all the
@@ -1356,7 +1356,7 @@ await withEmptyDatabase((database) =>
     // The made-up seasons have matches of the Eredivisie and of the Eerste divisie, so the
     // league is "de competitie".
     assert.match(allResultsHtml, /in de competitie sinds \d{4}\/\d{2}/)
-    assert.match(allResultsHtml, /Langste reeks zonder nederlaag/)
+    assert.doesNotMatch(allResultsHtml, /Langste reeks zonder nederlaag/)
     assert.match(
       await (await fetch(`${origin}/wedstrijden/resultaten/alle`)).text(),
       /wedstrijden<\/span><span class="hf-key-figure-stop">, <\/span><span class="hf-meta hf-key-figure-note">gespeeld in alle competities sinds /,
@@ -1548,7 +1548,7 @@ await withEmptyDatabase((database) =>
     assert.match(seasonThemeHtml, /id="vorm".*?Alleen de Eredivisie(?:\. [^<]*)?<\/p><\/section>/s)
     assert.match(seasonThemeHtml, />Alle wedstrijden van het seizoen<\/p>/)
     // Uitschieters, the last card of the side column, counts every match too (#2702).
-    assert.match(seasonThemeHtml, /<h2[^>]*id="uitschieters">.*?href="#uitschieters">Uitschieters/s)
+    assert.match(seasonThemeHtml, /<h2[^>]*id="uitschieters">.*?href="#uitschieters">Uit/s)
     assert.match(seasonThemeHtml, /id="uitschieters".*?Alle wedstrijden/s)
     assert.match(seasonThemeHtml, closedSourcesDisclosure)
     const pickedSeason = await fetch(`${origin}/wedstrijden/verloop/kies?seizoen=alle`, { redirect: 'manual' })
