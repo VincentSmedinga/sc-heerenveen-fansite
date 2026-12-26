@@ -15,14 +15,13 @@ export function PlayersWithoutMatches({ without }: { without: undefined | Withou
     key: player.key,
     name: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
   }))
-  const last = names.at(-1)
 
   return (
     <Text>
       {`${without.start} `}
       <JoinedNames names={names.slice(0, -1)} />
       {names.length > 1 ? ' en ' : null}
-      {last?.name}.
+      <JoinedNames end="." names={names.slice(-1)} />
     </Text>
   )
 }

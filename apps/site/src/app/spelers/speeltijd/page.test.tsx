@@ -134,7 +134,7 @@ describe('the page /spelers/speeltijd', () => {
       'starters',
       'finishers',
     ])
-    expect(html).toContain('aria-label="Alle spelers in de verslagen en de cijfers van de fans"')
+    expect(html).toContain('aria-label="Alle spelers die speelden en de cijfers van de fans"')
     expect(html).not.toContain('Op deze pagina')
     expect(html).not.toContain('hf-page-shortcuts-link')
   })
@@ -160,7 +160,7 @@ describe('the page /spelers/speeltijd', () => {
 
     expect(cardsOf(html).slice(0, 3)).toEqual(['alle-spelers', 'basisspelers-per-positie', 'cijfers-van-supporters'])
     expect(html).toContain(
-      'aria-label="Alle spelers in de verslagen, de basisspelers per positie en de cijfers van de fans"',
+      'aria-label="Alle spelers die speelden, de basisspelers per positie en de cijfers van de fans"',
     )
     expect(getSeasonLineUps).toHaveBeenCalledWith('2026/27')
     expect(card).toContain('2026/27: 6 wedstrijden in de Eredivisie.')

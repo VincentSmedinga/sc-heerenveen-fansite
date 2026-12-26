@@ -2202,7 +2202,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       playingTimeHtml,
-      /style="grid-area:main" aria-label="Alle spelers in de verslagen en de cijfers van de fans"><section class="hf-card hf-card-shareable" aria-labelledby="alle-spelers">/,
+      /style="grid-area:main" aria-label="Alle spelers die speelden en de cijfers van de fans"><section class="hf-card hf-card-shareable" aria-labelledby="alle-spelers">/,
     )
     assert.match(
       playingTimeHtml,
@@ -2836,7 +2836,7 @@ await withEmptyDatabase((database) =>
     assert.match(html, /aria-labelledby="alle-spelers">.*aria-labelledby="basisspelers-per-positie">/s)
     assert.match(
       html,
-      /style="grid-area:main" aria-label="Alle spelers in de verslagen, de basisspelers per positie en de cijfers van de fans"/,
+      /style="grid-area:main" aria-label="Alle spelers die speelden, de basisspelers per positie en de cijfers van de fans"/,
     )
     assert.match(textOf(html), /2009\/10: 7 wedstrijden, 6 in de Eredivisie en 1 in de KNVB Beker\./)
     // The four key figures of the season, with "keer de nul gehouden" second, and the cards of

@@ -255,8 +255,8 @@ const readPlayingTimePage = cache(
           cards: cardNodes(main),
           label:
             pitch === undefined
-              ? 'Alle spelers in de verslagen en de cijfers van de fans'
-              : 'Alle spelers in de verslagen, de basisspelers per positie en de cijfers van de fans',
+              ? 'Alle spelers die speelden en de cijfers van de fans'
+              : 'Alle spelers die speelden, de basisspelers per positie en de cijfers van de fans',
         }}
         side={{ cards: cardNodes(side), label: 'De minuten, doelmannen, kaarten en wissels' }}
         theme="Speeltijd"
