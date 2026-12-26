@@ -839,7 +839,6 @@ export function scoreCountsOf(matches: PublicMatch[], choice: CompetitionChoice 
   return countScores(playedMatchesOf(matches, choice))
 }
 
-/** How many of the latest matches the card shows. */
 const streakConditions: { counts: (match: LeagueMatch) => boolean; label: string }[] = [
   { counts: (match) => resultOf(match) !== 'loss', label: 'Ongeslagen' },
   { counts: (match) => resultOf(match) === 'win', label: 'Gewonnen' },

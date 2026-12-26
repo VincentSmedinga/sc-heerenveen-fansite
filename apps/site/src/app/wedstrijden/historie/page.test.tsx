@@ -311,7 +311,7 @@ describe('the page /wedstrijden/historie', () => {
     expect(table).not.toContain('gestippeld')
   })
 
-  it('links the current season to /wedstrijden/verloop and another season to its page Seizoen', async () => {
+  it('links the current season to /wedstrijden/verloop and another season to its page Verloop', async () => {
     expect(seasonLinksOf(await render())).toEqual([
       ['/wedstrijden/verloop', '2026/27 (nu)'],
       ['/wedstrijden/verloop/2025-26', '2025/26'],

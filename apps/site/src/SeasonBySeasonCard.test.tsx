@@ -340,7 +340,7 @@ describe('the cards Seizoen voor seizoen and De seizoenen', () => {
     expect(html).not.toContain('De plek is die in de competitie')
   })
 
-  it('links a season to its page Seizoen and the current season to the base address', () => {
+  it('links a season to its page Verloop and the current season to the base address', () => {
     const html = table()
 
     expect(html).toContain('href="/wedstrijden/verloop/2025-26"')

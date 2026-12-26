@@ -447,7 +447,7 @@ export function PlaceBySeasonCard({
 /**
  * The card "De seizoenen" of the theme page Historie: the table of the latest five seasons we
  * have matches of, the newest first, and a link to the list page that has them all. Each season
- * is a link to its page Seizoen. The figures follow the choice of competition and the place
+ * is a link to its page Verloop. The figures follow the choice of competition and the place
  * does not. The paragraph under the table says, in this order: where a season links to; for
  * every choice but the league, which competitions the figures count and that the place is that
  * in the league; and, for the choices all and league, the league results we miss of a season

@@ -51,7 +51,7 @@ vi.mock('#src/report-data', async (importOriginal) => ({
   getReportAddresses: vi.fn(),
 }))
 
-// A first round with all nine matches, of 18 clubs, so Seizoen has Verloop op de ranglijst.
+// A first round with all nine matches, of 18 clubs, so Verloop has Verloop op de ranglijst.
 const fullRound = Array.from({ length: 9 }, (_, index) => ({
   awayClub: `Uit ${index}`,
   awayGoals: 0,
@@ -265,7 +265,7 @@ describe('the page /wedstrijden', () => {
     }
   })
 
-  it('has under the table a link to our place in the league and under the results one to the course of the season, on the page Seizoen', async () => {
+  it('has under the table a link to our place in the league and under the results one to the course of the season, on the page Verloop', async () => {
     vi.mocked(getLeagueResults).mockResolvedValue(fullRound)
     const html = await render()
 
@@ -275,7 +275,7 @@ describe('the page /wedstrijden', () => {
     expect(section(html, 'uitslagen')).toContain('<a href="/wedstrijden/verloop#vorm">Het verloop van het seizoen</a>')
   })
 
-  it('has no link under the table to our place per round when Seizoen has no such card', async () => {
+  it('has no link under the table to our place per round when Verloop has no such card', async () => {
     expect(section(await render(), 'stand')).not.toContain('/wedstrijden/verloop')
   })
 
@@ -1462,7 +1462,7 @@ describe('the card Opvallende uitslagen of the current season', () => {
 })
 
 describe('/wedstrijden without the card Verloop op de ranglijst', () => {
-  // The card is on the theme page Seizoen (#1816), also when the results are of all clubs.
+  // The card is on the theme page Verloop (#1816), also when the results are of all clubs.
   beforeEach(() => {
     vi.mocked(getLeagueResults).mockResolvedValue([...leagueRoundOf(1, 2), ...leagueRoundOf(2, 0)])
     vi.mocked(getMatchData).mockResolvedValue({
