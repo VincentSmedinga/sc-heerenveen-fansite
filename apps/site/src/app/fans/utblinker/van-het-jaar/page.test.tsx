@@ -5,13 +5,15 @@ import { withoutIcons } from '#src/without-icons'
 
 import YearWinnersPage, { generateMetadata } from './page'
 
-const { findFirstRatedMatch, ratingFigures } = vi.hoisted(() => ({
+const { findFirstRatedMatch, highestGradeRows, ratingFigures } = vi.hoisted(() => ({
   findFirstRatedMatch: vi.fn(),
+  highestGradeRows: vi.fn(),
   ratingFigures: vi.fn(),
 }))
 
 vi.mock('#src/fans/season-ratings', async (importOriginal) => ({ ...(await importOriginal<object>()), ratingFigures }))
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
+vi.mock('#src/fans/highest-grades', () => ({ highestGradeRows }))
 vi.mock('#src/fans/rating', () => ({ findFirstRatedMatch }))
 vi.mock('next/navigation', () => ({
   notFound: () => {
@@ -25,6 +27,8 @@ beforeEach(() => {
   ratingFigures.mockReset()
   findFirstRatedMatch.mockReset()
   findFirstRatedMatch.mockResolvedValue(undefined)
+  highestGradeRows.mockReset()
+  highestGradeRows.mockResolvedValue([])
   ratingFigures.mockResolvedValue({
     figures: [],
     oldRatings: [{ average: 7.1, name: 'Speler A', playerId: null, season: '2000/01' }],
@@ -48,6 +52,35 @@ describe('the page Útblinker van het jaar', () => {
     findFirstRatedMatch.mockResolvedValue({ matchDate: '2027-08-08', season: '2027/28' })
 
     expect(renderToStaticMarkup(await YearWinnersPage())).not.toContain('tellen de wedstrijden vanaf')
+  })
+
+  it('has the card "Hoogste cijfers" above the cards of the seasons, and none without grades', async () => {
+    expect(renderToStaticMarkup(await YearWinnersPage())).not.toContain('Hoogste cijfers')
+
+    highestGradeRows.mockResolvedValue([
+      {
+        average: 9.2,
+        count: 24,
+        extraTime: false,
+        goalsAgainst: 0,
+        goalsFor: 1,
+        home: true,
+        href: undefined,
+        matchDate: '2004-11-25',
+        name: 'Testspeler',
+        neutral: false,
+        opponent: 'Testclub',
+        penaltiesAgainst: null,
+        penaltiesFor: null,
+        place: 1,
+        playerName: { surname: 'Testspeler' },
+        season: '2004/05',
+      },
+    ])
+    const html = withoutIcons(renderToStaticMarkup(await YearWinnersPage()))
+
+    expect(html.indexOf('Hoogste cijfers')).toBeGreaterThan(0)
+    expect(html.indexOf('Hoogste cijfers')).toBeLessThan(html.indexOf('Seizoen 2026/27'))
   })
 
   it('has no such line while the first match is not in the data', async () => {

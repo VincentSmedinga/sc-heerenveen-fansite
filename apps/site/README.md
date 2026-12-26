@@ -2416,6 +2416,7 @@ De pagina's van het account hebben die balk niet.
 `/fans`, de pagina's van Foarsizzing, Fjouwer en Útblinker en Mijn account met "Alles wat we van je bewaren" hebben vanaf vijf kaarten de balk "Op deze pagina:" (`app/@shortcuts/fans`, #2489).
 Elke pagina leest haar kaarten en haar balk in één keer, dus de balk doet dezelfde controle van de sessie als de pagina.
 De kaarten naast een spel staan voor de balk in `gameSideLinks` (`src/fans/GameLayout.tsx`).
+Een kaart in `everyone` staat er met en zonder login, vóór "Spelregels": alleen de Útblinker heeft die.
 
 ### De herinnering voor de Foarsizzing
 
@@ -2472,8 +2473,12 @@ De pagina toont dit seizoen en met `?alle=ja` alle seizoenen, en stuurt een bezo
 Een cijfer is een heel cijfer van 3 tot 9, met of zonder +½: het formulier stuurt twee velden, `cijfer-<id>` en `half-<id>`, en voor de trainer `cijfer-trainer` en `half-trainer` (#1956).
 De regels van het venster staan op één plek, `packages/db/src/rating-window.ts`: welke wedstrijd, wie in de lijst staat (minstens 30 minuten volgens het verslag, `ratingMinimumMinutes`), wanneer het venster sluit en het opslaan, dat het sluitmoment in de `INSERT` nog eens met de klok van de database controleert.
 De pagina en de actie roepen alleen `src/fans/rating.ts` aan, en het formulier (`RatingForm.tsx`) is een gewone `POST` die zonder JavaScript werkt.
-Wie is ingelogd, ziet in de zijkolom de kaart "Uitblinkers" (`EarlierWinnersCard`), een tabel met de uitblinker van elke wedstrijd van het seizoen en de link "Útblinker van het jaar" (#1661).
+Iedereen ziet in de zijkolom de kaart "Uitblinkers" (`EarlierWinnersCard`), een tabel met de uitblinker van elke wedstrijd van het seizoen en de link "Útblinker van het jaar" (#1661 en #2683).
 Zonder wedstrijd om cijfers over te geven gaat de kaart over het lopende seizoen.
+Daaronder staat de kaart "Hoogste cijfers" (`src/fans/HighestGradesCard.tsx`), die ook boven de kaarten per seizoen op `/fans/utblinker/van-het-jaar` staat (#2683).
+Ze toont de vijf hoogste gemiddelde cijfers van één wedstrijd ooit, uit het archief en uit het spel, van spelers en hoofdtrainers met minstens vijf cijfers (`src/fans/highest-grades.ts`, één minuut in het geheugen).
+Bij een gelijk gemiddelde gaat wie meer cijfers heeft voor, en wie ook dan gelijk staat, deelt de plaats, ook op de vijfde.
+Zonder cijfers die meetellen is er geen kaart.
 De cijfers staan in `player_ratings`, per fan en verschijning in het verslag.
 De hoofdtrainer van de wedstrijd (`findRatingCoach`, uit `staff`) krijgt als laatste groep ook een cijfer, in `coach_ratings`, en alleen als één persoon de dag zeker had.
 Een stap van de import (`closeRatingWindows`) zet de gemiddelden na het sluiten in `match_player_ratings` en `match_coach_ratings` met de bron `fans`.

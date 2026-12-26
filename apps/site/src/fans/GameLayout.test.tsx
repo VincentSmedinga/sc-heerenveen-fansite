@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { GameSide } from './GameLayout'
+import { GameSide, gameSideLinks } from './GameLayout'
 
 // Every card is a marker, so the test reads the order in which the layout puts them.
 const cards = {
@@ -48,5 +48,28 @@ describe('the cards beside a game', () => {
 
     expect(html).toContain('aria-label="De cijfers"')
     expect(html).toContain('grid-area:side')
+  })
+
+  it('puts the cards for everyone before the rules, with and without a login, with their links', () => {
+    const everyone = [
+      { card: <p>winnaars</p>, id: 'winnaars', label: 'Winnaars' },
+      { card: null, id: 'leeg', label: 'Leeg' },
+    ]
+    const some = { ...cards, everyone }
+
+    expect(orderOf(renderToStaticMarkup(<GameSide cards={some} loggedIn={false} />))).toEqual([
+      'in-cijfers',
+      'winnaars',
+      'spelregels',
+    ])
+    expect(orderOf(renderToStaticMarkup(<GameSide cards={some} loggedIn />))).toEqual([
+      'je-punten',
+      'vorige-ronde',
+      'stand',
+      'meer',
+      'winnaars',
+      'spelregels',
+    ])
+    expect(gameSideLinks(some, false).map((link) => link.label)).toEqual(['In cijfers', 'Winnaars', 'Spelregels'])
   })
 })
