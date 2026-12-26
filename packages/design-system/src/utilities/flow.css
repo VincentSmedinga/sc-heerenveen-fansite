@@ -52,7 +52,7 @@
      * columns, a table with a button for more columns, the place of the table of the
      * standings, of the top scorers or of a record (the table with its legend, which bar.css
      * keeps the medium step from), a bar chart, a
-     * bar chart with its table, a donut chart on its own, in a group or with its tables, the
+     * bar chart with its table, the
      * chart of the form, the table of a form, the grid of tiles, a list with a ShowAll, our
      * results against every club and a table of series. A new large block goes in this list,
      * and the test in flow-css.test.ts checks the list.
@@ -68,9 +68,6 @@
       .hf-bar-place,
       .hf-bar-chart,
       .hf-bar-chart-with-table,
-      .hf-donut-chart,
-      .hf-donut-chart-group,
-      .hf-donut-chart-with-tables,
       .hf-form-chart,
       .hf-input-table,
       .hf-tile-grid,

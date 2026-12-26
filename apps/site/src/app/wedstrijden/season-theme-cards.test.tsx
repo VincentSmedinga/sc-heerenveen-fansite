@@ -189,7 +189,7 @@ describe('the cards of the theme pages of a season', () => {
 
   it('has no order or style attribute but the width of a key figure, the length of a bar and the place of a label or a bar of a chart, the height of a chart and the gap between the keys of its legend, so the order on a phone is the order in the source', async () => {
     expect(await render()).not.toMatch(
-      / style="(?!grid-area:[a-z-]+"|--hf-page-areas-narrow:[^"]*"|--hf-key-figure-width:[\d.]+"|--hf-bar-share:[\d.]+""|--hf-donut-scale:[\d.]+"|--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"|--hf-donut-cos:|--hf-donut-total-break:[\d.]+;--hf-donut-total-width:[\d.]+"|--hf-data-table-group-row:\d+"|--hf-split-bar-count:\d+"|--hf-bar-chart-(?:slots|at|share|across):[\d.]+(?:;--hf-bar-chart-at:[\d.]+)?"|--hf-bar-chart-height:[\d.]+rem;--hf-bar-chart-slots:\d+"|margin-inline-start:1rem")|order:/,
+      / style="(?!grid-area:[a-z-]+"|--hf-page-areas-narrow:[^"]*"|--hf-key-figure-width:[\d.]+"|--hf-bar-share:[\d.]+""|--hf-data-table-group-row:\d+"|--hf-split-bar-count:\d+"|--hf-bar-chart-(?:slots|at|share|across):[\d.]+(?:;--hf-bar-chart-at:[\d.]+)?"|--hf-bar-chart-height:[\d.]+rem;--hf-bar-chart-slots:\d+"|margin-inline-start:1rem")|order:/,
     )
   })
 
@@ -712,7 +712,6 @@ describe('the cards of the theme pages of a season', () => {
       ])
       expect(legendsOf(card)).toEqual(['thuis, uit'])
       expect(card).not.toContain('Totaal')
-      expect(card).not.toContain('hf-donut-chart')
       expect(card).not.toContain('hf-form-chart')
     })
 
@@ -835,7 +834,6 @@ describe('the cards of the theme pages of a season', () => {
       expect(card.match(/hf-bar-chart-slot-pair/g)).toHaveLength(6)
       expect(card.match(/class="hf-bar-chart-bar-label">/g)).toHaveLength(12)
       expect(card).toContain('hf-bar-chart-tight')
-      expect(card).not.toContain('hf-donut-chart')
       expect(card.match(/<table/g)).toHaveLength(2)
       expect(card.indexOf('>tegen</p>')).toBeLessThan(card.indexOf('class="hf-bar-chart '))
       expect(card.indexOf('class="hf-bar-chart ')).toBeLessThan(card.indexOf('<table'))
@@ -1081,7 +1079,6 @@ describe('the cards of the theme pages of a season', () => {
       const card = section(await render(), 'hoe-de-wedstrijden-verlopen')
 
       expect(card.match(/<table/g)).toHaveLength(2)
-      expect(card).not.toContain('hf-donut-chart')
       expect(card).not.toContain('hf-form-chart')
     })
 
@@ -1434,8 +1431,6 @@ describe('the cards of the theme pages of a season', () => {
 
     it('has a bar of the matches won, drawn and lost, hidden from a screen reader, which gets the sentence', async () => {
       const html = await card()
-
-      expect(html).not.toContain('hf-donut-chart')
       expect(html).toMatch(/<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers">/)
       expect(html).toMatch(/<div aria-hidden="true" class="hf-split-bar-legend">/)
       expect(html).toContain('<p class="hf-visually-hidden">3 gewonnen, 1 gelijk en 0 verloren.</p>')

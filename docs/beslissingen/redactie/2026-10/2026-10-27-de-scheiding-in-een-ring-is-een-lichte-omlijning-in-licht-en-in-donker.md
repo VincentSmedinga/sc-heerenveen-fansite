@@ -17,3 +17,4 @@
   De kleur van de kaart doorgeven aan de ring met een custom property; dan is de lijn in donker donker, wat de projecteigenaar vreemd vond.
   Een echte opening in de vorm van de ring; die is ingewikkelder (een gelijke breedte over de straal) en heeft nu geen voordeel.
   Puur wit in donker (harder dan de tekst eromheen).
+- **Later:** zie _De donutgrafiek verdwijnt uit het designsysteem_ in `designsysteem/` (26 december 2026, #2617): `DonutChart` bestaat niet meer.

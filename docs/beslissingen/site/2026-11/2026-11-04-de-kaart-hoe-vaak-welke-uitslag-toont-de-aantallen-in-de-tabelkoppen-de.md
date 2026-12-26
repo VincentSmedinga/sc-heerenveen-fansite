@@ -40,3 +40,4 @@
 - **Later:** zie _Bij weinig wedstrijden toont de pagina van een tegenstander een zin in plaats van een vorm_ (25 december 2026): bij vier tot en met zeven wedstrijden heeft de kaart op de pagina van een club geen diagrammen, en de tabel met competities alleen bij twee of meer competities.
 - **Later:** zie _Uitslagen geteld is een balk en drie tabellen, zonder ring_ (25 december 2026): de aantallen staan niet meer in de koppen en de doelpunten niet in een diagram.
   De tabel met competities staat er bij twee of meer (26 december 2026).
+- **Later:** zie _De donutgrafiek verdwijnt uit het designsysteem_ in `designsysteem/` (26 december 2026, #2617): `DonutChart` bestaat niet meer.

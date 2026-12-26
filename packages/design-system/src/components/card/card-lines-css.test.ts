@@ -120,7 +120,6 @@ describe('the parts that draw their lines with the lines of the card', () => {
     ['components/pick-list/pick-list.css', '--hf-card-line,', 'the line between the groups of a pick list'],
     ['components/bar-chart/bar-chart.css', '--hf-card-line,', 'the lines across a bar chart'],
     ['components/bar-chart/bar-chart.css', '--hf-card-line-graphic,', 'the ground of a bar chart'],
-    ['components/donut-chart/donut-chart.css', '--hf-card-line-graphic,', 'the leader of a donut chart'],
     ['components/disclosure/disclosure.css', '--hf-card-line-strong,', 'a disclosure'],
     ['components/notice/notice.css', '--hf-card-line-strong,', 'a notice'],
     ['components/rich-text-editor/rich-text-editor.css', '--hf-card-line-strong,', 'the form for a link in the editor'],
@@ -146,7 +145,6 @@ describe('the parts that draw their lines with the lines of the card', () => {
     expect(read('components/rich-text-editor/rich-text-editor.css')).toContain('var(--hf-colour-border-input)')
     expect(read('components/select/select.css')).toContain('var(--hf-colour-border-input)')
     // The data of a chart and the line of a standings table do not follow the card.
-    expect(read('components/donut-chart/donut-chart.css')).toContain('stroke: var(--hf-colour-border-chart-slice)')
     expect(read('components/bar-chart/bar-chart.css')).toContain('stroke: var(--hf-colour-chart-line)')
   })
 })
