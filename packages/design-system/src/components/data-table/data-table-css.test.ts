@@ -219,9 +219,10 @@ describe('data-table.css', () => {
 
   it('keeps a name beside its flag before the script has run, by outweighing the rule without script', () => {
     // The rule that puts it under the flag has `:is([data-open], :not([data-ready]))` and
-    // `:not(.hf-card-share-copy *)`; a single `:not` with both would count as one class less.
+    // `:not(.hf-card-share-copy *)`; a single `:not` with both would count as one class less,
+    // and the lint would merge two plain `:not`s.
     expect(flat).toContain(
-      '.hf-data-table-more:not([data-ready]):not(.hf-card-share-copy *) :is(.hf-data-table, .hf-bar-table) tbody th :is(.hf-player-name-numbered, .hf-player-name-link, .hf-country-name) { flex-wrap: nowrap; }',
+      '.hf-data-table-more:is(:not([data-ready])):not(.hf-card-share-copy *) :is(.hf-data-table, .hf-bar-table) tbody th :is(.hf-player-name-numbered, .hf-player-name-link, .hf-country-name) { flex-wrap: nowrap; }',
     )
   })
 

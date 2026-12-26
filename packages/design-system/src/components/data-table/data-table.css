@@ -766,7 +766,11 @@
    * that does not know `scripting` waits for `data-ready`.
    */
   @media screen and (scripting: enabled) {
-    .hf-data-table-more:not([data-ready], .hf-card-share-copy *)
+    /*
+     * As heavy as the rule that puts a name under its flag, so it wins: `:is` keeps the two
+     * `:not`s apart, which a single `:not` with a list would count as one.
+     */
+    .hf-data-table-more:is(:not([data-ready])):not(.hf-card-share-copy *)
       :is(.hf-data-table, .hf-bar-table)
       tbody
       th
