@@ -358,7 +358,6 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
         name: '--hf-colour-border-default',
         use: 'Lijn tussen rijen en scheidingslijn buiten een kaart; in een kaart volgt ze de rand van die kaart',
       },
-      { name: '--hf-colour-border-chart-slice', use: 'Lijn om de plakken van een donutdiagram, op elk vlak' },
       { name: '--hf-colour-chart-line', use: 'Lijn door een staafdiagram: donker in licht, licht in donker' },
       {
         name: '--hf-colour-chart-line-edge',

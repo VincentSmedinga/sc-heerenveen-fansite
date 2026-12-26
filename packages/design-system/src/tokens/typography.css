@@ -141,7 +141,7 @@
     --hf-season-pitch-second-font-size: var(--hf-season-pitch-share-font-size);
 
     /*
-     * A large figure: on a question card, the total in the hole of a donut or of a shoot-out,
+     * A large figure: on a question card, the total of a shoot-out,
      * the points and the large prediction, the fields of a score and the digits of a code
      */
     --hf-figure-large-font-size: 1.5rem;

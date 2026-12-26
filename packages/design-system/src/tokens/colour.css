@@ -529,20 +529,12 @@
     --hf-colour-line-graphic-surface-warm: light-dark(var(--hf-colour-sand-500), var(--hf-colour-steel-400));
 
     /*
-     * The line round the slices of a chart: a light outline on every surface, in light and in
-     * dark, and not the colour of the surface. A see-through line would draw nothing, so it
-     * would not part the slices. In dark it is blue-50, the colour of the headings and the
-     * total in the ring, so it is as light as the text and not a harder white.
-     */
-    --hf-colour-border-chart-slice: light-dark(var(--hf-colour-white), var(--hf-colour-blue-50));
-
-    /*
      * The line through a bar chart, and the edge round it that parts it from the bars. In light
      * the line is dark (blue-900) with a white edge. In dark it is light (blue-50) with an edge
      * in the colour of the warm card (blue-700), the lightest surface a chart sits on. The line
      * itself reaches 3:1 on every surface. Against a bar of a draw in dark it reaches only
      * 1.92:1, and the edge between them (4.25:1 or more against the bars of a draw on the four
-     * surfaces) carries the separation, as the outline of a slice does in a donut chart.
+     * surfaces) carries the separation.
      */
     --hf-colour-chart-line: light-dark(var(--hf-colour-blue-900), var(--hf-colour-blue-50));
     --hf-colour-chart-line-edge: light-dark(var(--hf-colour-white), var(--hf-colour-blue-700));
@@ -777,7 +769,6 @@
       --hf-colour-line-graphic-surface-strong: var(--hf-colour-steel-500);
       --hf-colour-line-graphic-surface-soft: var(--hf-colour-steel-500);
       --hf-colour-line-graphic-surface-warm: var(--hf-colour-sand-500);
-      --hf-colour-border-chart-slice: var(--hf-colour-white);
       --hf-colour-chart-line: var(--hf-colour-blue-900);
       --hf-colour-chart-line-edge: var(--hf-colour-white);
       --hf-colour-chart-line-apart: var(--hf-colour-sand-500);

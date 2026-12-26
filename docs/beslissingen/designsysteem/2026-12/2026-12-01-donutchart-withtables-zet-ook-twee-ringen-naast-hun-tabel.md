@@ -15,3 +15,4 @@
 - **Later:** (24 december 2026, #2546) op Doelpunten per kwartier staan de twee ringen naast elkaar en de tabellen er altijd onder (`sideBySide` op `DonutChart.Group`).
 - **Later:** zie _Doelpunten per kwartier toont voor en tegen als staven naast elkaar_ (25 december 2026).
   Die kaart heeft geen ringen meer.
+- **Later:** zie _De donutgrafiek verdwijnt uit het designsysteem_ (26 december 2026, #2617): `DonutChart` bestaat niet meer.

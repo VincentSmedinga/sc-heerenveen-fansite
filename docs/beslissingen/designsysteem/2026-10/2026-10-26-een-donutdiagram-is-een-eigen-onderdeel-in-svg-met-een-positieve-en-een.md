@@ -35,3 +35,4 @@
 - **Later:** zie _Twee donutdiagrammen in één groep zijn zo groot als hun totaal, met de prop `scaled`_ (19 november 2026): de diagrammen van een groep zijn niet meer altijd even groot.
 - **Later:** sinds 30 november 2026 staat rond de ring alleen de waarde, tot en met 18 plakken (#1769).
   Zie _Een donut toont rond de ring alleen de waarden_.
+- **Later:** zie _De donutgrafiek verdwijnt uit het designsysteem_ (26 december 2026, #2617): `DonutChart` bestaat niet meer.

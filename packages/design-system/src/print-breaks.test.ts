@@ -58,7 +58,6 @@ describe('where a sheet breaks', () => {
     ['components/bar-chart/bar-chart.css', '.hf-bar-chart'],
     ['components/description-list/description-list.css', '.hf-description-list > div'],
     ['components/description-list/description-list.css', '.hf-description-list:not(.hf-description-list-stacked)'],
-    ['components/donut-chart/donut-chart.css', '.hf-donut-chart'],
     ['components/form-chart/form-chart.css', '.hf-form-chart'],
     ['components/form-chart/form-chart.css', '.hf-form-timeline'],
     ['components/key-figures/key-figures.css', '.hf-key-figures'],

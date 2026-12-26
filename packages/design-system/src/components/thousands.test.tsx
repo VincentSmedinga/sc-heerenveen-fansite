@@ -5,7 +5,6 @@ import { BarChart } from './bar-chart/BarChart'
 import { CheckboxGroup } from './checkbox-group/CheckboxGroup'
 import { DataTable } from './data-table/DataTable'
 import { DiscussionItem } from './discussion-item/DiscussionItem'
-import { DonutChart } from './donut-chart/DonutChart'
 import { Pagination } from './pagination/Pagination'
 import { PlaceCell } from './place-cell/PlaceCell'
 import { PlayerFiguresTable } from './player-figures-table/PlayerFiguresTable'
@@ -25,21 +24,6 @@ describe('a count from 1.000 in a component', () => {
 
     expect(html).toContain('>1.419</span>')
     expect(html).toContain('value="2000"')
-  })
-
-  it('has a point in the ring of a DonutChart and in the text of its slices', () => {
-    const html = renderToStaticMarkup(
-      <DonutChart
-        slices={[
-          { label: 'Voor', value: 1724 },
-          { label: 'Tegen', value: 1676 },
-        ]}
-        title="Doelpunten"
-      />,
-    )
-
-    expect(html).toMatch(/hf-donut-chart-total" style="[^"]*">3\.400</u)
-    expect(html).toContain('hf-donut-chart-value">1.724<')
   })
 
   it('has a point at the side of a BarChart without a notation of its own', () => {

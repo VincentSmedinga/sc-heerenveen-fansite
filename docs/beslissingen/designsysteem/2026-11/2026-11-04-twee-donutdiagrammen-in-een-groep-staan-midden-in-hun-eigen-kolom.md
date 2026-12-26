@@ -16,3 +16,4 @@
   Met meer uitslagen is de eerste ring kaal en blijven de kolommen.
   Zie _Een donut toont rond de ring alleen de waarden_.
 - **Later:** zie _Uitslagen geteld is een balk en drie tabellen, zonder ring_ in `site/` (25 december 2026): Uitslagen geteld heeft geen ring en geen diagram Doelsaldo meer.
+- **Later:** zie _De donutgrafiek verdwijnt uit het designsysteem_ (26 december 2026, #2617): `DonutChart` bestaat niet meer.
