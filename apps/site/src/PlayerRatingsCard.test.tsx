@@ -62,6 +62,8 @@ describe('the card with the grades of the fans', () => {
       '<th scope="row"><span class="hf-short-match"><a class="hf-short-match-link" href="/wedstrijden/2026-27/testclub">Testclub uit ',
     )
     expect(html).toContain('<abbr title="Na verlenging">n.v.</abbr>')
-    expect(html.match(/Speelronde \d+/g)).toEqual(['Speelronde 20'])
+    // Under the second one for the eye, and inside its link for a screen reader.
+    expect(html).toContain('<span class="hf-visually-hidden">, Speelronde 20</span></a>')
+    expect(html).not.toContain('Speelronde 1<')
   })
 })

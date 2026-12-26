@@ -74,14 +74,16 @@ export function PlayerRatingsCard({
             ]}
             rows={ratings.last.map((match) => {
               const label = labelOf(match.match)
-              // The same match text twice gets its round, to tell the two apart.
+              // A match text that is there twice gets its round, in the link too.
               const twice = labels.has(label)
 
               labels.add(label)
 
               return {
                 cells: [match.average, match.winner ? <Tag tone="highlight">Uitblinker</Tag> : ''],
-                display: <ShortMatch {...match.match} href={matchHref(match)} />,
+                display: (
+                  <ShortMatch {...match.match} href={matchHref(match)} linkContext={twice ? match.round : undefined} />
+                ),
                 header: label,
                 id: String(match.id),
                 ...(twice ? { secondary: match.round } : {}),
