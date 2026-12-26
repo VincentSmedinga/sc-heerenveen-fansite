@@ -30,3 +30,4 @@
 - **Later:** `TableScroll` meet een tabel terwijl de pagina nog op het scherm is (16 december 2026, #2167).
   Rijen die daar achter de knop van `ShowAll` ("Toon alle") verborgen zijn, tellen daarom niet mee.
   Op papier staan ze er wel, dus een brede naam in zo'n rij kan de tabel te breed maken.
+- **Later:** sinds 26 december 2026 (#2665) tellen ook de groepen kolommen van een tabel mee, en heeft zo'n tabel op papier minder ruimte opzij.

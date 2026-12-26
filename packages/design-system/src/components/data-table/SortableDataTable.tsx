@@ -2,7 +2,13 @@
 
 import { type ComponentPropsWithoutRef, type ReactNode, useMemo, useState, useSyncExternalStore } from 'react'
 
-import type { DataTableColumn, DataTableRow, DataTableTextColumn, DataTableTextRow } from './dataTableTypes'
+import type {
+  DataTableColumn,
+  DataTableRow,
+  DataTableSortFields,
+  DataTableTextColumn,
+  DataTableTextRow,
+} from './dataTableTypes'
 
 import { classNames } from '../classNames'
 import { Icon } from '../icon/Icon'
@@ -57,6 +63,8 @@ export type SortableDataTableProps =
       /** Whether each row starts with its number on the screen (see `DataTable`). */
       rowNumbers?: boolean
       rows: readonly DataTableRow[]
+      /** What a form takes along of the order (see `DataTable`). */
+      sortFields?: DataTableSortFields | undefined
     })
   | (SortableDataTableBase & {
       appearance: 'text'
@@ -67,6 +75,7 @@ export type SortableDataTableProps =
       places?: never
       rowNumbers?: never
       rows: readonly DataTableTextRow[]
+      sortFields?: never
     })
 
 type SortableDataTableBase = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & {
@@ -110,6 +119,7 @@ export const SortableDataTable = ({
   rowNumbers = false,
   rows,
   sortableColumns,
+  sortFields,
   ...props
 }: SortableDataTableProps) => {
   // Whether script runs: only then the headers are buttons. The server and the first render of
@@ -249,6 +259,10 @@ export const SortableDataTable = ({
     </table>
   )
 
+  // The fields of the form that takes the order along, outside that form, tied to it by `form`.
+  const taken =
+    sorting === undefined ? undefined : sortFields?.columns[columns[sorting.column]?.name ?? '']?.[sorting.direction]
+
   // The message for screen readers stays next to the table, inside its block.
   const block = (
     <TableContainer fold={text && needsFoldContainer(columns as readonly DataTableTextColumn[])} label={blockLabel}>
@@ -258,6 +272,9 @@ export const SortableDataTable = ({
           {announcement}
         </div>
       )}
+      {Object.entries(taken ?? {}).map(([name, value]) => (
+        <input form={sortFields?.form} key={name} name={name} type="hidden" value={value} />
+      ))}
     </TableContainer>
   )
 

@@ -17,12 +17,16 @@ import { notFound } from 'next/navigation'
 
 import {
   allPlayersGroups,
+  allPlayersPickerId,
   cardOfSort,
   legendColumns,
   missingSentences,
+  playerColumn,
   rowsOf,
+  sortFieldsOf,
   startingOrder,
   tableColumnsOf,
+  tableSortFields,
 } from '#src/all-players-table'
 import {
   type CompetitionChoice,
@@ -100,7 +104,7 @@ export async function AllPlayersPage({
   searchParams: Promise<SearchParams>
   season: string
 }) {
-  const { competitie, sorteer } = await searchParams
+  const { competitie, richting, sorteer } = await searchParams
   const chosen = parseCompetition(competitie)
   const loaded = await loadSeasonPage(season, allPlayersPath)
 
@@ -116,7 +120,13 @@ export async function AllPlayersPage({
   }
 
   const { data, seasons } = loaded
-  const layout = (competition: typeof chosen, children: ReactNode, credit?: ReactNode) => (
+  // A page without a table that can sort keeps the order of the address for the next season.
+  const keptSort = sortFieldsOf(sorteer, richting)
+  const layout = (
+    competition: typeof chosen,
+    children: ReactNode,
+    { credit, sort = keptSort }: { credit?: ReactNode; sort?: Record<string, string> } = {},
+  ) => (
     <AllPlayersLayout
       back={backTo(cardOfSort(sorteer), season, now, competition)}
       competition={competition}
@@ -124,6 +134,7 @@ export async function AllPlayersPage({
       matches={data.matches}
       season={season}
       seasons={seasons}
+      sort={sort}
     >
       {children}
     </AllPlayersLayout>
@@ -195,8 +206,8 @@ export async function AllPlayersPage({
         <>
           <DataTable
             caption={`Alle spelers die speelden voor sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}, met al hun cijfers`}
-            columns={['Speler', ...tableColumnsOf()]}
-            defaultSort={startingOrder(sorteer, table.columns)}
+            columns={[playerColumn, ...tableColumnsOf()]}
+            defaultSort={startingOrder(sorteer, table.columns, richting)}
             groups={allPlayersGroups}
             legend={tableLegend(legendColumns)}
             rowNumbers
@@ -208,19 +219,26 @@ export async function AllPlayersPage({
                 display: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
               }
             })}
+            sortFields={{ columns: tableSortFields(sorteer), form: allPlayersPickerId }}
           />
           <PlayersWithoutMatches without={without} />
           {sentences.length === 0 ? null : <Text appearance="meta">{sentences.join(' ')}</Text>}
         </>
       )}
     </Card>,
-    <SourceCredit
-      edited={data.edited}
-      fromStatsApi={figures.fromStatsApi === true}
-      pages={data.pages}
-      season={data.season}
-      source={sourceOf(data.matches)}
-    />,
+    {
+      credit: (
+        <SourceCredit
+          edited={data.edited}
+          fromStatsApi={figures.fromStatsApi === true}
+          pages={data.pages}
+          season={data.season}
+          source={sourceOf(data.matches)}
+        />
+      ),
+      // A table with fewer than two rows does not sort, so it gives the picker nothing.
+      sort: count < 2 ? keptSort : {},
+    },
   )
 }
 
@@ -237,6 +255,7 @@ function AllPlayersLayout({
   matches,
   season,
   seasons,
+  sort,
 }: {
   back: { href: string; page: string }
   children: ReactNode
@@ -245,6 +264,7 @@ function AllPlayersLayout({
   matches: Parameters<typeof CompetitionSwitch>[0]['matches']
   season: string
   seasons: readonly string[]
+  sort: Record<string, string>
 }) {
   const areas = {
     narrow: ['back', 'head', 'toolbar', 'list', ...(credit === undefined ? [] : ['credit'])],
@@ -266,7 +286,8 @@ function AllPlayersLayout({
       <Page.Toolbar>
         <SeasonPicker
           action={pickerPathOf(allPlayersPath)}
-          fields={competitionFields(competition)}
+          fields={{ ...competitionFields(competition), ...sort }}
+          id={allPlayersPickerId}
           options={seasonChoices(seasons)}
           size="small"
           value={seasonSlug(season)}

@@ -241,6 +241,18 @@ describe('data-table.css', () => {
     }
   })
 
+  it('shows every column of a table with groups while TableScroll measures it for paper (#2665)', () => {
+    expect(flat).toContain('.hf-data-table-groups[data-ready]:not([data-all]) .hf-group-hidden { display: none; }')
+  })
+
+  it('measures a table with groups with the space beside its cells that paper gives it (#2665)', () => {
+    const space = '.hf-table-scroll > .hf-data-table :is(th, td) { padding-inline: var(--hf-space-xs); }'
+
+    expect(flat).toContain(`.hf-data-table-groups[data-all] ${space}`)
+    expect(flat).toContain(`@media print {`)
+    expect(flat.split('@media print {')[1]).toContain(`.hf-data-table-groups ${space}`)
+  })
+
   it('gives a header that will be a button to sort the width of that button, before and after', () => {
     expect(flat).toContain('.hf-data-table-sortable thead th:not(:first-child) { min-inline-size: 1.5rem; }')
   })
