@@ -296,7 +296,10 @@ export const TableRows = ({
               {row.href === undefined ? (
                 wholeSeasons(row.display ?? row.header)
               ) : (
-                <Link href={row.href}>{wholeSeasons(row.display ?? row.header)}</Link>
+                <Link href={row.href}>
+                  {row.linkPrefix === undefined ? null : <span className="hf-visually-hidden">{row.linkPrefix} </span>}
+                  {wholeSeasons(row.display ?? row.header)}
+                </Link>
               )}
               {row.footnote === undefined ? null : <FootnoteMark footnote={row.footnote} footnotes={footnotes} />}
               {row.aside === undefined ? null : (

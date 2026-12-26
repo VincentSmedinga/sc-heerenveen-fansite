@@ -25,7 +25,8 @@ import { getSourcePages, getSquadSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { originBySeasonOf } from '#src/origin-by-season'
 import { OriginBySeasonCard } from '#src/OriginBySeasonCard'
-import { playerGoalsPath, playerHistoryPath } from '#src/season-page'
+import { playerGoalsPath, playerHistoryPath, playersPath } from '#src/season-page'
+import { subjectSeasonHref } from '#src/season-subject'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { squadAgeOf } from '#src/squad-age'
 import { SquadAgeCard } from '#src/SquadAgeCard'
@@ -159,7 +160,14 @@ export async function PlayerHistoryPage() {
   ].filter((card) => card !== false)
   const [first, second] = cards
   // A player is in a squad, so the card Leeftijd van de selectie is always there.
-  const age = <SquadAgeCard age={squadAgeOf(squadRows, births, completeness)} key="leeftijd-van-de-selectie" />
+  const squadSeasonHref = subjectSeasonHref({ current: seasonOf(new Date()), path: playersPath, seasons })
+  const age = (
+    <SquadAgeCard
+      age={squadAgeOf(squadRows, births, completeness)}
+      key="leeftijd-van-de-selectie"
+      seasonHref={squadSeasonHref}
+    />
+  )
 
   return (
     <ThemePage
@@ -175,7 +183,9 @@ export async function PlayerHistoryPage() {
         />
       }
       figures={playerHistoryKeyFigures({ ...history, since: history.since })}
-      full={<OriginBySeasonCard origin={originBySeasonOf(squadRows, traits, completeness)} />}
+      full={
+        <OriginBySeasonCard origin={originBySeasonOf(squadRows, traits, completeness)} seasonHref={squadSeasonHref} />
+      }
       main={{
         cards: first ?? <Text>We hebben nog geen cijfers over de spelers van vroeger. Kijk straks nog eens.</Text>,
         label:

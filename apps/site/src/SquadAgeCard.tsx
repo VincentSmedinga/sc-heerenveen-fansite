@@ -2,6 +2,8 @@ import { BarChart, Card, DataTable, Disclosure, Heading, Strong, Text } from '@f
 import { formatNumber } from '@fansite/design-system/number'
 import { type CSSProperties } from 'react'
 
+import type { SubjectSeasonLink } from './season-subject'
+
 import { counted, DataLine, missingData } from './DataLine'
 import { axisLabelsOf } from './OriginBySeasonCard'
 import { ageScaleOf, ageText, type SquadAge, squadAgeSentenceOf, squadAgeStoryOf } from './squad-age'
@@ -28,13 +30,14 @@ const incompleteFootnote = 'De selectie is waarschijnlijk niet compleet.'
  * them; a season with fewer than three known birth dates has no point, and a dash in the table.
  * The chart is hidden from a screen reader: the sentence above it tells the first season and
  * the youngest probably complete squad, and the table behind the fold has every season, with a
- * footnote at a season whose squad is probably not complete. Each point has a tooltip with the
- * season and the age. The line of data says of how many players we don't know the full birth
- * date. The card shows no name and no birth date. When no squad has an age, the card has its
- * heading and one sentence, which says whether we know no birth date or too few, so its anchor
- * stays. Without a squad there is no card.
+ * footnote at a season whose squad is probably not complete. A season in the table links to its
+ * page Spelers (#2649); the chart has no link, as it is hidden. Each point has a tooltip with
+ * the season and the age. The line of data says of how many players we don't know the full
+ * birth date. The card shows no name and no birth date. When no squad has an age, the card has
+ * its heading and one sentence, which says whether we know no birth date or too few, so its
+ * anchor stays. Without a squad there is no card.
  */
-export function SquadAgeCard({ age }: { age: SquadAge }) {
+export function SquadAgeCard({ age, seasonHref }: { age: SquadAge; seasonHref: SubjectSeasonLink['href'] }) {
   const { missing, players, seasons } = age
 
   if (seasons.length === 0) {
@@ -98,18 +101,23 @@ export function SquadAgeCard({ age }: { age: SquadAge }) {
             // On the narrowest screens the players go behind the button, so the table fits
             // on 320 pixels with the age.
             columns={[{ date: true, name: 'Seizoen' }, { more: 'narrowest', name: 'Spelers' }, 'Leeftijd']}
-            rows={seasons.toReversed().map(({ average, incomplete: unsure, known, players: squad, season }) => ({
-              cells: [
-                squad,
-                average === undefined
-                  ? // Fewer than three birth dates give no age (see `fewestBirthDates`), so a dash.
-                    { sortValue: null, text: known === 0 ? 'Onbekend' : '–' }
-                  : { sortValue: average, text: ageText(average) },
-              ],
-              ...(unsure ? { footnote: incompleteFootnote } : {}),
-              header: season,
-              sortHeader: season,
-            }))}
+            rows={seasons.toReversed().map(({ average, incomplete: unsure, known, players: squad, season }) => {
+              const href = seasonHref(season)
+
+              return {
+                cells: [
+                  squad,
+                  average === undefined
+                    ? // Fewer than three birth dates give no age (see `fewestBirthDates`), so a dash.
+                      { sortValue: null, text: known === 0 ? 'Onbekend' : '–' }
+                    : { sortValue: average, text: ageText(average) },
+                ],
+                ...(unsure ? { footnote: incompleteFootnote } : {}),
+                header: season,
+                ...(href === undefined ? {} : { href, linkPrefix: 'Spelers van' }),
+                sortHeader: season,
+              }
+            })}
           />
         </DataTable.More>
       </Disclosure>

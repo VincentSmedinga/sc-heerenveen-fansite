@@ -21,6 +21,7 @@ vi.mock('#src/player-page', async (importOriginal) => ({
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getEditedMatches: vi.fn(async () => false),
+  getMatchSeasons: vi.fn(async () => ['2003/04']),
 }))
 
 // The pages of Wikipedia of two seasons of the player, and of one he has no part in.
@@ -569,6 +570,18 @@ describe('the page of a player', () => {
 
     expect(places).toEqual([...places].sort((a, b) => a - b))
     expect(aside.indexOf('aria-labelledby="grafiek-per-seizoen"')).toBeLessThan(aside.indexOf('Bronnen'))
+  })
+
+  it.each([
+    ['aanvaller', '/spelers/doelpunten/2003-04', 'Doelpunten van'],
+    ['verdediger', '/spelers/speeltijd/2003-04', 'Speeltijd van'],
+  ] as const)('links the bars of a season of a %s to the page about them (#2649)', async (line, href, prefix) => {
+    const html = await render({ line })
+    const card = html.slice(html.indexOf('aria-labelledby="grafiek-per-seizoen"'))
+
+    expect(card.slice(0, card.indexOf('</section>'))).toContain(
+      `<a href="${href}"><span class="hf-visually-hidden">${prefix} </span>2003/04</a>`,
+    )
   })
 
   it('leaves the cards of the side column out when what they read fails, and keeps the credit', async () => {
