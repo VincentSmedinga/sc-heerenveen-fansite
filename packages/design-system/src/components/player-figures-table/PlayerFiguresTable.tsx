@@ -114,6 +114,7 @@ export const PlayerFiguresTable = ({ caption, className, rows, ...props }: Playe
                     'hf-numeric',
                     id === 'minutes' && 'hf-key',
                     'more' in column && 'hf-more-column',
+                    row[id] === undefined && 'hf-player-figures-missing',
                   )}
                   key={id}
                 >

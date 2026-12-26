@@ -160,6 +160,12 @@ describe('the small card Assists under the limit (#2609)', () => {
   const partly = { ...figures, players: [reportPlayer(1, 'Een Alleen', { assists: 6, goals: 50 })] }
   const html = withoutIcons(renderToStaticMarkup(<ReportShortCard figure="assists" figures={partly} href="/x" />))
 
+  it('names a season that is over in the sentence', () => {
+    const over = renderToStaticMarkup(<ReportShortCard figure="assists" figures={partly} href="/x" over="2023/24" />)
+
+    expect(plain(over)).toContain('Van de 50 doelpunten zonder strafschop in 2023/24 kennen we er bij 6 de assist.')
+  })
+
   it('has the sentence in place of the first three, and no link', () => {
     expect(plain(html)).toContain('Van de 50 doelpunten zonder strafschop kennen we er bij 6 de assist.')
     expect(html).not.toContain('<li')

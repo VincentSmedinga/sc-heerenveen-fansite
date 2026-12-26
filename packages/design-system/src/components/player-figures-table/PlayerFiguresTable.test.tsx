@@ -150,5 +150,5 @@ describe('PlayerFiguresTable', () => {
 it('shows a dash that reads as niet bekend for assists that are not known (#2609)', () => {
   render(<PlayerFiguresTable {...props} rows={[{ ...rows[0]!, assists: undefined }]} />)
 
-  expect(screen.getByText('niet bekend')).toBeDefined()
+  expect(screen.getByText('niet bekend').closest('td')?.className).toContain('hf-player-figures-missing')
 })

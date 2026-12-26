@@ -13,4 +13,9 @@
       min-inline-size: 0;
     }
   }
+
+  /* A figure that is not known is a quiet dash, so it reads as an absence and not a zero. */
+  .hf-player-figures td.hf-player-figures-missing {
+    color: var(--hf-colour-text-secondary);
+  }
 }
