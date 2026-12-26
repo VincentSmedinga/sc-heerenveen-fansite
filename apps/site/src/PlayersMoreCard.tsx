@@ -53,9 +53,15 @@ export function PlayersMoreCard({
       <DescriptionList stacked>
         {scorers === undefined ? null : (
           <DescriptionList.Item term="Doelpunten">
-            {`${formatNumber(scorers.scorers)} ${scorers.scorers === 1 ? 'speler scoorde' : 'spelers scoorden'}, `}
-            {isCrowded(scorers.place) ? `${scorers.place.players.length} van hen` : <Names place={scorers.place} />}
-            {` ${formatNumber(scorers.goals)} keer. `}
+            {scorers.partly === undefined ? (
+              <>
+                {`${formatNumber(scorers.scorers)} ${scorers.scorers === 1 ? 'speler scoorde' : 'spelers scoorden'}, `}
+                {isCrowded(scorers.place) ? `${scorers.place.players.length} van hen` : <Names place={scorers.place} />}
+                {` ${formatNumber(scorers.goals)} keer. `}
+              </>
+            ) : (
+              `${scorers.partly} `
+            )}
             <Link href={goalsHref}>{`Naar Doelpunten ${season}`}</Link>
           </DescriptionList.Item>
         )}

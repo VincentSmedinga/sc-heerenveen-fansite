@@ -63,8 +63,8 @@ const matches: AllTimeMatch[] = [
   match('1999/00', [goal(1, 'Een')]),
   match('2000/01', [goal(2, 'Twee')], { competition: 'KNVB Beker' }),
   match('2001/02', [goal(2, 'Twee'), goal(1, 'Een')]),
-  match('2002/03', [goal(1, 'Een')]),
-  match('2002/03', [], { goalsFor: 2, matchDate: '2002-10-12' }),
+  match('2002/03', [goal(1, 'Een'), goal(1, 'Een'), goal(1, 'Een')]),
+  match('2002/03', [], { goalsFor: 1, matchDate: '2002-10-12' }),
   match('2003/04', [goal(3, 'Drie'), goal(3, 'Drie')]),
   match('2004/05', [goal(3, 'Drie')]),
 ]
@@ -157,6 +157,22 @@ describe('the page /spelers/historie/clubtopscorers', () => {
       '* Van een deel van de wedstrijden van dit seizoen kennen we de doelpuntenmakers niet.',
     )
     expect(html).toContain('<p class="hf-meta">In alle wedstrijden</p>')
+  })
+
+  it('names nobody for a season of which we know too few scorers, and says so in a footnote (#2610)', async () => {
+    vi.mocked(getAllTimeMatches).mockResolvedValue([
+      ...matches,
+      match('2007/08', [goal(4, 'Vier')]),
+      match('2007/08', [], { goalsFor: 9, matchDate: '2007-10-12' }),
+    ])
+
+    const html = await render()
+    const row = rowsOf(html)[0]!
+
+    expect(row).toContain('onbekend')
+    expect(row).not.toContain('Vier')
+    expect(row).toContain('niet bekend')
+    expect(row).toContain('We kennen de maker van 1 van de 10 doelpunten.')
   })
 
   it('says 1 seizoen for one season', async () => {

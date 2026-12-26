@@ -4,6 +4,7 @@ import type { PlayerFiguresRow, TopScorersTableMatch, TopScorersTableRow } from 
 import { formatNumber } from '@fansite/design-system/number'
 import { capitaliseName } from '@fansite/shared/player-name'
 
+import { isKnownEnough, knownEnoughPercent } from './known-enough'
 import { playerHref } from './player-address'
 import { personNameParts, personSortName } from './player-name'
 
@@ -95,13 +96,14 @@ export const reportsCoverSeason = ({ known, played }: Pick<ReportFigures, 'known
 export const involvementMinGoals = 10
 
 /**
- * The percentage of those goals that must have an assist: 70. A total of goals and assists puts
- * players in an order, and that order is unfair when the assists are missing. A penalty never
- * has an assist, and neither has a goal at which the editors chose "Geen assist" (#2300), so
- * the goals this is counted over leave both out (#2299): they say nothing about how complete
- * the assists are. A ranking of assists and a nought of a player have the same limit (#2609).
+ * The percentage of those goals that must have an assist: 70 (`knownEnoughPercent`). A total
+ * of goals and assists puts players in an order, and that order is unfair when the assists are
+ * missing. A penalty never has an assist, and neither has a goal at which the editors chose
+ * "Geen assist" (#2300), so the goals this is counted over leave both out (#2299): they say
+ * nothing about how complete the assists are. A ranking of assists and a nought of a player
+ * have the same limit (#2609).
  */
-export const involvementMinAssistPercent = 70
+export const involvementMinAssistPercent = knownEnoughPercent
 
 /**
  * What the reports know of the assists of a season: its played matches, how many have a report
@@ -120,10 +122,7 @@ export type AssistCounts = Pick<ReportFigures, 'known' | 'played'> & {
  * can have an assist has one. Every place that ranks assists or shows a nought asks this.
  */
 export const assistsKnownEnough = ({ anyAssist, assisted, goals, known, played }: AssistCounts) =>
-  anyAssist &&
-  reportsCoverSeason({ known, played }) &&
-  // Whole numbers, so exactly 70% counts and no rounding decides.
-  assisted * 100 >= goals * involvementMinAssistPercent
+  anyAssist && reportsCoverSeason({ known, played }) && isKnownEnough(assisted, goals)
 
 /** `AssistCounts` of the figures of a season, from the players of ours. */
 export function assistCountsOf({

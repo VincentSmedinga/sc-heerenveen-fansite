@@ -17,3 +17,4 @@
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaart staat op Historie (`/spelers/historie`), niet meer op `/spelers/cijfers/alle` (#1885, #1890).
   Een rij linkt naar Doelpunten van dat seizoen.
 - **Later:** zie _De lijst met de clubtopscorers heeft geen keuze van competitie_ (13 december 2026, #2061): de kaart toont de 5 nieuwste seizoenen zonder knop en zonder sorteren, en alle seizoenen staan op een eigen pagina.
+- **Later:** zie _Onder de grens van 70% heet de clubtopscorer "onbekend"_ (25 december 2026, #2610): een sterretje krijgt alleen nog een seizoen boven de grens dat niet compleet is.

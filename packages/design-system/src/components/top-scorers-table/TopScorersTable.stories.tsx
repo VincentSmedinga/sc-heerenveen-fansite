@@ -7,6 +7,7 @@ import { Card } from '../card/Card'
 import { brokenWords } from '../data-table/linesOfWords'
 import { Heading } from '../heading/Heading'
 import { type TableColumn, tableColumns } from '../table-columns'
+import { Text } from '../text/Text'
 import { TopScorersTable, type TopScorersTableRow } from './TopScorersTable'
 
 const meta = preview.meta({
@@ -319,6 +320,21 @@ export const InvolvementDark = meta.story({
 export const Long = meta.story({
   name: 'Lange lijst, twintig spelers',
   render: render('32rem', longRows),
+})
+
+export const NoPlaces = meta.story({
+  name: 'Zonder plaatsen, als we te weinig doelpuntenmakers kennen',
+  render: () => (
+    <div style={{ maxInlineSize: '32rem' }}>
+      <Card aria-labelledby="doelpuntenmakers-kop">
+        <Heading id="doelpuntenmakers-kop" level={2}>
+          Doelpuntenmakers
+        </Heading>
+        <Text>We kennen de maker van 16 van de 104 doelpunten.</Text>
+        <TopScorersTable caption={caption} rows={rows} showPlaces={false} />
+      </Card>
+    </div>
+  ),
 })
 
 export const Equal = meta.story({

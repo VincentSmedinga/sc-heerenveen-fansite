@@ -685,7 +685,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
 
     it('has the third key figure of the goals with an assist, and says from how many matches', async () => {
       expect(figuresOf(await render())).toEqual([
-        '4 doelpunten van spelers, in alle competities',
+        '4 van de 8 doelpunten van spelers, in alle competities',
         '3 spelers scoorden, in alle competities',
         '10 doelpunten met een assist, in alle competities, uit 12 van 14 wedstrijden met een opstelling',
         '0 eigen doelpunten, 0 voor ons, 0 tegen ons',
@@ -972,5 +972,53 @@ describe('the bar "Op deze pagina:"', () => {
     expect(
       expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render()),
     ).toBeGreaterThanOrEqual(5)
+  })
+})
+
+describe('a season of which we know too few scorers (#2610)', () => {
+  const unknown = { ...played, goals: [], goalsAgainst: 0, goalsFor: 8 }
+  const cardOf = (html: string) =>
+    /<section[^>]*aria-labelledby="doelpuntenmakers">.*?<\/section>/s.exec(html)?.[0] ?? ''
+
+  const season = (known: number) => {
+    const scorers = Array.from({ length: known }, () => goal('Speler A'))
+
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      matches: [...withGoals(scorers), { ...unknown, goalsFor: 10 - known }],
+      season: '2026/27',
+    })
+  }
+
+  it('lists the known scorers without places, with the sentence in place of the count', async () => {
+    season(6)
+
+    const html = await render()
+
+    expect(cardOf(html)).toContain('We kennen de maker van 6 van de 10 doelpunten.')
+    expect(cardOf(html)).toContain('Speler')
+    expect(cardOf(html)).not.toContain('>plaats<')
+    expect(cardOf(html)).not.toContain('gescoord')
+    expect(figuresOf(html)[0]).toMatch(/^6 van de 10 doelpunten van spelers/)
+  })
+
+  it('keeps the places at exactly 70%, and the key figure still says out of how many', async () => {
+    season(7)
+
+    const html = await render()
+
+    expect(cardOf(html)).toContain('>plaats<')
+    expect(cardOf(html)).toContain('1 speler heeft gescoord')
+    expect(figuresOf(html)[0]).toMatch(/^7 van de 10 doelpunten van spelers/)
+  })
+
+  it('has the plain number for a season with every scorer', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      matches: withGoals([goal('Speler A'), goal('Speler B')]),
+      season: '2026/27',
+    })
+
+    expect(figuresOf(await render())[0]).toMatch(/^2 doelpunten van spelers/)
   })
 })

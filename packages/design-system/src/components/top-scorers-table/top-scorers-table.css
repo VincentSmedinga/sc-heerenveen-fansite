@@ -16,8 +16,17 @@
     --hf-top-scorers-place: 3rem;
   }
 
-  .hf-top-scorers-expandable .hf-top-scorers-table > thead > tr > :first-child,
-  .hf-top-scorers-expandable .hf-top-scorers-table > tbody > tr:not(.hf-top-scorers-panel) > :first-child {
+  /* Without the places the matches start at the edge, where the names start. */
+  .hf-top-scorers-expandable.hf-top-scorers-no-places {
+    --hf-top-scorers-place: 0rem;
+  }
+
+  .hf-top-scorers-expandable:not(.hf-top-scorers-no-places) .hf-top-scorers-table > thead > tr > :first-child,
+  .hf-top-scorers-expandable:not(.hf-top-scorers-no-places)
+    .hf-top-scorers-table
+    > tbody
+    > tr:not(.hf-top-scorers-panel)
+    > :first-child {
     box-sizing: border-box;
     inline-size: var(--hf-top-scorers-place);
     min-inline-size: var(--hf-top-scorers-place);
@@ -143,7 +152,7 @@
       padding-inline-end: var(--hf-space-s);
     }
 
-    .hf-top-scorers-expandable > .hf-table-block {
+    .hf-top-scorers-expandable:not(.hf-top-scorers-no-places) > .hf-table-block {
       --hf-top-scorers-place: 2.25rem;
     }
   }
@@ -168,8 +177,12 @@
    * places takes the width of its content and the block takes the whole width.
    */
   @container hf-bar-place (inline-size < 14rem) {
-    .hf-top-scorers-expandable .hf-top-scorers-table > thead > tr > :first-child,
-    .hf-top-scorers-expandable .hf-top-scorers-table > tbody > tr:not(.hf-top-scorers-panel) > :first-child {
+    .hf-top-scorers-expandable:not(.hf-top-scorers-no-places) .hf-top-scorers-table > thead > tr > :first-child,
+    .hf-top-scorers-expandable:not(.hf-top-scorers-no-places)
+      .hf-top-scorers-table
+      > tbody
+      > tr:not(.hf-top-scorers-panel)
+      > :first-child {
       inline-size: auto;
       min-inline-size: 0;
     }

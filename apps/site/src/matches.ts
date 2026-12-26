@@ -36,10 +36,12 @@ import { type Competition, type StandingsCompetition } from '@fansite/db/schema'
 import { type PointsPerWin, seasonOf } from '@fansite/db/season'
 import { listAwayStadiumMatches } from '@fansite/db/stadiums'
 import { isAtHome, isAway } from '@fansite/db/venue'
+import { formatNumber } from '@fansite/design-system/number'
 
 import { cacheFor, cacheForKey } from './cache'
 import { type CompetitionChoice, competitionWords, countsFor, leagueWords, optionsOf } from './competition'
 import { getDatabase } from './database'
+import { isKnownEnough } from './known-enough'
 import { lastDayOf } from './match-format'
 import { letterOf, type MatchResult, resultOf, type Scored } from './match-result'
 import { type MatchSource, sourceOf } from './match-sources'
@@ -1356,6 +1358,9 @@ const dutchDayFormat = new Intl.DateTimeFormat('en-CA', {
   year: 'numeric',
 })
 
+/** The goals of our players, and of how many of them we know the scorer. */
+export type ScorerGoals = { known: number; total: number }
+
 /**
  * Whether the page should say that the result isn't there yet: the match has no result, and
  * two hours have passed since its kick-off (without a kick-off, its day is over). Within the
@@ -1380,6 +1385,22 @@ export function lacksResult(
 }
 
 /**
+ * The goals of our players in the played matches of the choice (`total`: the goals we scored,
+ * without the own goals of the opponent) and of how many of them we know the scorer
+ * (`known`). Every goal of a match without its scorers is in `total` only (#2610).
+ */
+export function scorerGoalsOf(matches: readonly ScoredMatch[], choice: CompetitionChoice = 'all'): ScorerGoals {
+  const counted = matches.filter((match) => matchCountsFor(match, choice) && isPlayedWithScore(match))
+  const ours = counted.flatMap((match) => match.goals.filter((goal) => goal.ours))
+  const ownGoals = ours.filter((goal) => goal.ownGoal).length
+
+  return {
+    known: ours.length - ownGoals,
+    total: counted.reduce((sum, match) => sum + (match.goalsFor ?? 0), 0) - ownGoals,
+  }
+}
+
+/**
  * How many played matches have their scorers, for the line under the list of goal scorers. A
  * match is missing when its result has a goal of ours but the page named no scorers (the import
  * leaves them out when they don't fit the result). A match we didn't score in has nothing to
@@ -1393,6 +1414,36 @@ export function scorersCoverage(
   const missing = played.filter((match) => match.goalsFor !== 0 && match.goals.length === 0)
 
   return { known: played.length - missing.length, played: played.length }
+}
+
+/** "We kennen de maker van 16 van de 104 doelpunten." */
+export const knownScorersSentence = ({ known, total }: ScorerGoals, scope = '') =>
+  total === 1
+    ? `We kennen de maker van het ene doelpunt${scope} ${known === 0 ? 'niet' : 'wel'}.`
+    : `We kennen de maker van ${formatNumber(known)} van de ${formatNumber(total)} doelpunten${scope}.`
+
+/**
+ * The sentence of a season whose scorers we know too few of to rank them (#2610), or
+ * undefined when we know enough. The judgement is over the whole season, the matches of
+ * `matches`, whatever the choice is. The numbers are those of the choice, which the list
+ * shows; when the choice has every scorer, they are those of the season, and the sentence
+ * says so.
+ */
+export function partlyKnownScorers(
+  matches: readonly ScoredMatch[],
+  choice: CompetitionChoice = 'all',
+): string | undefined {
+  const season = scorerGoalsOf(matches)
+
+  if (isKnownEnough(season.known, season.total)) {
+    return undefined
+  }
+
+  const chosen = scorerGoalsOf(matches, choice)
+
+  return chosen.known < chosen.total
+    ? knownScorersSentence(chosen)
+    : knownScorersSentence(season, ', alle competities samen')
 }
 
 /**

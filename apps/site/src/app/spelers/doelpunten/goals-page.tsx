@@ -272,7 +272,7 @@ const readPlayerGoalsPage = cache(
         credit={
           <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
         }
-        figures={playerGoalsKeyFigures(goals, competition, competitions, undefined, figures)}
+        figures={playerGoalsKeyFigures(goals, competition, competitions, undefined, figures, whole)}
         line={
           <>
             {basedOn === undefined ? null : <Text appearance="meta">{basedOn}</Text>}

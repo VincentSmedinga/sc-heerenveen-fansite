@@ -6,7 +6,16 @@ import { AllTimeHattricksAndPenaltiesCard } from './PlayerGoalsCards'
 // The part Hattricks of the card Hattricks en strafschoppen of all seasons has a link to the
 // page that has them all (#2059, #2485). The card is made up.
 
-const goals = { goals: 9, known: 3, ownGoalsAgainst: 0, ownGoalsFor: 0, penalties: 0, played: 4, scorers: 2 }
+const goals = {
+  allGoals: 9,
+  goals: 9,
+  known: 3,
+  ownGoalsAgainst: 0,
+  ownGoalsFor: 0,
+  penalties: 0,
+  played: 4,
+  scorers: 2,
+}
 
 const cardOf = (total: number, competition: 'all' | 'cup' = 'all') =>
   renderToStaticMarkup(

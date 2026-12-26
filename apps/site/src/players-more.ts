@@ -2,7 +2,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 import type { TopScorersTableRow } from '@fansite/design-system'
 
 import { missingData } from './DataLine'
-import { scorersByPlace, scorersCoverage, topScorersOf } from './matches'
+import { partlyKnownScorers, scorersByPlace, scorersCoverage, topScorersOf } from './matches'
 import { rankedPlaces, type ReportFigures, reportsCoverSeason } from './report-figures'
 import { cardPlayers, type SeasonSquad } from './season-squad'
 
@@ -41,6 +41,11 @@ export type ScorersFact = {
   goals: number
   /** The sentence of what we don't know of the matches of the season, if any. */
   missing: string | undefined
+  /**
+   * For a season whose scorers we know too few of (#2610): the sentence that says how many,
+   * which the card shows instead of the first place.
+   */
+  partly?: string | undefined
   /** The first place: one player, two players, or a crowd, which the card names by number. */
   place: TopScorersTableRow
   /** How many players scored, as the card Doelpuntenmakers counts them. */
@@ -103,9 +108,13 @@ export function scorersFactOf(matches: PublicMatch[]): ScorersFact | undefined {
 
   const { known, played } = scorersCoverage(matches, 'all')
 
+  const partly = partlyKnownScorers(matches)
+
   return {
     goals: place.goals,
-    missing: missingData(known, played, 'de doelpuntenmakers'),
+    // The sentence of `partly` says what is missing.
+    missing: partly === undefined ? missingData(known, played, 'de doelpuntenmakers') : undefined,
+    partly,
     place,
     scorers: scorers.length,
   }

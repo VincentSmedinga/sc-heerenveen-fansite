@@ -136,6 +136,15 @@
     font-size: var(--hf-key-figure-longer-font-size);
   }
 
+  /*
+   * A figure with words, such as 1.907 van de 2.573, wraps at a space when the card is too
+   * narrow for it on one line.
+   */
+  .hf-key-figure-number-words {
+    text-wrap: balance;
+    white-space: normal;
+  }
+
   .hf-key-figure-label {
     display: block;
     font-size: var(--hf-body-font-size);

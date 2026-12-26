@@ -16,3 +16,4 @@
   In 1996/97 zit bijvoorbeeld van een speler met 22 doelpunten er 16 in de verslagen.
   Een gedeelde plaats past niet bij twee sorteringen.
 - **Alternatieven:** de eigen kaart houden; een schakelaar op de kaart; een drempel van 3 doelpunten (dan veel streepjes); een cijfer alleen als de helft van de doelpunten van een speler in de verslagen zit; de kolom alleen bij volledige verslagen (dan valt ze in de meeste oude seizoenen weg); gedeelde plaatsen houden.
+- **Later:** zie _De zin over de doelpuntenmakers telt de keuze, het oordeel het seizoen_ (26 december 2026, #2610): onder de grens voor doelpuntenmakers valt de kolom weg.

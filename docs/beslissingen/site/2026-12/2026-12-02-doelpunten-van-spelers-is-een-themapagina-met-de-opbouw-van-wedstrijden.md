@@ -24,3 +24,4 @@
 - **Alternatieven:** een eigen opbouw voor Spelers; de kaart Topscorers sinds 1990/91 houden naast Doelpuntenmakers bij alle seizoenen; de regel "Op basis van" met de woorden van `BasedOn` ("Van 27 van de 34 wedstrijden kennen we de doelpunten niet.").
 - **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de kolommen zijn even breed, de kaarten en de kerngetallen zijn veranderd, en de zin over de opstellingen staat ook op Doelpunten.
 - **Later:** zie _Elke pagina met vijf kaarten of meer heeft de balk "Op deze pagina:"_ (23 december 2026, #2489): de pagina heeft de balk "Op deze pagina:" als er vijf kaarten of meer staan.
+- **Later:** zie _Een kerngetal dat niet alles telt, zegt van hoeveel het is_ (25 december 2026, #2610): de doelpunten van spelers kunnen "16 van de 104" zijn.

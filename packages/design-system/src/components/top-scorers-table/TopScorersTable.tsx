@@ -139,6 +139,11 @@ export type TopScorersTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
    */
   showMinutesPerGoal?: boolean | undefined
   /**
+   * The column of the places, on by default. Give `false` for a list that is no ranking, such
+   * as the scorers of a season of which we know too few.
+   */
+  showPlaces?: boolean | undefined
+  /**
    * Adds the column Jaren, the years the player was with the club, between the player and the
    * goals, with the `years` of each player. On a narrow place the years stand under the name
    * instead. Like `showMinutesPerGoal`, it gives every player a row of their own, and the
@@ -319,6 +324,8 @@ const onePlayerPerRow = (rows: TopScorersTableRow[]): TopScorersTableRow[] =>
  * goes and the years stand under the name, in the row header; a screen reader gets them once.
  * Every player then has a row of their own, as with `showMinutesPerGoal`.
  *
+ * With `showPlaces={false}` there is no column of the places: the list is no ranking.
+ *
  * With `figure` the list is of something else, such as the assists or the minutes: the places
  * and the bar are the same, and the header and the legend have its icon and word.
  *
@@ -336,6 +343,7 @@ export const TopScorersTable = ({
   scaleTo,
   secondFigure,
   showMinutesPerGoal = false,
+  showPlaces = true,
   showYears = false,
   thirdFigure,
   ...props
@@ -356,7 +364,8 @@ export const TopScorersTable = ({
   const matchesOf = rows.map(matchesOfRow)
   const expandable = matchesOf.some((matches) => matches !== undefined)
   const columns =
-    3 +
+    2 +
+    Number(showPlaces) +
     Number(showYears) +
     Number(secondFigure !== undefined) +
     Number(thirdFigure !== undefined) +
@@ -365,12 +374,14 @@ export const TopScorersTable = ({
 
   const headStart = (
     <>
-      <th className="hf-numeric" scope="col">
-        <abbr title="Plaats">
-          <span aria-hidden="true">#</span>
-          <span className="hf-visually-hidden">plaats</span>
-        </abbr>
-      </th>
+      {showPlaces ? (
+        <th className="hf-numeric" scope="col">
+          <abbr title="Plaats">
+            <span aria-hidden="true">#</span>
+            <span className="hf-visually-hidden">plaats</span>
+          </abbr>
+        </th>
+      ) : null}
       <th scope="col">Speler</th>
       {showYears ? (
         <th className="hf-top-scorers-years-column" scope="col">
@@ -412,6 +423,7 @@ export const TopScorersTable = ({
         showYears && 'hf-top-scorers-years',
         expandable && 'hf-top-scorers-expandable',
         showMinutesPerGoal && 'hf-top-scorers-per-goal',
+        !showPlaces && 'hf-top-scorers-no-places',
         className,
       )}
     >
@@ -469,7 +481,7 @@ export const TopScorersTable = ({
               {rows.map((row, index) => {
                 const cells = (
                   <>
-                    <PlaceCell position={row.position} shared={shared[index]!} />
+                    {showPlaces ? <PlaceCell position={row.position} shared={shared[index]!} /> : null}
                     {nameCells(row)}
                     <td
                       className={classNames(

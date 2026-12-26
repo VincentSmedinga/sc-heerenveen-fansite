@@ -157,3 +157,11 @@ describe('the fact about the origin of the squad', () => {
     expect(foreignPlayersOf([])).toEqual({ foreign: 0, known: 0 })
   })
 })
+
+describe('scorersFactOf of a season with few known scorers (#2610)', () => {
+  it('says of how many goals we know the maker, with no second line of what is missing', () => {
+    const fact = scorersFactOf([{ ...played, goals: [goal('Dijkstra', 1)], goalsFor: 10 }])
+
+    expect(fact).toMatchObject({ missing: undefined, partly: 'We kennen de maker van 1 van de 10 doelpunten.' })
+  })
+})

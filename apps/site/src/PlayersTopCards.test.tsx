@@ -70,7 +70,11 @@ describe('the small cards with a ranking', () => {
   it('show the top scorers of the season with the link to the large card', () => {
     const html = withoutIcons(
       renderToStaticMarkup(
-        <TopScorersShortCard href="/spelers/doelpunten#doelpuntenmakers" matches={matchData.matches} />,
+        <TopScorersShortCard
+          href="/spelers/doelpunten#doelpuntenmakers"
+          // The matches whose scorers we know, so the card ranks them.
+          matches={matchData.matches.filter((match) => match.goals.length > 0)}
+        />,
       ),
     )
 
@@ -170,5 +174,23 @@ describe('the small card Assists under the limit (#2609)', () => {
     expect(plain(html)).toContain('Van de 50 doelpunten zonder strafschop kennen we er bij 6 de assist.')
     expect(html).not.toContain('<li')
     expect(html).not.toContain('href=')
+  })
+})
+
+describe('the small card Topscorers of a season with few known scorers (#2610)', () => {
+  const played = matchData.matches.find((item) => item.goals.some((goal) => goal.ours && !goal.ownGoal))!
+  const scorer = played.goals.find((goal) => goal.ours && !goal.ownGoal)!
+
+  it('has the sentence in place of the first places', () => {
+    const html = renderToStaticMarkup(
+      <TopScorersShortCard
+        href="/spelers/doelpunten#doelpuntenmakers"
+        matches={[{ ...played, goals: [scorer], goalsFor: 10 }]}
+      />,
+    )
+
+    expect(plain(html)).toContain('We kennen de maker van 1 van de 10 doelpunten.')
+    expect(html).not.toContain('hf-bar-list')
+    expect(html).toContain('href="/spelers/doelpunten#doelpuntenmakers"')
   })
 })
