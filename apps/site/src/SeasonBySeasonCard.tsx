@@ -251,6 +251,7 @@ const dash = (missing: string): DataTableCell => ({ missing })
 function seasonRows({
   choice,
   current,
+  leagueTallies,
   places,
   seasons,
   tallies,
@@ -258,6 +259,7 @@ function seasonRows({
 }: {
   choice: CompetitionChoice
   current: string
+  leagueTallies: ReadonlyMap<string, SeasonTally>
   places: readonly FinalPlace[]
   seasons: readonly string[]
   tallies: ReadonlyMap<string, SeasonTally>
@@ -268,10 +270,14 @@ function seasonRows({
   // With the league among the choice, a table with matches says that we played.
   const league = choice === 'all' || choice === 'league'
 
+  // The seasons with fewer league results than the table counts matches.
+  const gaps = new Set(seasons.filter((season) => missingResultsOf(places, [season], leagueTallies).length > 0))
+
   return seasons.map((season) => {
     const place = placeOf.get(season)
     const tally = tallies.get(season)
-    const unknown = unknownResults.has(season) || (tally === undefined && league && (place?.played ?? 0) > 0)
+    const unknown =
+      unknownResults.has(season) || (league && (gaps.has(season) || (tally === undefined && (place?.played ?? 0) > 0)))
     const without = unknown ? notKnown : season === current ? notPlayedYet : notPlayed
     // A 0 of a season with a result we don't know may not be a 0.
     const figure = (value: number): DataTableCell => (value === 0 && unknown ? dash(notKnown) : value)
@@ -454,7 +460,7 @@ export function SeasonsCard(props: SeasonsProps) {
   }
 
   const shown = seasons.slice(0, shownSeasons)
-  const rows = seasonRows({ choice, current, places, seasons: shown, tallies, unknownResults })
+  const rows = seasonRows({ choice, current, leagueTallies, places, seasons: shown, tallies, unknownResults })
 
   return (
     <Card aria-labelledby={seasonsCard.id}>
@@ -491,7 +497,7 @@ export function SeasonsCard(props: SeasonsProps) {
  */
 export function SeasonsList(props: SeasonsProps) {
   const { choice, competitions, current, leagueTallies, places, seasons, tallies, unknownResults } = props
-  const rows = seasonRows({ choice, current, places, seasons, tallies, unknownResults })
+  const rows = seasonRows({ choice, current, leagueTallies, places, seasons, tallies, unknownResults })
 
   return (
     <>

@@ -713,19 +713,20 @@ Toeschouwers (`AttendanceRecordsCard` in `src/AllSeasonsCards.tsx`) heeft in pla
 - De kaart heeft de volgorde van die van een seizoen: onder de lijn een regel met wat ze toont, dan de zin met het gemiddelde en de drukste wedstrijden (`attendanceRecordsOf`, de aantallen vet), dan de tabel "Per seizoen", het nieuwste seizoen bovenaan, en onderaan wat er mist: de wedstrijden zonder aantal, de seizoenen met te weinig aantallen en die zonder publiek.
 - De zin noemt de drukste thuiswedstrijd, en "Het meest ooit" alleen als die uit of op neutraal terrein was.
 - Zonder één punt staan er geen grafiek, regel en tabel.
-  Scheidsrechters in Nederland (`RefereesCard`, #2244) telt de gespeelde wedstrijden die niet Europees zijn per scheidsrechter (`dutchRefereesOf` in `src/referees.ts`), wie ons het vaakst floot bovenaan en bij gelijke aantallen op achternaam zonder tussenvoegsel.
-  Scheidsrechters met evenveel wedstrijden delen een plaats.
-  De kaart staat er bij elke keuze van competitie behalve Europa, en alleen met een wedstrijd met een scheidsrechter.
-  Een seizoen toont iedereen; de tabel sorteert, en op een smalle kaart staan winst, gelijk en verlies achter "Toon meer".
-  Bij alle seizoenen toont ze de eerste 20 plaatsen (`topRefereeCount`), met alle namen die de laatste delen.
-  Die tabel sorteert niet en heeft geen knop: op een smalle kaart ontbreken winst, gelijk en verlies.
-  Toont de kaart niet iedereen, dan eindigt ze met de link "Alle 99 scheidsrechters in Nederland" (`ListLink`, zie _Lijstpagina's_), met het aantal van de pagina, welke competitie ook gekozen is.
-  De lijstpagina (`app/wedstrijden/rondom/scheidsrechters/nederland`) toont iedereen in één tabel met alle kolommen (`RefereesListTable`), zonder keuze van competitie: elke kolom behalve de plaats sorteert, een naam op de achternaam zonder tussenvoegsel, en de plaatsen en namen blijven staan als de tabel opzij schuift (`stickyColumns`).
-  Op beide is de naam in elke rij een link naar Zoeken in wedstrijden, met die scheidsrechter gekozen (`refereeLink`, uit `matchLinksOf`, #1227).
-  De link houdt het seizoen en de keuze van competitie van de pagina vast.
-  Een schermlezer hoort er "toon de 31 wedstrijden onder …" achter.
-  De naam komt uit `referees`, en twee schrijfwijzen van één man tellen als één (#2241).
-  Het aantal in de link is dat van Zoeken, en een scheidsrechter zonder wedstrijd in de keuze heeft geen link.
+
+Scheidsrechters in Nederland (`RefereesCard`, #2244) telt de gespeelde wedstrijden die niet Europees zijn per scheidsrechter (`dutchRefereesOf` in `src/referees.ts`), wie ons het vaakst floot bovenaan en bij gelijke aantallen op achternaam zonder tussenvoegsel.
+Scheidsrechters met evenveel wedstrijden delen een plaats.
+De kaart staat er bij elke keuze van competitie behalve Europa, en alleen met een wedstrijd met een scheidsrechter.
+Een seizoen toont iedereen; de tabel sorteert, en op een smalle kaart staan winst, gelijk en verlies achter "Toon meer".
+Bij alle seizoenen toont ze de eerste 20 plaatsen (`topRefereeCount`), met alle namen die de laatste delen.
+Die tabel sorteert niet en heeft geen knop: op een smalle kaart ontbreken winst, gelijk en verlies.
+Toont de kaart niet iedereen, dan eindigt ze met de link "Alle 99 scheidsrechters in Nederland" (`ListLink`, zie _Lijstpagina's_), met het aantal van de pagina, welke competitie ook gekozen is.
+De lijstpagina (`app/wedstrijden/rondom/scheidsrechters/nederland`) toont iedereen in één tabel met alle kolommen (`RefereesListTable`), zonder keuze van competitie: elke kolom behalve de plaats sorteert, een naam op de achternaam zonder tussenvoegsel, en de plaatsen en namen blijven staan als de tabel opzij schuift (`stickyColumns`).
+Op beide is de naam in elke rij een link naar Zoeken in wedstrijden, met die scheidsrechter gekozen (`refereeLink`, uit `matchLinksOf`, #1227).
+De link houdt het seizoen en de keuze van competitie van de pagina vast.
+Een schermlezer hoort er "toon de 31 wedstrijden onder …" achter.
+De naam komt uit `referees`, en twee schrijfwijzen van één man tellen als één (#2241).
+Het aantal in de link is dat van Zoeken, en een scheidsrechter zonder wedstrijd in de keuze heeft geen link.
 
 Stadions (`StadiumsCard`, #2245) telt de gespeelde wedstrijden die geen thuiswedstrijd waren, uit en op neutraal terrein, per stadion (`awayStadiumsOf` in `src/away-stadiums.ts`, uit `listAwayStadiumMatches` van `@fansite/db/stadiums`), het stadion met de meeste wedstrijden bovenaan en bij gelijke aantallen op naam.
 Het stadion heet zoals het nu heet, met de plaats erachter, en een stadion van twee clubs is één rij.

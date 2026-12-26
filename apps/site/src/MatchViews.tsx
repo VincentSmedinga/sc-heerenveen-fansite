@@ -7,6 +7,7 @@ import type {
 } from '@fansite/db/queries'
 import type { BarChartPair, DataTableCell, FormResult, MarkRowMark, TopScorersTableMatch } from '@fansite/design-system'
 
+import { isAtHome, isAway } from '@fansite/db/venue'
 import {
   averagesOf,
   BarChart,
@@ -690,6 +691,28 @@ export function AttendanceCard({
   )
 }
 
+/**
+ * Why a side of the card Thuis en uit without a match has a dash: we don't know the result of
+ * what we played there, or we played nothing there, "yet" only in the season going on.
+ */
+function emptySideDash(
+  matches: PublicMatch[],
+  choice: CompetitionChoice,
+  [home, away]: readonly [number, number],
+  current: boolean,
+) {
+  const unknown = matches.some(
+    (match) =>
+      match.status === 'result_unknown' &&
+      countsFor(match.competition, choice) &&
+      ((home === 0 && isAtHome(match)) || (away === 0 && isAway(match))),
+  )
+
+  return unknown
+    ? 'Een streepje: daar kennen we van geen wedstrijd de uitslag.'
+    : `Een streepje: daar hebben we ${current ? 'nog ' : ''}geen wedstrijd gespeeld.`
+}
+
 /** The columns of the card Thuis en uit: an icon in the header and the word in the legend. */
 const venueColumns = [tableColumns.home, tableColumns.away] as const
 
@@ -769,7 +792,14 @@ export function HomeAwayCard({
             sortable={false}
           />
           {[home, away].some((side) => side.played === 0) && (
-            <Text appearance="meta">Een streepje: daar hebben we nog geen wedstrijd gespeeld.</Text>
+            <Text appearance="meta">
+              {emptySideDash(
+                matches,
+                competition,
+                [home.played, away.played],
+                season === undefined && since === undefined,
+              )}
+            </Text>
           )}
           {/* A match on neutral ground is in neither column (#1855): say so. */}
           {neutral > 0 && <Text appearance="meta">Een wedstrijd op neutraal terrein telt bij geen van beide.</Text>}

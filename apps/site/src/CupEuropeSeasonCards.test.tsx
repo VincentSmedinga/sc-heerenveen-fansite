@@ -228,6 +228,7 @@ describe('the card Per seizoen on Beker', () => {
       '–niet bekend',
       'Voorbeeld United thuis, uitslag onbekend',
     ])
+    expect(html).toContain('Een streepje: hoe ver we kwamen weten we niet.')
     expect(html).not.toContain(footnote)
   })
 
@@ -269,6 +270,18 @@ describe('the card Per seizoen on Europa', () => {
       ['2000/01', 'Champions League', `–niet bekend*, ${footnote}`],
     ])
     expect(html).toContain(`<span aria-hidden="true">*</span> ${footnote}`)
+  })
+
+  it("says under the table what a dash means, for a season of which we don't know how far we got", () => {
+    const html = renderToStaticMarkup(
+      <EuropeBySeasonCard
+        current="2026/27"
+        seasons={[{ progress: { kind: 'unknown' }, season: '2000/01', tournaments: ['Champions League'] }]}
+      />,
+    )
+
+    expect(html).toContain('Een streepje: hoe ver we kwamen weten we niet.')
+    expect(europeCard()).not.toContain('Een streepje: hoe ver we kwamen weten we niet.')
   })
 
   it('puts the tournament behind Toon meer', () => {

@@ -49,6 +49,21 @@ const matchesOf = Array.from({ length: 34 }, (_, index) =>
   ),
 )
 
+describe('PlacePerRoundCard with a round without a place', () => {
+  const sentence = 'Een streepje: de plek na die ronde kennen we niet.'
+
+  it('has a dash with its hidden word in the table, and says under it what it means', () => {
+    const html = render(gap)
+
+    expect(tablesOf(html).join('')).toContain('<span class="hf-visually-hidden">niet bekend</span>')
+    expect(html).toContain(sentence)
+  })
+
+  it('says nothing of a dash when every round played has a place', () => {
+    expect(render(full)).not.toContain(sentence)
+  })
+})
+
 describe('PlacePerRoundCard with head coaches', () => {
   const coaches = [staff('Robin van Persie', '2026-07-01'), staff('Henk Brugge', '2026-10-01', true)]
   const renderWith = (list: PublicStaff[]) =>

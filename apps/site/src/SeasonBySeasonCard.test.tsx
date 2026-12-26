@@ -374,6 +374,14 @@ describe('the card De seizoenen with league results we miss', () => {
     expect(html.match(/kennen we de uitslag niet/g)).toHaveLength(2)
   })
 
+  it('has a dash, not a 0, in a season with league results we miss', () => {
+    const none = new Map([...tallies, ['2023/24', { drawn: 0, goalsAgainst: 1, goalsFor: 0, lost: 1, won: 0 }]])
+    const rowOf = (html: string) => html.match(/<tr[^>]*>(?:(?!<\/tr>).)*?2023\/24(?:(?!<\/tr>).)*<\/tr>/s)![0]
+
+    expect(rowOf(table({ leagueTallies: gaps, tallies: none }))).toContain('niet bekend')
+    expect(rowOf(table({ tallies: none }))).not.toContain('niet bekend')
+  })
+
   it.each(['cup', 'europe', 'playoffs'] as const)('says nothing of it with %s', (choice) => {
     expect(table({ choice, leagueTallies: gaps })).not.toContain('kennen we de uitslag niet')
   })

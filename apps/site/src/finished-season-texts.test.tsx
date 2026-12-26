@@ -121,6 +121,37 @@ describe('the captions of tables for a screen reader in a season that is over', 
     )
   })
 
+  it('says why Thuis en uit has a dash, with "nog" only in the current season', () => {
+    const home = [match(1)]
+
+    expect(plain(html(<HomeAwayCard competition="all" matches={home} surface="default" />))).toContain(
+      'Een streepje: daar hebben we nog geen wedstrijd gespeeld.',
+    )
+    expect(plain(html(<HomeAwayCard competition="all" matches={home} season={over} surface="default" />))).toContain(
+      'Een streepje: daar hebben we geen wedstrijd gespeeld.',
+    )
+    expect(plain(html(<HomeAwayCard competition="all" matches={matches} surface="default" />))).not.toContain(
+      'Een streepje',
+    )
+  })
+
+  it('says we know no result where Thuis en uit lacks only the result', () => {
+    const unknown = [match(1), match(2, { goalsAgainst: null, goalsFor: null, home: false, status: 'result_unknown' })]
+
+    expect(plain(html(<HomeAwayCard competition="all" matches={unknown} season={over} surface="default" />))).toContain(
+      'Een streepje: daar kennen we van geen wedstrijd de uitslag.',
+    )
+  })
+
+  it('says under Toeschouwers what a dash means', () => {
+    const crowd = [match(1, { attendance: 5000 }), match(2, { attendance: null })]
+
+    expect(plain(html(<AttendanceCard competition="all" matches={crowd} />))).toContain(
+      'Een streepje: van die wedstrijd kennen we het aantal niet.',
+    )
+    expect(plain(html(<AttendanceCard competition="all" matches={crowd.slice(0, 1)} />))).not.toContain('Een streepje')
+  })
+
   it('names the season on Verloop van het seizoen', () => {
     expect(html(<SeasonCard matches={matches} season={over} surface="warm" />)).toContain(
       'Uitslagen van sc Heerenveen in 2007/08 per speelronde, met de punten',

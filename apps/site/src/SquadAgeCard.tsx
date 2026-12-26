@@ -101,7 +101,7 @@ export function SquadAgeCard({ age, seasonHref }: { age: SquadAge; seasonHref: S
             // On the narrowest screens the players go behind the button, so the table fits
             // on 320 pixels with the age.
             columns={[{ date: true, name: 'Seizoen' }, { more: 'narrowest', name: 'Spelers' }, 'Leeftijd']}
-            rows={seasons.toReversed().map(({ average, incomplete: unsure, known, players: squad, season }) => {
+            rows={seasons.toReversed().map(({ average, incomplete: unsure, players: squad, season }) => {
               const href = seasonHref(season)
 
               return {
@@ -109,7 +109,7 @@ export function SquadAgeCard({ age, seasonHref }: { age: SquadAge; seasonHref: S
                   squad,
                   average === undefined
                     ? // Fewer than three birth dates give no age (see `fewestBirthDates`).
-                      { missing: known === 0 ? 'niet bekend' : 'te weinig geboortedatums bekend' }
+                      { missing: 'niet bekend' }
                     : { sortValue: average, text: ageText(average) },
                 ],
                 ...(unsure ? { footnote: incompleteFootnote } : {}),

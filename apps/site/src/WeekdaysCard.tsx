@@ -93,9 +93,6 @@ export function WeekdaysCard({
         sortable={false}
       />
       {leagueOnly && <PointsLine points={points} />}
-      {leagueOnly && tallies.some(([, row]) => row.played === 0) && (
-        <Text appearance="meta">Een streepje: toen hebben we niet gespeeld, dus er is geen gemiddelde.</Text>
-      )}
       <Text appearance="meta">
         {`Telt de gespeelde wedstrijden met een uitslag in ${counts}.`}
         {by === 'uur van de aftrap' && ' De aftrap is in Nederlandse tijd: 14:30 telt bij 14 uur.'}
