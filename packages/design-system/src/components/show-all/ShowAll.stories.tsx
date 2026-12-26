@@ -84,6 +84,10 @@ const meta = preview.meta({
       description:
         'Een tabel, een `PredictionList`, een `PlayerList` of een `List` met lijnen met alle regels, met de legenda.',
     },
+    closedNote: {
+      control: 'text',
+      description: 'Een zin over wat de dichte lijst weglaat. Als de lijst open is, gaat hij weg.',
+    },
     lessLabel: { control: 'text', description: 'De tekst van de knop als de lijst open is.' },
     moreLabel: { control: 'text', description: 'De tekst van de knop als de lijst dicht is. Hij zegt wat erbij komt.' },
     narrow: {
@@ -155,6 +159,25 @@ export const WithLinedList = meta.story({
     await expect(canvas.getByText('Coevorden', { exact: false })).not.toBeVisible()
     await userEvent.click(canvas.getByRole('button', { name: 'Toon alle 4 wedstrijden' }))
     await expect(canvas.getByText('Coevorden', { exact: false })).toBeVisible()
+  },
+})
+
+export const WithNote = meta.story({
+  args: {
+    children: ranking,
+    closedNote: '7 spelers met hetzelfde cijfer',
+    moreLabel: 'Toon alle 7 spelers',
+    shown: 0,
+    total: players.length,
+  },
+  name: 'Met een zin in plaats van regels',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
+    await expect(canvas.getByText('Teun Kladblok')).not.toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Toon alle 7 spelers' }))
+    await expect(canvas.getByText('Teun Kladblok')).toBeVisible()
+    await expect(canvas.queryByText('7 spelers met hetzelfde cijfer')).toBeNull()
   },
 })
 

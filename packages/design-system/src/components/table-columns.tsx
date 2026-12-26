@@ -70,7 +70,8 @@ export type TableColumn = {
  * `substituteGoals` (`doelpunten als invaller`).
  *
  * The lists of all time of the players have `hattricks` and `penalties` (the penalties they
- * scored). The seasons in the squad are `seasons`.
+ * scored). The seasons in the squad are `seasons`. The ranking of the players by their
+ * doubles has `doubles` (`dubbelslagen`).
  *
  * The table that sets the matches at home beside those away has `home` and `away`.
  *
@@ -84,6 +85,7 @@ export const tableColumns = {
   away: { icon: 'away', name: 'uit' },
   cleanSheets: { icon: 'cleanSheets', name: 'de nul' },
   conceded: { icon: 'conceded', name: 'tegendoelpunten' },
+  doubles: { icon: 'doubles', name: 'dubbelslagen' },
   drawn: { icon: 'drawn', name: 'gelijk' },
   goalDifference: { icon: 'goalDifference', name: 'doelsaldo' },
   goalInvolvement: { icon: 'goalInvolvement', name: 'doelpunten en assists' },

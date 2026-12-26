@@ -18,3 +18,5 @@
   - **Niet veranderd, want het gaat niet over het seizoen:** "Gegevens nog niet beschikbaar" bij een wedstrijd zonder uitslag (het gaat over de gegevens van die wedstrijd, en op de kopie van acceptatie van 25 november 2026 heeft geen afgelopen seizoen een wedstrijd die nog moet komen), de zinnen op de pagina van een speler en van een verslag, en de voetnoot "van dit seizoen" bij een seizoen in Clubtopscorer per seizoen op de pagina van alle seizoenen.
   - **Een kaart zonder pagina:** `LeaguePlaceCard` staat op geen enkele pagina en blijft zoals ze was; #1854 ruimt ze op.
 - **Later:** de regel "Bron: …" van de zoekpagina is weg: ze heeft de uitklap met alle artikelen (24 december 2026, _Elke pagina met gegevens van Wikipedia noemt al haar artikelen_ in `redactie/`).
+- **Later:** een deel zonder hattrick of dubbelslag valt sinds 26 december 2026 weg, dus die delen zeggen geen "Geen" of "Nog geen" meer (#2653).
+  Zie [Hattricks en strafschoppen zijn bij een seizoen ook ranglijsten](2026-12-26-hattricks-en-strafschoppen-zijn-bij-een-seizoen-ook-ranglijsten.md).

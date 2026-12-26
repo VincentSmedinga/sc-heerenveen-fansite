@@ -924,7 +924,7 @@ Negentig minuten telt de wedstrijden waarin een speler in de basis stond, niet w
 De tabel Alle spelers heeft de kolommen minuten, basis, gewisseld, ingevallen, doelpunten, assists, geel en rood, in die volgorde.
 Ze lezen alleen de verslagen (`getSeasonReportFigures` in `src/season-report-figures.ts`, vijf minuten bewaard per seizoen en keuze, met `readPlayerReportStats` van `@fansite/db/match-reports`), volgen de schakelaar, en zeggen onder de kaart van hoeveel gespeelde wedstrijden ze geen verslag met onze elf basisspelers hebben, met "Bron: eigen administratie".
 `src/report-figures.ts` zet de cijfers in volgorde: de top 5 met gedeelde plekken (`rankedPlaces`, zie hieronder) en de rijen van de tabel op minuten en dan naam (`figureRows`).
-Deze kaarten knippen hun top 5 op dezelfde manier (`cutTopPlaces` in `src/top-places.ts`, #2611): de ranglijsten van Speeltijd en Doelpunten (ook Matchwinnaars), Hattricks en strafschoppen over alle seizoenen, Meeste seizoenen in de selectie, Doelpuntenmakers tegen een club en "Het vaakst" van Onze schutters.
+Deze kaarten knippen hun top 5 op dezelfde manier (`cutTopPlaces` in `src/top-places.ts`, #2611): de ranglijsten van Speeltijd en Doelpunten (ook Matchwinnaars), Hattricks en strafschoppen, Meeste seizoenen in de selectie, Doelpuntenmakers tegen een club en "Het vaakst" van Onze schutters.
 Vaakst raak tegen op de pagina van een speler volgt dezelfde regel bij vier clubs.
 Een gelijke stand op de rand blijft staan tot drie namen; een grotere groep wordt een zin, zoals "en 8 spelers met één kaart" (`restSentence`).
 Slaat de redactie een verslag als `klaar` op, dan bewaart `saveReport` elke speler wiens doelpunten in de verslagen afwijken van de tabel van Wikipedia als een rij in `player_stat_differences` (`compareReportGoals`, #974).
@@ -995,10 +995,14 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Volgen we elke zege met één doelpunt verschil, dan had geen zege een matchwinnaar; anders kennen we er geen.
   De kaart volgt de keuze van de competitie, en de beslissingen staan in `docs/beslissingen/redactie/`.
 - **De kaart Hattricks en strafschoppen** (`#hattricks-en-strafschoppen`, `src/PlayerGoalsCards.tsx`, #2485) staat zacht in de smalle kolom.
-  Bij een seizoen (`SeasonHattricksAndPenaltiesCard`) zijn de delen Hattricks, Dubbelslagen (uit `specialGoalsOf`) en Strafschoppen.
-  Bij alle seizoenen (`AllTimeHattricksAndPenaltiesCard`) zijn het Hattricks (het aantal, de top 5 en de link naar de lijstpagina) en Strafschoppen (de top 5, de zin en bij meer dan vijf spelers de link naar de lijstpagina).
-  Zonder hattrick valt dat deel weg, zonder doelpunt de hele kaart.
-  De regel over de gegevens staat één keer, onderaan.
+  Bij een seizoen (`SeasonHattricksAndPenaltiesCard`) zijn de delen Hattricks, Dubbelslagen (uit `specialGoalsOf`) en Strafschoppen (uit `penaltiesOf`).
+  Bij alle seizoenen (`AllTimeHattricksAndPenaltiesCard`) zijn het Hattricks en Strafschoppen.
+  Elk deel is een ranglijst, geknipt als de andere top vijf (`cutTopPlaces`), en bij Strafschoppen staat de zin met het aandeel eronder.
+  Bij een seizoen toont een knop de rest (`ShowAll`), en zolang hij dicht is staat er de zin over een grote groep.
+  Zonder JavaScript staan alle spelers er.
+  Bij alle seizoenen linkt de kaart naar de lijstpagina's: altijd naar die van de hattricks, en bij meer dan vijf spelers naar die van de strafschoppen.
+  Zonder hattrick of dubbelslag valt dat deel weg, zonder doelpunt de hele kaart.
+  De regel over de gegevens staat één keer, onderaan, daaronder de links.
 - **De kaarten Records, Hattricks en strafschoppen** nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden (`playerRecordsOf`, `hattricksOf` en `penaltiesOf` in `src/all-time-players.ts`).
   De geboortedatums en de adressen van de pagina's van de wedstrijden komen uit `src/player-goal-data.ts`.
   Kan de pagina ze niet lezen, dan toont ze de kaarten zonder, en logt ze de fout.

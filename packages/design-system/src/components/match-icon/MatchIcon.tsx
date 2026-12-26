@@ -25,6 +25,7 @@ export const matchIconNames = [
   'away',
   'cleanSheets',
   'conceded',
+  'doubles',
   'drawn',
   'goalDifference',
   'goalInvolvement',
@@ -210,6 +211,13 @@ const drawings: Record<MatchIconName, () => ReactNode> = {
     <Badged colour="loss" sign="minus">
       <Football />
     </Badged>
+  ),
+  // Two balls, one for each goal, drawn as the three of the hattricks.
+  doubles: () => (
+    <>
+      <Football cx={4.6} cy={8} detail={false} r={3.4} />
+      <Football cx={11.4} cy={8} detail={false} r={3.4} />
+    </>
   ),
   drawn: () => (
     <Badged colour="draw" sign="equals">

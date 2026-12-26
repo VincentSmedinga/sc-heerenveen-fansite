@@ -1,10 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { AllTimeHattricksAndPenaltiesCard } from './PlayerGoalsCards'
+import { AllTimeHattricksAndPenaltiesCard, SeasonHattricksAndPenaltiesCard } from './PlayerGoalsCards'
 
-// The part Hattricks of the card Hattricks en strafschoppen of all seasons has a link to the
-// page that has them all (#2059, #2485). The card is made up.
+// The card Hattricks en strafschoppen of all seasons and of a season (#2059, #2485, #2653).
+// The cards are made up.
 
 const goals = {
   allGoals: 9,
@@ -31,7 +31,7 @@ const cardOf = (total: number, competition: 'all' | 'cup' = 'all', scorers = 0) 
   )
 
 const linkOf = (html: string) => {
-  const [, href, words] = /<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/s.exec(html.split('</h3>')[1] ?? '') ?? []
+  const [, href, words] = /<a [^>]*href="(\/spelers[^"]*hattricks[^"]*)"[^>]*>(.*?)<\/a>/s.exec(html) ?? []
 
   return [href, words?.replaceAll(/<[^>]*>/g, '')]
 }
@@ -53,6 +53,15 @@ describe('AllTimeHattricksAndPenaltiesCard', () => {
     expect(html.replaceAll(/<[^>]*>/g, '')).toContain('Alle 30 spelers met een benutte strafschop')
     expect(html.indexOf('kennen we de doelpunten niet')).toBeLessThan(html.indexOf('/strafschoppen?'))
     expect(cardOf(0, 'all', 5)).not.toContain('/spelers/doelpunten/strafschoppen')
+  })
+
+  it('has both links last, under the line of data (#2653)', () => {
+    const html = cardOf(3, 'all', 30)
+    const data = html.indexOf('kennen we de doelpunten niet')
+
+    expect(data).toBeGreaterThan(html.indexOf('Strafschoppen</h3>'))
+    expect(html.indexOf('/doelpunten/hattricks')).toBeGreaterThan(data)
+    expect(html.indexOf('/doelpunten/strafschoppen')).toBeGreaterThan(html.indexOf('/doelpunten/hattricks'))
   })
 
   it('has no closed block with every hattrick', () => {
@@ -92,5 +101,58 @@ describe('a group too large for the top five on the card (#2611)', () => {
     expect(html).toContain('>6 spelers met 2 strafschoppen</p>')
     expect(html).not.toContain('<table')
     expect(html).not.toContain('Proef0')
+  })
+})
+
+describe('SeasonHattricksAndPenaltiesCard (#2653)', () => {
+  const scorers = (count: number, times: number) =>
+    Array.from({ length: count }, (_, index) => ({
+      id: `player:${times}:${index}`,
+      player: `Jan Proef${index}`,
+      surname: `Proef${index}`,
+      times,
+    }))
+
+  const seasonCard = (props: Partial<Parameters<typeof SeasonHattricksAndPenaltiesCard>[0]>) =>
+    renderToStaticMarkup(
+      <SeasonHattricksAndPenaltiesCard
+        competition="all"
+        competitions={[]}
+        doubles={[]}
+        goals={{ ...goals, goals: 48, penalties: 1 }}
+        hattricks={[]}
+        matches={[]}
+        penaltyScorers={[]}
+        season="2024/25"
+        {...props}
+      />,
+    )
+
+  it('has the top five in the table and every player behind the button, named after its part', () => {
+    const doubles = [...scorers(2, 3), ...scorers(2, 2), ...scorers(8, 1)]
+    const html = seasonCard({ doubles })
+
+    expect(html).toContain('>18 dubbelslagen</p>')
+    expect(html).toContain('>en 8 spelers met één dubbelslag</p>')
+    expect(html.replaceAll(/<[^>]*>/g, '')).toContain('Toon alle 12 spelers met een dubbelslag')
+    // The first two places show, and the third waits for the button.
+    expect(html).toContain(':nth-child(n + 3)')
+    expect(html).toContain('Proef7')
+  })
+
+  it('has a sentence and the button only when the first place is too large for the top five', () => {
+    const html = seasonCard({ hattricks: scorers(6, 1) })
+
+    expect(html).toContain('>6 spelers met één hattrick</p>')
+    expect(html.replaceAll(/<[^>]*>/g, '')).toContain('Toon alle 6 spelers met een hattrick')
+    expect(html).toContain(':not(style, .hf-show-all-note, .hf-show-all-button)')
+  })
+
+  it('has no button when every player is in the top five', () => {
+    const html = seasonCard({ penaltyScorers: [{ id: 'a', position: 1, scorer: scorers(1, 1)[0]!, times: 1 }] })
+
+    expect(html).toContain('<table')
+    expect(html).not.toContain('<button')
+    expect(html).toContain('>1 van de 48 doelpunten was een strafschop (2%)</p>')
   })
 })
