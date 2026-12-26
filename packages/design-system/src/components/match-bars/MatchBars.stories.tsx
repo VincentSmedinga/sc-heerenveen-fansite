@@ -144,7 +144,7 @@ export const FewPlaces = meta.story({
     <div style={{ maxInlineSize: '24rem' }}>
       <Card aria-labelledby="beker-een" surface="soft">
         <Heading id="beker-een" level={2}>
-          Basis of bank
+          Wedstrijden in de beker
         </Heading>
         <MatchBars {...args} />
         <MatchBars.Legend

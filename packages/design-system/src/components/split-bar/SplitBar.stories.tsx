@@ -79,9 +79,8 @@ export const HowHePlayed = meta.story({
         </Heading>
         <SplitBar {...args} />
         <SplitBar.Legend parts={played} />
-        <Text>
-          In 71 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 18 keer werd hij gewisseld, 9 keer viel hij in
-          en 2 keer werd hij weggestuurd. 11 keer bleef hij op de bank.
+        <Text className="hf-visually-hidden">
+          De hele wedstrijd 71, gewisseld 18, ingevallen 9, weggestuurd 2, op de bank 11.
         </Text>
       </Card>
     </div>

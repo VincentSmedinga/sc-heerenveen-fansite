@@ -277,6 +277,14 @@ describe('the card Basis of bank', () => {
     expect(html).toContain('Wie op de bank zat, weten we sinds 2020/21.')
   })
 
+  it('says both what limits the card in one line', () => {
+    const html = renderToStaticMarkup(<PlayerHowCard how={how({ benched: 3, played: 131, playedBeforeBench: true })} />)
+
+    expect(html).toContain(
+      '>Wie op de bank zat, weten we sinds 2020/21. Van 31 van de 131 wedstrijden kennen we de opstelling niet.</p>',
+    )
+  })
+
   it('keeps a bar with one part a bar', () => {
     const html = renderToStaticMarkup(
       <PlayerHowCard how={how({ cameOn: 0, counted: 30, substituted: 0, whole: 30 })} />,

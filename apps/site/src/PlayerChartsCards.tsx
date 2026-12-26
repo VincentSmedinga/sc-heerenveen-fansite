@@ -122,10 +122,12 @@ export function PlayerHowCard({
           </List>
         </>
       )}
-      {how.benched > 0 && how.playedBeforeBench ? (
-        <Text appearance="meta">{`Wie op de bank zat, weten we sinds ${benchKnownFrom}.`}</Text>
-      ) : null}
-      <DataLine missing={[missingData(how.counted, how.played, 'de opstelling')]} />
+      <DataLine
+        missing={[
+          how.benched > 0 && how.playedBeforeBench && `Wie op de bank zat, weten we sinds ${benchKnownFrom}.`,
+          missingData(how.counted, how.played, 'de opstelling'),
+        ]}
+      />
     </Card>
   )
 }
