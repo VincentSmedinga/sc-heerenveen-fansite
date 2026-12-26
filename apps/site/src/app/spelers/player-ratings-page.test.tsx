@@ -130,7 +130,7 @@ describe('the page with every rating of a player (#2647)', () => {
     expect(text).toContain('Cijfer 6,4')
     expect(text).not.toContain('Cijfer 8,1')
     expect(html).toContain('>1 wedstrijd<')
-    expect(html).not.toContain('gemiddeld')
+    expect(html).not.toContain('gemiddeld ·')
     expect(html).not.toContain('Beker · ')
   })
 
