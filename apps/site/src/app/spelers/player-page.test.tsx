@@ -240,6 +240,27 @@ describe('the card Wedstrijd voor wedstrijd (#1880, #2474)', () => {
     expect(html).not.toContain('Wed\u00ADstrijd voor wed\u00ADstrijd')
     expect(bar).not.toContain('Wedstrijd voor wedstrijd')
   })
+
+  it('links the season of its rows to Speeltijd of that season, with the choice (#2649)', async () => {
+    // A fifth match in the Eredivisie, so the card is there with that choice too.
+    const matches = [1, 2, 3, 4, 5].map((id) => matchOf(id, 'Eredivisie'))
+    const league = {
+      ...facts,
+      appearances: matches.map((match) => ({ ...cupFacts.appearances[0]!, match })),
+      clubMatches: matches.map((match) => ({ ...match, counted: true, extraTime: false })),
+      matchCounts: [{ played: 5, reported: 5, season: '2003/04' }],
+    }
+
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({ ...league, goals: cupFacts.goals })
+    vi.mocked(loadPlayerSeasons).mockResolvedValue(playerSeasonsOf(league))
+
+    const html = await render({}, { competitie: 'eredivisie' })
+    const card = html.slice(html.indexOf('aria-labelledby="wedstrijd-voor-wedstrijd"'))
+
+    expect(card.slice(0, card.indexOf('</section>'))).toContain(
+      '<a href="/spelers/speeltijd/2003-04?competitie=eredivisie"><span class="hf-visually-hidden">Speeltijd van </span>2003/04</a>',
+    )
+  })
 })
 
 describe('the switch of the table Per seizoen', () => {

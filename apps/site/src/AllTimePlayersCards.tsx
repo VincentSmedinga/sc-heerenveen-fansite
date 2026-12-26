@@ -329,10 +329,10 @@ const recordNames = [
  * The card Records of the page with all seasons: the most goals in a season and in a match, the
  * youngest and the oldest scorer and the fastest goal. Each record has its figure large, with
  * the word it counts under it, and beside it one line per player with the season or the match
- * (see `RecordList`). The match is the only link of a line, when it has a page (`reportHrefs`,
- * by season, competition and round); a record of a season links to its Doelpunten (#2649,
- * `seasonHref`). Players who share a record are all in its list. A record
- * the data has nothing for is left out.
+ * (see `RecordList`). A line has at most one link: to the match, when it has a page
+ * (`reportHrefs`, by season, competition and round), or to Doelpunten of the season (#2649,
+ * `seasonHref`). Players who share a record are all in its list. A record the data has nothing
+ * for is left out.
  *
  * It is soft, at the top of the right column of the theme page Doelpunten of a season, and
  * white in the main column with all seasons (`surface`). A line under it says for how many

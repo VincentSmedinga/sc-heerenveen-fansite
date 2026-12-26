@@ -33,3 +33,4 @@
   De rijen, de balkjes, Niet gespeeld en het label boven de rij blijven zoals hierboven.
 - **Later:** zie _De balkjes van `MatchBars` zijn 22 pixels hoog, met 11 pixels tussen de rijen_ (23 december 2026).
   De pagina zegt de aantallen niet meer in een tabel maar in een verborgen zin per rij.
+- **Later:** het seizoen voor een rij kan een link zijn; dan bereik je die met het toetsenbord en een schermlezer, en blijft de rest verborgen. Zie _Een seizoen linkt naar het onderwerp van de kaart_ (26 december 2026).

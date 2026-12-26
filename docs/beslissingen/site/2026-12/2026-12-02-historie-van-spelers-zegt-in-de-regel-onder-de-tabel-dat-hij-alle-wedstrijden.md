@@ -17,3 +17,4 @@
   Een nul bij de landen zou de bezoeker iets verkeerds vertellen.
 - **Alternatieven:** de zin onder de kop van de kaart; geen zin, omdat alles op de pagina alles telt; een nul bij de landen; een eigen linktekst "Doelpunten van 2024/25", die een wijziging in het designsysteem vraagt en een eigen issue is.
 - **Later:** sinds #1897 staat Leeftijd van de selectie in de tweede kolom, ook als Meeste seizoenen in de selectie naar de eerste kolom gaat.
+- **Later:** een seizoen in een gewone tabel kan nu ook woorden voor de link krijgen die alleen een schermlezer hoort. Zie _Een seizoen linkt naar het onderwerp van de kaart_ (26 december 2026).
