@@ -27,4 +27,13 @@ describe('season-picker.css', () => {
       /\.hf-season-picker-field \{[^}]*> select \{[^}]*--hf-select-list-rows: 8\.5;/su,
     )
   })
+
+  it('takes the button and the sight of the label away from the first paint where script is on (#2627)', () => {
+    const scripted = css.slice(css.indexOf('@media screen and (scripting: enabled)'), paperStart)
+
+    expect(scripted).toMatch(/\.hf-season-picker-row > button \{\s*display: none;\s*\}/u)
+    expect(scripted).toMatch(
+      /\.hf-season-picker-field > label \{[^}]*clip-path: inset\(50%\);[^}]*position: absolute;/u,
+    )
+  })
 })

@@ -68,12 +68,14 @@ for (const { heading, path } of pickerPages) {
 
       const list = listOf(page)
 
+      await hydrated(page)
       await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeHidden()
       await expect(list).toHaveAccessibleDescription(/De pagina wisselt direct van seizoen/)
     })
 
     test('changes the page at once when a season is chosen with the mouse', async ({ page }) => {
       await page.goto(path)
+      await hydrated(page)
       await listOf(page).selectOption(slug)
 
       await expect(page).toHaveURL(new RegExp(`${path}/${slug}$`))
@@ -82,6 +84,7 @@ for (const { heading, path } of pickerPages) {
 
     test('does not change the page at the keys that choose, and changes it at Enter', async ({ page }) => {
       await page.goto(path)
+      await hydrated(page)
 
       const list = listOf(page)
       const address = page.url()
@@ -100,6 +103,7 @@ for (const { heading, path } of pickerPages) {
 
     test('puts the season of the page back when the keyboard leaves the list without Enter', async ({ page }) => {
       await page.goto(path)
+      await hydrated(page)
 
       const list = listOf(page)
       const current = await list.inputValue()

@@ -609,8 +609,9 @@
    * is under 25rem, which is a little more than the widest of these tables needs with all its
    * columns, such as the crowds against a club with the competition (the
    * card of a phone is about 20rem, the card beside the sidebar of a desktop about 28rem), the
-   * columns are hidden and the button is there, but only once the script has run
-   * (`data-ready`): without it every column stays and the button does not exist. With
+   * columns are hidden and the button is there, once the script has run (`data-ready`), and
+   * before that where script is on (see further down). Without script every column stays and
+   * the button does not show. With
    * `button={false}` there is no button at all, and the server sends `data-ready` itself, so the
    * columns are hidden without the script too. A hidden column is gone for a screen reader as
    * well (`display: none`), so the table reads as shown.
@@ -750,6 +751,88 @@
   @container hf-data-table-more (inline-size < 18.375rem) {
     .hf-data-table-more:is([data-open], :not([data-ready])) .hf-data-table td.hf-cell-breaks {
       white-space: normal;
+    }
+  }
+}
+
+@layer hf.components {
+  /*
+   * Where script is on, the columns are hidden from the first paint and not only once the
+   * script has run (`:not([data-ready])`), so the page has its height at once and a link to a
+   * card further down ends up on that card (#2627). The button has its place too, but does not
+   * work yet, so it can't be seen, reached with Tab or heard (`visibility: hidden`). The rules
+   * are those of the table once the script has run, closed. The ones further up for a table
+   * without script (a name under its flag, a score that breaks) are undone here. A browser
+   * that does not know `scripting` waits for `data-ready`.
+   */
+  @media screen and (scripting: enabled) {
+    /*
+     * As heavy as the rule that puts a name under its flag, so it wins: `:is` keeps the two
+     * `:not`s apart, which a single `:not` with a list would count as one.
+     */
+    .hf-data-table-more:is(:not([data-ready])):not(.hf-card-share-copy *)
+      :is(.hf-data-table, .hf-bar-table)
+      tbody
+      th
+      :is(.hf-player-name-numbered, .hf-player-name-link, .hf-country-name) {
+      flex-wrap: nowrap;
+    }
+
+    /*
+     * A header that becomes a button to sort is at least as wide as that button (the rule of
+     * `.hf-data-table-sort`), or the columns shift once the script has run. Only
+     * SortableDataTable has this class, and after the script its buttons are as wide as this.
+     */
+    .hf-data-table-sortable thead th:not(:first-child) {
+      min-inline-size: 1.5rem;
+    }
+
+    .hf-data-table-more:not([data-ready]) .hf-data-table td.hf-cell-breaks {
+      white-space: nowrap;
+    }
+
+    @container hf-data-table-more (inline-size < 25rem) {
+      .hf-data-table-more:not([data-ready]):has(th.hf-more-column) .hf-data-table-more-button {
+        display: inline-block;
+        visibility: hidden;
+      }
+
+      .hf-data-table-more:not([data-ready]) .hf-more-column {
+        display: none;
+      }
+
+      .hf-data-table-more:not([data-ready]) .hf-data-table :is(tbody th, thead th:first-child) {
+        hyphens: auto;
+        max-inline-size: none;
+        overflow-wrap: anywhere;
+      }
+
+      .hf-data-table-more:not([data-ready]) .hf-bar-table :is(tbody th, thead th:first-child) {
+        max-inline-size: none;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    @container hf-data-table-more (inline-size < 21rem) {
+      .hf-data-table-more:not([data-ready]):has(th.hf-more-narrow) .hf-data-table-more-button {
+        display: inline-block;
+        visibility: hidden;
+      }
+
+      .hf-data-table-more:not([data-ready]) .hf-more-narrow {
+        display: none;
+      }
+    }
+
+    @container hf-data-table-more (inline-size < 18rem) {
+      .hf-data-table-more:not([data-ready]):has(th.hf-more-narrowest) .hf-data-table-more-button {
+        display: inline-block;
+        visibility: hidden;
+      }
+
+      .hf-data-table-more:not([data-ready]) .hf-more-narrowest {
+        display: none;
+      }
     }
   }
 }
