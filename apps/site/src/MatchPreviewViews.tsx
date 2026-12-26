@@ -21,6 +21,7 @@ import {
   tableLegend,
   Text,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/design-system/number'
 
 import type { ClubHeadline } from './opponents'
 
@@ -30,7 +31,7 @@ import { letterOf } from './match-result'
 import { matchSearchPath } from './match-search'
 import { markOf, MatchLine } from './MatchViews'
 import { dateTimeOf, formatNewsTime } from './news'
-import { opponentsPath } from './opponents'
+import { clubScorersAddress, opponentsPath } from './opponents'
 import { type HeadToHead } from './preview-head-to-head'
 import { type PreviewScorer, type PreviewScorers } from './preview-scorers'
 import { type ClubForm, standingRoundOf, standingSentenceOf, type StandingSliceItem } from './preview-standing'
@@ -313,17 +314,21 @@ export function PreviewNewsCard({
  * top five who scored most, with a sentence for a group on the edge that is too large. `place`
  * is the place of the ground of the opponent, and without it the card says "bij <club>", as the
  * card Onderling does. Without a goal of ours on that side there is no card.
+ * The card ends with a link to every scorer against the club, when that page shows more.
  */
 export function PreviewScorersCard({
   home,
   name,
   place,
   scorers,
+  slug,
 }: {
   home: boolean
   name: string
   place: string | undefined
   scorers: PreviewScorers | undefined
+  /** The address part of the club, for the link to all its scorers. */
+  slug: string
 }): null | ReactNode {
   if (scorers === undefined) {
     return null
@@ -358,6 +363,13 @@ export function PreviewScorersCard({
             count: left.length,
           })}
         </Text>
+      )}
+      {scorers.more && (
+        <CardLink href={clubScorersAddress(slug)}>
+          {scorers.total === 1
+            ? `Naar de doelpuntenmakers tegen ${name}`
+            : `Alle ${formatNumber(scorers.total)} doelpuntenmakers tegen ${name}`}
+        </CardLink>
       )}
     </Card>
   )

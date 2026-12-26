@@ -2628,7 +2628,7 @@ await withEmptyDatabase((database) =>
     const clubPlaces = clubHtml.slice(clubHtml.indexOf('id="plek-in-de-competitie"'))
     const placeRow = (years, ours, theirs) =>
       new RegExp(
-        `<th scope="row"><span class="hf-data-table-whole">${seasonsAgo(years).replace('/', '\\/')}</span></th><td[^>]*>${ours}</td><td[^>]*>${theirs}</td>`,
+        `<th scope="row"><a href="/wedstrijden/${seasonsAgo(years).replace('/', '-')}#eindstand"><span class="hf-visually-hidden">Eindstand van(?:<!-- -->)? </span><span class="hf-data-table-whole">${seasonsAgo(years).replace('/', '\\/')}</span></a></th><td[^>]*>${ours}</td><td[^>]*>${theirs}</td>`,
       )
 
     assert.match(clubPlaces, placeRow(2, 3, 12))

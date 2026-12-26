@@ -258,8 +258,10 @@ describe('the columns of the other tables that hide some (#1782)', () => {
   it('are none in De plek van een club en de onze, where a division is a footnote', () => {
     const { container } = render(
       <ClubPlacesCard
+        current="2026/27"
         name="Testdorp FC"
         places={[{ competition: 'Eerste divisie', ours: 3, season: '2009/10', theirs: 4 }]}
+        seasons={['2025/26', '2022/23', '1992/93', '1991/92']}
       />,
     )
 

@@ -541,6 +541,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Het lopende seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`.
 - **Seizoen** (`app/wedstrijden/seizoen`): in de brede kolom Verloop van het seizoen, Verloop op de ranglijst en Hoe de wedstrijden verlopen, met de twee tabellen van die laatste naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`) en daar met de rijen Wij en Zij onder Eerste doelpunt, en in de zijkolom Reeksen met daaronder "Meer van …".
   De eerste drie tellen de competitie van het seizoen, en Reeksen en "Meer van …" elke wedstrijd.
+  Reeksen van het lopende seizoen eindigt met "Alle wedstrijden van dit seizoen", een link naar Wedstrijden.
   Elke kaart zegt dat op haar laatste regel.
   Verloop van het seizoen houdt bij een afgelopen seizoen het seizoen ervoor als stippellijn in de grafiek, met een zin en een kolom in "Per speelronde" voor wie de grafiek niet ziet (`src/season-comparison.ts`, #1826, #2546).
   Dat gebeurt alleen als we van beide seizoenen alle uitslagen van de competitie hebben.
@@ -593,7 +594,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Zonder afgelopen bekerseizoen zijn er geen Hoe ver we kwamen en Uitgeschakeld door, en zonder gespeelde bekerwedstrijd is er geen smalle kolom.
   Europa heeft twee even brede kolommen: links Per seizoen en rechts Europa per land (`CountryTallyCard`), met alle Europese wedstrijden.
   De kaarten Per seizoen van Beker en Europa hebben allebei het anker `#per-seizoen`; ze staan in `src/CupEuropeSeasonCards.tsx` (#1819), het nieuwste seizoen bovenaan, en `src/cup-europe-seasons.ts` rekent ze uit.
-  Een seizoen linkt op Beker naar zijn pagina Seizoen.
+  Een seizoen linkt op Beker naar de kaart met de uitslagen in de beker van dat seizoen op Wedstrijden, of naar de pagina zonder anker als er nog geen gespeelde bekerwedstrijd is.
   Op Europa linkt het naar de kaart met de uitslagen van dat toernooi op Wedstrijden, bij twee toernooien naar het eerst gespeelde.
   Per seizoen op Beker zegt alleen de ronde waarin we eruit gingen, zoals "Kwartfinale", of "Gewonnen", of "Nog bezig" voor het lopende seizoen (`cupRunningOf`), met de laatste gespeelde wedstrijd, die naar haar pagina linkt als die er is.
   De laatste wedstrijd schrijft "n.v." na verlenging en "(5–4 n.s.)" na strafschoppen, en een regel onder de tabel geeft de volle woorden van de afkortingen die erin staan.
@@ -1196,6 +1197,7 @@ Ze heeft acht delen:
   Onder de tabellen van de uitslagen staat, bij twee of meer competities, een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
   Een club met minder dan vier gespeelde wedstrijden in de gekozen competitie krijgt de kaart niet.
 - De kaart "De plek van … en de onze" op het zachte vlak, onder "Uitslagen geteld" (`ClubPlacesCard` in `src/OpponentViews.tsx`): een tabel met per seizoen waarin we allebei in dezelfde competitie eindigden onze eindplek en die van de club, de nieuwste eerst.
+  Een seizoen met wedstrijden van ons linkt naar zijn stand op Wedstrijden.
   Onze plek komt uit `getFinalPlaces`, die van de club uit `listStandingsPlaces`, gekoppeld via de namen van de club (`clubKeysOf` en `clubPlacesOf` in `src/opponents.ts`), dus ook onder een oude naam.
   Het lopende seizoen telt niet mee en de kaart volgt de schakelaar niet; zonder gemeenschappelijk seizoen is er geen kaart.
   Eindigden we steeds allebei in de Eredivisie, dan eindigt de kaart met "Alleen de Eredivisie".
@@ -1222,7 +1224,8 @@ Ze heeft acht delen:
   Laat de top 5 spelers weg, dan is de laatste regel van de kaart de link "Alle 12 spelers die tegen RKC Waalwijk scoorden" (`ListLink`, #727), met de keuze van competitie en niet op de afbeelding om te delen.
   Het aantal is dat van "De top 5 van 12 spelers die scoorden".
 - De kaart "Nieuws over …" op het zachte vlak, na de kaarten met cijfers en vóór het stadion (`ClubNewsCard` in `src/OpponentViews.tsx`, het anker `#nieuws`): de nieuwste vijf koppen die de club noemen (`clubNewsLimit`), nieuwste eerst, elk als `NewsItem` met de kop als link, de bron en de tijd, en "voor abonnees" bij een betaalmuur.
-  Er is geen inleiding, geen foto, geen afbeeldingsknop en geen link naar meer nieuws.
+  Er is geen inleiding, geen foto en geen afbeeldingsknop.
+  De kaart eindigt met "Meer nieuws over …", een link naar het zoeken in het nieuws op de naam van de club.
   De koppen komen uit `listClubNews` in `@fansite/db` (`getClubNews` in `src/opponents.ts`, vijf minuten onthouden): de koppen die `listRecentItems` ook zou geven (bronnen die aanstaan, geen podcast, niet verborgen, relevant, niet van na nu), met een rij in `item_clubs` onder een van de namen van de club (`clubNamesOf`: de naam nu, de andere schrijfwijzen, de eigen lijst met namen en de naam in elke wedstrijd), zodat een kop met de oude naam ook telt.
   Een kop die twee clubs noemt, staat bij allebei.
   Zonder kop is er geen kaart en geen zin, ook niet bij een club met alleen wedstrijden die nog komen: dan staat de kaart bovenaan de zijkolom.

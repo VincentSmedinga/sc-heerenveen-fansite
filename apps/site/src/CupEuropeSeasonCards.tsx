@@ -7,7 +7,7 @@ import type { AllMatch } from './matches'
 import { matchPageKey } from './match-pages'
 import { listOf } from './match-search'
 import { bySeasonCard, resultsCardOf } from './matchShortcuts'
-import { matchesPath, seasonThemePath } from './season-page'
+import { matchesPath } from './season-page'
 import { seasonAddress } from './seasons'
 import { shortMatchProps } from './short-match-props'
 
@@ -31,8 +31,9 @@ const dash = (words: string) => (
 /**
  * The card "Per seizoen" of the theme page Beker: a row for each season with a cup match, the
  * newest first, with how far we got and our last match. How far is the round alone, such as
- * "Kwartfinale" (#1944), as the column says the rest. The season links to its page Seizoen and
- * the match to its own page, if it has one. Where the card is narrow, as on a phone, the last
+ * "Kwartfinale" (#1944), as the column says the rest. The season links to the card with its
+ * cup results on Wedstrijden, and the match to its own page, if it has one.
+ * Where the card is narrow, as on a phone, the last
  * match waits behind the button Toon meer. Under the table a line gives the full words of the
  * abbreviations in it, and a sentence names the seasons we have no cup match of. Without a cup
  * match there is no card.
@@ -70,7 +71,8 @@ export function CupBySeasonCard({
               lastMatchCell(season, matchPages),
             ],
             header: season.season,
-            href: seasonAddress(seasonThemePath, season.season, current),
+            href: cupResultsOf(season, current),
+            linkPrefix: 'Uitslagen in de beker van',
           }))}
           // The seasons stand in their order, the newest first.
           sortable={false}
@@ -126,6 +128,13 @@ export function EuropeBySeasonCard({ current, seasons }: { current: string; seas
     </Card>
   )
 }
+
+/**
+ * The address of the card with our results in the cup of a season on Wedstrijden. A season
+ * without a played cup match has no such card yet, so its link goes to the page.
+ */
+const cupResultsOf = ({ last, season }: CupSeason, current: string) =>
+  `${seasonAddress(matchesPath, season, current)}${last === undefined ? '' : `#${resultsCardOf('KNVB Beker').id}`}`
 
 /** The address of the card with our results of a European tournament on Wedstrijden. */
 const europeanResultsOf = (season: string, current: string, tournament: EuropeSeason['tournaments'][number]) =>

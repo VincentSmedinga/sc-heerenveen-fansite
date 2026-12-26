@@ -205,9 +205,11 @@ describe('the page /wedstrijden/rondom/alle', () => {
   ]
   const textOf = (html: string) => html.replaceAll(/<[^>]*>/g, '')
   const rowsOf = (card: string) =>
-    [...(/<tbody>(.*?)<\/tbody>/s.exec(card)?.[1] ?? '').matchAll(/<tr[^>]*>(.*?)<\/tr>/gs)].map(([, row]) =>
-      [...row!.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/gs)].map(([, cell]) => textOf(cell!)),
-    )
+    [
+      ...(/<tbody>(.*?)<\/tbody>/s.exec(card)?.[1] ?? '')
+        .replaceAll(/<span class="hf-visually-hidden">Toeschouwers van <\/span>/g, '')
+        .matchAll(/<tr[^>]*>(.*?)<\/tr>/gs),
+    ].map(([, row]) => [...row!.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/gs)].map(([, cell]) => textOf(cell!)))
 
   it('draws the average of each season as a line above the sentences, with a gap for a thin one', async () => {
     vi.mocked(getAllMatches).mockResolvedValue(crowdSeasons)
@@ -361,6 +363,7 @@ describe('the page /wedstrijden/rondom/alle', () => {
 
     const card = cardOf(await render({ competitie: 'beker' }), 'toeschouwers')
 
+    expect(card).toContain('href="/wedstrijden/rondom/1996-97?competitie=beker#toeschouwers"')
     expect(card).toContain('per seizoen, in de KNVB Beker en de Johan Cruijff Schaal.')
     expect(rowsOf(card)).toEqual([['1996/97', '7.000']])
   })

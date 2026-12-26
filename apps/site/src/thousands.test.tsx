@@ -203,7 +203,12 @@ describe('the figures of the cards over all seasons', () => {
 
   it('writes the home matches and the average of the crowds', () => {
     const html = textOf(
-      <AttendanceRecordsCard competition="all" matches={all(() => ({ attendance: 20000 }))} since="2001/02" />,
+      <AttendanceRecordsCard
+        competition="all"
+        current="2026/27"
+        matches={all(() => ({ attendance: 20000 }))}
+        since="2001/02"
+      />,
     )
 
     expect(html).toContain('Gemiddeld 20.000 toeschouwers per thuiswedstrijd, over 1.001 wedstrijden.')
@@ -341,7 +346,7 @@ describe('more places that write a count', () => {
 
   it('writes the crowd of the best-visited match', () => {
     const matches = all(() => ({ attendance: 20000 })) as unknown as AllMatch[]
-    const html = textOf(<AttendanceRecordsCard competition="all" matches={matches} since="2001/02" />)
+    const html = textOf(<AttendanceRecordsCard competition="all" current="2026/27" matches={matches} since="2001/02" />)
 
     expect(html).toContain('20.000 , tegen Testdorp FC')
   })
