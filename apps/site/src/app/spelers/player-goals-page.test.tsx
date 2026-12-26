@@ -121,7 +121,7 @@ describe('the page of the goals of a player', () => {
     expect(html).toContain('2 doelpunten')
     expect(html).toContain('niet bekend')
     // 2002/03 has no goal of his and misses a maker: "niet bekend" and the sentence.
-    expect(html.slice(html.indexOf('2002/03</h2>'))).toContain(unknownScorersNote)
+    expect(html.slice(html.indexOf('2002/03</a></h2>'))).toContain(unknownScorersNote)
     expect(html).toContain('minuut 12')
     // Only the first word is bound to the ball, so the rest of the line can wrap.
     expect(html).toContain('minuut</span> onbekend strafschop')
