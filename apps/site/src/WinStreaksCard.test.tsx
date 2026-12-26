@@ -78,7 +78,7 @@ describe('the card Zegereeksen', () => {
     expect(html).toMatch(/<h2[^>]* id="zegereeksen"/)
     expect(html).toContain('<section class="hf-card hf-card-shareable" aria-labelledby="zegereeksen">')
     expect(html).toContain(
-      '<caption class="hf-visually-hidden">De langste reeksen overwinningen van sc Heerenveen sinds 1990/91, alle wedstrijden</caption>',
+      '<caption class="hf-visually-hidden">De langste reeksen zeges van sc Heerenveen sinds 1990/91, alle wedstrijden</caption>',
     )
     expect(card({ choice: 'europe' })).toContain('sinds 1990/91, Europa</caption>')
   })

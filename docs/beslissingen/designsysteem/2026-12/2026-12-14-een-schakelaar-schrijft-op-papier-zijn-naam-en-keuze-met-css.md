@@ -14,3 +14,4 @@
   Het bijna wit bleek te komen van het hulpmiddel dat het thema pas na het laden koos.
   Koos het dat vóór het laden, dan drukte de motor van Safari de optie donker af.
   De regel `transition: none` blijft, want ze kan geen kwaad.
+- **Later:** sinds 25 december 2026 heet de kaart "Laatste zege", met het anker `laatste-zege` (#2590).

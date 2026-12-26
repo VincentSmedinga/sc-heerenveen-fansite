@@ -6,3 +6,4 @@
 - **Alternatieven:** een regel onder de kaart zoals "Het moeilijkst" die had.
 - **Later:** 12 november 2026 (#1152): de kaart toont de datum niet meer, alleen een clubnaam en een aantal dagen.
 - **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
+- **Later:** sinds 25 december 2026 heet de kaart "Laatste zege", met het anker `laatste-zege` (#2590).

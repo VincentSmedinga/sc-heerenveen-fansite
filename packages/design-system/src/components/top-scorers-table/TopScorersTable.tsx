@@ -272,7 +272,7 @@ const ScorerMatches = ({
       ))}
     </List>
     {matches.some((match) => match.goals.some((goal) => goal.penalty)) ? (
-      <p className="hf-meta hf-top-scorers-penalty-legend">str.: strafschop</p>
+      <p className="hf-meta hf-top-scorers-penalty-legend">str. strafschop</p>
     ) : null}
     {link === undefined ? null : (
       <Text>

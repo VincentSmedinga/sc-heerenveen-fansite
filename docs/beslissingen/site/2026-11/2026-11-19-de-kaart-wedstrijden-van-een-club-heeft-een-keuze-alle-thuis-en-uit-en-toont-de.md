@@ -23,3 +23,4 @@
   Een lijst die van later naar eerder loopt, leest van boven naar onder in één richting.
 - **Alternatieven:** `VenueSwitch` hergebruiken en de paginering in de browser doen; alleen de lijst filteren en de rij en de legenda laten staan (de kaart zou dan dingen laten zien die niet bij de keuze horen); de volgorde van Programma houden; de dag op deze kaart anders zetten.
 - **Later:** vult _De pagina van een club toont ook de wedstrijden die nog komen, bovenaan de kaart Wedstrijden_ (3 november 2026) aan met de keuze en de omgekeerde volgorde.
+- **Later:** sinds 25 december 2026 heet de kaart "Laatste zege", met het anker `laatste-zege` (#2590).

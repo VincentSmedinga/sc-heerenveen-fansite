@@ -257,6 +257,8 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
 
     expect(text).toContain('Na speelronde 2')
     expect(text).toContain('Stand, na speelronde 2')
+    // The legend of the icons stands under the table (issue 2590).
+    expect(html).toMatch(/<\/table>(?:(?!<\/section>).)*class="hf-table-legend"(?:(?!<\/section>).)*doelsaldo/s)
     expect(html.match(/class="hf-data-table-highlight"/g)).toHaveLength(2)
     expect(text).toContain('sc Heerenveen , onze club')
     expect(text).toContain('Testdorp FC , de tegenstander')

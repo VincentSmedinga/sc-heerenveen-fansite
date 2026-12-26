@@ -213,7 +213,7 @@ const readReportPage = cache(async (seizoen: string, slug: string): Promise<Page
   // when the window closed, their averages (see `NewMatchRatingsCard`).
   const oldRatings = oldMatch ? await readOldMatchRatings(reported.match) : undefined
   const newRatings = oldMatch ? undefined : await readNewMatchRatings(reported.match)
-  // The card "Wat supporters ervan vonden" stands under the course, and only when an editor
+  // The card "Wat fans ervan vonden" stands under the course, and only when an editor
   // entered a quote (#2188). It is read on every request, so a quote that is taken away is gone
   // at once, and it is outside the live region: it changes when the page is loaded again.
   const quotes = await readMatchQuotes(reported.match.id)

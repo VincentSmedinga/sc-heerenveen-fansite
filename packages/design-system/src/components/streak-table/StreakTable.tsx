@@ -8,7 +8,7 @@ import { Text } from '../text/Text'
 export type StreakTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
    * The text of the table's caption, which names the table and says what it holds, such as
-   * `De langste reeksen overwinningen van sc Heerenveen sinds 1990/91, alle wedstrijden`. Only
+   * `De langste reeksen zeges van sc Heerenveen sinds 1990/91, alle wedstrijden`. Only
    * a screen reader gets it: the caption is not shown.
    */
   caption: string

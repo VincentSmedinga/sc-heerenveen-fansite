@@ -14,3 +14,4 @@
 - **Waarom:** korte labels breken niet af op een telefoon, en een link naar een kaart die er niet is, brengt een bezoeker nergens heen.
   De balk van de pagina van een club doet hetzelfde.
 - **Alternatieven:** de volledige koptekst van elke kaart (bijvoorbeeld Loopbaan bij sc Heerenveen); elke link altijd tonen.
+- **Later:** sinds 25 december 2026 heet de kaart "Laatste zege", met het anker `laatste-zege` (#2590).

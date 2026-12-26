@@ -79,7 +79,7 @@ export function WinStreaksCard({
         {winStreaksCard.name}
       </Heading>
       <StreakTable
-        caption={`De langste reeksen overwinningen van sc Heerenveen sinds ${since}, ${captionWords[choice]}`}
+        caption={`De langste reeksen zeges van sc Heerenveen sinds ${since}, ${captionWords[choice]}`}
         columns={['Op rij', 'Wanneer']}
         rows={streaks.map((streak) => rowOf(streak, matchPages, now))}
       />

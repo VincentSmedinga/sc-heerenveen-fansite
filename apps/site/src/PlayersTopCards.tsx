@@ -25,10 +25,10 @@ import {
 } from './report-figures'
 
 // The four small cards of the page Spelers (#1286): the top of the season in a few lines each.
-// Topscorers ends with a link to the large card of the same figures, Assists and Minuten with a
-// link to the table of all players, sorted on theirs (#2588); De nul gehouden lists all its
-// matches instead (#2002). They count all the competitions
-// and take their numbers from the same functions as the large cards, so the numbers agree.
+// Doelpuntenmakers ends with a link to the large card of the same figures, Assists and Minuten
+// with a link to the table of all players, sorted on theirs (#2588); De nul gehouden lists all
+// its matches instead (#2002). They count all the competitions and take their numbers from the
+// same functions as the large cards, so the numbers agree.
 
 /**
  * The rows of a ranked card: the names of a place or how many share it, and the number, or the
@@ -153,7 +153,7 @@ export function ReportShortCard({
 }
 
 /**
- * The card Topscorers: the first three places of the goal scorers of the season, or for a
+ * The card Doelpuntenmakers: the first three places of the goal scorers of the season, or for a
  * season whose scorers we know too few of, the sentence that says how many (#2610).
  */
 export function TopScorersShortCard({ href, matches }: { href: string; matches: PublicMatch[] }) {
@@ -162,9 +162,9 @@ export function TopScorersShortCard({ href, matches }: { href: string; matches: 
 
   if (places.length > 0 && partly !== undefined) {
     return (
-      <Card aria-labelledby="kort-topscorers" surface="soft">
-        <Heading id="kort-topscorers" level={2}>
-          Topscorers
+      <Card aria-labelledby="kort-doelpuntenmakers" surface="soft">
+        <Heading id="kort-doelpuntenmakers" level={2}>
+          Doelpuntenmakers
         </Heading>
         <Text>{partly}</Text>
         <CardLink href={href}>Alle doelpuntenmakers</CardLink>
@@ -174,9 +174,9 @@ export function TopScorersShortCard({ href, matches }: { href: string; matches: 
 
   return places.length === 0 ? null : (
     <RankedCard
-      heading="Topscorers"
+      heading="Doelpuntenmakers"
       href={href}
-      id="kort-topscorers"
+      id="kort-doelpuntenmakers"
       linkText="Alle doelpuntenmakers"
       places={places}
     />

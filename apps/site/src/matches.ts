@@ -849,7 +849,7 @@ const streakConditions: { counts: (match: LeagueMatch) => boolean; label: string
   { counts: (match) => resultOf(match) !== 'win', label: 'Zonder winst' },
   { counts: (match) => resultOf(match) === 'loss', label: 'Verloren' },
   { counts: (match) => match.goalsFor > 0, label: 'Gescoord' },
-  { counts: (match) => match.goalsAgainst === 0, label: 'Zonder tegendoelpunt' },
+  { counts: (match) => match.goalsAgainst === 0, label: 'De nul gehouden' },
 ]
 
 /**

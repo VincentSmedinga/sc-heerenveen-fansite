@@ -209,7 +209,9 @@ describe('the card with a season before', () => {
       ...[...cells!.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map(([, cell]) => plain(cell!)),
     ])
 
-    expect(plain(table)).toContain('25/26')
+    // The legend under the table says both short headers in full.
+    expect(plain(table)).toContain('Gem gemiddelde')
+    expect(plain(table)).toContain('25/26 gemiddelde in 2025/26')
     expect(table).toContain('Gemiddelde in 2025/26')
     // The season before has 15 rounds and this season 5: a dash for each round without a match.
     expect(rows).toHaveLength(15)

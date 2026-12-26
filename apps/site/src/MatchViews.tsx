@@ -313,7 +313,7 @@ export function ExtremesCard({
     competition,
   )
   const lines = [
-    { match: biggestWin, name: 'Grootste overwinning' },
+    { match: biggestWin, name: 'Grootste zege' },
     { match: biggestLoss, name: 'Grootste nederlaag' },
     { match: mostGoals, name: 'Meeste doelpunten' },
     { goal: earliestGoal, match: earliestGoal?.match, name: 'Vroegste doelpunt' },
@@ -726,7 +726,7 @@ export function HomeAwayCard({
               row('Doelpunten voor', (side) => side.goalsFor),
               row('Doelpunten tegen', (side) => side.goalsAgainst),
               row('Doelpuntengemiddelde', (side) => perMatch(side.goalsPerMatch)),
-              row('Zonder tegendoelpunt', (side) => side.cleanSheets),
+              row('De nul gehouden', (side) => side.cleanSheets),
             ]}
             // A fixed series of figures in an order that tells a story: no sorting.
             sortable={false}
@@ -1064,6 +1064,13 @@ export function SeasonCard({
   // The season before is counted with the points of this season, as its dotted line is.
   const before = comparison === undefined ? [] : averagesOf(comparison.previousResults, undefined, perWin)
   const rounds = Math.max(results.length, comparison?.previousResults.length ?? 0)
+  // The short headers of the averages, which the legend under the table says in full.
+  const averageColumns = [
+    { abbreviation: 'Gem', name: 'Gemiddelde' },
+    ...(comparison === undefined
+      ? []
+      : [{ abbreviation: comparison.previous.slice(2), name: `Gemiddelde in ${comparison.previous}` }]),
+  ]
   // A round that one of the two seasons has no match for.
   const none = noMatch('geen wedstrijd')
 
@@ -1095,16 +1102,12 @@ export function SeasonCard({
           <Disclosure summary="Per speelronde">
             <DataTable
               caption={`Uitslagen van sc Heerenveen ${whenOf(season)} per speelronde, met de punten en het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden${comparison === undefined ? '' : `, en dat gemiddelde in ${comparison.previous}`}`}
-              columns={[
-                'Ronde',
-                'Uitslag',
+              columns={['Ronde', 'Uitslag', tableColumns.points, ...averageColumns]}
+              legend={tableLegend([
                 tableColumns.points,
-                { abbreviation: 'Gem', name: 'Gemiddelde' },
-                ...(comparison === undefined
-                  ? []
-                  : [{ abbreviation: comparison.previous.slice(2), name: `Gemiddelde in ${comparison.previous}` }]),
-              ]}
-              legend={tableLegend([tableColumns.points])}
+                // In small letters, as the words of every legend are.
+                ...averageColumns.map((column) => ({ ...column, name: column.name.toLowerCase() })),
+              ])}
               rows={Array.from({ length: rounds }, (_, index) => {
                 const result = results[index]
                 const earlier = before[index]

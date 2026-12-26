@@ -315,6 +315,7 @@ describe('the card Uitblinkers', () => {
     expect(html).toContain('Sparta Rotterdam')
     expect(html).toContain('Ajax')
     expect(html).toContain('<abbr title="Gemiddeld cijfer">')
+    expect(html).toContain('<span class="hf-table-legend-item">Gem gemiddeld cijfer</span>')
     expect(html).toContain(
       'href="/fans/utblinker/van-het-jaar">Útblinker van het <span class="hf-icon-word">jaa<span class="hf-icon-tail">r<svg',
     )

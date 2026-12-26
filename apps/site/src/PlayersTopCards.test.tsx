@@ -78,7 +78,7 @@ describe('the small cards with a ranking', () => {
       ),
     )
 
-    expect(html).toContain('<h2 class="hf-heading-2" id="kort-topscorers">Topscorers</h2>')
+    expect(html).toContain('<h2 class="hf-heading-2" id="kort-doelpuntenmakers">Doelpuntenmakers</h2>')
     expect(html).toContain('href="/spelers/doelpunten#doelpuntenmakers"')
     expect(html.match(/<li /g)!.length).toBeLessThanOrEqual(3)
   })
@@ -177,7 +177,7 @@ describe('the small card Assists under the limit (#2609)', () => {
   })
 })
 
-describe('the small card Topscorers of a season with few known scorers (#2610)', () => {
+describe('the small card Doelpuntenmakers of a season with few known scorers (#2610)', () => {
   const played = matchData.matches.find((item) => item.goals.some((goal) => goal.ours && !goal.ownGoal))!
   const scorer = played.goals.find((goal) => goal.ours && !goal.ownGoal)!
 

@@ -32,7 +32,7 @@ describe('MatchQuotesCard', () => {
 
     expect(markup).toMatch(/<section[^>]*aria-labelledby="citaten"|<div[^>]*aria-labelledby="citaten"/)
     expect(markup).toMatch(/<h2[^>]*id="citaten"/)
-    expect(markup).toContain('Wat supporters ervan vonden')
+    expect(markup).toContain('Wat fans ervan vonden')
   })
 
   it('has a heading one level lower and without an anchor in a preview', () => {
