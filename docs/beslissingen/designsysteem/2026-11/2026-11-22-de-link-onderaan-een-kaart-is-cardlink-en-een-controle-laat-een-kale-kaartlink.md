@@ -18,3 +18,4 @@
 - **Later:** sinds 30 november 2026 krijgt een pad op onze site dat op `/zoeken` eindigt het vergrootglas `search` in plaats van `arrow-right` (#1763); zie _Een zoeklink onder een kaart heet "Alle … wedstrijden …" en staat onderaan_ in `site/`.
 - **Later:** sinds 30 november 2026 is het vergrootglas gespiegeld, met de steel linksonder en de lens rechtsboven, op verzoek van de projecteigenaar (#1805).
 - **Later:** sinds 21 december 2026 is de balk (`Card.Strip`) de vorm voor een link die een stap vraagt, onderaan een kaart (#2314); `CardLink` blijft de link zelf en krijgt `icon="arrow-left"` voor een link terug, die dan voor de tekst staat; zie _Een knop die alleen naar een pagina gaat, is een link in een balk onderaan de kaart_.
+- **Later:** zie _Een link naar een kaart komt op die kaart uit en zegt wat je daar vindt_ (25 december 2026, #2588): de controle vindt ook een `Link` die rechtstreeks in een `Card` staat, ook met een pictogram, behalve een link terug.

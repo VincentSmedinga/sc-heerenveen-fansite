@@ -1,4 +1,4 @@
-import { Card, Heading, Link, Text } from '@fansite/design-system'
+import { Card, CardLink, Heading, Text } from '@fansite/design-system'
 
 import { opponentsPath } from './paths'
 
@@ -10,9 +10,7 @@ export function OpponentPlayersCard({ matchId, opponent }: { matchId: number; op
         Spelers van de tegenstander
       </Heading>
       <Text>Koppel de spelers van {opponent} aan hun profiel. Bewaar eerst je wijzigingen.</Text>
-      <Link href={opponentsPath(matchId)} icon="arrow-right">
-        Spelers van de tegenstander
-      </Link>
+      <CardLink href={opponentsPath(matchId)}>Spelers van de tegenstander</CardLink>
     </Card>
   )
 }

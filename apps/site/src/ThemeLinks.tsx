@@ -7,6 +7,7 @@ import { homeFirst } from '@fansite/design-system/score'
 
 import { type CompetitionChoice, competitionQuery } from './competition'
 import { attendanceOf, attendanceRecordsOf, cleanSheetsOf, extremesOf, homeAwayOf, type HomeAwayTally } from './matches'
+import { scorersCard } from './matchShortcuts'
 import { opponentsPath } from './opponents'
 import { seasonCupFact, seasonEuropeFact } from './season-cup-europe'
 import { aroundPath, cupPath, europePath, goalsPath, playerGoalsPath, resultsPath } from './season-page'
@@ -175,7 +176,7 @@ export function ScorersLinkCard({
   return (
     <LinkCard
       heading="Wie scoorden?"
-      href={`${address}${competitionQuery(competition)}`}
+      href={`${address}${competitionQuery(competition)}#${scorersCard.id}`}
       id="wie-scoorden"
       link="Naar de doelpuntenmakers"
     >

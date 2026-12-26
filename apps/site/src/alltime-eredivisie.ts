@@ -12,6 +12,9 @@ import { ourClub } from './match-page'
  */
 export const allTimePath = '/wedstrijden/historie/eredivisie'
 
+/** The anchor of its card on Historie, where the link back above the page goes. */
+export const allTimeCardId = 'eredivisie-sinds-1990-91'
+
 export const allTimeHeading = 'Eredivisie sinds 1990/91'
 
 /** One club over all the seasons it counts, with its place. */

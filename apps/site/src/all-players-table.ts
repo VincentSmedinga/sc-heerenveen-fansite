@@ -1,5 +1,6 @@
 import { type DataTableCell, type DataTableColumn, type DataTableRow, tableColumns } from '@fansite/design-system'
 
+import { scorersCard } from './matchShortcuts'
 import {
   type SeasonFigure,
   type SeasonFigureColumn,
@@ -70,20 +71,66 @@ export type AllPlayersCardLink =
 /**
  * The link at the foot of each card (#2310): the words of the link and the `?sorteer=` value of
  * the column of the card. A link belongs to its card, so a card that moves to another page
- * keeps it.
+ * keeps it. `page` and `anchor` say where the card is, for the link back from the table.
  */
 export const allPlayersCardLinks = {
-  assists: { slug: 'assists', text: 'Alle spelers op assists' },
-  cards: { slug: 'geel', text: 'Alle spelers op kaarten' },
-  cleanSheets: { slug: 'nul', text: 'Alle spelers op de nul' },
-  goalInvolvement: { slug: 'totaal', text: 'Alle spelers op doelpunten en assists samen' },
-  minutes: { slug: 'minuten', text: 'Alle spelers op minuten' },
-  minutesPerGoal: { slug: 'minuten-per-doelpunt', text: 'Alle spelers op minuten per doelpunt' },
-  substituted: { slug: 'ingevallen', text: 'Alle spelers op keren ingevallen' },
-  substitutedOff: { slug: 'gewisseld', text: 'Alle spelers op keren gewisseld' },
-  substituteGoals: { slug: 'doelpunten-als-invaller', text: 'Alle spelers op doelpunten als invaller' },
-  wholeMatches: { slug: 'volle-wedstrijden', text: 'Alle spelers op volle wedstrijden' },
-} as const satisfies Record<AllPlayersCardLink, { slug: string; text: string }>
+  assists: { anchor: 'assists', page: 'goals', slug: 'assists', text: 'Alle spelers op assists' },
+  cards: { anchor: 'kaarten', page: 'playingTime', slug: 'geel', text: 'Alle spelers op kaarten' },
+  cleanSheets: { anchor: 'doelmannen', page: 'playingTime', slug: 'nul', text: 'Alle spelers op de nul' },
+  goalInvolvement: {
+    anchor: 'betrokken',
+    page: 'goals',
+    slug: 'totaal',
+    text: 'Alle spelers op doelpunten en assists samen',
+  },
+  minutes: { anchor: 'minuten', page: 'playingTime', slug: 'minuten', text: 'Alle spelers op minuten' },
+  minutesPerGoal: {
+    anchor: scorersCard.id,
+    page: 'goals',
+    slug: 'minuten-per-doelpunt',
+    text: 'Alle spelers op minuten per doelpunt',
+  },
+  substituted: {
+    anchor: 'finishers',
+    page: 'playingTime',
+    slug: 'ingevallen',
+    text: 'Alle spelers op keren ingevallen',
+  },
+  substitutedOff: {
+    anchor: 'starters',
+    page: 'playingTime',
+    slug: 'gewisseld',
+    text: 'Alle spelers op keren gewisseld',
+  },
+  substituteGoals: {
+    anchor: 'invallers-die-scoorden',
+    page: 'goals',
+    slug: 'doelpunten-als-invaller',
+    text: 'Alle spelers op doelpunten als invaller',
+  },
+  wholeMatches: {
+    anchor: 'negentig-minuten',
+    page: 'playingTime',
+    slug: 'volle-wedstrijden',
+    text: 'Alle spelers op volle wedstrijden',
+  },
+} as const satisfies Record<
+  AllPlayersCardLink,
+  { anchor: string; page: 'goals' | 'playingTime'; slug: string; text: string }
+>
+
+/** The card Alle spelers of Speeltijd, where the link back goes without a sort order. */
+export const allPlayersCardId = 'alle-spelers'
+
+/**
+ * Where the link back above the table goes: the card whose link opens the order of
+ * `?sorteer=`, or the card Alle spelers of Speeltijd when no card does.
+ */
+export function cardOfSort(sort: string | string[] | undefined): { anchor: string; page: 'goals' | 'playingTime' } {
+  const card = Object.values(allPlayersCardLinks).find(({ slug }) => slug === sort)
+
+  return card === undefined ? { anchor: allPlayersCardId, page: 'playingTime' } : card
+}
 
 /** The buttons of a phone: the columns of each group, by the name of the column. */
 export const allPlayersGroups = [

@@ -31,3 +31,4 @@
   - De rechterkolom van Historie noemt de kaart ook voor een schermlezer: "de Eredivisie sinds 1990/91".
   - `Dordrecht '90` telt de optelsom meteen bij FC Dordrecht, ook voordat de import de twee clubs heeft samengevoegd (zie _Dordrecht '90 en FC Dordrecht zijn één club_ in `importer/`).
   - De verzonnen gegevens van de controles krijgen een eindstand van 1994/95, met 2 punten per zege, aftrek en een club met een lange naam.
+- **Later:** zie _Een link naar een kaart komt op die kaart uit en zegt wat je daar vindt_ (25 december 2026, #2588): de link terug komt uit op de kaart op Historie, en de kop van die kaart is een anker.

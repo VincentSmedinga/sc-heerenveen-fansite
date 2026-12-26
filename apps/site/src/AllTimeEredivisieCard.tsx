@@ -2,7 +2,7 @@ import { Card, CardLink, DataTable, Heading, tableColumns, tableLegend, Text } f
 
 import type { AllTimeClub } from './alltime-eredivisie'
 
-import { allTimeHeading, allTimePath } from './alltime-eredivisie'
+import { allTimeCardId, allTimeHeading, allTimePath } from './alltime-eredivisie'
 import { standingsAround } from './matches'
 
 const figureColumns = [tableColumns.seasons, { ...tableColumns.points, key: true }] as const
@@ -29,14 +29,14 @@ const wholeWords = (name: string) =>
  * Stand), their places in the whole ranking, and the way to the page with every club. `last` is
  * the last season that was added up. It counts the Eredivisie alone, whatever competition the
  * page has, as the card Mijlpalen does. It is white, as the column it stands in, and has no
- * published anchor and no image to share: the page it links to has an address of its own.
+ * image to share: the page it links to has an address of its own.
  */
 export function AllTimeEredivisieCard({ clubs, last }: { clubs: readonly AllTimeClub[]; last: string }) {
   const rows = standingsAround(clubs)
 
   return (
-    <Card aria-labelledby="eredivisie-sinds-1990-91">
-      <Heading id="eredivisie-sinds-1990-91" level={2}>
+    <Card aria-labelledby={allTimeCardId}>
+      <Heading anchor id={allTimeCardId} level={2}>
         {allTimeHeading}
       </Heading>
       <Text>{`Onze eindstanden opgeteld, tot en met ${last}.`}</Text>

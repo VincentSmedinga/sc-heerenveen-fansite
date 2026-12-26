@@ -16,7 +16,7 @@ import {
 import type { WithoutMatches } from './players-without-matches'
 import type { ReportFigures } from './report-figures'
 
-import { type AllPlayersCardLink, allPlayersCardLinks } from './all-players-table'
+import { allPlayersCardId, type AllPlayersCardLink, allPlayersCardLinks } from './all-players-table'
 import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
 import { PlayersWithoutMatches } from './PlayersWithoutMatches'
@@ -78,17 +78,19 @@ export function AllPlayersLink({
   figure: AllPlayersCardLink
   season: string
 }) {
-  const { slug, text } = allPlayersCardLinks[figure]
-  const query = competitionQuery(competition)
-
   return (
-    <CardLink
-      data-hf-card-share-skip=""
-      href={`${allPlayersAddress(season, seasonOf(new Date()))}${query === '' ? '?' : `${query}&`}sorteer=${slug}`}
-    >
-      {text}
+    <CardLink data-hf-card-share-skip="" href={sortedPlayersAddress(season, competition, figure)}>
+      {allPlayersCardLinks[figure].text}
     </CardLink>
   )
+}
+
+/** The address of the table of all players, sorted on the column of the card `figure`. */
+export function sortedPlayersAddress(season: string, competition: CompetitionChoice, figure: AllPlayersCardLink) {
+  const query = competitionQuery(competition)
+  const { slug } = allPlayersCardLinks[figure]
+
+  return `${allPlayersAddress(season, seasonOf(new Date()))}${query === '' ? '?' : `${query}&`}sorteer=${slug}`
 }
 
 /** What the figures rest on: the line under the content of a card. */
@@ -98,7 +100,7 @@ function Footing({ figures, what }: { figures: Pick<ReportFigures, 'known' | 'pl
 
 const rankings = {
   assists: {
-    anchor: 'assists',
+    anchor: allPlayersCardLinks.assists.anchor,
     caption: 'assists van sc Heerenveen',
     column: tableColumns.assists,
     empty: 'Er is nog geen assist in de verslagen.',
@@ -109,7 +111,7 @@ const rankings = {
     unknown: 'de assists',
   },
   cards: {
-    anchor: 'kaarten',
+    anchor: allPlayersCardLinks.cards.anchor,
     caption: 'spelers met de meeste kaarten bij sc Heerenveen',
     column: tableColumns.yellow,
     empty: 'Nog geen kaarten.',
@@ -124,7 +126,7 @@ const rankings = {
     unknown: 'de kaarten',
   },
   goalInvolvement: {
-    anchor: 'betrokken',
+    anchor: allPlayersCardLinks.goalInvolvement.anchor,
     caption: 'spelers die bij de meeste doelpunten betrokken waren bij sc Heerenveen',
     column: tableColumns.goals,
     empty: 'Er is nog geen doelpunt of assist in de verslagen.',
@@ -140,7 +142,7 @@ const rankings = {
     unknown: 'de doelpunten en assists',
   },
   minutes: {
-    anchor: 'minuten',
+    anchor: allPlayersCardLinks.minutes.anchor,
     caption: 'spelers met de meeste speeltijd bij sc Heerenveen',
     column: tableColumns.playingTimeShare,
     empty: 'Er zijn nog geen minuten in de verslagen.',
@@ -153,7 +155,7 @@ const rankings = {
     unknown: 'de minuten',
   },
   substituted: {
-    anchor: 'finishers',
+    anchor: allPlayersCardLinks.substituted.anchor,
     caption: 'spelers die het vaakst invielen voor sc Heerenveen',
     column: tableColumns.substituted,
     empty: 'Nog niemand viel in.',
@@ -164,7 +166,7 @@ const rankings = {
     unknown: 'de invallers',
   },
   substitutedOff: {
-    anchor: 'starters',
+    anchor: allPlayersCardLinks.substitutedOff.anchor,
     caption: 'spelers die het vaakst werden gewisseld bij sc Heerenveen',
     column: tableColumns.substitutedOff,
     empty: 'Nog niemand werd gewisseld.',
@@ -175,7 +177,7 @@ const rankings = {
     unknown: 'de wissels',
   },
   substituteGoals: {
-    anchor: 'invallers-die-scoorden',
+    anchor: allPlayersCardLinks.substituteGoals.anchor,
     caption: 'invallers die scoorden voor sc Heerenveen',
     column: tableColumns.substituteGoals,
     empty: 'Nog geen invaller scoorde.',
@@ -187,7 +189,7 @@ const rankings = {
     unknown: 'de invallers',
   },
   wholeMatches: {
-    anchor: 'negentig-minuten',
+    anchor: allPlayersCardLinks.wholeMatches.anchor,
     caption: 'spelers met de meeste volle wedstrijden bij sc Heerenveen',
     column: tableColumns.wholeMatches,
     empty: 'Nog niemand speelde een volle wedstrijd.',
@@ -226,8 +228,8 @@ export function AllPlayersCard({
   const players = whoPlayed(figures.players)
 
   return (
-    <Card aria-labelledby="alle-spelers" shareable={players.length > 0 ? { season: seasonOnImage } : undefined}>
-      <Heading anchor id="alle-spelers" level={2}>
+    <Card aria-labelledby={allPlayersCardId} shareable={players.length > 0 ? { season: seasonOnImage } : undefined}>
+      <Heading anchor id={allPlayersCardId} level={2}>
         Alle spelers
       </Heading>
       {players.length === 0 ? (
@@ -370,11 +372,11 @@ export function GoalkeepersCard({
 
   return (
     <Card
-      aria-labelledby="doelmannen"
+      aria-labelledby={allPlayersCardLinks.cleanSheets.anchor}
       shareable={rows.length > 0 ? { season: seasonOnImage } : undefined}
       surface="soft"
     >
-      <Heading anchor id="doelmannen" level={2}>
+      <Heading anchor id={allPlayersCardLinks.cleanSheets.anchor} level={2}>
         Doelmannen
       </Heading>
       {rows.length === 0 ? (

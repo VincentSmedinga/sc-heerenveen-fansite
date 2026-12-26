@@ -44,6 +44,12 @@ export const milestonesCard = { id: 'mijlpalen', name: 'Mijlpalen' } as const
  */
 export const winStreaksCard = { id: 'zegereeksen', name: 'Zegereeksen' } as const
 
+/**
+ * The name and the anchor of the card with the goal scorers, on Doelpunten of Spelers, of a
+ * season and of all seasons.
+ */
+export const scorersCard = { id: 'doelpuntenmakers', name: 'Doelpuntenmakers' } as const
+
 /** The name and the anchor of the card with our place after each round, on Seizoen. */
 export const placePerRoundCard = { id: 'verloop-op-de-ranglijst', name: 'Verloop op de ranglijst' } as const
 
