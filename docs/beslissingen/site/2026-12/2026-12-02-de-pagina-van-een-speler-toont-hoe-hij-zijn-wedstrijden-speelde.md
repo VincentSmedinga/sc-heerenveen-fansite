@@ -28,3 +28,4 @@
 - **Later:** de legenda staat niet meer onder de balk maar onder de rijen per wedstrijd, en geldt voor allebei (_De kaart Hoe hij speelde toont per seizoen een balkje per wedstrijd_, 7 december 2026).
   De rest van deze beslissing geldt nog.
 - **Later:** de kaart heet nu Wedstrijd voor wedstrijd en staat in de hoofdkolom (_De kaart heet Wedstrijd voor wedstrijd, staat laatst in de hoofdkolom en heeft geen tabel meer_, 23 december 2026).
+- **Later:** de zin vervalt, en de balk heeft een grijs deel voor de bank (_Basis of bank heeft één legenda onder de balk, voor balk en rijen samen_ en _De bank is een grijs deel in de balk van Basis of bank_, 26 december 2026).

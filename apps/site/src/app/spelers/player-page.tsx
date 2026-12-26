@@ -109,7 +109,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
 
   const { page } = loaded
   const seasons = await readSeasons(page)
-  // The table Per seizoen and the card Wedstrijd voor wedstrijd follow the choice (#1103,
+  // The table Per seizoen and the card Basis of bank follow the choice (#1103,
   // #1880); a page with nothing to choose counts the same under both.
   const facts = seasons === undefined ? undefined : await readFacts(page)
   const options = facts === undefined ? [] : playerCompetitionOptions(facts)
@@ -146,7 +146,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const seasonBars = seasons === undefined ? undefined : seasonBarsOf(seasons, page.line)
   const goalQuarters = seasons === undefined ? undefined : goalQuartersOf(seasons)
   const record = seasons === undefined ? undefined : playerRecordOf(seasons, page.line === 'doelman')
-  // Wedstrijd voor wedstrijd follows the choice, like the table Per seizoen (#1880).
+  // Basis of bank follows the choice, like the table Per seizoen (#1880).
   const how = tableSeasons === undefined ? undefined : howHePlayedOf(tableSeasons)
   // Its rows with a bar per match follow the choice too (#2008).
   const perMatch = how === undefined || facts === undefined ? undefined : howPerMatchOf(facts, chosen)
@@ -321,7 +321,7 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
   const ratings = seasons === undefined ? undefined : await readRatings(loaded.page)
   const facts = seasons === undefined ? undefined : await readFacts(loaded.page)
   const against = (await readAgainst(loaded.page)) !== undefined
-  // The card Wedstrijd voor wedstrijd follows the choice, as on the page.
+  // The card Basis of bank follows the choice, as on the page.
   const options = facts === undefined ? [] : playerCompetitionOptions(facts)
   const only = competitionMembers(options.includes(competition) ? competition : 'all')
   const how =

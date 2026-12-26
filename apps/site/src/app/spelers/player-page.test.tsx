@@ -185,7 +185,7 @@ const cupFacts = {
   tables: [],
 }
 
-describe('the card Wedstrijd voor wedstrijd (#1880, #2474)', () => {
+describe('the card Basis of bank (#1880, #2474)', () => {
   // Four matches in the Eredivisie and two in the cup: six in all, four in the Eredivisie.
   const competitions = ['Eredivisie', 'Eredivisie', 'Eredivisie', 'Eredivisie', 'KNVB Beker', 'KNVB Beker'] as const
   const facts = {
@@ -212,21 +212,19 @@ describe('the card Wedstrijd voor wedstrijd (#1880, #2474)', () => {
       renderToStaticMarkup(await playerShortcuts({ searchParams: Promise.resolve({}), slug: 'jan-de-vries' })),
     )
 
-    expect(html).toMatch(/<h2[^>]*id="wedstrijd-voor-wedstrijd"[^>]*>Wed\u00ADstrijd voor wed\u00ADstrijd<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*id="basis-of-bank"[^>]*>Basis of bank<\/h2>/)
     // Last in the main column, so before the side column, which starts with the results.
-    const card = html.indexOf('>Wed\u00ADstrijd voor wed\u00ADstrijd</h2>')
+    const card = html.indexOf('>Basis of bank</h2>')
     const side = html.search(/aria-label="Meer cijfers[^"]* over deze speler"/)
 
     expect(html.indexOf('>Loopbaan</h2>')).toBeLessThan(card)
     expect(card).toBeLessThan(side)
     expect(html.slice(side).match(/<h2[^>]*id="([^"]+)"/)?.[1]).toBe('uitslagen')
-    expect(html).toContain(
-      'In 4 van zijn 6 wedstrijden speelde hij de hele wedstrijd. 1 keer werd hij gewisseld en 1 keer viel hij in.',
-    )
+    expect(html).toContain('De hele wedstrijd 4, gewisseld 1, ingevallen 1.')
     const links = [...bar.matchAll(/href="#([^"]+)"/g)].map(([, id]) => id)
 
-    expect(links.indexOf('wedstrijd-voor-wedstrijd')).toBeGreaterThan(links.indexOf('loopbaan'))
-    expect(links.indexOf('uitslagen')).toBe(links.indexOf('wedstrijd-voor-wedstrijd') + 1)
+    expect(links.indexOf('basis-of-bank')).toBeGreaterThan(links.indexOf('loopbaan'))
+    expect(links.indexOf('uitslagen')).toBe(links.indexOf('basis-of-bank') + 1)
   })
 
   it('follows the choice of competition, and is not there with fewer than 5 matches', async () => {
@@ -237,8 +235,8 @@ describe('the card Wedstrijd voor wedstrijd (#1880, #2474)', () => {
       ),
     )
 
-    expect(html).not.toContain('Wed\u00ADstrijd voor wed\u00ADstrijd')
-    expect(bar).not.toContain('Wedstrijd voor wedstrijd')
+    expect(html).not.toContain('Basis of bank')
+    expect(bar).not.toContain('Basis of bank')
   })
 
   it('links the season of its rows to Speeltijd of that season, with the choice (#2649)', async () => {
@@ -255,7 +253,7 @@ describe('the card Wedstrijd voor wedstrijd (#1880, #2474)', () => {
     vi.mocked(loadPlayerSeasons).mockResolvedValue(playerSeasonsOf(league))
 
     const html = await render({}, { competitie: 'eredivisie' })
-    const card = html.slice(html.indexOf('aria-labelledby="wedstrijd-voor-wedstrijd"'))
+    const card = html.slice(html.indexOf('aria-labelledby="basis-of-bank"'))
 
     expect(card.slice(0, card.indexOf('</section>'))).toContain(
       '<a href="/spelers/speeltijd/2003-04?competitie=eredivisie"><span class="hf-visually-hidden">Speeltijd van </span>2003/04</a>',

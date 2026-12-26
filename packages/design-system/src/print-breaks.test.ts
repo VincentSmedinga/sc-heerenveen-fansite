@@ -74,11 +74,12 @@ describe('where a sheet breaks', () => {
     expect(onPaper(file, selector)).toContain('break-inside: avoid')
   })
 
-  it('keeps the paragraph above and the legend of the bars per match with the bars', () => {
+  it('keeps the paragraph above the bars per match and the legend, above or under them, with what it keys', () => {
     const file = 'components/match-bars/match-bars.css'
 
     expect(onPaper(file, 'p:has(+ .hf-match-bars)')).toContain('break-after: avoid')
     expect(onPaper(file, '.hf-match-bars-legend')).toContain('break-before: avoid')
+    expect(onPaper(file, '.hf-match-bars-legend')).toContain('break-after: avoid')
   })
 
   it('does not keep a whole card together', () => {

@@ -9,7 +9,8 @@ import { classNames } from '../classNames'
  * the four parts of how a player played his matches, from the most playing time to the least:
  * the whole match, substituted, came on, and sent off in red. `ours` and
  * `theirs` are two sides: the two clubs of a match, sc Heerenveen always blue and the opponent
- * always grey, or our matches at home and away.
+ * always grey, or our matches at home and away. The grey of `theirs` is also the part of a
+ * player's matches on the bench.
  */
 export const splitBarTones = [
   'positive',

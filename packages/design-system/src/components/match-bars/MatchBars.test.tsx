@@ -211,6 +211,14 @@ describe('MatchBars.Legend', () => {
     ])
   })
 
+  it('gives the bench the grey of the part theirs of a SplitBar', () => {
+    const { container } = render(<MatchBars.Legend parts={[{ label: 'Op de bank', place: 'bench' }]} />)
+
+    expect(container.querySelector('.hf-match-bars-swatch')?.className).toBe(
+      'hf-match-bars-swatch hf-match-bars-swatch-bar hf-split-bar-tone-theirs',
+    )
+  })
+
   it('shows Niet gespeeld with the baseline and Geen opstelling with the grey line, when it gets them', () => {
     const { container } = render(
       <MatchBars.Legend

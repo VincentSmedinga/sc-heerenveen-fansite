@@ -183,6 +183,40 @@ describe('the seasons of a player', () => {
     expect(season?.lineupMatches.map(({ id }) => id)).toEqual([2, 3])
   })
 
+  it('counts the matches he stayed on the bench from 2020/21 on, in the competitions asked', () => {
+    const bench = (season: string, id: number, competition: CareerMatch['competition'] = 'Eredivisie') =>
+      appearance(season, { match: { ...matchOf(season, id), competition }, starter: false })
+    const facts: PlayerSeasonFacts = {
+      ...none,
+      appearances: [
+        bench('2019/20', 1),
+        bench('2020/21', 2),
+        bench('2020/21', 3, 'KNVB Beker'),
+        appearance('2020/21', { cameOn: true, match: matchOf('2020/21', 4), starter: false }),
+        appearance('2020/21', { match: matchOf('2020/21', 5) }),
+      ],
+      matchCounts: [
+        { played: 1, reported: 1, season: '2019/20' },
+        { played: 4, reported: 4, season: '2020/21' },
+      ],
+      players: [
+        { season: '2019/20', shirtNumber: 1 },
+        { season: '2020/21', shirtNumber: 1 },
+      ],
+    }
+    const benched = (only?: CareerMatch['competition'][]) =>
+      playerSeasonsOf(facts, only).map((season) => [season.season, season.benched])
+
+    expect(benched()).toEqual([
+      ['2020/21', 2],
+      ['2019/20', undefined],
+    ])
+    expect(benched(['Eredivisie'])).toEqual([
+      ['2020/21', 1],
+      ['2019/20', undefined],
+    ])
+  })
+
   it('counts only the Eredivisie when asked, and leaves what a table of Wikipedia fills out', () => {
     const cup = (id: number) => ({ ...matchOf('2003/04', id), competition: 'KNVB Beker' as const })
     const facts: PlayerSeasonFacts = {

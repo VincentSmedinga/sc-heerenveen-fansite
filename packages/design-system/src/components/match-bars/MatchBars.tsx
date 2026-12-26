@@ -143,8 +143,12 @@ export const MatchBars = ({ className, places, rows, style, ...props }: MatchBar
   )
 }
 
-/** A part of the legend: its word, and the tone or the kind of place its swatch shows. */
-export type MatchBarsLegendPart = { label: string; place: 'no-line-up' | 'not-played' | MatchBarsTone }
+/**
+ * A part of the legend: its word, and the tone or the kind of place its swatch shows. `bench`
+ * is no kind of place of a row: it keys the grey part of a `SplitBar` above the rows, the
+ * matches on the bench.
+ */
+export type MatchBarsLegendPart = { label: string; place: 'bench' | 'no-line-up' | 'not-played' | MatchBarsTone }
 
 export type MatchBarsLegendProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /** The parts, in the order of the legend. Give only the parts the rows have. */
@@ -152,6 +156,8 @@ export type MatchBarsLegendProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
 }
 
 const swatchClass = (place: MatchBarsLegendPart['place']) => {
+  // The grey of the part of a `SplitBar` with the tone `theirs`.
+  if (place === 'bench') return classNames('hf-match-bars-swatch-bar', 'hf-split-bar-tone-theirs')
   if (place === 'not-played') return 'hf-match-bars-swatch-not-played'
   if (place === 'no-line-up') return 'hf-match-bars-swatch-no-line-up'
 
@@ -159,10 +165,11 @@ const swatchClass = (place: MatchBarsLegendPart['place']) => {
 }
 
 /**
- * The key of the rows: a small swatch and a word for each part the page gives, in its order.
- * The square of a tone has its colour, the one of Niet gespeeld the colour of the baseline, and
+ * The key of the rows, and of a `SplitBar` with the same tones above them: a small swatch and a
+ * word for each part the page gives, in its order. The square of a tone has its colour, the one
+ * of the bench the grey of its part, the one of Niet gespeeld the colour of the baseline, and
  * Geen opstelling is a piece of the grey line with the question mark above it. It is decoration
- * (`aria-hidden`), like the rows.
+ * (`aria-hidden`), like the rows and the bar.
  */
 const Legend = ({ className, parts, ...props }: MatchBarsLegendProps) => (
   <div {...props} aria-hidden="true" className={classNames('hf-match-bars-legend', className)}>

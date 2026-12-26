@@ -13,7 +13,7 @@ import {
 } from './PlayerChartsCards'
 import { withoutIcons } from './without-icons'
 
-/** The words of the legend of the card Wedstrijd voor wedstrijd, in their order. */
+/** The words of the legend of the card Basis of bank, in their order. */
 const legendOf = (html: string) =>
   [...html.matchAll(/<span class="hf-match-bars-legend-item"><span [^>]*><\/span>([^<]+)<\/span>/g)].map(
     ([, word]) => word,
@@ -54,7 +54,7 @@ describe('PlayerChartsCards', () => {
     expect(html).not.toContain('<a ')
   })
 
-  it('links the season of each row of Wedstrijd voor wedstrijd to its Speeltijd, when it has a page', () => {
+  it('links the season of each row of Basis of bank to its Speeltijd, when it has a page', () => {
     const html = renderToStaticMarkup(
       <PlayerHowCard
         how={how({})}
@@ -217,34 +217,81 @@ describe('PlayerChartsCards', () => {
 })
 
 const how = (extra: Partial<HowHePlayed>): HowHePlayed => ({
+  benched: 0,
   cameOn: 8,
   counted: 100,
   played: 100,
+  playedBeforeBench: false,
   sentOff: 0,
   substituted: 18,
   whole: 74,
   ...extra,
 })
 
-describe('the card Wedstrijd voor wedstrijd', () => {
-  it('has a bar with numbers and a legend, both hidden from a screen reader, and a sentence with every number', () => {
+describe('the card Basis of bank', () => {
+  /** The numbers of the bar, each with its tone, in the order of the bar. */
+  const barOf = (html: string) =>
+    [...html.matchAll(/class="hf-split-bar-part ([^"]+)"[^>]*>(\d+)</g)].map(([, tone, n]) => `${tone} ${n}`)
+
+  it('has a bar with numbers and one legend under it, both hidden from a screen reader, and the numbers as hidden text', () => {
     const html = renderToStaticMarkup(<PlayerHowCard how={how({ cameOn: 9, sentOff: 2, whole: 71 })} />)
 
-    expect(html).toMatch(/<h2[^>]*id="wedstrijd-voor-wedstrijd"[^>]*>Wed\u00ADstrijd voor wed\u00ADstrijd<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*id="basis-of-bank"[^>]*>Basis of bank<\/h2>/)
     expect(html).toContain('<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers">')
-    expect(
-      [...html.matchAll(/class="hf-split-bar-part ([^"]+)"[^>]*>(\d+)</g)].map(([, tone, n]) => `${tone} ${n}`),
-    ).toEqual([
+    expect(barOf(html)).toEqual([
       'hf-split-bar-tone-whole 71',
       'hf-split-bar-tone-substituted 18',
       'hf-split-bar-tone-came-on 9',
       'hf-split-bar-tone-sent-off 2',
     ])
     expect(html).toContain('<div aria-hidden="true" class="hf-match-bars-legend">')
+    expect(html.match(/hf-match-bars-legend"/g)).toHaveLength(1)
     expect(legendOf(html)).toEqual(['De hele wedstrijd', 'Gewisseld', 'Ingevallen', 'Weggestuurd'])
-    expect(html).toContain(
-      'In 71 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 18 keer werd hij gewisseld, 9 keer viel hij in en 2 keer werd hij weggestuurd.',
+    expect(html).toMatch(
+      /<p class="[^"]*hf-visually-hidden[^"]*">De hele wedstrijd 71, gewisseld 18, ingevallen 9, weggestuurd 2\.<\/p>/,
     )
+    expect(html).not.toContain('speelde hij de hele wedstrijd')
+  })
+
+  it('has a grey part for the matches on the bench, last in the bar and the sentence, with Op de bank', () => {
+    const html = renderToStaticMarkup(<PlayerHowCard how={how({ benched: 11 })} />)
+
+    expect(barOf(html).at(-1)).toBe('hf-split-bar-tone-theirs 11')
+    expect(legendOf(html)).toEqual(['De hele wedstrijd', 'Gewisseld', 'Ingevallen', 'Op de bank'])
+    expect(html).toContain('De hele wedstrijd 74, gewisseld 18, ingevallen 8, op de bank 11.')
+    expect(html).not.toContain('Wie op de bank zat')
+  })
+
+  it('has no grey part and no Op de bank when he never stayed on the bench', () => {
+    const html = renderToStaticMarkup(<PlayerHowCard how={how({ playedBeforeBench: true })} />)
+
+    expect(html).not.toContain('theirs')
+    expect(html).not.toContain('Op de bank')
+    expect(html).not.toContain('op de bank')
+    expect(html).not.toContain('Wie op de bank zat')
+  })
+
+  it('says since when we know the bench, when it also counts matches from before', () => {
+    const html = renderToStaticMarkup(<PlayerHowCard how={how({ benched: 3, playedBeforeBench: true })} />)
+
+    expect(html).toContain('Wie op de bank zat, weten we sinds 2020/21.')
+  })
+
+  it('says both what limits the card in one line', () => {
+    const html = renderToStaticMarkup(<PlayerHowCard how={how({ benched: 3, played: 131, playedBeforeBench: true })} />)
+
+    expect(html).toContain(
+      '>Wie op de bank zat, weten we sinds 2020/21. Van 31 van de 131 wedstrijden kennen we de opstelling niet.</p>',
+    )
+  })
+
+  it('keeps a bar with one part a bar', () => {
+    const html = renderToStaticMarkup(
+      <PlayerHowCard how={how({ cameOn: 0, counted: 30, substituted: 0, whole: 30 })} />,
+    )
+
+    expect(barOf(html)).toEqual(['hf-split-bar-tone-whole 30'])
+    expect(html).toContain('De hele wedstrijd 30.')
   })
 
   it('leaves Weggestuurd out of the bar, the legend and the sentence when it never happened', () => {
@@ -252,27 +299,11 @@ describe('the card Wedstrijd voor wedstrijd', () => {
 
     expect(html).not.toContain('sent-off')
     expect(html).not.toContain('Weggestuurd')
-    expect(html).toContain(
-      'In 74 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 18 keer werd hij gewisseld en 8 keer viel hij in.',
-    )
+    expect(html).not.toContain('weggestuurd')
   })
 
-  it('leaves a part of 0 out of the sentence, as the bar does, with no "en" for one part left', () => {
-    expect(howSentence(how({ cameOn: 0, counted: 100, sentOff: 0, substituted: 18, whole: 82 }))).toBe(
-      'In 82 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 18 keer werd hij gewisseld.',
-    )
-    expect(howSentence(how({ cameOn: 8, counted: 100, sentOff: 2, substituted: 0, whole: 90 }))).toBe(
-      'In 90 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 8 keer viel hij in en 2 keer werd hij weggestuurd.',
-    )
-    expect(howSentence(how({ cameOn: 0, counted: 30, sentOff: 0, substituted: 0, whole: 30 }))).toBe(
-      'In 30 van zijn 30 wedstrijden speelde hij de hele wedstrijd.',
-    )
-  })
-
-  it('says "1 keer" for a single one', () => {
-    expect(howSentence(how({ cameOn: 1, counted: 6, sentOff: 1, substituted: 1, whole: 3 }))).toBe(
-      'In 3 van zijn 6 wedstrijden speelde hij de hele wedstrijd. 1 keer werd hij gewisseld, 1 keer viel hij in en 1 keer werd hij weggestuurd.',
-    )
+  it('leaves a part of 0 out of the sentence, and starts with a capital whichever part is first', () => {
+    expect(howSentence(how({ benched: 1, cameOn: 4, substituted: 0, whole: 0 }))).toBe('Ingevallen 4, op de bank 1.')
   })
 
   it('says how many of his matches it counts when a season has the figures of Wikipedia, and nothing when all are counted', () => {
@@ -283,7 +314,7 @@ describe('the card Wedstrijd voor wedstrijd', () => {
   })
 })
 
-describe('the rows per match of the card Wedstrijd voor wedstrijd', () => {
+describe('the rows per match of the card Basis of bank', () => {
   const perMatch: HowPerMatch = {
     places: 34,
     rows: [
@@ -293,13 +324,12 @@ describe('the rows per match of the card Wedstrijd voor wedstrijd', () => {
     ],
   }
 
-  it('puts the rows between the sentence and the legend, hidden from a screen reader, with no label or table', () => {
+  it('puts the legend between the bar and the rows, hidden from a screen reader, with no label or table', () => {
     const html = renderToStaticMarkup(<PlayerHowCard how={how({})} perMatch={perMatch} />)
 
     expect(html).toMatch(/<div aria-hidden="true" class="hf-match-bars" style="--hf-match-bars-places:34">/)
-    expect(html.indexOf('hf-split-bar-numbers')).toBeLessThan(html.indexOf('In 74 van zijn'))
-    expect(html.indexOf('In 74 van zijn')).toBeLessThan(html.indexOf('hf-match-bars"'))
-    expect(html.indexOf('hf-match-bars"')).toBeLessThan(html.indexOf('hf-match-bars-legend'))
+    expect(html.indexOf('hf-split-bar-numbers')).toBeLessThan(html.indexOf('hf-match-bars-legend"'))
+    expect(html.indexOf('hf-match-bars-legend"')).toBeLessThan(html.indexOf('hf-match-bars"'))
     expect(html).not.toContain('Per wedstrijd')
     expect(html).not.toContain('In cijfers per seizoen')
     expect(html).not.toMatch(/<table|<details/)
@@ -342,6 +372,15 @@ describe('the rows per match of the card Wedstrijd voor wedstrijd', () => {
       'De hele wedstrijd',
       'Gewisseld',
       'Ingevallen',
+    ])
+    // With the bench, Op de bank stands before the words of the rows only.
+    expect(legendOf(renderToStaticMarkup(<PlayerHowCard how={how({ benched: 2 })} perMatch={perMatch} />))).toEqual([
+      'De hele wedstrijd',
+      'Gewisseld',
+      'Ingevallen',
+      'Op de bank',
+      'Niet gespeeld',
+      'Geen opstelling',
     ])
   })
 })

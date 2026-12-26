@@ -67,7 +67,7 @@ export type CareerMatch = {
 }
 
 /**
- * A played match of the club in a season of the player, for the card Wedstrijd voor wedstrijd
+ * A played match of the club in a season of the player, for the card Basis of bank
  * (#2008): whether it went to extra time, and whether its report counts.
  */
 export type ClubMatch = {
@@ -89,6 +89,9 @@ export type ClubMatch = {
  */
 export type PlayedHow = { cameOn: number; sentOff: number; substituted: number; whole: number }
 
+/** The first season of which the reports name who of ours stayed on the bench. */
+export const benchKnownFrom = '2020/21'
+
 /** One of the four parts of `PlayedHow`. */
 export type PlayedPart = keyof PlayedHow
 
@@ -103,6 +106,11 @@ export type PlayerSeason = {
   assists: number | undefined
   /** We may miss an assist of the season (`assistsKnownInSeason`): a nought is then unknown. */
   assistsPartly?: true
+  /**
+   * The matches in which he stayed on the bench (#2689): only from `benchKnownFrom` on, and
+   * only for a season whose figures come from the line-ups. They do not count in `played`.
+   */
+  benched?: number | undefined
   /** The matches in which the goalkeeper kept a clean sheet, played from start to end. */
   cleanSheets: number | undefined
   /** The goals he conceded in the matches in which he played from start to end. */
@@ -167,7 +175,7 @@ export type PlayerSeasonFacts = {
   }[]
   /**
    * The played matches of the club in the seasons he has a row in, a match per place of the
-   * card Wedstrijd voor wedstrijd (#2008). A test that doesn't need them leaves them out.
+   * card Basis of bank (#2008). A test that doesn't need them leaves them out.
    */
   clubMatches?: readonly ClubMatch[]
   /** Whether any of his appearances in a report comes from a report of TheStatsAPI. */
@@ -426,6 +434,10 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
             : undefined,
       // The figures of Wikipedia are not judged: only what we counted in the reports.
       ...(fromLineups && !assistsKnownInSeason(allFacts, season, only) ? { assistsPartly: true as const } : {}),
+      benched:
+        fromLineups && season >= benchKnownFrom
+          ? sum(lineups, (appearance) => !appearance.starter && !appearance.cameOn)
+          : undefined,
       cleanSheets: fromLineups ? sum(wholeMatches, (appearance) => appearance.goalsAgainst === 0) : undefined,
       conceded: fromLineups
         ? wholeMatches.reduce((total, appearance) => total + appearance.goalsAgainst, 0)

@@ -35,3 +35,4 @@
   De pagina zegt de aantallen niet meer in een tabel maar in een verborgen zin per rij.
 - **Later:** het seizoen voor een rij kan een link zijn; dan bereik je die met het toetsenbord en een schermlezer, en blijft de rest verborgen.
   Zie _Een seizoen linkt naar het onderwerp van de kaart_ (26 december 2026).
+- **Later:** de legenda kan ook voor een `SplitBar` boven de rijen dienen, met de soort `bench` voor "Op de bank"; de aantallen staan dan in de balk en in verborgen tekst (_De bank is een grijs deel in de balk van Basis of bank_, 26 december 2026).

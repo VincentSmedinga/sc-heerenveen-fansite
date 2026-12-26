@@ -139,6 +139,10 @@ describe('split-bar.css', () => {
     expect(rule('.hf-split-bar-numbers .hf-split-bar-part')).toContain('color: var(--hf-colour-text-on-part);')
   })
 
+  it('lets the parts of a bar with numbers go to a next line when they do not fit', () => {
+    expect(rule('.hf-split-bar-numbers')).toContain('flex-wrap: wrap;')
+  })
+
   it('takes the colours of how a player played from their role tokens, never the scales', () => {
     expect(rule('.hf-split-bar-tone-whole')).toContain('var(--hf-colour-appearance-whole)')
     expect(rule('.hf-split-bar-tone-substituted')).toContain('var(--hf-colour-appearance-substituted)')
