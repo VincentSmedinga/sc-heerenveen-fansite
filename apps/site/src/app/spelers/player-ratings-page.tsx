@@ -34,8 +34,8 @@ import { readMatchAddresses, readPlayerCredit, readSeasonsWithPage } from './pla
 
 const heading = 'Cijfers van de fans voor'
 
-/** The line under the heading: which matches are on the page. */
-export const countedNote = `Een wedstrijd staat erbij vanaf ${minimumRatings} cijfers.`
+/** The line under the heading: which matches are on the page and what an average counts. */
+export const countedNote = `Een wedstrijd staat erbij vanaf ${minimumRatings} cijfers. Het gemiddelde telt elk cijfer.`
 
 /** The player and his ratings, or how it ends. The form Help mee reads it too. */
 export const loadRatingList = cache(async (slug: string) => {

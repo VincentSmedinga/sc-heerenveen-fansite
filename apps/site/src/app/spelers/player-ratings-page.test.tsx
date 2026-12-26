@@ -99,7 +99,10 @@ describe('the page with every rating of a player (#2647)', () => {
 
   it('puts the average of every rating of the season and the number of matches by the heading', async () => {
     // (8,1 × 10 + 6,4 × 10 + 7 × 16 + 3 × 4) / 40 = 6,725
-    expect(await render()).toContain('6,7 gemiddeld · 3 wedstrijden')
+    const html = await render()
+
+    expect(html).toContain('6,7 gemiddeld · 3 wedstrijden')
+    expect(html).toContain('Het gemiddelde telt elk cijfer.')
   })
 
   it('has under a match its date, and the competition only after another than the league', async () => {
