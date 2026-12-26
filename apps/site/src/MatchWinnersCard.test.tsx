@@ -114,6 +114,7 @@ describe('MatchWinnersCard', () => {
     }
     const winners = {
       ...followed,
+      all: [{ id: player.id, position: 1, scorer: player.scorer, times: 3 }],
       top: { left: [], shown: [{ id: player.id, position: 1, scorer: player.scorer, times: 3 }] },
     }
     const text = textOf({}, winners)
@@ -307,5 +308,44 @@ describe('MatchWinnersCard', () => {
       expect(listOf([later])).toContain('str. strafschop')
       expect(listOf([win])).not.toContain('str. strafschop')
     })
+  })
+
+  /** Players who decided a win: `times` for each, the first places first. */
+  const winnersOf = (times: number[], shown: number): Winners => {
+    const all = times.map((count, index) => ({
+      id: `name:speler-${index}`,
+      position: index + 1,
+      scorer: { givenName: 'Pier', player: `Pier Speler${index}`, surname: `Speler${index}` },
+      times: count,
+    }))
+
+    return {
+      ...followed,
+      all,
+      top: { left: [], shown: all.slice(0, shown) },
+      winsOf: new Map(all.map(({ id }) => [id, [{ ...win, id }]])),
+    }
+  }
+
+  // The last word of a button stands in a box with its arrow, so tags are taken out first.
+  const cardOf = (winners: Winners) =>
+    renderToStaticMarkup(<MatchWinnersCard competition="all" matches={[]} reportHrefs={new Map()} winners={winners} />)
+      .replaceAll(/<svg.*?<\/svg>/g, '')
+      .replaceAll(/<\/?span[^>]*>/g, '')
+
+  it('has every match winner of a season, those after the top five behind a button (#2647)', () => {
+    const html = cardOf(winnersOf([7, 6, 5, 4, 3, 2, 1], 5))
+
+    expect(html).toContain('>Toon alle 7 matchwinnaars</button>')
+    expect(html).toContain('Speler6')
+    // Each opens to its wins, and the sixth row is the first that is hidden.
+    expect(html).toContain('tbody &gt; tr:nth-child(n + 6 of :not(.hf-top-scorers-panel))'.replace('&gt;', '>'))
+    expect(html).not.toContain('De top 5')
+  })
+
+  it('has no button when the top five is everybody, or when nobody is in it', () => {
+    expect(cardOf(winnersOf([3, 2], 2))).not.toContain('Toon alle')
+    expect(cardOf(winnersOf([1, 1, 1, 1, 1, 1], 0))).not.toContain('Toon alle')
+    expect(cardOf(winnersOf([1, 1, 1, 1, 1, 1], 0))).toContain('Speler5')
   })
 })

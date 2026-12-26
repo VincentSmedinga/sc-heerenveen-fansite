@@ -1,4 +1,5 @@
-import { Card, DescriptionList, FigureList, Heading, Link, Page, Text } from '@fansite/design-system'
+import { Card, DescriptionList, FigureList, Heading, Link, Page, ShowAll, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/design-system/number'
 import { type ReactNode } from 'react'
 
 import type { PlayerAside as PlayerAsideData } from './player-aside'
@@ -86,7 +87,7 @@ export function PlayerAside({
         </Card>
       )}
       {charts}
-      {opponents.shown.length + opponents.left.length === 0 ? null : (
+      {opponents.all.length === 0 ? null : (
         <Card aria-labelledby={playerAsideIds.opponents} surface="soft">
           <Heading id={playerAsideIds.opponents} level={2}>
             Vaakst raak tegen
@@ -127,14 +128,16 @@ export function PlayerAside({
 }
 
 /**
- * The clubs a player scored against most: a list with the sentence for a group it leaves out.
- * One or two clubs are no ranking, so they are a sentence with links (#2611).
+ * The clubs a player scored against most: a list of the first places, with the other clubs
+ * behind a button (#2647). One or two clubs are no ranking, so they are a sentence with links
+ * (#2611). When the clubs on the first place are too many for the list, a sentence says how
+ * many they are.
  */
-function TopClubs({ clubs: { left, shown } }: { clubs: PlayerAsideData['opponents'] }) {
+function TopClubs({ clubs: { all, left, shown } }: { clubs: PlayerAsideData['opponents'] }) {
   const link = ({ name, slug }: (typeof shown)[number]) => <Link href={`${opponentsPath}/${slug}`}>{name}</Link>
-  const [first, second] = shown
+  const [first, second] = all
 
-  if (left.length === 0 && first !== undefined && shown.length <= 2) {
+  if (all.length <= 2 && first !== undefined) {
     return (
       <Text>
         {first.goals} doelpunten tegen {link(first)}
@@ -150,25 +153,25 @@ function TopClubs({ clubs: { left, shown } }: { clubs: PlayerAsideData['opponent
 
   return (
     <>
-      {shown.length === 0 ? null : (
-        <FigureList as="ol">
-          {shown.map((club) => (
-            <FigureList.Item figure={club.goals} key={club.slug}>
-              {link(club)}
-            </FigureList.Item>
-          ))}
-        </FigureList>
-      )}
-      {left[0] === undefined ? null : (
+      {shown.length > 0 || left[0] === undefined ? null : (
         <Text>
           {restSentence({
-            after: shown.length > 0,
+            after: false,
             amount: amountOf(left[0].goals, 'doelpunt', 'doelpunten'),
             count: left.length,
             noun: 'clubs',
           })}
         </Text>
       )}
+      <ShowAll moreLabel={`Toon alle ${formatNumber(all.length)} clubs`} shown={shown.length} total={all.length}>
+        <FigureList as="ol">
+          {all.map((club) => (
+            <FigureList.Item figure={club.goals} key={club.slug}>
+              {link(club)}
+            </FigureList.Item>
+          ))}
+        </FigureList>
+      </ShowAll>
     </>
   )
 }

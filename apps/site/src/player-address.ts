@@ -15,3 +15,6 @@ export const playerGoalsListAddress = (slug: string) => `${playerAddress(slug)}/
 export const playerAssistsListAddress = (slug: string) => `${playerAddress(slug)}/assists`
 export const playerCardsListAddress = (slug: string) => `${playerAddress(slug)}/kaarten`
 export const playerCleanSheetsListAddress = (slug: string) => `${playerAddress(slug)}/de-nul`
+
+/** The page with every rating the fans gave a player (#2647). */
+export const playerRatingsListAddress = (slug: string) => `${playerAddress(slug)}/cijfers`

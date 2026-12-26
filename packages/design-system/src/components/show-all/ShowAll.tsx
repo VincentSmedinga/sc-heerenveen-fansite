@@ -8,9 +8,9 @@ import { classNames } from '../classNames'
 
 export type ShowAllProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
-   * One table (`DataTable` or `TopScorersTable`), one `PredictionList`, one `PlayerList` or one
-   * `List` with `lines` with every row of the list, and the legend that goes with it. A `List`
-   * must be a direct child.
+   * One table (`DataTable` or `TopScorersTable`), one `PredictionList`, one `PlayerList`, one
+   * `FigureList` or one `List` with `lines` with every row of the list, and the legend that
+   * goes with it. A `FigureList` and a `List` must be a direct child.
    */
   children: ReactNode
   /** The text of the button while the list is open. */
@@ -59,11 +59,15 @@ export const ShowAll = ({
   const id = useId()
   const more = total > shown
   // The rows of a table, a PredictionList or a PlayerList in this block, and of no other. A
-  // `List` with lines counts only as a child of the block: a table holds such lists in its own
-  // rows (`TopScorersTable`), and those stay whole.
+  // FigureList and a `List` with lines count only as a child of the block: a table holds such
+  // lists in its own rows (`TopScorersTable`), and those stay whole. A row of a
+  // `TopScorersTable` that opens has a second row with its matches, which doesn't count as a
+  // row and goes with the row before it.
   const later = `:nth-child(n + ${shown + 1})`
   const block = `[data-show-all="${id}"]`
-  const rows = `${block} :is(tbody > tr, .hf-prediction-list > li, .hf-player-list > li)${later}, ${block} > .hf-list-lines > li${later}`
+  const opened = '.hf-top-scorers-panel'
+  const tableRows = `tbody > tr:nth-child(n + ${shown + 1} of :not(${opened}))`
+  const rows = `${block} ${tableRows}, ${block} ${tableRows} + ${opened}, ${block} :is(.hf-prediction-list > li, .hf-player-list > li)${later}, ${block} > :is(.hf-figure-list, .hf-list-lines) > li${later}`
   const hide = `${rows} { display: none; }`
 
   const toggle = ({ currentTarget }: MouseEvent<HTMLButtonElement>) => {

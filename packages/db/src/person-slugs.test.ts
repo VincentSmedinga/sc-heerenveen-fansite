@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { TestDatabase } from './test-database.ts'
 
+import { withClubs } from './clubs.ts'
 import { mergeChosenPersons } from './person-merge.ts'
 import {
   findPlayerBySlug,
@@ -13,6 +14,7 @@ import {
   playerCardSlugs,
   playerCleanSheetSlugs,
   playerGoalSlugs,
+  playerRatingSlugs,
   playerSlugs,
   searchPlayers,
   slugLetters,
@@ -24,6 +26,7 @@ import {
   matchCards,
   matches,
   matchGoals,
+  matchPlayerRatings,
   matchReports,
   matchSubstitutions,
   persons,
@@ -519,6 +522,52 @@ describe('a merge of two persons', () => {
   })
 })
 
+describe('playerRatingSlugs', () => {
+  it('has the persons with a match of enough ratings (#2647)', async () => {
+    const [match] = await database.db
+      .insert(matches)
+      .values(
+        await withClubs(database.db, [
+          {
+            competition: 'Eredivisie' as const,
+            goalsAgainst: 1,
+            goalsFor: 2,
+            home: true,
+            kickoffAt: new Date('2019-09-01T12:00:00Z'),
+            matchDate: '2019-09-01',
+            opponent: 'Oefenstad AZ',
+            round: 'Speelronde 1',
+            season: '2019/20',
+            status: 'played' as const,
+          },
+        ]),
+      )
+      .$returningId()
+
+    for (const [slug, ratingCount] of [
+      ['genoeg-cijfers', 5],
+      ['te-weinig-cijfers', 4],
+    ] as const) {
+      const [person] = await database.db.insert(persons).values({ name: slug, slug }).$returningId()
+      const [player] = await database.db
+        .insert(players)
+        .values({ personId: person!.id, searchTerm: 'x', season: '2019/20', sourceName: slug })
+        .$returningId()
+
+      await database.db.insert(matchPlayerRatings).values({
+        average: '7.00',
+        matchId: match!.id,
+        playerId: player!.id,
+        ratingCount,
+        source: 'fans',
+        spread: '1.00',
+      })
+    }
+
+    expect(await playerRatingSlugs(database.db, 5)).toEqual(['genoeg-cijfers'])
+  })
+})
+
 describe('searchPlayers', () => {
   // Every person is made up. `slug` is what the page gives him; `old` are his old addresses.
   async function addFound(
@@ -591,7 +640,7 @@ describe('searchPlayers', () => {
     }
   })
 
-  it('puts them in order by family name and gives ten of all of them, with their line and seasons', async () => {
+  it('puts them in order by family name and gives all of them, with their line and seasons (#2647)', async () => {
     for (let index = 0; index < 12; index += 1) {
       const letter = String.fromCodePoint(97 + index)
 
@@ -605,7 +654,11 @@ describe('searchPlayers', () => {
     const { players: found, total } = await searchPlayers(database.db, { words: ['test'] })
 
     expect(total).toBe(12)
-    expect(found.map((player) => player.familyName)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'])
+    expect(found.map((player) => player.familyName)).toEqual('ABCDEFGHIJKL'.split(''))
+    // A caller that asks for a part gets it, with the number of all of them.
+    const first = await searchPlayers(database.db, { limit: 3, words: ['test'] })
+
+    expect([first.players.length, first.total]).toEqual([3, 12])
     expect(found[0]).toMatchObject({ line: 'doelman', seasons: ['2019/20', '2021/22'] })
   })
 })

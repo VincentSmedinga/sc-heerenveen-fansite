@@ -6,6 +6,7 @@ import {
   matchCards,
   matches,
   matchGoals,
+  matchPlayerRatings,
   matchReports,
   matchSubstitutions,
   persons,
@@ -212,6 +213,18 @@ async function addCleanSheet(db: ReturnType<typeof connect>['db']) {
     sourceName: 'Verzonnen Verdediger',
     starter: true,
   })
+  // Ratings of fans in one match, so he has the page with all of them (#2647). His page has no
+  // card for it, which needs a season of three such matches.
+  if (player !== undefined) {
+    await db.insert(matchPlayerRatings).values({
+      average: '7.40',
+      matchId: match.id,
+      playerId: player.id,
+      ratingCount: 6,
+      source: 'fans',
+      spread: '1.00',
+    })
+  }
   await fillLineUp(db, match.id)
 }
 

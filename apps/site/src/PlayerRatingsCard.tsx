@@ -8,8 +8,10 @@ import {
   Tag,
   Text,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/design-system/number'
 import { homeFirst } from '@fansite/design-system/score'
 
+import { ListLink } from './ListPage'
 import { minimumMatches, minimumRatings, oldSourceLine, type PlayerRatings } from './player-ratings'
 
 /** The id of the heading of the card, which the bar "Op deze pagina" links to. */
@@ -25,14 +27,18 @@ const labelOf = ({ goalsAgainst, goalsFor, home, neutral, opponent }: ShortMatch
 /**
  * The card "Cijfers van de fans" on the page of a player (issue 1466): the table Per
  * seizoen, the table De laatste wedstrijden, a legend and, for numbers of the old fansite, the
- * source. The page of a match is linked where the address is known. The card has the
- * watermark of the Uitblinker (see `Card`).
+ * source. The page of a match is linked where the address is known. With more matches than the
+ * card lists, it ends with a link to the page with all of them (`allHref`, #2647). The card has
+ * the watermark of the Uitblinker (see `Card`).
  */
 export function PlayerRatingsCard({
+  allHref,
   matchHref,
   name,
   ratings,
 }: {
+  /** The address of the page with every rating of the player. */
+  allHref: string
   /** The address of the page of a match, or `undefined` when it has none. */
   matchHref: (match: PlayerRatings['last'][number]) => string | undefined
   name: string
@@ -104,6 +110,11 @@ export function PlayerRatingsCard({
         {ratings.seasonOnly ? ` Een streepje: van dat seizoen is alleen het seizoencijfer bekend.` : ''}
       </Text>
       {ratings.oldSource ? <Text appearance="meta">{oldSourceLine}</Text> : null}
+      {ratings.total > ratings.last.length ? (
+        <ListLink competition="all" path={allHref}>
+          {`Alle ${formatNumber(ratings.total)} wedstrijden met cijfers`}
+        </ListLink>
+      ) : null}
     </Card>
   )
 }

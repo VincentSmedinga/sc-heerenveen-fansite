@@ -870,6 +870,7 @@ describe('the card Cijfers van de fans on the page of a player', () => {
       { average: '7,2', count: 241, matches: 9, season: '2003/04' },
       { average: '6,8', count: undefined, matches: undefined, season: '2000/01' },
     ],
+    total: 9,
   }
 
   it('stands between the seasons and the career, with a link to the match, the tag and the source line', async () => {
@@ -889,6 +890,8 @@ describe('the card Cijfers van de fans on the page of a player', () => {
     expect(html).toContain('Cijfers van bezoekers van de Fansite, 2001 tot 2007.')
     expect(html).toContain('Een seizoen staat er vanaf 3 wedstrijden.')
     expect(html).toContain('Wedstrijden met cijfers')
+    expect(html).toContain('href="/spelers/jan-de-vries/cijfers"')
+    expect(withoutIcons(html).replaceAll(/<\/?span[^>]*>/g, '')).toContain('Alle 9 wedstrijden met cijfers')
   })
 
   it('is in the bar Op deze pagina between Per seizoen and Loopbaan', async () => {

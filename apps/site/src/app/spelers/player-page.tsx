@@ -16,6 +16,7 @@ import { seasonPageMetadata } from '#src/metadata'
 import { getSourcePages, getSquadSourcePages, type SquadSourcePage } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { pageAreas } from '#src/page-areas'
+import { playerRatingsListAddress } from '#src/player-address'
 import { type AgainstMatch, againstNewestFirst, loadAgainstMatches } from '#src/player-against'
 import { playerAsideOf } from '#src/player-aside'
 import { type CareerMomentChoice, careerMoments } from '#src/player-career'
@@ -244,6 +245,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
         {ratings === undefined ? null : (
           <Page.Cell area="ratings">
             <PlayerRatingsCard
+              allHref={playerRatingsListAddress(page.slug)}
               matchHref={({ competition, round, season }) =>
                 ratingAddresses.get(season)?.get(`${competition}|${round}`)
               }

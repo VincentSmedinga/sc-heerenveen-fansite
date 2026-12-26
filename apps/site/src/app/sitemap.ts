@@ -14,12 +14,14 @@ import {
   playerCardsListAddress,
   playerCleanSheetsListAddress,
   playerGoalsListAddress,
+  playerRatingsListAddress,
 } from '../player-address'
 import {
   getPlayerAssistSlugs,
   getPlayerCardSlugs,
   getPlayerCleanSheetSlugs,
   getPlayerGoalSlugs,
+  getPlayerRatingSlugs,
   getPlayerSlugs,
   playerAddress,
 } from '../player-page'
@@ -105,6 +107,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['assists', getPlayerAssistSlugs, playerAssistsListAddress],
     ['cards', getPlayerCardSlugs, playerCardsListAddress],
     ['clean sheets', getPlayerCleanSheetSlugs, playerCleanSheetsListAddress],
+    ['ratings', getPlayerRatingSlugs, playerRatingsListAddress],
   ] as const
 
   for (const [what, slugs, address] of playerLists) {

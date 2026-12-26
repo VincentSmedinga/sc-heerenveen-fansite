@@ -16,3 +16,4 @@
   Dezelfde letterregels als het adres zorgen dat "Džeko" en "Dzeko" dezelfde speler vinden, en de oude adressen vinden de oude naam.
 - **Alternatieven:** één zoekpagina voor de hele site op `/zoeken`, met de spelers boven het nieuws in één lijst; een zoekveld op `/spelers` zelf; een zoekindex of FULLTEXT (de lijst is klein); alleen zoeken op het begin van de achternaam.
 - **Nadeel:** een bezoeker moet weten dat spelers een eigen zoekpagina hebben; een zoekvraag naar een speler op `/nieuws/zoeken` vindt alleen koppen.
+- **Later:** zie _Vier afgekapte lijsten over spelers krijgen een weg naar de rest_ (26 december 2026, #2647): de pagina toont alle gevonden spelers, niet hoogstens tien.

@@ -19,7 +19,7 @@ export type HelpRoute =
   | { kind: 'match'; match: string; season: string }
   | { kind: 'match-stories'; match: string; season: string }
   | { kind: 'player'; slug: string }
-  | { kind: 'player-list'; list: 'assists' | 'cards' | 'cleanSheets' | 'goals'; slug: string }
+  | { kind: 'player-list'; list: 'assists' | 'cards' | 'cleanSheets' | 'goals' | 'ratings'; slug: string }
   | { kind: 'player-stories'; slug: string }
   | { kind: 'season'; season: string }
   | { kind: 'static' }
@@ -60,7 +60,13 @@ const seasonPages = [
 
 const clubLists = { doelpuntenmakers: 'club-scorers', uitslagen: 'club-scores' } as const
 
-const lists = { assists: 'assists', 'de-nul': 'cleanSheets', doelpunten: 'goals', kaarten: 'cards' } as const
+const lists = {
+  assists: 'assists',
+  cijfers: 'ratings',
+  'de-nul': 'cleanSheets',
+  doelpunten: 'goals',
+  kaarten: 'cards',
+} as const
 
 /** The page of an address, or undefined when it is none that a visitor can write about. */
 export function helpRouteOf(path: string): HelpRoute | undefined {
@@ -89,9 +95,9 @@ export function helpRouteOf(path: string): HelpRoute | undefined {
     }
   }
 
-  const ofPlayer = new RegExp(String.raw`^/spelers/${name}(?:/(assists|de-nul|doelpunten|kaarten|tribune))?$`).exec(
-    path,
-  )
+  const ofPlayer = new RegExp(
+    String.raw`^/spelers/${name}(?:/(assists|cijfers|de-nul|doelpunten|kaarten|tribune))?$`,
+  ).exec(path)
 
   if (ofPlayer?.[1] !== undefined && !new RegExp(`^${season}$`).test(ofPlayer[1])) {
     const [, slug, part] = ofPlayer

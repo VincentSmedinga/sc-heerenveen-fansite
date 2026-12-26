@@ -848,8 +848,10 @@ De regels staan in `docs/beslissingen/site/`, en Loopbaan laat die momenten weg.
 Een speler met een bekend doelpunt voor ons heeft daarnaast de pagina `/spelers/<speler>/doelpunten` (`app/spelers/player-goals-page.tsx`, #2525), met onder Per seizoen een strook "Alle doelpunten" en dezelfde link in zijn opengeklapte regel op Doelpunten van een seizoen.
 Per seizoen een kaart met zijn wedstrijden (`PlayerMatchSeasons`) en onder elke wedstrijd zijn minuten; `src/player-goal-list.ts` rekent uit wat erop staat.
 Op dezelfde manier heeft hij `/assists`, `/kaarten` en, als doelman of verdediger, `/de-nul` (#2526), elk alleen bij een bekend geval.
-Alle vier staan in `app/spelers/player-list-page.tsx`; `src/player-lists.ts` rekent de laatste drie uit, en onder Per seizoen en in de sitemap staat elke pagina die er is.
-De link terug boven elke lijst gaat naar de kaart Per seizoen (`#per-seizoen`) op de pagina van de speler, met de gekozen competitie (#2588).
+Met cijfers van fans heeft hij ook `/cijfers` (#2647, `app/spelers/player-ratings-page.tsx`): elke wedstrijd met vijf cijfers of meer, per seizoen en de nieuwste eerst.
+De kaart Cijfers van de fans linkt ernaar als er meer dan vijf zulke wedstrijden zijn, en de link terug gaat naar die kaart.
+De vier andere lijsten staan in `app/spelers/player-list-page.tsx`; `src/player-lists.ts` rekent de laatste drie uit, en onder Per seizoen en in de sitemap staat elke pagina die er is.
+De link terug boven elk van die vier gaat naar de kaart Per seizoen (`#per-seizoen`) op de pagina van de speler, met de gekozen competitie (#2588).
 In de kaart "Tegen ons" (`PlayerAgainstCard`) staat een balletje voor elk doelpunt.
 
 De pagina Cijfers van Spelers en alles eronder bestaan niet meer, zonder omleiding (#1890): het adres `cijfers` onder `/spelers`, met een seizoen, met `alle` en met `kies`, is "niet gevonden" (de smoke test controleert dat).
@@ -924,7 +926,7 @@ De tabel Alle spelers heeft de kolommen minuten, basis, gewisseld, ingevallen, d
 Ze lezen alleen de verslagen (`getSeasonReportFigures` in `src/season-report-figures.ts`, vijf minuten bewaard per seizoen en keuze, met `readPlayerReportStats` van `@fansite/db/match-reports`), volgen de schakelaar, en zeggen onder de kaart van hoeveel gespeelde wedstrijden ze geen verslag met onze elf basisspelers hebben, met "Bron: eigen administratie".
 `src/report-figures.ts` zet de cijfers in volgorde: de top 5 met gedeelde plekken (`rankedPlaces`, zie hieronder) en de rijen van de tabel op minuten en dan naam (`figureRows`).
 Deze kaarten knippen hun top 5 op dezelfde manier (`cutTopPlaces` in `src/top-places.ts`, #2611): de ranglijsten van Speeltijd en Doelpunten (ook Matchwinnaars), Hattricks en strafschoppen over alle seizoenen, Meeste seizoenen in de selectie, Doelpuntenmakers tegen een club en "Het vaakst" van Onze schutters.
-Vaakst raak tegen op de pagina van een speler volgt dezelfde regel bij vier clubs.
+Vaakst raak tegen op de pagina van een speler volgt dezelfde regel bij vier clubs, en heeft de andere clubs achter de knop "Toon alle N clubs" (#2647).
 Een gelijke stand op de rand blijft staan tot drie namen; een grotere groep wordt een zin, zoals "en 8 spelers met één kaart" (`restSentence`).
 Slaat de redactie een verslag als `klaar` op, dan bewaart `saveReport` elke speler wiens doelpunten in de verslagen afwijken van de tabel van Wikipedia als een rij in `player_stat_differences` (`compareReportGoals`, #974).
 De redactie beslist erover op `/beheer/spelers/kwaliteit/spelerscijfers/<seizoen>` (zie _De kwaliteit van de gegevens_).
@@ -989,6 +991,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   De regel over de gegevens zegt van hoeveel zeges met één doelpunt verschil we niet weten of er een matchwinnaar was, en in hoeveel zeges een eigen doelpunt beslissend was.
   Bij een seizoen heeft elke speler een eigen rij, ook op een gedeelde plaats, die opent met de zeges die de speler besliste, de nieuwste eerst, zoals op de lijstpagina (#2485).
   De kaart van alle seizoenen opent geen rijen, en linkt naar de lijstpagina als er een speler op staat.
+  De kaart van een seizoen heeft elke matchwinnaar: de top 5 direct en de rest achter de knop "Toon alle N matchwinnaars" (#2647).
   Een seizoen zonder zege heeft de kaart niet.
   Heeft een seizoen of keuze wel zeges maar geen matchwinnaar, dan zegt een zin dat (`noMatchWinnerSentence`).
   Volgen we elke zege met één doelpunt verschil, dan had geen zege een matchwinnaar; anders kennen we er geen.
@@ -1438,7 +1441,7 @@ De lijst met spelers staat er alleen op als de database de verzonnen selectie va
 `/spelers/zoeken` zoekt een speler op zijn naam (#1130), los van het zoeken in het nieuws; het submenu van Spelers heeft er het item "Zoeken" naartoe, en het hoofdmenu wijst Spelers aan.
 `parseSearch` en het formulier (`SearchForm`) zijn die van het nieuws, met de grenzen van daar.
 De zoekopdracht is `searchPlayers` in `packages/db/src/person-slugs.ts`: elk woord moet een deel zijn van het adres van een persoon of van een oud adres, met de letterregels van het adres, dus "Džeko" en "Dzeko" vinden dezelfde speler.
-De pagina toont hoogstens tien spelers op achternaam, met de zin dat het er tien van de N zijn als er meer passen, en elk resultaat is een `PlayerList` met `order="given-first"`: de naam als link en daaronder de linie en de seizoenen ("2019/20 – 2023/24").
+De pagina toont alle gevonden spelers op achternaam (#2647), en elk resultaat is een `PlayerList` met `order="given-first"`: de naam als link en daaronder de linie en de seizoenen ("2019/20 – 2023/24").
 De pagina leest op elk verzoek, toont de foutpagina in de HTML zonder database en logt de reden en niet de vraag.
 De pagina is `noindex` en staat niet in de sitemap.
 `pnpm test:a11y` toetst hem zonder vraag, met een vraag, zonder resultaat en met een vraag die niet mag.

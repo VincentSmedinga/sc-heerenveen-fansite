@@ -13,7 +13,7 @@ import {
 import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { readPlayerRatings } from './player-ratings'
+import { readPlayerRatingList, readPlayerRatings } from './player-ratings'
 
 let database: TestDatabase
 
@@ -167,5 +167,26 @@ describe('reading the ratings of a person', () => {
       { average: '6,8', count: undefined, matches: undefined, season: '2000/01' },
     ])
     expect(await readPlayerRatings(nobody.personId)).toBeUndefined()
+  })
+})
+
+describe('reading every rating of a person (#2647)', () => {
+  it('has every match that counts, with the Útblinker of each, also beyond the last five', async () => {
+    const him = await person('Verzonnen Spits', ['2026/27'])
+    const other = await person('Verzonnen Back', ['2026/27'])
+
+    for (const day of [1, 2, 3, 4, 5, 6, 7]) {
+      const id = await match('2026/27', day)
+
+      await rate(id, him.ids['2026/27']!, '7.00', 10)
+      // The other has more in the first match only, which the card does not list.
+      await rate(id, other.ids['2026/27']!, day === 1 ? '8.00' : '6.00', 10)
+    }
+
+    const list = await readPlayerRatingList(him.personId)
+    const matches = list?.seasons.flatMap((season) => season.matches)
+
+    expect(matches?.map(({ events }) => events[0]?.winner)).toEqual([true, true, true, true, true, true, false])
+    expect(await readPlayerRatingList((await person('Niemand', ['2026/27'])).personId)).toBeUndefined()
   })
 })

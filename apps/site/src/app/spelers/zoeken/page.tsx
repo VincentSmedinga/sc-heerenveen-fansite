@@ -7,7 +7,7 @@ import { seasonsCredit } from '#src/all-seasons-credit'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { pageAreas } from '#src/page-areas'
-import { factsOf, findPlayers, nameOf, playerSearchPath, shownPlayers } from '#src/player-search'
+import { factsOf, findPlayers, nameOf, playerSearchPath } from '#src/player-search'
 import { getPlayersOverview } from '#src/players-overview'
 import { parseSearch } from '#src/search'
 import { SearchForm } from '#src/SearchViews'
@@ -123,11 +123,6 @@ export default async function PlayerSearchPage({ searchParams }: { searchParams:
                     }
                   })}
                 />
-              )}
-              {found.total > shownPlayers && (
-                <Text appearance="meta">
-                  {`Dit zijn ${shownPlayers} van de ${found.total} spelers. Zoek op meer van de naam om er minder te krijgen.`}
-                </Text>
               )}
             </>
           )}
