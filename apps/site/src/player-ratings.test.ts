@@ -115,8 +115,8 @@ describe('the ratings of a player', () => {
 
     expect(ratings?.last.map(({ average }) => average)).toEqual(['6,5', '6,5', '6,5', '7,8', '7,0'])
     expect(ratings?.last.map(({ winner }) => winner)).toEqual([false, false, false, true, false])
-    expect(ratings?.last[3]?.label).toBe('Ajax – sc Heerenveen 2–2')
-    expect(ratings?.last[0]?.label).toBe('sc Heerenveen – Oefenstad 3–1')
+    expect(ratings?.last[3]?.match).toMatchObject({ goalsAgainst: 2, goalsFor: 2, home: false, opponent: 'Ajax' })
+    expect(ratings?.last[0]?.match).toMatchObject({ goalsAgainst: 1, goalsFor: 3, home: true, opponent: 'Oefenstad' })
   })
 })
 

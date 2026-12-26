@@ -4,19 +4,15 @@ import { classNames } from '../classNames'
 import { Heading } from '../heading/Heading'
 import { Link } from '../link/Link'
 import { ShirtNumber } from '../shirt-number/ShirtNumber'
+import { ShortMatch, type ShortMatchProps } from '../short-match/ShortMatch'
 import { Tag } from '../tag/Tag'
 
-/** A moment of a season: a link to a match, and a line below it. */
+/** A moment of a season: a match, and a line below it. */
 export type CareerMoment = {
-  /**
-   * Where the match is. Leave it out for a match without a page: the title is then plain text,
-   * and the page puts the score in it.
-   */
-  href?: string
-  /** The line below the link, such as `10 april 2004 · hattrick in zeven minuten`. */
+  /** The match, as `ShortMatch` shows it. With `href` in it the whole line is the link. */
+  match: ShortMatchProps
+  /** The line below the match, such as `10 april 2004 · hattrick in zeven minuten`. */
   note: string
-  /** The name of the match, such as `Testclub – Testteam`. It is the text of the link. */
-  title: string
 }
 
 /** One period at the club, with the seasons in it, the newest first. */
@@ -90,11 +86,7 @@ export const CareerTimeline = ({ className, level, periods, ...props }: CareerTi
               {competitions === undefined ? null : <p className="hf-meta hf-career-competitions">{competitions}</p>}
               {moment === undefined ? null : (
                 <p className="hf-career-moment">
-                  {moment.href === undefined ? (
-                    <span className="hf-career-moment-title">{moment.title}</span>
-                  ) : (
-                    <Link href={moment.href}>{moment.title}</Link>
-                  )}
+                  <ShortMatch {...moment.match} />
                   <span className="hf-meta hf-career-moment-note">{moment.note}</span>
                 </p>
               )}

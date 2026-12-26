@@ -13,7 +13,10 @@ const periods: CareerPeriod[] = [
         competitions: 'Eredivisie en KNVB beker',
         current: true,
         href: '#2009',
-        moment: { href: '#wedstrijd', note: '10 april 2004 · hattrick in zeven minuten', title: 'Testclub – Testteam' },
+        moment: {
+          match: { goalsAgainst: 0, goalsFor: 3, home: true, href: '#wedstrijd', opponent: 'Testclub' },
+          note: '10 april 2004 · hattrick in zeven minuten',
+        },
         number: '35',
         remark: 'Geen opstellingen van dit seizoen.',
         season: '2009/10',
@@ -46,7 +49,7 @@ describe('CareerTimeline', () => {
     expect(screen.getByText('rugnummer 35')).toBeTruthy()
     expect(screen.getByText('Dit seizoen')).toBeTruthy()
     expect(screen.getByText('Eredivisie en KNVB beker')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Testclub – Testteam' }).getAttribute('href')).toBe('#wedstrijd')
+    expect(screen.getByRole('link', { name: /^Testclub thuis/u }).getAttribute('href')).toBe('#wedstrijd')
     expect(screen.getByText('10 april 2004 · hattrick in zeven minuten')).toBeTruthy()
     expect(screen.getByText('Geen opstellingen van dit seizoen.')).toBeTruthy()
   })
@@ -69,7 +72,10 @@ describe('CareerTimeline', () => {
             seasons: [
               {
                 href: '#2003-04',
-                moment: { note: '10 april 2004 · eerste doelpunt', title: 'Testclub – Testteam 2–1' },
+                moment: {
+                  match: { goalsAgainst: 1, goalsFor: 2, home: true, opponent: 'Testclub' },
+                  note: '10 april 2004 · eerste doelpunt',
+                },
                 season: '2003/04',
               },
             ],
@@ -81,7 +87,7 @@ describe('CareerTimeline', () => {
     const moment = container.querySelector('.hf-career-moment')
 
     expect(moment?.querySelector('a')).toBeNull()
-    expect(moment?.textContent).toContain('Testclub – Testteam 2–1')
+    expect(moment?.textContent).toContain('Testclub thuis 2–1')
   })
 
   it('writes no decoration in the markup, so a screen reader reads only the list', () => {
