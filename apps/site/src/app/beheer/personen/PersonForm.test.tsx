@@ -22,7 +22,7 @@ describe('the form of a person', () => {
         cancelHref="/beheer/spelers"
         countries={[{ code: 'NL', label: 'Nederland' }]}
         initial={initial}
-        shirtSeasons={[{ doubles: [], id: 1, inSquad: true, number: null, season: '2000/01' }]}
+        shirtSeasons={[{ doubles: [], id: 1, inSquad: true, locked: null, number: null, season: '2000/01' }]}
       />,
     )
 

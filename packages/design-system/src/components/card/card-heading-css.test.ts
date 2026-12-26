@@ -14,7 +14,7 @@ describe('the heading of a card with a button for an image', () => {
 
   it('puts a heading under the button on a phone with text of 200% (#2667)', () => {
     expect(rule).toMatch(
-      /@media \(width < 12em\) \{\s*margin-inline-end: calc\(-1 \* var\(--hf-space-s\)\);\s*padding-block-start: 2\.25rem;\s*&::before \{\s*content: none;/,
+      /@media \(width < 12em\) \{\s*margin-inline-end: calc\(-1 \* var\(--hf-space-s\)\);\s*padding-block-start: calc\(var\(--hf-space-xl\) \+ var\(--hf-space-xs\)\);\s*&::before \{\s*content: none;/,
     )
   })
 

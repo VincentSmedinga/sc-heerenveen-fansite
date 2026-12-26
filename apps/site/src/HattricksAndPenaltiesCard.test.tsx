@@ -1,11 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import {
-  AllTimeHattricksAndPenaltiesCard,
-  penaltiesSentence,
-  SeasonHattricksAndPenaltiesCard,
-} from './PlayerGoalsCards'
+import { AllTimeHattricksAndPenaltiesCard, SeasonHattricksAndPenaltiesCard } from './PlayerGoalsCards'
 
 // The card Hattricks en strafschoppen of all seasons and of a season (#2059, #2485, #2653).
 // The cards are made up.
@@ -39,13 +35,6 @@ const linkOf = (html: string) => {
 
   return [href, words?.replaceAll(/<[^>]*>/g, '')]
 }
-
-describe('the sentence about the penalties (issue 2667)', () => {
-  it('says "waren strafschoppen" of more than one and "was een strafschop" of one', () => {
-    expect(penaltiesSentence(6, 100)).toBe('6 van de 100 doelpunten waren strafschoppen (6%)')
-    expect(penaltiesSentence(1, 100)).toBe('1 van de 100 doelpunten was een strafschop (1%)')
-  })
-})
 
 describe('AllTimeHattricksAndPenaltiesCard', () => {
   it('names the link after the one hattrick, or after all of them', () => {

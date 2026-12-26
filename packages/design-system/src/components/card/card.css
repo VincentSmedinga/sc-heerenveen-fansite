@@ -81,7 +81,7 @@
      */
     @media (width < 12em) {
       margin-inline-end: calc(-1 * var(--hf-space-s));
-      padding-block-start: 2.25rem;
+      padding-block-start: calc(var(--hf-space-xl) + var(--hf-space-xs));
 
       &::before {
         content: none;

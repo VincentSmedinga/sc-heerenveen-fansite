@@ -772,7 +772,7 @@
    * (#2667).
    */
   @container hf-data-table-more (inline-size < 17rem) {
-    .hf-data-table-more .hf-data-table-text :is(th, td) {
+    .hf-data-table-more .hf-data-table-text :is(th, td):not(.hf-numeric) {
       padding-inline: var(--hf-space-xs);
     }
   }
