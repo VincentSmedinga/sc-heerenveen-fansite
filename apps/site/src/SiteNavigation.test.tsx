@@ -445,6 +445,9 @@ describe('hrefOf', () => {
       '/spelers/speeltijd',
       '/spelers/doelpunten/alle',
       '/spelers/doelpunten/hattricks',
+      '/spelers/doelpunten/strafschoppen',
+      '/spelers/doelpunten/landen',
+      '/spelers/historie/seizoenen',
     ]) {
       expect(hrefOf('/spelers', path), path).toBe('/spelers')
     }

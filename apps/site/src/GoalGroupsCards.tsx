@@ -1,14 +1,51 @@
 import { BarList, Card, CountryName, Heading, Text } from '@fansite/design-system'
-
-import type { GoalGroups } from './goal-groups'
+import { formatNumber } from '@fansite/design-system/number'
 
 import { type CompetitionChoice, competitionWords } from './competition'
 import { counted as countedWords, DataLine, missingData } from './DataLine'
+import { countriesShown, type GoalGroups } from './goal-groups'
+import { ListLink } from './ListPage'
+import { allGoalCountriesPath } from './season-page'
 
 /**
- * The card Doelpunten per land: the five countries with the most goals, each with the country
- * in words (`CountryName`) and the goals as text beside the bar. A line says that it is the
- * country of the scorer. It is soft, in the sidebar of the page with all seasons.
+ * The goals per country, on the card and on its list page: each country in words
+ * (`CountryName`) with the goals as text beside the bar, and a line that says that it is the
+ * country of the scorer. `shown` leaves out all but the first countries. Without a goal of a
+ * player whose country we know it is a sentence.
+ */
+export function CountryGoals({
+  competition,
+  competitions,
+  groups,
+  shown,
+}: {
+  competition: CompetitionChoice
+  competitions: readonly string[]
+  groups: GoalGroups
+  shown?: number
+}) {
+  if (groups.groups.length === 0) {
+    return <Text>{`We kennen nog geen doelpunten per land van ${competitionWords(competition, competitions)}.`}</Text>
+  }
+
+  return (
+    <>
+      <BarList
+        rows={groups.groups
+          .slice(0, shown)
+          .map(({ goals, key }) => ({ label: <CountryName country={key} />, value: goals }))}
+        wide
+      />
+      <Text appearance="meta">Het land van de doelpuntenmaker. Eigen doelpunten tellen niet mee.</Text>
+      <Basis groups={groups} trait="het land" />
+    </>
+  )
+}
+
+/**
+ * The card Doelpunten per land: the five countries with the most goals (see `CountryGoals`). It
+ * is soft, in the sidebar of the page with all seasons. With more than five countries it ends
+ * with a link to the page that has them all.
  */
 export function GoalsPerCountryCard({
   competition,
@@ -25,18 +62,12 @@ export function GoalsPerCountryCard({
       <Heading anchor id="doelpunten-per-land" level={2}>
         Doelpunten per land
       </Heading>
-      {groups.groups.length === 0 ? (
-        <Text>{`We kennen nog geen doelpunten per land van ${competitionWords(competition, competitions)}.`}</Text>
-      ) : (
-        <>
-          <BarList
-            rows={groups.groups.map(({ goals, key }) => ({ label: <CountryName country={key} />, value: goals }))}
-            wide
-          />
-          <Text appearance="meta">Het land van de doelpuntenmaker. Eigen doelpunten tellen niet mee.</Text>
-          <Basis groups={groups} trait="het land" />
-        </>
-      )}
+      <CountryGoals competition={competition} competitions={competitions} groups={groups} shown={countriesShown} />
+      {groups.groups.length > countriesShown ? (
+        <ListLink competition={competition} path={allGoalCountriesPath}>
+          {`Alle ${formatNumber(groups.groups.length)} landen`}
+        </ListLink>
+      ) : null}
     </Card>
   )
 }

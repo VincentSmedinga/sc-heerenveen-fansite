@@ -28,14 +28,13 @@ export const lines = [
   ['doelman', 'Doelmannen'],
 ] as const satisfies readonly (readonly [PlayerPosition, string])[]
 
-/** How many countries the card Doelpunten per land shows. */
+/** How many countries the card Doelpunten per land shows. Its list page shows them all. */
 export const countriesShown = 5
 
 /**
- * The goals by the country of the player who scored them: the `countriesShown` countries with
- * the most goals, the most first and by name when level. A goal without a person, or of a
- * person without a country, is in `total` and not in `counted`. `counted` counts the goals of
- * every country, not only the five shown.
+ * The goals by the country of the player who scored them: every country, the one with the most
+ * goals first and by name when level. A goal without a person, or of a person without a
+ * country, is in `total` and not in `counted`.
  */
 export function goalsByCountryOf(
   matches: readonly Pick<ScoredMatch, 'competition' | 'goals'>[],
@@ -57,7 +56,7 @@ export function goalsByCountryOf(
 
   return {
     counted: all.reduce((sum, group) => sum + group.goals, 0),
-    groups: all.sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, 'nl')).slice(0, countriesShown),
+    groups: all.sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name, 'nl')),
     total: goals.length,
   }
 }

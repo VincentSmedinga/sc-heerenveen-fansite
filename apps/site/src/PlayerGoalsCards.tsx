@@ -20,7 +20,7 @@ import { ListLink } from './ListPage'
 import { type MultiGoalScorer } from './matches'
 import { imageCredit } from './MatchViews'
 import { type PlayerGoals } from './player-goals'
-import { allHattricksPath } from './season-page'
+import { allHattricksPath, allPenaltyScorersPath } from './season-page'
 import { amountOf, restSentence, type TopCut } from './top-places'
 
 // The card Hattricks en strafschoppen of the theme page Doelpunten of Spelers, of a season and
@@ -109,7 +109,8 @@ export const hattricksAndPenaltiesCard = {
  * and always a link to the page that has every hattrick with its match, because the matches are
  * only there; without a hattrick the part is left out. Under "Strafschoppen" the top five of
  * the players who scored the most penalties, and the sentence with the share. A line
- * says for how many matches we know the goals. Without a goal there is no card.
+ * says for how many matches we know the goals. With more than five players who scored one the
+ * card ends with a link to the page that has them all. Without a goal there is no card.
  */
 export function AllTimeHattricksAndPenaltiesCard({
   competition,
@@ -118,6 +119,7 @@ export function AllTimeHattricksAndPenaltiesCard({
   hattricks,
   matches,
   penaltyScorers,
+  penaltyScorersTotal,
 }: {
   competition: CompetitionChoice
   competitions: Iterable<string>
@@ -126,6 +128,8 @@ export function AllTimeHattricksAndPenaltiesCard({
   matches: readonly Pick<PublicMatch, 'dataSource'>[]
   /** The top five of the players with the most penalties. */
   penaltyScorers: TopCut<CountPlace>
+  /** How many players scored a penalty. */
+  penaltyScorersTotal: number
 }) {
   if (goals.goals === 0) {
     return null
@@ -169,6 +173,11 @@ export function AllTimeHattricksAndPenaltiesCard({
       />
       <Text>{penaltiesSentence(goals.penalties, goals.goals)}</Text>
       <DataLine missing={[missingData(goals.known, goals.played, 'de doelpunten')]} />
+      {penaltyScorersTotal > shortListPlaces ? (
+        <ListLink competition={competition} path={allPenaltyScorersPath}>
+          {`Alle ${formatNumber(penaltyScorersTotal)} spelers met een benutte strafschop`}
+        </ListLink>
+      ) : null}
     </Card>
   )
 }
