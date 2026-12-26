@@ -46,3 +46,5 @@
 - **Later:** zie _Het vlak van een kaart volgt de kolom, en warm is alleen voor de site zelf_ en _Een opvallende kaart met cijfers mag sterk zijn, van een vaste lijst en hoogstens één per pagina_ (25 december 2026): voor een nieuwe of gewijzigde kaart vervallen de regels 1 tot en met 4.
   De regel over de transparante kaart, over buurkaarten en dat kleur nooit het enige teken is, blijft.
 - **Later:** zie _De kaarten die de regel voor warm en sterk duidelijk breken, krijgen nu hun vlak_ (25 december 2026, #2597): de filters op `/nieuws` en `/nieuws/podcasts` zijn nu warm.
+- **Later:** zie _Doelpunten per kwartier toont voor en tegen als staven naast elkaar_ (25 december 2026).
+  De kaart heeft nu staven in plaats van ringen; het vlak blijft.

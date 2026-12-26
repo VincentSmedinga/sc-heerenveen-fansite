@@ -267,6 +267,15 @@
   }
 
   /*
+   * Tight pairs: the bars stand almost against each other, so each is as wide as it can be and
+   * the numbers above two bars have room next to each other on a phone.
+   */
+  .hf-bar-chart-tight .hf-bar-chart-slot-pair {
+    column-gap: 2px;
+    padding-inline: 1px;
+  }
+
+  /*
    * The key of a bar in a legend and in the header of a table: the colour of the bar and the
    * strength of its tone, as a small square with the corners of the one of a donut chart.
    */
@@ -474,6 +483,38 @@
 
   .hf-bar-chart-number-last::before {
     inset-inline-start: max(50%, 100% - 1.35em);
+  }
+
+  /* Smaller numbers under the ground, so six of them stand apart on a phone of 320 pixels. */
+  .hf-bar-chart-tight .hf-bar-chart-number {
+    font-size: 0.875em;
+    white-space: nowrap;
+  }
+
+  /*
+   * With large text the chart is narrow for its numbers under the ground: it shows every
+   * second one, and narrower still every fourth.
+   */
+  @container hf-bar-chart (inline-size < 14rem) {
+    .hf-bar-chart-tight .hf-bar-chart-number:nth-child(even) {
+      visibility: hidden;
+    }
+  }
+
+  @container hf-bar-chart (inline-size < 8rem) {
+    .hf-bar-chart-tight .hf-bar-chart-number:not(:nth-child(4n + 1)) {
+      visibility: hidden;
+    }
+  }
+
+  /*
+   * On a narrow chart the numbers above tight pairs are a little smaller, so two of three
+   * digits stay apart, also with wider letter spacing (WCAG 1.4.12).
+   */
+  @container hf-bar-chart (inline-size < 17rem) {
+    .hf-bar-chart-tight .hf-bar-chart-slot-pair .hf-bar-chart-bar-label {
+      font-size: 0.575em;
+    }
   }
 
   /*

@@ -447,6 +447,24 @@ describe('BarChart with pairs of bars', () => {
     expect(crowded.container.firstElementChild?.classList.contains('hf-bar-chart-labels-none')).toBe(true)
   })
 
+  it('shows the texts above the bars of tight pairs from a chart of 15rem', () => {
+    const bars = Array.from(
+      { length: 6 },
+      () =>
+        [
+          { label: '545', tone: 'positive', value: 2 },
+          { label: '410', tone: 'negative', value: 1 },
+        ] as const,
+    )
+    const loose = render(<BarChart bars={bars} max={2} />)
+    const tight = render(<BarChart bars={bars} max={2} tight />)
+
+    expect(loose.container.firstElementChild?.classList.contains('hf-bar-chart-labels-from-32')).toBe(true)
+    expect(tight.container.firstElementChild?.classList.contains('hf-bar-chart-labels-from-15')).toBe(true)
+    expect(tight.container.firstElementChild?.classList.contains('hf-bar-chart-tight')).toBe(true)
+    expect(loose.container.firstElementChild?.classList.contains('hf-bar-chart-tight')).toBe(false)
+  })
+
   it('makes room above the chart when only the second bar of a pair has a value above it', () => {
     const { container } = render(
       <BarChart

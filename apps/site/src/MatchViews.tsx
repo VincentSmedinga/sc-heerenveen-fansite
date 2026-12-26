@@ -5,18 +5,16 @@ import type {
   PublicStandingsRow,
   PublicWikipediaPage,
 } from '@fansite/db/queries'
-import type { DataTableCell, FormResult, MarkRowMark, TopScorersTableMatch } from '@fansite/design-system'
+import type { BarChartPair, DataTableCell, FormResult, MarkRowMark, TopScorersTableMatch } from '@fansite/design-system'
 
 import {
   averagesOf,
   BarChart,
   Card,
-  CardColumns,
   CardLink,
   DataTable,
   DescriptionList,
   Disclosure,
-  DonutChart,
   formatAverage,
   FormChart,
   type GameLinkItem,
@@ -38,7 +36,7 @@ import {
   TopScorersTable,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
-import { type ReactNode } from 'react'
+import { type CSSProperties, type ReactNode } from 'react'
 
 import type { MatchLinks } from './match-links'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
@@ -356,19 +354,27 @@ export function ExtremesCard({
   )
 }
 
+/** Below this many goals with a minute, a spread over six quarters says nothing. */
+const quarterChartMinimum = 8
+
+/** The chart of the quarters is taller than the default, so that bars of one goal differ. */
+const quarterChartHeight = { '--hf-bar-chart-height': '9rem' } as CSSProperties
+
 /**
- * The card of a theme page with the goals of sc Heerenveen and of its opponents per
- * quarter of an hour: two donut charts side by side, for and against, also on a phone, with
- * the same numbers in two tables under them at every width (#2546), a half each, which is
- * what a screen reader gets, because the charts are hidden from it. Under the tables a
- * sentence says of how many matches we don't know the minutes, because a match without known
- * goals has none, and, when a match went to extra time, a line that extra time is left out.
- * Without a goal in the matches we count, it is a sentence for visitors and no empty charts
- * (see `noTimedGoals`).
+ * The card of a theme page with the goals of sc Heerenveen and of its opponents per quarter of
+ * an hour: a bar chart with two bars on each quarter, for and against, on one scale, with the
+ * number above each bar, a key above it and a sentence on the last quarter (see
+ * `lastQuarterSentence`). Under them are the same numbers in two tables, a half each, side by
+ * side where they fit, which is what a screen reader gets, because the chart and its key are
+ * hidden from it. Under the tables two lines say the goals after the 80th minute and in
+ * stoppage time, for and against (see `lateGoalsOf`), which count in the same matches and
+ * follow the switch. They are plain text and say 0 when there is none. The last line says of
+ * how many matches we don't know the minutes, because a match without known goals has none,
+ * and, when a match went to extra time, that extra time is left out.
  *
- * Under the tables are two lines with the goals after the 80th minute and in stoppage time, for
- * and against (see `lateGoalsOf`), which count in the same matches and follow the switch. They
- * are plain text, in the order a screen reader reads them, and say 0 when there is none.
+ * Without a goal with a minute it is a sentence for visitors (see `noTimedGoals`), and below
+ * `quarterChartMinimum` goals a sentence with how many there are; neither has a chart, a table
+ * or a button for an image.
  */
 export function GoalsPerQuarterCard({
   competition,
@@ -383,67 +389,113 @@ export function GoalsPerQuarterCard({
 }) {
   const { conceded, extraTime, known, played, scored } = goalsPerQuarter(matches, competition)
   const { late, stoppage } = lateGoalsOf(matches, competition)
-  const slices = (counts: number[]) => quarterLabels.map((label, index) => ({ label, value: counts[index] ?? 0 }))
-  const tables = (
-    <>
-      {/* Two halves side by side; where they don't fit, one under the other. */}
-      <CardColumns compact>
-        {quarterHalves.map(({ from, half, name }) => (
-          <DataTable
-            caption={`Doelpunten van sc Heerenveen en van de tegenstanders per kwartier, ${half}`}
-            columns={[name, tableColumns.goalsFor, tableColumns.conceded]}
-            key={name}
-            rows={quarterLabels.slice(from, from + 3).map((label, index) => ({
-              cells: [scored[from + index] ?? 0, conceded[from + index] ?? 0],
-              header: label,
-            }))}
-            // A fixed series in its own order, from the first quarter to the last: no sorting.
-            sortable={false}
-          />
-        ))}
-      </CardColumns>
-      <Text appearance="meta" className="hf-bar-legend">
-        {tableLegend([tableColumns.goalsFor, tableColumns.conceded])}
-      </Text>
-    </>
-  )
+  const goalsFor = scored.reduce((sum, count) => sum + count, 0)
+  const goalsAgainst = conceded.reduce((sum, count) => sum + count, 0)
+  const goals = goalsFor + goalsAgainst
+  const charted = goals >= quarterChartMinimum
+  const sentence = lastQuarterSentence(scored, conceded)
+  const swatches = {
+    conceded: <BarChart.Swatch tone="negative" />,
+    scored: <BarChart.Swatch tone="positive" />,
+  }
 
   return (
     <Card
       aria-labelledby="doelpunten-per-kwartier"
-      shareable={imageCredit(
-        [...scored, ...conceded].some((count) => count > 0),
-        scopeOf(season, since),
-        matches,
-      )}
+      shareable={imageCredit(charted, scopeOf(season, since), matches)}
       surface="strong"
     >
       <Heading anchor id="doelpunten-per-kwartier" level={2}>
         Doelpunten per kwartier
       </Heading>
-      {[...scored, ...conceded].every((count) => count === 0) ? (
+      {goals === 0 ? (
         <Text>{noTimedGoals({ known, played, season, timed: hasTimedGoals(matches, competition) })}</Text>
+      ) : !charted ? (
+        <Text>
+          {`Van ${formatNumber(goals)} ${goals === 1 ? 'doelpunt' : 'doelpunten'} kennen we de minuut: `}
+          {`${formatNumber(goalsFor)} voor en ${formatNumber(goalsAgainst)} tegen.`}
+        </Text>
       ) : (
         <>
-          <DonutChart.Group scaled sideBySide>
-            <DonutChart slices={slices(scored)} title="Voor" tone="positive" />
-            <DonutChart slices={slices(conceded)} title="Tegen" tone="negative" />
-          </DonutChart.Group>
-          {tables}
+          <Text aria-hidden="true">
+            {swatches.scored}
+            voor
+            <BarChart.Swatch style={{ marginInlineStart: '1rem' }} tone="negative" />
+            tegen
+          </Text>
+          <BarChart
+            axis={{ labels: quarterLabels.map((text, index) => ({ at: index + 0.5, text })) }}
+            bars={scored.map((value, index): BarChartPair => [
+              { label: formatNumber(value), tone: 'positive', value },
+              { label: formatNumber(conceded[index] ?? 0), tone: 'negative', value: conceded[index] ?? 0 },
+            ])}
+            max={Math.max(...scored, ...conceded)}
+            style={quarterChartHeight}
+            tight
+          />
+          {sentence === undefined ? null : <Text>{sentence}</Text>}
+          {/* Two halves side by side; where they don't fit, one under the other. */}
+          <DataTable.Group pair>
+            {quarterHalves.map(({ from, half, name }) => (
+              <DataTable
+                caption={`Doelpunten van sc Heerenveen en van de tegenstanders per kwartier, ${half}`}
+                columns={[
+                  name,
+                  { marker: swatches.scored, name: 'voor' },
+                  { marker: swatches.conceded, name: 'tegen' },
+                ]}
+                key={name}
+                rows={quarterLabels.slice(from, from + 3).map((label, index) => ({
+                  cells: [scored[from + index] ?? 0, conceded[from + index] ?? 0],
+                  header: label,
+                }))}
+                // A series in its own order, from the first quarter to the last: no sorting.
+                sortable={false}
+              />
+            ))}
+          </DataTable.Group>
           <Text>
             {`Na de 80e minuut: ${formatNumber(late.scored)} voor, ${formatNumber(late.conceded)} tegen. `}
             {`In blessuretijd: ${formatNumber(stoppage.scored)} voor, ${formatNumber(stoppage.conceded)} tegen.`}
           </Text>
-          <BasedOn known={known} played={played} what="de minuten van de doelpunten" />
-          {extraTime && (
-            <Text appearance="meta">
-              Doelpunten in de verlenging tellen niet mee in de tabellen, wel in de twee zinnen erboven.
-            </Text>
-          )}
+          <BasedOn
+            known={known}
+            missing={[
+              extraTime &&
+                'Doelpunten in de verlenging tellen niet mee in de grafiek en de tabellen, wel in de zinnen erboven.',
+            ]}
+            played={played}
+            what="de minuten van de doelpunten"
+          />
         </>
       )}
     </Card>
   )
+}
+
+/**
+ * The sentence on the last quarter, when it alone has the most goals: for and against, only
+ * ours, or only against us. Nothing otherwise, and a shared highest quarter is not the most.
+ */
+function lastQuarterSentence(scored: number[], conceded: number[]) {
+  const last = scored.length - 1
+  const most = (counts: number[]) => counts.every((count, index) => index === last || count < (counts[last] ?? 0))
+  const lastOf = (counts: number[]) => formatNumber(counts[last] ?? 0)
+  const totalOf = (counts: number[]) => formatNumber(counts.reduce((sum, count) => sum + count, 0))
+  const ours = most(scored)
+  const theirs = most(conceded)
+
+  if (ours && theirs) {
+    return `Het laatste kwartier levert de meeste doelpunten op: ${lastOf(scored)} voor en ${lastOf(conceded)} tegen.`
+  }
+
+  if (ours) return `We scoorden het vaakst in het laatste kwartier: ${lastOf(scored)} van de ${totalOf(scored)}.`
+
+  if (theirs) {
+    return `We kregen de meeste tegendoelpunten in het laatste kwartier: ${lastOf(conceded)} van de ${totalOf(conceded)}.`
+  }
+
+  return undefined
 }
 
 /** The cells of a row of the tables of the card on how the matches go. */
