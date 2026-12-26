@@ -14,3 +14,4 @@
 - **Waarom:** een getal dat een link is, opent wat het telt.
 - **Nadeel:** wie op zo'n link klikt, ziet in de regel met cijfers boven de resultaten de wedstrijden nog als gelijk.
 - **Alternatieven:** geen link bij zo'n stand; alleen de tekst van de link verbeteren; één keuzerondje met vier waarden, terwijl de andere filters van Zoeken groepen vakjes zijn.
+- **Later:** de uitslag van Zoeken telt een strafschoppenserie als winst of verlies, dus het genoemde nadeel is weg; zie _Wedstrijden zoeken telt een strafschoppenserie als winst of verlies_ (26 december 2026).

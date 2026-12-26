@@ -226,8 +226,9 @@ describe('searchHref', () => {
 })
 
 describe('the outcome and the day', () => {
-  it('counts a shoot-out as a draw, because the score after extra time decides', () => {
-    expect(outcomeOf(matches[3]!)).toBe('gelijk')
+  it('counts a shoot-out as a win or a loss, as the cards do', () => {
+    expect(outcomeOf(matches[3]!)).toBe('gewonnen')
+    expect(outcomeOf({ ...matches[3]!, penaltiesAgainst: 5 })).toBe('verloren')
     expect(outcomeOf(matches[0]!)).toBe('gewonnen')
     expect(outcomeOf(matches[2]!)).toBe('verloren')
   })
@@ -275,7 +276,7 @@ describe('the matches a search finds', () => {
   it('takes "or" within a group and "and" between groups', () => {
     expect(count({ venues: ['uit'] })).toBe(2)
     expect(count({ venues: ['thuis', 'uit'] })).toBe(5)
-    expect(count({ outcomes: ['gewonnen', 'verloren'] })).toBe(3)
+    expect(count({ outcomes: ['gewonnen', 'verloren'] })).toBe(4)
     expect(count({ outcomes: ['gewonnen', 'verloren'], venues: ['uit'] })).toBe(1)
     expect(count({ club: 'voorbeeld-united', outcomes: ['gewonnen'] })).toBe(1)
   })
@@ -331,8 +332,8 @@ describe('the counts behind the values', () => {
       ['uit', 2],
     ])
     expect(start.outcomes.map((item) => [item.value, item.count])).toEqual([
-      ['gewonnen', 2],
-      ['gelijk', 2],
+      ['gewonnen', 3],
+      ['gelijk', 1],
       ['verloren', 1],
     ])
     expect(start.clubs.map((club) => [club.slug, club.count])).toEqual([
@@ -370,8 +371,20 @@ describe('the record, the sentence and the way out of nothing', () => {
   it('tallies the outcomes and the goals, and writes them as one line', () => {
     const tally = tallyOf(matches)
 
-    expect(tally).toEqual({ drawn: 2, goalsAgainst: 7, goalsFor: 10, lost: 1, won: 2 })
-    expect(tallyLine(tally)).toBe('2 gewonnen · 2 gelijk · 1 verloren · doelpunten 10–7')
+    expect(tally).toEqual({ drawn: 1, goalsAgainst: 7, goalsFor: 10, lost: 1, won: 3 })
+    expect(tallyLine(tally)).toBe('3 gewonnen · 1 gelijk · 1 verloren · doelpunten 10–7')
+  })
+
+  it('tallies a shoot-out won and lost, with the goals after extra time', () => {
+    const won = matches[3]!
+
+    expect(tallyOf([won, { ...won, penaltiesAgainst: 5 }])).toEqual({
+      drawn: 0,
+      goalsAgainst: 4,
+      goalsFor: 4,
+      lost: 1,
+      won: 1,
+    })
   })
 
   it('says one match as "1 wedstrijd"', () => {
@@ -536,6 +549,16 @@ describe('the parameters of the questions (#1151)', () => {
     expect(count({ penalties: ['verloren'] })).toBe(0)
     expect(count({ penalties: ['nee'] })).toBe(4)
     expect(count({ penalties: ['gewonnen', 'nee'] })).toBe(5)
+  })
+
+  it('finds a shoot-out under Gewonnen or Verloren, and not under Gelijk', () => {
+    const lost = made({ competition: 'KNVB Beker', goalsAgainst: 1, goalsFor: 1, penaltiesAgainst: 5, penaltiesFor: 3 })
+    const total = (filters: Partial<Filters>) =>
+      viewOf([matches[3]!, lost], { ...none, ...filters }, undefined, world).result.total
+
+    expect(total({ outcomes: ['gewonnen'] })).toBe(1)
+    expect(total({ outcomes: ['verloren'] })).toBe(1)
+    expect(total({ outcomes: ['gelijk'] })).toBe(0)
   })
 
   it('reads and writes the choice about the shoot-out in the address', () => {

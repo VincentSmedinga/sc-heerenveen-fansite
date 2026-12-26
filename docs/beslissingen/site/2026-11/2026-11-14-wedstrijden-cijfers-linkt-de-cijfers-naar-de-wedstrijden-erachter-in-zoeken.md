@@ -26,3 +26,4 @@
   Bij een seizoen staan alle wedstrijden op de kaart zelf.
 - **Later:** zie _Zoeken in wedstrijden filtert op scheidsrechter, met een link vanaf de kaart Scheidsrechters_ (17 december 2026, #1227): de scheidsrechter heeft een filter, en de rijen van de kaart Scheidsrechters linken naar Zoeken.
 - **Later:** zie _Wedstrijden zoeken kiest wie de strafschoppen won, en de links van de standen gebruiken dat_ (26 december 2026, #2630): de link bij een stand kiest ook de strafschoppen, zodat hij evenveel wedstrijden opent als de kaart telt.
+- **Later:** Zoeken telt een strafschoppenserie als winst of verlies, net als de kaarten; zie _Wedstrijden zoeken telt een strafschoppenserie als winst of verlies_ (26 december 2026).
