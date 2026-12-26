@@ -19,16 +19,20 @@ export const refereeListOf = (
     country,
     givenName: givenName ?? undefined,
     id: name,
-    matches: matches.map((match) => ({
-      competition: match.competition,
-      date: match.matchDate,
-      dateText: formatShortDay(match.matchDate),
-      id: matchKey(match.season, match.competition, match.round),
-      match: {
-        ...shortMatchProps(match),
-        href: reportHrefs.get(matchKey(match.season, match.competition, match.round)),
-      },
-    })),
+    matches: matches.map((match) => {
+      const id = matchKey(match.season, match.competition, match.round)
+      const href = reportHrefs.get(id)
+      const day = formatShortDay(match.matchDate)
+
+      return {
+        competition: match.competition,
+        date: match.matchDate,
+        dateText: day,
+        id,
+        // The name of a link ends with the day, which tells two like results apart.
+        match: { ...shortMatchProps(match), ...(href === undefined ? {} : { href, linkContext: day }) },
+      }
+    }),
     surname,
     years,
   }))

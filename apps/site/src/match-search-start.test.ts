@@ -266,6 +266,7 @@ describe('onThisDayOf', () => {
     )
 
     expect(linked.matches.map(({ match }) => match.href)).toEqual(['/wedstrijden/een', undefined, undefined])
+    expect(linked.matches.map(({ match }) => match.linkContext)).toEqual([first!.year, undefined, undefined])
   })
 
   it('is left out on a date without matches', () => {

@@ -185,10 +185,12 @@ export type OnThisDay = {
 /** The card with a link on each match that has a page, by `matchKey`. */
 export const withReports = (card: OnThisDay, reportAddresses: ReadonlyMap<string, string>): OnThisDay => ({
   ...card,
-  matches: card.matches.map((item) => ({
-    ...item,
-    match: { ...item.match, href: reportAddresses.get(matchKey(item.season, item.competition, item.round)) },
-  })),
+  matches: card.matches.map((item) => {
+    const href = reportAddresses.get(matchKey(item.season, item.competition, item.round))
+
+    // The name of the link ends with the year, which tells two like results apart.
+    return href === undefined ? item : { ...item, match: { ...item.match, href, linkContext: item.year } }
+  }),
 })
 
 /** The matches of the day and month of `now` in Amsterdam in earlier years, newest first. */

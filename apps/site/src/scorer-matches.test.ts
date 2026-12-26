@@ -44,6 +44,12 @@ const match = (round: string, matchDate: string, goals: Goal[], options: Partial
 const noLinks = new Map<string, string>()
 
 describe('scorerMatchesOf', () => {
+  it('keeps whether the match went to extra time (#2644)', () => {
+    const matches = [match('Speelronde 1', '2026-08-01', [goal('Proefman')], { extraTime: true })]
+
+    expect(scorerMatchesOf(matches, 'all', noLinks).get('name:Proefman')?.[0]?.extraTime).toBe(true)
+  })
+
   it('lists the matches of a scorer, the newest first, with per goal the minute and the score', () => {
     const matches = [
       match('Speelronde 1', '2026-08-01', [goal('Proefman', { minute: 12 }), goal('Proefman', { minute: 67 })]),
@@ -267,6 +273,16 @@ describe('substituteMatchesOf', () => {
   })
   const result = (round: string, matchDate: string, goalsFor: number, goalsAgainst: number) =>
     match(round, matchDate, [], { goalsAgainst, goalsFor })
+
+  it('keeps whether the match of a substitute went to extra time (#2644)', () => {
+    const [line] = substituteMatchesOf(
+      [reported('Speelronde 1', [told(105)])],
+      [{ ...result('Speelronde 1', '2026-08-01', 1, 0), extraTime: true }],
+      noLinks,
+    )
+
+    expect(line?.extraTime).toBe(true)
+  })
 
   it('lists only the matches of the report, the newest first, with when he came on and the score after his goal', () => {
     const lines = substituteMatchesOf(

@@ -237,6 +237,12 @@ describe('matchWinnerRowsOf', () => {
       new Map([['2011/12|Eredivisie|Speelronde 30', '/wedstrijden/2011-12/proef']]),
     )
 
+  it('keeps whether a win came after extra time (#2644)', () => {
+    const [row] = rowsOf([played([goal('Dader', 105)], { competition: 'KNVB Beker', extraTime: true })])
+
+    expect(row?.players[0].matches?.[0]?.extraTime).toBe(true)
+  })
+
   it('has a row for every player, with the years, the caption and the wins with their competition', () => {
     const winner = goal('Dader', 88)
     const rows = rowsOf(

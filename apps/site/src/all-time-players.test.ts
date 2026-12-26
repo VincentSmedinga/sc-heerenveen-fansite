@@ -172,6 +172,12 @@ describe('hattricksOf', () => {
     ).toBe(0)
   })
 
+  it('keeps whether the match went to extra time (#2644)', () => {
+    const [hattrick] = hattricksOf([inSeason('2010/11', trio('Alfa'), { extraTime: true })], 'all').list
+
+    expect(hattrick?.match.extraTime).toBe(true)
+  })
+
   it('counts a match whose goals we do not know for nothing', () => {
     expect(hattricksOf([inSeason('2010/11', [], { goalsAgainst: 0, goalsFor: 3 })], 'all').total).toBe(0)
   })
