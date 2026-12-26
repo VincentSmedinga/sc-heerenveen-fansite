@@ -1,6 +1,8 @@
 import { BarChart, Card, DataTable, Disclosure, Heading, Strong, Text } from '@fansite/design-system'
 import { formatNumber, formatPercent } from '@fansite/design-system/number'
 
+import type { SubjectSeasonLink } from './season-subject'
+
 import { counted, DataLine, missingData } from './DataLine'
 import { type OriginBySeason, originSentenceOf, originStoryOf } from './origin-by-season'
 
@@ -29,12 +31,19 @@ export const axisLabelsOf = (seasons: readonly string[]) =>
  * under the chart counts them. The chart is hidden from a screen reader: the sentence above it
  * tells the first season and the one with the highest share of a probably complete squad, and
  * the table behind the fold has every season, with a footnote at a season whose squad is
- * probably not complete. Each bar has a tooltip with the season and the share. The line of data
- * says of how many players we don't know the country. When we know the country of no player
- * of a squad, the card has its heading and one sentence, so its anchor stays. Without a squad
- * there is no card.
+ * probably not complete. A season in the table links to its page Spelers (#2649); the chart has
+ * no link, as it is hidden. Each bar has a tooltip with the season and the share. The line of
+ * data says of how many players we don't know the country. When we know the country of no
+ * player of a squad, the card has its heading and one sentence, so its anchor stays. Without a
+ * squad there is no card.
  */
-export function OriginBySeasonCard({ origin }: { origin: OriginBySeason }) {
+export function OriginBySeasonCard({
+  origin,
+  seasonHref,
+}: {
+  origin: OriginBySeason
+  seasonHref: SubjectSeasonLink['href']
+}) {
   const { missing, players, seasons } = origin
 
   if (seasons.length === 0) {
@@ -102,18 +111,23 @@ export function OriginBySeasonCard({ origin }: { origin: OriginBySeason }) {
               { more: 'narrowest', name: 'Buitenlands' },
               'Aandeel',
             ]}
-            rows={seasons.toReversed().map(({ foreign, incomplete: unsure, known, season, share }) => ({
-              cells: [
-                known,
-                foreign,
-                share === undefined
-                  ? { sortValue: null, text: 'Onbekend' }
-                  : { sortValue: share, text: formatPercent(share) },
-              ],
-              ...(unsure ? { footnote: incompleteFootnote } : {}),
-              header: season,
-              sortHeader: season,
-            }))}
+            rows={seasons.toReversed().map(({ foreign, incomplete: unsure, known, season, share }) => {
+              const href = seasonHref(season)
+
+              return {
+                cells: [
+                  known,
+                  foreign,
+                  share === undefined
+                    ? { sortValue: null, text: 'Onbekend' }
+                    : { sortValue: share, text: formatPercent(share) },
+                ],
+                ...(unsure ? { footnote: incompleteFootnote } : {}),
+                header: season,
+                ...(href === undefined ? {} : { href, linkPrefix: 'Spelers van' }),
+                sortHeader: season,
+              }
+            })}
           />
         </DataTable.More>
       </Disclosure>

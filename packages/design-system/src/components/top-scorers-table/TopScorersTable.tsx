@@ -1,7 +1,7 @@
 import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 
 import { formatNumber } from '../../number'
-import { Bar, sharesOf } from '../bar/Bar'
+import { Bar, rankingSharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
 import { Link } from '../link/Link'
 import { List } from '../list/List'
@@ -311,8 +311,10 @@ const onePlayerPerRow = (rows: TopScorersTableRow[]): TopScorersTableRow[] =>
  * in its one row header, with a comma and a space between them; the header wraps at a space,
  * also inside a name, or at a hyphen, and only a word wider than the table breaks in the middle
  * (see data-table.css). The goals are bold, because the list is ordered by them, belong to
- * each player of the row, and have a bar next to them that is as long as the share of the top
- * scorer's goals.
+ * each player of the row. They have a bar next to them that is as long as the share of the top
+ * scorer's goals, but only when the numbers really differ (`rankingSharesOf` in bar/Bar.tsx:
+ * a top of 6 or more and a last row of at most three quarters of it); otherwise the column is
+ * the numbers alone.
  * The bar is the one of the standings: decoration that a screen reader skips, which goes when
  * the place of the table is too narrow. The header of the goals is an icon, so the
  * word stands under the table as well, because a title on an icon only shows under a mouse.
@@ -354,9 +356,10 @@ export const TopScorersTable = ({
   const shares =
     secondFigure !== undefined || thirdFigure !== undefined
       ? null
-      : scaleTo === undefined
-        ? sharesOf(rows.map((row) => row.goals))
-        : (sharesOf([scaleTo, ...rows.map((row) => row.goals)])?.slice(1) ?? null)
+      : rankingSharesOf(
+          rows.map((row) => row.goals),
+          scaleTo,
+        )
   const shared = sharedPlaces(rows.map((row) => row.position))
   const figures = [
     figure,

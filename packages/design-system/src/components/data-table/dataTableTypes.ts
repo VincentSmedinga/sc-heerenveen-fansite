@@ -193,9 +193,8 @@ export type DataTableRow = {
    */
   href?: string
   /**
-   * Hidden text before the header in the link, for a screen reader, when the header alone
-   * doesn't say where the link goes: "Stand van" makes "Stand van 2024/25", and the screen
-   * still shows "2024/25". Only with `href`.
+   * Words before the text of the link that only a screen reader gets, such as `Spelers van`
+   * before a season, so the link says where it goes on its own. Only with `href`.
    */
   linkPrefix?: string
   /**

@@ -60,7 +60,8 @@ const meta = preview.meta({
           'Rijen van smalle balkjes, een rij per seizoen en een plaats per wedstrijd, zodat je een loopbaan in één blik ziet: wanneer een speler vaste basisspeler was, invaller of er niet bij.',
           'Een balkje staat op de grond, zo hoog als zijn minuten, in de kleur van hoe hij speelde, zoals in de `SplitBar`; een lege plaats is alleen de grondlijn, en wedstrijden zonder opstelling na elkaar zijn samen één grijze lijn met een klein vraagteken erboven, als er ruimte is.',
           'Kies het onder een `SplitBar` met de aantallen, als het verloop over de wedstrijden telt; voor één reeks getallen met een as is er de `BarChart`.',
-          'De rijen en de legenda (`MatchBars.Legend`) zijn versiering: zet de aantallen ook in een zin bij de rijen, en per rij in een verborgen zin voor een schermlezer.',
+          'De balkjes en de legenda (`MatchBars.Legend`) zijn versiering: zet de aantallen ook in een zin bij de rijen, en per rij in een verborgen zin voor een schermlezer.',
+          'Met een `href` is het label van een rij een link, die je met het toetsenbord bereikt.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -94,6 +95,24 @@ export const Default = meta.story({
           In 84 van zijn 111 wedstrijden speelde hij de hele wedstrijd. 14 keer werd hij gewisseld, 12 keer viel hij in
           en 1 keer werd hij weggestuurd.
         </Text>
+      </Card>
+    </div>
+  ),
+})
+
+export const Linked = meta.story({
+  args: {
+    places: 34,
+    rows: career.map((row) => ({ ...row, href: `#${row.label}`, linkPrefix: 'Speeltijd van' })),
+  },
+  name: 'Seizoenen als link',
+  render: (args) => (
+    <div style={{ maxInlineSize: '24rem' }}>
+      <Card aria-labelledby="links-een" surface="soft">
+        <Heading id="links-een" level={2}>
+          Wedstrijd voor wedstrijd
+        </Heading>
+        <MatchBars {...args} />
       </Card>
     </div>
   ),

@@ -61,6 +61,13 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* A name that is a link has a target of at least 24 by 24 pixels. */
+  .hf-bar-list-label a {
+    display: inline-block;
+    min-block-size: 24px;
+    min-inline-size: 24px;
+  }
+
   .hf-bar-list-value {
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-label-font-weight);
@@ -103,6 +110,11 @@
     margin-inline-start: 0.5ch;
     min-inline-size: calc((var(--hf-bar-list-total-digits, 2) + 2) * 1ch);
     text-align: end;
+  }
+
+  /* A ranking without bars: the name has the room and the number stands at the end. */
+  .hf-bar-list.hf-bar-list-plain .hf-bar-list-row {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .hf-bar-list-track {

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
+import { seasonOf } from '@fansite/db/season'
 import { Heading, Link, Page, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { notFound, permanentRedirect } from 'next/navigation'
@@ -39,12 +40,13 @@ import { loadPlayerSeasonFacts, type PlayerSeasonFacts } from '#src/player-seaso
 import { PlayerEventLine, PlayerGoalLine } from '#src/PlayerGoalLine'
 import { PlayerMatchSeasons, seasonArea } from '#src/PlayerMatchSeasons'
 import { playerSeasonsCardId } from '#src/PlayerSeasonsCard'
-import { playersPath, type SearchParams } from '#src/season-page'
+import { playerGoalsPath, playerPlayingTimePath, playersPath, type SearchParams } from '#src/season-page'
+import { subjectSeasonHref } from '#src/season-subject'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { SwitchLinks } from '#src/SwitchLinks'
 import { withBranch } from '#src/title'
 
-import { readMatchAddresses, readPlayerCredit } from './player-page'
+import { readMatchAddresses, readPlayerCredit, readSeasonsWithPage } from './player-page'
 
 /** The line under the list of a season in which not every goal of ours has its maker. */
 export const unknownScorersNote = 'Niet van elke wedstrijd van dit seizoen kennen we de doelpuntenmakers.'
@@ -76,6 +78,10 @@ function listWith<Event>(seasons: PlayerListSeason<Event>[], events: (done: read
   }
 }
 
+/** The theme page that a season heading links to, and what a screen reader hears before it. */
+const goalsSubject = { path: playerGoalsPath, prefix: 'Doelpunten van' } as const
+const timeSubject = { path: playerPlayingTimePath, prefix: 'Speeltijd van' } as const
+
 /** What differs between the four pages. */
 const lists = {
   assists: {
@@ -89,6 +95,7 @@ const lists = {
       listWith(assistSeasonsOf(facts, choice), (done) => (
         <PlayerEventLine events={done.map((assist) => ({ ...assist, icon: 'assists', label: 'Assist' }))} />
       )),
+    subject: goalsSubject,
     switchLabel: 'Assists',
   },
   cards: {
@@ -104,6 +111,7 @@ const lists = {
           events={done.map(({ kind, minute, stoppage }) => ({ ...cardIcons[kind], minute, stoppage }))}
         />
       )),
+    subject: timeSubject,
     switchLabel: 'Kaarten',
   },
   cleanSheets: {
@@ -115,6 +123,7 @@ const lists = {
     missing: unknownLineUpsNote,
     read: (facts: PlayerSeasonFacts, choice: CompetitionChoice) =>
       listWith(cleanSheetSeasonsOf(facts, choice), () => null),
+    subject: timeSubject,
     switchLabel: 'De nul',
   },
   goals: {
@@ -126,6 +135,7 @@ const lists = {
     missing: unknownScorersNote,
     read: (facts: PlayerSeasonFacts, choice: CompetitionChoice) =>
       listWith(goalSeasonsOf(facts, choice), (done) => <PlayerGoalLine goals={done} />),
+    subject: goalsSubject,
     switchLabel: 'Doelpunten',
   },
 }
@@ -213,6 +223,15 @@ export async function PlayerListPageView({
   const { cards, seasons } = list.read(facts, chosen)
   const addresses = await readMatchAddresses(seasons.filter(({ matches }) => matches.length > 0).map((s) => s.season))
   const credit = await readPlayerCredit(page, undefined, facts.fromStatsApi === true)
+  const seasonLink = {
+    href: subjectSeasonHref({
+      competition: chosen,
+      current: seasonOf(new Date()),
+      path: list.subject.path,
+      seasons: await readSeasonsWithPage(address),
+    }),
+    prefix: list.subject.prefix,
+  }
   const seasonAreas = seasons.map((_, index) => seasonArea(index))
   const areas = ['back', 'head', 'toolbar', ...seasonAreas, ...(kind === 'goals' ? ['note'] : []), 'credit']
   const competitions = [
@@ -259,6 +278,7 @@ export async function PlayerListPageView({
         missing: list.missing,
         name: `${list.listName} ${page.name}`,
         nothing: list.missing,
+        seasonLink,
       })}
       {kind === 'goals' ? (
         <Page.Cell area="note">

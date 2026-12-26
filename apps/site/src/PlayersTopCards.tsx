@@ -185,8 +185,8 @@ export function TopScorersShortCard({ href, matches }: { href: string; matches: 
 
 /**
  * A card with the first three places of a figure: a line a place, with the name or names, the
- * number and a bar, and the link to more of it. The places are those of the large card, so
- * a place with several players is one line.
+ * number and, when the numbers differ enough, a bar, and the link to more of it. The places
+ * are those of the large card, so a place with several players is one line.
  */
 function RankedCard({
   heading,
@@ -209,7 +209,7 @@ function RankedCard({
       <Heading id={id} level={2}>
         {heading}
       </Heading>
-      <BarList aria-label={heading} rows={barRowsOf(firstPlaces(places))} wide />
+      <BarList aria-label={heading} ranking rows={barRowsOf(firstPlaces(places))} wide />
       {note === undefined ? null : <Text appearance="meta">{note}</Text>}
       <CardLink href={href}>{linkText}</CardLink>
     </Card>
