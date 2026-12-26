@@ -23,6 +23,7 @@ const {
   highestGradeRows,
   loadOwnGrades,
   loadRunningRatings,
+  seasonsCredit,
   seasonWinners,
   useActionState,
 } = vi.hoisted(() => ({
@@ -34,13 +35,14 @@ const {
   highestGradeRows: vi.fn(),
   loadOwnGrades: vi.fn(),
   loadRunningRatings: vi.fn(),
+  seasonsCredit: vi.fn(),
   seasonWinners: vi.fn(),
   useActionState: vi.fn(),
 }))
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof React>()), useActionState }))
 vi.mock('./actions', () => ({ saveRatingsAction: vi.fn() }))
-vi.mock('#src/all-seasons-credit', () => ({ seasonsCredit: vi.fn(async () => null) }))
+vi.mock('#src/all-seasons-credit', () => ({ seasonsCredit }))
 vi.mock('@fansite/db/match-reports', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   readMatchReport: vi.fn(async () => undefined),
@@ -150,6 +152,7 @@ beforeEach(() => {
   loadRunningRatings.mockResolvedValue([])
   seasonWinners.mockResolvedValue([])
   highestGradeRows.mockResolvedValue([])
+  seasonsCredit.mockResolvedValue(null)
   useActionState.mockImplementation((_action: unknown, state: unknown) => [state, vi.fn()])
 })
 
@@ -518,6 +521,14 @@ describe('the cards beside the game', () => {
 
     expect(html).toContain('Dit seizoen is er nog geen Uitblinker.')
     expect(html).not.toContain('Vorige ronde')
+  })
+
+  it('credits the seasons of the highest grades too', async () => {
+    highestGradeRows.mockResolvedValue([highest])
+
+    await render()
+
+    expect(seasonsCredit).toHaveBeenLastCalledWith(expect.objectContaining({ also: ['2004/05'], seasons: 'games' }))
   })
 
   it('reads the season of the match, and the running season without a match', async () => {

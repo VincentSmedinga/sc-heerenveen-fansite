@@ -78,10 +78,10 @@ export function GameSide({
 }
 
 /**
- * The links of the bar "Op deze pagina:" to the cards of `GameSide`, in the same order. `more`
- * names the link to the card `more` of the game.
+ * The links of the bar "Op deze pagina:" to the cards of `GameSide`, in the same order. The
+ * card `more` has no link: no page with it has a bar.
  */
-export function gameSideLinks(cards: GameSideCards, loggedIn: boolean, more?: PageCardLink): PageCardLink[] {
+export function gameSideLinks(cards: GameSideCards, loggedIn: boolean): PageCardLink[] {
   const link = (card: ReactNode, id: string, label: string) =>
     card === null || card === undefined ? [] : [{ id, label }]
 
@@ -91,7 +91,6 @@ export function gameSideLinks(cards: GameSideCards, loggedIn: boolean, more?: Pa
           ...link(cards.points, 'je-punten', 'Je punten'),
           ...link(cards.lastRound, 'vorige-ronde', 'Vorige ronde'),
           ...link(cards.standing, 'stand-kop', 'Stand'),
-          ...(more === undefined ? [] : link(cards.more, more.id, more.label)),
         ]
       : link(cards.statistics, 'in-cijfers', 'In cijfers')),
     ...(cards.everyone ?? []).flatMap(({ card, id, label }) => link(card, id, label)),

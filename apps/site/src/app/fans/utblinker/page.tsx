@@ -205,7 +205,12 @@ const readRatingPage = cache(async (wijzigen: string | string[] | undefined): Pr
         />
         <Page.Cell area="rate">
           {card}
-          {await seasonsCredit({ fromStatsApi, seasons: 'games' })}
+          {await seasonsCredit({
+            // The card "Hoogste cijfers" has matches of earlier seasons.
+            also: highest.map((row) => row.season),
+            fromStatsApi,
+            seasons: 'games',
+          })}
         </Page.Cell>
         <GameSide cards={side} label="De cijfers en de spelregels" loggedIn={supporter !== undefined} />
       </Page.Main>

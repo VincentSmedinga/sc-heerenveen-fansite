@@ -5,14 +5,16 @@ import { withoutIcons } from '#src/without-icons'
 
 import YearWinnersPage, { generateMetadata } from './page'
 
-const { findFirstRatedMatch, highestGradeRows, ratingFigures } = vi.hoisted(() => ({
+const { findFirstRatedMatch, highestGradeRows, ratingFigures, seasonsCredit } = vi.hoisted(() => ({
   findFirstRatedMatch: vi.fn(),
   highestGradeRows: vi.fn(),
   ratingFigures: vi.fn(),
+  seasonsCredit: vi.fn(),
 }))
 
 vi.mock('#src/fans/season-ratings', async (importOriginal) => ({ ...(await importOriginal<object>()), ratingFigures }))
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
+vi.mock('#src/all-seasons-credit', () => ({ seasonsCredit }))
 vi.mock('#src/fans/highest-grades', () => ({ highestGradeRows }))
 vi.mock('#src/fans/rating', () => ({ findFirstRatedMatch }))
 vi.mock('next/navigation', () => ({
@@ -81,6 +83,10 @@ describe('the page Útblinker van het jaar', () => {
 
     expect(html.indexOf('Hoogste cijfers')).toBeGreaterThan(0)
     expect(html.indexOf('Hoogste cijfers')).toBeLessThan(html.indexOf('Seizoen 2026/27'))
+    // The season of the grade is in the credit, with those of the winners.
+    const seasons = ['2026/27', '2000/01', '2004/05']
+
+    expect(seasonsCredit).toHaveBeenLastCalledWith({ seasons, squadSeasons: seasons })
   })
 
   it('has no such line while the first match is not in the data', async () => {
