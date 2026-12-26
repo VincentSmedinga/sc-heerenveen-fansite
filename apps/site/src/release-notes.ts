@@ -127,4 +127,14 @@ export const releaseNotes: ReleaseNotes = {
     'Op Doelpunten: wie bij de meeste betrokken was en wie de minste minuten per stuk nodig had. Ook assists en invallers staan daar nu.',
     'Privacy: we tellen de bezoeken aan de site niet meer.',
   ],
+  '0.13.0': [
+    'Spelers: lees bij veel oud-spelers een stukje over hun tijd bij onze club.',
+    'Op de pagina van een speler: zijn mijlpalen, en al zijn doelpunten, assists en kaarten. Bij keepers ook de nul.',
+    'Op de pagina van een wedstrijd: doelpunten en kaarten achter de namen. Klik op een speler en je bent op zijn pagina.',
+    'Wedstrijd op komst? Kijk welke oude bekenden je tegenkomt.',
+    'Op Doelpunten: per seizoen ook de ranglijsten van hattricks, dubbelslagen en strafschoppen.',
+    'Alleen de bovenste namen in beeld? Klik door naar de hele lijst.',
+    'Weet je meer? Help mee, via de link op de pagina.',
+    'Privacy: we tellen bezoeken zonder cookies en zonder je te volgen.',
+  ],
 }
