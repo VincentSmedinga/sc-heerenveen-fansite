@@ -18,3 +18,5 @@
 - **Alternatieven:** de aparte link houden; alleen de clubs als link, zonder de uitslag; altijd onderstreept, met of zonder pijltje; de tekstkleur houden, zodat je in rust niet ziet welke regel een link is; "Live" houden als klein label.
 - **Later:** de regel is in rust niet meer zonder onderstreping: hij is onderstreept als een gewone link en wordt onder de muis en bij focus dikker (zie _Een wedstrijd toont de regel met de clubs als gewone link, en de dag staat op een eigen plek_, 17 november 2026).
 - **Later:** de regel is in rust onderstreept en wordt onder de muis dikker, zoals elke link in de inhoud: zie _Links in de inhoud zijn onderstreept in rust en worden onder de muis altijd dikker_ (17 november 2026).
+- **Later:** 26 december 2026. De naam van de link naar een gespeelde wedstrijd eindigt op de dag (#2667).
+  Zo heten twee wedstrijden met dezelfde uitslag niet hetzelfde.

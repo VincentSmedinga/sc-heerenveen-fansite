@@ -641,7 +641,7 @@ describe('ClubMeetingsCard', () => {
     const links = [...container.querySelectorAll('a.hf-match-link')]
 
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/wedstrijden/2026-27/een-dag-testclub'])
-    expect(links[0]?.textContent).toMatch(/, verslag$/)
+    expect(links[0]?.textContent).toMatch(/, verslag, \d{1,2} [a-z]+ \d{4}$/)
     expect(container.textContent).not.toContain('Het verslag')
   })
 

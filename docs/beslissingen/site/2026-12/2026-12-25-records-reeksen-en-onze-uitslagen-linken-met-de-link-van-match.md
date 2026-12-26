@@ -6,3 +6,5 @@
 - **Waarom:** de link ziet er zo uit en werkt zo als in het Programma.
   De naam zegt welke wedstrijd het is, en de dag staat op de regel erbij.
 - **Alternatieven:** de dag in de naam van de link zetten (dat verandert `Match` op elke pagina); een aparte link "Het verslag" onder de wedstrijd (een tweede vorm naast `Match`).
+- **Later:** 26 december 2026. De naam van de link naar een gespeelde wedstrijd eindigt op de dag (#2667).
+  Zo heten twee wedstrijden met dezelfde uitslag niet hetzelfde.
