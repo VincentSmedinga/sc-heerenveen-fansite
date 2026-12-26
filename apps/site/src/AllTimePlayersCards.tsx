@@ -329,9 +329,10 @@ const recordNames = [
  * The card Records of the page with all seasons: the most goals in a season and in a match, the
  * youngest and the oldest scorer and the fastest goal. Each record has its figure large, with
  * the word it counts under it, and beside it one line per player with the season or the match
- * (see `RecordList`). The match is the only link of a line, when it has a page (`reportHrefs`,
- * by season, competition and round). Players who share a record are all in its list. A record
- * the data has nothing for is left out.
+ * (see `RecordList`). A line has at most one link: to the match, when it has a page
+ * (`reportHrefs`, by season, competition and round), or to Doelpunten of the season (#2649,
+ * `seasonHref`). Players who share a record are all in its list. A record the data has nothing
+ * for is left out.
  *
  * It is soft, at the top of the right column of the theme page Doelpunten of a season, and
  * white in the main column with all seasons (`surface`). A line under it says for how many
@@ -342,6 +343,7 @@ export function PlayerRecordsCard({
   matches,
   records,
   reportHrefs,
+  seasonHref,
   seasonOnImage,
   surface = 'soft',
 }: {
@@ -350,17 +352,31 @@ export function PlayerRecordsCard({
   matches: readonly AllTimeMatch[]
   records: PlayerRecords
   reportHrefs: ReadonlyMap<string, string>
+  /** The page of Doelpunten of a season, or undefined when it has none. */
+  seasonHref: (season: string) => string | undefined
   /** The season that the image of a season that is over says it is about. */
   seasonOnImage?: string | undefined
   surface?: 'default' | 'soft'
 }) {
   const holder = ({ id, match, scorer, season }: RecordEntry) => {
     const href =
-      match === undefined ? undefined : reportHrefs.get(matchKey(match.season, match.competition, match.round))
+      match === undefined ? seasonHref(season) : reportHrefs.get(matchKey(match.season, match.competition, match.round))
     const words = match === undefined ? `seizoen ${season}` : `tegen ${match.opponent}, ${formatShortDay(match.date)}`
 
     return {
-      detail: href === undefined ? words : <Link href={href}>{words}</Link>,
+      detail:
+        href === undefined ? (
+          words
+        ) : (
+          <Link href={href}>
+            {match === undefined ? (
+              <Text as="span" className="hf-visually-hidden">
+                {'Doelpunten van '}
+              </Text>
+            ) : null}
+            {words}
+          </Link>
+        ),
       key: `${id}-${match?.date ?? season}`,
       name: <PlayerName givenName={scorer.givenName} surname={scorer.surname} />,
     }

@@ -32,7 +32,13 @@ describe('penaltiesSentence', () => {
 
 describe('PlayerRecordsCard', () => {
   const card = (seasonOnImage?: string) =>
-    PlayerRecordsCard({ matches: [], records: {}, reportHrefs: new Map(), seasonOnImage }) as ReactElement<{
+    PlayerRecordsCard({
+      matches: [],
+      records: {},
+      reportHrefs: new Map(),
+      seasonHref: () => undefined,
+      seasonOnImage,
+    }) as ReactElement<{
       shareable?: { season?: string }
     }>
 
@@ -68,6 +74,7 @@ describe('PlayerRecordsCard', () => {
       matches={[]}
       records={records}
       reportHrefs={new Map([['1993/94|Eredivisie|1', '/wedstrijden/x']])}
+      seasonHref={(season) => `/spelers/doelpunten/${season.replace('/', '-')}`}
     />,
   )
   // The text of each definition: the figure, its word and the players, without tags.
@@ -76,20 +83,21 @@ describe('PlayerRecordsCard', () => {
 
   it('shows each figure with its word, a season record with its season and a match with its day', () => {
     expect(definitions.map(text)).toEqual([
-      '31 doelpuntenTest Veld seizoen 1999/00',
+      '31 doelpuntenTest Veld Doelpunten van seizoen 1999/00',
       '1 doelpuntTest Speler tegen Proefclub, 15 aug 1993',
       '16 jaar en 1 dagTest Speler tegen Proefclub, 15 aug 1993',
       '1’minuut 1 Test Speler tegen Testclub, 12 mrt 1994',
     ])
   })
 
-  it('links the match when it has a page, and never the player', () => {
+  it('links the match and the season when they have a page, and never the player', () => {
     const links = [...html.matchAll(/<a [^>]*href="([^"#][^"]*)"[^>]*>(.*?)<\/a>/g)].map(([, href, words = '']) => [
       text(words),
       href,
     ])
 
     expect(links).toEqual([
+      ['Doelpunten van seizoen 1999/00', '/spelers/doelpunten/1999-00'],
       ['tegen Proefclub, 15 aug 1993', '/wedstrijden/x'],
       ['tegen Proefclub, 15 aug 1993', '/wedstrijden/x'],
     ])

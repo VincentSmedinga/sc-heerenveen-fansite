@@ -38,6 +38,7 @@ import { readBirthDates, readReportHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
 import { AllTimeHattricksAndPenaltiesCard, hattricksAndPenaltiesCard } from '#src/PlayerGoalsCards'
 import { playerGoalsPath, type SearchParams } from '#src/season-page'
+import { subjectSeasonHref } from '#src/season-subject'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { playerGoalsKeyFigures } from '#src/statistics-key-figures'
 import { latestSeasonLine } from '#src/ThemeLinks'
@@ -152,7 +153,19 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
       'records',
       'Records',
       Object.keys(records).length > 0
-        ? PlayerRecordsCard({ coverage, matches, records, reportHrefs, surface: 'default' })
+        ? PlayerRecordsCard({
+            coverage,
+            matches,
+            records,
+            reportHrefs,
+            seasonHref: subjectSeasonHref({
+              competition,
+              current: seasonOf(new Date()),
+              path: playerGoalsPath,
+              seasons,
+            }),
+            surface: 'default',
+          })
         : null,
     ),
   )

@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef, CSSProperties } from 'react'
 
 import { classNames } from '../classNames'
+import { Link } from '../link/Link'
 
 /**
  * The tones of a match he played: the four parts of how a player played, as in `SplitBar`, from
@@ -28,7 +29,15 @@ export type MatchBarsProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> &
 }
 
 /** A row: its label, and its places or a short text in their stead ("geen opstellingen"). */
-export type MatchBarsRow = { label: string } & ({ places: readonly MatchBarsPlace[] } | { text: string })
+export type MatchBarsRow = {
+  /**
+   * Where the label goes, such as the page of the season. Without it the label is plain text.
+   */
+  href?: string | undefined
+  label: string
+  /** What a screen reader hears before the label of a link, such as `Speeltijd van`. */
+  linkPrefix?: string | undefined
+} & ({ places: readonly MatchBarsPlace[] } | { text: string })
 
 export type MatchBarsTone = (typeof matchBarsTones)[number]
 
@@ -80,32 +89,52 @@ const Place = ({ place }: { place: Drawn }) => {
  * the run is wide enough. A row can have a short text in place of its bars.
  *
  * It is decoration (`aria-hidden`), like `SplitBar`: the page says the same in words, such as a
- * sentence per row for a screen reader. match-bars.css gives the look: the label goes above its
- * row where it doesn't fit beside the bars.
+ * sentence per row for a screen reader. A label with an `href` is a link, which a screen reader
+ * and the keyboard do reach; the rest stays hidden. match-bars.css gives the look: the label
+ * goes above its row where it doesn't fit beside the bars.
  */
 export const MatchBars = ({ className, places, rows, style, ...props }: MatchBarsProps) => {
   const count = Math.max(1, places, ...rows.map((row) => ('places' in row ? row.places.length : 0)))
 
+  // With a link in a row, only the decoration around the links is hidden.
+  const linked = rows.some((row) => row.href !== undefined)
+  const hidden = linked ? true : undefined
+
   return (
     <div
       {...props}
-      aria-hidden="true"
+      aria-hidden={linked ? undefined : true}
       className={classNames('hf-match-bars', className)}
       style={{ ...style, '--hf-match-bars-places': count } as CSSProperties}
     >
       <div className="hf-match-bars-rows">
         {rows.map((row, index) => (
           <div className="hf-match-bars-row" key={`${row.label}-${index}`}>
-            <span className="hf-match-bars-label">{row.label}</span>
+            {row.href === undefined ? (
+              <span aria-hidden={hidden} className="hf-match-bars-label">
+                {row.label}
+              </span>
+            ) : (
+              <span className="hf-match-bars-label">
+                <Link href={row.href}>
+                  {row.linkPrefix === undefined ? null : (
+                    <span className="hf-visually-hidden">{`${row.linkPrefix} `}</span>
+                  )}
+                  {row.label}
+                </Link>
+              </span>
+            )}
             {'places' in row ? (
-              <span className="hf-match-bars-places">
+              <span aria-hidden={hidden} className="hf-match-bars-places">
                 {drawn(row.places).map((place, at) => (
                   // A place has no identity of its own but its position in the row.
                   <Place key={at} place={place} />
                 ))}
               </span>
             ) : (
-              <span className="hf-match-bars-text">{row.text}</span>
+              <span aria-hidden={hidden} className="hf-match-bars-text">
+                {row.text}
+              </span>
             )}
           </div>
         ))}

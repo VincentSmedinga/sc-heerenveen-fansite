@@ -193,6 +193,11 @@ export type DataTableRow = {
    */
   href?: string
   /**
+   * Words before the text of the link that only a screen reader gets, such as `Spelers van`
+   * before a season, so the link says where it goes on its own. Only with `href`.
+   */
+  linkPrefix?: string
+  /**
    * Words after the row header that only a screen reader gets, such as `winst` after `4–0`.
    * Colour or a shape is never the only way to know it.
    */

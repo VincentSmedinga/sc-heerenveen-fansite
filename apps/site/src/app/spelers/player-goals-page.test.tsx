@@ -16,6 +16,7 @@ vi.mock('#src/player-page', async (importOriginal) => ({
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getEditedMatches: vi.fn(async () => false),
+  getMatchSeasons: vi.fn(async () => ['2003/04', '2002/03']),
 }))
 vi.mock('#src/opponents', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -116,11 +117,11 @@ describe('the page of the goals of a player', () => {
 
     expect(html).toContain('Doelpunten van ')
     expect(html).toContain('Doelpunten 2')
-    expect(html.indexOf('2003/04</h2>')).toBeLessThan(html.indexOf('2002/03</h2>'))
+    expect(html.indexOf('2003/04</a></h2>')).toBeLessThan(html.indexOf('2002/03</a></h2>'))
     expect(html).toContain('2 doelpunten')
     expect(html).toContain('niet bekend')
     // 2002/03 has no goal of his and misses a maker: "niet bekend" and the sentence.
-    expect(html.slice(html.indexOf('2002/03</h2>'))).toContain(unknownScorersNote)
+    expect(html.slice(html.indexOf('2002/03</a></h2>'))).toContain(unknownScorersNote)
     expect(html).toContain('minuut 12')
     // Only the first word is bound to the ball, so the rest of the line can wrap.
     expect(html).toContain('minuut</span> onbekend strafschop')
@@ -137,9 +138,15 @@ describe('the page of the goals of a player', () => {
     expect(await render(searchParams)).toContain(`href="${address}"`)
   })
 
+  it('links the season heading to Doelpunten of that season, with the choice (#2649)', async () => {
+    const html = await render({ competitie: 'eredivisie' })
+
+    expect(html).toContain('href="/spelers/doelpunten/2003-04?competitie=eredivisie"')
+  })
+
   it('says under the matches of a season that a maker is missing, and not for a complete one', async () => {
     /** The card of 2003/04, with two goals of his: it ends where that of 2002/03 starts. */
-    const cardOf2003 = (html: string) => html.slice(html.indexOf('2003/04</h2>'), html.indexOf('2002/03</h2>'))
+    const cardOf2003 = (html: string) => html.slice(html.indexOf('2003/04</a></h2>'), html.indexOf('2002/03</a></h2>'))
 
     expect(cardOf2003(await render())).toContain('Testclub 1')
     expect(cardOf2003(await render())).not.toContain(unknownScorersNote)
@@ -162,7 +169,7 @@ describe('the page of the goals of a player', () => {
 
     expect(cup).toContain('1 doelpunt<')
     expect(cup).not.toContain('Testclub 1')
-    expect(cup).not.toContain('2002/03</h2>')
+    expect(cup).not.toContain('2002/03</a></h2>')
     expect(await render({ competitie: 'onzin' })).toContain('2 doelpunten')
   })
 
@@ -221,6 +228,18 @@ describe('the other lists of a player (#2526)', () => {
 
   const renderList = async (kind: 'assists' | 'cards' | 'cleanSheets') =>
     renderToStaticMarkup(await PlayerListPageView({ kind, searchParams: Promise.resolve({}), slug: 'jan-de-vries' }))
+
+  it.each([
+    ['assists', 'doelpunten', 'Doelpunten van'],
+    ['cards', 'speeltijd', 'Speeltijd van'],
+    ['cleanSheets', 'speeltijd', 'Speeltijd van'],
+  ] as const)('links the season heading of the list of %s to %s (#2649)', async (kind, page, prefix) => {
+    const html = withoutIcons(await renderList(kind))
+
+    expect(html).toContain(
+      `<a href="/spelers/${page}/2003-04"><span class="hf-visually-hidden">${prefix} </span>2003/04</a>`,
+    )
+  })
 
   it('has the four lists in the switch, each with its count', async () => {
     const html = withoutIcons(await renderList('assists'))
