@@ -24,6 +24,7 @@ import {
   type RatedPlayer,
   ratingMinimum,
   supportersIn,
+  type Uitblinker,
 } from '#src/fans/match-ratings'
 import { closingText, coachRow, findRatingWindow, ratingPath } from '#src/fans/rating'
 import { nameOfPlayer } from '#src/report-view'
@@ -137,7 +138,7 @@ export function RatingsTable({
         legend={tableLegend([{ abbreviation: 'Gem', name: 'gemiddeld cijfer' }])}
         rows={[
           ...players.map((player) => rowOf(player, winner, names)),
-          // The head coach is the last row, after a heavier line, and never has the star.
+          // The head coach is the last row, after a heavier line, also when he is the winner.
           ...(coach === undefined
             ? []
             : [
@@ -147,6 +148,7 @@ export function RatingsTable({
                     coach.count,
                   ],
                   header: coachRow(coach.name),
+                  ...(winner?.trainer === true ? { secondary: 'Uitblinker' } : {}),
                   total: true,
                 },
               ]),
@@ -209,7 +211,7 @@ export async function readOldMatchRatings(match: { id: number }) {
 
 function rowOf(
   player: RatedPlayer,
-  winner: RatedPlayer | undefined,
+  winner: Uitblinker | undefined,
   names: ReadonlyMap<number, ReportedPlayerName> | undefined,
 ): DataTableRow {
   const known = player.appearanceId === null ? undefined : names?.get(player.appearanceId)

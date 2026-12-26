@@ -14,8 +14,17 @@ export type OwnGrades = readonly { grade: number; name: string }[]
  * closed with his average, what the supporter gave him and whom they rated highest, and the
  * way to all the grades of the match.
  */
-export function LastRound({ own, winner }: { own: OwnGrades | undefined; winner: SeasonWinner }) {
-  const given = own?.find((entry) => entry.name === winner.name)
+export function LastRound({
+  coachGrade,
+  own,
+  winner,
+}: {
+  /** What the supporter gave the head coach, needed when the coach is the winner. */
+  coachGrade?: number | undefined
+  own: OwnGrades | undefined
+  winner: SeasonWinner
+}) {
+  const given = winner.trainer === true ? coachGrade : own?.find((entry) => entry.name === winner.name)?.grade
   const top = own?.[0]
   const highest = own?.filter((entry) => entry.grade === top?.grade).map((entry) => entry.name)
 
@@ -29,7 +38,7 @@ export function LastRound({ own, winner }: { own: OwnGrades | undefined; winner:
       </Text>
       {own === undefined || top === undefined ? null : (
         <Text>
-          {given === undefined ? 'Je gaf hem geen cijfer.' : `Jij gaf hem ${ownGradeText(given.grade)}.`}
+          {given === undefined ? 'Je gaf hem geen cijfer.' : `Jij gaf hem ${ownGradeText(given)}.`}
           {` Jouw hoogste: ${(highest ?? []).join(', ')}.`}
         </Text>
       )}

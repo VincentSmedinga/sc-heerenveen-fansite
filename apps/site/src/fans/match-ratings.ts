@@ -18,6 +18,8 @@ import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm'
 import { cacheFor, cacheForKey } from '#src/cache'
 import { getDatabase } from '#src/database'
 
+import { coachRow } from './rating'
+
 // What supporters rated the players of one match (issues 1467 and 1472): the card Uitblinker on
 // the page of a match, the table of the standing and the winners of a season. It holds averages
 // and counts of a group and never a person who rated.
@@ -36,11 +38,11 @@ export type MatchRatings = {
   players: RatedPlayer[]
   /** How many supporters rated the match: the most ratings any player has. */
   supporters: number
-  /** The Uitblinker, or nothing when no player has `ratingMinimum` ratings. */
-  winner?: RatedPlayer
+  /** The Uitblinker, or nothing when nobody has `ratingMinimum` ratings. */
+  winner?: Uitblinker
 }
 
-/** The head coach of a match with the average of his ratings (1479), never the Uitblinker. */
+/** The head coach of a match with the average of his ratings (1479). */
 export type RatedCoach = {
   average: number
   count: number
@@ -56,6 +58,26 @@ export type RatedPlayer = {
   name: string
   playerId: number
 }
+
+/**
+ * The Uitblinker of a match: a player, or the head coach (#2682). The coach has no `playerId`,
+ * and `name` says that he is the coach, so every place that shows the winner does.
+ */
+export type Uitblinker = {
+  average: number
+  count: number
+  name: string
+  playerId?: number
+  trainer?: true
+}
+
+/** The head coach as a candidate for the Uitblinker, under the name of his row in a table. */
+export const coachCandidate = ({ average, count, name }: RatedCoach): Uitblinker => ({
+  average,
+  count,
+  name: coachRow(name),
+  trainer: true,
+})
 
 const hundredths = (average: number) => Math.round(average * 100)
 
@@ -113,8 +135,8 @@ export async function loadMatchRatings(
   }
 
   const rated = orderRatings(inLineUpOrder(rows).map((row) => ({ ...row, average: Number(row.average) })))
-  const winner = uitblinkerOf(rated)
   const coach = await loadCoachRatings(db, matchId, source)
+  const winner = uitblinkerOf<Uitblinker>(coach === undefined ? rated : [...rated, coachCandidate(coach)])
 
   return {
     ...(coach === undefined ? {} : { coach }),
@@ -183,8 +205,9 @@ export function orderRatings<T extends { average: number; count: number }>(rated
 
 /**
  * The Uitblinker of a match: the first of `orderRatings`, when he has at least `ratingMinimum`
- * ratings: the highest average, and with an equal average the player with more ratings, as in
- * issue 1558. With those equal too, the one who comes first in `rated`, the line-up.
+ * ratings: the highest average, and with an equal average the one with more ratings, as in
+ * issue 1558. With those equal too, the one who comes first in `rated`: the line-up, with the
+ * head coach after the players (#2682).
  */
 export function uitblinkerOf<T extends { average: number; count: number }>(rated: readonly T[]): T | undefined {
   const [first] = orderRatings(rated)
@@ -217,11 +240,14 @@ export type SeasonWinner = {
   home: boolean
   matchDate: string
   matchId: number
+  /** The name of the winner; of a head coach it ends in "(trainer)". */
   name: string
   /** Played on neutral ground (#1855): the line says so instead of thuis or uit. */
   neutral?: boolean | undefined
   opponent: string
   season: string
+  /** The winner is the head coach. */
+  trainer?: true
 }
 
 /** The match with the newest closed ratings of supporters, with its ratings, or nothing. */
@@ -253,7 +279,8 @@ export async function loadLatestResult(db: Database) {
 
 /**
  * The Uitblinkers of a season, the newest match first: one for each match whose window closed
- * with a player on at least `ratingMinimum` ratings. A match without one has no row.
+ * with a player or the head coach on at least `ratingMinimum` ratings. A match without one has
+ * no row.
  */
 export async function loadSeasonWinners(db: Database, season: string): Promise<SeasonWinner[]> {
   const rows = await db
@@ -278,13 +305,28 @@ export async function loadSeasonWinners(db: Database, season: string): Promise<S
     .where(and(eq(matches.season, season), eq(matchPlayerRatings.source, 'fans')))
     .orderBy(desc(matches.matchDate), desc(matches.id))
 
+  const coaches = await db
+    .select({
+      average: matchCoachRatings.average,
+      count: matchCoachRatings.ratingCount,
+      matchId: matchCoachRatings.matchId,
+      name: staff.name,
+    })
+    .from(matchCoachRatings)
+    .innerJoin(staff, eq(staff.id, matchCoachRatings.staffId))
+    .innerJoin(matches, eq(matches.id, matchCoachRatings.matchId))
+    .where(and(eq(matches.season, season), eq(matchCoachRatings.source, 'fans')))
+
   const found: SeasonWinner[] = []
 
   for (const matchId of new Set(rows.map((row) => row.matchId))) {
     const ofMatch = rows
       .filter((row) => row.matchId === matchId)
       .map((row) => ({ ...row, appearanceId: null, average: Number(row.average) }))
-    const winner = uitblinkerOf(ofMatch)
+    const coach = coaches.find((row) => row.matchId === matchId)
+    const winner = uitblinkerOf<Uitblinker>(
+      coach === undefined ? ofMatch : [...ofMatch, coachCandidate({ ...coach, average: Number(coach.average) })],
+    )
     const first = ofMatch[0]
 
     if (winner !== undefined && first !== undefined) {
@@ -300,6 +342,7 @@ export async function loadSeasonWinners(db: Database, season: string): Promise<S
         neutral: first.neutral,
         opponent: first.opponent,
         season,
+        ...(winner.trainer === true ? { trainer: true } : {}),
       })
     }
   }

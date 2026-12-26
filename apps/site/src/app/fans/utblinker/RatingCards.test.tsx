@@ -129,9 +129,9 @@ describe('the other cards', () => {
 
     expect(html).toContain('hf-card-soft')
     expect(html).toMatch(/<h2[^>]*>Spelregels<\/h2>/)
-    expect(html).toContain('Wie gemiddeld het hoogst scoort, is de uitblinker.')
     expect(html).toContain('wijzigen')
-    expect(html).toContain('De trainer is nooit de uitblinker.')
+    expect(html).toContain('Wie gemiddeld het hoogst scoort, is de uitblinker, speler of trainer.')
+    expect(html).not.toContain('nooit de uitblinker')
     expect(html).toContain(
       '<a href="/fans/utblinker/spelregels">Alle <span class="hf-icon-word">spelregel<span class="hf-icon-tail">s<svg',
     )
@@ -374,7 +374,7 @@ describe('the head coach in the table of a closed match', () => {
             { appearanceId: 12, average: 6.2, count: 12, name: 'Teun Kuil', playerId: 2 },
           ],
           supporters: 12,
-          winner: { appearanceId: 11, average: 7.8, count: 12, name: 'Pim Spits', playerId: 1 },
+          winner: { average: 7.8, count: 12, name: 'Pim Spits', playerId: 1 },
         }}
       />,
     )

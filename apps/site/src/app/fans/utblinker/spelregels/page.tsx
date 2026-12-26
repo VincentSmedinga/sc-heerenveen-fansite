@@ -16,7 +16,7 @@ export default function RatingRulesPage() {
   return (
     <RulesPage
       back={{ href: `${fansPath}/utblinker`, label: 'Útblinker' }}
-      intro="Geef de spelers na een wedstrijd een cijfer. Wie het hoogst scoort, is de uitblinker."
+      intro="Geef de spelers en de trainer na een wedstrijd een cijfer. Wie het hoogst scoort, is de uitblinker."
       title="Spelregels Útblinker"
     >
       <Card aria-labelledby="zo-speel-je" game="uitblinker">
@@ -33,8 +33,8 @@ export default function RatingRulesPage() {
             kunt je cijfers in die tijd wijzigen.
           </List.Item>
           <List.Item>
-            De uitblinker is de speler met het hoogste gemiddelde. Een speler telt mee vanaf 5 cijfers. De trainer is
-            nooit de uitblinker.
+            De uitblinker is wie het hoogste gemiddelde heeft, speler of trainer. Een speler telt mee vanaf 5 cijfers,
+            de trainer ook.
           </List.Item>
           <List.Item>
             Dit seizoen beginnen de cijfers pas na de winterstop. Zo komt elke tegenstander één keer aan bod.

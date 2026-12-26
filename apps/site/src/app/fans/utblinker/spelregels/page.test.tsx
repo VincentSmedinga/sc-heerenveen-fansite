@@ -18,7 +18,9 @@ describe('the page with the rules of Útblinker (#2268)', () => {
     expect(ratingRulesPath).toBe('/fans/utblinker/spelregels')
     expect(html.match(/<h1/g)).toHaveLength(1)
     expect(html).toMatch(/<h1[^>]*>Spelregels Útblinker<\/h1>/)
-    expect(html).toContain('Geef de spelers na een wedstrijd een cijfer. Wie het hoogst scoort, is de uitblinker.')
+    expect(html).toContain(
+      'Geef de spelers en de trainer na een wedstrijd een cijfer. Wie het hoogst scoort, is de uitblinker.',
+    )
     expect(linkText(html, '/fans/utblinker')).toBe('Útblinker')
   })
 
@@ -30,7 +32,10 @@ describe('the page with the rules of Útblinker (#2268)', () => {
     expect(cards[0]).toContain('hf-card-game-uitblinker')
     expect(html).toContain('een cijfer van 3 tot 9½, en ook de trainer')
     expect(html).toContain('Je kunt je cijfers in die tijd wijzigen.')
-    expect(html).toContain('Een speler telt mee vanaf 5 cijfers. De trainer is nooit de uitblinker.')
+    expect(html).toContain(
+      'De uitblinker is wie het hoogste gemiddelde heeft, speler of trainer. Een speler telt mee vanaf 5 cijfers, de trainer ook.',
+    )
+    expect(html).not.toContain('nooit de uitblinker')
     expect(html).toContain(
       'Dit seizoen beginnen de cijfers pas na de winterstop. Zo komt elke tegenstander één keer aan bod.',
     )

@@ -156,6 +156,10 @@ const readRatingPage = cache(async (wijzigen: string | string[] | undefined): Pr
     supporter === undefined || lastWinner === undefined
       ? undefined
       : await loadOwnGrades(db, supporter.id, lastWinner.matchId)
+  const ownCoach =
+    supporter === undefined || lastWinner?.trainer !== true
+      ? undefined
+      : await findOwnCoachRating(db, supporter.id, lastWinner.matchId)
   const figures = supporter === undefined ? await ratingFigures(season) : undefined
 
   // The line-up of the match to rate comes from its report, which may be of TheStatsAPI
@@ -165,7 +169,7 @@ const readRatingPage = cache(async (wijzigen: string | string[] | undefined): Pr
   const fromStatsApi = hasStatsApiReport([report?.report.source ?? null])
 
   const side: GameSideCards = {
-    lastRound: lastWinner === undefined ? null : <LastRound own={own} winner={lastWinner} />,
+    lastRound: lastWinner === undefined ? null : <LastRound coachGrade={ownCoach} own={own} winner={lastWinner} />,
     more: <EarlierWinnersCard season={season} winners={winners} />,
     rules: <RulesCard />,
     statistics:

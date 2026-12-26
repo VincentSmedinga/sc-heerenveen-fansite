@@ -1,7 +1,15 @@
 import type { Competition, RatingSource } from '@fansite/db/schema'
 import type { ShortMatchProps } from '@fansite/design-system'
 
-import { clubs, matchAppearances, matches, matchPlayerRatings, oldSeasonRatings, players } from '@fansite/db/schema'
+import {
+  clubs,
+  matchAppearances,
+  matchCoachRatings,
+  matches,
+  matchPlayerRatings,
+  oldSeasonRatings,
+  players,
+} from '@fansite/db/schema'
 import { nameKey } from '@fansite/shared/player-name'
 import { and, asc, eq, getTableColumns, gte, inArray } from 'drizzle-orm'
 import { cache } from 'react'
@@ -9,7 +17,7 @@ import { cache } from 'react'
 import type { CareerMatch } from './player-seasons'
 
 import { getDatabase } from './database'
-import { inLineUpOrder, uitblinkerOf } from './fans/match-ratings'
+import { inLineUpOrder, type Uitblinker, uitblinkerOf } from './fans/match-ratings'
 import { shortMatchProps } from './short-match-props'
 
 // The ratings that supporters gave a player, for the card on his page (issue 1466) and the
@@ -166,8 +174,8 @@ export function averageOf(rows: readonly Pick<RatingRow, 'average' | 'ratingCoun
  * the average of the match averages is never used. A season shows from three matches with five
  * ratings or more, whether it is old or new. A season of 1998/99 to 2000/01 has only its
  * season rating, with no matches and no count. `uitblinker` holds the matches in which he was
- * the Uitblinker, by the rule of `uitblinkerOf`: the highest average among the players with
- * five ratings or more, and with an equal average the player with more ratings.
+ * the Uitblinker, by the rule of `uitblinkerOf`: the highest average among the players and the
+ * head coach with five ratings or more, and with an equal average the one with more ratings.
  */
 export function playerRatingsOf(
   rows: readonly RatingRow[],
@@ -420,8 +428,9 @@ async function readRatingRows(db: ReturnType<typeof getDatabase>['db'], ids: rea
 
 /**
  * The matches of `matchIds` whose Uitblinker is one of the players `ids`. It reads every player
- * with five ratings or more in those matches, in the order of the line-up, and leaves the rule
- * to `uitblinkerOf`, so this card agrees with the table of the match.
+ * and head coach with five ratings or more in those matches, the players in the order of the
+ * line-up, and leaves the rule to `uitblinkerOf`, so this card agrees with the table of the
+ * match. A match that the coach wins counts for no player.
  */
 async function uitblinkerMatches(
   db: ReturnType<typeof getDatabase>['db'],
@@ -454,14 +463,26 @@ async function uitblinkerMatches(
     .where(and(inArray(matchPlayerRatings.matchId, [...matchIds]), gte(matchPlayerRatings.ratingCount, minimumRatings)))
     .orderBy(asc(matchAppearances.place), asc(matchAppearances.id))
 
+  const coaches = await db
+    .select({
+      average: matchCoachRatings.average,
+      count: matchCoachRatings.ratingCount,
+      matchId: matchCoachRatings.matchId,
+    })
+    .from(matchCoachRatings)
+    .where(and(inArray(matchCoachRatings.matchId, [...matchIds]), gte(matchCoachRatings.ratingCount, minimumRatings)))
+
   for (const matchId of matchIds) {
     const ofMatch = inLineUpOrder(rows.filter((row) => row.matchId === matchId)).map((row) => ({
       ...row,
       average: Number(row.average),
     }))
-    const winner = uitblinkerOf(ofMatch)
+    const coach = coaches
+      .filter((row) => row.matchId === matchId)
+      .map((row): Uitblinker => ({ average: Number(row.average), count: row.count, name: '', trainer: true }))
+    const winner = uitblinkerOf<Uitblinker>([...ofMatch.map((row) => ({ ...row, name: '' })), ...coach])
 
-    if (winner !== undefined && ids.has(winner.playerId)) {
+    if (winner?.playerId !== undefined && ids.has(winner.playerId)) {
       found.add(matchId)
     }
   }

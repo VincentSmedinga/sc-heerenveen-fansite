@@ -451,6 +451,22 @@ describe('the cards beside the game', () => {
     expect(html).not.toContain('>Stand</h2>')
   })
 
+  it('names a winning head coach as the trainer, with the grade the supporter gave him (#2682)', async () => {
+    findRatingWindow.mockResolvedValue(closed)
+    seasonWinners.mockResolvedValue([{ ...winners[0], name: 'Robin Veldman (trainer)', trainer: true }])
+    loadOwnGrades.mockResolvedValue([{ grade: 7, name: 'Sven van Beek' }])
+    findOwnCoachRating.mockResolvedValue(8.5)
+    currentSupporter.mockResolvedValue(supporter)
+
+    const html = await render()
+
+    expect(html).toContain('Uitblinker: <strong>Robin Veldman (trainer)</strong>')
+    expect(html).toContain('Jij gaf hem 8½. Jouw hoogste: Sven van Beek.')
+    expect(findOwnCoachRating).toHaveBeenLastCalledWith(expect.anything(), supporter.id, 1)
+    // The table "Uitblinkers" says it too.
+    expect(html.match(/Robin Veldman \(trainer\)/g)?.length).toBeGreaterThanOrEqual(2)
+  })
+
   it('says that the season has no Útblinker yet instead of the list, and has no "Vorige ronde"', async () => {
     seasonWinners.mockResolvedValue([])
     currentSupporter.mockResolvedValue(supporter)
