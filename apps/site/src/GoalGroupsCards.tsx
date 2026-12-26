@@ -3,7 +3,7 @@ import { formatNumber } from '@fansite/design-system/number'
 
 import { type CompetitionChoice, competitionWords } from './competition'
 import { counted as countedWords, DataLine, missingData } from './DataLine'
-import { countriesShown, firstSeasonOfLines, type GoalGroups } from './goal-groups'
+import { countriesShown, type GoalGroups } from './goal-groups'
 import { ListLink } from './ListPage'
 import { allGoalCountriesPath } from './season-page'
 
@@ -98,7 +98,7 @@ const oneOfLine: Record<string, string> = {
  * bar and legend. The bar only shows when we know the line of the scorer of every goal that
  * counts; else the card is one sentence. It is soft, on Doelpunten of Wedstrijden. Without a
  * goal of a player whose line we know it is a sentence too, which names a season that is over
- * (`over`). Without a `season` it counts all seasons since `firstSeasonOfLines`, and says so.
+ * (`over`). Without a `season` it counts all seasons.
  */
 export function GoalsPerLineCard({
   competition,
@@ -113,7 +113,7 @@ export function GoalsPerLineCard({
   groups: GoalGroups
   /** The season when it is over, such as "2025/26"; the current one has none. */
   over?: string | undefined
-  /** The season of the card; all seasons since `firstSeasonOfLines` have none. */
+  /** The season of the card; all seasons have none. */
   season?: string | undefined
 }) {
   const complete = groups.counted === groups.total
@@ -132,16 +132,13 @@ export function GoalsPerLineCard({
       ) : !complete ? (
         <Text>
           {season === undefined
-            ? `Sinds ${firstSeasonOfLines} kennen we niet van elk doelpunt de linie.`
+            ? 'Niet van elk doelpunt kennen we de linie.'
             : `Van ${season} kennen we niet van elk doelpunt de linie.`}
         </Text>
       ) : (
         <>
           <LineFigures groups={groups} />
-          <Text appearance="meta">
-            De linie van de doelpuntenmaker. Eigen doelpunten tellen niet mee.
-            {season === undefined ? ` Geteld sinds ${firstSeasonOfLines}.` : null}
-          </Text>
+          <Text appearance="meta">De linie van de doelpuntenmaker. Eigen doelpunten tellen niet mee.</Text>
         </>
       )}
     </Card>

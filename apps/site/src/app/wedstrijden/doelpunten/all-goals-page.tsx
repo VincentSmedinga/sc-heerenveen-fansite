@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { cache } from 'react'
 
 import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
-import { firstSeasonOfLines, goalsByLineOf } from '#src/goal-groups'
+import { goalsByLineOf } from '#src/goal-groups'
 import { GoalsPerLineCard } from '#src/GoalGroupsCards'
 import { GoalsInAMatchCard } from '#src/GoalsInAMatchCard'
 import { matchLinksOf } from '#src/match-links'
@@ -40,10 +40,9 @@ export const allGoalsMetadata = (): Promise<Metadata> =>
 
 /**
  * Doelpunten of all seasons since 1990/91, `/wedstrijden/doelpunten/alle`: the theme page of
- * a season (see GoalsPage) with every card counting every match, except Per linie, which counts
- * the matches since `firstSeasonOfLines` and is left out without a goal of a known line since
- * then. De nul gehouden has two sentences in place of its list. A value of `?competitie=` that
- * is not known, or given twice, is the page "niet gevonden".
+ * a season (see GoalsPage) with every card counting every match. Per linie is left out without
+ * a goal of a known line. De nul gehouden has two sentences in place of its list. A value of
+ * `?competitie=` that is not known, or given twice, is the page "niet gevonden".
  */
 export async function AllGoalsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   return contentPage(await readAllGoalsPage(parseCompetition((await searchParams)[competitionParam])))
@@ -82,11 +81,7 @@ const readAllGoalsPage = cache(async (chosen: CompetitionChoice | undefined): Pr
   const since = seasons.at(-1) ?? '1990/91'
   const [searchable, traits] = await Promise.all([readSearchableMatches(allGoalsPath), readPersonTraits(allGoalsPath)])
   const search = matchLinksOf(searchable, { competition })
-  const goalsPerLine = goalsByLineOf(
-    matches.filter((match) => match.season >= firstSeasonOfLines),
-    competition,
-    traits,
-  )
+  const goalsPerLine = goalsByLineOf(matches, competition, traits)
   const hasLines = goalsPerLine.groups.length > 0
   const main = pageCards(
     pageCard('doelpunten-per-kwartier', 'Per kwartier', GoalsPerQuarterCard({ competition, matches, since })),
