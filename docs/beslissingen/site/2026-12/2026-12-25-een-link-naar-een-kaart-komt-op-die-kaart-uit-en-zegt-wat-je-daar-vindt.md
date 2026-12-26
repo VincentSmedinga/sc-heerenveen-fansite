@@ -13,3 +13,4 @@
 - **Waarom:** de woorden beloven alles of een kaart, en dat is daar één tik weg.
 - **Alternatieven:** bij de top 5 blijven uitkomen met "Naar Assists" en "Naar Minuten".
   Voor een seizoen zonder Verloop op de ranglijst naar de bovenkant van Seizoen linken: dan zegt de link iets wat daar niet staat.
+- **Later:** de kaart Opmerkelijk is weg, en haar link dus ook (#2668, 26 december 2026).

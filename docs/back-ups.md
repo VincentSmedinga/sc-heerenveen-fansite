@@ -371,9 +371,9 @@ De volgende dump ruimt de rest op.
 Komen er accounts en berichten bij die de database veel groter maken, bekijk de keuze dan opnieuw.
 
 De dumps van deploys komen daar bovenop, onder dezelfde bewaartermijn van 14 dagen.
-Op 16 december 2026 woog een dump van de kopie van acceptatie 4,4 MB.
-In de veertien dagen daarvoor waren er 143 merges, en elke merge is een deploy van acceptatie.
-Dat is dus hoogstens zo'n 630 MB van de 10 GB die de hosting met het forum deelt.
+Op 25 december 2026 woog zo'n dump 3,1 MB.
+In de veertien dagen daarvoor kwamen er 272 commits op `main`, en elke merge is een deploy van acceptatie.
+Dat is samen zo'n 850 MB van de 10 GB die de hosting met het forum deelt.
 Productie krijgt alleen een deploy bij een release, dus daar zijn het er veel minder.
 
 ## De proef van het terugzetten
