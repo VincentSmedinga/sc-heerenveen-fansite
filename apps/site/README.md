@@ -995,7 +995,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Assists, Betrokken bij doelpunten, Invallers die scoorden en de minuten per doelpunt staan op Doelpunten (#2311, zie _Doelpunten van de spelers_), en hun ankers op Speeltijd zijn weg, zonder alias.
   De kaarten hebben de ankers die ze op de pagina Cijfers hadden, en tellen de verslagen van de gekozen competitie (`getSeasonReportFigures`).
   Kaarten (`#kaarten`, #1893) staat op het totaal van geel en rood, met een geel-rode kaart als een van elk, en heeft de kolommen Geel en Rood (`secondFigure` van `TopScorersTable`).
-  Doelmannen (`#doelmannen`, #1894) heeft een rij voor elke speler met de linie `doelman` die in een verslag stond, ook op de bank, met zijn wedstrijden, minuten en keren de nul gehouden (`cleanSheets` van `readPlayerReportStats`).
+  Doelmannen (`#doelmannen`, #1894) heeft een rij voor elke speler met de linie `doelman` die speelde, met zijn wedstrijden, minuten en keren de nul gehouden (`cleanSheets` van `readPlayerReportStats`).
   De nul telt alleen als hij in de basis stond, niet werd gewisseld of weggestuurd en we niets tegenkregen, ook niet in de verlenging.
 - **Basisspelers per positie** (`#basisspelers-per-positie`, #2074, eerst "Wie stond waar?") toont op onze helft van het veld wie er per plek het vaakst begon, met `SeasonPitch` uit het designsysteem, en in een uitklapblok iedereen die er begon.
   `getSeasonLineUps` (`src/season-pitch-data.ts`) leest de opstellingen van het seizoen met `readSeasonLineUps` en bewaart ze vijf minuten, en `seasonPitchFigures` (`src/season-pitch.ts`) telt ze.
@@ -1006,7 +1006,11 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
 - **Cijfers van de fans** telt alle wedstrijden, ook bij een gekozen competitie, en zegt dat in de regel over de gegevens onderaan de kaart, niet onder de kop.
   De kaart staat er bij een seizoen met cijfers en bij het lopende seizoen, dat zegt dat er nog geen zijn.
   Een ander seizoen laat haar weg.
-- **De kerngetallen** komen uit `playerPlayingTimeKeyFigures` (`src/statistics-key-figures.ts`): de spelers in de verslagen (ook wie op de bank bleef), hoe vaak een doelman de nul hield (de som van de kolom "de nul" van Doelmannen, "keer de nul gehouden"), de kaarten met de verdeling in de naam, en hoeveel van de gespeelde wedstrijden een verslag met onze elf basisspelers hebben.
+- **Geen rijen met nullen** (#2606): Alle spelers, Alle spelers, alle cijfers en Doelmannen hebben alleen rijen voor wie een wedstrijd speelde (`whoPlayed` in `src/report-figures.ts`).
+  Onder de tabel noemt een alinea wie niet speelde, met links: de selectie zoals de kaart Selectie hem telt, en elke andere speler uit de verslagen (`playersWithoutMatches` in `src/players-without-matches.ts`, `PlayersWithoutMatches.tsx`).
+  Wie we in de gekozen competitie kennen van een wedstrijd of een doelpunt, staat er niet in; het doelpunt mag uit een wedstrijd zonder opstelling komen (`listSeasonRoster` in `packages/db/src/queries.ts`).
+  Is van elke gespeelde wedstrijd onze opstelling bekend, dan begint ze met "Nog geen wedstrijden:" (lopend seizoen) of "Geen wedstrijden:", en anders met "Van deze spelers kennen we (nog) geen wedstrijden:".
+- **De kerngetallen** komen uit `playerPlayingTimeKeyFigures` (`src/statistics-key-figures.ts`): de spelers die speelden, hoe vaak een doelman de nul hield (de som van de kolom "de nul" van Doelmannen, "keer de nul gehouden"), de kaarten met de verdeling in de naam, en hoeveel van de gespeelde wedstrijden een verslag met onze elf basisspelers hebben.
   Heeft geen enkele gespeelde wedstrijd van de gekozen competitie zo'n verslag, dan blijft alleen dat laatste kerngetal over, bijvoorbeeld "0 van 5 wedstrijden met een opstelling".
   Een geel-rode kaart telt in beide mee, zoals de kolommen Geel en Rood van Alle spelers.
 - **De regel eronder** zegt van welke seizoenen we opstellingen hebben, uit de gegevens (`lineupLine` in `src/all-time-players.ts`).

@@ -11,7 +11,7 @@ import type { PlayerGoals } from './player-goals'
 import { type CompetitionChoice, leagueWords } from './competition'
 import { ourClub } from './match-page'
 import { type PointsCount, pointsOfSeason, pointsRule, threePoints } from './points'
-import { goalkeeperRows, type ReportFigures } from './report-figures'
+import { goalkeeperRows, type ReportFigures, whoPlayed } from './report-figures'
 
 /**
  * What the matches of the choice are called under the figures: "in de Eredivisie". The league
@@ -357,6 +357,7 @@ export function playerPlayingTimeKeyFigures(
 
   const scope = scopeOf(choice, competitions)
   const { players } = figures
+  const played = whoPlayed(players).length
   const sum = (count: (player: (typeof players)[number]) => number) =>
     players.reduce((total, player) => total + count(player), 0)
   // The clean sheets of the card Doelmannen, so the two always say the same.
@@ -376,8 +377,8 @@ export function playerPlayingTimeKeyFigures(
 
   return [
     {
-      figure: formatNumber(players.length),
-      label: players.length === 1 ? 'speler in de verslagen' : 'spelers in de verslagen',
+      figure: formatNumber(played),
+      label: played === 1 ? 'speler gespeeld' : 'spelers gespeeld',
       note: scope,
     },
     {

@@ -29,3 +29,4 @@
 - **Later:** zie _De kaarten Minuten tonen het deel van de speeltijd_ (7 december 2026): Minuten toont per plaats een percentage, en de tabel Alle spelers nummert zijn rijen (zie _Alle spelers nummert zijn rijen_).
 - **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): Assists staat op Doelpunten, met dezelfde telling, dezelfde regel over de wedstrijden zonder verslag en dezelfde ankers.
 - **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.
+- **Later:** zie _De tabellen van een selectie hebben geen rijen met alleen nullen: wie niet speelde, staat eronder_ (25 december 2026): de tabel heeft geen rij meer voor wie niet speelde.

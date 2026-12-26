@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMatchData, getMatchSeasons, getReportSeasons } from '#src/matches'
+import { loadSeasonRoster } from '#src/players-without-matches-data'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
 import { figuresData, noReports } from '#src/test-report-figures'
@@ -19,6 +20,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSeasons: vi.fn(),
   getReportSeasons: vi.fn(),
 }))
+vi.mock('#src/players-without-matches-data', () => ({ loadSeasonRoster: vi.fn() }))
 vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
@@ -74,6 +76,8 @@ beforeEach(() => {
   vi.mocked(getReportSeasons).mockResolvedValue(['2005/06', '2026/27'])
   vi.mocked(getSeasonReportFigures).mockReset()
   vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+  vi.mocked(loadSeasonRoster).mockReset()
+  vi.mocked(loadSeasonRoster).mockResolvedValue({ completeness: undefined, players: [] })
 })
 
 afterEach(() => {
@@ -83,11 +87,11 @@ afterEach(() => {
 })
 
 describe('the page /spelers/speeltijd/alle-spelers', () => {
-  it('has the link back, the heading as the only h1, the number of players and the choices', async () => {
+  it('has the link back, the heading as the only h1 and the choices', async () => {
     const html = await render()
 
     expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Alle spelers, alle cijfers</h1>'])
-    expect(html).toContain('5 spelers staan in de verslagen')
+    expect(html).not.toContain('staan in de verslagen')
     expect(html).toMatch(/<a [^>]*href="\/spelers\/speeltijd"[^>]*>.*?Speeltijd 2026\/27/s)
     expect(html).toMatch(/<form [^>]*action="\/spelers\/speeltijd\/alle-spelers\/kies"/)
     expect(html).not.toContain('Alle seizoenen')
@@ -123,7 +127,13 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     ])
     expect(html).toMatch(/<th[^>]*aria-sort="descending"[^>]*>.*?minuten/s)
     // Vos and Mees have the same minutes: the one with the earlier surname stands first.
-    expect(namesOf(html)).toEqual(['Luca Oyen', 'Pim Mees', 'Sander Vos', 'Jan Bank', 'Kees Reserve'])
+    expect(namesOf(html)).toEqual(['Luca Oyen', 'Pim Mees', 'Sander Vos', 'Jan Bank'])
+    // Kees Reserve stayed on the bench: named under the table, in either order of the rows.
+    for (const page of [html, await render({ sorteer: 'assists' })]) {
+      expect(page.replaceAll(/<[^>]*>/g, '')).toContain(
+        'Van deze spelers kennen we nog geen wedstrijden: Kees Reserve.',
+      )
+    }
   })
 
   it('says in a sentence that Totaal and Minuten per doelpunt are missing and dashes the cells', async () => {
@@ -210,7 +220,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
 
     const html = await render()
 
-    expect(html).toContain('1 speler staat in de verslagen')
+    expect(html).not.toContain('staat in de verslagen')
     expect(html).toContain('Luca')
     expect(html).not.toContain('aria-sort')
     expect(html).not.toContain('Kolommen')

@@ -13,11 +13,13 @@ import {
   TopScorersTable,
 } from '@fansite/design-system'
 
+import type { WithoutMatches } from './players-without-matches'
 import type { ReportFigures } from './report-figures'
 
 import { type AllPlayersCardLink, allPlayersCardLinks } from './all-players-table'
 import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
+import { PlayersWithoutMatches } from './PlayersWithoutMatches'
 import {
   figureRows,
   goalkeeperRows,
@@ -26,6 +28,7 @@ import {
   rankedPlaces,
   reportPlaces,
   substituteGoalsSentence,
+  whoPlayed,
   withPlayingTimeShares,
   withSubstituteMatches,
 } from './report-figures'
@@ -198,9 +201,10 @@ const rankings = {
 } as const satisfies Record<RankedFigure, Ranking>
 
 /**
- * The card with the table of all the players of the reports: the matches, the line-ups, the
- * times he came on, the minutes, the goals, the assists and the cards. It is a card of the
- * main column, since the table is wide, and white like the squad it follows.
+ * The card with the table of all the players who played: the matches, the line-ups, the times
+ * he came on, the minutes, the goals, the assists and the cards. Under the table stand the
+ * players who did not play (`without`). It is a card of the main column, since the table is
+ * wide, and white like the squad it follows.
  */
 export function AllPlayersCard({
   competition,
@@ -208,6 +212,7 @@ export function AllPlayersCard({
   figures,
   season,
   seasonOnImage,
+  without,
 }: {
   competition: CompetitionChoice
   /** The competitions of the matches of the season, which name the league. */
@@ -215,13 +220,17 @@ export function AllPlayersCard({
   figures: ReportFigures
   season: string
   seasonOnImage?: string | undefined
+  /** The players who did not play (see `playersWithoutMatches`). */
+  without?: undefined | WithoutMatches
 }) {
+  const players = whoPlayed(figures.players)
+
   return (
-    <Card aria-labelledby="alle-spelers" shareable={figures.players.length > 0 ? { season: seasonOnImage } : undefined}>
+    <Card aria-labelledby="alle-spelers" shareable={players.length > 0 ? { season: seasonOnImage } : undefined}>
       <Heading anchor id="alle-spelers" level={2}>
         Alle spelers
       </Heading>
-      {figures.players.length === 0 ? (
+      {players.length === 0 ? (
         <Text>
           {seasonOnImage === undefined
             ? 'Er staan nog geen spelers in de verslagen.'
@@ -229,21 +238,17 @@ export function AllPlayersCard({
         </Text>
       ) : (
         <>
-          <Text>
-            {figures.players.length === 1
-              ? '1 speler staat in de verslagen'
-              : `${figures.players.length} spelers staan in de verslagen`}
-          </Text>
           <DataTable.More about="kolommen van Alle spelers">
             <PlayerFiguresTable
-              caption={`Alle spelers in de verslagen van sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
+              caption={`Alle spelers die speelden voor sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
               rows={figureRows(figures.players)}
             />
           </DataTable.More>
         </>
       )}
+      <PlayersWithoutMatches without={without} />
       <Footing figures={figures} what="de spelers" />
-      {figures.players.length === 0 ? null : (
+      {players.length === 0 ? null : (
         <CardLink
           data-hf-card-share-skip=""
           href={`${allPlayersAddress(season, seasonOf(new Date()))}${competitionQuery(competition)}`}
@@ -338,11 +343,11 @@ export function RankingCard({
 const goalkeeperColumns = [tableColumns.played, tableColumns.minutes, tableColumns.cleanSheets] as const
 
 /**
- * The card Doelmannen (#1894): a row for each goalkeeper of the reports, also one who stayed on
- * the bench, with the matches he played, his minutes and his clean sheets, the most minutes
- * first (`goalkeeperRows`). A clean sheet is a line-up in which he was not taken off or sent
- * off and we conceded nothing. Under it what the figures rest on. The card is soft and in the
- * sidebar, after Kaarten, and has the button for an image.
+ * The card Doelmannen (#1894): a row for each goalkeeper who played, with the matches he
+ * played, his minutes and his clean sheets, the most minutes first (`goalkeeperRows`). A clean
+ * sheet is a line-up in which he was not taken off or sent off and we conceded nothing. Under
+ * the table stand the goalkeepers who did not play (`without`), and then what the figures rest
+ * on. The card is soft and in the sidebar, after Kaarten, and has the button for an image.
  */
 export function GoalkeepersCard({
   competition,
@@ -350,6 +355,7 @@ export function GoalkeepersCard({
   figures,
   season,
   seasonOnImage,
+  without,
 }: {
   competition: CompetitionChoice
   /** The competitions of the matches of the season, which name the league. */
@@ -357,6 +363,8 @@ export function GoalkeepersCard({
   figures: ReportFigures
   season: string
   seasonOnImage?: string | undefined
+  /** The goalkeepers who did not play (see `playersWithoutMatches`). */
+  without?: undefined | WithoutMatches
 }) {
   const rows = goalkeeperRows(figures.players)
 
@@ -377,9 +385,6 @@ export function GoalkeepersCard({
         </Text>
       ) : (
         <>
-          <Text>
-            {rows.length === 1 ? '1 doelman staat in de verslagen' : `${rows.length} doelmannen staan in de verslagen`}
-          </Text>
           <DataTable.More about="kolommen van Doelmannen">
             <DataTable
               caption={`De doelmannen van sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}, met hun wedstrijden, minuten en keren de nul gehouden`}
@@ -401,6 +406,7 @@ export function GoalkeepersCard({
           </DataTable.More>
         </>
       )}
+      <PlayersWithoutMatches without={without} />
       <Footing figures={figures} what="de doelmannen" />
       {rows.length === 0 ? null : <AllPlayersLink competition={competition} figure="cleanSheets" season={season} />}
     </Card>
