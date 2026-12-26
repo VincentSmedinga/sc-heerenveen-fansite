@@ -106,6 +106,7 @@ export function PlayerAgainstCard({
           {matches.map((match) => (
             <List.Item key={match.id}>
               <ShortMatch
+                extraTime={match.extraTime}
                 goalsAgainst={match.goalsAgainst}
                 goalsFor={match.goalsFor}
                 home={match.home}

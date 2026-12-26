@@ -936,6 +936,7 @@ describe('the card Tegen ons (#1545)', () => {
     club: 'Oefenstad',
     competition: 'Eredivisie',
     day,
+    extraTime: false,
     goals: [{ minute: 5, penalty: false }],
     goalsAgainst: 1,
     goalsFor: 3,

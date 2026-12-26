@@ -259,8 +259,8 @@ describe('the cards of the theme pages of a season', () => {
       expect(sheets.match(/<ul/g)).toHaveLength(1)
       expect(sheets.match(/<li/g)).toHaveLength(2)
       // The home club and its goals come first: our 1–0 away is "SV Proefdorp uit 0–1".
-      expect(plain(sheets)).toContain('Testdorp FC thuis 2–0, 2 tegen 0Eredivisie · Speelronde 8')
-      expect(plain(sheets)).toContain('SV Proefdorp uit 0–1, 0 tegen 1KNVB Beker · Tweede ronde')
+      expect(plain(sheets)).toContain('Testdorp FC thuis 2–0, 2 tegen 0, gewonnenEredivisie · Speelronde 8')
+      expect(plain(sheets)).toContain('SV Proefdorp uit 0–1, 0 tegen 1, gewonnenKNVB Beker · Tweede ronde')
       expect(sheets).not.toContain('hf-match')
       expect(sheets).not.toContain('okt')
       expect(sheets).not.toContain('Stadion Proeflaan')
@@ -287,7 +287,7 @@ describe('the cards of the theme pages of a season', () => {
       const sheets = wholeCard(await render(), 'de-nul-gehouden')
 
       expect(sheets).toContain('3 keer de nul gehouden in 5 wedstrijden')
-      expect(plain(sheets)).toContain('Nul Nul FC thuis 0–0 n.v.')
+      expect(plain(sheets)).toContain('Nul Nul FC thuis 0–0, 0 tegen 0, na verlenging, gelijkgespeeld\u00a0n.v.')
       expect(plain(sheets)).toContain('n.v. na verlenging')
       expect(sheets).not.toContain('Demo Boys')
       expect(sheets).not.toContain('Proefstad SV')

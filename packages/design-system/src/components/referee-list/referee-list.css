@@ -102,48 +102,14 @@
     display: none;
   }
 
+  /* The match on a line of its own, with the day and the competition under it. */
   .hf-referee-list-match {
-    align-items: center;
-    display: flex;
-    gap: var(--hf-space-m);
-    justify-content: space-between;
-    min-block-size: var(--hf-size-control);
-  }
-
-  .hf-referee-list-match-text {
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    min-block-size: var(--hf-size-control);
     min-inline-size: 0;
     overflow-wrap: anywhere;
-  }
-
-  .hf-referee-list-score {
-    font-variant-numeric: tabular-nums;
-    font-weight: var(--hf-figure-font-weight);
-    text-align: end;
-  }
-
-  /* A result does not break; a shoot-out behind it may go to the next line. */
-  .hf-referee-list-score > [aria-hidden] {
-    white-space: nowrap;
-  }
-
-  .hf-referee-list-match-link {
-    color: var(--hf-colour-text-default);
-    text-decoration: none;
-
-    .hf-referee-list-clubs {
-      color: var(--hf-colour-text-link);
-      text-decoration-line: underline;
-      text-decoration-thickness: var(--hf-link-underline-thickness);
-      text-underline-offset: var(--hf-link-underline-offset);
-    }
-
-    &:hover .hf-referee-list-clubs,
-    &:focus-visible .hf-referee-list-clubs {
-      color: var(--hf-colour-text-link-hover);
-      text-decoration-thickness: var(--hf-link-underline-thickness-hover);
-    }
   }
 
   /* With very large text the figure and the arrow go under the name, which keeps the width. */
@@ -172,10 +138,6 @@
 
     .hf-referee-list-panel > li {
       grid-column: 1;
-    }
-
-    .hf-referee-list-match {
-      flex-wrap: wrap;
     }
   }
 

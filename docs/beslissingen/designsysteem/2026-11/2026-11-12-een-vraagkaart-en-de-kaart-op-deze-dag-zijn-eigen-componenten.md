@@ -13,3 +13,4 @@
 - **Later:** zie _De uitslagen van Op deze dag hebben de kleur van de uitkomst_ (30 november 2026): de inleiding kan uit meer zinnen bestaan, en de uitslagen hebben een kleur.
 - **Later:** `OnThisDay` staat op het zachte vlak in plaats van het warme (23 december 2026, #2488).
   Zo volgt de kaart _Op een zoekpagina is wat filters of een zoekveld bevat warm_: daar zijn de andere kaarten nooit warm.
+- **Later:** zie _De lijsten onder De nul gehouden, een scheidsrechter en Op deze dag tonen een ShortMatch_: de regel met de clubs en de uitslag is nu het jaar en een `ShortMatch`.

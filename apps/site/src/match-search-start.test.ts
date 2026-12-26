@@ -2,7 +2,8 @@ import type { SearchableMatch } from '@fansite/db/match-search'
 
 import { describe, expect, it } from 'vitest'
 
-import { amsterdamToday, onThisDayOf, questionsOf } from './match-search-start'
+import { matchKey } from './all-time-players'
+import { amsterdamToday, onThisDayOf, questionsOf, withReports } from './match-search-start'
 
 // Every match and club is made up.
 let nextId = 1
@@ -168,10 +169,10 @@ describe('onThisDayOf', () => {
     const card = onThisDayOf(all, now)
 
     expect(card?.title).toBe('Op deze dag: 11 november')
-    expect(card?.matches).toEqual([
-      { clubs: 'Testdorp FC – sc Heerenveen', outcome: 'win', score: '1–3', year: '2023' },
-      { clubs: 'Voorbeeld United – sc Heerenveen', outcome: 'win', score: '0–2', year: '2018' },
-      { clubs: 'sc Heerenveen – Proef Boys', outcome: 'win', score: '2–1', year: '1990' },
+    expect(card?.matches.map(({ match, year }) => [year, match])).toEqual([
+      ['2023', expect.objectContaining({ goalsAgainst: 1, goalsFor: 3, home: false, opponent: 'Testdorp FC' })],
+      ['2018', expect.objectContaining({ goalsAgainst: 0, goalsFor: 2, home: false, opponent: 'Voorbeeld United' })],
+      ['1990', expect.objectContaining({ goalsAgainst: 1, goalsFor: 2, home: true, opponent: 'Proef Boys' })],
     ])
     expect(card?.intro).toBe(
       'Drie keer speelden we op 11 november. Eén keer thuis en twee keer uit. We wonnen ze alle drie.',
@@ -250,16 +251,22 @@ describe('onThisDayOf', () => {
       penaltiesAgainst: 5,
       penaltiesFor: 4,
     })
-    const card = onThisDayOf([shootOut], now)
+    const card = onThisDayOf([{ ...shootOut, extraTime: true }], now)
 
-    expect(card?.matches[0]).toMatchObject({ outcome: 'loss', score: '1–1', shootOut: { first: 4, second: 5 } })
+    expect(card?.matches[0]?.match).toMatchObject({ extraTime: true, penaltiesAgainst: 5, penaltiesFor: 4 })
     expect(card?.intro).toContain('We verloren.')
+  })
 
-    // Away the other club comes first, in the shoot-out too.
-    const away = onThisDayOf([{ ...shootOut, home: false }], now)
+  it('links a match to its page when it has one, and not otherwise', () => {
+    const card = onThisDayOf(all, now)!
+    const [first] = card.matches
+    const linked = withReports(
+      card,
+      new Map([[matchKey(first!.season, first!.competition, first!.round), '/wedstrijden/een']]),
+    )
 
-    expect(away?.matches[0]?.shootOut).toEqual({ first: 5, second: 4 })
-    expect(onThisDayOf(day([['draw', 'home']]), now)?.matches[0]?.shootOut).toBeUndefined()
+    expect(linked.matches.map(({ match }) => match.href)).toEqual(['/wedstrijden/een', undefined, undefined])
+    expect(linked.matches.map(({ match }) => match.linkContext)).toEqual([first!.year, undefined, undefined])
   })
 
   it('is left out on a date without matches', () => {

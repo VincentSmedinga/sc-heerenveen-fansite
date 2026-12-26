@@ -43,6 +43,8 @@ export type TopScorersTableMatch = ShortMatchShootOut & {
   date: string
   /** The day as it is shown, written by the page, such as `24 okt 2009`. */
   dateText: string
+  /** Whether the match went to extra time: the line then says "n.v.", as in `ShortMatch`. */
+  extraTime?: boolean | undefined
   /** The goals of this player in the match, in the order they were scored. */
   goals: TopScorersTableGoal[]
   /** The goals of the opponent. */
@@ -259,6 +261,7 @@ const ScorerMatches = ({
       {matches.map((match) => (
         <List.Item key={match.id}>
           <ShortMatch
+            extraTime={match.extraTime}
             goalsAgainst={match.goalsAgainst}
             goalsFor={match.goalsFor}
             home={match.home}

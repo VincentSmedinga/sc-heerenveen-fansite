@@ -42,6 +42,7 @@ const countries = ['NL', 'DK', 'SE', 'IS', 'NO', 'FI']
 const match: AllTimeMatch = {
   competition: 'Eredivisie',
   dataSource: 'wikipedia',
+  extraTime: false,
   goals: countries.map((_, index) => goal(index + 1)),
   goalsAgainst: 0,
   goalsFor: countries.length,

@@ -131,6 +131,7 @@ describe('MatchWinnersCard', () => {
     match: {
       competition: 'Eredivisie',
       date: '2025-09-12',
+      extraTime: false,
       goalsAgainst: 0,
       goalsFor: 1,
       home: true,

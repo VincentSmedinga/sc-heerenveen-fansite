@@ -26,6 +26,7 @@ const goal = (player: string, options: Partial<Goal> = {}): Goal => ({
 
 const match = (round: string, matchDate: string, goals: Goal[], options: Partial<ScorerMatch> = {}): ScorerMatch => ({
   competition: 'Eredivisie',
+  extraTime: false,
   goals,
   goalsAgainst: goals.filter((item) => !item.ours).length,
   goalsFor: goals.filter((item) => item.ours).length,
@@ -43,6 +44,12 @@ const match = (round: string, matchDate: string, goals: Goal[], options: Partial
 const noLinks = new Map<string, string>()
 
 describe('scorerMatchesOf', () => {
+  it('keeps whether the match went to extra time (#2644)', () => {
+    const matches = [match('Speelronde 1', '2026-08-01', [goal('Proefman')], { extraTime: true })]
+
+    expect(scorerMatchesOf(matches, 'all', noLinks).get('name:Proefman')?.[0]?.extraTime).toBe(true)
+  })
+
   it('lists the matches of a scorer, the newest first, with per goal the minute and the score', () => {
     const matches = [
       match('Speelronde 1', '2026-08-01', [goal('Proefman', { minute: 12 }), goal('Proefman', { minute: 67 })]),
@@ -57,6 +64,7 @@ describe('scorerMatchesOf', () => {
       {
         date: '2026-08-08',
         dateText: '8 aug 2026',
+        extraTime: false,
         // Away, so our goals are those of the second club.
         goals: [{ minute: 90, penalty: false, score: { away: 2, home: 0 }, stoppageMinutes: 3 }],
         goalsAgainst: 0,
@@ -70,6 +78,7 @@ describe('scorerMatchesOf', () => {
       {
         date: '2026-08-01',
         dateText: '1 aug 2026',
+        extraTime: false,
         goals: [
           { minute: 12, penalty: false, score: { away: 0, home: 1 } },
           { minute: 67, penalty: false, score: { away: 0, home: 2 } },
@@ -265,6 +274,16 @@ describe('substituteMatchesOf', () => {
   const result = (round: string, matchDate: string, goalsFor: number, goalsAgainst: number) =>
     match(round, matchDate, [], { goalsAgainst, goalsFor })
 
+  it('keeps whether the match of a substitute went to extra time (#2644)', () => {
+    const [line] = substituteMatchesOf(
+      [reported('Speelronde 1', [told(105)])],
+      [{ ...result('Speelronde 1', '2026-08-01', 1, 0), extraTime: true }],
+      noLinks,
+    )
+
+    expect(line?.extraTime).toBe(true)
+  })
+
   it('lists only the matches of the report, the newest first, with when he came on and the score after his goal', () => {
     const lines = substituteMatchesOf(
       [
@@ -284,6 +303,7 @@ describe('substituteMatchesOf', () => {
       cameOn: { minute: 70 },
       date: '2026-08-01',
       dateText: '1 aug 2026',
+      extraTime: false,
       goals: [{ minute: 78, penalty: false, score: { away: 1, home: 1 } }],
       goalsAgainst: 1,
       goalsFor: 1,
