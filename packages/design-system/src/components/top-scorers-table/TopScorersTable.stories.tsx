@@ -322,21 +322,6 @@ export const Long = meta.story({
   render: render('32rem', longRows),
 })
 
-export const NoPlaces = meta.story({
-  name: 'Zonder plaatsen, als we te weinig doelpuntenmakers kennen',
-  render: () => (
-    <div style={{ maxInlineSize: '32rem' }}>
-      <Card aria-labelledby="doelpuntenmakers-kop">
-        <Heading id="doelpuntenmakers-kop" level={2}>
-          Doelpuntenmakers
-        </Heading>
-        <Text>We kennen de maker van 16 van de 104 doelpunten.</Text>
-        <TopScorersTable caption={caption} rows={rows} showPlaces={false} />
-      </Card>
-    </div>
-  ),
-})
-
 export const Equal = meta.story({
   name: 'Gelijke spelers, even lange balken',
   render: render('32rem', equalRows),
@@ -582,6 +567,28 @@ export const WithMatches = meta.story({
     await expectPlainScores(canvasElement)
   },
   render: render('32rem', matchRows),
+})
+
+export const NoPlaces = meta.story({
+  name: 'Zonder plaatsen, als we te weinig doelpuntenmakers kennen',
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelector('.hf-top-scorers-no-places')).not.toBeNull()
+
+    // Without the column of places a row still opens, with its matches under the name.
+    await userEvent.click(canvas.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' }))
+    await expectListInPlace(canvasElement, scorerMatches.length)
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '32rem' }}>
+      <Card aria-labelledby="doelpuntenmakers-kop">
+        <Heading id="doelpuntenmakers-kop" level={2}>
+          Doelpuntenmakers
+        </Heading>
+        <Text>We kennen de maker van 16 van de 104 doelpunten.</Text>
+        <TopScorersTable caption={caption} rows={matchRows} showPlaces={false} />
+      </Card>
+    </div>
+  ),
 })
 
 // Two players share a place: with a column of its own each of them has a row, and an arrow.

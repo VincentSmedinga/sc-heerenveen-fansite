@@ -876,6 +876,7 @@ De pagina van een club heeft er een korte vorm van, de eerste vijf plaatsen (`to
   Naast het getal staat dezelfde balk als in de stand (`bar.css` in het designsysteem): de lengte is het aandeel van de doelpunten van de topscorer, die de balk vult.
   Direct onder de kop, boven de tabel, staat hoeveel spelers er scoorden, zoals "11 spelers hebben gescoord": dezelfde plek en stijl als bij de nul gehouden.
   Mist van een gespeelde wedstrijd met een doelpunt van ons de doelpuntenmakers, dan staat onder de tabel "Van 2 van de 11 wedstrijden kennen we de doelpuntenmakers niet."
+  Onder de grens van 70% bekende doelpuntenmakers staat die regel er niet: dan zegt de zin boven de tabel van hoeveel doelpunten we de maker kennen.
   De kop van de doelpunten is het pictogram van de doelpunten, met het woord erbij onder de tabel.
   Zonder doelpunten staat er een zin in plaats van een tabel.
 
