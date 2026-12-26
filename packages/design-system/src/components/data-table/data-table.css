@@ -567,7 +567,10 @@
    * groups that are not chosen are gone (also for a screen reader), the line about the
    * sorted column shows when that column is hidden, and the legend holds the chosen group. It
    * only holds on a screen and once the script has run (`data-ready`): without script, and on
-   * paper, every column and the whole legend are there and no button.
+   * paper, every column and the whole legend are there and no button. To know how wide the table
+   * is on paper, `TableScroll` measures it with every column, with `data-all` (#2665). On paper,
+   * and so while it is measured, its cells have less space beside them: without that, fifteen
+   * columns don't fit the sheet at the least size of `TableScroll`.
    *
    * Where script is on, the same holds from the first paint (#2658), so the table doesn't move
    * once the script has run. The buttons have their place then, but don't work yet, so they
@@ -591,7 +594,7 @@
         display: block;
       }
 
-      .hf-data-table-groups[data-ready] .hf-group-hidden {
+      .hf-data-table-groups[data-ready]:not([data-all]) .hf-group-hidden {
         display: none;
       }
 
@@ -953,6 +956,11 @@
     min-inline-size: 8em;
   }
 
+  /* The space beside the cells of a table with groups while it is measured for paper. */
+  .hf-data-table-groups[data-all] .hf-table-scroll > .hf-data-table :is(th, td) {
+    padding-inline: var(--hf-space-xs);
+  }
+
   /* Only on a screen: paper does not scroll, so no column has to stay. */
   @media screen {
     @container hf-table (inline-size >= 14em) {
@@ -1060,6 +1068,11 @@
     /* The names of a ranking with columns that stay (`data-paper`) keep their measured room. */
     .hf-table-scroll[data-paper] > .hf-data-table-sticky-place tbody th {
       min-inline-size: 8em;
+    }
+
+    /* A table with groups of columns has them all here: less space beside the cells. */
+    .hf-data-table-groups .hf-table-scroll > .hf-data-table :is(th, td) {
+      padding-inline: var(--hf-space-xs);
     }
 
     /* A table that is too wide for the sheet is smaller. TableScroll says how much. */

@@ -13,6 +13,7 @@ import type {
   DataTableColumnGroup,
   DataTableDefaultSort,
   DataTableRow,
+  DataTableSortFields,
   DataTableTextColumn,
   DataTableTextRow,
 } from './dataTableTypes'
@@ -46,6 +47,7 @@ export type {
   DataTableColumnGroup,
   DataTableDefaultSort,
   DataTableRow,
+  DataTableSortFields,
   DataTableSortValue,
   DataTableTextColumn,
   DataTableTextRow,
@@ -74,6 +76,7 @@ export type DataTableProps =
       rowNumbers?: never
       /** The rows of the table, from the first down. */
       rows: readonly DataTableTextRow[]
+      sortFields?: never
       /** Only a table of numbers has columns that stay. */
       stickyColumns?: never
     })
@@ -141,6 +144,13 @@ export type DataTableProps =
        * cannot sort.
        */
       sortablePlaces?: boolean
+      /**
+       * Lets a form, such as a `SeasonPicker`, take the order of a sortable table along: for
+       * the column and direction the table is sorted on, the hidden fields that the form with
+       * the id `form` then sends too. The server sends the fields of `defaultSort`, so it works
+       * without JavaScript. A column or direction that is not given sends nothing.
+       */
+      sortFields?: DataTableSortFields
       /**
        * Keeps the columns before the figures in view while the figures scroll sideways: the `#`
        * of the places, if the table has them, and the row header. For a ranking that needs all
@@ -268,6 +278,7 @@ const DataTableWithoutLegend = ({
   scrolls = true,
   sortable = true,
   sortablePlaces = false,
+  sortFields,
   stickyColumns = false,
   style,
   ...props
@@ -416,6 +427,7 @@ const DataTableWithoutLegend = ({
         rowNumbers={rowNumbers}
         rows={numberRows}
         sortableColumns={sortableColumns}
+        sortFields={sortFields}
         style={tableStyle}
       />
     )

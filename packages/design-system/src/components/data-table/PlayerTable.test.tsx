@@ -265,6 +265,39 @@ describe('DataTable with groups', () => {
     expect(within(row).getByRole('button', { name: 'Doelpunten' }).getAttribute('aria-pressed')).toBe('false')
   })
 
+  it('gives the fields of the sorted column and direction to the form that takes the order along', () => {
+    const { container } = render(
+      <DataTable
+        {...grouped}
+        sortFields={{
+          columns: {
+            gespeeld: {
+              ascending: { richting: 'omgekeerd', sorteer: 'gespeeld' },
+              descending: { sorteer: 'gespeeld' },
+            },
+          },
+          form: 'kies',
+        }}
+      />,
+    )
+    const fields = () =>
+      [...container.querySelectorAll<HTMLInputElement>('input[type="hidden"]')].map((input) => [
+        input.getAttribute('form'),
+        input.name,
+        input.value,
+      ])
+
+    // The starting order, on a column that is not given, sends nothing.
+    expect(fields()).toEqual([])
+    fireEvent.click(button('gespeeld'))
+    expect(fields()).toEqual([['kies', 'sorteer', 'gespeeld']])
+    fireEvent.click(button('gespeeld'))
+    expect(fields()).toEqual([
+      ['kies', 'richting', 'omgekeerd'],
+      ['kies', 'sorteer', 'gespeeld'],
+    ])
+  })
+
   it('marks the columns of the other groups and keeps the number and the name', () => {
     render(<DataTable {...grouped} />)
 

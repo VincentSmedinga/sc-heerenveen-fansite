@@ -143,26 +143,74 @@ export const allPlayersGroups = [
 /** The order the table starts in when the address says nothing: the minutes, the most first. */
 const startOrder = { column: 'minuten', direction: 'descending' } as const
 
+/** The header of the first column, with the names. */
+export const playerColumn = 'Speler'
+
+/** The part of `?sorteer=` that names the column of the names. */
+const nameSlug = 'naam'
+
+/** The part of `?richting=` that turns the direction of the first click round. */
+const reversed = 'omgekeerd'
+
+/** The id of the season picker, which the table gives its order to. */
+export const allPlayersPickerId = 'seizoen-kiezen'
+
+/**
+ * What the season picker sends to keep the order of the address, without anything that is not
+ * known: `?sorteer=` when it names a column, and `?richting=` when it turns that column round.
+ * It goes into a redirect, so only the known values come back.
+ */
+export function sortFieldsOf(
+  sort: string | string[] | undefined,
+  direction: string | string[] | undefined,
+): Record<string, string> {
+  if (typeof sort !== 'string' || sortColumnOf(sort) === undefined) {
+    return {}
+  }
+
+  return { sorteer: sort, ...(direction === reversed ? { richting: reversed } : {}) }
+}
+
 /**
  * The order the table starts in. `?sorteer=` names a column, which then starts in the direction
- * of its first click: the most first, and the least first for minutes per goal. A value that
- * is not a column, one given twice and a column that is missing for this season give the
- * start order, not a page "niet gevonden".
+ * of its first click: the most first, the least first for minutes per goal and A to Z for the
+ * names. `?richting=omgekeerd` turns that round. A value that is not a column, one given twice
+ * and a column that is missing for this season give the start order, not a page "niet
+ * gevonden".
  */
 export function startingOrder(
   sort: string | string[] | undefined,
   columns: SeasonFigureTable['columns'],
+  direction?: string | string[],
 ): { column: string; direction: 'ascending' | 'descending' } {
-  const found = typeof sort === 'string' ? allPlayersColumns.find(({ slug }) => slug === sort) : undefined
+  const found = sortColumnOf(sort)
 
-  if (found === undefined || !columns[found.figure].available) {
+  if (found === undefined || (found.figure !== undefined && !columns[found.figure].available)) {
     return startOrder
   }
 
-  return {
-    column: found.column.name,
-    direction: found.extra !== undefined && 'startLow' in found.extra ? 'ascending' : 'descending',
-  }
+  const other = found.first === 'ascending' ? 'descending' : 'ascending'
+
+  return { column: found.name, direction: direction === reversed ? other : found.first }
+}
+
+/**
+ * What the table gives the season picker for each column and direction (see `sortFields` of
+ * `DataTable`). The order the table starts in without an address sends nothing, so that address
+ * stays as it is, unless the address names it (`sort`), so the link back stays.
+ */
+export function tableSortFields(sort: string | string[] | undefined) {
+  const slugs = [{ slug: nameSlug }, ...allPlayersColumns]
+
+  return Object.fromEntries(
+    slugs.map(({ slug }) => {
+      const { first, name } = sortColumnOf(slug)!
+      const other = first === 'ascending' ? ('descending' as const) : ('ascending' as const)
+      const unsaid = name === startOrder.column && first === startOrder.direction && sort !== slug
+
+      return [name, { [first]: unsaid ? {} : sortFieldsOf(slug, undefined), [other]: sortFieldsOf(slug, reversed) }]
+    }),
+  )
 }
 
 /** A cell: the number, the number with its own notation, or the sign of a figure we lack. */
@@ -175,6 +223,24 @@ function cellOf(figure: SeasonFigure): DataTableCell {
     case 'value':
       return figure.text === undefined ? figure.value : { sortValue: figure.value, text: figure.text }
   }
+}
+
+/** The column of a `?sorteer=` value, with the direction of its first click. */
+function sortColumnOf(sort: string | string[] | undefined) {
+  if (sort === nameSlug) {
+    return { figure: undefined, first: 'ascending' as const, name: playerColumn }
+  }
+
+  const found = allPlayersColumns.find(({ slug }) => slug === sort)
+
+  return found === undefined
+    ? undefined
+    : {
+        figure: found.figure,
+        first:
+          found.extra !== undefined && 'startLow' in found.extra ? ('ascending' as const) : ('descending' as const),
+        name: found.column.name,
+      }
 }
 
 /** The columns of the table, after the name, with what the table adds to each. */

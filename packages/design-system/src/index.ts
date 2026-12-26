@@ -71,6 +71,7 @@ export type {
   DataTableColumn,
   DataTableProps,
   DataTableRow,
+  DataTableSortFields,
   DataTableTextColumn,
   DataTableTextRow,
 } from './components/data-table/DataTable'

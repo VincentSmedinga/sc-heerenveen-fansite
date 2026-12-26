@@ -169,6 +169,32 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     )
   })
 
+  it('gives the order of the address to the season picker, also without JavaScript', async () => {
+    const inputs = (html: string) =>
+      [...html.matchAll(/<input [^>]*type="hidden"[^>]*>/g)].map(([tag]) => [
+        /name="([^"]*)"/.exec(tag)?.[1],
+        /value="([^"]*)"/.exec(tag)?.[1],
+      ])
+
+    expect(inputs(await render({ richting: 'omgekeerd', sorteer: 'assists' }))).toEqual([
+      ['sorteer', 'assists'],
+      ['richting', 'omgekeerd'],
+    ])
+    expect(inputs(await render())).toEqual([])
+    expect(inputs(await render({ sorteer: '//evil.example' }))).toEqual([])
+    // The table says it, tied to the picker by its id.
+    expect(await render({ sorteer: 'assists' })).toContain('<input form="seizoen-kiezen" type="hidden"')
+    expect(await render()).toMatch(/<form [^>]*id="seizoen-kiezen"/)
+  })
+
+  it('keeps the order for the next season on a page without a table', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(noReports)
+
+    const html = await render({ sorteer: 'assists' })
+
+    expect(html).toMatch(/<input type="hidden" name="sorteer" value="assists"\/>/)
+  })
+
   it('starts on the column of ?sorteer=, the least first for minutes per goal', async () => {
     const html = await render({ sorteer: 'assists' })
 

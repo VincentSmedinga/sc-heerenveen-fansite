@@ -44,6 +44,25 @@ describe('/spelers/speeltijd/alle-spelers/kies', () => {
     )
   })
 
+  it('keeps the column and the direction of the table, with the competition', async () => {
+    expect(
+      (await ask('?seizoen=2025-26&competitie=eredivisie&sorteer=assists&richting=omgekeerd')).headers.get('location'),
+    ).toBe('/spelers/speeltijd/2025-26/alle-spelers?competitie=eredivisie&sorteer=assists&richting=omgekeerd')
+    expect((await ask('?seizoen=2026-27&sorteer=rood')).headers.get('location')).toBe(
+      '/spelers/speeltijd/alle-spelers?sorteer=rood',
+    )
+  })
+
+  it.each(['&sorteer=//evil.example', '&sorteer=rood&sorteer=geel', '&richting=omgekeerd', '&sorteer='])(
+    'leaves %j out of the address it sends the visitor to',
+    async (search) => {
+      const response = await ask(`?seizoen=2025-26${search}`)
+
+      expect(response.status).toBe(303)
+      expect(response.headers.get('location')).toBe('/spelers/speeltijd/2025-26/alle-spelers')
+    },
+  )
+
   it.each(['', '?seizoen=alle', '?seizoen=onzin', '?seizoen=2010-11', '?seizoen=//evil.example'])(
     'sends %j to the page of the current season',
     async (search) => {
