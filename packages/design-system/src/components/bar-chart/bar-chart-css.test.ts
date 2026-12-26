@@ -479,3 +479,13 @@ describe('the bars for and against on the strong surface', () => {
     expect(contrast(mixOn(role(token)[theme], background, strength), background)).toBeGreaterThanOrEqual(3)
   })
 })
+
+describe('the numbers above tight pairs', () => {
+  // Three digits next to each other on a phone of 320 pixels, with wider letter spacing
+  // (WCAG 1.4.12), only fit in this size.
+  it('are smaller on a narrow chart', () => {
+    expect(css).toMatch(
+      /@container hf-bar-chart \(inline-size < 17rem\)\s*\{\s*\.hf-bar-chart-tight \.hf-bar-chart-slot-pair \.hf-bar-chart-bar-label\s*\{\s*font-size: 0\.575em;/u,
+    )
+  })
+})
