@@ -32,6 +32,8 @@ import {
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
+import type { MatchLinks } from './match-links'
+
 import { type CompetitionChoice, competitionWords } from './competition'
 import { counted, DataLine, missingData } from './DataLine'
 import { ListLink } from './ListPage'
@@ -549,7 +551,14 @@ export function ClubPlacesCard({ name, places }: { name: string; places: readonl
  * switch. It is under the summary, in the sidebar, and nothing with fewer than
  * `figuresMinimum` played matches.
  */
-export function ClubScoreCountsCard({ meetings }: { meetings: readonly Meeting[] }) {
+export function ClubScoreCountsCard({
+  meetings,
+  search,
+}: {
+  meetings: readonly Meeting[]
+  /** The links to the matches behind each score, in the search, for this club. */
+  search?: MatchLinks | undefined
+}) {
   if (meetings.length < figuresMinimum) {
     return null
   }
@@ -564,6 +573,7 @@ export function ClubScoreCountsCard({ meetings }: { meetings: readonly Meeting[]
         against: meetings.reduce((sum, meeting) => sum + meeting.goalsAgainst, 0),
         for: meetings.reduce((sum, meeting) => sum + meeting.goalsFor, 0),
       }}
+      search={search}
       source={sourceOf(meetings)}
       surface="soft"
     >

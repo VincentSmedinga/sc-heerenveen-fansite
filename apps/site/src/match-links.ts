@@ -13,8 +13,11 @@ import { nothing } from './match-search-start'
  * for gets no link.
  */
 
-/** What a page counts: one season (every season when left out) and a competition choice. */
-export type LinkScope = { competition: CompetitionChoice; season?: string | undefined }
+/**
+ * What a page counts: one season (every season when left out) and a competition choice, and on
+ * the page of a club the matches against that `club` (its slug) alone.
+ */
+export type LinkScope = { club?: string | undefined; competition: CompetitionChoice; season?: string | undefined }
 
 /** A link to the search, with the number of matches it finds. */
 export type MatchLink = { count: number; href: string }
@@ -47,8 +50,9 @@ const competitionsOf = (choice: CompetitionChoice): CompetitionValue[] =>
           : [...europeValues]
 
 /** The filters of the scope of a page, with the choices of one figure added. */
-export const filtersOf = ({ competition, season }: LinkScope, choices: Partial<Filters> = {}): Filters => ({
+export const filtersOf = ({ club, competition, season }: LinkScope, choices: Partial<Filters> = {}): Filters => ({
   ...nothing,
+  club,
   competitions: competitionsOf(competition),
   from: season,
   to: season,

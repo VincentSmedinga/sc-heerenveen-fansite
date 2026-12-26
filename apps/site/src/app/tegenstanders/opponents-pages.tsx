@@ -19,6 +19,7 @@ import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { filterHref, parseFilterQuery } from '#src/filter-query'
+import { matchLinksOf } from '#src/match-links'
 import { sourceName, sourceOf } from '#src/match-sources'
 import { getEditedMatches, getMatchSeasons, getMatchSource, getPlayedCompetitions } from '#src/matches'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
@@ -73,6 +74,7 @@ import { pageAreas } from '#src/page-areas'
 import { pointsOverSeasons } from '#src/points'
 import { getMatchPages } from '#src/report-data'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
+import { readSearchableMatches } from '#src/theme-data'
 import { withBranch } from '#src/title'
 
 /**
@@ -333,6 +335,12 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
     notFound()
   }
 
+  // The scores of Uitslagen geteld link to these matches in the search.
+  const search = matchLinksOf(
+    meetings.length < figuresMinimum ? [] : await readSearchableMatches(`${opponentsPath}/${slug}`),
+    { club: slug, competition },
+  )
+
   // The lines on this page of the list and the two records of the summary link to the pages of
   // their matches, where there are any.
   const summary = summaryOf(meetings)
@@ -450,7 +458,7 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
             ])}
           >
             <ClubTimelineCard matches={matches} now={now} since={sinceOf(loaded.seasons)} />
-            <ClubScoreCountsCard meetings={meetings} />
+            <ClubScoreCountsCard meetings={meetings} search={search} />
             <ClubPlacesCard name={club.name} places={loaded.places} />
             <ClubAttendanceCard
               attendance={attendance}

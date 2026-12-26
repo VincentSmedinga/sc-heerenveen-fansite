@@ -7,6 +7,7 @@ import { type ClubPage, getClubNews, getClubPage, getClubPlaces, getSourcePages 
 import { getMatchPages } from '#src/report-data'
 import { legendsOf } from '#src/test-legend'
 import { beker, komend, matchSeasons, promovendus, sourcePages, testclub } from '#src/test-opponents'
+import { readSearchableMatches } from '#src/theme-data'
 import { withoutIcons } from '#src/without-icons'
 
 import ClubOpponentPage, { generateMetadata } from './page'
@@ -25,6 +26,7 @@ vi.mock('#src/opponents', async (importOriginal) => ({
 }))
 
 vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
+vi.mock('#src/theme-data', () => ({ readSearchableMatches: vi.fn() }))
 
 // The afternoon of Friday 30 October 2026 in the Netherlands.
 const now = new Date('2026-10-30T13:40:00Z')
@@ -41,6 +43,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(readSearchableMatches).mockReset()
+  vi.mocked(readSearchableMatches).mockResolvedValue([])
   vi.mocked(getClubPage).mockReset()
   vi.mocked(getClubPage).mockImplementation((slug) =>
     Promise.resolve({ 'beker-united': beker, 'komend-fc': komend, 'nieuw-promovendus': promovendus, testclub }[slug]),
@@ -1771,6 +1775,18 @@ describe('the page of a club we played a few times', () => {
       expect(card).not.toContain('De competities van deze wedstrijden')
     },
   )
+
+  it('links each score to the search, for this club and the chosen competition', async () => {
+    const won = { clubSlug: 'testclub', competition: 'eredivisie', goalsAgainst: 0, goalsFor: 2 }
+    vi.mocked(readSearchableMatches).mockResolvedValue([won, won, { ...won, clubSlug: 'sparta' }] as Awaited<
+      ReturnType<typeof readSearchableMatches>
+    >)
+
+    const card = cardOf(await renderPlayed(4, 0, { competitie: 'eredivisie' }), 'uitslagen-geteld')
+
+    expect(card).toContain('href="/wedstrijden/zoeken?tegen=testclub&amp;')
+    expect(card).toContain(', toon de 2 wedstrijden met 2–0, winst')
+  })
 
   it('has no card of the results with three matches', async () => {
     expect(await renderPlayed(3)).not.toContain('uitslagen-geteld')
