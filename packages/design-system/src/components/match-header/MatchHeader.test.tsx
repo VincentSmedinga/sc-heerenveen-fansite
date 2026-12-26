@@ -240,6 +240,9 @@ describe('MatchHeader', () => {
     expect(declarationsOf('.hf-match-header-name')).toContain('flex: 1 1 0')
     expect(declarationsOf('.hf-match-header-name').join()).not.toContain('min-inline-size')
     expect(declarationsOf('.hf-match-header-scorers')).toContain('flex-basis: 100%')
+    // On a narrow place neither is wider than its club, also with a word that fits nowhere.
+    expect(declarationsOf('.hf-match-header-name')).toContain('max-inline-size: 100%')
+    expect(declarationsOf('.hf-match-header-scorers')).toContain('min-inline-size: 0')
   })
 
   it('writes "str." and "e.d." as abbreviations, and in full for a screen reader', () => {
