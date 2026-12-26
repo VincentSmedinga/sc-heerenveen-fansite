@@ -111,6 +111,25 @@ describe('the column Totaal', () => {
   })
 })
 
+describe('the column Assists (#2609)', () => {
+  const choice = {
+    ...season(0),
+    players: [reportPlayer(1, 'Jan Aal', { minutes: 90 }), reportPlayer(2, 'Piet Boom', { assists: 2, minutes: 80 })],
+  }
+  const assists = (whole: ReportFigures) => seasonFigureTable(choice, whole).rows.map((row) => row.figures.assists)
+
+  it('has a nought when the assists of the whole season are known well enough', () => {
+    expect(assists(season(7))).toEqual([
+      { status: 'value', value: 0 },
+      { status: 'value', value: 2 },
+    ])
+  })
+
+  it('does not know a nought under the limit, and keeps a known number', () => {
+    expect(assists(season(6))).toEqual([{ status: 'unknown' }, { status: 'value', value: 2 }])
+  })
+})
+
 describe('the column Minuten per doelpunt', () => {
   const players = [
     reportPlayer(1, 'Jan Drie', { goals: 3, minutes: 1000, personFamilyName: 'Drie' }),

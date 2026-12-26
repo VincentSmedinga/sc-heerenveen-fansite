@@ -219,13 +219,13 @@ describe('getSeasonReportFigures', () => {
     expect(rankedPlaces(found, 'assists', true).rows).toMatchObject([{ goals: 1, players: [{ id: vos }], position: 1 }])
     expect(rankedPlaces(found, 'minutes', true).rows.map((row) => row.goals)).toEqual([160, 60, 30])
     // A yellow-red card counts as a yellow and a red card in the table.
-    expect(figureRows(found).find((row) => row.surname === 'Luca Oyen' || row.givenName === 'Luca Oyen')).toMatchObject(
-      {
-        red: 1,
-        yellow: 2,
-      },
-    )
-    expect(figureRows(found).map((row) => row.givenName)).toEqual(['Luca Oyen', 'Sander Vos', 'Jan Bank'])
+    expect(
+      figureRows(found, true).find((row) => row.surname === 'Luca Oyen' || row.givenName === 'Luca Oyen'),
+    ).toMatchObject({
+      red: 1,
+      yellow: 2,
+    })
+    expect(figureRows(found, true).map((row) => row.givenName)).toEqual(['Luca Oyen', 'Sander Vos', 'Jan Bank'])
   })
 
   it('has none for a season whose reports have fewer than eleven of ours', async () => {

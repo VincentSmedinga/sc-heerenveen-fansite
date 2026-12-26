@@ -829,6 +829,7 @@ De regel is een link als de wedstrijd een eigen pagina heeft (`getReportAddresse
 Eronder staan klein en grijs de competitie en de ronde.
 Elke wedstrijd heeft een dunne lijn erboven en geen opsommingsteken (`List` met `lines`).
 Een kaart zonder gegevens staat er niet.
+Kennen we de assists van het seizoen niet genoeg (zie _Doelpunten van de spelers_), dan heeft de kaart Assists in plaats van de eerste drie plaatsen en de link één zin over wat we weten (#2609).
 Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstrijden van het seizoen een verslag heeft dat telt (`reportsCoverSeason` in `src/report-figures.ts`), en hetzelfde geldt voor het feit over de minuten in "Meer van".
 Een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
 `/spelers` en zijn seizoenen hebben de balk "Op deze pagina:" met een link naar elke kaart, vanaf vijf kaarten (`app/@shortcuts/spelers`, #2489).
@@ -901,7 +902,11 @@ Betrokken bij doelpunten (`#betrokken`, #2289) telt de doelpunten en assists sam
 De kaart staat alleen bij een seizoen waarvan de verslagen genoeg zeggen: ze dekken het seizoen (`reportsCoverSeason`), hebben minstens 10 doelpunten van onze spelers en minstens 70% daarvan heeft een assist (`hasGoalInvolvement` in `src/report-figures.ts`).
 Die doelpunten zijn zonder strafschoppen (#2299), want een strafschop heeft nooit een assist, en eigen doelpunten tellen voor geen speler.
 Bij het aandeel van 70% telt ook een doelpunt met "Geen assist" niet mee (#2300); de ondergrens van 10 doelpunten telt het wel.
-Dat geldt voor het hele seizoen, ook bij een gekozen competitie, die alleen de cijfers verandert (`seasonHasGoalInvolvement`).
+Dat geldt voor het hele seizoen, ook bij een gekozen competitie, die alleen de cijfers verandert.
+Dezelfde grens zegt of de assists van een seizoen bekend genoeg zijn (`assistsKnownEnough`, #2609): de dekking, minstens één bekende assist en 70% van de doelpunten die er een kunnen hebben.
+Daaronder heeft de kaart Assists geen tabel, link of afbeeldingsknop, maar één zin zoals "Van de 50 doelpunten zonder strafschop kennen we er bij 6 de assist." (`partlyKnownAssists`).
+In de tabellen van een selectie is 0 assists dan een streepje; op de pagina van een speler ook in Per seizoen, waar het totaal en het kerngetal zeggen dat niet alles bekend is.
+Op die pagina telt de gekozen competitie, zoals bij zijn lijst met assists, en de cijfers van Wikipedia worden niet beoordeeld.
 Het gemaakte seizoen van de rooktest heeft 8 doelpunten en dus niet de kaart; het seizoen van de opstellingen heeft er 12 met 9 assists en wel.
 Een seizoen zonder verslag heeft onder de kerngetallen één regel met een link naar Speeltijd van het laatste seizoen met opstellingen (`NoReportsLine`), een seizoen met een deel van de verslagen niet: elke kaart zegt zelf van hoeveel wedstrijden het verslag ontbreekt.
 Kunnen de verslagen niet gelezen worden, dan staat de pagina zonder de vier kaarten en zonder de regel, met de kerngetallen van een pagina zonder verslagen, en zegt het log waarom.

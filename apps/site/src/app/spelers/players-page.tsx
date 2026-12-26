@@ -149,7 +149,7 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
       pageCard(
         'kort-assists',
         'Assists',
-        ReportShortCard({ figure: 'assists', figures, href: sortedPlayersAddress(season, 'all', 'assists') }),
+        ReportShortCard({ figure: 'assists', figures, href: sortedPlayersAddress(season, 'all', 'assists'), over }),
       ),
     showsReports &&
       pageCard(

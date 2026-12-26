@@ -146,3 +146,22 @@ describe('the key figures of a player', () => {
     ).toEqual({ figures: [], note: '' })
   })
 })
+
+describe('the key figure assists under the limit (#2609)', () => {
+  const assistsOf = (seasons: PlayerSeason[]) =>
+    text(playerKeyFigures(seasons, 'aanvaller')).filter((figure) => figure.includes('assist'))
+
+  it('counts every known assist and says that not all are known', () => {
+    const seasons = [season('2003/04', { assists: 2 }), season('2002/03', { assists: 1, assistsPartly: true })]
+
+    expect(assistsOf(seasons)).toEqual(['3 assists'])
+    expect(lineOf(seasons, 'aanvaller')).toBe('Tussen 2002 en 2004. Assists niet allemaal bekend.')
+  })
+
+  it('falls away at nought when a season is under the limit, and stays when every season is known', () => {
+    const none = season('2002/03', { assists: 0 })
+
+    expect(assistsOf([season('2003/04', { assists: 0, assistsPartly: true }), none])).toEqual([])
+    expect(assistsOf([season('2003/04', { assists: 0 }), none])).toEqual(['0 assists'])
+  })
+})

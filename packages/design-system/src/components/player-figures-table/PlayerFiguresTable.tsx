@@ -9,8 +9,11 @@ import { tableColumns, tableLegend } from '../table-columns'
 import { TableScroll } from '../table-scroll/TableScroll'
 
 export type PlayerFiguresRow = {
-  /** The assists: the goals he gave. */
-  assists: number
+  /**
+   * The assists: the goals he gave. Leave it out when it is not known: the cell then has a
+   * quiet dash, which a screen reader reads as `niet bekend`.
+   */
+  assists?: number | undefined
   /** The given name of the player, in the normal weight. Leave it out when it is not known. */
   givenName?: string | undefined
   /** The goals he scored, without own goals. */
@@ -111,10 +114,18 @@ export const PlayerFiguresTable = ({ caption, className, rows, ...props }: Playe
                     'hf-numeric',
                     id === 'minutes' && 'hf-key',
                     'more' in column && 'hf-more-column',
+                    row[id] === undefined && 'hf-player-figures-missing',
                   )}
                   key={id}
                 >
-                  {formatNumber(row[id])}
+                  {row[id] === undefined ? (
+                    <>
+                      <span aria-hidden="true">–</span>
+                      <span className="hf-visually-hidden">niet bekend</span>
+                    </>
+                  ) : (
+                    formatNumber(row[id])
+                  )}
                 </td>
               ))}
             </tr>

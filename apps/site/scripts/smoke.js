@@ -2002,7 +2002,11 @@ await withEmptyDatabase((database) =>
     )
     // Assists is white, after Doelpuntenmakers; Betrokken bij doelpunten is not there, nor the
     // minutes per goal of Doelpuntenmakers, and no season without reports has the line.
-    assert.match(playerGoalsCard(playerGoalsHtml, 'assists'), /^<section class="hf-card hf-card-shareable"/)
+    // The reports cover too little of the made-up season for a ranking of assists (#2609): the
+    // card has one sentence, and no table or button for an image.
+    assert.match(playerGoalsCard(playerGoalsHtml, 'assists'), /^<section class="hf-card" aria-labelledby="assists">/)
+    assert.match(playerGoalsCard(playerGoalsHtml, 'assists'), /kennen we er bij \d+ de assist\./)
+    assert.doesNotMatch(playerGoalsCard(playerGoalsHtml, 'assists'), /<table/)
     assert.ok(!playerGoalsHtml.includes('aria-labelledby="betrokken"'), 'the made-up season has too few goals')
     assert.doesNotMatch(playerGoalsCard(playerGoalsHtml, 'doelpuntenmakers'), /minuten per doelpunt/)
     assert.doesNotMatch(playerGoalsHtml, /hebben we geen opstellingen, dus er staan geen assists en invallers/)
@@ -2355,11 +2359,9 @@ await withEmptyDatabase((database) =>
     assert.equal(allPlayersByAssists.match(/aria-sort=/g)?.length, 1)
     // The cards of Speeltijd link to the table (#2310), each to the column of its own: the page
     // behind the link of the assists and the one behind Minuten start on that column.
-    // The card Assists moved to Doelpunten (#2311), and took its link along.
-    for (const [column, text, pageHtml] of [
-      ['assists', 'Alle spelers op assists', playerGoalsHtml],
-      ['minuten', 'Alle spelers op minuten', playingTimeHtml],
-    ]) {
+    // The card Assists is on Doelpunten (#2311) and has no list here, so no link either.
+    assert.ok(!playerGoalsHtml.includes('sorteer=assists'))
+    for (const [column, text, pageHtml] of [['minuten', 'Alle spelers op minuten', playingTimeHtml]]) {
       const href = `/spelers/speeltijd/alle-spelers?sorteer=${column}`
       assert.ok(
         [...pageHtml.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/gs)].some(
@@ -2886,6 +2888,8 @@ await withEmptyDatabase((database) =>
     // every season with reports, and the one that needs more reports.
     const goalsPage = `${origin}/spelers/doelpunten/${lineUpSeasonSlug}`
     const goalsHtml = await (await fetch(goalsPage)).text()
+    // With enough assists the card Assists has its list, and the link to all players.
+    assert.match(goalsHtml, /sorteer=assists"[^>]*>/)
     assert.deepEqual(
       anchorProblems(goalsPage, goalsHtml, [...seasonInvolvementAnchors, ...publishedAnchors['/spelers/doelpunten']]),
       [],

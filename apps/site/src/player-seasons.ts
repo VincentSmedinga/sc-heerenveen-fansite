@@ -24,6 +24,7 @@ import { cache } from 'react'
 import { type CompetitionChoice, countsFor, optionsOf } from './competition'
 import { getDatabase } from './database'
 import { playerCache } from './player-cache'
+import { assistsKnownEnough } from './report-figures'
 import { hasStatsApiReport } from './stats-api-credit'
 
 /** A card of an appearance, with the minute when we know it. */
@@ -100,6 +101,8 @@ export type PlayedPart = keyof PlayedHow
 export type PlayerSeason = {
   /** The assists he gave. */
   assists: number | undefined
+  /** We may miss an assist of the season (`assistsKnownInSeason`): a nought is then unknown. */
+  assistsPartly?: true
   /** The matches in which the goalkeeper kept a clean sheet, played from start to end. */
   cleanSheets: number | undefined
   /** The goals he conceded in the matches in which he played from start to end. */
@@ -297,6 +300,48 @@ export const playedWholeMatch = ({
 }: Pick<SeasonAppearance, 'red' | 'starter' | 'substituted'>) => starter && !substituted && !red
 
 /**
+ * Whether the assists of the team in a season are known well enough (`assistsKnownEnough`),
+ * over the competitions `only`.
+ */
+export function assistsKnownInSeason(facts: PlayerSeasonFacts, season: string, only?: readonly Competition[]) {
+  const { known, played } = coverage(facts, season, only)
+  const rows = (facts.teamAssists ?? []).filter(
+    (row) => row.season === season && (only === undefined || only.includes(row.competition)),
+  )
+  const sum = (figure: 'assisted' | 'goals' | 'known') => rows.reduce((total, row) => total + row[figure], 0)
+
+  return assistsKnownEnough({
+    anyAssist: sum('known') > 0,
+    assisted: sum('assisted'),
+    goals: sum('goals'),
+    known,
+    played,
+  })
+}
+
+/**
+ * The played matches of a season in the competitions `only` (all without it), how many have a
+ * report that counts, and whether that is every one.
+ */
+export function coverage(facts: PlayerSeasonFacts, season: string, only?: readonly Competition[]) {
+  const counts = facts.matchCounts.find((row) => row.season === season)
+
+  if (only === undefined) {
+    return { complete: everyReport(counts), known: counts?.reported ?? 0, played: counts?.played ?? 0 }
+  }
+
+  const matches = (facts.clubMatches ?? []).filter(
+    (match) => match.season === season && only.includes(match.competition),
+  )
+  const known = matches.filter((match) => match.counted).length
+  // A match without a known result is no played match, so it is not among `clubMatches`.
+  const unknownResult =
+    (counts?.unknownResults ?? 0) > 0 && (counts?.gapCompetitions ?? []).some((c) => only.includes(c))
+
+  return { complete: known === matches.length && !unknownResult, known, played: matches.length }
+}
+
+/**
  * The part of `PlayedHow` a match he was on the pitch in counts for, in the order of #1880: he
  * came on, he was sent off, he was substituted, or he played the whole match.
  */
@@ -379,6 +424,8 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
           : fromLineups
             ? facts.assists.filter((assist) => assist.season === season).length
             : undefined,
+      // The figures of Wikipedia are not judged: only what we counted in the reports.
+      ...(fromLineups && !assistsKnownInSeason(allFacts, season, only) ? { assistsPartly: true as const } : {}),
       cleanSheets: fromLineups ? sum(wholeMatches, (appearance) => appearance.goalsAgainst === 0) : undefined,
       conceded: fromLineups
         ? wholeMatches.reduce((total, appearance) => total + appearance.goalsAgainst, 0)

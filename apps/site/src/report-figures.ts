@@ -99,10 +99,50 @@ export const involvementMinGoals = 10
  * players in an order, and that order is unfair when the assists are missing. A penalty never
  * has an assist, and neither has a goal at which the editors chose "Geen assist" (#2300), so
  * the goals this is counted over leave both out (#2299): they say nothing about how complete
- * the assists are. The card Assists has no such limit: its figure
- * only says how many assists we know.
+ * the assists are. A ranking of assists and a nought of a player have the same limit (#2609).
  */
 export const involvementMinAssistPercent = 70
+
+/**
+ * What the reports know of the assists of a season: its played matches, how many have a report
+ * that counts, the assists we know (`anyAssist`), the goals that can have one (`goals`: no
+ * penalty and no goal with "Geen assist") and how many of those have one (`assisted`).
+ */
+export type AssistCounts = Pick<ReportFigures, 'known' | 'played'> & {
+  anyAssist: boolean
+  assisted: number
+  goals: number
+}
+
+/**
+ * Whether the assists of a season are known well enough (#2609): the reports cover it, we know
+ * at least one assist, and at least `involvementMinAssistPercent` per cent of the goals that
+ * can have an assist has one. Every place that ranks assists or shows a nought asks this.
+ */
+export const assistsKnownEnough = ({ anyAssist, assisted, goals, known, played }: AssistCounts) =>
+  anyAssist &&
+  reportsCoverSeason({ known, played }) &&
+  // Whole numbers, so exactly 70% counts and no rounding decides.
+  assisted * 100 >= goals * involvementMinAssistPercent
+
+/** `AssistCounts` of the figures of a season, from the players of ours. */
+export function assistCountsOf({
+  known,
+  played,
+  players,
+}: Pick<ReportFigures, 'known' | 'played' | 'players'>): AssistCounts {
+  const sum = (pick: (player: PlayerReportStats) => number) =>
+    players.reduce((total, player) => total + pick(player), 0)
+  const assisted = sum((player) => player.assists)
+
+  return {
+    anyAssist: assisted > 0,
+    assisted,
+    goals: sum((player) => player.goals - player.penalties - player.goalsWithoutAssist),
+    known,
+    played,
+  }
+}
 
 /**
  * Whether a season has the card Betrokken bij doelpunten (#2289): the reports cover it
@@ -115,15 +155,40 @@ export const involvementMinAssistPercent = 70
  */
 export function hasGoalInvolvement(figures: Pick<ReportFigures, 'known' | 'played' | 'players'>): boolean {
   const goals = figures.players.reduce((total, player) => total + player.goals - player.penalties, 0)
-  const assists = figures.players.reduce((total, player) => total + player.assists, 0)
-  const withoutAssist = figures.players.reduce((total, player) => total + player.goalsWithoutAssist, 0)
 
-  return (
-    reportsCoverSeason(figures) &&
-    goals >= involvementMinGoals &&
-    // Whole numbers, so exactly 70% counts and no rounding decides.
-    assists * 100 >= (goals - withoutAssist) * involvementMinAssistPercent
-  )
+  return goals >= involvementMinGoals && assistsKnownEnough(assistCountsOf(figures))
+}
+
+/**
+ * The sentence that stands in place of a list of assists (#2609), or undefined when the list
+ * may show: the assists are known well enough, or we know none at all. `over` names a season
+ * that is over, and `wholeOfChoice` says that the figures are of all competitions while the
+ * reader chose one.
+ */
+export function partlyKnownAssists(
+  figures: Pick<ReportFigures, 'known' | 'played' | 'players'>,
+  { over, wholeOfChoice = false }: { over?: string | undefined; wholeOfChoice?: boolean } = {},
+): string | undefined {
+  const counts = assistCountsOf(figures)
+
+  if (!counts.anyAssist || assistsKnownEnough(counts)) {
+    return undefined
+  }
+
+  const { assisted, goals } = counts
+  const marked = figures.players.some((player) => player.goalsWithoutAssist > 0)
+  const { known } = figures
+  // Too few reports: the goals are those of the matches we have, and the sentence says so, or
+  // "bij 7 van de 7" would give no reason for the missing list.
+  const reports = reportsCoverSeason(figures)
+    ? ''
+    : ` in de ${known === 1 ? 'ene wedstrijd' : `${known} wedstrijden`} met een verslag`
+  const where = `${over === undefined ? '' : ` in ${over}`}${reports}${wholeOfChoice ? ', alle competities samen,' : ''}`
+  const kind = marked ? 'die een assist kunnen hebben' : 'zonder strafschop'
+
+  return goals === 1
+    ? `Van het ene doelpunt ${kind}${where} kennen we de assist${assisted === 1 ? '' : ' niet'}.`
+    : `Van de ${goals} doelpunten ${kind}${where} kennen we er bij ${assisted} de assist.`
 }
 
 /**
@@ -193,13 +258,14 @@ export const whoPlayed = (players: readonly PlayerReportStats[]) => players.filt
 
 /**
  * The rows of the table of all the players: everybody who played (`whoPlayed`), the most
- * minutes first and then by name.
+ * minutes first and then by name. `assistsKnown` says whether a nought of assists is one.
  */
-export function figureRows(players: readonly PlayerReportStats[]): PlayerFiguresRow[] {
+export function figureRows(players: readonly PlayerReportStats[], assistsKnown: boolean): PlayerFiguresRow[] {
   return whoPlayed(players)
     .toSorted((a, b) => b.minutes - a.minutes || byName(a, b))
     .map((stats) => ({
-      assists: stats.assists,
+      // A nought we may be wrong about is unknown (#2609).
+      assists: stats.assists === 0 && !assistsKnown ? undefined : stats.assists,
       goals: stats.goals,
       id: stats.playerId,
       minutes: stats.minutes,

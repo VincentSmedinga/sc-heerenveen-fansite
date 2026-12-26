@@ -16,7 +16,13 @@ import { allPlayersCardLinks } from './all-players-table'
 import { CleanSheetList } from './CleanSheetList'
 import { cleanSheetsOf, scorersByPlace, topScorersOf } from './matches'
 import { cleanSheetsSentence, crowdedLabel, firstPlaces, isCrowded } from './players-top'
-import { maxMinutesSentence, rankedPlaces, type ReportFigures, withPlayingTimeShares } from './report-figures'
+import {
+  maxMinutesSentence,
+  partlyKnownAssists,
+  rankedPlaces,
+  type ReportFigures,
+  withPlayingTimeShares,
+} from './report-figures'
 
 // The four small cards of the page Spelers (#1286): the top of the season in a few lines each.
 // Topscorers ends with a link to the large card of the same figures, Assists and Minuten with a
@@ -97,15 +103,33 @@ export function ReportShortCard({
   figure,
   figures,
   href,
+  over,
 }: {
   figure: 'assists' | 'minutes'
   figures: ReportFigures
   href: string
+  /** The season when it is over, such as "2025/26", which the sentence of Assists names. */
+  over?: string | undefined
 }) {
   const { rows, total } = rankedPlaces(figures.players, figure, false)
 
   if (total === 0) {
     return null
+  }
+
+  // Under the limit the card says what we know in place of the first three, without a link to
+  // a list that is not there (#2609). The card of the page counts all competitions.
+  const partly = figure === 'assists' ? partlyKnownAssists(figures, { over }) : undefined
+
+  if (partly !== undefined) {
+    return (
+      <Card aria-labelledby="kort-assists" surface="soft">
+        <Heading id="kort-assists" level={2}>
+          Assists
+        </Heading>
+        <Text>{partly}</Text>
+      </Card>
+    )
   }
 
   return figure === 'assists' ? (
