@@ -36,8 +36,7 @@ export type EuropeSeason = {
 
 /**
  * What the cards need to know of a match of a season: the season, and what `cup-outcome.ts`
- * reads. The matches of one season (`PublicMatch`) with their `season` are enough, so Seizoen
- * says the same words (see `season-cup-europe.ts`).
+ * reads.
  */
 export type SeasonMatch = Pick<
   AllMatch,
