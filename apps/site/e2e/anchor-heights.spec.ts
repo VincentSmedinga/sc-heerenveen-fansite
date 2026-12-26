@@ -64,6 +64,8 @@ for (const [path, id] of [
     })
     await page.goto(`${path}#${id}`)
     await hydrated(page)
+    // Historie has no season picker, so also wait until the tables have run.
+    await expect(page.locator('.hf-data-table-more[data-ready]').first()).toBeAttached()
 
     // Under the bar "Op deze pagina", which sticks to the top.
     const bar = await page.locator('.hf-page-shortcuts').evaluate((element) => element.getBoundingClientRect().bottom)
