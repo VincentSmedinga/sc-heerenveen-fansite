@@ -1337,18 +1337,19 @@ await withEmptyDatabase((database) =>
       resultsHtml,
       /<h2[^>]*id="speelmoment">.*?<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen per dag van de week dit seizoen<\/caption>.*?<th scope="row">(?:Maandag|Dinsdag|Woensdag|Donderdag|Vrijdag|Zaterdag|Zondag)<\/th>/s,
     )
-    // How the matches go: two tables, the two sentences, and what they are based on. The two
-    // made-up league matches are both won after scoring first and leading at half-time.
-    assert.match(resultsHtml, /<caption class="hf-visually-hidden">Wat er gebeurt na het eerste doelpunt<\/caption>/)
-    assert.match(resultsHtml, /<caption class="hf-visually-hidden">Wat er gebeurt na de stand bij rust<\/caption>/)
-    assert.match(resultsHtml, /<th scope="row">Wij<\/th><td[^>]*>2<\/td><td[^>]*>2<\/td>/)
-    assert.match(resultsHtml, /Na een achterstand wonnen we nog geen wedstrijd\./)
+    // How the matches go: two tables, the two sentences, and what they are based on. With
+    // the Eredivisie alone, the two made-up league matches are both won after scoring first and
+    // leading at half-time.
+    assert.match(leagueHtml, /<caption class="hf-visually-hidden">Wat er gebeurt na het eerste doelpunt<\/caption>/)
+    assert.match(leagueHtml, /<caption class="hf-visually-hidden">Wat er gebeurt na de stand bij rust<\/caption>/)
+    assert.match(leagueHtml, /<th scope="row">Wij<\/th><td[^>]*>2<\/td><td[^>]*>2<\/td>/)
+    assert.match(leagueHtml, /Na een achterstand wonnen we nog geen wedstrijd\./)
     assert.match(
-      resultsHtml,
-      /id="hoe-de-wedstrijden-verlopen".*?Telt de gespeelde wedstrijden met een uitslag in [^<]+\.<\/p>/s,
+      leagueHtml,
+      /id="hoe-de-wedstrijden-verlopen".*?Telt de gespeelde wedstrijden met een uitslag in de Eredivisie\.<\/p>/s,
     )
-    assert.match(resultsHtml, /<div class="hf-data-table-beside">/)
-    assert.match(resultsHtml, /<th scope="row">Wij<\/th>.*?<th scope="row">Zij<\/th>/s)
+    assert.match(leagueHtml, /<div class="hf-data-table-beside">/)
+    assert.match(leagueHtml, /<th scope="row">Wij<\/th>.*?<th scope="row">Zij<\/th>/s)
     const allResultsPage = await fetch(`${origin}/wedstrijden/resultaten/alle?competitie=eredivisie`)
     const allResultsHtml = await allResultsPage.text()
     assert.equal(allResultsPage.status, 200)
