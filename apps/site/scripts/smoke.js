@@ -2203,7 +2203,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       playingTimeHtml,
-      /style="grid-area:main" aria-label="Alle spelers in de verslagen en de cijfers van de fans"><section class="hf-card hf-card-shareable" aria-labelledby="alle-spelers">/,
+      /style="grid-area:main" aria-label="Alle spelers die speelden en de cijfers van de fans"><section class="hf-card hf-card-shareable" aria-labelledby="alle-spelers">/,
     )
     assert.match(
       playingTimeHtml,
@@ -2226,15 +2226,18 @@ await withEmptyDatabase((database) =>
     for (const id of ['assists', 'invallers-die-scoorden', 'betrokken']) {
       assert.ok(!playingTimeHtml.includes(`aria-labelledby="${id}"`), `${id} is on Doelpunten`)
     }
-    // Doelmannen (#1894): the made-up goalkeeper in the line-up has a row, and so has the one
-    // on the bench, under the columns gespeeld, minuten and de nul.
+    // Doelmannen (#1894): the made-up goalkeeper in the line-up has a row, under the columns
+    // gespeeld, minuten and de nul. The one on the bench has no row (#2606): the sentence
+    // under the table names the players who did not play.
     const goalkeepersCard = playingTimeHtml.slice(
       playingTimeHtml.indexOf('aria-labelledby="doelmannen"'),
       playingTimeHtml.indexOf('aria-labelledby="kaarten"'),
     )
     assert.match(goalkeepersCard, /<caption class="hf-visually-hidden">De doelmannen van sc Heerenveen in het seizoen/)
     assert.match(goalkeepersCard, />gespeeld<.*?>minuten<.*?>de nul</s)
-    assert.match(goalkeepersCard, /<th scope="row">.*?Brandsma.*?<th scope="row">.*?Oosting/s)
+    assert.match(goalkeepersCard, /<th scope="row">.*?Brandsma/s)
+    assert.doesNotMatch(/<tbody>.*?<\/tbody>/s.exec(goalkeepersCard)[0], /Oosting/)
+    assert.match(goalkeepersCard.replaceAll(/<[^>]*>/g, ''), /geen wedstrijden[^:]*: [^.]*Oosting/)
     assert.match(playingTimeHtml, /<form [^>]*action="\/spelers\/speeltijd\/kies"/)
     assert.doesNotMatch(playingTimeHtml, /Alle seizoenen/)
     assert.match(
@@ -2245,7 +2248,7 @@ await withEmptyDatabase((database) =>
     // from the data: the seed's season is the current one, so the line ends with "vanaf".
     const playingTimeFigures = keyFiguresOf(playingTimeHtml)
     assert.equal(playingTimeFigures.length, 4)
-    assert.match(playingTimeFigures[0], /^\d+ spelers? in de verslagen, in alle competities$/)
+    assert.match(playingTimeFigures[0], /^\d+ spelers? gespeeld, in alle competities$/)
     assert.match(playingTimeFigures[1], /^\d+ keer de nul gehouden, in alle competities$/)
     assert.match(playingTimeFigures[2], /^\d+ kaarten?: \d+ geel, \d+ rood, in alle competities$/)
     assert.match(playingTimeFigures[3], /^\d+ van \d+ wedstrijden? met een opstelling, in alle competities$/)
@@ -2255,7 +2258,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(playingTimeHtml, closedSourcesDisclosure)
     const playingTimeLeague = await (await fetch(`${origin}/spelers/speeltijd?competitie=eredivisie`)).text()
-    assert.match(keyFiguresOf(playingTimeLeague)[0], /^\d+ spelers? in de verslagen, in de Eredivisie$/)
+    assert.match(keyFiguresOf(playingTimeLeague)[0], /^\d+ spelers? gespeeld, in de Eredivisie$/)
     // A season without a match report (the seed has matches of earlier seasons) keeps the
     // heading and the choices, and says so in one sentence with two links that say where they
     // go: the goals of that season, and the latest season with line-ups, which is the current
@@ -2836,7 +2839,7 @@ await withEmptyDatabase((database) =>
     assert.match(html, /aria-labelledby="alle-spelers">.*aria-labelledby="basisspelers-per-positie">/s)
     assert.match(
       html,
-      /style="grid-area:main" aria-label="Alle spelers in de verslagen, de basisspelers per positie en de cijfers van de fans"/,
+      /style="grid-area:main" aria-label="Alle spelers die speelden, de basisspelers per positie en de cijfers van de fans"/,
     )
     assert.match(textOf(html), /2009\/10: 7 wedstrijden, 6 in de Eredivisie en 1 in de KNVB Beker\./)
     // The four key figures of the season, with "keer de nul gehouden" second, and the cards of
@@ -2844,7 +2847,7 @@ await withEmptyDatabase((database) =>
     const figuresList = /<ul aria-label="Kerngetallen".*?<\/ul>/s.exec(html)?.[0] ?? ''
     assert.match(
       textOf(figuresList),
-      /spelers in de verslagen.*\d+ keer de nul gehouden.*kaarten: \d+ geel, \d+ rood.*\d+ van \d+ wedstrijden met een opstelling/,
+      /spelers gespeeld.*\d+ keer de nul gehouden.*kaarten: \d+ geel, \d+ rood.*\d+ van \d+ wedstrijden met een opstelling/,
     )
     assert.doesNotMatch(textOf(figuresList), /met een assist/)
     assert.deepEqual(

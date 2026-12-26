@@ -31,3 +31,4 @@
 - **Later:** zie _Speeltijd begint met Alle spelers, en Wie stond waar? heet Basisspelers per positie_ (21 december 2026): Doelmannen staat tweede in de smalle kolom, na Minuten en voor Kaarten.
 - **Later:** zie _De kolom heet "de nul"_ (23 december 2026, #2493): de kolom heet nu "de nul".
 - **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.
+- **Later:** zie _De tabellen van een selectie hebben geen rijen met alleen nullen: wie niet speelde, staat eronder_ (25 december 2026): een doelman die niet speelde, heeft geen rij meer.

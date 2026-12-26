@@ -186,12 +186,17 @@ export const withPlayingTimeShares = (rows: readonly TopScorersTableRow[], maxMi
   rows.map((row) => ({ ...row, text: playingTimeShare(row.goals, maxMinutes) }))
 
 /**
- * The rows of the table of all the players: everybody who stood in a report, the most minutes
- * first and then by name, so a player of the bench who did not come on is at the end with
- * zeros.
+ * The players who played a match of those the figures count. The tables with the figures of a
+ * squad have a row for these only (#2606): one who stayed on the bench is named below them.
+ */
+export const whoPlayed = (players: readonly PlayerReportStats[]) => players.filter((stats) => stats.matches > 0)
+
+/**
+ * The rows of the table of all the players: everybody who played (`whoPlayed`), the most
+ * minutes first and then by name.
  */
 export function figureRows(players: readonly PlayerReportStats[]): PlayerFiguresRow[] {
-  return players
+  return whoPlayed(players)
     .toSorted((a, b) => b.minutes - a.minutes || byName(a, b))
     .map((stats) => ({
       assists: stats.assists,
@@ -209,12 +214,11 @@ export function figureRows(players: readonly PlayerReportStats[]): PlayerFigures
 
 /**
  * The rows of the card Doelmannen (#1894): every player of ours with the line `doelman` who
- * stood in a report, also on the bench without coming on, the most minutes first and then by
- * name. The matches are the ones he played, in the line-up or from the bench, and the clean
- * sheets those of `cleanSheets`.
+ * played (`whoPlayed`), the most minutes first and then by name. The matches are the ones he
+ * played, in the line-up or from the bench, and the clean sheets those of `cleanSheets`.
  */
 export function goalkeeperRows(players: readonly PlayerReportStats[]): GoalkeeperRow[] {
-  return players
+  return whoPlayed(players)
     .filter((stats) => stats.personLine === 'doelman')
     .toSorted((a, b) => b.minutes - a.minutes || byName(a, b))
     .map((stats) => ({
@@ -308,7 +312,9 @@ export function hrefOf(stats: PlayerReportStats) {
 }
 
 /** A player's name in the two parts `PlayerName` shows: his person's, else the whole name. */
-export function nameOf(stats: PlayerReportStats) {
+export function nameOf(
+  stats: Pick<PlayerReportStats, 'name' | 'personFamilyName' | 'personFamilyNamePrefix' | 'personGivenName'>,
+) {
   return personNameParts(stats) ?? { givenName: capitaliseName(stats.name), surname: '' }
 }
 

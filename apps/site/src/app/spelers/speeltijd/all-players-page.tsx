@@ -39,6 +39,10 @@ import { SourceCredit } from '#src/MatchViews'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { basedOnSentence } from '#src/player-goals'
 import { seasonFigureTable } from '#src/player-season-figures'
+import { playersWithoutMatches } from '#src/players-without-matches'
+import { loadSeasonRoster } from '#src/players-without-matches-data'
+import { PlayersWithoutMatches } from '#src/PlayersWithoutMatches'
+import { whoPlayed } from '#src/report-figures'
 import {
   allPlayersAddress,
   allPlayersPath,
@@ -82,12 +86,12 @@ export async function allPlayersMetadata(season: string): Promise<Metadata> {
  * `/spelers/speeltijd/alle-spelers` for the current season and
  * `/spelers/speeltijd/2025-26/alle-spelers` for another. It has no item in the bar of Spelers.
  * Under the link back to the card that leads here (see `cardOfSort`) stand the heading, the
- * number of players, the choices of season (without all seasons) and competition, and one card
- * with the table of #2306 and the fifteen figures of #2308. The table starts on the minutes,
- * the most first, or on the column of `?sorteer=` (see `startingOrder`), which a link from a
- * card gives. A season without reports, one without a played match, a season that we have no
- * matches of and a
- * `?competitie=` that is not known or is given twice do what Speeltijd does.
+ * choices of season (without all seasons) and competition, and one card with the table of
+ * #2306, the fifteen figures of #2308 of everybody who played, and under it who did not play
+ * (#2606). The table starts on the minutes, the most first, or on the column of `?sorteer=`
+ * (see `startingOrder`), which a link from a card gives. A season without reports, one without
+ * a played match, a season that we have no matches of and a `?competitie=` that is not known
+ * or is given twice do what Speeltijd does.
  */
 export async function AllPlayersPage({
   searchParams,
@@ -112,12 +116,11 @@ export async function AllPlayersPage({
   }
 
   const { data, seasons } = loaded
-  const layout = (competition: typeof chosen, children: ReactNode, line?: string, credit?: ReactNode) => (
+  const layout = (competition: typeof chosen, children: ReactNode, credit?: ReactNode) => (
     <AllPlayersLayout
       back={backTo(cardOfSort(sorteer), season, now, competition)}
       competition={competition}
       credit={credit}
-      line={line}
       matches={data.matches}
       season={season}
       seasons={seasons}
@@ -159,13 +162,25 @@ export async function AllPlayersPage({
     )
   }
 
-  const table = seasonFigureTable(figures, whole)
+  const table = seasonFigureTable({ ...figures, players: whoPlayed(figures.players) }, whole)
   const count = table.rows.length
   const sentences = [basedOnSentence(figures), ...missingSentences(table.columns)].filter(
     (sentence) => sentence !== undefined,
   )
   const competitions = data.matches.map((match) => match.competition)
   const imageSeason = season === now ? undefined : season
+  const roster = await loadSeasonRoster(allPlayersPath, season, competition)
+  const without =
+    roster === undefined
+      ? undefined
+      : playersWithoutMatches({
+          competition,
+          competitions,
+          current: imageSeason === undefined,
+          figures,
+          roster,
+          season: whole,
+        })
 
   return layout(
     competition,
@@ -179,7 +194,7 @@ export async function AllPlayersPage({
       ) : (
         <>
           <DataTable
-            caption={`Alle spelers in de verslagen van sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}, met al hun cijfers`}
+            caption={`Alle spelers die speelden voor sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}, met al hun cijfers`}
             columns={['Speler', ...tableColumnsOf()]}
             defaultSort={startingOrder(sorteer, table.columns)}
             groups={allPlayersGroups}
@@ -194,11 +209,11 @@ export async function AllPlayersPage({
               }
             })}
           />
+          <PlayersWithoutMatches without={without} />
           {sentences.length === 0 ? null : <Text appearance="meta">{sentences.join(' ')}</Text>}
         </>
       )}
     </Card>,
-    count === 0 ? undefined : count === 1 ? '1 speler staat in de verslagen' : `${count} spelers staan in de verslagen`,
     <SourceCredit
       edited={data.edited}
       fromStatsApi={figures.fromStatsApi === true}
@@ -210,17 +225,15 @@ export async function AllPlayersPage({
 }
 
 /**
- * The layout: the link back to the card of the season, the heading with the number of players
- * under it, the choices beside it (under it on a phone), one card across the page (or a
- * notice in its place) and the credit. The source order is the order on a phone and of the
- * keyboard.
+ * The layout: the link back to the card of the season, the heading, the choices beside it
+ * (under it on a phone), one card across the page (or a notice in its place) and the credit.
+ * The source order is the order on a phone and of the keyboard.
  */
 function AllPlayersLayout({
   back,
   children,
   competition,
   credit,
-  line,
   matches,
   season,
   seasons,
@@ -229,7 +242,6 @@ function AllPlayersLayout({
   children: ReactNode
   competition: Parameters<typeof competitionFields>[0]
   credit?: ReactNode
-  line?: string | undefined
   matches: Parameters<typeof CompetitionSwitch>[0]['matches']
   season: string
   seasons: readonly string[]
@@ -250,7 +262,6 @@ function AllPlayersLayout({
       </Page.Back>
       <Page.Cell area="head">
         <Heading level={1}>{title}</Heading>
-        {line === undefined ? null : <Text appearance="meta">{line}</Text>}
       </Page.Cell>
       <Page.Toolbar>
         <SeasonPicker

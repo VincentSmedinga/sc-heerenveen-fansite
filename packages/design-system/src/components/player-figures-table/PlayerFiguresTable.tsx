@@ -38,7 +38,7 @@ export type PlayerFiguresRow = {
 export type PlayerFiguresTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
    * The text of the table's caption, which names the table and says which season and which
-   * competitions it counts, such as `Alle spelers in de verslagen van sc Heerenveen in het
+   * competitions it counts, such as `Alle spelers die speelden voor sc Heerenveen in het
    * seizoen 2026/27`. Only a screen reader gets it: the caption is not shown.
    */
   caption: string

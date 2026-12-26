@@ -225,12 +225,7 @@ describe('getSeasonReportFigures', () => {
         yellow: 2,
       },
     )
-    expect(figureRows(found).map((row) => row.givenName)).toEqual([
-      'Luca Oyen',
-      'Sander Vos',
-      'Jan Bank',
-      'Kees Reserve',
-    ])
+    expect(figureRows(found).map((row) => row.givenName)).toEqual(['Luca Oyen', 'Sander Vos', 'Jan Bank'])
   })
 
   it('has none for a season whose reports have fewer than eleven of ours', async () => {
