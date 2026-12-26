@@ -18,6 +18,7 @@ import {
 import { playerHref } from './player-address'
 import { listText } from './player-career'
 import { type NameParts, personNameParts, personSortName } from './player-name'
+import { cutTopPlaces } from './top-places'
 
 /**
  * The figures of the players over every season, for the theme pages Doelpunten (all seasons)
@@ -205,6 +206,10 @@ export function countPlaces(counts: Map<string, { goal: ScorerGoal; times: numbe
     .filter((place) => place.position <= places)
 }
 
+/** The top five of a count per player, cut as every top five (see `cutTopPlaces`). */
+export const topCountOf = (counts: Map<string, { goal: ScorerGoal; times: number }>) =>
+  cutTopPlaces(countPlaces(counts, Number.POSITIVE_INFINITY), (place) => place.position)
+
 /** The places of a short list as rows of `TopScorersTable`; equal counts share a row. */
 export function countRows(places: readonly CountPlace[]) {
   const rows: {
@@ -228,7 +233,7 @@ export function countRows(places: readonly CountPlace[]) {
 
 /**
  * The hattricks of all time: three goals or more by one player in one match (an own goal is
- * nobody's goal, a penalty is). The players with the most of them, from the first five places,
+ * nobody's goal, a penalty is). The top five of the players with the most of them,
  * and every hattrick, the newest first. A match whose goals we don't know counts for nothing.
  */
 export function hattricksOf(matches: readonly AllTimeMatch[], choice: CompetitionChoice) {
@@ -274,7 +279,7 @@ export function hattricksOf(matches: readonly AllTimeMatch[], choice: Competitio
 
   return {
     list: all.sort((a, b) => b.match.date.localeCompare(a.match.date) || a.id.localeCompare(b.id)),
-    top: countPlaces(perPlayer, shortListPlaces),
+    top: topCountOf(perPlayer),
     total: all.length,
   }
 }
@@ -294,8 +299,8 @@ export function lineupLine(seasons: readonly string[], current: string): string 
 }
 
 /**
- * The penalties that sc Heerenveen scored in all seasons: the first five places of the
- * players who took them, and the total. A penalty in a match whose goals we don't know is not
+ * The penalties that sc Heerenveen scored in all seasons: the top five of the players who
+ * took them, and the total. A penalty in a match whose goals we don't know is not
  * in it.
  */
 export function penaltiesOf(matches: readonly AllTimeMatch[], choice: CompetitionChoice) {
@@ -311,7 +316,7 @@ export function penaltiesOf(matches: readonly AllTimeMatch[], choice: Competitio
     }
   }
 
-  return { top: countPlaces(perPlayer, shortListPlaces), total }
+  return { top: topCountOf(perPlayer), total }
 }
 
 /**
@@ -603,12 +608,13 @@ export function playerRecordsOf(
 }
 
 /**
- * The card Meeste seizoenen in de selectie: the first five places of the people who were in the
- * squad of the most seasons, as the rows of `TopScorersTable` (`goals` is the number of
+ * The card Meeste seizoenen in de selectie: the top five of the people who were in the squad
+ * of the most seasons, as the rows of `TopScorersTable` (`goals` is the number of
  * seasons) with the years each was with the club. A person who left and came back counts each
  * season once, and the count is the one of the seasons of the person (`seasonsOfPerson`), so
- * it agrees with the number of seasons on the page of the player. Players who share a place are
- * all in it, by name. A person we know no name of is left out.
+ * it agrees with the number of seasons on the page of the player. Players who share a place
+ * stand by name; a group on the edge that is too large is `left` out (see `cutTopPlaces`). A
+ * person we know no name of is left out.
  */
 export function squadSeasonsOf(
   seasonsOfPerson: ReadonlyMap<number, readonly string[]>,
@@ -632,25 +638,29 @@ export function squadSeasonsOf(
         ]
   })
   const sorted = counted.sort((a, b) => b.count - a.count || a.sort.localeCompare(b.sort, 'nl') || a.id - b.id)
+  const { left, shown } = cutTopPlaces(
+    sorted.map((entry) => ({ ...entry, position: sorted.findIndex((other) => other.count === entry.count) + 1 })),
+    (entry) => entry.position,
+  )
   const rows: {
     goals: number
     players: [SquadRowPlayer, ...SquadRowPlayer[]]
     position: number
   }[] = []
 
-  for (const entry of sorted) {
-    const position = sorted.findIndex((other) => other.count === entry.count) + 1
+  for (const entry of shown) {
     const player = { ...entry.parts, href: entry.href, id: `person:${entry.id}`, years: entry.years }
     const last = rows.at(-1)
 
-    if (last?.position === position) {
+    if (last?.position === entry.position) {
       last.players.push(player)
-    } else if (position <= shortListPlaces) {
-      rows.push({ goals: entry.count, players: [player], position })
+    } else {
+      rows.push({ goals: entry.count, players: [player], position: entry.position })
     }
   }
 
-  return rows
+  // Those on the edge who are too many to name: how many, and the seasons each of them has.
+  return { left: { count: left.length, seasons: left[0]?.count ?? 0 }, rows }
 }
 
 const personNames = (person: SquadPerson) => ({

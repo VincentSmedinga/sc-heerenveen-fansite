@@ -43,3 +43,4 @@
   Elke hattrick staat op `/spelers/doelpunten/alle/hattricks`, en de kaart linkt daarheen.
 - **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/spelers/doelpunten/hattricks`.
 - **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.
+- **Later:** zie _Een top 5 houdt een gelijke stand tot drie namen, en een grotere groep wordt een zin_ (25 december 2026, #2611): dat geldt ook voor de top 5 van de strafschoppen.

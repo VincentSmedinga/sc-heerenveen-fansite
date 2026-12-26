@@ -23,9 +23,9 @@ const cardOf = (total: number, competition: 'all' | 'cup' = 'all') =>
       competition={competition}
       competitions={[]}
       goals={goals}
-      hattricks={{ top: [], total }}
+      hattricks={{ top: { left: [], shown: [] }, total }}
       matches={[]}
-      penaltyScorers={[]}
+      penaltyScorers={{ left: [], shown: [] }}
     />,
   )
 
@@ -53,5 +53,33 @@ describe('AllTimeHattricksAndPenaltiesCard', () => {
     expect(cardOf(0)).not.toContain('Hattricks</h3>')
     expect(cardOf(0)).toContain('Strafschoppen</h3>')
     expect(cardOf(2).match(/kennen we de doelpunten niet/g)).toHaveLength(1)
+  })
+})
+
+describe('a group too large for the top five on the card (#2611)', () => {
+  const places = (count: number, times: number) =>
+    Array.from({ length: count }, (_, index) => ({
+      id: `player:${index}`,
+      position: 1,
+      scorer: { givenName: 'Jan', player: `Jan Proef${index}`, surname: `Proef${index}` },
+      times,
+    }))
+
+  it('says a sentence instead of the names, for the hattricks and for the penalties', () => {
+    const html = renderToStaticMarkup(
+      <AllTimeHattricksAndPenaltiesCard
+        competition="all"
+        competitions={[]}
+        goals={{ ...goals, penalties: 12 }}
+        hattricks={{ top: { left: places(4, 1), shown: [] }, total: 4 }}
+        matches={[]}
+        penaltyScorers={{ left: places(6, 2), shown: [] }}
+      />,
+    )
+
+    expect(html).toContain('>4 spelers met één hattrick</p>')
+    expect(html).toContain('>6 spelers met 2 strafschoppen</p>')
+    expect(html).not.toContain('<table')
+    expect(html).not.toContain('Proef0')
   })
 })

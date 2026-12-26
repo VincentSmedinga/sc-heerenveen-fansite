@@ -6,3 +6,4 @@
   De kaart toont nog de eerste vijf plaatsen.
 - **Waarom:** alleen een rij met één speler kan openen.
 - **Alternatieven:** gedeelde rijen houden, dan kun je de meeste spelers met één doelpunt niet openen.
+- **Later:** zie _Een top 5 houdt een gelijke stand tot drie namen, en een grotere groep wordt een zin_ (25 december 2026, #2611): een grote gelijke stand aan de rand is een zin in plaats van rijen.

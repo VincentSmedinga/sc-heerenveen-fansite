@@ -47,7 +47,7 @@ const meta = preview.meta({
           'Spelers met evenveel doelpunten hebben dezelfde plaats; een korte lijst voegt ze samen in één rij, een lange lijst houdt een rij per speler. Met `figure` telt de lijst iets anders, zoals de assists of de minuten.',
           'Met `secondFigure` krijgt de tabel een tweede kolom met cijfers, zoals de gele en de rode kaarten. De plaats volgt dan beide samen, dus er is geen balk en geen vette kolom.',
           'Met `thirdFigure` komt er een derde kolom bij, zoals het totaal van doelpunten en assists. De plaats volgt dat totaal, dus die kolom is vet.',
-          'Met `showMinutesPerGoal` staat naast de doelpunten het cijfer minuten per doelpunt, en zijn beide kolommen te sorteren: op doelpunten met het meeste eerst, zo begint de tabel, en op minuten met het minste eerst. Een speler zonder cijfer staat altijd onderaan. De plaats is dan het nummer van de rij. Zonder script zijn de koppen gewone tekst en staat de tabel op doelpunten.',
+          'Met `showMinutesPerGoal` staat naast de doelpunten het cijfer minuten per doelpunt, en zijn beide kolommen te sorteren: op doelpunten met het meeste eerst, zo begint de tabel, en op minuten met het minste eerst. Een speler zonder cijfer staat altijd onderaan. De plaats volgt de kolom die sorteert, met ⋮ bij een gedeelde plaats; zonder cijfer is er bij de minuten geen plaats. Zonder script zijn de koppen gewone tekst en staat de tabel op doelpunten.',
           'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde. Onder de rij staan dan de wedstrijden waarin hij scoorde, als lijst met lijnen: eerst de korte wedstrijdregel, dan de dag met per doelpunt de minuut en de stand erna. Wat we niet weten, laat de regel weg. Een strafschop heeft "str.", met een legenda. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
           'Gaat een lijst over meer seizoenen, dan zegt de dag niet om welk toernooi het ging. Een wedstrijd kan daarom haar `competition` krijgen: die staat achter de dag. Met `matchesCaption` krijgt de lijst onder de rij een eigen naam voor een schermlezer, zoals voor de zeges die een speler besliste.',
           'De balk is versiering die een schermlezer overslaat, en op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
@@ -144,13 +144,13 @@ const sharedRows: TopScorersTableRow[] = [
   },
 ]
 
-// The same players with their minutes per goal; one has none.
+// The same players with their minutes per goal; two share a figure and one has none.
 const perGoalRows: TopScorersTableRow[] = [
   { goals: 8, players: [{ givenName: 'Wouter', id: 1, minutesPerGoal: 180, surname: 'Proefman' }], position: 1 },
   { goals: 4, players: [{ givenName: 'Gerrit', id: 2, minutesPerGoal: 1563, surname: 'Nepper' }], position: 2 },
-  { goals: 4, players: [{ givenName: 'Joris', id: 3, minutesPerGoal: 87, surname: 'Testvoort' }], position: 3 },
+  { goals: 4, players: [{ givenName: 'Joris', id: 3, minutesPerGoal: 87, surname: 'Testvoort' }], position: 2 },
   { goals: 2, players: [{ givenName: 'Rick', id: 4, surname: 'Demo' }], position: 4 },
-  { goals: 1, players: [{ givenName: 'Pieter', id: 5, minutesPerGoal: 245, surname: 'Voorbeeld' }], position: 5 },
+  { goals: 1, players: [{ givenName: 'Pieter', id: 5, minutesPerGoal: 180, surname: 'Voorbeeld' }], position: 5 },
 ]
 
 // The same players with the years they were with the club, one row each.
@@ -348,6 +348,9 @@ export const MinutesPerGoal = meta.story({
       'Gerrit Nepper',
       'Rick Demo',
     ])
+    // The places follow the minutes: two share the second, and one has no figure and no place.
+    await expect(canvas.getByText('gedeeld 2')).toBeInTheDocument()
+    await expect(canvas.getByText('geen plaats')).toBeInTheDocument()
     await expect(minutes).toHaveFocus()
   },
   render: render('32rem', perGoalRows, true),

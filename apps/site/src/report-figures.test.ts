@@ -318,18 +318,16 @@ describe('rankedPlaces', () => {
     ])
   })
 
-  it('keeps the first five places and everyone who shares the last of them, and says how many there are', () => {
+  it('cuts the list as every top five, leaves a group on the edge of five out, and says how many there are', () => {
     const many = Array.from({ length: 9 }, (_nothing, index) =>
       reportPlayer(index + 1, `Speler ${index + 1}`, { assists: index < 2 ? 3 : index < 7 ? 2 : 1 }),
     )
     const top = rankedPlaces(many, 'assists', true)
 
     // Two with 3 (place 1), five with 2 (place 3), two with 1 (place 8): the third place holds
-    // five players and the list is cut before place 8.
-    expect(top.rows.map((row) => [row.position, row.players.length])).toEqual([
-      [1, 2],
-      [3, 5],
-    ])
+    // five players, too many to name, so they are left to a sentence.
+    expect(top.rows.map((row) => [row.position, row.players.length])).toEqual([[1, 2]])
+    expect(top.left.map((row) => [row.position, row.players.length])).toEqual([[3, 5]])
     expect(top.total).toBe(9)
     expect(rankedPlaces(many, 'assists', false).rows).toHaveLength(3)
   })
@@ -346,7 +344,7 @@ describe('rankedPlaces', () => {
   })
 
   it('gives nothing without players', () => {
-    expect(rankedPlaces([], 'minutes', true)).toEqual({ rows: [], total: 0 })
+    expect(rankedPlaces([], 'minutes', true)).toEqual({ left: [], rows: [], total: 0 })
   })
 })
 

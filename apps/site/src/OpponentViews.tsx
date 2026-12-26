@@ -789,7 +789,7 @@ export function ClubTopScorersCard({
         scope={`van sc Heerenveen tegen ${name}, in ${competitionNames(counted, choice)}`}
         topOnly
       />
-      {topFiveOf(scorers).length < scorers.length ? (
+      {topFiveOf(scorers).shown.length < scorers.length ? (
         <ListLink competition={choice} path={clubScorersAddress(slug)}>
           {`Alle ${formatNumber(scorers.length)} spelers die tegen ${name} scoorden`}
         </ListLink>

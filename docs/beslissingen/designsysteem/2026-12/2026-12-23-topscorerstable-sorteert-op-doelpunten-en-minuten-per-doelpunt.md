@@ -10,3 +10,4 @@
 - **Waarom:** de rijen die opengaan staan in `TopScorersTable`, en `DataTable` kent die niet.
   Zonder de optie verandert er niets aan de andere lijsten.
 - **Alternatieven:** `DataTable` rijen laten openklappen (een veel grotere wijziging aan een gedeeld onderdeel); een nieuw onderdeel (twee keer dezelfde rijen).
+- **Later:** zie _De doelpuntenmakers van een seizoen delen plaatsen, ook als de kaart sorteert_ in `site/` (25 december 2026, #2611): de plaats volgt de kolom die sorteert en is niet meer het nummer van de rij.

@@ -900,8 +900,8 @@ describe('ClubTopScorersCard', () => {
       expect(screen.queryByRole('link')).toBeNull()
     })
 
-    it('is not there when players who share the fifth place keep the list whole', () => {
-      // Five players with one goal each share the first place: the top 5 shows all of them.
+    it('stays, with a sentence, when the first place is too large to name (#2611)', () => {
+      // Six players with one goal each share the first place.
       const sharing = manyOf(['A']).map((match, index) =>
         index === 0
           ? { ...match, goals: ['A', 'B', 'C', 'D', 'E', 'F'].map((player) => ({ ...match.goals[0]!, player })) }
@@ -910,7 +910,9 @@ describe('ClubTopScorersCard', () => {
 
       render(card('league', sharing))
 
-      expect(screen.queryByRole('link')).toBeNull()
+      expect(screen.getByText('6 spelers met één doelpunt')).toBeTruthy()
+      expect(screen.queryByRole('table')).toBeNull()
+      expect(screen.getByRole('link', { name: 'Alle 6 spelers die tegen Testclub scoorden' })).toBeTruthy()
     })
   })
 

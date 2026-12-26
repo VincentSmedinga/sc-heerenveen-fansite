@@ -23,3 +23,4 @@
   De stand staat niet meer achter de minuut, en onder de kop staat altijd de uitleg van het woord.
   De uitklapper op de kaart van een seizoen begint elke zege met de wedstrijd.
 - **Later:** zie _De rijen van Matchwinnaars van een seizoen klappen open_ (23 december 2026, #2485): de kaart van een seizoen heeft geen blok meer, haar rijen klappen open.
+- **Later:** zie _Een top 5 houdt een gelijke stand tot drie namen, en een grotere groep wordt een zin_ (25 december 2026, #2611).

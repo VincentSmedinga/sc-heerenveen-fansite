@@ -10,6 +10,7 @@ import { ListLink } from './ListPage'
 import { matchWinnerRowsOf, type matchWinnersOf } from './match-winners'
 import { imageCredit } from './MatchViews'
 import { allMatchWinnersPath } from './season-page'
+import { amountOf, restSentence } from './top-places'
 
 /** The column of the table: a ball, as for the goals, and the words of what it counts. */
 export const decidedColumn = { icon: 'goal', name: 'zeges beslist' } as const satisfies TableColumn
@@ -19,8 +20,8 @@ export const matchWinnerExplanation =
   'De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd.'
 
 /**
- * The card Matchwinnaars of the theme page Doelpunten of Spelers: the first five places of the
- * players who decided the most wins (see `matchWinnersOf`), placed as the other short lists do,
+ * The card Matchwinnaars of the theme page Doelpunten of Spelers: the top five of the players
+ * who decided the most wins (see `matchWinnersOf`), placed as the other short lists do,
  * under a sentence that says what a match winner is. Under the table stand, when it happened,
  * how many wins by one goal we can't follow and in how many an own goal of the opponent
  * decided. On the card of a season every player has a row of their own that opens to the wins
@@ -57,6 +58,17 @@ export function MatchWinnersCard({
   }
 
   const { all, top, winsOf } = winners
+  const { left, shown } = top
+  // Whether a player decided a win: in the table, or in the sentence.
+  const named = shown.length + left.length > 0
+  const rest =
+    left[0] === undefined
+      ? null
+      : restSentence({
+          after: shown.length > 0,
+          amount: amountOf(left[0].times, 'beslissende zege', 'beslissende zeges'),
+          count: left.length,
+        })
 
   return (
     <Card aria-labelledby="matchwinnaars" shareable={imageCredit(true, seasonOnImage, matches)} surface={surface}>
@@ -64,20 +76,23 @@ export function MatchWinnersCard({
         Matchwinnaars
       </Heading>
       <Text>{matchWinnerExplanation}</Text>
-      {top.length === 0 ? (
+      {!named ? (
         <Text>{noMatchWinnerSentence(winners, { allSeasons, seasonOnImage })}</Text>
-      ) : (
+      ) : shown.length === 0 ? null : (
         <TopScorersTable
           caption={`De top ${shortListPlaces} van de spelers die de meeste zeges van sc Heerenveen beslisten, in ${competitionWords(
             competition,
             matches.map((match) => match.competition),
           )}`}
           figure={decidedColumn}
-          rows={allSeasons ? countRows(top) : oneEach(matchWinnerRowsOf({ all: top, winsOf }, new Map(), reportHrefs))}
+          rows={
+            allSeasons ? countRows(shown) : oneEach(matchWinnerRowsOf({ all: shown, winsOf }, new Map(), reportHrefs))
+          }
         />
       )}
+      {rest === null ? null : <Text>{rest}</Text>}
       <DataLine missing={matchWinnersSentences(winners)} />
-      {allSeasons && top.length > 0 && (
+      {allSeasons && named && (
         <ListLink competition={competition} path={allMatchWinnersPath}>
           {all.length === 1 ? 'De matchwinnaar' : `Alle ${formatNumber(all.length)} matchwinnaars`}
         </ListLink>

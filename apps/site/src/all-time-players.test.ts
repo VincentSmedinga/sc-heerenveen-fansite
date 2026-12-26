@@ -185,14 +185,14 @@ describe('hattricksOf', () => {
     ]
     const { top } = hattricksOf(matches, 'all')
 
-    expect(top.map(({ position, scorer, times }) => [position, scorer.player, times])).toEqual([
-      [1, 'Alfa', 2],
-      [2, 'Beta', 1],
-      [2, 'Delta', 1],
-      [2, 'Eta', 1],
-      [2, 'Gamma', 1],
-      [2, 'Theta', 1],
-      [2, 'Zeta', 1],
+    expect(top.shown.map(({ position, scorer, times }) => [position, scorer.player, times])).toEqual([[1, 'Alfa', 2]])
+    expect(top.left.map(({ position, scorer }) => [position, scorer.player])).toEqual([
+      [2, 'Beta'],
+      [2, 'Delta'],
+      [2, 'Eta'],
+      [2, 'Gamma'],
+      [2, 'Theta'],
+      [2, 'Zeta'],
     ])
   })
 
@@ -219,14 +219,17 @@ describe('penaltiesOf', () => {
     )
 
     expect(total).toBe(3)
-    expect(top.map(({ position, scorer, times }) => [position, scorer.player, times])).toEqual([
+    expect(top.shown.map(({ position, scorer, times }) => [position, scorer.player, times])).toEqual([
       [1, 'Alfa', 2],
       [2, 'Beta', 1],
     ])
   })
 
   it('has nothing when no match has a penalty', () => {
-    expect(penaltiesOf([inSeason('2010/11', [goal('Alfa')])], 'all')).toEqual({ top: [], total: 0 })
+    expect(penaltiesOf([inSeason('2010/11', [goal('Alfa')])], 'all')).toEqual({
+      top: { left: [], shown: [] },
+      total: 0,
+    })
   })
 })
 
@@ -238,7 +241,7 @@ describe('countRows', () => {
     )
 
     expect(
-      countRows(top).map(({ goals, players, position }) => [position, goals, players.map((p) => p.player)]),
+      countRows(top.shown).map(({ goals, players, position }) => [position, goals, players.map((p) => p.player)]),
     ).toEqual([[1, 1, ['Alfa', 'Beta']]])
   })
 })
@@ -485,7 +488,7 @@ describe('squadSeasonsOf', () => {
   ])
 
   it('counts the seasons of a person once, also for a person who left and came back', () => {
-    const rows = squadSeasonsOf(
+    const { rows } = squadSeasonsOf(
       new Map([
         [1, ['1993/94', '1994/95', '1994/95', '2003/04']],
         [2, ['2000/01']],
@@ -501,7 +504,7 @@ describe('squadSeasonsOf', () => {
   })
 
   it('puts players with the same number of seasons in one place, by name, and keeps the first five places', () => {
-    const rows = squadSeasonsOf(
+    const { rows } = squadSeasonsOf(
       new Map([
         [1, ['2000/01']],
         [2, ['2000/01']],
@@ -517,9 +520,20 @@ describe('squadSeasonsOf', () => {
     ])
   })
 
+  it('leaves a group of four on the edge out, with the seasons each of them has', () => {
+    const many = new Map([1, 2, 3, 4, 5, 6].map((id) => [id, person('Speler', `Nummer${id}`)]))
+    const found = squadSeasonsOf(
+      new Map([1, 2, 3, 4, 5, 6].map((id) => [id, id <= 2 ? ['2000/01', '2001/02'] : ['2000/01']])),
+      many,
+    )
+
+    expect(found.rows.map(({ position }) => position)).toEqual([1])
+    expect(found.left).toEqual({ count: 4, seasons: 1 })
+  })
+
   it('leaves out a person without a name, and gives nothing when nobody was in a squad', () => {
-    expect(squadSeasonsOf(new Map([[9, ['2000/01']]]), people)).toEqual([])
-    expect(squadSeasonsOf(new Map(), people)).toEqual([])
+    expect(squadSeasonsOf(new Map([[9, ['2000/01']]]), people).rows).toEqual([])
+    expect(squadSeasonsOf(new Map(), people).rows).toEqual([])
   })
 })
 

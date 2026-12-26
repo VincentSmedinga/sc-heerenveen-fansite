@@ -101,3 +101,39 @@ describe('the card Assists under the limit (#2609)', () => {
     expect(card(figuresData)).toContain('<table')
   })
 })
+
+describe('a group too large for the top five on a card (#2611)', () => {
+  const scorers = (count: number, values: (index: number) => Parameters<typeof reportPlayer>[2]) => ({
+    ...figuresData,
+    players: Array.from({ length: count }, (_, index) => reportPlayer(index + 1, `Speler ${index + 1}`, values(index))),
+  })
+  const htmlOf = (figure: 'assists' | 'cards' | 'substituteGoals', figures: typeof figuresData) =>
+    withoutIcons(renderToStaticMarkup(<RankingCard {...common} competition="all" figure={figure} figures={figures} />))
+
+  it('says it after the table, in the words of the figure', () => {
+    const figures = scorers(9, (index) => ({ yellowCards: index === 0 ? 3 : 1 }))
+    const html = htmlOf('cards', figures)
+
+    expect(html).toMatch(/<\/table>.*<p[^>]*>en 8 spelers met één kaart<\/p>/s)
+  })
+
+  it('says only the sentence when the first group is already too large', () => {
+    const html = htmlOf(
+      'assists',
+      scorers(6, () => ({ assists: 2 })),
+    )
+
+    expect(html).toContain('>6 spelers met 2 assists</p>')
+    expect(html).not.toContain('<table')
+    expect(html).not.toContain('gaven een assist')
+  })
+
+  it('keeps the goals of all substitutes above the sentence', () => {
+    const figures = { ...scorers(6, () => ({ substituteGoals: 1 })), goalsFor: 48 }
+    const html = htmlOf('substituteGoals', figures)
+
+    expect(html).toContain('Invallers maakten 6 van de 48 doelpunten.')
+    expect(html).toContain('>6 spelers met één doelpunt</p>')
+    expect(html).not.toContain('<table')
+  })
+})

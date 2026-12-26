@@ -860,7 +860,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
         expect(card).toContain('minuten per doelpunt')
         expect(card).toMatch(/1 Jan Aal 3 87 /)
         expect(card).toMatch(/2 Jan Cel 1 90 /)
-        expect(card).toMatch(/3 Jan Dom 1 – niet bekend/)
+        expect(card).toMatch(/gedeeld 2 Jan Dom 1 – niet bekend/)
         expect(card).not.toContain('per wedstrijd')
       })
 

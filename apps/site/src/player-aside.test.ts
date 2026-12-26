@@ -51,7 +51,7 @@ describe('the side column of a player', () => {
       assistGiver: undefined,
       competitions: undefined,
       europe: undefined,
-      opponents: [],
+      opponents: { left: [], shown: [] },
     })
     expect(playerAsideOf([seasonOf('2003/04')], {}, false).competitions).toBeUndefined()
   })
@@ -191,15 +191,16 @@ describe('the side column of a player', () => {
       false,
     )
 
-    expect(aside.opponents.map(({ goals, name }) => [name, goals])).toEqual([
+    expect(aside.opponents.shown.map(({ goals, name }) => [name, goals])).toEqual([
       ['BBB', 5],
       ['DDDD', 3],
       ['AA', 2],
       ['EEEEE', 2],
+      ['FFFFFF', 2],
     ])
     expect(
       playerAsideOf([seasonOf('2004/05', { goalMoments: [goalIn(matchOf(1, '2004/05'))] })], nothing, false).opponents,
-    ).toEqual([])
+    ).toEqual({ left: [], shown: [] })
   })
 
   it('names who gave him the most assists, with at least two, and nobody when two tie', () => {

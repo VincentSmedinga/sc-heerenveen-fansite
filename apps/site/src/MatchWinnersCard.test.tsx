@@ -16,7 +16,7 @@ const noPlayer: Winners = {
   close: 2,
   followed: 0,
   ownGoals: 0,
-  top: [],
+  top: { left: [], shown: [] },
   wins: 3,
   winsOf: new Map(),
 }
@@ -112,7 +112,10 @@ describe('MatchWinnersCard', () => {
       id: 'person:1',
       scorer: { givenName: 'Pier', player: 'Pier Dader', surname: 'Dader' },
     }
-    const winners = { ...followed, top: [{ id: player.id, position: 1, scorer: player.scorer, times: 3 }] }
+    const winners = {
+      ...followed,
+      top: { left: [], shown: [{ id: player.id, position: 1, scorer: player.scorer, times: 3 }] },
+    }
     const text = textOf({}, winners)
 
     expect(text).toContain('Dader')
@@ -143,7 +146,12 @@ describe('MatchWinnersCard', () => {
   }
   const htmlOf = (count: number, competition: 'all' | 'cup' = 'all') => {
     const all = Array.from({ length: count }, (_, index) => placeOf(`player:${index}`))
-    const winners = { ...followed, all, top: all.slice(0, 1), winsOf: new Map([['player:0', [win]]]) }
+    const winners = {
+      ...followed,
+      all,
+      top: { left: [], shown: all.slice(0, 1) },
+      winsOf: new Map([['player:0', [win]]]),
+    }
 
     return renderToStaticMarkup(
       <MatchWinnersCard allSeasons competition={competition} matches={[]} reportHrefs={new Map()} winners={winners} />,
@@ -173,6 +181,18 @@ describe('MatchWinnersCard', () => {
     expect(html).not.toContain('/matchwinnaars')
   })
 
+  it('says how many share a place in a sentence when they are too many to name, and keeps the link (#2611)', () => {
+    const all = Array.from({ length: 6 }, (_, index) => placeOf(`player:${index}`))
+    const winners = { ...followed, all, top: { left: all, shown: [] } }
+    const html = renderToStaticMarkup(
+      <MatchWinnersCard allSeasons competition="all" matches={[]} reportHrefs={new Map()} winners={winners} />,
+    )
+
+    expect(html).toContain('6 spelers met één beslissende zege')
+    expect(html).not.toContain('<table')
+    expect(html).toContain('href="/spelers/doelpunten/matchwinnaars"')
+  })
+
   describe('the list of matches on the card of a season', () => {
     const later: Win = {
       ...win,
@@ -192,7 +212,7 @@ describe('MatchWinnersCard', () => {
             winners={{
               ...followed,
               all: [placeOf('name:dader')],
-              top: [placeOf('name:dader')],
+              top: { left: [], shown: [placeOf('name:dader')] },
               winsOf: new Map([['name:dader', wins]]),
             }}
           />,
@@ -235,7 +255,7 @@ describe('MatchWinnersCard', () => {
           winners={{
             ...followed,
             all: places,
-            top: places,
+            top: { left: [], shown: places },
             winsOf: new Map([
               ['name:ander', [later]],
               ['name:dader', [win]],

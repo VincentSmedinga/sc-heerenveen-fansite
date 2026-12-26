@@ -5,6 +5,7 @@ import type { PlayerAside as PlayerAsideData } from './player-aside'
 
 import { opponentsPath } from './opponents'
 import { playerHref } from './player-address'
+import { amountOf, restSentence } from './top-places'
 
 /** The ids of the headings that name the cards of the side column. */
 export const playerAsideIds = {
@@ -15,7 +16,8 @@ export const playerAsideIds = {
 
 /**
  * The side column of the page of a player (#1086): the results with him on top (#2474), the
- * goals or matches by competition, the two charts (#1117), the clubs he scored against most,
+ * goals or matches by competition, the two charts (#1117), the clubs he scored against most
+ * (see `TopClubs`),
  * more figures, the stories of fans (#2233) and the credit at the bottom. The goals against us
  * are in the card Tegen ons of the main column (#1545), his first goal in the card Mijlpalen
  * (#2475). A card with nothing to show is left out.
@@ -84,18 +86,12 @@ export function PlayerAside({
         </Card>
       )}
       {charts}
-      {opponents.length === 0 ? null : (
+      {opponents.shown.length + opponents.left.length === 0 ? null : (
         <Card aria-labelledby={playerAsideIds.opponents} surface="soft">
           <Heading id={playerAsideIds.opponents} level={2}>
             Vaakst raak tegen
           </Heading>
-          <FigureList as="ol">
-            {opponents.map(({ goals, name, slug }) => (
-              <FigureList.Item figure={goals} key={slug}>
-                <Link href={`${opponentsPath}/${slug}`}>{name}</Link>
-              </FigureList.Item>
-            ))}
-          </FigureList>
+          <TopClubs clubs={opponents} />
         </Card>
       )}
       {!facts ? null : (
@@ -127,5 +123,52 @@ export function PlayerAside({
       {stories}
       {credit}
     </Page.Section>
+  )
+}
+
+/**
+ * The clubs a player scored against most: a list with the sentence for a group it leaves out.
+ * One or two clubs are no ranking, so they are a sentence with links (#2611).
+ */
+function TopClubs({ clubs: { left, shown } }: { clubs: PlayerAsideData['opponents'] }) {
+  const link = ({ name, slug }: (typeof shown)[number]) => <Link href={`${opponentsPath}/${slug}`}>{name}</Link>
+  const [first, second] = shown
+
+  if (left.length === 0 && first !== undefined && shown.length <= 2) {
+    return (
+      <Text>
+        {first.goals} doelpunten tegen {link(first)}
+        {second === undefined ? null : (
+          <>
+            {' '}
+            en {second.goals} tegen {link(second)}
+          </>
+        )}
+      </Text>
+    )
+  }
+
+  return (
+    <>
+      {shown.length === 0 ? null : (
+        <FigureList as="ol">
+          {shown.map((club) => (
+            <FigureList.Item figure={club.goals} key={club.slug}>
+              {link(club)}
+            </FigureList.Item>
+          ))}
+        </FigureList>
+      )}
+      {left[0] === undefined ? null : (
+        <Text>
+          {restSentence({
+            after: shown.length > 0,
+            amount: amountOf(left[0].goals, 'doelpunt', 'doelpunten'),
+            count: left.length,
+            noun: 'clubs',
+          })}
+        </Text>
+      )}
+    </>
   )
 }

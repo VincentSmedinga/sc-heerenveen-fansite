@@ -7,6 +7,7 @@ import { capitaliseName } from '@fansite/shared/player-name'
 import { isKnownEnough, knownEnoughPercent } from './known-enough'
 import { playerHref } from './player-address'
 import { personNameParts, personSortName } from './player-name'
+import { cutTopPlaces } from './top-places'
 
 // What the cards of the page Spelers work out from the match reports (#832): the lists of the
 // assists, the minutes, the substitutes who scored (#1224), the whole matches, the times off
@@ -14,9 +15,6 @@ import { personNameParts, personSortName } from './player-name'
 // the players. The numbers come from `readPlayerReportStats`, which reads the reports that
 // count (`countsForPlayers`); this file only puts them in order and in the shape the
 // components show.
-
-/** How many places the lists of the assists and the minutes have, as the goal scorers do. */
-export const reportPlaces = 5
 
 /**
  * A figure the lists are for. `substituted` is the times a player came on (the column
@@ -302,8 +300,8 @@ export function goalkeeperRows(players: readonly PlayerReportStats[]): Goalkeepe
  * The places of a list of assists, minutes or another figure of `RankedFigure`: the players
  * with more than nothing, from the most down, equal figures sharing a place (the first of them
  * is the place, so two players on the second place are followed by the fourth). The list is cut
- * to the first five places when `top` is set, and a tie that reaches over the edge keeps all
- * its players, as the goal scorers do. Each place is a row, with every player who shares it.
+ * as every top five when `top` is set (see `cutTopPlaces`): `left` has the rows of a group on
+ * the edge that is too large. Each place is a row, with every player who shares it.
  * For the cards, players who share a place share a row only when they have as many yellow and
  * as many red cards; another split gets a row of its own on the same place. For the goals of
  * substitutes every player has a row of their own, also on a shared place, because only a row
@@ -313,7 +311,7 @@ export function rankedPlaces(
   players: readonly PlayerReportStats[],
   figure: RankedFigure,
   top: boolean,
-): { rows: TopScorersTableRow[]; total: number } {
+): { left: TopScorersTableRow[]; rows: TopScorersTableRow[]; total: number } {
   // The goals and the assists together put the player with more goals first at the same total,
   // and only players with the same goals and assists share a place.
   const tieBreak = (stats: PlayerReportStats) => (figure === 'goalInvolvement' ? stats.goals : 0)
@@ -333,9 +331,6 @@ export function rankedPlaces(
         ? undefined
         : rows.find((row) => row.position === position && row.goals === shown.goals && row.second === shown.second)
 
-    if (top && position > reportPlaces) {
-      continue
-    }
     if (same === undefined) {
       rows.push({ ...shown, players: [player], position })
     } else {
@@ -343,7 +338,13 @@ export function rankedPlaces(
     }
   }
 
-  return { rows, total: counted.length }
+  if (!top) {
+    return { left: [], rows, total: counted.length }
+  }
+
+  const { left, shown } = cutTopPlaces(rows, (row) => row.position, { namesOf: (row) => row.players.length })
+
+  return { left, rows: shown, total: counted.length }
 }
 
 /**

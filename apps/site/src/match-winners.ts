@@ -1,18 +1,11 @@
 import type { TopScorersTableRow } from '@fansite/design-system'
 
-import {
-  type AllTimeMatch,
-  countPlaces,
-  countRows,
-  matchKey,
-  personOfKey,
-  shortListPlaces,
-  yearsAtClub,
-} from './all-time-players'
+import { type AllTimeMatch, countPlaces, countRows, matchKey, personOfKey, yearsAtClub } from './all-time-players'
 import { type CompetitionChoice, countsFor } from './competition'
 import { byClock, goalsAddUp, isScoreCertain } from './goal-score'
 import { formatShortDay } from './match-format'
 import { keyOf, type ScorerGoal, scorerLine } from './matches'
+import { cutTopPlaces } from './top-places'
 
 /**
  * The players who decided the most wins, for the card Matchwinnaars of the theme page
@@ -129,7 +122,7 @@ export function matchWinnerRowsOf(
  * The wins of the matches that count for the choice (`wins`), how many of them are by one goal
  * (`close`) and how many of those we can follow (`followed`), in how many of those an own goal
  * of the opponent decided, and the places of the players who decided a win (equal numbers
- * share a place, then the surname): every place, and the first five. `winsOf` has the wins of
+ * share a place, then the surname): every place, and the top five. `winsOf` has the wins of
  * every player by the id of a place, each the newest first.
  */
 export function matchWinnersOf(matches: readonly WinMatch[], choice: CompetitionChoice) {
@@ -204,7 +197,7 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
   }
 
   const all = countPlaces(perPlayer, Number.POSITIVE_INFINITY)
-  const top = all.filter((place) => place.position <= shortListPlaces)
+  const top = cutTopPlaces(all, (place) => place.position)
   const newestFirst = decided.toSorted((a, b) => b.match.date.localeCompare(a.match.date))
   const winsOf = new Map<string, DecidedWin[]>(all.map((place) => [place.id, []]))
 

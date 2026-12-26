@@ -49,6 +49,7 @@ import { leagueTotalsOf } from './milestones'
 import { playerHref } from './player-address'
 import { type NameParts, personNameParts, personSortName, splitPersonName, textSortName } from './player-name'
 import { getNameBook, readNameBook, withTableNames } from './season-names'
+import { cutTopPlaces } from './top-places'
 
 /** The name of our own club in the table. */
 const ourClub = 'sc Heerenveen'
@@ -1557,20 +1558,11 @@ export function topScorersOf(matches: ScoredMatch[], choice: CompetitionChoice =
   }))
 }
 
-/** How many places the short list of the goal scorers has. */
-export const topScorersPlaces = 5
-
 /**
- * The first places of the list of scorers: everyone who stands in the first five places.
- * Players who share a place all show, so a tie for fifth place gives more than five names, and
- * a tie that starts before it (three players in fourth place) keeps all of them. The list is
- * in the order of `topScorersOf`, so these are its first rows.
+ * The top five of the list of scorers, cut as every top five (see `cutTopPlaces`). The list is
+ * in the order of `topScorersOf`, so `shown` are its first rows.
  */
-export const topFiveOf = (scorers: TopScorer[]): TopScorer[] => firstPlacesOf(scorers, topScorersPlaces)
-
-/** Everyone who stands in the first `places` places, with all who share the last of them. */
-export const firstPlacesOf = (scorers: TopScorer[], places: number): TopScorer[] =>
-  scorers.filter((scorer) => scorer.position <= places)
+export const topFiveOf = (scorers: TopScorer[]) => cutTopPlaces(scorers, (scorer) => scorer.position)
 
 export type Attendance<T extends AttendanceMatch = PublicMatch> = {
   /** The mean of the known numbers above 0, rounded to a whole number. */
