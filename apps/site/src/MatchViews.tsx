@@ -1379,7 +1379,8 @@ export function ScoreCountsView({
   surface?: 'default' | 'soft' | undefined
 }) {
   const played = playedOfCounts(counts)
-  const scores = new Set(counts.map(({ goalsAgainst, goalsFor }) => `${goalsFor}–${goalsAgainst}`)).size
+  // Each score once: a level one that a shoot-out decided is in two tables.
+  const scores = new Set(counts.map(({ goalsAgainst, goalsFor }) => `${goalsFor} for, ${goalsAgainst} against`)).size
   const cut = list !== undefined && isLongScoreList(counts)
 
   return (

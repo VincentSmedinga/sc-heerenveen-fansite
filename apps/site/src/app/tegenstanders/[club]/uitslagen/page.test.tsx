@@ -45,9 +45,8 @@ const render = async (competitie?: string) =>
     }),
   )
 
-const textOf = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
-
 beforeEach(() => {
+  vi.unstubAllEnvs()
   readSearchableMatches.mockResolvedValue([])
 })
 
@@ -59,7 +58,8 @@ describe('the page with every score against a club', () => {
 
     expect(html).toContain('Uitslagen tegen Testclub</h1>')
     expect(html).toContain('href="/tegenstanders/testclub#uitslagen-geteld"')
-    expect(textOf(html)).toContain('Terug naar sc Heerenveen tegen Testclub')
+    // The arrow of the link keeps its first word together in elements of its own.
+    expect(html.replace(/<[^>]+>/g, '')).toContain('Terug naar sc Heerenveen tegen Testclub')
     expect(html.match(/<th scope="row">/g)).toHaveLength(13)
     expect(html).toContain('>13 wedstrijden.</p>')
     expect(html).not.toContain('data-hf-card-share')
@@ -90,6 +90,7 @@ describe('the page with every score against a club', () => {
   })
 
   it('has a title of its own', async () => {
+    vi.stubEnv('SITE_ENV', 'production')
     clubWith(wins(13))
 
     expect(await generateMetadata({ params: Promise.resolve({ club: 'testclub' }) })).toMatchObject({

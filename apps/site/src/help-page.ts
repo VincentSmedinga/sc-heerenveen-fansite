@@ -3,7 +3,7 @@ import { reasonOf } from './errors'
 import { findStoryMatch } from './fans/stories'
 import { storyMatchName } from './fans/story-match'
 import { type HelpRoute, helpRouteOf, parsePagePath } from './help-routes'
-import { getMatchSeasons } from './matches'
+import { getMatchSeasons, hasScoreList } from './matches'
 import { getClubPage, hasClubScorers } from './opponents'
 import { loadPlayerPage } from './player-page'
 import { getPreviewMatch, getPublicReport, getUnknownResultMatch } from './report-data'
@@ -43,10 +43,15 @@ export async function findHelpPage(value: unknown): Promise<HelpPage | undefined
 async function lookUp(path: string, route: HelpRoute): Promise<HelpPage | undefined> {
   switch (route.kind) {
     case 'club':
-    case 'club-scorers': {
+    case 'club-scorers':
+    case 'club-scores': {
       const found = await getClubPage(route.slug)
 
-      if (found === undefined || (route.kind === 'club-scorers' && !hasClubScorers(found.matches))) {
+      if (
+        found === undefined ||
+        (route.kind === 'club-scorers' && !hasClubScorers(found.matches)) ||
+        (route.kind === 'club-scores' && !hasScoreList(found.matches))
+      ) {
         return undefined
       }
 
