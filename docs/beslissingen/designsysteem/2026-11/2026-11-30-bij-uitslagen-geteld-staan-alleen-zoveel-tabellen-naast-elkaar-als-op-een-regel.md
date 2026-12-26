@@ -12,3 +12,4 @@
     CSS rekent daar de breedte van een kolom uit, zonder JavaScript.
     Zelf uit de rijen tellen in het component was het alternatief; dan verandert ook elke andere groep.
   - Het label achter een merkteken staat in een eigen element, zodat het niet breekt en het vakje er bij weinig ruimte boven mag staan.
+- **Later:** zie _Een `DataTable.Group` met `rowLength` zet hoogstens drie tabellen naast elkaar, op vaste plaatsen_ (26 december 2026): de plaatsen staan vast, en op een telefoon van 390 pixels staan ze ook bij alle seizoenen met drie naast elkaar.

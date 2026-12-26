@@ -17,12 +17,12 @@ import {
 } from './player-goal-list'
 import {
   type AppearanceCard,
+  assistsKnownInSeason,
   type CareerMatch,
-  everyReport,
+  coverage,
   playedWholeMatch,
   type PlayerSeasonFacts,
 } from './player-seasons'
-import { involvementMinAssistPercent, reportsCoverSeason } from './report-figures'
 
 /**
  * The lists of a player besides his goals (`player-goal-list.ts`): his assists, his cards and
@@ -121,54 +121,19 @@ export function listCompetitionOptions(facts: PlayerSeasonFacts, kind: ListKind)
   )
 }
 
-/** The played matches of a season in the choice, and how many have a report that counts. */
-function coverage(facts: PlayerSeasonFacts, season: string, choice: CompetitionChoice) {
-  const counts = facts.matchCounts.find((row) => row.season === season)
-  const only = competitionMembers(choice)
-
-  if (only === undefined) {
-    return { complete: everyReport(counts), known: counts?.reported ?? 0, played: counts?.played ?? 0 }
-  }
-
-  const matches = (facts.clubMatches ?? []).filter(
-    (match) => match.season === season && only.includes(match.competition),
-  )
-  const known = matches.filter((match) => match.counted).length
-  // A match without a known result is no played match, so it is not among `clubMatches`.
-  const unknownResult =
-    (counts?.unknownResults ?? 0) > 0 && (counts?.gapCompetitions ?? []).some((c) => only.includes(c))
-
-  return { complete: known === matches.length && !unknownResult, known, played: matches.length }
-}
-
 /**
- * Whether we may miss an assist of a season. A goal without an assist looks like a goal of
- * which we don't know the assist, so a season counts as whole when the reports cover it and at
- * least 70% of the goals that can have an assist has one, as for the card Betrokken bij
- * doelpunten (#2289): penalties and goals with "Geen assist" (#2300) are left out. A season in
- * which we know no assist of anyone is never whole.
+ * Whether we may miss an assist of a season: a season with a played match in the choice of
+ * which the assists are not known well enough (`assistsKnownInSeason`).
  */
 function missingAssists(facts: PlayerSeasonFacts, season: string, choice: CompetitionChoice) {
-  const { known, played } = coverage(facts, season, choice)
+  const only = competitionMembers(choice)
 
-  if (played === 0) {
-    return false
-  }
-
-  const rows = (facts.teamAssists ?? []).filter((row) => row.season === season && countsFor(row.competition, choice))
-  const sum = (figure: 'assisted' | 'goals' | 'known') => rows.reduce((total, row) => total + row[figure], 0)
-
-  return !(
-    sum('known') > 0 &&
-    reportsCoverSeason({ known, played }) &&
-    // Whole numbers, so exactly 70% counts and no rounding decides.
-    sum('assisted') * 100 >= sum('goals') * involvementMinAssistPercent
-  )
+  return coverage(facts, season, only).played > 0 && !assistsKnownInSeason(facts, season, only)
 }
 
 /** Whether we don't know everything of the cards or line-ups of a season in the choice. */
 function missingReports(facts: PlayerSeasonFacts, season: string, choice: CompetitionChoice) {
-  const { complete, played } = coverage(facts, season, choice)
+  const { complete, played } = coverage(facts, season, competitionMembers(choice))
 
   return played > 0 && !complete
 }

@@ -103,8 +103,8 @@ export function meetingsOf(matches: readonly PublicClubMatch[], choice: Competit
  * How much the page of a club needs before a figure takes a shape (the rule "first a lower
  * limit, then a form" of the page Gegevens tonen). With fewer played matches than
  * `figuresMinimum` the record is a sentence and there is no card Uitslagen geteld; with fewer
- * known crowds the card Toeschouwers says each of them in a sentence. A ring and a running
- * average need `ringMinimum` matches. The played matches are those of the choice of
+ * known crowds the card Toeschouwers says each of them in a sentence. The line of a running
+ * average needs `ringMinimum` matches. The played matches are those of the choice of
  * competition.
  */
 export const figuresMinimum = 4

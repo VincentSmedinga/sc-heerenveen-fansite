@@ -16,3 +16,4 @@
 - **Alternatieven:** alle doelpunten in de noemer houden (zoals in #2289); 80% als grens zonder strafschoppen (houdt alleen 2026/27, dat met 29 van 36 doelpunten één doelpunt marge heeft); een zin onder de tabel met de cijfers van het seizoen (de kaart toont het aandeel niet).
 - **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de kaart staat op Doelpunten, en de regel over de strafschoppen geldt daar ook.
 - **Later:** zie _De grens van 70% telt een doelpunt met "Geen assist" niet mee_ en _"Geen assist" kiest de redactie per doelpunt_ (#2300, 25 december 2026): ook zo'n doelpunt telt niet mee in het aandeel, en er is nu een markering per doelpunt.
+- **Later:** zie _Een ranglijst van assists komt pas vanaf 70%_ (25 december 2026): de grens geldt niet alleen voor Betrokken bij doelpunten.

@@ -7,6 +7,7 @@ import { type ClubPage, getClubNews, getClubPage, getClubPlaces, getSourcePages 
 import { getMatchPages } from '#src/report-data'
 import { legendsOf } from '#src/test-legend'
 import { beker, komend, matchSeasons, promovendus, sourcePages, testclub } from '#src/test-opponents'
+import { readSearchableMatches } from '#src/theme-data'
 import { withoutIcons } from '#src/without-icons'
 
 import ClubOpponentPage, { generateMetadata } from './page'
@@ -25,6 +26,7 @@ vi.mock('#src/opponents', async (importOriginal) => ({
 }))
 
 vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
+vi.mock('#src/theme-data', () => ({ readSearchableMatches: vi.fn() }))
 
 // The afternoon of Friday 30 October 2026 in the Netherlands.
 const now = new Date('2026-10-30T13:40:00Z')
@@ -41,6 +43,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(readSearchableMatches).mockReset()
+  vi.mocked(readSearchableMatches).mockResolvedValue([])
   vi.mocked(getClubPage).mockReset()
   vi.mocked(getClubPage).mockImplementation((slug) =>
     Promise.resolve({ 'beker-united': beker, 'komend-fc': komend, 'nieuw-promovendus': promovendus, testclub }[slug]),
@@ -97,7 +101,7 @@ const summaryOf = (page: string): [string, number[]][] => {
 
 /**
  * Testclub with the four matches of the Eredivisie twice: eight there and one in the cup, so
- * the cards have their rings and the card Resultaten sinds its line. It scored 20 and
+ * the card Resultaten sinds has its line. It scored 20 and
  * conceded 7, and 20 and 6 in the Eredivisie.
  */
 const grown: ClubPage = {
@@ -116,7 +120,7 @@ const scoreCardOf = (html: string) => {
   return start === -1 ? '' : html.slice(start, end)
 }
 
-/** How often we won, drew and lost, from the headers of the tables of the score card. */
+/** How often we won, drew and lost, from the captions of the tables of the score card. */
 const sentenceOf = (html: string) => {
   const text = plain(scoreCardOf(html))
   const count = (word: string) => Number(new RegExp(`${word}, (\\d+) keer`).exec(text)?.[1] ?? 0)
@@ -644,7 +648,7 @@ describe('the page of a club', () => {
     )
     // The page has no link to the heading, so the heading is no anchor (they are a promise).
     expect(html).not.toContain('href="#uitslagen-geteld"')
-    // The chart is hidden from a screen reader, which gets the tables: a row for each score.
+    // The bar is hidden from a screen reader, which gets the sentence and the tables.
     expect(plain(scoreCardOf(html))).toMatch(/4–2 , winst 1×/)
   })
 
@@ -678,7 +682,7 @@ describe('the page of a club', () => {
     const league = scoreCardOf(await render('testclub', { competitie: 'eredivisie' }))
 
     expect(sentenceOf(all)).toEqual({ drawn: 1, lost: 1, won: 3 })
-    expect(plain(all)).toContain('Winst 3× Winst, 3 keer')
+    expect(plain(all)).toContain('3 gewonnen, 1 gelijk en 1 verloren.')
     expect(plain(all)).not.toContain(' kennen we ')
     expect(sentenceOf(league)).toEqual({ drawn: 1, lost: 0, won: 3 })
     expect(plain(league)).not.toContain('Verlies')
@@ -689,19 +693,19 @@ describe('the page of a club', () => {
       expect(card).not.toContain('sinds')
       expect(card).not.toContain('in de Eredivisie')
     }
-    // With one competition the card has no table of competitions, so no legend under it.
-    expect(all.lastIndexOf('<p class="hf-meta hf-bar-legend"')).toBeGreaterThan(all.lastIndexOf('</table>'))
+    // The line with the number of matches is the last of the card.
+    expect(plain(all)).toMatch(/5 wedstrijden\.\s*$/)
+    expect(plain(league)).toMatch(/4 wedstrijden\.\s*$/)
   })
 
-  it('gives the header of a table the count for the eye and for a screen reader from one place', async () => {
+  it('heads each table with its outcome and keer, and names it with the count', async () => {
     const card = scoreCardOf(await render())
-    const headers = [...card.matchAll(/<th scope="col">(.*?)<\/th>/g)].map(([, header]) => header ?? '')
+    const headers = [...card.matchAll(/<th [^>]*scope="col"[^>]*>(.*?)<\/th>/g)].map(([, header]) =>
+      plain(header ?? ''),
+    )
 
-    expect(headers.slice(0, 3)).toEqual([
-      '<span aria-hidden="true">Winst 3×</span><span class="hf-visually-hidden">Winst, 3 keer</span>',
-      '<span aria-hidden="true">Gelijk 1×</span><span class="hf-visually-hidden">Gelijk, 1 keer</span>',
-      '<span aria-hidden="true">Verlies 1×</span><span class="hf-visually-hidden">Verlies, 1 keer</span>',
-    ])
+    expect(headers.slice(0, 6)).toEqual(['Winst', 'keer', 'Gelijk', 'keer', 'Verlies', 'keer'])
+    expect(card).toContain('<caption class="hf-visually-hidden">Winst, 3 keer</caption>')
   })
 
   it('has the card from four played matches on, without a line about what is unknown', async () => {
@@ -740,19 +744,12 @@ describe('the page of a club', () => {
       expect(card.indexOf('Winst')).toBeLessThan(card.lastIndexOf('<table'))
     })
 
-    it('adds the competitions up to the matches of the card, for both choices', async () => {
-      for (const [searchParams, played] of [
-        [{}, 5],
-        [{ competitie: 'eredivisie' }, 8],
-      ] as const) {
-        vi.mocked(getClubPage).mockResolvedValue(played === 8 ? grown : testclub)
+    it('adds the competitions up to the matches of the card', async () => {
+      const html = await render()
+      const { drawn, lost, won } = sentenceOf(html)
 
-        const html = await render('testclub', searchParams)
-        const { drawn, lost, won } = sentenceOf(html)
-
-        expect(competitionsOf(html).reduce((sum, [, count]) => sum + count, 0)).toBe(played)
-        expect(drawn + lost + won).toBe(played)
-      }
+      expect(competitionsOf(html).reduce((sum, [, count]) => sum + count, 0)).toBe(5)
+      expect(drawn + lost + won).toBe(5)
     })
 
     it('puts the competitions with the same number in the order of the site', async () => {
@@ -780,13 +777,13 @@ describe('the page of a club', () => {
       ])
     })
 
-    it('has one row for one competition from eight matches on', async () => {
+    it('has no table of competitions for one competition, however many matches', async () => {
       vi.mocked(getClubPage).mockResolvedValue({ ...testclub, matches: grown.matches.slice(1) })
 
-      expect(competitionsOf(await render())).toEqual([['Eredivisie', 8]])
+      expect(competitionsOf(await render())).toEqual([])
     })
 
-    it('has a second chart with the goals scored and conceded of the same matches, for both choices', async () => {
+    it('has a second bar with the goals scored and conceded of the same matches, for both choices', async () => {
       vi.mocked(getClubPage).mockResolvedValue(grown)
 
       const all = await render()
@@ -795,21 +792,18 @@ describe('the page of a club', () => {
       // Twice 3–0, 1–1, 2–0 and 4–2 in the Eredivisie, and 0–1 in the cup.
       expect(goalsOf(all)).toEqual({ against: 7, for: 20 })
       expect(goalsOf(league)).toEqual({ against: 6, for: 20 })
-      expect(scoreCardOf(all).match(/<div aria-hidden="true" class="hf-donut-chart[ "]/g)).toHaveLength(2)
-      expect(scoreCardOf(all)).toContain('hf-donut-chart-small')
-      // The small chart has the caption Doelsaldo above it and the goals in the hole.
-      expect(plain(scoreCardOf(all))).toMatch(/Doelsaldo\s*20–7/)
-      expect(plain(scoreCardOf(league))).toMatch(/Doelsaldo\s*20–6/)
-      expect(scoreCardOf(all)).not.toContain('>Voor<')
+      expect(scoreCardOf(all).match(/<div aria-hidden="true" class="hf-split-bar /g)).toHaveLength(2)
+      expect(scoreCardOf(all)).not.toContain('hf-donut-chart')
+      expect(plain(scoreCardOf(all))).toMatch(/Doelpunten\s.*voor\s*tegen/)
     })
 
-    it('says the goals as text for a screen reader, right after the charts and before the tables', async () => {
+    it('says the goals as text for a screen reader, right after their bar and before the tables', async () => {
       vi.mocked(getClubPage).mockResolvedValue(grown)
 
       const card = scoreCardOf(await render())
       const sentence = card.indexOf('<p class="hf-visually-hidden">Doelpunten: 20 voor, 7 tegen.</p>')
 
-      expect(sentence).toBeGreaterThan(card.lastIndexOf('hf-donut-chart-small'))
+      expect(sentence).toBeGreaterThan(card.lastIndexOf('hf-split-bar-legend'))
       expect(sentence).toBeLessThan(card.indexOf('<table'))
     })
   })
@@ -1076,7 +1070,8 @@ describe('the matches that are still to come on the page of a club', () => {
     const html = await render()
 
     expect(linesOf(html)).toEqual([])
-    expect(html).not.toMatch(/<h3/)
+    // The only subheading is the one of the goals in Uitslagen geteld.
+    expect(html.match(/<h3[^>]*>.*?<\/h3>/g)?.map(plain)).toEqual(['Doelpunten'])
   })
 
   it('does not count a match that has begun without a result as to come, but keeps one that is called off', async () => {
@@ -1767,26 +1762,34 @@ describe('the page of a club we played a few times', () => {
     expect(html).not.toContain('uitslagen-geteld')
   })
 
-  it.each([4, 7])(
-    'has the table of %i matches, and the results without rings, with the goals in a sentence',
+  it.each([4, 8])(
+    'has the table of %i matches, and the results with a bar for the matches and the goals',
     async (count) => {
       const html = await renderPlayed(count)
       const card = cardOf(html, 'uitslagen-geteld')
 
       expect(cardOf(html, 'onze-uitslagen')).toContain('<table')
-      expect(card).toContain('<table')
-      // No ring, and no swatch that would be the key to one.
       expect(card).not.toContain('hf-donut-chart')
-      expect(card).toContain(`<p>Doelpunten: ${count * 2} voor, 0 tegen.</p>`)
+      expect(card.match(/class="hf-split-bar /g)).toHaveLength(2)
+      expect(card).toContain(`>Doelpunten: ${count * 2} voor, 0 tegen.</p>`)
       expect(card).not.toContain('De competities van deze wedstrijden')
     },
   )
 
-  it('has the rings from eight matches on', async () => {
-    const card = cardOf(await renderPlayed(8), 'uitslagen-geteld')
+  it('links each score to the search, for this club and the chosen competition', async () => {
+    const won = { clubSlug: 'testclub', competition: 'eredivisie', goalsAgainst: 0, goalsFor: 2 }
+    vi.mocked(readSearchableMatches).mockResolvedValue([won, won, { ...won, clubSlug: 'sparta' }] as Awaited<
+      ReturnType<typeof readSearchableMatches>
+    >)
 
-    expect(card).toContain('hf-donut-chart')
-    expect(card).toContain('De competities van deze wedstrijden')
+    const card = cardOf(await renderPlayed(4, 0, { competitie: 'eredivisie' }), 'uitslagen-geteld')
+
+    expect(card).toContain('href="/wedstrijden/zoeken?tegen=testclub&amp;')
+    expect(card).toContain(', toon de 2 wedstrijden met 2–0, winst')
+  })
+
+  it('has no card of the results with three matches', async () => {
+    expect(await renderPlayed(3)).not.toContain('uitslagen-geteld')
   })
 
   it.each([

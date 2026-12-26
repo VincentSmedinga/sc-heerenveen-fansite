@@ -8,3 +8,4 @@
   De grens is die van de kaart Betrokken bij doelpunten.
 - **Alternatieven:** de zin altijd tonen.
 - **Later:** zie _De grens van 70% telt een doelpunt met "Geen assist" niet mee_ en _"Geen assist" kiest de redactie per doelpunt_ (#2300, 25 december 2026): ook zo'n doelpunt telt niet mee in het aandeel, en er is nu een markering per doelpunt.
+- **Later:** zie _Een ranglijst van assists komt pas vanaf 70%_ (25 december 2026): dezelfde grens geldt nu ook voor de kaarten Assists, de tabellen en de cijfers van een speler.

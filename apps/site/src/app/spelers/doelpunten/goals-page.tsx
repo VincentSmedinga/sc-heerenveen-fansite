@@ -27,8 +27,8 @@ import {
 import { keyedBySeason, readBirthDates, readSeasonReportHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
 import { hattricksAndPenaltiesCard, SeasonHattricksAndPenaltiesCard } from '#src/PlayerGoalsCards'
-import { reportsCoverSeason } from '#src/report-figures'
-import { loadReportFigures, loadReportSeasons, seasonHasGoalInvolvement } from '#src/report-page-data'
+import { hasGoalInvolvement, reportsCoverSeason } from '#src/report-figures'
+import { loadReportFigures, loadReportSeasons } from '#src/report-page-data'
 import { RankingCard } from '#src/ReportFiguresCards'
 import { scorerMatchesOf } from '#src/scorer-matches'
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
@@ -64,6 +64,7 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
  *
  * Assists, Betrokken bij doelpunten, Invallers die scoorden and the column minutes per goal of
  * Doelpuntenmakers come from the match reports of the season, which the page reads once more.
+ * Under the limit of the assists (#2609) the card Assists has a sentence in place of its list.
  * Assists and Invallers die scoorden are there for a season with a report that counts;
  * Betrokken bij doelpunten for a season with enough assists (`hasGoalInvolvement`), judged on
  * the whole season; the minutes per goal when the reports cover half of the matches of the
@@ -146,7 +147,10 @@ const readPlayerGoalsPage = cache(
     // are an extra: when the reports can't be read, the page has the cards it had without them.
     const figures = await loadReportFigures(playerGoalsPath, season, competition)
     const withReports = figures !== undefined && figures.seasonHasReports
-    const involvement = withReports && (await seasonHasGoalInvolvement(playerGoalsPath, season, competition, figures))
+    // The cards that judge the assists take the whole season, whatever the reader chose.
+    const whole =
+      !withReports || competition === 'all' ? figures : await loadReportFigures(playerGoalsPath, season, 'all')
+    const involvement = withReports && whole !== undefined && hasGoalInvolvement(whole)
     const reportSeasons =
       figures !== undefined && !figures.seasonHasReports ? await loadReportSeasons(playerGoalsPath) : undefined
     const { doubles, hattricks } = specialGoalsOf(data.matches, competition)
@@ -168,6 +172,7 @@ const readPlayerGoalsPage = cache(
             seasonOnImage: imageSeason,
             substituteMatches: { matches: data.matches, reportHrefs: matchHrefs },
             surface,
+            ...(whole === undefined ? {} : { whole }),
           })
     const hasRecords = Object.keys(records).length > 0
     const withMinutes = withReports && reportsCoverSeason(figures)
@@ -198,7 +203,8 @@ const readPlayerGoalsPage = cache(
           surface: 'default',
         }),
       ),
-      pageCard('assists', 'Assists', withReports ? ranking('assists', 'default') : null),
+      // Without the figures of the whole season nobody can say whether there is a list.
+      pageCard('assists', 'Assists', withReports && whole !== undefined ? ranking('assists', 'default') : null),
       pageCard('betrokken', 'Betrokken', involvement ? ranking('goalInvolvement', 'default') : null),
     )
     const side = pageCards(

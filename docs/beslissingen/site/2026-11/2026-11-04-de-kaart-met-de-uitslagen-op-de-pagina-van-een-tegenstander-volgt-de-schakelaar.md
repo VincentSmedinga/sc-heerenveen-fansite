@@ -10,3 +10,4 @@
 - **Alternatieven:** altijd alleen de Eredivisie (de donut zou de rest van de pagina tegenspreken zodra de beker meetelt).
 - **Later:** zie _Een staafje is een wedstrijd van de Eredivisie, twee per seizoen, op een as van seizoenen_ (4 november 2026).
   De kaart Resultaten sinds volgt de schakelaar niet en telt de Eredivisie, ook bij Alle wedstrijden; de zin onder de grafiek zegt dat.
+- **Later:** zie _Uitslagen geteld is een balk en drie tabellen, zonder ring_ (25 december 2026): de kaart heeft geen donut meer en volgt de schakelaar nog steeds.

@@ -157,7 +157,7 @@ describe('the figures of the matches', () => {
     expect(html).toContain('Alle 1.001 wedstrijden')
   })
 
-  it('writes the counts of the scores in the headers, the cells and the ring', () => {
+  it('writes the counts of the scores in the bar, the captions and the cells', () => {
     const html = renderToStaticMarkup(
       <ScoreCountsView
         counts={[{ count: 1200, goalsAgainst: 0, goalsFor: 1, outcome: 'win' }]}
@@ -166,12 +166,12 @@ describe('the figures of the matches', () => {
       />,
     )
 
-    expect(html).toContain('Winst 1.200×')
+    expect(html).toContain('>1.200</span>')
     expect(html).toContain('Winst, 1.200 keer')
     expect(html).toContain('>1.200×<')
+    expect(html).toContain('1.200 gewonnen, 0 gelijk en 0 verloren.')
     expect(html).toContain('Doelpunten: 1.892 voor, 1.817 tegen.')
-    expect(html).toContain('>1.892–1.817<')
-    expect(html).toMatch(/hf-donut-chart-total" style="[^"]*">1\.200</u)
+    expect(html).toContain('>1.892</span>')
   })
 
   it('writes the goals under the card with the goals per line', () => {

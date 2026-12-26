@@ -40,7 +40,7 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
   const figures = (figuresByLine[line ?? 'none'] as readonly FigureId[]).flatMap((id): Figure[] => {
     switch (id) {
       case 'assists':
-        return counted(seasons, (season) => season.assists, 'assist', 'assists', 'assists')
+        return assistsFigure(seasons)
       case 'cleanSheets':
         return counted(seasons, (season) => season.cleanSheets, 'keer de nul', 'keer de nul', 'keer de nul')
       case 'concededPerMatch': {
@@ -85,6 +85,24 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
         figures: figures.map(({ figure, label }) => ({ figure, label })),
         note: noteOf(seasons, figures, line),
       }
+}
+
+/**
+ * The assists we know, over all seasons (#2609). When we may miss one in a season, the line
+ * says so, and without a known assist there is no figure: it would be a nought we don't know.
+ */
+function assistsFigure(seasons: readonly PlayerSeason[]): Figure[] {
+  const figures = counted(seasons, (season) => season.assists, 'assist', 'assists', 'assists')
+
+  if (!seasons.some((season) => season.assistsPartly)) {
+    return sumOf(seasons, (season) => season.assists) === 0 && seasons.some((season) => season.assists === undefined)
+      ? []
+      : figures
+  }
+
+  return sumOf(seasons, (season) => season.assists) === 0
+    ? []
+    : figures.map((figure) => ({ ...figure, limit: 'niet allemaal bekend' }))
 }
 
 /** A figure that is the sum over the seasons that have it, or nothing when none has it. */

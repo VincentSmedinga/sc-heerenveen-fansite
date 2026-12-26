@@ -1264,7 +1264,6 @@ await withEmptyDatabase((database) =>
       resultsHtml,
       /<div aria-label="Welke wedstrijden"[^>]*>.*?href="\/wedstrijden\/resultaten\?competitie=beker"/s,
     )
-    assert.match(resultsHtml, /<div class="hf-donut-chart-with-tables">/)
     assert.match(resultsHtml, /Grootste overwinning/)
     assert.match(resultsHtml, closedSourcesDisclosure)
     assert.doesNotMatch(resultsHtml, /action=history/)
@@ -1314,13 +1313,13 @@ await withEmptyDatabase((database) =>
       resultsHtml,
       /<th class="hf-numeric" scope="col"><span title="Thuis"><svg .*?<\/svg><span class="hf-visually-hidden">thuis<\/span><\/span><\/th><th class="hf-numeric" scope="col"><span title="Uit"><svg .*?<\/svg><span class="hf-visually-hidden">uit<\/span>/,
     )
-    // How often each score was played: the chart with the counts round the ring (hidden from a
-    // screen reader), and the tables that are its key, one for each outcome with its count in
-    // the header, and the outcome in words for each score. A score is a link to the search of
-    // matches when it finds some, with where it goes said after it.
+    // How often each score was played: the bar of the matches won, drawn and lost (hidden from
+    // a screen reader, which gets the sentence), and a table for each outcome, with the count
+    // in its caption. A score is a link to the search of matches when it finds some, with where
+    // it goes and the outcome said after it.
     assert.match(
       resultsHtml,
-      /<h2[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h2>.*?<div aria-hidden="true" class="hf-donut-chart hf-donut-chart-values-[a-z]+">.*?<div class="hf-data-table-group hf-data-table-group-fit"[^>]*>.*?<th scope="col"><span aria-hidden="true">Winst \d+×<\/span><span class="hf-visually-hidden">Winst, \d+ keer<\/span><\/th>.*?<th scope="row"><span aria-hidden="true" class="hf-donut-chart-swatch [^"]*" style="--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"><\/span><span class="hf-data-table-marked">(?:<a href="\/wedstrijden\/zoeken\?[^"]*">)?\d+–\d+(?:<span class="hf-visually-hidden">, toon de [^<]*<\/span><\/a>)?<\/span><span class="hf-visually-hidden">, (?:winst|gelijk|verlies)<\/span><\/th>/s,
+      /<h2[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h2>(?:(?!<\/section>).)*?<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers">.*?<div class="hf-data-table-group hf-data-table-group-fit"[^>]*>.*?<caption class="hf-visually-hidden">Winst, \d+ keer<\/caption>.*?<th scope="row">(?:<a href="\/wedstrijden\/zoeken\?[^"]*">\d+–\d+<span class="hf-visually-hidden">, toon de [^<]*, winst<\/span><\/a>|\d+–\d+<span class="hf-visually-hidden">, winst<\/span>)<\/th>/s,
     )
     // The card Per dag en tijd (#1822, #2155): the server sends the table of the days, with a
     // row for each day we played and the day as the header of its row, and no controls.
@@ -2001,7 +2000,11 @@ await withEmptyDatabase((database) =>
     )
     // Assists is white, after Doelpuntenmakers; Betrokken bij doelpunten is not there, nor the
     // minutes per goal of Doelpuntenmakers, and no season without reports has the line.
-    assert.match(playerGoalsCard(playerGoalsHtml, 'assists'), /^<section class="hf-card hf-card-shareable"/)
+    // The reports cover too little of the made-up season for a ranking of assists (#2609): the
+    // card has one sentence, and no table or button for an image.
+    assert.match(playerGoalsCard(playerGoalsHtml, 'assists'), /^<section class="hf-card" aria-labelledby="assists">/)
+    assert.match(playerGoalsCard(playerGoalsHtml, 'assists'), /kennen we er bij \d+ de assist\./)
+    assert.doesNotMatch(playerGoalsCard(playerGoalsHtml, 'assists'), /<table/)
     assert.ok(!playerGoalsHtml.includes('aria-labelledby="betrokken"'), 'the made-up season has too few goals')
     assert.doesNotMatch(playerGoalsCard(playerGoalsHtml, 'doelpuntenmakers'), /minuten per doelpunt/)
     assert.doesNotMatch(playerGoalsHtml, /hebben we geen opstellingen, dus er staan geen assists en invallers/)
@@ -2354,11 +2357,9 @@ await withEmptyDatabase((database) =>
     assert.equal(allPlayersByAssists.match(/aria-sort=/g)?.length, 1)
     // The cards of Speeltijd link to the table (#2310), each to the column of its own: the page
     // behind the link of the assists and the one behind Minuten start on that column.
-    // The card Assists moved to Doelpunten (#2311), and took its link along.
-    for (const [column, text, pageHtml] of [
-      ['assists', 'Alle spelers op assists', playerGoalsHtml],
-      ['minuten', 'Alle spelers op minuten', playingTimeHtml],
-    ]) {
+    // The card Assists is on Doelpunten (#2311) and has no list here, so no link either.
+    assert.ok(!playerGoalsHtml.includes('sorteer=assists'))
+    for (const [column, text, pageHtml] of [['minuten', 'Alle spelers op minuten', playingTimeHtml]]) {
       const href = `/spelers/speeltijd/alle-spelers?sorteer=${column}`
       assert.ok(
         [...pageHtml.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/gs)].some(
@@ -2630,15 +2631,14 @@ await withEmptyDatabase((database) =>
     assert.ok(clubPlaces.indexOf(seasonsAgo(2)) < clubPlaces.indexOf(seasonsAgo(3)))
     assert.doesNotMatch(clubPlaces.slice(0, clubPlaces.indexOf('</section>')), new RegExp(`>${seasonOf(new Date())}<`))
     assert.match(clubPlaces, /Alleen de Eredivisie/)
-    // Testdorp FC has five matches, fewer than the eight a ring needs: the card has the goals
-    // in a sentence and the counts in the headers, without charts, and with one competition no
-    // table of competitions.
+    // Testdorp FC has five matches: the card has a bar for the matches and one for the goals,
+    // each with its sentence, and with one competition no table of competitions.
     const scoreCard = clubHtml.slice(clubHtml.indexOf('id="uitslagen-geteld"'))
     const scores = scoreCard.slice(0, scoreCard.indexOf('</section>'))
 
     assert.match(
       scores,
-      /<p>Doelpunten: \d+ voor, \d+ tegen\.<\/p>.*?<th scope="col"><span aria-hidden="true">\w+ \d+×/s,
+      /hf-split-bar-numbers.*?\d+ gewonnen, \d+ gelijk en \d+ verloren\.<\/p>.*?>Doelpunten<\/h3>.*?>Doelpunten: \d+ voor, \d+ tegen\.<\/p>.*?<table/s,
     )
     assert.doesNotMatch(scores, /hf-donut-chart|>Competitie</)
     assert.doesNotMatch(clubHtml, /\d+ keer (?:gewonnen|gelijk|verloren)/)
@@ -2886,6 +2886,8 @@ await withEmptyDatabase((database) =>
     // every season with reports, and the one that needs more reports.
     const goalsPage = `${origin}/spelers/doelpunten/${lineUpSeasonSlug}`
     const goalsHtml = await (await fetch(goalsPage)).text()
+    // With enough assists the card Assists has its list, and the link to all players.
+    assert.match(goalsHtml, /sorteer=assists"[^>]*>/)
     assert.deepEqual(
       anchorProblems(goalsPage, goalsHtml, [...seasonInvolvementAnchors, ...publishedAnchors['/spelers/doelpunten']]),
       [],

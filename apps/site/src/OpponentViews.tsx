@@ -32,6 +32,8 @@ import {
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
+import type { MatchLinks } from './match-links'
+
 import { type CompetitionChoice, competitionWords } from './competition'
 import { counted, DataLine, missingData } from './DataLine'
 import { ListLink } from './ListPage'
@@ -544,18 +546,23 @@ export function ClubPlacesCard({ name, places }: { name: string; places: readonl
  * The card "Uitslagen geteld" of the page of a club: the card of the page Wedstrijden
  * (`ScoreCountsView`) for the meetings the rest of the page counts, so the figures are those of
  * the row Totaal of `ClubSummaryCard` for either choice. Unlike Wedstrijden it has a second
- * chart with the goals we scored and conceded in those meetings, and under the tables a table
- * of the competitions they were played in, which follows the switch. It is under the summary,
- * in the sidebar, and nothing with fewer than `figuresMinimum` played matches. With fewer than
- * `ringMinimum` it has no rings: the goals are a sentence, and the table of competitions is
- * only there with two competitions or more.
+ * bar with the goals we scored and conceded in those meetings, and under the tables, with two
+ * competitions or more, a table of the competitions they were played in, which follows the
+ * switch. It is under the summary, in the sidebar, and nothing with fewer than
+ * `figuresMinimum` played matches.
  */
-export function ClubScoreCountsCard({ meetings }: { meetings: readonly Meeting[] }) {
+export function ClubScoreCountsCard({
+  meetings,
+  search,
+}: {
+  meetings: readonly Meeting[]
+  /** The links to the matches behind each score, in the search, for this club. */
+  search?: MatchLinks | undefined
+}) {
   if (meetings.length < figuresMinimum) {
     return null
   }
 
-  const rings = meetings.length >= ringMinimum
   const perCompetition = competitionCounts(meetings)
 
   return (
@@ -566,11 +573,11 @@ export function ClubScoreCountsCard({ meetings }: { meetings: readonly Meeting[]
         against: meetings.reduce((sum, meeting) => sum + meeting.goalsAgainst, 0),
         for: meetings.reduce((sum, meeting) => sum + meeting.goalsFor, 0),
       }}
-      rings={rings}
+      search={search}
       source={sourceOf(meetings)}
       surface="soft"
     >
-      {rings || perCompetition.length > 1 ? (
+      {perCompetition.length > 1 ? (
         <DataTable
           caption="De competities van deze wedstrijden en hoeveel wedstrijden er in elke werden gespeeld"
           columns={['Competitie', tableColumns.played]}

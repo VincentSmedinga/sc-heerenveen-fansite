@@ -524,7 +524,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   `NoMatchesYet` is die zin voor een seizoen zonder gespeelde wedstrijd, met de weg naar het vorige seizoen en, behalve op Seizoen (`allSeasons={false}`), naar alle seizoenen, en `ThemeNotice` voor een eigen zin.
 - **De gegevens:** `loadSeasonPage` voor een seizoen, en `loadAllSeasons`, `readSearchableMatches` en de titel en beschrijving uit `src/theme-data.ts`.
   Het lopende seizoen is nooit "niet gevonden".
-- **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, met de ring naast de tabellen waar de kaart breed genoeg is (`DonutChart.WithTables`), en Per dag en tijd (`WeekdaysCard`, met de tellingen `weekdaysOf` en `kickoffHoursOf`), en in de zijkolom Thuis en uit, Records en de kaart "Tegen wie?".
+- **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld en Per dag en tijd (`WeekdaysCard`, met de tellingen `weekdaysOf` en `kickoffHoursOf`), en in de zijkolom Thuis en uit, Records en de kaart "Tegen wie?".
   De punten per wedstrijd tellen elke wedstrijd van de keuze, met de punten voor winst van de pagina (zie _De punten voor winst_).
   Per dag en tijd heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
@@ -829,6 +829,7 @@ De regel is een link als de wedstrijd een eigen pagina heeft (`getReportAddresse
 Eronder staan klein en grijs de competitie en de ronde.
 Elke wedstrijd heeft een dunne lijn erboven en geen opsommingsteken (`List` met `lines`).
 Een kaart zonder gegevens staat er niet.
+Kennen we de assists van het seizoen niet genoeg (zie _Doelpunten van de spelers_), dan heeft de kaart Assists in plaats van de eerste drie plaatsen en de link één zin over wat we weten (#2609).
 Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstrijden van het seizoen een verslag heeft dat telt (`reportsCoverSeason` in `src/report-figures.ts`), en hetzelfde geldt voor het feit over de minuten in "Meer van".
 Een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
 `/spelers` en zijn seizoenen hebben de balk "Op deze pagina:" met een link naar elke kaart, vanaf vijf kaarten (`app/@shortcuts/spelers`, #2489).
@@ -901,7 +902,11 @@ Betrokken bij doelpunten (`#betrokken`, #2289) telt de doelpunten en assists sam
 De kaart staat alleen bij een seizoen waarvan de verslagen genoeg zeggen: ze dekken het seizoen (`reportsCoverSeason`), hebben minstens 10 doelpunten van onze spelers en minstens 70% daarvan heeft een assist (`hasGoalInvolvement` in `src/report-figures.ts`).
 Die doelpunten zijn zonder strafschoppen (#2299), want een strafschop heeft nooit een assist, en eigen doelpunten tellen voor geen speler.
 Bij het aandeel van 70% telt ook een doelpunt met "Geen assist" niet mee (#2300); de ondergrens van 10 doelpunten telt het wel.
-Dat geldt voor het hele seizoen, ook bij een gekozen competitie, die alleen de cijfers verandert (`seasonHasGoalInvolvement`).
+Dat geldt voor het hele seizoen, ook bij een gekozen competitie, die alleen de cijfers verandert.
+Dezelfde grens zegt of de assists van een seizoen bekend genoeg zijn (`assistsKnownEnough`, #2609): de dekking, minstens één bekende assist en 70% van de doelpunten die er een kunnen hebben.
+Daaronder heeft de kaart Assists geen tabel, link of afbeeldingsknop, maar één zin zoals "Van de 50 doelpunten zonder strafschop kennen we er bij 6 de assist." (`partlyKnownAssists`).
+In de tabellen van een selectie is 0 assists dan een streepje; op de pagina van een speler ook in Per seizoen, waar het totaal en het kerngetal zeggen dat niet alles bekend is.
+Op die pagina telt de gekozen competitie, zoals bij zijn lijst met assists, en de cijfers van Wikipedia worden niet beoordeeld.
 Het gemaakte seizoen van de rooktest heeft 8 doelpunten en dus niet de kaart; het seizoen van de opstellingen heeft er 12 met 9 assists en wel.
 Een seizoen zonder verslag heeft onder de kerngetallen één regel met een link naar Speeltijd van het laatste seizoen met opstellingen (`NoReportsLine`), een seizoen met een deel van de verslagen niet: elke kaart zegt zelf van hoeveel wedstrijden het verslag ontbreekt.
 Kunnen de verslagen niet gelezen worden, dan staat de pagina zonder de vier kaarten en zonder de regel, met de kerngetallen van een pagina zonder verslagen, en zegt het log waarom.
@@ -1154,17 +1159,19 @@ Ze heeft acht delen:
   De kaart volgt de schakelaar niet en heeft geen afbeeldingsknop.
   Hij is er alleen als we minstens 4 wedstrijden in de Eredivisie tegen de club speelden (`hasTimeline` en `timelineMinimum`), zonder zin die zegt waarom.
   Bij minder dan acht (`ringMinimum`) heeft hij alleen de staafjes, zonder de lijn (de prop `line` van `FormTimeline`).
-- De kaart "Uitslagen geteld" op het zachte vlak, onder "Resultaten sinds": dezelfde kaart als op Wedstrijden (`ScoreCountsView` in `src/MatchViews.tsx`, met `countScores` uit `src/matches.ts`), met een donutgrafiek en de tabellen van de uitslagen, met het aantal in de kop ("Winst 8×").
+- De kaart "Uitslagen geteld" op het zachte vlak, onder "Resultaten sinds": dezelfde kaart als op Wedstrijden (`ScoreCountsView` in `src/MatchViews.tsx`, met `countScores` uit `src/matches.ts`).
+  Bovenaan staat een balk in delen (`SplitBar`) met het aantal gewonnen, gelijke en verloren wedstrijden, met een legenda.
+  Daaronder staan drie tabellen naast elkaar, Winst, Gelijk en Verlies, met de vaakste uitslag bovenaan.
+  De plek van een uitkomst zonder uitslag blijft leeg.
+  Is er te weinig plaats, zoals op 320 pixels of met grote tekst, dan staan er minder naast elkaar.
+  De tabellen eindigen met de regel met het aantal wedstrijden ("81 wedstrijden.").
+  De balk en de legenda zijn verborgen voor een schermlezer, die de zin "12 gewonnen, 4 gelijk en 3 verloren." hoort.
+  Met minder dan vier wedstrijden staat die zin in plaats van de balk.
   `ClubScoreCountsCard` in `src/OpponentViews.tsx` geeft hem dezelfde wedstrijden als de samenvatting (`meetingsOf`), dus de aantallen kloppen met de rij Totaal, voor beide keuzes van de schakelaar; een bekerwedstrijd die door strafschoppen werd beslist, telt als winst of als verlies.
-  Anders dan op Wedstrijden heeft de kaart naast het eerste diagram een tweede, kleiner donutdiagram (`DonutChart` met `size="small"`) met de doelpunten die we maakten (groen, links) en de tegendoelpunten (rood, rechts) van dezelfde wedstrijden, met het bijschrift "Doelsaldo" erboven en in het gat de doelpunten als "45–31" (`centre`) in een kleinere letter dan het totaal van het eerste diagram.
-  De twee staan naast elkaar in een `DonutChart.Group`, ook op een telefoon van 390 pixels.
-  Is de kaart daar te smal voor, zoals op 320 pixels, dan staat het kleine diagram onder het eerste.
-  Met meer dan 18 uitslagen heeft de eerste ring geen waarden, en blijven de twee ook daar naast elkaar.
-  Het diagram is verborgen voor een schermlezer, die direct na de diagrammen de zin hoort "Doelpunten: 45 voor, 31 tegen.".
-  Onder de tabellen van de uitslagen staat een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
-  Onder de kaart staat niets over het aantal wedstrijden: volledige gegevens zijn stil (zie `DataLine`).
+  Anders dan op Wedstrijden heeft de kaart een tweede balk onder de tussenkop "Doelpunten", met de doelpunten die we maakten (groen) en de tegendoelpunten (rood) van dezelfde wedstrijden.
+  Een schermlezer hoort "Doelpunten: 45 voor, 31 tegen.".
+  Onder de tabellen van de uitslagen staat, bij twee of meer competities, een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
   Een club met minder dan vier gespeelde wedstrijden in de gekozen competitie krijgt de kaart niet.
-  Bij vier tot en met zeven heeft ze alleen de tabellen van de uitslagen, zonder diagrammen en blokjes, met de doelpunten als zin, en de tabel met competities alleen bij twee of meer competities.
 - De kaart "De plek van … en de onze" op het zachte vlak, onder "Uitslagen geteld" (`ClubPlacesCard` in `src/OpponentViews.tsx`): een tabel met per seizoen waarin we allebei in dezelfde competitie eindigden onze eindplek en die van de club, de nieuwste eerst.
   Onze plek komt uit `getFinalPlaces`, die van de club uit `listStandingsPlaces`, gekoppeld via de namen van de club (`clubKeysOf` en `clubPlacesOf` in `src/opponents.ts`), dus ook onder een oude naam.
   Het lopende seizoen telt niet mee en de kaart volgt de schakelaar niet; zonder gemeenschappelijk seizoen is er geen kaart.

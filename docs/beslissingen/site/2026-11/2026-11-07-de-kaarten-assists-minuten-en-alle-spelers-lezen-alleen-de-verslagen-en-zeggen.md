@@ -30,3 +30,4 @@
 - **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): Assists staat op Doelpunten, met dezelfde telling, dezelfde regel over de wedstrijden zonder verslag en dezelfde ankers.
 - **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.
 - **Later:** zie _De tabellen van een selectie hebben geen rijen met alleen nullen: wie niet speelde, staat eronder_ (25 december 2026): de tabel heeft geen rij meer voor wie niet speelde.
+- **Later:** zie _Een ranglijst van assists komt pas vanaf 70%_ en _0 assists in een seizoen onder de grens is een streepje_ (25 december 2026): de kaart Assists toont niet altijd de top 5, en een 0 in de tabel Alle spelers is niet altijd een 0.

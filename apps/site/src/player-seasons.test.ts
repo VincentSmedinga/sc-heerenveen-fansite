@@ -319,3 +319,19 @@ describe('how he played his matches (#1880)', () => {
     expect(without?.playedHow).toBeUndefined()
   })
 })
+
+describe('the assists of a season under the limit (#2609)', () => {
+  const at = (assisted: number) =>
+    playerSeasonsOf({
+      ...none,
+      appearances: [appearance('2003/04')],
+      matchCounts: [{ played: 1, reported: 1, season: '2003/04' }],
+      players: [{ season: '2003/04', shirtNumber: 1 }],
+      teamAssists: [{ assisted, competition: 'Eredivisie', goals: 10, known: assisted, season: '2003/04' }],
+    })[0]
+
+  it('marks a season under 70 per cent, and not one at exactly 70', () => {
+    expect(at(6)?.assistsPartly).toBe(true)
+    expect(at(7)).not.toHaveProperty('assistsPartly')
+  })
+})

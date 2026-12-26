@@ -197,6 +197,7 @@ const readPlayingTimePage = cache(
           figures,
           season,
           seasonOnImage: imageSeason,
+          whole,
           without: without(false),
         }),
       ),

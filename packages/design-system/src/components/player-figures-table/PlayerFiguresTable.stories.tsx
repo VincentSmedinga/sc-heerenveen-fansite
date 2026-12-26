@@ -16,6 +16,7 @@ const meta = preview.meta({
           'Zet hem in `DataTable.More`: waar weinig ruimte is, wachten basis, gewisseld, ingevallen, geel en rood dan achter "Toon meer".',
           'De pagina geeft het bijschrift en de rijen mee, in de volgorde waarin ze staan: het component sorteert niet.',
           'De eerste kolom nummert de rijen in die volgorde, met 1 voor de bovenste speler.',
+          'Weten we de assists van een speler niet, laat `assists` dan weg: de cel toont het rustige streepje.',
           'Hij is gebouwd uit `DataTable`-kolommen uit `tableColumns` en `PlayerName`, in een `Card` onder een kop van niveau 2.',
         ].join('\n'),
       },
@@ -111,4 +112,21 @@ const render = () => (
 export const Default = meta.story({
   name: 'Alle spelers',
   render,
+})
+
+export const UnknownAssists = meta.story({
+  name: 'Met onbekende assists',
+  render: () => (
+    <Card aria-labelledby="alle-spelers-onbekend-kop">
+      <Heading id="alle-spelers-onbekend-kop" level={2}>
+        Alle spelers
+      </Heading>
+      <DataTable.More>
+        <PlayerFiguresTable
+          caption={caption}
+          rows={rows.map((row) => (row.assists === 0 ? { ...row, assists: undefined } : row))}
+        />
+      </DataTable.More>
+    </Card>
+  ),
 })

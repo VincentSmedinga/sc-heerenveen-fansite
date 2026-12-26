@@ -21,9 +21,12 @@ import { type CompetitionChoice, competitionQuery, competitionWords } from './co
 import { DataLine, missingData } from './DataLine'
 import { PlayersWithoutMatches } from './PlayersWithoutMatches'
 import {
+  assistCountsOf,
+  assistsKnownEnough,
   figureRows,
   goalkeeperRows,
   maxMinutesSentence,
+  partlyKnownAssists,
   type RankedFigure,
   rankedPlaces,
   reportPlaces,
@@ -214,6 +217,7 @@ export function AllPlayersCard({
   figures,
   season,
   seasonOnImage,
+  whole,
   without,
 }: {
   competition: CompetitionChoice
@@ -222,6 +226,8 @@ export function AllPlayersCard({
   figures: ReportFigures
   season: string
   seasonOnImage?: string | undefined
+  /** The figures of the whole season; without them a nought of assists is unknown. */
+  whole?: ReportFigures | undefined
   /** The players who did not play (see `playersWithoutMatches`). */
   without?: undefined | WithoutMatches
 }) {
@@ -243,7 +249,7 @@ export function AllPlayersCard({
           <DataTable.More about="kolommen van Alle spelers">
             <PlayerFiguresTable
               caption={`Alle spelers die speelden voor sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
-              rows={figureRows(figures.players)}
+              rows={figureRows(figures.players, whole !== undefined && assistsKnownEnough(assistCountsOf(whole)))}
             />
           </DataTable.More>
         </>
@@ -282,6 +288,7 @@ export function RankingCard({
   seasonOnImage,
   substituteMatches,
   surface = 'soft',
+  whole = figures,
 }: {
   competition: CompetitionChoice
   /** The competitions of the matches of the season, which name the league. */
@@ -294,6 +301,11 @@ export function RankingCard({
   substituteMatches?: undefined | { matches: readonly ScorerMatch[]; reportHrefs: ReadonlyMap<string, string> }
   /** The surface of the card: soft, unless the cards around it are soft and this one is not. */
   surface?: 'default' | 'soft'
+  /**
+   * The figures of the whole season, which judge whether Assists has a list (#2609); those of
+   * the choice when it counts all competitions.
+   */
+  whole?: ReportFigures
 }) {
   const words: Ranking = rankings[figure]
   const ranked = rankedPlaces(figures.players, figure, true)
@@ -310,17 +322,23 @@ export function RankingCard({
         )
       : shown
   const everybody = rankedPlaces(figures.players, figure, false).rows.length
+  const partly =
+    figure === 'assists'
+      ? partlyKnownAssists(whole, { over: seasonOnImage, wholeOfChoice: competition !== 'all' })
+      : undefined
 
   return (
     <Card
       aria-labelledby={words.anchor}
-      shareable={total > 0 ? { season: seasonOnImage } : undefined}
+      shareable={total > 0 && partly === undefined ? { season: seasonOnImage } : undefined}
       surface={surface}
     >
       <Heading anchor id={words.anchor} level={2}>
         {words.heading}
       </Heading>
-      {total === 0 ? (
+      {partly !== undefined ? (
+        <Text>{partly}</Text>
+      ) : total === 0 ? (
         <Text>{seasonOnImage === undefined ? words.empty : words.emptyOver(seasonOnImage)}</Text>
       ) : (
         <>
@@ -336,7 +354,9 @@ export function RankingCard({
         </>
       )}
       <Footing figures={figures} what={words.unknown} />
-      {total === 0 ? null : <AllPlayersLink competition={competition} figure={figure} season={season} />}
+      {total === 0 || partly !== undefined ? null : (
+        <AllPlayersLink competition={competition} figure={figure} season={season} />
+      )}
     </Card>
   )
 }

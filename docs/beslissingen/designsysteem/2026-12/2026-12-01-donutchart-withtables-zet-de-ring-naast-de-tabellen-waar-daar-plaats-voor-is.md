@@ -12,3 +12,4 @@
 - **Alternatieven:** een vaste breedte van de kaart als grens (houdt geen rekening met lange rijen, zoals bij alle seizoenen); de opmaak in de site (die staat in het designsysteem); de ring altijd boven de tabellen (de kaart blijft dan hoog).
 - **Later:** zie _`DonutChart.WithTables` zet ook twee ringen naast hun tabel_ (1 december 2026): ook Doelpunten per kwartier op Doelpunten gebruikt haar.
   Wat hier over één ring en drie tabellen staat, blijft gelden.
+- **Later:** zie _Uitslagen geteld is een balk en drie tabellen, zonder ring_ in `site/` (25 december 2026): Uitslagen geteld gebruikt `DonutChart.WithTables` niet meer.

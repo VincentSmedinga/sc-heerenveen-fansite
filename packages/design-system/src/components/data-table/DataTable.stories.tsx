@@ -277,6 +277,36 @@ export const StackedTables = meta.story({
   render: renderStacked,
 })
 
+export const ThreeTables = meta.story({
+  name: 'Drie tabellen van uitslagen, met een lege plek',
+  render: () => (
+    <Card>
+      <DataTable.Group rowLength={7}>
+        <DataTable
+          caption="Winst, 4 keer"
+          columns={['Winst', 'keer']}
+          rows={[
+            { cells: ['3×'], header: '3–1', href: '#' },
+            { cells: ['1×'], header: '2–0', href: '#' },
+          ]}
+          sortable={false}
+        />
+        {/* No match ended level: its place stays empty, so Verlies stays on the right. */}
+        <DataTable.EmptyPlace />
+        <DataTable
+          caption="Verlies, 3 keer"
+          columns={['Verlies', 'keer']}
+          rows={[
+            { cells: ['2×'], header: '2–4', href: '#' },
+            { cells: ['1×'], header: '0–2', href: '#' },
+          ]}
+          sortable={false}
+        />
+      </DataTable.Group>
+    </Card>
+  ),
+})
+
 export const LongRowHeader = meta.story({
   name: 'Een lange rijkop breekt af',
   render: renderPages('20rem'),

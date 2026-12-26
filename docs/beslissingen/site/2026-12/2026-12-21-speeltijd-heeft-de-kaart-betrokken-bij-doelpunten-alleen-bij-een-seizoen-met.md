@@ -25,3 +25,4 @@
 - **Later:** zie _Het aandeel assists dat de kaart Betrokken bij doelpunten nodig heeft telt geen strafschoppen_ (21 december 2026): het aandeel van 70% telt alleen de doelpunten die een assist kunnen hebben, dus zonder strafschoppen.
 - **Later:** zie _De kaarten Assists, Betrokken bij doelpunten, Invallers die scoorden en Minuten per doelpunt staan op Doelpunten, in twee gelijke kolommen_ (21 december 2026): de kaart staat op Doelpunten, onder dezelfde regels.
 - **Later:** zie _Een achtste reeks kleine vondsten_ (#2298, 21 december 2026): de derde kolom heet "doelpunten en assists" in plaats van "totaal".
+- **Later:** zie _Een ranglijst van assists komt pas vanaf 70%_ (25 december 2026): de grens geldt nu ook voor de kaart Assists, die een seizoen met de helft van de gegevens niet meer altijd toont.
