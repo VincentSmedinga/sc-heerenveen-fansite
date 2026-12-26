@@ -40,7 +40,7 @@ import {
 import { getMatchPages } from '#src/report-data'
 import { historyPath, type SearchParams } from '#src/season-page'
 import { PlaceBySeasonCard, SeasonsCard } from '#src/SeasonBySeasonCard'
-import { seasonTalliesOf } from '#src/seasonTally'
+import { seasonTalliesOf, unknownResultsOf } from '#src/seasonTally'
 import { ServerError } from '#src/ServerError'
 import { historyKeyFigures } from '#src/statistics-key-figures'
 import { loadAllSeasons, readFinalPlaces, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
@@ -141,6 +141,7 @@ const readHistoryPage = cache(async (chosen: CompetitionChoice | undefined): Pro
         places,
         seasons,
         tallies,
+        unknownResults: unknownResultsOf(matches, competition),
       }),
     ),
     pageCard(competitionTallyCard.id, competitionTallyCard.name, competitionCard),

@@ -36,6 +36,9 @@ export const counted = {
   players: { many: 'spelers', one: 'de speler' },
 } as const satisfies Record<string, Counted>
 
+/** What a dash means under a table with the number of visitors of each match. */
+export const unknownCrowdDash = 'Een streepje: van die wedstrijd kennen we het aantal niet.'
+
 /**
  * The sentence that says what we don't know: "Van 92 van de 1.200 wedstrijden kennen we de
  * minuten van de doelpunten niet." for the `total` of which we know `what` for `known`. Nothing

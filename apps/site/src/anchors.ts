@@ -170,7 +170,7 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // The theme page Rondom (#1815). Of all seasons it has no Formaties. The card Stadions of a
   // season is gone on purpose (#2546), so `stadions` is only on Rondom of all seasons.
   '/wedstrijden/rondom': ['toeschouwers', 'scheidsrechters-in-nederland', 'formaties'],
-  '/wedstrijden/rondom/alle': ['scheidsrechters-in-nederland', 'scheidsrechters-in-europa', 'stadions', 'toeschouwers'],
+  '/wedstrijden/rondom/alle': ['toeschouwers', 'scheidsrechters-in-nederland', 'scheidsrechters-in-europa', 'stadions'],
   // The theme page Seizoen (#1816). The card Verloop op de ranglijst (anchor
   // `verloop-op-de-ranglijst`) is only on a season whose results are of all clubs, which the
   // made-up current season has not, so it is not published here.

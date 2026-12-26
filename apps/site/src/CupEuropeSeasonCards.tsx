@@ -16,17 +16,20 @@ type Cell = DataTableTextRow['cells'][number]
 /** The footnote of a season whose round has no name: the old European matches. */
 const unnamedRound = 'Van de Europese wedstrijden tot en met 2006/07 kennen we de ronde niet.'
 
-/** A dash for the eye, and in words for a screen reader why there is nothing. */
-const dash = (words: string) => (
+/** The quiet dash for the eye, and in words for a screen reader that we don't know it. */
+const unknownDash = (
   <>
-    <Text aria-hidden="true" as="span">
+    <Text appearance="meta" aria-hidden="true" as="span">
       –
     </Text>
     <Text as="span" className="hf-visually-hidden">
-      {words}
+      niet bekend
     </Text>
   </>
 )
+
+/** What a dash for how far we got means, under the table. */
+const unknownProgressDash = 'Een streepje: hoe ver we kwamen weten we niet.'
 
 /**
  * The card "Per seizoen" of the theme page Beker: a row for each season with a cup match, the
@@ -79,6 +82,9 @@ export function CupBySeasonCard({
         />
       </DataTable.More>
       <Legend seasons={seasons} />
+      {seasons.some((season) => season.outIn === undefined && season.progress.kind === 'unknown') && (
+        <Text appearance="meta">{unknownProgressDash}</Text>
+      )}
       {without.length === 0 ? null : (
         <Text appearance="meta">{`Van ${listOf(without)} hebben we geen bekerwedstrijden.`}</Text>
       )}
@@ -125,6 +131,9 @@ export function EuropeBySeasonCard({ current, seasons }: { current: string; seas
           sortable={false}
         />
       </DataTable.More>
+      {seasons.some(({ progress }) => progress.kind === 'unknown') && (
+        <Text appearance="meta">{unknownProgressDash}</Text>
+      )}
     </Card>
   )
 }
@@ -146,7 +155,7 @@ const europeanResultsOf = (season: string, current: string, tournament: EuropeSe
  */
 function lastMatchCell({ last, season }: CupSeason, matchPages: ReadonlyMap<string, MatchPage>): Cell {
   if (last === undefined) {
-    return dash('nog niet gespeeld')
+    return 'Nog niet gespeeld'
   }
 
   const href = matchPages.get(matchPageKey(last))?.href
@@ -175,15 +184,15 @@ const venueOf = ({ home, neutral }: AllMatch) => (neutral ? 'neutraal' : home ? 
 type ResultMatch = Pick<AllMatch, 'penaltiesAgainst' | 'penaltiesFor'>
 
 /**
- * How far we got, as a cell. A round without a name is a dash with a footnote, whose text a
- * screen reader hears after the dash.
+ * How far we got, as a cell: the quiet dash when we don't know it. A round without a name has
+ * a footnote with the reason, whose text a screen reader hears after the dash.
  */
 function progressCell(progress: SeasonProgress): Cell {
   if (progress.kind === 'text') {
     return progress.text
   }
 
-  return progress.kind === 'unnamed' ? { content: '–', footnote: unnamedRound, sortValue: null } : dash('onbekend')
+  return progress.kind === 'unnamed' ? { content: unknownDash, footnote: unnamedRound, sortValue: null } : unknownDash
 }
 
 /** The season `count` seasons after a season: `2003/04` one after `2002/03`. */

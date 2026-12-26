@@ -67,6 +67,7 @@ const renderCards = (props: Partial<Props> = {}, coaches: PublicStaff[] = []) =>
     places,
     seasons,
     tallies,
+    unknownResults: new Map<string, number>(),
     ...props,
   }
 
@@ -153,6 +154,8 @@ describe('lineOf', () => {
 /** What the card De seizoenen starts its last lines with, and what it says it counts. */
 const links = 'Een seizoen linkt naar zijn pagina Seizoen.'
 const counted = 'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie.'
+/** What the table says of its dashes, with both kinds in it. */
+const dashes = 'Een streepje: dat cijfer kennen we niet, of we speelden dat seizoen niet in deze competitie.'
 /** What the chart says first under it. */
 const shown =
   'Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">De seizoenen<span class="hf-visually-hidden"> sinds 1990/91</span></a>.'
@@ -200,7 +203,7 @@ describe('the cards of Historie with a season in the Eerste divisie', () => {
       `<p class="hf-meta">${shown} 2023/24: 2 punten afgetrokken. In 2023/24 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>`,
     )
     expect(cards.table).toContain(
-      `<p class="hf-meta">${links} ${counted} Van 30 van de 34 competitiewedstrijden van 2023/24 kennen we de uitslag niet.</p>`,
+      `<p class="hf-meta">${links} ${counted} Van 30 van de 34 competitiewedstrijden van 2023/24 kennen we de uitslag niet. ${dashes}</p>`,
     )
   })
 
@@ -291,7 +294,7 @@ describe('the cards Seizoen voor seizoen and De seizoenen', () => {
   it('says with all competitions what the figures count and that the place is that in the league', () => {
     const cards = renderCards()
 
-    expect(cards.table).toContain(`<p class="hf-meta">${links} ${counted}</p>`)
+    expect(cards.table).toContain(`<p class="hf-meta">${links} ${counted} ${dashes}</p>`)
     expect(cards.chart).toContain(`<p class="hf-meta">${shown} 2025/26: 2 punten afgetrokken.</p></section>`)
   })
 
@@ -301,14 +304,14 @@ describe('the cards Seizoen voor seizoen and De seizoenen', () => {
     ['playoffs', 'de play-offs'],
   ] as const)('names the choice %s in the sentence about the figures', (choice, words) => {
     expect(table({ choice })).toContain(
-      `<p class="hf-meta">${links} Winst, gelijk, verlies en doelpunten zijn van ${words}. De plek is die in de competitie.</p>`,
+      `<p class="hf-meta">${links} Winst, gelijk, verlies en doelpunten zijn van ${words}. De plek is die in de competitie. ${dashes}</p>`,
     )
   })
 
   it('says nothing about the figures with the league, which counts what the place counts', () => {
     const html = table({ choice: 'league' })
 
-    expect(html).toContain(`<p class="hf-meta">${links}</p>`)
+    expect(html).toContain(`<p class="hf-meta">${links} ${dashes}</p>`)
     expect(html).not.toContain('doelpunten zijn van')
     expect(html).not.toContain('De plek is die in de competitie')
   })
@@ -326,14 +329,14 @@ describe('the cards Seizoen voor seizoen and De seizoenen', () => {
     expect(cards.chart).not.toContain('hf-bar-chart')
     expect(cards.chart).toContain('<p class="hf-meta">De plek kennen we nog niet.</p>')
     expect(cards.table).toContain(
-      `<p class="hf-meta">${links} Winst, gelijk, verlies en doelpunten zijn van alle competities.</p>`,
+      `<p class="hf-meta">${links} Winst, gelijk, verlies en doelpunten zijn van alle competities. ${dashes}</p>`,
     )
   })
 
   it('says nothing about the place when no season has our row', () => {
     const html = table({ places: places.map((place) => ({ ...place, row: undefined })) })
 
-    expect(html).toContain('zijn van alle competities.</p>')
+    expect(html).toContain(`zijn van alle competities. ${dashes}</p>`)
     expect(html).not.toContain('De plek is die in de competitie')
   })
 
@@ -367,8 +370,16 @@ describe('the card De seizoenen with league results we miss', () => {
   it.each(['all', 'league'] as const)('says per season that is over how many it misses, with %s', (choice) => {
     const html = table({ choice, leagueTallies: gaps })
 
-    expect(html).toContain(`${first} ${second}</p>`)
+    expect(html).toContain(`${first} ${second} ${dashes}</p>`)
     expect(html.match(/kennen we de uitslag niet/g)).toHaveLength(2)
+  })
+
+  it('has a dash, not a 0, in a season with league results we miss', () => {
+    const none = new Map([...tallies, ['2023/24', { drawn: 0, goalsAgainst: 1, goalsFor: 0, lost: 1, won: 0 }]])
+    const rowOf = (html: string) => html.match(/<tr[^>]*>(?:(?!<\/tr>).)*?2023\/24(?:(?!<\/tr>).)*<\/tr>/s)![0]
+
+    expect(rowOf(table({ leagueTallies: gaps, tallies: none }))).toContain('niet bekend')
+    expect(rowOf(table({ tallies: none }))).not.toContain('niet bekend')
   })
 
   it.each(['cup', 'europe', 'playoffs'] as const)('says nothing of it with %s', (choice) => {

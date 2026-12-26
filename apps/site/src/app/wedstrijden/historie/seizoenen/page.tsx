@@ -12,7 +12,7 @@ import { seasonsCard } from '#src/matchShortcuts'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { historyPath, type SearchParams, seasonListPath } from '#src/season-page'
 import { SeasonsList } from '#src/SeasonBySeasonCard'
-import { seasonTalliesOf } from '#src/seasonTally'
+import { seasonTalliesOf, unknownResultsOf } from '#src/seasonTally'
 import { ServerError } from '#src/ServerError'
 import { loadAllSeasons, readFinalPlaces, themeAllSeasonsMetadata } from '#src/theme-data'
 
@@ -79,6 +79,7 @@ export default async function AllSeasonsListPage({ searchParams }: { searchParam
         places={await readFinalPlaces(seasonListPath)}
         seasons={seasons}
         tallies={seasonTalliesOf(matches, competition)}
+        unknownResults={unknownResultsOf(matches, competition)}
       />
     </ListPage>
   )

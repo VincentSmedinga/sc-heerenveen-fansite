@@ -613,6 +613,7 @@ describe('topPointsOf', () => {
     name,
     played: won + drawn + lost,
     slug: name.toLowerCase().replaceAll(' ', '-'),
+    unknown: 0,
     won,
   })
 
@@ -728,6 +729,7 @@ describe('hardestOf', () => {
     name,
     played: won + drawn + lost,
     slug: name.toLowerCase().replaceAll(' ', '-'),
+    unknown: 0,
     won,
   })
   const many = [
@@ -823,6 +825,7 @@ describe.each([
     name,
     played,
     slug: name.toLowerCase().replaceAll(' ', '-'),
+    unknown: 0,
     won: played,
   })
   const records = [record('Genoeg', minimum), record('Te weinig', minimum - 1)]
@@ -857,6 +860,7 @@ describe('the order of Het makkelijkst and Het moeilijkst', () => {
       name,
       played: won + drawn + lost,
       slug: name.toLowerCase(),
+      unknown: 0,
       won,
     } satisfies PublicClubRecord
   }

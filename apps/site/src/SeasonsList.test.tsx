@@ -52,6 +52,7 @@ const list = (extra: Partial<Parameters<typeof SeasonsList>[0]> = {}) => (
     places={places}
     seasons={seasons}
     tallies={tallies}
+    unknownResults={new Map()}
     {...extra}
   />
 )
@@ -61,6 +62,26 @@ const sortOn = (name: RegExp | string) => fireEvent.click(screen.getByRole('butt
 const announced = () => screen.getByRole('status').textContent
 
 afterEach(cleanup)
+
+describe('the dashes of SeasonsList', () => {
+  const cellsOf = (html: string, season: string) => {
+    const row = html.slice(html.indexOf(season, html.indexOf('<tbody')))
+
+    return row.slice(0, row.indexOf('</tr>'))
+  }
+
+  it('say for a season without a figure whether we did not play or do not know it', () => {
+    const html = withoutIcons(renderToStaticMarkup(list({ unknownResults: new Map([['2022/23', 2]]) })))
+
+    expect(cellsOf(html, '2022/23')).toContain('niet bekend')
+    expect(cellsOf(html, '2022/23')).not.toContain('niet gespeeld')
+    expect(cellsOf(html, '2021/22')).toContain('niet gespeeld')
+    expect(html).toContain('Van 2 wedstrijden van 2022/23 kennen we de uitslag niet.')
+    expect(html).toContain(
+      'Een streepje: dat cijfer kennen we niet, of we speelden dat seizoen niet in deze competitie.',
+    )
+  })
+})
 
 describe('SeasonsList', () => {
   it('has every season in the order given, with all columns, the season kept in view', () => {

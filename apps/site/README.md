@@ -530,11 +530,12 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Per dag en tijd heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
   Records van een seizoen (`ExtremesCard`) toont de grootste zege en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
+  Beide zetten de clubs boven de bijzonderheden van de wedstrijd, zeggen onderaan van hoeveel wedstrijden we de uitslag niet kennen, en hebben zonder uitslag dezelfde zin (`noRecordsSentence`).
 - **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier op het sterke vlak, met een staafgrafiek met per kwartier een staaf voor en een staaf tegen (`BarChart` met `tight`), een zin over het laatste kwartier als dat de meeste doelpunten had, en daaronder de tabellen (een per helft), naast elkaar waar ze passen; met 1 tot en met 7 doelpunten met een minuut is de kaart één zin, en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
   De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in één lijst (`CleanSheetList`, zie _De spelers_).
-- **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen, bij een seizoen met links Toeschouwers en rechts Scheidsrechters in Nederland, Scheidsrechters in Europa en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het aantal scheidsrechters, het gemiddelde thuis en de drukste thuiswedstrijd.
+- **Rondom** (`app/wedstrijden/rondom`): een brede en een smalle kolom, bij een seizoen met in de brede Toeschouwers en in de smalle Scheidsrechters in Nederland, Scheidsrechters in Europa en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het aantal scheidsrechters, het gemiddelde thuis en de drukste thuiswedstrijd.
   Een kerngetal zonder gegevens ontbreekt.
-  Bij alle seizoenen staat Scheidsrechters in Nederland links, en staan rechts Scheidsrechters in Europa, daaronder Stadions en daaronder Toeschouwers.
+  Bij alle seizoenen staan in de brede kolom Toeschouwers en daaronder Scheidsrechters in Nederland, en in de smalle Scheidsrechters in Europa en daaronder Stadions.
   Toeschouwers is daar `AttendanceRecordsCard`, met een lijn van het gemiddelde thuis per seizoen, toont Scheidsrechters in Nederland de eerste 20 plaatsen, met een link naar de lijstpagina met alle scheidsrechters in Nederland, en zijn er geen Formaties.
   Zonder kaart voor de tweede kolom heeft de pagina er geen.
   Een seizoen zonder aantal toeschouwers, scheidsrechter en formatie zegt dat in een zin, met een link naar alle seizoenen.
@@ -704,16 +705,15 @@ Toeschouwers (`AttendanceRecordsCard` in `src/AllSeasonsCards.tsx`) heeft in pla
 
 - Een seizoen heeft een punt als we het aantal van minstens 3 van de 4 gespeelde thuiswedstrijden van de keuze kennen.
   Een wedstrijd zonder publiek is bekend en telt niet in het gemiddelde.
-  Een zin onder de lijn zegt per seizoen hoeveel thuiswedstrijden zonder publiek waren, en dat het gemiddelde alleen de wedstrijden met publiek telt.
+  Een zin onderaan de kaart zegt per seizoen hoeveel thuiswedstrijden zonder publiek waren, en dat het gemiddelde alleen de wedstrijden met publiek telt.
   De coronamaatregelen noemt hij als reden alleen als elk genoemd seizoen 2020/21 of 2021/22 is (`coronaSeasons`).
 - Een gat in de lijn is een seizoen met te weinig aantallen, zonder thuiswedstrijd van de keuze of met alleen wedstrijden zonder publiek.
 - De schaal is die van de grafiek van een seizoen.
   Onder de grafiek staat elk tiende seizoen, en minder als er geen ruimte is.
-- Daaronder staat een alinea met wat de lijn toont, de seizoenen met te weinig aantallen en de wedstrijden zonder publiek.
-- Onder die alinea staat de tabel "Per seizoen", het nieuwste seizoen bovenaan.
-- Zonder één punt staan er geen grafiek, alinea en tabel.
+- De kaart heeft de volgorde van die van een seizoen: onder de lijn een regel met wat ze toont, dan de zin met het gemiddelde en de drukste wedstrijden (`attendanceRecordsOf`, de aantallen vet), dan de tabel "Per seizoen", het nieuwste seizoen bovenaan, en onderaan wat er mist: de wedstrijden zonder aantal, de seizoenen met te weinig aantallen en die zonder publiek.
+- De zin noemt de drukste thuiswedstrijd, en "Het meest ooit" alleen als die uit of op neutraal terrein was.
+- Zonder één punt staan er geen grafiek, regel en tabel.
 
-Onder de grafiek staan de drukste wedstrijden (`attendanceRecordsOf`) in één alinea, en de aantallen toeschouwers zijn vet.
 Scheidsrechters in Nederland (`RefereesCard`, #2244) telt de gespeelde wedstrijden die niet Europees zijn per scheidsrechter (`dutchRefereesOf` in `src/referees.ts`), wie ons het vaakst floot bovenaan en bij gelijke aantallen op achternaam zonder tussenvoegsel.
 Scheidsrechters met evenveel wedstrijden delen een plaats.
 De kaart staat er bij elke keuze van competitie behalve Europa, en alleen met een wedstrijd met een scheidsrechter.
@@ -731,7 +731,7 @@ Het aantal in de link is dat van Zoeken, en een scheidsrechter zonder wedstrijd 
 Stadions (`StadiumsCard`, #2245) telt de gespeelde wedstrijden die geen thuiswedstrijd waren, uit en op neutraal terrein, per stadion (`awayStadiumsOf` in `src/away-stadiums.ts`, uit `listAwayStadiumMatches` van `@fansite/db/stadiums`), het stadion met de meeste wedstrijden bovenaan en bij gelijke aantallen op naam.
 Het stadion heet zoals het nu heet, met de plaats erachter, en een stadion van twee clubs is één rij.
 Een wedstrijd zonder bekend stadion staat niet in de tabel; een regel eronder zegt van hoeveel wedstrijden we het stadion niet kennen.
-De kaart staat alleen op Rondom van alle seizoenen (#2546), in de tweede kolom onder de scheidsrechters, bij elke keuze van competitie, en alleen met een wedstrijd met een bekend stadion.
+De kaart staat alleen op Rondom van alle seizoenen (#2546), in de smalle kolom onder de scheidsrechters, bij elke keuze van competitie, en alleen met een wedstrijd met een bekend stadion.
 Ze toont de eerste 10 plaatsen (`topStadiumCount`) zonder sorteerknoppen, met de link "Alle 89 stadions" naar `app/wedstrijden/rondom/stadions`, met het aantal van de pagina.
 De pagina toont elk stadion in één tabel met alle kolommen (`StadiumsListTable`), zonder keuze van competitie.
 Een rij heeft geen link, omdat Zoeken in wedstrijden niet op stadion kan zoeken.

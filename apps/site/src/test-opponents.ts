@@ -28,6 +28,7 @@ const record = (
     name,
     played,
     slug,
+    unknown: 0,
     won,
   }) satisfies PublicClubRecord
 

@@ -140,7 +140,24 @@ describe('listClubRecords', () => {
     )
 
     expect(await listClubRecords(database.db)).toEqual([
-      expect.objectContaining({ drawn: 0, goalsAgainst: 0, goalsFor: 2, lost: 0, played: 1, won: 1 }),
+      expect.objectContaining({ drawn: 0, goalsAgainst: 0, goalsFor: 2, lost: 0, played: 1, unknown: 1, won: 1 }),
+    ])
+  })
+
+  it('gives a club with only results we do not know, with nothing played', async () => {
+    await store(
+      played('CA Osasuna', 0, 0, {
+        competition: 'UEFA Cup',
+        goalsAgainst: null,
+        goalsFor: null,
+        matchDate: '2006-09-14',
+        season: '2006/07',
+        status: 'result_unknown',
+      }),
+    )
+
+    expect(await listClubRecords(database.db)).toEqual([
+      expect.objectContaining({ lost: 0, name: 'CA Osasuna', played: 0, unknown: 1, won: 0 }),
     ])
   })
 

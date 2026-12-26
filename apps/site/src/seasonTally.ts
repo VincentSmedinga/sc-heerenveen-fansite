@@ -1,5 +1,6 @@
 import type { CompetitionChoice } from './competition'
 
+import { countsFor } from './competition'
 import { resultOf } from './match-result'
 import { type AllMatch, playedMatchesOf } from './matches'
 
@@ -35,4 +36,20 @@ export function seasonTalliesOf(matches: readonly AllMatch[], choice: Competitio
   }
 
   return tallies
+}
+
+/**
+ * How many matches of each season we don't know the result of, for the competitions the choice
+ * counts. A season without one is not in the map.
+ */
+export function unknownResultsOf(matches: readonly AllMatch[], choice: CompetitionChoice): Map<string, number> {
+  const unknown = new Map<string, number>()
+
+  for (const { competition, season, status } of matches) {
+    if (status === 'result_unknown' && countsFor(competition, choice)) {
+      unknown.set(season, (unknown.get(season) ?? 0) + 1)
+    }
+  }
+
+  return unknown
 }

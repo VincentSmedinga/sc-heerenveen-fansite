@@ -658,6 +658,7 @@ export function listClubRecords(
       name: clubs.name,
       played: total(played),
       slug: clubs.slug,
+      unknown: total(eq(matches.status, 'result_unknown')),
       won: total(and(played, sql`${ours} > ${theirs}`) as SQL),
     })
     .from(clubs)

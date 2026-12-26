@@ -1388,7 +1388,7 @@ describe('the cards of the theme pages of a season', () => {
 
       const card = section(await render(eredivisie), 'records')
 
-      expect(card).toContain('We hebben nog geen uitslagen van dit seizoen.')
+      expect(card).toContain('We hebben nog geen uitslagen van dit seizoen in de Eredivisie.')
       expect(card).not.toContain('<ul')
       expect(card).not.toContain(' kennen we ')
       expect(card).not.toContain('hf-card-shareable')
@@ -1396,7 +1396,7 @@ describe('the cards of the theme pages of a season', () => {
 
     it('says so in a sentence for a season without matches', () => {
       expect(section(cardAlone(<ExtremesCard competition="league" matches={[]} now={now} />), 'records')).toContain(
-        'We hebben nog geen uitslagen van dit seizoen.',
+        'We hebben nog geen uitslagen van dit seizoen in de Eredivisie.',
       )
     })
 
@@ -1718,7 +1718,7 @@ describe('the card Toeschouwers', () => {
     // A match without an audience has a number, 0, so only one of the five is unknown.
     expect(html).toContain('Van 1 van de 5 thuiswedstrijden kennen we het aantal toeschouwers niet.')
     expect(html).toContain('>Zonder publiek<')
-    expect(html).toContain('>Niet bekend<')
+    expect(html).toContain('>niet bekend<')
     expect(html).toContain('>26.022<')
     expect(html).toContain('aria-hidden="true" class="hf-bar-chart"')
   })
