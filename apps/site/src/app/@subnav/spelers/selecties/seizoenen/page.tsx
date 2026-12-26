@@ -4,10 +4,10 @@ import { PlayersBar } from '#src/playersBar'
 export const dynamic = 'force-dynamic'
 
 /**
- * The bar of the list of the players by their seasons in the squad, a page below Historie,
+ * The bar of the list of the players by their seasons in the squad, a page below Selecties,
  * which stays current. The page has no choice of competition, so the bar reads no
  * `?competitie=`.
  */
 export default function AllSquadSeasonsSubnav() {
-  return PlayersBar({ current: 'history' })
+  return PlayersBar({ current: 'squads' })
 }

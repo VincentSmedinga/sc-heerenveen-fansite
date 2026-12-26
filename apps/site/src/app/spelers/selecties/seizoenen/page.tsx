@@ -19,7 +19,7 @@ import {
 import { pageMetadata } from '#src/metadata'
 import { getSourcePages, getSquadSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
-import { allSquadSeasonsPath, playerHistoryPath } from '#src/season-page'
+import { allSquadSeasonsPath, playerSquadsPath } from '#src/season-page'
 import { ServerError } from '#src/ServerError'
 import { errorMetadata } from '#src/theme-data'
 
@@ -56,9 +56,9 @@ const loadSquadSeasons = cache(async () => {
 })
 
 /**
- * Meeste seizoenen in de selectie, `/spelers/historie/seizoenen` (#2646): every player by the
- * number of seasons he was in the squad, counted as the card of that name on Historie, which
- * leads here. Like Historie it has no choice of competition and does not read `?competitie=`.
+ * Meeste seizoenen in de selectie, `/spelers/selecties/seizoenen` (#2646): every player by the
+ * number of seasons he was in the squad, counted as the card of that name on Selecties, which
+ * leads here. Like Selecties it has no choice of competition and does not read `?competitie=`.
  * It works without JavaScript.
  */
 export default async function AllSquadSeasonsPage() {
@@ -76,7 +76,7 @@ export default async function AllSquadSeasonsPage() {
   return (
     <ListPage
       address={allSquadSeasonsPath}
-      back={{ anchor: 'meeste-seizoenen-in-de-selectie', label: 'Historie', path: playerHistoryPath }}
+      back={{ anchor: 'meeste-seizoenen-in-de-selectie', label: 'Selecties', path: playerSquadsPath }}
       credit={
         <OpponentsCredit
           edited={edited}

@@ -900,7 +900,7 @@ export async function listPersonBirthDates(db: Database) {
 
 /**
  * The seasons in which each person was in the squad, for the years a player was with the club,
- * with the source of the row, so the cards on Historie of Spelers can leave out the players
+ * with the source of the row, so the cards on Selecties of Spelers can leave out the players
  * from our reports as the card Selectie does (#1954): one row per person, season and source, in
  * the order of the season. A player without a person has no row, and a season in which the
  * person has more than one title from one source is one row.
@@ -1349,7 +1349,7 @@ export function listSquad(db: Database, season: string) {
 
 /**
  * The chance that the list of players is the whole squad, of every season that has one, in the
- * order of the season, for the cards on Historie of Spelers: the level, the source it rests on
+ * order of the season, for the cards on Selecties of Spelers: the level, the source it rests on
  * and whether the editors marked the squad as complete, as `findSquadCompleteness` gives them
  * for one season. A season without a row has no players, which the site reads as `onbekend`.
  */

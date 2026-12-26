@@ -117,17 +117,17 @@ export const allPlayersAddress = (season: string, current: string) =>
   season === current ? allPlayersPath : `${playerPlayingTimePath}/${season.replace('/', '-')}/alle-spelers`
 
 /**
- * The address of the theme page Historie of Spelers, the third one. It has no season and no
+ * The address of the theme page Selecties of Spelers, the third one. It has no season and no
  * choice of competition: everything on it counts every season. `historie` is a reserved address
  * below `/spelers`.
  */
-export const playerHistoryPath = `${playersPath}/historie`
+export const playerSquadsPath = `${playersPath}/selecties`
 
 /** The page with the club top scorer of every season, below the theme page Historie (#2061). */
-export const clubTopScorersPath = `${playerHistoryPath}/clubtopscorers`
+export const clubTopScorersPath = `${playerSquadsPath}/clubtopscorers`
 
 /** The list page of every player by the seasons he was in the squad (#2646). */
-export const allSquadSeasonsPath = `${playerHistoryPath}/seizoenen`
+export const allSquadSeasonsPath = `${playerSquadsPath}/seizoenen`
 
 /** The address of the overview of all players, by name. The page by country is below it. */
 export const playersOverviewPath = `${playersPath}/overzicht`

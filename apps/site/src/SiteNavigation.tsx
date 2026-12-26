@@ -67,7 +67,7 @@ const playerGoalsPath = `${playersPath}/doelpunten`
 
 const playerPlayingTimePath = `${playersPath}/speeltijd`
 
-const playerHistoryPath = `${playersPath}/historie`
+const playerSquadsPath = `${playersPath}/selecties`
 
 const playersOverviewPath = `${playersPath}/overzicht`
 
@@ -76,7 +76,7 @@ const playersSearchPath = `${playersPath}/zoeken`
 const playerThemeSubitems = [
   { href: playerGoalsPath, label: 'Doelpunten' },
   { href: playerPlayingTimePath, label: 'Speeltijd' },
-  { href: playerHistoryPath, label: 'Historie' },
+  { href: playerSquadsPath, label: 'Selecties' },
 ]
 
 const playersSubitems = [
@@ -86,7 +86,7 @@ const playersSubitems = [
 ]
 
 // The theme pages of the players come before Spelers: the first match decides (see
-// seasonOfPath). Historie has no season below it.
+// seasonOfPath). Selecties has no season below it.
 const seasonPages = [
   playerGoalsPath,
   playerPlayingTimePath,

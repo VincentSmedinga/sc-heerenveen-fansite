@@ -53,7 +53,7 @@ describe('ClubTopScorersCard', () => {
     expect(screen.queryByRole('button', { name: 'Seizoen' })).toBeNull()
     expect(screen.queryByRole('button', { name: /Toon alle/ })).toBeNull()
     expect(screen.getByRole('link', { name: 'Alle 7 seizoenen' }).getAttribute('href')).toBe(
-      '/spelers/historie/clubtopscorers',
+      '/spelers/selecties/clubtopscorers',
     )
   })
 

@@ -25,7 +25,7 @@ export const axisLabelsOf = (seasons: readonly string[]) =>
   )
 
 /**
- * The card Herkomst door de jaren, across Historie of Spelers: a bar per season with a squad,
+ * The card Herkomst door de jaren, across Selecties of Spelers: a bar per season with a squad,
  * as high as the share of its players with a country that come from abroad, on a scale of 0 to
  * 100 percent. A season whose squad is probably not complete has a hatched bar, and the legend
  * under the chart counts them. The chart is hidden from a screen reader: the sentence above it

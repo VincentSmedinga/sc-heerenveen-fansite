@@ -14,7 +14,7 @@ import { getAllTimeMatches, getEditedMatches, getMatchSeasons, getMatchSource } 
 import { pageMetadata } from '#src/metadata'
 import { getSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
-import { clubTopScorersPath, playerGoalsPath, playerHistoryPath } from '#src/season-page'
+import { clubTopScorersPath, playerGoalsPath, playerSquadsPath } from '#src/season-page'
 import { ServerError } from '#src/ServerError'
 import { errorMetadata } from '#src/theme-data'
 
@@ -48,10 +48,10 @@ const loadClubTopScorers = cache(async () => {
 })
 
 /**
- * Clubtopscorers sinds 1990/91, `/spelers/historie/clubtopscorers` (#2061): the club top scorer
- * of every season in one table, the newest first. It counts what the card Clubtopscorer per
- * seizoen on Historie counts, which leads here: every competition. Like Historie it has no
- * choice of competition and does not read `?competitie=`. It works without JavaScript.
+ * Clubtopscorers sinds 1990/91, `/spelers/selecties/clubtopscorers` (#2061): the club top
+ * scorer of every season in one table, the newest first. It counts what the card Clubtopscorer
+ * per seizoen on Selecties counts, which leads here: every competition. Like Selecties it has
+ * no choice of competition and does not read `?competitie=`. It works without JavaScript.
  */
 export default async function ClubTopScorersPage() {
   const loaded = await loadClubTopScorers()
@@ -70,7 +70,7 @@ export default async function ClubTopScorersPage() {
   return (
     <ListPage
       address={clubTopScorersPath}
-      back={{ anchor: 'clubtopscorer-per-seizoen', label: 'Historie', path: playerHistoryPath }}
+      back={{ anchor: 'clubtopscorer-per-seizoen', label: 'Selecties', path: playerSquadsPath }}
       credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={source} />}
       line={topScorers.length === 0 ? undefined : line}
       title={title}

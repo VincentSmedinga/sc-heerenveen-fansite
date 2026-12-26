@@ -22,7 +22,7 @@ export const tooFewBirthDates =
 const incompleteFootnote = 'De selectie is waarschijnlijk niet compleet.'
 
 /**
- * The card Leeftijd van de selectie, in the second column of Historie of Spelers: a line
+ * The card Leeftijd van de selectie, in the second column of Selecties of Spelers: a line
  * through the average age of the squad on 1 September of each season, over a `BarChart` without
  * bars whose scale starts just under the lowest average and ends just above the highest, with a
  * number at each line across (`ageScaleOf`). A season whose squad is probably

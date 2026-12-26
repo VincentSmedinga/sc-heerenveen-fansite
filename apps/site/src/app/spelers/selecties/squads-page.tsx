@@ -4,7 +4,7 @@ import { seasonOf } from '@fansite/db/season'
 import { Text } from '@fansite/design-system'
 import { cache } from 'react'
 
-import { clubTopScorersOf, playerHistoryOf, squadSeasonsOf } from '#src/all-time-players'
+import { clubTopScorersOf, playerSquadsOf, squadSeasonsOf } from '#src/all-time-players'
 import { ClubTopScorersCard, SquadSeasonsCard } from '#src/AllTimePlayersCards'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
@@ -25,12 +25,12 @@ import { getSourcePages, getSquadSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { originBySeasonOf } from '#src/origin-by-season'
 import { OriginBySeasonCard } from '#src/OriginBySeasonCard'
-import { playerGoalsPath, playerHistoryPath, playersPath } from '#src/season-page'
+import { playerGoalsPath, playersPath, playerSquadsPath } from '#src/season-page'
 import { subjectSeasonHref } from '#src/season-subject'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { squadAgeOf } from '#src/squad-age'
 import { SquadAgeCard } from '#src/SquadAgeCard'
-import { playerHistoryKeyFigures } from '#src/statistics-key-figures'
+import { playerSquadsKeyFigures } from '#src/statistics-key-figures'
 import { ThemeNotice, ThemePage } from '#src/ThemePage'
 import { withBranch } from '#src/title'
 
@@ -86,24 +86,24 @@ const load = cache(async () => {
       traits,
     } as const
   } catch (error) {
-    console.error(`Could not read the players for ${playerHistoryPath}: ${reasonOf(error)}`)
+    console.error(`Could not read the players for ${playerSquadsPath}: ${reasonOf(error)}`)
 
     return { kind: 'error' } as const
   }
 })
 
-/** The title, description and canonical address of Historie of the players. */
-export async function playerHistoryMetadata(): Promise<Metadata> {
+/** The title, description and canonical address of Selecties. */
+export async function playerSquadsMetadata(): Promise<Metadata> {
   const loaded = await load()
 
   // A page that failed answers 200, so noindex keeps search engines from keeping it.
   return loaded.kind === 'error'
     ? { robots: { index: false }, title: withBranch(serverErrorTitle, reviewBranch()) }
-    : pageMetadata(playerHistoryPath, 'Historie sinds 1990/91')
+    : pageMetadata(playerSquadsPath, 'Selecties sinds 1990/91')
 }
 
 /**
- * Historie of the players, `/spelers/historie`: the third theme page of Spelers, for what is
+ * Selecties, `/spelers/selecties`: the third theme page of Spelers, for what is
  * told over all seasons. It has no choice at all: no season picker and no switch, and it does
  * not read `?competitie=`. Everything on it counts every season and every competition. The key
  * figures are the players with a row in a squad, the seasons with a squad, the countries they
@@ -114,11 +114,11 @@ export async function playerHistoryMetadata(): Promise<Metadata> {
  * without a club top scorer, Meeste seizoenen moves to the first column. Without a player the
  * page has a sentence in place of the figures and the cards.
  */
-export async function PlayerHistoryPage() {
+export async function PlayerSquadsPage() {
   const loaded = await load()
 
   if (loaded.kind === 'error') {
-    return <ServerError retryHref={playerHistoryPath} />
+    return <ServerError retryHref={playerSquadsPath} />
   }
 
   const {
@@ -135,10 +135,10 @@ export async function PlayerHistoryPage() {
     squadRows,
     traits,
   } = loaded
-  const history = playerHistoryOf(personSeasons, traits)
+  const squads = playerSquadsOf(personSeasons, traits)
 
-  if (history.players === 0 || history.since === undefined) {
-    return <ThemePage notice={<ThemeNotice>We hebben nog geen spelers.</ThemeNotice>} theme="Historie" />
+  if (squads.players === 0 || squads.since === undefined) {
+    return <ThemePage notice={<ThemeNotice>We hebben nog geen spelers.</ThemeNotice>} theme="Selecties" />
   }
 
   const clubTopScorers = clubTopScorersOf(matches, 'all')
@@ -182,7 +182,7 @@ export async function PlayerHistoryPage() {
           wikidata={squadRows.some((row) => row.source === 'wikidata')}
         />
       }
-      figures={playerHistoryKeyFigures({ ...history, since: history.since })}
+      figures={playerSquadsKeyFigures({ ...squads, since: squads.since })}
       full={
         <OriginBySeasonCard origin={originBySeasonOf(squadRows, traits, completeness)} seasonHref={squadSeasonHref} />
       }
@@ -200,7 +200,7 @@ export async function PlayerHistoryPage() {
             ? 'De leeftijd van de selectie'
             : 'De leeftijd van de selectie en de spelers met de meeste seizoenen',
       }}
-      theme="Historie"
+      theme="Selecties"
     />
   )
 }

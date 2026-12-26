@@ -31,7 +31,7 @@ function linksWith(html: string, value: 'page' | 'true') {
 const playersBarLinks = [
   ['/spelers/doelpunten', 'Doelpunten'],
   ['/spelers/speeltijd', 'Speeltijd'],
-  ['/spelers/historie', 'Historie'],
+  ['/spelers/selecties', 'Selecties'],
   ['/spelers/overzicht', 'Overzicht'],
   ['/spelers/zoeken', 'Zoeken'],
 ]
@@ -187,7 +187,7 @@ describe('SiteNavigation', () => {
     ['/spelers/doelpunten/matchwinnaars', 'Doelpunten'],
     ['/spelers/speeltijd', 'Speeltijd'],
     ['/spelers/speeltijd/2025-26', 'Speeltijd'],
-    ['/spelers/historie', 'Historie'],
+    ['/spelers/selecties', 'Selecties'],
     ['/spelers/overzicht', 'Overzicht'],
     ['/spelers/overzicht/land', 'Overzicht'],
     ['/spelers/zoeken', 'Zoeken'],
@@ -221,7 +221,7 @@ describe('SiteNavigation', () => {
       '/spelers/2025-26',
       '/spelers/doelpunten/2025-26',
       '/spelers/speeltijd',
-      '/spelers/historie',
+      '/spelers/selecties',
     ]) {
       expect(render(path).match(/aria-current="page"/g)).toHaveLength(1)
     }
@@ -267,7 +267,7 @@ describe('SiteNavigation', () => {
       expect(html).toMatch(/<a [^>]*href="\/wedstrijden[^"]*"[^>]*>Wedstrijden<\/a><div class="hf-navigation-bar">/)
     })
 
-    it.each(['/spelers', '/spelers/2025-26', '/spelers/doelpunten/2025-26', '/spelers/historie'])(
+    it.each(['/spelers', '/spelers/2025-26', '/spelers/doelpunten/2025-26', '/spelers/selecties'])(
       'draws the bar of the slot on %s too, in the item of Spelers',
       (path) => {
         const html = render(path, bar)
@@ -356,7 +356,7 @@ describe('the addresses of the main menu', () => {
     '/spelers/doelpunten/alle',
     '/spelers/doelpunten/doelpuntenmakers',
     '/spelers/speeltijd',
-    '/spelers/historie',
+    '/spelers/selecties',
     '/tegenstanders',
     '/tegenstanders/ado-den-haag',
     '/tegenstanders/ado-den-haag/doelpuntenmakers',
@@ -374,7 +374,7 @@ describe('the addresses of the main menu', () => {
     '/spelers/kies',
     '/spelers/doelpunten/kies',
     '/spelers/speeltijd/kies',
-    '/spelers/historie/2023-24',
+    '/spelers/selecties/2023-24',
     '/spelers/onzin',
     '/spelers/2023-24/onzin',
     '/tegenstanders/2023-24',
@@ -404,7 +404,7 @@ describe('seasonOfPath', () => {
     ['/spelers/doelpunten/2023-24', '2023/24'],
     ['/spelers/speeltijd/2023-24', '2023/24'],
     ['/spelers/doelpunten/alle', undefined],
-    ['/spelers/historie', undefined],
+    ['/spelers/selecties', undefined],
     ['/wedstrijden', undefined],
     ['/spelers', undefined],
     ['/wedstrijden/2023-25', undefined],
@@ -440,19 +440,19 @@ describe('hrefOf', () => {
     for (const path of [
       '/wedstrijden',
       '/spelers/kies',
-      '/spelers/historie',
+      '/spelers/selecties',
       '/spelers/doelpunten',
       '/spelers/speeltijd',
       '/spelers/doelpunten/alle',
       '/spelers/doelpunten/hattricks',
       '/spelers/doelpunten/strafschoppen',
       '/spelers/doelpunten/landen',
-      '/spelers/historie/seizoenen',
+      '/spelers/selecties/seizoenen',
     ]) {
       expect(hrefOf('/spelers', path), path).toBe('/spelers')
     }
 
-    expect(hrefOf('/wedstrijden', '/spelers/historie')).toBe('/wedstrijden')
+    expect(hrefOf('/wedstrijden', '/spelers/selecties')).toBe('/wedstrijden')
   })
 
   it('leaves the other items alone, also on the page of a season', () => {
@@ -544,8 +544,8 @@ describe('currentOf', () => {
     ['/wedstrijden/rondom/scheidsrechters/europa', { item: '/wedstrijden', subitem: '/wedstrijden/rondom' }],
     ['/spelers/speeltijd', { item: '/spelers', subitem: '/spelers/speeltijd' }],
     ['/spelers/speeltijd/2025-26', { item: '/spelers', subitem: '/spelers/speeltijd' }],
-    ['/spelers/historie', { item: '/spelers', subitem: '/spelers/historie' }],
-    ['/spelers/historie/clubtopscorers', { item: '/spelers', subitem: '/spelers/historie' }],
+    ['/spelers/selecties', { item: '/spelers', subitem: '/spelers/selecties' }],
+    ['/spelers/selecties/clubtopscorers', { item: '/spelers', subitem: '/spelers/selecties' }],
     ['/spelers/overzicht/land', { item: '/spelers', subitem: '/spelers/overzicht' }],
     ['/spelers/zoeken', { item: '/spelers', subitem: '/spelers/zoeken' }],
     ['/wedstrijden/resultaten/spelers', { item: '/wedstrijden', subitem: '/wedstrijden/resultaten' }],

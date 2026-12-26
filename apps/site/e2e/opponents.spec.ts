@@ -553,7 +553,7 @@ test.describe('the bar of Wedstrijden', () => {
 
     const links = page.getByRole('navigation', { name: 'Hoofdmenu' }).locator('.hf-navigation-bar').getByRole('link')
 
-    await expect(links).toHaveText(['Doelpunten', 'Speeltijd', 'Historie', 'Overzicht', 'Zoeken'])
+    await expect(links).toHaveText(['Doelpunten', 'Speeltijd', 'Selecties', 'Overzicht', 'Zoeken'])
   })
 })
 

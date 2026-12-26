@@ -1848,11 +1848,11 @@ await withEmptyDatabase((database) =>
     assert.equal(playersPage.status, 200)
     assert.match(playersHtml, /<h1[^>]*>Spelers<\/h1>/)
     // Spelers is an item of the main menu, the current page, with the bar of Doelpunten,
-    // Speeltijd, Historie, Overzicht and Zoeken under the menu (#1890), and none of them is the
-    // current page.
+    // Speeltijd, Selecties, Overzicht and Zoeken under the menu (#1890), and none of them is
+    // the current page.
     assert.match(
       playersHtml,
-      /<a aria-current="page" class="hf-navigation-link" href="\/spelers">Spelers<\/a><div class="hf-navigation-bar">.*?href="\/spelers\/doelpunten">Doelpunten<\/a>.*?href="\/spelers\/speeltijd">Speeltijd<\/a>.*?href="\/spelers\/historie">Historie<\/a>.*?href="\/spelers\/overzicht">Overzicht<\/a>.*?href="\/spelers\/zoeken">Zoeken<\/a>/s,
+      /<a aria-current="page" class="hf-navigation-link" href="\/spelers">Spelers<\/a><div class="hf-navigation-bar">.*?href="\/spelers\/doelpunten">Doelpunten<\/a>.*?href="\/spelers\/speeltijd">Speeltijd<\/a>.*?href="\/spelers\/selecties">Selecties<\/a>.*?href="\/spelers\/overzicht">Overzicht<\/a>.*?href="\/spelers\/zoeken">Zoeken<\/a>/s,
     )
     assert.doesNotMatch(playersHtml, /aria-current="true"/)
     assert.doesNotMatch(
@@ -1924,7 +1924,7 @@ await withEmptyDatabase((database) =>
       ]),
       [
         ['/spelers/doelpunten', 'Naar Doelpunten S'],
-        ['/spelers/historie', 'Naar Historie'],
+        ['/spelers/selecties', 'Naar Selecties'],
       ],
     )
     assert.match(
@@ -2398,7 +2398,7 @@ await withEmptyDatabase((database) =>
     assert.equal((await fetch(`${origin}/spelers/speeltijd/2099-00/alle-spelers`)).status, 404)
     assert.equal((await fetch(`${origin}/spelers/speeltijd/onzin/alle-spelers`)).status, 404)
 
-    // The theme page Historie of Spelers (#1889), the third one. It has no choice: no season
+    // The theme page Selecties of Spelers (#1889), the third one. It has no choice: no season
     // picker, no switch and no `?competitie=`. The heading is the only h1, there is no bar "Op
     // deze pagina", and the four key figures count over all seasons. The two cards are
     // Clubtopscorer per seizoen, white, which says it counts every match in its line of data
@@ -2406,14 +2406,14 @@ await withEmptyDatabase((database) =>
     // soft, in the second column. Herkomst door de jaren (#1896) is across, above them: a
     // chart, with its numbers as text above it and in a table behind a fold. Leeftijd van de
     // selectie (#1897) is above Meeste seizoenen in de selectie, white, in the same way.
-    const playerHistoryPage = await fetch(`${origin}/spelers/historie`)
-    const playerHistoryHtml = await playerHistoryPage.text()
-    assert.equal(playerHistoryPage.status, 200)
-    assert.deepEqual(playerHistoryHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Historie</h1>'])
-    assert.match(playerHistoryHtml, /<title>Historie sinds 1990\/91[^<]*<\/title>/)
-    assert.doesNotMatch(playerHistoryHtml, /Op deze pagina|class="hf-page-shortcuts-link"|<form|competitie=/)
+    const playerSquadsPage = await fetch(`${origin}/spelers/selecties`)
+    const playerSquadsHtml = await playerSquadsPage.text()
+    assert.equal(playerSquadsPage.status, 200)
+    assert.deepEqual(playerSquadsHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Selecties</h1>'])
+    assert.match(playerSquadsHtml, /<title>Selecties sinds 1990\/91[^<]*<\/title>/)
+    assert.doesNotMatch(playerSquadsHtml, /Op deze pagina|class="hf-page-shortcuts-link"|<form|competitie=/)
     assert.deepEqual(
-      [...playerHistoryHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
+      [...playerSquadsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
       [
         'herkomst-door-de-jaren',
         'clubtopscorer-per-seizoen',
@@ -2425,54 +2425,54 @@ await withEmptyDatabase((database) =>
     // countries does. The seed gives its countries to the players of the squad and not to their
     // persons, so without that figure the card says it in one sentence.
     assert.match(
-      playerHistoryHtml,
-      /<span class="hf-key-figure-label">landen?<\/span>/.test(playerHistoryHtml)
+      playerSquadsHtml,
+      /<span class="hf-key-figure-label">landen?<\/span>/.test(playerSquadsHtml)
         ? /style="grid-area:full"><section class="hf-card" aria-labelledby="herkomst-door-de-jaren">.*?<p>Het aandeel buitenlandse spelers in de selectie, per seizoen\. In \d{4}\/\d{2} was .*? buitenlands[,.].*?<div aria-hidden="true" class="hf-bar-chart".*?<summary>Per seizoen<\/summary>/s
         : /style="grid-area:full"><section class="hf-card" aria-labelledby="herkomst-door-de-jaren">.*?<\/h2><p>We kennen het land van de spelers van de selectie nog niet\.<\/p><\/section>/s,
     )
     assert.match(
-      playerHistoryHtml,
+      playerSquadsHtml,
       /style="grid-area:main" aria-label="De clubtopscorer van de laatste seizoenen"><section class="hf-card hf-card-shareable" aria-labelledby="clubtopscorer-per-seizoen">/,
     )
     // Leeftijd van de selectie has a chart when three players of a squad have a full birth date
     // (#1861). The seed has none, or too few, so there the card says it in one sentence and
     // keeps its anchor.
     assert.match(
-      playerHistoryHtml,
+      playerSquadsHtml,
       /style="grid-area:side" aria-label="De leeftijd van de selectie en de spelers met de meeste seizoenen"><section class="hf-card" aria-labelledby="leeftijd-van-de-selectie">.*?<\/h2>(?:<p>We kennen de geboortedatum van (?:de spelers van de selectie nog niet|te weinig spelers per selectie om een leeftijd te tonen)\.<\/p>|<p>De gemiddelde leeftijd op 1 september, per seizoen\. \d+,\d jaar in \d{4}\/\d{2}[,.].*?<div aria-hidden="true" class="hf-bar-chart".*?<summary>Per seizoen<\/summary>.*?)<\/section><section class="hf-card hf-card-soft" aria-labelledby="meeste-seizoenen-in-de-selectie">/s,
     )
-    assert.match(playerHistoryHtml, /<p class="hf-meta">In alle wedstrijden<\/p>/)
+    assert.match(playerSquadsHtml, /<p class="hf-meta">In alle wedstrijden<\/p>/)
     assert.match(
-      playerHistoryHtml,
+      playerSquadsHtml,
       /<a href="\/spelers\/doelpunten(?:\/\d{4}-\d{2})?"><span class="hf-visually-hidden">Doelpunten van(?:<!-- -->)? <\/span><span class="hf-data-table-whole">\d{4}\/\d{2}</,
     )
     // The key figures: the players, the seasons, the countries (when the seed knows one) and
     // the longest stay.
-    const playerHistoryFigures = keyFiguresOf(playerHistoryHtml)
-    assert.match(playerHistoryFigures[0], /^\d+ spelers? sinds \d{4}\/\d{2}, in de selectie van een seizoen$/)
-    assert.match(playerHistoryFigures[1], /^\d+ seizoen(?:en)?, met een selectie$/)
-    assert.match(playerHistoryFigures.at(-1), /^\d+ seizoen(?:en)?: de langste tijd bij de club, van één speler$/)
-    assert.ok(playerHistoryFigures.length >= 3 && playerHistoryFigures.length <= 4)
-    assert.match(playerHistoryHtml, closedSourcesDisclosure)
-    assertOneCredit(playerHistoryHtml, '/spelers/historie')
+    const playerSquadsFigures = keyFiguresOf(playerSquadsHtml)
+    assert.match(playerSquadsFigures[0], /^\d+ spelers? sinds \d{4}\/\d{2}, in de selectie van een seizoen$/)
+    assert.match(playerSquadsFigures[1], /^\d+ seizoen(?:en)?, met een selectie$/)
+    assert.match(playerSquadsFigures.at(-1), /^\d+ seizoen(?:en)?: de langste tijd bij de club, van één speler$/)
+    assert.ok(playerSquadsFigures.length >= 3 && playerSquadsFigures.length <= 4)
+    assert.match(playerSquadsHtml, closedSourcesDisclosure)
+    assertOneCredit(playerSquadsHtml, '/spelers/selecties')
     // The page does not read the choice of competition, so a value that is not known is no
     // reason for "niet gevonden".
-    assert.equal((await fetch(`${origin}/spelers/historie?competitie=onzin`)).status, 200)
+    assert.equal((await fetch(`${origin}/spelers/selecties?competitie=onzin`)).status, 200)
 
-    // The list page of the club top scorers (#2061): below Historie, with a way back to the
-    // card, the bar of Historie, every row in the HTML of the server and no choice.
-    const clubTopScorersPage = await fetch(`${origin}/spelers/historie/clubtopscorers`)
+    // The list page of the club top scorers (#2061): below Selecties, with a way back to the
+    // card, the bar of Selecties, every row in the HTML of the server and no choice.
+    const clubTopScorersPage = await fetch(`${origin}/spelers/selecties/clubtopscorers`)
     const clubTopScorersHtml = await clubTopScorersPage.text()
     assert.equal(clubTopScorersPage.status, 200)
     assert.deepEqual(clubTopScorersHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
       '<h1 class="hf-heading-1">Clubtopscorers sinds 1990/91</h1>',
     ])
     assert.match(clubTopScorersHtml, /href="\/spelers\/historie#clubtopscorer-per-seizoen"/)
-    assert.deepEqual(barOf(clubTopScorersHtml), barOf(playerHistoryHtml))
+    assert.deepEqual(barOf(clubTopScorersHtml), barOf(playerSquadsHtml))
     assert.ok([...clubTopScorersHtml.matchAll(/<th scope="row">/g)].length > 0)
     assert.doesNotMatch(clubTopScorersHtml, /<h2|competitie=/)
     assert.match(clubTopScorersHtml, closedSourcesDisclosure)
-    assert.equal((await fetch(`${origin}/spelers/historie/clubtopscorers?competitie=onzin`)).status, 200)
+    assert.equal((await fetch(`${origin}/spelers/selecties/clubtopscorers?competitie=onzin`)).status, 200)
 
     // The old addresses under Statistieken are gone, with no redirect (the site is not public).
     for (const old of ['/statistieken/spelers', '/statistieken/spelers/2025-26', '/statistieken/spelers/kies']) {
