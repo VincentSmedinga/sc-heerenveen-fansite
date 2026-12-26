@@ -5,9 +5,9 @@
  * right. The list is as wide as its longest season and not the full width the base styles give
  * a field, and keeps no space under it: the page decides the space around the picker.
  *
- * With script the button is gone (the hidden attribute), and so is the sight of the label and
- * of the line that says that the page changes at once: both are visually hidden and stay for a
- * screen reader.
+ * With script the button is gone (the hidden attribute, and `scripting` before it runs), and so
+ * is the sight of the label and of the line that says that the page changes at once: both are
+ * visually hidden and stay for a screen reader.
  *
  * On paper the list and the button are gone, and a line of text says which season it is.
  */
@@ -55,6 +55,27 @@
 
   .hf-season-picker-chosen {
     display: none;
+  }
+
+  /*
+   * Where script is on, the button and the sight of the label are gone from the first paint and
+   * not only once the script has run, so the page doesn't get shorter after it and a link to a
+   * card further down ends up on that card (#2627). The label keeps its words for a screen
+   * reader, as `hf-visually-hidden` does. A browser that does not know `scripting` waits.
+   */
+  @media screen and (scripting: enabled) {
+    .hf-season-picker-row > button {
+      display: none;
+    }
+
+    .hf-season-picker-field > label {
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+    }
   }
 }
 

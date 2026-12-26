@@ -16,9 +16,12 @@ import { classNames } from '../classNames'
  * Where the room is, the columns are always there and the button is hidden. The room is that of
  * the block itself, not of the screen, as with the columns that fold (see data-table.css), so
  * it is right in a narrow column on a wide screen too. Without JavaScript every column is there
- * and so is no button: the server sends none, because a button that does nothing is worse than
- * a table that scrolls sideways, and the CSS only hides columns once the script has run. The
- * exception is `button={false}`, which hides them on the server too.
+ * and no button shows, because a button that does nothing is worse than a table that scrolls
+ * sideways. The server sends the button, and where script is on (`scripting: enabled`) the CSS
+ * hides the columns from the first paint and keeps the place of the button, so the page does
+ * not get shorter once the script runs (#2627). Until then the button is invisible, also to Tab
+ * and a screen reader. With `button={false}` there is no button and the columns are hidden on
+ * the server too.
  * With all columns, opened, without JavaScript or where the room is, a name in the first column
  * breaks only between words or at a hyphen, unless a word is wider than the block of the table.
  * A table that does not fit then scrolls in that block. The image of a card can't scroll, so
@@ -68,8 +71,8 @@ export const MoreColumns = ({
   more?: string
 }) => {
   const [open, setOpen] = useState(false)
-  // The server sends the whole table, and only the browser, after it has run, may hide columns:
-  // the server snapshot is false and the browser's is true, so it also holds while hydrating.
+  // `data-ready` says that the script runs: the server snapshot is false and the browser's is
+  // true, so it also holds while hydrating. Until then the CSS goes by `scripting` alone.
   const ready = useSyncExternalStore(
     () => () => undefined,
     () => true,
@@ -83,7 +86,7 @@ export const MoreColumns = ({
       data-open={open ? '' : undefined}
       data-ready={ready || !button ? '' : undefined}
     >
-      {ready && button && (
+      {button && (
         <Button
           appearance="soft"
           aria-expanded={open}
