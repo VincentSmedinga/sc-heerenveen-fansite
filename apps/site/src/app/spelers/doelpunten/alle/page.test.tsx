@@ -173,7 +173,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(html).not.toContain('hf-heading-alias')
     expect(html).toContain('<th class="hf-top-scorers-years-column" scope="col">Jaren</th>')
     expect(html).toContain('De top 10 van 14 spelers die scoorden sinds 1998/99')
-    expect(html).not.toContain('doelpunten-per-linie')
+    expect(html).not.toContain('per-linie')
     expect(html).not.toContain('Op deze pagina')
   })
 
@@ -257,7 +257,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(card).not.toContain('Jongste doelpuntenmaker')
   })
 
-  it('has the cards Doelpunten per linie and Doelpunten per land in the side column when we know the line and the country', async () => {
+  it('has the card Doelpunten per land and no Per linie in the side column when we know the line and the country', async () => {
     vi.mocked(getPersonTraits).mockResolvedValue(
       new Map(
         matches.flatMap((item) => item.goals).map((item) => [item.personId!, { country: 'NL', line: 'aanvaller' }]),
@@ -271,11 +271,10 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
       'matchwinnaars',
       'records',
       'hattricks-en-strafschoppen',
-      'doelpunten-per-linie',
       'doelpunten-per-land',
     ])
     expect(html.indexOf('id="doelpuntenmakers"')).toBeLessThan(html.indexOf('style="grid-area:side"'))
-    expect(html.indexOf('id="doelpunten-per-linie"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
+    expect(html.indexOf('id="doelpunten-per-land"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
   })
 
   it('has the part Hattricks of all seasons with the number, the players with the most and a link to every hattrick', async () => {

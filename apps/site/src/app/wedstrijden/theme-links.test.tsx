@@ -14,6 +14,7 @@ import {
   getFinalPlaces,
   getMatchData,
   getMatchSeasons,
+  getPersonTraits,
   getPlacePerRound,
   getSeasonFormations,
 } from '#src/matches'
@@ -56,6 +57,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getFinalPlaces: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
+  getPersonTraits: vi.fn(),
   getPlacePerRound: vi.fn(),
   getSeasonFormations: vi.fn(),
 }))
@@ -148,6 +150,7 @@ beforeEach(() => {
   }))
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2001/02'])
   vi.mocked(getPlacePerRound).mockResolvedValue([])
+  vi.mocked(getPersonTraits).mockResolvedValue(new Map())
   vi.mocked(getSeasonFormations).mockResolvedValue([])
   vi.mocked(getSearchWorld).mockResolvedValue({ clubs: [], matches: allMatches, seasons: [] } as never)
   vi.mocked(getSourcePages).mockResolvedValue([])

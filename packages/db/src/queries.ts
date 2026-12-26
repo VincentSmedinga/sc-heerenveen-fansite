@@ -918,7 +918,7 @@ export async function listPersonSeasons(db: Database) {
 }
 
 /**
- * The line and the country of each person who has one, for the cards Doelpunten per linie and
+ * The line and the country of each person who has one, for the cards Per linie and
  * Doelpunten per land. A person with neither is left out. One row per person.
  */
 export async function listPersonTraits(db: Database) {

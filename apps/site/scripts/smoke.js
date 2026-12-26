@@ -1361,6 +1361,7 @@ await withEmptyDatabase((database) =>
         cards: [
           'doelpunten-per-kwartier',
           'doelpunten-in-een-wedstrijd',
+          'per-linie',
           'de-nul-gehouden',
           'strafschoppen',
           'wie-scoorden',
@@ -1958,7 +1959,7 @@ await withEmptyDatabase((database) =>
     // deze pagina" comes from five cards. The columns are as wide as each other (#2311). The
     // made-up season has a match report, so the left column has Doelpuntenmakers and Assists,
     // white, and the right one Matchwinnaars, Records, Hattricks, Strafschoppen, Invallers die
-    // scoorden and Doelpunten per linie, soft, all with an anchor; the old anchor `topscorers`
+    // scoorden, soft, all with an anchor; the old anchor `topscorers`
     // is not on this new page. Betrokken bij doelpunten and the minutes per goal need more
     // reports than the made-up season has. The four key figures count the goals of the players,
     // and the route behind the season picker keeps the choice of competition.
@@ -1986,7 +1987,6 @@ await withEmptyDatabase((database) =>
         'records',
         'hattricks-en-strafschoppen',
         'invallers-die-scoorden',
-        'doelpunten-per-linie',
       ],
     )
     const playerGoalsCard = (html, id) =>
@@ -1999,7 +1999,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       playerGoalsHtml,
-      /style="grid-area:side" aria-label="De matchwinnaars, de records, de hattricks en strafschoppen, de invallers die scoorden en de doelpunten per linie"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="matchwinnaars">/,
+      /style="grid-area:side" aria-label="De matchwinnaars, de records, de hattricks en strafschoppen en de invallers die scoorden"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="matchwinnaars">/,
     )
     // Assists is white, after Doelpuntenmakers; Betrokken bij doelpunten is not there, nor the
     // minutes per goal of Doelpuntenmakers, and no season without reports has the line.
@@ -2901,7 +2901,7 @@ await withEmptyDatabase((database) =>
     )
     assert.doesNotMatch(goalsHtml, /geen opstellingen, dus er staan geen assists/)
     // The left column has the cards of the players, in order, and the right one has Invallers
-    // die scoorden between Strafschoppen and Doelpunten per linie.
+    // die scoorden after Strafschoppen.
     const leftColumn = goalsHtml.slice(
       goalsHtml.indexOf('style="grid-area:main"'),
       goalsHtml.indexOf('style="grid-area:side"'),
@@ -2913,10 +2913,6 @@ await withEmptyDatabase((database) =>
     assert.ok(
       goalsHtml.indexOf('aria-labelledby="strafschoppen"') <
         goalsHtml.indexOf('aria-labelledby="invallers-die-scoorden"'),
-    )
-    assert.ok(
-      goalsHtml.indexOf('aria-labelledby="invallers-die-scoorden"') <
-        goalsHtml.indexOf('aria-labelledby="doelpunten-per-linie"'),
     )
     // Betrokken bij doelpunten (#2289): the season has 12 goals with 9 assists, so it has the
     // card, right after Assists, with the columns doelpunten, assists and doelpunten en

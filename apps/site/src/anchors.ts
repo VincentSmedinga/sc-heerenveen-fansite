@@ -63,9 +63,9 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // Topscorers sinds 1990/91 is part of Doelpuntenmakers.
   '/spelers': ['selectie'],
   // The theme page Doelpunten of Spelers (#1886), of a season and of all seasons. The card
-  // Doelpuntenmakers is one card with one anchor, for a season and for all seasons. The made-up
-  // season has goals, so the card Doelpunten per linie is on it. No made-up person has a line
-  // or a country, so that card is left out of all seasons. Records came with #1887. Hattricks
+  // Doelpuntenmakers is one card with one anchor, for a season and for all seasons. The card
+  // Doelpunten per linie moved to Doelpunten of Wedstrijden as Per linie (#2688): its anchor
+  // `doelpunten-per-linie` is gone, without an alias. Records came with #1887. Hattricks
   // en strafschoppen (#2485) is one card for the two that came with it: their anchors
   // `hattricks` and `strafschoppen` are gone here, without an alias. All seasons leaves the
   // part Hattricks out, because the made-up data has no hattrick of three goals.
@@ -82,7 +82,6 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'records',
     'hattricks-en-strafschoppen',
     'invallers-die-scoorden',
-    'doelpunten-per-linie',
   ],
   '/spelers/doelpunten/alle': ['doelpuntenmakers', 'matchwinnaars', 'records', 'hattricks-en-strafschoppen'],
   // The theme page Historie of Spelers (#1889): the two cards keep the anchors they had on
@@ -135,11 +134,13 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // strafschoppen (#2020) are the cards in the narrow column of Beker.
   '/wedstrijden/beker': ['per-seizoen', 'hoe-ver-we-kwamen', 'uitgeschakeld-door', 'verlenging-en-strafschoppen'],
   // The theme page Doelpunten (#1815), of a season and of all seasons: the same three cards
-  // with an anchor, and Doelpunten in een wedstrijd (#1823) is a fourth. The cards with a link
-  // on the theme pages have none (#1818).
+  // with an anchor, and Doelpunten in een wedstrijd (#1823) is a fourth. Per linie (#2688) is
+  // on the page of a season; no made-up person has a line, so all seasons leaves it out. The
+  // cards with a link on the theme pages have none (#1818).
   '/wedstrijden/doelpunten': [
     'doelpunten-per-kwartier',
     'doelpunten-in-een-wedstrijd',
+    'per-linie',
     'de-nul-gehouden',
     'strafschoppen',
   ],

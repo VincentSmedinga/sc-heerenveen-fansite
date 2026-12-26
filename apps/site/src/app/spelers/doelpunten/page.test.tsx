@@ -7,14 +7,7 @@ import type { ReportFigures } from '#src/report-figures'
 
 import Shortcuts from '#src/app/@shortcuts/spelers/doelpunten/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
-import {
-  getAllTimeMatches,
-  getMatchData,
-  getMatchSeasons,
-  getPersonBirthDates,
-  getPersonTraits,
-  getReportSeasons,
-} from '#src/matches'
+import { getAllTimeMatches, getMatchData, getMatchSeasons, getPersonBirthDates, getReportSeasons } from '#src/matches'
 import { TopScorers } from '#src/MatchViews'
 import { getReportAddresses } from '#src/report-data'
 import { scorerMatchesOf } from '#src/scorer-matches'
@@ -32,7 +25,6 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
   getPersonBirthDates: vi.fn(),
-  getPersonTraits: vi.fn(),
   getReportSeasons: vi.fn(),
 }))
 vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
@@ -97,7 +89,6 @@ beforeEach(() => {
   vi.mocked(getMatchData).mockResolvedValue({ ...matchData, season: '2026/27' })
   vi.mocked(getMatchSeasons).mockReset()
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2024/25'])
-  vi.mocked(getPersonTraits).mockResolvedValue(new Map())
   vi.mocked(getPersonBirthDates).mockResolvedValue(new Map())
   vi.mocked(getReportSeasons).mockResolvedValue([])
   vi.mocked(getReportAddresses).mockResolvedValue(new Map())
@@ -122,7 +113,6 @@ describe('the page /spelers/doelpunten', () => {
       'matchwinnaars',
       'records',
       'hattricks-en-strafschoppen',
-      'doelpunten-per-linie',
     ])
     expect(html).not.toContain('Op deze pagina')
     expect(html).not.toContain('hf-heading-alias')
@@ -225,7 +215,6 @@ describe('the page /spelers/doelpunten', () => {
     expect(html.indexOf('Seizoen kiezen')).toBeLessThan(html.indexOf('aria-label="Kerngetallen"'))
     expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(html.indexOf('id="doelpuntenmakers"'))
     expect(html.indexOf('id="doelpuntenmakers"')).toBeLessThan(html.indexOf('id="records"'))
-    expect(html.indexOf('id="hattricks-en-strafschoppen"')).toBeLessThan(html.indexOf('id="doelpunten-per-linie"'))
     // The two columns are as wide as each other (#2311).
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
     expect(html.slice(html.indexOf('style="grid-area:main"'), html.indexOf('style="grid-area:side"'))).toContain(
@@ -655,13 +644,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
 
       expect(columnsOf(html)).toEqual({
         left: ['doelpuntenmakers', 'assists'],
-        right: [
-          'matchwinnaars',
-          'records',
-          'hattricks-en-strafschoppen',
-          'invallers-die-scoorden',
-          'doelpunten-per-linie',
-        ],
+        right: ['matchwinnaars', 'records', 'hattricks-en-strafschoppen', 'invallers-die-scoorden'],
       })
       expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'all')
       for (const id of ['doelpuntenmakers', 'assists']) {
@@ -682,7 +665,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
 
       expect(html).toContain('aria-label="De doelpuntenmakers en de assists van het seizoen"')
       expect(html).toContain(
-        'aria-label="De matchwinnaars, de records, de hattricks en strafschoppen, de invallers die scoorden en de doelpunten per linie"',
+        'aria-label="De matchwinnaars, de records, de hattricks en strafschoppen en de invallers die scoorden"',
       )
     })
 
@@ -736,7 +719,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
       const card = (html: string) =>
         html.slice(
           html.indexOf('aria-labelledby="invallers-die-scoorden"'),
-          html.indexOf('aria-labelledby="doelpunten-per-linie"'),
+          html.indexOf('</section>', html.indexOf('aria-labelledby="invallers-die-scoorden"')),
         )
       const panels = (html: string) =>
         [...card(html).matchAll(/<tr class="hf-top-scorers-panel"[^>]*>(.*?)<\/div><\/td><\/tr>/gs)].map(
@@ -954,13 +937,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
       const html = await render()
 
       expect(html).not.toContain('Er ging iets mis')
-      expect(cardsOf(html)).toEqual([
-        'doelpuntenmakers',
-        'matchwinnaars',
-        'records',
-        'hattricks-en-strafschoppen',
-        'doelpunten-per-linie',
-      ])
+      expect(cardsOf(html)).toEqual(['doelpuntenmakers', 'matchwinnaars', 'records', 'hattricks-en-strafschoppen'])
       expect(html).not.toContain('hebben we geen opstellingen')
       expect(figuresOf(html)[2]).toMatch(/^\d+ strafschoppen? benut, in alle competities$/)
       expect(error).toHaveBeenCalledWith(
@@ -972,9 +949,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
 
 describe('the bar "Op deze pagina:"', () => {
   it('has a link to each card of the page, in its order', async () => {
-    expect(
-      expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render()),
-    ).toBeGreaterThanOrEqual(5)
+    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(4)
   })
 })
 

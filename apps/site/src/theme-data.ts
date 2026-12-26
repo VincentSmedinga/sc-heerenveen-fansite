@@ -3,13 +3,21 @@ import type { Metadata } from 'next'
 import { seasonOf } from '@fansite/db/season'
 import { cache } from 'react'
 
+import type { PersonTraits } from './goal-groups'
 import type { PagePath } from './pages'
 
 import { reviewBranch } from './env'
 import { reasonOf } from './errors'
 import { getSearchWorld } from './match-search-data'
 import { seasonSourceOf, sourceName } from './match-sources'
-import { getAllMatches, getAwayStadiumMatches, getEditedMatches, getFinalPlaces, getMatchSeasons } from './matches'
+import {
+  getAllMatches,
+  getAwayStadiumMatches,
+  getEditedMatches,
+  getFinalPlaces,
+  getMatchSeasons,
+  getPersonTraits,
+} from './matches'
 import { pageMetadata, seasonPageMetadata } from './metadata'
 import { getSourcePages } from './opponents'
 import { loadSeasonPage } from './season-page'
@@ -88,6 +96,21 @@ export async function readFinalPlaces(path: string) {
     console.error(`Could not read our place in the seasons for ${path}: ${reasonOf(error)}`)
 
     return []
+  }
+}
+
+/**
+ * The line of the people for the card Per linie. When they can't be read (the error is logged)
+ * nobody has a line, so a season's card says that we know no goals per line yet, and the page
+ * of all seasons has no such card.
+ */
+export async function readPersonTraits(path: string) {
+  try {
+    return await getPersonTraits()
+  } catch (error) {
+    console.error(`Could not read the lines of the players for ${path}: ${reasonOf(error)}`)
+
+    return new Map<number, PersonTraits>()
   }
 }
 

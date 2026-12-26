@@ -23,3 +23,4 @@
   Zie _Een regel over ontbrekende gegevens zegt in een zin wat we missen_ in `redactie/`.
 - **Later:** sinds 1 december 2026 zegt de kaart van een afgelopen seizoen "Van 2007/08 kennen we geen doelpunten per linie van …" (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site/`.
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaarten staan op Doelpunten, niet meer op `/spelers/cijfers` en `/spelers/cijfers/alle` (#1885, #1890).
+- **Later:** zie _Per linie staat bij Wedstrijden › Doelpunten en niet bij Spelers_ (26 december 2026), _Per linie is één balk in delen in plaats van een lijst met balken_ en _Per linie toont een balk alleen als we van elk doelpunt de linie kennen_: de kaart per linie is verhuisd en ziet er anders uit; wat hier over Doelpunten per land staat, blijft gelden.

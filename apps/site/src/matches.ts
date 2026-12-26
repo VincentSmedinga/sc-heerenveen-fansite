@@ -563,7 +563,7 @@ export const getSquadCompleteness = cacheFor(
 
 /**
  * The line and the country of each person who has one, by the id of the person, for the cards
- * Doelpunten per linie and Doelpunten per land. One query for all persons, kept for an hour.
+ * Per linie and Doelpunten per land. One query for all persons, kept for an hour.
  */
 export const getPersonTraits = cacheFor(
   pastSeasonPeriod,

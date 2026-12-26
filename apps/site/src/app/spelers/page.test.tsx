@@ -290,7 +290,6 @@ describe('the page /spelers', () => {
       'finishers',
       'matchwinnaars',
       'hattricks-en-strafschoppen',
-      'doelpunten-per-linie',
       'doelpunten-per-land',
       'herkomst-door-de-jaren',
       'leeftijd-van-de-selectie',

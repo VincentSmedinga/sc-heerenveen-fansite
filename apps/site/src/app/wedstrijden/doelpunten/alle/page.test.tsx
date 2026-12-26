@@ -6,7 +6,7 @@ import type { AllMatch } from '#src/matches'
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/doelpunten/alle/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getSearchWorld } from '#src/match-search-data'
-import { getAllMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
+import { getAllMatches, getEditedMatches, getMatchSeasons, getPersonTraits } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
 import { themeMatches } from '#src/test-theme-matches'
 import { withoutIcons } from '#src/without-icons'
@@ -19,6 +19,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getAllMatches: vi.fn(),
   getEditedMatches: vi.fn(),
   getMatchSeasons: vi.fn(),
+  getPersonTraits: vi.fn(),
 }))
 vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
 vi.mock('#src/opponents', async (importOriginal) => ({
@@ -60,6 +61,7 @@ beforeEach(() => {
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getAllMatches).mockResolvedValue(matches)
   vi.mocked(getEditedMatches).mockResolvedValue(false)
+  vi.mocked(getPersonTraits).mockResolvedValue(new Map())
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2001/02'])
   vi.mocked(getSearchWorld).mockResolvedValue({ clubs: [], matches, seasons: [] } as never)
   vi.mocked(getSourcePages).mockResolvedValue([
@@ -91,6 +93,23 @@ describe('the page /wedstrijden/doelpunten/alle', () => {
     expect(html).toContain('<h1 class="hf-heading-1">Doelpunten</h1>')
     expect(html).toMatch(/<option value="alle" selected="">Alle seizoenen<\/option>/)
     expect(html).toContain('action="/wedstrijden/doelpunten/kies"')
+  })
+
+  it('has the card Per linie with the goals since 2010/11 only, and leaves it out without a known line (#2688)', async () => {
+    expect(await render()).not.toContain('per-linie')
+
+    const [scored] = themeMatches.flatMap((match) => match.goals).filter((goal) => goal.ours && !goal.ownGoal)
+    const goalsOf = (personId: number, count: number) => Array.from({ length: count }, () => ({ ...scored!, personId }))
+    vi.mocked(getAllMatches).mockResolvedValue([
+      { ...matches[0]!, goals: goalsOf(2, 3), season: '2009/10' },
+      { ...matches[0]!, goals: goalsOf(1, 4), season: '2010/11' },
+    ])
+    vi.mocked(getPersonTraits).mockResolvedValue(new Map([[1, { country: null, line: 'aanvaller' }]]))
+
+    const card = cardOf(await render(), 'per-linie')
+
+    expect(card).toContain('4 doelpunten van aanvallers.')
+    expect(card).toContain('Geteld sinds 2010/11.')
   })
 
   it('counts every season in the three key figures, since the first season', async () => {

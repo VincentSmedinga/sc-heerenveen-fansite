@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/doelpunten/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getSearchWorld } from '#src/match-search-data'
-import { getAllMatches, getMatchData, getMatchSeasons } from '#src/matches'
+import { getAllMatches, getMatchData, getMatchSeasons, getPersonTraits } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
 
@@ -21,6 +21,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getAllMatches: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
+  getPersonTraits: vi.fn(),
 }))
 vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
 
@@ -40,6 +41,7 @@ beforeEach(() => {
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getAllMatches).mockResolvedValue([])
+  vi.mocked(getPersonTraits).mockResolvedValue(new Map())
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue({ ...matchData, season: '2026/27' })
   vi.mocked(getMatchSeasons).mockReset()
@@ -54,13 +56,14 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/doelpunten', () => {
-  it('shows the current season, with the five cards and the season chosen', async () => {
+  it('shows the current season, with the six cards and the season chosen', async () => {
     const html = await render()
 
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2026/27')
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'doelpunten-per-kwartier',
       'doelpunten-in-een-wedstrijd',
+      'per-linie',
       'de-nul-gehouden',
       'strafschoppen',
       'wie-scoorden',
@@ -68,6 +71,27 @@ describe('the page /wedstrijden/doelpunten', () => {
     expect(html).toMatch(/<option value="2026-27" selected="">/)
     expect(html).toContain('aria-label="Kerngetallen"')
     expect(html).toContain('Wikipedia')
+  })
+
+  it('has the card Per linie with the goals per line of the season in the wide column (#2688)', async () => {
+    const [scored] = matchData.matches.flatMap((match) => match.goals).filter((goal) => goal.ours && !goal.ownGoal)
+    const goals = [1, 1, 2, 2].map((personId) => ({ ...scored!, personId }))
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      matches: [{ ...matchData.matches[0]!, goals, goalsFor: 4, status: 'played' }],
+      season: '2026/27',
+    })
+    vi.mocked(getPersonTraits).mockResolvedValue(
+      new Map([
+        [1, { country: null, line: 'aanvaller' }],
+        [2, { country: null, line: 'verdediger' }],
+      ]),
+    )
+
+    const html = await render()
+
+    expect(html).toContain('2 doelpunten van aanvallers en 2 van verdedigers.')
+    expect(html.indexOf('id="per-linie"')).toBeLessThan(html.indexOf('style="grid-area:side"'))
   })
 
   it('has the heading, the choices, the sentence and the ways on before the first match of the season', async () => {
@@ -108,6 +132,6 @@ describe('the page /wedstrijden/doelpunten', () => {
 
 describe('the bar "Op deze pagina:"', () => {
   it('has a link to each card of the page, in its order', async () => {
-    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(5)
+    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(6)
   })
 })
