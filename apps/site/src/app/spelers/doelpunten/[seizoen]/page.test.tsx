@@ -161,24 +161,26 @@ describe('the page /spelers/doelpunten/2025-26', () => {
     expect(html).toMatch(/hf-bar-list-value">2</)
   })
 
-  it('says "Geen" for a season that is over without hattricks and doubles, and counts the hattrick of a player', async () => {
+  it('leaves out the parts without a hattrick or double, and counts the hattrick of a player', async () => {
     const hattrick = {
       ...earlier,
       matches: [{ ...earlier.matches[0]!, goals: [goal('Speler A', 1), goal('Speler A', 1), goal('Speler A', 1)] }],
     }
 
-    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Hattricks Geen Dubbelslagen Speler A')
+    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Dubbelslagen 1 dubbelslag De spelers')
 
     vi.mocked(getMatchData).mockResolvedValue({
       ...earlier,
       matches: [{ ...earlier.matches[0]!, goals: [goal('Speler A', 1), goal('Speler B', 2)] }],
     })
 
-    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Hattricks Geen Dubbelslagen Geen')
+    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain(
+      'Hattricks en strafschoppen Strafschoppen 0 van',
+    )
 
     vi.mocked(getMatchData).mockResolvedValue(hattrick)
 
-    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Hattricks Speler A Dubbelslagen Geen')
+    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Hattricks 1 hattrick De spelers')
   })
 
   it('puts the season of a season that is over on the cards, and leaves out Doelpunten per land', async () => {

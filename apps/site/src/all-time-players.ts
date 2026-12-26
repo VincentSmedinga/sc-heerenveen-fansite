@@ -172,6 +172,7 @@ export type Hattrick = {
   match: ReturnType<typeof shootOutOf> & {
     competition: string
     date: string
+    extraTime: boolean
     goalsAgainst: number
     goalsFor: number
     home: boolean
@@ -260,6 +261,7 @@ export function hattricksOf(matches: readonly AllTimeMatch[], choice: Competitio
         match: {
           competition: match.competition,
           date: match.matchDate,
+          extraTime: match.extraTime,
           // A match with a goal of ours has its result.
           goalsAgainst: match.goalsAgainst ?? 0,
           goalsFor: match.goalsFor ?? 0,

@@ -41,6 +41,7 @@ const person = (id: number, family: string, options: Partial<Goal> = {}) =>
 const inSeason = (season: string, goals: Goal[], options: Partial<AllTimeMatch> = {}): AllTimeMatch => ({
   competition: 'Eredivisie',
   dataSource: 'wikipedia',
+  extraTime: false,
   goals,
   goalsAgainst: goals.filter((item) => !item.ours).length,
   goalsFor: goals.filter((item) => item.ours).length,
@@ -169,6 +170,12 @@ describe('hattricksOf', () => {
     expect(
       hattricksOf([inSeason('2010/11', [...own, goal('Eigen', { ours: false, ownGoal: true }), ...them])], 'all').total,
     ).toBe(0)
+  })
+
+  it('keeps whether the match went to extra time (#2644)', () => {
+    const [hattrick] = hattricksOf([inSeason('2010/11', trio('Alfa'), { extraTime: true })], 'all').list
+
+    expect(hattrick?.match.extraTime).toBe(true)
   })
 
   it('counts a match whose goals we do not know for nothing', () => {

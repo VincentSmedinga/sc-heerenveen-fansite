@@ -149,9 +149,9 @@ describe('Vaakst raak tegen', () => {
     for (const name of ['aa', 'bb', 'hh', 'cc', 'dd', 'ee', 'ff', 'gg']) {
       expect(html).toContain(`href="/tegenstanders/${name}"`)
     }
-    // The button hides the clubs after the third.
+    // The button hides the clubs after the third, and the sentence stands while it is closed.
     expect(html).toContain('.hf-figure-list > li:nth-child(n + 4)')
-    expect(html).not.toContain('en 5 clubs')
+    expect(html).toContain('class="hf-show-all-note">en 5 clubs met 4 doelpunten</p>')
   })
 
   it('says how many clubs share the first place when they are too many, above the button', () => {

@@ -205,7 +205,6 @@ describe('the font weights in the CSS of tables', () => {
     for (const [file, name] of [
       ['components/figure-list/figure-list.css', 'hf-figure-list-figure'],
       ['components/description-list/description-list.css', 'hf-description-list-aligned dd'],
-      ['components/on-this-day/on-this-day.css', 'hf-on-this-day-score'],
     ] as const) {
       const rule = weightRules(read(file)).find(({ selector }) => selector.includes(name))
 

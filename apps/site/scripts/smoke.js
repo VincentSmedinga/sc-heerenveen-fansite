@@ -2014,9 +2014,8 @@ await withEmptyDatabase((database) =>
     // The card of the substitutes who scored is soft, as the cards of the goals themselves.
     assert.match(playerGoalsCard(playerGoalsHtml, 'invallers-die-scoorden'), /^<section class="hf-card hf-card-soft/)
     // Records is soft, in the right column, and a season has no record of the most goals in a
-    // season. Hattricks en strafschoppen has the players with a hattrick and with two goals in
-    // one match (the made-up season has two doubles and no hattrick), and the sentence with the
-    // share of penalties, without a list of players (#2485).
+    // season. Hattricks en strafschoppen ranks the doubles and the penalty takers (the made-up
+    // season has two doubles and no hattrick) and has the sentence with the share (#2653).
     const recordsCard = playerGoalsCard(playerGoalsHtml, 'records')
     assert.match(recordsCard, /^<section class="hf-card hf-card-soft hf-card-shareable"/)
     assert.match(recordsCard, /Meeste doelpunten in één wedstrijd/)
@@ -2044,13 +2043,10 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(winnersCard, /<details/)
     assert.doesNotMatch(winnersCard, /weten we niet/)
     const specialsCard = playerGoalsCard(playerGoalsHtml, 'hattricks-en-strafschoppen')
-    assert.match(specialsCard, /<dt[^>]*>Hattricks<\/dt><dd[^>]*>.*?Nog geen/s)
-    assert.match(specialsCard, /<dt[^>]*>Dubbelslagen<\/dt><dd[^>]*>.*?Demo.*?Proefman/s)
-    assert.match(
-      specialsCard.replaceAll(/<[^>]*>/g, ''),
-      /Strafschoppen1 van de \d+ doelpunten was een strafschop \(\d+%\)/,
-    )
-    assert.doesNotMatch(specialsCard, /<table/)
+    assert.doesNotMatch(specialsCard, />Hattricks<\/h3>/)
+    assert.match(specialsCard, />Dubbelslagen<\/h3>.*?<table.*?Demo.*?Proefman.*?>Strafschoppen<\/h3>/s)
+    assert.match(specialsCard, />Strafschoppen<\/h3>.*?<table/s)
+    assert.match(specialsCard.replaceAll(/<[^>]*>/g, ''), /1 van de \d+ doelpunten was een strafschop \(\d+%\)/)
     assert.match(playerGoalsHtml, /<form [^>]*action="\/spelers\/doelpunten\/kies"/)
     assert.match(playerGoalsHtml, /<option value="alle">Alle seizoenen<\/option>/)
     assert.match(

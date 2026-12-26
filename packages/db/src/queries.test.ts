@@ -2190,6 +2190,7 @@ describe('the matches and the table of a season', () => {
         [
           'competition',
           'dataSource',
+          'extraTime',
           'goals',
           'goalsAgainst',
           'goalsFor',

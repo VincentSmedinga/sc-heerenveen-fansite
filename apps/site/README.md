@@ -450,7 +450,7 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   De kaarten die wedstrijden uitkiezen (Records, Reeksen en de ontmoetingen op de pagina van een club) tonen ook een `Match`, zonder de scheidsrechter.
   Bij Records, Reeksen en "Onze uitslagen tegen …" is een wedstrijd met een eigen pagina een link, zoals in het Programma.
   Een seizoen leest de adressen met `readReportAddresses`, alle seizoenen en de pagina van een club met `getMatchPages`; lukt dat niet, dan staat de kaart er zonder links.
-  De nul gehouden toont geen `Match` maar een korte regel per wedstrijd (zie _De spelers_).
+  De nul gehouden toont geen `Match` maar een `ShortMatch` per wedstrijd (zie _De spelers_).
   Waar de kaart een wedstrijd een naam geeft (Records en "Onze uitslagen tegen …"), is de lijst een `DescriptionList` met `stacked`: de naam is de `dt` en de `Match` of de tekst staat in de `dd`, zodat een schermlezer de naam bij de wedstrijd hoort.
   Ze geven `competition` alleen door bij de keuze "alle competities" (zie de beslissing van 14 november 2026 in `docs/beslissingen/site/`).
   De `dt` zegt alleen de naam.
@@ -739,6 +739,7 @@ Scheidsrechters in Europa (`EuropeanRefereesCard`, #2243) telt de gespeelde Euro
 De kaart staat er bij de keuze Alles en Europa, en alleen met een Europese wedstrijd met een scheidsrechter.
 Bij alle seizoenen toont ze 5 scheidsrechters, en met meer dan 5 een link naar `app/wedstrijden/rondom/scheidsrechters/europa`; een seizoen toont iedereen.
 De lijst is `RefereeList` uit het designsysteem.
+Elke wedstrijd eronder is een `ShortMatch`, met de dag en de competitie (#2644).
 De nul gehouden heeft bij alle seizoenen geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
 In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.
 
@@ -826,7 +827,7 @@ Assists en Minuten gaan rechtstreeks naar de tabel met alle spelers van dat seiz
 De nul gehouden toont de zin met het aantal keren dikgedrukt (`cleanSheetsOf`, `cleanSheetsSentence`), en daaronder alle wedstrijden van het seizoen in één lijst (`src/CleanSheetList.tsx`, #2002, #2546).
 De grote kaart op Wedstrijden › Doelpunten toont bij een seizoen dezelfde zin en dezelfde lijst, dus de kleine kaart heeft geen link.
 De nieuwste wedstrijd staat bovenaan.
-Een regel is de tegenstander, "thuis", "uit" of "neutraal" en de uitslag, de thuisclub eerst, zoals "Ajax thuis 2–0" en "Ajax uit 0–2", met "n.v." of "n.s." zoals bij `Match`.
+Een regel is de wedstrijd als `ShortMatch`, zoals "Ajax thuis 2–0" en "Ajax uit 0–2" (#2644), in de kleur van de uitkomst, met "n.v." of "n.s.", en "verslag" in de naam van de link.
 De regel is een link als de wedstrijd een eigen pagina heeft (`getReportAddresses`), en anders gewone tekst.
 Eronder staan klein en grijs de competitie en de ronde.
 Elke wedstrijd heeft een dunne lijn erboven en geen opsommingsteken (`List` met `lines`).
@@ -926,7 +927,7 @@ Negentig minuten telt de wedstrijden waarin een speler in de basis stond, niet w
 De tabel Alle spelers heeft de kolommen minuten, basis, gewisseld, ingevallen, doelpunten, assists, geel en rood, in die volgorde.
 Ze lezen alleen de verslagen (`getSeasonReportFigures` in `src/season-report-figures.ts`, vijf minuten bewaard per seizoen en keuze, met `readPlayerReportStats` van `@fansite/db/match-reports`), volgen de schakelaar, en zeggen onder de kaart van hoeveel gespeelde wedstrijden ze geen verslag met onze elf basisspelers hebben, met "Bron: eigen administratie".
 `src/report-figures.ts` zet de cijfers in volgorde: de top 5 met gedeelde plekken (`rankedPlaces`, zie hieronder) en de rijen van de tabel op minuten en dan naam (`figureRows`).
-Deze kaarten knippen hun top 5 op dezelfde manier (`cutTopPlaces` in `src/top-places.ts`, #2611): de ranglijsten van Speeltijd en Doelpunten (ook Matchwinnaars), Hattricks en strafschoppen over alle seizoenen, Meeste seizoenen in de selectie, Doelpuntenmakers tegen een club en "Het vaakst" van Onze schutters.
+Deze kaarten knippen hun top 5 op dezelfde manier (`cutTopPlaces` in `src/top-places.ts`, #2611): de ranglijsten van Speeltijd en Doelpunten (ook Matchwinnaars), Hattricks en strafschoppen, Meeste seizoenen in de selectie, Doelpuntenmakers tegen een club en "Het vaakst" van Onze schutters.
 Vaakst raak tegen op de pagina van een speler volgt dezelfde regel bij vier clubs, en heeft de andere clubs achter de knop "Toon alle N clubs" (#2647).
 Een gelijke stand op de rand blijft staan tot drie namen; een grotere groep wordt een zin, zoals "en 8 spelers met één kaart" (`restSentence`).
 Slaat de redactie een verslag als `klaar` op, dan bewaart `saveReport` elke speler wiens doelpunten in de verslagen afwijken van de tabel van Wikipedia als een rij in `player_stat_differences` (`compareReportGoals`, #974).
@@ -998,10 +999,14 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Volgen we elke zege met één doelpunt verschil, dan had geen zege een matchwinnaar; anders kennen we er geen.
   De kaart volgt de keuze van de competitie, en de beslissingen staan in `docs/beslissingen/redactie/`.
 - **De kaart Hattricks en strafschoppen** (`#hattricks-en-strafschoppen`, `src/PlayerGoalsCards.tsx`, #2485) staat zacht in de smalle kolom.
-  Bij een seizoen (`SeasonHattricksAndPenaltiesCard`) zijn de delen Hattricks, Dubbelslagen (uit `specialGoalsOf`) en Strafschoppen.
-  Bij alle seizoenen (`AllTimeHattricksAndPenaltiesCard`) zijn het Hattricks (het aantal, de top 5 en de link naar de lijstpagina) en Strafschoppen (de top 5, de zin en bij meer dan vijf spelers de link naar de lijstpagina).
-  Zonder hattrick valt dat deel weg, zonder doelpunt de hele kaart.
-  De regel over de gegevens staat één keer, onderaan.
+  Bij een seizoen (`SeasonHattricksAndPenaltiesCard`) zijn de delen Hattricks, Dubbelslagen (uit `specialGoalsOf`) en Strafschoppen (uit `penaltiesOf`).
+  Bij alle seizoenen (`AllTimeHattricksAndPenaltiesCard`) zijn het Hattricks en Strafschoppen.
+  Elk deel is een ranglijst, geknipt als de andere top vijf (`cutTopPlaces`), en bij Strafschoppen staat de zin met het aandeel eronder.
+  Bij een seizoen toont een knop de rest (`ShowAll`), en zolang hij dicht is staat er de zin over een grote groep.
+  Zonder JavaScript staan alle spelers er.
+  Bij alle seizoenen linkt de kaart naar de lijstpagina's: altijd naar die van de hattricks, en bij meer dan vijf spelers naar die van de strafschoppen.
+  Zonder hattrick of dubbelslag valt dat deel weg, zonder doelpunt de hele kaart.
+  De regel over de gegevens staat één keer, onderaan, daaronder de links.
 - **De kaarten Records, Hattricks en strafschoppen** nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden (`playerRecordsOf`, `hattricksOf` en `penaltiesOf` in `src/all-time-players.ts`).
   De geboortedatums en de adressen van de pagina's van de wedstrijden komen uit `src/player-goal-data.ts`.
   Kan de pagina ze niet lezen, dan toont ze de kaarten zonder, en logt ze de fout.
@@ -1485,6 +1490,7 @@ De inleiding zegt in hele zinnen hoe vaak we die dag speelden, thuis en uit, en 
 Elke uitslag heeft de kleur van de uitkomst voor ons.
 Besliste een strafschoppenserie, dan staat de stand daarvan onder de uitslag, zoals "(5–4 n.s.)".
 De kaarten zijn `QuestionCard` en de kaart `OnThisDay` van het designsysteem.
+Een regel van `OnThisDay` is het jaar en de wedstrijd als `ShortMatch`, een link als de wedstrijd een pagina heeft (`withReports`, #2644).
 De volgorde `doelsaldo` zet de grootste winst bovenaan (doelsaldo, dan doelpunten, dan de nieuwste) in één lijst zonder seizoenskoppen.
 Elke rij toont de naam die de club op de dag van de wedstrijd had, als de club een lijst van namen heeft (`withSeasonNames`, #1968), zoals de andere lijsten met wedstrijden.
 Het filter op club en de chips houden de naam van nu.

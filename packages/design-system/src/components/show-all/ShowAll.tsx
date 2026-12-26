@@ -13,6 +13,12 @@ export type ShowAllProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
    * goes with it. A `FigureList` and a `List` must be a direct child.
    */
   children: ReactNode
+  /**
+   * A sentence about what the closed list leaves out, such as `en 8 spelers met één
+   * strafschop`. It stands between the list and the button, and goes when the list is open,
+   * without JavaScript and on paper, where every row is there.
+   */
+  closedNote?: string | undefined
   /** The text of the button while the list is open. */
   lessLabel?: string
   /**
@@ -26,7 +32,10 @@ export type ShowAllProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
    * button.
    */
   narrow?: boolean
-  /** How many rows show while the list is closed. */
+  /**
+   * How many rows show while the list is closed. With 0 the whole block is hidden, with its
+   * column headers and legend, and only `closedNote` and the button stand.
+   */
   shown: number
   /** How many rows the list has. With `shown` rows or fewer there is no button. */
   total: number
@@ -40,7 +49,7 @@ export type ShowAllProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
  * The server sends every row. A `style` element in the block hides the rows after the first
  * `shown`, only on a screen where script is on (`@media screen and (scripting: enabled)`), so
  * the page never shows them first. Paper has every row and no button. Without JavaScript every
- * row is there and the button is not shown. A hidden row
+ * row is there and the button and `closedNote` are not shown. A hidden row
  * is gone for a screen reader and the keyboard as well (`display: none`). The button says
  * whether the list is open with `aria-expanded`, keeps the focus, and stays in view when the
  * list closes. show-all.css gives it its look.
@@ -48,6 +57,7 @@ export type ShowAllProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
 export const ShowAll = ({
   children,
   className,
+  closedNote,
   lessLabel = 'Toon minder',
   moreLabel,
   narrow = false,
@@ -68,7 +78,9 @@ export const ShowAll = ({
   const opened = '.hf-top-scorers-panel'
   const tableRows = `tbody > tr:nth-child(n + ${shown + 1} of :not(${opened}))`
   const rows = `${block} ${tableRows}, ${block} ${tableRows} + ${opened}, ${block} :is(.hf-prediction-list > li, .hf-player-list > li)${later}, ${block} > .hf-figure-list > li${later}, ${block} > .hf-list-lines > li${later}`
-  const hide = `${rows} { display: none; }`
+  // Without a row to show, a header row and a legend would stand alone.
+  const hidden = shown === 0 ? `${block} > :not(style, .hf-show-all-note, .hf-show-all-button)` : rows
+  const hide = `${hidden} { display: none; }`
 
   const toggle = ({ currentTarget }: MouseEvent<HTMLButtonElement>) => {
     // The rows must be gone before we can see where the button is.
@@ -89,6 +101,7 @@ export const ShowAll = ({
         <style>{`@media screen and (scripting: enabled) { ${narrow ? `@container hf-show-all (inline-size < 32rem) { ${hide} }` : hide} }`}</style>
       )}
       {children}
+      {more && !open && closedNote !== undefined && <p className="hf-show-all-note">{closedNote}</p>}
       {more && (
         <Button
           appearance="soft"

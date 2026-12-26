@@ -65,6 +65,8 @@ describe('EuropeanRefereesCard', () => {
     const hrefs = new Map([[matchKey('2004/05', 'UEFA Cup', themeMatches[0]!.round), '/wedstrijden/een']])
 
     expect(card(1, { hrefs })).toContain('href="/wedstrijden/een"')
+    // The name of the link ends with the day of the match.
+    expect(card(1, { hrefs })).toMatch(/<span class="hf-visually-hidden">, \d{1,2} [a-z]{3} \d{4}<\/span><\/a>/)
   })
 
   it('is left out without a referee', () => {

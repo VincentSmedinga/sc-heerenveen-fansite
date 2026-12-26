@@ -13,6 +13,7 @@ describe('tableColumns', () => {
       away: 'away uit',
       cleanSheets: 'cleanSheets de nul',
       conceded: 'conceded tegendoelpunten',
+      doubles: 'doubles dubbelslagen',
       drawn: 'drawn gelijk',
       goalDifference: 'goalDifference doelsaldo',
       goalInvolvement: 'goalInvolvement doelpunten en assists',

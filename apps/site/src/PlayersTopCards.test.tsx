@@ -134,7 +134,7 @@ describe('the small card De nul gehouden', () => {
     )
 
     expect(html).toContain(
-      `<a href="/wedstrijden/2026-27/verslag">${first!.opponent} ${first!.home ? 'thuis' : 'uit'} `,
+      `<a class="hf-short-match-link" href="/wedstrijden/2026-27/verslag">${first!.opponent} ${first!.home ? 'thuis' : 'uit'} `,
     )
     expect(html.match(/<a /g)).toHaveLength(1)
   })

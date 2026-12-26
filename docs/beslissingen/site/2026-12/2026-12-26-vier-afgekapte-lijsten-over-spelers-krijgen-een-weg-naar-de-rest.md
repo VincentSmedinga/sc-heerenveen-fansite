@@ -3,8 +3,8 @@
 - **Datum:** 26 december 2026
 - **Besluit:** Matchwinnaars van een seizoen, Vaakst raak tegen, Cijfers van de fans en het zoeken naar een speler laten niemand meer weg (#2647).
   - Matchwinnaars van een seizoen en Vaakst raak tegen tonen de eerste plaatsen en hebben de rest achter een knop (`ShowAll`): "Toon alle N matchwinnaars" en "Toon alle N clubs".
-    De zin over de groep die er niet bij paste, vervalt daar.
-    Staat er op de eerste plaats een groep van meer dan drie, dan toont Matchwinnaars iedereen zonder knop, en zegt Vaakst raak tegen de zin met de knop eronder.
+    De zin over de groep die er niet bij paste, staat er zolang de lijst dicht is (`closedNote`).
+    Staat er op de eerste plaats een groep van meer dan drie, dan staan er alleen de zin en de knop.
   - Vaakst raak tegen telt, zoals eerder, alleen clubs waartegen de speler minstens twee keer scoorde.
   - Cijfers van de fans eindigt bij meer dan vijf wedstrijden met "Alle N wedstrijden met cijfers".
     Die link gaat naar `/spelers/<speler>/cijfers`: elke wedstrijd met vijf cijfers of meer, per seizoen en de nieuwste eerst, met de keuze van competitie.

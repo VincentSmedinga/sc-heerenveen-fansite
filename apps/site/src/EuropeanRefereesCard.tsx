@@ -6,9 +6,9 @@ import { DataLine, missingData } from './DataLine'
 import { type EuropeanReferee, recentRefereeCount } from './european-referees'
 import { ListLink } from './ListPage'
 import { formatShortDay } from './match-format'
-import { shootOutOf } from './match-result'
 import { europeanRefereesCard } from './matchShortcuts'
 import { europeRefereesPath } from './season-page'
+import { shortMatchProps } from './short-match-props'
 
 /** The referees as the list of the design system shows them, with a link to each match page. */
 export const refereeListOf = (
@@ -19,18 +19,20 @@ export const refereeListOf = (
     country,
     givenName: givenName ?? undefined,
     id: name,
-    matches: matches.map((match) => ({
-      competition: match.competition,
-      date: match.matchDate,
-      dateText: formatShortDay(match.matchDate),
-      goalsAgainst: match.goalsAgainst!,
-      goalsFor: match.goalsFor!,
-      home: match.home,
-      href: reportHrefs.get(matchKey(match.season, match.competition, match.round)),
-      id: matchKey(match.season, match.competition, match.round),
-      opponent: match.opponent,
-      ...shootOutOf(match),
-    })),
+    matches: matches.map((match) => {
+      const id = matchKey(match.season, match.competition, match.round)
+      const href = reportHrefs.get(id)
+      const day = formatShortDay(match.matchDate)
+
+      return {
+        competition: match.competition,
+        date: match.matchDate,
+        dateText: day,
+        id,
+        // The name of a link ends with the day, which tells two like results apart.
+        match: { ...shortMatchProps(match), ...(href === undefined ? {} : { href, linkContext: day }) },
+      }
+    }),
     surname,
     years,
   }))

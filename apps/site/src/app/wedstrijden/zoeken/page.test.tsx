@@ -444,7 +444,7 @@ describe('the page Zoeken in wedstrijden', () => {
       const html = await render()
 
       expect(html).toContain('>Op deze dag: 1 september</h2>')
-      expect(html).toContain('sc Heerenveen – Testdorp FC')
+      expect(html).toContain('<span class="hf-short-match">Testdorp FC thuis ')
       expect(html).toContain('href="/wedstrijden/zoeken?maand=9"')
       expect(html).toMatch(
         /href="\/wedstrijden\/zoeken\?maand=9"[^>]*>(<[^>]+>)*(De wedstrijd|Alle \d+ wedstrijden) in /u,

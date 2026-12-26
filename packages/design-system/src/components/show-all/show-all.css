@@ -3,6 +3,10 @@
    * The button of ShowAll. Without JavaScript every row is there, so the button, which the
    * server sends, only shows where script is on.
    */
+  .hf-show-all .hf-show-all-note {
+    display: none;
+  }
+
   .hf-show-all .hf-show-all-button {
     display: none;
 
@@ -11,6 +15,10 @@
   }
 
   @media (scripting: enabled) {
+    .hf-show-all .hf-show-all-note {
+      display: block;
+    }
+
     .hf-show-all .hf-show-all-button {
       display: inline-block;
     }
@@ -33,10 +41,14 @@
   }
 }
 
-/* Paper has every row (ShowAll hides them for the screen only), so it has no button. */
+/* Paper has every row (ShowAll hides them for the screen only): no button and no note. */
 @layer hf.print {
   @media print {
     .hf-show-all .hf-show-all-button {
+      display: none;
+    }
+
+    .hf-show-all .hf-show-all-note {
       display: none;
     }
   }

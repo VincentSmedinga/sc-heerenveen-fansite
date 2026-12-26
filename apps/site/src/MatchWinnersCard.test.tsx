@@ -132,6 +132,7 @@ describe('MatchWinnersCard', () => {
     match: {
       competition: 'Eredivisie',
       date: '2025-09-12',
+      extraTime: false,
       goalsAgainst: 0,
       goalsFor: 1,
       home: true,
@@ -343,9 +344,18 @@ describe('MatchWinnersCard', () => {
     expect(html).not.toContain('De top 5')
   })
 
-  it('has no button when the top five is everybody, or when nobody is in it', () => {
+  it('has no button when the top five is everybody', () => {
     expect(cardOf(winnersOf([3, 2], 2))).not.toContain('Toon alle')
-    expect(cardOf(winnersOf([1, 1, 1, 1, 1, 1], 0))).not.toContain('Toon alle')
-    expect(cardOf(winnersOf([1, 1, 1, 1, 1, 1], 0))).toContain('Speler5')
+  })
+
+  it('says how many share the first place when they are too many, above the button', () => {
+    const winners = winnersOf([1, 1, 1, 1, 1, 1], 0)
+    const html = cardOf({ ...winners, top: { left: winners.all, shown: [] } })
+
+    expect(html).toContain('6 spelers met één beslissende zege')
+    expect(html).toContain('>Toon alle 6 matchwinnaars</button>')
+    // Nothing of the table shows until the button, and every player is there without script.
+    expect(html).toContain('> :not(style, .hf-show-all-note, .hf-show-all-button) { display: none; }')
+    expect(html).toContain('Speler5')
   })
 })

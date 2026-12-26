@@ -366,7 +366,7 @@ const twoMatches = (first: PublicMatch['goals'], second: PublicMatch['goals']): 
 ]
 
 describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
-  it('names under Hattricks the players with a hattrick, and under Dubbelslagen those with two goals in a match, with 2× for the second time', async () => {
+  it('names under Hattricks the players with a hattrick, and under Dubbelslagen those with two goals in a match, ranked by how often', async () => {
     vi.mocked(getMatchData).mockResolvedValue({
       ...matchData,
       matches: twoMatches(
@@ -377,9 +377,8 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
 
     const card = cardOf(await render(), 'hattricks-en-strafschoppen')
 
-    expect(card).toContain('Hattricks Speler A')
-    expect(card).toContain('Dubbelslagen Speler B 2×, Speler C')
-    expect(card).not.toContain('Nog geen')
+    expect(card).toMatch(/Hattricks 1 hattrick .* 1 Speler A 1 hattricks Dubbelslagen 3 dubbelslagen/)
+    expect(card).toMatch(/1 Speler B 2 2 Speler C 1 dubbelslagen Strafschoppen/)
   })
 
   it('does not put a player with a hattrick among the doubles of that match, but does for another match', async () => {
@@ -390,17 +389,20 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
 
     const card = cardOf(await render(), 'hattricks-en-strafschoppen')
 
-    expect(card).toContain('Hattricks Speler A')
-    expect(card).toContain('Dubbelslagen Speler A')
+    expect(card).toMatch(/Hattricks 1 hattrick .* 1 Speler A 1 hattricks/)
+    expect(card).toMatch(/Dubbelslagen 1 dubbelslag .* 1 Speler A 1 dubbelslagen/)
   })
 
-  it('says "Nog geen" for a season without hattricks and doubles', async () => {
+  it('leaves out the parts Hattricks and Dubbelslagen of a season without them', async () => {
     vi.mocked(getMatchData).mockResolvedValue({
       ...matchData,
       matches: withGoals([goal('Speler A'), goal('Speler B')]),
     })
 
-    expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Hattricks Nog geen Dubbelslagen Nog geen')
+    const card = cardOf(await render(), 'hattricks-en-strafschoppen')
+
+    expect(card).toContain('Hattricks en strafschoppen Strafschoppen 0 van de 2')
+    expect(card).not.toContain('Dubbelslagen')
   })
 
   it('says how many of the goals were a penalty, with the share, and keeps a zero as a number', async () => {
@@ -412,8 +414,9 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
     const withPenalty = cardOf(await render(), 'hattricks-en-strafschoppen')
 
     expect(withPenalty).toContain('1 van de 4 doelpunten was een strafschop (25%)')
-    // A season has no list of the players who took them.
-    expect(withPenalty).not.toContain('Benut')
+    expect(withPenalty).toMatch(
+      /Strafschoppen De spelers die een strafschop benutten .* 1 Speler A 1 strafschoppen 1 van de 4/,
+    )
 
     vi.mocked(getMatchData).mockResolvedValue({
       ...matchData,

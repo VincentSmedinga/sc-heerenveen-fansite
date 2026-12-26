@@ -4,7 +4,7 @@ import { seasonOf } from '@fansite/db/season'
 import { Link, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
-import { playerRecordsOf } from '#src/all-time-players'
+import { penaltiesOf, playerRecordsOf } from '#src/all-time-players'
 import { PlayerRecordsCard } from '#src/AllTimePlayersCards'
 import { type CompetitionChoice, competitionParam, competitionQuery, parseCompetition } from '#src/competition'
 import { reasonOf } from '#src/errors'
@@ -245,10 +245,14 @@ const readPlayerGoalsPage = cache(
         hattricksAndPenaltiesCard.id,
         'Hattricks',
         SeasonHattricksAndPenaltiesCard({
+          competition,
+          competitions,
           doubles,
           goals,
           hattricks,
           matches: data.matches,
+          penaltyScorers: penaltiesOf(seasonMatches, competition).all,
+          season,
           seasonOnImage: imageSeason,
         }),
       ),

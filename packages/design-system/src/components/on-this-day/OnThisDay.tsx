@@ -1,27 +1,15 @@
 import { type ComponentPropsWithoutRef, type ReactNode, useId } from 'react'
 
-import type { Outcome } from '../outcome'
-
 import { classNames } from '../classNames'
 import { Heading } from '../heading/Heading'
 import { List } from '../list/List'
+import { ShortMatch, type ShortMatchProps } from '../short-match/ShortMatch'
 
 export type OnThisDayMatch = {
-  /** The clubs in the order they were announced, such as `FC Testdorp – sc Heerenveen`. */
-  clubs: string
-  /**
-   * How the match went for sc Heerenveen, which colours the score: after a shoot-out the winner
-   * of the shoot-out.
-   */
-  outcome: Outcome
-  /** The result as written, such as `1–3`. */
-  score: string
-  /**
-   * The score of the shoot-out that decided the match, in the order of the clubs, as `score`
-   * has it. The card writes it after the result as `(4–2 n.s.)`, and a screen reader hears the
-   * full words, so the colour is never the only sign of who won.
-   */
-  shootOut?: undefined | { first: number; second: number }
+  /** What tells the match from the others: the key of the line. */
+  id: number | string
+  /** The match as a `ShortMatch`: with `href` to its page, the line is a link. */
+  match: ShortMatchProps
   /** The year, such as `2023`. */
   year: string
 }
@@ -42,22 +30,10 @@ export type OnThisDayProps = Omit<ComponentPropsWithoutRef<'section'>, 'children
   title: string
 }
 
-/** The score of a shoot-out under the result: short for the eye, in full when read out. */
-const ShootOut = ({ first, second }: { first: number; second: number }) => (
-  <>
-    <span aria-hidden="true" className="hf-on-this-day-shoot-out">
-      ({first}–{second} <abbr title="Na strafschoppen">n.s.</abbr>)
-    </span>
-    <span className="hf-visually-hidden">{`, na strafschoppen ${first} tegen ${second}`}</span>
-  </>
-)
-
 /**
- * The matches that were played on the date of today in earlier years, in a soft card: the
- * year, the clubs and the result of each, in the colour of its outcome, and a link to more.
- * The colour is not the only sign: the clubs and the score say the same, with the score of a
- * shoot-out where one decided, and the intro counts the outcomes. Leave the card out on a day
- * without matches.
+ * The matches that were played on the date of today in earlier years, in a soft card: the year
+ * and the match of each, as a `ShortMatch`, and a link to more. The intro counts the outcomes.
+ * Leave the card out on a day without matches.
  */
 export const OnThisDay = ({ children, className, intro, level = 2, matches, title, ...props }: OnThisDayProps) => {
   const headingId = useId()
@@ -73,14 +49,10 @@ export const OnThisDay = ({ children, className, intro, level = 2, matches, titl
       </Heading>
       <p className="hf-meta hf-on-this-day-intro">{intro}</p>
       <List className="hf-on-this-day-list" plain role="list">
-        {matches.map((match) => (
-          <List.Item className="hf-on-this-day-match" key={`${match.year}|${match.clubs}`}>
-            <span className="hf-on-this-day-year">{match.year}</span>
-            <span className="hf-on-this-day-clubs">{match.clubs}</span>
-            <span className={`hf-on-this-day-score hf-on-this-day-score-${match.outcome}`}>
-              {match.score}
-              {match.shootOut && <ShootOut {...match.shootOut} />}
-            </span>
+        {matches.map(({ id, match, year }) => (
+          <List.Item className="hf-on-this-day-match" key={id}>
+            <span className="hf-on-this-day-year">{year}</span>
+            <ShortMatch {...match} />
           </List.Item>
         ))}
       </List>

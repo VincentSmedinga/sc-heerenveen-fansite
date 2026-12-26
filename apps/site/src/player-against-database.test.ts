@@ -34,12 +34,19 @@ beforeEach(async () => {
 async function match(
   day: number,
   status: 'bezig' | 'geen' | 'klaar' = 'klaar',
-  { goalsAgainst = 1, goalsFor = 2, home = true } = {},
+  {
+    competition = 'Eredivisie' as 'Eredivisie' | 'KNVB Beker',
+    extraTime = false,
+    goalsAgainst = 1,
+    goalsFor = 2,
+    home = true,
+  } = {},
 ) {
   const [{ insertId }] = await database.db.insert(matches).values(
     await withClubs(database.db, [
       {
-        competition: 'Eredivisie' as const,
+        competition,
+        extraTime,
         goalsAgainst,
         goalsFor,
         home,
@@ -86,6 +93,13 @@ const goal = (matchId: number, values: Partial<typeof matchGoals.$inferInsert> =
 })
 
 describe('readAgainstMatches (#1545)', () => {
+  it('says whether the match went to extra time (#2644)', async () => {
+    const id = await match(1, 'klaar', { competition: 'KNVB Beker', extraTime: true })
+    await appearance(id)
+
+    expect((await readAgainstMatches(personId))[0]?.extraTime).toBe(true)
+  })
+
   it('has the minutes and the goals of the match, without own goals', async () => {
     const id = await match(1, 'klaar', { goalsAgainst: 2, goalsFor: 1 })
     const row = await appearance(id)
@@ -103,6 +117,7 @@ describe('readAgainstMatches (#1545)', () => {
         club: 'Oefenstad AZ',
         competition: 'Eredivisie',
         day: '2026-09-01',
+        extraTime: false,
         goals: [
           { minute: 10, penalty: true, score: { away: 1, home: 0 } },
           { minute: 20, penalty: false, score: { away: 2, home: 0 } },

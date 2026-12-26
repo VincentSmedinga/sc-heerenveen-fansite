@@ -33,7 +33,8 @@ export const matchWinnerExplanation =
  * says what a match winner is. Under the table stand, when it happened, how many wins by one
  * goal we can't follow and in how many an own goal of the opponent decided. The card of a
  * season has every match winner, the top five at once and the others behind a button (#2647);
- * when the players on the first place are too many for a top five, they all show. Every player
+ * when the players on the first place are too many for a top five, only the sentence about
+ * them and the button show. Every player
  * has a row of their own that opens to the wins they decided, the newest first: the day, the
  * competition, the match, which is a link where it has a page, and the goal. The card of all
  * seasons (`allSeasons`) has the top five in shared rows that do not open: it ends with a link
@@ -71,11 +72,11 @@ export function MatchWinnersCard({
   const { left, shown } = top
   // Whether a player decided a win: in the table, or in the sentence.
   const named = all.length > 0
-  // The card of a season has every player in its table, so only that of all seasons says who
-  // it leaves out.
+  // The players a top five leaves out as a group. The card of all seasons says it under its
+  // table; the card of a season only while its button is closed (#2647).
   const rest =
-    !allSeasons || left[0] === undefined
-      ? null
+    left[0] === undefined
+      ? undefined
       : restSentence({
           after: shown.length > 0,
           amount: amountOf(left[0].times, 'beslissende zege', 'beslissende zeges'),
@@ -105,8 +106,9 @@ export function MatchWinnersCard({
         )
       ) : (
         <ShowAll
+          closedNote={rest}
           moreLabel={`Toon alle ${formatNumber(all.length)} matchwinnaars`}
-          shown={shown.length === 0 ? all.length : shown.length}
+          shown={shown.length}
           total={all.length}
         >
           <TopScorersTable
@@ -116,7 +118,7 @@ export function MatchWinnersCard({
           />
         </ShowAll>
       )}
-      {rest === null ? null : <Text>{rest}</Text>}
+      {allSeasons && rest !== undefined ? <Text>{rest}</Text> : null}
       <DataLine missing={matchWinnersSentences(winners)} />
       {allSeasons && named && (
         <ListLink competition={competition} path={allMatchWinnersPath}>

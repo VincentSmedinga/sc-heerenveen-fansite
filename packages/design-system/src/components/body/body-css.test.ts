@@ -92,7 +92,6 @@ const names = [
   ['match-neighbours/match-neighbours.css', '.hf-match-neighbours-item'],
   ['match-penalty-series/match-penalty-series.css', '.hf-match-penalty-name'],
   ['match-pitch/match-pitch.css', '.hf-match-pitch-team-club'],
-  ['on-this-day/on-this-day.css', '.hf-on-this-day-clubs'],
   ['round-results/round-results.css', '.hf-round-results-row'],
   ['score-grid/score-grid.css', '.hf-score-grid-club'],
   ['standout-results-table/standout-results-table.css', '.hf-standout-results-table th.hf-standout-results-club'],

@@ -8,3 +8,4 @@
     `PlayerName` geeft de vlag anders een tekstalternatief, zonder komma.
 - **Waarom:** de rij van de topscorers is een rij van een tabel en verbergt haar wedstrijden zonder JavaScript.
 - **Alternatieven:** `ExpandableScorerRow` hergebruiken; `details` en `summary` (dan opent de hele rij, en de naam van de pijl staat niet vast).
+- **Later:** zie _De lijsten onder De nul gehouden, een scheidsrechter en Op deze dag tonen een ShortMatch_: alleen de regel van een wedstrijd verandert.
