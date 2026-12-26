@@ -1092,10 +1092,8 @@ await withEmptyDatabase((database) =>
     )
     assert.doesNotMatch(archiveHtml, /Archief/)
     assert.match(matchesHtml, /Testdorp FC/)
-    assert.match(
-      matchesHtml,
-      /<a href="\/wedstrijden\/seizoen">Onze plek in de <span class="hf-icon-word">competiti<span class="hf-icon-tail">e</,
-    )
+    // The made-up current season has no card Verloop op de ranglijst, so no link to it (#2588).
+    assert.doesNotMatch(matchesHtml, /Naar het verloop op de ranglijst/)
     assert.match(
       matchesHtml,
       /<a href="\/wedstrijden\/seizoen#verloop-van-het-seizoen">Het verloop van het <span class="hf-icon-word">seizoe<span class="hf-icon-tail">n</,
@@ -1412,7 +1410,7 @@ await withEmptyDatabase((database) =>
     }
     // The two charts of Doelpunten per kwartier stand side by side, above their tables (#2546).
     const goalsHtml = await (await fetch(`${origin}/wedstrijden/doelpunten`)).text()
-    assert.deepEqual(wayOf(goalsHtml, 'wie-scoorden')[0], '/spelers/doelpunten')
+    assert.deepEqual(wayOf(goalsHtml, 'wie-scoorden')[0], '/spelers/doelpunten#doelpuntenmakers')
     assert.match(wayOf(goalsHtml, 'wie-scoorden')[1], /Naar de doelpuntenmakers$/)
     assert.match(
       goalsHtml,
@@ -1601,11 +1599,14 @@ await withEmptyDatabase((database) =>
         ['3', 'Oefenveld AFC', '2', '1.660'],
       ],
     )
-    const [allTimeLink, allTimeText] = wayOf(historyHtml, 'eredivisie-sinds-1990-91')
-    assert.equal(allTimeLink, '/wedstrijden/historie/eredivisie')
+    // The heading of this card is an anchor, so the way on is the last link and not the first.
+    const [allTimeAnchor, allTimeText] = wayOf(historyHtml, 'eredivisie-sinds-1990-91')
+    assert.equal(allTimeAnchor, '#eredivisie-sinds-1990-91')
     assert.match(allTimeText, /Naar de ranglijst$/)
+    assert.match(linkCardOf(historyHtml, 'eredivisie-sinds-1990-91'), /href="\/wedstrijden\/historie\/eredivisie"/)
     const allTimeHtml = await (await fetch(`${origin}/wedstrijden/historie/eredivisie`)).text()
     assert.match(allTimeHtml, /<h1 class="hf-heading-1">Eredivisie sinds 1990\/91<\/h1>/)
+    assert.match(allTimeHtml, /href="\/wedstrijden\/historie#eredivisie-sinds-1990-91"/)
     assert.ok(barOf(allTimeHtml).includes('Historie /wedstrijden/historie (current)'))
     assert.match(allTimeHtml, />sc Heerenveen: 2 punten aftrek\.<\/span><\/li>/)
     assert.deepEqual(wayOf(historyHtml, 'records'), [
@@ -2339,7 +2340,7 @@ await withEmptyDatabase((database) =>
     assert.match(allPlayersHtml, /<a [^>]*aria-current="page"[^>]*href="\/spelers\/speeltijd"[^>]*>Speeltijd<\/a>/)
     // The link back has the icon of a link inside it, so match on the text without the markup.
     assert.ok(
-      [...allPlayersHtml.matchAll(/<a [^>]*href="\/spelers\/speeltijd"[^>]*>(.*?)<\/a>/gs)].some((link) =>
+      [...allPlayersHtml.matchAll(/<a [^>]*href="\/spelers\/speeltijd#alle-spelers"[^>]*>(.*?)<\/a>/gs)].some((link) =>
         /^Speeltijd \d{4}\/\d{2}$/.test(link[1].replaceAll(/<[^>]*>/g, '')),
       ),
     )
@@ -2354,6 +2355,8 @@ await withEmptyDatabase((database) =>
     assert.equal(allPlayersHtml.match(/aria-sort=/g)?.length, 1)
     const allPlayersByAssists = await (await fetch(`${origin}/spelers/speeltijd/alle-spelers?sorteer=assists`)).text()
     assert.deepEqual(sortedHeads(allPlayersByAssists), ['assists descending'])
+    // The link back goes to the card whose link gives this order (#2588).
+    assert.match(allPlayersByAssists, /href="\/spelers\/doelpunten#assists"/)
     assert.equal(allPlayersByAssists.match(/aria-sort=/g)?.length, 1)
     // The cards of Speeltijd link to the table (#2310), each to the column of its own: the page
     // behind the link of the assists and the one behind Minuten start on that column.
@@ -2871,6 +2874,16 @@ await withEmptyDatabase((database) =>
     assert.deepEqual(anchorProblems(page, html, [...seasonPitchAnchors, ...publishedAnchors['/spelers/speeltijd']]), [])
     for (const id of ['assists', 'betrokken', 'invallers-die-scoorden']) {
       assert.ok(!html.includes(`aria-labelledby="${id}"`), `${id} is on Doelpunten, not here`)
+    }
+
+    // On Spelers of that season, Assists and Minuten go straight to the table of all players,
+    // sorted on their column (#2588).
+    const seasonPlayersHtml = await (await fetch(`${origin}/spelers/${lineUpSeasonSlug}`)).text()
+    for (const column of ['assists', 'minuten']) {
+      assert.ok(
+        seasonPlayersHtml.includes(`href="/spelers/speeltijd/${lineUpSeasonSlug}/alle-spelers?sorteer=${column}"`),
+        `Spelers of ${lineUpSeasonSlug} links to all players on ${column}`,
+      )
     }
 
     // The three cards of the goals are on Doelpunten of that season (#2311), whose anchors are

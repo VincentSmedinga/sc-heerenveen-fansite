@@ -79,7 +79,7 @@ describe('the page /wedstrijden/historie/eredivisie', () => {
     expect(html).not.toMatch(/<select|hf-key-figure/)
   })
 
-  it('has a link back to the top of Historie above the heading, also without standings', async () => {
+  it('has a link back to its card on Historie above the heading, also without standings', async () => {
     const linkBack = async () => {
       const html = await render()
       const [, address, words] = /<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>.*<h1/s.exec(html) ?? []
@@ -87,11 +87,11 @@ describe('the page /wedstrijden/historie/eredivisie', () => {
       return [address, text(words ?? '').trim()]
     }
 
-    expect(await linkBack()).toEqual(['/wedstrijden/historie', 'Historie'])
+    expect(await linkBack()).toEqual(['/wedstrijden/historie#eredivisie-sinds-1990-91', 'Historie'])
 
     vi.mocked(getAllTimeEredivisie).mockResolvedValue({ clubs: [], pages: [], seasons: [] })
 
-    expect(await linkBack()).toEqual(['/wedstrijden/historie', 'Historie'])
+    expect(await linkBack()).toEqual(['/wedstrijden/historie#eredivisie-sinds-1990-91', 'Historie'])
   })
 
   it('has one table with every club, the columns in their order and the places of the ranking', async () => {

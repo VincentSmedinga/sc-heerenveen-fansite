@@ -4,7 +4,7 @@ import { describeEntryKickoff } from '@fansite/db/match-edits'
 import { phaseOf } from '@fansite/db/match-reports'
 import { readOpponentNames } from '@fansite/db/opponent-names'
 import { reportFormationDerived, reportPlacesUnknown } from '@fansite/db/schema'
-import { Card, Heading, Link, Notice, Page, Strong, Tag, Text } from '@fansite/design-system'
+import { Card, CardLink, Heading, Link, Notice, Page, Strong, Tag, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
 import { OpponentPlayersCard } from '#src/app/beheer/wedstrijden/OpponentPlayersCard'
@@ -211,9 +211,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
               <Text>
                 Houd het verslag bij vanaf een telefoon: een doelpunt, een kaart of een wissel is meteen opgeslagen.
               </Text>
-              <Link href={livePath(match.id)} icon="arrow-right">
-                Verslag bijhouden
-              </Link>
+              <CardLink href={livePath(match.id)}>Verslag bijhouden</CardLink>
             </Card>
           )}
           {opponents ? <OpponentPlayersCard matchId={match.id} opponent={match.opponent} /> : null}
@@ -222,9 +220,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
               Tekst plakken
             </Heading>
             <Text>Plak het verslag als tekst en vul het formulier er zo mee in. Wat je nu invulde, gaat niet mee.</Text>
-            <Link href={pastePath(match.id)} icon="arrow-right">
-              Tekst plakken
-            </Link>
+            <CardLink href={pastePath(match.id)}>Tekst plakken</CardLink>
           </Card>
           {phase === undefined || report === undefined ? null : (
             <Card aria-labelledby="afgelopen-kop">

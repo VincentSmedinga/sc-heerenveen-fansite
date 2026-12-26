@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { Heading, Link, Page, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
-import { allTimeHeading, allTimePath } from '#src/alltime-eredivisie'
+import { allTimeCardId, allTimeHeading, allTimePath } from '#src/alltime-eredivisie'
 import { getAllTimeEredivisie } from '#src/alltime-eredivisie-data'
 import { AllTimeEredivisieTable } from '#src/AllTimeEredivisieTable'
 import { reasonOf } from '#src/errors'
@@ -54,7 +54,7 @@ export default async function AllTimeEredivisiePage() {
     <Page.Main areas={pageAreas({ back: true, main: ['table', 'credit'] })}>
       <Page.Back>
         <Text>
-          <Link href={historyPath} icon="arrow-left">
+          <Link href={`${historyPath}#${allTimeCardId}`} icon="arrow-left">
             Historie
           </Link>
         </Text>

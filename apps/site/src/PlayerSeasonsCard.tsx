@@ -149,7 +149,7 @@ export function PlayerSeasonsCard({
 
   return (
     <Card aria-labelledby={playerSeasonsCardId}>
-      <Heading id={playerSeasonsCardId} level={2}>
+      <Heading anchor id={playerSeasonsCardId} level={2}>
         Per seizoen
       </Heading>
       {hasMore ? <DataTable.More about="kolommen van Per seizoen">{dataTable}</DataTable.More> : dataTable}
