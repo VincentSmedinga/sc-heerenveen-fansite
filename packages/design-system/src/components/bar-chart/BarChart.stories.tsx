@@ -412,6 +412,17 @@ const oneSeason = { clean: 9, conceded: [9, 12, 8, 4, 1], scored: [7, 10, 9, 5, 
 /** Made-up totals over many seasons: three digits above the bars on a narrow chart. */
 const manySeasons = { clean: 266, conceded: [266, 341, 290, 131, 102], scored: [214, 372, 281, 158, 97] }
 
+/** Made-up goals for and against per quarter of an hour. */
+const quarters = ['1–15', '16–30', '31–45', '46–60', '61–75', '76–90']
+const quarterGoals: [number, number][] = [
+  [258, 243],
+  [272, 295],
+  [341, 311],
+  [335, 342],
+  [379, 361],
+  [545, 410],
+]
+
 type Totals = typeof oneSeason
 
 /** The places 0 to 3 of the axis; the fifth has a short and a long text, and goes with them. */
@@ -520,6 +531,35 @@ export const Pairs = meta.story({
 export const PairsNarrow = meta.story({
   name: 'Twee staafjes op een smalle kaart, met getallen van drie cijfers, korte tekst en alles onder elkaar',
   render: () => <GoalsInAMatch inline="19rem" max={400} ticks={[]} totals={manySeasons} />,
+})
+
+export const PairsTight = meta.story({
+  name: 'Zes paren dicht op elkaar, met getallen van drie cijfers op een telefoon van 320 pixels',
+  render: () => (
+    <div style={{ maxInlineSize: '18rem' }}>
+      <Card aria-labelledby="dicht-kop" surface="strong">
+        <Heading id="dicht-kop" level={2}>
+          Doelpunten per kwartier
+        </Heading>
+        <Text>
+          <BarChart.Swatch tone="positive" />
+          voor
+          <BarChart.Swatch style={{ marginInlineStart: '1rem' }} tone="negative" />
+          tegen
+        </Text>
+        <BarChart
+          axis={{ labels: quarters.map((text, index) => ({ at: index + 0.5, text })) }}
+          bars={quarterGoals.map(([scored, conceded]): BarChartPair => [
+            { label: String(scored), tone: 'positive', value: scored },
+            { label: String(conceded), tone: 'negative', value: conceded },
+          ])}
+          max={545}
+          style={{ '--hf-bar-chart-height': '9rem' } as CSSProperties}
+          tight
+        />
+      </Card>
+    </div>
+  ),
 })
 
 export const PairsWithZeros = meta.story({

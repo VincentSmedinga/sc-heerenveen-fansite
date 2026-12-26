@@ -492,6 +492,47 @@
       padding-inline-end: 0;
     }
   }
+
+  /*
+   * Two halves of one series, side by side where each has 9rem, which is so on a phone of
+   * 390 pixels at the default text size. The text is smaller and the cells are tight. The row
+   * headers never break, and the header of their column breaks between its words.
+   */
+  .hf-data-table-group.hf-data-table-group-pair {
+    column-gap: var(--hf-space-m);
+    display: flex;
+    flex-wrap: wrap;
+
+    & > * {
+      flex: 1 1 9rem;
+      min-inline-size: 0;
+    }
+
+    & .hf-data-table {
+      font-size: 0.875em;
+    }
+
+    & :is(th, td) {
+      padding-inline: 2px;
+    }
+
+    & .hf-data-table :is(tbody th, thead th:first-child) {
+      hyphens: manual;
+      overflow-wrap: normal;
+    }
+
+    & .hf-data-table tbody th {
+      white-space: nowrap;
+    }
+
+    & .hf-bar-chart-swatch {
+      block-size: 0.5rem;
+      border-radius: 2px;
+      inline-size: 0.5rem;
+      margin-inline-end: 3px;
+      vertical-align: baseline;
+    }
+  }
 }
 
 @layer hf.components {

@@ -217,11 +217,21 @@ type BarChartCommonProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
    */
   tickText?: (value: number) => string
   /**
+   * Pairs that stand close together, with only a sliver between two bars and between two
+   * places, so the numbers above six pairs have room on a phone. The texts above the bars then
+   * show from a chart of 15rem, whatever the chart would pick: give it only where they are at
+   * most three characters and there are at most six places.
+   */
+  tight?: boolean
+  /**
    * What a bar of value 0 looks like: `stub` (the default) is a small bar on the ground, so it
    * can be told from a place with no bar; `none` shows nothing.
    */
   zero?: 'none' | 'stub'
 }
+
+/** The width of a tight chart, in rem, from which the texts above its bars show. */
+const tightBarLabelsFrom = 15
 
 const barChartSliceStepList = Object.keys(barChartSliceSteps) as BarChartSliceStep[]
 
@@ -435,6 +445,7 @@ export const BarChart = ({
   style,
   ticks = [],
   tickText = formatNumber,
+  tight = false,
   zero = 'stub',
   ...props
 }: BarChartProps) => {
@@ -488,7 +499,11 @@ export const BarChart = ({
   // The texts above the bars show from the width of the chart at which they have room.
   const barLabels = places.flatMap((slot) => (isPair(slot) ? slot : [slot]).flatMap((bar) => bar?.label ?? []))
   const barLabelsFrom =
-    barLabels.length === 0 ? 0 : barLabelsFitFrom(barLabels, slots, places.some(isPair) ? 'pair' : 'single')
+    barLabels.length === 0
+      ? 0
+      : tight
+        ? tightBarLabelsFrom
+        : barLabelsFitFrom(barLabels, slots, places.some(isPair) ? 'pair' : 'single')
   const layers = Children.map(children, (child) =>
     isValidElement<BarChartTrendProps>(child) && child.type === Trend
       ? cloneElement(child, { max, min: floor })
@@ -507,6 +522,7 @@ export const BarChart = ({
           : barLabelsFrom > 0 && `hf-bar-chart-labels-from-${barLabelsFrom}`,
         drawn.length > 0 && 'hf-bar-chart-sliced',
         floor > 0 && 'hf-bar-chart-raised',
+        tight && 'hf-bar-chart-tight',
         className,
       )}
       style={{ ...style, '--hf-bar-chart-slots': slots } as CSSProperties}

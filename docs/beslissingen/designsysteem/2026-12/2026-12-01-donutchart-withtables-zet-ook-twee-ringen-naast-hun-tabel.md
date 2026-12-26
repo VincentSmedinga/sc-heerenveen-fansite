@@ -13,3 +13,5 @@
   Zonder blok eromheen komt de legenda als eigen kolom naast de tabel te staan, en de site heeft geen HTML van zichzelf.
 - **Alternatieven:** een eigenschap van `DataTable` die tabel en legenda samenhoudt (verandert elke tabel); de legenda weglaten (dan zegt niets wat de iconen betekenen); de ringen altijd boven de tabel.
 - **Later:** (24 december 2026, #2546) op Doelpunten per kwartier staan de twee ringen naast elkaar en de tabellen er altijd onder (`sideBySide` op `DonutChart.Group`).
+- **Later:** zie _Doelpunten per kwartier toont voor en tegen als staven naast elkaar_ (25 december 2026).
+  Die kaart heeft geen ringen meer.
