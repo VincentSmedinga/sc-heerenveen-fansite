@@ -517,6 +517,21 @@ describe('DataTable with text', () => {
     expect(second?.textContent).toBe('Anders')
   })
 
+  it('takes a link as the second line of a row header of a table of numbers', () => {
+    render(
+      <DataTable
+        caption="Cijfers"
+        columns={['Speler', 'Cijfer']}
+        rows={[{ cells: [9], header: 'Speler, 2004-11-25', secondary: <a href="#wedstrijd">Testclub thuis</a> }]}
+        sortable={false}
+      />,
+    )
+
+    const line = screen.getByRole('rowheader').querySelector('.hf-data-table-secondary')
+
+    expect(within(line as HTMLElement).getByRole('link', { name: 'Testclub thuis' })).toBeTruthy()
+  })
+
   describe('with a column that folds', () => {
     const foldProps = {
       appearance: 'text',

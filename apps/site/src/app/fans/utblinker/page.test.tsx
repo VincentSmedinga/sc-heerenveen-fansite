@@ -20,8 +20,10 @@ const {
   findOwnCoachRating,
   findOwnRatings,
   findRatingWindow,
+  highestGradeRows,
   loadOwnGrades,
   loadRunningRatings,
+  seasonsCredit,
   seasonWinners,
   useActionState,
 } = vi.hoisted(() => ({
@@ -30,15 +32,17 @@ const {
   findOwnCoachRating: vi.fn(),
   findOwnRatings: vi.fn(),
   findRatingWindow: vi.fn(),
+  highestGradeRows: vi.fn(),
   loadOwnGrades: vi.fn(),
   loadRunningRatings: vi.fn(),
+  seasonsCredit: vi.fn(),
   seasonWinners: vi.fn(),
   useActionState: vi.fn(),
 }))
 
 vi.mock('react', async (importOriginal) => ({ ...(await importOriginal<typeof React>()), useActionState }))
 vi.mock('./actions', () => ({ saveRatingsAction: vi.fn() }))
-vi.mock('#src/all-seasons-credit', () => ({ seasonsCredit: vi.fn(async () => null) }))
+vi.mock('#src/all-seasons-credit', () => ({ seasonsCredit }))
 vi.mock('@fansite/db/match-reports', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   readMatchReport: vi.fn(async () => undefined),
@@ -51,6 +55,7 @@ vi.mock('#src/fans/match-ratings', async (importOriginal) => ({
   loadRunningRatings,
   seasonWinners,
 }))
+vi.mock('#src/fans/highest-grades', () => ({ highestGradeRows }))
 vi.mock('#src/fans/player-names', () => ({ readPlayerNames: vi.fn(async () => new Map()) }))
 vi.mock('#src/fans/require-supporter', () => ({ currentSupporter }))
 // The figure of this season, which a test can change.
@@ -109,6 +114,27 @@ const base = {
   next,
   startsAt: match.kickoffAt as Date,
 }
+const highest = {
+  average: 9.2,
+  clubSlug: 'testclub',
+  competition: 'Eredivisie',
+  count: 24,
+  extraTime: false,
+  goalsAgainst: 0,
+  goalsFor: 1,
+  home: true,
+  href: undefined,
+  matchDate: '2004-11-25',
+  name: 'Testspeler',
+  neutral: false,
+  opponent: 'Testclub',
+  penaltiesAgainst: null,
+  penaltiesFor: null,
+  place: 1,
+  playerName: { surname: 'Testspeler' },
+  round: 'Speelronde 1',
+  season: '2004/05',
+}
 const open: RatingWindow = { ...base, coach: null, players, state: 'open' }
 const coach = { name: 'Robin Veldman', staffId: 3 }
 const supporter = { createdAt: new Date('2026-10-01T00:00:00Z'), disabledAt: null, id: 5 }
@@ -125,6 +151,8 @@ beforeEach(() => {
   findRatingWindow.mockResolvedValue(open)
   loadRunningRatings.mockResolvedValue([])
   seasonWinners.mockResolvedValue([])
+  highestGradeRows.mockResolvedValue([])
+  seasonsCredit.mockResolvedValue(null)
   useActionState.mockImplementation((_action: unknown, state: unknown) => [state, vi.fn()])
 })
 
@@ -408,48 +436,65 @@ describe('the cards beside the game', () => {
       .toSorted(([, one], [, other]) => one - other)
       .map(([name]) => name)
 
-  it.each(states)('has "In cijfers" and then "Spelregels" for a visitor: %s', async (_name, window) => {
-    findRatingWindow.mockResolvedValue(window)
-    seasonWinners.mockResolvedValue(winners)
-    currentSupporter.mockResolvedValue(undefined)
+  it.each(states)(
+    'has "In cijfers", the winners, the highest and the rules for a visitor: %s',
+    async (_name, window) => {
+      highestGradeRows.mockResolvedValue([highest])
+      findRatingWindow.mockResolvedValue(window)
+      seasonWinners.mockResolvedValue(winners)
+      currentSupporter.mockResolvedValue(undefined)
 
-    const html = await render()
+      const html = await render()
 
-    expect(html).toContain('aria-label="De cijfers en de spelregels"')
-    expect(order(html, ['In cijfers', 'Spelregels'])).toEqual(['In cijfers', 'Spelregels'])
-    expect(html).toContain('53.331')
-    expect(html).toContain('cijfers in het archief van de Fansite, 2001 tot 2007')
-    expect(html).toContain('fans gaven dit seizoen cijfers')
-    expect(html).not.toContain('Vorige ronde')
-    expect(html).not.toContain('Uitblinkers')
-    expect(html).not.toContain('Je punten')
-  })
+      expect(html).toContain('aria-label="De cijfers en de spelregels"')
+      expect(order(html, ['In cijfers', 'Uitblinkers', 'Hoogste cijfers', 'Spelregels'])).toEqual([
+        'In cijfers',
+        'Uitblinkers',
+        'Hoogste cijfers',
+        'Spelregels',
+      ])
+      expect(html).toContain('href="/fans/utblinker/van-het-jaar"')
+      // Nobody is named as a supporter and no grade of one's own is read.
+      expect(html).not.toContain('Jij gaf')
+      expect(loadOwnGrades).not.toHaveBeenCalled()
+      expect(html).toContain('53.331')
+      expect(html).toContain('cijfers in het archief van de Fansite, 2001 tot 2007')
+      expect(html).toContain('fans gaven dit seizoen cijfers')
+      expect(html).not.toContain('Vorige ronde')
+      expect(html).not.toContain('Je punten')
+    },
+  )
 
-  it.each(states)('has "Vorige ronde", the winners and "Spelregels" for a supporter: %s', async (_name, window) => {
-    findRatingWindow.mockResolvedValue(window)
-    seasonWinners.mockResolvedValue(winners)
-    loadOwnGrades.mockResolvedValue([
-      { grade: 9.5, name: 'Dylan Vente' },
-      { grade: 7, name: 'Sven van Beek' },
-    ])
-    currentSupporter.mockResolvedValue(supporter)
+  it.each(states)(
+    'has "Vorige ronde", the winners, the highest and the rules for a supporter: %s',
+    async (_name, window) => {
+      highestGradeRows.mockResolvedValue([highest])
+      findRatingWindow.mockResolvedValue(window)
+      seasonWinners.mockResolvedValue(winners)
+      loadOwnGrades.mockResolvedValue([
+        { grade: 9.5, name: 'Dylan Vente' },
+        { grade: 7, name: 'Sven van Beek' },
+      ])
+      currentSupporter.mockResolvedValue(supporter)
 
-    const html = await render()
+      const html = await render()
 
-    expect(order(html, ['Vorige ronde', 'Uitblinkers', 'Spelregels'])).toEqual([
-      'Vorige ronde',
-      'Uitblinkers',
-      'Spelregels',
-    ])
-    expect(html).toContain('Uitblinker: <strong>Dylan Vente</strong>, gemiddeld <span')
-    expect(html).toContain('Jij gaf hem 9½. Jouw hoogste: Dylan Vente.')
-    expect(html).toContain('href="/wedstrijden/2026-27/2026-11-21-sparta-rotterdam"')
-    expect(html).toContain('href="/fans/utblinker/van-het-jaar"')
-    expect(html).not.toContain('In cijfers')
-    // Uitblinker has no points and no ranking.
-    expect(html).not.toContain('Je punten')
-    expect(html).not.toContain('>Stand</h2>')
-  })
+      expect(order(html, ['Vorige ronde', 'Uitblinkers', 'Hoogste cijfers', 'Spelregels'])).toEqual([
+        'Vorige ronde',
+        'Uitblinkers',
+        'Hoogste cijfers',
+        'Spelregels',
+      ])
+      expect(html).toContain('Uitblinker: <strong>Dylan Vente</strong>, gemiddeld <span')
+      expect(html).toContain('Jij gaf hem 9½. Jouw hoogste: Dylan Vente.')
+      expect(html).toContain('href="/wedstrijden/2026-27/2026-11-21-sparta-rotterdam"')
+      expect(html).toContain('href="/fans/utblinker/van-het-jaar"')
+      expect(html).not.toContain('In cijfers')
+      // Uitblinker has no points and no ranking.
+      expect(html).not.toContain('Je punten')
+      expect(html).not.toContain('>Stand</h2>')
+    },
+  )
 
   it('names a winning head coach as the trainer, with the grade the supporter gave him (#2682)', async () => {
     findRatingWindow.mockResolvedValue(closed)
@@ -476,6 +521,14 @@ describe('the cards beside the game', () => {
 
     expect(html).toContain('Dit seizoen is er nog geen Uitblinker.')
     expect(html).not.toContain('Vorige ronde')
+  })
+
+  it('credits the seasons of the highest grades too', async () => {
+    highestGradeRows.mockResolvedValue([highest])
+
+    await render()
+
+    expect(seasonsCredit).toHaveBeenLastCalledWith(expect.objectContaining({ also: ['2004/05'], seasons: 'games' }))
   })
 
   it('reads the season of the match, and the running season without a match', async () => {
@@ -511,8 +564,14 @@ describe('the figure of this season in "In cijfers"', () => {
 describe('the bar "Op deze pagina:" of Útblinker', () => {
   const bar = () => Shortcuts({ searchParams: Promise.resolve({}) })
 
-  it('has none for a visitor, with fewer than five cards', async () => {
+  it('has none for a visitor without a grade that counts, with fewer than five cards', async () => {
     expect(expectShortcuts(await bar(), await render())).toBeLessThan(5)
+  })
+
+  it('links a visitor to the winners and the highest grades too', async () => {
+    highestGradeRows.mockResolvedValue([highest])
+
+    expect(expectShortcuts(await bar(), await render())).toBe(5)
   })
 })
 
@@ -533,7 +592,8 @@ describe('the bar "Op deze pagina:" of Útblinker, with a closed window', () => 
       },
     ])
     loadOwnGrades.mockResolvedValue([])
+    highestGradeRows.mockResolvedValue([highest])
 
-    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(5)
+    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(6)
   })
 })

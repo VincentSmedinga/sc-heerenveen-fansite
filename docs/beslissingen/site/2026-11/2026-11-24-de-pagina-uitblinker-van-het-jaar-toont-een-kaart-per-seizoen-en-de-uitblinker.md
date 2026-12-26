@@ -14,3 +14,4 @@
 - **Later:** zie _De Uitblinker van de uitblinkers valt op in de kaart van zijn seizoen_: de aparte, sterke kaart is weg, en "Seizoencijfer van de Fansite" heet "Gemiddelde van alle cijfers".
 - **Later:** zie _Een kaart van een spel is wit, met het watermerk en de kop in de kleur van het spel_ in `designsysteem/` (25 november 2026, #1648): de kaarten van de seizoenen zijn wit, op de zachte kaart van het beste seizoen na.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** boven de kaarten per seizoen staat de kaart "Hoogste cijfers" (26 december 2026, #2683); zie _De kaart "Hoogste cijfers" staat op "Útblinker van het jaar" en bij het spel_.

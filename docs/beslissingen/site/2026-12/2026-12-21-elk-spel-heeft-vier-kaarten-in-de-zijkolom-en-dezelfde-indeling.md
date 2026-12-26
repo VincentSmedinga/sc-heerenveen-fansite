@@ -22,3 +22,4 @@
   De zes issues die erop volgen (#2270 tot #2275) vullen de kaarten, zonder de indeling te veranderen.
 - **Alternatieven:** per spel een eigen zijkolom, zoals het was (elk spel zocht zelf zijn plek); alle kaarten altijd tonen en leeg laten (een kaart zonder inhoud is lawaai).
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** bij de Útblinker staan "Uitblinkers" en "Hoogste cijfers" ook zonder login in de zijkolom (26 december 2026, #2683); zie _De kaart "Uitblinkers" staat ook voor een bezoeker bij de Útblinker_.

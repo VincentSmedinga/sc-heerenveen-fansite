@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react'
-
 import { Heading, Page, Text } from '@fansite/design-system'
+import { Fragment, type ReactNode } from 'react'
 
 import { pageAreas } from '#src/page-areas'
 import { type PageCardLink } from '#src/page-cards'
@@ -20,16 +19,18 @@ export const gameAreas = (main: readonly string[]): ReturnType<typeof pageAreas>
  * The cards beside the game, in the order that holds for every game. Each game gives the card
  * for each place, or nothing where it has none:
  *
- * - without a login: `statistics` ("In cijfers"), then `rules`;
+ * - without a login: `statistics` ("In cijfers"), `everyone`, then `rules`;
  * - with a login: `points` ("Je punten"), `lastRound` ("Vorige ronde"), `standing` ("Stand"),
- *   `more` for a card that only one game has, then `rules`.
+ *   `more` for a card that only one game has, `everyone`, then `rules`.
  *
  * A card that belongs to the other state is never shown, whatever the page passes, so the order
  * and the cards cannot drift between the games.
  */
 export type GameSideCards = {
+  /** Cards of one game for every visitor, before the rules: the Uitblinkers of Útblinker. */
+  everyone?: readonly (PageCardLink & { card: ReactNode })[]
   lastRound?: ReactNode
-  /** A card of one game that stands before the rules, such as the Uitblinkers of Uitblinker. */
+  /** A card of one game for a fan who is logged in, before the rules. */
   more?: ReactNode
   points?: ReactNode
   rules: ReactNode
@@ -68,16 +69,19 @@ export function GameSide({
       ) : (
         cards.statistics
       )}
+      {cards.everyone?.map(({ card, id }) => (
+        <Fragment key={id}>{card}</Fragment>
+      ))}
       {cards.rules}
     </Page.Section>
   )
 }
 
 /**
- * The links of the bar "Op deze pagina:" to the cards of `GameSide`, in the same order. `more`
- * names the link to the card `more` of the game.
+ * The links of the bar "Op deze pagina:" to the cards of `GameSide`, in the same order. The
+ * card `more` has no link: no page with it has a bar.
  */
-export function gameSideLinks(cards: GameSideCards, loggedIn: boolean, more?: PageCardLink): PageCardLink[] {
+export function gameSideLinks(cards: GameSideCards, loggedIn: boolean): PageCardLink[] {
   const link = (card: ReactNode, id: string, label: string) =>
     card === null || card === undefined ? [] : [{ id, label }]
 
@@ -87,9 +91,9 @@ export function gameSideLinks(cards: GameSideCards, loggedIn: boolean, more?: Pa
           ...link(cards.points, 'je-punten', 'Je punten'),
           ...link(cards.lastRound, 'vorige-ronde', 'Vorige ronde'),
           ...link(cards.standing, 'stand-kop', 'Stand'),
-          ...(more === undefined ? [] : link(cards.more, more.id, more.label)),
         ]
       : link(cards.statistics, 'in-cijfers', 'In cijfers')),
+    ...(cards.everyone ?? []).flatMap(({ card, id, label }) => link(card, id, label)),
     ...link(cards.rules, 'spelregels-kop', 'Spelregels'),
   ]
 }

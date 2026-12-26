@@ -3191,10 +3191,10 @@ await withEmptyDatabase((database) =>
 
     assert.equal(rating.status, 200, '/fans/utblinker must be there')
     assert.match(ratingHtml, /<h1[^>]*>Útblinker<\/h1>/)
-    // A visitor sees the figures and the rules; the winners are for fans who are in.
+    // A visitor sees the winners, the figures and the rules (#2683).
     assert.match(ratingHtml, /<h2[^>]*>In cijfers<\/h2>/)
     assert.match(ratingHtml, /<h2[^>]*>Spelregels<\/h2>/)
-    assert.doesNotMatch(ratingHtml, /<h2[^>]*>Uitblinkers<\/h2>/)
+    assert.match(ratingHtml, /<h2[^>]*>Uitblinkers<\/h2>/)
     assert.doesNotMatch(ratingHtml, /type="radio"/)
     assert.equal(rating.headers.get('cache-control'), 'no-store')
     assert.equal(rating.headers.get('x-robots-tag'), 'noindex, nofollow')

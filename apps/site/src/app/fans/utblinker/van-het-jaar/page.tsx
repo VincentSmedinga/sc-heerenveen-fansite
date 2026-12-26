@@ -7,6 +7,8 @@ import { seasonsCredit } from '#src/all-seasons-credit'
 import { getDatabase } from '#src/database'
 import { fansPath } from '#src/fans-paths'
 import { BackLink } from '#src/fans/BackLink'
+import { highestGradeRows } from '#src/fans/highest-grades'
+import { HighestGradesCard } from '#src/fans/HighestGradesCard'
 import { findFirstRatedMatch } from '#src/fans/rating'
 import { ratingFigures, yearWinners } from '#src/fans/season-ratings'
 import { pageAreas } from '#src/page-areas'
@@ -31,12 +33,16 @@ export const generateMetadata = (): Metadata => ({
 /**
  * The page "Uitblinker van het jaar" (issues 1474, 1613 and 1667): a card for each season with
  * its best player, the newest first, in two columns, from the season ratings that supporters
- * gave. The card of the best of all seasons stands out.
+ * gave. The card of the best of all seasons stands out. Above them stands the card with the
+ * highest grades of one match (issue 2683).
  */
 export default async function YearWinnersPage() {
   const now = new Date()
   const winners = yearWinners(await ratingFigures(), now)
   const first = await findFirstRatedMatch(getDatabase().db)
+  const highest = await highestGradeRows()
+  // The seasons of which the page shows data, for the credit under it.
+  const seasons = [seasonOf(now), ...winners.map((winner) => winner.season), ...highest.map((row) => row.season)]
 
   return (
     <Page.Main areas={areas}>
@@ -49,11 +55,12 @@ export default async function YearWinnersPage() {
         )}
       </Page.Cell>
       <Page.Cell area="winners">
+        <HighestGradesCard rows={highest} />
         <YearWinnerCards winners={winners} />
         {winners.length === 0 ? null : <Text appearance="meta">{yearWinnersSource}</Text>}
         {await seasonsCredit({
-          seasons: [seasonOf(now), ...winners.map((winner) => winner.season)],
-          squadSeasons: [seasonOf(now), ...winners.map((winner) => winner.season)],
+          seasons,
+          squadSeasons: seasons,
         })}
       </Page.Cell>
     </Page.Main>

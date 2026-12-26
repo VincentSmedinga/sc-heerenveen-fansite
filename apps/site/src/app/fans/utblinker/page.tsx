@@ -14,6 +14,8 @@ import { BackLink } from '#src/fans/BackLink'
 import { ratingFigures } from '#src/fans/game-figures'
 import { GameStatisticsCard } from '#src/fans/GameCards'
 import { gameAreas, GameHead, GameSide, type GameSideCards, gameSideLinks } from '#src/fans/GameLayout'
+import { highestGradeRows } from '#src/fans/highest-grades'
+import { HighestGradesCard } from '#src/fans/HighestGradesCard'
 import { logInPaths } from '#src/fans/log-in'
 import { fansMatchRatings, loadOwnGrades, seasonWinners } from '#src/fans/match-ratings'
 import { readPlayerNames } from '#src/fans/player-names'
@@ -55,7 +57,8 @@ export const generateMetadata = (): Metadata => ({ robots: { follow: false, inde
  * for a visitor, so it names no personal data; the grades of a supporter are read only with a
  * session. A blocked account goes to the page that says so. Once the window is closed the page
  * shows its result to everyone, and a supporter who gave all the grades sees the standing so
- * far while it is open (issue 1472). The earlier winners of the season are always there.
+ * far while it is open (issue 1472). The earlier winners of the season and the highest grades
+ * ever stand beside the game for every visitor (issue 2683).
  */
 export default async function RatingPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   return contentPage(await readRatingPage((await searchParams)['wijzigen']))
@@ -157,6 +160,7 @@ const readRatingPage = cache(async (wijzigen: string | string[] | undefined): Pr
       ? undefined
       : await loadOwnGrades(db, supporter.id, lastWinner.matchId)
   const figures = supporter === undefined ? await ratingFigures(season) : undefined
+  const highest = await highestGradeRows()
 
   // The line-up of the match to rate comes from its report, which may be of TheStatsAPI
   // (#2177).
@@ -165,8 +169,15 @@ const readRatingPage = cache(async (wijzigen: string | string[] | undefined): Pr
   const fromStatsApi = hasStatsApiReport([report?.report.source ?? null])
 
   const side: GameSideCards = {
+    everyone: [
+      { card: <EarlierWinnersCard season={season} winners={winners} />, id: 'eerdere-winnaars', label: 'Uitblinkers' },
+      {
+        card: highest.length === 0 ? null : <HighestGradesCard rows={highest} surface="soft" />,
+        id: 'hoogste-cijfers',
+        label: 'Hoogste cijfers',
+      },
+    ],
     lastRound: lastWinner === undefined ? null : <LastRound own={own} winner={lastWinner} />,
-    more: <EarlierWinnersCard season={season} winners={winners} />,
     rules: <RulesCard />,
     statistics:
       figures === undefined ? null : (
@@ -184,10 +195,7 @@ const readRatingPage = cache(async (wijzigen: string | string[] | undefined): Pr
       ),
   }
   return {
-    cards: [
-      ...cardLinks,
-      ...gameSideLinks(side, supporter !== undefined, { id: 'eerdere-winnaars', label: 'Uitblinkers' }),
-    ],
+    cards: [...cardLinks, ...gameSideLinks(side, supporter !== undefined)],
     page: (
       <Page.Main areas={areas}>
         <BackLink href={fansPath}>Fans</BackLink>
@@ -197,7 +205,12 @@ const readRatingPage = cache(async (wijzigen: string | string[] | undefined): Pr
         />
         <Page.Cell area="rate">
           {card}
-          {await seasonsCredit({ fromStatsApi, seasons: 'games' })}
+          {await seasonsCredit({
+            // The card "Hoogste cijfers" has matches of earlier seasons.
+            also: highest.map((row) => row.season),
+            fromStatsApi,
+            seasons: 'games',
+          })}
         </Page.Cell>
         <GameSide cards={side} label="De cijfers en de spelregels" loggedIn={supporter !== undefined} />
       </Page.Main>

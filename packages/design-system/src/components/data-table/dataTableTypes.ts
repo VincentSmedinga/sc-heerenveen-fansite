@@ -213,10 +213,11 @@ export type DataTableRow = {
    */
   position?: number
   /**
-   * A second line under the row header in secondary text, such as the period of a coach. A
-   * screen reader reads it as part of the row header.
+   * A second line under the row header in secondary text, such as the period of a coach, or
+   * the match of a grade as a `ShortMatch` with its link. It stands outside the link of
+   * `href`. A screen reader reads it as part of the row header.
    */
-  secondary?: string
+  secondary?: ReactNode
   /**
    * What the row header sorts on, when that is not the header itself, such as `Basten, van` for
    * `van Basten`, so he stands under the B. The header is shown as it is.
