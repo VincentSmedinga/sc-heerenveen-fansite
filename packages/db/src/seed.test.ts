@@ -950,7 +950,7 @@ describe('the made-up matches', () => {
       .select()
       .from(matches)
       .where(and(eq(matches.competition, madeUpReportMatch.competition), eq(matches.round, madeUpReportMatch.round)))
-    const quotes = await database.db.select().from(matchQuotes)
+    const quotes = await database.db.select().from(matchQuotes).orderBy(asc(matchQuotes.id))
 
     expect(match?.forumThread).toBe(madeUpForumThread)
     expect(quotes.map((quote) => [quote.matchId, quote.screenName, quote.addedBy])).toEqual([
@@ -1288,11 +1288,13 @@ describe('the made-up matches', () => {
   it('puts them in a new season too, and leaves the rows of the earlier season as they are', async () => {
     await seedMatches(database.db, now)
 
-    const before = (await database.db.select().from(matches)).filter((match) => match.dataSource === 'wikipedia')
+    const before = (await database.db.select().from(matches).orderBy(asc(matches.id))).filter(
+      (match) => match.dataSource === 'wikipedia',
+    )
 
     expect(await seedMatches(database.db, new Date('2027-08-01T12:00:00Z'))).toBe(true)
 
-    const rows = await database.db.select().from(matches)
+    const rows = await database.db.select().from(matches).orderBy(asc(matches.id))
 
     expect(rows.filter((match) => match.season === seasonOf(now))).toEqual(before)
     expect(rows.filter((match) => match.season === '2027/28')).toHaveLength(before.length)
