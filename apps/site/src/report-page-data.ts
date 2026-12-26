@@ -1,6 +1,5 @@
 import { reasonOf } from './errors'
 import { getReportSeasons } from './matches'
-import { hasGoalInvolvement } from './report-figures'
 import { getSeasonReportFigures } from './season-report-figures'
 
 /**
@@ -43,25 +42,4 @@ export async function loadReportSeasons(path: string) {
 
     return undefined
   }
-}
-
-/**
- * Whether the season has the card Betrokken bij doelpunten (`hasGoalInvolvement`), judged on
- * all the matches of the season. With the competition of the reader at `all` those are the
- * figures at hand; otherwise the figures of the whole season are read. A season whose figures
- * can't be read has no card (the error is logged): the card is an extra.
- */
-export async function seasonHasGoalInvolvement(
-  path: string,
-  season: string,
-  competition: Choice,
-  figures: SeasonReportFigures,
-) {
-  if (competition === 'all') {
-    return hasGoalInvolvement(figures)
-  }
-
-  const whole = await loadReportFigures(path, season, 'all')
-
-  return whole !== undefined && hasGoalInvolvement(whole)
 }

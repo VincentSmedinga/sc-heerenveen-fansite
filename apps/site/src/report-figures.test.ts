@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  assistsKnownEnough,
   figureRows,
   goalkeeperRows,
   hasGoalInvolvement,
   involvementMinGoals,
   minutesPerGoalOf,
   minutesPerGoalSentence,
+  partlyKnownAssists,
   playingTimeShare,
   rankedPlaces,
   substituteGoalsSentence,
@@ -363,11 +365,11 @@ describe('playingTimeShare', () => {
 
 describe('figureRows', () => {
   it('gives a row for every player who played, the most minutes first and then by name', () => {
-    expect(figureRows(reportPlayers).map((row) => row.surname)).toEqual(['Oyen', 'Mees', 'Vos', 'Bank'])
+    expect(figureRows(reportPlayers, true).map((row) => row.surname)).toEqual(['Oyen', 'Mees', 'Vos', 'Bank'])
   })
 
   it('has the figures of the table, and counts a yellow-red card as a yellow and a red card', () => {
-    const rows = figureRows(reportPlayers)
+    const rows = figureRows(reportPlayers, true)
 
     expect(rows.find((row) => row.surname === 'Oyen')).toMatchObject({
       assists: 2,
@@ -412,5 +414,38 @@ describe('goalkeeperRows', () => {
     ])
     // The column of the names sorts on the family name, as the rows stand.
     expect(rows.map((row) => row.sortName)).toEqual(['Aal', 'Eik', 'Wouda'])
+  })
+})
+
+describe('the limit of the assists of a season (#2609)', () => {
+  const counts = { anyAssist: true, assisted: 7, goals: 10, known: 5, played: 10 }
+
+  it('is enough at exactly 70 per cent with half of the matches, and not just under it', () => {
+    expect(assistsKnownEnough(counts)).toBe(true)
+    expect(assistsKnownEnough({ ...counts, assisted: 69, goals: 100 })).toBe(false)
+    expect(assistsKnownEnough({ ...counts, known: 4 })).toBe(false)
+    expect(assistsKnownEnough({ ...counts, anyAssist: false, assisted: 0, goals: 0 })).toBe(false)
+  })
+
+  const of = (assists: number, goalsWithoutAssist = 0) => ({
+    known: 10,
+    played: 10,
+    players: [reportPlayer(1, 'Jan Aal', { assists, goals: 50, goalsWithoutAssist, penalties: 2 })],
+  })
+
+  it('says in one sentence what we know under the limit, over the goals that can have an assist', () => {
+    expect(partlyKnownAssists(of(6))).toBe('Van de 48 doelpunten zonder strafschop kennen we er bij 6 de assist.')
+    expect(partlyKnownAssists(of(6, 8), { over: '2023/24', wholeOfChoice: true })).toBe(
+      'Van de 40 doelpunten die een assist kunnen hebben in 2023/24, alle competities samen, kennen we er bij 6 de assist.',
+    )
+  })
+
+  it('has no sentence above the limit, and none when we know no assist at all', () => {
+    expect(partlyKnownAssists(of(34))).toBeUndefined()
+    expect(partlyKnownAssists(of(0))).toBeUndefined()
+  })
+
+  it('leaves a nought of assists out of the squad table when the season misses some', () => {
+    expect(figureRows(reportPlayers, false).map((row) => row.assists)).toEqual([2, undefined, 4, 4])
   })
 })

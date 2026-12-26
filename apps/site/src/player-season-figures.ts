@@ -1,6 +1,8 @@
 import type { PlayerReportStats } from '@fansite/db/match-reports'
 
 import {
+  assistCountsOf,
+  assistsKnownEnough,
   byName,
   cardsOf,
   hasGoalInvolvement,
@@ -89,6 +91,8 @@ export function seasonFigureTable(
 ): SeasonFigureTable {
   const involvement = hasGoalInvolvement(season)
   const covered = reportsCoverSeason(choice)
+  // A nought of assists is unknown when the season misses some (#2609), whatever the choice.
+  const assistsKnown = assistsKnownEnough(assistCountsOf(season))
   const columns = Object.fromEntries(seasonFigureColumns.map((column) => [column, { available: true }])) as Record<
     SeasonFigureColumn,
     ColumnAvailability
@@ -108,7 +112,7 @@ export function seasonFigureTable(
       const { red, yellow } = cardsOf(stats)
       const whole = seasonOf.get(stats.playerId)
       const figures: Record<SeasonFigureColumn, SeasonFigure> = {
-        assists: value(stats.assists),
+        assists: stats.assists === 0 && !assistsKnown ? unknown : value(stats.assists),
         cleanSheets: stats.personLine === 'doelman' ? value(stats.cleanSheets) : { status: 'no-keeper' },
         goalInvolvement: involvement && whole !== undefined ? value(whole.goals + whole.assists) : unknown,
         goals: value(stats.goals),

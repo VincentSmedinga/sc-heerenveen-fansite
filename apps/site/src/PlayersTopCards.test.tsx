@@ -154,3 +154,14 @@ describe('the small card De nul gehouden', () => {
     expect(render(matchData.matches.filter((match) => match.status !== 'played'))).toBe('')
   })
 })
+
+describe('the small card Assists under the limit (#2609)', () => {
+  const partly = { ...figures, players: [reportPlayer(1, 'Een Alleen', { assists: 6, goals: 50 })] }
+  const html = withoutIcons(renderToStaticMarkup(<ReportShortCard figure="assists" figures={partly} href="/x" />))
+
+  it('has the sentence in place of the first three, and no link', () => {
+    expect(plain(html)).toContain('Van de 50 doelpunten zonder strafschop kennen we er bij 6 de assist.')
+    expect(html).not.toContain('<li')
+    expect(html).not.toContain('href=')
+  })
+})

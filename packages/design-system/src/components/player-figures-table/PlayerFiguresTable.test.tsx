@@ -146,3 +146,9 @@ describe('PlayerFiguresTable', () => {
     expect(container.querySelector('tbody tr')?.firstElementChild?.className).toBe('hf-numeric hf-rank')
   })
 })
+
+it('shows a dash that reads as niet bekend for assists that are not known (#2609)', () => {
+  render(<PlayerFiguresTable {...props} rows={[{ ...rows[0]!, assists: undefined }]} />)
+
+  expect(screen.getByText('niet bekend')).toBeDefined()
+})

@@ -7,6 +7,8 @@ import { PlayerSeasonsCard, playerSeasonsTable } from './PlayerSeasonsCard'
 import { legendsOf } from './test-legend'
 import { withoutIcons } from './without-icons'
 
+const unknown = { missing: 'niet bekend' }
+
 const season = (name: string, extra: Partial<PlayerSeason> = {}): PlayerSeason => ({
   assists: 1,
   cleanSheets: undefined,
@@ -129,7 +131,7 @@ describe('the cards in the table Per seizoen', () => {
       season('2003/04', { red: undefined, source: 'wikipedia', started: undefined, yellow: undefined }),
     ])
 
-    expect(table.rows[1]?.cells.slice(-2)).toEqual(['–', '–'])
+    expect(table.rows[1]?.cells.slice(-2)).toEqual([unknown, unknown])
     expect(table.rows[2]?.cells.slice(-2)).toEqual([3, 1])
     expect(table.complete.yellow).toBe(false)
     expect(table.complete.red).toBe(false)
@@ -236,7 +238,7 @@ describe('the table Per seizoen', () => {
     )
 
     expect(rows.columns.map(({ id }) => id)).toEqual(['played', 'minutes', 'started', 'goals'])
-    expect(rows.rows[1]?.cells).toEqual(['–', '–', '–', '–'])
+    expect(rows.rows[1]?.cells).toEqual([unknown, unknown, unknown, unknown])
   })
 
   it('says what a dash is, and that the total counts only the seasons with a figure', () => {
@@ -325,7 +327,7 @@ describe('the minutes in the table Per seizoen', () => {
     const table = playerSeasonsTable(seasons, false)
     const column = table.columns.findIndex(({ id }) => id === 'minutes')
 
-    expect(table.rows.map((row) => row.cells[column])).toEqual([2500, '–', 2500])
+    expect(table.rows.map((row) => row.cells[column])).toEqual([2500, unknown, 2500])
     expect(render(seasons)).toContain(note)
     expect(render(seasons)).toContain('Het totaal telt alleen de seizoenen met een cijfer.')
     // The dash of the minutes is not one of a season without line-ups.
@@ -337,7 +339,7 @@ describe('the minutes in the table Per seizoen', () => {
     const table = playerSeasonsTable(seasons, false)
     const column = table.columns.findIndex(({ id }) => id === 'minutes')
 
-    expect(table.rows.map((row) => row.cells[column])).toEqual(['–', '–', '–'])
+    expect(table.rows.map((row) => row.cells[column])).toEqual([unknown, unknown, unknown])
     expect(render(seasons)).toContain(note)
   })
 
@@ -446,5 +448,43 @@ describe('the row Totaal (#2608)', () => {
     expect(
       headers([season('2004/05'), season('2003/04', { goals: 0, played: 0, source: 'some-lineups' })], true),
     ).toContain('Totaal')
+  })
+})
+
+describe('the assists in Per seizoen under the limit (#2609)', () => {
+  const column = (seasons: PlayerSeason[]) => {
+    const table = playerSeasonsTable(seasons, false)
+    const index = table.columns.findIndex(({ id }) => id === 'assists')
+
+    return table.rows.filter((row) => row.gap !== true).map((row) => row.cells[index])
+  }
+  const sentence = 'Niet van elk doelpunt weten we wie de assist gaf.'
+
+  it('shows a dash for a nought we may be wrong about, and keeps a known nought and number', () => {
+    const seasons = [
+      season('2026/27', { assists: 1, assistsPartly: true }),
+      season('2025/26', { assists: 0, assistsPartly: true }),
+      season('2024/25', { assists: 0 }),
+    ]
+
+    expect(column(seasons)).toEqual([1, unknown, 0, 1])
+    expect(render(seasons)).toContain(sentence)
+  })
+
+  it('has a dash as the total when no assist is known and a season is under the limit', () => {
+    expect(column([season('2025/26', { assists: 0, assistsPartly: true }), season('2024/25', { assists: 0 })])).toEqual(
+      [unknown, 0, unknown],
+    )
+  })
+
+  it('keeps a total of nought, without the sentence, when every season is known well enough', () => {
+    const seasons = [season('2025/26', { assists: 0 }), season('2024/25', { assists: 0 })]
+
+    expect(column(seasons)).toEqual([0, 0, 0])
+    expect(render(seasons)).not.toContain(sentence)
+  })
+
+  it('has a screen reader read niet bekend for the dash', () => {
+    expect(render([season('2025/26', { assists: 0, assistsPartly: true })])).toContain('niet bekend')
   })
 })

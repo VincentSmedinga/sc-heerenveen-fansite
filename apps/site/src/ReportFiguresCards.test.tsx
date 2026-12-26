@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { allPlayersCardLinks, allPlayersColumns } from './all-players-table'
 import { AllPlayersCard, GoalkeepersCard, RankingCard } from './ReportFiguresCards'
-import { figuresData, noReports } from './test-report-figures'
+import { figuresData, noReports, reportPlayer } from './test-report-figures'
 import { withoutIcons } from './without-icons'
 
 const common = { competitions: ['Eredivisie'], figures: figuresData, season: '2025/26' }
@@ -80,5 +80,24 @@ describe('the links of the cards of Speeltijd to the table of all players (#2310
       'Alle cijfers',
     ])
     expect(html).not.toContain('sorteer=')
+  })
+})
+
+describe('the card Assists under the limit (#2609)', () => {
+  const partly = { ...figuresData, players: [reportPlayer(1, 'Jan Aal', { assists: 6, goals: 50 })] }
+  const card = (whole: typeof partly) =>
+    withoutIcons(renderToStaticMarkup(<RankingCard {...common} competition="all" figure="assists" whole={whole} />))
+
+  it('has one sentence and no table, link or button for an image', () => {
+    const html = card(partly)
+
+    expect(html).toContain('Van de 50 doelpunten zonder strafschop kennen we er bij 6 de assist.')
+    expect(html).not.toContain('<table')
+    expect(html).not.toContain('href="/spelers')
+    expect(html).not.toContain('data-hf-card-share')
+  })
+
+  it('has the list when the whole season is known well enough', () => {
+    expect(card(figuresData)).toContain('<table')
   })
 })

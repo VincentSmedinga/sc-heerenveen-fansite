@@ -15,7 +15,13 @@ import {
 import { CleanSheetList } from './CleanSheetList'
 import { cleanSheetsOf, scorersByPlace, topScorersOf } from './matches'
 import { cleanSheetsSentence, crowdedLabel, firstPlaces, isCrowded } from './players-top'
-import { maxMinutesSentence, rankedPlaces, type ReportFigures, withPlayingTimeShares } from './report-figures'
+import {
+  maxMinutesSentence,
+  partlyKnownAssists,
+  rankedPlaces,
+  type ReportFigures,
+  withPlayingTimeShares,
+} from './report-figures'
 
 // The four small cards of the page Spelers (#1286): the top of the season in a few lines each.
 // Topscorers, Assists and Minuten end with a link to the large card of the same figures; De nul
@@ -104,6 +110,21 @@ export function ReportShortCard({
 
   if (total === 0) {
     return null
+  }
+
+  // Under the limit the card says what we know in place of the first three, without a link to
+  // a list that is not there (#2609). The card of the page counts all competitions.
+  const partly = figure === 'assists' ? partlyKnownAssists(figures) : undefined
+
+  if (partly !== undefined) {
+    return (
+      <Card aria-labelledby="kort-assists" surface="soft">
+        <Heading id="kort-assists" level={2}>
+          Assists
+        </Heading>
+        <Text>{partly}</Text>
+      </Card>
+    )
   }
 
   return figure === 'assists' ? (
