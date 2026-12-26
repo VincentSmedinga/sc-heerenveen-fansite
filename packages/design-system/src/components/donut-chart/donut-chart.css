@@ -169,7 +169,7 @@
     }
 
     > .hf-data-table-group {
-      flex: 999 1 calc((var(--hf-data-table-group-row, 8) * 1ch + 2.125rem) * 3 + 2 * var(--hf-space-l));
+      flex: 999 1 calc((var(--hf-data-table-group-row, 8) * 1ch + 2.125rem) * 3 + 2 * var(--hf-space-m));
       min-inline-size: 0;
     }
 

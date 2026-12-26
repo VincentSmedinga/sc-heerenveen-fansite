@@ -220,10 +220,11 @@ describe('data-table.css', () => {
     expect(css).not.toMatch(/@media \((?:min|max)-width/u)
   })
 
-  it('stands only as many tables side by side as fit a row on one line, in a group that knows how long its rows are', () => {
-    expect(css).toMatch(
-      /\.hf-data-table-group-fit \{\s*grid-template-columns: repeat\(\s*auto-fit,\s*minmax\(min\(calc\(var\(--hf-data-table-group-row\) \* 1ch \+ 2\.125rem\), 100%\), 1fr\)\s*\);/u,
-    )
+  it('stands at most three tables side by side, each a third, in a group that knows how long its rows are', () => {
+    // `auto-fill` keeps the place of a table that isn't there.
+    expect(css).toMatch(/\.hf-data-table-group-fit \{[^}]*grid-template-columns: repeat\(\s*auto-fill,/u)
+    expect(css).toMatch(/calc\(\(100% - 2 \* var\(--hf-space-m\)\) \/ 3\)/u)
+    expect(css).toMatch(/min\(max\(calc\(var\(--hf-data-table-group-row\) \* 1ch \+ 1\.25rem\), 5\.75rem\), 100%\)/u)
   })
 
   it('puts the third table of such a group directly under the second, beside the first', () => {
@@ -231,8 +232,14 @@ describe('data-table.css', () => {
     expect(css).toMatch(/& > :first-child \{\s*grid-row: span 2;/u)
   })
 
-  it('never breaks a label behind a marker in such a group, such as the score 11–0', () => {
-    expect(css).toMatch(/& \.hf-data-table-marked \{\s*white-space: nowrap;/u)
+  it('never breaks a label or a count in such a group, such as the score 11–0', () => {
+    expect(css).toMatch(/& :is\(\.hf-data-table-marked, th, td\) \{\s*white-space: nowrap;/u)
+  })
+
+  it('breaks a header of such a group only when it does not fit, as with more letter spacing', () => {
+    expect(css).toMatch(
+      /& thead th:first-child \{\s*hyphens: manual;\s*overflow-wrap: anywhere;\s*white-space: normal;/u,
+    )
   })
 
   it('lets a long score break after its dash in a table with all its columns and little room, also without JavaScript', () => {

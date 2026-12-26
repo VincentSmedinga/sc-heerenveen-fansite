@@ -442,17 +442,25 @@
 
   /*
    * A group that knows how long its rows are (`rowLength`), such as the scores of Uitslagen
-   * geteld. A column is as wide as a row on one line needs: its characters, and 2.125rem for
-   * the marker and the space around the cells. So only as many tables stand next to each other
-   * as fit, three with short rows on a phone and two with long ones. The first table takes two
-   * rows, so with two columns the second and the third stand under each other beside it. The
-   * second row takes the height that the first table has left, so the third table is directly
-   * under the second one.
+   * geteld. At most three tables stand next to each other, each a third of the group, and a
+   * place without a table stays empty. A column is never narrower than a row on one line
+   * needs: its characters and 1.25rem for the space around the cells, and never less than
+   * 5.75rem, for a header such as "Verlies" and "keer". So with large text or little room fewer
+   * stand next to each other. With two columns the first table takes two
+   * rows, so the second and the third stand under each other beside it. The second row takes
+   * the height that the first table has left, so the third table is directly under the second.
    */
   .hf-data-table-group-fit {
+    column-gap: var(--hf-space-m);
     grid-template-columns: repeat(
-      auto-fit,
-      minmax(min(calc(var(--hf-data-table-group-row) * 1ch + 2.125rem), 100%), 1fr)
+      auto-fill,
+      minmax(
+        max(
+          min(max(calc(var(--hf-data-table-group-row) * 1ch + 1.25rem), 5.75rem), 100%),
+          calc((100% - 2 * var(--hf-space-m)) / 3)
+        ),
+        1fr
+      )
     );
     grid-template-rows: auto 1fr;
 
@@ -460,9 +468,28 @@
       grid-row: span 2;
     }
 
-    /* A label never breaks, at any width or setting: "11–0" stays on one line. */
-    & .hf-data-table-marked {
+    /* A label and a count never break: "11–0" and "138×" stay whole. */
+    & :is(.hf-data-table-marked, th, td) {
       white-space: nowrap;
+    }
+
+    /*
+     * The header of a table breaks only when it doesn't fit, as with more room between the
+     * letters (WCAG 1.4.12): it never falls over the table beside it.
+     */
+    & thead th:first-child {
+      hyphens: manual;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    /* The room between the tables is their gap: the outer cells add none of their own. */
+    & tr > :first-child {
+      padding-inline-start: 0;
+    }
+
+    & tr > :last-child {
+      padding-inline-end: 0;
     }
   }
 }

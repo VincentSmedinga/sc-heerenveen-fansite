@@ -88,7 +88,7 @@ const readAllResultsPage = cache(async (chosen: CompetitionChoice | undefined): 
     pageCard(
       scoreCountsCard.id,
       scoreCountsCard.name,
-      ScoreCountsCard({ beside: true, competition, matches, search, since, surface: 'default' }),
+      ScoreCountsCard({ competition, matches, search, since, surface: 'default' }),
     ),
     pageCard(
       'per-dag-en-tijd',

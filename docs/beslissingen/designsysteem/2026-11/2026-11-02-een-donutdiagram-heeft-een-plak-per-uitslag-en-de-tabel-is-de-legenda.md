@@ -20,4 +20,5 @@
 - **Later:** sinds 30 november 2026 staan bij Uitslagen geteld alleen zoveel tabellen naast elkaar als passen (#1777); zie _Bij Uitslagen geteld staan alleen zoveel tabellen naast elkaar als op één regel passen_.
 - **Later:** sinds 30 november 2026 staan de aantallen rond de ring, tot en met 18 uitslagen (#1769).
   Zie _Een donut toont rond de ring alleen de waarden_.
+- **Later:** zie _Uitslagen geteld is een balk en drie tabellen, zonder ring_ in `site/` (25 december 2026): de kaart Uitslagen geteld heeft geen ring en geen blokjes meer.
 - **Later:** zie _De grijze staaf staat in licht op volle sterkte_ (26 december 2026): in licht is elke plak van een gelijkspel op volle sterkte.
