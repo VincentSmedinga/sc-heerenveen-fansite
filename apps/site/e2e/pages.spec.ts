@@ -194,6 +194,11 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/doelpunten/hattricks', status: 200 },
   { path: '/spelers/doelpunten/hattricks?competitie=play-offs', status: 200 },
   { path: '/spelers/doelpunten/hattricks?competitie=onzin', status: 404 },
+  // The list pages of the penalty scorers and of the goals per country (#2646).
+  { path: '/spelers/doelpunten/strafschoppen', status: 200 },
+  { path: '/spelers/doelpunten/strafschoppen?competitie=onzin', status: 404 },
+  { path: '/spelers/doelpunten/landen', status: 200 },
+  { path: '/spelers/doelpunten/landen?competitie=onzin', status: 404 },
   // The list page of every match winner (#2060).
   { path: '/spelers/doelpunten/matchwinnaars', status: 200 },
   { path: '/spelers/doelpunten/matchwinnaars?competitie=eredivisie', status: 200 },
@@ -249,6 +254,8 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/historie?competitie=onzin', status: 200 },
   // The list page of the club top scorers (#2061), below Historie and without a choice.
   { path: '/spelers/historie/clubtopscorers', status: 200 },
+  // The list page of the players by their seasons in the squad (#2646).
+  { path: '/spelers/historie/seizoenen', status: 200 },
   // The overview of all players, by name and by country (#1138).
   { path: '/spelers/overzicht', status: 200 },
   { path: '/spelers/overzicht/land', status: 200 },

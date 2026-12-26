@@ -168,6 +168,7 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
             hattricks,
             matches,
             penaltyScorers: penalties.top,
+            penaltyScorersTotal: penalties.all.length,
           })
         : null,
     ),

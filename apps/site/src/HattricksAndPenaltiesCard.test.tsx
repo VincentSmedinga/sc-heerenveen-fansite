@@ -17,7 +17,7 @@ const goals = {
   scorers: 2,
 }
 
-const cardOf = (total: number, competition: 'all' | 'cup' = 'all') =>
+const cardOf = (total: number, competition: 'all' | 'cup' = 'all', scorers = 0) =>
   renderToStaticMarkup(
     <AllTimeHattricksAndPenaltiesCard
       competition={competition}
@@ -26,6 +26,7 @@ const cardOf = (total: number, competition: 'all' | 'cup' = 'all') =>
       hattricks={{ top: { left: [], shown: [] }, total }}
       matches={[]}
       penaltyScorers={{ left: [], shown: [] }}
+      penaltyScorersTotal={scorers}
     />,
   )
 
@@ -43,6 +44,15 @@ describe('AllTimeHattricksAndPenaltiesCard', () => {
 
   it('keeps the chosen competition on the link', () => {
     expect(linkOf(cardOf(2, 'cup'))[0]).toBe('/spelers/doelpunten/hattricks?competitie=beker')
+  })
+
+  it('ends with a link to every penalty scorer, only with more than five (#2646)', () => {
+    const html = cardOf(0, 'cup', 30)
+
+    expect(html).toContain('href="/spelers/doelpunten/strafschoppen?competitie=beker"')
+    expect(html.replaceAll(/<[^>]*>/g, '')).toContain('Alle 30 spelers met een benutte strafschop')
+    expect(html.indexOf('kennen we de doelpunten niet')).toBeLessThan(html.indexOf('/strafschoppen?'))
+    expect(cardOf(0, 'all', 5)).not.toContain('/spelers/doelpunten/strafschoppen')
   })
 
   it('has no closed block with every hattrick', () => {
@@ -74,6 +84,7 @@ describe('a group too large for the top five on the card (#2611)', () => {
         hattricks={{ top: { left: places(4, 1), shown: [] }, total: 4 }}
         matches={[]}
         penaltyScorers={{ left: places(6, 2), shown: [] }}
+        penaltyScorersTotal={6}
       />,
     )
 

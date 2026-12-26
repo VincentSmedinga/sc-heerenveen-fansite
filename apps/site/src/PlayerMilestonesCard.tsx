@@ -1,8 +1,9 @@
-import { Card, DescriptionList, Heading, Link, Text } from '@fansite/design-system'
+import { Card, DescriptionList, Heading, ShortMatch, Text } from '@fansite/design-system'
 
 import type { CareerMatch } from './player-seasons'
 
-import { milestoneMatchText, type PlayerMilestones, shortDayText } from './player-milestones'
+import { type PlayerMilestones, shortDayText } from './player-milestones'
+import { shortMatchProps } from './short-match-props'
 
 /** The id of the heading that names the card. */
 export const playerMilestonesCardId = 'mijlpalen'
@@ -39,11 +40,9 @@ export function PlayerMilestonesCard({
 
 /** The day, and then the match: "22 aug 1998 · Vitesse uit 3–0". */
 function MatchValue({ href, match }: { href: string | undefined; match: CareerMatch }) {
-  const text = milestoneMatchText(match)
-
   return (
     <>
-      {shortDayText(match.matchDate)} · {href === undefined ? text : <Link href={href}>{text}</Link>}
+      {shortDayText(match.matchDate)} · <ShortMatch {...shortMatchProps(match)} href={href} />
     </>
   )
 }

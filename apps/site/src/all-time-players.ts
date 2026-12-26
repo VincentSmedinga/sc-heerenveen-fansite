@@ -300,8 +300,8 @@ export function lineupLine(seasons: readonly string[], current: string): string 
 
 /**
  * The penalties that sc Heerenveen scored in all seasons: the top five of the players who
- * took them, and the total. A penalty in a match whose goals we don't know is not
- * in it.
+ * took them, `all` of those players for the list page, and the total. A penalty in a match
+ * whose goals we don't know is not in it.
  */
 export function penaltiesOf(matches: readonly AllTimeMatch[], choice: CompetitionChoice) {
   const perPlayer = new Map<string, { goal: ScorerGoal; times: number }>()
@@ -316,7 +316,7 @@ export function penaltiesOf(matches: readonly AllTimeMatch[], choice: Competitio
     }
   }
 
-  return { top: topCountOf(perPlayer), total }
+  return { all: countPlaces(perPlayer, Number.POSITIVE_INFINITY), top: topCountOf(perPlayer), total }
 }
 
 /**
@@ -614,7 +614,8 @@ export function playerRecordsOf(
  * season once, and the count is the one of the seasons of the person (`seasonsOfPerson`), so
  * it agrees with the number of seasons on the page of the player. Players who share a place
  * stand by name; a group on the edge that is too large is `left` out (see `cutTopPlaces`). A
- * person we know no name of is left out.
+ * person we know no name of is left out. `all` has every one of them, for the list page, and
+ * `total` how many they are.
  */
 export function squadSeasonsOf(
   seasonsOfPerson: ReadonlyMap<number, readonly string[]>,
@@ -638,29 +639,39 @@ export function squadSeasonsOf(
         ]
   })
   const sorted = counted.sort((a, b) => b.count - a.count || a.sort.localeCompare(b.sort, 'nl') || a.id - b.id)
-  const { left, shown } = cutTopPlaces(
-    sorted.map((entry) => ({ ...entry, position: sorted.findIndex((other) => other.count === entry.count) + 1 })),
-    (entry) => entry.position,
-  )
-  const rows: {
-    goals: number
-    players: [SquadRowPlayer, ...SquadRowPlayer[]]
-    position: number
-  }[] = []
+  const placed = sorted.map((entry) => ({
+    ...entry,
+    position: sorted.findIndex((other) => other.count === entry.count) + 1,
+  }))
+  const { left, shown } = cutTopPlaces(placed, (entry) => entry.position)
+  const rowsOf = (entries: typeof shown) => {
+    const rows: {
+      goals: number
+      players: [SquadRowPlayer, ...SquadRowPlayer[]]
+      position: number
+    }[] = []
 
-  for (const entry of shown) {
-    const player = { ...entry.parts, href: entry.href, id: `person:${entry.id}`, years: entry.years }
-    const last = rows.at(-1)
+    for (const entry of entries) {
+      const player = { ...entry.parts, href: entry.href, id: `person:${entry.id}`, years: entry.years }
+      const last = rows.at(-1)
 
-    if (last?.position === entry.position) {
-      last.players.push(player)
-    } else {
-      rows.push({ goals: entry.count, players: [player], position: entry.position })
+      if (last?.position === entry.position) {
+        last.players.push(player)
+      } else {
+        rows.push({ goals: entry.count, players: [player], position: entry.position })
+      }
     }
+
+    return rows
   }
 
   // Those on the edge who are too many to name: how many, and the seasons each of them has.
-  return { left: { count: left.length, seasons: left[0]?.count ?? 0 }, rows }
+  return {
+    all: rowsOf(placed),
+    left: { count: left.length, seasons: left[0]?.count ?? 0 },
+    rows: rowsOf(shown),
+    total: placed.length,
+  }
 }
 
 const personNames = (person: SquadPerson) => ({

@@ -596,6 +596,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Op Europa linkt het naar de kaart met de uitslagen van dat toernooi op Wedstrijden, bij twee toernooien naar het eerst gespeelde.
   Per seizoen op Beker zegt alleen de ronde waarin we eruit gingen, zoals "Kwartfinale", of "Gewonnen", of "Nog bezig" voor het lopende seizoen (`cupRunningOf`), met de laatste gespeelde wedstrijd, die naar haar pagina linkt als die er is.
   De laatste wedstrijd schrijft "n.v." na verlenging en "(5–4 n.s.)" na strafschoppen, en een regel onder de tabel geeft de volle woorden van de afkortingen die erin staan.
+  Die wedstrijd is een `ShortMatch`, zoals elke wedstrijd in een detailregel op Zegereeksen en Mijlpalen op Historie en op Mijlpalen, Loopbaan en Cijfers van de fans op de pagina van een speler (#2643).
   Een zin onder de tabel noemt de eerdere seizoenen zonder bekerwedstrijden.
   Per seizoen op Europa telt de Europese bekers van de schakelaar: het toernooi, en de ronde van de laatste wedstrijd zonder het deel na de komma.
   De bekerwedstrijden van 1990/91 tot en met 2006/07 hebben de naam van hun ronde (#1866).
@@ -968,6 +969,10 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   De wedstrijd is een link als ze een pagina heeft, en vanaf vier doelpunten staat het aantal achter de naam.
   De datum sorteert op de dag, de speler op de achternaam en de wedstrijd op de tegenstander.
   De kaart Hattricks en strafschoppen van alle seizoenen linkt er altijd heen.
+- **De lijstpagina met de strafschoppennemers** (`app/spelers/doelpunten/strafschoppen`, #2646) toont elke speler met een benutte strafschop in één `TopScorersTable`, met gedeelde plaatsen op één rij, en de zin over het aandeel.
+  De kaart Hattricks en strafschoppen van alle seizoenen linkt er bij meer dan vijf spelers heen.
+- **De lijstpagina met de doelpunten per land** (`app/spelers/doelpunten/landen`, #2646) toont elk land in dezelfde balken als de kaart (`CountryGoals`).
+  De kaart toont er vijf en linkt er bij meer landen heen.
 - **De lijstpagina met alle matchwinnaars** (`app/spelers/doelpunten/matchwinnaars`, #2060) toont elke matchwinnaar in één `TopScorersTable` met `showYears`.
   Onder de kop staan de uitleg van het woord en het aantal spelers.
   Een rij klapt open en toont de zeges, met bij elke zege de wedstrijd, de datum, de competitie en de minuut.
@@ -989,7 +994,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   De kaart volgt de keuze van de competitie, en de beslissingen staan in `docs/beslissingen/redactie/`.
 - **De kaart Hattricks en strafschoppen** (`#hattricks-en-strafschoppen`, `src/PlayerGoalsCards.tsx`, #2485) staat zacht in de smalle kolom.
   Bij een seizoen (`SeasonHattricksAndPenaltiesCard`) zijn de delen Hattricks, Dubbelslagen (uit `specialGoalsOf`) en Strafschoppen.
-  Bij alle seizoenen (`AllTimeHattricksAndPenaltiesCard`) zijn het Hattricks (het aantal, de top 5 en de link naar de lijstpagina) en Strafschoppen (de top 5 en de zin).
+  Bij alle seizoenen (`AllTimeHattricksAndPenaltiesCard`) zijn het Hattricks (het aantal, de top 5 en de link naar de lijstpagina) en Strafschoppen (de top 5, de zin en bij meer dan vijf spelers de link naar de lijstpagina).
   Zonder hattrick valt dat deel weg, zonder doelpunt de hele kaart.
   De regel over de gegevens staat één keer, onderaan.
 - **De kaarten Records, Hattricks en strafschoppen** nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden (`playerRecordsOf`, `hattricksOf` en `penaltiesOf` in `src/all-time-players.ts`).
@@ -1073,6 +1078,8 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
 - **De lijstpagina met de clubtopscorers** (`app/spelers/historie/clubtopscorers`, #2061) toont elk seizoen in dezelfde tabel (`ClubTopScorersTable`), die op elke kolom sorteert (zie _Lijstpagina's_).
   Ze heeft geen keuze van competitie en leest geen `?competitie=`.
   De balk onder het menu houdt Historie aan.
+- **De lijstpagina met de meeste seizoenen** (`app/spelers/historie/seizoenen`, #2646) toont elke speler uit een selectie in één `TopScorersTable` met `showYears`.
+  De kaart Meeste seizoenen in de selectie linkt er bij meer dan vijf spelers heen.
 - **De tabel van de clubtopscorers:** elke rij linkt met het seizoen naar Doelpunten van dat seizoen (`playerGoalsPath`), zonder keuze van competitie.
   Een schermlezer hoort "Doelpunten van 2024/25" (`linkPrefix` van `DataTable`), en op het scherm staat "2024/25".
   De doelpunten hebben een balk waar de tabel minstens 26 rem breed is (`bar: 'wide'` van `DataTable`).

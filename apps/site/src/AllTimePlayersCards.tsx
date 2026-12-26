@@ -36,7 +36,7 @@ import { scorersCoverage } from './matches'
 import { scorersCard } from './matchShortcuts'
 import { imageCredit } from './MatchViews'
 import { textSortName } from './player-name'
-import { allScorersPath, clubTopScorersPath } from './season-page'
+import { allScorersPath, allSquadSeasonsPath, clubTopScorersPath } from './season-page'
 import { seasonAddress } from './seasons'
 import { amountOf, restSentence } from './top-places'
 
@@ -269,10 +269,11 @@ export function ClubTopScorersTable({
 /**
  * The card Meeste seizoenen in de selectie: the top five of the players who were in the squad
  * of the most seasons, with the years they were with the club, a sentence for a group on the
- * edge that is too large, and a line that says what it counts. It does not follow the choice of
+ * edge that is too large, and a line that says what it counts. With more than five players
+ * it ends with a link to the page that has them all. It does not follow the choice of
  * competition. The card is soft, in the sidebar.
  */
-export function SquadSeasonsCard({ left, rows }: SquadSeasons) {
+export function SquadSeasonsCard({ left, rows, total }: Pick<SquadSeasons, 'left' | 'rows' | 'total'>) {
   return (
     <Card aria-labelledby="meeste-seizoenen-in-de-selectie" surface="soft">
       <Heading anchor id="meeste-seizoenen-in-de-selectie" level={2}>
@@ -295,11 +296,23 @@ export function SquadSeasonsCard({ left, rows }: SquadSeasons) {
           })}
         </Text>
       )}
-      <Text appearance="meta">
-        Het aantal seizoenen waarin de speler in de selectie stond, niet zijn wedstrijden. Een speler die wegging en
-        terugkwam, telt elk seizoen één keer.
-      </Text>
+      <SquadSeasonsNote />
+      {total > shortListPlaces ? (
+        <ListLink competition="all" path={allSquadSeasonsPath}>
+          {`Alle ${formatNumber(total)} spelers`}
+        </ListLink>
+      ) : null}
     </Card>
+  )
+}
+
+/** What a number of seasons means, under the card and under the list page. */
+export function SquadSeasonsNote() {
+  return (
+    <Text appearance="meta">
+      Het aantal seizoenen waarin de speler in de selectie stond, niet zijn wedstrijden. Een speler die wegging en
+      terugkwam, telt elk seizoen één keer.
+    </Text>
   )
 }
 

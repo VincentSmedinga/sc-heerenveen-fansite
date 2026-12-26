@@ -10,3 +10,4 @@
 - **Waarom:** een tijdlijn van periodes en seizoenen is een lijst met koppen, die een schermlezer kan overslaan en de bezoeker kan scannen.
   Welke seizoenen een gat vormen, weet alleen de pagina, dus die geeft de tekst mee.
 - **Alternatieven:** een tabel met een rij per seizoen (dan verdwijnen de periodes en de gaten, en op een telefoon past hij niet); de gaten uit de seizoenen afleiden in het component (dat kent de seizoenen van de club niet).
+- **Later:** zie _`ShortMatch` zegt "n.v." na verlenging_ (26 december 2026, #2643): een moment heeft `match` en `note`, en geen titel meer.

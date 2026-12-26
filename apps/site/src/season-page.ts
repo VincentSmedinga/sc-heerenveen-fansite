@@ -88,6 +88,12 @@ export const allScorersPath = `${playerGoalsPath}/doelpuntenmakers`
 /** The address of the list page of every hattrick of all seasons, under Doelpunten. */
 export const allHattricksPath = `${playerGoalsPath}/hattricks`
 
+/** The list page of every player who scored a penalty for us (#2646). */
+export const allPenaltyScorersPath = `${playerGoalsPath}/strafschoppen`
+
+/** The list page of the goals of every country (#2646). */
+export const allGoalCountriesPath = `${playerGoalsPath}/landen`
+
 /** The address of the list page of every match winner of all seasons, under Doelpunten. */
 export const allMatchWinnersPath = `${playerGoalsPath}/matchwinnaars`
 
@@ -119,6 +125,9 @@ export const playerHistoryPath = `${playersPath}/historie`
 
 /** The page with the club top scorer of every season, below the theme page Historie (#2061). */
 export const clubTopScorersPath = `${playerHistoryPath}/clubtopscorers`
+
+/** The list page of every player by the seasons he was in the squad (#2646). */
+export const allSquadSeasonsPath = `${playerHistoryPath}/seizoenen`
 
 /** The address of the overview of all players, by name. The page by country is below it. */
 export const playersOverviewPath = `${playersPath}/overzicht`

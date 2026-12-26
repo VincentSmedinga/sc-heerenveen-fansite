@@ -128,6 +128,16 @@ export const pages = [
   },
   {
     description:
+      'Iedereen die sinds 1990/91 een strafschop benutte voor sc Heerenveen 1, met het aantal. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/spelers/doelpunten/strafschoppen',
+  },
+  {
+    description:
+      'De doelpunten van sc Heerenveen 1 sinds 1990/91 per land van de doelpuntenmaker. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/spelers/doelpunten/landen',
+  },
+  {
+    description:
       'Iedereen die sinds 1990/91 een zege van sc Heerenveen 1 besliste, met die wedstrijden. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/doelpunten/matchwinnaars',
   },
@@ -140,6 +150,11 @@ export const pages = [
     description:
       'De clubtopscorer van sc Heerenveen 1 in elk seizoen sinds 1990/91, het nieuwste bovenaan. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/historie/clubtopscorers',
+  },
+  {
+    description:
+      'Iedereen die sinds 1990/91 in de selectie van sc Heerenveen 1 stond, met de meeste seizoenen bovenaan. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/spelers/historie/seizoenen',
   },
   {
     description:

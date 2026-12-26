@@ -30,3 +30,4 @@
 - **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): het adres van een lijstpagina is dat van haar thema met één Nederlands woord erachter, zonder "alle".
   De rest van dit besluit blijft.
 - **Later:** zie _De kaart Doelpuntenmakers tegen een club houdt haar top 5 en linkt naar een pagina met alle spelers_ (17 december 2026, #727): de kaart van een club die haar lijst afkapt, heeft er ook een eigen pagina, per club en niet over alle seizoenen van een themapagina.
+- **Later:** zie _Strafschoppennemers, doelpunten per land en meeste seizoenen hebben een pagina met de hele lijst_ (26 december 2026, #2646).
