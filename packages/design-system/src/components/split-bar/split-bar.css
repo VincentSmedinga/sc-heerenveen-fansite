@@ -7,7 +7,9 @@
  * the bar is thicker, from the line height of the small text, and every part takes the full
  * colour of its tone, so its number reaches 4.5:1 on it. A part is then at least as wide as
  * its number and a little room on both sides: a part of 1 next to a part of 170 still shows
- * its number, and the other parts share the rest by their counts.
+ * its number, and the other parts share the rest by their counts. Where the numbers don't fit
+ * beside each other, such as five parts on a phone with large text, the parts that are left go
+ * on to a next line, so the page doesn't scroll sideways.
  */
 
 @layer hf.components {
@@ -63,6 +65,7 @@
    */
   .hf-split-bar-numbers {
     block-size: auto;
+    flex-wrap: wrap;
   }
 
   .hf-split-bar-numbers .hf-split-bar-part {
