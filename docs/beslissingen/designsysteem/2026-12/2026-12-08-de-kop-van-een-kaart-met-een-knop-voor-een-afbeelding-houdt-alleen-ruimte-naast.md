@@ -7,5 +7,5 @@
 - **Waarom:** bij 200% op 320 pixels was de kop "Zegereeksen" maar 109 pixels breed, op elke regel.
   De laatste letter en het pictogram van het anker passen dan niet achter de laatste lettergreep, en de N stond los op een regel.
 - **Alternatieven:** de knop onder de kop zetten (de kaart wordt dan hoger, ook waar de kop kort is); de kop kleiner maken; het pictogram van het anker aan meer letters vastmaken.
-- **Later:** 26 december 2026. Smaller dan 12em, zoals een telefoon met tekst op 200%, staat de kop onder de knop (#2667).
+- **Later:** sinds 26 december 2026 staat de kop onder de knop bij een venster smaller dan 12em, zoals een telefoon met tekst op 200% (#2667).
   Daar is een woord als "Uitslagen" zo breed als de kaart, en naast de knop brak het midden in het woord.

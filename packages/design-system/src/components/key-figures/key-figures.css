@@ -32,8 +32,8 @@
   }
 
   /*
-   * In a narrow column, such as a phone of 320px, the cards have less padding at the sides, so a
-   * long word such as "strafschoppen" fits under its figure and does not break (#2667).
+   * In a narrow column, such as a phone of 320px, the cards have less padding at the sides, so
+   * a long word such as "strafschoppen" fits under its figure and does not break (#2667).
    */
   @container hf-key-figures (inline-size < 20rem) {
     .hf-key-figures > .hf-key-figure {

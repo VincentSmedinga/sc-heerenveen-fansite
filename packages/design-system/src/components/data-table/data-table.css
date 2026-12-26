@@ -767,8 +767,8 @@
 
 @layer hf.components {
   /*
-   * A table of text with a column behind the button, in a narrow place such as a card on a phone
-   * of 320px, has less padding between its columns, so it fits when every column is open
+   * A table of text with a column behind the button, in a narrow place such as a card on a
+   * phone of 320px, has less padding between its columns, so it fits when every column is open
    * (#2667).
    */
   @container hf-data-table-more (inline-size < 17rem) {
