@@ -21,7 +21,8 @@
 
   /*
    * "n.v." after extra time and "(5–4 n.s.)" after the result of a match decided on penalties,
-   * lighter than the goals, as in `Match`. Each stays whole; a narrow line breaks before the penalties.
+   * lighter than the goals, as in `Match`. Each stays whole; a narrow line breaks before the
+   * penalties.
    */
   .hf-short-match-extra-time,
   .hf-short-match-shoot-out {
