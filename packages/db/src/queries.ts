@@ -1245,6 +1245,54 @@ export function listSeasonPlayers(db: Database, season: string) {
 }
 
 /**
+ * Every row of `players` of a season, for the sentence under a table of a squad with those who
+ * did not play (#2606): the name and the line as `listSeasonPlayers` gives them, whether the
+ * row took part in the season (`tookPart`, what the card Selectie shows), and `scored`,
+ * whether we know a goal of the player in a match of the season in `competitions` (all of them
+ * without it). That goal may stand in a match without a line-up or a report. An own goal does
+ * not count.
+ */
+export async function listSeasonRoster(db: Database, season: string, competitions?: readonly Competition[]) {
+  const scored = sql<boolean>`${exists(
+    db
+      .select({ id: matchGoals.id })
+      .from(matchGoals)
+      .innerJoin(matches, eq(matches.id, matchGoals.matchId))
+      .leftJoin(matchAppearances, eq(matchAppearances.id, matchGoals.appearanceId))
+      .where(
+        and(
+          eq(matches.season, season),
+          ...(competitions === undefined ? [] : [inArray(matches.competition, [...competitions])]),
+          eq(matchGoals.ours, true),
+          eq(matchGoals.ownGoal, false),
+          or(
+            eq(matchGoals.playerId, players.id),
+            eq(matchGoals.personId, players.personId),
+            eq(matchAppearances.playerId, players.id),
+          ),
+        ),
+      ),
+  )}`
+
+  return db
+    .select({
+      id: players.id,
+      name: nameInFront(shownPlayerName()),
+      personFamilyName: persons.familyName,
+      personFamilyNamePrefix: persons.familyNamePrefix,
+      personGivenName: persons.givenName,
+      personSlug: persons.slug,
+      position: sql<null | PlayerPosition>`coalesce(${players.position}, ${persons.line})`,
+      scored: scored.mapWith(Boolean),
+      source: players.source,
+      tookPart: sql<boolean>`${tookPart()}`.mapWith(Boolean),
+    })
+    .from(players)
+    .leftJoin(persons, eq(players.personId, persons.id))
+    .where(eq(players.season, season))
+}
+
+/**
  * The league table of a season, such as `2026/27`, from the first place down, with what the
  * pages show: the position, the club, the matches played, won, drawn and lost, the goals for
  * and against, the goal difference, the points, the points the club lost to a deduction (the

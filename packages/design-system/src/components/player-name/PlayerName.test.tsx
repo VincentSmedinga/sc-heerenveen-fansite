@@ -351,4 +351,12 @@ describe('JoinedNames', () => {
     expect(joined[0]?.nextSibling?.textContent).toBe(' ')
     expect(container.lastElementChild?.className).toBe('hf-player-name')
   })
+
+  it('keeps what closes the sentence with the last name', () => {
+    const { container } = render(<JoinedNames end="." names={names} />)
+
+    expect(container.textContent).toBe('Proefmans, Testdorp, Nepstra.')
+    expect(container.lastElementChild?.className).toBe('hf-joined-name')
+    expect(container.lastElementChild?.textContent).toBe('Nepstra.')
+  })
 })

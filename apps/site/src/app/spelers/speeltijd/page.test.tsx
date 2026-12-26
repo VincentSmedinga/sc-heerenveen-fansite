@@ -7,6 +7,7 @@ import Shortcuts from '#src/app/@shortcuts/spelers/speeltijd/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { ratingFigures, type RatingFigures } from '#src/fans/season-ratings'
 import { getMatchData, getMatchSeasons, getReportSeasons } from '#src/matches'
+import { loadSeasonRoster } from '#src/players-without-matches-data'
 import { getReportAddresses } from '#src/report-data'
 import { getSeasonLineUps } from '#src/season-pitch-data'
 import { getSeasonReportFigures } from '#src/season-report-figures'
@@ -26,6 +27,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
 }))
 vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
 vi.mock('#src/season-pitch-data', () => ({ getSeasonLineUps: vi.fn() }))
+vi.mock('#src/players-without-matches-data', () => ({ loadSeasonRoster: vi.fn() }))
 vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
 vi.mock('#src/fans/season-ratings', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -97,6 +99,8 @@ beforeEach(() => {
   vi.mocked(getReportSeasons).mockResolvedValue(['1990/91', '1991/92', '2005/06', '2026/27'])
   vi.mocked(getSeasonReportFigures).mockReset()
   vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+  vi.mocked(loadSeasonRoster).mockReset()
+  vi.mocked(loadSeasonRoster).mockResolvedValue({ completeness: undefined, players: [] })
   vi.mocked(getReportAddresses).mockReset()
   vi.mocked(getReportAddresses).mockResolvedValue(new Map())
   vi.mocked(getSeasonLineUps).mockReset()
@@ -130,19 +134,21 @@ describe('the page /spelers/speeltijd', () => {
       'starters',
       'finishers',
     ])
-    expect(html).toContain('aria-label="Alle spelers in de verslagen en de cijfers van de fans"')
+    expect(html).toContain('aria-label="Alle spelers die speelden en de cijfers van de fans"')
     expect(html).not.toContain('Op deze pagina')
     expect(html).not.toContain('hf-page-shortcuts-link')
   })
 
-  it('has none of the four cards of the goals, in any season: they are on Doelpunten, and the page reads the reports of the choice only', async () => {
+  it('has none of the four cards of the goals, in any season: they are on Doelpunten, and the page reads the reports of the choice, and of the whole season for who did not play', async () => {
     const html = await render({ competitie: 'eredivisie' })
 
     for (const id of ['assists', 'betrokken', 'invallers-die-scoorden', 'minuten-per-doelpunt']) {
       expect(html).not.toContain(`aria-labelledby="${id}"`)
     }
-    expect(getSeasonReportFigures).toHaveBeenCalledOnce()
-    expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'league')
+    expect(vi.mocked(getSeasonReportFigures).mock.calls).toEqual([
+      ['2026/27', 'league'],
+      ['2026/27', 'all'],
+    ])
     expect(html).toContain('aria-label="De minuten, doelmannen, kaarten en wissels"')
   })
 
@@ -154,7 +160,7 @@ describe('the page /spelers/speeltijd', () => {
 
     expect(cardsOf(html).slice(0, 3)).toEqual(['alle-spelers', 'basisspelers-per-positie', 'cijfers-van-supporters'])
     expect(html).toContain(
-      'aria-label="Alle spelers in de verslagen, de basisspelers per positie en de cijfers van de fans"',
+      'aria-label="Alle spelers die speelden, de basisspelers per positie en de cijfers van de fans"',
     )
     expect(getSeasonLineUps).toHaveBeenCalledWith('2026/27')
     expect(card).toContain('2026/27: 6 wedstrijden in de Eredivisie.')
@@ -217,7 +223,7 @@ describe('the page /spelers/speeltijd', () => {
 
   it('has the four key figures of the reports of the choice, and says how many of the played matches have one', async () => {
     expect(figuresOf(await render())).toEqual([
-      '5 spelers in de verslagen, in alle competities',
+      '4 spelers gespeeld, in alle competities',
       '4 keer de nul gehouden, in alle competities',
       '7 kaarten: 5 geel, 2 rood, in alle competities',
       '12 van 14 wedstrijden met een opstelling, in alle competities',
@@ -259,7 +265,7 @@ describe('the page /spelers/speeltijd', () => {
     expect(cardText(html, 'doelmannen')).toContain('Van 2 van de 14 wedstrijden kennen we de doelmannen niet.')
   })
 
-  it('has the card Doelmannen with a row for each goalkeeper, also the one on the bench, the most minutes first', async () => {
+  it('has the card Doelmannen with a row for each goalkeeper, the one on the bench named under the table, the most minutes first', async () => {
     const html = await render({ competitie: 'eredivisie' })
     const card = html.slice(html.indexOf('aria-labelledby="doelmannen"'), html.indexOf('aria-labelledby="kaarten"'))
 
@@ -279,12 +285,42 @@ describe('the page /spelers/speeltijd', () => {
       .map(([, row]) =>
         [...row!.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/gs)].map(([, cell]) => cell!.replaceAll(/<[^>]*>/g, '')),
       )
-    expect(rows).toEqual([
-      ['Pim Mees', '10', '900', '4'],
-      ['Kees Reserve', '0', '0', '0'],
-    ])
-    expect(cardText(html, 'doelmannen')).toContain('2 doelmannen staan in de verslagen')
+    expect(rows).toEqual([['Pim Mees', '10', '900', '4']])
+    expect(cardText(html, 'doelmannen')).not.toContain('staan in de verslagen')
+    expect(cardText(html, 'doelmannen')).toContain(
+      'Van deze spelers kennen we nog geen wedstrijden in de Eredivisie: Kees Reserve .',
+    )
+    expect(card.indexOf('</table>')).toBeLessThan(card.indexOf('Van deze spelers'))
+    expect(card.indexOf('Van deze spelers')).toBeLessThan(card.indexOf('kennen we de doelmannen niet'))
     expect(html).toContain('class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="doelmannen"')
+  })
+
+  it('names who did not play under Alle spelers, with the squad, and not in the table', async () => {
+    vi.mocked(loadSeasonRoster).mockResolvedValue({
+      completeness: { bestSource: 'selectie', level: 'compleet', markedComplete: false },
+      players: [
+        {
+          id: 9,
+          name: 'Joost van Aken',
+          personFamilyName: 'Aken',
+          personFamilyNamePrefix: 'van',
+          personGivenName: 'Joost',
+          personSlug: 'joost-van-aken',
+          position: 'verdediger',
+          scored: false,
+          source: 'selectie',
+          tookPart: true,
+        },
+      ],
+    })
+    const html = await render()
+    const card = html.slice(html.indexOf('aria-labelledby="alle-spelers"'), html.indexOf('aria-labelledby="minuten"'))
+
+    expect(card).not.toContain('staan in de verslagen')
+    expect(card).toContain('href="/spelers/joost-van-aken"')
+    expect(cardText(html, 'alle-spelers')).toContain(
+      'Van deze spelers kennen we nog geen wedstrijden: Joost van Aken en Kees Reserve .',
+    )
   })
 
   it('says on the card Doelmannen that no goalkeeper is in the reports yet, without a table or an image', async () => {

@@ -216,7 +216,7 @@ describe('the columns of the other tables that hide some (#1782)', () => {
           known: 1,
           maxMinutes: 90,
           played: 1,
-          players: [reportPlayer(1, 'Een Proef', { minutes: 90 })],
+          players: [reportPlayer(1, 'Een Proef', { matches: 1, minutes: 90 })],
           seasonHasReports: true,
         }}
         season="2026/27"

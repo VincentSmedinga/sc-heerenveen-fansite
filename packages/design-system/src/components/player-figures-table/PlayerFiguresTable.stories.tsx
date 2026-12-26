@@ -11,8 +11,8 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'De cijfers van alle spelers die in de verslagen van de wedstrijden staan, als echte `table`: minuten, basis, gewisseld, ingevallen, doelpunten, assists, geel en rood.',
-          'Kies hem voor een lijst van alle spelers van een seizoen; een speler van de bank die niet inviel, staat er ook, met nullen.',
+          'De cijfers van alle spelers die een wedstrijd speelden, als echte `table`: minuten, basis, gewisseld, ingevallen, doelpunten, assists, geel en rood.',
+          'Kies hem voor een lijst van alle spelers van een seizoen; de tabel heeft alleen wie speelde, en de pagina noemt de anderen eronder.',
           'Zet hem in `DataTable.More`: waar weinig ruimte is, wachten basis, gewisseld, ingevallen, geel en rood dan achter "Toon meer".',
           'De pagina geeft het bijschrift en de rijen mee, in de volgorde waarin ze staan: het component sorteert niet.',
           'De eerste kolom nummert de rijen in die volgorde, met 1 voor de bovenste speler.',
@@ -83,18 +83,17 @@ const rows: PlayerFiguresRow[] = [
     assists: 0,
     goals: 0,
     id: 5,
-    minutes: 0,
+    minutes: 12,
     red: 0,
     started: 0,
-    substituted: 0,
+    substituted: 1,
     substitutedOff: 0,
     surname: 'Kopie',
     yellow: 0,
   },
 ]
 
-const caption =
-  'Alle spelers in de verslagen van sc Heerenveen in het seizoen 2026/27, in de Eredivisie en de KNVB Beker'
+const caption = 'Alle spelers die speelden voor sc Heerenveen in het seizoen 2026/27, in de Eredivisie en de KNVB Beker'
 
 const render = () => (
   <div style={{ maxInlineSize: '40rem' }}>

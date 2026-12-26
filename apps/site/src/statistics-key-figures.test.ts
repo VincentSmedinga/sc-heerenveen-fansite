@@ -412,13 +412,13 @@ describe('playerPlayingTimeKeyFigures', () => {
   const keeper = (id: number, cleanSheets: number) =>
     reportPlayer(id, `Doelman ${id}`, { cleanSheets, matches: 5, minutes: 450, personLine: 'doelman' })
 
-  it('has the players in the reports, the clean sheets, the cards and how many matches have a report', () => {
+  it('has the players who played, the clean sheets, the cards and how many matches have a report', () => {
     // The made-up players have 5 yellow and 2 red cards: a yellow-red card is both. A field
     // player's clean sheets are not counted, the goalkeepers' are (the made-up ones have 4).
     const players = [...reportPlayers, reportPlayer(9, 'Veld Speler', { cleanSheets: 4, personLine: 'verdediger' })]
 
     expect(text(playerPlayingTimeKeyFigures({ known: 7, played: 35, players }, 'all', league))).toEqual([
-      '6 spelers in de verslagen, in alle competities',
+      '4 spelers gespeeld, in alle competities',
       '4 keer de nul gehouden, in alle competities',
       '7 kaarten: 5 geel, 2 rood, in alle competities',
       '7 van 35 wedstrijden met een opstelling, in alle competities',
@@ -461,7 +461,7 @@ describe('playerPlayingTimeKeyFigures', () => {
         ),
       ),
     ).toEqual([
-      '1 speler in de verslagen, in de Eredivisie',
+      '1 speler gespeeld, in de Eredivisie',
       '0 keer de nul gehouden, in de Eredivisie',
       '1 kaart: 1 geel, 0 rood, in de Eredivisie',
       '1 van 1 wedstrijd met een opstelling, in de Eredivisie',
