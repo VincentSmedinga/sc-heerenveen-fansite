@@ -130,6 +130,13 @@ describe('the page of the goals of a player', () => {
     expect(html).toContain('KNVB Beker')
   })
 
+  it.each([
+    [{}, '/spelers/jan-de-vries#per-seizoen'],
+    [{ competitie: 'beker' }, '/spelers/jan-de-vries?competitie=beker#per-seizoen'],
+  ])('links back above the list to the card Per seizoen, with the choice %o', async (searchParams, address) => {
+    expect(await render(searchParams)).toContain(`href="${address}"`)
+  })
+
   it('says under the matches of a season that a maker is missing, and not for a complete one', async () => {
     /** The card of 2003/04, with two goals of his: it ends where that of 2002/03 starts. */
     const cardOf2003 = (html: string) => html.slice(html.indexOf('2003/04</h2>'), html.indexOf('2002/03</h2>'))

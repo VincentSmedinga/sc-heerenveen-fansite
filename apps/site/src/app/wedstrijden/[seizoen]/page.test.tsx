@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getAllMatches, getLeagueResults, getMatchData, getMatchSeasons } from '#src/matches'
 import { matchShortcutsOf } from '#src/matchShortcuts'
 import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
+import { getNameBook } from '#src/season-names'
 import { allMatchesOf, leagueRoundOf, matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
 
@@ -502,6 +503,18 @@ describe('the page of an earlier season, /wedstrijden/2025-26', () => {
     expect(html).toContain(
       '<a href="/wedstrijden/seizoen/2025-26#verloop-op-de-ranglijst">Naar het verloop op de ranglijst</a>',
     )
+  })
+
+  it('shows the table without the link, and logs, when the names of the clubs cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(getLeagueResults).mockResolvedValue(leagueRoundOf(1, 2))
+    vi.mocked(getNameBook).mockRejectedValueOnce(new Error('weg'))
+
+    const html = await render()
+
+    expect(html).toContain('id="eindstand"')
+    expect(html).not.toContain('Naar het verloop op de ranglijst')
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('names of the clubs'))
   })
 
   it('has a link under the results to the course of the season on the page Seizoen of that season', async () => {

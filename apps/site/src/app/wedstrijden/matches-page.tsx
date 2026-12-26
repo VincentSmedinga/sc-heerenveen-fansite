@@ -148,11 +148,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   const leagueResults = current || data.standings.length > 0 ? await leagueResultsOfSeason(data) : undefined
   const lastFive = current ? lastFiveOfSeason(data, leagueResults, (await getNameBook()).identityOf) : undefined
   // Seizoen has the card Verloop op de ranglijst by this same rule; without it, no link.
-  const places =
-    leagueResults === undefined
-      ? undefined
-      : placePerRoundOf(leagueResults, data.standings, (await getNameBook()).identityOf)
-  const hasPlacePerRound = places !== undefined && placeLines(places).length > 0
+  const hasPlacePerRound = leagueResults !== undefined && (await hasPlacePerRoundCard(data, leagueResults))
   const lastFiveShown = lastFive !== undefined && parseStandingsView(standingsChoice) === 'last-five'
   const coachesCard = coachesCardOf(data.coaches.length)
   // Our results against every club, in the order of the standings of the whole season, also
@@ -359,6 +355,23 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
       </Page.Main>
     </>
   )
+}
+
+/**
+ * Whether Seizoen has the card Verloop op de ranglijst of the season, by the rule of that page
+ * (`placeLines`). When the names of the clubs can't be read, there is no link to the card: the
+ * error is logged.
+ */
+async function hasPlacePerRoundCard(data: MatchData, results: readonly PublicLeagueResult[]) {
+  try {
+    const places = placePerRoundOf(results, data.standings, (await getNameBook()).identityOf)
+
+    return places !== undefined && placeLines(places).length > 0
+  } catch (error) {
+    console.error(`Could not read the names of the clubs for ${matchesPath}: ${reasonOf(error)}`)
+
+    return false
+  }
 }
 
 /**
