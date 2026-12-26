@@ -41,6 +41,7 @@ describe('playerGoalsOf', () => {
     ]
 
     expect(playerGoalsOf(matches, 'all')).toEqual({
+      allGoals: 3,
       goals: 3,
       known: 2,
       ownGoalsAgainst: 1,
