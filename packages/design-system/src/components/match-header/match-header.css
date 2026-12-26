@@ -2,8 +2,9 @@
  * The head of the page of a match. From 19 rem, a phone, the names stand left and right, the
  * home club on the left, and the result is large in the middle with the outcome under it. On a
  * narrower place, as with large text, each club has its name and its goals on a line with its
- * scorers under it, and the outcome and the words about extra time come after both. Below
- * 40 rem the scorers are under the names and the result, each list on half of the width. The
+ * scorers under it (the goals under the name when its longest word needs the line), and the
+ * outcome and the words about extra time come after both. Below 40 rem the scorers are under the
+ * names and the result, each list on half of the width. The
  * width is that of the place the header is in, such as a card, and not of the screen. The
  * result takes the colour of the outcome from the classes of match.css (.hf-match-win,
  * .hf-match-loss and .hf-match-draw). The line with the day and the competition is above the
@@ -44,19 +45,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* The name and the goals share a line, and the scorers are under both. */
+  /*
+   * The name and the goals share a line, and the scorers are under both. The goals go to the
+   * next line, under the name, when they would leave the longest word of the name too little
+   * room, as with large text on a phone.
+   */
   .hf-match-header-club {
     align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
     gap: 0 var(--hf-space-s);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   /*
    * The clubs wrap at a space and a long name breaks instead of making the page scroll
-   * sideways (body.css), without a hyphen (#1960). The column is never wider than the line.
+   * sideways (body.css), without a hyphen (#1960). The name takes the room beside the goals
+   * and is never narrower than its longest word, unless that word is wider than the line.
    */
   .hf-match-header-name {
+    flex: 1 1 0;
     hyphens: manual;
   }
 
@@ -65,11 +72,11 @@
   }
 
   /*
-   * The goals are in small letters (the Meta style), and take the whole row. The names of the
+   * The goals are in small letters (the Meta style), and take a whole line. The names of the
    * scorers never get a hyphen (#1960).
    */
   .hf-match-header-scorers {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
     hyphens: manual;
   }
 
@@ -129,6 +136,18 @@
    */
   .hf-match-header-live {
     color: var(--hf-colour-text-accent);
+  }
+
+  /* Only here: beside the result the name is a cell of the grid, with padding of its own. */
+  @container hf-match-header (inline-size < 19rem) {
+    .hf-match-header-name {
+      max-inline-size: 100%;
+    }
+
+    /* The list is as wide as the club, also with a name of a scorer that is wider. */
+    .hf-match-header-scorers {
+      min-inline-size: 0;
+    }
   }
 
   @container hf-match-header (inline-size >= 19rem) {

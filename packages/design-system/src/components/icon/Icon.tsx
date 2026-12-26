@@ -257,10 +257,12 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
  * the text around it, also under the mouse, with the focus and in forced colours. A link or a
  * button is named by its own text alone, so the icon is hidden from assistive technology and is
  * never the only sign of something. The size, the space beside it and its place in the line are
- * in icon.css. It is not exported from the package: Link, Button, IconButton, SegmentedControl,
- * NewsItem, Navigation, AiLabel, a Heading with an anchor, the button for an image of a Card,
- * Page.TopLink, Tile and SourcesDisclosure draw it for the visitor. ThemeButton draws
- * its own sun and moon, because they turn into each other.
+ * in icon.css. The `width` and `height` of 1em are for a page without the style sheet, such as
+ * during a deploy: the icon is then as large as the text, not as wide as the page. Every CSS
+ * rule wins from them. The icon is not exported from the package: Link, Button, IconButton,
+ * SegmentedControl, NewsItem, Navigation, AiLabel, a Heading with an anchor, the button for an
+ * image of a Card, Page.TopLink, Tile and SourcesDisclosure draw it for the visitor.
+ * ThemeButton draws its own sun and moon, because they turn into each other.
  */
 export const Icon = ({ appearance = 'line', name }: IconProps) => (
   <svg
@@ -268,11 +270,13 @@ export const Icon = ({ appearance = 'line', name }: IconProps) => (
     className="hf-icon"
     fill={appearance === 'filled' ? 'currentColor' : 'none'}
     focusable="false"
+    height="1em"
     stroke="currentColor"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.5"
     viewBox="0 0 16 16"
+    width="1em"
   >
     {name === 'ball' ? (
       // The football of the goals column, in one colour: that of the other icons (icon.css). It

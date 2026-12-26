@@ -48,6 +48,15 @@ describe('Icon', () => {
     }
   })
 
+  it('gives every icon a size of its own of 1em, for a page without the style sheet', () => {
+    for (const name of iconNames) {
+      const icon = draw(<Icon name={name} />)
+
+      expect(icon?.getAttribute('width'), name).toBe('1em')
+      expect(icon?.getAttribute('height'), name).toBe('1em')
+    }
+  })
+
   it.each(['house', 'moon', 'sun'] as const)(
     'draws %s filled in the colour of the text, with the same shapes as the line',
     (name) => {

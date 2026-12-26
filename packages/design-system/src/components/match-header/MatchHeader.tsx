@@ -188,7 +188,8 @@ function Scorers({ club, scorers }: { club: string; scorers: MatchHeaderScorer[]
  * `Match`. From 19 rem, a phone, the names stand left and right with the result large in the
  * middle, and below 40 rem the scorers are in a second row, each club on half of the width. On
  * a narrower place, as with large text, each club has its name and its goals on a line with its
- * scorers under it. The result has the colour of the outcome for sc Heerenveen, from the
+ * scorers under it; where the longest word of the name leaves the goals no room there, they go
+ * under the name. The result has the colour of the outcome for sc Heerenveen, from the
  * classes of match.css, and the pill says "Gewonnen", "Verloren" or "Gelijkspel", after the
  * shoot-out if there was one. A screen reader hears "3 tegen 0". The words under the result are
  * written out: "Na verlenging (na 90 minuten 1–1)" or "Na strafschoppen 5–4 (na verlenging
