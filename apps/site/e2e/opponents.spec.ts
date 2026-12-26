@@ -305,7 +305,7 @@ test.describe('the card Toeschouwers tegen <club>', () => {
     await card.getByText('Per thuiswedstrijd', { exact: true }).click()
 
     await expect(card.getByRole('table')).toBeVisible()
-    await expect(card.getByRole('cell', { name: 'Niet bekend' })).toBeVisible()
+    await expect(card.getByRole('cell', { name: 'niet bekend' })).toBeVisible()
     await expect(card.getByRole('cell', { name: 'Zonder publiek' })).toBeVisible()
   })
 
