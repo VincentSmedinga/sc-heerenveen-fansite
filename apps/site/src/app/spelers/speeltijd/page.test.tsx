@@ -360,7 +360,7 @@ describe('the page /spelers/speeltijd', () => {
       ['2', 'Luca Oyen', '3', '0'],
     ])
     expect(cardText(html, 'kaarten')).toContain('2 spelers kregen een kaart')
-    expect(cardText(html, 'kaarten')).toContain('Een geel-rode kaart telt als een gele en een rode.')
+    expect(cardText(html, 'kaarten')).toContain('Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart.')
     expect(card).toContain('hf-card-shareable')
   })
 

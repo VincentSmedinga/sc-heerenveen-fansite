@@ -16,6 +16,16 @@ import { homeFirst } from '@fansite/design-system/score'
 
 export type CardKind = 'geel' | 'geel-rood' | 'rood'
 
+/**
+ * How one player's cards of one match count, everywhere on the site (#2638): at most 1 yellow
+ * and 1 red. A yellow-red card is the second yellow card turned red, so a yellow and a
+ * yellow-red card are 1 yellow and 1 red together.
+ */
+export const cardsCounted = (kinds: readonly CardKind[]) => ({
+  red: Number(kinds.includes('rood') || kinds.includes('geel-rood')),
+  yellow: Number(kinds.includes('geel') || kinds.includes('geel-rood')),
+})
+
 export type IncidentKind = 'strafschop-gemist' | 'strafschop-gestopt'
 
 export type MatchReport = {

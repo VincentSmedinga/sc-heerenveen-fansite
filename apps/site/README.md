@@ -1015,7 +1015,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   De brede kolom heeft Alle spelers (`AllPlayersCard`), Basisspelers per positie (`SeasonPitchCard`) en Cijfers van de fans (`SeasonRankingCard`), de smalle kolom Minuten, Doelmannen (`GoalkeepersCard`), Kaarten, Negentig minuten, Starters en Finishers (`RankingCard`).
   Assists, Betrokken bij doelpunten, Invallers die scoorden en de minuten per doelpunt staan op Doelpunten (#2311, zie _Doelpunten van de spelers_), en hun ankers op Speeltijd zijn weg, zonder alias.
   De kaarten hebben de ankers die ze op de pagina Cijfers hadden, en tellen de verslagen van de gekozen competitie (`getSeasonReportFigures`).
-  Kaarten (`#kaarten`, #1893) staat op het totaal van geel en rood, met een geel-rode kaart als een van elk, en heeft de kolommen Geel en Rood (`secondFigure` van `TopScorersTable`).
+  Kaarten (`#kaarten`, #1893) staat op het totaal van geel en rood, met twee keer geel in een wedstrijd als een van elk, en heeft de kolommen Geel en Rood (`secondFigure` van `TopScorersTable`).
   Doelmannen (`#doelmannen`, #1894) heeft een rij voor elke speler met de linie `doelman` die speelde, met zijn wedstrijden, minuten en keren de nul gehouden (`cleanSheets` van `readPlayerReportStats`).
   De nul telt alleen als hij in de basis stond, niet werd gewisseld of weggestuurd en we niets tegenkregen, ook niet in de verlenging.
 - **Basisspelers per positie** (`#basisspelers-per-positie`, #2074, eerst "Wie stond waar?") toont op onze helft van het veld wie er per plek het vaakst begon, met `SeasonPitch` uit het designsysteem, en in een uitklapblok iedereen die er begon.
@@ -1033,7 +1033,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Is van elke gespeelde wedstrijd onze opstelling bekend, dan begint ze met "Nog geen wedstrijden:" (lopend seizoen) of "Geen wedstrijden:", en anders met "Van deze spelers kennen we (nog) geen wedstrijden:".
 - **De kerngetallen** komen uit `playerPlayingTimeKeyFigures` (`src/statistics-key-figures.ts`): de spelers die speelden, hoe vaak een doelman de nul hield (de som van de kolom "de nul" van Doelmannen, "keer de nul gehouden"), de kaarten met de verdeling in de naam, en hoeveel van de gespeelde wedstrijden een verslag met onze elf basisspelers hebben.
   Heeft geen enkele gespeelde wedstrijd van de gekozen competitie zo'n verslag, dan blijft alleen dat laatste kerngetal over, bijvoorbeeld "0 van 5 wedstrijden met een opstelling".
-  Een geel-rode kaart telt in beide mee, zoals de kolommen Geel en Rood van Alle spelers.
+  Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart (`cardsCounted` in `@fansite/shared/match-report`), zoals in de kolommen Geel en Rood van Alle spelers, de kaart Per seizoen en de lijst met kaarten van een speler.
 - **De regel eronder** zegt van welke seizoenen we opstellingen hebben, uit de gegevens (`lineupLine` in `src/all-time-players.ts`).
   Seizoenen die op elkaar volgen zijn één periode, en een periode die tot het lopende seizoen loopt, begint met "vanaf".
 - **Een seizoen zonder verslag** heeft de kop, de keuzes en één zin met twee links: de doelpunten van dat seizoen en het laatste seizoen met opstellingen.

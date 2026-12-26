@@ -766,7 +766,6 @@ describe('the numbers of the players from the reports', () => {
     substitutions: 0,
     wholeMatches: 0,
     yellowCards: 0,
-    yellowRedCards: 0,
   }
 
   it('counts the goals with "Geen assist" apart, without the penalties (#2300)', async () => {
@@ -794,12 +793,12 @@ describe('the numbers of the players from the reports', () => {
         // One of his two goals was the penalty of the cup match.
         penalties: 1,
         playerId: oyen,
-        starts: 2,
         // He played all of the first match, which ended 1-0, and left the cup match with a red
         // card.
+        redCards: 1,
+        starts: 2,
         wholeMatches: 1,
         yellowCards: 1,
-        yellowRedCards: 1,
       },
       {
         ...zero,
@@ -1047,9 +1046,9 @@ describe('the numbers of the players from the reports', () => {
         name: 'Luca Oyen',
         penalties: 1,
         playerId: oyen,
+        redCards: 1,
         starts: 1,
         yellowCards: 1,
-        yellowRedCards: 1,
       },
     ])
     expect(await statsOf(season, 'Play-offs Conference League')).toEqual([])
@@ -1247,7 +1246,7 @@ describe('the made-up report of the seed', () => {
     })
     expect(
       (await statsOf(seasonOf(new Date()), 'Eredivisie')).find((row) => row.name === 'Daan Boerema'),
-    ).toMatchObject({ minutes: 70, yellowCards: 1, yellowRedCards: 1 })
+    ).toMatchObject({ minutes: 70, redCards: 1, yellowCards: 1 })
   })
 
   it('has a report of the cup tie with extra time, minutes up to 120 and a shoot-out that gets through the rules', async () => {

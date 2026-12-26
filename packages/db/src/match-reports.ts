@@ -1,6 +1,6 @@
 import type { MatchReport as ReportForRules, ReportMatch } from '@fansite/shared/match-report'
 
-import { minutesPlayed, playedMatch } from '@fansite/shared/match-report'
+import { cardsCounted, minutesPlayed, playedMatch } from '@fansite/shared/match-report'
 import { and, asc, desc, eq, getTableColumns, inArray, isNull, ne, or, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/mysql-core'
 
@@ -119,7 +119,6 @@ export type PlayerReportStats = {
   substitutions: number
   wholeMatches: number
   yellowCards: number
-  yellowRedCards: number
 }
 
 /** A line of a lineup or a bench, with the name we show for it (`shownAppearanceName`). */
@@ -646,7 +645,6 @@ export async function readPlayerReportStats(
           substitutions: 0,
           wholeMatches: 0,
           yellowCards: 0,
-          yellowRedCards: 0,
         }
         stats.set(appearance.playerId, found)
       }
@@ -690,12 +688,19 @@ export async function readPlayerReportStats(
       }
     }
 
-    for (const card of ofMatch(cards)) {
-      const player = byAppearance.get(card.appearanceId)
+    const booked = ofMatch(cards)
+
+    for (const appearanceId of new Set(booked.map((card) => card.appearanceId))) {
+      const player = byAppearance.get(appearanceId)
       const found = player?.ours ? entry(player) : undefined
 
       if (found !== undefined) {
-        found[card.kind === 'geel' ? 'yellowCards' : card.kind === 'rood' ? 'redCards' : 'yellowRedCards']++
+        const { red, yellow } = cardsCounted(
+          booked.filter((card) => card.appearanceId === appearanceId).map((card) => card.kind),
+        )
+
+        found.redCards += red
+        found.yellowCards += yellow
       }
     }
 
