@@ -446,8 +446,8 @@ const DataTableWithoutLegend = ({
  * as the wins, the draws and the losses of a season. Its tables do not sort. Each table is as
  * wide as its content needs, and the cells have less space round them than in a table of its
  * own, so three small tables fit a phone. It only works round DataTable elements, so it is
- * written as DataTable.Group. Give `rowLength` to tables whose rows have a marker, a label and
- * a count, so a label never breaks and only as many tables stand next to each other as fit.
+ * written as DataTable.Group. Give `rowLength` to tables of a label and a count, such as the
+ * scores, for at most three next to each other, so a label never breaks.
  */
 const Group = ({
   children,
@@ -457,11 +457,12 @@ const Group = ({
   ...props
 }: ComponentPropsWithoutRef<'div'> & {
   /**
-   * For tables whose rows have a marker, a label and a count, such as the scores: the
-   * characters of the longest label and of the longest count together. Only as many tables
-   * stand next to each other as fit with such a row on one line, and with two next to each
-   * other the first one is on the left and the others under each other beside it. A label
-   * then never breaks over two lines.
+   * For tables of a label and a count, such as the scores: the characters of the longest label
+   * and of the longest count together. At most three tables then stand next to each other,
+   * each a third of the group, and `DataTable.EmptyPlace` keeps the place of one that
+   * isn't there. Fewer stand next
+   * to each other when a row on one line needs more; with two, the first one is on the left
+   * and the others under each other beside it. A label never breaks over two lines.
    */
   rowLength?: number
 }) => {
@@ -486,6 +487,17 @@ const Group = ({
     </div>
   )
 }
+
+/**
+ * The place of a table that isn't there, in a `DataTable.Group` with `rowLength`, such as the
+ * draws of a season without one: the other tables then keep their own place. It shows nothing.
+ */
+const EmptyPlace = () => <div />
+
+// The name in React's developer tools and in the code examples in Storybook.
+EmptyPlace.displayName = 'DataTable.EmptyPlace'
+
+DataTable.EmptyPlace = EmptyPlace
 
 // The name in React's developer tools and in the code examples in Storybook.
 Group.displayName = 'DataTable.Group'

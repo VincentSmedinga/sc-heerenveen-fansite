@@ -13,3 +13,4 @@
   Bij één tot drie wedstrijden zegt een ring, een grafiek of een tabel niets.
   De ring vraagt acht waarden, en de lijst met uitslagen leest ook met minder.
 - **Alternatieven:** de kaarten zoals ze waren; een grens van tien; "Uitslagen geteld" bij vier tot en met zeven weglaten.
+- **Later:** zie _Vanaf vier ontmoetingen heeft een tegenstander dezelfde kaart Uitslagen geteld_ (26 december 2026): vier tot en met zeven wedstrijden hebben geen eigen vorm meer.

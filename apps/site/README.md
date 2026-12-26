@@ -523,7 +523,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   `NoMatchesYet` is die zin voor een seizoen zonder gespeelde wedstrijd, met de weg naar het vorige seizoen en, behalve op Seizoen (`allSeasons={false}`), naar alle seizoenen, en `ThemeNotice` voor een eigen zin.
 - **De gegevens:** `loadSeasonPage` voor een seizoen, en `loadAllSeasons`, `readSearchableMatches` en de titel en beschrijving uit `src/theme-data.ts`.
   Het lopende seizoen is nooit "niet gevonden".
-- **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, met de ring naast de tabellen waar de kaart breed genoeg is (`DonutChart.WithTables`), en Per dag en tijd (`WeekdaysCard`, met de tellingen `weekdaysOf` en `kickoffHoursOf`), en in de zijkolom Thuis en uit, Records en de kaart "Tegen wie?".
+- **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld en Per dag en tijd (`WeekdaysCard`, met de tellingen `weekdaysOf` en `kickoffHoursOf`), en in de zijkolom Thuis en uit, Records en de kaart "Tegen wie?".
   De punten per wedstrijd tellen elke wedstrijd van de keuze, met de punten voor winst van de pagina (zie _De punten voor winst_).
   Per dag en tijd heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
@@ -1144,17 +1144,19 @@ Ze heeft acht delen:
   De kaart volgt de schakelaar niet en heeft geen afbeeldingsknop.
   Hij is er alleen als we minstens 4 wedstrijden in de Eredivisie tegen de club speelden (`hasTimeline` en `timelineMinimum`), zonder zin die zegt waarom.
   Bij minder dan acht (`ringMinimum`) heeft hij alleen de staafjes, zonder de lijn (de prop `line` van `FormTimeline`).
-- De kaart "Uitslagen geteld" op het zachte vlak, onder "Resultaten sinds": dezelfde kaart als op Wedstrijden (`ScoreCountsView` in `src/MatchViews.tsx`, met `countScores` uit `src/matches.ts`), met een donutgrafiek en de tabellen van de uitslagen, met het aantal in de kop ("Winst 8×").
+- De kaart "Uitslagen geteld" op het zachte vlak, onder "Resultaten sinds": dezelfde kaart als op Wedstrijden (`ScoreCountsView` in `src/MatchViews.tsx`, met `countScores` uit `src/matches.ts`).
+  Bovenaan staat een balk in delen (`SplitBar`) met het aantal gewonnen, gelijke en verloren wedstrijden, met een legenda.
+  Daaronder staan drie tabellen naast elkaar, Winst, Gelijk en Verlies, met de vaakste uitslag bovenaan.
+  De plek van een uitkomst zonder uitslag blijft leeg.
+  Is er te weinig plaats, zoals op 320 pixels of met grote tekst, dan staan er minder naast elkaar.
+  De tabellen eindigen met de regel met het aantal wedstrijden ("81 wedstrijden.").
+  De balk en de legenda zijn verborgen voor een schermlezer, die de zin "12 gewonnen, 4 gelijk en 3 verloren." hoort.
+  Met minder dan vier wedstrijden staat die zin in plaats van de balk.
   `ClubScoreCountsCard` in `src/OpponentViews.tsx` geeft hem dezelfde wedstrijden als de samenvatting (`meetingsOf`), dus de aantallen kloppen met de rij Totaal, voor beide keuzes van de schakelaar; een bekerwedstrijd die door strafschoppen werd beslist, telt als winst of als verlies.
-  Anders dan op Wedstrijden heeft de kaart naast het eerste diagram een tweede, kleiner donutdiagram (`DonutChart` met `size="small"`) met de doelpunten die we maakten (groen, links) en de tegendoelpunten (rood, rechts) van dezelfde wedstrijden, met het bijschrift "Doelsaldo" erboven en in het gat de doelpunten als "45–31" (`centre`) in een kleinere letter dan het totaal van het eerste diagram.
-  De twee staan naast elkaar in een `DonutChart.Group`, ook op een telefoon van 390 pixels.
-  Is de kaart daar te smal voor, zoals op 320 pixels, dan staat het kleine diagram onder het eerste.
-  Met meer dan 18 uitslagen heeft de eerste ring geen waarden, en blijven de twee ook daar naast elkaar.
-  Het diagram is verborgen voor een schermlezer, die direct na de diagrammen de zin hoort "Doelpunten: 45 voor, 31 tegen.".
-  Onder de tabellen van de uitslagen staat een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
-  Onder de kaart staat niets over het aantal wedstrijden: volledige gegevens zijn stil (zie `DataLine`).
+  Anders dan op Wedstrijden heeft de kaart een tweede balk onder de tussenkop "Doelpunten", met de doelpunten die we maakten (groen) en de tegendoelpunten (rood) van dezelfde wedstrijden.
+  Een schermlezer hoort "Doelpunten: 45 voor, 31 tegen.".
+  Onder de tabellen van de uitslagen staat, bij twee of meer competities, een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
   Een club met minder dan vier gespeelde wedstrijden in de gekozen competitie krijgt de kaart niet.
-  Bij vier tot en met zeven heeft ze alleen de tabellen van de uitslagen, zonder diagrammen en blokjes, met de doelpunten als zin, en de tabel met competities alleen bij twee of meer competities.
 - De kaart "De plek van … en de onze" op het zachte vlak, onder "Uitslagen geteld" (`ClubPlacesCard` in `src/OpponentViews.tsx`): een tabel met per seizoen waarin we allebei in dezelfde competitie eindigden onze eindplek en die van de club, de nieuwste eerst.
   Onze plek komt uit `getFinalPlaces`, die van de club uit `listStandingsPlaces`, gekoppeld via de namen van de club (`clubKeysOf` en `clubPlacesOf` in `src/opponents.ts`), dus ook onder een oude naam.
   Het lopende seizoen telt niet mee en de kaart volgt de schakelaar niet; zonder gemeenschappelijk seizoen is er geen kaart.

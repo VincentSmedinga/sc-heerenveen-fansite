@@ -113,7 +113,6 @@ const readResultsPage = cache(async (season: string, chosen: CompetitionChoice |
       scoreCountsCard.id,
       scoreCountsCard.name,
       ScoreCountsCard({
-        beside: true,
         competition,
         matches: data.matches,
         search,

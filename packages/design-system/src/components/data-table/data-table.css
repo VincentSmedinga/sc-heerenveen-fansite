@@ -442,17 +442,21 @@
 
   /*
    * A group that knows how long its rows are (`rowLength`), such as the scores of Uitslagen
-   * geteld. A column is as wide as a row on one line needs: its characters, and 2.125rem for
-   * the marker and the space around the cells. So only as many tables stand next to each other
-   * as fit, three with short rows on a phone and two with long ones. The first table takes two
-   * rows, so with two columns the second and the third stand under each other beside it. The
-   * second row takes the height that the first table has left, so the third table is directly
-   * under the second one.
+   * geteld. At most three tables stand next to each other, each a third of the group, and a
+   * place without a table stays empty. A column is never narrower than a row on one line
+   * needs: its characters and 1.25rem for the space around the cells. So with large text or
+   * little room fewer stand next to each other. With two columns the first table takes two
+   * rows, so the second and the third stand under each other beside it. The second row takes
+   * the height that the first table has left, so the third table is directly under the second.
    */
   .hf-data-table-group-fit {
+    column-gap: var(--hf-space-m);
     grid-template-columns: repeat(
-      auto-fit,
-      minmax(min(calc(var(--hf-data-table-group-row) * 1ch + 2.125rem), 100%), 1fr)
+      auto-fill,
+      minmax(
+        max(min(calc(var(--hf-data-table-group-row) * 1ch + 1.25rem), 100%), calc((100% - 2 * var(--hf-space-m)) / 3)),
+        1fr
+      )
     );
     grid-template-rows: auto 1fr;
 
@@ -460,8 +464,8 @@
       grid-row: span 2;
     }
 
-    /* A label never breaks, at any width or setting: "11–0" stays on one line. */
-    & .hf-data-table-marked {
+    /* A label and a count never break: "11–0" and "138×" stay on one line. */
+    & :is(.hf-data-table-marked, tbody th, td) {
       white-space: nowrap;
     }
   }

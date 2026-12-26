@@ -15,3 +15,4 @@
   Zolang het die waarden heeft, tot en met 18 uitslagen, heeft de groep geen kolommen: elk diagram heeft een kleinste breedte, en past het niet, dan staat het kleine eronder.
   Met meer uitslagen is de eerste ring kaal en blijven de kolommen.
   Zie _Een donut toont rond de ring alleen de waarden_.
+- **Later:** zie _Uitslagen geteld is een balk en drie tabellen, zonder ring_ in `site/` (25 december 2026): Uitslagen geteld heeft geen ring en geen diagram Doelsaldo meer.

@@ -28,6 +28,8 @@ import {
   pointsOf,
   ShortStaff,
   SourcesDisclosure,
+  SplitBar,
+  type SplitBarPart,
   StandingsTable,
   Strong,
   tableColumns,
@@ -36,7 +38,7 @@ import {
   TopScorersTable,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
-import { Fragment, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 
 import type { MatchLinks } from './match-links'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
@@ -1132,23 +1134,13 @@ export function CoachesCard({ coaches }: { coaches: PublicStaff[] }) {
   )
 }
 
-const outcomeTones = { draw: 'neutral', loss: 'negative', win: 'positive' } as const
-
 const outcomeWords = { draw: 'gelijk', loss: 'verlies', win: 'winst' } as const
 
 /** The three tables of the card, in the order of the chart: a table for each outcome. */
 const outcomes = [
-  {
-    caption: 'Uitslagen van gewonnen wedstrijden en hoe vaak ze voorkwamen, met onze doelpunten eerst',
-    heading: 'Winst',
-    outcome: 'win',
-  },
-  { caption: 'Uitslagen van gelijke spelen en hoe vaak ze voorkwamen', heading: 'Gelijk', outcome: 'draw' },
-  {
-    caption: 'Uitslagen van verloren wedstrijden en hoe vaak ze voorkwamen, met onze doelpunten eerst',
-    heading: 'Verlies',
-    outcome: 'loss',
-  },
+  { heading: 'Winst', outcome: 'win' },
+  { heading: 'Gelijk', outcome: 'draw' },
+  { heading: 'Verlies', outcome: 'loss' },
 ] as const
 
 /**
@@ -1160,17 +1152,13 @@ export function lastFiveCaption(lastResultOn: string) {
 }
 
 /**
- * The card of the page Wedstrijden with how often each score was played this season, from the
- * side of sc Heerenveen: a donut chart with a slice for every score, green for a win, grey for
- * a draw and red for a loss, best first, and under it the table that is its key and its
- * numbers. With at most 18 scores their counts stand round the ring, and with more the ring
- * stands on its own. The chart is hidden from a screen reader, which gets the table: each row
- * names the score and the outcome in words. The `matches` are the results
- * the page lists, and only the played ones with a score count. Without one it is a sentence
- * and no chart. The page of a club shows the same card (see `ScoreCountsView`).
+ * The card of the page Wedstrijden with how often each score was played, from the side of sc
+ * Heerenveen: a bar with the matches won, drawn and lost, and a table for each of the three
+ * with its scores, the most frequent first. The `matches` are the results the page lists, and
+ * only the played ones with a score count. Without one it is a sentence. The page of a club
+ * shows the same card (see `ScoreCountsView`).
  */
 export function ScoreCountsCard({
-  beside,
   competition = 'all',
   matches,
   search,
@@ -1178,8 +1166,6 @@ export function ScoreCountsCard({
   since,
   surface,
 }: {
-  /** The chart beside its tables where the card is wide enough, as in a main column. */
-  beside?: boolean
   competition?: CompetitionChoice
   matches: PublicMatch[]
   /** The links to the matches behind each score, in the search of matches. */
@@ -1193,7 +1179,6 @@ export function ScoreCountsCard({
   return (
     <ScoreCountsView
       anchored
-      beside={beside}
       counts={counts}
       empty={noResultsSentence(season)}
       search={search}
@@ -1212,14 +1197,24 @@ const goalsSentence = (goals: { against: number; for: number }) =>
 /** How many matches the scores in `counts` come to. */
 export const playedOfCounts = (counts: ScoreCount[]) => counts.reduce((sum, count) => sum + count.count, 0)
 
+/** From this many matches on, a bar says more than the sentence in words. */
+const barMinimum = 4
+
+/** How we did in the matches of a card in words: "12 gewonnen, 4 gelijk en 3 verloren." */
+const resultsSentence = (won: number, drawn: number, lost: number) =>
+  `${formatNumber(won)} gewonnen, ${formatNumber(drawn)} gelijk en ${formatNumber(lost)} verloren.`
+
 /**
- * The words in the header of the table of an outcome: what the eye reads, such as `Winst 12×`,
- * and what a screen reader says, `Winst, 12 keer`, both made from the same count here.
+ * A bar with numbers and its legend, with the `sentence` that says the same for a screen
+ * reader: the bar and the legend are hidden from it.
  */
-const outcomeColumn = (heading: string, count: number) => ({
-  name: `${heading}, ${formatNumber(count)} keer`,
-  shown: `${heading} ${formatNumber(count)}×`,
-})
+const ScoreBar = ({ parts, sentence }: { parts: (SplitBarPart & { label: string })[]; sentence: string }) => (
+  <>
+    <SplitBar numbers parts={parts} />
+    <SplitBar.Legend parts={parts} />
+    <Text className="hf-visually-hidden">{sentence}</Text>
+  </>
+)
 
 /**
  * The characters of the longest score and of the longest count of a score, together: how long
@@ -1230,23 +1225,22 @@ export const scoreRowLength = (counts: ScoreCount[]) =>
   Math.max(...counts.map(({ count }) => `${formatNumber(count)}×`.length))
 
 /**
- * The card "Uitslagen geteld" for the `counts` it is given, which the page of the
- * matches and the page of a club share: the chart and a table for each outcome, with the
- * count of the outcome in its header, and under them the line with the number of matches.
- * `empty` is the sentence for no played match. The page of a club gives the `goals` of the
- * same matches, which get a second, smaller chart beside the first, and `children`, which
- * stand under the tables and above the line. The heading is an anchor (`anchored`) where the
+ * The card "Uitslagen geteld" for the `counts` it is given, which the page of the matches and
+ * the page of a club share: a bar with the matches won, drawn and lost, then a table for each
+ * of the three, side by side, the most frequent score first, and the line with the number of
+ * matches. The place of an outcome without a score stays empty. With fewer than `barMinimum`
+ * matches a sentence stands in place of the bar. `empty` is the sentence for no played match.
+ * The page of a club gives the `goals` of the same matches, which get a second bar, and
+ * `children`, which stand under the tables. The heading is an anchor (`anchored`) where the
  * page links to it, as Wedstrijden does; the anchors of a page are a promise, see
  * `src/anchors.ts`.
  */
 export function ScoreCountsView({
   anchored = false,
-  beside = false,
   children,
   counts,
   empty,
   goals,
-  rings = true,
   search,
   season,
   since,
@@ -1254,13 +1248,10 @@ export function ScoreCountsView({
   surface = 'default',
 }: {
   anchored?: boolean
-  beside?: boolean | undefined
   children?: ReactNode
   counts: ScoreCount[]
   empty: string
   goals?: undefined | { against: number; for: number }
-  /** Without rings: the tables alone, with no swatches, and the `goals` as a sentence. */
-  rings?: boolean
   /** The links to the matches behind each score: its row header becomes a link. */
   search?: MatchLinks | undefined
   season?: string | undefined
@@ -1271,12 +1262,13 @@ export function ScoreCountsView({
   surface?: 'default' | 'soft' | undefined
 }) {
   const played = playedOfCounts(counts)
-  const slices = counts.map(({ count, goalsAgainst, goalsFor, outcome }) => ({
-    label: `${goalsFor}–${goalsAgainst}`,
-    tone: outcomeTones[outcome],
-    value: count,
-  }))
-  const Layout = beside ? DonutChart.WithTables : Fragment
+  const byOutcome = outcomes.map((column) => {
+    // A stable sort: scores that were played as often keep the order of `countScores`.
+    const rows = counts.filter((count) => count.outcome === column.outcome).sort((a, b) => b.count - a.count)
+
+    return { ...column, rows, total: playedOfCounts(rows) }
+  })
+  const [won, drawn, lost] = byOutcome.map(({ total }) => total) as [number, number, number]
 
   return (
     <Card
@@ -1297,66 +1289,65 @@ export function ScoreCountsView({
         <Text>{empty}</Text>
       ) : (
         <>
-          <Layout>
-            {!rings ? (
-              goals === undefined ? null : (
-                <Text>{goalsSentence(goals)}</Text>
-              )
-            ) : goals === undefined ? (
-              <DonutChart ranked slices={slices} />
-            ) : (
-              <>
-                <DonutChart.Group>
-                  <DonutChart ranked slices={slices} />
-                  <DonutChart
-                    centre={`${formatNumber(goals.for)}–${formatNumber(goals.against)}`}
-                    labels={false}
-                    size="small"
-                    slices={[
-                      // The ring goes clockwise from the top: the goals against first, so the
-                      // goals for come after them and sit at the left, as in "45–31".
-                      { label: 'Tegen', tone: 'negative', value: goals.against },
-                      { label: 'Voor', tone: 'positive', value: goals.for },
-                    ]}
-                    title="Doelsaldo"
-                  />
-                </DonutChart.Group>
-                <Text className="hf-visually-hidden">{goalsSentence(goals)}</Text>
-              </>
+          {played < barMinimum ? (
+            <Text>{resultsSentence(won, drawn, lost)}</Text>
+          ) : (
+            <ScoreBar
+              parts={[
+                { count: won, label: 'gewonnen', tone: 'positive' },
+                { count: drawn, label: 'gelijk', tone: 'neutral' },
+                { count: lost, label: 'verloren', tone: 'negative' },
+              ]}
+              sentence={resultsSentence(won, drawn, lost)}
+            />
+          )}
+          {goals === undefined ? null : (
+            <>
+              <Heading level={3}>Doelpunten</Heading>
+              <ScoreBar
+                parts={[
+                  { count: goals.for, label: 'voor', tone: 'positive' },
+                  { count: goals.against, label: 'tegen', tone: 'negative' },
+                ]}
+                sentence={goalsSentence(goals)}
+              />
+            </>
+          )}
+          <Text appearance="meta">Onze doelpunten eerst, de vaakste uitslag bovenaan.</Text>
+          <DataTable.Group rowLength={scoreRowLength(counts)}>
+            {byOutcome.map(({ heading, outcome, rows, total }) =>
+              rows.length === 0 ? (
+                <DataTable.EmptyPlace key={outcome} />
+              ) : (
+                <DataTable
+                  caption={`${heading}, ${formatNumber(total)} keer`}
+                  columns={[heading, 'keer']}
+                  key={outcome}
+                  rows={rows.map((count) => {
+                    const label = `${count.goalsFor}–${count.goalsAgainst}`
+                    const link = search?.score(count.goalsFor, count.goalsAgainst)
+
+                    return {
+                      cells: [`${formatNumber(count.count)}×`],
+                      header: label,
+                      // The outcome belongs to the name of the link, and without one it
+                      // follows the score for a screen reader.
+                      ...(link === undefined
+                        ? { note: outcomeWords[outcome] }
+                        : {
+                            display: rowLinkText(label, link, `met ${label}, ${outcomeWords[outcome]}`),
+                            href: link.href,
+                          }),
+                    }
+                  })}
+                  // The outcomes are one list in three tables, so none of them sorts.
+                  sortable={false}
+                />
+              ),
             )}
-            <DataTable.Group rowLength={scoreRowLength(counts)}>
-              {outcomes.map(({ caption, heading, outcome }) => {
-                const rows = counts.flatMap((count, index) => (count.outcome === outcome ? [{ count, index }] : []))
-                const total = rows.reduce((sum, { count }) => sum + count.count, 0)
-
-                return rows.length === 0 ? null : (
-                  <DataTable
-                    caption={caption}
-                    columns={[outcomeColumn(heading, total), { hidden: true, name: 'Keer' }]}
-                    key={outcome}
-                    rows={rows.map(({ count, index }) => {
-                      const label = slices[index]!.label
-                      const link = search?.score(count.goalsFor, count.goalsAgainst)
-
-                      return {
-                        cells: [`${formatNumber(count.count)}×`],
-                        header: label,
-                        ...(link === undefined
-                          ? {}
-                          : { display: rowLinkText(label, link, `met ${label}`), href: link.href }),
-                        // A swatch is the key to the ring, so without rings there is none.
-                        ...(rings ? { marker: <DonutChart.Swatch index={index} ranked slices={slices} /> } : {}),
-                        note: outcomeWords[outcome],
-                      }
-                    })}
-                    // The outcomes are one list in a few tables, so none of them sorts.
-                    sortable={false}
-                  />
-                )
-              })}
-            </DataTable.Group>
-          </Layout>
+          </DataTable.Group>
           {children}
+          <Text appearance="meta">{played === 1 ? '1 wedstrijd.' : `${formatNumber(played)} wedstrijden.`}</Text>
         </>
       )}
     </Card>

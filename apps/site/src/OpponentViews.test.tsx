@@ -716,12 +716,18 @@ describe('ClubScoreCountsCard', () => {
     (match): match is Meeting => match.goalsFor !== null && match.goalsAgainst !== null,
   )
 
-  it('names the header of each table with the count, as a screen reader says it', () => {
+  it('names each table with the count, and heads it with the outcome and keer', () => {
     render(<ClubScoreCountsCard meetings={meetings} />)
 
-    expect(screen.getByRole('columnheader', { name: 'Winst, 3 keer' }).textContent).toBe('Winst 3×Winst, 3 keer')
-    expect(screen.getByRole('columnheader', { name: 'Gelijk, 1 keer' })).toBeTruthy()
-    expect(screen.getByRole('columnheader', { name: 'Verlies, 1 keer' })).toBeTruthy()
+    const table = screen.getByRole('table', { name: 'Winst, 3 keer' })
+
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['Winst', 'keer'])
+    expect(screen.getByRole('table', { name: 'Gelijk, 1 keer' })).toBeTruthy()
+    expect(screen.getByRole('table', { name: 'Verlies, 1 keer' })).toBeTruthy()
   })
 
   it('names the table of competitions and gives it the matches of each competition', () => {
@@ -739,35 +745,6 @@ describe('ClubScoreCountsCard', () => {
         .getAllByRole('row')
         .map((row) => row.textContent),
     ).toEqual(['Competitiegespeeld', 'Eredivisie4', 'KNVB Beker1'])
-  })
-
-  // Twice the same matches: a card has its rings from eight.
-  const twice = [...meetings, ...meetings.map((match) => ({ ...match, id: match.id + 1000 }))]
-
-  it('draws the goals against first, so the goals for are green at the left, as in the hole', () => {
-    const { container } = render(<ClubScoreCountsCard meetings={twice} />)
-    const small = container.querySelector('.hf-donut-chart-small')!
-
-    expect(small.querySelector('.hf-donut-chart-total')?.textContent).toBe('20–8')
-    expect(small.querySelector('.hf-donut-chart-title')?.textContent).toBe('Doelsaldo')
-    expect([...small.querySelectorAll('.hf-donut-chart-slice')].map((slice) => slice.getAttribute('class'))).toEqual([
-      'hf-donut-chart-slice hf-donut-chart-slice-negative',
-      'hf-donut-chart-slice hf-donut-chart-slice-positive',
-    ])
-    expect(small.querySelector('.hf-donut-chart-label')).toBeNull()
-  })
-
-  it('draws no slice for a side without goals', () => {
-    const shut = { ...meetings[1]!, goalsAgainst: 0, goalsFor: 2 }
-    const { container } = render(
-      <ClubScoreCountsCard meetings={Array.from({ length: 8 }, (_, index) => ({ ...shut, id: index + 1 }))} />,
-    )
-    const small = container.querySelector('.hf-donut-chart-small')!
-
-    expect([...small.querySelectorAll('.hf-donut-chart-slice')].map((slice) => slice.getAttribute('class'))).toEqual([
-      'hf-donut-chart-slice hf-donut-chart-slice-positive',
-    ])
-    expect(small.querySelector('.hf-donut-chart-total')?.textContent).toBe('16–0')
   })
 
   it('is nothing without a match', () => {

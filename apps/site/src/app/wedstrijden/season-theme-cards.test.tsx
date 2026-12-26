@@ -174,7 +174,7 @@ describe('the cards of the theme pages of a season', () => {
 
   it('has no order or style attribute but the width of a key figure, the length of a bar and the place of a label or a bar of a chart, the height of a chart and the gap between the keys of its legend, so the order on a phone is the order in the source', async () => {
     expect(await render()).not.toMatch(
-      / style="(?!grid-area:[a-z-]+"|--hf-page-areas-narrow:[^"]*"|--hf-key-figure-width:[\d.]+"|--hf-bar-share:[\d.]+""|--hf-donut-scale:[\d.]+"|--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"|--hf-donut-cos:|--hf-donut-total-break:[\d.]+;--hf-donut-total-width:[\d.]+"|--hf-data-table-group-row:\d+"|--hf-bar-chart-(?:slots|at|share|across):[\d.]+(?:;--hf-bar-chart-at:[\d.]+)?"|--hf-bar-chart-height:[\d.]+rem;--hf-bar-chart-slots:\d+"|margin-inline-start:1rem")|order:/,
+      / style="(?!grid-area:[a-z-]+"|--hf-page-areas-narrow:[^"]*"|--hf-key-figure-width:[\d.]+"|--hf-bar-share:[\d.]+""|--hf-donut-scale:[\d.]+"|--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"|--hf-donut-cos:|--hf-donut-total-break:[\d.]+;--hf-donut-total-width:[\d.]+"|--hf-data-table-group-row:\d+"|--hf-split-bar-count:\d+"|--hf-bar-chart-(?:slots|at|share|across):[\d.]+(?:;--hf-bar-chart-at:[\d.]+)?"|--hf-bar-chart-height:[\d.]+rem;--hf-bar-chart-slots:\d+"|margin-inline-start:1rem")|order:/,
     )
   })
 
@@ -1319,80 +1319,66 @@ describe('the cards of the theme pages of a season', () => {
   describe('the card Uitslagen geteld', () => {
     const card = async () => section(await render(), 'uitslagen-geteld')
 
-    it('counts the played matches of the list Uitslagen in three tables, best first, with a swatch and the outcome in words', async () => {
+    const rowsOf = (table: string) =>
+      [...table.matchAll(/<tr><th scope="row">(.*?)<\/th><td class="hf-numeric">([^<]*)<\/td><\/tr>/g)].map(
+        ([, header, count]) => [header?.replaceAll(/<[^>]*>/g, ''), count],
+      )
+    const captionsOf = (html: string) =>
+      [...html.matchAll(/<caption class="hf-visually-hidden">([^<]*)<\/caption>/g)].map(([, caption]) => caption)
+
+    it('counts the played matches of the list Uitslagen in three tables, with the outcome in words', async () => {
       const html = await card()
       const tables = [...html.matchAll(/<table.*?<\/table>/g)].map(([table]) => table)
-      const rowsOf = (table: string) =>
-        [...table.matchAll(/<tr><th scope="row">(.*?)<\/th><td class="hf-numeric">([^<]*)<\/td><\/tr>/g)].map(
-          ([, header, count]) => [header?.replaceAll(/<[^>]*>/g, ''), count],
-        )
 
-      expect(
-        tables.map((table) => table.match(/<th scope="col">.*?<span class="hf-visually-hidden">([^<]*)</)?.[1]),
-      ).toEqual(['Winst, 3 keer', 'Gelijk, 1 keer'])
+      expect(captionsOf(html)).toEqual(['Winst, 3 keer', 'Gelijk, 1 keer'])
+      // Without a link to the search the outcome follows the score.
       expect(rowsOf(tables[0]!)).toEqual([
         ['3–1, winst', '1×'],
         ['2–0, winst', '1×'],
         ['1–0, winst', '1×'],
       ])
       expect(rowsOf(tables[1]!)).toEqual([['2–2, gelijk', '1×']])
-      expect(html.match(/<tr><th scope="row"><span aria-hidden="true" class="hf-donut-chart-swatch /g)).toHaveLength(4)
     })
 
-    it('has a table for each outcome that happened, in green, grey and red order, and none for an outcome that did not', async () => {
-      const played = matchData.matches.filter((match) => match.status === 'played')
-      const loss: PublicMatch = { ...played[0]!, goalsAgainst: 3, goalsFor: 0, round: 'Speelronde 6' }
-
-      vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [...matchData.matches, loss] })
-
+    it('has a bar of the matches won, drawn and lost, hidden from a screen reader, which gets the sentence', async () => {
       const html = await card()
 
-      expect(
-        [...html.matchAll(/<th scope="col"><span aria-hidden="true">([^<]*)<\/span>/g)].map(([, header]) => header),
-      ).toEqual(['Winst 3×', 'Gelijk 1×', 'Verlies 1×'])
-      expect(html).toContain('0–3</span><span class="hf-visually-hidden">, verlies</span>')
-
-      vi.mocked(getMatchData).mockResolvedValue({
-        ...matchData,
-        matches: matchData.matches.filter(
-          (match) => match.status !== 'played' || match.goalsFor !== match.goalsAgainst,
-        ),
-      })
-
-      expect(await card()).not.toContain('Gelijk')
-    })
-
-    it('has no sentence above the chart, the counts in the headers and under the tables how many matches it counts', async () => {
-      const html = await card()
-
-      expect(html).not.toContain('keer gewonnen')
-      expect(html).toContain(
-        '<span aria-hidden="true">Winst 3×</span><span class="hf-visually-hidden">Winst, 3 keer</span>',
-      )
-      expect(html).toContain(
-        '<span aria-hidden="true">Gelijk 1×</span><span class="hf-visually-hidden">Gelijk, 1 keer</span>',
-      )
-      expect(html).not.toContain(' kennen we ')
-    })
-
-    it('has one chart, no table of competitions and no sentence about the goals', async () => {
-      const html = await card()
-
-      expect(html.match(/class="hf-donut-chart[ "]/g)).toHaveLength(1)
+      expect(html).not.toContain('hf-donut-chart')
+      expect(html).toMatch(/<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers">/)
+      expect(html).toMatch(/<div aria-hidden="true" class="hf-split-bar-legend">/)
+      expect(html).toContain('<p class="hf-visually-hidden">3 gewonnen, 1 gelijk en 0 verloren.</p>')
+      expect(html).not.toContain('Doelpunten')
       expect(html).not.toContain('Competitie')
-      expect(html).not.toContain('hf-donut-chart-small')
-      expect(html).not.toContain('Doelpunten:')
     })
 
-    it('hides the chart from a screen reader and has a caption and column headers on the table', async () => {
+    it('keeps the place of an outcome that did not happen empty, and has the line with the matches', async () => {
       const html = await card()
 
-      expect(html).toMatch(/<div aria-hidden="true" class="hf-donut-chart hf-donut-chart-values-[a-z]+">/)
-      expect(html.match(/<caption class="hf-visually-hidden">Uitslagen van /g)).toHaveLength(2)
-      expect(html).toContain('<th class="hf-numeric" scope="col"><span class="hf-visually-hidden">Keer</span></th>')
+      expect(html).toContain('Onze doelpunten eerst, de vaakste uitslag bovenaan.')
       expect(html).toMatch(
         /<div class="hf-data-table-group hf-data-table-group-fit" style="--hf-data-table-group-row:\d+">/,
       )
+      // No match of the test data is lost: an empty element stands in the place of Verlies.
+      expect(html).toContain('<div></div></div>')
+      expect(html).toContain('>4 wedstrijden.</p>')
+    })
+
+    it('puts the scores that happened most often on top, and the three tables in the order Winst, Gelijk, Verlies', async () => {
+      const played = matchData.matches.filter((match) => match.status === 'played')
+      const loss: PublicMatch = { ...played[0]!, goalsAgainst: 3, goalsFor: 0, round: 'Speelronde 6' }
+      const again: PublicMatch = { ...played[0]!, goalsAgainst: 0, goalsFor: 1, round: 'Speelronde 7' }
+
+      vi.mocked(getMatchData).mockResolvedValue({
+        ...matchData,
+        matches: [...matchData.matches, loss, again, again],
+      })
+
+      const html = await card()
+      const tables = [...html.matchAll(/<table.*?<\/table>/g)].map(([table]) => table)
+
+      expect(captionsOf(html)).toEqual(['Winst, 5 keer', 'Gelijk, 1 keer', 'Verlies, 1 keer'])
+      expect(rowsOf(tables[0]!)[0]).toEqual(['1–0, winst', '3×'])
+      expect(html).toContain('0–3<span class="hf-visually-hidden">, verlies</span>')
     })
 
     it('says that there are no results yet, without a chart, when no match is played', () => {
@@ -1402,7 +1388,7 @@ describe('the cards of the theme pages of a season', () => {
       )
 
       expect(html).toContain('We hebben nog geen uitslagen van dit seizoen.')
-      expect(html).not.toContain('hf-donut-chart')
+      expect(html).not.toContain('hf-split-bar')
       expect(html).not.toContain('<table')
       expect(html).not.toContain('hf-card-shareable')
     })
