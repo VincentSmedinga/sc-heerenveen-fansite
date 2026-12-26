@@ -12,3 +12,5 @@
 - **Later:** zie _Statistieken toont de top 5 van de doelpuntenmakers, en de volledige lijst staat op Spelers_ (31 oktober 2026): de kaart op `/statistieken` toont de top 5, met alle gelijke plekken; alle doelpuntenmakers staan op `/statistieken/spelers`.
 - **Later:** zie _Op /wedstrijden hebben de kaarten met cijfers een zacht en een warm vlak, en de uitslagen staan in de hoofdkolom_.
   De zijbalk heet nu "De stand, de ranglijsten en de doelpunten per kwartier".
+
+- **Later:** zie _Een ranglijst heeft alleen staven als de getallen echt verschillen_ (26 december 2026, #2650) in `designsysteem/`: een staaf staat er alleen nog als het hoogste getal 6 of meer is en het laatste getoonde hoogstens driekwart daarvan.

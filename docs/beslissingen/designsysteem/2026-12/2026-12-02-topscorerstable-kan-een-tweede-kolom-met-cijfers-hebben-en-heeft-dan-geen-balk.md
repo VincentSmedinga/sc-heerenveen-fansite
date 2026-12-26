@@ -15,3 +15,4 @@
 - **Alternatieven:** een nieuw onderdeel voor de kaarten (twee tabellen die hetzelfde doen); `DataTable` met plekken (een andere look dan de lijsten ernaast); de balk bij het totaal houden (het totaal staat niet in de tabel, dus de balk zou een getal tonen dat je niet ziet).
   **Later:** zie _`TopScorersTable` kan een derde kolom met cijfers hebben, en dat is de vette kolom_ (21 december 2026): met `thirdFigure` is de laatste kolom het totaal waarop de plekken staan, en is die vet.
   **Later:** zie _`TopScorersTable` heeft `plain` voor een lijst waarin een lager getal beter is_ (21 december 2026): ook één kolom kan zonder balk en zonder vet.
+- **Later:** zie _Een ranglijst heeft alleen staven als de getallen echt verschillen_ (26 december 2026, #2650): een staaf staat er alleen nog als het hoogste getal 6 of meer is en het laatste getoonde hoogstens driekwart daarvan.

@@ -18,6 +18,34 @@ describe('BarList', () => {
     expect(container.querySelectorAll('.hf-bar-list-track[aria-hidden="true"]')).toHaveLength(2)
   })
 
+  it.each([
+    { bars: false, values: [5, 2] },
+    { bars: true, values: [6, 2] },
+    { bars: true, values: [8, 6] },
+    { bars: false, values: [8, 7] },
+  ])('gives a ranking bars only when the numbers really differ: $values gives $bars (#2650)', ({ bars, values }) => {
+    const rows = values.map((value) => ({ label: `rij ${value}`, value }))
+    const { container } = render(<BarList ranking rows={rows} />)
+
+    expect(container.querySelector('.hf-bar-list-track') !== null).toBe(bars)
+    expect(container.querySelector('.hf-bar-list-plain') !== null).toBe(!bars)
+    // The text is the same either way, so a screen reader hears what it heard.
+    expect(container.textContent).toBe(values.map((value) => `rij ${value}${value}`).join(''))
+  })
+
+  it('keeps the bars of a list that is no ranking, however close its numbers are', () => {
+    const { container } = render(
+      <BarList
+        rows={[
+          { label: 'a', value: 3 },
+          { label: 'b', value: 3 },
+        ]}
+      />,
+    )
+
+    expect(container.querySelectorAll('.hf-bar-list-track')).toHaveLength(2)
+  })
+
   it('makes a bar as long as its share of the largest number', () => {
     const { container } = render(
       <BarList
