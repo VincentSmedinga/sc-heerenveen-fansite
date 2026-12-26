@@ -32,14 +32,8 @@ export type RankedFigure =
   | 'substituteGoals'
   | 'wholeMatches'
 
-/**
- * The yellow and the red cards of a player, as the columns Geel and Rood of the table of all
- * the players count them: a yellow-red card counts as a yellow and a red card.
- */
-export const cardsOf = (stats: PlayerReportStats) => ({
-  red: stats.redCards + stats.yellowRedCards,
-  yellow: stats.yellowCards + stats.yellowRedCards,
-})
+/** The yellow and the red cards of a player, as `cardsCounted` counts them in each match. */
+export const cardsOf = ({ redCards, yellowCards }: PlayerReportStats) => ({ red: redCards, yellow: yellowCards })
 
 /** A row of the card Doelmannen: a goalkeeper with his matches, minutes and clean sheets. */
 export type GoalkeeperRow = {

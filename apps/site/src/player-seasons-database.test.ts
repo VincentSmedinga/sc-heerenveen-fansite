@@ -19,6 +19,7 @@ import { fillLineUps } from '@fansite/db/test-line-ups'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { cardSeasonsOf, listCount } from './player-lists'
 import { playerSeasonsOf, readPlayerSeasonFacts as readFacts } from './player-seasons'
 
 let database: TestDatabase
@@ -424,7 +425,7 @@ describe('reading the minutes of a person', () => {
     expect(playerSeasonsOf(missing)[0]?.minutes).toBeUndefined()
   })
 
-  it('gives the same figures as the overview pages, also for a report that is bezig', async () => {
+  it('gives the same figures as the overview pages and the list of cards, also for a report that is bezig', async () => {
     const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Speler' })
     const [{ insertId: playerId }] = await database.db
       .insert(players)
@@ -449,10 +450,13 @@ describe('reading the minutes of a person', () => {
     ])
     await database.db.insert(matchCards).values([
       { appearanceId: inFirst, kind: 'geel', matchId: first, minute: 10, ours: true },
+      // A yellow and a yellow-red card in one match: 1 yellow and 1 red everywhere (#2638).
+      { appearanceId: inSecond, kind: 'geel', matchId: second, minute: 20, ours: true },
       { appearanceId: inSecond, kind: 'geel-rood', matchId: second, minute: 80, ours: true },
     ])
 
-    const own = playerSeasonsOf(await readPlayerSeasonFacts(personId))[0]
+    const facts = await readPlayerSeasonFacts(personId)
+    const own = playerSeasonsOf(facts)[0]
     const overview = (await readPlayerReportStats(database.db, '2003/04')).find((row) => row.playerId === playerId)
 
     expect(overview).toMatchObject({ assists: 1, goals: 1, matches: 3, starts: 2 })
@@ -471,9 +475,12 @@ describe('reading the minutes of a person', () => {
       goals: overview?.goals,
       minutes: overview?.minutes,
       played: overview?.matches,
-      red: (overview?.redCards ?? 0) + (overview?.yellowRedCards ?? 0),
+      red: overview?.redCards ?? 0,
       started: overview?.starts,
-      yellow: (overview?.yellowCards ?? 0) + (overview?.yellowRedCards ?? 0),
+      yellow: overview?.yellowCards ?? 0,
     })
+    expect([own?.yellow, own?.red]).toEqual([2, 1])
+    expect(cardSeasonsOf(facts).map((season) => season.count)).toEqual([3])
+    expect(listCount(facts, 'cards', 'all')).toBe(3)
   })
 })

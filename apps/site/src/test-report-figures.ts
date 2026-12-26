@@ -25,7 +25,6 @@ const none = {
   substitutions: 0,
   wholeMatches: 0,
   yellowCards: 0,
-  yellowRedCards: 0,
 }
 
 /** A player of the reports, with the figures in `values`. */
@@ -61,11 +60,10 @@ export const reportPlayers: PlayerReportStats[] = [
     minutes: 900,
     personFamilyName: 'Vos',
     personGivenName: 'Sander',
-    redCards: 1,
+    redCards: 2,
     starts: 10,
     wholeMatches: 9,
-    yellowCards: 1,
-    yellowRedCards: 1,
+    yellowCards: 2,
   }),
   reportPlayer(3, 'Jan Bank', {
     assists: 4,

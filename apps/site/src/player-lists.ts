@@ -1,5 +1,7 @@
 import type { Competition, PlayerPosition } from '@fansite/db/schema'
 
+import { cardsCounted } from '@fansite/shared/match-report'
+
 import { type CompetitionChoice, competitionMembers, competitionQuery, countsFor, optionsOf } from './competition'
 import {
   playerAssistsListAddress,
@@ -60,7 +62,7 @@ function assistsOf(facts: PlayerSeasonFacts): Found<ListedAssist>[] {
 
 /**
  * His cards in the reports that count. A yellow-red card takes the yellow card before it
- * with it: the two are one card.
+ * with it: the two are one line, that counts as two cards (`cardsOfLine`).
  */
 function cardsOf(facts: PlayerSeasonFacts): Found<ListedCard>[] {
   const seasons = new Set(seasonsOfHim(facts))
@@ -77,6 +79,13 @@ function cardsOf(facts: PlayerSeasonFacts): Found<ListedCard>[] {
           match,
         }))
     })
+}
+
+/** How many cards a line of the list counts for, as Speeltijd and Per seizoen count them. */
+function cardsOfLine({ kind }: ListedCard) {
+  const { red, yellow } = cardsCounted([kind])
+
+  return red + yellow
 }
 
 /** The matches in which he kept a clean sheet, as Per seizoen counts them. */
@@ -148,6 +157,7 @@ function seasonsOfList<Event>(
   found: readonly Found<Event>[],
   incomplete: (season: string) => boolean,
   sort?: (first: Event, second: Event) => number,
+  countOf: (event: Event) => number = () => 1,
 ): PlayerListSeason<Event>[] {
   const chosen = found.filter(({ match }) => countsFor(match.competition, choice))
 
@@ -157,7 +167,14 @@ function seasonsOfList<Event>(
 
     return ofSeason.length === 0 && !missing
       ? []
-      : [{ count: ofSeason.length, incomplete: missing, matches: byMatch(ofSeason, sort), season }]
+      : [
+          {
+            count: ofSeason.reduce((total, { event }) => total + countOf(event), 0),
+            incomplete: missing,
+            matches: byMatch(ofSeason, sort),
+            season,
+          },
+        ]
   })
 }
 
@@ -165,7 +182,7 @@ export const assistSeasonsOf = (facts: PlayerSeasonFacts, choice: CompetitionCho
   seasonsOfList(facts, choice, assistsOf(facts), (season) => missingAssists(facts, season, choice), byClock)
 
 export const cardSeasonsOf = (facts: PlayerSeasonFacts, choice: CompetitionChoice = 'all') =>
-  seasonsOfList(facts, choice, cardsOf(facts), (season) => missingReports(facts, season, choice), byClock)
+  seasonsOfList(facts, choice, cardsOf(facts), (season) => missingReports(facts, season, choice), byClock, cardsOfLine)
 
 export const cleanSheetSeasonsOf = (facts: PlayerSeasonFacts, choice: CompetitionChoice = 'all') =>
   seasonsOfList(facts, choice, cleanSheetsOf(facts), (season) => missingReports(facts, season, choice))

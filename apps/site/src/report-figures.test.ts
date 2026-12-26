@@ -255,13 +255,13 @@ describe('rankedPlaces', () => {
     ])
   })
 
-  it('ranks the cards on the yellow and the red together, a yellow-red card as one of each, and splits a shared place by its yellow and red', () => {
+  it('ranks the cards on the yellow and the red together, and splits a shared place by its yellow and red', () => {
     const player = (id: number, given: string, family: string, values: Parameters<typeof reportPlayer>[2]) =>
       reportPlayer(id, `${given} ${family}`, { personFamilyName: family, personGivenName: given, ...values })
     const { rows, total } = rankedPlaces(
       [
         player(1, 'Tom', 'Aal', { yellowCards: 3 }),
-        player(2, 'Bas', 'Bok', { yellowCards: 1, yellowRedCards: 1 }),
+        player(2, 'Bas', 'Bok', { redCards: 1, yellowCards: 2 }),
         player(3, 'Cor', 'Dam', { redCards: 1 }),
         player(4, 'Dirk', 'Eik', { yellowCards: 1 }),
         player(5, 'Evert', 'Fok', { redCards: 1 }),
@@ -273,7 +273,7 @@ describe('rankedPlaces', () => {
 
     expect(total).toBe(5)
     expect(rows.map((row) => [row.position, row.goals, row.second, row.players.map((one) => one.surname)])).toEqual([
-      // Aal (only yellow) and Bok (a yellow and a yellow-red card) share the first place with
+      // Aal (only yellow) and Bok (two yellow cards and a red one) share the first place with
       // three cards each, but not their split, so each has a row.
       [1, 3, 0, ['Aal']],
       [1, 2, 1, ['Bok']],

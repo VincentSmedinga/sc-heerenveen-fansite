@@ -455,7 +455,7 @@ describe('playerPlayingTimeKeyFigures', () => {
           {
             known: 1,
             played: 1,
-            players: [{ ...player!, redCards: 0, yellowCards: 1, yellowRedCards: 0 }],
+            players: [{ ...player!, redCards: 0, yellowCards: 1 }],
           },
           'league',
           league,

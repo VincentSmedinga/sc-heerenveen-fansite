@@ -227,7 +227,8 @@ describe('the other lists of a player (#2526)', () => {
 
     expect(html).toContain('Doelpunten 2')
     expect(html).toContain('Assists 1')
-    expect(html).toContain('Kaarten 1')
+    // The one line of a yellow and a red card counts for two.
+    expect(html).toContain('Kaarten 2')
     expect(html).toContain('De nul 1')
     expect(html).toContain('href="/spelers/jan-de-vries/de-nul"')
     expect(html).not.toContain(leftOutNote)
@@ -244,7 +245,7 @@ describe('the other lists of a player (#2526)', () => {
     expect(assists).toContain(unknownAssistsNote)
     expect(cards).toContain('Kaarten van ')
     expect(cards).toContain('aria-label="Gele en rode kaart"')
-    expect(cards).toContain('1 kaart<')
+    expect(cards).toContain('2 kaarten<')
     // The season without a report has no card of his, and says what we miss.
     expect(cards).toContain(unknownCardsNote)
     expect(sheets).toContain('Keer de nul van ')

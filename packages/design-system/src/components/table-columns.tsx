@@ -48,7 +48,7 @@ export type TableColumn = {
  * The tables of the players have `played` (the matches he was in, also as a substitute),
  * `started` (the line-ups), `substituted` (the times he came on, `ingevallen`),
  * `substitutedOff` (the times he went off, `gewisseld`), `minutes`, `goals`, `assists`,
- * `yellow` and `red`; a yellow-red card counts as a yellow and a red card.
+ * `yellow` and `red`; two yellow cards in one match count as one yellow and one red card.
  * The minutes stand right after `played`, and in a table without `played`, such as Alle
  * spelers, at the front of the figures (#1950): a reader finds them in the same place in
  * every table of players.
