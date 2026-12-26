@@ -1059,3 +1059,13 @@ describe('TopScorersTable with matches', () => {
     expect(html).toMatch(/<tr class="hf-top-scorers-panel" hidden/u)
   })
 })
+
+describe('TopScorersTable without places', () => {
+  it('has no column of the places, in the head or in a row', () => {
+    render(<TopScorersTable {...props} showPlaces={false} />)
+
+    expect(screen.queryByText('plaats')).toBeNull()
+    expect(screen.getAllByRole('columnheader').map((head) => head.textContent)[0]).toBe('Speler')
+    expect(within(screen.getAllByRole('row')[1]!).getAllByRole('cell')).toHaveLength(1)
+  })
+})

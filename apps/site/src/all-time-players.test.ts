@@ -567,3 +567,42 @@ describe('playerHistoryOf', () => {
     })
   })
 })
+
+describe('clubTopScorersOf of a season with few known scorers (#2610)', () => {
+  const season = (known: number, total: number) => [
+    inSeason(
+      '2007/08',
+      Array.from({ length: known }, () => person(1, 'Een')),
+    ),
+    inSeason('2007/08', [], { goalsFor: total - known }),
+  ]
+
+  it('names a top scorer at exactly 70% of the goals', () => {
+    expect(clubTopScorersOf(season(7, 10), 'all')[0]).not.toHaveProperty('unknown')
+  })
+
+  it('says of how many goals we know the maker, just under 70%, and keeps what it counts', () => {
+    expect(clubTopScorersOf(season(69, 100), 'all')[0]).toMatchObject({
+      goals: 69,
+      unknown: 'We kennen de maker van 69 van de 100 doelpunten.',
+    })
+    expect(playerRecordsOf(season(6, 10), 'all', new Map()).mostInSeason?.value).toBe(6)
+  })
+
+  it('leaves the own goals of the opponent out of both numbers', () => {
+    const matches = [inSeason('2007/08', [person(1, 'Een'), goal('Tegen', { ownGoal: true })], { goalsFor: 3 })]
+
+    expect(clubTopScorersOf(matches, 'all')[0]!.unknown).toBe('We kennen de maker van 1 van de 2 doelpunten.')
+  })
+
+  it('judges the whole season, and says so when the choice has every scorer', () => {
+    const matches = [
+      inSeason('2007/08', [person(1, 'Een')], { competition: 'KNVB Beker' }),
+      inSeason('2007/08', [], { goalsFor: 9 }),
+    ]
+
+    expect(clubTopScorersOf(matches, 'cup')[0]!.unknown).toBe(
+      'We kennen de maker van 1 van de 10 doelpunten, alle competities samen.',
+    )
+  })
+})

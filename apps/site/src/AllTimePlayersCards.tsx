@@ -162,7 +162,7 @@ export function ClubTopScorersCard({
         matches={matches}
         path={path}
         // The scale of the list page, so the bar of a season is as long on both.
-        scaleTo={Math.max(...seasons.map(({ goals }) => goals))}
+        scaleTo={Math.max(0, ...seasons.filter(({ unknown }) => unknown === undefined).map(({ goals }) => goals))}
         seasons={seasons.slice(0, clubTopScorerSeasonsShown)}
         sortable={false}
       />
@@ -179,11 +179,13 @@ export function ClubTopScorersCard({
 /**
  * The table of the club top scorers: a row for each of these seasons, with the season (a link
  * to Doelpunten of that season, without a choice of competition), the player or players who
- * shared the first place and their goals. The screen shows the season, and a screen reader
- * hears "Doelpunten van 2024/25". The goals of a season whose scorers we don't all know have a
- * footnote that says so (see `DataTable`). A row with more players sorts on the family name of
- * the first. The card shows its newest seasons and does not sort; the list page has them all
- * and sorts on every column.
+ * shared the first place and their goals. A season under the limit of the scorers (`unknown`,
+ * #2610) has "onbekend" and a dash, with a footnote that says of how many goals we know the
+ * maker, and stands last when the table sorts on the player or the goals. The screen shows the
+ * season, and a screen reader hears "Doelpunten van 2024/25". The goals of a season whose
+ * scorers we don't all know have a footnote that says so (see `DataTable`). A row with more
+ * players sorts on the family name of the first. The card shows its newest seasons and does
+ * not sort; the list page has them all and sorts on every column.
  *
  * Where the table has room, each number of goals has a bar (`bar: 'wide'` of `DataTable`). The
  * longest is for `scaleTo` goals, so a part of the seasons has the scale of all of them.
@@ -208,32 +210,53 @@ export function ClubTopScorersTable({
   seasons: readonly ClubTopScorerSeason[]
   sortable?: boolean
 }) {
-  const shares = sharesOf([scaleTo, ...seasons.map(({ goals }) => goals)])?.slice(1)
+  // A season without a known top scorer has no bar.
+  const shares = sharesOf([
+    scaleTo,
+    ...seasons.map(({ goals, unknown }) => (unknown === undefined ? goals : 0)),
+  ])?.slice(1)
 
   return (
     <DataTable
       appearance="text"
       caption={`De clubtopscorer per seizoen van sc Heerenveen, in ${wordsOf(competition, matches)}, met zijn doelpunten`}
       columns={[{ date: true, name: 'Seizoen' }, 'Speler', { ...tableColumns.goals, bar: 'wide' }]}
-      rows={seasons.map(({ goals, incomplete, players, season }, index) => ({
+      rows={seasons.map(({ goals, incomplete, players, season, unknown }, index) => ({
         cells: [
-          {
-            content: (
-              <JoinedNames
-                names={players.map((player) => ({
-                  key: player.id,
-                  name: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
-                }))}
-              />
-            ),
-            sortValue: players.map((player) => textSortName(player.surname)).join(', '),
-          },
-          {
-            content: goals,
-            footnote: incomplete ? unknownScorers : undefined,
-            share: shares?.[index],
-            sortValue: goals,
-          },
+          unknown !== undefined
+            ? { content: 'onbekend', sortValue: null }
+            : {
+                content: (
+                  <JoinedNames
+                    names={players.map((player) => ({
+                      key: player.id,
+                      name: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
+                    }))}
+                  />
+                ),
+                sortValue: players.map((player) => textSortName(player.surname)).join(', '),
+              },
+          unknown !== undefined
+            ? {
+                content: (
+                  <>
+                    <Text aria-hidden="true" as="span">
+                      –
+                    </Text>
+                    <Text as="span" className="hf-visually-hidden">
+                      niet bekend
+                    </Text>
+                  </>
+                ),
+                footnote: unknown,
+                sortValue: null,
+              }
+            : {
+                content: goals,
+                footnote: incomplete ? unknownScorers : undefined,
+                share: shares?.[index],
+                sortValue: goals,
+              },
         ],
         header: season,
         href: seasonAddress(path, season, current),

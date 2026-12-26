@@ -11,7 +11,7 @@ import type { PlayerGoals } from './player-goals'
 import { type CompetitionChoice, leagueWords } from './competition'
 import { ourClub } from './match-page'
 import { type PointsCount, pointsOfSeason, pointsRule, threePoints } from './points'
-import { goalkeeperRows, type ReportFigures, whoPlayed } from './report-figures'
+import { assistCountsOf, assistsKnownEnough, goalkeeperRows, type ReportFigures, whoPlayed } from './report-figures'
 
 /**
  * What the matches of the choice are called under the figures: "in de Eredivisie". The league
@@ -238,6 +238,10 @@ export function historyKeyFigures(
  * an assist, and its note says from how many matches with a report they come, so it can't pass
  * for the whole season. It is there only when a report has an assist; without reports, without
  * an assist and on the page with all seasons, which reads none, the third is the penalties.
+ *
+ * A total that only counts what we know says so (#2610): the goals of the players are "16 van
+ * de 104" when we don't know every scorer, and the goals with an assist "6 van de 50" when
+ * `wholeReports`, the figures of the whole season, are under the limit of the assists.
  */
 export function playerGoalsKeyFigures(
   goals: PlayerGoals,
@@ -245,6 +249,7 @@ export function playerGoalsKeyFigures(
   competitions: Iterable<string>,
   since?: string,
   reports?: Pick<ReportFigures, 'known' | 'played' | 'players'>,
+  wholeReports?: Pick<ReportFigures, 'known' | 'played' | 'players'>,
 ): KeyFigure[] {
   if (goals.played === 0) {
     return []
@@ -254,23 +259,29 @@ export function playerGoalsKeyFigures(
   const own = goals.ownGoalsFor + goals.ownGoalsAgainst
   // The goals with an assist come from the reports, so the note says how many matches have one.
   const assists = reports?.players.reduce((total, player) => total + player.assists, 0) ?? 0
+  // Under the limit of the assists (#2609), judged on the whole season, the figure says out
+  // of how many goals it counts (#2610).
+  const partly = wholeReports !== undefined && !assistsKnownEnough(assistCountsOf(wholeReports))
   const third =
     reports !== undefined && reports.known > 0 && assists > 0
       ? {
-          figure: formatNumber(assists),
-          label: assists === 1 ? 'doelpunt met een assist' : 'doelpunten met een assist',
-          note: `${scope}, uit ${formatNumber(reports.known)} van ${formatNumber(reports.played)} ${reports.played === 1 ? 'wedstrijd' : 'wedstrijden'} met een opstelling`,
+          ...assistFigure(reports, assists, partly),
+          note: `${partly ? `${assistGoalsWords(reports)}, ` : ''}${scope}, uit ${formatNumber(reports.known)} van ${formatNumber(reports.played)} ${reports.played === 1 ? 'wedstrijd' : 'wedstrijden'} met een opstelling`,
         }
       : {
           figure: formatNumber(goals.penalties),
           label: goals.penalties === 1 ? 'strafschop benut' : 'strafschoppen benut',
           note: scope,
         }
+  // A total that only counts what we know says so (#2610).
+  const unknown = goals.goals < goals.allGoals
 
   return [
     {
-      figure: formatNumber(goals.goals),
-      label: goals.goals === 1 ? 'doelpunt van spelers' : 'doelpunten van spelers',
+      figure: unknown
+        ? `${formatNumber(goals.goals)} van de ${formatNumber(goals.allGoals)}`
+        : formatNumber(goals.goals),
+      label: (unknown ? goals.allGoals : goals.goals) === 1 ? 'doelpunt van spelers' : 'doelpunten van spelers',
       note: scope,
     },
     {
@@ -286,6 +297,26 @@ export function playerGoalsKeyFigures(
     },
   ]
 }
+
+/**
+ * The number and the word of the goals with an assist: `partly`, out of the goals of the
+ * matches with a report that can have one (`assistCountsOf`: no penalty, no "Geen assist").
+ */
+function assistFigure(reports: Pick<ReportFigures, 'known' | 'played' | 'players'>, assists: number, partly: boolean) {
+  const { goals } = assistCountsOf(reports)
+  const counted = partly ? goals : assists
+
+  return {
+    figure: partly ? `${formatNumber(assists)} van de ${formatNumber(goals)}` : formatNumber(assists),
+    label: counted === 1 ? 'doelpunt met een assist' : 'doelpunten met een assist',
+  }
+}
+
+/** What the goals of `assistFigure` leave out, in the words of `partlyKnownAssists`. */
+const assistGoalsWords = ({ players }: Pick<ReportFigures, 'players'>) =>
+  players.some((player) => player.goalsWithoutAssist > 0)
+    ? 'van de doelpunten die een assist kunnen hebben'
+    : 'zonder strafschoppen'
 
 /**
  * The key figures of the theme page Historie of Spelers, over all seasons (see

@@ -65,6 +65,7 @@ import {
   leagueResultsOf,
   matchFlowOf,
   overviewOf,
+  partlyKnownScorers,
   quarterLabels,
   type ScoreCount,
   scoreCountsOf,
@@ -1719,6 +1720,7 @@ export function TopScorers({
   empty = 'We hebben nog geen doelpuntenmakers van dit seizoen. Kijk straks nog eens.',
   matches,
   minutes,
+  partly,
   scope,
   scorerMatches,
   season,
@@ -1732,6 +1734,11 @@ export function TopScorers({
    * with that figure, which also makes the table sort. Without it the table has the goals only.
    */
   minutes?: ReadonlyMap<string, number> | undefined
+  /**
+   * The sentence of a season whose scorers we know too few of (see `partlyKnownScorers`):
+   * the table then has no places, and the sentence stands for the count and the line of data.
+   */
+  partly?: string | undefined
   /**
    * The matches each scorer scored in, by the id of the scorer (see `scorerMatchesOf`).
    * A row of a player who has some opens to show them; without this, no row opens.
@@ -1752,11 +1759,13 @@ export function TopScorers({
   return (
     <>
       <Text>
-        {cut
-          ? `De top ${topScorersPlaces} van ${scorers.length} spelers die scoorden`
-          : scorers.length === 1
-            ? '1 speler heeft gescoord'
-            : `${scorers.length} spelers hebben gescoord`}
+        {partly !== undefined
+          ? partly
+          : cut
+            ? `De top ${topScorersPlaces} van ${scorers.length} spelers die scoorden`
+            : scorers.length === 1
+              ? '1 speler heeft gescoord'
+              : `${scorers.length} spelers hebben gescoord`}
       </Text>
       <TopScorersTable
         caption={`${cut ? `De top ${topScorersPlaces} van de doelpuntenmakers` : 'Doelpuntenmakers'} ${scope ?? `van sc Heerenveen in het seizoen ${season}, in ${competitionNames(matches, competition)}`}`}
@@ -1770,8 +1779,9 @@ export function TopScorers({
               }))
         }
         showMinutesPerGoal={minutes !== undefined && !topOnly}
+        showPlaces={partly === undefined}
       />
-      <DataLine missing={[missingData(known, played, 'de doelpuntenmakers')]} />
+      {partly === undefined ? <DataLine missing={[missingData(known, played, 'de doelpuntenmakers')]} /> : null}
     </>
   )
 }
@@ -1831,7 +1841,11 @@ export function TopScorersCard({
   surface: 'default' | 'soft'
 }) {
   const scorers = topScorersOf(matches, competition)
-  const minutes = figures === undefined ? undefined : scorerMinutesOf(matches, competition, figures.players)
+  // `matches` are those of the whole season, which the judgement is over (#2610). Under the
+  // limit there is no column that compares the players.
+  const partly = partlyKnownScorers(matches, competition)
+  const minutes =
+    figures === undefined || partly !== undefined ? undefined : scorerMinutesOf(matches, competition, figures.players)
   const allGoals = scorers.reduce((total, scorer) => total + scorer.goals, 0)
   const sentence = figures === undefined ? undefined : minutesPerGoalSentence(figures, allGoals)
 
@@ -1850,6 +1864,7 @@ export function TopScorersCard({
         {...(seasonOnImage === undefined ? {} : { empty: `Van ${seasonOnImage} kennen we geen doelpuntenmakers.` })}
         matches={matches}
         minutes={minutes}
+        partly={partly}
         scorerMatches={scorerMatches}
         season={season}
       />

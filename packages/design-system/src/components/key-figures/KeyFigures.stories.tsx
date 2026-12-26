@@ -165,6 +165,30 @@ export const ShortInNarrowCard = meta.story({
   ),
 })
 
+export const FiguresWithWords = meta.story({
+  name: 'Een getal dat zegt wat we kennen, in smalle kaarten',
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    for (const number of canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure-number')) {
+      // Nothing sticks out of its card, whether it stays on one line or wraps.
+      await expect(number.scrollWidth).toBeLessThanOrEqual(number.clientWidth + 1)
+    }
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '18rem' }}>
+      <KeyFigures
+        figures={[
+          { figure: '16 van de 104', label: 'doelpunten van spelers', note: 'in alle competities' },
+          { figure: '1.907 van de 2.573', label: 'doelpunten van spelers', note: 'sinds 1990/91' },
+          { figure: '6 van de 50', label: 'doelpunten met een assist', note: 'zonder strafschoppen' },
+          { figure: '3', label: 'eigen doelpunten', note: 'voor ons' },
+        ]}
+      />
+    </div>
+  ),
+})
+
 export const FourInNarrowestColumn = meta.story({
   name: 'Een rij van vier in een heel smalle kolom, onder elkaar',
   play: async ({ canvasElement }) => {

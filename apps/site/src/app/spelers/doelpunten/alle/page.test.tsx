@@ -342,7 +342,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     // The 12 matches of 1998/99 have 78 goals, 2003/04 has 3 and the cup 1. The own goal of the
     // opponent is nobody's goal.
     expect(keyFiguresOf(html)).toEqual([
-      '82 doelpunten van spelers, in alle competities sinds 1998/99',
+      '82 van de 84 doelpunten van spelers, in alle competities sinds 1998/99',
       '14 spelers scoorden, in alle competities sinds 1998/99',
       '1 strafschop benut, in alle competities sinds 1998/99',
       '1 eigen doelpunt, 1 voor ons, 0 tegen ons',

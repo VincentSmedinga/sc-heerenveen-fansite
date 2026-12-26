@@ -6,6 +6,7 @@ import { type CompetitionChoice, countsFor } from './competition'
 import { shootOutOf } from './match-result'
 import {
   keyOf,
+  partlyKnownScorers,
   type ScorerGoal,
   scorerLine,
   scorersByPlace,
@@ -96,6 +97,11 @@ export type ClubTopScorerSeason = {
   incomplete: boolean
   players: [TopScorer, ...TopScorer[]]
   season: string
+  /**
+   * For a season whose scorers we know too few of to name a top scorer (#2610): the sentence
+   * that says of how many goals we know the maker.
+   */
+  unknown?: string
 }
 
 /**
@@ -104,7 +110,9 @@ export type ClubTopScorerSeason = {
  * two cards agree. Players who share the first place are all in the row. A season without a
  * goal of ours by a known scorer has no row, and a season whose competition has no match in
  * the choice has none either. `incomplete` says that some played matches of the season have no
- * scorers, so the top scorer may have scored more.
+ * scorers, so the top scorer may have scored more. A season under the limit of the scorers has
+ * `unknown`: the card and the table then name nobody. Its `players` and `goals` stay what we
+ * know, which the records count (`playerRecordsOf`).
  */
 export function clubTopScorersOf(matches: readonly AllTimeMatch[], choice: CompetitionChoice) {
   const bySeason = new Map<string, AllTimeMatch[]>()
@@ -124,7 +132,15 @@ export function clubTopScorersOf(matches: readonly AllTimeMatch[], choice: Compe
 
     const { known, played } = scorersCoverage([...inSeason], choice)
 
-    rows.push({ goals: first.goals, incomplete: known < played, players: [first, ...rest], season })
+    const unknown = partlyKnownScorers(inSeason, choice)
+
+    rows.push({
+      goals: first.goals,
+      incomplete: known < played,
+      players: [first, ...rest],
+      season,
+      ...(unknown === undefined ? {} : { unknown }),
+    })
   }
 
   return rows.sort((a, b) => b.season.localeCompare(a.season))

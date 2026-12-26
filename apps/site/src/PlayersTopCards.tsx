@@ -14,7 +14,7 @@ import {
 
 import { allPlayersCardLinks } from './all-players-table'
 import { CleanSheetList } from './CleanSheetList'
-import { cleanSheetsOf, scorersByPlace, topScorersOf } from './matches'
+import { cleanSheetsOf, partlyKnownScorers, scorersByPlace, topScorersOf } from './matches'
 import { cleanSheetsSentence, crowdedLabel, firstPlaces, isCrowded } from './players-top'
 import {
   maxMinutesSentence,
@@ -152,9 +152,25 @@ export function ReportShortCard({
   )
 }
 
-/** The card Doelpuntenmakers: the first three places of the goal scorers of the season. */
+/**
+ * The card Doelpuntenmakers: the first three places of the goal scorers of the season, or for a
+ * season whose scorers we know too few of, the sentence that says how many (#2610).
+ */
 export function TopScorersShortCard({ href, matches }: { href: string; matches: PublicMatch[] }) {
   const places = scorersByPlace(topScorersOf(matches, 'all'))
+  const partly = partlyKnownScorers(matches)
+
+  if (places.length > 0 && partly !== undefined) {
+    return (
+      <Card aria-labelledby="kort-doelpuntenmakers" surface="soft">
+        <Heading id="kort-doelpuntenmakers" level={2}>
+          Doelpuntenmakers
+        </Heading>
+        <Text>{partly}</Text>
+        <CardLink href={href}>Alle doelpuntenmakers</CardLink>
+      </Card>
+    )
+  }
 
   return places.length === 0 ? null : (
     <RankedCard

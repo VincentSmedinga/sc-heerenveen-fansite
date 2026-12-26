@@ -861,6 +861,9 @@ Elke speler met een doelpunt in een verslag dat telt, heeft een cijfer (`scorerM
 Beide kolommen zijn te sorteren (`showMinutesPerGoal` van `TopScorersTable`), de tabel begint op doelpunten, en de plaats is het nummer van de rij.
 Onder de tabel staat, alleen als wedstrijden of doelpunten ontbreken, hoeveel doelpunten het cijfer telt (`minutesPerGoalSentence`), en de link "Alle spelers op minuten per doelpunt".
 De kaart op de pagina van een club heeft de kolom niet.
+Kennen we van minder dan 70% van onze doelpunten in het seizoen de maker (`partlyKnownScorers` in `src/matches.ts`, #2610), dan heeft de kaart geen plaatsen en geen minuten, en staat boven de tabel "We kennen de maker van 16 van de 104 doelpunten.".
+De kleine kaart Doelpuntenmakers op Spelers en de kaart "Meer van" het seizoen zeggen dan die zin.
+Het kerngetal "doelpunten van spelers" is "16 van de 104" zodra we een maker missen, en het derde getal "6 van de 50" als het seizoen onder de grens voor assists is.
 De pagina van een club heeft er een korte vorm van, de eerste vijf plaatsen (`topFiveOf` in `src/matches.ts`, met spelers met evenveel doelpunten op één rij), en linkt naar een pagina met alle spelers die tegen de club scoorden (zie _De pagina met alle doelpuntenmakers tegen een club_).
 
 - **De lijst:** `topScorersOf` in `src/matches.ts` telt de doelpunten uit de doelpuntenmakers die bij de wedstrijden horen (`match_goals`), dus er is geen eigen vraag voor.
@@ -873,6 +876,7 @@ De pagina van een club heeft er een korte vorm van, de eerste vijf plaatsen (`to
   Naast het getal staat dezelfde balk als in de stand (`bar.css` in het designsysteem): de lengte is het aandeel van de doelpunten van de topscorer, die de balk vult.
   Direct onder de kop, boven de tabel, staat hoeveel spelers er scoorden, zoals "11 spelers hebben gescoord": dezelfde plek en stijl als bij de nul gehouden.
   Mist van een gespeelde wedstrijd met een doelpunt van ons de doelpuntenmakers, dan staat onder de tabel "Van 2 van de 11 wedstrijden kennen we de doelpuntenmakers niet."
+  Onder de grens van 70% bekende doelpuntenmakers staat die regel er niet: dan zegt de zin boven de tabel van hoeveel doelpunten we de maker kennen.
   De kop van de doelpunten is het pictogram van de doelpunten, met het woord erbij onder de tabel.
   Zonder doelpunten staat er een zin in plaats van een tabel.
 
@@ -1062,6 +1066,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   De kaart toont de 5 nieuwste seizoenen en sorteert niet.
   Boven de tabel staat dan "De clubtopscorer van de laatste 5 seizoenen", en bij vijf of minder het aantal seizoenen.
   Zijn er meer, dan eindigt ze met de link "Alle 37 seizoenen" naar `/spelers/historie/clubtopscorers` (`ListLink`).
+  Een seizoen onder de grens voor doelpuntenmakers heeft "onbekend" en een streepje, met in de voetnoot van hoeveel doelpunten we de maker kennen; bij sorteren op speler of doelpunten staat het onderaan (#2610).
 - **De lijstpagina met de clubtopscorers** (`app/spelers/historie/clubtopscorers`, #2061) toont elk seizoen in dezelfde tabel (`ClubTopScorersTable`), die op elke kolom sorteert (zie _Lijstpagina's_).
   Ze heeft geen keuze van competitie en leest geen `?competitie=`.
   De balk onder het menu houdt Historie aan.

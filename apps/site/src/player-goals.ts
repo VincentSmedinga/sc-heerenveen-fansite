@@ -1,7 +1,7 @@
 import { formatNumber } from '@fansite/design-system/number'
 
 import { type CompetitionChoice, countsFor } from './competition'
-import { type ScoredMatch, scorersCoverage, topScorersOf } from './matches'
+import { type ScoredMatch, scorerGoalsOf, scorersCoverage, topScorersOf } from './matches'
 
 /**
  * What the key figures of the theme page Doelpunten of Spelers count (see
@@ -9,6 +9,8 @@ import { type ScoredMatch, scorersCoverage, topScorersOf } from './matches'
  * choice of competition, from every season or from one.
  */
 export type PlayerGoals = {
+  /** The goals our players scored, with or without a known scorer (see `scorerGoalsOf`). */
+  allGoals: number
   /** The goals of our players, a penalty included, without the own goals of the opponent. */
   goals: number
   /** How many played matches have their scorers, of the `played` ones. */
@@ -49,6 +51,7 @@ export function playerGoalsOf(matches: readonly ScoredMatch[], choice: Competiti
   const { known, played } = scorersCoverage([...matches], choice)
 
   return {
+    allGoals: scorerGoalsOf(matches, choice).total,
     goals: scorers.reduce((sum, scorer) => sum + scorer.goals, 0),
     known,
     ownGoalsAgainst: goals.filter((goal) => !goal.ours && goal.ownGoal).length,

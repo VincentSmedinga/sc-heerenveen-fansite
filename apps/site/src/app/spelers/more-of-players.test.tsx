@@ -117,22 +117,32 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
     const goals = await renderGoals('2026/27')
     const time = await renderTime('2026/27')
 
-    // Doelpunten: how many players scored, and the first place of Doelpuntenmakers.
+    // Doelpunten: we know the scorers of 4 of the 8 goals, so both cards say that (#2610).
+    expect(more).toContain('Doelpunten We kennen de maker van 4 van de 8 doelpunten.')
+    expect(cardText(goals, 'doelpuntenmakers')).toContain('We kennen de maker van 4 van de 8 doelpunten.')
+    expect(cardText(goals, 'doelpuntenmakers')).toContain('Speler doelpunten Wedstrijden Proefman 2 ')
+    // Speeltijd: the first place of Minuten; the card shows his share of the minutes (#1998).
+    expect(more).toContain('Speeltijd De meeste minuten: Luca Oyen, 930.')
+    expect(cardText(time, 'minuten')).toContain('plaats Speler aandeel speeltijd 1 Luca Oyen 86,1% ')
+    // The card says what the pages say they lack.
+    expect(more).toContain('Van 2 van de 14 wedstrijden kennen we de minuten niet.')
+    expect(cardText(time, 'minuten')).toContain('Van 2 van de 14 wedstrijden kennen we de minuten niet.')
+  })
+
+  it('name the same top scorer in a season of which we know every scorer', async () => {
+    // Without the matches whose scorers we don't know, we know every goal.
+    const matches = matchData.matches.filter((match) => match.goalsFor === 0 || match.goals.length > 0)
+
+    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches, season: '2026/27' })
+
+    const more = cardText(await renderPlayers('2026/27'), 'meer-van-het-seizoen')
+    const goals = await renderGoals('2026/27')
+
     expect(more).toContain('Doelpunten 3 spelers scoorden, Proefman 2 keer.')
     expect(text(goals)).toContain('3 spelers scoorden, in alle competities')
     expect(cardText(goals, 'doelpuntenmakers')).toContain(
       'plaats Speler doelpunten minuten per doelpunt Wedstrijden 1 Proefman 2 ',
     )
-    // Speeltijd: the first place of Minuten; the card shows his share of the minutes (#1998).
-    expect(more).toContain('Speeltijd De meeste minuten: Luca Oyen, 930.')
-    expect(cardText(time, 'minuten')).toContain('plaats Speler aandeel speeltijd 1 Luca Oyen 86,1% ')
-    // The card says what the pages say they lack.
-    expect(more).toContain('Van 2 van de 4 wedstrijden kennen we de doelpuntenmakers niet.')
-    expect(more).toContain('Van 2 van de 14 wedstrijden kennen we de minuten niet.')
-    expect(cardText(goals, 'doelpuntenmakers')).toContain(
-      'Van 2 van de 4 wedstrijden kennen we de doelpuntenmakers niet.',
-    )
-    expect(cardText(time, 'minuten')).toContain('Van 2 van de 14 wedstrijden kennen we de minuten niet.')
   })
 
   it('leave the minutes out of the card in a season of which we have one report of the 14 matches', async () => {
@@ -142,8 +152,8 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
     const time = await renderTime('2025/26')
 
     expect(more).toContain('Meer van 2025/26')
-    expect(more).toContain('Doelpunten 3 spelers scoorden, Proefman 2 keer.')
-    expect(cardText(goals, 'doelpuntenmakers')).toContain('plaats Speler doelpunten Wedstrijden 1 Proefman 2 ')
+    expect(more).toContain('Doelpunten We kennen de maker van 4 van de 8 doelpunten.')
+    expect(cardText(goals, 'doelpuntenmakers')).toContain('Speler doelpunten Wedstrijden Proefman 2 ')
     // One report of 14 says nothing about the season, so Meer van and the short cards have no
     // fact from it. The theme page still has the minutes, with what it misses.
     expect(more).not.toContain('Speeltijd')
@@ -173,7 +183,7 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
     const time = await renderTime('2024/25')
 
     expect(more).toContain('Meer van 2024/25')
-    expect(more).toContain('Doelpunten 3 spelers scoorden, Proefman 2 keer.')
+    expect(more).toContain('Doelpunten We kennen de maker van 4 van de 8 doelpunten.')
     expect(more).not.toContain('Speeltijd')
     expect(html).not.toContain('Naar Speeltijd')
     expect(time).toContain('Van 2024/25 hebben we geen opstellingen of minuten.')

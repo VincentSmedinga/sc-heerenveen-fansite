@@ -63,7 +63,8 @@ const widthInEm = (figure: string) =>
  * of a player. It is a list, so a screen reader says how many figures there are, and each item
  * reads as one sentence: "52 doelpunten, in alle competities". The number is plain text and not
  * a heading. key-figures.css sets the cards. A figure stays on one line: in a narrow card the
- * letters get smaller. Four stand two by two, at every width, unless the row is `across`: then
+ * letters get smaller. A figure with words, such as `16 van de 104`, may wrap at a space. Four
+ * stand two by two, at every width, unless the row is `across`: then
  * they stand in one row from 42rem of column, and in a column under 14rem they stand one under
  * the other. Two or three share the row when they fit, and otherwise wrap: three become two
  * and one, never three and one.
@@ -89,6 +90,7 @@ export const KeyFigures = ({ across = false, className, compact = false, figures
               figure.length < 5 && 'hf-key-figure-number-short',
               figure.length >= 5 && 'hf-key-figure-number-long',
               figure.length >= 7 && 'hf-key-figure-number-longer',
+              figure.includes(' ') && 'hf-key-figure-number-words',
             )}
             style={figure.length < 5 ? ({ '--hf-key-figure-width': widthInEm(figure) } as CSSProperties) : undefined}
           >

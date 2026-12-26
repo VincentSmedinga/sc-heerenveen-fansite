@@ -318,6 +318,7 @@ describe('europeKeyFigures', () => {
 
 describe('playerGoalsKeyFigures', () => {
   const goals = (extra: Partial<PlayerGoals> = {}): PlayerGoals => ({
+    allGoals: extra.goals ?? 2123,
     goals: 2123,
     known: 1385,
     ownGoalsAgainst: 42,
@@ -514,5 +515,49 @@ describe('playerHistoryKeyFigures', () => {
 
   it('has no figures without a player', () => {
     expect(playerHistoryKeyFigures({ countries: 0, longest: 0, players: 0, seasons: 0, since: '1990/91' })).toEqual([])
+  })
+})
+
+describe('playerGoalsKeyFigures of totals we know only part of (#2610)', () => {
+  const goals: PlayerGoals = {
+    allGoals: 104,
+    goals: 16,
+    known: 4,
+    ownGoalsAgainst: 0,
+    ownGoalsFor: 0,
+    penalties: 2,
+    played: 34,
+    scorers: 9,
+  }
+  const reports = (assists: number, without = 0) => ({
+    known: 34,
+    played: 34,
+    players: [
+      reportPlayer(1, 'Pier Proef', { assists, goals: 52 + without, goalsWithoutAssist: without, penalties: 2 }),
+    ],
+  })
+  const figures = (figure: ReturnType<typeof reports>, whole = figure) =>
+    playerGoalsKeyFigures(goals, 'all', ['Eredivisie'], undefined, figure, whole)
+
+  it('says out of how many goals the goals of the players are', () => {
+    expect(figures(reports(6))[0]).toMatchObject({ figure: '16 van de 104', label: 'doelpunten van spelers' })
+    expect(playerGoalsKeyFigures({ ...goals, goals: 104 }, 'all', [])[0]!.figure).toBe('104')
+  })
+
+  it('counts the assists out of the goals that can have one, under the limit', () => {
+    expect(figures(reports(6))[2]).toEqual({
+      figure: '6 van de 50',
+      label: 'doelpunten met een assist',
+      note: 'zonder strafschoppen, in alle competities, uit 34 van 34 wedstrijden met een opstelling',
+    })
+    expect(figures(reports(6, 3))[2]!.note).toMatch(/^van de doelpunten die een assist kunnen hebben, /)
+  })
+
+  it('has only the number at exactly 70% and above, and judges on the whole season', () => {
+    expect(figures(reports(35))[2]!.figure).toBe('35')
+    expect(figures(reports(34))[2]!.figure).toBe('34 van de 50')
+    // The choice has every assist, the season does not.
+    expect(figures(reports(50), reports(6))[2]!.figure).toBe('50 van de 50')
+    expect(figures(reports(6), reports(35))[2]!.figure).toBe('6')
   })
 })

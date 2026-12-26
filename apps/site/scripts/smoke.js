@@ -2055,12 +2055,17 @@ await withEmptyDatabase((database) =>
     )
     const playerGoalsFigures = keyFiguresOf(playerGoalsHtml)
     assert.equal(playerGoalsFigures.length, 4)
-    assert.match(playerGoalsFigures[0], /^\d+ (?:doelpunt|doelpunten) van spelers, in alle competities$/)
+    // "16 van de 104" when we don't know every scorer, and "6 van de 50" assists under the
+    // limit of the assists (#2610).
+    assert.match(
+      playerGoalsFigures[0],
+      /^\d+(?: van de \d+)? (?:doelpunt|doelpunten) van spelers, in alle competities$/,
+    )
     assert.match(playerGoalsFigures[1], /^\d+ spelers? scoorde[n]?, in alle competities$/)
     // The third figure comes from the reports (#2311), so its note says from how many matches.
     assert.match(
       playerGoalsFigures[2],
-      /^\d+ (?:doelpunt|doelpunten) met een assist, in alle competities, uit \d+ van \d+ wedstrijden? met een opstelling$/,
+      /^\d+(?: van de \d+)? (?:doelpunt|doelpunten) met een assist, (?:zonder strafschoppen, |van de doelpunten die een assist kunnen hebben, )?in alle competities, uit \d+ van \d+ wedstrijden? met een opstelling$/,
     )
     assert.match(playerGoalsFigures[3], /^\d+ eigen (?:doelpunt|doelpunten), \d+ voor ons, \d+ tegen ons$/)
     assert.match(playerGoalsHtml, closedSourcesDisclosure)
@@ -2068,7 +2073,10 @@ await withEmptyDatabase((database) =>
     // the season leads there.
     assert.doesNotMatch(playerGoalsHtml, /<p>Sinds /)
     const playerGoalsLeague = await (await fetch(`${origin}/spelers/doelpunten?competitie=eredivisie`)).text()
-    assert.match(keyFiguresOf(playerGoalsLeague)[0], /^\d+ (?:doelpunt|doelpunten) van spelers, in de Eredivisie$/)
+    assert.match(
+      keyFiguresOf(playerGoalsLeague)[0],
+      /^\d+(?: van de \d+)? (?:doelpunt|doelpunten) van spelers, in de Eredivisie$/,
+    )
     assert.equal((await fetch(`${origin}/spelers/doelpunten?competitie=onzin`)).status, 404)
     assert.equal((await fetch(`${origin}/spelers/doelpunten/2099-00`)).status, 404)
     assert.equal((await fetch(`${origin}/spelers/doelpunten/onzin`)).status, 404)
@@ -2108,7 +2116,7 @@ await withEmptyDatabase((database) =>
     assert.match(allGoalsHtml, /<th class="hf-top-scorers-years-column" scope="col">Jaren<\/th>/)
     assert.match(
       keyFiguresOf(allGoalsHtml)[0],
-      /^\d+ (?:doelpunt|doelpunten) van spelers, in alle competities sinds \d{4}\/\d{2}$/,
+      /^\d+(?: van de \d+)? (?:doelpunt|doelpunten) van spelers, in alle competities sinds \d{4}\/\d{2}$/,
     )
     assert.match(allGoalsHtml, closedSourcesDisclosure)
     // The line under the key figures goes the other way: it says where they start and links to
