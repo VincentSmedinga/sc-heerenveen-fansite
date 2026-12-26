@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { seasonOf } from '@fansite/db/season'
 import { notFound } from 'next/navigation'
 import { Fragment } from 'react'
 
@@ -77,7 +78,9 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
     {},
     europe.referees.slice(0, recentRefereeCount).flatMap((referee) => referee.matches.map((match) => ({ match }))),
   )
-  const crowds = <AttendanceRecordsCard competition={competition} matches={matches} since={since} />
+  const crowds = (
+    <AttendanceRecordsCard competition={competition} current={seasonOf(new Date())} matches={matches} since={since} />
+  )
   const europeCard = <EuropeanRefereesCard {...europe} reportHrefs={reportHrefs} top />
 
   const awayMatches = await readAwayStadiumMatches(allAroundPath)

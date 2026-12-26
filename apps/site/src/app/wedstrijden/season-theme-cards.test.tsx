@@ -138,6 +138,10 @@ describe('the cards of the theme pages of a season', () => {
       expect(places, parts.join(' | ')).toEqual([...places].sort((a, b) => a - b))
     }
 
+    it('links the streaks of the current season to all its matches', async () => {
+      expect(section(await render(), 'reeksen')).toContain('href="/wedstrijden"')
+    })
+
     it('has the explanation of the streaks under the heading and above the table', async () => {
       expectInOrder(section(await render(), 'reeksen'), ['</h2>', 'Aantal wedstrijden achter elkaar', '<table'])
     })

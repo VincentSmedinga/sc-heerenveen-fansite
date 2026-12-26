@@ -1629,7 +1629,7 @@ export function StandingsCard({ data, now }: { data: MatchData; now: Date }) {
  * A season that is over (it has a `season`) has no column for how the streaks stand now: the
  * streak it ended with doesn't change any more and says little. It has no latest five matches
  * either, which are no more special at the end of a season than any other five. Its texts name
- * the season, not "this season".
+ * the season, not "this season". Under the latest five is a link to every match of the season.
  *
  * With `saysEveryMatch`, the last line of the card says that it counts every match of the
  * season, as on the theme page Seizoen, where the other cards count the league. It only goes
@@ -1697,6 +1697,11 @@ export function StreaksCard({
             </>
           )}
           {saysEveryMatch && <DataLine limits={['alle wedstrijden van het seizoen']} />}
+          {!over && (
+            <ListLink competition="all" path="/wedstrijden">
+              Alle wedstrijden van dit seizoen
+            </ListLink>
+          )}
         </>
       )}
     </Card>

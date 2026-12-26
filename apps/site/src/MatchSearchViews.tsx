@@ -1,5 +1,6 @@
 import type { SearchableMatch } from '@fansite/db/match-search'
 
+import { seasonOf } from '@fansite/db/season'
 import {
   Button,
   CardLink,
@@ -42,6 +43,8 @@ import {
 } from './match-search'
 import { MatchLegend, MatchLine } from './MatchViews'
 import { opponentsPath } from './opponents'
+import { matchesPath } from './season-page'
+import { seasonAddress } from './seasons'
 
 /** The id of the form. */
 const formId = 'wedstrijden-zoeken'
@@ -314,7 +317,16 @@ export function MatchSearchResults({
           )}
           {result.seasons.map((group) => (
             <Page.Cell key={group.season ?? 'alle'}>
-              {group.season !== undefined && <Heading level={3}>{group.season}</Heading>}
+              {group.season !== undefined && (
+                <Heading level={3}>
+                  <Link href={seasonAddress(matchesPath, group.season, seasonOf(now))}>
+                    <Text as="span" className="hf-visually-hidden">
+                      Wedstrijden van{' '}
+                    </Text>
+                    {group.season}
+                  </Link>
+                </Heading>
+              )}
               <List role="list">
                 {group.matches.map((match) => (
                   <List.Item key={match.id}>

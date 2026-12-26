@@ -114,6 +114,15 @@ describe('the card Mijlpalen', () => {
     expect(rowsOf(card())[2]).toEqual(['500e doelpunt', 'We kennen de wedstrijd nietSeizoen 2007/08'])
   })
 
+  it('links the season of an unknown match to its matches, and leaves a season without one as text', () => {
+    const rows: Milestone[] = [{ kind: 'goals', match: undefined, number: 500, season: '2021/22' }]
+
+    expect(card({ matches: [matchOf({ season: '2021/22' })], rows })).toContain(
+      'Seizoen <a href="/wedstrijden/2021-22#uitslagen"><span class="hf-visually-hidden">Wedstrijden van </span>2021/22</a>',
+    )
+    expect(card({ matches: [], rows })).not.toContain('<a href="/wedstrijden')
+  })
+
   it('has two columns and no button Toon meer: the day is in the cell of the match', () => {
     const html = card()
 

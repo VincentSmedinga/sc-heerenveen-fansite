@@ -273,7 +273,9 @@ describe('the page Zoeken in wedstrijden', () => {
     // The range and the order are left out for now.
     expect(html).not.toContain('1–1 van 1')
     expect(html).not.toContain('Volgorde')
-    expect(html).toContain('>2001/02</h3>')
+    expect(html).toContain(
+      '<h3 class="hf-heading-3"><a href="/wedstrijden/2001-02"><span class="hf-visually-hidden">Wedstrijden van </span>2001/02</a></h3>',
+    )
     expect(html).toContain('href="/tegenstanders/testdorp-fc">Alles over Testdorp FC bij Tegenstanders</a>')
     // A search leaves the rows as they are, and the closed row says what is chosen.
     expect(

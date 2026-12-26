@@ -360,6 +360,18 @@ describe('DataTable with text', () => {
     expect(second?.querySelector('.hf-visually-hidden')).toBeNull()
   })
 
+  it('puts the hidden text before the header in the link of a row with numbers too', () => {
+    render(
+      <DataTable
+        caption="Eindstanden"
+        columns={['Seizoen', 'Plek']}
+        rows={[{ cells: [4], header: '2024/25', href: '/2024-25', linkPrefix: 'Eindstand van' }]}
+      />,
+    )
+
+    expect(screen.getByRole('link').textContent).toBe('Eindstand van 2024/25')
+  })
+
   it('aligns a column with a bar to the end and puts its header over the number and the bar', () => {
     render(
       <DataTable

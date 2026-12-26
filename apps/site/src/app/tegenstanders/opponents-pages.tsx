@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { seasonOf } from '@fansite/db/season'
 import { Heading, Page, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
@@ -465,7 +466,7 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
               search={search}
               slug={slug}
             />
-            <ClubPlacesCard name={club.name} places={loaded.places} />
+            <ClubPlacesCard current={seasonOf(new Date())} name={club.name} places={loaded.places} />
             <ClubAttendanceCard
               attendance={attendance}
               choice={competition}
