@@ -188,6 +188,7 @@ describe('the columns of the other tables that hide some (#1782)', () => {
         places={[]}
         seasons={['2026/27']}
         tallies={new Map([['2026/27', { drawn: 1, goalsAgainst: 1, goalsFor: 2, lost: 1, won: 1 }]])}
+        unknownResults={new Map()}
       />,
     )
 

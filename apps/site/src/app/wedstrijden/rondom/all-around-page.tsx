@@ -34,10 +34,9 @@ export const allAroundMetadata = (): Promise<Metadata> => themeAllSeasonsMetadat
  * Rondom of all seasons since 1990/91, `/wedstrijden/rondom/alle`: the theme page of a season
  * (see AroundPage) with every card counting every match. Toeschouwers has a line with the
  * average of each season in place of the bar for each match, Scheidsrechters in
- * Nederland shows its top (#2244), and there is no Formaties. The referees of the Netherlands
- * stand in the first column; the second has Scheidsrechters in Europa (#2243) and under it
- * Toeschouwers. With a choice without Dutch referees, such as Europe, the card of Europe
- * stands in the first column. A value of `?competitie=` that
+ * Nederland shows its top (#2244), and there is no Formaties. The wide column has
+ * Toeschouwers and under it the referees of the Netherlands; the narrow one has
+ * Scheidsrechters in Europa (#2243) and Stadions. A value of `?competitie=` that
  * is not known, or given twice, is the page "niet gevonden".
  */
 export async function AllAroundPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -89,29 +88,28 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
     stadiums.known > 0 ? (
       <StadiumsCard {...stadiums} surface="default" total={awayStadiumsOf(awayMatches, 'all').stadiums} />
     ) : undefined
-  // The Dutch referees stand in the first column, or else the cards of Europe or the crowds.
-  // Stadions stands under the referees of Europe, in the second column.
-  const main =
-    referees.known > 0
-      ? {
-          cards: (
-            <RefereesCard
-              {...referees}
-              refereeLink={search.referee}
-              surface="default"
-              top
-              total={dutchRefereesOf(matches, 'all').referees}
-            />
-          ),
-          label: 'De scheidsrechters in Nederland',
-        }
-      : europe.referees.length > 0
-        ? { cards: europeCard, label: 'De scheidsrechters in Europa' }
-        : { cards: crowds, label: 'De toeschouwers' }
+  // Toeschouwers stands first in the wide column, above the referees of the Netherlands.
+  // The referees of Europe and Stadions stand in the narrow one.
+  const main = {
+    cards: (
+      <>
+        {crowds}
+        {referees.known > 0 && (
+          <RefereesCard
+            {...referees}
+            refereeLink={search.referee}
+            surface="default"
+            top
+            total={dutchRefereesOf(matches, 'all').referees}
+          />
+        )}
+      </>
+    ),
+    label: sentenceOf(['de toeschouwers', ...(referees.known > 0 ? ['de scheidsrechters in Nederland'] : [])]),
+  }
   const sideParts = [
-    ...(referees.known > 0 && europe.referees.length > 0 ? [{ card: europeCard, label: 'Europa' }] : []),
+    ...(europe.referees.length > 0 ? [{ card: europeCard, label: 'de scheidsrechters in Europa' }] : []),
     ...(stadiumsCard === undefined ? [] : [{ card: stadiumsCard, label: 'de stadions' }]),
-    ...(referees.known > 0 || europe.referees.length > 0 ? [{ card: crowds, label: 'de toeschouwers' }] : []),
   ]
   const side =
     sideParts.length === 0
@@ -130,7 +128,6 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
   return (
     <ThemePage
       choices={choices}
-      columns="equal"
       credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={sourceOf(matches)} />}
       figures={aroundKeyFigures(
         {

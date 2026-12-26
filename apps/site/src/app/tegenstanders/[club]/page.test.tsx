@@ -1602,7 +1602,7 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
     expect(plain(cardOf(await render()))).not.toContain('kennen we')
   })
 
-  it('keeps the table in an uitklapper, with Niet bekend for an unknown number', async () => {
+  it('keeps the table in an uitklapper, with a quiet dash for an unknown number', async () => {
     withCrowds([24000, null, 20000, 18000, 16000])
 
     const card = cardOf(await render())
@@ -1610,7 +1610,8 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
     expect(card).toContain('<details')
     expect(card).toContain('<summary>Per thuiswedstrijd')
     expect(card).toContain('<table')
-    expect(plain(card)).toContain('Niet bekend')
+    expect(plain(card)).toContain('niet bekend')
+    expect(plain(card)).toContain('Een streepje: van die wedstrijd kennen we het aantal niet.')
     expect(plain(card)).toContain('24.000')
   })
 

@@ -91,8 +91,9 @@ describe('SquadAgeCard', () => {
     expect(container.querySelector('.hf-bar-chart a')).toBeNull()
   })
 
-  it('says Onbekend in the table for a season without an age', () => {
-    expect(card().querySelector('tbody')?.textContent).toContain('1993/942Onbekend')
+  it('has a quiet dash in the table for a season without an age', () => {
+    expect(card().querySelector('tbody')?.textContent).toContain('1993/942–niet bekend')
+    expect(card().textContent).toContain('Een streepje: van dat seizoen kennen we te weinig geboortedatums.')
   })
 
   it('has a dash in the table for a season with one or two known birth dates, and no point', () => {
@@ -106,8 +107,7 @@ describe('SquadAgeCard', () => {
       />,
     ).container
 
-    expect(container.querySelector('tbody')?.textContent).toContain('1995/963–')
-    expect(container.querySelector('tbody')?.textContent).not.toContain('1995/963Onbekend')
+    expect(container.querySelector('tbody')?.textContent).toContain('1995/963–niet bekend')
   })
 
   it('has the columns Seizoen, Spelers and Leeftijd, with Spelers behind Toon meer on the narrowest screens', () => {

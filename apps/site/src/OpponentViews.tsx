@@ -36,7 +36,7 @@ import { formatNumber } from '@fansite/design-system/number'
 import type { MatchLinks } from './match-links'
 
 import { type CompetitionChoice, competitionWords } from './competition'
-import { counted, DataLine, missingData } from './DataLine'
+import { counted, DataLine, missingData, unknownCrowdDash } from './DataLine'
 import { ListLink } from './ListPage'
 import { creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
 import { type MatchPage, matchPageKey, pageProps } from './match-pages'
@@ -270,8 +270,10 @@ export function ClubMeetingsCard({
  * is on top. The points sort clubs with the same number in the order of the cards Het
  * makkelijkst and Het moeilijkst (see `pointsSortValues`). The line under the table says how
  * many clubs it has, and with a season that gave two points for a win among them that a win
- * counts three there all the same. There is no pagination: the list is one page. It is the
- * main content of the page, so it has the white surface.
+ * counts three there all the same. A 0 of a club with a match of which we don't know the
+ * result is the quiet dash, which sorts last, and the line says how many such results there are
+ * and what the dash means. There is no pagination: the list is one page. It is the main content
+ * of the page, so it has the white surface.
  */
 export function ClubsCard({
   address,
@@ -290,6 +292,38 @@ export function ClubsCard({
   since: string
 }) {
   const pointsOrder = pointsSortValues(records)
+  const unknown = records.reduce((total, record) => total + record.unknown, 0)
+  // A 0 of a club with a match of which we don't know the result may not be a 0.
+  const figure = (record: PublicClubRecord, value: number, cell: DataTableCell = value): DataTableCell =>
+    value === 0 && record.unknown > 0 ? { missing: 'niet bekend' } : cell
+  const rows = records.map((record, index) => ({
+    cells: [
+      figure(record, record.played),
+      figure(record, record.won),
+      figure(record, record.drawn),
+      figure(record, record.lost),
+      // Clubs with the same points sort in the order of the cards.
+      figure(record, pointsOf(record), {
+        sortValue: pointsOrder[index] ?? 0,
+        text: formatNumber(pointsOf(record)),
+      }),
+      figure(record, goalDifference(record), {
+        sortValue: goalDifference(record),
+        text: signedNumber(goalDifference(record)),
+      }),
+    ],
+    record,
+  }))
+  const dashed = rows.some(({ cells }) => cells.some((cell) => typeof cell === 'object' && cell.missing !== undefined))
+  const sentences = [
+    recordsCountTwoPointSeason(records) ? stillThreePoints : undefined,
+    unknown === 0
+      ? undefined
+      : unknown === 1
+        ? 'Van 1 wedstrijd kennen we de uitslag niet. Die telt niet mee.'
+        : `Van ${formatNumber(unknown)} wedstrijden kennen we de uitslag niet. Die tellen niet mee.`,
+    dashed ? 'Een streepje: dat cijfer kennen we niet.' : undefined,
+  ].filter((sentence) => sentence !== undefined)
 
   return (
     <Card aria-labelledby="alle-tegenstanders">
@@ -305,16 +339,8 @@ export function ClubsCard({
               caption={`De tegenstanders van sc Heerenveen, van A tot Z, met onze uitslagen tegen elk${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}`}
               columns={clubColumns}
               legend={clubLegend}
-              rows={records.map((record, index) => ({
-                cells: [
-                  record.played,
-                  record.won,
-                  record.drawn,
-                  record.lost,
-                  // Clubs with the same points sort in the order of the cards.
-                  { sortValue: pointsOrder[index] ?? 0, text: formatNumber(pointsOf(record)) },
-                  { sortValue: goalDifference(record), text: signedNumber(goalDifference(record)) },
-                ],
+              rows={rows.map(({ cells, record }) => ({
+                cells,
                 display: (
                   <>
                     <PlayerName
@@ -336,7 +362,7 @@ export function ClubsCard({
             choice={choice}
             clubs={records.length}
             competitions={competitions}
-            sentence={recordsCountTwoPointSeason(records) ? stillThreePoints : undefined}
+            sentence={sentences.length === 0 ? undefined : sentences.join(' ')}
             since={since}
           />
         </>
@@ -427,7 +453,7 @@ export function ClubAttendanceCard({
   // A match without a number sorts last, whichever way the column is sorted.
   const cell = (value: null | number): DataTableCell =>
     value === null
-      ? { sortValue: null, text: 'Niet bekend' }
+      ? { missing: 'niet bekend' }
       : { sortValue: value, text: value === 0 ? 'Zonder publiek' : formatNumber(value) }
 
   const crowdTable = (
@@ -477,6 +503,7 @@ export function ClubAttendanceCard({
         ) : (
           crowdTable
         )}
+        {slots.some((slot) => slot.attendance === null) && <Text appearance="meta">{unknownCrowdDash}</Text>}
       </Disclosure>
       {missing}
     </Card>

@@ -189,7 +189,10 @@ export function PlacePerRoundCard({
                 columns={['Ronde', { abbreviation: '#', key: true, name: 'plek' }, tableColumns.points]}
                 key={from}
                 rows={rows.map(({ place, round }) => ({
-                  cells: place === null ? ['–', '–'] : [String(place.position), String(place.points)],
+                  cells:
+                    place === null
+                      ? [{ missing: 'niet bekend' }, { missing: 'niet bekend' }]
+                      : [String(place.position), String(place.points)],
                   display: (
                     <>
                       <Text appearance="meta" as="span">
@@ -219,6 +222,9 @@ export function PlacePerRoundCard({
             {missingText}
           </Text>
         ) : null}
+        {shown.some(({ place }) => place === null) && (
+          <Text appearance="meta">Een streepje: de plek na die ronde kennen we niet.</Text>
+        )}
       </Disclosure>
       <EredivisieOnly />
     </Card>
