@@ -14,3 +14,4 @@
 - **Alternatieven:** een vaste clubkolom en zijwaarts scrollen (alle cijfers blijven, maar punten en doelsaldo staan buiten beeld, en het scrollgebied vraagt om een toetsenbordstop en een naam); de compacte dichtheid van de tokens (tekst van 15 px, onder de lopende tekst, en maar 133 px voor de club); twee regels per club (leest het best, maar vraagt een andere opbouw dan een tabel en sorteren met een keuzelijst).
 - **Niet in dit besluit:** onthouden welke stand de knop had tussen twee bezoeken, en andere tabellen met zes cijfers.
 - **Later:** sinds 30 november 2026 verbergt `DataTable.More` zijn kolommen onder 25rem in plaats van 24rem (#1782); zie _Een tabel die niet past verbergt een kolom en wordt niet krapper_ in `designsysteem/`.
+- **Later:** sinds 26 december 2026 verbergt de CSS de kolommen al bij het eerste beeld waar JavaScript aanstaat; zie _Kolommen achter "Toon meer" en de knop Toon van de seizoenkiezer zijn meteen weg_ (#2627).

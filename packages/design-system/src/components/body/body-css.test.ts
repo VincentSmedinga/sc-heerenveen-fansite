@@ -72,7 +72,8 @@ describe('the one place for hyphens', () => {
 
     expect(own).toEqual({
       'body/body.css': 1,
-      'data-table/data-table.css': 3,
+      // One of them is the closed table of "Toon meer" before the script has run.
+      'data-table/data-table.css': 4,
       // The names above the columns, once for each width of a row on one line.
       'input-table/input-table.css': 2,
       'match-pitch/pitch-player.css': 1,

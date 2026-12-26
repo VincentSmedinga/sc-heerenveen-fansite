@@ -25,8 +25,8 @@ const closedMore = '.hf-data-table-more[data-ready]:not([data-open], .hf-card-sh
 const forPaper = () => {
   let rest = css
 
-  for (let start = rest.indexOf('@media screen {'); start !== -1; start = rest.indexOf('@media screen {')) {
-    let end = start + '@media screen {'.length
+  for (let start = rest.indexOf('@media screen'); start !== -1; start = rest.indexOf('@media screen')) {
+    let end = rest.indexOf('{', start) + 1
 
     for (let depth = 1; depth > 0 && end < rest.length; end += 1) {
       depth += rest[end] === '{' ? 1 : rest[end] === '}' ? -1 : 0
@@ -192,6 +192,40 @@ describe('data-table.css', () => {
     )
   })
 
+  it('hides the columns from the first paint where script is on, with the place of an unseen button (#2627)', () => {
+    const start = flat.indexOf('@media screen and (scripting: enabled) {')
+
+    expect(start).not.toBe(-1)
+
+    const early = flat.slice(start)
+
+    for (const [width, column] of [
+      ['25rem', 'hf-more-column'],
+      ['21rem', 'hf-more-narrow'],
+      ['18rem', 'hf-more-narrowest'],
+    ]) {
+      expect(early).toMatch(
+        new RegExp(
+          `@container hf-data-table-more \\(inline-size < ${width}\\) \\{ \\.hf-data-table-more:not\\(\\[data-ready\\]\\):has\\(th\\.${column}\\) \\.hf-data-table-more-button \\{ display: inline-block; visibility: hidden; \\} \\.hf-data-table-more:not\\(\\[data-ready\\]\\) \\.${column} \\{ display: none; \\}`,
+          'u',
+        ),
+      )
+    }
+  })
+
+  it('gives a header that will be a button to sort the width of that button, before and after', () => {
+    expect(flat).toContain('.hf-data-table-sortable thead th:not(:first-child) { min-inline-size: 1.5rem; }')
+  })
+
+  it('keeps a name beside its flag before the script has run, by outweighing the rule without script', () => {
+    // The rule that puts it under the flag has `:is([data-open], :not([data-ready]))` and
+    // `:not(.hf-card-share-copy *)`; a single `:not` with both would count as one class less,
+    // and the lint would merge two plain `:not`s.
+    expect(flat).toContain(
+      '.hf-data-table-more:is(:not([data-ready])):not(.hf-card-share-copy *) :is(.hf-data-table, .hf-bar-table) tbody th :is(.hf-player-name-numbered, .hf-player-name-link, .hf-country-name) { flex-wrap: nowrap; }',
+    )
+  })
+
   it('shows the button only at a width where a column of the table is hidden', () => {
     const buttons = [
       ...css
@@ -206,8 +240,9 @@ describe('data-table.css', () => {
       ['21rem', 'hf-more-narrow'],
       ['18rem', 'hf-more-narrowest'],
     ])
-    // No other rule shows it.
-    expect(css.match(/\.hf-data-table-more-button \{\s*display: inline-block;/gu)).toHaveLength(3)
+    // No other rule shows it: three of these, and three that keep its place before the script
+    // has run (the test above).
+    expect(css.match(/\.hf-data-table-more-button \{\s*display: inline-block;/gu)).toHaveLength(6)
   })
 
   it('puts small tables side by side only as far as they fit, by the width of their place and not the screen', () => {

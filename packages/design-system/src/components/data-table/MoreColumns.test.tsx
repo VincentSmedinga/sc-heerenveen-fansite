@@ -58,10 +58,11 @@ describe('DataTable.More', () => {
     ).toEqual(['hf-more-narrow', 'hf-more-narrowest', 'hf-more-column', undefined])
   })
 
-  it('sends the whole table without JavaScript: no data-ready, so the CSS hides nothing', () => {
+  it('sends the button but no data-ready, so the CSS goes by whether script is on', () => {
     const html = renderToStaticMarkup(table)
 
-    expect(html).not.toContain('<button')
+    // The button has its place from the first paint; data-table.css hides it until it works.
+    expect(html).toContain('<button')
     expect(html).not.toContain('data-ready')
     expect(html).not.toContain('data-open')
     expect(html).toContain('hf-more-column')

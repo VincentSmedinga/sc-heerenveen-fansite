@@ -14,3 +14,4 @@
 - **Alternatieven:** een zoekopdracht (`?seizoen=`), die op elke pagina en bij de schakelaar van #406 werkt zonder omleidingen als #431 de pagina's verplaatst (de projecteigenaar koos het pad).
   Een rij met links (36 seizoenen passen niet).
   Een eigen pagina per seizoen met een lijst (een tik extra).
+- **Later:** sinds 26 december 2026 is de knop "Toon" waar JavaScript aanstaat al bij het eerste beeld weg; zie _Kolommen achter "Toon meer" en de knop Toon van de seizoenkiezer zijn meteen weg_ (#2627).
