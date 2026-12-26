@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, exists, gte, inArray, isNotNull, not, notExists, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, exists, gte, inArray, isNotNull, not, notExists, or, sql } from 'drizzle-orm'
 import { QueryBuilder, union } from 'drizzle-orm/mysql-core'
 
 import type { Database } from './client.ts'
@@ -11,6 +11,7 @@ import {
   matchGoals,
   matchPlayerRatings,
   matchSubstitutions,
+  oldSeasonRatings,
   type Person,
   persons,
   personSlugLength,
@@ -222,18 +223,51 @@ export async function playerCleanSheetSlugs(db: Pick<Database, 'select'>): Promi
 }
 
 /**
- * The slugs of now of every person with a page of the ratings of fans (#2647): at least one
- * match in which he got `minimumRatings` ratings or more. One query, for the sitemap.
+ * The slugs of now of every person with a page of the ratings of fans (#2647): more than
+ * `lastMatchesShown` matches with `minimumRatings` ratings or more, and a card to link from,
+ * so a season with `minimumMatches` of them or a season rating of the old fansite. Two queries,
+ * for the sitemap.
  */
-export async function playerRatingSlugs(db: Pick<Database, 'select'>, minimumRatings: number): Promise<string[]> {
-  const rows = await db
-    .select({ slug: persons.slug })
-    .from(matchPlayerRatings)
-    .innerJoin(players, eq(players.id, matchPlayerRatings.playerId))
-    .innerJoin(persons, eq(persons.id, players.personId))
-    .where(and(gte(matchPlayerRatings.ratingCount, minimumRatings), isNotNull(persons.slug), hasPlayer()))
+export async function playerRatingSlugs(
+  db: Pick<Database, 'select'>,
+  limits: { lastMatchesShown: number; minimumMatches: number; minimumRatings: number },
+): Promise<string[]> {
+  const [perSeason, old] = await Promise.all([
+    db
+      .select({ matches: count(), season: matches.season, slug: persons.slug })
+      .from(matchPlayerRatings)
+      .innerJoin(matches, eq(matches.id, matchPlayerRatings.matchId))
+      .innerJoin(players, eq(players.id, matchPlayerRatings.playerId))
+      .innerJoin(persons, eq(persons.id, players.personId))
+      .where(and(gte(matchPlayerRatings.ratingCount, limits.minimumRatings), isNotNull(persons.slug), hasPlayer()))
+      .groupBy(persons.slug, matches.season),
+    db
+      .select({ slug: persons.slug })
+      .from(oldSeasonRatings)
+      .innerJoin(players, eq(players.id, oldSeasonRatings.playerId))
+      .innerJoin(persons, eq(persons.id, players.personId)),
+  ])
+  const oldRated = new Set(old.map(({ slug }) => slug))
+  const found = new Map<string, { card: boolean; matches: number }>()
 
-  return slugsOf(rows)
+  for (const row of perSeason) {
+    if (row.slug === null) {
+      continue
+    }
+
+    const before = found.get(row.slug) ?? { card: oldRated.has(row.slug), matches: 0 }
+
+    found.set(row.slug, {
+      card: before.card || row.matches >= limits.minimumMatches,
+      matches: before.matches + row.matches,
+    })
+  }
+
+  return slugsOf(
+    [...found].flatMap(([slug, { card, matches: counted }]) =>
+      card && counted > limits.lastMatchesShown ? [{ slug }] : [],
+    ),
+  )
 }
 
 /** The slugs of now of every person with a page, for the sitemap. */

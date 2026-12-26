@@ -128,6 +128,7 @@ export async function addPersons() {
     await addAgainst(db)
     await addLineups(db)
     await addCleanSheet(db)
+    await addRatings(db)
     // The site gives the addresses when it starts, before these persons were there.
     await updatePlayerAddresses(db)
   } finally {
@@ -213,18 +214,6 @@ async function addCleanSheet(db: ReturnType<typeof connect>['db']) {
     sourceName: 'Verzonnen Verdediger',
     starter: true,
   })
-  // Ratings of fans in one match, so he has the page with all of them (#2647). His page has no
-  // card for it, which needs a season of three such matches.
-  if (player !== undefined) {
-    await db.insert(matchPlayerRatings).values({
-      average: '7.40',
-      matchId: match.id,
-      playerId: player.id,
-      ratingCount: 6,
-      source: 'fans',
-      spread: '1.00',
-    })
-  }
   await fillLineUp(db, match.id)
 }
 
@@ -318,6 +307,43 @@ async function addAgainst(db: ReturnType<typeof connect>['db']) {
       shirtNumber: 99,
       sourceName: forwardOpponentName,
       starter: true,
+    })),
+  )
+}
+
+/**
+ * Ratings of fans for the forward in six matches of the season before the current one, one more
+ * than his card lists, so he has the page with all of them (#2647). Nothing is added when there
+ * are fewer such matches, as in a development database without the made-up season.
+ */
+async function addRatings(db: ReturnType<typeof connect>['db']) {
+  const now = new Date()
+  // The season of `earlierSeason()` in earlier-season.ts, which this file does not import.
+  const season = seasonOf(new Date(Date.UTC(now.getUTCFullYear() - 1, now.getUTCMonth(), now.getUTCDate())))
+  const [player] = await db
+    .select({ id: players.id })
+    .from(players)
+    .innerJoin(persons, eq(persons.id, players.personId))
+    .where(and(eq(persons.name, 'Verzonnen Aanvaller'), eq(players.season, season)))
+  const played = await db
+    .select({ id: matches.id })
+    .from(matches)
+    .where(and(eq(matches.season, season), eq(matches.status, 'played')))
+    .orderBy(asc(matches.id))
+    .limit(6)
+
+  if (player === undefined || played.length < 6) {
+    return
+  }
+
+  await db.insert(matchPlayerRatings).values(
+    played.map(({ id }) => ({
+      average: '7.40',
+      matchId: id,
+      playerId: player.id,
+      ratingCount: 6,
+      source: 'fans' as const,
+      spread: '1.00',
     })),
   )
 }

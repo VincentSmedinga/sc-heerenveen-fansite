@@ -24,7 +24,7 @@ import { entryOfPerson } from './player-entries'
 import { type PlayerFixedFacts, playerFixedFacts } from './player-fixed-facts'
 import { introductionOfPerson, type PlayerIntroduction } from './player-introductions'
 import { type NameParts, personNameParts, splitPersonName } from './player-name'
-import { minimumRatings } from './player-ratings'
+import { lastMatchesShown, minimumMatches, minimumRatings } from './player-ratings'
 
 /**
  * What the page of a player (`/spelers/<naam>`, #1079) shows. The later blocks of the page
@@ -180,7 +180,7 @@ export async function getPlayerGoalSlugs(): Promise<string[]> {
 }
 
 export async function getPlayerRatingSlugs(): Promise<string[]> {
-  return playerRatingSlugs(getDatabase().db, minimumRatings)
+  return playerRatingSlugs(getDatabase().db, { lastMatchesShown, minimumMatches, minimumRatings })
 }
 
 /** The slugs of now of every player with a page, for the sitemap. */

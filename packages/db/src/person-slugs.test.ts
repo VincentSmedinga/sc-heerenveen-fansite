@@ -29,6 +29,7 @@ import {
   matchPlayerRatings,
   matchReports,
   matchSubstitutions,
+  oldSeasonRatings,
   persons,
   personSlugs,
   players,
@@ -523,48 +524,71 @@ describe('a merge of two persons', () => {
 })
 
 describe('playerRatingSlugs', () => {
-  it('has the persons with a match of enough ratings (#2647)', async () => {
-    const [match] = await database.db
+  it('has the persons whose card links to the page with all their ratings (#2647)', async () => {
+    const days = ['01', '02', '03', '04', '05', '06']
+    const made = await database.db
       .insert(matches)
       .values(
-        await withClubs(database.db, [
-          {
-            competition: 'Eredivisie' as const,
-            goalsAgainst: 1,
-            goalsFor: 2,
-            home: true,
-            kickoffAt: new Date('2019-09-01T12:00:00Z'),
-            matchDate: '2019-09-01',
-            opponent: 'Oefenstad AZ',
-            round: 'Speelronde 1',
-            season: '2019/20',
-            status: 'played' as const,
-          },
-        ]),
+        await withClubs(
+          database.db,
+          ['2016/17', '2017/18', '2018/19'].flatMap((season) =>
+            days.map((day) => ({
+              competition: 'Eredivisie' as const,
+              goalsAgainst: 1,
+              goalsFor: 2,
+              home: true,
+              kickoffAt: new Date(`${season.slice(0, 4)}-09-${day}T12:00:00Z`),
+              matchDate: `${season.slice(0, 4)}-09-${day}`,
+              opponent: 'Oefenstad AZ',
+              round: `Speelronde ${day}`,
+              season,
+              status: 'played' as const,
+            })),
+          ),
+        ),
       )
       .$returningId()
+    const [first, second, third] = [made.slice(0, 6), made.slice(6, 12), made.slice(12)]
 
-    for (const [slug, ratingCount] of [
-      ['genoeg-cijfers', 5],
-      ['te-weinig-cijfers', 4],
-    ] as const) {
+    // Each person is rated in these matches, and only the slugs that end in `-wel` have a page.
+    async function rate(slug: string, rated: typeof made, ratingCount = 5) {
       const [person] = await database.db.insert(persons).values({ name: slug, slug }).$returningId()
       const [player] = await database.db
         .insert(players)
         .values({ personId: person!.id, searchTerm: 'x', season: '2019/20', sourceName: slug })
         .$returningId()
 
-      await database.db.insert(matchPlayerRatings).values({
-        average: '7.00',
-        matchId: match!.id,
-        playerId: player!.id,
-        ratingCount,
-        source: 'fans',
-        spread: '1.00',
-      })
+      await database.db.insert(matchPlayerRatings).values(
+        rated.map(({ id }) => ({
+          average: '7.00',
+          matchId: id,
+          playerId: player!.id,
+          ratingCount,
+          source: 'fans' as const,
+          spread: '1.00',
+        })),
+      )
+
+      return player!.id
     }
 
-    expect(await playerRatingSlugs(database.db, 5)).toEqual(['genoeg-cijfers'])
+    await rate('zes-wel', first)
+    await rate('vijf-niet', first.slice(0, 5))
+    await rate('te-weinig-cijfers-niet', first, 4)
+    // Six matches, but in no season three: the page of this player has no card to lead back to.
+    await rate('verspreid-niet', [...first.slice(0, 2), ...second.slice(0, 2), ...third.slice(0, 2)])
+    const old = await rate('verspreid-met-oud-cijfer-wel', [
+      ...first.slice(2, 4),
+      ...second.slice(2, 4),
+      ...third.slice(2, 4),
+    ])
+    await database.db
+      .insert(oldSeasonRatings)
+      .values({ average: '6.50', name: 'Verzonnen Oud', playerId: old, season: '1999/00' })
+
+    const limits = { lastMatchesShown: 5, minimumMatches: 3, minimumRatings: 5 }
+
+    expect((await playerRatingSlugs(database.db, limits)).sort()).toEqual(['verspreid-met-oud-cijfer-wel', 'zes-wel'])
   })
 })
 

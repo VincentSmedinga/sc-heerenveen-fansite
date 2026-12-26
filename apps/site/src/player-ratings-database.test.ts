@@ -189,4 +189,22 @@ describe('reading every rating of a person (#2647)', () => {
     expect(matches?.map(({ events }) => events[0]?.winner)).toEqual([true, true, true, true, true, true, false])
     expect(await readPlayerRatingList((await person('Niemand', ['2026/27'])).personId)).toBeUndefined()
   })
+
+  it('has nothing for a player whose card does not link to it', async () => {
+    const few = await person('Verzonnen Invaller', ['2026/27'])
+    const spread = await person('Verzonnen Huurling', ['2024/25', '2025/26', '2026/27'])
+
+    for (const day of [1, 2, 3, 4, 5]) {
+      await rate(await match('2026/27', day), few.ids['2026/27']!, '7.00', 10)
+    }
+    // Six matches, two in each season, so no season has the three that a card needs.
+    for (const [index, season] of ['2024/25', '2025/26', '2026/27'].entries()) {
+      for (const day of [10, 11]) {
+        await rate(await match(season, day + index * 2), spread.ids[season]!, '7.00', 10)
+      }
+    }
+
+    expect(await readPlayerRatingList(few.personId)).toBeUndefined()
+    expect(await readPlayerRatingList(spread.personId)).toBeUndefined()
+  })
 })

@@ -8,7 +8,8 @@
   - Vaakst raak tegen telt, zoals eerder, alleen clubs waartegen de speler minstens twee keer scoorde.
   - Cijfers van de fans eindigt bij meer dan vijf wedstrijden met "Alle N wedstrijden met cijfers".
     Die link gaat naar `/spelers/<speler>/cijfers`: elke wedstrijd met vijf cijfers of meer, per seizoen en de nieuwste eerst, met de keuze van competitie.
-    De pagina noemt geen fan.
+    De pagina noemt geen fan, en is er alleen voor spelers bij wie de kaart ernaar linkt.
+    De keuze "Welke lijst" van de andere lijstpagina's staat er niet: die hoort bij de kaart Per seizoen.
   - Zoeken op `/spelers/zoeken` toont alle gevonden spelers.
     Woorden houden minstens twee tekens.
     Op de kopie van acceptatie vindt de ruimste zoekvraag die we probeerden ("a.") 385 van de 481 spelers in 7 ms.

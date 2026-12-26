@@ -91,7 +91,7 @@ describe('the page with every rating of a player (#2647)', () => {
     expect(html).toContain('1 wedstrijd')
   })
 
-  it('has no page for a player without a match that counts', async () => {
+  it('has no page for a player whose card does not link to it', async () => {
     vi.mocked(readPlayerRatingList).mockResolvedValue(undefined)
 
     await expect(loadRatingList('jan-de-vries')).resolves.toEqual({ kind: 'unknown' })

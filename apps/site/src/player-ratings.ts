@@ -217,6 +217,12 @@ export function playerRatingsOf(
   }
 }
 
+/**
+ * Whether the card links to the page with every rating: there is a card, and more matches count
+ * than it lists. The page is there for these players only, so its link back leads to the card.
+ */
+export const hasRatingList = (card: PlayerRatings | undefined) => card !== undefined && card.total > card.last.length
+
 /** The matches that count, the newest first. */
 const countedMatches = (rows: readonly RatingRow[]) =>
   rows
@@ -281,7 +287,10 @@ const isOld = (row: Pick<RatingRow, 'source'>) => row.source === 'oude-fansite'
 /** The source line under the card, for numbers of the old fansite. */
 export const oldSourceLine = 'Cijfers van bezoekers van de Fansite, 2001 tot 2007.'
 
-/** Every match of a person that counts, for the page with all his ratings (#2647). */
+/**
+ * Every match of a person that counts, for the page with all his ratings (#2647), or
+ * `undefined` when his card does not link to it (`hasRatingList`).
+ */
 export async function readPlayerRatingList(personId: number): Promise<PlayerRatingList | undefined> {
   const { db } = getDatabase()
   const ids = await playerIdsOf(db, personId)
@@ -290,7 +299,12 @@ export async function readPlayerRatingList(personId: number): Promise<PlayerRati
     return undefined
   }
 
-  const rows = await readRatingRows(db, ids)
+  const [rows, old] = await Promise.all([readRatingRows(db, ids), readOldSeasons(db, ids)])
+
+  if (!hasRatingList(playerRatingsOf(rows, old, new Set()))) {
+    return undefined
+  }
+
   const uitblinker = await uitblinkerMatches(
     db,
     countedMatches(rows).map((row) => row.matchId),
@@ -313,14 +327,7 @@ export async function readPlayerRatings(personId: number): Promise<PlayerRatings
     return undefined
   }
 
-  const [rows, old] = await Promise.all([
-    readRatingRows(db, ids),
-    db
-      .select({ ...getTableColumns(oldSeasonRatings), playerName: players.sourceName })
-      .from(oldSeasonRatings)
-      .innerJoin(players, eq(players.id, oldSeasonRatings.playerId))
-      .where(inArray(oldSeasonRatings.playerId, ids)),
-  ])
+  const [rows, old] = await Promise.all([readRatingRows(db, ids), readOldSeasons(db, ids)])
   const shown = countedMatches(rows).slice(0, lastMatchesShown)
   const uitblinker = await uitblinkerMatches(
     db,
@@ -328,16 +335,26 @@ export async function readPlayerRatings(personId: number): Promise<PlayerRatings
     new Set(ids),
   )
 
-  return playerRatingsOf(
-    rows,
-    oneSeasonRatingPerPlayer(old).map((row) => ({ average: Number(row.average), season: row.season })),
-    uitblinker,
-  )
+  return playerRatingsOf(rows, old, uitblinker)
 }
 
 /** The rows of `players` of a person. */
 async function playerIdsOf(db: ReturnType<typeof getDatabase>['db'], personId: number) {
   return (await db.select({ id: players.id }).from(players).where(eq(players.personId, personId))).map(({ id }) => id)
+}
+
+/** The season ratings of the old fansite of these players, one per player and season. */
+async function readOldSeasons(
+  db: ReturnType<typeof getDatabase>['db'],
+  ids: readonly number[],
+): Promise<OldSeasonRow[]> {
+  const found = await db
+    .select({ ...getTableColumns(oldSeasonRatings), playerName: players.sourceName })
+    .from(oldSeasonRatings)
+    .innerJoin(players, eq(players.id, oldSeasonRatings.playerId))
+    .where(inArray(oldSeasonRatings.playerId, [...ids]))
+
+  return oneSeasonRatingPerPlayer(found).map((row) => ({ average: Number(row.average), season: row.season }))
 }
 
 /** The averages of the matches of these players, as they are stored. */

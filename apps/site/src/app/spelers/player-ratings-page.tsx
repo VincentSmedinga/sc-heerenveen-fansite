@@ -107,8 +107,8 @@ const inChoice = ({ seasons }: PlayerRatingList, choice: CompetitionChoice) =>
 
 /**
  * The page with every rating of a player (#2647), the newest first, per season, as the other
- * lists of a player. It names no fan: only the average of each match. A player without a match
- * that counts has no such page, and an old address leads to the address of now.
+ * lists of a player. It names no fan: only the average of each match. A player whose card does
+ * not link to it has no such page, and an old address leads to the address of now.
  */
 export async function PlayerRatingsPageView({
   searchParams,

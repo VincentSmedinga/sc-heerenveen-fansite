@@ -12,7 +12,7 @@ import { formatNumber } from '@fansite/design-system/number'
 import { homeFirst } from '@fansite/design-system/score'
 
 import { ListLink } from './ListPage'
-import { minimumMatches, minimumRatings, oldSourceLine, type PlayerRatings } from './player-ratings'
+import { hasRatingList, minimumMatches, minimumRatings, oldSourceLine, type PlayerRatings } from './player-ratings'
 
 /** The id of the heading of the card, which the bar "Op deze pagina" links to. */
 export const playerRatingsCardId = 'cijfers-van-supporters'
@@ -110,7 +110,7 @@ export function PlayerRatingsCard({
         {ratings.seasonOnly ? ` Een streepje: van dat seizoen is alleen het seizoencijfer bekend.` : ''}
       </Text>
       {ratings.oldSource ? <Text appearance="meta">{oldSourceLine}</Text> : null}
-      {ratings.total > ratings.last.length ? (
+      {hasRatingList(ratings) ? (
         <ListLink competition="all" path={allHref}>
           {`Alle ${formatNumber(ratings.total)} wedstrijden met cijfers`}
         </ListLink>
