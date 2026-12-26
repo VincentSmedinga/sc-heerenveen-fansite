@@ -2679,3 +2679,34 @@ export const ColumnGroups = meta.story({
     )
   },
 })
+
+export const Halves = meta.story({
+  name: 'Twee helften van één reeks, ook naast elkaar op een telefoon',
+  render: () => (
+    <div style={{ maxInlineSize: '22.5rem' }}>
+      <Card aria-labelledby="helften-kop" surface="strong">
+        <Heading id="helften-kop" level={2}>
+          Doelpunten per kwartier
+        </Heading>
+        <DataTable.Group pair>
+          {[
+            { name: 'Eerste helft', quarters: ['1–15', '16–30', '31–45'] },
+            { name: 'Tweede helft', quarters: ['46–60', '61–75', '76–90'] },
+          ].map(({ name, quarters }) => (
+            <DataTable
+              caption={`Doelpunten per kwartier, ${name}`}
+              columns={[
+                name,
+                { marker: <BarChart.Swatch tone="positive" />, name: 'voor' },
+                { marker: <BarChart.Swatch tone="negative" />, name: 'tegen' },
+              ]}
+              key={name}
+              rows={quarters.map((header, index) => ({ cells: [258 + index * 40, 243 + index * 30], header }))}
+              sortable={false}
+            />
+          ))}
+        </DataTable.Group>
+      </Card>
+    </div>
+  ),
+})

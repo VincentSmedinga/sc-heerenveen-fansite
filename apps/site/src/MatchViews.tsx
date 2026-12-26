@@ -353,12 +353,6 @@ export function ExtremesCard({
   )
 }
 
-/**
- * The room a half of the quarters needs next to the other, as characters for
- * `DataTable.Group`: side by side on a phone at a normal text size, else under each other.
- */
-const quarterRowLength = 11
-
 /** Below this many goals with a minute, a spread over six quarters says nothing. */
 const quarterChartMinimum = 8
 
@@ -440,7 +434,7 @@ export function GoalsPerQuarterCard({
           />
           {sentence === undefined ? null : <Text>{sentence}</Text>}
           {/* Two halves side by side; where they don't fit, one under the other. */}
-          <DataTable.Group rowLength={quarterRowLength}>
+          <DataTable.Group pair>
             {quarterHalves.map(({ from, half, name }) => (
               <DataTable
                 caption={`Doelpunten van sc Heerenveen en van de tegenstanders per kwartier, ${half}`}

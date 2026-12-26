@@ -452,10 +452,18 @@ const DataTableWithoutLegend = ({
 const Group = ({
   children,
   className,
+  pair = false,
   rowLength,
   style,
   ...props
 }: ComponentPropsWithoutRef<'div'> & {
+  /**
+   * Two halves of one series, such as the goals per quarter of an hour: side by side where they
+   * fit, with smaller text and tighter cells than other tables, so they also fit on a phone,
+   * and else one under the other. A table that is still too wide, with large text, scrolls in
+   * a block of its own. Not with `rowLength`.
+   */
+  pair?: boolean
   /**
    * For tables whose rows have a marker, a label and a count, such as the scores: the
    * characters of the longest label and of the longest count together. Only as many tables
@@ -476,12 +484,20 @@ const Group = ({
   return (
     <div
       {...props}
-      className={classNames('hf-data-table-group', rowLength !== undefined && 'hf-data-table-group-fit', className)}
+      className={classNames(
+        'hf-data-table-group',
+        rowLength !== undefined && 'hf-data-table-group-fit',
+        pair && 'hf-data-table-group-pair',
+        className,
+      )}
       style={rowLength === undefined ? style : ({ '--hf-data-table-group-row': rowLength, ...style } as CSSProperties)}
     >
       {Children.map(children, (child) =>
-        // The tables of a group fit by design, so they don't scroll in a block of their own.
-        isValidElement(child) && child.type === DataTable ? cloneElement(child, { scrolls: false } as object) : child,
+        // The tables of a group fit by design, so they don't scroll in a block of their own. A
+        // pair with large text may not fit, so those tables keep their block.
+        !pair && isValidElement(child) && child.type === DataTable
+          ? cloneElement(child, { scrolls: false } as object)
+          : child,
       )}
     </div>
   )

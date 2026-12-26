@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { contrast, mixOn, role } from '../../tokens/colourRoles'
 import { barChartSliceSteps } from './slices'
 
 const css = readFileSync(join(import.meta.dirname, 'bar-chart.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
@@ -461,5 +462,20 @@ describe('bar-chart.css on paper in Firefox', () => {
 
     expect(declarationsOnPaper('.hf-bar-chart-name-off-from32')).toEqual(['display: none'])
     expect(declarationsOnPaper('.hf-bar-chart-name-end-from32')).toEqual(['inset-inline: auto 0'])
+  })
+})
+
+describe('the bars for and against on the strong surface', () => {
+  // The card Doelpunten per kwartier is strong. The strength of each tone is that of chart.css:
+  // 70%, and 75% for a loss in dark.
+  it.each([
+    ['light', 'outcome-win', 0.7],
+    ['light', 'outcome-loss', 0.7],
+    ['dark', 'outcome-win', 0.7],
+    ['dark', 'outcome-loss', 0.75],
+  ] as const)('reach 3:1 in %s with %s', (theme, token, strength) => {
+    const background = role('background-surface-strong')[theme]
+
+    expect(contrast(mixOn(role(token)[theme], background, strength), background)).toBeGreaterThanOrEqual(3)
   })
 })

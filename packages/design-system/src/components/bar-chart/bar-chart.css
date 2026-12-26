@@ -275,10 +275,6 @@
     padding-inline: 1px;
   }
 
-  /*
-   * The key of a bar in a legend and in the header of a table: the colour of the bar and the
-   * strength of its tone, as a small square with the corners of the one of a donut chart.
-   */
   .hf-bar-chart-swatch {
     background-color: color-mix(in srgb, var(--hf-chart-colour) var(--hf-chart-strength), transparent);
     block-size: 1rem;
@@ -489,6 +485,33 @@
    * The long text of a place shows with the numbers at the side, the short one before it. A
    * number under the ground shows from the width of the chart that has room for it, and the
    * texts above the bars do too: `axis.ts` picks the class, with the same widths.
+   */
+
+  /* Smaller numbers under the ground, so six of them stand apart on a phone of 320 pixels. */
+  .hf-bar-chart-tight .hf-bar-chart-number {
+    font-size: 0.875em;
+    white-space: nowrap;
+  }
+
+  /*
+   * With large text the chart is narrow for its numbers under the ground: it shows every
+   * second one, and narrower still every fourth.
+   */
+  @container hf-bar-chart (inline-size < 14rem) {
+    .hf-bar-chart-tight .hf-bar-chart-number:nth-child(even) {
+      visibility: hidden;
+    }
+  }
+
+  @container hf-bar-chart (inline-size < 8rem) {
+    .hf-bar-chart-tight .hf-bar-chart-number:not(:nth-child(4n + 1)) {
+      visibility: hidden;
+    }
+  }
+
+  /*
+   * The key of a bar in a legend and in the header of a table: the colour of the bar and the
+   * strength of its tone, as a small square with the corners of the one of a donut chart.
    */
   .hf-bar-chart-text-long,
   .hf-bar-chart-number-from-8,
