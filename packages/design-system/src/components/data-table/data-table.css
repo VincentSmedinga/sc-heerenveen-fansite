@@ -441,6 +441,16 @@
   }
 
   /*
+   * The line that says in words which rows a table leaves out (`others`): quiet text from the
+   * start of the row, over every column.
+   */
+  .hf-data-table .hf-data-table-others td {
+    color: var(--hf-colour-text-secondary);
+    font-size: var(--hf-meta-font-size);
+    text-align: start;
+  }
+
+  /*
    * A group that knows how long its rows are (`rowLength`), such as the scores of Uitslagen
    * geteld. At most three tables stand next to each other, each a third of the group, and a
    * place without a table stays empty. A column is never narrower than a row on one line
@@ -480,6 +490,11 @@
     & thead th:first-child {
       hyphens: manual;
       overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    /* The line that says the other rows is text, so it wraps in the width of its table. */
+    & .hf-data-table-others td {
       white-space: normal;
     }
 

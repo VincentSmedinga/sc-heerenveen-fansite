@@ -15,6 +15,7 @@ export const helpPath = '/meehelpen'
 export type HelpRoute =
   | { kind: 'club'; slug: string }
   | { kind: 'club-scorers'; slug: string }
+  | { kind: 'club-scores'; slug: string }
   | { kind: 'match'; match: string; season: string }
   | { kind: 'match-stories'; match: string; season: string }
   | { kind: 'player'; slug: string }
@@ -56,6 +57,8 @@ const seasonPages = [
   new RegExp(String.raw`^/spelers/(?:doelpunten|speeltijd)/${season}$`),
   new RegExp(String.raw`^/spelers/speeltijd/${season}/alle-spelers$`),
 ]
+
+const clubLists = { doelpuntenmakers: 'club-scorers', uitslagen: 'club-scores' } as const
 
 const lists = { assists: 'assists', 'de-nul': 'cleanSheets', doelpunten: 'goals', kaarten: 'cards' } as const
 
@@ -107,9 +110,13 @@ export function helpRouteOf(path: string): HelpRoute | undefined {
       : { kind: 'player-list', list: lists[part as keyof typeof lists], slug }
   }
 
-  const ofClub = new RegExp(String.raw`^/tegenstanders/${name}(/doelpuntenmakers)?$`).exec(path)
+  const ofClub = new RegExp(String.raw`^/tegenstanders/${name}(?:/(doelpuntenmakers|uitslagen))?$`).exec(path)
 
-  return ofClub?.[1] === undefined
-    ? undefined
-    : { kind: ofClub[2] === undefined ? 'club' : 'club-scorers', slug: ofClub[1] }
+  if (ofClub?.[1] === undefined) {
+    return undefined
+  }
+
+  const [, slug, part] = ofClub
+
+  return { kind: part === undefined ? 'club' : clubLists[part as keyof typeof clubLists], slug }
 }

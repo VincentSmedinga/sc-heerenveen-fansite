@@ -64,6 +64,11 @@ export const pages = [
   },
   {
     description:
+      'Elke uitslag van sc Heerenveen 1 sinds 1990/91, met hoe vaak die voorkwam. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/wedstrijden/resultaten/alle/uitslagen',
+  },
+  {
+    description:
       'Wanneer sc Heerenveen 1 dit seizoen scoorde, hoe vaak we de nul hielden en de strafschoppen. Bron: de Nederlandse Wikipedia.',
     path: '/wedstrijden/doelpunten',
   },

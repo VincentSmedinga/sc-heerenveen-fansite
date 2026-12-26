@@ -5,6 +5,7 @@ import { pages } from '../pages'
 import sitemap from './sitemap'
 
 const {
+  getAllMatches,
   getAllReportAddresses,
   getClubRecords,
   getPlayerAssistSlugs,
@@ -15,6 +16,7 @@ const {
   getPublishedArticles,
   loadArchive,
 } = vi.hoisted(() => ({
+  getAllMatches: vi.fn(),
   getAllReportAddresses: vi.fn(),
   getClubRecords: vi.fn(),
   getPlayerAssistSlugs: vi.fn(),
@@ -27,11 +29,13 @@ const {
 }))
 
 vi.mock('../articles', () => ({ getPublishedArticles }))
+vi.mock('../matches', async (importOriginal) => ({ ...(await importOriginal<object>()), getAllMatches }))
 vi.mock('../database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('../fans/fantest-months', async (importOriginal) => ({ ...(await importOriginal<object>()), loadArchive }))
 vi.mock('../opponents', () => ({
   clubScorersAddress: (slug: string) => `/tegenstanders/${slug}/doelpuntenmakers`,
   clubScorersMinimum: 5,
+  clubScoresAddress: (slug: string) => `/tegenstanders/${slug}/uitslagen`,
   getClubRecords,
   opponentsPath: '/tegenstanders',
 }))
@@ -171,6 +175,7 @@ const notInSitemap: string[] = [
   '/tegenstanders/[club]',
   // One page of scorers for every club we played five times or more (the clubs with the card).
   '/tegenstanders/[club]/doelpuntenmakers',
+  '/tegenstanders/[club]/uitslagen',
   // Seizoen of a season that is over: only the current season, /wedstrijden/seizoen, is listed.
   '/wedstrijden/seizoen/[seizoen]',
   // The same for Resultaten: only the current season, /wedstrijden/resultaten, is listed.
@@ -211,6 +216,8 @@ beforeEach(() => {
   loadArchive.mockResolvedValue([])
   getPublishedArticles.mockReset()
   getPublishedArticles.mockResolvedValue([])
+  getAllMatches.mockReset()
+  getAllMatches.mockResolvedValue([])
   getClubRecords.mockReset()
   getClubRecords.mockResolvedValue([])
   getAllReportAddresses.mockReset()
@@ -302,6 +309,22 @@ describe('sitemap', () => {
       { url: 'https://sc.heerenveen.org/tegenstanders/fc-groningen' },
     ])
     expect(getClubRecords).toHaveBeenCalledWith('all')
+  })
+
+  it('lists the page with every score of a club only when its card of scores is long', async () => {
+    vi.stubEnv('SITE_ENV', 'production')
+    const played = (clubSlug: string, matches: number) =>
+      Array.from({ length: matches }, (_, index) => ({
+        clubSlug,
+        goalsAgainst: 0,
+        goalsFor: index + 1,
+        status: 'played',
+      }))
+    getAllMatches.mockResolvedValue([...played('ado-den-haag', 12), ...played('fc-twente', 13)])
+
+    expect((await sitemap()).slice(pages.length)).toEqual([
+      { url: 'https://sc.heerenveen.org/tegenstanders/fc-twente/uitslagen' },
+    ])
   })
 
   it('lists the page of scorers of a club only from five played matches, the same minimum as the card', async () => {

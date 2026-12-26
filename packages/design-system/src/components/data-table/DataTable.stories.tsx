@@ -307,6 +307,36 @@ export const ThreeTables = meta.story({
   ),
 })
 
+export const ThreeTablesWithOthers = meta.story({
+  name: 'Drie tabellen met de andere rijen in woorden',
+  render: () => (
+    <Card>
+      <DataTable.Group rowLength={7}>
+        <DataTable
+          caption="Winst, 11 keer"
+          columns={['Winst', 'keer']}
+          others="en 8 andere uitslagen, elk 1×"
+          rows={[{ cells: ['3×'], header: '1–0', href: '#' }]}
+          sortable={false}
+        />
+        <DataTable
+          caption="Gelijk, 4 keer"
+          columns={['Gelijk', 'keer']}
+          rows={[{ cells: ['4×'], header: '2–2', href: '#' }]}
+          sortable={false}
+        />
+        <DataTable
+          caption="Verlies, 8 keer"
+          columns={['Verlies', 'keer']}
+          others="8 uitslagen, elk 1×"
+          rows={[]}
+          sortable={false}
+        />
+      </DataTable.Group>
+    </Card>
+  ),
+})
+
 export const LongRowHeader = meta.story({
   name: 'Een lange rijkop breekt af',
   render: renderPages('20rem'),

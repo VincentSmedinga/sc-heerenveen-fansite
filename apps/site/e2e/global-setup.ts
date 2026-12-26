@@ -14,6 +14,7 @@ import { addHeadlines } from './headlines'
 import { addHeldChange } from './held-changes'
 import { addIncompleteReport } from './incomplete-report'
 import { addLiveReport } from './live-report'
+import { addLongScoreList } from './long-score-list'
 import { addOlderMeetings } from './older-meetings'
 import { addPersons } from './persons'
 import { addSeasonLineUps } from './season-line-ups'
@@ -39,7 +40,8 @@ import { addTestSources } from './test-sources'
 // incomplete-report.ts), and a made-up match that is being played, with its report (see
 // live-report.ts), and made-up persons without a line or a country (see persons.ts), and two
 // made-up quizzes of the Fankwis (see fantest.ts), and a season of made-up line-ups (see
-// season-line-ups.ts).
+// season-line-ups.ts), and made-up matches against a club with many different scores (see
+// long-score-list.ts).
 // The homepage keeps its headlines and discussions in memory for five minutes, so nothing may
 // ask for the homepage before this has run: the site is started with robots.txt as its address
 // to wait for (see playwright.config.ts). The function it returns is the teardown.
@@ -61,6 +63,7 @@ export default async function globalSetup() {
   const removeHeldChange = await addHeldChange()
   const removeOlderMeetings = await addOlderMeetings()
   const removeClubScorers = await addClubScorers()
+  const removeLongScoreList = await addLongScoreList()
   const removeStadiums = await addStadiums()
   const removeClubNames = await addClubNames()
   const removeIncompleteReport = await addIncompleteReport()
@@ -71,6 +74,7 @@ export default async function globalSetup() {
 
   return async () => {
     await removeSeasonLineUps()
+    await removeLongScoreList()
     await removeFantest()
     await removePersons()
     await removeLiveReport()
