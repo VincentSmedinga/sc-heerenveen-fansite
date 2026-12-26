@@ -529,6 +529,29 @@ describe('the page of a club', () => {
     expect(html).toMatch(/<a [^>]*href="\/tegenstanders\/beker-united"[^>]*><span[^>]*>Alles/)
   })
 
+  it('says that we don’t know the result of a club we only have such matches of (issue 2667)', async () => {
+    const [cupTie] = beker.matches
+    const unknown = { ...cupTie!, goalsAgainst: null, goalsFor: null, status: 'result_unknown' as const }
+    const europe = { ...unknown, competition: 'UEFA Cup', id: unknown.id + 1 }
+
+    vi.mocked(getClubPage).mockResolvedValue({ ...beker, matches: [europe] })
+
+    expect(await render('beker-united')).toContain('We speelden tegen deze club, maar we kennen de uitslag niet.')
+    expect(await render('beker-united')).not.toContain('nog niet tegen deze club')
+    expect(await render('beker-united', { competitie: 'europa' })).toContain(
+      'In Europa speelden we tegen deze club, maar we kennen de uitslag niet.',
+    )
+
+    vi.mocked(getClubPage).mockResolvedValue({ ...beker, matches: [europe, unknown] })
+
+    expect(await render('beker-united')).toContain('We speelden tegen deze club, maar we kennen de uitslagen niet.')
+    // The choice that has such a match is offered.
+    expect(await render('beker-united')).toContain('href="/tegenstanders/beker-united?competitie=europa"')
+    expect(await render('beker-united', { competitie: 'eredivisie' })).toContain(
+      'In de Eredivisie hebben we nog niet tegen deze club gespeeld.',
+    )
+  })
+
   it('shows the summary for that same club with all the matches, a single cup tie', async () => {
     expect(plain(await render('beker-united'))).toContain(
       'We speelden 1 keer tegen Beker United: 0 gewonnen, 0 gelijk en 1 verloren. Doelpunten: 0 voor en 2 tegen.',
