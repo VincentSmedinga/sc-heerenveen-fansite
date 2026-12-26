@@ -166,8 +166,8 @@ describe('the card Tegen ons', () => {
 
     expect(seen(html)).toEqual(['3 nov 2007 · 90 minuten · 45+2’ 1–0 str.'])
     expect(heard(html)[0]).toContain('Minuut 45 plus 2, stand 1 tegen 0, voor, strafschop')
-    expect(html).toContain('str.: strafschop')
-    expect(without).not.toContain('str.: strafschop')
+    expect(html).toContain('str. strafschop')
+    expect(without).not.toContain('str. strafschop')
   })
 
   it('has the minute or the score alone when it knows only that', () => {

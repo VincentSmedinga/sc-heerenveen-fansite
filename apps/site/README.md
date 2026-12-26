@@ -345,7 +345,7 @@ De kaart Gegevens (`MatchFactsCard`) toont het stadion, de toeschouwers ("Zonder
 De ruststand staat niet op de pagina.
 Onder de kolommen staan, over de volle breedte, de kaarten Útblinker, Foarsizzing en Fjouwer die er zijn, in de sectie "Van de fans" (`CardColumns`), en daaronder Fan ’e tribune met de verhalen naast elkaar (`List across`).
 Drie kaarten van de fans staan vanaf 52 rem in drie kolommen en vanaf 28 rem in twee; een of twee kaarten staan vanaf 28 rem elk op de helft, en smaller staat alles onder elkaar.
-Heeft een redacteur bij de wedstrijd citaten van forumleden ingevoerd (#2187), dan staat onder Verloop en Strafschoppenserie de kaart "Wat supporters ervan vonden" (`MatchQuotesCard`, #2188).
+Heeft een redacteur bij de wedstrijd citaten van forumleden ingevoerd (#2187), dan staat onder Verloop en Strafschoppenserie de kaart "Wat fans ervan vonden" (`MatchQuotesCard`, #2188).
 De kaart staat buiten het deel dat een verversing vervangt, en bij een wedstrijd zonder citaat is er niets, ook geen lege kaart.
 `readMatchQuotes` in `src/match-quotes-read.ts` leest de citaten bij elk verzoek, zonder geheugen, zodat een citaat dat een redacteur weghaalt meteen van de pagina is.
 Een citaat zonder adres van een bericht op `https://forum.heerenveen.org/` komt er niet op, er staan er hoogstens drie, en de pagina laadt niets van het forum: de links zijn gewone links.
@@ -528,7 +528,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   De punten per wedstrijd tellen elke wedstrijd van de keuze, met de punten voor winst van de pagina (zie _De punten voor winst_).
   Per dag en tijd heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
-  Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
+  Records van een seizoen (`ExtremesCard`) toont de grootste zege en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
 - **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier op het sterke vlak, met een staafgrafiek met per kwartier een staaf voor en een staaf tegen (`BarChart` met `tight`), een zin over het laatste kwartier als dat de meeste doelpunten had, en daaronder de tabellen (een per helft), naast elkaar waar ze passen; met 1 tot en met 7 doelpunten met een minuut is de kaart één zin, en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
   De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in één lijst (`CleanSheetList`, zie _De spelers_).
 - **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen, bij een seizoen met links Toeschouwers en rechts Scheidsrechters in Nederland, Scheidsrechters in Europa en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het aantal scheidsrechters, het gemiddelde thuis en de drukste thuiswedstrijd.
@@ -611,7 +611,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
 
 ### De punten voor winst
 
-Tot en met 1994/95 gaf een overwinning 2 punten, en vanaf 1995/96 geeft ze er 3 (`pointsPerWinIn` in `@fansite/db/season`).
+Tot en met 1994/95 gaf een zege 2 punten, en vanaf 1995/96 geeft ze er 3 (`pointsPerWinIn` in `@fansite/db/season`).
 `src/points.ts` zegt hoe een kaart telt (#1833):
 
 - **Een kaart over één seizoen** telt zoals dat seizoen telde (`pointsOfSeason`).
@@ -695,7 +695,7 @@ De regels zijn die van Wedstrijden (zie _De wedstrijden_): het lopende seizoen o
 Een eerder seizoen toont dezelfde kaarten, met het seizoen op de afbeelding.
 De pagina's van alle seizoenen tellen alle wedstrijden sinds het eerste seizoen dat we hebben (1990/91): `getAllMatches` (`listAllMatches` in `@fansite/db/queries`: alle wedstrijden met hun doelpunten, drie queries, vijf minuten bewaard).
 `alle` is geen seizoen.
-Records van alle seizoenen toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten, de langste reeksen en hoe vaak strafschoppen beslisten (`recordsOf`).
+Records van alle seizoenen toont de grootste zege en nederlaag, de wedstrijd met de meeste doelpunten, de langste reeksen en hoe vaak strafschoppen beslisten (`recordsOf`).
 Een afbeelding van een kaart zegt "Sinds 1990/91" (`since` op `shareable` van `Card`).
 Toeschouwers (`AttendanceRecordsCard` in `src/AllSeasonsCards.tsx`) heeft in plaats van een staaf per wedstrijd een lijn (`BarChart.Trend`) met het gemiddelde aantal toeschouwers thuis per seizoen (`attendanceBySeasonOf` in `src/matches.ts`).
 
@@ -814,12 +814,12 @@ Daaronder staat de kaart "Útblinker", wit met het watermerk en de kop in de kle
 Een voorbij seizoen toont de Útblinker van het jaar, met de bronregel als het cijfer van de Fansite komt, en de link "Útblinker van het jaar".
 Het lopende seizoen toont de Útblinker van de laatste wedstrijd met een uitslag, met het aantal fans, en zolang het venster open is de link "Geef cijfers".
 Zonder uitblinker en zonder open venster, of bij een fout, is er geen kaart.
-Daarna staan vier kleine zachte kaarten (`src/PlayersTopCards.tsx`, #1286): Topscorers, Assists, Minuten en De nul gehouden, met de bronvermelding erna.
+Daarna staan vier kleine zachte kaarten (`src/PlayersTopCards.tsx`, #1286): Doelpuntenmakers, Assists, Minuten en De nul gehouden, met de bronvermelding erna.
 De drie kaarten met een ranglijst tonen de eerste drie plaatsen als een regel per plaats (`BarList`): de naam of namen, het getal en een balk.
 Delen drie of meer spelers een plaats, dan staat er "4 spelers" zonder namen (`src/players-top.ts`).
 De getallen komen uit dezelfde functies als de grote kaarten (`topScorersOf`, `rankedPlaces`), en tellen alle competities van het gekozen seizoen.
 Onder Minuten staat het maximum: 90 minuten voor elke wedstrijd met een verslag dat telt, en 120 voor een wedstrijd met verlenging (`maxMinutes` in `getSeasonReportFigures`).
-Topscorers eindigt met een link naar de kaart Doelpuntenmakers (`#doelpuntenmakers` op Doelpunten) voor hetzelfde seizoen.
+De kleine kaart Doelpuntenmakers eindigt met een link naar de grote kaart Doelpuntenmakers (`#doelpuntenmakers` op Doelpunten) voor hetzelfde seizoen.
 Assists en Minuten gaan rechtstreeks naar de tabel met alle spelers van dat seizoen, gesorteerd op assists en op minuten, met "Alle spelers op assists" en "Alle spelers op minuten" (#2588).
 De nul gehouden toont de zin met het aantal keren dikgedrukt (`cleanSheetsOf`, `cleanSheetsSentence`), en daaronder alle wedstrijden van het seizoen in één lijst (`src/CleanSheetList.tsx`, #2002, #2546).
 De grote kaart op Wedstrijden › Doelpunten toont bij een seizoen dezelfde zin en dezelfde lijst, dus de kleine kaart heeft geen link.
@@ -1084,7 +1084,7 @@ Met JavaScript is elke kolom sorteerbaar, zoals elke lijst op de site; de kolom 
 De kolom met de punten zet clubs met evenveel punten in de volgorde van de KNVB (`pointsSortValues` in `src/opponents.ts`):
 van hoog naar laag eerst de minste verliespunten (3 per gespeelde wedstrijd, min de punten), dan het beste doelsaldo en dan de meeste doelpunten voor.
 Van laag naar hoog is dat andersom, en zijn clubs dan nog gelijk, dan staan ze in beide richtingen van A tot Z.
-Op een telefoon staat onder de kop de balk "Op deze pagina:" met vier links, naar Alle tegenstanders, Het makkelijkst, Het moeilijkst en Laatste overwinning als die kaart er is (`opponentsShortcutsOf` in `src/opponents.ts`, `app/@shortcuts/tegenstanders`).
+Op een telefoon staat onder de kop de balk "Op deze pagina:" met vier links, naar Alle tegenstanders, Het makkelijkst, Het moeilijkst en Laatste zege als die kaart er is (`opponentsShortcutsOf` in `src/opponents.ts`, `app/@shortcuts/tegenstanders`).
 Een derde klik op dezelfde kolom zet de lijst terug in A tot Z.
 De zes cijferkolommen hebben een pictogram met het hele woord voor een schermlezer, en een regel onder de tabel legt ze uit.
 De punten (3 per winst, 1 per gelijkspel, ook in de seizoenen tot en met 1994/95, zoals de regel onder de lijst dan zegt, zie _De punten voor winst_) en het doelsaldo (met een teken: `+18`, `−2`, `0`) staan bij beide keuzes, en tellen alle wedstrijden die de lijst telt, de beker ook (`pointsOf` in `src/opponents.ts`).
@@ -1111,11 +1111,11 @@ Bij een gelijk gemiddelde beslissen de minste verliespunten, dan het beste doels
 Daaronder staat de zachte kaart "Het moeilijkst" (`RankingCard` met `low`) met de clubs waartegen we gemiddeld de minste punten per wedstrijd haalden (`hardestOf` in `src/opponents.ts`).
 Ze is dezelfde kaart als "Het makkelijkst", met een andere kop, ander anker en de andere richting: dezelfde uitleg, keuze, tabel, legenda en regel over het aantal wedstrijden, van laag naar hoog.
 Ook bij een gelijk gemiddelde is de volgorde andersom, behalve de naam: die loopt van A tot Z.
-Daaronder staat de zachte kaart "Laatste overwinning" (`LastWinCard`) met de clubs van het nieuwste seizoen in de stand, zonder sc Heerenveen, van de langste tijd sinds onze laatste overwinning in de Eredivisie tot de kortste (`lastWinsOf` in `src/opponents.ts`), met de keuze Alle, Thuis en Uit (`VenueSwitch`) voor de laatste overwinning thuis en uit.
+Daaronder staat de zachte kaart "Laatste zege" (`LastWinCard`) met de clubs van het nieuwste seizoen in de stand, zonder sc Heerenveen, van de langste tijd sinds onze laatste zege in de Eredivisie tot de kortste (`lastWinsOf` in `src/opponents.ts`), met de keuze Alle, Thuis en Uit (`VenueSwitch`) voor de laatste zege thuis en uit.
 De kaart volgt de schakelaar niet, maar haar links houden de keuze, en een zin onder de kop zegt dat alleen wedstrijden in de Eredivisie tellen.
 Het is een `DataTable` met tekst en twee kolommen: de club en "Dagen geleden", een kolom met `bar: true`.
 De dagen staan rechts uitgelijnd en een `Bar` erachter is zo lang als de dagen van de langste wachttijd.
-De datum van de laatste overwinning staat niet op de kaart.
+De datum van de laatste zege staat niet op de kaart.
 Een club die we nog nooit versloegen, staat onderaan met "Nog nooit gewonnen" en zonder balk.
 Dat geldt ook voor een club van de stand zonder eigen pagina, die we nooit troffen of die de stand anders schrijft: ze staat er zonder link.
 De dagen tellen kalenderdagen tot vandaag in Nederland en worden bij elke vertoning berekend, niet in de cache bewaard.
@@ -1144,7 +1144,7 @@ De rij gebruikt dezelfde wedstrijden als de lijst, dus de keuze Eredivisie veran
 De zijkolom (een `Page.Section`, zo breed als de hoofdkolom) volgt op een telefoon op de hoofdkolom, behalve de samenvatting, die ervoor staat.
 Ze heeft acht delen:
 
-- De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste overwinning en de grootste nederlaag (die twee zijn een `Match`), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
+- De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste zege en de grootste nederlaag (die twee zijn een `Match`), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
   Bij minder dan vier gespeelde wedstrijden in de gekozen competitie (`figuresMinimum` in `src/opponents.ts`) heeft de kaart in plaats daarvan één zin met de uitslagen en de doelpunten.
   Daaronder staat de regel waarop de kaart rust, en de kaart heeft geen afbeeldingsknop.
 - De kaart "Resultaten sinds 2010" op het witte vlak, direct onder de eerste (`ClubTimelineCard` in `src/OpponentViews.tsx`, met het onderdeel `FormTimeline`): hoe het ons verging tegen de club, seizoen na seizoen.
@@ -1871,7 +1871,7 @@ Wat een redacteur ziet en verwacht, staat in [`docs/wedstrijden-invullen.md`](..
   `src/beheer/match-quotes.ts` voegt toe (`addQuote`), haalt weg (`removeQuote`) en zet de draad (`setForumThread`), elk in één transactie met een regel `quote.add`, `quote.remove` of `forum-thread.set` in het logboek.
   `addQuote` sluit de rij van de wedstrijd af voordat het telt, zodat er ook bij twee redacteuren tegelijk hoogstens drie citaten komen.
   De knoppen "Haal weg" noemen de schermnaam en het begin van het citaat in hun naam.
-  De pagina van de wedstrijd toont ze in de kaart "Wat supporters ervan vonden" (#2188, zie _De wedstrijden_).
+  De pagina van de wedstrijd toont ze in de kaart "Wat fans ervan vonden" (#2188, zie _De wedstrijden_).
 - Zolang minstens één wedstrijd een markering heeft of door de redactie is toegevoegd, zetten de pagina's met de volledige bronvermelding (`SourceCredit`, `OpponentsCredit`) in de uitklap van die bronvermelding de zin "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast." (`edited` van `SourcesDisclosure`).
   De vlag komt uit `hasEditedMatches` en is zo vers als de gegevens van het seizoen.
   De bron van een toegevoegde wedstrijd (`matches.source_line`) staat alleen in het beheer, niet op de site (#2566).

@@ -172,7 +172,7 @@ describe('the page /spelers/doelpunten/matchwinnaars', () => {
     ])
     expect(winsOf(html)).toHaveLength(5)
     expect(html).toContain('aria-label="De zeges die Pier Proefman besliste"')
-    expect(html).toContain('str.: strafschop')
+    expect(html).toContain('str. strafschop')
     // The server sends every row, closed, and no button.
     expect([...html.matchAll(/<tr class="hf-top-scorers-panel" hidden=""/g)]).toHaveLength(3)
     expect(html).not.toContain('<button')

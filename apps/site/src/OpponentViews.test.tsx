@@ -528,11 +528,11 @@ describe('LastWinCard', () => {
       <LastWinCard address="/tegenstanders" places={choices} query="?competitie=eredivisie" />,
     )
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Laatste overwinning' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: 'Laatste zege' })).toBeTruthy()
     expect(screen.getByText('Alleen wedstrijden in de Eredivisie tellen, thuis en uit samen.')).toBeTruthy()
     expect(
       screen.getByRole('table', {
-        name: 'De clubs in de Eredivisie, van de langste tijd sinds onze laatste overwinning tegen hen tot de kortste, thuis en uit samen',
+        name: 'De clubs in de Eredivisie, van de langste tijd sinds onze laatste zege tegen hen tot de kortste, thuis en uit samen',
       }),
     ).toBeTruthy()
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Club', 'Dagen geleden'])
@@ -565,7 +565,7 @@ describe('LastWinCard', () => {
   it('has the choice Alle, Thuis and Uit, with Alle pressed, in a group with a name', () => {
     render(<LastWinCard address="/tegenstanders" places={choices} query="" />)
 
-    const group = screen.getByRole('group', { name: 'Laatste overwinning: waar we wonnen' })
+    const group = screen.getByRole('group', { name: 'Laatste zege: waar we wonnen' })
 
     expect(
       within(group)

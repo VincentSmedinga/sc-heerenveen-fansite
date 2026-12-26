@@ -74,7 +74,7 @@ describe('the small cards with a ranking', () => {
       ),
     )
 
-    expect(html).toContain('<h2 class="hf-heading-2" id="kort-topscorers">Topscorers</h2>')
+    expect(html).toContain('<h2 class="hf-heading-2" id="kort-doelpuntenmakers">Doelpuntenmakers</h2>')
     expect(html).toContain('href="/spelers/doelpunten#doelpuntenmakers"')
     expect(html.match(/<li /g)!.length).toBeLessThanOrEqual(3)
   })

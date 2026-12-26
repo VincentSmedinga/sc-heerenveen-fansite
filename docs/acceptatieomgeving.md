@@ -353,7 +353,7 @@ Start hem eenmalig na de deploy van #1402, en opnieuw als een stand fout bleek:
    Aan het eind staat `Tables: 20 of 20 stored.`
    Een tweede run verandert niets.
 
-- Een tabel die een controle niet haalt (het aantal clubs, de punten met twee punten per overwinning tot en met 1994/95, het doelsaldo) wordt niet opgeslagen: het seizoen blijft zoals het was en de run wordt rood, maar de opdracht gaat door met het volgende seizoen.
+- Een tabel die een controle niet haalt (het aantal clubs, de punten met twee punten per zege tot en met 1994/95, het doelsaldo) wordt niet opgeslagen: het seizoen blijft zoals het was en de run wordt rood, maar de opdracht gaat door met het volgende seizoen.
 - De rij van sc Heerenveen wordt vergeleken met onze wedstrijden als we alle wedstrijden van dat seizoen hebben.
   Een verschil is een regel in het logboek en geen fout.
 

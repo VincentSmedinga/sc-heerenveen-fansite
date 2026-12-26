@@ -90,7 +90,7 @@ export function SquadAgeCard({ age }: { age: SquadAge }) {
           {`Gestippeld: een seizoen waarvan de selectie waarschijnlijk niet compleet is. ${formatNumber(incomplete)} van de ${formatNumber(seasons.length)}.`}
         </Text>
       )}
-      <Disclosure summary="Toon de cijfers per seizoen">
+      <Disclosure summary="Per seizoen">
         <DataTable.More about="kolommen van Leeftijd van de selectie">
           <DataTable
             caption="De gemiddelde leeftijd van de selectie van sc Heerenveen op 1 september per seizoen, met het aantal spelers in de selectie"

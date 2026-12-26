@@ -1281,7 +1281,7 @@ describe('streaksOf', () => {
       'Zonder winst',
       'Verloren',
       'Gescoord',
-      'Zonder tegendoelpunt',
+      'De nul gehouden',
     ])
   })
 
@@ -1297,11 +1297,11 @@ describe('streaksOf', () => {
     ])
 
     expect(byLabel(matches)).toEqual({
+      'De nul gehouden': [1, 1],
       Gescoord: [0, 4],
       Gewonnen: [0, 2],
       Ongeslagen: [1, 4],
       Verloren: [0, 1],
-      'Zonder tegendoelpunt': [1, 1],
       'Zonder winst': [2, 2],
     })
   })
@@ -1316,11 +1316,11 @@ describe('streaksOf', () => {
     ])
 
     expect(byLabel(matches)).toMatchObject({
+      'De nul gehouden': [2, 2],
       Gescoord: [3, 3],
       Gewonnen: [3, 3],
       Ongeslagen: [3, 3],
       Verloren: [0, 2],
-      'Zonder tegendoelpunt': [2, 2],
       'Zonder winst': [0, 2],
     })
   })
@@ -1335,7 +1335,7 @@ describe('streaksOf', () => {
     ])
 
     expect(byLabel(matches)).toMatchObject({ Gewonnen: [1, 3] })
-    expect(byLabel(matches)['Zonder tegendoelpunt']).toEqual([1, 3])
+    expect(byLabel(matches)['De nul gehouden']).toEqual([1, 3])
   })
 
   it('finds the longest streak late in the season, when the current one is 0', () => {
@@ -1351,7 +1351,7 @@ describe('streaksOf', () => {
       [0, 1],
     ])
 
-    expect(byLabel(matches)).toMatchObject({ Ongeslagen: [0, 4], 'Zonder tegendoelpunt': [0, 4] })
+    expect(byLabel(matches)).toMatchObject({ 'De nul gehouden': [0, 4], Ongeslagen: [0, 4] })
   })
 
   it('counts a match whose scorers are not known, because the streaks come from the score', () => {
@@ -1450,11 +1450,11 @@ describe('streaksOf', () => {
     expect(
       Object.fromEntries(result.streaks.map(({ current, label, longest }) => [label, [current, longest]])),
     ).toEqual({
+      'De nul gehouden': [0, 0],
       Gescoord: [0, 0],
       Gewonnen: [0, 0],
       Ongeslagen: [0, 0],
       Verloren: [1, 1],
-      'Zonder tegendoelpunt': [0, 0],
       'Zonder winst': [1, 1],
     })
   })

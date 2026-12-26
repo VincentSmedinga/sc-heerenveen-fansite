@@ -185,7 +185,7 @@ export async function clubListMetadata(): Promise<Metadata> {
  * white surface, and wider than the sidebar (`columns="side"`). The sidebar has the cards Het
  * makkelijkst and Het moeilijkst (`RankingCard`), the best and the worst five of the average
  * points per match, which count the same matches as the list and let a visitor choose Alle,
- * Thuis or Uit, the card Laatste overwinning (`LastWinCard`) with the clubs of the
+ * Thuis or Uit, the card Laatste zege (`LastWinCard`) with the clubs of the
  * Eredivisie, and the credit under it. On a phone it follows the list.
  */
 export async function ClubListPage({ searchParams }: { searchParams: Promise<SearchParams> }) {

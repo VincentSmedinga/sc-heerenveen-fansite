@@ -312,7 +312,7 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(chart.match(/hf-bar-chart-bar-hatched/g)).toHaveLength(1)
     expect(card).toContain('Gearceerd: een seizoen waarvan de selectie waarschijnlijk niet compleet is. 1 van de 4.')
     // Every season in the table behind the fold, the newest first, with a footnote at 2003/04.
-    expect(card).toContain('Toon de cijfers per seizoen')
+    expect(card).toContain('Per seizoen')
     expect(card).toMatch(/2026\/27 1 0 0% .*2004\/05 2 1 50% .*2003\/04 .*2 0 0% .*1998\/99 1 0 0%/)
     expect(card).toContain('De selectie is waarschijnlijk niet compleet.')
     // On narrow screens the players go behind Toon meer, and on the narrowest the foreign
@@ -365,7 +365,7 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(card).toContain('Gestippeld: een seizoen waarvan de selectie waarschijnlijk niet compleet is. 1 van de 4.')
     // Every season in the table behind the fold, the newest first, with a footnote at 2003/04:
     // the players of the squad and the average age.
-    expect(card).toContain('Toon de cijfers per seizoen')
+    expect(card).toContain('Per seizoen')
     expect(card).toMatch(/2026\/27 1 – .*2004\/05 4 25,8 .*2003\/04 .*2 – .*1998\/99 3 23,0/)
     expect(card).toContain('De selectie is waarschijnlijk niet compleet.')
     // Of Drie we don't know the full birth date.
@@ -384,7 +384,7 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(card).toContain(
       'Leeftijd van de selectie We kennen de geboortedatum van de spelers van de selectie nog niet.',
     )
-    expect(card).not.toContain('Toon de cijfers')
+    expect(card).not.toContain('Per seizoen')
   })
 
   it('has the credit of the sources under the cards', async () => {

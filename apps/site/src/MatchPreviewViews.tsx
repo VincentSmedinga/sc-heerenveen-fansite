@@ -398,6 +398,7 @@ export function PreviewStandingCard({
       <DataTable
         caption={`Stand, ${round.toLowerCase()}`}
         columns={['Club', tableColumns.played, tableColumns.goalDifference, { ...tableColumns.points, key: true }]}
+        legend={tableLegend([tableColumns.played, tableColumns.goalDifference, tableColumns.points])}
         rows={rows}
         // A stretch of the league table is in the order of the places, so it does not sort.
         sortable={false}

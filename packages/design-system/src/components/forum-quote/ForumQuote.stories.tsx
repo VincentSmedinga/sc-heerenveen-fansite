@@ -37,7 +37,7 @@ const renderCard = () => (
   <div style={{ maxInlineSize: '28rem' }}>
     <Card aria-labelledby="citaten-kop">
       <Heading id="citaten-kop" level={2}>
-        Wat supporters ervan vonden
+        Wat fans ervan vonden
       </Heading>
       <List loose plain role="list">
         <List.Item>
@@ -84,7 +84,7 @@ export const InACardWithoutThread = meta.story({
     <div style={{ maxInlineSize: '28rem' }}>
       <Card aria-labelledby="citaten-zonder-draad">
         <Heading id="citaten-zonder-draad" level={2}>
-          Wat supporters ervan vonden
+          Wat fans ervan vonden
         </Heading>
         <List loose plain role="list">
           <List.Item>

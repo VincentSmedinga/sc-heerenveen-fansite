@@ -2471,7 +2471,7 @@ Op de host is het de optie `--tables` van `import.mjs`; op acceptatie start je h
 
 - `oldStandingsPages` in [`src/old-standings.ts`](src/old-standings.ts) zegt per seizoen welke pagina het is, in welke competitie sc Heerenveen speelde en hoeveel clubs er waren (20 in 1991/92).
   Een seizoen dat er niet in staat, wordt geweigerd, voordat er iets gevraagd wordt.
-- De controles zijn die van `checkStandings`, met het aantal clubs van het seizoen en twee punten per overwinning tot en met 1994/95 (`pointsPerWinIn`).
+- De controles zijn die van `checkStandings`, met het aantal clubs van het seizoen en twee punten per zege tot en met 1994/95 (`pointsPerWinIn`).
   Een tabel die ze niet haalt, wordt niet opgeslagen.
 - De rij van sc Heerenveen wordt vergeleken met onze wedstrijden als we alle wedstrijden van het seizoen in die competitie hebben; een verschil is een regel in het logboek.
 - De dag waarvoor de tabel geldt is de dag van de laatste wedstrijd die we hebben, of anders 30 juni van het jaar waarin het seizoen eindigt.

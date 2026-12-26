@@ -177,7 +177,7 @@ export function clubShortcutsOf({
 
 /**
  * The links in the bar "Op deze pagina:" of the page Tegenstanders, in the order of the cards
- * on a phone: the list, the two rankings, and Laatste overwinning when the page has the card
+ * on a phone: the list, the two rankings, and Laatste zege when the page has the card
  * (it needs the clubs of the Eredivisie, see `LastWinCard`). The ids are those of the headings
  * in `OpponentViews.tsx` (a test checks it).
  */
@@ -186,7 +186,7 @@ export function opponentsShortcutsOf(hasLastWin: boolean): PageShortcutsItem[] {
     { href: '#alle-tegenstanders', label: 'Alle tegenstanders' },
     { href: '#het-makkelijkst', label: 'Het makkelijkst' },
     { href: '#het-moeilijkst', label: 'Het moeilijkst' },
-    ...(hasLastWin ? [{ href: '#laatste-overwinning', label: 'Laatste overwinning' }] : []),
+    ...(hasLastWin ? [{ href: '#laatste-zege', label: 'Laatste zege' }] : []),
   ]
 }
 
@@ -814,7 +814,7 @@ const standingsPlaces = cacheFor(period, () => listStandingsPlaces(getDatabase()
  */
 export const getClubLastWins = cacheFor(period, () => listClubLastWins(getDatabase().db))
 
-/** One club on the card "Laatste overwinning": the last win, and how long ago. */
+/** One club on the card "Laatste zege": the last win, and how long ago. */
 export type LastWinPlace = {
   /** Calendar days from the day of the win to today, or null for a club we never beat. */
   days: null | number
@@ -825,7 +825,7 @@ export type LastWinPlace = {
   slug: null | string
 }
 
-/** How many clubs besides sc Heerenveen the card "Laatste overwinning" needs. */
+/** How many clubs besides sc Heerenveen the card "Laatste zege" needs. */
 export const lastWinMinimum = 2
 
 const oursKey = normaliseClubName('sc Heerenveen')
@@ -846,7 +846,7 @@ export async function getClubPage(slug: string): Promise<ClubPage | undefined> {
 }
 
 /**
- * The places of the card "Laatste overwinning" for each choice of Alle, Thuis and Uit: the
+ * The places of the card "Laatste zege" for each choice of Alle, Thuis and Uit: the
  * table and the last wins are cached. All three have the same clubs, so there is a card for
  * all or for none.
  */
@@ -870,7 +870,7 @@ const lastWinKeys = { all: 'lastWin', away: 'lastWinAway', home: 'lastWinHome' }
 
 /**
  * The clubs of the newest season in the table, without sc Heerenveen, for the card "Laatste
- * overwinning": the day of our last win in the Eredivisie against each (`clubs`, see
+ * zege": the day of our last win in the Eredivisie against each (`clubs`, see
  * `listClubLastWins`), and the calendar days from it to `today`, a day in Dutch time such as
  * `2026-11-12` (see `dutchDay`). The longest wait is first, and clubs with the same day are in
  * the order of their names. A club we never beat is last, with no day. A club of the table that

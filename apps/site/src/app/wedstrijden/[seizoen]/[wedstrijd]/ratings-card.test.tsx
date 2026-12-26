@@ -312,6 +312,7 @@ describe('the card Útblinker on the page of a new match', () => {
     expect(text).toContain('Uitblinker van de wedstrijd')
     expect(html).toMatch(/hf-winner-average">7,8</)
     expect(html).toContain('Cijfers van de fans per speler')
+    expect(text).toContain('Gem gemiddeld cijfer')
     expect(text).toContain('31 fans gaven cijfers.')
     expect(text).not.toContain('Cijfers van bezoekers van de Fansite')
     expect(oldMatchRatings).not.toHaveBeenCalled()

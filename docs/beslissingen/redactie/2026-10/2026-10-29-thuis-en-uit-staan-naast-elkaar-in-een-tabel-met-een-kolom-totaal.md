@@ -15,3 +15,4 @@
 - **Later:** zie _Thuis en uit heeft geen kolom Totaal_ (30 november 2026): de kaart heeft alleen Thuis en Uit, en de rijen met een gemiddelde heten "Puntengemiddelde" en "Doelpuntengemiddelde".
   De tabel zelf, het streepje bij een gemiddelde zonder wedstrijd en de rij "Zonder tegendoelpunt" blijven.
 - **Later:** zie _Een wedstrijd op neutraal terrein telt bij geen van beide_ (17 december 2026) in `site/`: een wedstrijd op neutraal terrein telt niet bij Thuis of Uit, en onder de tabel staat dan de zin "Een wedstrijd op neutraal terrein telt bij geen van beide."
+- **Later:** sinds 25 december 2026 heet de rij "De nul gehouden", zoals op de rest van de site (#2590).
