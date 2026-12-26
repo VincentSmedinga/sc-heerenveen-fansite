@@ -534,6 +534,9 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Met minder dan 4 gespeelde wedstrijden thuis of uit staat er de tabel.
   Hoe de wedstrijden verlopen telt de wedstrijden van de keuze en zegt dat onder de tabellen.
   De punten staan er alleen als elke getelde wedstrijd een competitiewedstrijd is.
+  Zonder doelpunt met een minuut zegt een seizoen dat voorbij is "Van 2007/08 kennen we geen doelpunten met een minuut."
+  Bij alle seizoenen staat er dan "We hebben nog geen doelpunten met een minuut."
+  Hebben sommige doelpunten wel een minuut, maar telt de kaart zo geen doelpunt, dan zegt ze van hoeveel wedstrijden we de minuten niet kennen.
   De twee tabellen staan naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`), en daar staan de rijen Wij en Zij onder Eerste doelpunt.
   Speelmoment heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
@@ -1339,8 +1342,6 @@ De kaart Verloop van het seizoen telt alleen de competitie van het seizoen, omda
 Dat is de Eredivisie, of de Eerste divisie in een seizoen met wedstrijden daarvan (`leagueOf` in `src/matches.ts`).
 Ze staat op Seizoen, dat geen schakelaar heeft, en noemt de competitie in haar laatste regel, zoals "Alleen de Eerste divisie".
 De grafiek heeft 34 plekken, en een plek voor elke competitiewedstrijd als het er meer zijn.
-Zonder doelpunt met een minuut zegt een seizoen dat voorbij is "Van 2007/08 kennen we geen doelpunten met een minuut."
-Hebben sommige doelpunten wel een minuut, maar telt de kaart zo geen doelpunt, dan zegt hij van hoeveel wedstrijden we de minuten niet kennen.
 Op de pagina van een club volgt de kaart Resultaten sinds de schakelaar ook niet: hij telt de Eredivisie, omdat de grafiek twee wedstrijden per seizoen kan tonen en een bekerwedstrijd of play-offwedstrijd geen vaste plek in een seizoen heeft.
 Een bekerwedstrijd en een play-offwedstrijd tellen met de score na de verlenging.
 Een strafschoppenserie telt niet mee in de doelpunten, maar wel in de uitkomst: een wedstrijd die gelijk eindigt en op strafschoppen wordt beslist, is een winst of een verlies.
