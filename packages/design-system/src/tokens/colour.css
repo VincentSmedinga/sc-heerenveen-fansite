@@ -328,7 +328,7 @@
     --hf-colour-outcome-draw: light-dark(var(--hf-colour-grey-600), var(--hf-colour-grey-300));
 
     /*
-     * A draw as a filled shape: a bar, a part of a bar or a slice. In light it is a step lighter
+     * A draw as a filled shape: a bar or a part of a bar. In light it is a step lighter
      * than the text of a draw, and still reaches 3:1 on every surface and 4.5:1 with its white
      * number. In dark it is the colour of the text.
      */

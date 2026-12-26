@@ -239,7 +239,7 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       { name: '--hf-colour-outcome-win', use: 'Uitslag van een gewonnen wedstrijd van sc Heerenveen' },
       { name: '--hf-colour-outcome-loss', use: 'Uitslag van een verloren wedstrijd van sc Heerenveen' },
       { name: '--hf-colour-outcome-draw', use: 'Uitslag van een gelijkspel, ook in de beker zonder strafschoppen' },
-      { name: '--hf-colour-outcome-draw-fill', use: 'Staaf, deel van een balk of plak van een gelijkspel' },
+      { name: '--hf-colour-outcome-draw-fill', use: 'Staaf of deel van een balk van een gelijkspel' },
       {
         name: '--hf-colour-background-outcome-win',
         use: 'Blokje achter een gewonnen uitslag, met de kleur van de uitkomst als tekst erop',
