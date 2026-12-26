@@ -73,8 +73,8 @@ describe('a card without a result in a season that is over', () => {
     [
       'Records',
       (season?: string) => <ExtremesCard competition="all" matches={none} now={new Date()} season={season} />,
-      'We hebben nog geen uitslagen van dit seizoen.',
-      'Van 2007/08 hebben we geen uitslagen.',
+      'We hebben nog geen uitslagen van dit seizoen in alle competities.',
+      'We hebben geen uitslagen van 2007/08 in alle competities.',
     ],
     [
       'Thuis en uit',
@@ -119,6 +119,37 @@ describe('the captions of tables for a screen reader in a season that is over', 
     expect(html(<HomeAwayCard competition="all" matches={matches} surface="default" />)).toContain(
       'De uitslagen van sc Heerenveen thuis en uit dit seizoen',
     )
+  })
+
+  it('says why Thuis en uit has a dash, with "nog" only in the current season', () => {
+    const home = [match(1)]
+
+    expect(plain(html(<HomeAwayCard competition="all" matches={home} surface="default" />))).toContain(
+      'Een streepje: daar hebben we nog geen wedstrijd gespeeld.',
+    )
+    expect(plain(html(<HomeAwayCard competition="all" matches={home} season={over} surface="default" />))).toContain(
+      'Een streepje: daar hebben we geen wedstrijd gespeeld.',
+    )
+    expect(plain(html(<HomeAwayCard competition="all" matches={matches} surface="default" />))).not.toContain(
+      'Een streepje',
+    )
+  })
+
+  it('says we know no result where Thuis en uit lacks only the result', () => {
+    const unknown = [match(1), match(2, { goalsAgainst: null, goalsFor: null, home: false, status: 'result_unknown' })]
+
+    expect(plain(html(<HomeAwayCard competition="all" matches={unknown} season={over} surface="default" />))).toContain(
+      'Een streepje: daar kennen we van geen wedstrijd de uitslag.',
+    )
+  })
+
+  it('says under Toeschouwers what a dash means', () => {
+    const crowd = [match(1, { attendance: 5000 }), match(2, { attendance: null })]
+
+    expect(plain(html(<AttendanceCard competition="all" matches={crowd} />))).toContain(
+      'Een streepje: van die wedstrijd kennen we het aantal niet.',
+    )
+    expect(plain(html(<AttendanceCard competition="all" matches={crowd.slice(0, 1)} />))).not.toContain('Een streepje')
   })
 
   it('names the season on Verloop van het seizoen', () => {

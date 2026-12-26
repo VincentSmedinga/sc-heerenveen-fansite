@@ -86,9 +86,9 @@ describe('the page /wedstrijden/rondom/alle', () => {
     )
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
-    expect(headings).toEqual(['1 ', '2 scheidsrechters-in-nederland', '2 toeschouwers'])
-    expect(sections.map(([, label]) => label)).toEqual(['De scheidsrechters in Nederland', 'De toeschouwers'])
-    expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
+    expect(headings).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters-in-nederland'])
+    expect(sections.map(([, label]) => label)).toEqual(['De toeschouwers en de scheidsrechters in Nederland'])
+    expect(html).not.toContain('--hf-page-columns-equal')
     expect(html).toContain('<h1 class="hf-heading-1">Rondom</h1>')
     expect(html).toMatch(/<option value="alle" selected="">Alle seizoenen<\/option>/)
     expect(html).toContain('action="/wedstrijden/rondom/kies"')
@@ -106,13 +106,13 @@ describe('the page /wedstrijden/rondom/alle', () => {
     season: '2004/05',
   }
 
-  it('has Scheidsrechters in Europa above Toeschouwers, beside those of the Netherlands', async () => {
+  it('has Toeschouwers first, above the referees of the Netherlands, with those of Europe beside them', async () => {
     vi.mocked(getAllMatches).mockResolvedValue([...matches, european])
 
     const html = await render()
     const ids = [...html.matchAll(/<h2[^>]*? id="([^"]+)"/g)].map(([, id]) => id)
 
-    expect(ids).toEqual(['scheidsrechters-in-nederland', 'scheidsrechters-in-europa', 'toeschouwers'])
+    expect(ids).toEqual(['toeschouwers', 'scheidsrechters-in-nederland', 'scheidsrechters-in-europa'])
     expect(cardOf(html, 'scheidsrechters-in-europa')).toContain('Oostenrijk, ')
   })
 
@@ -140,7 +140,7 @@ describe('the page /wedstrijden/rondom/alle', () => {
     const ids = [...html.matchAll(/<h2[^>]*? id="([^"]+)"/g)].map(([, id]) => id)
     const card = cardOf(html, 'stadions')
 
-    expect(ids).toEqual(['scheidsrechters-in-nederland', 'scheidsrechters-in-europa', 'stadions', 'toeschouwers'])
+    expect(ids).toEqual(['toeschouwers', 'scheidsrechters-in-nederland', 'scheidsrechters-in-europa', 'stadions'])
     expect(card.match(/<tr>/g)).toHaveLength(11)
     expect(card).toContain('Stadion 10, Plaats 10')
     expect(card).not.toContain('Stadion 11,')
@@ -167,7 +167,7 @@ describe('the page /wedstrijden/rondom/alle', () => {
     const html = await render({ competitie: 'europa' })
     const ids = [...html.matchAll(/<h2[^>]*? id="([^"]+)"/g)].map(([, id]) => id)
 
-    expect(ids).toEqual(['scheidsrechters-in-europa', 'toeschouwers'])
+    expect(ids).toEqual(['toeschouwers', 'scheidsrechters-in-europa'])
   })
 
   it('has no card of Europe with a choice without European matches', async () => {
@@ -211,13 +211,18 @@ describe('the page /wedstrijden/rondom/alle', () => {
         .matchAll(/<tr[^>]*>(.*?)<\/tr>/gs),
     ].map(([, row]) => [...row!.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/gs)].map(([, cell]) => textOf(cell!)))
 
-  it('draws the average of each season as a line above the sentences, with a gap for a thin one', async () => {
+  it('draws the chart, then the sentence, the fold and what is missing, with a gap for a thin one', async () => {
     vi.mocked(getAllMatches).mockResolvedValue(crowdSeasons)
 
     const card = cardOf(await render(), 'toeschouwers')
 
     expect(card.indexOf('hf-bar-chart-trend')).toBeGreaterThan(-1)
-    expect(card.indexOf('hf-bar-chart-trend')).toBeLessThan(card.indexOf('Het meest ooit'))
+    const order = ['hf-bar-chart-trend', 'Gemiddeld <strong>', 'Per seizoen', 'kennen we te weinig'].map((part) =>
+      card.indexOf(part),
+    )
+
+    expect(order.every((index) => index >= 0)).toBe(true)
+    expect(order).toEqual(order.toSorted((a, b) => a - b))
     // Six places, and a dot of its own for 1993/94 and 1995/96, with a gap on both sides.
     expect(card).toContain('--hf-bar-chart-slots:6')
     expect(card.match(/class="hf-bar-chart-trend-dot"/g)).toHaveLength(2)
@@ -235,11 +240,11 @@ describe('the page /wedstrijden/rondom/alle', () => {
     ])
   })
 
-  it('names the seasons without a point under the line, each stretch as one', async () => {
+  it('names the seasons without a point at the end, each stretch as one', async () => {
     vi.mocked(getAllMatches).mockResolvedValue(crowdSeasons)
 
     expect(textOf(cardOf(await render(), 'toeschouwers'))).toContain(
-      'Gemiddeld aantal toeschouwers per thuiswedstrijd, per seizoen. Van 1990/91 tot en met 1992/93 en van 1994/95 kennen we te weinig toeschouwersaantallen.',
+      'niet. Van 1990/91 tot en met 1992/93 en van 1994/95 kennen we te weinig toeschouwersaantallen.',
     )
   })
 
@@ -264,14 +269,14 @@ describe('the page /wedstrijden/rondom/alle', () => {
     expect(card).not.toContain('te weinig')
   })
 
-  it('says under the line how many home matches had no audience, and what the average counts', async () => {
+  it('says at the end how many home matches had no audience, and what the average counts', async () => {
     vi.mocked(getAllMatches).mockResolvedValue([
       ...homeIn('2019/20', [20_000]),
       ...homeIn('2020/21', [0, 0, 0, 4000, 4500]),
     ])
 
     expect(textOf(cardOf(await render(), 'toeschouwers'))).toContain(
-      'per seizoen. Door de coronamaatregelen speelden we thuis zonder publiek: 3 van de 5 wedstrijden in 2020/21. In het gemiddelde tellen alleen de wedstrijden met publiek.',
+      'Door de coronamaatregelen speelden we thuis zonder publiek: 3 van de 5 wedstrijden in 2020/21. In het gemiddelde tellen alleen de wedstrijden met publiek.',
     )
   })
 

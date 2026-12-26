@@ -237,8 +237,11 @@ const placeSortValue = (position: number, competition: StandingsCompetition) =>
 /** More than the clubs of any league, so it sorts behind every place in the Eredivisie. */
 const outsideEredivisie = 1000
 
-/** A figure we don't have: a dash, which sorts last, whichever way the column is sorted. */
-const unknown = { sortValue: null, text: '–' }
+/** Why a cell of the table of the seasons has a dash, in the words a screen reader hears. */
+const notKnown = 'niet bekend'
+const notPlayed = 'niet gespeeld'
+const notPlayedYet = 'nog niet gespeeld'
+const dash = (missing: string): DataTableCell => ({ missing })
 
 /**
  * A row per season, in the order of `seasons`: our place in the league we played in, the
@@ -246,26 +249,43 @@ const unknown = { sortValue: null, text: '–' }
  * difference. A season is a link to its page Seizoen, the season going on marked "nu".
  */
 function seasonRows({
+  choice,
   current,
+  leagueTallies,
   places,
   seasons,
   tallies,
+  unknownResults,
 }: {
+  choice: CompetitionChoice
   current: string
+  leagueTallies: ReadonlyMap<string, SeasonTally>
   places: readonly FinalPlace[]
   seasons: readonly string[]
   tallies: ReadonlyMap<string, SeasonTally>
+  unknownResults: ReadonlyMap<string, number>
 }) {
   const placeOf = new Map(places.map((place) => [place.season, place.row]))
+
+  // With the league among the choice, a table with matches says that we played.
+  const league = choice === 'all' || choice === 'league'
+
+  // The seasons with fewer league results than the table counts matches.
+  const gaps = new Set(seasons.filter((season) => missingResultsOf(places, [season], leagueTallies).length > 0))
 
   return seasons.map((season) => {
     const place = placeOf.get(season)
     const tally = tallies.get(season)
+    const unknown =
+      unknownResults.has(season) || (league && (gaps.has(season) || (tally === undefined && (place?.played ?? 0) > 0)))
+    const without = unknown ? notKnown : season === current ? notPlayedYet : notPlayed
+    // A 0 of a season with a result we don't know may not be a 0.
+    const figure = (value: number): DataTableCell => (value === 0 && unknown ? dash(notKnown) : value)
 
     return {
       cells: [
         place === undefined
-          ? unknown
+          ? dash(notKnown)
           : place.competition === 'Eredivisie'
             ? place.position
             : {
@@ -274,8 +294,13 @@ function seasonRows({
                 text: String(place.position),
               },
         ...(tally === undefined
-          ? [unknown, unknown, unknown, unknown]
-          : [tally.won, tally.drawn, tally.lost, scoreCell(tally.goalsFor, tally.goalsAgainst)]),
+          ? [dash(without), dash(without), dash(without), dash(without)]
+          : [
+              figure(tally.won),
+              figure(tally.drawn),
+              figure(tally.lost),
+              scoreCell(tally.goalsFor, tally.goalsAgainst),
+            ]),
       ],
       header: season === current ? `${season} (nu)` : season,
       href: seasonAddress(seasonThemePath, season, current),
@@ -327,24 +352,19 @@ function elsewhereSentences(places: readonly FinalPlace[]) {
 const Closing = ({ sentences }: { sentences: readonly string[] }) =>
   sentences.length === 0 ? null : <Text appearance="meta">{sentences.join(' ')}</Text>
 
-/**
- * What a table of seasons says under it: for every choice but the league what it counts, and,
- * for the choices all and league, the league results we miss of the seasons it shows.
- */
-const tableSentences = (
-  choice: CompetitionChoice,
-  competitions: readonly string[],
-  places: readonly FinalPlace[],
+/** A sentence for each season with matches of which we don't know the result. */
+const unknownSentences = (
   seasons: readonly string[],
-  leagueTallies: ReadonlyMap<string, SeasonTally>,
-) => [
-  ...countedSentences(
-    choice,
-    competitions,
-    places.filter(({ season }) => seasons.includes(season)),
-  ),
-  ...(choice === 'all' || choice === 'league' ? missingResultsOf(places, seasons, leagueTallies) : []),
-]
+  unknownResults: ReadonlyMap<string, number>,
+  said: readonly string[],
+) =>
+  seasons.flatMap((season) => {
+    const unknown = unknownResults.get(season)
+
+    return unknown === undefined || said.some((sentence) => sentence.includes(` van ${season} `))
+      ? []
+      : [`Van ${unknown} ${unknown === 1 ? 'wedstrijd' : 'wedstrijden'} van ${season} kennen we de uitslag niet.`]
+  })
 
 type SeasonsProps = {
   choice: CompetitionChoice
@@ -356,6 +376,8 @@ type SeasonsProps = {
   places: readonly FinalPlace[]
   seasons: readonly string[]
   tallies: ReadonlyMap<string, SeasonTally>
+  /** The results of the choice we don't know, per season (see `unknownResultsOf`). */
+  unknownResults: ReadonlyMap<string, number>
 }
 
 /**
@@ -431,12 +453,14 @@ export function PlaceBySeasonCard({
  * in the league; and, for the choices all and league, the league results we miss of a season
  * that is over and in the table. Without a season there is no card.
  */
-export function SeasonsCard({ choice, competitions, current, leagueTallies, places, seasons, tallies }: SeasonsProps) {
+export function SeasonsCard(props: SeasonsProps) {
+  const { choice, competitions, current, leagueTallies, places, seasons, tallies, unknownResults } = props
   if (seasons.length === 0) {
     return null
   }
 
   const shown = seasons.slice(0, shownSeasons)
+  const rows = seasonRows({ choice, current, leagueTallies, places, seasons: shown, tallies, unknownResults })
 
   return (
     <Card aria-labelledby={seasonsCard.id}>
@@ -448,7 +472,7 @@ export function SeasonsCard({ choice, competitions, current, leagueTallies, plac
           caption={seasonsCaption(choice, competitions)}
           columns={columns}
           legend={legend}
-          rows={seasonRows({ current, places, seasons: shown, tallies })}
+          rows={rows}
           // The latest five in their order: sorting them would say which is the best of five.
           sortable={false}
         />
@@ -456,7 +480,7 @@ export function SeasonsCard({ choice, competitions, current, leagueTallies, plac
       <Closing
         sentences={[
           'Een seizoen linkt naar zijn pagina Seizoen.',
-          ...tableSentences(choice, competitions, places, shown, leagueTallies),
+          ...tableSentences(choice, competitions, places, shown, leagueTallies, unknownResults, rows),
         ]}
       />
       {seasons.length > shownSeasons ? (
@@ -471,17 +495,64 @@ export function SeasonsCard({ choice, competitions, current, leagueTallies, plac
  * the season kept in view while the figures scroll sideways, and what the card says under its
  * table about every season. Without script it is in the order of `seasons`.
  */
-export function SeasonsList({ choice, competitions, current, leagueTallies, places, seasons, tallies }: SeasonsProps) {
+export function SeasonsList(props: SeasonsProps) {
+  const { choice, competitions, current, leagueTallies, places, seasons, tallies, unknownResults } = props
+  const rows = seasonRows({ choice, current, leagueTallies, places, seasons, tallies, unknownResults })
+
   return (
     <>
       <DataTable
         caption={seasonsCaption(choice, competitions)}
         columns={listColumns}
         legend={listLegend}
-        rows={seasonRows({ current, places, seasons, tallies })}
+        rows={rows}
         stickyColumns
       />
-      <Closing sentences={tableSentences(choice, competitions, places, seasons, leagueTallies)} />
+      <Closing sentences={tableSentences(choice, competitions, places, seasons, leagueTallies, unknownResults, rows)} />
     </>
   )
+}
+
+/** What the dashes in the table mean, by the words a screen reader hears for them. */
+function dashSentences(rows: ReturnType<typeof seasonRows>) {
+  const words = new Set(
+    rows.flatMap(({ cells }) =>
+      cells.flatMap((cell) => (typeof cell === 'object' && cell.missing !== undefined ? [cell.missing] : [])),
+    ),
+  )
+  const meanings = [
+    ...(words.has(notKnown) ? ['dat cijfer kennen we niet'] : []),
+    ...(words.has(notPlayed) ? ['we speelden dat seizoen niet in deze competitie'] : []),
+    ...(words.has(notPlayedYet) ? ['we speelden dit seizoen nog niet in deze competitie'] : []),
+  ]
+
+  return meanings.length === 0 ? [] : [`Een streepje: ${meanings.join(', of ')}.`]
+}
+
+/**
+ * What a table of seasons says under it: for every choice but the league what it counts, for
+ * the choices all and league, the league results we miss of the seasons it shows, the other
+ * results we don't know, and what its dashes mean.
+ */
+function tableSentences(
+  choice: CompetitionChoice,
+  competitions: readonly string[],
+  places: readonly FinalPlace[],
+  seasons: readonly string[],
+  leagueTallies: ReadonlyMap<string, SeasonTally>,
+  unknownResults: ReadonlyMap<string, number>,
+  rows: ReturnType<typeof seasonRows>,
+) {
+  const league = choice === 'all' || choice === 'league' ? missingResultsOf(places, seasons, leagueTallies) : []
+
+  return [
+    ...countedSentences(
+      choice,
+      competitions,
+      places.filter(({ season }) => seasons.includes(season)),
+    ),
+    ...league,
+    ...unknownSentences(seasons, unknownResults, league),
+    ...dashSentences(rows),
+  ]
 }

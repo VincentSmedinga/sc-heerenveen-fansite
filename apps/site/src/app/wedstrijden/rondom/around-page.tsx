@@ -47,9 +47,9 @@ export const aroundMetadata = (season: string): Promise<Metadata> =>
 /**
  * Rondom of a season: `/wedstrijden/rondom` for the current season and
  * `/wedstrijden/rondom/2025-26` for another, which is what the two routes render. It is a
- * theme page (see ThemePage) with two columns of the same width: the choices are the season
- * and the competition, the key figures are the crowds and the number of referees, the first
- * column has Toeschouwers and the second Scheidsrechters in Nederland (#2244),
+ * theme page (see ThemePage) with a wide and a narrow column: the choices are the season
+ * and the competition, the key figures are the crowds and the number of referees, the wide
+ * column has Toeschouwers and the narrow one Scheidsrechters in Nederland (#2244),
  * Scheidsrechters in Europa (#2243, in a season with a European match) and Formaties. The
  * line under the key figures has the average crowd of all seasons and links to them (see
  * `sinceLine`). The figures and the cards count all the matches, or those of one choice of
@@ -181,7 +181,6 @@ const readAroundPage = cache(async (season: string, chosen: CompetitionChoice | 
   const page = (
     <ThemePage
       choices={choices}
-      columns="equal"
       credit={
         <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
       }

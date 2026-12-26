@@ -7,6 +7,7 @@ import type {
 } from '@fansite/db/queries'
 import type { BarChartPair, DataTableCell, FormResult, MarkRowMark, TopScorersTableMatch } from '@fansite/design-system'
 
+import { isAtHome, isAway } from '@fansite/db/venue'
 import {
   averagesOf,
   BarChart,
@@ -42,8 +43,8 @@ import type { MatchLinks } from './match-links'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
 
 import { CleanSheetList } from './CleanSheetList'
-import { type CompetitionChoice, competitionQuery, countsFor } from './competition'
-import { type Counted, counted, DataLine, missingData } from './DataLine'
+import { type CompetitionChoice, competitionQuery, competitionWords, countsFor } from './competition'
+import { type Counted, counted, DataLine, missingData, unknownCrowdDash } from './DataLine'
 import { ListLink } from './ListPage'
 import { coachPeriods, creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
 import { shootOutOf } from './match-result'
@@ -283,6 +284,33 @@ export function CleanSheetsCard({
 }
 
 /**
+ * What both cards Records say without a result: of which season, or of all seasons, and in
+ * which competitions. The season going on (`dit seizoen`) may still get one.
+ */
+export const noRecordsSentence = (
+  matches: readonly { competition: string }[],
+  choice: CompetitionChoice,
+  scope: string,
+) =>
+  `We hebben ${scope === 'dit seizoen' ? 'nog ' : ''}geen uitslagen van ${scope} in ${competitionWords(
+    choice,
+    matches.map((match) => match.competition),
+  )}.`
+
+/** The sentence of both cards Records about the matches of which we don't know the result. */
+export const missingResults = (
+  matches: readonly Pick<PublicMatch, 'competition' | 'status'>[],
+  choice: CompetitionChoice,
+  played: number,
+) => {
+  const unknown = matches.filter(
+    (match) => match.status === 'result_unknown' && countsFor(match.competition, choice),
+  ).length
+
+  return missingData(played, played + unknown, 'de uitslag')
+}
+
+/**
  * The card Records of a season, on the theme page Resultaten, with the extremes of the matches
  * that are counted: the biggest win and loss, the match with the most goals, and our earliest
  * and our last goal. Each is a pair of a `DescriptionList`: the term is only the name of the
@@ -290,8 +318,9 @@ export function CleanSheetsCard({
  * day under them. For a goal a small line with the minute and the player comes between the two.
  * The thin line of a pair is above the name, so the name stays with its match. A line without a
  * match is left out, and the card doesn't say so. The first three lines count every played
- * match and the two goals the matches whose goals are known; under the list a sentence says
- * what we miss for those. Without a played match it is a sentence for visitors and no list.
+ * match and the two goals the matches whose goals are known; under the list a line says what
+ * we miss: results we don't know, and the matches without known goals. Without a played match
+ * it is a sentence (`noRecordsSentence`) and no list.
  * Its heading and anchor are those of the card Records of all seasons (`RecordsCard`).
  */
 export function ExtremesCard({
@@ -327,7 +356,7 @@ export function ExtremesCard({
         Records
       </Heading>
       {played === 0 ? (
-        <Text>{noResultsSentence(season)}</Text>
+        <Text>{noRecordsSentence(matches, competition, season === undefined ? 'dit seizoen' : season)}</Text>
       ) : (
         <>
           <DescriptionList stacked>
@@ -351,7 +380,12 @@ export function ExtremesCard({
               </DescriptionList.Item>
             ))}
           </DescriptionList>
-          <DataLine missing={[known > 0 && missingData(known, played, 'het vroegste en laatste doelpunt')]} />
+          <DataLine
+            missing={[
+              missingResults(matches, competition, played),
+              known > 0 && missingData(known, played, 'het vroegste en laatste doelpunt'),
+            ]}
+          />
         </>
       )}
     </Card>
@@ -589,16 +623,19 @@ export function AttendanceCard({
   // A season that is over has no matches left to play.
   const notPlayed = season === undefined ? 'Nog niet gespeeld' : 'Niet gespeeld'
   // A match without a number sorts last, whichever way the column is sorted.
-  const cell = ({ attendance, match }: (typeof slots)[number]): DataTableCell =>
-    match.status === 'result_unknown'
-      ? { sortValue: null, text: 'Niet bekend' }
-      : match.status !== 'played'
+  const unknownSlot = ({ attendance, match }: (typeof slots)[number]) =>
+    match.status === 'result_unknown' || (match.status === 'played' && attendance === null)
+  const cell = (slot: (typeof slots)[number]): DataTableCell => {
+    const { attendance, match } = slot
+
+    return unknownSlot(slot)
+      ? { missing: 'niet bekend' }
+      : match.status !== 'played' || attendance === null
         ? { sortValue: null, text: notPlayed }
-        : attendance === null
-          ? { sortValue: null, text: 'Niet bekend' }
-          : attendance === 0
-            ? { sortValue: 0, text: 'Zonder publiek' }
-            : { sortValue: attendance, text: formatNumber(attendance) }
+        : attendance === 0
+          ? { sortValue: 0, text: 'Zonder publiek' }
+          : { sortValue: attendance, text: formatNumber(attendance) }
+  }
 
   const crowdTable = (
     <DataTable
@@ -646,11 +683,34 @@ export function AttendanceCard({
         ) : (
           crowdTable
         )}
+        {slots.some(unknownSlot) && <Text appearance="meta">{unknownCrowdDash}</Text>}
       </Disclosure>
       <BasedOn known={numbered} noun={counted.homeMatches} played={played} what="het aantal toeschouwers" />
     </>,
     true,
   )
+}
+
+/**
+ * Why a side of the card Thuis en uit without a match has a dash: we don't know the result of
+ * what we played there, or we played nothing there, "yet" only in the season going on.
+ */
+function emptySideDash(
+  matches: PublicMatch[],
+  choice: CompetitionChoice,
+  [home, away]: readonly [number, number],
+  current: boolean,
+) {
+  const unknown = matches.some(
+    (match) =>
+      match.status === 'result_unknown' &&
+      countsFor(match.competition, choice) &&
+      ((home === 0 && isAtHome(match)) || (away === 0 && isAway(match))),
+  )
+
+  return unknown
+    ? 'Een streepje: daar kennen we van geen wedstrijd de uitslag.'
+    : `Een streepje: daar hebben we ${current ? 'nog ' : ''}geen wedstrijd gespeeld.`
 }
 
 /** The columns of the card Thuis en uit: an icon in the header and the word in the legend. */
@@ -731,6 +791,16 @@ export function HomeAwayCard({
             // A fixed series of figures in an order that tells a story: no sorting.
             sortable={false}
           />
+          {[home, away].some((side) => side.played === 0) && (
+            <Text appearance="meta">
+              {emptySideDash(
+                matches,
+                competition,
+                [home.played, away.played],
+                season === undefined && since === undefined,
+              )}
+            </Text>
+          )}
           {/* A match on neutral ground is in neither column (#1855): say so. */}
           {neutral > 0 && <Text appearance="meta">Een wedstrijd op neutraal terrein telt bij geen van beide.</Text>}
           {leagueOnly && <PointsLine points={points} />}

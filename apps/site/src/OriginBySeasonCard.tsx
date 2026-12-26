@@ -114,14 +114,14 @@ export function OriginBySeasonCard({
             rows={seasons.toReversed().map(({ foreign, incomplete: unsure, known, season, share }) => {
               const href = seasonHref(season)
 
+              const unknown = { missing: 'niet bekend' }
+
               return {
-                cells: [
-                  known,
-                  foreign,
+                // Without a player with a country, each of the three would be a false 0.
+                cells:
                   share === undefined
-                    ? { sortValue: null, text: 'Onbekend' }
-                    : { sortValue: share, text: formatPercent(share) },
-                ],
+                    ? [unknown, unknown, unknown]
+                    : [known, foreign, { sortValue: share, text: formatPercent(share) }],
                 ...(unsure ? { footnote: incompleteFootnote } : {}),
                 header: season,
                 ...(href === undefined ? {} : { href, linkPrefix: 'Spelers van' }),
@@ -130,6 +130,9 @@ export function OriginBySeasonCard({
             })}
           />
         </DataTable.More>
+        {seasons.some(({ share }) => share === undefined) && (
+          <Text appearance="meta">Een streepje: van dat seizoen kennen we van geen speler het land.</Text>
+        )}
       </Disclosure>
       <DataLine missing={[missingData(players - missing, players, 'het land', counted.players)]} />
     </Card>
