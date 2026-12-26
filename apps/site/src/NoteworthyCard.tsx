@@ -1,6 +1,6 @@
 import type { PublicMatch, PublicStaff } from '@fansite/db/queries'
 
-import { Card, Heading, Link, Text } from '@fansite/design-system'
+import { Card, CardLink, Heading, Text } from '@fansite/design-system'
 
 import { type CompetitionChoice, competitionFields } from './competition'
 import { dutchDay, noteworthy, noteworthyFactsOf, orderNoteworthyFacts, pickNoteworthyFact } from './noteworthy'
@@ -54,9 +54,7 @@ export function NoteworthyCard({
       </Heading>
       <Text>{picked.fact.text}</Text>
       {picked.next !== undefined && (
-        <Link href={`${path}?${query.toString()}#${noteworthy.anchor}`} icon="arrow-right">
-          {noteworthy.next}
-        </Link>
+        <CardLink href={`${path}?${query.toString()}#${noteworthy.anchor}`}>{noteworthy.next}</CardLink>
       )}
     </Card>
   )

@@ -56,8 +56,9 @@ describe('the small cards with a ranking', () => {
   })
 
   it('end with a link that says where it goes, a different text on each card', () => {
-    expect(cardOf('assists')).toContain('<a href="/x#assists">Alle assists</a>')
-    expect(cardOf('minutes')).toContain('<a href="/x#minutes">Alle minuten</a>')
+    expect(plain(cardOf('assists'))).toContain('Alle spelers op assists')
+    expect(plain(cardOf('minutes'))).toContain('Alle spelers op minuten')
+    expect(cardOf('assists')).toContain('href="/x#assists"')
   })
 
   it('are left out when nobody has a number', () => {

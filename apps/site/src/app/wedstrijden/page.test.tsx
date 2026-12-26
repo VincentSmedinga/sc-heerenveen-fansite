@@ -51,6 +51,15 @@ vi.mock('#src/report-data', async (importOriginal) => ({
   getReportAddresses: vi.fn(),
 }))
 
+// A first round with all nine matches, of 18 clubs, so Seizoen has Verloop op de ranglijst.
+const fullRound = Array.from({ length: 9 }, (_, index) => ({
+  awayClub: `Uit ${index}`,
+  awayGoals: 0,
+  homeClub: index === 0 ? 'sc Heerenveen' : `Thuis ${index}`,
+  homeGoals: 1,
+  round: 1,
+})) as Awaited<ReturnType<typeof getLeagueResults>>
+
 // The afternoon of Friday 23 October 2026 in the Netherlands.
 const now = new Date('2026-10-23T13:40:00Z')
 
@@ -181,11 +190,12 @@ describe('the page /wedstrijden', () => {
     }
 
     it('has the legend of a table under it, and the link to our place in the league last', async () => {
+      vi.mocked(getLeagueResults).mockResolvedValue(fullRound)
       expectInOrder(section(await render(), 'stand'), [
         '</h2>',
         '<table',
         'hf-bar-legend',
-        'href="/wedstrijden/seizoen"',
+        'href="/wedstrijden/seizoen#verloop-op-de-ranglijst"',
       ])
     })
 
@@ -261,12 +271,19 @@ describe('the page /wedstrijden', () => {
   })
 
   it('has under the table a link to our place in the league and under the results one to the course of the season, on the page Seizoen', async () => {
+    vi.mocked(getLeagueResults).mockResolvedValue(fullRound)
     const html = await render()
 
-    expect(section(html, 'stand')).toContain('<a href="/wedstrijden/seizoen">Onze plek in de competitie</a>')
+    expect(section(html, 'stand')).toContain(
+      '<a href="/wedstrijden/seizoen#verloop-op-de-ranglijst">Naar het verloop op de ranglijst</a>',
+    )
     expect(section(html, 'uitslagen')).toContain(
       '<a href="/wedstrijden/seizoen#verloop-van-het-seizoen">Het verloop van het seizoen</a>',
     )
+  })
+
+  it('has no link under the table to our place per round when Seizoen has no such card', async () => {
+    expect(section(await render(), 'stand')).not.toContain('/wedstrijden/seizoen')
   })
 
   it('has no link to the cards with figures under a table or results that are not there yet', async () => {
@@ -649,8 +666,9 @@ describe('the page /wedstrijden', () => {
 
     it('puts the line straight under the table and above the link to our place in the league', async () => {
       withMatch(lacking('2026-10-22T18:45:00Z'))
+      vi.mocked(getLeagueResults).mockResolvedValue(fullRound)
       const table = section(await render(), 'stand')
-      const places = ['</table>', 'Gegevens nog niet bijgewerkt', 'Onze plek in de competitie'].map((part) =>
+      const places = ['</table>', 'Gegevens nog niet bijgewerkt', 'Naar het verloop op de ranglijst'].map((part) =>
         table.indexOf(part),
       )
 
@@ -1313,7 +1331,7 @@ describe('the switch of the card Stand, between the whole season and the latest 
       ['3', 'Testdorp FC'],
     ])
     expect(card).toContain('class="hf-highlight hf-standings-table-own"')
-    expect(card).toContain('<a href="/wedstrijden/seizoen">')
+    expect(card).not.toContain('<a href="/wedstrijden/seizoen')
   })
 
   it('shows the whole season for a value that is not known, an empty one and one given twice', async () => {
@@ -1473,7 +1491,7 @@ describe('/wedstrijden without the card Verloop op de ranglijst', () => {
   it('has no card of our place per round, and not the old card of every season', async () => {
     const html = await render()
 
-    expect(html).not.toContain('verloop-op-de-ranglijst')
+    expect(html).not.toContain('id="verloop-op-de-ranglijst"')
     expect(html).not.toContain('onze-plek-door-de-jaren')
   })
 

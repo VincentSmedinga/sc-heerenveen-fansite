@@ -38,6 +38,7 @@ import { loadPlayerPage, playerAddress } from '#src/player-page'
 import { loadPlayerSeasonFacts, type PlayerSeasonFacts } from '#src/player-seasons'
 import { PlayerEventLine, PlayerGoalLine } from '#src/PlayerGoalLine'
 import { PlayerMatchSeasons, seasonArea } from '#src/PlayerMatchSeasons'
+import { playerSeasonsCardId } from '#src/PlayerSeasonsCard'
 import { playersPath, type SearchParams } from '#src/season-page'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { SwitchLinks } from '#src/SwitchLinks'
@@ -223,7 +224,10 @@ export async function PlayerListPageView({
     <Page.Main areas={{ narrow: areas, wide: areas.map((area) => `${area} ${area}`) }}>
       <Page.Back>
         <Text>
-          <Link href={playerAddress(page.slug)} icon="arrow-left">
+          <Link
+            href={`${playerAddress(page.slug)}${competitionQuery(chosen)}#${playerSeasonsCardId}`}
+            icon="arrow-left"
+          >
             {page.name}
           </Link>
         </Text>

@@ -26,10 +26,11 @@
 export const matchPageAnchors: readonly string[] = ['verloop', 'opstelling', 'gegevens', 'tribune']
 
 /**
- * The anchors of the page of a player (`/spelers/jan-de-vries`), which every such page has: the
- * card Fan ’e tribune (#2233). The smoke test takes the address from the sitemap.
+ * The anchors of the page of a player (`/spelers/jan-de-vries`): the card Per seizoen (#2588),
+ * which the lists of a player link back to, and the card Fan ’e tribune (#2233). The smoke test
+ * takes the address from the sitemap.
  */
-export const playerPageAnchors: readonly string[] = ['tribune']
+export const playerPageAnchors: readonly string[] = ['per-seizoen', 'tribune']
 
 /**
  * The anchors of Speeltijd of Spelers for a season with at least five line-ups, besides those
@@ -160,6 +161,7 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'resultaten-per-hoofdtrainer',
     'per-competitie',
     'zegereeksen',
+    'eredivisie-sinds-1990-91',
   ],
   // The theme page Resultaten (#1814), of a season and of all seasons: the same four cards
   // with an anchor; Per dag en tijd came with #1822, as Per dag van de week, until #2155.

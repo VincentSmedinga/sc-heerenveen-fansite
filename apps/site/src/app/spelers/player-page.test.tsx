@@ -251,7 +251,7 @@ describe('the switch of the table Per seizoen', () => {
     expect(all).toContain('Welke wedstrijden')
     expect(all).not.toContain('alleen de Eredivisie, het nieuwste')
     expect(league).toContain('per seizoen bij sc Heerenveen, alleen de Eredivisie, het nieuwste')
-    expect(league).toMatch(/<h2[^>]*>Per seizoen<\/h2>/)
+    expect(league).toMatch(/<h2[^>]*id="per-seizoen"[^>]*>.*?Per seizoe.*?<\/h2>/)
   })
 
   it('stands beside the heading from 52rem and after it in the source, and is the small size', async () => {
@@ -291,7 +291,7 @@ describe('the switch of the table Per seizoen', () => {
 describe('the page of a player', () => {
   it('has the table Per seizoen under the seasons, and leaves it out when the seasons cannot be read', async () => {
     expect(await render()).toMatch(
-      /<h2[^>]*>Per seizoen<\/h2><div[^>]*>(?:<button[^>]*>.*?<\/button>)?<div class="hf-table-container hf-table-scroll"[^>]*><table/,
+      /<h2[^>]*id="per-seizoen"[^>]*>.*?Per seizoe.*?<\/h2><div[^>]*>(?:<button[^>]*>.*?<\/button>)?<div class="hf-table-container hf-table-scroll"[^>]*><table/,
     )
     expect(loadPlayerSeasons).toHaveBeenCalledWith(7)
 
@@ -505,7 +505,7 @@ describe('the page of a player', () => {
     const html = await render()
 
     expect(html).toMatch(
-      /<h2[^>]*>Per seizoen<\/h2><div[^>]*>(?:<button[^>]*>.*?<\/button>)?<div class="hf-table-container hf-table-scroll"[^>]*><table.*<h2[^>]*>Loopbaan bij sc Heerenveen<\/h2>/u,
+      /<h2[^>]*id="per-seizoen"[^>]*>.*?Per seizoe.*?<\/h2><div[^>]*>(?:<button[^>]*>.*?<\/button>)?<div class="hf-table-container hf-table-scroll"[^>]*><table.*<h2[^>]*>Loopbaan bij sc Heerenveen<\/h2>/u,
     )
     expect(html).toContain('Van alle 3 seizoenen hebben we de opstellingen.')
     expect(html).toContain('2004/05 tot en met 2006/07: niet in de selectie')
