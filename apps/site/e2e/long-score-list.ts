@@ -65,9 +65,11 @@ export async function seedLongScoreList(db: Database) {
         goalsAgainst,
         goalsFor,
         home: true,
+        kickoffAt: new Date(Date.UTC(1994, 8, index + 1, 18, 45)),
         matchDate: `1994-09-${String(index + 1).padStart(2, '0')}`,
         opponent,
-        round: 'Wedstrijd 98',
+        // A season has one match of a competition in a round.
+        round: `Wedstrijd ${index + 1}`,
         season: '1994/95',
         status: 'played' as const,
       })),
