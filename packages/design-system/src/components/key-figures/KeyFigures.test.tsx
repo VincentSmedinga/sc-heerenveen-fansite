@@ -98,6 +98,47 @@ describe('KeyFigures', () => {
     }
   })
 
+  it('makes only the first number of "x van y" large, with the size of its own length', () => {
+    const { container } = render(
+      <KeyFigures
+        figures={[
+          { figure: '16 van de 104', label: 'doelpunten van spelers', note: 'in alle competities' },
+          { figure: '2.172 van de 2.414', label: 'doelpunten van spelers' },
+          { figure: '19 van 19', label: 'wedstrijden met een opstelling' },
+        ]}
+      />,
+    )
+
+    const numbers = [...container.querySelectorAll<HTMLElement>('.hf-key-figure-number')]
+
+    expect(numbers.map((number) => number.textContent)).toEqual(['16', '2.172', '19'])
+    expect(numbers.map((number) => number.classList.contains('hf-key-figure-number-short'))).toEqual([
+      true,
+      false,
+      true,
+    ])
+    expect(numbers[0]?.style.getPropertyValue('--hf-key-figure-width')).toBe('1.28')
+    expect(numbers[1]?.classList.contains('hf-key-figure-number-long')).toBe(true)
+    expect(numbers[1]?.classList.contains('hf-key-figure-number-longer')).toBe(false)
+    expect([...container.querySelectorAll('.hf-key-figure-of')].map((rest) => rest.textContent)).toEqual([
+      'van de 104',
+      'van de 2.414',
+      'van 19',
+    ])
+    // "de" and its number are one piece, so they don't break apart.
+    expect(container.querySelector('.hf-key-figure-whole')?.textContent).toBe('de 104')
+  })
+
+  it('still reads "x van y" as one sentence', () => {
+    render(
+      <KeyFigures
+        figures={[{ figure: '16 van de 104', label: 'doelpunten van spelers', note: 'in alle competities' }]}
+      />,
+    )
+
+    expect(screen.getByRole('listitem').textContent).toBe('16 van de 104 doelpunten van spelers, in alle competities')
+  })
+
   it('passes other props on', () => {
     const { container } = render(<KeyFigures figures={figures} id="kerngetallen" />)
 
