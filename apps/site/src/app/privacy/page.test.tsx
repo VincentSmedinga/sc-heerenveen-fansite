@@ -226,17 +226,10 @@ describe('the page Privacy', () => {
       'https://www.google.com/policies/privacy',
       'https://www.autoriteitpersoonsgegevens.nl',
     ])
-    // The other icon is the envelope before the address.
-    expect(plain.match(/<svg /g)).toHaveLength(4)
+    expect(plain.match(/<svg /g)).toHaveLength(3)
   })
 
-  it('draws the envelope in front of the address, hidden from screen readers', () => {
-    expect(html).toMatch(
-      /<a href="mailto:fansite@heerenveen\.org"><span class="hf-icon-head"><svg aria-hidden="true" class="hf-icon"[^>]*>.*?<\/svg>f<\/span>ansite@heerenveen\.org<\/a>/,
-    )
-  })
-
-  it('links to the contact form, the editors by email, YouTube, Google and the Autoriteit Persoonsgegevens, and to nothing else', () => {
+  it('links to the contact form, YouTube, Google and the Autoriteit Persoonsgegevens, and to nothing else', () => {
     expect(links).toEqual([
       // To delete your own story, and to ask for one you can't delete yourself (#2230).
       ['/fans/mijn-account', 'Mijn account'],
@@ -245,7 +238,7 @@ describe('the page Privacy', () => {
       ['/contact', 'Contact'],
       ['https://www.youtube.com/t/terms', 'voorwaarden van YouTube'],
       ['https://www.google.com/policies/privacy', 'privacybeleid van Google'],
-      ['mailto:fansite@heerenveen.org', 'fansite@heerenveen.org'],
+      ['/contact', 'het contactformulier'],
       ['https://www.autoriteitpersoonsgegevens.nl', 'Autoriteit Persoonsgegevens'],
     ])
   })

@@ -3,7 +3,6 @@ import type { Metadata } from 'next'
 import { Heading, Link, Page, Text } from '@fansite/design-system'
 import { redirect } from 'next/navigation'
 
-import { email as editorsEmail } from '#src/contact'
 import { logInPaths } from '#src/fans/log-in'
 import { requireSupporter } from '#src/fans/require-supporter'
 import { signUpPaths } from '#src/fans/sign-up'
@@ -29,8 +28,7 @@ export default async function BlockedPage() {
           De redactie heeft je account geblokkeerd. Je cijfers en voorspellingen tellen niet meer mee.
         </Text>
         <Text>
-          Denk je dat dit niet klopt? Mail de redactie op <Link href={`mailto:${editorsEmail}`}>{editorsEmail}</Link>,
-          of gebruik het formulier op <Link href="/contact">Contact</Link>.
+          Denk je dat dit niet klopt? Schrijf de redactie met <Link href="/contact">het contactformulier</Link>.
         </Text>
         <Text>
           Je gegevens zien of je account opheffen? Dat kan op <Link href={signUpPaths.account}>Mijn account</Link>.
