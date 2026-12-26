@@ -20,6 +20,7 @@ const meta = preview.meta({
           'De naam en het getal zijn de tekst van de lijst; de balk is versiering die een schermlezer overslaat. Zet de lijst in een `Card` onder een kop van niveau 2 die zegt wat de balken tellen.',
           'Staat er een eenheid achter het getal, zoals een procent, geef die dan mee met `unit`; de balken blijven even lang als de getallen.',
           'Is een getal een deel van iets, zoals de doelpunten in een aantal wedstrijden, geef dat aantal dan mee met `total`, met de zin die een schermlezer in plaats van beide leest, en leg onder de lijst uit wat de twee getallen zijn.',
+          'Kennen we een getal niet, geef de regel dan `missing` met een woord, zoals `niet bekend`: ze toont een streepje en geen balk, en een schermlezer leest het woord. Een onbekend getal is nooit nul.',
           'De balken zijn dik, groen en staan op een spoor: groen is hier een aantal, dezelfde kleur als in een tabel en een staafdiagram.',
           'Moet één regel opvallen, markeer die dan met `highlight`, en zeg ook in de naam waarom.',
           'Heeft de lijst weinig ruimte, zoals met grote tekst op een telefoon, dan staat de balk onder de naam en het getal.',
@@ -181,5 +182,31 @@ export const WithTotals = meta.story({
       <BarList {...args} />
       <Text appearance="meta">Doelpunten / gespeelde wedstrijden</Text>
     </Card>
+  ),
+})
+
+export const WithUnknown = meta.story({
+  args: {
+    rows: [
+      {
+        label: <Link href="#">2001/02</Link>,
+        total: { count: 30, spoken: '9 keer de nul in 30 wedstrijden' },
+        value: 9,
+      },
+      { label: <Link href="#">2002/03</Link>, missing: 'niet bekend' },
+      { label: <Link href="#">2003/04</Link>, value: 0 },
+    ],
+  },
+  name: 'Met een onbekend getal',
+  render: (args) => (
+    <div style={{ maxInlineSize: '20rem' }}>
+      <Card aria-labelledby="balken-onbekend" surface="soft">
+        <Heading id="balken-onbekend" level={2}>
+          De nul per seizoen
+        </Heading>
+        <BarList {...args} />
+        <Text appearance="meta">De nul / gespeelde wedstrijden</Text>
+      </Card>
+    </div>
   ),
 })

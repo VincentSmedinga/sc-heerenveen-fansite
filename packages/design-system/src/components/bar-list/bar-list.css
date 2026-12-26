@@ -68,6 +68,14 @@
   }
 
   /*
+   * A number that is not known is a quiet dash, as in a table: the secondary text colour, so it
+   * reads as an absence and not as a zero. On a marked row it keeps the colour of the band.
+   */
+  .hf-bar-list-row:not(.hf-bar-list-highlight) .hf-bar-list-missing {
+    color: var(--hf-colour-text-secondary);
+  }
+
+  /*
    * With a total after the number (16 / 38), the number and the total each have the width of
    * the longest one and stand against its end, so both line up from row to row.
    */
@@ -136,6 +144,11 @@
     .hf-bar-list-value {
       grid-column: 2;
       grid-row: 1;
+    }
+
+    /* Without a bar there is no second line to hold a place on. */
+    .hf-bar-list-no-track {
+      display: none;
     }
 
     .hf-bar-list-track {

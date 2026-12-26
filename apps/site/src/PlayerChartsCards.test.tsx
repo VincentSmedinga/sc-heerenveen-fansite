@@ -134,6 +134,32 @@ describe('PlayerChartsCards', () => {
     expect(html).toContain('Uitslagen met hem in het veld')
   })
 
+  it('has no bar with up to 3 matches, only the sentence and the line, and a bar from 4 on', () => {
+    const card = (wins: number) =>
+      renderToStaticMarkup(<PlayerRecordCard record={{ draws: 1, losses: 1, title: 'Uitslagen', wins }} />)
+
+    expect(card(1)).not.toContain('hf-split-bar')
+    expect(card(1)).toContain('1 gewonnen, 1 gelijk en 1 verloren.')
+    expect(card(1)).toContain('Telt de wedstrijden waarvan we de opstelling hebben.')
+    expect(card(2)).toContain('hf-split-bar')
+  })
+
+  it('shows a season without a figure with a dash and the word, never a nought (#2608)', () => {
+    const html = renderToStaticMarkup(
+      <PlayerSeasonBarsCard
+        address={() => '#'}
+        bars={{
+          kind: 'cleanSheets',
+          rows: [{ season: '2002/03', value: undefined }],
+          title: 'De nul per seizoen',
+        }}
+      />,
+    )
+
+    expect(html).toContain('<span aria-hidden="true">–</span><span class="hf-visually-hidden">niet bekend</span>')
+    expect(html).not.toContain('hf-bar-list-track')
+  })
+
   it('shows the three results as numbers in the bar, which is hidden from a screen reader', () => {
     const html = renderToStaticMarkup(
       <PlayerRecordCard record={{ draws: 23, losses: 25, title: 'Uitslagen met hem in het veld', wins: 52 }} />,

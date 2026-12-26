@@ -835,7 +835,9 @@ De kaart Mijlpalen (`PlayerMilestonesCard`, #2475) staat na Per seizoen.
 Droeg een speler in een seizoen twee rugnummers, dan tonen Per seizoen en Loopbaan beide (`ShirtNumber`, #2493).
 De grafiek per seizoen toont achter elk getal de gespeelde wedstrijden, behalve bij een verdediger en bij de doelpunten van een seizoen met maar een deel van de opstellingen, en Wanneer hij scoort heeft een tabel per helft (#2493).
 De eerste kolom van die tabellen heet "Eerste helft" of "Tweede helft", ook bij Doelpunten per kwartier (#2498).
-De nul per seizoen laat een seizoen zonder gespeelde wedstrijd weg.
+De grafiek per seizoen heeft een rij voor elk seizoen, ook met één seizoen; een seizoen zonder cijfer toont een streepje, en een doelman die niet speelde 0 (#2608).
+De rij Totaal van Per seizoen staat er alleen bij twee of meer seizoenen, en de kaart per competitie alleen bij twee of meer competities.
+Wanneer hij scoort vraagt acht doelpunten met een minuut, en de balk van de uitslagen vier wedstrijden.
 `src/player-milestones.ts` kiest het debuut, het basisdebuut, het eerste doelpunt (keeper en verdediger: de eerste keer de nul) en de laatste wedstrijd, en alleen wat zeker is.
 De regels staan in `docs/beslissingen/site/`, en Loopbaan laat die momenten weg.
 Een speler met een bekend doelpunt voor ons heeft daarnaast de pagina `/spelers/<speler>/doelpunten` (`app/spelers/player-goals-page.tsx`, #2525), met onder Per seizoen een strook "Alle doelpunten" en dezelfde link in zijn opengeklapte regel op Doelpunten van een seizoen.

@@ -89,44 +89,61 @@ describe('seasonBarsOf', () => {
     expect(seasonBarsOf([season('2003/04', { goals: 5 })], undefined)?.title).toBe('Doelpunten per seizoen')
   })
 
-  it('leaves a season without a number out, and keeps a season with 0', () => {
+  it('keeps every season, one without a figure without a value and without the matches behind it', () => {
     const bars = seasonBarsOf(
       [season('2005/06', { goals: 5 }), season('2004/05', { goals: undefined }), season('2003/04', { goals: 0 })],
       'aanvaller',
     )
 
-    expect(bars?.rows.map(({ season: name }) => name)).toEqual(['2003/04', '2005/06'])
+    expect(bars?.rows).toStrictEqual([
+      { matches: 20, season: '2003/04', value: 0 },
+      { season: '2004/05', value: undefined },
+      { matches: 20, season: '2005/06', value: 5 },
+    ])
   })
 
-  it('has no bar for a season in which a goalkeeper did not play, and keeps 0 clean sheets in 5 matches', () => {
-    const seasons = [
-      season('2005/06', { cleanSheets: 0, played: 0 }),
-      season('2004/05', { cleanSheets: 0, played: 5 }),
-      season('2003/04', { cleanSheets: 4, played: 20 }),
-    ]
-
-    expect(seasonBarsOf(seasons, 'doelman')?.rows.map(({ season: name }) => name)).toEqual(['2003/04', '2004/05'])
-    expect(
-      seasonBarsOf(
-        seasons.filter(({ season: name }) => name !== '2004/05'),
-        'doelman',
-      ),
-    ).toBeUndefined()
-  })
-
-  it('shows the matches for a defender and the clean sheets for a goalkeeper, from two seasons on', () => {
-    const seasons = [
-      season('2004/05', { cleanSheets: 9, played: 30 }),
-      season('2003/04', { cleanSheets: undefined, played: 20 }),
-    ]
-
-    expect(seasonBarsOf(seasons, 'verdediger')?.title).toBe('Wedstrijden per seizoen')
-    expect(seasonBarsOf(seasons, 'verdediger')?.rows).toHaveLength(2)
-    expect(seasonBarsOf(seasons, 'doelman')).toBeUndefined()
-    expect(seasonBarsOf([...seasons, season('2002/03', { cleanSheets: 4 })], 'doelman')?.title).toBe(
-      'De nul per seizoen',
+  it('counts a season in which a goalkeeper did not play as 0, also without a line-up, with no matches', () => {
+    const bars = seasonBarsOf(
+      [
+        season('2005/06', { cleanSheets: 0, played: 0 }),
+        season('2004/05', { cleanSheets: undefined, played: 0, source: 'wikipedia' }),
+        season('2003/04', { cleanSheets: 0, played: 5 }),
+      ],
+      'doelman',
     )
-    expect(seasonBarsOf([season('2003/04', { played: 20 })], 'verdediger')).toBeUndefined()
+
+    expect(bars?.rows).toStrictEqual([
+      { matches: 5, season: '2003/04', value: 0 },
+      { season: '2004/05', value: 0 },
+      { season: '2005/06', value: 0 },
+    ])
+  })
+
+  it('does not know the figure of a season without a match of his in only part of the line-ups', () => {
+    const seasons = [
+      season('2004/05', { cleanSheets: 3, played: 10 }),
+      season('2003/04', { cleanSheets: 0, played: 0, source: 'some-lineups' }),
+    ]
+
+    for (const line of ['doelman', 'verdediger'] as const) {
+      expect(seasonBarsOf(seasons, line)?.rows[0]).toStrictEqual({ season: '2003/04', value: undefined })
+    }
+  })
+
+  it('shows the matches for a defender and the clean sheets for a goalkeeper from one season on', () => {
+    const one = [season('2003/04', { cleanSheets: 9, played: 30 })]
+
+    expect(seasonBarsOf(one, 'verdediger')?.title).toBe('Wedstrijden per seizoen')
+    expect(seasonBarsOf(one, 'doelman')?.title).toBe('De nul per seizoen')
+    expect(seasonBarsOf(one, 'doelman')?.rows).toHaveLength(1)
+  })
+
+  it('has no card without a single season with a figure', () => {
+    const none = [season('2003/04', { cleanSheets: undefined, played: undefined })]
+
+    expect(seasonBarsOf(none, 'verdediger')).toBeUndefined()
+    expect(seasonBarsOf(none, 'doelman')).toBeUndefined()
+    expect(seasonBarsOf([season('2003/04', { goals: undefined })], 'aanvaller')).toBeUndefined()
   })
 })
 
@@ -134,24 +151,33 @@ describe('goalQuartersOf', () => {
   const withGoals = (...goals: CareerGoal[]) => [season('2003/04', { goalMoments: goals })]
 
   it('counts the goals per quarter of an hour', () => {
-    const quarters = goalQuartersOf(withGoals(goal(1), goal(15), goal(16), goal(45), goal(46), goal(90)))
+    const quarters = goalQuartersOf(
+      withGoals(goal(1), goal(15), goal(16), goal(45), goal(46), goal(90), goal(61), goal(75)),
+    )
 
-    expect(quarters?.counts).toEqual([2, 1, 1, 1, 0, 1])
+    expect(quarters?.counts).toEqual([2, 1, 1, 1, 2, 1])
   })
 
   it('counts a goal in added time with the quarter before it, and drops a goal in extra time', () => {
-    const quarters = goalQuartersOf(withGoals(goal(45, 2), goal(90, 3), goal(10), goal(20), goal(30), goal(105)))
+    const quarters = goalQuartersOf(
+      withGoals(goal(45, 2), goal(90, 3), goal(10), goal(20), goal(30), goal(105), goal(50), goal(70)),
+    )
 
-    expect(quarters?.counts).toEqual([1, 2, 1, 0, 0, 1])
+    expect(quarters?.counts).toEqual([1, 2, 1, 1, 1, 1])
   })
 
-  it('says how many goals have no minute, and needs 5 goals with a minute', () => {
-    const quarters = goalQuartersOf(withGoals(goal(5), goal(10), goal(20), goal(30), goal(40), goal(undefined)))
+  it('has a card from 8 goals with a minute on, not with 7', () => {
+    const seven = [1, 2, 3, 4, 5, 6, 7].map((minute) => goal(minute))
 
-    expect(quarters).toMatchObject({ total: 6, unknown: 1 })
-    expect(
-      goalQuartersOf(withGoals(goal(5), goal(10), goal(20), goal(30), goal(undefined), goal(undefined))),
-    ).toBeUndefined()
+    expect(goalQuartersOf(withGoals(...seven))).toBeUndefined()
+    expect(goalQuartersOf(withGoals(...seven, goal(undefined)))).toBeUndefined()
+    expect(goalQuartersOf(withGoals(...seven, goal(8)))).toBeDefined()
+  })
+
+  it('says how many goals have no minute', () => {
+    const goals = [5, 10, 20, 30, 40, 50, 60, 70].map((minute) => goal(minute))
+
+    expect(goalQuartersOf(withGoals(...goals, goal(undefined)))).toMatchObject({ total: 9, unknown: 1 })
   })
 })
 
