@@ -38,22 +38,38 @@ for (const path of ['/spelers/speeltijd', '/wedstrijden/historie', '/tegenstande
   })
 }
 
-test('a link to a card below the table of all players ends up with its heading in view', async ({ page }) => {
-  // The script arrives after the jump, as on a phone with a slow connection.
-  await page.route('**/*', async (route) => {
-    if (route.request().resourceType() === 'script') {
-      await new Promise((done) => setTimeout(done, 1000))
-    }
+// On Speeltijd the season picker stands above the card, on Historie a table with "Toon meer"
+// that is hundreds of pixels higher with all its columns.
+for (const [path, id] of [
+  ['/spelers/speeltijd', 'minuten'],
+  ['/wedstrijden/historie', 'eredivisie-sinds-1990-91'],
+] as const) {
+  test(`a link to ${path}#${id} ends up with its heading in view`, async ({ page }) => {
+    // Safari, as on an iPhone, keeps the scroll position when the page gets shorter. Chromium
+    // would move it along (scroll anchoring) and hide the fault.
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const style = document.createElement('style')
+        style.textContent = '* { overflow-anchor: none !important }'
+        document.head.append(style)
+      })
+    })
+    // The script arrives after the jump, as on a phone with a slow connection.
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() === 'script') {
+        await new Promise((done) => setTimeout(done, 1000))
+      }
 
-    await route.continue()
+      await route.continue()
+    })
+    await page.goto(`${path}#${id}`)
+    await hydrated(page)
+
+    // Under the bar "Op deze pagina", which sticks to the top.
+    const bar = await page.locator('.hf-page-shortcuts').evaluate((element) => element.getBoundingClientRect().bottom)
+
+    await expect.poll(() => top(page, id)).toBeGreaterThanOrEqual(bar)
+    // And not below the window, as when the jump does not happen at all.
+    await expect(page.locator(`#${id}`)).toBeInViewport({ ratio: 1 })
   })
-  await page.goto('/spelers/speeltijd#minuten')
-  await hydrated(page)
-
-  // Under the bar "Op deze pagina", which sticks to the top.
-  const bar = await page.locator('.hf-page-shortcuts').evaluate((element) => element.getBoundingClientRect().bottom)
-
-  await expect.poll(() => top(page, 'minuten')).toBeGreaterThanOrEqual(bar)
-  // And not below the window, as when the jump does not happen at all.
-  await expect(page.locator('#minuten')).toBeInViewport({ ratio: 1 })
-})
+}
