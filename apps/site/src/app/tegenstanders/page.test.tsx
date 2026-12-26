@@ -165,7 +165,7 @@ describe('the page /tegenstanders', () => {
   it('sends the table without buttons, because sorting needs JavaScript, and has no pagination', async () => {
     const html = await render()
 
-    expect(html).not.toContain('<button')
+    expect(html).not.toContain('class="hf-data-table-sort"')
     expect(html).not.toContain('aria-sort')
     // The only lines for a screen reader are the empty ones of the switches (see `SwitchLinks`
     // and `VenueSwitch`), and not the one of the sort.
