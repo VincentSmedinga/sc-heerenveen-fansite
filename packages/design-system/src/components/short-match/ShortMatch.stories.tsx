@@ -9,10 +9,18 @@ import { ShortMatch } from './ShortMatch'
 const meta = preview.meta({
   args: { goalsAgainst: 0, goalsFor: 2, home: true, href: '#wedstrijd', opponent: 'Testclub' },
   argTypes: {
+    extraTime: {
+      description:
+        'Of de wedstrijd verlengd is. Er staat dan "n.v." achter de uitslag, en een schermlezer hoort "na verlenging".',
+    },
     goalsAgainst: { description: 'De doelpunten van de tegenstander.' },
     goalsFor: { description: 'De doelpunten van sc Heerenveen.' },
     home: { description: 'Of sc Heerenveen thuis speelde. Er staat dan "thuis", anders "uit".' },
     href: { description: 'Het adres van de pagina van de wedstrijd. Zonder adres is de regel gewone tekst.' },
+    linkContext: {
+      description:
+        'Woorden die alleen een schermlezer hoort, aan het eind van de regel, als die alleen te weinig zegt.',
+    },
     neutral: {
       description:
         'Of de wedstrijd op neutraal terrein was, zoals een finale. Er staat dan "neutraal" in plaats van "thuis" of "uit", en een schermlezer hoort "op neutraal terrein". De volgorde van de uitslag blijft die van `home`.',
@@ -63,6 +71,14 @@ export const NeutralGround = meta.story({
 
     await expect(line?.textContent).toContain('op neutraal terrein')
     await expect(line?.textContent).not.toMatch(/thuis|\buit\b/u)
+  },
+})
+
+export const ExtraTime = meta.story({
+  args: { extraTime: true, goalsAgainst: 2, goalsFor: 3, home: false, opponent: 'Testclub' },
+  name: 'Na verlenging: "n.v." achter de uitslag',
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.hf-short-match')?.textContent).toContain('na verlenging')
   },
 })
 

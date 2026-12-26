@@ -509,7 +509,9 @@ describe('the page of a player', () => {
     )
     expect(html).toContain('Van alle 3 seizoenen hebben we de opstellingen.')
     expect(html).toContain('2004/05 tot en met 2006/07: niet in de selectie')
-    expect(html).toContain('<a href="/wedstrijden/2003-04/2004-04-10-testclub">sc Heerenveen – Testclub</a>')
+    expect(html).toContain(
+      '<a class="hf-short-match-link" href="/wedstrijden/2003-04/2004-04-10-testclub">Testclub thuis ',
+    )
     expect(html).toContain('10 april 2004 · hattrick: 25’, 30’ en 32’')
     expect(html).not.toContain('Bij sc Heerenveen van')
   })
@@ -535,7 +537,7 @@ describe('the page of a player', () => {
 
     const html = await render()
 
-    expect(html).toContain('Testclub – sc Heerenveen 2–1')
+    expect(html).toContain('<span class="hf-short-match">Testclub uit ')
     expect(html).not.toContain('href="/wedstrijden')
     expect(html).toContain('10 april 2004 · eerste doelpunt')
   })
@@ -822,7 +824,7 @@ describe('the card Cijfers van de fans on the page of a player', () => {
         average: '7,8',
         competition: 'Eredivisie',
         id: 3,
-        label: 'sc Heerenveen – Oefenstad 3–1',
+        match: { goalsAgainst: 1, goalsFor: 3, home: true, opponent: 'Oefenstad' },
         round: '3',
         season: '2003/04',
         winner: true,

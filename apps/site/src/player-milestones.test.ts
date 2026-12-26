@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { CareerMatch, PlayerSeasonFacts, SeasonAppearance } from './player-seasons'
 
-import { milestoneMatchText, playerMilestonesOf, shortDayText } from './player-milestones'
+import { playerMilestonesOf, shortDayText } from './player-milestones'
 
 const current = '2026/27'
 
@@ -225,16 +225,8 @@ describe('playerMilestonesOf', () => {
   })
 })
 
-describe('the value of a milestone', () => {
+describe('the day of a milestone', () => {
   it('has a short month', () => {
     expect(shortDayText('1999-03-06')).toBe('6 mrt 1999')
-  })
-
-  it.each([
-    [{}, 'Vitesse thuis 1\u2060–\u20600'],
-    [{ home: false }, 'Vitesse uit 0\u2060–\u20601'],
-    [{ home: false, neutral: true }, 'Vitesse neutraal 0\u2060–\u20601'],
-  ])('has the home club first (%o)', (change, text) => {
-    expect(milestoneMatchText(match(1, '1998/99', '1998-08-22', change))).toBe(text)
   })
 })

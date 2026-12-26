@@ -11,3 +11,4 @@
   Met de dag onder de wedstrijd past de tabel in twee kolommen op een telefoon, zonder knop.
 - **Alternatieven:** "sinds 1990/91" in elke rij houden; de dag achter "Toon meer" houden.
 - **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem/` (22 december 2026): de uitslag onder de tegenstander noemt de thuisclub eerst, met "uit" ervoor bij een uitwedstrijd (#2374).
+- **Later:** zie _Een wedstrijd als detail van een regel is een `ShortMatch`, altijd met "thuis" of "uit"_ (25 december 2026, #2643): de wedstrijd van een rij is een `ShortMatch`.

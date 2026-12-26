@@ -25,3 +25,4 @@
 - **Later:** zie _Per competitie en Zegereeksen staan op Historie onder De seizoenen_ (8 december 2026, #2016): de kaart staat nu in de linkerkolom, onder Per competitie, en de rechterkolom noemt haar niet meer.
 - **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ in `designsysteem/` (22 december 2026): elke zege noemt de thuisclub eerst, ook bij strafschoppen (#2374).
   De regel eronder zegt al "uit", dus die komt er niet nog eens bij.
+- **Later:** zie _Een wedstrijd als detail van een regel is een `ShortMatch`, altijd met "thuis" of "uit"_ (25 december 2026, #2643): een zege is een `ShortMatch`, en "thuis" of "uit" staat daarin in plaats van in de grijze regel.

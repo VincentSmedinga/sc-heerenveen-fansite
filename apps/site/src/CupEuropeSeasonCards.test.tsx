@@ -117,12 +117,12 @@ describe('the card Per seizoen on Beker', () => {
     expect(rows[0]).toEqual([
       '2008/09',
       'Gewonnen',
-      'Testdorp FC 2–2 (5–4\u00a0n.s.), na strafschoppen 5–4, KNVB Beker 2008/09',
+      'Testdorp FC thuis 2–2, 2 tegen 2, na verlenging, na strafschoppen 5 tegen 4, gewonnen (5–4\u00a0n.s.), KNVB Beker 2008/09',
     ])
     expect(rows[1]).toEqual(['2026/27', 'Nog bezig', '–nog niet gespeeld'])
   })
 
-  it('puts the home club first for an away match, with "uit" before the score, not on neutral ground', () => {
+  it('puts the home club first for an away match, and says neutraal on neutral ground', () => {
     const away = (own: Partial<AllMatch>) => {
       const last = lastMatch('2008/09', { goalsAgainst: 0, goalsFor: 3, home: false, neutral: false, ...own })
       const season = { ...cupSeasons[0]!, last }
@@ -137,11 +137,13 @@ describe('the card Per seizoen on Beker', () => {
     }
     const shootOut = { extraTime: true, goalsAgainst: 2, goalsFor: 2, penaltiesAgainst: 4, penaltiesFor: 5 }
 
-    expect(away({ opponent: 'Testdorp FC' })).toBe('Testdorp FC uit 0–3')
+    expect(away({ opponent: 'Testdorp FC' })).toBe('Testdorp FC uit 0–3, 0 tegen 3, gewonnen, KNVB Beker 2008/09')
     expect(away({ opponent: 'Testdorp FC', ...shootOut })).toBe(
-      'Testdorp FC uit 2–2 (4–5\u00a0n.s.), na strafschoppen 4–5',
+      'Testdorp FC uit 2–2, 2 tegen 2, na verlenging, na strafschoppen 4 tegen 5, gewonnen (4–5\u00a0n.s.), KNVB Beker 2008/09',
     )
-    expect(away({ neutral: true, opponent: 'Testdorp FC' })).toBe('Testdorp FC 0–3')
+    expect(away({ neutral: true, opponent: 'Testdorp FC' })).toBe(
+      'Testdorp FC neutraalop neutraal terrein 0–3, 0 tegen 3, gewonnen, KNVB Beker 2008/09',
+    )
   })
 
   it('says only the round we went out in, with a capital, and Finale for a lost final', () => {
@@ -154,11 +156,11 @@ describe('the card Per seizoen on Beker', () => {
   it('writes n.v. after extra time and n.s. after a shoot-out, without n.v., in full for a screen reader', () => {
     const html = cupCard()
 
-    expect(rowsOf(html)[2]?.[2]).toBe('Quick Proef 2–3\u00a0n.v., na verlenging')
-    expect(html).toContain(
-      '<span aria-hidden="true">\u00a0n.v.</span><span class="hf-visually-hidden">, na verlenging</span>',
+    expect(rowsOf(html)[2]?.[2]).toBe(
+      'Quick Proef thuis 2–3, 2 tegen 3, na verlenging, verloren\u00a0n.v., KNVB Beker 2001/02',
     )
-    expect(html).toContain('\u00a0n.s.)</span><span class="hf-visually-hidden">, na strafschoppen 5–4</span>')
+    expect(html).toContain('<abbr title="Na verlenging">n.v.</abbr>')
+    expect(html).toContain('<abbr title="Na strafschoppen">n.s.</abbr>')
     // The shoot-out of 2008/09 was after extra time too, and says no n.v.
     expect(rowsOf(html)[0]?.[2]).not.toContain('n.v.')
   })
@@ -180,26 +182,23 @@ describe('the card Per seizoen on Beker', () => {
     expect(neither).not.toMatch(/na verlenging|na strafschoppen/)
   })
 
-  it('keeps each score in one piece, so a narrow table does not break it after the dash', () => {
-    // A season stays whole too; the scores are the parts with a dash.
-    const scores = [...cupCard().matchAll(/<span class="[^"]*hf-data-table-whole[^"]*">([^<]*–[^<]*)<\/span>/g)]
-
-    expect(scores.map(([, score]) => score)).toEqual(['2–2', '5–4', '2–3', '2–6'])
-  })
-
   it('links a last match with a page of its own, and names the season in the link', () => {
     const html = cupCard()
 
     expect(html).toContain('href="/wedstrijden/2008-09/finale"')
     expect(html).toContain('<span class="hf-visually-hidden">, KNVB Beker 2008/09</span></a>')
     // The match without a page is text alone.
-    expect(html.match(/<td[^>]*><a /g)).toHaveLength(1)
+    expect(html.match(/<a class="hf-short-match-link"/g)).toHaveLength(1)
   })
 
   it('says how far the old seasons got, in words, with no footnote about a round without a name', () => {
     const html = cupCard()
 
-    expect(rowsOf(html)[3]).toEqual(['1992/93', 'Finale', 'Voorbeeld United 2–6'])
+    expect(rowsOf(html)[3]).toEqual([
+      '1992/93',
+      'Finale',
+      'Voorbeeld United thuis 2–6, 2 tegen 6, verloren, KNVB Beker 1992/93',
+    ])
     expect(html).not.toContain(footnote)
     expect(html).not.toMatch(/Wedstrijd \d/)
   })
@@ -222,7 +221,7 @@ describe('the card Per seizoen on Beker', () => {
       />,
     )
 
-    expect(rowsOf(html)[0]).toEqual(['2016/17', '–onbekend', 'Voorbeeld United, uitslag onbekend'])
+    expect(rowsOf(html)[0]).toEqual(['2016/17', '–onbekend', 'Voorbeeld United thuis, uitslag onbekend'])
     expect(html).not.toContain(footnote)
   })
 

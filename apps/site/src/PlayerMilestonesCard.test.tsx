@@ -37,7 +37,9 @@ describe('the card Mijlpalen', () => {
     const html = render(milestones, '/wedstrijden/1998-99/wedstrijd-1')
 
     expect(html).toMatch(/<h2[^>]*id="mijlpalen"[^>]*>Mijlpalen<\/h2>/)
-    expect(html).toContain('22 aug 1998 · <a href="/wedstrijden/1998-99/wedstrijd-1">Testclub uit 0–3</a>')
+    expect(html).toContain(
+      '22 aug 1998 · <span class="hf-short-match"><a class="hf-short-match-link" href="/wedstrijden/1998-99/wedstrijd-1">Testclub uit ',
+    )
     expect(html).toContain('<dd>Nooit in de basis</dd>')
     expect(html.indexOf('</dl>')).toBeLessThan(html.indexOf('Zijn laatste wedstrijd weten we niet'))
   })
@@ -45,7 +47,7 @@ describe('the card Mijlpalen', () => {
   it('writes a match without a page as plain text, and no line without a note', () => {
     const html = render({ ...milestones, note: undefined })
 
-    expect(html).toContain('22 aug 1998 · Testclub uit 0–3')
+    expect(html).toContain('22 aug 1998 · <span class="hf-short-match">Testclub uit ')
     expect(html).not.toContain('<a ')
     expect(html).not.toContain('weten we niet')
   })

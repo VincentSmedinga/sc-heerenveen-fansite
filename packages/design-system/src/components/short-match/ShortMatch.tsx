@@ -8,6 +8,12 @@ export type ShortMatchProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'>
   ShortMatchShootOut & {
     /** A short match has no children: everything it shows comes from the props below. */
     children?: never
+    /**
+     * Whether the match went to extra time. It says "n.v." after the result, and a screen
+     * reader
+     * hears "na verlenging". After a shoot-out the eye only gets "n.s.", as in `Match`.
+     */
+    extraTime?: boolean | undefined
     /** The goals of the opponent. */
     goalsAgainst: number
     /** The goals of sc Heerenveen. */
@@ -22,6 +28,11 @@ export type ShortMatchProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'>
      * Leave it out for a match without a page, which is plain text.
      */
     href?: string | undefined
+    /**
+     * Words that only a screen reader gets at the end of the line, inside the link, such as
+     * "1.000e wedstrijd", for a line that says too little on its own about where it goes.
+     */
+    linkContext?: string | undefined
     /**
      * Whether the match was played on neutral ground, such as a cup final. It says `neutraal`
      * after the opponent instead of `thuis` or `uit`, and a screen reader hears "op neutraal
@@ -64,15 +75,20 @@ const outcomeWords: Record<Outcome, string> = { draw: 'gelijkgespeeld', loss: 'v
  * penalties, such as "(4–5 n.s.)", so the colour is not the only sign of who won. A screen
  * reader hears the penalties in words. Without a shoot-out they follow the goals.
  *
+ * After extra time (`extraTime`) the result says "n.v.", such as "3–2 n.v.", and a screen
+ * reader hears "na verlenging".
+ *
  * With `href` the whole line is the link to the page of the match, with the colour of a link on
  * the opponent and the result in the colour of the outcome, as the link of a `Match`.
  */
 export const ShortMatch = ({
   className,
+  extraTime = false,
   goalsAgainst,
   goalsFor,
   home,
   href,
+  linkContext,
   neutral = false,
   opponent,
   penaltiesAgainst,
@@ -100,10 +116,17 @@ export const ShortMatch = ({
         <span aria-hidden="true">{`${first}–${second}`}</span>
         <span className="hf-visually-hidden">
           {`, ${first} tegen ${second}`}
+          {extraTime ? ', na verlenging' : ''}
           {shootOut ? `, na strafschoppen ${firstPenalties} tegen ${secondPenalties}` : ''}
           {`, ${outcomeWords[outcome]}`}
         </span>
       </span>
+      {extraTime && !shootOut ? (
+        <span aria-hidden="true" className={classNames('hf-short-match-extra-time', `hf-short-match-${outcome}`)}>
+          {'\u00a0'}
+          <abbr title="Na verlenging">n.v.</abbr>
+        </span>
+      ) : null}
       {shootOut ? (
         <>
           {' '}
@@ -114,6 +137,7 @@ export const ShortMatch = ({
           </span>
         </>
       ) : null}
+      {linkContext === undefined ? null : <span className="hf-visually-hidden">{`, ${linkContext}`}</span>}
     </>
   )
 
