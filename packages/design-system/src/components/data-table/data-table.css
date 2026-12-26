@@ -566,9 +566,13 @@
    * icons needs with a name and a row number, the row of buttons is there, the columns of the
    * groups that are not chosen are gone (also for a screen reader), the line about the
    * sorted column shows when that column is hidden, and the legend holds the chosen group. It
-   * only holds on a screen and once the script has run (the buttons and the line are only
-   * rendered then): without script, and on paper, every column and the whole legend are there
-   * and no button.
+   * only holds on a screen and once the script has run (`data-ready`): without script, and on
+   * paper, every column and the whole legend are there and no button.
+   *
+   * Where script is on, the same holds from the first paint (#2658), so the table doesn't move
+   * once the script has run. The buttons have their place then, but don't work yet, so they
+   * can't be seen, reached with Tab or heard (`visibility: hidden`). A browser that does not
+   * know `scripting` waits for `data-ready`.
    */
   .hf-data-table-groups {
     container: hf-data-table-groups / inline-size;
@@ -582,7 +586,7 @@
 
   @media screen {
     @container hf-data-table-groups (inline-size < 56rem) {
-      .hf-data-table-group-buttons,
+      .hf-data-table-groups[data-ready] .hf-data-table-group-buttons,
       .hf-data-table-group-sorted {
         display: block;
       }
@@ -596,6 +600,27 @@
       }
 
       .hf-data-table-groups[data-ready] .hf-data-table-legend-group {
+        display: inline;
+      }
+    }
+  }
+
+  @media screen and (scripting: enabled) {
+    @container hf-data-table-groups (inline-size < 56rem) {
+      .hf-data-table-groups:not([data-ready]) .hf-data-table-group-buttons {
+        display: block;
+        visibility: hidden;
+      }
+
+      .hf-data-table-groups:not([data-ready]) .hf-group-hidden {
+        display: none;
+      }
+
+      .hf-data-table-groups:not([data-ready]) .hf-data-table-legend-all {
+        display: none;
+      }
+
+      .hf-data-table-groups:not([data-ready]) .hf-data-table-legend-group {
         display: inline;
       }
     }

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { holdScripts } from './held-scripts'
 import { hydrated } from './hydrated'
 
 // A link to a card jumps before the script has run, so the page above the card may not get
@@ -75,3 +76,45 @@ for (const [path, id] of [
     await expect(page.locator(`#${id}`)).toBeInViewport({ ratio: 1 })
   })
 }
+
+// Alle spelers shows one group of columns at a time on a phone, with buttons above the table.
+// Their room is there before the script runs (#2658).
+for (const width of [320, 390]) {
+  test(`the table of all players stays in its place when the script runs, at ${width} pixels`, async ({ page }) => {
+    const place = () =>
+      page.locator('.hf-data-table-groups table').evaluate((table) => ({
+        columns: [...table.querySelectorAll('thead th')]
+          .filter((header) => header.getClientRects().length > 0)
+          .map((header) => header.textContent),
+        top: table.getBoundingClientRect().top,
+      }))
+
+    await page.setViewportSize({ height: 700, width })
+    const release = await holdScripts(page)
+    await page.goto('/spelers/speeltijd/alle-spelers', { waitUntil: 'commit' })
+    await expect(page.locator('.hf-data-table-groups table')).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+
+    const before = await place()
+
+    // The buttons have their place but can't be seen, reached with Tab or heard.
+    await expect(page.getByRole('group', { name: 'Kolommen' })).toHaveCount(0)
+    await expect(page.locator('.hf-data-table-group-buttons')).toBeHidden()
+    release()
+    await expect(page.locator('.hf-data-table-groups[data-ready]')).toBeAttached()
+    await expect(page.getByRole('group', { name: 'Kolommen' })).toBeVisible()
+
+    expect(await place()).toEqual(before)
+  })
+}
+
+test.describe('the table of all players without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('has every column and no room for buttons', async ({ page }) => {
+    await page.goto('/spelers/speeltijd/alle-spelers')
+
+    await expect(page.locator('.hf-data-table-group-buttons')).toBeHidden()
+    await expect(page.locator('.hf-data-table-groups th.hf-group-hidden').first()).toBeVisible()
+  })
+})
