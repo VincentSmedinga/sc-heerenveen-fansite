@@ -1,7 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { email } from '#src/contact'
 import { requireSupporter } from '#src/fans/require-supporter'
 
 import BlockedPage from './page'
@@ -25,8 +24,8 @@ describe('the page of a blocked fan', () => {
 
     expect(html).toMatch(/<h1[^>]*>Je account is geblokkeerd<\/h1>/)
     expect(html).toContain('De redactie heeft je account geblokkeerd.')
-    expect(html).toContain(`href="mailto:${email}"`)
-    expect(html).toMatch(/href="\/contact"[^>]*>Contact</)
+    expect(html.match(/href="\/contact"/g)).toHaveLength(1)
+    expect(html).toMatch(/href="\/contact"[^>]*>het contactformulier</)
     expect(html).toMatch(/href="\/fans\/mijn-account"[^>]*>Mijn account</)
     expect(html).not.toMatch(/<form|<button|<input/)
   })

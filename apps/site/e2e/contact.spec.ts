@@ -53,7 +53,10 @@ test.describe('without JavaScript', () => {
 
   test('has the subject "Een bron voorstellen" chosen after the link on /bronnen, and mails it', async ({ page }) => {
     await page.goto('/bronnen')
-    await page.getByRole('link', { name: 'het contactformulier' }).click()
+    await page
+      .getByRole('region', { name: 'Mis je een bron?' })
+      .getByRole('link', { name: 'het contactformulier' })
+      .click()
 
     await expect(page).toHaveURL(/\/contact\?onderwerp=bron$/)
     await expect(page.getByLabel('Onderwerp')).toHaveValue('bron')

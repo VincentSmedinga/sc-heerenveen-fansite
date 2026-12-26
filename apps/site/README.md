@@ -1500,6 +1500,9 @@ Het formulier mailt de redactie en bewaart het bericht voor haar, met een eigen 
 Een bericht van Help mee of Contact gaat als mail naar de redactie en komt in de tabel `reader_messages` (`src/reader-messages.ts`, #2579).
 De twee gaan tegelijk, en de bezoeker ziet de foutmelding alleen als ze allebei mislukken.
 Het log meldt een mislukte opslag met een foutcode, nooit met wat de bezoeker invulde.
+Op de site staat ons e-mailadres voor bezoekers alleen in die foutmelding, ook als er te veel berichten binnenkomen (`SendFailure.tsx`); de andere pagina's wijzen naar het contactformulier, en `mail-links.test.ts` let daarop.
+De link daar opent een mail die al is ingevuld: het onderwerp van de mail van het formulier, en het bericht met de link of de pagina, zonder naam en e-mailadres (`mailto.ts`).
+Is de link dan langer dan 2000 tekens, dan staat alleen het onderwerp erin.
 `/beheer/lezerspost` is voor de eigenaar en de redacteuren: de open berichten bovenaan, met een notitie en de knoppen "Afgehandeld" en "Verwijderen".
 "Kopieer de open berichten" geeft een tekst voor een sessie met een agent, zonder naam en e-mailadres.
 Wat een bezoeker typte, staat daarin achter "> ".

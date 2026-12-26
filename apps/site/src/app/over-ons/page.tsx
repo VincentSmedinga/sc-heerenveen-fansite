@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 
 import { Card, Heading, Link, List, Page, Strong, Text } from '@fansite/design-system'
 
-import { email } from '#src/contact'
 import { pageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 
@@ -11,12 +10,6 @@ import { pageAreas } from '#src/page-areas'
 export const dynamic = 'force-dynamic'
 
 export const generateMetadata = (): Metadata => pageMetadata('/over-ons', 'Over ons')
-
-const EmailLink = () => (
-  <Link href={`mailto:${email}`} icon="envelope">
-    {email}
-  </Link>
-)
 
 // Who we are, what we stand for in a short list and where to read more. In the sidebar: where
 // the data comes from and what can go wrong with it, and how to put the site on the Home
@@ -77,9 +70,8 @@ export default function AboutPage() {
             lees je bij <Link href="/privacy">Privacy</Link>.
           </Text>
           <Text>
-            Ben je uitgever en wil je dat we iets veranderen of weghalen? Vul het formulier bij{' '}
-            <Link href="/contact">Contact</Link> in, of mail naar <EmailLink />. We pakken je verzoek zo snel mogelijk
-            op.
+            Ben je uitgever en wil je dat we iets veranderen of weghalen? Vul{' '}
+            <Link href="/contact">het contactformulier</Link> in. We pakken je verzoek zo snel mogelijk op.
           </Text>
         </Page.Cell>
         <Page.Section area="side" aria-label="Over de gegevens">

@@ -27,6 +27,7 @@ export const rulesTests = [
   'src/help-routes.test.ts',
   'src/icons.test.ts',
   'src/instrumentation-node.test.ts',
+  'src/mail-links.test.ts',
   'src/no-next-link.test.ts',
   'src/no-old-fansite.test.ts',
   'src/player-cache-rules.test.ts',

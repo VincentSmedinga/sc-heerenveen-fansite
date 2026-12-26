@@ -4,7 +4,15 @@ import { Button, Card, ErrorSummary, Field, Form, Honeypot, Input, Select, Texta
 import { formatNumber } from '@fansite/design-system/number'
 import { useActionState, useEffect } from 'react'
 
-import { type ContactState, emptyState, fieldNames, honeypotName, maxLengths, subjects } from '#src/contact-message'
+import {
+  type ContactState,
+  emptyState,
+  fieldNames,
+  honeypotName,
+  maxLengths,
+  subjects,
+  toOwnMail,
+} from '#src/contact-message'
 import { failureId, SendFailure } from '#src/SendFailure'
 
 import { sendContactMessage } from './actions'
@@ -43,7 +51,7 @@ export function ContactForm({ subject = '' }: { subject?: string }) {
   return (
     <>
       <ErrorSummary className="hf-screen-only" errors={summary} id={summaryId} level={2} tabIndex={-1} />
-      {failure === undefined ? null : <SendFailure failure={failure} />}
+      {failure === undefined ? null : <SendFailure failure={failure} mail={toOwnMail(values)} />}
       <Card as="div" className="hf-screen-only" surface="warm">
         <Form action={action}>
           <Field error={errors.naam} id="naam" label="Naam" required={false}>
