@@ -169,7 +169,7 @@ describe('the page of the goals of a player', () => {
 
     expect(cup).toContain('1 doelpunt<')
     expect(cup).not.toContain('Testclub 1')
-    expect(cup).not.toContain('2002/03</h2>')
+    expect(cup).not.toContain('2002/03</a></h2>')
     expect(await render({ competitie: 'onzin' })).toContain('2 doelpunten')
   })
 
