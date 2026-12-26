@@ -424,7 +424,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
     })
 
     expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain(
-      '0 van de 2 doelpunten was een strafschop (0%)',
+      '0 van de 2 doelpunten waren strafschoppen (0%)',
     )
   })
 
@@ -602,7 +602,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
     const league = await render({ competitie: 'eredivisie' })
 
     expect(cardOf(all, 'hattricks-en-strafschoppen')).toContain('1 van de 5 doelpunten was een strafschop (20%)')
-    expect(cardOf(league, 'hattricks-en-strafschoppen')).toContain('0 van de 4 doelpunten was een strafschop (0%)')
+    expect(cardOf(league, 'hattricks-en-strafschoppen')).toContain('0 van de 4 doelpunten waren strafschoppen (0%)')
     for (const id of ['records', 'hattricks-en-strafschoppen']) {
       expect(cardOf(league, id)).toContain('Van 1 van de 3 wedstrijden kennen we de doelpunten niet.')
     }

@@ -92,7 +92,7 @@ describe('the page /spelers/doelpunten/strafschoppen', () => {
     }
     // Acker, Bakker and Dijk took two each, so they share the first row.
     expect(html.match(/<tr[ >]/g)).toHaveLength(3)
-    expect(html).toContain('10 van de 10 doelpunten was een strafschop (100%)')
+    expect(html).toContain('10 van de 10 doelpunten waren strafschoppen (100%)')
     expect(html).toContain('href="/spelers/doelpunten/alle#hattricks-en-strafschoppen"')
     expect(html).toContain('hf-page-toolbar')
   })
