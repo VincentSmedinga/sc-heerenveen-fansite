@@ -61,6 +61,7 @@ import {
   type ClubPlace,
   clubPlacesId,
   clubScorersAddress,
+  clubScoresAddress,
   type ClubSummary,
   figuresMinimum,
   goalDifference,
@@ -552,12 +553,19 @@ export function ClubPlacesCard({ name, places }: { name: string; places: readonl
  * `figuresMinimum` played matches.
  */
 export function ClubScoreCountsCard({
+  competition = 'all',
   meetings,
+  name,
   search,
+  slug,
 }: {
+  competition?: CompetitionChoice
   meetings: readonly Meeting[]
+  /** The name and the slug of the club, for the link to the page with every score. */
+  name: string
   /** The links to the matches behind each score, in the search, for this club. */
   search?: MatchLinks | undefined
+  slug: string
 }) {
   if (meetings.length < figuresMinimum) {
     return null
@@ -573,6 +581,7 @@ export function ClubScoreCountsCard({
         against: meetings.reduce((sum, meeting) => sum + meeting.goalsAgainst, 0),
         for: meetings.reduce((sum, meeting) => sum + meeting.goalsFor, 0),
       }}
+      list={{ club: name, competition, path: clubScoresAddress(slug) }}
       search={search}
       source={sourceOf(meetings)}
       surface="soft"

@@ -738,6 +738,40 @@ export function countScores(results: readonly Scored[]): ScoreCount[] {
   )
 }
 
+/** A table of Uitslagen geteld with more rows than this makes the card a long one. */
+const scoreRowsMaximum = 12
+
+/**
+ * Whether the card Uitslagen geteld cuts its tables: when one of the three, of the wins, the
+ * draws or the losses, has more than `scoreRowsMaximum` scores.
+ */
+export const isLongScoreList = (counts: readonly ScoreCount[]) =>
+  (['win', 'draw', 'loss'] as const).some(
+    (outcome) => counts.filter((count) => count.outcome === outcome).length > scoreRowsMaximum,
+  )
+
+/**
+ * Whether these matches, such as every match against one club, have a page with all their
+ * scores: when the card over them cuts its tables (see `isLongScoreList`). Only the played
+ * matches with a score count, from every competition. The page of a club, its list page and the
+ * sitemap all ask this.
+ */
+export const hasScoreList = (
+  matches: readonly (Omit<Scored, 'goalsAgainst' | 'goalsFor'> & {
+    goalsAgainst: null | number
+    goalsFor: null | number
+    status: string
+  })[],
+) =>
+  isLongScoreList(
+    countScores(
+      matches.filter(
+        (match): match is Scored & typeof match =>
+          match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null,
+      ),
+    ),
+  )
+
 /**
  * The seasons the matches pages and the theme pages can show, the newest first: the seasons
  * that have matches, up to and including the current one. The current season is always in it,
