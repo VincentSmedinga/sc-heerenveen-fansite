@@ -61,7 +61,7 @@ describe('a group too large for the top five on the card (#2611)', () => {
     Array.from({ length: count }, (_, index) => ({
       id: `player:${index}`,
       position: 1,
-      scorer: { givenName: 'Jan', href: undefined, name: `Jan Proef${index}`, surname: `Proef${index}` },
+      scorer: { givenName: 'Jan', player: `Jan Proef${index}`, surname: `Proef${index}` },
       times,
     }))
 
