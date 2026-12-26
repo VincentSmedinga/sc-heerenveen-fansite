@@ -454,15 +454,16 @@ describe('the cards beside the game', () => {
   it('names a winning head coach as the trainer, with the grade the supporter gave him (#2682)', async () => {
     findRatingWindow.mockResolvedValue(closed)
     seasonWinners.mockResolvedValue([{ ...winners[0], name: 'Robin Veldman (trainer)', trainer: true }])
-    loadOwnGrades.mockResolvedValue([{ grade: 7, name: 'Sven van Beek' }])
-    findOwnCoachRating.mockResolvedValue(8.5)
+    loadOwnGrades.mockResolvedValue([
+      { grade: 8.5, name: 'Robin Veldman (trainer)' },
+      { grade: 7, name: 'Sven van Beek' },
+    ])
     currentSupporter.mockResolvedValue(supporter)
 
     const html = await render()
 
     expect(html).toContain('Uitblinker: <strong>Robin Veldman (trainer)</strong>')
-    expect(html).toContain('Jij gaf hem 8½. Jouw hoogste: Sven van Beek.')
-    expect(findOwnCoachRating).toHaveBeenLastCalledWith(expect.anything(), supporter.id, 1)
+    expect(html).toContain('Jij gaf hem 8½. Jouw hoogste: Robin Veldman (trainer).')
     // The table "Uitblinkers" says it too.
     expect(html.match(/Robin Veldman \(trainer\)/g)?.length).toBeGreaterThanOrEqual(2)
   })

@@ -2,6 +2,7 @@ import type { Database } from '@fansite/db/client'
 
 import {
   clubs,
+  coachRatings,
   matchAppearances,
   matchCoachRatings,
   matches,
@@ -379,7 +380,10 @@ export const seasonWinners = (season: string) => getSeasonWinners(season)
 
 export const latestResult = cacheFor(60 * 1000, () => loadLatestResult(getDatabase().db))
 
-/** The grades a supporter gave the players of a match, the highest first. */
+/**
+ * The grades a supporter gave the players and the coach of a match, the highest first. With
+ * an equal grade the players go before the coach, who is named as in `coachCandidate`.
+ */
 export async function loadOwnGrades(db: Database, supporterId: number, matchId: number) {
   const rows = await db
     .select({ grade: playerRatings.grade, name: nameInFront(shownPlayerName()) })
@@ -389,5 +393,14 @@ export async function loadOwnGrades(db: Database, supporterId: number, matchId: 
     .where(and(eq(playerRatings.supporterId, supporterId), eq(matchAppearances.matchId, matchId)))
     .orderBy(desc(playerRatings.grade), asc(matchAppearances.place), asc(matchAppearances.id))
 
-  return rows.map((row) => ({ grade: Number(row.grade), name: row.name }))
+  const coaches = await db
+    .select({ grade: coachRatings.grade, name: staff.name })
+    .from(coachRatings)
+    .innerJoin(staff, eq(staff.id, coachRatings.staffId))
+    .where(and(eq(coachRatings.supporterId, supporterId), eq(coachRatings.matchId, matchId)))
+
+  return [
+    ...rows.map((row) => ({ grade: Number(row.grade), name: row.name })),
+    ...coaches.map((row) => ({ grade: Number(row.grade), name: coachRow(row.name) })),
+  ].toSorted((a, b) => b.grade - a.grade)
 }
