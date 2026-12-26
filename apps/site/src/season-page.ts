@@ -42,11 +42,11 @@ export const europeRefereesPath = `${aroundPath}/scheidsrechters/europa`
 export const stadiumsPath = `${aroundPath}/stadions`
 
 /**
- * The base address of the theme page Seizoen, one season from start to end, which is the
+ * The base address of the theme page Verloop, one season from start to end, which is the
  * address of its current season. Another season has an address below it. It counts no "all
  * seasons".
  */
-export const seasonThemePath = '/wedstrijden/seizoen'
+export const seasonThemePath = '/wedstrijden/verloop'
 
 /**
  * The address of the theme page Historie: every season side by side. It is the page of all

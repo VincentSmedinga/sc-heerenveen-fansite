@@ -152,7 +152,7 @@ describe('lineOf', () => {
 })
 
 /** What the card De seizoenen starts its last lines with, and what it says it counts. */
-const links = 'Een seizoen linkt naar zijn pagina Seizoen.'
+const links = 'Een seizoen linkt naar zijn pagina Verloop.'
 const counted = 'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie.'
 /** What the table says of its dashes, with both kinds in it. */
 const dashes = 'Een streepje: dat cijfer kennen we niet, of we speelden dat seizoen niet in deze competitie.'
@@ -340,12 +340,12 @@ describe('the cards Seizoen voor seizoen and De seizoenen', () => {
     expect(html).not.toContain('De plek is die in de competitie')
   })
 
-  it('links a season to its page Seizoen and the current season to the base address', () => {
+  it('links a season to its page Verloop and the current season to the base address', () => {
     const html = table()
 
-    expect(html).toContain('href="/wedstrijden/seizoen/2025-26"')
-    expect(html).toContain('href="/wedstrijden/seizoen/2022-23"')
-    expect(html).toContain('href="/wedstrijden/seizoen"')
+    expect(html).toContain('href="/wedstrijden/verloop/2025-26"')
+    expect(html).toContain('href="/wedstrijden/verloop/2022-23"')
+    expect(html).toContain('href="/wedstrijden/verloop"')
   })
 
   it('names each card by its heading, with the anchor the page publishes', () => {

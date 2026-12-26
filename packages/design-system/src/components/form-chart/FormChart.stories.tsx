@@ -75,7 +75,7 @@ const SeasonCard = ({
     <div style={{ maxInlineSize: '36rem' }}>
       <Card aria-labelledby={`seizoen-kop-${surface}`} surface={surface}>
         <Heading id={`seizoen-kop-${surface}`} level={2}>
-          {surface === 'default' ? 'Verloop van het seizoen' : `Verloop van het seizoen, ${surfaceNames[surface]} vlak`}
+          {surface === 'default' ? 'Vorm' : `Vorm, ${surfaceNames[surface]} vlak`}
         </Heading>
         <FormChart pointsPerWin={pointsPerWin} previous={previous} results={results} season={season} />
         <DataTable

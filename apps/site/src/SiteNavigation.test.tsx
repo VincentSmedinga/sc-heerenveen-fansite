@@ -38,7 +38,7 @@ const playersBarLinks = [
 
 /** The links of the bar of Wedstrijden when there is no slot, with the plain addresses. */
 const matchesBarLinks = [
-  ['/wedstrijden/seizoen', 'Seizoen'],
+  ['/wedstrijden/verloop', 'Verloop'],
   ['/wedstrijden/resultaten', 'Resultaten'],
   ['/wedstrijden/doelpunten', 'Doelpunten'],
   ['/wedstrijden/rondom', 'Rondom'],
@@ -150,8 +150,8 @@ describe('SiteNavigation', () => {
   )
 
   it.each([
-    ['/wedstrijden/seizoen', 'Seizoen'],
-    ['/wedstrijden/seizoen/2025-26', 'Seizoen'],
+    ['/wedstrijden/verloop', 'Verloop'],
+    ['/wedstrijden/verloop/2025-26', 'Verloop'],
     ['/wedstrijden/resultaten', 'Resultaten'],
     ['/wedstrijden/resultaten/alle', 'Resultaten'],
     ['/wedstrijden/doelpunten/2025-26', 'Doelpunten'],
@@ -332,7 +332,7 @@ describe('the addresses of the main menu', () => {
 
   it.each([
     '/wedstrijden/2023-24',
-    '/wedstrijden/seizoen/2023-24',
+    '/wedstrijden/verloop/2023-24',
     '/wedstrijden/resultaten/2023-24',
     '/wedstrijden/doelpunten/2023-24',
     '/wedstrijden/rondom/2023-24',
@@ -394,7 +394,7 @@ describe('the addresses of the main menu', () => {
 describe('seasonOfPath', () => {
   it.each([
     ['/wedstrijden/2023-24', '2023/24'],
-    ['/wedstrijden/seizoen/2023-24', '2023/24'],
+    ['/wedstrijden/verloop/2023-24', '2023/24'],
     ['/wedstrijden/resultaten/2023-24', '2023/24'],
     ['/wedstrijden/doelpunten/2023-24', '2023/24'],
     ['/wedstrijden/rondom/2023-24', '2023/24'],
@@ -419,7 +419,7 @@ describe('seasonOfPath', () => {
 describe('hrefOf', () => {
   it('takes the season of a theme page along to Wedstrijden and Spelers, and the other way', () => {
     for (const theme of [
-      'wedstrijden/seizoen',
+      'wedstrijden/verloop',
       'wedstrijden/resultaten',
       'wedstrijden/doelpunten',
       'wedstrijden/rondom',
@@ -525,7 +525,7 @@ describe('currentOf', () => {
     ['/redactie/een-artikel', { item: '/nieuws', subitem: '/redactie' }],
     ['/wedstrijden', { item: '/wedstrijden' }],
     ['/wedstrijden/2025-26', { item: '/wedstrijden' }],
-    ['/wedstrijden/seizoen', { item: '/wedstrijden', subitem: '/wedstrijden/seizoen' }],
+    ['/wedstrijden/verloop', { item: '/wedstrijden', subitem: '/wedstrijden/verloop' }],
     ['/wedstrijden/resultaten/2025-26', { item: '/wedstrijden', subitem: '/wedstrijden/resultaten' }],
     ['/wedstrijden/doelpunten/alle', { item: '/wedstrijden', subitem: '/wedstrijden/doelpunten' }],
     ['/wedstrijden/rondom/kies', { item: '/wedstrijden', subitem: '/wedstrijden/rondom' }],

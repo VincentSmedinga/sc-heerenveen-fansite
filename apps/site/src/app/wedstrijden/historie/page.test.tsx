@@ -303,7 +303,7 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(table).not.toContain('hf-bar-chart')
     expect(table).toContain('<caption class="hf-visually-hidden">De seizoenen van sc Heerenveen:')
-    expect(table).toContain('Een seizoen linkt naar zijn pagina Seizoen.')
+    expect(table).toContain('Een seizoen linkt naar zijn pagina Verloop.')
     expect(table).toContain(
       'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie.',
     )
@@ -311,11 +311,11 @@ describe('the page /wedstrijden/historie', () => {
     expect(table).not.toContain('gestippeld')
   })
 
-  it('links the current season to /wedstrijden/seizoen and another season to its page Seizoen', async () => {
+  it('links the current season to /wedstrijden/verloop and another season to its page Verloop', async () => {
     expect(seasonLinksOf(await render())).toEqual([
-      ['/wedstrijden/seizoen', '2026/27 (nu)'],
-      ['/wedstrijden/seizoen/2025-26', '2025/26'],
-      ['/wedstrijden/seizoen/1991-92', '1991/92'],
+      ['/wedstrijden/verloop', '2026/27 (nu)'],
+      ['/wedstrijden/verloop/2025-26', '2025/26'],
+      ['/wedstrijden/verloop/1991-92', '1991/92'],
     ])
   })
 

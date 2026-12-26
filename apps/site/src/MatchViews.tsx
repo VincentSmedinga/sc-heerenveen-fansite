@@ -22,7 +22,6 @@ import {
   GameLinks,
   Heading,
   List,
-  MarkRow,
   Match,
   MatchFigures,
   pointsOf,
@@ -1187,13 +1186,9 @@ export function SeasonCard({
   const none = noMatch('geen wedstrijd')
 
   return (
-    <Card
-      aria-labelledby="verloop-van-het-seizoen"
-      shareable={imageCredit(results.length > 0, season, matches)}
-      surface={surface}
-    >
-      <Heading anchor id="verloop-van-het-seizoen" level={2}>
-        Verloop van het seizoen
+    <Card aria-labelledby="vorm" shareable={imageCredit(results.length > 0, season, matches)} surface={surface}>
+      <Heading anchor id="vorm" level={2}>
+        Vorm
       </Heading>
       {results.length === 0 ? (
         <Text>{noResultsSentence(season, ' van de competitie')}</Text>
@@ -1732,38 +1727,30 @@ export function StandingsCard({ data, now }: { data: MatchData; now: Date }) {
 
 /**
  * The card of a theme page with the streaks of sc Heerenveen in the matches that are
- * counted: a table with the six streaks, as they stand now and the longest of the season, and
- * under it the latest five matches, the oldest first like the form in the card of the season.
- * They are letters in colour and, as well, short lines with the opponent and the score, so no
- * colour stands alone. The streaks come from the score of every played match that is counted
- * (see `streaksOf`). Without a played match it is a sentence for visitors and no table.
+ * counted: a table with the six streaks, as they stand now and the longest of the season. The
+ * streaks come from the score of every played match that is counted (see `streaksOf`).
+ * Without a played match it is a sentence for visitors and no table.
  *
  * A season that is over (it has a `season`) has no column for how the streaks stand now: the
- * streak it ended with doesn't change any more and says little. It has no latest five matches
- * either, which are no more special at the end of a season than any other five. Its texts name
- * the season, not "this season". Under the latest five is a link to every match of the season.
+ * streak it ended with doesn't change any more and says little. Its texts name the season, not
+ * "this season".
  *
  * With `saysEveryMatch`, the last line of the card says that it counts every match of the
- * season, as on the theme page Seizoen, where the other cards count the league. It only goes
+ * season, as on the theme page Verloop, where the other cards count the league. It only goes
  * with the choice `all`.
  */
 export function StreaksCard({
   competition,
   matches,
-  now,
-  reportAddresses,
   saysEveryMatch = false,
   season,
 }: {
   competition: CompetitionChoice
   matches: PublicMatch[]
-  now: Date
-  /** The pages of the season's matches, by `<competition>|<round>`: the lines link to them. */
-  reportAddresses?: ReadonlyMap<string, string> | undefined
   saysEveryMatch?: boolean
   season?: string | undefined
 }) {
-  const { last, played, streaks } = streaksOf(matches, competition)
+  const { played, streaks } = streaksOf(matches, competition)
   const over = season !== undefined
   const when = over ? `in ${season}` : 'dit seizoen'
 
@@ -1785,35 +1772,7 @@ export function StreaksCard({
               header: label,
             }))}
           />
-          {!over && (
-            <>
-              <MarkRow marks={last.map(({ result }) => markOf[result])} title="Laatste wedstrijden" />
-              <List role="list">
-                {last.map(({ match }) => (
-                  <List.Item key={`${match.competition}-${match.round}`}>
-                    <Match
-                      competition={competition === 'all' ? match.competition : undefined}
-                      {...matchMoment(match, now)}
-                      goalsAgainst={match.goalsAgainst}
-                      goalsFor={match.goalsFor}
-                      {...shootOutOf(match)}
-                      home={match.home}
-                      opponent={match.opponent}
-                      reportHref={reportAddresses?.get(`${match.competition}|${match.round}`)}
-                      round={match.round}
-                      status="played"
-                    />
-                  </List.Item>
-                ))}
-              </List>
-            </>
-          )}
           {saysEveryMatch && <DataLine limits={['alle wedstrijden van het seizoen']} />}
-          {!over && (
-            <ListLink competition="all" path="/wedstrijden">
-              Alle wedstrijden van dit seizoen
-            </ListLink>
-          )}
         </>
       )}
     </Card>

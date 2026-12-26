@@ -2,7 +2,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 
 /**
  * How a season of the cup ended for sc Heerenveen, when it is known (#1397). A lost season has
- * the `line` that Seizoen says, and the `round` we went out in with a capital, which the card
+ * the `line`, a whole sentence, and the `round` we went out in with a capital, which the card
  * Per seizoen of Beker says (#1944): "Achtste finale", "Finale" for a lost final and "Halve
  * finale" for a season that ends in the Verliezersfinale.
  */

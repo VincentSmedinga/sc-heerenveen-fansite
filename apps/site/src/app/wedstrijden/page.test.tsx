@@ -51,7 +51,7 @@ vi.mock('#src/report-data', async (importOriginal) => ({
   getReportAddresses: vi.fn(),
 }))
 
-// A first round with all nine matches, of 18 clubs, so Seizoen has Verloop op de ranglijst.
+// A first round with all nine matches, of 18 clubs, so Verloop has Verloop op de ranglijst.
 const fullRound = Array.from({ length: 9 }, (_, index) => ({
   awayClub: `Uit ${index}`,
   awayGoals: 0,
@@ -195,7 +195,7 @@ describe('the page /wedstrijden', () => {
         '</h2>',
         '<table',
         'hf-bar-legend',
-        'href="/wedstrijden/seizoen#verloop-op-de-ranglijst"',
+        'href="/wedstrijden/verloop#verloop-op-de-ranglijst"',
       ])
     })
 
@@ -205,12 +205,7 @@ describe('the page /wedstrijden', () => {
         matches: matchData.matches.map((match) => (match.status === 'played' ? { ...match, extraTime: true } : match)),
       })
 
-      expectInOrder(section(await render(), 'uitslagen'), [
-        '</h2>',
-        '<ul',
-        'n.v. na verlenging',
-        '#verloop-van-het-seizoen',
-      ])
+      expectInOrder(section(await render(), 'uitslagen'), ['</h2>', '<ul', 'n.v. na verlenging', '#vorm'])
     })
   })
 
@@ -254,7 +249,7 @@ describe('the page /wedstrijden', () => {
 
     for (const id of [
       'onze-plek-in-de-competitie',
-      'verloop-van-het-seizoen',
+      'vorm',
       'reeksen',
       'thuis-en-uit',
       'toeschouwers',
@@ -270,26 +265,24 @@ describe('the page /wedstrijden', () => {
     }
   })
 
-  it('has under the table a link to our place in the league and under the results one to the course of the season, on the page Seizoen', async () => {
+  it('has under the table a link to our place in the league and under the results one to the course of the season, on the page Verloop', async () => {
     vi.mocked(getLeagueResults).mockResolvedValue(fullRound)
     const html = await render()
 
     expect(section(html, 'stand')).toContain(
-      '<a href="/wedstrijden/seizoen#verloop-op-de-ranglijst">Naar het verloop op de ranglijst</a>',
+      '<a href="/wedstrijden/verloop#verloop-op-de-ranglijst">Naar het verloop op de ranglijst</a>',
     )
-    expect(section(html, 'uitslagen')).toContain(
-      '<a href="/wedstrijden/seizoen#verloop-van-het-seizoen">Het verloop van het seizoen</a>',
-    )
+    expect(section(html, 'uitslagen')).toContain('<a href="/wedstrijden/verloop#vorm">Het verloop van het seizoen</a>')
   })
 
-  it('has no link under the table to our place per round when Seizoen has no such card', async () => {
-    expect(section(await render(), 'stand')).not.toContain('/wedstrijden/seizoen')
+  it('has no link under the table to our place per round when Verloop has no such card', async () => {
+    expect(section(await render(), 'stand')).not.toContain('/wedstrijden/verloop')
   })
 
   it('has no link to the cards with figures under a table or results that are not there yet', async () => {
     vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [], standings: [] })
 
-    expect(await render()).not.toContain('/wedstrijden/seizoen')
+    expect(await render()).not.toContain('/wedstrijden/verloop')
   })
 
   it('has no order or style attribute but the length of a bar and the place of a label or a bar of a chart, so the order on a phone is the order in the source', async () => {
@@ -1331,7 +1324,7 @@ describe('the switch of the card Stand, between the whole season and the latest 
       ['3', 'Testdorp FC'],
     ])
     expect(card).toContain('class="hf-highlight hf-standings-table-own"')
-    expect(card).not.toContain('<a href="/wedstrijden/seizoen')
+    expect(card).not.toContain('<a href="/wedstrijden/verloop')
   })
 
   it('shows the whole season for a value that is not known, an empty one and one given twice', async () => {
@@ -1469,7 +1462,7 @@ describe('the card Opvallende uitslagen of the current season', () => {
 })
 
 describe('/wedstrijden without the card Verloop op de ranglijst', () => {
-  // The card is on the theme page Seizoen (#1816), also when the results are of all clubs.
+  // The card is on the theme page Verloop (#1816), also when the results are of all clubs.
   beforeEach(() => {
     vi.mocked(getLeagueResults).mockResolvedValue([...leagueRoundOf(1, 2), ...leagueRoundOf(2, 0)])
     vi.mocked(getMatchData).mockResolvedValue({

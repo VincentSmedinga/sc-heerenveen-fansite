@@ -25,8 +25,8 @@ import AroundSubnav from './rondom/page'
 import EuropeanRefereesSubnav from './rondom/scheidsrechters/europa/page'
 import DutchRefereesSubnav from './rondom/scheidsrechters/nederland/page'
 import StadiumsSubnav from './rondom/stadions/page'
-import OtherSeasonThemeSubnav from './seizoen/[seizoen]/page'
-import SeasonThemeSubnav from './seizoen/page'
+import OtherSeasonThemeSubnav from './verloop/[seizoen]/page'
+import SeasonThemeSubnav from './verloop/page'
 import SearchSubnav from './zoeken/page'
 
 beforeEach(() => {
@@ -56,8 +56,8 @@ const draw = async (bar: Promise<React.ReactNode> | React.ReactNode) => renderTo
 
 /** Every theme page, as the route of its bar draws it for a visitor with a choice. */
 const themePages: [string, string, (query: Query) => Promise<React.ReactNode> | React.ReactNode][] = [
-  ['Seizoen', 'of the current season', () => SeasonThemeSubnav()],
-  ['Seizoen', 'of another season', (query) => OtherSeasonThemeSubnav(search(query))],
+  ['Verloop', 'of the current season', () => SeasonThemeSubnav()],
+  ['Verloop', 'of another season', (query) => OtherSeasonThemeSubnav(search(query))],
   ['Resultaten', 'of the current season', (query) => ResultsSubnav(search(query))],
   ['Resultaten', 'of another season', (query) => SeasonResultsSubnav(search(query))],
   ['Resultaten', 'of all seasons', (query) => AllResultsSubnav(search(query))],
@@ -77,7 +77,7 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
   it.each([
     {
       click: 'Doelpunten',
-      from: 'Seizoen 1999/00',
+      from: 'Verloop 1999/00',
       page: () => OtherSeasonThemeSubnav(search({}, '1999-00')),
       to: '/wedstrijden/doelpunten/1999-00',
     },
@@ -88,10 +88,10 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
       to: '/wedstrijden/resultaten/1999-00?competitie=beker',
     },
     {
-      click: 'Seizoen',
+      click: 'Verloop',
       from: 'Doelpunten, alle seizoenen',
       page: () => AllGoalsSubnav(search()),
-      to: '/wedstrijden/seizoen',
+      to: '/wedstrijden/verloop',
     },
     {
       click: 'Rondom',
@@ -168,8 +168,8 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
     'goes from %s, the theme page %s, to Tegenstanders with the choice and to Zoeken without anything',
     async (theme, _, page) => {
       const html = await draw(page({ competitie: 'beker' }))
-      // Seizoen, Beker and Europa have no choice, so their bar reads none.
-      const choice = ['Beker', 'Europa', 'Seizoen'].includes(theme) ? '' : '?competitie=beker'
+      // Verloop, Beker and Europa have no choice, so their bar reads none.
+      const choice = ['Beker', 'Europa', 'Verloop'].includes(theme) ? '' : '?competitie=beker'
 
       expect(linkTo(html, 'Tegenstanders')).toBe(`/tegenstanders${choice}`)
       expect(linkTo(html, 'Zoeken')).toBe('/wedstrijden/zoeken')
@@ -180,7 +180,7 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
     const html = await draw(SeasonMatchesSubnav(search({ competitie: 'eredivisie' })))
 
     expect(links(html)).toEqual([
-      '/wedstrijden/seizoen/2025-26',
+      '/wedstrijden/verloop/2025-26',
       '/wedstrijden/resultaten/2025-26?competitie=eredivisie',
       '/wedstrijden/doelpunten/2025-26?competitie=eredivisie',
       '/wedstrijden/rondom/2025-26?competitie=eredivisie',
@@ -197,7 +197,7 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
     const html = await draw(MatchesSubnav(search()))
 
     expect(links(html)).toEqual([
-      '/wedstrijden/seizoen',
+      '/wedstrijden/verloop',
       '/wedstrijden/resultaten',
       '/wedstrijden/doelpunten',
       '/wedstrijden/rondom',
@@ -224,7 +224,7 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
   it('has the bar of its season on the page of a match, and marks no sub-page', async () => {
     const html = await draw(MatchSubnav(search({ competitie: 'eredivisie' }, '2023-24')))
 
-    expect(linkTo(html, 'Seizoen')).toBe('/wedstrijden/seizoen/2023-24')
+    expect(linkTo(html, 'Verloop')).toBe('/wedstrijden/verloop/2023-24')
     expect(linkTo(html, 'Resultaten')).toBe('/wedstrijden/resultaten/2023-24?competitie=eredivisie')
     expect(current(html)).toBeUndefined()
   })

@@ -19,7 +19,7 @@ describe('matchesBarItems', () => {
     const items = matchesBarItems({ competition: 'all', current: undefined })
 
     expect(items.map(({ href, label }) => [label, href])).toEqual([
-      ['Seizoen', '/wedstrijden/seizoen'],
+      ['Verloop', '/wedstrijden/verloop'],
       ['Resultaten', '/wedstrijden/resultaten'],
       ['Doelpunten', '/wedstrijden/doelpunten'],
       ['Rondom', '/wedstrijden/rondom'],
@@ -33,7 +33,7 @@ describe('matchesBarItems', () => {
 
   it('keeps the choice of competition only in the links to the pages that have one', () => {
     expect(hrefs(matchesBarItems({ competition: 'league', current: undefined }))).toEqual([
-      '/wedstrijden/seizoen',
+      '/wedstrijden/verloop',
       '/wedstrijden/resultaten?competitie=eredivisie',
       '/wedstrijden/doelpunten?competitie=eredivisie',
       '/wedstrijden/rondom?competitie=eredivisie',
@@ -47,7 +47,7 @@ describe('matchesBarItems', () => {
 
   it('keeps the season only in the links to the pages that have one', () => {
     expect(hrefs(matchesBarItems({ competition: 'all', current: undefined, season: '2023/24' }))).toEqual([
-      '/wedstrijden/seizoen/2023-24',
+      '/wedstrijden/verloop/2023-24',
       '/wedstrijden/resultaten/2023-24',
       '/wedstrijden/doelpunten/2023-24',
       '/wedstrijden/rondom/2023-24',
@@ -61,16 +61,16 @@ describe('matchesBarItems', () => {
 
   it('goes to the plain addresses for the current season, which has no season in its address', () => {
     expect(hrefs(matchesBarItems({ competition: 'all', current: undefined, season: '2026/27' })).slice(0, 4)).toEqual([
-      '/wedstrijden/seizoen',
+      '/wedstrijden/verloop',
       '/wedstrijden/resultaten',
       '/wedstrijden/doelpunten',
       '/wedstrijden/rondom',
     ])
   })
 
-  it('goes to all seasons from a page of all seasons, and to the current season on Seizoen', () => {
+  it('goes to all seasons from a page of all seasons, and to the current season on Verloop', () => {
     expect(hrefs(matchesBarItems({ allSeasons: true, competition: 'europe', current: 'history' }))).toEqual([
-      '/wedstrijden/seizoen',
+      '/wedstrijden/verloop',
       '/wedstrijden/resultaten/alle?competitie=europa',
       '/wedstrijden/doelpunten/alle?competitie=europa',
       '/wedstrijden/rondom/alle?competitie=europa',
@@ -90,7 +90,7 @@ describe('matchesBarItems', () => {
   })
 
   it.each([
-    ['season', 'Seizoen'],
+    ['season', 'Verloop'],
     ['results', 'Resultaten'],
     ['goals', 'Doelpunten'],
     ['around', 'Rondom'],
@@ -155,7 +155,7 @@ describe('MatchesBar', () => {
       const html = await render(props)
 
       expect(linkTo(html, 'Resultaten'), props.current).toBe('/wedstrijden/resultaten/alle')
-      expect(linkTo(html, 'Seizoen'), props.current).toBe('/wedstrijden/seizoen')
+      expect(linkTo(html, 'Verloop'), props.current).toBe('/wedstrijden/verloop')
     }
   })
 

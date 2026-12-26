@@ -8,7 +8,7 @@ import { hydrated } from './hydrated'
 const earlier = earlierSeason()
 const slug = earlierSeasonSlug()
 
-// The list of seasons, by its label: exactly Seizoen, and not the card Verloop van het seizoen.
+// The list of seasons, by its label: exactly Seizoen, and not the card Vorm.
 const listOf = (page: Page) => page.getByRole('combobox', { exact: true, name: 'Seizoen' })
 
 // The season picker next to the title of /wedstrijden, /wedstrijden/resultaten, /spelers,

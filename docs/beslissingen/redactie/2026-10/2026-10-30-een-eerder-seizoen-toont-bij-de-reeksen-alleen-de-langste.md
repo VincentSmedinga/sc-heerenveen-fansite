@@ -14,3 +14,4 @@
   De kolom laten staan (verwarrend: "Nu" in een seizoen van vorig jaar).
 - **Later:** zie _Onderdelen en formulieren zetten geen verticale witruimte naar buiten_ in `designsysteem/` (3 november 2026).
   De regel in `mark-row.css` voor een lijst direct onder een `MarkRow` is weg; de stroom zet de gemiddelde ruimte onder de rij, en dat is dezelfde ruimte.
+- **Later:** zie _De laatste vijf wedstrijden staan niet meer in Reeksen_ (26 december 2026, #2701): geen seizoen heeft dat blok nog.

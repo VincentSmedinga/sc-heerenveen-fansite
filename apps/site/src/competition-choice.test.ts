@@ -367,11 +367,9 @@ describe('streaksOf with the choice', () => {
     expect(longest(lostOnPenalties, 'all', 'Ongeslagen')).toMatchObject({ current: 1, longest: 2 })
     expect(longest(lostOnPenalties, 'all', 'Gewonnen')).toMatchObject({ current: 1, longest: 2 })
     expect(longest(lostOnPenalties, 'all', 'Verloren')).toMatchObject({ current: 0, longest: 1 })
-    expect(streaksOf(lostOnPenalties, 'all').last.map(({ result }) => result)).toEqual(['W', 'W', 'V', 'W'])
     expect(longest(wonOnPenalties, 'all', 'Ongeslagen')).toMatchObject({ current: 4, longest: 4 })
     expect(longest(wonOnPenalties, 'all', 'Gewonnen')).toMatchObject({ current: 4, longest: 4 })
     expect(longest(wonOnPenalties, 'all', 'Zonder winst')).toMatchObject({ current: 0, longest: 0 })
-    expect(streaksOf(wonOnPenalties, 'all').last.map(({ result }) => result)).toEqual(['W', 'W', 'W', 'W'])
   })
 
   it('counts nothing for a cup tie that is not played or has no score', () => {

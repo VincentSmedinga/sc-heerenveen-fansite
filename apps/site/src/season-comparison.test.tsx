@@ -11,7 +11,7 @@ import { matchData } from './test-matches'
 import { withoutIcons } from './without-icons'
 
 /**
- * The season before as a dotted line in Verloop van het seizoen (#1826): when we hold a season
+ * The season before as a dotted line in Vorm (#1826): when we hold a season
  * against the one before it, and what the card says about it.
  */
 

@@ -366,7 +366,7 @@ type RoundTally = { club: string; goalsAgainst: number; goalsFor: number; name: 
 
 /**
  * Our place after each round of a season, for the card "Verloop op de ranglijst" of the theme
- * page Seizoen (see `placePerRoundOf`), or undefined when the season has no such line. Both
+ * page Verloop (see `placePerRoundOf`), or undefined when the season has no such line. Both
  * queries are kept like the data of the season.
  */
 export async function getPlacePerRound(season: string) {
@@ -658,10 +658,8 @@ export type Streak = {
   longest: number
 }
 
-/** The streaks of sc Heerenveen in the Eredivisie, and the latest matches. */
+/** The streaks of sc Heerenveen in the Eredivisie. */
 export type Streaks = {
-  /** The latest five matches (fewer when fewer are played), the oldest first. */
-  last: { match: LeagueMatch; result: FormResult }[]
   /** How many matches were played, with a score. */
   played: number
   /** The six streaks, in the order the card shows them. */
@@ -841,9 +839,6 @@ export function scoreCountsOf(matches: PublicMatch[], choice: CompetitionChoice 
   return countScores(playedMatchesOf(matches, choice))
 }
 
-/** How many of the latest matches the card shows. */
-const lastCount = 5
-
 const streakConditions: { counts: (match: LeagueMatch) => boolean; label: string }[] = [
   { counts: (match) => resultOf(match) !== 'loss', label: 'Ongeslagen' },
   { counts: (match) => resultOf(match) === 'win', label: 'Gewonnen' },
@@ -856,8 +851,8 @@ const streakConditions: { counts: (match: LeagueMatch) => boolean; label: string
 /**
  * The streaks of sc Heerenveen in the Eredivisie, and in the cup for the choice `all`: six
  * conditions (unbeaten, won, without a win, lost, scored, no goal against), each with the
- * number of matches in a row as it stands now and the longest of the season, and the latest
- * five matches. They come from the score, so from every played match, also the ones whose
+ * number of matches in a row as it stands now and the longest of the season. They come from the
+ * score, so from every played match, also the ones whose
  * scorers are not known. With the choice `league` (the default here) a cup tie counts for
  * nothing. A match without a score and a match that isn't played count for nothing. A match
  * that was postponed stands where it was played (see `leagueResultsOf`).
@@ -866,7 +861,6 @@ export function streaksOf(matches: PublicMatch[], choice: CompetitionChoice = 'l
   const played = playedMatchesOf(matches, choice)
 
   return {
-    last: played.slice(-lastCount).map((match) => ({ match, result: letterOf(match) })),
     played: played.length,
     streaks: streakConditions.map(({ counts, label }) => {
       let current = 0

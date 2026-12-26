@@ -98,7 +98,7 @@ export async function matchesMetadata(season: string): Promise<Metadata> {
  * first column beside the results, and from the first match to the last in a season that is
  * over, which has no
  * Programma and calls its table Eindstand. Under the table and the results is a link to the
- * card with figures that belongs to it on the theme page Seizoen, of the same season. A season
+ * card with figures that belongs to it on the theme page Verloop, of the same season. A season
  * that has no matches in the database is the page "niet gevonden".
  *
  * In the current season the match a game of Fans is open for has a link to it under its line
@@ -106,7 +106,7 @@ export async function matchesMetadata(season: string): Promise<Metadata> {
  *
  * Under the table is the card with the head coaches, when the season has a coach (see
  * CoachesCard). Our place after each round, the card Verloop op de ranglijst, is on the theme
- * page Seizoen, and our place in every season on Historie.
+ * page Verloop, and our place in every season on Historie.
  *
  * The card with the table of the current season has a switch between the whole season and the
  * latest five matches of each club, `?stand=laatste-5` (see StandingsSwitch). It is there only
@@ -147,7 +147,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   // the link to our place after each round.
   const leagueResults = current || data.standings.length > 0 ? await leagueResultsOfSeason(data) : undefined
   const lastFive = current ? lastFiveOfSeason(data, leagueResults, (await getNameBook()).identityOf) : undefined
-  // Seizoen has the card Verloop op de ranglijst by this same rule; without it, no link.
+  // Verloop has the card Verloop op de ranglijst by this same rule; without it, no link.
   const hasPlacePerRound = leagueResults !== undefined && (await hasPlacePerRoundCard(data, leagueResults))
   const lastFiveShown = lastFive !== undefined && parseStandingsView(standingsChoice) === 'last-five'
   const coachesCard = coachesCardOf(data.coaches.length)
@@ -168,7 +168,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   const gameLinks = current
     ? openGameLinks(await loadOpenGames(now, ['prognose', 'uitblinker', 'fjouwer']), season)
     : undefined
-  // The course of the season and our place are on the theme page Seizoen of the same season.
+  // The course of the season and our place are on the theme page Verloop of the same season.
   const seasonTheme = seasonAddress(seasonThemePath, season, seasonOf(now))
 
   // The table and what belongs under it. A season that is over has them in one section in the
@@ -295,7 +295,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
               />
               {competition === 'KNVB Beker' && cupOutcome?.kind === 'lost' && <Text>{cupOutcome.line}</Text>}
               {competition === 'KNVB Beker' && cupOutcome?.kind === 'won' && <Cup />}
-              {competition === 'Eredivisie' && <SeasonCourseLink href={`${seasonTheme}#verloop-van-het-seizoen`} />}
+              {competition === 'Eredivisie' && <SeasonCourseLink href={`${seasonTheme}#vorm`} />}
             </Card>,
           )
         })
@@ -358,7 +358,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
 }
 
 /**
- * Whether Seizoen has the card Verloop op de ranglijst of the season, by the rule of that page
+ * Whether Verloop has the card Verloop op de ranglijst of the season, by the rule of that page
  * (`placeLines`). When the names of the clubs can't be read, there is no link to the card: the
  * error is logged.
  */
@@ -426,7 +426,7 @@ async function reportAddressesOf(season: string) {
   }
 }
 
-/** The link under the results to the card with the course of the season, on Seizoen. */
+/** The link under the results to the card with the form of the season, on Verloop. */
 function SeasonCourseLink({ href }: { href: string }) {
   return <CardLink href={href}>Het verloop van het seizoen</CardLink>
 }

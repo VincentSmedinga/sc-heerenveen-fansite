@@ -24,11 +24,11 @@ import { withoutIcons } from '#src/without-icons'
 import GoalsRoute from './doelpunten/page'
 import ResultsRoute from './resultaten/page'
 import AroundRoute from './rondom/page'
-import SeasonThemeRoute from './seizoen/[seizoen]/page'
-import CurrentSeasonThemeRoute from './seizoen/page'
+import SeasonThemeRoute from './verloop/[seizoen]/page'
+import CurrentSeasonThemeRoute from './verloop/page'
 
 /**
- * What the cards of a season show on the theme pages that hold them: Seizoen, Resultaten,
+ * What the cards of a season show on the theme pages that hold them: Verloop, Resultaten,
  * Doelpunten and Rondom. The pages themselves, with their headings, columns, key figures,
  * choices and titles, have tests of their own next to them.
  */
@@ -71,7 +71,7 @@ async function render(searchParams: Record<string, string | string[] | undefined
  */
 const cardAlone = (element: ReactElement) => withoutIcons(renderToStaticMarkup(element))
 
-/** The page Seizoen of 2025/26, a season that is over. */
+/** The page Verloop of 2025/26, a season that is over. */
 async function renderEarlierSeason() {
   return withoutIcons(renderToStaticMarkup(await SeasonThemeRoute({ params: Promise.resolve({ seizoen: '2025-26' }) })))
 }
@@ -138,10 +138,6 @@ describe('the cards of the theme pages of a season', () => {
       expect(places, parts.join(' | ')).toEqual([...places].sort((a, b) => a - b))
     }
 
-    it('links the streaks of the current season to all its matches', async () => {
-      expect(section(await render(), 'reeksen')).toContain('href="/wedstrijden"')
-    })
-
     it('has the explanation of the streaks under the heading and above the table', async () => {
       expectInOrder(section(await render(), 'reeksen'), ['</h2>', 'Aantal wedstrijden achter elkaar', '<table'])
     })
@@ -159,12 +155,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('has the key of the chart of the season under the chart, with the table of the same numbers after it', async () => {
-      expectInOrder(section(await render(), 'verloop-van-het-seizoen'), [
-        '</h2>',
-        'hf-form-chart',
-        'hf-form-chart-key',
-        '<table',
-      ])
+      expectInOrder(section(await render(), 'vorm'), ['</h2>', 'hf-form-chart', 'hf-form-chart-key', '<table'])
     })
 
     it('has the count under the content on the cards that count', async () => {
@@ -200,7 +191,7 @@ describe('the cards of the theme pages of a season', () => {
   it('names each card by its heading, so a link with a hash has a target', async () => {
     const html = await render()
 
-    for (const id of ['verloop-van-het-seizoen', 'reeksen', 'thuis-en-uit', 'toeschouwers', 'records']) {
+    for (const id of ['vorm', 'reeksen', 'thuis-en-uit', 'toeschouwers', 'records']) {
       expect(html).toMatch(new RegExp(`<section class="hf-card[ a-z-]*" aria-labelledby="${id}">`))
     }
   })
@@ -214,7 +205,7 @@ describe('the cards of the theme pages of a season', () => {
     )
 
     expect(shareable).toEqual([
-      'verloop-van-het-seizoen',
+      'vorm',
       'reeksen',
       'uitslagen-geteld',
       'hoe-de-wedstrijden-verlopen',
@@ -370,7 +361,7 @@ describe('the cards of the theme pages of a season', () => {
       )
 
     it('shows the chart, with the form and the key, and one table with the numbers of the chart', async () => {
-      const card = section(await render(), 'verloop-van-het-seizoen')
+      const card = section(await render(), 'vorm')
 
       expect(card).toContain('hf-form-chart')
       expect(card).toContain('<b>W</b> winst (3 punten), <b>G</b> gelijk (1), <b>V</b> verlies (0).')
@@ -386,7 +377,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('leaves out the cup tie, in the chart and in the table', async () => {
-      const card = section(await render(), 'verloop-van-het-seizoen')
+      const card = section(await render(), 'vorm')
 
       expect(results(card)).toHaveLength(3)
       expect(card).not.toContain('KNVB Beker')
@@ -405,7 +396,7 @@ describe('the cards of the theme pages of a season', () => {
         ],
       })
 
-      const card = section(await render(), 'verloop-van-het-seizoen')
+      const card = section(await render(), 'vorm')
 
       expect(results(card).map(([result]) => result)).toEqual([
         'Verlies',
@@ -443,7 +434,7 @@ describe('the cards of the theme pages of a season', () => {
       it('is a closed fold under the chart, with a row for every round played', async () => {
         six()
 
-        const card = section(await render(), 'verloop-van-het-seizoen')
+        const card = section(await render(), 'vorm')
 
         expect(card).toMatch(/<details class="hf-disclosure"><summary>Per speelronde/)
         expect(card).not.toMatch(/<details[^>]* open/)
@@ -454,7 +445,7 @@ describe('the cards of the theme pages of a season', () => {
       it('gives the result, the points and the average over the last five, which is what the tooltip says', async () => {
         six()
 
-        const card = section(await render(), 'verloop-van-het-seizoen')
+        const card = section(await render(), 'vorm')
 
         expect(roundRows(card)).toEqual([
           ['1', 'Verlies', '0', '0,0'],
@@ -469,7 +460,7 @@ describe('the cards of the theme pages of a season', () => {
       it('names its columns and says what the average is', async () => {
         six()
 
-        const card = section(await render(), 'verloop-van-het-seizoen')
+        const card = section(await render(), 'vorm')
 
         expect(card).toContain(
           'Uitslagen van sc Heerenveen dit seizoen per speelronde, met de punten en het gemiddelde',
@@ -487,19 +478,19 @@ describe('the cards of the theme pages of a season', () => {
       it('has no fold, and no table, when no match is played', async () => {
         vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [] })
 
-        expect(section(await render(), 'verloop-van-het-seizoen')).not.toContain('<details')
+        expect(section(await render(), 'vorm')).not.toContain('<details')
       })
     })
 
     it('draws the line from the first match, over the matches there are while there are fewer than five', async () => {
-      const card = section(await render(), 'verloop-van-het-seizoen')
+      const card = section(await render(), 'vorm')
 
       expect(card).toContain('over 3 wedstrijden: nu 2,3.')
       expect(card).not.toContain('De lijn begint na')
     })
 
     it('hides the chart from a screen reader and leaves the numbers to the table', async () => {
-      const card = section(await render(), 'verloop-van-het-seizoen')
+      const card = section(await render(), 'vorm')
 
       expect(card).toContain('aria-hidden="true"')
       // The table and the fold are for a screen reader: only the chart is hidden.
@@ -512,7 +503,7 @@ describe('the cards of the theme pages of a season', () => {
         matches: matchData.matches.filter((match) => match.competition !== 'Eredivisie' || match.status !== 'played'),
       })
 
-      const card = section(await render(), 'verloop-van-het-seizoen')
+      const card = section(await render(), 'vorm')
 
       expect(card).toContain('We hebben nog geen uitslagen van dit seizoen.')
       expect(card).not.toContain('hf-form-chart')
@@ -520,7 +511,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says so in a sentence for a season without matches', () => {
-      expect(section(cardAlone(<SeasonCard matches={[]} surface="warm" />), 'verloop-van-het-seizoen')).toContain(
+      expect(section(cardAlone(<SeasonCard matches={[]} surface="warm" />), 'vorm')).toContain(
         'We hebben nog geen uitslagen van dit seizoen.',
       )
     })
@@ -529,7 +520,7 @@ describe('the cards of the theme pages of a season', () => {
       vi.spyOn(console, 'error').mockImplementation(() => undefined)
       vi.mocked(getMatchData).mockRejectedValue(new Error('down'))
 
-      expect(await render()).not.toContain('verloop-van-het-seizoen')
+      expect(await render()).not.toContain('vorm')
     })
   })
 
@@ -565,7 +556,7 @@ describe('the cards of the theme pages of a season', () => {
     /** The streaks of the matches that `getMatchData` answers, for the league alone. */
     const leagueStreaks = async () =>
       section(
-        cardAlone(<StreaksCard competition="league" matches={(await getMatchData('2026/27')).matches} now={now} />),
+        cardAlone(<StreaksCard competition="league" matches={(await getMatchData('2026/27')).matches} />),
         'reeksen',
       )
 
@@ -599,40 +590,15 @@ describe('the cards of the theme pages of a season', () => {
       expect(card).not.toContain('KNVB Beker')
     })
 
-    it('shows the latest five matches, the oldest first, as letters and as lines with the opponent and the score', async () => {
-      withSeason(season)
-
-      const card = await leagueStreaks()
-      const lines = [...card.matchAll(/<div class="hf-match">(.*?)<\/div>/g)].map(([, line]) => line ?? '')
-
-      expect(card.match(/hf-mark-row-mark hf-chart-tone-(\w+)">(\w)</g)).toEqual([
-        'hf-mark-row-mark hf-chart-tone-positive">W<',
-        'hf-mark-row-mark hf-chart-tone-neutral">G<',
-        'hf-mark-row-mark hf-chart-tone-positive">W<',
-        'hf-mark-row-mark hf-chart-tone-positive">W<',
-        'hf-mark-row-mark hf-chart-tone-neutral">G<',
-      ])
-      expect(card).toContain('Laatste wedstrijden: winst, gelijk, winst, winst, gelijk')
-      expect(lines).toHaveLength(5)
-      expect(lines.map((line) => line.match(/Club \d/)?.[0])).toEqual([
-        'Club 2',
-        'Club 3',
-        'Club 4',
-        'Club 5',
-        'Club 6',
-      ])
-      // Club 2 won 1–0 for us, away, so the home club and its goal come first: 0–1.
-      expect(lines[0]).toMatch(/Club 2<\/span>.*0–1.*0 tegen 1.*sc Heerenveen/)
-      expect(lines[4]).toContain('0 tegen 0')
-    })
-
-    it('puts the signs in words for a screen reader and hides only the letters', async () => {
+    it('lists no latest matches under the table, also in the current season, nor a link to them', async () => {
       withSeason(season)
 
       const card = await leagueStreaks()
 
-      expect(card).toContain('<span aria-hidden="true" class="hf-mark-row-marks">')
-      expect(card.match(/<table[^>]*>.*<\/table>/s)?.[0]).not.toContain('aria-hidden')
+      expect(card).not.toContain('hf-match')
+      expect(card).not.toContain('hf-mark-row')
+      expect(card).not.toContain('Laatste wedstrijden')
+      expect(card).not.toContain('<a href="/wedstrijden')
     })
 
     it('says on how many matches it is based, and the same with one match', async () => {
@@ -648,21 +614,10 @@ describe('the cards of the theme pages of a season', () => {
       expect(card).not.toContain('alle 1')
     })
 
-    it('shows the matches there are when fewer than five are played', async () => {
-      const card = await leagueStreaks()
-
-      expect(card.match(/<div class="hf-match"/g)).toHaveLength(3)
-      expect(card).not.toContain(' kennen we ')
-    })
-
-    it('shows one line, one letter and the table for one played match', async () => {
+    it('shows the table for one played match', async () => {
       withSeason([league(1, 0, 1)])
 
-      const card = await leagueStreaks()
-
-      expect(card.match(/<div class="hf-match"/g)).toHaveLength(1)
-      expect(card.match(/class="hf-mark-row-mark /g)).toHaveLength(1)
-      expect(rows(card)).toContainEqual(['Verloren', '1', '1'])
+      expect(rows(await leagueStreaks())).toContainEqual(['Verloren', '1', '1'])
     })
 
     it('says so in a sentence, with no table or lines, when no match of the Eredivisie is played', async () => {
@@ -681,7 +636,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says so in a sentence for a season without matches', () => {
-      expect(section(cardAlone(<StreaksCard competition="league" matches={[]} now={now} />), 'reeksen')).toContain(
+      expect(section(cardAlone(<StreaksCard competition="league" matches={[]} />), 'reeksen')).toContain(
         'We hebben nog geen uitslagen van dit seizoen.',
       )
     })
@@ -737,9 +692,7 @@ describe('the cards of the theme pages of a season', () => {
     it('has home and away that add up to the total of the table of the season', async () => {
       const html = await render(eredivisie)
       const points = [
-        ...section(html, 'verloop-van-het-seizoen').matchAll(
-          /<tr><th scope="row">\d+<\/th><td[^>]*>[^<]*<\/td><td[^>]*>(\d+)<\/td>/g,
-        ),
+        ...section(html, 'vorm').matchAll(/<tr><th scope="row">\d+<\/th><td[^>]*>[^<]*<\/td><td[^>]*>(\d+)<\/td>/g),
       ].map(([, value]) => Number(value))
       const split = rows(section(html, 'thuis-en-uit'))
       const sum = (name: string) => {
@@ -1618,7 +1571,7 @@ describe('the choice between all the matches and the Eredivisie on the cards of 
   it('counts all the matches without a parameter: the cup tie is in the streaks, home and away, and the extremes', async () => {
     const html = await render()
 
-    expect(section(html, 'reeksen')).toContain('SV Proefdorp')
+    expect(section(html, 'reeksen')).toContain('de KNVB Beker')
     expect(section(html, 'reeksen')).toContain(
       'De reeksen van sc Heerenveen in de Eredivisie en de KNVB Beker dit seizoen',
     )
@@ -1646,7 +1599,7 @@ describe('the choice between all the matches and the Eredivisie on the cards of 
     // wedstrijden and are left out: the visitors table has a column for the competition, and
     // Records and De nul gehouden name the competition of a match.
     for (const id of [
-      'verloop-van-het-seizoen',
+      'vorm',
       'reeksen',
       'uitslagen-geteld',
       'thuis-en-uit',

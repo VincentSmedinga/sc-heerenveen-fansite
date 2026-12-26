@@ -1,16 +1,16 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
 import { seasonOf } from '@fansite/db/season'
-import { Card, CardLink, DescriptionList, Heading, Link, Text } from '@fansite/design-system'
+import { Card, CardLink, Heading, Link, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
-import { homeFirst } from '@fansite/design-system/score'
+
+import type { aroundPath, goalsPath } from './season-page'
 
 import { type CompetitionChoice, competitionQuery } from './competition'
-import { attendanceOf, attendanceRecordsOf, cleanSheetsOf, extremesOf, homeAwayOf, type HomeAwayTally } from './matches'
+import { attendanceRecordsOf, homeAwayOf, type HomeAwayTally } from './matches'
 import { scorersCard } from './matchShortcuts'
 import { opponentsPath } from './opponents'
-import { seasonCupFact, seasonEuropeFact } from './season-cup-europe'
-import { aroundPath, cupPath, europePath, goalsPath, playerGoalsPath, resultsPath } from './season-page'
+import { playerGoalsPath, resultsPath } from './season-page'
 import { allSeasonsAddress, seasonAddress } from './seasons'
 
 /**
@@ -76,43 +76,6 @@ export function latestSeasonLine({
         {`Naar ${current}`}
       </Link>
     </Text>
-  )
-}
-
-/** The themes of "Meer van …" without a page of a season. */
-const allSeasonsOnly: readonly string[] = [cupPath, europePath]
-
-/**
- * The card "Meer van 2025/26" of Seizoen: for each theme with data of the season, a link to
- * its page of that season and one fact. Beker and Europa have no page of a season, so their
- * links go to the page as it is. The facts count every match, while cards beside it count the
- * league and the page has no switch, so its last line says so, as that of Reeksen does.
- * Without such a theme there is no card.
- */
-export function MoreOfSeasonCard({ matches, now, season }: { matches: PublicMatch[]; now: Date; season: string }) {
-  const facts = seasonFactsOf(matches, season, season === seasonOf(now))
-
-  return facts.length === 0 ? null : (
-    <Card aria-labelledby="meer-van-het-seizoen" surface="soft">
-      <Heading id="meer-van-het-seizoen" level={2}>
-        {`Meer van ${season}`}
-      </Heading>
-      <DescriptionList stacked>
-        {facts.map(({ fact, path, theme }) => (
-          <DescriptionList.Item
-            key={theme}
-            term={
-              <Link href={allSeasonsOnly.includes(path) ? path : seasonAddress(path, season, seasonOf(now))}>
-                {theme}
-              </Link>
-            }
-          >
-            {fact}
-          </DescriptionList.Item>
-        ))}
-      </DescriptionList>
-      <Text appearance="meta">Alle wedstrijden van het seizoen</Text>
-    </Card>
   )
 }
 
@@ -188,36 +151,6 @@ export function ScorersLinkCard({
 }
 
 /**
- * The themes of "Meer van …" with a fact of the season, from every match of it, counted as the
- * cards on the page of the theme count it. A theme without data of the season is left out.
- * `current` is whether it is the season going on.
- */
-export function seasonFactsOf(matches: PublicMatch[], season: string, current: boolean) {
-  const { away, home, total } = homeAwayOf(matches, 'all')
-  const { biggestWin } = extremesOf(matches, 'all')
-  const { average } = attendanceOf(matches)
-  const win = biggestWin === undefined ? '' : `. Grootste zege: ${biggestWinScore(biggestWin)}`
-  const goals = `${formatNumber(total.goalsFor)} voor, ${formatNumber(total.goalsAgainst)} tegen`
-  const cleanSheets = `${formatNumber(cleanSheetsOf(matches).matches.length)} keer de nul gehouden`
-  const results =
-    total.played === 0
-      ? []
-      : [
-          { fact: `Thuis ${recordOf(home)}, uit ${recordOf(away)}${win}`, path: resultsPath, theme: 'Resultaten' },
-          { fact: `${goals}. ${cleanSheets}`, path: goalsPath, theme: 'Doelpunten' },
-        ]
-  const around =
-    average === undefined ? [] : [{ fact: `Gemiddeld ${visitors(average)} thuis`, path: aroundPath, theme: 'Rondom' }]
-
-  const cupFact = seasonCupFact(matches, season, current)
-  const cup = cupFact === undefined ? [] : [{ fact: cupFact, path: cupPath, theme: 'Beker' }]
-  const europeFact = seasonEuropeFact(matches, season)
-  const europe = europeFact === undefined ? [] : [{ fact: europeFact, path: europePath, theme: 'Europa' }]
-
-  return [...results, ...around, ...cup, ...europe]
-}
-
-/**
  * The line under the key figures of a theme page of a season, which puts the season next to all
  * seasons: "Sinds 1990/91: … Toon alle seizoenen". The link goes to all seasons of the theme at
  * `path`, with the same choice of competition. Without a `fact` there is nothing to say, and no
@@ -240,17 +173,6 @@ export function sinceLine({
       <Link href={`${allSeasonsAddress(path)}${competitionQuery(competition)}`}>Toon alle seizoenen</Link>
     </Text>
   )
-}
-
-/**
- * The score of a win, which has both scores, the home club first. The line names no club, so an
- * away win says "uit" before it (#2374).
- */
-function biggestWinScore({ goalsAgainst, goalsFor, home, neutral }: PublicMatch) {
-  const [ours, theirs] = [formatNumber(goalsFor ?? 0), formatNumber(goalsAgainst ?? 0)]
-  const score = homeFirst(home, ours, theirs).join('–')
-
-  return home || neutral ? score : `uit ${score}`
 }
 
 /** A card with a link: a heading, one sentence and the link, which says where it goes. */

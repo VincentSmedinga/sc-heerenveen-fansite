@@ -140,7 +140,7 @@ const renderWithSubpagesAndShortcuts = (_args: unknown, context: Globals) => (
 )
 
 const equalColumns = {
-  main: ['Onze plek in de competitie', 'Verloop van het seizoen', 'Reeksen'],
+  main: ['Onze plek in de competitie', 'Vorm', 'Reeksen'],
   sidebar: ['Doelpuntenmakers', 'Doelpunten per kwartier', 'Records'],
 }
 

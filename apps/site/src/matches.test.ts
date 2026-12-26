@@ -1362,28 +1362,6 @@ describe('streaksOf', () => {
     expect(byLabel(matches)).toMatchObject({ Gewonnen: [2, 2] })
   })
 
-  it('gives the latest five matches, the oldest first, with their results', () => {
-    const matches = scored([
-      [0, 3],
-      [1, 0],
-      [1, 1],
-      [0, 2],
-      [2, 2],
-      [4, 1],
-      [0, 0],
-    ])
-    const { last } = streaksOf(matches)
-
-    expect(last.map(({ match: item }) => item.round)).toEqual([
-      'Speelronde 3',
-      'Speelronde 4',
-      'Speelronde 5',
-      'Speelronde 6',
-      'Speelronde 7',
-    ])
-    expect(last.map(({ result }) => result)).toEqual(['G', 'V', 'G', 'W', 'G'])
-  })
-
   it('counts a cup tie that a shoot-out decided as a win or a loss in every streak', () => {
     const cup = (penaltiesFor: number, penaltiesAgainst: number): PublicMatch => ({
       ...match('Beker', 'played', '2026-08-01'),
@@ -1396,13 +1374,8 @@ describe('streaksOf', () => {
     })
     const labels = (matches: PublicMatch[]) =>
       Object.fromEntries(streaksOf(matches, 'all').streaks.map(({ current, label }) => [label, current]))
-    const won = streaksOf([cup(4, 3)], 'all')
-    const lost = streaksOf([cup(3, 4)], 'all')
-
     expect(labels([cup(4, 3)])).toMatchObject({ Gewonnen: 1, Ongeslagen: 1, Verloren: 0, 'Zonder winst': 0 })
     expect(labels([cup(3, 4)])).toMatchObject({ Gewonnen: 0, Ongeslagen: 0, Verloren: 1, 'Zonder winst': 1 })
-    expect(won.last.map(({ result }) => result)).toEqual(['W'])
-    expect(lost.last.map(({ result }) => result)).toEqual(['V'])
   })
 
   it('leaves out a cup tie, a match without a score and a match that is not played', () => {
@@ -1416,7 +1389,6 @@ describe('streaksOf', () => {
     const result = streaksOf(matches)
 
     expect(result.played).toBe(1)
-    expect(result.last).toHaveLength(1)
     expect(byLabel(matches)).toMatchObject({ Verloren: [0, 0] })
     expect(byLabel(matches)).toMatchObject({ Gewonnen: [1, 1] })
   })
@@ -1437,14 +1409,12 @@ describe('streaksOf', () => {
     ]
 
     expect(byLabel(matches)).toMatchObject({ Gewonnen: [0, 4] })
-    expect(streaksOf(matches).last.at(-1)?.match.round).toBe('Speelronde 3')
   })
 
   it('works for one match', () => {
     const result = streaksOf(scored([[0, 1]]))
 
     expect(result.played).toBe(1)
-    expect(result.last).toHaveLength(1)
     expect(
       Object.fromEntries(result.streaks.map(({ current, label, longest }) => [label, [current, longest]])),
     ).toEqual({
@@ -1462,7 +1432,6 @@ describe('streaksOf', () => {
     const copy = [...matches]
 
     expect(streaksOf([])).toEqual({
-      last: [],
       played: 0,
       streaks: expect.arrayContaining([{ current: 0, label: 'Ongeslagen', longest: 0 }]),
     })

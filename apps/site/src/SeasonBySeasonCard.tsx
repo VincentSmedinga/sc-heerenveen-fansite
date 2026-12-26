@@ -246,7 +246,7 @@ const dash = (missing: string): DataTableCell => ({ missing })
 /**
  * A row per season, in the order of `seasons`: our place in the league we played in, the
  * matches won, drawn and lost, and the goals for and against, which sort on the goal
- * difference. A season is a link to its page Seizoen, the season going on marked "nu".
+ * difference. A season is a link to its page Verloop, the season going on marked "nu".
  */
 function seasonRows({
   choice,
@@ -447,7 +447,7 @@ export function PlaceBySeasonCard({
 /**
  * The card "De seizoenen" of the theme page Historie: the table of the latest five seasons we
  * have matches of, the newest first, and a link to the list page that has them all. Each season
- * is a link to its page Seizoen. The figures follow the choice of competition and the place
+ * is a link to its page Verloop. The figures follow the choice of competition and the place
  * does not. The paragraph under the table says, in this order: where a season links to; for
  * every choice but the league, which competitions the figures count and that the place is that
  * in the league; and, for the choices all and league, the league results we miss of a season
@@ -479,7 +479,7 @@ export function SeasonsCard(props: SeasonsProps) {
       </DataTable.More>
       <Closing
         sentences={[
-          'Een seizoen linkt naar zijn pagina Seizoen.',
+          'Een seizoen linkt naar zijn pagina Verloop.',
           ...tableSentences(choice, competitions, places, shown, leagueTallies, unknownResults, rows),
         ]}
       />

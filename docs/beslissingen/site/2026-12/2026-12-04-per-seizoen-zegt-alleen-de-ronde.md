@@ -10,3 +10,4 @@
   Op Seizoen is het een zin, en zonder die woorden zegt hij niets.
 - **Alternatieven:** "Finale verloren"; dezelfde woorden als Seizoen houden.
 - **Keuzes bij het bouwen** (4 december 2026): `cupOutcomeOf` geeft bij een verloren seizoen naast de zin van Seizoen ook de ronde voor de kaart, zodat de twee uit dezelfde code komen.
+- **Later:** zie _Meer van een seizoen vervalt op Verloop_ (26 december 2026, #2701): de regel Beker met haar zin is weg.

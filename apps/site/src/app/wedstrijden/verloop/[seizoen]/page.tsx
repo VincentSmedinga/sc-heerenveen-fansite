@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 }
 
 /**
- * Seizoen of a season other than the current one, such as `/wedstrijden/seizoen/2025-26`. A
+ * Verloop of a season other than the current one, such as `/wedstrijden/verloop/2025-26`. A
  * season that has no matches in the database is the page "niet gevonden" (see SeasonThemePage).
  */
 export default async function OtherSeasonThemePage({ params }: { params: Promise<Params> }) {

@@ -30,3 +30,4 @@
   De woorden van de delen blijven.
 - **Later:** zie _Per seizoen zegt alleen de ronde_ (4 december 2026, #1944): de kaart Per seizoen op Beker zegt nu alleen de ronde, en Seizoen houdt zijn zin, zoals "uitgeschakeld in de kwartfinale".
   De test legt nu vast dat de zin van Seizoen eindigt op de ronde van de kaart.
+- **Later:** zie _Meer van een seizoen vervalt op Verloop_ (26 december 2026, #2701): de kaart en haar regels zijn weg.

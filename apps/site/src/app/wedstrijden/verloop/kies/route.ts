@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic'
 
 /**
  * What the button "Toon" of the season picker asks for,
- * `/wedstrijden/seizoen/kies?seizoen=2025-26` (see pickedSeasonResponse). Seizoen counts no
+ * `/wedstrijden/verloop/kies?seizoen=2025-26` (see pickedSeasonResponse). Verloop counts no
  * "all seasons" and has no choice of competition, so it keeps neither.
  */
 export const GET = (request: Request) => pickedSeasonResponse(request, seasonThemePath)

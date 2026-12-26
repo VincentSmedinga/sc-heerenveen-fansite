@@ -53,7 +53,7 @@ const name = String.raw`([a-z0-9-]+)`
 
 const seasonPages = [
   new RegExp(String.raw`^/(?:wedstrijden|spelers)/${season}$`),
-  new RegExp(String.raw`^/wedstrijden/(?:seizoen|doelpunten|rondom|resultaten)/${season}$`),
+  new RegExp(String.raw`^/wedstrijden/(?:verloop|doelpunten|rondom|resultaten)/${season}$`),
   new RegExp(String.raw`^/spelers/(?:doelpunten|speeltijd)/${season}$`),
   new RegExp(String.raw`^/spelers/speeltijd/${season}/alle-spelers$`),
 ]

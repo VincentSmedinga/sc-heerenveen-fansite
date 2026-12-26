@@ -10,7 +10,7 @@ const slug = earlierSeasonSlug()
 // link that drops the season. Tegenstanders counts all seasons, so it is not one of them.
 const seasonPages = [
   '/wedstrijden',
-  '/wedstrijden/seizoen',
+  '/wedstrijden/verloop',
   '/wedstrijden/resultaten',
   '/wedstrijden/doelpunten',
   '/wedstrijden/rondom',

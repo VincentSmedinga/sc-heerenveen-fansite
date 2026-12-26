@@ -22,7 +22,7 @@ import { withoutIcons } from '#src/without-icons'
 import SeasonGoalsRoute from './doelpunten/[seizoen]/page'
 import SeasonResultsRoute from './resultaten/[seizoen]/page'
 import SeasonAroundRoute from './rondom/[seizoen]/page'
-import SeasonThemeRoute from './seizoen/[seizoen]/page'
+import SeasonThemeRoute from './verloop/[seizoen]/page'
 
 /**
  * What the theme pages of a season that is over say (#1835): nothing that can still change, so
@@ -71,7 +71,7 @@ const pages = {
   Doelpunten: () => SeasonGoalsRoute({ ...params, ...query }),
   Resultaten: () => SeasonResultsRoute({ ...params, ...query }),
   Rondom: () => SeasonAroundRoute({ ...params, ...query }),
-  Seizoen: () => SeasonThemeRoute(params),
+  Verloop: () => SeasonThemeRoute(params),
 } as const
 
 const textOf = (html: string) =>
