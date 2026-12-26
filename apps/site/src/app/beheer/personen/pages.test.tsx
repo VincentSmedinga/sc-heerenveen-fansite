@@ -18,6 +18,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createAccount } from '#src/beheer/accounts'
+import { FocusOnLoad } from '#src/FocusOnLoad'
 import { getSeasonSquad } from '#src/season-squad'
 
 import PersonPage, { generateMetadata } from './[id]/[[...deel]]/page'
@@ -287,7 +288,10 @@ describe('the card Schrijfwijzen (#2398)', () => {
 
   it('adds a spelling, writes it in the log, and ends on the card', async () => {
     await expect(submitAddSpelling(personId, undefined, {}, form('schrijfwijze', 'Johnny  Verzonnen'))).rejects.toThrow(
-      `redirect to /beheer/personen/${personId}?gedaan=schrijfwijze-toegevoegd#schrijfwijzen-melding`,
+      new RegExp(
+        `redirect to /beheer/personen/${personId}\\?gedaan=schrijfwijze-toegevoegd&keer=\\d+#schrijfwijzen-melding`,
+        'u',
+      ),
     )
 
     expect(await spellings()).toMatchObject([{ name: 'Johnny Verzonnen', nameKey: 'johnny verzonnen', personId }])
@@ -321,6 +325,31 @@ describe('the card Schrijfwijzen (#2398)', () => {
 
     expect(html).toContain(`href="/beheer/personen/${other}"`)
     expect(html).toContain('aan geen van beide')
+  })
+
+  it('moves the focus again after a second save with the same outcome (issue 2667)', async () => {
+    // Walks the elements the page returns, without rendering them.
+    const keyOfFocus = (node: unknown): null | string | undefined => {
+      if (Array.isArray(node)) {
+        return node.map(keyOfFocus).find((key) => key !== undefined)
+      }
+      if (!isValidElement<{ children?: unknown }>(node)) {
+        return undefined
+      }
+
+      return node.type === FocusOnLoad ? node.key : keyOfFocus(node.props.children)
+    }
+    const keyFor = async (keer: string) =>
+      keyOfFocus(
+        await PersonPage({
+          params: Promise.resolve({ id: String(personId) }),
+          searchParams: Promise.resolve({ gedaan: 'schrijfwijze-toegevoegd', keer }),
+        }),
+      )
+
+    // The same key would keep the element, and then nothing moves the focus.
+    expect(await keyFor('1')).toEqual(expect.any(String))
+    expect(await keyFor('1')).not.toBe(await keyFor('2'))
   })
 
   it('takes a spelling away', async () => {

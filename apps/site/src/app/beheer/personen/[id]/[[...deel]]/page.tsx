@@ -205,7 +205,7 @@ export default async function PersonPage({ params, searchParams }: Props) {
             spellings={spellings}
           />
         )}
-        {spellingNotice === undefined ? null : <FocusOnLoad id="schrijfwijzen-melding" />}
+        {spellingNotice === undefined ? null : <FocusOnLoad id="schrijfwijzen-melding" key={String(keer ?? '')} />}
       </Page.Cell>
     </Page.Main>
   )
