@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -17,6 +19,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Een lijst met liggende balken, één regel per naam, zoals de doelpunten van een speler per seizoen.',
+          'Is de lijst een ranglijst van spelers, geef dan `ranking` mee: balken staan er alleen als de getallen echt verschillen (zie de pagina Gegevens tonen).',
           'De naam en het getal zijn de tekst van de lijst; de balk is versiering die een schermlezer overslaat. Zet de lijst in een `Card` onder een kop van niveau 2 die zegt wat de balken tellen.',
           'Staat er een eenheid achter het getal, zoals een procent, geef die dan mee met `unit`; de balken blijven even lang als de getallen.',
           'Is een getal een deel van iets, zoals de doelpunten in een aantal wedstrijden, geef dat aantal dan mee met `total`, met de zin die een schermlezer in plaats van beide leest, en leg onder de lijst uit wat de twee getallen zijn.',
@@ -206,6 +209,32 @@ export const WithUnknown = meta.story({
         </Heading>
         <BarList {...args} />
         <Text appearance="meta">De nul / gespeelde wedstrijden</Text>
+      </Card>
+    </div>
+  ),
+})
+
+export const RankingWithoutBars = meta.story({
+  args: {
+    ranking: true,
+    rows: [
+      { label: 'Wouter Proefman', text: '100%', value: 1800 },
+      { label: 'Gerrit Nepper', text: '98%', value: 1764 },
+      { label: 'Rick Demo', text: '92%', value: 1656 },
+    ],
+    wide: true,
+  },
+  name: 'Een ranglijst met getallen dicht bij elkaar, zonder balken',
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.hf-bar-list-track')).toBeNull()
+  },
+  render: (args) => (
+    <div style={{ maxInlineSize: '20rem' }}>
+      <Card aria-labelledby="balken-ranglijst" surface="soft">
+        <Heading id="balken-ranglijst" level={2}>
+          Minuten
+        </Heading>
+        <BarList {...args} />
       </Card>
     </div>
   ),

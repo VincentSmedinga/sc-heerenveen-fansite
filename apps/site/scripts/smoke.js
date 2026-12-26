@@ -2032,7 +2032,9 @@ await withEmptyDatabase((database) =>
       winnersCard,
       /<p>De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd\.<\/p>/,
     )
-    assert.match(winnersCard, /<th class="hf-numeric hf-bar-head" scope="col">.*zeges beslist/s)
+    // One win decided is too few for a bar (#2650).
+    assert.match(winnersCard, /<th class="hf-numeric" scope="col">.*zeges beslist/s)
+    assert.doesNotMatch(winnersCard, /class="hf-bar /)
     assert.match(
       winnersCard,
       /<ul[^>]* aria-label="De zeges die [^"]*Proefman besliste"[^>]*>.*?<span class="hf-short-match">.*?<time [^>]*>.*?Minuut 105<\/span>/s,

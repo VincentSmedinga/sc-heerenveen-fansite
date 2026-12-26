@@ -40,11 +40,18 @@ describe('the small cards with a ranking', () => {
     expect(plain(html)).not.toContain('Laatste Plaats')
   })
 
-  it('give a bar to every line, and leave it to the eye: it has no text and is hidden from a screen reader', () => {
-    const html = cardOf('assists')
+  it('give a bar to every line when the numbers differ, and leave it to the eye: it has no text and is hidden from a screen reader', () => {
+    const html = cardOf('minutes')
 
     expect(html.match(/aria-hidden="true" class="hf-bar-list-track"/g)).toHaveLength(3)
     expect(html).toContain('--hf-bar-list-share:100')
+  })
+
+  it('give no bars when the largest number is under 6, and keep the names and numbers (#2650)', () => {
+    const html = cardOf('assists')
+
+    expect(html).not.toContain('hf-bar-list-track')
+    expect(plain(html)).toContain('Een Alleen5')
   })
 
   it('write the minutes as a share of the most a player can have, as the large card does (#1998)', () => {
