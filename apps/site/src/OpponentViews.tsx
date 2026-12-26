@@ -270,8 +270,10 @@ export function ClubMeetingsCard({
  * is on top. The points sort clubs with the same number in the order of the cards Het
  * makkelijkst and Het moeilijkst (see `pointsSortValues`). The line under the table says how
  * many clubs it has, and with a season that gave two points for a win among them that a win
- * counts three there all the same. There is no pagination: the list is one page. It is the
- * main content of the page, so it has the white surface.
+ * counts three there all the same. A 0 of a club with a match of which we don't know the
+ * result is the quiet dash, which sorts last, and the line says how many such results there are
+ * and what the dash means. There is no pagination: the list is one page. It is the main content
+ * of the page, so it has the white surface.
  */
 export function ClubsCard({
   address,
