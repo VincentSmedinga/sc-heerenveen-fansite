@@ -993,10 +993,14 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Volgen we elke zege met één doelpunt verschil, dan had geen zege een matchwinnaar; anders kennen we er geen.
   De kaart volgt de keuze van de competitie, en de beslissingen staan in `docs/beslissingen/redactie/`.
 - **De kaart Hattricks en strafschoppen** (`#hattricks-en-strafschoppen`, `src/PlayerGoalsCards.tsx`, #2485) staat zacht in de smalle kolom.
-  Bij een seizoen (`SeasonHattricksAndPenaltiesCard`) zijn de delen Hattricks, Dubbelslagen (uit `specialGoalsOf`) en Strafschoppen.
-  Bij alle seizoenen (`AllTimeHattricksAndPenaltiesCard`) zijn het Hattricks (het aantal, de top 5 en de link naar de lijstpagina) en Strafschoppen (de top 5, de zin en bij meer dan vijf spelers de link naar de lijstpagina).
-  Zonder hattrick valt dat deel weg, zonder doelpunt de hele kaart.
-  De regel over de gegevens staat één keer, onderaan.
+  Bij een seizoen (`SeasonHattricksAndPenaltiesCard`) zijn de delen Hattricks, Dubbelslagen (uit `specialGoalsOf`) en Strafschoppen (uit `penaltiesOf`).
+  Bij alle seizoenen (`AllTimeHattricksAndPenaltiesCard`) zijn het Hattricks en Strafschoppen.
+  Elk deel is een ranglijst, geknipt als de andere top vijf (`cutTopPlaces`), en bij Strafschoppen staat de zin met het aandeel eronder.
+  Bij een seizoen toont een knop de rest (`ShowAll`), en zolang hij dicht is staat er de zin over een grote groep.
+  Zonder JavaScript staan alle spelers er.
+  Bij alle seizoenen linkt de kaart naar de lijstpagina's: altijd naar die van de hattricks, en bij meer dan vijf spelers naar die van de strafschoppen.
+  Zonder hattrick of dubbelslag valt dat deel weg, zonder doelpunt de hele kaart.
+  De regel over de gegevens staat één keer, onderaan, daaronder de links.
 - **De kaarten Records, Hattricks en strafschoppen** nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden (`playerRecordsOf`, `hattricksOf` en `penaltiesOf` in `src/all-time-players.ts`).
   De geboortedatums en de adressen van de pagina's van de wedstrijden komen uit `src/player-goal-data.ts`.
   Kan de pagina ze niet lezen, dan toont ze de kaarten zonder, en logt ze de fout.

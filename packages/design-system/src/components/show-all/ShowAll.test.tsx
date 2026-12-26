@@ -79,6 +79,29 @@ describe('ShowAll', () => {
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
   })
 
+  it('says its note while closed only, and hides the whole list when no row shows', () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    const { container } = render(
+      <ShowAll closedNote="4 clubs met één punt" moreLabel="Toon alle 4 clubs" shown={0} total={4}>
+        <DataTable caption="De clubs" columns={['Club', 'Gespeeld']} rows={rows} />
+      </ShowAll>,
+    )
+    // Everything in the block that the style element hides.
+    const gone = () => {
+      const rule = container.querySelector('style')?.textContent ?? ''
+      const selector = /\{\s*(.+?)\s*\{ display: none;/u.exec(rule)?.[1]
+
+      return selector === undefined ? [] : [...container.querySelectorAll(selector)]
+    }
+
+    expect(gone().some((element) => element.querySelector('thead') !== null)).toBe(true)
+    expect(gone().some((element) => element.textContent === '4 clubs met één punt')).toBe(false)
+    expect(gone().some((element) => element.tagName === 'BUTTON')).toBe(false)
+    click('Toon alle 4 clubs')
+    expect(screen.queryByText('4 clubs met één punt')).toBeNull()
+    expect(gone()).toEqual([])
+  })
+
   it('has the arrow on its button, closed and open, which is not part of its name', () => {
     Element.prototype.scrollIntoView = vi.fn()
     render(list(2))
