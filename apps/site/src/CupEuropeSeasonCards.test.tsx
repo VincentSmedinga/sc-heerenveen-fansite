@@ -121,7 +121,7 @@ describe('the card Per seizoen on Beker', () => {
       'Gewonnen',
       'Testdorp FC thuis 2–2, 2 tegen 2, na verlenging, na strafschoppen 5 tegen 4, gewonnen (5–4\u00a0n.s.), KNVB Beker 2008/09',
     ])
-    expect(rows[1]).toEqual(['Uitslagen in de beker van 2026/27', 'Nog bezig', '–nog niet gespeeld'])
+    expect(rows[1]).toEqual(['Uitslagen in de beker van 2026/27', 'Nog bezig', 'Nog niet gespeeld'])
   })
 
   it('puts the home club first for an away match, and says neutraal on neutral ground', () => {
@@ -225,7 +225,7 @@ describe('the card Per seizoen on Beker', () => {
 
     expect(rowsOf(html)[0]).toEqual([
       'Uitslagen in de beker van 2016/17',
-      '–onbekend',
+      '–niet bekend',
       'Voorbeeld United thuis, uitslag onbekend',
     ])
     expect(html).not.toContain(footnote)
@@ -266,7 +266,7 @@ describe('the card Per seizoen on Europa', () => {
 
     expect(rowsOf(html)).toEqual([
       ['2008/09', 'Intertoto Cup, UEFA Cup', 'Groepsfase'],
-      ['2000/01', 'Champions League', `–*, ${footnote}`],
+      ['2000/01', 'Champions League', `–niet bekend*, ${footnote}`],
     ])
     expect(html).toContain(`<span aria-hidden="true">*</span> ${footnote}`)
   })

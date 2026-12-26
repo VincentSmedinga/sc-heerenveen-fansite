@@ -108,8 +108,8 @@ export function SquadAgeCard({ age, seasonHref }: { age: SquadAge; seasonHref: S
                 cells: [
                   squad,
                   average === undefined
-                    ? // Fewer than three birth dates give no age (see `fewestBirthDates`), so a dash.
-                      { sortValue: null, text: known === 0 ? 'Onbekend' : '–' }
+                    ? // Fewer than three birth dates give no age (see `fewestBirthDates`).
+                      { missing: known === 0 ? 'niet bekend' : 'te weinig geboortedatums bekend' }
                     : { sortValue: average, text: ageText(average) },
                 ],
                 ...(unsure ? { footnote: incompleteFootnote } : {}),
@@ -120,6 +120,9 @@ export function SquadAgeCard({ age, seasonHref }: { age: SquadAge; seasonHref: S
             })}
           />
         </DataTable.More>
+        {seasons.some(({ average }) => average === undefined) && (
+          <Text appearance="meta">Een streepje: van dat seizoen kennen we te weinig geboortedatums.</Text>
+        )}
       </Disclosure>
       <DataLine missing={[missingData(players - missing, players, 'de volledige geboortedatum', counted.players)]} />
     </Card>

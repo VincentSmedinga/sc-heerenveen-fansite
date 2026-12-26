@@ -39,6 +39,7 @@ const record = (
   name,
   played: won + drawn + lost,
   slug: name.toLowerCase(),
+  unknown: 0,
   won,
 })
 
@@ -50,6 +51,60 @@ afterEach(cleanup)
 const names = () => screen.getAllByRole('rowheader').map((header) => header.textContent)
 const figures = (column: number) =>
   [...document.querySelectorAll(`tbody td:nth-of-type(${column})`)].map((cell) => cell.textContent)
+
+describe('ClubsCard with results we do not know', () => {
+  const unknownOnly = { ...record('Osasuna', 0, 0, 0, 0, 0), unknown: 1 }
+  const partly = { ...record('Sligo', 0, 0, 1, 0, 2), unknown: 2 }
+  const card = (entries: PublicClubRecord[]) => (
+    <ClubsCard
+      address="/tegenstanders"
+      choice="all"
+      competitions={['Eredivisie']}
+      query=""
+      records={entries}
+      since="1990/91"
+    />
+  )
+  const cellsOf = (name: string) =>
+    [
+      ...screen
+        .getByRole('rowheader', { name: new RegExp(name) })
+        .closest('tr')!
+        .querySelectorAll('td'),
+    ].map((cell) => cell.textContent)
+
+  it('has a dash for each 0 of a club with only unknown results, and no 0', () => {
+    render(card([unknownOnly, ...records]))
+
+    expect(cellsOf('Osasuna')).toEqual(Array.from({ length: 6 }, () => '–niet bekend'))
+    // A known 0 stays a 0.
+    expect(cellsOf('Zwolle').slice(2, 4)).toEqual(['0', '0'])
+  })
+
+  it('shows what we know of a club we know a part of', () => {
+    render(card([partly]))
+
+    expect(cellsOf('Sligo')).toEqual(['1', '–niet bekend', '–niet bekend', '1', '–niet bekend', '−2'])
+  })
+
+  it('says under the table how many results we do not know and what the dash means', () => {
+    const { container } = render(card([unknownOnly, partly]))
+
+    expect(container.textContent).toContain(
+      'Van 3 wedstrijden kennen we de uitslag niet. Die tellen niet mee. Een streepje: dat cijfer kennen we niet.',
+    )
+  })
+
+  it('sorts a dash last whichever way the column goes', () => {
+    render(card([unknownOnly, ...records]))
+    const button = screen.getByRole('button', { name: /gewonnen|winst/ })
+
+    fireEvent.click(button)
+    expect(names().at(-1)).toContain('Osasuna')
+    fireEvent.click(button)
+    expect(names().at(-1)).toContain('Osasuna')
+  })
+})
 
 describe('ClubsCard', () => {
   const card = (choice: 'all' | 'league' = 'all', competitions = ['Eredivisie']) => (

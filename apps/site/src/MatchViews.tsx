@@ -43,7 +43,7 @@ import type { FlowRow, HomeAwayTally, MatchData } from './matches'
 
 import { CleanSheetList } from './CleanSheetList'
 import { type CompetitionChoice, competitionQuery, countsFor } from './competition'
-import { type Counted, counted, DataLine, missingData } from './DataLine'
+import { type Counted, counted, DataLine, missingData, unknownCrowdDash } from './DataLine'
 import { ListLink } from './ListPage'
 import { coachPeriods, creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
 import { shootOutOf } from './match-result'
@@ -589,16 +589,19 @@ export function AttendanceCard({
   // A season that is over has no matches left to play.
   const notPlayed = season === undefined ? 'Nog niet gespeeld' : 'Niet gespeeld'
   // A match without a number sorts last, whichever way the column is sorted.
-  const cell = ({ attendance, match }: (typeof slots)[number]): DataTableCell =>
-    match.status === 'result_unknown'
-      ? { sortValue: null, text: 'Niet bekend' }
-      : match.status !== 'played'
+  const unknownSlot = ({ attendance, match }: (typeof slots)[number]) =>
+    match.status === 'result_unknown' || (match.status === 'played' && attendance === null)
+  const cell = (slot: (typeof slots)[number]): DataTableCell => {
+    const { attendance, match } = slot
+
+    return unknownSlot(slot)
+      ? { missing: 'niet bekend' }
+      : match.status !== 'played' || attendance === null
         ? { sortValue: null, text: notPlayed }
-        : attendance === null
-          ? { sortValue: null, text: 'Niet bekend' }
-          : attendance === 0
-            ? { sortValue: 0, text: 'Zonder publiek' }
-            : { sortValue: attendance, text: formatNumber(attendance) }
+        : attendance === 0
+          ? { sortValue: 0, text: 'Zonder publiek' }
+          : { sortValue: attendance, text: formatNumber(attendance) }
+  }
 
   const crowdTable = (
     <DataTable
@@ -646,6 +649,7 @@ export function AttendanceCard({
         ) : (
           crowdTable
         )}
+        {slots.some(unknownSlot) && <Text appearance="meta">{unknownCrowdDash}</Text>}
       </Disclosure>
       <BasedOn known={numbered} noun={counted.homeMatches} played={played} what="het aantal toeschouwers" />
     </>,
@@ -731,6 +735,9 @@ export function HomeAwayCard({
             // A fixed series of figures in an order that tells a story: no sorting.
             sortable={false}
           />
+          {[home, away].some((side) => side.played === 0) && (
+            <Text appearance="meta">Een streepje: daar hebben we nog geen wedstrijd gespeeld.</Text>
+          )}
           {/* A match on neutral ground is in neither column (#1855): say so. */}
           {neutral > 0 && <Text appearance="meta">Een wedstrijd op neutraal terrein telt bij geen van beide.</Text>}
           {leagueOnly && <PointsLine points={points} />}

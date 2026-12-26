@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { AllMatch } from './matches'
 
-import { seasonTalliesOf } from './seasonTally'
+import { seasonTalliesOf, unknownResultsOf } from './seasonTally'
 
 const match = (season: string, competition: string, goalsFor: number, goalsAgainst: number, extra = {}) =>
   ({ competition, goalsAgainst, goalsFor, season, status: 'played', ...extra }) as unknown as AllMatch
@@ -41,5 +41,24 @@ describe('seasonTalliesOf', () => {
 
     expect(tallies.get('2024/25')).toMatchObject({ lost: 0, won: 1 })
     expect(tallies.has('2023/24')).toBe(false)
+  })
+})
+
+describe('unknownResultsOf', () => {
+  const match = (season: string, competition: AllMatch['competition'], status: AllMatch['status']) =>
+    ({ competition, season, status }) as AllMatch
+  const matches = [
+    match('2006/07', 'UEFA Cup', 'result_unknown'),
+    match('2006/07', 'UEFA Cup', 'result_unknown'),
+    match('1996/97', 'Intertoto Cup', 'result_unknown'),
+    match('2025/26', 'Eredivisie', 'played'),
+  ]
+
+  it('counts the matches without a known result per season, within the choice', () => {
+    expect([...unknownResultsOf(matches, 'all')]).toEqual([
+      ['2006/07', 2],
+      ['1996/97', 1],
+    ])
+    expect(unknownResultsOf(matches, 'league').size).toBe(0)
   })
 })

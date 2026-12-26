@@ -1718,7 +1718,7 @@ describe('the card Toeschouwers', () => {
     // A match without an audience has a number, 0, so only one of the five is unknown.
     expect(html).toContain('Van 1 van de 5 thuiswedstrijden kennen we het aantal toeschouwers niet.')
     expect(html).toContain('>Zonder publiek<')
-    expect(html).toContain('>Niet bekend<')
+    expect(html).toContain('>niet bekend<')
     expect(html).toContain('>26.022<')
     expect(html).toContain('aria-hidden="true" class="hf-bar-chart"')
   })
