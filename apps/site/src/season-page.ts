@@ -118,12 +118,12 @@ export const allPlayersAddress = (season: string, current: string) =>
 
 /**
  * The address of the theme page Selecties of Spelers, the third one. It has no season and no
- * choice of competition: everything on it counts every season. `historie` is a reserved address
- * below `/spelers`.
+ * choice of competition: everything on it counts every season. `selecties` is a reserved
+ * address below `/spelers`.
  */
 export const playerSquadsPath = `${playersPath}/selecties`
 
-/** The page with the club top scorer of every season, below the theme page Historie (#2061). */
+/** The page with the club top scorer of every season, below Selecties (#2061). */
 export const clubTopScorersPath = `${playerSquadsPath}/clubtopscorers`
 
 /** The list page of every player by the seasons he was in the squad (#2646). */

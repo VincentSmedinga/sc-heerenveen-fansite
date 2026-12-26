@@ -204,7 +204,7 @@ describe('a squad the editors marked as complete (#1675)', () => {
   })
 })
 
-describe('the players the cards on Historie count (#1954)', () => {
+describe('the players the cards on Selecties count (#1954)', () => {
   const sources = (bestSource: 'selectie' | 'verslag', markedComplete = false, level = 'compleet' as const) => ({
     bestSource,
     level,

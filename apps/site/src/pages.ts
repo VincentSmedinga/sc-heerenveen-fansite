@@ -143,7 +143,7 @@ export const pages = [
   },
   {
     description:
-      'De clubtopscorer van de laatste seizoenen en de spelers met de meeste seizoenen in de selectie sinds 1990/91. Bron: Wikipedia en het archief van de Fansite.',
+      'Hoe de selectie veranderde: herkomst, leeftijd, topscorers en trouwe spelers. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/selecties',
   },
   {

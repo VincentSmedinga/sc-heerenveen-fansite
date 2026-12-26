@@ -14,3 +14,4 @@
 - **Later:** sinds 1 december 2026 noemt de zin van een afgelopen seizoen dat seizoen: "We kennen 25 spelers van 2007/08, uit de verslagen." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site/`.
 - **Later:** zie _Herkomst door de jaren en Leeftijd van de selectie tellen de selectie zoals Spelers die toont_ (5 december 2026): de twee kaarten op Historie van Spelers volgen dezelfde regel, met één functie (`shownPlayers`).
   Deze regel blijft gelden.
+- **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de twee kaarten staan op Selecties.

@@ -9,3 +9,4 @@
 - **Later:** de kaart blijft de leeftijd van nu tonen, en de regel heet sinds 2 december 2026 "Gemiddelde leeftijd nu".
   De grafiek Leeftijd van de selectie op Historie toont wel de leeftijd op 1 september, voor elk seizoen (zie _Leeftijd van de selectie toont de gemiddelde leeftijd op 1 september_, #1897).
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de grafiek Leeftijd van de selectie staat op Selecties.

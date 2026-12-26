@@ -449,7 +449,9 @@ describe('Selecties, /spelers/selecties', () => {
     const metadata = await generateMetadata()
 
     expect(metadata.title).toBe('Selecties sinds 1990/91')
-    expect(metadata.description).toContain('sinds 1990/91')
+    expect(metadata.description).toBe(
+      'Hoe de selectie veranderde: herkomst, leeftijd, topscorers en trouwe spelers. Bron: Wikipedia en het archief van de Fansite.',
+    )
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/selecties')
   })
 })
