@@ -10,6 +10,13 @@ import { chartTones } from './tones'
 const read = (file: string) => readFileSync(join(import.meta.dirname, file), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 const css = read('chart.css')
 const card = read('../card/card.css')
+const colour = read('../../tokens/colour.css')
+
+/** How much of its grey a filled shape of a draw takes, by the way the theme is chosen. */
+const drawStrengths = {
+  dark: [...colour.matchAll(/--hf-chart-draw-strength: 80%/gu)].length,
+  light: [...colour.matchAll(/--hf-chart-draw-strength: 100%/gu)].length,
+}
 
 /** The declarations of the first rule with this selector. */
 function declarationsOf(selector: string) {
@@ -21,15 +28,18 @@ function declarationsOf(selector: string) {
 describe('chart.css', () => {
   it('takes the colours of the tones from the outcome tokens, never the scales', () => {
     expect(declarationsOf('.hf-chart-tone-positive')).toMatch(/--hf-chart-colour: var\(--hf-colour-outcome-win\)/u)
-    expect(declarationsOf('.hf-chart-tone-neutral')).toMatch(/--hf-chart-colour: var\(--hf-colour-outcome-draw\)/u)
+    expect(declarationsOf('.hf-chart-tone-neutral')).toMatch(/--hf-chart-colour: var\(--hf-colour-outcome-draw-fill\)/u)
     expect(declarationsOf('.hf-chart-tone-negative')).toMatch(/--hf-chart-colour: var\(--hf-colour-outcome-loss\)/u)
     expect(css).not.toMatch(/--hf-colour-(?:blue|red|green|grey|steel|sand)-\d/u)
   })
 
-  it('gives a win and a loss 70% of their colour and a draw 80%', () => {
+  it('gives a win and a loss 70% of their colour and a draw the strength of the theme', () => {
     expect(declarationsOf('.hf-chart-tone-positive')).toMatch(/--hf-chart-strength: 70%/u)
     expect(declarationsOf('.hf-chart-tone-negative')).toMatch(/--hf-chart-strength: 70%/u)
-    expect(declarationsOf('.hf-chart-tone-neutral')).toMatch(/--hf-chart-strength: 80%/u)
+    expect(declarationsOf('.hf-chart-tone-neutral')).toMatch(
+      /--hf-chart-strength: var\(--hf-chart-draw-strength, 100%\)/u,
+    )
+    expect(declarationsOf('.hf-chart-tone-neutral')).toMatch(/--hf-chart-text-colour: var\(--hf-colour-outcome-draw\)/u)
   })
 
   it('gives a loss 75% in dark, in both ways to be in dark, and no other tone', () => {
@@ -38,6 +48,16 @@ describe('chart.css', () => {
     for (const tone of ['positive', 'neutral', 'plain'] as const) {
       expect(darkStrengthOf(tone)).toEqual([undefined, undefined])
     }
+  })
+})
+
+describe('the strength of a draw', () => {
+  it('is all of it in light and 80% in dark, in every way to be in either', () => {
+    // Dark: the browser's choice or data-theme. Light: default, data-theme, no light-dark().
+    expect(drawStrengths).toEqual({ dark: 2, light: 3 })
+    expect(colour).toMatch(/\[data-theme='light'\] \{\s*--hf-chart-draw-strength: 100%;/u)
+    expect(colour).toMatch(/\[data-theme='dark'\] \{\s*--hf-chart-draw-strength: 80%;/u)
+    expect(read('../../print.css')).toMatch(/--hf-chart-draw-strength: 100%;/u)
   })
 })
 
@@ -85,9 +105,12 @@ function toneOf(tone: (typeof tones)[number], theme: 'dark' | 'light') {
   // The two ways to be in dark, the browser's own choice and data-theme, say the same.
   expect(automatic).toBe(forced)
 
+  // A draw takes the strength of the theme (colour.css).
+  const percent = tone === 'neutral' ? (theme === 'dark' ? 80 : 100) : Number(strength)
+
   return {
     colour: /--hf-chart-colour: var\(--hf-colour-([a-z-]+)\)/u.exec(rule)?.[1] ?? '',
-    strength: Number(strength) / 100,
+    strength: percent / 100,
   }
 }
 

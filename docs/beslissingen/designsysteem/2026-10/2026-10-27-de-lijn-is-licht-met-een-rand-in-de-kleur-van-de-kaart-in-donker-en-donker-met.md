@@ -15,3 +15,4 @@
   Geen rand (faalt tegen een gelijkspel).
   Een rand die altijd de kleur van de kaart volgt, wat vraagt dat `Card` zijn kleur in een eigenschap zet.
 - **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: de rand is in donker nu blauw-700, de kleur van het warme vlak, en haalt 4,25:1 of meer tegen de staafjes van een gelijkspel.
+- **Later:** zie _Een gelijkspel is in donker grijs_ (25 december 2026): tegen de grijze staven haalt de rand in donker 3,8:1 of meer.

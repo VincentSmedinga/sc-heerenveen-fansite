@@ -77,7 +77,7 @@ describe('the edge round the line of a bar chart in dark', () => {
 
   // The bars of a draw: the colour of a draw at 80% over the surface.
   it.each(surfaces)('reaches 3:1 against the bars of a draw on the surface %s', (name) => {
-    const bar = mixOn(role('outcome-draw').dark, dark(name), 0.8)
+    const bar = mixOn(role('outcome-draw-fill').dark, dark(name), 0.8)
 
     expect(contrast(role('chart-line-edge').dark, bar)).toBeGreaterThanOrEqual(3)
   })

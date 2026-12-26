@@ -22,6 +22,9 @@
 
 @layer hf.tokens {
   :root {
+    /* All of the grey of a draw; 80% in dark (below). */
+    --hf-chart-draw-strength: 100%;
+
     color-scheme: light dark;
 
     /* Scales: the primitive tokens */
@@ -32,7 +35,6 @@
     --hf-colour-blue-200: #bbd7f8;
     --hf-colour-blue-300: #8fbbf0;
     --hf-colour-blue-400: #6098de;
-    --hf-colour-blue-450: #5287d0;
     --hf-colour-blue-500: #3575c4;
     --hf-colour-blue-600: #1559aa;
     --hf-colour-blue-700: #07458e;
@@ -316,22 +318,30 @@
 
     /*
      * The result of a match for sc Heerenveen, seen from our side: a win is green, a loss is
-     * red and a draw is the quiet colour of secondary text, because a draw is neither good nor
-     * bad. Colour only adds to the goals: whoever can't see it reads the result in the score
-     * itself. Text, so each reaches 4.5:1 on the surfaces.
+     * red and a draw is grey, the quiet colour, because a draw is neither good nor bad. It is
+     * the grey of the opponent too, so a word or a number always goes with it. Colour only adds
+     * to the goals: whoever can't see it reads the result in the score itself. Text, so each
+     * reaches 4.5:1 on the surfaces.
      */
     --hf-colour-outcome-win: light-dark(var(--hf-colour-green-700), var(--hf-colour-green-300));
     --hf-colour-outcome-loss: light-dark(var(--hf-colour-red-700), var(--hf-colour-red-300));
-    --hf-colour-outcome-draw: light-dark(var(--hf-colour-grey-600), var(--hf-colour-blue-200));
+    --hf-colour-outcome-draw: light-dark(var(--hf-colour-grey-600), var(--hf-colour-grey-300));
+
+    /*
+     * A draw as a filled shape: a bar, a part of a bar or a slice. In light it is a step lighter
+     * than the text of a draw, and still reaches 3:1 on every surface and 4.5:1 with its white
+     * number. In dark it is the colour of the text.
+     */
+    --hf-colour-outcome-draw-fill: light-dark(var(--hf-colour-grey-550), var(--hf-colour-grey-300));
 
     /*
      * The light fill of a block that holds a result in the colour of its outcome
      * (StandoutResultsTable). The outcome tokens above are the text on it, and each pair
-     * reaches 4.5:1 in both themes. A draw in dark is blue, like its text.
+     * reaches 4.5:1 in both themes.
      */
     --hf-colour-background-outcome-win: light-dark(var(--hf-colour-green-100), var(--hf-colour-green-900));
     --hf-colour-background-outcome-loss: light-dark(var(--hf-colour-red-100), var(--hf-colour-red-900));
-    --hf-colour-background-outcome-draw: light-dark(var(--hf-colour-grey-100), var(--hf-colour-blue-800));
+    --hf-colour-background-outcome-draw: light-dark(var(--hf-colour-grey-100), var(--hf-colour-grey-800));
 
     /*
      * The fill of the yellow and the red card in the icons of a match (MatchIcon). The card is
@@ -349,14 +359,11 @@
      * for a player who was sent off: the red of a red card in light, a lighter red in dark.
      * Each part reaches 3:1 on every surface, in light and dark. The number on a part is
      * --hf-colour-text-on-part, which reaches 4.5:1 on every part of a bar with numbers, the
-     * colours of the results included. Only Came on has its own, --hf-colour-text-on-came-on:
-     * its blue is light, so white doesn't reach 4.5:1 on it and the number is dark in light
-     * too.
+     * colours of the results included.
      */
-    --hf-colour-appearance-whole: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-100));
-    --hf-colour-appearance-substituted: light-dark(var(--hf-colour-blue-500), var(--hf-colour-blue-300));
-    --hf-colour-appearance-came-on: light-dark(var(--hf-colour-blue-450), var(--hf-colour-blue-400));
-    --hf-colour-text-on-came-on: var(--hf-colour-blue-950);
+    --hf-colour-appearance-whole: light-dark(var(--hf-colour-blue-900), var(--hf-colour-blue-100));
+    --hf-colour-appearance-substituted: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
+    --hf-colour-appearance-came-on: light-dark(var(--hf-colour-blue-500), var(--hf-colour-blue-400));
     --hf-colour-appearance-sent-off: light-dark(var(--hf-colour-red-600), var(--hf-colour-red-400));
     --hf-colour-text-on-part: light-dark(var(--hf-colour-white), var(--hf-colour-blue-950));
 
@@ -604,11 +611,27 @@
     --hf-colour-text-tag-closed: light-dark(var(--hf-colour-grey-700), var(--hf-colour-grey-200));
   }
 
+  /*
+   * How much of its colour a filled shape of a draw takes where the other results take less
+   * than all of it: all of it in light, where 80% would not reach 3:1 on the strong surface,
+   * and 80% in dark. light-dark() takes colours only, so the ways to be in dark are spelled out.
+   * An element with data-theme sets it for its subtree, so the nearest one counts.
+   */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --hf-chart-draw-strength: 80%;
+    }
+  }
+
   [data-theme='light'] {
+    --hf-chart-draw-strength: 100%;
+
     color-scheme: light;
   }
 
   [data-theme='dark'] {
+    --hf-chart-draw-strength: 80%;
+
     color-scheme: dark;
   }
 
@@ -621,6 +644,8 @@
   @supports not (color: light-dark(#000, #fff)) {
     :root,
     [data-theme] {
+      --hf-chart-draw-strength: 100%;
+
       color-scheme: light;
     }
 
@@ -700,14 +725,15 @@
       --hf-colour-outcome-win: var(--hf-colour-green-700);
       --hf-colour-outcome-loss: var(--hf-colour-red-700);
       --hf-colour-outcome-draw: var(--hf-colour-grey-600);
+      --hf-colour-outcome-draw-fill: var(--hf-colour-grey-550);
       --hf-colour-background-outcome-win: var(--hf-colour-green-100);
       --hf-colour-background-outcome-loss: var(--hf-colour-red-100);
       --hf-colour-background-outcome-draw: var(--hf-colour-grey-100);
       --hf-colour-card-yellow: var(--hf-colour-yellow-400);
       --hf-colour-card-red: var(--hf-colour-red-600);
-      --hf-colour-appearance-whole: var(--hf-colour-blue-700);
-      --hf-colour-appearance-substituted: var(--hf-colour-blue-500);
-      --hf-colour-appearance-came-on: var(--hf-colour-blue-450);
+      --hf-colour-appearance-whole: var(--hf-colour-blue-900);
+      --hf-colour-appearance-substituted: var(--hf-colour-blue-700);
+      --hf-colour-appearance-came-on: var(--hf-colour-blue-500);
       --hf-colour-appearance-sent-off: var(--hf-colour-red-600);
       --hf-colour-text-on-part: var(--hf-colour-white);
       --hf-colour-club-ours: var(--hf-colour-blue-700);
