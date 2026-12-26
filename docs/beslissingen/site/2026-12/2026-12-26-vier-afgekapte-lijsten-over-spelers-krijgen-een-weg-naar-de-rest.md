@@ -18,3 +18,5 @@
   De zoekpagina is zelf de pagina met de uitkomst.
 - **Alternatieven:** de lijsten zo laten; een knop bij het zoeken; de grens van tien houden; langere woorden eisen bij het zoeken.
 - **Nadeel:** een zoekvraag van twee tekens kan honderden spelers geven.
+- **Later:** zie _Op de pagina met cijfers staat het cijfer vooraan en groot_ en _Op de pagina met cijfers staat de wedstrijd in de korte vorm_ (26 december 2026, #2672).
+  De pagina met cijfers toont een wedstrijd niet meer zoals de andere lijsten van een speler.

@@ -6,7 +6,6 @@ import { nameKey } from '@fansite/shared/player-name'
 import { and, asc, eq, getTableColumns, gte, inArray } from 'drizzle-orm'
 import { cache } from 'react'
 
-import type { PlayerListSeason } from './player-goal-list'
 import type { CareerMatch } from './player-seasons'
 
 import { getDatabase } from './database'
@@ -29,8 +28,8 @@ export const minimumMatches = 3
 /** The last matches the card lists. */
 export const lastMatchesShown = 5
 
-/** What he got in one match, on the page with all of them. */
-export type MatchGrade = { average: string; winner: boolean }
+/** The ratings of one match as they add up to an average, also of a match that is not shown. */
+export type MatchRatings = Pick<RatingRow, 'average' | 'competition' | 'ratingCount'>
 
 /** A season rating without matches, as the old fansite kept it for 1998/99 to 2000/01. */
 export type OldSeasonRow = { average: number; season: string }
@@ -40,7 +39,7 @@ export type PlayerRatingList = {
   /** Whether a match comes from the old fansite, so the source line stands under them. */
   oldSource: boolean
   /** The newest season first, and in a season the newest match first. */
-  seasons: PlayerListSeason<MatchGrade>[]
+  seasons: RatedSeason[]
 }
 
 /** What the card shows, or `undefined` when there is nothing to show. */
@@ -53,6 +52,17 @@ export type PlayerRatings = {
   seasons: RatingSeason[]
   /** How many matches count: the card lists the last of them. */
   total: number
+}
+
+/** One match on the page with all of them, with what he got in it. */
+export type RatedMatch = { average: string; match: CareerMatch; winner: boolean }
+
+/** A season of the page with every rating: its matches that count and every rating. */
+export type RatedSeason = {
+  matches: RatedMatch[]
+  /** Every match of the season with ratings, also one with too few to be shown. */
+  ratings: MatchRatings[]
+  season: string
 }
 
 /** One match of the list "De laatste wedstrijden". */
@@ -141,6 +151,16 @@ export function oneSeasonRatingPerPlayer<Row extends StoredSeasonRating>(rows: r
 export const gradeText = (value: number) => value.toFixed(1).replace('.', ',')
 
 /**
+ * The average of every rating of these matches, so a match with few ratings weighs as little as
+ * it should: the average of the match averages is never used.
+ */
+export function averageOf(rows: readonly Pick<RatingRow, 'average' | 'ratingCount'>[]) {
+  const count = rows.reduce((total, row) => total + row.ratingCount, 0)
+
+  return rows.reduce((total, row) => total + row.average * row.ratingCount, 0) / count
+}
+
+/**
  * What the card shows, from the averages of a player. The season rating is the average of
  * every rating of the season, so a match with few ratings weighs as little as it should and
  * the average of the match averages is never used. A season shows from three matches with five
@@ -164,9 +184,8 @@ export function playerRatingsOf(
     .map(([season, found]) => {
       const counting = found.filter((row) => row.ratingCount >= minimumRatings)
       const count = found.reduce((total, row) => total + row.ratingCount, 0)
-      const sum = found.reduce((total, row) => total + row.average * row.ratingCount, 0)
 
-      return { average: sum / count, count, matches: counting.length, oldSource: found.some(isOld), season }
+      return { average: averageOf(found), count, matches: counting.length, oldSource: found.some(isOld), season }
     })
     .filter(({ matches: counting }) => counting >= minimumMatches)
   const known = new Set(derived.map(({ season }) => season))
@@ -243,14 +262,15 @@ export function playerRatingListOf(
     return undefined
   }
 
-  const bySeason = new Map<string, PlayerListSeason<MatchGrade>['matches']>()
+  const bySeason = new Map<string, RatedMatch[]>()
 
   for (const row of counted) {
     const matches = bySeason.get(row.season) ?? []
 
     matches.push({
-      events: [{ average: gradeText(row.average), winner: uitblinker.has(row.matchId) }],
+      average: gradeText(row.average),
       match: careerMatchOf(row),
+      winner: uitblinker.has(row.matchId),
     })
     bySeason.set(row.season, matches)
   }
@@ -259,7 +279,13 @@ export function playerRatingListOf(
     oldSource: counted.some(isOld),
     seasons: [...bySeason]
       .toSorted(([a], [b]) => b.localeCompare(a))
-      .map(([season, matches]) => ({ count: matches.length, incomplete: false, matches, season })),
+      .map(([season, matches]) => ({
+        matches,
+        ratings: rows
+          .filter((row) => row.season === season)
+          .map(({ average, competition, ratingCount }) => ({ average, competition, ratingCount })),
+        season,
+      })),
   }
 }
 

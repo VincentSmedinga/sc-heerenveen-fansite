@@ -1,0 +1,43 @@
+/*
+ * The matches with a grade: the grade in front, large, in a column of one width, so the grades
+ * stand straight under each other. The list itself is a `List` side by side.
+ */
+
+@layer hf.components {
+  .hf-grade-list-item {
+    align-items: start;
+    column-gap: var(--hf-space-m);
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+
+    /* A long name of a club breaks rather than leaving the card on a phone with large text. */
+    overflow-wrap: anywhere;
+  }
+
+  /* At the end of its column, so the commas stand under each other, also with a "10,0". */
+  .hf-grade-list-grade {
+    font-size: var(--hf-figure-large-font-size);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-figure-font-weight);
+    line-height: 1.15;
+    text-align: end;
+  }
+
+  .hf-grade-list-detail {
+    display: block;
+  }
+}
+
+/* On paper the list is not a grid (list.css), so the matches need their space again. */
+@layer hf.print {
+  @media print {
+    .hf-grade-list-item {
+      break-inside: avoid;
+    }
+
+    .hf-grade-list-item:not(:last-child) {
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+      margin-block-end: var(--hf-space-s);
+    }
+  }
+}
