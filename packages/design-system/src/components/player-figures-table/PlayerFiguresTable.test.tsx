@@ -114,7 +114,7 @@ describe('PlayerFiguresTable', () => {
     expect([...container.querySelectorAll('td.hf-key')].map((cell) => cell.textContent)).toEqual(['905', '0', '1.710'])
   })
 
-  it('says under the table what the icons are, in the order of the columns, and how a yellow-red card counts', () => {
+  it('says under the table what the icons are, in the order of the columns, and how two yellow cards count', () => {
     const { container } = render(<PlayerFiguresTable {...props} />)
 
     expect([...container.querySelectorAll('.hf-table-legend-item')].map((item) => item.textContent?.trim())).toEqual([
@@ -128,7 +128,7 @@ describe('PlayerFiguresTable', () => {
       'rood',
     ])
     expect(container.querySelector('.hf-bar-legend')?.textContent).toMatch(
-      /roodEen geel-rode kaart telt als een gele en een rode\.$/u,
+      /roodTwee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart\.$/u,
     )
   })
 

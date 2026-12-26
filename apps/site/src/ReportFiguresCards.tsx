@@ -130,8 +130,8 @@ const rankings = {
     heading: 'Kaarten',
     line: (total: number) => (total === 1 ? '1 speler kreeg een kaart' : `${total} spelers kregen een kaart`),
     // The list is on the yellow and the red together, as the table of all the players counts
-    // them: the sentence under it says how a yellow-red card counts.
-    note: () => 'Een geel-rode kaart telt als een gele en een rode.',
+    // them: the sentence under it says how two yellow cards in one match count.
+    note: () => 'Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart.',
     second: tableColumns.red,
     topLine: (total: number) => `De top ${topFivePlaces} van ${total} spelers die een kaart kregen`,
     unknown: 'de kaarten',
@@ -292,11 +292,11 @@ export function AllPlayersCard({
  * whole matches, the times off, the times on or the cards): a line under the heading for how
  * many players it is, the table with equal places shared, and under it what the figures rest
  * on. The cards have two columns, the yellow and the red, and a sentence under the table that
- * says how a yellow-red card counts. Betrokken bij doelpunten (#2289) has three: the goals, the
- * assists and their total, which the places follow. The card is soft, unless `surface` says
- * otherwise, and has the button for an image.
- * The card Invallers die scoorden differs (#2098): its line counts goals, and each player has a
- * row of their own, that opens to the matches in which the player scored after coming on.
+ * says how two yellow cards in one match count. Betrokken bij doelpunten (#2289) has three: the
+ * goals, the assists and their total, which the places follow. The card is soft, unless
+ * `surface` says otherwise, and has the button for an image. The card Invallers die scoorden
+ * differs (#2098): its line counts goals, and each player has a row of their own, that opens to
+ * the matches in which the player scored after coming on.
  */
 export function RankingCard({
   competition,
