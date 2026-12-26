@@ -6,9 +6,9 @@ import { NavigationBar } from '@fansite/design-system'
 import { type CompetitionChoice, competitionQuery, parseCompetition } from './competition'
 import {
   playerGoalsPath,
-  playerHistoryPath,
   playerPlayingTimePath,
   playersOverviewPath,
+  playerSquadsPath,
   playersSearchPath,
   type SearchParams,
 } from './season-page'
@@ -18,7 +18,7 @@ import { allSeasonsAddress, allSeasonsSlug, seasonAddress, seasonFromSlug } from
  * The sub-page of Spelers that the visitor is on, or none (the page of a season and the page of
  * a player).
  */
-export type PlayersSubpage = 'goals' | 'history' | 'overview' | 'playing-time' | 'search' | undefined
+export type PlayersSubpage = 'goals' | 'overview' | 'playing-time' | 'search' | 'squads' | undefined
 
 /**
  * The bar of Spelers for the page the visitor is on, built on the server from the address: the
@@ -42,8 +42,8 @@ export async function PlayersBar({
 }) {
   const competition = parseCompetition((await searchParams)?.['competitie']) ?? 'all'
   const season = slug === undefined ? undefined : seasonFromSlug(slug)
-  // Historie counts every season, so from there Doelpunten goes to all seasons too.
-  const allSeasons = slug === allSeasonsSlug || current === 'history'
+  // Selecties counts every season, so from there Doelpunten goes to all seasons too.
+  const allSeasons = slug === allSeasonsSlug || current === 'squads'
 
   return <NavigationBar subitems={playersBarItems({ allSeasons, competition, current, season })} />
 }
@@ -53,8 +53,8 @@ export async function PlayersBar({
  * pages, Overzicht and Zoeken. Doelpunten and Speeltijd keep the season of the page, as the
  * main menu does for Spelers and Wedstrijden (see SiteNavigation), and the choice of
  * competition, which is in the address of the page (`?competitie=eredivisie`). From a page of
- * all seasons and from Historie, Doelpunten goes to all seasons, and Speeltijd, which has no
- * such page, to the current season. Historie gives no `searchParams`, since it has no choice,
+ * all seasons and from Selecties, Doelpunten goes to all seasons, and Speeltijd, which has no
+ * such page, to the current season. Selecties gives no `searchParams`, since it has no choice,
  * so its links have none. Overzicht and Zoeken have no season and no choice.
  */
 export function playersBarItems({
@@ -84,7 +84,7 @@ export function playersBarItems({
       href: `${ofSeason(playerPlayingTimePath)}${query}`,
       label: 'Speeltijd',
     },
-    { current: current === 'history', href: playerHistoryPath, label: 'Historie' },
+    { current: current === 'squads', href: playerSquadsPath, label: 'Selecties' },
     { current: current === 'overview', href: playersOverviewPath, label: 'Overzicht' },
     { current: current === 'search', href: playersSearchPath, label: 'Zoeken' },
   ]

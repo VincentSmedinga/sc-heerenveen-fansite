@@ -19,3 +19,4 @@
 - **Later:** sinds #1897 staat Leeftijd van de selectie in de tweede kolom, ook als Meeste seizoenen in de selectie naar de eerste kolom gaat.
 - **Later:** een seizoen in een gewone tabel kan nu ook woorden voor de link krijgen die alleen een schermlezer hoort.
   Zie _Een seizoen linkt naar het onderwerp van de kaart_ (26 december 2026).
+- **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de pagina heet Selecties en staat op `/spelers/selecties`; de rest blijft gelden.

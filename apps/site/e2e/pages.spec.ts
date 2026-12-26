@@ -248,14 +248,14 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/speeltijd/alle-spelers?competitie=onzin', status: 404 },
   { path: '/spelers/speeltijd/2099-00/alle-spelers', status: 404 },
   { path: '/spelers/speeltijd/onzin/alle-spelers', status: 404 },
-  // The theme page Historie of Spelers (#1889): one address, without a season or a choice of
+  // The theme page Selecties of Spelers (#1889): one address, without a season or a choice of
   // competition, so a `?competitie=` that is not known is not "niet gevonden" either.
-  { path: '/spelers/historie', status: 200 },
-  { path: '/spelers/historie?competitie=onzin', status: 200 },
-  // The list page of the club top scorers (#2061), below Historie and without a choice.
-  { path: '/spelers/historie/clubtopscorers', status: 200 },
+  { path: '/spelers/selecties', status: 200 },
+  { path: '/spelers/selecties?competitie=onzin', status: 200 },
+  // The list page of the club top scorers (#2061), below Selecties and without a choice.
+  { path: '/spelers/selecties/clubtopscorers', status: 200 },
   // The list page of the players by their seasons in the squad (#2646).
-  { path: '/spelers/historie/seizoenen', status: 200 },
+  { path: '/spelers/selecties/seizoenen', status: 200 },
   // The overview of all players, by name and by country (#1138).
   { path: '/spelers/overzicht', status: 200 },
   { path: '/spelers/overzicht/land', status: 200 },

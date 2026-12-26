@@ -9,11 +9,11 @@ import AllScorersSubnav from './doelpunten/doelpuntenmakers/page'
 import AllHattricksSubnav from './doelpunten/hattricks/page'
 import AllMatchWinnersSubnav from './doelpunten/matchwinnaars/page'
 import PlayerGoalsSubnav from './doelpunten/page'
-import ClubTopScorersSubnav from './historie/clubtopscorers/page'
-import PlayersHistorySubnav from './historie/page'
 import PlayersByCountrySubnav from './overzicht/land/page'
 import PlayersOverviewSubnav from './overzicht/page'
 import PlayersSubnav from './page'
+import ClubTopScorersSubnav from './selecties/clubtopscorers/page'
+import PlayersSquadsSubnav from './selecties/page'
 import SeasonPlayingTimeSubnav from './speeltijd/[seizoen]/page'
 import PlayingTimeSubnav from './speeltijd/page'
 import PlayerSearchSubnav from './zoeken/page'
@@ -51,8 +51,8 @@ const themePages: [string, string, (query: Query) => Promise<React.ReactNode> | 
   ['Doelpunten', 'of the list of all scorers', (query) => AllScorersSubnav(search(query))],
   ['Speeltijd', 'of the current season', (query) => PlayingTimeSubnav(search(query))],
   ['Speeltijd', 'of another season', (query) => SeasonPlayingTimeSubnav(search(query))],
-  ['Historie', 'of all seasons', () => PlayersHistorySubnav()],
-  ['Historie', 'of the list of club top scorers', () => ClubTopScorersSubnav()],
+  ['Selecties', 'of all seasons', () => PlayersSquadsSubnav()],
+  ['Selecties', 'of the list of club top scorers', () => ClubTopScorersSubnav()],
   ['Overzicht', 'by name', () => PlayersOverviewSubnav()],
   ['Overzicht', 'by country', () => PlayersByCountrySubnav()],
   ['Zoeken', 'of the players', () => PlayerSearchSubnav()],
@@ -111,33 +111,33 @@ describe('the slot @subnav, for the bar of Spelers in the main menu', () => {
     },
     {
       click: 'Doelpunten',
-      from: 'Historie',
-      page: () => PlayersHistorySubnav(),
+      from: 'Selecties',
+      page: () => PlayersSquadsSubnav(),
       to: '/spelers/doelpunten/alle',
     },
     {
       click: 'Speeltijd',
-      from: 'Historie',
-      page: () => PlayersHistorySubnav(),
+      from: 'Selecties',
+      page: () => PlayersSquadsSubnav(),
       to: '/spelers/speeltijd',
     },
     {
-      click: 'Historie',
+      click: 'Selecties',
       from: 'Doelpunten 2023/24, Beker',
       page: () => SeasonPlayerGoalsSubnav(search({ competitie: 'beker' }, '2023-24')),
-      to: '/spelers/historie',
+      to: '/spelers/selecties',
     },
     {
-      click: 'Historie',
+      click: 'Selecties',
       from: 'Speeltijd 2023/24',
       page: () => SeasonPlayingTimeSubnav(search({}, '2023-24')),
-      to: '/spelers/historie',
+      to: '/spelers/selecties',
     },
     {
-      click: 'Historie',
+      click: 'Selecties',
       from: 'Doelpunten, alle seizoenen',
       page: () => AllPlayerGoalsSubnav(search({ competitie: 'beker' })),
-      to: '/spelers/historie',
+      to: '/spelers/selecties',
     },
     {
       click: 'Doelpunten',
@@ -186,7 +186,7 @@ describe('the slot @subnav, for the bar of Spelers in the main menu', () => {
     ).toEqual([
       ['Doelpunten', '/spelers/doelpunten'],
       ['Speeltijd', '/spelers/speeltijd'],
-      ['Historie', '/spelers/historie'],
+      ['Selecties', '/spelers/selecties'],
       ['Overzicht', '/spelers/overzicht'],
       ['Zoeken', '/spelers/zoeken'],
     ])
@@ -203,7 +203,7 @@ describe('the slot @subnav, for the bar of Spelers in the main menu', () => {
     expect(links(html)).toEqual([
       '/spelers/doelpunten',
       '/spelers/speeltijd',
-      '/spelers/historie',
+      '/spelers/selecties',
       '/spelers/overzicht',
       '/spelers/zoeken',
     ])

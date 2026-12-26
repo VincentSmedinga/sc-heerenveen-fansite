@@ -8,7 +8,7 @@ import { counted, DataLine, missingData } from './DataLine'
 /**
  * The card "In het kort" on the page Spelers: how many players the card Selectie
  * shows, the average age of today ("Gemiddelde leeftijd nu", where Leeftijd van de selectie on
- * Historie has the age on 1 September), the youngest and the oldest, and the number of
+ * Selecties has the age on 1 September), the youngest and the oldest, and the number of
  * countries, as lines
  * with the name on the left and the figure on the right. It is a soft card at the top of the
  * side column. The lines with an age are there only in the current season and only when enough

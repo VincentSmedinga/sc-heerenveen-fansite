@@ -34,7 +34,7 @@ describe('SquadSeasonsCard', () => {
     const html = cardOf(481)
 
     expect(html.replaceAll(/<[^>]*>/g, '')).toContain('Alle 481 spelers')
-    expect(html.indexOf('niet zijn wedstrijden')).toBeLessThan(html.indexOf('href="/spelers/historie/seizoenen"'))
-    expect(cardOf(5)).not.toContain('href="/spelers/historie/seizoenen"')
+    expect(html.indexOf('niet zijn wedstrijden')).toBeLessThan(html.indexOf('href="/spelers/selecties/seizoenen"'))
+    expect(cardOf(5)).not.toContain('href="/spelers/selecties/seizoenen"')
   })
 })

@@ -4,7 +4,7 @@ import { completeLevels } from './players-more'
 import { type PersonSeason, squadPersonsOf, type SquadSources } from './season-squad'
 
 /**
- * The card Leeftijd van de selectie on Historie of Spelers: per season the average age of the
+ * The card Leeftijd van de selectie on Selecties of Spelers: per season the average age of the
  * players of the squad, once per person, on 1 September of the first year of the season. These
  * are the players that the card Selectie and the fact in Meer van count (`squadPersonsOf`,
  * #1954): without the players we know only from a match report, unless the reports are the best

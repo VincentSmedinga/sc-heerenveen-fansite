@@ -146,6 +146,7 @@ describe('isPlayerSlug', () => {
     expect(isPlayerSlug('doelpunten')).toBe(false)
     expect(isPlayerSlug('speeltijd')).toBe(false)
     expect(isPlayerSlug('historie')).toBe(false)
+    expect(isPlayerSlug('selecties')).toBe(false)
     expect(isPlayerSlug('kies')).toBe(false)
     expect(isPlayerSlug('overzicht')).toBe(false)
     expect(isPlayerSlug('zoeken')).toBe(false)

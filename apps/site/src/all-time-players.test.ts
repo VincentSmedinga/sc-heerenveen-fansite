@@ -9,8 +9,8 @@ import {
   hattricksOf,
   lineupLine,
   penaltiesOf,
-  playerHistoryOf,
   playerRecordsOf,
+  playerSquadsOf,
   squadSeasonsOf,
   yearsAtClub,
 } from './all-time-players'
@@ -545,9 +545,9 @@ describe('squadSeasonsOf', () => {
   })
 })
 
-describe('playerHistoryOf', () => {
+describe('playerSquadsOf', () => {
   it('counts the people with a row in a squad, the seasons with a squad and the countries they come from', () => {
-    const history = playerHistoryOf(
+    const history = playerSquadsOf(
       new Map([
         [1, ['1990/91', '1991/92']],
         [2, ['1991/92']],
@@ -567,7 +567,7 @@ describe('playerHistoryOf', () => {
 
   it('counts the seasons of the longest stay, not a stretch, and a season once', () => {
     expect(
-      playerHistoryOf(
+      playerSquadsOf(
         new Map([
           [1, ['1993/94', '1994/95', '1994/95', '2003/04', '2004/05']],
           [2, ['2000/01', '2001/02']],
@@ -578,9 +578,9 @@ describe('playerHistoryOf', () => {
   })
 
   it('leaves out an unknown country, and has nothing to count without a squad', () => {
-    expect(playerHistoryOf(new Map([[1, ['2000/01']]]), new Map([[1, { country: null }]])).countries).toBe(0)
-    expect(playerHistoryOf(new Map([[1, ['2000/01']]]), new Map([[1, { country: '' }]])).countries).toBe(0)
-    expect(playerHistoryOf(new Map(), new Map())).toEqual({
+    expect(playerSquadsOf(new Map([[1, ['2000/01']]]), new Map([[1, { country: null }]])).countries).toBe(0)
+    expect(playerSquadsOf(new Map([[1, ['2000/01']]]), new Map([[1, { country: '' }]])).countries).toBe(0)
+    expect(playerSquadsOf(new Map(), new Map())).toEqual({
       countries: 0,
       longest: 0,
       players: 0,

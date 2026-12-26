@@ -221,12 +221,12 @@ describe('the page /spelers', () => {
     expect(sidebar).toContain('<a href="/spelers/doelpunten#doelpuntenmakers">Alle doelpuntenmakers</a>')
   })
 
-  it('has in the card a fact and a link for Doelpunten and Historie, and for Speeltijd only with a match report', async () => {
+  it('has in the card a fact and a link for Doelpunten and Selecties, and for Speeltijd only with a match report', async () => {
     const without = plain(await render())
 
     expect(without).toContain('Meer van 2026/27')
     expect(without).toContain('Naar Doelpunten 2026/27')
-    expect(without).toContain('Naar Historie')
+    expect(without).toContain('Naar Selecties')
     expect(without).not.toContain('Naar Speeltijd')
 
     vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
@@ -247,17 +247,17 @@ describe('the page /spelers', () => {
     expect(html).toContain('>Meer van 2025/26</h2>')
     expect(html).toContain('<a href="/spelers/doelpunten/2025-26">Naar Doelpunten 2025/26</a>')
     expect(html).toContain('<a href="/spelers/speeltijd/2025-26">Naar Speeltijd 2025/26</a>')
-    expect(html).toContain('<a href="/spelers/historie">Naar Historie</a>')
+    expect(html).toContain('<a href="/spelers/selecties">Naar Selecties</a>')
     expect(plain(html)).toContain('In 2025/26: 2 van 4 spelers buitenlands.')
   })
 
-  it('leaves out Historie for a squad that is probably not complete, and the whole card when no theme has a fact', async () => {
+  it('leaves out Selecties for a squad that is probably not complete, and the whole card when no theme has a fact', async () => {
     vi.mocked(getSeasonSquad).mockResolvedValue({
       ...squadData,
       completeness: { ...squadData.completeness!, level: 'deels' },
     })
 
-    expect(await render()).not.toContain('Naar Historie')
+    expect(await render()).not.toContain('Naar Selecties')
 
     vi.mocked(getMatchData).mockResolvedValue({
       ...matchData,

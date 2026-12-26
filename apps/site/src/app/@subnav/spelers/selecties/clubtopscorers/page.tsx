@@ -4,9 +4,9 @@ import { PlayersBar } from '#src/playersBar'
 export const dynamic = 'force-dynamic'
 
 /**
- * The bar of the list of the club top scorers, a page below Historie, which stays current. The
+ * The bar of the list of the club top scorers, a page below Selecties, which stays current. The
  * page has no choice of competition, so the bar reads no `?competitie=` either.
  */
 export default function ClubTopScorersSubnav() {
-  return PlayersBar({ current: 'history' })
+  return PlayersBar({ current: 'squads' })
 }

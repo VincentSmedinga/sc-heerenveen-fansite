@@ -12,3 +12,4 @@
   Ze toont de 5 nieuwste seizoenen en linkt naar `/spelers/historie/clubtopscorers`, waar de tabel op elke kolom sorteert.
 - **Later:** zie _De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet_ (13 december 2026, #2057): de kaart De seizoenen heeft geen knop "Toon alle <n> seizoenen" meer, en linkt naar de pagina met alle seizoenen.
 - **Later:** zie _De eerdere wedstrijden van Fjouwer staan op een eigen pagina_ (21 december 2026, #2274): de kaart "Eerdere wedstrijden" van Fjouwer heeft geen knop "Toon alle <n> wedstrijden" meer.
+- **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de pagina staat op `/spelers/selecties/clubtopscorers`.

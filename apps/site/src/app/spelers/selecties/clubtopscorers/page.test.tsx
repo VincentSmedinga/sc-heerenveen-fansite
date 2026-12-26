@@ -101,14 +101,14 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe('the page /spelers/historie/clubtopscorers', () => {
+describe('the page /spelers/selecties/clubtopscorers', () => {
   it('has the heading as its only heading, the line with the number of seasons, and a link back to the card', async () => {
     const html = await render()
 
     expect(html.match(/<h[1-6]/g)).toEqual(['<h1'])
     expect(html).toContain('<h1 class="hf-heading-1">Clubtopscorers sinds 1990/91</h1>')
     expect(text(html)).toContain('De clubtopscorer van elk van de 7 seizoenen, het nieuwste bovenaan.')
-    expect(backLinkOf(html).map(text)).toEqual(['/spelers/historie#clubtopscorer-per-seizoen', 'Historie'])
+    expect(backLinkOf(html).map(text)).toEqual(['/spelers/selecties#clubtopscorer-per-seizoen', 'Selecties'])
     expect(html.indexOf('hf-page-back')).toBeLessThan(html.indexOf('<h1'))
     // There is nothing to choose: no switch and no choice in any address.
     expect(html).not.toContain('hf-page-toolbar')
@@ -193,7 +193,7 @@ describe('the page /spelers/historie/clubtopscorers', () => {
     expect(html).toContain('<div class="hf-card"><p>We kennen nog geen clubtopscorer.</p></div>')
     expect(html).not.toContain('<table')
     expect(text(html)).not.toContain('De clubtopscorer van')
-    expect(backLinkOf(html)[0]).toBe('/spelers/historie#clubtopscorer-per-seizoen')
+    expect(backLinkOf(html)[0]).toBe('/spelers/selecties#clubtopscorer-per-seizoen')
   })
 
   it('credits the source under the card', async () => {
@@ -210,8 +210,8 @@ describe('the page /spelers/historie/clubtopscorers', () => {
     const html = await render()
 
     expect(html).toContain('Er ging iets mis')
-    expect(html).toContain('href="/spelers/historie/clubtopscorers"')
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('/spelers/historie/clubtopscorers'))
+    expect(html).toContain('href="/spelers/selecties/clubtopscorers"')
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('/spelers/selecties/clubtopscorers'))
     expect(await generateMetadata()).toEqual({ robots: { index: false }, title: 'Er ging iets mis' })
   })
 
@@ -219,7 +219,7 @@ describe('the page /spelers/historie/clubtopscorers', () => {
     const metadata = await generateMetadata()
 
     expect(metadata.title).toBe('Clubtopscorers sinds 1990/91')
-    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/historie/clubtopscorers')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/selecties/clubtopscorers')
     expect(metadata.description).toContain('Bron: Wikipedia')
   })
 })

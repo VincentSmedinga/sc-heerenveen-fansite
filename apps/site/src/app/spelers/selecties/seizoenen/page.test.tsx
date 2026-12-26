@@ -57,7 +57,7 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe('the page /spelers/historie/seizoenen', () => {
+describe('the page /spelers/selecties/seizoenen', () => {
   it('has a row for every player with their years, the note of the card and the way back', async () => {
     const html = await render()
 
@@ -68,7 +68,7 @@ describe('the page /spelers/historie/seizoenen', () => {
     expect(html).toContain('2000–2002')
     expect(html).not.toContain('en 7 spelers')
     expect(html).toContain('niet zijn wedstrijden')
-    expect(html).toContain('href="/spelers/historie#meeste-seizoenen-in-de-selectie"')
+    expect(html).toContain('href="/spelers/selecties#meeste-seizoenen-in-de-selectie"')
     expect(html).not.toContain('hf-page-toolbar')
   })
 
@@ -76,6 +76,6 @@ describe('the page /spelers/historie/seizoenen', () => {
     const metadata = await generateMetadata()
 
     expect(metadata.title).toBe('Meeste seizoenen in de selectie sinds 1990/91')
-    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/historie/seizoenen')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/selecties/seizoenen')
   })
 })

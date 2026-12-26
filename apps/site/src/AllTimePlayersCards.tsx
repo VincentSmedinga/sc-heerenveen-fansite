@@ -124,7 +124,7 @@ const unknownScorers = 'Van een deel van de wedstrijden van dit seizoen kennen w
 /**
  * The card Clubtopscorer per seizoen: the club top scorer of the last five seasons, the newest
  * first (see `ClubTopScorersTable`). When there are more seasons, the card ends with a link to
- * the page that has them all. The card is for the theme page Historie of Spelers, which has no
+ * the page that has them all. The card is for the theme page Selecties of Spelers, which has no
  * switch, so the card counts every competition and says so in its line of data under the table.
  */
 export function ClubTopScorersCard({

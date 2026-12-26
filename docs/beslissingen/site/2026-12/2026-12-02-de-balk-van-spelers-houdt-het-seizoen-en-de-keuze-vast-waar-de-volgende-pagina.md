@@ -10,3 +10,4 @@
   - **Het menu:** het item Spelers houdt het seizoen vast op `/spelers/doelpunten/<seizoen>` en `/spelers/speeltijd/<seizoen>`, zoals op `/spelers/<seizoen>`.
 - **Waarom:** wie van Doelpunten naar Speeltijd gaat, wil hetzelfde seizoen zien, zoals de balk van Wedstrijden ook doet.
 - **Alternatieven:** elke link naar het lopende seizoen, zonder keuze; een balk "Op deze pagina:" met links naar de kaarten, zoals Cijfers had.
+- **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de link Historie in de balk heet Selecties.

@@ -7,13 +7,13 @@ import { Fragment, type ReactNode } from 'react'
 import { minutesFactOf, type OriginFact, originFactOf, scorersFactOf } from './players-more'
 import { crowdedLabel, isCrowded } from './players-top'
 import { type ReportFigures } from './report-figures'
-import { playerGoalsPath, playerHistoryPath, playerPlayingTimePath } from './season-page'
+import { playerGoalsPath, playerPlayingTimePath, playerSquadsPath } from './season-page'
 import { type SeasonSquad } from './season-squad'
 import { seasonAddress } from './seasons'
 
 /**
  * The card "Meer van 2026/27" of Spelers: for each theme page of the players with data of the
- * season, one fact and a link to the page of that theme for the same season. Historie has no
+ * season, one fact and a link to the page of that theme for the same season. Selecties has no
  * season, so its link goes to the page. The anchor of its heading is for the bar "Op deze
  * pagina:". The facts count every match of the season, also where the page of the
  * theme has a switch of competition, and the last line says so. Without a theme there is no
@@ -74,9 +74,9 @@ export function PlayersMoreCard({
           </DescriptionList.Item>
         )}
         {origin === undefined ? null : (
-          <DescriptionList.Item term="Historie">
+          <DescriptionList.Item term="Selecties">
             {`${season === current ? 'Dit seizoen' : `In ${season}`}: ${originSentence(origin)}. `}
-            <Link href={playerHistoryPath}>Naar Historie</Link>
+            <Link href={playerSquadsPath}>Naar Selecties</Link>
           </DescriptionList.Item>
         )}
       </DescriptionList>

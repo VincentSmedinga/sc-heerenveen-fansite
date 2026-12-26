@@ -178,11 +178,11 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe('Historie of the players, /spelers/historie', () => {
-  it('has the heading Historie as its only heading of level 1, and no choice and no bar to jump to a card', async () => {
+describe('Selecties, /spelers/selecties', () => {
+  it('has the heading Selecties as its only heading of level 1, and no choice and no bar to jump to a card', async () => {
     const html = await render()
 
-    expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Historie</h1>'])
+    expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Selecties</h1>'])
     // No season picker, no switch between the competitions, no link that keeps a competition.
     expect(html).not.toContain('<form')
     expect(html).not.toContain('<select')
@@ -426,7 +426,7 @@ describe('Historie of the players, /spelers/historie', () => {
 
     const html = await render()
 
-    expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Historie</h1>'])
+    expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Selecties</h1>'])
     expect(html).toContain('We hebben nog geen spelers.')
     expect(keyFiguresOf(html)).toEqual([])
     expect(html).not.toContain('<h2')
@@ -440,16 +440,18 @@ describe('Historie of the players, /spelers/historie', () => {
     const html = await render()
 
     expect(html).toContain('Er ging iets mis')
-    expect(html).toContain('href="/spelers/historie"')
-    expect(error).toHaveBeenCalledWith('Could not read the players for /spelers/historie: geen verbinding')
+    expect(html).toContain('href="/spelers/selecties"')
+    expect(error).toHaveBeenCalledWith('Could not read the players for /spelers/selecties: geen verbinding')
     expect(await generateMetadata()).toEqual({ robots: { index: false }, title: 'Er ging iets mis' })
   })
 
   it('has a title of its own, a description and the canonical link', async () => {
     const metadata = await generateMetadata()
 
-    expect(metadata.title).toBe('Historie sinds 1990/91')
-    expect(metadata.description).toContain('sinds 1990/91')
-    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/historie')
+    expect(metadata.title).toBe('Selecties sinds 1990/91')
+    expect(metadata.description).toBe(
+      'Hoe de selectie veranderde: herkomst, leeftijd, topscorers en trouwe spelers. Bron: Wikipedia en het archief van de Fansite.',
+    )
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/selecties')
   })
 })

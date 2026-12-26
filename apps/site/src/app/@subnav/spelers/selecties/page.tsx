@@ -4,9 +4,9 @@ import { PlayersBar } from '#src/playersBar'
 export const dynamic = 'force-dynamic'
 
 /**
- * The bar of /spelers/historie, with Historie as the current sub-page. The page has no choice
+ * The bar of /spelers/selecties, with Selecties as the current sub-page. The page has no choice
  * of competition, so the bar reads no `?competitie=` either.
  */
-export default function PlayersHistorySubnav() {
-  return PlayersBar({ current: 'history' })
+export default function PlayersSquadsSubnav() {
+  return PlayersBar({ current: 'squads' })
 }

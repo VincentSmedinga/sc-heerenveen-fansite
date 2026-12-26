@@ -10,3 +10,4 @@
 - **Waarom:** de kaart staat op Historie van de spelers, dat ook geen keuze heeft, en de pagina telt wat de kaart telt.
   Eén tabel voor de kaart en de pagina houdt de twee gelijk.
 - **Alternatieven:** de keuze van competitie ook op deze pagina; een eigen opbouw naast `ListPage`; "en" tussen twee namen, alleen op deze pagina.
+- **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de pagina staat op `/spelers/selecties/clubtopscorers`.

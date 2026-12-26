@@ -9,3 +9,4 @@
 - **Waarom:** één pagina mengde twee bereiken.
   Een seizoen van 2007/08 tot en met 2024/25 toonde drie kaarten, omdat alleen sommige seizoenen opstellingen hebben, en een seizoen met verslagen tot acht.
 - **Alternatieven:** één pagina, opgeruimd; twee pagina's, een seizoen en alle seizoenen.
+- **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de derde pagina heet Selecties, en `selecties` is ook gereserveerd.

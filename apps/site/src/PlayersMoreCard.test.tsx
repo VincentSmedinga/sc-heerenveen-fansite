@@ -71,32 +71,32 @@ describe('the card Meer van 2026/27', () => {
     expect(html).not.toContain('hf-heading-anchored')
   })
 
-  it('has one fact and one link for each theme, in the order Doelpunten, Speeltijd, Historie, and says it counts every match', () => {
+  it('has one fact and one link for each theme, in the order Doelpunten, Speeltijd, Selecties, and says it counts every match', () => {
     const text = textOf(render())
 
     expect(text).toBe(
       'Meer van 2026/27 ' +
         'Doelpunten 2 spelers scoorden, Pier Dijkstra 2 keer. Naar Doelpunten 2026/27 ' +
         'Speeltijd De meeste minuten: Luca Oyen, 930. Naar Speeltijd 2026/27 ' +
-        'Historie Dit seizoen: 2 van 4 spelers buitenlands. Naar Historie ' +
+        'Selecties Dit seizoen: 2 van 4 spelers buitenlands. Naar Selecties ' +
         'Alle wedstrijden van het seizoen. Van 2 van de 14 wedstrijden kennen we de minuten niet.',
     )
   })
 
-  it('has links that say where they go and keep the season, and Historie has no season', () => {
+  it('has links that say where they go and keep the season, and Selecties has no season', () => {
     expect(hrefsOf(render())).toEqual([
       ['Naar Doelpunten 2026/27', '/spelers/doelpunten'],
       ['Naar Speeltijd 2026/27', '/spelers/speeltijd'],
-      ['Naar Historie', '/spelers/historie'],
+      ['Naar Selecties', '/spelers/selecties'],
     ])
     expect(hrefsOf(render({ season: '2025/26' }))).toEqual([
       ['Naar Doelpunten 2025/26', '/spelers/doelpunten/2025-26'],
       ['Naar Speeltijd 2025/26', '/spelers/speeltijd/2025-26'],
-      ['Naar Historie', '/spelers/historie'],
+      ['Naar Selecties', '/spelers/selecties'],
     ])
   })
 
-  it('names the season in the heading and in the sentence of Historie when it is not the current one', () => {
+  it('names the season in the heading and in the sentence of Selecties when it is not the current one', () => {
     const text = textOf(render({ season: '2025/26' }))
 
     expect(text).toContain('Meer van 2025/26')
@@ -155,12 +155,12 @@ describe('the card Meer van 2026/27', () => {
     expect(html).toContain('Speeltijd')
   })
 
-  it('leaves out Historie for a squad that is probably not complete', () => {
+  it('leaves out Selecties for a squad that is probably not complete', () => {
     const html = render({
       squad: { ...squadData, completeness: { ...complete.completeness, level: 'deels' } },
     })
 
-    expect(html).not.toContain('Historie')
+    expect(html).not.toContain('Selecties')
     expect(html).toContain('Speeltijd')
   })
 

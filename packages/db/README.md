@@ -760,7 +760,7 @@ De importer schrijft haar, de site leest haar; een seizoen zonder rij is `onbeke
 `squad_complete_marks` heeft per seizoen dat de redactie als compleet markeerde wie dat deed (`marked_by`, leeg als het account weg is) en wanneer (`marked_at`, UTC) (#1675).
 Alleen het beheer schrijft haar, en `storeCompleteness` leest haar.
 De site toont alleen dat de markering er is (`markedComplete` van `findSquadCompleteness`, en van `listSquadCompleteness` voor alle seizoenen), niet wie haar zette.
-Historie van Spelers leest met `listSquadCompleteness` en `listPersonSeasons`, dat ook de bron van elke rij geeft, welke spelers de kaart Selectie zou tonen (#1954).
+Selecties van Spelers leest met `listSquadCompleteness` en `listPersonSeasons`, dat ook de bron van elke rij geeft, welke spelers de kaart Selectie zou tonen (#1954).
 
 `player_season_stats` heeft per speler, seizoen en competitie de optredens, doelpunten en assists uit de tabel van de selectie op de Nederlandse Wikipedia (bron en licentie als bij de selectie: CC BY-SA 4.0).
 De importer schrijft de rijen in dezelfde run als de selectie (zie de [README van de importer](../../apps/importer/README.md), _De cijfers van een speler_).
@@ -1024,7 +1024,7 @@ Elke persoon met een rij in `players` heeft een pagina op `/spelers/<slug>` (#10
 - `searchPlayers(db, { words })` zoekt de personen met een `slug` waarvan elk woord een deel is van de naam van nu of van een oude naam (#1130), op achternaam en dan voornaam, allemaal (of de eerste `limit`) met hun linie en seizoenen, en hoeveel het er in totaal zijn.
   De woorden gaan door `foldLetters` en worden geschreven zoals een adres, met streepjes als scheiding; een `đ` zoekt als `dj` en als `d`.
   `%`, `_` en `|` zoeken zichzelf, en er is geen index: `LIKE` op de lijst van personen.
-- `reservedPlayerSlugs` zijn de adressen onder `/spelers` die een pagina van zichzelf zijn (`cijfers`, `doelpunten`, `historie`, `kies`, `overzicht`, `speeltijd` en `zoeken`), zodat geen persoon ze als naam krijgt.
+- `reservedPlayerSlugs` zijn de adressen onder `/spelers` die een pagina van zichzelf zijn (`cijfers`, `doelpunten`, `historie`, `kies`, `overzicht`, `selecties`, `speeltijd` en `zoeken`), zodat geen persoon ze als naam krijgt.
 
 Bij het samenvoegen gaan de namen van de persoon die verdwijnt mee naar de persoon die blijft (`mergePersonInto`).
 De regels staan in `docs/beslissingen/site/`, onder _De namen in het adres van een speler staan in een eigen tabel, en één functie houdt ze bij_.

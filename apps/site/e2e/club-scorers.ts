@@ -8,7 +8,7 @@ import path from 'node:path'
 /**
  * Made-up goals of made-up players in five older seasons, so the made-up data has a club top
  * scorer in more than five seasons: the card Clubtopscorer per seizoen then links to
- * /spelers/historie/clubtopscorers, which has every one. 1992/93, 1996/97 and 2004/05 use a
+ * /spelers/selecties/clubtopscorers, which has every one. 1992/93, 1996/97 and 2004/05 use a
  * match of the seed, and 1995/96 and 1998/99 bring a match of their own, in seasons that
  * hattricks.ts leaves alone. None is a match against Testdorp FC: the page of that club counts
  * its scorers, which older-meetings.ts sets up for its card. 1998/99 and 2004/05 have two

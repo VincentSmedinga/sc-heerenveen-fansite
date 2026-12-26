@@ -67,7 +67,7 @@ const playerGoalsPath = `${playersPath}/doelpunten`
 
 const playerPlayingTimePath = `${playersPath}/speeltijd`
 
-const playerHistoryPath = `${playersPath}/historie`
+const playerSquadsPath = `${playersPath}/selecties`
 
 const playersOverviewPath = `${playersPath}/overzicht`
 
@@ -76,7 +76,7 @@ const playersSearchPath = `${playersPath}/zoeken`
 const playerThemeSubitems = [
   { href: playerGoalsPath, label: 'Doelpunten' },
   { href: playerPlayingTimePath, label: 'Speeltijd' },
-  { href: playerHistoryPath, label: 'Historie' },
+  { href: playerSquadsPath, label: 'Selecties' },
 ]
 
 const playersSubitems = [
@@ -86,7 +86,7 @@ const playersSubitems = [
 ]
 
 // The theme pages of the players come before Spelers: the first match decides (see
-// seasonOfPath). Historie has no season below it.
+// seasonOfPath). Selecties has no season below it.
 const seasonPages = [
   playerGoalsPath,
   playerPlayingTimePath,
@@ -133,7 +133,7 @@ const itemsWithAdmin = [...items.slice(0, -1), adminItem, ...items.slice(-1)]
  * Tegenstanders, with the page of each club below it (`/tegenstanders/ado-den-haag`). Spelers
  * has the page and the page of each season below it (`/spelers/2025-26`) and of each player
  * (`/spelers/jan-de-vries`), and five sub-pages: the theme pages Doelpunten and Speeltijd
- * (with the page of each season below them) and Historie, the overview (with the page by
+ * (with the page of each season below them) and Selecties, the overview (with the page by
  * country below it) and the search. A path that belongs to no item, such as /bronnen, the
  * home page or a page that does not exist, has neither.
  */
