@@ -15,3 +15,4 @@
 - **Alternatieven:** de jaren achter de naam in dezelfde cel (breekt af op een telefoon, en een schermlezer leest ze dan als deel van de naam); één tabel van 25 rijen in de `Disclosure`, met de eerste tien dubbel.
 - **Later:** zie _De rest van een lijst komt met een knop in dezelfde tabel of lijst erbij_ in `site/` (26 november 2026): de site gebruikt `scaleTo` niet meer, want de 25 plaatsen staan in één tabel; de optie blijft bestaan.
 - **Later:** sinds 1 december 2026 staan de jaren op een smalle kaart onder de naam, in de rijkop (#1850); zie _Op een smalle kaart staan de jaren van een topscorer onder de naam_.
+- **Later:** zie _Een ranglijst heeft alleen staven als de getallen echt verschillen_ (26 december 2026, #2650): een staaf staat er alleen nog als het hoogste getal 6 of meer is en het laatste getoonde hoogstens driekwart daarvan.
