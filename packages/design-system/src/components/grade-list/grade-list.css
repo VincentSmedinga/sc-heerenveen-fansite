@@ -1,9 +1,14 @@
 /*
  * The matches with a grade: the grade in front, large, in a column of one width, so the grades
- * stand straight under each other. The list itself is a `List` side by side.
+ * stand straight under each other. The list itself is a `List` side by side. Where the list is
+ * too narrow for the column and a match beside it, the grade stands above the match.
  */
 
 @layer hf.components {
+  .hf-grade-list {
+    container: hf-grade-list / inline-size;
+  }
+
   .hf-grade-list-item {
     align-items: start;
     column-gap: var(--hf-space-m);
@@ -25,6 +30,17 @@
 
   .hf-grade-list-detail {
     display: block;
+  }
+
+  /* The width of a phone with large text: the column would leave no room for the match. */
+  @container hf-grade-list (inline-size < 13rem) {
+    .hf-grade-list-item {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hf-grade-list-grade {
+      text-align: start;
+    }
   }
 }
 

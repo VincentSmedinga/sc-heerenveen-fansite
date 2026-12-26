@@ -1,4 +1,6 @@
 import { render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { type GradedMatch, GradeList } from './GradeList'
@@ -38,5 +40,14 @@ describe('GradeList', () => {
     render(<GradeList items={items} />)
 
     expect(screen.getByRole('link').textContent).toMatch(/, gewonnen, 10 apr 2004$/)
+  })
+
+  it('puts the grade above the match where the list is narrow', () => {
+    const css = readFileSync(join(import.meta.dirname, 'grade-list.css'), 'utf8')
+
+    expect(css).toContain('container: hf-grade-list / inline-size;')
+    expect(css.slice(css.indexOf('@container hf-grade-list (inline-size < 13rem)'))).toMatch(
+      /\.hf-grade-list-item \{\s*grid-template-columns: minmax\(0, 1fr\);/,
+    )
   })
 })
