@@ -1745,7 +1745,7 @@ export function TopScorers({
    * A row of a player who has some opens to show them; without this, no row opens.
    */
   scorerMatches?: ReadonlyMap<string, TopScorersTableMatch[]> | undefined
-  /** Only the first five places. */
+  /** The top five only, cut as every top five (see `topFiveOf`). */
   topOnly?: boolean
 } & ({ scope: string; season?: undefined } | { scope?: undefined; season: string })) {
   const scorers = topScorersOf(matches, competition)

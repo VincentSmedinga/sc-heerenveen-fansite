@@ -59,6 +59,8 @@ type Ranking = {
   emptyOver: (season: string) => string
   heading: string
   line: (total: number, figures: ReportFigures) => string
+  /** The line counts something else than the list, so it stands above the sentence too. */
+  lineAlways?: true
   /** A sentence under the table that says how the list counts, when it needs one. */
   note?: (figures: ReportFigures) => string
   /** The second column of figures, beside `column`. */
@@ -201,8 +203,9 @@ const rankings = {
     empty: 'Nog geen invaller scoorde.',
     emptyOver: (season: string) => `In ${season} scoorde geen invaller.`,
     heading: 'Invallers die scoorden',
-    // The goals and not the players, over all of them, also those outside the top five.
     line: (_total: number, figures: ReportFigures) => substituteGoalsSentence(figures),
+    // The goals and not the players, over all of them, also those outside the top five.
+    lineAlways: true,
     topLine: (_total: number, figures: ReportFigures) => substituteGoalsSentence(figures),
     unknown: 'de invallers',
   },
@@ -367,17 +370,17 @@ export function RankingCard({
         <Text>{seasonOnImage === undefined ? words.empty : words.emptyOver(seasonOnImage)}</Text>
       ) : (
         <>
+          {named === 0 && !words.lineAlways ? null : (
+            <Text>{named < total ? words.topLine(total, figures) : words.line(total, figures)}</Text>
+          )}
           {named === 0 ? null : (
-            <>
-              <Text>{named < total ? words.topLine(total, figures) : words.line(total, figures)}</Text>
-              <TopScorersTable
-                caption={`De top ${topFivePlaces} van de ${words.caption} in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
-                figure={words.column}
-                rows={rows}
-                secondFigure={words.second}
-                thirdFigure={words.third}
-              />
-            </>
+            <TopScorersTable
+              caption={`De top ${topFivePlaces} van de ${words.caption} in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
+              figure={words.column}
+              rows={rows}
+              secondFigure={words.second}
+              thirdFigure={words.third}
+            />
           )}
           {rest === null ? null : <Text>{rest}</Text>}
           {words.note === undefined ? null : <Text appearance="meta">{words.note(figures)}</Text>}

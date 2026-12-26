@@ -149,7 +149,7 @@ function competitionsOf(
   }
 }
 
-/** The clubs he scored against at least twice, the most first, at most four. */
+/** The clubs he scored against at least twice, the most first: four places (#2611). */
 function opponentsOf(goals: readonly AsideGoal[]): TopCut<AsideOpponent> {
   const clubs = new Map<string, AsideOpponent>()
 
