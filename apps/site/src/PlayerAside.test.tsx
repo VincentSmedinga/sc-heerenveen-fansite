@@ -10,7 +10,7 @@ const empty: PlayerAsideData = {
   assistGiver: undefined,
   competitions: undefined,
   europe: undefined,
-  opponents: { left: [], shown: [] },
+  opponents: { all: [], left: [], shown: [] },
 }
 
 const full: PlayerAsideData = {
@@ -24,6 +24,11 @@ const full: PlayerAsideData = {
   },
   europe: { championsLeague: 2, matches: 5, partial: true },
   opponents: {
+    all: [
+      { goals: 6, name: 'Testdorp FC', slug: 'testdorp-fc' },
+      { goals: 3, name: 'Proefstad', slug: 'proefstad' },
+      { goals: 2, name: 'SC Voorbeeld', slug: 'sc-voorbeeld' },
+    ],
     left: [],
     shown: [
       { goals: 6, name: 'Testdorp FC', slug: 'testdorp-fc' },
@@ -119,20 +124,48 @@ describe('Vaakst raak tegen', () => {
       .replaceAll('<!-- -->', '')
       .replaceAll(/<[^>]*>/g, '')
 
-  it('is a sentence with links for one or two clubs, not a list (#2611)', () => {
-    const two = render({ ...full, opponents: { left: [], shown: [club('Aa', 3), club('Bb', 2)] } })
-
-    expect(textOf({ left: [], shown: [club('Aa', 3), club('Bb', 2)] })).toContain('3 doelpunten tegen Aa en 2 tegen Bb')
-    expect(textOf({ left: [], shown: [club('Aa', 3)] })).toContain('3 doelpunten tegen Aa')
-    expect(two).toContain('href="/tegenstanders/aa"')
-    expect(two).not.toContain('<ol')
+  /** The clubs as the side column gets them: all of them, and those of the first places. */
+  const clubs = (shown: ReturnType<typeof club>[], later: ReturnType<typeof club>[] = [], left = later) => ({
+    all: [...shown, ...later],
+    left,
+    shown,
   })
 
-  it('ends the list with the clubs that are too many to name', () => {
-    const left = ['Cc', 'Dd', 'Ee', 'Ff', 'Gg'].map((name) => club(name, 4))
+  it('is a sentence with links for one or two clubs, not a list (#2611)', () => {
+    const two = render({ ...full, opponents: clubs([club('Aa', 3), club('Bb', 2)]) })
 
-    expect(textOf({ left, shown: [club('Aa', 5), club('Bb', 5), club('Hh', 5)] })).toContain(
-      'en 5 clubs met 4 doelpunten',
-    )
+    expect(textOf(clubs([club('Aa', 3), club('Bb', 2)]))).toContain('3 doelpunten tegen Aa en 2 tegen Bb')
+    expect(textOf(clubs([club('Aa', 3)]))).toContain('3 doelpunten tegen Aa')
+    expect(two).toContain('href="/tegenstanders/aa"')
+    expect(two).not.toContain('<ol')
+    expect(two).not.toContain('Toon alle')
+  })
+
+  it('has every club in the list, the ones after the first places behind a button (#2647)', () => {
+    const later = ['Cc', 'Dd', 'Ee', 'Ff', 'Gg'].map((name) => club(name, 4))
+    const html = render({ ...full, opponents: clubs([club('Aa', 5), club('Bb', 5), club('Hh', 5)], later) })
+
+    expect(html).toContain('>Toon alle 8 clubs</button>')
+    for (const name of ['aa', 'bb', 'hh', 'cc', 'dd', 'ee', 'ff', 'gg']) {
+      expect(html).toContain(`href="/tegenstanders/${name}"`)
+    }
+    // The button hides the clubs after the third, and the sentence stands while it is closed.
+    expect(html).toContain('.hf-figure-list > li:nth-child(n + 4)')
+    expect(html).toContain('class="hf-show-all-note">en 5 clubs met 4 doelpunten</p>')
+  })
+
+  it('says how many clubs share the first place when they are too many, above the button', () => {
+    const later = ['Aa', 'Bb', 'Cc', 'Dd', 'Ee'].map((name) => club(name, 4))
+    const html = textOf(clubs([], later))
+
+    expect(html).toContain('5 clubs met 4 doelpunten')
+    expect(html).toContain('Toon alle 5 clubs')
+  })
+
+  it('has no button when the list has every club', () => {
+    const html = render({ ...full, opponents: clubs([club('Aa', 5), club('Bb', 4), club('Cc', 2)]) })
+
+    expect(html).not.toContain('Toon alle')
+    expect(html).toContain('<ol')
   })
 })

@@ -6,11 +6,15 @@ import { nameKey } from '@fansite/shared/player-name'
 import { and, asc, eq, getTableColumns, gte, inArray } from 'drizzle-orm'
 import { cache } from 'react'
 
+import type { PlayerListSeason } from './player-goal-list'
+import type { CareerMatch } from './player-seasons'
+
 import { getDatabase } from './database'
 import { inLineUpOrder, uitblinkerOf } from './fans/match-ratings'
 import { shortMatchProps } from './short-match-props'
 
-// The ratings that supporters gave a player, for the card on his page (issue 1466). The
+// The ratings that supporters gave a player, for the card on his page (issue 1466) and the
+// page with all of them (#2647). The
 // numbers of a match come from `match_player_ratings`, the season ratings of 1998/99 to
 // 2000/01 from `old_season_ratings`. This module is the one place that works the figures out,
 // so the card only shows them (see _De spelerspagina toont de cijfers van de fans, per
@@ -25,8 +29,19 @@ export const minimumMatches = 3
 /** The last matches the card lists. */
 export const lastMatchesShown = 5
 
+/** What he got in one match, on the page with all of them. */
+export type MatchGrade = { average: string; winner: boolean }
+
 /** A season rating without matches, as the old fansite kept it for 1998/99 to 2000/01. */
 export type OldSeasonRow = { average: number; season: string }
+
+/** What the page with every rating of a player shows: his matches that count, per season. */
+export type PlayerRatingList = {
+  /** Whether a match comes from the old fansite, so the source line stands under them. */
+  oldSource: boolean
+  /** The newest season first, and in a season the newest match first. */
+  seasons: PlayerListSeason<MatchGrade>[]
+}
 
 /** What the card shows, or `undefined` when there is nothing to show. */
 export type PlayerRatings = {
@@ -36,6 +51,8 @@ export type PlayerRatings = {
   /** Whether a season has only a season rating, so the legend says so. */
   seasonOnly: boolean
   seasons: RatingSeason[]
+  /** How many matches count: the card lists the last of them. */
+  total: number
 }
 
 /** One match of the list "De laatste wedstrijden". */
@@ -175,10 +192,8 @@ export function playerRatingsOf(
     return undefined
   }
 
-  const last = rows
-    .filter((row) => row.ratingCount >= minimumRatings)
-    .toSorted((a, b) => b.matchDate.localeCompare(a.matchDate) || b.matchId - a.matchId)
-    .slice(0, lastMatchesShown)
+  const counted = countedMatches(rows)
+  const last = counted.slice(0, lastMatchesShown)
 
   return {
     last: last.map((row) => ({
@@ -198,13 +213,106 @@ export function playerRatingsOf(
       matches: counting,
       season,
     })),
+    total: counted.length,
   }
 }
+
+/**
+ * Whether the card links to the page with every rating: there is a card, and more matches count
+ * than it lists. The page is there for these players only, so its link back leads to the card.
+ */
+export const hasRatingList = (card: PlayerRatings | undefined) => card !== undefined && card.total > card.last.length
+
+/** The matches that count, the newest first. */
+const countedMatches = (rows: readonly RatingRow[]) =>
+  rows
+    .filter((row) => row.ratingCount >= minimumRatings)
+    .toSorted((a, b) => b.matchDate.localeCompare(a.matchDate) || b.matchId - a.matchId)
+
+/**
+ * Every match that counts, per season, for the page with all ratings of a player (#2647), or
+ * `undefined` when none does.
+ */
+export function playerRatingListOf(
+  rows: readonly RatingRow[],
+  uitblinker: ReadonlySet<number>,
+): PlayerRatingList | undefined {
+  const counted = countedMatches(rows)
+
+  if (counted.length === 0) {
+    return undefined
+  }
+
+  const bySeason = new Map<string, PlayerListSeason<MatchGrade>['matches']>()
+
+  for (const row of counted) {
+    const matches = bySeason.get(row.season) ?? []
+
+    matches.push({
+      events: [{ average: gradeText(row.average), winner: uitblinker.has(row.matchId) }],
+      match: careerMatchOf(row),
+    })
+    bySeason.set(row.season, matches)
+  }
+
+  return {
+    oldSource: counted.some(isOld),
+    seasons: [...bySeason]
+      .toSorted(([a], [b]) => b.localeCompare(a))
+      .map(([season, matches]) => ({ count: matches.length, incomplete: false, matches, season })),
+  }
+}
+
+const careerMatchOf = (row: RatingRow): CareerMatch => ({
+  clubSlug: row.clubSlug,
+  competition: row.competition,
+  extraTime: row.extraTime === true,
+  goalsAgainst: row.goalsAgainst,
+  goalsFor: row.goalsFor,
+  home: row.home,
+  id: row.matchId,
+  matchDate: row.matchDate,
+  neutral: row.neutral === true,
+  opponent: row.opponent,
+  ...(row.penaltiesFor === null || row.penaltiesFor === undefined ? {} : { penaltiesFor: row.penaltiesFor }),
+  ...(row.penaltiesAgainst === null || row.penaltiesAgainst === undefined
+    ? {}
+    : { penaltiesAgainst: row.penaltiesAgainst }),
+  round: row.round,
+  season: row.season,
+})
 
 const isOld = (row: Pick<RatingRow, 'source'>) => row.source === 'oude-fansite'
 
 /** The source line under the card, for numbers of the old fansite. */
 export const oldSourceLine = 'Cijfers van bezoekers van de Fansite, 2001 tot 2007.'
+
+/**
+ * Every match of a person that counts, for the page with all his ratings (#2647), or
+ * `undefined` when his card does not link to it (`hasRatingList`).
+ */
+export async function readPlayerRatingList(personId: number): Promise<PlayerRatingList | undefined> {
+  const { db } = getDatabase()
+  const ids = await playerIdsOf(db, personId)
+
+  if (ids.length === 0) {
+    return undefined
+  }
+
+  const [rows, old] = await Promise.all([readRatingRows(db, ids), readOldSeasons(db, ids)])
+
+  if (!hasRatingList(playerRatingsOf(rows, old, new Set()))) {
+    return undefined
+  }
+
+  const uitblinker = await uitblinkerMatches(
+    db,
+    countedMatches(rows).map((row) => row.matchId),
+    new Set(ids),
+  )
+
+  return playerRatingListOf(rows, uitblinker)
+}
 
 /**
  * What is read for a person: the averages of his matches, his season ratings and the matches
@@ -213,69 +321,75 @@ export const oldSourceLine = 'Cijfers van bezoekers van de Fansite, 2001 tot 200
  */
 export async function readPlayerRatings(personId: number): Promise<PlayerRatings | undefined> {
   const { db } = getDatabase()
-  const ids = (await db.select({ id: players.id }).from(players).where(eq(players.personId, personId))).map(
-    ({ id }) => id,
-  )
+  const ids = await playerIdsOf(db, personId)
 
   if (ids.length === 0) {
     return undefined
   }
 
-  const [found, old] = await Promise.all([
-    db
-      .select({
-        average: matchPlayerRatings.average,
-        clubSlug: clubs.slug,
-        competition: matches.competition,
-        extraTime: matches.extraTime,
-        goalsAgainst: matches.goalsAgainst,
-        goalsFor: matches.goalsFor,
-        home: matches.home,
-        matchDate: matches.matchDate,
-        matchId: matches.id,
-        neutral: matches.neutral,
-        opponent: matches.opponent,
-        penaltiesAgainst: matches.penaltiesAgainst,
-        penaltiesFor: matches.penaltiesFor,
-        ratingCount: matchPlayerRatings.ratingCount,
-        round: matches.round,
-        season: matches.season,
-        source: matchPlayerRatings.source,
-      })
-      .from(matchPlayerRatings)
-      .innerJoin(matches, eq(matches.id, matchPlayerRatings.matchId))
-      .innerJoin(clubs, eq(clubs.id, matches.clubId))
-      .where(inArray(matchPlayerRatings.playerId, ids)),
-    db
-      .select({ ...getTableColumns(oldSeasonRatings), playerName: players.sourceName })
-      .from(oldSeasonRatings)
-      .innerJoin(players, eq(players.id, oldSeasonRatings.playerId))
-      .where(inArray(oldSeasonRatings.playerId, ids)),
-  ])
-  const rows: RatingRow[] = found.map((row) => ({
+  const [rows, old] = await Promise.all([readRatingRows(db, ids), readOldSeasons(db, ids)])
+  const shown = countedMatches(rows).slice(0, lastMatchesShown)
+  const uitblinker = await uitblinkerMatches(
+    db,
+    shown.map((row) => row.matchId),
+    new Set(ids),
+  )
+
+  return playerRatingsOf(rows, old, uitblinker)
+}
+
+/** The rows of `players` of a person. */
+async function playerIdsOf(db: ReturnType<typeof getDatabase>['db'], personId: number) {
+  return (await db.select({ id: players.id }).from(players).where(eq(players.personId, personId))).map(({ id }) => id)
+}
+
+/** The season ratings of the old fansite of these players, one per player and season. */
+async function readOldSeasons(
+  db: ReturnType<typeof getDatabase>['db'],
+  ids: readonly number[],
+): Promise<OldSeasonRow[]> {
+  const found = await db
+    .select({ ...getTableColumns(oldSeasonRatings), playerName: players.sourceName })
+    .from(oldSeasonRatings)
+    .innerJoin(players, eq(players.id, oldSeasonRatings.playerId))
+    .where(inArray(oldSeasonRatings.playerId, [...ids]))
+
+  return oneSeasonRatingPerPlayer(found).map((row) => ({ average: Number(row.average), season: row.season }))
+}
+
+/** The averages of the matches of these players, as they are stored. */
+async function readRatingRows(db: ReturnType<typeof getDatabase>['db'], ids: readonly number[]): Promise<RatingRow[]> {
+  const found = await db
+    .select({
+      average: matchPlayerRatings.average,
+      clubSlug: clubs.slug,
+      competition: matches.competition,
+      extraTime: matches.extraTime,
+      goalsAgainst: matches.goalsAgainst,
+      goalsFor: matches.goalsFor,
+      home: matches.home,
+      matchDate: matches.matchDate,
+      matchId: matches.id,
+      neutral: matches.neutral,
+      opponent: matches.opponent,
+      penaltiesAgainst: matches.penaltiesAgainst,
+      penaltiesFor: matches.penaltiesFor,
+      ratingCount: matchPlayerRatings.ratingCount,
+      round: matches.round,
+      season: matches.season,
+      source: matchPlayerRatings.source,
+    })
+    .from(matchPlayerRatings)
+    .innerJoin(matches, eq(matches.id, matchPlayerRatings.matchId))
+    .innerJoin(clubs, eq(clubs.id, matches.clubId))
+    .where(inArray(matchPlayerRatings.playerId, [...ids]))
+
+  return found.map((row) => ({
     ...row,
     average: Number(row.average),
     goalsAgainst: row.goalsAgainst ?? 0,
     goalsFor: row.goalsFor ?? 0,
   }))
-  const shown = rows
-    .filter((row) => row.ratingCount >= minimumRatings)
-    .toSorted((a, b) => b.matchDate.localeCompare(a.matchDate) || b.matchId - a.matchId)
-    .slice(0, lastMatchesShown)
-  const uitblinker =
-    shown.length === 0
-      ? new Set<number>()
-      : await uitblinkerMatches(
-          db,
-          shown.map((row) => row.matchId),
-          new Set(ids),
-        )
-
-  return playerRatingsOf(
-    rows,
-    oneSeasonRatingPerPlayer(old).map((row) => ({ average: Number(row.average), season: row.season })),
-    uitblinker,
-  )
 }
 
 /**
@@ -288,6 +402,12 @@ async function uitblinkerMatches(
   matchIds: readonly number[],
   ids: ReadonlySet<number>,
 ) {
+  const found = new Set<number>()
+
+  if (matchIds.length === 0) {
+    return found
+  }
+
   const rows = await db
     .select({
       appearanceId: matchAppearances.id,
@@ -307,7 +427,6 @@ async function uitblinkerMatches(
     )
     .where(and(inArray(matchPlayerRatings.matchId, [...matchIds]), gte(matchPlayerRatings.ratingCount, minimumRatings)))
     .orderBy(asc(matchAppearances.place), asc(matchAppearances.id))
-  const found = new Set<number>()
 
   for (const matchId of matchIds) {
     const ofMatch = inLineUpOrder(rows.filter((row) => row.matchId === matchId)).map((row) => ({

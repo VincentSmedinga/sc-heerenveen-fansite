@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, exists, inArray, isNotNull, not, notExists, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, exists, gte, inArray, isNotNull, not, notExists, or, sql } from 'drizzle-orm'
 import { QueryBuilder, union } from 'drizzle-orm/mysql-core'
 
 import type { Database } from './client.ts'
@@ -9,7 +9,9 @@ import {
   matchCards,
   matches,
   matchGoals,
+  matchPlayerRatings,
   matchSubstitutions,
+  oldSeasonRatings,
   type Person,
   persons,
   personSlugLength,
@@ -134,6 +136,19 @@ export async function playerGoalSlugs(db: Pick<Database, 'select'>): Promise<str
 const slugsOf = (rows: readonly { slug: null | string }[]) =>
   [...new Set(rows.flatMap((row) => (row.slug === null ? [] : [row.slug])))].sort()
 
+/** A player the search found: the name as the importer kept it, his line and his seasons. */
+export type FoundPlayer = {
+  familyName: null | string
+  familyNamePrefix: null | string
+  givenName: null | string
+  id: number
+  line: null | string
+  name: null | string
+  /** His seasons with us, oldest first, such as `2019/20`. */
+  seasons: string[]
+  slug: string
+}
+
 /**
  * The slugs of now of every person with a page of assists (#2526): at least one assist in a
  * goal that is no own goal, in a match whose report counts for our players
@@ -207,6 +222,54 @@ export async function playerCleanSheetSlugs(db: Pick<Database, 'select'>): Promi
   return slugsOf(rows)
 }
 
+/**
+ * The slugs of now of every person with a page of the ratings of fans (#2647): more than
+ * `lastMatchesShown` matches with `minimumRatings` ratings or more, and a card to link from,
+ * so a season with `minimumMatches` of them or a season rating of the old fansite. Two queries,
+ * for the sitemap.
+ */
+export async function playerRatingSlugs(
+  db: Pick<Database, 'select'>,
+  limits: { lastMatchesShown: number; minimumMatches: number; minimumRatings: number },
+): Promise<string[]> {
+  const [perSeason, old] = await Promise.all([
+    db
+      .select({ matches: count(), season: matches.season, slug: persons.slug })
+      .from(matchPlayerRatings)
+      .innerJoin(matches, eq(matches.id, matchPlayerRatings.matchId))
+      .innerJoin(players, eq(players.id, matchPlayerRatings.playerId))
+      .innerJoin(persons, eq(persons.id, players.personId))
+      .where(and(gte(matchPlayerRatings.ratingCount, limits.minimumRatings), isNotNull(persons.slug), hasPlayer()))
+      .groupBy(persons.slug, matches.season),
+    db
+      .select({ slug: persons.slug })
+      .from(oldSeasonRatings)
+      .innerJoin(players, eq(players.id, oldSeasonRatings.playerId))
+      .innerJoin(persons, eq(persons.id, players.personId)),
+  ])
+  const oldRated = new Set(old.map(({ slug }) => slug))
+  const found = new Map<string, { card: boolean; matches: number }>()
+
+  for (const row of perSeason) {
+    if (row.slug === null) {
+      continue
+    }
+
+    const before = found.get(row.slug) ?? { card: oldRated.has(row.slug), matches: 0 }
+
+    found.set(row.slug, {
+      card: before.card || row.matches >= limits.minimumMatches,
+      matches: before.matches + row.matches,
+    })
+  }
+
+  return slugsOf(
+    [...found].flatMap(([slug, { card, matches: counted }]) =>
+      card && counted > limits.lastMatchesShown ? [{ slug }] : [],
+    ),
+  )
+}
+
 /** The slugs of now of every person with a page, for the sitemap. */
 export async function playerSlugs(db: Pick<Database, 'select'>): Promise<string[]> {
   const rows = await db
@@ -216,6 +279,90 @@ export async function playerSlugs(db: Pick<Database, 'select'>): Promise<string[
     .orderBy(asc(persons.slug))
 
   return rows.flatMap((row) => (row.slug === null ? [] : [row.slug]))
+}
+
+/**
+ * Finds the players whose name has every word, as a part of a word (#1130). The words go
+ * against the slug of a person and his old slugs (`person_slugs`), the way the slug is written:
+ * lowercase, without accents, with hyphens between the parts, so `Džeko` and `Dzeko` find the
+ * same person and so does an old spelling of his name. Only a person with a slug counts. They
+ * are put in order by family name and then given name. All of them come back, or the first
+ * `limit`, with how many there are in all. A word without a letter or digit finds nobody. The
+ * words are plain text and no pattern. It is `LIKE`, without an index: the list of people is
+ * small.
+ */
+export async function searchPlayers(
+  db: Pick<Database, 'select'>,
+  { limit, words }: { limit?: number; words: string[] },
+): Promise<{ players: FoundPlayer[]; total: number }> {
+  const conditions = words.map((word) => {
+    const patterns = slugPatterns(word)
+
+    return patterns.length === 0
+      ? sql`false`
+      : or(
+          ...patterns.flatMap((pattern) => [
+            sql`${persons.slug} like ${pattern} escape '|'`,
+            sql`exists (select 1 from ${personSlugs} where ${personSlugs.personId} = ${persons.id} and ${personSlugs.slug} like ${pattern} escape '|')`,
+          ]),
+        )
+  })
+  const query = db
+    .select({
+      familyName: persons.familyName,
+      familyNamePrefix: persons.familyNamePrefix,
+      givenName: persons.givenName,
+      id: persons.id,
+      line: persons.line,
+      name: persons.name,
+      slug: persons.slug,
+      total: sql<number>`count(*) over ()`.as('total'),
+    })
+    .from(persons)
+    .where(and(isNotNull(persons.slug), not(neverTookPart()), ...conditions))
+    .orderBy(
+      asc(sql`coalesce(nullif(${persons.familyName}, ''), nullif(${persons.givenName}, ''), ${persons.name})`),
+      asc(persons.givenName),
+      asc(persons.id),
+    )
+  const found = await (limit === undefined ? query : query.limit(limit))
+  const seasons =
+    found.length === 0
+      ? []
+      : await db
+          .select({ personId: players.personId, season: players.season })
+          .from(players)
+          .where(
+            and(
+              inArray(
+                players.personId,
+                found.map((row) => row.id),
+              ),
+              tookPart(),
+            ),
+          )
+
+  return {
+    players: found.flatMap((row) =>
+      row.slug === null
+        ? []
+        : [
+            {
+              familyName: row.familyName,
+              familyNamePrefix: row.familyNamePrefix,
+              givenName: row.givenName,
+              id: row.id,
+              line: row.line,
+              name: row.name,
+              seasons: [
+                ...new Set(seasons.filter((season) => season.personId === row.id).map((season) => season.season)),
+              ].sort(),
+              slug: row.slug,
+            },
+          ],
+    ),
+    total: Number(found[0]?.total ?? 0),
+  }
 }
 
 /**
@@ -285,106 +432,6 @@ export async function updatePlayerAddresses(db: SlugDatabase): Promise<number> {
   }
 
   return changed
-}
-
-/** The most players `searchPlayers` gives back. */
-export const maxFoundPlayers = 10
-
-/** A player the search found: the name as the importer kept it, his line and his seasons. */
-export type FoundPlayer = {
-  familyName: null | string
-  familyNamePrefix: null | string
-  givenName: null | string
-  id: number
-  line: null | string
-  name: null | string
-  /** His seasons with us, oldest first, such as `2019/20`. */
-  seasons: string[]
-  slug: string
-}
-
-/**
- * Finds the players whose name has every word, as a part of a word (#1130). The words go
- * against the slug of a person and his old slugs (`person_slugs`), the way the slug is written:
- * lowercase, without accents, with hyphens between the parts, so `Džeko` and `Dzeko` find the
- * same
- * person and so does an old spelling of his name. Only a person with a slug counts. They are
- * put in order by family name and then given name, and `limit` of them come back with how
- * many there are in all. A word without a letter or digit finds nobody. The words are plain
- * text and no pattern. It is `LIKE`, without an index: the list of people is small.
- */
-export async function searchPlayers(
-  db: Pick<Database, 'select'>,
-  { limit = maxFoundPlayers, words }: { limit?: number; words: string[] },
-): Promise<{ players: FoundPlayer[]; total: number }> {
-  const conditions = words.map((word) => {
-    const patterns = slugPatterns(word)
-
-    return patterns.length === 0
-      ? sql`false`
-      : or(
-          ...patterns.flatMap((pattern) => [
-            sql`${persons.slug} like ${pattern} escape '|'`,
-            sql`exists (select 1 from ${personSlugs} where ${personSlugs.personId} = ${persons.id} and ${personSlugs.slug} like ${pattern} escape '|')`,
-          ]),
-        )
-  })
-  const found = await db
-    .select({
-      familyName: persons.familyName,
-      familyNamePrefix: persons.familyNamePrefix,
-      givenName: persons.givenName,
-      id: persons.id,
-      line: persons.line,
-      name: persons.name,
-      slug: persons.slug,
-      total: sql<number>`count(*) over ()`.as('total'),
-    })
-    .from(persons)
-    .where(and(isNotNull(persons.slug), not(neverTookPart()), ...conditions))
-    .orderBy(
-      asc(sql`coalesce(nullif(${persons.familyName}, ''), nullif(${persons.givenName}, ''), ${persons.name})`),
-      asc(persons.givenName),
-      asc(persons.id),
-    )
-    .limit(limit)
-  const seasons =
-    found.length === 0
-      ? []
-      : await db
-          .select({ personId: players.personId, season: players.season })
-          .from(players)
-          .where(
-            and(
-              inArray(
-                players.personId,
-                found.map((row) => row.id),
-              ),
-              tookPart(),
-            ),
-          )
-
-  return {
-    players: found.flatMap((row) =>
-      row.slug === null
-        ? []
-        : [
-            {
-              familyName: row.familyName,
-              familyNamePrefix: row.familyNamePrefix,
-              givenName: row.givenName,
-              id: row.id,
-              line: row.line,
-              name: row.name,
-              seasons: [
-                ...new Set(seasons.filter((season) => season.personId === row.id).map((season) => season.season)),
-              ].sort(),
-              slug: row.slug,
-            },
-          ],
-    ),
-    total: Number(found[0]?.total ?? 0),
-  }
 }
 
 /**

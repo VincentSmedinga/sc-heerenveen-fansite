@@ -1,10 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { DataTable } from '../data-table/DataTable'
+import { FigureList } from '../figure-list/FigureList'
 import { List } from '../list/List'
 import { PlayerList } from '../player-list/PlayerList'
 import { PredictionList } from '../prediction-list/PredictionList'
@@ -264,5 +266,53 @@ describe('ShowAll', () => {
 
     expect(css.slice(0, scripted)).toMatch(/\.hf-show-all \.hf-show-all-button \{\s*display: none;/u)
     expect(css.slice(scripted)).toMatch(/\.hf-show-all \.hf-show-all-button \{\s*display: inline-block;/u)
+  })
+
+  it('counts a row that opens with the matches under it as one row, and hides both', () => {
+    const { container } = render(
+      <ShowAll moreLabel="Toon alle 3" shown={1} total={3}>
+        <table>
+          <tbody>
+            {['a', 'b', 'c'].map((name) => (
+              <Fragment key={name}>
+                <tr>
+                  <th>{name}</th>
+                </tr>
+                <tr className="hf-top-scorers-panel">
+                  <td>{`matches of ${name}`}</td>
+                </tr>
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </ShowAll>,
+    )
+    const rule = container.querySelector('style')!.textContent!
+    const selector = /\{\s*(.+?)\s*\{ display: none;/u.exec(rule)![1]!
+
+    expect([...container.querySelectorAll(selector)].map((row) => row.textContent)).toEqual([
+      'b',
+      'matches of b',
+      'c',
+      'matches of c',
+    ])
+  })
+
+  it('hides the later items of a FigureList', () => {
+    const { container } = render(
+      <ShowAll moreLabel="Toon alle 3 clubs" shown={1} total={3}>
+        <FigureList as="ol">
+          {['Aa', 'Bb', 'Cc'].map((name) => (
+            <FigureList.Item figure={1} key={name}>
+              {name}
+            </FigureList.Item>
+          ))}
+        </FigureList>
+      </ShowAll>,
+    )
+    const rule = container.querySelector('style')!.textContent!
+    const selector = /\{\s*(.+?)\s*\{ display: none;/u.exec(rule)![1]!
+
+    expect([...container.querySelectorAll(selector)].map((item) => item.textContent)).toEqual(['Bb1', 'Cc1'])
   })
 })

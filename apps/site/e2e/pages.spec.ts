@@ -313,6 +313,8 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: `${playerPages.forward}/kaarten`, status: 200 },
   { path: `${playerPages.forward}/de-nul`, status: 404 },
   { path: `${playerPages.defender}/de-nul`, status: 200 },
+  { path: `${playerPages.forward}/cijfers`, status: 200 },
+  { path: `${playerPages.defender}/cijfers`, status: 404 },
   { path: `${playerPages.goalkeeper}/kaarten`, status: 404 },
   // The page Tegenstanders, a sub-page of Wedstrijden: the list, a club met in the league
   // (Testdorp FC), one with two names of its stadium (Voorbeeld United) and one met in the cup
@@ -941,7 +943,8 @@ test('the table Per seizoen has the columns of the figures that we have, and a d
 }) => {
   await page.goto(playerPages.forward)
 
-  const table = page.getByRole('table', { name: /per seizoen/ })
+  // The card Cijfers van de fans has a table per season too: read the card Per seizoen only.
+  const table = page.locator('[aria-labelledby="per-seizoen"]').getByRole('table')
 
   expect(await table.locator('thead th').allTextContents()).toEqual([
     'Seizoen',
@@ -961,10 +964,5 @@ test('the table Per seizoen has the columns of the figures that we have, and a d
   await expect(page.getByText(/Cijfers van Wikipedia: \d{4}\/\d{2}/)).toBeVisible()
 
   await page.goto(playerPages.goalkeeper)
-  expect(
-    await page
-      .getByRole('table', { name: /per seizoen/ })
-      .locator('thead th')
-      .allTextContents(),
-  ).toEqual(['Seizoen', 'gespeeld', 'minuten'])
+  expect(await table.locator('thead th').allTextContents()).toEqual(['Seizoen', 'gespeeld', 'minuten'])
 })

@@ -1,6 +1,6 @@
 import type { FoundPlayer } from '@fansite/db/person-slugs'
 
-import { maxFoundPlayers, searchPlayers } from '@fansite/db/person-slugs'
+import { searchPlayers } from '@fansite/db/person-slugs'
 
 import { getDatabase } from './database'
 import { personNameParts, splitPersonName } from './player-name'
@@ -8,15 +8,12 @@ import { personNameParts, splitPersonName } from './player-name'
 /** The address of the search for a player (#1130). */
 export const playerSearchPath = '/spelers/zoeken'
 
-/** The most players the page shows. */
-export const shownPlayers = maxFoundPlayers
-
 /**
- * The players whose name has each of the words, ten at most, and how many there are in all.
- * Not cached: a search is the visitor's own. The words must have passed `parseSearch`.
+ * Every player whose name has each of the words, and how many there are. Not cached: a search
+ * is the visitor's own. The words must have passed `parseSearch`.
  */
 export function findPlayers(words: string[]): Promise<{ players: FoundPlayer[]; total: number }> {
-  return searchPlayers(getDatabase().db, { limit: shownPlayers, words })
+  return searchPlayers(getDatabase().db, { words })
 }
 
 /**

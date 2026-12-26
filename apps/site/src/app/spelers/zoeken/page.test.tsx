@@ -105,15 +105,16 @@ describe('the page Zoeken naar een speler', () => {
     expect(await render({ q: 'aken' })).toContain('>1 speler voor ‘aken’<')
   })
 
-  it('says how many there are when more than ten fit', async () => {
+  it('shows every player it found, also beyond ten (#2647)', async () => {
     vi.mocked(findPlayers).mockResolvedValue({
-      players: Array.from({ length: 10 }, (_, i) => ({ ...aken, id: i })),
+      players: Array.from({ length: 23 }, (_, i) => ({ ...aken, id: i, slug: `speler-${i}` })),
       total: 23,
     })
 
-    expect(await render({ q: 'aken' })).toContain(
-      'Dit zijn 10 van de 23 spelers. Zoek op meer van de naam om er minder te krijgen.',
-    )
+    const html = await render({ q: 'aken' })
+
+    expect(html.match(/href="\/spelers\/speler-\d+"/g)).toHaveLength(23)
+    expect(html).not.toContain('Dit zijn')
   })
 
   it('says so, and links to the players of this season, when nobody fits', async () => {
