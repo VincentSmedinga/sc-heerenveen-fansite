@@ -16,3 +16,4 @@
 - **Later:** de kaart heet nu Uitslagen geteld en staat op de pagina van een club op het zachte vlak, niet meer op het warme (#2597; zie _De kaarten die de regel voor warm en sterk duidelijk breken, krijgen nu hun vlak_ in `designsysteem/`, 25 december 2026).
 - **Later:** zie _Bij weinig wedstrijden toont de pagina van een tegenstander een zin in plaats van een vorm_ (25 december 2026): de kaart is er pas vanaf vier gespeelde wedstrijden, en de ringen vanaf acht (#2607).
 - **Later:** zie _Uitslagen geteld is een balk en drie tabellen, zonder ring_ (25 december 2026): de kaart toont de uitslagen niet meer als donutgrafiek.
+- **Later:** zie _De donutgrafiek verdwijnt uit het designsysteem_ in `designsysteem/` (26 december 2026, #2617): `DonutChart` bestaat niet meer.

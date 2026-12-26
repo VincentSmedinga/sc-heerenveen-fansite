@@ -132,13 +132,6 @@ const FootnoteMark = ({ footnote, footnotes }: { footnote: string; footnotes: re
 )
 
 /**
- * The label of a row behind its marker, in an element of its own, so a DataTable.Group can
- * keep it on one line without keeping the marker beside it.
- */
-const marked = (row: DataTableRow, label: ReactNode) =>
-  row.marker === undefined ? label : <span className="hf-data-table-marked">{label}</span>
-
-/**
  * The classes of the header and the cells of a column of a table of numbers: the first holds
  * the row headers, and the others hold numbers, at the end, or with `fold` text at the start.
  */
@@ -300,14 +293,10 @@ export const TableRows = ({
               <PlaceCell position={row.position} shared={markShared && sharedRows[rowIndex] === true} />
             )}
             <th scope="row">
-              {row.marker}
-              {marked(
-                row,
-                row.href === undefined ? (
-                  wholeSeasons(row.display ?? row.header)
-                ) : (
-                  <Link href={row.href}>{wholeSeasons(row.display ?? row.header)}</Link>
-                ),
+              {row.href === undefined ? (
+                wholeSeasons(row.display ?? row.header)
+              ) : (
+                <Link href={row.href}>{wholeSeasons(row.display ?? row.header)}</Link>
               )}
               {row.footnote === undefined ? null : <FootnoteMark footnote={row.footnote} footnotes={footnotes} />}
               {row.aside === undefined ? null : (

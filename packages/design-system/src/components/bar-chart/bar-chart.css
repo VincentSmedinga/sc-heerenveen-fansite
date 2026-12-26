@@ -189,7 +189,7 @@
   /*
    * A bar is as high as its share of the chart, which the component gives as a number from
    * 0 to 100 in --hf-bar-chart-share. The colour is a part of the colour of the tone, as
-   * the bar of a table and the slices of a donut chart do it. The end is rounded a little
+   * the bar of a table does it. The end is rounded a little
    * and the ground side is straight.
    */
   .hf-bar-chart-bar {
@@ -277,7 +277,7 @@
 
   /*
    * The key of a bar in a legend and in the header of a table: the colour of the bar and the
-   * strength of its tone, as a small square with the corners of the one of a donut chart.
+   * strength of its tone, as a small square with rounded corners.
    */
   .hf-bar-chart-swatch {
     background-color: color-mix(in srgb, var(--hf-chart-colour) var(--hf-chart-strength), transparent);

@@ -291,18 +291,10 @@ describe('DataTable', () => {
     expect(screen.getByText('3×')).toBeTruthy()
   })
 
-  it('puts a marker before the row header and words for a screen reader after it', () => {
-    render(
-      <DataTable
-        {...props}
-        rows={[
-          { cells: [2, 1], header: '4–0', marker: <span aria-hidden="true" data-testid="marker" />, note: 'winst' },
-        ]}
-      />,
-    )
+  it('puts words for a screen reader after the row header', () => {
+    render(<DataTable {...props} rows={[{ cells: [2, 1], header: '4–0', note: 'winst' }]} />)
     const header = screen.getByRole('rowheader')
 
-    expect(header.firstElementChild?.getAttribute('data-testid')).toBe('marker')
     expect(header.textContent).toBe('4–0, winst')
     expect(header.lastElementChild?.className).toBe('hf-visually-hidden')
   })
@@ -903,8 +895,8 @@ describe('a DataTable.Group that knows how long its rows are', () => {
         caption="Winst"
         columns={['Winst', { hidden: true, name: 'Keer' }]}
         rows={[
-          { cells: ['138×'], header: '11–0', marker: <span data-marker="" /> },
-          { cells: ['2×'], header: '2–1', href: '/x', marker: <span data-marker="" /> },
+          { cells: ['138×'], header: '11–0' },
+          { cells: ['2×'], header: '2–1', href: '/x' },
         ]}
         sortable={false}
       />
@@ -923,13 +915,6 @@ describe('a DataTable.Group that knows how long its rows are', () => {
 
     expect(html).toContain('class="hf-data-table-group"')
     expect(html).not.toContain('--hf-data-table-group-row')
-  })
-
-  it('puts the label behind a marker in an element of its own, with or without a link', () => {
-    const html = renderToStaticMarkup(group(8))
-
-    expect(html).toContain('<span data-marker=""></span><span class="hf-data-table-marked">11–0</span>')
-    expect(html).toContain('<span class="hf-data-table-marked"><a href="/x">2–1</a></span>')
   })
 })
 

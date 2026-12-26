@@ -2649,7 +2649,7 @@ await withEmptyDatabase((database) =>
       scores,
       /hf-split-bar-numbers.*?\d+ gewonnen, \d+ gelijk en \d+ verloren\.<\/p>.*?>Doelpunten<\/h3>.*?>Doelpunten: \d+ voor, \d+ tegen\.<\/p>.*?<table/s,
     )
-    assert.doesNotMatch(scores, /hf-donut-chart|>Competitie</)
+    assert.doesNotMatch(scores, />Competitie</)
     assert.doesNotMatch(clubHtml, /\d+ keer (?:gewonnen|gelijk|verloren)/)
     // Voorbeeld United was visited twice in the league, in a stadium with two names, so it has
     // the card Stadions: the older name with "t/m" and a season, the newer with "vanaf" and a

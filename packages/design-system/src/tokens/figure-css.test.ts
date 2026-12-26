@@ -31,7 +31,6 @@ describe('the large figures', () => {
   it.each([
     ['key-figures/key-figures.css', '.hf-key-figure-number', 'key-figure'],
     ['question-card/question-card.css', '.hf-question-figure', 'figure-large'],
-    ['donut-chart/donut-chart.css', '.hf-donut-chart-total', 'figure-large'],
     ['prediction-list/prediction-list.css', '.hf-prediction-list-number', 'figure-large'],
     ['code-input/code-input.css', '> input', 'figure-large'],
     ['match-penalty-series/match-penalty-series.css', '.hf-match-penalty-total', 'figure-large'],
@@ -63,13 +62,13 @@ describe('the large figures', () => {
 })
 
 describe('the small titles of charts and forms', () => {
-  it.each([
-    ['donut-chart/donut-chart.css', '.hf-donut-chart-title'],
-    ['mark-row/mark-row.css', '.hf-mark-row-title'],
-  ])('sets %s %s in the weight of a name and the colour of headings', (file, selector) => {
-    expect(valueOf(`components/${file}`, selector, 'font-weight')).toBe(token('name-font-weight'))
-    expect(valueOf(`components/${file}`, selector, 'color')).toBe(token('colour-text-heading'))
-  })
+  it.each([['mark-row/mark-row.css', '.hf-mark-row-title']])(
+    'sets %s %s in the weight of a name and the colour of headings',
+    (file, selector) => {
+      expect(valueOf(`components/${file}`, selector, 'font-weight')).toBe(token('name-font-weight'))
+      expect(valueOf(`components/${file}`, selector, 'color')).toBe(token('colour-text-heading'))
+    },
+  )
 
   it.each([
     ['score-grid/score-grid.css', '.hf-score-grid-legend'],

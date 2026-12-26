@@ -10,3 +10,4 @@
 - **Waarom:** met tekst op 200 procent op een telefoon staken de waarden buiten het venster en liep het totaal over de ring, zoals "128–103" bij Doelsaldo.
   De tabel naast de ring noemt alle waarden.
 - **Alternatieven:** de waarden kleiner zetten (tegen de grotere tekst in); de ring groter maken (op een telefoon is er geen ruimte); het totaal kleiner zetten in plaats van eronder.
+- **Later:** zie _De donutgrafiek verdwijnt uit het designsysteem_ (26 december 2026, #2617): `DonutChart` bestaat niet meer.

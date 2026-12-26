@@ -793,7 +793,6 @@ describe('the page of a club', () => {
       expect(goalsOf(all)).toEqual({ against: 7, for: 20 })
       expect(goalsOf(league)).toEqual({ against: 6, for: 20 })
       expect(scoreCardOf(all).match(/<div aria-hidden="true" class="hf-split-bar /g)).toHaveLength(2)
-      expect(scoreCardOf(all)).not.toContain('hf-donut-chart')
       expect(plain(scoreCardOf(all))).toMatch(/Doelpunten\s.*voor\s*tegen/)
     })
 
@@ -1769,7 +1768,6 @@ describe('the page of a club we played a few times', () => {
       const card = cardOf(html, 'uitslagen-geteld')
 
       expect(cardOf(html, 'onze-uitslagen')).toContain('<table')
-      expect(card).not.toContain('hf-donut-chart')
       expect(card.match(/class="hf-split-bar /g)).toHaveLength(2)
       expect(card).toContain(`>Doelpunten: ${count * 2} voor, 0 tegen.</p>`)
       expect(card).not.toContain('De competities van deze wedstrijden')

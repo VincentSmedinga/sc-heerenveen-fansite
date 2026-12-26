@@ -17,3 +17,4 @@
 - **Later:** met tekst op 200 procent of met de letterafstand van WCAG 1.4.12 is het gat soms te klein voor een totaal van vier cijfers; sinds 10 december 2026 staat het dan onder de ring, en op een smalle ring vallen de waarden weg (#1794).
   Zie _Op een smalle ring vallen de waarden weg, en een te breed totaal staat onder de ring_; de vierkante tekening en de 24 graden blijven gelden.
 - **Later:** zie _Uitslagen geteld is een balk en drie tabellen, zonder ring_ in `site/` (25 december 2026): Uitslagen geteld heeft geen ring meer.
+- **Later:** zie _De donutgrafiek verdwijnt uit het designsysteem_ (26 december 2026, #2617): `DonutChart` bestaat niet meer.

@@ -193,11 +193,6 @@ export type DataTableRow = {
    */
   href?: string
   /**
-   * A decoration before the row header, such as the swatch of a slice of a donut chart. It must
-   * be hidden from a screen reader (`aria-hidden`), so `note` says what it means.
-   */
-  marker?: ReactNode
-  /**
    * Words after the row header that only a screen reader gets, such as `winst` after `4–0`.
    * Colour or a shape is never the only way to know it.
    */

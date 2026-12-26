@@ -479,7 +479,7 @@
     }
 
     /* A label and a count never break: "11–0" and "138×" stay whole. */
-    & :is(.hf-data-table-marked, th, td) {
+    & :is(th, td) {
       white-space: nowrap;
     }
 

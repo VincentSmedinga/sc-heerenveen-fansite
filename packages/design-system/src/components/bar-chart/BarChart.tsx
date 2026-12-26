@@ -430,7 +430,7 @@ const drawBar = (bar: BarChartBar, max: number, zero: 'none' | 'stub', className
  *
  * The parts know nothing about what a chart is about: `max`, the tones and the numbers are the
  * page's. The chart is a picture of numbers that the page should give as text as well, so it is
- * hidden from a screen reader (`aria-hidden`), like the `DonutChart`. bar-chart.css gives the
+ * hidden from a screen reader (`aria-hidden`). bar-chart.css gives the
  * look; the sizes follow the width of the place the chart sits in.
  */
 export const BarChart = ({

@@ -228,8 +228,6 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
 
   it('has Uitslagen geteld on the white surface, and Thuis en uit on a soft surface', async () => {
     const html = await render()
-
-    expect(cardOf(html, 'uitslagen-geteld')).not.toContain('hf-donut-chart')
     expect(html).toContain('<section class="hf-card hf-card-shareable" aria-labelledby="uitslagen-geteld">')
     expect(html).toContain('<section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="thuis-en-uit">')
   })
