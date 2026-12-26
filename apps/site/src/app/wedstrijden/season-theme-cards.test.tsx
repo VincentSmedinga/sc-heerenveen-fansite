@@ -113,6 +113,19 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
+/** The test data with two more goals, for 8 with a minute: below that it is a sentence. */
+const paddedMatches = matchData.matches.map((match, index) =>
+  index === matchData.matches.findIndex(({ goals }) => goals.length > 0)
+    ? {
+        ...match,
+        goals: [
+          ...match.goals,
+          ...[20, 25].map((minute, side) => ({ ...match.goals[0]!, minute, ours: side === 0, stoppageMinutes: null })),
+        ],
+      }
+    : match,
+)
+
 describe('the cards of the theme pages of a season', () => {
   describe('the order of the parts of a card', () => {
     // The parts of a card stand in a fixed order: the heading, the explanation, the content,
@@ -151,6 +164,8 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('has the count under the content on the cards that count', async () => {
+      vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: paddedMatches })
+
       const html = await render()
 
       expectInOrder(section(html, 'thuis-en-uit'), ['</h2>', '<table'])
@@ -161,7 +176,7 @@ describe('the cards of the theme pages of a season', () => {
     it('has the sentence about extra time right after the count', async () => {
       vi.mocked(getMatchData).mockResolvedValue({
         ...matchData,
-        matches: matchData.matches.map((match) => (match.goals.length > 0 ? { ...match, extraTime: true } : match)),
+        matches: paddedMatches.map((match) => (match.goals.length > 0 ? { ...match, extraTime: true } : match)),
       })
 
       expectInOrder(section(await render(), 'doelpunten-per-kwartier'), [
@@ -187,6 +202,8 @@ describe('the cards of the theme pages of a season', () => {
   })
 
   it('lets the visitor make an image of each of the eleven cards', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: paddedMatches })
+
     const html = await render()
     const shareable = [...html.matchAll(/<section class="[^"]*hf-card-shareable[^"]*" aria-labelledby="([^"]+)"/g)].map(
       ([, id]) => id,
@@ -798,31 +815,109 @@ describe('the cards of the theme pages of a season', () => {
   describe('the goals per quarter', () => {
     // The test data has two played matches with goals: round 8 (34' and 45+1' ours) and round 9
     // (12' theirs, 40' and 63' ours, 90+3' theirs). The other two have a score and no goals.
-    const goalMatches = matchData.matches.filter((match) => match.goals.length > 0)
+    const first = matchData.matches.find((match) => match.goals.length > 0)!
+    const goalMatches = paddedMatches.filter((match) => match.goals.length > 0)
+    /** A goal in the first quarter, ours or theirs. */
+    const goal = (ours: boolean, minute = 10) => ({ ...first.goals[0]!, minute, ours, stoppageMinutes: null })
+    const goalsOf = (goals: ReturnType<typeof goal>[]) =>
+      vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [{ ...goalMatches[0]!, goals }] })
+    const quarterCard = async () => section(await render(), 'doelpunten-per-kwartier')
+    const many = (count: number, ours: boolean, minute?: number) =>
+      Array.from({ length: count }, () => goal(ours, minute))
 
-    it('has two charts and a table', async () => {
-      const card = section(await render(), 'doelpunten-per-kwartier')
+    beforeEach(() => {
+      vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: paddedMatches })
+    })
 
-      expect(card.match(/class="hf-donut-chart /g)).toHaveLength(2)
+    it('has a key, a chart with two bars on each quarter and the numbers above them, and two tables', async () => {
+      const card = await quarterCard()
+
+      expect(card.match(/hf-bar-chart-slot-pair/g)).toHaveLength(6)
+      expect(card.match(/class="hf-bar-chart-bar-label">/g)).toHaveLength(12)
+      expect(card).toContain('hf-bar-chart-tight')
+      expect(card).not.toContain('hf-donut-chart')
       expect(card.match(/<table/g)).toHaveLength(2)
-      expect(card.indexOf('hf-donut-chart-group')).toBeLessThan(card.indexOf('<table'))
+      expect(card.indexOf('>tegen</p>')).toBeLessThan(card.indexOf('class="hf-bar-chart '))
+      expect(card.indexOf('class="hf-bar-chart ')).toBeLessThan(card.indexOf('<table'))
     })
 
-    it('hides both charts from a screen reader and leaves the numbers to the table', async () => {
-      const card = section(await render(), 'doelpunten-per-kwartier')
+    it('hides the chart and its key from a screen reader and leaves the numbers to the tables', async () => {
+      const card = await quarterCard()
 
-      expect(card.match(/<div[^>]* aria-hidden="true" class="hf-donut-chart /g)).toHaveLength(2)
-      expect(card.match(/<table[^>]*>.*<\/table>/s)?.[0]).not.toContain('aria-hidden')
+      expect(card).toMatch(/<p aria-hidden="true"><span[^>]*hf-bar-chart-swatch[^>]*><\/span>voor/)
+      expect(card).toMatch(/<div[^>]* aria-hidden="true" class="hf-bar-chart /)
+      expect(card.match(/<table[^>]*>.*<\/table>/s)?.[0]).toContain('voor')
     })
 
-    it('sizes the two rings by their totals, the larger total the full size and none under half', async () => {
-      const card = section(await render(), 'doelpunten-per-kwartier')
-      const scales = [...card.matchAll(/--hf-donut-scale:([\d.]+)/g)].map(([, scale]) => Number(scale))
+    it('heads the columns with the words voor and tegen and a square that is decoration', async () => {
+      const card = await quarterCard()
 
-      expect(card).toContain('hf-donut-chart-group-scaled')
-      expect(scales).toHaveLength(2)
-      expect(Math.max(...scales)).toBe(1)
-      expect(Math.min(...scales)).toBeGreaterThanOrEqual(0.5)
+      for (const [tone, word] of [
+        ['positive', 'voor'],
+        ['negative', 'tegen'],
+      ]) {
+        expect(
+          card.match(
+            new RegExp(
+              `<th[^>]*scope="col"[^>]*><span aria-hidden="true" class="hf-bar-chart-swatch hf-chart-tone-${tone}"></span>${word}</th>`,
+              'g',
+            ),
+          ),
+        ).toHaveLength(2)
+      }
+    })
+
+    it('says so when the last quarter alone has the most goals for and against', async () => {
+      goalsOf([...many(4, true, 80), ...many(3, false, 80), goal(true), goal(false)])
+
+      expect(await quarterCard()).toContain(
+        '<p>Het laatste kwartier levert de meeste doelpunten op: 4 voor en 3 tegen.</p>',
+      )
+    })
+
+    it('says so when only our goals are the most in the last quarter', async () => {
+      goalsOf([...many(4, true, 80), goal(true), ...many(3, false)])
+
+      expect(await quarterCard()).toContain('<p>We scoorden het vaakst in het laatste kwartier: 4 van de 5.</p>')
+    })
+
+    it('says so when only the goals against are the most in the last quarter', async () => {
+      goalsOf([...many(4, false, 80), goal(false), ...many(3, true)])
+
+      expect(await quarterCard()).toContain(
+        '<p>We kregen de meeste tegendoelpunten in het laatste kwartier: 4 van de 5.</p>',
+      )
+    })
+
+    it('says nothing when the last quarter is not the most, also when it shares the highest', async () => {
+      goalsOf([...many(2, true, 80), ...many(2, true), ...many(2, false, 80), ...many(2, false)])
+
+      expect(await quarterCard()).not.toContain('laatste kwartier')
+    })
+
+    it.each([
+      [7, 4, 3],
+      [1, 1, 0],
+    ])('is one sentence with %i goals, with no chart, table or button', async (total, scored, conceded) => {
+      goalsOf([...many(scored, true), ...many(conceded, false)])
+
+      const card = await quarterCard()
+
+      expect(card).toContain(
+        `<p>Van ${total} ${total === 1 ? 'doelpunt' : 'doelpunten'} kennen we de minuut: ${scored} voor en ${conceded} tegen.</p>`,
+      )
+      expect(card).not.toContain('hf-bar-chart')
+      expect(card).not.toContain('<table')
+      expect(card).not.toContain('Na de 80e minuut')
+      expect(await render()).toContain(
+        '<section class="hf-card hf-card-strong" aria-labelledby="doelpunten-per-kwartier">',
+      )
+    })
+
+    it('has the chart from 8 goals', async () => {
+      goalsOf([...many(5, true), ...many(3, false)])
+
+      expect(await quarterCard()).toContain('hf-bar-chart')
     })
 
     it('has the goals for and against per quarter in the table, the six quarters in order', async () => {
@@ -835,12 +930,9 @@ describe('the cards of the theme pages of a season', () => {
         ...table.matchAll(/<tr><th scope="row">([^<]*)<\/th><td[^>]*>(\d+)<\/td><td[^>]*>(\d+)<\/td><\/tr>/g),
       ]
 
-      expect(table).toContain('<span title="Doelpunten">')
-      expect(table).toContain('<span class="hf-visually-hidden">doelpunten</span>')
-      expect(table).toContain('<span class="hf-visually-hidden">tegendoelpunten</span>')
       expect(rows.map(([, quarter, scored, conceded]) => [quarter, scored, conceded])).toEqual([
         ['1–15', '0', '1'],
-        ['16–30', '0', '0'],
+        ['16–30', '1', '1'],
         ['31–45', '3', '0'],
         ['46–60', '0', '0'],
         ['61–75', '1', '0'],
@@ -870,15 +962,15 @@ describe('the cards of the theme pages of a season', () => {
     it('says that extra time is left out when a match in the count went to extra time', async () => {
       vi.mocked(getMatchData).mockResolvedValue({
         ...matchData,
-        matches: matchData.matches.map((match) => (match.goals.length > 0 ? { ...match, extraTime: true } : match)),
+        matches: paddedMatches.map((match) => (match.goals.length > 0 ? { ...match, extraTime: true } : match)),
       })
 
       expect(section(await render(), 'doelpunten-per-kwartier')).toContain(
-        '<p class="hf-meta">Doelpunten in de verlenging tellen niet mee in de tabellen, wel in de twee zinnen erboven.</p>',
+        'Doelpunten in de verlenging tellen niet mee in de grafiek en de tabellen, wel in de zinnen erboven.</p>',
       )
     })
 
-    it('has two sentences under the table with the late goals and the goals in stoppage time, for and against', async () => {
+    it('has two sentences under the tables with the late goals and the goals in stoppage time, for and against', async () => {
       const card = section(await render(), 'doelpunten-per-kwartier')
 
       expect(card).toContain('<p>Na de 80e minuut: 0 voor, 1 tegen. In blessuretijd: 1 voor, 1 tegen.</p>')
@@ -894,7 +986,7 @@ describe('the cards of the theme pages of a season', () => {
         round: 'Eerste ronde',
       }
 
-      vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [...goalMatches, cup] })
+      vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [...paddedMatches, cup] })
 
       expect(section(await render(), 'doelpunten-per-kwartier')).toContain(
         'Na de 80e minuut: 1 voor, 1 tegen. In blessuretijd: 2 voor, 1 tegen.',
@@ -905,10 +997,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says 0, and not a blank, when there is no goal late or in stoppage time', async () => {
-      vi.mocked(getMatchData).mockResolvedValue({
-        ...matchData,
-        matches: [{ ...goalMatches[0]!, goals: [{ ...goalMatches[0]!.goals[0]!, minute: 10, stoppageMinutes: null }] }],
-      })
+      goalsOf(many(8, true))
 
       expect(section(await render(), 'doelpunten-per-kwartier')).toContain(
         'Na de 80e minuut: 0 voor, 0 tegen. In blessuretijd: 0 voor, 0 tegen.',
@@ -922,7 +1011,7 @@ describe('the cards of the theme pages of a season', () => {
     it('leaves the sentence out when only a match that is not in the count went to extra time', async () => {
       vi.mocked(getMatchData).mockResolvedValue({
         ...matchData,
-        matches: matchData.matches.map((match) => (match.goals.length === 0 ? { ...match, extraTime: true } : match)),
+        matches: paddedMatches.map((match) => (match.goals.length === 0 ? { ...match, extraTime: true } : match)),
       })
 
       expect(section(await render(), 'doelpunten-per-kwartier')).not.toContain('verlenging')
@@ -933,7 +1022,10 @@ describe('the cards of the theme pages of a season', () => {
 
       expect(section(await render(), 'doelpunten-per-kwartier')).not.toContain(' kennen we ')
 
-      vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: goalMatches.slice(0, 1) })
+      vi.mocked(getMatchData).mockResolvedValue({
+        ...matchData,
+        matches: [{ ...goalMatches[0]!, goals: many(8, true) }],
+      })
 
       expect(section(await render(), 'doelpunten-per-kwartier')).not.toContain(' kennen we ')
     })
@@ -947,7 +1039,7 @@ describe('the cards of the theme pages of a season', () => {
       const card = section(await render(), 'doelpunten-per-kwartier')
 
       expect(card).toContain('We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.')
-      expect(card).not.toContain('hf-donut-chart')
+      expect(card).not.toContain('hf-bar-chart')
       expect(card).not.toContain('<table')
     })
 

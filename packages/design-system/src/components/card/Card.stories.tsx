@@ -7,7 +7,6 @@ import { BarChart } from '../bar-chart/BarChart'
 import { Button } from '../button/Button'
 import { DataTable } from '../data-table/DataTable'
 import { Disclosure } from '../disclosure/Disclosure'
-import { DonutChart } from '../donut-chart/DonutChart'
 import { Form } from '../form/Form'
 import { Heading } from '../heading/Heading'
 import { Link } from '../link/Link'
@@ -310,26 +309,24 @@ const renderShareable = () => (
         <Heading anchor id="share-strong" level={2}>
           Doelpunten per kwartier
         </Heading>
-        <DonutChart.Group>
-          <DonutChart
-            slices={[
-              { label: '0-15', value: 3 },
-              { label: '16-30', value: 5 },
-              { label: '31-45', value: 2 },
-            ]}
-            title="Voor"
-            tone="positive"
-          />
-          <DonutChart
-            slices={[
-              { label: '0-15', value: 1 },
-              { label: '16-30', value: 2 },
-              { label: '31-45', value: 3 },
-            ]}
-            title="Tegen"
-            tone="negative"
-          />
-        </DonutChart.Group>
+        <BarChart
+          axis={{ labels: ['1–15', '16–30', '31–45'].map((text, index) => ({ at: index + 0.5, text })) }}
+          bars={[
+            [
+              { label: '3', tone: 'positive', value: 3 },
+              { label: '1', tone: 'negative', value: 1 },
+            ],
+            [
+              { label: '5', tone: 'positive', value: 5 },
+              { label: '2', tone: 'negative', value: 2 },
+            ],
+            [
+              { label: '2', tone: 'positive', value: 2 },
+              { label: '3', tone: 'negative', value: 3 },
+            ],
+          ]}
+          max={5}
+        />
       </Card>
     </Page.Main>
   </Page.Body>

@@ -233,8 +233,8 @@ describe('donut-chart.css on paper in Firefox', () => {
 })
 
 describe('the donut chart and what stands with it on the strong surface', () => {
-  // The card Doelpunten per kwartier is strong: two rings, its text and links, and the button
-  // for an image.
+  // A strong card can hold a donut chart, next to its text and links and the button for an
+  // image.
   it.each(['light', 'dark'] as const)('keeps its contrast in %s', (theme) => {
     const background = role('background-surface-strong')[theme]
 

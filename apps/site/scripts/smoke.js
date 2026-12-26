@@ -1410,14 +1410,9 @@ await withEmptyDatabase((database) =>
       assert.equal(pickedTheme.headers.get('location'), `/wedstrijden/${theme}/alle?competitie=eredivisie`)
       assert.equal((await fetch(`${origin}/wedstrijden/${theme}?competitie=onzin`)).status, 404)
     }
-    // The two charts of Doelpunten per kwartier stand side by side, above their tables (#2546).
     const goalsHtml = await (await fetch(`${origin}/wedstrijden/doelpunten`)).text()
     assert.deepEqual(wayOf(goalsHtml, 'wie-scoorden')[0], '/spelers/doelpunten')
     assert.match(wayOf(goalsHtml, 'wie-scoorden')[1], /Naar de doelpuntenmakers$/)
-    assert.match(
-      goalsHtml,
-      /<div class="hf-donut-chart-group hf-donut-chart-group-scaled hf-donut-chart-group-side-by-side">/,
-    )
     assert.match(goalsHtml, /Een gemiste strafschop kennen we alleen als Wikipedia of een verslag hem noemt\./)
     // Doelpunten in een wedstrijd (#1823): the chart with two bars on each of five places, and
     // its table with the same two squares in the headers as the legend.
@@ -1429,6 +1424,9 @@ await withEmptyDatabase((database) =>
     // The made-up cup match has a goal without a minute, so the whole match is left out of the
     // quarters and the card says so.
     const quarters = /id="doelpunten-per-kwartier".*?<\/section>/s.exec(goalsHtml)?.[0] ?? ''
+    // Two bars on each of six quarters, above the two tables (#2616).
+    assert.equal(quarters.match(/hf-bar-chart-slot-pair/g)?.length, 6)
+    assert.equal(quarters.match(/<table/g)?.length, 2)
     assert.match(quarters, /Na de 80e minuut/)
     assert.match(quarters, /Van 1 van de \d+ wedstrijden kennen we de minuten van de doelpunten niet\./)
     assert.match(

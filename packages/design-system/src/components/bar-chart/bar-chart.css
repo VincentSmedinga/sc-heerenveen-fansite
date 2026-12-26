@@ -267,6 +267,15 @@
   }
 
   /*
+   * Tight pairs: the bars stand almost against each other, so each is as wide as it can be and
+   * the numbers above two bars have room next to each other on a phone.
+   */
+  .hf-bar-chart-tight .hf-bar-chart-slot-pair {
+    column-gap: 2px;
+    padding-inline: 1px;
+  }
+
+  /*
    * The key of a bar in a legend and in the header of a table: the colour of the bar and the
    * strength of its tone, as a small square with the corners of the one of a donut chart.
    */

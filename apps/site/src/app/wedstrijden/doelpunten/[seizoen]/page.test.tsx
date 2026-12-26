@@ -134,24 +134,20 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
       '0,00 doelpunten per wedstrijd, door ons in de Beker',
       '0 keer de nul gehouden, in de Beker',
     ])
-    expect(cardOf(html, 'doelpunten-per-kwartier')).toContain('Na de 80e minuut: 0 voor, 0 tegen.')
+    expect(cardOf(html, 'doelpunten-per-kwartier')).toContain(
+      'Van 4 doelpunten kennen we de minuut: 0 voor en 4 tegen.',
+    )
     expect(cardOf(html, 'de-nul-gehouden')).toContain('In 2025/26 hebben we de nul niet gehouden.')
     expect(cardOf(html, 'strafschoppen')).toContain('Geen strafschoppen')
   })
 
-  it('puts the two charts side by side with their tables under them, the text of the numbers', async () => {
+  it('puts the chart above the two tables, the text of the numbers', async () => {
     const card = cardOf(await render(), 'doelpunten-per-kwartier')
 
-    expect(card).toContain(
-      '<div class="hf-donut-chart-group hf-donut-chart-group-scaled hf-donut-chart-group-side-by-side">',
-    )
-    expect(card).not.toContain('hf-donut-chart-with-tables')
-    // Each chart keeps its name, and the charts stay hidden from a screen reader.
-    expect(card.match(/aria-hidden="true" class="hf-donut-chart /g)).toHaveLength(2)
-    expect(card).toContain('>Voor</p>')
-    expect(card).toContain('>Tegen</p>')
-    // The order of the source is the order of reading: the charts, the table, the sentences.
-    expect(card.indexOf('hf-donut-chart-group')).toBeLessThan(card.indexOf('<table'))
+    expect(card.match(/hf-bar-chart-slot-pair/g)).toHaveLength(6)
+    expect(card).toMatch(/<div aria-hidden="true" class="hf-bar-chart /)
+    // The order of the source is the order of reading: the chart, the tables, the sentences.
+    expect(card.indexOf('class="hf-bar-chart ')).toBeLessThan(card.indexOf('<table'))
     expect(card.indexOf('<table')).toBeLessThan(card.indexOf('Na de 80e minuut'))
     expect(card).toContain('Na de 80e minuut: 1 voor, 1 tegen.')
   })
