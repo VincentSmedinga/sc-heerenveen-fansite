@@ -43,14 +43,14 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'De doelpuntenmakers van sc Heerenveen in het seizoen, als echte `table`: iedereen die scoorde, van veel naar weinig doelpunten, met de plaats, de speler en een balk bij de doelpunten.',
+          'De doelpuntenmakers van sc Heerenveen in het seizoen, als echte `table`: iedereen die scoorde, van veel naar weinig doelpunten, met de plaats, de speler en, als de getallen echt verschillen, een balk bij de doelpunten.',
           'Spelers met evenveel doelpunten hebben dezelfde plaats; een korte lijst voegt ze samen in één rij, een lange lijst houdt een rij per speler. Met `figure` telt de lijst iets anders, zoals de assists of de minuten.',
           'Met `secondFigure` krijgt de tabel een tweede kolom met cijfers, zoals de gele en de rode kaarten. De plaats volgt dan beide samen, dus er is geen balk en geen vette kolom.',
           'Met `thirdFigure` komt er een derde kolom bij, zoals het totaal van doelpunten en assists. De plaats volgt dat totaal, dus die kolom is vet.',
           'Met `showMinutesPerGoal` staat naast de doelpunten het cijfer minuten per doelpunt, en zijn beide kolommen te sorteren: op doelpunten met het meeste eerst, zo begint de tabel, en op minuten met het minste eerst. Een speler zonder cijfer staat altijd onderaan. De plaats volgt de kolom die sorteert, met ⋮ bij een gedeelde plaats; zonder cijfer is er bij de minuten geen plaats. Zonder script zijn de koppen gewone tekst en staat de tabel op doelpunten.',
           'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde. Onder de rij staan dan de wedstrijden waarin hij scoorde, als lijst met lijnen: eerst de korte wedstrijdregel, dan de dag met per doelpunt de minuut en de stand erna. Wat we niet weten, laat de regel weg. Een strafschop heeft "str.", met een legenda. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
           'Gaat een lijst over meer seizoenen, dan zegt de dag niet om welk toernooi het ging. Een wedstrijd kan daarom haar `competition` krijgen: die staat achter de dag. Met `matchesCaption` krijgt de lijst onder de rij een eigen naam voor een schermlezer, zoals voor de zeges die een speler besliste.',
-          'De balk is versiering die een schermlezer overslaat, en op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
+          'De balk is versiering die een schermlezer overslaat. Hij staat er alleen als het hoogste getal 6 of meer is en de laatste getoonde rij hoogstens driekwart daarvan (zie de pagina Gegevens tonen), en op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
           'Hij is gebouwd uit `PlaceCell`, `PlayerName` en `Bar`, met de kolommen uit `tableColumns`, in een `Card` onder een kop van niveau 2.',
         ].join('\n'),
       },
@@ -114,7 +114,7 @@ const longNameRows: TopScorersTableRow[] = [
   },
 ]
 
-// Everybody scored once: the same goals, so the same bars and the same place.
+// Everybody scored once: the same goals, so no bars and the same place.
 const equalRows: TopScorersTableRow[] = rows.map((row) => ({ ...row, goals: 1, position: 1 }))
 
 // The short form of a list: players with the same goals share a row, so there is one row for
@@ -323,8 +323,26 @@ export const Long = meta.story({
 })
 
 export const Equal = meta.story({
-  name: 'Gelijke spelers, even lange balken',
+  name: 'Gelijke spelers, zonder balken',
   render: render('32rem', equalRows),
+})
+
+export const CloseNumbers = meta.story({
+  name: 'Getallen dicht bij elkaar, zonder balken',
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.hf-bar')).toBeNull()
+  },
+  render: render(
+    '32rem',
+    [1800, 1764, 1710, 1683, 1656].map((goals, index) => ({
+      goals,
+      players: [rows[index]!.players[0]],
+      position: index + 1,
+      text: `${Math.round(goals / 18)}%`,
+    })),
+    false,
+    tableColumns.playingTimeShare,
+  ),
 })
 
 export const Shared = meta.story({

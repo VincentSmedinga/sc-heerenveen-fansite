@@ -15,3 +15,4 @@
 - **Waarom:** de kaarten ernaast tonen de minuten al.
   Een percentage zegt meteen hoeveel van het seizoen een speler speelde, ook als een seizoen nog maar een paar verslagen heeft.
 - **Alternatieven:** het percentage met een eenheid in `BarList` (`unit="%"`; dan wordt 50 "50%" en niet "50,0%"); de minuten met het percentage erachter (een smalle kaart heeft daar geen ruimte voor); hele percentages (bij een paar wedstrijden zeggen ze te weinig).
+- **Later:** zie _Een ranglijst heeft alleen staven als de getallen echt verschillen_ (26 december 2026, #2650) in `designsysteem/`: een staaf staat er alleen nog als het hoogste getal 6 of meer is en het laatste getoonde hoogstens driekwart daarvan.

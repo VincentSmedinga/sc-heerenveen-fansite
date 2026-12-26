@@ -1,10 +1,16 @@
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
 
 import { formatNumber } from '../../number'
-import { sharesOf } from '../bar/Bar'
+import { rankingSharesOf, sharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
 
 export type BarListProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> & {
+  /**
+   * The list is a ranking of players: it then has bars only when the numbers really differ
+   * (a largest number of 6 or more and a last row of at most three quarters of it). Without
+   * bars the name takes the room and the numbers stand at the end.
+   */
+  ranking?: boolean
   /** The rows, the first on top: a bar is as long as the share of its number in the largest. */
   rows: readonly BarListRow[]
   /** What follows each number in the text of a row, such as `%`; the bars stay as long. */
@@ -60,11 +66,14 @@ const numberText = (value: number, text: string | undefined, unit: string) => te
  * and the number are the text of the list, and the bar is decoration that a screen reader
  * skips (`aria-hidden`), so a reader gets "2003/04, 19". The bars are as long as their share of
  * the largest number, from the same start, so the rows can be compared. A row whose number is
- * not known (`missing`) has a dash and no bar. bar-list.css gives the
- * look. The number column is as wide as the longest number, with room for two digits at least.
+ * not known (`missing`) has a dash and no bar. A `ranking` whose numbers hardly differ has no
+ * bars at all. bar-list.css gives the look. The number column is as wide as the longest number,
+ * with room for two digits at least.
  */
-export const BarList = ({ className, rows, unit = '', wide = false, ...props }: BarListProps) => {
-  const shares = sharesOf(rows.map(({ value }) => value ?? 0))
+export const BarList = ({ className, ranking = false, rows, unit = '', wide = false, ...props }: BarListProps) => {
+  const values = rows.map(({ value }) => value ?? 0)
+  const shares = ranking ? rankingSharesOf(values) : sharesOf(values)
+  const plain = ranking && shares === null
   // The number column is as wide as the longest number, so four digits (minutes) don't spill.
   const digits = Math.max(
     0,
@@ -80,6 +89,7 @@ export const BarList = ({ className, rows, unit = '', wide = false, ...props }: 
       className={classNames(
         'hf-bar-list',
         wide && 'hf-bar-list-wide',
+        plain && 'hf-bar-list-plain',
         totalDigits > 0 && 'hf-bar-list-totals',
         className,
       )}
@@ -102,7 +112,7 @@ export const BarList = ({ className, rows, unit = '', wide = false, ...props }: 
           key={index}
         >
           <span className="hf-bar-list-label">{label}</span>
-          {missing === undefined ? (
+          {plain ? null : missing === undefined ? (
             <span aria-hidden="true" className="hf-bar-list-track">
               <span
                 className="hf-bar-list-fill hf-chart-tone-plain"

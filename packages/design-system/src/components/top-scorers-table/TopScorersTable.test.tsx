@@ -92,7 +92,7 @@ describe('TopScorersTable', () => {
 
   it('shows a row for every player it gets, however long the list is', () => {
     const many = Array.from({ length: 20 }, (_, index) => ({
-      goals: index === 0 ? 2 : 1,
+      goals: index === 0 ? 8 : 1,
       players: [{ id: index, surname: `Speler ${index + 1}` }] as TopScorersTableRow['players'],
       position: index === 0 ? 1 : 2,
     }))
@@ -116,9 +116,9 @@ describe('TopScorersTable', () => {
 
   describe('a row with more than one player', () => {
     const shared: TopScorersTableRow[] = [
-      { goals: 3, players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }], position: 1 },
+      { goals: 6, players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }], position: 1 },
       {
-        goals: 2,
+        goals: 4,
         players: [
           { givenName: 'Gerrit', id: 2, surname: 'Nepper' },
           { id: 3, surname: 'Testvoort' },
@@ -126,7 +126,7 @@ describe('TopScorersTable', () => {
         position: 2,
       },
       {
-        goals: 1,
+        goals: 2,
         players: [
           { givenName: 'Rick', id: 4, surname: 'Demo' },
           { givenName: 'Jan', id: 5, surname: 'Van der Meer' },
@@ -176,8 +176,8 @@ describe('TopScorersTable', () => {
       const cells = (row: number) =>
         [...container.querySelectorAll('tbody tr')[row]!.querySelectorAll('td')].map((cell) => cell.textContent)
 
-      expect(cells(1)).toEqual(['2', '2'])
-      expect(cells(2)).toEqual(['3', '1'])
+      expect(cells(1)).toEqual(['2', '4'])
+      expect(cells(2)).toEqual(['3', '2'])
       expect(barLengths(container)).toEqual(['100', '66.67', '33.33'])
     })
   })
@@ -228,12 +228,31 @@ describe('TopScorersTable', () => {
       expect(container.querySelector('th.hf-bar-head')?.textContent).toBe('doelpunten')
     })
 
-    it('makes equal goals equal bars', () => {
+    it('has no bars for equal goals', () => {
       const { container } = render(
         <TopScorersTable {...props} rows={rows.map((row) => ({ ...row, goals: 3, position: 1 }))} />,
       )
 
-      expect(barLengths(container)).toEqual(['100', '100', '100', '100'])
+      expect(container.querySelector('.hf-bar')).toBeNull()
+    })
+
+    it.each([
+      { bars: false, goals: [5, 2] },
+      { bars: true, goals: [6, 2] },
+      { bars: true, goals: [8, 6] },
+      { bars: false, goals: [8, 7] },
+      { bars: false, goals: [1800, 1656] },
+      { bars: true, goals: [16, 9, 4] },
+    ])('has bars only when the numbers really differ: $goals gives $bars (#2650)', ({ bars, goals }) => {
+      const ranking = goals.map((value, index) => ({
+        goals: value,
+        players: [{ id: index, surname: `Proef ${index}` }] as [{ id: number; surname: string }],
+        position: index + 1,
+      }))
+      const { container } = render(<TopScorersTable {...props} rows={ranking} />)
+
+      expect(container.querySelector('.hf-bar') !== null).toBe(bars)
+      expect(container.querySelector('th.hf-bar-head') !== null).toBe(bars)
     })
 
     it('has no bars and no space for them when nobody has a goal', () => {

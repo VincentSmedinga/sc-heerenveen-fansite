@@ -32,6 +32,7 @@ export function FjouwerCrowdCard({ crowd }: { crowd: FjouwerCrowd }) {
           </Heading>
           <BarList
             aria-label="Het vaakst gekozen spelers, met het deel van de fans"
+            ranking
             rows={crowd.players.map(({ name, percentage }) => ({ label: name, value: percentage }))}
             unit="%"
             wide

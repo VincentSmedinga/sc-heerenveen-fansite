@@ -105,6 +105,11 @@
     text-align: end;
   }
 
+  /* A ranking without bars: the name has the room and the number stands at the end. */
+  .hf-bar-list.hf-bar-list-plain .hf-bar-list-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
   .hf-bar-list-track {
     background-color: var(--hf-card-track, var(--hf-colour-background-bar-track));
     block-size: var(--hf-size-bar-thick);
