@@ -7,3 +7,4 @@
     De 50 zijn de doelpunten in de verslagen die een assist kunnen hebben.
 - **Waarom:** een groot getal leest als compleet.
 - **Alternatieven:** een regel eronder; geen getal.
+- **Later:** zie _Bij een kerngetal "x van y" is x groot en "van y" klein_ (26 december 2026, #2637): in zo'n getal is alleen x groot.

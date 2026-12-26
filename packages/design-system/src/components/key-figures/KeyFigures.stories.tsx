@@ -23,6 +23,7 @@ const meta = preview.meta({
           'Een rij kerngetallen zet twee tot vier grote getallen bovenaan een pagina, zoals bij een speler, zodat de bezoeker in één blik ziet waar het over gaat.',
           'Elk getal staat in een eigen kaart, met een woord en een korte regel die zegt wat het telt; een schermlezer leest elk getal als één zin. Voor feiten met een naam onder elkaar is een `DescriptionList` onder elkaar er.',
           'Een getal blijft op één regel: in een smalle kaart worden de cijfers kleiner.',
+          'Zegt een getal hoeveel we van het geheel kennen, zoals "16 van de 104", dan is alleen het eerste getal groot.',
           'Met `compact` zijn de getallen klein, met alleen het woord eronder, voor een samenvatting boven tabellen. Zet dan onder de rij wat de telling beperkt.',
           'Hij is gebouwd uit `Card` en `Text`.',
         ].join('\n'),
@@ -170,10 +171,27 @@ export const FiguresWithWords = meta.story({
   play: async ({ canvasElement }) => {
     await document.fonts.ready
 
-    for (const number of canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure-number')) {
-      // Nothing sticks out of its card, whether it stays on one line or wraps.
-      await expect(number.scrollWidth).toBeLessThanOrEqual(number.clientWidth + 1)
+    const sizeOf = (element: Element) => Number.parseFloat(getComputedStyle(element).fontSize)
+    const cards = [...canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure')]
+
+    // Nothing sticks out of its card.
+    for (const card of cards) {
+      await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth + 1)
     }
+
+    const [short, long, , plain] = cards.map((card) => card.querySelector('.hf-key-figure-number'))
+    const whole = cards[1]?.querySelector('.hf-key-figure-of')
+    const label = cards[1]?.querySelector('.hf-key-figure-label')
+
+    if (!short || !long || !plain || !whole || !label) {
+      throw new Error('The figures of the story are missing')
+    }
+
+    // The first number is as large as a plain figure, the rest as large as the word.
+    await expect(sizeOf(short)).toBe(sizeOf(plain))
+    await expect(sizeOf(whole)).toBe(sizeOf(label))
+    // A long number is one line.
+    await expect(long.getClientRects()).toHaveLength(1)
   },
   render: () => (
     <div style={{ maxInlineSize: '18rem' }}>
