@@ -14,3 +14,4 @@
 - **Alternatieven:** een eigen kolom met de jaren in een lijst met korte feiten (het ontwerp); de kaart op de keuze van competitie laten volgen; een nieuwe tabel in plaats van `TopScorersTable`.
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaart staat op Historie (`/spelers/historie`), niet meer op `/spelers/cijfers/alle` (#1885, #1890).
 - **Later:** zie _Een top 5 houdt een gelijke stand tot drie namen, en een grotere groep wordt een zin_ (25 december 2026, #2611): niet meer alle spelers die een plaats delen staan erin.
+- **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de kaart staat op Selecties (`/spelers/selecties`).

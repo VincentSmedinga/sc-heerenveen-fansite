@@ -12,3 +12,4 @@
   `/spelers/cijfers` blijft zoals het is.
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): ook de pagina Cijfers van Spelers bestaat niet meer (#1885, #1890).
   Haar kaarten staan op de themapagina's Doelpunten, Speeltijd en Historie.
+- **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de themapagina Historie onder Spelers heet nu Selecties.

@@ -10,3 +10,4 @@
 - **Alternatieven:** "Toon alle" in de kaart.
 - **Niet gebouwd:** een knop voor Doelpunten per land bij één seizoen.
   Die kaart telt alle seizoenen en bestaat niet bij één seizoen.
+- **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): Meeste seizoenen staat op `/spelers/selecties/seizoenen`.

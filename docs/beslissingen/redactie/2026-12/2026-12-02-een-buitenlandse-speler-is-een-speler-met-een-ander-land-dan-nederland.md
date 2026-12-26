@@ -16,3 +16,4 @@
 - **Later:** zie _Herkomst door de jaren en Leeftijd van de selectie tellen de selectie zoals Spelers die toont_ in `site/` (5 december 2026).
   Een speler die we alleen uit een verslag kennen, telt niet meer mee als een betere bron het seizoen heeft, tenzij de redactie de selectie compleet heeft gemaakt.
   Wie buitenlands is, blijft zoals hier staat.
+- **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de kaart staat op Selecties.

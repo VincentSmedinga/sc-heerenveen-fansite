@@ -29,3 +29,4 @@
   `cijfers` blijft een gereserveerd adres.
   De cijfers staan op Doelpunten, Speeltijd en Historie, en de balk van Spelers heeft vijf links in plaats van Cijfers, Overzicht en Zoeken.
 - **Later:** zie _Elke pagina met vijf kaarten of meer heeft de balk "Op deze pagina:"_ (23 december 2026, #2489): `/spelers` heeft meer kaarten en dus de balk.
+- **Later:** zie _Historie onder Spelers heet Selecties_ (26 december 2026): de themapagina Historie onder Spelers heet nu Selecties.
