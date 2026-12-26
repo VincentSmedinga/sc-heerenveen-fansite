@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import AllScoresPage from './page'
 
@@ -7,7 +7,7 @@ import AllScoresPage from './page'
 
 const { loadAllSeasons, readSearchableMatches } = vi.hoisted(() => ({
   loadAllSeasons: vi.fn(),
-  readSearchableMatches: vi.fn(async () => []),
+  readSearchableMatches: vi.fn(),
 }))
 
 vi.mock('#src/theme-data', async (importOriginal) => ({
@@ -28,6 +28,10 @@ const match = (goalsFor: number, competition = 'Eredivisie') => ({
   goalsFor,
   season: '2025/26',
   status: 'played',
+})
+
+beforeEach(() => {
+  readSearchableMatches.mockResolvedValue([])
 })
 
 const render = async (competitie?: string) =>
@@ -54,6 +58,20 @@ describe('the page with every score of all seasons', () => {
     expect(all).toContain('>14 wedstrijden.</p>')
     expect(league).toContain('>13 wedstrijden, in de Eredivisie.</p>')
     expect(league).toContain('href="/wedstrijden/resultaten/alle?competitie=eredivisie#uitslagen-geteld"')
+  })
+
+  it('links each score to the search, for every club and the chosen competition', async () => {
+    const won = { clubSlug: 'testclub', competition: 'Eredivisie', goalsAgainst: 0, goalsFor: 1 }
+    readSearchableMatches.mockResolvedValue([won, { ...won, clubSlug: 'sparta', competition: 'KNVB Beker' }])
+
+    const all = await render()
+    const league = await render('eredivisie')
+
+    expect(readSearchableMatches).toHaveBeenCalledWith('/wedstrijden/resultaten/alle/uitslagen')
+    expect(all).toContain(', toon de 2 wedstrijden met 1–0, winst')
+    expect(all).not.toContain('tegen=')
+    expect(league).toMatch(/href="\/wedstrijden\/zoeken\?[^"]*competitie=eredivisie/)
+    expect(league).toContain(', toon de wedstrijd met 1–0, winst')
   })
 
   it('is not there for an unknown choice', async () => {

@@ -1788,6 +1788,18 @@ describe('the page of a club we played a few times', () => {
     expect(card).toContain(', toon de 2 wedstrijden met 2–0, winst')
   })
 
+  it('takes the chosen competition to the page with every score of a long card', async () => {
+    const page = played(13)
+    vi.mocked(getClubPage).mockResolvedValue({
+      ...page,
+      matches: page.matches.map((match, index) => ({ ...match, goalsFor: index + 1 })),
+    })
+    const league = { competitie: 'eredivisie' }
+
+    expect(await render('testclub')).toContain('href="/tegenstanders/testclub/uitslagen"')
+    expect(await render('testclub', league)).toContain('href="/tegenstanders/testclub/uitslagen?competitie=eredivisie"')
+  })
+
   it('has no card of the results with three matches', async () => {
     expect(await renderPlayed(3)).not.toContain('uitslagen-geteld')
   })

@@ -74,6 +74,25 @@ describe('the page with every score against a club', () => {
     expect(html).toContain('href="/tegenstanders/testclub?competitie=eredivisie#uitslagen-geteld"')
   })
 
+  it('links each score to the search, for this club and the chosen competition', async () => {
+    const won = { clubSlug: 'testclub', competition: 'Eredivisie', goalsAgainst: 0, goalsFor: 1 }
+    clubWith(wins(13))
+    readSearchableMatches.mockResolvedValue([
+      won,
+      { ...won, competition: 'KNVB Beker' },
+      { ...won, clubSlug: 'sparta' },
+    ])
+
+    const all = await render()
+    const league = await render('eredivisie')
+
+    expect(readSearchableMatches).toHaveBeenCalledWith('/tegenstanders/testclub/uitslagen')
+    expect(all).toMatch(/href="\/wedstrijden\/zoeken\?tegen=testclub&amp;[^"]*"/)
+    expect(all).toContain(', toon de 2 wedstrijden met 1–0, winst')
+    expect(league).toMatch(/href="\/wedstrijden\/zoeken\?[^"]*competitie=eredivisie/)
+    expect(league).toContain(', toon de wedstrijd met 1–0, winst')
+  })
+
   it('is not there for a club whose card is whole', async () => {
     clubWith(wins(12))
 
