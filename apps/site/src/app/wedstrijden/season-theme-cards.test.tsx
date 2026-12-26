@@ -147,14 +147,14 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('has the legend of a table under it, and the count last', async () => {
-      const html = await render()
+      const html = await render(eredivisie)
 
       expectInOrder(section(html, 'hoe-de-wedstrijden-verlopen'), [
         '</h2>',
         '<table',
         'class="hf-table-legend"',
         'Na een voorsprong',
-        'Alleen de Eredivisie',
+        'Telt de gespeelde wedstrijden met een uitslag in de Eredivisie.',
       ])
     })
 
@@ -215,10 +215,10 @@ describe('the cards of the theme pages of a season', () => {
 
     expect(shareable).toEqual([
       'verloop-van-het-seizoen',
-      'hoe-de-wedstrijden-verlopen',
       'reeksen',
       'uitslagen-geteld',
-      'per-dag-en-tijd',
+      'hoe-de-wedstrijden-verlopen',
+      'speelmoment',
       'thuis-en-uit',
       'records',
       'doelpunten-per-kwartier',
@@ -1129,17 +1129,18 @@ describe('the cards of the theme pages of a season', () => {
   describe('how the matches go', () => {
     // The test data has three played matches in the Eredivisie, two with goals: round 8 (2-0,
     // ours at 34' and 45+1') and round 9 (2-2, theirs at 12', ours at 40' and 63', theirs at
-    // 90+3'). The cup tie does not count. So we scored first once and they once; at half-time
-    // we are ahead once and level once; we led in round 9 and did not win it.
+    // 90+3'). The choice is the Eredivisie, so the cup tie does not count. So we scored first
+    // once and they once; at half-time we are ahead once and level once; we led in round 9 and
+    // did not win it.
     const tableRows = (table: string) =>
       [...table.matchAll(/<tr><th scope="row">([^<]*)<\/th>((?:<td[^>]*>\d+<\/td>)+)<\/tr>/g)].map(
         ([, header, cells]) => [header, ...[...(cells ?? '').matchAll(/>(\d+)</g)].map(([, cell]) => cell)],
       )
     const tables = async () =>
-      section(await render(), 'hoe-de-wedstrijden-verlopen').match(/<table.*?<\/table>/gs) ?? []
+      section(await render(eredivisie), 'hoe-de-wedstrijden-verlopen').match(/<table.*?<\/table>/gs) ?? []
 
     it('has two tables and no chart', async () => {
-      const card = section(await render(), 'hoe-de-wedstrijden-verlopen')
+      const card = section(await render(eredivisie), 'hoe-de-wedstrijden-verlopen')
 
       expect(card.match(/<table/g)).toHaveLength(2)
       expect(card).not.toContain('hf-form-chart')
@@ -1175,7 +1176,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('explains the abbreviations of the columns in a line under the tables and the sentences', async () => {
-      const card = section(await render(), 'hoe-de-wedstrijden-verlopen')
+      const card = section(await render(eredivisie), 'hoe-de-wedstrijden-verlopen')
 
       expect(legendsOf(card)).toEqual(['gespeeld, winst, gelijk, verlies, punten'])
       expect(card.lastIndexOf('</table>')).toBeLessThan(card.indexOf('class="hf-table-legend"'))
@@ -1183,7 +1184,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says in how many matches we won after trailing and did not win after leading', async () => {
-      const card = section(await render(), 'hoe-de-wedstrijden-verlopen')
+      const card = section(await render(eredivisie), 'hoe-de-wedstrijden-verlopen')
 
       // The two sentences stand in one paragraph.
       expect(card).toContain(
@@ -1217,7 +1218,7 @@ describe('the cards of the theme pages of a season', () => {
 
       vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [comeback, comeback, comeback] })
 
-      const card = section(await render(), 'hoe-de-wedstrijden-verlopen')
+      const card = section(await render(eredivisie), 'hoe-de-wedstrijden-verlopen')
 
       expect(card).toContain(
         '<p>Na een achterstand wonnen we 3 wedstrijden. Na een voorsprong lieten we nog geen winst liggen.</p>',
@@ -1225,7 +1226,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says how many of the played league matches it is based on, and the cup does not count', async () => {
-      expect(section(await render(), 'hoe-de-wedstrijden-verlopen')).toContain(
+      expect(section(await render(eredivisie), 'hoe-de-wedstrijden-verlopen')).toContain(
         'Van 1 van de 3 wedstrijden kennen we de doelpunten niet.',
       )
     })
@@ -1246,7 +1247,7 @@ describe('the cards of the theme pages of a season', () => {
         ['Gelijk', '0', '0', '0', '0', '0'],
         ['Achter', '0', '0', '0', '0', '0'],
       ])
-      expect(section(await render(), 'hoe-de-wedstrijden-verlopen')).not.toContain(' kennen we ')
+      expect(section(await render(eredivisie), 'hoe-de-wedstrijden-verlopen')).not.toContain(' kennen we ')
     })
 
     it('says that the first goal is unknown for a match where both clubs scored in the same minute', async () => {
@@ -1259,10 +1260,10 @@ describe('the cards of the theme pages of a season', () => {
         ),
       })
 
-      const card = section(await render(), 'hoe-de-wedstrijden-verlopen')
+      const card = section(await render(eredivisie), 'hoe-de-wedstrijden-verlopen')
 
       expect(card).toMatch(
-        /Alleen de Eredivisie\. Van \d+ van de \d+ wedstrijden kennen we de doelpunten niet\. Van 1 wedstrijd kennen we het eerste doelpunt niet\./,
+        /uitslag in de Eredivisie\.<\/p><p class="hf-meta">Van \d+ van de \d+ wedstrijden kennen we de doelpunten niet\. Van 1 wedstrijd kennen we het eerste doelpunt niet\./,
       )
       expect(tableRows((await tables())[0] ?? '')).toEqual([
         ['Wij', '1', '1', '0', '0', '3'],
@@ -1271,7 +1272,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('leaves the sentence about the first goal out when every first goal is known', async () => {
-      expect(section(await render(), 'hoe-de-wedstrijden-verlopen')).not.toContain('niet te zien wie')
+      expect(section(await render(eredivisie), 'hoe-de-wedstrijden-verlopen')).not.toContain('niet te zien wie')
     })
 
     it('says so in a sentence, with no table, when there is no match with goals', async () => {
@@ -1280,11 +1281,24 @@ describe('the cards of the theme pages of a season', () => {
         matches: matchData.matches.map((match) => ({ ...match, goals: [] })),
       })
 
-      const card = section(await render(), 'hoe-de-wedstrijden-verlopen')
+      const card = section(await render(eredivisie), 'hoe-de-wedstrijden-verlopen')
 
       expect(card).toContain('We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.')
       expect(card).not.toContain('<table')
       expect(card).not.toContain(' kennen we ')
+    })
+
+    it('counts the cup tie too with all matches, and says which matches it counts', async () => {
+      const card = section(await render(), 'hoe-de-wedstrijden-verlopen')
+
+      expect(card).toContain('Telt de gespeelde wedstrijden met een uitslag in alle competities.')
+      expect(card).toContain('Van 2 van de 4 wedstrijden kennen we de doelpunten niet.')
+    })
+
+    it('does not say "dit seizoen" over all seasons without a goal with a minute', () => {
+      const html = cardAlone(<MatchFlowCard matches={[]} since="1990/91" surface="soft" />)
+
+      expect(html).toContain('We hebben nog geen doelpunten met een minuut.')
     })
 
     it('says so in a sentence for a season without matches, and has no button for an image', () => {
@@ -1298,7 +1312,7 @@ describe('the cards of the theme pages of a season', () => {
       vi.spyOn(console, 'error').mockImplementation(() => undefined)
       vi.mocked(getMatchData).mockRejectedValue(new Error('down'))
 
-      expect(await render()).not.toContain('hoe-de-wedstrijden-verlopen')
+      expect(await render(eredivisie)).not.toContain('hoe-de-wedstrijden-verlopen')
     })
   })
 
@@ -1626,7 +1640,6 @@ describe('the choice between all the matches and the Eredivisie on the cards of 
     // Records and De nul gehouden name the competition of a match.
     for (const id of [
       'verloop-van-het-seizoen',
-      'hoe-de-wedstrijden-verlopen',
       'reeksen',
       'uitslagen-geteld',
       'thuis-en-uit',

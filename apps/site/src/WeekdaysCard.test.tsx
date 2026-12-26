@@ -23,7 +23,7 @@ const played = (matchDate: string, values: Partial<PublicMatch> = {}) =>
 const html = (element: Parameters<typeof renderToStaticMarkup>[0]) => withoutIcons(renderToStaticMarkup(element))
 const plain = (markup: string) => markup.replaceAll(/<[^>]*>/g, ' ').replaceAll(/\s+/g, ' ')
 
-describe('the card Per dag en tijd', () => {
+describe('the card Speelmoment', () => {
   const matches = [played('2026-10-24'), played('2026-10-25')]
 
   it('has a caption, the day as the header of its row and a legend with the short columns', () => {
@@ -35,8 +35,8 @@ describe('the card Per dag en tijd', () => {
     expect(card).toContain('<th scope="row">Zaterdag</th>')
     expect(card).toContain('<th scope="row">Zondag</th>')
     expect(plain(card)).toContain('gespeeld winst gelijk verlies punten per wedstrijd')
-    expect(card).toContain('id="per-dag-en-tijd"')
-    expect(plain(card)).toContain('Per dag en tijd')
+    expect(card).toContain('id="speelmoment"')
+    expect(plain(card)).toContain('Speelmoment')
   })
 
   it('has no points per match for a cup match, and a column for them without', () => {

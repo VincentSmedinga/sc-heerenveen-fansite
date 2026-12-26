@@ -9,3 +9,5 @@
 - **Waarom:** de acht keuzes voor de dag en de twaalf voor het uur passen op een telefoon niet als knoppen naast elkaar.
   De afbeelding is een kopie van de kaart, en die kopie neemt niet over wat er in een keuzelijst is gekozen.
 - **Alternatieven:** een `SegmentedControl` met samengevoegde dagen, waarin je woensdag niet apart kunt kiezen; de keuzelijst in de afbeelding laten staan (dan zegt ze "Alle tijden" boven een gefilterde tabel).
+- **Later:** de kaart heet sinds 26 december 2026 "Speelmoment" (#2700).
+  Zie [Per dag en tijd heet Speelmoment](2026-12-26-per-dag-en-tijd-heet-speelmoment.md).

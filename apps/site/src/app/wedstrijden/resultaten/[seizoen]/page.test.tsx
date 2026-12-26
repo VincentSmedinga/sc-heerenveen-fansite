@@ -8,6 +8,7 @@ import { getAllMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import { getReportAddresses } from '#src/report-data'
 import { matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
+import { themeMatches } from '#src/test-theme-matches'
 import { withoutIcons } from '#src/without-icons'
 
 import SeasonResultsPage, { generateMetadata } from './page'
@@ -79,13 +80,14 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/resultaten/2025-26', () => {
-  it('has the theme as its only h1, then the five cards as h2, in the order of a phone, and no groups', async () => {
+  it('has the theme as its only h1, then the six cards as h2, in the order of a phone, and no groups', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
       '1 ',
       '2 uitslagen-geteld',
-      '2 per-dag-en-tijd',
+      '2 hoe-de-wedstrijden-verlopen',
+      '2 speelmoment',
       '2 thuis-en-uit',
       '2 records',
       '2 tegen-wie',
@@ -100,7 +102,7 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
     expect(sections.map(([, label]) => label)).toEqual([
-      'De uitslagen en de dagen en tijden',
+      'De uitslagen, het wedstrijdverloop en het speelmoment',
       'Thuis en uit, de records en de tegenstanders',
     ])
     expect(html.indexOf('id="uitslagen-geteld"')).toBeLessThan(sections[1]!.index)
@@ -137,27 +139,40 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
     expect(cardOf(html, 'records')).not.toContain('Vorig Seizoen FC')
   })
 
-  describe('the card Per dag en tijd', () => {
+  it('has the card Hoe de wedstrijden verlopen, with its two tables side by side', async () => {
+    // These matches have the minute of every goal, which the two tables need.
+    vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: themeMatches })
+
+    const card = cardOf(await render(), 'hoe-de-wedstrijden-verlopen')
+    const rows = [...card.matchAll(/<th scope="row">([^<]+)<\/th>/g)].map(([, name]) => name)
+
+    expect(card).toContain('<div class="hf-data-table-beside">')
+    expect(rows).toEqual(['Wij', 'Zij', 'Voor', 'Gelijk', 'Achter'])
+    expect(card).toContain('Telt de gespeelde wedstrijden met een uitslag in')
+  })
+
+  describe('the card Speelmoment', () => {
     // The matches are on Saturday 20 September (a win), Saturday 4 October (a draw) and
     // Tuesday 28 October (a defeat in the cup).
     const rowsOf = (html: string) =>
-      [...cardOf(html, 'per-dag-en-tijd').matchAll(/<tr><th scope="row">([^<]*)<\/th>(.*?)<\/tr>/g)].map(
+      [...cardOf(html, 'speelmoment').matchAll(/<tr><th scope="row">([^<]*)<\/th>(.*?)<\/tr>/g)].map(
         ([, day, cells]) => [day, ...[...(cells ?? '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(([, cell]) => cell)],
       )
 
-    it('comes after Uitslagen geteld, with the day as the header of its row and the days in a fixed order', async () => {
+    it('comes after Hoe de wedstrijden verlopen, with the day as the header of its row and the days in a fixed order', async () => {
       const html = await render()
 
-      expect(html.indexOf('id="uitslagen-geteld"')).toBeLessThan(html.indexOf('id="per-dag-en-tijd"'))
-      expect(html.indexOf('id="per-dag-en-tijd"')).toBeLessThan(html.indexOf('id="thuis-en-uit"'))
-      expect(cardOf(html, 'per-dag-en-tijd')).toContain('De uitslagen van sc Heerenveen per dag van de week in 2025/26')
+      expect(html.indexOf('id="uitslagen-geteld"')).toBeLessThan(html.indexOf('id="hoe-de-wedstrijden-verlopen"'))
+      expect(html.indexOf('id="hoe-de-wedstrijden-verlopen"')).toBeLessThan(html.indexOf('id="speelmoment"'))
+      expect(html.indexOf('id="speelmoment"')).toBeLessThan(html.indexOf('id="thuis-en-uit"'))
+      expect(cardOf(html, 'speelmoment')).toContain('De uitslagen van sc Heerenveen per dag van de week in 2025/26')
       // The matches are in another order than the week, and the days stand in the order of it.
       expect(rowsOf(html).map(([day]) => day)).toEqual(['Dinsdag', 'Zaterdag'])
     })
 
     it('counts the days of all the matches, without points where the cup is among them', async () => {
       const html = await render()
-      const card = cardOf(html, 'per-dag-en-tijd')
+      const card = cardOf(html, 'speelmoment')
 
       expect(rowsOf(html)).toEqual([
         ['Dinsdag', '1', '0', '0', '1'],
@@ -173,13 +188,13 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
       const cup = await render({ competitie: 'beker' })
 
       expect(rowsOf(league)).toEqual([['Zaterdag', '2', '1', '1', '0', '2,00']])
-      expect(cardOf(league, 'per-dag-en-tijd')).toContain('in de Eredivisie.')
+      expect(cardOf(league, 'speelmoment')).toContain('in de Eredivisie.')
       expect(rowsOf(cup)).toEqual([['Dinsdag', '1', '0', '0', '1']])
-      expect(cardOf(cup, 'per-dag-en-tijd')).toContain('in de KNVB Beker en de Johan Cruijff Schaal.')
+      expect(cardOf(cup, 'speelmoment')).toContain('in de KNVB Beker en de Johan Cruijff Schaal.')
     })
 
     it('has the button for an image, as the cards beside it do', async () => {
-      expect(cardOf(await render(), 'per-dag-en-tijd')).toContain('data-hf-card-share')
+      expect(cardOf(await render(), 'speelmoment')).toContain('data-hf-card-share')
     })
   })
 
@@ -319,7 +334,7 @@ describe('the bar "Op deze pagina:" of another season', () => {
   it('follows the cards of the season', async () => {
     const bar = await Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }), searchParams: Promise.resolve({}) })
 
-    expect(expectShortcuts(bar, await render())).toBe(5)
+    expect(expectShortcuts(bar, await render())).toBe(6)
   })
 
   it('counts the cards of the chosen competition', async () => {
@@ -328,7 +343,7 @@ describe('the bar "Op deze pagina:" of another season', () => {
       searchParams: Promise.resolve({ competitie: 'beker' }),
     })
 
-    expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(5)
+    expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(6)
   })
 })
 

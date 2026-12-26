@@ -10,7 +10,6 @@ import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchData, getMatchSeasons, getPlacePerRound } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
-import { themeMatches } from '#src/test-theme-matches'
 import { withoutIcons } from '#src/without-icons'
 
 import OtherSeasonThemePage, { generateMetadata } from './page'
@@ -94,14 +93,13 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/seizoen/2025-26', () => {
-  it('has the theme as its only h1, then the five cards as h2, in the order of a phone', async () => {
+  it('has the theme as its only h1, then the four cards as h2, in the order of a phone', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
       '1 ',
       '2 verloop-van-het-seizoen',
       '2 verloop-op-de-ranglijst',
-      '2 hoe-de-wedstrijden-verlopen',
       '2 reeksen',
       '2 meer-van-het-seizoen',
     ])
@@ -111,7 +109,7 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
     expect(getPlacePerRound).toHaveBeenCalledExactlyOnceWith('2025/26')
   })
 
-  it('has three cards in the wide column and two in the side column, each a section with a name', async () => {
+  it('has two cards in the wide column and two in the side column, each a section with a name', async () => {
     const html = await render()
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
@@ -119,7 +117,7 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
       'Het seizoen in de competitie',
       'De reeksen en meer van het seizoen',
     ])
-    expect(html.indexOf('id="hoe-de-wedstrijden-verlopen"')).toBeLessThan(sections[1]!.index)
+    expect(html.indexOf('id="verloop-op-de-ranglijst"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="reeksen"')).toBeGreaterThan(sections[1]!.index)
     expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(sections[0]!.index)
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-side)')
@@ -160,7 +158,6 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
       expect(cardOf(html, id), id).toMatch(/<p class="hf-meta">Alleen de Eredivisie<\/p>$/)
     }
 
-    expect(cardOf(html, 'hoe-de-wedstrijden-verlopen')).toMatch(/<p class="hf-meta">Alleen de Eredivisie[^<]*<\/p>$/)
     expect(cardOf(html, 'reeksen')).toMatch(/<p class="hf-meta">Alle wedstrijden van het seizoen<\/p>$/)
   })
 
@@ -173,20 +170,8 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
 
     expect(html).toContain('<section class="hf-card hf-card-shareable" aria-labelledby="verloop-van-het-seizoen">')
     expect(html).toContain('<section class="hf-card" aria-labelledby="verloop-op-de-ranglijst">')
-    expect(html).toContain('aria-labelledby="hoe-de-wedstrijden-verlopen"')
-    expect(html).not.toMatch(/hf-card-soft[^>]*aria-labelledby="(?:verloop|hoe)/)
+    expect(html).not.toMatch(/hf-card-soft[^>]*aria-labelledby="verloop/)
     expect(html).toContain('<section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="reeksen">')
-  })
-
-  it('has the two tables of the flow side by side, with Wij and Zij under Eerste doelpunt', async () => {
-    // These matches have the minute of every goal, which the two tables need.
-    vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: themeMatches })
-
-    const card = cardOf(await render(), 'hoe-de-wedstrijden-verlopen')
-    const rows = [...card.matchAll(/<th scope="row">([^<]+)<\/th>/g)].map(([, name]) => name)
-
-    expect(card).toContain('<div class="hf-data-table-beside">')
-    expect(rows).toEqual(['Wij', 'Zij', 'Voor', 'Gelijk', 'Achter'])
   })
 
   it('has no card Verloop op de ranglijst for a season without the results of all clubs', async () => {
@@ -195,7 +180,7 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
     const html = await render()
 
     expect(html).not.toContain('verloop-op-de-ranglijst')
-    expect(html).toContain('id="hoe-de-wedstrijden-verlopen"')
+    expect(html).toContain('id="verloop-van-het-seizoen"')
   })
 
   it('logs and leaves that card out when the results can not be read', async () => {
@@ -287,6 +272,6 @@ describe('the bar "Op deze pagina:" of another season', () => {
   it('follows the cards of the season', async () => {
     const bar = await Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }) })
 
-    expect(expectShortcuts(bar, await render())).toBe(5)
+    expect(expectShortcuts(bar, await render())).toBe(4)
   })
 })

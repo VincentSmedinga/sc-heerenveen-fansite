@@ -1234,8 +1234,12 @@ export function homeAwayOf(
  * the score after each minute is enough for that: the other order within a minute can only make
  * the score pass through other values in between, never take away one after the whole minute.
  */
-export function matchFlowOf(matches: PublicMatch[], pointsPerWin: PointsPerWin = 3): MatchFlow {
-  const played = matches.filter((match) => countsFor(match.competition, 'league') && match.status === 'played')
+export function matchFlowOf(
+  matches: PublicMatch[],
+  pointsPerWin: PointsPerWin = 3,
+  choice: CompetitionChoice = 'all',
+): MatchFlow {
+  const played = playedMatchesOf(matches, choice)
   // The flow reads the order of the goals, so a goal without a minute (the old fansite) says
   // nothing about it: the match is left out, as one without goals.
   const known = played.filter(hasKnownMinutes)

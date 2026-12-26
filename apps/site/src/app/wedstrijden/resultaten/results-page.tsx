@@ -8,7 +8,7 @@ import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, homeAwayOf } from '#src/matches'
 import { scoreCountsCard } from '#src/matchShortcuts'
-import { ExtremesCard, HomeAwayCard, ScoreCountsCard, SourceCredit } from '#src/MatchViews'
+import { ExtremesCard, HomeAwayCard, MatchFlowCard, ScoreCountsCard, SourceCredit } from '#src/MatchViews'
 import {
   cardNodes,
   contentPage,
@@ -43,15 +43,15 @@ export const resultsMetadata = (season: string): Promise<Metadata> =>
  * Resultaten of a season: `/wedstrijden/resultaten` for the current season and
  * `/wedstrijden/resultaten/2025-26` for another, which is what the two routes render. It is a
  * theme page (see ThemePage): the choices are the season and the competition, the key figures
- * count the results, the wide column has Uitslagen geteld and Per dag en tijd and the side
- * column Thuis en uit, Records and the card with the link "Tegen wie?". The line under the key
- * figures counts all seasons and links to them (see `sinceLine`). The figures and the cards
- * count all the matches, or those of one choice of competition; a choice without a match in
- * the season counts them all. A season until 1994/95 counts two points for a win (see
- * `pointsOfSeason`). A season that is over has its cards put the season on the image. A season
- * without a played match has a sentence in place of the figures and the cards. A season that
- * we have no matches of and a value of `?competitie=` that is not known, or given twice, are
- * the page "niet gevonden".
+ * count the results, the wide column has Uitslagen geteld, Hoe de wedstrijden verlopen and
+ * Speelmoment and the side column Thuis en uit, Records and the card with the link "Tegen
+ * wie?". The line under the key figures counts all seasons and links to them (see `sinceLine`).
+ * The figures and the cards count all the matches, or those of one choice of competition; a
+ * choice without a match in the season counts them all. A season until 1994/95 counts two
+ * points for a win (see `pointsOfSeason`). A season that is over has its cards put the season
+ * on the image. A season without a played match has a sentence in place of the figures and the
+ * cards. A season that we have no matches of and a value of `?competitie=` that is not known,
+ * or given twice, are the page "niet gevonden".
  */
 export async function ResultsPage({ searchParams, season }: { searchParams: Promise<SearchParams>; season: string }) {
   return contentPage(await readResultsPage(season, parseCompetition((await searchParams)[competitionParam])))
@@ -121,8 +121,13 @@ const readResultsPage = cache(async (season: string, chosen: CompetitionChoice |
       }),
     ),
     pageCard(
-      'per-dag-en-tijd',
-      'Per dag en tijd',
+      'hoe-de-wedstrijden-verlopen',
+      'Wedstrijdverloop',
+      MatchFlowCard({ competition, matches: data.matches, points, season: imageSeason, surface: 'default' }),
+    ),
+    pageCard(
+      'speelmoment',
+      'Speelmoment',
       WeekdaysCard({ competition, matches: data.matches, points, season: imageSeason, surface: 'default' }),
     ),
   )
@@ -165,7 +170,7 @@ const readResultsPage = cache(async (season: string, chosen: CompetitionChoice |
         path: resultsPath,
         since: seasons.at(-1) ?? season,
       })}
-      main={{ cards: cardNodes(main), label: 'De uitslagen en de dagen en tijden' }}
+      main={{ cards: cardNodes(main), label: 'De uitslagen, het wedstrijdverloop en het speelmoment' }}
       side={{ cards: cardNodes(side), label: 'Thuis en uit, de records en de tegenstanders' }}
       theme="Resultaten"
     />

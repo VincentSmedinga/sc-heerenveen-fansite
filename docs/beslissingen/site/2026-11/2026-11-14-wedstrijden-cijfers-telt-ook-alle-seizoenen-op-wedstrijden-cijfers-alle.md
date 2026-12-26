@@ -28,3 +28,5 @@
 - **Later:** zie _Toeschouwers toont bij alle seizoenen het gemiddelde per seizoen_ (#1820): Toeschouwers heeft bij alle seizoenen weer een grafiek, nu een punt per seizoen.
 - **Later:** #2072 (13 december 2026) haalt `allSeasonsPages` uit `SiteNavigation`.
   In het hoofdmenu staat geen themapagina, dus alleen de balk onder het menu neemt "Alle seizoenen" mee.
+- **Later:** de kaart Hoe de wedstrijden verlopen staat sinds 26 december 2026 op Resultaten en telt daar de wedstrijden van de gekozen competitie (#2700).
+  Zie [Hoe de wedstrijden verlopen staat op Resultaten](../2026-12/2026-12-26-hoe-de-wedstrijden-verlopen-staat-op-resultaten.md).

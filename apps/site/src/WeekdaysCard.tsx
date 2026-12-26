@@ -167,12 +167,12 @@ export function WeekdaysCard({
 
   return (
     <Card
-      aria-labelledby="per-dag-en-tijd"
+      aria-labelledby="speelmoment"
       shareable={imageCredit(rows.length > 0, scopeOf(season, since), matches)}
       surface={surface}
     >
-      <Heading anchor id="per-dag-en-tijd" level={2}>
-        Per dag en tijd
+      <Heading anchor id="speelmoment" level={2}>
+        Speelmoment
       </Heading>
       {rows.length === 0 ? (
         <Text>{noResultsSentence(season)}</Text>

@@ -38,3 +38,5 @@
   De kolom gelijk heet nu G gelijk in plaats van GL.
 - **Later:** sinds 30 november 2026 telt de kaart in een seizoen in de Eerste divisie de wedstrijden daarvan (#1783).
   Zie _Een seizoen in de Eerste divisie telt en heet Eerste divisie_ in `site/`.
+- **Later:** de kaart Hoe de wedstrijden verlopen staat sinds 26 december 2026 op Resultaten en telt daar de wedstrijden van de gekozen competitie (#2700).
+  Zie [Hoe de wedstrijden verlopen staat op Resultaten](../../site/2026-12/2026-12-26-hoe-de-wedstrijden-verlopen-staat-op-resultaten.md).

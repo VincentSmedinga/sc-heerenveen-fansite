@@ -113,17 +113,22 @@ const noTimedGoals = ({
   known,
   played,
   season,
+  since,
   timed,
 }: {
   known: number
   played: number
   season: string | undefined
+  /** The first season of a card of all seasons. */
+  since?: string | undefined
   timed: boolean
 }) =>
   (timed ? missingData(known, played, 'de minuten van de doelpunten') : undefined) ??
-  (season === undefined
-    ? 'We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.'
-    : `Van ${season} kennen we geen doelpunten met een minuut.`)
+  (season !== undefined
+    ? `Van ${season} kennen we geen doelpunten met een minuut.`
+    : since !== undefined
+      ? 'We hebben nog geen doelpunten met een minuut.'
+      : 'We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.')
 
 /**
  * The short credit of a small card for the source of its matches: Wikipedia, or Wikipedia and
@@ -884,11 +889,13 @@ export function MatchesCard({
 }
 
 /**
- * The card of the theme page Seizoen on how the matches of the league go: what happens after
+ * The card of the theme page Resultaten on how the matches of the choice go: what happens after
  * the first goal and after the score at half-time, each as a table of results and points, and
  * under them in how many matches sc Heerenveen won after trailing and did not win after
  * leading. Under those, sentences say of how many matches we don't know the goals, and of how
- * many the first goal, because both clubs scored in the same minute. Without a match with known
+ * many the first goal, because both clubs scored in the same minute. It counts the matches of
+ * the competition chosen, of one season or, with `since`, of all seasons, and says which under
+ * the tables; `points` is how it counts them (see `HomeAwayCard`). Without a match with known
  * goals it is a sentence for visitors and no tables.
  *
  * The two tables stand next to each other where the card is wide enough (see DataTable.More,
@@ -898,22 +905,30 @@ export function MatchesCard({
  * which a line under the tables says for a season that gave two points for a win.
  */
 export function MatchFlowCard({
+  competition = 'all',
   matches,
   points = threePoints,
   season,
+  since,
   surface,
 }: {
+  competition?: CompetitionChoice
   matches: PublicMatch[]
   points?: PointsCount
   season?: string | undefined
+  since?: string | undefined
   /** White in a wide column. */
   surface: 'default' | 'soft'
 }) {
   const { atHalfTime, firstGoal, known, notWonAfterLead, played, unknownFirstGoal, wonAfterTrailing } = matchFlowOf(
     matches,
     points.perWin,
+    competition,
   )
-  const league = leagueOf(matches)
+  const counts = competitionWords(
+    competition,
+    matches.map((match) => match.competition),
+  )
   // A season that is over names itself where a sentence says that something did not happen,
   // once: the sentence after one that named it does not repeat it.
   const noWinAfterTrailing =
@@ -928,14 +943,14 @@ export function MatchFlowCard({
   return (
     <Card
       aria-labelledby="hoe-de-wedstrijden-verlopen"
-      shareable={imageCredit(known > 0, season, matches)}
+      shareable={imageCredit(known > 0, scopeOf(season, since), matches)}
       surface={surface}
     >
       <Heading anchor id="hoe-de-wedstrijden-verlopen" level={2}>
         Hoe de wedstrijden verlopen
       </Heading>
       {known === 0 ? (
-        <Text>{noTimedGoals({ known, played, season, timed: hasTimedGoals(matches, 'league') })}</Text>
+        <Text>{noTimedGoals({ known, played, season, since, timed: hasTimedGoals(matches, competition) })}</Text>
       ) : (
         <>
           {/* Every column always shows, so no button: only the two tables side by side. */}
@@ -974,9 +989,9 @@ export function MatchFlowCard({
           </Text>
         </>
       )}
+      <Text appearance="meta">{`Telt de gespeelde wedstrijden met een uitslag in ${counts}.`}</Text>
       <BasedOn
         known={known === 0 ? played : known}
-        limits={[`alleen de ${league}`]}
         missing={[
           unknownFirstGoal > 0 &&
             `Van ${unknownFirstGoal === 1 ? '1 wedstrijd' : `${formatNumber(unknownFirstGoal)} wedstrijden`} kennen we het eerste doelpunt niet.`,

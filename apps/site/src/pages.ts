@@ -24,7 +24,7 @@ export const pages = [
   },
   {
     description:
-      'Het verloop van dit seizoen van sc Heerenveen 1: de plek, de punten, de reeksen en hoe de wedstrijden verliepen. Bron: de Nederlandse Wikipedia.',
+      'Het verloop van dit seizoen van sc Heerenveen 1: de plek, de punten en de reeksen. Bron: de Nederlandse Wikipedia.',
     path: '/wedstrijden/seizoen',
   },
   {

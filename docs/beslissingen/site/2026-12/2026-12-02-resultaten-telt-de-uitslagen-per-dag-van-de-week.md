@@ -22,3 +22,5 @@
 - **Alternatieven:** maandag tot en met donderdag als één rij (vier rijen); de dag uit het aanvangsuur halen waar het er is (het mist bij een deel, en een tijdzone kan de dag verschuiven); een zin die de beste of de slechtste dag noemt (kan later).
 - **Later:** de kaart heet sinds 16 december 2026 "Per dag en tijd" en telt ook per uur van de aftrap (#2155), zie _Resultaten telt de uitslagen ook per uur van de aftrap_ en de drie beslissingen daarna.
   De dag komt nog steeds uit de datum, en de tabel met de dagen houdt haar rijen en kolommen.
+- **Later:** de kaart heet sinds 26 december 2026 "Speelmoment" (#2700).
+  Zie [Per dag en tijd heet Speelmoment](2026-12-26-per-dag-en-tijd-heet-speelmoment.md).

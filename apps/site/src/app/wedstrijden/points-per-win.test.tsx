@@ -193,7 +193,7 @@ describe('the pages of a season until 1994/95', () => {
   })
 
   it('counts two for a win in Hoe de wedstrijden verlopen, and says so under the tables', async () => {
-    const card = cardOf(await seasonPage.season('1994/95'), 'hoe-de-wedstrijden-verlopen')
+    const card = cardOf(await seasonPage.results('1994/95', 'eredivisie'), 'hoe-de-wedstrijden-verlopen')
 
     expect(rowsOf(card)[0]).toEqual(['Wij', '2', '1', '1', '0', '3'])
     expect(textOf(card)).toContain('Punten: 2 voor winst en 1 voor gelijk.')
@@ -237,7 +237,7 @@ describe('the pages of a season from 1995/96 on', () => {
     expect(textOf(chart)).toContain('W winst (3 punten)')
     expect(rowsOf(chart).map(([, , points]) => points)).toEqual(['3', '1'])
     expect(keyFiguresOf(season).at(-1)).toBe('4 punten, in de Eredivisie')
-    expect(rowsOf(cardOf(season, 'hoe-de-wedstrijden-verlopen'))[0]).toEqual(['Wij', '2', '1', '1', '0', '4'])
+    expect(rowsOf(cardOf(results, 'hoe-de-wedstrijden-verlopen'))[0]).toEqual(['Wij', '2', '1', '1', '0', '4'])
     expect(keyFiguresOf(results)).toContain(
       '2,00 punten per wedstrijd, 3 voor winst en 1 voor gelijk, in de Eredivisie',
     )
