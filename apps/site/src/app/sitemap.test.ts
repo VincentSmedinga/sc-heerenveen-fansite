@@ -180,8 +180,8 @@ const notInSitemap: string[] = [
   // One page of scorers for every club we played five times or more (the clubs with the card).
   '/tegenstanders/[club]/doelpuntenmakers',
   '/tegenstanders/[club]/uitslagen',
-  // Seizoen of a season that is over: only the current season, /wedstrijden/seizoen, is listed.
-  '/wedstrijden/seizoen/[seizoen]',
+  // Seizoen of a season that is over: only the current season, /wedstrijden/verloop, is listed.
+  '/wedstrijden/verloop/[seizoen]',
   // The same for Resultaten: only the current season, /wedstrijden/resultaten, is listed.
   '/wedstrijden/resultaten/[seizoen]',
   // The same for Doelpunten and Rondom.

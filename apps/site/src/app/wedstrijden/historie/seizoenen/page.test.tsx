@@ -79,9 +79,9 @@ describe('the page /wedstrijden/historie/seizoenen', () => {
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)).toEqual([
       '<h1 class="hf-heading-1">De seizoenen sinds 1990/91</h1>',
     ])
-    expect(html).toContain('2 seizoenen, het nieuwste bovenaan. Een seizoen linkt naar zijn pagina Seizoen.')
+    expect(html).toContain('2 seizoenen, het nieuwste bovenaan. Een seizoen linkt naar zijn pagina Verloop.')
     expect(html.match(/<th scope="row">/g)).toHaveLength(2)
-    expect(html).toContain('href="/wedstrijden/seizoen/2025-26"')
+    expect(html).toContain('href="/wedstrijden/verloop/2025-26"')
     expect(html).toContain('hf-sources-disclosure')
   })
 

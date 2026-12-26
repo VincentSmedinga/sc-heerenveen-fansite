@@ -32,13 +32,13 @@ import AllResultsRoute from './resultaten/alle/page'
 import CurrentResultsRoute from './resultaten/page'
 import SeasonAroundRoute from './rondom/[seizoen]/page'
 import AllAroundRoute from './rondom/alle/page'
-import SeasonThemeRoute from './seizoen/[seizoen]/page'
-import CurrentSeasonThemeRoute from './seizoen/page'
+import SeasonThemeRoute from './verloop/[seizoen]/page'
+import CurrentSeasonThemeRoute from './verloop/page'
 
 /**
  * How the theme pages link to each other: the line "Sinds …" under the key figures of
  * Resultaten, Doelpunten and Rondom, and the cards with a link "Tegen wie?", "Wie scoorden?",
- * "Records" and "Meer van …".
+ * "Records".
  */
 
 // The pages of the matches come from the database; a test that needs one gives it.
@@ -119,14 +119,6 @@ const lineOf = (markup: string) => {
 
   return line === undefined ? undefined : textOf(line)
 }
-
-/** The themes of "Meer van …" with their fact and the address of their link. */
-const factsOf = (markup: string) =>
-  [
-    ...cardOf(markup, 'meer-van-het-seizoen').matchAll(
-      /<dt class="hf-meta"><a [^>]*?href="([^"]*)"[^>]*>(.*?)<\/a><\/dt><dd>(.*?)<\/dd>/gs,
-    ),
-  ].map(([, href, theme, fact]) => [textOf(theme!), href, textOf(fact!)])
 
 /** The headings of the cards of the side column, the last section of the page. */
 const sideHeadingsOf = (markup: string) =>
@@ -312,123 +304,25 @@ describe('the card "Records" of Historie', () => {
   })
 })
 
-describe('the card "Meer van …" of Seizoen', () => {
-  it('ends the side column, under Reeksen, with a link and a fact of the season per theme', async () => {
-    const markup = await seasonTheme()
-
-    expect(sideHeadingsOf(markup)).toEqual(['Reeksen', 'Meer van 2025/26'])
-    expect(factsOf(markup)).toEqual([
-      ['Resultaten', '/wedstrijden/resultaten/2025-26', 'Thuis 1–0–1, uit 0–1–0. Grootste zege: 3–0'],
-      ['Doelpunten', '/wedstrijden/doelpunten/2025-26', '5 voor, 6 tegen. 1 keer de nul gehouden'],
-      ['Rondom', '/wedstrijden/rondom/2025-26', 'Gemiddeld 22.500 toeschouwers thuis'],
-      ['Beker', '/wedstrijden/beker', 'KNVB Beker: uitgeschakeld in de tweede ronde'],
-    ])
-    expect(cardOf(markup, 'meer-van-het-seizoen')).not.toMatch(/hf-heading-link|hf-card-shareable/)
-  })
-
-  it.each([
-    ['uit 0–3', false],
-    ['0–3', true],
-  ])('writes the biggest win of an away match as %s (neutral: %s), the home club first', async (score, neutral) => {
-    vi.mocked(getMatchData).mockResolvedValue({
-      ...matchData,
-      matches: [{ ...themeMatches[0]!, goalsAgainst: 0, goalsFor: 3, home: false, neutral }],
-      season: '2025/26',
-    })
-
-    expect(factsOf(await seasonTheme())[0]![2]).toMatch(new RegExp(`\\. Grootste zege: ${score}$`))
-  })
-
-  it('has the facts that the cards of those pages count', async () => {
-    const resultsPage = await results()
-    const homeAway = cardOf(resultsPage, 'thuis-en-uit')
-    const row = (name: string) =>
-      [...(new RegExp(`<th scope="row">${name}</th>(.*?)</tr>`, 's').exec(homeAway)?.[1] ?? '').matchAll(/\d+/g)].map(
-        ([figure]) => figure,
-      )
-    const [home, away] = [0, 1].map((column) =>
-      ['Gewonnen', 'Gelijk', 'Verloren'].map((name) => row(name)[column]).join('–'),
-    )
-
-    expect(`Thuis ${home}, uit ${away}`).toBe('Thuis 1–0–1, uit 0–1–0')
-    // The biggest win of the card Records, the first of its list: 3–0.
-    expect(textOf(cardOf(resultsPage, 'records'))).toMatch(/Grootste zege.*?3–0.*?Grootste nederlaag/s)
-
-    const goalsPage = textOf(await goals())
-
-    expect(goalsPage).toContain('5–6 doelpunten, voor en tegen')
-    expect(goalsPage).toContain('1 keer de nul gehouden, ')
-    expect(textOf(await around())).toContain('22.500 toeschouwers, gemiddeld thuis')
-  })
-
-  it('says on its last line that it counts every match of the season, as Reeksen does', async () => {
-    expect(cardOf(await seasonTheme(), 'meer-van-het-seizoen')).toMatch(
-      /<\/dl><p class="hf-meta">Alle wedstrijden van het seizoen<\/p><\/section>$/,
-    )
-  })
-
-  it('leaves out a theme without data of the season', async () => {
-    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: bareMatches, season: '2025/26' })
-
-    expect(factsOf(await seasonTheme()).map(([theme]) => theme)).toEqual(['Resultaten', 'Doelpunten', 'Beker'])
-  })
-
-  it('has a line Beker and a line Europa, with the play-offs, each for a season that has them', async () => {
-    const [league, , cup] = themeMatches as [AllMatch, AllMatch, AllMatch]
-    const europe = { ...league, competition: 'Europa League' as const, round: 'Groepsfase, wedstrijd 4/6' }
-    const playOff = { ...league, competition: 'Play-offs Conference League' as const, round: 'Halve finale' }
-    const linesOf = async (matches: AllMatch[]) => {
-      vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches, season: '2025/26' })
-
-      return factsOf(await seasonTheme()).filter(([theme]) => theme === 'Beker' || theme === 'Europa')
+describe('the side column of Verloop', () => {
+  it('has Reeksen alone, and no card Meer van', async () => {
+    for (const markup of [await seasonTheme(), await html(CurrentSeasonThemeRoute())]) {
+      expect(sideHeadingsOf(markup)).toEqual(['Reeksen'])
+      expect(markup).not.toContain('Meer van')
     }
-
-    expect(await linesOf([league, cup, europe, playOff])).toEqual([
-      ['Beker', '/wedstrijden/beker', 'KNVB Beker: uitgeschakeld in de tweede ronde'],
-      [
-        'Europa',
-        '/wedstrijden/europa',
-        'Europa League: groepsfase. Play-offs Conference League: halve finale gewonnen',
-      ],
-    ])
-    expect(await linesOf([league, playOff])).toEqual([
-      ['Europa', '/wedstrijden/europa', 'Play-offs Conference League: halve finale gewonnen'],
-    ])
-    expect(await linesOf([league, cup])).toEqual([
-      ['Beker', '/wedstrijden/beker', 'KNVB Beker: uitgeschakeld in de tweede ronde'],
-    ])
-    expect(await linesOf([league])).toEqual([])
-  })
-
-  it('names no biggest win in a season without a win', async () => {
-    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: themeMatches.slice(1), season: '2025/26' })
-
-    expect(factsOf(await seasonTheme())[0]![2]).toBe('Thuis 0–0–1, uit 0–1–0')
-  })
-
-  it('links the current season to the addresses of the current season', async () => {
-    const markup = await html(CurrentSeasonThemeRoute())
-
-    expect(textOf(cardOf(markup, 'meer-van-het-seizoen'))).toContain('Meer van 2026/27')
-    expect(factsOf(markup).map(([, href]) => href)).toEqual([
-      '/wedstrijden/resultaten',
-      '/wedstrijden/doelpunten',
-      '/wedstrijden/rondom',
-      '/wedstrijden/beker',
-    ])
   })
 })
 
 describe('a theme page without a played match', () => {
   it.each([
     ['Resultaten', () => html(CurrentResultsRoute(query()))],
-    ['Seizoen', () => html(CurrentSeasonThemeRoute())],
+    ['Verloop', () => html(CurrentSeasonThemeRoute())],
   ])('has no line and no card with a link on %s', async (_, page) => {
     vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [], season: '2026/27' })
 
     const markup = await page()
 
     expect(markup).toContain('nog geen wedstrijd gespeeld')
-    expect(markup).not.toMatch(/Sinds 2001\/02: |id="(tegen-wie|wie-scoorden|meer-van-het-seizoen)"/)
+    expect(markup).not.toMatch(/Sinds 2001\/02: |id="(tegen-wie|wie-scoorden)"/)
   })
 })

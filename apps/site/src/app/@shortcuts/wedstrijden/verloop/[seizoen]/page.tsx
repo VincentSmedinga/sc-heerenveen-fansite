@@ -1,4 +1,4 @@
-import { seasonThemeShortcuts } from '#src/app/wedstrijden/seizoen/season-theme-page'
+import { seasonThemeShortcuts } from '#src/app/wedstrijden/verloop/season-theme-page'
 import { seasonFromSlug } from '#src/seasons'
 
 // Render on each request, like the page it belongs to, so the build never reads the database.

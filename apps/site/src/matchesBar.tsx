@@ -52,9 +52,9 @@ export async function MatchesBar({
 /**
  * The links in the bar under the main menu while the visitor is on Wedstrijden: the seven theme
  * pages, Tegenstanders and Zoeken. A link keeps the season and the choice of competition of the
- * page, where the page it goes to has them. Seizoen, Resultaten, Doelpunten and Rondom keep the
+ * page, where the page it goes to has them. Verloop, Resultaten, Doelpunten and Rondom keep the
  * season, as the main menu does for Wedstrijden and Spelers (see SiteNavigation). From a page
- * of all seasons, Resultaten, Doelpunten and Rondom go to all seasons too, and Seizoen, which
+ * of all seasons, Resultaten, Doelpunten and Rondom go to all seasons too, and Verloop, which
  * has no such page, to the current season. Resultaten, Doelpunten, Rondom, Historie and
  * Tegenstanders keep the choice of competition, which is in the address of the page
  * (`?competitie=eredivisie`). Zoeken has its own filters and keeps nothing.
@@ -77,7 +77,7 @@ export function matchesBarItems({
   const ofScope = (path: string) => `${allSeasons ? allSeasonsAddress(path) : ofSeason(path)}${query}`
 
   return [
-    { current: current === 'season', href: ofSeason(seasonThemePath), label: 'Seizoen' },
+    { current: current === 'season', href: ofSeason(seasonThemePath), label: 'Verloop' },
     { current: current === 'results', href: ofScope(resultsPath), label: 'Resultaten' },
     { current: current === 'goals', href: ofScope(goalsPath), label: 'Doelpunten' },
     { current: current === 'around', href: ofScope(aroundPath), label: 'Rondom' },

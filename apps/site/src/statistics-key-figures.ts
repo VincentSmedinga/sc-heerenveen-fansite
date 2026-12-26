@@ -470,7 +470,7 @@ export function resultsKeyFigures(
 }
 
 /**
- * The key figures of the theme page Seizoen, all of the league of the season: our place, the
+ * The key figures of the theme page Verloop, all of the league of the season: our place, the
  * matches, how many we won, drew and lost, and the points. The labels of the place and the
  * matches name the league. The four come from our row of the table (`standings`), which counts
  * every match of the league, also one we have no result of, and has the points as they were
@@ -494,7 +494,7 @@ export function seasonKeyFigures(
 
   const name = ours?.competition ?? league
   const scope = `in de ${name}`
-  const { drawn, lost, played, won } = ours ?? total
+  const { drawn, played, won } = ours ?? total
   const count = pointsOfSeason(season)
   const points = ours?.points ?? total.won * count.perWin + total.drawn
   const deducted = ours?.pointsDeducted ?? 0
@@ -509,11 +509,6 @@ export function seasonKeyFigures(
       figure: formatNumber(played),
       label: `${played === 1 ? 'wedstrijd' : 'wedstrijden'} ${scope}`,
       note: current ? 'gespeeld dit seizoen' : `gespeeld in ${season}`,
-    },
-    {
-      figure: `${formatNumber(won)}–${formatNumber(drawn)}–${formatNumber(lost)}`,
-      label: 'gewonnen, gelijk, verloren',
-      note: scope,
     },
     {
       figure: formatNumber(points),

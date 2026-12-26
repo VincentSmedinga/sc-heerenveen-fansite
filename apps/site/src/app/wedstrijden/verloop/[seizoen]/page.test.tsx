@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PlaceInRound } from '#src/matches'
 
-import Shortcuts from '#src/app/@shortcuts/wedstrijden/seizoen/[seizoen]/page'
+import Shortcuts from '#src/app/@shortcuts/wedstrijden/verloop/[seizoen]/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getMatchData, getMatchSeasons, getPlacePerRound } from '#src/matches'
 import { matchData } from '#src/test-matches'
@@ -92,42 +92,32 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe('the page /wedstrijden/seizoen/2025-26', () => {
-  it('has the theme as its only h1, then the four cards as h2, in the order of a phone', async () => {
+describe('the page /wedstrijden/verloop/2025-26', () => {
+  it('has the theme as its only h1, then the three cards as h2, in the order of a phone', async () => {
     const html = await render()
 
-    expect(headingsOf(html)).toEqual([
-      '1 ',
-      '2 verloop-van-het-seizoen',
-      '2 verloop-op-de-ranglijst',
-      '2 reeksen',
-      '2 meer-van-het-seizoen',
-    ])
-    expect(html).toContain('<h1 class="hf-heading-1">Seizoen</h1>')
+    expect(headingsOf(html)).toEqual(['1 ', '2 vorm', '2 verloop-op-de-ranglijst', '2 reeksen'])
+    expect(html).toContain('<h1 class="hf-heading-1">Verloop</h1>')
     expect(html).not.toContain('hf-card-group')
     expect(html).not.toContain('Op deze pagina')
     expect(getPlacePerRound).toHaveBeenCalledExactlyOnceWith('2025/26')
   })
 
-  it('has two cards in the wide column and two in the side column, each a section with a name', async () => {
+  it('has two cards in the wide column and one in the side column, each a section with a name', async () => {
     const html = await render()
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
-    expect(sections.map(([, label]) => label)).toEqual([
-      'Het seizoen in de competitie',
-      'De reeksen en meer van het seizoen',
-    ])
+    expect(sections.map(([, label]) => label)).toEqual(['Het seizoen in de competitie', 'De reeksen van het seizoen'])
     expect(html.indexOf('id="verloop-op-de-ranglijst"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="reeksen"')).toBeGreaterThan(sections[1]!.index)
     expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(sections[0]!.index)
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-side)')
   })
 
-  it('has the place, the matches, won, drawn and lost, and the points of the league as its key figures', async () => {
+  it('has the place, the matches and the points of the league as its key figures', async () => {
     expect(keyFiguresOf(await render())).toEqual([
       '8e plek in de Eredivisie, in de eindstand',
       '34 wedstrijden in de Eredivisie, gespeeld in 2025/26',
-      '14–9–11 gewonnen, gelijk, verloren, in de Eredivisie',
       '51 punten, in de Eredivisie',
     ])
   })
@@ -139,9 +129,9 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
     )
 
     expect(html).toMatch(
-      /<h1 class="hf-heading-1">Seizoen<\/h1><\/div><div class="hf-page-toolbar"[^>]*><form [^>]*aria-label="Seizoen kiezen"/,
+      /<h1 class="hf-heading-1">Verloop<\/h1><\/div><div class="hf-page-toolbar"[^>]*><form [^>]*aria-label="Seizoen kiezen"/,
     )
-    expect(html).toContain('action="/wedstrijden/seizoen/kies"')
+    expect(html).toContain('action="/wedstrijden/verloop/kies"')
     expect(options).toEqual([
       ['2026-27', '2026/27', false],
       ['2025-26', '2025/26', true],
@@ -154,7 +144,7 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
   it('says on the last line of each card what it counts', async () => {
     const html = await render()
 
-    for (const id of ['verloop-van-het-seizoen', 'verloop-op-de-ranglijst']) {
+    for (const id of ['vorm', 'verloop-op-de-ranglijst']) {
       expect(cardOf(html, id), id).toMatch(/<p class="hf-meta">Alleen de Eredivisie<\/p>$/)
     }
 
@@ -168,7 +158,7 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
   it('has the cards of the wide column white and Reeksen soft', async () => {
     const html = await render()
 
-    expect(html).toContain('<section class="hf-card hf-card-shareable" aria-labelledby="verloop-van-het-seizoen">')
+    expect(html).toContain('<section class="hf-card hf-card-shareable" aria-labelledby="vorm">')
     expect(html).toContain('<section class="hf-card" aria-labelledby="verloop-op-de-ranglijst">')
     expect(html).not.toMatch(/hf-card-soft[^>]*aria-labelledby="verloop/)
     expect(html).toContain('<section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="reeksen">')
@@ -180,7 +170,7 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
     const html = await render()
 
     expect(html).not.toContain('verloop-op-de-ranglijst')
-    expect(html).toContain('id="verloop-van-het-seizoen"')
+    expect(html).toContain('id="vorm"')
   })
 
   it('logs and leaves that card out when the results can not be read', async () => {
@@ -191,8 +181,8 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
     const html = await render()
 
     expect(html).not.toContain('verloop-op-de-ranglijst')
-    expect(html).toContain('id="verloop-van-het-seizoen"')
-    expect(error).toHaveBeenCalledWith('Could not read the league results for /wedstrijden/seizoen: down')
+    expect(html).toContain('id="vorm"')
+    expect(error).toHaveBeenCalledWith('Could not read the league results for /wedstrijden/verloop: down')
   })
 
   it('credits Wikipedia', async () => {
@@ -212,7 +202,7 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
     expect(headingsOf(html)).toEqual(['1 '])
     expect(html).toContain('Van 2025/26 hebben we geen uitslagen.')
     expect(html).toContain('aria-label="Seizoen kiezen"')
-    expect(html).not.toContain('/wedstrijden/seizoen/alle')
+    expect(html).not.toContain('/wedstrijden/verloop/alle')
     expect(keyFiguresOf(html)).toEqual([])
   })
 
@@ -224,11 +214,11 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
     },
   )
 
-  it('sends the current season to /wedstrijden/seizoen, which is its address', async () => {
+  it('sends the current season to /wedstrijden/verloop, which is its address', async () => {
     const digest = await digestOf(page('2026-27'))
 
     expect(digest).toContain('NEXT_REDIRECT')
-    expect(digest).toContain('/wedstrijden/seizoen;')
+    expect(digest).toContain('/wedstrijden/verloop;')
     expect(digest).not.toContain('308')
   })
 
@@ -240,22 +230,22 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
     const html = await render()
 
     expect(html).toContain('Er ging iets mis')
-    expect(html).toContain('href="/wedstrijden/seizoen/2025-26"')
+    expect(html).toContain('href="/wedstrijden/verloop/2025-26"')
     expect(error).toHaveBeenCalledOnce()
   })
 })
 
-describe('the title, description and canonical address of Seizoen of a season', () => {
+describe('the title, description and canonical address of Verloop of a season', () => {
   const metadataOf = (seizoen: string) => generateMetadata({ params: Promise.resolve({ seizoen }) })
 
   it('names the theme and the season in the title, and has the address of the season as the canonical one', async () => {
     const metadata = await metadataOf('2025-26')
 
-    expect(metadata.title).toBe('Seizoen 2025/26')
-    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/seizoen/2025-26')
-    expect(metadata.openGraph?.url).toBe('https://sc.heerenveen.org/wedstrijden/seizoen/2025-26')
+    expect(metadata.title).toBe('Verloop 2025/26')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/verloop/2025-26')
+    expect(metadata.openGraph?.url).toBe('https://sc.heerenveen.org/wedstrijden/verloop/2025-26')
     expect(metadata.description).toBe(
-      'Het verloop van het seizoen 2025/26 van sc Heerenveen 1: de plek, de punten en de reeksen. Bron: de Nederlandse Wikipedia.',
+      'Het verloop van het seizoen 2025/26: de plek, de punten en de reeksen. Bron: de Nederlandse Wikipedia.',
     )
     expect(metadata.description!.length).toBeLessThanOrEqual(160)
   })
@@ -272,6 +262,6 @@ describe('the bar "Op deze pagina:" of another season', () => {
   it('follows the cards of the season', async () => {
     const bar = await Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }) })
 
-    expect(expectShortcuts(bar, await render())).toBe(4)
+    expect(expectShortcuts(bar, await render())).toBe(3)
   })
 })

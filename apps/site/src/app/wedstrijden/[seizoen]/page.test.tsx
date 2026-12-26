@@ -310,11 +310,11 @@ describe('the cards with results of an earlier season, one for each competition'
   it('has the link to the course of the season in the card of the league only', async () => {
     withMatches(all)
     const html = await render()
-    const link = 'href="/wedstrijden/seizoen/2025-26#verloop-van-het-seizoen"'
+    const link = 'href="/wedstrijden/verloop/2025-26#vorm"'
 
     expect(section(html, 'uitslagen')).toContain(link)
-    expect(section(html, 'uitslagen-knvb-beker')).not.toContain('verloop-van-het-seizoen')
-    expect(section(html, 'uitslagen-play-offs')).not.toContain('verloop-van-het-seizoen')
+    expect(section(html, 'uitslagen-knvb-beker')).not.toContain('vorm')
+    expect(section(html, 'uitslagen-play-offs')).not.toContain('vorm')
     expect(html.match(/Het verloop van het seizoen/g)).toHaveLength(1)
   })
 
@@ -501,7 +501,7 @@ describe('the page of an earlier season, /wedstrijden/2025-26', () => {
     const html = await render()
 
     expect(html).toContain(
-      '<a href="/wedstrijden/seizoen/2025-26#verloop-op-de-ranglijst">Naar het verloop op de ranglijst</a>',
+      '<a href="/wedstrijden/verloop/2025-26#verloop-op-de-ranglijst">Naar het verloop op de ranglijst</a>',
     )
   })
 
@@ -520,9 +520,7 @@ describe('the page of an earlier season, /wedstrijden/2025-26', () => {
   it('has a link under the results to the course of the season on the page Seizoen of that season', async () => {
     const html = await render()
 
-    expect(html).toContain(
-      '<a href="/wedstrijden/seizoen/2025-26#verloop-van-het-seizoen">Het verloop van het seizoen</a>',
-    )
+    expect(html).toContain('<a href="/wedstrijden/verloop/2025-26#vorm">Het verloop van het seizoen</a>')
   })
 
   it('credits the Wikipedia pages of that season', async () => {

@@ -25,7 +25,7 @@ import HistoryRoute from './historie/page'
 import SeasonResultsRoute from './resultaten/[seizoen]/page'
 import AllResultsRoute from './resultaten/alle/page'
 import SeasonAroundRoute from './rondom/[seizoen]/page'
-import SeasonThemeRoute from './seizoen/[seizoen]/page'
+import SeasonThemeRoute from './verloop/[seizoen]/page'
 
 /**
  * How the cards of Wedstrijden count the points (#1833): a card about one season until 1994/95
@@ -157,8 +157,8 @@ describe('the pages of a season until 1994/95', () => {
     serve(seasonData('1994/95', 3))
   })
 
-  it('draws Verloop van het seizoen with two points for a win, in the chart and in the table', async () => {
-    const card = cardOf(await seasonPage.season('1994/95'), 'verloop-van-het-seizoen')
+  it('draws Vorm with two points for a win, in the chart and in the table', async () => {
+    const card = cardOf(await seasonPage.season('1994/95'), 'vorm')
     const scale = [...card.matchAll(/class="hf-bar-chart-scale-number"[^>]*>(\d+)</g)].map(([, tick]) => tick)
     const bars = [...card.matchAll(/--hf-bar-chart-share:([\d.]+)/g)].map(([, share]) => Number(share))
 
@@ -174,14 +174,12 @@ describe('the pages of a season until 1994/95', () => {
     expect(card).toMatch(/class="hf-bar-chart[^"]*"[^>]*aria-hidden="true"|aria-hidden="true"[^>]*class="hf-bar-chart/)
   })
 
-  it('has the same total in Verloop van het seizoen as the points of the table in the key figures', async () => {
+  it('has the same total in Vorm as the points of the table in the key figures', async () => {
     const html = await seasonPage.season('1994/95')
 
     expect(keyFiguresOf(html).at(-1)).toBe('3 punten, Met 3 voor winst: 4, in de Eredivisie')
     // The points per round add up to the figure.
-    expect(
-      rowsOf(cardOf(html, 'verloop-van-het-seizoen')).reduce((total, [, , points]) => total + Number(points), 0),
-    ).toBe(3)
+    expect(rowsOf(cardOf(html, 'vorm')).reduce((total, [, , points]) => total + Number(points), 0)).toBe(3)
   })
 
   it('counts the same points in the key figure when the table has no row of ours', async () => {
@@ -227,7 +225,7 @@ describe('the pages of a season from 1995/96 on', () => {
     const season = await seasonPage.season('1995/96')
     const results = await seasonPage.results('1995/96', 'eredivisie')
     const around = await seasonPage.around('1995/96')
-    const chart = cardOf(season, 'verloop-van-het-seizoen')
+    const chart = cardOf(season, 'vorm')
 
     expect([...chart.matchAll(/class="hf-bar-chart-scale-number"[^>]*>(\d+)</g)].map(([, tick]) => tick)).toEqual([
       '0',

@@ -366,7 +366,7 @@ type RoundTally = { club: string; goalsAgainst: number; goalsFor: number; name: 
 
 /**
  * Our place after each round of a season, for the card "Verloop op de ranglijst" of the theme
- * page Seizoen (see `placePerRoundOf`), or undefined when the season has no such line. Both
+ * page Verloop (see `placePerRoundOf`), or undefined when the season has no such line. Both
  * queries are kept like the data of the season.
  */
 export async function getPlacePerRound(season: string) {

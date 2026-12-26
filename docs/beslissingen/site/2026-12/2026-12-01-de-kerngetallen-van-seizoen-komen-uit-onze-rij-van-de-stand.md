@@ -11,3 +11,5 @@
 - **Alternatieven:** alles uit de uitslagen tellen (dan staat er bij 1991/92 "4 wedstrijden"); alleen de plek en de punten uit de stand (dan kloppen de vier getallen niet met elkaar).
 - **Later:** zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ (1 december 2026).
   Zonder rij van ons tellen de punten van een seizoen tot en met 1994/95 met 2 voor winst, en Verloop van het seizoen telt dan ook 2.
+- **Later:** zie _Seizoen heet Verloop_ (26 december 2026, #2701).
+  Verloop toont de plek, de punten en de gespeelde wedstrijden, en geen gewonnen–gelijk–verloren meer.

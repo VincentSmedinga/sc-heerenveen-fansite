@@ -24,48 +24,44 @@ import { PlacePerRoundCard } from '#src/PlacePerRoundCard'
 import { pointsOfSeason } from '#src/points'
 import { seasonBefore, seasonComparisonOf } from '#src/season-comparison'
 import { loadSeasonPage, pickerPathOf, seasonThemePath } from '#src/season-page'
-import { readReportAddresses } from '#src/season-report-addresses'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { seasonKeyFigures } from '#src/statistics-key-figures'
 import { themeSeasonMetadata } from '#src/theme-data'
-import { MoreOfSeasonCard } from '#src/ThemeLinks'
 import { NoMatchesYet, ThemePage } from '#src/ThemePage'
 
-/** The title, description and canonical address of Seizoen of a season. */
+/** The title, description and canonical address of Verloop of a season. */
 export const seasonThemeMetadata = (season: string): Promise<Metadata> =>
   themeSeasonMetadata({
     description: (source) =>
-      `Het verloop van het seizoen ${season} van sc Heerenveen 1: de plek, de punten en de reeksen. Bron: ${source}.`,
+      `Het verloop van het seizoen ${season}: de plek, de punten en de reeksen. Bron: ${source}.`,
     path: seasonThemePath,
     season,
-    theme: 'Seizoen',
+    theme: 'Verloop',
   })
 
 /**
- * Seizoen, one season from start to end: `/wedstrijden/seizoen` for the current season and
- * `/wedstrijden/seizoen/2025-26` for another, which is what the two routes render. It is a
+ * Verloop, how one season goes: `/wedstrijden/verloop` for the current season and
+ * `/wedstrijden/verloop/2025-26` for another, which is what the two routes render. It is a
  * theme page (see ThemePage) with the season picker as its one choice, without "Alle
- * seizoenen". The key figures count the league of the season (see `seasonKeyFigures`). The
- * wide column has Verloop van het seizoen and Verloop op de ranglijst, which both count the
- * league; the chart of the first holds the season before as a
+ * seizoenen". The key figures are our place, the matches played and the points of the league
+ * of the season (see `seasonKeyFigures`). The wide column has Vorm and Verloop op de
+ * ranglijst, which both count the league; the chart of the first holds the season before as a
  * dotted line when the season is over and we have every result of both (see
- * `seasonComparisonOf`). The side column has
- * Reeksen and, under it, "Meer van …", with a link and a fact of the season for each theme that
- * has data of it, ending with Beker (how far we got in the cup) and Europa (in Europe and in
- * the play-offs); both count every match of the season. Each card says on its last line what
- * it counts. A season whose results are not of all clubs, or in which points were taken off,
- * has no card Verloop op de ranglijst (see `placePerRoundOf`). A season until 1994/95 counts
- * two points for a win (see `pointsOfSeason`). There is no switch between competitions, so the
- * page does not read `?competitie=`. A season that is over has its cards put the season on the
- * image. A season without a played match has a sentence in place of the figures and the
- * cards. A season that we have no matches of is the page "niet gevonden".
+ * `seasonComparisonOf`). The side column has Reeksen, which counts every match of the season.
+ * Each card says on its last line what it counts. A season whose results are not of all clubs,
+ * or in which points were taken off, has no card Verloop op de ranglijst (see
+ * `placePerRoundOf`). A season until 1994/95 counts two points for a win (see
+ * `pointsOfSeason`). There is no switch between competitions, so the page does not read
+ * `?competitie=`. A season that is over has its cards put the season on the image. A season
+ * without a played match has a sentence in place of the figures and the cards. A season that
+ * we have no matches of is the page "niet gevonden".
  */
 export async function SeasonThemePage({ season }: { season: string }) {
   return contentPage(await readSeasonThemePage(season))
 }
 
-/** The bar of Seizoen (see `cardShortcuts`). */
+/** The bar of Verloop (see `cardShortcuts`). */
 export const seasonThemeShortcuts = (season: string) => contentShortcuts(() => readSeasonThemePage(season))
 
 /** The cards and the page of `SeasonThemePage`, read once per request. */
@@ -104,10 +100,10 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
             path={seasonThemePath}
             season={season}
             seasons={seasons}
-            theme="Seizoen"
+            theme="Verloop"
           />
         }
-        theme="Seizoen"
+        theme="Verloop"
       />,
     )
   }
@@ -118,12 +114,10 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
   // The current season stands alone in its chart (#2546).
   const comparison = current ? undefined : await readComparison({ data, season, seasons })
   const points = pointsOfSeason(season)
-  // Only the current season lists its latest matches, which link to their pages.
-  const reportAddresses = current ? await readReportAddresses(seasonThemePath, season) : undefined
   const main = pageCards(
     pageCard(
-      'verloop-van-het-seizoen',
-      'Verloop',
+      'vorm',
+      'Vorm',
       SeasonCard({ comparison, matches: data.matches, points, season: imageSeason, surface: 'default' }),
     ),
     // The card has a hook, so it is an element here: `placeLines` is its rule for being there.
@@ -139,16 +133,8 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
     pageCard(
       'reeksen',
       'Reeksen',
-      StreaksCard({
-        competition: 'all',
-        matches: data.matches,
-        now,
-        reportAddresses,
-        saysEveryMatch: true,
-        season: imageSeason,
-      }),
+      StreaksCard({ competition: 'all', matches: data.matches, saysEveryMatch: true, season: imageSeason }),
     ),
-    pageCard('meer-van-het-seizoen', `Meer van ${season}`, MoreOfSeasonCard({ matches: data.matches, now, season })),
   )
   // The chart of Verloop draws the season before too, so its pages are credited.
   const credit =
@@ -168,8 +154,8 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
         { current, season },
       )}
       main={{ cards: cardNodes(main), label: 'Het seizoen in de competitie' }}
-      side={{ cards: cardNodes(side), label: 'De reeksen en meer van het seizoen' }}
-      theme="Seizoen"
+      side={{ cards: cardNodes(side), label: 'De reeksen van het seizoen' }}
+      theme="Verloop"
     />
   )
 
@@ -177,9 +163,9 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
 })
 
 /**
- * The season before, held against a season that is over in the chart of Verloop van het
- * seizoen. It is no more than a line in a card: when the season before can't be read, the card
- * is shown without it and the error is logged.
+ * The season before, held against a season that is over in the chart of Vorm. It is no more
+ * than a line in a card: when the season before can't be read, the card is shown without it
+ * and the error is logged.
  */
 async function readComparison({
   data,

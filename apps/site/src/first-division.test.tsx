@@ -46,7 +46,7 @@ describe('the cards of a season in the Eerste divisie', () => {
     expect(matchFlowOf(matches, 3, 'league')).toMatchObject({ known: 2, played: 2 })
   })
 
-  it('names the Eerste divisie on the card Verloop van het seizoen in its last line, without a label above it', () => {
+  it('names the Eerste divisie on the card Vorm in its last line, without a label above it', () => {
     const html = renderToStaticMarkup(<SeasonCard matches={season(2)} season="1992/93" surface="default" />)
 
     expect(html).not.toContain('>Eerste divisie</span>')

@@ -69,7 +69,7 @@ export default async function AllSeasonsListPage({ searchParams }: { searchParam
     <ListPage
       {...layout}
       credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={sourceOf(matches)} />}
-      line={`${count}, het nieuwste bovenaan. Een seizoen linkt naar zijn pagina Seizoen.`}
+      line={`${count}, het nieuwste bovenaan. Een seizoen linkt naar zijn pagina Verloop.`}
     >
       <SeasonsList
         choice={competition}

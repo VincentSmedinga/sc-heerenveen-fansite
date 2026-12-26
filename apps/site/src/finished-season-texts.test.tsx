@@ -83,7 +83,7 @@ describe('a card without a result in a season that is over', () => {
       'Van 2007/08 hebben we geen uitslagen.',
     ],
     [
-      'Verloop van het seizoen',
+      'Vorm',
       (season?: string) => <SeasonCard matches={none} season={season} surface="warm" />,
       'We hebben nog geen uitslagen van dit seizoen.',
       'Van 2007/08 hebben we geen uitslagen van de competitie.',
@@ -152,7 +152,7 @@ describe('the captions of tables for a screen reader in a season that is over', 
     expect(plain(html(<AttendanceCard competition="all" matches={crowd.slice(0, 1)} />))).not.toContain('Een streepje')
   })
 
-  it('names the season on Verloop van het seizoen', () => {
+  it('names the season on Vorm', () => {
     expect(html(<SeasonCard matches={matches} season={over} surface="warm" />)).toContain(
       'Uitslagen van sc Heerenveen in 2007/08 per speelronde, met de punten',
     )

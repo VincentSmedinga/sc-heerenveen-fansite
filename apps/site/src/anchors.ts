@@ -118,7 +118,7 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/updates': ['versie-0-1-0', 'versie-0.1.0', 'versie-0-2-0', 'versie-0.2.0'],
   // The card Onze plek door de jaren left /wedstrijden (#411), and its anchor there is gone on
   // purpose, without a redirect. The same holds for the cards with figures (#483, #774). The
-  // card Verloop op de ranglijst moved to the theme page Seizoen (#1816). The results are a
+  // card Verloop op de ranglijst moved to the theme page Verloop (#1816). The results are a
   // card for each competition with a result. The Eredivisie keeps the anchor `uitslagen`; the
   // made-up season has a result in each of the three competitions (#665).
   '/wedstrijden': ['programma', 'stand', 'uitslagen', 'uitslagen-knvb-beker', 'uitslagen-play-offs', 'hoofdtrainer'],
@@ -185,10 +185,10 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // season is gone on purpose (#2546), so `stadions` is only on Rondom of all seasons.
   '/wedstrijden/rondom': ['toeschouwers', 'scheidsrechters-in-nederland', 'formaties'],
   '/wedstrijden/rondom/alle': ['toeschouwers', 'scheidsrechters-in-nederland', 'scheidsrechters-in-europa', 'stadions'],
-  // The theme page Seizoen (#1816). The card Verloop op de ranglijst (anchor
+  // The theme page Verloop (#1816). The card Verloop op de ranglijst (anchor
   // `verloop-op-de-ranglijst`) is only on a season whose results are of all clubs, which the
   // made-up current season has not, so it is not published here.
-  '/wedstrijden/seizoen': ['verloop-van-het-seizoen', 'reeksen'],
+  '/wedstrijden/verloop': ['vorm', 'reeksen'],
 }
 
 // Every id on the page, with the elements that carry it.

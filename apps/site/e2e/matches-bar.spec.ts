@@ -14,7 +14,7 @@ const bar = (page: Page, name: string) => menu(page).getByRole('link', { exact: 
 
 /** The links of the bar of Wedstrijden, in their order. */
 const barNames = [
-  'Seizoen',
+  'Verloop',
   'Resultaten',
   'Doelpunten',
   'Rondom',
@@ -60,7 +60,7 @@ test.describe('the menu and the bar of Wedstrijden without JavaScript', () => {
       'href',
       `/wedstrijden/resultaten/${slug}?competitie=eredivisie`,
     )
-    await expect(bar(page, 'Seizoen')).toHaveAttribute('href', `/wedstrijden/seizoen/${slug}`)
+    await expect(bar(page, 'Verloop')).toHaveAttribute('href', `/wedstrijden/verloop/${slug}`)
     await expect(bar(page, 'Doelpunten')).toHaveAttribute('aria-current', 'page')
     await expect(bar(page, 'Tegenstanders')).toHaveAttribute('href', '/tegenstanders?competitie=eredivisie')
     await expect(bar(page, 'Wedstrijden')).toHaveAttribute('aria-current', 'true')
@@ -168,10 +168,10 @@ test.describe('the bar of Wedstrijden on a phone', () => {
     })
 
   test('starts at the first link, with the last two out of view', async ({ page }) => {
-    await page.goto('/wedstrijden/seizoen')
+    await page.goto('/wedstrijden/verloop')
     await hydrated(page)
 
-    await expect.poll(() => inView(page, 'Seizoen')).toBe(true)
+    await expect.poll(() => inView(page, 'Verloop')).toBe(true)
     expect(await inView(page, 'Tegenstanders')).toBe(false)
     expect(await inView(page, 'Zoeken')).toBe(false)
   })

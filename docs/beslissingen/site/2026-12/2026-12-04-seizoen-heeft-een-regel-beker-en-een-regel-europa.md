@@ -8,3 +8,4 @@
   De woorden blijven die van de vierde regel van 2 december 2026.
 - **Waarom:** elke regel linkt naar zijn eigen pagina, en de play-offs gaan ook om een plek in Europa.
 - **Alternatieven:** één regel die naar Beker linkt.
+- **Later:** zie _Meer van een seizoen vervalt op Verloop_ (26 december 2026, #2701): de kaart en haar regels zijn weg.

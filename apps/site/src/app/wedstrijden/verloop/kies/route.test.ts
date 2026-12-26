@@ -6,7 +6,7 @@ import { GET } from './route'
 
 vi.mock('#src/matches', () => ({ getMatchSeasons: vi.fn() }))
 
-const ask = (search: string) => GET(new Request(`https://sc.heerenveen.org/wedstrijden/seizoen/kies${search}`))
+const ask = (search: string) => GET(new Request(`https://sc.heerenveen.org/wedstrijden/verloop/kies${search}`))
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -20,15 +20,15 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('/wedstrijden/seizoen/kies', () => {
+describe('/wedstrijden/verloop/kies', () => {
   it.each([
-    ['?seizoen=2025-26', '/wedstrijden/seizoen/2025-26'],
-    ['?seizoen=2026-27', '/wedstrijden/seizoen'],
-    // Seizoen counts no "all seasons" and has no choice of competition.
-    ['?seizoen=alle', '/wedstrijden/seizoen'],
-    ['?seizoen=2025-26&competitie=beker', '/wedstrijden/seizoen/2025-26'],
-    ['?seizoen=2010-11', '/wedstrijden/seizoen'],
-    ['?seizoen=https://evil.example', '/wedstrijden/seizoen'],
+    ['?seizoen=2025-26', '/wedstrijden/verloop/2025-26'],
+    ['?seizoen=2026-27', '/wedstrijden/verloop'],
+    // Verloop counts no "all seasons" and has no choice of competition.
+    ['?seizoen=alle', '/wedstrijden/verloop'],
+    ['?seizoen=2025-26&competitie=beker', '/wedstrijden/verloop/2025-26'],
+    ['?seizoen=2010-11', '/wedstrijden/verloop'],
+    ['?seizoen=https://evil.example', '/wedstrijden/verloop'],
   ])('sends %s on to %s with a 303', async (search, address) => {
     const response = await ask(search)
 
