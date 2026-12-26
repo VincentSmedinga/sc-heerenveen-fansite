@@ -93,6 +93,15 @@ describe('the page with every score against a club', () => {
     expect(league).toContain(', toon de wedstrijd met 1–0, winst')
   })
 
+  it('says of a chosen competition that we don’t know the result (issue 2667)', async () => {
+    const [cupTie] = wins(1, 'KNVB Beker')
+    clubWith([...wins(13), { ...cupTie, goalsAgainst: null, goalsFor: null, status: 'result_unknown' }])
+
+    expect(await render('beker')).toContain(
+      'In de KNVB Beker en de Johan Cruijff Schaal speelden we tegen deze club, maar we kennen de uitslag niet.',
+    )
+  })
+
   it('is not there for a club whose card is whole', async () => {
     clubWith(wins(12))
 
