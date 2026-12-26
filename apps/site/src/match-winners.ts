@@ -30,6 +30,7 @@ export type DecidedWin = {
   match: {
     competition: string
     date: string
+    extraTime: boolean
     goalsAgainst: number
     goalsFor: number
     home: boolean
@@ -49,6 +50,7 @@ export type DecidedWin = {
 export type WinMatch = Pick<
   AllTimeMatch,
   | 'competition'
+  | 'extraTime'
   | 'goals'
   | 'goalsAgainst'
   | 'goalsFor'
@@ -76,13 +78,14 @@ export function matchWinnerRowsOf(
   reportHrefs: ReadonlyMap<string, string>,
 ): TopScorersTableRow[] {
   const matchOf = ({ match, minute, penalty, stoppage }: DecidedWin) => {
-    const { competition, date, goalsAgainst, goalsFor, home, neutral, opponent, round, season } = match
+    const { competition, date, extraTime, goalsAgainst, goalsFor, home, neutral, opponent, round, season } = match
     const id = matchKey(season, competition, round)
 
     return {
       competition,
       date,
       dateText: formatShortDay(date),
+      extraTime,
       goals: [
         {
           penalty,
@@ -181,6 +184,7 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
       match: {
         competition: match.competition,
         date: match.matchDate,
+        extraTime: match.extraTime,
         goalsAgainst,
         goalsFor,
         home: match.home,

@@ -742,6 +742,21 @@ describe('TopScorersTable with matches', () => {
     expect(link?.textContent).toBe('Alle doelpunten van Wouter Proefman')
   })
 
+  it('passes extra time on to the short match, so the line says "n.v." (#2644)', () => {
+    const extra = matches.map((match, index) => (index === 0 ? { ...match, extraTime: true } : match))
+    const first = rows[0]!
+    const { container } = render(
+      <TopScorersTable
+        caption="Doelpuntenmakers"
+        rows={[{ ...first, players: [{ ...first.players[0]!, matches: extra }] }]}
+      />,
+    )
+
+    expect([...container.querySelectorAll('.hf-short-match-extra-time')].map((part) => part.textContent)).toEqual([
+      '\u00a0n.v.',
+    ])
+  })
+
   it('passes a match on neutral ground on to the short match (#1855)', () => {
     const final = matches.map((match, index) => (index === 0 ? { ...match, neutral: true } : match))
     const { container } = render(

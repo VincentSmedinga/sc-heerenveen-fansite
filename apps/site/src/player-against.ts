@@ -24,6 +24,8 @@ export type AgainstMatch = ReturnType<typeof shootOutOf> & {
   competition: string
   /** The day of the match, such as `2007-11-03`. */
   day: string
+  /** Whether the match went to extra time. */
+  extraTime: boolean
   /** His goals in the match, without own goals, in the order they were scored. */
   goals: readonly ShortGoalFacts[]
   goalsAgainst: number
@@ -171,6 +173,7 @@ export async function readAgainstMatches(personId: number, db: Database = getDat
       club: match.club,
       competition: match.competition,
       day: match.day,
+      extraTime: match.extraTime,
       goals: toldGoals(match, inOrder, own),
       goalsAgainst: match.goalsAgainst ?? 0,
       goalsFor: match.goalsFor ?? 0,

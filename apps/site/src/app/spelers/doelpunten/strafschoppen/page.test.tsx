@@ -41,6 +41,7 @@ const penalty = (personId: number, familyName: string): Goal => ({
 const match = (goals: Goal[], competition: AllTimeMatch['competition'] = 'Eredivisie'): AllTimeMatch => ({
   competition,
   dataSource: 'wikipedia',
+  extraTime: false,
   goals,
   goalsAgainst: 0,
   goalsFor: goals.length,

@@ -208,7 +208,7 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
     )
 
     expect(cardOf(await render(), 'de-nul-gehouden')).toMatch(
-      /<a href="\/wedstrijden\/2025-26\/2025-09-01-nul-1">Nul 1 (thuis|uit) /,
+      /<a class="hf-short-match-link" href="\/wedstrijden\/2025-26\/2025-09-01-nul-1">Nul 1 (thuis|uit) /,
     )
     expect(getReportAddresses).toHaveBeenCalledWith('2025/26')
   })

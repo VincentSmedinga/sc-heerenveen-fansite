@@ -9,7 +9,7 @@ import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { matchSearchPath, parseFilters, viewOf } from '#src/match-search'
 import { findScorerMatches, getSearchWorld } from '#src/match-search-data'
-import { onThisDayOf, questionsOf } from '#src/match-search-start'
+import { onThisDayOf, questionsOf, withReports } from '#src/match-search-start'
 import { MatchSearchFilters, MatchSearchResults, MatchSearchStart } from '#src/MatchSearchViews'
 import { pageAreas } from '#src/page-areas'
 import { getReportAddressesInTurn } from '#src/report-addresses-in-turn'
@@ -57,8 +57,14 @@ const loadSearch = cache(async (query: string) => {
     const filters = parseFilters(rawOf(query), world)
     const scorer = filters.scorer === undefined ? undefined : await findScorerMatches(filters.scorer.words)
     const view = viewOf(matches, filters, scorer, world)
+    // The start page has no results; it shows the questions and the day instead,
+    // counted from the same list, with the date of now in the Netherlands.
+    const onThisDay = view.chosen ? undefined : onThisDayOf(matches, new Date())
     const shownSeasons = [
-      ...new Set(view.result.seasons.flatMap((group) => group.matches.map((match) => match.season))),
+      ...new Set([
+        ...view.result.seasons.flatMap((group) => group.matches.map((match) => match.season)),
+        ...(onThisDay?.matches.map((match) => match.season) ?? []),
+      ]),
     ]
     // A round has the same name in every season, so the keys have the season too.
     const reportAddresses = new Map(
@@ -75,11 +81,12 @@ const loadSearch = cache(async (query: string) => {
       ).flat(),
     )
 
-    // The start page has no results; it shows the questions and the day instead, counted from
-    // same list, with the date of now in the Netherlands.
     const start = view.chosen
       ? undefined
-      : { onThisDay: onThisDayOf(matches, new Date()), questions: questionsOf(matches, seasons[0] ?? '') }
+      : {
+          onThisDay: onThisDay && withReports(onThisDay, reportAddresses),
+          questions: questionsOf(matches, seasons[0] ?? ''),
+        }
 
     return {
       allClubs: clubs.length,

@@ -450,7 +450,7 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   De kaarten die wedstrijden uitkiezen (Records, Reeksen en de ontmoetingen op de pagina van een club) tonen ook een `Match`, zonder de scheidsrechter.
   Bij Records, Reeksen en "Onze uitslagen tegen …" is een wedstrijd met een eigen pagina een link, zoals in het Programma.
   Een seizoen leest de adressen met `readReportAddresses`, alle seizoenen en de pagina van een club met `getMatchPages`; lukt dat niet, dan staat de kaart er zonder links.
-  De nul gehouden toont geen `Match` maar een korte regel per wedstrijd (zie _De spelers_).
+  De nul gehouden toont geen `Match` maar een `ShortMatch` per wedstrijd (zie _De spelers_).
   Waar de kaart een wedstrijd een naam geeft (Records en "Onze uitslagen tegen …"), is de lijst een `DescriptionList` met `stacked`: de naam is de `dt` en de `Match` of de tekst staat in de `dd`, zodat een schermlezer de naam bij de wedstrijd hoort.
   Ze geven `competition` alleen door bij de keuze "alle competities" (zie de beslissing van 14 november 2026 in `docs/beslissingen/site/`).
   De `dt` zegt alleen de naam.
@@ -739,6 +739,7 @@ Scheidsrechters in Europa (`EuropeanRefereesCard`, #2243) telt de gespeelde Euro
 De kaart staat er bij de keuze Alles en Europa, en alleen met een Europese wedstrijd met een scheidsrechter.
 Bij alle seizoenen toont ze 5 scheidsrechters, en met meer dan 5 een link naar `app/wedstrijden/rondom/scheidsrechters/europa`; een seizoen toont iedereen.
 De lijst is `RefereeList` uit het designsysteem.
+Elke wedstrijd eronder is een `ShortMatch`, met de dag en de competitie (#2644).
 De nul gehouden heeft bij alle seizoenen geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
 In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.
 
@@ -826,7 +827,7 @@ Assists en Minuten gaan rechtstreeks naar de tabel met alle spelers van dat seiz
 De nul gehouden toont de zin met het aantal keren dikgedrukt (`cleanSheetsOf`, `cleanSheetsSentence`), en daaronder alle wedstrijden van het seizoen in één lijst (`src/CleanSheetList.tsx`, #2002, #2546).
 De grote kaart op Wedstrijden › Doelpunten toont bij een seizoen dezelfde zin en dezelfde lijst, dus de kleine kaart heeft geen link.
 De nieuwste wedstrijd staat bovenaan.
-Een regel is de tegenstander, "thuis", "uit" of "neutraal" en de uitslag, de thuisclub eerst, zoals "Ajax thuis 2–0" en "Ajax uit 0–2", met "n.v." of "n.s." zoals bij `Match`.
+Een regel is de wedstrijd als `ShortMatch`, zoals "Ajax thuis 2–0" en "Ajax uit 0–2" (#2644), in de kleur van de uitkomst, met "n.v." of "n.s.", en "verslag" in de naam van de link.
 De regel is een link als de wedstrijd een eigen pagina heeft (`getReportAddresses`), en anders gewone tekst.
 Eronder staan klein en grijs de competitie en de ronde.
 Elke wedstrijd heeft een dunne lijn erboven en geen opsommingsteken (`List` met `lines`).
@@ -1481,6 +1482,7 @@ De inleiding zegt in hele zinnen hoe vaak we die dag speelden, thuis en uit, en 
 Elke uitslag heeft de kleur van de uitkomst voor ons.
 Besliste een strafschoppenserie, dan staat de stand daarvan onder de uitslag, zoals "(5–4 n.s.)".
 De kaarten zijn `QuestionCard` en de kaart `OnThisDay` van het designsysteem.
+Een regel van `OnThisDay` is het jaar en de wedstrijd als `ShortMatch`, een link als de wedstrijd een pagina heeft (`withReports`, #2644).
 De volgorde `doelsaldo` zet de grootste winst bovenaan (doelsaldo, dan doelpunten, dan de nieuwste) in één lijst zonder seizoenskoppen.
 Elke rij toont de naam die de club op de dag van de wedstrijd had, als de club een lijst van namen heeft (`withSeasonNames`, #1968), zoals de andere lijsten met wedstrijden.
 Het filter op club en de chips houden de naam van nu.

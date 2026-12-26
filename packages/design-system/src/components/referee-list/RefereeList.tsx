@@ -1,9 +1,9 @@
 import { formatNumber } from '../../number'
-import { homeFirst } from '../../score'
 import { Flag } from '../flag/Flag'
 import { MatchIcon } from '../match-icon/MatchIcon'
 import { countryName, flagAddress, isCodeOnly } from '../player-name/flags'
 import { PlayerName } from '../player-name/PlayerName'
+import { ShortMatch, type ShortMatchProps } from '../short-match/ShortMatch'
 import { type TableColumn, tableLegend } from '../table-columns'
 import { Text } from '../text/Text'
 import { Time } from '../time/Time'
@@ -17,22 +17,10 @@ export type RefereeListMatch = {
   date: string
   /** The day as it is shown, written by the page, such as `24 okt 2009`. */
   dateText: string
-  /** The goals of the opponent. */
-  goalsAgainst: number
-  /** The goals of sc Heerenveen. */
-  goalsFor: number
-  /** Whether sc Heerenveen played at home: the order of the clubs and of the result. */
-  home: boolean
-  /** The address of the page of the match, when it has one: the line is then a link. */
-  href?: string | undefined
   /** What tells the match from the others: the key of the line. */
   id: number | string
-  /** The club sc Heerenveen played, as plain text. */
-  opponent: string
-  /** The penalties scored by the opponent after a shoot-out, with `penaltiesFor`. */
-  penaltiesAgainst?: number | undefined
-  /** The penalties scored by sc Heerenveen after a shoot-out. */
-  penaltiesFor?: number | undefined
+  /** The match as a `ShortMatch`: with `href` to its page, the line is a link. */
+  match: ShortMatchProps
 }
 
 export type RefereeListProps = {
@@ -73,53 +61,17 @@ const flagOf = (country: null | string) => {
   return country !== null && isCodeOnly(country) ? <Flag code={country} /> : <Flag />
 }
 
-const Score = ({ match }: { match: RefereeListMatch }) => {
-  const { goalsAgainst, goalsFor, home, penaltiesAgainst, penaltiesFor } = match
-  const [first, second] = homeFirst(home, goalsFor, goalsAgainst)
-  const shootOut = penaltiesFor !== undefined && penaltiesAgainst !== undefined
-  const [firstPenalties, secondPenalties] = homeFirst(home, penaltiesFor, penaltiesAgainst)
-
-  return (
-    <span className="hf-referee-list-score">
-      <span aria-hidden="true">{`${first}–${second}`}</span>
-      <span className="hf-visually-hidden">{`${first} tegen ${second}`}</span>
-      {shootOut ? (
-        <>
-          {' '}
-          <span aria-hidden="true">{`(${firstPenalties}–${secondPenalties} n.s.)`}</span>
-          <span className="hf-visually-hidden">{`, na strafschoppen ${firstPenalties} tegen ${secondPenalties}`}</span>
-        </>
-      ) : null}
+const MatchLine = ({ competition, date, dateText, match }: RefereeListMatch) => (
+  <span className="hf-referee-list-match">
+    <ShortMatch {...match} />
+    <span className="hf-meta">
+      <Time dateTime={date}>{dateText}</Time>
+      <span aria-hidden="true">{'\u00a0· '}</span>
+      <span className="hf-visually-hidden">, </span>
+      {competition}
     </span>
-  )
-}
-
-const MatchLine = ({ match }: { match: RefereeListMatch }) => {
-  const { competition, date, dateText, home, href, opponent } = match
-  const clubs = homeFirst(home, 'sc Heerenveen', opponent).join(' – ')
-  const line = (
-    <>
-      <span className="hf-referee-list-match-text">
-        <span className="hf-referee-list-clubs">{clubs}</span>{' '}
-        <span className="hf-meta hf-referee-list-match-meta">
-          <Time dateTime={date}>{dateText}</Time>
-          <span aria-hidden="true">{'\u00a0· '}</span>
-          <span className="hf-visually-hidden">, </span>
-          {competition}
-        </span>
-      </span>{' '}
-      <Score match={match} />
-    </>
-  )
-
-  return href === undefined ? (
-    <span className="hf-referee-list-match">{line}</span>
-  ) : (
-    <a className="hf-referee-list-match hf-referee-list-match-link" href={href}>
-      {line}
-    </a>
-  )
-}
+  </span>
+)
 
 /**
  * A list of referees, each with a flag, a name, the years and the number of their matches, and
@@ -150,7 +102,7 @@ export const RefereeList = ({ referees }: RefereeListProps) => (
             label={`Wedstrijden van ${name}`}
             panel={matches.map((match) => (
               <li key={match.id}>
-                <MatchLine match={match} />
+                <MatchLine {...match} />
               </li>
             ))}
             row={

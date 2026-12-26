@@ -10,3 +10,4 @@
 - **Waarom:** de supporter ziet in een oogopslag hoe de dag ons gezind was.
   De kleur is niet de enige aanwijzing: de uitslag en de clubs staan erbij, en de zin telt ze.
 - **Alternatieven:** alleen de zin, zonder kleur.
+- **Later:** zie _De lijsten onder De nul gehouden, een scheidsrechter en Op deze dag tonen een ShortMatch_: de kleur, "n.s." en de woorden voor een schermlezer komen nu van `ShortMatch`; de inleiding blijft.

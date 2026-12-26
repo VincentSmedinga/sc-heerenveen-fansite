@@ -10,6 +10,7 @@ const match = (id: number, extra: Partial<AgainstMatch> = {}): AgainstMatch => (
   club: 'Ajax',
   competition: 'Eredivisie',
   day: '2007-11-03',
+  extraTime: false,
   goals: [],
   goalsAgainst: 1,
   goalsFor: 3,
@@ -282,5 +283,14 @@ describe('the card Tegen ons', () => {
     expect(long).toMatch(/<\/style><ul class="hf-list-lines"/)
     expect(short).not.toContain('<button')
     expect(short).not.toContain('<style')
+  })
+})
+
+describe('the card Tegen ons after extra time (#2644)', () => {
+  it('says "n.v." on the line of a match that went to extra time, and not on another', () => {
+    const extra = render({ matches: [match(1, { competition: 'KNVB Beker', extraTime: true, goalsFor: 1 })] })
+
+    expect(extra).toContain('class="hf-short-match-extra-time')
+    expect(render({ matches: [match(1)] })).not.toContain('class="hf-short-match-extra-time')
   })
 })

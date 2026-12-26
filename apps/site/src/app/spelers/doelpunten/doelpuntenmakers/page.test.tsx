@@ -45,6 +45,7 @@ const goal = (player: string, options: Partial<Goal> = {}): Goal => ({
 const match = (season: string, goals: Goal[], options: Partial<AllTimeMatch> = {}): AllTimeMatch => ({
   competition: 'Eredivisie',
   dataSource: 'wikipedia',
+  extraTime: false,
   goals,
   goalsAgainst: goals.filter((item) => !item.ours).length,
   goalsFor: goals.filter((item) => item.ours).length,

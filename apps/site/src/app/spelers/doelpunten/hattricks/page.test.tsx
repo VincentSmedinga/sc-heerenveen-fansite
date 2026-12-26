@@ -53,6 +53,7 @@ const goalsOf = (familyName: string, count: number, options: Partial<Goal> = {})
 const match = (date: string, goals: Goal[], options: Partial<AllTimeMatch> = {}): AllTimeMatch => ({
   competition: 'Eredivisie',
   dataSource: 'wikipedia',
+  extraTime: false,
   goals,
   goalsAgainst: 1,
   goalsFor: goals.length,
@@ -195,6 +196,14 @@ describe('the page /spelers/doelpunten/hattricks', () => {
     ])
     expect(tableOf(html)).toContain('hf-short-match-win')
     expect(tableOf(html)).toContain('hf-short-match-loss')
+  })
+
+  it('says "n.v." after a match with extra time (#2644)', async () => {
+    vi.mocked(getAllTimeMatches).mockResolvedValue([
+      match('2010-09-12', goalsOf('Acker', 3), { competition: 'KNVB Beker', extraTime: true }),
+    ])
+
+    expect(tableOf(await render())).toContain('class="hf-short-match-extra-time')
   })
 
   it('says the number of goals behind a name from four goals on, and not for three', async () => {

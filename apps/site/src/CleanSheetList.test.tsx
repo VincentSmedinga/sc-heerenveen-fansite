@@ -47,13 +47,14 @@ describe('the list of De nul gehouden', () => {
     expect(html).not.toContain('<h3')
   })
 
-  it('has every clean sheet in the order given, newest first, with the side and the score of the home club first', () => {
+  it('has every clean sheet in the order given, newest first, each as a ShortMatch', () => {
     expect(itemsOf(render(sheets))).toEqual([
-      'Ajax thuis 2–0, 2 tegen 0Eredivisie · Speelronde 9',
-      'NEC uit 0–2, 0 tegen 2Eredivisie · Speelronde 8',
-      'Go Ahead Eagles thuis 1–0, 1 tegen 0Eredivisie · Speelronde 6',
+      'Ajax thuis 2–0, 2 tegen 0, gewonnenEredivisie · Speelronde 9',
+      'NEC uit 0–2, 0 tegen 2, gewonnenEredivisie · Speelronde 8',
+      'Go Ahead Eagles thuis 1–0, 1 tegen 0, gewonnenEredivisie · Speelronde 6',
     ])
     expect(render(sheets)).toContain('<p class="hf-meta">Eredivisie <span aria-hidden="true">·</span> Speelronde 9</p>')
+    expect(render(sheets)).toContain('class="hf-short-match"')
     expect(render(sheets)).not.toContain('sc Heerenveen')
   })
 
@@ -62,57 +63,32 @@ describe('the list of De nul gehouden', () => {
       sheet({ competition: 'KNVB Beker', home: true, matchDate: '2026-05-01', neutral: true, opponent: 'Finalist' }),
     ])
 
-    expect(itemsOf(html)[0]).toContain('Finalist neutraal 2–0, 2 tegen 0')
+    expect(itemsOf(html)[0]).toContain('Finalist neutraalop neutraal terrein 2–0')
   })
 
-  it('make a line a link only when its match has a page, with the side in the name of the link', () => {
+  it('make a line a link only when its match has a page, ending in "verslag"', () => {
     const html = render(sheets, new Map([['Eredivisie|Speelronde 9', '/wedstrijden/2026-27/2026-10-18-ajax']]))
+    const [link] = html.match(/<a [^>]*>.*?<\/a>/) ?? []
 
-    expect(html).toContain(
-      '<a href="/wedstrijden/2026-27/2026-10-18-ajax">Ajax thuis ' +
-        '<span aria-hidden="true">2–\u20600</span><span class="hf-visually-hidden">, 2 tegen 0</span>' +
-        '<span class="hf-visually-hidden">, verslag</span></a>',
-    )
+    expect(link).toContain('href="/wedstrijden/2026-27/2026-10-18-ajax"')
+    expect(plain(link ?? '')).toBe('Ajax thuis 2–0, 2 tegen 0, gewonnen, verslag')
     expect(html.match(/<a /g)).toHaveLength(1)
+    expect(render(sheets)).not.toContain('verslag')
   })
 
-  it('never break a score in a narrow column: a word joiner follows each visible dash', () => {
-    const shootOut = render([
-      sheet({ competition: 'KNVB Beker', extraTime: true, goalsFor: 0, penaltiesAgainst: 2, penaltiesFor: 4 }),
-    ])
-
-    expect(render(sheets)).toContain('<span aria-hidden="true">2–\u20600</span>')
-    expect(shootOut).toContain('0–\u20600 (4–\u20602\u00a0n.s.)')
-  })
-
-  it('write extra time and a shoot-out as a match does, with the full words for a screen reader and under the list', () => {
+  it('says what happened after extra time and a shoot-out, with the full words under the list', () => {
     const cup = { competition: 'KNVB Beker' as const, round: 'Tweede ronde' }
     const extra = render([sheet({ ...cup, extraTime: true, goalsFor: 1, home: true })])
     const shootOut = render([
       sheet({ ...cup, extraTime: true, goalsFor: 0, home: false, penaltiesAgainst: 2, penaltiesFor: 4 }),
     ])
-    const both = render([
-      sheet({
-        ...cup,
-        afterNinetyAgainst: 0,
-        afterNinetyFor: 0,
-        extraTime: true,
-        goalsFor: 0,
-        home: true,
-        penaltiesAgainst: 3,
-        penaltiesFor: 5,
-      }),
-    ])
 
-    expect(plain(extra)).toContain('1–0 n.v., 1 tegen 0, na verlenging')
+    expect(plain(extra)).toContain('1–0, 1 tegen 0, na verlenging, gewonnen\u00a0n.v.')
     expect(plain(extra)).toContain('n.v. na verlenging')
     expect(plain(extra)).not.toContain('n.s.')
-    expect(plain(shootOut)).toContain('0–0 (2–4\u00a0n.s.), 0 tegen 0, na strafschoppen 2 tegen 4')
+    expect(plain(shootOut)).toContain('na strafschoppen 2 tegen 4, gewonnen (2–4\u00a0n.s.)')
     expect(plain(shootOut)).toContain('n.s. na strafschoppen')
     expect(plain(shootOut)).not.toContain('n.v.')
-    expect(plain(both)).toContain('0–0 n.v.\u00a0(0–0), 5–3\u00a0n.s.')
-    expect(plain(both)).toContain('na verlenging; na 90 minuten 0 tegen 0; na strafschoppen 5 tegen 3')
-    expect(plain(both)).toContain('n.v. na verlenging, n.s. na strafschoppen')
     expect(plain(render(sheets))).not.toMatch(/n\.v\.|n\.s\./)
   })
 })
