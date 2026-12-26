@@ -943,7 +943,8 @@ test('the table Per seizoen has the columns of the figures that we have, and a d
 }) => {
   await page.goto(playerPages.forward)
 
-  const table = page.getByRole('table', { name: /per seizoen/ })
+  // The card Cijfers van de fans has a table per season too: read the card Per seizoen only.
+  const table = page.locator('[aria-labelledby="per-seizoen"]').getByRole('table')
 
   expect(await table.locator('thead th').allTextContents()).toEqual([
     'Seizoen',
@@ -963,10 +964,5 @@ test('the table Per seizoen has the columns of the figures that we have, and a d
   await expect(page.getByText(/Cijfers van Wikipedia: \d{4}\/\d{2}/)).toBeVisible()
 
   await page.goto(playerPages.goalkeeper)
-  expect(
-    await page
-      .getByRole('table', { name: /per seizoen/ })
-      .locator('thead th')
-      .allTextContents(),
-  ).toEqual(['Seizoen', 'gespeeld', 'minuten'])
+  expect(await table.locator('thead th').allTextContents()).toEqual(['Seizoen', 'gespeeld', 'minuten'])
 })
