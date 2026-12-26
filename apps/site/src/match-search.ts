@@ -3,6 +3,7 @@ import type { SearchableMatch } from '@fansite/db/match-search'
 import { countryName as nameOfCountry } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
+import { resultOf as matchResultOf } from './match-result'
 import { parseSearch } from './search'
 
 /**
@@ -73,6 +74,23 @@ export const outcomes = [
   { label: 'Verloren', value: 'verloren' },
 ] as const
 
+/**
+ * What a shoot-out did for us: won it, lost it, or there was none. The older value `ja` of an
+ * address stands for won and lost together (`decidedPenaltyValues`).
+ */
+export const penaltyChoices = [
+  { label: 'Gewonnen', value: 'gewonnen' },
+  { label: 'Verloren', value: 'verloren' },
+  { label: 'Geen strafschoppen', value: 'nee' },
+] as const
+
+/** The values of the matches a shoot-out decided, which the address writes as `ja`. */
+export const decidedPenaltyValues = ['gewonnen', 'verloren'] as const satisfies readonly PenaltyValue[]
+
+/** Whether the choice is every match with a shoot-out, and no other. */
+const isEveryShootOut = (penalties: readonly PenaltyValue[]) =>
+  penalties.length === decidedPenaltyValues.length && decidedPenaltyValues.every((value) => penalties.includes(value))
+
 /** The days of the week, Monday first. `index` is the number of `Date#getUTCDay`. */
 export const days = [
   { index: 1, label: 'maandag', value: 'maandag' },
@@ -129,8 +147,8 @@ export type Filters = {
   outcomes: OutcomeValue[]
   /** The page of the results, counting from 1. */
   page: number
-  /** Only the matches that a shoot-out decided. */
-  penalties: boolean
+  /** How the shoot-out went, or that there was none (`?strafschoppen=`). */
+  penalties: PenaltyValue[]
   /** The referee, by the name from `referees` (`?scheidsrechter=`), or none. */
   referee?: string | undefined
   /** What was written for a goalscorer, when it meets the limits. */
@@ -147,6 +165,8 @@ export type Filters = {
 export type Order = 'doelsaldo' | 'nieuwste' | 'oudste'
 
 export type OutcomeValue = (typeof outcomes)[number]['value']
+
+export type PenaltyValue = (typeof penaltyChoices)[number]['value']
 
 /** The matches in which the goalscorer scored, or none when the search has no goalscorer. */
 export type ScorerMatches = ReadonlySet<number> | undefined
@@ -219,7 +239,11 @@ export function parseFilters(raw: Raw, world: SearchWorld): Filters {
     ours: goalsOf(raw['wij']),
     outcomes: pick(raw['uitslag'], outcomes),
     page,
-    penalties: firstOf(raw['strafschoppen']) === 'ja',
+    // The value `ja` of older addresses stands for every shoot-out, won or lost.
+    penalties: pick(
+      valuesOf(raw['strafschoppen']).flatMap((value) => (value === 'ja' ? decidedPenaltyValues : [value])),
+      penaltyChoices,
+    ),
     referee: referee !== undefined && world.referees.includes(referee) ? referee : undefined,
     scorer: scorer?.kind === 'valid' ? { text: scorer.text, words: scorer.words } : undefined,
     scorerError: scorer?.kind === 'invalid' ? { message: scorer.message, text: scorer.text } : undefined,
@@ -261,7 +285,7 @@ export const hasChoice = (filters: Filters) =>
   filters.minGoals !== undefined ||
   filters.ours !== undefined ||
   filters.outcomes.length > 0 ||
-  filters.penalties ||
+  filters.penalties.length > 0 ||
   filters.referee !== undefined ||
   filters.scorer !== undefined ||
   filters.theirs !== undefined ||
@@ -320,8 +344,9 @@ export function searchHref(filters: Filters, { page = filters.page }: { page?: n
   if (filters.minGoals !== undefined) {
     query.set('doelpunten', String(filters.minGoals))
   }
-  if (filters.penalties) {
-    query.set('strafschoppen', 'ja')
+  // Every shoot-out together is the short, older value `ja`, which `parseFilters` reads.
+  for (const value of isEveryShootOut(filters.penalties) ? ['ja'] : filters.penalties) {
+    query.append('strafschoppen', value)
   }
   if (filters.date !== undefined) {
     query.set('maand', String(filters.date.month))
@@ -354,6 +379,19 @@ export const outcomeOf = ({
 }: Pick<SearchableMatch, 'goalsAgainst' | 'goalsFor'>): OutcomeValue =>
   goalsFor > goalsAgainst ? 'gewonnen' : goalsFor < goalsAgainst ? 'verloren' : 'gelijk'
 
+/**
+ * What the shoot-out of a match did for us, or `nee` for a match without one. The winner is
+ * the one of `resultOf`, the rule that the cards count wins and losses by.
+ */
+export const penaltyValueOf = (
+  match: Pick<SearchableMatch, 'goalsAgainst' | 'goalsFor' | 'penaltiesAgainst' | 'penaltiesFor'>,
+): PenaltyValue =>
+  match.penaltiesFor === null || match.penaltiesAgainst === null
+    ? 'nee'
+    : matchResultOf(match) === 'loss'
+      ? 'verloren'
+      : 'gewonnen'
+
 /** The day of the week of a match, from its local day. */
 export const dayOf = ({ matchDate }: Pick<SearchableMatch, 'matchDate'>): DayValue => {
   const index = new Date(`${matchDate}T12:00:00Z`).getUTCDay()
@@ -366,7 +404,7 @@ const competitionOf = (match: SearchableMatch): CompetitionValue =>
   'eredivisie'
 
 /** The groups of values that have a count behind each value. */
-export type CountedGroup = 'competitions' | 'days' | 'outcomes' | 'venues'
+export type CountedGroup = 'competitions' | 'days' | 'outcomes' | 'penalties' | 'venues'
 
 /** Whether a match was played on the day and month, or in the month. */
 const meetsDate = ({ matchDate }: Pick<SearchableMatch, 'matchDate'>, date: NonNullable<Filters['date']>) =>
@@ -383,7 +421,7 @@ function passes(match: SearchableMatch, filters: Filters, scorer: ScorerMatches)
     (filters.referee === undefined || match.referee === filters.referee) &&
     (filters.date === undefined || meetsDate(match, filters.date)) &&
     (filters.minGoals === undefined || match.goalsFor + match.goalsAgainst >= filters.minGoals) &&
-    (!filters.penalties || match.penaltiesFor !== null) &&
+    (filters.penalties.length === 0 || filters.penalties.includes(penaltyValueOf(match))) &&
     (filters.from === undefined || match.season >= filters.from) &&
     (filters.to === undefined || match.season <= filters.to) &&
     // A match on neutral ground is neither at home nor away (#1855): no venue finds it.
@@ -546,10 +584,33 @@ export const cardLinkWords = ({ count }: { count: number }, what: string) =>
 /** One choice of the search, as a chip: its words, and the filters without it. */
 export type Choice = {
   label: string
+  /** What follows "Zonder" when the choice is left out, where the label would read oddly. */
+  leftOut?: string
   lower?: true
   /** The order, which is not a filter. */
   sorting?: true
   without: Filters
+}
+
+const penaltyChipLabels = {
+  gewonnen: 'Strafschoppen gewonnen',
+  nee: 'Geen strafschoppen',
+  verloren: 'Strafschoppen verloren',
+} as const satisfies Record<PenaltyValue, string>
+
+/** What the sentence of a search says about the shoot-out. */
+function penaltyWords(penalties: readonly PenaltyValue[]) {
+  if (penalties.length === 0) return ''
+  if (isEveryShootOut(penalties)) return ' die met strafschoppen werden beslist'
+  if (penalties.length === penaltyChoices.length) return ' met of zonder strafschoppen'
+
+  const without = penalties.includes('nee')
+
+  if (penalties.length === 1 && without) return ' zonder strafschoppen'
+
+  const shootOut = ` die we na strafschoppen ${penalties.includes('gewonnen') ? 'wonnen' : 'verloren'}`
+
+  return without ? ` zonder strafschoppen of${shootOut}` : shootOut
 }
 
 const seasonLabel = (filters: Filters, first: string) =>
@@ -581,6 +642,7 @@ export type SearchView = {
   countries: { code: string; count: number; name: string }[]
   days: Counted<DayValue>[]
   outcomes: Counted<OutcomeValue>[]
+  penalties: Counted<PenaltyValue>[]
   referees: { count: number; name: string }[]
   relaxed: { count: number; href: string; label: string }[]
   result: SearchResult
@@ -650,8 +712,16 @@ export function choicesOf(filters: Filters, world: SearchWorld): Choice[] {
   if (filters.minGoals !== undefined) {
     choices.push({ label: `Ten minste ${filters.minGoals} doelpunten`, without: without({ minGoals: undefined }) })
   }
-  if (filters.penalties) {
-    choices.push({ label: 'Beslist met strafschoppen', without: without({ penalties: false }) })
+  if (isEveryShootOut(filters.penalties)) {
+    choices.push({ label: 'Beslist met strafschoppen', without: without({ penalties: [] }) })
+  } else {
+    for (const value of filters.penalties) {
+      choices.push({
+        label: penaltyChipLabels[value],
+        leftOut: `de keuze ‘${penaltyChipLabels[value].toLowerCase()}’`,
+        without: without({ penalties: filters.penalties.filter((item) => item !== value) }),
+      })
+    }
   }
   if (filters.date !== undefined) {
     choices.push({ label: dateLabel(filters.date), without: without({ date: undefined }) })
@@ -695,7 +765,7 @@ export function relaxedChoices(
     .flatMap((choice) => {
       const count = findMatches(all, choice.without, scorer).length
 
-      const label = choice.lower === true ? choice.label.toLowerCase() : choice.label
+      const label = choice.leftOut ?? (choice.lower === true ? choice.label.toLowerCase() : choice.label)
 
       return count === 0 ? [] : [{ count, href: searchHref(choice.without), label }]
     })
@@ -731,6 +801,7 @@ export function facetValuesOf(filters: Filters, view: SearchView, seasons: reado
     country: filters.country === undefined ? '' : countryNameOf(filters.country),
     days: ofGroup(view.days),
     outcomes: ofGroup(view.outcomes),
+    penalties: ofGroup(view.penalties),
     referee: filters.referee ?? '',
     score:
       filters.ours === undefined && filters.theirs === undefined ? '' : `${filters.ours ?? ''}–${filters.theirs ?? ''}`,
@@ -802,7 +873,7 @@ export function sentenceOf(filters: Filters, world: SearchWorld): string {
       : `${club === undefined && filters.clubs.length === 0 ? ' tegen clubs' : ', tegen een club'} uit ${countryNameOf(filters.country)}`,
     filters.referee === undefined ? '' : `, onder scheidsrechter ${filters.referee}`,
     filters.minGoals === undefined ? '' : ` met ${filters.minGoals} doelpunten of meer`,
-    filters.penalties ? ' die met strafschoppen werden beslist' : '',
+    penaltyWords(filters.penalties),
     filters.competitions.length === 0
       ? ''
       : ` in ${or(filters.competitions.map((value) => competitionGroups.find((item) => item.value === value)?.label ?? value))}`,
@@ -862,6 +933,7 @@ export function viewOf(
           ),
     days: countGroup(all, filters, scorer, 'days', days),
     outcomes: countGroup(all, filters, scorer, 'outcomes', outcomes),
+    penalties: countGroup(all, filters, scorer, 'penalties', penaltyChoices),
     // A referee that is chosen stays in the list, even when the other choices leave no match.
     referees:
       filters.referee === undefined || referees.some((referee) => referee.name === filters.referee)
