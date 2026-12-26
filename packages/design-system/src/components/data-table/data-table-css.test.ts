@@ -224,7 +224,7 @@ describe('data-table.css', () => {
     // `auto-fill` keeps the place of a table that isn't there.
     expect(css).toMatch(/\.hf-data-table-group-fit \{[^}]*grid-template-columns: repeat\(\s*auto-fill,/u)
     expect(css).toMatch(/calc\(\(100% - 2 \* var\(--hf-space-m\)\) \/ 3\)/u)
-    expect(css).toMatch(/min\(calc\(var\(--hf-data-table-group-row\) \* 1ch \+ 1\.25rem\), 100%\)/u)
+    expect(css).toMatch(/min\(max\(calc\(var\(--hf-data-table-group-row\) \* 1ch \+ 1\.25rem\), 5\.75rem\), 100%\)/u)
   })
 
   it('puts the third table of such a group directly under the second, beside the first', () => {
@@ -232,8 +232,8 @@ describe('data-table.css', () => {
     expect(css).toMatch(/& > :first-child \{\s*grid-row: span 2;/u)
   })
 
-  it('never breaks a label or a count in such a group, such as the score 11–0', () => {
-    expect(css).toMatch(/& :is\(\.hf-data-table-marked, tbody th, td\) \{\s*white-space: nowrap;/u)
+  it('never breaks a header, a label or a count in such a group, such as the score 11–0', () => {
+    expect(css).toMatch(/& :is\(\.hf-data-table-marked, th, td\) \{\s*white-space: nowrap;/u)
   })
 
   it('lets a long score break after its dash in a table with all its columns and little room, also without JavaScript', () => {

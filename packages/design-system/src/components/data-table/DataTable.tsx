@@ -459,10 +459,10 @@ const Group = ({
   /**
    * For tables of a label and a count, such as the scores: the characters of the longest label
    * and of the longest count together. At most three tables then stand next to each other,
-   * each a third of the group, and `DataTable.EmptyPlace` keeps the place of one that
-   * isn't there. Fewer stand next
-   * to each other when a row on one line needs more; with two, the first one is on the left
-   * and the others under each other beside it. A label never breaks over two lines.
+   * each a third of the group, and `DataTable.EmptyPlace` keeps the place of one that isn't
+   * there. Fewer stand next to each other when a row on one line needs more; with two, the
+   * first one is on the left and the others under each other beside it. A label never breaks
+   * over two lines.
    */
   rowLength?: number
 }) => {
