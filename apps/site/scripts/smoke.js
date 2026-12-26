@@ -1929,8 +1929,8 @@ await withEmptyDatabase((database) =>
     )
     assert.ok(playersHtml.indexOf('id="in-het-kort"') < playersHtml.indexOf('id="meer-van-het-seizoen"'))
     assert.ok(playersHtml.indexOf('id="meer-van-het-seizoen"') < playersHtml.indexOf('id="kort-doelpuntenmakers"'))
-    // Below it are the small cards of the top of the season: Topscorers links to its large
-    // card, and De nul gehouden lists its matches instead (#2002).
+    // Below it are the small cards of the top of the season: Doelpuntenmakers links to its
+    // large card, and De nul gehouden lists its matches instead (#2002).
     assert.doesNotMatch(playersHtml, /cijfers-van-dit-seizoen/)
     const smallCard = (id) =>
       new RegExp(`<section class="hf-card hf-card-soft" aria-labelledby="${id}">.*?</section>`, 's').exec(

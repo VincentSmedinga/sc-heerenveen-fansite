@@ -114,7 +114,7 @@ describe('the page /spelers', () => {
     expect(sidebar.indexOf('kort-doelpuntenmakers')).toBeLessThan(sidebar.indexOf('hf-sources-disclosure'))
   })
 
-  it('has the cards Topscorers with a link to its large card and De nul gehouden with its list, and no Assists or Minuten without a match report', async () => {
+  it('has the cards Doelpuntenmakers with a link to its large card and De nul gehouden with its list, and no Assists or Minuten without a match report', async () => {
     const html = await render()
     const sidebar = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
 
@@ -127,7 +127,7 @@ describe('the page /spelers', () => {
     expect(sidebar).not.toContain('kort-minuten')
   })
 
-  it('has the four cards in the order Topscorers, Assists, Minuten and De nul gehouden for a season with match reports', async () => {
+  it('has the four cards in the order Doelpuntenmakers, Assists, Minuten and De nul gehouden for a season with match reports', async () => {
     vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
 
     const html = await render()

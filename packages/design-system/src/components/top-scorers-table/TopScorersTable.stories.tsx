@@ -370,7 +370,7 @@ export const Years = meta.story({
     <div style={{ maxInlineSize: '32rem' }}>
       <Card aria-labelledby="doelpuntenmakers-kop">
         <Heading id="doelpuntenmakers-kop" level={2}>
-          Topscorers
+          Doelpuntenmakers
         </Heading>
         <TopScorersTable caption={caption} rows={yearsRows} showYears />
       </Card>
@@ -405,7 +405,7 @@ export const YearsNarrow = meta.story({
     <div style={{ maxInlineSize: '18rem' }}>
       <Card aria-labelledby="doelpuntenmakers-kop">
         <Heading id="doelpuntenmakers-kop" level={2}>
-          Topscorers
+          Doelpuntenmakers
         </Heading>
         <TopScorersTable caption={caption} rows={yearsLongRows} showYears />
       </Card>
@@ -618,7 +618,7 @@ export const WithMatchesAndColumns = meta.story({
     <div style={{ maxInlineSize: '32rem' }}>
       <Card aria-labelledby="doelpuntenmakers-kop">
         <Heading id="doelpuntenmakers-kop" level={2}>
-          Topscorers
+          Doelpuntenmakers
         </Heading>
         <TopScorersTable caption={caption} rows={matchColumnRows} showMinutesPerGoal showYears />
       </Card>
