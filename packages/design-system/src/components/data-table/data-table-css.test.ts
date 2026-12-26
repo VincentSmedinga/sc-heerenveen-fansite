@@ -233,7 +233,7 @@ describe('data-table.css', () => {
   })
 
   it('never breaks a label or a count in such a group, such as the score 11–0', () => {
-    expect(css).toMatch(/& :is\(\.hf-data-table-marked, th, td\) \{\s*white-space: nowrap;/u)
+    expect(css).toMatch(/& :is\(th, td\) \{\s*white-space: nowrap;/u)
   })
 
   it('breaks a header of such a group only when it does not fit, as with more letter spacing', () => {
