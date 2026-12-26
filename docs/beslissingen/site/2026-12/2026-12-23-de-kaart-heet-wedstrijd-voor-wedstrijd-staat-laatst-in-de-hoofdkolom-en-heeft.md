@@ -12,3 +12,4 @@
 - **Waarom:** de rijen zijn in de brede kolom beter te lezen.
   De zin boven de rijen zegt de totalen, en per seizoen hoort een schermlezer een eigen zin.
 - **Alternatieven:** de namen "Op het veld en op de bank" en "Basis of bank"; de kaart in de zijkolom houden; de tabel houden (een extra blok in een volle kaart).
+- **Later:** de kaart heet nu Basis of bank en heeft geen zin meer onder de balk, maar een legenda (_De kaart over hoe een speler speelde heet Basis of bank_ en _Basis of bank heeft één legenda onder de balk, voor balk en rijen samen_, 26 december 2026). De plaats in de hoofdkolom en de rijen zonder tabel blijven.

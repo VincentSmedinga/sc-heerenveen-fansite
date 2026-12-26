@@ -65,22 +65,23 @@ const played = [
   { count: 18, label: 'Gewisseld', tone: 'substituted' },
   { count: 9, label: 'Ingevallen', tone: 'came-on' },
   { count: 2, label: 'Weggestuurd', tone: 'sent-off' },
+  { count: 11, label: 'Op de bank', tone: 'theirs' },
 ] as const
 
 export const HowHePlayed = meta.story({
   args: { numbers: true, parts: played },
-  name: 'Wedstrijd voor wedstrijd, met legenda',
+  name: 'Basis of bank, met legenda',
   render: (args) => (
     <div style={{ maxInlineSize: '24rem' }}>
       <Card aria-labelledby="speelde-een" surface="soft">
         <Heading id="speelde-een" level={2}>
-          Wedstrijd voor wedstrijd
+          Basis of bank
         </Heading>
         <SplitBar {...args} />
         <SplitBar.Legend parts={played} />
         <Text>
           In 71 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 18 keer werd hij gewisseld, 9 keer viel hij in
-          en 2 keer werd hij weggestuurd.
+          en 2 keer werd hij weggestuurd. 11 keer bleef hij op de bank.
         </Text>
       </Card>
     </div>

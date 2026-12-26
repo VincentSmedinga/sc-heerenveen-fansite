@@ -18,7 +18,7 @@ import { playerSeasonsCardId, playerSeasonsTable } from './PlayerSeasonsCard'
  * than two links there is no bar. The ids are those of the headings (a test checks it). The
  * card Cijfers van de fans (#1466) is there when the page has it (`ratings`), between Per
  * seizoen and Loopbaan, as on the page. The card Tegen ons (#1545) stands after Loopbaan
- * (`against`). The card Wedstrijd voor wedstrijd (#1880) stands after it, last in the main
+ * (`against`). The card Basis of bank (#1880) stands after it, last in the main
  * column, when the page has it (`how`): it follows the choice of competition, which this
  * function doesn't know. The cards of the side column come last, the results first. The card
  * Mijlpalen (#2475) stands after Per seizoen, when the page has it (`milestones`).
@@ -41,7 +41,7 @@ export function playerShortcutsOf(
     ...(seasons.length > 0 && ratings ? [{ href: `#${playerRatingsCardId}`, label: 'Cijfers van de fans' }] : []),
     ...(seasons.length > 0 ? [{ href: `#${playerCareerCardId}`, label: 'Loopbaan' }] : []),
     ...(against ? [{ href: `#${playerAgainstCardId}`, label: 'Tegen ons' }] : []),
-    ...(how ? [{ href: `#${playerChartIds.how}`, label: 'Wedstrijd voor wedstrijd' }] : []),
+    ...(how ? [{ href: `#${playerChartIds.how}`, label: 'Basis of bank' }] : []),
     ...(playerRecordOf(seasons, goalkeeper) === undefined
       ? []
       : [{ href: `#${playerChartIds.record}`, label: 'Record' }]),

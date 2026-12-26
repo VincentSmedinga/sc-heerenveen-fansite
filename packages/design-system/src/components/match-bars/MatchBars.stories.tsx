@@ -3,6 +3,7 @@ import preview from '#.storybook/preview'
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Card } from '../card/Card'
 import { Heading } from '../heading/Heading'
+import { SplitBar } from '../split-bar/SplitBar'
 import { Text } from '../text/Text'
 import { MatchBars, type MatchBarsPlace, type MatchBarsRow } from './MatchBars'
 
@@ -60,7 +61,8 @@ const meta = preview.meta({
           'Rijen van smalle balkjes, een rij per seizoen en een plaats per wedstrijd, zodat je een loopbaan in één blik ziet: wanneer een speler vaste basisspeler was, invaller of er niet bij.',
           'Een balkje staat op de grond, zo hoog als zijn minuten, in de kleur van hoe hij speelde, zoals in de `SplitBar`; een lege plaats is alleen de grondlijn, en wedstrijden zonder opstelling na elkaar zijn samen één grijze lijn met een klein vraagteken erboven, als er ruimte is.',
           'Kies het onder een `SplitBar` met de aantallen, als het verloop over de wedstrijden telt; voor één reeks getallen met een as is er de `BarChart`.',
-          'De balkjes en de legenda (`MatchBars.Legend`) zijn versiering: zet de aantallen ook in een zin bij de rijen, en per rij in een verborgen zin voor een schermlezer.',
+          'De balkjes en de legenda (`MatchBars.Legend`) zijn versiering: zet de aantallen ook in een zin, die verborgen mag zijn als de `SplitBar` ze toont, en per rij in een verborgen zin voor een schermlezer.',
+          'Eén legenda kan voor de `SplitBar` en de rijen samen dienen, met "Op de bank" voor een grijs deel van de balk.',
           'Met een `href` is het label van een rij een link, die je met het toetsenbord bereikt.',
         ].join('\n'),
       },
@@ -73,28 +75,38 @@ const meta = preview.meta({
 
 export const Default = meta.story({
   args: { places: 34, rows: career },
-  name: 'Een loopbaan',
+  name: 'Een loopbaan, met de bank',
   render: (args) => (
     <div style={{ maxInlineSize: '24rem' }}>
       <Card aria-labelledby="loopbaan-een" surface="soft">
         <Heading id="loopbaan-een" level={2}>
-          Wedstrijd voor wedstrijd
+          Basis of bank
         </Heading>
-        <MatchBars {...args} />
+        <SplitBar
+          numbers
+          parts={[
+            { count: 84, tone: 'whole' },
+            { count: 14, tone: 'substituted' },
+            { count: 12, tone: 'came-on' },
+            { count: 1, tone: 'sent-off' },
+            { count: 11, tone: 'theirs' },
+          ]}
+        />
+        <Text className="hf-visually-hidden">
+          De hele wedstrijd 84, gewisseld 14, ingevallen 12, weggestuurd 1, op de bank 11.
+        </Text>
         <MatchBars.Legend
           parts={[
             { label: 'De hele wedstrijd', place: 'whole' },
             { label: 'Gewisseld', place: 'substituted' },
             { label: 'Ingevallen', place: 'came-on' },
             { label: 'Weggestuurd', place: 'sent-off' },
+            { label: 'Op de bank', place: 'bench' },
             { label: 'Niet gespeeld', place: 'not-played' },
             { label: 'Geen opstelling', place: 'no-line-up' },
           ]}
         />
-        <Text>
-          In 84 van zijn 111 wedstrijden speelde hij de hele wedstrijd. 14 keer werd hij gewisseld, 12 keer viel hij in
-          en 1 keer werd hij weggestuurd.
-        </Text>
+        <MatchBars {...args} />
       </Card>
     </div>
   ),
@@ -110,7 +122,7 @@ export const Linked = meta.story({
     <div style={{ maxInlineSize: '24rem' }}>
       <Card aria-labelledby="links-een" surface="soft">
         <Heading id="links-een" level={2}>
-          Wedstrijd voor wedstrijd
+          Basis of bank
         </Heading>
         <MatchBars {...args} />
       </Card>
@@ -132,7 +144,7 @@ export const FewPlaces = meta.story({
     <div style={{ maxInlineSize: '24rem' }}>
       <Card aria-labelledby="beker-een" surface="soft">
         <Heading id="beker-een" level={2}>
-          Wedstrijd voor wedstrijd
+          Basis of bank
         </Heading>
         <MatchBars {...args} />
         <MatchBars.Legend

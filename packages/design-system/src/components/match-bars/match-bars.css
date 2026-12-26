@@ -239,7 +239,10 @@
   }
 }
 
-/* On paper the bars stay whole, with a paragraph right above them and their legend under them. */
+/*
+ * On paper the bars stay whole, with a paragraph right above them, and the legend with what it
+ * keys, above and under it.
+ */
 @layer hf.print {
   @media print {
     p:has(+ .hf-match-bars) {
@@ -254,6 +257,8 @@
     .hf-match-bars-legend {
       /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
       break-before: avoid;
+      /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as after */
+      break-after: avoid;
     }
   }
 }

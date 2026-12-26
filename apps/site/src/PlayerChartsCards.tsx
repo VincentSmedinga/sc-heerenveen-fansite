@@ -22,11 +22,12 @@ import type { SubjectSeasonLink } from './season-subject'
 
 import { counted, DataLine, missingData } from './DataLine'
 import { quarters } from './player-charts'
+import { benchKnownFrom } from './player-seasons'
 import { quarterHalves } from './quarter-halves'
 
 /** The ids of the cards, for the headings that name them and the bar "Op deze pagina:". */
 export const playerChartIds = {
-  how: 'wedstrijd-voor-wedstrijd',
+  how: 'basis-of-bank',
   quarters: 'wanneer-hij-scoort',
   record: 'uitslagen',
   seasons: 'grafiek-per-seizoen',
@@ -36,27 +37,27 @@ const ids = playerChartIds
 /** The fewest matches that make the bar of the results: the lower limit of a split bar. */
 const fewestMatchesForBar = 4
 
+/** The words of a part of the bar in the sentence for a screen reader. */
+const barParts = [
+  { key: 'whole', label: 'De hele wedstrijd', tone: 'whole' },
+  { key: 'substituted', label: 'Gewisseld', tone: 'substituted' },
+  { key: 'cameOn', label: 'Ingevallen', tone: 'came-on' },
+  { key: 'sentOff', label: 'Weggestuurd', tone: 'sent-off' },
+] as const
+
 /**
- * "In 74 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 18 keer werd hij gewisseld en
- * 8 keer viel hij in.", with "2 keer werd hij weggestuurd" at the end when he was sent off. A
- * part of 0 is left out, as the bar and the legend leave it out: one part left has no "en", and
- * with none left the sentence is the first one alone.
+ * The numbers of the bar for a screen reader: "De hele wedstrijd 36, gewisseld 20, ingevallen
+ * 28, op de bank 11." A part of 0 is left out, as the bar and the legend leave it out.
  */
-export function howSentence({ cameOn, counted, sentOff, substituted, whole }: HowHePlayed) {
-  const times = [
-    ...(substituted > 0 ? [`${formatNumber(substituted)} keer werd hij gewisseld`] : []),
-    ...(cameOn > 0 ? [`${formatNumber(cameOn)} keer viel hij in`] : []),
-    ...(sentOff > 0 ? [`${formatNumber(sentOff)} keer werd hij weggestuurd`] : []),
-  ]
-  const first = `In ${formatNumber(whole)} van zijn ${formatNumber(counted)} wedstrijden speelde hij de hele wedstrijd.`
+export function howSentence(how: HowHePlayed) {
+  const parts = [
+    ...barParts.map(({ key, label }) => ({ count: how[key], label })),
+    { count: how.benched, label: 'Op de bank' },
+  ].filter(({ count }) => count > 0)
 
-  if (times.length === 0) {
-    return first
-  }
-
-  const rest = times.length === 1 ? times[0] : `${times.slice(0, -1).join(', ')} en ${times.at(-1)}`
-
-  return `${first} ${rest}.`
+  return `${parts
+    .map(({ count, label }, index) => `${index === 0 ? label : label.toLowerCase()} ${formatNumber(count)}`)
+    .join(', ')}.`
 }
 
 /** The parts of a season as words, in the order of the `SplitBar`, then Niet gespeeld. */
@@ -69,12 +70,13 @@ const rowWords = [
 ] as const
 
 /**
- * The card Wedstrijd voor wedstrijd (#1880, #2008, #2474): a bar with the number of each part,
- * a sentence with all the numbers, a row per season with a bar per match, one legend for bar
- * and rows, and the line that says how many of his matches the card counts. The bar, the rows
- * and the legend are decoration; the sentence, and a hidden sentence per row, carry the
- * meaning. Weggestuurd is only in the legend when it happened, and Niet gespeeld and Geen
- * opstelling only when the rows have them. The season of a row links to its Speeltijd (#2649).
+ * The card Basis of bank (#1880, #2008, #2474, #2689): a bar with the number of each part and,
+ * last, the matches he stayed on the bench, one legend for bar and rows right under it, a row
+ * per season with a bar per match, and the line that says how many of his matches the card
+ * counts. The bar, the legend and the rows are decoration; a hidden sentence under the bar,
+ * and one per row, carry the meaning. A word is in the legend only when the bar or the rows
+ * have it. The season of a row links to its Speeltijd (#2649). With the bench and matches from
+ * before we knew who was on it, a line says since when we know.
  */
 export function PlayerHowCard({
   how,
@@ -85,15 +87,11 @@ export function PlayerHowCard({
   perMatch?: HowPerMatch | undefined
   seasonLink?: SubjectSeasonLink | undefined
 }) {
-  const parts = [
-    { count: how.whole, label: 'De hele wedstrijd', tone: 'whole' },
-    { count: how.substituted, label: 'Gewisseld', tone: 'substituted' },
-    { count: how.cameOn, label: 'Ingevallen', tone: 'came-on' },
-    { count: how.sentOff, label: 'Weggestuurd', tone: 'sent-off' },
-  ] as const
+  const parts = barParts.map(({ key, label, tone }) => ({ count: how[key], label, tone }))
   const places = perMatch?.rows.flatMap((row) => ('places' in row ? row.places : [])) ?? []
   const legend: MatchBarsLegendPart[] = [
     ...parts.filter(({ count }) => count > 0).map(({ label, tone }) => ({ label, place: tone })),
+    ...(how.benched > 0 ? [{ label: 'Op de bank', place: 'bench' } as const] : []),
     ...(places.includes('not-played') ? [{ label: 'Niet gespeeld', place: 'not-played' } as const] : []),
     ...(places.includes('no-line-up') ? [{ label: 'Geen opstelling', place: 'no-line-up' } as const] : []),
   ]
@@ -101,11 +99,12 @@ export function PlayerHowCard({
   return (
     <Card aria-labelledby={ids.how} surface="soft">
       <Heading id={ids.how} level={2}>
-        {/* A word that does not fit, as with large text, breaks between its two parts. */}
-        Wed&shy;strijd voor wed&shy;strijd
+        Basis of bank
       </Heading>
-      <SplitBar numbers parts={parts} />
-      <Text>{howSentence(how)}</Text>
+      {/* The bench in the grey of `theirs`, which no part of how he played has. */}
+      <SplitBar numbers parts={[...parts, { count: how.benched, tone: 'theirs' }]} />
+      <Text className="hf-visually-hidden">{howSentence(how)}</Text>
+      <MatchBars.Legend parts={legend} />
       {perMatch === undefined ? null : (
         <>
           <MatchBars
@@ -123,7 +122,9 @@ export function PlayerHowCard({
           </List>
         </>
       )}
-      <MatchBars.Legend parts={legend} />
+      {how.benched > 0 && how.playedBeforeBench ? (
+        <Text appearance="meta">{`Wie op de bank zat, weten we sinds ${benchKnownFrom}.`}</Text>
+      ) : null}
       <DataLine missing={[missingData(how.counted, how.played, 'de opstelling')]} />
     </Card>
   )

@@ -38,3 +38,4 @@
   - Een seizoen zonder enige wedstrijd van de club in de database krijgt ook bij Alles geen rij: er is niets om te tekenen.
 - **Later:** zie _De kaart heet Wedstrijd voor wedstrijd, staat laatst in de hoofdkolom en heeft geen tabel meer_ (23 december 2026).
   Het label "Per wedstrijd" en de uitklapper met de tabel zijn weg, en de zin staat boven de rijen.
+- **Later:** de ene legenda staat weer onder de balk, boven de rijen (_Basis of bank heeft één legenda onder de balk, voor balk en rijen samen_, 26 december 2026).

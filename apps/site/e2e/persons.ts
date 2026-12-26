@@ -375,7 +375,7 @@ const lineupReportSource = 'Verzonnen opstellingen van de aanvaller'
 
 /**
  * Reports with the forward in our line-up, in five played matches of the season before the
- * current one that have no report, so his page has the card Wedstrijd voor wedstrijd
+ * current one that have no report, so his page has the card Basis of bank
  * (#1880) with every part: two whole matches, one substituted, one came on and one sent off.
  * The last played match of that season stays without a report: the checks of the match report
  * fill it in (`playedMatchId` in matches.ts).

@@ -222,7 +222,38 @@ describe('howHePlayedOf', () => {
         season('2002/03', { played: 31, playedHow: undefined, source: 'wikipedia' }),
         season('2001/02', { played: undefined, playedHow: undefined, source: 'none' }),
       ]),
-    ).toEqual({ cameOn: 5, counted: 42, played: 73, sentOff: 1, substituted: 8, whole: 28 })
+    ).toEqual({
+      benched: 0,
+      cameOn: 5,
+      counted: 42,
+      played: 73,
+      playedBeforeBench: true,
+      sentOff: 1,
+      substituted: 8,
+      whole: 28,
+    })
+  })
+
+  it('adds up the matches on the bench, which count neither for the card nor for its limit', () => {
+    const card = howHePlayedOf([
+      season('2026/27', { benched: 4, played: 3, playedHow: how(3, 0, 0) }),
+      season('2025/26', { benched: 7, played: 2, playedHow: how(0, 0, 2) }),
+    ])
+
+    expect(card).toMatchObject({ benched: 11, counted: 5, played: 5, playedBeforeBench: false })
+    expect(howHePlayedOf([season('2026/27', { benched: 20, played: 4, playedHow: how(4, 0, 0) })])).toBeUndefined()
+  })
+
+  it('counts matches from before 2020/21 only when he played one', () => {
+    const since = season('2020/21', { benched: 1, played: 5, playedHow: how(5, 0, 0) })
+
+    expect(howHePlayedOf([since])?.playedBeforeBench).toBe(false)
+    expect(howHePlayedOf([since, season('2019/20', { played: 1, playedHow: how(1, 0, 0) })])?.playedBeforeBench).toBe(
+      true,
+    )
+    expect(howHePlayedOf([since, season('2019/20', { played: 0, playedHow: how(0, 0, 0) })])?.playedBeforeBench).toBe(
+      false,
+    )
   })
 
   it('has no card with fewer than 5 matches with a line-up', () => {

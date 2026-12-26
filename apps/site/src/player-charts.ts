@@ -5,7 +5,7 @@ import type { PlayedHow, PlayedPart, PlayerSeason, PlayerSeasonFacts } from './p
 
 import { type CompetitionChoice, competitionMembers, countsFor } from './competition'
 import { resultOf } from './match-result'
-import { playedPartOf, playerSeasonsOf } from './player-seasons'
+import { benchKnownFrom, playedPartOf, playerSeasonsOf } from './player-seasons'
 
 /** The fewest goals in all that make the bars of goals per season worth drawing. */
 const fewestSeasonGoals = 5
@@ -14,7 +14,7 @@ const fewestSeasonGoals = 5
 const fewestMinuteGoals = 8
 
 /**
- * The fewest matches with a line-up that make the card Wedstrijd voor wedstrijd worth showing.
+ * The fewest matches with a line-up that make the card Basis of bank worth showing.
  */
 const fewestLineupMatches = 5
 
@@ -32,18 +32,22 @@ export type GoalQuarters = {
 }
 
 /**
- * The card Wedstrijd voor wedstrijd: how he played the matches with a line-up, and how many of
+ * The card Basis of bank: how he played the matches with a line-up, and how many of
  * his matches those are.
  */
 export type HowHePlayed = PlayedHow & {
-  /** The matches with a line-up, which the card counts: the parts add up to it. */
+  /** The matches in which he stayed on the bench, from `benchKnownFrom` on (#2689). */
+  benched: number
+  /** The matches with a line-up in which he played, which the card counts. */
   counted: number
   /** All his matches that we know of, also those of a season with the figures of Wikipedia. */
   played: number
+  /** Whether `counted` has matches from before we knew who was on the bench. */
+  playedBeforeBench: boolean
 }
 
 /**
- * The card Wedstrijd voor wedstrijd, per match (#2008): a row per season, the oldest on top.
+ * The card Basis of bank, per match (#2008): a row per season, the oldest on top.
  */
 export type HowPerMatch = {
   /** How many places every row has: his longest season, and at least `fewestPlaces`. */
@@ -106,16 +110,23 @@ export function goalQuartersOf(seasons: readonly PlayerSeason[]): GoalQuarters |
  * (`lineups` and `some-lineups`), and all his matches that we know of, for the line that says
  * how many of them the card counts. A season with the figures of Wikipedia counts only in that
  * line, and only for all competitions: its table doesn't split them. There is no card with
- * fewer than 5 matches with a line-up.
+ * fewer than 5 matches with a line-up. The matches on the bench count neither for that limit
+ * nor in `counted`.
  */
 export function howHePlayedOf(seasons: readonly PlayerSeason[]): HowHePlayed | undefined {
   const how: PlayedHow = { cameOn: 0, sentOff: 0, substituted: 0, whole: 0 }
+  let benched = 0
   let played = 0
+  let playedBeforeBench = false
 
   for (const season of seasons) {
+    benched += season.benched ?? 0
     played += season.played ?? 0
 
     if (season.playedHow !== undefined) {
+      const { cameOn, sentOff, substituted, whole } = season.playedHow
+
+      playedBeforeBench ||= season.season < benchKnownFrom && cameOn + sentOff + substituted + whole > 0
       how.cameOn += season.playedHow.cameOn
       how.sentOff += season.playedHow.sentOff
       how.substituted += season.playedHow.substituted
@@ -125,7 +136,7 @@ export function howHePlayedOf(seasons: readonly PlayerSeason[]): HowHePlayed | u
 
   const counted = how.whole + how.substituted + how.cameOn + how.sentOff
 
-  return counted < fewestLineupMatches ? undefined : { ...how, counted, played }
+  return counted < fewestLineupMatches ? undefined : { ...how, benched, counted, played, playedBeforeBench }
 }
 
 /**
@@ -211,7 +222,7 @@ export const playedTones: Record<PlayedPart, MatchBarsTone> = {
 const fewestPlaces = (choice: CompetitionChoice) => (choice === 'all' || choice === 'league' ? 34 : 12)
 
 /**
- * The rows of the card Wedstrijd voor wedstrijd (#2008), a row per season, the oldest on top,
+ * The rows of the card Basis of bank (#2008), a row per season, the oldest on top,
  * with a place per played match of the club in the competitions of the choice, by day. A match
  * whose report counts is a bar when he was on the pitch, as high as his minutes
  * against the length of the match (90, or 120 with extra time), in the tone of the part he

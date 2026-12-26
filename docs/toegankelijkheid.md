@@ -176,8 +176,8 @@ Waarom deze regels er zijn, staat in [de beslissingen over het designsysteem](be
 - [ ] Een deel dat tegen een ander deel aan ligt, is daarvan gescheiden door een rand in de kleur van het vlak, of haalt 3:1 tegen zijn buur (1.4.11).
 - [ ] De cijfers staan als zichtbare tekst bij de grafiek, in een tabel, een lijst of een zin (1.1.1).
       Alleen verborgen tekst is niet genoeg: ook wie kijkt, heeft de cijfers nodig.
-      Eén uitzondering: de rijen per seizoen van de kaart "Wedstrijd voor wedstrijd" op de pagina van een speler.
-      Daar staan de totalen als zichtbare zin bij de grafiek, en de cijfers per seizoen alleen in verborgen tekst.
+      Eén uitzondering: de rijen per seizoen van de kaart "Basis of bank" op de pagina van een speler.
+      Daar staan de totalen als zichtbare cijfers in de balk erboven, en de cijfers per seizoen alleen in verborgen tekst.
       Een andere grafiek krijgt zo'n uitzondering alleen als de projecteigenaar die kiest en ze hier staat.
 - [ ] De tekening zelf is verborgen voor een schermlezer, en wat ze zegt, staat in tekst die hij wel leest (1.1.1).
       Niets staat alleen in een tooltip of verschijnt alleen bij hover (1.4.13).
