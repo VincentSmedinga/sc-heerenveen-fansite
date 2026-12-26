@@ -2596,22 +2596,20 @@ await withEmptyDatabase((database) =>
     assert.match(clubHtml, /<main[^>]*>.*id="onze-uitslagen".*id="wedstrijden".*<\/main>/s)
     assert.doesNotMatch(clubHtml, /id="stadion"/)
     // Testdorp FC has five played matches, so the sidebar has the card Doelpuntenmakers tegen
-    // the club after Uitslagen geteld: the table with a caption for a screen reader, and
-    // the line for the one match without scorers. Voorbeeld United has fewer, so it has none.
+    // the club after Uitslagen geteld: the table with a caption for a screen reader. Dummy,
+    // Monster, Nepper, Probeer and Proefman each scored once against it: a group of more than
+    // three names on the edge is a sentence after the table (#2611). Then the line for the one
+    // match without scorers and the link to all of them. Voorbeeld United has fewer matches,
+    // so it has no card.
     assert.match(
       clubHtml,
-      /id="uitslagen-geteld".*<h2[^>]*id="doelpuntenmakers">Doelpuntenmakers tegen Testdorp FC<\/h2>.*<caption class="hf-visually-hidden">Doelpuntenmakers van sc Heerenveen tegen Testdorp FC, in de Eredivisie<\/caption>.*Van 1 van de 5 wedstrijden kennen we de doelpuntenmakers niet\./s,
+      /id="uitslagen-geteld".*<h2[^>]*id="doelpuntenmakers">Doelpuntenmakers tegen Testdorp FC<\/h2>.*<caption class="hf-visually-hidden">De top 5 van de doelpuntenmakers van sc Heerenveen tegen Testdorp FC, in de Eredivisie<\/caption>(?:(?!<\/section>).)*?<\/table>(?:(?!<\/section>).)*?<p>en 5 spelers met één doelpunt<\/p>(?:(?!<\/section>).)*?Van 1 van de 5 wedstrijden kennen we de doelpuntenmakers niet\.(?:(?!<\/section>).)*?href="\/tegenstanders\/testdorp-fc\/doelpuntenmakers"/s,
     )
-    // Players with the same goals share a row, with a comma between the names that stays with
-    // the name before it (#1861): Dummy, Monster, Nepper, Probeer and Proefman each scored once
-    // against Testdorp FC, so one row holds them.
-    assert.match(
-      clubHtml,
-      /id="doelpuntenmakers".*<th scope="row">(?:(?!<\/th>).)*?Dummy<\/span><\/span>,<\/span> (?:(?!<\/th>).)*?Monster<\/span><\/span>,<\/span> .*?Proefman/s,
-    )
-    // The page with every player who scored against the club (#727): the same players as the
-    // card, a link back before the heading, and "niet gevonden" for a club without the card.
-    // The made-up seed has too few scorers for the card to be cut, so it has no link to it.
+    // Players with the same goals share a row on the card, with a comma between the names that
+    // stays with the name before it (#1861): two players share the first place.
+    assert.match(clubHtml, /id="doelpuntenmakers".*<th scope="row">(?:(?!<\/th>).)*?<\/span><\/span>,<\/span> /s)
+    // The page with every player who scored against the club (#727): a link back before the
+    // heading, and "niet gevonden" for a club without the card.
     const scorersPage = await fetch(`${origin}/tegenstanders/testdorp-fc/doelpuntenmakers`)
     const scorersHtml = await scorersPage.text()
     assert.equal(scorersPage.status, 200)
