@@ -143,6 +143,11 @@
     .hf-match-header-name {
       max-inline-size: 100%;
     }
+
+    /* The list is as wide as the club, also with a name of a scorer that is wider. */
+    .hf-match-header-scorers {
+      min-inline-size: 0;
+    }
   }
 
   @container hf-match-header (inline-size >= 19rem) {
