@@ -4,7 +4,10 @@ import { classNames } from '../classNames'
 
 /** One key figure: the number, its word and a line that says what it counts. */
 export type KeyFigure = {
-  /** The number as it is shown, such as `52`, `1,26` or `315`. */
+  /**
+   * The number as it is shown, such as `52`, `1,26` or `315`. Of `16 van de 104` or
+   * `19 van 19` the first number is large and the rest small.
+   */
   figure: string
   /** What the number counts, in one word or two, such as `doelpunten`. */
   label: string
@@ -48,6 +51,9 @@ const characterWidths: Readonly<Record<string, number>> = {
   e: 52,
 }
 
+/* A figure that says how much we know of the whole, such as `16 van de 104` or `19 van 19`. */
+const partOfWhole = /^(\S+) (van) ((?:de )?\S+)$/u
+
 const digitWidth = 64
 const unknownWidth = 100
 
@@ -58,12 +64,48 @@ const widthInEm = (figure: string) =>
     0,
   ) / 100
 
+/** The large number, with the size that the number of its characters gives it. */
+const largeNumber = (figure: string) => (
+  <span
+    className={classNames(
+      'hf-key-figure-number',
+      figure.length < 5 && 'hf-key-figure-number-short',
+      figure.length >= 5 && 'hf-key-figure-number-long',
+      figure.length >= 7 && 'hf-key-figure-number-longer',
+    )}
+    style={figure.length < 5 ? ({ '--hf-key-figure-width': widthInEm(figure) } as CSSProperties) : undefined}
+  >
+    {figure}
+  </span>
+)
+
+/*
+ * The number of a card. Of `16 van de 104` only the `16` is large and `van de 104` is small
+ * behind it, or below it where there is no room. The text stays the same, spaces and all.
+ */
+const numberOf = (figure: string) => {
+  const [, part, of, whole] = partOfWhole.exec(figure) ?? []
+
+  if (part === undefined) {
+    return largeNumber(figure)
+  }
+
+  return (
+    <span className="hf-key-figure-counted">
+      {largeNumber(part)}{' '}
+      <span className="hf-key-figure-of">
+        {of} <span className="hf-key-figure-whole">{whole}</span>
+      </span>
+    </span>
+  )
+}
+
 /**
  * A row of two to four large numbers, each in a card of its own, such as at the top of the page
  * of a player. It is a list, so a screen reader says how many figures there are, and each item
  * reads as one sentence: "52 doelpunten, in alle competities". The number is plain text and not
  * a heading. key-figures.css sets the cards. A figure stays on one line: in a narrow card the
- * letters get smaller. A figure with words, such as `16 van de 104`, may wrap at a space. Four
+ * letters get smaller. Of a figure such as `16 van de 104` only the `16` is large. Four
  * stand two by two, at every width, unless the row is `across`: then
  * they stand in one row from 42rem of column, and in a column under 14rem they stand one under
  * the other. Two or three share the row when they fit, and otherwise wrap: three become two
@@ -84,19 +126,7 @@ export const KeyFigures = ({ across = false, className, compact = false, figures
     {figures.map(({ figure, label, note }) => (
       <li className="hf-card hf-key-figure" key={`${figure} ${label}`}>
         <div className="hf-key-figure-parts">
-          <span
-            className={classNames(
-              'hf-key-figure-number',
-              figure.length < 5 && 'hf-key-figure-number-short',
-              figure.length >= 5 && 'hf-key-figure-number-long',
-              figure.length >= 7 && 'hf-key-figure-number-longer',
-              figure.includes(' ') && 'hf-key-figure-number-words',
-            )}
-            style={figure.length < 5 ? ({ '--hf-key-figure-width': widthInEm(figure) } as CSSProperties) : undefined}
-          >
-            {figure}
-          </span>{' '}
-          <span className="hf-key-figure-label">{label}</span>
+          {numberOf(figure)} <span className="hf-key-figure-label">{label}</span>
           {compact || note === undefined ? null : (
             <>
               <span className="hf-key-figure-stop">, </span>
