@@ -1092,10 +1092,8 @@ await withEmptyDatabase((database) =>
     )
     assert.doesNotMatch(archiveHtml, /Archief/)
     assert.match(matchesHtml, /Testdorp FC/)
-    assert.match(
-      matchesHtml,
-      /<a href="\/wedstrijden\/seizoen">Onze plek in de <span class="hf-icon-word">competiti<span class="hf-icon-tail">e</,
-    )
+    // The made-up current season has no card Verloop op de ranglijst, so no link to it (#2588).
+    assert.doesNotMatch(matchesHtml, /Naar het verloop op de ranglijst/)
     assert.match(
       matchesHtml,
       /<a href="\/wedstrijden\/seizoen#verloop-van-het-seizoen">Het verloop van het <span class="hf-icon-word">seizoe<span class="hf-icon-tail">n</,
@@ -1412,7 +1410,7 @@ await withEmptyDatabase((database) =>
     }
     // The two charts of Doelpunten per kwartier stand side by side, above their tables (#2546).
     const goalsHtml = await (await fetch(`${origin}/wedstrijden/doelpunten`)).text()
-    assert.deepEqual(wayOf(goalsHtml, 'wie-scoorden')[0], '/spelers/doelpunten')
+    assert.deepEqual(wayOf(goalsHtml, 'wie-scoorden')[0], '/spelers/doelpunten#doelpuntenmakers')
     assert.match(wayOf(goalsHtml, 'wie-scoorden')[1], /Naar de doelpuntenmakers$/)
     assert.match(
       goalsHtml,
@@ -1606,6 +1604,7 @@ await withEmptyDatabase((database) =>
     assert.match(allTimeText, /Naar de ranglijst$/)
     const allTimeHtml = await (await fetch(`${origin}/wedstrijden/historie/eredivisie`)).text()
     assert.match(allTimeHtml, /<h1 class="hf-heading-1">Eredivisie sinds 1990\/91<\/h1>/)
+    assert.match(allTimeHtml, /href="\/wedstrijden\/historie#eredivisie-sinds-1990-91"/)
     assert.ok(barOf(allTimeHtml).includes('Historie /wedstrijden/historie (current)'))
     assert.match(allTimeHtml, />sc Heerenveen: 2 punten aftrek\.<\/span><\/li>/)
     assert.deepEqual(wayOf(historyHtml, 'records'), [
@@ -1940,6 +1939,16 @@ await withEmptyDatabase((database) =>
       )?.[0]
     assert.ok(smallCard('kort-topscorers')?.includes('href="/spelers/doelpunten#doelpuntenmakers"'))
     assert.ok(smallCard('kort-de-nul-gehouden'), '/spelers has the card kort-de-nul-gehouden')
+    // Assists and Minuten go straight to the table of all players, on their column (#2588).
+    for (const [id, column] of [
+      ['kort-assists', 'assists'],
+      ['kort-minuten', 'minuten'],
+    ]) {
+      assert.ok(
+        smallCard(id)?.includes(`href="/spelers/speeltijd/alle-spelers?sorteer=${column}"`),
+        `/spelers links from ${id} to all players on ${column}`,
+      )
+    }
     assert.match(playersHtml, closedSourcesDisclosure)
     // The route behind the season picker sends the visitor on to the page of the season.
     const pickedPlayers = await fetch(`${origin}/spelers/kies?seizoen=2099-00`, { redirect: 'manual' })
@@ -2332,7 +2341,7 @@ await withEmptyDatabase((database) =>
     assert.match(allPlayersHtml, /<a [^>]*aria-current="page"[^>]*href="\/spelers\/speeltijd"[^>]*>Speeltijd<\/a>/)
     // The link back has the icon of a link inside it, so match on the text without the markup.
     assert.ok(
-      [...allPlayersHtml.matchAll(/<a [^>]*href="\/spelers\/speeltijd"[^>]*>(.*?)<\/a>/gs)].some((link) =>
+      [...allPlayersHtml.matchAll(/<a [^>]*href="\/spelers\/speeltijd#alle-spelers"[^>]*>(.*?)<\/a>/gs)].some((link) =>
         /^Speeltijd \d{4}\/\d{2}$/.test(link[1].replaceAll(/<[^>]*>/g, '')),
       ),
     )
@@ -2347,6 +2356,8 @@ await withEmptyDatabase((database) =>
     assert.equal(allPlayersHtml.match(/aria-sort=/g)?.length, 1)
     const allPlayersByAssists = await (await fetch(`${origin}/spelers/speeltijd/alle-spelers?sorteer=assists`)).text()
     assert.deepEqual(sortedHeads(allPlayersByAssists), ['assists descending'])
+    // The link back goes to the card whose link gives this order (#2588).
+    assert.match(allPlayersByAssists, /href="\/spelers\/doelpunten#assists"/)
     assert.equal(allPlayersByAssists.match(/aria-sort=/g)?.length, 1)
     // The cards of Speeltijd link to the table (#2310), each to the column of its own: the page
     // behind the link of the assists and the one behind Minuten start on that column.

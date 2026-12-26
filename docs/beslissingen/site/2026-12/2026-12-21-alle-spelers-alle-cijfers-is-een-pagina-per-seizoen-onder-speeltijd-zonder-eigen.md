@@ -14,3 +14,4 @@
   - **Sorteren:** de tabel begint op minuten (zie _`?sorteer=<kolom>` mag in het adres als ingang vanaf een link_ in `designsysteem/`).
 - **Waarom:** de kaarten van Speeltijd horen bij één tabel met alle cijfers, en de pagina voor alle seizoenen heeft de cijfers uit de verslagen niet.
 - **Alternatieven:** de tabel op Speeltijd laten groeien (de pagina is al lang genoeg); een eigen item in de balk (de balk heeft al vijf); een pagina voor alle seizoenen (de verslagen dekken niet elk seizoen).
+- **Later:** zie _Een link naar een kaart komt op die kaart uit en zegt wat je daar vindt_ (25 december 2026, #2588): de link terug volgt de sortering en komt uit op de kaart die erbij hoort, op Speeltijd of Doelpunten.

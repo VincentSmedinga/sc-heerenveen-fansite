@@ -17,13 +17,20 @@ import { notFound } from 'next/navigation'
 
 import {
   allPlayersGroups,
+  cardOfSort,
   legendColumns,
   missingSentences,
   rowsOf,
   startingOrder,
   tableColumnsOf,
 } from '#src/all-players-table'
-import { competitionFields, competitionQuery, competitionWords, parseCompetition } from '#src/competition'
+import {
+  type CompetitionChoice,
+  competitionFields,
+  competitionQuery,
+  competitionWords,
+  parseCompetition,
+} from '#src/competition'
 import { CompetitionSwitch } from '#src/CompetitionSwitch'
 import { reasonOf } from '#src/errors'
 import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
@@ -37,6 +44,7 @@ import {
   allPlayersPath,
   loadSeasonPage,
   pickerPathOf,
+  playerGoalsPath,
   playerPlayingTimePath,
   type SearchParams,
 } from '#src/season-page'
@@ -73,11 +81,12 @@ export async function allPlayersMetadata(season: string): Promise<Metadata> {
  * The page of all players of a season with all their figures (#2309), a child of Speeltijd:
  * `/spelers/speeltijd/alle-spelers` for the current season and
  * `/spelers/speeltijd/2025-26/alle-spelers` for another. It has no item in the bar of Spelers.
- * Under the link back to Speeltijd stand the heading, the number of players, the choices of
- * season (without all seasons) and competition, and one card with the table of #2306 and the
- * fifteen figures of #2308. The table starts on the minutes, the most first, or on the column
- * of `?sorteer=` (see `startingOrder`), which a link from a card of Speeltijd gives. A season
- * without reports, one without a played match, a season that we have no matches of and a
+ * Under the link back to the card that leads here (see `cardOfSort`) stand the heading, the
+ * number of players, the choices of season (without all seasons) and competition, and one card
+ * with the table of #2306 and the fifteen figures of #2308. The table starts on the minutes,
+ * the most first, or on the column of `?sorteer=` (see `startingOrder`), which a link from a
+ * card gives. A season without reports, one without a played match, a season that we have no
+ * matches of and a
  * `?competitie=` that is not known or is given twice do what Speeltijd does.
  */
 export async function AllPlayersPage({
@@ -105,7 +114,7 @@ export async function AllPlayersPage({
   const { data, seasons } = loaded
   const layout = (competition: typeof chosen, children: ReactNode, line?: string, credit?: ReactNode) => (
     <AllPlayersLayout
-      back={`${seasonAddress(playerPlayingTimePath, season, now)}${competitionQuery(competition)}`}
+      back={backTo(cardOfSort(sorteer), season, now, competition)}
       competition={competition}
       credit={credit}
       line={line}
@@ -201,7 +210,7 @@ export async function AllPlayersPage({
 }
 
 /**
- * The layout: the link back to Speeltijd of the season, the heading with the number of players
+ * The layout: the link back to the card of the season, the heading with the number of players
  * under it, the choices beside it (under it on a phone), one card across the page (or a
  * notice in its place) and the credit. The source order is the order on a phone and of the
  * keyboard.
@@ -216,7 +225,7 @@ function AllPlayersLayout({
   season,
   seasons,
 }: {
-  back: string
+  back: { href: string; page: string }
   children: ReactNode
   competition: Parameters<typeof competitionFields>[0]
   credit?: ReactNode
@@ -234,8 +243,8 @@ function AllPlayersLayout({
     <Page.Main areas={areas}>
       <Page.Back>
         <Text>
-          <Link href={back} icon="arrow-left">
-            {`Speeltijd ${season}`}
+          <Link href={back.href} icon="arrow-left">
+            {`${back.page} ${season}`}
           </Link>
         </Text>
       </Page.Back>
@@ -261,6 +270,13 @@ function AllPlayersLayout({
       {credit === undefined ? null : <Page.Cell area="credit">{credit}</Page.Cell>}
     </Page.Main>
   )
+}
+
+/** The link back: the page of the card, with the season, the competition and the anchor. */
+function backTo(card: ReturnType<typeof cardOfSort>, season: string, now: string, competition: CompetitionChoice) {
+  const [path, page] = card.page === 'goals' ? [playerGoalsPath, 'Doelpunten'] : [playerPlayingTimePath, 'Speeltijd']
+
+  return { href: `${seasonAddress(path, season, now)}${competitionQuery(competition)}#${card.anchor}`, page }
 }
 
 /**

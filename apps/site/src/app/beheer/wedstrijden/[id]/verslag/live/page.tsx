@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { describeEntryKickoff } from '@fansite/db/match-edits'
 import { phaseOf } from '@fansite/db/match-reports'
-import { Card, Heading, Link, Notice, Page, Strong, Text } from '@fansite/design-system'
+import { Card, CardLink, Heading, Link, Notice, Page, Strong, Text } from '@fansite/design-system'
 import { homeFirst } from '@fansite/design-system/score'
 import { notFound } from 'next/navigation'
 
@@ -70,9 +70,7 @@ export default async function LiveReportPage({ params }: Props) {
               Dit verslag heeft nog geen spelers. Vul eerst de opstelling in met het volledige formulier of door tekst
               te plakken. Daarna houd je hier de wedstrijd bij.
             </Text>
-            <Link href={reportPath(id)} icon="arrow-right">
-              Naar het verslag
-            </Link>
+            <CardLink href={reportPath(id)}>Naar het verslag</CardLink>
           </Card>
         ) : (
           <LiveStatusProvider eventCount={view.events.length}>

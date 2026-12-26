@@ -125,12 +125,12 @@ describe('the card Eindstand of an earlier season', () => {
     expect(await render()).toContain('Demo Boys: 1 punt aftrek.')
   })
 
-  it('has no switch, and does not ask for the results of the clubs', async () => {
+  it('has no switch, and asks for the results of the clubs once, for the link under the table', async () => {
     const html = await render()
 
     expect(html).toContain('id="eindstand"')
     expect(html).not.toContain('Welke stand')
-    expect(getLeagueResults).not.toHaveBeenCalled()
+    expect(getLeagueResults).toHaveBeenCalledExactlyOnceWith('2025/26')
   })
 
   it('names the league when the table is of the Eerste divisie, in the heading and for a screen reader', async () => {
@@ -487,9 +487,21 @@ describe('the page of an earlier season, /wedstrijden/2025-26', () => {
   })
 
   it('has a link under the final table to our place in the league on the page Seizoen of that season', async () => {
+    // A first round with all nine matches, of 18 clubs, so Seizoen has the card.
+    vi.mocked(getLeagueResults).mockResolvedValue(
+      Array.from({ length: 9 }, (_, index) => ({
+        awayClub: `Uit ${index}`,
+        awayGoals: 0,
+        homeClub: index === 0 ? 'sc Heerenveen' : `Thuis ${index}`,
+        homeGoals: 1,
+        round: 1,
+      })) as Awaited<ReturnType<typeof getLeagueResults>>,
+    )
     const html = await render()
 
-    expect(html).toContain('<a href="/wedstrijden/seizoen/2025-26">Onze plek in de competitie</a>')
+    expect(html).toContain(
+      '<a href="/wedstrijden/seizoen/2025-26#verloop-op-de-ranglijst">Naar het verloop op de ranglijst</a>',
+    )
   })
 
   it('has a link under the results to the course of the season on the page Seizoen of that season', async () => {
@@ -641,11 +653,10 @@ describe('the page of an earlier season without the card Verloop op de ranglijst
     })
   })
 
-  it('has no card of our place per round, and does not ask for the results of the clubs', async () => {
+  it('has no card of our place per round', async () => {
     const html = await render('2025-26')
 
-    expect(html).not.toContain('verloop-op-de-ranglijst')
-    expect(getLeagueResults).not.toHaveBeenCalled()
+    expect(html).not.toContain('id="verloop-op-de-ranglijst"')
   })
 
   it('has the card Hoofdtrainer after the table, in the section that names both', async () => {

@@ -262,16 +262,16 @@ describe('the card "Wie scoorden?"', () => {
     expect(textOf(card)).toBe(
       `Wie scoorden?De doelpuntenmakers van 2025/26, met de hattricks en de strafschoppen.${name}`,
     )
-    expect(hrefsOf(card, name)).toEqual(['/spelers/doelpunten/2025-26'])
+    expect(hrefsOf(card, name)).toEqual(['/spelers/doelpunten/2025-26#doelpuntenmakers'])
     expect(card).not.toMatch(/hf-heading-link|hf-card-shareable/)
   })
 
   it('keeps the season and the choice of competition', async () => {
     expect(hrefsOf(await goals({ competitie: 'beker' }), name)).toEqual([
-      '/spelers/doelpunten/2025-26?competitie=beker',
+      '/spelers/doelpunten/2025-26?competitie=beker#doelpuntenmakers',
     ])
     expect(hrefsOf(await html(CurrentGoalsRoute(query({ competitie: 'beker' }))), name)).toEqual([
-      '/spelers/doelpunten?competitie=beker',
+      '/spelers/doelpunten?competitie=beker#doelpuntenmakers',
     ])
   })
 
@@ -279,9 +279,9 @@ describe('the card "Wie scoorden?"', () => {
     const markup = await html(AllGoalsRoute(query()))
 
     expect(textOf(cardOf(markup, 'wie-scoorden'))).toBe(`Wie scoorden?De topscorers sinds 2001/02.${name}`)
-    expect(hrefsOf(markup, name)).toEqual(['/spelers/doelpunten/alle'])
+    expect(hrefsOf(markup, name)).toEqual(['/spelers/doelpunten/alle#doelpuntenmakers'])
     expect(hrefsOf(await html(AllGoalsRoute(query({ competitie: 'beker' }))), name)).toEqual([
-      '/spelers/doelpunten/alle?competitie=beker',
+      '/spelers/doelpunten/alle?competitie=beker#doelpuntenmakers',
     ])
   })
 })

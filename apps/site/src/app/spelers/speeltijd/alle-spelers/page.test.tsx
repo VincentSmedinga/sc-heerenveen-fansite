@@ -88,7 +88,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
 
     expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Alle spelers, alle cijfers</h1>'])
     expect(html).toContain('5 spelers staan in de verslagen')
-    expect(html).toMatch(/<a [^>]*href="\/spelers\/speeltijd"[^>]*>.*?Speeltijd 2026\/27/s)
+    expect(html).toMatch(/<a [^>]*href="\/spelers\/speeltijd#alle-spelers"[^>]*>.*?Speeltijd 2026\/27/s)
     expect(html).toMatch(/<form [^>]*action="\/spelers\/speeltijd\/alle-spelers\/kies"/)
     expect(html).not.toContain('Alle seizoenen')
   })
@@ -134,6 +134,29 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     expect(text).toContain('Het totaal van doelpunten en assists staat er niet')
     expect(html).toContain('niet bekend')
     expect(html).toContain('geen keeper')
+  })
+
+  it.each([
+    ['assists', 'doelpunten#assists', 'Doelpunten'],
+    ['totaal', 'doelpunten#betrokken', 'Doelpunten'],
+    ['doelpunten-als-invaller', 'doelpunten#invallers-die-scoorden', 'Doelpunten'],
+    ['minuten-per-doelpunt', 'doelpunten#doelpuntenmakers', 'Doelpunten'],
+    ['minuten', 'speeltijd#minuten', 'Speeltijd'],
+    ['geel', 'speeltijd#kaarten', 'Speeltijd'],
+    ['nul', 'speeltijd#doelmannen', 'Speeltijd'],
+    ['volle-wedstrijden', 'speeltijd#negentig-minuten', 'Speeltijd'],
+    ['gewisseld', 'speeltijd#starters', 'Speeltijd'],
+    ['ingevallen', 'speeltijd#finishers', 'Speeltijd'],
+    // A column that no card links to, and a value that is no column.
+    ['gespeeld', 'speeltijd#alle-spelers', 'Speeltijd'],
+    ['onzin', 'speeltijd#alle-spelers', 'Speeltijd'],
+  ])('links back from ?sorteer=%s to /spelers/%s', async (sorteer, card, page) => {
+    const html = await render({ competitie: 'eredivisie', sorteer })
+    const [path, anchor] = card.split('#')
+
+    expect(html).toMatch(
+      new RegExp(`<a [^>]*href="/spelers/${path}\\?competitie=eredivisie#${anchor}"[^>]*>.*?${page} 2026/27`, 's'),
+    )
   })
 
   it('starts on the column of ?sorteer=, the least first for minutes per goal', async () => {
@@ -253,7 +276,7 @@ describe('the page /spelers/speeltijd/<season>/alle-spelers', () => {
 
     expect(getSeasonReportFigures).toHaveBeenCalledWith('2005/06', 'all')
     expect(html).toContain('in het seizoen 2005/06')
-    expect(html).toMatch(/<a [^>]*href="\/spelers\/speeltijd\/2005-06"[^>]*>.*?Speeltijd 2005\/06/s)
+    expect(html).toMatch(/<a [^>]*href="\/spelers\/speeltijd\/2005-06#alle-spelers"[^>]*>.*?Speeltijd 2005\/06/s)
   })
 
   it('names the season in the line when the reports have no player', async () => {

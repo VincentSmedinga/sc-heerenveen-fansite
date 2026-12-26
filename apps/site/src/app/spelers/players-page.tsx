@@ -8,6 +8,7 @@ import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { readSeasonUitblinker } from '#src/fans/season-uitblinker'
 import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
+import { scorersCard } from '#src/matchShortcuts'
 import { SourceCredit } from '#src/MatchViews'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
@@ -23,7 +24,8 @@ import {
 import { PlayersMoreCard } from '#src/PlayersMoreCard'
 import { CleanSheetsShortCard, ReportShortCard, TopScorersShortCard } from '#src/PlayersTopCards'
 import { reportsCoverSeason } from '#src/report-figures'
-import { loadSeasonPage, pickerPathOf, playerGoalsPath, playerPlayingTimePath, playersPath } from '#src/season-page'
+import { sortedPlayersAddress } from '#src/ReportFiguresCards'
+import { loadSeasonPage, pickerPathOf, playerGoalsPath, playersPath } from '#src/season-page'
 import { readReportAddresses } from '#src/season-report-addresses'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { getSeasonSquad, type SeasonSquad } from '#src/season-squad'
@@ -120,7 +122,6 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
   const current = seasonOf(new Date())
   const over = season === current ? undefined : season
   const playerGoals = seasonAddress(playerGoalsPath, season, current)
-  const playingTime = seasonAddress(playerPlayingTimePath, season, current)
   const showsReports = figures !== undefined && reportsCoverSeason(figures)
   const squadSource = {
     pages: [...squad.pages, ...(changes?.source.pages.map((page) => ({ ...page, season: changes.previous })) ?? [])],
@@ -142,19 +143,19 @@ const readPlayersPage = cache(async (season: string): Promise<PageContent> => {
     pageCard(
       'kort-topscorers',
       'Topscorers',
-      TopScorersShortCard({ href: `${playerGoals}#doelpuntenmakers`, matches: data.matches }),
+      TopScorersShortCard({ href: `${playerGoals}#${scorersCard.id}`, matches: data.matches }),
     ),
     showsReports &&
       pageCard(
         'kort-assists',
         'Assists',
-        ReportShortCard({ figure: 'assists', figures, href: `${playerGoals}#assists` }),
+        ReportShortCard({ figure: 'assists', figures, href: sortedPlayersAddress(season, 'all', 'assists') }),
       ),
     showsReports &&
       pageCard(
         'kort-minuten',
         'Minuten',
-        ReportShortCard({ figure: 'minutes', figures, href: `${playingTime}#minuten` }),
+        ReportShortCard({ figure: 'minutes', figures, href: sortedPlayersAddress(season, 'all', 'minutes') }),
       ),
     pageCard(
       'kort-de-nul-gehouden',

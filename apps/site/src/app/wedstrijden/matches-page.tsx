@@ -29,10 +29,17 @@ import {
   getLeagueResults,
   type MatchData,
   overviewOf,
+  placePerRoundOf,
   resultsOfSeason,
   resultsPerCompetition,
 } from '#src/matches'
-import { coachesCardOf, resultsCardOf, standingsCardOf, standoutResultsCard } from '#src/matchShortcuts'
+import {
+  coachesCardOf,
+  placePerRoundCard,
+  resultsCardOf,
+  standingsCardOf,
+  standoutResultsCard,
+} from '#src/matchShortcuts'
 import {
   CoachesCard,
   imageCredit,
@@ -45,6 +52,7 @@ import {
 } from '#src/MatchViews'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
+import { placeLines } from '#src/placeHistory'
 import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
 import { getNameBook } from '#src/season-names'
 import { loadSeasonPage, matchesPath, pickerPathOf, type SearchParams, seasonThemePath } from '#src/season-page'
@@ -135,10 +143,16 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   // A season in the Eerste divisie (1991/92 and 1992/93) says so: it is not the Eredivisie.
   const tableName =
     data.standings[0]?.competition === 'Eerste divisie' ? `${standingsCard.name} Eerste divisie` : standingsCard.name
-  // The results of every club, for the switch of the table, which only this season has.
-  const lastFive = current
-    ? lastFiveOfSeason(data, await leagueResultsOfSeason(data), (await getNameBook()).identityOf)
-    : undefined
+  // The results of every club, for the switch of the table, which only this season has, and for
+  // the link to our place after each round.
+  const leagueResults = current || data.standings.length > 0 ? await leagueResultsOfSeason(data) : undefined
+  const lastFive = current ? lastFiveOfSeason(data, leagueResults, (await getNameBook()).identityOf) : undefined
+  // Seizoen has the card Verloop op de ranglijst by this same rule; without it, no link.
+  const places =
+    leagueResults === undefined
+      ? undefined
+      : placePerRoundOf(leagueResults, data.standings, (await getNameBook()).identityOf)
+  const hasPlacePerRound = places !== undefined && placeLines(places).length > 0
   const lastFiveShown = lastFive !== undefined && parseStandingsView(standingsChoice) === 'last-five'
   const coachesCard = coachesCardOf(data.coaches.length)
   // Our results against every club, in the order of the standings of the whole season, also
@@ -196,7 +210,9 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
           />
           {/* An Eindstand no longer changes, so only this season can be behind. */}
           {current && <StandingsBehind matches={data.matches} now={now} />}
-          <CardLink href={seasonTheme}>Onze plek in de competitie</CardLink>
+          {hasPlacePerRound && (
+            <CardLink href={`${seasonTheme}#${placePerRoundCard.id}`}>Naar het verloop op de ranglijst</CardLink>
+          )}
         </>
       )}
     </Card>
@@ -364,7 +380,8 @@ function lastFiveOfSeason(
 
 /**
  * The results of the league for every club in the season of the page, or undefined when they
- * could not be read, which leaves the table without a switch: the error is logged.
+ * could not be read, which leaves the table without a switch and the link to our place after
+ * each round: the error is logged.
  */
 async function leagueResultsOfSeason(data: MatchData) {
   try {
