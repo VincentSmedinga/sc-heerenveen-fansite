@@ -7,3 +7,4 @@
   Een vaste termijn kunnen vrijwilligers niet altijd halen, en een belofte die we niet houden, kost meer vertrouwen dan geen getal.
 - **Alternatieven:** de projecteigenaar bij naam als verantwoordelijke; dat is voor de AVG herkenbaarder.
   Of een vaste termijn, zoals twee werkdagen of een week.
+- **Later:** zie _Bezoekers schrijven ons met het contactformulier, ons adres staat alleen in de foutmelding_ in `site/` (26 december 2026); de redactie blijft het aanspreekpunt, maar de site wijst bezoekers en uitgevers naar het contactformulier.

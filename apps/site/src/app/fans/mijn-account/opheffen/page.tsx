@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 
 import { Card, CardLink, Heading, Link, Notice, Page, Text } from '@fansite/design-system'
 
-import { email as editorsEmail } from '#src/contact'
 import { BackLink } from '#src/fans/BackLink'
 import { closePaths } from '#src/fans/close-account'
 import { requireSupporter } from '#src/fans/require-supporter'
@@ -51,8 +50,8 @@ export default async function CloseAccountPage({
           </Text>
           <Heading level={3}>Dit blijft, zonder naam</Heading>
           <Text>
-            Wat je speelde, in de cijfers van alle fans. Wil je dat ook weg?{' '}
-            <Link href={`mailto:${editorsEmail}`}>Mail de redactie</Link> voordat je opheft.
+            Wat je speelde, in de cijfers van alle fans. Wil je dat ook weg? Vraag het de redactie met{' '}
+            <Link href="/contact">het contactformulier</Link> voordat je opheft.
           </Text>
           <Card.Strip tone="red">
             <CardLink href={closePaths.confirm}>Account opheffen</CardLink>

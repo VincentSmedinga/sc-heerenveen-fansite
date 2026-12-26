@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 
 import { Card, Heading, Link, List, Page, Text, Time } from '@fansite/design-system'
 
-import { email } from '#src/contact'
 import { pageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import { dateOf } from '#src/updates'
@@ -15,7 +14,7 @@ export const generateMetadata = (): Metadata => pageMetadata('/toegankelijkheid'
 
 // The day the statement was drawn up or last updated, as YYYY-MM-DD. Change it here whenever
 // the text changes.
-const statementDate = '2026-12-21'
+const statementDate = '2026-12-26'
 
 // The statement stands in the wide column. The card with what we do in practice stands in the
 // narrow one, beside it on a wide screen and after it on a phone.
@@ -56,12 +55,9 @@ export default function AccessibilityPage() {
           Hoe je ons bereikt
         </Heading>
         <Text>
-          Heb je last van iets op de site? Mail naar{' '}
-          <Link href={`mailto:${email}`} icon="envelope">
-            {email}
-          </Link>
-          . Zeg erbij om welke pagina het gaat en welke browser of welk hulpmiddel je gebruikt. We pakken een melding zo
-          snel mogelijk op.
+          Heb je last van iets op de site? Schrijf ons met <Link href="/contact">het contactformulier</Link>. Zeg erbij
+          om welke pagina het gaat en welke browser of welk hulpmiddel je gebruikt. We pakken een melding zo snel
+          mogelijk op.
         </Text>
       </Page.Cell>
       <Page.Cell area="nagekeken">

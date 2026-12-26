@@ -108,20 +108,13 @@ describe('the page Toegankelijkheid', () => {
     expect(html).toContain('De cijfers van grafieken staan ook als tekst.')
   })
 
-  it('links only to the editors by email', () => {
-    expect(links).toEqual([['mailto:fansite@heerenveen.org', 'fansite@heerenveen.org']])
+  it('links only to the contact form', () => {
+    expect(links).toEqual([['/contact', 'het contactformulier']])
     expect(html).toContain('We pakken een melding zo snel mogelijk op.')
   })
 
-  it('draws the envelope in front of the address, hidden from screen readers', () => {
-    expect(html).toMatch(
-      /<a href="mailto:fansite@heerenveen\.org"><span class="hf-icon-head"><svg aria-hidden="true" class="hf-icon"[^>]*>.*?<\/svg>f<\/span>ansite@heerenveen\.org<\/a>/,
-    )
-    expect(plain.match(/<svg /g)).toHaveLength(1)
-  })
-
   it('shows the date of the statement in a time element with the full date', () => {
-    expect(html).toContain('<time dateTime="2026-12-21">21 december 2026</time>')
+    expect(html).toContain('<time dateTime="2026-12-26">26 december 2026</time>')
   })
 
   it('writes the club as sc Heerenveen', () => {

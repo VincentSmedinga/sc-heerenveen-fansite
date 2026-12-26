@@ -123,7 +123,7 @@ describe('the page Over ons', () => {
       'We zijn open over hoe we het doen. AI helpt ons bouwen en schrijven, wij kiezen wat erop komt. Een fout? Zeg het, dan zoeken we het uit.',
       'Goed om te weten',
       'Welke media we volgen, lees je bij Onze bronnen. Wat we met je gegevens doen, lees je bij Privacy.',
-      'Ben je uitgever en wil je dat we iets veranderen of weghalen? Vul het formulier bij Contact in, of mail naar fansite@heerenveen.org. We pakken je verzoek zo snel mogelijk op.',
+      'Ben je uitgever en wil je dat we iets veranderen of weghalen? Vul het contactformulier in. We pakken je verzoek zo snel mogelijk op.',
     ])
   })
 
@@ -168,14 +168,13 @@ describe('the page Over ons', () => {
     ])
   })
 
-  it('links to the forum, Help mee, the sources, the page Privacy, the contact form and the editors by email, and from the sidebar to the contact form', () => {
+  it('links to the forum, Help mee, the sources, the page Privacy, the contact form, and from the sidebar to the contact form', () => {
     expect(links).toEqual([
       ['https://forum.heerenveen.org', 'ons forum'],
       ['/meehelpen', 'Help gerust mee'],
       ['/bronnen', 'Onze bronnen'],
       ['/privacy', 'Privacy'],
-      ['/contact', 'Contact'],
-      ['mailto:fansite@heerenveen.org', 'fansite@heerenveen.org'],
+      ['/contact', 'het contactformulier'],
       ['/bronnen#wedstrijden-en-spelers', 'Nederlandse Wikipedia'],
       ['/contact', 'Contact'],
     ])
@@ -189,14 +188,7 @@ describe('the page Over ons', () => {
     ]
 
     expect(iconLinks.map(([, href]) => href)).toEqual(['https://forum.heerenveen.org'])
-    // The other icon is the envelope before the address.
-    expect(plain.match(/<svg /g)).toHaveLength(2)
-  })
-
-  it('draws the envelope in front of the address, hidden from screen readers', () => {
-    expect(html).toMatch(
-      /<a href="mailto:fansite@heerenveen\.org"><span class="hf-icon-head"><svg aria-hidden="true" class="hf-icon"[^>]*>.*?<\/svg>f<\/span>ansite@heerenveen\.org<\/a>/,
-    )
+    expect(plain.match(/<svg /g)).toHaveLength(1)
   })
 
   it('names the founder without the old name of the site, and writes the club as sc Heerenveen', () => {

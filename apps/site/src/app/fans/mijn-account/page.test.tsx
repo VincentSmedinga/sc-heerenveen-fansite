@@ -348,7 +348,7 @@ describe('closing the account', () => {
     expect(html).not.toContain('Dat duurde te lang')
     expect(html).toMatch(/<h3[^>]*>Dit gaat weg<\/h3>/)
     expect(html).toMatch(/<h3[^>]*>Dit blijft, zonder naam<\/h3>/)
-    expect(html).toContain('Mail de redactie</a> voordat je opheft.')
+    expect(html).toContain('Vraag het de redactie met <a href="/contact">het contactformulier</a> voordat je opheft.')
     // Both go in the red strip at the foot of the card, as links: nothing is removed here.
     expect(html).toContain('hf-card-strip-red')
     expect(linkText(html, '/fans/mijn-account/opheffen/zeker')).toBe('Account opheffen')

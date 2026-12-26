@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 
 import { Card, Heading, Link, Page, Text } from '@fansite/design-system'
 
-import { email } from '#src/contact'
 import { pageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import { youtubeTermsHref } from '#src/register'
@@ -18,12 +17,6 @@ export const generateMetadata = (): Metadata => pageMetadata('/privacy', 'Privac
 // beside the others on a wide screen and after them on a phone, so the order on a phone is that
 // of the code.
 const areas = pageAreas({ after: ['side'], main: ['tellen', 'account', 'bericht'] })
-
-const EmailLink = () => (
-  <Link href={`mailto:${email}`} icon="envelope">
-    {email}
-  </Link>
-)
 
 /** The text of the part about accounts of supporters (#1456), under its heading. */
 const AccountText = () => (
@@ -224,8 +217,8 @@ export default function PrivacyPage() {
             Vragen en klachten
           </Heading>
           <Text>
-            Vragen over je gegevens stel je aan de redactie, via het formulier of op <EmailLink />. Voor een klacht kun
-            je terecht bij de{' '}
+            Vragen over je gegevens stel je aan de redactie, met <Link href="/contact">het contactformulier</Link>. Voor
+            een klacht kun je terecht bij de{' '}
             <Link href="https://www.autoriteitpersoonsgegevens.nl" icon="external-link">
               Autoriteit Persoonsgegevens
             </Link>
