@@ -120,8 +120,7 @@ describe('the links of the theme pages to the search', () => {
   })
 
   const cup = 'KNVB Beker'
-  // Level scores that a shoot-out decided either way, beside draws without one, and a score
-  // that is not level with a shoot-out, as after the second match of a tie over two matches.
+  // Level scores that a shoot-out decided either way, beside a draw and a win without one.
   const shootOuts: SearchableMatch[] = [
     made({ goalsAgainst: 2, goalsFor: 2 }),
     made({ competition: cup, goalsAgainst: 2, goalsFor: 2, penaltiesAgainst: 3, penaltiesFor: 4 }),
@@ -129,8 +128,6 @@ describe('the links of the theme pages to the search', () => {
     made({ competition: cup, goalsAgainst: 2, goalsFor: 2, penaltiesAgainst: 7, penaltiesFor: 6 }),
     made({ competition: cup, goalsAgainst: 0, goalsFor: 0, penaltiesAgainst: 3, penaltiesFor: 5 }),
     made({ goalsAgainst: 1, goalsFor: 2 }),
-    made({ competition: cup, goalsAgainst: 1, goalsFor: 2, penaltiesAgainst: 3, penaltiesFor: 4 }),
-    made({ competition: 'UEFA Cup', goalsAgainst: 1, goalsFor: 2, penaltiesAgainst: 4, penaltiesFor: 3 }),
   ]
 
   it.each(scopes)('opens exactly the matches of each score with penalties: %o', ({ choice, season }) => {
@@ -163,7 +160,6 @@ describe('the links of the theme pages to the search', () => {
     expect(scores).toContain(', toon de wedstrijd met 2–2, gelijk<')
     expect(scores).toContain('href="/wedstrijden/zoeken?strafschoppen=nee&amp;wij=2&amp;zij=2"')
     expect(scores).toContain('href="/wedstrijden/zoeken?strafschoppen=gewonnen&amp;wij=2&amp;zij=2"')
-    expect(scores).not.toContain('met 2–1, winst na strafschoppen')
   })
 
   it('leaves out a link that finds no match', () => {

@@ -13,4 +13,4 @@
   - **De uitslag van Zoeken** blijft de stand zelf: Gelijk omvat een wedstrijd die met strafschoppen is beslist.
 - **Waarom:** een getal dat een link is, opent wat het telt.
 - **Nadeel:** wie op zo'n link klikt, ziet in de regel met cijfers boven de resultaten de wedstrijden nog als gelijk.
-- **Alternatieven:** geen link bij zo'n stand; alleen de tekst van de link verbeteren; één keuzerondje met vier waarden, waarmee een stand die niet gelijk is en toch een serie heeft niet te openen is.
+- **Alternatieven:** geen link bij zo'n stand; alleen de tekst van de link verbeteren; één keuzerondje met vier waarden, terwijl de andere filters van Zoeken groepen vakjes zijn.

@@ -95,9 +95,9 @@ export function matchLinksOf(all: readonly SearchableMatch[], scope: LinkScope):
 }
 
 /**
- * The link to the matches with this score and outcome. A shoot-out can give one score two
- * outcomes. Then the search asks for the shoot-outs that went this way, and for the matches
- * without one when they did too, so it finds the matches the card counts.
+ * The link to the matches with this score and outcome. A shoot-out can give a level score more
+ * than one outcome. Then the search also asks how the shoot-out went, or that there was none,
+ * so it finds the matches the card counts.
  */
 function scoreLink(
   all: readonly SearchableMatch[],
