@@ -18,7 +18,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Eén rustige regel tussen de inhoud en de footer, die een bezoeker uitnodigt iets te vertellen.',
-          'De hele regel is de link, met een pijl achter het laatste woord.',
+          'De hele regel is de link, met een envelop achter het laatste woord.',
           'Je kiest hem als de uitnodiging op elke pagina hetzelfde is en niet mag opvallen; een foutpagina vraagt hem niet, met een element met `data-hf-no-invitation` in de inhoud.',
         ].join('\n'),
       },

@@ -91,6 +91,20 @@ export function toMail(values: ContactValues): Mail {
   }
 }
 
+/**
+ * The mail the visitor can send from their own program when the form could not: the subject of
+ * the form's mail, and their message with the link. Their name and address are left out,
+ * because their own mail already has them.
+ */
+export function toOwnMail(values: ContactValues) {
+  const link = values.link.trim()
+
+  return {
+    subject: toMail(values).subject,
+    text: [...(link === '' ? [] : [`Link: ${link}`, '']), values.bericht.trim()].join('\n'),
+  }
+}
+
 /** What the database keeps of a message: what the mail holds. Values must be valid. */
 export function toReaderMessage(values: ContactValues) {
   return {

@@ -717,7 +717,7 @@ describe('ClubScoreCountsCard', () => {
   )
 
   it('names each table with the count, and heads it with the outcome and keer', () => {
-    render(<ClubScoreCountsCard meetings={meetings} />)
+    render(<ClubScoreCountsCard meetings={meetings} name="Testclub" slug="testclub" />)
 
     const table = screen.getByRole('table', { name: 'Winst, 3 keer' })
 
@@ -731,7 +731,7 @@ describe('ClubScoreCountsCard', () => {
   })
 
   it('names the table of competitions and gives it the matches of each competition', () => {
-    render(<ClubScoreCountsCard meetings={meetings} />)
+    render(<ClubScoreCountsCard meetings={meetings} name="Testclub" slug="testclub" />)
 
     const table = screen.getByRole('table', { name: /^De competities van deze wedstrijden/ })
 
@@ -748,7 +748,7 @@ describe('ClubScoreCountsCard', () => {
   })
 
   it('is nothing without a match', () => {
-    const { container } = render(<ClubScoreCountsCard meetings={[]} />)
+    const { container } = render(<ClubScoreCountsCard meetings={[]} name="Testclub" slug="testclub" />)
 
     expect(container.innerHTML).toBe('')
   })

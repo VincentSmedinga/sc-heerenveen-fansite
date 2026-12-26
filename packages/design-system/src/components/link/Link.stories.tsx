@@ -72,11 +72,10 @@ export const Icons = meta.story({
         , waar fans met elkaar praten.
       </Text>
       <Text>
-        Mis je een bron? Mail ons via{' '}
+        Mail ons zelf:{' '}
         <Link href="mailto:fansite@heerenveen.org" icon="envelope">
           fansite@heerenveen.org
         </Link>
-        .
       </Text>
       <Text>
         <Link href="#nieuw-artikel" icon="plus">

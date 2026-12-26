@@ -69,6 +69,8 @@ export type DataTableProps =
       /** Only a table of numbers has a starting order, groups of columns and row numbers. */
       defaultSort?: never
       groups?: never
+      /** Only a table of numbers says its other rows in words. */
+      others?: never
       rowNumbers?: never
       /** The rows of the table, from the first down. */
       rows: readonly DataTableTextRow[]
@@ -115,6 +117,12 @@ export type DataTableProps =
        * under it.
        */
       groups?: readonly DataTableColumnGroup[]
+      /**
+       * The rows the table leaves out, in words, such as `en 8 andere uitslagen, elk 1×`: a
+       * last row of quiet text over the whole width. Only a table with `sortable={false}` has
+       * it, because the line is not a row to sort.
+       */
+      others?: string | undefined
       /**
        * Starts every row with its number on the screen, from 1: the header is `#`, which a
        * screen reader says as `nummer`, and it has no item in the legend. The number stays with
@@ -254,6 +262,7 @@ const DataTableWithoutLegend = ({
   defaultSort,
   groups,
   legendParts,
+  others,
   rowNumbers = false,
   rows,
   scrolls = true,
@@ -287,6 +296,10 @@ const DataTableWithoutLegend = ({
 
   if ((defaultSort !== undefined || groups !== undefined) && !sortable) {
     throw new Error(`A table with a defaultSort or groups must sort, so it cannot have sortable={false}: ${caption}`)
+  }
+
+  if (others !== undefined && sortable) {
+    throw new Error(`A table with others cannot sort, so give it sortable={false}: ${caption}`)
   }
 
   // The union of the props is lost by taking them apart, so the two kinds are told apart here.
@@ -436,6 +449,13 @@ const DataTableWithoutLegend = ({
           rowNumbers={rowNumbers}
           rows={numberRows}
         />
+        {others === undefined ? null : (
+          <tbody>
+            <tr className="hf-data-table-others">
+              <td colSpan={all.length + (rowNumbers ? 1 : 0) + (places.length > 0 ? 1 : 0)}>{others}</td>
+            </tr>
+          </tbody>
+        )}
       </table>
     </TableContainer>
   )

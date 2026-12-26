@@ -1,6 +1,7 @@
 import { type ComponentPropsWithoutRef, type CSSProperties, useId } from 'react'
 
 import { classNames } from '../classNames'
+import { attachIcon } from '../icon/attachIcon'
 import { Icon } from '../icon/Icon'
 import { Link } from '../link/Link'
 import { RoundButton } from '../round-button/RoundButton'
@@ -301,7 +302,7 @@ const Title = ({ className, wrapped = 'end', ...props }: PageTitleProps) => (
 
 /**
  * One quiet line that invites the visitor to add something, between the Page.Body and the
- * Page.Footer: a link in sand, with an arrow behind its last word, at the start of the same
+ * Page.Footer: a link in sand, with an envelope behind its last word, at the start of the same
  * column as the cards. The whole line is the link. It is a `section` with a name, a region,
  * so it stands in none of the other landmarks and still is in one. It is not on paper. A page
  * that must not have it, such as an error page, puts an element with `data-hf-no-invitation`
@@ -310,9 +311,9 @@ const Title = ({ className, wrapped = 'end', ...props }: PageTitleProps) => (
 const Invitation = ({ className, href, label, text, ...props }: PageInvitationProps) => (
   <section {...props} aria-label={label} className={classNames('hf-page-invitation', 'hf-screen-only', className)}>
     <p>
-      <Link href={href} icon="arrow-right">
-        {text}
-      </Link>
+      {/* The envelope says that a form is behind the link, and stands where an arrow would:
+          after the text. Link puts its envelope in front, for an address. */}
+      <Link href={href}>{attachIcon(text, <Icon name="envelope" />, 'after')}</Link>
     </p>
   </section>
 )

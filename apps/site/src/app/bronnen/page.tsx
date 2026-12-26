@@ -3,7 +3,6 @@ import type { Metadata } from 'next'
 import { Card, Heading, Link, List, Page, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
-import { email } from '#src/contact'
 import { reasonOf } from '#src/errors'
 import { pageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
@@ -135,11 +134,8 @@ export default async function SourcesPage() {
               Ben je zelf een bron?
             </Heading>
             <Text>
-              Heb je een vraag of een verzoek over hoe we jouw medium tonen? Mail ons via{' '}
-              <Link href={`mailto:${email}`} icon="envelope">
-                {email}
-              </Link>
-              .
+              Heb je een vraag of een verzoek over hoe we jouw medium tonen? Schrijf ons met{' '}
+              <Link href="/contact">het contactformulier</Link>.
             </Text>
           </Card>
           <Card aria-labelledby="nieuwsbrief-lc" surface="warm">

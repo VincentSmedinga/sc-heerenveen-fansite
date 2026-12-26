@@ -16,3 +16,4 @@
 - **Later:** #2072 (13 december 2026) haalt `allSeasonsLists` uit `SiteNavigation`, met `allSeasonsPages`: de regel veranderde geen enkele link, want in het hoofdmenu staat geen themapagina.
   De balk onder het menu houdt "Alle seizoenen" zelf aan, via de routes in `app/@subnav`.
   De adressen blijven zoals hierboven.
+- **Later:** zie _Een lange Uitslagen geteld linkt naar een pagina met alle uitslagen_ (25 december 2026, #2615): `/wedstrijden/resultaten/alle/uitslagen` houdt "alle", want de kaart met alle uitslagen van dit seizoen staat ook op Resultaten.

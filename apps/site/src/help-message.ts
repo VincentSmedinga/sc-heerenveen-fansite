@@ -63,6 +63,20 @@ export function toHelpReaderMessage(values: HelpValues, page: undefined | { name
   }
 }
 
+/**
+ * The mail the visitor can send from their own program when the form could not, as that of
+ * Contact (see toOwnMail): the same subject, and their message with the page.
+ */
+export function toOwnHelpMail(values: HelpValues, page: undefined | { address: string; name: string }) {
+  return {
+    subject: toHelpMail(values, page).subject,
+    text: [
+      ...(page === undefined ? [] : [`Pagina: ${page.name}`, `Adres: ${page.address}`, '']),
+      values.bericht.trim(),
+    ].join('\n'),
+  }
+}
+
 /** Only the message is required; a name is one short line, and an address has to be one. */
 export function validateHelp({ bericht, 'e-mail': mail, naam }: HelpValues): HelpErrors {
   const errors: HelpErrors = {}
