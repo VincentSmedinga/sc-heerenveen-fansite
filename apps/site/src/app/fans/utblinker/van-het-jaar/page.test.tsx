@@ -83,8 +83,9 @@ describe('the page Útblinker van het jaar', () => {
 
     expect(html.indexOf('Hoogste cijfers')).toBeGreaterThan(0)
     expect(html.indexOf('Hoogste cijfers')).toBeLessThan(html.indexOf('Seizoen 2026/27'))
-    // The season of the grade is in the credit, with those of the winners.
-    const seasons = ['2026/27', '2000/01', '2004/05']
+    // The season of the grade is in the credit, after the running season and those of the
+    // winners.
+    const seasons = ['2026/27', '2026/27', '2000/01', '2004/05']
 
     expect(seasonsCredit).toHaveBeenLastCalledWith({ seasons, squadSeasons: seasons })
   })
