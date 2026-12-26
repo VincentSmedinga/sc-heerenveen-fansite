@@ -23,6 +23,14 @@ describe('the CSS of the container queries of #1421', () => {
     )
   })
 
+  it('gives a card less padding at the sides in a narrow column (#2667)', () => {
+    const css = read('key-figures.css')
+
+    expect(css).toMatch(
+      /@container hf-key-figures \(inline-size < 20rem\) \{\s*\.hf-key-figures > \.hf-key-figure \{\s*padding-inline: var\(--hf-space-s\);/u,
+    )
+  })
+
   it('puts four key figures one under the other in a column that is too narrow for two', () => {
     const css = read('key-figures.css')
 
