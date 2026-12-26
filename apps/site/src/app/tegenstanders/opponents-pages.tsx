@@ -458,7 +458,13 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
             ])}
           >
             <ClubTimelineCard matches={matches} now={now} since={sinceOf(loaded.seasons)} />
-            <ClubScoreCountsCard meetings={meetings} search={search} />
+            <ClubScoreCountsCard
+              competition={competition}
+              meetings={meetings}
+              name={club.name}
+              search={search}
+              slug={slug}
+            />
             <ClubPlacesCard name={club.name} places={loaded.places} />
             <ClubAttendanceCard
               attendance={attendance}

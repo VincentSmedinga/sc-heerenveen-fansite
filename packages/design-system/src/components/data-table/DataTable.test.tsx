@@ -933,6 +933,34 @@ describe('a DataTable.Group that knows how long its rows are', () => {
   })
 })
 
+describe('a DataTable that says its other rows in words', () => {
+  const table = (rows: { cells: string[]; header: string }[]) =>
+    renderToStaticMarkup(
+      <DataTable
+        caption="Winst, 9 keer"
+        columns={['Winst', 'keer']}
+        others="en 8 andere uitslagen, elk 1×"
+        rows={rows}
+        sortable={false}
+      />,
+    )
+
+  it('ends the table with the line over both columns, also without a row above it', () => {
+    const line = '<tr class="hf-data-table-others"><td colSpan="2">en 8 andere uitslagen, elk 1×</td></tr>'
+
+    expect(table([{ cells: ['1×'], header: '1–0' }])).toContain(
+      `1–0</th><td class="hf-numeric">1×</td></tr></tbody><tbody>${line}`,
+    )
+    expect(table([])).toContain(line)
+  })
+
+  it('cannot sort, because the line is not a row', () => {
+    expect(() =>
+      renderToStaticMarkup(<DataTable caption="Winst" columns={['Winst', 'keer']} others="en 2 andere" rows={[]} />),
+    ).toThrow('cannot sort')
+  })
+})
+
 describe('a cell that may break', () => {
   it('has a class of its own, and no other cell has it', () => {
     const html = renderToStaticMarkup(

@@ -17,6 +17,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 
+import { seedLongScoreList } from '../e2e/long-score-list.ts'
 import { lineUpSeasonSlug, seedSeasonLineUps } from '../e2e/season-line-ups.ts'
 import {
   anchorProblems,
@@ -2943,6 +2944,49 @@ await withEmptyDatabase((database) =>
     const cup = textOf(await (await fetch(`${page}?competitie=beker`)).text())
 
     assert.match(cup, /2009\/10, Beker: 1 wedstrijd\. Voor percentages zijn dit er te weinig\./)
+  }),
+)
+
+// A card Uitslagen geteld with more scores than it shows leads to a page with all of them: for
+// all seasons, and for the club, whose page the sitemap then lists (#2615). A database of its
+// own, so the matches of this club change no other check.
+await withEmptyDatabase((database) =>
+  withServer({ database, siteEnv: 'acceptance' }, async (server) => {
+    await waitUntilUp(server)
+
+    const { close, db } = connect(database)
+
+    try {
+      await seedLongScoreList(db)
+    } finally {
+      await close()
+    }
+
+    const pageOf = async (path) => {
+      const response = await fetch(origin + path)
+
+      assert.equal(response.status, 200, path)
+
+      return (await response.text()).replaceAll(/<!-- -->/g, '')
+    }
+    const textOf = (html) => html.replaceAll(/<[^>]*>/g, '')
+
+    const club = await pageOf('/tegenstanders/reeksdorp-fc')
+    assert.match(club, /href="\/tegenstanders\/reeksdorp-fc\/uitslagen"/)
+    assert.match(textOf(club), /en 12 andere uitslagen, elk 1×.*Alle 13 uitslagen tegen Reeksdorp FC/s)
+
+    const clubScores = await pageOf('/tegenstanders/reeksdorp-fc/uitslagen')
+    assert.match(clubScores, /<h1[^>]*>Uitslagen tegen Reeksdorp FC<\/h1>/)
+    assert.equal(clubScores.match(/<th scope="row">/g)?.length, 13)
+
+    // The seed has matches of its own, so all seasons together count more scores than these.
+    const all = await pageOf('/wedstrijden/resultaten/alle')
+    assert.match(all, /href="\/wedstrijden\/resultaten\/alle\/uitslagen"/)
+    const allScores = await pageOf('/wedstrijden/resultaten/alle/uitslagen')
+    assert.ok(allScores.match(/<th scope="row">/g)?.length >= 13)
+
+    const sitemap = await (await fetch(`${origin}/sitemap.xml`)).text()
+    assert.match(sitemap, /\/tegenstanders\/reeksdorp-fc\/uitslagen<\/loc>/)
   }),
 )
 

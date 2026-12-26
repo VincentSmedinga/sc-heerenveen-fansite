@@ -21,7 +21,7 @@ import {
 } from '#src/page-cards'
 import { pointsOverSeasons } from '#src/points'
 import { getMatchPages } from '#src/report-data'
-import { resultsPath, type SearchParams } from '#src/season-page'
+import { allScoresPath, resultsPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { resultsKeyFigures } from '#src/statistics-key-figures'
@@ -88,7 +88,14 @@ const readAllResultsPage = cache(async (chosen: CompetitionChoice | undefined): 
     pageCard(
       scoreCountsCard.id,
       scoreCountsCard.name,
-      ScoreCountsCard({ competition, matches, search, since, surface: 'default' }),
+      ScoreCountsCard({
+        competition,
+        listPath: allScoresPath,
+        matches,
+        search,
+        since,
+        surface: 'default',
+      }),
     ),
     pageCard(
       'per-dag-en-tijd',

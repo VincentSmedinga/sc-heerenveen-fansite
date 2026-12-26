@@ -84,6 +84,7 @@ describe('helpRouteOf', () => {
     ['/spelers/jan-de-vries/tribune', 'player-stories'],
     ['/tegenstanders/ado-den-haag', 'club'],
     ['/tegenstanders/ado-den-haag/doelpuntenmakers', 'club-scorers'],
+    ['/tegenstanders/ado-den-haag/uitslagen', 'club-scores'],
   ])('reads %s as a %s', (path, kind) => {
     expect(helpRouteOf(path)?.kind).toBe(kind)
   })
