@@ -533,8 +533,21 @@ describe('the cards that do not follow the choice', () => {
   ]
   const beker = cup('Tweede ronde', '2026-09-23', 4, 0, { goals: [goal(5), goal(8), goal(12), goal(70)] })
 
-  it('keeps the season, and how the matches go, on the Eredivisie', () => {
+  it('keeps the season on the Eredivisie', () => {
     expect(leagueResultsOf([...league, beker])).toEqual(leagueResultsOf(league))
-    expect(matchFlowOf([...league, beker])).toEqual(matchFlowOf(league))
+  })
+})
+
+describe('how the matches go', () => {
+  it('counts the matches of the choice', () => {
+    const matches = [
+      played('Speelronde 1', '2026-08-01', 2, 0, { goals: [goal(5), goal(50)] }),
+      cup('Tweede ronde', '2026-09-23', 4, 0, { goals: [goal(5), goal(8), goal(12), goal(70)] }),
+    ]
+
+    expect(matchFlowOf(matches)).toMatchObject({ known: 2, played: 2 })
+    expect(matchFlowOf(matches, 3, 'league')).toMatchObject({ known: 1, leagueOnly: true, played: 1 })
+    expect(matchFlowOf(matches, 3, 'cup')).toMatchObject({ known: 1, leagueOnly: false, played: 1 })
+    expect(matchFlowOf(matches)).toMatchObject({ leagueOnly: false })
   })
 })

@@ -528,11 +528,17 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   `NoMatchesYet` is die zin voor een seizoen zonder gespeelde wedstrijd, met de weg naar het vorige seizoen en, behalve op Seizoen (`allSeasons={false}`), naar alle seizoenen, en `ThemeNotice` voor een eigen zin.
 - **De gegevens:** `loadSeasonPage` voor een seizoen, en `loadAllSeasons`, `readSearchableMatches` en de titel en beschrijving uit `src/theme-data.ts`.
   Het lopende seizoen is nooit "niet gevonden".
-- **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld en Per dag en tijd (`WeekdaysCard`, met de tellingen `weekdaysOf` en `kickoffHoursOf`), en in de zijkolom Thuis en uit, Records en de kaart "Tegen wie?".
+- **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, Hoe de wedstrijden verlopen (`MatchFlowCard`, geteld door `matchFlowOf`) en Speelmoment (`WeekdaysCard`, met de tellingen `weekdaysOf` en `kickoffHoursOf`), en in de zijkolom Thuis en uit, Records en de kaart "Tegen wie?".
   De punten per wedstrijd tellen elke wedstrijd van de keuze, met de punten voor winst van de pagina (zie _De punten voor winst_).
   Thuis en uit (`HomeAwayCard`) toont per cijfer een balk, thuis tegenover uit (`MatchFigures`), met de tabel voor een schermlezer.
   Met minder dan 4 gespeelde wedstrijden thuis of uit staat er de tabel.
-  Per dag en tijd heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
+  Hoe de wedstrijden verlopen telt de wedstrijden van de keuze en zegt dat onder de tabellen.
+  De punten staan er alleen als elke getelde wedstrijd een competitiewedstrijd is.
+  Zonder doelpunt met een minuut zegt een seizoen dat voorbij is "Van 2007/08 kennen we geen doelpunten met een minuut."
+  Bij alle seizoenen staat er dan "We hebben nog geen doelpunten met een minuut."
+  Hebben sommige doelpunten wel een minuut, maar telt de kaart zo geen doelpunt, dan zegt ze van hoeveel wedstrijden we de minuten niet kennen.
+  De twee tabellen staan naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`), en daar staan de rijen Wij en Zij onder Eerste doelpunt.
+  Speelmoment heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
   Records van een seizoen (`ExtremesCard`) toont de grootste zege en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
   Beide zetten de clubs boven de bijzonderheden van de wedstrijd, zeggen onderaan van hoeveel wedstrijden we de uitslag niet kennen, en hebben zonder uitslag dezelfde zin (`noRecordsSentence`).
@@ -549,8 +555,8 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Zonder kaart voor de tweede kolom heeft de pagina er geen.
   Een seizoen zonder aantal toeschouwers, scheidsrechter en formatie zegt dat in een zin, met een link naar alle seizoenen.
   Het lopende seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`.
-- **Seizoen** (`app/wedstrijden/seizoen`): in de brede kolom Verloop van het seizoen, Verloop op de ranglijst en Hoe de wedstrijden verlopen, met de twee tabellen van die laatste naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`) en daar met de rijen Wij en Zij onder Eerste doelpunt, en in de zijkolom Reeksen met daaronder "Meer van …".
-  De eerste drie tellen de competitie van het seizoen, en Reeksen en "Meer van …" elke wedstrijd.
+- **Seizoen** (`app/wedstrijden/seizoen`): in de brede kolom Verloop van het seizoen en Verloop op de ranglijst, en in de zijkolom Reeksen met daaronder "Meer van …".
+  De eerste twee tellen de competitie van het seizoen, en Reeksen en "Meer van …" elke wedstrijd.
   Reeksen van het lopende seizoen eindigt met "Alle wedstrijden van dit seizoen", een link naar Wedstrijden.
   Elke kaart zegt dat op haar laatste regel.
   Verloop van het seizoen houdt bij een afgelopen seizoen het seizoen ervoor als stippellijn in de grafiek, met een zin en een kolom in "Per speelronde" voor wie de grafiek niet ziet (`src/season-comparison.ts`, #1826, #2546).
@@ -1331,13 +1337,11 @@ Een kaart die alleen de Eredivisie telt, zegt "de Eredivisie".
 De bijschriften van de kaarten noemen wat meetelt: "de Eredivisie en de play-offs", of met beide "de Eredivisie, de KNVB Beker en de play-offs" (`competitionNames`).
 Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt Alles alleen de wedstrijden die er zijn.
 
-De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Per dag en tijd, Toeschouwers, Uitslagen geteld, Doelpuntenmakers, Hattricks en strafschoppen, Per linie, Doelpunten per land (op `/spelers/doelpunten/alle`), Matchwinnaars, De nul gehouden, Doelpunten per kwartier, Doelpunten in een wedstrijd en Records.
-De kaarten Verloop van het seizoen en Hoe de wedstrijden verlopen tellen alleen de competitie van het seizoen, omdat ze op de speelrondes en de stand na 90 minuten rusten.
+De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Hoe de wedstrijden verlopen, Speelmoment, Toeschouwers, Uitslagen geteld, Doelpuntenmakers, Hattricks en strafschoppen, Per linie, Doelpunten per land (op `/spelers/doelpunten/alle`), Matchwinnaars, De nul gehouden, Doelpunten per kwartier, Doelpunten in een wedstrijd en Records.
+De kaart Verloop van het seizoen telt alleen de competitie van het seizoen, omdat ze op de speelrondes rust.
 Dat is de Eredivisie, of de Eerste divisie in een seizoen met wedstrijden daarvan (`leagueOf` in `src/matches.ts`).
-Ze staan op Seizoen, dat geen schakelaar heeft, en elk noemt de competitie in zijn label en in zijn laatste regel, zoals "Alleen de Eerste divisie".
+Ze staat op Seizoen, dat geen schakelaar heeft, en noemt de competitie in haar laatste regel, zoals "Alleen de Eerste divisie".
 De grafiek heeft 34 plekken, en een plek voor elke competitiewedstrijd als het er meer zijn.
-Zonder doelpunt met een minuut zegt een seizoen dat voorbij is "Van 2007/08 kennen we geen doelpunten met een minuut."
-Hebben sommige doelpunten wel een minuut, maar telt de kaart zo geen doelpunt, dan zegt hij van hoeveel wedstrijden we de minuten niet kennen.
 Op de pagina van een club volgt de kaart Resultaten sinds de schakelaar ook niet: hij telt de Eredivisie, omdat de grafiek twee wedstrijden per seizoen kan tonen en een bekerwedstrijd of play-offwedstrijd geen vaste plek in een seizoen heeft.
 Een bekerwedstrijd en een play-offwedstrijd tellen met de score na de verlenging.
 Een strafschoppenserie telt niet mee in de doelpunten, maar wel in de uitkomst: een wedstrijd die gelijk eindigt en op strafschoppen wordt beslist, is een winst of een verlies.

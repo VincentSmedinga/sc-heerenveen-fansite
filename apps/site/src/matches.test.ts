@@ -1914,10 +1914,10 @@ describe('matchFlowOf', () => {
     expect(matchFlowOf([noScore])).toMatchObject({ known: 0 })
   })
 
-  it('leaves out a cup match, in the count and in the matches played', () => {
+  it('leaves out a cup match for the league, in the count and in the matches played', () => {
     const cup = { ...played([ours(10)]), competition: 'KNVB Beker' as const }
 
-    expect(matchFlowOf([cup, played([ours(10)])])).toMatchObject({ known: 1, played: 1 })
+    expect(matchFlowOf([cup, played([ours(10)])], 3, 'league')).toMatchObject({ known: 1, played: 1 })
   })
 
   it('gives zeroes for a season without matches', () => {
@@ -1925,6 +1925,7 @@ describe('matchFlowOf', () => {
       atHalfTime: { ahead: none, behind: none, level: none },
       firstGoal: { opponent: none, ours: none },
       known: 0,
+      leagueOnly: true,
       notWonAfterLead: 0,
       played: 0,
       unknownFirstGoal: 0,

@@ -61,7 +61,6 @@ describe('the page /wedstrijden/seizoen', () => {
     expect(vi.mocked(getMatchData).mock.calls.map(([season]) => season)).toEqual(['2026/27'])
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'verloop-van-het-seizoen',
-      'hoe-de-wedstrijden-verlopen',
       'reeksen',
       'meer-van-het-seizoen',
     ])
@@ -175,16 +174,16 @@ describe('the page /wedstrijden/seizoen', () => {
 })
 
 describe('the bar "Op deze pagina:"', () => {
-  it('is not there with four cards', async () => {
-    expect(expectShortcuts(await Shortcuts(), await render())).toBe(4)
+  it('is not there with three cards', async () => {
+    expect(expectShortcuts(await Shortcuts(), await render())).toBe(3)
   })
 
-  it('has a link to each card of the page, in its order, with five cards', async () => {
+  it('is not there with four cards either, with the place after each round', async () => {
     vi.mocked(getPlacePerRound).mockResolvedValue(
       Array.from({ length: 34 }, (_, index) => ({ points: index, position: 8, round: index + 1 })),
     )
 
-    expect(expectShortcuts(await Shortcuts(), await render())).toBe(5)
+    expect(expectShortcuts(await Shortcuts(), await render())).toBe(4)
   })
 })
 

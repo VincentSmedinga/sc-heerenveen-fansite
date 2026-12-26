@@ -164,10 +164,23 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'zegereeksen',
     'eredivisie-sinds-1990-91',
   ],
-  // The theme page Resultaten (#1814), of a season and of all seasons: the same four cards
-  // with an anchor; Per dag en tijd came with #1822, as Per dag van de week, until #2155.
-  '/wedstrijden/resultaten': ['uitslagen-geteld', 'per-dag-en-tijd', 'thuis-en-uit', 'records'],
-  '/wedstrijden/resultaten/alle': ['uitslagen-geteld', 'per-dag-en-tijd', 'thuis-en-uit', 'records'],
+  // The theme page Resultaten (#1814), of a season and of all seasons: the same five cards
+  // with an anchor. Speelmoment was Per dag en tijd until #2700, and Hoe de wedstrijden
+  // verlopen came from Seizoen with that issue.
+  '/wedstrijden/resultaten': [
+    'uitslagen-geteld',
+    'hoe-de-wedstrijden-verlopen',
+    'speelmoment',
+    'thuis-en-uit',
+    'records',
+  ],
+  '/wedstrijden/resultaten/alle': [
+    'uitslagen-geteld',
+    'hoe-de-wedstrijden-verlopen',
+    'speelmoment',
+    'thuis-en-uit',
+    'records',
+  ],
   // The theme page Rondom (#1815). Of all seasons it has no Formaties. The card Stadions of a
   // season is gone on purpose (#2546), so `stadions` is only on Rondom of all seasons.
   '/wedstrijden/rondom': ['toeschouwers', 'scheidsrechters-in-nederland', 'formaties'],
@@ -175,7 +188,7 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // The theme page Seizoen (#1816). The card Verloop op de ranglijst (anchor
   // `verloop-op-de-ranglijst`) is only on a season whose results are of all clubs, which the
   // made-up current season has not, so it is not published here.
-  '/wedstrijden/seizoen': ['verloop-van-het-seizoen', 'hoe-de-wedstrijden-verlopen', 'reeksen'],
+  '/wedstrijden/seizoen': ['verloop-van-het-seizoen', 'reeksen'],
 }
 
 // Every id on the page, with the elements that carry it.

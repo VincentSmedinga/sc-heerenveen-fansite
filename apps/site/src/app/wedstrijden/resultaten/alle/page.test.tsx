@@ -83,7 +83,8 @@ describe('the page /wedstrijden/resultaten/alle', () => {
     expect(headings).toEqual([
       '1 ',
       '2 uitslagen-geteld',
-      '2 per-dag-en-tijd',
+      '2 hoe-de-wedstrijden-verlopen',
+      '2 speelmoment',
       '2 thuis-en-uit',
       '2 records',
       '2 tegen-wie',
@@ -123,8 +124,15 @@ describe('the page /wedstrijden/resultaten/alle', () => {
     expect(records).toContain('<dt class="hf-meta">Grootste zege</dt><dd><div class="hf-match"')
   })
 
-  it('has the card Per dag en tijd, over all seasons, with the button for an image', async () => {
-    const card = cardOf(await render(), 'per-dag-en-tijd')
+  it('has the card Hoe de wedstrijden verlopen, over the matches of the choice', async () => {
+    expect(cardOf(await render(), 'hoe-de-wedstrijden-verlopen')).toContain('in alle competities.')
+    expect(cardOf(await render({ competitie: 'eredivisie' }), 'hoe-de-wedstrijden-verlopen')).toContain(
+      'in de Eredivisie.',
+    )
+  })
+
+  it('has the card Speelmoment, over all seasons, with the button for an image', async () => {
+    const card = cardOf(await render(), 'speelmoment')
     const rows = [...card.matchAll(/<tr><th scope="row">([^<]*)<\/th>(.*?)<\/tr>/g)].map(([, day, cells]) => [
       day,
       ...[...(cells ?? '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(([, cell]) => cell),
@@ -140,7 +148,7 @@ describe('the page /wedstrijden/resultaten/alle', () => {
   })
 
   it('gives the points per match of the Eredivisie on that card, three for a win in every season', async () => {
-    const card = cardOf(await render({ competitie: 'eredivisie' }), 'per-dag-en-tijd')
+    const card = cardOf(await render({ competitie: 'eredivisie' }), 'speelmoment')
 
     expect(card).toContain('<th scope="row">Zaterdag</th>')
     expect(card).toContain('2,33')
@@ -211,7 +219,7 @@ describe('the page /wedstrijden/resultaten/alle', () => {
 
 describe('the bar "Op deze pagina:"', () => {
   it('has a link to each card of the page, in its order', async () => {
-    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(5)
+    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(6)
   })
 })
 

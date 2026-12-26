@@ -9,7 +9,7 @@ import { reasonOf } from '#src/errors'
 import { sourceOf } from '#src/match-sources'
 import { getMatchData, getPlacePerRound, homeAwayOf, leagueOf, type MatchData } from '#src/matches'
 import { placePerRoundCard } from '#src/matchShortcuts'
-import { MatchFlowCard, SeasonCard, SourceCredit, StreaksCard } from '#src/MatchViews'
+import { SeasonCard, SourceCredit, StreaksCard } from '#src/MatchViews'
 import {
   cardNodes,
   contentPage,
@@ -47,8 +47,8 @@ export const seasonThemeMetadata = (season: string): Promise<Metadata> =>
  * `/wedstrijden/seizoen/2025-26` for another, which is what the two routes render. It is a
  * theme page (see ThemePage) with the season picker as its one choice, without "Alle
  * seizoenen". The key figures count the league of the season (see `seasonKeyFigures`). The
- * wide column has Verloop van het seizoen, Verloop op de ranglijst and Hoe de wedstrijden
- * verlopen, which all count the league; the chart of the first holds the season before as a
+ * wide column has Verloop van het seizoen and Verloop op de ranglijst, which both count the
+ * league; the chart of the first holds the season before as a
  * dotted line when the season is over and we have every result of both (see
  * `seasonComparisonOf`). The side column has
  * Reeksen and, under it, "Meer van …", with a link and a fact of the season for each theme that
@@ -134,11 +134,6 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
           <PlacePerRoundCard coaches={data.coaches} matches={data.matches} over={!current} places={placePerRound} />,
         )
       : undefined,
-    pageCard(
-      'hoe-de-wedstrijden-verlopen',
-      'Wedstrijdverloop',
-      MatchFlowCard({ matches: data.matches, points, season: imageSeason, surface: 'default' }),
-    ),
   )
   const side = pageCards(
     pageCard(

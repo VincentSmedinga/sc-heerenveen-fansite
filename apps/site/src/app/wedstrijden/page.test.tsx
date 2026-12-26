@@ -249,7 +249,7 @@ describe('the page /wedstrijden', () => {
     expect(main.match(/<h1/g)).toHaveLength(1)
   })
 
-  it('has none of the cards with figures: they are on the page Seizoen', async () => {
+  it('has none of the cards with figures: they are on the theme pages', async () => {
     const html = await render()
 
     for (const id of [

@@ -14,3 +14,5 @@
   Met de lange namen vroeg ze 298 pixels, en paste het paar niet.
 - **Nadeel:** van de breedte waarop Seizoen twee kolommen krijgt tot een scherm van ongeveer 1050 pixels is de brede kolom smaller, en staan de tabellen onder elkaar.
 - **Alternatieven:** minder ruimte in de cellen, zoals in `DataTable.Group` (zie _Een tabel die niet past verbergt een kolom en wordt niet krapper_); naast elkaar kolommen achter "Toon meer" verbergen (een brede kaart toont dan minder); `DataTable.Group` (die laat een tabel niet schuiven); `CardColumns` (zet al vanaf 28rem twee kolommen, te smal voor zes kolommen); elke tabel een eigen knop.
+- **Later:** de kaart Hoe de wedstrijden verlopen staat sinds 26 december 2026 op Resultaten en telt daar de wedstrijden van de gekozen competitie (#2700).
+  Zie [Hoe de wedstrijden verlopen staat op Resultaten](../../site/2026-12/2026-12-26-hoe-de-wedstrijden-verlopen-staat-op-resultaten.md).

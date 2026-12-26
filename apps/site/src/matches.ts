@@ -983,11 +983,16 @@ export type MatchFlow = {
   atHalfTime: { ahead: FlowRow; behind: FlowRow; level: FlowRow }
   /** The matches by who scored first. A 0-0, or a first goal that is unknown, is in neither. */
   firstGoal: { opponent: FlowRow; ours: FlowRow }
-  /** The played league matches whose goals are known, so the ones in the count. */
+  /** The played matches of the choice whose goals are known, so the ones in the count. */
   known: number
+  /**
+   * Whether every counted match is a match of the league. Only then are the points the points
+   * of the table: a cup tie or a match of the play-offs or of Europe gives none.
+   */
+  leagueOnly: boolean
   /** The matches that sc Heerenveen did not win after it led at some moment. */
   notWonAfterLead: number
-  /** The played league matches, with or without known goals. */
+  /** The played matches of the choice, with or without known goals. */
   played: number
   /** The matches in the count whose first goal is unknown: both clubs scored in one minute. */
   unknownFirstGoal: number
@@ -1217,11 +1222,11 @@ export function homeAwayOf(
 }
 
 /**
- * How the played matches of the league (the Eredivisie or the Eerste divisie) went whose goals
- * are known (the rule of `goalsPerQuarter`), by who scored first and by the state at half-time.
- * The result is the score of the match, as the league has no extra time. The cup and the
- * play-offs do not count. The points of a row count `pointsPerWin` for a win, what the season
- * gave, and 1 for a draw.
+ * How the played matches of the `choice` went whose goals are known (the rule of
+ * `goalsPerQuarter`), by who scored first and by the state at half-time. The result is that of
+ * the whole match (see `resultOf`), so a match won on penalties is a win. The points of a row
+ * count `pointsPerWin` for a win, what the season gave, and 1 for a draw; `leagueOnly` says
+ * whether they are the points of the table.
  *
  * Who scored first comes from the minutes. If the first goals fall in one minute and both clubs
  * scored in it, the order is unknown, and the match is left out of the first goal (it still
@@ -1234,8 +1239,12 @@ export function homeAwayOf(
  * the score after each minute is enough for that: the other order within a minute can only make
  * the score pass through other values in between, never take away one after the whole minute.
  */
-export function matchFlowOf(matches: PublicMatch[], pointsPerWin: PointsPerWin = 3): MatchFlow {
-  const played = matches.filter((match) => countsFor(match.competition, 'league') && match.status === 'played')
+export function matchFlowOf(
+  matches: PublicMatch[],
+  pointsPerWin: PointsPerWin = 3,
+  choice: CompetitionChoice = 'all',
+): MatchFlow {
+  const played = playedMatchesOf(matches, choice)
   // The flow reads the order of the goals, so a goal without a minute (the old fansite) says
   // nothing about it: the match is left out, as one without goals.
   const known = played.filter(hasKnownMinutes)
@@ -1243,6 +1252,7 @@ export function matchFlowOf(matches: PublicMatch[], pointsPerWin: PointsPerWin =
     atHalfTime: { ahead: emptyRow(), behind: emptyRow(), level: emptyRow() },
     firstGoal: { opponent: emptyRow(), ours: emptyRow() },
     known: known.length,
+    leagueOnly: played.every((match) => countsFor(match.competition, 'league')),
     notWonAfterLead: 0,
     played: played.length,
     unknownFirstGoal: 0,

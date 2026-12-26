@@ -50,3 +50,5 @@
   "Alle wedstrijden" telt ook de play-offs, en de schakelaar staat er ook bij een gespeelde play-offwedstrijd.
 - **Later:** sinds 30 november 2026 tellen en noemen Verloop van het seizoen en Hoe de wedstrijden verlopen de competitie van het seizoen, ook de Eerste divisie (#1783).
   Zie _Een seizoen in de Eerste divisie telt en heet Eerste divisie_ in `site/`.
+- **Later:** de kaart Hoe de wedstrijden verlopen staat sinds 26 december 2026 op Resultaten en telt daar de wedstrijden van de gekozen competitie (#2700).
+  Zie [Hoe de wedstrijden verlopen staat op Resultaten](../../site/2026-12/2026-12-26-hoe-de-wedstrijden-verlopen-staat-op-resultaten.md).

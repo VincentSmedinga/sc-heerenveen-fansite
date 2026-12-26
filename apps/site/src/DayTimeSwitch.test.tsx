@@ -63,7 +63,7 @@ const announced = () =>
 /** What the card says, as one line of text. */
 const words = () => document.body.textContent
 
-describe('the switch of the card Per dag en tijd', () => {
+describe('the switch of the card Speelmoment', () => {
   it('starts with the days, all times, and a group with a name', () => {
     show()
 

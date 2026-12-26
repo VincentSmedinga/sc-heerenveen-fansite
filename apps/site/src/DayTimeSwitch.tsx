@@ -18,7 +18,7 @@ const tables = [
 const filterLabels: Record<DayTimeTable, string> = { day: 'Aftrap', time: 'Dag' }
 
 /**
- * The switch of the card Per dag en tijd between its two tables, with the list above the table
+ * The switch of the card Speelmoment between its two tables, with the list above the table
  * that filters it: the table of the days on the hour of the kick-off, and the table of the
  * hours on the day. `choices` holds for each table what the server has built for each choice,
  * the choice for everything first. Each table keeps its own choice. The choices are made in the
@@ -65,7 +65,7 @@ export function DayTimeSwitch({ choices }: { choices: Record<DayTimeTable, DayTi
             className="hf-screen-only"
             data-hf-card-share-skip=""
             hideOptional
-            id="per-dag-en-tijd-keuze"
+            id="speelmoment-keuze"
             label={filterLabels[table]}
             required={false}
           >

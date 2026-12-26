@@ -43,17 +43,23 @@ describe('the cards of a season in the Eerste divisie', () => {
       match(4, { competition: 'Play-offs UEFA Cup' }),
     ]
 
-    expect(matchFlowOf(matches)).toMatchObject({ known: 2, played: 2 })
+    expect(matchFlowOf(matches, 3, 'league')).toMatchObject({ known: 2, played: 2 })
   })
 
-  it.each([
-    ['Verloop van het seizoen', SeasonCard],
-    ['Hoe de wedstrijden verlopen', MatchFlowCard],
-  ])('names the Eerste divisie on the card %s in its last line, without a label above it', (_name, Card) => {
-    const html = renderToStaticMarkup(<Card matches={season(2)} season="1992/93" surface="default" />)
+  it('names the Eerste divisie on the card Verloop van het seizoen in its last line, without a label above it', () => {
+    const html = renderToStaticMarkup(<SeasonCard matches={season(2)} season="1992/93" surface="default" />)
 
     expect(html).not.toContain('>Eerste divisie</span>')
     expect(html).toMatch(/<p class="hf-meta">Alleen de Eerste divisie<\/p><\/section>$/)
+    expect(html).not.toContain('Eredivisie')
+  })
+
+  it('names the Eerste divisie among the matches Hoe de wedstrijden verlopen counts', () => {
+    const html = renderToStaticMarkup(
+      <MatchFlowCard competition="league" matches={season(2)} season="1992/93" surface="default" />,
+    )
+
+    expect(html).toContain('Telt de gespeelde wedstrijden met een uitslag in de Eerste divisie.')
     expect(html).not.toContain('Eredivisie')
   })
 

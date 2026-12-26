@@ -1202,7 +1202,7 @@ await withEmptyDatabase((database) =>
     )
 
     // The theme page Resultaten (#1814): the theme as the heading, the choices beside it, four
-    // key figures and five cards of level 2, the last with a link (#1818), so with the bar "Op
+    // key figures and six cards of level 2, the last with a link (#1818), so with the bar "Op
     // deze pagina".
     const resultsPage = await fetch(`${origin}/wedstrijden/resultaten`)
     const resultsHtml = await resultsPage.text()
@@ -1211,7 +1211,14 @@ await withEmptyDatabase((database) =>
     assert.match(resultsHtml, /<h1 class="hf-heading-1">Resultaten<\/h1><\/div><div class="hf-page-toolbar"/)
     assert.deepEqual(
       [...resultsHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      ['2 uitslagen-geteld', '2 per-dag-en-tijd', '2 thuis-en-uit', '2 records', '2 tegen-wie'],
+      [
+        '2 uitslagen-geteld',
+        '2 hoe-de-wedstrijden-verlopen',
+        '2 speelmoment',
+        '2 thuis-en-uit',
+        '2 records',
+        '2 tegen-wie',
+      ],
     )
     assert.deepEqual(
       [...resultsHtml.matchAll(/<span class="hf-key-figure-label">([^<]+)<\/span>/g)].map(([, label]) => label),
@@ -1324,12 +1331,25 @@ await withEmptyDatabase((database) =>
       resultsHtml,
       /<h2[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h2>(?:(?!<\/section>).)*?<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers">.*?<div class="hf-data-table-group hf-data-table-group-fit"[^>]*>.*?<caption class="hf-visually-hidden">Winst, \d+ keer<\/caption>.*?<th scope="row">(?:<a href="\/wedstrijden\/zoeken\?[^"]*">\d+–\d+<span class="hf-visually-hidden">, toon de [^<]*, winst<\/span><\/a>|\d+–\d+<span class="hf-visually-hidden">, winst<\/span>)<\/th>/s,
     )
-    // The card Per dag en tijd (#1822, #2155): the server sends the table of the days, with a
-    // row for each day we played and the day as the header of its row, and no controls.
+    // The card Speelmoment (#1822, #2155, #2700): the server sends the table of the days, with
+    // a row for each day we played and the day as the header of its row, and no controls.
     assert.match(
       resultsHtml,
-      /<h2[^>]*id="per-dag-en-tijd">.*?<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen per dag van de week dit seizoen<\/caption>.*?<th scope="row">(?:Maandag|Dinsdag|Woensdag|Donderdag|Vrijdag|Zaterdag|Zondag)<\/th>/s,
+      /<h2[^>]*id="speelmoment">.*?<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen per dag van de week dit seizoen<\/caption>.*?<th scope="row">(?:Maandag|Dinsdag|Woensdag|Donderdag|Vrijdag|Zaterdag|Zondag)<\/th>/s,
     )
+    // How the matches go: two tables, the two sentences, and what they are based on. With
+    // the Eredivisie alone, the two made-up league matches are both won after scoring first and
+    // leading at half-time.
+    assert.match(leagueHtml, /<caption class="hf-visually-hidden">Wat er gebeurt na het eerste doelpunt<\/caption>/)
+    assert.match(leagueHtml, /<caption class="hf-visually-hidden">Wat er gebeurt na de stand bij rust<\/caption>/)
+    assert.match(leagueHtml, /<th scope="row">Wij<\/th><td[^>]*>2<\/td><td[^>]*>2<\/td>/)
+    assert.match(leagueHtml, /Na een achterstand wonnen we nog geen wedstrijd\./)
+    assert.match(
+      leagueHtml,
+      /id="hoe-de-wedstrijden-verlopen".*?Telt de gespeelde wedstrijden met een uitslag in de Eredivisie\.<\/p>/s,
+    )
+    assert.match(leagueHtml, /<div class="hf-data-table-beside">/)
+    assert.match(leagueHtml, /<th scope="row">Wij<\/th>.*?<th scope="row">Zij<\/th>/s)
     const allResultsPage = await fetch(`${origin}/wedstrijden/resultaten/alle?competitie=eredivisie`)
     const allResultsHtml = await allResultsPage.text()
     assert.equal(allResultsPage.status, 200)
@@ -1508,7 +1528,7 @@ await withEmptyDatabase((database) =>
     assert.match(seasonThemeHtml, /<h1 class="hf-heading-1">Seizoen<\/h1><\/div><div class="hf-page-toolbar"/)
     assert.deepEqual(
       [...seasonThemeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      ['2 verloop-van-het-seizoen', '2 hoe-de-wedstrijden-verlopen', '2 reeksen', '2 meer-van-het-seizoen'],
+      ['2 verloop-van-het-seizoen', '2 reeksen', '2 meer-van-het-seizoen'],
     )
     // "Meer van …" under Reeksen: a link and a fact for each theme with data of the season.
     assert.deepEqual(
@@ -1543,21 +1563,7 @@ await withEmptyDatabase((database) =>
       /<caption class="hf-visually-hidden">De reeksen van sc Heerenveen in de Eredivisie, de KNVB Beker en de play-offs dit seizoen<\/caption>/,
     )
     assert.match(seasonThemeHtml, /<th scope="row">De nul gehouden<\/th>/)
-    // How the matches go: two tables, the two sentences, and what they are based on. The two
-    // made-up league matches are both won after scoring first and leading at half-time.
-    assert.match(
-      seasonThemeHtml,
-      /<caption class="hf-visually-hidden">Wat er gebeurt na het eerste doelpunt<\/caption>/,
-    )
-    assert.match(seasonThemeHtml, /<caption class="hf-visually-hidden">Wat er gebeurt na de stand bij rust<\/caption>/)
-    assert.match(seasonThemeHtml, /<th scope="row">Wij<\/th><td[^>]*>2<\/td><td[^>]*>2<\/td>/)
-    assert.match(seasonThemeHtml, /Na een achterstand wonnen we nog geen wedstrijd\./)
-    assert.match(
-      seasonThemeHtml,
-      /id="verloop-van-het-seizoen".*?Alleen de Eredivisie(?:\. [^<]*)?<\/p><\/section>.*?id="hoe-de-wedstrijden-verlopen".*?Alleen de Eredivisie(?:\. [^<]*)?<\/p><\/section>/s,
-    )
-    assert.match(seasonThemeHtml, /<div class="hf-data-table-beside">/)
-    assert.match(seasonThemeHtml, /<th scope="row">Wij<\/th>.*?<th scope="row">Zij<\/th>/s)
+    assert.match(seasonThemeHtml, /id="verloop-van-het-seizoen".*?Alleen de Eredivisie(?:\. [^<]*)?<\/p><\/section>/s)
     assert.match(seasonThemeHtml, />Alle wedstrijden van het seizoen<\/p>/)
     assert.match(seasonThemeHtml, closedSourcesDisclosure)
     const pickedSeason = await fetch(`${origin}/wedstrijden/seizoen/kies?seizoen=alle`, { redirect: 'manual' })

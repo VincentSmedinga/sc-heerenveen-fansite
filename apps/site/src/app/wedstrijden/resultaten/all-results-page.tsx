@@ -8,7 +8,7 @@ import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, extremesOf, homeAwayOf, playedMatchesOf } from '#src/matches'
 import { scoreCountsCard } from '#src/matchShortcuts'
-import { HomeAwayCard, ScoreCountsCard } from '#src/MatchViews'
+import { HomeAwayCard, MatchFlowCard, ScoreCountsCard } from '#src/MatchViews'
 import { OpponentsCredit } from '#src/OpponentViews'
 import {
   cardNodes,
@@ -98,10 +98,11 @@ const readAllResultsPage = cache(async (chosen: CompetitionChoice | undefined): 
       }),
     ),
     pageCard(
-      'per-dag-en-tijd',
-      'Per dag en tijd',
-      WeekdaysCard({ competition, matches, points, since, surface: 'default' }),
+      'hoe-de-wedstrijden-verlopen',
+      'Wedstrijdverloop',
+      MatchFlowCard({ competition, matches, points, since, surface: 'default' }),
     ),
+    pageCard('speelmoment', 'Speelmoment', WeekdaysCard({ competition, matches, points, since, surface: 'default' })),
   )
   const side = pageCards(
     pageCard(
@@ -122,7 +123,7 @@ const readAllResultsPage = cache(async (chosen: CompetitionChoice | undefined): 
         matches.map((match) => match.competition),
         { points, since },
       )}
-      main={{ cards: cardNodes(main), label: 'De uitslagen en de dagen en tijden' }}
+      main={{ cards: cardNodes(main), label: 'De uitslagen, het wedstrijdverloop en het speelmoment' }}
       side={{ cards: cardNodes(side), label: 'Thuis en uit, de records en de tegenstanders' }}
       theme="Resultaten"
     />

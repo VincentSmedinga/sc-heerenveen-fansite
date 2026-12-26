@@ -51,13 +51,14 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/resultaten', () => {
-  it('shows the current season, with the five cards and the season chosen', async () => {
+  it('shows the current season, with the six cards and the season chosen', async () => {
     const html = await render()
 
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2026/27')
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'uitslagen-geteld',
-      'per-dag-en-tijd',
+      'hoe-de-wedstrijden-verlopen',
+      'speelmoment',
       'thuis-en-uit',
       'records',
       'tegen-wie',
@@ -129,6 +130,6 @@ describe('the page /wedstrijden/resultaten', () => {
 
 describe('the bar "Op deze pagina:"', () => {
   it('has a link to each card of the page, in its order', async () => {
-    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(5)
+    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(6)
   })
 })

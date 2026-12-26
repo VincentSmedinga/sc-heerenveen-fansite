@@ -8,3 +8,5 @@
   Zonder JavaScript blijft de tabel van de dagen staan.
 - **Alternatieven:** links met een parameter, die je kunt delen maar die bij elke keuze de pagina laden.
 - **Later:** sinds 25 december 2026 heet de kaart "Laatste zege", met het anker `laatste-zege` (#2590).
+- **Later:** de kaart heet sinds 26 december 2026 "Speelmoment" (#2700).
+  Zie [Per dag en tijd heet Speelmoment](2026-12-26-per-dag-en-tijd-heet-speelmoment.md).
