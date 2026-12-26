@@ -24,6 +24,7 @@ import {
   List,
   MarkRow,
   Match,
+  MatchFigures,
   pointsOf,
   ShortStaff,
   SourcesDisclosure,
@@ -717,16 +718,17 @@ function emptySideDash(
 const venueColumns = [tableColumns.home, tableColumns.away] as const
 
 /**
- * The card of a theme page with how sc Heerenveen does at home and away: a table with a
- * column for home and one for away, and a row for the matches, the points and the goals. The
- * numbers come from the score of the played matches that are counted. The rows with the points
- * are only there when every one of them is a match of the Eredivisie, because the cup gives no
- * points. A side with no match yet has a dash where a number is divided and a 0 where it is
- * counted. Without a result it is a sentence for visitors and no table. `points` is how the
- * card counts them: with two for a win in the season, or three over more seasons with such a
- * season among them, a line under the table says so. The column Totaal is not home plus away
- * when a match was played on neutral ground, so a sentence under the table says that one counts
- * for neither.
+ * The card of a theme page with how sc Heerenveen does at home and away, with a figure for the
+ * matches, the points and the goals. With `barMinimum` played matches or more on both sides it
+ * is a bar for each figure, home in blue and away in grey, as the figures of a match
+ * (`MatchFigures`), with the table behind it for a screen reader. With fewer it is a table with
+ * a column for home and one for away. The numbers come from the score of the played matches
+ * that are counted. The figures with the points are only there when every one of them is a
+ * match of the Eredivisie, because the cup gives no points. In the table a side with no match
+ * yet has a dash where a number is divided and a 0 where it is counted. Without a result it is
+ * a sentence for visitors. `points` is how the card counts them: with two for a win in the
+ * season, or three over more seasons with such a season among them, a line under the figures
+ * says so. A match on neutral ground counts for neither side, and a sentence says so.
  */
 export function HomeAwayCard({
   competition,
@@ -748,11 +750,29 @@ export function HomeAwayCard({
   surface: 'default' | 'soft'
 }) {
   const { away, home, leagueOnly, neutral, total } = homeAwayOf(matches, competition, points.perWin)
-  const sides: HomeAwayTally[] = [home, away]
-  const row = (header: string, cell: (side: HomeAwayTally) => number | string) => ({
-    cells: sides.map(cell),
-    header,
+  const figure = (label: string, value: (side: HomeAwayTally) => number | undefined, unit?: 'average') => ({
+    label,
+    unit,
+    value,
   })
+  // A fixed series of figures in an order that tells a story: the bars and the table share it.
+  const figures = [
+    figure('Gespeeld', (side) => side.played),
+    figure('Gewonnen', (side) => side.won),
+    figure('Gelijk', (side) => side.drawn),
+    figure('Verloren', (side) => side.lost),
+    // The cup gives no points, so these rows need a league match for every match.
+    ...(leagueOnly
+      ? [figure('Punten', (side) => side.points), figure('Puntengemiddelde', (side) => side.pointsPerMatch, 'average')]
+      : []),
+    figure('Doelpunten voor', (side) => side.goalsFor),
+    figure('Doelpunten tegen', (side) => side.goalsAgainst),
+    figure('Doelpuntengemiddelde', (side) => side.goalsPerMatch, 'average'),
+    figure('De nul gehouden', (side) => side.cleanSheets),
+  ]
+  // With a few matches on a side the figures say too little to draw: then a table.
+  const bars = home.played >= barMinimum && away.played >= barMinimum
+  const caption = `De uitslagen van sc Heerenveen thuis en uit ${whenOf(season, since)}`
 
   return (
     <Card
@@ -767,30 +787,31 @@ export function HomeAwayCard({
         <Text>{noResultsSentence(season)}</Text>
       ) : (
         <>
-          <DataTable
-            caption={`De uitslagen van sc Heerenveen thuis en uit ${whenOf(season, since)}`}
-            columns={['Onderdeel', ...venueColumns]}
-            legend={tableLegend(venueColumns)}
-            rows={[
-              row('Gespeeld', (side) => side.played),
-              row('Gewonnen', (side) => side.won),
-              row('Gelijk', (side) => side.drawn),
-              row('Verloren', (side) => side.lost),
-              // The cup gives no points, so these rows need a league match for every match.
-              ...(leagueOnly
-                ? [
-                    row('Punten', (side) => side.points),
-                    row('Puntengemiddelde', (side) => perMatch(side.pointsPerMatch)),
-                  ]
-                : []),
-              row('Doelpunten voor', (side) => side.goalsFor),
-              row('Doelpunten tegen', (side) => side.goalsAgainst),
-              row('Doelpuntengemiddelde', (side) => perMatch(side.goalsPerMatch)),
-              row('De nul gehouden', (side) => side.cleanSheets),
-            ]}
-            // A fixed series of figures in an order that tells a story: no sorting.
-            sortable={false}
-          />
+          {bars ? (
+            <MatchFigures
+              away={{ name: 'Uit', tone: 'theirs' }}
+              caption={caption}
+              home={{ name: 'Thuis', tone: 'ours' }}
+              rows={figures.map(({ label, unit, value }) => ({
+                // With matches on both sides every average is known.
+                away: value(away) ?? 0,
+                home: value(home) ?? 0,
+                label,
+                ...(unit === undefined ? {} : { unit }),
+              }))}
+            />
+          ) : (
+            <DataTable
+              caption={caption}
+              columns={['Onderdeel', ...venueColumns]}
+              legend={tableLegend(venueColumns)}
+              rows={figures.map(({ label, unit, value }) => ({
+                cells: [home, away].map((side) => (unit === 'average' ? perMatch(value(side)) : (value(side) ?? 0))),
+                header: label,
+              }))}
+              sortable={false}
+            />
+          )}
           {[home, away].some((side) => side.played === 0) && (
             <Text appearance="meta">
               {emptySideDash(
@@ -801,7 +822,7 @@ export function HomeAwayCard({
               )}
             </Text>
           )}
-          {/* A match on neutral ground is in neither column (#1855): say so. */}
+          {/* A match on neutral ground is in neither side (#1855): say so. */}
           {neutral > 0 && <Text appearance="meta">Een wedstrijd op neutraal terrein telt bij geen van beide.</Text>}
           {leagueOnly && <PointsLine points={points} />}
           {/* Over all seasons the search behind these would find hundreds of matches. */}

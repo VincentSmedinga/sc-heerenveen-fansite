@@ -44,8 +44,8 @@
   }
 
   /*
-   * The two clubs of a match: sc Heerenveen in blue, the opponent in grey. The tones are the
-   * same in every match, whoever plays at home.
+   * Two sides: sc Heerenveen in blue and the opponent in grey, the same in every match, whoever
+   * plays at home. For our matches at home and away, home is blue and away grey.
    */
   .hf-split-bar-tone-ours {
     --hf-chart-colour: var(--hf-colour-club-ours);

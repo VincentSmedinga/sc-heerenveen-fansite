@@ -1,5 +1,5 @@
 /*
- * The figures of a match: the two clubs above, then a row for each figure with its label centred
+ * The figures of two sides, such as the two clubs of a match: their names above, then a row for each figure with its label centred
  * above a bar of two parts (SplitBar). The table for a screen reader is hidden for the eyes
  * (visually-hidden.css), in a box that clips it.
  */

@@ -530,6 +530,8 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Het lopende seizoen is nooit "niet gevonden".
 - **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld en Per dag en tijd (`WeekdaysCard`, met de tellingen `weekdaysOf` en `kickoffHoursOf`), en in de zijkolom Thuis en uit, Records en de kaart "Tegen wie?".
   De punten per wedstrijd tellen elke wedstrijd van de keuze, met de punten voor winst van de pagina (zie _De punten voor winst_).
+  Thuis en uit (`HomeAwayCard`) toont per cijfer een balk, thuis tegenover uit (`MatchFigures`), met de tabel voor een schermlezer.
+  Met minder dan 4 gespeelde wedstrijden thuis of uit staat er de tabel.
   Per dag en tijd heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
   Records van een seizoen (`ExtremesCard`) toont de grootste zege en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.

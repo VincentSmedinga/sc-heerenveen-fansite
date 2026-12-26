@@ -40,6 +40,27 @@ describe('MatchFigures', () => {
     ])
   })
 
+  it('writes an average with two decimals and a comma', () => {
+    const { container } = render(
+      <MatchFigures
+        away={away}
+        home={home}
+        rows={[{ away: 1, home: 2.1, label: 'Puntengemiddelde', unit: 'average' }]}
+      />,
+    )
+
+    expect([...container.querySelectorAll('.hf-split-bar-part')].map((part) => part.textContent)).toEqual([
+      '2,10',
+      '1,00',
+    ])
+  })
+
+  it('takes another caption for the table of a screen reader', () => {
+    render(<MatchFigures away={away} caption="De uitslagen thuis en uit" home={home} rows={rows} />)
+
+    expect(screen.getByRole('table', { name: 'De uitslagen thuis en uit' })).toBeDefined()
+  })
+
   it('keeps a part of 0 as an empty part with its number', () => {
     const { container } = render(<MatchFigures away={away} home={home} rows={rows} />)
     const empty = container.querySelectorAll('.hf-split-bar-part-empty')
