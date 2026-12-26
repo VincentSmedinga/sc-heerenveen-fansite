@@ -24,6 +24,7 @@ import { isPlayedWithScore, keyOf } from './matches'
 export type ScorerMatch = Pick<
   PublicMatch,
   | 'competition'
+  | 'extraTime'
   | 'goals'
   | 'goalsAgainst'
   | 'goalsFor'
@@ -79,6 +80,7 @@ export function scorerMatchesOf(
         {
           date: match.matchDate,
           dateText: formatShortDay(match.matchDate),
+          extraTime: match.extraTime,
           goals: toldGoals(match, inOrder, goals),
           goalsAgainst,
           goalsFor,
@@ -136,6 +138,7 @@ export function substituteMatchesOf(
               }),
           date: match.matchDate,
           dateText: formatShortDay(match.matchDate),
+          extraTime: match.extraTime,
           goals: toldGoals(match, inOrder, own),
           goalsAgainst: match.goalsAgainst,
           goalsFor: match.goalsFor,

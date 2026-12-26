@@ -26,6 +26,7 @@ const goal = (player: string, options: Partial<Goal> = {}): Goal => ({
 
 const match = (round: string, matchDate: string, goals: Goal[], options: Partial<ScorerMatch> = {}): ScorerMatch => ({
   competition: 'Eredivisie',
+  extraTime: false,
   goals,
   goalsAgainst: goals.filter((item) => !item.ours).length,
   goalsFor: goals.filter((item) => item.ours).length,
@@ -57,6 +58,7 @@ describe('scorerMatchesOf', () => {
       {
         date: '2026-08-08',
         dateText: '8 aug 2026',
+        extraTime: false,
         // Away, so our goals are those of the second club.
         goals: [{ minute: 90, penalty: false, score: { away: 2, home: 0 }, stoppageMinutes: 3 }],
         goalsAgainst: 0,
@@ -70,6 +72,7 @@ describe('scorerMatchesOf', () => {
       {
         date: '2026-08-01',
         dateText: '1 aug 2026',
+        extraTime: false,
         goals: [
           { minute: 12, penalty: false, score: { away: 0, home: 1 } },
           { minute: 67, penalty: false, score: { away: 0, home: 2 } },
@@ -284,6 +287,7 @@ describe('substituteMatchesOf', () => {
       cameOn: { minute: 70 },
       date: '2026-08-01',
       dateText: '1 aug 2026',
+      extraTime: false,
       goals: [{ minute: 78, penalty: false, score: { away: 1, home: 1 } }],
       goalsAgainst: 1,
       goalsFor: 1,

@@ -25,6 +25,7 @@ const page: PlayerPage = {
 
 const match = {
   competition: 'Eredivisie' as const,
+  extraTime: false,
   goalsAgainst: 1,
   goalsFor: 3,
   home: false,
@@ -175,6 +176,7 @@ describe('factSheetOf', () => {
         club: 'Testclub',
         competition: 'Eredivisie',
         day: '2012-04-11',
+        extraTime: false,
         goals: [{ minute: 45, stoppageMinutes: 2 }],
         goalsAgainst: 5,
         goalsFor: 0,

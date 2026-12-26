@@ -53,6 +53,7 @@ const goalsOf = (familyName: string, count: number, options: Partial<Goal> = {})
 const match = (date: string, goals: Goal[], options: Partial<AllTimeMatch> = {}): AllTimeMatch => ({
   competition: 'Eredivisie',
   dataSource: 'wikipedia',
+  extraTime: false,
   goals,
   goalsAgainst: 1,
   goalsFor: goals.length,

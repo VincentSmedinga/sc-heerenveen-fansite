@@ -10,6 +10,7 @@ const match = (id: number, extra: Partial<AgainstMatch> = {}): AgainstMatch => (
   club: 'Ajax',
   competition: 'Eredivisie',
   day: '2007-11-03',
+  extraTime: false,
   goals: [],
   goalsAgainst: 1,
   goalsFor: 3,

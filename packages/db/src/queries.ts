@@ -351,6 +351,7 @@ export async function listAllMatchGoals(db: Database) {
       clubId: matches.clubId,
       competition: matches.competition,
       dataSource: matches.dataSource,
+      extraTime: matches.extraTime,
       goalsAgainst: matches.goalsAgainst,
       goalsFor: matches.goalsFor,
       home: matches.home,

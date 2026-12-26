@@ -1,9 +1,11 @@
 import type { SearchableMatch } from '@fansite/db/match-search'
+import type { ShortMatchProps } from '@fansite/design-system'
 
 import { isAtHome } from '@fansite/db/venue'
 import { formatNumber } from '@fansite/design-system/number'
 import { homeFirst } from '@fansite/design-system/score'
 
+import { matchKey } from './all-time-players'
 import { type MatchResult, resultOf } from './match-result'
 import {
   byGoalDifference,
@@ -19,6 +21,7 @@ import {
   outcomeOf,
   searchHref,
 } from './match-search'
+import { shortMatchProps } from './short-match-props'
 
 /**
  * What the search page shows before a visitor has chosen anything (#1151): nine questions with
@@ -167,16 +170,26 @@ const wordOf = (count: number) => {
 export type OnThisDay = {
   intro: string
   matches: {
-    clubs: string
-    outcome: MatchResult
-    score: string
-    shootOut?: { first: number; second: number }
+    competition: string
+    id: number
+    match: ShortMatchProps
+    round: string
+    season: string
     year: string
   }[]
   monthHref: string
   monthLabel: string
   title: string
 }
+
+/** The card with a link on each match that has a page, by `matchKey`. */
+export const withReports = (card: OnThisDay, reportAddresses: ReadonlyMap<string, string>): OnThisDay => ({
+  ...card,
+  matches: card.matches.map((item) => ({
+    ...item,
+    match: { ...item.match, href: reportAddresses.get(matchKey(item.season, item.competition, item.round)) },
+  })),
+})
 
 /** The matches of the day and month of `now` in Amsterdam in earlier years, newest first. */
 export function onThisDayOf(all: readonly SearchableMatch[], now: Date): OnThisDay | undefined {
@@ -201,10 +214,11 @@ export function onThisDayOf(all: readonly SearchableMatch[], now: Date): OnThisD
       outcomeSentence(found.map(resultOf)),
     ].join(' '),
     matches: found.map((match) => ({
-      clubs: match.home ? `sc Heerenveen – ${match.opponent}` : `${match.opponent} – sc Heerenveen`,
-      outcome: resultOf(match),
-      score: homeFirst(match.home, match.goalsFor, match.goalsAgainst).join('–'),
-      ...shootOutOf(match),
+      competition: match.competition,
+      id: match.id,
+      match: shortMatchProps(match),
+      round: match.round,
+      season: match.season,
       year: match.matchDate.slice(0, 4),
     })),
     monthHref: searchHref({ ...nothing, date: { month: today.month } }),
@@ -238,17 +252,6 @@ function outcomeSentence(results: readonly MatchResult[]) {
   const last = parts.at(-1) ?? ''
 
   return `We ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} en ${last}` : last}.`
-}
-
-/** The shoot-out of a match in the order of the clubs, home first, when one decided it. */
-function shootOutOf({ home, penaltiesAgainst, penaltiesFor }: SearchableMatch) {
-  if (penaltiesFor === null || penaltiesAgainst === null) return {}
-
-  return {
-    shootOut: home
-      ? { first: penaltiesFor, second: penaltiesAgainst }
-      : { first: penaltiesAgainst, second: penaltiesFor },
-  }
 }
 
 /**

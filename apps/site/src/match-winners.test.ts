@@ -30,6 +30,7 @@ const theirs = (minute: null | number): Goal => goal('Tegen', minute, { ours: fa
 const played = (goals: Goal[], options: Partial<AllTimeMatch> = {}): AllTimeMatch => ({
   competition: 'Eredivisie',
   dataSource: 'wikipedia',
+  extraTime: false,
   goals,
   goalsAgainst: goals.filter((item) => !item.ours).length,
   goalsFor: goals.filter((item) => item.ours).length,

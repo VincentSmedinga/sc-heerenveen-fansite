@@ -8,12 +8,8 @@ const match = {
   competition: 'UEFA Cup',
   date: '2012-12-12',
   dateText: '12 dec 2012',
-  goalsAgainst: 1,
-  goalsFor: 2,
-  home: false,
-  href: '/wedstrijden/een',
   id: 1,
-  opponent: 'Testclub',
+  match: { goalsAgainst: 1, goalsFor: 2, home: false, href: '/wedstrijden/een', opponent: 'Testclub' },
 }
 
 const referees: RefereeListReferee[] = [
@@ -23,7 +19,7 @@ const referees: RefereeListReferee[] = [
     givenName: 'Proef',
     id: 'b',
     matches: [
-      { ...match, href: undefined, id: 2 },
+      { ...match, id: 2, match: { ...match.match, href: undefined } },
       { ...match, id: 3 },
     ],
     surname: 'Zonderland',
@@ -34,34 +30,30 @@ const referees: RefereeListReferee[] = [
 const rows = () => screen.getAllByRole('list')[0]!.querySelectorAll(':scope > li')
 
 describe('RefereeList', () => {
-  it('shows a shoot-out in the order of the clubs, at home and away', () => {
-    const shootOut = { ...match, goalsAgainst: 1, goalsFor: 1, penaltiesAgainst: 3, penaltiesFor: 5 }
+  it('shows each match as a ShortMatch, with what happened after extra time', () => {
     const [first] = referees
+    const extra = { ...match.match, extraTime: true, goalsAgainst: 1, goalsFor: 1 }
     render(
       <RefereeList
         referees={[
           {
             ...first!,
             matches: [
-              { ...shootOut, home: true, id: 4 },
-              { ...shootOut, home: false, id: 5 },
+              { ...match, id: 4, match: { ...extra, extraTime: true } },
+              { ...match, id: 5, match: { ...extra, penaltiesAgainst: 3, penaltiesFor: 5 } },
             ],
           },
         ]}
       />,
     )
 
-    const scores = [...document.querySelectorAll('.hf-referee-list-score')]
-    const seen = scores.map((score) => [...score.querySelectorAll('[aria-hidden]')].map((part) => part.textContent))
-    const heard = scores.map((score) =>
-      [...score.querySelectorAll('.hf-visually-hidden')].map((part) => part.textContent).join(''),
-    )
+    const lines = [...document.querySelectorAll('.hf-referee-list-match')]
 
-    expect(seen).toEqual([
-      ['1–1', '(5–3 n.s.)'],
-      ['1–1', '(3–5 n.s.)'],
+    expect(lines.map((line) => line.querySelector('.hf-short-match')?.textContent)).toEqual([
+      'Testclub uit 1–1, 1 tegen 1, na verlenging, gelijkgespeeld\u00a0n.v.',
+      'Testclub uit 1–1, 1 tegen 1, na verlenging, na strafschoppen 3 tegen 5, gewonnen (3–5\u00a0n.s.)',
     ])
-    expect(heard).toEqual(['1 tegen 1, na strafschoppen 5 tegen 3', '1 tegen 1, na strafschoppen 3 tegen 5'])
+    expect(lines[0]?.querySelector('.hf-meta')?.textContent).toBe('12 dec 2012\u00a0· , UEFA Cup')
   })
 
   it('reads the country before the name and shows the flag as decoration', () => {
@@ -105,8 +97,7 @@ describe('RefereeList', () => {
     const link = within(list).getByRole('link')
 
     expect(link.getAttribute('href')).toBe('/wedstrijden/een')
-    expect(link.textContent).toContain('Testclub – sc Heerenveen')
-    expect(link.textContent).toContain('1–2')
+    expect(link.textContent).toContain('Testclub uit 1–2')
   })
 
   it('has no arrow and shows every match in the server markup', () => {
