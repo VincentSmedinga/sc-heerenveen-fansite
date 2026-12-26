@@ -543,7 +543,13 @@ function lastQuarterSentence(scored: number[], conceded: number[]) {
 }
 
 /** The cells of a row of the tables of the card on how the matches go. */
-const flowCells = (row: FlowRow) => [row.matches, row.won, row.drawn, row.lost, row.points]
+const flowCells = (row: FlowRow, withPoints: boolean) => [
+  row.matches,
+  row.won,
+  row.drawn,
+  row.lost,
+  ...(withPoints ? [row.points] : []),
+]
 
 /**
  * The columns are icons, because five columns with whole words are wider than a phone
@@ -895,7 +901,8 @@ export function MatchesCard({
  * leading. Under those, sentences say of how many matches we don't know the goals, and of how
  * many the first goal, because both clubs scored in the same minute. It counts the matches of
  * the competition chosen, of one season or, with `since`, of all seasons, and says which under
- * the tables; `points` is how it counts them (see `HomeAwayCard`). Without a match with known
+ * the tables; `points` is how it counts them (see `HomeAwayCard`). The points are only there
+ * when every counted match is a match of the league. Without a match with known
  * goals it is a sentence for visitors and no tables.
  *
  * The two tables stand next to each other where the card is wide enough (see DataTable.More,
@@ -920,11 +927,10 @@ export function MatchFlowCard({
   /** White in a wide column. */
   surface: 'default' | 'soft'
 }) {
-  const { atHalfTime, firstGoal, known, notWonAfterLead, played, unknownFirstGoal, wonAfterTrailing } = matchFlowOf(
-    matches,
-    points.perWin,
-    competition,
-  )
+  const { atHalfTime, firstGoal, known, leagueOnly, notWonAfterLead, played, unknownFirstGoal, wonAfterTrailing } =
+    matchFlowOf(matches, points.perWin, competition)
+  // A cup tie gives no points, so they only stand where every counted match is of the league.
+  const columns = leagueOnly ? flowColumns : flowColumns.filter((column) => column !== tableColumns.points)
   const counts = competitionWords(
     competition,
     matches.map((match) => match.competition),
@@ -957,28 +963,28 @@ export function MatchFlowCard({
           <DataTable.More beside button={false}>
             <DataTable
               caption="Wat er gebeurt na het eerste doelpunt"
-              columns={['Eerste doelpunt', ...flowColumns]}
+              columns={['Eerste doelpunt', ...columns]}
               rows={[
-                { cells: flowCells(firstGoal.ours), header: 'Wij' },
-                { cells: flowCells(firstGoal.opponent), header: 'Zij' },
+                { cells: flowCells(firstGoal.ours, leagueOnly), header: 'Wij' },
+                { cells: flowCells(firstGoal.opponent, leagueOnly), header: 'Zij' },
               ]}
               // Two rows in their own order: no sorting.
               sortable={false}
             />
             <DataTable
               caption="Wat er gebeurt na de stand bij rust"
-              columns={['Stand bij rust', ...flowColumns]}
-              legend={tableLegend(flowColumns)}
+              columns={['Stand bij rust', ...columns]}
+              legend={tableLegend(columns)}
               rows={[
-                { cells: flowCells(atHalfTime.ahead), header: 'Voor' },
-                { cells: flowCells(atHalfTime.level), header: 'Gelijk' },
-                { cells: flowCells(atHalfTime.behind), header: 'Achter' },
+                { cells: flowCells(atHalfTime.ahead, leagueOnly), header: 'Voor' },
+                { cells: flowCells(atHalfTime.level, leagueOnly), header: 'Gelijk' },
+                { cells: flowCells(atHalfTime.behind, leagueOnly), header: 'Achter' },
               ]}
               // Three rows in their own order, from ahead to behind: no sorting.
               sortable={false}
             />
           </DataTable.More>
-          <PointsLine points={points} />
+          {leagueOnly && <PointsLine points={points} />}
           <Text>
             {wonAfterTrailing === 0
               ? noWinAfterTrailing

@@ -533,6 +533,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Thuis en uit (`HomeAwayCard`) toont per cijfer een balk, thuis tegenover uit (`MatchFigures`), met de tabel voor een schermlezer.
   Met minder dan 4 gespeelde wedstrijden thuis of uit staat er de tabel.
   Hoe de wedstrijden verlopen telt de wedstrijden van de keuze en zegt dat onder de tabellen.
+  De punten staan er alleen als elke getelde wedstrijd een competitiewedstrijd is.
   De twee tabellen staan naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`), en daar staan de rijen Wij en Zij onder Eerste doelpunt.
   Speelmoment heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.

@@ -1295,6 +1295,13 @@ describe('the cards of the theme pages of a season', () => {
       expect(card).toContain('Van 2 van de 4 wedstrijden kennen we de doelpunten niet.')
     })
 
+    it('has no points with the cup tie counted, which gives none', async () => {
+      const card = section(await render(), 'hoe-de-wedstrijden-verlopen')
+
+      expect(legendsOf(card)).toEqual(['gespeeld, winst, gelijk, verlies'])
+      expect(card).not.toContain('title="Punten"')
+    })
+
     it('does not say "dit seizoen" over all seasons without a goal with a minute', () => {
       const html = cardAlone(<MatchFlowCard matches={[]} since="1990/91" surface="soft" />)
 

@@ -1925,6 +1925,7 @@ describe('matchFlowOf', () => {
       atHalfTime: { ahead: none, behind: none, level: none },
       firstGoal: { opponent: none, ours: none },
       known: 0,
+      leagueOnly: true,
       notWonAfterLead: 0,
       played: 0,
       unknownFirstGoal: 0,

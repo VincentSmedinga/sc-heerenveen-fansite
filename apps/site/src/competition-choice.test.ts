@@ -546,7 +546,8 @@ describe('how the matches go', () => {
     ]
 
     expect(matchFlowOf(matches)).toMatchObject({ known: 2, played: 2 })
-    expect(matchFlowOf(matches, 3, 'league')).toMatchObject({ known: 1, played: 1 })
-    expect(matchFlowOf(matches, 3, 'cup')).toMatchObject({ known: 1, played: 1 })
+    expect(matchFlowOf(matches, 3, 'league')).toMatchObject({ known: 1, leagueOnly: true, played: 1 })
+    expect(matchFlowOf(matches, 3, 'cup')).toMatchObject({ known: 1, leagueOnly: false, played: 1 })
+    expect(matchFlowOf(matches)).toMatchObject({ leagueOnly: false })
   })
 })
