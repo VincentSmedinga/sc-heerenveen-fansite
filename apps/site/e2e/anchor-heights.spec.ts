@@ -54,4 +54,6 @@ test('a link to a card below the table of all players ends up with its heading i
   const bar = await page.locator('.hf-page-shortcuts').evaluate((element) => element.getBoundingClientRect().bottom)
 
   await expect.poll(() => top(page, 'minuten')).toBeGreaterThanOrEqual(bar)
+  // And not below the window, as when the jump does not happen at all.
+  await expect(page.locator('#minuten')).toBeInViewport({ ratio: 1 })
 })

@@ -217,6 +217,14 @@ describe('data-table.css', () => {
     expect(flat).toContain('.hf-data-table-sortable thead th:not(:first-child) { min-inline-size: 1.5rem; }')
   })
 
+  it('keeps a name beside its flag before the script has run, by outweighing the rule without script', () => {
+    // The rule that puts it under the flag has `:is([data-open], :not([data-ready]))` and
+    // `:not(.hf-card-share-copy *)`; a single `:not` with both would count as one class less.
+    expect(flat).toContain(
+      '.hf-data-table-more:not([data-ready]):not(.hf-card-share-copy *) :is(.hf-data-table, .hf-bar-table) tbody th :is(.hf-player-name-numbered, .hf-player-name-link, .hf-country-name) { flex-wrap: nowrap; }',
+    )
+  })
+
   it('shows the button only at a width where a column of the table is hidden', () => {
     const buttons = [
       ...css
