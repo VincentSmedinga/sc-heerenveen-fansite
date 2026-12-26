@@ -15,3 +15,4 @@
   Zoeken op titel (zie #794).
   Een link naar alle nieuws over de club (Zoeken kan er niet op filteren).
 - **Later:** dit past bij _Een kaart staat op de pagina van de zaak die hij beschrijft, en de hoofd- en zijkolom hebben vaste rollen_ (`site/`) met een uitzondering: de zijkolom van een club heeft hier een lijst met links in plaats van cijfers.
+- **Later:** zie _Geen lijst breekt af zonder weg naar de rest_ (25 december 2026) in `site/`: de kaart eindigt nu met een link naar het zoeken in het nieuws op de naam van de club.

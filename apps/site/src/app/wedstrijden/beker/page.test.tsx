@@ -230,9 +230,9 @@ describe('the page /wedstrijden/beker', () => {
     const card = cardOf(await render(), 'per-seizoen')
 
     expect(rowLinksOf(card)).toEqual([
-      '/wedstrijden/seizoen/2025-26',
-      '/wedstrijden/seizoen/2001-02',
-      '/wedstrijden/seizoen/2000-01',
+      '/wedstrijden/2025-26#uitslagen-knvb-beker',
+      '/wedstrijden/2001-02#uitslagen-knvb-beker',
+      '/wedstrijden/2000-01#uitslagen-knvb-beker',
     ])
     expect(card).toContain('href="/wedstrijden/2001-02/finale"')
     // The pages are asked for the last match of each season.

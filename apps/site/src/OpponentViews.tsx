@@ -8,6 +8,7 @@ import {
   BarChart,
   BarPlace,
   Card,
+  CardLink,
   countryName,
   DataTable,
   DescriptionList,
@@ -42,6 +43,7 @@ import { type MatchPage, matchPageKey, pageProps } from './match-pages'
 import { shootOutOf } from './match-result'
 import { type MatchSource, sourceOf } from './match-sources'
 import { competitionNames, countScores, topFiveOf, topScorersOf } from './matches'
+import { standingsCardOf } from './matchShortcuts'
 import {
   EredivisieOnly,
   imageCredit,
@@ -91,8 +93,10 @@ import {
 } from './opponents'
 import { countsTwoPointSeason, type PointsCount, stillThreePoints, threePoints } from './points'
 import { PointsLine } from './PointsLine'
+import { matchesPath } from './season-page'
 import { isEnglishPage, squadPageName } from './season-squad'
 import { placeCell } from './SeasonBySeasonCard'
+import { seasonAddress } from './seasons'
 import { statsApiCreditProps } from './stats-api-credit'
 import { SwitchLinks } from './SwitchLinks'
 import { VenueSwitch } from './VenueSwitch'
@@ -507,13 +511,26 @@ export function ClubNamesNotes({ names }: { names: ClubNameView[] }) {
 /**
  * The card "De plek van <club> en de onze" of the page of a club: a table with, for every
  * season in which both clubs were in the same table, the place each of us ended in, the newest
- * season first (see `clubPlacesOf`). A place in the Eerste divisie has a footnote that says so.
+ * season first (see `clubPlacesOf`). A season with matches of ours links to its standings on
+ * Wedstrijden. A place in the Eerste divisie has a footnote that says so.
  * It is a competition table, so it doesn't follow the switch between all the matches and the
  * Eredivisie, and a line says so. It is figures, so it has the soft surface, in the sidebar
  * under "Uitslagen geteld". Without a season in which both were in the table there is no
  * card.
  */
-export function ClubPlacesCard({ name, places }: { name: string; places: readonly ClubPlace[] }) {
+export function ClubPlacesCard({
+  current,
+  name,
+  places,
+  seasons,
+}: {
+  /** The current season, whose standings are at the address without a season. */
+  current: string
+  name: string
+  places: readonly ClubPlace[]
+  /** The seasons with matches of ours, which have a page to link to. */
+  seasons: readonly string[]
+}) {
   if (places.length === 0) {
     return null
   }
@@ -526,10 +543,17 @@ export function ClubPlacesCard({ name, places }: { name: string; places: readonl
       <DataTable
         caption={`De plek in de competitie waarin ${name} en sc Heerenveen eindigden, per seizoen`}
         columns={[{ date: true, name: 'Seizoen' }, 'Onze plek', 'Hun plek']}
-        rows={places.map(({ competition, ours, season, theirs }) => ({
-          cells: [placeCell(ours, competition), placeCell(theirs, competition)],
-          header: season,
-        }))}
+        rows={places.map(({ competition, ours, season, theirs }) => {
+          const { id, name: card } = standingsCardOf(season === current)
+
+          return {
+            cells: [placeCell(ours, competition), placeCell(theirs, competition)],
+            header: season,
+            ...(seasons.includes(season)
+              ? { href: `${seasonAddress(matchesPath, season, current)}#${id}`, linkPrefix: `${card} van` }
+              : {}),
+          }
+        })}
       />
       {places.every(({ competition }) => competition === 'Eredivisie') ? (
         <EredivisieOnly />
@@ -901,9 +925,10 @@ export const clubNewsId = 'nieuws'
  * The card "Nieuws over <club>" of the page of a club: the newest headlines that name it, as
  * `NewsItem` shows them everywhere: the headline as the link, the source and the time, with no
  * intro and no photo, and a paywall shown. It is a list of links from others, so it has the
- * soft surface and no button for an image, and no link to more: Zoeken cannot filter on a
- * club. It is in the sidebar, after the cards with figures. Without a headline there is no
- * card and no sentence.
+ * soft surface and no button for an image. It ends with a link to the search of the news on
+ * the name of the club, as the card of the preview of a match does: an older name of the club
+ * is not found by it. It is in the sidebar, after the cards with figures. Without a headline
+ * there is no card and no sentence.
  */
 export function ClubNewsCard({
   headlines,
@@ -937,6 +962,7 @@ export function ClubNewsCard({
           </List.Item>
         ))}
       </List>
+      <CardLink href={`/nieuws/zoeken?q=${encodeURIComponent(name)}`}>{`Meer nieuws over ${name}`}</CardLink>
     </Card>
   )
 }
@@ -1005,7 +1031,7 @@ export function LastWinCard({
  * be sorted: its order is the point. The caption says they are our points, so the card is not
  * read as the average of the opponent. The line under the table says which clubs count, and
  * the sentence after it how many. With fewer than five that count, the table has those; with
- * none there is a sentence instead.
+ * none there is a sentence instead. The card ends with a link to the card Alle tegenstanders.
  */
 export function RankingCard({
   address,
@@ -1046,6 +1072,7 @@ export function RankingCard({
           since,
         })}
       />
+      <CardLink href={`${address}${query}#alle-tegenstanders`}>Naar alle tegenstanders</CardLink>
     </Card>
   )
 }

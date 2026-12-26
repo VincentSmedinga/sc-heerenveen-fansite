@@ -257,7 +257,15 @@ export const readPreviewPage = cache(async (seizoen: string, slug: string): Prom
           {standing && <PreviewStandingCard opponent={match.opponent} slice={slice} standings={data.standings} />}
           {form && <PreviewFormCard forms={forms} />}
           <PreviewAcquaintancesCard club={match.opponent} players={acquaintances?.players} />
-          {shooters && <PreviewScorersCard home={match.home} name={match.opponent} place={place} scorers={scorers} />}
+          {shooters && (
+            <PreviewScorersCard
+              home={match.home}
+              name={match.opponent}
+              place={place}
+              scorers={scorers}
+              slug={found.clubSlug}
+            />
+          )}
           {prediction === undefined ? null : (
             <PredictionCrowdCard data={prediction} matchId={match.id} played={false} />
           )}

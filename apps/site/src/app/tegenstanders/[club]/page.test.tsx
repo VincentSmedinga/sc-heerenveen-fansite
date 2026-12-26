@@ -272,7 +272,7 @@ describe('the page of a club', () => {
       expect(html.indexOf('id="plek-in-de-competitie"')).toBeGreaterThan(html.indexOf('id="uitslagen-geteld"'))
       expect(html.indexOf('id="plek-in-de-competitie"')).toBeLessThan(html.indexOf('id="doelpuntenmakers"'))
       expect(card(html)).toContain('De plek van Testclub en de onze')
-      expect(card(html)).toContain('2025/26 8 16 2022/23 4 11')
+      expect(card(html)).toContain('Eindstand van 2025/26 8 16 Eindstand van 2022/23 4 11')
       expect(card(html).endsWith('Alleen de Eredivisie')).toBe(true)
     })
 

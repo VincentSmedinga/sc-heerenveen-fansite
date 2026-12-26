@@ -1,5 +1,6 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
+import { seasonOf } from '@fansite/db/season'
 import {
   BarChart,
   Card,
@@ -7,13 +8,14 @@ import {
   DescriptionList,
   Disclosure,
   Heading,
+  Link,
   Match,
   Strong,
   Text,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
-import { type CompetitionChoice, competitionWords } from './competition'
+import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
 import { formatTableDay, matchMoment } from './match-format'
 import { type MatchPage, matchPageKey } from './match-pages'
 import { shootOutOf } from './match-result'
@@ -27,6 +29,8 @@ import {
   type RecordStreak,
 } from './matches'
 import { BasedOn, imageCredit } from './MatchViews'
+import { aroundPath, resultsPath } from './season-page'
+import { seasonAddress } from './seasons'
 
 /** The seasons of a streak: `1999/00`, or `1998/99 tot 1999/00` for one that ran over two. */
 export const streakSeasons = ({ seasons }: RecordStreak) =>
@@ -38,7 +42,8 @@ const matchesWord = (count: number) => (count === 1 ? 'wedstrijd' : 'wedstrijden
  * The card Records of the pages of all seasons (a season has `ExtremesCard` in its place): the
  * biggest win and loss and the match with the most goals, each a `Match` with its name above it
  * and its year, then the longest run without a loss and without a win with the seasons
- * it ran over, and how often a shoot-out decided a match. A line without a match is left out.
+ * it ran over, each a link to the records of that season, and how often a shoot-out decided a
+ * match. A line without a match is left out.
  * The two goals of the card of a season, the earliest and the last, are left out: a record of a
  * goal is the card of the players. `since` is the first season we have matches of.
  */
@@ -64,6 +69,16 @@ export function RecordsCard({
     { match: mostGoals, name: 'Meeste doelpunten' },
   ]
   const shown = lines.flatMap(({ match, name }) => (match === undefined ? [] : [{ match, name }]))
+  const current = seasonOf(now)
+  /** The season of a streak as a link to the records of that season. */
+  const seasonLink = (season: string) => (
+    <Link href={`${seasonAddress(resultsPath, season, current)}${competitionQuery(competition)}#records`}>
+      <Text as="span" className="hf-visually-hidden">
+        Records van{' '}
+      </Text>
+      {season}
+    </Link>
+  )
   const streaks = [
     { name: 'Langste reeks zonder nederlaag', streak: unbeaten },
     { name: 'Langste reeks zonder zege', streak: winless },
@@ -98,7 +113,16 @@ export function RecordsCard({
             ))}
             {streaks.map(({ name, streak }) => (
               <DescriptionList.Item key={name} term={name}>
-                <Text>{`${streak.length} ${matchesWord(streak.length)}, ${streakSeasons(streak)}`}</Text>
+                <Text>
+                  {`${streak.length} ${matchesWord(streak.length)}, `}
+                  {seasonLink(streak.seasons.from)}
+                  {streak.seasons.from !== streak.seasons.to && (
+                    <>
+                      {' tot '}
+                      {seasonLink(streak.seasons.to)}
+                    </>
+                  )}
+                </Text>
               </DescriptionList.Item>
             ))}
             {shootOuts.total > 0 && (
@@ -171,10 +195,13 @@ const coronaSeasons = new Set(['2020/21', '2021/22'])
  */
 export function AttendanceRecordsCard({
   competition,
+  current,
   matches,
   since,
 }: {
   competition: CompetitionChoice
+  /** The current season, whose page is at the address without a season. */
+  current: string
   matches: AllMatch[]
   since: string
 }) {
@@ -189,7 +216,7 @@ export function AttendanceRecordsCard({
         <Text>{`We kennen geen toeschouwersaantallen in ${competitionNames(matches, competition)}.`}</Text>
       ) : (
         <>
-          <CrowdBySeason competition={competition} matches={matches} />
+          <CrowdBySeason competition={competition} current={current} matches={matches} />
           <Text>
             {'Het meest ooit: '}
             <RecordCrowd match={mostEver} />
@@ -219,16 +246,27 @@ export function AttendanceRecordsCard({
  * under it what it shows, which seasons we know too few numbers of and which had matches
  * without an audience. The chart is hidden from a screen reader, which gets those sentences
  * and the table with every season we played at home, the newest first (see
- * `attendanceBySeasonOf`). Without a single point there is no chart and none of this, so there
+ * `attendanceBySeasonOf`), each season a link to its card Toeschouwers.
+ * Without a single point there is no chart and none of this, so there
  * is never an empty axis.
  */
-function CrowdBySeason({ competition, matches }: { competition: CompetitionChoice; matches: AllMatch[] }) {
+function CrowdBySeason({
+  competition,
+  current,
+  matches,
+}: {
+  competition: CompetitionChoice
+  current: string
+  matches: AllMatch[]
+}) {
   const { max, rows, ticks } = attendanceBySeasonOf(matches, competition)
 
   if (max === 0) {
     return null
   }
 
+  // Without a number of any match of a season, its page has no card Toeschouwers to land on.
+  const counted = new Set(matches.filter(({ attendance }) => attendance !== null).map(({ season }) => season))
   const stretches = stretchesOf(rows)
   const crowdless = crowdlessSentencesOf(rows)
   const inCompetition =
@@ -285,6 +323,8 @@ function CrowdBySeason({ competition, matches }: { competition: CompetitionChoic
                   : { sortValue: average, text: formatNumber(average) },
               ],
               header: season,
+              href: `${seasonAddress(aroundPath, season, current)}${competitionQuery(competition)}${counted.has(season) ? '#toeschouwers' : ''}`,
+              linkPrefix: 'Toeschouwers van',
               sortHeader: season,
             }))}
         />

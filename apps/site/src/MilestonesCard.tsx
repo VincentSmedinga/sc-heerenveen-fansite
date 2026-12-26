@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
-import { Card, DataTable, type DataTableTextRow, Heading, ShortMatch, Text, Time } from '@fansite/design-system'
+import { seasonOf } from '@fansite/db/season'
+import { Card, DataTable, type DataTableTextRow, Heading, Link, ShortMatch, Text, Time } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { MatchPage } from './match-pages'
@@ -9,9 +10,11 @@ import type { AllMatch } from './matches'
 import { matchMoment } from './match-format'
 import { matchPageKey } from './match-pages'
 import { listOf } from './match-search'
-import { milestonesCard } from './matchShortcuts'
+import { milestonesCard, resultsCardOf } from './matchShortcuts'
 import { imageCredit } from './MatchViews'
 import { type Milestone, milestoneName, milestoneShortName, type NextMilestone, nextMilestoneName } from './milestones'
+import { matchesPath } from './season-page'
+import { seasonAddress } from './seasons'
 import { shortMatchProps } from './short-match-props'
 
 type Cell = DataTableTextRow['cells'][number]
@@ -57,6 +60,9 @@ export function MilestonesCard({
     return null
   }
 
+  // A season without a match of ours has no page to link to.
+  const seasons = new Set(matches.map((match) => match.season))
+
   return (
     <Card aria-labelledby={milestonesCard.id} shareable={imageCredit(true, { since }, matches)}>
       <Heading anchor id={milestonesCard.id} level={2}>
@@ -67,7 +73,7 @@ export function MilestonesCard({
         caption={`De mijlpalen van sc Heerenveen in de Eredivisie sinds ${since}: de wedstrijd waarin we een rond aantal wedstrijden, zeges of doelpunten bereikten`}
         columns={['Mijlpaal', 'Wedstrijd']}
         rows={rows.map((row) => ({
-          cells: [cellOf(row, matchPages, now)],
+          cells: [cellOf(row, matchPages, now, seasons)],
           header: milestoneShortName(row.kind, row.number),
         }))}
         // The rows stand in the order of the card: the matches, the wins and the goals.
@@ -87,18 +93,33 @@ export function MilestonesCard({
  * The cell of a row after its header: the match, with the day it was played in a grey line
  * under it. The match is a link to its page when it has one; a screen reader also hears which
  * milestone it is, because the words of two rows can be alike. A season that doesn't have all
- * its matches has no match: the cell says so, and names the season in the grey line.
+ * its matches has no match: the cell says so, and names the season in the grey line, as a
+ * link to its matches.
  */
 function cellOf(
   { kind, match, number, season }: Milestone,
   matchPages: ReadonlyMap<string, MatchPage>,
   now: Date,
+  seasons: ReadonlySet<string>,
 ): Cell {
   if (match === undefined) {
     return (
       <>
         We kennen de wedstrijd niet
-        <Below>{`Seizoen ${season}`}</Below>
+        <Below>
+          {'Seizoen '}
+          {seasons.has(season) ? (
+            // The milestones count the Eredivisie, whose results have the anchor `uitslagen`.
+            <Link href={`${seasonAddress(matchesPath, season, seasonOf(now))}#${resultsCardOf('Eredivisie').id}`}>
+              <Text as="span" className="hf-visually-hidden">
+                Wedstrijden van{' '}
+              </Text>
+              {season}
+            </Link>
+          ) : (
+            season
+          )}
+        </Below>
       </>
     )
   }

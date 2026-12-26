@@ -10,6 +10,7 @@ import type { Meeting } from './opponents'
 import { matchPageKey } from './match-pages'
 import {
   ClubMeetingsCard,
+  ClubNewsCard,
   ClubPlacesCard,
   ClubsCard,
   ClubScoreCountsCard,
@@ -425,9 +426,12 @@ describe.each([
     expect(tables()[0]?.querySelector('caption')?.textContent).toBe(`De eerste 5 clubs ${caption}, in de Eredivisie`)
     expect(
       [...document.querySelectorAll('a')].every((link) =>
-        link.getAttribute('href')?.endsWith('?competitie=eredivisie'),
+        link.getAttribute('href')?.includes('?competitie=eredivisie'),
       ),
     ).toBe(true)
+    expect(screen.getByRole('link', { name: 'Naar alle tegenstanders' }).getAttribute('href')).toMatch(
+      /\?competitie=eredivisie#alle-tegenstanders$/u,
+    )
   })
 
   it('names the legend and what the card is based on', () => {
@@ -935,8 +939,10 @@ describe('ClubPlacesCard', () => {
   it('says the places don’t follow the choice of competition, when one is not in the Eredivisie', () => {
     render(
       <ClubPlacesCard
+        current="2026/27"
         name="Testclub"
         places={[...places, { competition: 'Eerste divisie', ours: 2, season: '1992/93', theirs: 5 }]}
+        seasons={['2025/26', '2022/23', '1992/93', '1991/92']}
       />,
     )
 
@@ -947,15 +953,29 @@ describe('ClubPlacesCard', () => {
   })
 
   it('sorts the seasons as dates: the oldest first, and says so', () => {
-    render(<ClubPlacesCard name="Testclub" places={places} />)
+    render(
+      <ClubPlacesCard
+        current="2026/27"
+        name="Testclub"
+        places={places}
+        seasons={['2025/26', '2022/23', '1992/93', '1991/92']}
+      />,
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Seizoen' }))
 
-    expect(names()).toEqual(['2022/23', '2025/26'])
+    expect(names()).toEqual(['Eindstand van 2022/23', 'Eindstand van 2025/26'])
     expect(screen.getByRole('status').textContent).toBe('Gesorteerd op Seizoen, van oud naar nieuw')
   })
 
   it('names the club in the heading and the caption, and says it counts the Eredivisie alone', () => {
-    render(<ClubPlacesCard name="Testclub" places={places} />)
+    render(
+      <ClubPlacesCard
+        current="2026/27"
+        name="Testclub"
+        places={places}
+        seasons={['2025/26', '2022/23', '1992/93', '1991/92']}
+      />,
+    )
 
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('De plek van Testclub en de onze')
     expect(
@@ -969,8 +989,10 @@ describe('ClubPlacesCard', () => {
   it('gives the places of a season outside the Eredivisie a footnote with the league', () => {
     render(
       <ClubPlacesCard
+        current="2026/27"
         name="Testclub"
         places={[{ competition: 'Eerste divisie', ours: 3, season: '1991/92', theirs: 9 }]}
+        seasons={['2025/26', '2022/23', '1992/93', '1991/92']}
       />,
     )
 
@@ -982,8 +1004,26 @@ describe('ClubPlacesCard', () => {
     expect(screen.queryByText('Alleen de Eredivisie')).toBeNull()
   })
 
+  it('leaves a season without matches of ours as text', () => {
+    render(<ClubPlacesCard current="2026/27" name="Testclub" places={places} seasons={['2025/26']} />)
+
+    expect(
+      within(screen.getByRole('table'))
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Eindstand van 2025/26'])
+    expect(names()).toEqual(['Eindstand van 2025/26', '2022/23'])
+  })
+
   it('has a row for each season with the seasons as row headers, in the order given', () => {
-    render(<ClubPlacesCard name="Testclub" places={places} />)
+    render(
+      <ClubPlacesCard
+        current="2026/27"
+        name="Testclub"
+        places={places}
+        seasons={['2025/26', '2022/23', '1992/93', '1991/92']}
+      />,
+    )
 
     const table = screen.getByRole('table')
 
@@ -996,7 +1036,12 @@ describe('ClubPlacesCard', () => {
       within(table)
         .getAllByRole('rowheader')
         .map((header) => header.textContent),
-    ).toEqual(['2025/26', '2022/23'])
+    ).toEqual(['Eindstand van 2025/26', 'Eindstand van 2022/23'])
+    expect(
+      within(table)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/wedstrijden/2025-26#eindstand', '/wedstrijden/2022-23#eindstand'])
     expect(
       within(table)
         .getAllByRole('row')
@@ -1013,8 +1058,40 @@ describe('ClubPlacesCard', () => {
   })
 
   it('is nothing without a season in which both were in the table', () => {
-    const { container } = render(<ClubPlacesCard name="Testclub" places={[]} />)
+    const { container } = render(
+      <ClubPlacesCard
+        current="2026/27"
+        name="Testclub"
+        places={[]}
+        seasons={['2025/26', '2022/23', '1992/93', '1991/92']}
+      />,
+    )
 
     expect(container.innerHTML).toBe('')
+  })
+})
+
+describe('ClubNewsCard', () => {
+  it('ends with a link to the news search on the name of the club', () => {
+    render(
+      <ClubNewsCard
+        headlines={[
+          {
+            paywalled: false,
+            publishedAt: new Date('2026-10-20T10:00:00Z'),
+            sourceName: 'Proefkrant',
+            title: 'Een kop',
+            url: 'https://example.test/kop',
+          },
+        ]}
+        name="FC Test & Proef"
+        now={new Date('2026-10-23T10:00:00Z')}
+      />,
+    )
+
+    const links = screen.getAllByRole('link')
+
+    expect(links.at(-1)?.textContent).toBe('Meer nieuws over FC Test & Proef')
+    expect(links.at(-1)?.getAttribute('href')).toBe('/nieuws/zoeken?q=FC%20Test%20%26%20Proef')
   })
 })

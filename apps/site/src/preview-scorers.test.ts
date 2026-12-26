@@ -70,6 +70,27 @@ function match(goals: Goal[], matchDate: string, more: Partial<PublicClubMatch> 
 const none = new Set<number>()
 
 describe('scorersOf', () => {
+  it('says whether the page with all scorers against the club shows more than the card', () => {
+    const away = match([person(1, 'Ada', 'Aalders')], '2025-02-01')
+
+    // Four more matches without a goal, so the club has the page with all scorers.
+    const rest = [1, 2, 3, 4].map(() => match([], '2023-02-01'))
+    const home = match([person(1, 'Ada', 'Aalders')], '2024-02-01', { home: true })
+
+    expect(scorersOf([away, ...rest], false, none)).toMatchObject({ more: false, total: 1 })
+    // A goal at home only counts on that page.
+    expect(scorersOf([away, home, ...rest], false, none)).toMatchObject({ more: true, total: 1 })
+    // With fewer than five matches there is no page to link to.
+    expect(scorersOf([away, home], false, none)).toMatchObject({ more: false, total: 1 })
+    // Six scorers with one goal each: the top five is too large a group to name them.
+    const six = match(
+      [1, 2, 3, 4, 5, 6].map((id) => person(id, 'Speler', `Proef${id}`)),
+      '2025-02-01',
+    )
+
+    expect(scorersOf([six, ...rest], false, none)).toMatchObject({ more: true, total: 6 })
+  })
+
   it('counts the goals of ours per person on the side of the match, with the year of the last one', () => {
     const result = scorersOf(
       [

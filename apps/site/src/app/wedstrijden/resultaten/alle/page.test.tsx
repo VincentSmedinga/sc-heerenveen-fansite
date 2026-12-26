@@ -116,6 +116,10 @@ describe('the page /wedstrijden/resultaten/alle', () => {
     // One description list, also for the lines with text, and no list of items.
     expect(records.match(/<dl /g)).toHaveLength(1)
     expect(records).toContain('<dt class="hf-meta">Langste reeks zonder nederlaag</dt><dd><p>')
+    // Each season of a streak is a link to the records of that season.
+    expect(records).toMatch(
+      /href="\/wedstrijden\/resultaten\/\d{4}-\d\d#records"><span class="hf-visually-hidden">Records van <\/span>\d{4}\/\d\d<\/a>/,
+    )
     expect(records).toContain('<dt class="hf-meta">Grootste zege</dt><dd><div class="hf-match"')
   })
 

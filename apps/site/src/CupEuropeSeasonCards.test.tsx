@@ -101,13 +101,15 @@ describe('the card Per seizoen on Beker', () => {
     expect(html).toContain('De seizoenen van sc Heerenveen in de KNVB Beker')
   })
 
-  it('links each season to its page Seizoen, the current one to the address without a season', () => {
+  it('links each season to its cup results, without an anchor when none is played yet', () => {
     expect(rowLinksOf(cupCard())).toEqual([
-      '/wedstrijden/seizoen/2008-09',
-      '/wedstrijden/seizoen',
-      '/wedstrijden/seizoen/2001-02',
-      '/wedstrijden/seizoen/1992-93',
+      '/wedstrijden/2008-09#uitslagen-knvb-beker',
+      '/wedstrijden',
+      '/wedstrijden/2001-02#uitslagen-knvb-beker',
+      '/wedstrijden/1992-93#uitslagen-knvb-beker',
     ])
+    // The link says where it goes, and the screen shows only the season.
+    expect(cupCard()).toContain('<span class="hf-visually-hidden">Uitslagen in de beker van </span>')
   })
 
   it('says per season how far we got and the last match of ours at home, with the shoot-out', () => {
@@ -115,11 +117,11 @@ describe('the card Per seizoen on Beker', () => {
 
     // The shoot-out is short for the eye and in full for a screen reader.
     expect(rows[0]).toEqual([
-      '2008/09',
+      'Uitslagen in de beker van 2008/09',
       'Gewonnen',
       'Testdorp FC thuis 2–2, 2 tegen 2, na verlenging, na strafschoppen 5 tegen 4, gewonnen (5–4\u00a0n.s.), KNVB Beker 2008/09',
     ])
-    expect(rows[1]).toEqual(['2026/27', 'Nog bezig', '–nog niet gespeeld'])
+    expect(rows[1]).toEqual(['Uitslagen in de beker van 2026/27', 'Nog bezig', '–nog niet gespeeld'])
   })
 
   it('puts the home club first for an away match, and says neutraal on neutral ground', () => {
@@ -195,7 +197,7 @@ describe('the card Per seizoen on Beker', () => {
     const html = cupCard()
 
     expect(rowsOf(html)[3]).toEqual([
-      '1992/93',
+      'Uitslagen in de beker van 1992/93',
       'Finale',
       'Voorbeeld United thuis 2–6, 2 tegen 6, verloren, KNVB Beker 1992/93',
     ])
@@ -221,7 +223,11 @@ describe('the card Per seizoen on Beker', () => {
       />,
     )
 
-    expect(rowsOf(html)[0]).toEqual(['2016/17', '–onbekend', 'Voorbeeld United thuis, uitslag onbekend'])
+    expect(rowsOf(html)[0]).toEqual([
+      'Uitslagen in de beker van 2016/17',
+      '–onbekend',
+      'Voorbeeld United thuis, uitslag onbekend',
+    ])
     expect(html).not.toContain(footnote)
   })
 

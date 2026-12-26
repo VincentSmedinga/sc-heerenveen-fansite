@@ -2,8 +2,8 @@ import type { PublicClubMatch } from '@fansite/db/queries'
 
 import { isAtHome, isAway } from '@fansite/db/venue'
 
-import { keyOf, scorerLine, scorerSortName } from './matches'
-import { meetingsOf } from './opponents'
+import { keyOf, scorerLine, scorerSortName, topScorersOf } from './matches'
+import { hasClubScorers, meetingsOf } from './opponents'
 import { cutTopPlaces, type TopCut } from './top-places'
 
 // The card "Onze schutters" of the Voorbeschouwing (#1319): who of ours scored in the played
@@ -27,8 +27,12 @@ export type PreviewScorer = {
 
 /** What the card shows: the scorers who are in the squad, and the top five who scored most. */
 export type PreviewScorers = {
+  /** Whether the page with all scorers against the club shows more than the card. */
+  more: boolean
   mostOften: TopCut<PreviewScorer>
   squad: PreviewScorer[]
+  /** How many players of ours scored against the club, at home and away. */
+  total: number
 }
 
 /** More goals first, then the newest last goal, then the name from A to Z. */
@@ -88,8 +92,19 @@ export function scorersOf(
 
   const ranked = [...scorers.values()].toSorted(byRank)
 
+  const mostOften = cutTopPlaces(ranked, (scorer) => ranked.findIndex((other) => other.goals === scorer.goals) + 1)
+  const squad = ranked.filter(({ personId }) => personId !== null && squadPersonIds.has(personId))
+  // The page Doelpuntenmakers tegen counts every match against the club, at home and away. It
+  // shows more when it has a scorer the card doesn't name, or goals of the other side.
+  const everywhere = topScorersOf(meetingsOf(matches, 'all'), 'all')
+  const named = new Set([...mostOften.shown, ...squad])
+  const goalsOf = (rows: readonly { goals: number }[]) => rows.reduce((sum, { goals }) => sum + goals, 0)
+
   return {
-    mostOften: cutTopPlaces(ranked, (scorer) => ranked.findIndex((other) => other.goals === scorer.goals) + 1),
-    squad: ranked.filter(({ personId }) => personId !== null && squadPersonIds.has(personId)),
+    // Without five matches against the club that page does not exist (`hasClubScorers`).
+    more: hasClubScorers(matches) && (everywhere.length > named.size || goalsOf(everywhere) > goalsOf(ranked)),
+    mostOften,
+    squad,
+    total: everywhere.length,
   }
 }
