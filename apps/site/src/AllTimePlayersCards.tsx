@@ -35,6 +35,7 @@ import { DataLine, missingData } from './DataLine'
 import { ListLink } from './ListPage'
 import { formatShortDay } from './match-format'
 import { scorersCoverage } from './matches'
+import { scorersCard } from './matchShortcuts'
 import { imageCredit } from './MatchViews'
 import { textSortName } from './player-name'
 import { allScorersPath, clubTopScorersPath } from './season-page'
@@ -96,8 +97,8 @@ export function AllTimeScorersCard({
   const sinceText = ` sinds ${since ?? ''}`
 
   return (
-    <Card aria-labelledby="doelpuntenmakers" shareable={imageCredit(true, undefined, [...matches])}>
-      <Heading anchor id="doelpuntenmakers" level={2}>
+    <Card aria-labelledby={scorersCard.id} shareable={imageCredit(true, undefined, [...matches])}>
+      <Heading anchor id={scorersCard.id} level={2}>
         Doelpuntenmakers
       </Heading>
       <Text>

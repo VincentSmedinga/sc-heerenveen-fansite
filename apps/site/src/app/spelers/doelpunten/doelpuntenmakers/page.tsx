@@ -18,6 +18,7 @@ import {
   getMatchSource,
   getPersonSeasons,
 } from '#src/matches'
+import { scorersCard } from '#src/matchShortcuts'
 import { pageMetadata } from '#src/metadata'
 import { getSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
@@ -82,7 +83,7 @@ export default async function AllScorersPage({ searchParams }: { searchParams: P
   const competition = choiceFor(matches, chosen)
   const layout = {
     address: allScorersPath,
-    back: { anchor: 'doelpuntenmakers', label: 'Doelpunten', path: allSeasonsAddress(playerGoalsPath) },
+    back: { anchor: scorersCard.id, label: 'Doelpunten', path: allSeasonsAddress(playerGoalsPath) },
     competition,
     matches,
     title,

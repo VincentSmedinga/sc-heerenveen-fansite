@@ -3,23 +3,25 @@ import type { PublicMatch } from '@fansite/db/queries'
 import {
   BarList,
   Card,
+  CardLink,
   Heading,
   JoinedNames,
-  Link,
   PlayerName,
   Strong,
   Text,
   type TopScorersTableRow,
 } from '@fansite/design-system'
 
+import { allPlayersCardLinks } from './all-players-table'
 import { CleanSheetList } from './CleanSheetList'
 import { cleanSheetsOf, scorersByPlace, topScorersOf } from './matches'
 import { cleanSheetsSentence, crowdedLabel, firstPlaces, isCrowded } from './players-top'
 import { maxMinutesSentence, rankedPlaces, type ReportFigures, withPlayingTimeShares } from './report-figures'
 
 // The four small cards of the page Spelers (#1286): the top of the season in a few lines each.
-// Topscorers, Assists and Minuten end with a link to the large card of the same figures; De nul
-// gehouden lists all its matches instead (#2002). They count all the competitions
+// Topscorers ends with a link to the large card of the same figures, Assists and Minuten with a
+// link to the table of all players, sorted on theirs (#2588); De nul gehouden lists all its
+// matches instead (#2002). They count all the competitions
 // and take their numbers from the same functions as the large cards, so the numbers agree.
 
 /**
@@ -107,13 +109,19 @@ export function ReportShortCard({
   }
 
   return figure === 'assists' ? (
-    <RankedCard heading="Assists" href={href} id="kort-assists" linkText="Alle assists" places={rows} />
+    <RankedCard
+      heading="Assists"
+      href={href}
+      id="kort-assists"
+      linkText={allPlayersCardLinks.assists.text}
+      places={rows}
+    />
   ) : (
     <RankedCard
       heading="Minuten"
       href={href}
       id="kort-minuten"
-      linkText="Alle minuten"
+      linkText={allPlayersCardLinks.minutes.text}
       note={maxMinutesSentence(figures)}
       places={withPlayingTimeShares(rows, figures.maxMinutes)}
     />
@@ -137,7 +145,7 @@ export function TopScorersShortCard({ href, matches }: { href: string; matches: 
 
 /**
  * A card with the first three places of a figure: a line a place, with the name or names, the
- * number and a bar, and the link to the large card. The places are those of the large card, so
+ * number and a bar, and the link to more of it. The places are those of the large card, so
  * a place with several players is one line.
  */
 function RankedCard({
@@ -163,9 +171,7 @@ function RankedCard({
       </Heading>
       <BarList aria-label={heading} rows={barRowsOf(firstPlaces(places))} wide />
       {note === undefined ? null : <Text appearance="meta">{note}</Text>}
-      <Link href={href} icon="arrow-right">
-        {linkText}
-      </Link>
+      <CardLink href={href}>{linkText}</CardLink>
     </Card>
   )
 }

@@ -4,9 +4,10 @@ import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 /**
- * The places in a source file where a `<Link>` without an `icon` is the only thing in a
- * `<Text>` at the bottom of a `<Card>`: a card link that forgot its icon, which `CardLink`
- * chooses.
+ * The places in a source file where a card link is a `<Link>` and not a `CardLink`, which
+ * chooses the icon: a `<Link>` without an `icon` as the only thing in a `<Text>` at the bottom
+ * of a `<Card>`, and a `<Link>` right in a `<Card>`, also with an icon (a link back, with
+ * `arrow-left`, is left alone).
  */
 export function bareCardLinks(source: string, fileName = 'file.tsx'): number[] {
   const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
@@ -32,6 +33,28 @@ export function bareCardLinks(source: string, fileName = 'file.tsx'): number[] {
       if (last !== undefined) {
         collect(last)
       }
+
+      // A link right in the card, also inside a condition or a fragment.
+      const direct = (inner: ts.Node) => {
+        if (ts.isJsxElement(inner) && tag(inner) === 'Link') {
+          const back = inner.openingElement.attributes.properties.some(
+            (property) =>
+              ts.isJsxAttribute(property) &&
+              property.name.getText(file) === 'icon' &&
+              property.initializer !== undefined &&
+              ts.isStringLiteral(property.initializer) &&
+              property.initializer.text === 'arrow-left',
+          )
+
+          if (!back) {
+            found.push(file.getLineAndCharacterOfPosition(inner.getStart()).line + 1)
+          }
+        } else if (!ts.isJsxElement(inner) && !ts.isJsxSelfClosingElement(inner)) {
+          ts.forEachChild(inner, direct)
+        }
+      }
+
+      content(node).forEach(direct)
 
       for (const text of texts) {
         const [only, ...rest] = content(text)
@@ -72,6 +95,13 @@ describe('a link at the bottom of a card', () => {
     const bare = `<Card><Text>x</Text><Text><Link href="/a">Alles</Link></Text></Card>`
 
     expect(bareCardLinks(bare)).toEqual([1])
+  })
+
+  it('is found when a Link stands right in the card, also with an icon or in a condition', () => {
+    expect(bareCardLinks(`<Card><Link href="/a">Alles</Link></Card>`)).toEqual([1])
+    expect(bareCardLinks(`<Card><Link href="/a" icon="arrow-right">Alles</Link></Card>`)).toEqual([1])
+    expect(bareCardLinks(`<Card>{open && <Link href="/a" icon="arrow-right">Alles</Link>}</Card>`)).toEqual([1])
+    expect(bareCardLinks(`<Card><Link href="/a" icon="arrow-left">Terug</Link></Card>`)).toEqual([])
   })
 
   it('is found when a condition holds it', () => {

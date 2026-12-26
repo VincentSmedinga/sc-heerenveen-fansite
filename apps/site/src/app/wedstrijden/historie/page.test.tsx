@@ -382,7 +382,7 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(html.indexOf('id="mijlpalen"')).toBeLessThan(html.indexOf('id="eredivisie-sinds-1990-91"'))
     expect(html.indexOf('id="eredivisie-sinds-1990-91"')).toBeLessThan(html.indexOf('id="records"'))
-    expect(card).toContain('>Eredivisie sinds 1990/91</h2>')
+    expect(card).toContain('>Eredivisie sinds 1990/91</a></h2>')
     expect(card).toContain('>Onze eindstanden opgeteld, tot en met 2025/26.</p>')
     expect(card).not.toContain('staan we')
     expect(card).toMatch(/<a [^>]*href="\/wedstrijden\/historie\/eredivisie"[^>]*>Naar de ranglijst/)

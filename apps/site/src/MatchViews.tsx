@@ -81,7 +81,7 @@ import {
   topScorersPlaces,
 } from './matches'
 import { MatchSearchLink, rowLinkText } from './MatchSearchLink'
-import { coachesCardOf, scoreCountsCard } from './matchShortcuts'
+import { coachesCardOf, scoreCountsCard, scorersCard } from './matchShortcuts'
 import { splitPersonName } from './player-name'
 import { cleanSheetsSentence, noCleanSheetSentence } from './players-top'
 import { type PointsCount, threePoints } from './points'
@@ -1718,11 +1718,11 @@ export function TopScorersCard({
 
   return (
     <Card
-      aria-labelledby="doelpuntenmakers"
+      aria-labelledby={scorersCard.id}
       shareable={imageCredit(scorers.length > 0, seasonOnImage, matches)}
       surface={surface}
     >
-      <Heading anchor id="doelpuntenmakers" level={2}>
+      <Heading anchor id={scorersCard.id} level={2}>
         Doelpuntenmakers
       </Heading>
       <TopScorers
