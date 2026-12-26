@@ -73,6 +73,20 @@
         inline-size: calc(var(--hf-space-xl) + var(--hf-space-s));
       }
     }
+
+    /*
+     * With text of 200% on a phone, a window narrower than 12em, a word such as "Uitslagen" is
+     * as wide as the card and can't stand beside the button. The heading then starts under it
+     * and takes a little of the padding at the end (#2667).
+     */
+    @media (width < 12em) {
+      margin-inline-end: calc(-1 * var(--hf-space-s));
+      padding-block-start: 2.25rem;
+
+      &::before {
+        content: none;
+      }
+    }
   }
 
   .hf-card-strong {
