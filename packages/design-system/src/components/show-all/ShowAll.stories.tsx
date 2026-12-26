@@ -29,6 +29,8 @@ const ranking = (
     rows={players.map((header, index) => ({
       cells: [(8.4 - index * 0.3).toFixed(1).replace('.', ',')],
       header,
+      // A name with a link breaks only at a space, as on the site, also on a phone.
+      href: '#speler',
       position: index + 1,
     }))}
     // The players stand in the order of the ranking.

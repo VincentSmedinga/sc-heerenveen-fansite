@@ -149,7 +149,10 @@ export async function PlayerRatingsPageView({
     <Page.Main areas={{ narrow: areas, wide: areas.map((area) => `${area} ${area}`) }}>
       <Page.Back>
         <Text>
-          <Link href={`${playerAddress(page.slug)}#${playerRatingsCardId}`} icon="arrow-left">
+          <Link
+            href={`${playerAddress(page.slug)}${competitionQuery(chosen)}#${playerRatingsCardId}`}
+            icon="arrow-left"
+          >
             {page.name}
           </Link>
         </Text>

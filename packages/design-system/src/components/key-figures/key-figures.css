@@ -31,6 +31,16 @@
     padding: calc(var(--hf-space-m) * 0.75) var(--hf-space-m);
   }
 
+  /*
+   * In a narrow column, such as a phone of 320px, the cards have less padding at the sides, so
+   * a long word such as "strafschoppen" fits under its figure and does not break (#2667).
+   */
+  @container hf-key-figures (inline-size < 20rem) {
+    .hf-key-figures > .hf-key-figure {
+      padding-inline: var(--hf-space-s);
+    }
+  }
+
   /* Four figures: two to a row at every width, so the row is never three and one. */
   .hf-key-figures-four > .hf-key-figure {
     flex: 0 0 calc((100% - var(--hf-space-xl)) / 2);

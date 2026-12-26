@@ -30,6 +30,7 @@ import {
   competitionMembers,
   competitionParam,
   competitionValues,
+  competitionWords,
   countsFor,
 } from './competition'
 import { getDatabase } from './database'
@@ -97,6 +98,30 @@ export function meetingsOf(matches: readonly PublicClubMatch[], choice: Competit
       match.goalsFor !== null &&
       match.goalsAgainst !== null,
   )
+}
+
+/**
+ * What a page of a club says when no match counts for the choice. A club can have matches
+ * whose result we don't know (`result_unknown`, issue 2667): then we did play it.
+ */
+export function noMeetingsSentence(matches: readonly PublicClubMatch[], choice: CompetitionChoice) {
+  const unknown = matches.filter(
+    (match) => countsFor(match.competition, choice) && match.status === 'result_unknown',
+  ).length
+  const words = competitionWords(
+    choice,
+    matches.map((match) => match.competition),
+  )
+
+  if (unknown === 0) {
+    return choice === 'all'
+      ? 'We hebben nog niet tegen deze club gespeeld.'
+      : `In ${words} hebben we nog niet tegen deze club gespeeld.`
+  }
+
+  const ending = `tegen deze club, maar we kennen de ${unknown === 1 ? 'uitslag' : 'uitslagen'} niet.`
+
+  return choice === 'all' ? `We speelden ${ending}` : `In ${words} speelden we ${ending}`
 }
 
 /**

@@ -344,6 +344,11 @@ describe('MatchWinnersCard', () => {
     expect(html).not.toContain('De top 5')
   })
 
+  it('has no bars while the closed list is one player (issue 2667)', () => {
+    expect(cardOf(winnersOf([9, 1, 1, 1, 1, 1, 1], 1))).not.toContain('hf-bar-head')
+    expect(cardOf(winnersOf([9, 2, 1, 1, 1, 1, 1], 2))).toContain('hf-bar-head')
+  })
+
   it('has no button when the top five is everybody', () => {
     expect(cardOf(winnersOf([3, 2], 2))).not.toContain('Toon alle')
   })

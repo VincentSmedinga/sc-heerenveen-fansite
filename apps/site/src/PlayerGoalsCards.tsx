@@ -29,9 +29,9 @@ export function penaltiesSentence(penalties: number, goals: number) {
 
   const share = Math.round((penalties / goals) * 100)
 
-  return `${formatNumber(penalties)} van de ${formatNumber(goals)} doelpunten was een strafschop (${
-    penalties > 0 && share === 0 ? 'minder dan 1' : share
-  }%)`
+  return `${formatNumber(penalties)} van de ${formatNumber(goals)} doelpunten ${
+    penalties === 1 ? 'was een strafschop' : 'waren strafschoppen'
+  } (${penalties > 0 && share === 0 ? 'minder dan 1' : share}%)`
 }
 
 /** A top five of a count per player: its table, and the sentence for a group left out. */
@@ -197,7 +197,7 @@ function SeasonCountList({
       shown={countRows(shown).length}
       total={rows.length}
     >
-      <TopScorersTable caption={caption} figure={figure} rows={countRows(places)} />
+      <TopScorersTable caption={caption} figure={figure} rows={rows} shownRows={countRows(shown).length} />
     </ShowAll>
   )
 }

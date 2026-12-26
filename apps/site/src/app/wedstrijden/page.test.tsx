@@ -125,7 +125,7 @@ describe('the links to the pages of the matches', () => {
     const links = [...html.matchAll(/<a[^>]*href="(\/wedstrijden\/2026-27\/[^"]*)"[^>]*>(.*?)<\/a>/gu)]
 
     expect(links.map((link) => link[1])).toEqual(['/wedstrijden/2026-27/2026-09-20-oud-resultaat'])
-    expect(links[0]?.[2]).toContain(', verslag</span>')
+    expect(links[0]?.[2]).toMatch(/, verslag, [^<]+<\/span>/)
     expect(resultCards(html).match(/class="hf-match-link"/gu)).toHaveLength(1)
   })
 
@@ -1553,7 +1553,7 @@ describe('the cards of the current season', () => {
   it('makes the line of the match the link to its page, named verslag', async () => {
     vi.mocked(getReportAddresses).mockResolvedValue(new Map([[key, '/wedstrijden/2026-27/2026-10-20-sv-proefdorp']]))
 
-    expect(card(await render())).toContain(', verslag</span></a>')
+    expect(card(await render())).toMatch(/, verslag, [^<]+<\/span><\/a>/)
   })
 
   it('links a match that has not begun to its Voorbeschouwing, in the programme', async () => {

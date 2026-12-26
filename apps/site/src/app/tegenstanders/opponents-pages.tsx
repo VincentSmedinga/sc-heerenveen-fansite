@@ -11,7 +11,7 @@ import type { SearchParams } from '#src/season-page'
 import {
   competitionParam,
   competitionQuery,
-  competitionWords,
+  countsFor,
   leagueLabel,
   optionsOf,
   parseCompetition,
@@ -44,6 +44,7 @@ import {
   meetingPageCount,
   meetingsOf,
   meetingsOnPage,
+  noMeetingsSentence,
   opponentsPath,
   opponentsShortcutsOf,
   parseVenue,
@@ -356,17 +357,13 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
   const options = optionsOf(
     (['league', 'playoffs', 'cup', 'europe'] as const).filter(
       (choice) =>
-        choice === competition || meetingsOf(matches, choice).length > 0 || upcomingOf(matches, choice, now).length > 0,
+        choice === competition ||
+        meetingsOf(matches, choice).length > 0 ||
+        upcomingOf(matches, choice, now).length > 0 ||
+        matches.some((match) => countsFor(match.competition, choice) && match.status === 'result_unknown'),
     ),
   )
   const hasCup = options.length > 0
-  const noneYet =
-    competition === 'all'
-      ? 'We hebben nog niet tegen deze club gespeeld.'
-      : `In ${competitionWords(
-          competition,
-          matches.map((match) => match.competition),
-        )} hebben we nog niet tegen deze club gespeeld.`
   const earlier = earlierNames(loaded.page.names, club.name)
   const stadiums = stadiumViewsOf(loaded.page.stadiums, matches)
   const hasNews = loaded.news.length > 0
@@ -424,7 +421,7 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
         )}
         <Page.Cell area="main">
           {meetings.length === 0 && upcoming.length === 0 ? (
-            <Text>{noneYet}</Text>
+            <Text>{noMeetingsSentence(matches, competition)}</Text>
           ) : (
             <ClubMeetingsCard
               meetings={cardMeetings}

@@ -143,6 +143,12 @@ export type TopScorersTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
    */
   showMinutesPerGoal?: boolean | undefined
   /**
+   * How many rows show while a `ShowAll` around the table is closed. With one, the table has
+   * no bars, also when it is open: one bar compares nothing, and bars that only come with the
+   * button make the list jump.
+   */
+  shownRows?: number | undefined
+  /**
    * The column of the places, on by default. Give `false` for a list that is no ranking, such
    * as the scorers of a season of which we know too few.
    */
@@ -350,6 +356,7 @@ export const TopScorersTable = ({
   scaleTo,
   secondFigure,
   showMinutesPerGoal = false,
+  shownRows,
   showPlaces = true,
   showYears = false,
   thirdFigure,
@@ -357,7 +364,7 @@ export const TopScorersTable = ({
 }: TopScorersTableProps) => {
   const rows = showMinutesPerGoal || showYears ? onePlayerPerRow(placedRows) : placedRows
   const shares =
-    secondFigure !== undefined || thirdFigure !== undefined
+    secondFigure !== undefined || thirdFigure !== undefined || shownRows === 1
       ? null
       : rankingSharesOf(
           rows.map((row) => row.goals),

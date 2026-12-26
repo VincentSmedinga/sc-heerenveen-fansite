@@ -132,6 +132,8 @@ describe('the page with every rating of a player (#2647)', () => {
     expect(html).toContain('>1 wedstrijd<')
     expect(html).not.toContain('gemiddeld ·')
     expect(html).not.toContain('Beker · ')
+    // The way back keeps the choice, as on the page with the goals (issue 2667).
+    expect(html).toContain('href="/spelers/jan-de-vries?competitie=beker#cijfers-van-supporters"')
   })
 
   it('has no page for a player whose card does not link to it', async () => {

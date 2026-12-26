@@ -39,10 +39,10 @@ const tableRows = (rows: readonly StadiumRow[]) =>
  * matches does not know the stadium. A line under the table says of how many matches we don't
  * know the stadium. Without a match with a known stadium there is no card.
  *
- * The card is on Rondom of all seasons only (#2546): the table is the top of `rows`, does not
- * sort and has no button, and where the card has little room, won, drawn and lost are left
- * out, because the page that has everybody has them. When the card leaves stadiums out it ends
- * with a link to that page, with `total`, the number of stadiums on it.
+ * The card is on Rondom of all seasons only (#2546): the table is the top of `rows` and does
+ * not sort. Where the card has little room, won, drawn and lost wait behind "Toon meer"
+ * (issue 2667). When the card leaves stadiums out it ends with a link to the page with
+ * everybody, with `total`, the number of stadiums on it.
  */
 export function StadiumsCard({
   known,
@@ -69,7 +69,7 @@ export function StadiumsCard({
         {stadiumsCard.name}
       </Heading>
       <Text>In deze stadions speelden we de meeste wedstrijden die niet thuis waren.</Text>
-      <DataTable.More about={`kolommen van ${stadiumsCard.name}`} button={false}>
+      <DataTable.More about={`kolommen van ${stadiumsCard.name}`}>
         {/* The top of all seasons is a ranking, and sorting it on losses would not give the
             stadium with the most matches. */}
         <DataTable

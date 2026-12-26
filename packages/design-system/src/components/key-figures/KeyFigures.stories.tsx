@@ -147,7 +147,7 @@ export const ShortInNarrowCard = meta.story({
     await expect(smaller).toBe(4)
   },
   render: () => (
-    <div className="hf-flow" style={{ maxInlineSize: '18rem' }}>
+    <div className="hf-flow" style={{ maxInlineSize: '16rem' }}>
       <KeyFigures
         figures={[
           { figure: '115', label: 'wedstrijden', note: 'voor Testclub' },

@@ -2691,7 +2691,11 @@ export const MissingData = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'assists' }))
     await expect(canvas.getAllByRole('rowheader').at(-1)).toHaveTextContent('Visser')
   },
-  render: () => renderPlayers('80rem', 'ontbreekt-kop', 'Alle spelers'),
+  // A name with a link breaks only at a space, as on the site, also on a phone.
+  render: () =>
+    renderPlayers('80rem', 'ontbreekt-kop', 'Alle spelers', {
+      rows: playerRows.map((row) => ({ ...row, href: '#speler' })),
+    }),
 })
 
 export const ColumnGroups = meta.story({

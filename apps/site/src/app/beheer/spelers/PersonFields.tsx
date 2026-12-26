@@ -12,6 +12,9 @@ import { positionChoices, sideChoices } from '#src/beheer/player-fields'
 /** The props of an input: its name, the value it opens with, and the key that resets it. */
 export type PersonInput = { defaultValue: string; key: string; name: string }
 
+/** The key of an input apart from its other props: React warns about a key that is spread. */
+export const keyed = ({ key, ...props }: PersonInput) => [key, props] as const
+
 /** The country of a person, from the list of countries by name, or Onbekend. */
 export function CountryField({
   countries,
@@ -24,9 +27,11 @@ export function CountryField({
   hint: string
   input: PersonInput
 }) {
+  const [key, props] = keyed(input)
+
   return (
     <Field error={error} hint={hint} id="land" label="Land" required={false}>
-      <Select {...input} width="natural">
+      <Select key={key} {...props} width="natural">
         <Select.Option value="">Onbekend</Select.Option>
         {countries.map((country) => (
           <Select.Option key={country.code} value={country.code}>
@@ -48,18 +53,22 @@ export function DeathYearField({
   hint: string
   input: PersonInput
 }) {
+  const [key, props] = keyed(input)
+
   return (
     <Field error={error} hint={hint} id="overleden" label="Jaar van overlijden" required={false}>
-      <Input {...input} autoComplete="off" inputMode="numeric" width="narrow" />
+      <Input key={key} {...props} autoComplete="off" inputMode="numeric" width="narrow" />
     </Field>
   )
 }
 
 /** The line of a person, or Onbekend. */
 export function LineField({ error, hint, input }: { error: string | undefined; hint: string; input: PersonInput }) {
+  const [key, props] = keyed(input)
+
   return (
     <Field error={error} hint={hint} id="linie" label="Linie" required={false}>
-      <Select {...input} width="natural">
+      <Select key={key} {...props} width="natural">
         <Select.Option value="">Onbekend</Select.Option>
         {positionChoices.map((position) => (
           <Select.Option key={position.value} value={position.value}>
@@ -96,6 +105,11 @@ export function NameFields({
   /** What goes before the hint of every field but the family name. */
   prefix?: string
 }) {
+  const [firstKey, firstName] = keyed(input('voornaam'))
+  const [prefixKey, namePrefix] = keyed(input('tussenvoegsel'))
+  const [familyKey, familyName] = keyed(input('achternaam'))
+  const [pageKey, page] = keyed(input('wikipedia'))
+
   return (
     <>
       <Field
@@ -106,7 +120,7 @@ export function NameFields({
         label="Voornaam"
         required={false}
       >
-        <Input {...input('voornaam')} autoComplete="off" autoCorrect="off" />
+        <Input key={firstKey} {...firstName} autoComplete="off" autoCorrect="off" />
       </Field>
       <Field
         error={errors.tussenvoegsel}
@@ -116,7 +130,14 @@ export function NameFields({
         label="Tussenvoegsel"
         required={false}
       >
-        <Input {...input('tussenvoegsel')} autoCapitalize="off" autoComplete="off" autoCorrect="off" width="narrow" />
+        <Input
+          key={prefixKey}
+          {...namePrefix}
+          autoCapitalize="off"
+          autoComplete="off"
+          autoCorrect="off"
+          width="narrow"
+        />
       </Field>
       <Field
         error={errors.achternaam}
@@ -126,7 +147,7 @@ export function NameFields({
         label="Achternaam"
         required={familyRequired}
       >
-        <Input {...input('achternaam')} autoComplete="off" autoCorrect="off" />
+        <Input key={familyKey} {...familyName} autoComplete="off" autoCorrect="off" />
       </Field>
       {pageHint === undefined ? null : (
         <Field
@@ -137,7 +158,7 @@ export function NameFields({
           label="Wikipedia-pagina"
           required={false}
         >
-          <Input {...input('wikipedia')} autoComplete="off" autoCorrect="off" />
+          <Input key={pageKey} {...page} autoComplete="off" autoCorrect="off" />
         </Field>
       )}
     </>
@@ -146,9 +167,11 @@ export function NameFields({
 
 /** The side of a person, seen in the direction of the attack, or Onbekend (#1194). */
 export function SideField({ error, hint, input }: { error: string | undefined; hint: string; input: PersonInput }) {
+  const [key, props] = keyed(input)
+
   return (
     <Field error={error} hint={hint} id="kant" label="Kant" required={false}>
-      <Select {...input} width="natural">
+      <Select key={key} {...props} width="natural">
         <Select.Option value="">Onbekend</Select.Option>
         {sideChoices.map((side) => (
           <Select.Option key={side.value} value={side.value}>

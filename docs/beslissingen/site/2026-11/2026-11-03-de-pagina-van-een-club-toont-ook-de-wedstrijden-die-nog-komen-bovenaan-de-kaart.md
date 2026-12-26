@@ -23,3 +23,4 @@
 - **Later:** de volgorde van de wedstrijden die nog komen is op de kaart Wedstrijden van een club omgekeerd (zie _De kaart Wedstrijden van een club heeft een keuze Alle, Thuis en Uit en toont de wedstrijden die nog komen van ver naar dichtbij_, 19 november 2026): de verst weg eerst, de eerstvolgende laatst.
   Programma houdt de eerstvolgende bovenaan, en `upcomingOf` geeft hem nog zo; de kaart draait hem om.
 - **Later:** zie _Alleen de kaart Programma toont de aankondiging_ (14 december 2026): Programma heeft ook wedstrijden met twee mogelijke tegenstanders, die niet op de pagina van een club staan.
+- **Later:** zie _Een club met alleen onbekende uitslagen zegt dat we tegen haar speelden_ (26 december 2026, #2667).

@@ -27,7 +27,7 @@ import {
   type ShirtSeason,
 } from '#src/beheer/person-fields'
 
-import { CountryField, DeathYearField, LineField, NameFields, SideField } from '../spelers/PersonFields'
+import { CountryField, DeathYearField, keyed, LineField, NameFields, SideField } from '../spelers/PersonFields'
 import { ShirtNumbersCard } from './ShirtNumbersCard'
 
 const summaryId = 'fouten'
@@ -98,6 +98,9 @@ export function PersonForm({
   // The value is the key of a field that a server answer must reset: React keeps what is typed.
   const field = (name: PersonFieldName) => ({ defaultValue: values[name], key: `${name}-${values[name]}`, name })
 
+  const [bornKey, born] = keyed(field('geboren'))
+  const [reasonKey, reason] = keyed(field('reden'))
+
   return (
     <Form action={formAction} id={personFormId}>
       <ErrorSummary errors={summary} id={summaryId} level={2} tabIndex={-1} />
@@ -135,7 +138,7 @@ export function PersonForm({
             label="Geboortedatum"
             required={false}
           >
-            <Input {...field('geboren')} autoComplete="off" width="natural" />
+            <Input key={bornKey} {...born} autoComplete="off" width="natural" />
           </Field>
           {unavailable('geboren', 'Geboortedatum: niet te vinden?')}
           <DeathYearField
@@ -186,7 +189,7 @@ export function PersonForm({
           label="Reden"
           required={false}
         >
-          <Input {...field('reden')} autoComplete="off" />
+          <Input key={reasonKey} {...reason} autoComplete="off" />
         </Field>
         {next ? (
           // From the table of Kwaliteit (issue 1165): save, and go on to the next person of the

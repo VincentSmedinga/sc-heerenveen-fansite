@@ -11,6 +11,7 @@ import {
   matchSubstitutions,
   persons,
   personSlugs,
+  personSpellings,
   players,
   playerSeasonStats,
 } from '@fansite/db/schema'
@@ -136,6 +137,27 @@ export async function addPersons() {
   }
 
   return remove
+}
+
+/**
+ * A made-up person for the check of the spellings (issue 2667), with a function that takes away
+ * the spellings the check adds.
+ */
+export async function spellingPerson() {
+  const { db, pool } = connect(databaseEnv().DATABASE_URL)
+  const [person] = await db.select({ id: persons.id }).from(persons).where(eq(persons.name, 'Verzonnen Spits'))
+
+  if (person === undefined) {
+    throw new Error('The made-up persons are not in the database.')
+  }
+
+  return {
+    id: person.id,
+    remove: async () => {
+      await db.delete(personSpellings).where(eq(personSpellings.personId, person.id))
+      await pool.end()
+    },
+  }
 }
 
 /**
