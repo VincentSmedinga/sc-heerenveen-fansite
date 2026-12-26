@@ -41,8 +41,11 @@ describe('StadiumsCard', () => {
     expect(renderToStaticMarkup(card()).match(/<tbody>.*<\/tbody>/s)?.[0]).not.toContain('<a ')
   })
 
-  it('has no button and no sort buttons', () => {
-    expect(render(card({ total: 3 })).container.querySelector('button')).toBeNull()
+  it('has a button for won, drawn and lost, and no sort buttons (issue 2667)', () => {
+    const { container } = render(card({ total: 3 }))
+
+    expect(container.querySelector('.hf-data-table-more-button')).not.toBeNull()
+    expect(container.querySelectorAll('button')).toHaveLength(1)
   })
 
   it('ends the top with a link to the page with the number of every stadium, and only when it leaves some out', () => {
