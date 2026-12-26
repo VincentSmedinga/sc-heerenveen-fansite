@@ -21,6 +21,7 @@ vi.mock('#src/player-page', async (importOriginal) => ({
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getEditedMatches: vi.fn(async () => false),
+  getMatchSeasons: vi.fn(async () => ['2003/04']),
 }))
 
 // The pages of Wikipedia of two seasons of the player, and of one he has no part in.
@@ -238,6 +239,27 @@ describe('the card Wedstrijd voor wedstrijd (#1880, #2474)', () => {
 
     expect(html).not.toContain('Wed\u00ADstrijd voor wed\u00ADstrijd')
     expect(bar).not.toContain('Wedstrijd voor wedstrijd')
+  })
+
+  it('links the season of its rows to Speeltijd of that season, with the choice (#2649)', async () => {
+    // A fifth match in the Eredivisie, so the card is there with that choice too.
+    const matches = [1, 2, 3, 4, 5].map((id) => matchOf(id, 'Eredivisie'))
+    const league = {
+      ...facts,
+      appearances: matches.map((match) => ({ ...cupFacts.appearances[0]!, match })),
+      clubMatches: matches.map((match) => ({ ...match, counted: true, extraTime: false })),
+      matchCounts: [{ played: 5, reported: 5, season: '2003/04' }],
+    }
+
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({ ...league, goals: cupFacts.goals })
+    vi.mocked(loadPlayerSeasons).mockResolvedValue(playerSeasonsOf(league))
+
+    const html = await render({}, { competitie: 'eredivisie' })
+    const card = html.slice(html.indexOf('aria-labelledby="wedstrijd-voor-wedstrijd"'))
+
+    expect(card.slice(0, card.indexOf('</section>'))).toContain(
+      '<a href="/spelers/speeltijd/2003-04?competitie=eredivisie"><span class="hf-visually-hidden">Speeltijd van </span>2003/04</a>',
+    )
   })
 })
 
@@ -571,6 +593,18 @@ describe('the page of a player', () => {
 
     expect(places).toEqual([...places].sort((a, b) => a - b))
     expect(aside.indexOf('aria-labelledby="grafiek-per-seizoen"')).toBeLessThan(aside.indexOf('Bronnen'))
+  })
+
+  it.each([
+    ['aanvaller', '/spelers/doelpunten/2003-04', 'Doelpunten van'],
+    ['verdediger', '/spelers/speeltijd/2003-04', 'Speeltijd van'],
+  ] as const)('links the bars of a season of a %s to the page about them (#2649)', async (line, href, prefix) => {
+    const html = await render({ line })
+    const card = html.slice(html.indexOf('aria-labelledby="grafiek-per-seizoen"'))
+
+    expect(card.slice(0, card.indexOf('</section>'))).toContain(
+      `<a href="${href}"><span class="hf-visually-hidden">${prefix} </span>2003/04</a>`,
+    )
   })
 
   it('leaves the cards of the side column out when what they read fails, and keeps the credit', async () => {

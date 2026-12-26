@@ -40,6 +40,16 @@
     white-space: nowrap;
   }
 
+  /*
+   * A label that is a link has a target of at least 24 by 24 pixels, so its row is a little
+   * higher than a row of bars. The gap between the rows keeps the targets apart.
+   */
+  .hf-match-bars-label a {
+    display: inline-block;
+    line-height: 24px;
+    min-inline-size: 24px;
+  }
+
   /* A place per match, with a gap of a pixel between them. */
   .hf-match-bars-places {
     block-size: var(--hf-match-bars-height);
@@ -145,6 +155,7 @@
     }
 
     .hf-match-bars-label {
+      align-self: flex-start;
       white-space: normal;
     }
   }

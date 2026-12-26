@@ -18,6 +18,7 @@ import {
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { GoalQuarters, HowHePlayed, HowPerMatch, PlayerRecord, SeasonBars, SeasonBarsKind } from './player-charts'
+import type { SubjectSeasonLink } from './season-subject'
 
 import { counted, DataLine, missingData } from './DataLine'
 import { quarters } from './player-charts'
@@ -73,9 +74,17 @@ const rowWords = [
  * and rows, and the line that says how many of his matches the card counts. The bar, the rows
  * and the legend are decoration; the sentence, and a hidden sentence per row, carry the
  * meaning. Weggestuurd is only in the legend when it happened, and Niet gespeeld and Geen
- * opstelling only when the rows have them.
+ * opstelling only when the rows have them. The season of a row links to its Speeltijd (#2649).
  */
-export function PlayerHowCard({ how, perMatch }: { how: HowHePlayed; perMatch?: HowPerMatch | undefined }) {
+export function PlayerHowCard({
+  how,
+  perMatch,
+  seasonLink,
+}: {
+  how: HowHePlayed
+  perMatch?: HowPerMatch | undefined
+  seasonLink?: SubjectSeasonLink | undefined
+}) {
   const parts = [
     { count: how.whole, label: 'De hele wedstrijd', tone: 'whole' },
     { count: how.substituted, label: 'Gewisseld', tone: 'substituted' },
@@ -99,7 +108,14 @@ export function PlayerHowCard({ how, perMatch }: { how: HowHePlayed; perMatch?: 
       <Text>{howSentence(how)}</Text>
       {perMatch === undefined ? null : (
         <>
-          <MatchBars places={perMatch.places} rows={perMatch.rows} />
+          <MatchBars
+            places={perMatch.places}
+            rows={perMatch.rows.map((row) => {
+              const href = seasonLink?.href(row.label)
+
+              return href === undefined ? row : { ...row, href, linkPrefix: seasonLink?.prefix }
+            })}
+          />
           <List className="hf-visually-hidden">
             {perMatch.rows.map((row) => (
               <List.Item key={row.label}>{rowSentence(row)}</List.Item>
@@ -220,17 +236,10 @@ const totalWords: Record<SeasonBarsKind, string> = {
 
 /**
  * The card with a bar per season (#1085): the oldest season on top, the number beside the bar,
- * and the season as a link to its page Spelers. The heading says what the bars count. The bars
- * are decoration; the numbers are the text of the list.
+ * and the season as a link to its page about what the bars count (#2649). The heading says what
+ * that is. The bars are decoration; the numbers are the text of the list.
  */
-export function PlayerSeasonBarsCard({
-  address,
-  bars,
-}: {
-  /** The address of the page Spelers of a season. */
-  address: (season: string) => string
-  bars: SeasonBars
-}) {
+export function PlayerSeasonBarsCard({ bars, seasonLink }: { bars: SeasonBars; seasonLink: SubjectSeasonLink }) {
   return (
     <Card aria-labelledby={ids.seasons} surface="soft">
       <Heading id={ids.seasons} level={2}>
@@ -238,7 +247,16 @@ export function PlayerSeasonBarsCard({
       </Heading>
       <BarList
         rows={bars.rows.map(({ matches, season, value }) => {
-          const label = <Link href={address(season)}>{season}</Link>
+          const href = seasonLink.href(season)
+          const label =
+            href === undefined ? (
+              season
+            ) : (
+              <Link href={href}>
+                <Text as="span" className="hf-visually-hidden">{`${seasonLink.prefix} `}</Text>
+                {season}
+              </Link>
+            )
 
           return value === undefined
             ? { label, missing: 'niet bekend' }

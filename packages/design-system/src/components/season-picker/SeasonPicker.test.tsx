@@ -1,8 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
+import { hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { recordEarlyChoice } from './recordEarlyChoice'
 import { choosesByKey, SeasonPicker } from './SeasonPicker'
 
 const options = [
@@ -265,6 +268,174 @@ describe('SeasonPicker', () => {
 
       expect(list.value).toBe('2026-27')
       expect(sent).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('before the script has run (#2658)', () => {
+    let container: HTMLElement
+
+    afterEach(() => {
+      container.remove()
+      vi.restoreAllMocks()
+    })
+
+    /**
+     * The page as the server sends it, with the script in the HTML run as the browser would,
+     * and the script of the site still to come. `start` runs that one.
+     */
+    function serve() {
+      const picker = <SeasonPicker action="/wedstrijden/kies" options={options} value="2026-27" />
+
+      container = document.body.appendChild(document.createElement('div'))
+      container.innerHTML = renderToString(picker)
+
+      const form = container.querySelector('form') as HTMLFormElement
+      const script = form.querySelector('script') as HTMLScriptElement
+      const list = form.querySelector('select') as HTMLSelectElement
+      const sent = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => undefined)
+
+      // jsdom does not run the scripts in the HTML.
+      vi.spyOn(document, 'currentScript', 'get').mockReturnValue(script)
+      new Function(script.textContent ?? '')()
+
+      return { list, sent, start: () => act(async () => void hydrateRoot(container, picker)) }
+    }
+
+    /** A choice with the mouse, a finger or the open list. */
+    function choose(list: HTMLSelectElement, value: string) {
+      list.value = value
+      fireEvent.change(list)
+    }
+
+    it('has the script in the HTML of the server, and not after the script of the site', async () => {
+      const { start } = serve()
+
+      expect(container.querySelector('form > script')?.textContent).toBe(recordEarlyChoice)
+
+      await start()
+
+      expect(container.querySelector('script')).toBeNull()
+    })
+
+    it('tells before a choice that the page changes, also before the script of the site runs', () => {
+      const { list } = serve()
+      const hint = document.getElementById(list.getAttribute('aria-describedby') ?? '')
+
+      expect(hint?.textContent).toContain('De pagina wisselt direct van seizoen.')
+    })
+
+    it('does not describe the list without script, and keeps the line hidden', () => {
+      const html = new DOMParser().parseFromString(
+        renderToString(<SeasonPicker action="/wedstrijden/kies" options={options} value="2026-27" />),
+        'text/html',
+      )
+
+      expect(html.querySelector('select')?.hasAttribute('aria-describedby')).toBe(false)
+      expect(html.getElementById(html.querySelector('form')?.getAttribute('data-hint') ?? '')?.hidden).toBe(true)
+    })
+
+    it('hydrates without a complaint and keeps the description, now in sight of a screen reader', async () => {
+      const complaints = vi.spyOn(console, 'error')
+      const { list, start } = serve()
+
+      await start()
+
+      const hint = document.getElementById(list.getAttribute('aria-describedby') ?? '')
+
+      expect(hint?.hidden).toBe(false)
+      expect(complaints).not.toHaveBeenCalled()
+    })
+
+    it('sends a choice that was made before the script started', async () => {
+      const { list, sent, start } = serve()
+
+      choose(list, '2024-25')
+      await start()
+
+      expect(sent).toHaveBeenCalledOnce()
+      expect(list.value).toBe('2024-25')
+    })
+
+    it('sends nothing when nothing was chosen', async () => {
+      const { sent, start } = serve()
+
+      await start()
+
+      expect(sent).not.toHaveBeenCalled()
+    })
+
+    it('sends nothing for a list that the browser filled, after back or a reload, and shows the page', async () => {
+      const { list, sent, start } = serve()
+
+      // The browser sets the value without a `change`.
+      list.value = '2024-25'
+      await start()
+
+      expect(sent).not.toHaveBeenCalled()
+      expect(list.value).toBe('2026-27')
+    })
+
+    it('waits for Enter after a choice with a key', async () => {
+      const { list, sent, start } = serve()
+
+      list.focus()
+      pressKeyThatChooses(list, 'ArrowDown', '2025-26')
+      await start()
+
+      expect(sent).not.toHaveBeenCalled()
+      expect(list.value).toBe('2025-26')
+
+      fireEvent.keyDown(list, { key: 'Enter' })
+
+      expect(sent).toHaveBeenCalledOnce()
+    })
+
+    it('sends a choice with a key that Enter confirmed before the script started', async () => {
+      const { list, sent, start } = serve()
+
+      pressKeyThatChooses(list, 'ArrowDown', '2025-26')
+      fireEvent.keyDown(list, { key: 'Enter' })
+      await start()
+
+      expect(sent).toHaveBeenCalledOnce()
+    })
+
+    it('puts back a choice with a key when the list lost the focus before the script started', async () => {
+      const { list, sent, start } = serve()
+
+      pressKeyThatChooses(list, 'ArrowDown', '2025-26')
+      fireEvent.blur(list)
+
+      expect(list.value).toBe('2026-27')
+
+      await start()
+
+      expect(sent).not.toHaveBeenCalled()
+    })
+
+    it('sends a choice with the mouse after the keyboard was used', async () => {
+      const { list, sent, start } = serve()
+
+      pressKeyThatChooses(list, 'ArrowDown', '2025-26')
+      fireEvent.pointerDown(list)
+      choose(list, '2024-25')
+      await start()
+
+      expect(sent).toHaveBeenCalledOnce()
+    })
+
+    it('shows the season of the page again when the page comes back from the back/forward cache', async () => {
+      const { list, start } = serve()
+
+      await start()
+      list.value = '2024-25'
+      fireEvent(window, new PageTransitionEvent('pageshow', { persisted: false }))
+
+      expect(list.value).toBe('2024-25')
+
+      fireEvent(window, new PageTransitionEvent('pageshow', { persisted: true }))
+
+      expect(list.value).toBe('2026-27')
     })
   })
 

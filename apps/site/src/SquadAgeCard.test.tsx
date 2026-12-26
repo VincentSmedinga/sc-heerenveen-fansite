@@ -19,7 +19,10 @@ const age: SquadAge = {
   ],
 }
 
-const card = () => render(<SquadAgeCard age={age} />).container
+// Only 1990/91 has no page.
+const seasonHref = (season: string) => (season === '1990/91' ? undefined : `/spelers/${season.replace('/', '-')}`)
+
+const card = () => render(<SquadAgeCard age={age} seasonHref={seasonHref} />).container
 const layerOf = (container: HTMLElement) => container.querySelector<HTMLElement>('.hf-bar-chart-pointer')!
 const tooltipOf = (container: HTMLElement) => container.querySelector<HTMLElement>('.hf-tooltip')
 
@@ -75,6 +78,19 @@ describe('SquadAgeCard', () => {
     expect(tooltipOf(container)?.textContent).toBe('1994/95: 21,7 jaar')
   })
 
+  it('links each season of the table that has a page, and no link in the chart', () => {
+    const container = card()
+    const links = [...container.querySelectorAll('tbody a')]
+
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Spelers van 1994/95', '/spelers/1994-95'],
+      ['Spelers van 1993/94', '/spelers/1993-94'],
+      ['Spelers van 1992/93', '/spelers/1992-93'],
+      ['Spelers van 1991/92', '/spelers/1991-92'],
+    ])
+    expect(container.querySelector('.hf-bar-chart a')).toBeNull()
+  })
+
   it('says Onbekend in the table for a season without an age', () => {
     expect(card().querySelector('tbody')?.textContent).toContain('1993/942Onbekend')
   })
@@ -86,6 +102,7 @@ describe('SquadAgeCard', () => {
           ...age,
           seasons: [...age.seasons, { average: undefined, incomplete: false, known: 2, players: 3, season: '1995/96' }],
         }}
+        seasonHref={seasonHref}
       />,
     ).container
 
@@ -110,12 +127,15 @@ describe('SquadAgeCard', () => {
     const few = { ...age, seasons: age.seasons.map((season) => ({ ...season, average: undefined, known: 1 })) }
     const none = { ...age, seasons: age.seasons.map((season) => ({ ...season, average: undefined, known: 0 })) }
 
-    expect(render(<SquadAgeCard age={few} />).container.textContent).toContain(tooFewBirthDates)
+    expect(render(<SquadAgeCard age={few} seasonHref={seasonHref} />).container.textContent).toContain(tooFewBirthDates)
     cleanup()
-    expect(render(<SquadAgeCard age={none} />).container.textContent).toContain(noBirthDates)
+    expect(render(<SquadAgeCard age={none} seasonHref={seasonHref} />).container.textContent).toContain(noBirthDates)
   })
 
   it('is not there without a season', () => {
-    expect(render(<SquadAgeCard age={{ missing: 0, players: 0, seasons: [] }} />).container.innerHTML).toBe('')
+    expect(
+      render(<SquadAgeCard age={{ missing: 0, players: 0, seasons: [] }} seasonHref={seasonHref} />).container
+        .innerHTML,
+    ).toBe('')
   })
 })

@@ -285,17 +285,16 @@ export const SortableDataTable = ({
 
   return (
     <div className="hf-data-table-groups hf-flow" data-ready={scripted ? '' : undefined}>
-      {scripted && (
-        <div className="hf-data-table-group-buttons">
-          <SegmentedControl
-            label="Kolommen"
-            onChange={chooseGroup}
-            options={groups.map((group, index) => ({ label: group.name, value: String(index) }))}
-            size="small"
-            value={String(chosen)}
-          />
-        </div>
-      )}
+      {/* From the server, so their room is there at once; CSS shows them once they work. */}
+      <div className="hf-data-table-group-buttons">
+        <SegmentedControl
+          label="Kolommen"
+          onChange={chooseGroup}
+          options={groups.map((group, index) => ({ label: group.name, value: String(index) }))}
+          size="small"
+          value={String(chosen)}
+        />
+      </div>
       {sortedHidden && (
         <p className="hf-meta hf-data-table-group-sorted">
           Gesorteerd op {columns[sorting.column]?.name}, {sortWay(sortedKind, sorting.direction)}

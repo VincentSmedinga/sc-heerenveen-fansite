@@ -213,6 +213,34 @@ describe('data-table.css', () => {
     }
   })
 
+  it('gives a table with groups the place of its unseen buttons from the first paint where script is on (#2658)', () => {
+    // The buttons of the server are not there without script: nothing shows them but the two
+    // rules below, one for after the script and one for where script is on.
+    expect(flat).toMatch(/\.hf-data-table-group-buttons, [^{]*\{ display: none; \}/u)
+    expect(flat).toContain(
+      '.hf-data-table-groups[data-ready] .hf-data-table-group-buttons, .hf-data-table-group-sorted { display: block; }',
+    )
+
+    const start = flat.indexOf('@media screen and (scripting: enabled) { @container hf-data-table-groups')
+
+    expect(start).not.toBe(-1)
+
+    const early = flat.slice(start, flat.indexOf('} } }', start) + 5)
+
+    expect(early).toContain('(inline-size < 56rem)')
+    expect(early).toContain(
+      '.hf-data-table-groups:not([data-ready]) .hf-data-table-group-buttons { display: block; visibility: hidden; }',
+    )
+
+    for (const [part, display] of [
+      ['.hf-group-hidden', 'none'],
+      ['.hf-data-table-legend-all', 'none'],
+      ['.hf-data-table-legend-group', 'inline'],
+    ]) {
+      expect(early).toContain(`.hf-data-table-groups:not([data-ready]) ${part} { display: ${display}; }`)
+    }
+  })
+
   it('gives a header that will be a button to sort the width of that button, before and after', () => {
     expect(flat).toContain('.hf-data-table-sortable thead th:not(:first-child) { min-inline-size: 1.5rem; }')
   })

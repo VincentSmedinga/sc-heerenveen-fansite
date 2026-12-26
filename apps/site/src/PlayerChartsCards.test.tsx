@@ -19,26 +19,68 @@ const legendOf = (html: string) =>
     ([, word]) => word,
   )
 
+const goalsLink = {
+  href: (season: string) => `/spelers/doelpunten/${season.replace('/', '-')}`,
+  prefix: 'Doelpunten van',
+} as const
+
 describe('PlayerChartsCards', () => {
   it('gives each season as a link with its number as text', () => {
     const html = withoutIcons(
       renderToStaticMarkup(
         <PlayerSeasonBarsCard
-          address={(season) => `/spelers/${season.replace('/', '-')}`}
           bars={{ kind: 'goals', rows: [{ season: '2003/04', value: 19 }], title: 'Doelpunten per seizoen' }}
+          seasonLink={goalsLink}
         />,
       ),
     )
 
     expect(html).toContain('Doelpunten per seizoen')
-    expect(html).toContain('href="/spelers/2003-04"')
+    expect(html).toContain(
+      '<a href="/spelers/doelpunten/2003-04"><span class="hf-visually-hidden">Doelpunten van </span>2003/04</a>',
+    )
     expect(html).toContain('<span class="hf-bar-list-value">19</span>')
+  })
+
+  it('keeps a season without a page as plain text', () => {
+    const html = renderToStaticMarkup(
+      <PlayerSeasonBarsCard
+        bars={{ kind: 'goals', rows: [{ season: '1989/90', value: 3 }], title: 'Doelpunten per seizoen' }}
+        seasonLink={{ href: () => undefined, prefix: 'Doelpunten van' }}
+      />,
+    )
+
+    expect(html).toContain('<span class="hf-bar-list-label">1989/90</span>')
+    expect(html).not.toContain('<a ')
+  })
+
+  it('links the season of each row of Wedstrijd voor wedstrijd to its Speeltijd, when it has a page', () => {
+    const html = renderToStaticMarkup(
+      <PlayerHowCard
+        how={how({})}
+        perMatch={{
+          places: 12,
+          rows: [
+            { label: '2003/04', places: ['not-played'] },
+            { label: '2004/05', text: 'geen opstellingen' },
+          ],
+        }}
+        seasonLink={{
+          href: (season) => (season === '2003/04' ? '/spelers/speeltijd/2003-04' : undefined),
+          prefix: 'Speeltijd van',
+        }}
+      />,
+    )
+
+    expect(html).toContain(
+      '<a href="/spelers/speeltijd/2003-04"><span class="hf-visually-hidden">Speeltijd van </span>2003/04</a>',
+    )
+    expect(html.match(/<a /gu)).toHaveLength(1)
   })
 
   it('puts the matches behind each number, says what both are and reads them as one sentence', () => {
     const html = renderToStaticMarkup(
       <PlayerSeasonBarsCard
-        address={() => '#'}
         bars={{
           kind: 'goals',
           rows: [
@@ -47,6 +89,7 @@ describe('PlayerChartsCards', () => {
           ],
           title: 'Doelpunten per seizoen',
         }}
+        seasonLink={goalsLink}
       />,
     )
 
@@ -59,8 +102,8 @@ describe('PlayerChartsCards', () => {
     const card = (matches: number | undefined) =>
       renderToStaticMarkup(
         <PlayerSeasonBarsCard
-          address={() => '#'}
           bars={{ kind: 'cleanSheets', rows: [{ matches, season: '2003/04', value: 6 }], title: 'De nul per seizoen' }}
+          seasonLink={goalsLink}
         />,
       )
 
@@ -103,9 +146,9 @@ describe('PlayerChartsCards', () => {
   it('puts every card on the soft surface of the side column', () => {
     const cards = [
       <PlayerSeasonBarsCard
-        address={() => '#'}
         bars={{ kind: 'goals', rows: [{ season: '2003/04', value: 19 }], title: 'Doelpunten per seizoen' }}
         key="seasons"
+        seasonLink={goalsLink}
       />,
       <PlayerQuartersCard key="quarters" quarters={{ counts: [1, 1, 1, 1, 1, 0], total: 5, unknown: 0 }} />,
       <PlayerRecordCard key="record" record={{ draws: 1, losses: 1, title: 'Uitslagen', wins: 2 }} />,
@@ -147,12 +190,12 @@ describe('PlayerChartsCards', () => {
   it('shows a season without a figure with a dash and the word, never a nought (#2608)', () => {
     const html = renderToStaticMarkup(
       <PlayerSeasonBarsCard
-        address={() => '#'}
         bars={{
           kind: 'cleanSheets',
           rows: [{ season: '2002/03', value: undefined }],
           title: 'De nul per seizoen',
         }}
+        seasonLink={goalsLink}
       />,
     )
 

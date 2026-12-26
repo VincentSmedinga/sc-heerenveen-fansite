@@ -241,11 +241,13 @@ describe('DataTable with groups', () => {
   }
   const hidden = () => document.querySelectorAll('th.hf-group-hidden')
 
-  it('has no buttons and hides no column without JavaScript', () => {
+  it('sends the row of buttons from the server without `data-ready`, so the CSS keeps it away', () => {
     const html = new DOMParser().parseFromString(renderToStaticMarkup(<DataTable {...grouped} />), 'text/html')
 
-    expect(html.querySelectorAll('button')).toHaveLength(0)
-    expect(html.querySelector('[aria-label="Kolommen"]')).toBeNull()
+    expect(html.querySelectorAll('.hf-data-table-group-buttons [aria-label="Kolommen"] button')).toHaveLength(2)
+    expect(html.querySelector('.hf-data-table-groups')?.hasAttribute('data-ready')).toBe(false)
+    // No header is a button to sort yet.
+    expect(html.querySelectorAll('thead button')).toHaveLength(0)
     expect(html.querySelectorAll('thead th')).toHaveLength(7)
   })
 

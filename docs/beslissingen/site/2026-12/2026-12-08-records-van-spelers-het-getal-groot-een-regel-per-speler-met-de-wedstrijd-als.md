@@ -9,3 +9,5 @@
   De twee andere kaarten die Records heten (Wedstrijden) blijven zoals ze zijn.
 - **Waarom:** twee links, meerdere lettergroottes en doorlopende grijze regels maakten de kaart moeilijk te lezen.
 - **Alternatieven:** de speler als link, zoals bij de andere kaarten (dan is de wedstrijdpagina vanaf de kaart niet te bereiken); "1" met "minuut" eronder (leest als een duur); dezelfde vorm voor alle drie de kaarten Records.
+- **Later:** bij een record van een seizoen is het seizoen ook een link, naar Doelpunten van dat seizoen.
+  Zie _Een seizoen linkt naar het onderwerp van de kaart_ (26 december 2026).

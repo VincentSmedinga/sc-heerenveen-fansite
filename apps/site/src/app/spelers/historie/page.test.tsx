@@ -292,6 +292,16 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(card).toContain('Een speler die wegging en terugkwam, telt elk seizoen één keer.')
   })
 
+  it('links the seasons of Herkomst door de jaren to Spelers, only those with matches (#2649)', async () => {
+    vi.mocked(getMatchSeasons).mockResolvedValue(['2004/05'])
+    const html = await render()
+    const card = html.slice(html.indexOf('aria-labelledby="herkomst-door-de-jaren"'))
+    const table = card.slice(card.indexOf('<tbody'), card.indexOf('</tbody>'))
+
+    expect([...table.matchAll(/<a [^>]*href="([^"]*)"/g)].map(([, href]) => href)).toEqual(['/spelers/2004-05'])
+    expect(table).toContain('<span class="hf-visually-hidden">Spelers van </span>')
+  })
+
   it('has Herkomst door de jaren across the page, white, with a bar per season and its numbers as text', async () => {
     const html = await render()
     const card = cardOf(html, 'herkomst-door-de-jaren')

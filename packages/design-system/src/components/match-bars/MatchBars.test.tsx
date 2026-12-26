@@ -16,6 +16,29 @@ describe('MatchBars', () => {
     expect(container.firstElementChild?.className).toBe('hf-match-bars')
   })
 
+  it('makes a label with an href a link, and hides only what is around the links', () => {
+    const { container } = render(
+      <MatchBars
+        places={34}
+        rows={[
+          { href: '#a', label: '2005/06', linkPrefix: 'Speeltijd van', places: ['not-played'] },
+          { label: '2006/07', text: 'geen opstellingen' },
+        ]}
+      />,
+    )
+    const link = container.querySelector('a')!
+
+    expect(container.firstElementChild?.hasAttribute('aria-hidden')).toBe(false)
+    expect(link.getAttribute('href')).toBe('#a')
+    expect(link.textContent).toBe('Speeltijd van 2005/06')
+    expect(link.closest('[aria-hidden]')).toBeNull()
+    expect([...container.querySelectorAll('[aria-hidden="true"]')].map((element) => element.textContent)).toEqual([
+      '',
+      '2006/07',
+      'geen opstellingen',
+    ])
+  })
+
   it('gives every row the number of places, and leaves the rest of a short row empty', () => {
     const { container } = render(
       <MatchBars

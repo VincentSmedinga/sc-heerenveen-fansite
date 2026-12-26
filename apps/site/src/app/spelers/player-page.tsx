@@ -11,6 +11,7 @@ import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { wikipediaUrl } from '#src/match-format'
+import { getMatchSeasons } from '#src/matches'
 import { seasonPageMetadata } from '#src/metadata'
 import { getSourcePages, getSquadSourcePages, type SquadSourcePage } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
@@ -43,7 +44,8 @@ import { PlayerMilestonesCard } from '#src/PlayerMilestonesCard'
 import { PlayerRatingsCard } from '#src/PlayerRatingsCard'
 import { PlayerSeasonsCard } from '#src/PlayerSeasonsCard'
 import { getReportAddressesInTurn } from '#src/report-addresses-in-turn'
-import { playersPath, type SearchParams } from '#src/season-page'
+import { playerGoalsPath, playerPlayingTimePath, playersPath, type SearchParams } from '#src/season-page'
+import { subjectSeasonHref } from '#src/season-subject'
 import { seasonAddress } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { readStories as readFanStories } from '#src/stories-read'
@@ -149,6 +151,14 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const perMatch = how === undefined || facts === undefined ? undefined : howPerMatchOf(facts, chosen)
 
   const line = factParts(page)
+
+  // The seasons of the charts link to the page about their subject (#2649).
+  const seasonsWithPage = await readSeasonsWithPage(playerAddress(page.slug))
+  const subjectLink = (path: string, prefix: 'Doelpunten van' | 'Speeltijd van') => ({
+    href: subjectSeasonHref({ competition: chosen, current, path, seasons: seasonsWithPage }),
+    prefix,
+  })
+  const timeLink = subjectLink(playerPlayingTimePath, 'Speeltijd van')
 
   return (
     <>
@@ -261,7 +271,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
         )}
         {how === undefined ? null : (
           <Page.Cell area="how">
-            <PlayerHowCard how={how} perMatch={perMatch} />
+            <PlayerHowCard how={how} perMatch={perMatch} seasonLink={timeLink} />
           </Page.Cell>
         )}
         <PlayerAsideColumn
@@ -270,8 +280,8 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
             <>
               {seasonBars === undefined ? null : (
                 <PlayerSeasonBarsCard
-                  address={(season) => seasonAddress(playersPath, season, current)}
                   bars={seasonBars}
+                  seasonLink={seasonBars.kind === 'goals' ? subjectLink(playerGoalsPath, 'Doelpunten van') : timeLink}
                 />
               )}
               {goalQuarters === undefined ? null : <PlayerQuartersCard quarters={goalQuarters} />}
@@ -401,6 +411,20 @@ export async function readPlayerCredit(
       squad={{ pages: squadPages, seasons: page.seasons }}
     />
   )
+}
+
+/**
+ * The seasons that have a page, those with matches, or none when they could not be read (the
+ * error is logged, and the seasons stay plain text).
+ */
+export async function readSeasonsWithPage(address: string): Promise<readonly string[]> {
+  try {
+    return await getMatchSeasons()
+  } catch (error) {
+    console.error(`Could not read the seasons for ${address}: ${reasonOf(error)}`)
+
+    return []
+  }
 }
 
 /**
