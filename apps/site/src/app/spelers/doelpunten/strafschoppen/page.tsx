@@ -109,16 +109,14 @@ export default async function AllPenaltyScorersPage({ searchParams }: { searchPa
       {all.length === 0 ? (
         <Text>We kennen geen benutte strafschop in deze wedstrijden.</Text>
       ) : (
-        <>
-          <TopScorersTable
-            caption={`Alle spelers die een strafschop benutten voor sc Heerenveen sinds ${since}, in ${words}`}
-            figure={tableColumns.penalties}
-            rows={countRows(all)}
-          />
-          <Text>{penaltiesSentence(goals.penalties, goals.goals)}</Text>
-          <DataLine missing={[missingData(goals.known, goals.played, 'de doelpunten')]} />
-        </>
+        <TopScorersTable
+          caption={`Alle spelers die een strafschop benutten voor sc Heerenveen sinds ${since}, in ${words}`}
+          figure={tableColumns.penalties}
+          rows={countRows(all)}
+        />
       )}
+      {goals.goals > 0 && <Text>{penaltiesSentence(goals.penalties, goals.goals)}</Text>}
+      <DataLine missing={[missingData(goals.known, goals.played, 'de doelpunten')]} />
     </ListPage>
   )
 }

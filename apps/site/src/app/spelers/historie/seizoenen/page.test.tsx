@@ -62,7 +62,7 @@ describe('the page /spelers/historie/seizoenen', () => {
     const html = await render()
 
     expect(html).toContain('<h1 class="hf-heading-1">Meeste seizoenen in de selectie sinds 1990/91</h1>')
-    expect(html).toContain('8 spelers, wie de meeste seizoenen had bovenaan.')
+    expect(html).toContain('8 spelers, met de meeste seizoenen bovenaan.')
     // A header row and a row each: nobody is left to a sentence.
     expect(html.match(/<tr[ >]/g)).toHaveLength(9)
     expect(html).toContain('2000–2002')

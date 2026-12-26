@@ -104,6 +104,18 @@ describe('the page /spelers/doelpunten/strafschoppen', () => {
     expect(html).toContain('href="/spelers/doelpunten/alle?competitie=beker#hattricks-en-strafschoppen"')
   })
 
+  it('keeps the sentence and the line of missing data of the card when nobody scored a penalty', async () => {
+    vi.mocked(getAllTimeMatches).mockResolvedValue([
+      match([{ ...penalty(1, 'Acker'), penalty: false }]),
+      { ...match([]), goalsFor: 2 },
+    ])
+    const html = await render()
+
+    expect(html).toContain('We kennen geen benutte strafschop in deze wedstrijden.')
+    expect(html).toContain('Ons enige doelpunt was geen strafschop')
+    expect(html).toContain('Van 1 van de 2 wedstrijden kennen we de doelpunten niet.')
+  })
+
   it('says so when a competition has no penalty', async () => {
     const html = await render({ competitie: 'europa' })
 

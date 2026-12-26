@@ -153,7 +153,7 @@ export const pages = [
   },
   {
     description:
-      'Iedereen die sinds 1990/91 in de selectie van sc Heerenveen 1 stond, wie de meeste seizoenen eerst. Bron: Wikipedia en het archief van de Fansite.',
+      'Iedereen die sinds 1990/91 in de selectie van sc Heerenveen 1 stond, met de meeste seizoenen bovenaan. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/historie/seizoenen',
   },
   {

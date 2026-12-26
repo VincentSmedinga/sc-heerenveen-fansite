@@ -71,9 +71,7 @@ export default async function AllSquadSeasonsPage() {
   const { edited, pages, personSeasons, seasons, source, squadPages, squadPeople, squadRows } = loaded
   const { all, total } = squadSeasonsOf(personSeasons, squadPeople)
   const line =
-    total === 1
-      ? '1 speler stond in de selectie.'
-      : `${formatNumber(total)} spelers, wie de meeste seizoenen had bovenaan.`
+    total === 1 ? '1 speler stond in de selectie.' : `${formatNumber(total)} spelers, met de meeste seizoenen bovenaan.`
 
   return (
     <ListPage
