@@ -80,7 +80,7 @@ export type DonutChartTone = (typeof donutChartTones)[number]
 
 /**
  * The lightest strength of a colour, in percent. It still reaches 3:1 on the surface. The grey
- * of a draw is lighter on the warm surface and needs 80% (see chart.css).
+ * of a draw needs 80% in dark; in light donut-chart.css gives a slice of a draw all of it.
  */
 const weakest = { negative: 70, neutral: 80, positive: 70 } as const
 
@@ -177,8 +177,8 @@ function valuesClassOf(values: readonly string[]) {
  * A donut chart: a ring of slices, each as wide as its share of the total, with the total in
  * the hole. Every slice with a value has its value as quiet text beside it, up to 18 slices;
  * the names stand in the table next to the chart. The slices go from the weakest to the full
- * strength of the colour, in the order they are given, and a light outline keeps each one apart
- * from the next.
+ * strength of the colour, in the order they are given (in light every slice of a draw is full),
+ * and a light outline keeps each one apart from the next.
  *
  * The chart is a picture of numbers that a table should give as well, so it is hidden from a
  * screen reader (`aria-hidden`); give the same numbers in a `DataTable` next to it.

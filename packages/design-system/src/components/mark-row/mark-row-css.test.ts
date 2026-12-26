@@ -17,7 +17,9 @@ function declarationsOf(selector: string) {
 
 describe('mark-row.css', () => {
   it('writes a mark bold in the full colour of its tone, at 1.125rem', () => {
-    expect(declarationsOf('.hf-mark-row-mark')).toMatch(/color: var\(--hf-chart-colour\)/u)
+    expect(declarationsOf('.hf-mark-row-mark')).toMatch(
+      /color: var\(--hf-chart-text-colour, var\(--hf-chart-colour\)\)/u,
+    )
     expect(declarationsOf('.hf-mark-row-mark')).toMatch(/font-size: var\(--hf-figure-font-size\)/u)
     expect(typography).toMatch(/--hf-figure-font-size: 1\.125rem;/u)
     expect(declarationsOf('.hf-mark-row-mark')).toMatch(/font-weight: var\(--hf-figure-font-weight\)/u)

@@ -15,3 +15,4 @@
 - **Later:** zie _Elke uitslag van een wedstrijd noemt de thuisclub eerst_ (22 december 2026): de stand boven de balk en in de zin noemt de thuisclub eerst, en de zin noemt de clubs.
   De stukken, de kleuren en de breedte waarop de stand verschijnt, blijven zoals ze zijn.
 - **Later:** 23 december 2026 (#2452): de kop "Wedstrijdverloop" boven de balk is alleen nog voor een schermlezer.
+- **Later:** zie _De grijze staaf staat in licht op volle sterkte_ (26 december 2026): een stuk van een gelijkspel neemt in licht zijn hele kleur.

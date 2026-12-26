@@ -10,3 +10,4 @@
     In de rijen helpen de hoogte en de uitleg, in de balk de volgorde, de getallen en de zin.
 - **Waarom:** de kaart oogt rustiger.
 - **Alternatieven:** de kleuren houden.
+- **Later:** zie _De blauwen voor speeltijd zijn in licht een stap donkerder_ (26 december 2026): dit besluit is vervangen.

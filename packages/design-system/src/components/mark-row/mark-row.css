@@ -25,7 +25,7 @@
   }
 
   .hf-mark-row-mark {
-    color: var(--hf-chart-colour);
+    color: var(--hf-chart-text-colour, var(--hf-chart-colour));
     font-size: var(--hf-figure-font-size);
     font-weight: var(--hf-figure-font-weight);
     line-height: 1.25;
