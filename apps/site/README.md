@@ -939,8 +939,8 @@ Een lijst over alle seizoenen waarvan een kaart op een themapagina alleen het be
 - De balk onder het menu komt van een eigen route in `app/@subnav` en linkt zoals op de themapagina van alle seizoenen.
   Onder een thema met seizoenen is die route ook nodig omdat `[seizoen]` anders het woord neemt.
 - Een lijst onder Resultaten, Doelpunten of Rondom die alle seizoenen telt, heeft geen `alle` in haar adres.
-  Alleen `/wedstrijden/resultaten/alle/uitslagen` houdt `alle`, want de kaart met alle uitslagen van dit seizoen staat ook op Resultaten (#2615).
   Haar route in `app/@subnav` geeft de balk daarom zelf `allSeasonsSlug` als seizoen, zodat die "Alle seizoenen" aanhoudt.
+  Alleen `/wedstrijden/resultaten/alle/uitslagen` houdt `alle`, want de kaart met alle uitslagen van dit seizoen staat ook op Resultaten (#2615).
 - Een nieuwe lijstpagina staat in `src/pages.ts` en in de lijst van `e2e/pages.spec.ts`.
   Een lijstpagina per club (`/tegenstanders/<club>/doelpuntenmakers`, #727, en `/tegenstanders/<club>/uitslagen`, #2615) staat niet in `src/pages.ts` maar in de sitemap, die haar uit de lijst met clubs haalt, en in de lijst van `e2e/pages.spec.ts`.
 
