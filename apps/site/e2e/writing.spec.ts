@@ -6,6 +6,7 @@ import { checkPage } from './check-page'
 import { earlierSeasonSlug } from './earlier-season'
 import { liveReportMatchId } from './live-report'
 import { matchId, playedMatchId } from './matches'
+import { spellingPerson } from './persons'
 import { addPreviousLineUp, lineUpNames, opponentNames, previousLabel } from './previous-lineup'
 
 // Writes an article in the admin from start to end, with the text editor, as the editor of the
@@ -316,6 +317,23 @@ test('gives an author "niet gevonden" for an article of someone else, and a visi
   await context.clearCookies()
   await page.goto('/beheer/artikelen')
   await expect(page).toHaveURL(/\/beheer\/inloggen$/u)
+})
+
+test('keeps the focus on the notice of the spellings after two saves with the same outcome', async ({ page }) => {
+  const person = await spellingPerson()
+
+  try {
+    await page.goto(`/beheer/personen/${person.id}`)
+
+    for (const name of ['Verzonnen Schrijfwijze Een', 'Verzonnen Schrijfwijze Twee']) {
+      await page.getByLabel('Nieuwe schrijfwijze').fill(name)
+      await page.getByRole('button', { name: 'Schrijfwijze toevoegen' }).click()
+      await expect(page.getByRole('button', { name: `Verwijder ${name}` })).toBeVisible()
+      await expect(page.locator('#schrijfwijzen-melding')).toBeFocused()
+    }
+  } finally {
+    await person.remove()
+  }
 })
 
 for (const [name, javaScriptEnabled] of [

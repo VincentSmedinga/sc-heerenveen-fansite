@@ -65,10 +65,7 @@ export async function submitAddSpelling(
     return { error: spellingErrors[outcome], value }
   }
 
-  // `keer` is new after each save, so the focus goes to the notice again.
-  redirect(
-    `${personPath(id, { back: backPathOf(back), done: 'schrijfwijze-toegevoegd' })}&keer=${Date.now()}#schrijfwijzen-melding`,
-  )
+  redirect(`${personPath(id, { back: backPathOf(back), done: 'schrijfwijze-toegevoegd' })}#schrijfwijzen-melding`)
 }
 
 /**
@@ -230,5 +227,5 @@ export async function submitRemoveSpelling(personId: number, back: string | unde
   const outcome = await removeSpelling(db, userId, found.person, typeof key === 'string' ? key : '')
   const done = outcome === 'done' ? 'schrijfwijze-verwijderd' : 'schrijfwijze-was-weg'
 
-  redirect(`${personPath(id, { back: backPathOf(back), done })}&keer=${Date.now()}#schrijfwijzen-melding`)
+  redirect(`${personPath(id, { back: backPathOf(back), done })}#schrijfwijzen-melding`)
 }
