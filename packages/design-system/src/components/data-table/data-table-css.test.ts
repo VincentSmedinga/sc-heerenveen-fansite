@@ -435,3 +435,11 @@ describe('data-table.css', () => {
     })
   })
 })
+
+describe('a table of text with a column behind the button on a narrow phone (#2667)', () => {
+  it('has less padding between its columns, so it fits with every column open', () => {
+    expect(css).toMatch(
+      /@container hf-data-table-more \(inline-size < 17rem\) \{\s*\.hf-data-table-more \.hf-data-table-text :is\(th, td\) \{\s*padding-inline: var\(--hf-space-xs\);/u,
+    )
+  })
+})

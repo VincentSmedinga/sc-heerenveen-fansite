@@ -767,6 +767,19 @@
 
 @layer hf.components {
   /*
+   * A table of text with a column behind the button, in a narrow place such as a card on a phone
+   * of 320px, has less padding between its columns, so it fits when every column is open
+   * (#2667).
+   */
+  @container hf-data-table-more (inline-size < 17rem) {
+    .hf-data-table-more .hf-data-table-text :is(th, td) {
+      padding-inline: var(--hf-space-xs);
+    }
+  }
+}
+
+@layer hf.components {
+  /*
    * With all columns and less room than a table with large figures needs, as on a narrow
    * phone, a long score may break after its dash (`breaks` on the cell, such as the goals
    * for and against over all seasons), so the table is no wider than it has to be. Other
