@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 
 import { checkPage } from './check-page'
 import { earlierSeason, earlierSeasonSlug } from './earlier-season'
+import { holdScripts } from './held-scripts'
 import { hydrated } from './hydrated'
 
 const earlier = earlierSeason()
@@ -138,6 +139,76 @@ for (const { heading, path } of pickerPages) {
     })
   })
 }
+
+// The list can be used before the script of the site has run (#2658).
+test.describe('the season picker before the script has run', () => {
+  const path = '/spelers/doelpunten'
+  const address = `${path}?competitie=eredivisie`
+
+  test('goes to a season chosen then, once the script starts, and keeps the competition', async ({ page }) => {
+    const release = await holdScripts(page)
+    await page.goto(address, { waitUntil: 'commit' })
+    await listOf(page).selectOption(slug)
+    release()
+
+    await expect(page).toHaveURL(new RegExp(`${path}/${slug}\\?competitie=eredivisie$`))
+  })
+
+  test('waits for Enter after a choice by key', async ({ page }) => {
+    const release = await holdScripts(page)
+    await page.goto(path, { waitUntil: 'commit' })
+
+    const list = listOf(page)
+
+    await list.focus()
+    await page.keyboard.type(slug.slice(0, 4))
+    await expect(list).toHaveValue(slug)
+    release()
+    await hydrated(page)
+    await page.waitForTimeout(500)
+    expect(page.url()).toMatch(new RegExp(`${path}$`))
+    await expect(list).toHaveValue(slug)
+
+    await page.keyboard.press('Enter')
+
+    await expect(page).toHaveURL(new RegExp(`${path}/${slug}$`))
+  })
+
+  // A browser can fill the list with the last choice, without a `change`.
+  for (const arrive of ['the back button', 'a reload'] as const) {
+    test(`stays on the page after ${arrive}, also when the list is filled in`, async ({ page }) => {
+      await page.goto(path)
+      await hydrated(page)
+
+      const current = await listOf(page).inputValue()
+
+      await listOf(page).selectOption(slug)
+      await expect(page).toHaveURL(new RegExp(`${path}/${slug}$`))
+
+      let release: () => void
+
+      if (arrive === 'the back button') {
+        release = await holdScripts(page)
+        await page.goBack({ waitUntil: 'commit' })
+      } else {
+        await page.goto(path)
+        release = await holdScripts(page)
+        await page.reload({ waitUntil: 'commit' })
+      }
+
+      await expect(page).toHaveURL(new RegExp(`${path}$`))
+      await listOf(page).evaluate((select: HTMLSelectElement, value) => {
+        select.value = value
+      }, slug)
+      release()
+      await hydrated(page)
+
+      await expect(listOf(page)).toHaveValue(current)
+      await page.waitForTimeout(500)
+      expect(page.url()).toMatch(new RegExp(`${path}$`))
+    })
+  }
+})
 
 test.describe('the toolbar with the season picker', () => {
   for (const width of [300, 320, 390, 900]) {

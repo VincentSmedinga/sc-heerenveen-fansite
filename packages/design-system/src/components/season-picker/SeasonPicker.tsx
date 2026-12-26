@@ -4,6 +4,7 @@ import {
   type ChangeEvent,
   type ComponentPropsWithoutRef,
   type KeyboardEvent,
+  useEffect,
   useId,
   useRef,
   useSyncExternalStore,
@@ -15,6 +16,7 @@ import { Button } from '../button/Button'
 import { classNames } from '../classNames'
 import { Select } from '../select/Select'
 import { Text } from '../text/Text'
+import { recordEarlyChoice } from './recordEarlyChoice'
 
 export type SeasonPickerOption = {
   /** What the choice says, such as `2025/26`. */
@@ -84,6 +86,12 @@ export const choosesByKey = ({
  * choice made with a key waits for Enter, and a choice made with the mouse, a finger or the
  * open list sends at once. A choice that is not confirmed is put back when the list loses the
  * focus, so the list never shows a season the page does not.
+ *
+ * Before the script has run the list can already be used. A small script in the HTML of the
+ * server notes that (`recordEarlyChoice`), and when the picker starts it sends a choice that
+ * was made. A choice with a key that still waits for Enter stays and waits. Any other season
+ * that the list shows then, such as one the browser filled in after the back button, is put
+ * back to the season of the page.
  */
 export const SeasonPicker = ({
   action,
@@ -106,6 +114,44 @@ export const SeasonPicker = ({
   )
   // Whether the list is changing by a key that is held down now.
   const byKey = useRef(false)
+  const formRef = useRef<HTMLFormElement>(null)
+  // The season of the page, for the effect below, which runs only when the picker starts.
+  const pageValue = useRef(value)
+
+  useEffect(() => {
+    pageValue.current = value
+  }, [value])
+
+  useEffect(() => {
+    const listOf = () =>
+      formRef.current?.elements.namedItem('seizoen') as (HTMLSelectElement & { hfChoice?: 'key' | 'sent' }) | null
+    const list = listOf()
+    const choice = list?.hfChoice
+
+    if (list && list.value !== pageValue.current) {
+      if (choice === 'sent') {
+        list.form?.requestSubmit()
+      } else if (choice !== 'key') {
+        list.value = pageValue.current
+      }
+    }
+
+    // A page that comes back from the back/forward cache is as the visitor left it, with the
+    // season that they chose in the list. It shows the season of the page again.
+    const showPage = (event: PageTransitionEvent) => {
+      const shown = listOf()
+
+      if (event.persisted && shown) {
+        shown.value = pageValue.current
+      }
+    }
+
+    window.addEventListener('pageshow', showPage)
+
+    return () => {
+      window.removeEventListener('pageshow', showPage)
+    }
+  }, [])
 
   const choose = (event: ChangeEvent<HTMLSelectElement>) => {
     if (!byKey.current) {
@@ -145,6 +191,7 @@ export const SeasonPicker = ({
         autoComplete="off"
         className={classNames('hf-season-picker', className)}
         method="get"
+        ref={formRef}
       >
         {Object.entries(fields).map(([name, fieldValue]) => (
           <input key={name} name={name} type="hidden" value={fieldValue} />
@@ -192,6 +239,7 @@ export const SeasonPicker = ({
             {chosen.toLowerCase().includes(label.toLowerCase()) ? chosen : `${label} ${chosen}`}
           </p>
         )}
+        {!scripted && <script>{recordEarlyChoice}</script>}
       </form>
       {scripted && (
         <Text appearance="meta" className="hf-visually-hidden" id={hintId}>
