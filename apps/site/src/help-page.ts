@@ -1,4 +1,5 @@
 import { loadList } from './app/spelers/player-list-page'
+import { loadRatingList } from './app/spelers/player-ratings-page'
 import { reasonOf } from './errors'
 import { findStoryMatch } from './fans/stories'
 import { storyMatchName } from './fans/story-match'
@@ -82,7 +83,11 @@ async function lookUp(path: string, route: HelpRoute): Promise<HelpPage | undefi
     case 'player-list':
     case 'player-stories': {
       const loaded =
-        route.kind === 'player-list' ? await loadList(route.list, route.slug) : await loadPlayerPage(route.slug)
+        route.kind !== 'player-list'
+          ? await loadPlayerPage(route.slug)
+          : route.list === 'ratings'
+            ? await loadRatingList(route.slug)
+            : await loadList(route.list, route.slug)
 
       if (loaded.kind === 'found') {
         return { name: loaded.page.name, path }

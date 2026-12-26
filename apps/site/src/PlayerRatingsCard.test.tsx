@@ -7,6 +7,7 @@ describe('the card with the grades of the fans', () => {
   it('aligns the average of each last match to the end, under its header', () => {
     const html = renderToStaticMarkup(
       <PlayerRatingsCard
+        allHref="/spelers/jan-proefman/cijfers"
         matchHref={() => undefined}
         name="Jan Proefman"
         ratings={{
@@ -24,6 +25,7 @@ describe('the card with the grades of the fans', () => {
           oldSource: false,
           seasonOnly: false,
           seasons: [],
+          total: 1,
         }}
       />,
     )
@@ -44,6 +46,7 @@ describe('the card with the grades of the fans', () => {
     }
     const html = renderToStaticMarkup(
       <PlayerRatingsCard
+        allHref="/spelers/jan-proefman/cijfers"
         matchHref={() => '/wedstrijden/2026-27/testclub'}
         name="Jan Proefman"
         ratings={{
@@ -54,6 +57,7 @@ describe('the card with the grades of the fans', () => {
           oldSource: false,
           seasonOnly: false,
           seasons: [],
+          total: 2,
         }}
       />,
     )
@@ -65,5 +69,39 @@ describe('the card with the grades of the fans', () => {
     // Under the second one for the eye, and inside its link for a screen reader.
     expect(html).toContain('<span class="hf-visually-hidden">, Speelronde 20</span></a>')
     expect(html).not.toContain('Speelronde 1<')
+  })
+
+  it('ends with a link to every match when there are more than it lists (#2647)', () => {
+    const last = {
+      average: '7,4',
+      competition: 'Eredivisie' as const,
+      match: { goalsAgainst: 1, goalsFor: 2, home: true, opponent: 'Testclub' },
+      round: 'Speelronde 1',
+      season: '2026/27',
+      winner: false,
+    }
+    const render = (total: number) =>
+      renderToStaticMarkup(
+        <PlayerRatingsCard
+          allHref="/spelers/jan-proefman/cijfers"
+          matchHref={() => undefined}
+          name="Jan Proefman"
+          ratings={{
+            last: [1, 2, 3, 4, 5].map((id) => ({ ...last, id })),
+            oldSource: false,
+            seasonOnly: false,
+            seasons: [],
+            total,
+          }}
+        />,
+      )
+
+    expect(render(6)).toContain('href="/spelers/jan-proefman/cijfers"')
+    expect(
+      render(6)
+        .replaceAll(/<svg.*?<\/svg>/g, '')
+        .replaceAll(/<\/?span[^>]*>/g, ''),
+    ).toContain('Alle 6 wedstrijden met cijfers')
+    expect(render(5)).not.toContain('/cijfers"')
   })
 })

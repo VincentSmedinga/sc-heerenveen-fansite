@@ -736,7 +736,9 @@ async function checkSitemap(siteOrigin, { clubs: hasClubs }) {
   const reports = rest.filter((location) => location.startsWith(`${siteOrigin}/wedstrijden/`))
   const players = rest.filter((location) => /\/spelers\/[a-z0-9-]+$/u.test(location))
   const goalPages = rest.filter((location) => /\/spelers\/[a-z0-9-]+\/doelpunten$/u.test(location))
-  const listPages = rest.filter((location) => /\/spelers\/[a-z0-9-]+\/(assists|kaarten|de-nul)$/u.test(location))
+  const listPages = rest.filter((location) =>
+    /\/spelers\/[a-z0-9-]+\/(assists|cijfers|kaarten|de-nul)$/u.test(location),
+  )
   assert.equal(rest.length, clubs.length + reports.length + players.length + goalPages.length + listPages.length)
   assert.equal(
     clubs.includes(`${siteOrigin}/tegenstanders/testdorp-fc`),

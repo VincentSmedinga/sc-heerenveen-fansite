@@ -7,6 +7,7 @@ import {
   playerCardSlugs,
   playerCleanSheetSlugs,
   playerGoalSlugs,
+  playerRatingSlugs,
   playerSlugs,
 } from '@fansite/db/person-slugs'
 import { players, wikidataItems } from '@fansite/db/schema'
@@ -23,6 +24,7 @@ import { entryOfPerson } from './player-entries'
 import { type PlayerFixedFacts, playerFixedFacts } from './player-fixed-facts'
 import { introductionOfPerson, type PlayerIntroduction } from './player-introductions'
 import { type NameParts, personNameParts, splitPersonName } from './player-name'
+import { lastMatchesShown, minimumMatches, minimumRatings } from './player-ratings'
 
 /**
  * What the page of a player (`/spelers/<naam>`, #1079) shows. The later blocks of the page
@@ -175,6 +177,10 @@ export async function getPlayerCleanSheetSlugs(): Promise<string[]> {
 /** The slugs of now of every player with a page of goals (#2525), for the sitemap. */
 export async function getPlayerGoalSlugs(): Promise<string[]> {
   return playerGoalSlugs(getDatabase().db)
+}
+
+export async function getPlayerRatingSlugs(): Promise<string[]> {
+  return playerRatingSlugs(getDatabase().db, { lastMatchesShown, minimumMatches, minimumRatings })
 }
 
 /** The slugs of now of every player with a page, for the sitemap. */

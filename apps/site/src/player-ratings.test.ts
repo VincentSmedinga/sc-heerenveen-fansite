@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { gradeText, oneSeasonRatingPerPlayer, playerRatingsOf, type RatingRow } from './player-ratings'
+import {
+  gradeText,
+  oneSeasonRatingPerPlayer,
+  playerRatingListOf,
+  playerRatingsOf,
+  type RatingRow,
+} from './player-ratings'
 
 let nextMatch = 1
 
@@ -144,5 +150,47 @@ describe('oneSeasonRatingPerPlayer (#2430)', () => {
         .map((row) => row.id)
         .toSorted((a, b) => a - b),
     ).toEqual([2, 3, 5, 6])
+  })
+})
+
+describe('every rating of a player (#2647)', () => {
+  it('has each match that counts, per season, the newest first', () => {
+    const rows = [
+      row('2025/26', '2025-09-01', 6, 5),
+      row('2025/26', '2025-10-01', 7, 8),
+      row('2026/27', '2026-08-01', 8, 5),
+      // Too few ratings: not on the page.
+      row('2026/27', '2026-08-08', 9, 4),
+    ]
+    const list = playerRatingListOf(rows, new Set([rows[1]!.matchId]))
+
+    expect(
+      list?.seasons.map(({ count, matches, season }) => [
+        season,
+        count,
+        matches.map(({ events, match }) => [match.matchDate, events[0]?.average, events[0]?.winner]),
+      ]),
+    ).toEqual([
+      ['2026/27', 1, [['2026-08-01', '8,0', false]]],
+      [
+        '2025/26',
+        2,
+        [
+          ['2025-10-01', '7,0', true],
+          ['2025-09-01', '6,0', false],
+        ],
+      ],
+    ])
+  })
+
+  it('has nothing when no match counts', () => {
+    expect(playerRatingListOf([row('2026/27', '2026-08-01', 8, 4)], new Set())).toBeUndefined()
+  })
+
+  it('counts on the card the matches that the page lists', () => {
+    const rows = ['01', '02', '03', '04', '05', '06', '07'].map((day) => row('2026/27', `2026-08-${day}`, 7, 6))
+
+    expect(playerRatingsOf(rows, [], new Set())).toMatchObject({ total: 7 })
+    expect(playerRatingsOf(rows, [], new Set())?.last).toHaveLength(5)
   })
 })

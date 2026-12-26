@@ -31,10 +31,11 @@ export type PlayerAside = {
   /** The matches in Europe, from the line-ups, and how many of them in the Champions League. */
   europe: undefined | { championsLeague: number; matches: number; partial: boolean }
   /**
-   * The clubs he scored against most, each with at least two goals: four places, cut as every
-   * top list (see `cutTopPlaces`), so a group on the edge that is too large is `left` out.
+   * The clubs he scored against at least twice, the most first (`all`), with those of the first
+   * four places, cut as every top list (see `cutTopPlaces`), so a group on the edge that is too
+   * large is `left` out of them.
    */
-  opponents: TopCut<AsideOpponent>
+  opponents: TopCut<AsideOpponent> & { all: AsideOpponent[] }
 }
 
 const championsLeague: readonly Competition[] = ['Champions League']
@@ -149,8 +150,8 @@ function competitionsOf(
   }
 }
 
-/** The clubs he scored against at least twice, the most first: four places (#2611). */
-function opponentsOf(goals: readonly AsideGoal[]): TopCut<AsideOpponent> {
+/** The clubs he scored against at least twice, the most first, and the top four (#2611). */
+function opponentsOf(goals: readonly AsideGoal[]): PlayerAside['opponents'] {
   const clubs = new Map<string, AsideOpponent>()
 
   // The goals run oldest first, so the name that stays is the one of the newest match.
@@ -170,7 +171,9 @@ function opponentsOf(goals: readonly AsideGoal[]): TopCut<AsideOpponent> {
     .filter((club) => club.goals >= minimumRepeats)
     .sort((first, second) => second.goals - first.goals || first.name.localeCompare(second.name, 'nl'))
 
-  return cutTopPlaces(ranked, (club) => ranked.findIndex((other) => other.goals === club.goals) + 1, {
+  const top = cutTopPlaces(ranked, (club) => ranked.findIndex((other) => other.goals === club.goals) + 1, {
     places: opponentPlaces,
   })
+
+  return { ...top, all: ranked }
 }

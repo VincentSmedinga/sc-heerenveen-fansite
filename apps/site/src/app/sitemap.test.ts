@@ -12,6 +12,7 @@ const {
   getPlayerCardSlugs,
   getPlayerCleanSheetSlugs,
   getPlayerGoalSlugs,
+  getPlayerRatingSlugs,
   getPlayerSlugs,
   getPublishedArticles,
   loadArchive,
@@ -23,6 +24,7 @@ const {
   getPlayerCardSlugs: vi.fn(),
   getPlayerCleanSheetSlugs: vi.fn(),
   getPlayerGoalSlugs: vi.fn(),
+  getPlayerRatingSlugs: vi.fn(),
   getPlayerSlugs: vi.fn(),
   getPublishedArticles: vi.fn(),
   loadArchive: vi.fn(),
@@ -45,6 +47,7 @@ vi.mock('../player-page', () => ({
   getPlayerCardSlugs,
   getPlayerCleanSheetSlugs,
   getPlayerGoalSlugs,
+  getPlayerRatingSlugs,
   getPlayerSlugs,
   playerAddress: (slug: string) => `/spelers/${slug}`,
 }))
@@ -64,6 +67,7 @@ const notInSitemap: string[] = [
   '/spelers/[seizoen]/assists',
   '/spelers/[seizoen]/kaarten',
   '/spelers/[seizoen]/de-nul',
+  '/spelers/[seizoen]/cijfers',
   '/wedstrijden/[seizoen]/[wedstrijd]/tribune',
   '/beheer',
   '/beheer/accounts',
@@ -224,7 +228,9 @@ beforeEach(() => {
   getAllReportAddresses.mockResolvedValue([])
   getPlayerSlugs.mockReset()
   getPlayerSlugs.mockResolvedValue([])
-  for (const slugs of [getPlayerGoalSlugs, getPlayerAssistSlugs, getPlayerCardSlugs, getPlayerCleanSheetSlugs]) {
+  const lists = [getPlayerGoalSlugs, getPlayerAssistSlugs, getPlayerCardSlugs, getPlayerCleanSheetSlugs]
+
+  for (const slugs of [...lists, getPlayerRatingSlugs]) {
     slugs.mockReset()
     slugs.mockResolvedValue([])
   }
@@ -373,12 +379,14 @@ describe('sitemap', () => {
     getPlayerAssistSlugs.mockResolvedValue(['piet-pietersen'])
     getPlayerCardSlugs.mockResolvedValue(['jan-de-vries'])
     getPlayerCleanSheetSlugs.mockResolvedValue(['kees-keeper'])
+    getPlayerRatingSlugs.mockResolvedValue(['jan-de-vries'])
 
     expect((await sitemap()).slice(pages.length)).toEqual([
       { url: 'https://sc.heerenveen.org/spelers/jan-de-vries/doelpunten' },
       { url: 'https://sc.heerenveen.org/spelers/piet-pietersen/assists' },
       { url: 'https://sc.heerenveen.org/spelers/jan-de-vries/kaarten' },
       { url: 'https://sc.heerenveen.org/spelers/kees-keeper/de-nul' },
+      { url: 'https://sc.heerenveen.org/spelers/jan-de-vries/cijfers' },
     ])
   })
 

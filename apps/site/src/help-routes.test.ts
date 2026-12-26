@@ -81,6 +81,7 @@ describe('helpRouteOf', () => {
     ['/wedstrijden/2026-27/2026-11-01-fc-twente/tribune', 'match-stories'],
     ['/spelers/jan-de-vries', 'player'],
     ['/spelers/jan-de-vries/de-nul', 'player-list'],
+    ['/spelers/jan-de-vries/cijfers', 'player-list'],
     ['/spelers/jan-de-vries/tribune', 'player-stories'],
     ['/tegenstanders/ado-den-haag', 'club'],
     ['/tegenstanders/ado-den-haag/doelpuntenmakers', 'club-scorers'],

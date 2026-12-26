@@ -82,7 +82,7 @@ const meta = preview.meta({
     children: {
       control: false,
       description:
-        'Een tabel, een `PredictionList`, een `PlayerList` of een `List` met lijnen met alle regels, met de legenda.',
+        'Een tabel, een `PredictionList`, een `PlayerList`, een `FigureList` of een `List` met lijnen met alle regels, met de legenda.',
     },
     closedNote: {
       control: 'text',

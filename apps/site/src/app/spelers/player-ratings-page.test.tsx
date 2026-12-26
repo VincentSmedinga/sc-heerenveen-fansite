@@ -1,0 +1,105 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { loadPlayerPage, type PlayerPage } from '#src/player-page'
+import { type PlayerRatingList, readPlayerRatingList } from '#src/player-ratings'
+import { loadPlayerSeasonFacts } from '#src/player-seasons'
+import { getReportAddresses } from '#src/report-data'
+import { withoutIcons } from '#src/without-icons'
+
+import { loadRatingList, PlayerRatingsPageView } from './player-ratings-page'
+
+// Only the queries are replaced: the page and its counting are the real ones.
+vi.mock('#src/player-page', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  loadPlayerPage: vi.fn(),
+}))
+vi.mock('#src/player-ratings', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  readPlayerRatingList: vi.fn(),
+}))
+vi.mock('#src/player-seasons', () => ({ loadPlayerSeasonFacts: vi.fn() }))
+vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('./player-page', () => ({
+  readMatchAddresses: vi.fn(async () => new Map()),
+  readPlayerCredit: vi.fn(async () => null),
+  readSeasonsWithPage: vi.fn(async () => []),
+}))
+
+// Every player and match is made up.
+const player = { name: 'Jan de Vries', personId: 1, slug: 'jan-de-vries' } as PlayerPage
+
+const match = (id: number, competition: 'Eredivisie' | 'KNVB Beker', season: string, matchDate: string) => ({
+  competition,
+  goalsAgainst: 1,
+  goalsFor: 2,
+  home: true,
+  id,
+  matchDate,
+  neutral: false,
+  opponent: 'Testclub',
+  round: `Speelronde ${id}`,
+  season,
+})
+
+const list: PlayerRatingList = {
+  oldSource: true,
+  seasons: [
+    {
+      count: 2,
+      incomplete: false,
+      matches: [
+        { events: [{ average: '8,1', winner: true }], match: match(2, 'Eredivisie', '2003/04', '2003-10-01') },
+        { events: [{ average: '6,4', winner: false }], match: match(1, 'KNVB Beker', '2003/04', '2003-09-01') },
+      ],
+      season: '2003/04',
+    },
+  ],
+}
+
+const render = async (query: Record<string, string> = {}) =>
+  withoutIcons(
+    renderToStaticMarkup(await PlayerRatingsPageView({ searchParams: Promise.resolve(query), slug: 'jan-de-vries' })),
+  )
+
+beforeEach(() => {
+  vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
+  vi.mocked(readPlayerRatingList).mockResolvedValue(list)
+  vi.mocked(loadPlayerSeasonFacts).mockRejectedValue(new Error('not needed'))
+  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
+  vi.spyOn(console, 'error').mockImplementation(() => undefined)
+})
+
+describe('the page with every rating of a player (#2647)', () => {
+  it('has each season with its matches, the grade and the tag, and leads back to the card', async () => {
+    const html = await render()
+
+    expect(html).toContain('>Cijfers van de fans voor Jan de Vries</h1>')
+    expect(html).toContain('href="/spelers/jan-de-vries#cijfers-van-supporters"')
+    expect(html).toMatch(/<h2[^>]*>2003\/04<\/h2>/)
+    expect(html).toContain('2 wedstrijden')
+    expect(html.indexOf('Cijfer 8,1')).toBeLessThan(html.indexOf('Cijfer 6,4'))
+    expect(html.match(/>Uitblinker</g)).toHaveLength(1)
+    expect(html).toContain('Cijfers van bezoekers van de Fansite, 2001 tot 2007.')
+  })
+
+  it('counts only the matches of the chosen competition', async () => {
+    const html = await render({ competitie: 'beker' })
+
+    expect(html).toContain('Cijfer 6,4')
+    expect(html).not.toContain('Cijfer 8,1')
+    expect(html).toContain('1 wedstrijd')
+  })
+
+  it('has no page for a player whose card does not link to it', async () => {
+    vi.mocked(readPlayerRatingList).mockResolvedValue(undefined)
+
+    await expect(loadRatingList('jan-de-vries')).resolves.toEqual({ kind: 'unknown' })
+  })
+
+  it('says that reading failed', async () => {
+    vi.mocked(readPlayerRatingList).mockRejectedValue(new Error('connect ECONNREFUSED'))
+
+    await expect(loadRatingList('jan-de-vries')).resolves.toMatchObject({ kind: 'error' })
+  })
+})
