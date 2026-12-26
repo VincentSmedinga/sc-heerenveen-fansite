@@ -26,6 +26,9 @@ export const matchesPath = '/wedstrijden'
  */
 export const resultsPath = '/wedstrijden/resultaten'
 
+/** The page with every score of all seasons, where the long card Uitslagen geteld leads. */
+export const allScoresPath = `${resultsPath}/alle/uitslagen`
+
 /** The same for the theme page Doelpunten. */
 export const goalsPath = '/wedstrijden/doelpunten'
 

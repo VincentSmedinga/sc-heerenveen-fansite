@@ -1165,6 +1165,7 @@ Ze heeft acht delen:
   De plek van een uitkomst zonder uitslag blijft leeg.
   Is er te weinig plaats, zoals op 320 pixels of met grote tekst, dan staan er minder naast elkaar.
   De tabellen eindigen met de regel met het aantal wedstrijden ("81 wedstrijden.").
+  Een lange kaart wordt ingekort en linkt naar _De pagina's met alle uitslagen_.
   De balk en de legenda zijn verborgen voor een schermlezer, die de zin "12 gewonnen, 4 gelijk en 3 verloren." hoort.
   Met minder dan vier wedstrijden staat die zin in plaats van de balk.
   `ClubScoreCountsCard` in `src/OpponentViews.tsx` geeft hem dezelfde wedstrijden als de samenvatting (`meetingsOf`), dus de aantallen kloppen met de rij Totaal, voor beide keuzes van de schakelaar; een bekerwedstrijd die door strafschoppen werd beslist, telt als winst of als verlies.
@@ -1248,6 +1249,23 @@ Ze is een lijstpagina (`ListPage`, zie _Lijstpagina's_) en de kaart "Doelpuntenm
 - De pagina staat in de sitemap voor elke club met minstens `clubScorersMinimum` gespeelde wedstrijden (`src/app/sitemap.ts`).
   De balk onder het menu markeert Tegenstanders (een eigen route in `app/@subnav/tegenstanders/[club]/doelpuntenmakers`).
 - `pnpm test:a11y` ziet haar bij `testdorp-fc`: `e2e/older-meetings.ts` geeft de oudere wedstrijden tegen die club scorers, zodat negen spelers scoorden en de top 5 er een weglaat.
+
+### De pagina's met alle uitslagen
+
+Heeft een van de drie tabellen van Uitslagen geteld meer dan 12 rijen (`isLongScoreList` in `src/matches.ts`), dan is de kaart over alle seizoenen, of die van een club, ingekort (#2615).
+De kaart van één seizoen is altijd heel.
+
+- Elke tabel toont haar 5 vaakste uitslagen (`topWithTies` in `src/top-with-ties.ts`).
+  Uitslagen die even vaak voorkomen als de vijfde, blijven staan als het er samen hoogstens drie zijn.
+  Zijn het er meer, dan zegt een laatste regel dat, zoals "en 8 andere uitslagen, elk 1×" (`others` van `DataTable`), of "29 uitslagen, elk 1×" als er niets boven staat.
+- De kaart eindigt met een link, zoals "Alle 53 uitslagen" of "Alle 29 uitslagen tegen Ajax".
+  Het getal telt elke uitslag één keer, ook een gelijke stand die door strafschoppen in twee tabellen staat.
+  De afbeelding van de deelknop toont de regel en niet de link.
+- `/wedstrijden/resultaten/alle/uitslagen` en `/tegenstanders/<club>/uitslagen` zijn lijstpagina's (`ListPage`) met dezelfde balk en tabellen, zonder afkappen (`ScoreCountsBody` in `src/MatchViews.tsx`).
+  Ze hebben geen schakelaar: de keuze van competitie komt mee in de link, en de regel onder de tabellen noemt haar ("81 wedstrijden, in de Eredivisie.").
+- De pagina van een club bestaat alleen als haar kaart over alle wedstrijden wordt ingekort (`hasScoreList`).
+  Bij een andere of onbekende club, en bij een onbekende `?competitie=`, is het "niet gevonden".
+  De sitemap vraagt hetzelfde aan `hasScoreList`.
 
 ## De keuze van de competitie
 

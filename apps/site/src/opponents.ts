@@ -263,6 +263,9 @@ export const hasClubScorers = (matches: readonly PublicClubMatch[]) =>
  */
 export const clubScorersAddress = (slug: string) => `${opponentsPath}/${slug}/doelpuntenmakers`
 
+/** The address of the page with every score against a club (see `hasScoreList`). */
+export const clubScoresAddress = (slug: string) => `${opponentsPath}/${slug}/uitslagen`
+
 /** What a list of meetings comes to: how many were won, drawn and lost, and the goals. */
 export function tallyOf(meetings: readonly Meeting[]): Tally {
   const tally = emptyTally()

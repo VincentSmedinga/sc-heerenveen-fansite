@@ -5,8 +5,9 @@ import { getDatabase } from '../database'
 import { reasonOf } from '../errors'
 import { monthPath } from '../fans/fantest'
 import { loadArchive } from '../fans/fantest-months'
+import { type AllMatch, getAllMatches, hasScoreList } from '../matches'
 import { urlOf } from '../metadata'
-import { clubScorersAddress, clubScorersMinimum, getClubRecords, opponentsPath } from '../opponents'
+import { clubScorersAddress, clubScorersMinimum, clubScoresAddress, getClubRecords, opponentsPath } from '../opponents'
 import { pages } from '../pages'
 import {
   playerAssistsListAddress,
@@ -30,7 +31,8 @@ export const dynamic = 'force-dynamic'
 
 /**
  * The pages of the site, the published articles, the page of each club we played and, for a
- * club we played at least `clubScorersMinimum` times, its page of scorers, the page of
+ * club we played at least `clubScorersMinimum` times, its page of scorers, for a club whose
+ * card of scores is a long one (`hasScoreList`) its page with every score, the page of
  * each match that has one, the page of each player of ours (#1079), the list pages of each
  * player who has one (#2525, #2526) and the months of the
  * Fankwis (#1480), as addresses and nothing else. Without the database the sitemap
@@ -59,6 +61,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   } catch (error) {
     console.error(`Could not read the clubs for the sitemap: ${reasonOf(error)}`)
+  }
+
+  // The page with every score is there for the clubs whose card is a long one (#2615).
+  try {
+    const perClub = new Map<string, AllMatch[]>()
+
+    for (const match of await getAllMatches()) {
+      const slug = match.clubSlug
+
+      if (slug !== null) {
+        perClub.set(slug, [...(perClub.get(slug) ?? []), match])
+      }
+    }
+
+    for (const [slug, matches] of perClub) {
+      if (hasScoreList(matches)) {
+        entries.push({ url: urlOf(clubScoresAddress(slug)) })
+      }
+    }
+  } catch (error) {
+    console.error(`Could not read the matches for the sitemap: ${reasonOf(error)}`)
   }
 
   try {
