@@ -145,16 +145,19 @@ De kaart "Basisspelers per positie" op `/spelers/speeltijd/2009-10` en de kolom 
 De werklijst `/beheer/spelers/kwaliteit/personen/snel` heeft de verzonnen personen zonder linie of land nodig (`e2e/persons.ts`).
 `pnpm --filter site test-data` zet ze in de database van je `.env`, en `pnpm --filter site test-data --remove` haalt ze er weer uit.
 Gebruik daarvoor de database waarmee je ontwikkelt, niet die van de controle of van de hosting.
+`node scripts/worktree-env.js run --database --` ervoor geeft een opdracht in een worktree de database van die worktree, ook bij `--remove`.
+In een gewone checkout verandert het niets.
+Ook de site heeft het nodig: zonder leest `node` de gedeelde `fansite` uit de `.env`.
 Vanuit de root:
 
 ```sh
 docker compose up -d --wait
 pnpm build
-pnpm db:migrate
-pnpm db:seed
-pnpm --filter site test-data
+node scripts/worktree-env.js run --database -- pnpm db:migrate
+node scripts/worktree-env.js run --database -- pnpm db:seed
+node scripts/worktree-env.js run --database -- pnpm --filter site test-data
 pnpm --filter site assemble .next/screenshots
-HOSTNAME=127.0.0.1 pnpm --filter site exec node --env-file-if-exists=../../.env .next/screenshots/apps/site/server.js
+HOSTNAME=127.0.0.1 pnpm --filter site exec node ../../scripts/worktree-env.js run --database -- node --env-file-if-exists=../../.env .next/screenshots/apps/site/server.js
 ```
 
 Zet de gegevens erin vóór je de site start: de homepage bewaart haar koppen vijf minuten.
