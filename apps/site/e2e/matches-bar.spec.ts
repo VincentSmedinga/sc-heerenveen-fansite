@@ -107,7 +107,7 @@ test.describe('the menu and the bar of Wedstrijden without JavaScript', () => {
     await expect(menu(page).locator('.hf-navigation-bar').getByRole('link')).toHaveText([
       'Doelpunten',
       'Speeltijd',
-      'Historie',
+      'Selecties',
       'Overzicht',
       'Zoeken',
     ])
