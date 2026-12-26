@@ -243,6 +243,11 @@ describe('ShowAll', () => {
     const print = css.slice(css.indexOf('@layer hf.print'))
 
     expect(print).toMatch(/@media print \{\s*\.hf-show-all \.hf-show-all-button \{\s*display: none;/u)
+    // The note goes where the button goes: without script (hidden unless scripting is on) and
+    // on paper (#2653).
+    expect(css).toMatch(/\n {2}\.hf-show-all \.hf-show-all-note \{\s*display: none;/u)
+    expect(css).toMatch(/@media \(scripting: enabled\) \{\s*\.hf-show-all \.hf-show-all-note \{\s*display: block;/u)
+    expect(print).toMatch(/\.hf-show-all \.hf-show-all-note \{\s*display: none;/u)
   })
 
   it('leaves the button out of the image of a card', () => {
