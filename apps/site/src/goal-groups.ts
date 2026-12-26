@@ -28,12 +28,6 @@ export const lines = [
   ['doelman', 'Doelmannen'],
 ] as const satisfies readonly (readonly [PlayerPosition, string])[]
 
-/**
- * The first season of the card Per linie over all seasons: since then we know the line of the
- * scorer of every goal. Of the seasons before it we miss the line of many.
- */
-export const firstSeasonOfLines = '2010/11'
-
 /** How many countries the card Doelpunten per land shows. Its list page shows them all. */
 export const countriesShown = 5
 

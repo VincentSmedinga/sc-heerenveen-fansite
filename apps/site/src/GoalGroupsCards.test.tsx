@@ -87,11 +87,21 @@ describe('GoalsPerLineCard', () => {
     expect(html).not.toContain('De linie van de doelpuntenmaker.')
   })
 
-  it('says that it counts since 2010/11 over all seasons, also when a line is missing', () => {
-    expect(renderLines(lineGroups, {})).toContain('Geteld sinds 2010/11.')
-    expect(renderLines({ ...lineGroups, total: 12 }, {})).toContain(
-      'Sinds 2010/11 kennen we niet van elk doelpunt de linie.',
+  it('says nothing of a first season over all seasons', () => {
+    const html = renderLines(lineGroups, {})
+
+    expect(html).toContain(
+      '<p class="hf-text-meta">De linie van de doelpuntenmaker. Eigen doelpunten tellen niet mee.</p>',
     )
+    expect(html).not.toMatch(/sinds/i)
+  })
+
+  it('is only a sentence over all seasons when we do not know the line of every goal', () => {
+    const html = renderLines({ ...lineGroups, total: 12 }, {})
+
+    expect(html).toContain('<p>Niet van elk doelpunt kennen we de linie.</p>')
+    expect(html).not.toContain('hf-split-bar')
+    expect(html).not.toContain('van aanvallers')
   })
 
   it('is a sentence without goals, with the competition it counts', () => {

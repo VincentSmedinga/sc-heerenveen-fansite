@@ -95,21 +95,36 @@ describe('the page /wedstrijden/doelpunten/alle', () => {
     expect(html).toContain('action="/wedstrijden/doelpunten/kies"')
   })
 
-  it('has the card Per linie with the goals since 2010/11 only, and leaves it out without a known line (#2688)', async () => {
+  it('has the card Per linie with the goals of every season, and leaves it out without a known line (#2694)', async () => {
     expect(await render()).not.toContain('per-linie')
 
     const [scored] = themeMatches.flatMap((match) => match.goals).filter((goal) => goal.ours && !goal.ownGoal)
     const goalsOf = (personId: number, count: number) => Array.from({ length: count }, () => ({ ...scored!, personId }))
     vi.mocked(getAllMatches).mockResolvedValue([
-      { ...matches[0]!, goals: goalsOf(2, 3), season: '2009/10' },
+      { ...matches[0]!, goals: goalsOf(2, 3), season: '1990/91' },
       { ...matches[0]!, goals: goalsOf(1, 4), season: '2010/11' },
+    ])
+    vi.mocked(getPersonTraits).mockResolvedValue(
+      new Map([
+        [1, { country: null, line: 'aanvaller' }],
+        [2, { country: null, line: 'verdediger' }],
+      ]),
+    )
+
+    expect(cardOf(await render(), 'per-linie')).toContain('4 doelpunten van aanvallers en 3 van verdedigers.')
+  })
+
+  it('asks for the line of every goal of the chosen competition only, over all seasons (#2694)', async () => {
+    const [scored] = themeMatches.flatMap((match) => match.goals).filter((goal) => goal.ours && !goal.ownGoal)
+    const goalsOf = (personId: number, count: number) => Array.from({ length: count }, () => ({ ...scored!, personId }))
+    vi.mocked(getAllMatches).mockResolvedValue([
+      { ...matches[0]!, competition: 'Eredivisie', goals: goalsOf(1, 4), season: '2010/11' },
+      { ...matches[0]!, competition: 'KNVB Beker', goals: goalsOf(2, 1), season: '1990/91' },
     ])
     vi.mocked(getPersonTraits).mockResolvedValue(new Map([[1, { country: null, line: 'aanvaller' }]]))
 
-    const card = cardOf(await render(), 'per-linie')
-
-    expect(card).toContain('4 doelpunten van aanvallers.')
-    expect(card).toContain('Geteld sinds 2010/11.')
+    expect(cardOf(await render(), 'per-linie')).toContain('Niet van elk doelpunt kennen we de linie.')
+    expect(cardOf(await render({ competitie: 'eredivisie' }), 'per-linie')).toContain('4 doelpunten van aanvallers.')
   })
 
   it('counts every season in the three key figures, since the first season', async () => {
