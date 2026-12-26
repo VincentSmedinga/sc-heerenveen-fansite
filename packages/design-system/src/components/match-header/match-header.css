@@ -2,8 +2,9 @@
  * The head of the page of a match. From 19 rem, a phone, the names stand left and right, the
  * home club on the left, and the result is large in the middle with the outcome under it. On a
  * narrower place, as with large text, each club has its name and its goals on a line with its
- * scorers under it (the goals under the name when its longest word needs the line), and the outcome and the words about extra time come after both. Below
- * 40 rem the scorers are under the names and the result, each list on half of the width. The
+ * scorers under it (the goals under the name when its longest word needs the line), and the
+ * outcome and the words about extra time come after both. Below 40 rem the scorers are under the
+ * names and the result, each list on half of the width. The
  * width is that of the place the header is in, such as a card, and not of the screen. The
  * result takes the colour of the outcome from the classes of match.css (.hf-match-win,
  * .hf-match-loss and .hf-match-draw). The line with the day and the competition is above the
