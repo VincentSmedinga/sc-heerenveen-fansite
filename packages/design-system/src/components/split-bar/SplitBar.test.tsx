@@ -13,6 +13,34 @@ const results = (wins: number, draws: number, losses: number) =>
     { count: losses, tone: 'negative' },
   ] as const
 
+describe('SplitBar with counts that are together below 1', () => {
+  const grown = (ours: number, theirs: number) => {
+    const { container } = render(
+      <SplitBar
+        numbers
+        parts={[
+          { count: ours, tone: 'ours' },
+          { count: theirs, tone: 'theirs' },
+        ]}
+        showEmpty
+      />,
+    )
+
+    return [...container.querySelectorAll<HTMLElement>('.hf-split-bar-part')].map((part) =>
+      Number(part.style.getPropertyValue('--hf-split-bar-count')),
+    )
+  }
+
+  it('fills the whole bar, each part by its share', () => {
+    expect(grown(0.75, 0)).toEqual([1, 0])
+    expect(grown(0.5, 0.25)).toEqual([0.5 / 0.75, 0.25 / 0.75])
+  })
+
+  it('keeps the counts as they are from 1 together', () => {
+    expect(grown(0.75, 0.5)).toEqual([0.75, 0.5])
+  })
+})
+
 describe('SplitBar with showEmpty', () => {
   const pair = (ours: number, theirs: number) =>
     [
