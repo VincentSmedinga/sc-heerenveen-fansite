@@ -17,7 +17,7 @@ import {
 } from '@fansite/db/schema'
 import { nameInFront, shownAppearanceName } from '@fansite/db/shown-name'
 import { tookPart } from '@fansite/db/took-part'
-import { minutesPlayed } from '@fansite/shared/match-report'
+import { cardsCounted, minutesPlayed } from '@fansite/shared/match-report'
 import { and, count, countDistinct, eq, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm'
 import { cache } from 'react'
 
@@ -131,7 +131,7 @@ export type PlayerSeason = {
   playedHow: PlayedHow | undefined
   /** The number he wore before `shirtNumber`, when it changed during the season. */
   previousShirtNumber?: number | undefined
-  /** The red cards, and the yellow-red cards. */
+  /** The matches in which he got a red or a yellow-red card. */
   red: number | undefined
   /** The matches of the season that have a report with a line-up. */
   reportedMatches: number
@@ -143,7 +143,7 @@ export type PlayerSeason = {
   source: SeasonSource
   /** The matches in which he was in the line-up. */
   started: number | undefined
-  /** The yellow cards, and the yellow-red cards. */
+  /** The matches in which he got a yellow card, also one that turned red later. */
   yellow: number | undefined
 }
 
@@ -730,7 +730,7 @@ export async function readPlayerSeasonFacts(
 
   return {
     appearances: appearances.map((appearance) => {
-      const kinds = cardsOf(appearance.id)
+      const counted = cardsCounted(cardsOf(appearance.id))
 
       return {
         cameOn: cameOnIds.has(appearance.id),
@@ -739,11 +739,11 @@ export async function readPlayerSeasonFacts(
           .map(({ kind, minute, stoppageMinutes }) => ({ kind, minute, stoppage: stoppageMinutes })),
         goalsAgainst: appearance.goalsAgainst ?? 0,
         match: matchOf(appearance),
-        red: kinds.includes('rood') || kinds.includes('geel-rood'),
+        red: counted.red === 1,
         season: appearance.season,
         starter: appearance.starter,
         substituted: wentOff.has(appearance.id),
-        yellow: kinds.includes('geel') || kinds.includes('geel-rood'),
+        yellow: counted.yellow === 1,
       }
     }),
     assistGivers,

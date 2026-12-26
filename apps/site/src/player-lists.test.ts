@@ -83,7 +83,7 @@ const summary = (seasons: readonly { count: number; incomplete: boolean; season:
   seasons.map(({ count, incomplete, season }) => [season, count, incomplete])
 
 describe('cardSeasonsOf', () => {
-  it('counts the two yellow cards of one match as one card, and keeps a yellow before a red', () => {
+  it('shows two yellow cards of one match as one line that counts for two, and keeps a yellow before a red', () => {
     const [season] = cardSeasonsOf(
       facts({
         appearances: [
@@ -103,7 +103,7 @@ describe('cardSeasonsOf', () => {
       }),
     )
 
-    expect(season?.count).toBe(3)
+    expect(season?.count).toBe(4)
     expect(season?.matches.map(({ events }) => events.map(({ kind }) => kind))).toEqual([
       ['geel', 'rood'],
       ['geel-rood'],

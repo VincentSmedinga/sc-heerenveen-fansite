@@ -4,6 +4,7 @@ import type { MatchReport, ReportMatch } from './match-report.ts'
 
 import {
   blockingIssues,
+  cardsCounted,
   checkMatchReport,
   fieldPlayers,
   formationChoices,
@@ -112,6 +113,17 @@ function withShootout(change: (kicks: Kick[], report: MatchReport) => void = () 
 
   return report
 }
+
+describe('cardsCounted', () => {
+  it('counts the cards of one player in one match as at most 1 yellow and 1 red', () => {
+    expect(cardsCounted([])).toEqual({ red: 0, yellow: 0 })
+    expect(cardsCounted(['geel'])).toEqual({ red: 0, yellow: 1 })
+    expect(cardsCounted(['geel', 'geel-rood'])).toEqual({ red: 1, yellow: 1 })
+    expect(cardsCounted(['geel-rood'])).toEqual({ red: 1, yellow: 1 })
+    expect(cardsCounted(['geel', 'rood'])).toEqual({ red: 1, yellow: 1 })
+    expect(cardsCounted(['rood'])).toEqual({ red: 1, yellow: 0 })
+  })
+})
 
 describe('the shoot-out', () => {
   it('passes kicks that add up to the result of the series, without a warning', () => {

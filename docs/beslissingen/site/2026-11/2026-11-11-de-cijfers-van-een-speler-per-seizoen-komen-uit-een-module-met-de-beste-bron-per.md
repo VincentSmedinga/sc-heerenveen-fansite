@@ -16,3 +16,4 @@
 - **Waarom:** vijf blokken tonen dezelfde getallen, en twee manieren om ze te tellen geven vroeg of laat twee uitkomsten.
   De bronnen verschillen per seizoen sterk (de opstellingen van 1992/93 tot en met 2005/06, daarna alleen verslagen, en de tabel van Wikipedia voor het huidige seizoen), dus de regel moet op één plek staan.
 - **Alternatieven:** elk blok telt zelf uit de database (dubbel werk en verschillende uitkomsten); de tabel van Wikipedia eerst (het lijkt compleet, maar telt alleen twee competities en heeft geen basis en kaarten).
+- **Later:** zie _Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart_ (26 december 2026, #2638): geel en daarna geel-rood in een wedstrijd telt als 1 gele en 1 rode kaart, niet als 2 gele.

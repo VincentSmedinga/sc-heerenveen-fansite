@@ -2233,7 +2233,7 @@ await withEmptyDatabase((database) =>
       /<th class="hf-numeric" scope="col">.*?>geel<.*?<th class="hf-numeric" scope="col">.*?>rood</s,
     )
     assert.match(cardsCard, /<th scope="row">.*?Boerema/s)
-    assert.match(cardsCard, /Een geel-rode kaart telt als een gele en een rode\./)
+    assert.match(cardsCard, /Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart\./)
     // The three cards of the goals are on Doelpunten, not here (#2311).
     for (const id of ['assists', 'invallers-die-scoorden', 'betrokken']) {
       assert.ok(!playingTimeHtml.includes(`aria-labelledby="${id}"`), `${id} is on Doelpunten`)
