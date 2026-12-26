@@ -17,7 +17,7 @@ export type CupSeason<Match extends SeasonMatch = AllMatch> = {
    * undefined when we did not go out or don't know how.
    */
   outIn: string | undefined
-  /** How far we got, as the line Beker of Seizoen says it. */
+  /** How far we got. */
   progress: SeasonProgress
   season: string
 }

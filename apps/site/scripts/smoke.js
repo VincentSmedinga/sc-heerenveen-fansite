@@ -1532,7 +1532,7 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(seasonThemeHtml, /Meer van/)
     assert.deepEqual(
       [...seasonThemeHtml.matchAll(/<span class="hf-key-figure-label">([^<]+)<\/span>/g)].map(([, label]) => label),
-      ['plek in de Eredivisie', 'wedstrijden in de Eredivisie', 'punten'],
+      ['plek in de Eredivisie', 'punten', 'wedstrijden in de Eredivisie'],
     )
     assert.match(seasonThemeHtml, /<form [^>]*action="\/wedstrijden\/verloop\/kies"/)
     assert.doesNotMatch(seasonThemeHtml, /Alle seizoenen|aria-label="Welke wedstrijden"/)

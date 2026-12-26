@@ -114,11 +114,11 @@ describe('the page /wedstrijden/verloop/2025-26', () => {
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-side)')
   })
 
-  it('has the place, the matches and the points of the league as its key figures', async () => {
+  it('has the place, the points and the matches of the league as its key figures', async () => {
     expect(keyFiguresOf(await render())).toEqual([
       '8e plek in de Eredivisie, in de eindstand',
-      '34 wedstrijden in de Eredivisie, gespeeld in 2025/26',
       '51 punten, in de Eredivisie',
+      '34 wedstrijden in de Eredivisie, gespeeld in 2025/26',
     ])
   })
 

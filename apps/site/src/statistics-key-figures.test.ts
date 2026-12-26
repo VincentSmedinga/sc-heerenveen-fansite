@@ -178,19 +178,19 @@ describe('the key figures of the theme page Verloop', () => {
     }) as PublicStandingsRow
   const past = { current: false, season: '1990/91' }
 
-  it('has the place, the matches and the points of our row of the table', () => {
+  it('has the place, the points and the matches of our row of the table', () => {
     // The table counts every match of the league, also one we have no result of, and has the
     // points as they were given: 2 for a win in 1990/91.
     expect(text(seasonKeyFigures([row('Ajax', 1), ours()], tally(), 'Eredivisie', past))).toEqual([
       '17e plek in de Eredivisie, in de eindstand',
-      '34 wedstrijden in de Eredivisie, gespeeld in 1990/91',
       '24 punten, Met 3 voor winst: 33, in de Eredivisie',
+      '34 wedstrijden in de Eredivisie, gespeeld in 1990/91',
     ])
   })
 
   it('says the points with 3 for a win until 1994/95, and nothing about it from 1995/96 on', () => {
     const points = (season: string) =>
-      text(seasonKeyFigures([ours()], tally(), 'Eredivisie', { current: false, season }))[2]
+      text(seasonKeyFigures([ours()], tally(), 'Eredivisie', { current: false, season }))[1]
 
     expect(points('1994/95')).toBe('24 punten, Met 3 voor winst: 33, in de Eredivisie')
     expect(points('1995/96')).toBe('24 punten, in de Eredivisie')
@@ -199,7 +199,7 @@ describe('the key figures of the theme page Verloop', () => {
   it('says that the place is that of the table of now in the current season', () => {
     const figures = seasonKeyFigures([ours()], tally(), 'Eredivisie', { current: true, season: '2026/27' })
 
-    expect(text(figures).slice(0, 2)).toEqual([
+    expect([text(figures)[0], text(figures)[2]]).toEqual([
       '17e plek in de Eredivisie, in de stand',
       '34 wedstrijden in de Eredivisie, gespeeld dit seizoen',
     ])
@@ -208,7 +208,7 @@ describe('the key figures of the theme page Verloop', () => {
   it('names the Eerste divisie in the labels of the place and the matches in such a season', () => {
     const figures = seasonKeyFigures([ours({ competition: 'Eerste divisie', played: 1 })], tally(), 'Eredivisie', past)
 
-    expect(figures.slice(0, 2).map(({ label }) => label)).toEqual([
+    expect([figures[0]?.label, figures[2]?.label]).toEqual([
       'plek in de Eerste divisie',
       'wedstrijd in de Eerste divisie',
     ])
@@ -218,18 +218,18 @@ describe('the key figures of the theme page Verloop', () => {
     const figures = seasonKeyFigures([ours({ points: 1, pointsDeducted: 2 })], tally(), 'Eredivisie', past)
 
     // 9 wins and 6 draws: 33 points with 3 for a win, less the 2 taken off.
-    expect(text(figures)[2]).toBe('1 punt, Met 3 voor winst: 31, in de Eredivisie, na 2 punten aftrek')
+    expect(text(figures)[1]).toBe('1 punt, Met 3 voor winst: 31, in de Eredivisie, na 2 punten aftrek')
   })
 
   it('counts the results of the league with the points of the season and no place, without a row of ours with a match', () => {
     for (const standings of [[], [row('Ajax', 1)], [ours({ played: 0 })]]) {
       // 15 wins and 10 draws: 40 points with two for a win, and 55 with three.
       expect(text(seasonKeyFigures(standings, tally(), 'Eerste divisie', past))).toEqual([
-        '39 wedstrijden in de Eerste divisie, gespeeld in 1990/91',
         '40 punten, Met 3 voor winst: 55, in de Eerste divisie',
+        '39 wedstrijden in de Eerste divisie, gespeeld in 1990/91',
       ])
       expect(
-        text(seasonKeyFigures(standings, tally(), 'Eerste divisie', { current: false, season: '1995/96' }))[1],
+        text(seasonKeyFigures(standings, tally(), 'Eerste divisie', { current: false, season: '1995/96' }))[0],
       ).toBe('55 punten, in de Eerste divisie')
     }
   })

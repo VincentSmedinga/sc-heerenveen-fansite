@@ -5,7 +5,7 @@ import { seasonFromSlug } from '#src/seasons'
 export const dynamic = 'force-dynamic'
 
 /**
- * The bar of Seizoen of another season (see `cardShortcuts`). An address that isn't a season
+ * The bar of Verloop of another season (see `cardShortcuts`). An address that isn't a season
  * has no bar, and the current season is sent to the address without one by the page.
  */
 export default async function Shortcuts({ params }: { params: Promise<{ seizoen: string }> }) {

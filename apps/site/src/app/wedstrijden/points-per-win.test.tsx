@@ -177,7 +177,7 @@ describe('the pages of a season until 1994/95', () => {
   it('has the same total in Vorm as the points of the table in the key figures', async () => {
     const html = await seasonPage.season('1994/95')
 
-    expect(keyFiguresOf(html).at(-1)).toBe('3 punten, Met 3 voor winst: 4, in de Eredivisie')
+    expect(keyFiguresOf(html).at(1)).toBe('3 punten, Met 3 voor winst: 4, in de Eredivisie')
     // The points per round add up to the figure.
     expect(rowsOf(cardOf(html, 'vorm')).reduce((total, [, , points]) => total + Number(points), 0)).toBe(3)
   })
@@ -185,7 +185,7 @@ describe('the pages of a season until 1994/95', () => {
   it('counts the same points in the key figure when the table has no row of ours', async () => {
     serve({ ...seasonData('1994/95', 3), standings: [] })
 
-    expect(keyFiguresOf(await seasonPage.season('1994/95')).at(-1)).toBe(
+    expect(keyFiguresOf(await seasonPage.season('1994/95')).at(0)).toBe(
       '3 punten, Met 3 voor winst: 4, in de Eredivisie',
     )
   })
@@ -234,7 +234,7 @@ describe('the pages of a season from 1995/96 on', () => {
     ])
     expect(textOf(chart)).toContain('W winst (3 punten)')
     expect(rowsOf(chart).map(([, , points]) => points)).toEqual(['3', '1'])
-    expect(keyFiguresOf(season).at(-1)).toBe('4 punten, in de Eredivisie')
+    expect(keyFiguresOf(season).at(1)).toBe('4 punten, in de Eredivisie')
     expect(rowsOf(cardOf(results, 'hoe-de-wedstrijden-verlopen'))[0]).toEqual(['Wij', '2', '1', '1', '0', '4'])
     expect(keyFiguresOf(results)).toContain(
       '2,00 punten per wedstrijd, 3 voor winst en 1 voor gelijk, in de Eredivisie',

@@ -50,7 +50,7 @@ export const winStreaksCard = { id: 'zegereeksen', name: 'Zegereeksen' } as cons
  */
 export const scorersCard = { id: 'doelpuntenmakers', name: 'Doelpuntenmakers' } as const
 
-/** The name and the anchor of the card with our place after each round, on Seizoen. */
+/** The name and the anchor of the card with our place after each round, on Verloop. */
 export const placePerRoundCard = { id: 'verloop-op-de-ranglijst', name: 'Verloop op de ranglijst' } as const
 
 /**

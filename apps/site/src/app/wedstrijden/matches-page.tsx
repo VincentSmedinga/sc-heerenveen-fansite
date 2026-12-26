@@ -147,7 +147,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   // the link to our place after each round.
   const leagueResults = current || data.standings.length > 0 ? await leagueResultsOfSeason(data) : undefined
   const lastFive = current ? lastFiveOfSeason(data, leagueResults, (await getNameBook()).identityOf) : undefined
-  // Seizoen has the card Verloop op de ranglijst by this same rule; without it, no link.
+  // Verloop has the card Verloop op de ranglijst by this same rule; without it, no link.
   const hasPlacePerRound = leagueResults !== undefined && (await hasPlacePerRoundCard(data, leagueResults))
   const lastFiveShown = lastFive !== undefined && parseStandingsView(standingsChoice) === 'last-five'
   const coachesCard = coachesCardOf(data.coaches.length)
@@ -358,7 +358,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
 }
 
 /**
- * Whether Seizoen has the card Verloop op de ranglijst of the season, by the rule of that page
+ * Whether Verloop has the card Verloop op de ranglijst of the season, by the rule of that page
  * (`placeLines`). When the names of the clubs can't be read, there is no link to the card: the
  * error is logged.
  */
@@ -426,7 +426,7 @@ async function reportAddressesOf(season: string) {
   }
 }
 
-/** The link under the results to the card with the course of the season, on Seizoen. */
+/** The link under the results to the card with the form of the season, on Verloop. */
 function SeasonCourseLink({ href }: { href: string }) {
   return <CardLink href={href}>Het verloop van het seizoen</CardLink>
 }

@@ -563,7 +563,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Het lopende seizoen staat alleen.
   De cijfers van de grafiek staan als tekst in "Per speelronde".
   De pagina leest `?competitie=` niet.
-  De drie kerngetallen (`seasonKeyFigures`) zijn van de competitie: onze plek, de gespeelde wedstrijden en de punten.
+  De drie kerngetallen (`seasonKeyFigures`) zijn van de competitie: onze plek, de punten en de gespeelde wedstrijden.
   Ze komen uit onze rij van de stand, die ook de wedstrijden telt waarvan we de uitslag niet kennen en de punten geeft zoals ze waren: 2 voor winst tot 1995, na aftrek.
   Zonder rij met een gespeelde wedstrijd tellen ze de uitslagen, met de punten voor winst van dat seizoen en zonder plek.
 - **Historie** (`app/wedstrijden/historie`): de kaart Seizoen voor seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links De seizoenen (`SeasonsCard`), Per competitie en Zegereeksen en rechts Resultaten per hoofdtrainer, Mijlpalen, de kaart "Eredivisie sinds 1990/91" en de kaart "Records".

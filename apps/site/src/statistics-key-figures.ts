@@ -471,14 +471,14 @@ export function resultsKeyFigures(
 
 /**
  * The key figures of the theme page Verloop, all of the league of the season: our place, the
- * matches, how many we won, drew and lost, and the points. The labels of the place and the
- * matches name the league. The four come from our row of the table (`standings`), which counts
- * every match of the league, also one we have no result of, and has the points as they were
- * given: 2 for a win until 1995, less any points taken off. Without a row of ours with a match,
- * they are counted from the results (`total`, of the league `league`), with the points for a
- * win that the season gave, and there is no place. Under the points of a season until 1994/95
- * stands what they would have been with 3 for a win, less the same points taken off, so that a
- * visitor can put an old season beside a new one. Without both there are no figures.
+ * points and the matches played. The labels of the place and the matches name the league. The
+ * three come from our row of the table (`standings`), which counts every match of the league,
+ * also one we have no result of, and has the points as they were given: 2 for a win until 1995,
+ * less any points taken off. Without a row of ours with a match, they are counted from the
+ * results (`total`, of the league `league`), with the points for a win that the season gave,
+ * and there is no place. Under the points of a season until 1994/95 stands what they would have
+ * been with 3 for a win, less the same points taken off, so that a visitor can put an old
+ * season beside a new one. Without both there are no figures.
  */
 export function seasonKeyFigures(
   standings: readonly PublicStandingsRow[],
@@ -506,17 +506,17 @@ export function seasonKeyFigures(
       ? []
       : [{ figure: `${ours.position}e`, label: `plek ${scope}`, note: current ? 'in de stand' : 'in de eindstand' }]),
     {
-      figure: formatNumber(played),
-      label: `${played === 1 ? 'wedstrijd' : 'wedstrijden'} ${scope}`,
-      note: current ? 'gespeeld dit seizoen' : `gespeeld in ${season}`,
-    },
-    {
       figure: formatNumber(points),
       label: points === 1 ? 'punt' : 'punten',
       note:
         deducted === 0
           ? pointsScope
           : `${pointsScope}, na ${formatNumber(deducted)} ${deducted === 1 ? 'punt' : 'punten'} aftrek`,
+    },
+    {
+      figure: formatNumber(played),
+      label: `${played === 1 ? 'wedstrijd' : 'wedstrijden'} ${scope}`,
+      note: current ? 'gespeeld dit seizoen' : `gespeeld in ${season}`,
     },
   ]
 }
