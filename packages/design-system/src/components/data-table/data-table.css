@@ -468,13 +468,19 @@
       grid-row: span 2;
     }
 
-    /* A header, a label and a count never break: "Verlies", "11–0" and "138×" stay whole. */
+    /* A label and a count never break: "11–0" and "138×" stay whole. */
     & :is(.hf-data-table-marked, th, td) {
       white-space: nowrap;
     }
 
+    /*
+     * The header of a table breaks only when it doesn't fit, as with more room between the
+     * letters (WCAG 1.4.12): it never falls over the table beside it.
+     */
     & thead th:first-child {
       hyphens: manual;
+      overflow-wrap: anywhere;
+      white-space: normal;
     }
 
     /* The room between the tables is their gap: the outer cells add none of their own. */

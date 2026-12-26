@@ -232,8 +232,14 @@ describe('data-table.css', () => {
     expect(css).toMatch(/& > :first-child \{\s*grid-row: span 2;/u)
   })
 
-  it('never breaks a header, a label or a count in such a group, such as the score 11–0', () => {
+  it('never breaks a label or a count in such a group, such as the score 11–0', () => {
     expect(css).toMatch(/& :is\(\.hf-data-table-marked, th, td\) \{\s*white-space: nowrap;/u)
+  })
+
+  it('breaks a header of such a group only when it does not fit, as with more letter spacing', () => {
+    expect(css).toMatch(
+      /& thead th:first-child \{\s*hyphens: manual;\s*overflow-wrap: anywhere;\s*white-space: normal;/u,
+    )
   })
 
   it('lets a long score break after its dash in a table with all its columns and little room, also without JavaScript', () => {

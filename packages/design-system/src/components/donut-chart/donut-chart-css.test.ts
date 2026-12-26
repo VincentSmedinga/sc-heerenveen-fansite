@@ -176,7 +176,7 @@ describe('donut-chart.css', () => {
     expect(css).toMatch(/> \.hf-donut-chart-bare \{\s*flex-basis: 9rem;/u)
     // A column of the group of tables is as wide as a row (see data-table.css): the same sum.
     expect(css).toMatch(
-      /flex: 999 1 calc\(\(var\(--hf-data-table-group-row, 8\) \* 1ch \+ 2\.125rem\) \* 3 \+ 2 \* var\(--hf-space-l\)\);/u,
+      /flex: 999 1 calc\(\(var\(--hf-data-table-group-row, 8\) \* 1ch \+ 2\.125rem\) \* 3 \+ 2 \* var\(--hf-space-m\)\);/u,
     )
   })
 
