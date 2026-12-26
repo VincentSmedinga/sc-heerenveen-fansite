@@ -6,5 +6,6 @@
   - Bij sorteren op speler of doelpunten staat de rij onderaan.
   - Eigen doelpunten tellen niet mee, en het oordeel gaat over het hele seizoen.
   - De records tellen wat we kennen, zoals voorheen.
-- **Waarom:** we weten niet wie het was. In 2007/08 kennen we de maker van 16 van de 104 doelpunten.
+- **Waarom:** we weten niet wie het was.
+  In 2007/08 kennen we de maker van 16 van de 104 doelpunten.
 - **Alternatieven:** de naam met een sterretje, zoals een seizoen boven de grens dat niet compleet is.
