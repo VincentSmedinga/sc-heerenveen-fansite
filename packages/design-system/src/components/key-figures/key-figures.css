@@ -137,12 +137,29 @@
   }
 
   /*
-   * A figure with words, such as 1.907 van de 2.573, wraps at a space when the card is too
-   * narrow for it on one line.
+   * A figure such as 1.907 van de 2.573: the first number is as large as any figure with as
+   * many characters, and the rest is as large as the word below, on the same baseline. The
+   * rest goes to the next line as a whole when there is no room beside the number.
    */
-  .hf-key-figure-number-words {
-    text-wrap: balance;
-    white-space: normal;
+  .hf-key-figure-counted {
+    display: block;
+    font-size: var(--hf-body-font-size);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-name-font-weight);
+    line-height: var(--hf-body-line-height);
+  }
+
+  .hf-key-figure-counted > .hf-key-figure-number {
+    display: inline;
+  }
+
+  .hf-key-figure-of {
+    display: inline-block;
+  }
+
+  /* "de" stays with its number. */
+  .hf-key-figure-whole {
+    white-space: nowrap;
   }
 
   .hf-key-figure-label {
@@ -150,6 +167,10 @@
     font-size: var(--hf-body-font-size);
     font-weight: var(--hf-name-font-weight);
     line-height: var(--hf-body-line-height);
+  }
+
+  .hf-key-figures-compact .hf-key-figure-counted {
+    font-size: var(--hf-meta-font-size);
   }
 
   .hf-key-figures-compact .hf-key-figure-label {

@@ -6,3 +6,4 @@
   Op een telefoon staan ze twee aan twee, vanaf een breder scherm naast elkaar.
 - **Waarom:** een kop per getal zou de kopstructuur van de pagina van een speler vullen met cijfers, en een lijst zegt hoeveel getallen er zijn.
 - **Alternatieven:** `DescriptionList` (dan leest de schermlezer term en omschrijving los van elkaar, en het getal is niet groot); een tegel per getal (`Tile` is een link naar een andere pagina).
+- **Later:** zie _Bij een kerngetal "x van y" is x groot en "van y" klein_ (26 december 2026, #2637): in zo'n getal is alleen x groot.
