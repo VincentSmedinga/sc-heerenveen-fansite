@@ -27,7 +27,7 @@ const Below = ({ children }: { children: ReactNode }) => (
 )
 
 /**
- * The card "Mijlpalen" of the theme page Historie (#1824): a row for each round number of
+ * The card "Mijlpalen" of the theme page Records (#1824): a row for each round number of
  * matches, wins and goals in the Eredivisie that we have reached, in the order of the card,
  * with the match in which we reached it and its day in a grey line under it. A row says only
  * the number and what it counts, such as "1.000e wedstrijd" (#1998). Under the table one line
@@ -64,7 +64,7 @@ export function MilestonesCard({
   const seasons = new Set(matches.map((match) => match.season))
 
   return (
-    <Card aria-labelledby={milestonesCard.id} shareable={imageCredit(true, { since }, matches)}>
+    <Card aria-labelledby={milestonesCard.id} shareable={imageCredit(true, { since }, matches)} surface="soft">
       <Heading anchor id={milestonesCard.id} level={2}>
         {milestonesCard.name}
       </Heading>

@@ -8,3 +8,4 @@
 - **Alternatieven:** de dag in de naam van de link zetten (dat verandert `Match` op elke pagina); een aparte link "Het verslag" onder de wedstrijd (een tweede vorm naast `Match`).
 - **Later:** sinds 26 december 2026 eindigt de naam van de link naar een gespeelde wedstrijd op de dag (#2667).
   Zo heten twee wedstrijden met dezelfde uitslag niet hetzelfde.
+- **Later:** zie _Records is een eigen pagina onder Wedstrijden_ en de beslissingen erbij (26 december 2026): de kaart Records heet Uitschieters, en de zegereeksen staan in Reeksen (#2702).

@@ -28,3 +28,4 @@
   Van vóór 1990 hebben we geen wedstrijden, dus "de 1.000e" is geen clubrecord.
 - **Alternatieven:** ook de Eerste divisie tellen (de 1.000e valt dan in 2019/20); de schakelaar volgen en bij Alles en Europa te weinig tellen; alleen de zes grootste mijlpalen; dezelfde twaalf zonder de regel met de volgende; één zin boven de tabel in plaats van "sinds 1990/91" in elke rij; de wedstrijd raden bij een seizoen met ontbrekende uitslagen.
 - **Later:** zie _Mijlpalen noemt de Eredivisie en het seizoen één keer, en de dag staat onder de wedstrijd_ (7 december 2026): een rij zegt niet meer "sinds 1990/91", dat staat één keer onder de tabel, en de dag staat onder de wedstrijd in plaats van achter "Toon meer"; de rijen, de telling en de regel "Volgende" blijven.
+- **Later:** zie _Records is een eigen pagina onder Wedstrijden_ en de beslissingen erbij (26 december 2026): Mijlpalen staat op Records, in de smalle kolom (#2702).

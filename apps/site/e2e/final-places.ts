@@ -10,7 +10,7 @@ import path from 'node:path'
  * off, and of 1990/91, each with the row of Testdorp FC below it, so the card "De plek van
  * <club> en de onze" on the page of that club has seasons to show. With the made-up table of
  * this season (see standings.ts) and of the season before it (see earlier-season.ts) the card
- * "Seizoen voor seizoen" of /wedstrijden/historie has a real line. The row of 1990/91 makes
+ * "Onze plek per seizoen" of /wedstrijden/historie has a real line. The row of 1990/91 makes
  * the chart begin there, so it has a place for every season since, and every head coach of the
  * seed has a stretch in it (see coach-slices.spec.ts). A season that already has a table (a
  * development database that imported one) keeps it. The checks put the rows in before the

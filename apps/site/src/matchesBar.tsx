@@ -12,6 +12,7 @@ import {
   europePath,
   goalsPath,
   historyPath,
+  recordsPath,
   resultsPath,
   type SearchParams,
   seasonThemePath,
@@ -20,10 +21,20 @@ import { allSeasonsAddress, allSeasonsSlug, seasonAddress, seasonFromSlug } from
 
 /** The sub-page of Wedstrijden that the visitor is on, or none (the page of a season). */
 export type MatchesSubpage =
-  'around' | 'cup' | 'europe' | 'goals' | 'history' | 'opponents' | 'results' | 'search' | 'season' | undefined
+  | 'around'
+  | 'cup'
+  | 'europe'
+  | 'goals'
+  | 'history'
+  | 'opponents'
+  | 'records'
+  | 'results'
+  | 'search'
+  | 'season'
+  | undefined
 
 /** The pages that count every season and have no season below them. */
-const alwaysAllSeasons: readonly MatchesSubpage[] = ['cup', 'europe', 'history']
+const alwaysAllSeasons: readonly MatchesSubpage[] = ['cup', 'europe', 'history', 'records']
 
 /**
  * The bar of Wedstrijden for the page the visitor is on, built on the server from the address:
@@ -50,14 +61,14 @@ export async function MatchesBar({
 }
 
 /**
- * The links in the bar under the main menu while the visitor is on Wedstrijden: the seven theme
+ * The links in the bar under the main menu while the visitor is on Wedstrijden: the eight theme
  * pages, Tegenstanders and Zoeken. A link keeps the season and the choice of competition of the
  * page, where the page it goes to has them. Verloop, Resultaten, Doelpunten and Rondom keep the
  * season, as the main menu does for Wedstrijden and Spelers (see SiteNavigation). From a page
  * of all seasons, Resultaten, Doelpunten and Rondom go to all seasons too, and Verloop, which
- * has no such page, to the current season. Resultaten, Doelpunten, Rondom, Historie and
- * Tegenstanders keep the choice of competition, which is in the address of the page
- * (`?competitie=eredivisie`). Zoeken has its own filters and keeps nothing.
+ * has no such page, to the current season. Resultaten, Doelpunten, Rondom, Records,
+ * Historie and Tegenstanders keep the choice of competition, which is in the address of the
+ * page (`?competitie=eredivisie`). Zoeken has its own filters and keeps nothing.
  */
 export function matchesBarItems({
   allSeasons = false,
@@ -80,10 +91,11 @@ export function matchesBarItems({
     { current: current === 'season', href: ofSeason(seasonThemePath), label: 'Verloop' },
     { current: current === 'results', href: ofScope(resultsPath), label: 'Resultaten' },
     { current: current === 'goals', href: ofScope(goalsPath), label: 'Doelpunten' },
-    { current: current === 'around', href: ofScope(aroundPath), label: 'Rondom' },
+    { current: current === 'records', href: `${recordsPath}${query}`, label: 'Records' },
     { current: current === 'history', href: `${historyPath}${query}`, label: 'Historie' },
     { current: current === 'cup', href: cupPath, label: 'Beker' },
     { current: current === 'europe', href: europePath, label: 'Europa' },
+    { current: current === 'around', href: ofScope(aroundPath), label: 'Rondom' },
     { current: current === 'opponents', href: `${opponentsPath}${query}`, label: 'Tegenstanders' },
     // The search keeps no choice of competition: it has filters of its own.
     { current: current === 'search', href: matchSearchPath, label: 'Zoeken' },

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { AllMatch } from './matches'
 
-import { RecordsCard } from './AllSeasonsCards'
+import { AllSeasonsExtremesCard } from './AllSeasonsCards'
 import { ExtremesCard } from './MatchViews'
 import { withoutIcons } from './without-icons'
 
@@ -30,11 +30,13 @@ const match = (status: PublicMatch['status'], goals: null | number): AllMatch =>
 const now = new Date('2026-12-01T12:00:00Z')
 
 const both = (matches: AllMatch[]) => [
-  withoutIcons(renderToStaticMarkup(<RecordsCard competition="all" matches={matches} now={now} since="1990/91" />)),
+  withoutIcons(
+    renderToStaticMarkup(<AllSeasonsExtremesCard competition="all" matches={matches} now={now} since="1990/91" />),
+  ),
   withoutIcons(renderToStaticMarkup(<ExtremesCard competition="all" matches={matches} now={now} season="2007/08" />)),
 ]
 
-describe('the two cards Records', () => {
+describe('the two cards Uitschieters', () => {
   it('put the details of a match under the clubs and say how many results we do not know', () => {
     for (const html of both([match('played', 2), match('result_unknown', null)])) {
       expect(html.indexOf('hf-match-clubs')).toBeLessThan(html.indexOf('hf-match-when'))

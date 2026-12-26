@@ -4,16 +4,16 @@ import { expect, type Page, test } from '@playwright/test'
 import { plotWidths } from '../src/name-plots'
 import { textSpacing } from './check-page'
 
-// The head coaches slice the chart Seizoen voor seizoen, and the rows of their names are worked
-// out on the server for the plot at the smallest width of each step of the chart (see
+// The head coaches slice the chart Onze plek per seizoen, and the rows of their names are
+// worked out on the server for the plot at the smallest width of each step of the chart (see
 // src/name-plots.ts and src/nameRows.ts). That only holds while the layout of the chart gives
 // the plot those widths, and while the names, in the real font, stay clear of each other, also
-// with the text size of the browser at 200% and with the text spacing of WCAG 1.4.12. The
-// unit tests can't see either.
+// with the text size of the browser at 200% and with the text spacing of WCAG 1.4.12. The unit
+// tests can't see either.
 
 const path = '/wedstrijden/historie'
 
-const card = (page: Page) => page.getByRole('region', { name: 'Seizoen voor seizoen' })
+const card = (page: Page) => page.getByRole('region', { name: 'Onze plek per seizoen' })
 const list = (page: Page) => card(page).locator('.hf-player-list-row')
 const button = (page: Page) => card(page).locator('.hf-show-all-button')
 

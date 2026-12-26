@@ -82,7 +82,7 @@ import {
   topScorersOf,
 } from './matches'
 import { MatchSearchLink, rowLinkText } from './MatchSearchLink'
-import { coachesCardOf, scoreCountsCard, scorersCard } from './matchShortcuts'
+import { coachesCardOf, extremesCard, scoreCountsCard, scorersCard } from './matchShortcuts'
 import { splitPersonName } from './player-name'
 import { cleanSheetsSentence, noCleanSheetSentence } from './players-top'
 import { type PointsCount, threePoints } from './points'
@@ -302,7 +302,9 @@ export const noRecordsSentence = (
     matches.map((match) => match.competition),
   )}.`
 
-/** The sentence of both cards Records about the matches of which we don't know the result. */
+/**
+ * The sentence of both cards Uitschieters about the matches of which we don't know the result.
+ */
 export const missingResults = (
   matches: readonly Pick<PublicMatch, 'competition' | 'status'>[],
   choice: CompetitionChoice,
@@ -316,17 +318,18 @@ export const missingResults = (
 }
 
 /**
- * The card Records of a season, on the theme page Resultaten, with the extremes of the matches
- * that are counted: the biggest win and loss, the match with the most goals, and our earliest
- * and our last goal. Each is a pair of a `DescriptionList`: the term is only the name of the
- * line, and the description is the `Match`, with the clubs first and its competition, round and
- * day under them. For a goal a small line with the minute and the player comes between the two.
- * The thin line of a pair is above the name, so the name stays with its match. A line without a
- * match is left out, and the card doesn't say so. The first three lines count every played
- * match and the two goals the matches whose goals are known; under the list a line says what
- * we miss: results we don't know, and the matches without known goals. Without a played match
- * it is a sentence (`noRecordsSentence`) and no list.
- * Its heading and anchor are those of the card Records of all seasons (`RecordsCard`).
+ * The card Uitschieters of a season, on the theme page Verloop, with the extremes of the
+ * matches that are counted: the biggest win and loss, the match with the most goals, and our
+ * earliest and our last goal. Each is a pair of a `DescriptionList`: the term is only the name
+ * of the line, and the description is the `Match`, with the clubs first and its competition,
+ * round and day under them. For a goal a small line with the minute and the player comes
+ * between the two. The thin line of a pair is above the name, so the name stays with its match.
+ * A line without a match is left out, and the card doesn't say so. The first three lines count
+ * every played match and the two goals the matches whose goals are known; under the list a line
+ * says what we miss: results we don't know, and the matches without known goals. Without a
+ * played match it is a sentence (`noRecordsSentence`) and no list. Its heading and anchor are
+ * those of the card of all seasons (`AllSeasonsExtremesCard`). On Verloop, which counts every
+ * match of the season, the last line says so.
  */
 export function ExtremesCard({
   competition,
@@ -356,9 +359,9 @@ export function ExtremesCard({
   const shown = lines.flatMap(({ goal, match, name }) => (match === undefined ? [] : [{ goal, match, name }]))
 
   return (
-    <Card aria-labelledby="records" shareable={imageCredit(played > 0, season, matches)} surface="soft">
-      <Heading anchor id="records" level={2}>
-        Records
+    <Card aria-labelledby={extremesCard.id} shareable={imageCredit(played > 0, season, matches)} surface="soft">
+      <Heading anchor id={extremesCard.id} level={2}>
+        {extremesCard.name}
       </Heading>
       {played === 0 ? (
         <Text>{noRecordsSentence(matches, competition, season === undefined ? 'dit seizoen' : season)}</Text>
@@ -386,6 +389,7 @@ export function ExtremesCard({
             ))}
           </DescriptionList>
           <DataLine
+            limits={competition === 'all' ? ['alle wedstrijden'] : []}
             missing={[
               missingResults(matches, competition, played),
               known > 0 && missingData(known, played, 'het vroegste en laatste doelpunt'),

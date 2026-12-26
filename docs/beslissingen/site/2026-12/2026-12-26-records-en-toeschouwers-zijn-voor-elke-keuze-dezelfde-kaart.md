@@ -9,3 +9,4 @@
     Bij alle seizoenen staat Scheidsrechters in Nederland onder Toeschouwers, en staan de Europese scheidsrechters en Stadions in de smalle kolom.
 - **Waarom:** de regels van Records passen bij de snede, en een grafiek heeft ruimte nodig.
 - **Alternatieven:** bij Records beide alle regels, of alleen de gedeelde; Toeschouwers in de smalle kolom of onderaan de brede.
+- **Later:** zie _Records is een eigen pagina onder Wedstrijden_ en de beslissingen erbij (26 december 2026): de kaart Records heet Uitschieters: die van een seizoen staat op Verloop en die van alle seizoenen op Records, nu wit (#2702).

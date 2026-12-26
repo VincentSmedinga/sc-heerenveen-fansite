@@ -273,7 +273,7 @@ const pastLeagueResults = cacheForKey(pastSeasonPeriod, loadLeagueResults)
 const currentFormations = cacheForKey(currentSeasonPeriod, (season) => listSeasonFormations(getDatabase().db, season))
 const pastFormations = cacheForKey(pastSeasonPeriod, (season) => listSeasonFormations(getDatabase().db, season))
 
-/** One season of the card "Seizoen voor seizoen": our place, or none without a table. */
+/** One season of the card "Onze plek per seizoen": our place, or none without a table. */
 export type FinalPlace = {
   /** Whether this is the season that is going on, whose table is not final. */
   now: boolean
@@ -1904,7 +1904,7 @@ export type SeasonCrowd = {
   tooFew: boolean
 }
 
-/** What the card Records of all seasons shows, and what it is based on. */
+/** What the cards Uitschieters and Reeksen of all seasons show, and what it is based on. */
 export type SeasonRecords = {
   /** The played matches with a score that the choice counts. */
   played: number
@@ -1916,7 +1916,7 @@ export type SeasonRecords = {
   winless: RecordStreak | undefined
 }
 
-/** A series of wins in a row for the card Zegereeksen (see `winStreaksOf`). */
+/** A series of wins in a row for the card Reeksen (see `winStreaksOf`). */
 export type WinStreak = {
   /** The wins of the series, the oldest first: at least two. */
   matches: (AllMatch & LeagueMatch)[]
@@ -2025,10 +2025,11 @@ export function attendanceRecordsOf<T extends AttendanceMatch = PublicMatch>(
 }
 
 /**
- * The records of all seasons for the card Records, from the played matches with a score that
- * the choice counts (see `playedMatchesOf`): the longest run without a loss and without a win,
- * each with its seasons, and how often a shoot-out decided a match, and how often we won it.
- * The biggest win and loss and the match with the most goals come from `extremesOf`.
+ * The records of all seasons for the cards Uitschieters and Reeksen, from the played matches
+ * with a score that the choice counts (see `playedMatchesOf`): the longest run without a loss
+ * and without a win, each with its seasons, and how often a shoot-out decided a match, and how
+ * often we won it. The biggest win and loss and the match with the most goals come from
+ * `extremesOf`.
  */
 export function recordsOf(matches: readonly AllMatch[], choice: CompetitionChoice = 'all'): SeasonRecords {
   const played = playedMatchesOf(matches, choice)
@@ -2043,7 +2044,7 @@ export function recordsOf(matches: readonly AllMatch[], choice: CompetitionChoic
 }
 
 /**
- * The series of wins for the card Zegereeksen of Historie (#2013): the record of wins in a row
+ * The series of wins for the card Reeksen of Records (#2013): the record of wins in a row
  * with its nearest rival. They are every series as long as the longest, and when the longest
  * stands alone, also every series of the length after it. A series is at least two wins in a
  * row of the played matches with a score that the choice counts (see `playedMatchesOf`), in the

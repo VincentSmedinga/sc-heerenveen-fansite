@@ -144,6 +144,10 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/wedstrijden/verloop/kies?seizoen=onzin', status: 200 },
   { path: '/wedstrijden/verloop/2099-00', status: 404 },
   { path: '/wedstrijden/verloop/alle', status: 404 },
+  // The theme page Records (#2702), with its switch. A choice it doesn't know is no page.
+  { path: '/wedstrijden/records', status: 200 },
+  { path: '/wedstrijden/records?competitie=eredivisie', status: 200 },
+  { path: '/wedstrijden/records?competitie=onzin', status: 404 },
   // The theme page Historie (#1816), with its switch. A choice it doesn't know is no page.
   { path: '/wedstrijden/historie', status: 200 },
   { path: '/wedstrijden/historie?competitie=eredivisie', status: 200 },

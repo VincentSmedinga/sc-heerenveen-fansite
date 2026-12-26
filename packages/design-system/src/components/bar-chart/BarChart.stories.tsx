@@ -295,7 +295,7 @@ export const PlaceSeasonInProgress = meta.story({
 })
 
 /**
- * Made-up places per season, like the card "Seizoen voor seizoen": the chart ends at place 18
+ * Made-up places per season, like the card "Onze plek per seizoen": the chart ends at place 18
  * of the Eredivisie, and a season in the Eerste divisie goes under the ground, as many places
  * deep as its place. The dotted sand stretch is those seasons, and the numbers start after it.
  */
@@ -307,7 +307,7 @@ const SeasonLine = () => (
   <div style={{ maxInlineSize: '36rem' }}>
     <Card aria-labelledby="seizoen-kop">
       <Heading id="seizoen-kop" level={2}>
-        Seizoen voor seizoen
+        Onze plek per seizoen
       </Heading>
       <BarChart
         axis={{
@@ -610,7 +610,7 @@ const end = (row: number): BarChartSliceName => ({ end: true, row })
 const sliceSteps = Object.keys(barChartSliceSteps) as BarChartSliceStep[]
 
 /**
- * The 18 head coaches of the card "Seizoen voor seizoen", from 1990/91 on, with their real
+ * The 18 head coaches of the card "Onze plek per seizoen", from 1990/91 on, with their real
  * periods in places (a season is a place: 2.25 is a quarter into 1992/93) and where each name
  * stands on each step of the width, from the narrowest on: a row, `end` for a name at the right
  * edge and `null` for one that is left out. The rows are given by hand here; a page works them
@@ -663,7 +663,7 @@ const CoachSlices = ({ inline, slices = coaches }: { inline: string; slices?: re
   <div style={{ maxInlineSize: inline }}>
     <Card aria-labelledby="trainers-kop">
       <Heading id="trainers-kop" level={2}>
-        Seizoen voor seizoen
+        Onze plek per seizoen
       </Heading>
       <BarChart
         axis={{

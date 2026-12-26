@@ -5,7 +5,6 @@ import type { AllMatch } from '#src/matches'
 
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/resultaten/alle/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
-import { matchPageKey } from '#src/match-pages'
 import { getSearchWorld } from '#src/match-search-data'
 import { getAllMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
@@ -74,7 +73,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/resultaten/alle', () => {
-  it('has the theme as its only h1 and the same five cards as a season, in the same order', async () => {
+  it('has the theme as its only h1 and the same four cards as a season, in the same order', async () => {
     const html = await render()
     const headings = [...html.matchAll(/<h([1-6])[^>]*?(?: id="([^"]+)")?>/g)].map(
       ([, level, id]) => `${level} ${id ?? ''}`,
@@ -86,7 +85,6 @@ describe('the page /wedstrijden/resultaten/alle', () => {
       '2 hoe-de-wedstrijden-verlopen',
       '2 speelmoment',
       '2 thuis-en-uit',
-      '2 records',
       '2 tegen-wie',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Resultaten</h1>')
@@ -103,25 +101,6 @@ describe('the page /wedstrijden/resultaten/alle', () => {
       '1,75 punten per wedstrijd, 3 voor winst en 1 voor gelijk, in alle competities sinds 2001/02',
       '+4 doelsaldo, 11 voor en 7 tegen in alle competities sinds 2001/02',
     ])
-  })
-
-  it('has the card Records of all seasons, with the streaks and the year of a match', async () => {
-    const records = cardOf(await render(), 'records')
-
-    expect(records).toContain('Ouwe Bekende')
-    expect(records).toContain('1 sep 2001')
-    expect(records).toContain('Langste reeks zonder nederlaag')
-    expect(records).toContain('Langste reeks zonder zege')
-    expect(records).not.toContain('Vroegste doelpunt')
-    expect(records).not.toContain(' kennen we ')
-    // One description list, also for the lines with text, and no list of items.
-    expect(records.match(/<dl /g)).toHaveLength(1)
-    expect(records).toContain('<dt class="hf-meta">Langste reeks zonder nederlaag</dt><dd><p>')
-    // Each season of a streak is a link to the records of that season.
-    expect(records).toMatch(
-      /href="\/wedstrijden\/resultaten\/\d{4}-\d\d#records"><span class="hf-visually-hidden">Records van <\/span>\d{4}\/\d\d<\/a>/,
-    )
-    expect(records).toContain('<dt class="hf-meta">Grootste zege</dt><dd><div class="hf-match"')
   })
 
   it('has the card Hoe de wedstrijden verlopen, over the matches of the choice', async () => {
@@ -161,14 +140,14 @@ describe('the page /wedstrijden/resultaten/alle', () => {
 
     expect(cardOf(html, 'uitslagen-geteld')).toContain('href="/wedstrijden/zoeken')
     expect(cardOf(html, 'thuis-en-uit')).not.toContain('/wedstrijden/zoeken')
-    expect(cardOf(html, 'records')).not.toContain('/wedstrijden/zoeken')
+    expect(cardOf(html, 'thuis-en-uit')).not.toContain('/wedstrijden/zoeken')
   })
 
   it('follows the choice of competition, and keeps it in the picker and the switch', async () => {
     const html = await render({ competitie: 'beker' })
 
     expect(html).toContain('gespeeld in de Beker sinds 2001/02')
-    expect(cardOf(html, 'records')).not.toContain('Ouwe Bekende')
+    expect(cardOf(html, 'thuis-en-uit')).not.toContain('Ouwe Bekende')
     expect(html).toMatch(/<input[^>]*name="competitie"[^>]*value="beker"/)
     expect(html).toContain('href="/wedstrijden/resultaten/alle?competitie=eredivisie"')
   })
@@ -219,31 +198,6 @@ describe('the page /wedstrijden/resultaten/alle', () => {
 
 describe('the bar "Op deze pagina:"', () => {
   it('has a link to each card of the page, in its order', async () => {
-    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(6)
-  })
-})
-
-describe('the card Records of /wedstrijden/resultaten/alle and the pages of the matches', () => {
-  // The biggest win and the match with the most goals are one match of 2001/02. The biggest
-  // loss has no page.
-  const older = matches[0]!
-  const href = '/wedstrijden/2001-02/2001-09-01-ouwe-bekende'
-
-  it('links the match that has a page, also of an older season, and leaves the others plain', async () => {
-    vi.mocked(getMatchPages).mockResolvedValue(new Map([[matchPageKey(older), { href, live: false, preview: false }]]))
-    const card = cardOf(await render(), 'records')
-
-    expect(vi.mocked(getMatchPages).mock.calls[0]?.[0]).toContainEqual(older)
-    expect(card.match(/<a [^>]*class="hf-match-link"/g)).toHaveLength(2)
-    expect(card).toContain(`href="${href}"`)
-    expect(card.match(/<p class="hf-match-clubs"/g)!.length).toBeGreaterThan(2)
-    // The name of the link is the line with the two clubs and the result.
-    expect(card.match(/<a class="hf-match-link"[\s\S]*?<\/a>/)?.[0].replaceAll(/<[^>]*>/g, '')).toContain(
-      'Ouwe Bekende',
-    )
-  })
-
-  it('has no links without a page of any match', async () => {
-    expect(cardOf(await render(), 'records')).not.toContain('hf-match-link')
+    expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), await render())).toBe(5)
   })
 })

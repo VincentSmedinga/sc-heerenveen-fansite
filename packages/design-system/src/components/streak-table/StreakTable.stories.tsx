@@ -83,7 +83,7 @@ const card = (args: Parameters<typeof StreakTable>[0]) => (
   <div style={{ maxInlineSize: '30rem' }}>
     <Card aria-labelledby="reeksen-kop">
       <Heading id="reeksen-kop" level={2}>
-        Zegereeksen
+        Reeksen
       </Heading>
       <StreakTable {...args} />
       <Text appearance="meta">Alle wedstrijden tellen, ook de beker en Europa.</Text>

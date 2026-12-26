@@ -85,9 +85,9 @@ export async function readAwayStadiumMatches(path: string) {
 }
 
 /**
- * Our place in every season, for the card De seizoenen, its list page and the chart of Seizoen
- * voor seizoen. It is no more than a column and a chart: when it can't be read, the page is
- * shown without the places and the error is logged.
+ * Our place in every season, for the card Seizoenen in cijfers, its list page and the chart of
+ * Onze plek per seizoen. It is no more than a column and a chart: when it can't be read, the
+ * page is shown without the places and the error is logged.
  */
 export async function readFinalPlaces(path: string) {
   try {

@@ -16,6 +16,7 @@ import EuropeSubnav from './europa/page'
 import AllTimeSubnav from './historie/eredivisie/page'
 import HistorySubnav from './historie/page'
 import MatchesSubnav from './page'
+import RecordsSubnav from './records/page'
 import SeasonResultsSubnav from './resultaten/[seizoen]/page'
 import AllResultsSubnav from './resultaten/alle/page'
 import ResultsSubnav from './resultaten/page'
@@ -67,6 +68,7 @@ const themePages: [string, string, (query: Query) => Promise<React.ReactNode> | 
   ['Rondom', 'of the current season', (query) => AroundSubnav(search(query))],
   ['Rondom', 'of another season', (query) => SeasonAroundSubnav(search(query))],
   ['Rondom', 'of all seasons', (query) => AllAroundSubnav(search(query))],
+  ['Records', 'of all seasons', (query) => RecordsSubnav(search(query))],
   ['Historie', 'of all seasons', (query) => HistorySubnav(search(query))],
   ['Beker', 'of all seasons', () => CupSubnav()],
   ['Europa', 'of all seasons', () => EuropeSubnav()],
@@ -156,10 +158,10 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
     },
   )
 
-  it.each(themePages)('marks %s, the theme page %s, and has the nine links', async (theme, _, page) => {
+  it.each(themePages)('marks %s, the theme page %s, and has the ten links', async (theme, _, page) => {
     const html = await draw(page({}))
 
-    expect(links(html)).toHaveLength(9)
+    expect(links(html)).toHaveLength(10)
     expect(current(html)).toBe(theme)
     expect(html.match(/aria-current/g)).toHaveLength(1)
   })
@@ -183,10 +185,11 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
       '/wedstrijden/verloop/2025-26',
       '/wedstrijden/resultaten/2025-26?competitie=eredivisie',
       '/wedstrijden/doelpunten/2025-26?competitie=eredivisie',
-      '/wedstrijden/rondom/2025-26?competitie=eredivisie',
+      '/wedstrijden/records?competitie=eredivisie',
       '/wedstrijden/historie?competitie=eredivisie',
       '/wedstrijden/beker',
       '/wedstrijden/europa',
+      '/wedstrijden/rondom/2025-26?competitie=eredivisie',
       '/tegenstanders?competitie=eredivisie',
       '/wedstrijden/zoeken',
     ])
@@ -200,10 +203,11 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
       '/wedstrijden/verloop',
       '/wedstrijden/resultaten',
       '/wedstrijden/doelpunten',
-      '/wedstrijden/rondom',
+      '/wedstrijden/records',
       '/wedstrijden/historie',
       '/wedstrijden/beker',
       '/wedstrijden/europa',
+      '/wedstrijden/rondom',
       '/tegenstanders',
       '/wedstrijden/zoeken',
     ])

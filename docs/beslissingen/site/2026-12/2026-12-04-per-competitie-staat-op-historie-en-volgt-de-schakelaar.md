@@ -10,3 +10,4 @@
 - **Alternatieven:** de kaart op Beker; op beide pagina's; de kaart weglaten; op Historie zonder de schakelaar te volgen.
 - **Keuzes bij het bouwen** (4 december 2026): de rechterkolom van Historie heet voor een schermlezer nu ook naar de competities, zoals "De hoofdtrainers, de competities, de mijlpalen en de records".
 - **Later:** zie _Per competitie en Zegereeksen staan op Historie onder De seizoenen_ (8 december 2026, #2016): de kaart staat nu in de linkerkolom, onder De seizoenen.
+- **Later:** zie _Records is een eigen pagina onder Wedstrijden_ en de beslissingen erbij (26 december 2026): De seizoenen heet Seizoenen in cijfers, en Mijlpalen staat op Records (#2702).

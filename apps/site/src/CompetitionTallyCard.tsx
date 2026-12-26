@@ -28,8 +28,8 @@ const playOffsFootnote = 'Wedstrijden tegen Nederlandse clubs om een plek in Eur
  * The card "Per competitie" of the theme page Historie (#1938): a row for each kind of
  * competition of the choice of the switch that we have a played match of (see
  * `competitionTalliesOf`), with the matches, won, drawn and lost and the goals for and against,
- * the same columns as De seizoenen. Where the card is narrow, as on a phone, won, drawn and
- * lost wait behind the button Toon meer. A row is a link to the search of matches with that
+ * the same columns as Seizoenen in cijfers. Where the card is narrow, as on a phone, won, drawn
+ * and lost wait behind the button Toon meer. A row is a link to the search of matches with that
  * competition chosen. The line under the table says what the card counts, as the other cards of
  * Historie do. A footnote at Play-offs says what these play-offs are for: a place in Europe or
  * in the Eredivisie. Every European cup has a row of its own, and there is no row Europa

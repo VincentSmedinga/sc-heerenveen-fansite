@@ -5,7 +5,6 @@ import Shortcuts from '#src/app/@shortcuts/wedstrijden/resultaten/[seizoen]/page
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getSearchWorld } from '#src/match-search-data'
 import { getAllMatches, getMatchData, getMatchSeasons } from '#src/matches'
-import { getReportAddresses } from '#src/report-data'
 import { matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
 import { themeMatches } from '#src/test-theme-matches'
@@ -20,7 +19,6 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))
-vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
 vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
@@ -63,8 +61,6 @@ beforeEach(() => {
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getAllMatches).mockResolvedValue([])
-  vi.mocked(getReportAddresses).mockReset()
-  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(earlier)
   vi.mocked(getMatchSeasons).mockReset()
@@ -80,7 +76,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/resultaten/2025-26', () => {
-  it('has the theme as its only h1, then the six cards as h2, in the order of a phone, and no groups', async () => {
+  it('has the theme as its only h1, then the five cards as h2, in the order of a phone, and no groups', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
@@ -89,7 +85,6 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
       '2 hoe-de-wedstrijden-verlopen',
       '2 speelmoment',
       '2 thuis-en-uit',
-      '2 records',
       '2 tegen-wie',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Resultaten</h1>')
@@ -103,7 +98,7 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
 
     expect(sections.map(([, label]) => label)).toEqual([
       'De uitslagen, het wedstrijdverloop en het speelmoment',
-      'Thuis en uit, de records en de tegenstanders',
+      'Thuis en uit en de tegenstanders',
     ])
     expect(html.indexOf('id="uitslagen-geteld"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="thuis-en-uit"')).toBeGreaterThan(sections[1]!.index)
@@ -135,8 +130,6 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
     expect(cardOf(html, 'uitslagen-geteld')).not.toContain('3–1')
     // One match, away: nothing at home.
     expect(cardOf(html, 'thuis-en-uit')).toMatch(/<th scope="row">Gespeeld<\/th><td[^>]*>0<\/td><td[^>]*>1<\/td>/)
-    expect(cardOf(html, 'records')).toContain('Voorbeeld United')
-    expect(cardOf(html, 'records')).not.toContain('Vorig Seizoen FC')
   })
 
   it('has the card Hoe de wedstrijden verlopen, with its two tables side by side', async () => {
@@ -220,17 +213,6 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
     expect(html).toContain('href="/wedstrijden/resultaten/2025-26?competitie=beker"')
   })
 
-  it('has the card Records with the lines of the extremes of a season, under the anchor #records', async () => {
-    const records = cardOf(await render(), 'records')
-
-    expect(records).toContain('Records</a>')
-    expect(records).toContain('Grootste zege')
-    expect(records).toContain('Grootste nederlaag')
-    expect(records).toContain('Meeste doelpunten')
-    expect(records).not.toContain('Langste reeks')
-    expect(await render()).not.toContain('Uitersten')
-  })
-
   it('links a score, thuis and uit to the search with the season filled in', async () => {
     const html = await render()
 
@@ -254,7 +236,7 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
 
     const html = await render()
 
-    expect(html).toContain('id="records"')
+    expect(html).toContain('id="thuis-en-uit"')
     expect(html).not.toContain('/wedstrijden/zoeken')
     expect(error).toHaveBeenCalledOnce()
   })
@@ -317,7 +299,7 @@ describe('the title, description and canonical address of Resultaten of a season
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/resultaten/2025-26')
     expect(metadata.openGraph?.url).toBe('https://sc.heerenveen.org/wedstrijden/resultaten/2025-26')
     expect(metadata.description).toBe(
-      'Gewonnen, gelijk en verloren, thuis en uit en de records van sc Heerenveen 1 in 2025/26. Bron: de Nederlandse Wikipedia.',
+      'Hoe vaak we wonnen en verloren, thuis en uit, na het eerste doelpunt en na de rust. Bron: de Nederlandse Wikipedia.',
     )
     expect(metadata.description!.length).toBeLessThanOrEqual(160)
   })
@@ -334,7 +316,7 @@ describe('the bar "Op deze pagina:" of another season', () => {
   it('follows the cards of the season', async () => {
     const bar = await Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }), searchParams: Promise.resolve({}) })
 
-    expect(expectShortcuts(bar, await render())).toBe(6)
+    expect(expectShortcuts(bar, await render())).toBe(5)
   })
 
   it('counts the cards of the chosen competition', async () => {
@@ -343,35 +325,6 @@ describe('the bar "Op deze pagina:" of another season', () => {
       searchParams: Promise.resolve({ competitie: 'beker' }),
     })
 
-    expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(6)
-  })
-})
-
-describe('the card Records of a season and the pages of the matches', () => {
-  const href = '/wedstrijden/2025-26/een-wedstrijd'
-  const linked = () => earlierResults.map((match) => [`${match.competition}|${match.round}`, href] as const)
-
-  it('links every match that has a page, by its competition and round, of the season of the page', async () => {
-    vi.mocked(getReportAddresses).mockResolvedValue(new Map(linked()))
-    const card = cardOf(await render(), 'records')
-
-    expect(vi.mocked(getReportAddresses)).toHaveBeenCalledWith('2025/26')
-    expect(card.match(/<a class="hf-match-link"/g)).toHaveLength(card.match(/<p class="hf-match-clubs"/g)!.length)
-  })
-
-  it('leaves a match without a page plain text', async () => {
-    const card = cardOf(await render(), 'records')
-
-    expect(card).toContain('hf-match-clubs')
-    expect(card).not.toContain('hf-match-link')
-  })
-
-  it('is there without links when the pages can not be read', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    vi.mocked(getReportAddresses).mockRejectedValue(new Error('no database'))
-    const card = cardOf(await render(), 'records')
-
-    expect(card).toContain('hf-match-clubs')
-    expect(card).not.toContain('hf-match-link')
+    expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(5)
   })
 })

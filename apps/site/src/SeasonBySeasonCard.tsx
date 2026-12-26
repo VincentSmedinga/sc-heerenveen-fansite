@@ -381,9 +381,9 @@ type SeasonsProps = {
 }
 
 /**
- * The card "Seizoen voor seizoen" of the theme page Historie: the chart of our place through
+ * The card "Onze plek per seizoen" of the theme page Historie: the chart of our place through
  * the years, across the page, with what it shows under it. It is hidden from a screen reader,
- * which has the figures of all seasons in the table of the list page De seizoenen (see
+ * which has the figures of all seasons in the table of the list page Seizoenen in cijfers (see
  * SeasonsList): the paragraph links there, so the chart has a full text alternative (1.1.1).
  * The place is that of the league we played in, whatever the choice of competition; the link
  * keeps the choice. The paragraph says that, where the figures are, the points taken off, and
@@ -427,8 +427,8 @@ export function PlaceBySeasonCard({
         // The text on either side of the link is one string each, so the server writes no
         // comments between the sentences.
         <Text appearance="meta">
-          {'Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in '}
-          {/* Hidden words tell this link apart from the heading of the card De seizoenen. */}
+          {'Onze plek per seizoen in de competitie waarin we speelden. ' + 'De cijfers van alle seizoenen staan in '}
+          {/* Hidden words tell this link apart from the heading of the card it leads to. */}
           <Link href={`${seasonListPath}${competitionQuery(choice)}`}>
             {seasonsCard.name}
             <Text as="span" className="hf-visually-hidden">
@@ -445,13 +445,13 @@ export function PlaceBySeasonCard({
 }
 
 /**
- * The card "De seizoenen" of the theme page Historie: the table of the latest five seasons we
- * have matches of, the newest first, and a link to the list page that has them all. Each season
- * is a link to its page Verloop. The figures follow the choice of competition and the place
- * does not. The paragraph under the table says, in this order: where a season links to; for
- * every choice but the league, which competitions the figures count and that the place is that
- * in the league; and, for the choices all and league, the league results we miss of a season
- * that is over and in the table. Without a season there is no card.
+ * The card "Seizoenen in cijfers" of the theme page Historie: the table of the latest five
+ * seasons we have matches of, the newest first, and a link to the list page that has them all.
+ * Each season is a link to its page Verloop. The figures follow the choice of competition and
+ * the place does not. The paragraph under the table says, in this order: where a season links
+ * to; for every choice but the league, which competitions the figures count and that the place
+ * is that in the league; and, for the choices all and league, the league results we miss of a
+ * season that is over and in the table. Without a season there is no card.
  */
 export function SeasonsCard(props: SeasonsProps) {
   const { choice, competitions, current, leagueTallies, places, seasons, tallies, unknownResults } = props
@@ -491,9 +491,9 @@ export function SeasonsCard(props: SeasonsProps) {
 }
 
 /**
- * The table of the list page De seizoenen (#2057): every season with all its columns, sortable,
- * the season kept in view while the figures scroll sideways, and what the card says under its
- * table about every season. Without script it is in the order of `seasons`.
+ * The table of the list page Seizoenen in cijfers (#2057): every season with all its columns,
+ * sortable, the season kept in view while the figures scroll sideways, and what the card says
+ * under its table about every season. Without script it is in the order of `seasons`.
  */
 export function SeasonsList(props: SeasonsProps) {
   const { choice, competitions, current, leagueTallies, places, seasons, tallies, unknownResults } = props

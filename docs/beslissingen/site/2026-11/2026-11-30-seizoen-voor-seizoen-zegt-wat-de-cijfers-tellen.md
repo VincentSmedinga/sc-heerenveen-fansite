@@ -7,3 +7,4 @@
   Kennen we van geen seizoen de plek, dan staat de zin over de plek er niet.
 - **Waarom:** 102–57 naast de tweede plek in de Eerste divisie leest als een fout, omdat de eindstand 85–48 zegt.
 - **Alternatieven:** de kaart altijd alleen de competitie laten tellen; alleen bij Alles de competitie tellen; niets veranderen.
+- **Later:** zie _Records is een eigen pagina onder Wedstrijden_ en de beslissingen erbij (26 december 2026): de kaart heet Onze plek per seizoen (#2702).

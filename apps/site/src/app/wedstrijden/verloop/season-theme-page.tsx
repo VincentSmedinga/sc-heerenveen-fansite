@@ -8,8 +8,8 @@ import { seasonsCredit } from '#src/all-seasons-credit'
 import { reasonOf } from '#src/errors'
 import { sourceOf } from '#src/match-sources'
 import { getMatchData, getPlacePerRound, homeAwayOf, leagueOf, type MatchData } from '#src/matches'
-import { placePerRoundCard } from '#src/matchShortcuts'
-import { SeasonCard, SourceCredit, StreaksCard } from '#src/MatchViews'
+import { extremesCard, placePerRoundCard } from '#src/matchShortcuts'
+import { ExtremesCard, SeasonCard, SourceCredit, StreaksCard } from '#src/MatchViews'
 import {
   cardNodes,
   contentPage,
@@ -24,6 +24,7 @@ import { PlacePerRoundCard } from '#src/PlacePerRoundCard'
 import { pointsOfSeason } from '#src/points'
 import { seasonBefore, seasonComparisonOf } from '#src/season-comparison'
 import { loadSeasonPage, pickerPathOf, seasonThemePath } from '#src/season-page'
+import { readReportAddresses } from '#src/season-report-addresses'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { seasonKeyFigures } from '#src/statistics-key-figures'
@@ -34,7 +35,7 @@ import { NoMatchesYet, ThemePage } from '#src/ThemePage'
 export const seasonThemeMetadata = (season: string): Promise<Metadata> =>
   themeSeasonMetadata({
     description: (source) =>
-      `Het verloop van het seizoen ${season}: de plek, de punten en de reeksen. Bron: ${source}.`,
+      `Het verloop van het seizoen ${season}: de plek, de punten, de reeksen en de uitschieters. Bron: ${source}.`,
     path: seasonThemePath,
     season,
     theme: 'Verloop',
@@ -48,14 +49,14 @@ export const seasonThemeMetadata = (season: string): Promise<Metadata> =>
  * of the season (see `seasonKeyFigures`). The wide column has Vorm and Verloop op de
  * ranglijst, which both count the league; the chart of the first holds the season before as a
  * dotted line when the season is over and we have every result of both (see
- * `seasonComparisonOf`). The side column has Reeksen, which counts every match of the season.
- * Each card says on its last line what it counts. A season whose results are not of all clubs,
- * or in which points were taken off, has no card Verloop op de ranglijst (see
+ * `seasonComparisonOf`). The side column has Reeksen and Uitschieters, which count every match
+ * of the season. Each card says on its last line what it counts. A season whose results are not
+ * of all clubs, or in which points were taken off, has no card Verloop op de ranglijst (see
  * `placePerRoundOf`). A season until 1994/95 counts two points for a win (see
  * `pointsOfSeason`). There is no switch between competitions, so the page does not read
  * `?competitie=`. A season that is over has its cards put the season on the image. A season
- * without a played match has a sentence in place of the figures and the cards. A season that
- * we have no matches of is the page "niet gevonden".
+ * without a played match has a sentence in place of the figures and the cards. A season that we
+ * have no matches of is the page "niet gevonden".
  */
 export async function SeasonThemePage({ season }: { season: string }) {
   return contentPage(await readSeasonThemePage(season))
@@ -114,6 +115,8 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
   // The current season stands alone in its chart (#2546).
   const comparison = current ? undefined : await readComparison({ data, season, seasons })
   const points = pointsOfSeason(season)
+  // The matches of the card Uitschieters link to their pages.
+  const reportAddresses = await readReportAddresses(seasonThemePath, season)
   const main = pageCards(
     pageCard(
       'vorm',
@@ -135,6 +138,11 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
       'Reeksen',
       StreaksCard({ competition: 'all', matches: data.matches, saysEveryMatch: true, season: imageSeason }),
     ),
+    pageCard(
+      extremesCard.id,
+      extremesCard.name,
+      ExtremesCard({ competition: 'all', matches: data.matches, now, reportAddresses, season: imageSeason }),
+    ),
   )
   // The chart of Verloop draws the season before too, so its pages are credited.
   const credit =
@@ -154,7 +162,7 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
         { current, season },
       )}
       main={{ cards: cardNodes(main), label: 'Het seizoen in de competitie' }}
-      side={{ cards: cardNodes(side), label: 'De reeksen van het seizoen' }}
+      side={{ cards: cardNodes(side), label: 'De reeksen en de uitschieters van het seizoen' }}
       theme="Verloop"
     />
   )

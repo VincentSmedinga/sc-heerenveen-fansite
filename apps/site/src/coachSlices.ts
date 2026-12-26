@@ -5,7 +5,7 @@ import { capitaliseName } from '@fansite/shared/player-name'
 import { splitStoredName } from '@fansite/shared/player-name'
 
 /**
- * One head coach as a stretch of the chart Seizoen voor seizoen, before it has a row for its
+ * One head coach as a stretch of the chart Onze plek per seizoen, before it has a row for its
  * name (see `nameRowsOf`).
  */
 export type CoachSlice = {

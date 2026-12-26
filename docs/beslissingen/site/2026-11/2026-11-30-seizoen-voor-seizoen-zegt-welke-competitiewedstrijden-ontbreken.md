@@ -7,3 +7,4 @@
   De telling uit de stand houdt zichzelf bij.
 - **Alternatieven:** een streepje in plaats van onvolledige cijfers; wachten tot de wedstrijden er zijn (#1406).
 - **Later:** zie _De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet_ (13 december 2026, #2057): de kaart De seizoenen noemt alleen de seizoenen die ze toont, en de pagina met alle seizoenen noemt ze allemaal.
+- **Later:** zie _Records is een eigen pagina onder Wedstrijden_ en de beslissingen erbij (26 december 2026): de kaart heet Onze plek per seizoen (#2702).

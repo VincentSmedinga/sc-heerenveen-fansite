@@ -1,7 +1,6 @@
 import type { PublicMatch } from '@fansite/db/queries'
 import type { ReactNode } from 'react'
 
-import { seasonOf } from '@fansite/db/season'
 import {
   BarChart,
   Card,
@@ -9,7 +8,6 @@ import {
   DescriptionList,
   Disclosure,
   Heading,
-  Link,
   Match,
   Strong,
   Text,
@@ -28,29 +26,23 @@ import {
   competitionNames,
   extremesOf,
   recordsOf,
-  type RecordStreak,
 } from './matches'
+import { extremesCard } from './matchShortcuts'
 import { BasedOn, imageCredit, missingResults, noRecordsSentence } from './MatchViews'
-import { aroundPath, resultsPath } from './season-page'
+import { aroundPath } from './season-page'
 import { seasonAddress } from './seasons'
-
-/** The seasons of a streak: `1999/00`, or `1998/99 tot 1999/00` for one that ran over two. */
-export const streakSeasons = ({ seasons }: RecordStreak) =>
-  seasons.from === seasons.to ? seasons.from : `${seasons.from} tot ${seasons.to}`
 
 const matchesWord = (count: number) => (count === 1 ? 'wedstrijd' : 'wedstrijden')
 
 /**
- * The card Records of the pages of all seasons (a season has `ExtremesCard` in its place): the
- * biggest win and loss and the match with the most goals, each a `Match` with its name above it
- * and its year, then the longest run without a loss and without a win with the seasons
- * it ran over, each a link to the records of that season, and how often a shoot-out decided a
- * match. A line without a match is left out, and a line under the list says of how many
- * matches we don't know the result.
- * The two goals of the card of a season, the earliest and the last, are left out: a record of a
- * goal is the card of the players. `since` is the first season we have matches of.
+ * The card "Uitschieters" of the page Records (a season has `ExtremesCard` on Verloop): the
+ * biggest win and loss and the match with the most goals of all seasons, each a `Match` with
+ * its name above it and its year, then how often a shoot-out decided a match. A line without a
+ * match is left out, and a line under the list says of how many matches we don't know the
+ * result. The two goals of the card of a season, the earliest and the last, are left out: a
+ * record of a goal is the card of the players. `since` is the first season we have matches of.
  */
-export function RecordsCard({
+export function AllSeasonsExtremesCard({
   competition,
   matches,
   now,
@@ -65,32 +57,18 @@ export function RecordsCard({
   since: string
 }) {
   const { biggestLoss, biggestWin, mostGoals, played } = extremesOf(matches, competition)
-  const { shootOuts, unbeaten, winless } = recordsOf(matches, competition)
+  const { shootOuts } = recordsOf(matches, competition)
   const lines = [
     { match: biggestWin, name: 'Grootste zege' },
     { match: biggestLoss, name: 'Grootste nederlaag' },
     { match: mostGoals, name: 'Meeste doelpunten' },
   ]
   const shown = lines.flatMap(({ match, name }) => (match === undefined ? [] : [{ match, name }]))
-  const current = seasonOf(now)
-  /** The season of a streak as a link to the records of that season. */
-  const seasonLink = (season: string) => (
-    <Link href={`${seasonAddress(resultsPath, season, current)}${competitionQuery(competition)}#records`}>
-      <Text as="span" className="hf-visually-hidden">
-        Records van{' '}
-      </Text>
-      {season}
-    </Link>
-  )
-  const streaks = [
-    { name: 'Langste reeks zonder nederlaag', streak: unbeaten },
-    { name: 'Langste reeks zonder zege', streak: winless },
-  ].flatMap(({ name, streak }) => (streak === undefined ? [] : [{ name, streak }]))
 
   return (
-    <Card aria-labelledby="records" shareable={imageCredit(played > 0, { since }, matches)} surface="soft">
-      <Heading anchor id="records" level={2}>
-        Records
+    <Card aria-labelledby={extremesCard.id} shareable={imageCredit(played > 0, { since }, matches)}>
+      <Heading anchor id={extremesCard.id} level={2}>
+        {extremesCard.name}
       </Heading>
       {played === 0 ? (
         <Text>{noRecordsSentence(matches, competition, 'alle seizoenen')}</Text>
@@ -113,20 +91,6 @@ export function RecordsCard({
                   round={match.round}
                   status="played"
                 />
-              </DescriptionList.Item>
-            ))}
-            {streaks.map(({ name, streak }) => (
-              <DescriptionList.Item key={name} term={name}>
-                <Text>
-                  {`${streak.length} ${matchesWord(streak.length)}, `}
-                  {seasonLink(streak.seasons.from)}
-                  {streak.seasons.from !== streak.seasons.to && (
-                    <>
-                      {' tot '}
-                      {seasonLink(streak.seasons.to)}
-                    </>
-                  )}
-                </Text>
               </DescriptionList.Item>
             ))}
             {shootOuts.total > 0 && (

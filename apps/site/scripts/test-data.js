@@ -1,7 +1,7 @@
 // Puts the made-up headlines, discussions, episodes and articles of the accessibility checks
 // (e2e/*.ts) in the database of the .env in the root, so a build on your own computer shows a
 // full homepage, /nieuws, /nieuws/podcasts, the matches of the season before this one and our
-// place in the two seasons before that and in 1990/91 (the card Seizoen voor seizoen), a
+// place in the two seasons before that and in 1990/91 (the card Onze plek per seizoen), a
 // table of 1994/95 (/wedstrijden/historie/eredivisie) and a few hattricks of the nineties
 // (/spelers/doelpunten/hattricks) for `pnpm screenshots`. Run it after
 // `pnpm db:migrate` and `pnpm db:seed`, and before you start the site: the homepage keeps its

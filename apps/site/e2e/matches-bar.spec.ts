@@ -17,10 +17,11 @@ const barNames = [
   'Verloop',
   'Resultaten',
   'Doelpunten',
-  'Rondom',
+  'Records',
   'Historie',
   'Beker',
   'Europa',
+  'Rondom',
   'Tegenstanders',
   'Zoeken',
 ]

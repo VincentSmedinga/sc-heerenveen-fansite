@@ -31,7 +31,7 @@ Next.js leest alleen een `.env` in deze map, dus `next.config.ts` laadt de `.env
 | `pnpm --filter site share-image`           | Maakt `public/share-image.png` opnieuw, de afbeelding bij het delen van links                                          |
 | `pnpm --filter site icons`                 | Maakt de iconen van de site, Storybook en het Forum opnieuw uit de vector van het designsysteem                        |
 | `pnpm --filter site error-pages`           | Maakt `public/storing.html` en `public/offline.html` opnieuw, en de versie in `public/sw.js` (zie _De service worker_) |
-| `pnpm --filter site measure-name-widths`   | Meet de breedte van elke letter van het lettertype, voor de namen in Seizoen voor seizoen                              |
+| `pnpm --filter site measure-name-widths`   | Meet de breedte van elke letter van het lettertype, voor de namen in Onze plek per seizoen                             |
 | `pnpm test:a11y`                           | Toetst de pagina's van de gebouwde site met axe (zie _Toegankelijkheid controleren_)                                   |
 | `pnpm screenshots <adres> <pad>...`        | Maakt plaatjes van een draaiende build (zie _Screenshots maken_)                                                       |
 | `pnpm --filter site test-data`             | Zet de verzonnen gegevens van de controle in de database, voor die plaatjes                                            |
@@ -89,7 +89,7 @@ Voor de pagina van een eerder seizoen, `/wedstrijden/<seizoen>`, zet hij verzonn
 Dat seizoen krijgt vijf hele speelronden van alle 18 clubs (`fullRounds`), zodat de kaart Verloop op de ranglijst op de themapagina Verloop een lijn heeft; het lopende seizoen heeft die kaart niet, want zijn verzonnen uitslagen zijn van zes clubs.
 Heeft de database al echte wedstrijden voor dat seizoen, van een import, dan laat hij die staan.
 Verzonnen wedstrijden van een eerdere run haalt hij na de laatste test wel weg.
-Voor de kaart Seizoen voor seizoen op Historie zet hij onze rij in de stand van twee en drie jaar geleden en van 1990/91 (`e2e/final-places.ts`), de een van drie jaar geleden met twee afgetrokken punten, en haalt ze na de laatste test weer weg.
+Voor de kaart Onze plek per seizoen op Historie zet hij onze rij in de stand van twee en drie jaar geleden en van 1990/91 (`e2e/final-places.ts`), de een van drie jaar geleden met twee afgetrokken punten, en haalt ze na de laatste test weer weg.
 De grafiek begint zo in 1990/91, met een plek voor elk seizoen en een vlak voor elke hoofdtrainer van de seed, zodat `e2e/coach-slices.spec.ts` alle namen meet.
 Voor `/wedstrijden/historie/eredivisie` zet hij ook een eindstand van 1994/95 met 2 punten per zege (`e2e/all-time.ts`), met alle 18 clubs, aftrek en een club met een lange naam.
 Voor `/spelers/selecties/clubtopscorers` zet hij verzonnen doelpuntenmakers in oudere seizoenen (`e2e/club-scorers.ts`), zodat de kaart meer dan 5 seizoenen heeft en naar de pagina linkt.
@@ -450,14 +450,14 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   Een wedstrijd met een `note` in de database (een gestaakte wedstrijd die later is uitgespeeld) toont die tekst als laatste regel onder de wedstrijd, ook onder die zin.
   `MatchLine` in `src/MatchViews.tsx` geeft hem door aan `Match`.
   Programma, Uitslagen en de kaart Wedstrijden op de pagina van een club gebruiken dezelfde `MatchLine`.
-  De kaarten die wedstrijden uitkiezen (Records en de ontmoetingen op de pagina van een club) tonen ook een `Match`, zonder de scheidsrechter.
-  Bij Records en "Onze uitslagen tegen …" is een wedstrijd met een eigen pagina een link, zoals in het Programma.
+  De kaarten die wedstrijden uitkiezen (Uitschieters en de ontmoetingen op de pagina van een club) tonen ook een `Match`, zonder de scheidsrechter.
+  Bij Uitschieters en "Onze uitslagen tegen …" is een wedstrijd met een eigen pagina een link, zoals in het Programma.
   Een seizoen leest de adressen met `readReportAddresses`, alle seizoenen en de pagina van een club met `getMatchPages`; lukt dat niet, dan staat de kaart er zonder links.
   De nul gehouden toont geen `Match` maar een `ShortMatch` per wedstrijd (zie _De spelers_).
-  Waar de kaart een wedstrijd een naam geeft (Records en "Onze uitslagen tegen …"), is de lijst een `DescriptionList` met `stacked`: de naam is de `dt` en de `Match` of de tekst staat in de `dd`, zodat een schermlezer de naam bij de wedstrijd hoort.
+  Waar de kaart een wedstrijd een naam geeft (Uitschieters en "Onze uitslagen tegen …"), is de lijst een `DescriptionList` met `stacked`: de naam is de `dt` en de `Match` of de tekst staat in de `dd`, zodat een schermlezer de naam bij de wedstrijd hoort.
   Ze geven `competition` alleen door bij de keuze "alle competities" (zie de beslissing van 14 november 2026 in `docs/beslissingen/site/`).
   De `dt` zegt alleen de naam.
-  Op Records van een seizoen staan in de `dd` eerst de clubs (`detailsBelow`), dan bij een doelpunt de minuut en de speler, en dan de competitie, de ronde en de dag.
+  Op Uitschieters van een seizoen staan in de `dd` eerst de clubs (`detailsBelow`), dan bij een doelpunt de minuut en de speler, en dan de competitie, de ronde en de dag.
   De kaart Strafschoppen zet haar twee cijfers naast elkaar, met `short`, en de gemiste strafschoppen als een tweede paar eronder.
   De gemiste komen uit het verslag van een wedstrijd (`match_incidents`) en, voor een wedstrijd zonder verslag, van Wikipedia (`match_penalty_misses`); die van de tegenstander ook bij een verslag zonder spelers van de tegenstander; `listSeasonMatches` en `listAllMatches` geven ze als `missedPenalties`.
 - **Homepage:** het blok "Wedstrijden" toont in één lijst de vorige wedstrijd (de eerste van Uitslagen, ook zonder uitslag, maar niet een geannuleerde) en de volgende (de eerste in het programma die een datum heeft, dus niet een uitgestelde).
@@ -505,11 +505,11 @@ De andere clubs hebben er minder en hebben geen rij.
 ## De themapagina's van Wedstrijden
 
 Wedstrijden is wat je opzoekt, een lijst van wedstrijden en de stand.
-Wat uit veel wedstrijden volgt, een telling, een rangorde of een verloop, staat op zeven themapagina's: Verloop, Resultaten, Doelpunten, Rondom, Historie, Beker en Europa (#1812, #1938).
+Wat uit veel wedstrijden volgt, een telling, een rangorde of een verloop, staat op acht themapagina's: Verloop, Resultaten, Doelpunten, Records, Historie, Beker, Europa en Rondom (#1812, #1938, #2702).
 Samen vervangen ze de pagina Cijfers: alles onder haar adres is "niet gevonden", zonder omleiding, omdat de site nog niet openbaar is (#1817).
 Resultaten, Doelpunten en Rondom staan op `/wedstrijden/<thema>` (het lopende seizoen), `/wedstrijden/<thema>/<seizoen>` en `/wedstrijden/<thema>/alle`, met `<thema>` `resultaten`, `doelpunten` of `rondom`.
 Verloop staat op `/wedstrijden/verloop` en `/wedstrijden/verloop/<seizoen>`, zonder `/alle`.
-Historie, Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijden/historie`, `/wedstrijden/beker` en `/wedstrijden/europa`.
+Records, Historie, Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijden/records`, `/wedstrijden/historie`, `/wedstrijden/beker` en `/wedstrijden/europa`.
 Tot 4 december 2026 waren Beker en Europa één pagina, op `/wedstrijden/beker-en-europa`.
 Dat adres is nu "niet gevonden", zonder omleiding (#1938).
 
@@ -523,12 +523,12 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   De volgorde in de bron is de volgorde op een telefoon.
 - **De keuzes:** `ThemeChoices` is de seizoenskiezer, met "Alle seizoenen" eerst, en de schakelaar van de competitie.
   De kiezer gaat via `<adres>/kies` (`pickedSeasonResponse`).
-  Een pagina biedt alleen een keuze als elke kaart haar volgt: Verloop geeft alleen de seizoenskiezer, en Historie alleen de schakelaar.
+  Een pagina biedt alleen een keuze als elke kaart haar volgt: Verloop geeft alleen de seizoenskiezer, en Records en Historie alleen de schakelaar.
 - **Niets te tonen:** `notice` zet een zin in de plaats van de kerngetallen en de kaarten.
   `NoMatchesYet` is die zin voor een seizoen zonder gespeelde wedstrijd, met de weg naar het vorige seizoen en, behalve op Verloop (`allSeasons={false}`), naar alle seizoenen, en `ThemeNotice` voor een eigen zin.
 - **De gegevens:** `loadSeasonPage` voor een seizoen, en `loadAllSeasons`, `readSearchableMatches` en de titel en beschrijving uit `src/theme-data.ts`.
   Het lopende seizoen is nooit "niet gevonden".
-- **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, Hoe de wedstrijden verlopen (`MatchFlowCard`, geteld door `matchFlowOf`) en Speelmoment (`WeekdaysCard`, met de tellingen `weekdaysOf` en `kickoffHoursOf`), en in de zijkolom Thuis en uit, Records en de kaart "Tegen wie?".
+- **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, Hoe de wedstrijden verlopen (`MatchFlowCard`, geteld door `matchFlowOf`) en Speelmoment (`WeekdaysCard`, met de tellingen `weekdaysOf` en `kickoffHoursOf`), en in de zijkolom Thuis en uit en de kaart "Tegen wie?".
   De punten per wedstrijd tellen elke wedstrijd van de keuze, met de punten voor winst van de pagina (zie _De punten voor winst_).
   Thuis en uit (`HomeAwayCard`) toont per cijfer een balk, thuis tegenover uit (`MatchFigures`), met de tabel voor een schermlezer.
   Met minder dan 4 gespeelde wedstrijden thuis of uit staat er de tabel.
@@ -540,8 +540,6 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   De twee tabellen staan naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`), en daar staan de rijen Wij en Zij onder Eerste doelpunt.
   Speelmoment heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
   De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
-  Records van een seizoen (`ExtremesCard`) toont de grootste zege en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
-  Beide zetten de clubs boven de bijzonderheden van de wedstrijd, zeggen onderaan van hoeveel wedstrijden we de uitslag niet kennen, en hebben zonder uitslag dezelfde zin (`noRecordsSentence`).
 - **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier op het sterke vlak, met een staafgrafiek met per kwartier een staaf voor en een staaf tegen (`BarChart` met `tight`), een zin over het laatste kwartier als dat de meeste doelpunten had, en daaronder de tabellen (een per helft), naast elkaar waar ze passen; met 1 tot en met 7 doelpunten met een minuut is de kaart één zin, en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en daaronder Per linie (zie hieronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
   De kaart Per linie (`#per-linie`, `GoalsPerLineCard` in `src/GoalGroupsCards.tsx`, geteld door `goalsByLineOf` met `getPersonTraits`, #2688) is op het zachte vlak één balk in delen (`SplitBar` met getallen en legenda) met onze doelpunten van aanvallers, middenvelders, verdedigers en, als die scoorden, doelmannen (grijs); balk en legenda zijn decoratie, een verborgen zin noemt de aantallen.
   Met 1 tot en met 3 doelpunten is de zin de inhoud.
@@ -555,27 +553,34 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Zonder kaart voor de tweede kolom heeft de pagina er geen.
   Een seizoen zonder aantal toeschouwers, scheidsrechter en formatie zegt dat in een zin, met een link naar alle seizoenen.
   Het lopende seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`.
-- **Verloop** (`app/wedstrijden/verloop`): in de brede kolom Vorm en Verloop op de ranglijst, en in de zijkolom Reeksen.
-  De eerste twee tellen de competitie van het seizoen, en Reeksen elke wedstrijd.
+- **Verloop** (`app/wedstrijden/verloop`): in de brede kolom Vorm en Verloop op de ranglijst, en in de zijkolom Reeksen en Uitschieters.
+  De eerste twee tellen de competitie van het seizoen, en Reeksen en Uitschieters elke wedstrijd.
   Elke kaart zegt dat op haar laatste regel.
   Vorm houdt bij een afgelopen seizoen het seizoen ervoor als stippellijn in de grafiek, met een zin en een kolom in "Per speelronde" voor wie de grafiek niet ziet (`src/season-comparison.ts`, #1826, #2546).
   Dat gebeurt alleen als we van beide seizoenen alle uitslagen van de competitie hebben.
   Het lopende seizoen staat alleen.
+  Uitschieters (`#uitschieters`, `ExtremesCard`) toont de grootste zege en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt, met onderaan "Alle wedstrijden".
   De cijfers van de grafiek staan als tekst in "Per speelronde".
   De pagina leest `?competitie=` niet.
   De drie kerngetallen (`seasonKeyFigures`) zijn van de competitie: onze plek, de punten en de gespeelde wedstrijden.
   Ze komen uit onze rij van de stand, die ook de wedstrijden telt waarvan we de uitslag niet kennen en de punten geeft zoals ze waren: 2 voor winst tot 1995, na aftrek.
   Zonder rij met een gespeelde wedstrijd tellen ze de uitslagen, met de punten voor winst van dat seizoen en zonder plek.
-- **Historie** (`app/wedstrijden/historie`): de kaart Seizoen voor seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links De seizoenen (`SeasonsCard`), Per competitie en Zegereeksen en rechts Resultaten per hoofdtrainer, Mijlpalen, de kaart "Eredivisie sinds 1990/91" en de kaart "Records".
-  Zonder cijfers van een hoofdtrainer begint de rechterkolom met Mijlpalen.
+- **Records** (`app/wedstrijden/records`, #2702): een brede en een smalle kolom, zonder seizoenskiezer en kerngetallen.
+  In de brede staan Uitschieters (`AllSeasonsExtremesCard`) en Reeksen (`RecordStreaksCard`), en in de smalle Mijlpalen.
+  Uitschieters toont de grootste zege en nederlaag, de wedstrijd met de meeste doelpunten en hoe vaak strafschoppen beslisten.
+  Reeksen toont eerst de langste reeks zonder nederlaag en zonder zege (`recordsOf`), elk seizoen als link naar de Uitschieters van dat seizoen op Verloop.
+  Daaronder staat de tabel met de langste reeksen zeges (`winStreaksOf`); zonder twee zeges op rij staan er alleen de twee regels.
+  Beide kaarten Uitschieters zetten de clubs boven de bijzonderheden van de wedstrijd, zeggen onderaan van hoeveel wedstrijden we de uitslag niet kennen, en hebben zonder uitslag dezelfde zin (`noRecordsSentence`).
+  Alles volgt de schakelaar, behalve Mijlpalen, die alleen de Eredivisie telt.
+- **Historie** (`app/wedstrijden/historie`): de kaart Onze plek per seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links Seizoenen in cijfers (`SeasonsCard`) en Per competitie en rechts Resultaten per hoofdtrainer en de kaart "Eredivisie sinds 1990/91".
   Per competitie (`CompetitionTallyCard`, #1938) heeft een regel voor elke soort competitie van de keuze en elke Europese beker, zonder regel Europa: bij Beker de KNVB Beker en de Johan Cruijff Schaal, bij Europa elke Europese beker.
   Een regel linkt naar Zoeken in wedstrijden, met die competitie gekozen, en de regel onder de tabel zegt wat de kaart telt.
   Alles volgt de schakelaar, behalve onze plek, die van de competitie van het seizoen blijft.
-  De seizoenen toont de vijf nieuwste, en bij meer seizoenen is de link "Alle 37 seizoenen" naar de lijstpagina de laatste regel (zie _Lijstpagina's_).
-  Elk seizoen in De seizoenen linkt naar zijn pagina Verloop.
+  Seizoenen in cijfers toont de vijf nieuwste, en bij meer seizoenen is de link "Alle 37 seizoenen" naar de lijstpagina de laatste regel (zie _Lijstpagina's_).
+  Elk seizoen in Seizoenen in cijfers linkt naar zijn pagina Verloop.
   Onder de grafiek staan wat ze toont, waar de cijfers staan, met een link naar de lijstpagina, de afgetrokken punten en de seizoenen in de Eerste divisie; onder de tabel de link, wat de cijfers tellen en welke competitiewedstrijden ontbreken.
   De vier kerngetallen (`historyKeyFigures`) zijn het aantal seizoenen met een wedstrijd van de keuze, de wedstrijden, gewonnen–gelijk–verloren en de doelpunten.
-  De hoofdtrainers in Seizoen voor seizoen: de periodes uit de tabel met de staf snijden de grafiek in vlakken met de achternamen erin, en onder de grafiek staat het ingeklapte lijstje "De 18 hoofdtrainers met hun periode" (`PlaceBySeasonCard`, `CoachPeriods`).
+  De hoofdtrainers in Onze plek per seizoen: de periodes uit de tabel met de staf snijden de grafiek in vlakken met de achternamen erin, en onder de grafiek staat het ingeklapte lijstje "De 18 hoofdtrainers met hun periode" (`PlaceBySeasonCard`, `CoachPeriods`).
   `coachSlicesOf` (`coachSlices.ts`) zet de periodes op de plekken van de grafiek, en `nameRowsOf` (`nameRows.ts`) geeft elke naam een rij voor elke breedtestap van `BarChart`, uit de letterbreedtes in `name-widths.json` en met de letterafstand van WCAG 1.4.12.
   De huidige hoofdtrainer krijgt als eerste een rij.
   Dat bestand maakt `pnpm --filter site measure-name-widths`; draai het opnieuw als het lettertype of zijn versie verandert, en controleer daarna de rijen met `pnpm test`.
@@ -613,7 +618,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Op Europa linkt het naar de kaart met de uitslagen van dat toernooi op Wedstrijden, bij twee toernooien naar het eerst gespeelde.
   Per seizoen op Beker zegt alleen de ronde waarin we eruit gingen, zoals "Kwartfinale", of "Gewonnen", of "Nog bezig" voor het lopende seizoen (`cupRunningOf`), met de laatste gespeelde wedstrijd, die naar haar pagina linkt als die er is.
   De laatste wedstrijd schrijft "n.v." na verlenging en "(5–4 n.s.)" na strafschoppen, en een regel onder de tabel geeft de volle woorden van de afkortingen die erin staan.
-  Die wedstrijd is een `ShortMatch`, zoals elke wedstrijd in een detailregel op Zegereeksen en Mijlpalen op Historie en op Mijlpalen, Loopbaan en Cijfers van de fans op de pagina van een speler (#2643).
+  Die wedstrijd is een `ShortMatch`, zoals elke wedstrijd in een detailregel op Reeksen en Mijlpalen op Records en op Mijlpalen, Loopbaan en Cijfers van de fans op de pagina van een speler (#2643).
   Een zin onder de tabel noemt de eerdere seizoenen zonder bekerwedstrijden.
   Per seizoen op Europa telt de Europese bekers van de schakelaar: het toernooi, en de ronde van de laatste wedstrijd zonder het deel na de komma.
   De bekerwedstrijden van 1990/91 tot en met 2006/07 hebben de naam van hun ronde (#1866).
@@ -642,7 +647,7 @@ Tot en met 1994/95 gaf een zege 2 punten, en vanaf 1995/96 geeft ze er 3 (`point
   Alle tegenstanders en Resultaten sinds noemen de 3 punten al, en voegen daar "Winst telt hier 3 punten, ook tot en met 1994/95." aan toe.
   Dat zijn het kerngetal "punten per wedstrijd" en Thuis en uit op Resultaten van alle seizoenen, Scheidsrechters daar op Rondom, Resultaten per hoofdtrainer, en op Tegenstanders de lijst, Het makkelijkst, Het moeilijkst, Onze uitslagen tegen een club en Resultaten sinds.
   Alleen de wedstrijden die de kaart telt, doen mee: bij de keuze Europa staat de zin er niet.
-- **De stand** toont de punten zoals ze waren, ook op Seizoen voor seizoen.
+- **De stand** toont de punten zoals ze waren, ook op Onze plek per seizoen.
 
 ### De regel en de kaarten met een link
 
@@ -663,17 +668,16 @@ De themapagina's wijzen naar elkaar (`src/ThemeLinks.tsx`, #1818).
   Ze is bij elke keuze van competitie dezelfde en heeft geen afbeelding om te delen.
 - **De kaarten met een link** staan onderaan de zijkolom, met een kop van niveau 2, zonder anker en zonder afbeelding om te delen:
   - "Tegen wie?" op Resultaten gaat naar Tegenstanders, met de keuze;
-  - "Wie scoorden?" op Doelpunten gaat naar de kaart Doelpuntenmakers van de spelers van hetzelfde seizoen of van alle seizoenen, met de keuze;
-  - "Records" op Historie gaat naar `/wedstrijden/resultaten/alle#records`, met de keuze.
+  - "Wie scoorden?" op Doelpunten gaat naar de kaart Doelpuntenmakers van de spelers van hetzelfde seizoen of van alle seizoenen, met de keuze.
 
 ### De balk van Wedstrijden
 
-Onder het hoofdmenu staat op de pagina's van Wedstrijden en Tegenstanders een balk met negen links: Verloop, Resultaten, Doelpunten, Rondom, Historie, Beker, Europa, Tegenstanders en Zoeken (`src/matchesBar.tsx`; Spelers is een onderdeel van het hoofdmenu, zie _De spelers_).
+Onder het hoofdmenu staat op de pagina's van Wedstrijden en Tegenstanders een balk met tien links: Verloop, Resultaten, Doelpunten, Records, Historie, Beker, Europa, Rondom, Tegenstanders en Zoeken (`src/matchesBar.tsx`; Spelers is een onderdeel van het hoofdmenu, zie _De spelers_).
 De balk houdt het seizoen en de keuze van competitie vast waar de volgende pagina ze heeft:
 
 - Verloop, Resultaten, Doelpunten en Rondom krijgen het seizoen van de pagina: van `/wedstrijden/2025-26` gaat Rondom naar `/wedstrijden/rondom/2025-26`.
-- Vanaf een pagina van alle seizoenen, ook Historie, Beker en Europa, gaan Resultaten, Doelpunten en Rondom naar alle seizoenen, en Verloop naar het lopende seizoen.
-- Resultaten, Doelpunten, Rondom, Historie en Tegenstanders krijgen de keuze van competitie (`?competitie=`).
+- Vanaf een pagina van alle seizoenen, ook Records, Historie, Beker en Europa, gaan Resultaten, Doelpunten en Rondom naar alle seizoenen, en Verloop naar het lopende seizoen.
+- Resultaten, Doelpunten, Records, Historie, Rondom en Tegenstanders krijgen de keuze van competitie (`?competitie=`).
 - Verloop, Beker, Europa en Zoeken krijgen geen keuze: Verloop, Beker en Europa hebben er geen, en hun balk leest er ook geen, en Zoeken heeft eigen filters.
 
 De items van het menu zelf houden de keuze niet vast, en het seizoen alleen op de pagina van een seizoen: op `/wedstrijden/resultaten/2025-26` gaan Wedstrijden en Spelers naar `/wedstrijden/2025-26` en `/spelers/2025-26` (`hrefOf` in `src/SiteNavigation.tsx`).
@@ -708,7 +712,7 @@ De regels zijn die van Wedstrijden (zie _De wedstrijden_): het lopende seizoen o
 Een eerder seizoen toont dezelfde kaarten, met het seizoen op de afbeelding.
 De pagina's van alle seizoenen tellen alle wedstrijden sinds het eerste seizoen dat we hebben (1990/91): `getAllMatches` (`listAllMatches` in `@fansite/db/queries`: alle wedstrijden met hun doelpunten, drie queries, vijf minuten bewaard).
 `alle` is geen seizoen.
-Records van alle seizoenen toont de grootste zege en nederlaag, de wedstrijd met de meeste doelpunten, de langste reeksen en hoe vaak strafschoppen beslisten (`recordsOf`).
+Uitschieters van alle seizoenen toont de grootste zege en nederlaag, de wedstrijd met de meeste doelpunten en hoe vaak strafschoppen beslisten (`recordsOf`).
 Een afbeelding van een kaart zegt "Sinds 1990/91" (`since` op `shareable` van `Card`).
 Toeschouwers (`AttendanceRecordsCard` in `src/AllSeasonsCards.tsx`) heeft in plaats van een staaf per wedstrijd een lijn (`BarChart.Trend`) met het gemiddelde aantal toeschouwers thuis per seizoen (`attendanceBySeasonOf` in `src/matches.ts`).
 
@@ -758,14 +762,14 @@ Onder de twee kaarten van Historie staan hun zinnen in één alinea (`src/Season
 
 Onder de grafiek, in deze volgorde:
 
-- wat ze toont en waar de cijfers staan: "De cijfers van alle seizoenen staan in De seizoenen.", met "De seizoenen" als link naar de lijstpagina, die de keuze van competitie meeneemt.
-  Een schermlezer hoort als naam van de link "De seizoenen sinds 1990/91", zodat hij anders heet dan de kop van de kaart De seizoenen;
+- wat ze toont en waar de cijfers staan: "De cijfers van alle seizoenen staan in Seizoenen in cijfers.", met "Seizoenen in cijfers" als link naar de lijstpagina, die de keuze van competitie meeneemt.
+  Een schermlezer hoort als naam van de link "Seizoenen in cijfers sinds 1990/91", zodat hij anders heet dan de kop van de kaart Seizoenen in cijfers;
 - de afgetrokken punten;
 - de seizoenen in de Eerste divisie, met de zin over de gestippelde lijn.
 
 Zonder stand van welk seizoen ook staat er alleen "De plek kennen we nog niet.".
 
-De kaart De seizoenen (`SeasonsCard`) toont de vijf nieuwste seizoenen, met "Toon meer" voor winst, gelijk en verlies, en sorteert niet.
+De kaart Seizoenen in cijfers (`SeasonsCard`) toont de vijf nieuwste seizoenen, met "Toon meer" voor winst, gelijk en verlies, en sorteert niet.
 Onder de tabel staan, in deze volgorde:
 
 - waar een seizoen naartoe linkt;

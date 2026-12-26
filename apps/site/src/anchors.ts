@@ -152,35 +152,24 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   ],
   // The theme page Europa (#1938), split from Beker en Europa as Beker above.
   '/wedstrijden/europa': ['per-seizoen', 'europa-per-land'],
-  // The theme page Historie (#1816): the chart, the table of the seasons, the head coaches,
-  // Per competitie (#1938) and Zegereeksen (#2013), from the two wins in a row of the seed.
-  // The card Mijlpalen (#1824, anchor `mijlpalen`) needs 250 matches of the Eredivisie in the
-  // standings, which the made-up data has not, so it is not published here.
+  // The theme page Historie (#1816): the chart, the table of the seasons, the head coaches and
+  // Per competitie (#1938).
   '/wedstrijden/historie': [
-    'seizoen-voor-seizoen',
-    'de-seizoenen',
+    'onze-plek-per-seizoen',
+    'seizoenen-in-cijfers',
     'resultaten-per-hoofdtrainer',
     'per-competitie',
-    'zegereeksen',
     'eredivisie-sinds-1990-91',
   ],
-  // The theme page Resultaten (#1814), of a season and of all seasons: the same five cards
+  // The theme page Records (#2702). The card Mijlpalen (#1824, anchor `mijlpalen`) needs 250
+  // matches of the Eredivisie in the standings, which the made-up data has not, so it is not
+  // published here.
+  '/wedstrijden/records': ['uitschieters', 'reeksen'],
+  // The theme page Resultaten (#1814), of a season and of all seasons: the same four cards
   // with an anchor. Speelmoment was Per dag en tijd until #2700, and Hoe de wedstrijden
   // verlopen came from Seizoen with that issue.
-  '/wedstrijden/resultaten': [
-    'uitslagen-geteld',
-    'hoe-de-wedstrijden-verlopen',
-    'speelmoment',
-    'thuis-en-uit',
-    'records',
-  ],
-  '/wedstrijden/resultaten/alle': [
-    'uitslagen-geteld',
-    'hoe-de-wedstrijden-verlopen',
-    'speelmoment',
-    'thuis-en-uit',
-    'records',
-  ],
+  '/wedstrijden/resultaten': ['uitslagen-geteld', 'hoe-de-wedstrijden-verlopen', 'speelmoment', 'thuis-en-uit'],
+  '/wedstrijden/resultaten/alle': ['uitslagen-geteld', 'hoe-de-wedstrijden-verlopen', 'speelmoment', 'thuis-en-uit'],
   // The theme page Rondom (#1815). Of all seasons it has no Formaties. The card Stadions of a
   // season is gone on purpose (#2546), so `stadions` is only on Rondom of all seasons.
   '/wedstrijden/rondom': ['toeschouwers', 'scheidsrechters-in-nederland', 'formaties'],
@@ -188,7 +177,7 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // The theme page Verloop (#1816). The card Verloop op de ranglijst (anchor
   // `verloop-op-de-ranglijst`) is only on a season whose results are of all clubs, which the
   // made-up current season has not, so it is not published here.
-  '/wedstrijden/verloop': ['vorm', 'reeksen'],
+  '/wedstrijden/verloop': ['vorm', 'reeksen', 'uitschieters'],
 }
 
 // Every id on the page, with the elements that carry it.

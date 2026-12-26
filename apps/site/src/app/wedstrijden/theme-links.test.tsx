@@ -26,7 +26,6 @@ import { withoutIcons } from '#src/without-icons'
 import SeasonGoalsRoute from './doelpunten/[seizoen]/page'
 import AllGoalsRoute from './doelpunten/alle/page'
 import CurrentGoalsRoute from './doelpunten/page'
-import HistoryRoute from './historie/page'
 import SeasonResultsRoute from './resultaten/[seizoen]/page'
 import AllResultsRoute from './resultaten/alle/page'
 import CurrentResultsRoute from './resultaten/page'
@@ -38,7 +37,7 @@ import CurrentSeasonThemeRoute from './verloop/page'
 /**
  * How the theme pages link to each other: the line "Sinds …" under the key figures of
  * Resultaten, Doelpunten and Rondom, and the cards with a link "Tegen wie?", "Wie scoorden?",
- * "Records".
+ * "Tegen wie?".
  */
 
 // The pages of the matches come from the database; a test that needs one gives it.
@@ -231,7 +230,7 @@ describe('the card "Tegen wie?"', () => {
     const markup = await results()
     const card = cardOf(markup, 'tegen-wie')
 
-    expect(sideHeadingsOf(markup)).toEqual(['Thuis en uit', 'Records', 'Tegen wie?'])
+    expect(sideHeadingsOf(markup)).toEqual(['Thuis en uit', 'Tegen wie?'])
     expect(textOf(card)).toBe('Tegen wie?Het makkelijkst, het moeilijkst en elke club apart.Naar Tegenstanders')
     expect(hrefsOf(card, 'Naar Tegenstanders')).toEqual(['/tegenstanders'])
     // It shows the way: no anchor and no image to share.
@@ -281,33 +280,10 @@ describe('the card "Wie scoorden?"', () => {
   })
 })
 
-describe('the card "Records" of Historie', () => {
-  const name = 'Naar de records van alle seizoenen'
-  const history = (searchParams?: Search) => html(HistoryRoute(query(searchParams)))
-
-  it('ends the side column, white, with the link to the card Records of all seasons', async () => {
-    const markup = await history()
-    const card = cardOf(markup, 'records')
-
-    expect(sideHeadingsOf(markup)).toEqual(['Records'])
-    expect(textOf(card)).toBe(`RecordsDe grootste zege, de langste reeks, de meeste doelpunten.${name}`)
-    expect(hrefsOf(card, name)).toEqual(['/wedstrijden/resultaten/alle#records'])
-    expect(card).toContain('<section class="hf-card" aria-labelledby="records">')
-    expect(card).not.toContain('hf-heading-link')
-    expect(await html(AllResultsRoute(query()))).toContain('id="records"')
-  })
-
-  it('keeps the choice of competition', async () => {
-    expect(hrefsOf(await history({ competitie: 'beker' }), name)).toEqual([
-      '/wedstrijden/resultaten/alle?competitie=beker#records',
-    ])
-  })
-})
-
 describe('the side column of Verloop', () => {
-  it('has Reeksen alone, and no card Meer van', async () => {
+  it('has Reeksen and Uitschieters, and no card Meer van', async () => {
     for (const markup of [await seasonTheme(), await html(CurrentSeasonThemeRoute())]) {
-      expect(sideHeadingsOf(markup)).toEqual(['Reeksen'])
+      expect(sideHeadingsOf(markup)).toEqual(['Reeksen', 'Uitschieters'])
       expect(markup).not.toContain('Meer van')
     }
   })

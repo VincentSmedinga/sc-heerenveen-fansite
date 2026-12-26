@@ -75,9 +75,9 @@ describe('the page /wedstrijden/historie/seizoenen', () => {
   it('has a link back to the card, one heading, a line and every season, without a card heading', async () => {
     const html = await render()
 
-    expect(html).toContain('href="/wedstrijden/historie#de-seizoenen"')
+    expect(html).toContain('href="/wedstrijden/historie#seizoenen-in-cijfers"')
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)).toEqual([
-      '<h1 class="hf-heading-1">De seizoenen sinds 1990/91</h1>',
+      '<h1 class="hf-heading-1">Seizoenen in cijfers sinds 1990/91</h1>',
     ])
     expect(html).toContain('2 seizoenen, het nieuwste bovenaan. Een seizoen linkt naar zijn pagina Verloop.')
     expect(html.match(/<th scope="row">/g)).toHaveLength(2)
@@ -94,7 +94,7 @@ describe('the page /wedstrijden/historie/seizoenen', () => {
   it('keeps the choice of competition in the switch and in the link back', async () => {
     const html = await render({ competitie: 'beker' })
 
-    expect(html).toContain('href="/wedstrijden/historie?competitie=beker#de-seizoenen"')
+    expect(html).toContain('href="/wedstrijden/historie?competitie=beker#seizoenen-in-cijfers"')
     expect(html).toContain('href="/wedstrijden/historie/seizoenen?competitie=eredivisie"')
     expect(html).toContain('doelpunten voor en tegen, in de KNVB Beker')
   })
@@ -142,7 +142,7 @@ describe('the page /wedstrijden/historie/seizoenen', () => {
   it('has a title and a description of its own, which names the source', async () => {
     const metadata = await generateMetadata()
 
-    expect(metadata.title).toBe('De seizoenen sinds 1990/91')
+    expect(metadata.title).toBe('Seizoenen in cijfers sinds 1990/91')
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/historie/seizoenen')
     expect(metadata.description).toContain('Bron: Wikipedia')
     expect(metadata.description!.length).toBeLessThanOrEqual(160)

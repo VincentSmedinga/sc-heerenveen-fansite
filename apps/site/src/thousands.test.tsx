@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import type { AllMatch } from './matches'
 
 import { allTimeScorersOf } from './all-time-players'
-import { AttendanceRecordsCard, RecordsCard } from './AllSeasonsCards'
+import { AllSeasonsExtremesCard, AttendanceRecordsCard } from './AllSeasonsCards'
 import { AllTimeScorersCard } from './AllTimePlayersCards'
 import { ClubCountryList } from './app/beheer/clubs/kwaliteit/ClubCountryList'
 import { QuizForm } from './app/beheer/fantest/QuizForm'
@@ -194,7 +194,12 @@ describe('the figures of the cards over all seasons', () => {
   it('writes the shoot-outs of the records', () => {
     const matches = all(() => ({ goalsAgainst: 1, goalsFor: 1, penaltiesAgainst: 3, penaltiesFor: 4 }))
     const html = textOf(
-      <RecordsCard competition="all" matches={matches} now={new Date('2026-11-30T12:00:00Z')} since="2001/02" />,
+      <AllSeasonsExtremesCard
+        competition="all"
+        matches={matches}
+        now={new Date('2026-11-30T12:00:00Z')}
+        since="2001/02"
+      />,
     )
 
     expect(html).toContain('1.001 keer, 1.001 gewonnen')
