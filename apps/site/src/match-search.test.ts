@@ -472,7 +472,7 @@ describe('the parameters of the questions (#1151)', () => {
       clubs: ['voorbeeld-united', 'testdorp-fc'],
       minGoals: 7,
       order: 'doelsaldo',
-      penalties: true,
+      penalties: ['gewonnen', 'verloren'],
     })
     expect(hasChoice(parse({ clubs: 'testdorp-fc' }))).toBe(true)
     expect(hasChoice(parse({ doelpunten: '3' }))).toBe(true)
@@ -482,10 +482,10 @@ describe('the parameters of the questions (#1151)', () => {
   })
 
   it('drops what is not a number or not known, and gives no error', () => {
-    expect(parse({ doelpunten: 'veel', maand: '13', op: '5', strafschoppen: 'nee' })).toMatchObject({
+    expect(parse({ doelpunten: 'veel', maand: '13', op: '5', strafschoppen: 'misschien' })).toMatchObject({
       date: undefined,
       minGoals: undefined,
-      penalties: false,
+      penalties: [],
     })
     expect(parse({ doelpunten: '0' }).minGoals).toBeUndefined()
   })
@@ -530,8 +530,57 @@ describe('the parameters of the questions (#1151)', () => {
     expect(count({ minGoals: 99 })).toBe(0)
   })
 
-  it('finds the matches a shoot-out decided', () => {
-    expect(count({ penalties: true })).toBe(1)
+  it('finds the matches a shoot-out decided, those we won or lost, and those without one', () => {
+    expect(count({ penalties: ['gewonnen', 'verloren'] })).toBe(1)
+    expect(count({ penalties: ['gewonnen'] })).toBe(1)
+    expect(count({ penalties: ['verloren'] })).toBe(0)
+    expect(count({ penalties: ['nee'] })).toBe(4)
+    expect(count({ penalties: ['gewonnen', 'nee'] })).toBe(5)
+  })
+
+  it('reads and writes the choice about the shoot-out in the address', () => {
+    for (const [asked, penalties, address] of [
+      ['ja', ['gewonnen', 'verloren'], 'strafschoppen=ja'],
+      [['verloren', 'gewonnen'], ['gewonnen', 'verloren'], 'strafschoppen=ja'],
+      ['gewonnen', ['gewonnen'], 'strafschoppen=gewonnen'],
+      ['verloren', ['verloren'], 'strafschoppen=verloren'],
+      ['nee', ['nee'], 'strafschoppen=nee'],
+      [['nee', 'gewonnen'], ['gewonnen', 'nee'], 'strafschoppen=gewonnen&strafschoppen=nee'],
+    ] as const) {
+      const filters = parse({ strafschoppen: typeof asked === 'string' ? asked : [...asked] })
+
+      expect(filters.penalties).toEqual(penalties)
+      expect(searchHref(filters)).toBe(`/wedstrijden/zoeken?${address}`)
+    }
+  })
+
+  it('names the choice about the shoot-out above the results, in a chip and in the sentence', () => {
+    for (const [asked, chips, words] of [
+      ['gewonnen', ['Strafschoppen gewonnen'], ' die we na strafschoppen wonnen'],
+      ['verloren', ['Strafschoppen verloren'], ' die we na strafschoppen verloren'],
+      ['nee', ['Geen strafschoppen'], ' zonder strafschoppen'],
+      [
+        ['gewonnen', 'nee'],
+        ['Strafschoppen gewonnen', 'Geen strafschoppen'],
+        ' zonder strafschoppen of die we na strafschoppen wonnen',
+      ],
+      [
+        ['gewonnen', 'verloren', 'nee'],
+        ['Strafschoppen gewonnen', 'Strafschoppen verloren', 'Geen strafschoppen'],
+        ' met of zonder strafschoppen',
+      ],
+    ] as const) {
+      const filters = parse({ strafschoppen: typeof asked === 'string' ? asked : [...asked] })
+
+      expect(choicesOf(filters, world).map((choice) => choice.label)).toEqual(chips)
+      expect(sentenceOf(filters, world)).toBe(`Alle wedstrijden${words}, sinds 2001/02.`)
+    }
+  })
+
+  it('offers to leave the choice about the shoot-out out without a double "zonder"', () => {
+    const view = viewOf(matches, parse({ strafschoppen: 'verloren', uitslag: 'gelijk' }), undefined, world)
+
+    expect(view.relaxed.map((choice) => choice.label)).toContain('de keuze ‘strafschoppen verloren’')
   })
 
   it('finds the matches of a day and month, and of a month, in any year', () => {

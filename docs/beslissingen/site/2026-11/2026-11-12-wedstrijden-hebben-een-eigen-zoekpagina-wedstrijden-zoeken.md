@@ -36,3 +36,4 @@
 - **Later:** de play-offs zijn sinds #1282 een eigen groep, Play-offs (`play-offs`), en horen niet meer bij Europa; zie _De play-offs voor Europees voetbal zijn een keuze van een eigen, tussen Eredivisie en Beker_.
 - **Later:** de groep Europa van het filter Competitie is sinds #1354 vijf keuzes, een per Europese beker; zie _De kaart Per competitie toont elke Europese competitie op een eigen regel_.
 - **Later:** de scheidsrechter is sinds #1227 wel een filter; zie _Zoeken in wedstrijden filtert op scheidsrechter, met een link vanaf de kaart Scheidsrechters_.
+- **Later:** zie _Wedstrijden zoeken kiest wie de strafschoppen won, en de links van de standen gebruiken dat_ (26 december 2026, #2630): Zoeken heeft ook een filter Strafschoppen.

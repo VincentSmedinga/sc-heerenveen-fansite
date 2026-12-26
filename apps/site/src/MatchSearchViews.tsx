@@ -172,6 +172,14 @@ export function MatchSearchFilters({
             value={filters.outcomes}
           />
         </Disclosure>
+        <Disclosure summary="Strafschoppen" value={values.penalties}>
+          <CheckboxGroup
+            legend="Strafschoppen"
+            name="strafschoppen"
+            options={view.penalties.map(optionOf)}
+            value={filters.penalties}
+          />
+        </Disclosure>
         <Disclosure open={filters.scorerError !== undefined} summary="Doelpuntenmaker" value={values.scorer}>
           <Field
             error={filters.scorerError?.message}
@@ -227,7 +235,6 @@ export function MatchSearchFilters({
         <Input key={slug} name="clubs" type="hidden" value={slug} />
       ))}
       {filters.minGoals !== undefined && <Input name="doelpunten" type="hidden" value={filters.minGoals} />}
-      {filters.penalties && <Input name="strafschoppen" type="hidden" value="ja" />}
       {filters.date !== undefined && <Input name="maand" type="hidden" value={filters.date.month} />}
       {filters.date?.day !== undefined && <Input name="op" type="hidden" value={filters.date.day} />}
       <Form.Actions>

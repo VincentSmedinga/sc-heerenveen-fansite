@@ -82,14 +82,14 @@ const scopes: { choice: CompetitionChoice; season?: string }[] = [
 ]
 
 /** The number of matches the search shows for the address of a link. */
-function shown(href: string) {
+function shown(href: string, matches: readonly SearchableMatch[] = all) {
   const { searchParams } = new URL(href, 'https://example.test')
   const filters: Filters = parseFilters(
     Object.fromEntries([...searchParams.keys()].map((key) => [key, searchParams.getAll(key)])),
     world,
   )
 
-  return findMatches(all, filters, undefined).length
+  return findMatches(matches, filters, undefined).length
 }
 
 describe('the links of the theme pages to the search', () => {
@@ -99,13 +99,11 @@ describe('the links of the theme pages to the search', () => {
       (match) => ({ ...match, goals: [] }) as unknown as PublicMatch,
     )
 
-    for (const { count, goalsAgainst, goalsFor } of scoreCountsOf(inScope, choice)) {
-      const link = search.score(goalsFor, goalsAgainst)
+    for (const { count, goalsAgainst, goalsFor, outcome } of scoreCountsOf(inScope, choice)) {
+      const link = search.score(goalsFor, goalsAgainst, outcome)
 
-      expect(link).toBeDefined()
-      // A level score that a shoot-out decided is a count of its own on the card.
-      expect(link!.count).toBeGreaterThanOrEqual(count)
-      expect(shown(link!.href)).toBe(link!.count)
+      expect(link?.count).toBe(count)
+      expect(shown(link!.href)).toBe(count)
     }
 
     const { away, home } = homeAwayOf(inScope, choice)
@@ -121,8 +119,57 @@ describe('the links of the theme pages to the search', () => {
     }
   })
 
+  const cup = 'KNVB Beker'
+  // Level scores that a shoot-out decided either way, beside draws without one, and a score
+  // that is not level with a shoot-out, as after the second match of a tie over two matches.
+  const shootOuts: SearchableMatch[] = [
+    made({ goalsAgainst: 2, goalsFor: 2 }),
+    made({ competition: cup, goalsAgainst: 2, goalsFor: 2, penaltiesAgainst: 3, penaltiesFor: 4 }),
+    made({ competition: cup, goalsAgainst: 2, goalsFor: 2, penaltiesAgainst: 5, penaltiesFor: 4 }),
+    made({ competition: cup, goalsAgainst: 2, goalsFor: 2, penaltiesAgainst: 7, penaltiesFor: 6 }),
+    made({ competition: cup, goalsAgainst: 0, goalsFor: 0, penaltiesAgainst: 3, penaltiesFor: 5 }),
+    made({ goalsAgainst: 1, goalsFor: 2 }),
+    made({ competition: cup, goalsAgainst: 1, goalsFor: 2, penaltiesAgainst: 3, penaltiesFor: 4 }),
+    made({ competition: 'UEFA Cup', goalsAgainst: 1, goalsFor: 2, penaltiesAgainst: 4, penaltiesFor: 3 }),
+  ]
+
+  it.each(scopes)('opens exactly the matches of each score with penalties: %o', ({ choice, season }) => {
+    const search = matchLinksOf(shootOuts, { competition: choice, season })
+    const inScope = (season === undefined ? shootOuts : shootOuts.filter((match) => match.season === season)).map(
+      (match) => ({ ...match, goals: [] }) as unknown as PublicMatch,
+    )
+
+    for (const { count, goalsAgainst, goalsFor, outcome } of scoreCountsOf(inScope, choice)) {
+      const link = search.score(goalsFor, goalsAgainst, outcome)
+
+      expect(link?.count).toBe(count)
+      expect(shown(link!.href, shootOuts)).toBe(count)
+    }
+  })
+
+  it('says of a level score that was won or lost that it was after penalties', () => {
+    const counts = scoreCountsOf(
+      shootOuts.map((match) => ({ ...match, goals: [] }) as unknown as PublicMatch),
+      'all',
+    )
+    const scores = withoutIcons(
+      renderToStaticMarkup(
+        <ScoreCountsView counts={counts} empty="Geen." search={matchLinksOf(shootOuts, { competition: 'all' })} />,
+      ),
+    )
+
+    expect(scores).toContain(', toon de wedstrijd met 2–2, winst na strafschoppen')
+    expect(scores).toContain(', toon de 2 wedstrijden met 2–2, verlies na strafschoppen')
+    expect(scores).toContain(', toon de wedstrijd met 2–2, gelijk<')
+    expect(scores).toContain('href="/wedstrijden/zoeken?strafschoppen=nee&amp;wij=2&amp;zij=2"')
+    expect(scores).toContain('href="/wedstrijden/zoeken?strafschoppen=gewonnen&amp;wij=2&amp;zij=2"')
+    expect(scores).not.toContain('met 2–1, winst na strafschoppen')
+  })
+
   it('leaves out a link that finds no match', () => {
-    expect(matchLinksOf(all, { competition: 'cup' }).score(9, 9)).toBeUndefined()
+    expect(matchLinksOf(all, { competition: 'cup' }).score(9, 9, 'draw')).toBeUndefined()
+    // No shoot-out, so no 0–0 was won.
+    expect(matchLinksOf(all, { competition: 'all' }).score(0, 0, 'win')).toBeUndefined()
     expect(matchLinksOf(all, { competition: 'cup', season: '2003/04' }).cleanSheets()).toBeUndefined()
   })
 

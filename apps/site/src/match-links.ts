@@ -2,7 +2,17 @@ import type { SearchableMatch } from '@fansite/db/match-search'
 
 import type { CompetitionChoice } from './competition'
 
-import { type CompetitionValue, europeValues, type Filters, findMatches, matchCount, searchHref } from './match-search'
+import { type MatchResult, resultOf } from './match-result'
+import {
+  type CompetitionValue,
+  europeValues,
+  type Filters,
+  findMatches,
+  matchCount,
+  penaltyChoices,
+  penaltyValueOf,
+  searchHref,
+} from './match-search'
 import { nothing } from './match-search-start'
 
 /**
@@ -28,8 +38,11 @@ export type MatchLinks = {
   cleanSheets: () => MatchLink | undefined
   /** The matches under a referee, by the name the site shows. */
   referee: (name: string) => MatchLink | undefined
-  /** The matches that ended with exactly this score, our goals first. */
-  score: (ours: number, theirs: number) => MatchLink | undefined
+  /**
+   * The matches that ended with exactly this score, our goals first, and that we won, drew or
+   * lost as `outcome` says.
+   */
+  score: (ours: number, theirs: number, outcome: MatchResult) => MatchLink | undefined
   /** The matches at home or away. */
   venue: (venue: 'thuis' | 'uit') => MatchLink | undefined
 }
@@ -76,9 +89,37 @@ export function matchLinksOf(all: readonly SearchableMatch[], scope: LinkScope):
   return {
     cleanSheets: () => matchLink(all, scope, { theirs: 0 }),
     referee: (name) => matchLink(all, scope, { referee: name }),
-    score: (ours, theirs) => matchLink(all, scope, { ours, theirs }),
+    score: (ours, theirs, outcome) => scoreLink(all, scope, ours, theirs, outcome),
     venue: (venue) => matchLink(all, scope, { venues: [venue] }),
   }
+}
+
+/**
+ * The link to the matches with this score and outcome. A shoot-out can give one score two
+ * outcomes. Then the search asks for the shoot-outs that went this way, and for the matches
+ * without one when they did too, so it finds the matches the card counts.
+ */
+function scoreLink(
+  all: readonly SearchableMatch[],
+  scope: LinkScope,
+  ours: number,
+  theirs: number,
+  outcome: MatchResult,
+): MatchLink | undefined {
+  const withScore = findMatches(all, filtersOf(scope, { ours, theirs }), undefined)
+  const counted = withScore.filter((match) => resultOf(match) === outcome)
+
+  if (counted.length === 0) {
+    return undefined
+  }
+
+  const values = new Set(counted.map(penaltyValueOf))
+  const penalties =
+    counted.length === withScore.length
+      ? []
+      : penaltyChoices.map(({ value }) => value).filter((value) => values.has(value))
+
+  return matchLink(all, scope, { ours, penalties, theirs })
 }
 
 /**
