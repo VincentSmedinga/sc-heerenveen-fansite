@@ -1633,7 +1633,7 @@ await withEmptyDatabase((database) =>
       /<th scope="row"><a href="\/wedstrijden\/verloop"><span class="hf-data-table-whole">[^<]*<\/span> \(nu\)<\/a><\/th>/,
     )
     assert.match(historyHtml, /<th scope="row"><a href="\/wedstrijden\/verloop\/\d{4}-\d{2}">/)
-    assert.match(historyHtml, /Een seizoen linkt naar zijn pagina Seizoen\./)
+    assert.match(historyHtml, /Een seizoen linkt naar zijn pagina Verloop\./)
     assert.match(historyHtml, /Onze plek per seizoen in de competitie waarin we speelden\./)
     assert.match(
       historyHtml,
