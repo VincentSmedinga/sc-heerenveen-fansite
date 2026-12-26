@@ -151,6 +151,22 @@ describe('the head coach in the card Útblinker (issue 1479)', () => {
     expect(plain(html)).toContain('Cijfers van bezoekers van de Fansite, 2001 tot 2007.')
   })
 
+  it('has the star and "Uitblinker" at his row when he wins, and no player has either (#2682)', async () => {
+    vi.mocked(oldMatchRatings).mockResolvedValue({
+      ...withCoach(27),
+      winner: { average: 9.4, count: 27, name: 'Robin Veldman (trainer)', trainer: true },
+    })
+
+    const html = await render()
+    const table = coachTable(html)
+
+    expect(plain(html)).toContain('Robin Veldman (trainer)')
+    expect(html).toMatch(/hf-winner-name">Robin Veldman \(trainer\)</)
+    expect(table).toContain('hf-data-table-total')
+    expect(table.match(/>Uitblinker</g)).toHaveLength(1)
+    expect(table.indexOf('>Uitblinker<')).toBeGreaterThan(table.indexOf('Robin Veldman'))
+  })
+
   it('has the same threshold as the players: under five ratings it says "nog te weinig cijfers"', async () => {
     vi.mocked(oldMatchRatings).mockResolvedValue(withCoach(4))
 

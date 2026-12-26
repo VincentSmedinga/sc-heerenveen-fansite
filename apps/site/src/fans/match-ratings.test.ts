@@ -355,6 +355,23 @@ describe('the ratings that come in while a window is open', () => {
     expect(await loadOwnGrades(database.db, mine, matchId + 1000)).toEqual([])
   })
 
+  it('gives the grade for the head coach too, after a player with the same grade (#2682)', async () => {
+    const keeper = await addPlayer('Zeno Keeper', { inLineUp: true })
+    const [appearance] = await database.db.select().from(matchAppearances).where(eq(matchAppearances.playerId, keeper))
+    const [{ insertId: staffId }] = await database.db
+      .insert(staff)
+      .values({ name: 'Robin Veldman', role: 'coach', startDate: '2020-01-01', startPrecision: 'day' })
+    const supporterId = await account()
+
+    await give(supporterId, appearance!.id, 7)
+    await database.db.insert(coachRatings).values({ grade: 7, matchId, staffId, supporterId })
+
+    expect(await loadOwnGrades(database.db, supporterId, matchId)).toEqual([
+      { grade: 7, name: 'Zeno Keeper' },
+      { grade: 7, name: 'Robin Veldman (trainer)' },
+    ])
+  })
+
   it('leaves out the grades of a blocked account, and counts those of a closed account', async () => {
     await addPlayer('Ruben Zwart', { inLineUp: true })
 
@@ -473,7 +490,52 @@ describe('the head coach in the ratings of a match (issue 1479)', () => {
     return result.insertId
   }
 
-  it('comes with the averages of the same source, and is not the Útblinker', async () => {
+  const rateCoach = async (average: string, ratingCount: number, source: 'fans' | 'oude-fansite' = 'oude-fansite') =>
+    database.db
+      .insert(matchCoachRatings)
+      .values({ average, matchId, ratingCount, source, spread: '1.00', staffId: await addCoach() })
+
+  it('is the Útblinker with the highest average, and says he is the trainer (#2682)', async () => {
+    await rate(await addPlayer('Zeno Keeper', { inLineUp: true }), '6.00', 8)
+    await rateCoach('9.50', 30)
+
+    expect((await loadOldMatchRatings(database.db, matchId))?.winner).toEqual({
+      average: 9.5,
+      count: 30,
+      name: 'Robin Veldman (trainer)',
+      trainer: true,
+    })
+  })
+
+  it('wins an equal average with more ratings, and loses it to a player with as many (#2682)', async () => {
+    const keeper = await addPlayer('Zeno Keeper', { inLineUp: true })
+
+    await rate(keeper, '7.50', 8)
+    await rateCoach('7.50', 9)
+    expect((await loadOldMatchRatings(database.db, matchId))?.winner?.trainer).toBe(true)
+
+    await database.db.update(matchCoachRatings).set({ ratingCount: 8 })
+    expect((await loadOldMatchRatings(database.db, matchId))?.winner?.name).toBe('Zeno Keeper')
+  })
+
+  it('is not the Útblinker with fewer than five ratings (#2682)', async () => {
+    await rate(await addPlayer('Zeno Keeper', { inLineUp: true }), '6.00', 8)
+    await rateCoach('9.50', 4)
+
+    expect((await loadOldMatchRatings(database.db, matchId))?.winner?.name).toBe('Zeno Keeper')
+  })
+
+  it('is the Útblinker of the season list and of the latest result when he wins (#2682)', async () => {
+    await rate(await addPlayer('Zeno Keeper', { inLineUp: true }), '6.00', 8, 'fans')
+    await rateCoach('9.50', 8, 'fans')
+
+    expect(await loadSeasonWinners(database.db, '2003/04')).toMatchObject([
+      { average: 9.5, name: 'Robin Veldman (trainer)', trainer: true },
+    ])
+    expect((await loadLatestResult(database.db))?.ratings.winner?.name).toBe('Robin Veldman (trainer)')
+  })
+
+  it('comes with the averages of the same source', async () => {
     const staffId = await addCoach()
     const keeper = await addPlayer('Zeno Keeper', { inLineUp: true })
 
@@ -488,7 +550,7 @@ describe('the head coach in the ratings of a match (issue 1479)', () => {
       count: 30,
       name: 'Robin Veldman',
     })
-    expect((await loadOldMatchRatings(database.db, matchId))?.winner?.name).toBe('Zeno Keeper')
+    expect((await loadOldMatchRatings(database.db, matchId))?.winner?.name).toBe('Robin Veldman (trainer)')
     expect(await loadMatchRatings(database.db, matchId, 'fans')).toBeUndefined()
   })
 

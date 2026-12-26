@@ -29,3 +29,4 @@
 - **Later:** zie _De kaart Cijfers van de fans volgt het seizoen van de pagina_ (26 november 2026): de eigen seizoenkeuze en `?seizoen=` zijn weg.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart en de pagina hangen niet meer aan een instelling.
 - **Later:** de onderdelen van Fans heten nu Foarsizzing (was Prognose), Útblinker (was Uitblinker), Fankwis (was Fantest) en Fan ’e tribune (was Van de tribune); zie _De onderdelen van Fans hebben Friese namen: Foarsizzing, Útblinker, Fjouwer, Fankwis en Fan ’e tribune_ en _De adressen van de onderdelen van Fans volgen hun Friese namen_.
+- **Later:** de trainer kan nu wel de uitblinker van een wedstrijd worden, maar niet de Útblinker van het jaar; zie _De trainer kan de uitblinker van een wedstrijd worden, maar niet de Útblinker van het jaar_ (26 december 2026, #2682).

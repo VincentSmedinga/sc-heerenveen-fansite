@@ -161,7 +161,7 @@ export function RulesCard() {
     <GameRulesCard game="uitblinker" href={ratingRulesPath}>
       <Text>
         Na elke wedstrijd geef je de spelers en de trainer een cijfer. Wie gemiddeld het hoogst scoort, is de
-        uitblinker. Je kunt je cijfers wijzigen zolang het kan. De trainer is nooit de uitblinker.
+        uitblinker, speler of trainer. Je kunt je cijfers wijzigen zolang het kan.
       </Text>
     </GameRulesCard>
   )

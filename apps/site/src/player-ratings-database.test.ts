@@ -3,12 +3,14 @@ import type { TestDatabase } from '@fansite/db/test-database'
 import { withClubs } from '@fansite/db/clubs'
 import {
   matchAppearances,
+  matchCoachRatings,
   matches,
   matchPlayerRatings,
   matchReports,
   oldSeasonRatings,
   persons,
   players,
+  staff,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -101,6 +103,37 @@ describe('reading the ratings of a person', () => {
       ['6,0', true],
       ['8,0', false],
       ['7,0', true],
+    ])
+  })
+
+  it('counts a match that the head coach wins for no player (#2682)', async () => {
+    const him = await person('Verzonnen Aanvaller', ['2026/27'])
+    const [{ insertId: staffId }] = await database.db
+      .insert(staff)
+      .values({ name: 'Verzonnen Trainer', role: 'coach', startDate: '2026-01-01', startPrecision: 'day' })
+    const won = await match('2026/27', 21)
+    const lost = await match('2026/27', 22)
+    // With fewer than five ratings the coach counts for nothing.
+    const thin = await match('2026/27', 23)
+
+    for (const id of [won, lost, thin]) {
+      await rate(id, him.ids['2026/27']!, '7.00', 10)
+    }
+
+    await database.db.insert(matchCoachRatings).values(
+      [
+        { average: '8.00', matchId: won, ratingCount: 10 },
+        { average: '6.00', matchId: lost, ratingCount: 10 },
+        { average: '9.00', matchId: thin, ratingCount: 4 },
+      ].map((row) => ({ ...row, source: 'fans' as const, spread: '1.00', staffId })),
+    )
+
+    const ratings = await readPlayerRatings(him.personId)
+
+    expect(ratings?.last.map(({ id, winner }) => [id, winner])).toEqual([
+      [thin, true],
+      [lost, true],
+      [won, false],
     ])
   })
 

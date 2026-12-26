@@ -6,7 +6,7 @@ import { ownGradeText } from '#src/fans/rating'
 import { gradeText } from '#src/MatchRatingsCard'
 import { reportAddress } from '#src/report-data'
 
-/** The grades of a supporter for the players of one match, the highest first. */
+/** The grades of a supporter for the players and the coach of one match, the highest first. */
 export type OwnGrades = readonly { grade: number; name: string }[]
 
 /**
