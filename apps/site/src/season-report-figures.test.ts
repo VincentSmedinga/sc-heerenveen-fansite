@@ -162,10 +162,9 @@ describe('getSeasonReportFigures', () => {
       goals: 1,
       matches: 2,
       minutes: 160,
-      redCards: 0,
+      redCards: 1,
       starts: 2,
       yellowCards: 1,
-      yellowRedCards: 1,
     })
     // Vos gave the assist and went off at 60; Bank came on, with 30 minutes and a yellow card.
     expect(byId.get(vos)).toMatchObject({ assists: 1, matches: 1, minutes: 60, starts: 1 })
@@ -206,8 +205,8 @@ describe('getSeasonReportFigures', () => {
     expect(league.players.find((stats) => stats.playerId === oyen)).toMatchObject({
       matches: 1,
       minutes: 90,
+      redCards: 0,
       yellowCards: 0,
-      yellowRedCards: 0,
     })
     expect(all.players.find((stats) => stats.playerId === oyen)).toMatchObject({ matches: 2, minutes: 160 })
   })
@@ -218,12 +217,12 @@ describe('getSeasonReportFigures', () => {
 
     expect(rankedPlaces(found, 'assists', true).rows).toMatchObject([{ goals: 1, players: [{ id: vos }], position: 1 }])
     expect(rankedPlaces(found, 'minutes', true).rows.map((row) => row.goals)).toEqual([160, 60, 30])
-    // A yellow-red card counts as a yellow and a red card in the table.
+    // A yellow and a yellow-red card in one match are 1 yellow and 1 red in the table.
     expect(
       figureRows(found, true).find((row) => row.surname === 'Luca Oyen' || row.givenName === 'Luca Oyen'),
     ).toMatchObject({
       red: 1,
-      yellow: 2,
+      yellow: 1,
     })
     expect(figureRows(found, true).map((row) => row.givenName)).toEqual(['Luca Oyen', 'Sander Vos', 'Jan Bank'])
   })

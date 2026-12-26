@@ -370,12 +370,11 @@ export function playerHistoryKeyFigures({
 /**
  * The key figures of the theme page Speeltijd of Spelers: the players who stood in a match
  * report, how often a goalkeeper kept a clean sheet (the sum of the card Doelmannen), the
- * cards, and how many of the played matches have a report that counts. That last one says
- * how much of the rest to believe. A card counts as the table Alle spelers counts it: a
- * yellow-red card is both a yellow and a red one, so the yellow and the red add up to the
- * cards. Without a played match there are no figures. When none of the played matches has a
- * report, for a competition that has none in a season that does, only the last figure is left:
- * it says that, and the other three would be zeros.
+ * cards, and how many of the played matches have a report that counts. That last one says how
+ * much of the rest to believe. A card counts as `cardsCounted` says, so the yellow and the red
+ * add up to the cards. Without a played match there are no figures. When none of the played
+ * matches has a report, for a competition that has none in a season that does, only the last
+ * figure is left: it says that, and the other three would be zeros.
  */
 export function playerPlayingTimeKeyFigures(
   figures: Pick<ReportFigures, 'known' | 'played' | 'players'>,
@@ -393,8 +392,8 @@ export function playerPlayingTimeKeyFigures(
     players.reduce((total, player) => total + count(player), 0)
   // The clean sheets of the card Doelmannen, so the two always say the same.
   const cleanSheets = goalkeeperRows(players).reduce((total, row) => total + row.cleanSheets, 0)
-  const yellow = sum((player) => player.yellowCards + player.yellowRedCards)
-  const red = sum((player) => player.redCards + player.yellowRedCards)
+  const yellow = sum((player) => player.yellowCards)
+  const red = sum((player) => player.redCards)
   const cards = yellow + red
   const coverage = {
     figure: `${formatNumber(figures.known)} van ${formatNumber(figures.played)}`,

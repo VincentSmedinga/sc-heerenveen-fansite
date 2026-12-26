@@ -24,7 +24,7 @@ export type PlayerFiguresRow = {
   id: number | string
   /** The minutes he played. */
   minutes: number
-  /** The red cards, and the yellow-red cards. */
+  /** The matches with a red or a yellow-red card. */
   red: number
   /** The times he was in the line-up. */
   started: number
@@ -34,7 +34,7 @@ export type PlayerFiguresRow = {
   substitutedOff: number
   /** The surname of the player, in the stronger weight (see `PlayerName`). */
   surname: string
-  /** The yellow cards, and the yellow-red cards. */
+  /** The matches with a yellow card, also one that turned red later. */
   yellow: number
 }
 
@@ -73,11 +73,11 @@ const columns = [
  * which a screen reader reads as the whole word. The matches he
  * played are not a column: they are the line-ups and the times he came on together. The
  * minutes come first and are bold, because the page orders the list by them: they are the key
- * figure of the table. Under the table stand the icons with their words, and that a
- * yellow-red card counts as a yellow and a red card.
+ * figure of the table. Under the table stand the icons with their words, and that two yellow
+ * cards in one match count as one yellow and one red card.
  * The table has no bars: it is for looking a player up. Put it in `DataTable.More`: where it
  * has little room, the line-ups, the substitutions and the cards then wait behind the button.
- * The sentence about the yellow-red card stands on a line of its own under the legend.
+ * The sentence about the two yellow cards stands on a line of its own under the legend.
  * player-figures.css gives the look.
  */
 export const PlayerFiguresTable = ({ caption, className, rows, ...props }: PlayerFiguresTableProps) => (
@@ -135,7 +135,7 @@ export const PlayerFiguresTable = ({ caption, className, rows, ...props }: Playe
     </TableScroll>
     <p className="hf-meta hf-bar-legend">
       {tableLegend(columns.map(({ column }) => column))}
-      Een geel-rode kaart telt als een gele en een rode.
+      Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart.
     </p>
   </div>
 )

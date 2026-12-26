@@ -17,3 +17,4 @@
 - **Later:** zie _Per seizoen toont de minuten van een speler, als elke wedstrijd een opstelling heeft_ (26 november 2026): met de minuten zijn het zeven kolommen voor een veldspeler en zes voor een doelman.
 - **Later:** sinds 30 november 2026 staat bij een veldspeler ook B achter "Toon meer", zodat die dan G, de minuten, D en A ziet, en staan de kolommen op elke breedte even ruim uit elkaar (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_ in `designsysteem/`.
 - **Later:** sinds 1 december 2026 gaan op een smalle kaart ook de minuten achter "Toon meer", en bij een doelman daarna de gele kaarten (#1851); zie _Per seizoen laat op een smalle kaart de minuten en de gele kaarten achter "Toon meer"_.
+- **Later:** zie _Twee keer geel in een wedstrijd telt als 1 gele en 1 rode kaart_ (26 december 2026, #2638): geel en daarna geel-rood in een wedstrijd telt als 1 gele en 1 rode kaart, niet als 2 gele.
