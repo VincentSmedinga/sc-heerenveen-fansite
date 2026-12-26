@@ -134,8 +134,10 @@ export type TopScorersTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
   /**
    * Adds the column minutes per goal after the goals, with the `minutesPerGoal` of each player,
    * and makes both columns sort: on the goals, the most first, which is how the table starts,
-   * and on the minutes, the fewest first. The place of a row is then its number, so no place
-   * is shared, every player has a row of their own and a player without a figure stands last.
+   * and on the minutes, the fewest first. The place follows the column that sorts: the
+   * `position` of the row for the goals, and for the minutes the place among the minutes,
+   * equal figures sharing one. Every player has a row of their own, and a player without a
+   * figure stands last and has no place among the minutes.
    */
   showMinutesPerGoal?: boolean | undefined
   /**
@@ -317,7 +319,7 @@ const onePlayerPerRow = (rows: TopScorersTableRow[]): TopScorersTableRow[] =>
  * bar.css gives the look.
  *
  * With `showMinutesPerGoal` there is a column of the minutes per goal after the goals, and both
- * columns sort (`SortableScorersTable`); the number of a row is then its place.
+ * columns sort (`SortableScorersTable`); the place then follows the column that sorts.
  *
  * With `showYears` there is a column Jaren between the player and the goals, with the years the
  * player was with the club. Where the place of the table is narrow, as on a phone, the column
@@ -450,6 +452,7 @@ export const TopScorersTable = ({
                 id: player.id,
                 minutesPerGoal: player.minutesPerGoal ?? null,
                 name: nameCells(row),
+                position: row.position,
                 ...(matches === undefined ? {} : openingOf(player, matches)),
               }
             })}

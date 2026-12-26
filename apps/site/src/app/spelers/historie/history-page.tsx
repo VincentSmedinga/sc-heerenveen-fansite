@@ -153,7 +153,9 @@ export async function PlayerHistoryPage() {
         seasons={clubTopScorers}
       />
     ),
-    squadSeasons.length > 0 && <SquadSeasonsCard key="meeste-seizoenen-in-de-selectie" rows={squadSeasons} />,
+    (squadSeasons.rows.length > 0 || squadSeasons.left.count > 0) && (
+      <SquadSeasonsCard key="meeste-seizoenen-in-de-selectie" {...squadSeasons} />
+    ),
   ].filter((card) => card !== false)
   const [first, second] = cards
   // A player is in a squad, so the card Leeftijd van de selectie is always there.

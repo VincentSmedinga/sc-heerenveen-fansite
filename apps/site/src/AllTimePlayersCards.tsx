@@ -19,8 +19,6 @@ import {
   type AllTimeMatch,
   type ClubTopScorerSeason,
   clubTopScorerSeasonsShown,
-  type CountPlace,
-  countRows,
   matchKey,
   type PlayerRecord,
   type PlayerRecords,
@@ -40,6 +38,7 @@ import { imageCredit } from './MatchViews'
 import { textSortName } from './player-name'
 import { allScorersPath, clubTopScorersPath } from './season-page'
 import { seasonAddress } from './seasons'
+import { amountOf, restSentence } from './top-places'
 
 // The cards of the page Spelers · Cijfers with the choice "Alle seizoenen" (#1219). They count
 // every season we have, and a card with nothing to say is left out by the page.
@@ -268,58 +267,34 @@ export function ClubTopScorersTable({
 }
 
 /**
- * The card Strafschoppen benut: the first five places of the players who scored the most
- * penalties for sc Heerenveen, and under it the total of all seasons. The card is soft, in the
- * sidebar.
+ * The card Meeste seizoenen in de selectie: the top five of the players who were in the squad
+ * of the most seasons, with the years they were with the club, a sentence for a group on the
+ * edge that is too large, and a line that says what it counts. It does not follow the choice of
+ * competition. The card is soft, in the sidebar.
  */
-export function PenaltiesCard({
-  competition,
-  matches,
-  penalties,
-  since,
-}: {
-  competition: CompetitionChoice
-  matches: readonly AllTimeMatch[]
-  penalties: { top: CountPlace[]; total: number }
-  since: string | undefined
-}) {
-  const { top, total } = penalties
-
-  return (
-    <Card aria-labelledby="strafschoppen" shareable={imageCredit(true, undefined, [...matches])} surface="soft">
-      <Heading anchor id="strafschoppen" level={2}>
-        Strafschoppen benut
-      </Heading>
-      <TopScorersTable
-        caption={`De top ${shortListPlaces} van de spelers die de meeste strafschoppen benutten voor sc Heerenveen, in ${wordsOf(competition, matches)}`}
-        figure={tableColumns.penalties}
-        rows={countRows(top)}
-      />
-      <Text appearance="meta">
-        {`${total} ${total === 1 ? 'strafschop' : 'strafschoppen'} benut sinds ${since ?? ''}`}
-      </Text>
-    </Card>
-  )
-}
-
-/**
- * The card Meeste seizoenen in de selectie: the first five places of the players who were in
- * the squad of the most seasons, with the years they were with the club, and a line that says
- * what it counts. It does not follow the choice of competition. The card is soft, in the
- * sidebar, under Strafschoppen benut.
- */
-export function SquadSeasonsCard({ rows }: { rows: SquadSeasons }) {
+export function SquadSeasonsCard({ left, rows }: SquadSeasons) {
   return (
     <Card aria-labelledby="meeste-seizoenen-in-de-selectie" surface="soft">
       <Heading anchor id="meeste-seizoenen-in-de-selectie" level={2}>
         Meeste seizoenen in de selectie
       </Heading>
-      <TopScorersTable
-        caption={`De top ${shortListPlaces} van de spelers die de meeste seizoenen in de selectie van sc Heerenveen stonden, met de jaren bij de club`}
-        figure={tableColumns.seasons}
-        rows={rows}
-        showYears
-      />
+      {rows.length === 0 ? null : (
+        <TopScorersTable
+          caption={`De top ${shortListPlaces} van de spelers die de meeste seizoenen in de selectie van sc Heerenveen stonden, met de jaren bij de club`}
+          figure={tableColumns.seasons}
+          rows={rows}
+          showYears
+        />
+      )}
+      {left.count === 0 ? null : (
+        <Text>
+          {restSentence({
+            after: rows.length > 0,
+            amount: amountOf(left.seasons, 'seizoen', 'seizoenen'),
+            count: left.count,
+          })}
+        </Text>
+      )}
       <Text appearance="meta">
         Het aantal seizoenen waarin de speler in de selectie stond, niet zijn wedstrijden. Een speler die wegging en
         terugkwam, telt elk seizoen één keer.

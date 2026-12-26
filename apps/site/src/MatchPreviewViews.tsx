@@ -34,6 +34,7 @@ import { opponentsPath } from './opponents'
 import { type HeadToHead } from './preview-head-to-head'
 import { type PreviewScorer, type PreviewScorers } from './preview-scorers'
 import { type ClubForm, standingRoundOf, standingSentenceOf, type StandingSliceItem } from './preview-standing'
+import { amountOf, restSentence } from './top-places'
 import { meetingScoreOf } from './upcoming-match'
 
 // The parts of the page of the Voorbeschouwing, a scheduled match: the header and the cards
@@ -309,9 +310,9 @@ export function PreviewNewsCard({
 /**
  * The card "Onze schutters in <plaats>": who of ours scored on the side where the match to come
  * is played. First the scorers who are in the squad now, in a soft box of their own, then the
- * five who scored most. `place` is the place of the ground of the opponent, and without it the
- * card says "bij <club>", as the card Onderling does. Without a goal of ours on that side there
- * is no card.
+ * top five who scored most, with a sentence for a group on the edge that is too large. `place`
+ * is the place of the ground of the opponent, and without it the card says "bij <club>", as the
+ * card Onderling does. Without a goal of ours on that side there is no card.
  */
 export function PreviewScorersCard({
   home,
@@ -330,6 +331,7 @@ export function PreviewScorersCard({
 
   const where = home ? 'in Heerenveen' : place === undefined ? `bij ${name}` : `in ${place}`
   const squadId = `${scorersId}-selectie`
+  const { left, shown } = scorers.mostOften
 
   return (
     <Card aria-labelledby={scorersId}>
@@ -345,7 +347,18 @@ export function PreviewScorersCard({
         </Card>
       )}
       <Heading level={3}>Het vaakst</Heading>
-      <ScorersTable caption={`De spelers die ${where} het vaakst scoorden`} scorers={scorers.mostOften} />
+      {shown.length === 0 ? null : (
+        <ScorersTable caption={`De spelers die ${where} het vaakst scoorden`} scorers={shown} />
+      )}
+      {left[0] === undefined ? null : (
+        <Text>
+          {restSentence({
+            after: shown.length > 0,
+            amount: amountOf(left[0].goals, 'doelpunt', 'doelpunten'),
+            count: left.length,
+          })}
+        </Text>
+      )}
     </Card>
   )
 }

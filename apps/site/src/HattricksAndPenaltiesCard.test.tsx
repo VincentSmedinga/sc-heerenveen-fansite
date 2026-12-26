@@ -23,9 +23,9 @@ const cardOf = (total: number, competition: 'all' | 'cup' = 'all') =>
       competition={competition}
       competitions={[]}
       goals={goals}
-      hattricks={{ top: [], total }}
+      hattricks={{ top: { left: [], shown: [] }, total }}
       matches={[]}
-      penaltyScorers={[]}
+      penaltyScorers={{ left: [], shown: [] }}
     />,
   )
 

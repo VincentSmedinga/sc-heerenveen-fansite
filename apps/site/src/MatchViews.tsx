@@ -79,7 +79,6 @@ import {
   topFiveOf,
   type TopScorer,
   topScorersOf,
-  topScorersPlaces,
 } from './matches'
 import { MatchSearchLink, rowLinkText } from './MatchSearchLink'
 import { coachesCardOf, scoreCountsCard, scorersCard } from './matchShortcuts'
@@ -95,6 +94,7 @@ import { comparisonSentence, type SeasonComparison } from './season-comparison'
 import { isEnglishPage, squadPageName } from './season-squad'
 import { statsApiCreditProps } from './stats-api-credit'
 import { figureCell } from './table-values'
+import { amountOf, restSentence, topFivePlaces } from './top-places'
 import { topWithTies } from './top-with-ties'
 
 /** The places of the chart of a season: the matches of the Eredivisie. */
@@ -1705,9 +1705,10 @@ export function StreaksCard({
  * list for a complete one. Without a goal it is a sentence for visitors and no table.
  *
  * It is everybody who scored, as on the page Spelers. With `topOnly` it is the short form: the
- * first five places (see topFiveOf), and the line says "De top 5 van 17 spelers die scoorden".
- * The line only says "top 5" when the list was cut: if nobody is left out, it counts the
- * players, as the full list does.
+ * top five (see topFiveOf), and the line says "De top 5 van 17 spelers die scoorden". The line
+ * only says "top 5" when the list was cut: if nobody is left out, it counts the players, as
+ * the full list does. A group on the edge that is too large is a sentence after the table, and
+ * when that is the first group, the sentence is all there is.
  *
  * The page of a club has the short form, for the matches against that club (see
  * `ClubTopScorersCard`), but its texts are about a club and not
@@ -1748,7 +1749,7 @@ export function TopScorers({
   topOnly?: boolean
 } & ({ scope: string; season?: undefined } | { scope?: undefined; season: string })) {
   const scorers = topScorersOf(matches, competition)
-  const shown = topOnly ? topFiveOf(scorers) : scorers
+  const { left, shown } = topOnly ? topFiveOf(scorers) : { left: [], shown: scorers }
   const cut = shown.length < scorers.length
   const { known, played } = scorersCoverage(matches, competition)
 
@@ -1756,31 +1757,43 @@ export function TopScorers({
     return <Text>{empty}</Text>
   }
 
+  const rest =
+    left[0] === undefined
+      ? null
+      : restSentence({
+          after: shown.length > 0,
+          amount: amountOf(left[0].goals, 'doelpunt', 'doelpunten'),
+          count: left.length,
+        })
+  const count =
+    partly ??
+    (cut
+      ? `De top ${topFivePlaces} van ${scorers.length} spelers die scoorden`
+      : scorers.length === 1
+        ? '1 speler heeft gescoord'
+        : `${scorers.length} spelers hebben gescoord`)
+
   return (
     <>
-      <Text>
-        {partly !== undefined
-          ? partly
-          : cut
-            ? `De top ${topScorersPlaces} van ${scorers.length} spelers die scoorden`
-            : scorers.length === 1
-              ? '1 speler heeft gescoord'
-              : `${scorers.length} spelers hebben gescoord`}
-      </Text>
-      <TopScorersTable
-        caption={`${cut ? `De top ${topScorersPlaces} van de doelpuntenmakers` : 'Doelpuntenmakers'} ${scope ?? `van sc Heerenveen in het seizoen ${season}, in ${competitionNames(matches, competition)}`}`}
-        rows={
-          topOnly
-            ? scorersByPlace(shown)
-            : shown.map((scorer, index) => ({
-                ...onePlayerPlace(scorer, minutes?.get(scorer.id), scorerMatches?.get(scorer.id), competition),
-                // The number of the row is the place (#2484): no place is shared.
-                position: index + 1,
-              }))
-        }
-        showMinutesPerGoal={minutes !== undefined && !topOnly}
-        showPlaces={partly === undefined}
-      />
+      {/* Without a name to show there is no list, so no line that introduces one. */}
+      {shown.length === 0 ? null : (
+        <>
+          <Text>{count}</Text>
+          <TopScorersTable
+            caption={`${cut ? `De top ${topFivePlaces} van de doelpuntenmakers` : 'Doelpuntenmakers'} ${scope ?? `van sc Heerenveen in het seizoen ${season}, in ${competitionNames(matches, competition)}`}`}
+            rows={
+              topOnly
+                ? scorersByPlace(shown)
+                : shown.map((scorer) =>
+                    onePlayerPlace(scorer, minutes?.get(scorer.id), scorerMatches?.get(scorer.id), competition),
+                  )
+            }
+            showMinutesPerGoal={minutes !== undefined && !topOnly}
+            showPlaces={partly === undefined}
+          />
+        </>
+      )}
+      {rest === null ? null : <Text>{rest}</Text>}
       {partly === undefined ? <DataLine missing={[missingData(known, played, 'de doelpuntenmakers')]} /> : null}
     </>
   )

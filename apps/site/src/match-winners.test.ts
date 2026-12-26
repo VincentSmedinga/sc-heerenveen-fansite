@@ -125,7 +125,7 @@ describe('matchWinnersOf', () => {
     const own = played([theirs(10), goal('Eerste', 20), goal('Hij', 80, { ownGoal: true, personId: null })])
     const result = matchWinnersOf([own], 'all')
 
-    expect(result).toMatchObject({ close: 1, followed: 1, ownGoals: 1, top: [], wins: 1 })
+    expect(result).toMatchObject({ close: 1, followed: 1, ownGoals: 1, top: { left: [], shown: [] }, wins: 1 })
   })
 
   it('does not count an own goal of the opponent that did not decide', () => {
@@ -188,24 +188,25 @@ describe('matchWinnersOf', () => {
       'all',
     )
 
-    expect(result.top.map((place) => [place.scorer.surname, place.position, place.times])).toEqual([
+    expect(result.top.shown.map((place) => [place.scorer.surname, place.position, place.times])).toEqual([
       ['Meest', 1, 3],
       ['Bakker', 2, 1],
       ['Zwart', 2, 1],
     ])
-    expect(result.winsOf.get(result.top[0]!.id)?.map((item) => item.match.date)).toEqual([
+    expect(result.winsOf.get(result.top.shown[0]!.id)?.map((item) => item.match.date)).toEqual([
       '2025-04-01',
       '2024-03-01',
       '2023-05-01',
     ])
   })
 
-  it('shows five places, and keeps everybody who shares the last of them', () => {
+  it('leaves five players who share a place to a sentence, too many to name', () => {
     const wins = ['Aa', 'Bb', 'Cc', 'Dd', 'Ee', 'Ff'].map((player) => played([goal(player, 30)]))
     const result = matchWinnersOf([...wins, played([goal('Aa', 30)])], 'all')
 
-    // Aa has two; the other five share the second place, so none is cut.
-    expect(result.top.map((place) => place.position)).toEqual([1, 2, 2, 2, 2, 2])
+    // Aa has two; the other five share the second place.
+    expect(result.top.shown.map((place) => place.position)).toEqual([1])
+    expect(result.top.left.map((place) => place.position)).toEqual([2, 2, 2, 2, 2])
     expect([...result.winsOf.values()].flat()).toHaveLength(7)
   })
 
@@ -221,7 +222,7 @@ describe('matchWinnersOf', () => {
     expect(result.all.map((place) => [place.scorer.surname, place.position, place.times])).toEqual(
       names.map((name, index) => [name, index + 1, names.length - index]),
     )
-    expect(result.top).toHaveLength(5)
+    expect(result.top.shown).toHaveLength(5)
     expect(result.winsOf.get(result.all.at(-1)!.id)?.map((win) => win.match.date)).toEqual(['2010-01-07'])
     expect(result.winsOf.get(result.all[5]!.id)?.map((win) => win.match.date)).toEqual(['2011-01-06', '2010-01-06'])
   })

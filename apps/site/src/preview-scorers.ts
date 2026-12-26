@@ -4,13 +4,11 @@ import { isAtHome, isAway } from '@fansite/db/venue'
 
 import { keyOf, scorerLine, scorerSortName } from './matches'
 import { meetingsOf } from './opponents'
+import { cutTopPlaces, type TopCut } from './top-places'
 
 // The card "Onze schutters" of the Voorbeschouwing (#1319): who of ours scored in the played
 // matches against the opponent on the side where the next match is played (#1315). They take
 // plain matches, so a test needs no database.
-
-/** How many scorers "Het vaakst" lists. */
-export const mostOftenShown = 5
 
 /** A scorer of ours on that side: the name as a row shows it, the goals and the last year. */
 export type PreviewScorer = {
@@ -27,9 +25,9 @@ export type PreviewScorer = {
   surname: string
 }
 
-/** What the card shows: the scorers who are in the squad, and the five who scored most. */
+/** What the card shows: the scorers who are in the squad, and the top five who scored most. */
 export type PreviewScorers = {
-  mostOften: PreviewScorer[]
+  mostOften: TopCut<PreviewScorer>
   squad: PreviewScorer[]
 }
 
@@ -41,9 +39,9 @@ const byRank = (a: PreviewScorer, b: PreviewScorer) =>
  * The scorers of ours in the played matches against the club on one side: `home` is whether the
  * match to come is at home. A goal counts for the person when it has one and otherwise for the
  * name as the source writes it. An own goal never counts, on either side. `squad` holds the
- * people of `squadPersonIds` among them, `mostOften` the first five of all of them. `matches`
- * is the list of the page of the club. Without a goal of ours on that side the result is
- * undefined, and the card falls away.
+ * people of `squadPersonIds` among them, `mostOften` the top five of all of them, by their
+ * goals (see `cutTopPlaces`). `matches` is the list of the page of the club. Without a goal of
+ * ours on that side the result is undefined, and the card falls away.
  */
 export function scorersOf(
   matches: readonly PublicClubMatch[],
@@ -91,7 +89,7 @@ export function scorersOf(
   const ranked = [...scorers.values()].toSorted(byRank)
 
   return {
-    mostOften: ranked.slice(0, mostOftenShown),
+    mostOften: cutTopPlaces(ranked, (scorer) => ranked.findIndex((other) => other.goals === scorer.goals) + 1),
     squad: ranked.filter(({ personId }) => personId !== null && squadPersonIds.has(personId)),
   }
 }

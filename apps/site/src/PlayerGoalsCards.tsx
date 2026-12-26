@@ -6,6 +6,7 @@ import {
   Heading,
   JoinedNames,
   PlayerName,
+  type TableColumn,
   tableColumns,
   Text,
   TopScorersTable,
@@ -20,6 +21,7 @@ import { type MultiGoalScorer } from './matches'
 import { imageCredit } from './MatchViews'
 import { type PlayerGoals } from './player-goals'
 import { allHattricksPath } from './season-page'
+import { amountOf, restSentence, type TopCut } from './top-places'
 
 // The card Hattricks en strafschoppen of the theme page Doelpunten of Spelers, of a season and
 // of all seasons. Records is in AllTimePlayersCards.tsx.
@@ -69,6 +71,32 @@ export function penaltiesSentence(penalties: number, goals: number) {
   }%)`
 }
 
+/** A top five of a count per player: its table, and the sentence for a group left out. */
+function TopCountList({
+  caption,
+  cut: { left, shown },
+  figure,
+  many,
+  one,
+}: {
+  caption: string
+  cut: TopCut<CountPlace>
+  figure: TableColumn
+  many: string
+  one: string
+}) {
+  return (
+    <>
+      {shown.length === 0 ? null : <TopScorersTable caption={caption} figure={figure} rows={countRows(shown)} />}
+      {left[0] === undefined ? null : (
+        <Text>
+          {restSentence({ after: shown.length > 0, amount: amountOf(left[0].times, one, many), count: left.length })}
+        </Text>
+      )}
+    </>
+  )
+}
+
 /** The heading and anchor of the card with the hattricks and the penalties (#2485). */
 export const hattricksAndPenaltiesCard = {
   id: 'hattricks-en-strafschoppen',
@@ -77,10 +105,10 @@ export const hattricksAndPenaltiesCard = {
 
 /**
  * The card Hattricks en strafschoppen of all seasons, soft, in the side column. Under
- * "Hattricks" how many there are, the players with the most of them from the first five places,
+ * "Hattricks" how many there are, the top five of the players with the most of them,
  * and always a link to the page that has every hattrick with its match, because the matches are
- * only there; without a hattrick the part is left out. Under "Strafschoppen" the first five
- * places of the players who scored the most penalties, and the sentence with the share. A line
+ * only there; without a hattrick the part is left out. Under "Strafschoppen" the top five of
+ * the players who scored the most penalties, and the sentence with the share. A line
  * says for how many matches we know the goals. Without a goal there is no card.
  */
 export function AllTimeHattricksAndPenaltiesCard({
@@ -94,10 +122,10 @@ export function AllTimeHattricksAndPenaltiesCard({
   competition: CompetitionChoice
   competitions: Iterable<string>
   goals: PlayerGoals
-  hattricks: { top: CountPlace[]; total: number }
+  hattricks: { top: TopCut<CountPlace>; total: number }
   matches: readonly Pick<PublicMatch, 'dataSource'>[]
-  /** The players with the most penalties, from the first five places. */
-  penaltyScorers: readonly CountPlace[]
+  /** The top five of the players with the most penalties. */
+  penaltyScorers: TopCut<CountPlace>
 }) {
   if (goals.goals === 0) {
     return null
@@ -119,10 +147,12 @@ export function AllTimeHattricksAndPenaltiesCard({
         <>
           <Heading level={3}>Hattricks</Heading>
           <Text>{total === 1 ? '1 hattrick' : `${formatNumber(total)} hattricks`}</Text>
-          <TopScorersTable
+          <TopCountList
             caption={`De top ${shortListPlaces} van de spelers met de meeste hattricks voor sc Heerenveen, in ${words}`}
+            cut={top}
             figure={tableColumns.hattricks}
-            rows={countRows(top)}
+            many="hattricks"
+            one="hattrick"
           />
           <ListLink competition={competition} path={allHattricksPath}>
             {total === 1 ? 'De hattrick' : `Alle ${formatNumber(total)} hattricks`}
@@ -130,13 +160,13 @@ export function AllTimeHattricksAndPenaltiesCard({
         </>
       )}
       <Heading level={3}>Strafschoppen</Heading>
-      {penaltyScorers.length > 0 && (
-        <TopScorersTable
-          caption={`De top ${shortListPlaces} van de spelers die de meeste strafschoppen benutten voor sc Heerenveen, in ${words}`}
-          figure={tableColumns.penalties}
-          rows={countRows(penaltyScorers)}
-        />
-      )}
+      <TopCountList
+        caption={`De top ${shortListPlaces} van de spelers die de meeste strafschoppen benutten voor sc Heerenveen, in ${words}`}
+        cut={penaltyScorers}
+        figure={tableColumns.penalties}
+        many="strafschoppen"
+        one="strafschop"
+      />
       <Text>{penaltiesSentence(goals.penalties, goals.goals)}</Text>
       <DataLine missing={[missingData(goals.known, goals.played, 'de doelpunten')]} />
     </Card>

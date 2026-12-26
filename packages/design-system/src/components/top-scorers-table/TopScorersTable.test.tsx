@@ -362,7 +362,7 @@ describe('TopScorersTable', () => {
         ])
     const sortHeader = (name: string) => screen.getByRole('columnheader', { name })
 
-    it('adds the column after the goals, gives every player a numbered row and says a missing figure', () => {
+    it('adds the column after the goals, gives every player a row with the place of the goals and says a missing figure', () => {
       table()
 
       expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
@@ -374,13 +374,13 @@ describe('TopScorersTable', () => {
       expect(cells()).toEqual([
         ['Wouter Proefman', '1', '8', '1.563'],
         ['Gerrit Nepper', '2', '4', '–niet bekend'],
-        ['Joris Testvoort', '3', '4', '87'],
+        ['Joris Testvoort', '⋮gedeeld 2', '4', '87'],
       ])
       expect(sortHeader('doelpunten').getAttribute('aria-sort')).toBe('descending')
       expect(sortHeader('minuten per doelpunt').getAttribute('aria-sort')).toBe('none')
     })
 
-    it('sorts on the minutes, the fewest first, with a missing figure last in both directions, and renumbers', () => {
+    it('sorts on the minutes, the fewest first, with a missing figure last in both directions, and gives the places of the minutes', () => {
       table()
       const button = screen.getByRole('button', { name: 'minuten per doelpunt' })
 
@@ -389,7 +389,7 @@ describe('TopScorersTable', () => {
       expect(cells()).toEqual([
         ['Joris Testvoort', '1', '4', '87'],
         ['Wouter Proefman', '2', '8', '1.563'],
-        ['Gerrit Nepper', '3', '4', '–niet bekend'],
+        ['Gerrit Nepper', '–geen plaats', '4', '–niet bekend'],
       ])
       expect(screen.getByRole('status').textContent).toBe('Gesorteerd op Minuten per doelpunt, van laag naar hoog')
 
@@ -402,6 +402,19 @@ describe('TopScorersTable', () => {
 
       expect(sortHeader('doelpunten').getAttribute('aria-sort')).toBe('descending')
       expect(screen.getByRole('status').textContent).toBe('De tabel staat weer in de beginvolgorde')
+    })
+
+    it('shares a place between equal minutes, and passes over the place after it (#2611)', () => {
+      const tied: TopScorersTableRow[] = [
+        { goals: 8, players: [{ id: 1, minutesPerGoal: 90, surname: 'Aa' }], position: 1 },
+        { goals: 4, players: [{ id: 2, minutesPerGoal: 90, surname: 'Bb' }], position: 2 },
+        { goals: 3, players: [{ id: 3, minutesPerGoal: 120, surname: 'Cc' }], position: 3 },
+      ]
+
+      render(<TopScorersTable {...props} rows={tied} showMinutesPerGoal />)
+      fireEvent.click(screen.getByRole('button', { name: 'minuten per doelpunt' }))
+
+      expect(cells().map((row) => row[1])).toEqual(['1', '⋮gedeeld 1', '3'])
     })
 
     it('turns the goals round on their own button, and makes the sorted column bold', () => {

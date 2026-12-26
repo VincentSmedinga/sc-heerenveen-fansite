@@ -82,11 +82,15 @@ describe('scorersOf', () => {
       none,
     )
 
-    expect(result?.mostOften.map(({ goals, last, name }) => [name, goals, last])).toEqual([
+    expect(result?.mostOften.shown.map(({ goals, last, name }) => [name, goals, last])).toEqual([
       ['Ada Aalders', 3, 2025],
       ['Bo Bakker', 1, 2026],
     ])
-    expect(result?.mostOften[0]).toMatchObject({ givenName: 'Ada', href: '/spelers/ada-aalders', surname: 'Aalders' })
+    expect(result?.mostOften.shown[0]).toMatchObject({
+      givenName: 'Ada',
+      href: '/spelers/ada-aalders',
+      surname: 'Aalders',
+    })
   })
 
   it('counts the home matches for a home match', () => {
@@ -99,7 +103,7 @@ describe('scorersOf', () => {
       none,
     )
 
-    expect(result?.mostOften.map(({ name }) => name)).toEqual(['Cas Home'])
+    expect(result?.mostOften.shown.map(({ name }) => name)).toEqual(['Cas Home'])
   })
 
   it('never counts an own goal, of the opponent or of one of ours, and leaves out the goals of the opponent', () => {
@@ -119,7 +123,7 @@ describe('scorersOf', () => {
       none,
     )
 
-    expect(result?.mostOften.map(({ name }) => name)).toEqual(['Ada Aalders'])
+    expect(result?.mostOften.shown.map(({ name }) => name)).toEqual(['Ada Aalders'])
   })
 
   it('has no scorers, so no card, without a goal of ours on that side', () => {
@@ -131,8 +135,8 @@ describe('scorersOf', () => {
   it('counts a goal without a person by its name, plain text, and keeps it out of the squad', () => {
     const result = scorersOf([match([goal('Piet Proefman'), goal('Piet Proefman')], '2020-02-01')], false, new Set([1]))
 
-    expect(result?.mostOften).toMatchObject([{ goals: 2, name: 'Piet Proefman', personId: null }])
-    expect(result?.mostOften[0]?.href).toBeUndefined()
+    expect(result?.mostOften.shown).toMatchObject([{ goals: 2, name: 'Piet Proefman', personId: null }])
+    expect(result?.mostOften.shown[0]?.href).toBeUndefined()
     expect(result?.squad).toEqual([])
   })
 
@@ -147,10 +151,10 @@ describe('scorersOf', () => {
     )
 
     expect(result?.squad.map(({ name }) => name)).toEqual(['Bo Bakker', 'Cas Cooper'])
-    expect(result?.mostOften.map(({ name }) => name)).toEqual(['Ada Aalders', 'Bo Bakker', 'Cas Cooper'])
+    expect(result?.mostOften.shown.map(({ name }) => name)).toEqual(['Ada Aalders', 'Bo Bakker', 'Cas Cooper'])
   })
 
-  it('orders equal numbers by the newest last goal, then by the name from A to Z, and shows five at most', () => {
+  it('orders equal numbers by the newest last goal, then by the name from A to Z, and keeps a small group on the edge', () => {
     const result = scorersOf(
       [
         match(
@@ -172,12 +176,13 @@ describe('scorersOf', () => {
       none,
     )
 
-    expect(result?.mostOften.map(({ name }) => name)).toEqual([
+    expect(result?.mostOften.shown.map(({ name }) => name)).toEqual([
       'Dan Dijk',
       'Eef Eik',
       'Zed Zwart',
       'Ann Appel',
       'Bea Beek',
+      'Cor Cruijff',
     ])
   })
 })

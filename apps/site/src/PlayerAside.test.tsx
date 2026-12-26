@@ -10,7 +10,7 @@ const empty: PlayerAsideData = {
   assistGiver: undefined,
   competitions: undefined,
   europe: undefined,
-  opponents: [],
+  opponents: { left: [], shown: [] },
 }
 
 const full: PlayerAsideData = {
@@ -23,7 +23,14 @@ const full: PlayerAsideData = {
     title: 'Doelpunten per competitie',
   },
   europe: { championsLeague: 2, matches: 5, partial: true },
-  opponents: [{ goals: 6, name: 'Testdorp FC', slug: 'testdorp-fc' }],
+  opponents: {
+    left: [],
+    shown: [
+      { goals: 6, name: 'Testdorp FC', slug: 'testdorp-fc' },
+      { goals: 3, name: 'Proefstad', slug: 'proefstad' },
+      { goals: 2, name: 'SC Voorbeeld', slug: 'sc-voorbeeld' },
+    ],
+  },
 }
 
 const render = (aside: PlayerAsideData) =>
@@ -102,5 +109,30 @@ describe('the side column of a player', () => {
     expect(html).not.toContain('<h2')
     expect(html).toContain('Bron: de bron')
     expect(render({ ...empty, europe: { championsLeague: 0, matches: 1, partial: false } })).toContain('>Meer cijfers<')
+  })
+})
+
+describe('Vaakst raak tegen', () => {
+  const club = (name: string, goals: number) => ({ goals, name, slug: name.toLowerCase() })
+  const textOf = (opponents: PlayerAsideData['opponents']) =>
+    render({ ...full, opponents })
+      .replaceAll('<!-- -->', '')
+      .replaceAll(/<[^>]*>/g, '')
+
+  it('is a sentence with links for one or two clubs, not a list (#2611)', () => {
+    const two = render({ ...full, opponents: { left: [], shown: [club('Aa', 3), club('Bb', 2)] } })
+
+    expect(textOf({ left: [], shown: [club('Aa', 3), club('Bb', 2)] })).toContain('3 doelpunten tegen Aa en 2 tegen Bb')
+    expect(textOf({ left: [], shown: [club('Aa', 3)] })).toContain('3 doelpunten tegen Aa')
+    expect(two).toContain('href="/tegenstanders/aa"')
+    expect(two).not.toContain('<ol')
+  })
+
+  it('ends the list with the clubs that are too many to name', () => {
+    const left = ['Cc', 'Dd', 'Ee', 'Ff', 'Gg'].map((name) => club(name, 4))
+
+    expect(textOf({ left, shown: [club('Aa', 5), club('Bb', 5), club('Hh', 5)] })).toContain(
+      'en 5 clubs met 4 doelpunten',
+    )
   })
 })

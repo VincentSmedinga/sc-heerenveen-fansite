@@ -20,3 +20,4 @@
 - **Later:** zie _De doelpuntenmakers op Spelers tonen D/W waar de wedstrijden van elke speler bekend zijn_ (7 november 2026): een kaart met de kolom D/W heeft een rij per speler, dus daar vervalt het samenvoegen van spelers met evenveel doelpunten.
   De korte vormen zonder die kolom delen nog altijd één rij.
 - **Later:** zie _De kaart Doelpuntenmakers tegen een club houdt haar top 5 en linkt naar een pagina met alle spelers_ (17 december 2026, #727): de kaart op de pagina van een club blijft de korte vorm met één rij per plaats, en de pagina met alle spelers die tegen de club scoorden heeft een rij per speler.
+- **Later:** zie _Een top 5 houdt een gelijke stand tot drie namen, en een grotere groep wordt een zin_ (25 december 2026, #2611): er vallen nu namen weg als een groep op de rand groter is dan drie.

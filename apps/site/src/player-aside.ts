@@ -3,6 +3,7 @@ import { type Competition, competitions, europeanCompetitions } from '@fansite/d
 import type { CareerGoal, CareerMatch, PlayerSeason, PlayerSeasonFacts } from './player-seasons'
 
 import { seasonRanges } from './season-ranges'
+import { cutTopPlaces, type TopCut } from './top-places'
 
 /** A goal of his, with the match it was scored in. */
 export type AsideGoal = CareerGoal
@@ -29,14 +30,17 @@ export type PlayerAside = {
       }
   /** The matches in Europe, from the line-ups, and how many of them in the Champions League. */
   europe: undefined | { championsLeague: number; matches: number; partial: boolean }
-  /** The clubs he scored against most, at most four, each with at least two goals. */
-  opponents: readonly AsideOpponent[]
+  /**
+   * The clubs he scored against most, each with at least two goals: four places, cut as every
+   * top list (see `cutTopPlaces`), so a group on the edge that is too large is `left` out.
+   */
+  opponents: TopCut<AsideOpponent>
 }
 
 const championsLeague: readonly Competition[] = ['Champions League']
 
-/** How many clubs "Vaakst raak tegen" shows, and how many goals a club needs to be in it. */
-const opponentLimit = 4
+/** How many places "Vaakst raak tegen" has, and how many goals a club needs to be in it. */
+const opponentPlaces = 4
 const minimumRepeats = 2
 
 const byDay = (first: AsideGoal, second: AsideGoal) =>
@@ -146,7 +150,7 @@ function competitionsOf(
 }
 
 /** The clubs he scored against at least twice, the most first, at most four. */
-function opponentsOf(goals: readonly AsideGoal[]): AsideOpponent[] {
+function opponentsOf(goals: readonly AsideGoal[]): TopCut<AsideOpponent> {
   const clubs = new Map<string, AsideOpponent>()
 
   // The goals run oldest first, so the name that stays is the one of the newest match.
@@ -162,8 +166,11 @@ function opponentsOf(goals: readonly AsideGoal[]): AsideOpponent[] {
     })
   }
 
-  return [...clubs.values()]
+  const ranked = [...clubs.values()]
     .filter((club) => club.goals >= minimumRepeats)
     .sort((first, second) => second.goals - first.goals || first.name.localeCompare(second.name, 'nl'))
-    .slice(0, opponentLimit)
+
+  return cutTopPlaces(ranked, (club) => ranked.findIndex((other) => other.goals === club.goals) + 1, {
+    places: opponentPlaces,
+  })
 }

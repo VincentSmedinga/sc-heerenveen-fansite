@@ -863,7 +863,7 @@ describe('scorersByPlace', () => {
       played(Object.entries(counts).flatMap(([name, count]) => Array.from({ length: count }, () => goal(name)))),
     ])
 
-    return scorersByPlace(short ? topFiveOf(all) : all).map((place) => [
+    return scorersByPlace(short ? topFiveOf(all).shown : all).map((place) => [
       place.position,
       place.goals,
       place.players.map((player) => player.player),
@@ -899,7 +899,7 @@ describe('scorersByPlace', () => {
     expect(scorersByPlace([])).toEqual([])
   })
 
-  it('gives at most five places for the short list, however many players share the last one', () => {
+  it('leaves a group on the last place out of the short list when it is too large to name', () => {
     const counts = { Alfa: 5, Beta: 4, Delta: 2, Epsilon: 1, Eta: 1, Gamma: 3, Theta: 1, Zeta: 1 }
 
     expect(places(counts, true)).toEqual([
@@ -907,7 +907,6 @@ describe('scorersByPlace', () => {
       [2, 4, ['Beta']],
       [3, 3, ['Gamma']],
       [4, 2, ['Delta']],
-      [5, 1, ['Epsilon', 'Eta', 'Theta', 'Zeta']],
     ])
   })
 
@@ -926,14 +925,14 @@ describe('topFiveOf', () => {
   ]
 
   const top = (counts: Record<string, number>) =>
-    topFiveOf(topScorersOf(withGoals(counts))).map((item) => [item.position, item.player, item.goals])
+    topFiveOf(topScorersOf(withGoals(counts))).shown.map((item) => [item.position, item.player, item.goals])
 
   it('is the first five of the list, in the same order and with the same figures', () => {
     const matches = withGoals({ Alfa: 7, Beta: 6, Delta: 4, Epsilon: 3, Eta: 1, Gamma: 5, Zeta: 2 })
     const all = topScorersOf(matches)
 
-    expect(topFiveOf(all)).toEqual(all.slice(0, 5))
-    expect(topFiveOf(all).map((item) => item.player)).toEqual(['Alfa', 'Beta', 'Gamma', 'Delta', 'Epsilon'])
+    expect(topFiveOf(all)).toEqual({ left: [], shown: all.slice(0, 5) })
+    expect(topFiveOf(all).shown.map((item) => item.player)).toEqual(['Alfa', 'Beta', 'Gamma', 'Delta', 'Epsilon'])
   })
 
   it('has everybody when five players or fewer scored', () => {
@@ -941,11 +940,11 @@ describe('topFiveOf', () => {
       [1, 'Alfa', 2],
       [2, 'Beta', 1],
     ])
-    expect(topFiveOf([])).toEqual([])
+    expect(topFiveOf([])).toEqual({ left: [], shown: [] })
   })
 
-  it('shows all the players who share fifth place, so it has more than five names', () => {
-    expect(top({ Alfa: 5, Beta: 4, Delta: 2, Epsilon: 1, Eta: 1, Gamma: 3, Theta: 1, Zeta: 1 })).toEqual([
+  it('keeps three players who share fifth place, so it has more than five names', () => {
+    expect(top({ Alfa: 5, Beta: 4, Delta: 2, Epsilon: 1, Eta: 1, Gamma: 3, Theta: 1 })).toEqual([
       [1, 'Alfa', 5],
       [2, 'Beta', 4],
       [3, 'Gamma', 3],
@@ -953,7 +952,6 @@ describe('topFiveOf', () => {
       [5, 'Epsilon', 1],
       [5, 'Eta', 1],
       [5, 'Theta', 1],
-      [5, 'Zeta', 1],
     ])
   })
 

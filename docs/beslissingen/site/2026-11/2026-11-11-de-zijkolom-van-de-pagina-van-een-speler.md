@@ -25,3 +25,4 @@
 - **Later:** de kaart met de uitslagen staat bovenaan de zijkolom, en de kaart over hoe hij speelde staat in de hoofdkolom (_De kaart heet Wedstrijd voor wedstrijd, staat laatst in de hoofdkolom en heeft geen tabel meer_, 23 december 2026).
 - **Later:** zie _De eerste keren en de laatste wedstrijd van een speler staan in de kaart Mijlpalen_ (23 december 2026).
 - **Later:** sinds 25 december 2026 staat de kaart per competitie er alleen bij twee of meer competities (#2608).
+- **Later:** zie _Een top 5 houdt een gelijke stand tot drie namen, en een grotere groep wordt een zin_ en _Vaakst raak tegen met één of twee clubs is een zin_ (25 december 2026, #2611).

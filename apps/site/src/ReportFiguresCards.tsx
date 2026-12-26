@@ -11,6 +11,7 @@ import {
   tableLegend,
   Text,
   TopScorersTable,
+  type TopScorersTableRow,
 } from '@fansite/design-system'
 
 import type { WithoutMatches } from './players-without-matches'
@@ -27,9 +28,9 @@ import {
   goalkeeperRows,
   maxMinutesSentence,
   partlyKnownAssists,
+  playingTimeShare,
   type RankedFigure,
   rankedPlaces,
-  reportPlaces,
   substituteGoalsSentence,
   whoPlayed,
   withPlayingTimeShares,
@@ -37,6 +38,7 @@ import {
 } from './report-figures'
 import { type ScorerMatch, substituteMatchesOf } from './scorer-matches'
 import { allPlayersAddress } from './season-page'
+import { amountOf, restSentence, topFivePlaces } from './top-places'
 
 // The cards of the page Spelers with the figures of the match reports (#832): the lists of the
 // assists, the minutes, the substitutes who scored, the whole matches, the times a player went
@@ -48,6 +50,8 @@ import { allPlayersAddress } from './season-page'
 
 /** The words and columns of a card with a top five. */
 type Ranking = {
+  /** What each player of a row has, for the sentence about a group the list leaves out. */
+  amount: (row: TopScorersTableRow, figures: ReportFigures) => string
   anchor: string
   caption: string
   column: TableColumn
@@ -103,6 +107,7 @@ function Footing({ figures, what }: { figures: Pick<ReportFigures, 'known' | 'pl
 
 const rankings = {
   assists: {
+    amount: (row: TopScorersTableRow) => amountOf(row.goals, 'assist', 'assists'),
     anchor: allPlayersCardLinks.assists.anchor,
     caption: 'assists van sc Heerenveen',
     column: tableColumns.assists,
@@ -110,10 +115,11 @@ const rankings = {
     emptyOver: (season: string) => `In de verslagen van ${season} staat geen assist.`,
     heading: 'Assists',
     line: (total: number) => (total === 1 ? '1 speler gaf een assist' : `${total} spelers gaven een assist`),
-    topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die een assist gaven`,
+    topLine: (total: number) => `De top ${topFivePlaces} van ${total} spelers die een assist gaven`,
     unknown: 'de assists',
   },
   cards: {
+    amount: (row: TopScorersTableRow) => amountOf(row.goals + (row.second ?? 0), 'kaart', 'kaarten'),
     anchor: allPlayersCardLinks.cards.anchor,
     caption: 'spelers met de meeste kaarten bij sc Heerenveen',
     column: tableColumns.yellow,
@@ -125,10 +131,14 @@ const rankings = {
     // them: the sentence under it says how a yellow-red card counts.
     note: () => 'Een geel-rode kaart telt als een gele en een rode.',
     second: tableColumns.red,
-    topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die een kaart kregen`,
+    topLine: (total: number) => `De top ${topFivePlaces} van ${total} spelers die een kaart kregen`,
     unknown: 'de kaarten',
   },
   goalInvolvement: {
+    amount: ({ goals, second = 0 }: TopScorersTableRow) =>
+      [goals > 0 && amountOf(goals, 'doelpunt', 'doelpunten'), second > 0 && amountOf(second, 'assist', 'assists')]
+        .filter(Boolean)
+        .join(' en '),
     anchor: allPlayersCardLinks.goalInvolvement.anchor,
     caption: 'spelers die bij de meeste doelpunten betrokken waren bij sc Heerenveen',
     column: tableColumns.goals,
@@ -141,10 +151,12 @@ const rankings = {
       'Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf, ieder één keer. Een strafschop telt als doelpunt, een eigen doelpunt niet. Een strafschop, een eigen doelpunt en een doelpunt zonder assist tellen niet mee bij de vraag of we de assists van een seizoen genoeg kennen.',
     second: tableColumns.assists,
     third: tableColumns.goalInvolvement,
-    topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die bij een doelpunt betrokken waren`,
+    topLine: (total: number) => `De top ${topFivePlaces} van ${total} spelers die bij een doelpunt betrokken waren`,
     unknown: 'de doelpunten en assists',
   },
   minutes: {
+    amount: (row: TopScorersTableRow, figures: ReportFigures) =>
+      `${playingTimeShare(row.goals, figures.maxMinutes)} van de speeltijd`,
     anchor: allPlayersCardLinks.minutes.anchor,
     caption: 'spelers met de meeste speeltijd bij sc Heerenveen',
     column: tableColumns.playingTimeShare,
@@ -154,10 +166,11 @@ const rankings = {
     line: (total: number) => (total === 1 ? '1 speler heeft gespeeld' : `${total} spelers hebben gespeeld`),
     note: maxMinutesSentence,
     shares: true,
-    topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die speelden`,
+    topLine: (total: number) => `De top ${topFivePlaces} van ${total} spelers die speelden`,
     unknown: 'de minuten',
   },
   substituted: {
+    amount: (row: TopScorersTableRow) => amountOf(row.goals, 'invalbeurt', 'invalbeurten'),
     anchor: allPlayersCardLinks.substituted.anchor,
     caption: 'spelers die het vaakst invielen voor sc Heerenveen',
     column: tableColumns.substituted,
@@ -165,10 +178,11 @@ const rankings = {
     emptyOver: (season: string) => `In ${season} viel niemand in.`,
     heading: 'Finishers',
     line: (total: number) => (total === 1 ? '1 speler viel in' : `${total} spelers vielen in`),
-    topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die invielen`,
+    topLine: (total: number) => `De top ${topFivePlaces} van ${total} spelers die invielen`,
     unknown: 'de invallers',
   },
   substitutedOff: {
+    amount: (row: TopScorersTableRow) => amountOf(row.goals, 'wissel', 'wissels'),
     anchor: allPlayersCardLinks.substitutedOff.anchor,
     caption: 'spelers die het vaakst werden gewisseld bij sc Heerenveen',
     column: tableColumns.substitutedOff,
@@ -176,10 +190,11 @@ const rankings = {
     emptyOver: (season: string) => `In ${season} werd niemand gewisseld.`,
     heading: 'Starters',
     line: (total: number) => (total === 1 ? '1 speler werd gewisseld' : `${total} spelers werden gewisseld`),
-    topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die werden gewisseld`,
+    topLine: (total: number) => `De top ${topFivePlaces} van ${total} spelers die werden gewisseld`,
     unknown: 'de wissels',
   },
   substituteGoals: {
+    amount: (row: TopScorersTableRow) => amountOf(row.goals, 'doelpunt', 'doelpunten'),
     anchor: allPlayersCardLinks.substituteGoals.anchor,
     caption: 'invallers die scoorden voor sc Heerenveen',
     column: tableColumns.substituteGoals,
@@ -192,6 +207,7 @@ const rankings = {
     unknown: 'de invallers',
   },
   wholeMatches: {
+    amount: (row: TopScorersTableRow) => amountOf(row.goals, 'volle wedstrijd', 'volle wedstrijden'),
     anchor: allPlayersCardLinks.wholeMatches.anchor,
     caption: 'spelers met de meeste volle wedstrijden bij sc Heerenveen',
     column: tableColumns.wholeMatches,
@@ -200,7 +216,7 @@ const rankings = {
     heading: 'Negentig minuten',
     line: (total: number) =>
       total === 1 ? '1 speler speelde een volle wedstrijd' : `${total} spelers speelden een volle wedstrijd`,
-    topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die een volle wedstrijd speelden`,
+    topLine: (total: number) => `De top ${topFivePlaces} van ${total} spelers die een volle wedstrijd speelden`,
     unknown: 'de volle wedstrijden',
   },
 } as const satisfies Record<RankedFigure, Ranking>
@@ -321,7 +337,16 @@ export function RankingCard({
           ),
         )
       : shown
-  const everybody = rankedPlaces(figures.players, figure, false).rows.length
+  // The players of the list, those left to the sentence not counted.
+  const named = rows.reduce((sum, row) => sum + row.players.length, 0)
+  const rest =
+    ranked.left[0] === undefined
+      ? null
+      : restSentence({
+          after: named > 0,
+          amount: words.amount(ranked.left[0], figures),
+          count: ranked.left.reduce((sum, row) => sum + row.players.length, 0),
+        })
   const partly =
     figure === 'assists'
       ? partlyKnownAssists(whole, { over: seasonOnImage, wholeOfChoice: competition !== 'all' })
@@ -342,14 +367,19 @@ export function RankingCard({
         <Text>{seasonOnImage === undefined ? words.empty : words.emptyOver(seasonOnImage)}</Text>
       ) : (
         <>
-          <Text>{rows.length < everybody ? words.topLine(total, figures) : words.line(total, figures)}</Text>
-          <TopScorersTable
-            caption={`De top ${reportPlaces} van de ${words.caption} in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
-            figure={words.column}
-            rows={rows}
-            secondFigure={words.second}
-            thirdFigure={words.third}
-          />
+          {named === 0 ? null : (
+            <>
+              <Text>{named < total ? words.topLine(total, figures) : words.line(total, figures)}</Text>
+              <TopScorersTable
+                caption={`De top ${topFivePlaces} van de ${words.caption} in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
+                figure={words.column}
+                rows={rows}
+                secondFigure={words.second}
+                thirdFigure={words.third}
+              />
+            </>
+          )}
+          {rest === null ? null : <Text>{rest}</Text>}
           {words.note === undefined ? null : <Text appearance="meta">{words.note(figures)}</Text>}
         </>
       )}
