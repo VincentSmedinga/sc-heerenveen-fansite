@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import { cache } from 'react'
 
 import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
+import { firstSeasonOfLines, goalsByLineOf } from '#src/goal-groups'
+import { GoalsPerLineCard } from '#src/GoalGroupsCards'
 import { GoalsInAMatchCard } from '#src/GoalsInAMatchCard'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
@@ -25,7 +27,7 @@ import { goalsPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { goalsKeyFigures } from '#src/statistics-key-figures'
-import { loadAllSeasons, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
+import { loadAllSeasons, readPersonTraits, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
 import { ScorersLinkCard } from '#src/ThemeLinks'
 import { ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 
@@ -38,9 +40,10 @@ export const allGoalsMetadata = (): Promise<Metadata> =>
 
 /**
  * Doelpunten of all seasons since 1990/91, `/wedstrijden/doelpunten/alle`: the theme page of
- * a season (see GoalsPage) with every card counting every match. De nul gehouden has two
- * sentences in place of its list. A value of `?competitie=` that is not known, or given twice,
- * is the page "niet gevonden".
+ * a season (see GoalsPage) with every card counting every match, except Per linie, which counts
+ * the matches since `firstSeasonOfLines` and is left out without a goal of a known line since
+ * then. De nul gehouden has two sentences in place of its list. A value of `?competitie=` that
+ * is not known, or given twice, is the page "niet gevonden".
  */
 export async function AllGoalsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   return contentPage(await readAllGoalsPage(parseCompetition((await searchParams)[competitionParam])))
@@ -77,10 +80,28 @@ const readAllGoalsPage = cache(async (chosen: CompetitionChoice | undefined): Pr
   }
 
   const since = seasons.at(-1) ?? '1990/91'
-  const search = matchLinksOf(await readSearchableMatches(allGoalsPath), { competition })
+  const [searchable, traits] = await Promise.all([readSearchableMatches(allGoalsPath), readPersonTraits(allGoalsPath)])
+  const search = matchLinksOf(searchable, { competition })
+  const goalsPerLine = goalsByLineOf(
+    matches.filter((match) => match.season >= firstSeasonOfLines),
+    competition,
+    traits,
+  )
+  const hasLines = goalsPerLine.groups.length > 0
   const main = pageCards(
     pageCard('doelpunten-per-kwartier', 'Per kwartier', GoalsPerQuarterCard({ competition, matches, since })),
     pageCard('doelpunten-in-een-wedstrijd', 'Per wedstrijd', GoalsInAMatchCard({ competition, matches, since })),
+    pageCard(
+      'per-linie',
+      'Per linie',
+      hasLines
+        ? GoalsPerLineCard({
+            competition,
+            competitions: matches.map((match) => match.competition),
+            groups: goalsPerLine,
+          })
+        : null,
+    ),
   )
   const side = pageCards(
     pageCard('de-nul-gehouden', 'De nul gehouden', CleanSheetsCard({ competition, matches, search, since })),
@@ -98,7 +119,12 @@ const readAllGoalsPage = cache(async (chosen: CompetitionChoice | undefined): Pr
         matches.map((match) => match.competition),
         since,
       )}
-      main={{ cards: cardNodes(main), label: 'De doelpunten per kwartier en per wedstrijd' }}
+      main={{
+        cards: cardNodes(main),
+        label: hasLines
+          ? 'De doelpunten per kwartier, per wedstrijd en per linie'
+          : 'De doelpunten per kwartier en per wedstrijd',
+      }}
       side={{ cards: cardNodes(side), label: 'De nul, de strafschoppen en de doelpuntenmakers' }}
       theme="Doelpunten"
     />

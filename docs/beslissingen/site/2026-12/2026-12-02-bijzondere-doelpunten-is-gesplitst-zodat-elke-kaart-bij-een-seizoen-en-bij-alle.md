@@ -30,3 +30,4 @@
   Ze houdt het aantal en de spelers met de meeste, en linkt naar de pagina met alle hattricks.
 - **Later:** zie _Hattricks, dubbelslagen en strafschoppen staan in één kaart_ (23 december 2026, #2485): Hattricks en Strafschoppen zijn op Doelpunten weer één kaart, met het anker `#hattricks-en-strafschoppen`.
 - **Later:** zie _Een top 5 houdt een gelijke stand tot drie namen, en een grotere groep wordt een zin_ (25 december 2026, #2611): de top 5 van Strafschoppen en Hattricks over alle seizoenen zet een grote gelijke stand aan de rand in een zin.
+- **Later:** zie _Per linie staat bij Wedstrijden › Doelpunten en niet bij Spelers_ (26 december 2026): Doelpunten per linie staat niet meer in de zijkolom van Spelers.

@@ -9,8 +9,8 @@ import { AllTimeScorersCard, PlayerRecordsCard } from '#src/AllTimePlayersCards'
 import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
-import { goalsByCountryOf, goalsByLineOf } from '#src/goal-groups'
-import { GoalsPerCountryCard, GoalsPerLineCard } from '#src/GoalGroupsCards'
+import { goalsByCountryOf } from '#src/goal-groups'
+import { GoalsPerCountryCard } from '#src/GoalGroupsCards'
 import { matchWinnersOf } from '#src/match-winners'
 import {
   choiceFor,
@@ -88,8 +88,8 @@ export async function allPlayerGoalsMetadata(): Promise<Metadata> {
  * Doelpunten of the players over all seasons since 1990/91, `/spelers/doelpunten/alle`: the
  * theme page of a season (see PlayerGoalsPage) with every card counting every match. The card
  * Doelpuntenmakers is the list of all seasons, with the years each player was with the club;
- * Matchwinnaars and Records stand under it. The side column has Hattricks en strafschoppen,
- * Doelpunten per linie and, only here, Doelpunten per land. A line under the key figures says
+ * Matchwinnaars and Records stand under it. The side column has Hattricks en strafschoppen
+ * and, only here, Doelpunten per land. A line under the key figures says
  * where they start and links to the season going on (see `latestSeasonLine`). A card without a
  * goal to show is left out. A value of `?competitie=` that is not known, or given twice, is the
  * page "niet gevonden".
@@ -138,7 +138,6 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
   const winners = matchWinnersOf(matches, competition)
   const reportHrefs = await readReportHrefs(allPlayerGoalsPath, records, [])
   const coverage = { known: goals.known, played: goals.played }
-  const goalsPerLine = goalsByLineOf(matches, competition, traits)
   const goalsPerCountry = goalsByCountryOf(matches, competition, traits)
   const main = pageCards(
     scorers.total > 0
@@ -186,11 +185,6 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
         : null,
     ),
     pageCard(
-      'doelpunten-per-linie',
-      'Per linie',
-      goalsPerLine.groups.length > 0 ? GoalsPerLineCard({ competition, competitions, groups: goalsPerLine }) : null,
-    ),
-    pageCard(
       'doelpunten-per-land',
       'Per land',
       goalsPerCountry.groups.length > 0
@@ -221,7 +215,7 @@ const readAllPlayerGoalsPage = cache(async (chosen: CompetitionChoice | undefine
       side={
         side.length === 0
           ? undefined
-          : { cards: cardNodes(side), label: 'De hattricks en strafschoppen, en de doelpunten per linie en per land' }
+          : { cards: cardNodes(side), label: 'De hattricks en strafschoppen, en de doelpunten per land' }
       }
       theme="Doelpunten"
     />

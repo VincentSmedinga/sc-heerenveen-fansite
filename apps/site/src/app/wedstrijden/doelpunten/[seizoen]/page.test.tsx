@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Shortcuts from '#src/app/@shortcuts/wedstrijden/doelpunten/[seizoen]/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
 import { getSearchWorld } from '#src/match-search-data'
-import { getAllMatches, getMatchData, getMatchSeasons } from '#src/matches'
+import { getAllMatches, getMatchData, getMatchSeasons, getPersonTraits } from '#src/matches'
 import { getReportAddresses } from '#src/report-data'
 import { matchData } from '#src/test-matches'
 import { themeMatches } from '#src/test-theme-matches'
@@ -21,6 +21,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getAllMatches: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
+  getPersonTraits: vi.fn(),
 }))
 vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
 
@@ -74,6 +75,7 @@ beforeEach(() => {
   vi.mocked(getAllMatches).mockResolvedValue([])
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(earlier)
+  vi.mocked(getPersonTraits).mockResolvedValue(new Map())
   vi.mocked(getMatchSeasons).mockReset()
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2024/25'])
   vi.mocked(getSearchWorld).mockReset()
@@ -88,13 +90,14 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/doelpunten/2025-26', () => {
-  it('has the theme as its only h1, then the five cards as h2, in the order of a phone, and no groups', async () => {
+  it('has the theme as its only h1, then the six cards as h2, in the order of a phone, and no groups', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
       '1 ',
       '2 doelpunten-per-kwartier',
       '2 doelpunten-in-een-wedstrijd',
+      '2 per-linie',
       '2 de-nul-gehouden',
       '2 strafschoppen',
       '2 wie-scoorden',
@@ -109,7 +112,7 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
     expect(sections.map(([, label]) => label)).toEqual([
-      'De doelpunten per kwartier en per wedstrijd',
+      'De doelpunten per kwartier, per wedstrijd en per linie',
       'De nul, de strafschoppen en de doelpuntenmakers',
     ])
     expect(html.indexOf('id="doelpunten-per-kwartier"')).toBeLessThan(sections[1]!.index)
@@ -312,7 +315,7 @@ describe('the bar "Op deze pagina:" of another season', () => {
   it('follows the cards of the season', async () => {
     const bar = await Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }), searchParams: Promise.resolve({}) })
 
-    expect(expectShortcuts(bar, await render())).toBe(5)
+    expect(expectShortcuts(bar, await render())).toBe(6)
   })
 
   it('counts the cards of the chosen competition', async () => {
@@ -321,6 +324,6 @@ describe('the bar "Op deze pagina:" of another season', () => {
       searchParams: Promise.resolve({ competitie: 'beker' }),
     })
 
-    expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(5)
+    expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(6)
   })
 })

@@ -1,3 +1,5 @@
+import type { PlayerPosition } from '@fansite/db/schema'
+
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -17,22 +19,79 @@ const lineGroups: GoalGroups = {
   total: 9,
 }
 
-describe('GoalsPerLineCard', () => {
-  it('has a bar per line with the goals as text and no sentence about the basis when all goals count', () => {
-    const html = render(<GoalsPerLineCard competition="all" competitions={['Eredivisie']} groups={lineGroups} />)
+const groupsOf = (...counts: [PlayerPosition, string, number][]): GoalGroups => {
+  const groups = counts.map(([key, name, goals]) => ({ goals, key, name }))
+  const counted = groups.reduce((sum, group) => sum + group.goals, 0)
 
-    expect(html).toContain('Doelpunten per linie')
-    expect(html).toContain('Aanvallers')
-    expect(html).toContain('<span class="hf-bar-list-value">7</span>')
-    expect(html).not.toContain('Op basis van')
+  return { counted, groups, total: counted }
+}
+
+const renderLines = (groups: GoalGroups, props: { over?: string; season?: string } = { season: '2026/27' }) =>
+  render(<GoalsPerLineCard competition="all" competitions={['Eredivisie']} groups={groups} {...props} />)
+
+describe('GoalsPerLineCard', () => {
+  it('has one bar in parts with a legend, both hidden, and the counts in a sentence', () => {
+    const html = renderLines(lineGroups)
+
+    expect(html).toContain('id="per-linie"')
+    expect(html).toContain('Per linie')
+    expect(html).toContain('<div aria-hidden="true" class="hf-split-bar hf-split-bar-numbers">')
+    expect(html).toContain('<div aria-hidden="true" class="hf-split-bar-legend">')
+    expect(html).toContain('hf-split-bar-tone-whole')
+    expect(html).toContain('hf-split-bar-tone-came-on')
+    expect(html).toContain('<p class="hf-visually-hidden">7 doelpunten van aanvallers en 2 van verdedigers.</p>')
+    expect(html).toContain('De linie van de doelpuntenmaker. Eigen doelpunten tellen niet mee.')
+    expect(html).not.toContain('sinds')
   })
 
-  it('says on how many goals it rests when some have no line', () => {
-    const html = render(
-      <GoalsPerLineCard competition="all" competitions={['Eredivisie']} groups={{ ...lineGroups, total: 12 }} />,
+  it('adds a grey part for the goals of a goalkeeper, after the other lines', () => {
+    const html = renderLines(
+      groupsOf(
+        ['aanvaller', 'Aanvallers', 2],
+        ['middenvelder', 'Middenvelders', 1],
+        ['verdediger', 'Verdedigers', 1],
+        ['doelman', 'Doelmannen', 1],
+      ),
     )
 
-    expect(html).toContain('Van 3 van de 12 doelpunten kennen we de linie van de doelpuntenmaker niet.')
+    expect(html).toContain('hf-split-bar-tone-substituted')
+    expect(html).toContain('hf-split-bar-tone-theirs')
+    expect(html).toContain('Doelmannen')
+    expect(html).toContain(
+      '2 doelpunten van aanvallers, 1 van een middenvelder, 1 van een verdediger en 1 van een doelman.',
+    )
+  })
+
+  it('shows the bar from four goals, also when one line scored them all', () => {
+    const html = renderLines(groupsOf(['aanvaller', 'Aanvallers', 4]))
+
+    expect(html).toContain('hf-split-bar-numbers')
+    expect(html).toContain('4 doelpunten van aanvallers.')
+  })
+
+  it('is a sentence in place of bar and legend with three goals or fewer', () => {
+    const html = renderLines(groupsOf(['aanvaller', 'Aanvallers', 2], ['middenvelder', 'Middenvelders', 1]))
+
+    expect(html).toContain('<p>2 doelpunten van aanvallers en 1 van een middenvelder.</p>')
+    expect(html).not.toContain('hf-split-bar')
+    expect(html).toContain('De linie van de doelpuntenmaker.')
+    expect(renderLines(groupsOf(['verdediger', 'Verdedigers', 1]))).toContain('1 doelpunt van een verdediger.')
+  })
+
+  it('is only a sentence with the season when we do not know the line of every goal', () => {
+    const html = renderLines({ ...lineGroups, total: 12 }, { season: '1998/99' })
+
+    expect(html).toContain('Van 1998/99 kennen we niet van elk doelpunt de linie.')
+    expect(html).not.toContain('hf-split-bar')
+    expect(html).not.toContain('van aanvallers')
+    expect(html).not.toContain('De linie van de doelpuntenmaker.')
+  })
+
+  it('says that it counts since 2010/11 over all seasons, also when a line is missing', () => {
+    expect(renderLines(lineGroups, {})).toContain('Geteld sinds 2010/11.')
+    expect(renderLines({ ...lineGroups, total: 12 }, {})).toContain(
+      'Sinds 2010/11 kennen we niet van elk doelpunt de linie.',
+    )
   })
 
   it('is a sentence without goals, with the competition it counts', () => {
@@ -45,7 +104,7 @@ describe('GoalsPerLineCard', () => {
     )
 
     expect(html).toContain('We kennen nog geen doelpunten per linie van de Eredivisie.')
-    expect(html).not.toContain('hf-bar-list')
+    expect(html).not.toContain('hf-split-bar')
   })
 })
 

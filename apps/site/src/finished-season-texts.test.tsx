@@ -237,7 +237,7 @@ describe('the sentences of Hoe de wedstrijden verlopen in a season that is over'
   })
 })
 
-describe('the card Doelpunten per linie', () => {
+describe('the card Per linie', () => {
   const groups = { counted: 0, groups: [], total: 0 }
 
   it('names the season that is over, and keeps "nog" for the current one', () => {

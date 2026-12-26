@@ -17,7 +17,7 @@ export type GoalGroups = {
   total: number
 }
 
-/** What we know of a person for the cards Doelpunten per linie and Doelpunten per land. */
+/** What we know of a person for the cards Per linie and Doelpunten per land. */
 export type PersonTraits = { country: null | string; line: null | PlayerPosition }
 
 /** The lines in the order the card shows them, with their name in the plural. */
@@ -27,6 +27,12 @@ export const lines = [
   ['verdediger', 'Verdedigers'],
   ['doelman', 'Doelmannen'],
 ] as const satisfies readonly (readonly [PlayerPosition, string])[]
+
+/**
+ * The first season of the card Per linie over all seasons: since then we know the line of the
+ * scorer of every goal. Of the seasons before it we miss the line of many.
+ */
+export const firstSeasonOfLines = '2010/11'
 
 /** How many countries the card Doelpunten per land shows. Its list page shows them all. */
 export const countriesShown = 5

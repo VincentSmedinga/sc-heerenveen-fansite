@@ -4,6 +4,8 @@ import { seasonOf } from '@fansite/db/season'
 import { cache } from 'react'
 
 import { type CompetitionChoice, competitionParam, parseCompetition } from '#src/competition'
+import { goalsByLineOf } from '#src/goal-groups'
+import { GoalsPerLineCard } from '#src/GoalGroupsCards'
 import { GoalsInAMatchCard } from '#src/GoalsInAMatchCard'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, cleanSheetsOf, homeAwayOf } from '#src/matches'
@@ -25,7 +27,7 @@ import { readReportAddresses } from '#src/season-report-addresses'
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { goalsKeyFigures } from '#src/statistics-key-figures'
-import { readAllMatches, themeSeasonMetadata } from '#src/theme-data'
+import { readAllMatches, readPersonTraits, themeSeasonMetadata } from '#src/theme-data'
 import { goalsSince, ScorersLinkCard, sinceLine } from '#src/ThemeLinks'
 import { NoMatchesYet, ThemeChoices, ThemePage } from '#src/ThemePage'
 
@@ -43,8 +45,8 @@ export const goalsMetadata = (season: string): Promise<Metadata> =>
  * Doelpunten of a season: `/wedstrijden/doelpunten` for the current season and
  * `/wedstrijden/doelpunten/2025-26` for another, which is what the two routes render. It is a
  * theme page (see ThemePage): the choices are the season and the competition, the key figures
- * count the goals, the wide column has Doelpunten per kwartier and Doelpunten in een wedstrijd
- * and the side column De nul gehouden, Strafschoppen and the card with the link "Wie
+ * count the goals, the wide column has Doelpunten per kwartier, Doelpunten in een wedstrijd and
+ * Per linie, and the side column De nul gehouden, Strafschoppen and the card with the link "Wie
  * scoorden?". The line under the key figures counts all seasons and links to them (see
  * `sinceLine`). The figures and the cards count all the matches, or those of one choice of
  * competition; a choice without a match in the season counts them all. The lines of De nul
@@ -103,9 +105,10 @@ const readGoalsPage = cache(async (season: string, chosen: CompetitionChoice | u
   const competition = choiceFor(data.matches, chosen)
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(now) ? undefined : season
-  const [allMatches, reportAddresses] = await Promise.all([
+  const [allMatches, reportAddresses, traits] = await Promise.all([
     readAllMatches(goalsPath),
     readReportAddresses(goalsPath, season),
+    readPersonTraits(goalsPath),
   ])
   const main = pageCards(
     pageCard(
@@ -117,6 +120,17 @@ const readGoalsPage = cache(async (season: string, chosen: CompetitionChoice | u
       'doelpunten-in-een-wedstrijd',
       'Per wedstrijd',
       GoalsInAMatchCard({ competition, matches: data.matches, season: imageSeason }),
+    ),
+    pageCard(
+      'per-linie',
+      'Per linie',
+      GoalsPerLineCard({
+        competition,
+        competitions: data.matches.map((match) => match.competition),
+        groups: goalsByLineOf(data.matches, competition, traits),
+        over: imageSeason,
+        season,
+      }),
     ),
   )
   const side = pageCards(
@@ -154,7 +168,7 @@ const readGoalsPage = cache(async (season: string, chosen: CompetitionChoice | u
         path: goalsPath,
         since: seasons.at(-1) ?? season,
       })}
-      main={{ cards: cardNodes(main), label: 'De doelpunten per kwartier en per wedstrijd' }}
+      main={{ cards: cardNodes(main), label: 'De doelpunten per kwartier, per wedstrijd en per linie' }}
       side={{ cards: cardNodes(side), label: 'De nul, de strafschoppen en de doelpuntenmakers' }}
       theme="Doelpunten"
     />

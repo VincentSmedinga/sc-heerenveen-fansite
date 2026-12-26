@@ -179,12 +179,11 @@ describe('the figures of the matches', () => {
       <GoalsPerLineCard
         competition="all"
         competitions={['Eredivisie']}
-        groups={{ counted: 1500, groups: [{ goals: 1500, key: 'aanvaller', name: 'Aanvallers' }], total: 2259 }}
+        groups={{ counted: 1500, groups: [{ goals: 1500, key: 'aanvaller', name: 'Aanvallers' }], total: 1500 }}
       />,
     )
 
-    expect(html).toContain('Van 759 van de 2.259 doelpunten kennen we de linie van de doelpuntenmaker niet.')
-    expect(html).toContain('Aanvallers 1.500')
+    expect(html).toContain('1.500 doelpunten van aanvallers.')
   })
 })
 

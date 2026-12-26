@@ -5,14 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import Shortcuts from '#src/app/@shortcuts/spelers/doelpunten/[seizoen]/page'
 import { expectShortcuts } from '#src/expect-shortcuts'
-import {
-  getAllTimeMatches,
-  getMatchData,
-  getMatchSeasons,
-  getPersonBirthDates,
-  getPersonTraits,
-  getReportSeasons,
-} from '#src/matches'
+import { getAllTimeMatches, getMatchData, getMatchSeasons, getPersonBirthDates, getReportSeasons } from '#src/matches'
 import { getReportAddresses } from '#src/report-data'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
@@ -28,7 +21,6 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
   getPersonBirthDates: vi.fn(),
-  getPersonTraits: vi.fn(),
   getReportSeasons: vi.fn(),
 }))
 vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
@@ -57,7 +49,7 @@ const goal = (player: string, personId: number): PublicMatch['goals'][number] =>
   stoppageMinutes: null,
 })
 
-// One match of 2025/26 with three goals of two players, whose lines we know.
+// One match of 2025/26 with three goals of two players.
 const goals = [goal('Speler A', 1), goal('Speler A', 1), goal('Speler B', 2)]
 const earlier = {
   ...matchData,
@@ -99,12 +91,6 @@ beforeEach(() => {
   vi.mocked(getMatchData).mockResolvedValue(earlier)
   vi.mocked(getMatchSeasons).mockReset()
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2024/25'])
-  vi.mocked(getPersonTraits).mockResolvedValue(
-    new Map([
-      [1, { country: 'NL', line: 'aanvaller' }],
-      [2, { country: 'NL', line: 'verdediger' }],
-    ]),
-  )
   vi.mocked(getPersonBirthDates).mockResolvedValue(new Map())
   vi.mocked(getReportSeasons).mockResolvedValue([])
   vi.mocked(getReportAddresses).mockResolvedValue(new Map())
@@ -145,7 +131,7 @@ describe('the page /spelers/doelpunten/2025-26', () => {
     expect(await render()).not.toContain('Sinds')
   })
 
-  it('asks for the data of the season, and has the cards of a season: Doelpuntenmakers, Records, Hattricks en strafschoppen and Doelpunten per linie', async () => {
+  it('asks for the data of the season, and has the cards of a season: Doelpuntenmakers, Records, Hattricks en strafschoppen', async () => {
     const html = await render()
 
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2025/26')
@@ -154,11 +140,8 @@ describe('the page /spelers/doelpunten/2025-26', () => {
       'matchwinnaars',
       'records',
       'hattricks-en-strafschoppen',
-      'doelpunten-per-linie',
     ])
     expect(html).toMatch(/<option value="2025-26" selected="">/)
-    expect(html).toContain('Aanvallers')
-    expect(html).toMatch(/hf-bar-list-value">2</)
   })
 
   it('leaves out the parts without a hattrick or double, and counts the hattrick of a player', async () => {
@@ -183,15 +166,14 @@ describe('the page /spelers/doelpunten/2025-26', () => {
     expect(cardOf(await render(), 'hattricks-en-strafschoppen')).toContain('Hattricks 1 hattrick De spelers')
   })
 
-  it('puts the season of a season that is over on the cards, and leaves out Doelpunten per land', async () => {
+  it('puts the season of a season that is over on the cards, and leaves out Per linie and Doelpunten per land', async () => {
     vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: [{ ...earlier.matches[0]!, goals: [] }] })
-    vi.mocked(getPersonTraits).mockResolvedValue(new Map())
 
     const html = await render()
 
     expect(html).toContain('Van 2025/26 kennen we geen doelpuntenmakers.')
-    expect(html).toContain('Van 2025/26 kennen we geen doelpunten per linie van alle competities.')
     expect(html).not.toContain('doelpunten-per-land')
+    expect(html).not.toContain('per-linie')
   })
 
   it('names the theme and the season in the title, and has the address of the season as the canonical one', async () => {
@@ -242,7 +224,7 @@ describe('the bar "Op deze pagina:" of another season', () => {
   it('follows the cards of the season', async () => {
     const bar = await Shortcuts({ params: Promise.resolve({ seizoen: '2025-26' }), searchParams: Promise.resolve({}) })
 
-    expect(expectShortcuts(bar, await render())).toBe(5)
+    expect(expectShortcuts(bar, await render())).toBe(4)
   })
 
   it('counts the cards of the chosen competition', async () => {
@@ -251,6 +233,6 @@ describe('the bar "Op deze pagina:" of another season', () => {
       searchParams: Promise.resolve({ competitie: 'beker' }),
     })
 
-    expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(5)
+    expect(expectShortcuts(bar, await render({ competitie: 'beker' }))).toBe(4)
   })
 })

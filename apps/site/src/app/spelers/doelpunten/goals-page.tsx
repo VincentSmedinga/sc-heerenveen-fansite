@@ -7,12 +7,9 @@ import { cache } from 'react'
 import { penaltiesOf, playerRecordsOf } from '#src/all-time-players'
 import { PlayerRecordsCard } from '#src/AllTimePlayersCards'
 import { type CompetitionChoice, competitionParam, competitionQuery, parseCompetition } from '#src/competition'
-import { reasonOf } from '#src/errors'
-import { goalsByLineOf, type PersonTraits } from '#src/goal-groups'
-import { GoalsPerLineCard } from '#src/GoalGroupsCards'
 import { sourceOf } from '#src/match-sources'
 import { matchWinnersOf } from '#src/match-winners'
-import { choiceFor, getPersonTraits, homeAwayOf, specialGoalsOf } from '#src/matches'
+import { choiceFor, homeAwayOf, specialGoalsOf } from '#src/matches'
 import { SourceCredit, TopScorersCard } from '#src/MatchViews'
 import { MatchWinnersCard } from '#src/MatchWinnersCard'
 import {
@@ -43,7 +40,7 @@ import { NoMatchesYet, ThemeChoices, ThemePage } from '#src/ThemePage'
 export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
   themeSeasonMetadata({
     description: (source) =>
-      `De doelpuntenmakers, assists en invallers van sc Heerenveen 1 in ${season} en de doelpunten per linie, met de bron erbij: ${source}.`,
+      `De doelpuntenmakers, assists en invallers van sc Heerenveen 1 in ${season}, met de bron erbij: ${source}.`,
     path: playerGoalsPath,
     season,
     theme: 'Doelpunten',
@@ -56,7 +53,7 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
  * the key figures count the goals of the players, and the two columns are as wide as each
  * other (#2311). The left column is the players: Doelpuntenmakers, Assists and Betrokken bij
  * doelpunten, all white. The right one is the goals themselves, all soft: Matchwinnaars,
- * Records, Hattricks en strafschoppen, Invallers die scoorden and Doelpunten per linie.
+ * Records, Hattricks en strafschoppen and Invallers die scoorden.
  * Doelpunten per land counts all seasons, so a season has no such card. Records has no most
  * goals in a season, and a season without a known goal has no Records and no Hattricks en
  * strafschoppen; one without a win has no Matchwinnaars. The key figures and the cards count
@@ -139,8 +136,7 @@ const readPlayerGoalsPage = cache(
     const basedOn = basedOnSentence(goals)
     // The cards of a season that is over say which one on their image.
     const imageSeason = season === seasonOf(new Date()) ? undefined : season
-    const [traits, birthDates, matchHrefs] = await Promise.all([
-      loadTraits(),
+    const [birthDates, matchHrefs] = await Promise.all([
       readBirthDates(playerGoalsPath),
       readSeasonReportHrefs(playerGoalsPath, data.season),
     ])
@@ -187,7 +183,6 @@ const readPlayerGoalsPage = cache(
       ...(hasRecords ? ['de records'] : []),
       ...(goals.goals > 0 ? ['de hattricks en strafschoppen'] : []),
       ...(withReports ? ['de invallers die scoorden'] : []),
-      'de doelpunten per linie',
     ]
 
     const main = pageCards(
@@ -257,16 +252,6 @@ const readPlayerGoalsPage = cache(
         }),
       ),
       pageCard('invallers-die-scoorden', 'Invallers', withReports ? ranking('substituteGoals', 'soft') : null),
-      pageCard(
-        'doelpunten-per-linie',
-        'Per linie',
-        GoalsPerLineCard({
-          competition,
-          competitions,
-          groups: goalsByLineOf(data.matches, competition, traits),
-          over: imageSeason,
-        }),
-      ),
     )
     const page = (
       <ThemePage
@@ -307,20 +292,6 @@ const listOf = (words: readonly string[]) =>
   words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} en ${words.at(-1)}`
 
 const capitalised = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`
-
-/**
- * The line of the people for the card Doelpunten per linie. When they could not be read (the
- * error is logged) nobody has a line, so the card says that we know no goals per line yet.
- */
-async function loadTraits() {
-  try {
-    return await getPersonTraits()
-  } catch (error) {
-    console.error(`Could not read the lines of the players for ${playerGoalsPath}: ${reasonOf(error)}`)
-
-    return new Map<number, PersonTraits>()
-  }
-}
 
 /**
  * The line of a season without a match report: we have no line-ups, so the page has no assists

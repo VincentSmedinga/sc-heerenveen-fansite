@@ -18,3 +18,4 @@
   Twee gelijke kolommen laten elk onderwerp bij elkaar.
 - **Alternatieven:** kolommen van 60 en 40 procent met Assists in de brede kolom (verschil van ongeveer 40 pixels, maar de doelpunten en de assists staan dan uit elkaar); alleen Assists en Betrokken bij doelpunten laten verhuizen; niets verplaatsen en alleen Speeltijd korter maken.
 - **Later:** zie _De doelpuntenmakers van een seizoen tonen minuten per doelpunt in een kolom die te sorteren is_ (23 december 2026): Minuten per doelpunt is geen kaart meer, maar een kolom van Doelpuntenmakers, en het anker `#minuten-per-doelpunt` is weg.
+- **Later:** zie _Per linie staat bij Wedstrijden › Doelpunten en niet bij Spelers_ (26 december 2026): Doelpunten per linie staat niet meer in de rechterkolom.
