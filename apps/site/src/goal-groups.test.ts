@@ -72,14 +72,14 @@ describe('goalsByCountryOf', () => {
     ])
   })
 
-  it('shows five countries, and counts the goals of all of them', () => {
+  it('gives every country, not only the five of the card', () => {
     const many = new Map<number, PersonTraits>(
       ['NL', 'DK', 'SE', 'IS', 'NO', 'FI'].map((country, index) => [index + 10, { country, line: null }]),
     )
     const goals = [10, 10, 11, 12, 13, 14, 15].map((person) => goal(person))
     const result = goalsByCountryOf([match(goals)], 'all', many)
 
-    expect(result.groups).toHaveLength(5)
+    expect(result.groups).toHaveLength(6)
     expect(result.groups[0]).toEqual({ goals: 2, key: 'NL', name: 'Nederland' })
     expect(result).toMatchObject({ counted: 7, total: 7 })
   })

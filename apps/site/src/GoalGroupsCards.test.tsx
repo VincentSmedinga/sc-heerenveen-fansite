@@ -69,6 +69,21 @@ describe('GoalsPerCountryCard', () => {
     expect(html).toContain('Van 1 van de 11 doelpunten kennen we het land van de doelpuntenmaker niet.')
   })
 
+  it('shows five countries and links to all of them, only with more than five (#2646)', () => {
+    const six: GoalGroups = {
+      counted: 21,
+      groups: ['NL', 'DK', 'SE', 'IS', 'NO', 'FI'].map((key, index) => ({ goals: 6 - index, key, name: key })),
+      total: 21,
+    }
+    const html = render(<GoalsPerCountryCard competition="league" competitions={['Eredivisie']} groups={six} />)
+
+    expect(html).toContain('Noorwegen')
+    expect(html).not.toContain('Finland')
+    expect(html).toContain('href="/spelers/doelpunten/landen?competitie=eredivisie"')
+    expect(html.replaceAll(/<[^>]*>/g, '')).toContain('Alle 6 landen')
+    expect(render(<GoalsPerCountryCard competition="all" competitions={[]} groups={groups} />)).not.toContain('/landen')
+  })
+
   it('is a sentence without goals', () => {
     const html = render(
       <GoalsPerCountryCard

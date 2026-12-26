@@ -227,6 +227,7 @@ describe('penaltiesOf', () => {
 
   it('has nothing when no match has a penalty', () => {
     expect(penaltiesOf([inSeason('2010/11', [goal('Alfa')])], 'all')).toEqual({
+      all: [],
       top: { left: [], shown: [] },
       total: 0,
     })
