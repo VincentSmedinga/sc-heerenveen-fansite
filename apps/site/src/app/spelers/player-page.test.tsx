@@ -84,6 +84,9 @@ const madeUpSeason: PlayerSeason = {
   yellow: 3,
 }
 
+// The card per competitie needs two competitions.
+const twoCompetitions: PlayerSeason = { ...madeUpSeason, goalsByCompetition: { Eredivisie: 4, 'KNVB Beker': 1 } }
+
 // A made-up player of ours.
 const player: PlayerPage = {
   age: 52,
@@ -538,6 +541,8 @@ describe('the page of a player', () => {
   })
 
   it('has the side column beside the main column, with the credit at the bottom of it and not in the main column', async () => {
+    vi.mocked(loadPlayerSeasons).mockResolvedValue([twoCompetitions])
+
     const html = await render()
     const main = html.slice(html.indexOf('<main'), html.indexOf('style="grid-area:side"'))
     const aside = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
@@ -549,6 +554,8 @@ describe('the page of a player', () => {
   })
 
   it('has the charts in the side column as soft cards, after the competitions and before the credit, and not in the main column', async () => {
+    vi.mocked(loadPlayerSeasons).mockResolvedValue([twoCompetitions])
+
     const html = await render()
     const main = html.slice(html.indexOf('<main'), html.indexOf('style="grid-area:side"'))
     const aside = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))

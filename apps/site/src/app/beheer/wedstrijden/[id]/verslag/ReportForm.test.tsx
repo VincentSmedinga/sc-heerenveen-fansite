@@ -1648,3 +1648,39 @@ describe('the report form on one page (#2218)', () => {
     expect(document.body.textContent).not.toContain('Zet de spelers van de opstelling in deze volgorde')
   })
 })
+
+describe('the field Assist of a goal in the form of a report (#2300)', () => {
+  const goalRow = (fields: Row): Row => ({ ...emptyRow('doelpunt'), speler: 'wij-1', ...fields })
+  const showGoals = (...goals: Row[]) =>
+    render(
+      <ReportFormProvider
+        action={() => Promise.resolve(initial)}
+        choices={{
+          home: true,
+          matchHref: '/beheer/wedstrijden/7',
+          opponent: 'Testclub',
+          series: null,
+          showDelay: 'binnen vijf minuten',
+          squad,
+        }}
+        initial={{ ...initial, values: { ...values, wij: { ...values.wij, doelpunt: goals } } }}
+        title="Dit is nog niet af"
+      >
+        <ReportFields />
+      </ReportFormProvider>,
+    )
+
+  it('has "Kies…", "Geen assist", "Onbekend" and the players, and keeps the choice it got', () => {
+    showGoals(goalRow({}), goalRow({ assist: 'geen' }), goalRow({ assist: 'onbekend' }))
+
+    expect([...select('doelpunt-wij-1-assist').options].slice(0, 3).map((option) => option.text)).toEqual([
+      'Kies…',
+      'Geen assist',
+      'Onbekend',
+    ])
+    expect(optionsOf('doelpunt-wij-1-assist')).toContain('wij-2')
+    expect(select('doelpunt-wij-1-assist').value).toBe('')
+    expect(select('doelpunt-wij-2-assist').value).toBe('geen')
+    expect(select('doelpunt-wij-3-assist').value).toBe('onbekend')
+  })
+})

@@ -114,7 +114,7 @@ describe('submitLiveEvent', () => {
       matchId,
       'doelpunt',
       { version: 3 },
-      form({ kant: 'wij', minuut: '23', speler: String(scorer) }),
+      form({ assist: 'onbekend', kant: 'wij', minuut: '23', speler: String(scorer) }),
     )
 
     expect(state).toEqual({ saved: 'Doelpunt opgeslagen: 23e minuut, Speler 9', version: 4 })
@@ -183,7 +183,7 @@ describe('submitRemoveLiveEvent', () => {
       matchId,
       'doelpunt',
       { version: 0 },
-      form({ kant: 'wij', minuut: '23', speler: String(scorer) }),
+      form({ assist: 'onbekend', kant: 'wij', minuut: '23', speler: String(scorer) }),
     )
 
     const [goal] = await database.db.select().from(matchGoals)

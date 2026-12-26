@@ -144,8 +144,9 @@ function coverage(facts: PlayerSeasonFacts, season: string, choice: CompetitionC
 /**
  * Whether we may miss an assist of a season. A goal without an assist looks like a goal of
  * which we don't know the assist, so a season counts as whole when the reports cover it and at
- * least 70% of its goals without a penalty has an assist, as for the card Betrokken bij
- * doelpunten (#2289). A season in which we know no assist of anyone is never whole.
+ * least 70% of the goals that can have an assist has one, as for the card Betrokken bij
+ * doelpunten (#2289): penalties and goals with "Geen assist" (#2300) are left out. A season in
+ * which we know no assist of anyone is never whole.
  */
 function missingAssists(facts: PlayerSeasonFacts, season: string, choice: CompetitionChoice) {
   const { known, played } = coverage(facts, season, choice)

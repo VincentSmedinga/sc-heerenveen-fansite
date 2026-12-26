@@ -52,6 +52,7 @@ import {
 } from '#src/beheer/report-draft'
 import {
   addButtonValue,
+  assistChoices,
   cardKindChoices,
   clearTakenPlayers,
   type FieldName,
@@ -343,15 +344,18 @@ export function ReportFields() {
     selected = '',
     extra?: string,
     placeholder = 'Kies een speler',
+    // Choices that stand between the placeholder and the players.
+    first: readonly { label: string; value: string }[] = [],
   ) => (
     <>
       <Select.Option value="">{placeholder}</Select.Option>
+      {fixed(first)}
       {list.map((player) => (
         <Select.Option key={player.value} value={player.value}>
           {player.label}
         </Select.Option>
       ))}
-      {extra === undefined || list.some((player) => player.value === selected) ? null : (
+      {extra === undefined || [...first, ...list].some((player) => player.value === selected) ? null : (
         <Select.Option value={selected}>{extra}</Select.Option>
       )}
     </>
@@ -591,6 +595,9 @@ export function ReportFields() {
         side,
         <Text appearance="meta">
           {own
+            ? 'Kies bij Assist wie hem gaf, "Geen assist" of "Onbekend". Bij een strafschop of een eigen doelpunt hoeft dat niet. '
+            : ''}
+          {own
             ? 'Het team dat het doelpunt krijgt. Een eigen doelpunt van de tegenstander kies je bij de speler van de tegenstander. Staat de scorer niet in de lijst, schrijf dan zijn naam.'
             : 'Het team dat het doelpunt krijgt. Een eigen doelpunt van sc Heerenveen kies je bij de speler van sc Heerenveen. Staat de scorer niet in de lijst, schrijf dan zijn naam.'}
         </Text>,
@@ -639,7 +646,7 @@ export function ReportFields() {
                 number,
                 'assist',
                 row,
-                playerOptions(assistList, row.assist, named(row.assist ?? '')),
+                playerOptions(assistList, row.assist, named(row.assist ?? ''), 'Kies…', assistChoices),
               ),
               text('doelpunt', side, number, 'naam', row, false, scoring === 'zij'),
             ]

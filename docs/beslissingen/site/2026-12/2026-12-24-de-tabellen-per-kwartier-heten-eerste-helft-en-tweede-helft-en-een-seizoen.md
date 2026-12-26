@@ -11,3 +11,4 @@
 - **Waarom:** de kop zegt meer dan "Kwartier" en de tabel wordt half zo lang.
   "0 / 0" met een lege balk zegt niets.
 - **Alternatieven:** "Kwartier" houden; de kop van de helft boven de tabel zetten; het seizoen met 0 wedstrijden tonen als "niet gespeeld".
+- **Later:** sinds 25 december 2026 toont De nul per seizoen ook een seizoen waarin de doelman niet speelde, met 0 (#2608).

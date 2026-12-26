@@ -57,6 +57,18 @@ export async function storeReport(
   links: readonly ReportLink[],
   exceptions: readonly { club: string; name: string }[] = opponentPersonExceptions,
 ): Promise<{ fuzzyLinks: FuzzyNameLink[]; middleLinks: MiddleNameLink[]; outcome: 'unchanged' | 'written' }> {
+  // A goal at which the editors chose "Geen assist" never gets one from an import (#2300).
+  const noAssist = new Set(
+    (
+      await db
+        .select({ id: matchGoals.id })
+        .from(matchGoals)
+        .where(and(eq(matchGoals.matchId, matchId), eq(matchGoals.noAssist, true)))
+    ).map((goal) => goal.id),
+  )
+
+  const allowed = links.map((link) => (noAssist.has(link.goalId) ? { ...link, assist: null } : link))
+
   const header = {
     formationOpponent: report.formationOpponent,
     formationOurs: report.formationOurs,
@@ -85,7 +97,7 @@ export async function storeReport(
       report.cards.map((one) => [one.appearance, one.kind, one.minute, one.stoppage]),
       report.incidents.map((one) => [one.appearance, one.kind, one.minute, one.stoppage]),
     ],
-    links.map((link) => [link.goalId, link.appearance, link.assist]),
+    allowed.map((link) => [link.goalId, link.appearance, link.assist]),
   )
 
   if ((await storedSignature(db, matchId)) === wanted) {
@@ -155,7 +167,7 @@ export async function storeReport(
     )
   }
 
-  for (const link of links) {
+  for (const link of allowed) {
     if (link.appearance !== null || link.assist !== null) {
       await db
         .update(matchGoals)

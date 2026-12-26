@@ -11,6 +11,7 @@ const goal = (overrides: Partial<MatchGoal>): MatchGoal => ({
   id: 1,
   matchId: 1,
   minute: 10,
+  noAssist: false,
   ours: true,
   ownGoal: false,
   penalty: false,

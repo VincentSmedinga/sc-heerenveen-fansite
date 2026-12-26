@@ -134,6 +134,22 @@ describe('the goals and the assists together', () => {
       expect(hasGoalInvolvement(withPenalties(24, 4, 13))).toBe(false)
     })
 
+    it('leaves a goal with "Geen assist" out of the 70%, but not out of the ten goals (#2300)', () => {
+      /** `goals` goals of which `without` are marked "Geen assist", and `assists` assists. */
+      const withoutAssist = (goals: number, without: number, assists: number) => ({
+        known: 20,
+        played: 38,
+        players: [{ ...player(1, 'Aal', goals, 0), goalsWithoutAssist: without }, player(2, 'Bok', 0, assists)],
+      })
+
+      // 24 goals can have an assist: 17 is 70.8%, 16 is 66.7%.
+      expect(hasGoalInvolvement(withoutAssist(30, 6, 17))).toBe(true)
+      expect(hasGoalInvolvement(withoutAssist(30, 6, 16))).toBe(false)
+      // Ten goals, of which only five can have an assist.
+      expect(hasGoalInvolvement(withoutAssist(10, 5, 4))).toBe(true)
+      expect(hasGoalInvolvement(withoutAssist(9, 5, 4))).toBe(false)
+    })
+
     it('needs at least ten goals without penalties: nine does not, ten does (#2299)', () => {
       const withPenalties = (goals: number, penalties: number) => ({
         known: 20,

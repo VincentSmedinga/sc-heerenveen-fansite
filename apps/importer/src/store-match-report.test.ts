@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { saveOpponentChoice } from '@fansite/db/opponent-choices'
-import { clubs, matchAppearances, matches, persons } from '@fansite/db/schema'
+import { clubs, matchAppearances, matches, matchGoals, persons } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { asc } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -80,6 +80,21 @@ describe('storing a report that changed (#2395)', () => {
       row.sourceName,
       row.personId,
     ])
+
+  it('gives a goal with "Geen assist" no assist, and the next run changes nothing (#2300)', async () => {
+    const [goal] = await database.db
+      .insert(matchGoals)
+      .values({ matchId, minute: 10, noAssist: true, ours: false, sourceName: 'Piet Pietersen' })
+      .$returningId()
+    const storeWithAssist = () =>
+      storeReport(database.db, matchId, 'test', report([['Piet Pietersen'], ['Klaas Klaassen']]), 'klaar', [
+        { appearance: 0, assist: 1, goalId: goal!.id },
+      ])
+
+    expect((await storeWithAssist()).outcome).toBe('written')
+    expect(await database.db.select().from(matchGoals)).toMatchObject([{ assistAppearanceId: null, noAssist: true }])
+    expect((await storeWithAssist()).outcome).toBe('unchanged')
+  })
 
   it('keeps the person of a player when a second person has the name', async () => {
     const first = await person('Piet Pietersen')

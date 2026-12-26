@@ -12,7 +12,7 @@ import { asc, eq } from 'drizzle-orm'
 import type { FieldName, ReportErrors, Row, Side } from './report-fields'
 
 import { appearancePlaces, contextOf, markGoalsEdited, readSquad, rejectPending, valuesOfReport } from './match-reports'
-import { cardKindChoices, goalKindChoices, rowFieldId } from './report-fields'
+import { assistChoices, cardKindChoices, goalKindChoices, noAssistChoice, rowFieldId } from './report-fields'
 import { checkReportForm } from './report-form'
 import { retryOnDeadlock } from './retry-deadlock'
 
@@ -146,9 +146,11 @@ export async function addLiveEvent(
       if (kind === 'doelpunt') {
         const scorer = refer(input.speler, 'speler', 'De speler die scoorde', false)
 
+        const given = assistChoices.find((choice) => choice.value === input.assist)?.value
+
         row = {
           ...moment,
-          assist: refer(input.assist, 'assist', 'De assist', false),
+          assist: given ?? refer(input.assist, 'assist', 'De assist', false),
           naam: scorer === '' ? (input.naam ?? '').trim() : '',
           soort: goalKindChoices.find((choice) => choice.value === asked)?.value ?? 'gewoon',
           speler: scorer,
@@ -225,6 +227,7 @@ export async function addLiveEvent(
           assistAppearanceId: assist?.id ?? null,
           matchId,
           minute: clock.minute,
+          noAssist: row.assist === noAssistChoice,
           ours,
           ownGoal: row.soort === 'eigen',
           penalty: row.soort === 'strafschop',

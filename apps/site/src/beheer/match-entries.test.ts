@@ -339,6 +339,25 @@ describe('saveEntry', () => {
       ).toEqual(['Luca Oyen', 'Sven Sibbing'])
     })
 
+    it('keeps "Geen assist" of a goal when the entry changes its minute (#2300)', async () => {
+      const { asEntered, id } = await importedMatch()
+      await database.db.update(matchGoals).set({ noAssist: true }).where(eq(matchGoals.sourceName, 'Oyen'))
+
+      await saveEntry(
+        database.db,
+        userId,
+        id,
+        entry({ goals: [{ ...asEntered[0]!, minute: 13 }, asEntered[1]!], result: sameResult }),
+        'Een minuut later',
+        t0,
+      )
+
+      expect(await goalsOf(id)).toMatchObject([
+        { minute: 13, noAssist: true, sourceName: 'Oyen' },
+        { noAssist: false, sourceName: 'Sibbing' },
+      ])
+    })
+
     /** The match of `importedMatch`, with a person at the goal of the opponent. */
     async function importedMatchWithScorer() {
       const match = await importedMatch()

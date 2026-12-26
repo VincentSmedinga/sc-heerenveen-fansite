@@ -835,7 +835,9 @@ De kaart Mijlpalen (`PlayerMilestonesCard`, #2475) staat na Per seizoen.
 Droeg een speler in een seizoen twee rugnummers, dan tonen Per seizoen en Loopbaan beide (`ShirtNumber`, #2493).
 De grafiek per seizoen toont achter elk getal de gespeelde wedstrijden, behalve bij een verdediger en bij de doelpunten van een seizoen met maar een deel van de opstellingen, en Wanneer hij scoort heeft een tabel per helft (#2493).
 De eerste kolom van die tabellen heet "Eerste helft" of "Tweede helft", ook bij Doelpunten per kwartier (#2498).
-De nul per seizoen laat een seizoen zonder gespeelde wedstrijd weg.
+De grafiek per seizoen heeft een rij voor elk seizoen, ook met één seizoen; een seizoen zonder cijfer toont een streepje, en een doelman die niet speelde 0 (#2608).
+De rij Totaal van Per seizoen staat er alleen bij twee of meer seizoenen, en de kaart per competitie alleen bij twee of meer competities.
+Wanneer hij scoort vraagt acht doelpunten met een minuut, en de balk van de uitslagen vier wedstrijden.
 `src/player-milestones.ts` kiest het debuut, het basisdebuut, het eerste doelpunt (keeper en verdediger: de eerste keer de nul) en de laatste wedstrijd, en alleen wat zeker is.
 De regels staan in `docs/beslissingen/site/`, en Loopbaan laat die momenten weg.
 Een speler met een bekend doelpunt voor ons heeft daarnaast de pagina `/spelers/<speler>/doelpunten` (`app/spelers/player-goals-page.tsx`, #2525), met onder Per seizoen een strook "Alle doelpunten" en dezelfde link in zijn opengeklapte regel op Doelpunten van een seizoen.
@@ -894,6 +896,7 @@ Assists en Invallers die scoorden staan er bij elk seizoen met minstens één ve
 Betrokken bij doelpunten (`#betrokken`, #2289) telt de doelpunten en assists samen, met de kolommen Doelpunten, Assists en een derde kolom "doelpunten en assists" (`thirdFigure` van `TopScorersTable`).
 De kaart staat alleen bij een seizoen waarvan de verslagen genoeg zeggen: ze dekken het seizoen (`reportsCoverSeason`), hebben minstens 10 doelpunten van onze spelers en minstens 70% daarvan heeft een assist (`hasGoalInvolvement` in `src/report-figures.ts`).
 Die doelpunten zijn zonder strafschoppen (#2299), want een strafschop heeft nooit een assist, en eigen doelpunten tellen voor geen speler.
+Bij het aandeel van 70% telt ook een doelpunt met "Geen assist" niet mee (#2300); de ondergrens van 10 doelpunten telt het wel.
 Dat geldt voor het hele seizoen, ook bij een gekozen competitie, die alleen de cijfers verandert (`seasonHasGoalInvolvement`).
 Het gemaakte seizoen van de rooktest heeft 8 doelpunten en dus niet de kaart; het seizoen van de opstellingen heeft er 12 met 9 assists en wel.
 Een seizoen zonder verslag heeft onder de kerngetallen één regel met een link naar Speeltijd van het laatste seizoen met opstellingen (`NoReportsLine`), een seizoen met een deel van de verslagen niet: elke kaart zegt zelf van hoeveel wedstrijden het verslag ontbreekt.
@@ -1850,6 +1853,9 @@ Elk formulier slaat meteen op (`addLiveEvent`, een transactie met een slot op de
 Onder de formulieren staan de stand en de gebeurtenissen met "Haal weg" (`removeLiveEvent`).
 Het volledige formulier draagt `reportBasis` mee en weigert te bewaren als het verslag veranderde sinds het werd geopend.
 
+- Bij elk doelpunt van sc Heerenveen kiest de redactie bij Assist een speler, "Geen assist" of "Onbekend", ook op het snelle scherm (#2300).
+  Een gewoon doelpunt op "Kies…" wordt niet bewaard; een strafschop, een eigen doelpunt en een doelpunt van de tegenstander vragen niets.
+  Een bewaard doelpunt zonder assist opent op "Onbekend", of op "Geen assist" (`match_goals.no_assist`); een geplakt doelpunt zonder assist staat op "Kies…".
 - Het scherm is een gewone post, zoals het formulier van de wedstrijd, en werkt zonder JavaScript.
   Elke lijst is een `InputTable` met een knop om een rij toe te voegen en een knop per rij om hem weg te halen.
   `ReportForm.tsx` heeft de onderdelen (`ReportFormProvider`, `ReportErrorSummary`, `ReportFields` en `ReportSavePanel`), net als `MatchForm.tsx`.

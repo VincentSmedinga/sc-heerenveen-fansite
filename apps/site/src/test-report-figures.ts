@@ -8,6 +8,7 @@ const none = {
   assists: 0,
   cleanSheets: 0,
   goals: 0,
+  goalsWithoutAssist: 0,
   matches: 0,
   minutes: 0,
   penalties: 0,

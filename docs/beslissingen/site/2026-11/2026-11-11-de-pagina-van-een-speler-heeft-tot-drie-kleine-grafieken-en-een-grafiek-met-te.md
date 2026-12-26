@@ -23,3 +23,4 @@
 - **Later:** zie _De regels voor grafieken staan in een hoofdstuk van de checklist, en een test meet de tonen_ in `designsysteem/` (2 december 2026): de getallen per kwartier staan in een zichtbare tabel onder de grafiek, en de verborgen tekst is weg.
 - **Alternatieven:** altijd alle drie de kaarten tonen; de kwartieren als tabel; de getallen als zichtbare regel onder de grafiek; het groen van een winst voor de balken (het ontwerp heeft blauw, en groen betekent winst).
 - **Later:** zie _De kaarten per seizoen tonen de gespeelde wedstrijden, en de kwartieren staan in twee tabellen_ (23 december 2026, #2493).
+- **Later:** sinds 25 december 2026 staan de balken per seizoen er ook met één seizoen, houden ze een rij voor een seizoen zonder cijfer en vraagt Wanneer hij scoort acht doelpunten (#2608); zie _De staven per seizoen op de spelerspagina staan er ook met één seizoen_ en de beslissingen ernaast.

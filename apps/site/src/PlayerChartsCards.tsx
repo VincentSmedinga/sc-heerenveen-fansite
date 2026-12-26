@@ -32,6 +32,9 @@ export const playerChartIds = {
 } as const
 const ids = playerChartIds
 
+/** The fewest matches that make the bar of the results: the lower limit of a split bar. */
+const fewestMatchesForBar = 4
+
 /**
  * "In 74 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 18 keer werd hij gewisseld en
  * 8 keer viel hij in.", with "2 keer werd hij weggestuurd" at the end when he was sent off. A
@@ -157,7 +160,8 @@ export function PlayerQuartersCard({ quarters: goals }: { quarters: GoalQuarters
 /**
  * The card with the results of the matches he was in: a bar in three parts with their numbers,
  * and a sentence with the same numbers. The sentence says everything and names the parts in the
- * order of the bar, so the card needs no legend; a colour is never the only sign.
+ * order of the bar, so the card needs no legend; a colour is never the only sign. With fewer
+ * than 4 matches there is no bar, only the sentence (#2608).
  */
 export function PlayerRecordCard({ record }: { record: PlayerRecord }) {
   return (
@@ -165,14 +169,16 @@ export function PlayerRecordCard({ record }: { record: PlayerRecord }) {
       <Heading id={ids.record} level={2}>
         {record.title}
       </Heading>
-      <SplitBar
-        numbers
-        parts={[
-          { count: record.wins, tone: 'positive' },
-          { count: record.draws, tone: 'neutral' },
-          { count: record.losses, tone: 'negative' },
-        ]}
-      />
+      {record.wins + record.draws + record.losses < fewestMatchesForBar ? null : (
+        <SplitBar
+          numbers
+          parts={[
+            { count: record.wins, tone: 'positive' },
+            { count: record.draws, tone: 'neutral' },
+            { count: record.losses, tone: 'negative' },
+          ]}
+        />
+      )}
       <Text>{`${record.wins} gewonnen, ${record.draws} gelijk en ${record.losses} verloren.`}</Text>
       <Text appearance="meta">Telt de wedstrijden waarvan we de opstelling hebben.</Text>
     </Card>
@@ -231,13 +237,19 @@ export function PlayerSeasonBarsCard({
         {bars.title}
       </Heading>
       <BarList
-        rows={bars.rows.map(({ matches, season, value }) => ({
-          label: <Link href={address(season)}>{season}</Link>,
-          ...(matches === undefined
-            ? {}
-            : { total: { count: matches, spoken: spokenTotal(bars.kind, value, matches) } }),
-          value,
-        }))}
+        rows={bars.rows.map(({ matches, season, value }) => {
+          const label = <Link href={address(season)}>{season}</Link>
+
+          return value === undefined
+            ? { label, missing: 'niet bekend' }
+            : {
+                label,
+                ...(matches === undefined
+                  ? {}
+                  : { total: { count: matches, spoken: spokenTotal(bars.kind, value, matches) } }),
+                value,
+              }
+        })}
       />
       {bars.rows.some(({ matches }) => matches !== undefined) ? (
         <Text appearance="meta">{`${totalWords[bars.kind]} / gespeelde wedstrijden`}</Text>

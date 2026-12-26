@@ -14,43 +14,62 @@ export type BarListProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> & {
 }
 
 /** One row of a bar list: what it is about, as a name or a link, and its number. */
-export type BarListRow = {
+export type BarListRow = BarListNumber & {
   /** Marks the row with a band. The mark is only for the eye, so say it in the label too. */
   highlight?: boolean
   /** The name of the row, such as a season. A link is fine: the bar is not part of it. */
   label: ReactNode
-  /**
-   * The number as the row shows it, when that is not `value` itself, such as a share of a
-   * whole as `87,5%`. The bar still follows `value`, and `unit` is not added.
-   */
-  text?: string | undefined
-  /**
-   * The number that `value` is a part of, such as the matches behind the goals: the row then
-   * shows `16 / 38`, the total in the weight of running text. The page says under the list what
-   * the two numbers are. `spoken` is what a screen reader reads in place of both.
-   */
-  total?: undefined | { count: number; spoken: string }
-  /** The number the bar is as long as, and the number the row shows as text. */
-  value: number
   /** The row is only there on a wide screen, so a narrow one gets a shorter list. */
   wideOnly?: boolean
 }
 
-/** The text of the number of a row: its own `text`, or the number and the unit. */
-const shownValue = ({ text, value }: Pick<BarListRow, 'text' | 'value'>, unit: string) =>
-  text ?? `${formatNumber(value)}${unit}`
+/** The number of a row, or that we do not know it. */
+type BarListNumber =
+  | {
+      /**
+       * The number is not known: the row shows a quiet dash and no bar, and a screen reader
+       * reads this word, such as `niet bekend`. A row without a number is never a nought.
+       */
+      missing: string
+      text?: never
+      total?: never
+      value?: never
+    }
+  | {
+      missing?: never
+      /**
+       * The number as the row shows it, when that is not `value` itself, such as a share of a
+       * whole as `87,5%`. The bar still follows `value`, and `unit` is not added.
+       */
+      text?: string | undefined
+      /**
+       * The number that `value` is a part of, such as the matches behind the goals: the row
+       * then shows `16 / 38`, the total in the weight of running text. The page says under the
+       * list what the two numbers are. `spoken` is what a screen reader reads in place of both.
+       */
+      total?: undefined | { count: number; spoken: string }
+      /** The number the bar is as long as, and the number the row shows as text. */
+      value: number
+    }
+
+/** A number of a row as text: its own `text`, or the number and the unit. */
+const numberText = (value: number, text: string | undefined, unit: string) => text ?? `${formatNumber(value)}${unit}`
 
 /**
  * A list of lying bars, one row per name: the name, the bar and the number after it. The name
  * and the number are the text of the list, and the bar is decoration that a screen reader
  * skips (`aria-hidden`), so a reader gets "2003/04, 19". The bars are as long as their share of
- * the largest number, from the same start, so the rows can be compared. bar-list.css gives the
+ * the largest number, from the same start, so the rows can be compared. A row whose number is
+ * not known (`missing`) has a dash and no bar. bar-list.css gives the
  * look. The number column is as wide as the longest number, with room for two digits at least.
  */
 export const BarList = ({ className, rows, unit = '', wide = false, ...props }: BarListProps) => {
-  const shares = sharesOf(rows.map(({ value }) => value))
+  const shares = sharesOf(rows.map(({ value }) => value ?? 0))
   // The number column is as wide as the longest number, so four digits (minutes) don't spill.
-  const digits = Math.max(0, ...rows.map((row) => shownValue(row, unit).length))
+  const digits = Math.max(
+    0,
+    ...rows.map((row) => (row.missing === undefined ? numberText(row.value, row.text, unit) : '–').length),
+  )
   // With a total, the numbers and the totals each have a width of their own, so both stand
   // straight under each other.
   const totalDigits = Math.max(0, ...rows.map(({ total }) => (total ? formatNumber(total.count).length : 0)))
@@ -73,7 +92,7 @@ export const BarList = ({ className, rows, unit = '', wide = false, ...props }: 
         } as CSSProperties
       }
     >
-      {rows.map(({ highlight, label, text, total, value, wideOnly }, index) => (
+      {rows.map(({ highlight, label, missing, text, total, value, wideOnly }, index) => (
         <li
           className={classNames(
             'hf-bar-list-row',
@@ -83,19 +102,32 @@ export const BarList = ({ className, rows, unit = '', wide = false, ...props }: 
           key={index}
         >
           <span className="hf-bar-list-label">{label}</span>
-          <span aria-hidden="true" className="hf-bar-list-track">
-            <span
-              className="hf-bar-list-fill hf-chart-tone-plain"
-              style={{ '--hf-bar-list-share': shares?.[index] ?? 0 } as CSSProperties}
-            />
-          </span>
-          <span className="hf-bar-list-value">
-            {totalDigits === 0 ? (
-              shownValue({ text, value }, unit)
+          {missing === undefined ? (
+            <span aria-hidden="true" className="hf-bar-list-track">
+              <span
+                className="hf-bar-list-fill hf-chart-tone-plain"
+                style={{ '--hf-bar-list-share': shares?.[index] ?? 0 } as CSSProperties}
+              />
+            </span>
+          ) : (
+            // Holds the place of the bar, so the dash stands under the numbers of the others.
+            <span aria-hidden="true" className="hf-bar-list-no-track" />
+          )}
+          <span className={classNames('hf-bar-list-value', missing !== undefined && 'hf-bar-list-missing')}>
+            {missing !== undefined ? (
+              <>
+                <span aria-hidden="true" className={totalDigits > 0 ? 'hf-bar-list-number' : undefined}>
+                  –
+                </span>
+                {totalDigits > 0 ? <span aria-hidden="true" className="hf-bar-list-total" /> : null}
+                <span className="hf-visually-hidden">{missing}</span>
+              </>
+            ) : totalDigits === 0 ? (
+              numberText(value, text, unit)
             ) : (
               <>
                 <span aria-hidden={total ? true : undefined} className="hf-bar-list-number">
-                  {shownValue({ text, value }, unit)}
+                  {numberText(value, text, unit)}
                 </span>
                 <span aria-hidden="true" className="hf-bar-list-total">
                   {total ? `/\u00a0${formatNumber(total.count)}` : ''}

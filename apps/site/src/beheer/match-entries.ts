@@ -479,6 +479,7 @@ export function storedEntryGoals(goals: ReportGoal[]): EntryGoal[] {
     appearanceId: goal.appearanceId,
     assistAppearanceId: goal.assistAppearanceId,
     minute: goal.minute,
+    noAssist: goal.noAssist,
     ours: goal.ours,
     ownGoal: goal.ownGoal,
     penalty: goal.penalty,
@@ -721,7 +722,8 @@ function isSameScorer(
  * The goals of the entry, where a goal keeps what the import stored of it while its scorer, its
  * team and whether it is an own goal stay: the link to the page of its scorer, his person and
  * his name as Wikipedia writes it, and the players of its match report (`appearance_id` and
- * `assist_appearance_id`). The minute, the added time and a penalty may change. A goal that did
+ * `assist_appearance_id`), and the choice "Geen assist" of the editors (#2300). The minute, the
+ * added time and a penalty may change. A goal that did
  * not change at all gets its own data first, so two goals of one scorer don't swap.
  */
 function keepStoredLinks(stored: ReportGoal[], entry: EntryGoal[]): EntryGoal[] {
@@ -747,6 +749,7 @@ function keepStoredLinks(stored: ReportGoal[], entry: EntryGoal[]): EntryGoal[] 
           ...goal,
           appearanceId: kept.appearanceId,
           assistAppearanceId: kept.assistAppearanceId,
+          noAssist: kept.noAssist,
           // The person the import stored, or else the person of the player the editor chose.
           personId: kept.personId ?? goal.personId ?? null,
           player: kept.sourceName,

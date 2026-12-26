@@ -257,6 +257,7 @@ export function encodeGoals(goals: MatchGoal[]): string {
   return JSON.stringify(
     goals.map((goal): GoalSnapshot => ({
       minute: goal.minute,
+      noAssist: goal.noAssist,
       ours: goal.ours,
       ownGoal: goal.ownGoal,
       penalty: goal.penalty,

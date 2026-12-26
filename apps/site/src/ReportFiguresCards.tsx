@@ -130,7 +130,7 @@ const rankings = {
     line: (total: number) =>
       total === 1 ? '1 speler was bij een doelpunt betrokken' : `${total} spelers waren bij een doelpunt betrokken`,
     note: () =>
-      'Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf, ieder één keer. Een strafschop telt als doelpunt, een eigen doelpunt niet. Een strafschop en een eigen doelpunt tellen niet mee bij de vraag of we de assists van een seizoen genoeg kennen.',
+      'Een doelpunt telt voor wie scoorde en een assist voor wie hem gaf, ieder één keer. Een strafschop telt als doelpunt, een eigen doelpunt niet. Een strafschop, een eigen doelpunt en een doelpunt zonder assist tellen niet mee bij de vraag of we de assists van een seizoen genoeg kennen.',
     second: tableColumns.assists,
     third: tableColumns.goalInvolvement,
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die bij een doelpunt betrokken waren`,
