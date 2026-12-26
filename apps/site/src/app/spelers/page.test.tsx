@@ -97,7 +97,7 @@ describe('the page /spelers', () => {
       '<h3 class="hf-heading-3">Aanvallers</h3>',
       '<h2 class="hf-heading-2" id="in-het-kort">In het kort</h2>',
       '<h2 class="hf-heading-2" id="meer-van-het-seizoen">Meer van 2026/27</h2>',
-      '<h2 class="hf-heading-2" id="kort-topscorers">Topscorers</h2>',
+      '<h2 class="hf-heading-2" id="kort-doelpuntenmakers">Doelpuntenmakers</h2>',
       '<h2 class="hf-heading-2" id="kort-de-nul-gehouden">De nul gehouden</h2>',
     ])
   })
@@ -111,7 +111,7 @@ describe('the page /spelers', () => {
     expect(main).toContain('<section class="hf-card" aria-labelledby="selectie">')
     expect(sidebar).not.toContain('hf-card-strong')
     expect(sidebar).not.toContain('cijfers-van-dit-seizoen')
-    expect(sidebar.indexOf('kort-topscorers')).toBeLessThan(sidebar.indexOf('hf-sources-disclosure'))
+    expect(sidebar.indexOf('kort-doelpuntenmakers')).toBeLessThan(sidebar.indexOf('hf-sources-disclosure'))
   })
 
   it('has the cards Topscorers with a link to its large card and De nul gehouden with its list, and no Assists or Minuten without a match report', async () => {
@@ -122,7 +122,7 @@ describe('the page /spelers', () => {
     expect(sidebar).toContain('<ul class="hf-list-lines" aria-labelledby="kort-de-nul-gehouden" role="list">')
     expect(sidebar).not.toContain('#de-nul-gehouden')
     expect(sidebar).not.toContain('Alle wedstrijden waarin we de nul hielden')
-    expect(sidebar.indexOf('kort-topscorers')).toBeLessThan(sidebar.indexOf('kort-de-nul-gehouden'))
+    expect(sidebar.indexOf('kort-doelpuntenmakers')).toBeLessThan(sidebar.indexOf('kort-de-nul-gehouden'))
     expect(sidebar).not.toContain('kort-assists')
     expect(sidebar).not.toContain('kort-minuten')
   })
@@ -133,7 +133,7 @@ describe('the page /spelers', () => {
     const html = await render()
     const ids = [...html.matchAll(/<section [^>]*aria-labelledby="(kort-[a-z-]+)"/g)].map((match) => match[1])
 
-    expect(ids).toEqual(['kort-topscorers', 'kort-assists', 'kort-minuten', 'kort-de-nul-gehouden'])
+    expect(ids).toEqual(['kort-doelpuntenmakers', 'kort-assists', 'kort-minuten', 'kort-de-nul-gehouden'])
     expect(withoutIcons(html)).toContain(
       '<a href="/spelers/speeltijd/alle-spelers?sorteer=assists">Alle spelers op assists</a>',
     )
@@ -150,7 +150,7 @@ describe('the page /spelers', () => {
 
     const html = await render()
 
-    expect(html).toContain('kort-topscorers')
+    expect(html).toContain('kort-doelpuntenmakers')
     expect(html).toContain('kort-de-nul-gehouden')
     expect(html).not.toContain('kort-assists')
     expect(error).toHaveBeenCalledWith(
@@ -166,7 +166,7 @@ describe('the page /spelers', () => {
 
     expect(sidebar).toMatch(/^[^>]*>\s*<section class="hf-card hf-card-soft" aria-labelledby="in-het-kort">/u)
     expect(sidebar.indexOf('id="in-het-kort"')).toBeLessThan(sidebar.indexOf('id="uitblinker"'))
-    expect(sidebar.indexOf('id="uitblinker"')).toBeLessThan(sidebar.indexOf('kort-topscorers'))
+    expect(sidebar.indexOf('id="uitblinker"')).toBeLessThan(sidebar.indexOf('kort-doelpuntenmakers'))
     expect(plain(sidebar)).toContain('Spelers5Gemiddelde leeftijd nu24,3 jaarJongste17 jaarOudste34 jaarLanden3')
     expect(getSquadSummary).toHaveBeenCalledWith(squadData, '2026/27', now)
   })
@@ -177,7 +177,7 @@ describe('the page /spelers', () => {
     const html = await render()
 
     expect(html).not.toContain('in-het-kort')
-    expect(html).toContain('kort-topscorers')
+    expect(html).toContain('kort-doelpuntenmakers')
   })
 
   it('puts the card Útblinker below the card Meer van without a summary, with its watermark', async () => {
@@ -193,7 +193,7 @@ describe('the page /spelers', () => {
     expect(sidebar).toMatch(/^[^>]*>\s*<section class="hf-card hf-card-soft" aria-labelledby="meer-van-het-seizoen">/u)
     expect(sidebar).toContain('hf-card hf-card-game hf-card-game-uitblinker')
     expect(sidebar.indexOf('id="meer-van-het-seizoen"')).toBeLessThan(sidebar.indexOf('id="uitblinker"'))
-    expect(sidebar.indexOf('id="uitblinker"')).toBeLessThan(sidebar.indexOf('kort-topscorers'))
+    expect(sidebar.indexOf('id="uitblinker"')).toBeLessThan(sidebar.indexOf('kort-doelpuntenmakers'))
     expect(readSeasonUitblinker).toHaveBeenCalledWith('2026/27')
   })
 
@@ -216,7 +216,7 @@ describe('the page /spelers', () => {
 
     expect(sidebar.indexOf('id="in-het-kort"')).toBeLessThan(sidebar.indexOf('id="meer-van-het-seizoen"'))
     expect(sidebar.indexOf('id="meer-van-het-seizoen"')).toBeLessThan(sidebar.indexOf('id="uitblinker"'))
-    expect(sidebar.indexOf('id="uitblinker"')).toBeLessThan(sidebar.indexOf('id="kort-topscorers"'))
+    expect(sidebar.indexOf('id="uitblinker"')).toBeLessThan(sidebar.indexOf('id="kort-doelpuntenmakers"'))
     // The small cards stay beside it, and point to the same pages.
     expect(sidebar).toContain('<a href="/spelers/doelpunten#doelpuntenmakers">Alle doelpuntenmakers</a>')
   })
@@ -710,10 +710,10 @@ describe('the card Mutaties on /spelers', () => {
     expect(sidebar).not.toContain('id="mutaties"')
     // The order of reading is that of the screen: Selectie, Mutaties, In het kort, small cards.
     expect(
-      [...html.matchAll(/<h[23][^>]*id="(selectie|mutaties|plus|min|in-het-kort|kort-topscorers)"/g)].map(
+      [...html.matchAll(/<h[23][^>]*id="(selectie|mutaties|plus|min|in-het-kort|kort-doelpuntenmakers)"/g)].map(
         (match) => match[1],
       ),
-    ).toEqual(['selectie', 'mutaties', 'plus', 'min', 'in-het-kort', 'kort-topscorers'])
+    ).toEqual(['selectie', 'mutaties', 'plus', 'min', 'in-het-kort', 'kort-doelpuntenmakers'])
     expect(sidebar).toContain('Selectie 2025/26')
     expect(sidebar).toContain('Sc_Heerenveen_in_het_seizoen_2025/26_(mannen)')
     expect(sidebar).toContain('Selectie 2026/27')
@@ -740,7 +740,7 @@ describe('the card Mutaties on /spelers', () => {
 
     expect(html).not.toContain('id="mutaties"')
     expect(html).toContain('id="selectie"')
-    expect(html).toContain('kort-topscorers')
+    expect(html).toContain('kort-doelpuntenmakers')
     expect(error).toHaveBeenCalledWith(
       'Could not read the changes of the squad for /spelers: connect ECONNREFUSED 127.0.0.1:3306',
     )

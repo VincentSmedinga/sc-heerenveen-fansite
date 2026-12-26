@@ -50,14 +50,14 @@ describe('the bar of the page Tegenstanders', () => {
     const ids = new Set([...page.matchAll(/\sid="([^"]*)"/g)].map(([, id]) => id))
 
     expect(html).toContain('Op deze pagina:')
-    expect(hrefs(html)).toEqual(['#alle-tegenstanders', '#het-makkelijkst', '#het-moeilijkst', '#laatste-overwinning'])
+    expect(hrefs(html)).toEqual(['#alle-tegenstanders', '#het-makkelijkst', '#het-moeilijkst', '#laatste-zege'])
 
     for (const href of hrefs(html)) {
       expect(ids, href).toContain(href?.slice(1))
     }
   })
 
-  it('has no link to Laatste overwinning when the page has no such card', async () => {
+  it('has no link to Laatste zege when the page has no such card', async () => {
     vi.mocked(getLastWinPlaces).mockResolvedValue(undefined)
 
     expect(hrefs(renderToStaticMarkup((await bar()) ?? <></>))).toEqual([

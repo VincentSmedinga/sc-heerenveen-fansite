@@ -24,12 +24,12 @@ const rows: StreakTableRow[] = [
 ]
 
 const renderTable = () =>
-  render(<StreakTable caption="De langste reeksen overwinningen" columns={['Op rij', 'Wanneer']} rows={rows} />)
+  render(<StreakTable caption="De langste reeksen zeges" columns={['Op rij', 'Wanneer']} rows={rows} />)
 
 describe('StreakTable', () => {
   it('is a table with a caption for a screen reader only', () => {
     renderTable()
-    const caption = screen.getByRole('table', { name: 'De langste reeksen overwinningen' }).querySelector('caption')
+    const caption = screen.getByRole('table', { name: 'De langste reeksen zeges' }).querySelector('caption')
 
     expect(caption?.className).toBe('hf-visually-hidden')
   })

@@ -128,7 +128,7 @@ export const WithMatches = meta.story({
   name: 'Met een wedstrijd als omschrijving',
   render: () => (
     <DescriptionList stacked>
-      <DescriptionList.Item term="Grootste overwinning">
+      <DescriptionList.Item term="Grootste zege">
         <Match
           dateTime="2026-10-25"
           detailsBelow

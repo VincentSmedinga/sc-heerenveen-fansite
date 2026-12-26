@@ -119,7 +119,7 @@ export function PlayerAgainstCard({
           ))}
         </List>
         {matches.some(({ goals }) => goals.some(({ penalty }) => penalty)) ? (
-          <Text appearance="meta">str.: strafschop</Text>
+          <Text appearance="meta">str. strafschop</Text>
         ) : null}
         <Text appearance="meta">{scored ? againstScorerNote : againstNote}</Text>
       </ShowAll>

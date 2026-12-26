@@ -203,7 +203,7 @@ describe('the card of quotes of forum members in the whole page', () => {
   it('is not there without quotes', () => {
     const html = view(false)
 
-    expect(html).not.toContain('Wat supporters ervan vonden')
+    expect(html).not.toContain('Wat fans ervan vonden')
     expect(html).not.toContain('contactformulier')
   })
 })

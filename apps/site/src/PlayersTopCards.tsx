@@ -25,10 +25,10 @@ import {
 } from './report-figures'
 
 // The four small cards of the page Spelers (#1286): the top of the season in a few lines each.
-// Topscorers ends with a link to the large card of the same figures, Assists and Minuten with a
-// link to the table of all players, sorted on theirs (#2588); De nul gehouden lists all its
-// matches instead (#2002). They count all the competitions
-// and take their numbers from the same functions as the large cards, so the numbers agree.
+// Doelpuntenmakers ends with a link to the large card of the same figures, Assists and Minuten
+// with a link to the table of all players, sorted on theirs (#2588); De nul gehouden lists all
+// its matches instead (#2002). They count all the competitions and take their numbers from the
+// same functions as the large cards, so the numbers agree.
 
 /**
  * The rows of a ranked card: the names of a place or how many share it, and the number, or the
@@ -152,15 +152,15 @@ export function ReportShortCard({
   )
 }
 
-/** The card Topscorers: the first three places of the goal scorers of the season. */
+/** The card Doelpuntenmakers: the first three places of the goal scorers of the season. */
 export function TopScorersShortCard({ href, matches }: { href: string; matches: PublicMatch[] }) {
   const places = scorersByPlace(topScorersOf(matches, 'all'))
 
   return places.length === 0 ? null : (
     <RankedCard
-      heading="Topscorers"
+      heading="Doelpuntenmakers"
       href={href}
-      id="kort-topscorers"
+      id="kort-doelpuntenmakers"
       linkText="Alle doelpuntenmakers"
       places={places}
     />

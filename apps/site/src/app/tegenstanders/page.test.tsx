@@ -106,7 +106,7 @@ describe('the page /tegenstanders', () => {
     ])
   })
 
-  it('has the card Laatste overwinning after the top 5 and before the credit, when there are places', async () => {
+  it('has the card Laatste zege after the top 5 and before the credit, when there are places', async () => {
     const places = [
       { days: 2762, lastWin: '2019-04-21', name: 'FC Twente', slug: 'fc-twente' },
       { days: null, lastWin: null, name: 'Ajax', slug: 'ajax' },
@@ -116,8 +116,8 @@ describe('the page /tegenstanders', () => {
 
     const html = await render({ competitie: 'eredivisie' })
 
-    expect(html.indexOf('id="het-makkelijkst"')).toBeLessThan(html.indexOf('id="laatste-overwinning"'))
-    expect(html.indexOf('id="laatste-overwinning"')).toBeLessThan(html.indexOf('Wikipedia'))
+    expect(html.indexOf('id="het-makkelijkst"')).toBeLessThan(html.indexOf('id="laatste-zege"'))
+    expect(html.indexOf('id="laatste-zege"')).toBeLessThan(html.indexOf('Wikipedia'))
     expect(html).toContain('href="/tegenstanders/fc-twente?competitie=eredivisie"')
     expect(html).toContain('Nog nooit gewonnen')
     expect(html).toContain('Alleen wedstrijden in de Eredivisie tellen, thuis en uit samen.')
@@ -135,8 +135,8 @@ describe('the page /tegenstanders', () => {
     expect(html).not.toContain('Alleen de Eredivisie,')
   })
 
-  it('has no card Laatste overwinning without places', async () => {
-    expect(await render()).not.toContain('laatste-overwinning')
+  it('has no card Laatste zege without places', async () => {
+    expect(await render()).not.toContain('laatste-zege')
   })
 
   it('lists every club A to Z, each name a link to its page, with the figures of the record', async () => {

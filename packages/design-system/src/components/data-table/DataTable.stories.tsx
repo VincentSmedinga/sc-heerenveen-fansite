@@ -1657,12 +1657,12 @@ export const TextTableWithBars = meta.story({
   render: () => (
     <Card aria-labelledby="balken-kop" style={{ maxInlineSize: '24rem' }}>
       <Heading id="balken-kop" level={2}>
-        Laatste overwinning
+        Laatste zege
       </Heading>
       <BarPlace>
         <DataTable
           appearance="text"
-          caption="De clubs van Testcompetitie, van de langste tijd sinds onze laatste overwinning tot de kortste"
+          caption="De clubs van Testcompetitie, van de langste tijd sinds onze laatste zege tot de kortste"
           columns={['Club', { bar: true, name: 'Dagen geleden' }]}
           rows={waits.map(([club, days]) => ({
             cells: [

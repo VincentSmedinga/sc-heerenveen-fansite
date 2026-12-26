@@ -143,7 +143,7 @@ export function RecordsLinkCard({ competition }: { competition: CompetitionChoic
       link="Naar de records van alle seizoenen"
       surface="default"
     >
-      De grootste overwinning, de langste reeks, de meeste doelpunten.
+      De grootste zege, de langste reeks, de meeste doelpunten.
     </LinkCard>
   )
 }
@@ -181,7 +181,7 @@ export function ScorersLinkCard({
       link="Naar de doelpuntenmakers"
     >
       {season === undefined
-        ? `De topscorers sinds ${since}.`
+        ? `De doelpuntenmakers sinds ${since}.`
         : `De doelpuntenmakers van ${season}, met de hattricks en de strafschoppen.`}
     </LinkCard>
   )

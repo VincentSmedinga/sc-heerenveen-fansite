@@ -72,7 +72,7 @@ export const ordinalOf = (number: number) => `${formatNumber(number)}e`
  * the table says that it is the Eredivisie, once for every row (#1998).
  */
 export const milestoneShortName = (kind: MilestoneKind, number: number) =>
-  `${ordinalOf(number)} ${kind === 'matches' ? 'wedstrijd' : kind === 'wins' ? 'overwinning' : 'doelpunt'}`
+  `${ordinalOf(number)} ${kind === 'matches' ? 'wedstrijd' : kind === 'wins' ? 'zege' : 'doelpunt'}`
 
 /**
  * The number with what it counts and where, as a screen reader hears it in the link of the
@@ -82,14 +82,14 @@ export const milestoneName = (kind: MilestoneKind, number: number) =>
   kind === 'matches'
     ? `${ordinalOf(number)} Eredivisie-wedstrijd`
     : kind === 'wins'
-      ? `${ordinalOf(number)} overwinning in de Eredivisie`
+      ? `${ordinalOf(number)} zege in de Eredivisie`
       : `${ordinalOf(number)} doelpunt in de Eredivisie`
 
-/** After "Volgende:", with its article: `de 500e overwinning`, `het 2.000e doelpunt`. */
+/** After "Volgende:", with its article: `de 500e zege`, `het 2.000e doelpunt`. */
 export const nextMilestoneName = (kind: MilestoneKind, number: number) =>
   kind === 'goals'
     ? `het ${ordinalOf(number)} doelpunt`
-    : `de ${ordinalOf(number)} ${kind === 'wins' ? 'overwinning' : 'wedstrijd'}`
+    : `de ${ordinalOf(number)} ${kind === 'wins' ? 'zege' : 'wedstrijd'}`
 
 /**
  * The rows of the card Mijlpalen, in the order of the card, for each number that the totals of

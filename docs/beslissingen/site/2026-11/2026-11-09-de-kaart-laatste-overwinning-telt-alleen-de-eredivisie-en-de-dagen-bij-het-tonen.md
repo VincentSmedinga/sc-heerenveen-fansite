@@ -22,3 +22,4 @@
   De dagen staan rechts uitgelijnd, met de kop over het getal en de balk samen.
   Daarvoor kreeg een kolom van een `DataTable` met tekst de optie `bar: true`, die de kop en de cellen naar het einde uitlijnt; `DataTable` is dus wel veranderd.
   Een club die we nooit versloegen, houdt "Nog nooit gewonnen" in die kolom, zonder balk.
+- **Later:** sinds 25 december 2026 heet de kaart "Laatste zege", met het anker `laatste-zege` (#2590).

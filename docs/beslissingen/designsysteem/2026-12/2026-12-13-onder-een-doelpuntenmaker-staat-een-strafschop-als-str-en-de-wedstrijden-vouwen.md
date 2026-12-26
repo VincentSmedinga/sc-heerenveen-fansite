@@ -17,3 +17,4 @@
 - **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ (13 december 2026, #2087): er zijn geen kolommen meer die meevouwen, en `minutes` heet nu `goals`.
   "minuut onbekend" vervalt, en "str." staat achter de stand (zie _"str." staat onder een doelpuntenmaker achter de stand_).
   De legenda en het blok dat de tabel niet breder maakt, blijven.
+- **Later:** sinds 25 december 2026 staat de legenda zonder dubbele punt: "str. strafschop" (#2590).

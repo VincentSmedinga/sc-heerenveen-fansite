@@ -284,8 +284,8 @@ describe('MatchWinnersCard', () => {
     })
 
     it('says what "str." is under the list when a penalty is in it, and only then', () => {
-      expect(listOf([later])).toContain('str.: strafschop')
-      expect(listOf([win])).not.toContain('str.: strafschop')
+      expect(listOf([later])).toContain('str. strafschop')
+      expect(listOf([win])).not.toContain('str. strafschop')
     })
   })
 })

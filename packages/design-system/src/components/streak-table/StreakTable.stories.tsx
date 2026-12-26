@@ -26,7 +26,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Een tabel met reeksen, zoals de langste reeksen overwinningen op rij: voorop het getal, en daarna de periode als kop van de rij.',
+          'Een tabel met reeksen, zoals de langste reeksen zeges op rij: voorop het getal, en daarna de periode als kop van de rij.',
           'Onder de periode staan een grijze regel en vrije inhoud, zoals een `Disclosure` zonder rand met de wedstrijden.',
           'Kies hem als het getal voorop moet en de koppen van de kolommen niets toevoegen; een schermlezer hoort ze wel.',
           'De volgorde komt van de pagina: de tabel sorteert niet.',
@@ -93,7 +93,7 @@ const card = (args: Parameters<typeof StreakTable>[0]) => (
 
 export const Default = meta.story({
   args: {
-    caption: 'De langste reeksen overwinningen van Testclub, alle wedstrijden',
+    caption: 'De langste reeksen zeges van Testclub, alle wedstrijden',
     columns,
     rows: [
       row(3, '19 sep 2026 tot 30 sep 2026', 'Seizoen 2026/27.', {
@@ -110,7 +110,7 @@ export const Default = meta.story({
 
 export const Tied = meta.story({
   args: {
-    caption: 'De langste reeksen overwinningen van Testclub in Europa',
+    caption: 'De langste reeksen zeges van Testclub in Europa',
     columns,
     rows: [
       row(2, '3 okt 2002 tot 30 jul 2003', 'Seizoenen 2002/03 en 2003/04.'),

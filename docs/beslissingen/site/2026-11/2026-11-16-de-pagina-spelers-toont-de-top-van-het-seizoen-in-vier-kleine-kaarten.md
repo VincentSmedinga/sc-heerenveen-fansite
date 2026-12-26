@@ -30,3 +30,4 @@
 - **Later:** zie _De cijfers van spelers tellen elk verslag met onze elf basisspelers_ (25 december 2026): voor de cijfers van onze spelers telt elk verslag met onze elf basisspelers, ook als het niet af is.
 - **Later:** zie _Een ranglijst van assists komt pas vanaf 70%_ (25 december 2026): onder de grens heeft de kaart Assists een zin in plaats van de eerste drie plaatsen.
 - **Later:** zie _Een link naar een kaart komt op die kaart uit en zegt wat je daar vindt_ (25 december 2026, #2588): Assists en Minuten gaan naar de tabel met alle spelers en heten "Alle spelers op assists" en "Alle spelers op minuten".
+- **Later:** sinds 25 december 2026 heet de kleine kaart "Topscorers" "Doelpuntenmakers" (#2590).

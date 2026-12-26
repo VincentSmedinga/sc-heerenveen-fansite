@@ -1264,7 +1264,7 @@ await withEmptyDatabase((database) =>
       resultsHtml,
       /<div aria-label="Welke wedstrijden"[^>]*>.*?href="\/wedstrijden\/resultaten\?competitie=beker"/s,
     )
-    assert.match(resultsHtml, /Grootste overwinning/)
+    assert.match(resultsHtml, /Grootste zege/)
     assert.match(resultsHtml, closedSourcesDisclosure)
     assert.doesNotMatch(resultsHtml, /action=history/)
     // The seed has played cup and play-offs matches, so the page has the switch between all the
@@ -1538,7 +1538,7 @@ await withEmptyDatabase((database) =>
       seasonThemeHtml,
       /<caption class="hf-visually-hidden">De reeksen van sc Heerenveen in de Eredivisie, de KNVB Beker en de play-offs dit seizoen<\/caption>/,
     )
-    assert.match(seasonThemeHtml, /<th scope="row">Zonder tegendoelpunt<\/th>/)
+    assert.match(seasonThemeHtml, /<th scope="row">De nul gehouden<\/th>/)
     // How the matches go: two tables, the two sentences, and what they are based on. The two
     // made-up league matches are both won after scoring first and leading at half-time.
     assert.match(
@@ -1608,7 +1608,7 @@ await withEmptyDatabase((database) =>
     assert.match(allTimeHtml, />sc Heerenveen: 2 punten aftrek\.<\/span><\/li>/)
     assert.deepEqual(wayOf(historyHtml, 'records'), [
       '/wedstrijden/resultaten/alle#records',
-      'RecordsDe grootste overwinning, de langste reeks, de meeste doelpunten.Naar de records van alle seizoenen',
+      'RecordsDe grootste zege, de langste reeks, de meeste doelpunten.Naar de records van alle seizoenen',
     ])
     assert.match(
       historyHtml,
@@ -1928,7 +1928,7 @@ await withEmptyDatabase((database) =>
       /\d+ spelers? scoorde[n]?, .+ \d+ keer\..*(?:Dit seizoen|In \d{4}\/\d{2}): \d+ van \d+ spelers? buitenlands\..*Alle wedstrijden van het seizoen\./s,
     )
     assert.ok(playersHtml.indexOf('id="in-het-kort"') < playersHtml.indexOf('id="meer-van-het-seizoen"'))
-    assert.ok(playersHtml.indexOf('id="meer-van-het-seizoen"') < playersHtml.indexOf('id="kort-topscorers"'))
+    assert.ok(playersHtml.indexOf('id="meer-van-het-seizoen"') < playersHtml.indexOf('id="kort-doelpuntenmakers"'))
     // Below it are the small cards of the top of the season: Topscorers links to its large
     // card, and De nul gehouden lists its matches instead (#2002).
     assert.doesNotMatch(playersHtml, /cijfers-van-dit-seizoen/)
@@ -1936,7 +1936,7 @@ await withEmptyDatabase((database) =>
       new RegExp(`<section class="hf-card hf-card-soft" aria-labelledby="${id}">.*?</section>`, 's').exec(
         playersHtml,
       )?.[0]
-    assert.ok(smallCard('kort-topscorers')?.includes('href="/spelers/doelpunten#doelpuntenmakers"'))
+    assert.ok(smallCard('kort-doelpuntenmakers')?.includes('href="/spelers/doelpunten#doelpuntenmakers"'))
     assert.ok(smallCard('kort-de-nul-gehouden'), '/spelers has the card kort-de-nul-gehouden')
     assert.match(playersHtml, closedSourcesDisclosure)
     // The route behind the season picker sends the visitor on to the page of the season.
@@ -2418,7 +2418,7 @@ await withEmptyDatabase((database) =>
     assert.match(
       playerHistoryHtml,
       /<span class="hf-key-figure-label">landen?<\/span>/.test(playerHistoryHtml)
-        ? /style="grid-area:full"><section class="hf-card" aria-labelledby="herkomst-door-de-jaren">.*?<p>Het aandeel buitenlandse spelers in de selectie, per seizoen\. In \d{4}\/\d{2} was .*? buitenlands[,.].*?<div aria-hidden="true" class="hf-bar-chart".*?<summary>Toon de cijfers per seizoen<\/summary>/s
+        ? /style="grid-area:full"><section class="hf-card" aria-labelledby="herkomst-door-de-jaren">.*?<p>Het aandeel buitenlandse spelers in de selectie, per seizoen\. In \d{4}\/\d{2} was .*? buitenlands[,.].*?<div aria-hidden="true" class="hf-bar-chart".*?<summary>Per seizoen<\/summary>/s
         : /style="grid-area:full"><section class="hf-card" aria-labelledby="herkomst-door-de-jaren">.*?<\/h2><p>We kennen het land van de spelers van de selectie nog niet\.<\/p><\/section>/s,
     )
     assert.match(
@@ -2430,7 +2430,7 @@ await withEmptyDatabase((database) =>
     // keeps its anchor.
     assert.match(
       playerHistoryHtml,
-      /style="grid-area:side" aria-label="De leeftijd van de selectie en de spelers met de meeste seizoenen"><section class="hf-card" aria-labelledby="leeftijd-van-de-selectie">.*?<\/h2>(?:<p>We kennen de geboortedatum van (?:de spelers van de selectie nog niet|te weinig spelers per selectie om een leeftijd te tonen)\.<\/p>|<p>De gemiddelde leeftijd op 1 september, per seizoen\. \d+,\d jaar in \d{4}\/\d{2}[,.].*?<div aria-hidden="true" class="hf-bar-chart".*?<summary>Toon de cijfers per seizoen<\/summary>.*?)<\/section><section class="hf-card hf-card-soft" aria-labelledby="meeste-seizoenen-in-de-selectie">/s,
+      /style="grid-area:side" aria-label="De leeftijd van de selectie en de spelers met de meeste seizoenen"><section class="hf-card" aria-labelledby="leeftijd-van-de-selectie">.*?<\/h2>(?:<p>We kennen de geboortedatum van (?:de spelers van de selectie nog niet|te weinig spelers per selectie om een leeftijd te tonen)\.<\/p>|<p>De gemiddelde leeftijd op 1 september, per seizoen\. \d+,\d jaar in \d{4}\/\d{2}[,.].*?<div aria-hidden="true" class="hf-bar-chart".*?<summary>Per seizoen<\/summary>.*?)<\/section><section class="hf-card hf-card-soft" aria-labelledby="meeste-seizoenen-in-de-selectie">/s,
     )
     assert.match(playerHistoryHtml, /<p class="hf-meta">In alle wedstrijden<\/p>/)
     assert.match(
@@ -2513,13 +2513,13 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(opponentsHtml, /aria-pressed/)
     assert.doesNotMatch(opponentsHtml, /Toon \d+ meer/)
     assert.doesNotMatch(opponentsHtml, /Herstel naar top 5/)
-    // The card Laatste overwinning needs the table of the newest season, so the made-up data
+    // The card Laatste zege needs the table of the newest season, so the made-up data
     // may or may not have it; if so, it has its own heading and caption, before the credit.
-    if (opponentsHtml.includes('id="laatste-overwinning"')) {
-      assert.match(opponentsHtml, /<h2[^>]*id="laatste-overwinning">Laatste overwinning<\/h2>/)
+    if (opponentsHtml.includes('id="laatste-zege"')) {
+      assert.match(opponentsHtml, /<h2[^>]*id="laatste-zege">Laatste zege<\/h2>/)
       assert.match(opponentsHtml, /Alleen wedstrijden in de Eredivisie tellen, thuis en uit samen\./)
-      assert.match(opponentsHtml, /van de langste tijd sinds onze laatste overwinning tegen hen tot de kortste/)
-      assert.ok(opponentsHtml.indexOf('id="laatste-overwinning"') < opponentsHtml.search(closedSourcesDisclosure))
+      assert.match(opponentsHtml, /van de langste tijd sinds onze laatste zege tegen hen tot de kortste/)
+      assert.ok(opponentsHtml.indexOf('id="laatste-zege"') < opponentsHtml.search(closedSourcesDisclosure))
     }
     assert.match(opponentsHtml, closedSourcesDisclosure)
     // The Eredivisie leaves out FC Maquette, whom the made-up matches meet only in the cup, and
