@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 
-import { Card, DataTable, type DataTableTextRow, Heading, Link, Text, Time } from '@fansite/design-system'
+import { Card, DataTable, type DataTableTextRow, Heading, ShortMatch, Text, Time } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
-import { homeFirst } from '@fansite/design-system/score'
 
 import type { MatchPage } from './match-pages'
 import type { AllMatch } from './matches'
@@ -13,6 +12,7 @@ import { listOf } from './match-search'
 import { milestonesCard } from './matchShortcuts'
 import { imageCredit } from './MatchViews'
 import { type Milestone, milestoneName, milestoneShortName, type NextMilestone, nextMilestoneName } from './milestones'
+import { shortMatchProps } from './short-match-props'
 
 type Cell = DataTableTextRow['cells'][number]
 
@@ -21,11 +21,6 @@ const Below = ({ children }: { children: ReactNode }) => (
   <Text appearance="meta" as="span" className="hf-data-table-secondary">
     {children}
   </Text>
-)
-
-/** A score, such as `2–1`, on one line: a narrow table would break it after its dash. */
-const Score = ({ first, second }: { first: number; second: number }) => (
-  <Text as="span" className="hf-data-table-whole">{`${first}–${second}`}</Text>
 )
 
 /**
@@ -108,39 +103,18 @@ function cellOf(
     )
   }
 
-  const href = matchPages.get(matchPageKey(match))?.href
-  const result = <Result {...match} />
   const { dateTime, time } = matchMoment(match, now)
 
   return (
     <>
-      {href === undefined ? (
-        result
-      ) : (
-        <Link href={href}>
-          {result}
-          <Text as="span" className="hf-visually-hidden">{`, ${milestoneName(kind, number)}`}</Text>
-        </Link>
-      )}
+      <ShortMatch
+        {...shortMatchProps(match)}
+        href={matchPages.get(matchPageKey(match))?.href}
+        linkContext={milestoneName(kind, number)}
+      />
       <Below>
         <Time dateTime={dateTime}>{time}</Time>
       </Below>
-    </>
-  )
-}
-
-/**
- * The opponent and the score, the home club first, with "uit" before the score of an away match
- * (#2374). Only a match with both scores counts.
- */
-function Result({ goalsAgainst, goalsFor, home, neutral, opponent }: AllMatch) {
-  const [first, second] = homeFirst(home, goalsFor, goalsAgainst)
-
-  // Some names from Wikipedia end with an asterisk, which would read as a footnote.
-  return (
-    <>
-      {`${opponent.replace(/\s*\*$/u, '')} ${home || neutral ? '' : 'uit '}`}
-      <Score first={first ?? 0} second={second ?? 0} />
     </>
   )
 }

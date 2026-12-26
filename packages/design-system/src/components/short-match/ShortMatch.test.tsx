@@ -70,6 +70,48 @@ describe('ShortMatch', () => {
     expect(shootOut?.getAttribute('aria-hidden')).toBe('true')
   })
 
+  it('says n.v. after extra time and tells a screen reader na verlenging', () => {
+    const { container } = render(
+      <ShortMatch extraTime goalsAgainst={2} goalsFor={3} home={false} opponent="Testclub" />,
+    )
+
+    expect(container.querySelector('.hf-short-match-extra-time')?.textContent).toBe('\u00a0n.v.')
+    expect(container.querySelector('.hf-short-match-extra-time')?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('.hf-visually-hidden')?.textContent).toBe(', 2 tegen 3, na verlenging, gewonnen')
+  })
+
+  it('keeps n.v. from the eye after a shoot-out, and still says it', () => {
+    const { container } = render(
+      <ShortMatch
+        extraTime
+        goalsAgainst={1}
+        goalsFor={1}
+        home
+        opponent="Testclub"
+        penaltiesAgainst={3}
+        penaltiesFor={4}
+      />,
+    )
+
+    expect(container.querySelector('.hf-short-match-extra-time')).toBeNull()
+    expect(container.querySelector('.hf-visually-hidden')?.textContent).toContain(', na verlenging, na strafschoppen')
+  })
+
+  it('adds the words of linkContext inside the link, for a screen reader only', () => {
+    const { container } = render(
+      <ShortMatch
+        goalsAgainst={0}
+        goalsFor={1}
+        home
+        href="#wedstrijd"
+        linkContext="1.000e wedstrijd"
+        opponent="Testclub"
+      />,
+    )
+
+    expect(container.querySelector('a > .hf-visually-hidden')?.textContent).toBe(', 1.000e wedstrijd')
+  })
+
   it('is plain text without href, and one link around the whole line with it', () => {
     const plain = render(<ShortMatch goalsAgainst={0} goalsFor={1} home opponent="Testclub" />)
 

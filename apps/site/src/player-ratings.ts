@@ -1,13 +1,14 @@
 import type { Competition, RatingSource } from '@fansite/db/schema'
+import type { ShortMatchProps } from '@fansite/design-system'
 
 import { clubs, matchAppearances, matches, matchPlayerRatings, oldSeasonRatings, players } from '@fansite/db/schema'
-import { homeFirst } from '@fansite/design-system/score'
 import { nameKey } from '@fansite/shared/player-name'
 import { and, asc, eq, getTableColumns, gte, inArray } from 'drizzle-orm'
 import { cache } from 'react'
 
 import { getDatabase } from './database'
 import { inLineUpOrder, uitblinkerOf } from './fans/match-ratings'
+import { shortMatchProps } from './short-match-props'
 
 // The ratings that supporters gave a player, for the card on his page (issue 1466). The
 // numbers of a match come from `match_player_ratings`, the season ratings of 1998/99 to
@@ -42,8 +43,8 @@ export type RatingMatch = {
   average: string
   competition: Competition
   id: number
-  /** The match in words, from our side: `sc Heerenveen – Sparta Rotterdam 3–1`. */
-  label: string
+  /** The match as the props of `ShortMatch`. */
+  match: ShortMatchProps
   round: string
   season: string
   /** Whether he had the highest average of the match: the Uitblinker. */
@@ -55,12 +56,16 @@ export type RatingRow = {
   average: number
   clubSlug: string
   competition: Competition
+  extraTime?: boolean
   goalsAgainst: number
   goalsFor: number
   home: boolean
   matchDate: string
   matchId: number
+  neutral?: boolean
   opponent: string
+  penaltiesAgainst?: null | number
+  penaltiesFor?: null | number
   ratingCount: number
   round: string
   season: string
@@ -117,10 +122,6 @@ export function oneSeasonRatingPerPlayer<Row extends StoredSeasonRating>(rows: r
 
 /** A number with one decimal and a comma, as supporters write a rating: `7,2`. */
 export const gradeText = (value: number) => value.toFixed(1).replace('.', ',')
-
-/** The match with its score, the home club first: `Ajax – sc Heerenveen 2–2`. */
-const matchLabel = (row: Pick<RatingRow, 'goalsAgainst' | 'goalsFor' | 'home' | 'opponent'>) =>
-  `${homeFirst(row.home, 'sc Heerenveen', row.opponent).join(' – ')} ${homeFirst(row.home, row.goalsFor, row.goalsAgainst).join('–')}`
 
 /**
  * What the card shows, from the averages of a player. The season rating is the average of
@@ -184,7 +185,7 @@ export function playerRatingsOf(
       average: gradeText(row.average),
       competition: row.competition,
       id: row.matchId,
-      label: matchLabel(row),
+      match: shortMatchProps(row),
       round: row.round,
       season: row.season,
       winner: uitblinker.has(row.matchId),
@@ -226,12 +227,16 @@ export async function readPlayerRatings(personId: number): Promise<PlayerRatings
         average: matchPlayerRatings.average,
         clubSlug: clubs.slug,
         competition: matches.competition,
+        extraTime: matches.extraTime,
         goalsAgainst: matches.goalsAgainst,
         goalsFor: matches.goalsFor,
         home: matches.home,
         matchDate: matches.matchDate,
         matchId: matches.id,
+        neutral: matches.neutral,
         opponent: matches.opponent,
+        penaltiesAgainst: matches.penaltiesAgainst,
+        penaltiesFor: matches.penaltiesFor,
         ratingCount: matchPlayerRatings.ratingCount,
         round: matches.round,
         season: matches.season,

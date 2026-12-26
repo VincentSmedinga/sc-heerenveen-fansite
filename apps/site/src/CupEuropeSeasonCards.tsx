@@ -1,5 +1,4 @@
-import { Card, DataTable, type DataTableTextRow, Heading, Link, Text } from '@fansite/design-system'
-import { homeFirst } from '@fansite/design-system/score'
+import { Card, DataTable, type DataTableTextRow, Heading, Link, ShortMatch, Text } from '@fansite/design-system'
 
 import type { CupSeason, EuropeSeason, SeasonProgress } from './cup-europe-seasons'
 import type { MatchPage } from './match-pages'
@@ -10,6 +9,7 @@ import { listOf } from './match-search'
 import { bySeasonCard, resultsCardOf } from './matchShortcuts'
 import { matchesPath, seasonThemePath } from './season-page'
 import { seasonAddress } from './seasons'
+import { shortMatchProps } from './short-match-props'
 
 type Cell = DataTableTextRow['cells'][number]
 
@@ -141,17 +141,29 @@ function lastMatchCell({ last, season }: CupSeason, matchPages: ReadonlyMap<stri
   }
 
   const href = matchPages.get(matchPageKey(last))?.href
-  const result = <Result {...last} />
 
-  return href === undefined ? (
-    result
-  ) : (
-    <Link href={href}>
-      {result}
-      <Text as="span" className="hf-visually-hidden">{`, KNVB Beker ${season}`}</Text>
-    </Link>
-  )
+  // Without a score there is no `ShortMatch`: the words say it, with the link around them.
+  if (last.goalsFor === null || last.goalsAgainst === null) {
+    const { opponent, venue } = { opponent: shortMatchProps(last).opponent, venue: venueOf(last) }
+    const words = `${opponent} ${venue}, uitslag onbekend`
+
+    return href === undefined ? (
+      words
+    ) : (
+      <Link href={href}>
+        {words}
+        <Text as="span" className="hf-visually-hidden">{`, KNVB Beker ${season}`}</Text>
+      </Link>
+    )
+  }
+
+  return <ShortMatch {...shortMatchProps(last)} href={href} linkContext={`KNVB Beker ${season}`} />
 }
+
+/** Where we played, as `ShortMatch` says it. */
+const venueOf = ({ home, neutral }: AllMatch) => (neutral ? 'neutraal' : home ? 'thuis' : 'uit')
+
+type ResultMatch = Pick<AllMatch, 'penaltiesAgainst' | 'penaltiesFor'>
 
 /**
  * How far we got, as a cell. A round without a name is a dash with a footnote, whose text a
@@ -183,16 +195,6 @@ function skippedWords(older: string, newer: string) {
   return first === last ? `geen Europees voetbal in ${first}` : `geen Europees voetbal van ${first} tot en met ${last}`
 }
 
-/** A score, such as `2–1`, on one line: a narrow table would break it after its dash. */
-const Score = ({ first, second }: { first: number; second: number }) => (
-  <Text as="span" className="hf-data-table-whole">{`${first}–${second}`}</Text>
-)
-
-type ResultMatch = Pick<
-  AllMatch,
-  'extraTime' | 'goalsAgainst' | 'goalsFor' | 'home' | 'neutral' | 'opponent' | 'penaltiesAgainst' | 'penaltiesFor'
->
-
 const hasShootOut = ({ penaltiesAgainst, penaltiesFor }: ResultMatch) =>
   penaltiesFor !== null && penaltiesAgainst !== null
 
@@ -211,53 +213,4 @@ function Legend({ seasons }: { seasons: readonly CupSeason[] }) {
   ].filter((part) => part !== false)
 
   return legend.length > 0 ? <Text appearance="meta">{legend.join(', ')}</Text> : null
-}
-
-/**
- * The opponent and the result, the home club first, written as the lines of matches do (#1944):
- * "2–3 n.v." after extra time, and "2–2 (5–4 n.s.)" after a shoot-out, without n.v. Away,
- * "uit" comes before the result, so a win does not read as a defeat (#2374). A screen
- * reader hears the full words, "na verlenging" and "na strafschoppen", in place of the
- * abbreviations, and the line under the table gives them to the eye (see `Legend`).
- */
-function Result(match: ResultMatch) {
-  const { extraTime, goalsAgainst, goalsFor, home, neutral, opponent, penaltiesAgainst, penaltiesFor } = match
-  // Some names from Wikipedia end with an asterisk, which would read as a footnote.
-  const name = opponent.replace(/\s*\*$/u, '')
-
-  if (goalsFor === null || goalsAgainst === null) {
-    return `${name}, uitslag onbekend`
-  }
-
-  const [first, second] = homeFirst(home, goalsFor, goalsAgainst)
-  const shootOut =
-    penaltiesFor !== null && penaltiesAgainst !== null ? homeFirst(home, penaltiesFor, penaltiesAgainst) : undefined
-
-  return (
-    <>
-      {home || neutral ? `${name} ` : `${name} uit `}
-      <Score first={first} second={second} />
-      {shootOut ? (
-        <>
-          <Text aria-hidden="true" as="span">
-            {' ('}
-            <Score first={shootOut[0]} second={shootOut[1]} />
-            {'\u00a0n.s.)'}
-          </Text>
-          <Text as="span" className="hf-visually-hidden">
-            {`, na strafschoppen ${shootOut[0]}–${shootOut[1]}`}
-          </Text>
-        </>
-      ) : extraTime ? (
-        <>
-          <Text aria-hidden="true" as="span">
-            {'\u00a0n.v.'}
-          </Text>
-          <Text as="span" className="hf-visually-hidden">
-            , na verlenging
-          </Text>
-        </>
-      ) : null}
-    </>
-  )
 }

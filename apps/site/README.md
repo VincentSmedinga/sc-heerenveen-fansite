@@ -596,6 +596,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Op Europa linkt het naar de kaart met de uitslagen van dat toernooi op Wedstrijden, bij twee toernooien naar het eerst gespeelde.
   Per seizoen op Beker zegt alleen de ronde waarin we eruit gingen, zoals "Kwartfinale", of "Gewonnen", of "Nog bezig" voor het lopende seizoen (`cupRunningOf`), met de laatste gespeelde wedstrijd, die naar haar pagina linkt als die er is.
   De laatste wedstrijd schrijft "n.v." na verlenging en "(5–4 n.s.)" na strafschoppen, en een regel onder de tabel geeft de volle woorden van de afkortingen die erin staan.
+  Die wedstrijd is een `ShortMatch`, zoals elke wedstrijd in een detailregel op Zegereeksen en Mijlpalen op Historie en op Mijlpalen, Loopbaan en Cijfers van de fans op de pagina van een speler (#2643).
   Een zin onder de tabel noemt de eerdere seizoenen zonder bekerwedstrijden.
   Per seizoen op Europa telt de Europese bekers van de schakelaar: het toernooi, en de ronde van de laatste wedstrijd zonder het deel na de komma.
   De bekerwedstrijden van 1990/91 tot en met 2006/07 hebben de naam van hun ronde (#1866).

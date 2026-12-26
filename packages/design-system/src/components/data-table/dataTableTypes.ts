@@ -313,6 +313,11 @@ export type DataTableTextRow = {
    */
   cells: readonly (DataTableTextValueCell | ReactNode)[]
   /**
+   * What the row header shows in place of `header`, such as a `ShortMatch`. `header` stays the
+   * plain text of the row. It takes the place of `href`: put a link in it yourself.
+   */
+  display?: ReactNode
+  /**
    * Makes this row an interruption in the rows, as in a row with numbers: a vertical ellipsis
    * (⋮) in the row header and empty cells, such as the seasons without European football
    * between two that had it. The sign is hidden from a screen reader, which reads `header`

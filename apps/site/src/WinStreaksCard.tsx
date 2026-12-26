@@ -2,16 +2,14 @@ import {
   Card,
   Disclosure,
   Heading,
-  Link,
   List,
+  ShortMatch,
   StreakTable,
   type StreakTableRow,
-  Strong,
   Tag,
   Text,
   Time,
 } from '@fansite/design-system'
-import { homeFirst } from '@fansite/design-system/score'
 
 import type { CompetitionChoice } from './competition'
 import type { MatchPage } from './match-pages'
@@ -21,6 +19,7 @@ import { formatStaffDate, matchMoment } from './match-format'
 import { matchPageKey } from './match-pages'
 import { winStreaksCard } from './matchShortcuts'
 import { imageCredit } from './MatchViews'
+import { shortMatchProps } from './short-match-props'
 
 /** What the caption says the table holds, after "sinds 1990/91,", per choice. */
 const captionWords: Record<CompetitionChoice, string> = {
@@ -72,6 +71,7 @@ export function WinStreaksCard({
   }
 
   const shootOut = streaks.some((streak) => streak.matches.some(hasShootOut))
+  const extraTime = streaks.some((streak) => streak.matches.some((match) => match.extraTime && !hasShootOut(match)))
 
   return (
     <Card aria-labelledby={winStreaksCard.id} shareable={imageCredit(true, { since }, matches)}>
@@ -86,6 +86,7 @@ export function WinStreaksCard({
       <Text appearance="meta">
         {choice === 'league' ? countWords[choice] : `${countWords[choice]} Een zege na strafschoppen telt mee.`}
       </Text>
+      {extraTime ? <Text appearance="meta">n.v. na verlenging</Text> : null}
       {shootOut ? <Text appearance="meta">n.s. na strafschoppen</Text> : null}
     </Card>
   )
@@ -95,42 +96,18 @@ export function WinStreaksCard({
 const hasShootOut = ({ penaltiesAgainst, penaltiesFor }: AllMatch) => penaltiesFor !== null && penaltiesAgainst !== null
 
 /**
- * A win of a series: the opponent and the score, the home club first, as a link to the page of
- * the match when it has one. A win after a shoot-out has it after the score, "1–1 (4–3 n.s.)",
- * as the clean sheets write it, so it doesn't read as a draw; a screen reader hears the words.
- * Under it in grey stand its day, its competition with the round, and whether we played at home
- * or away.
+ * A win of a series as a `ShortMatch`, a link to the page of the match when it has one. Under
+ * it in grey stand its day and its competition with the round.
  */
 function MatchLine({ href, match, now }: { href: string | undefined; match: AllMatch; now: Date }) {
-  // Some names from Wikipedia end with an asterisk, which would read as a footnote. Word
-  // joiners around the dash keep the score on one line: a narrow cell would break it there.
-  const inClubOrder = (ours: null | number, theirs: null | number) => homeFirst(match.home, ours ?? 0, theirs ?? 0)
-  const [first, second] = inClubOrder(match.goalsFor, match.goalsAgainst)
-  const [firstPenalties, secondPenalties] = inClubOrder(match.penaltiesFor, match.penaltiesAgainst)
-  const result = (
-    <>
-      {`${match.opponent.replace(/\s*\*$/u, '')} `}
-      <Strong>{`${first}\u2060–\u2060${second}`}</Strong>
-      {hasShootOut(match) ? (
-        <>
-          <Text aria-hidden="true" as="span">
-            {` (${firstPenalties}\u2060–\u2060${secondPenalties}\u00a0n.s.)`}
-          </Text>
-          <Text as="span" className="hf-visually-hidden">
-            {`, na strafschoppen ${firstPenalties} tegen ${secondPenalties}`}
-          </Text>
-        </>
-      ) : null}
-    </>
-  )
   const { dateTime, time } = matchMoment(match, now)
 
   return (
     <>
-      {href === undefined ? <Text as="span">{result}</Text> : <Link href={href}>{result}</Link>}
+      <ShortMatch {...shortMatchProps(match)} href={href} />
       <Text appearance="meta">
         <Time dateTime={dateTime}>{time}</Time>
-        {` · ${match.competition}, ${lowerFirst(match.round)} · ${match.neutral ? 'neutraal terrein' : match.home ? 'thuis' : 'uit'}`}
+        {` · ${match.competition}, ${lowerFirst(match.round)}`}
       </Text>
     </>
   )

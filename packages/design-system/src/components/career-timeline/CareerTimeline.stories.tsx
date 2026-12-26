@@ -25,7 +25,7 @@ const meta = preview.meta({
         component: [
           'De loopbaan laat zien hoe een speler bij de club was, periode na periode en seizoen na seizoen, met een regel voor elk gat ertussen.',
           'Periodes en seizoenen zijn lijsten met een kop, zodat een schermlezer de tijdlijn als lijst leest; de lijn en de punten zijn versiering. De pagina geeft de koppen, de links en de tekst van een gat mee, en een deel dat ontbreekt laat geen lege regel achter.',
-          'Hij is gebouwd uit `Heading`, `Link` en `Tag`.',
+          'Hij is gebouwd uit `Heading`, `Link`, `ShortMatch` en `Tag`.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -56,9 +56,8 @@ export const Default = meta.story({
             current: true,
             href: '#2009-10',
             moment: {
-              href: '#wedstrijd-1',
+              match: { goalsAgainst: 1, goalsFor: 3, home: true, href: '#wedstrijd-1', opponent: 'Testclub' },
               note: '10 april 2010 · hattrick in zeven minuten',
-              title: 'Testclub – Testteam',
             },
             number: '35',
             season: '2009/10',
@@ -118,9 +117,14 @@ export const WithGaps = meta.story({
                 competitions: 'Eredivisie',
                 href: '#2003-04',
                 moment: {
-                  href: '#wedstrijd-2',
-                  note: '10 april 2004 · een wedstrijd met een heel lange naam van een testclub tegen een andere testclub',
-                  title: 'Testclub Amateurs Zuidwest – Testteam Combinatie Noordoost',
+                  match: {
+                    goalsAgainst: 2,
+                    goalsFor: 2,
+                    home: false,
+                    href: '#wedstrijd-2',
+                    opponent: 'Sportvereniging Voorbeeldingahuizen',
+                  },
+                  note: '10 april 2004 · een verlengde wedstrijd met een lange regel eronder over de goals in het tweede bedrijf',
                 },
                 season: '2003/04',
               },
@@ -144,7 +148,10 @@ export const MomentWithoutPage = meta.story({
               {
                 competitions: 'Eredivisie 2',
                 href: '#2003-04',
-                moment: { note: '10 april 2004 · hattrick: 25’, 30’ en 32’', title: 'Testclub – Testteam 3–1' },
+                moment: {
+                  match: { goalsAgainst: 1, goalsFor: 3, home: true, opponent: 'Testclub' },
+                  note: '10 april 2004 · hattrick: 25’, 30’ en 32’',
+                },
                 season: '2003/04',
               },
             ],
