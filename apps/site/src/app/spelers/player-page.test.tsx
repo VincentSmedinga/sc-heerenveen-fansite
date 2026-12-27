@@ -913,7 +913,9 @@ describe('the card Cijfers van de fans on the page of a player', () => {
   })
 
   it('lists the best matches of a former player, and the last ones of a player in the squad (#2728)', async () => {
-    vi.mocked(loadPlayerRatings).mockResolvedValue(ratings)
+    const of = (opponent: string) => [{ ...match, match: { ...match.match, opponent } }]
+
+    vi.mocked(loadPlayerRatings).mockResolvedValue({ ...ratings, best: of('Beste FC'), last: of('Laatste FC') })
 
     const former = await render()
     const current = await render({ inSquadNow: true })
@@ -922,6 +924,10 @@ describe('the card Cijfers van de fans on the page of a player', () => {
     expect(former).not.toContain('De laatste wedstrijden')
     expect(current).toContain('>De laatste wedstrijden</h3>')
     expect(current).not.toContain('De beste wedstrijden')
+    expect(former).toContain('Beste FC')
+    expect(former).not.toContain('Laatste FC')
+    expect(current).toContain('Laatste FC')
+    expect(current).not.toContain('Beste FC')
   })
 
   it('is in the bar Op deze pagina between Per seizoen and Loopbaan', async () => {

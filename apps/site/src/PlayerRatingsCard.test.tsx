@@ -96,7 +96,14 @@ describe('the card with the grades of the fans', () => {
           inSquadNow={inSquadNow}
           matchHref={() => undefined}
           name="Jan Proefman"
-          ratings={{ best: [match], last: [match], oldSource: true, seasonOnly: false, seasons: [], total: 1 }}
+          ratings={{
+            best: [{ ...match, match: { ...match.match, opponent: 'Beste FC' } }],
+            last: [{ ...match, match: { ...match.match, opponent: 'Laatste FC' } }],
+            oldSource: true,
+            seasonOnly: false,
+            seasons: [],
+            total: 1,
+          }}
         />,
       )
 
@@ -106,6 +113,11 @@ describe('the card with the grades of the fans', () => {
     expect(render(true)).toContain(
       'De laatste wedstrijden waarin Jan Proefman een cijfer van de fans kreeg, de nieuwste eerst',
     )
+    // Each list shows its own matches.
+    expect(render(false)).toContain('Beste FC')
+    expect(render(false)).not.toContain('Laatste FC')
+    expect(render(true)).toContain('Laatste FC')
+    expect(render(true)).not.toContain('Beste FC')
     expect(render(false)).toMatch(
       /<th scope="row">.*<\/time> <span class="hf-meta hf-tag hf-tag-uitblinker">Uitblinker<\/span><\/th>/,
     )
