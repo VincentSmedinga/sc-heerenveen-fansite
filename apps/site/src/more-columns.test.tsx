@@ -102,7 +102,6 @@ const cards = [
       competitions={['Eredivisie']}
       key="club"
       name="Testdorp FC"
-      now={new Date('2026-11-30T12:00:00Z')}
       since="2001/02"
       summary={{
         away: { ...figures, goalsAgainst: 1, goalsFor: 2 },
@@ -285,7 +284,6 @@ describe('the sentence under Onze uitslagen tegen … (#1855)', () => {
       choice="all"
       competitions={['Eredivisie']}
       name="Testdorp FC"
-      now={new Date('2026-11-30T12:00:00Z')}
       since="2001/02"
       summary={{
         away: { ...figures, goalsAgainst: 1, goalsFor: 2 },

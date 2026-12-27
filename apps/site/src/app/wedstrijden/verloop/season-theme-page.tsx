@@ -141,7 +141,7 @@ const readSeasonThemePage = cache(async (season: string): Promise<PageContent> =
     pageCard(
       extremesCard.id,
       extremesCard.name,
-      ExtremesCard({ competition: 'all', matches: data.matches, now, reportAddresses, season: imageSeason }),
+      ExtremesCard({ competition: 'all', matches: data.matches, reportAddresses, season: imageSeason }),
     ),
   )
   // The chart of Verloop draws the season before too, so its pages are credited.

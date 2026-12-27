@@ -72,7 +72,7 @@ describe('a card without a result in a season that is over', () => {
     ],
     [
       'Records',
-      (season?: string) => <ExtremesCard competition="all" matches={none} now={new Date()} season={season} />,
+      (season?: string) => <ExtremesCard competition="all" matches={none} season={season} />,
       'We hebben nog geen uitslagen van dit seizoen in alle competities.',
       'We hebben geen uitslagen van 2007/08 in alle competities.',
     ],

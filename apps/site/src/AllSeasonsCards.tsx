@@ -1,24 +1,13 @@
 import type { PublicMatch } from '@fansite/db/queries'
 import type { ReactNode } from 'react'
 
-import {
-  BarChart,
-  Card,
-  DataTable,
-  DescriptionList,
-  Disclosure,
-  Heading,
-  Match,
-  Strong,
-  Text,
-} from '@fansite/design-system'
+import { BarChart, Card, DataTable, DescriptionList, Disclosure, Heading, Strong, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
 import { DataLine } from './DataLine'
-import { formatTableDay, matchMoment } from './match-format'
+import { formatTableDay } from './match-format'
 import { type MatchPage, matchPageKey } from './match-pages'
-import { shootOutOf } from './match-result'
 import {
   type AllMatch,
   attendanceBySeasonOf,
@@ -28,7 +17,8 @@ import {
   recordsOf,
 } from './matches'
 import { extremesCard } from './matchShortcuts'
-import { BasedOn, imageCredit, missingResults, noRecordsSentence } from './MatchViews'
+import { BasedOn, goalsFigure, imageCredit, missingResults, noRecordsSentence } from './MatchViews'
+import { MatchWithDay } from './MatchWithDay'
 import { aroundPath } from './season-page'
 import { seasonAddress } from './seasons'
 
@@ -36,22 +26,21 @@ const matchesWord = (count: number) => (count === 1 ? 'wedstrijd' : 'wedstrijden
 
 /**
  * The card "Uitschieters" of the page Records (a season has `ExtremesCard` on Verloop): the
- * biggest win and loss and the match with the most goals of all seasons, each a `Match` with
- * its name above it and its year, then how often a shoot-out decided a match. A line without a
- * match is left out, and a line under the list says of how many matches we don't know the
+ * biggest win and loss and the match with the most goals of all seasons, each the short line
+ * of the match with its day under its name, the last with its goals as a figure, then how
+ * often a shoot-out decided a match and how often we won it. A line without a match is left
+ * out, and a line under the list says of how many matches we don't know the
  * result. The two goals of the card of a season, the earliest and the last, are left out: a
  * record of a goal is the card of the players. `since` is the first season we have matches of.
  */
 export function AllSeasonsExtremesCard({
   competition,
   matches,
-  now,
   pages,
   since,
 }: {
   competition: CompetitionChoice
   matches: AllMatch[]
-  now: Date
   /** The pages of the matches that have one (see `getMatchPages`): the lines link to them. */
   pages?: ReadonlyMap<string, MatchPage> | undefined
   since: string
@@ -75,29 +64,30 @@ export function AllSeasonsExtremesCard({
       ) : (
         <>
           <DescriptionList stacked>
-            {shown.map(({ match, name }) => (
-              <DescriptionList.Item key={name} term={name}>
-                <Match
-                  // Only played matches with both scores count, so these are numbers.
-                  competition={competition === 'all' ? match.competition : undefined}
-                  {...matchMoment(match, now)}
-                  detailsBelow
-                  goalsAgainst={match.goalsAgainst ?? 0}
-                  goalsFor={match.goalsFor ?? 0}
-                  {...shootOutOf(match)}
-                  home={match.home}
-                  opponent={match.opponent}
-                  reportHref={pages?.get(matchPageKey(match))?.href}
-                  round={match.round}
-                  status="played"
-                  withoutReport={pages?.get(matchPageKey(match))?.withoutReport === true}
+            {shown.map(({ match, name }) => {
+              const line = <MatchWithDay href={pages?.get(matchPageKey(match))?.href} match={match} />
+
+              // The result says how big a win or loss was, so only the goals are a figure.
+              return name === 'Meeste doelpunten' ? (
+                <DescriptionList.Record
+                  {...goalsFigure(match)}
+                  holders={[{ key: match.matchDate, name: line }]}
+                  key={name}
+                  term={name}
                 />
-              </DescriptionList.Item>
-            ))}
+              ) : (
+                <DescriptionList.Item key={name} term={name}>
+                  <Text>{line}</Text>
+                </DescriptionList.Item>
+              )
+            })}
             {shootOuts.total > 0 && (
-              <DescriptionList.Item term="Beslist met strafschoppen">
-                <Text>{`${formatNumber(shootOuts.total)} keer, ${formatNumber(shootOuts.won)} gewonnen`}</Text>
-              </DescriptionList.Item>
+              <DescriptionList.Record
+                figure={formatNumber(shootOuts.total)}
+                holders={[{ key: 'won', name: `${formatNumber(shootOuts.won)} gewonnen` }]}
+                term="Beslist met strafschoppen"
+                word="keer"
+              />
             )}
           </DescriptionList>
           <DataLine missing={[missingResults(matches, competition, played)]} />

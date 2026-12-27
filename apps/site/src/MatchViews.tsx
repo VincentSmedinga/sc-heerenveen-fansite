@@ -2,7 +2,6 @@ import type { PublicMatch, PublicMatchAnnouncement, PublicStandingsRow, PublicWi
 import type { BarChartPair, DataTableCell, FormResult, MarkRowMark, TopScorersTableMatch } from '@fansite/design-system'
 
 import { isAtHome, isAway } from '@fansite/db/venue'
-import { DotLine } from '@fansite/design-system'
 import {
   averagesOf,
   BarChart,
@@ -42,7 +41,6 @@ import { type CompetitionChoice, competitionWords, countsFor } from './competiti
 import { type Counted, counted, DataLine, missingData, unknownCrowdDash } from './DataLine'
 import { ListLink } from './ListPage'
 import { creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
-import { shootOutOf } from './match-result'
 import { type MatchSource, sourceOf } from './match-sources'
 import {
   attendanceOf,
@@ -78,6 +76,7 @@ import {
 } from './matches'
 import { MatchSearchLink, rowLinkText } from './MatchSearchLink'
 import { extremesCard, recordStreaksCard, scoreCountsCard, scorersCard } from './matchShortcuts'
+import { MatchWithDay } from './MatchWithDay'
 import { cleanSheetsSentence, noCleanSheetSentence } from './players-top'
 import { type PointsCount, threePoints } from './points'
 import { PointsLine } from './PointsLine'
@@ -315,10 +314,9 @@ export const missingResults = (
 /**
  * The card Uitschieters of a season, on the theme page Verloop, with the extremes of the
  * matches that are counted: the biggest win and loss, the match with the most goals, and our
- * earliest and our last goal. Each is a pair of a `DescriptionList`: the term is only the name
- * of the line, and the description is the `Match`, with the clubs first and its competition,
- * round and day under them. For a goal a small line with the minute and the player comes
- * between the two. The thin line of a pair is above the name, so the name stays with its match.
+ * earliest and our last goal. Each is a part of a `DescriptionList`: its name, then the short
+ * line of the match with its day. The match with the most goals has its goals as a figure
+ * above that line, and a goal its minute, with the player above the match.
  * A line without a match is left out, and the card doesn't say so. The first three lines count
  * every played match and the two goals the matches whose goals are known; under the list a line
  * says what we miss: results we don't know, and the matches without known goals. Without a
@@ -330,13 +328,11 @@ export const missingResults = (
 export function ExtremesCard({
   competition,
   matches,
-  now,
   reportAddresses,
   season,
 }: {
   competition: CompetitionChoice
   matches: PublicMatch[]
-  now: Date
   /** The pages of the season's matches, by `<competition>|<round>`: the lines link to them. */
   reportAddresses?: ReportAddresses | undefined
   season?: string | undefined
@@ -364,26 +360,28 @@ export function ExtremesCard({
       ) : (
         <>
           <DescriptionList stacked>
-            {shown.map(({ goal, match, name }) => (
-              <DescriptionList.Item key={name} term={name}>
-                <Match
-                  // Only played matches with both scores count, so these are numbers.
-                  competition={competition === 'all' ? match.competition : undefined}
-                  {...matchMoment(match, now)}
-                  detailsBelow
-                  extra={goal === undefined ? undefined : goalLine(goal)}
-                  goalsAgainst={match.goalsAgainst ?? 0}
-                  goalsFor={match.goalsFor ?? 0}
-                  {...shootOutOf(match)}
-                  home={match.home}
-                  opponent={match.opponent}
-                  reportHref={reportAddresses?.get(`${match.competition}|${match.round}`)}
-                  round={match.round}
-                  status="played"
-                  withoutReport={reportAddresses?.withoutReport?.has(`${match.competition}|${match.round}`) === true}
+            {shown.map(({ goal, match, name }) => {
+              const page = reportAddresses?.get(`${match.competition}|${match.round}`)
+              const line = <MatchWithDay href={page} match={match} />
+
+              if (goal !== undefined) {
+                return <DescriptionList.Record {...goalRecord(goal, line)} key={name} term={name} />
+              }
+
+              // The result says how big a win or loss was, so only the goals are a figure.
+              return name === 'Meeste doelpunten' ? (
+                <DescriptionList.Record
+                  {...goalsFigure(match)}
+                  holders={[{ key: match.matchDate, name: line }]}
+                  key={name}
+                  term={name}
                 />
-              </DescriptionList.Item>
-            ))}
+              ) : (
+                <DescriptionList.Item key={name} term={name}>
+                  <Text>{line}</Text>
+                </DescriptionList.Item>
+              )
+            })}
           </DescriptionList>
           <DataLine
             limits={competition === 'all' ? ['alle wedstrijden'] : []}
@@ -1904,6 +1902,13 @@ export type MatchLineMatch = Omit<
   'attendance' | 'referee' | 'refereeCountry' | 'refereeFamilyName' | 'refereeGivenName'
 >
 
+/** The goals of both clubs in a match, as the figure of a record with its word. */
+export function goalsFigure({ goalsAgainst, goalsFor }: Pick<PublicMatch, 'goalsAgainst' | 'goalsFor'>) {
+  const goals = (goalsFor ?? 0) + (goalsAgainst ?? 0)
+
+  return { figure: formatNumber(goals), word: goals === 1 ? 'doelpunt' : 'doelpunten' }
+}
+
 /**
  * A match as the design system shows it (`Match`), with the time in Dutch time. This is the one
  * line for a list of matches: Programma, Uitslagen and the matches against a club all use it,
@@ -2077,11 +2082,19 @@ export function TopScorersCard({
   )
 }
 
-/** A goal for the small line under its clubs: the minute with stoppage time, and the player. */
-function goalLine({ goal }: ExtremeGoal) {
+/**
+ * The record of a goal: its minute with stoppage time as the figure, which a screen reader
+ * hears as "minuut 3", and the player as the holder above the line of the match.
+ */
+function goalRecord({ goal }: ExtremeGoal, line: ReactNode) {
   const minute = goal.stoppageMinutes === null ? `${goal.minute}` : `${goal.minute}+${goal.stoppageMinutes}`
+  const name = `${goal.player}${goal.ownGoal ? ' (eigen doelpunt)' : ''}`
 
-  return <DotLine parts={[`minuut ${minute}`, `${goal.player}${goal.ownGoal ? ' (eigen doelpunt)' : ''}`]} />
+  return {
+    figure: `${minute}’`,
+    figureSpoken: `minuut ${minute}`,
+    holders: [{ detail: line, key: name, name }],
+  }
 }
 
 /** Whether the score after 90 minutes of a match is known, which has both scores. */
