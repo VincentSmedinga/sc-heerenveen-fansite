@@ -66,7 +66,7 @@ export function PlayerAgeCard({
   })
 
   return (
-    <RecordsCard card={playerAgeCard} matches={matches} rows={rows}>
+    <RecordsCard card={playerAgeCard} matches={matches} rows={rows} surface="soft">
       <Text appearance="meta">
         De leeftijd is op de dag van de wedstrijd. Spelers zonder geboortedag tellen niet mee.
       </Text>
@@ -248,9 +248,15 @@ function RecordsCard({
   children,
   matches,
   rows,
-}: CardProps & { card: { id: string; name: string }; children?: ReactNode; rows: readonly Row[] }) {
+  surface = 'default',
+}: CardProps & {
+  card: { id: string; name: string }
+  children?: ReactNode
+  rows: readonly Row[]
+  surface?: 'default' | 'soft'
+}) {
   return rows.length === 0 ? null : (
-    <Card aria-labelledby={card.id} shareable={imageCredit(true, undefined, [...matches])}>
+    <Card aria-labelledby={card.id} shareable={imageCredit(true, undefined, [...matches])} surface={surface}>
       <Heading anchor id={card.id} level={2}>
         {card.name}
       </Heading>

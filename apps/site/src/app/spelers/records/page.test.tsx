@@ -98,6 +98,15 @@ describe('/spelers/records', () => {
     expect(textOf(html)).toContain('Laatste doelpunt')
   })
 
+  it('has Leeftijd soft, as the narrow column is, and the wide cards white', async () => {
+    const html = await render()
+
+    expect(html.match(/hf-card-soft/g)).toHaveLength(1)
+    expect(html).toMatch(
+      /<section[^>]*hf-card-soft[^>]*aria-labelledby="leeftijd"|<section[^>]*aria-labelledby="leeftijd"[^>]*hf-card-soft/,
+    )
+  })
+
   it('computes the sentences about missing data, for the choice of the page', async () => {
     const all = textOf(await render())
 

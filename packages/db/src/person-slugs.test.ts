@@ -150,6 +150,7 @@ describe('isPlayerSlug', () => {
     expect(isPlayerSlug('selecties')).toBe(false)
     expect(isPlayerSlug('kies')).toBe(false)
     expect(isPlayerSlug('overzicht')).toBe(false)
+    expect(isPlayerSlug('records')).toBe(false)
     expect(isPlayerSlug('zoeken')).toBe(false)
     expect(isPlayerSlug('2025-26')).toBe(false)
     expect(isPlayerSlug('Jan')).toBe(false)
