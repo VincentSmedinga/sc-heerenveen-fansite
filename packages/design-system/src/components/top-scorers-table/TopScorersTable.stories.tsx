@@ -334,18 +334,16 @@ export const CloseNumbers = meta.story({
   },
   render: () => (
     <div style={{ maxInlineSize: '32rem' }}>
-      <Card aria-labelledby="minuten-kop">
-        <Heading id="minuten-kop" level={2}>
-          Minuten
+      <Card aria-labelledby="dichtbij-kop">
+        <Heading id="dichtbij-kop" level={2}>
+          Doelpuntenmakers
         </Heading>
         <TopScorersTable
-          caption="Spelers met de meeste speeltijd bij sc Heerenveen"
-          figure={tableColumns.playingTimeShare}
-          rows={[1800, 1764, 1710, 1683, 1656].map((goals, index) => ({
+          caption="De doelpuntenmakers van sc Heerenveen"
+          rows={[16, 15, 14, 13, 13].map((goals, index) => ({
             goals,
             players: [rows[index]!.players[0]],
             position: index + 1,
-            text: `${Math.round(goals / 18)}%`,
           }))}
         />
       </Card>

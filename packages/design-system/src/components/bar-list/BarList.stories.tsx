@@ -284,9 +284,9 @@ export const RankingWithoutBars = meta.story({
   args: {
     ranking: true,
     rows: [
-      { label: 'Wouter Proefman', text: '100%', value: 1800 },
-      { label: 'Gerrit Nepper', text: '98%', value: 1764 },
-      { label: 'Rick Demo', text: '92%', value: 1656 },
+      { label: 'Wouter Proefman', value: 16 },
+      { label: 'Gerrit Nepper', value: 15 },
+      { label: 'Rick Demo', value: 14 },
     ],
     wide: true,
   },
@@ -298,7 +298,7 @@ export const RankingWithoutBars = meta.story({
     <div style={{ maxInlineSize: '20rem' }}>
       <Card aria-labelledby="balken-ranglijst" surface="soft">
         <Heading id="balken-ranglijst" level={2}>
-          Minuten
+          Doelpuntenmakers
         </Heading>
         <BarList {...args} />
       </Card>
