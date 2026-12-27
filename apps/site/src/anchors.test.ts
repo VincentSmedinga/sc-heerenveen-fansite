@@ -48,7 +48,9 @@ describe('the published anchors', () => {
     const goals = publishedAnchors['/spelers/doelpunten']!
     const playingTime = publishedAnchors['/spelers/speeltijd']!
 
-    expect(goals).toEqual(expect.arrayContaining(['assists', 'invallers-die-scoorden']))
+    expect([...goals, ...seasonInvolvementAnchors]).toEqual(
+      expect.arrayContaining(['assists', 'invallers-die-scoorden']),
+    )
     expect(
       [...seasonInvolvementAnchors, 'assists', 'invallers-die-scoorden'].filter((anchor) =>
         playingTime.includes(anchor),

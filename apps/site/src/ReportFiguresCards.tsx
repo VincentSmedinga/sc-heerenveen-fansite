@@ -288,6 +288,32 @@ export function AllPlayersCard({
 }
 
 /**
+ * The sentence in place of the list of assists of a season, or undefined when there is a list:
+ * the season is known too little (`partlyKnownAssists`), or the choice has no assist. A season
+ * without a list has no card Assists (#2707): its page says this sentence at the bottom.
+ */
+export function noAssistListSentence({
+  competition,
+  figures,
+  seasonOnImage,
+  whole,
+}: {
+  competition: CompetitionChoice
+  figures: Pick<ReportFigures, 'players'>
+  seasonOnImage?: string | undefined
+  /** The figures of the whole season, which judge whether there is a list (#2609). */
+  whole: Pick<ReportFigures, 'known' | 'played' | 'players'>
+}): string | undefined {
+  const partly = partlyKnownAssists(whole, { over: seasonOnImage, wholeOfChoice: competition !== 'all' })
+
+  if (partly !== undefined || figures.players.some((player) => player.assists > 0)) {
+    return partly
+  }
+
+  return seasonOnImage === undefined ? rankings.assists.empty : rankings.assists.emptyOver(seasonOnImage)
+}
+
+/**
  * A card with the top five of a figure (the assists, the minutes, the goals of substitutes, the
  * whole matches, the times off, the times on or the cards): a line under the heading for how
  * many players it is, the table with equal places shared, and under it what the figures rest
@@ -296,7 +322,8 @@ export function AllPlayersCard({
  * goals, the assists and their total, which the places follow. The card is soft, unless
  * `surface` says otherwise, and has the button for an image. The card Invallers die scoorden
  * differs (#2098): its line counts goals, and each player has a row of their own, that opens to
- * the matches in which the player scored after coming on.
+ * the matches in which the player scored after coming on. Assists without a list is no card
+ * (see `noAssistListSentence`).
  */
 export function RankingCard({
   competition,
@@ -326,6 +353,10 @@ export function RankingCard({
    */
   whole?: ReportFigures
 }) {
+  if (figure === 'assists' && noAssistListSentence({ competition, figures, seasonOnImage, whole }) !== undefined) {
+    return null
+  }
+
   const words: Ranking = rankings[figure]
   const ranked = rankedPlaces(figures.players, figure, true)
   const { total } = ranked
@@ -350,23 +381,16 @@ export function RankingCard({
           amount: words.amount(ranked.left[0], figures),
           count: ranked.left.reduce((sum, row) => sum + row.players.length, 0),
         })
-  const partly =
-    figure === 'assists'
-      ? partlyKnownAssists(whole, { over: seasonOnImage, wholeOfChoice: competition !== 'all' })
-      : undefined
-
   return (
     <Card
       aria-labelledby={words.anchor}
-      shareable={total > 0 && partly === undefined ? { season: seasonOnImage } : undefined}
+      shareable={total > 0 ? { season: seasonOnImage } : undefined}
       surface={surface}
     >
       <Heading anchor id={words.anchor} level={2}>
         {words.heading}
       </Heading>
-      {partly !== undefined ? (
-        <Text>{partly}</Text>
-      ) : total === 0 ? (
+      {total === 0 ? (
         <Text>{seasonOnImage === undefined ? words.empty : words.emptyOver(seasonOnImage)}</Text>
       ) : (
         <>
@@ -387,9 +411,7 @@ export function RankingCard({
         </>
       )}
       <Footing figures={figures} what={words.unknown} />
-      {total === 0 || partly !== undefined ? null : (
-        <AllPlayersLink competition={competition} figure={figure} season={season} />
-      )}
+      {total === 0 ? null : <AllPlayersLink competition={competition} figure={figure} season={season} />}
     </Card>
   )
 }

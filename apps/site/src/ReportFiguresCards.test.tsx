@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { allPlayersCardLinks, allPlayersColumns } from './all-players-table'
-import { AllPlayersCard, GoalkeepersCard, RankingCard } from './ReportFiguresCards'
+import { AllPlayersCard, GoalkeepersCard, noAssistListSentence, RankingCard } from './ReportFiguresCards'
 import { figuresData, noReports, reportPlayer } from './test-report-figures'
 import { withoutIcons } from './without-icons'
 
@@ -66,7 +66,7 @@ describe('the links of the cards of Speeltijd to the table of all players (#2310
 
   it('has no link on a card without players', () => {
     const empty = renderToStaticMarkup(
-      <RankingCard {...common} competition="all" figure="assists" figures={noReports} />,
+      <RankingCard {...common} competition="all" figure="minutes" figures={noReports} />,
     )
 
     expect(empty).not.toContain('sorteer=')
@@ -88,13 +88,22 @@ describe('the card Assists under the limit (#2609)', () => {
   const card = (whole: typeof partly) =>
     withoutIcons(renderToStaticMarkup(<RankingCard {...common} competition="all" figure="assists" whole={whole} />))
 
-  it('has one sentence and no table, link or button for an image', () => {
-    const html = card(partly)
+  it('is no card, and the sentence is the one for the bottom of the page (#2707)', () => {
+    expect(card(partly)).toBe('')
+    expect(noAssistListSentence({ competition: 'all', figures: partly, whole: partly })).toBe(
+      'Van de 50 doelpunten zonder strafschop kennen we er bij 6 de assist.',
+    )
+  })
 
-    expect(html).toContain('Van de 50 doelpunten zonder strafschop kennen we er bij 6 de assist.')
-    expect(html).not.toContain('<table')
-    expect(html).not.toContain('href="/spelers')
-    expect(html).not.toContain('data-hf-card-share')
+  it('is no card without an assist, and names a season that is over', () => {
+    const none = { ...figuresData, players: [] }
+
+    expect(noAssistListSentence({ competition: 'all', figures: none, whole: none })).toBe(
+      'Er is nog geen assist in de verslagen.',
+    )
+    expect(noAssistListSentence({ competition: 'all', figures: none, seasonOnImage: '2025/26', whole: none })).toBe(
+      'In de verslagen van 2025/26 staat geen assist.',
+    )
   })
 
   it('has the list when the whole season is known well enough', () => {

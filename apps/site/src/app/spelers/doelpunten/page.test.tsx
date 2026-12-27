@@ -666,9 +666,34 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
 
       const html = await render({ competitie: 'beker' })
 
-      expect(cardText(html, 'assists')).toContain('Er is nog geen assist in de verslagen.')
+      expect(cardsOf(html)).not.toContain('assists')
+      expect(html).toContain('Er is nog geen assist in de verslagen.')
       expect(cardsOf(html)).toContain('invallers-die-scoorden')
       expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'cup')
+    })
+
+    it('has no card Assists for a season without a list, and says why once at the bottom (#2707)', async () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue(fewAssists)
+
+      const html = await render()
+      const sentence = 'Van de 12 doelpunten zonder strafschop kennen we er bij 3 de assist.'
+
+      expect(cardsOf(html)).not.toContain('assists')
+      expect(html).toContain('aria-label="De doelpuntenmakers van het seizoen"')
+      expect(html.split(sentence)).toHaveLength(2)
+      expect(html.indexOf(sentence)).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
+      expect(html.indexOf(sentence)).toBeGreaterThan(html.indexOf('aria-labelledby="invallers-die-scoorden"'))
+      expect(expectShortcuts(await Shortcuts({ searchParams: Promise.resolve({}) }), html)).toBe(5)
+    })
+
+    it('has the card Assists for a season with a list, without the sentence at the bottom', async () => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue(withAssists)
+
+      const html = await render()
+
+      expect(cardsOf(html)).toContain('assists')
+      expect(html).not.toContain('de assist.')
+      expect(html).not.toContain('geen assist in de verslagen')
     })
 
     describe('the card Invallers die scoorden', () => {
