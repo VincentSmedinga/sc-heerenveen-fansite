@@ -141,12 +141,14 @@
     padding: 0;
   }
 
+  /* In a flex row a long word only gets narrower with `anywhere`, so it stays in the card. */
   .hf-description-list-holder-detail {
     color: var(--hf-colour-text-secondary);
     column-gap: var(--hf-space-s);
     display: flex;
     flex-wrap: wrap;
     font-size: var(--hf-meta-font-size);
+    overflow-wrap: anywhere;
   }
 }
 

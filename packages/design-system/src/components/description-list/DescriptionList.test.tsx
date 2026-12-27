@@ -159,6 +159,12 @@ describe('DescriptionList', () => {
     )
   })
 
+  it('breaks a long word in what says when, which stands in a flex row', () => {
+    const css = readFileSync(join(import.meta.dirname, 'description-list.css'), 'utf8')
+
+    expect(css).toMatch(/\.hf-description-list-holder-detail \{[^}]*overflow-wrap: anywhere;/u)
+  })
+
   it('lets an item with a table of streaks break on paper', () => {
     const css = readFileSync(join(import.meta.dirname, 'description-list.css'), 'utf8')
 
