@@ -21,6 +21,7 @@ const matchOf = (id: number, season: string, extra: Partial<CareerMatch> = {}): 
 
 const seasonOf = (season: string, extra: Partial<PlayerSeason> = {}): PlayerSeason => ({
   assists: undefined,
+  cleanSheetMatches: [],
   cleanSheets: undefined,
   conceded: undefined,
   goalMoments: [],
@@ -47,13 +48,14 @@ const nothing = { assistGivers: [] }
 
 describe('the side column of a player', () => {
   it('has nothing at all for a player we know nothing of', () => {
-    expect(playerAsideOf([], nothing, false)).toEqual({
+    expect(playerAsideOf([], nothing, 'aanvaller')).toEqual({
       assistGiver: undefined,
       competitions: undefined,
+      counts: 'goals',
       europe: undefined,
       opponents: { all: [], left: [], shown: [] },
     })
-    expect(playerAsideOf([seasonOf('2003/04')], {}, false).competitions).toBeUndefined()
+    expect(playerAsideOf([seasonOf('2003/04')], {}, 'aanvaller').competitions).toBeUndefined()
   })
 
   it('adds up the goals by competition over the seasons, the most first, without a nought', () => {
@@ -63,7 +65,7 @@ describe('the side column of a player', () => {
         seasonOf('2003/04', { goalsByCompetition: { Eredivisie: 9, 'Europa League': 3 } }),
       ],
       nothing,
-      false,
+      'aanvaller',
     )
 
     expect(aside.competitions).toEqual({
@@ -72,7 +74,6 @@ describe('the side column of a player', () => {
         { competition: 'Europa League', count: 3, matches: 0 },
         { competition: 'KNVB Beker', count: 1, matches: 0 },
       ],
-      title: 'Doelpunten per competitie',
     })
   })
 
@@ -93,7 +94,7 @@ describe('the side column of a player', () => {
         }),
       ],
       nothing,
-      false,
+      'aanvaller',
     )
 
     expect(aside.competitions).toEqual({
@@ -101,7 +102,6 @@ describe('the side column of a player', () => {
         { competition: 'Eredivisie', count: 3, matches: 3 },
         { competition: 'KNVB Beker', count: 1, matches: 1 },
       ],
-      title: 'Doelpunten per competitie',
     })
   })
 
@@ -114,7 +114,7 @@ describe('the side column of a player', () => {
         seasonOf('2002/03', { goalsByCompetition: { Eredivisie: 1 }, source: 'none' }),
       ],
       nothing,
-      false,
+      'aanvaller',
     )
 
     expect(aside.competitions?.missing).toBe('2002/03 t/m 2003/04, 2005/06')
@@ -124,7 +124,7 @@ describe('the side column of a player', () => {
     const aside = playerAsideOf(
       [seasonOf('2005/06', { goalsByCompetition: { Eredivisie: 2, 'KNVB Beker': 1 }, source: 'wikipedia' })],
       nothing,
-      false,
+      'aanvaller',
     )
 
     expect(aside.competitions).toEqual({
@@ -132,41 +132,86 @@ describe('the side column of a player', () => {
         { competition: 'Eredivisie', count: 2, matches: 0 },
         { competition: 'KNVB Beker', count: 1, matches: 0 },
       ],
-      title: 'Doelpunten per competitie',
     })
   })
 
-  it('has no card with one competition, for goals and for the matches of a goalkeeper (#2608)', () => {
+  it('has no card with one competition, for goals and for the clean sheets (#2608)', () => {
     const seasons = [
-      seasonOf('2003/04', { goalsByCompetition: { Eredivisie: 3 }, lineupMatches: [matchOf(1, '2003/04')] }),
+      seasonOf('2003/04', {
+        cleanSheetMatches: [matchOf(1, '2003/04')],
+        goalsByCompetition: { Eredivisie: 3 },
+        lineupMatches: [matchOf(1, '2003/04')],
+      }),
     ]
 
-    expect(playerAsideOf(seasons, nothing, false).competitions).toBeUndefined()
-    expect(playerAsideOf(seasons, nothing, true).competitions).toBeUndefined()
+    expect(playerAsideOf(seasons, nothing, 'aanvaller').competitions).toBeUndefined()
+    expect(playerAsideOf(seasons, nothing, 'doelman').competitions).toBeUndefined()
   })
 
-  it('counts the matches by competition for a goalkeeper, from the line-ups', () => {
+  it('counts the clean sheets for a goalkeeper and a defender, and his goals for the others (#2796)', () => {
+    const eredivisie = [matchOf(1, '2003/04'), matchOf(2, '2003/04'), matchOf(3, '2003/04')]
+    const cup = matchOf(4, '2003/04', { clubSlug: 'proefstad', competition: 'KNVB Beker', opponent: 'Proefstad' })
+    const seasons = [
+      seasonOf('2003/04', {
+        cleanSheetMatches: [eredivisie[0]!, eredivisie[1]!, cup],
+        goalMoments: [goalIn(eredivisie[0]!), goalIn(eredivisie[2]!)],
+        goalsByCompetition: { Eredivisie: 2, 'KNVB Beker': 1 },
+        lineupMatches: [...eredivisie, cup],
+      }),
+    ]
+
+    for (const line of ['doelman', 'verdediger'] as const) {
+      const aside = playerAsideOf(seasons, nothing, line)
+
+      expect(aside.counts).toBe('cleanSheets')
+      expect(aside.competitions).toEqual({
+        rows: [
+          { competition: 'Eredivisie', count: 2, matches: 3 },
+          { competition: 'KNVB Beker', count: 1, matches: 1 },
+        ],
+      })
+      expect(aside.opponents.all).toEqual([{ count: 2, name: 'Testdorp FC', slug: 'testdorp-fc' }])
+    }
+    for (const line of ['middenvelder', 'aanvaller', undefined] as const) {
+      const aside = playerAsideOf(seasons, nothing, line)
+
+      expect(aside.counts).toBe('goals')
+      expect(aside.competitions?.rows.map(({ count }) => count)).toEqual([2, 1])
+      expect(aside.opponents.all).toEqual([{ count: 2, name: 'Testdorp FC', slug: 'testdorp-fc' }])
+    }
+  })
+
+  it('has no card at all for a defender without a clean sheet, also with goals', () => {
     const aside = playerAsideOf(
       [
         seasonOf('2003/04', {
-          lineupMatches: [
-            matchOf(1, '2003/04'),
-            matchOf(2, '2003/04'),
-            matchOf(3, '2003/04', { competition: 'KNVB Beker' }),
-          ],
+          goalMoments: [goalIn(matchOf(1, '2003/04')), goalIn(matchOf(2, '2003/04'))],
+          goalsByCompetition: { Eredivisie: 1, 'KNVB Beker': 1 },
         }),
       ],
       nothing,
-      true,
+      'verdediger',
     )
 
-    expect(aside.competitions).toEqual({
-      rows: [
-        { competition: 'Eredivisie', count: 2 },
-        { competition: 'KNVB Beker', count: 1 },
+    expect(aside.competitions).toBeUndefined()
+    expect(aside.opponents.all).toEqual([])
+  })
+
+  it('names the seasons without every line-up for both cards of the clean sheet', () => {
+    const aside = playerAsideOf(
+      [
+        seasonOf('2004/05', { source: 'none' }),
+        seasonOf('2003/04', {
+          cleanSheetMatches: [matchOf(1, '2003/04'), matchOf(2, '2003/04', { competition: 'KNVB Beker' })],
+          lineupMatches: [matchOf(1, '2003/04'), matchOf(2, '2003/04', { competition: 'KNVB Beker' })],
+        }),
       ],
-      title: 'Wedstrijden per competitie',
-    })
+      nothing,
+      'doelman',
+    )
+
+    expect(aside.competitions?.missing).toBe('2004/05')
+    expect(aside.opponents.missing).toBe('2004/05')
   })
 
   it('has the clubs he scored against at least twice, the most first, at most four', () => {
@@ -188,10 +233,10 @@ describe('the side column of a player', () => {
         }),
       ],
       nothing,
-      false,
+      'aanvaller',
     )
 
-    expect(aside.opponents.shown.map(({ goals, name }) => [name, goals])).toEqual([
+    expect(aside.opponents.shown.map(({ count, name }) => [name, count])).toEqual([
       ['BBB', 5],
       ['DDDD', 3],
       ['AA', 2],
@@ -199,7 +244,8 @@ describe('the side column of a player', () => {
       ['FFFFFF', 2],
     ])
     expect(
-      playerAsideOf([seasonOf('2004/05', { goalMoments: [goalIn(matchOf(1, '2004/05'))] })], nothing, false).opponents,
+      playerAsideOf([seasonOf('2004/05', { goalMoments: [goalIn(matchOf(1, '2004/05'))] })], nothing, 'aanvaller')
+        .opponents,
     ).toEqual({ all: [], left: [], shown: [] })
   })
 
@@ -207,11 +253,13 @@ describe('the side column of a player', () => {
     const giver = (name: string, slug: null | string = null) => ({ name, slug })
 
     expect(
-      playerAsideOf([], { assistGivers: [giver('Ad', 'ad'), giver('Bo'), giver('Ad', 'ad')] }, false).assistGiver,
+      playerAsideOf([], { assistGivers: [giver('Ad', 'ad'), giver('Bo'), giver('Ad', 'ad')] }, 'aanvaller').assistGiver,
     ).toEqual({ assists: 2, name: 'Ad', slug: 'ad' })
-    expect(playerAsideOf([], { assistGivers: [giver('Ad', 'ad'), giver('Bo')] }, false).assistGiver).toBeUndefined()
     expect(
-      playerAsideOf([], { assistGivers: [giver('Ad', 'ad'), giver('Ad', 'ad'), giver('Bo'), giver('Bo')] }, false)
+      playerAsideOf([], { assistGivers: [giver('Ad', 'ad'), giver('Bo')] }, 'aanvaller').assistGiver,
+    ).toBeUndefined()
+    expect(
+      playerAsideOf([], { assistGivers: [giver('Ad', 'ad'), giver('Ad', 'ad'), giver('Bo'), giver('Bo')] }, 'aanvaller')
         .assistGiver,
     ).toBeUndefined()
   })
@@ -223,16 +271,17 @@ describe('the side column of a player', () => {
       matchOf(3, '2003/04'),
     ]
 
-    expect(playerAsideOf([seasonOf('2003/04', { lineupMatches })], nothing, false).europe).toEqual({
+    expect(playerAsideOf([seasonOf('2003/04', { lineupMatches })], nothing, 'aanvaller').europe).toEqual({
       championsLeague: 1,
       matches: 2,
       partial: false,
     })
     expect(
-      playerAsideOf([seasonOf('2003/04', { lineupMatches, source: 'some-lineups' })], nothing, false).europe?.partial,
+      playerAsideOf([seasonOf('2003/04', { lineupMatches, source: 'some-lineups' })], nothing, 'aanvaller').europe
+        ?.partial,
     ).toBe(true)
     expect(
-      playerAsideOf([seasonOf('2003/04', { lineupMatches: [matchOf(3, '2003/04')] })], nothing, false).europe,
+      playerAsideOf([seasonOf('2003/04', { lineupMatches: [matchOf(3, '2003/04')] })], nothing, 'aanvaller').europe,
     ).toBeUndefined()
   })
 
@@ -242,6 +291,6 @@ describe('the side column of a player', () => {
       matchOf(2, '2007/08', { competition: 'Play-offs UEFA Cup' }),
     ]
 
-    expect(playerAsideOf([seasonOf('2007/08', { lineupMatches })], nothing, false).europe).toBeUndefined()
+    expect(playerAsideOf([seasonOf('2007/08', { lineupMatches })], nothing, 'aanvaller').europe).toBeUndefined()
   })
 })

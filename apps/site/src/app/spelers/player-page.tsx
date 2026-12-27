@@ -152,7 +152,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const against = await readAgainst(page)
   const againstAddresses = await readMatchAddresses(against?.map(({ season }) => season) ?? [])
   const stories = await readFanStories({ personId: page.personId })
-  const aside = playerAsideOf(seasons ?? [], facts ?? {}, page.line === 'doelman')
+  const aside = playerAsideOf(seasons ?? [], facts ?? {}, page.line)
   // His cards of matches without a report come from the pages of those seasons (#2730).
   const cardArticles = cardPagesOf(facts?.unreportedCards?.map(({ match }) => match.season) ?? [])
   const credit = await readPlayerCredit(page, against, facts?.fromStatsApi === true, factsArticleOf(page), cardArticles)

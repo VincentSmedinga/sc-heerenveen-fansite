@@ -5,3 +5,4 @@
 - **Waarom:** een lijst van één of twee regels is geen ranglijst.
   Op 25 december 2026 ging het om 45 van de 103 spelers met deze kaart.
 - **Alternatieven:** de lijst houden; de kaart weglaten.
+- **Later:** Vaakst de nul tegen volgt dezelfde regel (28 december 2026, #2796).

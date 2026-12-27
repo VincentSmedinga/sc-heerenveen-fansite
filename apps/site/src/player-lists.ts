@@ -43,7 +43,7 @@ export type ListedCard = ListedAssist & { kind: AppearanceCard['kind'] }
 export type ListKind = (typeof listKinds)[number]
 
 /** Clean sheets are only counted for a goalkeeper and a defender. */
-const keepsCleanSheets = (line: PlayerPosition | undefined) => line === 'doelman' || line === 'verdediger'
+export const keepsCleanSheets = (line: PlayerPosition | undefined) => line === 'doelman' || line === 'verdediger'
 
 const seasonsOfHim = (facts: PlayerSeasonFacts) => [...new Set(facts.players.map((row) => row.season))].sort().reverse()
 

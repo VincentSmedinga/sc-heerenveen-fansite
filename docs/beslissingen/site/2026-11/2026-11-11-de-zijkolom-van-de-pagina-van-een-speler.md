@@ -26,3 +26,4 @@
 - **Later:** zie _De eerste keren en de laatste wedstrijd van een speler staan in de kaart Mijlpalen_ (23 december 2026).
 - **Later:** sinds 25 december 2026 staat de kaart per competitie er alleen bij twee of meer competities (#2608).
 - **Later:** zie _Een top 5 houdt een gelijke stand tot drie namen, en een grotere groep wordt een zin_ en _Vaakst raak tegen met één of twee clubs is een zin_ (25 december 2026, #2611).
+- **Later:** bij een doelman en verdediger tellen de twee kaarten sinds 28 december 2026 de nul (_Een doelman en verdediger zien op twee kaarten van hun pagina de nul_, #2796).
