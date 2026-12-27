@@ -10,11 +10,33 @@
     padding: 0;
   }
 
-  /* A target of at least 44 pixels high, more than the 24 that WCAG asks for. */
+  /*
+   * A target of at least 44 pixels high, more than the 24 that WCAG asks for.
+   *
+   * Pressed and with the focus of the keyboard, a link has a fill with the corners of a card
+   * (0.5rem), and only the focus has the ring around it. The link is 0.5rem wider than its
+   * word on each side, and takes that back with a negative margin, so the words stand where
+   * they would without it, and the fill and the ring run past them. The browser's own flash on
+   * a tap is off, so there is one fill and not two. The fill comes and goes in the quick motion
+   * duration; the ring appears at once. The current page gets no fill, only the ring.
+   */
   .hf-navigation-link {
+    --hf-navigation-fill: var(--hf-colour-background-footer-pressed);
+
     align-items: center;
+    border-radius: 0.5rem;
+    box-sizing: border-box;
     display: inline-flex;
+    margin-inline: calc(-1 * var(--hf-space-s));
     min-block-size: 2.75rem;
+    padding-inline: var(--hf-space-s);
+    transition: background-color var(--hf-motion-duration-quick) var(--hf-motion-ease-change);
+    -webkit-tap-highlight-color: transparent;
+
+    /* Not the current page. With no weight of its own, so no rule of a menu has to beat it. */
+    &:where(:active, :focus-visible):where(:not([aria-current='page'], [aria-current='true'])) {
+      background-color: var(--hf-navigation-fill);
+    }
 
     /* The current page is not told by colour alone: it is bolder, with a thicker underline. */
     &:is([aria-current='page'], [aria-current='true']) {
@@ -110,6 +132,8 @@
   }
 
   .hf-navigation-header .hf-navigation-link {
+    --hf-navigation-fill: var(--hf-colour-background-header-pressed);
+
     color: var(--hf-colour-text-on-header);
     font-size: var(--hf-menu-font-size);
     font-weight: var(--hf-menu-font-weight);
@@ -147,8 +171,9 @@
    * it: the links are one row that scrolls sideways, with the row and the fade of the bar "Op
    * deze pagina" (see ShortcutsRow and shortcuts.css). The bar with the sub-pages comes after
    * the row, not in it. Where the links fit, they stand where they do without `scrolls`: the
-   * list is at least as wide as the row. The 5px of room round the list keeps the focus ring
-   * whole, and the margins of the row take it back. Below 66rem the row runs on to the edge of
+   * list is at least as wide as the row. The room round the list (5px, and on the sides the
+   * 0.5rem a link is wider than its word as well) keeps the fill and the focus ring whole, and
+   * the margins of the row take it back. Below 66rem the row runs on to the edge of
    * the screen on the end side, apart from a notch, so the last link is cut off and the reader
    * sees there is more. At 20em and narrower the row and the list take no box of their own, so
    * the links wrap as without `scrolls` (WCAG 1.4.10).
@@ -161,24 +186,28 @@
 
   @media (width > 20em) {
     .hf-navigation-scrolls > .hf-page-shortcuts-row {
-      --hf-navigation-row-end: max(5px, calc(var(--hf-navigation-inset-end) - env(safe-area-inset-right, 0px)));
+      --hf-navigation-row-start: calc(5px + var(--hf-space-s));
+      --hf-navigation-row-end: max(
+        var(--hf-navigation-row-start),
+        calc(var(--hf-navigation-inset-end) - env(safe-area-inset-right, 0px))
+      );
 
-      flex: 0 0 calc(100% + 5px + var(--hf-navigation-row-end));
+      flex: 0 0 calc(100% + var(--hf-navigation-row-start) + var(--hf-navigation-row-end));
       /* stylelint-disable-next-line declaration-property-value-allowed-list -- The row takes back the room round the list for the focus ring, and runs on to the edge on the end side. */
-      margin: -5px calc(-1 * var(--hf-navigation-row-end)) -5px -5px;
+      margin: -5px calc(-1 * var(--hf-navigation-row-end)) -5px calc(-1 * var(--hf-navigation-row-start));
 
       @media (width >= 66rem) {
-        --hf-navigation-row-end: 5px;
+        --hf-navigation-row-end: var(--hf-navigation-row-start);
       }
 
       /*
        * A browser without scroll-driven animations has a fixed fade at the end, also when all
-       * links fit. Here it takes only the room behind the last link, less the 5px of the focus
-       * ring, so it does not lie over the last link in a menu that fits, or in a row scrolled to
-       * its end. From 66rem that leaves none.
+       * links fit. Here it takes only the room behind the last link, less the room of its fill
+       * and focus ring, so it does not lie over the last link in a menu that fits, or in a row
+       * scrolled to its end. From 66rem that leaves none.
        */
       @supports not (animation-timeline: scroll()) {
-        --hf-shortcuts-fade-end: calc(var(--hf-navigation-row-end) - 5px);
+        --hf-shortcuts-fade-end: calc(var(--hf-navigation-row-end) - var(--hf-navigation-row-start));
       }
     }
 
@@ -189,7 +218,7 @@
       flex-wrap: nowrap;
       inline-size: max-content;
       min-inline-size: 100%;
-      padding: 5px var(--hf-navigation-row-end) 5px 5px;
+      padding: 5px var(--hf-navigation-row-end) 5px var(--hf-navigation-row-start);
 
       /* Spread as without `scrolls`, but 1rem apart: 0.5rem reads badly in a row that scrolls. */
       @media (width < 30rem) {
@@ -272,12 +301,12 @@
 
     .hf-navigation-header .hf-navigation-list > .hf-navigation-wide-here > .hf-navigation-link {
       grid-area: 1 / 2;
-      margin-inline-end: var(--hf-space-m);
+      margin-inline-end: calc(var(--hf-space-m) - var(--hf-space-s));
     }
 
     .hf-navigation-header .hf-navigation-list > li:first-child > .hf-navigation-link {
       grid-area: 1 / 1;
-      margin-inline-end: var(--hf-space-m);
+      margin-inline-end: calc(var(--hf-space-m) - var(--hf-space-s));
     }
 
     .hf-navigation-header .hf-navigation-list > .hf-navigation-more {
@@ -353,7 +382,7 @@
    * sideways.
    *
    * The padding on the start side puts the text of the first link on the inset of the page, in
-   * line with the logo and the menu, because the link has the padding of a pill (0.5rem) that
+   * line with the logo and the menu, because the link has the padding of 0.5rem that
    * the text sits inside. It is 46px high: the list has 5px of room all round for the ring (see
    * shortcuts.css) and a link is 2.25rem high. The row runs on to the edge of the screen on the
    * end side, apart from a notch, so the last link is cut off and the reader sees there is
@@ -382,7 +411,7 @@
    * The bar on its own is a band from edge to edge between the main menu and the Page.Body,
    * which ends in 0.5rem of the blue of the header, so the two meet. It depends on nothing
    * around it but the inset of the page. As in the bar of the menu, the padding on the start
-   * side is the inset less the padding of a pill, so the text of the first link is in line with
+   * side is the inset less the padding of a link, so the text of the first link is in line with
    * the menu above. Below 66rem the row runs on to the edge of the screen on the end side,
    * apart from a notch, and the list keeps the margin of the page after its last item (below).
    * From 66rem the row ends at the inset, so the button at the end stands in line with the menu
@@ -406,13 +435,13 @@
    * the strong surface. Its links have the colour of links (over 4,5:1 on it in both
    * themes), the line under the current page is the red that reaches 3:1 on a light surface
    * (the one of the bar "Op deze pagina"). The ring is the ordinary one again: revert-layer
-   * takes back the ring of the header that every bar gets above. Pressed, a link gets the
-   * plain surface.
+   * takes back the ring of the header that every bar gets above. The fill is a step darker
+   * than the surface in light and lighter in dark.
    */
   .hf-navigation-bar-light {
     --hf-colour-focus: revert-layer;
     --hf-colour-accent-on-header: var(--hf-colour-accent-shortcuts);
-    --hf-colour-background-submenu-pressed: var(--hf-colour-background-surface);
+    --hf-colour-background-submenu-pressed: var(--hf-colour-background-submenu-light-pressed);
     --hf-colour-text-on-header: var(--hf-colour-text-link);
     --hf-colour-text-submenu-link-hover: var(--hf-colour-text-link-hover);
 
@@ -420,18 +449,19 @@
   }
 
   /*
-   * A link is a pill 36px high (2.25rem, so it grows with the text size), in the lightest
+   * A link is 36px high (2.25rem, so it grows with the text size), in the lightest
    * colour of the header and without an underline, in regular weight (400): the menu above it
    * is in 500, and on a phone the two are nearly the same size, so the weight tells the levels
    * apart. Under the mouse (only where there is one, so nothing stays lit after a tap) it turns
-   * white and gets an underline. Pressed it gets a pill. The focus ring is the ordinary one, in
-   * the colour of the header. The change of colour takes the short motion duration, the fill
-   * the quick one.
+   * white and gets an underline. Pressed and with the focus of the keyboard it gets a fill with
+   * the corners of a card, and with the focus the ring around it, in the colour of the header.
+   * The browser's own flash on a tap is off. The change of colour takes the short motion
+   * duration, the fill the quick one.
    */
   .hf-navigation-sublink {
     align-items: center;
     block-size: 2.25rem;
-    border-radius: 999px;
+    border-radius: 0.5rem;
     box-sizing: border-box;
     color: var(--hf-colour-text-on-header);
     display: inline-flex;
@@ -444,6 +474,7 @@
       color var(--hf-motion-duration-short) var(--hf-motion-ease-change),
       background-color var(--hf-motion-duration-quick) var(--hf-motion-ease-change);
     white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
 
     @media (hover: hover) {
       &:hover {
@@ -454,8 +485,11 @@
       }
     }
 
-    &:active {
+    &:is(:active, :focus-visible) {
       background-color: var(--hf-colour-background-submenu-pressed);
+    }
+
+    &:active {
       color: var(--hf-colour-text-submenu-link-hover);
     }
 
@@ -465,8 +499,8 @@
      * of the text, so it stays in forced colours, where the browser sets its colour, and it
      * comes after the mouse rule, so it stays under the mouse. It does not skip the descenders,
      * so it is one unbroken line.
-     * It has no pill when pressed: the red reaches 3,16:1 on the bar in dark but only 2,2:1 on
-     * the pill, and a press on the page you are on goes nowhere.
+     * It has no fill, pressed or with the focus: the red reaches 3,16:1 on the bar in dark but
+     * only 2,5:1 on the fill, and a press on the page you are on goes nowhere.
      */
     &:is([aria-current='page'], [aria-current='true']) {
       font-weight: var(--hf-submenu-current-font-weight);
@@ -476,7 +510,7 @@
       text-decoration-thickness: 3px;
       text-underline-offset: 0.35em;
 
-      &:active {
+      &:is(:active, :focus-visible) {
         background-color: transparent;
       }
     }
@@ -510,9 +544,9 @@
   }
 
   /*
-   * The button is a pill like the links (.hf-navigation-sublink), without the look of a button
+   * The button looks like the links (.hf-navigation-sublink), without the look of a button
    * of the browser or the size of the Button (36px high, not 44px). The rules have no weight of
-   * their own (:where), so the pill's own rules for pressing stay in charge.
+   * their own (:where), so the link's own rules for pressing stay in charge.
    */
   :where(.hf-navigation-bar-end .hf-navigation-sublink) {
     appearance: none;

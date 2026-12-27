@@ -81,6 +81,18 @@ export const FewLinks = meta.story({
   render: renderWith(cards.slice(0, 3)),
 })
 
+// A pressed link and a link with the focus of the keyboard, to check in light and dark.
+export const Pressed = meta.story({
+  ...phone,
+  globals: { viewport: { value: 'mobile2' } },
+  name: 'Ingedrukt en met focus',
+  parameters: {
+    docs: { description: { story: 'Uitslagen is ingedrukt en Stand heeft de focus van het toetsenbord.' } },
+    pseudo: { active: ['[href="#uitslagen"]'], focusVisible: ['[href="#stand"]'] },
+  },
+  render,
+})
+
 export const Wrapped = meta.story({
   ...phone,
   globals: { viewport: { value: 'mobile1' } },

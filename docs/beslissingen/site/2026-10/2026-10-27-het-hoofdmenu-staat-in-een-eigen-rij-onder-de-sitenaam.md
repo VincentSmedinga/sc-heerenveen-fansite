@@ -34,3 +34,4 @@
   Forum alleen op een tweede rij staat daar links.
   Vanaf 30rem blijft Forum rechts, met 1 rem tussen de onderdelen.
 - **Later:** zie _"Sinds 1997" staat achter het motto in de footer, niet meer in het logo_ en _De knoppen in de header gaan naar een volgende rij als het logo de ruimte nodig heeft_ in `designsysteem/` (30 november 2026): "sinds 1997" staat niet meer in de header, en de header is geen raster meer.
+- **Later:** zie _Indrukken en focus delen één vorm in alle navigatie_ (27 december 2026): ingedrukt ziet een onderdeel er niet meer uit zoals eerst, maar krijgt het een vulling.

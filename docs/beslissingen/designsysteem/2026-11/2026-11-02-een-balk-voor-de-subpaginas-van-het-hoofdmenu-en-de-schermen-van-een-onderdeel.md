@@ -27,3 +27,4 @@
 - **Later:** 23 december 2026 (#2455): de balk op zichzelf schuift niet meer en is geen `ShortcutsRow`; zijn links breken af, aan het einde houdt hij de marge van de pagina, en met `tone="light"` is er een tweede, lichtere balk (zie _Het menu van het beheer heeft vier groepen in twee regels_ in `site/`).
   De balk in het menu schuift zoals eerst.
 - **Later:** zie _De regels van het beheer en het hoofdmenu met Beheer schuiven opzij_ (23 december 2026, #2462): de balk op zichzelf schuift weer, in een `ShortcutsRow`.
+- **Later:** zie _Indrukken en focus delen één vorm in alle navigatie_ (27 december 2026): de links in de balk zijn geen pillen meer, maar hebben de hoeken van een kaart.

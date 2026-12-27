@@ -29,7 +29,7 @@ describe('the colours of the bar of sub-pages', () => {
       [
         'var(--hf-colour-accent-on-header)',
         'var(--hf-colour-accent-shortcuts)',
-        'var(--hf-colour-background-surface)',
+        'var(--hf-colour-background-submenu-light-pressed)',
         'var(--hf-colour-background-surface-strong)',
         'var(--hf-colour-text-link)',
         'var(--hf-colour-text-link-hover)',
@@ -62,11 +62,11 @@ describe('the colours of the bar of sub-pages', () => {
     )
   })
 
-  it('has the links in the text of the header, white under the mouse, with a pill when pressed', () => {
+  it('has the links in the text of the header, white under the mouse, with a see-through fill', () => {
     expect(colours).toContain('--hf-colour-text-on-header: var(--hf-colour-blue-50);')
     expect(colours).toContain('--hf-colour-text-submenu-link-hover: var(--hf-colour-white);')
     expect(colours).toContain(
-      '--hf-colour-background-submenu-pressed: color-mix(in srgb, var(--hf-colour-blue-200) 18%, transparent);',
+      '--hf-colour-background-submenu-pressed: color-mix(in srgb, var(--hf-colour-blue-50) 10%, transparent);',
     )
   })
 })
@@ -229,9 +229,9 @@ describe('the bar on its own in navigation.css', () => {
 describe('a sub-page link in navigation.css', () => {
   const link = rule('.hf-navigation-sublink')
 
-  it('is a pill 36 pixels high at the usual text size, of 1rem in regular weight, on one line', () => {
+  it('is 36 pixels high at the usual text size with the corners of a card, of 1rem in regular weight, on one line', () => {
     expect(link).toContain('block-size: 2.25rem;')
-    expect(link).toContain('border-radius: 999px;')
+    expect(link).toContain('border-radius: 0.5rem;')
     expect(link).toContain('font-size: var(--hf-submenu-font-size);')
     expect(typography).toContain('--hf-submenu-font-size: 1rem;')
     expect(link).toContain('font-weight: var(--hf-submenu-font-weight);')
@@ -248,8 +248,11 @@ describe('a sub-page link in navigation.css', () => {
     expect(link).not.toMatch(/}\s*&:hover/)
   })
 
-  it('gets a pill when pressed', () => {
-    expect(link).toMatch(/&:active \{[^}]*background-color: var\(--hf-colour-background-submenu-pressed\);/)
+  it('gets the same fill when pressed and with the focus, and no flash of the browser', () => {
+    expect(link).toMatch(
+      /&:is\(:active, :focus-visible\) \{[^}]*background-color: var\(--hf-colour-background-submenu-pressed\);/,
+    )
+    expect(link).toContain('-webkit-tap-highlight-color: transparent;')
   })
 
   it('changes colour and fill with the motion tokens, so reduced motion takes the change away', () => {
@@ -259,7 +262,7 @@ describe('a sub-page link in navigation.css', () => {
   })
 
   it('leaves the focus ring to the base styles, in the colour set on the bar', () => {
-    expect(css).not.toMatch(/outline|:focus/)
+    expect(css).not.toMatch(/outline/)
   })
 
   const current = link.match(/&:is\(\[aria-current='page'\], \[aria-current='true'\]\) \{(.*)\n {4}\}/s)?.[1] ?? ''
@@ -274,17 +277,50 @@ describe('a sub-page link in navigation.css', () => {
   })
 
   it('draws the line as the underline of the text, so it stays in forced colours', () => {
-    expect(current.replace(/&:active \{[^}]*\}/, '')).not.toMatch(/border|box-shadow|background|outline/)
+    expect(current.replace(/&:is\(:active, :focus-visible\) \{[^}]*\}/, '')).not.toMatch(
+      /border|box-shadow|background|outline/,
+    )
     expect(css).not.toContain('forced-color-adjust')
   })
 
   it('keeps its line under the mouse, because the rule of the current page comes after the one of the mouse', () => {
     expect(link.indexOf("&:is([aria-current='page'], [aria-current='true'])")).toBeGreaterThan(link.indexOf('&:hover'))
-    expect(link.indexOf("&:is([aria-current='page'], [aria-current='true'])")).toBeGreaterThan(link.indexOf('&:active'))
+    expect(link.indexOf("&:is([aria-current='page'], [aria-current='true'])")).toBeGreaterThan(
+      link.indexOf('&:is(:active, :focus-visible)'),
+    )
   })
 
-  it('has no pill when pressed on the current page, where the line would drop under 3:1', () => {
-    expect(current).toMatch(/&:active \{\s*background-color: transparent;/)
+  it('has no fill on the current page, pressed or with the focus, where the line would drop under 3:1', () => {
+    expect(current).toMatch(/&:is\(:active, :focus-visible\) \{\s*background-color: transparent;/)
+  })
+})
+
+describe('a link of a menu in navigation.css', () => {
+  const link = rule('.hf-navigation-link')
+
+  it('is 0.5rem wider than its word on each side and takes it back, so the word stays where it was', () => {
+    expect(link).toContain('padding-inline: var(--hf-space-s);')
+    expect(link).toContain('margin-inline: calc(-1 * var(--hf-space-s));')
+    expect(link).toContain('border-radius: 0.5rem;')
+  })
+
+  it('gets the fill when pressed and with the focus, but not on the current page', () => {
+    expect(link).toContain(
+      "&:where(:active, :focus-visible):where(:not([aria-current='page'], [aria-current='true'])) {",
+    )
+    expect(link).toContain('background-color: var(--hf-navigation-fill);')
+    expect(link).toContain('--hf-navigation-fill: var(--hf-colour-background-footer-pressed);')
+    expect(css).toContain('--hf-navigation-fill: var(--hf-colour-background-header-pressed);')
+  })
+
+  it('turns the flash of the browser off, and fades the fill with the quick motion token', () => {
+    expect(link).toContain('-webkit-tap-highlight-color: transparent;')
+    expect(link).toContain('transition: background-color var(--hf-motion-duration-quick) var(--hf-motion-ease-change);')
+  })
+
+  it('leaves the row of a menu that scrolls room for the fill and the ring round its links', () => {
+    expect(css).toContain('--hf-navigation-row-start: calc(5px + var(--hf-space-s));')
+    expect(css).toContain('padding: 5px var(--hf-navigation-row-end) 5px var(--hf-navigation-row-start);')
   })
 })
 
@@ -375,9 +411,8 @@ describe('the main menu in navigation.css', () => {
   })
 
   it('marks the item of the current sub-page like the current page in the footer too, in the plain row', () => {
-    expect(css).toMatch(/\.hf-navigation-link \{[^}]*&:is\(\[aria-current='page'\], \[aria-current='true'\]\) \{/s)
-    expect(css).toMatch(
-      /\.hf-navigation-link \{[^}]*&:is\(\[aria-current='page'\], \[aria-current='true'\]\) \{[^}]*font-weight: var\(--hf-submenu-current-font-weight\);/s,
+    expect(rule('.hf-navigation-link')).toMatch(
+      /&:is\(\[aria-current='page'\], \[aria-current='true'\]\) \{[^}]*font-weight: var\(--hf-submenu-current-font-weight\);/,
     )
   })
 })
@@ -488,14 +523,17 @@ describe('the main menu that scrolls in navigation.css', () => {
     expect(block).toContain('min-inline-size: 100%;')
   })
 
-  it('keeps 5px round the links for the focus ring, and the margins of the row take it back', () => {
-    expect(block).toContain('padding: 5px var(--hf-navigation-row-end) 5px 5px;')
-    expect(block).toContain('margin: -5px calc(-1 * var(--hf-navigation-row-end)) -5px -5px;')
+  it('keeps room round the links for the fill and the focus ring, and the margins of the row take it back', () => {
+    expect(block).toContain('--hf-navigation-row-start: calc(5px + var(--hf-space-s));')
+    expect(block).toContain('padding: 5px var(--hf-navigation-row-end) 5px var(--hf-navigation-row-start);')
+    expect(block).toContain(
+      'margin: -5px calc(-1 * var(--hf-navigation-row-end)) -5px calc(-1 * var(--hf-navigation-row-start));',
+    )
   })
 
   it('keeps the fixed fade of a browser without scroll animations behind the last link', () => {
     expect(block).toMatch(
-      /@supports not \(animation-timeline: scroll\(\)\) \{\s*--hf-shortcuts-fade-end: calc\(var\(--hf-navigation-row-end\) - 5px\);/,
+      /@supports not \(animation-timeline: scroll\(\)\) \{\s*--hf-shortcuts-fade-end: calc\(var\(--hf-navigation-row-end\) - var\(--hf-navigation-row-start\)\);/,
     )
   })
 
