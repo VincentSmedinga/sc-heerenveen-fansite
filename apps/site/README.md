@@ -864,7 +864,7 @@ Een speler met een bekend doelpunt voor ons heeft daarnaast de pagina `/spelers/
 Per seizoen een kaart met zijn wedstrijden (`PlayerMatchSeasons`) en onder elke wedstrijd zijn minuten; `src/player-goal-list.ts` rekent uit wat erop staat.
 Op dezelfde manier heeft hij `/assists`, `/kaarten` en, als doelman of verdediger, `/de-nul` (#2526), elk alleen bij een bekend geval.
 De kaartenpagina toont ook de kaarten van 2008/09 tot en met 2013/14 uit Wikipedia (`match_unreported_cards`, #2729, #2731), van wedstrijden zonder verslag, en noemt die pagina's in de bronvermelding (`cardPageOfSeason`).
-Geen ander cijfer telt ze.
+De cijfers van de kaarten tellen ze ook (#2730): Speeltijd, Alle spelers, alle cijfers, het kerngetal en Per seizoen, elk met de opmerking dat we niet van elke wedstrijd de kaarten kennen (`readUnreportedCards` in `@fansite/db/unreported-cards`).
 Met genoeg cijfers van fans heeft hij ook `/cijfers` (#2647, `app/spelers/player-ratings-page.tsx`): elke wedstrijd met vijf cijfers of meer, per seizoen en de nieuwste eerst.
 De kaart Cijfers van de fans toont er vijf: voor een speler in de selectie van het lopende seizoen "De laatste wedstrijden", en voor elke andere speler "De beste wedstrijden", op gemiddelde, dan op aantal cijfers, dan de nieuwste (#2728).
 De kaart Cijfers van de fans linkt ernaar als er meer dan vijf zulke wedstrijden zijn, en de link terug gaat naar die kaart.
@@ -1053,6 +1053,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   De brede kolom heeft Speeltijd per speler (`AllPlayersCard`), Basisspelers per positie (`SeasonPitchCard`), Formaties (`FormationsCard`) en Cijfers van de fans (`SeasonRankingCard`), de smalle kolom Minuten, Doelmannen (`GoalkeepersCard`), Kaarten, Negentig minuten, Starters en Finishers (`RankingCard`).
   Formaties telt onze formaties in de gespeelde wedstrijden met een afgerond verslag, met de keuze van competitie (`formationsOf` in `src/formations.ts`).
   Een seizoen zonder opstellingen toont de kaart onder de zin daarover.
+  Heeft zo'n seizoen losse kaarten, dan staan onder de zin ook de kerngetallen en de kaart Kaarten.
   Assists, Betrokken bij doelpunten, Invallers die scoorden en de minuten per doelpunt staan op Doelpunten (#2311, zie _Doelpunten van de spelers_), en hun ankers op Speeltijd zijn weg, zonder alias.
   De kaarten hebben de ankers die ze op de pagina Cijfers hadden, en tellen de verslagen van de gekozen competitie (`getSeasonReportFigures`).
   Kaarten (`#kaarten`, #1893) staat op het totaal van geel en rood, met twee keer geel in een wedstrijd als een van elk, en heeft de kolommen Geel en Rood (`secondFigure` van `TopScorersTable`).
@@ -1077,6 +1078,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
 - **De regel eronder** zegt van welke seizoenen we opstellingen hebben, uit de gegevens (`lineupLine` in `src/all-time-players.ts`).
   Seizoenen die op elkaar volgen zijn één periode, en een periode die tot het lopende seizoen loopt, begint met "vanaf".
 - **Een seizoen zonder verslag** heeft de kop, de keuzes en één zin met twee links: de doelpunten van dat seizoen en het laatste seizoen met opstellingen.
+  Met losse kaarten (#2730) staan er ook de kerngetallen van de kaarten en de wedstrijden, en de kaart Kaarten.
   Een seizoen met een deel van de verslagen toont zijn kaarten, en elke kaart zegt van hoeveel wedstrijden we de cijfers niet kennen.
   Een seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`, zonder link naar alle seizoenen.
   Kunnen de verslagen niet worden gelezen, dan toont de pagina de foutpagina.

@@ -40,6 +40,7 @@ import { loadPlayerSeasonFacts, type PlayerSeasonFacts } from '#src/player-seaso
 import { PlayerEventLine, PlayerGoalLine } from '#src/PlayerGoalLine'
 import { PlayerMatchSeasons, seasonArea } from '#src/PlayerMatchSeasons'
 import { playerSeasonsCardId } from '#src/PlayerSeasonsCard'
+import { unknownCardsNote } from '#src/report-figures'
 import { playerGoalsPath, playerPlayingTimePath, playersPath, type SearchParams } from '#src/season-page'
 import { subjectSeasonHref } from '#src/season-subject'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
@@ -56,7 +57,7 @@ export const leftOutNote = 'Eigen doelpunten en doelpunten tegen ons tellen niet
 
 /** The lines of the other lists (#2526). */
 export const unknownAssistsNote = 'Niet van elk doelpunt van dit seizoen weten we wie de assist gaf.'
-export const unknownCardsNote = 'Niet van elke wedstrijd van dit seizoen kennen we de kaarten.'
+export { unknownCardsNote }
 export const unknownLineUpsNote = 'Niet van elke wedstrijd van dit seizoen kennen we de opstellingen.'
 
 const cardIcons = {

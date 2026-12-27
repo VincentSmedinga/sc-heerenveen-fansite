@@ -67,6 +67,19 @@ describe('playersWithoutMatches', () => {
     expect(sentence({ current: true, figures })?.start).toBe('Van deze spelers kennen we nog geen wedstrijden:')
   })
 
+  it('leaves out a player with a card of a match without a report (#2730)', () => {
+    const result = sentence({
+      figures: {
+        known: 8,
+        played: 10,
+        players: [played, benched],
+        unreported: { carded: new Set([2]), unattributed: { red: 0, yellow: 0 } },
+      },
+    })
+
+    expect(names(result)).toEqual(['Afwezig'])
+  })
+
   it('leaves out a player with a known goal, also without a line-up', () => {
     const result = sentence({ roster: roster([...squad.slice(0, 2), row(3, 'Cor', 'Afwezig', { scored: true })]) })
 

@@ -488,3 +488,35 @@ describe('the assists in Per seizoen under the limit (#2609)', () => {
     expect(render([season('2025/26', { assists: 0, assistsPartly: true })])).toContain('niet bekend')
   })
 })
+
+describe('a season with cards from the page of the season (#2730)', () => {
+  it('shows them, and says that we do not know the cards of every match', () => {
+    const html = render([
+      season('2011/12', {
+        cardsPartly: true,
+        goals: 0,
+        played: undefined,
+        red: 1,
+        source: 'none',
+        started: undefined,
+        yellow: 3,
+      }),
+      season('2010/11', {
+        cardsPartly: true,
+        goals: 0,
+        played: undefined,
+        red: 0,
+        source: 'none',
+        started: undefined,
+        yellow: 1,
+      }),
+    ])
+
+    expect(html).toContain('Niet van elke wedstrijd kennen we de kaarten: 2010/11 t/m 2011/12.')
+    expect(html).toContain('Alleen de doelpunten en kaarten: 2010/11 t/m 2011/12.')
+  })
+
+  it('says nothing about cards for a season with every report', () => {
+    expect(render([season('2011/12')])).not.toContain('kennen we de kaarten')
+  })
+})

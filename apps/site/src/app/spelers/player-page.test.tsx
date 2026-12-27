@@ -185,6 +185,20 @@ const cupFacts = {
   tables: [],
 }
 
+describe('the credit of the cards of matches without a report (#2730)', () => {
+  it('names the page of the season of a card on Wikipedia', async () => {
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({
+      ...cupFacts,
+      unreportedCards: [{ kind: 'geel', match: matchOf(9, 'Eredivisie'), minute: null, stoppage: null }],
+    })
+
+    const season = matchOf(9, 'Eredivisie').season
+    const [start] = season.split('/')
+
+    expect(await render()).toContain(`Sc_Heerenveen_in_het_seizoen_${start}`)
+  })
+})
+
 describe('the card Basis of bank (#1880, #2474)', () => {
   // Four matches in the Eredivisie and two in the cup: six in all, four in the Eredivisie.
   const competitions = ['Eredivisie', 'Eredivisie', 'Eredivisie', 'Eredivisie', 'KNVB Beker', 'KNVB Beker'] as const

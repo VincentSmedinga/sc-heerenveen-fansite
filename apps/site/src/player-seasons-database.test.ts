@@ -17,11 +17,14 @@ import {
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { fillLineUps } from '@fansite/db/test-line-ups'
+import { readUnreportedCards } from '@fansite/db/unreported-cards'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { cardSeasonsOf, listCount } from './player-lists'
-import { playerSeasonsOf, readPlayerSeasonFacts as readFacts } from './player-seasons'
+import { cardSeasonsOf, listCount, playerListLinks } from './player-lists'
+import { playerCompetitionOptions, playerSeasonsOf, readPlayerSeasonFacts as readFacts } from './player-seasons'
+import { playerSeasonsTable } from './PlayerSeasonsCard'
+import { getSeasonReportFigures } from './season-report-figures'
 
 let database: TestDatabase
 
@@ -321,8 +324,125 @@ describe('reading the cards of a season page (#2729)', () => {
     // The yellow and the yellow-red card are one line that counts for two.
     expect(listCount(facts, 'cards', 'all')).toBe(2)
     expect(cardSeasonsOf(facts)[0]).toMatchObject({ incomplete: true, matches: [{ events: [{ kind: 'geel-rood' }] }] })
-    // No figure of his seasons counts them.
-    expect(playerSeasonsOf(facts)[0]).toMatchObject({ red: 0, yellow: 0 })
+    // His seasons count them too (#2730): the match has one yellow and one red card.
+    expect(playerSeasonsOf(facts)[0]).toMatchObject({ cardsPartly: true, red: 1, yellow: 1 })
+    expect(playerSeasonsOf(facts, ['KNVB Beker'])[0]).toMatchObject({ cardsPartly: true })
+    expect(playerCompetitionOptions(facts)).toEqual([])
+  })
+
+  it('counts the cards of a season without a report, in the competition asked for', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Kaart' })
+
+    await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'kaart', season: '2003/04', sourceName: 'Verzonnen Kaart' })
+
+    const card = { createdAt: new Date(), name: 'Kaart', ours: true, personId }
+
+    await database.db
+      .insert(matchUnreportedCards)
+      .values({ ...card, kind: 'geel', matchId: await match('2003/04', 1, 0, 'geen') })
+
+    const facts = await readPlayerSeasonFacts(personId)
+
+    expect(playerSeasonsOf(facts)[0]).toMatchObject({ cardsPartly: true, red: 0, source: 'none', yellow: 1 })
+    expect(playerSeasonsOf(facts, ['Eredivisie'])[0]).toMatchObject({ yellow: 1 })
+    expect(playerSeasonsOf(facts, ['KNVB Beker'])[0]).toMatchObject({
+      cardsPartly: true,
+      red: undefined,
+      yellow: undefined,
+    })
+  })
+})
+
+describe('a squad player with only cards, in a season without reports (#2730)', () => {
+  it('has a table Per seizoen and the link to his cards', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Selectie' })
+
+    // In the squad, without a line-up, a goal or a table of Wikipedia.
+    await database.db
+      .insert(players)
+      .values({ inSquad: true, personId, searchTerm: 'selectie', season: '2003/04', sourceName: 'Verzonnen Selectie' })
+    await database.db.insert(matchUnreportedCards).values({
+      createdAt: new Date(),
+      kind: 'geel',
+      matchId: await match('2003/04', 1, 0, 'geen'),
+      name: 'Selectie',
+      ours: true,
+      personId,
+    })
+
+    const facts = await readPlayerSeasonFacts(personId)
+
+    expect(playerSeasonsTable(playerSeasonsOf(facts), false).columns.map(({ id }) => id)).toContain('yellow')
+    expect(playerListLinks(facts, undefined, 'verzonnen-selectie', 'all')).toEqual([
+      expect.objectContaining({ href: '/spelers/verzonnen-selectie/kaarten' }),
+    ])
+  })
+})
+
+describe('reading the cards of a season for the figures (#2730)', () => {
+  it('adds the cards of the matches without a report to those of the reports', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Beide' })
+    const [{ insertId: playerId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'beide', season: '2002/03', sourceName: 'Verzonnen Beide' })
+    const reported = await match('2002/03', 1, 0)
+    const bare = await match('2002/03', 2, 0, 'geen')
+    const appearanceId = await appear(reported, playerId, 1, true)
+
+    await database.db
+      .insert(matchCards)
+      .values({ appearanceId, kind: 'geel', matchId: reported, minute: 10, ours: true })
+    await database.db
+      .insert(matchUnreportedCards)
+      .values({ createdAt: new Date(), kind: 'geel', matchId: bare, name: 'Beide', ours: true, personId })
+    await fillLineUps(database.db, short)
+
+    const figures = await getSeasonReportFigures('2002/03', 'all')
+
+    expect(figures).toMatchObject({ known: 1, played: 2, unreported: { carded: new Set([playerId]) } })
+    expect(figures.players.find((player) => player.playerId === playerId)).toMatchObject({
+      matches: 1,
+      yellowCards: 2,
+    })
+  })
+
+  it('counts the cards of the matches without a report per player, and keeps those of no player apart', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Kaart' })
+    const [{ insertId: playerId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'kaart', season: '2003/04', sourceName: 'Verzonnen Kaart' })
+    const bare = await match('2003/04', 1, 0, 'geen')
+    const reported = await match('2003/04', 2, 0)
+    const card = { createdAt: new Date(), name: 'Kaart', ours: true, personId }
+
+    await database.db.insert(matchUnreportedCards).values([
+      { ...card, kind: 'geel', matchId: bare },
+      { ...card, kind: 'geel-rood', matchId: bare },
+      { ...card, kind: 'rood', matchId: bare, name: 'Onbekend', personId: null },
+      // Of the opponent, and of a match that has a report: neither counts.
+      { ...card, kind: 'rood', matchId: bare, ours: false },
+      { ...card, kind: 'geel', matchId: reported },
+    ])
+    // One who left the squad without a match has no page: his card counts for the team only.
+    const [{ insertId: gone }] = await database.db.insert(persons).values({ name: 'Verzonnen Vertrokken' })
+
+    await database.db
+      .insert(players)
+      .values({ inSquad: false, personId: gone, searchTerm: 'weg', season: '2003/04', sourceName: 'Vertrokken' })
+    await database.db.insert(matchUnreportedCards).values({ ...card, kind: 'geel', matchId: bare, personId: gone })
+    await fillLineUps(database.db, short)
+
+    const cards = await readUnreportedCards(database.db, '2003/04')
+
+    expect(cards?.players).toEqual([expect.objectContaining({ playerId, red: 1, yellow: 1 })])
+    expect(cards?.unattributed).toEqual({ red: 1, yellow: 1 })
+    expect(await readUnreportedCards(database.db, '2003/04', ['KNVB Beker'])).toEqual({
+      players: [],
+      unattributed: { red: 0, yellow: 0 },
+    })
+    expect(await readUnreportedCards(database.db, '2004/05')).toBeUndefined()
   })
 })
 

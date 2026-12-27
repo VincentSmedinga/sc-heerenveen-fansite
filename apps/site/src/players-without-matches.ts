@@ -58,7 +58,7 @@ export function playersWithoutMatches({
   competitions: readonly string[]
   /** Whether the season is the running one: then they have no match yet. */
   current: boolean
-  figures: Pick<ReportFigures, 'known' | 'played' | 'players'>
+  figures: Pick<ReportFigures, 'known' | 'played' | 'players' | 'unreported'>
   /** Only the goalkeepers, for the card Doelmannen. */
   keepersOnly?: boolean
   roster: SeasonRoster
@@ -82,8 +82,9 @@ export function playersWithoutMatches({
   ]
   const slugOf = new Map(roster.players.map((player) => [player.id, player.personSlug]))
   const seen = new Set([
+    // A player with a card of a match without a report did play.
     ...figures.players
-      .filter((player) => player.matches > 0)
+      .filter((player) => player.matches > 0 || figures.unreported?.carded.has(player.playerId) === true)
       .flatMap((player) =>
         keysOf({ id: player.playerId, personSlug: player.personSlug ?? slugOf.get(player.playerId) ?? null }),
       ),
