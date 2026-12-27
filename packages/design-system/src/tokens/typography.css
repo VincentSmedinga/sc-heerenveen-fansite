@@ -149,9 +149,6 @@
     /* The number in a row of key figures, the largest figure */
     --hf-key-figure-font-size: 3.25rem;
 
-    /* The figure of a record in a RecordList. */
-    --hf-record-figure-font-size: 2.75rem;
-
     /* A figure of a compact row (KeyFigures `compact`), such as on the page of a player. */
     --hf-key-figure-compact-font-size: 2rem;
 
@@ -191,6 +188,10 @@
 
     /* The term of a DescriptionList: small and quiet, and a step heavier than meta text */
     --hf-term-font-weight: 500;
+
+    /* The term of a part of a DescriptionList, in small capitals */
+    --hf-term-capitals-font-size: 0.8125rem;
+    --hf-term-capitals-letter-spacing: 0.05em;
 
     /* The menu in the header and its current item, 200 heavier */
     --hf-menu-font-weight: 500;

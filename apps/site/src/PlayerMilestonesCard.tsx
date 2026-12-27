@@ -31,7 +31,7 @@ export function PlayerMilestonesCard({
       <Heading id={playerMilestonesCardId} level={2}>
         Mijlpalen
       </Heading>
-      <DescriptionList long>
+      <DescriptionList stacked>
         {milestones.rows.map((row) => (
           <DescriptionList.Item key={row.term} term={row.term}>
             {'match' in row ? <MatchValue href={matchHref(row.match)} match={row.match} /> : row.text}

@@ -11,3 +11,4 @@
 - **Later:** zie _De naam in een beschrijvingslijst heeft gewicht 500_, _De naam in een lijst zegt alleen waar het antwoord over gaat_ en _Korte paren staan ook op een telefoon naast elkaar_: de kaart Strafschoppen zet haar twee paren naast elkaar.
   De waarde blijft in de maat en het gewicht van gewone tekst.
 - **Later:** zie _Records staan met een groot getal in een `RecordList`_ (23 december 2026): "Records" bij de spelers is nu een `RecordList` en geen `DescriptionList`.
+- **Later:** zie _Een lijst in onderdelen toont de naam in kleine kapitalen onder een lijn_ (27 december 2026, #2760): "Records" bij de spelers is weer een `DescriptionList`, en elke `stacked` lijst heeft de naam in kleine kapitalen.

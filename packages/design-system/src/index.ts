@@ -76,7 +76,12 @@ export type {
   DataTableTextRow,
 } from './components/data-table/DataTable'
 export { DescriptionList } from './components/description-list/DescriptionList'
-export type { DescriptionListItemProps, DescriptionListProps } from './components/description-list/DescriptionList'
+export type {
+  DescriptionListItemProps,
+  DescriptionListProps,
+  DescriptionListRecordProps,
+  RecordHolder,
+} from './components/description-list/DescriptionList'
 export { Disclosure, disclosureAppearances } from './components/disclosure/Disclosure'
 export type { DisclosureProps } from './components/disclosure/Disclosure'
 export { DiscussionItem } from './components/discussion-item/DiscussionItem'
@@ -295,8 +300,6 @@ export { RadioGroup } from './components/radio-group/RadioGroup'
 export type { RadioGroupOption, RadioGroupProps } from './components/radio-group/RadioGroup'
 export { ratingGrades, RatingScale } from './components/rating-scale/RatingScale'
 export type { RatingScaleProps } from './components/rating-scale/RatingScale'
-export { RecordList } from './components/record-list/RecordList'
-export type { ListedRecord, RecordHolder, RecordListProps } from './components/record-list/RecordList'
 export { RecordTable } from './components/record-table/RecordTable'
 export type { RecordTableProps, RecordTableRow } from './components/record-table/RecordTable'
 export { RefereeList } from './components/referee-list/RefereeList'

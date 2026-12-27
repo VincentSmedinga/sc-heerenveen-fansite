@@ -7,3 +7,4 @@
 - **Alternatieven:** nooit een lijn boven de eerste rij; alleen een lijn als de lijst op andere inhoud volgt.
 - **Later:** zie _De lijnen onder een doelpuntenmaker volgen het getinte blok, zonder lijn boven de eerste wedstrijd_ (13 december 2026, #2087): in het getinte blok onder een doelpuntenmaker heeft de eerste rij geen lijn.
 - **Later:** zie _Records staan met een groot getal in een `RecordList`_ (23 december 2026): een `RecordList` heeft alleen lijnen tussen twee records, niet boven het eerste.
+- **Later:** zie _Een lijst in onderdelen toont de naam in kleine kapitalen onder een lijn_ (27 december 2026, #2760): de uitzondering geldt nu voor de houders van een record, niet voor records.

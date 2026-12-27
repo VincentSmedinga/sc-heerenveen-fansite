@@ -1,10 +1,35 @@
+import type { ReactNode } from 'react'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { Card } from '../card/Card'
+import { Heading } from '../heading/Heading'
+import { Link } from '../link/Link'
 import { Match } from '../match/Match'
 import { PlayerName } from '../player-name/PlayerName'
+import { ShortMatch } from '../short-match/ShortMatch'
 import { Text } from '../text/Text'
 import { DescriptionList } from './DescriptionList'
+
+const inCard = (list: ReactNode) => (
+  <Card aria-labelledby="feiten" surface="soft">
+    <Heading id="feiten" level={2}>
+      Cijfers
+    </Heading>
+    {list}
+  </Card>
+)
+
+const player = (givenName: string, surname: string) => <PlayerName givenName={givenName} surname={surname} />
+
+/** The match of a holder with its day after it, outside the link. */
+const matchLine = (opponent: string, home: boolean, goalsFor: number, goalsAgainst: number, day: string) => (
+  <>
+    <ShortMatch goalsAgainst={goalsAgainst} goalsFor={goalsFor} home={home} href="#wedstrijd" opponent={opponent} />
+    <span>{day}</span>
+  </>
+)
 
 const meta = preview.meta({
   component: DescriptionList,
@@ -12,15 +37,12 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Een beschrijvingslijst zet een paar korte feiten naast elkaar als paren van een term en een omschrijving, zoals de competitie en het stadion van een wedstrijd.',
-          'Kies hem voor feiten die elk een naam hebben; een rij dingen zonder naam is een `List`, en cijfers in kolommen zijn een `DataTable`.',
-          'De term is klein, grijs en medium, en de omschrijving heeft het gewicht van gewone tekst. Alleen in de variant met de term links en de waarde rechts is de waarde een getal aan het eind van een rij, en dus op het gewicht van een getal.',
-          'Een term zegt alleen waar het antwoord over gaat: een getal, een datum of een speler staat in de omschrijving.',
-          'Kies de variant voor korte paren, zoals twee cijfers, als ze ook op een telefoon naast elkaar moeten staan.',
-          'Kies de variant voor lange waarden, zoals een dag met een wedstrijd, als er hoogstens een paar kolommen naast elkaar passen.',
-          'Onder elkaar staat boven elk paar een dunne lijn, ook boven het eerste, met de krappe maat van de meeste lijsten.',
-          'Kies hem onder elkaar voor een naam boven een waarde, ook als de waarde een zin, een speler of een wedstrijd is: zo hoort een schermlezer wat bij elkaar hoort. Zet een waarde in de maat van gewone tekst in een `Text`, en geef een paar dat niets te tonen heeft, zoals "Nog geen", de eigenschap `empty`. `ShortFact` is er voor een regel zonder naam.',
-          'Elk paar is een `DescriptionList.Item`, dat alleen in een beschrijvingslijst werkt.',
+          'Een beschrijvingslijst zet korte feiten neer als paren van een term en een omschrijving, zodat een schermlezer hoort wat bij elkaar hoort. Een rij dingen zonder naam is een `List`, en cijfers in kolommen zijn een `DataTable`.',
+          'Kies kolommen voor een paar feiten die naast elkaar passen, zoals de competitie en het stadion van een wedstrijd, en de smalle kolommen voor twee korte cijfers die ook op een telefoon naast elkaar moeten staan.',
+          'Kies rijen, met de term links en de waarde rechts, voor korte termen met korte waarden zoals cijfers.',
+          'Kies onderdelen (onder elkaar) voor een naam boven een waarde, ook als de waarde een zin, een speler of een wedstrijd is. Elk paar is dan een eigen onderdeel van de kaart.',
+          'Een term zegt alleen waar het antwoord over gaat: een getal, een datum of een speler staat in de omschrijving. Een paar dat niets te tonen heeft, zoals "Nog geen", krijgt `empty`.',
+          'Een record is een `DescriptionList.Record` in een lijst met onderdelen: het cijfer, en direct daaronder wie het heeft.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -65,37 +87,21 @@ export const Short = meta.story({
   ),
 })
 
-export const Long = meta.story({
-  name: 'Lange waarden in twee kolommen, op een telefoon in één',
-  render: () => (
-    <DescriptionList long>
-      <DescriptionList.Item term="Debuut">
-        22 aug 1998 · <a href="#debuut">Testclub uit 3–0</a>
-      </DescriptionList.Item>
-      <DescriptionList.Item term="Basisdebuut">
-        14 nov 1998 · <a href="#basisdebuut">Voorbeeld United thuis 1–1</a>
-      </DescriptionList.Item>
-      <DescriptionList.Item term="Laatste wedstrijd">
-        28 mei 2006 · <a href="#laatste">Testdorp FC thuis 1–3</a>
-      </DescriptionList.Item>
-    </DescriptionList>
-  ),
-})
-
 export const Stacked = meta.story({
-  name: 'Onder elkaar, voor een zijkolom',
-  render: () => (
-    <DescriptionList stacked>
-      <DescriptionList.Item term="Eerste doelpunt">
-        4 februari 2003, uit bij Stormvogels Telstar (1–3)
-      </DescriptionList.Item>
-      <DescriptionList.Item term="Vaakst bediend door">Richard Knopper, 3 assists</DescriptionList.Item>
-    </DescriptionList>
-  ),
+  name: 'Onderdelen van een kaart',
+  render: () =>
+    inCard(
+      <DescriptionList stacked>
+        <DescriptionList.Item term="Eerste doelpunt">
+          4 februari 2003, uit bij Stormvogels Telstar (1–3)
+        </DescriptionList.Item>
+        <DescriptionList.Item term="Vaakst bediend door">Richard Knopper, 3 assists</DescriptionList.Item>
+      </DescriptionList>,
+    ),
 })
 
 export const Aligned = meta.story({
-  name: 'Naam links, waarde rechts, voor een zijkolom',
+  name: 'Rijen met de naam links en de waarde rechts',
   render: () => (
     <DescriptionList aligned stacked>
       <DescriptionList.Item term="Spelers">28</DescriptionList.Item>
@@ -160,4 +166,77 @@ export const WithMatches = meta.story({
       </DescriptionList.Item>
     </DescriptionList>
   ),
+})
+
+export const RecordOneHolder = meta.story({
+  name: 'Een record met één houder',
+  render: () =>
+    inCard(
+      <DescriptionList stacked>
+        <DescriptionList.Record
+          figure="5"
+          holders={[
+            {
+              detail: matchLine('Voorbeeld United', false, 5, 0, '10 dec 2011'),
+              key: 'a',
+              name: player('Test', 'Speler'),
+            },
+          ]}
+          term="Meeste doelpunten in één wedstrijd"
+          word="doelpunten"
+        />
+      </DescriptionList>,
+    ),
+})
+
+export const RecordMoreHolders = meta.story({
+  name: 'Een record met meer houders',
+  render: () =>
+    inCard(
+      <DescriptionList stacked>
+        <DescriptionList.Record
+          figure="1’"
+          figureSpoken="minuut 1"
+          holders={[
+            { detail: matchLine('Testclub', false, 3, 1, '19 mrt 1993'), key: 'a', name: player('Snelle', 'Speler') },
+            {
+              detail: matchLine('Proefstad United', true, 6, 0, '25 mei 2003'),
+              key: 'b',
+              name: player('Proef', 'van der Veld'),
+            },
+          ]}
+          term="Snelste doelpunt"
+        />
+      </DescriptionList>,
+    ),
+})
+
+export const RecordSeason = meta.story({
+  name: 'Een record van een seizoen',
+  render: () =>
+    inCard(
+      <DescriptionList stacked>
+        <DescriptionList.Record
+          figure="31"
+          holders={[{ detail: <Link href="#seizoen">seizoen 1999/00</Link>, key: 'a', name: player('Test', 'Speler') }]}
+          term="Meeste doelpunten in één seizoen"
+          word="doelpunten"
+        />
+      </DescriptionList>,
+    ),
+})
+
+export const RecordCareer = meta.story({
+  name: 'Een record van een loopbaan',
+  render: () =>
+    inCard(
+      <DescriptionList stacked>
+        <DescriptionList.Record
+          figure="306"
+          holders={[{ detail: '1996–2009', key: 'a', name: <Link href="#speler">{player('Test', 'Keeper')}</Link> }]}
+          term="Meeste wedstrijden"
+          word="wedstrijden"
+        />
+      </DescriptionList>,
+    ),
 })
