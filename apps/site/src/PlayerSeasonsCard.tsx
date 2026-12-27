@@ -209,7 +209,8 @@ export function playerSeasonsNotes(
   }
   const seasonsFrom = (source: PlayerSeason['source']) => seasons.filter((season) => season.source === source)
   const lines = [
-    ['Alleen de doelpunten', seasonsFrom('none')],
+    ['Alleen de doelpunten', seasonsFrom('none').filter((season) => !season.cardsPartly)],
+    ['Alleen de doelpunten en kaarten', seasonsFrom('none').filter((season) => season.cardsPartly)],
     [league ? 'Geen cijfers per competitie' : 'Cijfers van Wikipedia', seasonsFrom('wikipedia')],
   ] as const
 
@@ -225,6 +226,11 @@ export function playerSeasonsNotes(
   }
   if (shown.includes('assists') && seasons.some((season) => season.assistsPartly)) {
     notes.push(partlyAssistsNote)
+  }
+  const carded = seasons.filter((season) => season.cardsPartly)
+
+  if ((shown.includes('yellow') || shown.includes('red')) && carded.length > 0) {
+    notes.push(`Niet van elke wedstrijd kennen we de kaarten: ${seasonRanges(carded.map(({ season }) => season))}.`)
   }
 
   return notes

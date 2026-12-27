@@ -132,8 +132,11 @@ export function seasonFigureTable(
         yellowCards: value(yellow),
       }
 
+      // A player with only cards of matches without a report: the other figures are unknown.
+      const cardsOnly = stats.matches === 0 && choice.unreported?.carded.has(stats.playerId) === true
+
       return {
-        figures,
+        figures: cardsOnly ? onlyCards(figures) : figures,
         id: stats.playerId,
         name: stats.name,
         sortName: sortNameOf(stats),
@@ -144,6 +147,17 @@ export function seasonFigureTable(
 
   return { columns, rows }
 }
+
+/** The figures with every one but the cards unknown; a player who is no keeper stays one. */
+const onlyCards = (figures: SeasonFigureRow['figures']) =>
+  Object.fromEntries(
+    seasonFigureColumns.map((column) => [
+      column,
+      column === 'yellowCards' || column === 'redCards' || figures[column].status === 'no-keeper'
+        ? figures[column]
+        : unknown,
+    ]),
+  ) as SeasonFigureRow['figures']
 
 /** The minutes per goal of a player, as the card has them. */
 function minutesPerGoal(stats: PlayerReportStats): SeasonFigure {

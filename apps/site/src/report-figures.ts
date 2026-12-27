@@ -1,4 +1,5 @@
 import type { PlayerReportStats } from '@fansite/db/match-reports'
+import type { CardTotals, UnreportedSeasonCards } from '@fansite/db/unreported-cards'
 import type { PlayerFiguresRow, TopScorersTableMatch, TopScorersTableRow } from '@fansite/design-system'
 
 import { formatNumber } from '@fansite/design-system/number'
@@ -70,6 +71,65 @@ export type ReportFigures = {
   players: PlayerReportStats[]
   /** Whether any match of the season has a report that counts, whatever the choice is. */
   seasonHasReports: boolean
+  /**
+   * Set when the season has cards of matches without a report (#2730), in any competition. The
+   * cards of the players in `players` include those of the choice. `carded` are the players who
+   * got one of them, and `unattributed` the cards of a name that is no player of the season.
+   */
+  unreported?: { carded: ReadonlySet<number>; unattributed: CardTotals }
+}
+
+/** The sentence of a figure of cards when we may miss some (#2526, #2730). */
+export const unknownCardsNote = 'Niet van elke wedstrijd van dit seizoen kennen we de kaarten.'
+
+/**
+ * Whether the cards of the figures come partly from the pages of the seasons, so that we may
+ * miss some: the season has such cards and a match of the choice has no report that counts.
+ */
+export const cardsPartly = ({ known, played, unreported }: Pick<ReportFigures, 'known' | 'played' | 'unreported'>) =>
+  unreported !== undefined && known < played
+
+/**
+ * The players of the reports with the cards of the matches without one added (#2730). A player
+ * with only such a card gets an entry without a match, a goal or a minute.
+ */
+export function withUnreportedCards(
+  players: readonly PlayerReportStats[],
+  cards: UnreportedSeasonCards,
+): PlayerReportStats[] {
+  const extra = new Map(cards.players.map((player) => [player.playerId, player]))
+  const added = players.map((stats) => {
+    const found = extra.get(stats.playerId)
+
+    extra.delete(stats.playerId)
+
+    return found === undefined
+      ? stats
+      : { ...stats, redCards: stats.redCards + found.red, yellowCards: stats.yellowCards + found.yellow }
+  })
+
+  return [
+    ...added,
+    ...[...extra.values()].map(({ red, yellow, ...player }) => ({
+      ...player,
+      assistMatches: [],
+      assists: 0,
+      cleanSheets: 0,
+      goals: 0,
+      goalsWithoutAssist: 0,
+      matches: 0,
+      minutes: 0,
+      penalties: 0,
+      redCards: red,
+      starts: 0,
+      substitutedOff: 0,
+      substituteGoals: 0,
+      substituteMatches: [],
+      substitutions: 0,
+      wholeMatches: 0,
+      yellowCards: yellow,
+    })),
+  ]
 }
 
 /**

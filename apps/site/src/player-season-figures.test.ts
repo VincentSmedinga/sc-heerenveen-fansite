@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { ReportFigures } from './report-figures'
 
 import { seasonFigureTable } from './player-season-figures'
-import { figuresData, noReports, reportPlayer } from './test-report-figures'
+import { figuresData, noReports, onlyCardFigures, reportPlayer } from './test-report-figures'
 
 const value = (figure: unknown) => (figure as { value?: number }).value
 const rowOf = (figures: ReportFigures, id: number, season: ReportFigures = figures) =>
@@ -156,5 +156,18 @@ describe('the column Minuten per doelpunt', () => {
       reason: 'de verslagen dekken minder dan de helft van de wedstrijden',
     })
     expect(table.rows.find((row) => row.id === 1)?.figures.minutesPerGoal).toEqual({ status: 'unknown' })
+  })
+})
+
+describe('a player with only cards of matches without a report (#2730)', () => {
+  it('has his cards and no other figure', () => {
+    const { figures } = rowOf(onlyCardFigures, 9)
+
+    expect(value(figures.yellowCards)).toBe(2)
+    expect(value(figures.redCards)).toBe(0)
+    expect(figures.minutes).toEqual({ status: 'unknown' })
+    expect(figures.matches).toEqual({ status: 'unknown' })
+    expect(figures.goals).toEqual({ status: 'unknown' })
+    expect(figures.cleanSheets).toEqual({ status: 'no-keeper' })
   })
 })

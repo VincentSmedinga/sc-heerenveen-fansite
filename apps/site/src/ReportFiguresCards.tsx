@@ -24,6 +24,7 @@ import { PlayersWithoutMatches } from './PlayersWithoutMatches'
 import {
   assistCountsOf,
   assistsKnownEnough,
+  cardsPartly,
   figureRows,
   goalkeeperRows,
   maxMinutesSentence,
@@ -32,6 +33,7 @@ import {
   type RankedFigure,
   rankedPlaces,
   substituteGoalsSentence,
+  unknownCardsNote,
   whoPlayed,
   withPlayingTimeShares,
   withRowMatches,
@@ -275,6 +277,7 @@ export function AllPlayersCard({
       )}
       <PlayersWithoutMatches without={without} />
       <Footing figures={figures} what="de spelers" />
+      {cardsPartly(figures) ? <DataLine missing={[unknownCardsNote]} /> : null}
       {players.length === 0 ? null : (
         <CardLink
           data-hf-card-share-skip=""
@@ -361,6 +364,8 @@ export function RankingCard({
   }
 
   const words: Ranking = rankings[figure]
+  // Cards from the pages of the seasons: we may miss some, so no card is not "none" (#2730).
+  const partly = figure === 'cards' && cardsPartly(figures)
   const ranked = rankedPlaces(figures.players, figure, true)
   const { total } = ranked
   const shown = words.shares ? withPlayingTimeShares(ranked.rows, figures.maxMinutes) : ranked.rows
@@ -385,7 +390,13 @@ export function RankingCard({
         {words.heading}
       </Heading>
       {total === 0 ? (
-        <Text>{seasonOnImage === undefined ? words.empty : words.emptyOver(seasonOnImage)}</Text>
+        <Text>
+          {partly
+            ? 'We kennen geen kaarten van onze spelers.'
+            : seasonOnImage === undefined
+              ? words.empty
+              : words.emptyOver(seasonOnImage)}
+        </Text>
       ) : (
         <>
           {named === 0 && !words.lineAlways ? null : (
@@ -404,7 +415,7 @@ export function RankingCard({
           {words.note === undefined ? null : <Text appearance="meta">{words.note(figures)}</Text>}
         </>
       )}
-      <Footing figures={figures} what={words.unknown} />
+      {partly ? <DataLine missing={[unknownCardsNote]} /> : <Footing figures={figures} what={words.unknown} />}
       {total === 0 ? null : <AllPlayersLink competition={competition} figure={figure} season={season} />}
     </Card>
   )
