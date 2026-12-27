@@ -16,6 +16,7 @@ import {
   standings,
   statsApiReportSource,
 } from '@fansite/db/schema'
+import { seasonOf } from '@fansite/db/season'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { fillLineUps } from '@fansite/db/test-line-ups'
 import { readUnreportedCards } from '@fansite/db/unreported-cards'
@@ -551,6 +552,35 @@ describe('reading the matches of the club in a season (#2784)', () => {
     expect(playerSeasonsOf(facts)[0]?.club).toMatchObject({ absent: 0, played: 2, reported: 1 })
     // The card is of all competitions, so a choice of one has no matches of the club.
     expect(playerSeasonsOf(facts, ['Eredivisie'])[0]?.club).toBeUndefined()
+    await database.db.delete(standings)
+  })
+})
+
+describe('the season that is going on (#2784)', () => {
+  it('has no gap, although its league table counts more matches than we have', async () => {
+    const current = seasonOf(new Date())
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Nu' })
+
+    await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'nu', season: current, sourceName: 'Verzonnen Nu' })
+    await match(current, 1, 0)
+    await database.db.insert(standings).values({
+      club: 'sc Heerenveen',
+      drawn: 0,
+      goalDifference: 0,
+      goalsAgainst: 0,
+      goalsFor: 0,
+      lost: 0,
+      played: 5,
+      points: 0,
+      position: 1,
+      season: current,
+      validOn: '2004-05-01',
+      won: 5,
+    })
+
+    expect((await readPlayerSeasonFacts(personId)).clubSeasons).toEqual([{ played: 1, season: current, toPlay: 0 }])
     await database.db.delete(standings)
   })
 })

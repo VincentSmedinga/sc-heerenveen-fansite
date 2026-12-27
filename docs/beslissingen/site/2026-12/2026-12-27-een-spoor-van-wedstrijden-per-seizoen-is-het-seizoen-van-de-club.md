@@ -10,6 +10,7 @@
     Komt zijn aantal uit de tabel van Wikipedia, dan zijn die wedstrijden niet nog eens onbekend.
   - **Geen spoor:** telt de eindstand meer competitiewedstrijden dan we hebben, dan staat er alleen zijn aantal, en de zin over de ontbrekende uitslagen.
     Nu is dat 1991/92.
+    Het lopende seizoen valt hier niet onder: zijn stand komt los van onze uitslagen binnen en kan even voorlopen, en een spoor met het hele programma blijft kloppen.
   - **Volle balk bij Minuten:** 100% van de speeltijd.
 - **Waarom:** dan zie je hoeveel van het seizoen hij speelde, en lijkt een gat in onze gegevens niet op een gemiste wedstrijd.
 - **Alternatieven:** afzetten tegen zijn eigen drukste seizoen; alleen een zin onder de kaart; een spoor van alleen de wedstrijden met een opstelling; bij een onvolledig seizoen het hele seizoen met een onbekend deel; bij Minuten de nummer één de balk laten vullen.
