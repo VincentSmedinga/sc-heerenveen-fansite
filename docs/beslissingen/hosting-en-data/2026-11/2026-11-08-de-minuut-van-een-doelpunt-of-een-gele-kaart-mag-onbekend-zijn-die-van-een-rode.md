@@ -34,3 +34,4 @@
   Een rode kaart zonder minuut zou de speelminuten van een speler onbekend maken.
 - **Alternatieven:** kaarten zonder minuut overslaan (verliest 793 gele kaarten, dus de kaarten per speler kloppen niet); minuut 1 of 0 als plaatsvervanger (valse gegevens); de balk van het wedstrijdverloop toch tonen met de doelpunten die een minuut hebben (de balk zou niet bij de uitslag passen); een doelpunt zonder minuut in de tweede helft zetten (dat zegt iets wat niemand weet).
 - **Later:** zie _Een wedstrijd telt in Doelpunten per kwartier pas als van elk doelpunt de minuut bekend is_ in `redactie/` (30 november 2026): de tellingen per kwartier en de late doelpunten slaan de hele wedstrijd over, niet alleen het doelpunt.
+- **Later:** zie _Kaarten zonder opstelling staan in een eigen tabel_ (27 december 2026): in `match_unreported_cards` mag ook de minuut van een rode kaart leeg zijn.

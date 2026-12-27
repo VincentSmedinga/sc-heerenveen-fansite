@@ -11,6 +11,7 @@ import {
   matchGoals,
   matchReports,
   matchSubstitutions,
+  matchUnreportedCards,
   persons,
   players,
   playerSeasonStats,
@@ -18,7 +19,7 @@ import {
 import { nameInFront, shownAppearanceName } from '@fansite/db/shown-name'
 import { tookPart } from '@fansite/db/took-part'
 import { cardsCounted, minutesPlayed } from '@fansite/shared/match-report'
-import { and, count, countDistinct, eq, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm'
+import { and, asc, count, countDistinct, eq, inArray, isNotNull, isNull, ne, not, or, sql } from 'drizzle-orm'
 import { cache } from 'react'
 
 import { type CompetitionChoice, countsFor, optionsOf } from './competition'
@@ -219,6 +220,10 @@ export type PlayerSeasonFacts = {
    * how many of those have an assist (`assisted`). A test that doesn't need it leaves it out.
    */
   teamAssists?: readonly TeamAssists[]
+  /**
+   * His cards in matches without a report (see `UnreportedCard`); left out when he has none.
+   */
+  unreportedCards?: readonly UnreportedCard[]
 }
 
 /** One appearance of the player in a match whose report counts (`countsForPlayers`). */
@@ -264,6 +269,12 @@ export type TeamAssists = {
   known: number
   season: string
 }
+
+/**
+ * A card of a match without a report that counts, from the page of its season on Wikipedia
+ * (#2729). It is on the list of cards only: no figure counts it.
+ */
+export type UnreportedCard = AppearanceCard & { match: CareerMatch }
 
 /** His goals for us over all his seasons, or undefined when we may miss one (#2444). */
 export function completeGoalsOf({ goals, matchCounts, players: rows }: PlayerSeasonFacts): number | undefined {
@@ -550,6 +561,7 @@ export async function readPlayerSeasonFacts(
     clubMatches,
     gaps,
     teamGoals,
+    unreported,
   ] = await Promise.all([
     db
       .select({
@@ -690,6 +702,26 @@ export async function readPlayerSeasonFacts(
       .from(matchGoals)
       .innerJoin(matches, eq(matches.id, matchGoals.matchId))
       .where(and(played, countsForPlayers(), eq(matchGoals.ours, true), eq(matchGoals.ownGoal, false))),
+    // His cards in the matches without a report that counts; a match with one has them there.
+    db
+      .select({
+        ...matchColumns,
+        kind: matchUnreportedCards.kind,
+        minute: matchUnreportedCards.minute,
+        stoppage: matchUnreportedCards.stoppageMinutes,
+      })
+      .from(matchUnreportedCards)
+      .innerJoin(matches, eq(matches.id, matchUnreportedCards.matchId))
+      .innerJoin(clubs, eq(clubs.id, matches.clubId))
+      .where(
+        and(
+          played,
+          not(countsForPlayers()),
+          eq(matchUnreportedCards.ours, true),
+          eq(matchUnreportedCards.personId, personId),
+        ),
+      )
+      .orderBy(asc(matchUnreportedCards.id)),
   ])
   const cardsOf = (id: number) => cards.filter((card) => card.appearanceId === id).map((card) => card.kind)
   const wentOff = new Set(substitutions.map((row) => row.outId))
@@ -800,6 +832,16 @@ export async function readPlayerSeasonFacts(
     })),
     tables: [...tableSeasons.values()],
     teamAssists: teamAssistsOf(teamGoals),
+    ...(unreported.length === 0
+      ? {}
+      : {
+          unreportedCards: unreported.map((card) => ({
+            kind: card.kind,
+            match: matchOf(card),
+            minute: card.minute,
+            stoppage: card.stoppage,
+          })),
+        }),
   }
 }
 

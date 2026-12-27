@@ -1287,6 +1287,26 @@ De site toont ze nog niet; dat is #2190.
   Het logboek zegt `Missed penalties: N got a person through the page of the player, M left without (nobody has the page).`
 - `pnpm run import:status` noemt per seizoen met gemiste strafschoppen hoeveel het er zijn, hoeveel van ons en hoeveel zonder persoon: `Missed penalties 2009/10: 4, 2 of ours and 2 of the opponent, 4 without a person`.
 
+### De kaarten van de seizoenspagina's
+
+Van 2010/11 tot en met 2013/14 hebben we geen wedstrijdverslagen.
+De kaarten van onze spelers staan op de Nederlandse seizoenspagina van de club (`Sc Heerenveen in het seizoen 2010/11 (mannen)`), in de kolom Kaarten van elke tabel met wedstrijden.
+_Import seasons_ bewaart ze in `match_unreported_cards` (#2729), na de opstellingen (`importSeasonCards` in [`src/import-season-cards.ts`](src/import-season-cards.ts)).
+
+- Alleen onze kaarten: vriendschappelijke wedstrijden en tegenstanders niet.
+- `{{Gele kaart|78}}` en `{{Rode kaart|0|85}}` zijn de sjablonen.
+  Bij `Rode kaart` is de eerste parameter het aantal gele kaarten daarvoor; bij twee gele kaarten is de tweede `geel-rood`.
+  Een eerste parameter boven de twee is de minuut van de eerste gele kaart.
+- De wedstrijd is die van de competitie, thuis of uit, tegen die club.
+  De dag beslist alleen bij twee zulke wedstrijden, of als we de clubnaam niet kennen.
+- De speler komt uit de selectie van dat seizoen, zoals bij een doelpuntenmaker.
+  Past de naam bij niemand of bij meer dan één speler, dan krijgt de kaart geen persoon, en het log noemt haar.
+- Op 18 december 2010 herhaalt de pagina de regel van 12 december; die kaarten slaan we over.
+- De rijen van een wedstrijd zijn wat de pagina nu zegt: een tweede import verandert niets.
+  Een wedstrijd met een verslag met onze elf basisspelers heeft geen rij.
+  Een wedstrijd die de pagina niet noemt of waarvan de cel niet te lezen is, houdt haar rijen.
+  Heeft de pagina geen enkele kaart meer, dan blijft alles staan.
+
 ### De personen van de doelpuntenmakers
 
 Elke speler die een doelpunt maakte of in de selectie staat, van ons en van de tegenstander, is een persoon in `persons` met een eigen `id` (zie de [README van `@fansite/db`](../../packages/db/README.md), _De tabellen `persons` en `person_pages`_).

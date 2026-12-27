@@ -27,6 +27,7 @@
 // are not what this reader knows gives an `error`, never a guess, so the import keeps what it
 // has. The reader takes text and writes nothing; the import calls it (see `SeasonSquad`).
 import { playerNameMaxLength } from '@fansite/db/schema'
+import { clubSeasonPageTitle } from '@fansite/db/season'
 
 import type { SeasonPlayer, SeasonSquad } from './season-squad.ts'
 
@@ -188,9 +189,7 @@ export function readSeasonTransfers(text: string): SeasonSquad {
 
 /** The title of the page of a season from 2007/08 on: the same as for the squad. */
 export function transfersPageTitle(season: string): string {
-  return season === '2006/07'
-    ? `Sc Heerenveen in het seizoen ${season}`
-    : `Sc Heerenveen in het seizoen ${season} (mannen)`
+  return clubSeasonPageTitle(season)
 }
 
 /** Adds a player, or keeps the first row of a player who is in more than one list. */

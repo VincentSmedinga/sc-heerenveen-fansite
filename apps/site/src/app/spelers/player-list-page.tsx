@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 
-import { seasonOf } from '@fansite/db/season'
+import { clubSeasonPageTitle, seasonOf } from '@fansite/db/season'
 import { Heading, Link, Page, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { notFound, permanentRedirect } from 'next/navigation'
@@ -222,7 +222,16 @@ export async function PlayerListPageView({
   const chosen = options.includes(asked) ? asked : 'all'
   const { cards, seasons } = list.read(facts, chosen)
   const addresses = await readMatchAddresses(seasons.filter(({ matches }) => matches.length > 0).map((s) => s.season))
-  const credit = await readPlayerCredit(page, undefined, facts.fromStatsApi === true)
+  // The seasons of which the list shows a card of a season page, for the credit (#2729).
+  const shown = new Set(seasons.filter(({ matches }) => matches.length > 0).map(({ season }) => season))
+  const cardArticles =
+    kind === 'cards'
+      ? [...new Set((facts.unreportedCards ?? []).map(({ match }) => match.season))]
+          .filter((season) => shown.has(season))
+          .sort()
+          .map(clubSeasonPageTitle)
+      : []
+  const credit = await readPlayerCredit(page, undefined, facts.fromStatsApi === true, undefined, cardArticles)
   const seasonLink = {
     href: subjectSeasonHref({
       competition: chosen,
@@ -237,6 +246,7 @@ export async function PlayerListPageView({
   const competitions = [
     ...facts.goals.map(({ competition }) => competition),
     ...facts.appearances.map(({ match }) => match.competition),
+    ...(facts.unreportedCards ?? []).map(({ match }) => match.competition),
   ]
 
   return (
