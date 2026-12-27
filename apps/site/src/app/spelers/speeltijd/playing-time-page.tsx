@@ -5,6 +5,7 @@ import { Text } from '@fansite/design-system'
 import { cache } from 'react'
 
 import { lineupLine } from '#src/all-time-players'
+import { cardPagesOf } from '#src/card-pages'
 import { type CompetitionChoice, competitionParam, competitionQuery, parseCompetition } from '#src/competition'
 import { whateverChosen } from '#src/DataLine'
 import { reasonOf } from '#src/errors'
@@ -157,6 +158,7 @@ const readPlayingTimePage = cache(
     const credit = (
       <SourceCredit
         edited={data.edited}
+        extraPages={figures.unreported === undefined ? [] : cardPagesOf([season])}
         fromStatsApi={figures.fromStatsApi === true}
         pages={data.pages}
         season={data.season}

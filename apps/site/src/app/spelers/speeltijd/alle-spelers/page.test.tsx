@@ -274,6 +274,7 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     expect(namesOf(html)).toEqual(['Jan Kaart'])
     expect(html).toContain('Niet van elke wedstrijd van dit seizoen kennen we de kaarten.')
     expect(html).not.toContain('Op basis van 0')
+    expect(html).toContain('href="https://nl.wikipedia.org/wiki/Sc_Heerenveen_in_het_seizoen_2026/27_(mannen)"')
     expect(html).toContain('href="/spelers/speeltijd#kaarten"')
     // Without ?sorteer= the link back goes to the card Kaarten too: the season has no other.
     expect(await render()).toContain('href="/spelers/speeltijd#kaarten"')

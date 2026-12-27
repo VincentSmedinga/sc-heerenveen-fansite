@@ -437,6 +437,32 @@ describe('the page /spelers/speeltijd', () => {
     expect(cardText(html, 'kaarten')).toContain('Niet van elke wedstrijd van dit seizoen kennen we de kaarten.')
     expect(cardText(html, 'kaarten')).not.toContain('ontbreekt')
     expect(html).toContain('sorteer=geel')
+    // The page of the season on Wikipedia that the cards come from is credited.
+    expect(html).toContain('href="https://nl.wikipedia.org/wiki/Sc_Heerenveen_in_het_seizoen_2026/27_(mannen)"')
+  })
+
+  it('says on the cards of a season with a part of the reports that we may miss some (#2730)', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({
+      ...figuresData,
+      unreported: { carded: new Set(), unattributed: { red: 0, yellow: 0 } },
+    })
+
+    const html = await render()
+    const note = 'Niet van elke wedstrijd van dit seizoen kennen we de kaarten.'
+
+    expect(cardText(html, 'kaarten')).toContain(note)
+    expect(cardText(html, 'speeltijd-per-speler')).toContain(note)
+    expect(html).toContain('Sc_Heerenveen_in_het_seizoen_2026/27_(mannen)')
+  })
+
+  it('has no figure of nought cards in a choice of which we know none (#2730)', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({
+      ...onlyCardFigures,
+      players: [],
+      unreported: { carded: new Set(), unattributed: { red: 0, yellow: 0 } },
+    })
+
+    expect(figuresOf(await render()).join()).not.toContain('kaarten')
   })
 
   it('does not say that nobody got a card when the choice has none that we know (#2730)', async () => {

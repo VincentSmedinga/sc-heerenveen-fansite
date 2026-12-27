@@ -29,6 +29,7 @@ import {
   tableColumnsOf,
   tableSortFields,
 } from '#src/all-players-table'
+import { cardPagesOf } from '#src/card-pages'
 import {
   type CompetitionChoice,
   competitionFields,
@@ -256,6 +257,7 @@ export async function AllPlayersPage({
       credit: (
         <SourceCredit
           edited={data.edited}
+          extraPages={figures.unreported === undefined ? [] : cardPagesOf([season])}
           fromStatsApi={figures.fromStatsApi === true}
           pages={data.pages}
           season={data.season}

@@ -11,7 +11,14 @@ import type { PlayerGoals } from './player-goals'
 import { type CompetitionChoice, leagueWords } from './competition'
 import { ourClub } from './match-page'
 import { type PointsCount, pointsOfSeason, pointsRule, threePoints } from './points'
-import { assistCountsOf, assistsKnownEnough, goalkeeperRows, type ReportFigures, whoPlayed } from './report-figures'
+import {
+  assistCountsOf,
+  assistsKnownEnough,
+  cardsPartly,
+  goalkeeperRows,
+  type ReportFigures,
+  whoPlayed,
+} from './report-figures'
 
 /**
  * What the matches of the choice are called under the figures: "in de Eredivisie". The league
@@ -358,8 +365,11 @@ export function playerPlayingTimeKeyFigures(
     note: scope,
   }
 
+  // With cards from the pages of the seasons we may miss some: a nought is then not sure.
+  const sure = cards > 0 || !cardsPartly(figures)
+
   if (figures.known === 0) {
-    return figures.unreported === undefined ? [coverage] : [cardsFigure, coverage]
+    return figures.unreported === undefined || !sure ? [coverage] : [cardsFigure, coverage]
   }
 
   return [
@@ -373,7 +383,7 @@ export function playerPlayingTimeKeyFigures(
       label: 'keer de nul gehouden',
       note: scope,
     },
-    cardsFigure,
+    ...(sure ? [cardsFigure] : []),
     coverage,
   ]
 }

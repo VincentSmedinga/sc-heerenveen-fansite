@@ -24,6 +24,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { cardSeasonsOf, listCount, playerListLinks } from './player-lists'
 import { playerCompetitionOptions, playerSeasonsOf, readPlayerSeasonFacts as readFacts } from './player-seasons'
 import { playerSeasonsTable } from './PlayerSeasonsCard'
+import { getSeasonReportFigures } from './season-report-figures'
 
 let database: TestDatabase
 
@@ -381,6 +382,32 @@ describe('a squad player with only cards, in a season without reports (#2730)', 
 })
 
 describe('reading the cards of a season for the figures (#2730)', () => {
+  it('adds the cards of the matches without a report to those of the reports', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Beide' })
+    const [{ insertId: playerId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'beide', season: '2002/03', sourceName: 'Verzonnen Beide' })
+    const reported = await match('2002/03', 1, 0)
+    const bare = await match('2002/03', 2, 0, 'geen')
+    const appearanceId = await appear(reported, playerId, 1, true)
+
+    await database.db
+      .insert(matchCards)
+      .values({ appearanceId, kind: 'geel', matchId: reported, minute: 10, ours: true })
+    await database.db
+      .insert(matchUnreportedCards)
+      .values({ createdAt: new Date(), kind: 'geel', matchId: bare, name: 'Beide', ours: true, personId })
+    await fillLineUps(database.db, short)
+
+    const figures = await getSeasonReportFigures('2002/03', 'all')
+
+    expect(figures).toMatchObject({ known: 1, played: 2, unreported: { carded: new Set([playerId]) } })
+    expect(figures.players.find((player) => player.playerId === playerId)).toMatchObject({
+      matches: 1,
+      yellowCards: 2,
+    })
+  })
+
   it('counts the cards of the matches without a report per player, and keeps those of no player apart', async () => {
     const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Kaart' })
     const [{ insertId: playerId }] = await database.db
