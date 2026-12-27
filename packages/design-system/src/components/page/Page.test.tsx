@@ -386,6 +386,24 @@ describe('Page.Shortcuts', () => {
     expect(screen.getByRole('navigation').id).toBe('balk')
   })
 
+  it('shows at every width only when the page asks for it', () => {
+    const { rerender } = render(<Page.Shortcuts items={items} label="Op deze pagina:" />)
+
+    expect(screen.getByRole('navigation').classList).not.toContain('hf-page-shortcuts-every-width')
+
+    rerender(<Page.Shortcuts everyWidth items={items} label="Op deze pagina:" />)
+
+    expect(screen.getByRole('navigation').classList).toContain('hf-page-shortcuts-every-width')
+  })
+
+  it('names a link with its letters first and then what they stand for, which is not shown', () => {
+    render(<Page.Shortcuts items={[{ href: '#nl', label: 'NL', name: 'Nederland' }]} label="Op deze pagina:" />)
+
+    const link = screen.getByRole('link', { name: 'NL Nederland' })
+
+    expect(link.querySelector('.hf-visually-hidden')?.textContent).toBe('Nederland')
+  })
+
   it('is called Page.Shortcuts in the developer tools and the code examples', () => {
     expect(Page.Shortcuts.displayName).toBe('Page.Shortcuts')
   })

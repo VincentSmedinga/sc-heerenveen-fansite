@@ -14,3 +14,5 @@
 - **Alternatieven:** een hogere breedtegrens (raakt ook tablets en smalle vensters, en breekt de 52 rem); de beeldverhouding (minder voorspelbaar in een smal venster).
 - **Later:** vult _De tweede kolom begint bij 52 rem, voor alle pagina's met een zijbalk_ (de grens is niet meer alleen een breedte) en alle besluiten waar "52 rem blijft de grens" staat: lees daar "52 rem breed en 32 rem hoog".
   Het aantal van drie keer in `page.css` in dat besluit is er twee: het gaat om de sporen van `Page.Body` en de gebieden van `Page.Main`.
+- **Later:** zie _Een pagina kan de balk "Op deze pagina:" op elke breedte vragen_ (27 december 2026, #2745).
+  Een balk die dat vraagt, verdwijnt niet bij deze grens.

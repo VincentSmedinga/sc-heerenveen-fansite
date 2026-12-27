@@ -8,6 +8,7 @@ import { Fragment, type ReactNode } from 'react'
 
 import type { ReportAddresses } from '#src/report-data'
 
+import { cardPagesOf } from '#src/card-pages'
 import { competitionMembers, competitionParam, leagueLabel, parseCompetition } from '#src/competition'
 import { CompetitionLinks } from '#src/CompetitionSwitch'
 import { reviewBranch } from '#src/env'
@@ -142,7 +143,15 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const againstAddresses = await readMatchAddresses(against?.map(({ season }) => season) ?? [])
   const stories = await readFanStories({ personId: page.personId })
   const aside = playerAsideOf(seasons ?? [], facts ?? {}, page.line === 'doelman')
-  const credit = await readPlayerCredit(page, against, facts?.fromStatsApi === true, factsArticleOf(page))
+  // His cards of matches without a report come from the pages of those seasons (#2730).
+  const cardArticles = cardPagesOf(facts?.unreportedCards?.map(({ match }) => match.season) ?? [])
+  const credit = await readPlayerCredit(
+    page,
+    against,
+    facts?.fromStatsApi === true,
+    factsArticleOf(page),
+    cardArticles.map(({ title }) => title),
+  )
 
   // The choice between all the matches and the Eredivisie, only where there is one to make.
   const switchAddress = options.length > 0 ? playerAddress(page.slug) : undefined

@@ -36,3 +36,5 @@
 - **Later:** vult het besluit _Een balk onder de kop voor de links naar de kaarten, alleen op een smal scherm_ (27 oktober 2026) aan: de balk kent nu een huidige plek.
 - **Later:** zie _Eén stel regels voor het gewicht van letters, met tokens die een bedoeling uitdrukken_ (28 oktober 2026): het gewicht verandert nu wel.
   De huidige link staat op 700 tegen 500 voor de andere links, en de rij scrolt daarna nog altijd zo dat hij vooraan staat.
+- **Later:** zie _Kaarten naast elkaar zijn samen de huidige plek in de balk_ in `designsysteem/` (27 december 2026, #2745).
+  Vraagt een pagina de balk op elke breedte, dan luistert de component ook op een breed scherm naar het scrollen en kan er meer dan één link gemarkeerd zijn.

@@ -31,9 +31,15 @@ describe('the bar in shortcuts.css', () => {
     )?.[1]
 
     expect(wide).toBe('(width >= 52rem) and (height >= 32rem)')
-    expect(bar).toContain(`@media ${wide} {\n      display: none;`)
+    expect(bar).toContain(`@media ${wide} {\n      &:not(.hf-page-shortcuts-every-width) {\n        display: none;`)
     expect(css).toContain('@media (20em < width) and ((width < 52rem) or (height < 32rem)) {')
     expect(css).not.toContain('visibility')
+  })
+
+  it('keeps a bar that shows at every width, and keeps a heading clear of it on a wide screen too', () => {
+    expect(css).toMatch(
+      /@media \(width > 20em\) \{\s*html:has\(\.hf-page-shortcuts-every-width\) \{\s*scroll-padding-block-start: calc\(var\(--hf-top-edge, env\(safe-area-inset-top, 0px\)\) \+ var\(--hf-shortcuts-height\)\);/,
+    )
   })
 
   it('sticks to the top of the window under the strip over the status bar, over the cells, but not when it wraps', () => {
@@ -124,6 +130,10 @@ describe('the row in shortcuts.css', () => {
   })
 })
 
+// The one rule of the current link, and of the links beside it (data-hf-shortcuts-current).
+const currentRule = (link: string) =>
+  link.match(/&\[aria-current='location'\],\s*&\[data-hf-shortcuts-current\] \{([^}]*)\}/)?.[1] ?? ''
+
 describe('a link in shortcuts.css', () => {
   const link = rule('.hf-page-shortcuts-link')
 
@@ -150,7 +160,7 @@ describe('a link in shortcuts.css', () => {
   })
 
   it('has a red line under the text of the link to the place where the reader is, from a token, 3px thick', () => {
-    const current = link.match(/&\[aria-current='location'\] \{([^}]*)\}/)?.[1] ?? ''
+    const current = currentRule(link)
 
     expect(current).toContain('text-decoration-color: var(--hf-colour-accent-shortcuts);')
     expect(current).toContain('text-decoration-line: underline;')
@@ -159,7 +169,7 @@ describe('a link in shortcuts.css', () => {
   })
 
   it('makes the current link 200 heavier, without a transition of the weight, and keeps its size', () => {
-    const current = link.match(/&\[aria-current='location'\] \{([^}]*)\}/)?.[1] ?? ''
+    const current = currentRule(link)
 
     expect(link).toContain('font-weight: var(--hf-anchor-font-weight);')
     expect(current).toContain('font-weight: var(--hf-anchor-current-font-weight);')

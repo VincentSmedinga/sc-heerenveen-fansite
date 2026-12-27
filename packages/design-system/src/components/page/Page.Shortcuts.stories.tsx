@@ -2,6 +2,8 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { ExampleHeader, ExampleMain } from '../../docs/ExamplePage'
+import { CardColumns } from '../card-columns/CardColumns'
+import { Card } from '../card/Card'
 import { Heading } from '../heading/Heading'
 import { Text } from '../text/Text'
 import { Page } from './Page'
@@ -12,7 +14,8 @@ const meta = preview.meta({
       description: {
         component: [
           'Een balk direct onder het hoofdmenu met een label en een rij links naar de kaarten van de pagina.',
-          'Je kiest hem voor een pagina waarvan de cellen op een telefoon onder elkaar staan; op een breed scherm is hij er niet, dus de verhalen staan alleen in het canvas, met een smal scherm bij Viewport.',
+          'Je kiest hem voor een pagina waarvan de cellen op een telefoon onder elkaar staan; zonder `everyWidth` is hij op een breed scherm niet te zien, dus de verhalen staan alleen in het canvas.',
+          'Een lange lijst in kolommen is ook op een desktop lastig door te lopen. Zo’n pagina vraagt de balk met `everyWidth` op elke breedte. Kaarten naast elkaar zijn dan samen de huidige plek.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -153,4 +156,56 @@ export const Follows = meta.story({
   parameters: followParameters,
   play: scrollToStand,
   render: renderLongPage,
+})
+
+const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']
+
+const renderColumns = (_args: unknown, { globals }: { globals: Record<string, unknown> }) => (
+  <>
+    <ExampleHeader dark={globals['theme'] === 'dark'} />
+    <Page.Shortcuts
+      everyWidth
+      items={letters.map((letter) => ({ href: `#letter-${letter.toLowerCase()}`, label: letter }))}
+      label="Op deze pagina:"
+    />
+    <Page.Body>
+      <Page.Main>
+        <CardColumns columns={3}>
+          {letters.map((letter) => (
+            <Card aria-labelledby={`letter-${letter.toLowerCase()}`} key={letter}>
+              <Heading id={`letter-${letter.toLowerCase()}`} level={2}>
+                {letter}
+              </Heading>
+              <Text>Testspeler {letter} een</Text>
+              <Text>Testspeler {letter} twee</Text>
+              <Text>Testspeler {letter} drie</Text>
+              <Text>Testspeler {letter} vier</Text>
+              <Text>Testspeler {letter} vijf</Text>
+              <Text>Testspeler {letter} zes</Text>
+            </Card>
+          ))}
+        </CardColumns>
+      </Page.Main>
+    </Page.Body>
+  </>
+)
+
+// The page scrolls to the second row of cards, so their links are the current place.
+const scrollToSecondRow = () => {
+  document.getElementById('letter-d')?.scrollIntoView({ behavior: 'instant', block: 'start' })
+}
+
+export const EveryWidth = meta.story({
+  name: 'Ook op een breed scherm',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met everyWidth staat de balk ook op een breed scherm. Staan er kaarten naast elkaar, dan krijgen alle links van die rij de rode streep. Een schermlezer hoort er één als huidige plek: de link die je koos, en anders de eerste.',
+      },
+    },
+  },
+  play: scrollToSecondRow,
+  render: renderColumns,
+  tags: ['!autodocs'],
 })
