@@ -159,6 +159,20 @@ describe('data-table.css', () => {
     expect(selectors[0]?.[0]).toContain(':not(.hf-card-share-copy *)')
   })
 
+  // With large text a table scrolls before a word of a name or a header breaks in two (#2754).
+  it('keeps the words of the first column whole in a narrow block with large text', () => {
+    expect(css).toMatch(
+      /@container hf-table \(inline-size < 14em\) \{\s*\.hf-table-scroll > :is\(\.hf-data-table, \.hf-bar-table\) :is\(tbody th, thead th:first-child\) \{\s*max-inline-size: none;\s*overflow-wrap: break-word;/u,
+    )
+  })
+
+  it('breaks a name anywhere behind "Toon meer" only where the block holds enough letters', () => {
+    const gates = [...css.matchAll(/@container hf-table \(inline-size >= 14em\) \{\s*\.hf-data-table-more/gu)]
+
+    // Once before the script has run and once after it.
+    expect(gates).toHaveLength(2)
+  })
+
   it('gives the second line of a row header secondary text in both kinds of table', () => {
     expect(css).toMatch(/\.hf-data-table \.hf-data-table-secondary \{[^}]*display: block;/u)
   })
