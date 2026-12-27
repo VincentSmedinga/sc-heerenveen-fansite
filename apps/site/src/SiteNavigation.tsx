@@ -64,12 +64,14 @@ const matchesSubitems = [
 const playersPath = '/spelers'
 
 // The sub-pages of Spelers: the three theme pages (the first two with the page of each season
-// below them, Doelpunten also with a page of all seasons), the overview of all players (by
-// name, and by country below it) and the search. The page of a season and the page of a player
-// have none of them as their current page.
+// below them, Doelpunten also with a page of all seasons), Records, the overview of all
+// players (by name, and by country below it) and the search. The page of a season and the page
+// of a player have none of them as their current page.
 const playerGoalsPath = `${playersPath}/doelpunten`
 
 const playerPlayingTimePath = `${playersPath}/speeltijd`
+
+const playerRecordsPath = `${playersPath}/records`
 
 const playerSquadsPath = `${playersPath}/selecties`
 
@@ -80,6 +82,7 @@ const playersSearchPath = `${playersPath}/zoeken`
 const playerThemeSubitems = [
   { href: playerGoalsPath, label: 'Doelpunten' },
   { href: playerPlayingTimePath, label: 'Speeltijd' },
+  { href: playerRecordsPath, label: 'Records' },
   { href: playerSquadsPath, label: 'Selecties' },
 ]
 

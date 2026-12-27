@@ -122,6 +122,9 @@ export const allPlayersPath = `${playerPlayingTimePath}/alle-spelers`
 export const allPlayersAddress = (season: string, current: string) =>
   season === current ? allPlayersPath : `${playerPlayingTimePath}/${season.replace('/', '-')}/alle-spelers`
 
+/** Records of the players, over all seasons. */
+export const playerRecordsPath = `${playersPath}/records`
+
 /**
  * The address of the theme page Selecties of Spelers, the third one. It has no season and no
  * choice of competition: everything on it counts every season. `selecties` is a reserved

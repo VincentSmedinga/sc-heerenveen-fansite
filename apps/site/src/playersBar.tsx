@@ -7,6 +7,7 @@ import { type CompetitionChoice, competitionQuery, parseCompetition } from './co
 import {
   playerGoalsPath,
   playerPlayingTimePath,
+  playerRecordsPath,
   playersOverviewPath,
   playerSquadsPath,
   playersSearchPath,
@@ -18,7 +19,7 @@ import { allSeasonsAddress, allSeasonsSlug, seasonAddress, seasonFromSlug } from
  * The sub-page of Spelers that the visitor is on, or none (the page of a season and the page of
  * a player).
  */
-export type PlayersSubpage = 'goals' | 'overview' | 'playing-time' | 'search' | 'squads' | undefined
+export type PlayersSubpage = 'goals' | 'overview' | 'playing-time' | 'records' | 'search' | 'squads' | undefined
 
 /**
  * The bar of Spelers for the page the visitor is on, built on the server from the address: the
@@ -50,12 +51,13 @@ export async function PlayersBar({
 
 /**
  * The links in the bar under the main menu while the visitor is on Spelers: the three theme
- * pages, Overzicht and Zoeken. Doelpunten and Speeltijd keep the season of the page, as the
- * main menu does for Spelers and Wedstrijden (see SiteNavigation), and the choice of
+ * pages, Records, Overzicht and Zoeken. Doelpunten and Speeltijd keep the season of the page,
+ * as the main menu does for Spelers and Wedstrijden (see SiteNavigation), and the choice of
  * competition, which is in the address of the page (`?competitie=eredivisie`). From a page of
  * all seasons and from Selecties, Doelpunten goes to all seasons, and Speeltijd, which has no
  * such page, to the current season. Selecties gives no `searchParams`, since it has no choice,
- * so its links have none. Overzicht and Zoeken have no season and no choice.
+ * so its links have none. Records has the choice but no season. Overzicht and Zoeken have no
+ * season and no choice.
  */
 export function playersBarItems({
   allSeasons = false,
@@ -84,6 +86,7 @@ export function playersBarItems({
       href: `${ofSeason(playerPlayingTimePath)}${query}`,
       label: 'Speeltijd',
     },
+    { current: current === 'records', href: `${playerRecordsPath}${query}`, label: 'Records' },
     { current: current === 'squads', href: playerSquadsPath, label: 'Selecties' },
     { current: current === 'overview', href: playersOverviewPath, label: 'Overzicht' },
     { current: current === 'search', href: playersSearchPath, label: 'Zoeken' },

@@ -5,13 +5,10 @@ import {
   DescriptionList,
   Heading,
   JoinedNames,
-  Link,
   PlayerName,
   sharesOf,
-  ShortMatch,
   tableColumns,
   Text,
-  Time,
   TopScorersTable,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
@@ -22,7 +19,6 @@ import {
   type AllTimeMatch,
   type ClubTopScorerSeason,
   clubTopScorerSeasonsShown,
-  matchKey,
   type PlayerRecord,
   type PlayerRecords,
   type RecordEntry,
@@ -34,14 +30,13 @@ import {
 import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
 import { ListLink } from './ListPage'
-import { formatShortDay } from './match-format'
 import { scorersCoverage } from './matches'
 import { extremesCard, scorersCard } from './matchShortcuts'
 import { imageCredit } from './MatchViews'
 import { textSortName } from './player-name'
+import { recordMatch } from './record-holder'
 import { allScorersPath, allSquadSeasonsPath, clubTopScorersPath, recordsPath } from './season-page'
 import { seasonAddress } from './seasons'
-import { shortMatchProps } from './short-match-props'
 import { amountOf, restSentence } from './top-places'
 
 // The cards of the page Spelers · Cijfers with the choice "Alle seizoenen" (#1219). They count
@@ -325,26 +320,24 @@ export const playerRecordsCard = { id: 'records-van-spelers', name: 'Records van
 
 /** The records of the card in the order they stand, with the name each has. */
 const recordNames = [
-  ['mostInSeason', 'Meeste doelpunten in één seizoen'],
   ['youngest', 'Jongste doelpuntenmaker'],
   ['oldest', 'Oudste doelpuntenmaker'],
   ['fastest', 'Snelste doelpunt'],
 ] as const satisfies readonly (readonly [keyof PlayerRecords, string])[]
 
 /**
- * The card Records of the page with all seasons: the most goals in a season, the
- * youngest and the oldest scorer and the fastest goal. Each record is a part of the card (see
- * `DescriptionList.Record`): its figure with the word it counts, and under it those who hold
- * it, each with the season or with the match in one short line and its day. A holder has at
- * most one link: to the match, when it has a page (`reportHrefs`, by season, competition and
- * round), or to Doelpunten of the season (#2649, `seasonHref`). Players who share a record are
- * all in its list. A record the data has nothing for is left out.
+ * The card Records of Doelpunten of a season: the youngest and the oldest scorer and the
+ * fastest goal. The records over all seasons are on the page Records of Spelers
+ * (PlayerRecordsCards.tsx). Each record is a part of the card (see `DescriptionList.Record`):
+ * its figure with the word it counts, and under it those who hold it, each with the match in
+ * one short line and its day. The match has a link when it has a page (`reportHrefs`, by
+ * season, competition and round). Players who share a record are all in its list. A record the
+ * data has nothing for is left out.
  *
- * It is soft, at the top of the right column of the theme page Doelpunten of a season, and
- * white in the main column with all seasons (`surface`). A line under it says for how many
- * matches we know the goals (`coverage`). At the bottom is a link to Uitschieters on Records,
- * with the choice of the page: the card is there with a played match, and Records then has that
- * card too.
+ * It is soft, at the top of the right column of the theme page. A line under it says for how
+ * many matches we know the goals (`coverage`). At the bottom is a link to Uitschieters on
+ * Records of Wedstrijden, with the choice of the page: the card is there with a played match,
+ * and Records then has that card too.
  */
 export function PlayerRecordsCard({
   competition,
@@ -352,9 +345,7 @@ export function PlayerRecordsCard({
   matches,
   records,
   reportHrefs,
-  seasonHref,
   seasonOnImage,
-  surface = 'soft',
 }: {
   /** The choice of the page, which the link to the records of the matches keeps. */
   competition: CompetitionChoice
@@ -363,51 +354,20 @@ export function PlayerRecordsCard({
   matches: readonly AllTimeMatch[]
   records: PlayerRecords
   reportHrefs: ReadonlyMap<string, string>
-  /** The page of Doelpunten of a season, or undefined when it has none. */
-  seasonHref: (season: string) => string | undefined
   /** The season that the image of a season that is over says it is about. */
   seasonOnImage?: string | undefined
-  surface?: 'default' | 'soft'
 }) {
   const holder = ({ id, match, scorer, season }: RecordEntry) => ({
-    detail:
-      match === undefined ? (
-        seasonLink(season)
-      ) : (
-        <>
-          <ShortMatch
-            {...shortMatchProps(match)}
-            href={reportHrefs.get(matchKey(match.season, match.competition, match.round))}
-          />
-          <Time dateTime={match.date} style={{ whiteSpace: 'nowrap' }}>
-            {formatShortDay(match.date)}
-          </Time>
-        </>
-      ),
+    detail: match === undefined ? undefined : recordMatch(match, reportHrefs),
     key: `${id}-${match?.date ?? season}`,
     name: <PlayerName givenName={scorer.givenName} surname={scorer.surname} />,
   })
-  /** A record of a season: "seizoen 2011/12", as a link to Doelpunten of it when it has one. */
-  const seasonLink = (season: string) => {
-    const href = seasonHref(season)
-
-    return href === undefined ? (
-      `seizoen ${season}`
-    ) : (
-      <Link href={href}>
-        <Text as="span" className="hf-visually-hidden">
-          {'Doelpunten van '}
-        </Text>
-        {`seizoen ${season}`}
-      </Link>
-    )
-  }
 
   return (
     <Card
       aria-labelledby={playerRecordsCard.id}
       shareable={imageCredit(true, seasonOnImage, [...matches])}
-      surface={surface}
+      surface="soft"
     >
       <Heading anchor id={playerRecordsCard.id} level={2}>
         {playerRecordsCard.name}
@@ -442,7 +402,7 @@ export function PlayerRecordsCard({
  * The figure of a record with its word: `5` and `doelpunten`, `17` and `jaar en 123 dagen`, and
  * `1’`, which a screen reader hears as `minuut 1`.
  */
-function recordFigure(key: keyof PlayerRecords, record: PlayerRecord) {
+export function recordFigure(key: keyof PlayerRecords, record: PlayerRecord) {
   const [first] = record.entries
 
   if (key === 'fastest') {

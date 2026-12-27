@@ -118,6 +118,11 @@ export const pages = [
   },
   {
     description:
+      'De records van de spelers van sc Heerenveen 1 sinds 1990/91: uitschieters, leeftijd en snelheid. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/spelers/records',
+  },
+  {
+    description:
       'De doelpuntenmakers van sc Heerenveen 1 sinds 1990/91, met de doelpunten per land. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/doelpunten/alle',
   },

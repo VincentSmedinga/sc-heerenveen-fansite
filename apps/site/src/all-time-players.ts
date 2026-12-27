@@ -394,6 +394,22 @@ const dayNumber = (date: string) => {
   return Date.UTC(year, month - 1, day) / 86_400_000
 }
 
+/** What the line of a match under a record shows. */
+const whereOf = (match: AllTimeMatch): NonNullable<RecordEntry['match']> => ({
+  competition: match.competition,
+  date: match.matchDate,
+  extraTime: match.extraTime,
+  goalsAgainst: match.goalsAgainst,
+  goalsFor: match.goalsFor,
+  home: match.home,
+  neutral: match.neutral,
+  opponent: match.opponent,
+  penaltiesAgainst: match.penaltiesAgainst,
+  penaltiesFor: match.penaltiesFor,
+  round: match.round,
+  season: match.season,
+})
+
 /** The age on a day, in whole years and the days since the last birthday. */
 export function ageOnDay(birthDate: string, day: string): undefined | { days: number; years: number } {
   const [birthYear = 0, birthMonth = 1, birthDay = 1] = birthDate.slice(0, 10).split('-').map(Number)
@@ -423,6 +439,32 @@ export function ageOnDay(birthDate: string, day: string): undefined | { days: nu
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
+/** A record of goals: the figure, and everyone who shares it, the earliest first. */
+export type Feat = { entries: [FeatEntry, ...FeatEntry[]]; value: number }
+
+/** One holder of a record of the page Records of Spelers: in a match, or in a calendar year. */
+export type FeatEntry = Pick<RecordEntry, 'id' | 'match' | 'scorer'> & {
+  /** The stoppage time of the minute, for the latest goal. */
+  stoppage?: number
+  /** The calendar year, for the most goals in a year, which has no match. */
+  year?: string
+}
+
+/**
+ * The records of the goals that only the page Records of Spelers has: the most goals of one
+ * player in a match and in a calendar year, the fastest hat-trick and the latest goal. A record
+ * the data has nothing for is left out. `goals` and `timed` say how many goals of ours we count
+ * and of how many of them we know the minute.
+ */
+export type PlayerFeats = {
+  goals: number
+  hattrick?: Feat
+  latest?: Feat
+  mostInMatch?: Feat
+  mostInYear?: Feat
+  timed: number
+}
+
 /** A person of the squads, as `getSquadPeople` gives them. */
 export type SquadPerson = {
   familyName: null | string
@@ -432,6 +474,8 @@ export type SquadPerson = {
 }
 
 export type SquadSeasons = ReturnType<typeof squadSeasonsOf>
+
+type Goal = AllTimeMatch['goals'][number]
 
 type SquadRowPlayer = NameParts & { href: string | undefined; id: string; years: string }
 
@@ -493,20 +537,7 @@ export function playerRecordsOf(
   const quick: { entry: RecordEntry; score: number }[] = []
 
   for (const match of counted(matches, choice)) {
-    const where = {
-      competition: match.competition,
-      date: match.matchDate,
-      extraTime: match.extraTime,
-      goalsAgainst: match.goalsAgainst,
-      goalsFor: match.goalsFor,
-      home: match.home,
-      neutral: match.neutral,
-      opponent: match.opponent,
-      penaltiesAgainst: match.penaltiesAgainst,
-      penaltiesFor: match.penaltiesFor,
-      round: match.round,
-      season: match.season,
-    }
+    const where = whereOf(match)
     for (const goal of match.goals.filter((item) => item.ours && !item.ownGoal)) {
       const key = keyOf(goal)
       const entry = (extra: Partial<RecordEntry>): RecordEntry => ({
@@ -569,6 +600,102 @@ export function playerRecordsOf(
   }
 
   return records
+}
+
+/** A goal of which we know the minute. A match starts with minute 1, so 0 is no minute. */
+const isTimed = (goal: Goal) => goal.minute !== null && goal.minute >= 1
+
+/**
+ * The records of `PlayerFeats` over the matches of the choice, counted as `playerRecordsOf`
+ * counts: the goals of ours that are no own goal, in the matches whose goals we know. A
+ * hat-trick needs the minute of every goal the player scored in that match, or we can't say
+ * which three were the first. Players who share a record are all in it.
+ */
+export function playerFeatsOf(matches: readonly AllTimeMatch[], choice: CompetitionChoice): PlayerFeats {
+  type Scored = { entry: FeatEntry; value: number }
+
+  const inMatch: Scored[] = []
+  const hattricks: Scored[] = []
+  const last: (Scored & { order: number })[] = []
+  const years = new Map<string, Scored & { date: string }>()
+  let goals = 0
+  let timed = 0
+
+  for (const match of counted(matches, choice)) {
+    const where = whereOf(match)
+    const perPlayer = new Map<string, Goal[]>()
+
+    for (const goal of match.goals.filter((item) => item.ours && !item.ownGoal)) {
+      const key = keyOf(goal)
+
+      goals += 1
+      perPlayer.set(key, [...(perPlayer.get(key) ?? []), goal])
+    }
+
+    for (const [id, own] of perPlayer) {
+      const [head] = own
+
+      if (head === undefined) {
+        continue
+      }
+
+      const scorer = scorerLine(head)
+      const year = match.matchDate.slice(0, 4)
+      const inYear = years.get(`${year}|${id}`)
+      const inTime = own
+        .filter(isTimed)
+        .sort((a, b) => (a.minute ?? 0) - (b.minute ?? 0) || (a.stoppageMinutes ?? 0) - (b.stoppageMinutes ?? 0))
+      const [first, , third] = inTime
+
+      timed += inTime.length
+      inMatch.push({ entry: { id, match: where, scorer }, value: own.length })
+      years.set(`${year}|${id}`, {
+        date: year,
+        entry: { id, scorer, year },
+        value: (inYear?.value ?? 0) + own.length,
+      })
+
+      if (first !== undefined && third !== undefined && inTime.length === own.length) {
+        hattricks.push({ entry: { id, match: where, scorer }, value: minutesBetween(first, third) })
+      }
+
+      for (const goal of inTime) {
+        const stoppage = goal.stoppageMinutes ?? 0
+
+        last.push({
+          entry: { id, match: where, scorer, ...(stoppage === 0 ? {} : { stoppage }) },
+          // Any stoppage time of a minute comes before the next minute.
+          order: (goal.minute ?? 0) * 1000 + stoppage,
+          value: goal.minute ?? 0,
+        })
+      }
+    }
+  }
+
+  const when = ({ entry }: Scored) => `${entry.match?.date ?? entry.year ?? ''}|${entry.id}`
+  /** Everyone whose `scoreOf` is the best one, once per match or year. */
+  const bestOf = <Item extends Scored>(list: Item[], scoreOf: (item: Item) => number): Feat | undefined => {
+    const target = Math.max(...list.map(scoreOf))
+    const winners = list.filter((item) => scoreOf(item) === target).sort((a, b) => when(a).localeCompare(when(b)))
+    const [head, ...rest] = winners.filter((item, index) => index === 0 || when(item) !== when(winners[index - 1]!))
+
+    return head === undefined
+      ? undefined
+      : { entries: [head.entry, ...rest.map((item) => item.entry)], value: head.value }
+  }
+  const mostInMatch = bestOf(inMatch, (item) => item.value)
+  const mostInYear = bestOf([...years.values()], (item) => item.value)
+  const hattrick = bestOf(hattricks, (item) => -item.value)
+  const latest = bestOf(last, (item) => item.order)
+
+  return {
+    goals,
+    timed,
+    ...(mostInMatch === undefined ? {} : { mostInMatch }),
+    ...(mostInYear === undefined ? {} : { mostInYear }),
+    ...(hattrick === undefined ? {} : { hattrick }),
+    ...(latest === undefined ? {} : { latest }),
+  }
 }
 
 /**
@@ -676,6 +803,17 @@ export function squadSeasonsOf(
     rows: rowsOf(shown),
     total: placed.length,
   }
+}
+
+/**
+ * The minutes from the first to the third goal of a player. Stoppage time counts as minutes
+ * after 45, 90, 105 or 120. A first goal in the stoppage time of an earlier half counts as that
+ * minute without the stoppage time, as we don't know how long the half went on.
+ */
+function minutesBetween(first: Goal, third: Goal) {
+  const from = (first.minute ?? 0) + (first.minute === third.minute ? (first.stoppageMinutes ?? 0) : 0)
+
+  return (third.minute ?? 0) + (third.stoppageMinutes ?? 0) - from
 }
 
 const personNames = (person: SquadPerson) => ({

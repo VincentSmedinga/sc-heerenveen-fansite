@@ -182,6 +182,9 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // The theme page Doelpunten of Spelers (#1886): the current season, an earlier season, a
   // season of the old matches (whose scorers we know in part), all seasons, the route behind
   // the season picker, the choice of competition and the addresses that say "niet gevonden".
+  { path: '/spelers/records', status: 200 },
+  { path: '/spelers/records?competitie=eredivisie', status: 200 },
+  { path: '/spelers/records?competitie=onzin', status: 404 },
   { path: '/spelers/doelpunten', status: 200 },
   { path: `/spelers/doelpunten/${earlierSeasonSlug()}`, status: 200 },
   { path: '/spelers/doelpunten/1992-93', status: 200 },

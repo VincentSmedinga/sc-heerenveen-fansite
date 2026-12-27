@@ -13,3 +13,4 @@
   - Ranglijsten per speler in de kaart: die zeggen niet in welke wedstrijd.
     De telling per speler staat op de lijstpagina.
 - **Later:** bij een seizoen klappen de rijen van Strafschopnemers open, zie _Assists en bij een seizoen Strafschopnemers klappen open_, en in Meerdere doelpunten staat de datum na de wedstrijd, zie _Eerst de wedstrijd, dan de datum_ (27 december 2026).
+- **Later:** bij alle seizoenen staan de records op een eigen pagina, zie _De records van spelers over alle seizoenen krijgen een eigen pagina_ (27 december 2026). De kaart van één seizoen blijft.

@@ -31,6 +31,7 @@ function linksWith(html: string, value: 'page' | 'true') {
 const playersBarLinks = [
   ['/spelers/doelpunten', 'Doelpunten'],
   ['/spelers/speeltijd', 'Speeltijd'],
+  ['/spelers/records', 'Records'],
   ['/spelers/selecties', 'Selecties'],
   ['/spelers/overzicht', 'Overzicht'],
   ['/spelers/zoeken', 'Zoeken'],

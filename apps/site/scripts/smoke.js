@@ -1680,6 +1680,7 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(recordsHtml, /<select|Kerngetallen/)
     assert.ok(barOf(recordsHtml).includes('Records /wedstrijden/records (current)'))
     assert.equal((await fetch(`${origin}/wedstrijden/records?competitie=onzin`)).status, 404)
+    assert.match(recordsHtml, /<a href="\/spelers\/records">Naar de records van spelers<\/a>/)
     // The list page of every season (#2057): below Historie, with a way back to the card, the
     // bar of Historie and every row in the HTML of the server.
     const seasonList = await fetch(`${origin}/wedstrijden/historie/seizoenen`)
@@ -2099,7 +2100,7 @@ await withEmptyDatabase((database) =>
     assert.equal(pickedGoals.status, 303)
     assert.equal(pickedGoals.headers.get('location'), '/spelers/doelpunten/alle?competitie=eredivisie')
     // All seasons: the same page with the card of the list of all seasons, which has the years
-    // and the same anchor as the card of a season, and the cards Records van spelers,
+    // and the same anchor as the card of a season, and the cards Matchwinnaars,
     // Meerdere doelpunten and Strafschopnemers. Its key figures count from the first season.
     const allGoalsPage = await fetch(`${origin}/spelers/doelpunten/alle`)
     const allGoalsHtml = await allGoalsPage.text()
@@ -2109,14 +2110,13 @@ await withEmptyDatabase((database) =>
     assert.match(allGoalsHtml, /<option value="alle" selected="">Alle seizoenen<\/option>/)
     assert.deepEqual(
       [...allGoalsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
-      ['doelpuntenmakers', 'matchwinnaars', 'records-van-spelers', 'meerdere-doelpunten', 'strafschopnemers'],
+      ['doelpuntenmakers', 'matchwinnaars', 'meerdere-doelpunten', 'strafschopnemers'],
     )
     assert.doesNotMatch(allGoalsHtml, /topscorers-sinds-1990-91/)
     assertCardShortcuts(allGoalsHtml)
-    // Records van spelers has the most goals in a season too, with its season. Strafschopnemers
-    // has the players with the most penalties above its sentence.
-    assert.match(playerGoalsCard(allGoalsHtml, 'records-van-spelers'), /Meeste doelpunten in één seizoen/)
-    assert.match(playerGoalsCard(allGoalsHtml, 'records-van-spelers'), /seizoen \d{4}\/\d{2}/)
+    // The records over all seasons are on their own page, which this page links to (#2762).
+    // Strafschopnemers has the players with the most penalties above its sentence.
+    assert.match(allGoalsHtml, /<a href="\/spelers\/records">Naar de records van spelers<\/a>/)
     // Matchwinnaars of all seasons says what a match winner is, and has no block of matches: it
     // ends with a link to the page that has them all (#2060).
     const allWinners = playerGoalsCard(allGoalsHtml, 'matchwinnaars')
@@ -2141,6 +2141,23 @@ await withEmptyDatabase((database) =>
       /href="\/spelers\/doelpunten\?competitie=eredivisie">Naar \d{4}\/\d{2}<\/a>/,
     )
     assert.equal((await fetch(`${origin}/spelers/doelpunten/alle?competitie=onzin`)).status, 404)
+    // Records of Spelers (#2762): the cards in the order of a phone, the link to the records of
+    // the matches and the bar of Spelers with Records as the current page.
+    const playerRecordsPage = await fetch(`${origin}/spelers/records`)
+    const playerRecordsHtml = await playerRecordsPage.text()
+    assert.equal(playerRecordsPage.status, 200)
+    assert.deepEqual(playerRecordsHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Records</h1>'])
+    assert.match(playerRecordsHtml, /<title>Records van spelers sinds 1990\/91[^<]*<\/title>/)
+    assert.deepEqual(
+      [...playerRecordsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
+      ['uitschieters', 'leeftijd', 'snelheid'],
+    )
+    assert.match(playerRecordsHtml, /<a href="\/wedstrijden\/records">Naar de records van wedstrijden<\/a>/)
+    assert.match(
+      playerRecordsHtml,
+      /href="\/spelers\/records"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/spelers\/records"/,
+    )
+    assert.equal((await fetch(`${origin}/spelers/records?competitie=onzin`)).status, 404)
     // The list page of every scorer (#2056): over all seasons, with a way back to the card,
     // the bar of the page of all seasons and every row in the HTML of the server.
     const allScorersPage = await fetch(`${origin}/spelers/doelpunten/doelpuntenmakers`)
