@@ -12,7 +12,7 @@ import { getReportAddresses } from '#src/report-data'
 import { getSeasonLineUps } from '#src/season-pitch-data'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
-import { figuresData, noReports } from '#src/test-report-figures'
+import { figuresData, noReports, onlyCardFigures } from '#src/test-report-figures'
 import { lineUps } from '#src/test-season-line-ups'
 import { withoutIcons } from '#src/without-icons'
 
@@ -423,6 +423,30 @@ describe('the page /spelers/speeltijd', () => {
     expect(html).toContain('aria-label="Seizoen kiezen"')
     expect(html).not.toContain('Kerngetallen')
     expect(html).not.toContain('<h2')
+  })
+
+  it('has the cards, their figure and the sentence for a season with only cards (#2730)', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(onlyCardFigures)
+
+    const html = await render()
+
+    expect(html).toContain('Van 2026/27 hebben we geen opstellingen of minuten.')
+    expect(figuresOf(html)[0]).toContain('3 kaarten: 2 geel, 1 rood')
+    expect(cardsOf(html)).toContain('kaarten')
+    expect(cardsOf(html)).not.toContain('speeltijd-per-speler')
+    expect(cardText(html, 'kaarten')).toContain('Niet van elke wedstrijd van dit seizoen kennen we de kaarten.')
+    expect(cardText(html, 'kaarten')).not.toContain('ontbreekt')
+    expect(html).toContain('sorteer=geel')
+  })
+
+  it('does not say that nobody got a card when the choice has none that we know (#2730)', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({
+      ...onlyCardFigures,
+      players: [],
+      unreported: { carded: new Set(), unattributed: { red: 0, yellow: 0 } },
+    })
+
+    expect(cardText(await render(), 'kaarten')).toContain('We kennen geen kaarten van onze spelers.')
   })
 
   it('has only the link to Doelpunten for a season without a report when no season has line-ups', async () => {

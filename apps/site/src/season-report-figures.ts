@@ -1,9 +1,10 @@
 import { listSeasonReports, readPlayerReportStats } from '@fansite/db/match-reports'
+import { readUnreportedCards } from '@fansite/db/unreported-cards'
 
 import { cacheForKey } from './cache'
 import { type CompetitionChoice, competitionMembers, countsFor } from './competition'
 import { getDatabase } from './database'
-import { type ReportFigures } from './report-figures'
+import { type ReportFigures, withUnreportedCards } from './report-figures'
 import { hasStatsApiReport } from './stats-api-credit'
 
 /** How long the figures of a season are kept: a report is saved by hand, so they can wait. */
@@ -13,10 +14,12 @@ async function loadFigures(key: string): Promise<ReportFigures> {
   const [season = '', choice = 'all'] = key.split('|')
   const only = competitionMembers(choice as CompetitionChoice)
   const { db } = getDatabase()
-  const [reports, players] = await Promise.all([
+  const [reports, reported, unreported] = await Promise.all([
     listSeasonReports(db, season),
     readPlayerReportStats(db, season, only === undefined ? undefined : [...only]),
+    readUnreportedCards(db, season, only === undefined ? undefined : [...only]),
   ])
+  const players = unreported === undefined ? reported : withUnreportedCards(reported, unreported)
   const played = reports.filter((report) => report.status === 'played')
   const counted = played.filter((report) => countsFor(report.competition, choice as CompetitionChoice))
 
@@ -30,6 +33,14 @@ async function loadFigures(key: string): Promise<ReportFigures> {
     played: counted.length,
     players,
     seasonHasReports: played.some((report) => report.counted),
+    ...(unreported === undefined
+      ? {}
+      : {
+          unreported: {
+            carded: new Set(unreported.players.map((player) => player.playerId)),
+            unattributed: unreported.unattributed,
+          },
+        }),
   }
 }
 

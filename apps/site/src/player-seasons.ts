@@ -112,6 +112,8 @@ export type PlayerSeason = {
    * only for a season whose figures come from the line-ups. They do not count in `played`.
    */
   benched?: number | undefined
+  /** Cards of the season come from its page on Wikipedia (#2730), so we may miss some. */
+  cardsPartly?: true
   /** The matches in which the goalkeeper kept a clean sheet, played from start to end. */
   cleanSheets: number | undefined
   /** The goals he conceded in the matches in which he played from start to end. */
@@ -272,7 +274,7 @@ export type TeamAssists = {
 
 /**
  * A card of a match without a report that counts, from the page of its season on Wikipedia
- * (#2729). It is on the list of cards only: no figure counts it.
+ * (#2729). The list of cards has it, and the figures of the cards count it (#2730).
  */
 export type UnreportedCard = AppearanceCard & { match: CareerMatch }
 
@@ -381,6 +383,7 @@ export function playerCompetitionOptions(facts: PlayerSeasonFacts): CompetitionC
   const played = [
     ...facts.appearances.filter(({ cameOn, starter }) => starter || cameOn).map(({ match }) => match.competition),
     ...facts.goals.map(({ competition }) => competition),
+    ...(facts.unreportedCards ?? []).map(({ match }) => match.competition),
   ]
 
   return optionsOf(
@@ -408,6 +411,9 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
     const table = facts.tables.find((row) => row.season === season)
     const lineups = facts.appearances.filter((appearance) => appearance.season === season)
     const goals = facts.goals.filter((goal) => goal.season === season)
+    const loose = unreportedCardsIn(facts, season)
+    // Some of his cards of the season come from its page on Wikipedia, so we may miss some.
+    const carded = (allFacts.unreportedCards ?? []).some(({ match }) => match.season === season)
     const numbered = facts.players.find((row) => row.season === season && row.shirtNumber !== null)
     const shirtNumber = numbered?.shirtNumber
     const previous = numbered?.previousShirtNumber
@@ -469,13 +475,20 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
       played: fromLineups ? onPitch.length : only === undefined ? table?.appearances : undefined,
       playedHow: fromLineups ? playedHowOf(onPitch) : undefined,
       previousShirtNumber: previous === shirtNumber ? undefined : (previous ?? undefined),
-      red: fromLineups ? sum(lineups, (appearance) => appearance.red) : undefined,
+      ...(carded ? { cardsPartly: true as const } : {}),
+      red:
+        fromLineups || loose.length > 0
+          ? sum(lineups, (appearance) => fromLineups && appearance.red) + loose.filter(({ red }) => red).length
+          : undefined,
       reportedMatches,
       season,
       shirtNumber: shirtNumber ?? undefined,
       source,
       started: fromLineups ? sum(lineups, (appearance) => appearance.starter) : undefined,
-      yellow: fromLineups ? sum(lineups, (appearance) => appearance.yellow) : undefined,
+      yellow:
+        fromLineups || loose.length > 0
+          ? sum(lineups, (appearance) => fromLineups && appearance.yellow) + loose.filter(({ yellow }) => yellow).length
+          : undefined,
     }
   })
 }
@@ -856,6 +869,9 @@ function inCompetition(facts: PlayerSeasonFacts, only: readonly Competition[]): 
     assists: facts.assists.filter((assist) => assist.competition !== undefined && only.includes(assist.competition)),
     goals: facts.goals.filter((goal) => goal.competition !== undefined && only.includes(goal.competition)),
     minutes: facts.minutes.filter(({ competition }) => only.includes(competition)),
+    ...(facts.unreportedCards === undefined
+      ? {}
+      : { unreportedCards: facts.unreportedCards.filter(({ match }) => only.includes(match.competition)) }),
   }
 }
 
@@ -933,6 +949,26 @@ function teamAssistsOf(
   }
 
   return [...found.values()]
+}
+
+/**
+ * His cards in the matches of a season without a report that counts, one entry for each such
+ * match, as `cardsCounted` counts them.
+ */
+function unreportedCardsIn({ unreportedCards = [] }: PlayerSeasonFacts, season: string) {
+  const kinds = new Map<number, AppearanceCard['kind'][]>()
+
+  for (const { kind, match } of unreportedCards) {
+    if (match.season === season) {
+      kinds.set(match.id, [...(kinds.get(match.id) ?? []), kind])
+    }
+  }
+
+  return [...kinds.values()].map((found) => {
+    const { red, yellow } = cardsCounted(found)
+
+    return { red: red === 1, yellow: yellow === 1 }
+  })
 }
 
 const keptSeasonFacts = playerCache((personId) => readPlayerSeasonFacts(Number(personId)))

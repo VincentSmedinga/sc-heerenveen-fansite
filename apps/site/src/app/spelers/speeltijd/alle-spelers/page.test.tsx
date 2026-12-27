@@ -7,7 +7,7 @@ import { getMatchData, getMatchSeasons, getReportSeasons } from '#src/matches'
 import { loadSeasonRoster } from '#src/players-without-matches-data'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
-import { figuresData, noReports } from '#src/test-report-figures'
+import { figuresData, noReports, onlyCardFigures } from '#src/test-report-figures'
 import { withoutIcons } from '#src/without-icons'
 
 import SeasonAllPlayersPage, { generateMetadata as seasonMetadata } from '../[seizoen]/alle-spelers/page'
@@ -264,6 +264,19 @@ describe('the page /spelers/speeltijd/alle-spelers', () => {
     expect(html).toContain('Van 2026/27 hebben we geen opstellingen, minuten of assists.')
     expect(html).toContain('Doelpunten van 2026/27')
     expect(html).not.toContain('<table')
+  })
+
+  it('has the table with the cards, sorted on geel, for a season with only cards (#2730)', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(onlyCardFigures)
+
+    const html = await render({ sorteer: 'geel' })
+
+    expect(namesOf(html)).toEqual(['Jan Kaart'])
+    expect(html).toContain('Niet van elke wedstrijd van dit seizoen kennen we de kaarten.')
+    expect(html).not.toContain('Op basis van 0')
+    expect(html).toContain('href="/spelers/speeltijd#kaarten"')
+    // Without ?sorteer= the link back goes to the card Kaarten too: the season has no other.
+    expect(await render()).toContain('href="/spelers/speeltijd#kaarten"')
   })
 
   it('says the sentence of the theme pages for a season without a played match', async () => {

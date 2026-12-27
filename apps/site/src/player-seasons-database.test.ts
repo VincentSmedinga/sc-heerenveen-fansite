@@ -17,11 +17,12 @@ import {
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { fillLineUps } from '@fansite/db/test-line-ups'
+import { readUnreportedCards } from '@fansite/db/unreported-cards'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { cardSeasonsOf, listCount } from './player-lists'
-import { playerSeasonsOf, readPlayerSeasonFacts as readFacts } from './player-seasons'
+import { playerCompetitionOptions, playerSeasonsOf, readPlayerSeasonFacts as readFacts } from './player-seasons'
 
 let database: TestDatabase
 
@@ -321,8 +322,66 @@ describe('reading the cards of a season page (#2729)', () => {
     // The yellow and the yellow-red card are one line that counts for two.
     expect(listCount(facts, 'cards', 'all')).toBe(2)
     expect(cardSeasonsOf(facts)[0]).toMatchObject({ incomplete: true, matches: [{ events: [{ kind: 'geel-rood' }] }] })
-    // No figure of his seasons counts them.
-    expect(playerSeasonsOf(facts)[0]).toMatchObject({ red: 0, yellow: 0 })
+    // His seasons count them too (#2730): the match has one yellow and one red card.
+    expect(playerSeasonsOf(facts)[0]).toMatchObject({ cardsPartly: true, red: 1, yellow: 1 })
+    expect(playerSeasonsOf(facts, ['KNVB-beker'])[0]).toMatchObject({ cardsPartly: true })
+    expect(playerCompetitionOptions(facts)).toEqual([])
+  })
+
+  it('counts the cards of a season without a report, in the competition asked for', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Kaart' })
+
+    await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'kaart', season: '2003/04', sourceName: 'Verzonnen Kaart' })
+
+    const card = { createdAt: new Date(), name: 'Kaart', ours: true, personId }
+
+    await database.db
+      .insert(matchUnreportedCards)
+      .values({ ...card, kind: 'geel', matchId: await match('2003/04', 1, 0, 'geen') })
+
+    const facts = await readPlayerSeasonFacts(personId)
+
+    expect(playerSeasonsOf(facts)[0]).toMatchObject({ cardsPartly: true, red: 0, source: 'none', yellow: 1 })
+    expect(playerSeasonsOf(facts, ['Eredivisie'])[0]).toMatchObject({ yellow: 1 })
+    expect(playerSeasonsOf(facts, ['KNVB-beker'])[0]).toMatchObject({
+      cardsPartly: true,
+      red: undefined,
+      yellow: undefined,
+    })
+  })
+})
+
+describe('reading the cards of a season for the figures (#2730)', () => {
+  it('counts the cards of the matches without a report per player, and keeps those of no player apart', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Kaart' })
+    const [{ insertId: playerId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'kaart', season: '2003/04', sourceName: 'Verzonnen Kaart' })
+    const bare = await match('2003/04', 1, 0, 'geen')
+    const reported = await match('2003/04', 2, 0)
+    const card = { createdAt: new Date(), name: 'Kaart', ours: true, personId }
+
+    await database.db.insert(matchUnreportedCards).values([
+      { ...card, kind: 'geel', matchId: bare },
+      { ...card, kind: 'geel-rood', matchId: bare },
+      { ...card, kind: 'rood', matchId: bare, name: 'Onbekend', personId: null },
+      // Of the opponent, and of a match that has a report: neither counts.
+      { ...card, kind: 'rood', matchId: bare, ours: false },
+      { ...card, kind: 'geel', matchId: reported },
+    ])
+    await fillLineUps(database.db, short)
+
+    const cards = await readUnreportedCards(database.db, '2003/04')
+
+    expect(cards?.players).toEqual([expect.objectContaining({ playerId, red: 1, yellow: 1 })])
+    expect(cards?.unattributed).toEqual({ red: 1, yellow: 0 })
+    expect(await readUnreportedCards(database.db, '2003/04', ['KNVB-beker'])).toEqual({
+      players: [],
+      unattributed: { red: 0, yellow: 0 },
+    })
+    expect(await readUnreportedCards(database.db, '2004/05')).toBeUndefined()
   })
 })
 

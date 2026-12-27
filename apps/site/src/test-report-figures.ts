@@ -109,3 +109,17 @@ export const noReports: ReportFigures = {
   players: [],
   seasonHasReports: false,
 }
+
+/** A season with cards from the page of the season only (#2730): one player, two cards. */
+export const onlyCardFigures: ReportFigures = {
+  ...noReports,
+  players: [
+    reportPlayer(9, 'Jan Kaart', {
+      personFamilyName: 'Kaart',
+      personGivenName: 'Jan',
+      redCards: 0,
+      yellowCards: 2,
+    }),
+  ],
+  unreported: { carded: new Set([9]), unattributed: { red: 1, yellow: 0 } },
+}

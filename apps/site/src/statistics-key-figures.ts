@@ -328,7 +328,7 @@ const assistGoalsWords = ({ players }: Pick<ReportFigures, 'players'>) =>
  * figure is left: it says that, and the other three would be zeros.
  */
 export function playerPlayingTimeKeyFigures(
-  figures: Pick<ReportFigures, 'known' | 'played' | 'players'>,
+  figures: Pick<ReportFigures, 'known' | 'played' | 'players' | 'unreported'>,
   choice: CompetitionChoice,
   competitions: Iterable<string>,
 ): KeyFigure[] {
@@ -343,8 +343,8 @@ export function playerPlayingTimeKeyFigures(
     players.reduce((total, player) => total + count(player), 0)
   // The clean sheets of the card Doelmannen, so the two always say the same.
   const cleanSheets = goalkeeperRows(players).reduce((total, row) => total + row.cleanSheets, 0)
-  const yellow = sum((player) => player.yellowCards)
-  const red = sum((player) => player.redCards)
+  const yellow = sum((player) => player.yellowCards) + (figures.unreported?.unattributed.yellow ?? 0)
+  const red = sum((player) => player.redCards) + (figures.unreported?.unattributed.red ?? 0)
   const cards = yellow + red
   const coverage = {
     figure: `${formatNumber(figures.known)} van ${formatNumber(figures.played)}`,
@@ -352,8 +352,14 @@ export function playerPlayingTimeKeyFigures(
     note: scope,
   }
 
+  const cardsFigure = {
+    figure: formatNumber(cards),
+    label: `${cards === 1 ? 'kaart' : 'kaarten'}: ${formatNumber(yellow)} geel, ${formatNumber(red)} rood`,
+    note: scope,
+  }
+
   if (figures.known === 0) {
-    return [coverage]
+    return figures.unreported === undefined ? [coverage] : [cardsFigure, coverage]
   }
 
   return [
@@ -367,11 +373,7 @@ export function playerPlayingTimeKeyFigures(
       label: 'keer de nul gehouden',
       note: scope,
     },
-    {
-      figure: formatNumber(cards),
-      label: `${cards === 1 ? 'kaart' : 'kaarten'}: ${formatNumber(yellow)} geel, ${formatNumber(red)} rood`,
-      note: scope,
-    },
+    cardsFigure,
     coverage,
   ]
 }

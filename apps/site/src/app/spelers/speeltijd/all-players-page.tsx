@@ -47,7 +47,7 @@ import { seasonFigureTable } from '#src/player-season-figures'
 import { playersWithoutMatches } from '#src/players-without-matches'
 import { loadSeasonRoster } from '#src/players-without-matches-data'
 import { PlayersWithoutMatches } from '#src/PlayersWithoutMatches'
-import { whoPlayed } from '#src/report-figures'
+import { cardsPartly, unknownCardsNote } from '#src/report-figures'
 import { noAssistListSentence } from '#src/ReportFiguresCards'
 import {
   allPlayersAddress,
@@ -129,12 +129,20 @@ export async function AllPlayersPage({
     children: ReactNode,
     {
       assistList = false,
+      // A season with only cards has no card Speeltijd per speler to go back to.
+      cardsOnly = false,
       credit,
       sort = keptSort,
-    }: { assistList?: boolean; credit?: ReactNode; sort?: Record<string, string> } = {},
+    }: { assistList?: boolean; cardsOnly?: boolean; credit?: ReactNode; sort?: Record<string, string> } = {},
   ) => (
     <AllPlayersLayout
-      back={backTo(cardOfSort(sorteer), season, now, competition, assistList)}
+      back={backTo(
+        cardsOnly && sorteer === undefined ? allPlayersCardLinks.cards : cardOfSort(sorteer),
+        season,
+        now,
+        competition,
+        assistList,
+      )}
       competition={competition}
       credit={credit}
       matches={data.matches}
@@ -168,7 +176,7 @@ export async function AllPlayersPage({
     return retry
   }
 
-  if (!figures.seasonHasReports) {
+  if (!figures.seasonHasReports && figures.unreported === undefined) {
     const reportSeasons = await loadReportSeasons()
 
     return layout(
@@ -179,11 +187,19 @@ export async function AllPlayersPage({
     )
   }
 
-  const table = seasonFigureTable({ ...figures, players: whoPlayed(figures.players) }, whole)
-  const count = table.rows.length
-  const sentences = [basedOnSentence(figures), ...missingSentences(table.columns)].filter(
-    (sentence) => sentence !== undefined,
+  // Everybody who played, and who got a card in a match without a report (#2730).
+  const listed = figures.players.filter(
+    (player) => player.matches > 0 || figures.unreported?.carded.has(player.playerId) === true,
   )
+  const table = seasonFigureTable({ ...figures, players: listed }, whole)
+  const count = table.rows.length
+  const partly = cardsPartly(figures)
+  const sentences = [
+    // Without any report the sentence of the cards says it all.
+    figures.known === 0 && partly ? undefined : basedOnSentence(figures),
+    ...missingSentences(table.columns),
+    partly ? unknownCardsNote : undefined,
+  ].filter((sentence) => sentence !== undefined)
   const competitions = data.matches.map((match) => match.competition)
   const imageSeason = season === now ? undefined : season
   const roster = await loadSeasonRoster(allPlayersPath, season, competition)
@@ -204,9 +220,11 @@ export async function AllPlayersPage({
     <Card as="div">
       {count === 0 ? (
         <Text>
-          {imageSeason === undefined
-            ? 'Er staan nog geen spelers in de verslagen.'
-            : `In de verslagen van ${imageSeason} staan geen spelers.`}
+          {partly
+            ? 'We kennen geen kaarten van onze spelers.'
+            : imageSeason === undefined
+              ? 'Er staan nog geen spelers in de verslagen.'
+              : `In de verslagen van ${imageSeason} staan geen spelers.`}
         </Text>
       ) : (
         <>
@@ -228,12 +246,13 @@ export async function AllPlayersPage({
             sortFields={{ columns: tableSortFields(sorteer), form: allPlayersPickerId }}
           />
           <PlayersWithoutMatches without={without} />
-          {sentences.length === 0 ? null : <Text appearance="meta">{sentences.join(' ')}</Text>}
         </>
       )}
+      {sentences.length === 0 || (count === 0 && !partly) ? null : <Text appearance="meta">{sentences.join(' ')}</Text>}
     </Card>,
     {
       assistList: noAssistListSentence({ competition, figures, whole }) === undefined,
+      cardsOnly: !figures.seasonHasReports,
       credit: (
         <SourceCredit
           edited={data.edited}

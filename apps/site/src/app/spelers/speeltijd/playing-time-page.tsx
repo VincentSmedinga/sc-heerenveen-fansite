@@ -25,6 +25,7 @@ import {
 } from '#src/page-cards'
 import { playersWithoutMatches } from '#src/players-without-matches'
 import { loadSeasonRoster } from '#src/players-without-matches-data'
+import { cardsPartly, unknownCardsNote } from '#src/report-figures'
 import { loadReportFigures, loadReportSeasons } from '#src/report-page-data'
 import { AllPlayersCard, GoalkeepersCard, RankingCard } from '#src/ReportFiguresCards'
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
@@ -163,7 +164,8 @@ const readPlayingTimePage = cache(
       />
     )
 
-    if (!figures.seasonHasReports) {
+    // A season without a report can have cards, from the page of the season (#2730).
+    if (!figures.seasonHasReports && figures.unreported === undefined) {
       // A season can have formations without a report: its card stands under the sentence.
       const cards = pageCards(formationsCard)
 
@@ -206,6 +208,44 @@ const readPlayingTimePage = cache(
           })
     const ranking = (figure: Parameters<typeof RankingCard>[0]['figure']) =>
       RankingCard({ competition, competitions, figure, figures, season, seasonOnImage: imageSeason })
+    const line =
+      reportSeasons === undefined && !cardsPartly(figures) ? undefined : (
+        <Text appearance="meta">
+          {[
+            reportSeasons === undefined ? undefined : lineupLine(reportSeasons, seasonOf(new Date())),
+            cardsPartly(figures) ? unknownCardsNote : undefined,
+          ]
+            .filter((sentence) => sentence !== undefined)
+            .join(' ')}
+        </Text>
+      )
+
+    // With only cards, the page has their figures and card, and Formaties.
+    if (!figures.seasonHasReports) {
+      const cards = pageCards(pageCard('kaarten', 'Kaarten', ranking('cards')), formationsCard)
+
+      return {
+        cards,
+        page: (
+          <ThemePage
+            choices={choices(competition)}
+            credit={credit}
+            figures={playerPlayingTimeKeyFigures(figures, competition, competitions)}
+            line={line}
+            main={{
+              cards: cardNodes(cards),
+              label: formationsCard === undefined ? 'De kaarten' : 'De kaarten en de formaties',
+            }}
+            notice={
+              <ThemeNotice links={noReportLinks(season, competitionQuery(competition), reportSeasons?.at(-1))}>
+                {`Van ${season} hebben we geen opstellingen of minuten.`}
+              </ThemeNotice>
+            }
+            theme="Speeltijd"
+          />
+        ),
+      }
+    }
     const main = pageCards(
       pageCard(
         'speeltijd-per-speler',
@@ -259,11 +299,7 @@ const readPlayingTimePage = cache(
         choices={choices(competition)}
         credit={credit}
         figures={playerPlayingTimeKeyFigures(figures, competition, competitions)}
-        line={
-          reportSeasons === undefined ? undefined : (
-            <Text appearance="meta">{lineupLine(reportSeasons, seasonOf(new Date()))}</Text>
-          )
-        }
+        line={line}
         main={{
           cards: cardNodes(main),
           label: inWords([
