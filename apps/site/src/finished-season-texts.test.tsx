@@ -255,7 +255,7 @@ describe('the cards with the figures of the reports in a season that is over', (
   const props = { competition: 'league', competitions: ['Eredivisie'], figures: empty, season: over } as const
 
   it.each([
-    ['assists', 'Er is nog geen assist in de verslagen.', 'In de verslagen van 2007/08 staat geen assist.'],
+    // Assists has no card without a list (#2707): see `noAssistListSentence`.
     ['minutes', 'Er zijn nog geen minuten in de verslagen.', 'In de verslagen van 2007/08 staan geen minuten.'],
     ['substituteGoals', 'Nog geen invaller scoorde.', 'In 2007/08 scoorde geen invaller.'],
     ['wholeMatches', 'Nog niemand speelde een volle wedstrijd.', 'In 2007/08 speelde niemand een volle wedstrijd.'],
