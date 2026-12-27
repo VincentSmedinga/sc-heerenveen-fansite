@@ -82,6 +82,7 @@ describe('the fill of a link in the footer, over the stripes', () => {
     const painted = paint(fill('footer-pressed')[theme], hex)
 
     expect(contrast(painted, hex)).toBeGreaterThanOrEqual(1.25)
+    expect(contrast(painted, hex)).toBeLessThanOrEqual(1.35)
     expect(contrast(themed('text-link', theme), painted)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(themed('focus', theme), painted)).toBeGreaterThanOrEqual(3)
   })
