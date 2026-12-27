@@ -271,8 +271,9 @@ const totalWords: Record<SeasonBarsKind, string> = {
  * and the season as a link to its page about what the bars count (#2649). The heading says what
  * that is. A season with matches behind its number has a track as long as those matches
  * (#2740). For his matches that is the season of the club (#2784), with the matches without a
- * line-up and those still to play apart, a key for those two and the sentence about what we
- * don't know. The bars are decoration; the numbers are the text of the list.
+ * line-up and those still to play apart, a key for those two, the sentence about what we
+ * don't know and, per season, the counts of those two parts (#2795): the shades of the parts
+ * are not the only sign. The bars are decoration; the numbers are the text of the list.
  */
 export function PlayerSeasonBarsCard({
   bars,
@@ -339,6 +340,8 @@ export function PlayerSeasonBarsCard({
         limits={hasChoice ? whateverChosen('alle competities') : []}
         missing={[
           missingData(sum('reported'), sum('matches'), 'de opstelling'),
+          partSentence('Geen opstelling', clubRows, withoutLineUp),
+          partSentence('Nog te spelen', clubRows, ({ toPlay }) => toPlay),
           ...bars.rows.map(
             ({ missingLeague, season }) =>
               missingLeague && missingResultsSentence(season, missingLeague.unknown, missingLeague.played),
@@ -350,7 +353,21 @@ export function PlayerSeasonBarsCard({
 }
 
 /**
- * What a screen reader reads for "3 / 36" of his matches: "3 wedstrijden gespeeld van 36, van
+ * The counts of a part of the tracks per season, "Geen opstelling: 8 in 1993/94 en 3 in
+ * 1994/95.", or nothing when no season has the part.
+ */
+function partSentence(name: string, rows: SeasonBarsRow[], count: (row: SeasonBarsRow) => number | undefined) {
+  const seasons = rows.flatMap((row) => {
+    const matches = row.value === undefined ? 0 : (count(row) ?? 0)
+
+    return matches > 0 ? [`${formatNumber(matches)} in ${row.season}`] : []
+  })
+
+  return seasons.length === 0 ? undefined : `${name}: ${new Intl.ListFormat('nl').format(seasons)}.`
+}
+
+/**
+ * What a screen reader reads for "3/36" of his matches: "3 wedstrijden gespeeld van 36, van
  * 8 geen opstelling", and with matches still to come ", nog 18 te spelen".
  */
 function spokenSeason({
@@ -366,9 +383,17 @@ function spokenSeason({
   ].join(', ')
 }
 
-/** What a screen reader reads for "16 / 38": "16 doelpunten in 38 wedstrijden". */
+/** What a screen reader reads for "16/38": "16 doelpunten in 38 wedstrijden". */
 function spokenTotal(kind: SeasonBarsKind, value: number, matches: number) {
   const what = kind === 'cleanSheets' ? 'keer de nul' : value === 1 ? 'doelpunt' : 'doelpunten'
 
   return `${formatNumber(value)} ${what} in ${formatNumber(matches)} ${matches === 1 ? 'wedstrijd' : 'wedstrijden'}`
+}
+
+/**
+ * The matches of a season without a line-up that the track of its row shows: a line-up can't
+ * be missing of a match he played, as `BarList` has it.
+ */
+function withoutLineUp({ matches, noLineUp = 0, value = 0 }: SeasonBarsRow) {
+  return Math.min(noLineUp, Math.max(matches ?? 0, value) - value)
 }

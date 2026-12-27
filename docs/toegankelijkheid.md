@@ -176,6 +176,11 @@ Waarom deze regels er zijn, staat in [de beslissingen over het designsysteem](be
       Een spoor achter een balk hoeft geen 3:1 te halen als de cijfers als tekst bij de balk staan.
       Het gevulde deel hoeft dan ook geen 3:1 tegen het spoor te halen.
       Het gevulde deel haalt wel 3:1 tegen de kaart.
+      Eén uitzondering: de delen van een spoor mogen alleen in grijstint of met een rand onder 3:1 verschillen, als hun aantal per regel als zichtbare tekst bij de grafiek staat.
+      Dat geldt voor "geen opstelling" en "nog te spelen" bij "Wedstrijden per seizoen" (#2795):
+  - "geen opstelling" verschilt op het scherm alleen in grijstint van niet gespeeld (1,3:1 in licht, 1,6:1 in donker);
+  - het vlak en de rand halen 1,8:1 in licht en 2,1:1 in donker tegen de kaart;
+  - de aantallen staan per seizoen onder de kaart, de schermlezer noemt ze per regel en de legenda noemt de delen.
 - [ ] Een deel dat tegen een ander deel aan ligt, is daarvan gescheiden door een rand in de kleur van het vlak, of haalt 3:1 tegen zijn buur (1.4.11).
       Het spoor achter een balk hierboven valt hier niet onder.
 - [ ] De cijfers staan als zichtbare tekst bij de grafiek, in een tabel, een lijst of een zin (1.1.1).

@@ -20,7 +20,7 @@ describe('the track of a bar list', () => {
   const ink = { dark: scale('white'), light: scale('black') }
 
   it('is one token on every card, which no card replaces', () => {
-    expect(css.match(/background-color: var\(--hf-colour-background-bar-track\);/g)).toHaveLength(3)
+    expect(css.match(/background-color: var\(--hf-colour-background-bar-track\);/g)).toHaveLength(4)
     expect(read('card/card.css')).not.toContain('--hf-card-track')
     expect(css).not.toContain('--hf-card-track')
   })
@@ -88,7 +88,8 @@ describe('the bars', () => {
     const list = read('bar-list/bar-list.css')
 
     expect(list.match(/block-size: var\(--hf-size-bar-thick\)/g)).toHaveLength(1)
-    expect(list.match(/border-radius: var\(--hf-radius-bar\)/g)).toHaveLength(2)
+    expect(list.match(/border-radius: var\(--hf-radius-bar\)/g)).toHaveLength(4)
+    expect(list.match(/border-radius: 0 var\(--hf-radius-bar\) var\(--hf-radius-bar\) 0;/g)).toHaveLength(1)
     expect(read('bar/bar.css')).toContain('block-size: var(--hf-size-bar-thin)')
   })
 
@@ -117,7 +118,7 @@ describe('a marked row of a bar list', () => {
     const band = css.match(/\.hf-bar-list-highlight \{[^}]*\}/s)?.[0] ?? ''
     const track =
       css.match(
-        /\.hf-bar-list-highlight \.hf-bar-list-track:not\(\.hf-bar-list-parts\),\s*\.hf-bar-list-highlight \.hf-bar-list-whole:not\(\.hf-bar-list-segments\),\s*\.hf-bar-list-highlight \.hf-bar-list-known \{[^}]*\}/s,
+        /\.hf-bar-list-highlight \.hf-bar-list-track:not\(\.hf-bar-list-parts\),\s*\.hf-bar-list-highlight \.hf-bar-list-whole:not\(\.hf-bar-list-segments\),\s*\.hf-bar-list-highlight \.hf-bar-list-known,\s*\.hf-bar-list-highlight \.hf-bar-list-segments > \.hf-bar-list-fill \{[^}]*\}/s,
       )?.[0] ?? ''
 
     expect(band).toContain('background-color: var(--hf-colour-background-highlight);')
@@ -169,27 +170,75 @@ describe('a bar list with little room', () => {
 
 describe('the parts of a track', () => {
   const css = read('bar-list/bar-list.css')
-  const rule = (selector: string) => css.match(new RegExp(`\\n {2}\\.${selector} \\{[^}]*\\}`))?.[0] ?? ''
+  const rule = (selector: string) =>
+    css.match(new RegExp(`\\n {2}${selector.replaceAll('.', '\\.').replaceAll('+', '\\+')} \\{[^}]*\\}`))?.[0] ?? ''
+  const tokens = read('../tokens/colour.css')
+  const [, light = '0', dark = '0'] =
+    tokens.match(
+      /--hf-colour-background-bar-unknown: light-dark\(\s*color-mix\(in srgb, var\(--hf-colour-black\) (\d+)%, transparent\),\s*color-mix\(in srgb, var\(--hf-colour-white\) (\d+)%, transparent\)\s*\);/,
+    ) ?? []
 
-  it('differ by their shape: the grey is filled, no line-up a line on the floor, to play an outline', () => {
-    expect(rule('hf-bar-list-known')).toContain('background-color')
-    expect(rule('hf-bar-list-unknown')).toContain('border-block-end: 2px solid var(--hf-colour-chart-unknown);')
-    expect(rule('hf-bar-list-unknown')).not.toContain('background')
-    expect(rule('hf-bar-list-to-play')).toContain('border: 1px solid var(--hf-colour-chart-unknown);')
-    expect(rule('hf-bar-list-to-play')).not.toContain('background')
+  it('are the grey, a darker grey for no line-up and an outline on three sides for to play', () => {
+    expect(rule('.hf-bar-list-known')).toContain('background-color: var(--hf-colour-background-bar-track);')
+    expect(rule('.hf-bar-list-unknown')).toContain('background-color: var(--hf-colour-background-bar-unknown);')
+    expect(rule('.hf-bar-list-unknown')).not.toContain('border')
+    expect(rule('.hf-bar-list-to-play')).toContain('border: 1px solid var(--hf-colour-background-bar-unknown);')
+    expect(rule('.hf-bar-list-to-play')).not.toContain('background-color')
+    expect(rule('.hf-bar-list-segments > .hf-bar-list-to-play')).toContain('border-inline-start: 0;')
   })
 
-  it.each(['light', 'dark'] as const)('hold 3:1 on a card and on a soft card in %s', (theme) => {
+  it('are round at their end, and each next one is cut around the end before it', () => {
+    expect(rule('.hf-bar-list-segments > span')).toContain(
+      'border-radius: 0 var(--hf-radius-bar) var(--hf-radius-bar) 0;',
+    )
+    expect(rule('.hf-bar-list-segments > :first-child')).toContain('border-radius: var(--hf-radius-bar);')
+
+    const next = rule('.hf-bar-list-segments > span + span')
+
+    expect(next).toContain('margin-inline-start: calc(-1 * var(--hf-radius-bar));')
+    expect(next).toContain('flex-basis: var(--hf-radius-bar);')
+    expect(next).toContain('mask:')
+  })
+
+  it('show at least 4px each, besides the corner under the part before', () => {
+    expect(rule('.hf-bar-list-segments > span')).toContain('min-inline-size: 4px;')
+    expect(rule('.hf-bar-list-segments > span + span')).toContain('min-inline-size: calc(4px + var(--hf-radius-bar));')
+  })
+
+  it.each(['light', 'dark'] as const)('keep the contrasts the accessibility rules name in %s', (theme) => {
+    const ink = scale(theme === 'light' ? 'black' : 'white')
+    const strength = Number(theme === 'light' ? light : dark) / 100
+    const track = theme === 'light' ? 0.13 : 0.11
+    // docs/toegankelijkheid.md says 1,8:1 and 2,1:1 against the card, and 1,3:1 and 1,6:1
+    // against the grey. A dark white card gives 1,55:1 against the grey.
+    const least = theme === 'light' ? { card: 1.75, grey: 1.3 } : { card: 2.1, grey: 1.54 }
+
     for (const surface of ['background-surface', 'background-surface-soft'] as const) {
-      expect(contrast(role('chart-unknown')[theme], role(surface)[theme])).toBeGreaterThanOrEqual(3)
+      const behind = role(surface)[theme]
+      const unknown = mixOn(ink, behind, strength)
+
+      expect(contrast(unknown, behind), surface).toBeGreaterThanOrEqual(least.card)
+      expect(contrast(unknown, mixOn(ink, behind, track)), surface).toBeGreaterThanOrEqual(least.grey)
     }
   })
 
-  it('keep their shapes in forced colours', () => {
+  it('has a darker solid grey than the track in a browser without light-dark()', () => {
+    expect(fallback('background-bar-unknown')).toBe(scale('grey-300'))
+  })
+
+  it('keep their shapes in forced colours, where no line-up stays a line on the floor', () => {
     const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
 
-    expect(forced).toMatch(/\.hf-bar-list-known \{\s*background-color: GrayText;/)
-    expect(forced).toMatch(/\.hf-bar-list-unknown \{\s*border-block-end-color: GrayText;/)
+    // A marked row has stronger selectors for the screen, so it is named here too.
+    expect(forced).toMatch(
+      /\.hf-bar-list-known,\s*\.hf-bar-list-highlight \.hf-bar-list-known \{\s*background-color: GrayText;/,
+    )
+    expect(forced).toMatch(
+      /\.hf-bar-list-unknown \{\s*background-color: transparent;\s*border-block-end: 2px solid GrayText;/,
+    )
     expect(forced).toMatch(/\.hf-bar-list-to-play \{\s*border-color: CanvasText;/)
+    expect(forced).toMatch(
+      /\.hf-bar-list-highlight \.hf-bar-list-segments > \.hf-bar-list-fill \{\s*background-color: CanvasText;\s*background-image: none;/,
+    )
   })
 })
