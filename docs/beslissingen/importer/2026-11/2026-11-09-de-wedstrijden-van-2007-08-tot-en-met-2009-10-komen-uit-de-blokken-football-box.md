@@ -21,3 +21,4 @@
 - **Later:** sinds 26 november 2026 heeft 2007/08 ook de competitie en de beker, uit twee pagina's met tabellen per ronde, en `league_results` krijgt de uitslagen van dat seizoen; zie _De competitie van 2007/08 komt uit het programma op de pagina van de Eredivisie_ (#1676).
   Samen zijn het 133 wedstrijden, en de pagina's van 2007/08 met tabellen hebben de soort `programme` en `cup`.
 - **Later:** zie _De nacompetitie van 1993 komt van haar eigen pagina op Wikipedia_ (30 november 2026): de lijst heeft ook 1992/93, met vier wedstrijden en zonder competitie, en de controle op 34 competitiewedstrijden geldt daar niet.
+- **Later:** sinds 27 december 2026 komen de uitslagen van de andere clubs van 2008/09 en 2009/10 uit het programma op de pagina van de Eredivisie (_De uitslagen van 2008/09 en 2009/10 komen uit het programma, alleen de uitslagen_).

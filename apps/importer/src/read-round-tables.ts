@@ -1,8 +1,8 @@
-// Reads the two pages of 2007/08 that have their matches in tables per round (#1676), both on
-// the Dutch Wikipedia: the programme of the Eredivisie, with every match of every club, and the
-// KNVB Beker, with the scorers and their minutes. Our matches go through `readMatch`, so they
-// are checked the way every other match is. A row of ours that we do not know is an error,
-// never a guess.
+// Reads the pages of the Dutch Wikipedia that have their matches in tables per round: the
+// programme of the Eredivisie and the KNVB Beker of 2007/08 (#1676), and the programmes of
+// 2008/09 and 2009/10, of which only the results are taken (#2727). Our matches of 2007/08 go
+// through `readMatch`, so they are checked the way every other match is. A row that we do not
+// know is an error, never a guess.
 import { matchGoalPlayerMaxLength, standingsClubMaxLength } from '@fansite/db/schema'
 
 import type { ReadGoal, ReadMatch, ReadResult } from './read-wikipedia.ts'
@@ -39,6 +39,12 @@ const longestGoal = 200
 
 /** The heading of a round of the programme: `Inhaal` in front of the rows that were late. */
 const roundHeading = /^(?:Inhaal )?Eredivisie (\d{4}\/\d{2}) Ronde (\d{1,2})$/u
+
+/**
+ * The heading of a round of the programme of 2008/09 and 2009/10. A match under `Inhaalronde`
+ * or `Hervatting ronde` counts for that round.
+ */
+const resultsRoundHeading = /^Eredivisie (\d{4}\/\d{2}) (?:Ronde|Inhaalronde|Hervatting ronde) (\d{1,2})$/u
 
 /**
  * Reads the round tables of the cup page for the matches of sc Heerenveen: the day, the two
@@ -130,6 +136,114 @@ export function readCupTables(
   return problems.length > 0
     ? { kind: 'error', message: problems.map((problem) => `${name}: ${problem}`).join('; ') }
     : { kind: 'read', matches }
+}
+
+/**
+ * Reads the results of every club from the section "Programma" of the page of the league of
+ * 2008/09 and 2009/10 (#2727). Our own matches of these seasons come from other pages, so none
+ * is read as a match here: the page gives only results, ours among them. It has one or more
+ * tables with a heading for each round, and a row for each match: the day, the two clubs, the
+ * stadium where the page has that column, and the result as the last cell. A club may be bold.
+ * A row without a day or a score we know is left out and named in `unread`, unless another row
+ * has the result of the two clubs, as for a stopped match that was finished later. The tables
+ * must have `matches` rows of ours, so a page that lost a part of its programme is an error.
+ */
+export function readProgrammeResults(
+  text: string,
+  { matches: expected, season, title }: { matches: number; season: string; title: string },
+): ReadProgrammeTables {
+  const cleaned = withoutRefn(clean(text))
+  const name = `the page '${title}'`
+  const start = findSectionHeadings(cleaned).find(({ title }) => title === 'Programma')
+  const after = start === undefined ? '' : cleaned.slice(start.end)
+  const tables = [...after.slice(0, findHeadingStart(after, 2)).matchAll(/^\{\|[\s\S]*?^\|\}/gmu)]
+
+  if (tables.length === 0) {
+    return { kind: 'error', message: `${name} has no table under Programma` }
+  }
+
+  const firstYear = Number(season.slice(0, 4))
+  const results: ReadResult[] = []
+  const unread: { message: string; pair: string }[] = []
+  const problems: string[] = []
+  const ourRows = new Set<string>()
+  let round: number | undefined
+
+  for (const lines of tables.flatMap(([table]) => rowsOf(table))) {
+    if (lines.length === 1 && /^\|\s*colspan/u.test(lines[0] ?? '')) {
+      const shown = plain(cell(lines[0] ?? ''))
+      const heading = resultsRoundHeading.exec(shown)
+
+      round = heading === null || heading[1] !== season ? undefined : Number(heading[2])
+      // The line that says when the winter break was is no round.
+      if (round === undefined && !shown.startsWith('Winterstop')) {
+        problems.push(`a heading we do not know: '${shown.slice(0, 60)}'`)
+      }
+      continue
+    }
+
+    const cells = lines.map(cell)
+
+    // Rows of 2009/10 may end with an empty cell.
+    while (cells.at(-1) === '') {
+      cells.pop()
+    }
+
+    const [date = '', clubs = ''] = cells
+    const teams = /^(\[\[[^\]]*\]\])\s*[-–]\s*(\[\[[^\]]*\]\])$/u.exec(clubs.replace(/'{2,}/gu, '').trim())
+
+    if (round === undefined || teams === null) {
+      problems.push(`a row we do not know: '${plain(lines.join(' ')).slice(0, 80)}'`)
+      continue
+    }
+
+    const [homeClub = '', awayClub = ''] = teams.slice(1).map((team) => {
+      const club = clubName(team).trim()
+
+      return club.toLowerCase() === 'sc heerenveen' ? 'sc Heerenveen' : club
+    })
+    const pair = `${homeClub}|${awayClub}`
+    const playedOn = dayOf(date, firstYear)
+    const score = cells.length > 2 ? plain(cells.at(-1) ?? '') : ''
+    const goals = /^(\d{1,2})\s*[-–]\s*(\d{1,2})$/u.exec(score)
+
+    if (homeClub === 'sc Heerenveen' || awayClub === 'sc Heerenveen') {
+      ourRows.add(pair)
+    }
+
+    if (
+      playedOn === undefined ||
+      goals === null ||
+      [homeClub, awayClub].some((club) => club === '' || club.length > standingsClubMaxLength)
+    ) {
+      unread.push({ message: `Ronde ${round}: ${homeClub} - ${awayClub} has no day or score we know`, pair })
+      continue
+    }
+
+    results.push({
+      awayClub,
+      awayGoals: Number(goals[2]),
+      homeClub,
+      homeGoals: Number(goals[1]),
+      playedOn,
+      round,
+    })
+  }
+
+  if (problems.length === 0 && ourRows.size !== expected) {
+    problems.push(`it has ${ourRows.size} matches of sc Heerenveen, not ${expected}`)
+  }
+
+  const read = new Set(results.map((result) => `${result.homeClub}|${result.awayClub}`))
+
+  return problems.length > 0
+    ? { kind: 'error', message: problems.map((problem) => `${name}: ${problem}`).join('; ') }
+    : {
+        kind: 'read',
+        matches: [],
+        results,
+        unread: unread.filter(({ pair }) => !read.has(pair)).map(({ message }) => message),
+      }
 }
 
 /**
@@ -316,6 +430,21 @@ function cupGoals(
   }
 
   return { goals: goals.length === 0 ? null : goals, goalsProblem: null }
+}
+
+/**
+ * The day of a cell such as `[[29 augustus]]` as `2008-08-29`, in the season that starts in
+ * `firstYear`: July and later are that year, earlier months the next. Undefined when the cell
+ * is no day.
+ */
+function dayOf(date: string, firstYear: number): string | undefined {
+  const day = /^(\d{1,2}) (\p{L}+)$/u.exec(plain(date))
+  const month = months.indexOf(day?.[2] ?? '')
+  const year = month >= 6 ? firstYear : firstYear + 1
+
+  return day === null || month === -1 || !isDay(year, month, Number(day[1]))
+    ? undefined
+    : `${year}-${String(month + 1).padStart(2, '0')}-${String(Number(day[1])).padStart(2, '0')}`
 }
 
 function isDay(year: number, month: number, day: number): boolean {

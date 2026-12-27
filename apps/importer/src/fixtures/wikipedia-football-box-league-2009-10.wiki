@@ -1,0 +1,1647 @@
+== Ranglijst ==
+
+=== Eindstand ===
+{| class="wikitable sortable" cellspacing="0" cellpadding="3" style="background-color: #f9f9f9; font-size: 90%; text-align: center; border:1px solid #aaa;"
+!width=36|{{afkorting|pos|positie}}
+!align=left width=130|club
+!width=31|{{afkorting|gs|aantal gespeelde wedstrijden}}
+!width=26|{{afkorting|w|aantal gewonnen wedstrijden}}
+!width=26|{{afkorting|g|aantal gelijk gespeelde wedstrijden}}
+!width=26|{{afkorting|v|aantal verloren wedstrijden}}
+!width=34|{{afkorting|pnt|totaal punten}}
+!width=31|{{afkorting|dv|aantal gemaakte doelpunten}}
+!width=31|{{afkorting|dt|aantal doelpunten tegen}}
+!width=31|{{afkorting|ds|doelsaldo}}
+|- style="background:#ACE1AF;"
+| 1. ||align=left| [[FC Twente]] || 34 || 27 || 5 || 2 || '''86''' || 63 || 23 || 40
+|- style="background:#C0F0D0;"
+| 2. ||align=left| [[AFC Ajax|Ajax]] || 34 || 27 || 4 || 3 || '''85''' || 106 || 20 || 86
+|- style="background:#81BEF7;"
+| 3. ||align=left| [[PSV (voetbalclub)|PSV]] || 34 || 23 || 9 || 2 || '''78''' || 72 || 29 || 43
+|- style="background:#EEE8AA;"
+| 4. ||align=left| [[Feyenoord]] || 34 || 17 || 12 || 5 || '''63''' || 54 || 31 || 23
+|- style="background:#66DEFF;"
+| 5. ||align=left| [[AZ (voetbalclub)|AZ]] || 34 || 19 || 5 || 10 || '''62''' || 64 || 34 || 30
+|- style="background:#B0E0E6;"
+| 6. ||align=left| [[Heracles Almelo]] || 34 || 17 || 5 || 12 || '''56''' || 54 || 49 || 5
+|- style="background:#B0E0E6;"
+| 7. ||align=left| [[FC Utrecht]] || 34 || 14 || 11 || 9 || '''53''' || 39 || 33 || 6
+|- style="background:#B0E0E6;"
+| 8. ||align=left| [[FC Groningen]] || 34 || 14 || 7 || 13 || '''49''' || 48 || 47 || 1
+|- style="background:#B0E0E6;"
+| 9. ||align=left| [[Roda JC Kerkrade|Roda JC]] || 34 || 14 || 5 || 15 || '''47''' || 56 || 60 || −4
+|-
+| 10. ||align=left| [[NAC Breda]] || 34 || 12 || 10 || 12 || '''46''' || 42 || 49 || −7
+|-
+| 11. ||align=left| [[sc Heerenveen]] || 34 || 11 || 4 || 19 || '''37''' || 44 || 64 || −20
+|-
+| 12. ||align=left| [[VVV-Venlo]] || 34 || 8 || 11 || 15 || '''35''' || 43 || 57 || −14
+|-
+| 13. ||align=left| [[N.E.C.]] || 34 || 8 || 9 || 17 || '''33''' || 35 || 59 || −24
+|-
+| 14. ||align=left| [[SBV Vitesse|Vitesse]] || 34 || 8 || 8 || 18 || '''32''' || 38 || 62 || −24
+|-
+| 15. ||align=left| [[ADO Den Haag]] || 34 || 7 || 9 || 18 || '''30''' || 38 || 59 || −21
+|- style="background:#FFCCCC;"
+| 16. ||align=left| [[Sparta Rotterdam]] || 34 || 6 || 8 || 20 || '''26''' || 30 || 66 || −36
+|- style="background:#FFCCCC;"
+| 17. ||align=left| [[Willem II (voetbalclub)|Willem II]] || 34 || 7 || 2 || 25 || '''23''' || 36 || 70 || −34
+|- style="background:#FF8888;"
+| 18. ||align=left| [[RKC Waalwijk]] || 34 || 5 || 0 || 29 || '''15''' || 30 || 80 || −50
+|}
+
+{{NieuweKolom}}
+== Programma ==
+{{BeginKolommen}}
+{|cellspacing=3 style="margin-top:1em; clear:both;" class="toccolours"
+|colspan=4 | '''Eredivisie 2009/10 Ronde 1'''
+|-
+|[[31 juli]]
+|[[sc Heerenveen]] - [[Roda JC Kerkrade|Roda JC]]
+|0-0
+|
+|-
+|[[1 augustus]]
+|'''[[Heracles Almelo]]''' - [[AZ (voetbalclub)|AZ]]
+|3-2
+|
+|-
+|[[1 augustus]]
+|'''[[Willem II (voetbalclub)|Willem II]]''' - [[SBV Vitesse|Vitesse]]
+|3-1
+|
+|-
+|[[1 augustus]]
+|[[Sparta Rotterdam]] - '''[[FC Twente]]'''
+|0-2
+|
+|-
+|[[1 augustus]]
+|[[RKC Waalwijk]] - '''[[FC Utrecht]]'''
+|0-1
+|
+|-
+|[[2 augustus]]
+|[[ADO Den Haag]] - '''[[NAC Breda]]'''
+|1-2
+|
+|-
+|[[2 augustus]]
+|'''[[Feyenoord]]''' - [[N.E.C.]]
+|2-0
+|
+|-
+|[[2 augustus]]
+|[[PSV (voetbalclub)|PSV]] - [[VVV-Venlo]]
+|3-3
+|
+|-
+|[[2 augustus]]
+|[[FC Groningen]] - '''[[AFC Ajax|Ajax]]'''
+|0-2
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 2'''
+|-
+|[[7 augustus]]
+|'''[[N.E.C.]]''' - [[sc Heerenveen]]
+|4-1
+|-
+|[[7 augustus]]
+|'''[[AZ (voetbalclub)|AZ]]''' - [[Sparta Rotterdam]]
+|2-0
+|
+|-
+|[[8 augustus]]
+|'''[[AFC Ajax|Ajax]]''' - [[RKC Waalwijk]]
+|4-1
+|
+|-
+|[[8 augustus]]
+|[[Roda JC Kerkrade|Roda JC]] - [[FC Groningen]]
+|1-1
+|
+|-
+|[[9 augustus]]
+|[[VVV-Venlo]] - [[ADO Den Haag]]
+|2-2
+|
+|-
+|[[9 augustus]]
+|[[SBV Vitesse|Vitesse]] - [[Feyenoord]]
+|0-0
+|
+|-
+|[[9 augustus]]
+|[[NAC Breda]] - [[Heracles Almelo]]
+|0-0
+|
+|-
+|[[9 augustus]]
+|'''[[FC Utrecht]]''' - [[Willem II (voetbalclub)|Willem II]]
+|1-0
+|
+|-
+|[[9 augustus]]
+|[[FC Twente]] - [[PSV (voetbalclub)|PSV]]
+|1-1
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 3'''
+|-
+|[[15 augustus]]
+|'''[[Sparta Rotterdam]]''' - [[Willem II (voetbalclub)|Willem II]]
+|2-1
+|
+|-
+|[[15 augustus]]
+|[[RKC Waalwijk]] - '''[[AZ (voetbalclub)|AZ]]'''
+|0-6
+|
+|-
+|[[15 augustus]]
+|'''[[sc Heerenveen]]''' - [[SBV Vitesse|Vitesse]]
+|1-0
+|
+|-
+|[[15 augustus]]
+|[[ADO Den Haag]] - '''[[FC Twente]]'''
+|0-1
+|
+|-
+|[[16 augustus]]
+|'''[[PSV (voetbalclub)|PSV]]''' - [[AFC Ajax|Ajax]]
+|4-3
+|
+|-
+|[[16 augustus]]
+|[[Heracles Almelo]] - '''[[Feyenoord]]'''
+|0-1
+|
+|-
+|[[16 augustus]]
+|'''[[Roda JC Kerkrade|Roda JC]]''' - [[N.E.C.]]
+|1-0
+|
+|-
+|[[16 augustus]]
+|[[FC Utrecht]] - [[VVV-Venlo]]
+|2-2
+|
+|-
+|[[16 augustus]]
+|[[FC Groningen]] - '''[[NAC Breda]]'''
+|1-2
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 4'''
+|-
+|[[22 augustus]]
+|'''[[FC Twente]]''' - [[RKC Waalwijk]]
+|2-1
+|
+|-
+|[[22 augustus]]
+|[[VVV-Venlo]] - [[FC Groningen]]
+|2-2
+|
+|-
+|[[22 augustus]]
+|[[SBV Vitesse|Vitesse]] - '''[[ADO Den Haag]]'''
+|1-3
+|
+|-
+|[[22 augustus]]
+|[[Willem II (voetbalclub)|Willem II]] - '''[[Heracles Almelo]]'''
+|0-1
+|
+|-
+|[[23 augustus]]
+|'''[[Feyenoord]]''' - [[Roda JC Kerkrade|Roda JC]]
+|4-0
+|
+|-
+|[[23 augustus]]
+|'''[[PSV (voetbalclub)|PSV]]''' - [[NAC Breda]]
+|3-1
+|
+|-
+|[[23 augustus]]
+|[[AFC Ajax|Ajax]] - [[Sparta Rotterdam]]
+|0-0
+|
+|-
+|[[23 augustus]]
+|[[sc Heerenveen]] - '''[[AZ (voetbalclub)|AZ]]'''
+|0-2
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 5'''
+|-
+|[[28 augustus]]
+|[[RKC Waalwijk]] - '''[[ADO Den Haag]]'''
+|0-2
+|-
+|[[28 augustus]]
+|[[Roda JC Kerkrade|Roda JC]] - '''[[SBV Vitesse|Vitesse]]'''
+|3-4
+|
+|-
+|[[28 augustus]]
+|'''[[FC Utrecht]]''' - [[Sparta Rotterdam]]
+|2-0
+|
+|-
+|[[29 augustus]]
+|[[N.E.C.]] - [[VVV-Venlo]]
+|1-1
+|
+|-
+|[[29 augustus]]
+|'''[[AZ (voetbalclub)|AZ]]''' - [[Willem II (voetbalclub)|Willem II]]
+|2-1
+|
+|-
+|[[29 augustus]]
+|[[FC Groningen]] - '''[[PSV (voetbalclub)|PSV]]'''
+|0-2
+|
+|-
+|[[29 augustus]]
+|'''[[NAC Breda]]''' - [[sc Heerenveen]]
+|2-0
+|
+|-
+|[[30 augustus]]
+|[[Heracles Almelo]] - '''[[AFC Ajax|Ajax]]'''
+|0-3
+|
+|-
+|[[30 augustus]]
+|[[Feyenoord]] - [[FC Twente]]
+|1-1
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 6'''
+|-
+|[[11 september]]
+|'''[[FC Twente]]''' - [[FC Utrecht]]
+|3-2
+|-
+|[[12 september]]
+|[[sc Heerenveen]] - '''[[FC Groningen]]'''
+|0-1
+|
+|-
+|[[12 september]]
+|'''[[PSV (voetbalclub)|PSV]]''' - [[Roda JC Kerkrade|Roda JC]]
+|3-0
+|
+|-
+|[[12 september]]
+|'''[[ADO Den Haag]]''' - [[AZ (voetbalclub)|AZ]]
+|2-1
+|
+|-
+|[[13 september]]
+|[[Willem II (voetbalclub)|Willem II]] - '''[[Feyenoord]]'''
+|2-3
+|
+|-
+|[[13 september]]
+|'''[[Sparta Rotterdam]]''' - [[RKC Waalwijk]]
+|1-0
+|
+|-
+|[[13 september]]
+|'''[[VVV-Venlo]]''' - [[Heracles Almelo]]
+|1-0
+|
+|-
+|[[13 september]]
+|'''[[AFC Ajax|Ajax]]''' - [[NAC Breda]]
+|6-0
+|
+|-
+|[[13 september]]
+|[[SBV Vitesse|Vitesse]] - [[N.E.C.]]
+|2-2
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 7'''
+|-
+|[[18 september]]
+|'''[[Willem II (voetbalclub)|Willem II]]''' - [[FC Groningen]]
+|2-1
+|-
+|[[19 september]]
+|'''[[Roda JC Kerkrade|Roda JC]]''' - [[NAC Breda]]
+|2-1
+|
+|-
+|[[19 september]]
+|[[Heracles Almelo]] - [[Sparta Rotterdam]]
+|1-1
+|
+|-
+|[[19 september]]
+|[[AZ (voetbalclub)|AZ]] - '''[[N.E.C.]]'''
+|0-1
+|
+|-
+|[[19 september]]
+|'''[[SBV Vitesse|Vitesse]]''' - [[RKC Waalwijk]]
+|3-1
+|
+|-
+|[[20 september]]
+|[[Feyenoord]] - '''[[PSV (voetbalclub)|PSV]]'''
+|1-3
+|
+|-
+|[[20 september]]
+|[[VVV-Venlo]] - '''[[AFC Ajax|Ajax]]'''
+|0-4
+|
+|-
+|[[20 september]]
+|[[ADO Den Haag]] - '''[[FC Utrecht]]'''
+|0-1
+|
+|-
+|[[20 september]]
+|[[sc Heerenveen]] - '''[[FC Twente]]'''
+|0-2
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 8'''
+|-
+|[[26 september]]
+|'''[[FC Utrecht]]''' - [[AZ (voetbalclub)|AZ]]
+|1-0
+|-
+|[[26 september]]
+|'''[[RKC Waalwijk]]''' - [[Roda JC Kerkrade|Roda JC]]
+|4-1
+|
+|-
+|[[26 september]]
+|'''[[FC Twente]]''' - [[VVV-Venlo]]
+|2-1
+|
+|-
+|[[26 september]]
+|'''[[PSV (voetbalclub)|PSV]]''' - [[Willem II (voetbalclub)|Willem II]]
+|3-1
+|
+|-
+|[[27 september]]
+|'''[[AFC Ajax|Ajax]]''' - [[ADO Den Haag]]
+|3-0
+|
+|-
+|[[27 september]]
+|[[Sparta Rotterdam]] - '''[[sc Heerenveen]]'''
+|0-2
+|
+|-
+|[[27 september]]
+|'''[[FC Groningen]]''' - [[SBV Vitesse|Vitesse]]
+|1-0
+|
+|-
+|[[27 september]]
+|[[N.E.C.]] - '''[[Heracles Almelo]]'''
+|0-2
+|
+|-
+|[[27 september]]
+|[[NAC Breda]] - '''[[Feyenoord]]'''
+|0-2
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Inhaalronde 4'''
+|-
+|[[30 september]]
+|[[N.E.C.]] - [[FC Utrecht]]
+|1-1
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 9'''
+|-
+|[[2 oktober]]
+|'''[[SBV Vitesse|Vitesse]]''' - [[Sparta Rotterdam]]
+|2-0
+|-
+|[[3 oktober]]
+|[[ADO Den Haag]] - [[FC Groningen]]
+|1-1
+|
+|-
+|[[3 oktober]]
+|'''[[AZ (voetbalclub)|AZ]]''' - [[NAC Breda]]
+|1-0
+|
+|-
+|[[3 oktober]]
+|[[Willem II (voetbalclub)|Willem II]] - [[N.E.C.]]
+|1-1
+|
+|-
+|[[3 oktober]]
+|'''[[Feyenoord]]''' - [[RKC Waalwijk]]
+|3-0
+|
+|-
+|[[4 oktober]]
+|[[sc Heerenveen]] - [[VVV-Venlo]]
+|1-1
+|
+|-
+|[[4 oktober]]
+|[[Roda JC Kerkrade|Roda JC]] - [[AFC Ajax|Ajax]]
+|2-2
+|
+|-
+|[[4 oktober]]
+|[[FC Utrecht]] - [[PSV (voetbalclub)|PSV]]
+|0-0
+|
+|-
+|[[4 oktober]]
+|[[Heracles Almelo]] - '''[[FC Twente]]'''
+|1-3
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 10'''
+|-
+|[[17 oktober]]
+|'''[[AFC Ajax|Ajax]]''' - [[Willem II (voetbalclub)|Willem II]]
+|4-0
+|-
+|[[17 oktober]]
+|'''[[NAC Breda]]''' - [[SBV Vitesse|Vitesse]]
+|4-0
+|
+|-
+|[[17 oktober]]
+|'''[[PSV (voetbalclub)|PSV]]''' - [[sc Heerenveen]]
+|1-0
+|
+|-
+|[[17 oktober]]
+|'''[[FC Twente]]''' - [[AZ (voetbalclub)|AZ]]
+|3-2
+|
+|-
+|[[18 oktober]]
+|'''[[Sparta Rotterdam]]''' - [[Feyenoord]]
+|2-1
+|
+|-
+|[[18 oktober]]
+|[[N.E.C.]] - [[ADO Den Haag]]
+|1-1
+|
+|-
+|[[18 oktober]]
+|[[VVV-Venlo]] - [[Roda JC Kerkrade|Roda JC]]
+|1-1
+|
+|-
+|[[18 oktober]]
+|[[FC Groningen]] - [[FC Utrecht]]
+|0-0
+|
+|-
+|[[18 oktober]]
+|[[RKC Waalwijk]] - '''[[Heracles Almelo]]'''
+|0-1
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 11'''
+|-
+|[[23 oktober]]
+|'''[[FC Utrecht]]''' - [[Roda JC Kerkrade|Roda JC]]
+|2-1
+|-
+|[[24 oktober]]
+|[[ADO Den Haag]] - '''[[Sparta Rotterdam]]'''
+|2-3
+|
+|-
+|[[24 oktober]]
+|'''[[Feyenoord]]''' - [[VVV-Venlo]]
+|1-0
+|
+|-
+|[[24 oktober]]
+|'''[[FC Twente]]''' - [[FC Groningen]]
+|4-0
+|
+|-
+|[[24 oktober]]
+|'''[[NAC Breda]]''' - [[RKC Waalwijk]]
+|1-0
+|
+|-
+|[[25 oktober]]
+|'''[[Willem II (voetbalclub)|Willem II]]''' - [[sc Heerenveen]]
+|4-1
+|
+|-
+|[[25 oktober]]
+|[[SBV Vitesse|Vitesse]] - '''[[Heracles Almelo]]'''
+|0-2
+|
+|-
+|[[25 oktober]]
+|[[AZ (voetbalclub)|AZ]] - '''[[AFC Ajax|Ajax]]'''
+|2-4
+|
+|-
+|[[25 oktober]]
+|[[N.E.C.]] - '''[[PSV (voetbalclub)|PSV]]'''
+| 0-4
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 12'''
+|-
+|[[30 oktober]]
+|[[VVV-Venlo]] - [[NAC Breda]]
+|1-1
+|-
+|[[31 oktober]]
+|'''[[PSV (voetbalclub)|PSV]]''' - [[SBV Vitesse|Vitesse]]
+|1-0
+|
+|-
+|[[31 oktober]]
+|'''[[sc Heerenveen]]''' - [[ADO Den Haag]]
+|3-0
+|
+|-
+|[[31 oktober]]
+|[[FC Groningen]] - '''[[AZ (voetbalclub)|AZ]]'''
+|0-1
+|
+|-
+|[[31 oktober]]
+|[[Roda JC Kerkrade|Roda JC]] - '''[[FC Twente]]'''
+|1-2
+|
+|-
+|[[1 november]]
+|'''[[AFC Ajax|Ajax]]''' - [[Feyenoord]]
+|5-1
+|
+|-
+|[[1 november]]
+|'''[[Sparta Rotterdam]]''' - [[N.E.C.]]
+|2-0
+|
+|-
+|[[1 november]]
+|[[RKC Waalwijk]] - '''[[Willem II (voetbalclub)|Willem II]]'''
+|0-1
+|
+|-
+|[[1 november]]
+|'''[[Heracles Almelo]]''' - [[FC Utrecht]]
+|3-1
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 13'''
+|-
+|[[6 november]]
+|'''[[FC Groningen]]''' - [[Heracles Almelo]]
+|4-1
+|
+|-
+|[[7 november]]
+|'''[[SBV Vitesse|Vitesse]]''' - [[VVV-Venlo]]
+|2-0
+|
+|-
+|[[7 november]]
+|[[Sparta Rotterdam]] - '''[[Roda JC Kerkrade|Roda JC]]'''
+|1-2
+|
+|-
+|[[7 november]]
+|[[N.E.C.]] - '''[[RKC Waalwijk]]'''
+|0-1
+|
+|-
+|[[8 november]]
+|'''[[FC Twente]]''' - [[AFC Ajax|Ajax]]
+|1-0
+|
+|-
+|[[8 november]]
+|[[ADO Den Haag]] - '''[[PSV (voetbalclub)|PSV]]'''
+|1-5
+|
+|-
+|[[8 november]]
+|'''[[NAC Breda]]''' - [[Willem II (voetbalclub)|Willem II]]
+|4-0
+|
+|-
+|[[8 november]]
+|[[FC Utrecht]] - '''[[sc Heerenveen]]'''
+|2-3
+|
+|-
+|[[8 november]]
+|[[AZ (voetbalclub)|AZ]] - [[Feyenoord]]
+|1-1
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 14'''
+|-
+|[[21 november]]
+|'''[[RKC Waalwijk]]''' - [[FC Groningen]]
+|3-1
+|
+|-
+|[[21 november]]
+|'''[[FC Twente]]''' - [[SBV Vitesse|Vitesse]]
+|1-0
+|
+|-
+|[[21 november]]
+|[[NAC Breda]] - [[N.E.C.]]
+|3-3
+|
+|-
+|[[21 november]]
+|[[Roda JC Kerkrade|Roda JC]] - '''[[AZ (voetbalclub)|AZ]]'''
+|2-4
+|
+|-
+|[[22 november]]
+|'''[[PSV (voetbalclub)|PSV]]''' - [[Heracles Almelo]]
+|4-0
+|
+|-
+|[[22 november]]
+|[[Willem II (voetbalclub)|Willem II]] - [[ADO Den Haag]]
+|1-1
+|
+|-
+|[[22 november]]
+|'''[[AFC Ajax|Ajax]]''' - [[sc Heerenveen]]
+|5-1
+|
+|-
+|[[22 november]]
+|[[Feyenoord]] - [[FC Utrecht]]
+|0-0
+|
+|-
+|[[22 november]]
+|'''[[VVV-Venlo]]''' - [[Sparta Rotterdam]]
+|5-0
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 15'''
+|-
+|[[27 november]]
+|[[Sparta Rotterdam]] - '''[[PSV (voetbalclub)|PSV]]'''
+|2-3
+|-
+|[[28 november]]
+|'''[[Heracles Almelo]]''' - [[Roda JC Kerkrade|Roda JC]]
+|3-2
+|
+|-
+|[[28 november]]
+|'''[[sc Heerenveen]]''' - [[RKC Waalwijk]]
+|3-1
+|
+|-
+|[[28 november]]
+|[[Willem II (voetbalclub)|Willem II]] - '''[[FC Twente]]'''
+|1-3
+|
+|-
+|[[28 november]]
+|'''[[AZ (voetbalclub)|AZ]]''' - [[VVV-Venlo]]
+|2-0
+|
+|-
+|[[29 november]]
+|'''[[FC Utrecht]]''' - [[NAC Breda]]
+|3-1
+|
+|-
+|[[29 november]]
+|[[SBV Vitesse|Vitesse]] - '''[[AFC Ajax|Ajax]]'''
+|1-5
+|
+|-
+|[[29 november]]
+|[[FC Groningen]] - [[N.E.C.]]
+|2-2
+|
+|-
+|[[29 november]]
+|[[ADO Den Haag]] - '''[[Feyenoord]]'''
+|0-2
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 16'''
+|-
+|[[4 december]]
+|[[Roda JC Kerkrade|Roda JC]] - [[ADO Den Haag]]
+|1-1
+|-
+|[[4 december]]
+|[[AZ (voetbalclub)|AZ]] - '''[[SBV Vitesse|Vitesse]]'''
+|1-2
+|
+|-
+|[[4 december]]
+|'''[[VVV-Venlo]]''' - [[Willem II (voetbalclub)|Willem II]]
+|2-1
+|
+|-
+|[[6 december]]
+|[[NAC Breda]] - [[Sparta Rotterdam]]
+|2-2
+|
+|-
+|[[6 december]]
+|'''[[FC Utrecht]]''' - [[AFC Ajax|Ajax]]
+|2-0
+|
+|-
+|[[6 december]]
+|'''[[Feyenoord]]''' - [[FC Groningen]]
+|3-1
+|
+|-
+|[[6 december]]
+|[[N.E.C.]] - '''[[FC Twente]]'''
+|3-4
+|
+|-
+|[[6 december]]
+|'''[[Heracles Almelo]]''' - [[sc Heerenveen]]
+|3-1
+|
+|-
+|[[6 december]]
+|[[RKC Waalwijk]] - '''[[PSV (voetbalclub)|PSV]]'''
+|0-2
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 17'''
+|-
+|[[11 december]]
+|'''[[AFC Ajax|Ajax]]''' - [[N.E.C.]]
+|3-0
+|-
+|[[12 december]]
+|'''[[VVV-Venlo]]''' - [[RKC Waalwijk]]
+|3-0
+|
+|-
+|[[12 december]]
+|[[sc Heerenveen]] - '''[[Feyenoord]]'''
+|0-2
+|
+|-
+|[[12 december]]
+|'''[[FC Twente]]''' - [[NAC Breda]]
+|3-1
+|
+|-
+|[[12 december]]
+|'''[[PSV (voetbalclub)|PSV]]''' - [[AZ (voetbalclub)|AZ]]
+|1-0
+|
+|-
+|[[13 december]]
+|[[Sparta Rotterdam]] - '''[[FC Groningen]]'''
+|2-4
+|
+|-
+|[[13 december]]
+|[[Willem II (voetbalclub)|Willem II]] - '''[[Roda JC Kerkrade|Roda JC]]'''
+|1-3
+|
+|-
+|[[13 december]]
+|[[SBV Vitesse|Vitesse]] - [[FC Utrecht]]
+|2-2
+|
+|-
+|[[13 december]]
+|[[ADO Den Haag]] - '''[[Heracles Almelo]]'''
+|1-4
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 18'''
+|-
+|[[18 december]]
+|'''[[Heracles Almelo]]''' - [[VVV-Venlo]]
+|1-0
+|-
+|[[19 december]]
+|'''[[Feyenoord]]''' - [[Willem II (voetbalclub)|Willem II]]
+|1-0
+|
+|-
+|[[19 december]]
+|'''[[RKC Waalwijk]]''' - [[Sparta Rotterdam]]
+|4-1
+|
+|-
+|[[19 december]]
+|'''[[AZ (voetbalclub)|AZ]]''' - [[ADO Den Haag]]
+|3-0
+|
+|-
+|colspan=4 | '''Winterstop: 21 december 2009 tot en met 16 januari 2010'''
+|}
+{{NieuweKolom}}
+{|cellspacing=3 style="margin-top:1em; clear:both;" class="toccolours"
+|-
+|colspan=4 | '''Eredivisie 2009/10 Inhaalronde 18'''
+|-
+|[[17 januari]]
+|'''[[N.E.C.]]''' - [[SBV Vitesse|Vitesse]]
+|2-1
+|
+|-
+|[[17 januari]]
+|[[FC Utrecht]] - [[FC Twente]]
+|0-0
+|
+|-
+|[[17 januari]]
+|[[NAC Breda]] - [[AFC Ajax|Ajax]]
+|1-1
+|
+|-
+|[[19 januari]]
+|[[Roda JC Kerkrade|Roda JC]] - '''[[PSV (voetbalclub)|PSV]] '''
+|0-1
+|
+|-
+|[[20 januari]]
+|'''[[FC Groningen]]''' - [[sc Heerenveen]]
+|2-0
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 19'''
+|-
+|[[22 januari]]
+|'''[[PSV (voetbalclub)|PSV]]''' - [[N.E.C.]]
+|3-0
+|
+|-
+|[[23 januari]]
+|'''[[sc Heerenveen]]''' - [[Willem II (voetbalclub)|Willem II]]
+|4-2
+|
+|-
+|[[23 januari]]
+|[[RKC Waalwijk]] - '''[[NAC Breda]]'''
+|0-1
+|
+|-
+|[[23 januari]]
+|'''[[Roda JC Kerkrade|Roda JC]]''' - [[FC Utrecht]]
+|2-0
+|
+|-
+|[[23 januari]]
+|[[Heracles Almelo]] - '''[[SBV Vitesse|Vitesse]]'''
+|1-2
+|
+|-
+|[[24 januari]]
+|[[Sparta Rotterdam]] - [[ADO Den Haag]]
+|0-0
+|
+|-
+|[[24 januari]]
+|[[FC Groningen]] - [[FC Twente]]
+|0-0
+|
+|-
+|[[24 januari]]
+|'''[[AFC Ajax|Ajax]]''' - [[AZ (voetbalclub)|AZ]]
+|1-0
+|
+|-
+|[[24 januari]]
+|[[VVV-Venlo]] - [[Feyenoord]]
+|1-1
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 20'''
+|-
+|[[29 januari]]
+|'''[[Willem II (voetbalclub)|Willem II]]''' - [[RKC Waalwijk]]
+|2-1
+|
+|-
+|[[30 januari]]
+|[[AZ (voetbalclub)|AZ]] - '''[[FC Groningen]]'''
+|0-1
+|
+|-
+|[[30 januari]]
+|'''[[N.E.C.]]''' - [[Sparta Rotterdam]]
+|1-0
+|
+|-
+|[[30 januari]]
+|'''[[ADO Den Haag]]''' - [[sc Heerenveen]]
+|2-1
+|
+|-
+|[[30 januari]]
+|'''[[NAC Breda]]''' - [[VVV-Venlo]]
+|2-0
+|-
+|[[31 januari]]
+|'''[[FC Twente]]''' - [[Roda JC Kerkrade|Roda JC]]
+|2-0
+|
+|-
+|[[31 januari]]
+|[[SBV Vitesse|Vitesse]] - [[PSV (voetbalclub)|PSV]]
+|0-0
+|
+|-
+|[[31 januari]]
+|[[Feyenoord]] - [[AFC Ajax|Ajax]]
+|1-1
+|
+|-
+|[[31 januari]]
+|[[FC Utrecht]] - [[Heracles Almelo]]
+|0-0
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 21'''
+|-
+|[[2 februari]]
+|'''[[VVV-Venlo]]''' - [[sc Heerenveen]]
+|3-1
+|-
+|[[2 februari]]
+|[[NAC Breda]] - [[AZ (voetbalclub)|AZ]]
+|1-1
+|
+|-
+|[[3 februari]]
+|'''[[FC Groningen]]''' - [[ADO Den Haag]]
+|2-0
+|
+|-
+|[[3 februari]]
+|'''[[FC Twente]]''' - [[Heracles Almelo]]
+|2-0
+|
+|-
+|[[3 februari]]
+|'''[[PSV (voetbalclub)|PSV]]''' - [[FC Utrecht]]
+|2-1
+|
+|-
+|[[3 februari]]
+|'''[[AFC Ajax|Ajax]]''' - [[Roda JC Kerkrade|Roda JC]]
+|4-0
+|
+|-
+|[[3 februari]]
+|[[Sparta Rotterdam]] - [[SBV Vitesse|Vitesse]]
+|1-1
+|
+|-
+|[[4 februari]]
+|[[RKC Waalwijk]] - '''[[Feyenoord]]'''
+|0-1
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 22'''
+|-
+|[[5 februari]]
+|[[Willem II (voetbalclub)|Willem II]] - '''[[NAC Breda]]'''
+|1-2
+|-
+|[[6 februari]]
+|'''[[sc Heerenveen]]''' - [[FC Utrecht]]
+|2-0
+|
+|-
+|[[6 februari]]
+|'''[[Roda JC Kerkrade|Roda JC]]''' - [[Sparta Rotterdam]]
+|2-1
+|
+|-
+|[[6 februari]]
+|'''[[Heracles Almelo]]''' - [[FC Groningen]]
+|4-3
+|
+|-
+|[[6 februari]]
+|'''[[PSV (voetbalclub)|PSV]]''' - [[ADO Den Haag]]
+|2-0
+|
+|-
+|[[7 februari]]
+|'''[[AFC Ajax|Ajax]]''' - [[FC Twente]]
+|3-0
+|
+|-
+|[[7 februari]]
+|[[Feyenoord]] - '''[[AZ (voetbalclub)|AZ]]'''
+|1-2
+|
+|-
+|[[7 februari]]
+|[[RKC Waalwijk]] - '''[[N.E.C.]]'''
+|0-1
+|
+|-
+|[[7 februari]]
+|'''[[VVV-Venlo]]''' - [[SBV Vitesse|Vitesse]]
+|2-0
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 23'''
+|-
+|[[12 februari]]
+|'''[[N.E.C.]]''' - [[NAC Breda]]
+|4-2
+|
+|-
+|[[13 februari]]
+|[[sc Heerenveen]] - '''[[AFC Ajax|Ajax]]'''
+|0-2
+|
+|-
+|[[13 februari]]
+|'''[[AZ (voetbalclub)|AZ]]''' - [[Roda JC Kerkrade|Roda JC]]
+|2-0
+|
+|-
+|[[13 februari]]
+|[[SBV Vitesse|Vitesse]] - '''[[FC Twente]]'''
+|1-2
+|
+|-
+|[[13 februari]]
+|'''[[ADO Den Haag]]''' - [[Willem II (voetbalclub)|Willem II]]
+|3-0
+|
+|-
+|[[14 februari]]
+|[[FC Utrecht]] - [[Feyenoord]]
+|0-0
+|
+|-
+|[[14 februari]]
+|'''[[FC Groningen]]''' - [[RKC Waalwijk]]
+|2-1
+|
+|-
+|[[14 februari]]
+|'''[[Sparta Rotterdam]]''' - [[VVV-Venlo]]
+|2-0
+|
+|-
+|[[14 februari]]
+|[[Heracles Almelo]] - '''[[PSV (voetbalclub)|PSV]]'''
+|0-1
+|-
+|colspan=4 | '''Eredivisie 2009/10 Inhaalronde 21'''
+|-
+|[[17 februari]]
+|'''[[N.E.C.]]''' - [[Willem II (voetbalclub)|Willem II]]
+|2-1
+|-
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 24'''
+|-
+|[[19 februari]]
+|'''[[Roda JC Kerkrade|Roda JC]]''' - [[Heracles Almelo]]
+|2-1
+|
+|-
+|[[20 februari]]
+|[[VVV-Venlo]] - [[AZ (voetbalclub)|AZ]]
+|3-3
+|
+|-
+|[[20 februari]]
+|[[NAC Breda]] - '''[[FC Utrecht]]'''
+|0-2
+|
+|-
+|[[20 februari]]
+|[[N.E.C.]] - '''[[FC Groningen]]'''
+|0-2
+|
+|-
+|[[21 februari]]
+|[[PSV (voetbalclub)|PSV]] - [[Sparta Rotterdam]]
+|1-1
+|
+|-
+|[[21 februari]]
+|'''[[FC Twente]]''' - [[Willem II (voetbalclub)|Willem II]]
+|1-0
+|-
+|[[21 februari]]
+|[[RKC Waalwijk]] - '''[[sc Heerenveen]]'''
+|1-2
+|
+|-
+|[[21 februari]]
+|'''[[AFC Ajax|Ajax]]''' - [[SBV Vitesse|Vitesse]]
+|4-0
+|
+|-
+|[[21 februari]]
+|[[Feyenoord]] - [[ADO Den Haag]]
+|2-2
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 25'''
+|-
+|[[26 februari]]
+|[[ADO Den Haag]] - ''' [[Roda JC Kerkrade|Roda JC]]'''
+|1-2
+|-
+|-
+|[[27 februari]]
+|[[sc Heerenveen]] - ''' [[Heracles Almelo]]'''
+|1-2
+|
+|-
+|[[27 februari]]
+|[[SBV Vitesse|Vitesse]] - '''[[AZ (voetbalclub)|AZ]]'''
+|0-3
+|
+|-
+|[[27 februari]]
+|'''[[Willem II (voetbalclub)|Willem II]]''' - [[VVV-Venlo]]
+|2-1
+|
+|-
+|[[28 februari]]
+|'''[[AFC Ajax|Ajax]]''' - [[FC Utrecht]]
+|4-0
+|
+|-
+|[[28 februari]]
+|[[Sparta Rotterdam]] - [[NAC Breda]]
+|2-2
+|
+|-
+|[[28 februari]]
+|'''[[PSV (voetbalclub)|PSV]]''' - [[RKC Waalwijk]]
+|5-1
+|
+|-
+|[[28 februari]]
+|'''[[FC Twente]]''' - [[N.E.C.]]
+|2-1
+|
+|-
+|[[28 februari]]
+|[[FC Groningen]] - '''[[Feyenoord]]'''
+|2-3
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 26'''
+|-
+|[[6 maart]]
+|'''[[AZ (voetbalclub)|AZ]]''' - [[sc Heerenveen]]
+|4-1
+|-
+|[[6 maart]]
+|[[ADO Den Haag]] - [[SBV Vitesse|Vitesse]]
+|1-1
+|
+|-
+|[[6 maart]]
+|'''[[NAC Breda]]''' - [[PSV (voetbalclub)|PSV]]
+|2-1
+|
+|-
+|[[6 maart]]
+|'''[[Heracles Almelo]]''' - [[Willem II (voetbalclub)|Willem II]]
+|3-2
+|
+|-
+|[[7 maart]]
+|'''[[FC Utrecht]]''' - [[N.E.C.]]
+|1-0
+|
+|-
+|[[7 maart]]
+|[[Roda JC Kerkrade|Roda JC]] - '''[[Feyenoord]]'''
+|2-4
+|
+|-
+|[[7 maart]]
+|[[RKC Waalwijk]] - '''[[FC Twente]]'''
+|0-1
+|
+|-
+|[[7 maart]]
+|[[Sparta Rotterdam]] - '''[[AFC Ajax|Ajax]]'''
+|0-3
+|
+|-
+|[[7 maart]]
+|'''[[FC Groningen]]''' - [[VVV-Venlo]]
+|1-0
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 27'''
+|-
+|[[12 maart]]
+|'''[[FC Twente]]''' - [[ADO Den Haag]]
+|3-1
+|-
+|[[13 maart]]
+|[[NAC Breda]] - '''[[FC Groningen]]'''
+|0-3
+|
+|-
+|[[13 maart]]
+|'''[[AZ (voetbalclub)|AZ]]''' - [[RKC Waalwijk]]
+|6-2
+|
+|-
+|[[13 maart]]
+|[[VVV-Venlo]] - '''[[FC Utrecht]]'''
+|0-1
+|
+|-
+|[[13 maart]]
+|[[N.E.C.]] - '''[[Roda JC Kerkrade|Roda JC]]'''
+|0-2
+|
+|-
+|[[14 maart]]
+|[[Feyenoord]] - [[Heracles Almelo]]
+|1-1
+|
+|-
+|[[14 maart]]
+|[[SBV Vitesse|Vitesse]] - '''[[sc Heerenveen]]'''
+|0-1
+|
+|-
+|[[14 maart]]
+|'''[[Willem II (voetbalclub)|Willem II]]''' - [[Sparta Rotterdam]]
+|3-1
+|
+|-
+|[[14 maart]]
+|'''[[AFC Ajax|Ajax]]''' - [[PSV (voetbalclub)|PSV]]
+|4-1
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 28'''
+|-
+|[[19 maart]]
+|'''[[sc Heerenveen]]''' - [[N.E.C.]]
+|4-1
+|-
+|[[20 maart]]
+|[[Willem II (voetbalclub)|Willem II]] - '''[[FC Utrecht]]'''
+|0-3
+|
+|-
+|[[20 maart]]
+|'''[[Heracles Almelo]]''' - [[NAC Breda]]
+|3-0
+|
+|-
+|[[20 maart]]
+|[[PSV (voetbalclub)|PSV]] - [[FC Twente]]
+|1-1
+|
+|-
+|[[20 maart]]
+|[[Feyenoord]] - [[SBV Vitesse|Vitesse]]
+|1-1 *gest.
+|
+|-
+|[[21 maart]]
+|[[ADO Den Haag]] - [[VVV-Venlo]]
+|0-0
+|
+|-
+|[[21 maart]]
+|[[Sparta Rotterdam]] - '''[[AZ (voetbalclub)|AZ]]'''
+|0-1
+|
+|-
+|[[21 maart]]
+|'''[[FC Groningen]]''' - [[Roda JC Kerkrade|Roda JC]]
+|1-0
+|
+|-
+|[[21 maart]]
+|[[RKC Waalwijk]] - '''[[AFC Ajax|Ajax]]'''
+|1-5
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 29'''
+|-
+|[[26 maart]]
+|'''[[NAC Breda]]''' - [[ADO Den Haag]]
+|3-0
+|-
+|[[27 maart]]
+|'''[[Roda JC Kerkrade|Roda JC]]''' - [[sc Heerenveen]]
+|4-2
+|
+|-
+|[[27 maart]]
+|'''[[SBV Vitesse|Vitesse]]''' - [[Willem II (voetbalclub)|Willem II]]
+|2-1
+|
+|-
+|[[27 maart]]
+|'''[[AZ (voetbalclub)|AZ]]''' - [[Heracles Almelo]]
+|3-2
+|
+|-
+|[[27 maart]]
+|'''[[FC Twente]]''' - [[Sparta Rotterdam]]
+|3-0
+|
+|-
+|[[28 maart]]
+|'''[[AFC Ajax|Ajax]]''' - [[FC Groningen]]
+|3-0
+|
+|-
+|[[28 maart]]
+|'''[[FC Utrecht]]''' - [[RKC Waalwijk]]
+|2-0
+|
+|-
+|[[28 maart]]
+|[[VVV-Venlo]] - '''[[PSV (voetbalclub)|PSV]]'''
+|2-4
+|-
+|[[28 maart]]
+|[[N.E.C.]] - [[Feyenoord]]
+|0-0
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Hervatting ronde 28'''
+|-
+|[[31 maart]]
+|'''[[Feyenoord]]''' - [[SBV Vitesse|Vitesse]]
+|2-1
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 30'''
+|-
+|[[3 april]]
+|[[VVV-Venlo]] - '''[[FC Twente]]'''
+|0-2
+|
+|-
+|[[3 april]]
+|'''[[SBV Vitesse|Vitesse]]''' - [[FC Groningen]]
+|3-0
+|-
+|[[3 april]]
+|'''[[AZ (voetbalclub)|AZ]]''' - [[FC Utrecht]]
+|2-0
+|
+|-
+|[[3 april]]
+|'''[[Roda JC Kerkrade|Roda JC]]''' - [[RKC Waalwijk]]
+|5-1
+|
+|-
+|[[3 april]]
+|'''[[sc Heerenveen]]''' - [[Sparta Rotterdam]]
+|4-1
+|
+|-
+|[[4 april]]
+|[[Feyenoord]] - [[NAC Breda]]
+|0-0
+|
+|-
+|[[4 april]]
+|[[ADO Den Haag]] - '''[[AFC Ajax|Ajax]]'''
+|0-1
+|
+|-
+|[[4 april]]
+|[[Willem II (voetbalclub)|Willem II]] - '''[[PSV (voetbalclub)|PSV]]'''
+|0-1
+|
+|-
+|[[4 april]]
+|'''[[Heracles Almelo]]''' - [[N.E.C.]]
+|2-0
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 31'''
+|-
+|[[9 april]]
+|'''[[RKC Waalwijk]]''' - [[SBV Vitesse|Vitesse]]
+|4-1
+|-
+|[[10 april]]
+|'''[[FC Twente]]''' - [[sc Heerenveen]]
+|2-0
+|
+|-
+|[[10 april]]
+|[[N.E.C.]] - [[AZ (voetbalclub)|AZ]]
+|0-0
+|
+|-
+|[[10 april]]
+|'''[[NAC Breda]]''' - [[Roda JC Kerkrade|Roda JC]]
+|1-0
+|
+|-
+|[[10 april]]
+|[[Sparta Rotterdam]] - [[Heracles Almelo]]
+|1-1
+|
+|-
+|[[11 april]]
+|[[PSV (voetbalclub)|PSV]] - [[Feyenoord]]
+|0-0
+|
+|-
+|[[11 april]]
+|[[FC Utrecht]] - '''[[ADO Den Haag]]'''
+|0-2
+|
+|-
+|[[11 april]]
+|'''[[AFC Ajax|Ajax]]''' - [[VVV-Venlo]]
+|7-0
+|
+|-
+|[[11 april]]
+|'''[[FC Groningen]]''' - [[Willem II (voetbalclub)|Willem II]]
+|4-0
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 32'''
+|-
+|[[13 april]]
+|'''[[AZ (voetbalclub)|AZ]]''' - [[FC Twente]]
+|1-0
+|
+|-
+|[[13 april]]
+|[[SBV Vitesse|Vitesse]] - [[NAC Breda]]
+|1-1
+|
+|-
+|[[13 april]]
+|'''[[Heracles Almelo]]''' - [[RKC Waalwijk]]
+|4-1
+|
+|-
+|[[14 april]]
+|[[sc Heerenveen]] - [[PSV (voetbalclub)|PSV]]
+|2-2
+|
+|-
+|[[14 april]]
+|'''[[Roda JC Kerkrade|Roda JC]]''' - [[VVV-Venlo]]
+|4-2
+|
+|-
+|[[14 april]]
+|[[ADO Den Haag]] - '''[[N.E.C.]]'''
+|2-3
+|-
+|[[14 april]]
+|[[FC Utrecht]] - [[FC Groningen]]
+|1-1
+|
+|-
+|[[14 april]]
+|'''[[Feyenoord]]''' - [[Sparta Rotterdam]]
+|3-0
+|
+|-
+|[[14 april]]
+|[[Willem II (voetbalclub)|Willem II]] - '''[[AFC Ajax|Ajax]]'''
+|0-2
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 33'''
+|-
+|[[18 april]]
+|[[sc Heerenveen]] - [[NAC Breda]]
+|0-0
+|
+|-
+|[[18 april]]
+|'''[[FC Twente]]''' - [[Feyenoord]]
+|2-0
+|
+|-
+|[[18 april]]
+|'''[[VVV-Venlo]]''' - [[N.E.C.]]
+|2-0
+|
+|-
+|[[18 april]]
+|[[Willem II (voetbalclub)|Willem II]] - '''[[AZ (voetbalclub)|AZ]]'''
+|0-3
+|
+|-
+|[[18 april]]
+|'''[[PSV (voetbalclub)|PSV]]''' - [[FC Groningen]]
+|3-1
+|
+|-
+|[[18 april]]
+|[[Sparta Rotterdam]] - '''[[FC Utrecht]]'''
+|0-3
+|
+|-
+|[[18 april]]
+|[[SBV Vitesse|Vitesse]] - '''[[Roda JC Kerkrade|Roda JC]]'''
+|2-5
+|
+|-
+|[[18 april]]
+|'''[[AFC Ajax|Ajax]]''' - [[Heracles Almelo]]
+|4-0
+|
+|-
+|[[18 april]]
+|'''[[ADO Den Haag]]''' - [[RKC Waalwijk]]
+|4-0
+|
+|-
+|colspan=4 | '''Eredivisie 2009/10 Ronde 34'''
+|-
+|[[2 mei]]
+|[[RKC Waalwijk]] - '''[[VVV-Venlo]]'''
+|1-2
+|
+|-
+|[[2 mei]]
+|'''[[Feyenoord]]''' - [[sc Heerenveen]]
+|6-2
+|
+|-
+|[[2 mei]]
+|'''[[FC Groningen]]''' - [[Sparta Rotterdam]]
+|3-1
+|
+|-
+|[[2 mei]]
+|[[NAC Breda]] - '''[[FC Twente]]'''
+|0-2
+|
+|-
+|[[2 mei]]
+|[[FC Utrecht]] - [[SBV Vitesse|Vitesse]]
+|2-2
+|
+|-
+|[[2 mei]]
+|[[AZ (voetbalclub)|AZ]] - [[PSV (voetbalclub)|PSV]]
+|1-1
+|
+|-
+|[[2 mei]]
+|'''[[Heracles Almelo]]''' - [[ADO Den Haag]]
+|4-2
+|
+|-
+|[[2 mei]]
+|'''[[Roda JC Kerkrade|Roda JC]]''' - [[Willem II (voetbalclub)|Willem II]]
+|3-2
+|
+|-
+|[[2 mei]]
+|[[N.E.C.]] - '''[[AFC Ajax|Ajax]]'''
+|1-4
+|
+|
+|}
+{{EindeKolommen}}

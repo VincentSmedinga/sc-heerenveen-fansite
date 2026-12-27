@@ -33,7 +33,7 @@ export type FootballBoxPage = {
    * A page that has its matches in tables per round, not in blocks (`read-round-tables.ts`):
    * the programme of the league or the cup. It is kept in `wikipedia_pages` as that kind.
    */
-  format?: 'cup' | 'programme'
+  format?: 'cup' | 'programme' | 'programme-results'
   /** The language edition of Wikipedia the page is on, as in its address. */
   language: 'en' | 'nl'
   /** The table with the league matches, on a page that has them in a table, not in blocks. */
@@ -193,6 +193,13 @@ const footballBoxSeasons: Readonly<Record<string, readonly FootballBoxPage[]>> =
       sections: [],
       title: 'Sc Heerenveen in het seizoen 2008/09 (mannen)',
     },
+    {
+      format: 'programme-results',
+      language: 'nl',
+      matches: 34,
+      sections: [],
+      title: 'Eredivisie 2008/09 (mannenvoetbal)',
+    },
   ],
   '2009/10': [
     {
@@ -222,6 +229,13 @@ const footballBoxSeasons: Readonly<Record<string, readonly FootballBoxPage[]>> =
         },
       ],
       title: '2009–10 SC Heerenveen season',
+    },
+    {
+      format: 'programme-results',
+      language: 'nl',
+      matches: 34,
+      sections: [],
+      title: 'Eredivisie 2009/10 (mannenvoetbal)',
     },
   ],
 }

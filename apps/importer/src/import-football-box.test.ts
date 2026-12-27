@@ -147,7 +147,7 @@ async function serve(change: Record<string, (text: string) => string> = {}) {
   return { dutch, english }
 }
 
-/** The paths of the nine pages among the requests of a server. */
+/** The paths of the pages of the list among the requests of a server. */
 const pageRequests = (server: TestServer) => {
   const paths = new Set(footballBoxTitles.map((title) => pageUrl('', title)))
 
@@ -305,7 +305,7 @@ describe('pnpm run import:season 1992/93', () => {
 })
 
 describe('pnpm run import:season for 2007/08, 2008/09 and 2009/10', () => {
-  it('stores the 133 matches of the nine pages with the source wikipedia, and a second run changes nothing', async () => {
+  it('stores the 133 matches of the pages of the list with the source wikipedia, and a second run changes nothing', async () => {
     const wikipedia = await serve()
     const first = []
 
@@ -319,10 +319,12 @@ describe('pnpm run import:season for 2007/08, 2008/09 and 2009/10', () => {
       'Matches 2008/09: 45 new, 0 updated, 0 unchanged, 0 removed; the pages of this season have no table',
       'Matches 2009/10: 46 new, 0 updated, 0 unchanged, 0 removed; the pages of this season have no table',
     ])
-    // Only 2007/08 has the results of every club, and they agree with the table of the page.
-    expect(first.flatMap((result) => result.lines).filter((line) => line.includes('league results'))).toEqual([
-      'Matches 2007/08: league results of all clubs: 306 new, 0 updated, 0 unchanged, 0 removed',
-    ])
+    // Each season has the results of every club, and they agree with the table of its page.
+    expect(first.flatMap((result) => result.lines).filter((line) => line.includes('league results'))).toEqual(
+      seasons.map(
+        (season) => `Matches ${season}: league results of all clubs: 306 new, 0 updated, 0 unchanged, 0 removed`,
+      ),
+    )
 
     const stored = await database.db.select().from(matches)
 
@@ -344,10 +346,10 @@ describe('pnpm run import:season for 2007/08, 2008/09 and 2009/10', () => {
     ])
     expect(await Promise.all(seasons.map(rowsOf))).toEqual(before)
     expect(second.flatMap((result) => result.lines)).toContain(
-      'Matches 2007/08: league results of all clubs: 0 new, 0 updated, 306 unchanged, 0 removed',
+      'Matches 2009/10: league results of all clubs: 0 new, 0 updated, 306 unchanged, 0 removed',
     )
     expect(await database.db.select().from(matches)).toHaveLength(133)
-    expect(await database.db.select().from(leagueResults)).toHaveLength(306)
+    expect(await database.db.select().from(leagueResults)).toHaveLength(918)
   })
 
   it('asks for the pages of the season alone, each on the Wikipedia of its language', async () => {
@@ -358,6 +360,7 @@ describe('pnpm run import:season for 2007/08, 2008/09 and 2009/10', () => {
     expect(pageRequests(wikipedia.dutch)).toEqual([
       pageUrl('', 'KNVB Beker 2008/09 (mannen)'),
       pageUrl('', 'Sc Heerenveen in het seizoen 2008/09 (mannen)'),
+      pageUrl('', 'Eredivisie 2008/09 (mannenvoetbal)'),
     ])
     expect(pageRequests(wikipedia.english)).toEqual([
       pageUrl('', '2008–09 UEFA Cup first round'),
@@ -608,6 +611,33 @@ describe('pnpm run import:season for 2007/08, 2008/09 and 2009/10', () => {
     expect(await database.db.select().from(leagueResults)).toHaveLength(305)
   })
 
+  it.each(['2008/09', '2009/10'])(
+    'takes only the results of the programme of %s, and leaves our matches as they are (#2727)',
+    async (season) => {
+      const title = `Eredivisie ${season} (mannenvoetbal)`
+      const wikipedia = await serve({
+        // Another day and another score for one of our matches: nothing of ours may change.
+        [title]: (text) =>
+          text.replace(/(\[\[sc Heerenveen\]\][^\n]*\n(?:\|\[\[[^\n]*Stadion[^\n]*\n)?)\|\d+-\d+/u, '$1|9-9'),
+      })
+
+      await run(wikipedia, season)
+
+      const stored = await database.db.select().from(matches).where(eq(matches.season, season))
+      const results = await database.db.select().from(leagueResults).where(eq(leagueResults.season, season))
+
+      expect(results.filter((result) => result.homeGoals === 9)).toHaveLength(1)
+      expect(stored.filter((match) => match.goalsFor === 9 || match.goalsAgainst === 9)).toEqual([])
+      expect(results).toHaveLength(306)
+      expect(
+        await database.db
+          .select({ kind: wikipediaPages.kind, language: wikipediaPages.language })
+          .from(wikipediaPages)
+          .where(eq(wikipediaPages.title, title)),
+      ).toEqual([{ kind: 'programme', language: 'nl' }])
+    },
+  )
+
   it('stores the 34 league matches of 2008/09 from the table, with scorers that have no minute', async () => {
     const wikipedia = await serve()
     const { code } = await run(wikipedia, '2008/09')
@@ -693,6 +723,7 @@ describe('pnpm run import:season for 2007/08, 2008/09 and 2009/10', () => {
       { kind: 'squad', readAt: squadReadAt, version: 'an older version' },
     ])
     expect((await listWikipediaPages(database.db, '2008/09')).map((page) => [page.language, page.title])).toEqual([
+      ['nl', 'Eredivisie 2008/09 (mannenvoetbal)'],
       ['en', '2008–09 UEFA Cup first round'],
       ['en', '2008–09 UEFA Cup group stage'],
       ['nl', 'KNVB Beker 2008/09 (mannen)'],
