@@ -130,7 +130,11 @@ describe('the page /wedstrijden/beker', () => {
     const card = cardOf(await render(), 'hoe-ver-we-kwamen')
     const rows = [...card.matchAll(/<tr><th scope="row">(.*?)<\/th><td[^>]*>(.*?)<\/td><\/tr>/gs)]
 
-    expect(rows.map(([, round, seasons]) => `${round} ${seasons}`)).toEqual(['Finale 2', 'Eerder 1'])
+    // Each word of a round stands in its own element, so it never breaks.
+    expect(rows.map(([, round, seasons]) => `${round!.replaceAll(/<[^>]*>/g, '')} ${seasons}`)).toEqual([
+      'Finale 2',
+      'Eerder 1',
+    ])
   })
 
   it('counts the club that put us out of the cup in the seasons of Hoe ver we kwamen, without the cup we won', async () => {
