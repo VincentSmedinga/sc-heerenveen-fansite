@@ -34,9 +34,9 @@ import {
   substituteGoalsSentence,
   whoPlayed,
   withPlayingTimeShares,
-  withSubstituteMatches,
+  withRowMatches,
 } from './report-figures'
-import { type ScorerMatch, substituteMatchesOf } from './scorer-matches'
+import { assistMatchesOf, type ScorerMatch, substituteMatchesOf } from './scorer-matches'
 import { allPlayersAddress } from './season-page'
 import { amountOf, restSentence, topFivePlaces } from './top-places'
 
@@ -321,18 +321,18 @@ export function noAssistListSentence({
  * says how two yellow cards in one match count. Betrokken bij doelpunten (#2289) has three: the
  * goals, the assists and their total, which the places follow. The card is soft, unless
  * `surface` says otherwise, and has the button for an image. The card Invallers die scoorden
- * differs (#2098): its line counts goals, and each player has a row of their own, that opens to
- * the matches in which the player scored after coming on. Assists without a list is no card
- * (see `noAssistListSentence`).
+ * differs (#2098): its line counts goals. On it and on Assists (#2722) each player has a row of
+ * their own, that opens to the matches in which the player scored after coming on, or gave an
+ * assist. Assists without a list is no card (see `noAssistListSentence`).
  */
 export function RankingCard({
   competition,
   competitions,
   figure,
   figures,
+  rowMatches,
   season,
   seasonOnImage,
-  substituteMatches,
   surface = 'soft',
   whole = figures,
 }: {
@@ -341,10 +341,13 @@ export function RankingCard({
   competitions: readonly string[]
   figure: RankedFigure
   figures: ReportFigures
+  /**
+   * What the rows of Assists and Invallers die scoorden open to; the other cards have no use
+   * for it, and without it no row opens.
+   */
+  rowMatches?: undefined | { matches: readonly ScorerMatch[]; reportHrefs: ReadonlyMap<string, string> }
   season: string
   seasonOnImage?: string | undefined
-  /** What the rows of Invallers die scoorden open to; the other cards have no use for it. */
-  substituteMatches?: undefined | { matches: readonly ScorerMatch[]; reportHrefs: ReadonlyMap<string, string> }
   /** The surface of the card: soft, unless the cards around it are soft and this one is not. */
   surface?: 'default' | 'soft'
   /**
@@ -361,16 +364,7 @@ export function RankingCard({
   const ranked = rankedPlaces(figures.players, figure, true)
   const { total } = ranked
   const shown = words.shares ? withPlayingTimeShares(ranked.rows, figures.maxMinutes) : ranked.rows
-  const rows =
-    figure === 'substituteGoals' && substituteMatches !== undefined
-      ? withSubstituteMatches(shown, (playerId) =>
-          substituteMatchesOf(
-            figures.players.find((player) => player.playerId === playerId)?.substituteMatches ?? [],
-            substituteMatches.matches,
-            substituteMatches.reportHrefs,
-          ),
-        )
-      : shown
+  const rows = rowMatches === undefined ? shown : openingRows(shown, figure, figures, rowMatches)
   // The players of the list, those left to the sentence not counted.
   const named = rows.reduce((sum, row) => sum + row.players.length, 0)
   const rest =
@@ -414,6 +408,32 @@ export function RankingCard({
       {total === 0 ? null : <AllPlayersLink competition={competition} figure={figure} season={season} />}
     </Card>
   )
+}
+
+/** The rows of the cards whose rows open, with their matches; the others as they are. */
+function openingRows(
+  rows: readonly TopScorersTableRow[],
+  figure: RankedFigure,
+  { players }: Pick<ReportFigures, 'players'>,
+  { matches, reportHrefs }: { matches: readonly ScorerMatch[]; reportHrefs: ReadonlyMap<string, string> },
+): TopScorersTableRow[] {
+  const of = (playerId: number) => players.find((player) => player.playerId === playerId)
+
+  if (figure === 'assists') {
+    return withRowMatches(
+      rows,
+      (playerId) => assistMatchesOf(of(playerId)?.assistMatches ?? [], matches, reportHrefs),
+      { did: 'een assist gaf', noun: 'assists' },
+    )
+  }
+
+  return figure === 'substituteGoals'
+    ? withRowMatches(
+        rows,
+        (playerId) => substituteMatchesOf(of(playerId)?.substituteMatches ?? [], matches, reportHrefs),
+        { did: 'als invaller scoorde' },
+      )
+    : [...rows]
 }
 
 /** The columns of the card Doelmannen: the matches he played, his minutes, his clean sheets. */

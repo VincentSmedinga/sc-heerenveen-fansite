@@ -1,4 +1,4 @@
-import type { SubstituteMatch } from '@fansite/db/match-reports'
+import type { AssistMatch, SubstituteMatch } from '@fansite/db/match-reports'
 import type { PublicMatch } from '@fansite/db/queries'
 import type { TopScorersTableGoal, TopScorersTableMatch } from '@fansite/design-system'
 
@@ -13,7 +13,8 @@ import { isPlayedWithScore, keyOf } from './matches'
  * matches with a score in which the player scored for sc Heerenveen, the newest first, with per
  * goal the minute and, when it is certain, the score after it. The card Doelpuntenmakers has
  * them per scorer (the id of a row of `topScorersOf`), the card Invallers die scoorden per
- * substitute, with when the player came on (#2098).
+ * substitute, with when the player came on (#2098), the card Strafschopnemers per penalty taker
+ * and the card Assists per player, with the goals he gave the assist for (#2722).
  *
  * Within a season a competition and a round name one match (the unique index
  * `matches_season_competition_round_unique` of `matches`). The key and the link of a line rest
@@ -43,6 +44,33 @@ type ScorerGoalOfMatch = ScorerMatch['goals'][number]
 /** What a goal needs for its line: the clock, who gets it and whether it was a penalty. */
 type ToldGoal = Pick<ScorerGoalOfMatch, 'minute' | 'ours' | 'penalty' | 'stoppageMinutes'>
 
+/** What the report of a player adds to the line of a match. */
+type ToldMatch = Pick<TopScorersTableMatch, 'cameOn' | 'goals'>
+
+/**
+ * The matches in which a player gave an assist, the newest first, with the goals of those
+ * assists as `substituteMatchesOf` gives the goals of a substitute. `assistMatches` are those
+ * of the report figures, so the assists add up to the number on the card. Who scored is not
+ * said.
+ */
+export function assistMatchesOf(
+  assistMatches: readonly AssistMatch[],
+  matches: readonly ScorerMatch[],
+  reportHrefs: ReadonlyMap<string, string>,
+): TopScorersTableMatch[] {
+  return reportMatchesOf(assistMatches, matches, reportHrefs, (match, report) => {
+    const inOrder = report.goals.toSorted(byClock)
+
+    return {
+      goals: toldGoals(
+        match,
+        inOrder,
+        inOrder.filter((goal) => goal.assisted),
+      ),
+    }
+  })
+}
+
 /**
  * The matches in which each scorer scored, by the id of the scorer (`keyOf`). An own goal is no
  * goal of the player, and a goal of the opponent is not his. A match that is not played or has
@@ -51,11 +79,15 @@ type ToldGoal = Pick<ScorerGoalOfMatch, 'minute' | 'ours' | 'penalty' | 'stoppag
  * the match has no page.
  *
  * The day has no weekday and always its year, also under a season that the page names.
+ *
+ * With `penaltiesOnly` it is only the penalties, for the card Strafschopnemers: each goal then
+ * has no "str.", since the list is of penalties only.
  */
 export function scorerMatchesOf(
   matches: readonly ScorerMatch[],
   choice: CompetitionChoice,
   reportHrefs: ReadonlyMap<string, string>,
+  { penaltiesOnly = false }: { penaltiesOnly?: boolean } = {},
 ): Map<string, TopScorersTableMatch[]> {
   const perScorer = new Map<string, TopScorersTableMatch[]>()
   const newestFirst = matches
@@ -68,7 +100,11 @@ export function scorerMatchesOf(
     const inOrder = match.goals.toSorted(byClock)
     const goalsOf = new Map<string, ScorerGoalOfMatch[]>()
 
-    for (const goal of inOrder.filter((candidate) => candidate.ours && !candidate.ownGoal)) {
+    const theirs = inOrder.filter(
+      (candidate) => candidate.ours && !candidate.ownGoal && (!penaltiesOnly || candidate.penalty),
+    )
+
+    for (const goal of theirs) {
       goalsOf.set(keyOf(goal), [...(goalsOf.get(keyOf(goal)) ?? []), goal])
     }
 
@@ -81,7 +117,9 @@ export function scorerMatchesOf(
           date: match.matchDate,
           dateText: formatShortDay(match.matchDate),
           extraTime: match.extraTime,
-          goals: toldGoals(match, inOrder, goals),
+          goals: penaltiesOnly
+            ? toldGoals(match, inOrder, goals).map((goal) => ({ ...goal, penalty: false }))
+            : toldGoals(match, inOrder, goals),
           goalsAgainst,
           goalsFor,
           home: match.home,
@@ -109,48 +147,26 @@ export function substituteMatchesOf(
   matches: readonly ScorerMatch[],
   reportHrefs: ReadonlyMap<string, string>,
 ): TopScorersTableMatch[] {
-  const perKey = new Map(substituteMatches.map((match) => [`${match.competition}|${match.round}`, match]))
+  return reportMatchesOf(substituteMatches, matches, reportHrefs, (match, report) => {
+    const inOrder = report.goals.toSorted(byClock)
+    const { cameOn } = report
 
-  return matches
-    .filter(isPlayedWithScore)
-    .toSorted((a, b) => b.matchDate.localeCompare(a.matchDate))
-    .flatMap((match) => {
-      const key = `${match.competition}|${match.round}`
-      const report = perKey.get(key)
-
-      if (report === undefined) {
-        return []
-      }
-
-      const inOrder = report.goals.toSorted(byClock)
-      const own = inOrder.filter((goal) => goal.scored)
-      const { cameOn } = report
-
-      return [
-        {
-          ...(cameOn === null
-            ? {}
-            : {
-                cameOn: {
-                  minute: cameOn.minute,
-                  ...(cameOn.stoppageMinutes === null ? {} : { stoppageMinutes: cameOn.stoppageMinutes }),
-                },
-              }),
-          date: match.matchDate,
-          dateText: formatShortDay(match.matchDate),
-          extraTime: match.extraTime,
-          goals: toldGoals(match, inOrder, own),
-          goalsAgainst: match.goalsAgainst,
-          goalsFor: match.goalsFor,
-          home: match.home,
-          href: reportHrefs.get(key),
-          id: key,
-          neutral: match.neutral,
-          opponent: match.opponent,
-          ...shootOutOf(match),
-        },
-      ]
-    })
+    return {
+      ...(cameOn === null
+        ? {}
+        : {
+            cameOn: {
+              minute: cameOn.minute,
+              ...(cameOn.stoppageMinutes === null ? {} : { stoppageMinutes: cameOn.stoppageMinutes }),
+            },
+          }),
+      goals: toldGoals(
+        match,
+        inOrder,
+        inOrder.filter((goal) => goal.scored),
+      ),
+    }
+  })
 }
 
 /**
@@ -185,4 +201,41 @@ export function toldGoals<Goal extends ToldGoal>(
       },
     ]
   })
+}
+
+/** The lines of the matches of a player that the reports name, the newest first. */
+function reportMatchesOf<Report extends Pick<AssistMatch, 'competition' | 'round'>>(
+  reports: readonly Report[],
+  matches: readonly ScorerMatch[],
+  reportHrefs: ReadonlyMap<string, string>,
+  told: (match: ScorerMatch & { goalsAgainst: number; goalsFor: number }, report: Report) => ToldMatch,
+): TopScorersTableMatch[] {
+  const perKey = new Map(reports.map((report) => [`${report.competition}|${report.round}`, report]))
+
+  return matches
+    .filter(isPlayedWithScore)
+    .toSorted((a, b) => b.matchDate.localeCompare(a.matchDate))
+    .flatMap((match) => {
+      const key = `${match.competition}|${match.round}`
+      const report = perKey.get(key)
+
+      return report === undefined
+        ? []
+        : [
+            {
+              ...told(match, report),
+              date: match.matchDate,
+              dateText: formatShortDay(match.matchDate),
+              extraTime: match.extraTime,
+              goalsAgainst: match.goalsAgainst,
+              goalsFor: match.goalsFor,
+              home: match.home,
+              href: reportHrefs.get(key),
+              id: key,
+              neutral: match.neutral,
+              opponent: match.opponent,
+              ...shootOutOf(match),
+            },
+          ]
+    })
 }

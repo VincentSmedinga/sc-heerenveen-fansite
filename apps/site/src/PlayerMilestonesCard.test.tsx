@@ -38,8 +38,11 @@ describe('the card Mijlpalen', () => {
 
     expect(html).toMatch(/<h2[^>]*id="mijlpalen"[^>]*>Mijlpalen<\/h2>/)
     expect(html).toContain(
-      '22 aug 1998 · <span class="hf-short-match"><a class="hf-short-match-link" href="/wedstrijden/1998-99/wedstrijd-1">Testclub uit ',
+      '<dd><span class="hf-short-match"><a class="hf-short-match-link" href="/wedstrijden/1998-99/wedstrijd-1">Testclub uit ',
     )
+    // The day follows the match, after a dot that stays with it, and doesn't break (#2722).
+    expect(html).toMatch(/<\/span>\u00a0<span[^>]*aria-hidden="true"[^>]*>·<\/span>/u)
+    expect(html).toMatch(/,<\/span> 22\u00a0aug\u00a01998<\/dd>/u)
     expect(html).toContain('<dd>Nooit in de basis</dd>')
     expect(html.indexOf('</dl>')).toBeLessThan(html.indexOf('Zijn laatste wedstrijd weten we niet'))
   })
@@ -47,7 +50,7 @@ describe('the card Mijlpalen', () => {
   it('writes a match without a page as plain text, and no line without a note', () => {
     const html = render({ ...milestones, note: undefined })
 
-    expect(html).toContain('22 aug 1998 · <span class="hf-short-match">Testclub uit ')
+    expect(html).toContain('<dd><span class="hf-short-match">Testclub uit ')
     expect(html).not.toContain('<a ')
     expect(html).not.toContain('weten we niet')
   })

@@ -48,7 +48,7 @@ const meta = preview.meta({
           'Met `secondFigure` krijgt de tabel een tweede kolom met cijfers, zoals de gele en de rode kaarten. De plaats volgt dan beide samen, dus er is geen balk en geen vette kolom.',
           'Met `thirdFigure` komt er een derde kolom bij, zoals het totaal van doelpunten en assists. De plaats volgt dat totaal, dus die kolom is vet.',
           'Met `showMinutesPerGoal` staat naast de doelpunten het cijfer minuten per doelpunt, en zijn beide kolommen te sorteren: op doelpunten met het meeste eerst, zo begint de tabel, en op minuten met het minste eerst. Een speler zonder cijfer staat altijd onderaan. De plaats volgt de kolom die sorteert, met ⋮ bij een gedeelde plaats; zonder cijfer is er bij de minuten geen plaats. Zonder script zijn de koppen gewone tekst en staat de tabel op doelpunten.',
-          'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde. Onder de rij staan dan de wedstrijden waarin hij scoorde, als lijst met lijnen: eerst de korte wedstrijdregel, dan de dag met per doelpunt de minuut en de stand erna. Wat we niet weten, laat de regel weg. Een strafschop heeft "str.", met een legenda. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
+          'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde. Onder de rij staan dan de wedstrijden waarin hij scoorde, als lijst met lijnen: eerst de korte wedstrijdregel, dan de dag met per doelpunt de minuut en de stand erna. Wat we niet weten, laat de regel weg. Een strafschop heeft "str.", met een legenda. Telt de lijst iets anders dan doelpunten, dan zegt `matchesNoun` wat, voor een wedstrijd waarvan we verder niets weten. In een zachte kaart heeft het opengeklapte vlak de kleur van een witte kaart. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
           'Gaat een lijst over meer seizoenen, dan zegt de dag niet om welk toernooi het ging. Een wedstrijd kan daarom haar `competition` krijgen: die staat achter de dag. Met `matchesCaption` krijgt de lijst onder de rij een eigen naam voor een schermlezer, zoals voor de zeges die een speler besliste.',
           'De balk is versiering die een schermlezer overslaat. Hij staat er alleen als het hoogste getal 6 of meer is en de laatste getoonde rij hoogstens driekwart daarvan (zie de pagina Gegevens tonen), en op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
           'Hij is gebouwd uit `PlaceCell`, `PlayerName` en `Bar`, met de kolommen uit `tableColumns`, in een `Card` onder een kop van niveau 2.',
@@ -521,7 +521,6 @@ const matchRows: TopScorersTableRow[] = [
         givenName: 'Wouter',
         id: 1,
         matches: scorerMatches,
-        matchesLink: { href: '#alle-doelpunten', label: 'Alle doelpunten van Wouter Proefman' },
         surname: 'Proefman',
       },
     ],
@@ -596,6 +595,36 @@ export const WithMatches = meta.story({
     await expectPlainScores(canvasElement)
   },
   render: render('32rem', matchRows),
+})
+
+export const MatchesInSoftCard = meta.story({
+  name: 'In een zachte kaart, met een open rij',
+  parameters: {
+    docs: {
+      description: {
+        story: 'In een zachte kaart heeft het opengeklapte vlak de kleur van een witte kaart, met de lijnen daarvan.',
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' }))
+
+    const card = canvasElement.querySelector<HTMLElement>('.hf-card-soft')!
+    const block = canvasElement.querySelector<HTMLElement>('.hf-top-scorers-matches')!
+
+    await expect(getComputedStyle(block).backgroundColor).not.toBe(getComputedStyle(card).backgroundColor)
+    await expectListInPlace(canvasElement, scorerMatches.length)
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '32rem' }}>
+      <Card aria-labelledby="doelpuntenmakers-zacht" surface="soft">
+        <Heading id="doelpuntenmakers-zacht" level={2}>
+          Doelpuntenmakers
+        </Heading>
+        <TopScorersTable caption={caption} rows={matchRows} />
+      </Card>
+    </div>
+  ),
 })
 
 export const NoPlaces = meta.story({

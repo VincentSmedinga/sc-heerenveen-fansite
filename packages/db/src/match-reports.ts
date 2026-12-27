@@ -50,6 +50,20 @@ import { publicSlug, tookPart } from './took-part.ts'
 // is the work of the admin, and the rules that say whether a report is right are in
 // `@fansite/shared/match-report`.
 
+/** A match in which a player of ours gave an assist. */
+export type AssistMatch = {
+  competition: Competition
+  /** Every goal of the match, as in `SubstituteMatch`. `assisted` marks his assists. */
+  goals: {
+    assisted: boolean
+    minute: null | number
+    ours: boolean
+    penalty: boolean
+    stoppageMinutes: null | number
+  }[]
+  round: string
+}
+
 /** A played match of a season with our line-up, as `readSeasonLineUps` reads it. */
 export type LineUpMatch = {
   competition: Competition
@@ -90,9 +104,10 @@ export type LineUpPlayer = {
  * of ours who was on the bench and did not come on has an entry with zeros, so he does not
  * disappear from a list of all the players of the reports. `substituteMatches` are the matches
  * of the `substituteGoals` (#2098), in no particular order: their goals by the player add up to
- * that number.
+ * that number. `assistMatches` are those of the `assists` (#2722), in the same way.
  */
 export type PlayerReportStats = {
+  assistMatches: AssistMatch[]
   assists: number
   cleanSheets: number
   goals: number
@@ -623,6 +638,7 @@ export async function readPlayerReportStats(
 
       if (found === undefined) {
         found = {
+          assistMatches: [],
           assists: 0,
           cleanSheets: 0,
           goals: 0,
@@ -706,6 +722,8 @@ export async function readPlayerReportStats(
 
     // The goals of the players who scored after coming on, by player.
     const fromBench = new Map<PlayerReportStats, { appearanceId: number; goalIds: Set<number> }>()
+    // The goals each player gave the assist for.
+    const assisted = new Map<PlayerReportStats, Set<number>>()
 
     for (const goal of ofMatch(goals)) {
       const scorer = goal.appearanceId === null ? undefined : byAppearance.get(goal.appearanceId)
@@ -733,7 +751,24 @@ export async function readPlayerReportStats(
 
       if (assisting !== undefined) {
         assisting.assists++
+        assisted.set(assisting, (assisted.get(assisting) ?? new Set<number>()).add(goal.id))
       }
+    }
+
+    for (const [player, goalIds] of assisted) {
+      player.assistMatches.push({
+        competition: match.competition,
+        goals: ofMatch(goals)
+          .toSorted(onTheClock)
+          .map((goal) => ({
+            assisted: goalIds.has(goal.id),
+            minute: goal.minute,
+            ours: goal.ours,
+            penalty: goal.penalty,
+            stoppageMinutes: goal.stoppageMinutes,
+          })),
+        round: match.round,
+      })
     }
 
     for (const [scorer, { appearanceId, goalIds }] of fromBench) {

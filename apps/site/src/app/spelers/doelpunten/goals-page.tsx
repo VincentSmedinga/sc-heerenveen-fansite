@@ -167,9 +167,9 @@ const readPlayerGoalsPage = cache(
             competitions,
             figure,
             figures,
+            rowMatches: { matches: data.matches, reportHrefs: matchHrefs },
             season,
             seasonOnImage: imageSeason,
-            substituteMatches: { matches: data.matches, reportHrefs: matchHrefs },
             surface,
             ...(whole === undefined ? {} : { whole }),
           })
@@ -269,6 +269,7 @@ const readPlayerGoalsPage = cache(
           goals,
           matches: data.matches,
           places: penaltiesOf(seasonMatches, competition).all,
+          rowMatches: scorerMatchesOf(data.matches, competition, matchHrefs, { penaltiesOnly: true }),
           season,
           seasonOnImage: imageSeason,
         }),

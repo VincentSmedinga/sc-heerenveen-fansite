@@ -5,7 +5,8 @@
  * The matches stand as a list in a tinted block that starts where the name starts, also on a
  * phone, and takes the whole width only where there is very little room, as with large text.
  * The block never widens the table: it takes the room there is, and the lines of the list wrap
- * to fit it.
+ * to fit it. In a soft card the block is white, the colour of a white card, with its lines, so
+ * it stands out there too.
  */
 
 @layer hf.components {
@@ -108,6 +109,19 @@
     padding-inline: min(var(--hf-space-s), 4cqi);
     position: sticky;
     white-space: normal;
+  }
+
+  /*
+   * In a soft card the tint is the card itself, so the block takes the colour of a white card,
+   * with the lines that go with it. In dark that is a step lighter than the card (#2722).
+   */
+  .hf-card-soft .hf-top-scorers-matches {
+    background-color: var(--hf-colour-background-surface);
+
+    --hf-card-background: var(--hf-colour-background-surface);
+    --hf-card-line: var(--hf-colour-border-surface);
+    --hf-card-line-strong: var(--hf-colour-line-darker-surface);
+    --hf-card-line-graphic: var(--hf-colour-line-graphic-surface);
   }
 
   /*

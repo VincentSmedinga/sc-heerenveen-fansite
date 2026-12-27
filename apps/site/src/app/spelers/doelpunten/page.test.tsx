@@ -371,6 +371,43 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
     expect(card.match(/ 2 doelpunten/g)).toHaveLength(3)
   })
 
+  it('has under Meerdere doelpunten the match first and then the day, and nothing above the name (#2722)', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      matches: withGoals([goal('Speler A'), goal('Speler A')]),
+    })
+
+    const card = cardOf(await render(), 'meerdere-doelpunten')
+
+    // The name stands first, without a day above it (`cardOf` makes spaces of the fixed ones).
+    expect(card).toMatch(/Meerdere doelpunten Speler A Oud Resultaat .*· , 20 sep 2026/)
+  })
+
+  it('opens each penalty taker to the matches with a penalty, without a link to all goals (#2722)', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      matches: withGoals([
+        goal('Speler A', { minute: 12 }),
+        goal('Speler A', { minute: 67, penalty: true }),
+        goal('Speler B', { minute: 80, penalty: true }),
+      ]),
+    })
+
+    const html = await render()
+    const card = html.slice(html.indexOf('aria-labelledby="strafschopnemers"'))
+    const panels = [...card.matchAll(/<tr class="hf-top-scorers-panel"[^>]*>(.*?)<\/div><\/td><\/tr>/gs)]
+      .map(([, panel]) => panel!.replaceAll(/<[^>]+>|<!-- -->/g, ''))
+      .slice(0, 2)
+
+    // Both on the first place, each on a row of their own.
+    expect(panels).toHaveLength(2)
+    expect(panels[0]).toContain('67’ 2–0')
+    expect(panels[0]).not.toContain('12’')
+    expect(panels[0]).not.toContain('str.')
+    expect(card).toContain('aria-label="De wedstrijden waarin Speler A een strafschop benutte"')
+    expect(html).not.toContain('Alle doelpunten van')
+  })
+
   it('leaves the card out without such a time, and keeps Strafschopnemers', async () => {
     vi.mocked(getMatchData).mockResolvedValue({
       ...matchData,
@@ -392,7 +429,7 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
     const withPenalty = cardOf(await render(), 'strafschopnemers')
 
     expect(withPenalty).toContain('1 van de 4 doelpunten was een strafschop (25%)')
-    expect(withPenalty).toMatch(/De spelers die een strafschop benutten .* 1 Speler A 1 strafschoppen 1 van de 4/)
+    expect(withPenalty).toMatch(/De spelers die een strafschop benutten .* 1 Speler A 1 .* 1 van de 4/)
   })
 
   it('says it in words when the one goal of the season was, or was not, a penalty', async () => {
@@ -694,6 +731,34 @@ describe('the cards Records van spelers, Meerdere doelpunten and Strafschopnemer
       expect(cardsOf(html)).toContain('assists')
       expect(html).not.toContain('de assist.')
       expect(html).not.toContain('geen assist in de verslagen')
+    })
+
+    it('opens each player of Assists to the matches of his assists (#2722)', async () => {
+      const [first, ...others] = withAssists.players
+      vi.mocked(getSeasonReportFigures).mockResolvedValue({
+        ...withAssists,
+        players: [
+          {
+            ...first!,
+            assistMatches: [
+              {
+                competition: 'Eredivisie',
+                goals: [{ assisted: true, minute: 33, ours: true, penalty: false, stoppageMinutes: null }],
+                round: 'Speelronde 7',
+              },
+            ],
+            assists: 20,
+          },
+          ...others,
+        ],
+      })
+
+      const html = await render()
+      const card = html.slice(html.indexOf('aria-labelledby="assists"'))
+      const panel = /<tr class="hf-top-scorers-panel"[^>]*>(.*?)<\/div><\/td><\/tr>/s.exec(card)?.[1] ?? ''
+
+      expect(panel).toMatch(/aria-label="De wedstrijden waarin [^"]+ een assist gaf"/)
+      expect(panel.replaceAll(/<[^>]+>|<!-- -->/g, '')).toContain('33’')
     })
 
     describe('the card Invallers die scoorden', () => {

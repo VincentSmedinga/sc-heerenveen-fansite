@@ -847,6 +847,7 @@ Een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
 `/spelers` en zijn seizoenen hebben de balk "Op deze pagina:" met een link naar elke kaart, vanaf vijf kaarten (`app/@shortcuts/spelers`, #2489).
 De pagina van een speler heeft die balk ook (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Mijlpalen, Loopbaan, Basis of bank, Uitslagen, de grafiek per seizoen en Wanneer hij scoort, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
 De kaart Mijlpalen (`PlayerMilestonesCard`, #2475) staat na Per seizoen.
+Een rij zegt eerst de wedstrijd en dan de datum (`MatchThenDay` in `src/MatchThenDay.tsx`, #2722).
 Droeg een speler in een seizoen twee rugnummers, dan tonen Per seizoen en Loopbaan beide (`ShirtNumber`, #2493).
 De grafiek per seizoen toont achter elk getal de gespeelde wedstrijden, behalve bij een verdediger en bij de doelpunten van een seizoen met maar een deel van de opstellingen, en Wanneer hij scoort heeft een tabel per helft (#2493).
 De eerste kolom van die tabellen heet "Eerste helft" of "Tweede helft", ook bij Doelpunten per kwartier (#2498).
@@ -855,7 +856,7 @@ De rij Totaal van Per seizoen staat er alleen bij twee of meer seizoenen, en de 
 Wanneer hij scoort vraagt acht doelpunten met een minuut, en de balk van de uitslagen vier wedstrijden.
 `src/player-milestones.ts` kiest het debuut, het basisdebuut, het eerste doelpunt (keeper en verdediger: de eerste keer de nul) en de laatste wedstrijd, en alleen wat zeker is.
 De regels staan in `docs/beslissingen/site/`, en Loopbaan laat die momenten weg.
-Een speler met een bekend doelpunt voor ons heeft daarnaast de pagina `/spelers/<speler>/doelpunten` (`app/spelers/player-goals-page.tsx`, #2525), met onder Per seizoen een strook "Alle doelpunten" en dezelfde link in zijn opengeklapte regel op Doelpunten van een seizoen.
+Een speler met een bekend doelpunt voor ons heeft daarnaast de pagina `/spelers/<speler>/doelpunten` (`app/spelers/player-goals-page.tsx`, #2525), met onder Per seizoen een strook "Alle doelpunten".
 Per seizoen een kaart met zijn wedstrijden (`PlayerMatchSeasons`) en onder elke wedstrijd zijn minuten; `src/player-goal-list.ts` rekent uit wat erop staat.
 Op dezelfde manier heeft hij `/assists`, `/kaarten` en, als doelman of verdediger, `/de-nul` (#2526), elk alleen bij een bekend geval.
 Met genoeg cijfers van fans heeft hij ook `/cijfers` (#2647, `app/spelers/player-ratings-page.tsx`): elke wedstrijd met vijf cijfers of meer, per seizoen en de nieuwste eerst.
@@ -936,6 +937,7 @@ Een seizoen zonder verslag heeft onder de kerngetallen één regel met een link 
 Kunnen de verslagen niet gelezen worden, dan staat de pagina zonder de vier kaarten en zonder de regel, met de kerngetallen van een pagina zonder verslagen, en zegt het log waarom.
 Het derde kerngetal is dan "doelpunten met een assist", met de dekking in de noot (`playerGoalsKeyFigures` met `reports`), alleen als een verslag een assist heeft; anders blijft het "strafschoppen benut".
 Op Invallers die scoorden heeft elke speler een eigen rij, ook op een gedeelde plaats, die opent met de wedstrijden waarin de speler als invaller scoorde (`substituteMatches` van `readPlayerReportStats` en `substituteMatchesOf` in `src/scorer-matches.ts`, #2098).
+Zo werkt ook Assists (#2722): elke speler heeft een eigen rij, die opent met de wedstrijden waarin de speler een assist gaf (`assistMatches` en `assistMatchesOf`).
 De zin boven die tabel zet de doelpunten van de invallers tegenover al onze doelpunten uit dezelfde verslagen.
 Negentig minuten telt de wedstrijden waarin een speler in de basis stond, niet werd gewisseld en geen rode of geel-rode kaart kreeg (`wholeMatches` van `readPlayerReportStats`); Starters en Finishers tellen de kolommen gewisseld en ingevallen van Speeltijd per speler.
 De tabel Speeltijd per speler heeft de kolommen minuten, basis, gewisseld, ingevallen, doelpunten, assists, geel en rood, in die volgorde.
@@ -1015,6 +1017,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   De kaart volgt de keuze van de competitie, en de beslissingen staan in `docs/beslissingen/redactie/`.
 - **De kaart Meerdere doelpunten** (`#meerdere-doelpunten`, `MultipleGoalsCard` in `src/PlayerGoalsCards.tsx`, #2703) staat zacht in de smalle kolom.
   Elke regel is een speler in een wedstrijd waarin die twee keer of vaker scoorde: het aantal, de speler en de wedstrijd (`multipleGoalsOf`, in een `FigureList`).
+  Onder de naam staat de wedstrijd en daarachter de datum (`MatchThenDay`, #2722).
   De grootste aantallen staan bovenaan, daarna de nieuwste.
   De lijst is geknipt als de andere top vijf (`cutTopPlaces`), met een zin zoals "Nog 12 keer 3 doelpunten" over de groep die niet past.
   Bij een seizoen toont een knop de rest (`ShowAll`), bij alle seizoenen linkt de kaart naar de lijstpagina.
@@ -1022,6 +1025,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Zonder zo'n wedstrijd is er geen kaart.
 - **De kaart Strafschopnemers** (`#strafschopnemers`, `PenaltyTakersCard`, #2703) staat eronder, met de ranglijst van de spelers die een strafschop benutten (`penaltiesOf`), de zin met het aandeel en de regel over de gegevens.
   Bij een seizoen toont een knop de rest, bij alle seizoenen linkt de kaart bij meer dan vijf spelers naar de lijstpagina.
+  Bij een seizoen heeft elke speler een eigen rij, die opent met de wedstrijden met een benutte strafschop (`scorerMatchesOf` met `penaltiesOnly`, #2722).
   Zonder doelpunt is er geen kaart.
 - **De kaarten Records van spelers, Meerdere doelpunten en Strafschopnemers** nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden (`playerRecordsOf`, `multipleGoalsOf` en `penaltiesOf` in `src/all-time-players.ts`).
   De geboortedatums en de adressen van de pagina's van de wedstrijden komen uit `src/player-goal-data.ts`.
@@ -2483,6 +2487,7 @@ De pagina en de actie roepen alleen `src/fans/rating.ts` aan, en het formulier (
 Iedereen ziet in de zijkolom de kaart "Uitblinkers" (`EarlierWinnersCard`), een tabel met de uitblinker van elke wedstrijd van het seizoen en de link "Útblinker van het jaar" (#1661 en #2683).
 Zonder wedstrijd om cijfers over te geven gaat de kaart over het lopende seizoen.
 Daaronder staat de kaart "Hoogste cijfers" (`src/fans/HighestGradesCard.tsx`), die ook boven de kaarten per seizoen op `/fans/utblinker/van-het-jaar` staat (#2683).
+Onder de naam staat de wedstrijd en daarachter de datum (#2722).
 Ze toont de vijf hoogste gemiddelde cijfers van één wedstrijd ooit, uit het archief en uit het spel, van spelers en hoofdtrainers met minstens vijf cijfers (`src/fans/highest-grades.ts`, één minuut in het geheugen).
 Bij een gelijk gemiddelde gaat wie meer cijfers heeft voor, en wie ook dan gelijk staat, deelt de plaats, ook op de vijfde.
 Zonder cijfers die meetellen is er geen kaart.
