@@ -225,7 +225,8 @@ const playManyGoals = async ({ canvasElement }: { canvasElement: HTMLElement }) 
       // 2 pixels at each side, and twice that with text twice as large.
       const room = size === '100%' ? 2 : 4
 
-      await expect(await expectRoom(narrow, room)).toContain('10–0')
+      // The narrow place is in pixels, as a phone is: with large text its scores no longer fit.
+      await expect((await expectRoom(narrow, room)).includes('10–0')).toBe(size === '100%')
       await expect(await expectRoom(wide, room)).toEqual(expect.arrayContaining(['10–0', '10–10']))
       for (let width = 16; width <= 64; width += 0.25) {
         wide.style.inlineSize = `${width}rem`
@@ -253,7 +254,7 @@ export const ManyGoals = meta.story({
   play: playManyGoals,
   render: (args) => (
     <>
-      <div data-place="narrow" style={{ inlineSize: '18rem' }}>
+      <div data-place="narrow" style={{ inlineSize: '288px' }}>
         <MatchScoreBar {...args} />
       </div>
       <div data-place="wide" style={{ inlineSize: '56rem' }}>
