@@ -15,7 +15,7 @@ const meta = preview.meta({
         component: [
           'Een balk direct onder het hoofdmenu met een label en een rij links naar de kaarten van de pagina.',
           'Je kiest hem voor een pagina waarvan de cellen op een telefoon onder elkaar staan; op een breed scherm is hij er niet, dus de verhalen staan alleen in het canvas, met een smal scherm bij Viewport.',
-          'Een pagina met een lange lijst in kolommen, die ook op een desktop lastig is door te lopen, vraagt de balk op elke breedte met `everyWidth`; de kaarten naast elkaar zijn dan samen de huidige plek.',
+          'Een lange lijst in kolommen is ook op een desktop lastig door te lopen. Zo’n pagina vraagt de balk met `everyWidth` op elke breedte. Kaarten naast elkaar zijn dan samen de huidige plek.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -201,7 +201,7 @@ export const EveryWidth = meta.story({
     docs: {
       description: {
         story:
-          'Met everyWidth staat de balk ook op een breed scherm. Staan er kaarten naast elkaar, dan krijgen alle links van die rij de rode streep, en hoort een schermlezer alleen de eerste als huidige plek.',
+          'Met everyWidth staat de balk ook op een breed scherm. Staan er kaarten naast elkaar, dan krijgen alle links van die rij de rode streep. Een schermlezer hoort er één als huidige plek: de link die je koos, en anders de eerste.',
       },
     },
   },
