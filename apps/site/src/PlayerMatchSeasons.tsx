@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Card, Heading, Link, List, Match, Page, Text } from '@fansite/design-system'
+import { Card, dotted, Heading, Link, List, Match, Page, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { PlayerListSeason } from './player-goal-list'
@@ -126,7 +126,7 @@ export function SeasonTitle({
           </Link>
         )}
       </Heading>
-      <Text appearance="meta">{amount}</Text>
+      <Text appearance="meta">{dotted(amount)}</Text>
     </Page.Title>
   )
 }
