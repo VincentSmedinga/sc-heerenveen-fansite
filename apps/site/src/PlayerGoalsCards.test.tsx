@@ -38,6 +38,7 @@ describe('penaltiesSentence', () => {
 describe('PlayerRecordsCard', () => {
   const card = (seasonOnImage?: string) =>
     PlayerRecordsCard({
+      competition: 'all',
       matches: [],
       records: {},
       reportHrefs: new Map(),
@@ -75,6 +76,7 @@ describe('PlayerRecordsCard', () => {
   }
   const html = renderToStaticMarkup(
     <PlayerRecordsCard
+      competition="league"
       matches={[]}
       records={records}
       reportHrefs={new Map([['1993/94|Eredivisie|1', '/wedstrijden/x']])}
@@ -102,6 +104,7 @@ describe('PlayerRecordsCard', () => {
     expect(links).toEqual([
       ['Doelpunten van seizoen 1999/00', '/spelers/doelpunten/1999-00'],
       ['tegen Proefclub, 15 aug 1993', '/wedstrijden/x'],
+      ['Naar de records van wedstrijden', '/wedstrijden/records?competitie=eredivisie#uitschieters'],
     ])
   })
 })

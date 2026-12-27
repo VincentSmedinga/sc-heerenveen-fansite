@@ -563,6 +563,8 @@ describe('the cards of the theme pages of a season', () => {
       const card = await leagueStreaks()
 
       expect(card).toContain('De reeksen van sc Heerenveen in de Eredivisie dit seizoen')
+      expect(card).toContain('href="/wedstrijden/records#reeksen"')
+      expect(card.replaceAll(/<[^>]+>/g, '')).toContain('Naar de reeksen door de jaren')
       expect([...card.matchAll(/<th [^>]*scope="col"[^>]*>([^<]*)<\/th>/g)].map(([, name]) => name)).toEqual([
         'Reeks',
         'Nu',
@@ -595,7 +597,7 @@ describe('the cards of the theme pages of a season', () => {
       expect(card).not.toContain('hf-match')
       expect(card).not.toContain('hf-mark-row')
       expect(card).not.toContain('Laatste wedstrijden')
-      expect(card).not.toContain('<a href="/wedstrijden')
+      expect(card).not.toMatch(/<a [^>]*href="\/wedstrijden\/\d/)
     })
 
     it('says on how many matches it is based, and the same with one match', async () => {
@@ -1296,6 +1298,8 @@ describe('the cards of the theme pages of a season', () => {
 
       expect(card.match(/<dl /g)).toHaveLength(1)
       expect(card.match(/<div class="hf-match"/g)).toHaveLength(4)
+      expect(card).toContain('href="/wedstrijden/records#uitschieters"')
+      expect(card.replaceAll(/<[^>]+>/g, '')).toContain('Naar de records van alle seizoenen')
       expect(lines(card)).toEqual([
         expect.stringMatching(/^Grootste zege .*sc Heerenveen 2–0 2 tegen 0 Testdorp FC Speelronde 8 /),
         expect.stringMatching(/^Meeste doelpunten .*Voorbeeld United 2–2 2 tegen 2 sc Heerenveen Speelronde 9 /),

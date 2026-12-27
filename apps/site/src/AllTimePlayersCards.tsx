@@ -1,5 +1,6 @@
 import {
   Card,
+  CardLink,
   DataTable,
   Heading,
   JoinedNames,
@@ -28,15 +29,15 @@ import {
   type SquadSeasons,
   type YearsPlace,
 } from './all-time-players'
-import { type CompetitionChoice, competitionWords } from './competition'
+import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
 import { ListLink } from './ListPage'
 import { formatShortDay } from './match-format'
 import { scorersCoverage } from './matches'
-import { scorersCard } from './matchShortcuts'
+import { extremesCard, scorersCard } from './matchShortcuts'
 import { imageCredit } from './MatchViews'
 import { textSortName } from './player-name'
-import { allScorersPath, allSquadSeasonsPath, clubTopScorersPath } from './season-page'
+import { allScorersPath, allSquadSeasonsPath, clubTopScorersPath, recordsPath } from './season-page'
 import { seasonAddress } from './seasons'
 import { amountOf, restSentence } from './top-places'
 
@@ -338,9 +339,12 @@ const recordNames = [
  *
  * It is soft, at the top of the right column of the theme page Doelpunten of a season, and
  * white in the main column with all seasons (`surface`). A line under it says for how many
- * matches we know the goals (`coverage`).
+ * matches we know the goals (`coverage`). At the bottom is a link to Uitschieters on Records,
+ * with the choice of the page: the card is there with a played match, and Records then has that
+ * card too.
  */
 export function PlayerRecordsCard({
+  competition,
   coverage,
   matches,
   records,
@@ -349,6 +353,8 @@ export function PlayerRecordsCard({
   seasonOnImage,
   surface = 'soft',
 }: {
+  /** The choice of the page, which the link to the records of the matches keeps. */
+  competition: CompetitionChoice
   /** The played matches of the card, and of them the ones whose goals we know. */
   coverage?: { known: number; played: number }
   matches: readonly AllTimeMatch[]
@@ -407,6 +413,9 @@ export function PlayerRecordsCard({
         oudste.
       </Text>
       {coverage !== undefined && <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpunten')]} />}
+      <CardLink href={`${recordsPath}${competitionQuery(competition)}#${extremesCard.id}`}>
+        Naar de records van wedstrijden
+      </CardLink>
     </Card>
   )
 }
