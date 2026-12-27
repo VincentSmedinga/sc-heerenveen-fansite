@@ -68,12 +68,13 @@ const targetOf = (doc: Document, link: HTMLAnchorElement) => {
  * the row, and never the page, so that link stands first after the label and the fade, where
  * the row snaps to (the scroll padding).
  *
- * It asks the browser when a target comes past the line, with an IntersectionObserver, and does
- * not measure the page while it scrolls. The line is where a click on the link puts the
- * target, so a heading that a click brought there has passed it. It is measured when the bar
- * starts, and again if the window gets another size. One thing else needs the scrolling: the
- * bottom of the page, where no target crosses the line any more, which is one cheap check a
- * frame.
+ * It asks the browser when a target comes past the line, with an IntersectionObserver, and
+ * does not measure the page while it scrolls, except that a bar at every width reads where
+ * the headings stand when the browser tells it something, to mark those side by side. The
+ * line is where a click on the link puts the target, so a heading that a click brought there
+ * has passed it. It is measured when the bar starts, and again if the window gets another
+ * size. One thing else needs the scrolling: the bottom of the page, where no target crosses
+ * the line any more, which is one cheap check a frame.
  *
  * A page can put new content where a heading was, as the page of a live match does. The bar
  * then looks its targets up again.

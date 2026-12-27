@@ -14,7 +14,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Een balk direct onder het hoofdmenu met een label en een rij links naar de kaarten van de pagina.',
-          'Je kiest hem voor een pagina waarvan de cellen op een telefoon onder elkaar staan; op een breed scherm is hij er niet, dus de verhalen staan alleen in het canvas, met een smal scherm bij Viewport.',
+          'Je kiest hem voor een pagina waarvan de cellen op een telefoon onder elkaar staan; zonder `everyWidth` is hij op een breed scherm niet te zien, dus de verhalen staan alleen in het canvas.',
           'Een lange lijst in kolommen is ook op een desktop lastig door te lopen. Zo’n pagina vraagt de balk met `everyWidth` op elke breedte. Kaarten naast elkaar zijn dan samen de huidige plek.',
         ].join('\n'),
       },
