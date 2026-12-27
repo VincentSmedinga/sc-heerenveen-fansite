@@ -6,3 +6,4 @@
   `ThemePage` zet eerst de hele brede kolom en dan de smalle.
 - **Nadeel:** met meer kaarten in de smalle kolom moet de opmaak opnieuw bekeken worden (#2763).
 - **Alternatieven:** `Page.Columns` (twee even brede kolommen); een nieuwe breedte voor `Page.Columns` in het designsysteem.
+- **Later:** met de vier kaarten van #2763 zijn het vier groepen kaarten geworden (zie _Records van spelers heeft vier groepen kaarten_).

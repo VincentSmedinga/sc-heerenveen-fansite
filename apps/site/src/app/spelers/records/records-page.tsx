@@ -11,9 +11,20 @@ import { CompetitionSwitch } from '#src/CompetitionSwitch'
 import { DataLine, missingData } from '#src/DataLine'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
-import { choiceFor, getAllTimeMatches, getEditedMatches, getMatchSeasons, getMatchSource } from '#src/matches'
+import {
+  choiceFor,
+  getAllTimeMatches,
+  getEditedMatches,
+  getMatchSeasons,
+  getMatchSource,
+  getPersonSeasons,
+  getPersonSeasonSources,
+  getPersonTraits,
+  getSquadCompleteness,
+  getSquadPeople,
+} from '#src/matches'
 import { pageMetadata } from '#src/metadata'
-import { getSourcePages } from '#src/opponents'
+import { getSourcePages, getSquadSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
 import {
   cardNodes,
@@ -24,19 +35,31 @@ import {
   type PageContent,
   withoutCards,
 } from '#src/page-cards'
+import { listText } from '#src/player-career'
+import { loyaltyOf, opponentRecordsOf, playerStreaksOf, positionRecordsOf } from '#src/player-career-records'
 import { readBirthDates, readReportHrefs } from '#src/player-goal-data'
 import { playerGoalsOf } from '#src/player-goals'
+import { getEveryPlayerFacts } from '#src/player-seasons'
 import {
   PlayerAgeCard,
   playerAgeCard,
   PlayerExtremesCard,
   playerExtremesCard,
+  PlayerLoyaltyCard,
+  playerLoyaltyCard,
+  PlayerOpponentsCard,
+  playerOpponentsCard,
+  PlayerPositionsCard,
+  playerPositionsCard,
   PlayerSpeedCard,
   playerSpeedCard,
+  PlayerStreaksCard,
+  playerStreaksCard,
 } from '#src/PlayerRecordsCards'
 import { playerGoalsPath, playerRecordsPath, recordsPath, type SearchParams } from '#src/season-page'
 import { subjectSeasonHref } from '#src/season-subject'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
+import { incompleteSquadsSentence, squadAgeOf } from '#src/squad-age'
 import { ThemeNotice, ThemePage } from '#src/ThemePage'
 import { withBranch } from '#src/title'
 
@@ -46,15 +69,38 @@ import { withBranch } from '#src/title'
  */
 const loadRecords = cache(async () => {
   try {
-    const [matches, seasons, pages, edited, source] = await Promise.all([
+    const [matches, seasons, pages, squadPages, edited, source] = await Promise.all([
       getAllTimeMatches(),
       getMatchSeasons(),
       getSourcePages(),
+      getSquadSourcePages(),
       getEditedMatches(),
       getMatchSource(),
     ])
+    const [facts, people, seasonsOfPerson, traits, squadRows, completeness] = await Promise.all([
+      getEveryPlayerFacts(),
+      getSquadPeople(),
+      getPersonSeasons(),
+      getPersonTraits(),
+      getPersonSeasonSources(),
+      getSquadCompleteness(),
+    ])
+    const persons = { people, seasonsOfPerson, traits }
+    const squads = incompleteSquadsSentence(squadAgeOf(squadRows, new Map(), completeness).seasons)
 
-    return { edited, kind: 'found', matches, pages, seasons, source } as const
+    return {
+      edited,
+      facts,
+      kind: 'found',
+      matches,
+      pages,
+      persons,
+      seasons,
+      source,
+      squadPages,
+      squads,
+      wikidata: squadRows.some((row) => row.source === 'wikidata'),
+    } as const
   } catch (error) {
     console.error(`Could not read the matches for ${playerRecordsPath}: ${reasonOf(error)}`)
 
@@ -98,7 +144,7 @@ const readPlayerRecordsPage = cache(async (chosen: CompetitionChoice | undefined
     return withoutCards(<ServerError retryHref={playerRecordsPath} />)
   }
 
-  const { edited, matches, pages, seasons, source } = loaded
+  const { edited, facts, matches, pages, persons, seasons, source, squadPages, squads, wikidata } = loaded
   const competition = choiceFor(matches, chosen)
   const choices = <CompetitionSwitch address={playerRecordsPath} competition={competition} matches={matches} />
 
@@ -118,6 +164,10 @@ const readPlayerRecordsPage = cache(async (chosen: CompetitionChoice | undefined
   )
   const seasonHref = subjectSeasonHref({ competition, current: seasonOf(new Date()), path: playerGoalsPath, seasons })
   const { known, played } = playerGoalsOf(matches, competition)
+  const streaks = playerStreaksOf(matches, facts, competition, persons)
+  const loyalty = loyaltyOf(facts, competition, persons)
+  const positions = positionRecordsOf(matches, competition, persons)
+  const opponents = opponentRecordsOf(matches, facts, competition)
   const main = pageCards(
     pageCard(
       playerExtremesCard.id,
@@ -125,50 +175,81 @@ const readPlayerRecordsPage = cache(async (chosen: CompetitionChoice | undefined
       PlayerExtremesCard({ competition, feats, matches, records, reportHrefs, seasonHref }),
     ),
     pageCard(playerSpeedCard.id, playerSpeedCard.name, PlayerSpeedCard({ feats, matches, records, reportHrefs })),
+    pageCard(playerStreaksCard.id, playerStreaksCard.name, PlayerStreaksCard({ matches, streaks })),
   )
   const side = pageCards(
     pageCard(playerAgeCard.id, playerAgeCard.name, PlayerAgeCard({ matches, records, reportHrefs })),
+    pageCard(
+      playerLoyaltyCard.id,
+      playerLoyaltyCard.name,
+      PlayerLoyaltyCard({ competition, lineUps: streaks.lineUps, loyalty, matches, squads }),
+    ),
+    pageCard(
+      playerPositionsCard.id,
+      playerPositionsCard.name,
+      PlayerPositionsCard({ competition, matches, positions }),
+    ),
+    pageCard(playerOpponentsCard.id, playerOpponentsCard.name, PlayerOpponentsCard({ matches, opponents })),
   )
-  // On a phone the cards take turns between the columns: the first of the wide column, then the
-  // narrow one, then the rest of the wide one.
-  const cards = [...main.slice(0, 1), ...side, ...main.slice(1)]
+  // On a phone the cards take turns between the columns: Uitschieters, then Leeftijd, then
+  // the rest of the wide column and then the rest of the narrow one. The groups go by card,
+  // so a card that is not there moves no other card up.
+  const isFirst = ({ id }: { id: string }) => id === playerExtremesCard.id
+  const isBeside = ({ id }: { id: string }) => id === playerAgeCard.id
+  const groups = {
+    besides: side.filter((card) => !isBeside(card)),
+    // eslint-disable-next-line perfectionist/sort-objects -- The order of the source.
+    beside: side.filter(isBeside),
+    first: main.filter(isFirst),
+    more: main.filter((card) => !isFirst(card)),
+  }
+  const cards = [...groups.first, ...groups.beside, ...groups.more, ...groups.besides]
   const under = (
     <>
       {cards.length === 0 ? <ThemeNotice>We hebben nog geen doelpuntenmakers.</ThemeNotice> : null}
       <DataLine missing={[missingData(known, played, 'de doelpunten')]} />
       <CardLink href={`${recordsPath}${competitionQuery(competition)}`}>Naar de records van wedstrijden</CardLink>
-      <OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={source} />
+      <OpponentsCredit
+        edited={edited}
+        fromStatsApi={facts.fromStatsApi}
+        pages={pages}
+        seasons={seasons}
+        source={source}
+        squad={{ pages: squadPages, seasons: squadPages.map((page) => page.season) }}
+        wikidata={wikidata}
+      />
     </>
   )
 
-  return { cards, page: <Layout cards={cards} choices={choices} columns={{ main, side }} under={under} /> }
+  return { cards, page: <Layout choices={choices} groups={groups} under={under} /> }
 })
+
+/** The areas of the groups of cards, in the order of the source. */
+const groupAreas = ['first', 'beside', 'more', 'besides'] as const
 
 /**
  * The layout of a theme page (see ThemePage) in which the cards of the two columns take turns
- * on a phone: each card is a cell of its own, so the source order is the order on a phone and
- * of the keyboard. On a wide screen the cards of `main` stand in the wide column, and the one
- * of `side` beside them.
+ * on a phone, so the source order is the order on a phone and of the keyboard. On a wide screen
+ * `first` and `beside` stand next to each other, and `more` and `besides` under them, each a
+ * stack of its own. A group of more than one card is a section named after its cards. A group
+ * of one card is a cell, as the card already has that name.
  */
 function Layout({
-  cards,
   choices,
-  columns: { main, side },
+  groups,
   under,
 }: {
-  cards: ReturnType<typeof pageCards>
   choices: ReactNode
-  columns: { main: ReturnType<typeof pageCards>; side: ReturnType<typeof pageCards> }
+  groups: Record<(typeof groupAreas)[number], ReturnType<typeof pageCards>>
   under: ReactNode
 }) {
-  const [beside] = side
-  const rows =
-    main.length === 0
-      ? side.map(({ id }) => `${id} .`)
-      : main.map(({ id }) => `${id} ${beside === undefined ? '.' : beside.id}`)
+  const shown = groupAreas.filter((area) => groups[area].length > 0)
+  const has = (area: (typeof groupAreas)[number]) => groups[area].length > 0
+  const row = (wide: (typeof groupAreas)[number], narrow: (typeof groupAreas)[number]) =>
+    has(wide) || has(narrow) ? [`${has(wide) ? wide : '.'} ${has(narrow) ? narrow : '.'}`] : []
   const areas = {
-    narrow: ['head', 'toolbar', ...cards.map(({ id }) => id), 'credit'],
-    wide: ['head toolbar', ...rows, 'credit credit'],
+    narrow: ['head', 'toolbar', ...shown, 'credit'],
+    wide: ['head toolbar', ...row('first', 'beside'), ...row('more', 'besides'), 'credit credit'],
   }
 
   return (
@@ -177,11 +258,17 @@ function Layout({
         <Heading level={1}>Records</Heading>
       </Page.Cell>
       <Page.Toolbar>{choices}</Page.Toolbar>
-      {cards.map((card) => (
-        <Page.Cell area={card.id} key={card.id}>
-          {cardNodes([card])}
-        </Page.Cell>
-      ))}
+      {shown.map((area) =>
+        groups[area].length > 1 ? (
+          <Page.Section area={area} aria-label={listText(groups[area].map(({ label }) => label))} key={area}>
+            {cardNodes(groups[area])}
+          </Page.Section>
+        ) : (
+          <Page.Cell area={area} key={area}>
+            {cardNodes(groups[area])}
+          </Page.Cell>
+        ),
+      )}
       <Page.Cell area="credit">{under}</Page.Cell>
     </Page.Main>
   )

@@ -3,13 +3,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AllTimeMatch } from '#src/all-time-players'
 
-import { getAllTimeMatches, getEditedMatches, getMatchSeasons, getMatchSource, getPersonBirthDates } from '#src/matches'
-import { getSourcePages } from '#src/opponents'
+import {
+  getAllTimeMatches,
+  getEditedMatches,
+  getMatchSeasons,
+  getMatchSource,
+  getPersonBirthDates,
+  getPersonSeasons,
+  getPersonSeasonSources,
+  getPersonTraits,
+  getSquadCompleteness,
+  getSquadPeople,
+} from '#src/matches'
+import { getSourcePages, getSquadSourcePages } from '#src/opponents'
+import { type ClubRecordMatch, getEveryPlayerFacts, type PlayerSeasonFacts } from '#src/player-seasons'
 import { getReportAddresses } from '#src/report-data'
 import { sourcePages } from '#src/test-opponents'
 import { withoutIcons } from '#src/without-icons'
 
 import PlayerRecordsRoute from './page'
+import { playerRecordsShortcuts } from './records-page'
 
 // Only the queries are replaced: the page is the real one.
 vi.mock('#src/matches', async (importOriginal) => ({
@@ -19,9 +32,18 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSeasons: vi.fn(),
   getMatchSource: vi.fn(),
   getPersonBirthDates: vi.fn(),
+  getPersonSeasons: vi.fn(),
+  getPersonSeasonSources: vi.fn(),
+  getPersonTraits: vi.fn(),
+  getSquadCompleteness: vi.fn(),
+  getSquadPeople: vi.fn(),
+}))
+vi.mock('#src/player-seasons', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getEveryPlayerFacts: vi.fn(),
 }))
 vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
-vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
+vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn(), getSquadSourcePages: vi.fn() }))
 
 type Goal = AllTimeMatch['goals'][number]
 
@@ -75,7 +97,58 @@ const matches: AllTimeMatch[] = [
   match('2001/02', [goal('Beker', { minute: null })], { competition: 'KNVB Beker' }),
 ]
 
+const drie = goal('Drie').personId!
+
+/** The matches as the club played them; the first two have line-ups, in which Drie played. */
+const clubMatches: ClubRecordMatch[] = matches.map((item, index) => ({
+  clubId: 7,
+  clubName: 'FC Proef',
+  competition: item.competition,
+  counted: index < 2,
+  extraTime: false,
+  id: index + 1,
+  matchDate: item.matchDate,
+  round: item.round,
+  season: item.season,
+  status: 'played',
+}))
+
+const appearance = (id: number) => ({
+  cameOn: false,
+  goalsAgainst: 0,
+  match: { competition: 'Eredivisie', id, matchDate: '2003-09-12' } as never,
+  red: false,
+  season: '2003/04',
+  starter: true,
+  substituted: false,
+  yellow: false,
+})
+
+const facts: PlayerSeasonFacts = {
+  appearances: [appearance(1), appearance(2)],
+  assists: [],
+  clubMatches,
+  goals: [],
+  matchCounts: [{ played: 2, reported: 2, season: '2003/04' }],
+  minutes: [],
+  players: [{ season: '2003/04', shirtNumber: null }],
+  tables: [],
+}
+
 beforeEach(() => {
+  vi.mocked(getEveryPlayerFacts).mockResolvedValue({
+    fromStatsApi: false,
+    matches: clubMatches,
+    persons: new Map([[drie, facts]]),
+  })
+  vi.mocked(getPersonSeasons).mockResolvedValue(new Map([[drie, ['2003/04']]]))
+  vi.mocked(getPersonSeasonSources).mockResolvedValue([])
+  vi.mocked(getPersonTraits).mockResolvedValue(new Map([[drie, { country: null, line: 'aanvaller' }]]))
+  vi.mocked(getSquadCompleteness).mockResolvedValue(new Map())
+  vi.mocked(getSquadPeople).mockResolvedValue(
+    new Map([[drie, { familyName: 'Drie', familyNamePrefix: null, givenName: 'Pier', personId: drie, slug: 'drie' }]]),
+  )
+  vi.mocked(getSquadSourcePages).mockResolvedValue([])
   vi.mocked(getAllTimeMatches).mockResolvedValue(matches)
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getMatchSeasons).mockResolvedValue(['2003/04', '2001/02', '2000/01'])
@@ -86,10 +159,18 @@ beforeEach(() => {
 })
 
 describe('/spelers/records', () => {
-  it('has the three cards in the order of a phone: Uitschieters, Leeftijd, Snelheid', async () => {
+  it('has the seven cards in the order of a phone', async () => {
     const html = await render()
 
-    expect(idsOf(html)).toEqual(['uitschieters', 'leeftijd', 'snelheid'])
+    expect(idsOf(html)).toEqual([
+      'uitschieters',
+      'leeftijd',
+      'snelheid',
+      'reeksen',
+      'trouw',
+      'posities',
+      'tegenstanders',
+    ])
     expect(textOf(html)).toContain('Meeste doelpunten in één wedstrijd')
     expect(textOf(html)).toContain('Meeste doelpunten in één seizoen')
     expect(textOf(html)).toContain('Meeste doelpunten in één kalenderjaar')
@@ -98,13 +179,81 @@ describe('/spelers/records', () => {
     expect(textOf(html)).toContain('Laatste doelpunt')
   })
 
-  it('has Leeftijd soft, as the narrow column is, and the wide cards white', async () => {
+  it('has the cards of the narrow column soft, and the wide ones white', async () => {
     const html = await render()
 
-    expect(html.match(/hf-card-soft/g)).toHaveLength(1)
+    expect(html.match(/hf-card-soft/g)).toHaveLength(4)
     expect(html).toMatch(
       /<section[^>]*hf-card-soft[^>]*aria-labelledby="leeftijd"|<section[^>]*aria-labelledby="leeftijd"[^>]*hf-card-soft/,
     )
+  })
+
+  it('shows the records of a career, with what each card holds', async () => {
+    const text = textOf(await render())
+
+    expect(text).toContain('Meeste wedstrijden 2 wedstrijden Pier Drie 2003–2004')
+    expect(text).toContain('Meeste seizoenen in de selectie 1 seizoen Pier Drie')
+    expect(text).toContain('Meeste doelpunten door een aanvaller 3 doelpunten')
+    expect(text).not.toContain('door een verdediger')
+    expect(text).toContain('Meeste doelpunten tegen één club 3 doelpunten')
+    expect(text).toContain('Alle spelers, alle cijfers')
+    expect(text).toContain('Alle doelpuntenmakers')
+    expect(text).toContain('Wedstrijden op rij gespeeld 2 wedstrijden Pier Drie')
+    expect(text).toContain('Een reeks gespeelde wedstrijden kan dus langer zijn.')
+  })
+
+  it('says which line-ups are missing, and nothing when none is', async () => {
+    const missing = 'Van 1 van de 3 wedstrijden kennen we de opstelling niet. Wie toen speelde, kan hoger staan.'
+
+    expect(textOf(await render())).toContain(missing)
+
+    vi.mocked(getEveryPlayerFacts).mockResolvedValue({
+      fromStatsApi: false,
+      matches: clubMatches.map((item) => ({ ...item, counted: true })),
+      persons: new Map([[drie, facts]]),
+    })
+
+    expect(textOf(await render())).not.toContain('kennen we de opstelling niet')
+  })
+
+  it('says which squads are probably not complete, and nothing when all are', async () => {
+    const sentence = 'Van het seizoen is de selectie waarschijnlijk niet compleet.'
+
+    vi.mocked(getPersonSeasonSources).mockResolvedValue([{ personId: drie, season: '2003/04', source: 'selectie' }])
+
+    expect(textOf(await render())).toContain(sentence)
+
+    vi.mocked(getSquadCompleteness).mockResolvedValue(
+      new Map([['2003/04', { bestSource: 'selectie', level: 'compleet', markedComplete: false }]]) as never,
+    )
+
+    expect(textOf(await render())).not.toContain('de selectie waarschijnlijk niet compleet')
+  })
+
+  it('names TheStatsAPI in the sources when a report of theirs counts', async () => {
+    vi.mocked(getSourcePages).mockResolvedValue([{ ...sourcePages[0]!, season: '2003/04' }])
+
+    expect(await render()).not.toContain('TheStatsAPI')
+
+    vi.mocked(getEveryPlayerFacts).mockResolvedValue({
+      fromStatsApi: true,
+      matches: clubMatches,
+      persons: new Map([[drie, facts]]),
+    })
+
+    expect(await render()).toContain('TheStatsAPI')
+  })
+
+  it('has no section around a single card, which would double its name', async () => {
+    const html = await render()
+
+    expect(html).toContain('aria-label="Snelheid en Reeksen"')
+    expect(html).not.toContain('aria-label="Uitschieters"')
+    expect(html).not.toContain('aria-label="Leeftijd"')
+  })
+
+  it('has the seasons in a squad for all matches only', async () => {
+    expect(textOf(await render({ competitie: 'eredivisie' }))).not.toContain('Meeste seizoenen in de selectie')
   })
 
   it('computes the sentences about missing data, for the choice of the page', async () => {
@@ -121,8 +270,17 @@ describe('/spelers/records', () => {
   it('leaves out a card without data', async () => {
     const cup = await render({ competitie: 'beker' })
 
-    expect(idsOf(cup)).toEqual(['uitschieters'])
+    expect(idsOf(cup)).toEqual(['uitschieters', 'tegenstanders'])
     expect(textOf(cup)).not.toContain('Snelste doelpunt')
+    // Without Leeftijd the other side cards stay after the wide column, and there is no
+    // section for it.
+    expect(cup).not.toContain('aria-label="Leeftijd"')
+  })
+
+  it('lists only the cards that are there in "Op deze pagina:"', async () => {
+    const bar = renderToStaticMarkup(await playerRecordsShortcuts(Promise.resolve({ competitie: 'beker' })))
+
+    expect(bar).not.toContain('#leeftijd')
   })
 
   it('links to the records of the matches, with the choice', async () => {

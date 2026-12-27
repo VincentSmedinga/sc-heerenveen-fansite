@@ -24,6 +24,7 @@ import { cardsCounted, minutesPlayed } from '@fansite/shared/match-report'
 import { and, asc, count, countDistinct, eq, inArray, isNotNull, isNull, ne, not, or, sql } from 'drizzle-orm'
 import { cache } from 'react'
 
+import { cacheFor } from './cache'
 import { type CompetitionChoice, countsFor, optionsOf } from './competition'
 import { getDatabase } from './database'
 import { playerCache } from './player-cache'
@@ -349,6 +350,26 @@ export const playedWholeMatch = ({
   substituted,
 }: Pick<SeasonAppearance, 'red' | 'starter' | 'substituted'>) => starter && !substituted && !red
 
+/** A match the club played, with who it was against and whether its line-ups count. */
+export type ClubRecordMatch = ClubMatch & {
+  /** The club we played, the same for every name it had. */
+  clubId: number
+  /** The name of the club now. */
+  clubName: string
+  round: string
+  /** `result_unknown` is a match that was played, of which we don't know the score. */
+  status: 'played' | 'result_unknown'
+}
+
+/** What the records over every player need: the matches, and what `playerSeasonsOf` reads. */
+export type EveryPlayerFacts = {
+  /** Whether a report that counts comes from TheStatsAPI (see `hasStatsApiReport`). */
+  fromStatsApi: boolean
+  matches: readonly ClubRecordMatch[]
+  /** The facts of each person in a squad. They have no goals, assists or minutes. */
+  persons: ReadonlyMap<number, PlayerSeasonFacts>
+}
+
 /**
  * Whether the assists of the team in a season are known well enough (`assistsKnownEnough`),
  * over the competitions `only`.
@@ -521,6 +542,132 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
           : undefined,
     }
   })
+}
+
+/**
+ * What `readPlayerSeasonFacts` reads for the matches, line-ups and clean sheets, for every
+ * person at once, so that `playerSeasonsOf` counts them as on the page of the player. The
+ * matches are all that were played, in the order of their day.
+ */
+export async function readEveryPlayerFacts(db: Database = getDatabase().db): Promise<EveryPlayerFacts> {
+  const ours = db.select({ id: matchAppearances.id }).from(matchAppearances).where(eq(matchAppearances.ours, true))
+  const [rows, clubMatches, appearances, cards, substitutions, tables] = await Promise.all([
+    db
+      .select({ id: players.id, personId: players.personId, season: players.season })
+      .from(players)
+      .where(and(isNotNull(players.personId), tookPart())),
+    db
+      .select({
+        clubId: matches.clubId,
+        clubName: clubs.name,
+        competition: matches.competition,
+        counted: sql<boolean>`${countsForPlayers()}`.mapWith(Boolean),
+        extraTime: matches.extraTime,
+        id: matches.id,
+        matchDate: matches.matchDate,
+        round: matches.round,
+        season: matches.season,
+        status: sql<ClubRecordMatch['status']>`${matches.status}`,
+      })
+      .from(matches)
+      .innerJoin(clubs, eq(clubs.id, matches.clubId))
+      .where(inArray(matches.status, ['played', 'result_unknown']))
+      .orderBy(asc(matches.matchDate), asc(matches.id)),
+    db
+      .select({
+        competition: matches.competition,
+        goalsAgainst: matches.goalsAgainst,
+        id: matchAppearances.id,
+        matchDate: matches.matchDate,
+        matchId: matches.id,
+        personId: players.personId,
+        season: matches.season,
+        source: matchReports.source,
+        starter: matchAppearances.starter,
+      })
+      .from(matchAppearances)
+      .innerJoin(matches, eq(matches.id, matchAppearances.matchId))
+      .innerJoin(matchReports, eq(matchReports.matchId, matchAppearances.matchId))
+      .innerJoin(players, eq(players.id, matchAppearances.playerId))
+      .where(and(countsForPlayers(), isNotNull(players.personId), tookPart())),
+    db
+      .select({ appearanceId: matchCards.appearanceId, kind: matchCards.kind })
+      .from(matchCards)
+      .where(inArray(matchCards.appearanceId, ours)),
+    db
+      .select({ inId: matchSubstitutions.appearanceInId, outId: matchSubstitutions.appearanceOutId })
+      .from(matchSubstitutions)
+      .where(inArray(matchSubstitutions.appearanceOutId, ours)),
+    db
+      .select({
+        appearances: playerSeasonStats.appearances,
+        assists: playerSeasonStats.assists,
+        personId: players.personId,
+        season: playerSeasonStats.season,
+      })
+      .from(playerSeasonStats)
+      .innerJoin(players, eq(players.id, playerSeasonStats.playerId))
+      .where(and(isNotNull(players.personId), tookPart())),
+  ])
+  const cardsOf = groupBy(cards, (card) => card.appearanceId)
+  const wentOff = new Set(substitutions.map((row) => row.outId))
+  const cameOn = new Set(substitutions.map((row) => row.inId))
+  const played = clubMatches.filter((match) => match.status === 'played')
+  const matchCounts = [...groupBy(played, (match) => match.season)].map(([season, inSeason]) => ({
+    played: inSeason.length,
+    reported: inSeason.filter((match) => match.counted).length,
+    season,
+  }))
+  const appearancesOf = groupBy(appearances, (appearance) => appearance.personId)
+  const tablesOf = groupBy(tables, (table) => table.personId)
+  const persons = new Map<number, PlayerSeasonFacts>()
+
+  for (const [personId, own] of groupBy(rows, (row) => row.personId)) {
+    if (personId === null) {
+      continue
+    }
+
+    const perSeason = groupBy(tablesOf.get(personId) ?? [], (table) => table.season)
+
+    persons.set(personId, {
+      appearances: (appearancesOf.get(personId) ?? []).map((appearance) => {
+        const counted = cardsCounted((cardsOf.get(appearance.id) ?? []).map((card) => card.kind))
+
+        return {
+          cameOn: cameOn.has(appearance.id),
+          goalsAgainst: appearance.goalsAgainst ?? 0,
+          // Only the id, the day and the competition of the match are counted with.
+          match: {
+            competition: appearance.competition,
+            id: appearance.matchId,
+            matchDate: appearance.matchDate,
+          } as CareerMatch,
+          red: counted.red === 1,
+          season: appearance.season,
+          starter: appearance.starter,
+          substituted: wentOff.has(appearance.id),
+          yellow: counted.yellow === 1,
+        }
+      }),
+      assists: [],
+      clubMatches: played,
+      goals: [],
+      matchCounts,
+      minutes: [],
+      players: own.map(({ season }) => ({ season, shirtNumber: null })),
+      tables: [...perSeason].map(([season, list]) => ({
+        appearances: list.reduce((total, row) => total + row.appearances, 0),
+        assists: list.reduce((total, row) => total + row.assists, 0),
+        season,
+      })),
+    })
+  }
+
+  return {
+    fromStatsApi: hasStatsApiReport(appearances.map((appearance) => appearance.source)),
+    matches: clubMatches,
+    persons,
+  }
 }
 
 /**
@@ -900,6 +1047,29 @@ export async function readPlayerSeasonFacts(
         }),
   }
 }
+
+/** The items by the key that `keyOf` gives each, in the order they came. */
+function groupBy<Key, Item>(items: readonly Item[], keyOf: (item: Item) => Key) {
+  const groups = new Map<Key, Item[]>()
+
+  for (const item of items) {
+    const key = keyOf(item)
+    const group = groups.get(key)
+
+    if (group === undefined) {
+      groups.set(key, [item])
+    } else {
+      group.push(item)
+    }
+  }
+
+  return groups
+}
+
+/**
+ * `readEveryPlayerFacts`, kept for five minutes, as a report is saved by hand.
+ */
+export const getEveryPlayerFacts = cacheFor(5 * 60 * 1000, () => readEveryPlayerFacts())
 
 /** The matches of the club in a season of his, with what the line-ups say about him. */
 function clubSeasonOf(

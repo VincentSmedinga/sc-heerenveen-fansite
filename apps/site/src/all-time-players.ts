@@ -816,7 +816,7 @@ function minutesBetween(first: Goal, third: Goal) {
   return (third.minute ?? 0) + (third.stoppageMinutes ?? 0) - from
 }
 
-const personNames = (person: SquadPerson) => ({
+export const personNames = (person: SquadPerson) => ({
   personFamilyName: person.familyName,
   personFamilyNamePrefix: person.familyNamePrefix,
   personGivenName: person.givenName,
