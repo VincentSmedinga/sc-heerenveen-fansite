@@ -1,4 +1,4 @@
-import { Card, GradeList, Page, Tag, Text } from '@fansite/design-system'
+import { Card, DotLine, GradeList, Page, Tag, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { SubjectSeasonLink } from './season-subject'
@@ -86,10 +86,5 @@ function detailOf({ competition, matchDate }: RatedMatch['match'], choice: Compe
     return day
   }
 
-  return (
-    <>
-      {`${competition === 'KNVB Beker' ? 'Beker' : competition} · `}
-      {day}
-    </>
-  )
+  return <DotLine parts={[competition === 'KNVB Beker' ? 'Beker' : competition, day]} />
 }

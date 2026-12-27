@@ -2,6 +2,7 @@ import type { PublicMatch, PublicMatchAnnouncement, PublicStandingsRow, PublicWi
 import type { BarChartPair, DataTableCell, FormResult, MarkRowMark, TopScorersTableMatch } from '@fansite/design-system'
 
 import { isAtHome, isAway } from '@fansite/db/venue'
+import { DotLine } from '@fansite/design-system'
 import {
   averagesOf,
   BarChart,
@@ -1894,83 +1895,6 @@ export const onePlayerPlace = (
 })
 
 /**
- * The card Doelpuntenmakers of the figures of the players, with the whole list. The card is
- * soft unless the page gives it another surface: on the theme page Doelpunten of Spelers it is
- * white, in the main column.
- */
-export function TopScorersCard({
-  competition,
-  figures,
-  matches,
-  scorerMatches,
-  season,
-  seasonOnImage,
-  surface,
-}: {
-  competition: CompetitionChoice
-  /**
-   * The figures of the match reports, when they cover enough of the matches of the choice
-   * (`reportsCoverSeason`): the card then has the minutes per goal.
-   */
-  figures?: ReportFigures | undefined
-  matches: PublicMatch[]
-  /** The matches each scorer scored in, for the rows that open (see `TopScorers`). */
-  scorerMatches?: ReadonlyMap<string, TopScorersTableMatch[]> | undefined
-  season: string
-  seasonOnImage?: string | undefined
-  surface: 'default' | 'soft'
-}) {
-  const scorers = topScorersOf(matches, competition)
-  // `matches` are those of the whole season, which the judgement is over (#2610). Under the
-  // limit there is no column that compares the players.
-  const partly = partlyKnownScorers(matches, competition)
-  const minutes =
-    figures === undefined || partly !== undefined ? undefined : scorerMinutesOf(matches, competition, figures.players)
-  const allGoals = scorers.reduce((total, scorer) => total + scorer.goals, 0)
-  const sentence = figures === undefined ? undefined : minutesPerGoalSentence(figures, allGoals)
-
-  return (
-    <Card
-      aria-labelledby={scorersCard.id}
-      shareable={imageCredit(scorers.length > 0, seasonOnImage, matches)}
-      surface={surface}
-    >
-      <Heading anchor id={scorersCard.id} level={2}>
-        Doelpuntenmakers
-      </Heading>
-      <TopScorers
-        competition={competition}
-        // Only a season that is over has its name on the image, and it gets no more goals.
-        {...(seasonOnImage === undefined ? {} : { empty: `Van ${seasonOnImage} kennen we geen doelpuntenmakers.` })}
-        matches={matches}
-        minutes={minutes}
-        partly={partly}
-        scorerMatches={scorerMatches}
-        season={season}
-      />
-      {minutes !== undefined && scorers.length > 0 && (
-        <>
-          {sentence === undefined ? null : <Text appearance="meta">{sentence}</Text>}
-          <AllPlayersLink competition={competition} figure="minutesPerGoal" season={season} />
-        </>
-      )}
-    </Card>
-  )
-}
-
-// Between the parts of a line of meta text. The dot is only for the eye and is hidden from a
-// screen reader, as in a `Match`. The spaces stay outside the hidden span, so the parts
-// don't run together in the accessibility tree.
-export const metaSeparator = (
-  <>
-    {' '}
-    <Text aria-hidden="true" as="span">
-      ·
-    </Text>{' '}
-  </>
-)
-
-/**
  * What a line of a match needs, which a match of a season has and so has a match against a
  * club: the number of spectators and the referee are the only fields that a line leaves out,
  * and a list with detail passes them as props.
@@ -2088,17 +2012,76 @@ export function MatchLine({
   )
 }
 
+/**
+ * The card Doelpuntenmakers of the figures of the players, with the whole list. The card is
+ * soft unless the page gives it another surface: on the theme page Doelpunten of Spelers it is
+ * white, in the main column.
+ */
+export function TopScorersCard({
+  competition,
+  figures,
+  matches,
+  scorerMatches,
+  season,
+  seasonOnImage,
+  surface,
+}: {
+  competition: CompetitionChoice
+  /**
+   * The figures of the match reports, when they cover enough of the matches of the choice
+   * (`reportsCoverSeason`): the card then has the minutes per goal.
+   */
+  figures?: ReportFigures | undefined
+  matches: PublicMatch[]
+  /** The matches each scorer scored in, for the rows that open (see `TopScorers`). */
+  scorerMatches?: ReadonlyMap<string, TopScorersTableMatch[]> | undefined
+  season: string
+  seasonOnImage?: string | undefined
+  surface: 'default' | 'soft'
+}) {
+  const scorers = topScorersOf(matches, competition)
+  // `matches` are those of the whole season, which the judgement is over (#2610). Under the
+  // limit there is no column that compares the players.
+  const partly = partlyKnownScorers(matches, competition)
+  const minutes =
+    figures === undefined || partly !== undefined ? undefined : scorerMinutesOf(matches, competition, figures.players)
+  const allGoals = scorers.reduce((total, scorer) => total + scorer.goals, 0)
+  const sentence = figures === undefined ? undefined : minutesPerGoalSentence(figures, allGoals)
+
+  return (
+    <Card
+      aria-labelledby={scorersCard.id}
+      shareable={imageCredit(scorers.length > 0, seasonOnImage, matches)}
+      surface={surface}
+    >
+      <Heading anchor id={scorersCard.id} level={2}>
+        Doelpuntenmakers
+      </Heading>
+      <TopScorers
+        competition={competition}
+        // Only a season that is over has its name on the image, and it gets no more goals.
+        {...(seasonOnImage === undefined ? {} : { empty: `Van ${seasonOnImage} kennen we geen doelpuntenmakers.` })}
+        matches={matches}
+        minutes={minutes}
+        partly={partly}
+        scorerMatches={scorerMatches}
+        season={season}
+      />
+      {minutes !== undefined && scorers.length > 0 && (
+        <>
+          {sentence === undefined ? null : <Text appearance="meta">{sentence}</Text>}
+          <AllPlayersLink competition={competition} figure="minutesPerGoal" season={season} />
+        </>
+      )}
+    </Card>
+  )
+}
+
 /** A goal for the small line under its clubs: the minute with stoppage time, and the player. */
 function goalLine({ goal }: ExtremeGoal) {
   const minute = goal.stoppageMinutes === null ? `${goal.minute}` : `${goal.minute}+${goal.stoppageMinutes}`
 
-  return (
-    <>
-      {`minuut ${minute}`}
-      {metaSeparator}
-      {`${goal.player}${goal.ownGoal ? ' (eigen doelpunt)' : ''}`}
-    </>
-  )
+  return <DotLine parts={[`minuut ${minute}`, `${goal.player}${goal.ownGoal ? ' (eigen doelpunt)' : ''}`]} />
 }
 
 /** Whether the score after 90 minutes of a match is known, which has both scores. */

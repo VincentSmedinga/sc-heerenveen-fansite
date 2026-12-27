@@ -1,6 +1,6 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
-import { List, ShortMatch, Text } from '@fansite/design-system'
+import { DotLine, List, ShortMatch, Text } from '@fansite/design-system'
 
 import type { ReportAddresses } from './report-data'
 
@@ -86,11 +86,7 @@ function SheetLine({ href, sheet, withoutReport }: { href: string | undefined; s
         <ShortMatch {...shortMatchProps(sheet)} href={href} linkContext={href === undefined ? undefined : kind} />
       </Text>
       <Text appearance="meta">
-        {sheet.competition}{' '}
-        <Text aria-hidden="true" as="span">
-          ·
-        </Text>{' '}
-        {sheet.round}
+        <DotLine parts={[sheet.competition, sheet.round]} />
       </Text>
     </>
   )

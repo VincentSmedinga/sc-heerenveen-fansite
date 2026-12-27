@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
+import { dotted } from '../dot-line/DotLine'
 import { Match, type MatchProps } from '../match/Match'
 
 /** What the fan predicted: the full-time score and the half-time score. */
@@ -60,7 +61,7 @@ export function PredictionList({ className, items, ...props }: PredictionListPro
           <div className="hf-prediction-list-text">
             <Match {...item.match} />
             {typeof item.prediction === 'string' ? (
-              <div className="hf-meta hf-prediction-list-prediction">{item.prediction}</div>
+              <div className="hf-meta hf-prediction-list-prediction">{dotted(item.prediction)}</div>
             ) : null}
           </div>
           <div className="hf-prediction-list-side">

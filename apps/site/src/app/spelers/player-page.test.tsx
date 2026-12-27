@@ -9,6 +9,7 @@ import { loadPlayerRatings, type PlayerRatings } from '#src/player-ratings'
 import { loadPlayerSeasonFacts, loadPlayerSeasons, type PlayerSeason, playerSeasonsOf } from '#src/player-seasons'
 import { getReportAddresses } from '#src/report-data'
 import { readStories } from '#src/stories-read'
+import { dots, undots } from '#src/test-dots'
 import { withoutIcons } from '#src/without-icons'
 
 import { playerMetadata, PlayerPageView, playerShortcuts } from './player-page'
@@ -402,7 +403,7 @@ describe('the page of a player', () => {
   it('has the introduction under his facts, with the label of AI and a score that does not break', async () => {
     const html = await render({ introduction })
 
-    expect(html).toContain('<p class="hf-space-end-l">Aanvaller · ')
+    expect(html).toContain(dots('<p class="hf-space-end-l">Aanvaller · '))
     expect(html).toContain(
       '</p><p>Jan de Vries won op 11 oktober 2003 met 1–0 van Testclub. <span class="hf-meta hf-ai-label">',
     )
@@ -459,7 +460,7 @@ describe('the page of a player', () => {
 
   it('has one line with the line, the flag as decoration with the country in words, and the place, year and age', async () => {
     const html = await render()
-    const line = /<p>(Aanvaller · .*?)<\/p>/s.exec(html)?.[1] ?? ''
+    const line = /<p>(Aanvaller · .*?)<\/p>/s.exec(undots(html))?.[1] ?? ''
 
     expect(line).toMatch(
       /^Aanvaller · <span class="hf-country-name"><img alt="" class="hf-flag" [^>]*src="data:[^"]*"[^>]*\/>Nederland<\/span> · Emmen, 1974 · 52 jaar$/s,
@@ -485,7 +486,7 @@ describe('the page of a player', () => {
     )
     // The line under the name has no dash, no age and no place next to the year of death.
     const html = await render({ ...died, birthPlace: 'Herten' })
-    const line = /<p>(Aanvaller · .*?)<\/p>/s.exec(html)?.[1] ?? ''
+    const line = /<p>(Aanvaller · .*?)<\/p>/s.exec(undots(html))?.[1] ?? ''
 
     expect(line).toMatch(/ · geboren in Herten, overleden in 2020$/u)
     expect(line).not.toMatch(/–|jaar/u)
@@ -500,11 +501,11 @@ describe('the page of a player', () => {
 
   it('leaves out what we do not know, with its separator', async () => {
     expect(await render({ birthPlace: undefined, country: undefined, line: undefined })).toContain(
-      '<p>1974 · 52 jaar</p>',
+      dots('<p>1974 · 52 jaar</p>'),
     )
     expect(await render({ age: undefined, country: undefined, line: undefined })).toContain('<p>Emmen, 1974</p>')
     expect(await render({ birthYear: undefined, country: undefined, line: undefined })).toContain('<p>Emmen</p>')
-    expect(await render({ birthPlace: undefined, birthYear: undefined })).toMatch(
+    expect(undots(await render({ birthPlace: undefined, birthYear: undefined }))).toMatch(
       /<p>Aanvaller · <span class="hf-country-name">.*?Nederland<\/span><\/p>/s,
     )
     // The legend of the table is a line of its own, so the table is left out here.
@@ -565,7 +566,7 @@ describe('the page of a player', () => {
     expect(html).toContain(
       '<a class="hf-short-match-link" href="/wedstrijden/2003-04/2004-04-10-testclub">Testclub thuis ',
     )
-    expect(html).toContain('10 april 2004 · hattrick: 25’, 30’ en 32’')
+    expect(html).toContain(dots('10 april 2004 · hattrick: 25’, 30’ en 32’'))
     expect(html).not.toContain('Bij sc Heerenveen van')
   })
 
@@ -592,7 +593,7 @@ describe('the page of a player', () => {
 
     expect(html).toContain('<span class="hf-short-match">Testclub uit ')
     expect(html).not.toContain('href="/wedstrijden')
-    expect(html).toContain('10 april 2004 · eerste doelpunt')
+    expect(html).toContain(dots('10 april 2004 · eerste doelpunt'))
   })
 
   it('has the side column beside the main column, with the credit at the bottom of it and not in the main column', async () => {

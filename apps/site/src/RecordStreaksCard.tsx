@@ -3,6 +3,7 @@ import {
   Card,
   DescriptionList,
   Disclosure,
+  DotLine,
   Heading,
   Link,
   List,
@@ -154,8 +155,14 @@ function MatchLine({ href, match, now }: { href: string | undefined; match: AllM
     <>
       <ShortMatch {...shortMatchProps(match)} href={href} />
       <Text appearance="meta">
-        <Time dateTime={dateTime}>{time}</Time>
-        {` · ${match.competition}, ${lowerFirst(match.round)}`}
+        <DotLine
+          parts={[
+            <Time dateTime={dateTime} key="day">
+              {time}
+            </Time>,
+            `${match.competition}, ${lowerFirst(match.round)}`,
+          ]}
+        />
       </Text>
     </>
   )

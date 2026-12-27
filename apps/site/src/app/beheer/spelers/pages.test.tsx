@@ -11,6 +11,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { createAccount } from '#src/beheer/accounts'
 import { addPlayer } from '#src/beheer/players'
 import { markSquadComplete } from '#src/beheer/squad-mark'
+import { dots } from '#src/test-dots'
 
 import PlayerPage, { metadata as playerMetadata } from './[id]/page'
 import AddPage, { metadata as addMetadata } from './nieuw/page'
@@ -189,8 +190,8 @@ describe('the list of the players', () => {
     ])
     expect(html).toContain('<span aria-hidden="true">–</span><span class="hf-visually-hidden">geen rugnummer</span>')
     // Under the name, where the columns fold, the number says what it is.
-    expect(html).toContain('>nr. 7 · ')
-    expect(html).toContain('>geen nr. · ')
+    expect(html).toContain(dots('>nr. 7 · '))
+    expect(html).toContain(dots('>geen nr. · '))
     expect(html).toContain(`href="/beheer/spelers/${pelleId}"`)
     expect(html).toContain('href="/beheer/spelers/nieuw?seizoen=2019-20"')
     expect(html).toContain('<caption')

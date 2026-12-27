@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { PredictionMatch } from '#src/fans/prediction'
 
+import { dots } from '#src/test-dots'
+
 import { AheadCard, ClosedCard, NoMatchCard, OpenCard } from './PredictionCards'
 
 vi.mock('./actions', () => ({ savePredictionAction: vi.fn(), savePredictionsAction: vi.fn() }))
@@ -225,7 +227,7 @@ describe('the card of a match that has begun', () => {
     })
 
     expect(html).toContain('54 fans voorspelden deze wedstrijd.')
-    expect(html).toContain('Winst 33 · Gelijk 13 · Verlies 8')
+    expect(html).toContain(dots('Winst 33 · Gelijk 13 · Verlies 8'))
     expect(html).toContain('Meest voorspelde eindstanden')
     expect(html.indexOf('Ruststand')).toBeLessThan(html.indexOf('Winst 33'))
     expect(html.indexOf('Winst 33')).toBeLessThan(

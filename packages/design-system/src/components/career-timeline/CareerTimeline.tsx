@@ -84,7 +84,9 @@ export const CareerTimeline = ({ className, level, periods, ...props }: CareerTi
                 )}
                 {current ? <Tag tone="highlight">Dit seizoen</Tag> : null}
               </div>
-              {competitions === undefined ? null : <p className="hf-meta hf-career-competitions">{competitions}</p>}
+              {competitions === undefined ? null : (
+                <p className="hf-meta hf-career-competitions">{dotted(competitions)}</p>
+              )}
               {moment === undefined ? null : (
                 <p className="hf-career-moment">
                   <ShortMatch {...moment.match} />

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getPlayersOverview, overviewOf } from '#src/players-overview'
+import { dots } from '#src/test-dots'
 import { withoutIcons } from '#src/without-icons'
 
 import { overviewMetadata, OverviewPage, overviewShortcuts } from './overview-page'
@@ -91,7 +92,7 @@ describe('the overview by name', () => {
     const html = await render('naam')
 
     expect(html).toMatch(/<a href="\/spelers\/jan-van-aken"><span[^>]*>Aken<\/span>, Jan van<\/a>/)
-    expect(html).toContain('Verdediger · 2013/14')
+    expect(html).toContain(dots('Verdediger · 2013/14'))
     // One fold, with the articles of the matches and of the squads, and no short line.
     expect(html.match(/<details class="hf-meta hf-sources-disclosure"/gu)).toHaveLength(1)
     expect(html).toContain('https://nl.wikipedia.org/wiki/Eredivisie_2013/14')

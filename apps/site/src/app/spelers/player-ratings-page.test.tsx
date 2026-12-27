@@ -109,8 +109,8 @@ describe('the page with every rating of a player (#2647)', () => {
     const text = (await render()).replace(/<[^>]+>/g, '|')
 
     expect(text).toContain('|1 okt 2003|')
-    expect(text).toContain('|Beker · 1 sep 2003|')
-    expect(text).not.toContain('Eredivisie · ')
+    expect(text).toContain('|Beker |·| 1 sep 2003|')
+    expect(text).not.toContain('Eredivisie |·|')
   })
 
   it('ends the name of the link of a match on its date', async () => {

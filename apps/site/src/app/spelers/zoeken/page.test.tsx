@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { findPlayers } from '#src/player-search'
+import { dots } from '#src/test-dots'
 import { withoutIcons } from '#src/without-icons'
 
 import PlayerSearchPage, { generateMetadata } from './page'
@@ -76,7 +77,7 @@ describe('the page Zoeken naar een speler', () => {
     expect(findPlayers).toHaveBeenCalledWith(['ak'])
     expect(html).toContain('<h2 class="hf-heading-2" id="resultaten">2 spelers voor ‘ak’</h2>')
     expect(html).toContain('href="/spelers/joost-van-aken"')
-    expect(html).toContain('Verdediger · 2019/20 – 2023/24')
+    expect(html).toContain(dots('Verdediger · 2019/20 – 2023/24'))
     expect(html).toMatch(/aria-labelledby="resultaten"[^>]*role="list"|role="list"[^>]*aria-labelledby="resultaten"/u)
     // A player without a line and a season shows the name alone.
     expect(html).toContain('href="/spelers/dinho"')

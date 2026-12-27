@@ -8,6 +8,7 @@ import {
   Chip,
   ChipList,
   Disclosure,
+  DotLine,
   Field,
   FieldGroup,
   FilterList,
@@ -298,8 +299,12 @@ export function MatchSearchResults({
               <List role="list">
                 {view.relaxed.map((choice) => (
                   <List.Item key={choice.href}>
-                    <Link href={choice.href}>{`Zonder ${choice.label}`}</Link>
-                    {` · ${matchCount(choice.count)}`}
+                    <DotLine
+                      parts={[
+                        <Link href={choice.href} key="choice">{`Zonder ${choice.label}`}</Link>,
+                        matchCount(choice.count),
+                      ]}
+                    />
                   </List.Item>
                 ))}
               </List>
