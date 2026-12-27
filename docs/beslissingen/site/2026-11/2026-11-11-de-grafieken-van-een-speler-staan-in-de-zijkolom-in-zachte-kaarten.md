@@ -15,3 +15,4 @@
 - **Later:** met weinig ruimte, zoals met tekst op 200% op een telefoon, staat de balk van `BarList` onder de naam en het getal (_Bij weinig ruimte staat de balk van `BarList` onder de naam en het getal_ in `designsysteem/`, 26 november 2026).
 - **Later:** na de uitslagen staat de kaart Hoe hij speelde (_De pagina van een speler toont hoe hij zijn wedstrijden speelde_, 4 december 2026).
 - **Later:** zie _Een spoor achter een balk is een tint die 1,3:1 haalt, geen 3:1_ in `designsysteem/` (27 december 2026, #2787): `--hf-card-track` is weg, en op een zacht vlak geldt dezelfde tint als op elke kaart.
+- **Later:** sinds 28 december 2026 staat de kaart per competitie onder Vaakst raak tegen, na de grafieken (_De kaart per competitie staat bij iedere speler onder de tegenstanders_, #2796).

@@ -867,6 +867,8 @@ De grafiek per seizoen toont achter elk getal de gespeelde wedstrijden, behalve 
 De eerste kolom van die tabellen heet "Eerste helft" of "Tweede helft", ook bij Doelpunten per kwartier (#2498).
 De grafiek per seizoen heeft een rij voor elk seizoen, ook met één seizoen; een seizoen zonder cijfer toont een streepje, en een doelman die niet speelde 0 (#2608).
 De rij Totaal van Per seizoen staat er alleen bij twee of meer seizoenen, en de kaart per competitie alleen bij twee of meer competities.
+In de zijkolom staan na de grafieken de kaart met de tegenstanders en daaronder de kaart per competitie.
+Bij een doelman en een verdediger (`keepsCleanSheets`) tellen die twee de nul ("Vaakst de nul tegen" en "De nul per competitie", #2796), en bij de andere spelers de doelpunten; ze komen uit `src/player-aside.ts`.
 Wanneer hij scoort vraagt acht doelpunten met een minuut, en de balk van de uitslagen vier wedstrijden.
 `src/player-milestones.ts` kiest het debuut, het basisdebuut, het eerste doelpunt (keeper en verdediger: de eerste keer de nul) en de laatste wedstrijd, en alleen wat zeker is.
 De regels staan in `docs/beslissingen/site/`, en Loopbaan laat die momenten weg.
@@ -959,7 +961,7 @@ De tabel Speeltijd per speler heeft de kolommen minuten, basis, gewisseld, ingev
 Ze lezen alleen de verslagen (`getSeasonReportFigures` in `src/season-report-figures.ts`, vijf minuten bewaard per seizoen en keuze, met `readPlayerReportStats` van `@fansite/db/match-reports`), volgen de schakelaar, en zeggen onder de kaart van hoeveel gespeelde wedstrijden ze geen verslag met onze elf basisspelers hebben, met "Bron: eigen administratie".
 `src/report-figures.ts` zet de cijfers in volgorde: de top 5 met gedeelde plekken (`rankedPlaces`, zie hieronder) en de rijen van de tabel op minuten en dan naam (`figureRows`).
 Deze kaarten knippen hun top 5 op dezelfde manier (`cutTopPlaces` in `src/top-places.ts`, #2611): de ranglijsten van Speeltijd en Doelpunten (ook Matchwinnaars), Meerdere doelpunten en Strafschopnemers, Meeste seizoenen in de selectie, Doelpuntenmakers tegen een club en "Het vaakst" van Onze schutters.
-Vaakst raak tegen op de pagina van een speler volgt dezelfde regel bij vier clubs, en heeft de andere clubs achter de knop "Toon alle N clubs" (#2647).
+Vaakst raak tegen en Vaakst de nul tegen op de pagina van een speler volgen dezelfde regel bij vier clubs, en hebben de andere clubs achter de knop "Toon alle N clubs" (#2647).
 Een gelijke stand op de rand blijft staan tot drie namen; een grotere groep wordt een zin, zoals "en 8 spelers met één kaart" (`restSentence`).
 Slaat de redactie een verslag als `klaar` op, dan bewaart `saveReport` elke speler wiens doelpunten in de verslagen afwijken van de tabel van Wikipedia als een rij in `player_stat_differences` (`compareReportGoals`, #974).
 De redactie beslist erover op `/beheer/spelers/kwaliteit/spelerscijfers/<seizoen>` (zie _De kwaliteit van de gegevens_).

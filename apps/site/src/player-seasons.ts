@@ -136,6 +136,8 @@ export type PlayerSeason = {
   benched?: number | undefined
   /** Cards of the season come from its page on Wikipedia (#2730), so we may miss some. */
   cardsPartly?: true
+  /** The matches of `cleanSheets`, empty when that is `undefined`. */
+  cleanSheetMatches: readonly CareerMatch[]
   /** The matches in which the goalkeeper kept a clean sheet, played from start to end. */
   cleanSheets: number | undefined
   /**
@@ -478,6 +480,7 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
             : 'none'
     const fromLineups = source === 'lineups' || source === 'some-lineups'
     const wholeMatches = lineups.filter(playedWholeMatch)
+    const cleanSheetMatches = fromLineups ? wholeMatches.filter((appearance) => appearance.goalsAgainst === 0) : []
     // Played: in the line-up or came on. A substitute who stayed on the bench did not play.
     const onPitch = lineups.filter((appearance) => appearance.starter || appearance.cameOn)
     const sum = (rows: readonly SeasonAppearance[], pick: (row: SeasonAppearance) => boolean) =>
@@ -505,7 +508,8 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
         fromLineups && season >= benchKnownFrom
           ? sum(lineups, (appearance) => !appearance.starter && !appearance.cameOn)
           : undefined,
-      cleanSheets: fromLineups ? sum(wholeMatches, (appearance) => appearance.goalsAgainst === 0) : undefined,
+      cleanSheetMatches: cleanSheetMatches.map(({ match }) => match),
+      cleanSheets: fromLineups ? cleanSheetMatches.length : undefined,
       club: only === undefined ? clubSeasonOf(facts, season, reportedMatches, onPitch.length) : undefined,
       conceded: fromLineups
         ? wholeMatches.reduce((total, appearance) => total + appearance.goalsAgainst, 0)

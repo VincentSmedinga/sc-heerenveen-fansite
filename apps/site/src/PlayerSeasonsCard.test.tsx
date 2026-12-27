@@ -11,6 +11,7 @@ const unknown = { missing: 'niet bekend' }
 
 const season = (name: string, extra: Partial<PlayerSeason> = {}): PlayerSeason => ({
   assists: 1,
+  cleanSheetMatches: [],
   cleanSheets: undefined,
   conceded: undefined,
   goalMoments: [],

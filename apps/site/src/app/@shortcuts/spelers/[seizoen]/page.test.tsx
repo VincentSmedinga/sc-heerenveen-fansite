@@ -34,6 +34,7 @@ const match = {
 
 const season = (extra: Partial<PlayerSeason> = {}): PlayerSeason => ({
   assists: 2,
+  cleanSheetMatches: [],
   cleanSheets: undefined,
   conceded: undefined,
   goalMoments: [],

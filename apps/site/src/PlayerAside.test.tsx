@@ -9,6 +9,7 @@ import { withoutIcons } from './without-icons'
 const empty: PlayerAsideData = {
   assistGiver: undefined,
   competitions: undefined,
+  counts: 'goals',
   europe: undefined,
   opponents: { all: [], left: [], shown: [] },
 }
@@ -17,23 +18,23 @@ const full: PlayerAsideData = {
   assistGiver: { assists: 3, name: 'Ad Maat', slug: 'ad-maat' },
   competitions: {
     rows: [
-      { competition: 'Eredivisie', count: 12 },
-      { competition: 'KNVB Beker', count: 1 },
+      { competition: 'Eredivisie', count: 12, matches: 0 },
+      { competition: 'KNVB Beker', count: 1, matches: 0 },
     ],
-    title: 'Doelpunten per competitie',
   },
+  counts: 'goals',
   europe: { championsLeague: 2, matches: 5, partial: true },
   opponents: {
     all: [
-      { goals: 6, name: 'Testdorp FC', slug: 'testdorp-fc' },
-      { goals: 3, name: 'Proefstad', slug: 'proefstad' },
-      { goals: 2, name: 'SC Voorbeeld', slug: 'sc-voorbeeld' },
+      { count: 6, name: 'Testdorp FC', slug: 'testdorp-fc' },
+      { count: 3, name: 'Proefstad', slug: 'proefstad' },
+      { count: 2, name: 'SC Voorbeeld', slug: 'sc-voorbeeld' },
     ],
     left: [],
     shown: [
-      { goals: 6, name: 'Testdorp FC', slug: 'testdorp-fc' },
-      { goals: 3, name: 'Proefstad', slug: 'proefstad' },
-      { goals: 2, name: 'SC Voorbeeld', slug: 'sc-voorbeeld' },
+      { count: 6, name: 'Testdorp FC', slug: 'testdorp-fc' },
+      { count: 3, name: 'Proefstad', slug: 'proefstad' },
+      { count: 2, name: 'SC Voorbeeld', slug: 'sc-voorbeeld' },
     ],
   },
 }
@@ -48,6 +49,24 @@ describe('the side column of a player', () => {
     expect(html).toMatch(/^<section[^>]*aria-label="Meer cijfers en verhalen over deze speler"/)
   })
 
+  it('puts the card per competition right below the opponents, after the charts (#2796)', () => {
+    const html = renderToStaticMarkup(<PlayerAside aside={full} charts={<p>Grafieken</p>} credit={null} />)
+    const order = ['<p>Grafieken</p>', '>Vaakst raak tegen<', '>Doelpunten per competitie<', '>Meer cijfers<'].map(
+      (text) => html.indexOf(text),
+    )
+
+    expect(order.every((at) => at >= 0)).toBe(true)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+
+    // Without the card of the opponents it keeps its place, after the charts.
+    const without = renderToStaticMarkup(
+      <PlayerAside aside={{ ...full, opponents: empty.opponents }} charts={<p>Grafieken</p>} credit={null} />,
+    )
+
+    expect(without.indexOf('<p>Grafieken</p>')).toBeLessThan(without.indexOf('>Doelpunten per competitie<'))
+    expect(without.indexOf('>Doelpunten per competitie<')).toBeLessThan(without.indexOf('>Meer cijfers<'))
+  })
+
   it('puts the card with the results above the other cards (#2474)', () => {
     const html = renderToStaticMarkup(<PlayerAside aside={full} credit={null} record={<p>Uitslagen</p>} />)
 
@@ -58,7 +77,7 @@ describe('the side column of a player', () => {
     const html = render(full)
 
     expect(html).toMatch(/^<section[^>]*aria-label="Meer cijfers over deze speler"/)
-    const order = ['>Doelpunten per competitie<', '>Vaakst raak tegen<', '>Meer cijfers<', 'Bron: de bron'].map(
+    const order = ['>Vaakst raak tegen<', '>Doelpunten per competitie<', '>Meer cijfers<', 'Bron: de bron'].map(
       (text) => html.indexOf(text),
     )
 
@@ -76,7 +95,6 @@ describe('the side column of a player', () => {
           { competition: 'KNVB Beker', count: 1, matches: 1 },
           { competition: 'UEFA Cup', count: 1, matches: 0 },
         ],
-        title: 'Doelpunten per competitie',
       },
     })
 
@@ -94,7 +112,7 @@ describe('the side column of a player', () => {
     const html = render(full)
 
     expect(html).toContain(
-      '<span class="hf-figure-list-name">Eredivisie</span><span class="hf-figure-list-figure">12</span>',
+      '<span class="hf-figure-list-name">Eredivisie</span><span class="hf-figure-list-figure">12<span class="hf-visually-hidden"> doelpunten</span></span>',
     )
     expect(html).toContain('<a href="/tegenstanders/testdorp-fc">Testdorp FC</a>')
     expect(html).toContain('<ol class="hf-figure-list"')
@@ -118,7 +136,7 @@ describe('the side column of a player', () => {
 })
 
 describe('Vaakst raak tegen', () => {
-  const club = (name: string, goals: number) => ({ goals, name, slug: name.toLowerCase() })
+  const club = (name: string, count: number) => ({ count, name, slug: name.toLowerCase() })
   const textOf = (opponents: PlayerAsideData['opponents']) =>
     render({ ...full, opponents })
       .replaceAll('<!-- -->', '')
@@ -167,5 +185,62 @@ describe('Vaakst raak tegen', () => {
 
     expect(html).not.toContain('Toon alle')
     expect(html).toContain('<ol')
+  })
+})
+
+describe('the cards with the clean sheets (#2796)', () => {
+  const club = (name: string, count: number) => ({ count, name, slug: name.toLowerCase() })
+  const sheets: PlayerAsideData = {
+    ...empty,
+    competitions: {
+      missing: '1993/94 t/m 1997/98',
+      rows: [
+        { competition: 'Eredivisie', count: 54, matches: 200 },
+        { competition: 'KNVB Beker', count: 1, matches: 1 },
+      ],
+    },
+    counts: 'cleanSheets',
+    opponents: {
+      all: [club('Aa', 3), club('Bb', 2)],
+      left: [],
+      missing: '1993/94 t/m 1997/98',
+      shown: [club('Aa', 3), club('Bb', 2)],
+    },
+  }
+  const textOf = (aside: PlayerAsideData) =>
+    render(aside)
+      .replaceAll('<!-- -->', '')
+      .replaceAll(/<[^>]*>/g, '')
+
+  it('names them for the clean sheet, with the anchor of the heading', () => {
+    const html = render(sheets)
+
+    expect(html).toContain('id="vaakst-de-nul-tegen">Vaakst de nul tegen<')
+    expect(html).toContain('>De nul per competitie<')
+    expect(html).not.toContain('Vaakst raak tegen')
+    expect(html).not.toContain('Doelpunten per competitie')
+  })
+
+  it('has a screen reader hear "keer de nul" after the number of a competition', () => {
+    expect(render(sheets)).toContain('54<span class="hf-visually-hidden"> keer de nul</span>')
+  })
+
+  it('names the seasons without every line-up under both cards', () => {
+    const sentence =
+      'Van 1993/94 t/m 1997/98 hebben we niet alle opstellingen. De nul telt alleen de opstellingen die we hebben.'
+
+    expect(textOf(sheets).split(sentence)).toHaveLength(3)
+  })
+
+  it('is a sentence for one or two clubs', () => {
+    expect(textOf(sheets)).toContain('3 keer de nul tegen Aa en 2 keer tegen Bb')
+  })
+
+  it('says how often each of a large group on a shared place kept one', () => {
+    const later = ['Cc', 'Dd', 'Ee', 'Ff', 'Gg'].map((name) => club(name, 6))
+    const shown = [club('Aa', 8)]
+    const html = textOf({ ...sheets, opponents: { all: [...shown, ...later], left: later, shown } })
+
+    expect(html).toContain('en 5 clubs met elk 6 keer de nul')
   })
 })
